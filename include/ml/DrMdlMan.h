@@ -121,7 +121,12 @@ public:
     unsigned char pad_A4[0x4];
     // 0xA8: the lists (the constructor clears them with one memset). The names are not the original's.
     MdlList m_mdlLists[4];  // 0xA8: by view (addDelList moves the view's new models here)
+#ifdef XC2_SW2
+    // SW2 keeps 3 stock slots: m_gpuCheckLists is at 0x158 (apply) and m_curZSortMan..pad_238 0x10 later (end)
+    MdlList m_mdlAddLists[3];
+#else
     MdlList m_mdlAddLists[2];  // 0xE8: createMdl adds by DrMan::s_nDblStockIdx; setupEnd empties by s_nDblIdx
+#endif
     MdlList m_mdlDelLists[4];  // 0x108: by view, the models updateList found deleted; addDelList deletes them
     DrResChankList<DrGpuCheckObj> m_gpuCheckLists[4];  // 0x148: by type
     DrResChankList<DrGpuCheckObj> m_gpuCheckAddLists[2];  // 0x188: by DrMan::s_nDblStockIdx (createGpuCheckObj)

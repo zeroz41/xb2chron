@@ -19,12 +19,24 @@ public:
     // three matrices cloud::CloudObjFlow::update sends after its own (names not the original's)
     mm::Mat44 m_flowMat[3];  // 0x420
     float m_flowVec[3];      // 0x4E0, cloud::CloudObjFlow::update's second uniform
+#ifdef XC2_SW2
+    // SW2 records are 0x5A0 bytes: DrMan::applyView stores m_subPass at 0x580, m_viewFlag at 0x588; where before
+    // 0x580 the 0x20 more bytes sit is not known (only these two are read so far)
+    unsigned char pad_4EC[0x94];
+#else
     unsigned char pad_4EC[0x74];
+#endif
     // layer::LayerManager's apply and finalRender draw only when it is 0 (the name is not the original's)
     int m_subPass;  // DrMan::applyView stores the view index
     unsigned char pad_564[0x4];
     bool m_viewFlag;  // 0x568: DrMan::applyView copies DrMan::m_viewFlag here (the name is not the original's)
+#ifdef XC2_SW2
+    unsigned char pad_569[0x10];
+    unsigned char pad_599;  // SW2 only: DrMan::applyView copies DrMan's byte 0x1EDF here
+    unsigned char pad_59A[0x6];  // sizeof 0x5A0
+#else
     unsigned char pad_569[0x17];  // sizeof 0x580: DrMan keeps one per view at 0x660
+#endif
 };
 }  // namespace ml
 
