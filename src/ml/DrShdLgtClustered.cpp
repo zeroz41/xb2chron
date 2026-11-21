@@ -60,7 +60,7 @@ void DrShdLgtClustered::createWork() {
         sliceSize += (getClusterSetting(i).gridZ + 1) * sizeof(float);
     }
     m_pWork = mtl::MemManager::allocate(m_pDrMan->m_allocHandle, sliceSize + m_cellLightMax * 0x10 + cellSize + cellSize,
-                                        0x20, false, "no name", 0);
+                                        0x20, "no name", 0);
     unsigned int ofs = 0;
     for (int i = 0; i < 4; i++) {
         const ClusterSetting& s = getClusterSetting(i);

@@ -76,7 +76,7 @@ void ModelObject::setScale(float scale) {
 }
 
 VisibleObject* VisibleObject::create(const SetupInfo& info, mm::mtl::IAllocator* allocator) {
-    VisibleObject* obj = new (Framework::getMemHandle(), nullptr, 0, 4, false) VisibleObject();
+    VisibleObject* obj = new (Framework::getMemHandle(), nullptr, 0) VisibleObject();
     obj->addRef();
     obj->m_gpuCheck = ml::ScnObjAccGpuCheck::create(0);
     obj->m_layer = info.layer;

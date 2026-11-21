@@ -14,7 +14,7 @@ public:
     DrPixlSkyDome(DrMan* drMan)
         : m_drMan(drMan), m_query(nullptr), m_visible(0.0f), m_holdFrames(0), m_param0(1.0f, 1.0f, 1.0f),
           m_param1(0.5f, 0.5f, 0.5f), m_param2(0.0f, 0.0f, 0.0f) {
-        m_query = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrResUseQueryObj();
+        m_query = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
     }
     ~DrPixlSkyDome() {
         if (m_query != nullptr) {

@@ -127,7 +127,7 @@ void CloudShaderMan::createShader() {
     m_shdList.createPacShader(CloudMan::sys()->m_pDataMan->m_pData[0], 1002, true);
     unsigned int size = m_shdList.m_num * sizeof(unsigned int);
     m_pShdWork = static_cast<unsigned int*>(
-        mtl::MemManager::allocate(CloudMan::sys()->m_hWork, size, 0x10, false, "no name", 0));
+        mtl::MemManager::allocate(CloudMan::sys()->m_hWork, size, 0x10, "no name", 0));
     {
         grlib::CGLibVtxAttr attr[4];
         attr[0].format = 0x16;
@@ -338,7 +338,7 @@ void CloudTextureMan::releaseTexture() {
 void CloudTextureMan::createTexture() {
     releaseTexture();
     for (int i = 0; i < 4; i++) {
-        m_pTextures[i] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibTextureBuffer();
+        m_pTextures[i] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibTextureBuffer();
     }
     CloudDataMan* data = CloudMan::sys()->m_pDataMan;
     for (int i = 0; i < 4; i++) {
@@ -433,29 +433,29 @@ void CloudVertexMan::createVertexList() {
     static const unsigned char s_upperBoxIdx[] = {
         4, 5, 6, 7, 0, 1, 5, 4, 2, 3, 7, 6, 4, 7, 3, 0, 1, 2, 6, 5,
     };
-    m_pVertex[0] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    m_pVertex[0] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
     m_pVertex[0]->createCopyVertexBuff(s_planeVtx, sizeof(s_planeVtx), 12);
-    m_pIndex[0] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pIndex[0] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     m_pIndex[0]->createCopyIndexBuff(s_planeIdx, sizeof(s_planeIdx), GrlPrimitiveType(7), GrlIndexFormat(0));
-    m_pVertex[1] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    m_pVertex[1] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
     m_pVertex[1]->createCopyVertexBuff(s_thinBoxVtx, sizeof(s_thinBoxVtx), 12);
-    m_pIndex[1] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pIndex[1] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     m_pIndex[1]->createCopyIndexBuff(s_thinBoxIdx, sizeof(s_thinBoxIdx), GrlPrimitiveType(7), GrlIndexFormat(0));
-    m_pVertex[8] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    m_pVertex[8] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
     m_pVertex[8]->createCopyVertexBuff(s_boxVtx, sizeof(s_boxVtx), 12);
-    m_pIndex[8] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pIndex[8] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     m_pIndex[8]->createCopyIndexBuff(s_boxIdx, sizeof(s_boxIdx), GrlPrimitiveType(7), GrlIndexFormat(0));
-    m_pVertex[2] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    m_pVertex[2] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
     m_pVertex[2]->createCopyVertexBuff(s_quadVtx, sizeof(s_quadVtx), 20);
-    m_pIndex[2] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pIndex[2] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     m_pIndex[2]->createCopyIndexBuff(s_quadIdx, sizeof(s_quadIdx), GrlPrimitiveType(7), GrlIndexFormat(0));
-    m_pVertex[3] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    m_pVertex[3] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
     m_pVertex[3]->createCopyVertexBuff(s_lowerBoxVtx, sizeof(s_lowerBoxVtx), 12);
-    m_pIndex[3] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pIndex[3] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     m_pIndex[3]->createCopyIndexBuff(s_lowerBoxIdx, sizeof(s_lowerBoxIdx), GrlPrimitiveType(7), GrlIndexFormat(0));
-    m_pVertex[7] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    m_pVertex[7] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
     m_pVertex[7]->createCopyVertexBuff(s_upperBoxVtx, sizeof(s_upperBoxVtx), 12);
-    m_pIndex[7] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pIndex[7] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     m_pIndex[7]->createCopyIndexBuff(s_upperBoxIdx, sizeof(s_upperBoxIdx), GrlPrimitiveType(7), GrlIndexFormat(0));
     createSphere();
     createCapsule();
@@ -463,8 +463,8 @@ void CloudVertexMan::createVertexList() {
 }
 
 void CloudVertexMan::createSphere() {
-    m_pVertex[4] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
-    m_pIndex[4] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pVertex[4] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
+    m_pIndex[4] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     // 18 rings of 18 vertices between the poles, the top and bottom pole
     m_pVertex[4]->createVertexBuff((16 * 18 + 2) * 12, 12);
     void* buffer;
@@ -525,8 +525,8 @@ void CloudVertexMan::createSphere() {
 void CloudVertexMan::createCapsule() {
     void* buffer;
     unsigned int size;
-    grlib::CGLibVtxVertex* vertex = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
-    grlib::CGLibVtxIndex* index = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    grlib::CGLibVtxVertex* vertex = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
+    grlib::CGLibVtxIndex* index = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     // the top pole, 11 rings of 12 vertices (rings 5 and 6 both on the equator, w 1 above and 0 below), the bottom pole
     vertex->createVertexBuff((11 * 12 + 2) * 16, 16);
     vertex->lock(&buffer, &size);
@@ -590,8 +590,8 @@ void CloudVertexMan::createCapsule() {
 }
 
 void CloudVertexMan::createHalfSphere() {
-    m_pVertex[5] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
-    m_pIndex[5] = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) grlib::CGLibVtxIndex();
+    m_pVertex[5] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxVertex();
+    m_pIndex[5] = new (CloudMan::sys()->m_hWork, nullptr, 0) grlib::CGLibVtxIndex();
     // the top pole and 8 rings of 16 vertices
     m_pVertex[5]->createVertexBuff((8 * 16 + 1) * 12, 12);
     void* buffer;
@@ -799,7 +799,7 @@ void CloudMdlDataObj::create(const void* data) {
     m_vtxNum = vtxHeader->m_num;
     unsigned int vtxSize = m_vtxNum * 0x50;
     unsigned int partsSize = m_partsNum * 8;
-    void* buffer = mtl::MemManager::allocate(CloudMan::sys()->m_hWork, partsSize + vtxSize, 0x10, false, "no name", 0);
+    void* buffer = mtl::MemManager::allocate(CloudMan::sys()->m_hWork, partsSize + vtxSize, 0x10, "no name", 0);
     m_pAlloc = buffer;
     m_ppParts = static_cast<CloudMdlParts**>(buffer);
     m_pVtxBuf = reinterpret_cast<VtxBuf*>(static_cast<char*>(buffer) + partsSize);

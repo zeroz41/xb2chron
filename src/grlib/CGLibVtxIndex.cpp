@@ -125,7 +125,7 @@ void CGLibVtxFetch::createFetchObj(CGLibVtxAttr* attributes, int count) {
     int size = count * sizeof(NVNvertexAttribState);
     release();
     m_pAttribs = static_cast<NVNvertexAttribState*>(
-        mtl::MemManager::allocate(CGLibMemHandle::s_hFchHandle, size, 4, false, "no name", 0));
+        mtl::MemManager::allocate(CGLibMemHandle::s_hFchHandle, size, 4, "no name", 0));
     m_isAlloc = 1;
     m_attribNum = count;
     for (int i = 0; i < count; i++) {

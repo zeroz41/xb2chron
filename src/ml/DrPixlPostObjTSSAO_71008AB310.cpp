@@ -65,8 +65,8 @@ namespace ml {
 
 DrShdLgtHybrid::DrShdLgtHybrid(DrMan* drMan) {
     m_pDrMan = drMan;
-    m_pClustered = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtClustered(drMan, false);
-    m_pTileBasedDr = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtTileBasedDr(drMan);
+    m_pClustered = new (drMan->m_workHandle, nullptr, 0) DrShdLgtClustered(drMan, false);
+    m_pTileBasedDr = new (drMan->m_workHandle, nullptr, 0) DrShdLgtTileBasedDr(drMan);
 }
 
 DrShdLgtHybrid::~DrShdLgtHybrid() {

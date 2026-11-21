@@ -31,7 +31,7 @@ public:
         // not known yet)
         void reserve(mtl::ALLOC_HANDLE mem, unsigned int count) {
             m_mem = mem;
-            m_items = mtl::MemManager::allocate(mem, count * 0x68, 16, false, "no name", 0);
+            m_items = mtl::MemManager::allocate(mem, count * 0x68, 16, "no name", 0);
             m_count = 0;
             m_capacity = count;
         }

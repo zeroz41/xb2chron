@@ -62,7 +62,7 @@ MinigameUpdatableObject::~MinigameUpdatableObject() {
 void MinigameUpdatableObject::myinit(ui::UIObjectAcc* acc) {
     mm::mtl::PtrSingleton<gf::GfFieldBgm>::get()->stopBgmForDebug(true);
     mm::mtl::PtrSingleton<fw::SoundManager>::get()->stopBgmAll();
-    m_minigame = new (gf::getAllocator(gf::ALLOCATOR(0))->getMemHandle(), nullptr, 0, 4, false) minigame();
+    m_minigame = new (gf::getAllocator(gf::ALLOCATOR(0))->getMemHandle(), nullptr, 0) minigame();
     m_minigame->initialize();
     m_resource = fw::CommonResource::request(gf::getAllocator(gf::ALLOCATOR(10)), "minigame/tora.bin", 10, false);
     {

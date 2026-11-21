@@ -16,6 +16,9 @@ public:
     DrMdoTextureMan(DrMan* drMan);
     ~DrMdoTextureMan();
     grlib::CGLibTextureBuffer* getTextureID(unsigned int id);
+    // the texture list of res: the one already made (its count raised) or a new one (1.0.0 has it out of line;
+    // 3.0.1 inlines it into DrMdoMat::setupMpfResource and DrMdoCtlPos::resourceInit)
+    DrResMdoTexList* createTextureObj(const unsigned char* res);
     // updates every texture list and deletes the etc lists released (m_flags bit 0)
     void update();
 

@@ -28,7 +28,7 @@ public:
                 return vertex;
             }
         }
-        DrResMdoVertex* vertex = new (DrMan::getIns()->m_resHandle, nullptr, 0, 4, false) DrResMdoVertex(data);
+        DrResMdoVertex* vertex = new (DrMan::getIns()->m_resHandle, nullptr, 0) DrResMdoVertex(data);
         if (vertex != nullptr) {
             m_vertexList.pushBack(vertex);
         }

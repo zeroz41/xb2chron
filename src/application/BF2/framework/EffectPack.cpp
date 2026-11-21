@@ -18,7 +18,7 @@ EffectPack* EffectPack::createFromMemory(void* data, unsigned int size, const ch
     if (data != nullptr && static_cast<EffectResHeader*>(data)->m_version == 0) {
         EffectManager* manager = EffectManager::get();
         if (manager != nullptr) {
-            pack = new (manager->m_sysHandle, nullptr, 0, 4, false)
+            pack = new (manager->m_sysHandle, nullptr, 0)
                 EffectPack(manager->m_sysHandle, data, size, packName.m_str, flag);
             if (pack != nullptr) {
                 return pack;

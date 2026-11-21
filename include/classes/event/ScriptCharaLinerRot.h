@@ -15,7 +15,7 @@ class ScriptCharaLinerRot : public ::event::ITodo {
 public:
     // the factory TodoManager::add takes: a new command from the event memory manager's allocator
     static ITodo* exec() {
-        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ScriptCharaLinerRot;
+        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ScriptCharaLinerRot;
     }
     virtual ~ScriptCharaLinerRot() {}  // slot 0
     virtual const char* cmdName() const { return "charalinerrot"; }  // slot 2

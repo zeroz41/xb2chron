@@ -20,7 +20,7 @@ public:
         m_planeIdx = pWords[2];
         m_pData0 = pRes + pWords[0];
         m_pData1 = pRes + pWords[1];
-        m_pPlaneWork = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_planeIdx * 0x20, 0x10, false, "no name", 0);
+        m_pPlaneWork = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_planeIdx * 0x20, 0x10, "no name", 0);
     }
     // DrCalcClipMan::release's delete frees the plane work first (inline: the symbols have no copy)
     ~DrCalcCpPlaneObj() {

@@ -468,7 +468,7 @@ void EffectManager::efSystemStart(const ml::IDrDrawWorkInfo* info) {
 
 void* EffectManager::effectAllocSys(void* user, unsigned int size, unsigned int alignment, const char* name,
                                      unsigned int line) {
-    return mtl::MemManager::allocate(get()->m_sysHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(get()->m_sysHandle, size, alignment, "no name", 0);
 }
 
 void EffectManager::effectFreeSys(void* user, void* p) {
@@ -477,7 +477,7 @@ void EffectManager::effectFreeSys(void* user, void* p) {
 
 void* EffectManager::effectAllocRes(void* user, unsigned int size, unsigned int alignment, const char* name,
                                      unsigned int line) {
-    return mtl::MemManager::allocate(get()->m_resHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(get()->m_resHandle, size, alignment, "no name", 0);
 }
 
 void EffectManager::effectFreeRes(void* user, void* p) {

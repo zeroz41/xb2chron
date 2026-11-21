@@ -94,7 +94,7 @@ AssetData* AssetData::AssignFromMemory(mtl::ALLOC_HANDLE handle, const void* dat
                                        unsigned long arg) {
     mm::mtl::FixStr<256> path;
     ml::DevFileTh::normalizeDvdFileName(path, name);
-    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0, 4, false) AssetData();
+    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0) AssetData();
     if (asset != nullptr) {
         asset->m_allocHandle = handle;
         if (data != nullptr && size != 0) {
@@ -113,7 +113,7 @@ AssetData* AssetData::AssignFromMemory(mm::mtl::IAllocator* allocator, const voi
                                        const char* name, unsigned long arg) {
     mm::mtl::FixStr<256> path;
     ml::DevFileTh::normalizeDvdFileName(path, name);
-    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0, 4, false) AssetData();
+    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0) AssetData();
     if (asset != nullptr) {
         asset->m_allocator = allocator;
         if (data != nullptr && size != 0) {
@@ -157,10 +157,10 @@ AssetData* AssetData::CreateFromCache(mtl::ALLOC_HANDLE handle, const char* path
 }
 
 AssetData* AssetData::Clone(mtl::ALLOC_HANDLE handle) const {
-    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0, 4, false) AssetData();
+    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0) AssetData();
     if (asset != nullptr) {
         if (m_data != nullptr && m_size != 0) {
-            asset->m_data = mtl::MemManager::allocate(handle, m_size, 0x1000, false, "no name", 0);
+            asset->m_data = mtl::MemManager::allocate(handle, m_size, 0x1000, "no name", 0);
             memcpy(asset->m_data, m_data, m_size);
             asset->m_size = m_size;
             asset->m_timeStamp = m_timeStamp;
@@ -192,7 +192,7 @@ AssetData* AssetData::CreateFromCache(mm::mtl::IAllocator* allocator, const char
 }
 
 AssetData* AssetData::Clone(mm::mtl::IAllocator* allocator) const {
-    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0, 4, false) AssetData();
+    AssetData* asset = new (AssetManager::getMemSYS(), nullptr, 0) AssetData();
     if (asset != nullptr) {
         if (m_data != nullptr && m_size != 0) {
             asset->m_data = allocator->allocate(m_size, 0x1000);
@@ -223,7 +223,7 @@ AssetData::~AssetData() {
 AssetLoader* AssetLoader::Create(mtl::ALLOC_HANDLE handle, const char* path, int prio, int arg) {
     AssetLoader* loader = AssetManager::sys()->searchLoader(handle, path);
     if (loader == nullptr) {
-        loader = new (AssetManager::getMemSYS(), nullptr, 0, 4, false) AssetLoader();
+        loader = new (AssetManager::getMemSYS(), nullptr, 0) AssetLoader();
         if (loader != nullptr) {
             loader->load(handle, path, arg, static_cast<ml::FILE_PRIO>(prio));
             loader->m_allocHandle = handle;
@@ -239,7 +239,7 @@ AssetLoader* AssetLoader::Create(mtl::ALLOC_HANDLE handle, const char* path, int
 AssetLoader* AssetLoader::Create(mm::mtl::IAllocator* allocator, const char* path, int prio, int arg) {
     AssetLoader* loader = AssetManager::sys()->searchLoader(allocator, path);
     if (loader == nullptr) {
-        loader = new (AssetManager::getMemSYS(), nullptr, 0, 4, false) AssetLoader();
+        loader = new (AssetManager::getMemSYS(), nullptr, 0) AssetLoader();
         if (loader != nullptr) {
             loader->load(allocator, path, arg, static_cast<ml::FILE_PRIO>(prio));
             loader->m_allocator = allocator;

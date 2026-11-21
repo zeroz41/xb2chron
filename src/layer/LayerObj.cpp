@@ -698,7 +698,7 @@ float LayerObjFont::getBorderWeight() const {
 void LayerObjFont::setSlopeRot(float rot) { m_slopeRot = rot; }
 float LayerObjFont::getSlopeRot() const { return m_slopeRot; }
 LayerBase* LayerObjManager::createStaticTexObj(const grlib::CGLibTextureBuffer& texture) {
-    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerObjTopTexObj(&texture);
+    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopTexObj(&texture);
 }
 ml::CriticalSection& LayerObjManager::getCriticalSection() {
     static ml::CriticalSection s_cs;  // lbl_71015E9CC8, guard lbl_71015E9CF0; the name is not the original's
@@ -732,7 +732,7 @@ LayerBase* LayerObjManager::createMaskObj(const void* resource) {
 LayerBase* LayerObjManager::createStaticMaskObj(const void* resource) {
     const LyrFormatHeader* header = static_cast<const LyrFormatHeader*>(resource);
     if (header->m_magic == 'DHAL' && header->m_version == 10001) {
-        return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerObjTopMaskObj(resource);
+        return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopMaskObj(resource);
     }
     return nullptr;
 }
@@ -743,9 +743,9 @@ LayerBase* LayerObjManager::createLayoutObj() {
     return obj;
 }
 LayerBase* LayerObjManager::createStaticLayoutObj() {
-    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerObjTopLayout();
+    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopLayout();
 }
-LayerBase* LayerObjManager::createStaticFontObj() { return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerObjTopFont(); }
+LayerBase* LayerObjManager::createStaticFontObj() { return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopFont(); }
 LayerBase* LayerObjManager::createTexObj(const grlib::CGLibTextureBuffer& texture) {
     ml::CS cs(getCriticalSection());
     LayerBase* obj = createStaticTexObj(texture);
@@ -759,7 +759,7 @@ LayerBase* LayerObjManager::createMemObj(unsigned int width, unsigned int height
     return obj;
 }
 LayerBase* LayerObjManager::createStaticMemObj(unsigned int width, unsigned int height, LayerMemType type) {
-    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerObjTopMemObj(width, height, type);
+    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopMemObj(width, height, type);
 }
 LayerBase* LayerObjManager::createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                                           unsigned short indexCount, LayerPrimitiveType type) {
@@ -770,7 +770,7 @@ LayerBase* LayerObjManager::createPolyObj(unsigned int width, unsigned int heigh
 }
 LayerBase* LayerObjManager::createStaticPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                                                 unsigned short indexCount, LayerPrimitiveType type) {
-    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerObjTopPolyObj(width, height, vertexCount, indexCount, type);
+    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopPolyObj(width, height, vertexCount, indexCount, type);
 }
 void LayerObjManager::begin() {
     m_deleteList.deleteAll();
@@ -1388,7 +1388,7 @@ void LayerObjUtil::calcLayerRenderView(LayerRenderView& view, LayerResViewPortIn
     info.m_viewPort.m_height = vp.m_height;
     info.m_viewPort.m_width = vp.m_width;
     if (uniform == nullptr) {
-        uniform = new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_gxHandle, nullptr, 0, 4, false)
+        uniform = new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_gxHandle, nullptr, 0)
             grlib::CGLibDblUniformBlock();
         uniform->setup(0x40);
     }
@@ -1675,14 +1675,14 @@ void LayerObjResTex::setAddTexture(const void* res, unsigned int index) {
         if (obj->m_index == index) obj->m_flags |= 1 << LayerManager::s_nStkIdx;
     }
     LayerResAddTexObj* obj =
-        new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false) LayerResAddTexObj(res, index);
+        new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerResAddTexObj(res, index);
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
 }
 void LayerObjResTex::setAddTexture(grlib::CGLibTextureBuffer& texture, unsigned int index) {
     for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
         if (obj->m_index == index) obj->m_flags |= 1 << LayerManager::s_nStkIdx;
     }
-    LayerResAddTexObj* obj = new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0, 4, false)
+    LayerResAddTexObj* obj = new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0)
         LayerResAddTexObj(&texture, index);
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
 }

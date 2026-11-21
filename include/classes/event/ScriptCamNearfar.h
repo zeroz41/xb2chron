@@ -14,7 +14,7 @@ class ScriptCamNearfar : public ::event::ITodo {
 public:
     // the factory TodoManager::add takes: a new command from the event memory manager's allocator
     static ITodo* exec() {
-        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ScriptCamNearfar;
+        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ScriptCamNearfar;
     }
     virtual ~ScriptCamNearfar() {}  // slot 0
     virtual const char* cmdName() const { return "camnearfar"; }  // slot 2

@@ -34,7 +34,7 @@ CommonResource* CommonResource::request_detail(mtl::ALLOC_HANDLE handle, const c
         resource->addRef();
         return resource;
     }
-    resource = new (ResourceManager::getMemSYS(), nullptr, 0, 4, false)
+    resource = new (ResourceManager::getMemSYS(), nullptr, 0)
         CommonResource(handle, static_cast<LOAD_PRIO>(prio), 0, 0);
     if (resource != nullptr) {
         resource->setPath(path);
@@ -99,7 +99,7 @@ CommonResource* CommonResource::request_detail(mm::mtl::IAllocator* allocator, c
         resource->addRef();
         return resource;
     }
-    resource = new (ResourceManager::getMemSYS(), nullptr, 0, 4, false)
+    resource = new (ResourceManager::getMemSYS(), nullptr, 0)
         CommonResource(allocator, static_cast<LOAD_PRIO>(prio), 0, 0);
     if (resource != nullptr) {
         resource->setPath(path);

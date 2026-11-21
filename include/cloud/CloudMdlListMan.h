@@ -38,7 +38,7 @@ public:
 };
 
 inline CloudMdlParts* CloudMdlListMan::createParts() {
-    CloudMdlParts* parts = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) CloudMdlParts();
+    CloudMdlParts* parts = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudMdlParts();
     parts->m_uniform.createUniform(CloudUniformType(10), 0);
     pushBack(parts);
     return parts;

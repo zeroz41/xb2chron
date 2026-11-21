@@ -194,7 +194,7 @@ void DrPixlPostObjGlassBr::setup() {
                                static_cast<GrlIndexFormat>(1));
     unsigned int size = data->m_pieceNum << 6;
     m_pieceNum = data->m_pieceNum;
-    m_pPieceWork = mtl::MemManager::allocate(m_drMan->m_allocHandle, size, 0x10, false, "no name", 0);
+    m_pPieceWork = mtl::MemManager::allocate(m_drMan->m_allocHandle, size, 0x10, "no name", 0);
     m_uniform.setup(m_pieceNum * 0x30 + 0x70);
     m_target.setTextureInfo(m_drMan->m_curViewInfo->m_captureWidth * 0.5f, m_drMan->m_curViewInfo->m_captureHeight * 0.5f,
                             static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_RGBA_8), false, 0);
@@ -259,14 +259,14 @@ void DrPixlPostObjGlassBr::renderGlass() {
 
 DrPixlPostObjMotionBlur2::DrPixlPostObjMotionBlur2(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_blurOut(nullptr), m_velocityBuff(), m_vertexIdx(0), m_blurOn(true) {
-    m_velocityBuff[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_velocityBuff[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_workOutA = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_maskBuff = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_workOutB = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_blurOut = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_velocityBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_velocityBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_workOutA = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_maskBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_workOutB = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_blurOut = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     for (int i = 0; i < 2; i++) {
-        m_vertex[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+        m_vertex[i] = new (m_drMan->m_workHandle, nullptr, 0) grlib::CGLibVtxVertex();
     }
     calcBludBuffColorBuff();
     m_state = 0;
@@ -568,11 +568,11 @@ void DrPixlPostObjMotionBlur2::calcBlurMask() {
 
 DrPixlPostObjSSR::DrPixlPostObjSSR(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0) {
-    m_buffFirst = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_buffFirst = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     for (int i = 0; i < 2; i++) {
-        m_reflectionBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_reflectionBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
-    m_buffLast = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_buffLast = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_flags |= 3;
     resetColorBuff();
 }
@@ -648,8 +648,8 @@ DrPixlRenderTarget* DrPixlPostObjSSR::getReflectionTexture() const { return m_re
 DrPixlPostObjTMAA::DrPixlPostObjTMAA(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0) {
     for (int i = 0; i < 2; i++) {
-        m_colorBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-        m_bloomBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_colorBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+        m_bloomBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
     m_flags |= 1;
 }
@@ -728,14 +728,14 @@ void DrPixlPostObjTMAA::renderSharpness() {
 
 DrPixlPostObjTSSAO::DrPixlPostObjTSSAO(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0), m_extraBuff(), m_frame(0) {
-    m_workBuff = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+    m_workBuff = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     for (int i = 0; i < 2; i++) {
-        m_ssaoBuff[i] = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
-        m_historyBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+        m_ssaoBuff[i] = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+        m_historyBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     }
-    m_blurBuffA = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
-    m_blurBuffB = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
-    m_outBuff = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+    m_blurBuffA = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_blurBuffB = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_outBuff = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     resetColorBuff(true);
 }
 
@@ -1025,12 +1025,12 @@ void DrPixlPostObjUnbranchToDepth::renderQuater() {
 }
 
 DrPixlShadowRaytrace::DrPixlShadowRaytrace(DrMan* drMan) : m_drMan(drMan), m_blurOn(true) {
-    m_buffFirst = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_buffFirst = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     for (int i = 0; i < 2; i++) {
-        m_temporalBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_temporalBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
-    m_buffFourth = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_buffLast = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_buffFourth = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_buffLast = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
 }
 
 DrPixlShadowRaytrace::~DrPixlShadowRaytrace() {

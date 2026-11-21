@@ -59,9 +59,9 @@ void WorkRootState::initialize() {
     {
         CS lock(getCriticalSection());
         s_aBitWID = static_cast<unsigned int*>(
-            mtl::MemManager::allocate(WorkRootMem::getMemState(), 0x100, 4, false, "no name", 0));
+            mtl::MemManager::allocate(WorkRootMem::getMemState(), 0x100, 4, "no name", 0));
         s_apBitWID = static_cast<WorkObj**>(
-            mtl::MemManager::allocate(WorkRootMem::getMemState(), 0x4000, 4, false, "no name", 0));
+            mtl::MemManager::allocate(WorkRootMem::getMemState(), 0x4000, 4, "no name", 0));
         for (int i = 0; i < 64; i++) {
             s_aBitWID[i] = 0;
         }

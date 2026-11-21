@@ -44,7 +44,7 @@ bool LibMain::wkStandbyLogout() {
 
 LibMain* LibMain::create() {
     WorkControl* parent = mm::mtl::PtrSingleton<WorkControl>::get();
-    LibMain* main = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) LibMain(parent);
+    LibMain* main = new (WorkUtil::getWorkMem(), nullptr, 0) LibMain(parent);
     WorkRootState::entryWork(main, parent, false);
     return main;
 }

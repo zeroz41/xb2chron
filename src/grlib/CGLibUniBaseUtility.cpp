@@ -1234,7 +1234,7 @@ void CGLibTexture::createTextureBuff(CGLibTextureBuffer& buffer, unsigned int wi
     unsigned int align;
     getDefPixelSize(size, align, width, height, 0, format);
     buffer.m_pData = static_cast<unsigned char*>(
-        mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, false, "no name", 0));
+        mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, "no name", 0));
     buffer.m_dataSize = size;
     buffer.m_flags |= 2;
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
@@ -1350,7 +1350,7 @@ void CGLibTexture::createDepthBuff(CGLibDepthBuffer& buffer, unsigned int width,
     unsigned int size;
     unsigned int align;
     getDepthPixelSize(size, align, width, height, format);
-    buffer.m_pData = mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, false, "no name", 0);
+    buffer.m_pData = mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, "no name", 0);
     buffer.m_dataSize = size;
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
     CGLibTexture_plf::setupDepthBuff(buffer, width, height, format, ctx->m_pixelPool,
@@ -1963,7 +1963,7 @@ unsigned int CGLibDecShader::calcTblSize(const void* data) {
 unsigned int CGLibDecShader::createCopyShader(mtl::ALLOC_HANDLE handle, const void* data, bool flag) {
     unsigned int size = calcWorkSize(data, flag);
     release();
-    void* work = mtl::MemManager::allocate(handle, size, 0x10, false, "no name", 0);
+    void* work = mtl::MemManager::allocate(handle, size, 0x10, "no name", 0);
     m_pCopyBuff = work;
     setupWork(static_cast<const CGLibDecShaderData*>(data), work, flag);
     setupDataShader(true);
@@ -2013,7 +2013,7 @@ void CGLibDecShader::setupDataShader(bool flag) {
     if (flag) {
         unsigned int size = pData->m_codeSize + 4;
         size = size + (0x1000 - size % 0x1000) % 0x1000;
-        m_pAllocBuff = mtl::MemManager::allocate(CGLibMemHandle::s_hShdHandle, size, 0x1000, false, "no name", 0);
+        m_pAllocBuff = mtl::MemManager::allocate(CGLibMemHandle::s_hShdHandle, size, 0x1000, "no name", 0);
         memcpy(m_pAllocBuff, pCodeData, pData->m_codeSize);
         nn::os::FlushDataCache(m_pAllocBuff, pData->m_codeSize);
         m_memPool.setupBuffer(m_pAllocBuff, size);
@@ -2386,7 +2386,7 @@ inline void CGLibTexture::createVolumeTextureBuff(CGLibTextureBuffer& buffer, un
     unsigned int align;
     getVolumePixelSize(size, align, width, height, depth, format);
     buffer.m_pData = static_cast<unsigned char*>(
-        mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, false, "no name", 0));
+        mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, "no name", 0));
     buffer.m_dataSize = size;
     buffer.m_flags |= 2;
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
@@ -2434,7 +2434,7 @@ void CGLibRenderVolume::setTextureInfo(float width, float height, float depth, G
     m_height = height;
     m_depth = depth;
     m_pColorBuffers = static_cast<CGLibColorBuffer*>(mtl::MemManager::allocate(
-        CGLibMemHandle::s_hMemHandle, m_depth * sizeof(CGLibColorBuffer), 0x10, false, "no name", 0));
+        CGLibMemHandle::s_hMemHandle, m_depth * sizeof(CGLibColorBuffer), 0x10, "no name", 0));
     for (unsigned int i = 0; i < m_depth; i++) {
         new (&m_pColorBuffers[i]) CGLibColorBuffer();
     }

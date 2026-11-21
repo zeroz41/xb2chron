@@ -44,7 +44,7 @@ void GfDataAoc::initialize(const GfSetupParam&) {
         }
         mm::mtl::FixStr<16> path;
         path.format("aoc%d:/key.bin", s_aocIndices[i]);
-        ml::FileResTh* res = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) ml::FileResTh;
+        ml::FileResTh* res = new (fw::FrameworkMemory::getMem(5), nullptr, 0) ml::FileResTh;
         if (res == nullptr) {
             continue;
         }

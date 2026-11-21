@@ -308,7 +308,7 @@ void CGLibState::setPixelResidentArea(bool enable, unsigned int size) {
     ctx->m_pPixelResArea = nullptr;
     ctx->m_pixelResAreaSize = size;
     if (enable) {
-        ctx->m_pPixelResArea = mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, 0x10000, false, "no name", 0);
+        ctx->m_pPixelResArea = mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, 0x10000, "no name", 0);
         ctx->m_pixelResAreaOffset = (unsigned char*)ctx->m_pPixelResArea - static_cast<unsigned char*>(ctx->m_pixelPool.m_pBuffer);
         ctx->m_pixelResAreaGpuAddress = nvnMemoryPoolGetBufferAddress(ctx->m_pixelPool.m_pPool) + ctx->m_pixelResAreaOffset;
     }

@@ -22,7 +22,7 @@ ScnObjClipDySys* ScnObjClipDySys::create(Scn* scn, const void* res, int view) {
     if (!scn->m_pool->isValidInsert(4)) {
         return nullptr;
     }
-    ScnObjClipDySys* obj = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjClipDySys(scn, res, view);
+    ScnObjClipDySys* obj = new (scn->m_allocHandle, nullptr, 0) ScnObjClipDySys(scn, res, view);
     scn->m_pool->insert(obj);
     return obj;
 }

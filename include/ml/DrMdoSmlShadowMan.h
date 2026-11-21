@@ -17,7 +17,7 @@ public:
         : m_pPrev(nullptr), m_pNext(nullptr), m_pData(data), m_pBuff(nullptr), m_flags(0), m_viewNum(viewNum) {
         int size = *reinterpret_cast<const unsigned int*>(data) * 0x30;
         size += (0x20 - size % 0x20) % 0x20;
-        m_pBuff = m_pCur = mtl::MemManager::allocate(drMan->m_allocHandle, size, 0x20, false, "no name", 0);
+        m_pBuff = m_pCur = mtl::MemManager::allocate(drMan->m_allocHandle, size, 0x20, "no name", 0);
     }
     ~DrMdoSmlShadowObj() {
         if (m_pBuff != nullptr) {

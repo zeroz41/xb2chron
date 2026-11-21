@@ -33,7 +33,7 @@ public:
 inline GraphQue::GraphQue(DevGraphQue* owner, unsigned int size)
     : m_owner(owner), m_buf(), m_size(0), m_cur(nullptr), m_end(nullptr), pad_38(0), pad_40(0), pad_48(0) {
     m_buf[0] = static_cast<char*>(
-        mtl::MemManager::allocate(MlMem::getProductMem(), size * 2, 0x20, false, "no name", 0));
+        mtl::MemManager::allocate(MlMem::getProductMem(), size * 2, 0x20, "no name", 0));
     m_size = size;
     m_buf[1] = m_buf[0] + size;
     reset();

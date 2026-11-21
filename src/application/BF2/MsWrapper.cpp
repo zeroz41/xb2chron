@@ -18,7 +18,7 @@ void MsWrapper::init(mtl::ALLOC_HANDLE handle) {
 }
 
 void* MsWrapper::myAlloc(unsigned long size) {
-    return mtl::MemManager::allocate(m_allocHandle, size, 4, false, "no name", 0);
+    return mtl::MemManager::allocate(m_allocHandle, size, 4, "no name", 0);
 }
 
 void MsWrapper::myFree(void* memory) {

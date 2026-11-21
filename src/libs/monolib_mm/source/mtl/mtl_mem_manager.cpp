@@ -7344,7 +7344,7 @@ IMemAllocator* MemManager::createAllocator(AllocatorType type) {
 
 void* MemHandlebaseAllocator::allocate(unsigned long size, unsigned long alignment) {
 #line 1906
-    return MemManager::allocate(m_handle, size, alignment, false, __FILE__, __LINE__);
+    return MemManager::allocate(m_handle, size, alignment, __FILE__, __LINE__);
 }
 
 void MemHandlebaseAllocator::deallocate(void* memory) {

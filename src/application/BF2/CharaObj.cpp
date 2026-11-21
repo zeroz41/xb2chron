@@ -287,7 +287,7 @@ void AttachActorCS::setEffectCaster(bool on, unsigned int effect) {
     if (on) {
         if (m_casters.size() < m_casters.capacity()) {
             unsigned int* entry =
-                new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) unsigned int(effect);
+                new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) unsigned int(effect);
             if (m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
                 gf::EffectCaster* caster =
                     gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->m_caster;
@@ -314,7 +314,7 @@ void AttachActorCS::setEffectMount(bool on, unsigned int id, const char* name, c
                                    EVT_attachtype type) {
     if (on) {
         if (m_mounts.size() < m_mounts.capacity()) {
-            Mount* mount = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+            Mount* mount = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
                 Mount(id, name, pos, flag, type);
             AttachUtil::setMount(true, m_handle, id, name, pos, flag, type);
             m_mounts.push_back(mount);
@@ -1275,7 +1275,7 @@ EffectEvaPlayer::~EffectEvaPlayer() {
 void EffectEvaPlayer::play(EffectCtrl* ctrl, void* data) {
     stop();
     m_ctrl = ctrl;
-    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) RchaEff();
+    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) RchaEff();
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
     pad_18 = 0;
 }
@@ -2057,7 +2057,7 @@ inline void MotstmManager::render() {
 }
 
 inline void StmManager::create(mtl::ALLOC_HANDLE mem, mtl::ALLOC_HANDLE handle) {
-    m_stm = new (mem, nullptr, 0, 4, false) StmPackMemory(handle);
+    m_stm = new (mem, nullptr, 0) StmPackMemory(handle);
     pad_8 |= 1;
 }
 
@@ -2175,7 +2175,7 @@ void MstxtManager::load(const char* name) {
     if (found != nullptr) {
         return;
     }
-    m_res.push_back(new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) MstxtRes(name));
+    m_res.push_back(new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) MstxtRes(name));
 }
 
 void MstxtManager::registerBdat(const char* name) {
@@ -2227,7 +2227,7 @@ void LipsyncManager::load(const char* name) {
     if (found != nullptr) {
         return;
     }
-    m_res.push_back(new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) LipsyncRes(name));
+    m_res.push_back(new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) LipsyncRes(name));
 }
 
 void LipsyncManager::clear() {
@@ -2259,7 +2259,7 @@ bool LipsyncManager::setTarget(const char* path) {
         return false;
     }
     if (m_csv == nullptr) {
-        m_csv = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) csvb::CCsvbData();
+        m_csv = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) csvb::CCsvbData();
     }
     m_csv->Load(mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, data, size);
     pad_68 = path;
@@ -2522,7 +2522,7 @@ const char* MemoryManager::createTxtbuf(const char* str) {
     if (*str == '\0') {
         return "";
     }
-    char* buf = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    char* buf = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         char[strlen(str) + 0x10];
     strcpy(buf, str);
     m_txtbufs.push_back(buf);
@@ -2924,7 +2924,7 @@ void CharaPlayWink::term() {
 }
 
 ObjectLight::ObjectLight(const char* name, unsigned int id) : Object(static_cast<OBJTYPE>(5), name) {
-    m_light = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) LightObj(id);
+    m_light = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) LightObj(id);
 }
 
 ObjectLight::~ObjectLight() {
@@ -3433,7 +3433,7 @@ void CamManager::loadResource(const char* name) {
 
 // the camera of id 0 becomes the current one
 CamObj* CamManager::createCam(unsigned int id) {
-    CamObj* cam = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    CamObj* cam = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         CamObj(id, (m_list.pad_10 >> 2) & 1, m_list.pad_10 & 1);
     m_list.m_cams.push_back(cam);
     if (id == 0) {
@@ -4574,7 +4574,7 @@ void CharaEvaPlayer::play(CharaObj* chara, gf::GfEvtModel* model, CharaDysUpdate
     m_dys = dys;
     m_anm = anm;
     m_pos = pos;
-    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) CRchaEx();
+    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) CRchaEx();
     m_rcha->setup(mtl::ALLOC_HANDLE(), eva);
     m_time = 0.0f;
 }
@@ -4641,7 +4641,7 @@ void CharaEvaPlayerEff::play(gf::GfEvtModel* model, CharaEffectPlayer* player, v
     stop();
     m_model = model;
     m_player = player;
-    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) RchaChrEff();
+    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) RchaChrEff();
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
     pad_20 = 0;
 }
@@ -4742,25 +4742,25 @@ ObjectChara::~ObjectChara() {
 }
 
 void ObjectChara::createGfObj(gf::GF_OBJ_HANDLE* handle) {
-    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) CharaObj(m_name.m_str);
+    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) CharaObj(m_name.m_str);
     m_chara->createGfObj(handle);
     m_flags |= 1;
 }
 
 void ObjectChara::createGfObj(CHARA_TYPE type, unsigned int id, unsigned int a, unsigned int b) {
-    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) CharaObj(m_name.m_str);
+    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) CharaObj(m_name.m_str);
     m_chara->createGfObj(type, id, a, b);
     m_flags |= 1;
 }
 
 void ObjectChara::createModel(const char* name, unsigned int a, unsigned int b) {
-    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) CharaObj(m_name.m_str);
+    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) CharaObj(m_name.m_str);
     m_chara->createModel(name, a, b);
     m_flags &= ~1u;
 }
 
 void ObjectChara::createGhost() {
-    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) CharaObj(m_name.m_str);
+    m_chara = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) CharaObj(m_name.m_str);
     m_chara->createGhost();
     m_flags |= 1;
 }
@@ -4906,7 +4906,7 @@ void ObjectChara::OnManiSetRot(IManiCallback::SetParam& param) {
 
 ObjectEffect::ObjectEffect(const char* name)
     : Object(static_cast<OBJTYPE>(4), name), pad_150(false), pad_190(0) {
-    m_effect = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) EffectObj(name);
+    m_effect = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) EffectObj(name);
     m_caster = 0;
     m_mountActor = 0;
     m_mountName = "";
@@ -5050,9 +5050,9 @@ ObjectList::ObjectList(const char* name, bool flag)
     } else {
         m_flags &= ~1;
     }
-    m_root = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    m_root = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectTree(ROOT_TREE);
-    m_categories[0] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    m_categories[0] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectTree(CHR_TREE);
     {
         Object* parent = m_root;
@@ -5067,7 +5067,7 @@ ObjectList::ObjectList(const char* name, bool flag)
         }
     }
     m_counts[0] = 0;
-    m_categories[1] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    m_categories[1] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectTree(CAM_TREE);
     {
         Object* parent = m_root;
@@ -5082,7 +5082,7 @@ ObjectList::ObjectList(const char* name, bool flag)
         }
     }
     m_counts[1] = 0;
-    m_categories[2] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    m_categories[2] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectTree(EFF_TREE);
     {
         Object* parent = m_root;
@@ -5097,7 +5097,7 @@ ObjectList::ObjectList(const char* name, bool flag)
         }
     }
     m_counts[2] = 0;
-    m_categories[3] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    m_categories[3] = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectTree(LGT_TREE);
     {
         Object* parent = m_root;
@@ -5273,7 +5273,7 @@ bool ObjectList::isLoadingSub(Object* obj) const {
 }
 
 Object* ObjectList::createGfObj(const char* name, gf::GF_OBJ_HANDLE* handle) {
-    ObjectChara* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    ObjectChara* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectChara(name);
     obj->createGfObj(handle);
     Object* parent = m_categories[0];
@@ -5354,7 +5354,7 @@ Object* ObjectList::createCamera(const char* name, unsigned int id) {
             }
         }
     } else {
-        ObjectCamera* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+        ObjectCamera* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             ObjectCamera(name, id);
         Object* parent = m_categories[1];
         if (parent->m_child == nullptr) {
@@ -5375,7 +5375,7 @@ Object* ObjectList::createCamera(const char* name, unsigned int id) {
 }
 
 Object* ObjectList::createEffect(const char* name) {
-    ObjectEffect* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    ObjectEffect* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectEffect(name);
     Object* parent = m_categories[2];
     if (parent->m_child == nullptr) {
@@ -5403,7 +5403,7 @@ Object* ObjectList::createLight(const char* name, unsigned int id) {
             }
         }
     } else {
-        ObjectLight* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+        ObjectLight* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             ObjectLight(name, id);
         Object* parent = m_categories[3];
         if (parent->m_child == nullptr) {
@@ -5599,7 +5599,7 @@ Object* ObjectManager::createLight(const char* name, unsigned int id) {
 
 // 1.0.0's createScene (same signature): a new scene list, added to m_scenes
 ObjectList* ObjectManager::createScene(const char* name) {
-    ObjectList* list = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    ObjectList* list = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ObjectList(name, m_flags & 1);
     m_scenes.push_back(list);
     return list;
@@ -6423,7 +6423,7 @@ CamManager::CamManager() : m_cur(nullptr) {}
 void CamManager::init() {
     m_list.pad_10 = 0;
     for (unsigned long i = 0; i < 4; i++) {
-        CamInterface* cam = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+        CamInterface* cam = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             CamInterface(static_cast<fw::CAMERA_TYPE>(i));
         cam->addRef();
         m_interfaces.push_back(cam);
@@ -6518,7 +6518,7 @@ void ResPack::load(mtl::ALLOC_HANDLE handle, const char* name, IResPackEvent* ev
 }
 
 void ResPackManager::load(mtl::ALLOC_HANDLE handle, const char* name, IResPackEvent* event) {
-    ResPack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ResPack();
+    ResPack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ResPack();
     pack->load(handle, name, event);
     m_packs.push_back(pack);
 }
@@ -6547,7 +6547,7 @@ void ResManager::load(const char* name, IResEvent* event, bool packOnly) {
         }
         item->m_type = static_cast<RES_RESULT_TYPE>(2);
     } else {
-        item = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+        item = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             Item(name, event, packOnly, static_cast<RES_RESULT_TYPE>(0), nullptr, 0, false);
         m_entries.push_back(item);
     }
@@ -6560,7 +6560,7 @@ void ResManager::OnPackEvent(const IResPackEvent::PARAM& param) {
     unsigned long size = param.m_size;
     Item* item = search(name);
     if (item == nullptr) {
-        item = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+        item = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             Item(name, nullptr, false, static_cast<RES_RESULT_TYPE>(3), data, size, true);
     } else {
         if (item->m_data == nullptr) {
@@ -6570,7 +6570,7 @@ void ResManager::OnPackEvent(const IResPackEvent::PARAM& param) {
             item->m_packed = true;
             return;
         }
-        item = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+        item = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             Item(name, nullptr, false, static_cast<RES_RESULT_TYPE>(3), data, size, true);
     }
     m_entries.push_back(item);
@@ -6658,7 +6658,7 @@ void ShakerRes::create(const char* name) {
 void ShakerRes::update() {
     if (m_res != nullptr && m_res->valid() && m_rcha == nullptr) {
         void* data = m_res->getAssetData();
-        m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_static, nullptr, 0, 4, false) RchaCam();
+        m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_static, nullptr, 0) RchaCam();
         m_rcha->setup(mm::mtl::Singleton<MemoryManager>::getPtr()->m_static, data);
     }
 }
@@ -8681,7 +8681,7 @@ ModelObj* ModelManager::createModel(const char* name, bool flag, unsigned int ar
         obj->setReserve(user, true);
         return obj;
     }
-    obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ModelObj(name, flag, arg);
+    obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ModelObj(name, flag, arg);
     obj->setReserve(user, true);
     m_objs.push_back(obj);
     return obj;
@@ -8707,7 +8707,7 @@ ModelObj* ModelManager::createModel(const char* name, const ModelObj::DESC& desc
         obj->setReserve(user, true);
         return obj;
     }
-    obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+    obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
         ModelObj(name, desc, flag, arg);
     obj->setReserve(user, true);
     m_objs.push_back(obj);
@@ -8759,7 +8759,7 @@ ModelObj* ModelManager::createModel(int user) {
         obj->setReserve(user, true);
         return obj;
     }
-    obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ModelObj();
+    obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ModelObj();
     obj->setReserve(user, true);
     m_objs.push_back(obj);
     return obj;
@@ -8930,7 +8930,7 @@ void EffectManager::load(const char* name) {
     if (found != nullptr) {
         return;
     }
-    m_entries.push_back(new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) EffectRes(name));
+    m_entries.push_back(new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) EffectRes(name));
 }
 
 void EffectManager::loadResource(const char* name) {
@@ -9011,7 +9011,7 @@ void LightManager::playOffScrLight(unsigned int index) {
     if (data == nullptr || item->m_size == 0) {
         return;
     }
-    LightEvt* light = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) LightEvt();
+    LightEvt* light = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) LightEvt();
     m_offScrLights[index] = light;
     light->play(data, OFF_PATH, index);
 }
@@ -9330,7 +9330,7 @@ inline HideManager::Obj* HideManager::searchObj(OBJ_TYPE type, unsigned int id) 
 void HideManager::hideObj(OBJ_TYPE type, unsigned int id, bool hide) {
     Obj* obj = searchObj(type, id);
     if (obj == nullptr) {
-        obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) Obj(type, id);
+        obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Obj(type, id);
         m_objs.push_back(obj);
     }
     obj->exec(hide);
@@ -9402,7 +9402,7 @@ inline LodManager::Obj* LodManager::searchObj(unsigned int id) {
 void LodManager::playAnm(unsigned int id, bool reverse, bool skip) {
     Obj* obj = searchObj(id);
     if (obj == nullptr) {
-        obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) Obj(id);
+        obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Obj(id);
         m_objs.push_back(obj);
     }
     obj->exec(reverse, skip);
@@ -9411,7 +9411,7 @@ void LodManager::playAnm(unsigned int id, bool reverse, bool skip) {
 void LodManager::setSwitch(unsigned int id, unsigned int value) {
     Obj* obj = searchObj(id);
     if (obj == nullptr) {
-        obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) Obj(id);
+        obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Obj(id);
         m_objs.push_back(obj);
     }
     gf::GfGameEvent::setMapLodSwitch(obj->m_id, value);
@@ -9690,7 +9690,7 @@ void DataManager::updateCurrent() {
 }
 
 DataManager::OfsInfo* DataManager::createScene(const char* name) {
-    OfsInfo* info = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) OfsInfo(name);
+    OfsInfo* info = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) OfsInfo(name);
     m_scenes.push_back(info);
     return info;
 }
@@ -10250,7 +10250,7 @@ CamEvaPlayer::~CamEvaPlayer() {
 
 void CamEvaPlayer::play(CamBase* cam, void* data, const mm::Vec3& pos) {
     stop();
-    RchaCam* rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) RchaCam();
+    RchaCam* rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) RchaCam();
     m_cam = cam;
     m_rcha = rcha;
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
@@ -10271,7 +10271,7 @@ CamEvaPlayerEff::~CamEvaPlayerEff() {
 
 void CamEvaPlayerEff::play(void* data) {
     stop();
-    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) RchaCamEff();
+    m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) RchaCamEff();
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
     pad_10 = 0;
 }
@@ -11642,7 +11642,7 @@ Manager* Manager::create(ml::Scn* scn) {
         delete get();
     }
     mtl::ALLOC_HANDLE mem = gf::GfGameEvent::getEventMem();
-    return new (mem, nullptr, 0, 4, false) Manager(scn);
+    return new (mem, nullptr, 0) Manager(scn);
 }
 
 void Manager::destroy() {
@@ -12064,7 +12064,7 @@ bool StmPackData::OnFileEvent(ml::EventFileTh* event) {
 }
 
 void StmPackMemory::loadStream(const char* name, const char* header, const char* data) {
-    Pack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) Pack(name);
+    Pack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Pack(name);
     pack->m_header.create(mtl::ALLOC_HANDLE(), header);
     pack->m_data.create(data);
     pad_5860.push_back(pack);
@@ -12097,7 +12097,7 @@ void StmPackMemory::update() {
             return;
         }
         pad_18 = (mtl::MemManager::maxAllocSize(pad_c) >> 12) - 2;
-        pad_10 = mtl::MemManager::allocate(pad_c, pad_18 * 0x1000, 0x1000, false, "no name", 0);
+        pad_10 = mtl::MemManager::allocate(pad_c, pad_18 * 0x1000, 0x1000, "no name", 0);
         pad_8 |= 1;
     }
     if (pad_8 & 1) {
@@ -12428,7 +12428,7 @@ void Scheduler::func_item_loop(gf::GfObj* obj) {
 void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
     for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
         if ((*it)->m_handle == handle) {
-            Scheduler* scheduler = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false)
+            Scheduler* scheduler = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
                 Scheduler(**it, type);
             scheduler->setup();
             m_schedulers.push_back(scheduler);
@@ -12441,7 +12441,7 @@ void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
         }
     }
     Scheduler* scheduler =
-        new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) Scheduler(handle, type);
+        new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Scheduler(handle, type);
     scheduler->setup();
     m_schedulers.push_back(scheduler);
 }

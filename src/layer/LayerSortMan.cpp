@@ -162,8 +162,7 @@ void LayerTextureObj::setupTexture(const unsigned char* res, LayerManager* manag
     textureRelease();
     m_res = reinterpret_cast<const LayerResTextureHead*>(res);
     m_texNum = m_res->m_num;
-    void* mem = mtl::MemManager::allocate(manager->m_gxHandle, m_texNum * sizeof(grlib::CGLibTextureBuffer), 16,
-                                          false, "no name", 0);
+    void* mem = mtl::MemManager::allocate(manager->m_gxHandle, m_texNum * sizeof(grlib::CGLibTextureBuffer), 16, "no name", 0);
     m_mem = mem;
     m_textures = static_cast<grlib::CGLibTextureBuffer*>(mem);
     for (int i = 0; i < m_texNum; i++) {

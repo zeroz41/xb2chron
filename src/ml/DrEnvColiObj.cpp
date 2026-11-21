@@ -61,7 +61,7 @@ void DrEnvColiMan::clear() {
 }
 
 DrEnvColiObj* DrEnvColiMan::createObj(const void* resource) {
-    DrEnvColiObj* obj = new (m_drMan->m_resHandle, nullptr, 0, 4, false) DrEnvColiObj(m_drMan);
+    DrEnvColiObj* obj = new (m_drMan->m_resHandle, nullptr, 0) DrEnvColiObj(m_drMan);
     obj->setDataAdd(resource);
     m_stock[DrMan::s_nDblStockIdx].push_back(obj);
     return obj;
@@ -254,7 +254,7 @@ void DrEnvColiObj::setDataAdd(const void* data) {
     m_list = m_data + header->m_listOfs;
     m_tree = reinterpret_cast<const EnvColiListTreeData*>(m_data + header->m_treeOfs);
     m_work = static_cast<EnvColiWork*>(
-        mtl::MemManager::allocate(m_drMan->m_allocHandle, header->m_listNum * 0x30, 0x10, false, "no name", 0));
+        mtl::MemManager::allocate(m_drMan->m_allocHandle, header->m_listNum * 0x30, 0x10, "no name", 0));
     for (int i = 0; i < header->m_listNum; i++) {
         switch (*reinterpret_cast<const unsigned short*>(m_list + i * 0x20 + 4)) {
         case 0: {
@@ -457,7 +457,7 @@ DrGlobalIBLPack* DrGlobalIBLMan::createObj(const void* resource) {
     if (!DrGlobalIBLPack::checkFileType(resource)) {
         return nullptr;
     }
-    DrGlobalIBLPack* pack = new (m_drMan->m_resHandle, nullptr, 0, 4, false) DrGlobalIBLPack(resource, m_view);
+    DrGlobalIBLPack* pack = new (m_drMan->m_resHandle, nullptr, 0) DrGlobalIBLPack(resource, m_view);
     m_stock[DrMan::s_nDblStockIdx].push_back(pack);
     return pack;
 }

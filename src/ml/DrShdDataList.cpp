@@ -74,7 +74,7 @@ namespace ml {
 DrShdDataList::DrShdDataList(DrMan* drMan)
     : m_pRes(nullptr), m_pDrMan(drMan), m_pResShdWork(nullptr), m_pMpfObj(nullptr) {
     memset(m_pShdObj, 0, sizeof(m_pShdObj));
-    m_pShdList = new (m_pDrMan->m_workHandle, nullptr, 0, 4, false) grlib::CGLibShdListBase<DrShdDataObj>();
+    m_pShdList = new (m_pDrMan->m_workHandle, nullptr, 0) grlib::CGLibShdListBase<DrShdDataObj>();
     createWork();
     createShader();
 }
@@ -199,14 +199,14 @@ void DrShdDataObj::setupShader(DrResFetch* fetch) { grlib::CGLibCtlShader::setSh
 void DrShdDataObj::setupComputeShader() { grlib::CGLibCtlShader::setComputeShader(*this); }
 
 DrShdLgtMan::DrShdLgtMan(DrMan* drMan) : m_pDrMan(drMan), m_pRes(nullptr), m_pHybrid(nullptr), m_pClustered(nullptr) {
-    m_pShdList = new (m_pDrMan->m_workHandle, nullptr, 0, 4, false) grlib::CGLibShdListBase<DrShdLgtObj>;
+    m_pShdList = new (m_pDrMan->m_workHandle, nullptr, 0) grlib::CGLibShdListBase<DrShdLgtObj>;
     m_fetch.setLgtVertexParam();
     releaseLightShader();
     int idx;
     reloadShader(idx);
-    m_pHybrid = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtHybrid(drMan);
-    m_pGlobalIBL = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtGlobalIBL(drMan);
-    m_pClustered = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtClustered(drMan, true);
+    m_pHybrid = new (drMan->m_workHandle, nullptr, 0) DrShdLgtHybrid(drMan);
+    m_pGlobalIBL = new (drMan->m_workHandle, nullptr, 0) DrShdLgtGlobalIBL(drMan);
+    m_pClustered = new (drMan->m_workHandle, nullptr, 0) DrShdLgtClustered(drMan, true);
 }
 
 void DrShdLgtMan::releaseLightShader() {
@@ -222,7 +222,7 @@ void DrShdLgtMan::reloadShader(int) {
         m_pRes = scn->allocEntryRes("/monolib/shader/shd_lgt.wishp");
     }
     if (m_pRes == nullptr) {
-        m_pRes = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+        m_pRes = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
         m_pRes->loadBlock(m_pDrMan->m_fileHandle, "/monolib/shader/shd_lgt.wishp", 0x1000, 0);
     }
     if (m_pShdList->createPacShader(m_pRes->m_data, 1011, true)) {
@@ -369,10 +369,10 @@ DrShdLgtObj* DrShdLgtMan::getGlobalIBLShader(GIBL_SHADER_TYPE type) { return &m_
 void DrShdLgtMan::setupGlobalIBLShader(DrShdLgtObj* shader) { shader->shaderSetup(&m_fetch); }
 
 DrShdMan::DrShdMan(DrMan* drMan) : m_dataList(nullptr), m_mdoMan(nullptr), m_fetchMan(nullptr), m_lgtMan(nullptr), m_pDrMan(drMan) {
-    m_dataList = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdDataList(m_pDrMan);
-    m_mdoMan = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdMdoMan;
-    m_fetchMan = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdFetchMan(m_pDrMan);
-    m_lgtMan = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtMan(m_pDrMan);
+    m_dataList = new (drMan->m_workHandle, nullptr, 0) DrShdDataList(m_pDrMan);
+    m_mdoMan = new (drMan->m_workHandle, nullptr, 0) DrShdMdoMan;
+    m_fetchMan = new (drMan->m_workHandle, nullptr, 0) DrShdFetchMan(m_pDrMan);
+    m_lgtMan = new (drMan->m_workHandle, nullptr, 0) DrShdLgtMan(m_pDrMan);
 }
 
 DrShdMan::~DrShdMan() {
@@ -438,7 +438,7 @@ DrShdMdoDecShdObj* DrShdMdoMan::createShaderObj(const unsigned char* shdData, co
         }
     }
     DrShdMdoDecShdObj* obj =
-        new (DrMan::getIns()->m_resHandle, nullptr, 0, 4, false) DrShdMdoDecShdObj(shdData, tblData, tech);
+        new (DrMan::getIns()->m_resHandle, nullptr, 0) DrShdMdoDecShdObj(shdData, tblData, tech);
     if (obj != nullptr) {
         append(obj);
     }
@@ -455,7 +455,7 @@ DrShdMdoDecShdObj* DrShdMdoMan::createShaderObj(DrCalcStmListObj* stmObj, const 
     }
     DrCalcStmListObj::ResTexObj* res = stmObj->getResShaderObj();
     DrShdMdoDecShdObj* obj =
-        new (DrMan::getIns()->m_resHandle, nullptr, 0, 4, false) DrShdMdoDecShdObj(res->m_pData, tblData, tech);
+        new (DrMan::getIns()->m_resHandle, nullptr, 0) DrShdMdoDecShdObj(res->m_pData, tblData, tech);
     obj->m_pStmObj = stmObj;
     if (obj != nullptr) {
         append(obj);

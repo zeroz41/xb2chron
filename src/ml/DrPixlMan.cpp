@@ -110,11 +110,11 @@ GrlSurfaceFormat DrPixlFormat::s_ShwRaytraceFormat = static_cast<GrlSurfaceForma
 DrPixlDeferred::DrPixlDeferred(DrMan* drMan, DrPixlMan* pixlMan)
     : pad_0(), m_drMan(drMan), m_pixlMan(pixlMan), m_shadowTarget(nullptr) {
     m_shdMan = drMan->m_shdMan;
-    m_shadowTarget = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_shadowTarget = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_shadowTarget->setTextureInfo(1.0f, 1.0f, DrPixlFormat::s_DirShadowFormat, true,
                                    (DrPixlMemMan::get()->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dirShadowOfs[0]);
     for (int i = 0; i < 2; i++) {
-        m_shadowTargetDbl[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_shadowTargetDbl[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
     m_shadowWidth = 1;
     m_shadowHeight = 1;
@@ -315,7 +315,7 @@ void DrPixlMan::resetColorBuff(bool capture) {
         if (capture) {
             m_objTbl->m_flags |= 0x10;
             if (m_objTbl->m_capture == nullptr) {
-                m_objTbl->m_capture = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+                m_objTbl->m_capture = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
             }
         } else {
             m_objTbl->m_flags &= ~0x10;
@@ -1065,7 +1065,7 @@ DrPixlOccQuery::DrPixlOccQuery(DrMan* drMan, DrPixlMan* pixlMan)
     m_shader = m_shdList->getSelectShdObj(4);
     m_occTypeOfs = m_shader->getDeclarationOfs("OCC_TYPE");
     m_buffer = static_cast<DrResQueryObj*>(mtl::MemManager::allocate(DrMan::getIns()->m_queryHandle,
-                                                                     sizeof(DrResQueryObj) * 0x800, 0x40, false,
+                                                                     sizeof(DrResQueryObj) * 0x800, 0x40,
                                                                      "no name", 0));
     m_objs = m_buffer;
     m_capacity = 0x800;
@@ -1204,9 +1204,9 @@ void DrPixlOccQuery::occRenderPosAABB(DrResQueryAcc* acc, const mm::Mat44* mtx, 
 
 inline DrPixlPostMan::VolumeWork::VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : m_drMan(drMan), m_pixlMan(pixlMan), m_postMan(postMan), m_flag(false) {
-    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) RenderVolume(m_drMan);
+    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) RenderVolume(m_drMan);
     m_volume[0]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
-    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) RenderVolume(m_drMan);
+    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) RenderVolume(m_drMan);
     m_volume[1]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
 }
 
@@ -1218,30 +1218,30 @@ DrPixlPostMan::DrPixlPostMan(DrMan* drMan, DrPixlMan* pixlMan, int)
       m_glassBr(nullptr), m_capture(nullptr), m_unbranchToDepth(nullptr), m_downDepth(), m_refraction(nullptr),
       m_refractionHalf(nullptr), m_quaterNormal(nullptr), m_depthBuff(nullptr), m_refractionQuery(nullptr), m_flags(0),
       m_waterFog(0.0f) {
-    m_volumeWork = new (m_drMan->m_workHandle, nullptr, 0, 4, false) VolumeWork(m_drMan, m_pixlMan, this);
-    m_toneMap = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjToneMap(m_drMan, m_pixlMan, this);
-    m_fxaa = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjFxAA(m_drMan, m_pixlMan, this);
-    m_cubeMapMultiIBL = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjCubeMapMultiIBL(m_drMan, m_pixlMan, this);
-    m_cubeMapIBL = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjCubeMapIBL(m_drMan, m_pixlMan, this);
-    m_downDepth[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_downDepth[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_quaterNormal = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_depthBuff = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_bloom = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjBloom(m_drMan, m_pixlMan, this);
-    m_volume = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjVolume(m_drMan, m_pixlMan, this);
-    m_skyDome = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlSkyDome(m_drMan);
-    m_rainDrop = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjRainDrop(m_drMan, m_pixlMan, this);
-    m_toonGrad = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlToonGrad(m_drMan);
-    m_tmaa = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjTMAA(m_drMan, pixlMan, this);
-    m_ssr = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjSSR(m_drMan, pixlMan, this);
-    m_tssao = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjTSSAO(m_drMan, pixlMan, this);
-    m_expStencil = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjExpStencil(m_drMan);
-    m_refractionQuery = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrResUseQueryObj();
-    m_histgram = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjHistgram(m_drMan, m_pixlMan, this);
-    m_unbranchToDepth = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjUnbranchToDepth(m_drMan, m_pixlMan, this);
-    m_shadowRaytrace = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlShadowRaytrace(m_drMan);
+    m_volumeWork = new (m_drMan->m_workHandle, nullptr, 0) VolumeWork(m_drMan, m_pixlMan, this);
+    m_toneMap = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjToneMap(m_drMan, m_pixlMan, this);
+    m_fxaa = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjFxAA(m_drMan, m_pixlMan, this);
+    m_cubeMapMultiIBL = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjCubeMapMultiIBL(m_drMan, m_pixlMan, this);
+    m_cubeMapIBL = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjCubeMapIBL(m_drMan, m_pixlMan, this);
+    m_downDepth[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_downDepth[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_quaterNormal = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_depthBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_bloom = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjBloom(m_drMan, m_pixlMan, this);
+    m_volume = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjVolume(m_drMan, m_pixlMan, this);
+    m_skyDome = new (m_drMan->m_workHandle, nullptr, 0) DrPixlSkyDome(m_drMan);
+    m_rainDrop = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjRainDrop(m_drMan, m_pixlMan, this);
+    m_toonGrad = new (m_drMan->m_workHandle, nullptr, 0) DrPixlToonGrad(m_drMan);
+    m_tmaa = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjTMAA(m_drMan, pixlMan, this);
+    m_ssr = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjSSR(m_drMan, pixlMan, this);
+    m_tssao = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjTSSAO(m_drMan, pixlMan, this);
+    m_expStencil = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjExpStencil(m_drMan);
+    m_refractionQuery = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
+    m_histgram = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjHistgram(m_drMan, m_pixlMan, this);
+    m_unbranchToDepth = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjUnbranchToDepth(m_drMan, m_pixlMan, this);
+    m_shadowRaytrace = new (m_drMan->m_workHandle, nullptr, 0) DrPixlShadowRaytrace(m_drMan);
     setupDepthBuff();
-    m_refractionHalf = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_refractionHalf = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
 }
 
 DrPixlPostMan::~DrPixlPostMan() {
@@ -1368,7 +1368,7 @@ void DrPixlPostMan::setBlur(bool on) {
     if (on) {
         m_flags |= 0x80040;
         if (m_motionBlur2 == nullptr) {
-            m_motionBlur2 = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjMotionBlur2(m_drMan, m_pixlMan, this);
+            m_motionBlur2 = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjMotionBlur2(m_drMan, m_pixlMan, this);
         }
     } else if (m_flags & 0x40) {
         if (m_motionBlur != nullptr) {
@@ -1387,7 +1387,7 @@ void DrPixlPostMan::setDepthField(bool on) {
     if (on) {
         m_flags |= 0x80020;
         if (m_depthOfField == nullptr) {
-            m_depthOfField = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlPostObjDepthofField(m_drMan, m_pixlMan, this);
+            m_depthOfField = new (m_drMan->m_workHandle, nullptr, 0) DrPixlPostObjDepthofField(m_drMan, m_pixlMan, this);
         }
     } else if (m_flags & 0x20) {
         m_flags &= ~0x20;
@@ -1776,16 +1776,16 @@ grlib::CGLibTextureBuffer* DrPixlPostMan::getToonDarkGradTex() const {
 
 DrPixlPostObjBloom::DrPixlPostObjBloom(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_bloomBuff(), m_scaleBuff(), m_perFrame(0), m_flags(0) {
-    m_bloomBuff[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_bloomBuff[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_bloomBuff[2] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_bloomBuff[3] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_bloomBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_bloomBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_bloomBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_bloomBuff[3] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     for (int i = 0; i < 5; i++) {
-        m_scaleBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-        m_scaleWorkBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_scaleBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+        m_scaleWorkBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
     for (int i = 0; i < 2; i++) {
-        m_dblBuff[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_dblBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
     m_flags |= 1;
     m_bloomType = 0;
@@ -1934,13 +1934,13 @@ void DrPixlPostObjBloom::calculateLensFlare() {
 
 DrPixlPostObjDepthofField::DrPixlPostObjDepthofField(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_pixlLv(0), m_pixlScale(1.0f) {
-    m_calcBuff[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_calcBuff[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_calcBuff[2] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_lastBuff = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_autoBuff = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_float2Buff = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
-    m_calcSampBuff = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_calcBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_calcBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_calcBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_lastBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_autoBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_float2Buff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_calcSampBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     resetColorBuff();
     m_float2Buff->setTextureInfo(1.0f, 1.0f, static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_FLOAT_X2), false, 0);
     m_samplePos[0][0] = 0.5f;
@@ -2245,12 +2245,12 @@ DrPixlPostObjMotionBlur::~DrPixlPostObjMotionBlur() {
 DrPixlPostObjToneMap::DrPixlPostObjToneMap(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_lumScale(1.0f), m_flags(0x10), pad_B8(0) {
     for (int i = 0; i < 6; i++) {
-        m_sclDown[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+        m_sclDown[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     }
     m_uniform[0].setup(16);
     m_uniform[1].setup(16);
-    m_lumBuff[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
-    m_lumBuff[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+    m_lumBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_lumBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     m_lumCur = m_lumBuff[0];
     for (int i = 0; i < 2; i++) {
         m_lumBuff[i]->setTextureInfo(1.0f, 1.0f, static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_HALF_X1), false, 0);
@@ -2307,9 +2307,9 @@ void DrPixlPostObjToneMap::createSclDow() {
 
 DrPixlPostObjVolume::DrPixlPostObjVolume(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_pos(0.0f, 0.0f, 0.0f) {
-    m_volumeBuff[0] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
-    m_volumeBuff[1] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
-    m_volumeBuff[2] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+    m_volumeBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_volumeBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_volumeBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     calcColorBuff();
 }
 
@@ -2735,7 +2735,7 @@ DrPixlShadowObj* DrPixlShadowMan::createDirCacheShadow(DrLightObj* light, int si
     work->m_type = 1;
     work->m_useCount = 1;
 found:
-    DrPixlShadowObjDir* obj = new (m_drMan->m_resHandle, nullptr, 0, 4, false) DrPixlShadowObjDir(m_drMan);
+    DrPixlShadowObjDir* obj = new (m_drMan->m_resHandle, nullptr, 0) DrPixlShadowObjDir(m_drMan);
     obj->m_depthTarget = work;
     obj->pad_4A = 0;
     obj->m_lightObj = light;
@@ -2795,7 +2795,7 @@ DrPixlShadowObj* DrPixlShadowMan::createSptShadow(DrLightObj* light, int sizeTyp
     work->m_index = sizeType;
     work->m_useCount = 1;
 found:
-    DrPixlShadowObjSpt* obj = new (m_drMan->m_resHandle, nullptr, 0, 4, false) DrPixlShadowObjSpt(m_drMan);
+    DrPixlShadowObjSpt* obj = new (m_drMan->m_resHandle, nullptr, 0) DrPixlShadowObjSpt(m_drMan);
     obj->m_depthTarget = work;
     obj->pad_4A = 0;
     obj->m_lightObj = light;

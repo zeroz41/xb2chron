@@ -91,7 +91,7 @@ bool CGLibManager::deviceInit() {
     CGLibMemHandle::setup(info);
     bool result = init();
     if (!m_pSystemContext) {
-        m_pSystemContext = new (CGLibMemHandle::s_hMemHandle, nullptr, 0, 4, false) context::CGLibSystemContext;
+        m_pSystemContext = new (CGLibMemHandle::s_hMemHandle, nullptr, 0) context::CGLibSystemContext;
     }
     m_pSystemContext->setup();
     return result;

@@ -50,9 +50,9 @@ NvmshResMan::NvmshResMan(mtl::ALLOC_HANDLE handle, int size, int acSize)
     m_bufferSize = size;
     m_buffer = static_cast<unsigned char*>(mtl::MemManager::allocate(
         handle,
-        m_bufferSize + acSize + 0x460, 0x40, false,
+        m_bufferSize + acSize + 0x460, 0x40,
         "no name", 0));
-    m_memMan = new (handle, nullptr, 0, 4, false) NvmshResMemMan(m_buffer, m_bufferSize, handle);
+    m_memMan = new (handle, nullptr, 0) NvmshResMemMan(m_buffer, m_bufferSize, handle);
     m_workBuf = m_buffer + m_bufferSize;
     unsigned char* calc = m_buffer + (m_bufferSize + acSize);
     m_calcTbl = reinterpret_cast<_NaviCalcResTbl*>(calc);

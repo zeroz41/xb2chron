@@ -36,7 +36,7 @@ public:
         m_count = count;
         m_bitWords = count / 32;
         unsigned long bytes = count * sizeof(T0) + m_bitWords * 4;
-        m_buffer = mtl::MemManager::allocate(mem, bytes, 4, false, "no name", 0);
+        m_buffer = mtl::MemManager::allocate(mem, bytes, 4, "no name", 0);
         memset(m_buffer, 0, bytes);
         m_blocks = static_cast<T0*>(m_buffer);
         m_usedBits = reinterpret_cast<unsigned int*>(static_cast<unsigned char*>(m_buffer) + count * sizeof(T0));

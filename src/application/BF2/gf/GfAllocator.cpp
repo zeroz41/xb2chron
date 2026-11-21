@@ -48,7 +48,7 @@ void* GfAllocator::allocate(unsigned long size, unsigned long alignment) {
             return memory;
         }
     }
-    return mtl::MemManager::allocate(m_hMem, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_hMem, size, alignment, "no name", 0);
 }
 
 void GfAllocator::deallocate(void* memory) {

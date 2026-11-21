@@ -292,8 +292,8 @@ DrCalcGpuCost::~DrCalcGpuCost() {}
 DrCalcMan::DrCalcMan(DrMan* drMan, int viewIdx) {
     m_pDrMan = drMan;
     m_viewIdx = viewIdx;
-    m_pViewWork = new (drMan->m_workHandle, nullptr, 0, 4, false) DrCalcViewWork(drMan);
-    m_pClipMan = new (m_pDrMan->m_workHandle, nullptr, 0, 4, false) DrCalcClipMan(drMan, m_pViewWork);
+    m_pViewWork = new (drMan->m_workHandle, nullptr, 0) DrCalcViewWork(drMan);
+    m_pClipMan = new (m_pDrMan->m_workHandle, nullptr, 0) DrCalcClipMan(drMan, m_pViewWork);
 }
 
 DrCalcMan::~DrCalcMan() {
@@ -498,7 +498,7 @@ void DrCalcClipMan::calcBitTbl() {
             }
             m_bitTblSize = size;
             m_pBitTbl = static_cast<unsigned int*>(
-                mtl::MemManager::allocate(m_pDrMan->m_allocHandle, size, 0x20, false, "no name", 0));
+                mtl::MemManager::allocate(m_pDrMan->m_allocHandle, size, 0x20, "no name", 0));
         }
     } else {
         if (m_pBitTbl != nullptr) {
@@ -529,7 +529,7 @@ bool DrCalcClipMan::testPlaneClip(const mm::Vec3& pos, float radius) {
 
 DrCalcClipObj* DrCalcClipMan::createClipObj(const void* resource) {
     CS lock(*DrMan::getCriticalSection());
-    DrCalcClipObj* pObj = new (m_pDrMan->m_workHandle, nullptr, 0, 4, false)
+    DrCalcClipObj* pObj = new (m_pDrMan->m_workHandle, nullptr, 0)
         DrCalcClipObj(static_cast<const unsigned char*>(resource), m_pDrMan);
     m_clipStockLists[DrMan::s_nDblStockIdx].pushBack(pObj);
     return pObj;
@@ -537,7 +537,7 @@ DrCalcClipObj* DrCalcClipMan::createClipObj(const void* resource) {
 
 DrCalcCpPlaneObj* DrCalcClipMan::createCpPlaneObj(const void* resource) {
     CS lock(*DrMan::getCriticalSection());
-    DrCalcCpPlaneObj* pObj = new (m_pDrMan->m_workHandle, nullptr, 0, 4, false) DrCalcCpPlaneObj(resource);
+    DrCalcCpPlaneObj* pObj = new (m_pDrMan->m_workHandle, nullptr, 0) DrCalcCpPlaneObj(resource);
     m_cpPlaneStockLists[DrMan::s_nDblStockIdx].pushBack(pObj);
     return pObj;
 }
@@ -580,7 +580,7 @@ void DrCalcClipObj::setupClip(const unsigned char* pRes, DrMan* drMan) {
         size += (32 - size % 32) % 32;
         m_bitWorkSize = size;
         m_pBitWork = static_cast<unsigned int*>(
-            mtl::MemManager::allocate(drMan->m_allocHandle, m_bitWorkSize, 0x20, false, "no name", 0));
+            mtl::MemManager::allocate(drMan->m_allocHandle, m_bitWorkSize, 0x20, "no name", 0));
     } else {
         m_pBitData = nullptr;
     }

@@ -72,7 +72,7 @@ CSNC::~CSNC() {
 
 MicroThreadNx::MicroThreadNx() {
     for (int i = 0; i < 16; i++) {
-        m_fibers[i].m_stack = mtl::MemManager::allocate(WorkCpu::getMemStack(), 0x10000, 0x1000, false, "no name", 0);
+        m_fibers[i].m_stack = mtl::MemManager::allocate(WorkCpu::getMemStack(), 0x10000, 0x1000, "no name", 0);
     }
 }
 
@@ -114,7 +114,7 @@ void MicroThreadNx::switchThreadMain(MTHREAD*) {
 MicroThread* MicroThread::create() {
     MicroThread* instance = sys();
     if (instance == nullptr) {
-        instance = new (MlMem::getProductMem(), nullptr, 0, 4, false) MicroThreadNx();
+        instance = new (MlMem::getProductMem(), nullptr, 0) MicroThreadNx();
     }
     return instance;
 }
@@ -134,7 +134,7 @@ MLTHG* MicroThread::createGroup() {
             break;
         }
     }
-    GROUP* group = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) GROUP();
+    GROUP* group = new (WorkUtil::getWorkMem(), nullptr, 0) GROUP();
     group->m_id = reinterpret_cast<MLTHG*>(index);
     m_groups[index] = group;
     ++m_groupNum;
@@ -308,7 +308,7 @@ Thread* Thread::create(const char* name, bool start, unsigned int (*func)(void*)
 
 bool Thread::create(Thread** thread, const char* name, bool start, unsigned int (*func)(void*), void* arg,
                     unsigned int stackSize, CPUID cpu, int priority) {
-    new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) ThreadNx(thread, name, start, func, arg, stackSize, cpu, priority);
+    new (WorkUtil::getWorkMem(), nullptr, 0) ThreadNx(thread, name, start, func, arg, stackSize, cpu, priority);
     (*thread)->addRef();
     return *thread != nullptr;
 }
@@ -336,7 +336,7 @@ ThreadNx::ThreadNx(Thread** thread, const char* name, bool start, unsigned int (
                    unsigned int stackSize, CPUID cpu, int priority)
     : m_cpu(cpu), m_event(false, false), m_stack(nullptr), m_arg(arg), m_func(func), m_state(0) {
     *thread = this;
-    m_stack = mtl::MemManager::allocate(WorkCpu::getMemStack(), stackSize == 0 ? 0x10000 : stackSize, 0x1000, false,
+    m_stack = mtl::MemManager::allocate(WorkCpu::getMemStack(), stackSize == 0 ? 0x10000 : stackSize, 0x1000,
                                         "no name", 0);
     memset(m_stack, 0xA5, stackSize == 0 ? 0x10000 : stackSize);
     // monolib's priority counts up from the SDK's default

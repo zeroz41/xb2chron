@@ -337,12 +337,12 @@ unsigned int GfDataZlib::fnThreadSave(void* argument) {
 void GfDataZlib::execCompress() {
     unsigned long capacity = m_compress.m_srcSize + 0x10;
     m_compress.setOut(static_cast<unsigned char*>(
-        mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), capacity, 0x10, false, "no name", 0)));
+        mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), capacity, 0x10, "no name", 0)));
     memset(m_compress.m_out, 0, capacity);
     const unsigned char header[0x10] = {0x7E, 0xC0, 0xE2, 0xC9, 0x45, 0x98, 0xCE, 0x03,
                                         0xA7, 0x98, 0xF1, 0x33, 0x6A, 0xE7, 0x25, 0x80};
     memcpy(m_compress.m_out, header, sizeof(header));
-    void* work = mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), 0x41730, 0x10, false, "no name", 0);
+    void* work = mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), 0x41730, 0x10, "no name", 0);
     unsigned long size;
     nn::util::CompressZlib(&size, m_compress.m_out + 0x10, m_compress.m_srcSize, m_compress.m_src,
                            m_compress.m_srcSize, work, 0x41730);
@@ -363,9 +363,9 @@ void GfDataZlib::execDecompress() {
     const unsigned char* src = static_cast<const unsigned char*>(m_decompress.m_src) + 0x10;
     unsigned long srcSize = m_decompress.m_srcSize - 0x10;
     m_decompress.setOut(static_cast<unsigned char*>(
-        mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), sizeof(SDataSaveIra) * 2, 0x10, false, "no name", 0)));
+        mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), sizeof(SDataSaveIra) * 2, 0x10, "no name", 0)));
     memset(m_decompress.m_out, 0, sizeof(SDataSaveIra) * 2);
-    void* work = mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), 0x1BF0, 0x10, false, "no name", 0);
+    void* work = mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), 0x1BF0, 0x10, "no name", 0);
     nn::util::DecompressZlib(m_decompress.m_out, sizeof(SDataSaveIra) * 2, src, srcSize, work, 0x1BF0);
     if (work != nullptr) {
         mtl::MemManager::deallocate(work, 0, false);

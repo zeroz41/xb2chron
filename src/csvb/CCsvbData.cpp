@@ -74,7 +74,7 @@ bool CCsvbData::Load(mtl::ALLOC_HANDLE handle, const void* pData, unsigned int s
     if (m_dataCount != 0) {
         m_stringSize = info.stringSize;
         if (m_stringSize != 0) {
-            m_pStrings = static_cast<char*>(mtl::MemManager::allocate(handle, m_stringSize, 4, false, "no name", 0));
+            m_pStrings = static_cast<char*>(mtl::MemManager::allocate(handle, m_stringSize, 4, "no name", 0));
             memcpy(m_pStrings, info.pStrings, m_stringSize);
         }
         m_pData = CCsvbUtility::CreateCsvbData(handle, info.pDataInfo, m_dataCount, info.pValues, m_pStrings, false);

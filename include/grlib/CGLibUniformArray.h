@@ -60,7 +60,7 @@ void CGLibUniformArray<T>::setupArray(unsigned int num) {
     release();
     m_num = num;
     m_pArray = static_cast<T*>(
-        mtl::MemManager::allocate(CGLibMemHandle::s_hMemHandle, num * sizeof(T), 8, false, "no name", 0));
+        mtl::MemManager::allocate(CGLibMemHandle::s_hMemHandle, num * sizeof(T), 8, "no name", 0));
     for (unsigned int i = 0; i < m_num; i++) {
         new (&m_pArray[i]) T();
     }

@@ -27,7 +27,7 @@ SoundResource* SoundResource::request(mm::mtl::IAllocator* allocator, const char
         resource->addRef();
         return resource;
     }
-    resource = new (ResourceManager::getMemSYS(), nullptr, 0, 4, false) SoundResource(allocator, prio);
+    resource = new (ResourceManager::getMemSYS(), nullptr, 0) SoundResource(allocator, prio);
     if (resource != nullptr) {
         resource->setPath(path);
         resource->m_info = info;

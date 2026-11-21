@@ -1082,7 +1082,7 @@ void convertSHMatrix(mm::Mat44& mtx, const float* sh) {
 // --- irrvol::MemHandlebaseAllocator ---
 namespace irrvol {
 void* MemHandlebaseAllocator::allocate(unsigned long size, unsigned long alignment) {
-    return mtl::MemManager::allocate(m_handle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_handle, size, alignment, "no name", 0);
 }
 
 void MemHandlebaseAllocator::deallocate(void* memory) {
@@ -1156,7 +1156,7 @@ DrEnvironmentMan::DrEnvironmentMan(DrMan* drMan, DrLightMan* lightMan, DrFogMan*
     m_fogMan = fogMan;
     m_lgtArg = lgtArg;
     memset(m_objList, 0, 0x48);
-    m_envColiMan = new (drMan->m_workHandle, nullptr, 0, 4, false) DrEnvColiMan(drMan);
+    m_envColiMan = new (drMan->m_workHandle, nullptr, 0) DrEnvColiMan(drMan);
 }
 
 DrEnvironmentMan::~DrEnvironmentMan() {
@@ -1178,7 +1178,7 @@ DrEnvironmentMan::~DrEnvironmentMan() {
 }
 
 DrEnvironmentObj* DrEnvironmentMan::createObj(const void* resource) {
-    DrEnvironmentObjLgt* obj = new (m_drMan->m_resHandle, nullptr, 0, 4, false)
+    DrEnvironmentObjLgt* obj = new (m_drMan->m_resHandle, nullptr, 0)
         DrEnvironmentObjLgt(resource, m_drMan, m_lightMan, m_fogMan, m_lgtArg);
     ObjList& list = m_objList[DrMan::s_nDblStockIdx];
     if (list.m_tail != nullptr) {
@@ -1850,8 +1850,8 @@ void DrIBLObj::initialize(DrMan* drMan) {
     m_prims = reinterpret_cast<const _IBLPrimHeader*>(data + header->primOfs);
     m_tree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->treeOfs);
     m_texNum = header->num;
-    m_texA = new (drMan->m_resHandle, nullptr, 0, 4, false) grlib::CGLibTextureBuffer[m_texNum];
-    m_texB = new (drMan->m_resHandle, nullptr, 0, 4, false) grlib::CGLibTextureBuffer[m_texNum];
+    m_texA = new (drMan->m_resHandle, nullptr, 0) grlib::CGLibTextureBuffer[m_texNum];
+    m_texB = new (drMan->m_resHandle, nullptr, 0) grlib::CGLibTextureBuffer[m_texNum];
     for (unsigned int i = 0; i < m_texNum; i++) {
         const TexEntry* tex = m_texEntry + i;
         grlib::CGLibTexture::createTextureImagePtrs(m_texA[i], static_cast<const unsigned char*>(m_data) + tex->ofsA,
@@ -1859,7 +1859,7 @@ void DrIBLObj::initialize(DrMan* drMan) {
         grlib::CGLibTexture::createTextureImagePtrs(m_texB[i], static_cast<const unsigned char*>(m_data) + tex->ofsB,
                                                     tex->sizeB, false, nullptr, true);
     }
-    m_coliAcc = new (drMan->m_resHandle, nullptr, 0, 4, false) DrIBLColiAcc(m_data, drMan->m_resHandle);
+    m_coliAcc = new (drMan->m_resHandle, nullptr, 0) DrIBLColiAcc(m_data, drMan->m_resHandle);
     m_flags |= 1;
 }
 

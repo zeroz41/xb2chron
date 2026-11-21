@@ -196,7 +196,7 @@ nn::os::FiberType* FrameworkLauncher::mlthFnBuild(void*) {
             acc.setAutoReduction(false);
         }
     }
-    new (ml::MlMem::getProductMem(), nullptr, 0, 4, false) fw::Framework();
+    new (ml::MlMem::getProductMem(), nullptr, 0) fw::Framework();
     fw::FrameworkEnv env;
     env.pad_0 = reinterpret_cast<unsigned long>(proc);
     env.m_scn = getScn();

@@ -268,7 +268,7 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
 }
 
 void* IDColiMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
-    return mtl::MemManager::allocate(m_allocHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_allocHandle, size, alignment, "no name", 0);
 }
 
 void IDColiMemHandleAllocator::deallocate(void* memory) {
@@ -355,7 +355,7 @@ static ml::CriticalSection& getCreateCS() {
 
 IDColiObj* IDColiManager::createColiGrand(const void* data) {
     ml::CS lock(getCreateCS());
-    IDColiObjGrand* obj = new (m_allocHandle, nullptr, 0, 4, false) IDColiObjGrand();
+    IDColiObjGrand* obj = new (m_allocHandle, nullptr, 0) IDColiObjGrand();
     obj->createGrand(m_allocHandle, data);
     m_addList[KIND_GRAND][s_nStkIdx].pushBack(obj);
     return obj;
@@ -363,21 +363,21 @@ IDColiObj* IDColiManager::createColiGrand(const void* data) {
 
 IDColiObj* IDColiManager::createColiCharacter() {
     ml::CS lock(getCreateCS());
-    IDColiObjCharCheck* obj = new (m_allocHandle, nullptr, 0, 4, false) IDColiObjCharCheck(m_charTree);
+    IDColiObjCharCheck* obj = new (m_allocHandle, nullptr, 0) IDColiObjCharCheck(m_charTree);
     m_addList[KIND_CHARACTER][s_nStkIdx].pushBack(obj);
     return obj;
 }
 
 IDColiObj* IDColiManager::createColiPhantom() {
     ml::CS lock(getCreateCS());
-    IDColiObjPhantomCheck* obj = new (m_allocHandle, nullptr, 0, 4, false) IDColiObjPhantomCheck(m_phantomTree);
+    IDColiObjPhantomCheck* obj = new (m_allocHandle, nullptr, 0) IDColiObjPhantomCheck(m_phantomTree);
     m_addList[KIND_PHANTOM][s_nStkIdx].pushBack(obj);
     return obj;
 }
 
 IDColiObj* IDColiManager::createColiGrdChar() {
     ml::CS lock(getCreateCS());
-    IDColiObjGrdChar* obj = new (m_allocHandle, nullptr, 0, 4, false) IDColiObjGrdChar();
+    IDColiObjGrdChar* obj = new (m_allocHandle, nullptr, 0) IDColiObjGrdChar();
     m_addList[KIND_GRDCHAR][s_nStkIdx].pushBack(obj);
     return obj;
 }

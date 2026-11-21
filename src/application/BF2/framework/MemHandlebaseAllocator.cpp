@@ -15,7 +15,7 @@ mtl::ALLOC_HANDLE MemHandlebaseAllocator::getMemHandle() const {
 }
 
 void* MemHandlebaseAllocator::allocate(unsigned long size, unsigned long alignment) {
-    return mtl::MemManager::allocate(m_memHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_memHandle, size, alignment, "no name", 0);
 }
 
 void MemHandlebaseAllocator::deallocate(void* memory) {

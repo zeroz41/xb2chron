@@ -1499,7 +1499,7 @@ mm::Rect<int> WinProc::pssMakeClientRect() const {
 DesktopIcon* DesktopIcon::create(mtl::ALLOC_HANDLE mem, const char* name, void (*func)()) {
     mm::mtl::FixStr<64> tag("(ICON)");
     tag += name;
-    return new (mem, nullptr, 0, 4, false) DesktopIcon(name, func);
+    return new (mem, nullptr, 0) DesktopIcon(name, func);
 }
 
 ProcDesktop::~ProcDesktop() {}
@@ -1566,7 +1566,7 @@ bool WinProcRoot::wkStandbyLogin() {
     if (views == nullptr || !views->isLoggedIn()) {
         return false;
     }
-    ProcDesktop* desktop = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) ProcDesktop("ProcDesktop", this);
+    ProcDesktop* desktop = new (WorkUtil::getWorkMem(), nullptr, 0) ProcDesktop("ProcDesktop", this);
     WorkRootState::entryWork(desktop, this, false);
     return WorkObj::wkStandbyLogin();
 }
@@ -1579,7 +1579,7 @@ bool WinProcRoot::wkStandbyLogout() {
 }
 
 WinProcRoot* WinProcRoot::create(WorkObj* parent) {
-    WinProcRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) WinProcRoot("WinProcRoot", parent);
+    WinProcRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0) WinProcRoot("WinProcRoot", parent);
     WorkRootState::entryWork(root, parent, false);
     return root;
 }
@@ -1636,7 +1636,7 @@ bool WinViewRoot::wkStandbyLogout() {
 }
 
 WinViewRoot* WinViewRoot::create(WorkObj* parent) {
-    WinViewRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) WinViewRoot("WinViewRoot", parent);
+    WinViewRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0) WinViewRoot("WinViewRoot", parent);
     WorkRootState::entryWork(root, parent, false);
     return root;
 }

@@ -155,7 +155,7 @@ void DevFileDictionary<Key, Allocator, EmptyKey, DeletedKey, Flag>::loadFromMemo
     clear(false);
     m_table = static_cast<node*>(table);
     m_data = static_cast<char*>(data);
-    m_work = static_cast<int*>(mtl::MemManager::allocate(m_allocator->m_handle, 4, 8, false, "no name", 0));
+    m_work = static_cast<int*>(mtl::MemManager::allocate(m_allocator->m_handle, 4, 8, "no name", 0));
     m_tableSize = tableSize;
     m_external = true;
     *m_work = 0;
@@ -211,7 +211,7 @@ void DevFileDictionary<Key, Allocator, EmptyKey, DeletedKey, Flag>::reallocArray
     T* old = p;
     const unsigned long size = sizeof(T) * sizeN;
     if (old == nullptr) {
-        p = static_cast<T*>(mtl::MemManager::allocate(m_allocator->m_handle, size, 4, false, "no name", 0));
+        p = static_cast<T*>(mtl::MemManager::allocate(m_allocator->m_handle, size, 4, "no name", 0));
     } else {
         p = static_cast<T*>(mtl::MemManager::reallocate(old, size, false));
     }

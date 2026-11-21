@@ -173,7 +173,7 @@ bool LayerShdManager::setupUpdate() {
         m_shdList.createPacShader(m_pShdData, 1002, true);
         unsigned int size = m_shdList.m_num * sizeof(LayerShdDeclOfs);
         m_pDeclOfs = static_cast<LayerShdDeclOfs*>(
-            mtl::MemManager::allocate(m_pManager->m_gxHandle, size, 16, false, "no name", 0));
+            mtl::MemManager::allocate(m_pManager->m_gxHandle, size, 16, "no name", 0));
         memset(m_pDeclOfs, 0xFF, size);
         int num = m_shdList.m_num;
         if (num > 0) {
@@ -892,7 +892,7 @@ void LayerHandleAllocator::setMemHandle(mtl::ALLOC_HANDLE handle) {
 }
 
 void* LayerHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
-    return mtl::MemManager::allocate(m_memHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_memHandle, size, alignment, "no name", 0);
 }
 
 void LayerHandleAllocator::deallocate(void* memory) {

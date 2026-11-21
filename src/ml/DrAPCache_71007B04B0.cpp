@@ -91,7 +91,7 @@ ScnObjModelDrSysStandard* ScnObjModelDrSysStandard::create(Scn* scn, const void*
         return nullptr;
     }
     ScnObjModelDrSysStandard* mdl =
-        new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjModelDrSysStandard(scn, res, name, view);
+        new (scn->m_allocHandle, nullptr, 0) ScnObjModelDrSysStandard(scn, res, name, view);
     scn->m_pool->insert(mdl);
     return mdl;
 }

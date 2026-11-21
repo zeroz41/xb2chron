@@ -98,7 +98,7 @@ bool CGLibShdListBase<T0>::createPacShader(const void* pac, unsigned int version
     m_memPool.setupBuffer(const_cast<unsigned char*>(reinterpret_cast<const unsigned char*>(m_pPac)) + head->m_bufOfs, alignSize);
     m_num = head->m_num;
     m_extNum = head->m_extNum;
-    m_pMem = mtl::MemManager::allocate(CGLibMemHandle::s_hShdHandle, listSize + workSize, 0x10, false, "no name", 0);
+    m_pMem = mtl::MemManager::allocate(CGLibMemHandle::s_hShdHandle, listSize + workSize, 0x10, "no name", 0);
     m_pList = static_cast<T0*>(m_pMem);
     unsigned char* work = static_cast<unsigned char*>(m_pMem) + listSize;
     const unsigned char* data = reinterpret_cast<const unsigned char*>(m_pPac);

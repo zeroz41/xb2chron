@@ -55,7 +55,7 @@ ScnObjEnvColiDr* ScnObjEnvColiDr::create(Scn* scn, const void* res, int view) {
     if (!scn->m_pool->isValidInsert(4)) {
         return nullptr;
     }
-    ScnObjEnvColiDr* obj = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjEnvColiDr(scn, res, view);
+    ScnObjEnvColiDr* obj = new (scn->m_allocHandle, nullptr, 0) ScnObjEnvColiDr(scn, res, view);
     scn->m_pool->insert(obj);
     return obj;
 }
@@ -64,7 +64,7 @@ ScnObjIBLDr* ScnObjIBLDr::create(Scn* scn, const void* res, int view) {
     if (!scn->m_pool->isValidInsert(5)) {
         return nullptr;
     }
-    ScnObjIBLDr* obj = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjIBLDr(scn, res, view);
+    ScnObjIBLDr* obj = new (scn->m_allocHandle, nullptr, 0) ScnObjIBLDr(scn, res, view);
     scn->m_pool->insert(obj);
     return obj;
 }

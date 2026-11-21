@@ -25,7 +25,7 @@ LocalizeResource* LocalizeResource::request(mm::mtl::IAllocator* allocator, cons
         resource->addRef();
         return resource;
     }
-    resource = new (ResourceManager::getMemSYS(), nullptr, 0, 4, false)
+    resource = new (ResourceManager::getMemSYS(), nullptr, 0)
         LocalizeResource(allocator, static_cast<LOAD_PRIO>(prio));
     if (resource != nullptr) {
         resource->m_localizePath = path;
@@ -103,7 +103,7 @@ RenderResource* RenderResource::request(mtl::ALLOC_HANDLE handle, const char* pa
         resource->addRef();
         return resource;
     }
-    resource = new (ResourceManager::getMemSYS(), nullptr, 0, 4, false) RenderResource(handle, static_cast<LOAD_PRIO>(prio));
+    resource = new (ResourceManager::getMemSYS(), nullptr, 0) RenderResource(handle, static_cast<LOAD_PRIO>(prio));
     if (resource != nullptr) {
         resource->setPath(path);
         resource->addRef();
@@ -118,7 +118,7 @@ RenderResource* RenderResource::request(mm::mtl::IAllocator* allocator, const ch
         resource->addRef();
         return resource;
     }
-    resource = new (ResourceManager::getMemSYS(), nullptr, 0, 4, false)
+    resource = new (ResourceManager::getMemSYS(), nullptr, 0)
         RenderResource(allocator, static_cast<LOAD_PRIO>(prio));
     if (resource != nullptr) {
         resource->setPath(path);

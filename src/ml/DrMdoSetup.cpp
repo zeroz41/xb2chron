@@ -475,7 +475,7 @@ int DrMdoMat::getVanishEffectMax() const {
 }
 
 DrMdoSmlShadowObj* DrMdoSmlShadowMan::createObj(int viewNum, const unsigned char* data) {
-    DrMdoSmlShadowObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoSmlShadowObj(viewNum, data, m_pDrMan);
+    DrMdoSmlShadowObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoSmlShadowObj(viewNum, data, m_pDrMan);
     m_dblList[DrMan::s_nDblStockIdx].pushBack(obj);
     return obj;
 }
@@ -499,21 +499,7 @@ void DrMdoMat::setupMpfResource() {
     }
     m_pWrkMatRes->m_pVertex = m_pDrMan->m_mdlMan->m_vertexMan->createVertexObj(m_pWrkMatRes->m_pVertexData);
     if (m_pWrkMatRes->m_texNum != 0) {
-        DrMdoTextureMan* man = m_pDrMan->m_mdlMan->m_textureMan;
-        const unsigned char* data = m_pWrkMatRes->m_pTexData;
-        DrResMdoTexList* list;
-        for (list = man->m_texList.m_pHead; list != nullptr; list = list->m_pNext) {
-            if (list->m_res == data) {
-                list->m_refCount++;
-                goto found;
-            }
-        }
-        list = new (man->m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrResMdoTexList(data);
-        if (list != nullptr) {
-            man->m_texList.pushBack(list);
-        }
-    found:
-        m_pWrkMatRes->m_pTexList = list;
+        m_pWrkMatRes->m_pTexList = m_pDrMan->m_mdlMan->m_textureMan->createTextureObj(m_pWrkMatRes->m_pTexData);
         for (int i = 0; i < m_pWrkMatRes->m_pTexList->m_texNum; i++) {
             m_pWrkMatRes->m_ppTexture[i] = m_pWrkMatRes->m_pTexList->getTexObj(i);
         }
@@ -2178,7 +2164,7 @@ void DrMdoCtlMpf::setupMpf(const unsigned char* data) {
         size += DrMdoCtlMpfAuto::calcWorkSize(data + mpf->m_autoOfs);
     }
     m_pWorkBuf = static_cast<unsigned char*>(
-        mtl::MemManager::allocate(m_pDrMan->m_allocHandle, size, 0x20, false, "no name", 0));
+        mtl::MemManager::allocate(m_pDrMan->m_allocHandle, size, 0x20, "no name", 0));
     m_pMpfWork = reinterpret_cast<DrMdoCtlMpfWork*>(m_pWorkBuf);
     m_pMpfAuto = reinterpret_cast<DrMdoCtlMpfAuto*>(m_pWorkBuf + 0x48);
     new (m_pMpfWork) DrMdoCtlMpfWork();
@@ -3594,7 +3580,7 @@ void DrMdoCtlNom::createAfterImage(float a0, float a1, float a2, const mm::Col3&
     if (m_afterImage != nullptr) {
         m_afterImage->m_flags |= 1 << DrMan::s_nDblStockIdx;
     }
-    DrMdoNomAfterImage* image = new (DrMan::getIns()->m_workHandle, nullptr, 0, 4, false) DrMdoNomAfterImage;
+    DrMdoNomAfterImage* image = new (DrMan::getIns()->m_workHandle, nullptr, 0) DrMdoNomAfterImage;
     image->create(this, a0, a1, a2, c0, a3, a4, a5, c1, a6, a7, a8);
     m_afterImageStock[DrMan::s_nDblStockIdx] = image;
 }
@@ -3711,21 +3697,7 @@ void DrMdoCtlPos::dispOffUpdate() {
 void DrMdoCtlPos::resourceInit() {
     setupResource(false);
     if (m_pWrkMatRes->m_texNum != 0) {
-        DrMdoTextureMan* man = m_pDrMan->m_mdlMan->m_textureMan;
-        const unsigned char* data = m_pWrkMatRes->m_pTexData;
-        DrResMdoTexList* list;
-        for (list = man->m_texList.m_pHead; list != nullptr; list = list->m_pNext) {
-            if (list->m_res == data) {
-                list->m_refCount++;
-                goto found;
-            }
-        }
-        list = new (man->m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrResMdoTexList(data);
-        if (list != nullptr) {
-            man->m_texList.pushBack(list);
-        }
-    found:
-        m_pWrkMatRes->m_pTexList = list;
+        m_pWrkMatRes->m_pTexList = m_pDrMan->m_mdlMan->m_textureMan->createTextureObj(m_pWrkMatRes->m_pTexData);
         for (int i = 0; i < m_pWrkMatRes->m_pTexList->m_texNum; i++) {
             m_pWrkMatRes->m_ppTexture[i] = m_pWrkMatRes->m_pTexList->getTexObj(i);
         }
@@ -6789,7 +6761,7 @@ void DrMdoTextureMan::update() {
 }
 
 DrMdoVertexMan::DrMdoVertexMan() : m_vertexList(), m_instans(nullptr) {
-    m_instans = new (DrMan::getIns()->m_workHandle, nullptr, 0, 4, false) grlib::CGLibVtxInstans;
+    m_instans = new (DrMan::getIns()->m_workHandle, nullptr, 0) grlib::CGLibVtxInstans;
     m_instans->createInstansBuffer(s_nInstansBuffSize);
 }
 
@@ -6818,6 +6790,20 @@ template void grlib::CGLibUniformArray<grlib::CGLibDblUniformBlock>::setupArray(
 template void grlib::CGLibUniformArray<grlib::CGLibTriUniformBlock>::setupArray(unsigned int);
 
 namespace ml {
+DrResMdoTexList* DrMdoTextureMan::createTextureObj(const unsigned char* res) {
+    for (DrResMdoTexList* list = m_texList.m_pHead; list != nullptr; list = list->m_pNext) {
+        if (list->m_res == res) {
+            list->m_refCount++;
+            return list;
+        }
+    }
+    DrResMdoTexList* list = new (m_pDrMan->m_resHandle, nullptr, 0) DrResMdoTexList(res);
+    if (list != nullptr) {
+        m_texList.pushBack(list);
+    }
+    return list;
+}
+
 DrResMdoVertex* DrMdoVertexMan::createVertexObj(DrCalcStmListObj* stm) {
     for (DrResMdoVertex* vertex = m_vertexList.m_pHead; vertex != nullptr; vertex = vertex->m_pNext) {
         if (vertex->m_resData == static_cast<const void*>(stm)) {
@@ -6826,7 +6812,7 @@ DrResMdoVertex* DrMdoVertexMan::createVertexObj(DrCalcStmListObj* stm) {
         }
     }
     DrCalcStmListObj::ResTexObj* res = stm->getResVertexObj();
-    DrResMdoVertex* vertex = new (DrMan::getIns()->m_resHandle, nullptr, 0, 4, false) DrResMdoVertex(res->m_pData);
+    DrResMdoVertex* vertex = new (DrMan::getIns()->m_resHandle, nullptr, 0) DrResMdoVertex(res->m_pData);
     vertex->m_stream = stm;
     if (vertex != nullptr) {
         m_vertexList.pushBack(vertex);
@@ -6847,8 +6833,7 @@ void DrMdoVertexMan::releaseVertexObj(DrResMdoVertex* vertex) {
 
 DrMdoZSortMan::DrMdoZSortMan(DrMan* drMan)
     : m_pDrMan(drMan), m_pBuff(nullptr), m_pSpecial(nullptr), m_sortFar(300.0f), m_sortRate(0.8f) {
-    m_pBuff = mtl::MemManager::allocate(drMan->m_workHandle, sizeof(DrMdoZSortObj*) * SORT_MAX * 2 + SORT_MAX / 8, 0x20,
-                                        false, "no name", 0);
+    m_pBuff = mtl::MemManager::allocate(drMan->m_workHandle, sizeof(DrMdoZSortObj*) * SORT_MAX * 2 + SORT_MAX / 8, 0x20, "no name", 0);
     m_top = static_cast<DrMdoZSortObj**>(m_pBuff);
     m_last = m_top + SORT_MAX;
     m_useBits = reinterpret_cast<unsigned int*>(m_last + SORT_MAX);

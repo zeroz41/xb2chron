@@ -30,11 +30,11 @@ namespace ml {
 DrPixlPostObjCubeMapIBL::DrPixlPostObjCubeMapIBL(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_reset(true), m_blendCount(0), m_bufIdx(0) {
     for (int i = 0; i < 2; i++) {
-        m_cubeMap[i] = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderCubeMapMipMap(drMan);
+        m_cubeMap[i] = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderCubeMapMipMap(drMan);
         m_cubeMap[i]->setTextureInfo(64.0f, 64.0f, static_cast<GrlSurfaceFormat>(0x3F), false, 0);
     }
     m_mipNum = 5;
-    m_uniformBlock = new (drMan->m_resHandle, nullptr, 0, 4, false) grlib::CGLibDblUniformBlock;
+    m_uniformBlock = new (drMan->m_resHandle, nullptr, 0) grlib::CGLibDblUniformBlock;
     m_uniformBlock->setup(0x110);
     memset(m_shMatrix, 0, sizeof(m_shMatrix));
     m_mtx = mm::Mat44::identity;
@@ -70,7 +70,7 @@ void DrPixlPostObjCubeMapIBL::setUniformBlock(unsigned int location) const {
 
 DrPixlPostObjRainDrop::DrPixlPostObjRainDrop(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0), m_param0(0.0f), m_param1(0.1f), m_param2(0.2f) {
-    m_target = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+    m_target = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
 }
 
 DrPixlPostObjRainDrop::~DrPixlPostObjRainDrop() {

@@ -172,7 +172,7 @@ ScnObjLightDrSys* ScnObjLightDrSys::create(Scn* scn, const void* res, int view) 
     if (!scn->m_pool->isValidInsert(4)) {
         return nullptr;
     }
-    ScnObjLightDrSys* obj = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjLightDrSys(scn, res, view);
+    ScnObjLightDrSys* obj = new (scn->m_allocHandle, nullptr, 0) ScnObjLightDrSys(scn, res, view);
     scn->m_pool->insert(obj);
     return obj;
 }

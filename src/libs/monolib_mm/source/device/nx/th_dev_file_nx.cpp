@@ -206,12 +206,12 @@ static inline mm::Vec3 mulDir(const mm::Mat44& mtx, const mm::Vec3& v) {
 CacheDraw::CacheDraw(mtl::ALLOC_HANDLE mem, unsigned long size)
     : m_handle(mem), m_prim(-1), m_wid(-1), m_fontScaleX(1.0f), m_fontScaleY(1.0f), m_forceRenderQueue(false),
       m_suspendSwap(0), m_zWrite(true) {
-    m_section = new (mem, nullptr, 0, 4, false) CriticalSectionNC();
+    m_section = new (mem, nullptr, 0) CriticalSectionNC();
     m_section->setCostIgnore(true);
     size >>= 1;
     for (int i = 0; i < 2; i++) {
         m_buf[i].m_size = size;
-        m_buf[i].m_top = static_cast<unsigned char*>(mtl::MemManager::allocate(mem, size, 0x10, false, "no name", 0));
+        m_buf[i].m_top = static_cast<unsigned char*>(mtl::MemManager::allocate(mem, size, 0x10, "no name", 0));
         m_buf[i].m_cur = m_buf[i].m_top;
     }
     clearSystem(true);
@@ -1240,7 +1240,7 @@ bool Device::wkStandbyLogin() {
     if (WorkCpu::isInitialized()) {
         return false;
     }
-    m_langInfo = new (MlMem::getProductMem(), nullptr, 0, 4, false) LanguageInfo();
+    m_langInfo = new (MlMem::getProductMem(), nullptr, 0) LanguageInfo();
     LanguageInfo::initialize(MlMem::getProductMem());
     WorkUtil::createWork<TUnk_B777B8>("DeviceException", this, false);
     createDevice();
@@ -1556,7 +1556,7 @@ DebDraw::DebDraw()
       pad_150(0), m_zComp(true), m_zWrite(true), pad_170(-1), pad_178(nullptr), pad_1f8(-1), pad_200(0),
       pad_208(nullptr), m_cache(nullptr), m_cacheOnRender(false) {
     s_debDraw = this;
-    m_cache = new (MlMem::getProductMem(), nullptr, 0, 4, false) CacheDraw(MlMem::getDebugMem(), 0x20000);
+    m_cache = new (MlMem::getProductMem(), nullptr, 0) CacheDraw(MlMem::getDebugMem(), 0x20000);
     m_col = mm::Col4(1.0f, 1.0f, 1.0f, 1.0f);
     m_mtx = mm::Mat44::identity;
     m_pos = mm::Vec3::zero;
@@ -1691,7 +1691,7 @@ void DebDraw::setCol(float r, float g, float b, float a) {
 unsigned int DebDrawCmd::thInitialize(void* p, void*) {
     DebDrawCmd* self = static_cast<DebDrawCmd*>(p);
     self->m_size = 0xC00000;
-    self->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) grlib::CGLibVtxVertex();
+    self->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
     self->m_vtx->createVertexBuff(self->m_size, sizeof(VERTEX));
     self->pad_2f0 = false;
     return 0;
@@ -2261,7 +2261,7 @@ bool DevGraphNx::wkStandbyLogin() {
     if (!WorkRoot::isWinDestroy()) {
         WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false,
                            static_cast<WKCPU_SYNC>(0));
-        DebDrawCmd* cmd = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) DebDrawCmd();
+        DebDrawCmd* cmd = new (WorkUtil::getWorkMem(), nullptr, 0) DebDrawCmd();
         WorkCpu::runThread(WorkCpu::getRenderCPUID(), DebDrawCmd::thInitialize, cmd, nullptr, nullptr, false,
                            static_cast<WKCPU_SYNC>(0));
     }
@@ -2620,7 +2620,7 @@ void DevPadNx::loadLocalVibration(unsigned int id, void* file, unsigned long siz
     Impl::VibPlayerData& player = m_impl->m_players[id];
     if (player.m_data == nullptr) {
         player.m_id = id;
-        player.m_data = mtl::MemManager::allocate(WorkRoot::getMemTMP(), size, 0x20, false, "no name", 0);
+        player.m_data = mtl::MemManager::allocate(WorkRoot::getMemTMP(), size, 0x20, "no name", 0);
         player.m_size = size;
         memcpy(player.m_data, file, size);
         player.m_player.Load(player.m_data, size);
@@ -2663,7 +2663,7 @@ void DevPadNx::releaseDevice() {
 }
 
 void* device_detail::allocateFile(unsigned long size) {
-    return mtl::MemManager::allocate(hMemFile, size, 4, false, "no name", 0);
+    return mtl::MemManager::allocate(hMemFile, size, 4, "no name", 0);
 }
 
 void device_detail::deallocateFile(void* ptr, unsigned long) {
@@ -2732,7 +2732,7 @@ MemoryAutoReleaser::~MemoryAutoReleaser() {
 }
 
 DevFileNxTh::DevFileNxTh(mtl::ALLOC_HANDLE handle)
-    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0, 4, false) Impl()) {
+    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0) Impl()) {
     __atomic_store_n(&m_impl->m_threadCount, 0, __ATOMIC_SEQ_CST);
     __atomic_store_n(&m_impl->m_quit, false, __ATOMIC_SEQ_CST);
 }
@@ -2823,19 +2823,19 @@ void DevFileNxTh::getMediaPath(mm::mtl::FixStr<256>& out, const char* path) {
 }
 
 DevFileJobTh* DevFileNxTh::createLoader(mtl::ALLOC_HANDLE handle) {
-    return new (handle, nullptr, 0, 4, false) DevFileJobTh();
+    return new (handle, nullptr, 0) DevFileJobTh();
 }
 
 DevFileWriterTh* DevFileNxTh::createWriter(mtl::ALLOC_HANDLE handle) {
-    return new (handle, nullptr, 0, 4, false) DevFileWriterNx;
+    return new (handle, nullptr, 0) DevFileWriterNx;
 }
 
 DevFileJobTh* DevFileNxTh::createFileValid(mtl::ALLOC_HANDLE handle) {
-    return new (handle, nullptr, 0, 4, false) DevFileJobValidNxTh();
+    return new (handle, nullptr, 0) DevFileJobValidNxTh();
 }
 
 bool DevFileNxTh::readBlock(FileHandleTh* handle, const char* path) {
-    void* buf = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x20000, 4, false, "no name", 0);
+    void* buf = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x20000, 4, "no name", 0);
     bool result = readBlockSlice(handle, path, buf, 0x20000);
     if (buf != nullptr) {
         mtl::MemManager::deallocate(buf, 0, false);
@@ -3083,7 +3083,7 @@ bool DevFileUtilNx::readFile(FileHandleTh*& handle, nn::fs::FileHandle& file, in
         if (header.m_magic == Xbc1Header::MAGIC) {
             int remain = header.m_packedSize;
             offset += sizeof(header);
-            void* packed = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x80000, 0x1000, false, "no name", 0);
+            void* packed = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x80000, 0x1000, "no name", 0);
             z_stream stream;
             memset(&stream, 0, sizeof(stream));
             inflateInit(&stream);
@@ -3203,7 +3203,7 @@ bool DevFileTh::isInitialized() {
 
 void* DevFileUtilNx::zlibAlloc(void*, unsigned int items, unsigned int size) {
     unsigned int total = items * size;
-    void* ptr = mtl::MemManager::allocate(WorkRoot::getMemTMP(), total, 4, false, "no name", 0);
+    void* ptr = mtl::MemManager::allocate(WorkRoot::getMemTMP(), total, 4, "no name", 0);
     if (size != 0 && ptr != nullptr) {
         memset(ptr, 0, size);
     }
@@ -3260,7 +3260,7 @@ void DevFileArchiveNx::Param::finalize() {
 }
 
 DevFileArchiveNx::DevFileArchiveNx(mtl::ALLOC_HANDLE handle)
-    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0, 4, false) Param()) {
+    : m_alloc(handle), pad_18(0), m_impl(new (handle, nullptr, 0) Param()) {
     __atomic_store_n(&m_impl->m_threadCount, 0, __ATOMIC_SEQ_CST);
     __atomic_store_n(&m_impl->m_quit, false, __ATOMIC_SEQ_CST);
 }
@@ -3329,7 +3329,7 @@ const char* DevFileArchiveNx::getMediaRootPath() const {
 }
 
 DevFileJobTh* DevFileArchiveNx::createLoader(mtl::ALLOC_HANDLE handle) {
-    return new (handle, nullptr, 0, 4, false) DevFileJobTh();
+    return new (handle, nullptr, 0) DevFileJobTh();
 }
 
 DevFileWriterTh* DevFileArchiveNx::createWriter(mtl::ALLOC_HANDLE) {
@@ -3337,7 +3337,7 @@ DevFileWriterTh* DevFileArchiveNx::createWriter(mtl::ALLOC_HANDLE) {
 }
 
 DevFileJobTh* DevFileArchiveNx::createFileValid(mtl::ALLOC_HANDLE handle) {
-    return new (handle, nullptr, 0, 4, false) DevFileJobValidArcNxTh();
+    return new (handle, nullptr, 0) DevFileJobValidArcNxTh();
 }
 
 void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
@@ -3373,7 +3373,7 @@ void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
 // inlined function gives.
 static void allocArchiveFilesBlock(char*& buffer, int& size, mtl::ALLOC_HANDLE handle) {
     size = 0;
-    buffer = static_cast<char*>(mtl::MemManager::allocate(handle, 0x100000, 4, false, "no name", 0));
+    buffer = static_cast<char*>(mtl::MemManager::allocate(handle, 0x100000, 4, "no name", 0));
     buffer[0] = '\0';
 }
 
@@ -3922,14 +3922,14 @@ DeviceNx::~DeviceNx() {
 static inline void createDevPerf(WorkObj* parent, mtl::ALLOC_HANDLE mem) {
     if (mm::mtl::PtrSingleton<DevPerf>::get() == nullptr) {
         DevPerf* perf = WorkUtil::createWork<DevPerf>("DevPerfNx", parent, false);
-        perf->m_impl = new (mem, nullptr, 0, 8, false) DevPerfNx();
+        perf->m_impl = new (mem, nullptr, 0, 8) DevPerfNx();
     }
 }
 
 static inline void createDevSetting(mtl::ALLOC_HANDLE mem) {
     if (mm::mtl::PtrSingleton<DevSetting>::get() == nullptr) {
-        DevSetting* setting = new (mem, nullptr, 0, 8, false) DevSetting();
-        setting->m_impl = new (mem, nullptr, 0, 8, false) DevSettingNx();
+        DevSetting* setting = new (mem, nullptr, 0, 8) DevSetting();
+        setting->m_impl = new (mem, nullptr, 0, 8) DevSettingNx();
     }
     if (mm::mtl::PtrSingleton<DevSetting>::get() != nullptr) {
         mm::mtl::PtrSingleton<DevSetting>::get()->m_impl->initialize();
@@ -4300,7 +4300,7 @@ bool DevFileTh::removeCb(IWorkEvent*) {
 // reads the request's file from the first medium that has it, into a temporary buffer of 0x80000 bytes
 bool DevFileReaderTh::asyncUpdate() {
     PathUtil::getFilePtrFromPath(m_handle->m_path);
-    void* buffer = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x80000, 0x1000, false, "no name", 0);
+    void* buffer = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x80000, 0x1000, "no name", 0);
     bool read = false;
     for (Entry* it = m_entries.begin(); it != m_entries.end(); ++it) {
         m_handle->m_readSize = 0;
@@ -4874,10 +4874,10 @@ bool DevGraph::wkStandbyLogin() {
     if (!WorkCpu::isInitialized()) {
         return false;
     }
-    m_que = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) DevGraphQue();
+    m_que = new (WorkUtil::getWorkMem(), nullptr, 0) DevGraphQue();
     m_work.m_que = m_que->createQue(0x600000);
     if (mm::mtl::PtrSingleton<grlib::CGLibManager>::get() == nullptr) {
-        new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) grlib::CGLibManager();
+        new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibManager();
     }
     pad_1f8 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
     m_viewport = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
@@ -4889,7 +4889,7 @@ bool DevGraph::wkStandbyLogin() {
 }
 
 GraphQue* DevGraphQue::createQue(unsigned int size) {
-    GraphQue* que = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) GraphQue(this, size);
+    GraphQue* que = new (WorkUtil::getWorkMem(), nullptr, 0) GraphQue(this, size);
     m_ques.push_back(que);
     return que;
 }

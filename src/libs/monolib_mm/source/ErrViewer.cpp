@@ -22,7 +22,7 @@ ErrViewer::ErrViewer()
       m_homeMenuDenied(false),
       m_ownedMemSize(0),
       m_ownedMem(nullptr) {
-    m_cs = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) CriticalSection();
+    m_cs = new (WorkUtil::getWorkMem(), nullptr, 0) CriticalSection();
     s_nHandle = 0;
     WorkCpu::addBackgroundListener(this);
 }
@@ -126,7 +126,7 @@ void ErrViewer::update() {
 ErrViewer* ErrViewer::create() {
     ErrViewer* self = get();
     if (self == nullptr) {
-        self = new (MlMem::getProductMem(), nullptr, 0, 4, false) ErrViewer();
+        self = new (MlMem::getProductMem(), nullptr, 0) ErrViewer();
     }
     return self;
 }

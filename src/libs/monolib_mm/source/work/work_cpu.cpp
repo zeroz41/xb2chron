@@ -864,7 +864,7 @@ WorkCpuThread::WorkCpuThread(const char* name, WorkObj* parent)
       m_color((unsigned int)(mm::Col3::yellow.r * 255.0f) | ((unsigned int)(mm::Col3::yellow.g * 255.0f) << 8) |
               ((unsigned int)(mm::Col3::yellow.b * 255.0f) << 16) | 0xFF000000),
       pad_660(0), pad_668(0), pad_670(0), pad_671(0), pad_672(0) {
-    m_jobLock = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) CriticalSection();
+    m_jobLock = new (WorkUtil::getWorkMem(), nullptr, 0) CriticalSection();
     m_jobLock->setCostIgnore(true);
 }
 
@@ -1145,7 +1145,7 @@ int WorkCpu::createGroupHandle(unsigned int count) {
     grp.m_handle = ++cpu->pad_2088;
     grp.pad_4 = 1;
     for (unsigned int i = 0; i < get()->m_cpuNum; i++) {
-        reslist<TJOB*>* list = new (_mlwcpu::getMemWork(), nullptr, 0, 4, false) reslist<TJOB*>;
+        reslist<TJOB*>* list = new (_mlwcpu::getMemWork(), nullptr, 0) reslist<TJOB*>;
         grp.m_job[i] = list;
         list->create(count, _mlwcpu::getMemWork());
     }

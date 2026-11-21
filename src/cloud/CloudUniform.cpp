@@ -108,28 +108,28 @@ CloudObjMan::~CloudObjMan() {
 
 void CloudObjMan::creataFastSetup() {
     createFlow();
-    m_objList.pushBack(new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) CloudObjSky());
+    m_objList.pushBack(new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjSky());
     [&] {
-        m_pPlane = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) CloudObjPlane();
+        m_pPlane = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjPlane();
         m_objList.pushBack(m_pPlane);
     }();
     createMdl();
 }
 
 CloudObjFlow* CloudObjMan::createFlow() {
-    m_pFlow = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) CloudObjFlow();
+    m_pFlow = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjFlow();
     m_objList.pushBack(m_pFlow);
     return m_pFlow;
 }
 
 CloudObjMdl* CloudObjMan::createMdl() {
-    m_pMdl = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) CloudObjMdl();
+    m_pMdl = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjMdl();
     m_objList.pushBack(m_pMdl);
     return m_pMdl;
 }
 
 CloudMdlDataObj* CloudObjMan::createMdlData(const void* data) {
-    CloudMdlDataObj* obj = new (CloudMan::sys()->m_hWork, nullptr, 0, 4, false) CloudMdlDataObj();
+    CloudMdlDataObj* obj = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudMdlDataObj();
     obj->create(data);
     m_mdlList.pushBack(obj);
     return obj;

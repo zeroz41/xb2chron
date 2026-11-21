@@ -41,11 +41,6 @@ public:
     // Switch 2 has no flag: fn_7100BD9E60 hands x0-x3 and w4 to allocate_section, and callers pass "no name" in x3
     // and 0 in w4 (fw::MemHandlebaseAllocator::allocate, ms::MsWrapper::myAlloc)
     static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name, int line);
-    // the Switch 1 call form, its flag dropped, so one source builds both targets (this overload is not monolib's)
-    static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool, const char* name,
-                          int line) {
-        return allocate(handle, size, alignment, name, line);
-    }
     // gives p back to the allocator that holds it, once the manager is initialized. On Switch 2 callers pass both
     // the size and the last argument as 64-bit zeros (mov x1, xzr; mov x2, xzr) and fn_7100BD9F60 reads neither;
     // the type of the last is not known (a bool would be mov w2, wzr)
@@ -53,6 +48,12 @@ public:
 #else
     static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag, const char* name,
                           int line);
+    // Switch 1 only, not monolib's: the source calls Switch 2's form, which has Switch 1's meaning with the flag
+    // false (no caller passes true), until Switch 1 is dropped
+    static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
+                          int line) {
+        return allocate(handle, size, alignment, false, name, line);
+    }
     // gives p back to the allocator that holds it, once the manager is initialized
     static void deallocate(void* p, unsigned long size, bool flag);
 #endif
@@ -226,27 +227,16 @@ void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* f
 // constructors and ml::DeviceNx::createDevice call it, the Switch 1 sites that pass 8
 void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
                    unsigned long alignment);
-// the Switch 1 call forms, so one source builds both targets (these overloads are not monolib's): Switch 2 calls the
-// form without an alignment where Switch 1 passes 4 and the aligned form where it passes 8
-inline void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
-                          int alignment, bool) {
-    if (alignment == 4) {
-        return operator new(size, handle, file, line);
-    }
-    return operator new(size, handle, file, line, alignment);
-}
-inline void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int,
-                            bool) {
-    return operator new[](size, handle, file, line);
-}
 #else
-// `new (handle, file, line, alignment, flag) T(...)` from a monolib memory handle (fw::LocalizeResource::request and
-// RenderResource::request pass none, 0, 4, false); the parameter names are not the original's
-void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int alignment,
-                   bool flag);
+// Switch 1's: `new (handle, file, line, alignment, flag) T(...)` from a monolib memory handle (every caller passes
+// 4 or 8, and false); the parameter names are not the original's. The defaults are not monolib's: the source is
+// written in Switch 2's forms, `new (handle, file, line)` and `new (handle, file, line, 8)`, and they give them
+// Switch 1's meaning until Switch 1 is dropped
+void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
+                   int alignment = 4, bool flag = false);
 // the array form (ml::WorkObj's constructor allocates its children's nodes so: none, 0, 4, false)
-void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int alignment,
-                     bool flag);
+void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
+                     int alignment = 4, bool flag = false);
 #endif
 
 #endif

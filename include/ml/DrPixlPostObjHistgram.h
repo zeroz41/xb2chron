@@ -13,7 +13,7 @@ public:
     DrPixlPostObjHistgram(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
         : DrPixlPostObj(drMan, pixlMan, postMan), m_query(nullptr), m_counter(0), m_mode(1), m_lumMin(100000.0f), m_lumMax(0.0f),
           m_interval(11), m_ready(false) {
-        m_query = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrResUseQueryObj();
+        m_query = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
         resetMaxLuminance(32.0f);
     }
     ~DrPixlPostObjHistgram() {

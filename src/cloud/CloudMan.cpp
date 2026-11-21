@@ -40,9 +40,9 @@ CloudMan::CloudMan(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int size)
     m_pVertexMan = nullptr;
     m_frame = 1.0f;
     m_rate = 1.0f;
-    m_pDataMan = new (m_hWork, nullptr, 0, 4, false) CloudDataMan();
-    m_pObjMan = new (m_hWork, nullptr, 0, 4, false) CloudObjMan();
-    m_pSortObj = new (m_hWork, nullptr, 0, 4, false) ml::DrResMdoSortCloud(this);
+    m_pDataMan = new (m_hWork, nullptr, 0) CloudDataMan();
+    m_pObjMan = new (m_hWork, nullptr, 0) CloudObjMan();
+    m_pSortObj = new (m_hWork, nullptr, 0) ml::DrResMdoSortCloud(this);
 }
 
 CloudMan::~CloudMan() {
@@ -109,9 +109,9 @@ unsigned int CloudMan::getCldNum() const { return m_pObjMan->m_pCalcParams->m_cl
 void CloudMan::beginSetup() {
     if (m_pDataMan->isReadOk()) {
         m_isSetupWait = false;
-        m_pVertexMan = new (m_hWork, nullptr, 0, 4, false) CloudVertexMan();
-        m_pTextureMan = new (m_hWork, nullptr, 0, 4, false) CloudTextureMan();
-        m_pShaderMan = new (m_hWork, nullptr, 0, 4, false) CloudShaderMan();
+        m_pVertexMan = new (m_hWork, nullptr, 0) CloudVertexMan();
+        m_pTextureMan = new (m_hWork, nullptr, 0) CloudTextureMan();
+        m_pShaderMan = new (m_hWork, nullptr, 0) CloudShaderMan();
         m_pShaderMan->createShader();
         m_pTextureMan->createTexture();
         m_pObjMan->creataFastSetup();

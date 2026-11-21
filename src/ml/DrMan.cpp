@@ -161,7 +161,7 @@ FileResTh* DrIniSys::readTextureMapFile(const char* name) {
         res = scn->allocEntryRes(s_pathBuf);
     }
     if (res == nullptr) {
-        res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+        res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
         res->loadBlock(m_pDrMan->m_fileHandle, s_pathBuf, 0x1000, 0);
     }
     return res;
@@ -218,7 +218,7 @@ void DrIniSys::loadIBLEnvTexture() {
     if (res != nullptr) {
         return;
     }
-    res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+    res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
     if (res->loadBlock(m_pDrMan->m_fileHandle, m_iblEnvPath.m_str, 0x1000, 0)) {
         if (m_texRes[12] != nullptr) {
             m_texRes[12]->Release();
@@ -236,7 +236,7 @@ void DrIniSys::loadGlassBreakage() {
         res = scn->allocEntryRes(s_pathBuf);
     }
     if (res == nullptr) {
-        res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+        res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
         res->loadBlock(m_pDrMan->m_fileHandle, s_pathBuf, 0x1000, 0);
     }
     m_glassBreakage = res;
@@ -249,7 +249,7 @@ void DrIniSys::loadCameraLight() {
         res = scn->allocEntryRes(s_pathBuf);
     }
     if (res == nullptr) {
-        res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+        res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
         res->loadBlock(m_pDrMan->m_fileHandle, s_pathBuf, 0x1000, 0);
     }
     m_camLight = res;
@@ -291,7 +291,7 @@ void DrIniSys::loadFilterLutTexture() {
         res = scn->allocEntryRes(s_pathBuf);
     }
     if (res == nullptr) {
-        res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+        res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
         res->loadBlock(m_pDrMan->m_fileHandle, s_pathBuf, 0x1000, 0);
     }
     m_filterLut = res;
@@ -305,7 +305,7 @@ void DrIniSys::setupDlcIni(int mode) {
             res = scn->allocEntryRes(SYSTEM_INI_DLC_FILE);
         }
         if (res == nullptr) {
-            res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+            res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
             res->loadBlock(m_pDrMan->m_fileHandle, SYSTEM_INI_DLC_FILE, 0, 0);
         }
         float value = m_postParm.m_toonShadowAlpha;
@@ -358,7 +358,7 @@ void DrIniSys::loadMirrorBallModel() {
         res = scn->allocEntryRes(s_pathBuf);
     }
     if (res == nullptr) {
-        res = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) FileResTh();
+        res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
         res->loadBlock(m_pDrMan->m_fileHandle, s_pathBuf, 0x1000, 0);
         if (res == nullptr) {
             return;
@@ -825,22 +825,22 @@ DrMdlObj* DrMdlMan::createMdl(const void* resource, const char* name, int view) 
     DrMdlObj* obj;
     switch (kind) {
     case 1:
-        obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoCtlNom(resource, name, m_pDrMan, view);
+        obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoCtlNom(resource, name, m_pDrMan, view);
         break;
     case 2:
-        obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoCtlPos(resource, name, m_pDrMan, view);
+        obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoCtlPos(resource, name, m_pDrMan, view);
         break;
     case 3:
-        obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoCtlMpf(resource, name, m_pDrMan, view);
+        obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoCtlMpf(resource, name, m_pDrMan, view);
         break;
     case 4:
-        obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoCtlSeamAll(resource, name, m_pDrMan, view);
+        obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoCtlSeamAll(resource, name, m_pDrMan, view);
         break;
     default:
         if (kind == 5) {
-            obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoCtlCldMdl(resource, m_pDrMan, view);
+            obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoCtlCldMdl(resource, m_pDrMan, view);
         } else {
-            obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoCtlDammy(resource, m_pDrMan, view);
+            obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoCtlDammy(resource, m_pDrMan, view);
         }
         break;
     }
@@ -858,7 +858,7 @@ void DrMdlObj::setDblBuffAlpha(bool enable) {
 
 DrMdoGrpObj* DrMdlMan::createInstantGrp(int view, unsigned int listNum) {
     CS lock(*DrMan::getCriticalSection());
-    DrMdoGrpObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrMdoGrpObj(view, listNum);
+    DrMdoGrpObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrMdoGrpObj(view, listNum);
     obj->resourceInit();
     m_mdlLists[view].pushBack(obj);
     return obj;
@@ -866,21 +866,21 @@ DrMdoGrpObj* DrMdlMan::createInstantGrp(int view, unsigned int listNum) {
 
 DrGpuCheckBase* DrMdlMan::createGpuCheckObj(int type) {
     CS lock(*DrMan::getCriticalSection());
-    DrGpuCheckObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrGpuCheckObj(type, false);
+    DrGpuCheckObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrGpuCheckObj(type, false);
     m_gpuCheckAddLists[DrMan::s_nDblStockIdx].pushBack(obj);
     return obj;
 }
 
 DrGpuCheckBase* DrMdlMan::createEffGpuCheckObj(int type) {
     CS lock(*DrMan::getCriticalSection());
-    DrGpuCheckObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrGpuCheckObj(type, true);
+    DrGpuCheckObj* obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrGpuCheckObj(type, true);
     m_gpuCheckLists[type].pushBack(obj);
     return obj;
 }
 
 DrStmReadCheck* DrMdlMan::createStmLoadObj(const char* name) {
     CS lock(*DrMan::getCriticalSection());
-    DrStmReadCheck* obj = new (m_pDrMan->m_resHandle, nullptr, 0, 4, false) DrStmReadCheck(name);
+    DrStmReadCheck* obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrStmReadCheck(name);
     m_stmLoadAddLists[DrMan::s_nDblStockIdx].pushBack(obj);
     return obj;
 }
@@ -934,7 +934,7 @@ void DrMdlMan::addMpfObj() {
     if (m_mpfMan != nullptr) {
         m_mpfMan->addMpfObj();
     } else {
-        m_mpfMan = new (m_pDrMan->m_workHandle, nullptr, 0, 4, false) DrMdoMpfMan(m_pDrMan);
+        m_mpfMan = new (m_pDrMan->m_workHandle, nullptr, 0) DrMdoMpfMan(m_pDrMan);
     }
 }
 
@@ -1118,7 +1118,7 @@ DrMdoGrpObj::DrMdoGrpObj(int viewNum, unsigned int listNum) : DrMdlBase(viewNum)
     m_listMax = num;
     m_listNum = 0;
     m_pListBuf = mtl::MemManager::allocate(DrMan::s_pTop->m_resHandle, m_listMax * sizeof(MdlList) + m_listMax * sizeof(MdlList*),
-                                           0x10, false, "no name", 0);
+                                           0x10, "no name", 0);
     m_pLists = static_cast<MdlList*>(m_pListBuf);
     m_ppList = reinterpret_cast<MdlList**>(m_pLists + m_listMax);
     for (long i = 0; i < m_listMax; i++) {
@@ -1328,7 +1328,7 @@ void DrMdlBase::setDisp(bool enable) {
 void DrMdlBase::setDeleteCall(int index) { m_dispFlags |= 8 << index; }
 
 void* DrMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
-    return mtl::MemManager::allocate(m_allocHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_allocHandle, size, alignment, "no name", 0);
 }
 
 void DrMemHandleAllocator::deallocate(void* memory) {

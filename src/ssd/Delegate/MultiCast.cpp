@@ -45,7 +45,7 @@ stCsvbRow* CCsvbUtility::CreateCsvbRows(mtl::ALLOC_HANDLE handle, const stCsvbRo
     if (count == 0) {
         return nullptr;
     }
-    stCsvbRow* rows = static_cast<stCsvbRow*>(mtl::MemManager::allocate(handle, count * sizeof(stCsvbRow), 4, false, "no name", 0));
+    stCsvbRow* rows = static_cast<stCsvbRow*>(mtl::MemManager::allocate(handle, count * sizeof(stCsvbRow), 4, "no name", 0));
     unsigned short index = 0;
     for (unsigned int i = 0; i < count; i++) {
         rows[i].columnCount = pRowInfo[i].columnCount;

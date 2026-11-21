@@ -57,7 +57,7 @@ public:
     // a buffer of capacity free nodes from mem (inline: WorkObj's constructor and wkReplaceHasChild inline it; the
     // name is not the original's)
     void create(int capacity, mtl::ALLOC_HANDLE mem) {
-        m_pBuffer = new (mem, nullptr, 0, 4, false) Node[capacity];
+        m_pBuffer = new (mem, nullptr, 0) Node[capacity];
         for (int i = 0; i < capacity; i++) {
             m_pBuffer[i].m_next = nullptr;
         }

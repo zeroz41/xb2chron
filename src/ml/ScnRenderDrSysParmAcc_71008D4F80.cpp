@@ -112,7 +112,7 @@ CGLibMemPool* CGLibMemPoolAdder::getMemPool(const void* p) {
 
 void CGLibMemPoolAdder::addAdder(void* buffer, unsigned int size) {
     ml::CS lock(getCriticalSection());
-    CGLibPartsMemPool* pPool = new (CGLibMemHandle::s_hMemHandle, nullptr, 0, 4, false) CGLibPartsMemPool;
+    CGLibPartsMemPool* pPool = new (CGLibMemHandle::s_hMemHandle, nullptr, 0) CGLibPartsMemPool;
     pPool->addAdder(buffer, size);
     if (m_pTail == nullptr) {
         m_pHead = pPool;
@@ -231,7 +231,7 @@ void CGLibMemHandle::allocVertex(CGLibMemType& mem, unsigned int size) {
         CGLibBuffMinUniform& buff = context::CGLibSystemContext::sys()->m_etcBuffer[4];
         mem.m_pMem = buff.getBuffer(buff.allocID());
     } else {
-        mem.m_pMem = mtl::MemManager::allocate(s_hVtxHandle, size, 4, false, "no name", 0);
+        mem.m_pMem = mtl::MemManager::allocate(s_hVtxHandle, size, 4, "no name", 0);
         mem.m_type = 6;
     }
 }
@@ -255,7 +255,7 @@ void CGLibMemHandle::allocUniform(CGLibMemType& mem, unsigned int size) {
         CGLibBuffMinUniform& buff = context::CGLibSystemContext::sys()->m_etcBuffer[4];
         mem.m_pMem = buff.getBuffer(buff.allocID());
     } else {
-        mem.m_pMem = mtl::MemManager::allocate(s_hUniHandle, size, 0x100, false, "no name", 0);
+        mem.m_pMem = mtl::MemManager::allocate(s_hUniHandle, size, 0x100, "no name", 0);
         mem.m_type = 6;
     }
 }
@@ -281,7 +281,7 @@ void CGLibBuffFixAlloc::setupTbl(mtl::ALLOC_HANDLE hTbl, mtl::ALLOC_HANDLE hBuff
                                  unsigned int alignment) {
     setupTbl(hTbl, num, size);
     unsigned int buffSize = m_elemSize * m_num;
-    m_pBuff = static_cast<unsigned char*>(mtl::MemManager::allocate(hBuff, buffSize, alignment, false, "no name", 0));
+    m_pBuff = static_cast<unsigned char*>(mtl::MemManager::allocate(hBuff, buffSize, alignment, "no name", 0));
 }
 
 // Not identical yet: 6 words off from the original (0x7100706764; register scheduling). Kept because the 5-argument
@@ -296,7 +296,7 @@ void CGLibBuffFixAlloc::setupTbl(mtl::ALLOC_HANDLE hTbl, unsigned int num, unsig
     m_num = num;
     m_bitsNum = bitsNum;
     unsigned int bitsSize = bitsNum * sizeof(unsigned long);
-    m_pBits = static_cast<unsigned long*>(mtl::MemManager::allocate(hTbl, bitsSize, 0x10, false, "no name", 0));
+    m_pBits = static_cast<unsigned long*>(mtl::MemManager::allocate(hTbl, bitsSize, 0x10, "no name", 0));
     m_bitsIdx = 0;
     m_useNum = 0;
     m_nextID = 0;
@@ -306,7 +306,7 @@ void CGLibBuffFixAlloc::setupTbl(mtl::ALLOC_HANDLE hTbl, unsigned int num, unsig
 void CGLibBuffFixAlloc::setupFixTbl(mtl::ALLOC_HANDLE hTbl, mtl::ALLOC_HANDLE hBuff, unsigned int num,
                                     unsigned int size, unsigned int buffSize, unsigned int alignment) {
     setupTbl(hTbl, num, size);
-    m_pBuff = static_cast<unsigned char*>(mtl::MemManager::allocate(hBuff, buffSize, alignment, false, "no name", 0));
+    m_pBuff = static_cast<unsigned char*>(mtl::MemManager::allocate(hBuff, buffSize, alignment, "no name", 0));
 }
 
 CGLibBuffSamplerTbl::~CGLibBuffSamplerTbl() { release(); }
@@ -360,7 +360,7 @@ int CGLibBuffReleaseTbl::setup(unsigned int num) {
     m_num = num;
     unsigned int size = num * sizeof(CGLibReleaseObj);
     m_pTbl = static_cast<CGLibReleaseObj*>(
-        mtl::MemManager::allocate(CGLibMemHandle::s_hDefHandle, size, 0x10, false, "no name", 0));
+        mtl::MemManager::allocate(CGLibMemHandle::s_hDefHandle, size, 0x10, "no name", 0));
     for (int i = 0; i < m_num; i++) {
         new (&m_pTbl[i]) CGLibReleaseObj;
         m_free.push(&m_pTbl[i]);

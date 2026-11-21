@@ -70,7 +70,7 @@ public:
     // constructor inlines it; the parameter names are not the original's)
     NvmshResMemMan(unsigned char* data, unsigned int size, mtl::ALLOC_HANDLE handle) : m_freeList(), m_usedList() {
         NvmshResMemObj* objs = static_cast<NvmshResMemObj*>(
-            mtl::MemManager::allocate(handle, sizeof(NvmshResMemObj) * 38, 0x40, false, "no name", 0));
+            mtl::MemManager::allocate(handle, sizeof(NvmshResMemObj) * 38, 0x40, "no name", 0));
         m_objs = objs;
         for (int i = 0; i < 38; i++) {
             new (&objs[i]) NvmshResMemObj();

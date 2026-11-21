@@ -14,7 +14,7 @@ class ScriptCamFollowTar : public ::event::ITodo {
 public:
     // the factory TodoManager::add takes: a new command from the event memory manager's allocator
     static ITodo* exec() {
-        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ScriptCamFollowTar;
+        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ScriptCamFollowTar;
     }
     virtual ~ScriptCamFollowTar() {}  // slot 0
     virtual const char* cmdName() const { return "camflwtar"; }  // slot 2

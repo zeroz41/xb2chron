@@ -12,7 +12,7 @@ namespace ml {
 class DrPixlPostObjFxAA : public DrPixlPostObj {
 public:
     DrPixlPostObjFxAA(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan) : DrPixlPostObj(drMan, pixlMan, postMan) {
-        m_target = new (drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(drMan);
+        m_target = new (drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
         m_width = m_drMan->m_curViewInfo->m_width;
         m_height = m_drMan->m_curViewInfo->m_height;
     }

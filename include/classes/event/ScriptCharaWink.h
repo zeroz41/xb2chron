@@ -14,7 +14,7 @@ class ScriptCharaWink : public ::event::ITodo {
 public:
     // the factory TodoManager::add takes: a new command from the event memory manager's allocator
     static ITodo* exec() {
-        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ScriptCharaWink;
+        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ScriptCharaWink;
     }
     virtual ~ScriptCharaWink() {}  // slot 0
     virtual const char* cmdName() const { return "charawink"; }  // slot 2

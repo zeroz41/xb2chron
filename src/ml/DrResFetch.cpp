@@ -1072,7 +1072,7 @@ void DrResMdoTexList::createTexInfoList() {
     m_stmState = 0;
     m_texNum = calcTextureMax(m_data);
     unsigned int size = calcTextureMax(m_data) * 0x70;
-    m_texAlloc = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, size, 0x10, false, "no name", 0);
+    m_texAlloc = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, size, 0x10, "no name", 0);
     m_texBuf = static_cast<grlib::CGLibTextureBuffer*>(m_texAlloc);
     for (int i = 0; i < m_texNum; i++) {
         new (&m_texBuf[i]) grlib::CGLibTextureBuffer();
@@ -1120,7 +1120,7 @@ void DrResMdoTexList::createStmTexInfoList(DrCalcStmListObj* stm, const unsigned
     if (num & 1) {
         size += 2;
     }
-    m_texAlloc = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, size, 0x10, false, "no name", 0);
+    m_texAlloc = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, size, 0x10, "no name", 0);
     m_texBuf = static_cast<grlib::CGLibTextureBuffer*>(m_texAlloc);
     for (int i = 0; i < m_texNum; i++) {
         new (&m_texBuf[i]) grlib::CGLibTextureBuffer();
@@ -4526,8 +4526,7 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
     const Data* head = reinterpret_cast<const Data*>(data);
     const Entry* entry = reinterpret_cast<const Entry*>(data + head->m_ofs);
     m_samplerNum = head->m_num;
-    void* buf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle, m_samplerNum * sizeof(grlib::CGLibSampler), 4,
-                                          false, "no name", 0);
+    void* buf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle, m_samplerNum * sizeof(grlib::CGLibSampler), 4, "no name", 0);
     m_samplerBuf = buf;
     m_samplers = static_cast<grlib::CGLibSampler*>(buf);
     for (int i = 0; i < m_samplerNum; i++, entry++) {
@@ -4622,7 +4621,7 @@ void DrResMdoSampler::setup() {
 
 DrResOccUniformObj::DrResOccUniformObj(DrMan* man, int max) : m_max(max), m_cnt(0), m_buf(nullptr) {
     int size = m_max * 0x40;
-    m_buf = m_matTbl = static_cast<mm::Mat44*>(mtl::MemManager::allocate(man->m_allocHandle, size, 0x10, false, "no name", 0));
+    m_buf = m_matTbl = static_cast<mm::Mat44*>(mtl::MemManager::allocate(man->m_allocHandle, size, 0x10, "no name", 0));
 }
 
 DrResOccUniformObj::~DrResOccUniformObj() {
@@ -4735,7 +4734,7 @@ mm::Mat44* DrResOccUniformObj::getMatTbl(int idx) {
 DrResEtcUniformObj::DrResEtcUniformObj(DrMan* man, int entryMax, int size, int matMax)
     : m_entryMax(entryMax), m_entryCnt(0), m_used(0), m_matMax(matMax), m_buf(nullptr) {
     int allocSize = m_entryMax * 8 + m_matMax * 0x40;
-    void* buf = mtl::MemManager::allocate(man->m_allocHandle, allocSize, 0x10, false, "no name", 0);
+    void* buf = mtl::MemManager::allocate(man->m_allocHandle, allocSize, 0x10, "no name", 0);
     m_buf = buf;
     m_matTbl = reinterpret_cast<mm::Mat44*>(static_cast<unsigned char*>(buf) + (m_entryMax << 3));
     m_entry = static_cast<Entry*>(buf);
@@ -4900,7 +4899,7 @@ void DrResMpfSampler::setupSampler(const MdsMpfMatInfoHeader* header) {
         }
     }
     for (int i = 0; i < 3; i++) {
-        m_sampler[i] = new (DrMan::getIns()->m_resHandle, nullptr, 0, 4, false) grlib::CGLibSampler;
+        m_sampler[i] = new (DrMan::getIns()->m_resHandle, nullptr, 0) grlib::CGLibSampler;
         unsigned short flags;
         switch (i) {
         case 0:
@@ -4936,9 +4935,9 @@ DrPixlToonGrad::DrPixlToonGrad(DrMan* drMan) {
     m_update = true;
     m_drMan = drMan;
     for (int i = 0; i < 2; i++) {
-        m_gradTarget[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_gradTarget[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
         m_gradTarget[i]->setTextureInfo(512.0f, 256.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
-        m_darkGradTarget[i] = new (m_drMan->m_workHandle, nullptr, 0, 4, false) DrPixlRenderTarget(m_drMan);
+        m_darkGradTarget[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
         m_darkGradTarget[i]->setTextureInfo(512.0f, 256.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
     }
 }
@@ -5068,7 +5067,7 @@ void DrResFilterData::setFilterData(const void* data) {
     const Data* head = static_cast<const Data*>(data);
     unsigned int size = head->m_texNum * sizeof(grlib::CGLibTextureBuffer);
     m_texture = static_cast<grlib::CGLibTextureBuffer*>(
-        mtl::MemManager::allocate(m_drMan->m_allocHandle, size, 0x10, false, "no name", 0));
+        mtl::MemManager::allocate(m_drMan->m_allocHandle, size, 0x10, "no name", 0));
     m_texNum = head->m_texNum;
     const Entry* entry = reinterpret_cast<const Entry*>(static_cast<const unsigned char*>(data) + head->m_texOfs);
     m_entries = entry;
@@ -5542,7 +5541,7 @@ void DrResMdoSeamWrkEnv::setupWork(MdoWrkMatRes* matRes, grlib::CGLibTriUniformA
     // one bit per material, rounded up to 0x20 bytes
     unsigned int size = (matRes->m_matNum / 32) * 4 + 4;
     size = size + ((0x20 - (size & 0x1F)) & 0x1F);
-    m_matBits = m_matBitsTop = mtl::MemManager::allocate(handle, size, 0x20, false, "no name", 0);
+    m_matBits = m_matBitsTop = mtl::MemManager::allocate(handle, size, 0x20, "no name", 0);
     memset(m_matBits, 0, size);
 }
 
@@ -5968,7 +5967,7 @@ void DrResMdoSeamTexList::createTextureList(mtl::ALLOC_HANDLE handle) {
     m_data = m_memObj->m_pData;
     const DataHead* head = reinterpret_cast<const DataHead*>(m_data);
     int size = head->num * sizeof(grlib::CGLibTextureBuffer);
-    void* buf = mtl::MemManager::allocate(handle, size, 0x40, false, "no name", 0);
+    void* buf = mtl::MemManager::allocate(handle, size, 0x40, "no name", 0);
     m_buf = buf;
     m_texture = static_cast<grlib::CGLibTextureBuffer*>(buf);
     m_num = head->num;
@@ -6065,7 +6064,7 @@ bool DrResMdoSeamVertex::update() {
 
 void DrResMdoSeamVertex::createVertex() {
     release();
-    m_vertex = new (DrMan::getIns()->m_resHandle, nullptr, 0, 4, false) DrResMdoVertex(m_memObj->m_pData);
+    m_vertex = new (DrMan::getIns()->m_resHandle, nullptr, 0) DrResMdoVertex(m_memObj->m_pData);
     m_cnt = 0;
     m_readIn = 0;
 }
@@ -6575,7 +6574,7 @@ void DrResMdoVtxMeshObj::updateInit(const mm::Mat44& mtx, float scale) {
             m_oneBlock.updateData();
             m_dblBlock.setup(0x130);
             m_buf = static_cast<float*>(
-                mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_countMax * 8UL, 4, false, "no name", 0));
+                mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_countMax * 8UL, 4, "no name", 0));
             m_flags |= 2;
             m_mtx = mtx;
         }

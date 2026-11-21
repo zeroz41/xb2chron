@@ -221,10 +221,10 @@ void TitleMain::createSaveBuffer() {
         save->m_system.m_systemValue = 0;
         new (&save->m_game) gf::SDataGame();
     } else {
-        m_saveBuffer = new (ml::WorkRootMem::getMemTMP(), nullptr, 0, 4, false) gf::SDataSaveIra();
+        m_saveBuffer = new (ml::WorkRootMem::getMemTMP(), nullptr, 0) gf::SDataSaveIra();
     }
     if (m_optionBuffer == nullptr) {
-        m_optionBuffer = new (ml::WorkRootMem::getMemTMP(), nullptr, 0, 4, false) gf::SDataOption();
+        m_optionBuffer = new (ml::WorkRootMem::getMemTMP(), nullptr, 0) gf::SDataOption();
     } else {
         m_optionBuffer->clear();
     }

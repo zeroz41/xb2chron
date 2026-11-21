@@ -130,7 +130,7 @@ void CGLibMemPoolList::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, 
 
 void CGLibMemPool::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags) {
     release();
-    m_pAlloc = mtl::MemManager::allocate(handle, size, 0x1000, false, "no name", 0);
+    m_pAlloc = mtl::MemManager::allocate(handle, size, 0x1000, "no name", 0);
     setupBuffer(m_pAlloc, size + (-size & 0xFFF), flags);
 }
 
@@ -968,7 +968,7 @@ ScnObjIBL* ScnRenderDrSys::createIBL(Scn* scn, const void* res, int view) { retu
 void ScnRenderDrSys::createEnvColi(Scn* scn, const void* res, int view) { ScnObjEnvColiDr::create(scn, res, view); }
 
 inline ScnRenderDrSys::ScnRenderDrSys(Scn* scn) : ScnRender(scn) {
-    m_drMan = new (scn->m_allocHandle, nullptr, 0, 4, false) DrMan(scn);
+    m_drMan = new (scn->m_allocHandle, nullptr, 0) DrMan(scn);
 }
 
 void ScnRenderDrSys::createDrRender(Scn* scn) {
@@ -979,7 +979,7 @@ void ScnRenderDrSys::createDrRender(Scn* scn) {
 unsigned int ScnRenderDrSys::thDrSysInitialize(void* arg, void*) {
     Scn* scn = static_cast<Scn*>(arg);
     if (scn->m_renderDrSys == nullptr) {
-        scn->m_renderDrSys = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnRenderDrSys(scn);
+        scn->m_renderDrSys = new (scn->m_allocHandle, nullptr, 0) ScnRenderDrSys(scn);
     }
     return 0;
 }

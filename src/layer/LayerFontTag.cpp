@@ -201,7 +201,7 @@ void LayerFontDrawBuffer::createFontIcon(unsigned short code) {
 LayerFontManager::~LayerFontManager() { allRelease(); }
 
 LayerBase* LayerFontManager::createFontResObj(const void* data) {
-    LayerFontResObj* obj = new (m_manager->m_workHandle, nullptr, 0, 4, false) LayerFontResObj(this);
+    LayerFontResObj* obj = new (m_manager->m_workHandle, nullptr, 0) LayerFontResObj(this);
     obj->setFontData(data);
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     if (m_defaultResObj == nullptr) {
@@ -212,7 +212,7 @@ LayerBase* LayerFontManager::createFontResObj(const void* data) {
 
 LayerBase* LayerFontManager::createFontIconObj(const void* data) {
     LayerFontIconObj* obj =
-        new (m_manager->m_workHandle, nullptr, 0, 4, false) LayerFontIconObj(this, data, static_cast<LAYER_TYPE>(11));
+        new (m_manager->m_workHandle, nullptr, 0) LayerFontIconObj(this, data, static_cast<LAYER_TYPE>(11));
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     if (m_defaultObj == nullptr) {
         m_defaultObj = obj;
@@ -222,7 +222,7 @@ LayerBase* LayerFontManager::createFontIconObj(const void* data) {
 
 LayerBase* LayerFontManager::createFontColMapObj(const void* data) {
     LayerFontIconObj* obj =
-        new (m_manager->m_workHandle, nullptr, 0, 4, false) LayerFontIconObj(this, data, static_cast<LAYER_TYPE>(12));
+        new (m_manager->m_workHandle, nullptr, 0) LayerFontIconObj(this, data, static_cast<LAYER_TYPE>(12));
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
 }
@@ -324,7 +324,7 @@ LayerFontResObj::~LayerFontResObj() {
 
 void LayerFontResObj::setupResource() {
     const unsigned char* image = m_data + m_head->m_textureOffset;
-    m_texture = new (mm::mtl::PtrSingleton<LayerManager>::get()->m_gxHandle, nullptr, 0, 4, false)
+    m_texture = new (mm::mtl::PtrSingleton<LayerManager>::get()->m_gxHandle, nullptr, 0)
         grlib::CGLibTextureBuffer();
     grlib::CGLibTexture::createTextureImagePtrs(*m_texture, image, m_head->m_textureSize, false, nullptr, true);
 }
@@ -358,7 +358,7 @@ void LayerFontStyleObj::release() {
 mm::mtl::Vector<LayerStrInfo>* LayerFontStyleObj::createColorInfo(unsigned int count) {
     releaseColorInfo();
     mm::mtl::Vector<LayerStrInfo>* info =
-        new (mm::mtl::PtrSingleton<LayerManager>::get()->m_workHandle, nullptr, 0, 4, false)
+        new (mm::mtl::PtrSingleton<LayerManager>::get()->m_workHandle, nullptr, 0)
             mm::mtl::Vector<LayerStrInfo>();
     info->setAllocator(&mm::mtl::PtrSingleton<LayerManager>::get()->m_allocator);
     info->clear();
@@ -370,7 +370,7 @@ mm::mtl::Vector<LayerStrInfo>* LayerFontStyleObj::createColorInfo(unsigned int c
 mm::mtl::Vector<LayerStrInfo>* LayerFontStyleObj::createIconInfo(unsigned int count) {
     releaseIconInfo();
     mm::mtl::Vector<LayerStrInfo>* info =
-        new (mm::mtl::PtrSingleton<LayerManager>::get()->m_workHandle, nullptr, 0, 4, false)
+        new (mm::mtl::PtrSingleton<LayerManager>::get()->m_workHandle, nullptr, 0)
             mm::mtl::Vector<LayerStrInfo>();
     info->setAllocator(&mm::mtl::PtrSingleton<LayerManager>::get()->m_allocator);
     info->clear();

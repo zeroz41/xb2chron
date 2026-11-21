@@ -78,7 +78,7 @@ static const int s_samplerClampTbl[4] = {0, 1, 2, 6};
 
 // 78 samplers: 64 combining min filter (mipmapped or not), mag filter and the s/t clamp modes, then single ones
 void DrAPCache::createSampler() {
-    m_pSampler = new (DrMan::getIns()->m_workHandle, nullptr, 0, 4, false) grlib::CGLibSampler[78];
+    m_pSampler = new (DrMan::getIns()->m_workHandle, nullptr, 0) grlib::CGLibSampler[78];
     int idx = 0;
     for (int mip = 0; mip < 2; mip++) {
         for (int mag = 0; mag < 2; mag++) {

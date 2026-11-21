@@ -625,7 +625,7 @@ int LayerManager::s_nDebIdx;
 int LayerManager::s_nTriIdx;
 
 void* LayerMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
-    return mtl::MemManager::allocate(m_memHandle, size, alignment, false, "no name", 0);
+    return mtl::MemManager::allocate(m_memHandle, size, alignment, "no name", 0);
 }
 
 void LayerMemHandleAllocator::deallocate(void* memory) {
@@ -657,10 +657,10 @@ LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int 
     m_workAllocator.setMemHandle(m_workHandle);
     m_gxAllocator.setMemHandle(m_gxHandle);
     m_allocator.m_memHandle = m_workHandle;
-    m_shdManager = new (m_workHandle, nullptr, 0, 4, false) LayerShdManager(this);
-    m_objManager = new (m_workHandle, nullptr, 0, 4, false) LayerObjManager(this);
-    m_fontManager = new (m_workHandle, nullptr, 0, 4, false) LayerFontManager(this);
-    m_rceManager = new (m_workHandle, nullptr, 0, 4, false) LayerRceManager(this);
+    m_shdManager = new (m_workHandle, nullptr, 0) LayerShdManager(this);
+    m_objManager = new (m_workHandle, nullptr, 0) LayerObjManager(this);
+    m_fontManager = new (m_workHandle, nullptr, 0) LayerFontManager(this);
+    m_rceManager = new (m_workHandle, nullptr, 0) LayerRceManager(this);
     m_flags = FLAG_LOADING;
     if (m_scn->m_renderDrSys != nullptr) {
         m_scn->m_renderDrSys->setCallBack(this);

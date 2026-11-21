@@ -227,8 +227,8 @@ Scn::Scn(const ScnSetup* setup)
         name = "Scn";
     }
     m_allocHandle = mtl::MemManager::create(parent, setup->pad_8, name.m_str, true, "no name", 0);
-    m_cs = new (m_allocHandle, nullptr, 0, 4, false) CriticalSection;
-    m_entryResCs = new (m_allocHandle, nullptr, 0, 4, false) CriticalSection;
+    m_cs = new (m_allocHandle, nullptr, 0) CriticalSection;
+    m_entryResCs = new (m_allocHandle, nullptr, 0) CriticalSection;
     m_setup = *setup;
     for (int i = 0; i < 10; i++) {
         m_debDraw[i].pad_0 = i;
@@ -255,9 +255,9 @@ unsigned int Scn::thUpAfter(void* scn, void*) {
 
 void Scn::init() {
     mtl::ALLOC_HANDLE mem = m_allocHandle;
-    m_debug = new (mem, nullptr, 0, 4, false) ScnDebug(this, mem);
-    m_pool = new (mem, nullptr, 0, 4, false) ScnPoolObj(this);
-    m_camMan = new (mem, nullptr, 0, 4, false) ScnCamMan(this);
+    m_debug = new (mem, nullptr, 0) ScnDebug(this, mem);
+    m_pool = new (mem, nullptr, 0) ScnPoolObj(this);
+    m_camMan = new (mem, nullptr, 0) ScnCamMan(this);
 }
 
 Scn::~Scn() {
@@ -500,7 +500,7 @@ Scn* Scn::create(const ScnSetup* setup) {
     if (setup == nullptr) {
         setup = &defaultSetup;
     }
-    Scn* scn = new (WorkUtil::getWorkMem(), nullptr, 0, 4, false) Scn(setup);
+    Scn* scn = new (WorkUtil::getWorkMem(), nullptr, 0) Scn(setup);
     if (scn != nullptr) {
         scn->addRef();
     }
@@ -513,7 +513,7 @@ ScnObjCam* ScnObjCam::create(Scn* scn, int index) {
     }
     mm::mtl::FixStr<32> name;
     name.format("Camera%d", index);
-    ScnObjCam* cam = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjCam(scn, name.m_str);
+    ScnObjCam* cam = new (scn->m_allocHandle, nullptr, 0) ScnObjCam(scn, name.m_str);
     cam->m_index = index;
     cam->setDefault();
     scn->m_pool->insert(cam);
@@ -599,7 +599,7 @@ void ScnDebug::setManipulatorTrans(const mm::Mat44* mtx, const mm::Vec3* pos) {
 void ScnDebugManipu::createTrans(const mm::Mat44* mtx, const mm::Vec3* pos) {
     CS cs(m_cs);
     clear();
-    m_obj = new (MlMem::getProductMem(), nullptr, 0, 4, false) ScnDebugManipuTrans(m_scn, mtx, pos);
+    m_obj = new (MlMem::getProductMem(), nullptr, 0) ScnDebugManipuTrans(m_scn, mtx, pos);
     setDisp(m_disp);
 }
 
@@ -610,7 +610,7 @@ void ScnDebug::setManipulatorRot(const mm::Mat44* mtx, const mm::Vec3* pos) {
 void ScnDebugManipu::createRot(const mm::Mat44* mtx, const mm::Vec3* pos) {
     CS cs(m_cs);
     clear();
-    m_obj = new (MlMem::getProductMem(), nullptr, 0, 4, false) ScnDebugManipuRot(m_scn, mtx, pos);
+    m_obj = new (MlMem::getProductMem(), nullptr, 0) ScnDebugManipuRot(m_scn, mtx, pos);
     setDisp(m_disp);
 }
 

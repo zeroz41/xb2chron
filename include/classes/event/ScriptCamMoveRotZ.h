@@ -14,7 +14,7 @@ class ScriptCamMoveRotZ : public ::event::ITodo {
 public:
     // the factory TodoManager::add takes: a new command from the event memory manager's allocator
     static ITodo* exec() {
-        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) ScriptCamMoveRotZ;
+        return new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) ScriptCamMoveRotZ;
     }
     virtual ~ScriptCamMoveRotZ() {}  // slot 0
     virtual const char* cmdName() const { return "camrotz"; }  // slot 2

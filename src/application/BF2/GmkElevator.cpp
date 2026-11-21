@@ -770,7 +770,7 @@ void GmkManager::createGmkSet(mtl::ALLOC_HANDLE handle, int bdatId, const mm::Ve
     info.m_bdatId = bdatId;
     info.m_pos = pos;
     info.m_rotY = rot;
-    GmkSet* set = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkSet(&info);
+    GmkSet* set = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkSet(&info);
     m_gmkSets.push_back(set);
 }
 
@@ -1187,14 +1187,14 @@ void GmkSetOfSalvageChildren::createGmkLists(int id) {
     if (name == nullptr || *name == '\0') {
         return;
     }
-    m_gmkLists[GmkEnemy::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkEnemyList(0);
+    m_gmkLists[GmkEnemy::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkEnemyList(0);
     typedef TGmkFormPc<GmkType(24), TGmkFormPcnpc<GmkType(25)> > FormPc;
     typedef TGmkFormPcnpc<GmkType(25)> FormPcnpc;
-    m_gmkLists[FormPc::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false)
+    m_gmkLists[FormPc::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0)
         TGmkFormPcList<FormPc, TGmkList<FormPc, FormPc::BdatInfo, 1129337414u, 3u, GmkFormPcGob> >(0);
-    m_gmkLists[FormPcnpc::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false)
+    m_gmkLists[FormPcnpc::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0)
         TGmkFormPcnpcList<FormPcnpc, TGmkList<FormPcnpc, FormPcnpc::BdatInfo, 1347310150u, 2u, GmkFormPcnpcGob> >(0);
-    m_gmkLists[GmkSalvageLocator::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkSalvageLocatorList(0);
+    m_gmkLists[GmkSalvageLocator::TYPE] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkSalvageLocatorList(0);
     for (int i = 0; i < GMK_LIST_NUM; ++i) {
         IGmkList* list = m_gmkLists[i];
         if (list == nullptr) {
@@ -1625,72 +1625,72 @@ void GmkSet::createGmkLists(int id) {
     typedef TGmkFormPcnpc<GmkType(25)> FormPcnpc25;
     typedef TGmkFormPc<GmkType(26), TGmkFormPcnpc<GmkType(27)> > FormPc26;
     typedef TGmkFormPcnpc<GmkType(27)> FormPcnpc27;
-    m_gmkLists[0] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkEnemyList(32);
-    m_gmkLists[1] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutedEnemyList(8);
-    m_gmkLists[2] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutedEnemyPointList(1);
-    m_gmkLists[3] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkNpcList(0);
-    m_gmkLists[4] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutedNpcList(0);
-    m_gmkLists[5] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutePointList(1);
-    m_gmkLists[6] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkMapObj, GmkMapObj::BdatInfo, 1330659661u, 3u, GmkMapObjGob>(8);
-    m_gmkLists[7] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkRoutedMapObj, GmkMapObj::BdatInfo, 1330662738u, 7u, GmkRouteGob>(4);
-    m_gmkLists[8] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutePointList(1);
-    m_gmkLists[9] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkTbox, GmkTbox::BdatInfo, 1481589332u, 6u, GmkTboxGob>(8);
-    m_gmkLists[10] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkEvent, GmkEvent::BdatInfo, 1414420037u, 4u, GmkEventGob>(8);
-    m_gmkLists[11] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkBattleLock, GmkBattleLock::BdatInfo, 1129075778u, 3u, GmkBattleLockGob>(8);
-    m_gmkLists[12] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkFieldLock, GmkFieldLock::BdatInfo, 1129071686u, 2u, GmkFieldLockGob>(8);
-    m_gmkLists[13] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkEffect, GmkEffect::BdatInfo, 1413695045u, 8u, GmkEffectGobCustom>(8);
-    m_gmkLists[14] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkEffectLocator, GmkEffectLocator::BdatInfo, 1129072197u, 1u, GmkEffectLocatorGob>(1);
-    m_gmkLists[15] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkSe, GmkSe::BdatInfo, 1162104403u, 2u, GmkSeGob>(8);
-    m_gmkLists[16] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkSeLine, GmkSe::BdatInfo, 1313621331u, 2u, GmkSeLineGobCustom>(4);
-    m_gmkLists[17] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkSeLinePoint, GmkSeLinePoint::BdatInfo, 1414548563u, 1u, GmkSeLinePointGobCustom>(1);
-    m_gmkLists[18] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkMobList(8);
-    m_gmkLists[19] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkRoutedMob, GmkMob::BdatInfo, 1112493394u, 6u, GmkRouteGob>(4);
-    m_gmkLists[20] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutePointList(1);
-    m_gmkLists[21] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkLandmark, GmkLandmark::BdatInfo, 1263354956u, 2u, GmkLandmarkGob>(8);
-    m_gmkLists[22] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkRoute, GmkRoute::BdatInfo, 1448236355u, 5u, GmkRouteGob>(1);
-    m_gmkLists[23] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutePointList(1);
-    m_gmkLists[24] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkFormPcList<FormPc24, TGmkList<FormPc24, FormPc24::BdatInfo, 1129337414u, 3u, GmkFormPcGob> >(1);
-    m_gmkLists[25] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkFormPcnpcList<FormPcnpc25, TGmkList<FormPcnpc25, FormPcnpc25::BdatInfo, 1347310150u, 2u, GmkFormPcnpcGob> >(1);
-    m_gmkLists[26] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkFormPcList<FormPc26, TGmkList<FormPc26, FormPc26::BdatInfo, 1129337414u, 3u, GmkFormPcGob> >(1);
-    m_gmkLists[27] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkFormPcnpcList<FormPcnpc27, TGmkList<FormPcnpc27, FormPcnpc27::BdatInfo, 1347310150u, 2u, GmkFormPcnpcGob> >(1);
-    m_gmkLists[28] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkCollectionList(1);
-    m_gmkLists[29] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkAreaBgm, GmkAreaBgm::BdatInfo, 1380009794u, 2u, GmkAreaBgmGob>(1);
-    m_gmkLists[30] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkAreaWeather, GmkAreaWeather::BdatInfo, 1381259073u, 2u, GmkAreaWeatherGob>(1);
-    m_gmkLists[31] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkSalvageList(1);
+    m_gmkLists[0] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkEnemyList(32);
+    m_gmkLists[1] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutedEnemyList(8);
+    m_gmkLists[2] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutedEnemyPointList(1);
+    m_gmkLists[3] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkNpcList(0);
+    m_gmkLists[4] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutedNpcList(0);
+    m_gmkLists[5] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutePointList(1);
+    m_gmkLists[6] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkMapObj, GmkMapObj::BdatInfo, 1330659661u, 3u, GmkMapObjGob>(8);
+    m_gmkLists[7] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkRoutedMapObj, GmkMapObj::BdatInfo, 1330662738u, 7u, GmkRouteGob>(4);
+    m_gmkLists[8] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutePointList(1);
+    m_gmkLists[9] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkTbox, GmkTbox::BdatInfo, 1481589332u, 6u, GmkTboxGob>(8);
+    m_gmkLists[10] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkEvent, GmkEvent::BdatInfo, 1414420037u, 4u, GmkEventGob>(8);
+    m_gmkLists[11] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkBattleLock, GmkBattleLock::BdatInfo, 1129075778u, 3u, GmkBattleLockGob>(8);
+    m_gmkLists[12] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkFieldLock, GmkFieldLock::BdatInfo, 1129071686u, 2u, GmkFieldLockGob>(8);
+    m_gmkLists[13] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkEffect, GmkEffect::BdatInfo, 1413695045u, 8u, GmkEffectGobCustom>(8);
+    m_gmkLists[14] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkEffectLocator, GmkEffectLocator::BdatInfo, 1129072197u, 1u, GmkEffectLocatorGob>(1);
+    m_gmkLists[15] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkSe, GmkSe::BdatInfo, 1162104403u, 2u, GmkSeGob>(8);
+    m_gmkLists[16] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkSeLine, GmkSe::BdatInfo, 1313621331u, 2u, GmkSeLineGobCustom>(4);
+    m_gmkLists[17] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkSeLinePoint, GmkSeLinePoint::BdatInfo, 1414548563u, 1u, GmkSeLinePointGobCustom>(1);
+    m_gmkLists[18] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkMobList(8);
+    m_gmkLists[19] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkRoutedMob, GmkMob::BdatInfo, 1112493394u, 6u, GmkRouteGob>(4);
+    m_gmkLists[20] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutePointList(1);
+    m_gmkLists[21] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkLandmark, GmkLandmark::BdatInfo, 1263354956u, 2u, GmkLandmarkGob>(8);
+    m_gmkLists[22] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkRoute, GmkRoute::BdatInfo, 1448236355u, 5u, GmkRouteGob>(1);
+    m_gmkLists[23] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutePointList(1);
+    m_gmkLists[24] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkFormPcList<FormPc24, TGmkList<FormPc24, FormPc24::BdatInfo, 1129337414u, 3u, GmkFormPcGob> >(1);
+    m_gmkLists[25] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkFormPcnpcList<FormPcnpc25, TGmkList<FormPcnpc25, FormPcnpc25::BdatInfo, 1347310150u, 2u, GmkFormPcnpcGob> >(1);
+    m_gmkLists[26] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkFormPcList<FormPc26, TGmkList<FormPc26, FormPc26::BdatInfo, 1129337414u, 3u, GmkFormPcGob> >(1);
+    m_gmkLists[27] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkFormPcnpcList<FormPcnpc27, TGmkList<FormPcnpc27, FormPcnpc27::BdatInfo, 1347310150u, 2u, GmkFormPcnpcGob> >(1);
+    m_gmkLists[28] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkCollectionList(1);
+    m_gmkLists[29] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkAreaBgm, GmkAreaBgm::BdatInfo, 1380009794u, 2u, GmkAreaBgmGob>(1);
+    m_gmkLists[30] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkAreaWeather, GmkAreaWeather::BdatInfo, 1381259073u, 2u, GmkAreaWeatherGob>(1);
+    m_gmkLists[31] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkSalvageList(1);
     m_gmkLists[32] = nullptr;
-    m_gmkLists[33] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkMapGimmickList(1);
-    m_gmkLists[34] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkPrecious, GmkPrecious::BdatInfo, 1396920912u, 2u, GmkPreciousGob>(1);
-    m_gmkLists[35] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkGrave, GmkGrave::BdatInfo, 1447121479u, 4u, GmkGraveGob>(1);
-    m_gmkLists[36] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkKizunaTalk, GmkKizunaTalk::BdatInfo, 1414421067u, 1u, GmkKizunaTalkGob>(1);
-    m_gmkLists[37] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkJump, GmkJump::BdatInfo, 1347245386u, 3u, GmkJumpGobCustom>(1);
-    m_gmkLists[38] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkWarp, GmkWarp::BdatInfo, 1347567959u, 1u, GmkWarpGobCustom>(1);
-    m_gmkLists[39] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkSquadLeader, GmkSquadLeader::BdatInfo, 1145852243u, 2u, GmkSquadLeaderGobCustom>(1);
-    m_gmkLists[40] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkSquadMember, GmkSquadMember::BdatInfo, 1112363347u, 1u, GmkSquadMemberGobCustom>(1);
-    m_gmkLists[41] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkDoor, GmkDoor::BdatInfo, 1380929348u, 2u, GmkDoorGob>(1);
-    m_gmkLists[42] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkElevator, GmkElevator::BdatInfo, 1414941765u, 2u, GmkElevatorGobCustom>(1);
-    m_gmkLists[43] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkElevatorLocator, GmkElevatorLocator::BdatInfo, 1129073733u, 2u, GmkElevatorLocatorGob>(1);
-    m_gmkLists[44] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkMapJump, GmkMapJump::BdatInfo, 1347047501u, 2u, GmkMapJumpGob>(1);
-    m_gmkLists[45] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkFieldVolume, GmkFieldVolume::BdatInfo, 1296848454u, 2u, GmkFieldVolumeGob>(1);
-    m_gmkLists[46] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkClimbing, GmkClimbing::BdatInfo, 1112362051u, 2u, GmkClimbingGob>(1);
-    m_gmkLists[47] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkBlade, GmkBlade::BdatInfo, 1145130050u, 4u, GmkBladeGob>(1);
-    m_gmkLists[48] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkDmgGimmick, GmkDmgGimmick::BdatInfo, 1296518468u, 1u, GmkDmgGimmickGobCustom>(1);
-    m_gmkLists[49] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkDmgPhantomList(1);
-    m_gmkLists[50] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkDmgEffectList(1);
-    m_gmkLists[51] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkDmgSeList(1);
+    m_gmkLists[33] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkMapGimmickList(1);
+    m_gmkLists[34] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkPrecious, GmkPrecious::BdatInfo, 1396920912u, 2u, GmkPreciousGob>(1);
+    m_gmkLists[35] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkGrave, GmkGrave::BdatInfo, 1447121479u, 4u, GmkGraveGob>(1);
+    m_gmkLists[36] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkKizunaTalk, GmkKizunaTalk::BdatInfo, 1414421067u, 1u, GmkKizunaTalkGob>(1);
+    m_gmkLists[37] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkJump, GmkJump::BdatInfo, 1347245386u, 3u, GmkJumpGobCustom>(1);
+    m_gmkLists[38] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkWarp, GmkWarp::BdatInfo, 1347567959u, 1u, GmkWarpGobCustom>(1);
+    m_gmkLists[39] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkSquadLeader, GmkSquadLeader::BdatInfo, 1145852243u, 2u, GmkSquadLeaderGobCustom>(1);
+    m_gmkLists[40] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkSquadMember, GmkSquadMember::BdatInfo, 1112363347u, 1u, GmkSquadMemberGobCustom>(1);
+    m_gmkLists[41] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkDoor, GmkDoor::BdatInfo, 1380929348u, 2u, GmkDoorGob>(1);
+    m_gmkLists[42] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkElevator, GmkElevator::BdatInfo, 1414941765u, 2u, GmkElevatorGobCustom>(1);
+    m_gmkLists[43] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkElevatorLocator, GmkElevatorLocator::BdatInfo, 1129073733u, 2u, GmkElevatorLocatorGob>(1);
+    m_gmkLists[44] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkMapJump, GmkMapJump::BdatInfo, 1347047501u, 2u, GmkMapJumpGob>(1);
+    m_gmkLists[45] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkFieldVolume, GmkFieldVolume::BdatInfo, 1296848454u, 2u, GmkFieldVolumeGob>(1);
+    m_gmkLists[46] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkClimbing, GmkClimbing::BdatInfo, 1112362051u, 2u, GmkClimbingGob>(1);
+    m_gmkLists[47] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkBlade, GmkBlade::BdatInfo, 1145130050u, 4u, GmkBladeGob>(1);
+    m_gmkLists[48] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkDmgGimmick, GmkDmgGimmick::BdatInfo, 1296518468u, 1u, GmkDmgGimmickGobCustom>(1);
+    m_gmkLists[49] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkDmgPhantomList(1);
+    m_gmkLists[50] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkDmgEffectList(1);
+    m_gmkLists[51] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkDmgSeList(1);
     m_gmkLists[52] = nullptr;
-    m_gmkLists[53] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkTargetPoint, GmkTargetPoint::BdatInfo, 1414547284u, 1u, GmkTargetPointGob>(1);
-    m_gmkLists[54] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkRoutedFootPrint, GmkRoutedFootPrint::BdatInfo, 1414547026u, 2u, GmkRoutedFootPrintGobCustom>(1);
-    m_gmkLists[55] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkRoutedFootPrintPointList(1);
-    m_gmkLists[56] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkAntiBladeArea, GmkAntiBladeArea::BdatInfo, 1095516737u, 2u, GmkAntiBladeAreaGob>(1);
-    m_gmkLists[57] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkTutorialList(1);
+    m_gmkLists[53] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkTargetPoint, GmkTargetPoint::BdatInfo, 1414547284u, 1u, GmkTargetPointGob>(1);
+    m_gmkLists[54] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkRoutedFootPrint, GmkRoutedFootPrint::BdatInfo, 1414547026u, 2u, GmkRoutedFootPrintGobCustom>(1);
+    m_gmkLists[55] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkRoutedFootPrintPointList(1);
+    m_gmkLists[56] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkAntiBladeArea, GmkAntiBladeArea::BdatInfo, 1095516737u, 2u, GmkAntiBladeAreaGob>(1);
+    m_gmkLists[57] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkTutorialList(1);
     m_gmkLists[58] = nullptr;
     m_gmkLists[59] = nullptr;
-    m_gmkLists[60] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkBattleChallengeRewardList(3);
-    m_gmkLists[61] = new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkBattleChallengePortalList(1);
+    m_gmkLists[60] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkBattleChallengeRewardList(3);
+    m_gmkLists[61] = new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkBattleChallengePortalList(1);
     m_gmkLists[62] = gf::GfGameManager::isGameTypeIra() ? 
-        new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) TGmkList<GmkCamp, GmkCamp::BdatInfo, 1347240259u, 4u, GmkCampGob>(1) : nullptr;
+        new (fw::FrameworkMemory::getMem(5), nullptr, 0) TGmkList<GmkCamp, GmkCamp::BdatInfo, 1347240259u, 4u, GmkCampGob>(1) : nullptr;
     m_gmkLists[63] = gf::GfGameManager::isGameTypeIra() ? 
-        new (fw::FrameworkMemory::getMem(5), nullptr, 0, 4, false) GmkSealedStoneList(1) : nullptr;
+        new (fw::FrameworkMemory::getMem(5), nullptr, 0) GmkSealedStoneList(1) : nullptr;
     for (int i = 0; i < GMK_LIST_NUM; ++i) {
         IGmkList* list = m_gmkLists[i];
         if (list == nullptr) {

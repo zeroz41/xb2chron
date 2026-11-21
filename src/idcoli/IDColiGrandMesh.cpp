@@ -718,7 +718,7 @@ void IDColiObjGrand::createGrand(mtl::ALLOC_HANDLE handle, const void* data) {
     unsigned int pad = -size & 0xF;
     size += header->m_moveObjNum * sizeof(IDColiGrdMoveObj);
     size += pad;
-    char* block = static_cast<char*>(mtl::MemManager::allocate(handle, size, 0x10, false, "no name", 0));
+    char* block = static_cast<char*>(mtl::MemManager::allocate(handle, size, 0x10, "no name", 0));
     m_work.m_memBlock = block;
     m_work.m_data = header;
     unsigned int offset = 0;

@@ -15,7 +15,7 @@ public:
     // makes a work of type T under parent and enters it (instances: tl::TitleApp)
     template <typename T>
     static T* createWork(const char* name, WorkObj* parent, bool flag) {
-        T* work = new (getWorkMem(), nullptr, 0, 4, false) T(name, parent);
+        T* work = new (getWorkMem(), nullptr, 0) T(name, parent);
         WorkRootState::entryWork(work, parent, flag);
         return work;
     }

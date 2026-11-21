@@ -217,7 +217,7 @@ public:
     // the key function: its body is empty, the Impl (m_impl) and the bases are destroyed inline
     // inline: ml::DeviceNx::createDevice builds it (the original has no out-of-line copy)
     DevPadNx(const char* name, WorkObj* parent)
-        : DevPad(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8, false) Impl()) {}
+        : DevPad(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8) Impl()) {}
     virtual ~DevPadNx();  // slot 0
 #ifdef XC2_SW2
     virtual int fn_7100B92430() const;

@@ -28,7 +28,7 @@ GfMenuObjMiniGame::~GfMenuObjMiniGame() {
 
 void GfMenuObjMiniGame::initialize() {
     ui::UIObjectAcc* acc =
-        new (getAllocator(ALLOCATOR(0))->getMemHandle(), nullptr, 0, 4, false) ui::UIObjectAcc(m_handle, "SCR_minigame");
+        new (getAllocator(ALLOCATOR(0))->getMemHandle(), nullptr, 0) ui::UIObjectAcc(m_handle, "SCR_minigame");
     m_minigame = minigame::tora::factory::create(acc);
     GfMenuObject::initialize();
 }

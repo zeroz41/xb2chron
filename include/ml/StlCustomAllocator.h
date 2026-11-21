@@ -25,7 +25,7 @@ public:
     StlCustomAllocator(const StlCustomAllocator<_Up>& other) : m_handle(other.m_handle) {}
 
     _Tp* allocate(size_t n) {
-        return static_cast<_Tp*>(mtl::MemManager::allocate(m_handle, n * sizeof(_Tp), alignof(_Tp), false, "no name", 0));
+        return static_cast<_Tp*>(mtl::MemManager::allocate(m_handle, n * sizeof(_Tp), alignof(_Tp), "no name", 0));
     }
     void deallocate(_Tp* p, size_t) { mtl::MemManager::deallocate(p, 0, false); }
 
