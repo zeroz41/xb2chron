@@ -16,6 +16,40 @@
 
 namespace mm { namespace mtl {
 
+#ifdef XC2_SW2
+}}  // namespace mm::mtl
+#include <vector>
+#include "mm/mtl/StlAllocator.h"
+namespace mm { namespace mtl {
+// Switch 2's is libc++'s std::vector over an StlAllocator, 0x20 bytes: fw::ScriptManager's constructor stores the
+// allocator at 0x38 after three null words at 0x20 and resizes it (fn_7100193B60), its destructor walks
+// (end - begin) / 0x240 scripts; ui::UIShape's destructor empties both arrays by setting the end to the begin and frees
+// them through the allocator at +0x18; gf::GfMenuObjShop's constructor stores its allocator at 0x148 (0x140 on
+// Switch 1), and every member after an array is 8 bytes further on (fw::PointerMap, ui::UIBuildInfoUIO)
+template <typename T>
+class Array : public std::vector<T, StlAllocator<T> > {
+    typedef std::vector<T, StlAllocator<T> > base;
+public:
+    Array() : base(StlAllocator<T>(nullptr)) {}
+    explicit Array(IAllocator* allocator) : base(StlAllocator<T>(allocator)) {}
+    void setAllocator(IAllocator* allocator) {
+        if (base::get_allocator().m_allocator != allocator) {
+            base(StlAllocator<T>(allocator)).swap(*this);
+        }
+    }
+    // Switch 1's reserve constructs every element: the vector's resize
+    void reserve(size_t size) { base::resize(size); }
+    T* begin() { return base::data(); }
+    T* end() { return base::data() + base::size(); }
+    const T* begin() const { return base::data(); }
+    const T* end() const { return base::data() + base::size(); }
+    void fill(const T& value) {
+        for (size_t i = 0; i < base::size(); i++) {
+            (*this)[i] = value;
+        }
+    }
+};
+#else
 // mm_lib's array of a length fixed when reserve allocates it (1.0.0's Array<T>::reserve(unsigned long): it
 // asserts at lines 161 to 167 and constructs every element; fw::ScriptManager's constructor fills the three
 // fields). The index operators assert that the elements exist, not the index (gf::GfScriptManager inlines both).
@@ -120,6 +154,8 @@ void Array<T>::reserve(size_t size) {
         }
     }
 }
+
+#endif  // XC2_SW2
 
 }}  // namespace mm::mtl
 

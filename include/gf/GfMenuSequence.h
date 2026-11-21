@@ -79,8 +79,15 @@ public:
     mm::mtl::FixedVector<AnimJob, N> m_anims;
     T* m_owner;           // the jobs' object
     bool m_waiting;       // wait(): counting the first wait down
-    int m_waitCount;      // wait(): the frames left of it
+#ifdef XC2_SW2
+    // Switch 2 keeps the flags together (wait_anim reads m_animStarted at m_waiting + 1), so the sequence, and every
+    // menu object's members after one, are 8 bytes smaller
     bool m_animStarted;   // wait_anim(): the first animation has started
+    int m_waitCount;      // wait(): the frames left of it
+#else
+    int m_waitCount;
+    bool m_animStarted;
+#endif
 };
 
 // wait(), addAnimJob and wait_anim are out of line in both versions (gf_menu_obj_quest_log emits them for
