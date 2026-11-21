@@ -130,6 +130,12 @@ public:
     TexRefList* m_texRefs;  // 0x298 (the name is not the original's)
     float m_param;  // setParm
     unsigned short m_iconNum;  // setIconNum / getIconNum
+#ifdef XC2_SW2
+    unsigned char pad_486[0x2];
+    // 0x488 (SW2): setIconNum (0x710090E2F0) stores the count in the LayerManager::s_nStkIdx entry when it differs
+    // from m_iconNum; readers unknown
+    unsigned int pad_488[3];
+#endif
     unsigned short m_iconMax;  // getIconMax
     unsigned short m_gauge;  // setGauge / getGauge (a LAYER_GAUGE)
     unsigned char pad_2AA[0x6];

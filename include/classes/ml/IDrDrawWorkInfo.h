@@ -7,11 +7,20 @@ namespace ml {
 // what ml's draw system hands each IDrDrawCallback stage; only what the code reads is named
 class IDrDrawWorkInfo {
 public:
+#ifdef XC2_SW2
+    unsigned char pad_0[0xD0];  // SW2: layer::LayerObjManager::apply reads m_eyePos at 0xD0
+#else
     unsigned char pad_0[0xB0];
+#endif
     // layer::LayerObjManager::apply hands it to LayerSortMan::begin, which sorts the 3D objects by their distance to
     // it (the name is not the original's)
     mm::Vec3 m_eyePos;  // 0xB0
+#ifdef XC2_SW2
+    // SW2: m_planes is kept at 0x1D4, unchecked on SW2 (the 0x20 bytes may be the ones the tail note looks for)
+    unsigned char pad_E0[0xF4];
+#else
     unsigned char pad_C0[0x114];
+#endif
     // 24 floats cloud::CloudObjReduction::update sends to its shader (6 x 4: the name and the reading as planes are
     // not the original's)
     float m_planes[24];  // 0x1D4

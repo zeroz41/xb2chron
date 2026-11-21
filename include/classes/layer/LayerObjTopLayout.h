@@ -44,7 +44,13 @@ public:
     LayerSortMan* m_sortMan;
     // 0x2D8: updateEndLayout sets it up with LayerObjUtil::calcLayerRenderView (the name is not the original's)
     LayerResViewPortInfo m_viewPortInfo;
+#ifdef XC2_SW2
+    // SW2: 0x38 bytes more (updateEndLayout has m_viewPortInfo at 0x4D8 and m_renderFlags at 0x5F0); what they
+    // hold is unknown
+    unsigned char pad_510[0xE0];
+#else
     unsigned char pad_310[0xA8];
+#endif
     unsigned int m_renderFlags;
     // 0x3BC..0x3F0: the texture target updateEndLayout renders the children into while m_renderFlags holds 0x4
     // (the field names are not the original's)

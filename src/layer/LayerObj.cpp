@@ -113,6 +113,21 @@ void LayerObj::baseRelease() {
         delete m_defUniform;
         m_defUniform = nullptr;
     }
+#ifdef XC2_SW2
+    // SW2 has four of each and deletes [0], [1] and [3] (0x7100913680)
+    for (int i = 0; i < 4; i++) {
+        if (i != 2 && m_animeObj[i] != nullptr) {
+            delete m_animeObj[i];
+            m_animeObj[i] = nullptr;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        if (i != 2 && m_secTexture[i] != nullptr) {
+            delete m_secTexture[i];
+            m_secTexture[i] = nullptr;
+        }
+    }
+#else
     for (int i = 0; i < 3; i++) {
         if (m_animeObj[i] != nullptr) {
             delete m_animeObj[i];
@@ -125,6 +140,7 @@ void LayerObj::baseRelease() {
             m_secTexture[i] = nullptr;
         }
     }
+#endif
 }
 void LayerObj::release() {
     onFlag(LayerManager::s_nStkIdx, FLAG_RELEASE);
@@ -644,6 +660,9 @@ void LayerObjFont::workRelease() {
     releaseFontWork(m_work);
     releaseFontWork(m_newWork[0]);
     releaseFontWork(m_newWork[1]);
+#ifdef XC2_SW2
+    releaseFontWork(m_newWork[2]);
+#endif
     releaseFontWork(m_oldWork);
 }
 void LayerObjFont::setMsg(const unsigned char* text, const LayerFontResObj* font, const LayerFontStyleObj* style,
@@ -689,6 +708,9 @@ LayerObjManager::~LayerObjManager() {
     m_objList.deleteAll();
     m_setupList[0].deleteAll();
     m_setupList[1].deleteAll();
+#ifdef XC2_SW2
+    m_setupList[2].deleteAll();
+#endif
     m_deleteList.deleteAll();
     if (m_sortMan != nullptr) {
         delete m_sortMan;
@@ -1688,6 +1710,11 @@ void LayerObjResTex::clear() {
     m_list.deleteAll();
     m_addLists[0].deleteAll();
     m_addLists[1].deleteAll();
+#ifdef XC2_SW2
+    m_addLists[2].deleteAll();
+    pad_60 = 0;
+    pad_62 = 0;
+#endif
 }
 void LayerObjTopPolyObj::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     m_viewData = view->m_viewData;

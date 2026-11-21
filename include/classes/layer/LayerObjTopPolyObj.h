@@ -44,19 +44,31 @@ public:
     // the polygon's vertex and index buffers, two of each (releasePoly deletes them; the field names are not the
     // original's)
     struct layPolyWork {
+#ifdef XC2_SW2
+        // SW2: three of each (m_vertices at polyWork+0x30, m_indices at +0x48 in setVertex/setIndex)
+        grlib::CGLibVtxVertex* m_vertex[3];
+        grlib::CGLibVtxIndex* m_index[3];
+        LayerPolyVertex* m_vertices[3];
+        unsigned short* m_indices[3];
+#else
         grlib::CGLibVtxVertex* m_vertex[2];  // 0x0
         grlib::CGLibVtxIndex* m_index[2];    // 0x10
         // what setVertex/setIndex write (LockVertex/LockIndex, indexed by LayerManager::s_nStkIdx); updateVertexBuffer
         // copies them into the buffers through the work (its m_vertex and m_vertices share one base)
         LayerPolyVertex* m_vertices[2];  // 0x20
         unsigned short* m_indices[2];  // 0x30
+#endif
     };
     void releasePoly(layPolyWork& work);
 
     // what Unlock*/setIndexInfo mark as updated, each bit shifted by LayerManager::s_nStkIdx (not the original's)
     enum {
         UPDATE_VERTEX = 0x4,  // UnlockVertex
+#ifdef XC2_SW2
+        UPDATE_INDEX = 0x20,  // UnlockIndex (SW2: three UPDATE_VERTEX bits below it)
+#else
         UPDATE_INDEX = 0x10,  // UnlockIndex
+#endif
         UPDATE_INDEX_INFO = 0x40,  // setIndexInfo
         // updateVertexBuffer sets them when it switched m_vertexBufIdx/m_indexBufIdx (the names are not the original's)
         UPDATE_VERTEX_BUF = 0x1,
