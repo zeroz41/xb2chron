@@ -19,6 +19,9 @@ public:
         m_mdlType = 0;
         pad_1D = 0;
         pad_1E = 0;
+#ifdef XC2_SW2
+        pad_20 = 0;
+#endif
         m_dispFlags = 3;
     }
     virtual ~DrMdlBase() {}  // slot 0
@@ -49,8 +52,14 @@ public:
     unsigned char m_mdlType;  // 0x1C
     unsigned char pad_1D;
     short pad_1E;
+#ifdef XC2_SW2
+    // SW2 adds a short here (DrMdoCtl's constructor zeroes 0x20 with strh), moving m_dispFlags to 0x24
+    short pad_20;
+    unsigned int m_dispFlags;  // 0x24
+#else
     unsigned int m_dispFlags;  // 0x20: setDisp sets bit 0, setDeleteCall sets bit 3 + its argument
     unsigned char pad_24[0x4];
+#endif
 };
 }  // namespace ml
 

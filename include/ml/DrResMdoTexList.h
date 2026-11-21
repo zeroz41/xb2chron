@@ -78,7 +78,11 @@ public:
     const unsigned char* m_data;       // 0x80: an MdsTexHeader
     const unsigned char* m_mem;        // 0x88: the texture memory
     void* pad_90;
+#ifndef XC2_SW2
+    // SW2 has no such pointer: its m_pool is 8 bytes longer, yet the object stays 0xA0 bytes (DrMdoTextureMan's
+    // destructor deletes it with that size; the one-argument constructor's stores end at 0x98)
     void* pad_98;
+#endif
 };
 }  // namespace ml
 

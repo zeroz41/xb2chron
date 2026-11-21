@@ -44,15 +44,24 @@ public:
         FLAG_MODE_WAIT = 1 << 7,  // update saw no read busy once
         FLAG_OPEN_ERR = 1 << 8,  // setOpenInit could not open a handle
     };
+#ifdef XC2_SW2
+    // the Switch 2 build has 24 read slots and 32-bit slot bits (read updates the bits at 0xC8 as one ldp/stp pair,
+    // m_flags is at 0xD0, the constructor zeroes 0x8-0xE0)
+    enum { READ_NUM = 24 };
+    typedef unsigned int ReadBits;
+#else
+    enum { READ_NUM = 8 };
+    typedef unsigned short ReadBits;
+#endif
     // 0x8: a file handle per read slot (rfOpen's in the async mode, readFile's in the sync mode; the name is not the
     // original's)
-    FileHandleTh* m_handles[8];
+    FileHandleTh* m_handles[READ_NUM];
     // 0x48: a bit per _wkSeamReadCall::m_readIdx, cleared when that stream is in (DrMdoCtlSeamRead::wait*Stream);
     // inside the block the constructor zeroes (the name is not the original's)
-    unsigned short m_readWaitBits;
+    ReadBits m_readWaitBits;
     // 0x4A: a bit per _wkSeamReadCall::m_readIdx whose read has finished (DrMdoCtlSeamRead::updateReadList tests
     // it; the name is not the original's)
-    unsigned short m_readDoneBits;
+    ReadBits m_readDoneBits;
     unsigned int m_flags;  // 0x4C (the name is not the original's)
     const char* m_path;  // 0x50: the file update was given (the constructor zeroes 0x8-0x58; name inferred)
 };

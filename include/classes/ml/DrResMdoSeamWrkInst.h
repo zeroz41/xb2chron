@@ -186,7 +186,13 @@ public:
     unsigned int* m_streamBits;  // 0xD8: seachCheckStreamList's bits (the name is not the original's)
     unsigned char pad_E0[0x8];
     unsigned int* m_etcBits;  // 0xE8: one bit per etc position block set up (the name is not the original's)
+#ifdef XC2_SW2
+    // Switch 2: 8 bytes more (m_etcBits stays at 0xE8, release/changeMemCall/setEtcPosCache/getMdlInfo read the
+    // fields from m_memObj on 8 later)
+    unsigned char pad_F0[0x20];
+#else
     unsigned char pad_F0[0x18];
+#endif
     DrResMdoSeamMemObj* m_memObj;  // 0x108: the block holding the seam map's data (the name is not the original's)
     // 0x110: the texture lists StreamEntry::m_listIdx picks (the name is not the original's)
     DrResMdoSeamTexList** m_texLists;

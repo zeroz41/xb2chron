@@ -123,12 +123,21 @@ public:
     // 0x60, by DrMan::s_nDblStockIdx: the node matrices DrMdoNode::getNodeMatrix/setNodeMatrix index (the name is
     // not the original's)
     mm::Mat44* m_pNodeMats[2];
+#ifdef XC2_SW2
+    // SW2 adds a 0x410-byte object here with its own table (lbl_7100E50AD8), built by fn_710082D120 (it holds
+    // WorkCpu::entrySwap thread values; DrMdoNode::setNodeMatrix reads its node matrices from it): m_matrix is at 0x480
+    unsigned char pad_70[0x410];
+#endif
     mm::Mat44 m_matrix;  // 0x70, DrMdoCtl::setMatrix (the name is not the original's)
     mm::Vec3 m_offsetPos;  // 0xB0, DrMdoCtl::setOffsetPos (the name is not the original's)
     mm::Vec3 pad_C0;  // 0xC0, zeroed by the constructor
     // 0xD0, by s_nDblStockIdx: DrMdlObj::setAlpha/getAlpha while double-buffered alpha is on (the name is not the
     // original's)
     float m_alpha[2];
+#ifdef XC2_SW2
+    // SW2 adds a float here (1.0f from DrMdoCtl's constructor, at 0x4E8): m_colorScale is at 0x4EC
+    float pad_4E8;
+#endif
     float m_colorScale;  // 0xD8, 1.0f from the constructor; scales CalcBloom/CalcColor (name inferred)
     // the effect library's model speed: fw::EffectManager::setMdlSpeed stores it (the name is not the original's)
     float m_speed;

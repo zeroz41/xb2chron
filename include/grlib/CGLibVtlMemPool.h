@@ -17,6 +17,11 @@ public:
     void delayRelease();
     NVNmemoryPool* m_pPool;        // 0x0: its own (a slot of the context's m_memPoolTbl) or the shared one
     unsigned long m_gpuAddress;    // 0x8, the GPU address of m_pMem
+#ifdef XC2_SW2
+    // SW2 adds 8 bytes here (its constructor zeroes 0x10; its destructor passes their address to fn_71008D82C0 on
+    // the system context): m_size is at 0x18, m_pMem at 0x30 and the pool is 0x38 bytes
+    unsigned long pad_10;
+#endif
     unsigned int m_size;           // 0x10: 0 while there is no buffer
     unsigned long m_offset;        // 0x18: m_pMem's offset into the shared pool
     bool m_isOwner;                // 0x20: m_pPool is its own

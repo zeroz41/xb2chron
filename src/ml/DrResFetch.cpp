@@ -1056,8 +1056,11 @@ void DrResMdoSeamWrkPosMpf::setupMpfBasePos(const unsigned char* data) {
 
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(nullptr),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(data), pad_90(nullptr),
-      pad_98(nullptr) {
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(data), pad_90(nullptr)
+#ifndef XC2_SW2
+      , pad_98(nullptr)
+#endif
+{
     createTexInfoList();
     createTexList(m_data, m_mem);
 }
@@ -1096,8 +1099,11 @@ void DrResMdoTexList::createTexList(const unsigned char* data, const unsigned ch
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem,
                                  const MdsTexHeader* stmTex)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr),
-      pad_98(nullptr) {
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr)
+#ifndef XC2_SW2
+      , pad_98(nullptr)
+#endif
+{
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmTex), true);
     createTexList(m_data, m_mem);
 }
@@ -1151,8 +1157,11 @@ void DrResMdoTexList::createStmTexInfoList(DrCalcStmListObj* stm, const unsigned
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem,
                                  const unsigned short* stmIdx)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr),
-      pad_98(nullptr) {
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr)
+#ifndef XC2_SW2
+      , pad_98(nullptr)
+#endif
+{
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmIdx), false);
     createTexList(m_data, m_mem);
 }
@@ -4356,13 +4365,19 @@ void DrResEtcParams::setParams(float value) {
 }
 
 void DrResEtcParams::setPreParams(float value) {
-    m_flags |= 4 << DrMan::s_nDblStockIdx;
+    m_flags |= FLAG_PRE << DrMan::s_nDblStockIdx;
     m_preValue[DrMan::s_nDblStockIdx] = value;
 }
 
 void DrResEtcParams::setInitParams(float value) {
+#ifdef XC2_SW2
+    m_preValue[2] = value;  // the Switch 2 build's third slot
+#endif
     m_preValue[1] = value;
     m_preValue[0] = value;
+#ifdef XC2_SW2
+    m_value[2] = value;
+#endif
     m_value[1] = value;
     m_value[0] = value;
     m_params = value;
@@ -5095,7 +5110,7 @@ void DrGpuCheckRender::beginUpdate() {
 }
 
 void DrGpuCheckRender::endUpdate() {
-    if (m_instansOfs != m_instansStart) {
+    if (m_instansStart != m_instansOfs) {
         m_instans->m_offset += m_instansOfs - m_instansStart;
     }
 }
@@ -5755,7 +5770,7 @@ void DrResMdoSeamRead::release() {
     m_readWaitBits = 0;
     m_readDoneBits = 0;
     if (m_flags & FLAG_OPEN) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (m_handles[i] != nullptr) {
                 DevFileTh::rfClose(m_handles[i]);
                 m_handles[i] = nullptr;
@@ -5764,7 +5779,7 @@ void DrResMdoSeamRead::release() {
         m_flags &= ~FLAG_OPEN;
     }
     if (m_flags & FLAG_READ_FILE) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (m_handles[i] != nullptr) {
                 DevFileTh::cancel(m_handles[i], false);
                 m_handles[i] = nullptr;
@@ -5784,7 +5799,7 @@ void DrResMdoSeamRead::setOpenInit() {
     DevFileParamTh param;
     param.m_listener = this;
     param.m_path = m_path;
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < READ_NUM; i++) {
         if (m_handles[i] == nullptr) {
             m_handles[i] = DevFileTh::rfOpen(param);
             if (m_handles[i] == nullptr) {
@@ -5825,13 +5840,13 @@ void DrResMdoSeamRead::update(const char* path, bool async) {
 
 bool DrResMdoSeamRead::isRead() {
     if (m_flags & FLAG_READ_ASYNC) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (DevFileTh::rfIsBusy(m_handles[i])) return true;
         }
         return false;
     }
     if (m_flags & FLAG_READ_SYNC) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (m_handles[i] != nullptr) return true;
         }
     }
@@ -5843,7 +5858,7 @@ void DrResMdoSeamRead::readCancel() {}
 bool DrResMdoSeamRead::read(int& idx, unsigned int ofs, unsigned int size, DrResMdoSeamMemObj* obj) {
     int no = getFileHandleNum();
     if (no == -1) return false;
-    unsigned short bit = 1 << no;
+    ReadBits bit = 1 << no;
     m_readDoneBits &= ~bit;
     m_readWaitBits |= bit;
     int readSize = (int)size + ((int)size % 0x40 != 0 ? 0x40 - (int)size % 0x40 : 0);
@@ -5866,11 +5881,11 @@ bool DrResMdoSeamRead::read(int& idx, unsigned int ofs, unsigned int size, DrRes
 
 int DrResMdoSeamRead::getFileHandleNum() {
     if (m_flags & FLAG_READ_SYNC) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (!(m_readWaitBits & (1 << i)) && m_handles[i] == nullptr) return i;
         }
     } else if (m_flags & FLAG_READ_ASYNC) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (!(m_readWaitBits & (1 << i)) && !DevFileTh::rfIsBusy(m_handles[i])) return i;
         }
     }
@@ -5878,7 +5893,7 @@ int DrResMdoSeamRead::getFileHandleNum() {
 }
 
 bool DrResMdoSeamRead::OnFileEvent(EventFileTh* event) {
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < READ_NUM; i++) {
         if (m_handles[i] == event->m_handle && event->m_kind == 2) {
             m_readDoneBits |= 1 << i;
             if (m_flags & FLAG_READ_SYNC) m_handles[i] = nullptr;
@@ -5891,11 +5906,11 @@ bool DrResMdoSeamRead::OnFileEvent(EventFileTh* event) {
 int DrResMdoSeamRead::getReadMax() {
     int num = 0;
     if (m_flags & FLAG_READ_SYNC) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (!(m_readWaitBits & (1 << i)) && m_handles[i] == nullptr) num++;
         }
     } else if (m_flags & FLAG_READ_ASYNC) {
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < READ_NUM; i++) {
             if (!(m_readWaitBits & (1 << i)) && !DevFileTh::rfIsBusy(m_handles[i])) num++;
         }
     }

@@ -94,8 +94,16 @@ public:
     mm::Mat44 m_viewProjNonJitter;  // 0x340
     mm::Mat44 m_projNonJitter;      // 0x380
     unsigned char pad_3C0[0x40];
+#ifdef XC2_SW2
+    // SW2 has 0x130 more bytes here (its constructor fills matrices at 0x400, 0x440, 0x4A0, 0x4E0) and 0x10 more
+    // after m_viewPos (a vector at 0x560): m_viewPos is at 0x530, m_depthParm..m_pDrMan at +0x140
+    unsigned char pad_400[0x130];
+    mm::Vec3 m_viewPos;             // 0x530
+    unsigned char pad_410[0x30];
+#else
     mm::Vec3 m_viewPos;             // 0x400
     unsigned char pad_410[0x20];
+#endif
     mm::Vec3 m_depthParm;           // 0x430
     unsigned char pad_440[0x20];
     mm::Vec3 m_viewYVec;            // 0x460
@@ -113,7 +121,12 @@ public:
     DrMan* m_pDrMan;                // 0x700
     unsigned char pad_708[0x68];
     mm::Vec3 m_oldViewPos;          // 0x770
+#ifdef XC2_SW2
+    // SW2 has 8 more bytes before m_staticBlock (its constructor stores 0x8F0): m_staticBlock is at 0x8F8
+    unsigned char pad_780[0x38];
+#else
     unsigned char pad_780[0x30];
+#endif
     // view uniform blocks DrMdoSetup's uniformBlock_ callbacks bind (names from those callbacks, not the original's)
     grlib::CGLibDblUniformBlock m_staticBlock;  // 0x7B0
     grlib::CGLibDblUniformBlock m_staticNonJitterBlock;  // 0x7E8: end stocks s_pStockStatic with bJitter false

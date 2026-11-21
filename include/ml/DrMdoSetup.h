@@ -141,6 +141,11 @@ public:
     float m_scale;  // 0xE8: DrMdlObj::getInitialVertexAABBMax/Min scale by it on request (the name is not the original's)
     unsigned int pad_EC;
     bool m_gpuRender;  // 0xF0, isGpuRender
+#ifdef XC2_SW2
+    // SW2 adds an int and a byte here (DrMdoCtl's constructor zeroes 0x508 and 0x50C): m_renderPass is at 0x510
+    unsigned int pad_508;
+    unsigned char pad_50C;
+#endif
     unsigned char pad_F1[0x1];
     // 0xF2: the technique index partsDefRender looks up in the material's technique list; every call*Render pass
     // sets it (7 gbuffer, 4 light pre-pass, 8 refraction, 1 alpha, 0 opaque) (the name is not the original's)
@@ -152,7 +157,9 @@ public:
     unsigned int m_stateFlags;  // 0xF8: DrMdoGrpObj's render passes skip an object without bit 7
     unsigned int m_ctlFlags;  // 0xFC: setAlwaysTexStm, setGpuClip, setOcclusionQuery... each own a bit
     unsigned int m_ctlFlags2;  // 0x100: setDblBuffAlpha's bit
-    unsigned char pad_104[0xC];
+#ifndef XC2_SW2
+    unsigned char pad_104[0xC];  // SW2 has none: its m_ctlFlags2 ends at 0x520, where m_aabbMax starts
+#endif
     mm::Vec3 m_aabbMax;  // 0x110, (0.5, 0.5, 0.5) from the constructor
     mm::Vec3 m_aabbMin;  // 0x120, (-0.5, -0.5, -0.5) from the constructor
     mm::Vec3 m_center;  // 0x130

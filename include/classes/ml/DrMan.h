@@ -198,7 +198,13 @@ public:
         unsigned char pad_3C[0x4];
     };
     ViewInfo m_viewInfo[4];
+#ifdef XC2_SW2
+    // SW2 has 0x28 more bytes between 0x3B0 and m_calcMan (the constructor's stores up to 0x3B0 keep their offsets,
+    // m_calcMan..m_callBackNum read +0x28); where they sit in that range is not known yet
+    unsigned char pad_540[0x68];
+#else
     unsigned char pad_540[0x40];
+#endif
     // the current view's DrCalcMan: beginSetup stores the one it makes at 0xA0 + index * 8 here too (the name is
     // not the original's)
     DrCalcMan* m_calcMan;               // 0x580
