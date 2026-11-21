@@ -138,6 +138,12 @@ public:
 
     static bool s_bRenderSubCpu;
 
+#ifdef XC2_SW2
+    // SW2's WorkObj is 8 bytes smaller (its singleton base is at 0x1A0: the constructor's table store) but m_flags
+    // stays at 0x1B0 (isShutdown): 8 bytes of its own come first
+    unsigned char pad_1a8[0x8];
+#endif
+
     // 0x1B0 0x2: shutting down (isShutdown), 0x20: the update ended (endUpdate) (the name is not the original's)
     unsigned int m_flags;
     mtl::ALLOC_HANDLE m_memWork;       // 0x1B4 the destructor erases it first (the name is not the original's)

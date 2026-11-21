@@ -28,6 +28,11 @@ public:
     virtual void wkUpdate();  // slot 9
     virtual bool wkStandbyLogin();  // slot 14
     virtual bool wkStandbyLogout();  // slot 15
+#ifdef XC2_SW2
+    // SW2 adds a slot before isLocalConnect (DevPadNx's returns its Impl's int at 0xD4ECC: likely the
+    // m_userSelectController that getLocalUserSelectPadID compares, without the compare)
+    virtual int fn_7100B92430() const = 0;
+#endif
     virtual bool isLocalConnect(int pad) const = 0;  // slot 17
     virtual int getLocalStyle(int pad) const = 0;  // slot 18
     virtual int getLocalUserSelectPadID() const = 0;  // slot 19

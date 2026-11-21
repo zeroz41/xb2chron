@@ -67,6 +67,11 @@ public:
     float m_frameSpd;
     float m_lastFrameSpd;  // 0x260 OnPauseTrigger stores the value it moves (the name is not the original's)
     unsigned char pad_264[0x14];
+#ifdef XC2_SW2
+    // Switch 2: WorkObj is 8 bytes smaller (m_frameSpd at 0x254), yet the object is still 0x278 (the deleting
+    // destructor's size): the constructor clears a word at 0x270, past the fields above
+    unsigned char pad_270[0x8];
+#endif
 };
 }  // namespace ml
 

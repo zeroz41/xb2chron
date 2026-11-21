@@ -219,6 +219,9 @@ public:
     DevPadNx(const char* name, WorkObj* parent)
         : DevPad(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8, false) Impl()) {}
     virtual ~DevPadNx();  // slot 0
+#ifdef XC2_SW2
+    virtual int fn_7100B92430() const;
+#endif
     virtual bool isLocalConnect(int) const;  // slot 17
     virtual int getLocalStyle(int) const;  // slot 18
     virtual int getLocalUserSelectPadID() const;  // slot 19

@@ -27,7 +27,10 @@ public:
     // logs out: always true (WorkObj's own sets m_state to 4)
     virtual bool wkStandbyLogout();  // slot 15
     // retries after a standby exception: the base always succeeds (inline: FrameworkLauncher's unit holds the weak copy)
+#ifndef XC2_SW2
+    // (SW2's table ends at wkStandbyLogout: it drops this slot with m_retryWid, so every later slot is one lower)
     virtual bool wkStandbyExceptionRetry(unsigned int) { return true; }  // slot 16
+#endif
 
     // reports message unless done within timeout (the parameter names are not the original's)
     bool wkCheckTimeout(unsigned int timeout, bool done, const char* message);
@@ -91,8 +94,11 @@ public:
     unsigned char pad_184[0x4];
     // 0x188 a work id wkStandby hands to wkStandbyExceptionRetry and then sends event 0; -1 for none (the name is not
     // the original's)
+#ifndef XC2_SW2
+    // SW2 drops it (its constructor and wkStandby touch nothing at 0x188 but the clock): every later field is 8 lower
     unsigned int m_retryWid;
-    // 0x190 the clock at the last login or logout (wkStandbyLogin/wkStandbyLogout: DevClock::getClockNow; the name is
+#endif
+    // 0x190 (SW2 0x188) the clock at the last login or logout (wkStandbyLogin/wkStandbyLogout: DevClock::getClockNow; the name is
     // not the original's)
     long m_clock;
     // 0x198 children are entered in its order (wkEntryChild compares it; the constructor sets 10; the name is not the

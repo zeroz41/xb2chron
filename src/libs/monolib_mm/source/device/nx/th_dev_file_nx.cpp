@@ -2291,6 +2291,12 @@ unsigned int DevGraphNx::fontGetHeightSys(FONT_STYLE, float scale) {
     return str.get_origin_size() * scale;
 }
 
+#ifdef XC2_SW2
+float DevGraphNx::fn_7100B8ED10() {
+    return 0.0f;
+}
+#endif
+
 void DevGraphNx::fontDrawSys(short x, short y, float scaleH, float scaleV, const char* text, const mm::Col4* col, bool) {
     WriteStr str;
     str.set_font(&static_cast<DevGraphNx*>(get())->m_font);
@@ -2625,6 +2631,12 @@ void DevPadNx::Impl::initializeVibration(unsigned int id, PadData& pad) {
 }
 
 DevPadNx::~DevPadNx() {}
+
+#ifdef XC2_SW2
+int DevPadNx::fn_7100B92430() const {
+    return m_impl->m_userSelectController;
+}
+#endif
 
 bool DevPadNx::isLocalConnect(int pad) const {
     return m_impl->getPadData(pad).m_connect;

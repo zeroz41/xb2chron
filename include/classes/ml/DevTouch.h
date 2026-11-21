@@ -43,8 +43,8 @@ public:
     virtual bool createDevice() = 0;  // slot 21
     virtual void releaseDevice() = 0;  // slot 22
 
-    unsigned char pad_1b8[0x8];
-    mm::mtl::FixedVector<Touch, 16> m_touch;  // 0x1C0
+    // 0x1C0 (SW2 0x1B0): a Touch is 16-aligned (its Vec2s), so it starts at the next 16 after the bases
+    mm::mtl::FixedVector<Touch, 16> m_touch;
 };
 }  // namespace ml
 

@@ -175,8 +175,11 @@ bool s_bDispLogH;
 }  // namespace _wkut
 
 WorkObj::WorkObj(const char* name, WorkObj* parent, int childCapacity)
-    : m_state(0), m_wid(-1), m_parent(parent), m_flags(0), m_lastEvent(0), m_retryWid(-1), m_clock(0),
-      m_priority(10), m_updateStop(false), m_childOrder(nullptr) {
+    : m_state(0), m_wid(-1), m_parent(parent), m_flags(0), m_lastEvent(0),
+#ifndef XC2_SW2
+      m_retryWid(-1),
+#endif
+      m_clock(0), m_priority(10), m_updateStop(false), m_childOrder(nullptr) {
     m_mem = WorkRootState::getWorkMem();
     m_name = name;
     m_wid = WorkRootState::allocWID(this);
