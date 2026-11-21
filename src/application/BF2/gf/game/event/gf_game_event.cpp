@@ -62,8 +62,14 @@ inline void eraseMem(mtl::ALLOC_HANDLE& mem) {
 }  // namespace _gfgev
 
 void GfGameEvent::initialize(const GfSetupParam& param) {
+#ifdef XC2_SW2
+    // SW2 makes it with allocator type 3 (`mov w4, #0x3`), SW1 with 1
+    m_eventMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x2300000, "GfTalk", false, mtl::AllocatorType(3),
+                                         0x10, "no name", 0);
+#else
     m_eventMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x2300000, "GfTalk", false, mtl::AllocatorType(1),
                                          0x10, "no name", 0);
+#endif
     if (event::Manager::get() == nullptr) {
         event::Manager::create(param.m_scn);
     }
