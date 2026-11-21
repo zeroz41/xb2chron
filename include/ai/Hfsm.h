@@ -68,7 +68,13 @@ public:
     void* m_owner;
     State* m_pState;  // the leaf; hfsm.cpp asserts `m_pState == nullptr`
     mm::mtl::Vector<StateInfo> m_stateInfos;
+#ifdef XC2_SW2
+    // the free state buffers: on Switch 2 a vector (0x30, its allocator at 0x48: the constructor 0x7100791DD0;
+    // setStateImpl 0x7100792200 takes the front and erases it, pushes at the back)
+    mm::mtl::Vector<void*> m_stateBufferQueue;
+#else
     mm::mtl::Queue<void*> m_stateBufferQueue;  // the free state buffers
+#endif
     mm::mtl::IAllocator* m_allocator;
     void* m_stateBuffer;        // endSetup's: every state buffer
     unsigned long m_stateSize;  // a state buffer's size

@@ -39,8 +39,15 @@ public:
     float m_fadeIn;  // 0x64
     float m_fadeOut;  // 0x68
     float m_volume;  // 0x6c clamped to [0, 1]
+#ifdef XC2_SW2
+    // Switch 2 keeps the pan before the volume curve (pan, 0x7100104480, reads and stores it at 0x7c; the
+    // destructor zeroes 0x7c; the D0 deletes 0x290 bytes)
+    float m_pan;  // 0x7c
+    AnmF32 m_volumeAnm;  // 0x80 changeVolume's curve
+#else
     AnmF32 m_volumeAnm;  // 0x70 changeVolume's curve
     float m_pan;  // 0x180
+#endif
     AnmF32 m_panAnm;  // 0x188 pan's curve
 };
 }  // namespace event

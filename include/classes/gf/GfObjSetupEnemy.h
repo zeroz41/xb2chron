@@ -19,6 +19,28 @@ public:
     void validateBy_pop_act_type(unsigned char type);
     static mm::mtl::RTTI m_rtti;
 
+#ifdef XC2_SW2
+    // Switch 2 adds three fields (the constructor 0x7100632240 stores them; isFlyInsect 0x7100591550 reads
+    // m_actMoveId at 0xb0); the comments are in the Switch 1 layout below
+    unsigned int pad_6c;
+    unsigned int m_enArrangeId;  // 0x70
+    unsigned int pad_sw2_74;  // Switch 2 only: the init param's pad_sw2_88
+    unsigned int pad_sw2_78;  // Switch 2 only (zeroed)
+    mm::mtl::FixStr<32> m_stateName;  // 0x7c
+    bool pad_98;  // 0xa0
+    unsigned char pad_a1[0xa8 - 0xa1];
+    SDataEnemy* m_sdata;  // 0xa8
+    unsigned int m_actMoveId;  // 0xb0
+    float pad_ac;  // 0xb4
+    unsigned char pad_b0;  // 0xb8
+    bool pad_b1;
+    unsigned char pad_b2;
+    unsigned char pad_sw2_bb;  // Switch 2 only: the init param's pad_sw2_a0
+    unsigned int pad_b4;  // 0xbc
+    unsigned int m_bladeId;  // 0xc0
+    unsigned char pad_c4[0x4];
+    SDataBlade* pad_c0;  // 0xc8
+#else
     // the init param's arrange row (GfInitParamEnemy::getEnArrangeID's field)
     unsigned int pad_6c;
     // what getEnArrangeID returns (the name is not the original's)
@@ -48,6 +70,7 @@ public:
     // owned: the blade's data, set up by the constructor when the init param names a blade; the destructor deletes it
     SDataBlade* pad_c0;
     unsigned char pad_c8[0xd0 - 0xc8];
+#endif
 };
 }  // namespace gf
 

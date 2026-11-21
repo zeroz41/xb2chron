@@ -44,6 +44,13 @@ public:
     void updateSignaled();
     void swapChain(NVNqueue* queue);
 
+    // SW2 (0x1420 bytes; constructor 0x71008ED610, destructor 0x71008ED680, swapChain 0x71008ED940): two pointers
+    // cleared as made come first, the render and depth targets are larger, a pointer the destructor frees and a word
+    // come before the syncs (at 0x10A0), the window builder is 0x80 bytes and 0x100 bytes follow the window
+#ifdef XC2_SW2
+    void* pad_0;
+    void* pad_8;
+#endif
     CGLibRenderTarget m_renderTargets[2];  // 0x0: m_index picks the current one
     CGLibDepthTarget m_depthTarget;        // 0x790 (its m_pDepthBuffer at 0x8B0)
     CGLibMemPool m_pool;                   // 0xF90
@@ -60,10 +67,18 @@ public:
     bool m_windowInit;  // 0xFCA: the destructor clears it after finalizing the window (the name is not the original's)
     bool m_needWait;  // 0xFCB
     unsigned char pad_FCC[0x4];
+#ifdef XC2_SW2
+    void* pad_1090;
+    unsigned int pad_1098;
+    unsigned char pad_109C[0x4];
+#endif
     NVNsync m_sync;  // 0xFD0
     NVNsync m_sync2;  // 0x1010: the destructor finalizes it after m_sync (the name is not the original's)
     NVNwindowBuilder m_windowBuilder;  // 0x1050: resize sets the render targets' textures on it (the name is not the original's)
     NVNwindow m_window;  // 0x1090: the destructor finalizes it (0x1210 bytes in all: CGLibUtilObj follows it)
+#ifdef XC2_SW2
+    unsigned char pad_1320[0x100];
+#endif
 };
 }  // namespace grlib
 

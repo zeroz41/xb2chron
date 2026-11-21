@@ -14,8 +14,15 @@ namespace event {
 class CamFree : public ::event::CamBase, public ::ml::IWorkEvent {
 public:
     // inline: CamManager's constructor (1.0.0 0x71000B5DE8, inlined in Singleton<CamManager>::getPtr) builds it
+#ifdef XC2_SW2
+    // (Switch 2's is out of line, _ZN5event7CamFreeC1Eb at 0x71000CE0D0: it stores a bool argument in CamBase's
+    // pad_8, CamManager's constructor passes false; not written yet)
+    CamFree() : m_flags(0), pad_49(0), pad_4a(0), pad_4c(0), pad_50(0), pad_54(5.0f) {
+    }
+#else
     CamFree() : m_flags(0), pad_49(0), pad_4a(0), pad_4c(0), pad_50(0), pad_54(5.0f), pad_60(0) {
     }
+#endif
     virtual ~CamFree();  // slot 0
     virtual void update(event::FrameInfo const&);  // slot 2
     // the mouse and key slots return whether they took the event (w0 is set on every path)
@@ -51,8 +58,12 @@ public:
     // move, 3 ctrlTumble (OnMouseMove); 0 from the constructor
     int pad_50;
     float pad_54;  // 0x54: 5 from the constructor
+#ifndef XC2_SW2
+    // Switch 2's class ends here (0x60 bytes: the D0 deletes 0x60; its constructor, 0x71000CE0D0, stores nothing
+    // past 0x58)
     unsigned char pad_58[0x8];
     unsigned int pad_60;  // 0x60
+#endif
 };
 }  // namespace event
 

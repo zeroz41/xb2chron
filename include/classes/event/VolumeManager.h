@@ -29,7 +29,10 @@ public:
     mm::mtl::FixedArray<float, 14> m_volumes;  // 0x18
     VolumeSeamless m_seamless;  // 0x50 (the name is not the original's)
     VolumeSkip m_skip;          // 0xa0 (the name is not the original's)
+#ifndef XC2_SW2
     unsigned char pad_e8[0x8];  // sizeof 0xF0 (s_instance)
+#endif
+    // (Switch 2's VolumeSkip is 0x50 bytes and ends the class: the D0, 0x7100145ED0, deletes 0xF0)
 };
 }  // namespace event
 

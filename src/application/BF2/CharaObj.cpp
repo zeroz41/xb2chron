@@ -4152,7 +4152,11 @@ void CharaEffectPlayer::stopRimBloom() {
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     gf::GfComProperty* property = obj != nullptr ? obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY) : nullptr;
     gf::GfComEffectCaster* caster = obj != nullptr ? obj->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER) : nullptr;
+#ifdef XC2_SW2
+    fw::Message msg(0x1000059, 0x100);  // Switch 2's id and category (0x71000D8070)
+#else
     fw::Message msg(0x1000057, 0x80);
+#endif
     if (property != nullptr && caster != nullptr) {
         gf::GfObj* owner = static_cast<gf::GfObj*>(property->m_owner);
         caster->recieveMessage(owner, msg);

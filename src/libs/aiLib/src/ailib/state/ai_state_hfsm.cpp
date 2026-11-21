@@ -29,7 +29,11 @@ void Hfsm::endSetup() {
     char* buffer = static_cast<char*>(m_allocator->allocate(m_stateSize * count, 16));
     m_stateBuffer = buffer;
     for (unsigned int i = 0; i < count; i++) {
+#ifdef XC2_SW2
+        m_stateBufferQueue.push_back(buffer);
+#else
         m_stateBufferQueue.push_back_fixed(buffer);
+#endif
         buffer += m_stateSize;
     }
 }

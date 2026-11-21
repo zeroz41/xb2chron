@@ -89,6 +89,10 @@ public:
 
         CGLibBuffResSamObj* m_pHead;
         CGLibBuffResSamObj* m_pTail;
+#ifdef XC2_SW2
+        // SW2: a word after the links, cleared as made (the constructor 0x71008D6BE0 clears 0x10 of every list)
+        int pad_10;
+#endif
     };
 
     CGLibBuffSamplerTbl();
@@ -104,7 +108,13 @@ public:
     CGLibBuffResSamObj* m_pBuff;  // 0x000: the objects
     int m_useNum;                 // 0x008: the objects in use
     unsigned int m_num;           // 0x00C
+    // SW2 (0x3040 bytes, constructor 0x71008D6BE0): 512 lists of 0x18 bytes from 0x10, the free list at 0x3010 and
+    // the release list at 0x3028
+#ifdef XC2_SW2
+    ObjList m_hashList[512];
+#else
     ObjList m_hashList[128];      // 0x010: the objects in use, by a hash of their state
+#endif
     ObjList m_freeList;           // 0x810: the unused objects (allocSampler takes the first)
     ObjList m_releaseList;        // 0x820: the objects freeSampler hands back, until their delayed release
 };

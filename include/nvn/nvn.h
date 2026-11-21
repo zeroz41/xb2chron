@@ -64,7 +64,13 @@ typedef struct NVNblendState { char reserved[8]; } NVNblendState;
 typedef struct NVNchannelMaskState { char reserved[4]; } NVNchannelMaskState;
 typedef struct NVNcolorState { char reserved[4]; } NVNcolorState;
 typedef struct NVNcounterData { uint64_t counter; uint64_t timestamp; } NVNcounterData;
+#ifdef XC2_SW2
+// 192 bytes in the Switch 2 SDK: grlib::CGLibCmdBuffer::setup (0x71008D91A0) initializes and finalizes it at 0 and
+// its CGLibMemPool follows at 0xC0
+typedef struct NVNcommandBuffer { char reserved[192]; } NVNcommandBuffer;
+#else
 typedef struct NVNcommandBuffer { char reserved[160]; } NVNcommandBuffer;
+#endif
 typedef struct NVNdevice { char reserved[12288]; } NVNdevice;
 typedef struct NVNdeviceBuilder { char reserved[64]; } NVNdeviceBuilder;
 typedef struct NVNdepthStencilState { char reserved[8]; } NVNdepthStencilState;
@@ -89,7 +95,13 @@ typedef struct NVNtexture { char reserved[192]; } NVNtexture;
 typedef struct NVNtextureBuilder { char reserved[128]; } NVNtextureBuilder;
 typedef struct NVNtexturePool { char reserved[32]; } NVNtexturePool;
 typedef struct NVNwindow { char reserved[384]; } NVNwindow;
+#ifdef XC2_SW2
+// 128 bytes in the Switch 2 SDK: grlib::CGLibDisplay::setup sets it up at 0x1120 and its
+// destructor (0x71008ED680) finalizes the window right after it, at 0x11A0
+typedef struct NVNwindowBuilder { char reserved[128]; } NVNwindowBuilder;
+#else
 typedef struct NVNwindowBuilder { char reserved[64]; } NVNwindowBuilder;
+#endif
 typedef void* NVNnativeWindow;
 #ifdef XC2_SW2
 // CGLibRenderTarget::setTextureInfo sets up the colour buffer's view at 0x90 and stores its texture at 0xA0

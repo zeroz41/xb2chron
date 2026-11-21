@@ -3,6 +3,9 @@
 
 #include "mtl/AllocHandle.h"
 #include "grlib/CGLibMemPool.h"
+#ifdef XC2_SW2
+#include "mm/threading/SpinLock.h"
+#endif
 
 namespace grlib {
 
@@ -38,6 +41,11 @@ public:
     int m_num;                    // 0x1C: the slots
     unsigned int m_bitsNum;       // 0x20: the words of m_pBits
     unsigned int m_bitsIdx;       // 0x24: the word allocID searches from
+#ifdef XC2_SW2
+    // SW2 adds a lock (every CGLibBuffFixAlloc constructor there builds a SpinLock at 0x28, e.g. CGLibBuffOcclusion's
+    // at 0x71008D7470): the table is 0x30 bytes
+    mm::threading::SpinLock pad_28;
+#endif
 };
 // the occlusion report slots (CGLibSystemContext::m_occlusion; 1.0.0's CGLibBuffOcclusion_plf functions are its
 // platform part's, an empty base: getBufferSize is the slot size)
@@ -76,6 +84,11 @@ public:
     ~CGLibBuffMemPoolTbl();
     void release();
     void createMemPoolTbl(unsigned int num);
+#ifdef XC2_SW2
+    // SW2 (0xC60 bytes, constructor 0x71008D83E0): an object of 0xC30 bytes follows, built by fn_71008D7B40 (a
+    // lock at its 0x28 and 128 lists of 0x18 bytes from its 0x30)
+    unsigned long pad_30[0xC30 / 8];
+#endif
 };
 // fixed-size uniform slots in one GPU memory pool
 class CGLibBuffMinUniform : public CGLibBuffFixAlloc {

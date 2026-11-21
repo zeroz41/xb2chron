@@ -19,7 +19,12 @@ public:
     // the message playRimBloom sends the effect caster (id 0x1000056; BattleCharacter::SetOneShotRimBloom sends the
     // same one). No symbol names it: the names are not the original's
     struct RimBloomMessage : fw::Message {
+#ifdef XC2_SW2
+        // Switch 2's id is 0x1000058, its category 0x100 (playRimBloom, 0x71000D8780)
+        RimBloomMessage() : fw::Message(0x1000058, 0x100) {
+#else
         RimBloomMessage() : fw::Message(0x1000056, 0x80) {
+#endif
             m_flag = false;
             m_on = true;
         }
