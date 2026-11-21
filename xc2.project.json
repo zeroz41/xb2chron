@@ -500,6 +500,8 @@
           "-fno-vectorize",
           "-mllvm",
           "-partial-unrolling-threshold=64",
+          "-mllvm",
+          "-unroll-runtime-multi-exit=false",
           "-fno-strict-aliasing",
           "-ffunction-sections",
           "-fdata-sections",
