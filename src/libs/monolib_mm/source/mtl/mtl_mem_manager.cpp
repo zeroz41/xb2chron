@@ -6878,7 +6878,11 @@ void MemManager::Region::destroy() {
     }
     if (m_flags & FLAG_CREATED) {
         m_flags |= FLAG_RELEASED;
+#ifdef XC2_SW2
+        deallocate_section(m_top);
+#else
         deallocate_section(m_top, 0, false);
+#endif
     }
     if (m_allocator != nullptr) {
         // the original asks the allocator its type (vtable slot 4) and destroys every type the same way
@@ -6958,7 +6962,11 @@ ALLOC_HANDLE MemManager::create(ALLOC_HANDLE parent, unsigned long size, const c
         if (alignment < 16) {
             alignment = 16;
         }
+#ifdef XC2_SW2
+        void* p = allocate_section(parent, size, alignment, file, line);
+#else
         void* p = allocate_section(parent, size, alignment, false, file, line);
+#endif
         if (p == nullptr) {
             return ALLOC_HANDLE();
         }
@@ -7006,8 +7014,15 @@ inline void* MemManager::Region::allocate(unsigned long size, unsigned long alig
     return p;
 }
 
+#ifdef XC2_SW2
+// (Switch 2's body is not studied: the region's lock is taken as Switch 1 does without the flag)
+void* MemManager::allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* file,
+                                   int line) {
+    const bool flag = false;
+#else
 void* MemManager::allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag,
                                    const char* file, int line) {
+#endif
     Region* region = nullptr;
     if (handle.m_handle != 0) {
         region = s_ptrMap.find(handle.m_handle);
@@ -7113,6 +7128,19 @@ mm::mtl::IAllocator* MemManager::getAllocator(const ALLOC_HANDLE& handle) {
     return nullptr;
 }
 
+#ifdef XC2_SW2
+void* MemManager::allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
+                           int line) {
+    ml::CS cs(getAllocCS());
+    return allocate_section(handle, size, alignment, name, line);
+}
+
+void MemManager::deallocate(void* p, unsigned long, unsigned long) {
+    if (s_bInitialize) {
+        deallocate_section(p);
+    }
+}
+#else
 void* MemManager::allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag, const char* name,
                            int line) {
     ml::CS cs(getAllocCS());
@@ -7124,6 +7152,7 @@ void MemManager::deallocate(void* p, unsigned long size, bool flag) {
         deallocate_section(p, size, flag);
     }
 }
+#endif
 
 inline void MemManager::Region::deallocate(void* p, unsigned long, bool flag) {
     if ((m_flags & FLAG_LOCKED) && !flag) {
@@ -7138,7 +7167,14 @@ inline void MemManager::Region::deallocate(void* p, unsigned long, bool flag) {
     }
 }
 
+#ifdef XC2_SW2
+// (Switch 2's body is not studied: the region gives p back as Switch 1's callers ask, size 0 and no flag)
+void MemManager::deallocate_section(void* p) {
+    const unsigned long size = 0;
+    const bool flag = false;
+#else
 void MemManager::deallocate_section(void* p, unsigned long size, bool flag) {
+#endif
     if (p == nullptr) {
         return;
     }
@@ -7638,6 +7674,20 @@ void AssetAllocator<N>::merge(void* p, const SMemChunk& chunk) {
 
 }  // namespace mtl
 
+#ifdef XC2_SW2
+void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line) {
+    return mtl::MemManager::allocate(handle, size, 0, file, line);
+}
+
+void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line) {
+    return mtl::MemManager::allocate(handle, size, 0, file, line);
+}
+
+void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
+                   unsigned long alignment) {
+    return mtl::MemManager::allocate(handle, size, alignment, file, line);
+}
+#else
 void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int alignment,
                    bool flag) {
     return mtl::MemManager::allocate(handle, static_cast<int>(size), alignment, flag, file, line);
@@ -7647,6 +7697,7 @@ void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* f
                      bool flag) {
     return mtl::MemManager::allocate(handle, static_cast<int>(size), alignment, flag, file, line);
 }
+#endif
 
 void* operator new(unsigned long size) {
     return malloc(size);

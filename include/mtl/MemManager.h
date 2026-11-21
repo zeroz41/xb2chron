@@ -37,10 +37,25 @@ public:
     static void clear();
     // size bytes at the alignment from the handle's allocator, under a name and line (csvb's pass "no name", 0);
     // the parameter names are not the original's
+#ifdef XC2_SW2
+    // Switch 2 has no flag: fn_7100BD9E60 hands x0-x3 and w4 to allocate_section, and callers pass "no name" in x3
+    // and 0 in w4 (fw::MemHandlebaseAllocator::allocate, ms::MsWrapper::myAlloc)
+    static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name, int line);
+    // the Switch 1 call form, its flag dropped, so one source builds both targets (this overload is not monolib's)
+    static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool, const char* name,
+                          int line) {
+        return allocate(handle, size, alignment, name, line);
+    }
+    // gives p back to the allocator that holds it, once the manager is initialized. On Switch 2 callers pass both
+    // the size and the last argument as 64-bit zeros (mov x1, xzr; mov x2, xzr) and fn_7100BD9F60 reads neither;
+    // the type of the last is not known (a bool would be mov w2, wzr)
+    static void deallocate(void* p, unsigned long size, unsigned long flag);
+#else
     static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag, const char* name,
                           int line);
     // gives p back to the allocator that holds it, once the manager is initialized
     static void deallocate(void* p, unsigned long size, bool flag);
+#endif
     // the first address of the handle's allocator's memory and its size (CGLibMemPoolAdder::addAdder pools them)
     static void* getTopAdr(const ALLOC_HANDLE& handle);
     static unsigned long getTotalSize(ALLOC_HANDLE handle);
@@ -48,10 +63,18 @@ public:
     static unsigned long maxAllocSize(ALLOC_HANDLE handle);
     // deallocate's work: memory create(void*, ...) was not handed goes back to free; the rest to its region's
     // allocator, under the region's lock unless told not to (the parameter names are not the original's)
+#ifdef XC2_SW2
+    // (Switch 2: fn_7100BD9FF0 takes p alone; deallocate hands it nothing else)
+    static void deallocate_section(void* p);
+    // allocate's work, done under its critical section (Switch 2: fn_7100BD8C60, allocate's parameters, no flag)
+    static void* allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
+                                  int line);
+#else
     static void deallocate_section(void* p, unsigned long size, bool flag);
     // allocate's work, done under its critical section (the parameters as allocate's)
     static void* allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag,
                                   const char* name, int line);
+#endif
     // p's memory resized to size (MultimediaReallocate's, flag false)
     static void* reallocate(void* p, unsigned long size, bool flag);
     // reallocate's work, done under its critical section (1.0.0 has it out of line; 3.0.1 inlines it)
@@ -193,6 +216,30 @@ public:
 
 }  // namespace mtl
 
+#ifdef XC2_SW2
+// Switch 2's forms take no flag. `new (handle, file, line) T(...)`: fn_7100BDADC0 reads the handle and hands
+// allocate_section the size, alignment 0, file (x2) and line (x3, 64-bit, passed on as an int)
+void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line);
+// the array form (fn_7100BDAE80, the same body; ml::WorkObj's constructor calls it)
+void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line);
+// with an alignment (fn_7100BDAF40 hands x4 on as the 64-bit alignment): only ml::DevPadNx's and ml::DevTouchNx's
+// constructors and ml::DeviceNx::createDevice call it, the Switch 1 sites that pass 8
+void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
+                   unsigned long alignment);
+// the Switch 1 call forms, so one source builds both targets (these overloads are not monolib's): Switch 2 calls the
+// form without an alignment where Switch 1 passes 4 and the aligned form where it passes 8
+inline void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
+                          int alignment, bool) {
+    if (alignment == 4) {
+        return operator new(size, handle, file, line);
+    }
+    return operator new(size, handle, file, line, alignment);
+}
+inline void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int,
+                            bool) {
+    return operator new[](size, handle, file, line);
+}
+#else
 // `new (handle, file, line, alignment, flag) T(...)` from a monolib memory handle (fw::LocalizeResource::request and
 // RenderResource::request pass none, 0, 4, false); the parameter names are not the original's
 void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int alignment,
@@ -200,5 +247,6 @@ void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* fil
 // the array form (ml::WorkObj's constructor allocates its children's nodes so: none, 0, 4, false)
 void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line, int alignment,
                      bool flag);
+#endif
 
 #endif
