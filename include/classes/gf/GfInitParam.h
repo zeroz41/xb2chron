@@ -17,11 +17,20 @@ public:
     // inline: no copy of it exists. GfObjFactory's createGmk* and createMapLodAnim build their parameters on the
     // stack with these values (kind is pad_c's); m_assetSetup is the derived class's
     // (GfInitParamGimmick's zeroing of it merges with its own members')
+#ifdef XC2_SW2
+    // Switch 2's also zeroes m_initialPos and pad_70 (GfObjFactory::createMapLodAnim's stack stores)
+    GfInitParam(int kind, int value40 = 4)
+        : m_createType(0), pad_c(kind), pad_40(value40), m_objId(0), pad_18(nullptr), pad_20(-1), pad_24(0),
+          pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f), m_hasTransform(false),
+          pad_81(true), pad_82(0), pad_83(false), pad_84(0), pad_44(0), pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
+          pad_38(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
+#else
     GfInitParam(int kind, int value40 = 4)
         : m_createType(0), pad_c(kind), m_objId(0), pad_18(nullptr), pad_20(-1), pad_24(0), pad_28(-1),
           pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_38(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_40(value40),
           pad_44(0), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f), m_hasTransform(false), pad_81(true),
           pad_82(0), pad_83(false), pad_84(0) {}
+#endif
 
     // what the object is made for: GfAssetFactory picks the event (2, 3, 11), salvage (9, 13) and UI (6, 7, 12)
     // setups by it (the name is not the original's)
@@ -29,6 +38,31 @@ public:
     // set by the derived classes' constructors: 8 for a gimmick, 1 for a map's LOD animation (what it means is not
     // known yet)
     int pad_c;
+#ifdef XC2_SW2
+    // Switch 2 orders the base's fields otherwise and drops its tail padding (0x70 bytes; GfObjSetupDriver's
+    // constructor, GfObjFactory::createGmkMapObj's and createMapLodAnim's stack stores); each field's comment is
+    // in the Switch 1 layout below
+    int pad_40;  // 0x10 (GfGameEvent::createEventObj)
+    unsigned int m_objId;  // 0x14
+    unsigned char** pad_18;
+    unsigned int pad_20;
+    unsigned int pad_24;
+    int pad_28;
+    GimmickType m_gimmickType;  // 0x2c
+    float m_scale;  // 0x30
+    float pad_50;
+    bool m_hasTransform;  // 0x38
+    bool pad_81;
+    unsigned char pad_82;
+    bool pad_83;
+    unsigned char pad_84;  // 0x3c (GfInitParamDriver's constructor sets it)
+    unsigned char pad_3d[0x3e - 0x3d];
+    unsigned short pad_44;  // 0x3e (GfObjFactory::createGmkMapObj's "Priority")
+    GF_OBJ_HANDLE* pad_30;  // 0x40
+    GF_OBJ_HANDLE* pad_38;
+    mm::Vec3 m_initialPos;  // 0x50
+    mm::Vec3 pad_70;  // 0x60
+#else
     // the object's id: GfEvtModel keeps it, GfEvtModelDriver reads its blade by it (DataParamAcc(3, id, 0))
     // (the name is not the original's)
     unsigned int m_objId;
@@ -72,6 +106,7 @@ public:
     unsigned char pad_84;
     // the base ends here (0x85): the copy assignments copy 0x80..0x84 as the base's last block, and each kind's
     // own fields (m_assetSetup first) start at 0x88 in the base's tail padding
+#endif
 };
 }  // namespace gf
 

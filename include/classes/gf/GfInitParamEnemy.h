@@ -19,7 +19,13 @@ public:
     void setupForUi(unsigned int arrangeId, VIEWCAM camera);
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
+#ifdef XC2_SW2
+    GfInitParamEnemy()
+        : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), pad_a4(0), m_bladeId(0), pad_sw2_90(0),
+          pad_sw2_a0(0) {
+#else
     GfInitParamEnemy() : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), m_bladeId(0), pad_a4(0) {
+#endif
         m_assetSetup = nullptr;
         pad_a8 = 0;
         pad_ac = 1;
@@ -29,6 +35,23 @@ public:
         m_createType = 4;
         pad_82 = 1;
     }
+#ifdef XC2_SW2
+    // Switch 2 orders the fields otherwise and adds two (GfObjFactory::createGmkEnemy's stack stores, setupBlade,
+    // GfObjSetupEnemy's constructor); the comments are in the Switch 1 layout below. Which of 0x88 and 0x90 is
+    // pad_a4 is not known (both zeroed)
+    unsigned char pad_90[0x80 - 0x78];
+    unsigned int m_paramId;  // 0x80
+    unsigned int m_arrangeId;  // 0x84
+    unsigned int pad_a4;
+    unsigned int m_bladeId;  // 0x8c
+    unsigned int pad_sw2_90;  // Switch 2 only (zeroed)
+    unsigned int pad_a8;  // 0x94 (setupBlade sets it)
+    unsigned short pad_ac;  // 0x98
+    signed char pad_ae;
+    unsigned char pad_af;
+    unsigned int pad_b0;  // 0x9c
+    unsigned char pad_sw2_a0;  // Switch 2 only (zeroed; GfObjSetupEnemy's constructor reads it)
+#else
     unsigned char pad_90[0x98 - 0x90];
     // the enemy's CHR_EnParam row: setupForEvent and setupForUi read it from its CHR_EnArrange row (the name is not
     // the original's)
@@ -47,6 +70,7 @@ public:
     signed char pad_ae;
     unsigned char pad_af;
     unsigned int pad_b0;
+#endif
 };
 }  // namespace gf
 
