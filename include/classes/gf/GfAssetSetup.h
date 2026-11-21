@@ -5,6 +5,7 @@
 #include "mm/mtl/FixedVector.h"
 #include "mm/mtl/FixStr.h"
 #include "classes/gf/GfAssetManager.h"
+#include "plugin/Bdat.h"
 namespace gf { class GF_ASSET_HANDLE; }
 namespace gf { class GfAssetPack; }
 namespace gf { class GfAssetFilesInfo; }
@@ -117,10 +118,11 @@ public:
     // the handle being set up: setupParam stores the one it is given, the destructor hands it to
     // GfAssetManager::lockEnterRersource (the name is not the original's)
     GF_ASSET_HANDLE* m_handle;
-    // setupParam's copy of the BDAT table pointer its parameter's 0x18 points at (the file getters read their
-    // names from that table), when it points anywhere; the destructor
-    // frees it (the name is not the original's)
-    unsigned char** m_paramCopy;
+    // setupParam's copy of the BDAT table its parameter's 0x18 points at (the file getters read their names from
+    // that table), when it points anywhere; the destructor frees it. A CBdatWrapper made from the table: Switch 2's
+    // new(0x40) stores the table and the empty cache GfBdatBtl::createFP's stores, and the destructor frees that
+    // cache's nodes (0x38) and buckets (the name is not the original's)
+    CBdatWrapper* m_paramCopy;
     // the files setRefResource gives the setup: setupReference finds one by its file index and makes a
     // GfAssetResource of its data; the destructor frees each (the name is not the original's)
     mm::mtl::FixedVector<RefResource*, 24> m_refResources;

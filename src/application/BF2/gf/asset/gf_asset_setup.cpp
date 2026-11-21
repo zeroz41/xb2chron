@@ -127,7 +127,7 @@ void GfAssetSetup::setupParam(GF_ASSET_HANDLE* handle, const GfInitParam& param)
     m_param = &param;
     if (param.pad_18 != nullptr) {
 #line 102
-        m_paramCopy = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) unsigned char*(*param.pad_18);
+        m_paramCopy = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(*param.pad_18);
     }
 }
 
@@ -287,7 +287,7 @@ void GfAssetSetup::setRefResource(unsigned int index, const char* name, void* da
     RefResource* resource = findRefResource(index);
     if (resource == nullptr) {
 #line 333
-        resource = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RefResource;
+        resource = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RefResource;
         m_refResources.push_back(resource);
         resource->m_fileIdx = static_cast<GfFileIdx>(index);
     }
@@ -796,7 +796,7 @@ const char* GfAssetSetupBladeForUi::getUiStpFile(GfAssetType type) {
     return nullptr;
 }
 
-GfAssetSetupBlade::GfAssetSetupBlade() : pad_1fc(0) {}
+GfAssetSetupBlade::GfAssetSetupBlade() : pad_1fc(false) {}
 
 const char* GfAssetSetupBlade::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
@@ -870,7 +870,7 @@ const char* GfAssetSetupEventBlade::getEvtMotFile(GfAssetType type) {
     if (getAssetTypeEventMot() == type) {
         RefResource* resource = findRefResource(getEvtMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
-            const char* name = GfGameUtil::getBladeMotion(m_objId, pad_1fc == 0);
+            const char* name = GfGameUtil::getBladeMotion(m_objId, !pad_1fc);
             if (name == nullptr || *name == '\0') {
                 return nullptr;
             }
@@ -896,7 +896,7 @@ const char* GfAssetSetupEventBlade::getEvtPath() const {
 const char* GfAssetSetupEventBlade::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        const char* name = GfGameUtil::getBladeModel(m_objId, pad_1fc == 0);
+        const char* name = GfGameUtil::getBladeModel(m_objId, !pad_1fc);
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -908,7 +908,7 @@ const char* GfAssetSetupEventBlade::getMdlFile(GfAssetType type) {
 const char* GfAssetSetupEventBlade::getArcFile(GfAssetType type) {
     RefResource* resource = findRefResource(getArcSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        const char* name = GfGameUtil::getBladeModel(m_objId, pad_1fc == 0);
+        const char* name = GfGameUtil::getBladeModel(m_objId, !pad_1fc);
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -921,7 +921,7 @@ const char* GfAssetSetupEventBlade::getRetargetMotFile(GfAssetType type) {
     if (getAssetTypeMot() == type) {
         RefResource* resource = findRefResource(getMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
-            const char* name = GfGameUtil::getBladeMotion(m_objId, pad_1fc == 0);
+            const char* name = GfGameUtil::getBladeMotion(m_objId, !pad_1fc);
             if (name == nullptr || *name == '\0') {
                 return nullptr;
             }
@@ -1288,7 +1288,7 @@ const char* GfAssetSetupEnemy::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-        unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+        unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
         unsigned int id = m_objId;
         const char* name = validName(reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7)));
         return fn_71001BD044(name, m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS);
@@ -1324,7 +1324,7 @@ const char* GfAssetSetupEnemy::getMotFile(GfAssetType type) {
         RefResource* resource = findRefResource(getMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
             unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-            unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+            unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
             unsigned int id = m_objId;
             const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7));
             if (name == nullptr || *name == '\0') {
@@ -1342,7 +1342,7 @@ const char* GfAssetSetupEnemy::getRetargetMotFile(GfAssetType type) {
         RefResource* resource = findRefResource(getMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
             unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-            unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+            unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
             unsigned int id = m_objId;
             const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
             if (name == nullptr || *name == '\0') {
@@ -1384,7 +1384,7 @@ const char* GfAssetSetupEnemy::getEfbFile(GfAssetType type) {
 const char* GfAssetSetupEnemy::getStpFile(GfAssetType type) {
     if (getAssetType() == type) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-        unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+        unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
         unsigned int id = m_objId;
         const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
         if (name == nullptr || *name == '\0') {
@@ -1553,7 +1553,7 @@ const char* GfAssetSetupEventEnemy::getEvtMotFile(GfAssetType type) {
         RefResource* resource = findRefResource(getEvtMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
             unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-            unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+            unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
             unsigned int id = m_objId;
             const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
             if (name == nullptr || *name == '\0') {
@@ -1569,7 +1569,7 @@ const char* GfAssetSetupEventEnemy::getEvtMotFile(GfAssetType type) {
 const char* GfAssetSetupEventEnemy::getEvtStpFile(GfAssetType type) {
     if (getAssetType() == type) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-        unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+        unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
         unsigned int id = m_objId;
         const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7));
         if (name == nullptr || *name == '\0') {
@@ -2051,7 +2051,7 @@ const char* GfAssetSetupMob::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_MobList);
-        unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+        unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
         unsigned int id = m_objId;
         const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7));
         if (name == nullptr || *name == '\0') {
@@ -2071,7 +2071,7 @@ const char* GfAssetSetupMob::getMotFile(GfAssetType type) {
         RefResource* resource = findRefResource(getMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
             unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_MobList);
-            unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+            unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
             unsigned int id = m_objId;
             const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
             if (name == nullptr || *name == '\0') {
@@ -2187,7 +2187,7 @@ void GfAssetSetupEventMob::setup(GF_ASSET_HANDLE* handle, const GfInitParamMob& 
 const char* GfAssetSetupEventMob::getEvtStpFile(GfAssetType type) {
     if (getAssetType() == type) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_MobList);
-        unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
+        unsigned char* const* table = m_paramCopy != nullptr ? &m_paramCopy->m_fp : &fp;
         unsigned int id = m_objId;
         const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
         if (name == nullptr || *name == '\0') {
@@ -2260,9 +2260,9 @@ void GfAssetSetupGimmick::setup(GF_ASSET_HANDLE* handle, const GfInitParamGimmic
 const char* GfAssetSetupGimmick::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        unsigned char** table = m_paramCopy;
+        const CBdatWrapper* table = m_paramCopy;
         unsigned int id = m_objId;
-        const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7));
+        const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "Model", id, 7));
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -2279,9 +2279,9 @@ const char* GfAssetSetupGimmick::getMotFile(GfAssetType type) {
     if (type == 17) {
         RefResource* resource = findRefResource(getMotSlot());
         if (resource == nullptr || resource->m_name.m_nLen == 0) {
-            unsigned char** table = m_paramCopy;
+            const CBdatWrapper* table = m_paramCopy;
             unsigned int id = m_objId;
-            const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
+            const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "Motion", id, 7));
             if (name == nullptr || *name == '\0') {
                 return nullptr;
             }
@@ -2299,15 +2299,15 @@ const char* GfAssetSetupGimmick::getEfpFile(GfAssetType type) {
 const char* GfAssetSetupGimmick::getEabFile(GfAssetType type) {
     RefResource* resource = findRefResource(getEabSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        unsigned char** table = m_paramCopy;
+        const CBdatWrapper* table = m_paramCopy;
         const char* name;
         {
             unsigned int id = m_objId;
-            name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Comp_Eff", id, 7));
+            name = reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "Comp_Eff", id, 7));
         }
         if (name == nullptr || *name == '\0') {
             unsigned int id = m_objId;
-            name = validName(reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7)));
+            name = validName(reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "Model", id, 7)));
         }
         return name;
     }
@@ -2323,9 +2323,9 @@ const char* GfAssetSetupGimmick::getEfbFile(GfAssetType type) {
 
 const char* GfAssetSetupGimmick::getStpFile(GfAssetType type) {
     if (getAssetType() == type) {
-        unsigned char** table = m_paramCopy;
+        const CBdatWrapper* table = m_paramCopy;
         unsigned int id = m_objId;
-        const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Motion", id, 7));
+        const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "Motion", id, 7));
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -2361,9 +2361,9 @@ void GfAssetSetupFobj::setup(GF_ASSET_HANDLE* handle, const GfInitParamFobj& par
 const char* GfAssetSetupFobj::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        unsigned char** table = m_paramCopy;
+        const CBdatWrapper* table = m_paramCopy;
         unsigned int id = m_objId;
-        const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(*table, "mdo", id, 7));
+        const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "mdo", id, 7));
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -2830,7 +2830,7 @@ void GfAssetSetupEventObj::setup(GF_ASSET_HANDLE* handle, const GfInitParamEvent
     setupParam(handle, param);
     if (param.pad_18 != nullptr) {
 #line 5672
-        m_paramCopy = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) unsigned char*(*param.pad_18);
+        m_paramCopy = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(*param.pad_18);
     }
     if (getMdlFile(getAssetType()) == nullptr || *getMdlFile(getAssetType()) == '\0') {
         GfAssetManager::destroy(m_handle);

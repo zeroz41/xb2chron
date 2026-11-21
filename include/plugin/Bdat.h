@@ -1,6 +1,11 @@
 #ifndef PLUGIN_BDAT_H
 #define PLUGIN_BDAT_H
 
+#ifdef XC2_SW2
+#include <unordered_map>
+#include <vector>
+#endif
+
 // the BDAT tables (application/BF2/plugin/bdat.cpp)
 namespace Bdat {
 // a value read from a table, as the library hands it around (convertType rewrites it in place): 8 bytes, cleared
@@ -104,7 +109,15 @@ inline unsigned short getArrayValCheckU16(unsigned char* fp, const char* column,
 // a column handle, an argument, is read before the table (the method names are not the original's)
 class CBdatWrapper {
 public:
+#ifdef XC2_SW2
+    // Switch 2's is 0x40 bytes: after the table, a flag, the table's first id and id count and a cache of its
+    // values by column (GfBdatBtl::createFP's new(0x40) passes true and then calls fn_71001E71A0, which empties the
+    // cache and, when the flag is set, reads every column into it; GfAssetSetup::setupParam's copy passes nothing)
+    CBdatWrapper(unsigned char* fp, bool useCache = false)
+        : m_fp(fp), m_useCache(useCache), m_idTop(0), m_idCount(0) {}
+#else
     CBdatWrapper(unsigned char* fp) : m_fp(fp) {}
+#endif
     unsigned char* getMember(const char* name) const { return Bdat::getMember(m_fp, name); }
     int getIdTop() const { return Bdat::getIdTop(m_fp); }
     int getIdCount() const { return Bdat::getIdCount(m_fp); }
@@ -118,6 +131,20 @@ public:
         return Bdat::getArrayValCheck(m_fp, member, id, index, type);
     }
     unsigned char* m_fp;  // the name is not the original's
+#ifdef XC2_SW2
+    // one column's values, as fn_71001E71A0 reads them: the array size (1 for a plain column) and every row's
+    // values (the names are not the original's)
+    struct CacheEntry {
+        unsigned int m_count;
+        std::vector<unsigned long> m_values;
+    };
+    // fn_71001E71A0 fills the cache only when it is set (the names are not the original's)
+    bool m_useCache;
+    int m_idTop;  // 0xc, Bdat::getIdTop's
+    int m_idCount;  // 0x10, Bdat::getIdCount's
+    // keyed by the column (the pointer Bdat's member lookup returns; libc++'s pointer hash and node 0x38)
+    std::unordered_map<unsigned char*, CacheEntry> m_cache;
+#endif
 };
 
 #endif

@@ -38,7 +38,9 @@ public:
     void setup(GF_ASSET_HANDLE* handle, const GfInitParamBlade& param);
     static mm::mtl::RTTI m_rtti;
 
-    unsigned char pad_1fc;  // the constructor clears it
+    // the constructor clears it; setup copies GfInitParamBlade::pad_a4, a bool, into it (Switch 2's event getters
+    // negate it as a bool: bic from 1)
+    bool pad_1fc;
 };
 }  // namespace gf
 
