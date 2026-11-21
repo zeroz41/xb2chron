@@ -1497,7 +1497,7 @@ ActivateType GfDataBlade::getBladeActivateType(unsigned int blade) {
 
 bool GfDataBlade::isFreeEngage(unsigned int blade) {
     GfBdatChrBl* bdat = GfBdatChrBl::get();
-    if (blade >= bdat->getChrBlEnd()) {
+    if (bdat->getChrBlEnd() <= blade) {
         return false;
     }
     return bdat->isChrBlFlagFreeEngage(blade);
@@ -1505,7 +1505,7 @@ bool GfDataBlade::isFreeEngage(unsigned int blade) {
 
 bool GfDataBlade::isNoMapRev(unsigned int blade) {
     GfBdatChrBl* bdat = GfBdatChrBl::get();
-    if (blade >= bdat->getChrBlEnd()) {
+    if (bdat->getChrBlEnd() <= blade) {
         return false;
     }
     return bdat->isChrBlFlagNoMapRev(blade);
@@ -1554,7 +1554,7 @@ unsigned int GfDataBlade::getCrownPoint(unsigned int blade) {
     if (blade - 1001 < 13) {
         return 5;
     }
-    if (blade >= 1014 && blade < GfBdatChrBl::get()->getChrBlEnd()) {
+    if (blade >= 1014 && GfBdatChrBl::get()->getChrBlEnd() > blade) {
         return 5;
     }
     if (blade - 1197 < 226) {
@@ -1885,7 +1885,11 @@ unsigned int GfDataDriver::getLevel(unsigned int driver) {
 }
 
 bool GfDataEvent::isBladeCreateEvent(unsigned int event) {
+#ifdef XC2_SW2  // the Switch 2 build counts one more blade-create event (cmp #0x3e there, #0x3d on Switch 1)
+    return event >= 19001 && event < 19063;
+#else
     return event >= 19001 && event < 19062;
+#endif
 }
 
 bool GfDataEvent::isBladeQuestEvent(unsigned int event) {
@@ -2239,7 +2243,7 @@ void GfDataBlade::resetAttachedParty(unsigned int blade) {
     unsigned int index = getBladeIndex(blade);
     SDataGame* game = GfDataManager::getDataGame();
     game->m_blades[index].m_attachedParty = 2;
-    if (blade >= 1014 && blade < GfBdatChrBl::get()->getChrBlEnd()) {
+    if (blade >= 1014 && GfBdatChrBl::get()->getChrBlEnd() > blade) {
         game->m_blades[index].m_equipWeapon = GfBdatChrBl::get()->getChrBlDefWeapon(blade);
     }
     GfEvent::callBladeActivate(blade, ActivateType(0), ActivateType(0));
@@ -2291,7 +2295,8 @@ bool GfDataBlade::setActivateReserver(unsigned int blade) {
 }
 
 bool GfDataBlade::isActivateReserver(unsigned int blade) {
-    if (GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_dataType != 1) {
+    unsigned int index = getBladeIndex(blade);
+    if (GfDataManager::getDataGame()->m_blades[index].m_dataType != 1) {
         return false;
     }
     unsigned int driver = getSetDriver(blade);
@@ -2359,7 +2364,11 @@ unsigned int GfDataBlade::getBladeWeapon(unsigned int blade) {
 unsigned int GfDataBlade::getBladeWeaponByRank(unsigned int blade, unsigned int chip) {
     GfBdatItem* bdat = GfBdatItem::get();
     unsigned int type = getBladeWpnType(blade);
+#ifdef XC2_SW2  // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
+    if (type < 39 || type - 1 < 16) {
+#else
     if (type < 37 || type - 1 < 16) {
+#endif
         return bdat->getPcWpnChipCreateWpn(chip, type - 1);
     }
     return 0;
@@ -4185,7 +4194,8 @@ unsigned int GfDataBlade::getLinkChNum(unsigned int blade) {
 }
 
 const BladeArtsSlot* GfDataBlade::getArts(unsigned int blade, unsigned int index) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int bladeIndex = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
     return &data.m_arts[index];
 }
 
@@ -4199,14 +4209,15 @@ unsigned int GfDataBlade::getArtsEnhance(unsigned int blade, unsigned int index)
 }
 
 const BladeSkillSlot* GfDataBlade::getSkill(unsigned int blade, unsigned int index) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int bladeIndex = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
     return &data.m_skills[index];
 }
 
 void GfDataBlade::setEnableEngageRex(unsigned int blade, bool enable) {
     unsigned int index = getBladeIndex(blade);
     SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
-    data.m_enableEngageRex = enable;
+    data.m_enableEngageRex = enable ? 1 : 0;
 }
 
 unsigned int GfDataBlade::getBLD_NameList(unsigned int blade) {
@@ -4236,9 +4247,9 @@ SDataDriver& GfDataDriver::getSDataDriver(unsigned int driver) {
     if (driver - 0x11 < 9) {
         return GfDataManager::getDataGameIra()->m_drivers[driver - 0x11].m_driver;
     }
-    unsigned int index = driver - 1;
+    unsigned int index = driver - 1 < 0x10 ? driver - 1 : 1;
     SDataGame* game = GfDataManager::getDataGame();
-    return game->m_drivers[index < 0x10 ? index : 1];
+    return game->m_drivers[index];
 }
 
 void GfDataDriver::calcDriverBaseParamByLevel(SDataDriver& data) {
@@ -5345,7 +5356,8 @@ void GfDataItem::setCraftFlag(unsigned int item, bool set) {
     } else {
         return;
     }
-    int flag = item + group * 32 + 56736 - s_groupTop[group];
+    unsigned int top = s_groupTop[group];
+    int flag = item + group * 32 + 56736 - top;
     if (flag == 0) {
         return;
     }
@@ -7017,7 +7029,7 @@ void GfDataUtil::setMoveDistance(AMOVE move, float distance) {
 }
 
 bool GfDataBlade::isRareBlade(unsigned int blade) {
-    return blade >= 1014 && blade < GfBdatChrBl::get()->getChrBlEnd();
+    return blade >= 1014 && GfBdatChrBl::get()->getChrBlEnd() > blade;
 }
 
 bool GfDataDriver::isExistBlade(unsigned int driver) {
@@ -8027,8 +8039,8 @@ bool GfDataBlade::isBladeLock(unsigned int blade) {
 
 void GfDataBlade::setBladeLock(unsigned int blade, bool flag) {
     unsigned int index = getBladeIndex(blade);
-    SDataGame* game = GfDataManager::getDataGame();
-    game->m_blades[index].m_bladeLock = flag;
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
+    data.m_bladeLock = flag ? 1 : 0;
 }
 
 const char* GfDataBlade::getCommonBladeName(unsigned int blade) {
@@ -8356,7 +8368,11 @@ bool GfDataDriver::isScenarioMask(unsigned int driver) {
 unsigned int GfDataWeapon::getNewWeapon(unsigned int weapon, unsigned int chip) {
     GfBdatItem* bdat = GfBdatItem::get();
     unsigned int type = bdat->getPcWpnWpnType(weapon);
+#ifdef XC2_SW2  // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
+    if (type < 39 || type - 1 < 16) {
+#else
     if (type < 37 || type - 1 < 16) {
+#endif
         return bdat->getPcWpnChipCreateWpn(chip, type - 1);
     }
     return 0;
