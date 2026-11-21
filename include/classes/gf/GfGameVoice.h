@@ -155,14 +155,23 @@ public:
     bool isEmpty() const { return !m_sound.isValid() && m_jobs.empty(); }
 
     bool m_isFree;  // clear sets it
+#ifdef XC2_SW2
+    // the Switch 2 build keeps it beside m_isFree (PJOB_PLAY::exec reads byte 1) and has no m_state: its clear zeroes
+    // m_prio and m_time as one word, and checkInvalid reads m_time at 8
+    bool m_waitForOthers;
+#endif
     CV_PRIO m_prio;  // the playing voice's (setPlayInfoStart sets it, setPlayInfoStop compares and clears it)
+#ifndef XC2_SW2
     int m_state;
+#endif
     float m_time;  // seconds the voice has played (update); checkInvalid gives up past 60
     ParamObj m_obj;
     SoundHandle m_sound;
     GAME_VOICE_HANDLE* m_voice;
+#ifndef XC2_SW2
     // PJOB_PLAY::exec holds the voice while an object of type 3 or 4 has a voice playing
     bool m_waitForOthers;
+#endif
     mm::mtl::FixedQueue<PJOB*, 16> m_jobs;
 };
 

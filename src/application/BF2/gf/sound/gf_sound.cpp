@@ -27,7 +27,7 @@ void SoundParam::clear() {
 }
 
 void SoundHandle::clear() {
-    m_id = 0;
+    m_id = kNone;
     m_seIndex = 0xFFFF;
 }
 
@@ -35,10 +35,10 @@ SoundHandle::SoundHandle() {
     clear();
 }
 
-SoundHandle::SoundHandle(unsigned int id) : m_id(id), m_seIndex(0xFFFF) {}
+SoundHandle::SoundHandle(Id id) : m_id(id), m_seIndex(0xFFFF) {}
 
 bool SoundHandle::isValid() const {
-    return m_id != 0;
+    return m_id != kNone;
 }
 
 GfMasterVolume::GfMasterVolume()

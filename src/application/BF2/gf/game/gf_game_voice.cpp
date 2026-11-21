@@ -278,7 +278,9 @@ void VoiceInfo::clear() {
         m_sound.clear();
     }
     m_prio = CV_PRIO(0);
+#ifndef XC2_SW2
     m_state = 0;
+#endif
     m_voice = nullptr;
     m_time = 0.0f;
     m_obj = ParamObj(0, 0);
