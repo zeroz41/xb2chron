@@ -221,14 +221,40 @@ GF_OBJ_HANDLE* GfGameParty::getHandleBladeByBdatID(unsigned int blade) {
 }
 
 void GfGameParty::gevGameObjEnter(GF_OBJ_HANDLE* handle) {
+#ifdef XC2_SW2
+    // Switch 2 skips two of its new create types
+    switch (GfObjUtil::getObjSetup(handle)->m_createType) {
+    case GF_CREATE_TYPE_SW2_3:
+    case GF_CREATE_TYPE_SW2_7:
+        return;
+    default:
+        break;
+    }
+#endif
     get()->createdObject(handle);
-    if (GfObjUtil::getObjType(handle) == 3 && GfObjUtil::getObjSetup(handle)->m_createType == 1) {
+    if (GfObjUtil::getObjType(handle) == 3 &&
+        GfObjUtil::getObjSetup(handle)->m_createType == GF_CREATE_TYPE_PARTY) {
         GfEvent::callPartyDriver(handle, GfObjUtil::getObjSetup(handle)->m_partyId, true);
     }
 }
 
 void GfGameParty::gevGameObjLeave(GF_OBJ_HANDLE* handle) {
-    if (GfObjUtil::getObjType(handle) == 3 && GfObjUtil::getObjSetup(handle)->m_createType == 1) {
+#ifdef XC2_SW2
+    // Switch 2 skips two of its new create types (and objects without a setup)
+    GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
+    if (setup == nullptr) {
+        return;
+    }
+    switch (setup->m_createType) {
+    case GF_CREATE_TYPE_SW2_3:
+    case GF_CREATE_TYPE_SW2_7:
+        return;
+    default:
+        break;
+    }
+#endif
+    if (GfObjUtil::getObjType(handle) == 3 &&
+        GfObjUtil::getObjSetup(handle)->m_createType == GF_CREATE_TYPE_PARTY) {
         GfEvent::callPartyDriver(handle, GfObjUtil::getObjSetup(handle)->m_partyId, false);
     }
 }

@@ -67,7 +67,7 @@ void GfMenuModelView::addDriverObject(unsigned int id, const fw::Transform& tran
     }
     unsigned int view = m_renderIndex + 1;
     GfInitParamDriver param;
-    param.m_createType = 6;
+    param.m_createType = GF_CREATE_TYPE_UI;
     param.m_objId = id;
     param.pad_24 = view;
     param.pad_40 = 10;
@@ -212,7 +212,7 @@ void GfMenuModelView::addMapObjObject(unsigned int index) {
         return;
     }
     GfInitParamUiObj param;
-    param.m_createType = 6;
+    param.m_createType = GF_CREATE_TYPE_UI;
     param.m_objId = id;
     param.pad_81 = true;
     param.pad_24 = 1;

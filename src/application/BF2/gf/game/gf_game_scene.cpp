@@ -532,9 +532,9 @@ void GfGameScene::enterExtraControlForHanaJS(GF_OBJ_HANDLE* handle) {
     }
     bool skip = false;
     switch (setup->m_createType) {
-    case 2:
-    case 3:
-    case 11:
+    case GF_CREATE_TYPE_EVENT:
+    case GF_CREATE_TYPE_EVENT_CS:
+    case GF_CREATE_TYPE_EVENT_MODEL:
         skip = true;
         break;
     default:
@@ -577,9 +577,9 @@ void GfGameScene::saveBattleHpForEnemy(GF_OBJ_HANDLE* handle) {
     bool skip = false;
     if (setup != nullptr) {
         switch (setup->m_createType) {
-        case 2:
-        case 3:
-        case 11:
+        case GF_CREATE_TYPE_EVENT:
+        case GF_CREATE_TYPE_EVENT_CS:
+        case GF_CREATE_TYPE_EVENT_MODEL:
             skip = true;
             break;
         default:
@@ -1260,9 +1260,9 @@ void GfGameScene::gevOpenPortal() {
     GF_OBJ_HANDLE* driver = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
     auto isWeapon = [](int type) {
         switch (type) {
-        case 2:
-        case 3:
-        case 11:
+        case GF_CREATE_TYPE_EVENT:
+        case GF_CREATE_TYPE_EVENT_CS:
+        case GF_CREATE_TYPE_EVENT_MODEL:
             return true;
         default:
             return false;

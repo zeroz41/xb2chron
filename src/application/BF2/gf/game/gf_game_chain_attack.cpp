@@ -17,7 +17,7 @@ void GfChainAttack::createPartyDriver() {
         unsigned int id = GfGameParty::getDriverBdatId(i, static_cast<PTPOS>(0));
         if (id != 0) {
             GfInitParamDriver param;
-            param.m_createType = 7;
+            param.m_createType = GF_CREATE_TYPE_CHAIN_ATTACK;
             param.m_objId = id;
             param.pad_24 = 1;
             param.pad_40 = 10;

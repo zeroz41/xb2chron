@@ -1108,7 +1108,7 @@ void CharaPartUpdater::setExtDisp(const char* name, bool disp) {
             break;
         }
     }
-    Request request = {0, name, disp ? 1.0f : 0.0f};
+    Request request(0, name, disp ? 1.0f : 0.0f);
     m_requests.push_back(request);
     updateRequest();
 }
@@ -1124,7 +1124,7 @@ void CharaPartUpdater::setExtDispWeapon(const char* name, bool disp) {
             break;
         }
     }
-    Request request = {1, name, disp ? 1.0f : 0.0f};
+    Request request(1, name, disp ? 1.0f : 0.0f);
     m_requests.push_back(request);
     updateRequest();
 }
@@ -1139,7 +1139,7 @@ void CharaPartUpdater::setExtParam(const char* name, float value) {
             break;
         }
     }
-    Request request = {2, name, value};
+    Request request(2, name, value);
     m_requests.push_back(request);
     updateRequest();
 }
@@ -1178,7 +1178,12 @@ void CharaDysUpdater::update(float) {
 }
 
 CharaObj::CharaObj(const char* name)
-    : m_moveGoal(0.0f, 0.0f, 0.0f), m_flags(0), m_state(0), m_name(name), pad_cec(0), pad_cf0(0), pad_d38(0),
+    : m_moveGoal(0.0f, 0.0f, 0.0f), m_flags(0), m_state(0), m_name(name), pad_cec(0), pad_cf0(0),
+#ifdef XC2_SW2
+      pad_d14(0), pad_d18(0),
+#else
+      pad_d38(0),
+#endif
       m_gfHandle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_ghost(nullptr), m_attach(nullptr),
       pad_1730(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_posGoal(0.0f, 0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
       m_rotGoal(0.0f, 0.0f, 0.0f), m_frameInfo(), m_weaponScale(1.0f), m_hideWpnMask(),
@@ -8626,7 +8631,7 @@ void ModelObj::setupModel(const DESC& desc) {
         setup.setRefResource(1, desc.arc.name.m_str, desc.arc.data, desc.arc.size);
     }
     gf::GfInitParamEventObj param;
-    param.m_createType = 11;
+    param.m_createType = gf::GF_CREATE_TYPE_EVENT_MODEL;
     param.pad_81 = false;
     param.m_assetSetup = &setup;
     param.pad_24 = pad_5c;

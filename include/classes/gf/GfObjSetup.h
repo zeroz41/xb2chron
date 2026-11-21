@@ -111,9 +111,9 @@ protected:
 // gf_obj_factory and in GfQuestTarget's talk icon lookup)
 inline bool isEventCreateType(int type) {
     switch (type) {
-    case 2:
-    case 3:
-    case 11:
+    case GF_CREATE_TYPE_EVENT:
+    case GF_CREATE_TYPE_EVENT_CS:
+    case GF_CREATE_TYPE_EVENT_MODEL:
         return true;
     default:
         return false;

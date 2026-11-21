@@ -44,13 +44,13 @@
 
 namespace gf {
 
-// event (2, 3, 11), UI (6, 7, 12) and salvage (9, 13) uses of GfInitParam::m_createType (the names are not the
-// original's; the first two test a table of bits, the original's mark of a switch that yields a bool)
+// event, UI and salvage uses of GfInitParam::m_createType (the names are not the original's; the first two test a
+// table of bits, the original's mark of a switch that yields a bool)
 static inline bool isEventCreate(int type) {
     switch (type) {
-    case 2:
-    case 3:
-    case 11:
+    case GF_CREATE_TYPE_EVENT:
+    case GF_CREATE_TYPE_EVENT_CS:
+    case GF_CREATE_TYPE_EVENT_MODEL:
         return true;
     default:
         return false;
@@ -58,16 +58,16 @@ static inline bool isEventCreate(int type) {
 }
 static inline bool isUiCreate(int type) {
     switch (type) {
-    case 6:
-    case 7:
-    case 12:
+    case GF_CREATE_TYPE_UI:
+    case GF_CREATE_TYPE_CHAIN_ATTACK:
+    case GF_CREATE_TYPE_12:
         return true;
     default:
         return false;
     }
 }
 static inline bool isSalvageCreate(int type) {
-    return type == 9 || type == 13;
+    return type == GF_CREATE_TYPE_SALVAGE || type == GF_CREATE_TYPE_13;
 }
 
 GF_ASSET_HANDLE* GfAssetFactory::createAssetPackDriver(const GfInitParamDriver& param) {
@@ -77,7 +77,7 @@ GF_ASSET_HANDLE* GfAssetFactory::createAssetPackDriver(const GfInitParamDriver& 
     if (isSalvageCreate(param.m_createType)) {
         return createAssetPackDriverForSalvage(param);
     }
-    if (isUiCreate(param.m_createType) && param.m_createType != 7) {
+    if (isUiCreate(param.m_createType) && param.m_createType != GF_CREATE_TYPE_CHAIN_ATTACK) {
         return createAssetPackDriverForUi(param);
     }
     GF_ASSET_HANDLE* handle = GfAssetManager::createAssetHandle(param);
@@ -176,7 +176,7 @@ GF_ASSET_HANDLE* GfAssetFactory::createAssetPackEnemy(const GfInitParamEnemy& pa
         return createAssetPackEnemyForEvent(param);
     }
     GF_ASSET_HANDLE* handle = GfAssetManager::createAssetHandle(param);
-    if (param.m_createType == 5) {
+    if (isEnemyBladeCreateType(param.m_createType)) {
         GfAssetSetupEnemyBlade assetSetup;
         GfAssetSetupEnemy* setup =
             param.m_assetSetup != nullptr ? static_cast<GfAssetSetupEnemy*>(param.m_assetSetup) : &assetSetup;
@@ -267,7 +267,7 @@ GF_ASSET_HANDLE* GfAssetFactory::createAssetPackFobj(const GfInitParamFobj& para
 }
 
 GF_ASSET_HANDLE* GfAssetFactory::createAssetPackWeapon(const GfInitParamWeapon& param) {
-    if (param.m_createType == 3) {
+    if (param.m_createType == GF_CREATE_TYPE_EVENT_CS) {
         return createAssetPackWeaponForEventCS(param);
     }
     GF_ASSET_HANDLE* handle = GfAssetManager::createAssetHandle(param);

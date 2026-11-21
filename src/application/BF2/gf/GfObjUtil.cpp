@@ -711,7 +711,7 @@ bool GfObjUtil::isEnemyBlade(GF_OBJ_HANDLE* handle) {
         return false;
     }
     GfObjSetup* setup = getObjSetup(handle);
-    return setup != nullptr && setup->m_createType == 5;
+    return setup != nullptr && isEnemyBladeCreateType(setup->m_createType);
 }
 
 void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
@@ -1128,12 +1128,12 @@ bool GfObjUtil::isTalking(GF_OBJ_HANDLE* handle) {
 }
 
 namespace {
-// whether a create type takes the sound category 3 (types 6, 7 and 12; the name is not the original's)
+// whether a create type takes the sound category 3 (the UI, chain attack and 12 ones; the name is not the original's)
 inline bool isCategory3CreateType(int type) {
     switch (type) {
-    case 6:
-    case 7:
-    case 12:
+    case GF_CREATE_TYPE_UI:
+    case GF_CREATE_TYPE_CHAIN_ATTACK:
+    case GF_CREATE_TYPE_12:
         return true;
     default:
         return false;
@@ -1173,12 +1173,12 @@ bool GfObjUtil::isTrinityBlade(GF_OBJ_HANDLE* handle) {
     if (info->m_setup == nullptr) {
         return false;
     }
-    return info->m_setup->m_createType == 8;
+    return info->m_setup->m_createType == GF_CREATE_TYPE_TRINITY;
 }
 
 bool GfObjUtil::isFollowObjNotReady(GF_OBJ_HANDLE* handle) {
     GfObjSetup* setup = getObjSetup(handle);
-    if (setup == nullptr || setup->m_createType != 1) {
+    if (setup == nullptr || !isPartyCreateType(setup->m_createType)) {
         return false;
     }
     int type = getObjType(handle);

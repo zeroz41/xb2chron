@@ -3,6 +3,7 @@
 
 #include "mm/Vec3.h"
 #include "classes/gf/DataParamAcc.h"
+#include "classes/gf/GfCreateType.h"
 
 namespace gf { class GfAssetSetup; class GF_OBJ_HANDLE; }
 
@@ -20,13 +21,13 @@ public:
 #ifdef XC2_SW2
     // Switch 2's also zeroes m_initialPos and pad_70 (GfObjFactory::createMapLodAnim's stack stores)
     GfInitParam(int kind, int value40 = 4)
-        : m_createType(0), pad_c(kind), pad_40(value40), m_objId(0), pad_18(nullptr), pad_20(-1), pad_24(0),
+        : m_createType(GF_CREATE_TYPE_0), pad_c(kind), pad_40(value40), m_objId(0), pad_18(nullptr), pad_20(-1), pad_24(0),
           pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f), m_hasTransform(false),
           pad_81(true), pad_82(0), pad_83(false), pad_84(0), pad_44(0), pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
           pad_38(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
 #else
     GfInitParam(int kind, int value40 = 4)
-        : m_createType(0), pad_c(kind), m_objId(0), pad_18(nullptr), pad_20(-1), pad_24(0), pad_28(-1),
+        : m_createType(GF_CREATE_TYPE_0), pad_c(kind), m_objId(0), pad_18(nullptr), pad_20(-1), pad_24(0), pad_28(-1),
           pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_38(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_40(value40),
           pad_44(0), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f), m_hasTransform(false), pad_81(true),
           pad_82(0), pad_83(false), pad_84(0) {}

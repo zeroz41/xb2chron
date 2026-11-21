@@ -534,7 +534,7 @@ unsigned int GfObjAcc::getBladeId() const {
     }
     int type = setup->m_createType;
     unsigned int id = getBdatId();
-    if (type == 5) {
+    if (isEnemyBladeCreateType(type)) {
         return GfDataEnemy::getBladeID(id);
     }
     return id;
@@ -542,7 +542,7 @@ unsigned int GfObjAcc::getBladeId() const {
 
 bool GfObjAcc::isEnemyBlade() const {
     GfObjSetup* setup = GfObjUtil::getObjSetup(getHandle());
-    return setup != nullptr && setup->m_createType == 5;
+    return setup != nullptr && isEnemyBladeCreateType(setup->m_createType);
 }
 
 unsigned int GfObjAcc::getEnArrangeId() const { return getBdatId(); }

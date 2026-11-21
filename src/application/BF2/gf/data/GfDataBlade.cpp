@@ -6979,7 +6979,9 @@ unsigned int GfDataMap::getMapID(unsigned int mapJumpId) {
 
 const char* GfDataDriver::getBelongingModelName(const GfInitParamDriver& param) {
     if (param.m_objId == 1) {
-        return param.m_createType == 9 || param.m_createType == 13 ? "oj/oj300002" : "oj/oj300001";
+        return param.m_createType == GF_CREATE_TYPE_SALVAGE || param.m_createType == GF_CREATE_TYPE_13
+                   ? "oj/oj300002"
+                   : "oj/oj300001";
     }
     return nullptr;
 }

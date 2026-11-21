@@ -717,7 +717,7 @@ void GfGameEvent::destroyEvtModel(GfEvtModel* model) {
 
 GfEvtModelSalvage* GfGameEvent::createSalvage() {
     GfInitParamDriver param;
-    param.m_createType = 9;
+    param.m_createType = GF_CREATE_TYPE_SALVAGE;
     param.m_objId = 1;
     param.pad_40 = 8;
     return GfEvtModelSalvage::create(param);

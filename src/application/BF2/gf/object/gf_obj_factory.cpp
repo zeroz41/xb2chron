@@ -125,20 +125,20 @@ inline T* getSetupOf(GFOBJ_INFO* info, int type) {
     return nullptr;
 }
 
-// the create types 2, 3 and 11, whose drivers get their extra model in fn_71005260B8 (the name is not the original's)
+// the event create types, whose drivers get their extra model in fn_71005260B8 (the name is not the original's)
 inline bool isExtraModelCreateType(int type) {
     switch (type) {
-    case 2:
-    case 3:
-    case 11:
+    case GF_CREATE_TYPE_EVENT:
+    case GF_CREATE_TYPE_EVENT_CS:
+    case GF_CREATE_TYPE_EVENT_MODEL:
         return true;
     default:
         return false;
     }
 }
-// the create types 10 to 13 (the name is not the original's)
+// the create types GF_CREATE_TYPE_10 to GF_CREATE_TYPE_13 (the name is not the original's)
 inline bool isEventActCreateType(int type) {
-    return type >= 10 && type <= 13;
+    return type >= GF_CREATE_TYPE_10 && type <= GF_CREATE_TYPE_13;
 }
 // the setup's pad_68 for an object's race (GfDataMob::getRace's): 1..10 to 0, 4, 1, 3, 5..10, else -1; createDriver,
 // createBlade, createNpc, createMob and createEnemy share the switch's table (the name is not the original's)
@@ -222,7 +222,7 @@ void fn_71005260B8(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
             GfAppendUtil::setupActViewer(GFATTACH(0), handle, weapon, driver, param.pad_98.begin()->m_bladeId);
         } else {
             int type = param.m_createType;
-            if (type == 7 || type == 1) {
+            if (type == GF_CREATE_TYPE_CHAIN_ATTACK || isPartyCreateType(type)) {
                 unsigned int weapon = acc.getEquipWeapon(-1, false);
                 unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
                 GfAppendUtil::setupPartyBlade(GFATTACH(0), handle, weapon, driver, acc.getBlade(-1, false));
@@ -273,7 +273,7 @@ void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon) {
         GfMountManager::addMountHandle(GfMountManager::createMount(handle, handle, GFATTACH(0), OPTMNT(2)), handle);
     }
     GfInitParamWeapon param;
-    param.m_createType = 10;
+    param.m_createType = GF_CREATE_TYPE_10;
     param.m_objId = weapon;
     param.pad_90 = false;
     param.pad_30 = handle;
@@ -291,7 +291,7 @@ void fn_7100526BD8(GF_OBJ_HANDLE* handle) {
         }
         GfInitParamWeapon param;
         unsigned int value = setup->pad_18;
-        param.m_createType = 7;
+        param.m_createType = GF_CREATE_TYPE_CHAIN_ATTACK;
         param.m_objId = weapon;
         param.pad_120 = handle;
         param.pad_24 = value;
@@ -324,7 +324,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
     unsigned int weapon = acc.getEquipWeapon(-1, false);
     GfInitParamDriver param;
     unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
-    param.m_createType = 10;
+    param.m_createType = GF_CREATE_TYPE_10;
     param.m_objId = driver;
     param.pad_90 = weapon;
     param.m_isAllWeapon = true;
@@ -342,7 +342,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
             unsigned int equip = driverAcc.getEquipWeapon(-1, false);
             GfInitParamWeapon weaponParam;
             unsigned int value = driverSetup->pad_18;
-            weaponParam.m_createType = 6;
+            weaponParam.m_createType = GF_CREATE_TYPE_UI;
             weaponParam.m_objId = equip;
             weaponParam.pad_38 = handle;
             weaponParam.pad_30 = handle;
@@ -373,9 +373,9 @@ void fn_7100527120(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
     }
     if (acc.getEquipWeapon(-1, false) != 0) {
         GfInitParamWeapon param;
-        int type = driver.m_createType == 3 ? 3 : 2;
-        if (driver.m_createType - 10U < 4) {
-            type = 11;
+        int type = driver.m_createType == GF_CREATE_TYPE_EVENT_CS ? GF_CREATE_TYPE_EVENT_CS : GF_CREATE_TYPE_EVENT;
+        if (isEventActCreateType(driver.m_createType)) {
+            type = GF_CREATE_TYPE_EVENT_MODEL;
         }
         param.m_createType = type;
         param.m_objId = acc.getEquipWeapon(-1, false);
@@ -1011,7 +1011,7 @@ GF_OBJ_HANDLE* GfObjFactory::createDummyMover() {
         return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
     }
     GfInitParamEventObj param;
-    param.m_createType = 11;
+    param.m_createType = GF_CREATE_TYPE_EVENT_MODEL;
     param.pad_81 = false;
     GF_OBJ_HANDLE* handle = manager->createGfObj(11, param);
     setupObjInfo(handle, reinterpret_cast<GF_ASSET_HANDLE*>(-1), param);

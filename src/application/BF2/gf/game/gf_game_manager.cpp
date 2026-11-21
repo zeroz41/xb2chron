@@ -1770,12 +1770,12 @@ bool GfGameManager::isPlayerFinishBattleState() {
 }
 
 namespace {
-// a create type a blade's creation event shows (6, 7 and 12) (the name is not the original's)
+// a create type a blade's creation event shows (the UI, chain attack and 12 ones) (the name is not the original's)
 bool isBladeCreateType(int type) {
     switch (type) {
-    case 6:
-    case 7:
-    case 12:
+    case GF_CREATE_TYPE_UI:
+    case GF_CREATE_TYPE_CHAIN_ATTACK:
+    case GF_CREATE_TYPE_12:
         return true;
     default:
         return false;

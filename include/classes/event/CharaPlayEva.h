@@ -15,9 +15,12 @@ public:
     unsigned int pad_8;
     unsigned char pad_c[0x4];
     unsigned long pad_10[4];
+#ifndef XC2_SW2
+    // SW2 drops it (CharaObj's constructor builds m_player at 0x30; the command is 0x150 bytes)
     unsigned char pad_30[0x10];
+#endif
     // the destructor runs its destructor (the name is not the original's)
-    CharaEvaPlayer m_player;  // 0x40
+    CharaEvaPlayer m_player;  // 0x40 (SW2 0x30)
 };
 }  // namespace event
 

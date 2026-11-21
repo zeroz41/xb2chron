@@ -63,7 +63,8 @@ public:
 // GfAssetSetupEnemyBlade::getMdlFile and it takes no this. What it does: when the model name is a party driver's
 // (drivers 1..6 for which GfDataDriver::isAttachedParty holds, CHR_Dr model compared with strcmp) it returns
 // GfGameUtil::getDriverModel(driver, false, createType3); else when it is an attached party blade's CHR_Bl model it returns
-// GfGameUtil::getBladeModel(blade, false); else the name itself. Callers pass m_enemyParam->m_createType == 3.
+// GfGameUtil::getBladeModel(blade, false); else the name itself.
+// Callers pass m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS.
 const char* fn_71001BD044(const char* name, bool createType3);
 }  // namespace gf
 

@@ -223,7 +223,7 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                 DataParamAcc acc(3, id, GimmickType(0));
                 if (acc.isValid() && !GfDataDriver::isActivateUnuse(id)) {
                     GfInitParamDriver param;
-                    param.m_createType = 1;
+                    param.m_createType = GF_CREATE_TYPE_PARTY;
                     param.pad_20 = i;
                     param.m_objId = id;
                     if (i == 0 && j == 0) {
@@ -255,7 +255,7 @@ void GfGameUnit::createParty(PartyLeaderInfo& leader) {
                 DataParamAcc acc(3, id, GimmickType(0));
                 if (acc.isValid() && !GfDataDriver::isActivateUnuse(id)) {
                     GfInitParamDriver param;
-                    param.m_createType = 1;
+                    param.m_createType = GF_CREATE_TYPE_PARTY;
                     param.pad_20 = i;
                     param.m_objId = id;
                     param.pad_1a0 = scene->isRide(i);

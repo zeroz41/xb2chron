@@ -255,7 +255,7 @@ void GfAssetSetup::makeAssetNamePrefix(mm::mtl::FixStr<128>& name, GfAssetType t
 
 void GfAssetSetup::setRefResource(unsigned int index, const char* name, void* data, unsigned int size) {
     mm::mtl::FixStr<128> file;
-    bool event = m_param != nullptr && m_param->m_createType == 3;
+    bool event = m_param != nullptr && m_param->m_createType == GF_CREATE_TYPE_EVENT_CS;
     const char* model = nullptr;
     if (strstr(name, ".wimdo") != nullptr) {
         GfBdatChrDr* chrDr = mm::mtl::PtrSingleton<GfBdatChrDr>::sys();
@@ -392,7 +392,8 @@ void GfAssetSetupDriver::requestIraSePackFile(GfAssetFilesInfo& info) {
 const char* GfAssetSetupDriver::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        const char* name = GfGameUtil::getDriverModel(m_objId, isEventCreateType(m_param->m_createType), m_param->m_createType == 3);
+        const char* name = GfGameUtil::getDriverModel(m_objId, isEventCreateType(m_param->m_createType),
+                                                      m_param->m_createType == GF_CREATE_TYPE_EVENT_CS);
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -404,7 +405,8 @@ const char* GfAssetSetupDriver::getMdlFile(GfAssetType type) {
 const char* GfAssetSetupDriver::getArcFile(GfAssetType type) {
     RefResource* resource = findRefResource(getArcSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        const char* name = GfGameUtil::getDriverModel(m_objId, isEventCreateType(m_param->m_createType), m_param->m_createType == 3);
+        const char* name = GfGameUtil::getDriverModel(m_objId, isEventCreateType(m_param->m_createType),
+                                                      m_param->m_createType == GF_CREATE_TYPE_EVENT_CS);
         if (name == nullptr || *name == '\0') {
             return nullptr;
         }
@@ -990,7 +992,7 @@ void GfAssetSetupEnemy::getEnemyEabFileName(mm::mtl::FixStr<128>& name, const Gf
         return;
     }
     unsigned int blade = param.getBladeID();
-    if (!GfDataBlade::isRegularBlade(blade) || param.m_createType == 5 || GfDataHana::isValid(blade)) {
+    if (!GfDataBlade::isRegularBlade(blade) || isEnemyBladeCreateType(param.m_createType) || GfDataHana::isValid(blade)) {
         name.format("%s%s%s%s", getEffPath(), file, GfDataBlade::getBaseEabWeaponName(blade), ".wieab");
     } else {
         name.format("%s%s%s%s", getEffPath(), file, GfDataBlade::getBaseEfbWeaponName(blade), ".wieab");
@@ -1002,7 +1004,7 @@ void GfAssetSetupEnemy::getEnemyEfbFileName(mm::mtl::FixStr<128>& name, const Gf
     unsigned int blade = param.getBladeID();
     const char* file = getEfbFile(type);
     if ((file != nullptr && (strstr(file, "en/") != nullptr || strstr(file, "np/") != nullptr)) ||
-        (GfDataBlade::isRegularBlade(blade) && param.m_createType == 5 && !GfDataHana::isValid(blade))) {
+        (GfDataBlade::isRegularBlade(blade) && isEnemyBladeCreateType(param.m_createType) && !GfDataHana::isValid(blade))) {
         name.format("%s%s%s", getEffPath(), file, ".wiefb");
         return;
     }
@@ -1112,7 +1114,7 @@ void GfAssetSetupEnemy::setup(GF_ASSET_HANDLE* handle, const GfInitParamEnemy& p
             getEnemyEfbFileName(path, param, info.m_type, attribute);
             effPack->m_files.addResource(static_cast<GfFileIdx>(getEfbSlot()), path.m_str);
         }
-        if (param.m_createType == 5) {
+        if (isEnemyBladeCreateType(param.m_createType)) {
             if (attribute == 0) {
                 mm::mtl::FixStr<16> weapon;
                 if (GfDataBlade::getBladeWpnType(blade) != 0) {
@@ -1166,7 +1168,7 @@ void GfAssetSetupEnemy::setup(GF_ASSET_HANDLE* handle, const GfInitParamEnemy& p
             file = mot;
         }
         mm::mtl::FixStr<16> weapon;
-        if (param.m_createType == 5) {
+        if (isEnemyBladeCreateType(param.m_createType)) {
             GfDataBlade::getBladeWpnType(blade);
             unsigned int type = GfDataWeapon::getAsmWeaponType(GfDataBlade::getBladeWpnType(blade));
             if (type >= 10) {
@@ -1182,7 +1184,7 @@ void GfAssetSetupEnemy::setup(GF_ASSET_HANDLE* handle, const GfInitParamEnemy& p
         }
         name += "Swt";
         GfAssetPack* pack = GfAssetManager::createAssetFiles(info);
-        if (param.m_createType == 5) {
+        if (isEnemyBladeCreateType(param.m_createType)) {
             path.format("%s%s%s%s", getPath(), file.m_str, GfDataBlade::getDeathBlowWeaponName(blade), ".wiswt");
         } else {
             path.format("%s%s%s", getPath(), file.m_str, ".wiswt");
@@ -1289,7 +1291,7 @@ const char* GfAssetSetupEnemy::getMdlFile(GfAssetType type) {
         unsigned char** table = m_paramCopy != nullptr ? m_paramCopy : &fp;
         unsigned int id = m_objId;
         const char* name = validName(reinterpret_cast<const char*>(Bdat::getValCheck(*table, "Model", id, 7)));
-        return fn_71001BD044(name, m_enemyParam->m_createType == 3);
+        return fn_71001BD044(name, m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS);
     }
     return resource->m_name.m_str;
 }
@@ -1403,7 +1405,7 @@ const char* GfAssetSetupEnemyBlade::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
         return fn_71001BD044(GfDataBlade::getResourceNameModel(m_enemyParam->m_bladeId),
-                             m_enemyParam->m_createType == 3);
+                             m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS);
     }
     return resource->m_name.m_str;
 }
@@ -1738,7 +1740,7 @@ const char* GfAssetSetupNpc::getMdlFile(GfAssetType type) {
         unsigned int id = m_objId;
         const char* name;
         if (id < 26) {
-            name = GfGameUtil::getDriverModel(id, false, m_param->m_createType == 3);
+            name = GfGameUtil::getDriverModel(id, false, m_param->m_createType == GF_CREATE_TYPE_EVENT_CS);
         } else if (id <= 2000) {
             name = GfGameUtil::getBladeModel(id, false);
         } else {

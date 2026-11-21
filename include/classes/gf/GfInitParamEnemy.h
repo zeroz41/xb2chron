@@ -21,7 +21,7 @@ public:
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
 #ifdef XC2_SW2
     GfInitParamEnemy()
-        : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), pad_a4(0), m_bladeId(0), pad_sw2_90(0),
+        : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), pad_sw2_88(0), m_bladeId(0), pad_a4(0),
           pad_sw2_a0(0) {
 #else
     GfInitParamEnemy() : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), m_bladeId(0), pad_a4(0) {
@@ -32,19 +32,19 @@ public:
         pad_ae = 0;
         pad_af = 0;
         pad_b0 = 0;
-        m_createType = 4;
+        m_createType = GF_CREATE_TYPE_4;
         pad_82 = 1;
     }
 #ifdef XC2_SW2
     // Switch 2 orders the fields otherwise and adds two (GfObjFactory::createGmkEnemy's stack stores, setupBlade,
-    // GfObjSetupEnemy's constructor); the comments are in the Switch 1 layout below. Which of 0x88 and 0x90 is
-    // pad_a4 is not known (both zeroed)
+    // GfObjSetupEnemy's constructor); the comments are in the Switch 1 layout below. pad_a4 moves to 0x90
+    // (setupForEvent stores the resource id again there)
     unsigned char pad_90[0x80 - 0x78];
     unsigned int m_paramId;  // 0x80
     unsigned int m_arrangeId;  // 0x84
-    unsigned int pad_a4;
+    unsigned int pad_sw2_88;  // Switch 2 only (zeroed)
     unsigned int m_bladeId;  // 0x8c
-    unsigned int pad_sw2_90;  // Switch 2 only (zeroed)
+    unsigned int pad_a4;  // 0x90
     unsigned int pad_a8;  // 0x94 (setupBlade sets it)
     unsigned short pad_ac;  // 0x98
     signed char pad_ae;
