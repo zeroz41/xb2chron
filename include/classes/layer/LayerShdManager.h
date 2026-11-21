@@ -10,6 +10,7 @@
 #include "grlib/CGLibVtxIndex.h"
 #include "grlib/CGLibVtxVertex.h"
 #include "layer/LayerResViewPortInfo.h"
+#include "mm/Mat44.h"
 
 namespace ml { class EventFileTh; class FileHandleTh; class IDrDrawWorkInfo; }
 namespace grlib { class CGLibDblUniformBlock; class CGLibRenderTarget; class CGLibVtxInstans; class CGLibVtxOneInstans; }
@@ -144,7 +145,11 @@ public:
     const LayerObjTopMaskObj* m_pMaskObj;  // 0x50, setShaderMaskMode
     grlib::CGLibTextureBuffer* m_pSecTexture;  // 0x58, setSecTexture (null: none)
     grlib::CGLibDblUniformBlock* m_pSecUniform;  // 0x60, the LayerResSecTexture's block
-    bool m_renderWorkCreated;  // 0x68, createRenderWork sets it (setupUpdate creates the work once)
+#ifdef XC2_SW2
+    // Switch 2 adds two pointers and a word here (the constructor zeroes them); the fields after move by 0x18
+    unsigned char pad_68[0x18];
+#endif
+    bool m_renderWorkCreated;  // 0x68 (Switch 2: 0x80), createRenderWork sets it (setupUpdate creates the work once)
     unsigned char pad_69[0x7];
     grlib::CGLibVtxFetch m_fetches[5];  // 0x70
     grlib::CGLibSampler m_samplers[9];  // 0xC0, setupTexture by LayerSamplerType
@@ -156,7 +161,9 @@ public:
     grlib::CGLibDblUniformBlock* m_pMaskWork;  // 0x358, setViewPort's LayerResViewPortInfo block (cleared by the mask modes)
     grlib::CGLibRenderTarget* m_pRenderTarget;  // 0x360, getDefRenderTarget (the main one when null)
     grlib::CGLibTextureBuffer m_lut;  // 0x368, shaderRelease releases it
-    unsigned char pad_3D8[0x118];
+    // the constructor sets them to the identity (16-byte aligned: 0x3E0 on Switch 1, 0x400 on Switch 2)
+    mm::Mat44 pad_3E0[4];
+    unsigned char pad_4E0[0x10];
     LayerShdSelect m_select;   // 0x4F0, what the next draw asks for (setupShader selects by its shader type)
     // 0x4FE, what the select functions last set the shader up with (LayerShdSelect's values; plain members, not a
     // LayerShdSelect: the select functions read 0x500 and 0x508 as 32-bit loads, so those fields are 4-aligned)
@@ -174,6 +181,10 @@ public:
     bool m_renderTargetSet;  // 0x52A, setViewPort bound a render target (the next viewport is set unconditionally)
     unsigned char pad_52B[0x1];
     unsigned int m_curBlend;  // 0x52C: the s_CallBlend mode last set (the finalRender functions; the name is not the original's)
+#ifdef XC2_SW2
+    // Switch 2 adds 0x54 bytes here (the constructor sets 0x20 on to 1.0f); the fields after move by 0x74
+    unsigned char pad_550[0x54];
+#endif
     float m_screenWidth;  // LayerAccManager::getScreenWidth
     float m_screenHeight;  // LayerAccManager::getScreenHeight
     float m_screenDivWidth;  // LayerManager::getScreenDivWidth
@@ -191,10 +202,18 @@ public:
     // moving it by -1/+1 (screen to clip space; the names are not the original's)
     float m_clipSclX;
     float m_clipSclY;
-    unsigned char pad_56C[0x8];
+#ifndef XC2_SW2
+    unsigned char pad_56C[0x8];  // not on Switch 2
+#endif
     float m_viewPortDivY;  // 0x574, LayerObjUtil::calcLayerRenderView divides the y offset by it (the name is not the original's)
     float m_gamma;  // LayerAccManager::setGamma
+#ifdef XC2_SW2
+    // Switch 2 has 0x18 bytes here (the constructor zeroes the halfword at 0x5F9; LayerObjTopTexObj::finalRender
+    // reads and clears its first byte)
+    unsigned char pad_5E8[0x18];
+#else
     unsigned char pad_57C[0x4];
+#endif
 };
 }  // namespace layer
 
