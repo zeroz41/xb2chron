@@ -490,7 +490,7 @@ MdoVanishEffectWrk* DrMdoMat::getVanishEffectWrk(unsigned int index, unsigned in
     if (m_pWrkMatRes->m_pVanishEffectWrk == nullptr) {
         return nullptr;
     }
-    return &m_pWrkMatRes->m_pVanishEffectWrk[index * 3 + bank];
+    return &m_pWrkMatRes->m_pVanishEffectWrk[index * (DBL_BUF_NUM + 1) + bank];
 }
 
 void DrMdoMat::setupMpfResource() {
@@ -1791,7 +1791,7 @@ void DrMdoSetup::varStTex_VolumeTex00(const MdsMatInfoHeader* info, unsigned int
     DrAPCache* ap = m_pDrMan->m_apCache;
     ap->begin3DTextureWarpSampling();
     int idx = 0;
-    MdoVanishEffectWrk* wrk = getVanishEffectWrk(matIdx, 2);
+    MdoVanishEffectWrk* wrk = getVanishEffectWrk(matIdx, DBL_BUF_NUM);
     if (wrk != nullptr) {
         idx = wrk->m_volumeTexIdx;
     }
@@ -2297,11 +2297,11 @@ void DrMdoCtlMpfAuto::setupAutoMpf(const unsigned char* data, const unsigned cha
 }
 
 void DrMdoCtlMpf::update() {
-    if (m_ctlFlags2 & 0x40000) {
-        m_ctlFlags2 &= ~0x30000;
+    if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
+        m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
         int idx = DrMan::s_nDblIdx;
-        unsigned int bit = 0x10000 << idx;
+        unsigned int bit = CTL2_ALPHA_SLOT << idx;
         if (bit & m_ctlFlags2) {
             m_ctlFlags2 &= ~bit;
             m_singleAlpha = m_alpha[idx];
@@ -3146,10 +3146,10 @@ void DrMdoCtlNom::setDisp(bool disp) {
 
 void DrMdoCtlNom::update() {
     stmResSetup();
-    if (m_ctlFlags2 & 0x40000) {
-        m_ctlFlags2 &= ~0x30000;
+    if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
+        m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        unsigned int bit = 0x10000 << DrMan::s_nDblIdx;
+        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nDblIdx;
         if (m_ctlFlags2 & bit) {
             m_ctlFlags2 &= ~bit;
             m_singleAlpha = m_alpha[DrMan::s_nDblIdx];
@@ -3649,10 +3649,10 @@ DrMdoCtlPos::~DrMdoCtlPos() {
 }
 
 void DrMdoCtlPos::update() {
-    if (m_ctlFlags2 & 0x40000) {
-        m_ctlFlags2 &= ~0x30000;
+    if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
+        m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        unsigned int bit = 0x10000 << DrMan::s_nDblIdx;
+        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nDblIdx;
         if (m_ctlFlags2 & bit) {
             m_ctlFlags2 &= ~bit;
             m_singleAlpha = m_alpha[DrMan::s_nDblIdx];
@@ -4642,10 +4642,10 @@ void DrMdoCtlSeamRead::updateReadCall() {
 }
 
 void DrMdoCtlSeamAll::dispOffUpdate() {
-    if (m_ctlFlags2 & 0x40000) {
-        m_ctlFlags2 &= ~0x30000;
+    if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
+        m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        unsigned int bit = 0x10000 << DrMan::s_nDblIdx;
+        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nDblIdx;
         if (m_ctlFlags2 & bit) {
             m_ctlFlags2 &= ~bit;
             m_singleAlpha = m_alpha[DrMan::s_nDblIdx];
@@ -5637,7 +5637,7 @@ void DrMdoCtlSeamRead::callBaseMapStream(_wkSeamReadWait* wait) {
                 wrk->m_readSize = entry->m_size;
                 memObj->m_flags |= 4;
                 int num = m_readCallNum++;
-                if (num >= 7) {
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                     m_seamFlags |= 0x80000;
                 }
                 _wkSeamReadCall* call = &m_readCall[num];
@@ -5696,7 +5696,7 @@ void DrMdoCtlSeamRead::callLowMdlStream(_wkSeamReadWait* wait) {
                 wrk->m_dataIdx = wait->m_idx;
                 memObj->m_flags |= 4;
                 int num = m_readCallNum++;
-                if (num >= 7) {
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                     m_seamFlags |= 0x80000;
                 }
                 _wkSeamReadCall* call = &m_readCall[num];
@@ -5756,7 +5756,7 @@ void DrMdoCtlSeamRead::callInstMapStream(_wkSeamReadWait* wait) {
                 wrk->m_readSize = entry->m_size;
                 memObj->m_flags |= 4;
                 int num = m_readCallNum++;
-                if (num >= 7) {
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                     m_seamFlags |= 0x80000;
                 }
                 _wkSeamReadCall* call = &m_readCall[num];
@@ -5818,7 +5818,7 @@ void DrMdoCtlSeamRead::callMpfMdlStream(_wkSeamReadWait* wait) {
                 wrk->m_readSize = entry->m_size;
                 memObj->m_flags |= 4;
                 int num = m_readCallNum++;
-                if (num >= 7) {
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                     m_seamFlags |= 0x80000;
                 }
                 _wkSeamReadCall* call = &m_readCall[num];
@@ -5877,7 +5877,7 @@ void DrMdoCtlSeamRead::callEnvMdlStream(_wkSeamReadWait* wait) {
                 wrk->m_dataIdx = wait->m_idx;
                 memObj->m_flags |= 4;
                 int num = m_readCallNum++;
-                if (num >= 7) {
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                     m_seamFlags |= 0x80000;
                 }
                 _wkSeamReadCall* call = &m_readCall[num];
@@ -5911,7 +5911,7 @@ void DrMdoCtlSeamRead::callBaseVertexStream(_wkSeamReadWait* wait) {
             wrk->m_cacheFlags |= 0x10;
             memObj->m_flags |= 4;
             int num = m_readCallNum++;
-            if (num >= 7) {
+            if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                 m_seamFlags |= 0x80000;
             }
             _wkSeamReadCall* call = &m_readCall[num];
@@ -5957,7 +5957,7 @@ void DrMdoCtlSeamRead::callHeightTexutreStream(_wkSeamReadWait* wait) {
             tex->m_heightCnt = 0;
             memObj->m_flags |= 4;
             int num = m_readCallNum++;
-            if (num >= 7) {
+            if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                 m_seamFlags |= 0x80000;
             }
             _wkSeamReadCall* call = &m_readCall[num];
@@ -5996,7 +5996,7 @@ void DrMdoCtlSeamRead::callInstPosStream(_wkSeamReadWait* wait) {
             wrk->m_cacheFlags |= 0x20;
             memObj->m_flags |= 4;
             int num = m_readCallNum++;
-            if (num >= 7) {
+            if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                 m_seamFlags |= 0x80000;
             }
             _wkSeamReadCall* call = &m_readCall[num];
@@ -6032,7 +6032,7 @@ void DrMdoCtlSeamRead::callMpfEtclStream(_wkSeamReadWait* wait) {
             wrk->m_cacheFlags |= 1;
             memObj->m_flags |= 4;
             int num = m_readCallNum++;
-            if (num >= 7) {
+            if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                 m_seamFlags |= 0x80000;
             }
             _wkSeamReadCall* call = &m_readCall[num];
@@ -6068,7 +6068,7 @@ void DrMdoCtlSeamRead::callMpfPolilStream(_wkSeamReadWait* wait) {
             wrk->m_cacheFlags |= 1;
             memObj->m_flags |= 4;
             int num = m_readCallNum++;
-            if (num >= 7) {
+            if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                 m_seamFlags |= 0x80000;
             }
             _wkSeamReadCall* call = &m_readCall[num];
@@ -6125,7 +6125,7 @@ void DrMdoCtlSeamRead::callLightStream(_wkSeamReadWait* wait) {
                 wrk->m_dataIdx = wait->m_idx;
                 memObj->m_flags |= 4;
                 int num = m_readCallNum++;
-                if (num >= 7) {
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
                     m_seamFlags |= 0x80000;
                 }
                 _wkSeamReadCall* call = &m_readCall[num];

@@ -6519,13 +6519,13 @@ void DrResMdoSeamWrkLow::stockRenderListLowMap(int base, unsigned int pass, unsi
 void DrResMdoVtxMeshObj::setActive(bool active, unsigned int count) {
     if (active) {
         if (!m_active) {
-            m_flags |= 0x10000 << DrMan::s_nDblStockIdx;
-            m_flags &= ~(0x40000 << DrMan::s_nDblIdx);
+            m_flags |= FLAG_ACTIVATE << DrMan::s_nDblStockIdx;
+            m_flags &= ~(FLAG_DEACTIVATE << DrMan::s_nDblIdx);
             m_countMax = count;
         }
     } else {
-        m_flags |= 0x40000 << DrMan::s_nDblStockIdx;
-        m_flags &= ~(0x10000 << DrMan::s_nDblIdx);
+        m_flags |= FLAG_DEACTIVATE << DrMan::s_nDblStockIdx;
+        m_flags &= ~(FLAG_ACTIVATE << DrMan::s_nDblIdx);
     }
 }
 
@@ -6550,12 +6550,12 @@ void DrResMdoVtxMeshObj::update(const mm::Mat44& mtx, float a, float step, float
 }
 
 void DrResMdoVtxMeshObj::updateInit(const mm::Mat44& mtx, float scale) {
-    if (m_flags & (0x10000 << DrMan::s_nDblIdx)) {
-        m_flags &= ~(0x10000 << DrMan::s_nDblIdx);
+    if (m_flags & (FLAG_ACTIVATE << DrMan::s_nDblIdx)) {
+        m_flags &= ~(FLAG_ACTIVATE << DrMan::s_nDblIdx);
         m_active = true;
     }
-    if (m_flags & (0x40000 << DrMan::s_nDblIdx)) {
-        m_flags &= ~(0x40000 << DrMan::s_nDblIdx);
+    if (m_flags & (FLAG_DEACTIVATE << DrMan::s_nDblIdx)) {
+        m_flags &= ~(FLAG_DEACTIVATE << DrMan::s_nDblIdx);
         m_active = false;
     }
     if (m_vtxNum == 0) {

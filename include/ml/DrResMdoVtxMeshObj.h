@@ -60,12 +60,23 @@ public:
     // the work bytes one object takes (a constant 0x140)
     static unsigned int calcWorkSize(const unsigned char* data);
 
+    // m_flags' requests, each shifted by a DrMan double-buffer index: setActive sets one, updateInit applies it (the
+    // names are not the original's). Switch 2 keeps three buffers: setActive and updateInit use 0x10000 and 0x80000
+    enum {
+        FLAG_ACTIVATE = 0x10000,
+#ifdef XC2_SW2
+        FLAG_DEACTIVATE = FLAG_ACTIVATE << 3,
+#else
+        FLAG_DEACTIVATE = FLAG_ACTIVATE << 2,
+#endif
+    };
+
     grlib::CGLibVtxVertex* m_vertex;           // 0x0: the vertex's EtcBlock::vertex
     grlib::CGLibOneUniformBlock* m_uniform;    // 0x8: the vertex's EtcBlock::uniform
     grlib::CGLibOneUniformBlock m_oneBlock;    // 0x10
     grlib::CGLibDblUniformBlock m_dblBlock;    // 0x38
     bool m_active;                             // 0x70: setActive(true) does nothing while set
-    unsigned int m_flags;                      // 0x74: bit 0 render; 0x10000/0x40000 << double-buffer index
+    unsigned int m_flags;                      // 0x74: bit 0 render; FLAG_ACTIVATE/FLAG_DEACTIVATE << double-buffer index
     float* m_buf;                              // 0x78: per-slot life times (updateCount), freed by release
     unsigned int m_vtxNum;                     // 0x80: m_vertex->m_num
     unsigned int m_countMax;                   // 0x84: setActive's count

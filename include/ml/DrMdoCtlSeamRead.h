@@ -103,8 +103,9 @@ public:
 
     // 0x1370: the streams being read; updateReadList hands each to its wait*Stream and drops the finished ones (the
     // names are not the original's)
-    _wkSeamReadCall m_readCall[8];
-    int m_readCallNum;  // 0x14B0
+    // one per DrResMdoSeamRead read slot (Switch 2: 24 at 0x22E0, call*Stream flag the last with m_readCallNum >= 23)
+    _wkSeamReadCall m_readCall[DrResMdoSeamRead::READ_NUM];
+    int m_readCallNum;  // 0x14B0 (Switch 2: 0x26A0)
 };
 }  // namespace ml
 

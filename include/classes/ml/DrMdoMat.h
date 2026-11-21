@@ -24,6 +24,9 @@ public:
           pad_C0(0.0f, 0.0f, 0.0f), m_colorScale(1.0f), m_speed(1.0f), m_singleAlpha(1.0f), m_outLineDist(0.0f) {
         m_alpha[0] = 1.0f;
         m_alpha[1] = 1.0f;
+#ifdef XC2_SW2
+        m_alpha[2] = 1.0f;
+#endif
         // the original zeroes 0x40..0x70 after the identity copy (the body, not the initializer list)
         m_pAvatarColor = nullptr;
         pad_48 = nullptr;
@@ -33,6 +36,17 @@ public:
         m_pNodeMats[1] = nullptr;
     }
     virtual ~DrMdoMat() {}  // slot 0
+
+    // the DrMan::s_nDblIdx / s_nDblStockIdx buffers a material keeps (the name is not the original's): m_alpha has
+    // one per buffer and getVanishEffectWrk one bank per buffer plus the base bank after them. Switch 2 keeps three:
+    // DrMdlObj::setAlpha stores at 0x4E0 + idx * 4, DrMdoCtl's constructor sets 0x4E8 to 1.0f too (m_colorScale
+    // follows at 0x4EC), getVanishEffectWrk indexes index * 4 + bank, and varStTex_VolumeTex00 and
+    // ScnObjAccVolumeFade::getRatio ask for bank 3
+#ifdef XC2_SW2
+    static const int DBL_BUF_NUM = 3;
+#else
+    static const int DBL_BUF_NUM = 2;
+#endif
 
     void updateMatCallBack(const unsigned int* dispBits);
     // DrMdoCtlSeamRead::waitMpfMdlStream passes four blocks of an MdsSeamMpfMapHead (the return type is not known)
@@ -133,11 +147,7 @@ public:
     mm::Vec3 pad_C0;  // 0xC0, zeroed by the constructor
     // 0xD0, by s_nDblStockIdx: DrMdlObj::setAlpha/getAlpha while double-buffered alpha is on (the name is not the
     // original's)
-    float m_alpha[2];
-#ifdef XC2_SW2
-    // SW2 adds a float here (1.0f from DrMdoCtl's constructor, at 0x4E8): m_colorScale is at 0x4EC
-    float pad_4E8;
-#endif
+    float m_alpha[DBL_BUF_NUM];
     float m_colorScale;  // 0xD8, 1.0f from the constructor; scales CalcBloom/CalcColor (name inferred)
     // the effect library's model speed: fw::EffectManager::setMdlSpeed stores it (the name is not the original's)
     float m_speed;

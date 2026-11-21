@@ -157,6 +157,14 @@ public:
     unsigned int m_stateFlags;  // 0xF8: DrMdoGrpObj's render passes skip an object without bit 7
     unsigned int m_ctlFlags;  // 0xFC: setAlwaysTexStm, setGpuClip, setOcclusionQuery... each own a bit
     unsigned int m_ctlFlags2;  // 0x100: setDblBuffAlpha's bit
+    // m_ctlFlags2's alpha bits (the names are not the original's): a bit per m_alpha slot from bit 16 that
+    // DrMdlObj::setAlpha sets and the update functions apply, then the bit setDblBuffAlpha sets to turn the slots
+    // off (Switch 2, three slots: setAlpha tests bit 19, DrMdoCtlNom::update clears 0x70000)
+    enum {
+        CTL2_ALPHA_SLOT = 0x10000,
+        CTL2_ALPHA_SLOTS = CTL2_ALPHA_SLOT * ((1 << DBL_BUF_NUM) - 1),
+        CTL2_SINGLE_ALPHA = CTL2_ALPHA_SLOT << DBL_BUF_NUM,
+    };
 #ifndef XC2_SW2
     unsigned char pad_104[0xC];  // SW2 has none: its m_ctlFlags2 ends at 0x520, where m_aabbMax starts
 #endif

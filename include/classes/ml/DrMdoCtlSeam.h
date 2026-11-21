@@ -342,7 +342,12 @@ public:
     unsigned char pad_CC9[0x7];
     // 0xCD0: the destructor destroys it; DrMdoCtlSeamAll::setDeleteCall cancels its reads
     DrResMdoSeamRead m_seamRead;
+#ifdef XC2_SW2
+    // Switch 2: m_seamRead is 0xE0 bytes, from 0x1110 to m_parmRead at 0x11F0 (updateReadCall passes this + 0x11F0
+    // to DrResMdoSeamParmRead::calcReadParms), so nothing lies between them
+#else
     unsigned char pad_D28[0x8];
+#endif
     // 0xD30: destroyed by the destructor (DrMdoCtlSeamBaseMap.h); updateVertexSeam keeps the vertex resources 10
     // frames instead of 60 while it holds positions (the name is not the original's)
     DrResMdoSeamParmRead m_parmRead;
