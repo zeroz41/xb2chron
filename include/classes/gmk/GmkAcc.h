@@ -12,14 +12,14 @@ namespace gmk {
 class GmkAcc : public ::mm::mtl::IntrusiveListNodeBase {
 public:
     // which gimmick to reach: the locators' update() build one with these values, fill it with validate() and
-    // create the access when it names one (a row above 0, a kind other than 0x40)
+    // create the access when it names one (a row above 0, a kind other than GMK_TYPE_NUM)
     class CreateInfo {
     public:
-        CreateInfo() : m_bdatId(-1), m_type(GmkType(0x40)), pad_8(0), pad_c(1) {}  // pad_c: a byte the original stores 1 to
+        CreateInfo() : m_bdatId(-1), m_type(GMK_TYPE_NUM), pad_8(0), pad_c(1) {}  // pad_c: a byte the original stores 1 to
         void validate(const AGmkBase& gmk);
         // the name is not the original's
         bool isValid() const {
-            return m_bdatId > 0 && m_type != GmkType(0x40);
+            return m_bdatId > 0 && m_type != GMK_TYPE_NUM;
         }
 
         int m_bdatId;    // the name is not the original's
@@ -31,10 +31,10 @@ public:
     // names are not the original's)
     struct CreateInfoByBdatId {
         // GmkAcc's constructors store these (the default: none)
-        CreateInfoByBdatId() : m_type(GmkType(0x40)), m_bdatId(-1), m_flag(true) {}
+        CreateInfoByBdatId() : m_type(GMK_TYPE_NUM), m_bdatId(-1), m_flag(true) {}
         // the name is not the original's (the copy constructor's test before create)
         bool isValid() const {
-            return m_type != GmkType(0x40) && m_bdatId > 0;
+            return m_type != GMK_TYPE_NUM && m_bdatId > 0;
         }
         GmkType m_type;
         int m_bdatId;

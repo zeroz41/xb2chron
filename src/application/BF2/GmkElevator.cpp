@@ -2567,7 +2567,7 @@ void GmkRoutePoint::debugDraw() const {
 void GmkRoute::create(const CreateInfo& info) { AGmkBase::create(info); }
 
 GmkRouteNavi::CreateInfo::CreateInfo(const GmkRoute* route)
-    : m_bdatId(-1), m_type(GmkType(0x40)), m_routeIndx(0), m_offset(0.0f), pad_10(1.0f), pad_14(2.0f), pad_18(0x10),
+    : m_bdatId(-1), m_type(GMK_TYPE_NUM), m_routeIndx(0), m_offset(0.0f), pad_10(1.0f), pad_14(2.0f), pad_18(0x10),
       m_initResult(nullptr) {
     if (route != nullptr) {
         IGmkList* list = route->m_list;
@@ -3314,9 +3314,9 @@ void GmkDmgEffect::dispose() {
 GmkDmgEffect::~GmkDmgEffect() { dispose(); }
 
 void GmkDmgSe::dispose() {
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 0.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
     }
     AGmkBase::dispose();
 }
@@ -6535,9 +6535,9 @@ void GmkAreaBgm::onLeavePhantom(const IGmkPhantomEventListener::OnLeaveInfo&) {
 }
 
 void GmkSe::dispose() {
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
         TGmkActiveList<GmkSe>::removeGmk(this);
     }
     AGmkBase::dispose();
@@ -6570,21 +6570,21 @@ void GmkSe::update(float) {
         }
         m_popCondMatched = matched;
     }
-    if (m_seHandle == 0) {
+    if (m_seHandle == fw::SoundManager::kNoHandle) {
         if (m_popCondMatched && (m_phantom.m_coliObject == nullptr || m_phantom.pad_83)) {
             createInst();
             return;
         }
-        if (m_seHandle == 0) {
+        if (m_seHandle == fw::SoundManager::kNoHandle) {
             return;
         }
     }
     if (m_popCondMatched && (m_phantom.m_coliObject == nullptr || m_phantom.pad_83)) {
         return;
     }
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
         TGmkActiveList<GmkSe>::removeGmk(this);
     }
 }
@@ -6594,9 +6594,9 @@ void GmkSe::createInst() {
     if (set != nullptr && set->m_createInfo.m_flag) {
         return;
     }
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
         TGmkActiveList<GmkSe>::removeGmk(this);
     }
     const BdatInfo* info = getBdatInfo();
@@ -6607,7 +6607,7 @@ void GmkSe::createInst() {
                                          : mm::mtl::PtrSingleton<gf::GfFieldSound>::sys()->getCommonPack();
     m_seHandle = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playSe(info->m_seName, pack, info->m_volumeMin * 0.01f,
                                                                          fw::SoundCategory(7));
-    if (m_seHandle == 0) {
+    if (m_seHandle == fw::SoundManager::kNoHandle) {
         dispose();
         return;
     }
@@ -6620,7 +6620,7 @@ void GmkSe::createInst() {
 // a second after it starts, its volume by the player's distance: volumeMIN beyond the data's pad_0, volumeMAX within
 // pad_4, in between from the one to the other (scaled by InRoom_volume in a room)
 void GmkSe::updateInActiveList(float dt) {
-    if (m_seHandle == 0) {
+    if (m_seHandle == fw::SoundManager::kNoHandle) {
         return;
     }
     pad_f8 += dt;
@@ -6668,9 +6668,9 @@ void GmkSe::debugDraw() const {
 }
 
 void GmkSeLine::dispose() {
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
         TGmkActiveList<GmkSeLine>::removeGmk(this);
     }
     AGmkBase::dispose();
@@ -6684,29 +6684,29 @@ void GmkSeLine::update(float) {
         return;
     }
     m_popCondMatched = getBdatInfo()->isPopCondMatched();
-    if (m_seHandle == 0) {
+    if (m_seHandle == fw::SoundManager::kNoHandle) {
         if (m_popCondMatched && isPlayerInsideAabb()) {
             createInst();
             return;
         }
-        if (m_seHandle == 0) {
+        if (m_seHandle == fw::SoundManager::kNoHandle) {
             return;
         }
     }
     if (m_popCondMatched && isPlayerInsideAabb()) {
         return;
     }
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
         TGmkActiveList<GmkSeLine>::removeGmk(this);
     }
 }
 
 void GmkSeLine::createInst() {
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 1.0f);
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
         TGmkActiveList<GmkSeLine>::removeGmk(this);
     }
     const GmkSe::BdatInfo* info = getBdatInfo();
@@ -6717,7 +6717,7 @@ void GmkSeLine::createInst() {
                                          : mm::mtl::PtrSingleton<gf::GfFieldSound>::sys()->getCommonPack();
     m_seHandle = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playSe(info->m_seName, pack, info->m_volumeMin * 0.01f,
                                                                          fw::SoundCategory(7));
-    if (m_seHandle == 0) {
+    if (m_seHandle == fw::SoundManager::kNoHandle) {
         dispose();
         return;
     }
@@ -10141,7 +10141,7 @@ bool GmkSe::BdatInfo::isPopCondMatched() const {
     return true;
 }
 
-GmkCtrlVolSe::GmkCtrlVolSe() : m_seHandle(0), m_dist(0.0f), m_isPaused(false) {}
+GmkCtrlVolSe::GmkCtrlVolSe() : m_seHandle(fw::SoundManager::kNoHandle), m_dist(0.0f), m_isPaused(false) {}
 
 bool GmkCtrlVolSe::isPlayEnd() const {
     return !mm::mtl::PtrSingleton<fw::SoundManager>::sys()->isPlaying(m_seHandle);

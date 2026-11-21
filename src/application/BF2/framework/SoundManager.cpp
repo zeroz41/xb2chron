@@ -194,50 +194,50 @@ void SoundManager::setCategoryPitch(SoundCategory category, float pitch, float f
     }
 }
 
-unsigned int SoundManager::playBgm(const char* name, float volume, bool flag, int param, SoundCategory category) {
+SoundManager::Handle SoundManager::playBgm(const char* name, float volume, bool flag, int param, SoundCategory category) {
     if (!isDriverEnable()) {
-        return 0;
+        return kNoHandle;
     }
-    unsigned int handle = m_driver->playBgm(name, volume, flag, param, category);
-    if (handle != 0 && !flag && isDriverEnable() && m_pauseCount != 0) {
+    Handle handle = m_driver->playBgm(name, volume, flag, param, category);
+    if (handle != kNoHandle && !flag && isDriverEnable() && m_pauseCount != 0) {
         m_driver->pause(handle, true, 0.0f);
     }
     return handle;
 }
 
-bool SoundManager::startBgm(unsigned int handle) {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::startBgm(Handle handle) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->startBgm(handle);
     }
     return false;
 }
 
-void SoundManager::stopBgm(unsigned int handle, float fade) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::stopBgm(Handle handle, float fade) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->stopBgm(handle, fade);
     }
 }
 
-unsigned int SoundManager::playVoice(const char* name, float volume, bool flag, SoundCategory category) {
+SoundManager::Handle SoundManager::playVoice(const char* name, float volume, bool flag, SoundCategory category) {
     if (!isDriverEnable()) {
-        return 0;
+        return kNoHandle;
     }
-    unsigned int handle = m_driver->playVoice(name, volume, flag, category);
-    if (handle != 0 && !flag && isDriverEnable() && m_pauseCount != 0) {
+    Handle handle = m_driver->playVoice(name, volume, flag, category);
+    if (handle != kNoHandle && !flag && isDriverEnable() && m_pauseCount != 0) {
         m_driver->pause(handle, true, 0.0f);
     }
     return handle;
 }
 
-bool SoundManager::startVoice(unsigned int handle) {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::startVoice(Handle handle) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->startVoice(handle);
     }
     return false;
 }
 
-void SoundManager::stopVoice(unsigned int handle, float fade) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::stopVoice(Handle handle, float fade) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->stopVoice(handle, fade);
     }
 }
@@ -271,9 +271,9 @@ SoundPack* SoundManager::findPack(const char* name, mm::mtl::IAllocator* allocat
     return nullptr;
 }
 
-unsigned int SoundManager::playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category) {
+SoundManager::Handle SoundManager::playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category) {
     if (!isDriverEnable()) {
-        return 0;
+        return kNoHandle;
     }
     if (pack == nullptr) {
         pack = getCommonPack();
@@ -285,31 +285,31 @@ unsigned int SoundManager::playSe(unsigned int id, SoundPack* pack, float volume
             }
         }
         if (it == m_packs.end()) {
-            return 0;
+            return kNoHandle;
         }
     }
-    unsigned int handle = m_driver->playSe(id, pack, volume, category);
-    if (handle != 0 && isDriverEnable() && m_pauseCount != 0) {
+    Handle handle = m_driver->playSe(id, pack, volume, category);
+    if (handle != kNoHandle && isDriverEnable() && m_pauseCount != 0) {
         m_driver->pause(handle, true, 0.0f);
     }
     return handle;
 }
 
-void SoundManager::stopSe(unsigned int handle, float fade) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::stopSe(Handle handle, float fade) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->stopSe(handle, fade);
     }
 }
 
-bool SoundManager::isValid(unsigned int handle) const {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::isValid(Handle handle) const {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->isValid(handle);
     }
     return false;
 }
 
-bool SoundManager::isPlaying(unsigned int handle) const {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::isPlaying(Handle handle) const {
+    if (isDriverEnable() && handle != kNoHandle) {
         if (m_driver->isPreparing(handle) || m_driver->isReady(handle) || m_driver->isPlaying(handle)) {
             return true;
         }
@@ -318,93 +318,93 @@ bool SoundManager::isPlaying(unsigned int handle) const {
     return false;
 }
 
-bool SoundManager::isPause(unsigned int handle) const {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::isPause(Handle handle) const {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->isPause(handle);
     }
     return false;
 }
 
-bool SoundManager::isPreparing(unsigned int handle) const {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::isPreparing(Handle handle) const {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->isPreparing(handle);
     }
     return false;
 }
 
-bool SoundManager::isPrepared(unsigned int handle) const {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::isPrepared(Handle handle) const {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->isReady(handle);
     }
     return false;
 }
 
-void SoundManager::setCategory(unsigned int handle, SoundCategory category) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::setCategory(Handle handle, SoundCategory category) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->setCategory(handle, category);
     }
 }
 
-void SoundManager::setVolume(unsigned int handle, float volume, float fade) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::setVolume(Handle handle, float volume, float fade) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->setVolume(handle, volume, fade);
     }
 }
 
-float SoundManager::getVolume(unsigned int handle, SoundVolumeType type) {
-    if (isDriverEnable() && handle != 0) {
+float SoundManager::getVolume(Handle handle, SoundVolumeType type) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->getVolume(handle, type);
     }
     return 0.0f;
 }
 
-void SoundManager::setPitch(unsigned int handle, float pitch, float fade) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::setPitch(Handle handle, float pitch, float fade) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->setPitch(handle, pitch, fade);
     }
 }
 
-void SoundManager::setPan(unsigned int handle, float pan, float fade) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::setPan(Handle handle, float pan, float fade) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->setPan(handle, pan, fade);
     }
 }
 
-void SoundManager::setPos(unsigned int handle, const mm::Vec3& pos) {
-    if (isDriverEnable() && handle != 0) {
+void SoundManager::setPos(Handle handle, const mm::Vec3& pos) {
+    if (isDriverEnable() && handle != kNoHandle) {
         m_driver->setPos(handle, pos);
     }
 }
 
-bool SoundManager::setPlayTime(unsigned int handle, float time) {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::setPlayTime(Handle handle, float time) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->setPlayTime(handle, time);
     }
     return false;
 }
 
-bool SoundManager::getPlayTime(unsigned int handle, float& time) {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::getPlayTime(Handle handle, float& time) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->getPlayTime(handle, time);
     }
     return false;
 }
 
-bool SoundManager::getTotalTime(unsigned int handle, float& time) {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::getTotalTime(Handle handle, float& time) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->getTotalTime(handle, time);
     }
     return false;
 }
 
-bool SoundManager::isLoop(unsigned int handle) {
-    if (isDriverEnable() && handle != 0) {
+bool SoundManager::isLoop(Handle handle) {
+    if (isDriverEnable() && handle != kNoHandle) {
         return m_driver->isLoop(handle);
     }
     return false;
 }
 
-bool SoundManager::isLoop(unsigned int handle, SoundPack* pack) {
+bool SoundManager::isLoop(Handle handle, SoundPack* pack) {
     if (isDriverEnable()) {
         if (pack == nullptr) {
             pack = getCommonPack();
@@ -414,7 +414,7 @@ bool SoundManager::isLoop(unsigned int handle, SoundPack* pack) {
     return false;
 }
 
-void SoundManager::pause(unsigned int handle, bool pause, float fade) {
+void SoundManager::pause(Handle handle, bool pause, float fade) {
     if (isDriverEnable()) {
         m_driver->pause(handle, pause, fade);
     }

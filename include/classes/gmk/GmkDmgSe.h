@@ -2,6 +2,7 @@
 #define CLASSES_GMK_GMKDMGSE_H
 
 #include "classes/gmk/AGmkBase.h"
+#include "classes/fw/SoundManager.h"
 #include "classes/gmk/GmkPhantom.h"
 
 namespace gmk {
@@ -22,7 +23,9 @@ public:
     GmkPhantom m_phantom;  // 0x50 (the name is not the original's)
     // the constructor sets them (meaning unknown)
     bool pad_e0 = false;
-    unsigned int m_seHandle = 0;  // dispose stops it (SoundManager::stopSe; the name is not the original's)
+    // dispose stops it (SoundManager::stopSe; the name is not the original's); Switch 2: 64 bits at 0xe8 (dispose
+    // 0x71006A0930 reads it there; TGmkList<GmkDmgSe>::getInst's stride is 0x100)
+    fw::SoundManager::Handle m_seHandle = fw::SoundManager::kNoHandle;
     float pad_e8 = 1.0f;
     // 0xec..0xf0: tail padding (size 0xf0, TGmkList::getInst's stride; Vector<GmkDmgSe>::expand copies 0xe0..0xec)
 };

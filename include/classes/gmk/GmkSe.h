@@ -2,6 +2,7 @@
 #define CLASSES_GMK_GMKSE_H
 
 #include "classes/gmk/AGmkBase.h"
+#include "classes/fw/SoundManager.h"
 #include "classes/gmk/GmkPhantom.h"
 #include "mm/mtl/IntrusiveList.h"
 #include "classes/gmk/ScenarioFlagCond.h"
@@ -68,7 +69,9 @@ public:
     bool m_popCondMatched = false;
     unsigned char pad_f1 = 0;
     unsigned char pad_f2[0x2];
-    unsigned m_seHandle = 0;  // 0xf4: the playing sound (dispose stops it; the name is not the original's)
+    // 0xf4: the playing sound (dispose stops it; the name is not the original's); Switch 2: 0xf8, 64 bits (dispose
+    // 0x7100685740 reads it at 0xf8, the fields after it move 4 on)
+    fw::SoundManager::Handle m_seHandle = fw::SoundManager::kNoHandle;
     float pad_f8 = 0.0f;  // createInst clears it; updateInActiveList adds dt and sets the volume from 1.0 on
     float pad_fc = 0.0f;  // updateInActiveList stores the player's distance here
     bool pad_100 = false;

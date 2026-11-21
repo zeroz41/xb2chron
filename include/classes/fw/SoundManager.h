@@ -24,6 +24,16 @@ namespace fw {
 // table 0x7100B42E40 and asserts singleton.h's `get()==0`)
 class SoundManager : public ::fw::ManagerObject, public ::mm::mtl::PtrSingleton< ::fw::SoundManager> {
 public:
+    // a playing sound's handle (the names are not the original's)
+#ifdef XC2_SW2
+    // Switch 2's are 64 bits, ~0 for none: stopSe (0x7100199490) takes x1 and ignores -1, and GmkSe::dispose
+    // (0x7100685740) keeps its handle in a 64-bit field it sets to -1
+    typedef unsigned long Handle;
+    static const Handle kNoHandle = ~0ul;
+#else
+    typedef unsigned int Handle;
+    static const Handle kNoHandle = 0;
+#endif
     SoundManager(mm::mtl::IAllocator* allocator);
     virtual ~SoundManager();  // slot 0
     virtual bool initialize();  // slot 2
@@ -45,39 +55,39 @@ public:
     void setListeningPoint(const mm::Mat44& mtx);
     void setCategoryVolume(SoundCategory category, float volume, float fade);
     void setCategoryPitch(SoundCategory category, float pitch, float fade);
-    unsigned int playBgm(const char* name, float volume, bool flag, int param, SoundCategory category);
-    bool startBgm(unsigned int handle);
-    void stopBgm(unsigned int handle, float fade);  // GfMenuObjUtil::stopBGM's, for a nonzero handle
-    unsigned int playVoice(const char* name, float volume, bool flag, SoundCategory category);
-    bool startVoice(unsigned int handle);
-    void stopVoice(unsigned int handle, float fade);
+    Handle playBgm(const char* name, float volume, bool flag, int param, SoundCategory category);
+    bool startBgm(Handle handle);
+    void stopBgm(Handle handle, float fade);  // GfMenuObjUtil::stopBGM's, for a nonzero handle
+    Handle playVoice(const char* name, float volume, bool flag, SoundCategory category);
+    bool startVoice(Handle handle);
+    void stopVoice(Handle handle, float fade);
     SoundPack* getCommonPack();
     // the registered pack of a name and allocator, or null
     SoundPack* findPack(const char* name, mm::mtl::IAllocator* allocator);
     // plays the sound of that name (GfMenuObjUtil::playSE passes category 3)
-    unsigned int playSe(const char* name, SoundPack* pack, float volume, SoundCategory category);
+    Handle playSe(const char* name, SoundPack* pack, float volume, SoundCategory category);
     // plays sound id of pack in category, at volume: the sound's handle, 0 when nothing plays
-    unsigned int playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category);
+    Handle playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category);
     // stops the sound of handle, fading over fade (the driver's stopSe)
-    void stopSe(unsigned int handle, float fade);
+    void stopSe(Handle handle, float fade);
     // whether handle's sound still plays (GfComSound::flush drops its cache entry otherwise)
-    bool isValid(unsigned int handle) const;
-    bool isPlaying(unsigned int handle) const;
-    bool isPause(unsigned int handle) const;
-    bool isPreparing(unsigned int handle) const;
-    bool isPrepared(unsigned int handle) const;
-    void setCategory(unsigned int handle, SoundCategory category);
-    void setVolume(unsigned int handle, float volume, float fade);
-    float getVolume(unsigned int handle, SoundVolumeType type);
-    void setPitch(unsigned int handle, float pitch, float fade);
-    void setPan(unsigned int handle, float pan, float fade);
-    void setPos(unsigned int handle, const mm::Vec3& pos);
-    bool setPlayTime(unsigned int handle, float time);
-    bool getPlayTime(unsigned int handle, float& time);
-    bool getTotalTime(unsigned int handle, float& time);
-    bool isLoop(unsigned int handle);
-    bool isLoop(unsigned int handle, SoundPack* pack);
-    void pause(unsigned int handle, bool pause, float fade);
+    bool isValid(Handle handle) const;
+    bool isPlaying(Handle handle) const;
+    bool isPause(Handle handle) const;
+    bool isPreparing(Handle handle) const;
+    bool isPrepared(Handle handle) const;
+    void setCategory(Handle handle, SoundCategory category);
+    void setVolume(Handle handle, float volume, float fade);
+    float getVolume(Handle handle, SoundVolumeType type);
+    void setPitch(Handle handle, float pitch, float fade);
+    void setPan(Handle handle, float pan, float fade);
+    void setPos(Handle handle, const mm::Vec3& pos);
+    bool setPlayTime(Handle handle, float time);
+    bool getPlayTime(Handle handle, float& time);
+    bool getTotalTime(Handle handle, float& time);
+    bool isLoop(Handle handle);
+    bool isLoop(Handle handle, SoundPack* pack);
+    void pause(Handle handle, bool pause, float fade);
     void stopBgmAll();
     void stopSeAll();
     // 2.0.0's symbols name it. What it does: stores its bool at 0x44C8

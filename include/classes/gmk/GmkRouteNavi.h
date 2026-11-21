@@ -39,7 +39,7 @@ public:
         bool isValid() const;
 
         int m_bdatId;              // 0x0: the route's BDAT row (-1: none)
-        GmkType m_type;            // 0x4: the route's kind (0x40: none)
+        GmkType m_type;            // 0x4: the route's kind (GMK_TYPE_NUM: none)
         unsigned int m_routeIndx;  // 0x8: the route's index in its list
         float m_offset;            // 0xC: GmkRoutedNpc::create passes mtRandf1(-1, 1)
         float pad_10;              // 1.0f

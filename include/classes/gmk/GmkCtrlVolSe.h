@@ -2,6 +2,7 @@
 #define CLASSES_GMK_GMKCTRLVOLSE_H
 
 #include "mm/Vec3.h"
+#include "classes/fw/SoundManager.h"
 #include "mm/mtl/IntrusiveList.h"
 
 namespace fw { class SoundPack; enum SoundCategory : int; }
@@ -41,9 +42,10 @@ public:
     void create(const CreateInfo& info);
     unsigned char pad_18[0x8];
     CreateInfo m_info;          // 0x20: what create was given (dispose resets it)
-    unsigned int m_seHandle;    // 0x60: the playing sound (0: none)
-    float m_dist;               // 0x64: update's distance from the player
-    bool m_isPaused;            // 0x68: update leaves the volume alone while set
+    // 0x60: the playing sound (0: none; Switch 2: 64 bits, ~0 for none: isPlayEnd reads x1 there)
+    fw::SoundManager::Handle m_seHandle;
+    float m_dist;               // 0x64 (Switch 2: 0x68): update's distance from the player
+    bool m_isPaused;            // 0x68 (Switch 2: 0x6c): update leaves the volume alone while set
     mm::Vec3 m_curPos;          // 0x70: where it plays now (m_pos, then m_gob's position)
     // (the field names are inferred, not the original's)
 };

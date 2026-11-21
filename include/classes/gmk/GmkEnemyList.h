@@ -49,6 +49,11 @@ public:
     TGmkList<GmkTrigger, GmkTrigger::BdatInfo, 1380405844u, 2u, GmkTriggerGob> m_triggerList;
     // 0x470: its wave list and pop effect (sizeof 0x8e0: GmkSet::createGmkLists's new; the name is not the original's)
     GmkEnemyListWaveExtension m_waveExt;
+#ifdef XC2_SW2
+    // Switch 2 has more after it: dispose (0x7100677A90) disposes lists at 0x8a0 and 0xac0 when fn_7100305E50
+    // holds, setUpdateGmkNumPerFrame (0x71006778B0) stores at 0xab0, and D0 (0x71006B0F40) frees 0xce0 bytes
+    unsigned char pad_8a0[0x440];
+#endif
 };
 }  // namespace gmk
 

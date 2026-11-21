@@ -36,14 +36,16 @@ public:
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(16);
     // the stores Vector<GmkSeLine>::resize makes in each element (0x58 a halfword, 0x5c..0x69 one zeroed run)
-    GmkSeLine() : m_popCondMatched(false), m_played(false), m_seHandle(0), pad_60(0), pad_64() {}
+    GmkSeLine() : m_popCondMatched(false), m_played(false), m_seHandle(fw::SoundManager::kNoHandle), pad_60(0), pad_64() {}
     // 0x58: update stores BdatInfo::isPopCondMatched's answer here; debugDraw draws yellow while set, gray otherwise
     // (the name is not the original's)
     bool m_popCondMatched;
     // 0x59: createInst sets it once its sound starts; a play_once row plays no more after that (the name is not the
     // original's)
     bool m_played;
-    unsigned m_seHandle;  // 0x5c: the playing sound (dispose stops it; the name is not the original's)
+    // 0x5c: the playing sound (dispose stops it; the name is not the original's); Switch 2: 0x60, 64 bits (dispose
+    // reads it at 0x60; TGmkList<GmkSeLine>::getInst's stride is 0x78)
+    fw::SoundManager::Handle m_seHandle;
     unsigned pad_60;  // createInst clears it
     unsigned char pad_64[0x5];  // fields (expand copies 0x58..0x69)
     // 0x69..0x70: tail padding; size from TGmkList::getInst's stride
