@@ -26,6 +26,10 @@ public:
         m_viewWid[0] = 0xFFFFFFFF;
         m_viewWid[1] = 0xFFFFFFFF;
     }
+#ifdef XC2_SW2
+    // SW2 defines an empty one in WinView.cpp (0x7100BC6030): the threadval's copies call it
+    ~WinSplitFrame();
+#endif
     void apply();
     // the first and the second view's part of the view (getScissorRect1: from the corner to the split; 2: past the
     // split and the frame's width)

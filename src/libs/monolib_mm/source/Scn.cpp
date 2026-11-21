@@ -789,13 +789,13 @@ ScnObjCam::~ScnObjCam() {
 }
 
 void ScnObjCam::updateFovNearFar() {
-    RENDER_INFO* info = m_info.m_cpu;
-    info->m_invTan = 1.0f / tanf(info->m_fov * 0.0174532924f * 0.5f);
-    float extent = -info->m_near / info->m_invTan;
-    info->m_nearExtent[0] = extent;
-    info->m_nearExtent[1] = -extent;
-    info->m_nearExtent[2] = extent * info->m_aspect;
-    info->m_nearExtent[3] = info->m_aspect * -extent;
+    RENDER_INFO& info = *m_info.m_cpu;
+    info.m_invTan = 1.0f / tanf(info.m_fov * 0.0174532924f * 0.5f);
+    float extent = -info.m_near / info.m_invTan;
+    info.m_nearExtent[0] = extent;
+    info.m_nearExtent[1] = -extent;
+    info.m_nearExtent[2] = extent * info.m_aspect;
+    info.m_nearExtent[3] = info.m_aspect * -extent;
 }
 
 void ScnObjCam::setDist(const float& dist) {
