@@ -117,7 +117,13 @@ public:
     typedef const T* const_iterator;
     typedef unsigned long size_type;
 
+#ifdef XC2_SW2
+    // Switch 2's zeroes its room first: SCOM_FIELD_VOICE::createHitonowaGet stores zero into the three slots its
+    // two push_backs leave empty
+    FixedVector() : m_buffer(), m_size(0) {}
+#else
     FixedVector() : m_size(0) {}
+#endif
     ~FixedVector() {
         clear();
     }
