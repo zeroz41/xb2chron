@@ -325,7 +325,11 @@ void DrPixlMan::resetColorBuff(bool capture) {
             }
         }
     }
+#ifdef XC2_SW2
+    m_objTbl->m_flags |= 0x40;  // SW2 moved this bit from 0x20 (updateShadowDisplayList clears it)
+#else
     m_objTbl->m_flags |= 0x20;
+#endif
     if ((m_objTbl->m_flags & 4) && m_objTbl->m_capture != nullptr) {
         m_objTbl->m_capture->setTextureInfo(m_drMan->m_curViewInfo->m_renderWidth,
                                             m_drMan->m_curViewInfo->m_renderHeight,
@@ -378,9 +382,16 @@ grlib::CGLibRenderTarget* DrPixlMan::getResponsiveAAMask() { return m_objTbl->m_
 void DrPixlMan::displayUpdate() { m_objTbl->m_deferred->displayUpdate(); }
 
 void DrPixlMan::updateShadowDisplayList() {
+#ifdef XC2_SW2
+    // SW2 moved this m_flags bit (resetColorBuff sets it) from 0x20 to 0x40
+    if (m_objTbl->m_flags & 0x40) {
+        m_objTbl->m_flags &= ~0x40;
+    }
+#else
     if (m_objTbl->m_flags & 0x20) {
         m_objTbl->m_flags &= ~0x20;
     }
+#endif
 }
 
 void DrPixlMan::afterUpdate(int mode) {
@@ -3095,8 +3106,16 @@ void DrPixlSkyDome::renderColorBackground(mm::Vec4 const& color) {
     list->renderQuads();
 }
 
+// lbl_7100C33A98 on SW2 (0x28 bytes, .rodata; the name is a placeholder). SW1's compiler folds every lookup into
+// the bit mask 0x27200 (the entries with m_dbl set), so SW1 keeps no copy.
+static const PixlObjInfo s_pixlObjInfo[20] = {
+    {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false},
+    {1, true},  {1, false}, {1, false}, {1, true},  {1, true},  {1, true},  {1, false}, {1, false}, {1, true},
+    {1, false}, {0, false},
+};
+
 grlib::CGLibRenderTarget* DrPixlMan::getPixlObj(int index) {
-    bool dbl = (0x27200ull >> (unsigned int)index) & 1;
+    bool dbl = s_pixlObjInfo[(unsigned int)index].m_dbl;
     wkPixlManRes* tbl = m_objTbl;
     if (dbl) {
         return tbl->m_obj[index][DrMan::s_nDblIdx];
@@ -3110,7 +3129,7 @@ void DrPixlMan::setupCate(int cate) {
 }
 
 grlib::CGLibRenderTarget* DrPixlMan::getDeactivePixlObj(int index) {
-    if ((0x27200ull >> (unsigned int)index) & 1) {
+    if (s_pixlObjInfo[(unsigned int)index].m_dbl) {
         return m_objTbl->m_obj[index][DrMan::s_nDblIdx ^ 1];
     }
     return nullptr;
