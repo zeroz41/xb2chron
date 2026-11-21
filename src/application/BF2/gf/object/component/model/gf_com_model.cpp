@@ -167,7 +167,7 @@ void StateIdle::enter(GfComBehaviorMob* owner, ai::State* prev) {
     if (prev != nullptr) {
         execEndSchedule(*owner);
     }
-    GfComAsm* com = owner->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* com = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const char* state = com != nullptr ? com->getStateName(AnimLayer(0)) : nullptr;
     const char* idle = getMobSetup(static_cast<GfObj*>(owner->m_owner)->m_handle)->m_stateName.m_str;
     if (state == nullptr || strcmp(idle, state) != 0) {
@@ -309,7 +309,7 @@ void StateMove::update(GfComBehaviorMob* owner, const fw::UpdateInfo& info) {
 
 void StateMove::seqInterpPosRotToGoal(GfComBehaviorMob& owner, const fw::UpdateInfo& info) {
     if (owner.m_turnCmd.pad_6c && owner.getBindedGmkInst() != nullptr) {
-        fw::Transform& transform = owner.m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransformForWrite();
+        fw::Transform& transform = owner.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
         transform.position += (owner.pad_110 - transform.position) * (info.m_deltaTime / 0.5f);
         pad_60 += info.m_deltaTime;
         if (pad_60 >= 0.5f) {
@@ -341,7 +341,7 @@ void GfComModel::setup(const SetupInfo& info) {
         modelSetup.keepScale = info.m_keepScale;
         modelSetup.scale = info.m_scale;
         m_model = fw::ModelObject::create(getAllocator(ALLOCATOR(0)), modelSetup);
-        if (GfComTransform* transform = m_owner->getComponent<GfComTransform>(0)) {
+        if (GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
             m_frame = transform->getFrame();
             m_model->m_frame = m_frame;
         }
@@ -380,7 +380,7 @@ void GfComModel::cleanup() {
         for (unsigned int i = 0; i < m_boneFrames.size(); i++) {
             BoneFrameInfo& info = m_boneFrames[i];
             m_poseModifier.unbindReferenceFrame(info.frame);
-            if (GfComTransform* transform = m_owner->getComponent<GfComTransform>(0)) {
+            if (GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
                 transform->getFrame().get()->removeChild(*info.frame.get());
             }
             fw::ReferenceFrame* frame = m_boneFrames[i].frame.get();
@@ -497,7 +497,7 @@ inline GfComModel::BoneFrameInfo* findMountFrame(GfComModel& model, unsigned sho
 }
 // the frame its object's transform places it by (the name is not the original's)
 inline fw::ReferenceFrame* getTransformFrame(GfComModel& model) {
-    GfComTransform* com_trans = model.m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* com_trans = model.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 #line 618
     MM_ASSERT(com_trans != NULL);
     return com_trans->getFrame().get();
@@ -572,7 +572,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrameIm
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) fw::ReferenceFrame);
     m_poseModifier.bindReferenceFrameToBone(index, frame);
     getTransformFrame(*this)->addChild(*frame.get());
-    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 #line 549
     MM_ASSERT(com_trans != NULL);
     com_trans->addReferenceFrame(frame);
@@ -582,7 +582,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrameIm
 mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createMountReferenceFrameImpl(unsigned short index) {
 #line 580
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) fw::ReferenceFrame);
-    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 #line 583
     MM_ASSERT(com_trans != NULL);
     com_trans->addAfterReferenceFrame(frame);
@@ -640,18 +640,18 @@ void GfComModel::removeBoneReferenceFrame(const char* bone, mm::mtl::IntrusivePt
 }
 
 void GfComModel::destroyBoneReferenceFrameImpl(mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame) {
-    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 #line 564
     MM_ASSERT(com_trans != NULL);
     com_trans->removeReferenceFrame(frame);
     m_poseModifier.unbindReferenceFrame(frame);
-    if (GfComTransform* transform = m_owner->getComponent<GfComTransform>(0)) {
+    if (GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
         transform->getFrame().get()->removeChild(*frame.get());
     }
 }
 
 void GfComModel::destroyMountReferenceFrameImpl(mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame) {
-    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 #line 604
     MM_ASSERT(com_trans != NULL);
     com_trans->removeAfterReferenceFrame(frame);

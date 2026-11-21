@@ -26,7 +26,7 @@ void DeadColCheckPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateI
     if (!testDead(behavior)) {
         return;
     }
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfObj* obj = static_cast<GfObj*>(property->m_owner);
     unsigned int hp = property->m_status.get()->m_hp;
     if (property->m_stateFlags & 0x400) {
@@ -48,7 +48,7 @@ void DeadColCheckPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateI
 }
 
 bool DeadColCheckPlugin::testDead(gf::GfComBehaviorPc& behavior) const {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const EnviromentSensor::DeadPlaneInfo* deadPlane = StateUtil::getDeadPlaneInfo(behavior);
     if (deadPlane != nullptr) {
         // a fall from above the plane to it
@@ -58,7 +58,7 @@ bool DeadColCheckPlugin::testDead(gf::GfComBehaviorPc& behavior) const {
     }
     if (property->m_stateFlags & 0x400) {
         // the collider: the component in slot 4 when it is one
-        fw::ComponentObject* component = behavior.m_owner->m_components[4];
+        fw::ComponentObject* component = behavior.m_owner->m_components[gf::GFCOM_SLOT_COLLIDER];
         if (component != nullptr && !component->getRTTI()->isKindOf(&GfComCollider::m_rtti)) {
             component = nullptr;
         }

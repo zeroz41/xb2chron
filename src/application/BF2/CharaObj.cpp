@@ -230,7 +230,7 @@ void AttachUtil::setMount(bool on, gf::GF_OBJ_HANDLE* handle, unsigned int id, c
     if (handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return;
     }
-    gf::GfComEffectCaster* caster = gf::GfObjUtil::getObj(handle)->getComponent<gf::GfComEffectCaster>(7);
+    gf::GfComEffectCaster* caster = gf::GfObjUtil::getObj(handle)->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
     if (on) {
         gf::EffectMountSetupEv setup;
         setup.m_id = id;
@@ -271,7 +271,7 @@ void AttachActorCS::setActor(gf::GF_OBJ_HANDLE* handle) {
         unsigned int effect = *m_casters[i];
         if (m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             gf::EffectCaster* caster =
-                gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(7)->m_caster;
+                gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->m_caster;
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(effect, caster, 1.0f);
         }
     }
@@ -288,7 +288,7 @@ void AttachActorCS::setEffectCaster(bool on, unsigned int effect) {
                 new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0, 4, false) unsigned int(effect);
             if (m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
                 gf::EffectCaster* caster =
-                    gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(7)->m_caster;
+                    gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->m_caster;
                 mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(effect, caster, 1.0f);
             }
             m_casters.push_back(entry);
@@ -343,7 +343,7 @@ void AttachActorGf::setEffectCaster(bool on, unsigned int effect) {
             return;
         }
         gf::EffectCaster* caster =
-            gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(7)->m_caster;
+            gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->m_caster;
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(effect, caster, 1.0f);
     } else {
         if (m_handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
@@ -361,7 +361,7 @@ void AttachActorGf::setEffectMount(bool on, unsigned int id, const char* name, c
         if (m_handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             return;
         }
-        gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComEffectCaster>(7)->removeMountEffectEv(id);
+        gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->removeMountEffectEv(id);
     }
 }
 
@@ -385,8 +385,8 @@ void AttachActorBase::render() {
     if (obj == nullptr) {
         return;
     }
-    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(0);
-    gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1);
+    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL);
     if (transform == nullptr && model == nullptr) {
         return;
     }
@@ -632,8 +632,8 @@ void CamField::update(const event::FrameInfo&) {}
 void CharaWalkPos::term() {
     if (m_state == 4 || m_state == 2) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
-            gf::GfComPropertyEvent* prop = obj->getComponent<gf::GfComPropertyEvent>(5);
-            if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+            gf::GfComPropertyEvent* prop = obj->getComponent<gf::GfComPropertyEvent>(gf::GFCOM_SLOT_PROPERTY);
+            if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
                 anim->setState("S_idle");
             }
             if (m_state == 2) {
@@ -643,7 +643,7 @@ void CharaWalkPos::term() {
             if (m_gravity == 0) {
                 CharaUtil::setGravity(m_handle, true);
             }
-            if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+            if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
                 anim->setVariable("V_speed", 0.0f);
             }
             if (prop != nullptr) {
@@ -660,7 +660,7 @@ void CharaTurnRot::init() {}
 void CharaTurnRot::term() {
     if (m_flags & 1) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
-            if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+            if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
                 anim->execCmd("C_idle");
             }
             gf::GfGameUtil::disposeTurnEnd(m_handle);
@@ -725,7 +725,7 @@ CharaPlayActionAuto::~CharaPlayActionAuto() {
         if (!(m_flags & 1)) {
             const char* cmd = reinterpret_cast<const char*>(Bdat::getValCheck(Bdat::getFP("EVT_acttype"), "cmd2", 1, 7));
             const char* stat = reinterpret_cast<const char*>(Bdat::getValCheck(Bdat::getFP("EVT_acttype"), "stat2", 1, 7));
-            gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+            gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
             if (anim != nullptr) {
                 anim->execCmd(cmd);
                 if (strcmp(anim->getStateName() ? anim->getStateName() : "", stat) != 0) {
@@ -847,7 +847,7 @@ void CharaPlayAction::term() {
 
 void CharaPlayMotion::play(gf::GfObj* obj, void* data, unsigned long size, float frame) {
     if (m_flags & 1) {
-        if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+        if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
             anim->play(data, size, frame / 30.0f);
         }
         m_dys->resetDynamics(0);
@@ -857,7 +857,7 @@ void CharaPlayMotion::play(gf::GfObj* obj, void* data, unsigned long size, float
 
 void CharaPlayMotion::stop(gf::GfObj* obj) {
     if (m_flags & 4) {
-        if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+        if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
             anim->stop();
             anim->setSpeed(1.0f, static_cast<gf::AnimLayer>(0));
         }
@@ -881,7 +881,7 @@ void CharaPlayMotion::term() {
 }
 
 void CharaPlayMotionABC::stopMotion(gf::GfObj* obj) {
-    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         anim->stopMulti();
         anim->setSpeed(1.0f, static_cast<gf::AnimLayer>(0));
     }
@@ -1147,7 +1147,7 @@ void CharaPartUpdater::setExtParam(const char* name, float value) {
 void CharaDysUpdater::update(float) {
     if (m_flags & 1) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
-            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(8)) {
+            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
                 dynamics->m_updater.m_resetRequest = true;
                 dynamics->resetMovement();
             }
@@ -1158,7 +1158,7 @@ void CharaDysUpdater::update(float) {
     }
     if (m_flags & 2) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
-            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(8)) {
+            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
                 dynamics->resetMovement();
             }
         }
@@ -1169,7 +1169,7 @@ void CharaDysUpdater::update(float) {
     gf::GF_OBJ_HANDLE* handle = m_handle;
     float weight = m_blendWeight;
     if (gf::GfObj* obj = gf::GfObjUtil::getObj(handle)) {
-        if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(8)) {
+        if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
             for (unsigned int i = 0; i < dynamics->getSolverCount(); ++i) {
                 dynamics->setSolverBlendWeight(i, weight);
             }
@@ -1218,7 +1218,7 @@ void CharaMount::init() {}
 // undoes the mount: the model leaves its parent and gets its saved transform back
 void CharaMount::term() {
     if (m_model && m_parent) {
-        gf::GfComTransform* transform = gf::GfObjUtil::getObj(m_model->m_handle)->getComponent<gf::GfComTransform>(0);
+        gf::GfComTransform* transform = gf::GfObjUtil::getObj(m_model->m_handle)->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
         m_model->resetMount(m_parent);
         transform->setPosition(m_pos);
         transform->setRotation(m_rot);
@@ -1754,7 +1754,7 @@ void OffscrManager::OnEventProc(event::MSG_TYPE msg) {
 }
 
 void ModelUtil::setupRenderState(gf::GF_OBJ_HANDLE* handle) {
-    gf::GfComModel* model = gf::GfObjUtil::getObj(handle)->getComponent<gf::GfComModel>(1);
+    gf::GfComModel* model = gf::GfObjUtil::getObj(handle)->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL);
     if (model->m_model != nullptr) {
         gf::GfObjAcc acc(handle);
         ml::ScnObjAccResMdlInfo info(model->m_model->getInterface());
@@ -2830,7 +2830,7 @@ int CharaSetIdle::update(const ICmd::Param& param) {
     if (obj != nullptr && param.m_frame <= 0) {
         int id = param.m_param.val(1).getS32();
         const char* stat = reinterpret_cast<const char*>(Bdat::getValCheck(Bdat::getFP("EVT_idletype"), "stat", id, 7));
-        if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+        if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
             anim->setState(stat);
         }
         m_dys->resetDynamics(0);
@@ -3445,9 +3445,9 @@ void CamManager::setFocal(bool focal) {
 
 bool CharaUtil::checkStat(gf::GfObj* obj, const char* stat) {
     const char* name;
-    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         name = anim->getStateName() ? anim->getStateName() : "";
-    } else if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(2)) {
+    } else if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         name = com->getStateName(static_cast<gf::AnimLayer>(0)) ? com->getStateName(static_cast<gf::AnimLayer>(0)) : "";
     } else {
         return false;
@@ -3456,11 +3456,11 @@ bool CharaUtil::checkStat(gf::GfObj* obj, const char* stat) {
 }
 
 bool CharaUtil::checkStat(gf::GfObj* obj, const char* stat, const char* stat2) {
-    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         const char* name = anim->getStateName() ? anim->getStateName() : "";
         return strcmp(name, stat) == 0 || strcmp(name, stat2) == 0;
     }
-    if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(2)) {
+    if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         const char* name = com->getStateName(static_cast<gf::AnimLayer>(0)) ? com->getStateName(static_cast<gf::AnimLayer>(0)) : "";
         return strcmp(name, stat) == 0 || strcmp(name, stat2) == 0;
     }
@@ -3469,9 +3469,9 @@ bool CharaUtil::checkStat(gf::GfObj* obj, const char* stat, const char* stat2) {
 
 bool CharaUtil::checkStatSeries(gf::GfObj* obj, const char* stat) {
     const char* name;
-    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         name = anim->getStateName() ? anim->getStateName() : "";
-    } else if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(2)) {
+    } else if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         name = com->getStateName(static_cast<gf::AnimLayer>(0)) ? com->getStateName(static_cast<gf::AnimLayer>(0)) : "";
     } else {
         return false;
@@ -4131,7 +4131,7 @@ void CharaEffectPlayer::stopAfterImage() {
     if (m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && (m_flags & 8)) {
         gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
         if (obj != nullptr) {
-            if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1)) {
+            if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
                 ml::ScnObjAccResMdlInfo info(model->m_model->getInterface());
                 info.releaseAfterImage();
             }
@@ -4145,8 +4145,8 @@ void CharaEffectPlayer::stopRimBloom() {
         return;
     }
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
-    gf::GfComProperty* property = obj != nullptr ? obj->getComponent<gf::GfComProperty>(5) : nullptr;
-    gf::GfComEffectCaster* caster = obj != nullptr ? obj->getComponent<gf::GfComEffectCaster>(7) : nullptr;
+    gf::GfComProperty* property = obj != nullptr ? obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY) : nullptr;
+    gf::GfComEffectCaster* caster = obj != nullptr ? obj->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER) : nullptr;
     fw::Message msg(0x1000057, 0x80);
     if (property != nullptr && caster != nullptr) {
         gf::GfObj* owner = static_cast<gf::GfObj*>(property->m_owner);
@@ -4164,7 +4164,7 @@ void CharaEffectPlayer::stopVolumeFade(VF_TYPE type) {
     if (m_flags & bit) {
         gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
         if (obj != nullptr) {
-            if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1)) {
+            if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
                 ml::ScnObjAccVolumeFade fade(model->m_model->getInterface());
                 fade.setRatio(0.0f, m_fadeIndices[type]);
             }
@@ -4183,7 +4183,7 @@ void CharaEffectPlayer::updateVolumeFadeAnim(VF_TYPE type, float step) {
         m_flags &= ~(type == 1 ? 0x20 : 0x10);
     }
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
-    gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1);
+    gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL);
     ml::VolumeFadeParams params;
     if (fw::EffectManager::sys()->getVolumeFadeParam(m_fadeIds[type], params)) {
         params.m_color0 = m_fadeColors0[type];
@@ -4214,7 +4214,7 @@ void CharaEffectPlayer::playVolumeFade(VF_TYPE type, int id, const mm::Vec3& col
         mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("volumeFade %s %d", acc.getDebugName(), id);
     }
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
-    gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1);
+    gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL);
     ml::VolumeFadeParams params;
     if (fw::EffectManager::sys()->getVolumeFadeParam(id, params)) {
         mm::clampSelf(value1, 0.0f, 1.0f);
@@ -4263,8 +4263,8 @@ void CharaEffectPlayer::playRimBloom(int type) {
     mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("rimBloom %s %d", acc.getDebugName(), type);
     stopRimBloom();
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
-    gf::GfComProperty* property = obj != nullptr ? obj->getComponent<gf::GfComProperty>(5) : nullptr;
-    gf::GfComEffectCaster* caster = obj != nullptr ? obj->getComponent<gf::GfComEffectCaster>(7) : nullptr;
+    gf::GfComProperty* property = obj != nullptr ? obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY) : nullptr;
+    gf::GfComEffectCaster* caster = obj != nullptr ? obj->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER) : nullptr;
     RimBloomMessage msg;
     msg.m_type = type;
     if (property != nullptr && caster != nullptr) {
@@ -4305,7 +4305,7 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     params.m_params0[2] = param2;
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     if (obj != nullptr) {
-        if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1)) {
+        if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             ml::ScnObjAccResMdlInfo info(model->m_model->getInterface());
             info.createAfterImage(params);
         }
@@ -4466,25 +4466,25 @@ void CharaEvaPlayer::playAction(int action) {
     }
     stopAction();
     if (action <= 0) {
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState("S_idle");
         }
     } else if (action == 1) {
         const char* stat = reinterpret_cast<const char*>(Bdat::getValCheck(Bdat::getFP("EVT_acttype"), "stat1", 1, 7));
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState(stat);
         }
     } else if (action <= 16) {
         const char* stat = reinterpret_cast<const char*>(Bdat::getValCheck(Bdat::getFP("EVT_acttype"), "stat1", action, 7));
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState(stat);
         }
     } else if (action <= 22) {
         const char* stat = reinterpret_cast<const char*>(Bdat::getValCheck(Bdat::getFP("EVT_acttype"), "stat1", action, 7));
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState(stat);
         }
@@ -4529,8 +4529,8 @@ void CharaEvaPlayer::playFoot(bool foot) {
     if (obj == nullptr) {
         return;
     }
-    gf::GfComProperty* property = obj->getComponent<gf::GfComProperty>(5);
-    gf::GfComEffectCaster* caster = obj->getComponent<gf::GfComEffectCaster>(7);
+    gf::GfComProperty* property = obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+    gf::GfComEffectCaster* caster = obj->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
     if (property != nullptr && caster != nullptr) {
         if (foot) {
             FootMessage msg(0);
@@ -4584,17 +4584,17 @@ void CharaEvaPlayer::stopAction() {
         return;
     }
     if (m_action == 1) {
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState("S_idle");
         }
     } else if (m_action <= 16) {
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState("S_idle");
         }
     } else if (m_action <= 22) {
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->setState("S_idle");
         }
@@ -4647,7 +4647,7 @@ int CharaSetPos::update(const ICmd::Param& param) {
     if (obj == nullptr) {
         return false;
     }
-    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(0);
+    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     transform->setPosition(mm::Vec3(param.m_param.val(0).getF32(), param.m_param.val(1).getF32(), param.m_param.val(2).getF32()));
     return true;
 }
@@ -4660,7 +4660,7 @@ int CharaSetRot::update(const ICmd::Param& param) {
     if (obj == nullptr) {
         return false;
     }
-    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(0);
+    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     float x = param.m_param.val(0).getF32();
     float y = param.m_param.val(1).getF32();
     float z = param.m_param.val(2).getF32();
@@ -4682,7 +4682,7 @@ int CharaSetRot::update(const ICmd::Param& param) {
 int CharaStopAction::update(const ICmd::Param&) {
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     if (obj != nullptr) {
-        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2);
+        gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (anim != nullptr) {
             anim->execCmd("C_idle");
             if (strcmp(anim->getStateName() ? anim->getStateName() : "", "S_idle") != 0) {
@@ -4699,10 +4699,10 @@ void ObjectUtil::drawState(const mm::Vec3& pos, float height, gf::GF_OBJ_HANDLE*
         return;
     }
     const char* name = nullptr;
-    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(2)) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         name = anim->getStateName();
     }
-    if (gf::GfComAsm* asmc = obj->getComponent<gf::GfComAsm>(2)) {
+    if (gf::GfComAsm* asmc = obj->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         name = asmc->getStateName(static_cast<gf::AnimLayer>(0));
     }
     if (name == nullptr) {
@@ -12322,8 +12322,8 @@ void Scheduler::func_turn(gf::GfObj* obj) {
 }
 
 float Scheduler::getRotY(gf::GfObj* obj, gf::GfObj* target) {
-    gf::GfComTransform* targetTransform = target->getComponent<gf::GfComTransform>(0);
-    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(0);
+    gf::GfComTransform* targetTransform = target->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const mm::Vec3& pos = transform->getPosition();
     const mm::Vec3& targetPos = targetTransform->getPosition();
     return -atan2f(pos.x - targetPos.x, -(pos.z - targetPos.z));
@@ -12381,7 +12381,7 @@ void Scheduler::func_motion(gf::GfObj* obj) {
 
 void Scheduler::func_motion_loop(gf::GfObj* obj) {
     if (m_flags & 0x80) {
-        gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(2);
+        gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
         int frame = m_frame--;
         if (com != nullptr && frame > 0) {
             bool loop = com->isLoop(static_cast<gf::AnimLayer>(0));

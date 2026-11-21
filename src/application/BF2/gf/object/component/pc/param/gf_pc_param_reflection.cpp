@@ -40,7 +40,7 @@ void AccessPlugin::onDeactivate() {
 void AccessPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&) {
     gf::GF_OBJ_HANDLE* target = StateUtil::getTarget(behavior);
     if (target != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         bool flag = (property->m_stateFlags & 0x80000000) != 0;
         unsigned int bit = (property->m_field.m_statusFlags >> 4) & 1;
         unsigned int index = flag ? (bit | 2) : bit;

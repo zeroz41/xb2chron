@@ -173,7 +173,7 @@ inline int getRaceType(unsigned int race) {
 bool checkSoundTriggerPlayer(GfComSound* sound, const fw::ResSoundTriggerInfo& info) {
     const char* name = info.m_stateName;
     if (strcmp(name, "S_jump_02") == 0 || strcmp(name, "S_jumpdmg") == 0) {
-        GfComProperty* property = sound->m_owner->findComponent<GfComProperty>(5);
+        GfComProperty* property = sound->m_owner->findComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
         const GfEnvProperty* env = property->m_env.get();
         const GfEnvProperty::Ground* ground = env->getGround(0);
         if ((env->m_flags & 1) != 0 && ground != nullptr) {
@@ -353,7 +353,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
             createDriverWeapon(weaponParam);
         }();
         GfObj* obj = GfObjUtil::getObj(handle);
-        if (fw::ComponentObject* com = obj->m_components[2]) {
+        if (fw::ComponentObject* com = obj->m_components[gf::GFCOM_SLOT_ANIM]) {
             if (com->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
                 static_cast<GfComAsm*>(com)->setVariable("V_weaponselect", static_cast<int>(acc.getWeaponType(-1, false)));
             }
@@ -1138,42 +1138,42 @@ void fn_710054056C(GF_OBJ_HANDLE* handle) {
         return;
     }
     GfObjUtil::unmountFromBone(handle);
-    if (obj->m_components[10] != nullptr && obj->m_components[10]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
-        obj->getComponent<GfComSound>(10)->cleanup();
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)->cleanup();
     }
-    if (obj->m_components[7] != nullptr && obj->m_components[7]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
-        obj->getComponent<GfComEffectCaster>(7)->cleanup();
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->cleanup();
     }
-    if (obj->m_components[2] != nullptr && obj->m_components[2]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
-        obj->getComponent<GfComAsm>(2)->cleanup();
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->cleanup();
     }
-    if (obj->m_components[1] != nullptr && obj->m_components[1]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
-        obj->getComponent<GfComModel>(1)->cleanup();
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->cleanup();
     }
-    if (obj->m_components[0] != nullptr && obj->m_components[0]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
-        obj->getComponent<GfComTransform>(0)->cleanup();
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->cleanup();
     }
-    if (obj->m_components[10] != nullptr && obj->m_components[10]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
-        obj->removeComponentLocal(10);
+    if (obj->m_components[gf::GFCOM_SLOT_SOUND] != nullptr && obj->m_components[gf::GFCOM_SLOT_SOUND]->getRTTI()->isKindOf(&GfComSound::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_SOUND);
     }
-    if (obj->m_components[5] != nullptr && obj->m_components[5]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
-        obj->removeComponentLocal(5);
+    if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_PROPERTY);
     }
-    if (obj->m_components[1] != nullptr && obj->m_components[1]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
-        obj->removeComponentLocal(1);
+    if (obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr && obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_MODEL);
     }
-    if (obj->m_components[0] != nullptr && obj->m_components[0]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
-        obj->removeComponentLocal(0);
+    if (obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr && obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_TRANSFORM);
     }
-    if (obj->m_components[2] != nullptr && obj->m_components[2]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
-        obj->removeComponentLocal(2);
+    if (obj->m_components[gf::GFCOM_SLOT_ANIM] != nullptr && obj->m_components[gf::GFCOM_SLOT_ANIM]->getRTTI()->isKindOf(&GfComAsm::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_ANIM);
     }
-    if (obj->m_components[7] != nullptr && obj->m_components[7]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
-        obj->removeComponentLocal(7);
+    if (obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER] != nullptr && obj->m_components[gf::GFCOM_SLOT_EFFECT_CASTER]->getRTTI()->isKindOf(&GfComEffectCaster::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_EFFECT_CASTER);
     }
-    if (obj->m_components[6] != nullptr &&
-        obj->m_components[6]->getRTTI()->isKindOf(&GfComBehaviorWeapon::m_rtti)) {
-        obj->removeComponentLocal(6);
+    if (obj->m_components[gf::GFCOM_SLOT_BEHAVIOR] != nullptr &&
+        obj->m_components[gf::GFCOM_SLOT_BEHAVIOR]->getRTTI()->isKindOf(&GfComBehaviorWeapon::m_rtti)) {
+        obj->removeComponentLocal(gf::GFCOM_SLOT_BEHAVIOR);
     }
 }
 
@@ -1290,7 +1290,7 @@ anm::Skeleton* fn_7100541780(GF_ASSET_HANDLE* asset, GfFileIdx file) {
 void fn_71005418C4(GF_OBJ_HANDLE* handle, GfFileIdx file, GfFileIdx skeletonFile, const char* name, float scale,
                    bool flag) {
     GfObjAcc acc(handle);
-    GfComModel* model = acc.getObj()->getComponent<GfComModel>(1);
+    GfComModel* model = acc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     GfComModel::SetupInfo info;
     info.m_file = file;
     info.m_skeleton = skeletonFile >= 0 ? fn_710054113C(acc.getAssetHandle(), skeletonFile, name) : nullptr;
@@ -1308,7 +1308,7 @@ void fn_71005418C4(GF_OBJ_HANDLE* handle, GfFileIdx file, GfFileIdx skeletonFile
 }
 
 void fn_7100541A00(GfObj* obj, const mm::Vec3& pos, const mm::Vec3& rot) {
-    GfComTransform* transform = obj->getComponent<GfComTransform>(0);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     GfComTransform::SetupInfo info;
     info.frame_max = 1;
     info.childFrame = false;
@@ -1329,7 +1329,7 @@ void fn_7100541A00(GfObj* obj, const mm::Vec3& pos, const mm::Vec3& rot) {
 
 void fn_7100543DC8(GfObj* obj, unsigned int kind, float value) {
     GfObjAcc acc(obj->m_handle);
-    if (GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(7)) {
+    if (GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         GfComEffectCaster::SetupInfo info;
         info.m_asset = acc.getAssetHandle();
         info.pad_10 = caster->getLayer();
@@ -1342,7 +1342,7 @@ void fn_7100543DC8(GfObj* obj, unsigned int kind, float value) {
 
 void fn_7100543E68(GfObj* obj, GfFileIdx file, const char* name, bool high) {
     GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(obj->m_handle);
-    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(8);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
     GfComDynamics::SetupInfo info;
     info.colObj = nullptr;
     info.res = nullptr;

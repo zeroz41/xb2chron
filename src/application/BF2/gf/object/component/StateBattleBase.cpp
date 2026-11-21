@@ -57,7 +57,7 @@ bool StateBattleActionBase::recieveMessage(void* owner, fw::MessageObject*, fw::
     }
     m_owner = owner;
     GfComBehaviorEnemy* behavior = static_cast<GfComBehaviorEnemy*>(owner);
-    GfComPropertyEnemy* property = behavior->m_owner->findComponent<GfComPropertyEnemy>(5);
+    GfComPropertyEnemy* property = behavior->m_owner->findComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
     int index = property->m_battleProperty.m_characterIndex;
     btl::BattleCharacter* chara = btl::CharacterManager::sys()->GetCharacterConst(index);
     chara->AsmCallback(static_cast<MsgObjectNotifyAsmCallback&>(msg));
@@ -67,13 +67,13 @@ bool StateBattleActionBase::recieveMessage(void* owner, fw::MessageObject*, fw::
 
 bool StateBattle::Enter(GfComBehaviorEnemy* behavior, ai::State*) {
     GfComBehaviorEnemy* owner = static_cast<GfComBehaviorEnemy*>(m_owner);
-    GfComPropertyEnemy* enemy = owner->m_owner->findComponent<GfComPropertyEnemy>(5);
+    GfComPropertyEnemy* enemy = owner->m_owner->findComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
     int index = enemy->m_battleProperty.m_characterIndex;
     btl::BattleCharacter* chara = btl::CharacterManager::sys()->GetCharacterConst(index);
     chara->NotifyBattleStart(false);
     chara->SetAction(btl::BattleCharacter::ACTION_ID(2), false, true, 0, 0.0f);
     GfComPropertyEnemy* property =
-        static_cast<GfComBehaviorEnemy*>(m_owner)->m_owner->getComponent<GfComPropertyEnemy>(5);
+        static_cast<GfComBehaviorEnemy*>(m_owner)->m_owner->getComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
     {
         mm::Vec3 pos;
         btl::Misc::GetObjectTransform(chara->GetObject(), pos, btl::Misc::TRANS_TYPE_POS);
@@ -109,7 +109,7 @@ bool StateBattle::Enter(GfComBehaviorEnemy* behavior, ai::State*) {
 
 void StateBattle::Leave(GfComBehaviorEnemy* behavior, ai::State*) {
     GfComBehaviorEnemy* owner = static_cast<GfComBehaviorEnemy*>(m_owner);
-    GfComPropertyEnemy* enemy = owner->m_owner->findComponent<GfComPropertyEnemy>(5);
+    GfComPropertyEnemy* enemy = owner->m_owner->findComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
     int index = enemy->m_battleProperty.m_characterIndex;
     btl::BattleCharacter* chara = btl::CharacterManager::sys()->GetCharacterConst(index);
     chara->NotifyBattleEnd();
@@ -177,7 +177,7 @@ void StateBattle::onStep(void* owner, const void* arg) {
     if (m_entered) {
         m_owner = owner;
         GfComBehaviorEnemy* behavior = static_cast<GfComBehaviorEnemy*>(owner);
-        GfComPropertyEnemy* property = behavior->m_owner->findComponent<GfComPropertyEnemy>(5);
+        GfComPropertyEnemy* property = behavior->m_owner->findComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
         int index = property->m_battleProperty.m_characterIndex;
         btl::BattleCharacter* chara = btl::CharacterManager::sys()->GetCharacterConst(index);
         const fw::UpdateInfo& info = *static_cast<const fw::UpdateInfo*>(arg);

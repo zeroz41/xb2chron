@@ -147,7 +147,7 @@ void GfRelSmnEnemy::validatePopPos() {
     if (obj == nullptr) {
         return;
     }
-    GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6);
+    GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
     if (behavior == nullptr) {
         return;
     }
@@ -284,7 +284,7 @@ bool GfSmnEnemyManager::execAbsSummon(const AbsSmnInfo& info) {
     if (obj == nullptr) {
         return false;
     }
-    GfComTransform* transform = obj->getComponent<GfComTransform>(0);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform == nullptr) {
         return false;
     }
@@ -306,7 +306,7 @@ bool GfSmnEnemyManager::execAbsSummon(const AbsSmnInfo& info) {
         if (enemy == nullptr || GfObjUtil::testInvincible(handle)) {
             continue;
         }
-        GfComBehaviorEnemy* behavior = enemy->getComponent<GfComBehaviorEnemy>(6);
+        GfComBehaviorEnemy* behavior = enemy->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior == nullptr) {
             continue;
         }

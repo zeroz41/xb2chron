@@ -352,7 +352,7 @@ void StateTalk::setCollideNpcMob(GF_OBJ_HANDLE* handle, bool collide) {
     if (obj == nullptr) {
         return;
     }
-    const GfComCollider* collider = obj->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider == nullptr) {
         return;
     }

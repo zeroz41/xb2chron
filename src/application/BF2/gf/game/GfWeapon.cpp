@@ -292,7 +292,7 @@ void GfGameUtil::UiEnemyStatusIconInfo::create(GF_OBJ_HANDLE* handle) {
     GfBdatChrEnArrange* arrange = mm::mtl::PtrSingleton<GfBdatChrEnArrange>::sys();
     GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(handle)->m_setup);
     m_aggressive = static_cast<unsigned char>(arrange->getChrEnArrangeDetects(setup->m_enArrangeId)) != 0;
-    if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6)) {
+    if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR)) {
         m_link = behavior->m_field.pad_37 != 0;
     }
 }
@@ -686,7 +686,7 @@ const char* GfGameUtil::getSalvageDriverModel(unsigned int driver) {
 unsigned int GfGameUtil::getNowHp(GF_OBJ_HANDLE* handle, unsigned int type, unsigned int id) {
     fn_71002DF8B0(handle);
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
-        if (GfComProperty* property = obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfStatusProperty* status = property->m_status.get()) {
                 return status->m_hp;
             }
@@ -739,7 +739,7 @@ void GfGameUtil::fn_71002DF8B0(GF_OBJ_HANDLE*& handle) {
 unsigned int GfGameUtil::getMaxHp(GF_OBJ_HANDLE* handle, unsigned int type, unsigned int id) {
     fn_71002DF8B0(handle);
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
-        if (GfComProperty* property = obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfStatusProperty* status = property->m_status.get()) {
                 return status->m_maxHp;
             }
@@ -1730,7 +1730,7 @@ bool GfGameUtil::isBattleWeapon(GF_OBJ_HANDLE* handle) {
     if (GfObjUtil::getObjType(handle) == 3) {
         GfObjAcc acc(handle);
         if (acc.getDriverId() == 0x11) {
-            if (GfComAsm* comAsm = acc.getObj()->getComponent<GfComAsm>(2)) {
+            if (GfComAsm* comAsm = acc.getObj()->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
                 if (comAsm->getStateName(static_cast<AnimLayer>(0)) != nullptr &&
                     strstr(comAsm->getStateName(static_cast<AnimLayer>(0)), "btstart") != nullptr) {
                     return true;
@@ -1963,15 +1963,15 @@ bool GfGameUtil::execTurnCmd(const ExecTurnCmdInfo& info) {
     if (obj == nullptr) {
         return false;
     }
-    if (GfComBehaviorEvent* behavior = obj->getComponent<GfComBehaviorEvent>(6)) {
+    if (GfComBehaviorEvent* behavior = obj->getComponent<GfComBehaviorEvent>(gf::GFCOM_SLOT_BEHAVIOR)) {
         behavior->execTurnCmd(info.m_rotY, info.m_arg1, info.m_arg2, info.m_arg3);
         return true;
     }
-    if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6)) {
+    if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR)) {
         behavior->execTurnCmd(info.m_rotY, info.m_arg1, info.m_arg2, info.m_arg3);
         return true;
     }
-    if (GfComBehaviorNpc* behavior = obj->getComponent<GfComBehaviorNpc>(6)) {
+    if (GfComBehaviorNpc* behavior = obj->getComponent<GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
         behavior->execTurnCmd(info.m_rotY, info.m_arg1, info.m_arg2, info.m_arg3);
         return true;
     }
@@ -1984,13 +1984,13 @@ bool GfGameUtil::isTurnEnd(GF_OBJ_HANDLE* handle) {
     if (obj == nullptr) {
         return false;
     }
-    if (GfComBehaviorEvent* behavior = obj->getComponent<GfComBehaviorEvent>(6)) {
+    if (GfComBehaviorEvent* behavior = obj->getComponent<GfComBehaviorEvent>(gf::GFCOM_SLOT_BEHAVIOR)) {
         return behavior->m_turnCmd.pad_6c;
     }
-    if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6)) {
+    if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR)) {
         return behavior->m_turnCmd.pad_6c;
     }
-    if (GfComBehaviorNpc* behavior = obj->getComponent<GfComBehaviorNpc>(6)) {
+    if (GfComBehaviorNpc* behavior = obj->getComponent<GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
         return behavior->m_turnCmd.pad_6c;
     }
     return false;

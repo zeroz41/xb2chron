@@ -4,6 +4,7 @@
 #include "mm/mtl/RTTI.h"
 #include "classes/fw/MessageObject.h"
 #include "classes/fw/UpdatableObject.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace fw { class Message; }
 namespace fw { class MessageObject; }
@@ -15,26 +16,6 @@ namespace gf { class MsgDebugActivateObjectWindow; }
 namespace gf { class MsgDebugDeactivateObjectWindow; }
 
 namespace gf {
-// the slots of an object's components (fw::UpdatableObject::m_components) by the component class each holds (the
-// names are not the original's). SW2 has one more kind at 5: the slots from 5 on are one higher there
-// (CharaWalkPos::term reads GfComEvtAnim's at 0x48 and GfComPropertyEvent's at 0x68, AttachUtil::setMount
-// GfComEffectCaster's at 0x78, the gimmicks' GfComBehavior* at 0x70; WriteBackChrCollisionFlag GfComCollider's at 0x58)
-enum GfComSlot : unsigned int {
-    GFCOM_SLOT_TRANSFORM = 0,
-    GFCOM_SLOT_MODEL = 1,
-    GFCOM_SLOT_ANIM = 2,
-    GFCOM_SLOT_IK = 3,
-    GFCOM_SLOT_COLLIDER = 4,
-#ifdef XC2_SW2
-    GFCOM_SLOT_PROPERTY = 6,
-    GFCOM_SLOT_BEHAVIOR = 7,
-    GFCOM_SLOT_EFFECT_CASTER = 8,
-#else
-    GFCOM_SLOT_PROPERTY = 5,
-    GFCOM_SLOT_BEHAVIOR = 6,
-    GFCOM_SLOT_EFFECT_CASTER = 7,
-#endif
-};
 // table 0x7100B69E08; its fw::MessageObject at 0xE0 (that table: getRTTI, the destructors, recieveMessage)
 class GfObj : public ::fw::UpdatableObject, public ::fw::MessageObject {
 public:

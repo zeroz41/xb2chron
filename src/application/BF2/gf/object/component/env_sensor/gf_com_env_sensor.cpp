@@ -45,7 +45,7 @@ GfComEnvSensor::~GfComEnvSensor() {}
 
 void GfComEnvSensor::flushRoot() {
     resolveTransform();
-    flushEnv(m_owner->findComponent<GfComTransform>(0)->m_frame->m_worldTransform);
+    flushEnv(m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->m_frame->m_worldTransform);
 }
 
 void GfComEnvSensor::cleanup() {
@@ -91,10 +91,10 @@ void GfComEnvSensor::setEnableSensor(bool enable) {
 
 void GfComEnvSensor::flushEnv(const fw::Transform& transform) {
     m_sensor.check(transform, m_param);
-    if (GfComProperty* property = m_owner->getComponent<GfComProperty>(5)) {
+    if (GfComProperty* property = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
         if (GfEnvProperty* env = property->m_env.get()) {
             bool onGround = true;
-            if (GfComCollider* collider = m_owner->getComponent<GfComCollider>(4)) {
+            if (GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)) {
                 if (fw::ColiObject* object = collider->getColiObject(0)) {
                     onGround = object->testAttribute(fw::ColiAtrr(0));
                 }
@@ -108,7 +108,7 @@ void GfComEnvSensor::flushEnv(const fw::Transform& transform) {
 }
 
 void GfComEnvSensor::resolveTransform() {
-    GfComTransform* transform = m_owner->findComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform->m_frame->m_parent != nullptr) {
         transform->m_frame->getLocalTransformForWrite();
     }
@@ -119,12 +119,12 @@ void GfComEnvSensor::flushRootAfterMovement() {
     if (m_rootBone == 0xFFFF) {
         return;
     }
-    anm::Pose* pose = m_owner->findComponent<GfComModel>(1)->m_pose;
+    anm::Pose* pose = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->m_pose;
     if (pose == nullptr) {
         return;
     }
-    fw::ReferenceFrame* frame = m_owner->findComponent<GfComTransform>(0)->m_frame.operator->();
-    GfComProperty* property = m_owner->getComponent<GfComProperty>(5);
+    fw::ReferenceFrame* frame = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->m_frame.operator->();
+    GfComProperty* property = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
     if (property == nullptr) {
         return;
     }

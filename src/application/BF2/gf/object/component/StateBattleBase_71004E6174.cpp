@@ -17,6 +17,7 @@
 #include "fw/Message.h"
 #include "fw/UpdateInfo.h"
 #include "mm/Vec3.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 namespace pc {
@@ -48,14 +49,14 @@ void StateBattleBase::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& in
 }
 
 btl::BattleCharacter* StateBattleBase::GetBattleCharacter() {
-    GfComPropertyPc* property = m_owner->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     int index = property->m_battle.m_registerId;
     return btl::CharacterManager::sys()->GetCharacterConst(index);
 }
 
 void StateBattleBase::ChangeState(STATE_ID state, int arg) {
     if (m_stateID != static_cast<unsigned int>(state)) {
-        GfComPropertyPc* property = m_owner->m_owner->findComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = m_owner->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         property->m_battle.m_actionParam = arg;
         requestState(state);
         m_stateChangeRequested = true;
@@ -63,11 +64,11 @@ void StateBattleBase::ChangeState(STATE_ID state, int arg) {
 }
 
 GfComPropertyPc* StateBattleBase::GetProperty() {
-    return m_owner->m_owner->getComponent<GfComPropertyPc>(5);
+    return m_owner->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
 }
 
 const GfPropertyBattle* StateBattleBase::GetBattlePropertyConst() const {
-    return &m_owner->m_owner->getComponent<GfComPropertyPc>(5)->m_battle;
+    return &m_owner->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_battle;
 }
 
 bool StateBattleBase::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {

@@ -1713,7 +1713,7 @@ bool GfPlayComFieldTbox::isOpenFinish() const {
     if (obj == nullptr) {
         return true;
     }
-    GfComAsm* com = obj->getComponent<GfComAsm>(2);
+    GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     return strcmp(com->getStateName(AnimLayer(0)), "S_idle") == 0;
 }
 

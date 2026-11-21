@@ -47,7 +47,7 @@ void LookAxisPlugin::setYaw(float yaw) {
         mm::Quat rotation(0.0f, s, 0.0f, c);
         front = rotation.rotate(front);
     }
-    if (GfComIK* ik = m_behavior->m_owner->getComponent<GfComIK>(3)) {
+    if (GfComIK* ik = m_behavior->m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
         if (fw::LookIkSolver* look = ik->getSolver<fw::LookIkSolver>(3)) {
             look->setFrontMS(front);
         } else if (fw::LookAtIkSolver* lookAt = ik->getSolver<fw::LookAtIkSolver>(5)) {

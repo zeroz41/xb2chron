@@ -162,7 +162,7 @@ void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
 }
 
 void StateFieldWalk::pollToShiftLandingSeq(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
-    if (owner.m_owner->getComponent<GfComAsm>(2) == nullptr || !owner.isFly()) {
+    if (owner.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM) == nullptr || !owner.isFly()) {
         return;
     }
     gmk::GmkRouteNavi* navi = owner.m_field.getGmkRouteNavi();
@@ -243,7 +243,7 @@ void StateFieldWalk::seqWaitSyncLoco(GfComBehaviorEnemy& owner, const fw::Update
     owner.extractLoco();
     GfObjAcc acc(static_cast<GfObj*>(owner.m_owner)->m_handle);
     if (GfObj* obj = acc.getObj()) {
-        if (GfComAsm* com = obj->getComponent<GfComAsm>(2)) {
+        if (GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             const char* name = com->getStateName(static_cast<AnimLayer>(0));
             if (name == nullptr || strcmp(name, "S_idle") != 0) {
                 return;
@@ -272,7 +272,7 @@ void StateFieldWalk::seqWaitTakeOffEnd(GfComBehaviorEnemy& owner, const fw::Upda
         return;
     }
     fw::UpdatableObject* obj = owner.m_owner;
-    GfComAsm* com = obj->getComponent<GfComAsm>(2);
+    GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const char* name = com->getStateName(static_cast<AnimLayer>(0));
     if (name != nullptr && strcmp("S_specialA_02", name) != 0) {
         gmk::GmkRouteNavi* navi = owner.m_field.getGmkRouteNavi();
@@ -292,7 +292,7 @@ void StateFieldWalk::seqWaitTakeOffEnd(GfComBehaviorEnemy& owner, const fw::Upda
         }
     }
     // the take-off motion still plays: the enemy moves by its locomotion
-    GfComTransform* transform = obj->getComponent<GfComTransform>(0);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const anm::QsTransform* loco = com->getLocomotion();
     float speed = com->getSpeed(static_cast<AnimLayer>(0));
     mm::Vec3 move = speed * transform->getRotation().rotate(mm::Vec3(loco->m_translation.x, loco->m_translation.y, loco->m_translation.z));

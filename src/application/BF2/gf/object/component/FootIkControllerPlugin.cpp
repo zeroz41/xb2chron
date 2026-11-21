@@ -6,6 +6,7 @@
 #include "classes/gf/FootIkControllerPlugin.h"
 #include "classes/fw/UpdatableObject.h"
 #include "classes/gf/GfComBehavior.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -15,7 +16,7 @@ FootIkControllerPlugin::FootIkControllerPlugin()
 
 bool FootIkControllerPlugin::setup(gf::GfComBehavior& behavior) {
     m_behavior = &behavior;
-    if (GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(3)) {
+    if (GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
         fw::PlacementGroundSolver* placement = ik->getSolver<fw::PlacementGroundSolver>(2);
         if (ik->getSolver<fw::SlopeGroundSolver>(0) != nullptr) {
             m_mode = MODE_SLOPE;
@@ -35,7 +36,7 @@ bool FootIkControllerPlugin::setup(gf::GfComBehavior& behavior) {
 
 // 1.0.0 has it out of line; 3.0.1 keeps no copy (inline)
 inline unsigned long FootIkControllerPlugin::getASMStateAttribute(gf::GfComBehavior& behavior) const {
-    GfComAsm* asmCom = behavior.m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = behavior.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return 0;
     }
@@ -46,7 +47,7 @@ void FootIkControllerPlugin::setGroundPlacement(bool enable) {
     if (m_behavior == nullptr) {
         return;
     }
-    if (GfComIK* ik = m_behavior->m_owner->getComponent<GfComIK>(3)) {
+    if (GfComIK* ik = m_behavior->m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
         switch (m_mode) {
         case MODE_PLACEMENT:
             if (fw::PlacementGroundSolver* solver = ik->getSolver<fw::PlacementGroundSolver>(2)) {
@@ -88,7 +89,7 @@ void FootIkControllerPlugin::update(gf::GfComBehavior& behavior, const fw::Updat
         bool enable = m_enableDownIK || (attribute & 8) != 0;
         down = mode && enable;
     }
-    if (GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(3)) {
+    if (GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
         if (fw::PlacementGroundSolver* solver = ik->getSolver<fw::PlacementGroundSolver>(2)) {
             solver->m_enableDown = down;
         }
@@ -97,7 +98,7 @@ void FootIkControllerPlugin::update(gf::GfComBehavior& behavior, const fw::Updat
         }
     }
     if (m_mode == MODE_TWO_CHARA) {
-        if (GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::TwoCharaGroundSolver* solver = ik->getSolver<fw::TwoCharaGroundSolver>(2)) {
                 if ((attribute & 2) != 0 || m_syncDown) {
                     solver->m_syncDown = 1;

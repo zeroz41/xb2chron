@@ -152,7 +152,7 @@ void CharacterParameter::SetHP(unsigned int hp) {
     if (obj == nullptr) {
         return;
     }
-    gf::GfComProperty* property = obj->getComponent<gf::GfComProperty>(5);
+    gf::GfComProperty* property = obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
     if (property == nullptr) {
         return;
     }

@@ -132,7 +132,7 @@ bool isPartyMemberGetFieldDamage(unsigned int index) {
     if (obj == nullptr) {
         return false;
     }
-    if (GfComPropertyPc* property = obj->getComponent<GfComPropertyPc>(5)) {
+    if (GfComPropertyPc* property = obj->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
         if (const GfEnvProperty* env = property->m_env.get()) {
             if ((env->m_flags & 1) != 0 && env->m_water.m_damageId != fw::COLI_INVALID_DAMAGE_ID) {
                 return true;
@@ -1577,11 +1577,11 @@ static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
     if (priority < 0) {
         return;
     }
-    GfComAsm* com = obj->getComponent<GfComAsm>(2);
+    GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (com == nullptr) {
         return;
     }
-    GfComCollider* collider = obj->getComponent<GfComCollider>(4);
+    GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider == nullptr) {
         return;
     }

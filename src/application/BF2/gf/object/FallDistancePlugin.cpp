@@ -5,6 +5,7 @@
 #include "classes/gf/GfComPropertyPc.h"
 #include "classes/gf/pc/FallDistancePlugin.h"
 #include "mm/Vec3.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf { namespace pc {
 
@@ -13,7 +14,7 @@ FallDistancePlugin::FallDistancePlugin() : m_property(nullptr), m_maxHeight(0.0f
 FallDistancePlugin::~FallDistancePlugin() {}
 
 bool FallDistancePlugin::setup(gf::GfComBehaviorPc& behavior) {
-    m_property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    m_property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     return true;
 }
 

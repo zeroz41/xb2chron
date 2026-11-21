@@ -46,7 +46,7 @@ static StateFieldIdle::StateName s_idleTimeColumns[5] = {
 
 void StateFieldIdle::enter(GfComBehaviorEnemy* owner, ai::State* prev) {
     owner->m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(1), *owner);
-    GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom != nullptr) {
         asmCom->execCmd("C_walkend", AnimLayer(0));
     }
@@ -125,7 +125,7 @@ void StateFieldIdle::seqOthersIdle(GfComBehaviorEnemy& owner, const fw::UpdateIn
 }
 
 void StateFieldIdle::leave(GfComBehaviorEnemy* owner, ai::State* next) {
-    GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }
@@ -146,7 +146,7 @@ void StateFieldIdle::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         return;
     }
     if (m_execCmd.m_executed && pad_5c < 0.0f) {
-        if (GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(2)) {
+        if (GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             if (const char* name = asmCom->getStateName(AnimLayer(0))) {
                 asmCom->getPlaybackTime(name, &pad_5c);
             }
@@ -178,7 +178,7 @@ void StateFieldSpawn::leave(GfComBehaviorEnemy* owner, ai::State*) { owner->crea
 
 void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
     bool isIdle = true;
-    if (GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         if (const char* name = asmCom->getStateName(AnimLayer(0))) {
             isIdle = strcmp(name, "S_idle") == 0;
         }
@@ -189,7 +189,7 @@ void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
         const char* name;
         float time;
         if (!isIdle) {
-            GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(2);
+            GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
             if (asmCom == nullptr) {
                 return;
             }

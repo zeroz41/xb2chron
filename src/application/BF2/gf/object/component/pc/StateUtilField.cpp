@@ -36,7 +36,7 @@
 namespace gf { namespace pc {
 
 void StateUtilField::notifySkillAct(gf::GfComBehaviorPc& behavior, bool act) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property == nullptr) {
         return;
     }
@@ -98,7 +98,7 @@ void StateUtilField::setAccessFlag(gf::GfComBehaviorPc& behavior, bool flag) {
 }
 
 void StateUtilField::setLookAtFlag(gf::GfComBehaviorPc& behavior, bool flag) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (flag) {
         property->m_field.m_statusFlags |= 0x2;
     } else {
@@ -189,7 +189,7 @@ bool StateUtilField::isInputInverseDir(gf::GfComPropertyPc& property) {
 }
 
 float StateUtilField::setAsmSpeedMove(gf::GfComPropertyPc& property) {
-    GfComAsm* comAsm = property.m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = property.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     float speed = property.m_velocity.length();
     if (property.m_setupKind & 1) {
         float effect = MoveUtilField::getSpeedEffect(property) + 1.0f;
@@ -217,7 +217,7 @@ bool StateUtilField::ignoreOnGroundJump(gf::GfComPropertyPc& property, float tim
 }
 
 void StateUtilField::notifyTurn(gf::GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_setupKind == 0) {
         GfGamePlayerFormation::sys()->m_flip ^= 1;
     }
@@ -232,7 +232,7 @@ void StateUtilField::setIdleStatus(gf::GfComPropertyPc& property, bool idle) {
 }
 
 void StateUtilField::setAirStatus(gf::GfComBehaviorPc& behavior, bool air) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (air) {
         property->m_field.m_statusFlags |= 0x200;
     } else {
@@ -241,7 +241,7 @@ void StateUtilField::setAirStatus(gf::GfComBehaviorPc& behavior, bool air) {
 }
 
 void StateUtilField::setSpecialActStatus(gf::GfComBehaviorPc& behavior, bool status) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (status) {
         property->m_field.m_statusFlags |= 0x400;
     } else {
@@ -250,7 +250,7 @@ void StateUtilField::setSpecialActStatus(gf::GfComBehaviorPc& behavior, bool sta
 }
 
 bool StateUtilField::isStartSlidePosuture(gf::GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfComPropertyPc::SlideParam* param = property->getParamAdapter(4).get<GfComPropertyPc::SlideParam>();
     if (StateUtil::isOnSlideGround(behavior)) {
         if (property->pad_f0 >= param->m_startSlideValue) {
@@ -266,7 +266,7 @@ bool StateUtilField::isStartSlidePosuture(gf::GfComBehaviorPc& behavior) {
 }
 
 bool StateUtilField::isEndSlipPosuture(gf::GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfComPropertyPc::SlideParam* param = property->getParamAdapter(4).get<GfComPropertyPc::SlideParam>();
     if (isSlideSlope(*property)) {
         return false;
@@ -293,7 +293,7 @@ bool StateUtilField::isSlideSlope(gf::GfComPropertyPc& property) {
 }
 
 void StateUtilField::onLandSliding(gf::GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfComPropertyPc::SlideParam* param = property->getParam<GfComPropertyPc::SlideParam>(4);
     float speed = property->m_moveSpeed;
     property->m_moveSpeed = speed < param->m_landSpeed ? speed : param->m_landSpeed;
@@ -302,7 +302,7 @@ void StateUtilField::onLandSliding(gf::GfComBehaviorPc& behavior) {
 
 bool StateUtilField::isBigLandDistance(gf::GfComBehaviorPc& behavior) {
     if (FallDistancePlugin* plugin = behavior.getPlugin<FallDistancePlugin>(17)) {
-        GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         const GfComPropertyPc::GravityParam* param = property->getParamAdapter(1).get<GfComPropertyPc::GravityParam>();
         return plugin->calcDistance(property->m_pos) + 0.01f >= param->m_bigLandDistance;
     }
@@ -323,7 +323,7 @@ void StateUtilField::setEnableWaterIn(gf::GfComBehaviorPc& behavior, bool enable
 }
 
 bool StateUtilField::isBigSplashFallSpeed(gf::GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfComPropertyPc::GravityParam* param =
         property->getParamAdapter(1).get<GfComPropertyPc::GravityParam>();
     float speed = property->getLocomotion()->m_translation.y + property->m_moveSpeed * property->pad_d0.y;
@@ -352,14 +352,14 @@ bool StateUtilField::isInterruptionWater(gf::GfComPropertyPc& property) {
 }
 
 float StateUtilField::getChildFrameHeight(gf::GfComponent& component) {
-    GfComTransform* transform = component.m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = component.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     fw::ReferenceFrame* frame = transform->m_childFrame.operator->();
     frame->syncLocalTransform();
     return frame->m_localTransform.position.y;
 }
 
 void StateUtilField::setChildFrameHeight(gf::GfComponent& component, float height) {
-    GfComTransform* transform = component.m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = component.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     transform->m_childFrame->getLocalTransformForWrite().position.y = height;
 }
 
@@ -377,7 +377,7 @@ void StateUtilField::setAsmSpeedSwim(gf::GfComPropertyPc& property) {
     rate = mm::clamp(rate, 0.0f, 1.0f);
     const GfPropertyField::WaterParam* water = property.m_field.getParam<GfPropertyField::WaterParam>(9);
     rate = rate + (1.0f - rate) * water->m_swimMinAnimSpeed;
-    property.m_owner->getComponent<GfComAsm>(2)->setSpeed(rate, AnimLayer(0));
+    property.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->setSpeed(rate, AnimLayer(0));
 }
 
 bool StateUtilField::isSwimFromAir(gf::GfComPropertyPc& property) {
@@ -461,7 +461,7 @@ ASM_CMD_ID_FIELD StateUtilField::getAsmID(GfPropertyField::WALL_MOVE_MODE mode) 
 bool StateUtilField::isWallFall(gf::GfComPropertyPc& property) {
     // the sensor is fetched but not read (the call stays in the original)
     const EnviromentSensor* sensor = property.getEnvSensor();
-    GfComBehaviorPc* behavior = property.m_owner->getComponent<GfComBehaviorPc>(6);
+    GfComBehaviorPc* behavior = property.m_owner->getComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR);
     return (StateUtil::getClimbWallInfo(*behavior) == nullptr) | property.m_inputFlags[3];
 }
 
@@ -574,7 +574,7 @@ void StateUtilField::resetCameraForWall(gf::GfComBehaviorPc& behavior, Timing ti
     // unnamed, lbl_71009C5A44)
     static const ResetCameraWallTiming TIMINGS[] = {
         ResetCameraWallTiming(0), ResetCameraWallTiming(1), ResetCameraWallTiming(2)};
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_stateFlags & 0x400) {
         GfGamePlayerCamera::resetCameraClimb(TIMINGS[timing]);
     }
@@ -606,7 +606,7 @@ bool StateUtilField::isFallFromSlideState(gf::GfComPropertyPc& property) {
 }
 
 void StateUtilField::setAsmSpeedSlideBrake(gf::GfComPropertyPc& property) {
-    GfComAsm* comAsm = property.m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = property.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     comAsm->setVariable("V_speed", property.m_moveSpeed * 60.0f * 60.0f / 1000.0f);
 }
 

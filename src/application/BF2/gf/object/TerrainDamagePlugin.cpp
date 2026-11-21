@@ -37,7 +37,7 @@ void TerrainDamagePlugin::update(gf::GfComBehaviorPc& behavior, const fw::Update
     if (ground != nullptr && water != nullptr) {
         const GfFieldDmgManager::BdatInfo* damage = GfFieldDmgManager::get()->findBdatInfo(water->m_damageId);
         if (damage != nullptr) {
-            GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+            GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
             float depth = m_inDamageArea ? 3.0f : 0.0f;
             if (property->m_pos.y - water->m_height <= depth) {
                 if (!m_inDamageArea) {

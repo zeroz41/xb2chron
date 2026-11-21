@@ -18,6 +18,7 @@
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfComWind.h"
 #include "fw/Message.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -38,7 +39,7 @@ void GfComDynamics::setup(const SetupInfo& info) {
     if (info.res == nullptr) {
         return;
     }
-    GfComModel* model = m_owner->getComponent<GfComModel>(1);
+    GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     if (model == nullptr) {
         return;
     }
@@ -56,7 +57,7 @@ void GfComDynamics::setup(const SetupInfo& info) {
 
     if (info.force) {
         m_force = info.force;
-    } else if (GfComWind* wind = m_owner->getComponent<GfComWind>(9)) {
+    } else if (GfComWind* wind = m_owner->getComponent<GfComWind>(gf::GFCOM_SLOT_WIND)) {
         m_force = fw::WindForceCalculator::create().get();
         fw::WindProbe* probe = wind->m_probe;
         fw::ForceCalculator* force = m_force.operator->();
@@ -90,7 +91,7 @@ void GfComDynamics::setup(const SetupInfo& info) {
 }
 
 void GfComDynamics::applyAttribute() {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }

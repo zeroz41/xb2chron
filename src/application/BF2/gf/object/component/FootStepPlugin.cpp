@@ -26,10 +26,10 @@ void FootStepPlugin::setAnkleHeight(gf::GfComBehavior& behavior) {
         mm::mtl::IntrusivePtr<fw::ParamList> list = fw::ParamManager::get()->m_paramLists[24];
         param = list->getAdapter(0).get<Param>();
     }
-    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(7)) {
+    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         caster->m_waterDepthLimit = param->pad_4 * 0.01f;
     }
-    if (GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(10)) {
+    if (GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)) {
         const char* variable = SND_VAR_WATER_THRESOULD_NAME;
         int threshold = param->pad_4;
         sound->m_variables.setVariable(variable, threshold);
@@ -55,11 +55,11 @@ void FootStepPlugin::update(gf::GfComBehavior& behavior, fw::UpdateInfo const&) 
     owner->sendMessage(owner, msg);  // asks itself
     msg.m_velocity.y = 0.0f;
     m_running = msg.m_velocity.length() >= runSpeed;
-    if (GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(10)) {
+    if (GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)) {
         const char* variable = getSoundVariableName(SoundVariable(4));  // move_status
         sound->m_variables.setVariable(variable, m_running);
     }
-    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(7)) {
+    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         caster->m_running = m_running;
     }
 }
@@ -103,7 +103,7 @@ void FootStepPlugin::notifyStep(gf::GfComBehavior& behavior, const char* name) {
         return;
     }
     GfEnvProperty::GROUND_INDEX ground = getFootGroundIndex(name);
-    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(7)) {
+    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         MsgFxFootPrint msg(ground);
         msg.m_alternate = m_running;
         GfObj* owner = static_cast<GfObj*>(behavior.m_owner);
@@ -169,7 +169,7 @@ void FootStepPlugin::playSe(gf::GfComBehavior& behavior, GfEnvProperty::GROUND_I
         return;
     }
     unsigned int kind = setup->getFootStep();
-    GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(10);
+    GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
     mm::mtl::FixStr<64> str;
     // the left feet are the odd grounds 1, 3 and 5 (getFootGroundIndex)
     auto isLeft = [ground]() { unsigned int foot = ground - 1; return foot < 5 && foot % 2 == 0; };

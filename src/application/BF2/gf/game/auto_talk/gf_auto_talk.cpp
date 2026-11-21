@@ -151,7 +151,7 @@ bool GfAutoTalk::canDispText() const {
         return false;
     }
     if (GfGameManager::isGameTypeIra()) {
-        GfComBehaviorMob* behavior = obj->getComponent<GfComBehaviorMob>(6);
+        GfComBehaviorMob* behavior = obj->getComponent<GfComBehaviorMob>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && !behavior->pad_53d9) {
             return false;
         }

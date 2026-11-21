@@ -12,6 +12,7 @@
 #include "classes/gf/GfComBehaviorUI.h"
 #include "classes/fw/UpdatableObject.h"
 #include "string.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -140,7 +141,7 @@ GfComBehaviorUI::GfComBehaviorUI() {}
 GfComBehaviorUI::~GfComBehaviorUI() {}
 
 void GfComBehaviorUI::setup(const SetupInfo& info) {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom != nullptr) {
         asmCom->m_callbacks[0].name = "system";
         asmCom->m_callbacks[0].delegate.set(static_cast<GfComBehavior*>(this), &GfComBehavior::callbackAnim);
@@ -158,7 +159,7 @@ void GfComBehaviorUI::cleanup() {
 }
 
 void GfComBehaviorUI::update(const fw::UpdateInfo& info) {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     EyeBlinkPlugin* eyeBlink = getPlugin<EyeBlinkPlugin>(1);
     if (asmCom != nullptr && eyeBlink != nullptr) {
         const char* state = asmCom->getStateName(AnimLayer(0));

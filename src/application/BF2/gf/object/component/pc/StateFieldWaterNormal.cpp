@@ -181,7 +181,7 @@ void StateFieldWaterNormal::enter(GfComBehaviorPc* behavior, ai::State*) {
     if (AccessPlugin* plugin = behavior->getPlugin<AccessPlugin>(4)) {
         plugin->m_accessKinds = 0x10;
     }
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_moveVec2.x = 0.0f;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.x = 0.0f;
 }
 
 void StateFieldWaterNormal::leave(GfComBehaviorPc* behavior, ai::State* next) {
@@ -194,7 +194,7 @@ void StateFieldWaterNormal::leave(GfComBehaviorPc* behavior, ai::State* next) {
 }
 
 void StateFieldWaterNormal::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfObj* target = StateUtilField::getAccessTarget(*behavior);
     if (target != nullptr && property->m_inputFlags[0]) {
         MsgPcFieldGetAccessType msg;
@@ -207,7 +207,7 @@ void StateFieldWaterNormal::update(GfComBehaviorPc* behavior, const fw::UpdateIn
 
 void StateFieldWaterNormal::onDead(GfComBehaviorPc* behavior, MsgObjectNotifyDead& msg) {
     StateUtil::notifyDead(*behavior, msg, true);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     comAsm->execCmd("C_waterdead", static_cast<AnimLayer>(0));
     requestState(0x23);
 }
@@ -233,7 +233,7 @@ bool StateFieldWaterNormal::recieveMessage(void* owner, fw::MessageObject* sende
 
 void StateFieldWaterNormal::procMsgPcFieldWaterWarp(GfComBehaviorPc* behavior, fw::MessageObject*,
                                                     MsgPcFieldWaterWarp& msg) {
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     MsgPcGetState getState;
     behavior->recieveMessage(static_cast<GfObj*>(behavior->m_owner), getState);
     if (getState.m_state == 0x14 && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_WATERHOLE_00)) {
@@ -244,7 +244,7 @@ void StateFieldWaterNormal::procMsgPcFieldWaterWarp(GfComBehaviorPc* behavior, f
 
 void StateFieldWaterNormal::procMsgPcFieldWaterWarpBuddy(GfComBehaviorPc* behavior, fw::MessageObject*,
                                                          MsgPcFieldWaterWarpBuddy& msg) {
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     msg.m_accepted = true;
     requestState(0x20);
 }
@@ -269,14 +269,14 @@ void StateFieldWaterNormal::procMsgPcFieldRelaySurvive(GfComBehaviorPc* behavior
 // StateFieldWaterDive
 
 void StateFieldWaterDive::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_moveVec2.y = 0.0f;
     StateUtilField::setWaterDiveMove(*property, true);
     StateUtil::setFallDamageDisable(*behavior, true);
 }
 
 void StateFieldWaterDive::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (next == nullptr || next->m_stateID != 0x23) {
         StateUtilField::setWaterDiveMove(*property, false);
         property->m_moveVec2.x = 0.0f;
@@ -288,7 +288,7 @@ void StateFieldWaterDive::update(GfComBehaviorPc*, const fw::UpdateInfo&) {}
 
 void StateFieldWaterDive::onDead(GfComBehaviorPc* behavior, MsgObjectNotifyDead& msg) {
     StateUtil::notifyDead(*behavior, msg, true);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     comAsm->execCmd("C_waterdead", static_cast<AnimLayer>(0));
     requestState(0x23);
 }
@@ -332,8 +332,8 @@ void StateFieldWaterPrepareWarp::enter(GfComBehaviorPc* behavior, ai::State*) {
     }
     StateUtilField::setAccessFlag(*behavior, false);
     StateUtilField::setSpecialActStatus(*behavior, true);
-    StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(2), ASM_CMD_ID_FIELD_SWIM_01);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM), ASM_CMD_ID_FIELD_SWIM_01);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.x = 0.0f;
     property->m_moveVec2.y = 0.0f;
@@ -341,10 +341,10 @@ void StateFieldWaterPrepareWarp::enter(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWaterPrepareWarp::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (m_warpNotified) {
         if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_WATERHOLE_00)) {
-            GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+            GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
             MsgPcFieldNotifyWaterWarp msg(property->m_field.getWarpInfo());
             StateUtil::broadcastMainChar(*behavior, msg);
             requestState(0x1E);
@@ -365,7 +365,7 @@ bool StateFieldWaterPrepareWarp::recieveMessage(void* owner, fw::MessageObject* 
 
 void StateFieldWaterPrepareWarp::procMsgPcFieldNotifyWarp(GfComBehaviorPc* behavior, fw::MessageObject* sender,
                                                           MsgPcFieldNotifyWarp& msg) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_field.setWarpInfo(&msg);
     if (sender != nullptr) {
         GfObj* obj = sender->getRTTI()->isKindOf(&GfObj::m_rtti) ? static_cast<GfObj*>(sender) : nullptr;
@@ -379,15 +379,15 @@ void StateFieldWaterPrepareWarp::procMsgPcFieldNotifyWarp(GfComBehaviorPc* behav
 // StateFieldWaterDead
 
 void StateFieldWaterDead::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.y = 0.0f;
 }
 
 void StateFieldWaterDead::onAlive(GfComBehaviorPc* behavior, MsgObjectNotifyHealHp& msg) {
     StateUtil::notifyRevival(*behavior, msg);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_WATERIDLE)) {
         requestState(0x14);
     }
@@ -430,7 +430,7 @@ void StateFieldWater::enter(GfComBehaviorPc* behavior, ai::State*) {
     StateUtilField::setWaterMode(*behavior, true);
     StateUtil::setEnableLookIK(*behavior, false);
     StateUtilField::setLookAtFlag(*behavior, false);
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_moveSpeed = 0.0f;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveSpeed = 0.0f;
 }
 
 void StateFieldWater::leave(GfComBehaviorPc* behavior, ai::State*) {
@@ -440,9 +440,9 @@ void StateFieldWater::leave(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWater::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_waterDepth <= property->m_waterLeaveDepth || StateUtilField::isInterruptionWater(*property)) {
-        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
         if (property->existInputXY()) {
             if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_MOVE)) {
                 requestState(7);
@@ -454,20 +454,20 @@ void StateFieldWater::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
 }
 
 void StateFieldWaterIdle::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.y = 0.0f;
     StateUtilField::setIdleStatus(*property, true);
 }
 
 void StateFieldWaterIdle::leave(GfComBehaviorPc* behavior, ai::State*) {
-    StateUtilField::setIdleStatus(*behavior->m_owner->getComponent<GfComPropertyPc>(5), false);
+    StateUtilField::setIdleStatus(*behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY), false);
 }
 
 void StateFieldWaterIdle::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->existInputXY()) {
-        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
         if (StateUtilField::isInputInverseDir(*property)) {
             requestState(0x15);
         } else if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_SWIM_00)) {
@@ -481,7 +481,7 @@ void StateFieldWaterSwim::leave(GfComBehaviorPc*, ai::State*) {}
 void StateFieldWaterBrake::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterSink::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     m_time = 0.0f;
 }
@@ -489,7 +489,7 @@ void StateFieldWaterSink::enter(GfComBehaviorPc* behavior, ai::State*) {
 void StateFieldWaterSink::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterRise::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_moveVec2.x = 0.0f;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.x = 0.0f;
 }
 
 void StateFieldWaterRise::leave(GfComBehaviorPc*, ai::State*) {}
@@ -501,13 +501,13 @@ void StateFieldWaterSwimSink::enter(GfComBehaviorPc*, ai::State*) {
 void StateFieldWaterSwimSink::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterSwimRise::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_moveVec2.x = 0.0f;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.x = 0.0f;
 }
 
 void StateFieldWaterSwimRise::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterIdleTurn::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.y = 0.0f;
     m_dir = property->m_inputDir.y * property->m_groundFrontDir + property->m_inputDir.x * property->m_stickSideDir;
@@ -528,15 +528,15 @@ void StateFieldWaterIdleTurn::enter(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWaterIdleTurn::leave(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.y = 0.0f;
 }
 
 void StateFieldWaterIdleTurn::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (StateUtilField::isTurnEndRangeCacheInput(*property, m_dir)) {
-        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
         if (!property->existInputXY()) {
             requestState(0x14);
             return;
@@ -554,12 +554,12 @@ void StateFieldWaterWarpDive::leave(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWaterSwim::enter(GfComBehaviorPc* behavior, ai::State*) {
-    MoveUtilField::enterMoveSwim(*behavior->m_owner->getComponent<GfComPropertyPc>(5));
+    MoveUtilField::enterMoveSwim(*behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY));
 }
 
 void StateFieldWaterSwim::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (StateUtilField::isTurnRange(*property, m_inputQueue) &&
         StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_SWIM_01)) {
         requestState(0x15);
@@ -572,13 +572,13 @@ void StateFieldWaterSwim::update(GfComBehaviorPc* behavior, const fw::UpdateInfo
 }
 
 void StateFieldWaterBrake::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_moveVec2.y = 0.0f;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.y = 0.0f;
     m_slowCmdRun = false;
 }
 
 void StateFieldWaterBrake::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (property->existInputXY()) {
         if (StateUtilField::isInputInverseDir(*property)) {
             StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_SWIM_01);
@@ -604,7 +604,7 @@ void StateFieldWaterBrake::update(GfComBehaviorPc* behavior, const fw::UpdateInf
 }
 
 void StateFieldWaterSink::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfPropertyField::WaterParam* param =
         property->m_field.m_paramList->getAdapter(9).get<GfPropertyField::WaterParam>();
     m_time += info.m_deltaTime;
@@ -618,12 +618,12 @@ void StateFieldWaterSink::update(GfComBehaviorPc* behavior, const fw::UpdateInfo
 }
 
 void StateFieldWaterSwimSink::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfPropertyField::WaterParam* param =
         property->m_field.m_paramList->getAdapter(9).get<GfPropertyField::WaterParam>();
     m_time += info.m_deltaTime;
     if (m_time >= param->m_swimSinkTime &&
-        StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(2), ASM_CMD_ID_FIELD_SWIM_00)) {
+        StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM), ASM_CMD_ID_FIELD_SWIM_00)) {
         requestState(0x1C);
         return;
     }
@@ -636,7 +636,7 @@ void StateFieldWaterSwimSink::update(GfComBehaviorPc* behavior, const fw::Update
 }
 
 void StateFieldWaterRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     MoveUtilField::updateMoveWaterRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
     if (StateUtilField::getChildFrameHeight(*behavior) + move >= 0.0f) {
@@ -645,7 +645,7 @@ void StateFieldWaterRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo
 }
 
 void StateFieldWaterSwimRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     MoveUtilField::updateMoveSwim(info, *property);
     MoveUtilField::updateMoveWaterRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
@@ -659,7 +659,7 @@ void StateFieldWaterWarpDive::enter(GfComBehaviorPc* behavior, ai::State*) {
     m_fadeStarted = false;
     StateUtilField::setSpecialActStatus(*behavior, true);
     StateUtilField::notifySkillAct(*behavior, true);
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfPropertyField::WaterParam* water =
         property->m_field.m_paramList->getAdapter(9).get<GfPropertyField::WaterParam>();
     const FadePlugin::Param* fade = property->m_field.m_paramList->getAdapter(18).get<FadePlugin::Param>();
@@ -669,8 +669,8 @@ void StateFieldWaterWarpDive::enter(GfComBehaviorPc* behavior, ai::State*) {
 
 void StateFieldWaterWarpDive::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
     m_time += info.m_deltaTime;
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     property->setLocomotion(*comAsm->getLocomotion());
     if (!m_fadeStarted && m_time >= m_fadeStartTime && property->m_setupKind == 0) {
         StateUtilField::startWaterWarpFade(*behavior);
@@ -689,7 +689,7 @@ void StateFieldWaterWarpDive::update(GfComBehaviorPc* behavior, const fw::Update
         property->m_rot = mm::Quat(0.0f, sinf(half), 0.0f, cosf(half));
         property->syncDirection();
         StateUtilField::setChildFrameHeight(*behavior, -property->m_field.m_warpRiseDepth);
-        if (GfComDynamics* dynamics = behavior->m_owner->getComponent<GfComDynamics>(8)) {
+        if (GfComDynamics* dynamics = behavior->m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
             dynamics->resetMovement();
         }
     if (property->m_setupKind == 0) {
@@ -707,7 +707,7 @@ void StateFieldWaterWarpRise::enter(GfComBehaviorPc* behavior, ai::State*) {
 void StateFieldWaterWarpRise::leave(GfComBehaviorPc* behavior, ai::State*) {
     StateUtilField::setSpecialActStatus(*behavior, false);
     StateUtilField::notifySkillAct(*behavior, false);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfPropertyField& field = property->m_field;
     if (const MsgPcFieldNotifyWarp* warp = field.getWarpInfo()) {
         if ((property->m_stateFlags & 0x400) != 0) {
@@ -718,8 +718,8 @@ void StateFieldWaterWarpRise::leave(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWaterWarpRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     property->setLocomotion(*comAsm->getLocomotion());
     if (comAsm->isEnd(static_cast<AnimLayer>(0)) && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_WATERIDLE)) {
         requestState(0x14);
@@ -727,7 +727,7 @@ void StateFieldWaterWarpRise::update(GfComBehaviorPc* behavior, const fw::Update
 }
 
 void StateFieldWaterWarpRiseBuddy::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const MsgPcFieldNotifyWarp* warp = property->m_field.getWarpInfo();
     mm::Vec3 pos = warp->m_pos;
     pos.y -= property->m_chestHeight;
@@ -736,7 +736,7 @@ void StateFieldWaterWarpRiseBuddy::enter(GfComBehaviorPc* behavior, ai::State*) 
     property->m_rot = mm::Quat(0.0f, sinf(half), 0.0f, cosf(half));
     property->syncDirection();
     StateUtilField::setChildFrameHeight(*behavior, -property->m_field.m_warpRiseDepth);
-    if (GfComDynamics* dynamics = behavior->m_owner->getComponent<GfComDynamics>(8)) {
+    if (GfComDynamics* dynamics = behavior->m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
         dynamics->resetMovement();
     }
 }
@@ -744,7 +744,7 @@ void StateFieldWaterWarpRiseBuddy::enter(GfComBehaviorPc* behavior, ai::State*) 
 void StateFieldWaterWarpRiseBuddy::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterWarpRiseBuddy::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     MoveUtilField::updateMoveWaterHoleRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
     if (StateUtilField::getChildFrameHeight(*behavior) + move >= 0.0f) {
@@ -755,7 +755,7 @@ void StateFieldWaterWarpRiseBuddy::update(GfComBehaviorPc* behavior, const fw::U
 // StateFieldWaterDeadDive, DeadSink, DeadRise, DeadIdle: the dead PC in water
 
 void StateFieldWaterDeadDive::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_wallJumpState == 1) {
         return;
     }
@@ -763,14 +763,14 @@ void StateFieldWaterDeadDive::enter(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWaterDeadDive::leave(GfComBehaviorPc* behavior, ai::State*) {
-    StateUtilField::setWaterDiveMove(*behavior->m_owner->getComponent<GfComPropertyPc>(5), false);
+    StateUtilField::setWaterDiveMove(*behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY), false);
 }
 
 void StateFieldWaterDeadDive::update(GfComBehaviorPc*, const fw::UpdateInfo&) {}
 
 void StateFieldWaterDeadSink::enter(GfComBehaviorPc* behavior, ai::State*) {
     m_time = 0.0f;
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfPropertyField::WaterParam* param =
         property->m_field.m_paramList->getAdapter(9).get<GfPropertyField::WaterParam>();
     float speed = property->m_moveVec2.x;
@@ -781,7 +781,7 @@ void StateFieldWaterDeadSink::enter(GfComBehaviorPc* behavior, ai::State*) {
 void StateFieldWaterDeadSink::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterDeadSink::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     const GfPropertyField::WaterParam* param =
         property->m_field.m_paramList->getAdapter(9).get<GfPropertyField::WaterParam>();
     m_time += info.m_deltaTime;
@@ -795,13 +795,13 @@ void StateFieldWaterDeadSink::update(GfComBehaviorPc* behavior, const fw::Update
 }
 
 void StateFieldWaterDeadRise::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_moveVec2.x = 0.0f;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.x = 0.0f;
 }
 
 void StateFieldWaterDeadRise::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterDeadRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     MoveUtilField::updateMoveWaterRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
     if (StateUtilField::getChildFrameHeight(*behavior) + move >= 0.0f) {
@@ -814,7 +814,7 @@ void StateFieldWaterDeadIdle::enter(GfComBehaviorPc*, ai::State*) {}
 void StateFieldWaterDeadIdle::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterDeadIdle::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_status.get()->m_hp != 0) {
         MsgObjectNotifyHealHp msg;
         GfObj* obj = static_cast<GfObj*>(behavior->m_owner);

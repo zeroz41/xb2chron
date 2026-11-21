@@ -64,7 +64,7 @@ bool getMoveVec(mm::Vec3& out, const navi::NvmshAcObj* obj) {
 }
 
 bool execEndSchedule(fw::ComponentObject& com) {
-    GfComAsm* comAsm = com.m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = com.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return false;
     }
@@ -186,7 +186,7 @@ void GfFieldPitchRollController::seqInit(const gmk::GmkRouteNavi&) {
         dispose();
         return;
     }
-    if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+    if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
         pad_10 = ik->getSolver<fw::RotateIkSolver>(0);
         if (pad_10 != nullptr) {
             pad_10->fadeIn(0.0f);
@@ -227,7 +227,7 @@ void GfFieldMoveSpeed::create(const CreateInfo& info) {
     GfObjAcc acc(m_handle);
     GfObj* obj = acc.getObj();
     // one early exit for both misses (separate exits leave the minimum reloaded at the end)
-    GfComAsm* comAsm = obj != nullptr ? obj->getComponent<GfComAsm>(2) : nullptr;
+    GfComAsm* comAsm = obj != nullptr ? obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM) : nullptr;
     if (comAsm == nullptr) {
         setSpeedKmph(m_speedMin, 0.0f);
         return;
@@ -268,7 +268,7 @@ void GfFieldMoveSpeed::update(float deltaTime) {
     if (obj == nullptr) {
         return;
     }
-    GfComAsm* comAsm = obj->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return;
     }
@@ -338,7 +338,7 @@ void GfEnemyFieldMoveSpeed::update(float deltaTime) {
     if (obj == nullptr) {
         return;
     }
-    GfComAsm* comAsm = obj->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return;
     }
@@ -360,7 +360,7 @@ void GfFieldLookIk::dispose() {
         GfObjAcc acc(m_handle);
         if (!acc.isDestroy() && !acc.testFlag(17)) {
             if (GfObj* obj = acc.getObj()) {
-                if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+                if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
                     if (fw::LookIkSolver* solver = ik->getSolver<fw::LookIkSolver>(m_solverIndex)) {
                         solver->fadeOut(m_fadeTime);
                     }
@@ -401,7 +401,7 @@ void GfFieldLookIk::update(float) {
         dispose();
         return;
     }
-    GfComIK* ik = obj->getComponent<GfComIK>(3);
+    GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
     if (ik == nullptr) {
         return;
     }
@@ -719,7 +719,7 @@ void GfBigObjUnique::update(float deltaTime) {
     if (obj == nullptr) {
         return;
     }
-    GfComAsm* comAsm = obj->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return;
     }

@@ -109,17 +109,17 @@ void GfObjUpdate::updateComponent(GfObj* obj, const fw::UpdateInfo& info) {
     if (!obj->m_execUpdate) {
         return;
     }
-    if (GfComAsm* com = obj->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         com->executeCallback();
-    } else if (GfComEvtAnim* anim = obj->getComponent<GfComEvtAnim>(2)) {
+    } else if (GfComEvtAnim* anim = obj->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         anim->m_asm.executeCallback(anim);
     }
-    if (GfComBehavior* behavior = obj->getComponent<GfComBehavior>(6)) {
+    if (GfComBehavior* behavior = obj->getComponent<GfComBehavior>(gf::GFCOM_SLOT_BEHAVIOR)) {
         behavior->update(info);
     }
-    if (GfComAsm* com = obj->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         com->executeCallback();
-    } else if (GfComEvtAnim* anim = obj->getComponent<GfComEvtAnim>(2)) {
+    } else if (GfComEvtAnim* anim = obj->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         anim->m_asm.executeCallback(anim);
     }
 }
@@ -316,8 +316,8 @@ bool GfObjUtil::mountToBone(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* parent, const 
     if (parentObj == nullptr) {
         return false;
     }
-    if (GfComModel* model = parentObj->getComponent<GfComModel>(1)) {
-        GfComTransform* transform = GfObjManager::getObjInfo(handle)->m_obj->getComponent<GfComTransform>(0);
+    if (GfComModel* model = parentObj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
+        GfComTransform* transform = GfObjManager::getObjInfo(handle)->m_obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
         if (!model->addBoneReferenceFrame(bone, transform->m_frame)) {
             return false;
         }
@@ -341,8 +341,8 @@ bool GfObjUtil::unmountFromBone(GF_OBJ_HANDLE* handle) {
         return false;
     }
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    if (GfComModel* model = parentObj->getComponent<GfComModel>(1)) {
-        GfComTransform* transform = obj->getComponent<GfComTransform>(0);
+    if (GfComModel* model = parentObj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
+        GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
         if (transform->m_frame->m_parent != nullptr) {
             model->removeBoneReferenceFrame(info->m_mountBoneName.m_str, transform->m_frame);
         }
@@ -363,8 +363,8 @@ bool GfObjUtil::attachGfObj(GF_OBJ_HANDLE* parent, GF_OBJ_HANDLE* child) {
         return false;
     }
     const mm::mtl::IntrusivePtr<fw::ReferenceFrame>& parentFrame =
-        parentObj->getComponent<GfComTransform>(0)->getFrame();
-    GfComTransform* childTransform = childObj->findComponent<GfComTransform>(0);
+        parentObj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame();
+    GfComTransform* childTransform = childObj->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (childTransform->m_frame->m_parent != nullptr) {
         return false;
     }
@@ -380,12 +380,12 @@ bool GfObjUtil::dettachGfObject(GF_OBJ_HANDLE* parent, GF_OBJ_HANDLE* child) {
     if (parentObj == nullptr || childObj == nullptr) {
         return false;
     }
-    GfComTransform* parentTransform = parentObj->getComponent<GfComTransform>(0);
+    GfComTransform* parentTransform = parentObj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (parentTransform == nullptr) {
         return false;
     }
     const mm::mtl::IntrusivePtr<fw::ReferenceFrame>& parentFrame = parentTransform->getFrame();
-    GfComTransform* childTransform = childObj->findComponent<GfComTransform>(0);
+    GfComTransform* childTransform = childObj->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (childTransform->m_frame->m_parent != parentFrame.get()) {
         return false;
     }
@@ -504,7 +504,7 @@ bool GfObjUtil::testInvincible(GF_OBJ_HANDLE* handle) {
     bool found = false;
     bool invincible;
     if (GfObj* obj = getObj(handle)) {
-        if (GfComProperty* property = obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfStatusProperty* status = property->m_status.get()) {
                 invincible = status->m_invincible;
                 found = true;
@@ -531,7 +531,7 @@ GfObjProperty* GfObjUtil::getProperty(GF_OBJ_HANDLE* handle) {
 
 unsigned int GfObjUtil::getHp(GF_OBJ_HANDLE* handle) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComProperty* property = obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfStatusProperty* status = property->m_status.get()) {
                 return status->m_hp;
             }
@@ -764,7 +764,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
                 }
             }
         }
-        if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(5)) {
+        if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
             driver->pad_70 = property->m_setupKind;
         }
     } else if (acc.getType() == 4) {
@@ -777,7 +777,7 @@ void GfObjUtil::saveRebuildInfo(GF_OBJ_HANDLE* handle) {
                 }
             }
         }
-        if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(5)) {
+        if (GfComPropertyPc* property = acc.getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
             blade->pad_74 = property->m_setupKind;
         }
     }
@@ -832,7 +832,7 @@ void GfObjUtil::setEnableAllIK(GF_OBJ_HANDLE* handle, bool enable, float time) {
 
 void GfObjUtil::setEnableBodyIK(GF_OBJ_HANDLE* handle, bool enable, float time) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::RotateIkSolver* rotate = ik->getSolver<fw::RotateIkSolver>(0)) {
                 if (enable) {
                     rotate->fadeIn(time);
@@ -853,7 +853,7 @@ void GfObjUtil::setEnableBodyIK(GF_OBJ_HANDLE* handle, bool enable, float time) 
 
 void GfObjUtil::setEnableBlowRotateIK(GF_OBJ_HANDLE* handle, bool enable, float time) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::BlowRotateIkSolver* blow = ik->getSolver<fw::BlowRotateIkSolver>(1)) {
                 if (enable) {
                     blow->fadeIn(time);
@@ -867,7 +867,7 @@ void GfObjUtil::setEnableBlowRotateIK(GF_OBJ_HANDLE* handle, bool enable, float 
 
 void GfObjUtil::setEnableLookIK(GF_OBJ_HANDLE* handle, bool enable, float time) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::LookIkSolver* look = ik->getSolver<fw::LookIkSolver>(3)) {
                 if (enable) {
                     look->fadeIn(time);
@@ -895,7 +895,7 @@ void GfObjUtil::setEnableLookIK(GF_OBJ_HANDLE* handle, bool enable, float time) 
 
 void GfObjUtil::setEnableFootIK(GF_OBJ_HANDLE* handle, bool enable) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::PlacementGroundSolver* placement = ik->getSolver<fw::PlacementGroundSolver>(2)) {
                 placement->m_enableDown = enable;
                 placement->setEnablePlacement(enable);
@@ -914,7 +914,7 @@ void GfObjUtil::setEnableFootIK(GF_OBJ_HANDLE* handle, bool enable) {
 
 void GfObjUtil::setEnableSPCIK(GF_OBJ_HANDLE* handle, bool enable) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::SphericalCoordinatesIkSolver* solver = ik->getSolver<fw::SphericalCoordinatesIkSolver>(8)) {
                 enableSolver(solver, enable);
             }
@@ -924,7 +924,7 @@ void GfObjUtil::setEnableSPCIK(GF_OBJ_HANDLE* handle, bool enable) {
 
 void GfObjUtil::setEnableEyeIK(GF_OBJ_HANDLE* handle, bool enable, float time) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             int type = getEyeIKType(handle);
             if (enable) {
                 if (type == 1) {
@@ -965,7 +965,7 @@ void GfObjUtil::setEnableEyeIK(GF_OBJ_HANDLE* handle, bool enable, float time) {
 
 int GfObjUtil::getEyeIKType(GF_OBJ_HANDLE* handle) {
     if (GfObj* obj = getObj(handle)) {
-        if (const GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (const GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             size_t index = ik->m_solvers[6].get() != nullptr ? 6 : 7;
             if (ik->getSolver<fw::TransLocalIkSolver>(index) != nullptr) {
                 return 1;
@@ -985,7 +985,7 @@ unsigned int GfObjUtil::getEyeRotControl(GF_OBJ_HANDLE* handle) {
 
 void GfObjUtil::setBlowRotate(GF_OBJ_HANDLE* handle, const mm::Quat& rotation) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComIK* ik = obj->getComponent<GfComIK>(3)) {
+        if (GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
             if (fw::BlowRotateIkSolver* solver = ik->getSolver<fw::BlowRotateIkSolver>(1)) {
                 solver->m_rotation = rotation;
             }
@@ -995,7 +995,7 @@ void GfObjUtil::setBlowRotate(GF_OBJ_HANDLE* handle, const mm::Quat& rotation) {
 
 void GfObjUtil::setEnableEyeBlink(GF_OBJ_HANDLE* handle, bool enable) {
     if (GfObj* obj = getObj(handle)) {
-        if (GfComBehavior* behavior = obj->getComponent<GfComBehavior>(6)) {
+        if (GfComBehavior* behavior = obj->getComponent<GfComBehavior>(gf::GFCOM_SLOT_BEHAVIOR)) {
             if (EyeBlinkPlugin* plugin = behavior->getPlugin<EyeBlinkPlugin>(1)) {
                 plugin->setActivate(enable);
             }
@@ -1005,7 +1005,7 @@ void GfObjUtil::setEnableEyeBlink(GF_OBJ_HANDLE* handle, bool enable) {
 
 GfComModel* GfObjUtil::getComModel(GF_OBJ_HANDLE* handle) {
     if (GfObj* obj = getObj(handle)) {
-        return obj->getComponent<GfComModel>(1);
+        return obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     }
     return nullptr;
 }
@@ -1036,7 +1036,7 @@ bool GfObjUtil::isVolumeFadeForUser(GF_OBJ_HANDLE* handle) {
 
 void GfObjUtil::createVolumeFade(GF_OBJ_HANDLE* handle) {
     GfObj* obj = GfObjManager::getObjInfo(handle)->m_obj;
-    if (GfComModel* model = obj->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         GfObjSetup* setup = getObjSetup(handle);
         GFOBJ_INFO* info = GfObjManager::getObjInfo(obj->m_handle);
         info->createVolumeFade(model);
@@ -1185,7 +1185,7 @@ bool GfObjUtil::isFollowObjNotReady(GF_OBJ_HANDLE* handle) {
     if (type != 3 && type != 4) {
         return false;
     }
-    GfComPropertyPc* property = GfObjManager::getObjInfo(handle)->m_obj->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = GfObjManager::getObjInfo(handle)->m_obj->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_setupKind == static_cast<unsigned int>(-1)) {
         return false;
     }
@@ -1204,11 +1204,11 @@ void GfObjUtil::setWarpTransform(GF_OBJ_HANDLE* handle, const fw::Transform& tra
             MsgUnk_1000007 msg;
             obj->sendMessage(obj, msg);
         }
-        if (GfComTransform* com = obj->getComponent<GfComTransform>(0)) {
+        if (GfComTransform* com = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
             com->setPosition(transform.position);
             com->setRotation(transform.rotation);
         }
-        if (GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(8)) {
+        if (GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
             dynamics->resetMovement();
         }
     }
@@ -1263,7 +1263,7 @@ void GfObjUtil::replaceColisionPrio(GF_OBJ_HANDLE* handle) {
         return;
     }
     if (GfObj* obj = getObj(handle)) {
-        if (GfComCollider* collider = obj->getComponent<GfComCollider>(4)) {
+        if (GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)) {
             if (fw::ColiObject* coli = collider->getColiObject(0)) {
                 obj->m_info->m_attachIndex = GfDataUtil::getPlayerColiPriority(index);
                 coli->setPriority(obj->m_info->m_attachIndex);

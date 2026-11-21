@@ -64,7 +64,7 @@ void GfComEffectCaster::procMsgFxForceCancel(fw::MessageObject*, MsgFxForceCance
 }
 
 void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
-    GfComAsm* com = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* com = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (m_resData != nullptr && com != nullptr) {
         GfObjAcc acc(static_cast<GfObj*>(m_owner));
         for (fw::EffectAnnotationData* it = m_resData->m_annotations.begin(); it != m_resData->m_annotations.end();
@@ -222,10 +222,10 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
         setupCaster(m_pPoint);
     }
     setupEfTail(1);
-    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         asmCom->m_callbacks[3].name = ASM_CB_NAME_EFFECT;
         asmCom->m_callbacks[3].delegate.set(this, &GfComEffectCaster::asmCallback);
-    } else if (GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(2)) {
+    } else if (GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         evtAnim->m_asm.m_callbacks[3].name = ASM_CB_NAME_EFFECT;
         evtAnim->m_asm.m_callbacks[3].delegate.set(this, &GfComEffectCaster::evtAnimCallback);
     }
@@ -292,7 +292,7 @@ void GfComEffectCaster::setupEfp(const SetupInfo& info) {
         fw::EfpInitData init;
         init.pad_0 = info.pad_10;
         init.scale = 1.0f;
-        if (GfComModel* model = owner->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             init.createFrame.set(model, &GfComModel::createBoneReferenceFrame);
             init.releaseFrame.set(model, &GfComModel::destroyBoneReferenceFrame);
             init.model = model->m_model;
@@ -350,7 +350,7 @@ void GfComEffectCaster::setupEfTail(unsigned int id) {
 }
 
 void GfComEffectCaster::setupCaster(const fw::EffectPoint* point) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     m_caster = new (fw::Framework::getAllocator(), 16, __FILE__, 669) EffectCaster(point, m_layer);
     if (m_caster) {
@@ -360,7 +360,7 @@ void GfComEffectCaster::setupCaster(const fw::EffectPoint* point) {
             s_leaderCasterSet = true;
             m_caster->m_isLeader = true;
         }
-        if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model) {
                 EffectCaster* caster = m_caster;
                 caster->m_pModel = model->m_model->getInterface();
@@ -464,7 +464,7 @@ int GfComEffectCaster::calcFollowAnnotetionTag(Param* param, effect::SendParam& 
         result = GfEffectGround::calcSwimEffectParam(this, true, false, sendParam);
         break;
     case 14: {
-        GfEnvProperty* env = m_owner->findComponent<GfComProperty>(5)->m_env.get();
+        GfEnvProperty* env = m_owner->findComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)->m_env.get();
         // the flags are read before the null check (the original loads them first)
         if (!(env->m_flags & 2) || env == nullptr) {
             return 0;
@@ -557,7 +557,7 @@ void GfComEffectCaster::addMountEffectEv(const EffectMountSetupEv& setup) {
     if (handle.pad_41) {
         if (m_pPoint) {
             handle.pad_28 = m_pPoint->m_createFrame(handle.m_boneName.m_str);
-        } else if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+        } else if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             handle.pad_28 = model->createBoneReferenceFrame(handle.m_boneName.m_str);
         }
     }
@@ -570,7 +570,7 @@ bool GfComEffectCaster::removeMountEffectEv(unsigned int id) {
             if (handle.pad_41) {
                 if (m_pPoint) {
                     m_pPoint->m_releaseFrame(handle.m_boneName.m_str);
-                } else if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+                } else if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
                     model->destroyBoneReferenceFrame(handle.m_boneName.m_str);
                 }
             }

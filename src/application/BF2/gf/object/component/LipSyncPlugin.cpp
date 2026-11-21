@@ -26,7 +26,7 @@ void LipSyncPlugin::onActivate() {
 }
 
 void LipSyncPlugin::onDeactivate() {
-    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (m_isPlaying && comAsm != nullptr) {
         comAsm->easeOut("S_lip_talk", 0.0f, ANIM_LAYER_LIP);
         m_isPlaying = false;
@@ -34,7 +34,7 @@ void LipSyncPlugin::onDeactivate() {
 }
 
 void LipSyncPlugin::update(gf::GfComBehavior&, const fw::UpdateInfo&) {
-    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return;
     }
@@ -58,7 +58,7 @@ void LipSyncPlugin::update(gf::GfComBehavior&, const fw::UpdateInfo&) {
 
 void LipSyncPlugin::setSpeed(float speed) {
     m_speed = speed;
-    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm != nullptr && comAsm->isActiveAdditiveState("S_lip_talk", ANIM_LAYER_LIP)) {
         comAsm->setSpeedAdditiveState("S_lip_talk", m_speed, ANIM_LAYER_LIP);
     }
@@ -66,7 +66,7 @@ void LipSyncPlugin::setSpeed(float speed) {
 
 void LipSyncPlugin::setWeight(float weight) {
     m_weight = weight;
-    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = m_behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm != nullptr && comAsm->isActiveAdditiveState("S_lip_talk", ANIM_LAYER_LIP)) {
         comAsm->setWeightAdditiveState("S_lip_talk", m_weight, ANIM_LAYER_LIP);
     }

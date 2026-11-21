@@ -177,7 +177,7 @@ void GfFieldLodColiAnim::PosInfo::updatePopDepopEffect(ml::ScnObjAccPartsPos& po
     if (mover == nullptr) {
         return;
     }
-    const mm::Vec3& moverPos = mover->getComponent<GfComTransform>(0)->getPosition();
+    const mm::Vec3& moverPos = mover->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getPosition();
     mm::Mat44 mat;
     pos.getMatrix(mat);
     mm::Vec3 diff = moverPos - mat.getTrans();

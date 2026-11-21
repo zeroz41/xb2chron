@@ -75,7 +75,7 @@ void GfPropertyField::resetStatus(const gf::GfComPropertyPc& property) {
 void GfPropertyField::cleanup(const gf::GfComPropertyPc&) {}
 
 void GfPropertyField::flush(const gf::GfComPropertyPc& property) {
-    if (fw::ColiObject* coli = property.m_owner->getComponent<GfComCollider>(4)->getColiObject(0)) {
+    if (fw::ColiObject* coli = property.m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)->getColiObject(0)) {
         m_statusFlags =
             !coli->testAttribute(fw::ColiAtrr(3)) ? (m_statusFlags & ~0x20000) : (m_statusFlags | 0x20000);
     }

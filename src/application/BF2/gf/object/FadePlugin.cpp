@@ -7,6 +7,7 @@
 #include "classes/gf/pc/FadePlugin.h"
 #include "classes/fw/ComponentObject.h"
 #include "fw/UpdateInfo.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf { namespace pc {
 
@@ -15,7 +16,7 @@ FadePlugin::FadePlugin() : m_state(0) {}
 FadePlugin::~FadePlugin() {}
 
 bool FadePlugin::setup(gf::GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     m_param = property->m_field.m_paramList->getAdapter(18);
     return true;
 }

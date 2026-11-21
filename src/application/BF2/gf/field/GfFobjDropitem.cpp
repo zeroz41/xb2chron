@@ -340,18 +340,18 @@ void GfFobjDropitem::destroy() {
 // item lower than GfFobjManager's m_settingValue below getter counts as at getter's position.
 bool GfFobjDropitem::canGetItem(GF_OBJ_HANDLE* getter, float radius) const {
     GfObj* getterObj = GfObjUtil::getObj(getter);
-    if (getterObj == nullptr || getterObj->m_components[0] == nullptr ||
-        !getterObj->m_components[0]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+    if (getterObj == nullptr || getterObj->m_components[gf::GFCOM_SLOT_TRANSFORM] == nullptr ||
+        !getterObj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
         return false;
     }
     const ItemGetParam* param = fw::ParamManager::get()->m_paramLists[5]->getAdapter(5).get<ItemGetParam>();
     GfObj* itemObj = GfObjUtil::getObj(m_handle);
-    if (itemObj == nullptr || itemObj->m_components[0] == nullptr ||
-        !itemObj->m_components[0]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
+    if (itemObj == nullptr || itemObj->m_components[gf::GFCOM_SLOT_TRANSFORM] == nullptr ||
+        !itemObj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti)) {
         return false;
     }
-    mm::Vec3 diff = itemObj->getComponent<GfComTransform>(0)->getPosition() -
-                    getterObj->getComponent<GfComTransform>(0)->getPosition();
+    mm::Vec3 diff = itemObj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getPosition() -
+                    getterObj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getPosition();
     if (GfGameManager::isGameTypeIra() && diff.y < -GfFobjManager::get()->m_settingValue) {
         diff = mm::Vec3::zero;
     }

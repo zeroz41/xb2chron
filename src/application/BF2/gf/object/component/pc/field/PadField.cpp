@@ -129,7 +129,7 @@ bool AgentUtilField::getWallFollowTransform(const BlackBoardField& bb, fw::Trans
 }
 
 fw::ParamAdapter AgentUtilField::getAIParamAdapter(GfComPropertyPc& property, PARAM_ID_FIELD_AI id) {
-    GfComBehaviorPc* behavior = property.m_owner->findComponent<GfComBehaviorPc>(6);
+    GfComBehaviorPc* behavior = property.m_owner->findComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR);
     AIAgent* agent = mm::mtl::rttiCast<AIAgent>(behavior->m_agent.get());
     return agent->m_field.m_paramList->getAdapter(id);
 }
@@ -181,7 +181,7 @@ bool AgentUtilField::isWallJumpAnyPlayer() {
         if (formation->m_players[i].m_standalone) {
             GfObj* obj = GfObjUtil::getObj(formation->m_players[i].m_handle);
             if (obj != nullptr) {
-                GfComPropertyPc* property = obj->findComponent<GfComPropertyPc>(5);
+                GfComPropertyPc* property = obj->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
                 if (property->m_field.m_statusFlags & 0x10) {
                     jump |= (property->m_field.m_statusFlags & 0x400) != 0;
                 }

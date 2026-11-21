@@ -16,6 +16,7 @@
 #include "classes/gf/GfAllocator.h"
 #include "classes/fw/UpdatableObject.h"
 #include "mm/mtl/FixStr.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -101,7 +102,7 @@ void GfComPackAnim::play(const char* name) {
         asm volatile(".inst 0xe7ffdefe");
         __builtin_unreachable();
     }
-    if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         m_mot.setup(model, getLayer());
     }
     m_mot.stop(getLayer());
@@ -119,7 +120,7 @@ void GfComPackAnim::play(void* data) {
     if (data == nullptr) {
         return;
     }
-    if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         m_mot.setup(model, getLayer());
     }
     m_mot.stop(getLayer());

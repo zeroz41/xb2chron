@@ -366,7 +366,7 @@ GfComTransform* GfGameParty::getLeaderTransform() {
     if (obj == nullptr) {
         return nullptr;
     }
-    return obj->getComponent<GfComTransform>(0);
+    return obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 }
 
 GfObj* GfGameParty::getLeaderTransformObj() {

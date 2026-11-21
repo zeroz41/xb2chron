@@ -5,6 +5,7 @@
 #include "classes/fw/UpdatableObject.h"
 #include "classes/gf/GfComPropertyPc.h"
 #include "classes/gf/pc/FallDistanceAchievPlugin.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf { namespace pc {
 
@@ -13,7 +14,7 @@ FallDistanceAchievPlugin::FallDistanceAchievPlugin() : m_property(nullptr), m_ma
 FallDistanceAchievPlugin::~FallDistanceAchievPlugin() {}
 
 bool FallDistanceAchievPlugin::setup(gf::GfComBehaviorPc& behavior) {
-    m_property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    m_property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     return true;
 }
 

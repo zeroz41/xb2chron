@@ -447,7 +447,7 @@ void GfWeapon::fn_71002AE854() {
         if (obj == nullptr) {
             continue;
         }
-        if (GfComAsm* comAsm = obj->getComponent<GfComAsm>(2)) {
+        if (GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             GfObjAcc owner(GfGameUtil::getWeaponOwner(obj->m_handle));
             mm::mtl::FixStr<32> state;
             GfGameUtil::makeWeaponStateIdle(state, owner.getHandle(), owner.isBattle());

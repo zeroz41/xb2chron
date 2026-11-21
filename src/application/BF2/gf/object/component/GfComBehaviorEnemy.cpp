@@ -95,7 +95,7 @@ fw::ColiMoveObject* GfBehaviorEnemyField::getColiObject() const {
     GfObjAcc acc(m_handle);
     GfObj* obj = acc.getObj();
     if (obj != nullptr) {
-        const GfComCollider* collider = obj->getComponent<GfComCollider>(4);
+        const GfComCollider* collider = obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
         if (collider != nullptr) {
             fw::ColiObject* coli = collider->m_coliObjects[0];
             if (coli != nullptr) {
@@ -197,7 +197,7 @@ void GfBehaviorEnemyField::update(float dt) {
     if (obj == nullptr) {
         return;
     }
-    const GfComPropertyEnemy* property = obj->getComponent<GfComPropertyEnemy>(5);
+    const GfComPropertyEnemy* property = obj->getComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
     float water = 0.0f;
     bool inWater = property->getWaterHeight(water);
     float chest = property->getChestHeight();
@@ -316,7 +316,7 @@ void GfBehaviorEnemyField::applyLinearVelocityAndRotY(float dt) {
         }
         GfObjAcc acc(m_handle);
         if (GfObj* obj = acc.getObj()) {
-            GfComTransform* transform = obj->getComponent<GfComTransform>(0);
+            GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
             mm::Quat& q = transform->getFrame()->getWorldTransformForWrite().rotation;
             float half = pad_b0 * 0.5f;
             float s = ::sinf(half);
@@ -439,7 +439,7 @@ const fw::Transform& GfComBehaviorEnemy::getTransformToSearchPlayer() const {
 }
 
 fw::ColiMoveObject* GfComBehaviorEnemy::getColiObject() const {
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider != nullptr) {
         fw::ColiObject* coli = collider->m_coliObjects[0];
         if (coli != nullptr) {
@@ -459,7 +459,7 @@ gmk::AGmkBase* GfComBehaviorEnemy::getBindedGmkInst() const {
 }
 
 const fw::Transform& GfComBehaviorEnemy::getTransform() const {
-    GfComTransform* transform = static_cast<GfObj*>(m_owner)->getComponent<GfComTransform>(0);
+    GfComTransform* transform = static_cast<GfObj*>(m_owner)->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     return transform->getFrame()->getWorldTransform();
 }
 
@@ -512,7 +512,7 @@ void GfComBehaviorEnemy::createMenuObj() {
 }
 
 float GfComBehaviorEnemy::getCollisionRadius() const {
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     mm::Vec3 min;
     mm::Vec3 max;
     if (collider->m_coliObjects[0]->getAABB(min, max)) {
@@ -605,7 +605,7 @@ void GfComBehaviorEnemy::createBehField() {
     info.m_owner = this;
     info.m_handle = static_cast<GfObj*>(m_owner)->m_handle;
     {
-        const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+        const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
         mm::Vec3 min;
         mm::Vec3 max;
         float radius;
@@ -669,7 +669,7 @@ bool GfComBehaviorEnemy::isStateCondMatch(enemy::STATE_ID state) const {
 }
 
 void GfComBehaviorEnemy::moveProc(mm::Vec3& dir) {
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider != nullptr) {
         fw::ColiObject* coli = collider->m_coliObjects[0];
         if (coli != nullptr) {
@@ -679,7 +679,7 @@ void GfComBehaviorEnemy::moveProc(mm::Vec3& dir) {
 }
 
 void GfComBehaviorEnemy::rotProc(float rotY) {
-    GfComTransform* transform = static_cast<GfObj*>(m_owner)->getComponent<GfComTransform>(0);
+    GfComTransform* transform = static_cast<GfObj*>(m_owner)->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     mm::Quat& q = transform->getFrame()->getWorldTransformForWrite().rotation;
     float half = rotY * 0.5f;
     float s = ::sinf(half);
@@ -763,7 +763,7 @@ bool GfComBehaviorEnemy::isOtherMemberHome() const {
         if (obj == nullptr) {
             continue;
         }
-        const GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6);
+        const GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && behavior->getStateId() == 13) {
             return true;
         }
@@ -891,7 +891,7 @@ void GfComBehaviorEnemy::reqChangeBattleToOtherMember() const {
         if (obj == nullptr || acc.isBattle()) {
             continue;
         }
-        GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6);
+        GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && behavior->getStateId() != 13) {
             behavior->reqChangeBattle();
         }

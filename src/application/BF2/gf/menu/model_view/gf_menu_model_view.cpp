@@ -45,7 +45,7 @@ fw::Transform& GfMenuModelView::getObjectTransformLocal(GF_OBJ_HANDLE* handle) {
     // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EA7130)
     static fw::Transform s_transform;
     GfObjAcc acc(handle);
-    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(0)) {
+    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
         return transform->getFrame()->getLocalTransformForWrite();
     }
     return s_transform;
@@ -53,7 +53,7 @@ fw::Transform& GfMenuModelView::getObjectTransformLocal(GF_OBJ_HANDLE* handle) {
 
 void GfMenuModelView::setVanishRatio(GF_OBJ_HANDLE* handle, float ratio) {
     GfObjAcc acc(handle);
-    if (GfComModel* model = acc.getObj()->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = acc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         if (model->m_model != nullptr) {
             ml::ScnObjAccVolumeFade fade(model->m_model->getInterface());
             fade.setRatio(ratio, -1);
@@ -232,7 +232,7 @@ unsigned int GfMenuModelView::getMapObjID(unsigned int index) {
 
 void GfMenuModelView::sendObjectCommand(GF_OBJ_HANDLE* handle, const char* cmd) {
     GfObjAcc acc(handle);
-    if (GfComAsm* com = acc.getObj()->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* com = acc.getObj()->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         if (!com->execCmd(cmd, static_cast<AnimLayer>(0))) {
             com->setState("S_idle", static_cast<AnimLayer>(0));
         }
@@ -241,9 +241,9 @@ void GfMenuModelView::sendObjectCommand(GF_OBJ_HANDLE* handle, const char* cmd) 
 
 void GfMenuModelView::attachObject(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* parent, const char* bone) {
     GfObjAcc acc(handle);
-    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(0)) {
+    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
         GfObjAcc parentAcc(parent);
-        if (GfComModel* model = parentAcc.getObj()->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = parentAcc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             model->addBoneReferenceFrame(bone, transform->m_frame);
         }
     }
@@ -253,7 +253,7 @@ fw::Transform& GfMenuModelView::getObjectTransform(GF_OBJ_HANDLE* handle) {
     // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EA7100)
     static fw::Transform s_transform;
     GfObjAcc acc(handle);
-    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(0)) {
+    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
         return transform->getFrame()->getWorldTransformForWrite();
     }
     return s_transform;
@@ -261,7 +261,7 @@ fw::Transform& GfMenuModelView::getObjectTransform(GF_OBJ_HANDLE* handle) {
 
 bool GfMenuModelView::getObjectEffectPoint(GF_OBJ_HANDLE* handle, const char* name, mm::Vec3& pos) {
     GfObjAcc acc(handle);
-    fw::EffectPoint* point = acc.getObj()->getComponent<GfComEffectCaster>(7)->getEffectPoint();
+    fw::EffectPoint* point = acc.getObj()->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)->getEffectPoint();
     int index = point->getPointIndex(name);
     if (index == -1) {
         return false;
@@ -282,7 +282,7 @@ void GfMenuModelView::setObjectDisp(GF_OBJ_HANDLE* handle, bool disp) {
 
 float GfMenuModelView::getVanishRatio(GF_OBJ_HANDLE* handle) {
     GfObjAcc acc(handle);
-    if (GfComModel* model = acc.getObj()->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = acc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         if (model->m_model != nullptr) {
             ml::ScnObjAccVolumeFade fade(model->m_model->getInterface());
             return fade.getRatio(0);
@@ -304,7 +304,7 @@ const char* GfMenuModelView::getObjectAnimationState(GF_OBJ_HANDLE* handle) {
     for (ObjEntry* it = m_objs.begin(); it != m_objs.end(); ++it) {
         if (it->m_handle == handle) {
             GfObjAcc acc(handle);
-            if (GfComAsm* com = acc.getObj()->getComponent<GfComAsm>(2)) {
+            if (GfComAsm* com = acc.getObj()->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
                 return com->getStateName(static_cast<AnimLayer>(0));
             }
         }
@@ -323,7 +323,7 @@ void GfMenuModelView::setObjectVanishParam(GF_OBJ_HANDLE* handle, unsigned int t
                 return;
             }
             GfObjAcc acc(handle);
-            if (GfComModel* model = acc.getObj()->getComponent<GfComModel>(1)) {
+            if (GfComModel* model = acc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
                 if (model->m_model != nullptr) {
                     ml::ScnObjAccVolumeFade fade(model->m_model->getInterface());
                     fade.setParams(params, -1);
@@ -472,7 +472,7 @@ void GfMenuModelView::playEffectFromCAS(unsigned int slot, const char* name, GF_
             entry.m_handle = effect;
             if (effect != 0) {
                 GfObjAcc acc(handle);
-                GfComEffectCaster* caster = acc.getObj()->findComponent<GfComEffectCaster>(7);
+                GfComEffectCaster* caster = acc.getObj()->findComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
                 fw::EffectManager::sys()->setParam(effect, caster->m_caster, 1.0f);
             }
         }

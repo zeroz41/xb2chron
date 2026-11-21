@@ -38,7 +38,7 @@ inline void AttachPlugin::dettachObj() {
     if (m_attachObj != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         GfObjUtil::dettachGfObject(m_attachObj, static_cast<GfObj*>(m_behavior->m_owner)->m_handle);
         m_attachObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-        GfComDynamics* dynamics = m_behavior->m_owner->getComponent<GfComDynamics>(8);
+        GfComDynamics* dynamics = m_behavior->m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
         if (dynamics != nullptr) {
             fw::Transform movement;
             movement.position = mm::Vec3::zero;
@@ -63,11 +63,11 @@ void AttachPlugin::attachObj(gf::GF_OBJ_HANDLE* obj) {
     m_attachObj = obj;
     GfObj* attached = GfObjUtil::getObj(obj);
     if (attached != nullptr) {
-        GfComTransform* transform = attached->getComponent<GfComTransform>(0);
+        GfComTransform* transform = attached->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
         if (transform != nullptr) {
             m_attachTransform = transform->getFrame()->getWorldTransform();
         }
-        GfComDynamics* dynamics = m_behavior->m_owner->getComponent<GfComDynamics>(8);
+        GfComDynamics* dynamics = m_behavior->m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
         if (dynamics != nullptr) {
             fw::Transform movement;
             movement.position = mm::Vec3::zero;
@@ -96,8 +96,8 @@ void AttachPlugin::notifyExcludeMovementRider(const fw::Transform& movement) {
     if (buddy == nullptr) {
         return;
     }
-    GfComPropertyPc* property = buddy->getComponent<GfComPropertyPc>(5);
-    GfComDynamics* dynamics = buddy->getComponent<GfComDynamics>(8);
+    GfComPropertyPc* property = buddy->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComDynamics* dynamics = buddy->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
     if ((property->m_stateFlags & 0x200) && dynamics != nullptr) {
         dynamics->m_updater.m_prevTransform = movement;
     }
@@ -108,7 +108,7 @@ void AttachPlugin::changeWallMode(bool wall) {
         return;
     }
     if (wall) {
-        GfComPropertyPc* property = m_behavior->m_owner->getComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = m_behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         const EnviromentSensor* sensor = property->getEnvSensor();
         if (sensor->m_flags & 2) {
             gf::GF_OBJ_HANDLE* wallObj = sensor->m_wallObj;

@@ -156,7 +156,7 @@ void StateWalk::seqWaitMoveEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& in
 
 void StateWalk::seqInterpPosRotToGoal(GfComBehaviorNpc& owner, const fw::UpdateInfo& info) {
     if (owner.m_turnCmd.pad_6c && owner.getBindedGmkInst() != nullptr) {
-        fw::Transform& transform = owner.m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransformForWrite();
+        fw::Transform& transform = owner.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
         transform.position += (owner.m_goalPos - transform.position) * (info.m_deltaTime / 0.5f);
         pad_60 += info.m_deltaTime;
         if (pad_60 >= 0.5f) {

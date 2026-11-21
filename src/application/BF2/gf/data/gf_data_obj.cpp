@@ -241,7 +241,7 @@ unsigned int DataObjDriver::getHp() const {
                 return hp;
             }
             GfObj* obj = GfObjUtil::getObj(handle);
-            if (obj->m_components[5] != nullptr && obj->m_components[5]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
+            if (obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr && obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti)) {
                 return 0;
             }
             return getHpMax(false);

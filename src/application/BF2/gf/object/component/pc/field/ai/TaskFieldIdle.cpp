@@ -28,7 +28,7 @@ void TaskFieldIdle::update(BlackBoardField& bb) {
 
 bool TaskFieldIdleTurn::testCondition(const BlackBoardField& bb) {
     GfComPropertyPc* property = bb.m_property;
-    GfComPropertyPc* leader = GfObjUtil::getObj(GfGameManager::getPartyLeader())->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* leader = GfObjUtil::getObj(GfGameManager::getPartyLeader())->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if ((property->m_field.m_statusFlags & 4) && bb.m_property->m_moveDir.dot(leader->m_moveDir) < 0.0f) {
         return (bb.m_flags & 8) != 0;
     }
@@ -36,7 +36,7 @@ bool TaskFieldIdleTurn::testCondition(const BlackBoardField& bb) {
 }
 
 void TaskFieldIdleTurn::update(BlackBoardField& bb) {
-    GfComPropertyPc* leader = GfObjUtil::getObj(GfGameManager::getPartyLeader())->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* leader = GfObjUtil::getObj(GfGameManager::getPartyLeader())->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     bb.m_property->setInputDirPow(leader->m_moveDir, 1.0f);
     bb.m_flags &= ~8;
 }

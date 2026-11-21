@@ -80,7 +80,7 @@ void GfVolumeFade::applyFadeRatio() {
         float ratio = getFadeRatioForParts(VFPARTS(parts));
         acc.setParams(m_params, -1);
         if (GfObj* obj = GfObjUtil::getObj(m_handle)) {
-            if (GfComModel* model = obj->getComponent<GfComModel>(1)) {
+            if (GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
                 model->m_volumeFade.m_partsAlpha[parts] = 1.0f - ratio;
             }
         }

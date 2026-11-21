@@ -23,7 +23,7 @@ void GfComBehavior::callbackAnim(GfComAsm* com, const CallBackCache& cache) {
     const char* name = cache.m_event->m_name;
     if (strcmp(name, "weaponAttach") == 0) {
         GfMountManager::execMount(static_cast<GfObj*>(m_owner)->m_handle, GFATTACH(0), OPTMNT(1));
-        if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(7)) {
+        if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
             MsgFxWeapon msg;
             msg.m_rightHandle = GfMountManager::getOptionRight(static_cast<GfObj*>(m_owner)->m_handle, GFATTACH(0));
             msg.m_leftHandle = GfMountManager::getOptionLeft(static_cast<GfObj*>(m_owner)->m_handle, GFATTACH(0));
@@ -32,7 +32,7 @@ void GfComBehavior::callbackAnim(GfComAsm* com, const CallBackCache& cache) {
         }
     } else if (strcmp(name, "weaponDetach") == 0) {
         GfMountManager::execMount(static_cast<GfObj*>(m_owner)->m_handle, GFATTACH(0), OPTMNT(2));
-        if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(7)) {
+        if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
             MsgFxWeapon msg;
             msg.m_type = 1;
             msg.m_rightHandle = GfMountManager::getOptionRight(static_cast<GfObj*>(m_owner)->m_handle, GFATTACH(0));
@@ -41,7 +41,7 @@ void GfComBehavior::callbackAnim(GfComAsm* com, const CallBackCache& cache) {
             caster->recieveMessage(obj, msg);
         }
     } else if (strcmp(name, "weaponChange") == 0) {
-        if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(7)) {
+        if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
             MsgObjectNotifyAsmCallback msg(com, cache.m_event);
             GfObj* obj = static_cast<GfObj*>(m_owner);
             caster->recieveMessage(obj, msg);

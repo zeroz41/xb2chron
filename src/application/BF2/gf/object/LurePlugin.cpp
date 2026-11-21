@@ -10,6 +10,7 @@
 #include "classes/fw/ParamManager.h"
 #include "classes/fw/UpdatableObject.h"
 #include "fw/Transform.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf { namespace pc {
 
@@ -27,7 +28,7 @@ void LurePlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&) {
     gf::GF_OBJ_HANDLE* target = StateUtil::getTarget(behavior);
     if (target != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         const AccessParam* param = m_paramList->getAdapter(0).get<AccessParam>();
-        GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         if (!isActiveRangeLure(*property, *param, target)) {
             target = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
         }

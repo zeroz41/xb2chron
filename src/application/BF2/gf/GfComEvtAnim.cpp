@@ -259,7 +259,7 @@ void GfComEvtAnim::updateSetup() {
     if (m_setupFlags & 1) {
         return;
     }
-    if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         m_asm.setup(getLayer(), model, m_res, m_state.m_str, m_sampleFlag);
         m_mot.setup(model, m_res, m_sampleFlag);
         m_setupFlags |= 1;

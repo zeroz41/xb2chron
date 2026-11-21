@@ -26,7 +26,7 @@ TargetIKPlugin::TargetIKPlugin()
 TargetIKPlugin::~TargetIKPlugin() {}
 
 bool TargetIKPlugin::setup(gf::GfComBehaviorPc& behavior) {
-    GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(3);
+    GfComIK* ik = behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
     fw::LookIkSolver* solver = ik->getSolver<fw::LookIkSolver>(3);
     if (solver == nullptr) {
         return false;
@@ -60,7 +60,7 @@ void TargetIKPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&
         return;
     }
     const LookParam* param = m_param.get<LookParam>();
-    GfComAsm* asmCom = behavior.m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = behavior.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom != nullptr) {
         unsigned long attribute = asmCom->getAttribute(AsmCategory(0), AnimLayer(0));
         float step = info.m_deltaTime / param->changeBehaviorTime;
@@ -80,7 +80,7 @@ void TargetIKPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&
         return;
     }
     m_solver->setTarget(msg.m_point);
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfObjAcc acc(target);
     unsigned int attribute = acc.getAttribute();
     bool outOfRange = !isActiveRange(*property, msg.m_point);

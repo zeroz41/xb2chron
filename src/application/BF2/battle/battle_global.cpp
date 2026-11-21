@@ -1565,7 +1565,7 @@ inline void BattleGlobal::SLOW_PROC_DATA::Finalize() {
     if (dynamicsChara < 90) {
         const BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(dynamicsChara);
         if (chr != nullptr) {
-            gf::GfComDynamics* dynamics = chr->GetObject()->getComponent<gf::GfComDynamics>(8);
+            gf::GfComDynamics* dynamics = chr->GetObject()->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
             if (dynamics != nullptr) {
                 dynamics->m_updater.m_timeScale = 1.0f;
             }
@@ -1605,7 +1605,7 @@ void BattleGlobal::SetSlowDynamicsSpeed(unsigned int id, int chara, unsigned int
     if (chr == nullptr) {
         return;
     }
-    gf::GfComDynamics* dynamics = chr->GetObject()->getComponent<gf::GfComDynamics>(8);
+    gf::GfComDynamics* dynamics = chr->GetObject()->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
     if (dynamics == nullptr) {
         return;
     }

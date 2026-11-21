@@ -226,7 +226,7 @@ static const char* const sTalkStateNames[4] = {"S_talkA_00", "S_talkA_01", "S_ta
 static const char* const sTalkCmdNames[4] = {"C_talkA_00", nullptr, "C_talkA_02", nullptr};
 
 void GfComBehaviorNpc::procMsgGameTalkAction(fw::MessageObject* from, MsgGameTalkAction& msg) {
-    GfComAsm* com = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* com = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (com == nullptr) {
         return;
     }
@@ -292,7 +292,7 @@ void GfComBehaviorNpc::cleanup() {
         }
     }
     if (pad_1b8.get() != nullptr) {
-        if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->getBoneReferenceFrame("JU_neck").get() != nullptr) {
                 model->destroyBoneReferenceFrame("JU_neck");
             } else if (model->getBoneReferenceFrame("JU_spA").get() != nullptr) {
@@ -313,7 +313,7 @@ gmk::GmkRouteNavi* GfComBehaviorNpc::getGmkRouteNavi() const {
 }
 
 fw::ColiMoveObject* GfComBehaviorNpc::getColiObject() const {
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider != nullptr) {
         fw::ColiObject* coli = collider->m_coliObjects[0];
         if (coli != nullptr) {
@@ -483,7 +483,7 @@ void GfComBehaviorNpc::moveToGoal(float deltaTime) {
         m_localSteer.apply(pad_f0, pad_f0);
     }
     float goal = atan2f(pad_f0.x, pad_f0.z);
-    fw::Transform& transform = m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransformForWrite();
+    fw::Transform& transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
     mm::Vec3 front = transform.rotation.rotate(mm::Vec3::unitZ);
     float cur = atan2f(front.x, front.z);
     float half = (cur + mm::normalizeRadian(goal - cur) * 0.1f) * 0.5f;
@@ -491,7 +491,7 @@ void GfComBehaviorNpc::moveToGoal(float deltaTime) {
     m_reactionRot.w = cosf(half);
     m_reactionRot.x = 0.0f;
     m_reactionRot.z = 0.0f;
-    m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransformForWrite().rotation = m_reactionRot;
+    m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite().rotation = m_reactionRot;
 }
 
 void GfComBehaviorNpc::createFsm() {
@@ -512,7 +512,7 @@ void GfComBehaviorNpc::createFsm() {
 }
 
 GfComAsm* GfComBehaviorNpc::getComAsm() const {
-    return m_owner->getComponent<GfComAsm>(2);
+    return m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
 }
 
 void GfComBehaviorNpc::setGoalPos(const mm::Vec3& pos) {
@@ -520,7 +520,7 @@ void GfComBehaviorNpc::setGoalPos(const mm::Vec3& pos) {
 }
 
 const mm::Vec3& GfComBehaviorNpc::getPos() const {
-    return m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransform().position;
+    return m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransform().position;
 }
 
 void GfComBehaviorNpc::execTurnCmd(float rotY) {

@@ -8,6 +8,7 @@
 #include "classes/fw/ReferenceFrame.h"
 #include "classes/fw/UpdatableObject.h"
 #include "classes/gf/GfComVisible.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -17,7 +18,7 @@ void GfComVisible::setup(const SetupInfo& info) {
     fw::VisibleObject::SetupInfo visibleInfo;
     visibleInfo.layer = getLayer();
     m_visible = fw::VisibleObject::create(visibleInfo, getAllocator(ALLOCATOR(0)));
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform != nullptr) {
         m_visible->m_frame = transform->m_childFrame.get() == nullptr ? transform->m_frame : transform->m_childFrame;
     }

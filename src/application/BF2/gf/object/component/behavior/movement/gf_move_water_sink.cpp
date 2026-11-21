@@ -7,6 +7,7 @@
 #include "classes/gf/GfComBehavior.h"
 #include "classes/gf/Plugin.h"
 #include "fw/UpdateInfo.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -33,7 +34,7 @@ void EyeBlinkPlugin::cleanup(gf::GfComBehavior&) {}
 
 // 1.0.0's helpers; 3.0.1 keeps no copy of them (inline)
 inline void EyeBlinkPlugin::setMode(Mode mode) {
-    GfComAsm* asmCom = m_behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }
@@ -97,7 +98,7 @@ void EyeBlinkPlugin::onActivate() {
 void EyeBlinkPlugin::onDeactivate() {
     if (m_mode != MODE_WAIT) {
         const Param* param = getParameter();
-        GfComAsm* asmCom = m_behavior->m_owner->getComponent<GfComAsm>(2);
+        GfComAsm* asmCom = m_behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
         if (param != nullptr && asmCom != nullptr) {
             asmCom->easeOut("S_eye_close", param->m_openTime, AnimLayer(3));
         }

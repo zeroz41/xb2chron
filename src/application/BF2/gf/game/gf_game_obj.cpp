@@ -292,7 +292,7 @@ void GfGameObj::setupForLoopEffect(GfObjAcc& acc) {
     if (acc.getType() == 5) {
         const char* effect = GfDataEnemy::getLoopEffect(acc.getEnRscId());
         if (effect != nullptr) {
-            GfComEffectCaster* caster = acc.getObj()->getComponent<GfComEffectCaster>(7);
+            GfComEffectCaster* caster = acc.getObj()->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
             if (caster != nullptr) {
                 GfComEffectCaster::EffectSetUp setup;
                 setup.m_name = effect;
@@ -724,13 +724,13 @@ void GfGameObjEnemy::calcGenusLink(Pair& pair) {
         return;
     }
     if (GfObj* obj = GfObjUtil::getObj(pair.pad_0)) {
-        GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6);
+        GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && behavior->pad_54e4) {
             return;
         }
     }
     if (GfObj* obj = GfObjUtil::getObj(pair.pad_8)) {
-        GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(6);
+        GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         if (behavior != nullptr && behavior->pad_54e4) {
             return;
         }

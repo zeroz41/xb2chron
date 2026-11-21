@@ -30,7 +30,7 @@ GfComPropertyEnemy::~GfComPropertyEnemy() {}
 
 void GfComPropertyEnemy::setup(const SetupInfo& info) {
     m_battleProperty.Initialize(*this);
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     m_transform = transform->getFrame()->m_worldTransform;
     m_prevTransform = m_transform;
 }
@@ -41,7 +41,7 @@ void GfComPropertyEnemy::cleanup() {
 
 void GfComPropertyEnemy::flush() {
     m_battleProperty.Update(*this);
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     m_transform = transform->getFrame()->m_worldTransform;
 }
 
@@ -51,7 +51,7 @@ void GfComPropertyEnemy::writeBack() {
 
 // how far the water surface the env sensor found is above the object; none when it found no water
 bool GfComPropertyEnemy::getWaterHeight(float& height) const {
-    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(11);
+    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     if (sensor->getSensor().m_flags & 2) {
         GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
         if (acc.getObj() != nullptr) {
@@ -95,9 +95,9 @@ static bool getWaterDeadRate(GF_OBJ_HANDLE* handle, float& rate) {
 
 // a field death: the object fell through the dead plane since writeBack, or stands in water deep enough to drown
 bool GfComPropertyEnemy::isFieldDeadCondMatched() const {
-    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(11);
+    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     if (sensor->getSensor().m_flags & 4) {
-        GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+        GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
         const fw::Transform& world = transform->getFrame()->getWorldTransform();
         float deadHeight = sensor->getSensor().m_vertical.m_deadPlane.m_height;
         if (deadHeight < m_prevTransform.position.y && world.position.y <= deadHeight) {

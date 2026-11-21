@@ -17,6 +17,7 @@
 #include "mm/Quat.h"
 #include "mm/Vec3.h"
 #include "classes/gf/GfComModel.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -33,7 +34,7 @@ void GfComAsm::setup(const SetupInfo& info) {
     if (info.m_res == nullptr) {
         return;
     }
-    GfComModel* model = m_owner->getComponent<GfComModel>(1);
+    GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     if (model == nullptr) {
         return;
     }

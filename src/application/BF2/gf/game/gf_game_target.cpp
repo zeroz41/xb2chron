@@ -398,7 +398,7 @@ void GfGameTarget::gevSwapFormation(unsigned int, unsigned int) {
         }
         m_player = mover;
         if (GfObj* obj = GfObjUtil::getObj(mover)) {
-            mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame = obj->getComponent<GfComTransform>(0)->getFrame();
+            mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame();
             GfGameSearchObj::getInfo(m_enemySearch)->m_frame = frame;
             GfGameSearchObj::getInfo(m_autoSearch)->m_frame = frame;
         }
@@ -460,7 +460,7 @@ void GfGameTarget::StateDriverNotActive::onStep(void* owner, const void* arg) {
     if (GfGameManager::isEnableFieldBattleTarget()) {
         GF_OBJ_HANDLE* mover = GfGameManager::getControlMover();
         if (GfObj* obj = GfObjUtil::getObj(mover)) {
-            if (obj->getComponent<GfComTransform>(0) != nullptr) {
+            if (obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM) != nullptr) {
                 static_cast<GfGameTarget*>(owner)->m_player = mover;
                 requestState(1);
             }

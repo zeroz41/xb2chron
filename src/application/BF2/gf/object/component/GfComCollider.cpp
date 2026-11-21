@@ -62,7 +62,7 @@ void GfComCollider::createColi(const Create& create, unsigned int index, const I
                                mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame) {
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> target = frame;
     if (target.get() == nullptr) {
-        target = m_owner->getComponent<GfComTransform>(0)->getFrame();
+        target = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame();
     }
     m_coliObjects[index] = create(info, target);
     unsigned int mask = info.m_eventMask;
@@ -72,7 +72,7 @@ void GfComCollider::createColi(const Create& create, unsigned int index, const I
     coli->m_listener = listener;
     m_coliObjects[index]->setUserData(&m_userData);
     if (info.m_shape != nullptr && info.m_shape->m_kind == 5) {
-        if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             m_poseModifier.bind(model->m_model, m_coliObjects[index], getAllocator(ALLOCATOR(0)));
             if (fw::AnimationManager* manager = mm::mtl::PtrSingleton<fw::AnimationManager>::get()) {
                 manager->addAfterModifier(getLayer(), m_poseModifier);

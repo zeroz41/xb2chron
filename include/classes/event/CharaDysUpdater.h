@@ -17,7 +17,7 @@ public:
     // bit 1 of m_flags and keeps the value; inline in 3.0.1 (the liner commands' updates)
     void resetMovement(int value) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
-            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(8)) {
+            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
                 dynamics->resetMovement();
             }
         }
@@ -28,7 +28,7 @@ public:
     // movement, sets bit 0 of m_flags and keeps the value; inline in 3.0.1 (CharaObj::resetDynamics)
     void resetDynamics(int value) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
-            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(8)) {
+            if (gf::GfComDynamics* dynamics = obj->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
                 dynamics->m_updater.m_resetRequest = true;
                 dynamics->resetMovement();
             }

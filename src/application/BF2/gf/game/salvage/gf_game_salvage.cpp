@@ -409,7 +409,7 @@ void GfGameSalvage::playAnimation(AnimationType type) {
     if (obj == nullptr) {
         return;
     }
-    GfComAsm* comAsm = obj->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return;
     }
@@ -433,7 +433,7 @@ bool GfGameSalvage::isAnimationEnd() const {
     if (obj == nullptr) {
         return true;
     }
-    GfComAsm* comAsm = obj->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return true;
     }
@@ -458,7 +458,7 @@ GfComBehaviorSalvage* GfGameSalvage::getGfComBehaviorSalvage() const {
     if (obj == nullptr) {
         return nullptr;
     }
-    return obj->getComponent<GfComBehaviorSalvage>(6);
+    return obj->getComponent<GfComBehaviorSalvage>(gf::GFCOM_SLOT_BEHAVIOR);
 }
 
 
@@ -675,7 +675,7 @@ bool GfGameSalvage::isClimbEnd() {
     if (obj == nullptr) {
         return true;
     }
-    GfComAsm* comAsm = obj->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm == nullptr) {
         return true;
     }

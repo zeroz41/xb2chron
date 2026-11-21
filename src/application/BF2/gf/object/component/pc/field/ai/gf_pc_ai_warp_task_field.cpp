@@ -160,7 +160,7 @@ void TaskFieldCheckWarpBattleWaterDead::update(BlackBoardField& bb) {
         GfObj* obj =
             GfObjUtil::getObj(formation->m_players[formation->m_players[property->m_setupKind].m_followIndex].m_handle);
         if (obj != nullptr) {
-            GfComPropertyPc* followed = obj->getComponent<GfComPropertyPc>(5);
+            GfComPropertyPc* followed = obj->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
             // declared here: its lifetime starts before the tests, which keeps the component slot's null path
             fw::Transform warp;
             // read through a reference (a 4-byte aligned load): the original tests the flag and the water level with
@@ -169,7 +169,7 @@ void TaskFieldCheckWarpBattleWaterDead::update(BlackBoardField& bb) {
             if ((flags & 2) && followed->m_waterLevel == 0) {
                 warp.rotation = formation->getFollowTransform(property->m_setupKind).rotation;
                 const mm::Vec3& pos = formation->m_targetPos[property->m_setupKind];
-                GfComEnvSensor* sensor = property->m_owner->getComponent<GfComEnvSensor>(11);
+                GfComEnvSensor* sensor = property->m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
                 const float* reach = sensor->m_param.get<float>();
                 EnviromentSensor::VerticalPacket packet;
                 packet.m_type = 3;

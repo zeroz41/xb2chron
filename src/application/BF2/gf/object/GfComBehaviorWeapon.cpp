@@ -32,7 +32,7 @@ bool GfComBehaviorWeapon::recieveMessage(fw::MessageObject* sender, fw::Message&
 }
 
 void GfComBehaviorWeapon::procMsgObjectNotifyAsmCallback(fw::MessageObject* sender, MsgObjectNotifyAsmCallback& msg) {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }
@@ -62,7 +62,7 @@ void GfComBehaviorWeapon::procMsgObjectOnChangeWeapon(fw::MessageObject* sender,
         state += motion + 3;
         state += "_";
     }
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }
@@ -87,7 +87,7 @@ GfComBehaviorWeapon::GfComBehaviorWeapon() : m_commands(getAllocator(ALLOCATOR(0
 GfComBehaviorWeapon::~GfComBehaviorWeapon() {}
 
 void GfComBehaviorWeapon::update(const fw::UpdateInfo& info) {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }

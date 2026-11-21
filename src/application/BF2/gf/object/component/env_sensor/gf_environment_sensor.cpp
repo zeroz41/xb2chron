@@ -71,7 +71,7 @@ struct ContactLess {
 GfComBehaviorEvent::GfComBehaviorEvent() : m_flags(0) {}
 
 void GfComBehaviorEvent::setup() {
-    if (GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(2)) {
+    if (GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         evtAnim->m_asm.m_callbacks[0].name = "system";
         evtAnim->m_asm.m_callbacks[0].delegate.set(static_cast<GfComBehavior*>(this),
                                                    &GfComBehavior::callbackAnimForEvent);
@@ -98,8 +98,8 @@ void GfComBehaviorEvent::update(const fw::UpdateInfo& info) {
 }
 
 void GfComBehaviorEvent::setFootIK(bool enable) {
-    if (m_owner->getComponent<GfComIK>(3) != nullptr) {
-        GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(2);
+    if (m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK) != nullptr) {
+        GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (evtAnim != nullptr && evtAnim->m_asm.m_control != nullptr) {
             if (FootIkControllerPlugin* footIk = getPlugin<FootIkControllerPlugin>(FootIkControllerPlugin::PLUGIN_ID)) {
                 footIk->m_enableDownIK = enable;
@@ -111,8 +111,8 @@ void GfComBehaviorEvent::setFootIK(bool enable) {
 // turns the look IK toward its target (fades it in, or over to the new target once on) or fades it out; with
 // lookOnly the spine is left alone. Bit 1 of m_flags: the look IK is on
 void GfComBehaviorEvent::setTarget(bool enable, float time, bool lookOnly) {
-    if (GfComIK* ik = m_owner->getComponent<GfComIK>(3)) {
-        GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(2);
+    if (GfComIK* ik = m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
+        GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (evtAnim != nullptr && evtAnim->m_asm.m_control != nullptr) {
             if (fw::LookIkSolver* look = ik->getSolver<fw::LookIkSolver>(3)) {
                 fw::SpineIkSolver* spine = look->m_spine.get();
@@ -149,8 +149,8 @@ void GfComBehaviorEvent::setTarget(bool enable, float time, bool lookOnly) {
 }
 
 void GfComBehaviorEvent::setTargetPos(const mm::Vec3& pos) {
-    if (GfComIK* ik = m_owner->getComponent<GfComIK>(3)) {
-        GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(2);
+    if (GfComIK* ik = m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)) {
+        GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
         if (evtAnim != nullptr && evtAnim->m_asm.m_control != nullptr) {
             if (fw::LookIkSolver* look = ik->getSolver<fw::LookIkSolver>(3)) {
                 fw::SpineIkSolver* spine = look->m_spine.get();
@@ -178,7 +178,7 @@ void GfComBehaviorEvent::execTurnCmd(float rotY, float speed, float threshold, f
 
 bool GfComBehaviorEvent::recieveMessage(fw::MessageObject*, fw::Message& msg) {
     if (msg.m_id == 0x1000049) {
-        if (GfComPropertyEvent* property = m_owner->getComponent<GfComPropertyEvent>(5)) {
+        if (GfComPropertyEvent* property = m_owner->getComponent<GfComPropertyEvent>(gf::GFCOM_SLOT_PROPERTY)) {
             GfObj* owner = static_cast<GfObj*>(m_owner);
             property->recieveMessage(owner, msg);
         }

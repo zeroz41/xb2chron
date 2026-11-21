@@ -9,6 +9,7 @@
 #include "gf/MsgObjectNotifyDead.h"
 #include "gf/pc/StateUtil.h"
 #include "mm/Math.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf { namespace pc {
 
@@ -24,7 +25,7 @@ bool FallIntoColiPlugin::setup(gf::GfComBehaviorPc& behavior) {
     param.m_heightUp = 0.0f;
     param.m_heightDown = 30.0f;
     param.m_baseObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-    GfComTransform* transform = behavior.m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = behavior.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame = transform->getFrame();
     param.m_frame = frame;
     m_searchObj = gf::GfGameSearchObj::createObj(param);
@@ -71,7 +72,7 @@ void FallIntoColiPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateI
 }
 
 float FallIntoColiPlugin::getHeight(gf::GfComBehaviorPc& behavior) const {
-    GfComTransform* transform = behavior.m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = behavior.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame = transform->getFrame();
     return frame->getWorldTransform().position.y;
 }

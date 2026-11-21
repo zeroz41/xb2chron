@@ -10,6 +10,7 @@
 #include "gf/MsgPcFieldNotifyChangePlayerID.h"
 #include "anm/QsTransform.h"
 #include "mm/Math.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -51,7 +52,7 @@ void GfComPropertyPc::cleanup() {
 }
 
 void GfComPropertyPc::writeBack() {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     fw::Transform& world = transform->m_frame->getWorldTransformForWrite();
     world.position = m_pos;
     world.rotation = m_rot;
@@ -105,12 +106,12 @@ float GfComPropertyPc::getGravity() const {
 }
 
 const EnviromentSensor* GfComPropertyPc::getEnvSensor() const {
-    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(11);
+    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     return &sensor->getSensor();
 }
 
 void GfComPropertyPc::setEnvSensorCheckFlags(unsigned int flags, bool on) {
-    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(11);
+    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     if (on) {
         sensor->m_sensor.m_checkFlags |= flags;
     } else {

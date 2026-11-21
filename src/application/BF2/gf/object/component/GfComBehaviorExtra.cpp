@@ -8,6 +8,7 @@
 #include "classes/fw/UpdatableObject.h"
 #include "fw/Message.h"
 #include "string.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -17,7 +18,7 @@ bool GfComBehaviorExtra::recieveMessage(fw::MessageObject* sender, fw::Message& 
         procMsgObjectNotifyAsmCallback(sender, static_cast<MsgObjectNotifyAsmCallback&>(msg));
         break;
     case 0x1000022:
-        if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2)) {
+        if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             asmCom->execCmd("C_schedule_00_00", AnimLayer(0));
         }
         break;
@@ -28,7 +29,7 @@ bool GfComBehaviorExtra::recieveMessage(fw::MessageObject* sender, fw::Message& 
 }
 
 void GfComBehaviorExtra::procMsgObjectNotifyAsmCallback(fw::MessageObject* sender, MsgObjectNotifyAsmCallback& msg) {
-    if (m_owner->getComponent<GfComAsm>(2) == nullptr) {
+    if (m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM) == nullptr) {
         return;
     }
     const anm::AsmAnnotetion* annotation = msg.m_annotation;
@@ -46,7 +47,7 @@ void GfComBehaviorExtra::setup() {}
 void GfComBehaviorExtra::cleanup() {}
 
 void GfComBehaviorExtra::update(const fw::UpdateInfo& info) {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom == nullptr) {
         return;
     }

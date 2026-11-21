@@ -106,7 +106,7 @@ GfComBehaviorPc::~GfComBehaviorPc() {}
 
 void GfComBehaviorPc::setup(const SetupInfo& info) {
     static_cast<GfObj*>(m_owner)->pad_110 |= 2;  // GfGameTarget targets it (bit 2)
-    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         asmCom->m_callbacks[0].name = "system";
         asmCom->m_callbacks[0].delegate.set(static_cast<GfComBehavior*>(this), &GfComBehavior::callbackAnim);
         asmCom->m_callbacks[1].name = pc::ASM_CB_NAME_FIELD;
@@ -114,10 +114,10 @@ void GfComBehaviorPc::setup(const SetupInfo& info) {
         asmCom->m_callbacks[2].name = pc::ASM_CB_NAME_BATTLE;
         asmCom->m_callbacks[2].delegate.set(this, &GfComBehaviorPc::callbackBattle);
     }
-    if (GfComSound* sound = m_owner->getComponent<GfComSound>(10)) {
+    if (GfComSound* sound = m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND)) {
         sound->m_customInfoCallback.set(this, &GfComBehaviorPc::callbackSound);
     }
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     bool pad = (property->m_stateFlags & 0x400) != 0;
     if (pad) {
         m_agent.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, 160, 8) pc::PadAgent(0));
@@ -176,21 +176,21 @@ void GfComBehaviorPc::setup(const SetupInfo& info) {
     pc::registerBattleStates(m_hfsm);
     m_hfsm.endSetup();
     m_hfsm.setState(info.m_state);
-    GfComModel* model = m_owner->getComponent<GfComModel>(1);
+    GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     m_headFrame = model->createBoneReferenceFrame("JU_neck");
     if (m_headFrame.get() == nullptr) {
         m_headFrame = model->createBoneReferenceFrame("JU_spA");
         if (m_headFrame.get() == nullptr) {
-            m_headFrame = m_owner->getComponent<GfComTransform>(0)->getFrame();
+            m_headFrame = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame();
         }
     }
-    if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(7)) {
+    if (GfComEffectCaster* caster = m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         caster->m_chestHeight = property->m_chestHeight;
     }
 }
 
 void GfComBehaviorPc::callbackSound(const fw::ResSoundData& data, fw::SoundResSourceManager::CustomInfo* info) {
-    GfComPropertyPc* property = m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     unsigned int kind = property->m_setupKind - 1;
     if (kind < 5 && isAttenuationPack(data.m_packName)) {
         info->m_volume =
@@ -200,7 +200,7 @@ void GfComBehaviorPc::callbackSound(const fw::ResSoundData& data, fw::SoundResSo
 
 void GfComBehaviorPc::cleanup() {
     if (m_headFrame.get() != nullptr) {
-        GfComModel* model = m_owner->getComponent<GfComModel>(1);
+        GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
         if (model->getBoneReferenceFrame("JU_neck").get() != nullptr) {
             model->destroyBoneReferenceFrame("JU_neck");
         } else if (model->getBoneReferenceFrame("JU_spA").get() != nullptr) {
@@ -211,14 +211,14 @@ void GfComBehaviorPc::cleanup() {
     m_hfsm.cleanup();
     m_pluginManager.cleanup();
     if (m_agent) {
-        GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         m_agent->cleanup(*property);
         m_agent.reset();
     }
 }
 
 void GfComBehaviorPc::resetHeadColPosition(const fw::Transform& transform) {
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_headColiHeight > 1.1920929e-07f) {
         mm::Vec3 pos;
         calcHeadColiPos(property->m_headColiHeight, transform, &pos);
@@ -228,7 +228,7 @@ void GfComBehaviorPc::resetHeadColPosition(const fw::Transform& transform) {
 
 void GfComBehaviorPc::integrateMove(const fw::UpdateInfo& info) {
     pc::StateUtil::reflectionAdsorption(*this);
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if ((property->m_stateFlags & 0x10000) != 0) {
         return;
     }
@@ -246,11 +246,11 @@ void GfComBehaviorPc::integrateMove(const fw::UpdateInfo& info) {
 }
 
 void GfComBehaviorPc::onWarpNormal(GfComPropertyPc& property) {
-    GfComTransform* transform = m_owner->findComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const fw::Transform& world = transform->m_frame->getWorldTransform();
-    m_owner->getComponent<GfComEnvSensor>(11)->flushEnv(world);
+    m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->flushEnv(world);
     property.flush();
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const unsigned int& stateFlags = property.m_stateFlags;
     if (!((property.m_field.m_statusFlags & 0x8000) != 0 && (stateFlags & 0x800) != 0)) {
         if (property.m_waterLevel == 3) {
@@ -280,7 +280,7 @@ void GfComBehaviorPc::onWarpNormal(GfComPropertyPc& property) {
     property.m_moveVec2.y = 0.0f;
     property.m_moveSpeed = 0.0f;
     property.m_stateFlags = (property.m_stateFlags & ~0x80) | 0x10;
-    if (GfComDynamics* dynamics = m_owner->getComponent<GfComDynamics>(8)) {
+    if (GfComDynamics* dynamics = m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
         dynamics->resetMovement();
     }
     if (pc::FallDamagePlugin* plugin = getPlugin<pc::FallDamagePlugin>(pc::FallDamagePlugin::PLUGIN_ID)) {
@@ -303,16 +303,16 @@ void GfComBehaviorPc::onWarpNormal(GfComPropertyPc& property) {
 }
 
 void GfComBehaviorPc::onWarpWall(GfComPropertyPc& property) {
-    GfComTransform* transform = m_owner->findComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const fw::Transform& world = transform->m_frame->getWorldTransform();
-    m_owner->getComponent<GfComEnvSensor>(11)->flushEnv(world);
+    m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->flushEnv(world);
     property.flush();
-    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         if (asmCom->setState("S_climbidle_base", AnimLayer(0))) {
             m_hfsm.setState(0x2E);
         }
     }
-    if (GfComDynamics* dynamics = m_owner->getComponent<GfComDynamics>(8)) {
+    if (GfComDynamics* dynamics = m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
         dynamics->resetMovement();
     }
     const pc::WarpParam* param = property.m_paramList->getAdapter(2).get<pc::WarpParam>();
@@ -321,13 +321,13 @@ void GfComBehaviorPc::onWarpWall(GfComPropertyPc& property) {
 }
 
 void GfComBehaviorPc::onWarpBattle(GfComPropertyPc& property) {
-    GfComTransform* transform = m_owner->findComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const fw::Transform& world = transform->m_frame->getWorldTransform();
-    m_owner->getComponent<GfComEnvSensor>(11)->flushEnv(world);
+    m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->flushEnv(world);
     property.flush();
     property.m_moveSpeed = 0.0f;
     property.m_stateFlags &= ~0x80;
-    if (GfComDynamics* dynamics = m_owner->getComponent<GfComDynamics>(8)) {
+    if (GfComDynamics* dynamics = m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS)) {
         dynamics->resetMovement();
     }
     if (pc::FallDamagePlugin* plugin = getPlugin<pc::FallDamagePlugin>(pc::FallDamagePlugin::PLUGIN_ID)) {
@@ -339,11 +339,11 @@ void GfComBehaviorPc::onWarpBattle(GfComPropertyPc& property) {
 }
 
 bool GfComBehaviorPc::warpBattle(GfComPropertyPc& property) {
-    fw::ReferenceFrame* frame = m_owner->findComponent<GfComTransform>(0)->m_frame.operator->();
+    fw::ReferenceFrame* frame = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->m_frame.operator->();
     fw::Transform& world = frame->getWorldTransformForWrite();
     world.position = property.m_warpPos;
     world.rotation = property.m_warpRot;
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (fw::ColiObject* coli = collider->getColiObject(0)) {
         const mm::Quat& q = frame->m_worldTransform.rotation;
         const float x2 = q.x + q.x;
@@ -389,11 +389,11 @@ bool GfComBehaviorPc::warpExternal(GfComPropertyPc& property, const fw::Transfor
     if (pc::AttachPlugin* attach = getPlugin<pc::AttachPlugin>(pc::AttachPlugin::PLUGIN_ID)) {
         attach->setActivate(false);
     }
-    fw::ReferenceFrame* frame = m_owner->findComponent<GfComTransform>(0)->m_frame.operator->();
+    fw::ReferenceFrame* frame = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->m_frame.operator->();
     fw::Transform& world = frame->getWorldTransformForWrite();
     world.position = transform.position;
     world.rotation = transform.rotation;
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (fw::ColiObject* coli = collider->getColiObject(0)) {
         const mm::Quat& q = transform.rotation;
         const float x2 = q.x + q.x;
@@ -444,7 +444,7 @@ void GfComBehaviorPc::procMsgGameChangeTarget(fw::MessageObject* sender, MsgGame
         return;
     }
     pc::LookAtPlugin* lookAt = getPlugin<pc::LookAtPlugin>(pc::LookAtPlugin::PLUGIN_ID);
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (msg.m_target == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         targetIK->setActivate(false);
         if (lookAt && (property->m_field.m_statusFlags & 2) != 0) {
@@ -470,8 +470,8 @@ void GfComBehaviorPc::procMsgPcFieldSetFallMaxHeight(fw::MessageObject* sender, 
 
 void GfComBehaviorPc::procMsgPcFieldChangeControlModeForIra(fw::MessageObject*,
                                                             MsgPcFieldChangeControlModeForIra& msg) {
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     unsigned int flags = property->m_stateFlags;
     bool pad = (flags & 0x400) != 0;
     property->m_stateFlags = flags & ~0x4000000;
@@ -535,7 +535,7 @@ void GfComBehaviorPc::procMsgObjectNotifyDead(fw::MessageObject* sender, MsgObje
         pc::StateUtilField::requestGetOffRider(*this);
         pc::StateUtil::sendMessageToBuddy(*this, msg);
     } else {
-        GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         if ((property->m_stateFlags & 0x200) != 0) {
             pc::StateUtilField::requestGetOffRider(*this);
         }
@@ -585,8 +585,8 @@ void GfComBehaviorPc::procAnimCallback(GfComAsm* asmCom, const CallBackCache& ca
 }
 
 void GfComBehaviorPc::procMsgPcFieldReqFallDeadMotion(fw::MessageObject*, MsgPcFieldReqFallDeadMotion&) {
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);  // looked up, not used
-    GfComAsm* comAsm = m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);  // looked up, not used
+    GfComAsm* comAsm = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (strcmp(comAsm->getStateName(AnimLayer(0)), "S_fall") != 0) {
         comAsm->setState("S_fall", AnimLayer(0));
     }
@@ -601,14 +601,14 @@ bool isAttenuationPack(const char* packName) {
 }
 
 void GfComBehaviorPc::setEnableAgentField(bool enable) {
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (m_agent && property != nullptr) {
         m_agent->setFieldAI(*property, enable);
     }
 }
 
 void GfComBehaviorPc::setEnableAgentBattle(bool enable) {
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (m_agent && property != nullptr) {
         m_agent->setBattleAI(*property, enable);
     }

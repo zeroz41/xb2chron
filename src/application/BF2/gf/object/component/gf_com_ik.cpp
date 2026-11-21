@@ -27,6 +27,7 @@
 #include "classes/gf/GfComModel.h"
 #include "classes/gf/GfComProperty.h"
 #include "classes/gf/GfComTransform.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -54,7 +55,7 @@ static inline bool hasFootLabel(const anm::Skeleton* skeleton, unsigned short in
 void GfComIK::setup(const SetupInfo& info) {
     m_solvers.resize(9, mm::mtl::IntrusivePtr<fw::IkSolver>());
     unsigned int footCount = 0;
-    if (GfComModel* model = m_owner->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         if (model->m_pose != nullptr) {
             if (const anm::Skeleton* skeleton = model->m_pose->m_pSkeleton) {
                 if (hasFootLabel(skeleton, 2)) {
@@ -70,7 +71,7 @@ void GfComIK::setup(const SetupInfo& info) {
         }
     }
     m_footCount = footCount;
-    if (GfComProperty* property = m_owner->getComponent<GfComProperty>(5)) {
+    if (GfComProperty* property = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
         if (const GfEnvProperty* env = property->m_env.get()) {
 #line 267
             m_ground.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) Ground());
@@ -92,8 +93,8 @@ void GfComIK::cleanup() {
 }
 
 fw::RotateIkSolver* GfComIK::createRotateBodyIK(const char* bone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::RotateIkSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -107,8 +108,8 @@ fw::RotateIkSolver* GfComIK::createRotateBodyIK(const char* bone) {
 }
 
 fw::LookIkSolver* GfComIK::createLookIK(float spineFadeInTime, float spineFadeOutTime) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::LookIkSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -125,8 +126,8 @@ fw::LookIkSolver* GfComIK::createLookIK(float spineFadeInTime, float spineFadeOu
 }
 
 fw::PlacementGroundSolver* GfComIK::createPlacementGroundIK(float maxDown) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::PlacementGroundSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -143,8 +144,8 @@ fw::PlacementGroundSolver* GfComIK::createPlacementGroundIK(float maxDown) {
 }
 
 fw::SlopeGroundSolver* GfComIK::createSlopeGroundIK(float limit0, float limit1) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::SlopeGroundSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -162,8 +163,8 @@ fw::SlopeGroundSolver* GfComIK::createSlopeGroundIK(float limit0, float limit1) 
 }
 
 fw::TwoCharaGroundSolver* GfComIK::createTwoCharaGroundIK(float maxDown, const char* mainRootBone, const char* subRootBone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::TwoCharaGroundSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -182,8 +183,8 @@ fw::TwoCharaGroundSolver* GfComIK::createTwoCharaGroundIK(float maxDown, const c
 }
 
 fw::SphericalCoordinatesIkSolver* GfComIK::createSphericalCoordinatesIkSolver(const fw::ParamAdapter& param, const char* bone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::SphericalCoordinatesIkSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -197,8 +198,8 @@ fw::SphericalCoordinatesIkSolver* GfComIK::createSphericalCoordinatesIkSolver(co
 }
 
 fw::SpineRotateIKSolver* GfComIK::createSpineRotateIkSolver(const fw::ParamAdapter& param, const char* firstBone, const char* secondBone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::SpineRotateIKSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -212,8 +213,8 @@ fw::SpineRotateIKSolver* GfComIK::createSpineRotateIkSolver(const fw::ParamAdapt
 }
 
 fw::TransLocalIkSolver* GfComIK::createTransEyeIkSolver(unsigned int slot, const char* bone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::TransLocalIkSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -227,8 +228,8 @@ fw::TransLocalIkSolver* GfComIK::createTransEyeIkSolver(unsigned int slot, const
 }
 
 fw::RotateLocalIkSolver* GfComIK::createRotateEyeIkSolver(unsigned int slot, const char* bone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::RotateLocalIkSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (model->m_pose != nullptr) {
@@ -242,8 +243,8 @@ fw::RotateLocalIkSolver* GfComIK::createRotateEyeIkSolver(unsigned int slot, con
 }
 
 fw::BlowRotateIkSolver* GfComIK::createBlowRotateIkSolver(const char* bone) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
-    GfComModel* model = m_owner->findComponent<GfComModel>(1);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComModel* model = m_owner->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     fw::BlowRotateIkSolver* solver = nullptr;
     mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
     if (anm::Pose* pose = model->m_pose) {

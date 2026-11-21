@@ -32,10 +32,10 @@ GfComSound::GfComSound()
 GfComSound::~GfComSound() {}
 
 void GfComSound::setup() {
-    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         asmCom->m_callbacks[4].name = SOUND_CALLBACK_EVENT_NAME;
         asmCom->m_callbacks[4].delegate.set(this, &GfComSound::callbackAnim);
-    } else if (GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(2)) {
+    } else if (GfComEvtAnim* evtAnim = m_owner->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         evtAnim->m_asm.m_callbacks[4].name = SOUND_CALLBACK_EVENT_NAME;
         evtAnim->m_asm.m_callbacks[4].delegate.set(this, &GfComSound::callbackAnimForEvent);
     }
@@ -87,7 +87,7 @@ unsigned int GfComSound::flush() {
         for (CacheIterator it = m_cache.begin(); it != end; ++it) {
             SoundInfo& info = *it;
             if (info.m_frame.get() != nullptr && info.m_follow) {
-                GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+                GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
                 mm::Vec3 pos;
                 transform->getFrame()->getWorldTransform().rotation.rotate(pos, info.m_offset);
                 pos += info.m_frame->getWorldTransform().position;
@@ -115,7 +115,7 @@ bool GfComSound::playSe(const char* name, float volume, const mm::Vec3& offset, 
     SoundInfo info;
     info.m_handle = handle;
     info.m_name = name;
-    info.m_frame = m_owner->getComponent<GfComTransform>(0)->getFrame();
+    info.m_frame = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame();
     info.m_type = 0;
     info.m_offset = offset;
     m_cache.push_back(info);
@@ -143,7 +143,7 @@ bool GfComSound::playSeBone(const char* name, const char* bone, float volume, co
     SoundInfo info;
     info.m_handle = handle;
     info.m_name = name;
-    info.m_frame = m_owner->getComponent<GfComModel>(1)->createBoneReferenceFrame(bone);
+    info.m_frame = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->createBoneReferenceFrame(bone);
     info.m_type = 1;
     info.m_boneName = bone;
     info.m_offset = offset;
@@ -209,7 +209,7 @@ GfComSound::CacheIterator GfComSound::eraseCache(CacheIterator it) {
         fw::SoundResSourceManager::stopSe((*it).m_handle, 0.05f);
     }
     if ((*it).m_type == 1) {
-        m_owner->getComponent<GfComModel>(1)->destroyBoneReferenceFrame((*it).m_boneName.m_str);
+        m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->destroyBoneReferenceFrame((*it).m_boneName.m_str);
     }
     return m_cache.erase(it);
 }
@@ -235,7 +235,7 @@ void GfComSound::changeLayer(unsigned int prevLayer, unsigned int layer) {
 }
 
 void GfComSound::flushVariables() {
-    GfComProperty* property = m_owner->getComponent<GfComProperty>(5);
+    GfComProperty* property = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
     if (property == nullptr) {
         return;
     }

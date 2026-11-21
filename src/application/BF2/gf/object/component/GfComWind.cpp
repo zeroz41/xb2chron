@@ -7,6 +7,7 @@
 #include "classes/fw/WindProbe.h"
 #include "classes/gf/GfComWind.h"
 #include "fw/WindFactory.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -17,7 +18,7 @@ GfComWind::~GfComWind() {
 }
 
 void GfComWind::setup(const SetupInfo& info) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame =
         transform->m_childFrame.get() == nullptr ? transform->m_frame : transform->m_childFrame;
     m_probe = fw::WindFactory::createProbe(info.capacity, info.radius, frame, info.isMain);

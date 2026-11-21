@@ -120,7 +120,7 @@ void AFieldSeq::seqWaitUIEnd(float) {
     if (m_isFsSucceeded) {
         GfObjAcc acc(m_handle);
         if (acc.m_obj != nullptr) {
-            if (GfComBehaviorGmk* behavior = acc.getObj()->getComponent<GfComBehaviorGmk>(6)) {
+            if (GfComBehaviorGmk* behavior = acc.getObj()->getComponent<GfComBehaviorGmk>(gf::GFCOM_SLOT_BEHAVIOR)) {
                 behavior->disposeMenuObj();
             }
         }

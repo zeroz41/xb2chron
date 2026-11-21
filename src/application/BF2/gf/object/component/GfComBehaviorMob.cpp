@@ -119,11 +119,11 @@ void GfComBehaviorMob::createFsm() {
 }
 
 const mm::Vec3& GfComBehaviorMob::getPos() const {
-    return m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransform().position;
+    return m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransform().position;
 }
 
 const mm::Quat& GfComBehaviorMob::getRot() const {
-    return m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransform().rotation;
+    return m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransform().rotation;
 }
 
 bool GfComBehaviorMob::isMove() const {
@@ -144,7 +144,7 @@ bool GfComBehaviorMob::isMove() const {
 }
 
 fw::ColiMoveObject* GfComBehaviorMob::getColiObject() const {
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider != nullptr) {
         fw::ColiObject* coli = collider->m_coliObjects[0];
         if (coli != nullptr) {
@@ -379,7 +379,7 @@ void GfComBehaviorMob::moveToGoal(float) {
     if (m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         m_localSteer.apply(pad_100, pad_100);
     }
-    fw::Transform& transform = m_owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransformForWrite();
+    fw::Transform& transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
     float goal = atan2f(pad_100.x, pad_100.z);
     mm::Vec3 front = transform.rotation.rotate(mm::Vec3::unitZ);
     float cur = atan2f(front.x, front.z);

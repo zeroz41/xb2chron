@@ -143,7 +143,7 @@ CharacterParameter* BattleCharacter::GetCharacterParameter(bool) {
 
 void BattleCharacter::SetWeaponType(int type) {
     m_weaponType = type;
-    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(2);
+    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (com != nullptr) {
         com->setVariable("V_weaponselect", (int)gf::GfDataWeapon::getAsmWeaponType(m_weaponType));
     }
@@ -264,7 +264,7 @@ bool BattleCharacter::IsInputButtonDirect(gf::pc::InputID id) const {
     } else {
         obj = gf::GfObjUtil::getObj(m_handle);
     }
-    gf::GfComPropertyPc* property = obj->getComponent<gf::GfComPropertyPc>(5);
+    gf::GfComPropertyPc* property = obj->getComponent<gf::GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     return property->m_inputFlags[id];
 }
 
@@ -481,7 +481,7 @@ void BattleCharacter::DispBladeLine(bool disp, float time) {
     if (gf::GfObjUtil::getObj(m_handle) == nullptr) {
         return;
     }
-    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(2);
+    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (com == nullptr) {
         return;
     }
@@ -500,10 +500,10 @@ bool BattleCharacter::IsEnableBattleFace() const {
 const gf::EnviromentSensor* BattleCharacter::GetEnviromentSensor() const {
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     if (m_isPlayer) {
-        return obj->getComponent<gf::GfComPropertyPc>(5)->getEnvSensor();
+        return obj->getComponent<gf::GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     }
-    gf::GfComPropertyEnemy* enemy = obj->findComponent<gf::GfComPropertyEnemy>(5);
-    return &enemy->m_owner->getComponent<gf::GfComEnvSensor>(11)->getSensor();
+    gf::GfComPropertyEnemy* enemy = obj->findComponent<gf::GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
+    return &enemy->m_owner->getComponent<gf::GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->getSensor();
 }
 
 void BattleCharacter::NotifyHateElse() {
@@ -727,7 +727,7 @@ void BattleCharacter::PlaySystemSE(BTL_SE se, int no, bool flag0, bool flag1) {
     if (tag == nullptr) {
         return;
     }
-    gf::GfComSound* sound = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComSound>(10);
+    gf::GfComSound* sound = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComSound>(gf::GFCOM_SLOT_SOUND);
     if (sound != nullptr) {
         mm::mtl::FixStr<32> name;
         name.format("btl_%s_%03d", tag, no);
@@ -753,7 +753,7 @@ bool BattleCharacter::PlaySE(BTL_SE se, int no, const mm::Vec3* pos, bool follow
     if (tag == nullptr) {
         return false;
     }
-    gf::GfComSound* sound = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComSound>(10);
+    gf::GfComSound* sound = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComSound>(gf::GFCOM_SLOT_SOUND);
     if (sound == nullptr) {
         return false;
     }
@@ -779,7 +779,7 @@ void BattleCharacter::StopSE(BTL_SE se, int no) {
     if (tag == nullptr) {
         return;
     }
-    gf::GfComSound* sound = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComSound>(10);
+    gf::GfComSound* sound = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComSound>(gf::GFCOM_SLOT_SOUND);
     if (sound != nullptr) {
         mm::mtl::FixStr<32> name;
         name.format("btl_%s_%03d", tag, no);
@@ -1301,7 +1301,7 @@ const gf::GfComProperty* BattleCharacter::GetComPropertyConst() const {
     if (obj == nullptr) {
         return nullptr;
     }
-    return obj->getComponent<gf::GfComProperty>(5);
+    return obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
 }
 
 gf::GfComEffectCaster* BattleCharacter::GetEffectCaster() {
@@ -1309,7 +1309,7 @@ gf::GfComEffectCaster* BattleCharacter::GetEffectCaster() {
     if (obj == nullptr) {
         return nullptr;
     }
-    return obj->getComponent<gf::GfComEffectCaster>(7);
+    return obj->getComponent<gf::GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER);
 }
 
 bool BattleCharacter::IsEnableArtsHeight(bool withDriver) const {
@@ -2125,7 +2125,7 @@ bool BattleCharacter::IsOnSlide() const {
     if (!m_isPlayer) {
         return false;
     }
-    gf::GfComPropertyPc* pc = gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComPropertyPc>(5);
+    gf::GfComPropertyPc* pc = gf::GfObjUtil::getObj(m_handle)->findComponent<gf::GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     return (pc->m_stateFlags >> 7) & 1;
 }
 
@@ -2153,7 +2153,7 @@ gf::GF_OBJ_HANDLE* BattleCharacter::GetBuddyTargetObjectHandle() const {
 const char* BattleCharacter::GetNowAnimationStateName() const {
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
     if (obj != nullptr) {
-        if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(2)) {
+        if (gf::GfComAsm* com = obj->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             return com->getStateName(static_cast<gf::AnimLayer>(0));
         }
     }
@@ -2161,7 +2161,7 @@ const char* BattleCharacter::GetNowAnimationStateName() const {
 }
 
 float BattleCharacter::GetAnimationFrame() const {
-    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(2);
+    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
     float frame = 0.0f;
     if (com != nullptr) {
         frame = com->getLocalTime(static_cast<gf::AnimLayer>(0)) * 30.0f;
@@ -2229,7 +2229,7 @@ void BattleCharacter::SetCollisionPriority(int priority) {
         return;
     }
     gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
-    if (const gf::GfComCollider* collider = obj->getComponent<gf::GfComCollider>(4)) {
+    if (const gf::GfComCollider* collider = obj->getComponent<gf::GfComCollider>(gf::GFCOM_SLOT_COLLIDER)) {
         if (fw::ColiObject* coli = collider->m_coliObjects[0]) {
             short prev = coli->getPriority();
             coli->setPriority(priority);
@@ -2251,7 +2251,7 @@ void BattleCharacter::ResetCollisionPriority() {
     if (m_savedColiPriority == -30000) {
         objPriority = m_savedObjPriority;
     } else {
-        if (const gf::GfComCollider* collider = obj->getComponent<gf::GfComCollider>(4)) {
+        if (const gf::GfComCollider* collider = obj->getComponent<gf::GfComCollider>(gf::GFCOM_SLOT_COLLIDER)) {
             if (fw::ColiObject* coli = collider->m_coliObjects[0]) {
                 coli->setPriority(m_savedColiPriority);
             }
@@ -2269,7 +2269,7 @@ void BattleCharacter::WriteBackChrCollisionFlag() {
     if (!pad_F03_5) {
         return;
     }
-    const gf::GfComCollider* collider = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComCollider>(4);
+    const gf::GfComCollider* collider = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider == nullptr) {
         return;
     }
@@ -2575,12 +2575,12 @@ void BattleCharacter::TakeOverChangeIra(BattleCharacter* other) {
     if (m_isPlayer) {
         gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
         if (obj != nullptr) {
-            gf::GfComProperty* property = obj->getComponent<gf::GfComProperty>(5);
+            gf::GfComProperty* property = obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
             if (property != nullptr && property->m_target.get() != nullptr) {
                 gf::GF_OBJ_HANDLE* current = property->m_target.get()->m_target;
                 if (m_targetHandle != current) {
                     gf::GfComBehaviorPc* behavior =
-                        gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComBehaviorPc>(6);
+                        gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR);
                     if (behavior != nullptr) {
                         gf::pc::StateUtil::setTarget(*behavior, m_targetHandle);
                     }

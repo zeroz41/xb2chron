@@ -297,7 +297,7 @@ void GfComBehaviorGmk::update(const fw::UpdateInfo& info) {
     if (m_routeNavi == nullptr) {
         velocity = mm::Vec3(0.0f, 0.0f, 0.0f);
     } else {
-        fw::ReferenceFrame* frame = m_owner->getComponent<GfComTransform>(0)->getFrame().operator->();
+        fw::ReferenceFrame* frame = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame().operator->();
         const mm::Vec3& pos = frame->getWorldTransform().position;
         gmk::GmkRouteNavi::UpdateInfo naviInfo;
         naviInfo.m_pos.x = pos.x;
@@ -314,7 +314,7 @@ void GfComBehaviorGmk::update(const fw::UpdateInfo& info) {
             fw::UpdatableObject* owner = m_owner;
             // only the call is left of the turn toward the route: the rotation it gives is not stored
             atan2f(velocity.x, velocity.z);
-            owner->getComponent<GfComTransform>(0)->getFrame()->getWorldTransformForWrite();
+            owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
         }
     }
     m_bigObj.update(info.m_deltaTime);
@@ -327,7 +327,7 @@ void GfComBehaviorGmk::setActivateCollison(bool activate) {
 }
 
 fw::ColiMoveObject* GfComBehaviorGmk::getColiObject() const {
-    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(4);
+    const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
     if (collider != nullptr && collider->m_coliObjects.size() != 0) {
         fw::ColiObject* coli = collider->m_coliObjects[0];
         if (coli != nullptr) {

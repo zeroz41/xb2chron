@@ -23,7 +23,7 @@ namespace gf {
 namespace {
 // the ground and water around the caster's object (inline: the name is not the original's)
 inline GfEnvProperty* getEnvProperty(const GfComEffectCaster* caster) {
-    return caster->m_owner->findComponent<GfComProperty>(5)->m_env.get();
+    return caster->m_owner->findComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)->m_env.get();
 }
 
 // the object is in water at least as deep as the caster's limit (inline: the name is not the original's)

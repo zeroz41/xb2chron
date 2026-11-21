@@ -64,7 +64,7 @@ const fw::Transform& GfObjAcc::getWorldTransform() const {
     // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EACE60, guard lbl_7100EACE80)
     static fw::Transform s_transform;
     if (m_obj != nullptr) {
-        if (GfComTransform* transform = m_obj->getComponent<GfComTransform>(0)) {
+        if (GfComTransform* transform = m_obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
             return transform->m_frame->getWorldTransform();
         }
     }
@@ -80,7 +80,7 @@ const fw::Transform& GfObjAcc::getWorldTransformNoSync() const {
     // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EACE90, guard lbl_7100EACEB0)
     static fw::Transform s_transform;
     if (m_obj != nullptr) {
-        if (GfComTransform* transform = m_obj->getComponent<GfComTransform>(0)) {
+        if (GfComTransform* transform = m_obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
             return transform->m_frame->m_worldTransform;
         }
     }
@@ -93,8 +93,8 @@ const fw::Transform& GfObjAcc::getWorldTransformNoSync() const {
 }
 
 bool GfObjAcc::isValidTransform() const {
-    if (m_obj != nullptr && m_obj->m_components[0] != nullptr) {
-        return m_obj->m_components[0]->getRTTI()->isKindOf(&GfComTransform::m_rtti);
+    if (m_obj != nullptr && m_obj->m_components[gf::GFCOM_SLOT_TRANSFORM] != nullptr) {
+        return m_obj->m_components[gf::GFCOM_SLOT_TRANSFORM]->getRTTI()->isKindOf(&GfComTransform::m_rtti);
     }
     return false;
 }
@@ -102,7 +102,7 @@ bool GfObjAcc::isValidTransform() const {
 float GfObjAcc::getAlpha(OBJ_ALPHA kind) const {
     float alpha = 1.0f;
     if (m_obj != nullptr) {
-        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (property->m_alpha.get() != nullptr) {
                 alpha = property->m_alpha->m_alpha[kind];
             }
@@ -128,7 +128,7 @@ void GfObjAcc::setAlpha(OBJ_ALPHA kind, float alpha) {
 
 bool GfObjAcc::isAlphaChanged() const {
     if (m_obj != nullptr) {
-        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfAlphaProperty* alpha = property->m_alpha.get()) {
                 GfObjAcc parent(GfObjUtil::getParentObj(m_obj));
                 if (parent.isAlphaChanged()) {
@@ -162,15 +162,15 @@ float GfObjAcc::getAlphaNormal() const { return getAlpha(static_cast<OBJ_ALPHA>(
 float GfObjAcc::getAlpha() const {
     float alpha = 1.0f;
     if (m_obj != nullptr) {
-        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (property->m_alpha.get() != nullptr) {
                 alpha = property->m_alpha->m_total;
                 if (GfObj* parent = GfObjUtil::getParentObj(m_obj)) {
-                    if (GfComProperty* parentProperty = parent->getComponent<GfComProperty>(5)) {
+                    if (GfComProperty* parentProperty = parent->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
                         if (parentProperty->m_alpha.get() != nullptr) {
                             alpha *= parentProperty->m_alpha->m_total;
                             if (GfObj* grand = GfObjUtil::getParentObj(parent)) {
-                                if (GfComProperty* grandProperty = grand->getComponent<GfComProperty>(5)) {
+                                if (GfComProperty* grandProperty = grand->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
                                     if (grandProperty->m_alpha.get() != nullptr) {
                                         alpha *= grandProperty->m_alpha->m_total;
                                     }
@@ -187,7 +187,7 @@ float GfObjAcc::getAlpha() const {
 
 void GfObjAcc::applyAlpha() {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     scn->setAlpha(getAlpha());
@@ -199,7 +199,7 @@ void GfObjAcc::applyAlpha() {
 
 ml::ScnObjModel* GfObjAcc::getScnModel() const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 return model->m_model->getInterface();
             }
@@ -317,7 +317,7 @@ void GfObjAcc::setModelScale(float scale) {
         return;
     }
     m_info->m_modelScale = mm::Vec3(scale, scale, scale);
-    if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+    if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         model->setModelScale(scale);
     }
 }
@@ -330,7 +330,7 @@ float GfObjAcc::getModelScale() const { return getModelScaleXYZ().x; }
 
 void GfObjAcc::setRenderCameraFade(bool on) {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResMdlInfo info(scn);
@@ -373,7 +373,7 @@ unsigned int GfObjAcc::getAttribute() const {
 
 float GfObjAcc::getModelRadius() const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     return scn->getLength();
@@ -386,7 +386,7 @@ float GfObjAcc::getModelRadius() const {
 
 float GfObjAcc::getModelAlpha() const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     return scn->getAlpha();
@@ -399,7 +399,7 @@ float GfObjAcc::getModelAlpha() const {
 
 void GfObjAcc::applyClip() {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     scn->setClip(GfObjUtil::testFlag(m_info, 2));
@@ -411,7 +411,7 @@ void GfObjAcc::applyClip() {
 
 void GfObjAcc::applyClipGpu() {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResMdlInfo info(scn);
@@ -423,15 +423,15 @@ void GfObjAcc::applyClipGpu() {
 }
 
 bool GfObjAcc::isValidProperty() const {
-    if (m_obj != nullptr && m_obj->m_components[5] != nullptr) {
-        return m_obj->m_components[5]->getRTTI()->isKindOf(&GfComProperty::m_rtti);
+    if (m_obj != nullptr && m_obj->m_components[gf::GFCOM_SLOT_PROPERTY] != nullptr) {
+        return m_obj->m_components[gf::GFCOM_SLOT_PROPERTY]->getRTTI()->isKindOf(&GfComProperty::m_rtti);
     }
     return false;
 }
 
 bool GfObjAcc::isValidModel() const {
-    if (m_obj != nullptr && m_obj->m_components[1] != nullptr) {
-        return m_obj->m_components[1]->getRTTI()->isKindOf(&GfComModel::m_rtti);
+    if (m_obj != nullptr && m_obj->m_components[gf::GFCOM_SLOT_MODEL] != nullptr) {
+        return m_obj->m_components[gf::GFCOM_SLOT_MODEL]->getRTTI()->isKindOf(&GfComModel::m_rtti);
     }
     return false;
 }
@@ -459,7 +459,7 @@ GF_ASSET_HANDLE* GfObjAcc::getAssetHandle() const {
 
 GF_OBJ_HANDLE* GfObjAcc::getTarget() const {
     if (m_obj != nullptr) {
-        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = m_obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (property->m_target.get() != nullptr) {
                 return property->m_target->m_target;
             }
@@ -482,7 +482,7 @@ int GfObjAcc::getBoneIdx(const char* bone) {
     if (m_obj == nullptr) {
         return -1;
     }
-    GfComModel* model = m_obj->getComponent<GfComModel>(1);
+    GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     if (model == nullptr || model->m_skeleton == nullptr) {
         return -1;
     }
@@ -581,7 +581,7 @@ bool GfObjAcc::isLayerPause() const { return fw::Framework::isLayerPause(getLaye
 
 void GfObjAcc::setCollisionChar(bool on) {
     if (m_obj != nullptr) {
-        if (GfComCollider* collider = m_obj->getComponent<GfComCollider>(4)) {
+        if (GfComCollider* collider = m_obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)) {
             for (unsigned int i = 0; i < collider->m_coliObjects.size(); i++) {
                 if (collider->getColiObject(i) != nullptr) {
                     if (on) {
@@ -597,7 +597,7 @@ void GfObjAcc::setCollisionChar(bool on) {
 
 void GfObjAcc::setCollisionGround(bool on) {
     if (m_obj != nullptr) {
-        if (GfComCollider* collider = m_obj->getComponent<GfComCollider>(4)) {
+        if (GfComCollider* collider = m_obj->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)) {
             for (unsigned int i = 0; i < collider->m_coliObjects.size(); i++) {
                 if (collider->getColiObject(i) != nullptr) {
                     if (on) {
@@ -613,7 +613,7 @@ void GfObjAcc::setCollisionGround(bool on) {
 
 void GfObjAcc::setExtMeshAlpha(unsigned int mesh, float alpha) {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResSubMesh acc(scn);
@@ -628,7 +628,7 @@ void GfObjAcc::setExtMeshAlpha(unsigned int mesh, float alpha) {
 
 int GfObjAcc::getExtMeshMax() const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResSubMesh acc(scn);
@@ -642,7 +642,7 @@ int GfObjAcc::getExtMeshMax() const {
 
 int GfObjAcc::getExtMeshIdx(const char* name) const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResSubMesh acc(scn);
@@ -656,7 +656,7 @@ int GfObjAcc::getExtMeshIdx(const char* name) const {
 
 const char* GfObjAcc::getExtMeshName(int mesh) const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResSubMesh acc(scn);
@@ -695,7 +695,7 @@ void GfObjAcc::setupExtraParts() {
     if (m_obj == nullptr) {
         return;
     }
-    GfComModel* model = m_obj->getComponent<GfComModel>(1);
+    GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     if (model == nullptr || model->m_model == nullptr) {
         return;
     }
@@ -730,7 +730,7 @@ void GfObjAcc::setupExtraParts() {
 
 void GfObjAcc::setEtcParam(int index, float value) {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccEtcParams params(scn);
@@ -743,7 +743,7 @@ void GfObjAcc::setEtcParam(int index, float value) {
 
 int GfObjAcc::getEtcParamIndex(const char* name) const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccEtcParams params(scn);
@@ -761,7 +761,7 @@ unsigned int GfObjAcc::getPartyID() const { return GfObjUtil::getPartyID(getHand
 
 bool GfObjAcc::isCollideModelClip() const {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResMdlInfo info(scn);
@@ -775,7 +775,7 @@ bool GfObjAcc::isCollideModelClip() const {
 
 void GfObjAcc::setEnableCollideModelClip(bool on) {
     if (m_obj != nullptr) {
-        if (GfComModel* model = m_obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 if (ml::ScnObjModel* scn = model->m_model->getInterface()) {
                     ml::ScnObjAccResMdlInfo info(scn);

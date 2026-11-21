@@ -26,7 +26,7 @@ FallDamagePlugin::FallDamagePlugin()
 FallDamagePlugin::~FallDamagePlugin() {}
 
 bool FallDamagePlugin::setup(gf::GfComBehaviorPc& behavior) {
-    m_property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    m_property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     return true;
 }
 
@@ -86,7 +86,7 @@ gf::GF_OBJ_HANDLE* FallDamagePlugin::getAttachObj() const {
     if (m_property == nullptr) {
         return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    GfComBehaviorPc* behavior = m_property->m_owner->findComponent<GfComBehaviorPc>(6);
+    GfComBehaviorPc* behavior = m_property->m_owner->findComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR);
     return behavior->m_pluginManager.getPlugin<AttachPlugin>()->m_attachObj;
 }
 

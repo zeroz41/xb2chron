@@ -138,7 +138,7 @@ void GfMapManager::destroyMapData(GF_OBJ_HANDLE* handle) {
 
 fw::ModelObject* GfMapManager::getModelObject() {
     if (GfObj* obj = GfObjUtil::getObj(get()->m_handle)) {
-        if (GfComModel* model = obj->getComponent<GfComModel>(1)) {
+        if (GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             return model->m_model;
         }
     }

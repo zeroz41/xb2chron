@@ -39,8 +39,8 @@ void WaterInPlugin::onDeactivate() {
     if (m_eventDone) {
         return;
     }
-    GfComEnvSensor* sensor = m_behavior->m_owner->getComponent<GfComEnvSensor>(11);
-    GfComPropertyPc* property = m_behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComEnvSensor* sensor = m_behavior->m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
+    GfComPropertyPc* property = m_behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (sensor != nullptr && property != nullptr && (sensor->m_sensor.m_flags & 2) != 0 &&
         sensor->m_sensor.m_vertical.m_water.m_height >= property->m_pos.y) {
         onEvent(*m_behavior);  // still in the water as it stops
@@ -49,9 +49,9 @@ void WaterInPlugin::onDeactivate() {
 
 void WaterInPlugin::onEvent(gf::GfComBehaviorPc& behavior) {
     m_eventDone = true;
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     float depth = property->m_waterDepth;
-    GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(10);
+    GfComSound* sound = behavior.m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
     int threshold = 10;  // centimetres
     const char* variable = SND_VAR_WATER_THRESOULD_NAME;
     sound->m_variables.getVariable(variable, &threshold);
@@ -59,7 +59,7 @@ void WaterInPlugin::onEvent(gf::GfComBehaviorPc& behavior) {
     float chestHeight = property->m_chestHeight;
     bool bigFall = StateUtilField::isBigSplashFallSpeed(behavior);
     bool big = bigFall & (depth > thresholdDepth);
-    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(7)) {
+    if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         MsgFxSplashdown msg(big);
         GfObj* owner = static_cast<GfObj*>(behavior.m_owner);
         caster->recieveMessage(owner, msg);
@@ -149,8 +149,8 @@ void WaterInPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&)
     if (m_eventDone) {
         return;
     }
-    GfComEnvSensor* sensor = behavior.m_owner->getComponent<GfComEnvSensor>(11);
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComEnvSensor* sensor = behavior.m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (sensor != nullptr && property != nullptr && (sensor->m_sensor.m_flags & 2) != 0) {
         // went down through the water surface this frame
         if (property->m_pos.y < property->m_prevPos.y &&

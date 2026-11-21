@@ -135,17 +135,17 @@ inline void StateFieldWallPrepareJump::onStep(void* owner, const void* arg) {
 }
 
 void StateFieldSlide::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_field.m_statusFlags |= 0x800;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_field.m_statusFlags |= 0x800;
 }
 
 void StateFieldSlide::leave(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_field.m_statusFlags &= ~0x800;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_field.m_statusFlags &= ~0x800;
 }
 
 void StateFieldSlide::update(GfComBehaviorPc*, const fw::UpdateInfo&) {}
 
 void StateFieldSlideMove::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     mm::Vec3 velocity =
         property->m_velocity + mm::Vec3::unitY * property->m_moveVec2.x + property->pad_d0 * property->m_moveSpeed;
     property->m_moveSpeed = property->pad_d0.dot(velocity);
@@ -161,8 +161,8 @@ void StateFieldSlideMove::leave(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldSlideMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (StateUtilField::isEndSlipPosuture(*behavior) && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_MOVE)) {
         if (property->existInputXY()) {
             requestState(7);
@@ -184,7 +184,7 @@ void StateFieldSlideMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo
 }
 
 void StateFieldSlideLandBrake::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     StateUtilField::setAsmSpeedSlideBrake(*property);
     property->m_moveVec2.x = 0.0f;
 }
@@ -192,8 +192,8 @@ void StateFieldSlideLandBrake::enter(GfComBehaviorPc* behavior, ai::State*) {
 void StateFieldSlideLandBrake::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldSlideLandBrake::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (StateUtilField::isFallFromSlideState(*property) && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_FALL)) {
         requestState(0xF);
         return;
@@ -220,8 +220,8 @@ void StateFieldSlideLandBrake::update(GfComBehaviorPc* behavior, const fw::Updat
 }
 
 void StateFieldWall::flushWallType(GfComBehaviorPc* behavior) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComSound* sound = behavior->m_owner->getComponent<GfComSound>(10);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComSound* sound = behavior->m_owner->getComponent<GfComSound>(gf::GFCOM_SLOT_SOUND);
     if (const GfPropertyField::WallInfo* info = property->m_field.getWallInfo()) {
         if (info->m_flags & 0x80) {
             const char* name = getSoundVariableName(SoundVariable(2));
@@ -237,7 +237,7 @@ void StateFieldWall::leave(GfComBehaviorPc* behavior, ai::State*) {
     StateUtil::setEnableLookIK(*behavior, true);
     StateUtilField::notifyRiderEvent(*behavior, VehicleEvent(1));
     StateUtilField::setWallMoveMode(*behavior, false);
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_field.m_statusFlags &= ~0x40;
     // the facing as Euler angles, kept only about the up axis
     mm::Quat q = property->m_rot;
@@ -290,9 +290,9 @@ void StateFieldWall::leave(GfComBehaviorPc* behavior, ai::State*) {
 
 void StateFieldWall::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
     flushWallType(behavior);
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_field.getWallInfo() == nullptr) {
-        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
         if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0))) {
             requestState(3);
         }
@@ -303,7 +303,7 @@ void StateFieldWallPerformance::enter(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallPerformance::leave(GfComBehaviorPc* behavior, ai::State*) {
     StateUtilField::notifyRiderEvent(*behavior, VehicleEvent(0));
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     anm::QsTransform locomotion;
     locomotion.m_translation = mm::Vec4::zero;
     locomotion.m_rotation = mm::Quat::identity;
@@ -320,8 +320,8 @@ void StateFieldWallAdsorptionGround::enter(GfComBehaviorPc* behavior, ai::State*
 void StateFieldWallAdsorptionGround::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallAdsorptionGround::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const anm::QsTransform* locomotion = comAsm->getLocomotion();
     anm::QsTransform transform = *locomotion;
     transform.m_translation.x = 0.0f;
@@ -339,7 +339,7 @@ void StateFieldWallAdsorptionGround::update(GfComBehaviorPc* behavior, const fw:
 }
 
 void StateFieldWallAdsorptionUnderGround::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     m_startBlend = property->m_field.m_wallBlend;
     m_offset = mm::Vec3::zero;
     m_rot = mm::Quat::identity;
@@ -353,12 +353,12 @@ void StateFieldWallAdsorptionUnderGround::enter(GfComBehaviorPc* behavior, ai::S
 
 void StateFieldWallAdsorptionUnderGround::leave(GfComBehaviorPc* behavior, ai::State*) {
     StateUtil::setEnvSensor(*behavior, 0x40, true);
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_field.m_statusFlags &= ~0x10000;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_field.m_statusFlags &= ~0x10000;
 }
 
 void StateFieldWallAdsorptionUnderGround::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const anm::QsTransform* locomotion = comAsm->getLocomotion();
     anm::QsTransform transform = *locomotion;
     transform.m_translation.x = 0.0f;
@@ -377,7 +377,7 @@ void StateFieldWallAdsorptionUnderGround::update(GfComBehaviorPc* behavior, cons
 
 void StateFieldWallAdsorptionAir::enter(GfComBehaviorPc* behavior, ai::State*) {
     m_time = 0.0f;
-    m_startBlend = behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_field.m_wallBlend;
+    m_startBlend = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_field.m_wallBlend;
     StateUtilField::resetCameraForWall(*behavior, StateUtilField::Timing(2));
 }
 
@@ -392,8 +392,8 @@ void StateFieldWallClimbEnd::leave(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWallClimbEnd::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const anm::QsTransform* locomotion = comAsm->getLocomotion();
     anm::QsTransform transform = *locomotion;
     transform.m_translation.x = 0.0f;
@@ -412,8 +412,8 @@ void StateFieldWallLand::enter(GfComBehaviorPc*, ai::State*) {}
 void StateFieldWallLand::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallLand::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const anm::QsTransform* locomotion = comAsm->getLocomotion();
     anm::QsTransform transform = *locomotion;
     transform.m_translation.x = 0.0f;
@@ -428,7 +428,7 @@ void StateFieldWallLand::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&
 }
 
 void StateFieldOnWall::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_field.m_statusFlags |= 0x20;
     StateUtilField::setAccessFlag(*behavior, true);
     StateUtil::setEnvSensor(*behavior, 0x100, true);
@@ -446,9 +446,9 @@ void StateFieldOnWall::enter(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldOnWall::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (StateUtilField::isWallDetach(*property) &&
-        StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(2), ASM_CMD_ID_FIELD(0x14))) {
+        StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM), ASM_CMD_ID_FIELD(0x14))) {
         requestState(0x2C);
         return;
     }
@@ -462,7 +462,7 @@ void StateFieldOnWall::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) 
         }
     }
     if (StateUtilField::isWallFall(*property) &&
-        StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(2), ASM_CMD_ID_FIELD(6))) {
+        StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM), ASM_CMD_ID_FIELD(6))) {
         requestState(0xF);
         return;
     }
@@ -484,7 +484,7 @@ bool StateFieldOnWall::recieveMessage(void* owner, fw::MessageObject* from, fw::
 
 void StateFieldOnWall::procMsgPcFieldWallJump(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                               MsgPcFieldWallJump& msg) {
-    GfComAsm* comAsm = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
         msg.m_accepted = true;
         requestState(0x32);
@@ -492,16 +492,16 @@ void StateFieldOnWall::procMsgPcFieldWallJump(GfComBehaviorPc* behavior, fw::Mes
 }
 
 void StateFieldWallIdle::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->getComponent<GfComPropertyPc>(5)->m_velocity = mm::Vec3::zero;
+    behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_velocity = mm::Vec3::zero;
 }
 
 void StateFieldWallIdle::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallIdle::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfPropertyField::WALL_MOVE_MODE mode = StateUtilField::decideWallMoveMode(*property);
     if (StateUtilField::isMovableWall(*property, mode)) {
-        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
         if (StateUtilField::execAsmCmd(*comAsm, StateUtilField::getAsmID(mode))) {
             property->m_field.m_wallMoveMode = mode;
             requestState(0x2F);
@@ -512,11 +512,11 @@ void StateFieldWallIdle::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&
 }
 
 void StateFieldWallMove::enter(GfComBehaviorPc* behavior, ai::State*) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_field.m_statusFlags &= ~0x80;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_field.m_statusFlags &= ~0x80;
 }
 
 void StateFieldWallMove::leave(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (const GfPropertyField::WallInfo* info = property->m_field.getWallInfo()) {
         MsgPcFieldNotifyWall msg;
         msg.m_plane = info->m_plane;
@@ -531,8 +531,8 @@ void StateFieldWallMove::leave(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWallMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (StateUtilField::isWallClimbEnd(*property) && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x12))) {
         requestState(0x2B);
         return;
@@ -561,7 +561,7 @@ void StateFieldWallPrepareJump::enter(GfComBehaviorPc* behavior, ai::State*) {
     }
     StateUtilField::setAccessFlag(*behavior, false);
     StateUtilField::setSpecialActStatus(*behavior, true);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.x = 0.0f;
     property->m_moveVec2.y = 0.0f;
@@ -569,7 +569,7 @@ void StateFieldWallPrepareJump::enter(GfComBehaviorPc* behavior, ai::State*) {
 }
 
 void StateFieldWallPrepareJump::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (!StateUtilField::isWallIdleMotion(*comAsm) && comAsm->isEnd(static_cast<AnimLayer>(0))) {
         StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0xC));
     }
@@ -578,7 +578,7 @@ void StateFieldWallPrepareJump::update(GfComBehaviorPc* behavior, const fw::Upda
             requestState(0x2E);
         }
     } else if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
-        GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+        GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         JumpStartMessage msg(property->m_field.getWallJumpInfo());
         StateUtil::broadcastMainChar(*behavior, msg);
         requestState(0x32);
@@ -597,7 +597,7 @@ bool StateFieldWallPrepareJump::recieveMessage(void* owner, fw::MessageObject* f
 
 void StateFieldWallPrepareJump::procMsgPcFieldNotifyWallJump(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                                              MsgPcFieldNotifyWallJump& msg) {
-    GfComPropertyPc* property = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     property->m_field.setWallJump(&msg);
     if (from != nullptr) {
         GfObj* obj = from->getRTTI()->isKindOf(&GfObj::m_rtti) ? static_cast<GfObj*>(from) : nullptr;
@@ -612,13 +612,13 @@ void StateFieldWallJump::enter(GfComBehaviorPc* behavior, ai::State*) {
     StateUtil::setEnableGravity(*behavior, false);
     StateUtilField::setSpecialActStatus(*behavior, true);
     StateUtilField::notifySkillAct(*behavior, true);
-    behavior->m_owner->findComponent<GfComPropertyPc>(5)->m_wallJumpState = 0;
+    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_wallJumpState = 0;
 }
 
 void StateFieldWallJump::leave(GfComBehaviorPc* behavior, ai::State*) {
     StateUtilField::setSpecialActStatus(*behavior, false);
     StateUtilField::notifySkillAct(*behavior, false);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (const MsgPcFieldNotifyWallJump* info = property->m_field.getWallJumpInfo()) {
         if (property->m_stateFlags & 0x400) {
             SCOM_QUEST_GIMMICK::createJump(info->m_gmkId, 0.0f);
@@ -635,7 +635,7 @@ void StateFieldWallJumpStart::enter(GfComBehaviorPc*, ai::State*) {}
 void StateFieldWallJumpStart::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallJumpStart::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (comAsm->isEnd(static_cast<AnimLayer>(0)) && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x16))) {
         requestState(0x33);
     }
@@ -643,7 +643,7 @@ void StateFieldWallJumpStart::update(GfComBehaviorPc* behavior, const fw::Update
 
 void StateFieldWallJumpMove::enter(GfComBehaviorPc* behavior, ai::State*) {
     m_time = 0.0f;
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     m_start = property->m_pos;
     float height = property->m_field.m_climbJumpHeight;
     m_target = property->m_field.getWallJumpInfo()->m_pos;
@@ -654,7 +654,7 @@ void StateFieldWallJumpMove::enter(GfComBehaviorPc* behavior, ai::State*) {
     float dist = (m_target - m_start).length();
     float duration = dist / property->m_field.getParam<GfPropertyField::WallParam>(15)->m_jumpSpeed;
     m_duration = duration > 1.0f / 30.0f ? duration : 1.0f / 30.0f;
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     float time = 0.0f;
     comAsm->getPlaybackTime(comAsm->getStateName(static_cast<AnimLayer>(0)), &time);
     comAsm->setSpeed(time / m_duration, static_cast<AnimLayer>(0));
@@ -664,8 +664,8 @@ void StateFieldWallJumpMove::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallJumpMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
     m_time += info.m_deltaTime;
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     float rate = mm::clamp(m_time / m_duration, 0.0f, 1.0f);
     property->m_pos = m_start * (1.0f - rate) + m_target * rate;
     if (m_time >= m_duration && comAsm->isEnd(static_cast<AnimLayer>(0)) &&
@@ -679,8 +679,8 @@ void StateFieldWallJumpEnd::enter(GfComBehaviorPc*, ai::State*) {}
 void StateFieldWallJumpEnd::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWallJumpEnd::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(5);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(2);
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     property->setLocomotion(*comAsm->getLocomotion());
     if (comAsm->isEnd(static_cast<AnimLayer>(0)) && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0xC))) {
         requestState(0x2E);

@@ -596,7 +596,7 @@ bool SCOM_DEAD_PARTICLE::exec(fw::UpdateInfo const& info) {
     if (!obj) {
         return true;
     }
-    GfComAsm* com = obj->getComponent<GfComAsm>(2);
+    GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (m_step == 0) {
         if (com && !com->isEnd(AnimLayer(0)) && !com->isLoop(AnimLayer(0))) {
             return false;

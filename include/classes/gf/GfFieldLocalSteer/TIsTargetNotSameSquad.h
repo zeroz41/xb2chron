@@ -31,7 +31,7 @@ bool GfFieldLocalSteer::TIsTargetNotSameSquad<T>::operator()(const GfFieldLocalS
         if (obj == nullptr) {
             return true;
         }
-        T* owner = obj->getComponent<T>(6);
+        T* owner = obj->getComponent<T>(gf::GFCOM_SLOT_BEHAVIOR);
         if (owner == nullptr) {
             return true;
         }
@@ -44,7 +44,7 @@ bool GfFieldLocalSteer::TIsTargetNotSameSquad<T>::operator()(const GfFieldLocalS
     {
         GfObjAcc acc(target);
         GfObj* obj = acc.getObj();
-        T* other = obj != nullptr ? obj->getComponent<T>(6) : nullptr;
+        T* other = obj != nullptr ? obj->getComponent<T>(gf::GFCOM_SLOT_BEHAVIOR) : nullptr;
         if (other != nullptr) {
             targetSquad = other->getSquadNavi().m_info.m_squad;
         }

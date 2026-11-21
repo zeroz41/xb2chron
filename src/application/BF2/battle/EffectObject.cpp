@@ -34,7 +34,7 @@ void EffectObject::SetObject(gf::GF_OBJ_HANDLE* handle, mm::mtl::FixedVector<fw:
     if (obj == nullptr) {
         return;
     }
-    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(0);
+    gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform == nullptr) {
         return;
     }

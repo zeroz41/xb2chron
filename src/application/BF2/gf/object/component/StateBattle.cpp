@@ -80,7 +80,7 @@ void StateBattle::Update(btl::BattleCharacter* chr, GfComBehaviorPc* behavior, c
         btl::BattleGlobal::sys()->pad_bit8 = false;
         return;
     }
-    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_inputFlags.test(19)) {
         if (StateUtil::isManualCamera()) {
             btl::BattleGlobal::sys()->pad_bit8 = StateUtil::getTarget(*behavior) != reinterpret_cast<GF_OBJ_HANDLE*>(-1);

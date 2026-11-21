@@ -114,7 +114,7 @@ void GfFieldTbox::seqWaitDigEnd(float) {
         end();
         return;
     }
-    if (GfComAsm* comAsm = obj->getComponent<GfComAsm>(2)) {
+    if (GfComAsm* comAsm = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         const char* state = comAsm->getStateName(AnimLayer(0));
         if (state != nullptr && strcmp(state, "S_open_00") != 0) {
             return;
@@ -127,7 +127,7 @@ void GfFieldTbox::seqWaitDigEnd(float) {
     }
     static_cast<gmk::GmkTbox*>(gmk)->setTargetable(true);
     GfObjAcc boxAcc(m_handle);
-    if (GfComBehaviorGmk* behavior = boxAcc.getObj()->getComponent<GfComBehaviorGmk>(6)) {
+    if (GfComBehaviorGmk* behavior = boxAcc.getObj()->getComponent<GfComBehaviorGmk>(gf::GFCOM_SLOT_BEHAVIOR)) {
         behavior->createMenuObj();
     }
     m_seq = nullptr;

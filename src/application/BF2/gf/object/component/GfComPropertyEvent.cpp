@@ -7,6 +7,7 @@
 #include "classes/gf/GfComPropertyEvent.h"
 #include "gf/MsgObjectGetVelocity.h"
 #include "classes/fw/UpdatableObject.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -29,7 +30,7 @@ bool GfComPropertyEvent::recieveMessage(fw::MessageObject* sender, fw::Message& 
 }
 
 void GfComPropertyEvent::procMsgObjectGetVelocity(fw::MessageObject* sender, MsgObjectGetVelocity& msg) {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(0);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform != nullptr) {
         msg.m_velocity = transform->getRotation().rotate(mm::Vec3::unitZ) * m_moveSpeed;
     }

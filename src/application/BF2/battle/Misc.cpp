@@ -229,7 +229,7 @@ void SetVolumeFadeRate(gf::GF_OBJ_HANDLE* handle, float rate, unsigned int value
 float GetVolumeFadeAlphaRate(gf::GF_OBJ_HANDLE* handle) {
     float rate = 0.0f;
     if (gf::GfObj* obj = gf::GfObjUtil::getObj(handle)) {
-        if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1)) {
+        if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             if (model->m_model != nullptr) {
                 ml::ScnObjAccVolumeFade fade(model->m_model->getInterface());
                 rate = 1.0f - fade.getRatio(0);

@@ -25,7 +25,7 @@
 namespace gf {
 
 void fn_7100544354(GfObj* obj, const mm::Vec3& pos, const mm::Vec3& rot) {
-    GfComTransform* transform = obj->getComponent<GfComTransform>(0);
+    GfComTransform* transform = obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     GfComTransform::SetupInfo info;
     info.position = pos;
     mm::Vec3 half = mm::Vec3(rot) * 0.5f;
@@ -46,7 +46,7 @@ void fn_7100544354(GfObj* obj, const mm::Vec3& pos, const mm::Vec3& rot) {
 
 void fn_71005444A0(GfObj* obj, const char* name, mm::mtl::IntrusivePtr<fw::ForceCalculator> force) {
     GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(obj->m_handle);
-    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(8);
+    GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
     GfComDynamics::SetupInfo info;
     info.colObj = nullptr;
     info.res = nullptr;
@@ -65,8 +65,8 @@ void fn_71005444A0(GfObj* obj, const char* name, mm::mtl::IntrusivePtr<fw::Force
 }
 
 void fn_710054473C(GfObj* obj) {
-    if (obj->findComponent<GfComModel>(1)->m_pose != nullptr) {
-        GfComIK* ik = obj->getComponent<GfComIK>(3);
+    if (obj->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->m_pose != nullptr) {
+        GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
         DataParamAcc acc(obj->m_handle);
         ik->createBlowRotateIkSolver(acc.getRotateBone());
     }

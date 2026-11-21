@@ -54,7 +54,7 @@ void StateUtil::broadcastPlayer(GfComBehaviorPc& behavior, fw::Message& msg) {
 }
 
 void StateUtil::broadcastDriver(GfComBehaviorPc& behavior, fw::Message& msg) {
-    behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     for (unsigned int i = 0; i < 3; i++) {
         GF_OBJ_HANDLE* handle = GfGameParty::getHandleDriver(i, static_cast<PTPOS>(0));
         GfObj* self = static_cast<GfObj*>(behavior.m_owner);
@@ -67,7 +67,7 @@ void StateUtil::broadcastDriver(GfComBehaviorPc& behavior, fw::Message& msg) {
 }
 
 void StateUtil::broadcastBlade(GfComBehaviorPc& behavior, fw::Message& msg) {
-    behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     for (unsigned int i = 0; i < 3; i++) {
         GF_OBJ_HANDLE* handle = GfGameParty::getHandleBlade(i, -1);
         GfObj* self = static_cast<GfObj*>(behavior.m_owner);
@@ -81,7 +81,7 @@ void StateUtil::broadcastBlade(GfComBehaviorPc& behavior, fw::Message& msg) {
 
 void StateUtil::broadcastMainChar(GfComBehaviorPc& behavior, fw::Message& msg) {
     GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
-    behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     for (unsigned int i = 0; i < 6; i++) {
         if (formation->m_players[i].m_standalone) {
             GF_OBJ_HANDLE* handle = formation->m_players[i].m_handle;
@@ -108,7 +108,7 @@ void StateUtil::sendMessageToBuddy(GfComBehaviorPc& behavior, fw::Message& msg) 
 }
 
 GF_OBJ_HANDLE* StateUtil::getBuddyHandle(GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
     unsigned int index = property->m_setupKind;
     return formation != nullptr ? formation->m_players[(index & 1) ? index - 1 : index + 1].m_handle
@@ -129,11 +129,11 @@ bool StateUtil::isManualCamera() {
 }
 
 GF_OBJ_HANDLE* StateUtil::getTarget(const GfComBehaviorPc& behavior) {
-    return behavior.m_owner->findComponent<GfComProperty>(5)->m_target.get()->m_target;
+    return behavior.m_owner->findComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)->m_target.get()->m_target;
 }
 
 bool StateUtil::setTarget(GfComBehaviorPc& behavior, GF_OBJ_HANDLE* target) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_target) {
         property->m_target->m_target = target;
     }
@@ -172,7 +172,7 @@ void StateUtil::setEnableAgentBattle(GfComBehaviorPc& behavior, bool enable) {
 }
 
 void StateUtil::setEnableGravity(GfComBehaviorPc& behavior, bool enable) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (enable) {
         property->m_stateFlags |= 8;
     } else {
@@ -184,8 +184,8 @@ void StateUtil::setEnableGravity(GfComBehaviorPc& behavior, bool enable) {
 // m_slopeAdsorption as the ground's slope nears m_slopeAngle; without, 0.026 while the base layer plays "S_jump_01",
 // else 0.005
 void StateUtil::reflectionAdsorption(GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
-    fw::ColiObject* coli = behavior.m_owner->getComponent<GfComCollider>(4)->getColiObject(0);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    fw::ColiObject* coli = behavior.m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)->getColiObject(0);
     if (coli == nullptr) {
         return;
     }
@@ -201,7 +201,7 @@ void StateUtil::reflectionAdsorption(GfComBehaviorPc& behavior) {
         }
     } else {
         float adsorption = 0.005f;
-        if (GfComAsm* anim = behavior.m_owner->getComponent<GfComAsm>(2)) {
+        if (GfComAsm* anim = behavior.m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             if (const char* name = anim->getStateName(static_cast<AnimLayer>(0))) {
                 adsorption = strcmp(name, "S_jump_01") == 0 ? 0.026f : 0.005f;
             }
@@ -211,7 +211,7 @@ void StateUtil::reflectionAdsorption(GfComBehaviorPc& behavior) {
 }
 
 const EnviromentSensor::GroundInfo* StateUtil::getGroundInfo(GfComBehaviorPc& behavior) {
-    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(5)->getEnvSensor();
+    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     return (sensor->m_flags & 1) ? &sensor->m_vertical.m_ground : nullptr;
 }
 
@@ -254,20 +254,20 @@ void StateUtil::setEnableLookIK(GfComBehaviorPc& behavior, bool enable) {
             plugin->setActivate(false);
         }
     }
-    if (GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5)) {
+    if (GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)) {
         setStateFlag(*property, 0x100, enable);
     }
 }
 
 void StateUtil::setEnableSpineIK(GfComBehaviorPc& behavior, bool enable) {
-    if (fw::LookIkSolver* solver = behavior.m_owner->getComponent<GfComIK>(3)->getSolver<fw::LookIkSolver>(3)) {
+    if (fw::LookIkSolver* solver = behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->getSolver<fw::LookIkSolver>(3)) {
         solver->setEnableSpine(enable);
     }
 }
 
 void StateUtil::setEnableSpineRotate(GfComBehaviorPc& behavior, bool enable, float time) {
     if (fw::SpineRotateIKSolver* solver =
-            behavior.m_owner->getComponent<GfComIK>(3)->getSolver<fw::SpineRotateIKSolver>(4)) {
+            behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->getSolver<fw::SpineRotateIKSolver>(4)) {
         if (enable) {
             solver->fadeIn(time);
         } else {
@@ -278,7 +278,7 @@ void StateUtil::setEnableSpineRotate(GfComBehaviorPc& behavior, bool enable, flo
 
 void StateUtil::setSpineRotateAngles(GfComBehaviorPc& behavior, float angleX, float angleY) {
     if (fw::SpineRotateIKSolver* solver =
-            behavior.m_owner->getComponent<GfComIK>(3)->getSolver<fw::SpineRotateIKSolver>(4)) {
+            behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->getSolver<fw::SpineRotateIKSolver>(4)) {
         solver->m_angleX = angleX;
         solver->m_angleY = angleY;
     }
@@ -286,21 +286,21 @@ void StateUtil::setSpineRotateAngles(GfComBehaviorPc& behavior, float angleX, fl
 
 void StateUtil::changePlacementDownDist(GfComBehaviorPc& behavior, float dist) {
     if (fw::PlacementGroundSolver* solver =
-            behavior.m_owner->getComponent<GfComIK>(3)->getSolver<fw::PlacementGroundSolver>(2)) {
+            behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->getSolver<fw::PlacementGroundSolver>(2)) {
         solver->overwriteRaycastDown(dist);
     }
 }
 
 void StateUtil::resetPlacementDownDist(GfComBehaviorPc& behavior) {
     if (fw::PlacementGroundSolver* solver =
-            behavior.m_owner->getComponent<GfComIK>(3)->getSolver<fw::PlacementGroundSolver>(2)) {
+            behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->getSolver<fw::PlacementGroundSolver>(2)) {
         solver->resetRaycastDown();
     }
 }
 
 void StateUtil::changeGroundAnglesForMotion(GfComBehaviorPc& behavior, const mm::Vec3& angles) {
     if (fw::PlacementGroundSolver* solver =
-            behavior.m_owner->getComponent<GfComIK>(3)->getSolver<fw::PlacementGroundSolver>(2)) {
+            behavior.m_owner->getComponent<GfComIK>(gf::GFCOM_SLOT_IK)->getSolver<fw::PlacementGroundSolver>(2)) {
         // the half angles' sines and cosines, as for a rotation from them that nothing uses (the original keeps
         // the calls)
         mm::Vec3 rot = angles;
@@ -318,11 +318,11 @@ void StateUtil::changeGroundAnglesForMotion(GfComBehaviorPc& behavior, const mm:
 }
 
 void StateUtil::setEnvSensor(GfComBehaviorPc& behavior, unsigned int flags, bool on) {
-    behavior.m_owner->getComponent<GfComPropertyPc>(5)->setEnvSensorCheckFlags(flags, on);
+    behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->setEnvSensorCheckFlags(flags, on);
 }
 
 const EnviromentSensor::WallInfo* StateUtil::getClimbWallInfo(GfComBehaviorPc& behavior) {
-    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(5)->getEnvSensor();
+    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     const EnviromentSensor::WallInfo* wall = sensor->getWallInfo();
     if (wall != nullptr && (wall->m_flags & 0x10)) {
         return wall;
@@ -331,24 +331,24 @@ const EnviromentSensor::WallInfo* StateUtil::getClimbWallInfo(GfComBehaviorPc& b
 }
 
 const EnviromentSensor::GroundInfo* StateUtil::getClimbEndGroundInfo(GfComBehaviorPc& behavior) {
-    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(5)->getEnvSensor();
+    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     return (sensor->m_flags & 0x100) ? &sensor->m_ground2 : nullptr;
 }
 
 const EnviromentSensor::WaterInfo* StateUtil::getWaterInfo(GfComBehaviorPc& behavior) {
-    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(5)->getEnvSensor();
+    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     return (sensor->m_flags & 2) ? &sensor->m_vertical.m_water : nullptr;
 }
 
 const EnviromentSensor::DeadPlaneInfo* StateUtil::getDeadPlaneInfo(GfComBehaviorPc& behavior) {
-    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(5)->getEnvSensor();
+    const EnviromentSensor* sensor = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     return (sensor->m_flags & 4) ? &sensor->m_vertical.m_deadPlane : nullptr;
 }
 
 void StateUtil::setEnableHeadDetectForSwitcher(GfComBehaviorPc& behavior, bool enable) {
     if (FootIkControllerPlugin* plugin = behavior.getPlugin<FootIkControllerPlugin>(3)) {
         if (plugin->m_switcher) {
-            GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+            GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
             if (enable) {
                 property->m_stateFlags |= 0x4000;
             } else {
@@ -379,7 +379,7 @@ const float* StateUtil::getActivateTimer(GfComBehaviorPc& behavior, TimerPlugin:
 // 0.8) plus the driver's and its blade's enhances of effect 0x108 (up to 1 in all); without pad control
 // (m_stateFlags bit 10) it leaves at least 1 hit point. Sent to the PC itself as damage type 2 (flag set) or 3.
 void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, bool flag) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfStatusProperty* status = property->m_status.get();
     if (status->m_hp == 0 || status->pad_1F) {
         return;
@@ -425,7 +425,7 @@ void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, boo
 }
 
 void StateUtil::notifyDead(GfComBehaviorPc& behavior, MsgObjectNotifyDead& msg, bool force) {
-    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (!(property->m_stateFlags & 0x800)) {
         property->m_stateFlags |= 0x800;
     }
@@ -440,11 +440,11 @@ void StateUtil::notifyDead(GfComBehaviorPc& behavior, MsgObjectNotifyDead& msg, 
 }
 
 void StateUtil::notifyRevival(GfComBehaviorPc& behavior, MsgObjectNotifyHealHp&) {
-    behavior.m_owner->findComponent<GfComPropertyPc>(5)->m_stateFlags &= ~0x800;
+    behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_stateFlags &= ~0x800;
 }
 
 bool StateUtil::isOnSlideGround(GfComBehaviorPc& behavior) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (!(property->m_stateFlags & 0x10)) {
         return false;
     }
@@ -474,7 +474,7 @@ void StateUtil::setLipSpeed(GfComBehaviorPc& behavior, float speed) {
 }
 
 void StateUtil::playVibration(GfComBehaviorPc& behavior, fw::VibrationID id) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(5);
+    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if ((property->m_stateFlags & 0x400) && !GfGameManager::isVibrationDisable()) {
         fw::PadManager::playVibration(ml::PadVibrationInfo(id));
     }

@@ -12,6 +12,7 @@
 #include "classes/gf/GfComBehaviorSalvage.h"
 #include "classes/fw/UpdatableObject.h"
 #include "string.h"
+#include "classes/gf/GfComSlot.h"
 
 namespace gf {
 
@@ -20,7 +21,7 @@ GfComBehaviorSalvage::GfComBehaviorSalvage() {}
 GfComBehaviorSalvage::~GfComBehaviorSalvage() {}
 
 void GfComBehaviorSalvage::setup() {
-    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(2);
+    GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (asmCom != nullptr) {
         asmCom->m_callbacks[0].name = "system";
         asmCom->m_callbacks[0].delegate.set(static_cast<GfComBehavior*>(this), &GfComBehavior::callbackAnim);

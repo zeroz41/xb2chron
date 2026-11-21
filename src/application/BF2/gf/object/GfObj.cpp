@@ -30,7 +30,7 @@ void GfObj::update(const fw::UpdateInfo& info) {
 
 void GfObj::onEvent(const fw::ObjectEvent& event) {
     if (event.m_type == 0) {
-        if (GfComProperty* property = getComponent<GfComProperty>(5)) {
+        if (GfComProperty* property = getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             property->flush();
         }
     }
