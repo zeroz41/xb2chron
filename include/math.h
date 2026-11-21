@@ -30,13 +30,23 @@ float logf(float x);
 float powf(float x, float y);
 float expf(float x);
 
+// the number classes libc++'s fpclassify and isnan family name (the Switch 2 build's libc++ 19); musl's values
+#define FP_NAN 0
+#define FP_INFINITE 1
+#define FP_ZERO 2
+#define FP_SUBNORMAL 3
+#define FP_NORMAL 4
+
 #ifdef __cplusplus
 }
 
-// the C++ library's overload for a float (an assertion in WindBlender::changeNode cites `abs(time)`)
+// the C++ library's overload for a float (an assertion in WindBlender::changeNode cites `abs(time)`); libc++ 19's
+// own <math.h> (the Switch 2 build) has it already
+#if !defined(_LIBCPP_VERSION) || _LIBCPP_VERSION < 190000
 inline float abs(float x) {
     return ::fabsf(x);
 }
+#endif
 #endif
 
 #endif

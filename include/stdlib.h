@@ -18,6 +18,17 @@ double atof(const char* text);
 __attribute__((noreturn)) void abort(void);
 int rand(void);
 
+// the rest of the C library's stdlib interface that libc++'s <stdlib.h> builds on (the Switch 2 build's libc++ 19)
+typedef struct { int quot, rem; } div_t;
+typedef struct { long quot, rem; } ldiv_t;
+typedef struct { long long quot, rem; } lldiv_t;
+int abs(int value);
+long labs(long value);
+long long llabs(long long value);
+div_t div(int numerator, int denominator);
+ldiv_t ldiv(long numerator, long denominator);
+lldiv_t lldiv(long long numerator, long long denominator);
+
 #ifdef __cplusplus
 }
 #endif

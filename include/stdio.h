@@ -17,6 +17,11 @@ typedef struct _IO_FILE FILE;
 extern FILE* const stderr;
 int fprintf(FILE* stream, const char* format, ...);
 
+// the rest of the C library's stdio interface that libc++'s <cstdio> needs (the Switch 2 build's libc++ 19): the end
+// of a stream, and remove, without which its `using ::remove` would collide with std::remove
+#define EOF (-1)
+int remove(const char* path);
+
 #ifdef __cplusplus
 }
 #endif

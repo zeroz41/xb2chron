@@ -22,6 +22,52 @@
 
 namespace mm { namespace mtl {
 
+#ifdef XC2_SW2
+}}  // namespace mm::mtl
+#include <vector>
+namespace mm { namespace mtl {
+template <class T>
+struct StlAllocator {
+    typedef T value_type;
+    typedef std::true_type propagate_on_container_copy_assignment;
+    typedef std::true_type propagate_on_container_move_assignment;
+    typedef std::true_type propagate_on_container_swap;
+    IAllocator* m_allocator;
+    StlAllocator(IAllocator* a = nullptr) : m_allocator(a) {}
+    template <class U>
+    StlAllocator(const StlAllocator<U>& o) : m_allocator(o.m_allocator) {}
+    T* allocate(size_t n) { return static_cast<T*>(m_allocator->allocate(n * sizeof(T), alignof(T))); }
+    void deallocate(T* p, size_t) { m_allocator->deallocate(p); }
+    bool operator==(const StlAllocator& o) const { return m_allocator == o.m_allocator; }
+    bool operator!=(const StlAllocator& o) const { return m_allocator != o.m_allocator; }
+};
+template <typename T>
+class Vector : public std::vector<T, StlAllocator<T> > {
+    typedef std::vector<T, StlAllocator<T> > base;
+public:
+    typedef T* iterator;
+    explicit Vector(IAllocator* allocator = nullptr) : base(StlAllocator<T>(allocator)) {}
+    iterator begin() { return base::data(); }
+    iterator end() { return base::data() + base::size(); }
+    const T* begin() const { return base::data(); }
+    const T* end() const { return base::data() + base::size(); }
+    bool valid_iterator(const T* it) const { return begin() <= it && it <= end(); }
+    IAllocator* getAllocator() const { return base::get_allocator().m_allocator; }
+    static size_t defaultAlignment() { return __alignof__(T) > 8 ? __alignof__(T) : 8; }
+    void reserve(size_t capacity, size_t = 0) { base::reserve(capacity); }
+    void expand(size_t capacity, size_t) { base::reserve(capacity); }
+    void extend(size_t size, size_t, const T& value) { base::resize(size, value); }
+    void extend(size_t size, size_t) { base::resize(size); }
+    iterator erase(iterator it) { return &*base::erase(base::begin() + (it - begin())); }
+    iterator insert(iterator it, const T& value) { return &*base::insert(base::begin() + (it - begin()), value); }
+    void setAllocator(IAllocator* allocator) {
+        if (getAllocator() != allocator) {
+            base(StlAllocator<T>(allocator)).swap(*this);
+        }
+    }
+    void destroy() { base(StlAllocator<T>(nullptr)).swap(*this); }
+};
+#else
 // a growable array in memory from an allocator
 template <typename T>
 class Vector {
@@ -161,6 +207,7 @@ private:
     size_t m_alignment;  // what the buffer's allocations ask the allocator for
     IAllocator* m_allocator;
 };
+#endif
 
 // constructs n value-initialized objects from first on. A function of its own: the loop is optimized before it is
 // inlined, so the caller's test of n against the old size does not fold its own n != 0 test (Vector<skd::Node>,
@@ -184,6 +231,7 @@ void construct_n(T* first, size_t n) {
     mtl_detail::construct_n(first, n, int_to_type<0>());
 }
 
+#ifndef XC2_SW2
 template <typename T>
 void Vector<T>::expand(size_t capacity, size_t alignment) {
     size_t size = m_size;
@@ -425,6 +473,8 @@ void Vector<T>::destroy() {
     m_allocator = nullptr;
     m_capacity = 0;
 }
+
+#endif
 
 }}  // namespace mm::mtl
 

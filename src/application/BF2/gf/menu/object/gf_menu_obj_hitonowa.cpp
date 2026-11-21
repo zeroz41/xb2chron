@@ -1271,8 +1271,10 @@ namespace gf {
 }  // namespace gf
 
 // initialize's std::sort (not written yet) instantiates the libc++ sort core for the id lists.
+#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
 template void std::__sort<gf::GfMenuObjHitonowa::CompareEntry&, unsigned int*>(unsigned int*, unsigned int*,
                                                                               gf::GfMenuObjHitonowa::CompareEntry&);
+#endif
 
 template bool gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>::wait();
 

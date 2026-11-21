@@ -190,7 +190,11 @@ void EffectManager::removePack(EffectPack* pack) {
 EffectPack* EffectManager::findPack(const char* name) {
     PackMap::iterator it = m_packMap->find(std::string(name));
     if (it != m_packMap->end()) {
+#ifdef XC2_SW2
+        return it->second;
+#else
         return it.__node_->__value_.__cc.second;
+#endif
     }
     return nullptr;
 }

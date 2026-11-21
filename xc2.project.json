@@ -514,6 +514,7 @@
           "-DXC2_SW2"
         ],
         "includes": [
+          "build/compilers/libcxx-19.1.7/include",
           "include",
           "src"
         ],
@@ -560,6 +561,16 @@
                 "bin/clang-22",
                 "lib/clang/22/include/*"
               ]
+            },
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/libcxx-19.1.7.src.tar.xz",
+              "sha256": "b736109650ffc750dbdc506483347b3713ded9d0300f48432b820ad66b6a9052",
+              "folder": "build/compilers/libcxx-19.1.7",
+              "members": [
+                "include/*",
+                "LICENSE.TXT",
+                "CREDITS.TXT"
+              ]
             }
           ],
           "windows-x86_64": [
@@ -569,6 +580,16 @@
               "members": [
                 "bin/clang++.exe",
                 "lib/clang/22/include/*"
+              ]
+            },
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/libcxx-19.1.7.src.tar.xz",
+              "sha256": "b736109650ffc750dbdc506483347b3713ded9d0300f48432b820ad66b6a9052",
+              "folder": "build/compilers/libcxx-19.1.7",
+              "members": [
+                "include/*",
+                "LICENSE.TXT",
+                "CREDITS.TXT"
               ]
             }
           ],
@@ -581,6 +602,16 @@
                 "bin/clang++",
                 "bin/clang-22",
                 "lib/clang/22/include/*"
+              ]
+            },
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/libcxx-19.1.7.src.tar.xz",
+              "sha256": "b736109650ffc750dbdc506483347b3713ded9d0300f48432b820ad66b6a9052",
+              "folder": "build/compilers/libcxx-19.1.7",
+              "members": [
+                "include/*",
+                "LICENSE.TXT",
+                "CREDITS.TXT"
               ]
             }
           ]

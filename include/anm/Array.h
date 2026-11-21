@@ -36,6 +36,10 @@ class ArrayIterartor {
 public:
     typedef std::random_access_iterator_tag iterator_category;
     typedef long difference_type;
+    // the other three a newer libc++'s iterator_traits needs before std::distance takes it (the Switch 2 build's)
+    typedef T value_type;
+    typedef T* pointer;
+    typedef T& reference;
 
     explicit ArrayIterartor(T* pData) : m_pData(pData) {}
     // user-provided (std::__upper_bound's `__first = ++__m` compiles the original's way only so); copies stay trivial

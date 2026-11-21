@@ -104,6 +104,8 @@ bool UIObjBuildData::getObjectParam(unsigned int index, const char* name, Value&
 
 // the object and parameter vectors' growth (their users are not written yet)
 template void mm::mtl::Vector<ui::UIObjBuildData::ObjData>::expand(size_t, size_t);
+#ifndef XC2_SW2  // the Switch 1 Vector's own member (the Switch 2 Vector is libc++ 19's std::vector)
 template void mm::mtl::Vector<ui::UIObjBuildData::Parameter>::assign(const mm::mtl::Vector<ui::UIObjBuildData::Parameter>&);
+#endif
 template void mm::mtl::Vector<ui::UIObjBuildData::Parameter>::expand(size_t, size_t);
 template void mm::mtl::Vector<ui::UIObjBuildData::ObjData>::push_back(const ui::UIObjBuildData::ObjData&);

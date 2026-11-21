@@ -244,4 +244,6 @@ mm::mtl::RTTI GfComBehaviorEvent::m_rtti("GfComBehaviorEvent", &GfComBehavior::m
 }  // namespace gf
 
 // searchVertical's std::sort (not written yet) instantiates the libc++ sort core for the hits.
+#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
 template void std::__sort<gf::ContactLess&, fw::ContactInfo*>(fw::ContactInfo*, fw::ContactInfo*, gf::ContactLess&);
+#endif

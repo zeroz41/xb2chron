@@ -408,7 +408,9 @@ template anm::StateMachine::AdditiveMap::node* anm::StateMachine::AdditiveMap::t
 template anm::StateMachine::StateMap::node* anm::StateMachine::StateMap::tree_type::insert(const anm::StateMachine::StateMap::tree_type::value_type&);
 
 // executeCmd's command and select node lookups (executeCmd itself is not written yet)
+#ifndef XC2_SW2  // libc++ 3.9.1's lower_bound core (the Switch 2 build's libc++ 19 has its own)
 template anm::ArrayIterartor<anm::ResCmd* const> std::__lower_bound<anm::CompCmd&, anm::ArrayIterartor<anm::ResCmd* const>, const char*>(
     anm::ArrayIterartor<anm::ResCmd* const>, anm::ArrayIterartor<anm::ResCmd* const>, const char* const&, anm::CompCmd&);
 template anm::ArrayIterartor<const anm::SelectNode> std::__lower_bound<anm::CompSelectCmdValue&, anm::ArrayIterartor<const anm::SelectNode>, int>(
     anm::ArrayIterartor<const anm::SelectNode>, anm::ArrayIterartor<const anm::SelectNode>, const int&, anm::CompSelectCmdValue&);
+#endif
