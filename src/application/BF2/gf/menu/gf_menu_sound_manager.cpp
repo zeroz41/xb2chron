@@ -94,17 +94,17 @@ void GfMenuSoundManager::fadeInFieldBgm(float time) {
 SoundHandle GfMenuSoundManager::playJingle(unsigned int id) {
     GfMenuSoundManager* manager = get();
     if (manager == nullptr || manager->m_jingles.size() == manager->m_jingles.capacity()) {
-        return SoundHandle(0);
+        return SoundHandle(SoundHandle::kNone);
     }
     GfSound* sound = GfSound::get();
     if (sound == nullptr) {
-        return SoundHandle(0);
+        return SoundHandle(SoundHandle::kNone);
     }
     unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_SoundBgm);
     unsigned short resource = static_cast<unsigned short>(Bdat::getVal(fp, "resource", id));
     const char* name;
     if (resource == 0 || (name = GfBdatBgm::get()->getBgmListfilename(resource)) == nullptr || name[0] == '\0') {
-        return SoundHandle(0);
+        return SoundHandle(SoundHandle::kNone);
     }
     mm::mtl::FixStr<128> path;
     path.format("stream/bgm/%s", name);

@@ -341,7 +341,7 @@ bool GfMenuObjLvupMain::seqClose3() {
         if (sound->isPlaying(m_jingle)) {
             if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObjUtil::isVoiceSkip()) {
                 sound->stopBgm(m_jingle, 0.5f);
-                m_jingle = SoundHandle(0);
+                m_jingle = SoundHandle(SoundHandle::kNone);
             }
             return false;
         }

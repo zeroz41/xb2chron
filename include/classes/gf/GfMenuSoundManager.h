@@ -14,12 +14,12 @@ namespace gf {
 // table 0x7100B5F070; the jingles the menus play over the field BGM, which it turns down while one plays
 class GfMenuSoundManager : public ::mm::mtl::PtrSingleton< ::gf::GfMenuSoundManager> {
 public:
-    // a playing jingle (0xC bytes)
+    // a playing jingle (0xC bytes; 0x18 on Switch 2, whose SoundHandle is 0x10)
     class JingleInfo {
     public:
-        JingleInfo() : m_handle(0) {}
+        JingleInfo() : m_handle(SoundHandle::kNone) {}
         SoundHandle m_handle;  // GfSound::playVoice's; the name is not the original's
-        unsigned int m_id;  // playJingle's; its row in BDAT 0x188; the name is not the original's
+        unsigned int m_id;  // playJingle's; its row in BDAT_MNU_SoundBgm; the name is not the original's
     };
 
     // build constructs it (1.0.0 has no constructor of its own)
