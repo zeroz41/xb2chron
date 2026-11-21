@@ -497,6 +497,7 @@
           "-fno-exceptions",
           "-fno-rtti",
           "-fno-slp-vectorize",
+          "-fno-vectorize",
           "-fno-strict-aliasing",
           "-ffunction-sections",
           "-fdata-sections",
