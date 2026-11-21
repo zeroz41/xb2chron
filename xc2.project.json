@@ -479,6 +479,7 @@
       "report": "build/XC2_SW2_301/report.json",
       "build": {
         "compiler": "build/compilers/llvm-22.1.8/bin/clang++",
+        "optimizer": "build/compilers/llvm-19.1.7/bin/clang++",
         "cflags": [
           "--target=aarch64-none-elf",
           "-mcpu=cortex-a78c",
@@ -550,6 +551,7 @@
           }
         },
         "compiler_version": "clang version 22.1.8",
+        "optimizer_version": "clang version 19.1.7",
         "trap": "0x00008002",
         "clang_patches": ["no-large-offset-merge"],
         "header_patches": ["vector-destruct-end-first"],
@@ -564,6 +566,17 @@
                 "bin/clang++",
                 "bin/clang-22",
                 "lib/clang/22/include/*"
+              ]
+            },
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz",
+              "sha256": "4a5ec53951a584ed36f80240f6fbf8fdd46b4cf6c7ee87cc2d5018dc37caf679",
+              "folder": "build/compilers/llvm-19.1.7",
+              "members": [
+                "bin/clang",
+                "bin/clang++",
+                "bin/clang-19",
+                "lib/clang/19/include/*"
               ]
             },
             {
@@ -587,6 +600,15 @@
               ]
             },
             {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/clang+llvm-19.1.7-x86_64-pc-windows-msvc.tar.xz",
+              "sha256": "b4557b4f012161f56a2f5d9e877ab9635cafd7a08f7affe14829bd60c9d357f0",
+              "folder": "build/compilers/llvm-19.1.7",
+              "members": [
+                "bin/clang++.exe",
+                "lib/clang/19/include/*"
+              ]
+            },
+            {
               "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/libcxx-19.1.7.src.tar.xz",
               "sha256": "b736109650ffc750dbdc506483347b3713ded9d0300f48432b820ad66b6a9052",
               "folder": "build/compilers/libcxx-19.1.7",
@@ -606,6 +628,17 @@
                 "bin/clang++",
                 "bin/clang-22",
                 "lib/clang/22/include/*"
+              ]
+            },
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-macOS-ARM64.tar.xz",
+              "sha256": "d93bf12952d89fe4ec7501c40475718b722407da6a8d651f05c995863468e570",
+              "folder": "build/compilers/llvm-19.1.7",
+              "members": [
+                "bin/clang",
+                "bin/clang++",
+                "bin/clang-19",
+                "lib/clang/19/include/*"
               ]
             },
             {
