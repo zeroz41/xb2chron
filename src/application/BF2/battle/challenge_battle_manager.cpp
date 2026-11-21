@@ -40,6 +40,9 @@
 #include "classes/gf/SCOM_CLEAR_TIME.h"
 #include "classes/gf/GfMenuObjSalvage.h"
 #include <math.h>
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace btl {
 

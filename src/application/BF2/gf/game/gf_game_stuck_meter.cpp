@@ -41,6 +41,9 @@
 #include "classes/fw/ColiMoveObject.h"
 #include "classes/fw/RotateIkSolver.h"
 #include "classes/gf/SCOM_DESTROY_GAME_OBJ.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 
 namespace gf {

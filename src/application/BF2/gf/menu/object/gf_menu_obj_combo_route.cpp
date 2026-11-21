@@ -10,6 +10,9 @@
 #include "classes/ui/UIManager.h"
 #include "classes/gf/GfMenuReference.h"
 #include "classes/gf/GfMenuObjComboRouteSimple.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 

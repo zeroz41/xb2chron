@@ -93,6 +93,9 @@
 #include "classes/ai/State.h"
 #include "gf/MsgPcFieldNotifyAction.h"
 #include "gf/MsgPcFieldGetAccessType.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 namespace pc {

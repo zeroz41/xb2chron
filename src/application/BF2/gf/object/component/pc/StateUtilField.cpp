@@ -32,6 +32,9 @@
 #include "fw/MessageObjectPost.h"
 #include "classes/gf/GfGameMoverSwitcher.h"
 #include "gf/MsgUnk_1000032.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf { namespace pc {
 

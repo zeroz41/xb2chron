@@ -36,6 +36,9 @@
 #include "classes/ui/UISelectObjList.h"
 #include "mm/Vec2.h"
 #include "ui/EventData.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 

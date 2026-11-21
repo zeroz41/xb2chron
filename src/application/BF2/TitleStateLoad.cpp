@@ -48,6 +48,9 @@
 #include "classes/gf/GfMapManager.h"
 #include "classes/gf/GfDataManager.h"
 #include "gf/GfGameUtilSaveData.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 // the title screen's menus and the first states' updates (TitleMain's helpers are out of line here)
 namespace tl {

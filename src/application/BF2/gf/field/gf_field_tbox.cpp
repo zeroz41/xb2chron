@@ -16,6 +16,9 @@
 #include "classes/gmk/GmkBattleChallengeReward.h"
 #include "classes/gmk/GmkSalvageLocator.h"
 #include "classes/gf/GfDataBdat.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 

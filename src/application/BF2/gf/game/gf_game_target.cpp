@@ -34,6 +34,9 @@
 #include "mm/Math.h"
 #include "btl/siren_battle_manager.h"
 #include "btl/challenge_battle_manager.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 

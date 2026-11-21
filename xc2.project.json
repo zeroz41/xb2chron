@@ -547,7 +547,7 @@
           }
         },
         "compiler_version": "clang version 22.1.8",
-        "optimizer_version": "clang version 19.1.7",
+        "optimizer_version": "clang version 19.1.7", "optimizer_patches": ["no-ctor-evaluation"],
         "trap": "0x00008002",
         "clang_patches": ["no-large-offset-merge"],
         "header_patches": ["vector-destruct-end-first"],

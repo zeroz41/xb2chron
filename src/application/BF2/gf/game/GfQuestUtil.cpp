@@ -33,6 +33,9 @@
 #include "classes/gf/SCOM_ADD_MERCENARIES_POINT.h"
 #include "classes/gf/SCOM_ADD_ITEM.h"
 #include "classes/gf/SCOM_ADD_IDEA.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 

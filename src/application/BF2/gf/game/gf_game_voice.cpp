@@ -19,6 +19,9 @@
 #include "gf/GfSalvageVoice.h"
 #include "ml/MTRand.h"
 #include "mm/mtl/FixedArray.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 namespace _gfgvo {

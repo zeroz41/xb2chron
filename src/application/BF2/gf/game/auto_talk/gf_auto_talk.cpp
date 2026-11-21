@@ -24,6 +24,9 @@
 #include "gf/GfObjAcc.h"
 #include "fw/UpdateInfo.h"
 #include "plugin/Bdat.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 #define GF_AUTO_TALK_PATH "D:/Monolithsoft/BF2/prog/application/BF2/gf/game/auto_talk/gf_auto_talk.cpp"
 

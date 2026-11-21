@@ -123,6 +123,9 @@
 #include "gf/GfQuestInfo.h"
 #include "gf/GfQuestTask.h"
 #include "gf/QuestTaskParam.h"
+#ifdef XC2_SW2
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#endif
 
 namespace gf {
 
