@@ -38,6 +38,10 @@ public:
         class CreateInfo {
         public:
             unsigned char* pad_0;
+#ifdef XC2_SW2
+            // SW2 has 0x38 more bytes after the table (PopInfo::create reads the row at 0x40, the byte at 0x44)
+            unsigned char pad_sw2_8[0x38];
+#endif
             int pad_8;
             unsigned char pad_c;
         };
@@ -58,6 +62,11 @@ public:
             // 0x7100583BAC resets each slot before it reads the row. The names m_eneId..m_chestHeight are not the
             // original's: the columns create reads into them.
             unsigned short m_eneId = 0;  // 0x0: the slot's enemy column of the row
+#ifdef XC2_SW2
+            // SW2 keeps a second enemy id here (PopInfo::create stores the column's id when it is in a range, else
+            // 0, and m_eneId the id mapped from it); every field up to m_typeGenus moves 2 on (0x30 bytes a slot)
+            unsigned short pad_sw2_2 = 0;
+#endif
             unsigned char pad_2 = 0;     // 0x2: the slot's next column (read as type 4)
             unsigned char pad_3 = 0;     // 0x3: a percentage: create counts pad_4 up by rolls against it
             // how many objects the slot pops (create rolls it); GmkEnemyInsts::isQuestDead: false unless it equals
@@ -181,6 +190,10 @@ public:
               pad_28(0), pad_2c(0), pad_30(0), pad_34(0) {}
         const AGmkBase* m_gmk;    // 0x0
         unsigned char* m_bdatFp;  // 0x8: the list's getBindedBdatFp
+#ifdef XC2_SW2
+        // SW2 has 0x38 more bytes after the table (GmkEnemyInsts::create reads the row at 0x48)
+        unsigned char pad_sw2_10[0x38];
+#endif
         int m_bdatId;             // 0x10: the gimmick's row
         float m_popRange;         // 0x14: "ene_disp_r"
         float m_popHeight;        // 0x18: "ene_disp_h"
@@ -250,6 +263,11 @@ public:
     const AGmkBase* m_gmk = nullptr;
     // the gimmick's BDAT table (create reads its rows' "ene1num".."ene4num" from it; PopInfo::create gets it)
     unsigned char* pad_8 = nullptr;
+#ifdef XC2_SW2
+    // SW2 has 0x38 more bytes after the table: create copies a 0x40 block from its CreateInfo's 0x8 (a part at 0x20
+    // with a float 1.0 at 0x40 copied by fn_71006C8560); pad_10 is at 0x48 (seqUpdateRepopCounter, GmkEnemy::isValid)
+    unsigned char pad_sw2_10[0x38];
+#endif
     // seqUpdateRepopCounter never counts down for the values 40012 and 40013 (a bdat id? not proven)
     int pad_10 = -1;
     float pad_14 = 100.0f;  // 100 after dispose
@@ -303,6 +321,11 @@ public:
     unsigned char pad_182[0x2];
     // 0x184: validatePopPos calls its members with the insts plus 0x184 as this (the name is not the original's)
     GmkEnemyInstsWaveExtension m_waveExt;
+#ifdef XC2_SW2
+    // SW2's insts are 0x1e8 bytes: GmkRoutedEnemy's m_navis follows its insts (at 0x50) at 0x238, GmkEnemy's
+    // GmkEnemyWaveExtension its insts (at 0x48) at 0x230 (their destructors)
+    unsigned char pad_sw2_1e0[0x8];
+#endif
 };
 }  // namespace gmk
 

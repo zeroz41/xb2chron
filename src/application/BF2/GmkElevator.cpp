@@ -376,6 +376,12 @@ static const char* s_gmkKindNames[gmk::GmkSet::GMK_LIST_NUM] = {
     "npc",
     "campPop",
     "sealedStone",
+#ifdef XC2_SW2
+    "mplusFieldGimmick",
+    "mplusEscortGimmick",
+    "mplusEnemyWave",
+    "mplus",
+#endif
 };
 
 // one kind's entry of the names table; its users pass the table in, which keeps it writable (.data, reached
@@ -444,7 +450,7 @@ void GmkEnemyWaveExtension::createSealedEnergyEffect(gf::GF_OBJ_HANDLE* handle) 
     if (obj == nullptr) {
         return;
     }
-    gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(6);
+    gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
     if (behavior == nullptr) {
         return;
     }
@@ -1433,7 +1439,7 @@ void GmkNpcIdInfo::update(float, bool flag) {
                 }
                 break;
             case 6:
-                if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(6)) {
+                if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
                     if (behavior->pad_100) {
                         return;
                     }
@@ -2791,7 +2797,7 @@ bool GmkRoutedEnemy::PopXformFinder::onPopGob(gf::GF_OBJ_HANDLE* handle) const {
     {
         gf::GfObjAcc acc(handle);
         if (gf::GfObj* obj = acc.getObj()) {
-            if (gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(6)) {
+            if (gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR)) {
                 const GmkSquadNavi& navi = behavior->m_field.m_squadNavi;
                 if (navi.isInSquad() && navi.m_index != 0) {
                     return true;
@@ -3061,7 +3067,7 @@ void GmkNpc::bindToGameObj(gf::GF_OBJ_HANDLE* handle) const {
     gf::GfObjAcc acc(handle);
     gf::GfObj* obj = acc.getObj();
     if (obj != nullptr && !acc.isDestroy() && !acc.testFlag(0x11)) {
-        if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(6)) {
+        if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
             behavior->validateBindedGmkInstInfo(true);
         }
     }
@@ -3181,7 +3187,7 @@ void GmkRoutedNpc::bindToGameObj(gf::GF_OBJ_HANDLE* handle) const {
     }
     gf::GfObjAcc acc(handle);
     if (gf::GfObj* obj = acc.getObj()) {
-        if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(6)) {
+        if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
             behavior->validateBindedGmkInstInfo(true);
         }
     }
@@ -3609,7 +3615,7 @@ const mm::Vec3& getPlayerPos() {
         return gf::GfGameManager::getControlMoverPosition();
     }
     gf::GfObj* obj = gf::GfObjUtil::getObj(gf::GfGameManager::getControlMoverForGimmick());
-    return obj->getComponent<gf::GfComTransform>(0)->getPosition();
+    return obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getPosition();
 }
 
 // the icon row of a quest target icon type (BDAT 0x7B member 1, rows 15..19), -1 for the others
@@ -3705,7 +3711,7 @@ bool canPopSquadMember(gf::GF_OBJ_HANDLE* handle) {
     if (obj == nullptr) {
         return false;
     }
-    const gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(6);
+    const gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
     if (behavior == nullptr) {
         return false;
     }
@@ -5477,7 +5483,7 @@ void GmkBattleChallengeReward::validateDisp() const {
     }
     gf::GfObjAcc acc(m_gob);
     if (gf::GfObj* obj = acc.getObj()) {
-        if (gf::GfComBehaviorGmk* behavior = obj->getComponent<gf::GfComBehaviorGmk>(6)) {
+        if (gf::GfComBehaviorGmk* behavior = obj->getComponent<gf::GfComBehaviorGmk>(gf::GFCOM_SLOT_BEHAVIOR)) {
             behavior->setActivateCollison(active);
         }
     }
@@ -6294,7 +6300,7 @@ void GmkBlade::bindToGameObj(gf::GF_OBJ_HANDLE* handle) const {
     }
     gf::GfObjAcc acc(handle);
     if (gf::GfObj* obj = acc.getObj()) {
-        if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(6)) {
+        if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
             behavior->validateBindedGmkInstInfo(false);
         }
     }
@@ -9286,7 +9292,7 @@ void GmkDoor::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
             player = &gf::GfGameManager::getControlMoverPosition();
         } else {
             gf::GfObj* obj = gf::GfObjUtil::getObj(gf::GfGameManager::getControlMoverForGimmick());
-            player = &obj->getComponent<gf::GfComTransform>(0)->getPosition();
+            player = &obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getPosition();
         }
         mm::Vec3 diff;
         diff.x = player->x - m_pos[0].x;
@@ -10343,7 +10349,7 @@ void GmkEnemyInstsWaveExtension::setBattleStateEnemy(gf::GF_OBJ_HANDLE* handle, 
     if (obj == nullptr) {
         return;
     }
-    gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(6);
+    gf::GfComBehaviorEnemy* behavior = obj->getComponent<gf::GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
     if (behavior == nullptr) {
         return;
     }
@@ -10686,7 +10692,7 @@ bool GmkEnemy::PopXformFinder::findPosRot(mm::Vec3& pos, mm::Vec3& rot, gf::GF_O
     {
         gf::GfObjAcc acc(handle);
         if (gf::GfObj* obj = acc.getObj()) {
-            behavior = obj->getComponent<gf::GfComBehaviorEnemy>(6);
+            behavior = obj->getComponent<gf::GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
         }
     }
     if (behavior != nullptr && behavior->getSquadNavi().isInSquad() && behavior->getSquadNavi().m_index != 0) {
@@ -10697,7 +10703,7 @@ bool GmkEnemy::PopXformFinder::findPosRot(mm::Vec3& pos, mm::Vec3& rot, gf::GF_O
             gf::GfObjAcc leaderAcc(m_gmk->getGobInst(i));
             gf::GfObj* leaderObj = leaderAcc.getObj();
             const gf::GfComBehaviorEnemy* leader =
-                leaderObj != nullptr ? leaderObj->getComponent<gf::GfComBehaviorEnemy>(6) : nullptr;
+                leaderObj != nullptr ? leaderObj->getComponent<gf::GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR) : nullptr;
             if (leader != nullptr && leader->getSquadNavi().isInSquad() && leader->getSquadNavi().m_index == 0 &&
                 leaderAcc.isValidTransform()) {
                 m_gmk->m_insts.m_squad->getPosRotY(pos, rot.y, index);
@@ -10957,7 +10963,7 @@ void GmkCollection::setTargetable(bool targetable) {
         }
         gf::GfObjAcc acc(m_gob);
         if (gf::GfObj* obj = acc.getObj()) {
-            if (gf::GfComBehaviorGmk* behavior = obj->getComponent<gf::GfComBehaviorGmk>(6)) {
+            if (gf::GfComBehaviorGmk* behavior = obj->getComponent<gf::GfComBehaviorGmk>(gf::GFCOM_SLOT_BEHAVIOR)) {
                 behavior->createMenuObj();
             }
         }
@@ -11266,7 +11272,7 @@ void GmkPrecious::updateMenuIcon() {
     gf::GfObjAcc acc(m_gob);
     bool render = false;
     if (gf::GfObj* obj = acc.getObj()) {
-        if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(1)) {
+        if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             render = model->isRender();
         }
     }

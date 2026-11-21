@@ -30,6 +30,11 @@ public:
     unsigned short m_npcId;
     unsigned char pad_2[0x6];
     unsigned char* m_bdatFp;  // 0x8: the first gimmick's BDAT table (addGmkNpc; the name is not the original's)
+#ifdef XC2_SW2
+    // SW2 has 0x38 more bytes after the table (addGmkNpc's entry: a byte at 0x10, words at 0x14 and 0x18, a part at
+    // 0x20 with a float 1.0 at 0x40 set up by fn_71006C8560; getNpcIdInfoByNpcId's stride is 0x70)
+    unsigned char pad_sw2_10[0x38];
+#endif
     // 0x10: the gimmicks of this NPC id, by BDAT row (addGmkNpc allocates it; the name is not the original's)
     ::mm::mtl::IntrusiveList<AGmkNpc>* m_gmks;
     AGmkNpc* m_gmk;  // 0x18: the NPC's gimmick (LocatorTalk_NpcID::update asks it for its pop position)
