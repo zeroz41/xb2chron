@@ -656,11 +656,14 @@ unit_710015B930.cpp:
 	.text        start:0x0015B930 end:0x0015B948
 
 application/BF2/framework/BdatManager.cpp:
-	.text        start:0x0015B950 end:0x0015D160
+	.text        start:0x0015B950 end:0x0015CA58
 	.rodata      start:0x00C1732C end:0x00C17331
 	.rodata      start:0x00C22721 end:0x00C2272D
 	.data        start:0x00E1DCC0 end:0x00E1DD58
 	.bss         start:0x00F26AF8 end:0x00F26B00
+
+application/BF2/gf/game/gf_game_visible_710015CA60.cpp:
+	.text        start:0x0015CA60 end:0x0015D160
 
 application/BF2/framework/Camera.cpp:
 	.text        start:0x0015D160 end:0x0015D748
@@ -829,7 +832,7 @@ unit_710017FC00.cpp:
 	.text        start:0x0017FC00 end:0x0017FF7C
 	.data        start:0x00E1E920 end:0x00E1E970
 
-fw/RotateIkSolver.cpp:
+application/BF2/framework/ik/ik_rotate_solver.cpp:
 	.text        start:0x0017FF80 end:0x001801FC
 	.data        start:0x00E1E970 end:0x00E1E9C0
 
@@ -1032,7 +1035,7 @@ unit_7100195770.cpp:
 	.rodata      start:0x00C2970C end:0x00C2970F
 	.data        start:0x00E1FA78 end:0x00E1FAA0
 
-unit_7100196010.cpp:
+application/BF2/framework/SoundLayerManager.cpp:
 	.text        start:0x00196010 end:0x00196AF4
 	.data        start:0x00E1FAA0 end:0x00E1FC68
 
@@ -3592,7 +3595,7 @@ application/BF2/gf/menu/list/gf_menu_driver_list.cpp:
 unit_71003EE370.cpp:
 	.text        start:0x003EE370 end:0x003EE388
 
-unit_71003EE390.cpp:
+application/BF2/gf/menu/list/gf_menu_enemy_list.cpp:
 	.text        start:0x003EE390 end:0x003EE6D0
 	.data        start:0x00E35958 end:0x00E359C8
 
@@ -7216,7 +7219,7 @@ application/BF2/gf/object/component/StateTalk.cpp:
 	.data        start:0x00E40518 end:0x00E40568
 	.bss         start:0x011B2C70 end:0x011B2C90
 
-application/BF2/gf/object/component/PadBattle.cpp:
+application/BF2/gf/object/component/PadBattle_71005CD000.cpp:
 	.text        start:0x005CD000 end:0x005CD6A0
 	.init_array  start:0x00E16B90 end:0x00E16B98
 	.bss         start:0x011B2C90 end:0x011B2CB0
@@ -7226,7 +7229,7 @@ application/BF2/gf/object/component/PadBattle_71005CD6A0.cpp:
 	.init_array  start:0x00E16B98 end:0x00E16BA0
 	.bss         start:0x011B2CB0 end:0x011B2CD0
 
-application/BF2/gf/object/component/PadBattle_71005CD7A0.cpp:
+application/BF2/gf/object/component/PadBattle.cpp:
 	.text        start:0x005CD7A0 end:0x005CF300
 	.rodata      start:0x00C03C1D end:0x00C03C33
 	.rodata      start:0x00C052BC end:0x00C052C6
@@ -7255,12 +7258,12 @@ application/BF2/gf/object/component/GfPropertyBattle.cpp:
 	.data        start:0x00E40580 end:0x00E405B8
 	.bss         start:0x011B2CF0 end:0x011B2D10
 
-application/BF2/gf/object/component/StateBattle_71005CF480.cpp:
+application/BF2/gf/object/component/StateBattle.cpp:
 	.text        start:0x005CF480 end:0x005D0030
 	.init_array  start:0x00E16BB0 end:0x00E16BB8
 	.bss         start:0x011B2D10 end:0x011B2D30
 
-application/BF2/gf/object/component/StateBattle.cpp:
+application/BF2/gf/object/component/StateBattle_71005D0030.cpp:
 	.text        start:0x005D0030 end:0x005D05B0
 	.init_array  start:0x00E16BB8 end:0x00E16BC0
 	.data        start:0x00E405B8 end:0x00E40638
@@ -7498,7 +7501,7 @@ application/BF2/gf/object/component/pc/field/StateFieldWallAiAdsorption.cpp:
 	.init_array  start:0x00E16CB8 end:0x00E16CC0
 	.bss         start:0x011B3320 end:0x011B3340
 
-application/BF2/gf/object/component/pc/field/PadField.cpp:
+application/BF2/gf/object/component/pc/field/PadField_71005D8550.cpp:
 	.text        start:0x005D8550 end:0x005D98B0
 	.init_array  start:0x00E16CC0 end:0x00E16CC8
 	.bss         start:0x011B3340 end:0x011B3360
@@ -7510,7 +7513,7 @@ application/BF2/gf/object/component/pc/field/PadField_71005D98B0.cpp:
 	.init_array  start:0x00E16CC8 end:0x00E16CD0
 	.bss         start:0x011B3360 end:0x011B3380
 
-application/BF2/gf/object/component/pc/field/PadField_71005DB1F0.cpp:
+application/BF2/gf/object/component/pc/field/PadField.cpp:
 	.text        start:0x005DB1F0 end:0x005DB8B0
 	.rodata      start:0x00C08143 end:0x00C08150
 	.rodata      start:0x00C1390F end:0x00C13914
@@ -7628,7 +7631,7 @@ application/BF2/gf/object/component/pc/StateFieldWaterNormal.cpp:
 	.data        start:0x00E41D28 end:0x00E41E68
 	.bss         start:0x011B34D0 end:0x011B34F0
 
-gf/pc/StateFieldAlive.cpp:
+application/BF2/gf/object/component/pc/StateFieldAlive.cpp:
 	.text        start:0x005EA0A0 end:0x005EC464
 	.rodata      start:0x00C00F88 end:0x00C01026
 	.rodata      start:0x00C06B18 end:0x00C06B72
@@ -8062,7 +8065,7 @@ application/BF2/gf/sound/gf_sound.cpp:
 	.data        start:0x00E457E8 end:0x00E45A68
 
 application/BF2/GmkElevator.cpp:
-	.text        start:0x0065FD80 end:0x00717FB4
+	.text        start:0x0065FD80 end:0x00719288
 	.rodata      start:0x00C0103E end:0x00C01091
 	.rodata      start:0x00C02692 end:0x00C02709
 	.rodata      start:0x00C03D3C end:0x00C03D83
@@ -8096,26 +8099,10 @@ application/BF2/GmkElevator.cpp:
 	.rodata      start:0x00C2BD36 end:0x00C2BD6C
 	.rodata      start:0x00C2D3AF end:0x00C2D3E9
 	.rodata      start:0x00C328AC end:0x00C32A64
+	.init_array  start:0x00E16E28 end:0x00E16E30
 	.data        start:0x00E45A68 end:0x00E4BE90
 	.data        start:0x00E89898 end:0x00E898A0
-	.bss         start:0x011BDE80 end:0x011BEF90
-
-unit_7100717FC0.cpp:
-	.text        start:0x00717FC0 end:0x00718454
-
-unit_7100718460.cpp:
-	.text        start:0x00718460 end:0x007186D4
-
-unit_71007186E0.cpp:
-	.text        start:0x007186E0 end:0x00718EEC
-
-unit_7100718EF0.cpp:
-	.text        start:0x00718EF0 end:0x0071919C
-
-application/BF2/GmkElevator_71007191A0.cpp:
-	.text        start:0x007191A0 end:0x00719288
-	.init_array  start:0x00E16E28 end:0x00E16E30
-	.bss         start:0x011BEF90 end:0x011BEFB0
+	.bss         start:0x011BDE80 end:0x011BEFB0
 
 application/BF2/libs/movie/cmovie_nx.cpp:
 	.text        start:0x00719290 end:0x00719F24
@@ -8455,7 +8442,7 @@ unit_7100751510.cpp:
 application/BF2/unit_7100657648.cpp:
 	.text        start:0x00752280 end:0x0075232C
 
-application/BF2/ScriptCamMotion.cpp:
+application/BF2/ScriptCamMotion_7100752330.cpp:
 	.text        start:0x00752330 end:0x00753410
 	.rodata      start:0x00C01239 end:0x00C01245
 	.rodata      start:0x00C02871 end:0x00C02878
@@ -8487,7 +8474,7 @@ application/BF2/ScriptCamMotion.cpp:
 	.data        start:0x00E8AA40 end:0x00E8ACF0
 	.bss         start:0x011BF370 end:0x011BF390
 
-application/BF2/ScriptCamMotion_7100753410.cpp:
+application/BF2/ScriptCamMotion.cpp:
 	.text        start:0x00753410 end:0x007563E8
 	.rodata      start:0x00C01245 end:0x00C01258
 	.rodata      start:0x00C02878 end:0x00C0289C
@@ -9478,7 +9465,7 @@ cloud/CloudShaderMan.cpp:
 	.data        start:0x00E8C5A0 end:0x00E8C6E0
 
 ml/DrMan.cpp:
-	.text        start:0x007C9A30 end:0x007D5418
+	.text        start:0x007C9A30 end:0x007D4FD8
 	.rodata      start:0x00C012E1 end:0x00C0134C
 	.rodata      start:0x00C02948 end:0x00C0296A
 	.rodata      start:0x00C03F41 end:0x00C03FA1
@@ -9515,6 +9502,9 @@ ml/DrMan.cpp:
 	.data        start:0x00E50858 end:0x00E50C38
 	.data        start:0x00E8C6E0 end:0x00E8CE08
 	.bss         start:0x011C3E90 end:0x011C4109
+
+ml/DrResFetch_71007D4FE0.cpp:
+	.text        start:0x007D4FE0 end:0x007D5418
 
 ml/DrAPCache.cpp:
 	.text        start:0x007D5420 end:0x007D74E8
@@ -9855,11 +9845,25 @@ unit_71008D4F50.cpp:
 	.text        start:0x008D4F50 end:0x008D4F78
 
 ml/ScnRenderDrSysParmAcc_71008D4F80.cpp:
-	.text        start:0x008D4F80 end:0x008DA084
-	.rodata      start:0x00C09CB2 end:0x00C09CCA
+	.text        start:0x008D4F80 end:0x008D98CC
+	.data        start:0x00E8F2A0 end:0x00E8F2C8
+	.bss         start:0x011C4EC0 end:0x011C4F40
+
+unit_71008D98D0.cpp:
+	.text        start:0x008D98D0 end:0x008D98F4
+
+File.cpp:
+	.text        start:0x008D9900 end:0x008D9D24
 	.data        start:0x00E52828 end:0x00E52868
-	.data        start:0x00E8F2A0 end:0x00E8F2D0
-	.bss         start:0x011C4EC0 end:0x011C4F4C
+	.data        start:0x00E8F2C8 end:0x00E8F2D0
+	.bss         start:0x011C4F40 end:0x011C4F4C
+
+unit_71008D9D30.cpp:
+	.text        start:0x008D9D30 end:0x008D9D38
+
+ml/ScnRenderDrSysParmAcc_71008D9D40.cpp:
+	.text        start:0x008D9D40 end:0x008DA084
+	.rodata      start:0x00C09CB2 end:0x00C09CCA
 
 grlib/CGLibUniBaseUtility.cpp:
 	.text        start:0x008DA090 end:0x008E8850
@@ -10881,7 +10885,7 @@ libs/monolib_mm/source/device/nx/th_dev_file_nx.cpp:
 libs/monolib_mm/source/device/font/font.cpp:
 	.text        start:0x00BA4880 end:0x00BA4F4C
 
-File.cpp:
+File_7100BA4F60.cpp:
 	.text        start:0x00BA4F60 end:0x00BA50C0
 
 unit_7100BA50C0.cpp:
