@@ -146,7 +146,11 @@ GfMenuManager::GfMenuManager(const GfSetupParam& param)
       m_openOpeningTelop(false), m_hideAll(false), m_enableQuestOpen(false), m_evTheaterFlag(false), m_layer101Open(false),
       m_layer72Open(false), m_layer300Open(false), m_region(0), m_optionFlag(false), m_onlyIra(false),
       m_baseGameFlag(false), pad_4113(1), m_bladeBookFlag(), pad_4118(0), pad_4120(), m_latestCommonWinID(0),
-      m_mapjumpAtlasInfo(), m_titleValue(0), m_titleCount(0), m_npcMeetIds(), m_npcEntryCreated(false) {
+      m_mapjumpAtlasInfo(), m_titleValue(0), m_titleCount(0), m_npcMeetIds(), m_npcEntryCreated(false)
+#ifdef XC2_SW2
+      , m_dispSynced(false), m_dispShown(true), pad_4158(0), pad_4398()
+#endif
+{
     bool jp = ml::DevFileTh::checkValidFileBlock("bdat/jp.bin");
     m_region = !jp;
     if (!jp && ml::DevFileTh::checkValidFileBlock("stream/voice/jp/01/01010101.nop")) {
@@ -185,7 +189,7 @@ GfMenuManager::GfMenuManager(const GfSetupParam& param)
 
 void GfMenuManager::build(const GfSetupParam& param) {
 #line 514
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuManager(param);
 }
 
 GfMenuManager::~GfMenuManager() {}

@@ -224,6 +224,67 @@ public:
     static void setDispAll(bool disp);
     // (field names follow the 1.0.0 accessors that read them; where marked, the name is not the original's)
     ::ml::fixed_size_alloc_inside<OBJ, 512> m_objs;  // 0x28 (the name is not the original's)
+#ifdef XC2_SW2
+    // Switch 2 declares the members in another order: the pointers and words first, the flags after them (offsets
+    // from the Switch 2 accessors and the constructor at 0x71003CE9A0; operator new asks for 0x43B0). The comments
+    // of the Switch 1 branch below tell what each member is.
+    ::mm::mtl::IntrusiveListBase m_list;  // 0x4090 (the constructor builds it; postUpdate walks it)
+    GF_OBJ_HANDLE* m_targetObjHandle;     // 0x40A8 getTargetObjHandle
+    GF_OBJ_HANDLE* m_accessObjHandle;     // 0x40B0 getAccessObjHandle
+    GfMenuCallContext* m_callContext;     // 0x40B8 openCommonWindow, the telops
+    int m_commonWindowResult;             // 0x40C0 getCommonWindowResult
+    unsigned int m_curCameraType;         // 0x40C4 getCurCameraType, gevCameraControl
+    mm::mtl::Bitflag<32> m_battleState;   // 0x40C8 isBattleState, setBattleState
+    unsigned char pad_40E0[0x4];          // 0x40CC updateBattleState stores it
+    mm::mtl::Bitflag<32> m_dispHud;       // 0x40D0 isDispHud
+    mm::mtl::Bitflag<32> m_dispHudPrev;   // 0x40D4 updateHudState copies m_dispHud here
+    unsigned long pad_40F0;               // 0x40D8 the constructor clears it; initialize stores into it, finalize clears it
+    bool m_initialized;                   // 0x40E0 every accessor tests it
+    bool m_locked;                        // 0x40E1 getFadeColor, setDispAll, isDispHud
+    unsigned char pad_4092;               // 0x40E2 the constructor clears it (one store from 0x40E0 to 0x40E7)
+    bool pad_40B0;  // 0x40E3 isInitialized tests its bit 0 (tbnz: a bool on Switch 2), postUpdate clears it
+    bool m_targetChanged;                 // 0x40E4 gevChangeTarget (fn_71003D2440) sets it
+    bool m_accessChanged;                 // 0x40E5 gevAccessTarget (fn_71003D22E0) sets it
+    bool m_battleStateEnable;             // 0x40E6 setBattleState, canPlayerControl, gevPlayEvent
+    bool m_comboRouteOpen;                // 0x40E7 checkElementCombo
+    bool m_openBtlModelView;              // 0x40E8 closeBtlModelView
+    bool m_openNameSelect;                // 0x40E9 isOpenNameSelect, openNameSelect
+    bool m_openOpeningTelop;              // 0x40EA openOpeningTelop
+    bool m_hideAll;                       // 0x40EB setDispAll, isHideAll
+    // 0x40EC, 0x40ED: Switch 2 only. postUpdate (fn_71003D1840) passes !m_hideAll to ui::UIManager::setDisp for
+    // layers 1..4 unless m_dispSynced holds and m_dispShown already equals it, then stores it in m_dispShown and sets
+    // m_dispSynced; the constructor clears m_dispSynced and sets m_dispShown (the names are not the original's)
+    bool m_dispSynced;
+    bool m_dispShown;
+    bool m_enableQuestOpen;               // 0x40EE isEnableQuestOpen, setEnableQuestOpen
+    bool m_evTheaterFlag;                 // 0x40EF setTheaterNonTelop, isTheaterNonTelop
+    bool m_layer101Open;                  // 0x40F0 openBtlchOrder, isOpenBtlchOrder
+    bool m_layer72Open;                   // 0x40F1 openNamedList, isOpenNamedList
+    bool m_layer300Open;                  // 0x40F2 isOpenCampMenu
+    bool m_npcEntryCreated;               // 0x40F3 gevPlayerControl sets it, updateHudState clears it
+    // 0x40F4: no Switch 2 reader found (the unit has no getUpdateDT); the constructor zeroes 0x40EE..0x40FD and this
+    // is the one word left in it, so the Switch 1 member is kept here (inferred)
+    float m_updateDT;
+    unsigned int m_region;                // 0x40F8 getRegion
+    bool m_optionFlag;                    // 0x40FC isEnableVoiceChange
+    bool m_onlyIra;                       // 0x40FD getGameVersionString
+    bool m_baseGameFlag;                  // 0x40FE isEnableExpBlade3
+    unsigned char pad_4113;               // 0x40FF the constructor makes it 1, 0 when GfGameManager::isGameTypeIra()
+    mm::mtl::Bitflag<32> m_bladeBookFlag; // 0x4100 the constructor sets flag 0 from menu/image/fim_bl_142.wilay
+    unsigned int pad_4118;                // 0x4104 the constructor clears it
+    unsigned char pad_4120[0x44];         // 0x4108 the constructor clears it
+    unsigned int m_latestCommonWinID;     // 0x414C getLatestCommonWinID, openCommonWindow
+    int m_titleValue;                     // 0x4150 getTutotialStartID, startTutorial
+    int m_titleCount;                     // 0x4154 isOpenBtlchTutorial, startBtlchTutorial
+    unsigned int pad_4158;                // 0x4158 Switch 2 only: the constructor clears it, no other reader in the unit
+    unsigned char pad_415C[0x4];
+    GfGmkLocatorAtlas::CreateInfo m_mapjumpAtlasInfo;  // 0x4160 updateLocatorAtlasCinfo, gevMapjump
+    mm::mtl::FixedVector<unsigned short, 256> m_npcMeetIds;  // 0x4190 requestNpcEntry, hasNpcEntry
+    // 0x4398 Switch 2 only: six ushorts; fn_71003D1760 clears them, fn_71003D1790 reads each, fn_71003D1810 reads the
+    // first; the constructor zeroes them
+    unsigned short pad_4398[6];
+    unsigned char pad_43A4[0xC];
+#else
     bool m_initialized;     // 0x4090: every accessor tests it (the name is not the original's)
     bool m_locked;  // 0x4091: getFadeColor, setDispAll and isDispHud do nothing while it holds (the name is not the original's)
     unsigned char pad_4092;  // the constructor clears it
@@ -295,6 +356,7 @@ public:
     // GfMenuObjPopup::continuePickup) when the quest log opens (the name is not the original's)
     bool m_npcEntryCreated;
     unsigned char pad_43B1[0xF];
+#endif
 };
 }  // namespace gf
 
