@@ -544,6 +544,7 @@
           }
         },
         "compiler_version": "clang version 22.1.8",
+        "trap": "0x00008002",
         "compiler_download": {
           "folder": "build/compilers/llvm-22.1.8",
           "linux-x86_64": [
