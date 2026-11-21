@@ -7109,7 +7109,11 @@ void MemManager::erase(ALLOC_HANDLE handle) {
     s_ptrMap.remove(handle.m_handle);
 }
 
+#ifdef XC2_SW2
+mm::mtl::IAllocator* MemManager::getAllocator(ALLOC_HANDLE handle) {
+#else
 mm::mtl::IAllocator* MemManager::getAllocator(const ALLOC_HANDLE& handle) {
+#endif
     ml::CS cs(getHandleCS());
     if (handle.m_handle != 0) {
         Region* region = s_ptrMap.find(handle.m_handle);

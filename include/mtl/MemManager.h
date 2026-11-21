@@ -118,7 +118,13 @@ public:
     struct HandleRegion;
 
     // the allocator over the handle's memory (the entry of _existHandle whose handle and region it names), or nullptr
+#ifdef XC2_SW2
+    // Switch 2 takes the handle by value: a caller passing a handle it holds copies it first (ml::DrIBLColiAcc's
+    // constructor its parameter, StlAllocator's default its product memory handle)
+    static ::mm::mtl::IAllocator* getAllocator(ALLOC_HANDLE handle);
+#else
     static ::mm::mtl::IAllocator* getAllocator(const ALLOC_HANDLE& handle);
+#endif
     // the region whose memory holds p, searched from the handle's region (none: every region)
     static Region* getArea_section(const ALLOC_HANDLE& handle, const void* p);
 

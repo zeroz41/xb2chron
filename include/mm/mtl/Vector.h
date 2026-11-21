@@ -32,7 +32,14 @@ class Vector : public std::vector<T, StlAllocator<T> > {
     typedef std::vector<T, StlAllocator<T> > base;
 public:
     typedef T* iterator;
+#ifdef XC2_SW2
+    // Switch 2's default-made vector takes the product memory's allocator (StlAllocator's default): its pointers are
+    // zeroed before the allocator is fetched (ui::UIGroup::setup)
+    Vector() {}
+    explicit Vector(IAllocator* allocator) : base(StlAllocator<T>(allocator)) {}
+#else
     explicit Vector(IAllocator* allocator = nullptr) : base(StlAllocator<T>(allocator)) {}
+#endif
     iterator begin() { return base::data(); }
     iterator end() { return base::data() + base::size(); }
     const T* begin() const { return base::data(); }

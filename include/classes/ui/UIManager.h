@@ -80,6 +80,12 @@ public:
     unsigned short m_mode;               // 1 from the constructor; nothing in this unit reads it
     const UIPadRead* m_padRead;          // the constructor's
     UIUpdateCallback* m_updateCallback;  // setUpdateCallback's: told before and after update's and apply's
+#ifdef XC2_SW2
+    // Switch 2 holds one more counted resource: fn_7100787F90 (called by gf::GfMenuManager::setupGame) news a
+    // UIResource, loads it and keeps it once valid, fn_71007880A0 releases it, and the destructor releases it first
+    // (the name is not the original's)
+    UIResource* m_resource;
+#endif
 };
 }  // namespace ui
 

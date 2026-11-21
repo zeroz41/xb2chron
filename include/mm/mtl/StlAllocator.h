@@ -5,6 +5,10 @@
 #include <type_traits>
 #include <stddef.h>
 #include "classes/mm/mtl/IAllocator.h"
+#ifdef XC2_SW2
+#include "ml/MlMem.h"
+#include "mtl/MemManager.h"
+#endif
 
 namespace mm { namespace mtl {
 
@@ -18,7 +22,16 @@ struct StlAllocator {
     typedef std::true_type propagate_on_container_move_assignment;
     typedef std::true_type propagate_on_container_swap;
     IAllocator* m_allocator;
+    // Switch 2's, unless told otherwise, is the product memory's: the allocator MemManager::getAllocator gives for a
+    // copy of the handle MlMem::getProductMem returns (a default-made Vector's: ui::UIGroup::setup's two, fw's
+    // EffectManager constructor fn_710016A910's; each original call copies the handle into a slot of its own first)
+#ifdef XC2_SW2
+    StlAllocator(::mtl::ALLOC_HANDLE handle = ::ml::MlMem::getProductMem())
+        : m_allocator(::mtl::MemManager::getAllocator(handle)) {}
+    StlAllocator(IAllocator* a) : m_allocator(a) {}
+#else
     StlAllocator(IAllocator* a = nullptr) : m_allocator(a) {}
+#endif
     template <class U>
     StlAllocator(const StlAllocator<U>& o) : m_allocator(o.m_allocator) {}
     T* allocate(size_t n) { return static_cast<T*>(m_allocator->allocate(n * sizeof(T), alignof(T))); }

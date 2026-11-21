@@ -16,6 +16,7 @@
 #include "classes/ui/UIObjFactory.h"
 #include "classes/ui/UIObjectNumberPlugin.h"
 #include "classes/ui/UIParticleManager.h"
+#include "classes/ui/UIResource.h"
 #include "classes/ui/UIStreamManager.h"
 #include "classes/ui/UITagParser.h"
 #include "classes/ui/UITextManager.h"
@@ -32,24 +33,28 @@ namespace ui {
 
 #line 50
 UIManager::UIManager(const UIPadRead* padRead, mtl::ALLOC_HANDLE handle)
+#ifdef XC2_SW2
+    : m_groups(), m_layers(), m_mode(1), m_padRead(padRead), m_updateCallback(nullptr), m_resource(nullptr) {
+#else
     : m_groups(), m_layers(), m_mode(1), m_padRead(padRead), m_updateCallback(nullptr) {
+#endif
     UIUtil::initLayerLib();
     UIUtil::setupAllocator(handle);
 #line 54
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIFontManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UITextManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIObjFactory();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIEventManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIInputManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UICtrlManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UITimerManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIAnimationManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIColorLibrary();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIMotionLibrary();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIUioLibrary();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIStreamManager(UIUtil::getResourceAllocator());
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIParticleManager();
-    new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UITagParser(UIUtil::getProgAllocator());
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIFontManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITextManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjFactory();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIEventManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIInputManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITimerManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIAnimationManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIColorLibrary();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIMotionLibrary();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIUioLibrary();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIStreamManager(UIUtil::getResourceAllocator());
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIParticleManager();
+    new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITagParser(UIUtil::getProgAllocator());
     resetData();
     m_groups[0].setup(4);
     m_groups[0].suspend(false);
@@ -73,7 +78,7 @@ void UIManager::resetData() {
     UIUtil::initBdatFP();
     if (UIColorLibrary::get() == nullptr) {
 #line 282
-        new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIColorLibrary();
+        new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIColorLibrary();
     }
     unsigned char* fp = UIUtil::getBdatFP(12);
     if (fp != nullptr) {
@@ -113,6 +118,13 @@ void UIManager::resetData() {
 }
 
 UIManager::~UIManager() {
+#ifdef XC2_SW2
+    // Switch 2 releases its resource before cleaning the groups
+    if (m_resource != nullptr) {
+        m_resource->release();
+        m_resource = nullptr;
+    }
+#endif
     for (int i = 0; i < 8; ++i) {
         m_groups[i].clean();
     }
@@ -188,6 +200,20 @@ void UIManager::terminate() {
     }
 }
 
+#ifdef XC2_SW2
+// Switch 2 hands the base layers straight to createLayerEx and combines an expansion's check with its result
+bool UIManager::createLayer(unsigned int id) {
+    if (id < 100) {
+        return createLayerEx(UIUtil::getLayerBdat(0), id, false);
+    }
+    bool enabled = UIUtil::isEnableExpType(id / 100);
+    bool created = false;
+    if (enabled) {
+        created = createLayerEx(UIUtil::getLayerBdat(id / 100), id, false);
+    }
+    return enabled && created;
+}
+#else
 bool UIManager::createLayer(unsigned int id) {
     unsigned char* bdat;
     if (id < 100) {
@@ -200,6 +226,7 @@ bool UIManager::createLayer(unsigned int id) {
     }
     return createLayerEx(bdat, id, false);
 }
+#endif
 
 unsigned int UIManager::searchObject(const char* name, unsigned short group) {
     if (name != nullptr && group < 8 && *name != '\0') {
@@ -299,7 +326,11 @@ void UIManager::requestObjectEvent(unsigned int handle, const EventData& event, 
     if (UIUtil::isValid(handle)) {
         UIEventManager::EventInfo info;
         info.m_handle = handle;
+#ifdef XC2_SW2
+        info.m_data = event;  // Switch 2 copies the event front to back
+#else
         info.m_data.copyFrom(event);
+#endif
         info.m_delay = delay;
         UIEventManager::get()->pushObjectEvent(info);
     }
@@ -309,7 +340,11 @@ void UIManager::requestGameEvent(unsigned int handle, const EventData& event) {
     if (UIUtil::isValid(handle)) {
         UIEventManager::EventInfo info;
         info.m_handle = handle;
+#ifdef XC2_SW2
+        info.m_data = event;  // Switch 2 copies the event front to back
+#else
         info.m_data.copyFrom(event);
+#endif
         UIEventManager::get()->pushGameEvent(info);
     }
 }
