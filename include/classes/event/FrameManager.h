@@ -80,6 +80,20 @@ private:
     // a 4-aligned flag word: tail's test of bit 1 of pad_14 reuses its first read where an int at 0x10 lets GVN
     // widen the read of bit 0 here over pad_14. Bit 8: initPage ran this frame, 9: between messages 4 and 8, 10/11:
     // pause type 1 set/cleared (message 19 keeps or restores the frame)
+#ifdef XC2_SW2
+    // SW2 puts the pause handles first (the constructor's -1 stores at 0x10..0xbf) and packs the three words after
+    // them: pad_18 at 0xc0, pad_10 at 0xc4 (startPage, initPage), pad_14 at 0xc8 (the constructor's 2)
+    gf::GF_PAUSE_HANDLE* pad_20[22];
+
+public:
+    int pad_18;  // event::BgmManager's stop reads it: non-zero stops the BGM without a fade
+
+private:
+    mm::mtl::Bitflag<32> pad_10;
+    int pad_14;
+
+public:
+#else
     mm::mtl::Bitflag<32> pad_10;
     int pad_14;
 
@@ -92,6 +106,7 @@ private:
     gf::GF_PAUSE_HANDLE* pad_20[22];
 
 public:
+#endif
     // the page name startPage stores (SeqManager::render draws it)
     mm::mtl::FixStr<128> pad_d0;
 
@@ -112,7 +127,10 @@ private:
     float m_skipAbleFrame;  // 0x180 setSkipAbleFrame stores its argument (the name is not the original's)
     int pad_184;
     float pad_188;  // 0x188 (frameInfo reads it)
+#ifndef XC2_SW2
+    // (SW2 drops this hole: its m_keyFrames count is at 0x1188, addKeyFrame)
     unsigned char pad_18c[0x4];
+#endif
     // what addKeyFrame keeps sorted by frame (asserts `size() < capacity()`); the names are not the original's
     struct KeyFrame {
         float frame;
@@ -122,7 +140,13 @@ private:
     FrameInfo m_frameInfo;  // 0x1198: what frameInfo fills and returns (the name is not the original's)
     int pad_11ac;  // 0x11ac: tail counts frames here while bit 2 of pad_14 is set
     int pad_11b0;  // 0x11b0: resetPage sets it to -1
+#ifdef XC2_SW2
+    // SW2 has more here (0x11ac..0x11bb on SW2): the constructor zeroes up to 0x11b3 and stores -1 at 0x11b4 and
+    // 0x11b8; initPage writes 0x11b4
+    unsigned char pad_11ac_sw2[0x10];
+#else
     unsigned char pad_11b4[0x4];
+#endif
 };
 }  // namespace event
 

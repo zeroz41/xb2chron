@@ -51,12 +51,20 @@ public:
 
     // bit 0: shaking, bit 1: timed (m_time counts down); stop() zeroes it; the name is not the original's
     unsigned int m_flags;  // @0x8
+#ifdef XC2_SW2
+    // SW2 packs m_resNum into the hole after m_flags and drops pad_314: m_cur at 0x310, m_time 0x320, m_fadeOut
+    // 0x328, m_cmdQueue 0x338 (ShakeManager::play, setIdleShake, OnEventProc)
+    unsigned int m_resNum;
+#else
     unsigned char pad_0xc[0x4];
+#endif
     ShakerRes m_res[8];  // @0x10, 0x60 each (the destructor tears them down); the name is not the original's
     // 0x310: the resources in use; m_res[0] stays empty (the constructor sets 1, destroy keeps it); the name is not
     // the original's
+#ifndef XC2_SW2
     unsigned int m_resNum;
     unsigned int pad_314;
+#endif
     ShakerRes* m_cur;  // 0x318: play's resource; the name is not the original's
     float m_frame;  // 0x320: the frame the shake has reached (update wraps it); the name is not the original's
     float m_fadeInFrame;  // 0x324: compared with m_fadeIn (getAlpha); the name is not the original's
