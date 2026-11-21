@@ -1020,7 +1020,7 @@ void BattleGlobal::SetTutorialBattleFlag(int index) {
 }
 
 const char* BattleGlobal::GetSeTag(int id) const {
-    if (id - 1U < 0xDF) {
+    if (id - 1U < sizeof(m_seTags) / sizeof(m_seTags[0]) - 1) {
         const char*& tag = m_seTags[id];
         if (tag != nullptr) {
             return tag;

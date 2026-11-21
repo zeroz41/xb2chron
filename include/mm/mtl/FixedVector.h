@@ -267,12 +267,23 @@ public:
     }
     // destroys the elements from the last (GfMenuStrLinker's destructor, for ui::UIStr); for elements with nothing
     // to destroy it compiles to storing 0 when the vector is not empty
+#ifdef XC2_SW2
+    // Switch 2's destroys them from the first, then zeroes the size (GfMenuStrLinker's destructor, 0x71003E8480;
+    // BattleGlobal's destructor stores 0 whether or not its vectors are empty)
+    void clear() {
+        for (iterator it = begin(); it != end(); ++it) {
+            it->~T();
+        }
+        m_size = 0;
+    }
+#else
     void clear() {
         while (!empty()) {
             --m_size;
             at(m_size)->~T();
         }
     }
+#endif
     T& operator[](unsigned long index) {
 #line 170 MM_MTL_FIXED_VECTOR_PATH
         MM_ASSERT(index < size());

@@ -213,7 +213,7 @@ public:
     int GetFirstStageElementalComboData(int id) const;
     int GetNormalAttackArtsID(int chara, int weapon, int step) const;
     enum JINGLE_TYPE {};  // 1.0.0's name (RequestJingle, PlayJingle); its values are not recovered
-    // the "tag" string of row id (1 to 223) of BDAT table 0x3B when its "delivered" column is set, else null; cached
+    // the "tag" string of row id (1 to 223, SW2 1 to 226) of BDAT table 0x3B when its "delivered" column is set, else null; cached
     // in m_seTags (1.0.0's name; BattleCharacter's PlaySE/PlaySystemSE/SetAction call it)
     const char* GetSeTag(int id) const;
     void RequestJingle(JINGLE_TYPE type);  // 1.0.0's and 2.0.0's RequestJingle(JINGLE_TYPE)
@@ -382,7 +382,12 @@ public:
     gf::GF_OBJ_HANDLE* m_controlTargetHandle;
     unsigned char pad_20[0x10];
     // GetSeTag's cache of BDAT 0x3B's "tag" strings, by row id (the name is not the original's)
+#ifdef XC2_SW2
+    // SW2's table has 226 rows (GetSeTag checks id - 1 < 0xE2; Destroy reads m_shakeCamera at 0x748): 3 more slots
+    mutable const char* m_seTags[0xE3];
+#else
     mutable const char* m_seTags[0xE0];
+#endif
     ShakeCameraManager* m_shakeCamera;  // ApplyBattleCameraAdjustment (the name is not the original's)
     // the button challenge in progress (the destructor destroys it in place; the name is not the original's)
     ButtonChallenge m_buttonChallenge;
