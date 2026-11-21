@@ -19,10 +19,16 @@ public:
     // original's)
     // bit 0: m_data is held (term frees it), bit 1: no end time (val(2) <= 0)
     unsigned int m_flags;  // 0x8
+#ifdef XC2_SW2
+    // SW2 moves m_time into the hole after m_flags (sized delete 0x50; CharaObj's constructor builds m_player at 0x28)
+    float m_time;  // 0xc: frames left, val(2) at the start
+#endif
     gf::GfEvtModel* m_model;  // 0x10: update does nothing without it or its object
     CharaEffectPlayer* m_effectPlayer;  // 0x18: passed to m_player.play
     void* m_data;  // 0x20: the eva data played; freed from the MotstmManager stream in stream mode
+#ifndef XC2_SW2
     float m_time;  // 0x28: frames left, val(2) at the start
+#endif
     CharaEvaPlayerEff m_player;  // 0x30
 };
 }  // namespace event

@@ -27,6 +27,24 @@ public:
     void render(const mm::Vec3& pos, float height);
     // set to 0 by init; bit 0: playing (render draws only then), bit 1: no time limit; the name is not the original's
     unsigned int m_flags;  // 0x8
+#ifdef XC2_SW2
+    // SW2 puts m_time in the hole after m_flags and the pointers before the 4-byte fields (render's reads; sized
+    // delete 0x60). m_id takes the one slot render does not read (0x48).
+    float m_time;  // 0xc
+    gf::GF_OBJ_HANDLE* m_handle;  // 0x10
+    CharaWeightPlayer* m_weightPlayer;  // 0x18
+    const char* m_seat;  // 0x20
+    const char* m_preset;  // 0x28
+    const char* m_brow;  // 0x30
+    const char* m_eye;  // 0x38
+    const char* m_lip;  // 0x40
+    int m_id;  // 0x48
+    float m_browValue;  // 0x4c
+    float m_eyeValue;  // 0x50
+    float m_lipValue;  // 0x54
+    float m_blendIn;  // 0x58
+    float m_blendOut;  // 0x5c
+#else
     unsigned char pad_c[0x4];
     gf::GF_OBJ_HANDLE* m_handle;  // 0x10: the character (the name is not the original's)
     CharaWeightPlayer* m_weightPlayer;  // 0x18: plays the facial eases (the name is not the original's)
@@ -49,6 +67,7 @@ public:
     float m_blendIn;  // 0x64
     float m_blendOut;  // 0x68
     unsigned char pad_6c[0x4];  // CharaObj holds one at 0x9a0, the next command at +0x70
+#endif
 };
 }  // namespace event
 

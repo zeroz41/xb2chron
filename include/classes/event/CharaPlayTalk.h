@@ -21,7 +21,7 @@ public:
     unsigned int m_flags;  // 0x8 (init zeroes it)
 #ifdef XC2_SW2
     // SW2 packs the -1.0f into the hole after m_flags (CharaObj's constructor: 0xc of the command at 0x988) and
-    // init's floats move to 0x60; the command stays 0x78 bytes (the next one at +0x78)
+    // init's floats move to 0x60; sized delete 0x70
     float pad_28;
 #else
     unsigned char pad_c[0x4];
@@ -44,9 +44,6 @@ public:
     float pad_6c;  // init: 1
     float pad_70;  // init: 0
     float pad_74;  // init: 0
-#ifdef XC2_SW2
-    unsigned char pad_70_sw2[0x8];
-#endif
 };
 }  // namespace event
 

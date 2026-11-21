@@ -35,8 +35,16 @@ public:
     float pad_48;
     unsigned char pad_4c[0x4];
     mm::Vec3 pad_50;
+#ifdef XC2_SW2
+    // SW2 puts the second vector before the TarAxis (CharaObj's constructor zeroes it at 0x60 and builds the TarAxis
+    // at 0x70)
+    unsigned char pad_5c[0x4];
+    mm::Vec3 pad_80;  // 0x60
+    TarAxis pad_60;  // 0x70
+#else
     TarAxis pad_60;
     mm::Vec3 pad_80;
+#endif
 };
 }  // namespace event
 

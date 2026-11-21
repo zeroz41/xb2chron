@@ -24,14 +24,23 @@ public:
     unsigned long pad_18;
     unsigned int pad_20;
     unsigned char pad_24;
+#ifdef XC2_SW2
+    // SW2 puts the three words before the vectors (the constructor zeroes 0x28..0x40 twice, the vectors at 0x40,
+    // 0x50, 0x60, builds the curves at 0x70 and 0x178; CharaObj's slot is 0x280)
+    unsigned char pad_25[0x3];
+    unsigned long pad_280[3];  // 0x28
+#else
     unsigned char pad_25[0xb];
+#endif
     mm::Vec3 m_vec0;  // 0x30 (create zeroes the three vectors)
     mm::Vec3 m_vec1;  // 0x40
     mm::Vec3 m_vec2;  // 0x50
     // the two curves the destructor tears down (last first); the names are not the original's
     AnmF32 m_anm0;  // 0x60
     AnmF32 m_anm1;  // 0x170
+#ifndef XC2_SW2
     unsigned long pad_280[3];  // create zeroes them
+#endif
 };
 }  // namespace event
 

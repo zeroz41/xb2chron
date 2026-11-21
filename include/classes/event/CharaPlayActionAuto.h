@@ -25,13 +25,20 @@ public:
     // bit 2 set: the destructor puts the character back (bit 0 set: MsgGameTalkAction 2, else EVT_acttype row 1's
     // cmd2/stat2 on its event animation); the name is not the original's
     unsigned int m_flags;  // 0x8
+#ifdef XC2_SW2
+    // SW2 moves m_time into the hole after m_flags (CharaObj's constructor stores -1.0f at 0xc; sized delete 0x20)
+    float m_time;  // 0xc
+#else
     unsigned char pad_c[0x4];
+#endif
     gf::GF_OBJ_HANDLE* m_handle;  // 0x10: the character the command plays on (the name is not the original's)
     unsigned char pad_18[0x8];
+#ifndef XC2_SW2
     // the time left: update sets it from val(1) and counts it down by the CharaObj's FrameInfo::m_cmdStep (the name
     // is not the original's)
     float m_time;  // 0x20
     unsigned char pad_24[0x4];
+#endif
 };
 }  // namespace event
 

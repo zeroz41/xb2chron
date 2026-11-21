@@ -74,8 +74,13 @@ public:
     float m_time;  // 0x38: play clears it
     unsigned char pad_3c[0x4];
     mm::Vec3 m_pos;  // 0x40: play's pos
-    unsigned char pad_50;
+    unsigned char pad_50;  // SW2: 0x4c, right after m_pos (fn_71000E6270's byte store)
+#ifdef XC2_SW2
+    // SW2 has no hole before pad_60 (0x50; the words after it shift by 0x10, the weapons at 0x78 and 0xc8)
+    unsigned char pad_51[0x3];
+#else
     unsigned char pad_51[0xf];
+#endif
     unsigned long pad_60;
     int pad_68;
     unsigned char pad_6c[0x4];
