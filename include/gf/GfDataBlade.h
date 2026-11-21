@@ -35,7 +35,9 @@ public:
     static void getListForFieldSkill(mm::mtl::FixedVector<unsigned short, 422>& list);
     // the blade's slot in the game data's blades (SDataGame::m_blades): the regular blades, then the rare ones,
     // then the common ones; 0 for any other id. Inline: every accessor carries its code (1.0.0's too), so the name
-    // is not the original's.
+    // is not the original's. Callers take the index into a local before reading the game data: the Switch 2 build
+    // computes it ahead of GfDataManager::getDataGame()'s call, which only that order gives (the Switch 1 build's code
+    // is the same either way).
     static unsigned int getBladeIndex(unsigned int blade) {
         if (blade - 1001 < 13) {
             return blade - 1001;

@@ -159,7 +159,8 @@ unsigned int GfDataEnemy::getWeaponType(unsigned int arrange) {
     if (blade == 0) {
         return 0;
     }
-    return GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(blade)].m_weaponType;
+    unsigned int index = GfDataBlade::getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_weaponType;
 }
 
 bool GfDataEnemy::isNamed(unsigned int arrange) {
@@ -220,7 +221,8 @@ unsigned char GfDataBlade::getAttribute(unsigned int blade) {
     if (GfDataHana::isValid(blade)) {
         return GfDataHana::getAttribute(blade);
     }
-    return GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_attribute;
+    unsigned int index = getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_attribute;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B50C30)
@@ -310,7 +312,8 @@ unsigned int GfDataBlade::getRole(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     if (GfDataHana::isValid(blade)) {
         return GfDataHana::getRole(blade);
     }
@@ -1535,7 +1538,8 @@ unsigned int GfDataBlade::getStartUiCommonBlade() {
 }
 
 void GfDataBlade::setUiCommonBlade(const SDataBlade& data, unsigned int blade) {
-    SDataBlade& slot = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& slot = GfDataManager::getDataGame()->m_blades[index];
     slot = data;
     slot.m_bladeId = blade;
 }
@@ -2037,7 +2041,8 @@ unsigned int GfDataBlade::getBladeWpnType(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_weaponType;
 }
 
@@ -2074,7 +2079,8 @@ bool GfDataEnemy::getDriverEffect(mm::mtl::FixStr<128>& model, mm::mtl::FixStr<1
 }
 
 bool GfDataBlade::isEnableEngageRex(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_enableEngageRex != 0;
 }
 
@@ -2082,7 +2088,8 @@ unsigned int GfDataBlade::getBornTime(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_bornTime;
 }
 
@@ -2092,7 +2099,8 @@ unsigned int GfDataBlade::getBornTime(unsigned int blade) {
 static inline unsigned int getMenuDataBlade(unsigned int blade) {
     unsigned int id = blade;
     if (blade - 1197 < 226) {
-        const char* name = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(blade)].m_seName;
+        unsigned int index = GfDataBlade::getBladeIndex(blade);
+        const char* name = GfDataManager::getDataGame()->m_blades[index].m_seName;
         id = 1051;
         for (unsigned int i = 1051; i <= 1072; i++) {
             if (strcmp(GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(blade)].m_seName, name) == 0) {
@@ -2120,7 +2128,8 @@ const char* GfDataBlade::getMenuVoiceName(unsigned int blade, unsigned int slot)
 }
 
 SDataIdea* GfDataBlade::getSDataIdea(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return &data.m_idea;
 }
 
@@ -2168,21 +2177,25 @@ bool GfDataBlade::getName(unsigned char*& bdat, unsigned int& id, unsigned int b
     if (blade == 0) {
         return false;
     }
-    return getNameWithMsgID(bdat, id, GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)]);
+    unsigned int index = getBladeIndex(blade);
+    return getNameWithMsgID(bdat, id, GfDataManager::getDataGame()->m_blades[index]);
 }
 
 bool GfDataBlade::isAttachedParty(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_attachedParty != 0;
 }
 
 bool GfDataBlade::isUnselect(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_unselect != 0;
 }
 
 bool GfDataBlade::isActivateDriver(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_setDriver != 0;
 }
 
@@ -2190,7 +2203,8 @@ unsigned int GfDataBlade::getSetDriver(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_setDriver;
 }
 
@@ -2198,22 +2212,26 @@ bool GfDataBlade::isActivateUnuse(unsigned int blade) {
     if (blade == 0) {
         return true;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_dataType == 0;
 }
 
 const char* GfDataBlade::getResourceNameModel(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_modelName;
 }
 
 bool GfDataBlade::isKizunaringComplete(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_kizunaringComplete == 1;
 }
 
 bool GfDataBlade::isReleasedRareBlade(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_attachedParty == 2;
 }
 
@@ -2253,7 +2271,8 @@ bool GfDataBlade::setActivateReserver(unsigned int blade) {
     if (isActivateReserver(blade) && !GfDataParty::isExistBlade(blade)) {
         return false;
     }
-    unsigned int driver = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_setDriver;
+    unsigned int index = getBladeIndex(blade);
+    unsigned int driver = GfDataManager::getDataGame()->m_blades[index].m_setDriver;
     int slot = getDriverSetID(blade);
     if (GfDataDriver::unsetBlade(blade)) {
         if (GfDataDriver::getDummyBlade(driver) != 0) {
@@ -2287,9 +2306,11 @@ unsigned int GfDataBlade::addRareBlade(const SDataBlade& data) {
     if (!isActivateUnuse(data.m_bladeId)) {
         return 0;
     }
-    GfDataManager::getDataGame()->m_blades[getBladeIndex(data.m_bladeId)] = data;
+    unsigned int index = getBladeIndex(data.m_bladeId);
+    GfDataManager::getDataGame()->m_blades[index] = data;
     if (data.m_attachedParty == 0) {
-        setupSDataBladeAchievement(GfDataManager::getDataGame()->m_blades[getBladeIndex(data.m_bladeId)], false);
+        unsigned int index = getBladeIndex(data.m_bladeId);
+        setupSDataBladeAchievement(GfDataManager::getDataGame()->m_blades[index], false);
     }
     setActivateReserver(data.m_bladeId);
     {
@@ -2302,23 +2323,27 @@ unsigned int GfDataBlade::addRareBlade(const SDataBlade& data) {
     int rank = getTrustRank(data.m_bladeId);
     unsigned int level = getKeyReleaseLevel(data.m_bladeId);
     if (rank > 5 && level < 5) {
-        GfDataManager::getDataGame()->m_blades[getBladeIndex(data.m_bladeId)].m_keyLevel = 5;
+        unsigned int index = getBladeIndex(data.m_bladeId);
+        GfDataManager::getDataGame()->m_blades[index].m_keyLevel = 5;
     }
     return data.m_bladeId;
 }
 
 unsigned int GfDataBlade::getTrustRank(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_trustRank;
 }
 
 unsigned int GfDataBlade::getKeyReleaseLevel(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_keyLevel;
 }
 
 bool GfDataBlade::isSetBlade(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_setDriver != 0;
 }
 
@@ -2326,7 +2351,8 @@ unsigned int GfDataBlade::getBladeWeapon(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_equipWeapon;
 }
 
@@ -2340,12 +2366,14 @@ unsigned int GfDataBlade::getBladeWeaponByRank(unsigned int blade, unsigned int 
 }
 
 const char* GfDataBlade::getResourceNameMotion(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_motionName;
 }
 
 const char* GfDataBlade::getResourceNameAddMotion(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_addMotionName;
 }
 
@@ -2365,7 +2393,8 @@ unsigned int GfDataBlade::getRace(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_race;
 }
 
@@ -2373,7 +2402,8 @@ unsigned int GfDataBlade::getQuestRace(unsigned int blade) {
     if (blade == 0) {
         return 1;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_questRace;
 }
 
@@ -2381,7 +2411,8 @@ bool GfDataBlade::isAnimal(unsigned int blade) {
     if (blade == 0) {
         return false;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_questRace == 2;
 }
 
@@ -2501,7 +2532,8 @@ float GfDataBlade::getWpnScale(unsigned int blade) {
     if (blade == 0) {
         return 1.0f;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_wpnScale * 0.01f;
 }
 
@@ -2509,7 +2541,8 @@ float GfDataBlade::getScale(unsigned int blade) {
     if (blade == 0) {
         return 1.0f;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_scale * 0.01f;
 }
 
@@ -2517,7 +2550,8 @@ int GfDataBlade::getOffsetID(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_offsetId;
 }
 
@@ -2525,7 +2559,8 @@ unsigned int GfDataBlade::getSize(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_size;
 }
 
@@ -2533,7 +2568,8 @@ unsigned int GfDataBlade::getEquipOrbMax(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_equipOrbMax;
 }
 
@@ -2574,7 +2610,8 @@ bool GfDataBlade::getEquipOrbEnance(mm::mtl::FixedVector<unsigned short, 64>& en
     if (blade == 0) {
         return false;
     }
-    return getEquipOrbEnance(enhances, GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)]);
+    unsigned int index = getBladeIndex(blade);
+    return getEquipOrbEnance(enhances, GfDataManager::getDataGame()->m_blades[index]);
 }
 
 bool GfDataBlade::getEquipOrbEnance(mm::mtl::FixedVector<unsigned short, 64>& enhances, SDataBlade& data) {
@@ -2613,12 +2650,14 @@ bool GfDataBlade::getEquipOrbEnance(mm::mtl::FixedVector<unsigned short, 64>& en
 }
 
 unsigned int GfDataBlade::getCreateEvent(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_createEvent;
 }
 
 unsigned int GfDataBlade::getNormalTalk(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_normalTalk;
 }
 
@@ -2652,7 +2691,8 @@ unsigned int GfDataBlade::getBladeByWeaponType(unsigned int weaponType, unsigned
         if (blade == 0) {
             continue;
         }
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+        unsigned int index = getBladeIndex(blade);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         if (data.m_weaponType == weaponType) {
             return blade;
         }
@@ -2661,57 +2701,68 @@ unsigned int GfDataBlade::getBladeByWeaponType(unsigned int weaponType, unsigned
 }
 
 unsigned int GfDataBlade::getTrustPoint(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_trustPoint;
 }
 
 unsigned int GfDataBlade::getFootStep(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_footStep;
 }
 
 unsigned int GfDataBlade::getFootStepEffect(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_footStepEffect;
 }
 
 bool GfDataBlade::isReleaseLock(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_releaseLock != 0;
 }
 
 const char* GfDataBlade::getVoiceStr(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_voiceStr;
 }
 
 const char* GfDataBlade::getSePack(unsigned int blade) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_seName;
 }
 
 void GfDataBlade::setKizunaringComplete(unsigned int blade) {
-    GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_kizunaringComplete = 1;
+    unsigned int index = getBladeIndex(blade);
+    GfDataManager::getDataGame()->m_blades[index].m_kizunaringComplete = 1;
 }
 
 bool GfDataBlade::setActivateMercenaryTeam(unsigned int blade) {
-    GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_dataType = 2;
+    unsigned int index = getBladeIndex(blade);
+    GfDataManager::getDataGame()->m_blades[index].m_dataType = 2;
     return true;
 }
 
 void GfDataBlade::setBladeWeapon(unsigned int blade, unsigned int weapon) {
     if (blade != 0) {
-        GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_equipWeapon = weapon;
+        unsigned int index = getBladeIndex(blade);
+        GfDataManager::getDataGame()->m_blades[index].m_equipWeapon = weapon;
     }
 }
 
 void GfDataBlade::setTrustPoint(unsigned int blade, unsigned int point) {
-    GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_trustPoint = point;
+    unsigned int index = getBladeIndex(blade);
+    GfDataManager::getDataGame()->m_blades[index].m_trustPoint = point;
     GfEvent::callDebugChangeIdea(4, blade, 0, 0);
 }
 
 void GfDataBlade::setTrustRank(unsigned int blade, GfIdea rank) {
-    GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_trustRank = rank;
+    unsigned int index = getBladeIndex(blade);
+    GfDataManager::getDataGame()->m_blades[index].m_trustRank = rank;
     GfEvent::callDebugChangeIdea(4, blade, 0, 0);
 }
 
@@ -3671,7 +3722,8 @@ unsigned int GfDataNpc::getRace(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrRace(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_race;
     }
     return GfBdatRsc::get()->getRscNpcListRace(npc);
@@ -3682,7 +3734,8 @@ unsigned int GfDataNpc::getGender(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrGender(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_gender;
     }
     return GfBdatRsc::get()->getRscNpcListGender(npc);
@@ -3693,7 +3746,8 @@ const char* GfDataNpc::getModelName(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrModel(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_modelName;
     }
     return GfBdatRsc::get()->getRscNpcListModel(npc);
@@ -3704,7 +3758,8 @@ const char* GfDataNpc::getMotionName(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrMotion(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_motionName;
     }
     return GfBdatRsc::get()->getRscNpcListMotion(npc);
@@ -3715,7 +3770,8 @@ unsigned int GfDataNpc::getCollisionId(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrCollisionId(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_collisionId;
     }
     return GfBdatRsc::get()->getRscNpcListCollisionId(npc);
@@ -3726,7 +3782,8 @@ int GfDataNpc::getOffsetID(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrOffsetID(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_offsetId;
     }
     return GfBdatRsc::get()->getRscNpcListOffsetID(npc);
@@ -3752,7 +3809,8 @@ unsigned int GfDataNpc::getFootStep(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrFootStep(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_footStep;
     }
     return GfBdatRsc::get()->getRscNpcListFootStep(npc);
@@ -3763,7 +3821,8 @@ unsigned int GfDataNpc::getFootStepEffect(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrFootStepEffect(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_footStepEffect;
     }
     return GfBdatRsc::get()->getRscNpcListFootStepEffect(npc);
@@ -3777,7 +3836,8 @@ unsigned int GfDataNpc::getEyeRotControl(unsigned int npc) {
         return GfBdatChrDr::get()->getChrDrEyeRot(npc);
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_eyeRotControl;
     }
     return GfBdatRsc::get()->getRscNpcListEyeRot(npc);
@@ -3857,7 +3917,8 @@ float GfDataNpc::getScale(unsigned int npc) {
         return 1.0f;
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_scale * 0.01f;
     }
     return GfBdatRsc::get()->getRscNpcListScale(npc) / 100.0f;
@@ -3868,7 +3929,8 @@ bool GfDataNpc::getExtraParts(unsigned int npc, unsigned int part) {
         return true;
     }
     if (npc <= 2000) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(npc)];
+        unsigned int index = GfDataBlade::getBladeIndex(npc);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         return data.m_extraParts[part] != 0;
     }
     return GfBdatRsc::get()->getRscNpcListExtraParts(npc, part) != 0;
@@ -4109,7 +4171,8 @@ const char* GfDataQuest::getTaskLog(QuestID id, unsigned int msg) {
 
 
 bool GfDataBlade::getExtraParts(unsigned int blade, unsigned int part) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return data.m_extraParts[part] != 0;
 }
 
@@ -4141,13 +4204,15 @@ const BladeSkillSlot* GfDataBlade::getSkill(unsigned int blade, unsigned int ind
 }
 
 void GfDataBlade::setEnableEngageRex(unsigned int blade, bool enable) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     data.m_enableEngageRex = enable;
 }
 
 unsigned int GfDataBlade::getBLD_NameList(unsigned int blade) {
     if (blade - 1197 < 226) {
-        SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+        unsigned int index = getBladeIndex(blade);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
         if (data.m_nameMsgAlt != 0) {
             GfBdatBlade* bdat = GfBdatBlade::get();
             for (unsigned int i = bdat->getNameListStart(), end = bdat->getNameListEnd(); i < end; i++) {
@@ -4161,7 +4226,8 @@ unsigned int GfDataBlade::getBLD_NameList(unsigned int blade) {
 }
 
 void GfDataBlade::setUnselect(unsigned int blade, bool unselect) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     data.m_unselect = unselect;
     GfEvent::callBladeUnselect(blade, unselect);
 }
@@ -5934,12 +6000,14 @@ unsigned char GfDataHana::getMercenaryUnuse(unsigned int hana) {
     if (!isValid(hana)) {
         return 0;
     }
-    return GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_hanaTeamFlag;
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    return GfDataManager::getDataGame()->m_blades[index].m_hanaTeamFlag;
 }
 
 void GfDataHana::setMercenaryUnuse(unsigned int hana, unsigned char flag) {
     if (isValid(hana)) {
-        GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_hanaTeamFlag = flag;
+        unsigned int index = GfDataBlade::getBladeIndex(hana);
+        GfDataManager::getDataGame()->m_blades[index].m_hanaTeamFlag = flag;
     }
 }
 
@@ -6032,13 +6100,15 @@ unsigned int GfDataNanakoori::getLevelForNanakoori(unsigned int count) {
 
 unsigned int GfDataHana::getAutoHate(unsigned int hana) {
     GfBdatItem* bdat = GfBdatItem::get();
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)];
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return bdat->getITM_HanaRoleAutoHate(data.m_equipHana.m_roleParts);
 }
 
 unsigned int GfDataHana::getArtsHate(unsigned int hana) {
     GfBdatItem* bdat = GfBdatItem::get();
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)];
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return bdat->getITM_HanaRoleArtsHate(data.m_equipHana.m_roleParts);
 }
 
@@ -6237,11 +6307,13 @@ unsigned int GfDataEvent::getMapjumpID(unsigned int event) {
 
 
 SDataBlade* GfDataBlade::getSDataBlade(unsigned int blade) {
-    return &GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)];
+    unsigned int index = getBladeIndex(blade);
+    return &GfDataManager::getDataGame()->m_blades[index];
 }
 
 unsigned int GfDataDriver::getDriverBySetBlade(unsigned int blade) {
-    return GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(blade)].m_setDriver;
+    unsigned int index = GfDataBlade::getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_setDriver;
 }
 
 unsigned int GfDataBlade::getDriverSetID(unsigned int blade) {
@@ -6277,7 +6349,8 @@ bool GfDataBlade::isActivateParty(unsigned int blade) {
     if (GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_dataType != 1) {
         return false;
     }
-    unsigned int driver = GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_setDriver;
+    unsigned int index = getBladeIndex(blade);
+    unsigned int driver = GfDataManager::getDataGame()->m_blades[index].m_setDriver;
     return static_cast<unsigned int>(GfDataParty::getDriverPartyID(driver)) < 3;
 }
 
@@ -6425,7 +6498,8 @@ unsigned int GfDataBlade::addCommonBlade(const SDataBlade& data) {
         if (!isActivateUnuse(blade)) {
             continue;
         }
-        GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)] = data;
+        unsigned int index = getBladeIndex(blade);
+        GfDataManager::getDataGame()->m_blades[index] = data;
         GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_bladeId = blade;
         setupSDataBladeAchievement(GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)], false);
         setActivateReserver(blade);
@@ -6476,7 +6550,8 @@ unsigned int GfDataDriver::getDriverWpnType(unsigned int driver) {
     if (blade == 0) {
         return 0;
     }
-    return GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(blade)].m_weaponType;
+    unsigned int index = GfDataBlade::getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_weaponType;
 }
 
 unsigned short GfDataDriver::getDefaultWpnType(unsigned int driver) {
@@ -6486,7 +6561,8 @@ unsigned short GfDataDriver::getDefaultWpnType(unsigned int driver) {
 unsigned short GfDataDriver::getDefaultWpnType(const SDataDriver& data) {
     unsigned int blade = getBlade(data, -1);
     if (blade != 0) {
-        unsigned char type = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(blade)].m_weaponType;
+        unsigned int index = GfDataBlade::getBladeIndex(blade);
+        unsigned char type = GfDataManager::getDataGame()->m_blades[index].m_weaponType;
         if (type != 0) {
             return type;
         }
@@ -6539,11 +6615,13 @@ unsigned int GfDataMap::getZoneIdForGameMap(unsigned int map) {
 }
 
 unsigned int GfDataHana::getEquipPowerRank(unsigned int hana) {
-    return GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_hanaPowerRank;
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    return GfDataManager::getDataGame()->m_blades[index].m_hanaPowerRank;
 }
 
 void GfDataHana::setEquipPowerRank(unsigned int hana, unsigned int rank) {
-    GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_hanaPowerRank = rank;
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    GfDataManager::getDataGame()->m_blades[index].m_hanaPowerRank = rank;
 }
 
 bool GfDataEnBook::isAttackFlag(unsigned int arrange) {
@@ -6645,7 +6723,8 @@ bool GfDataParty::isActivateMember(unsigned int chara) {
         return GfDataDriver::getSDataDriver(chara).m_dataType != 0;
     } else if (chara <= 2000) {
         if (chara != 1011) {
-            unsigned int driver = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(chara)].m_setDriver;
+            unsigned int index = GfDataBlade::getBladeIndex(chara);
+            unsigned int driver = GfDataManager::getDataGame()->m_blades[index].m_setDriver;
             if (driver == 0 || GfDataDriver::getSDataDriver(driver).m_dataType == 0) {
                 return false;
             }
@@ -6653,7 +6732,8 @@ bool GfDataParty::isActivateMember(unsigned int chara) {
         if (GfDataBlade::isActivateMercenaryTeam(chara)) {
             return false;
         }
-        return GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(chara)].m_dataType != 0;
+        unsigned int index = GfDataBlade::getBladeIndex(chara);
+        return GfDataManager::getDataGame()->m_blades[index].m_dataType != 0;
     }
     return false;
 }
@@ -7544,11 +7624,13 @@ int GfDataBlade::getCreator(const SDataGame& game, unsigned int blade) {
 
 
 const EquipHana* GfDataHana::getEquipParts(unsigned int hana) {
-    return &GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_equipHana;
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    return &GfDataManager::getDataGame()->m_blades[index].m_equipHana;
 }
 
 void GfDataHana::setEquipParts(unsigned int hana, const EquipHana& equip) {
-    GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_equipHana = equip;
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    GfDataManager::getDataGame()->m_blades[index].m_equipHana = equip;
 }
 
 void EquipHana::setArtsParts(unsigned int item, unsigned int handle, unsigned int slot) {
@@ -7934,11 +8016,13 @@ int GfDataBlade::getCreator(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    return GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_creator;
+    unsigned int index = getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_creator;
 }
 
 bool GfDataBlade::isBladeLock(unsigned int blade) {
-    return GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_bladeLock != 0;
+    unsigned int index = getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_bladeLock != 0;
 }
 
 void GfDataBlade::setBladeLock(unsigned int blade, bool flag) {
@@ -7994,7 +8078,8 @@ bool GfDataBlade::isActivateMercenaryTeam(unsigned int blade) {
     if (blade == 0) {
         return false;
     }
-    return GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_dataType == 2;
+    unsigned int index = getBladeIndex(blade);
+    return GfDataManager::getDataGame()->m_blades[index].m_dataType == 2;
 }
 
 bool GfDataBlade::getListReserverWithSolo(mm::mtl::FixedVector<unsigned short, 422>& list) {
@@ -8105,7 +8190,8 @@ unsigned int GfDataParty::fn_710024BCEC(unsigned int driver) {
 
 unsigned int GfDataHana::getRole(unsigned int hana) {
     GfBdatItem* bdat = GfBdatItem::get();
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)];
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return bdat->getITM_HanaRoleRole(data.m_equipHana.m_roleParts);
 }
 
@@ -8192,7 +8278,8 @@ unsigned int GfDataBlade::getBladeID(unsigned int index) {
 
 
 int GfDataHana::getAttribute(unsigned int hana) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)];
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     if (data.m_equipHana.m_attributeParts == 0) {
         return 0;
     }
@@ -8200,7 +8287,8 @@ int GfDataHana::getAttribute(unsigned int hana) {
 }
 
 int GfDataHana::getPowerCapacity(unsigned int hana) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)];
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     unsigned int rank = data.m_hanaPowerRank;
     return GfBdatBtl::get()->getBTL_HanaPowerPowerNum(rank, hana - 1005);
 }
@@ -8229,7 +8317,8 @@ int GfDataHana::getPartsPower(unsigned int parts) {
 }
 
 bool GfDataHana::isOpenCircuit(unsigned int hana, unsigned int circuit) {
-    SDataBlade& data = GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)];
+    unsigned int index = GfDataBlade::getBladeIndex(hana);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     return (data.m_openCircuit & (1 << circuit)) != 0;
 }
 
@@ -8246,7 +8335,8 @@ unsigned int GfDataBlade::getBladePower(unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    return getBladePower(GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)]);
+    unsigned int index = getBladeIndex(blade);
+    return getBladePower(GfDataManager::getDataGame()->m_blades[index]);
 }
 
 int GfDataDriver::getBladeSet(unsigned int driver) {
