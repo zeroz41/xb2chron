@@ -56,6 +56,12 @@ public:
     bool m_pushed;  // CameraLayer::pop and cleanup clear it; gf::ScriptCamera::end pops the camera only while it is set
     unsigned char pad_a1[0x3];
     float m_roll;  // radians (gf::ShipRollPlugin rolls the player camera through it)
+#ifdef XC2_SW2
+    // Switch 2's constructor clears a byte at 0xa8 (the class grows to 0xb0: gf::PlayerCamera's members move 8 up);
+    // CameraLayer's fn_710015D920 copies it into the scene camera at 0x420, 0x7c0 and 0xb60 (the name is not the
+    // original's)
+    bool pad_a8;
+#endif
 };
 }  // namespace fw
 

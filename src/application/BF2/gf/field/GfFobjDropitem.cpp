@@ -124,7 +124,14 @@ void GfFobjSeManager::update(float deltaTime) {
 #endif
 }
 
+#ifdef XC2_SW2
+// Switch 2's constructor (fn_71002DA680) zeroes the info and the effects, gives the vector its allocator and sets
+// the byte at 0x40; create no longer sets the allocator
+GfFobjGottenEffectManager::GfFobjGottenEffectManager(const CreateInfo* info)
+    : m_info(), m_effectRes(), m_effects(getAllocator(ALLOCATOR(0))), pad_40(true) {
+#else
 GfFobjGottenEffectManager::GfFobjGottenEffectManager(const CreateInfo* info) {
+#endif
     if (info != nullptr) {
         create(*info);
     }
@@ -136,17 +143,29 @@ void GfFobjGottenEffectManager::create(const CreateInfo& info) {
     m_effectRes[0] = fw::EffectManager::sys()->search("cmn_200_030", nullptr);
     m_effectRes[1] = fw::EffectManager::sys()->search("cmn_200_031", nullptr);
     m_effectRes[2] = fw::EffectManager::sys()->search("cmn_200_032", nullptr);
+#ifndef XC2_SW2
     m_effects.setAllocator(getAllocator(ALLOCATOR(0)));
+#endif
     m_effects.reserve(info.m_capacity);
 }
 
 void GfFobjGottenEffectManager::dispose() {
+#ifdef XC2_SW2
+    // Switch 2 empties the vector and keeps its storage (end = begin)
+    if (!m_effects.empty()) {
+        for (EffectInfo& effect : m_effects) {
+            fw::EffectManager::sys()->kill(effect.m_handle);
+        }
+        m_effects.clear();
+    }
+#else
     if (m_effects.size() != 0) {
         for (EffectInfo& effect : m_effects) {
             fw::EffectManager::sys()->kill(effect.m_handle);
         }
         m_effects.destroy();
     }
+#endif
     m_info = CreateInfo();
 }
 

@@ -10,6 +10,27 @@
 
 namespace anm {
 
+#ifdef XC2_SW2
+// Switch 2: the weights are not allocated here; the factory hands over the memory past the control and the count
+Control::Control(const Binding* pBinding, mm::mtl::IAllocator* pAllocator, float* pTrackWeights, unsigned int count)
+    : ReferenceObject(pAllocator), m_pBinding(pBinding), m_localTime(0.0f), m_weight(1.0f), m_speed(1.0f),
+      m_flags(0), pad_60(nullptr) {
+#line 32
+    MM_ASSERT(pBinding);
+    pBinding->addRef();
+    m_trackWeights.m_pElements = pTrackWeights;
+    m_trackWeights.m_size = count;
+    for (unsigned int i = 0; i < count; i++) {
+        if (m_pBinding->m_indexTable[i] == -1) {
+            m_trackWeights[i] = 0.0f;
+        } else {
+            m_trackWeights[i] = 1.0f;
+        }
+    }
+    const Animation* animation = m_pBinding->m_pAnimation;
+    m_length = animation->m_interval * (animation->m_frameCount - 1);
+}
+#else
 Control::Control(const Binding* pBinding, mm::mtl::IAllocator* pAllocator)
     : ReferenceObject(pAllocator), m_pBinding(pBinding), m_trackWeights(pAllocator), m_localTime(0.0f),
       m_weight(1.0f), m_speed(1.0f), m_flags(0), pad_60(nullptr) {
@@ -28,6 +49,7 @@ Control::Control(const Binding* pBinding, mm::mtl::IAllocator* pAllocator)
     const Animation* animation = m_pBinding->m_pAnimation;
     m_length = animation->m_interval * (animation->m_frameCount - 1);
 }
+#endif
 
 Control::~Control() {
     if (m_pBinding != nullptr) {

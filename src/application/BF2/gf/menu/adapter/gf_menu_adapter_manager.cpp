@@ -26,7 +26,7 @@ GfMenuAdapterManager::GfMenuAdapterManager(const GfSetupParam& param)
     : m_categoryLists(), m_activeCategories(1), m_category(0), m_addAfter(false), m_cursor(m_list.begin()) {}
 
 GfMenuAdapterManager::~GfMenuAdapterManager() {
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < CATEGORY_COUNT; i++) {
         AdapterList& list = m_categoryLists[i];
         for (AdapterList::iterator it = list.begin(); it != list.end();) {
             GfMenuAdapter* adapter = it.operator->();
@@ -76,7 +76,7 @@ void GfMenuAdapterManager::postUpdate(const fw::UpdateInfo& info) {
     if (manager == nullptr) {
         return;
     }
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < CATEGORY_COUNT; i++) {
         if (manager->m_activeCategories & (1 << i)) {
             AdapterList& list = manager->m_categoryLists[i];
             for (AdapterList::iterator it = list.begin(); it != list.end();) {
@@ -175,7 +175,7 @@ void GfMenuAdapterManager::cleanup() {
     if (manager == nullptr) {
         return;
     }
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < CATEGORY_COUNT; i++) {
         AdapterList& list = manager->m_categoryLists[i];
         for (AdapterList::iterator it = list.begin(); it != list.end();) {
             GfMenuAdapter* adapter = it.m_node;
@@ -222,7 +222,7 @@ void GfMenuAdapterManager::setAfterUpdate(GfMenuAdapter* adapter) {
     if (manager == nullptr) {
         return;
     }
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < CATEGORY_COUNT; i++) {
         AdapterList& list = manager->m_categoryLists[i];
         for (AdapterList::iterator it = list.begin(); it != list.end(); ++it) {
             if (it.m_node == adapter) {

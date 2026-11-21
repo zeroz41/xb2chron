@@ -51,7 +51,13 @@ public:
     // 1.0.0 has it out of line; 3.0.1's create has it inline
     GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed)
         : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_objType(0), m_virtualMode(0), m_objId(0),
-          m_index(0), m_slotList(nullptr) {}
+          m_index(0), m_slotList(nullptr)
+#ifdef XC2_SW2
+          ,
+          pad_90(false), pad_91(false)
+#endif
+    {
+    }
     virtual ~GfMenuCharDataAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     virtual void changeCharData(unsigned char objType, unsigned int objId);  // slot 3
@@ -259,6 +265,12 @@ public:
     unsigned int m_index;  // a weapon point, blade slot, skill or idea index (the name is not the original's)
     unsigned char pad_84[4];
     GfMenuBladeList* m_slotList;  // setSlotList's, referenced; the destructor releases it
+#ifdef XC2_SW2
+    // Switch 2 only: the constructor clears both; fn_71003A4AD0 (GfMenuObjMainMenu2::initChrChangeBl's) sets 0x90 to
+    // its argument and 0x91 to fn_7100354C60's result (the deleting destructor frees 0x98 bytes)
+    bool pad_90;
+    bool pad_91;
+#endif
 };
 }  // namespace gf
 

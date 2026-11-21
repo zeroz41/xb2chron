@@ -34,7 +34,13 @@ public:
 
     static mm::mtl::RTTI m_rtti;
 
+#ifdef XC2_SW2
+    // Switch 2's fw::Camera has a byte at 0xa8 and this class's bytes follow it in the base's tail padding; the
+    // class keeps its size (D0 frees 0x160) and isPlayEnd's 0x120/0x124
+    unsigned char pad_a9[0x77];
+#else
     unsigned char pad_a8[0x78];
+#endif
     // update advances m_frame by dt / (1/30) while m_frame / m_frameMax < 1 and blends by that ratio; isPlayEnd is
     // m_frame reaching m_frameMax (the names are not the original's)
     float m_frameMax;
