@@ -135,46 +135,46 @@ int GfMenuBdat::getIconImageIndex(int icon) {
 unsigned char* GfMenuBdat::getItemDataFP(unsigned char type, unsigned short id) {
     switch (type) {
     case 1:
-        return GfDataBdat::getFP(0x95);
+        return GfDataBdat::getFP(BDAT_ITM_PcWpnChip);
     case 2:
-        return GfDataBdat::getFP(0x97);
+        return GfDataBdat::getFP(BDAT_ITM_PcEquip);
     case 3:
-        return GfDataBdat::getFP(0x9A);
+        return GfDataBdat::getFP(BDAT_ITM_OrbEquip);
     case 5:
-        return GfDataBdat::getFP(0xA1);
+        return GfDataBdat::getFP(BDAT_ITM_SalvageList);
     case 6: {
-        unsigned char* bdat = GfDataBdat::getFP(0x9D);
+        unsigned char* bdat = GfDataBdat::getFP(BDAT_ITM_PreciousListIra);
         if (id < Bdat::getIdTop(bdat)) {
-            return GfDataBdat::getFP(0x9C);
+            return GfDataBdat::getFP(BDAT_ITM_PreciousList);
         }
         return bdat;
     }
     case 7:
-        return GfDataBdat::getFP(0x93);
+        return GfDataBdat::getFP(BDAT_ITM_CollectionList);
     case 8:
-        return GfDataBdat::getFP(0x94);
+        return GfDataBdat::getFP(BDAT_ITM_TresureList);
     case 9:
-        return GfDataBdat::getFP(0x98);
+        return GfDataBdat::getFP(BDAT_ITM_Orb);
     case 10:
-        return GfDataBdat::getFP(0xA3);
+        return GfDataBdat::getFP(BDAT_ITM_FavoriteList);
     case 11:
-        return GfDataBdat::getFP(0xA0);
+        return GfDataBdat::getFP(BDAT_ITM_CrystalList);
     case 12:
-        return GfDataBdat::getFP(0xA2);
+        return GfDataBdat::getFP(BDAT_ITM_BoosterList);
     case 14:
-        return GfDataBdat::getFP(0x9E);
+        return GfDataBdat::getFP(BDAT_ITM_InfoList);
     case 15:
-        return GfDataBdat::getFP(0x9F);
+        return GfDataBdat::getFP(BDAT_ITM_EventList);
     case 16:
-        return GfDataBdat::getFP(0x50);
+        return GfDataBdat::getFP(BDAT_ITM_HanaRole);
     case 17:
-        return GfDataBdat::getFP(0x51);
+        return GfDataBdat::getFP(BDAT_ITM_HanaAtr);
     case 18:
-        return GfDataBdat::getFP(0x52);
+        return GfDataBdat::getFP(BDAT_ITM_HanaArtsEnh);
     case 19:
-        return GfDataBdat::getFP(0x53);
+        return GfDataBdat::getFP(BDAT_ITM_HanaNArtsSet);
     case 20:
-        return GfDataBdat::getFP(0x54);
+        return GfDataBdat::getFP(BDAT_ITM_HanaAssist);
     }
     return nullptr;
 }
@@ -182,41 +182,41 @@ unsigned char* GfMenuBdat::getItemDataFP(unsigned char type, unsigned short id) 
 unsigned char* GfMenuBdat::getItemTextFP(unsigned char type, unsigned short id) {
     switch (type) {
     case 1:
-        return GfDataBdat::getFP(0x1CE);
+        return GfDataBdat::getFP(BDAT_itm_pcwpnchip_ms);
     case 2:
-        return GfDataBdat::getFP(0x1CC);
+        return GfDataBdat::getFP(BDAT_itm_pcequip);
     case 3:
-        return GfDataBdat::getFP(0x1CB);
+        return GfDataBdat::getFP(BDAT_itm_orb);
     case 5:
-        return GfDataBdat::getFP(0x1D1);
+        return GfDataBdat::getFP(BDAT_itm_salvage);
     case 6:
-        return GfDataBdat::getFP(0x1D0);
+        return GfDataBdat::getFP(BDAT_itm_precious);
     case 7:
-        return GfDataBdat::getFP(0x1C6);
+        return GfDataBdat::getFP(BDAT_itm_collection);
     case 8:
-        return GfDataBdat::getFP(0x1D2);
+        return GfDataBdat::getFP(BDAT_itm_tresure);
     case 9:
-        return GfDataBdat::getFP(0x1CB);
+        return GfDataBdat::getFP(BDAT_itm_orb);
     case 10:
-        return GfDataBdat::getFP(0x1C9);
+        return GfDataBdat::getFP(BDAT_itm_favorite);
     case 11:
-        return GfDataBdat::getFP(0x1C7);
+        return GfDataBdat::getFP(BDAT_itm_crystal);
     case 12:
-        return GfDataBdat::getFP(0x1C5);
+        return GfDataBdat::getFP(BDAT_itm_booster);
     case 14:
-        return GfDataBdat::getFP(0x1CA);
+        return GfDataBdat::getFP(BDAT_itm_info);
     case 15:
-        return GfDataBdat::getFP(0x1C8);
+        return GfDataBdat::getFP(BDAT_itm_evt);
     case 16:
-        return GfDataBdat::getFP(0x1A2);
+        return GfDataBdat::getFP(BDAT_itm_hana_role_ms);
     case 17:
-        return GfDataBdat::getFP(0x1A4);
+        return GfDataBdat::getFP(BDAT_itm_hana_atr_ms);
     case 18:
-        return GfDataBdat::getFP(0x1CB);
+        return GfDataBdat::getFP(BDAT_itm_orb);
     case 19:
-        return GfDataBdat::getFP(0x1A3);
+        return GfDataBdat::getFP(BDAT_itm_hana_narts_set_ms);
     case 20:
-        return GfDataBdat::getFP(0x1CB);
+        return GfDataBdat::getFP(BDAT_itm_orb);
     }
     return nullptr;
 }
@@ -261,10 +261,10 @@ const char* GfMenuBdat::getSortKeyName() {
 unsigned char* GfMenuBdat::getBladeDataFP(unsigned int blade, unsigned int& id) {
     unsigned char* bdat;
     if (GfDataBlade::isCommonBlade(blade)) {
-        bdat = GfDataBdat::getFP(0xE3);
+        bdat = GfDataBdat::getFP(BDAT_BLD_NameList);
         blade = GfDataBlade::getBLD_NameList(blade);
     } else {
-        bdat = GfDataBdat::getFP(0x8A);
+        bdat = GfDataBdat::getFP(BDAT_CHR_Bl);
     }
     id = blade;
     return bdat;

@@ -127,7 +127,7 @@ void GfFieldLocalSteer::apply(mm::Vec3& out, const mm::Vec3& in) const {
 }
 
 void GfFieldUndulator::BdatInfo::create(int id) {
-    unsigned char* fp = GfDataBdat::getFP(0xA7);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_EnUnd);
     m_flag.m_x = Bdat::getFlagVal(fp, "Flag", id, "UndX") != 0;
     m_flag.m_z = Bdat::getFlagVal(fp, "Flag", id, "UndZ") != 0;
     pad_4 = static_cast<signed char>(Bdat::getValCheck(fp, "UndMinX", id, 4)) * 0.017453292f;
@@ -141,9 +141,9 @@ void GfFieldUndulator::create(const CreateInfo& info) {
     m_bdat.m_flag.m_z = false;
     m_bdat.m_flag.m_x = false;
     m_info = info;
-    unsigned short paramId = Bdat::getValCheck(GfDataBdat::getFP(0x8B), "ParamID", info.m_id, 2);
-    unsigned int resourceId = (unsigned short)Bdat::getValCheck(GfDataBdat::getFP(0x8C), "ResourceID", paramId, 2);
-    m_bdat.create(static_cast<unsigned char>(Bdat::getValCheck(GfDataBdat::getFP(0xA5), "Unduration", resourceId, 1)));
+    unsigned short paramId = Bdat::getValCheck(GfDataBdat::getFP(BDAT_CHR_EnArrange), "ParamID", info.m_id, 2);
+    unsigned int resourceId = (unsigned short)Bdat::getValCheck(GfDataBdat::getFP(BDAT_CHR_EnParam), "ResourceID", paramId, 2);
+    m_bdat.create(static_cast<unsigned char>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_RSC_En), "Unduration", resourceId, 1)));
 }
 
 void GfFieldUndulator::dispose() {

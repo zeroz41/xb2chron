@@ -124,8 +124,8 @@ bool GfMenuMercenariesAdapter::update_TeamIcon() {
 }
 
 bool GfMenuMercenariesAdapter::update_TeamStat() {
-    unsigned char* stat = GfDataBdat::getFP(0x13D);
-    unsigned char* message = GfDataBdat::getFP(0xF5);
+    unsigned char* stat = GfDataBdat::getFP(BDAT_MNU_Msg_Mercenaries);
+    unsigned char* message = GfDataBdat::getFP(BDAT_menu_ms);
     if (!GfDataMercenaries::isValidTeamID(m_teamId)) {
         return false;
     }
@@ -370,8 +370,8 @@ bool GfMenuMercenariesAdapter::update_TeamNameRes() {
         }
         setText(GfMenuObjUtil::getName(acc));
     } else if (reference == 1) {
-        unsigned int id = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x13D), "name", index + 1);
-        ui::UIStr text(GfDataBdat::getFP(0xF5), id);
+        unsigned int id = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_Msg_Mercenaries), "name", index + 1);
+        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), id);
         setText(text);
     } else {
         return false;

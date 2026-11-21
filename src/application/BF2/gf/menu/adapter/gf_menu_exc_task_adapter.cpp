@@ -51,12 +51,12 @@ GfMenuExcTaskAdapter* GfMenuExcTaskAdapter::create(unsigned int handle, unsigned
 }
 
 bool GfMenuExcTaskAdapter::update_Name(unsigned int taskId) {
-    unsigned char* fp = GfDataBdat::getFP(0xF2);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
     if (!GfMenuBdat::isValidBdatID(fp, taskId)) {
         return false;
     }
     unsigned short name = (unsigned short)Bdat::getVal(fp, "Name", taskId);
-    ui::UIStr text(GfDataBdat::getFP(0x1BF), name);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_fld_shopchange), name);
     setText(text);
     return true;
 }

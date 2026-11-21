@@ -37,7 +37,7 @@ const char* GfMenuTagDash::getTagName() {
 }
 
 const char* GfMenuTagDash::convBegin(const TagParams& params, unsigned short id) {
-    return Bdat::getMSText(GfDataBdat::getFP(278), 1);
+    return Bdat::getMSText(GfDataBdat::getFP(BDAT_menu_tag_ms), 1);
 }
 
 }  // namespace gf

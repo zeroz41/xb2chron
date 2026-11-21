@@ -357,7 +357,7 @@ bool GfGameSalvage::getRaffleResult(RaffleRet& ret) const {
     ret.m_tboxNum = result.m_tboxDrawn.count();
     ret.m_enemyDrawn = result.m_enemyDrawn.any();
     ret.m_powerfulEnemy = result.isPowerfullEnemyExist();
-    unsigned char* fp = GfDataBdat::getFP(0x77);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_SalvageItemSet);
     ret.m_rank = 0;
     for (int i = 0; i < 3; i++) {
         if (result.m_tboxIds[i] > 0) {

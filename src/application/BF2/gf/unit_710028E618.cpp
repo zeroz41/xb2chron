@@ -24,7 +24,7 @@ GfArenaReward::~GfArenaReward() {}
 void GfArenaReward::createTresureBox(const ArenaBattleInfo& info) {
     unsigned int num = getTresureBoxNum(info);
     Bdat::uVal wait;
-    wait.ulong = Bdat::getValCheck(GfDataBdat::getFP(0x7B), 0, 0x51, 8);
+    wait.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x51, 8);
     unsigned int max = m_gmks.size();
     unsigned int count = num < max ? num : max;
     for (unsigned int i = 0; i < count; i++) {

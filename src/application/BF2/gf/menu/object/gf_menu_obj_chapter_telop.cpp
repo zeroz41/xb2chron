@@ -90,7 +90,7 @@ void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event
             m_owner->m_seq.addJob(&GfMenuObjChapterTelop::seqWaitStreamBegin);
             m_phase = 0;
         } else if (type == 1) {
-            unsigned char* bdat = GfDataBdat::getFP(0x152);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_MsgChapterEnd);
             if (bdat == nullptr) {
                 return;
             }
@@ -104,7 +104,7 @@ void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event
                 if (id == 0) {
                     return;
                 }
-                ui::UIStr str(GfDataBdat::getFP(0x123), id);
+                ui::UIStr str(GfDataBdat::getFP(BDAT_menu_chapter_end_ms), id);
                 vertical = ui::UITagParser::get()->parseTag(str.c_str(), "ML:Vertical");
                 if (vertical) {
                     layer::LayerAccFontObj font(ui::UIUtil::getObject(index.m_handle)->m_layer);
@@ -131,7 +131,7 @@ void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event
                     font.setDispSetting(layer::LayerFontSetting(2));
                 }
                 title.setSlopeRot(-12.0f);
-                title.setText(ui::UIStr(GfDataBdat::getFP(0x123), id));
+                title.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_chapter_end_ms), id));
             }
             if (fw::LangUtil::getLangType() == 0 || fw::LangUtil::getLangType() == 6 ||
                 fw::LangUtil::getLangType() == 11 || fw::LangUtil::getLangType() == 7) {
@@ -158,7 +158,7 @@ void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event
             m_owner->m_seq.addWait(225);
             m_owner->m_seq.addJob(&GfMenuObjChapterTelop::seqOutChapterEnd);
         } else if (type == 2) {
-            unsigned char* bdat = GfDataBdat::getFP(0x152);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_MsgChapterEnd);
             if (bdat == nullptr) {
                 return;
             }
@@ -172,13 +172,13 @@ void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event
                     unsigned short id = (unsigned short)Bdat::getVal(bdat, "index", chapter);
                     if (id != 0) {
                         {
-                            ui::UIStr str(GfDataBdat::getFP(0x123), id);
+                            ui::UIStr str(GfDataBdat::getFP(BDAT_menu_chapter_end_ms), id);
                             index.setSlopeRot(-12.0f);
                             index.setText(str);
                         }
                         id = (unsigned short)Bdat::getVal(bdat, "title", chapter);
                         if (id != 0) {
-                            name.setText(ui::UIStr(GfDataBdat::getFP(0x123), id));
+                            name.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_chapter_end_ms), id));
                             name.setSlopeRot(-12.0f);
                             GfMenuObjUtil::setDockPos(name.m_handle, index.m_handle, 2, true);
                             GfMenuObjUtil::addPos(name.m_handle, 32, 0);

@@ -118,8 +118,8 @@ void GfMenuObjButtonChallenge2::open(GfMenuCallContext* context, unsigned int id
 }
 
 void GfMenuObjButtonChallenge2::importOpenParam(OpenParam& param, unsigned int id) {
-    unsigned char* challenge = GfDataBdat::getFP(0xF8);
-    unsigned char* button = GfDataBdat::getFP(0xFA);
+    unsigned char* challenge = GfDataBdat::getFP(BDAT_MNU_BtnChallenge2);
+    unsigned char* button = GfDataBdat::getFP(BDAT_MNU_ChallengeParam);
     if (!GfMenuBdat::isValidBdatID(challenge, id)) {
         return;
     }
@@ -170,7 +170,7 @@ void GfMenuObjButtonChallenge2::open(GfMenuCallContext* context, unsigned int id
 }
 
 void GfMenuObjButtonChallenge2::openSequence(GfMenuCallContext* context, unsigned int id, bool flag0, bool flag1) {
-    unsigned short challenge = Bdat::getVal(GfDataBdat::getFP(0xF9), "challenge01", id);
+    unsigned short challenge = Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_BtnChallengeSeq), "challenge01", id);
     if (challenge == 0) {
         return;
     }
@@ -486,7 +486,7 @@ void GfMenuObjButtonChallenge2::nextChallenge() {
 bool GfMenuObjButtonChallenge2::seqCheckSequence() {
     bool found = false;
     if (pad_90 != 0) {
-        unsigned char* bdat = GfDataBdat::getFP(0xF9);
+        unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_BtnChallengeSeq);
         mm::mtl::FixStr<32> name;
         pad_94++;
         name.format("challenge%02d", pad_94 + 1);
@@ -697,7 +697,7 @@ bool GfMenuObjButtonChallenge2::seqResultStart() {
             ui::UIObjectAcc main(m_handle, "LAY_main");
             GfMenuObject::disableInput(main.m_handle);
         }
-        unsigned char* fp = GfDataBdat::getFP(0xFB);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ChallengeResult);
         if (fp != nullptr) {
             int top = Bdat::getIdTop(fp);
             unsigned int score = m_score;
@@ -720,8 +720,8 @@ bool GfMenuObjButtonChallenge2::seqResultStart() {
                 {
                     ui::UIObjectAcc txt(result.m_handle, "TXT_result");
                     ui::UIObjectAcc shadow(result.m_handle, "TXT_result_shadow");
-                    txt.setText(ui::UIStr(GfDataBdat::getFP(0xF5), text));
-                    shadow.setText(ui::UIStr(GfDataBdat::getFP(0xF5), text));
+                    txt.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_ms), text));
+                    shadow.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_ms), text));
                     if (rank == 3) {
                         txt.setTextFacePattern("element01");
                         txt.setAddColor("txt_bch_result_exc_add");

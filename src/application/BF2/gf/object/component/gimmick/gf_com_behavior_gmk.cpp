@@ -226,7 +226,7 @@ void GfComBehaviorGmk::createMenuObj() {
     }
     GfMenuObjTargetInfo::OpenOtherParam param;
     param.m_obj = static_cast<GfObj*>(m_owner)->m_handle;
-    param.m_nameBdat = GfDataBdat::getFP(0x1b0);
+    param.m_nameBdat = GfDataBdat::getFP(BDAT_fld_gmkname);
     if (!GfGameUtil::getNameMsId(param.m_nameId, static_cast<GfObj*>(m_owner)->m_handle)) {
         return;
     }
@@ -243,7 +243,7 @@ void GfComBehaviorGmk::createMenuObj() {
         if (GfGameManager::isGameTypeIra()) {
             param.m_pointId = (unsigned short)static_cast<gmk::GmkCollection*>(gmk)->getCategoryName_fld_gmkname();
             if (param.m_pointId != 0) {
-                param.m_pointBdat = GfDataBdat::getFP(0x1b0);
+                param.m_pointBdat = GfDataBdat::getFP(BDAT_fld_gmkname);
                 param.m_collect =
                     static_cast<const gmk::GmkCollection::BdatInfo*>(gmk->m_createInfo.m_bdatInfo)->m_collectionTable;
             }
@@ -252,7 +252,7 @@ void GfComBehaviorGmk::createMenuObj() {
     case gmk::GmkSalvage::TYPE:
         param.m_symbol = true;
         param.m_shopId = 0;
-        param.m_pointBdat = GfDataBdat::getFP(0x1bd);
+        param.m_pointBdat = GfDataBdat::getFP(BDAT_fld_salvagepoint);
         param.m_pointId = (unsigned short)Bdat::getValCheck(fp, "SalvagePointName", row, 2);
         break;
     case 0x24:
@@ -260,12 +260,12 @@ void GfComBehaviorGmk::createMenuObj() {
         param.m_shopId = 1;
         break;
     case 0x3a:
-        param.m_nameBdat = GfDataBdat::getFP(0x1c1);
+        param.m_nameBdat = GfDataBdat::getFP(BDAT_fld_wavename);
         break;
     case gmk::GmkCamp::TYPE:
         param.m_symbol = true;
         param.m_shopId = 0;
-        param.m_pointBdat = GfDataBdat::getFP(0x1c2);
+        param.m_pointBdat = GfDataBdat::getFP(BDAT_fld_camppoint);
         param.m_pointId = (unsigned short)Bdat::getValCheck(fp, "CampPointName", row, 2);
         break;
     }

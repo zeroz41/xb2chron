@@ -589,7 +589,7 @@ void GfMenuObjCmnStatus::setDrPageParam(unsigned int handle) {
             name.format("TXT_status_dr_idea_lv_index@%02d", i + 1);
             ui::UIObjectAcc index(acc.m_handle, name.m_str);
             if (index.m_object != nullptr) {
-                ui::UIStr text(GfDataBdat::getFP(0x126), i + 1);
+                ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ideacollar_ms), i + 1);
                 index.setText(text);
             }
         }

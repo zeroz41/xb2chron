@@ -142,7 +142,7 @@ unsigned int GfMenuObjChainIcon::open(const OpenParam& param) {
         if (obj.m_obj == nullptr || obj.getType() != 3) {
             return 0;
         }
-        unsigned short id = Bdat::getVal(GfDataBdat::getFP(0x88), "OffsetID", obj.getBdatId());
+        unsigned short id = Bdat::getVal(GfDataBdat::getFP(BDAT_CHR_Dr), "OffsetID", obj.getBdatId());
         int offsetId = id == 0 ? 1 : id;
         MenuOffset offset;
         offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);

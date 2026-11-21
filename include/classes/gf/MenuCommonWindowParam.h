@@ -15,7 +15,7 @@ public:
           m_cancelBdat(nullptr), m_cancelId(0), m_type(0), m_select(0), pad_44(0), pad_48(0) {}
     unsigned char* m_titleBdat;  // the title's message table
     unsigned int m_titleId;      // its row
-    unsigned char* m_bdat;  // the text's message table (GfFieldMapGimmick::create: GfDataBdat::getFP(0x1B1))
+    unsigned char* m_bdat;  // the text's message table (GfFieldMapGimmick::create: GfDataBdat::getFP(BDAT_fld_helpms))
     unsigned int m_msgId;   // its row (GfFieldMapGimmick::create: the gimmick row's missMSG_ID)
     unsigned char* m_okBdat;      // the confirm choice's message table
     unsigned int m_okId;          // its row

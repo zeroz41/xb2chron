@@ -202,9 +202,9 @@ bool GfMenuWeaponTypeAdapter::update_ArtsTextType() {
     GfMenuObjUtil::ArtsIconInfo info = {};
     if (getDriverArts(arts) && GfMenuObjUtil::getArtsIconInfo(arts.m_arts, arts.m_level, info) &&
         info.m_type != 0) {
-        unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x14F, info.m_type);
+        unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ArtsType, info.m_type);
         if (id != 0) {
-            ui::UIStr text(GfDataBdat::getFP(0x121), id);
+            ui::UIStr text(GfDataBdat::getFP(BDAT_menu_arts_type), id);
             setText(text);
             return true;
         }
@@ -217,9 +217,9 @@ bool GfMenuWeaponTypeAdapter::update_ArtsTextReact() {
     GfMenuObjUtil::ArtsIconInfo info = {};
     if (getDriverArts(arts) && GfMenuObjUtil::getArtsIconInfo(arts.m_arts, arts.m_level, info) &&
         (unsigned int)info.m_react >= 3) {
-        unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x13F, info.m_react - 2);
+        unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Reaction, info.m_react - 2);
         if (id != 0) {
-            ui::UIStr text(GfDataBdat::getFP(0x120), id);
+            ui::UIStr text(GfDataBdat::getFP(BDAT_menu_enemy_reaction), id);
             setText(text);
             return true;
         }
@@ -231,9 +231,9 @@ bool GfMenuWeaponTypeAdapter::update_ArtsTextRange() {
     DriverArts arts;
     GfMenuObjUtil::ArtsIconInfo info = {};
     if (getDriverArts(arts) && GfMenuObjUtil::getArtsIconInfo(arts.m_arts, arts.m_level, info)) {
-        unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x151, info.m_range + 1);
+        unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ArtsRange, info.m_range + 1);
         if (id != 0) {
-            ui::UIStr text(GfDataBdat::getFP(0x122), id);
+            ui::UIStr text(GfDataBdat::getFP(BDAT_menu_range_type), id);
             setText(text);
             return true;
         }

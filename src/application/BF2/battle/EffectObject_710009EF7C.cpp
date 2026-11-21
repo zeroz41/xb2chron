@@ -15,7 +15,7 @@
 namespace btl {
 
 void KIZUNA_GAUGE_DATA::ResetGauge(int groupIndex, bool usePouchBuff) {
-    float value = Bdat::getValCheckU16(gf::GfDataBdat::getFP(10), "KizunaDef", m_kizunaBase);
+    float value = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_KizunaBase), "KizunaDef", m_kizunaBase);
     if (usePouchBuff && groupIndex < 3) {
         value += DataManager::sys()->GetPouchBuffParam(6, groupIndex);
     }

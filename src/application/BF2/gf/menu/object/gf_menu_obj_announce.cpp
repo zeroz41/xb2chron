@@ -256,7 +256,7 @@ void GfMenuObjAnnounce::TopListener::reciveEvent(const ui::EventData& event, uns
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
             if (index < static_cast<int>(m_owner->pad_28)) {
                 m_owner->pad_24 = index;
-                unsigned char* fp = GfDataBdat::getFP(0x10B);
+                unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_AnnouncePage);
                 m_owner->m_imageIndex = static_cast<unsigned short>(Bdat::getVal(fp, "image", m_owner->pad_24 + 1));
                 m_owner->m_seq.clear();
                 m_owner->m_seq.addJob(&GfMenuObjAnnounce::seqCloseImage);
@@ -384,14 +384,14 @@ void GfMenuObjAnnounce::PageListener::reciveEvent(const ui::EventData& event, un
         break;
     case 0x21: {
         unsigned int page = m_owner->pad_24;
-        unsigned char* fp = GfDataBdat::getFP(0x10B);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_AnnouncePage);
         if (GfMenuObjUtil::isValidExpansion(3)) {
-            fp = GfDataBdat::getFP(0x10C);
+            fp = GfDataBdat::getFP(BDAT_MNU_AnnouncePageIra);
             m_owner->m_imageIndex = 1;
             m_owner->m_seq.clear();
             m_owner->m_seq.addJob(&GfMenuObjAnnounce::seqCloseImage);
         }
-        unsigned char* text = GfDataBdat::getFP(0x13B);
+        unsigned char* text = GfDataBdat::getFP(BDAT_menu_announce);
         unsigned short title = Bdat::getVal(fp, "title", page + 1);
         unsigned short summary = Bdat::getVal(fp, "summary", page + 1);
         ui::UIObjectAcc(acc.m_handle, "TXT_page_index").setText(ui::UIStr(text, title));
@@ -546,7 +546,7 @@ int GfMenuObjAnnounce::ctrlScheduleDown() {
 
 void GfMenuObjAnnounce::closeScheduleBody() {
     ui::UIObjectAcc schedule(m_handle, "LAY_schedule");
-    unsigned char* fp = GfDataBdat::getFP(0x10D);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_AnnounceSchedule);
     unsigned int index = m_idList->getIndex(false);
     unsigned int rows = m_idList->getPageRowSize();
     mm::mtl::FixStr<32> name;

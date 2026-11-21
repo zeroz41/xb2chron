@@ -22,7 +22,7 @@ public:
 
 void GfBdatUniqueMotion::Impl::build() {
     {
-        unsigned char* fp = GfDataBdat::getFP(0x1DB);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_UniquePreset);
         unsigned int top = Bdat::getIdTop(fp);
         unsigned int count = Bdat::getIdCount(fp);
         unsigned int end = top + count;
@@ -79,7 +79,7 @@ void GfBdatUniqueMotion::Impl::build() {
         }
     }
     {
-        unsigned char* fp = GfDataBdat::getFP(0x1DC);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_UniqueTable);
         unsigned int top = Bdat::getIdTop(fp);
         unsigned int count = Bdat::getIdCount(fp);
         for (unsigned int id = top; id < top + count; ++id) {

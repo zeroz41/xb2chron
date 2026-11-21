@@ -63,9 +63,9 @@ void GfMenuObjPopup::initialize() {
     }
     GfMenuObject::attachExternalCall(0x76, main);
     {
-    unsigned char* names = GfDataBdat::getFP(0x15c);
-    unsigned char* labels = GfDataBdat::getFP(0x15c);
-    unsigned char* text = GfDataBdat::getFP(0x132);
+    unsigned char* names = GfDataBdat::getFP(BDAT_MNU_MsgPopup);
+    unsigned char* labels = GfDataBdat::getFP(BDAT_MNU_MsgPopup);
+    unsigned char* text = GfDataBdat::getFP(BDAT_menu_popup_ms);
     unsigned int id05_1 = static_cast<unsigned short>(Bdat::getVal(labels, "name", 7));
     ui::UIObjectAcc text05_1(acc.searchChild("TXT_text@05_1"));
     text05_1.setText(ui::UIStr(text, id05_1));
@@ -79,11 +79,11 @@ void GfMenuObjPopup::initialize() {
     ui::UIObjectAcc text05_4(acc.searchChild("TXT_text@05_4"));
     text05_4.setText(ui::UIStr(text, id05_4));
     unsigned int id09 = static_cast<unsigned short>(Bdat::getVal(names, "name", 4));
-    unsigned char* text09 = GfDataBdat::getFP(0x132);
+    unsigned char* text09 = GfDataBdat::getFP(BDAT_menu_popup_ms);
     ui::UIObjectAcc acc09(acc.searchChild("TXT_text@09"));
     acc09.setText(ui::UIStr(text09, id09));
     unsigned int id11 = static_cast<unsigned short>(Bdat::getVal(names, "name", 3));
-    unsigned char* text11 = GfDataBdat::getFP(0x132);
+    unsigned char* text11 = GfDataBdat::getFP(BDAT_menu_popup_ms);
     ui::UIObjectAcc acc11(acc.searchChild("TXT_text@11"));
     acc11.setText(ui::UIStr(text11, id11));
     }

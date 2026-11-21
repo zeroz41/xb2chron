@@ -1101,14 +1101,14 @@ void GfBdatShop::destroyFP() {
 
 void GfBdatShop::createFP() {
 #line 179
-    m_fpShopList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xED));
-    m_fpShopNormal = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xEE));
-    m_fpShopInn = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xEF));
-    m_fpShopChange = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xF0));
-    m_fpShopChangeTask = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xF2));
-    m_fpShopCategoryName = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xF3));
-    m_fpMNU_EventTheater = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xFD));
-    m_fpMNU_DlcGift = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x10A));
+    m_fpShopList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_ShopList));
+    m_fpShopNormal = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_ShopNormal));
+    m_fpShopInn = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_ShopInn));
+    m_fpShopChange = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_ShopChange));
+    m_fpShopChangeTask = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_ShopChangeTask));
+    m_fpShopCategoryName = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_ShopCategoryName));
+    m_fpMNU_EventTheater = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_EventTheater));
+    m_fpMNU_DlcGift = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_MNU_DlcGift));
 }
 
 void GfBdatShop::bdatRefresh() {

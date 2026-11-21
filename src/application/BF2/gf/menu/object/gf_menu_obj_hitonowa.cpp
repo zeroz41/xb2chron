@@ -126,7 +126,7 @@ void GfMenuObjHitonowa::setFaceStream(ui::UIObjectAcc& image, unsigned int id) {
 }
 
 int GfMenuObjHitonowa::getNpcChange(unsigned int id, unsigned int& value) {
-    unsigned char* fp = GfDataBdat::getFP(0x10F);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_NpcChange);
     if (fp == nullptr) {
         return id;
     }
@@ -177,7 +177,7 @@ int GfMenuObjHitonowa::getNpcChange(unsigned int id, unsigned int& value) {
         return result;
     }
     if (GfDataNpc::isDispHitonowa(value)) {
-        unsigned char* fp2 = GfDataBdat::getFP(0x110);
+        unsigned char* fp2 = GfDataBdat::getFP(BDAT_MNU_NpcFace);
         if (fp2 != nullptr) {
             for (int i = 0; i < Bdat::getIdCount(fp2); ++i) {
                 unsigned short base = Bdat::getVal(fp2, "base_npc", Bdat::getIdTop(fp2) + i);
@@ -309,7 +309,7 @@ void GfMenuObjHitonowa::finalize() {
 }
 
 unsigned int getNpcGroup(unsigned int id) {
-    unsigned char* fp = GfDataBdat::getFP(0xA8);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_NpcList);
     unsigned short cond = Bdat::getVal(fp, "Condition2", id);
     if (cond != 0 && GfGameCond::isGameCond(cond)) {
         return static_cast<unsigned short>(Bdat::getVal(fp, "AreaNumber3", id));

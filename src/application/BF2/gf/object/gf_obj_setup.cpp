@@ -281,7 +281,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     info->m_setup = setup;
     if (setup->m_bdatId != 0) {
         switch (static_cast<unsigned char>(
-            Bdat::getValCheck(GfDataBdat::getFP(0xAA), "Race", param.m_objId, 1))) {
+            Bdat::getValCheck(GfDataBdat::getFP(BDAT_RSC_MobList), "Race", param.m_objId, 1))) {
         case 1:
             setup->pad_68 = 0;
             break;

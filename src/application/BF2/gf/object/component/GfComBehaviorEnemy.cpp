@@ -73,7 +73,7 @@ namespace gf {
 mm::mtl::RTTI GfComBehaviorEnemy::m_rtti("GfComBehaviorEnemy", &GfComBehavior::m_rtti, nullptr);
 
 void GfFieldEnemySensor::createBy_CHR_EnArrange() {
-    unsigned char* fp = GfDataBdat::getFP(0x8B);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_CHR_EnArrange);
     int id = pad_54;
     if (pad_60 & 1) {
         int range = Bdat::getValCheckU16(fp, "SearchRange", id);
@@ -548,7 +548,7 @@ bool GfComBehaviorEnemy::isFlyInsect() const {
     if (!isFly()) {
         return false;
     }
-    unsigned char* fp = GfDataBdat::getFP(0x6e);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
     GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
     if (setup->m_actMoveId == 0) {
         return false;
@@ -560,7 +560,7 @@ bool GfComBehaviorEnemy::isFlyCircle() const {
     if (!isFly()) {
         return false;
     }
-    unsigned char* fp = GfDataBdat::getFP(0x6e);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
     GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
     if (setup->m_actMoveId == 0) {
         return false;

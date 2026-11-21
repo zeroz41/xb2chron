@@ -483,7 +483,7 @@ void GfFieldMapGimmick::create(GF_OBJ_HANDLE* handle) {
             return;
         }
         MenuCommonWindowParam param;
-        param.m_bdat = GfDataBdat::getFP(0x1b1);
+        param.m_bdat = GfDataBdat::getFP(BDAT_fld_helpms);
         param.m_msgId = (unsigned short)Bdat::getValCheck(fp, "missMSG_ID", row, 2);
         GfPlayFactory::createCommonMessage(param);
     }

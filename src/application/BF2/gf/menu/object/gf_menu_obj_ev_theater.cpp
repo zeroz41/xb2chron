@@ -745,7 +745,7 @@ void GfMenuObjEvTheater::ItemListListener::reciveEvent(const ui::EventData& even
             list->subSize(1);
             list->m_changed = true;
         }
-        m_owner->m_capBdat = GfDataBdat::getFP(0x104);
+        m_owner->m_capBdat = GfDataBdat::getFP(BDAT_MNU_OptionSound);
         m_owner->m_capHandle = acc.searchChild("TXT_snd_info");
         m_owner->m_levelHandle = acc.searchSibiling("LAY_snd_setting");
         if (cursor == 0) {
@@ -795,7 +795,7 @@ void GfMenuObjEvTheater::ItemListListener::reciveEvent(const ui::EventData& even
 void GfMenuObjEvTheater::convOptionDataToLevelList(unsigned int category, const SDataOption& option) {
     m_levels.clear();
     getDefaultLevel(category, m_levels);
-    unsigned int top = Bdat::getIdTop(GfDataBdat::getFP(0x104));
+    unsigned int top = Bdat::getIdTop(GfDataBdat::getFP(BDAT_MNU_OptionSound));
     m_levels[1 - top].m_level = option.m_soundUi.m_eventSubtitle ? 1 : 2;
     unsigned char volume = option.m_soundUi.m_volume[1];
     m_levels[2 - top].m_level = volumeToLevel(volume, m_levels[2 - top].m_max);
@@ -809,7 +809,7 @@ void GfMenuObjEvTheater::convOptionDataToLevelList(unsigned int category, const 
 void GfMenuObjEvTheater::updateInfo(unsigned int index) {
     ui::UIObjectAcc acc(m_capHandle);
     if (acc.m_object != nullptr) {
-        unsigned char* messages = GfDataBdat::getFP(0x136);
+        unsigned char* messages = GfDataBdat::getFP(BDAT_menu_option_cap_ms);
         ui::UIStr text(messages, static_cast<unsigned short>(
                                      Bdat::getVal(m_capBdat, "cap_id", s_capRows[index])));
         acc.setText(text);
@@ -841,7 +841,7 @@ void GfMenuObjEvTheater::refreshLevel(unsigned int) {
 
 void GfMenuObjEvTheater::convLevelListToOptionData(unsigned int, const mm::mtl::FixedVector<Level, 32>& levels,
                                                    SDataOption& option) {
-    unsigned int top = Bdat::getIdTop(GfDataBdat::getFP(0x104));
+    unsigned int top = Bdat::getIdTop(GfDataBdat::getFP(BDAT_MNU_OptionSound));
     option.m_soundUi.m_eventSubtitle = levels[1 - top].m_level == 1;
     unsigned char level = levels[2 - top].m_level;
     float rate = 1.0f / levels[2 - top].m_max;
@@ -857,7 +857,7 @@ void GfMenuObjEvTheater::convLevelListToOptionData(unsigned int, const mm::mtl::
 
 void GfMenuObjEvTheater::getDefaultLevel(unsigned int, mm::mtl::FixedVector<Level, 32>& levels) {
     levels.clear();
-    unsigned char* bdat = GfDataBdat::getFP(0x104);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_OptionSound);
     for (unsigned long i = 0; i < 3; i++) {
         if (i == 2 && !GfMenuManager::isEnableVoiceChange()) {
             break;

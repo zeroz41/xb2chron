@@ -122,7 +122,7 @@ bool Utility::IsSatisfyCondition(int condition) {
             }
             column = "FLD_CondID";
         }
-        unsigned short id = Bdat::getValCheckU16(gf::GfDataBdat::getFP(0x1E), column, condition);
+        unsigned short id = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Condition), column, condition);
         if (id != 0) {
             return gf::GfGameCond::isGameCond(id);
         }
@@ -227,7 +227,7 @@ int Utility::GetSeType(const char* name) {
     if (name == nullptr || *name == '\0') {
         return 0;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x3B);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SE);
     int id = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     if (count > 0) {
@@ -288,7 +288,7 @@ const char* const s_kizunaRankName[] = {"E",  "D",  "C",  "B",  "A",  "S",  "S1"
 }  // namespace
 
 void Utility::GetFluctuateKizunaData(KIZUNA_FLUCTUATE& data, int id, int rank) {
-    unsigned char* fp = gf::GfDataBdat::getFP(0xB);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_KizunaUpDown);
     mm::mtl::FixStr<32> column;
     data.m_value = static_cast<short>(Bdat::getValCheck(fp, column.format("Param%s", s_kizunaRankName[rank - 1]).m_str, id, 5));
     bool target = Bdat::getValCheckU8(fp, "Target", id) == 1;

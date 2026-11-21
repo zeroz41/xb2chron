@@ -274,7 +274,7 @@ void BattleManager::QuestTaskProc(unsigned int id) {
         return;
     }
     CharacterManager* manager = mm::mtl::PtrSingleton<CharacterManager>::sys();
-    unsigned char* fp = gf::GfDataBdat::getFP(0xCA);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_QuestBattle);
     unsigned short enemyHp = Bdat::getValCheckU16(fp, "ReduceEnemyHP", id);
     if (enemyHp != 0) {
         unsigned int enemyId = Bdat::getValCheckU16(fp, "EnemyID", id);

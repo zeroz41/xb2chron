@@ -41,7 +41,7 @@ void GfFobjManager::initialize(const GfSetupParam& param) {
     GfFobjGottenEffectManager::CreateInfo effectInfo;
     effectInfo.m_capacity = 0x20;
     m_gottenEffect.create(effectInfo);
-    unsigned char* fp = GfDataBdat::getFP(0x7B);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_wildcardData);
     GfFobjSeManager::CreateInfo seInfo;
     unsigned int interval = Bdat::getValCheck(fp, 0, 0x44, 8);
     seInfo.m_interval = *reinterpret_cast<float*>(&interval);
@@ -120,13 +120,13 @@ void GfFobjManager::updateEnhanceEffect() {
         return;
     }
     if (driver == 12) {
-        unsigned int value = Bdat::getValCheck(GfDataBdat::getFP(0x7B), 0, 0x5D, 8);
+        unsigned int value = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x5D, 8);
         m_leaderBonus = *reinterpret_cast<float*>(&value);
         return;
     }
     mm::mtl::FixedVector<unsigned short, 64> enhances;
     if (GfDataDriver::getEquipAcceEnahnce(enhances, driver)) {
-        unsigned char* fp = GfDataBdat::getFP(0x2C);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_Enhance);
         for (unsigned short id : enhances) {
             if (isLeaderBonus(Bdat::getValCheck(fp, "EnhanceEffect", id, 2))) {
                 unsigned int value = Bdat::getValCheck(fp, "Param1", id, 8);

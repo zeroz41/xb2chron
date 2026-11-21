@@ -170,7 +170,7 @@ void GfMenuObjCylinderSelect::MainListener::reciveEvent(const ui::EventData& eve
     case 0x21: {
         unsigned int cylinder = event.m_param0;
         GfMenuItemList::ItemBoxSetup setup;
-        GfDataBdat::getFP(0xA1);
+        GfDataBdat::getFP(BDAT_ITM_SalvageList);
         setup.m_setup.m_pageRowSize = 10;
         setup.m_setup.m_pageScroll = true;
         setup.m_type = 5;

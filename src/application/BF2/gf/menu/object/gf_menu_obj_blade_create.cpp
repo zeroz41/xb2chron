@@ -158,7 +158,7 @@ void GfMenuObjBladeCreate::updateIdea(bool keep) {
     if (m_pageContext.m_page > 1 && m_number->m_value > 0) {
         GfMenuItemList* list = m_pageContext.m_boosterList;
         unsigned int id = list->getContents(list->getIndex(false)).m_id;
-        int index = id - Bdat::getIdTop(GfDataBdat::getFP(0xA2));
+        int index = id - Bdat::getIdTop(GfDataBdat::getFP(BDAT_ITM_BoosterList));
         int number = m_number->m_value;
         levels[index] = number;
         if (keep) {
@@ -173,9 +173,9 @@ void GfMenuObjBladeCreate::updateIdea(bool keep) {
 
 void GfMenuObjBladeCreate::setGuideText(unsigned int id) {
     ui::UIObjectAcc acc(m_handle, "TXT_guide");
-    unsigned int name = Bdat::getVal(GfDataBdat::getFP(0x146), "name", id) & 0xFFFF;
+    unsigned int name = Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_Msg_OperationGuide), "name", id) & 0xFFFF;
     {
-        ui::UIStr str(GfDataBdat::getFP(0x118), name);
+        ui::UIStr str(GfDataBdat::getFP(BDAT_menu_operation_guide), name);
         acc.setText(str);
     }
     acc.setDisp(true);
@@ -612,7 +612,7 @@ void GfMenuObjBladeCreate::BoosterSelectListener::reciveEvent(const ui::EventDat
                 m_context->m_boosterList->setIndex(index);
                 m_context->m_boosterList->getRowOffset();  // the original reads it and drops it
                 GfMenuItemList* list = m_context->m_boosterList;
-                int booster = list->getContents(list->getIndex(false)).m_id - Bdat::getIdTop(GfDataBdat::getFP(0xA2));
+                int booster = list->getContents(list->getIndex(false)).m_id - Bdat::getIdTop(GfDataBdat::getFP(BDAT_ITM_BoosterList));
                 if (booster >= 0 && booster < 4) {
                     if (prev != -1) {
                         m_context->m_modelView->removeEffect(prev + 9);
@@ -698,7 +698,7 @@ void GfMenuObjBladeCreate::BoosterSelectListener::reciveEvent(const ui::EventDat
         if (event.m_param0 == 1) {
             m_owner->pad_1160->getIndex(false);  // the original reads it and drops it
             GfMenuItemList* list = m_context->m_boosterList;
-            int booster = list->getContents(list->getIndex(false)).m_id - Bdat::getIdTop(GfDataBdat::getFP(0xA2));
+            int booster = list->getContents(list->getIndex(false)).m_id - Bdat::getIdTop(GfDataBdat::getFP(BDAT_ITM_BoosterList));
             GfMenuModelView* view = m_context->m_modelView;
             view->playEffect(0xD, s_boosterEffects[booster][1], mm::Vec3(0.0f, 0.0f, 0.0f),
                              view->findGfObj(0xF, view->getMapObjID(1)));

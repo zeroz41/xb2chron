@@ -60,7 +60,7 @@ float ARTS_DATA::GetHitWeightRate(int hit) const {
                     rate /= static_cast<float>(pad_10_23);
                 }
                 if (m_hitRow != 0) {
-                    unsigned char num = Bdat::getValCheckU8(gf::GfDataBdat::getFP(0x12), "AddAtkNum", m_hitRow);
+                    unsigned char num = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bullet), "AddAtkNum", m_hitRow);
                     if (num != 0) {
                         rate *= 1.0f / static_cast<float>(num + 1);
                     }
@@ -294,7 +294,7 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
         return;
     }
     pad_5d24 += info.m_frameTime * 30.0f;
-    unsigned char* fp = gf::GfDataBdat::getFP(0x44);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_UCDirect);
     unsigned char row = pad_5d3d;
     float frames[3] = {static_cast<float>(Bdat::getValCheckU8(fp, "UIStartf", row)),
                        static_cast<float>(Bdat::getValCheckU8(fp, "UIEndf", row)),
@@ -355,7 +355,7 @@ void BattleGlobal::StartUniteComboDirection() {
         return;
     }
     DeleteElementalComboCamera();
-    unsigned char* fp = gf::GfDataBdat::getFP(0x44);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_UCDirect);
     unsigned char row = pad_5d3d;
     gf::GF_OBJ_HANDLE* from;
     gf::GF_OBJ_HANDLE* target;
@@ -915,7 +915,7 @@ void BattleGlobal::InitializeIraTalentArtsID() {
     for (int i = 0; i < 9; i++) {
         pad_8374[i] = 0;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(1);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Arts_Dr);
     int top = Bdat::getIdTop(fp);
     int id = Bdat::getIdCount(fp) + top;
     unsigned int found = 0;
@@ -967,7 +967,7 @@ void BattleGlobal::UpdateMapRev() {
         return;
     }
     m_mapRevAreaId = id;
-    unsigned char* fp = gf::GfDataBdat::getFP(0x35);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_MapRev);
     ::mm::mtl::FixStr<32> column;
     for (int i = 0; i < 12; i++) {
         MapRev& rev = m_mapRev[i];
@@ -1025,7 +1025,7 @@ const char* BattleGlobal::GetSeTag(int id) const {
         if (tag != nullptr) {
             return tag;
         }
-        unsigned char* fp = gf::GfDataBdat::getFP(0x3B);
+        unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SE);
         if (Bdat::getValCheckU8(fp, "delivered", id) != 0) {
             tag = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "tag", id, 7));
             return tag;
@@ -1223,7 +1223,7 @@ void BattleGlobal::ContinueOCG() {
     pad_bit22 = false;
     pad_5dc0 = -1.0f;
     DataManager::sys()->AddPartyGauge(-300.0f, -1, false);
-    unsigned char* fp = gf::GfDataBdat::getFP(0x36);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SpSkill);
     Bdat::uVal time;
     time.ulong = Bdat::getValCheck(fp, "AddTimeRe", 0, 8);
     if (pad_5d98 != 0) {
@@ -1278,7 +1278,7 @@ void BattleGlobal::AddOCGTime(OCG_TIME_TYPE type) {
     if (pad_5d9c == 0) {
         return;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x36);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SpSkill);
     float max = Bdat::getValCheckU16(fp, "AddTimeMax", 0);
     if (pad_5d88 >= max) {
         return;
@@ -1394,7 +1394,7 @@ bool BattleGlobal::SetBGM(unsigned int id) {
     bool taken = false;
     if (id != 0) {
         unsigned char priority = static_cast<unsigned char>(
-            Bdat::getValCheck(gf::GfDataBdat::getFP(0xB1), "Priority", id, 1));
+            Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_RSC_BgmCondition), "Priority", id, 1));
         if (priority > pad_83b4 || pad_83b4 == 0xFF) {
             pad_83b2 = id;
             pad_83b4 = priority;

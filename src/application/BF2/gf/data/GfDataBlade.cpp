@@ -665,7 +665,7 @@ unsigned int GfDataDriverArts::getNameID(unsigned int arts) {
 
 unsigned int GfDataDriverArts::getCaptionID(unsigned int arts) {
     unsigned int caption = GfBdatBtl::get()->getArtsDrCaption(arts);
-    unsigned int param = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(30), "Param01", 0, 2));
+    unsigned int param = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_BTL_Condition), "Param01", 0, 2));
     btl::BattleManager* battle = btl::BattleManager::get();
     if (param == arts && battle != nullptr && btl::Utility::IsSatisfyCondition(0)) {
         caption++;
@@ -779,7 +779,7 @@ const char* GfDataMap::getMapResourceNameByMapID(unsigned int mapId) {
 }
 
 unsigned int GfDataMap::getMapJumpID(unsigned int mapId) {
-    unsigned char* bdat = GfDataBdat::getFP(182);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_SYS_MapJumpList);
     unsigned int top = Bdat::getIdTop(bdat);
     unsigned int end = Bdat::getIdCount(bdat) + top;
     for (unsigned int id = top; id < end; id++) {
@@ -2144,16 +2144,16 @@ const char* GfDataBlade::getName(unsigned int blade, unsigned int kind) {
             unsigned char* fp;
             if (kind != 0) {
                 if (id < GfBdatChrBl::get()->getChrBlEnd()) {
-                    fp = GfDataBdat::getFP(423);
+                    fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
                 } else {
-                    fp = GfDataBdat::getFP(396);
+                    fp = GfDataBdat::getFP(BDAT_bld_bladename);
                 }
             } else if (game->m_blades[index].m_nameMsg != 0) {
                 msg = game->m_blades[index].m_nameMsg;
-                fp = GfDataBdat::getFP(423);
+                fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
             } else {
                 msg = game->m_blades[index].m_nameMsgAlt;
-                fp = GfDataBdat::getFP(396);
+                fp = GfDataBdat::getFP(BDAT_bld_bladename);
             }
             if (msg != 0) {
                 name = Bdat::getMSText(fp, msg);
@@ -3526,16 +3526,16 @@ bool GfDataNpc::getName(unsigned char*& bdat, unsigned int& id, unsigned int npc
     if (npc <= 2000) {
         return GfDataBlade::getName(bdat, id, npc);
     }
-    GfDataBdat::getFP(0xA8);
+    GfDataBdat::getFP(BDAT_RSC_NpcList);
     int n = npc;
     if (n < 26) {
-        bdat = GfDataBdat::getFP(424);
+        bdat = GfDataBdat::getFP(BDAT_chr_dr_ms);
     } else if (n < static_cast<int>(GfBdatChrBl::get()->getChrBlEnd())) {
-        bdat = GfDataBdat::getFP(423);
+        bdat = GfDataBdat::getFP(BDAT_chr_bl_ms);
     } else if (npc - 1197 < 226) {
-        bdat = GfDataBdat::getFP(396);
+        bdat = GfDataBdat::getFP(BDAT_bld_bladename);
     } else {
-        bdat = GfDataBdat::getFP(437);
+        bdat = GfDataBdat::getFP(BDAT_fld_npcname);
     }
     id = GfBdatRsc::get()->getRscNpcListName(npc);
     return id != 0;
@@ -3733,9 +3733,9 @@ int GfDataNpc::getOffsetID(unsigned int npc) {
 }
 
 unsigned char* GfDataNpc::getRscBdatFp(int npc) {
-    unsigned char* npcList = GfDataBdat::getFP(0x88);
-    unsigned char* npcList2 = GfDataBdat::getFP(0x8A);
-    unsigned char* npcList3 = GfDataBdat::getFP(0xA8);
+    unsigned char* npcList = GfDataBdat::getFP(BDAT_CHR_Dr);
+    unsigned char* npcList2 = GfDataBdat::getFP(BDAT_CHR_Bl);
+    unsigned char* npcList3 = GfDataBdat::getFP(BDAT_RSC_NpcList);
     unsigned char* fp = nullptr;
     if (npc >= Bdat::getIdTop(npcList) && npc < Bdat::getIdTop(npcList) + Bdat::getIdCount(npcList)) {
         fp = npcList;
@@ -3802,7 +3802,7 @@ bool GfDataNpc::getJobMsg(unsigned char*& bdat, unsigned int& id, unsigned int b
     if (blade <= 2000) {
         return false;
     }
-    bdat = GfDataBdat::getFP(0x1C3);
+    bdat = GfDataBdat::getFP(BDAT_fld_npcjobname);
     id = GfBdatRsc::get()->getRscNpcListJob(blade);
     return id != 0;
 }
@@ -3824,7 +3824,7 @@ bool GfDataNpc::getPlaceMsg(unsigned char*& bdat, unsigned int& id, unsigned int
     if (rsc <= 2000) {
         return false;
     }
-    bdat = GfDataBdat::getFP(435);
+    bdat = GfDataBdat::getFP(BDAT_fld_landmark);
     id = GfDataNpc::getPlaceMsgId(rsc);
     return id != 0;
 }
@@ -3833,7 +3833,7 @@ bool GfDataNpc::getResultMsg(unsigned char*& bdat, unsigned int& id, unsigned in
     if (rsc <= 2000) {
         return false;
     }
-    bdat = GfDataBdat::getFP(452);
+    bdat = GfDataBdat::getFP(BDAT_fld_npcresult);
     id = GfBdatRsc::get()->getRscNpcListresult(rsc);
     return id != 0;
 }
@@ -4675,11 +4675,11 @@ int GfDataMercenaries::getTeamAnimalNum(unsigned int teamId) {
 
 
 unsigned char* GfDataDriverArts::getNameFP() {
-    return GfDataBdat::getFP(400);
+    return GfDataBdat::getFP(BDAT_btl_arts_dr_ms);
 }
 
 unsigned char* GfDataDriverArts::getCaptionFP() {
-    return GfDataBdat::getFP(401);
+    return GfDataBdat::getFP(BDAT_btl_arts_dr_cap);
 }
 
 unsigned int GfDataDriverArts::getDamageMul(unsigned int arts, unsigned int level) {
@@ -4874,8 +4874,8 @@ struct EventBdat {
     unsigned int m_value;
 };
 
-static EventBdat s_eventBdats[5] = {EventBdat(0xE8, 100), EventBdat(0xEC, 100), EventBdat(0xE9, 100),
-                                    EventBdat(0xEA, 100), EventBdat(0xEB, 100)};
+static EventBdat s_eventBdats[5] = {EventBdat(BDAT_EVT_listBf, 100), EventBdat(BDAT_EVT_listBl, 100), EventBdat(BDAT_EVT_listQst01, 100),
+                                    EventBdat(BDAT_EVT_listFev01, 100), EventBdat(BDAT_EVT_listTlk01, 100)};
 // the maps' weather records when the game data has no free or matching one (GfDataMap::getEmptyWeatherParam, GfDataMap::getWeatherParam; the
 // name is not the original's)
 static SDataWeather s_weather;
@@ -6224,7 +6224,7 @@ unsigned int GfDataEvent::getMapjumpID(unsigned int event) {
     if (jump != 0) {
         return jump;
     }
-    unsigned char* dlc = GfDataBdat::getFP(183);
+    unsigned char* dlc = GfDataBdat::getFP(BDAT_SYS_MapJumpEvList);
     unsigned int begin = Bdat::getIdTop(dlc);
     unsigned int end = Bdat::getIdCount(dlc) + begin;
     for (unsigned int id = begin; id < end; id++) {
@@ -6873,8 +6873,8 @@ unsigned int GfDataMap::getMapID(unsigned int mapJumpId) {
     if (mapJumpId == 0) {
         return 0;
     }
-    unsigned char* jump = GfDataBdat::getFP(182);
-    unsigned char* jumpDlc = GfDataBdat::getFP(183);
+    unsigned char* jump = GfDataBdat::getFP(BDAT_SYS_MapJumpList);
+    unsigned char* jumpDlc = GfDataBdat::getFP(BDAT_SYS_MapJumpEvList);
     int id = mapJumpId;
     unsigned char map = 0;
     if (id >= Bdat::getIdTop(jump) && id < Bdat::getIdTop(jump) + Bdat::getIdCount(jump)) {
@@ -8792,16 +8792,16 @@ const char* GfDataBlade::getName(const SDataBlade& data, unsigned int kind) {
         unsigned char* fp;
         if (kind != 0) {
             if (id < GfBdatChrBl::get()->getChrBlEnd()) {
-                fp = GfDataBdat::getFP(423);
+                fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
             } else {
-                fp = GfDataBdat::getFP(396);
+                fp = GfDataBdat::getFP(BDAT_bld_bladename);
             }
         } else if (data.m_nameMsg != 0) {
             msg = data.m_nameMsg;
-            fp = GfDataBdat::getFP(423);
+            fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
         } else {
             msg = data.m_nameMsgAlt;
-            fp = GfDataBdat::getFP(396);
+            fp = GfDataBdat::getFP(BDAT_bld_bladename);
         }
         if (msg != 0) {
             name = Bdat::getMSText(fp, msg);
@@ -8817,9 +8817,9 @@ bool GfDataBlade::getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const
     }
     if (id != 0) {
         if (blade < GfBdatChrBl::get()->getChrBlEnd()) {
-            bdat = GfDataBdat::getFP(423);
+            bdat = GfDataBdat::getFP(BDAT_chr_bl_ms);
         } else {
-            bdat = GfDataBdat::getFP(396);
+            bdat = GfDataBdat::getFP(BDAT_bld_bladename);
         }
         return true;
     }
@@ -8829,9 +8829,9 @@ bool GfDataBlade::getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const
     }
     id = msg;
     if (data.m_nameMsg != 0) {
-        bdat = GfDataBdat::getFP(423);
+        bdat = GfDataBdat::getFP(BDAT_chr_bl_ms);
     } else {
-        bdat = GfDataBdat::getFP(396);
+        bdat = GfDataBdat::getFP(BDAT_bld_bladename);
     }
     return id != 0;
 }

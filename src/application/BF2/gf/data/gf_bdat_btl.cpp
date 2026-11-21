@@ -4931,59 +4931,59 @@ void GfBdatBtl::destroyFP() {
 
 void GfBdatBtl::createFP() {
 #line 831
-    m_fpArtsDr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x1));
+    m_fpArtsDr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_Dr));
 #line 832
-    m_fpArtsBl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x2));
+    m_fpArtsBl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_Bl));
 #line 833
-    m_fpArtsBlSp = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x4));
+    m_fpArtsBlSp = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_BlSp));
 #line 834
-    m_fpGrow = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x2F));
+    m_fpGrow = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Grow));
 #line 835
-    m_fpLv_Rev = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x34));
+    m_fpLv_Rev = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Lv_Rev));
 #line 836
-    m_fpWpn_En = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x45));
+    m_fpWpn_En = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Wpn_En));
 #line 837
-    m_fpBTL_Class = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x18));
+    m_fpBTL_Class = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Class));
 #line 838
-    m_fpBTL_Enhance = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x2C));
+    m_fpBTL_Enhance = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Enhance));
 #line 839
-    m_fpBTL_EnhanceEff = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x2D));
+    m_fpBTL_EnhanceEff = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_EnhanceEff));
 #line 840
-    m_fpBTL_Skill_Bl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x3F));
+    m_fpBTL_Skill_Bl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Skill_Bl));
 #line 841
-    m_fpBTL_Skill_Dr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x3E));
+    m_fpBTL_Skill_Dr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Skill_Dr));
 #line 842
-    m_fpBTL_Buff = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x11));
+    m_fpBTL_Buff = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Buff));
 #line 843
-    m_fpBTL_Bl_Personality = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xE));
+    m_fpBTL_Bl_Personality = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Bl_Personality));
 #line 844
-    m_fpBTL_Bl_KizunaLink = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xD));
+    m_fpBTL_Bl_KizunaLink = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Bl_KizunaLink));
 #line 845
-    m_fpBTL_Bl_KizunaLinkSet = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xC));
+    m_fpBTL_Bl_KizunaLinkSet = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Bl_KizunaLinkSet));
 #line 846
-    m_fpBTL_TestSetting = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x46));
+    m_fpBTL_TestSetting = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_TestSetting));
 #line 848
-    m_fpBTL_HanaBase = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x47));
+    m_fpBTL_HanaBase = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_HanaBase));
 #line 849
-    m_fpBTL_HanaPower = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x48));
+    m_fpBTL_HanaPower = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_HanaPower));
 #line 850
-    m_fpBTL_HanaChipset = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x49));
+    m_fpBTL_HanaChipset = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_HanaChipset));
 #line 851
-    m_fpWildcardData = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x7B));
+    m_fpWildcardData = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_wildcardData));
 #line 852
-    m_fpVo_Field_Filter = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x5C));
+    m_fpVo_Field_Filter = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_Vo_Field_Filter));
 #line 853
-    m_fpBTL_DifSetting = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x1F));
+    m_fpBTL_DifSetting = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_DifSetting));
 #line 855
-    m_fpBTL_ChBtlRewardSet = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x4A));
+    m_fpBTL_ChBtlRewardSet = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_ChBtlRewardSet));
 #line 856
-    m_fpBTL_ChBtlRewardItem = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x4B));
+    m_fpBTL_ChBtlRewardItem = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_ChBtlRewardItem));
 #line 857
-    m_fpBTL_ChBtl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x4D));
+    m_fpBTL_ChBtl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_ChBtl));
 #line 858
-    m_fpBTL_ChBtlWpnRev = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x4C));
+    m_fpBTL_ChBtlWpnRev = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_ChBtlWpnRev));
 #line 859
-    m_fpBTL_IrGroupRev = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x4F));
+    m_fpBTL_IrGroupRev = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_IrGroupRev));
 }
 
 void GfBdatBtl::bdatRefresh() {

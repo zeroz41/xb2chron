@@ -44,7 +44,7 @@ void GfFieldCollect::start(GF_OBJ_HANDLE* handle) {
     m_handle = handle;
     m_seqTime = 0.0f;
     unsigned int time =
-        Bdat::getValCheck(GfDataBdat::getFP(0x7B), 0, GfGameManager::isGameTypeIra() ? 0x53 : 4, 8);
+        Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, GfGameManager::isGameTypeIra() ? 0x53 : 4, 8);
     m_doStartTime = *reinterpret_cast<float*>(&time);
 }
 

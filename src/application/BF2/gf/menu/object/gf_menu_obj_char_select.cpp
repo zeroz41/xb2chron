@@ -480,7 +480,7 @@ void GfMenuObjCharSelect::adjustBladeList(mm::mtl::FixedArray<DriverData, 5>& dr
 void GfMenuObjCharSelect::setupCharSubMenu(ui::UIObjectAcc& acc, mm::mtl::FixedVector<unsigned int, 5>& drMenus,
                                            mm::mtl::FixedVector<unsigned int, 3>& blMenus,
                                            mm::mtl::FixedVector<unsigned int, 4>& spMenus) {
-    unsigned char* bdat = GfDataBdat::getFP(0x181);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_CharDriverOrder);
     for (unsigned int i = 0; i < 5; i++) {
         mm::mtl::FixStr<32> name;
         name.format("IMG_sub_menu_icon_dr@%02d", i + 1);
@@ -501,7 +501,7 @@ void GfMenuObjCharSelect::setupCharSubMenu(ui::UIObjectAcc& acc, mm::mtl::FixedV
         icon.setDisp(true);
     };
     mm::mtl::FixStr<32> name;
-    bdat = GfDataBdat::getFP(0x183);
+    bdat = GfDataBdat::getFP(BDAT_MNU_CharBladeOrder);
     for (unsigned int i = 0; i < 3; i++) {
         if (i < blMenus.size()) {
             unsigned short layer = Bdat::getVal(bdat, "layer", blMenus[i]);
@@ -512,7 +512,7 @@ void GfMenuObjCharSelect::setupCharSubMenu(ui::UIObjectAcc& acc, mm::mtl::FixedV
             icon.setDisp(false);
         }
     }
-    bdat = GfDataBdat::getFP(0x185);
+    bdat = GfDataBdat::getFP(BDAT_MNU_CharHanaOrder);
     for (unsigned int i = 0; i < 4; i++) {
         if (i < spMenus.size()) {
             unsigned short layer = Bdat::getVal(bdat, "layer", spMenus[i]);

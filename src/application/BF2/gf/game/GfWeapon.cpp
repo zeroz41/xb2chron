@@ -333,16 +333,16 @@ bool GfGameUtil::isUiInfoIconDistMatch(GF_OBJ_HANDLE* handle) {
             if (!(dist > 0.0f)) {
                 return false;
             }
-            val.ulong = Bdat::getValCheck(GfDataBdat::getFP(0x7B), 0, 0x39, 8);
+            val.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x39, 8);
             dist *= val.real;
             break;
         default:
-            val.ulong = Bdat::getValCheck(GfDataBdat::getFP(0x7B), 0, 0xC, 8);
+            val.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0xC, 8);
             dist = val.real;
             break;
         }
     } else {
-        val.ulong = Bdat::getValCheck(GfDataBdat::getFP(0x7B), 0, 0xC, 8);
+        val.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0xC, 8);
         dist = val.real;
     }
     if (dist <= 0.0f) {
@@ -401,7 +401,7 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
         gmk::GmkTbox* tbox = static_cast<gmk::GmkTbox*>(gmk);
         unsigned long id;
         if (tbox->getBdatInfo()->m_dig && tbox->getProgress() == 0) {
-            id = Bdat::getValCheck(GfDataBdat::getFP(0x7B), 1, 0x2B, 2);
+            id = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 0x2B, 2);
         } else {
             GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
             if (info == nullptr || info->m_setup == nullptr) {
@@ -415,7 +415,7 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
             if (gimmick == nullptr) {
                 return false;
             }
-            id = Bdat::getValCheck(GfDataBdat::getFP(0xAC), "MSG_ID", gimmick->m_bdatId, 2);
+            id = Bdat::getValCheck(GfDataBdat::getFP(BDAT_RSC_TboxList), "MSG_ID", gimmick->m_bdatId, 2);
         }
         out = static_cast<unsigned short>(id);
         return true;
@@ -424,7 +424,7 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
         out = static_cast<unsigned short>(Bdat::getValCheck(gmk->getBindedBdatFp(), "Name", gmk->m_createInfo.m_bdatId, 2));
         return true;
     case 0x1C:
-        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(0x7B), 1, 3, 2));
+        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 3, 2));
         return true;
     case 0x1F:
         out = 0x71;
@@ -443,7 +443,7 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
         out = static_cast<unsigned short>(Bdat::getValCheck(gmk->getBindedBdatFp(), "tgtMSG_ID", gmk->m_createInfo.m_bdatId, 2));
         return true;
     case 0x23:
-        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(0x7B), 1, 0x28, 2));
+        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 0x28, 2));
         return true;
     case 0x24:
         out = 0x72;
@@ -457,10 +457,10 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
         return true;
     }
     case 0x3C:
-        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(0x7B), 1, 0x47, 2));
+        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 0x47, 2));
         return true;
     case 0x3E:
-        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(0x7B), 1, 0x5A, 2));
+        out = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 0x5A, 2));
         return true;
     }
     return false;

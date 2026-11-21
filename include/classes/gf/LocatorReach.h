@@ -28,12 +28,12 @@ public:
     void create(QuestID questId, int row) {
         dispose();
         m_questId = questId;
-        unsigned char* fp = GfDataBdat::getFP(0xce);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_QuestReach);
         m_category = static_cast<unsigned char>(Bdat::getValCheck(fp, "Category", row, 1));
         m_placeId = static_cast<unsigned short>(Bdat::getValCheck(fp, "PlaceID", row, 2));
         m_mapBdatId = static_cast<unsigned short>(Bdat::getValCheck(fp, "MapID", row, 2));
         // read and unused (1.0.0 has the same call): the table isIconIdPreorder reads
-        unsigned char* iconFp = GfDataBdat::getFP(0x7b);
+        unsigned char* iconFp = GfDataBdat::getFP(BDAT_FLD_wildcardData);
         (void)iconFp;
         unsigned int mapId = getMapBdatId();
         int iconId = gmk::getBdatIdOfQuestTargetIcon(

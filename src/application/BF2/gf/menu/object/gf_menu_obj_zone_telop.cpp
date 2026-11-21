@@ -59,7 +59,7 @@ void GfMenuObjZoneTelop::MainListener::reciveEvent(const ui::EventData& event, u
         break;
     case 0x21: {
         ui::UIObjectAcc title(acc.m_handle, "TXT_title");
-        title.setText(ui::UIStr(GfDataBdat::getFP(0x12D), event.m_param0));
+        title.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_zone_telop_ms), event.m_param0));
         m_owner->m_fadeOutTime = 0.5f;
         m_owner->m_fadeStarted = false;
         m_owner->m_seq.clear();

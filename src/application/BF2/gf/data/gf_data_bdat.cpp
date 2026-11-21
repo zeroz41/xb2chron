@@ -24,7 +24,7 @@
 
 namespace gf {
 namespace _gfbdat {
-const char* s_aszGfBdatName[481] = {
+const char* s_aszGfBdatName[BDAT_COUNT] = {
     "BTL_Ai",
     "BTL_Arts_Dr",
     "BTL_Arts_Bl",
@@ -164,9 +164,19 @@ const char* s_aszGfBdatName[481] = {
     "CHR_Dr",
     "CHR_Ir",
     "CHR_Bl",
+#ifdef XC2_SW2
+    "CHR_Bl_MP",
+    "CHR_En_MP",
+#endif
     "CHR_EnArrange",
+#ifdef XC2_SW2
+    "CHR_EnArrange_MP",
+#endif
     "CHR_EnParam",
     "CHR_EnParamTable",
+#ifdef XC2_SW2
+    "CHR_EnParamTable_MP",
+#endif
     "CHR_EnParam_Rev",
     "CHR_EnRstDebuff_Rev",
     "CHR_DriverParam",
@@ -199,11 +209,18 @@ const char* s_aszGfBdatName[481] = {
     "RSC_MapObjList",
     "RSC_TboxList",
     "RSC_PcWpn",
+#ifdef XC2_SW2
+    "RSC_PcWpn_MP",
+#endif
     "RSC_PcWpnMount",
     "RSC_EnWpn",
     "RSC_BgmList",
     "RSC_BgmCondition",
     "RSC_TypeWpn",
+#ifdef XC2_SW2
+    "RSC_MPlusGmkList",
+    "RSC_MPlusEscortGmkList",
+#endif
     "COL_CharList",
     "SYS_PcFldKeyList",
     "SYS_PcBtlKeyList",
@@ -305,6 +322,9 @@ const char* s_aszGfBdatName[481] = {
     "menu_role_name_ms",
     "menu_tag_ms",
     "menu_main_contents_ms",
+#ifdef XC2_SW2
+    "menu_mercenaries_plus_ms",
+#endif
     "menu_operation_guide",
     "menu_sub_contents_ms",
     "menu_rarity",
@@ -506,6 +526,41 @@ const char* s_aszGfBdatName[481] = {
     "Fx_FileName",
     "Fx_Surface_Chara_Table",
     "FLD_CollectionTable",
+#ifdef XC2_SW2
+    "MP_Ai",
+    "MP_Bl_Skill",
+    "MP_Bl_LinkSkill_Efficacy",
+    "MP_Bl_LinkSkill_List",
+    "MP_Bullet",
+    "MP_BulletEffect",
+    "MP_Camera",
+    "MP_CollectionMission",
+    "MP_Collider_Box",
+    "MP_Collider_Capsule",
+    "MP_Collider_Sphere",
+    "MP_Common",
+    "MP_Common_Party",
+    "MP_Common_RandomVibration",
+    "MP_Common_Reward",
+    "MP_Common_Difficulty",
+    "MP_DefenseMission",
+    "MP_DropItem_EnemyDead",
+    "MP_DropItem_EtherCube",
+    "MP_DropItem_HitCount",
+    "MP_DropItem_Mission",
+    "MP_DropItem_Settings",
+    "MP_En_Skill",
+    "MP_Formation",
+    "MP_MissionList",
+    "MP_Movement",
+    "MP_RoleArts",
+    "MP_SoundSe",
+    "MP_Voice",
+    "mnu_tutorial_ug",
+    "menu_tutorial_ug_ms",
+    "MNU_ExTipsPage",
+    "menu_extips_ms",
+#endif
 };
 }  // namespace _gfbdat
 
@@ -586,10 +641,10 @@ bool GfDataBdat::isBdatLoading(unsigned int slot) const {
 
 void GfDataBdat::setupBdatInfo() {
     GfDataBdat* data = get();
-    for (int i = 0; i < 481; i++) {
+    for (int i = 0; i < BDAT_COUNT; i++) {
         data->m_fp[i] = nullptr;
     }
-    for (int i = 0; i < 481; i++) {
+    for (int i = 0; i < BDAT_COUNT; i++) {
         data->m_fp[i] = fw::BdatManager::getFp(_gfbdat::s_aszGfBdatName[i]);
     }
     data->m_reloadCount++;
@@ -600,7 +655,7 @@ void GfDataBdat::setupBdatInfo() {
 
 void GfDataBdat::releaseBdatInfo() {
     GfDataBdat* data = get();
-    for (int i = 0; i < 481; i++) {
+    for (int i = 0; i < BDAT_COUNT; i++) {
         data->m_fp[i] = nullptr;
     }
 }
@@ -610,7 +665,7 @@ void GfDataBdat::destroyBdat(unsigned int slot) {
 }
 
 unsigned char* GfDataBdat::getFP(unsigned int id) {
-    if (id < 481) {
+    if (id < BDAT_COUNT) {
         return get()->m_fp[id];
     }
     return nullptr;

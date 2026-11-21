@@ -44,7 +44,7 @@ public:
     // the parts the item-make table (GfDataBdat 0x17D's ITEM_MAKE column) can make
     static void updatePartsList(ui::UIObjectAcc& acc, GfMenuIDList* list, ui::UISelectObjList* select) {
         list->clear();
-        unsigned char* fp = GfDataBdat::getFP(0x17D);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_HanaMode);
         unsigned int top = Bdat::getIdTop(fp);
         unsigned int count = Bdat::getIdCount(fp);
         for (unsigned int i = 0; i < count; i++) {

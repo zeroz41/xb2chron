@@ -46,18 +46,18 @@ GfMenuEvTherterAdapter* GfMenuEvTherterAdapter::create(unsigned int handle, unsi
 }
 
 bool GfMenuEvTherterAdapter::update_Title(unsigned int theaterId) {
-    unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0xFE : 0xFD);
+    unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_EventTheater_ira : BDAT_MNU_EventTheater);
     if (fp == nullptr) {
         return false;
     }
     unsigned short title = (unsigned short)Bdat::getVal(fp, "title", theaterId);
-    ui::UIStr text(GfDataBdat::getFP(300), title);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ev_theater_ms), title);
     setText(text);
     return true;
 }
 
 bool GfMenuEvTherterAdapter::update_Thumb(unsigned int theaterId) {
-    unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0xFE : 0xFD);
+    unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_EventTheater_ira : BDAT_MNU_EventTheater);
     if (fp == nullptr) {
         return false;
     }

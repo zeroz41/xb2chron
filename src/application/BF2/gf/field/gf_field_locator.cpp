@@ -339,9 +339,9 @@ void LocatorBat_EnemyGroupID::create(QuestID questId, unsigned short groupId) {
     dispose();
     m_questId = questId;
     m_groupId = groupId;
-    unsigned char* groupFp = GfDataBdat::getFP(0xd9);
+    unsigned char* groupFp = GfDataBdat::getFP(BDAT_FLD_EnemyGroup);
     // CHR_EnArrange (0x8B): each enemy's zone, 0 when it has none
-    unsigned char* enemyFp = GfDataBdat::getFP(0x8b);
+    unsigned char* enemyFp = GfDataBdat::getFP(BDAT_CHR_EnArrange);
     mm::mtl::FixStr<16> name;
     for (int i = 1; i < 9; i++) {
         name.format("EnemyID%d", i);
@@ -482,7 +482,7 @@ void LocatorTalk_DummyGroup::create(QuestID questId, unsigned short mapId, unsig
     if (npcId != 0) {
         m_npcIds.push_back(npcId);
     }
-    unsigned char* fp = GfDataBdat::getFP(0xd0);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_QuestTalkDummyGroup);
     mm::mtl::FixStr<16> name;
     for (int i = 1; i < 10; i++) {
         name.format("NpcID%d", i);
@@ -679,7 +679,7 @@ void LocatorReach::update() {
 void LocatorGimmick::create(QuestID questId, unsigned short row) {
     dispose();
     m_questId = questId;
-    unsigned char* fp = GfDataBdat::getFP(0xd1);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_QuestGimmick);
     m_mapBdatId = Bdat::getValCheckU16(fp, "MapID", row);
     unsigned short doorId = Bdat::getValCheckU16(fp, "DoorGimmickID", row);
     unsigned short elevatorId = Bdat::getValCheckU16(fp, "ElevatorGimmickID", row);
@@ -858,7 +858,7 @@ void LocatorCollection::create(QuestID questId, unsigned short collectionId) {
     dispose();
     m_questId = questId;
     m_collectionId = collectionId;
-    unsigned short zoneId = Bdat::getValCheck(GfDataBdat::getFP(0x1e0), "ZoneID", m_collectionId, 2);
+    unsigned short zoneId = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_CollectionTable), "ZoneID", m_collectionId, 2);
     if (!zoneId) {
         dispose();
         return;
@@ -934,7 +934,7 @@ void GfFieldLocator::update() {
     }
 }
 bool GfFieldLocator::isIconIdPreorder(int iconId) {
-    return static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(0x7b), 1, 0x10, 2)) == iconId;
+    return static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 0x10, 2)) == iconId;
 }
 GfFieldNpcLocator::GfFieldNpcLocator(const CreateInfoByRSC* info)
     : m_id(0), m_posNum(0), m_pos(mm::Vec3::zero), pad_20(0) {
@@ -997,7 +997,7 @@ bool GfGmkLocator::isShop(const gmk::AGmkBase& gmk) {
     if (shopId == 0) {
         return false;
     }
-    unsigned short icon = Bdat::getValCheckU16(GfDataBdat::getFP(0xED), "ShopIcon", shopId);
+    unsigned short icon = Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_MNU_ShopList), "ShopIcon", shopId);
     return icon != 0x1A3 && icon != 0x1A4;
 }
 GfGmkLocatorAtlas::GfGmkLocatorAtlas(const CreateInfo* info)
@@ -1036,7 +1036,7 @@ void GfGmkLocatorAtlas::dispose() {
 void GfGmkLocatorAtlas::createBdatInfos() {
     m_bdatIdTop = -1;
     m_bdatInfos.destroy();
-    unsigned char* fp = GfDataBdat::getFP(0x17a);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_MapInfo);
     m_bdatInfos.setAllocator(getAllocator(ALLOCATOR(0)));
     int num = Bdat::getIdCount(fp);
     m_bdatInfos.reserve(num);

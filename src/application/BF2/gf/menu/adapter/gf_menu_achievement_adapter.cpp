@@ -130,14 +130,14 @@ bool GfMenuAchievementAdapter::update_AchievementResult() {
             if (level == 5 && linkCh == 5) {
                 level = 7;
             }
-            unsigned int msg = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x162), "name", level));
-            ui::UIStr text(GfDataBdat::getFP(0x1ba), msg);
+            unsigned int msg = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgKeyAchieve), "name", level));
+            ui::UIStr text(GfDataBdat::getFP(BDAT_fld_quest_achievement), msg);
             setText(text);
             return true;
         }
     } else if (GfDataHana::isValid(m_bladeId)) {
-        id = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x15a), "name", 3));
-        bdat = GfDataBdat::getFP(0xf5);
+        id = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 3));
+        bdat = GfDataBdat::getFP(BDAT_menu_ms);
         ui::UIStr text(bdat, id);
         setText(text);
         return true;
@@ -312,7 +312,7 @@ bool GfMenuAchievementAdapter::update_IdeaText() {
     unsigned int count;
     if (GfQuestUtil::getResultIdea(idea, count, m_bladeId, m_kizunaLine, m_kizunaLevel)) {
         if (count != 0) {
-            ui::UIStr text(GfDataBdat::getFP(0x126), idea + 1);
+            ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ideacollar_ms), idea + 1);
             setText(text);
             return true;
         }
@@ -336,8 +336,8 @@ bool GfMenuAchievementAdapter::update_QuestCaptionText() {
     unsigned char* bdat;
     unsigned int id;
     if (!GfKizunaringBlade::isNetabareOK(m_bladeId, m_kizunaLine, m_kizunaLevel)) {
-        unsigned int msg = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x15a), "name", 1));
-        ui::UIStr text(GfDataBdat::getFP(0xf5), msg);
+        unsigned int msg = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 1));
+        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), msg);
         setText(text);
         return true;
     }

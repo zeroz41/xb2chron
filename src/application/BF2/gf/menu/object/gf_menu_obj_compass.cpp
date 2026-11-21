@@ -88,8 +88,8 @@ void GfMenuObjCompass::update() {
                     ui::UIObjectAcc outsides(m_handle, "LAY_outsides");
                     name.format("LAY_outside@%02d", 1);
                     GfMenuObjUtil::setChildDisp(outsides.m_handle, name.m_str, true);
-                    unsigned char* maps = GfDataBdat::getFP(0x5D);
-                    unsigned char* texts = GfDataBdat::getFP(0x1B4);
+                    unsigned char* maps = GfDataBdat::getFP(BDAT_FLD_maplist);
+                    unsigned char* texts = GfDataBdat::getFP(BDAT_fld_mapinfo);
                     mm::mtl::FixStr<32> child;
                     child.format("TXT_area@%02d", 1);
                     ui::UIObjectAcc area(outsides.searchChild(child.m_str));

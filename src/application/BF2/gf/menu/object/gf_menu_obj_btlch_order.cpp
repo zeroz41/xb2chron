@@ -108,11 +108,11 @@ void GfMenuObjBtlchOrder::refreshDifficulty() {
     int value = GfMenuObjOption::getDifficultyFromIndex(m_difficulty);
     {
         ui::UIObjectAcc text(m_handle, "TXT_difficulty_index");
-        if (GfDataBdat::getFP(0x169) == nullptr) {
+        if (GfDataBdat::getFP(BDAT_MNU_Msg_OptList) == nullptr) {
             return;
         }
-        unsigned short message = GfMenuObjUtil::getMsgIDFromList(0x169, m_difficulty + 1);
-        ui::UIStr str(GfDataBdat::getFP(0x135), message);
+        unsigned short message = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_OptList, m_difficulty + 1);
+        ui::UIStr str(GfDataBdat::getFP(BDAT_menu_option_name_ms), message);
         text.setText(str);
     }
     if ((unsigned int)value < 5) {

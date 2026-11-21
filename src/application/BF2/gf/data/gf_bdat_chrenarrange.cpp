@@ -1072,10 +1072,10 @@ void GfBdatChrEnArrange::destroyFP() {
 
 void GfBdatChrEnArrange::createFP() {
 #line 64
-    m_fpChrEnArrange = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x8B));
-    m_fpBTL_EnBook = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x28));
-    m_fpBTL_NamedList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x2A));
-    m_fpBTL_NamedListIra = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x2B));
+    m_fpChrEnArrange = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnArrange));
+    m_fpBTL_EnBook = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_EnBook));
+    m_fpBTL_NamedList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_NamedList));
+    m_fpBTL_NamedListIra = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_NamedListIra));
 }
 
 void GfBdatChrEnArrange::bdatRefresh() {

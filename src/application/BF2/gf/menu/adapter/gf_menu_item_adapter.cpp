@@ -228,7 +228,7 @@ bool GfMenuItemAdapter::update_GetAreaText(const MenuItemInfo& item) {
     if (m_item.m_id == 0 || m_item.m_type == 0) {
         return false;
     }
-    unsigned char* msg = GfDataBdat::getFP(0x1B4);
+    unsigned char* msg = GfDataBdat::getFP(BDAT_fld_mapinfo);
     unsigned short zone;
     switch (item.m_type) {
     case 1: {
@@ -236,7 +236,7 @@ bool GfMenuItemAdapter::update_GetAreaText(const MenuItemInfo& item) {
         if (GfMenuObjUtil::isValidExpansion(3)) {
             column = m_subIndex == 0 ? "IraZone" : "IraZone2";
         }
-        zone = Bdat::getVal(GfDataBdat::getFP(0x95), column, item.m_id);
+        zone = Bdat::getVal(GfDataBdat::getFP(BDAT_ITM_PcWpnChip), column, item.m_id);
         break;
     }
     case 2: {
@@ -244,26 +244,26 @@ bool GfMenuItemAdapter::update_GetAreaText(const MenuItemInfo& item) {
         if (GfMenuObjUtil::isValidExpansion(3)) {
             column = m_subIndex == 0 ? "IraZone" : "IraZone2";
         }
-        zone = Bdat::getVal(GfDataBdat::getFP(0x97), column, item.m_id);
+        zone = Bdat::getVal(GfDataBdat::getFP(BDAT_ITM_PcEquip), column, item.m_id);
         break;
     }
     case 7:
         if (m_subIndex != 0) {
             return false;
         }
-        zone = Bdat::getVal(GfDataBdat::getFP(0x93), "Zone", item.m_id);
+        zone = Bdat::getVal(GfDataBdat::getFP(BDAT_ITM_CollectionList), "Zone", item.m_id);
         break;
     case 8:
         if (m_subIndex != 0) {
             return false;
         }
-        zone = Bdat::getVal(GfDataBdat::getFP(0x94), "Zone", item.m_id);
+        zone = Bdat::getVal(GfDataBdat::getFP(BDAT_ITM_TresureList), "Zone", item.m_id);
         break;
     case 10:
         if (m_subIndex != 0) {
             return false;
         }
-        zone = Bdat::getVal(GfDataBdat::getFP(0xA3), "Zone", item.m_id);
+        zone = Bdat::getVal(GfDataBdat::getFP(BDAT_ITM_FavoriteList), "Zone", item.m_id);
         break;
     default:
         return false;
@@ -271,7 +271,7 @@ bool GfMenuItemAdapter::update_GetAreaText(const MenuItemInfo& item) {
     if (zone == 0) {
         return false;
     }
-    unsigned short name = Bdat::getVal(GfDataBdat::getFP(0x5D), "nameID", zone);
+    unsigned short name = Bdat::getVal(GfDataBdat::getFP(BDAT_FLD_maplist), "nameID", zone);
     {
         ui::UIStr text(msg, name);
         if (text.c_str() == nullptr || *text.c_str() == '\0') {
@@ -288,7 +288,7 @@ bool GfMenuItemAdapter::update_SubCategoryText(const MenuItemInfo& item) {
         GfItemUtil::getProperty(property, item.m_id, 0);
         if (property.m_favoriteKey >= 12) {
             unsigned int row = property.m_favoriteKey - 11;
-            ui::UIStr text(GfDataBdat::getFP(0x12F), row);
+            ui::UIStr text(GfDataBdat::getFP(BDAT_menu_favorite_category), row);
             setText(text);
             return true;
         }
@@ -320,9 +320,9 @@ bool GfMenuItemAdapter::update_EffectText(const MenuItemInfo& item) {
     if (type == 0) {
         return false;
     }
-    unsigned char* buffBdat = GfDataBdat::getFP(0x39);
-    unsigned char* nameBdat = GfDataBdat::getFP(0x38);
-    unsigned char* msg = GfDataBdat::getFP(0x1A0);
+    unsigned char* buffBdat = GfDataBdat::getFP(BDAT_BTL_PouchBuffSet);
+    unsigned char* nameBdat = GfDataBdat::getFP(BDAT_BTL_PouchBuff);
+    unsigned char* msg = GfDataBdat::getFP(BDAT_btl_pouchbuff_ms);
     mm::mtl::FixStr<32> column;
     column.format("PBuff%d", m_subIndex + 1);
     unsigned char buff = Bdat::getVal(buffBdat, column.m_str, type);
@@ -424,7 +424,7 @@ bool GfMenuItemAdapter::update_roleText(const MenuItemInfo& item) {
     if (role == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x115), role);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_role_name_ms), role);
     setText(text);
     return true;
 }

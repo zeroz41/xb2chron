@@ -66,7 +66,7 @@ bool GfMenuBtlchAdapter::update_TextTitle(unsigned int id) {
     if (!GfGameManager::getBattleArenaMenuInfo(record, id, static_cast<GFDIFF>(GfMenuReference::getReferenceBtlchDifficulty()))) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x1A1), record.m_valueE);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_btl_chbtl_ms), record.m_valueE);
     setText(text);
     return true;
 }
@@ -96,7 +96,7 @@ bool GfMenuBtlchAdapter::update_TextSummary(unsigned int id) {
     if (!GfGameManager::getBattleArenaMenuInfo(record, id, static_cast<GFDIFF>(GfMenuReference::getReferenceBtlchDifficulty()))) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x1A1), record.m_value10);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_btl_chbtl_ms), record.m_value10);
     setText(text);
     return true;
 }
@@ -116,7 +116,7 @@ bool GfMenuBtlchAdapter::update_TextNotAvailable(unsigned int id) {
     } else {
         message = text14.m_message;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x1A1), message);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_btl_chbtl_ms), message);
     setText(text);
     return true;
 }

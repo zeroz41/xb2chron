@@ -72,8 +72,8 @@ const char* GfMenuTagEnhance::convBegin(const TagParams& params, unsigned short 
     static mm::mtl::FixStr<256> s_text;
     s_text = "****";
     int lang = fw::LangUtil::getLangType();
-    unsigned char* fp = GfDataBdat::getFP(44);
-    unsigned char* effectFp = GfDataBdat::getFP(45);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_Enhance);
+    unsigned char* effectFp = GfDataBdat::getFP(BDAT_BTL_EnhanceEff);
     if (id != 0) {
         switch (kind) {
         case 0: {

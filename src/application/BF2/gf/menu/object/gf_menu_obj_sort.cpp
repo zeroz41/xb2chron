@@ -58,7 +58,7 @@ void GfMenuObjSort::initialize() {
         ui::UIObjectAcc base(main.m_handle, "IMG_base");
         GfMenuObjUtil::createFitPlugin(base.m_handle, list.m_handle, 16, 16, GfMenuObjUtil::FitOption());
     }
-    unsigned char* bdat = GfDataBdat::getFP(0x16D);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_SortTable);
     if (bdat != nullptr) {
         mm::mtl::FixStr<32> name;
         s_sortTypeCount = 0;
@@ -130,11 +130,11 @@ void GfMenuObjSort::setSortLabelText(unsigned short sortId, unsigned int handle)
             text.setupMstxt(bdat, id);
         }
     } else {
-        if (!GfMenuBdat::isValidBdatID(GfDataBdat::getFP(0x14E), sortId)) {
+        if (!GfMenuBdat::isValidBdatID(GfDataBdat::getFP(BDAT_MNU_Msg_ItemSort), sortId)) {
             return;
         }
-        unsigned short msg = GfMenuObjUtil::getMsgIDFromList(0x14E, sortId);
-        text.setupMstxt(GfDataBdat::getFP(0x11E), msg);
+        unsigned short msg = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ItemSort, sortId);
+        text.setupMstxt(GfDataBdat::getFP(BDAT_menu_sort_category), msg);
     }
     acc.setText(text);
 }
@@ -243,7 +243,7 @@ void GfMenuObjSort::MainListener::reciveEvent(const ui::EventData& event, unsign
         ui::UIObjectAcc caller(callerHandle);
         m_owner->m_idList->clear();
         {
-            unsigned char* bdat = GfDataBdat::getFP(0x16D);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_SortTable);
             mm::mtl::FixStr<32> name;
             for (unsigned int i = 0; i < s_sortTypeCount; i++) {
                 name.format("sort_type%d", i + 1);
@@ -257,7 +257,7 @@ void GfMenuObjSort::MainListener::reciveEvent(const ui::EventData& event, unsign
                 int listed = 0;
                 int enhance = getEnhanceColumn(type);
                 if (enhance != 0) {
-                    unsigned char* table = GfDataBdat::getFP(0x16E);
+                    unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortEnhance);
                     name.format("enhance%d", enhance);
                     if (Bdat::getMember(table, name.m_str) != nullptr) {
                         for (int j = 0; j < Bdat::getIdCount(table); j++) {
@@ -270,7 +270,7 @@ void GfMenuObjSort::MainListener::reciveEvent(const ui::EventData& event, unsign
                     listed = 1;
                 }
                 if (type == 0x15) {
-                    unsigned char* table = GfDataBdat::getFP(0x16F);
+                    unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortBuff);
                     name.format("buff%d", 1);
                     if (Bdat::getMember(table, name.m_str) != nullptr) {
                         for (int j = 0; j < Bdat::getIdCount(table); j++) {
@@ -283,7 +283,7 @@ void GfMenuObjSort::MainListener::reciveEvent(const ui::EventData& event, unsign
                     listed = 1;
                 }
                 if (type == 0x14) {
-                    unsigned char* table = GfDataBdat::getFP(0x170);
+                    unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortRole);
                     name.format("role%d", 1);
                     if (Bdat::getMember(table, name.m_str) != nullptr) {
                         for (int j = 0; j < Bdat::getIdCount(table); j++) {
@@ -296,7 +296,7 @@ void GfMenuObjSort::MainListener::reciveEvent(const ui::EventData& event, unsign
                     listed = 1;
                 }
                 if (type == 0x18) {
-                    unsigned char* table = GfDataBdat::getFP(0x171);
+                    unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortFieldSkill);
                     name.format("fs%d", 1);
                     if (Bdat::getMember(table, name.m_str) != nullptr) {
                         for (int j = 0; j < Bdat::getIdCount(table); j++) {
@@ -383,7 +383,7 @@ void GfMenuObjSort::open(unsigned int handle, unsigned int caller, unsigned shor
 }
 
 unsigned short GfMenuObjSort::getSortID(unsigned short menu, unsigned short index) {
-    unsigned char* bdat = GfDataBdat::getFP(0x16D);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_SortTable);
     unsigned int count = 0;
     mm::mtl::FixStr<32> name;
     for (unsigned int i = 0; i < s_sortTypeCount; i++) {
@@ -398,7 +398,7 @@ unsigned short GfMenuObjSort::getSortID(unsigned short menu, unsigned short inde
         bool listed = false;
         int enhance = getEnhanceColumn(type);
         if (enhance != 0) {
-            unsigned char* table = GfDataBdat::getFP(0x16E);
+            unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortEnhance);
             mm::mtl::FixStr<32> column;
             column.format("enhance%d", enhance);
             if (Bdat::getMember(table, column.m_str) != nullptr) {
@@ -414,7 +414,7 @@ unsigned short GfMenuObjSort::getSortID(unsigned short menu, unsigned short inde
             }
         }
         if (type == 0x15) {
-            unsigned char* table = GfDataBdat::getFP(0x16F);
+            unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortBuff);
             name.format("buff%d", 1);
             if (Bdat::getMember(table, name.m_str) != nullptr) {
                 for (int j = 0; j < Bdat::getIdCount(table); j++) {
@@ -430,7 +430,7 @@ unsigned short GfMenuObjSort::getSortID(unsigned short menu, unsigned short inde
             listed = true;
         }
         if (type == 0x14) {
-            unsigned char* table = GfDataBdat::getFP(0x170);
+            unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortRole);
             name.format("role%d", 1);
             if (Bdat::getMember(table, name.m_str) != nullptr) {
                 for (int j = 0; j < Bdat::getIdCount(table); j++) {
@@ -446,7 +446,7 @@ unsigned short GfMenuObjSort::getSortID(unsigned short menu, unsigned short inde
             listed = true;
         }
         if (type == 0x18) {
-            unsigned char* table = GfDataBdat::getFP(0x171);
+            unsigned char* table = GfDataBdat::getFP(BDAT_MNU_SortFieldSkill);
             name.format("fs%d", 1);
             if (Bdat::getMember(table, name.m_str) != nullptr) {
                 for (int j = 0; j < Bdat::getIdCount(table); j++) {

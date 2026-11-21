@@ -171,8 +171,8 @@ void GfBdatBgm::destroyFP() {
 
 void GfBdatBgm::createFP() {
 #line 84
-    m_fpBgmList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xB0));
-    m_fpBgmCondition = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0xB1));
+    m_fpBgmList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_BgmList));
+    m_fpBgmCondition = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_BgmCondition));
 }
 
 void GfBdatBgm::bdatRefresh() {

@@ -401,8 +401,8 @@ bool GfFobjDropitem::applyGetItem(GF_OBJ_HANDLE* item, GF_OBJ_HANDLE* getter) {
 GF_OBJ_HANDLE* GfFobjDropitem::emitDropitem(unsigned char paramId, int itemId, float value) {
     unsigned char* fp = GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr;
     GfFobjManager::getDropitemParams();
-    const unsigned int bdats[] = {0x93, 0x94, 0x95, 0x97, 0x98, 0x9B, 0x9C, 0xA0, 0xA1, 0xA2, 0x9A, 0x9D};
-    unsigned int itemBdat = 0x1E1;
+    const unsigned int bdats[] = {BDAT_ITM_CollectionList, BDAT_ITM_TresureList, BDAT_ITM_PcWpnChip, BDAT_ITM_PcEquip, BDAT_ITM_Orb, BDAT_BTL_HealPot, BDAT_ITM_PreciousList, BDAT_ITM_CrystalList, BDAT_ITM_SalvageList, BDAT_ITM_BoosterList, BDAT_ITM_OrbEquip, BDAT_ITM_PreciousListIra};
+    unsigned int itemBdat = BDAT_COUNT;
     const unsigned int* bdatIt = bdats;
     for (unsigned long i = 0; i < sizeof(bdats) / sizeof(bdats[0]); i++) {
         unsigned int bdat = *bdatIt++;
@@ -461,7 +461,7 @@ GF_OBJ_HANDLE* GfFobjDropitem::emitDropgold(unsigned char paramId, unsigned int 
     GfInitParamFobj param;
     param.m_isDropItem = true;
     param.pad_90 = 2;
-    unsigned char* settings = GfDataBdat::getFP(0x7B);
+    unsigned char* settings = GfDataBdat::getFP(BDAT_FLD_wildcardData);
     unsigned int limit10 = getValFloat(settings, 0, 8);
     unsigned int limit11 = getValFloat(settings, 0, 9);
     unsigned int limit12 = getValFloat(settings, 0, 10);
@@ -487,7 +487,7 @@ GF_OBJ_HANDLE* GfFobjDropitem::emitDropgold(unsigned char paramId, unsigned int 
 }
 
 int GfFobjDropitem::getResBdatIdFromItemId(int itemId) {
-    const unsigned int bdats[] = {0x93, 0x94, 0x95, 0x97, 0x98, 0x9B, 0x9C, 0xA0, 0xA1, 0xA2, 0x9A, 0x9D};
+    const unsigned int bdats[] = {BDAT_ITM_CollectionList, BDAT_ITM_TresureList, BDAT_ITM_PcWpnChip, BDAT_ITM_PcEquip, BDAT_ITM_Orb, BDAT_BTL_HealPot, BDAT_ITM_PreciousList, BDAT_ITM_CrystalList, BDAT_ITM_SalvageList, BDAT_ITM_BoosterList, BDAT_ITM_OrbEquip, BDAT_ITM_PreciousListIra};
     int resId = -1;
     for (unsigned long i = 0; i < sizeof(bdats) / sizeof(bdats[0]); i++) {
         unsigned int bdat = bdats[i];

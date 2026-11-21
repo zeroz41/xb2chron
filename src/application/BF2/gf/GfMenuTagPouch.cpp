@@ -59,7 +59,7 @@ const char* GfMenuTagPouch::getTagName() {
 const char* GfMenuTagPouch::convBegin(const TagParams& params, unsigned short id) {
     int row = (id >> 2) & 0x3FFF;
     int slot = id & 3;
-    unsigned char* fp = GfDataBdat::getFP(57);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_PouchBuffSet);
     mm::mtl::FixStr<32> column;
     column.format("PBuffParam%d", slot + 1);
     float value = bdatFloat(fp, column.m_str, row);

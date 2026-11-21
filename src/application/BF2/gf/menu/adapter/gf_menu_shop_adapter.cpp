@@ -54,7 +54,7 @@ GfMenuShopAdapter* GfMenuShopAdapter::create(unsigned int handle, unsigned int t
 }
 
 bool GfMenuShopAdapter::update_Name(unsigned int shopId) {
-    unsigned char* shop = GfDataBdat::getFP(0xED);
+    unsigned char* shop = GfDataBdat::getFP(BDAT_MNU_ShopList);
     if (shop == nullptr) {
         return false;
     }
@@ -62,13 +62,13 @@ bool GfMenuShopAdapter::update_Name(unsigned int shopId) {
     if (name == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x1BE), name);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_fld_shopname), name);
     setText(text);
     return true;
 }
 
 bool GfMenuShopAdapter::update_CategoryName(unsigned int shopId) {
-    unsigned char* shop = GfDataBdat::getFP(0xED);
+    unsigned char* shop = GfDataBdat::getFP(BDAT_MNU_ShopList);
     if (shop == nullptr) {
         return false;
     }
@@ -76,7 +76,7 @@ bool GfMenuShopAdapter::update_CategoryName(unsigned int shopId) {
     if (icon == 0) {
         return false;
     }
-    unsigned char* category = GfDataBdat::getFP(0xF3);
+    unsigned char* category = GfDataBdat::getFP(BDAT_MNU_ShopCategoryName);
     if (category == nullptr) {
         return false;
     }
@@ -91,13 +91,13 @@ bool GfMenuShopAdapter::update_CategoryName(unsigned int shopId) {
     if (name == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x11C), name);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_shop_category), name);
     setText(text);
     return true;
 }
 
 bool GfMenuShopAdapter::update_Icon(unsigned int shopId) {
-    unsigned char* shop = GfDataBdat::getFP(0xED);
+    unsigned char* shop = GfDataBdat::getFP(BDAT_MNU_ShopList);
     if (shop == nullptr) {
         return false;
     }
@@ -123,7 +123,7 @@ bool GfMenuShopAdapter::update_Icon(unsigned int shopId) {
 }
 
 bool GfMenuShopAdapter::update_CategoryIcon(unsigned int shopId) {
-    unsigned char* shop = GfDataBdat::getFP(0xED);
+    unsigned char* shop = GfDataBdat::getFP(BDAT_MNU_ShopList);
     if (shop == nullptr) {
         return false;
     }
@@ -143,7 +143,7 @@ bool GfMenuShopAdapter::update_CategoryIcon(unsigned int shopId) {
     } else if (shopType == 3) {
         return false;
     } else if (shopType == 1) {
-        unsigned char* quest = GfDataBdat::getFP(0xF0);
+        unsigned char* quest = GfDataBdat::getFP(BDAT_MNU_ShopChange);
         if (quest == nullptr) {
             return false;
         }
@@ -169,11 +169,11 @@ bool GfMenuShopAdapter::update_CategoryIcon(unsigned int shopId) {
 }
 
 bool GfMenuShopAdapter::update_Owner(unsigned int shopId) {
-    unsigned char* shop = GfDataBdat::getFP(0xED);
+    unsigned char* shop = GfDataBdat::getFP(BDAT_MNU_ShopList);
     if (shop == nullptr) {
         return false;
     }
-    unsigned char* table = GfDataBdat::getFP(0xEE);
+    unsigned char* table = GfDataBdat::getFP(BDAT_MNU_ShopNormal);
     if (table == nullptr) {
         return false;
     }
@@ -230,7 +230,7 @@ void GfMenuShopAdapter::update(const fw::UpdateInfo& info) {
     }
     if (m_update.isValid() && (m_flags & 3) != 0) {
         unsigned char* shop;
-        if (m_shopId != 0 && (shop = GfDataBdat::getFP(0xED)) != nullptr && GfMenuBdat::isValidBdatID(shop, m_shopId)) {
+        if (m_shopId != 0 && (shop = GfDataBdat::getFP(BDAT_MNU_ShopList)) != nullptr && GfMenuBdat::isValidBdatID(shop, m_shopId)) {
             setDisp(m_update(m_shopId));
         } else {
             setDisp(false);

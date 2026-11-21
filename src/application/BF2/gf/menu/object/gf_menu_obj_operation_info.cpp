@@ -81,7 +81,7 @@ bool GfMenuObjOperationInfo::setupIconTable(mm::mtl::FixedVector<DupItem, 16>& i
         items[index].m_key = key;
         items[index].m_text = text;
         const char* column = order2 == 0 ? "order" : "order2";
-        unsigned char* fp = GfDataBdat::getFP(0x186);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_KeyOrder);
         unsigned short order = 0;
         for (int id = Bdat::getIdTop(fp); id <= Bdat::getIdEnd(fp); id++) {
             if (static_cast<unsigned short>(Bdat::getVal(fp, "key", id)) == key) {

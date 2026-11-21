@@ -55,8 +55,8 @@ bool GfMenuHanaPartsAdapter::update_partsText() {
     if (m_parts.m_partsId == 0) {
         return false;
     }
-    unsigned char* message = GfDataBdat::getFP(0xF5);
-    unsigned short name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x17C), "name", m_parts.m_partsId);
+    unsigned char* message = GfDataBdat::getFP(BDAT_menu_ms);
+    unsigned short name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_HanaSet), "name", m_parts.m_partsId);
     if (name == 0) {
         return false;
     }
@@ -69,7 +69,7 @@ bool GfMenuHanaPartsAdapter::update_partsIcon() {
     if (m_parts.m_partsId == 0) {
         return false;
     }
-    unsigned short icon = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x17C), "icon", m_parts.m_partsId);
+    unsigned short icon = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_HanaSet), "icon", m_parts.m_partsId);
     if (icon == 0) {
         return false;
     }

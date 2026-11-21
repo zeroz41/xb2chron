@@ -168,7 +168,7 @@ void GfAutoTalk::createMenuObj() {
     param.m_object = static_cast<gmk::GmkMob*>(m_gmkAcc.m_gmk)->getGobInst(0);
     int id = mm::mtl::rttiCast<GfObjSetupMob>(GfObjManager::getObjInfo(param.m_object)->m_setup)->m_bdatId;
     if (id > 0) {
-        GfMenuBdat::getMenuOffset(Bdat::getValCheckU16(GfDataBdat::getFP(0xaa), "OffsetID", id), param.m_offset);
+        GfMenuBdat::getMenuOffset(Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_RSC_MobList), "OffsetID", id), param.m_offset);
     } else {
         param.m_offset.m_bone = nullptr;
         param.m_offset.m_offset = mm::Vec3::zero;

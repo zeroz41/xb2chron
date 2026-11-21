@@ -12,7 +12,7 @@ void LocatorBat_EnemyID::create(QuestID questId, unsigned short enemyId) {
     m_questId = questId;
     m_enemyId = enemyId;
     // CHR_EnArrange (0x8B): the enemy's zone, 0 when it has none
-    unsigned char zoneId = Bdat::getValCheck(GfDataBdat::getFP(0x8B), "ZoneID", m_enemyId, 1);
+    unsigned char zoneId = Bdat::getValCheck(GfDataBdat::getFP(BDAT_CHR_EnArrange), "ZoneID", m_enemyId, 1);
     if (!zoneId) {
         dispose();
         return;

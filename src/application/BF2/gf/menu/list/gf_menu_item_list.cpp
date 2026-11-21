@@ -865,7 +865,7 @@ bool GfMenuItemList::sortGetAreaAscending(const MenuItemInfo& a, const MenuItemI
     unsigned int areaA;
     unsigned int areaB;
     if (a.m_type == 8) {
-        unsigned char* fp = GfDataBdat::getFP(0x94);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_ITM_TresureList);
         areaA = (unsigned short)Bdat::getVal(fp, "Zone", a.m_id);
         areaB = (unsigned short)Bdat::getVal(fp, "Zone", b.m_id);
     } else {
@@ -882,7 +882,7 @@ bool GfMenuItemList::sortGetAreaDescending(const MenuItemInfo& a, const MenuItem
     unsigned int areaA;
     unsigned int areaB;
     if (a.m_type == 8) {
-        unsigned char* fp = GfDataBdat::getFP(0x94);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_ITM_TresureList);
         areaA = (unsigned short)Bdat::getVal(fp, "Zone", a.m_id);
         areaB = (unsigned short)Bdat::getVal(fp, "Zone", b.m_id);
     } else {

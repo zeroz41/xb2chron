@@ -61,7 +61,7 @@ void EffectObject::SetArtsData(const ARTS_SLOT_DATA& slot, int artsKind, unsigne
 void EffectObject::SetBulletData(int bulletId, int param) {
     m_bulletId = bulletId;
     m_bulletParam = param;
-    m_addAtkNum = Bdat::getValCheckU8(gf::GfDataBdat::getFP(18), "AddAtkNum", bulletId);
+    m_addAtkNum = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bullet), "AddAtkNum", bulletId);
     if (m_hitKind == HIT_KIND_ONE_SHOT) {
         m_oneShotHit.m_noAddAttack = m_addAtkNum == 0;
     }
@@ -143,7 +143,7 @@ void EffectObject::StartNextAttack() {
     param.m_endFlags = 0;
     param.m_type = EffectMoveComponent::MOVE_TYPE_NORMAL;
     param.m_dir = dir;
-    unsigned char* fp = gf::GfDataBdat::getFP(18);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Bullet);
     int id = m_bulletId;
     float first = Bdat::getValCheckU16(fp, "SpdFirst", id) * 0.01f;
     param.m_speed = first;
@@ -198,7 +198,7 @@ void EffectObject::StartAdditionalAttack() {
     EffectMoveComponent::MOVE_PARAM param;
     param.m_type = EffectMoveComponent::MOVE_TYPE_PARABOLA;
     param.m_dir = launch;
-    float frames = __builtin_fmaxf(Bdat::getValCheckU8(gf::GfDataBdat::getFP(18), "AddAtkDelay", m_bulletId), 1.0f);
+    float frames = __builtin_fmaxf(Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bullet), "AddAtkDelay", m_bulletId), 1.0f);
     float cosine = sqrtf(1.0f - launch.y * launch.y);
     float speed = Misc::CalcLengthXZ(m_pos, target) / frames / cosine;
     param.m_accel = 0.0f;

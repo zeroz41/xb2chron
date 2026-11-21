@@ -285,7 +285,7 @@ void DataManager::FluctuatePartyGauge(int id, int groupIndex) {
     float value;
     bool flag;
     if (id < 10000) {
-        value = static_cast<short>(Bdat::getValCheck(gf::GfDataBdat::getFP(0x37), "Param", id, 5));
+        value = static_cast<short>(Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_PartyGauge), "Param", id, 5));
         if (id == 5) {
             float rate = gf::GfGameManager::getOwnerBonus().m_values[12] * 0.01f;
             if (rate < 0.0f) {
@@ -340,7 +340,7 @@ void DataManager::SetElementalEffect(int effect, int chr) {
         return;
     }
     m_elementalEffectID = effect;
-    unsigned char* bdat = gf::GfDataBdat::getFP(0x24);
+    unsigned char* bdat = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalEffect);
     mm::mtl::FixedVector<unsigned char, 90> list;
     Utility::GetCharacterList(list, chara->m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x23);
     bool created = false;
@@ -358,7 +358,7 @@ void DataManager::SetElementalEffect(int effect, int chr) {
         gf::GfMenuObjDamageBuff::OpenParam param;
         param.m_type = 1;
         param.m_resist = false;
-        param.m_bdat = gf::GfDataBdat::getFP(0x199);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_elementaleffect_ms);
         param.m_nameId = name;
         param.m_pos = target->m_pos;
         param.m_pos.y += target->GetCharacterParameterConst(true)->pad_38;
@@ -841,7 +841,7 @@ bool DataManager::GetEnhanceData(int enhance, ENHANCE_EFFECT_DATA& data, bool al
     if (enhance < 0x106) {
         return false;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x2C);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Enhance);
     unsigned short effect = Bdat::getValCheckU16(fp, "EnhanceEffect", enhance);
     if (!(effect >= 1 && effect <= 0x10D)) {
         return false;
@@ -888,7 +888,7 @@ bool DataManager::GetEnhanceData(int enhance, ENHANCE_EFFECT_DATA& data, bool al
     } else {
         data.pad_8 = 999999.0f;
     }
-    unsigned char* effectFp = gf::GfDataBdat::getFP(0x2D);
+    unsigned char* effectFp = gf::GfDataBdat::getFP(gf::BDAT_BTL_EnhanceEff);
     data.pad_5 = Bdat::getValCheck(effectFp, "Name", effect, 2);
     data.pad_6_0 = Bdat::getValCheckU8(effectFp, "Direct", effect) == 0;
     data.pad_6_1 = Bdat::getFlagVal(effectFp, "Flag", effect, "UI") != 0;

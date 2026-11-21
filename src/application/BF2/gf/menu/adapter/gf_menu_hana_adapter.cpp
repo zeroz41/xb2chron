@@ -95,14 +95,14 @@ bool GfMenuHanaAdapter::update_roleText() {
     if (role == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x115), role);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_role_name_ms), role);
     setText(text);
     return true;
 }
 
 bool GfMenuHanaAdapter::update_atrText() {
     int attribute = GfDataHana::getAttribute(m_hanaId);
-    ui::UIStr text(GfDataBdat::getFP(0x114), attribute + 1);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_attr_ms), attribute + 1);
     setText(text);
     return true;
 }
@@ -124,7 +124,7 @@ bool GfMenuHanaAdapter::update_equipIcon() {
     if (m_partsId == 0) {
         return false;
     }
-    setNumber((unsigned short)Bdat::getVal(GfDataBdat::getFP(0x17C), "icon", m_partsId));
+    setNumber((unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_HanaSet), "icon", m_partsId));
     return true;
 }
 

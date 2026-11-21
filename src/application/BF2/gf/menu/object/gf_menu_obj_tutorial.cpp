@@ -36,7 +36,7 @@ void GfMenuObjTutorial::openText(unsigned int index, const TextParam& param) {
     if (GfMenuObjUtil::checkCCStart(s_context)) {
         ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x7A));
         if (acc.m_object != nullptr) {
-            unsigned short text = GfMenuObject::registString(ui::UIStr(GfDataBdat::getFP(0x12A), param.m_text));
+            unsigned short text = GfMenuObject::registString(ui::UIStr(GfDataBdat::getFP(BDAT_menu_tutorial), param.m_text));
             ui::EventData event;
             event.m_type = 0x101;
             event.m_paramShort[0] = index;

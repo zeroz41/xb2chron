@@ -305,7 +305,7 @@ void GfMenuObjCampMenu::refreshCraftInfo() {
         GfMenuReference::setReferenceShopID(info.m_shopId);
         if (info.m_summaryMsg != 0) {
             ui::UIObjectAcc text(main.m_handle, "TXT_craft_info");
-            text.setText(ui::UIStr(GfDataBdat::getFP(0x13C), info.m_summaryMsg));
+            text.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_camp_ms), info.m_summaryMsg));
         }
     }
 }
@@ -427,8 +427,8 @@ unsigned int GfMenuObjCampMenu::refreshShopInfo() {
         {
             ui::UIObjectAcc guide(shop.m_handle, "TXT_shop_header_guide");
             ui::UIObjectAcc guideSw(shop.m_handle, "TXT_shop_header_guide_sw");
-            guide.setText(ui::UIStr(GfDataBdat::getFP(0x13C), info.m_summaryMsg));
-            guideSw.setText(ui::UIStr(GfDataBdat::getFP(0x13C), info.m_summaryMsg));
+            guide.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_camp_ms), info.m_summaryMsg));
+            guideSw.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_camp_ms), info.m_summaryMsg));
         }
         GfMenuReference::setReferenceDriverID(0, driver);
         GfMenuReference::setReferenceShopID(info.m_shopId);
@@ -536,7 +536,7 @@ void GfMenuObjCampMenu::ChrChangeListener::reciveEvent(const ui::EventData& even
 }
 
 bool GfMenuObjCampMenu::getDriverShopInfo(unsigned int driver, ShopInfo& shop) {
-    unsigned char* fp = GfDataBdat::getFP(0x10E);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DriverInfo);
     if (fp != nullptr) {
         for (int i = 0; i < Bdat::getIdCount(fp); i++) {
             unsigned short id = Bdat::getIdTop(fp) + i;

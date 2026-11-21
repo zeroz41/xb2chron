@@ -160,12 +160,12 @@ void GfMenuObjTitle::initialize() {
             listener->release();
         }
         unsigned int rows = info.countChild("LAY_ang_info@%02d", 1);
-        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x16B : 0x16A);
+        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_Msg_ANGInfo2 : BDAT_MNU_Msg_ANGInfo);
         if (rows != 0 && fp != nullptr) {
             ui::UIListInfoBase::SetupParam param;
             param.m_pageRowSize = rows;
             m_msgList->setup(getAllocator(ALLOCATOR(0)), param);
-            m_msgList->setBdat(GfMenuObjUtil::isValidExpansion(3) ? 0x16B : 0x16A, 0x13A);
+            m_msgList->setBdat(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_Msg_ANGInfo2 : BDAT_MNU_Msg_ANGInfo, BDAT_menu_ang_info);
             unsigned int pages = Bdat::getIdCount(fp) / (rows + 1);
             m_number->setValue(0);
             m_numberMax->setValue(pages);
@@ -543,7 +543,7 @@ void GfMenuObjTitle::InfoListener::reciveEvent(const ui::EventData& event, unsig
 }
 
 void GfMenuObjTitle::updateInfoPage(unsigned int page) {
-    unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x16B : 0x16A);
+    unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_Msg_ANGInfo2 : BDAT_MNU_Msg_ANGInfo);
     if (fp == nullptr) {
         return;
     }
@@ -558,7 +558,7 @@ void GfMenuObjTitle::updateInfoPage(unsigned int page) {
             continue;
         }
         if (i == 0) {
-            ui::UIStr str(GfDataBdat::getFP(0x13A), msg);
+            ui::UIStr str(GfDataBdat::getFP(BDAT_menu_ang_info), msg);
             m_str.copy(str);
         } else {
             MsgID content;
@@ -699,8 +699,8 @@ void GfMenuObjTitle::AnnounceListener::reciveEvent(const ui::EventData& event, u
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
     case 1: {
-        unsigned char* fp = GfDataBdat::getFP(0x10C);
-        unsigned char* text = GfDataBdat::getFP(0x13B);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_AnnouncePageIra);
+        unsigned char* text = GfDataBdat::getFP(BDAT_menu_announce);
         unsigned short title = Bdat::getVal(fp, "title", 1);
         unsigned short summary = Bdat::getVal(fp, "summary", 1);
         ui::UIObjectAcc(acc.m_handle, "TXT_page_index").setText(ui::UIStr(text, title));

@@ -413,8 +413,8 @@ void GfMenuObjSaveLoad2::refreshSave(ui::UIObjectAcc& acc, unsigned int refresh)
         if (info.m_scenario == 9038) {
             mapId = 20;
         }
-        unsigned int nameId = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x5D), "nameID", mapId);
-        unsigned char* texts = GfDataBdat::getFP(0x1B4);
+        unsigned int nameId = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_FLD_maplist), "nameID", mapId);
+        unsigned char* texts = GfDataBdat::getFP(BDAT_fld_mapinfo);
         m_areaPlugin->setText(ui::UIStr(texts, nameId));
     }
     unsigned int count = 0;

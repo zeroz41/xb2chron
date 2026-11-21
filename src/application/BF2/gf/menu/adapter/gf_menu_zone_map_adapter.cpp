@@ -50,23 +50,23 @@ GfMenuZoneMapAdapter* GfMenuZoneMapAdapter::create(unsigned int handle, unsigned
 bool GfMenuZoneMapAdapter::update_ZoneMapName() {
     unsigned char* table;
     if (m_groupMode) {
-        table = GfDataBdat::getFP(0x17B);
+        table = GfDataBdat::getFP(BDAT_MNU_MapGroup);
     } else {
-        table = GfDataBdat::getFP(0x17A);
+        table = GfDataBdat::getFP(BDAT_MNU_MapInfo);
     }
     unsigned int name = (unsigned short)Bdat::getVal(table, "disp_name", m_mapId);
-    ui::UIStr text(GfDataBdat::getFP(0x12E), name);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_mnu_map_level_name_ms), name);
     setText(text);
     return true;
 }
 
 bool GfMenuZoneMapAdapter::update_ZonePointName() {
-    unsigned char* message = GfDataBdat::getFP(0x1B3);
+    unsigned char* message = GfDataBdat::getFP(BDAT_fld_landmark);
     if (GfMenuObjWorldMap::isOpenLandmark(m_mapId)) {
         ui::UIStr text(message, m_param);
         setText(text);
     } else {
-        ui::UIStr text(GfDataBdat::getFP(0xF5), 0x67C);
+        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), 0x67C);
         setText(text);
     }
     return true;

@@ -2,6 +2,7 @@
 #define CLASSES_GF_GFDATABDAT_H
 
 #include "classes/gf/IDataBdat.h"
+#include "gf/GfBdatId.h"
 #include "classes/gf/IGfEvent.h"
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "mm/mtl/FixedVector.h"
@@ -12,8 +13,8 @@ namespace gf { enum RELOAD_BDAT : int; }
 
 namespace gf {
 namespace _gfbdat {
-// the BDAT tables' names, by the id getFP takes
-extern const char* s_aszGfBdatName[481];
+// the BDAT tables' names, by the id getFP takes (BdatId)
+extern const char* s_aszGfBdatName[BDAT_COUNT];
 }  // namespace _gfbdat
 
 // table 0x7100B4D7B8 (1.0.0's _ZTVN2gf10GfDataBdatE): the BDAT tables, each loaded table by its id, and the table
@@ -38,7 +39,7 @@ public:
 
     // the loaded tables by id (setupBdatInfo looks each name up), how many times they were looked up, whether
     // initialize ran, and the table classes it built (the names are not the original's)
-    unsigned char* m_fp[481];
+    unsigned char* m_fp[BDAT_COUNT];
     unsigned int m_reloadCount;
     bool m_initialized;
     mm::mtl::FixedVector<IDataBdat*, 128> m_bdats;

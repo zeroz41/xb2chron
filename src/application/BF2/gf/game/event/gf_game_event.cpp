@@ -668,7 +668,7 @@ GfEvtModelBlade* GfGameEvent::createBlade(GfInitParamBlade& param) {
 
 
 GfEvtModelNpc* GfGameEvent::createNpc(GfInitParamNpc& param) {
-    unsigned char* fp = GfDataBdat::getFP(0xA8);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_NpcList);
     if (param.pad_18 == nullptr) {
         param.pad_18 = &fp;
     }
@@ -677,7 +677,7 @@ GfEvtModelNpc* GfGameEvent::createNpc(GfInitParamNpc& param) {
 
 
 GfEvtModelEnemy* GfGameEvent::createEnemy(GfInitParamEnemy& param) {
-    unsigned char* fp = GfDataBdat::getFP(0xA5);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
     if (param.pad_18 == nullptr) {
         param.pad_18 = &fp;
     }

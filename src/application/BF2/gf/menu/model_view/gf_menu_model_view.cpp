@@ -223,7 +223,7 @@ void GfMenuModelView::addMapObjObject(unsigned int index) {
 }
 
 unsigned int GfMenuModelView::getMapObjID(unsigned int index) {
-    unsigned char* bdat = GfDataBdat::getFP(0xFC);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_ModelView);
     GfMenuBdat::isValidBdatID(bdat, m_bdatId);
     mm::mtl::FixStr<16> column;
     column.format("obj_model%02d", index);

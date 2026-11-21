@@ -125,7 +125,7 @@ void GfMenuObjActionWindow::openBattle(const OpenParam& param) {
     unsigned int handle = GfMenuObject::getAttachedObject(11);
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         if (!ui::UIObjectAcc(handle).isTerm()) {
-            unsigned short str = GfMenuObject::registString(ui::UIStr(GfDataBdat::getFP(0x1AB), 5));
+            unsigned short str = GfMenuObject::registString(ui::UIStr(GfDataBdat::getFP(BDAT_fld_actionwindow), 5));
             ui::EventData event;
             event.m_type = 0x100;
             event.m_param0 = str;

@@ -502,7 +502,7 @@ GF_OBJ_HANDLE* GfObjFactory::createMapLodAnim() {
 }
 
 GF_OBJ_HANDLE* GfObjFactory::createGmkMapObj(const CBdatWrapper& bdat, int row) {
-    unsigned char* fp = GfDataBdat::getFP(0xAB);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_MapObjList);
     unsigned short rscId = Bdat::getValCheck(bdat.m_fp, "RSC_ID", row, 2);
     GfInitParamGimmick param;
     param.m_objId = rscId;
@@ -541,7 +541,7 @@ GF_OBJ_HANDLE* GfObjFactory::createMapObj(const GfInitParamGimmick& param) {
 }
 
 GF_OBJ_HANDLE* GfObjFactory::createGmkTbox(const CBdatWrapper& bdat, int row) {
-    unsigned char* fp = GfDataBdat::getFP(0xAC);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_TboxList);
     unsigned short rscId = Bdat::getValCheck(bdat.m_fp, "RSC_ID", row, 2);
     GfInitParamGimmick param;
     param.m_objId = rscId;
@@ -551,7 +551,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkTbox(const CBdatWrapper& bdat, int row) {
 }
 
 GF_OBJ_HANDLE* GfObjFactory::createGmkTboxBattleChallenge(const CBdatWrapper&, int, int id) {
-    unsigned char* fp = GfDataBdat::getFP(0xAC);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_TboxList);
     GfInitParamGimmick param;
     param.m_objId = id;
     param.pad_18 = &fp;
@@ -604,7 +604,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkNpc(const CBdatWrapper& bdat, int row) {
 
 GF_OBJ_HANDLE* GfObjFactory::createGmkMob(int id, unsigned short a, unsigned short b, unsigned short c,
                                           unsigned short d) {
-    unsigned char* fp = GfDataBdat::getFP(0xAA);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_MobList);
     GfInitParamMob param;
     param.m_objId = id;
     param.pad_18 = &fp;
@@ -634,8 +634,8 @@ GF_OBJ_HANDLE* GfObjFactory::createMobNull() {
 GF_OBJ_HANDLE* GfObjFactory::createGmkEnemy(int id, signed char a, unsigned short b, const mm::Vec3& pos,
                                             const mm::Vec3& rot, bool flag) {
     GfBdatChrEnArrange* arrange = GfBdatChrEnArrange::sys();
-    unsigned char* paramFp = GfDataBdat::getFP(0x8C);
-    unsigned char* fp = GfDataBdat::getFP(0xA5);
+    unsigned char* paramFp = GfDataBdat::getFP(BDAT_CHR_EnParam);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
     unsigned short paramId = arrange->getChrEnArrangeParamID(id);
     unsigned short rscId = Bdat::getValCheck(paramFp, "ResourceID", paramId, 2);
     unsigned int level = static_cast<unsigned short>(arrange->getChrEnArrangeLv(id)) + a;

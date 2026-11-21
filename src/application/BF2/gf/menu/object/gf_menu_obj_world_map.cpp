@@ -165,7 +165,7 @@ void GfMenuObjWorldMap::update() {
 }
 
 bool GfMenuObjWorldMap::isEnterMap(unsigned int mapId) {
-    unsigned char* fp = GfDataBdat::getFP(0x179);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_WorldMapCond);
     if (!GfMenuObjUtil::isValidExpansion(1) || !GfMenuObjUtil::isInChallengeBattleMap()) {
         int top = Bdat::getIdTop(fp);
         for (unsigned int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -258,7 +258,7 @@ void GfMenuObjWorldMap::setupMapList(GfMenuIDList* list) {
 bool GfMenuObjWorldMap::setupZoneList(GfMenuZoneMapList* list) {
     const char* mapName = GfDataMap::getMapResourceNameByMapID(GfMenuReference::getReferenceWorldMapID());
     list->clear();
-    unsigned char* fp = GfDataBdat::getFP(0x17B);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_MapGroup);
     int top = Bdat::getIdTop(fp);
     for (unsigned int i = 0; i < Bdat::getIdCount(fp); i++) {
         unsigned int row = top + i;
@@ -667,7 +667,7 @@ void GfMenuObjWorldMap::loadTex() {
 
 bool GfMenuObjWorldMap::isEnableJump(const MenuZoneMapInfo& info) {
     unsigned int mapId = GfMenuReference::getReferenceWorldMapID();
-    unsigned char* fp = GfDataBdat::getFP(0x5D);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_maplist);
     unsigned int allOff = static_cast<unsigned short>(Bdat::getVal(fp, "st_allOFF_cndID", mapId));
     unsigned short off = Bdat::getVal(fp, "st_OFF_cndID", mapId);
     if (allOff != 0 && GfGameCond::isGameCondWithMap(allOff, mapId)) {
@@ -727,7 +727,7 @@ void GfMenuObjWorldMap::IconFilterListener::reciveEvent(ui::EventData const& eve
                 ui::UIObjectAcc text(acc.m_handle, "TXT_icon_filter_index");
                 unsigned short msg =
                     GfMenuObjUtil::getMsgIDFromList(GfMenuObjUtil::isValidExpansion(3) ? 0x160 : 0x15F, index + 1);
-                ui::UIStr str(GfDataBdat::getFP(0xF5), msg);
+                ui::UIStr str(GfDataBdat::getFP(BDAT_menu_ms), msg);
                 text.setText(str);
             }
             bool on = (m_owner->m_iconFilter & (1 << index)) != 0;
@@ -785,8 +785,8 @@ void GfMenuObjWorldMap::IconFilterListener::reciveEvent(ui::EventData const& eve
 }
 
 bool GfMenuObjWorldMap::chkMapCond(unsigned int mapId, mm::Pnt<short>* pos) {
-    unsigned char* fp = GfDataBdat::getFP(0x179);
-    unsigned char* posFp = GfDataBdat::getFP(0x178);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_WorldMapCond);
+    unsigned char* posFp = GfDataBdat::getFP(BDAT_MNU_WorldMap);
     int top = Bdat::getIdTop(fp);
     for (unsigned int i = 0; i < Bdat::getIdCount(fp); i++) {
         int row = i + top;
@@ -827,7 +827,7 @@ bool GfMenuObjWorldMap::seqTexLoad() {
     ui::UIObjectAcc main(ui::UIObjectAcc(m_handle).searchChild("LAY_main"));
     GfDataMap::getMapResourceNameByMapID(GfMenuReference::getReferenceWorldMapID());
     unsigned int floor = getFloor();
-    unsigned char* fp = GfDataBdat::getFP(0x17A);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_MapInfo);
     const char* level = reinterpret_cast<const char*>(Bdat::getVal(fp, "level_name", floor));
     unsigned short cond = Bdat::getVal(fp, "condition", floor);
     if (cond != 0 && GfGameCond::isGameCond(cond)) {
@@ -965,7 +965,7 @@ void GfMenuObjWorldMap::getFloorAABB(unsigned int mapId, unsigned int floor, mm:
     int index = GfMenuMapInfo::getMapInfoIndex(GfDataMap::getMapResourceNameByMapID(mapId));
     if (index != -1) {
         GfMenuMapInfo::MapAreaInfo info;
-        const char* name = reinterpret_cast<const char*>(Bdat::getVal(GfDataBdat::getFP(0x17A), "level_name", floor));
+        const char* name = reinterpret_cast<const char*>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MapInfo), "level_name", floor));
         if (GfMenuMapInfo::getMapAreaFromName(index, name, info)) {
             mm::Vec3 min;
             min.x = info.m_minX;

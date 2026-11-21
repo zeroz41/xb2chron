@@ -1117,11 +1117,11 @@ void GfBdatChrDr::destroyFP() {
 
 void GfBdatChrDr::createFP() {
 #line 99
-    m_fpChrDr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x88));
+    m_fpChrDr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_Dr));
 #line 100
-    m_fpChrIr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x89));
+    m_fpChrIr = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_Ir));
 #line 101
-    m_fpIraParty = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x91));
+    m_fpIraParty = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_IRA_Party));
 }
 
 void GfBdatChrDr::bdatRefresh() {

@@ -58,7 +58,7 @@ GfMenuZoneAdapter* GfMenuZoneAdapter::create(unsigned int handle, unsigned int t
 }
 
 bool GfMenuZoneAdapter::update_ZoneName() {
-    ui::UIStr text(GfDataBdat::getFP(0x1AC), m_zoneId);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_fld_developmentname), m_zoneId);
     setText(text);
     return true;
 }
@@ -145,8 +145,8 @@ bool GfMenuZoneAdapter::update_ZoneNotice() {
         } while (it != missions.end());
         hasCategory3 = category3Count > 0;
     }
-    unsigned char* message = GfDataBdat::getFP(0xF5);
-    unsigned char* notice = GfDataBdat::getFP(0x13D);
+    unsigned char* message = GfDataBdat::getFP(BDAT_menu_ms);
+    unsigned char* notice = GfDataBdat::getFP(BDAT_MNU_Msg_Mercenaries);
     int row;
     if (m_teamId == 1) {
         if (hasCategory3) {

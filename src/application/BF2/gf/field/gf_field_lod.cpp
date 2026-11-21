@@ -48,7 +48,7 @@ void GfFieldLodEffect::createAsset(int bdatId) {
     if (pack == nullptr) {
         return;
     }
-    unsigned char* fp = GfDataBdat::getFP(0x72);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "effect_anime_normal", bdatId, 7));
     if (name != nullptr && *name != '\0') {
         if (void* asset = fw::EffectManager::get()->search(name, pack)) {
@@ -356,7 +356,7 @@ void GfFieldLod::BdatInfo::dirtyCache() {
 
 void GfFieldLod::BdatInfo::create(unsigned short bdatId) {
     m_bdatId = bdatId;
-    unsigned char* fp = GfDataBdat::getFP(0x72);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     m_lodId = Bdat::getValCheck(fp, "LODID", bdatId, 2);
     unsigned int fadeIn = Bdat::getValCheck(fp, "LOD_fadeIN_TIME", bdatId, 8);
     m_fadeInTime = *reinterpret_cast<float*>(&fadeIn);
@@ -409,7 +409,7 @@ GfFieldLod::GfFieldLod(const GfSetupParam& param)
 
 void GfFieldLod::initialize(const GfSetupParam& param) {
     memset(m_lodIds, 0xff, sizeof(m_lodIds));
-    unsigned char* fp = GfDataBdat::getFP(0x72);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     m_idTop = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     for (int i = 0; i < count; i++) {
@@ -477,7 +477,7 @@ void GfFieldLod::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
 }
 
 void GfFieldLod::validateBySaveData() {
-    unsigned char* fp = GfDataBdat::getFP(0x72);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     for (int i = 0; i < count; i++) {
@@ -581,7 +581,7 @@ unsigned int GfFieldLod::getLodSwitchId(int bdatId) const {
 }
 
 void GfFieldLod::validateByInitData() {
-    unsigned char* fp = GfDataBdat::getFP(0x72);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     for (int i = 0; i < count; i++) {
@@ -643,7 +643,7 @@ void GfFieldLod::update(const fw::UpdateInfo& info) {
 }
 
 bool GfFieldLod::isAnimReverseOfInit(int bdatId) {
-    return Bdat::getFlagVal(GfDataBdat::getFP(0x72), "flag", bdatId, "AnimReverse") != 0;
+    return Bdat::getFlagVal(GfDataBdat::getFP(BDAT_FLD_LODList), "flag", bdatId, "AnimReverse") != 0;
 }
 
 const mm::mtl::RTTI* GfFieldLodColiAnim::ColiUserData::getRTTI() const {

@@ -31,7 +31,7 @@ public:
     // not the original's): the row's "EnemyWaveID", its "MapID" as the map and the current map's gimmick set
     void create(QuestID questId, unsigned short row) {
         dispose();
-        unsigned char* fp = GfDataBdat::getFP(0xd1);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_QuestGimmick);
         m_questId = questId;
         m_enemyWaveId = Bdat::getValCheck(fp, "EnemyWaveID", row, 2);
         m_mapBdatId = static_cast<unsigned short>(Bdat::getValCheck(fp, "MapID", row, 2));

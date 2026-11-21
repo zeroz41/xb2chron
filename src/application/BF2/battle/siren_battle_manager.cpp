@@ -35,7 +35,7 @@ void SirenBattleManager::Create() {
 }
 
 void SirenBattleManager::Initialize() {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x3C);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SpBtl);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     ::mm::mtl::FixStr<32> column;
@@ -60,7 +60,7 @@ void SirenBattleManager::Initialize() {
         }
     }
     memset(m_cameraNames, 0, sizeof(m_cameraNames) + sizeof(m_positions));
-    fp = gf::GfDataBdat::getFP(0x3D);
+    fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SpBtlPos);
     top = Bdat::getIdTop(fp);
     count = Bdat::getIdCount(fp);
     for (int id = top; id < top + count; id++) {

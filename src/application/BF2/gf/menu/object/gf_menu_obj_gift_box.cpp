@@ -72,7 +72,7 @@ GfMenuObjGiftBox::~GfMenuObjGiftBox() {
 
 bool GfMenuObjGiftBox::hasGetableGift(bool flag) {
     if (!GfMenuObjUtil::isValidExpansion(3) && GfMenuManager::hasGift()) {
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         int number = GfMenuManager::getGiftNumber();
         if (!flag) {
             for (int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -93,7 +93,7 @@ bool GfMenuObjGiftBox::hasGetableGift(bool flag) {
                     continue;
                 }
                 if (number >= count &&
-                    GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "getflag", row))) == 0) {
+                    GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) == 0) {
                     return true;
                 }
             }
@@ -103,8 +103,8 @@ bool GfMenuObjGiftBox::hasGetableGift(bool flag) {
 }
 
 bool GfMenuObjGiftBox::canGetItem(unsigned int row, unsigned int arg) {
-    if (GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "getflag", row))) == 0 &&
-        GfGameCond::isGameCond(static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "condition", row)))) {
+    if (GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) == 0 &&
+        GfGameCond::isGameCond(static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "condition", row)))) {
         return !isGetItemFull(row, arg);
     }
     return false;
@@ -112,7 +112,7 @@ bool GfMenuObjGiftBox::canGetItem(unsigned int row, unsigned int arg) {
 
 bool GfMenuObjGiftBox::hasGetableFreeGift(bool flag) {
     if (!GfMenuObjUtil::isValidExpansion(3) && GfMenuManager::hasGift()) {
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         int number = GfMenuManager::getGiftNumber();
         if (!flag) {
             for (int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -133,7 +133,7 @@ bool GfMenuObjGiftBox::hasGetableFreeGift(bool flag) {
                     continue;
                 }
                 if (number >= count &&
-                    GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "getflag", row))) == 0) {
+                    GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) == 0) {
                     return true;
                 }
             }
@@ -143,7 +143,7 @@ bool GfMenuObjGiftBox::hasGetableFreeGift(bool flag) {
 }
 
 bool GfMenuObjGiftBox::hasFreeGift() {
-    unsigned char* fp = GfDataBdat::getFP(0x10A);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     if (GfDataAoc::getContentVersion(static_cast<AOC_TYPE>(5)) >= 0) {
         for (int i = 0; i < Bdat::getIdCount(fp); i++) {
             if (Bdat::getVal(fp, "releasecount", Bdat::getIdTop(fp) + i) & 0x80) {
@@ -167,7 +167,7 @@ void GfMenuObjGiftBox::setCloseToAnnounceEx() {
 }
 
 unsigned int GfMenuObjGiftBox::getAddedItemValue(unsigned int row) {
-    unsigned char* fp = GfDataBdat::getFP(0x10A);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     if (fp != nullptr) {
         unsigned char category = Bdat::getVal(fp, "category", row);
         if (category == 1) {
@@ -203,7 +203,7 @@ unsigned int GfMenuObjGiftBox::getAddedItemValue(unsigned int row) {
 
 bool GfMenuObjGiftBox::hasGetableGiftFromFilter(bool flag) {
     if (GfMenuManager::hasGift()) {
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         int number = GfMenuManager::getGiftNumber();
         if (!flag) {
             for (int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -232,7 +232,7 @@ bool GfMenuObjGiftBox::hasGetableGiftFromFilter(bool flag) {
                     if (m_counts[m_filterIndex] != 0 && m_counts[m_filterIndex] != count) {
                         continue;
                     }
-                    if (GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "getflag", row))) == 0) {
+                    if (GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) == 0) {
                         return true;
                     }
                 }
@@ -279,7 +279,7 @@ void GfMenuObjGiftBox::initialize() {
         param.m_pageScroll = true;
         m_topList->setup(getAllocator(ALLOCATOR(0)), param);
     }
-    m_topList->setBdat(0, 0x139);
+    m_topList->setBdat(0, BDAT_menu_dlc_gift);
     GfMenuObjUtil::createVScrollBarPlugin(top.searchChild("IMG_top_list_scroll_bar"), m_topList,
                                           "IMG_top_list_scroll_base", true);
     {
@@ -346,7 +346,7 @@ void GfMenuObjGiftBox::initialize() {
     m_filterIndex = 0;
     m_filterCursor = 0;
     {
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         m_counts.setAllocator(getAllocator(ALLOCATOR(0)));
         m_counts.reserve(Bdat::getIdCount(fp) + 1);
         m_counts.push_back(0);
@@ -408,7 +408,7 @@ void GfMenuObjGiftBox::refreshFilter() {
         ui::UIObjectAcc icon(acc.m_handle, name.m_str);
         if (icon.m_object != nullptr) {
             if (i < m_filterCount) {
-                unsigned char* fp = GfDataBdat::getFP(0x168);
+                unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_MsgGiftFilter);
                 name.format("IMG_filter_icon@%02d", i + 1);
                 ui::UIObjectAcc image(acc.m_handle, name.m_str);
                 if (image.m_object != nullptr) {
@@ -469,17 +469,17 @@ void GfMenuObjGiftBox::refreshFilter() {
     acc.setDispChild(next, "IMG_filter_next");
     unsigned int filter = m_filterIndex;
     unsigned short msg =
-        GfMenuObjUtil::getMsgIDFromList(0x168, m_counts[filter] < 0 ? 101 - m_counts[filter] : m_counts[filter] + 1);
+        GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_MsgGiftFilter, m_counts[filter] < 0 ? 101 - m_counts[filter] : m_counts[filter] + 1);
     if (msg != 0) {
         ui::UIObjectAcc text(m_handle, "TXT_filter_index");
-        text.setText(ui::UIStr(GfDataBdat::getFP(0x139), msg));
+        text.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_dlc_gift), msg));
     }
     acc.setDispChild(msg != 0, "TXT_filter_index");
 }
 
 void GfMenuObjGiftBox::updateTopList() {
     if (m_topList != nullptr) {
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         int number = GfMenuManager::hasGift() ? GfMenuManager::getGiftNumber() : 0;
         m_topList->clear();
         for (int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -525,13 +525,13 @@ void GfMenuObjGiftBox::refreshTopList(bool flag) {
                         ui::UIObjectAcc(main.m_handle, name.m_str).startAnimation("normal", false);
                     }
                 }
-                unsigned char* fp = GfDataBdat::getFP(0x10A);
+                unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
                 name.format("IMG_top_list_item_status@%02d", i + 1);
                 ui::UIObjectAcc status(main.m_handle, name.m_str);
                 unsigned int image = 2;
                 for (int j = 0; j < Bdat::getIdCount(fp); j++) {
                     if (str.getMsgID() == static_cast<unsigned short>(Bdat::getVal(fp, "title", j + 1)) &&
-                        GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "getflag", j + 1))) == 0) {
+                        GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", j + 1))) == 0) {
                         image = 0;
                         break;
                     }
@@ -558,7 +558,7 @@ void GfMenuObjGiftBox::update() {
 void GfMenuObjGiftBox::updateSubList() {
     if (m_subList != nullptr) {
         unsigned int title = m_topList->getContents(m_topList->getIndex(false)).m_id;
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         m_subList->clear();
         for (int i = 0; i < Bdat::getIdCount(fp); i++) {
             int row = Bdat::getIdTop(fp) + i;
@@ -582,7 +582,7 @@ void GfMenuObjGiftBox::updateSubList() {
 
 void GfMenuObjGiftBox::refreshSubList() {
     if (m_subList != nullptr) {
-        unsigned char* fp = GfDataBdat::getFP(0x10A);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
         ui::UIObjectAcc main(m_handle, "LAY_main");
         mm::mtl::FixStr<32> name;
         ui::UIStr str;
@@ -604,8 +604,8 @@ void GfMenuObjGiftBox::refreshSubList() {
                         break;
                     case 2:
                     case 3: {
-                        unsigned short msg = GfMenuObjUtil::getMsgIDFromList(0x167, category - 1);
-                        str.setupMstxt(GfDataBdat::getFP(0xF5), msg);
+                        unsigned short msg = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_MsgGiftItem, category - 1);
+                        str.setupMstxt(GfDataBdat::getFP(BDAT_menu_ms), msg);
                         disp = true;
                         break;
                     }
@@ -657,7 +657,7 @@ void GfMenuObjGiftBox::refreshSubList() {
                     unsigned int status = 0;
                     if (!canGetItem(row, 0)) {
                         status = GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(
-                                                             GfDataBdat::getFP(0x10A), "getflag", row))) != 0
+                                                             GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) != 0
                                      ? 2
                                      : 1;
                     }
@@ -699,7 +699,7 @@ void GfMenuObjGiftBox::refreshSubList() {
 }
 
 bool GfMenuObjGiftBox::isGetItemFull(unsigned int row, unsigned int arg) {
-    unsigned char* fp = GfDataBdat::getFP(0x10A);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     unsigned char category = Bdat::getVal(fp, "category", row);
     unsigned short value = Bdat::getVal(fp, "value", row);
     unsigned short count = value + arg;
@@ -736,7 +736,7 @@ bool GfMenuObjGiftBox::isGetItemFull(unsigned int row, unsigned int arg) {
 }
 
 void GfMenuObjGiftBox::execGetItem(unsigned int row) {
-    unsigned char* fp = GfDataBdat::getFP(0x10A);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     unsigned char category = Bdat::getVal(fp, "category", row);
     unsigned short value = Bdat::getVal(fp, "value", row);
     switch (category) {
@@ -1054,7 +1054,7 @@ void GfMenuObjGiftBox::SubListener::reciveEvent(const ui::EventData& event, unsi
     case 8:
         if (event.m_param1 == 1) {
             unsigned int row = m_owner->m_subList->getContents(m_owner->m_subList->getIndex(false)).m_id;
-            if (GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "getflag", row))) != 0) {
+            if (GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) != 0) {
                 GfMenuObjUtil::playSECommon(2);
                 break;
             }
@@ -1068,11 +1068,11 @@ void GfMenuObjGiftBox::SubListener::reciveEvent(const ui::EventData& event, unsi
                 GfMenuObjUtil::playSECommonDecide();
                 break;
             }
-            if (!GfGameCond::isGameCond(static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x10A), "condition", row)))) {
+            if (!GfGameCond::isGameCond(static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "condition", row)))) {
                 GfMenuManager::openCommonWindow(0xE7);
                 m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqWaitCommonDialog);
             } else if (isGetItemFull(row, 0)) {
-                switch (static_cast<unsigned char>(Bdat::getVal(GfDataBdat::getFP(0x10A), "category", row))) {
+                switch (static_cast<unsigned char>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "category", row))) {
                 case 1:
                     GfMenuManager::openCommonWindow(0xE5);
                     break;
@@ -1136,7 +1136,7 @@ bool GfMenuObjGiftBox::seqGetItem() {
 }
 
 bool GfMenuObjGiftBox::seqGetItemAll() {
-    unsigned char* fp = GfDataBdat::getFP(0x10A);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     if (m_ids.capacity() != 0) {
         m_ids.destroy();
     }

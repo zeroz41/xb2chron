@@ -219,7 +219,7 @@ void ChainAttackCamera::setup(GF_OBJ_HANDLE* attacker, GF_OBJ_HANDLE* target) {
 }
 
 int ChainAttackCamera::lottery(unsigned char camType) {
-    unsigned char* fp = GfDataBdat::getFP(0x14);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_ChainAttackCam);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     mm::mtl::FixedVector<int, 64> ids;
@@ -241,7 +241,7 @@ int ChainAttackCamera::lottery(unsigned char camType) {
 }
 
 void ChainAttackCamera::getParam(int id, Param& param) {
-    unsigned char* fp = GfDataBdat::getFP(0x14);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_ChainAttackCam);
     param.m_speedType = Bdat::getValCheckU8(fp, "SpeedType", id);
     param.m_speedNum = Bdat::getValCheckU16(fp, "SpeedNum", id);
     param.m_moveType = Bdat::getValCheckU8(fp, "MoveType", id);

@@ -228,7 +228,7 @@ void GfMenuObjHanaCustom::updatePartsList(ui::UIObjectAcc& acc, GfMenuIDList* li
     partsLists[4]->clear();
     partsLists[5]->clear();
     partsLists[6]->clear();
-    unsigned char* fp = GfDataBdat::getFP(0x17D);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_HanaMode);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     const char* column = s_columns[hana - 1005];
@@ -270,7 +270,7 @@ void GfMenuObjHanaCustom::updatePartsList(ui::UIObjectAcc& acc, GfMenuIDList* li
 }
 
 void GfMenuObjHanaCustom::refreshPartsList(ui::UIObjectAcc& acc, mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists) {
-    unsigned char* fp = GfDataBdat::getFP(0x17D);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_HanaMode);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     mm::mtl::FixStr<32> name;
@@ -771,8 +771,8 @@ bool GfMenuObjHanaCustom::refreshEquipListSub(ui::UIObjectAcc& acc, unsigned int
         static_cast<ItemType::Type>(0x14), static_cast<ItemType::Type>(0x14),
     };
     mm::mtl::FixStr<32> name;
-    unsigned char* msg = GfDataBdat::getFP(0xF5);
-    unsigned char* fp = GfDataBdat::getFP(0x17C);
+    unsigned char* msg = GfDataBdat::getFP(BDAT_menu_ms);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_HanaSet);
     name.format("IMG_equip_list_icon@%02d", index + 1);
     ui::UIObjectAcc icon(acc.searchChild(name.m_str));
     if (item != 0) {

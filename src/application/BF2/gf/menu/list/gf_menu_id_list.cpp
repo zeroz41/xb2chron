@@ -80,14 +80,14 @@ bool GfMenuIDList::sortMissionComplete(const MenuID& a, const MenuID& b) {
 
 void GfMenuIDList::setupExcTaskListFromShop(const ui::UIListInfoBase::SetupParam& param, unsigned int shop) {
     UIListInfo<MenuID>::setup(getAllocator(ALLOCATOR(0)), param);
-    unsigned char* shopBdat = GfDataBdat::getFP(0xED);
-    unsigned char* taskBdat = GfDataBdat::getFP(0xF0);
+    unsigned char* shopBdat = GfDataBdat::getFP(BDAT_MNU_ShopList);
+    unsigned char* taskBdat = GfDataBdat::getFP(BDAT_MNU_ShopChange);
     if (GfMenuBdat::isValidBdatID(shopBdat, shop)) {
         unsigned char shopType = Bdat::getVal(shopBdat, "ShopType", shop);
         unsigned short tableId = Bdat::getVal(shopBdat, "TableID", shop);
         if (shopType == 1) {
             if (shop == 0x100) {
-                unsigned char* listBdat = GfDataBdat::getFP(0xF1);
+                unsigned char* listBdat = GfDataBdat::getFP(BDAT_MNU_ShopChangeNopon);
                 if (listBdat != nullptr) {
                     for (int i = 0; i < Bdat::getIdCount(listBdat); i++) {
                         int row = Bdat::getIdTop(listBdat) + i;

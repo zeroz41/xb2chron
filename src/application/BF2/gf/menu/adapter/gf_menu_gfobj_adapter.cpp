@@ -319,8 +319,8 @@ bool GfMenuGfObjAdapter::update_EN_FightComboName(GF_OBJ_HANDLE* handle) {
     if (enemy == nullptr || enemy->m_fightCombo == 0) {
         return false;
     }
-    unsigned int id = GfMenuObjUtil::getMsgIDFromList(0x13F, enemy->m_fightCombo);
-    setText(ui::UIStr(GfDataBdat::getFP(0x120), id));
+    unsigned int id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Reaction, enemy->m_fightCombo);
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_enemy_reaction), id));
     return true;
 }
 

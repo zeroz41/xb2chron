@@ -57,7 +57,7 @@ public:
     // the filter's label (BDAT 0x11D's message of list 0x14B's entry filter + 1). Inline: setupFilter's frame puts
     // its string above setupFilter's own; the name is GfMenuObjPouch2's 1.0.0 helper of the same job, not this class's
     static void getFilterText(unsigned int filter, ui::UIStr& text) {
-        ui::UIStr str(GfDataBdat::getFP(0x11D), GfMenuObjUtil::getMsgIDFromList(0x14B, filter + 1));
+        ui::UIStr str(GfDataBdat::getFP(BDAT_menu_filter_category), GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ItemListFilter, filter + 1));
         text.copy(str);
     }
     void refreshFilterIcon();

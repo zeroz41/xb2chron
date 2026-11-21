@@ -140,7 +140,7 @@ void ElementalComboManager::Rub(const ElementalComboManager& other, float rate) 
         data.pad_18 = 0;
         data.pad_28 = 0;
         data.m_source.charaID = other.m_charaID;
-        unsigned char* fp = gf::GfDataBdat::getFP(0x23);
+        unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
         if (!m_isPlayer) {
             unsigned int dd = static_cast<unsigned short>(Bdat::getValCheck(fp, "DD", id, 2));
             data.pad_1c = dd * 0.01f;

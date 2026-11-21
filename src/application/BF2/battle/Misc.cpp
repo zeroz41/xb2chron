@@ -259,7 +259,7 @@ int GetPartyID(gf::GF_OBJ_HANDLE* handle) {
 // the trust stage's bounds: its row's KizunaMin and KizunaMax in BDAT file 51 (the trust stages' table)
 void GetKizunaMinMax(int stage, int& min, int& max) {
     int id = CovertKizunaStageToID(stage);
-    unsigned char* fp = gf::GfDataBdat::getFP(51);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Kizuna);
     min = static_cast<unsigned short>(Bdat::getValCheck(fp, "KizunaMin", id, 2));
     max = static_cast<unsigned short>(Bdat::getValCheck(fp, "KizunaMax", id, 2));
 }

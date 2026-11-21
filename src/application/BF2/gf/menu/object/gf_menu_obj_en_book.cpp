@@ -173,8 +173,8 @@ void GfMenuObjEnBook::initialize() {
         GfMenuObject::setFSInputObject(2, type.searchChild("LAY_type_sel_family"));
         GfMenuObjUtil::createVScrollBarPlugin(type.searchChild("IMG_type_sel_fam_scroll_bar"), m_genusList,
                                               "IMG_type_sel_fam_scroll_base", false);
-        m_familyList->setBdat(0x157, 0x130);
-        m_genusList->setBdat(0, 0x19A);
+        m_familyList->setBdat(BDAT_MNU_MsgEnbFamily, BDAT_menu_enemy_category);
+        m_genusList->setBdat(0, BDAT_btl_engenus_ms);
         setupFamilyMsgList();
     }
     {
@@ -337,7 +337,7 @@ void GfMenuObjEnBook::refreshFamilyList() {
 }
 
 void GfMenuObjEnBook::setupGenusMsgList() {
-    unsigned char* bdat = GfDataBdat::getFP(0x28);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
     if (bdat == nullptr) {
         return;
     }
@@ -400,7 +400,7 @@ void GfMenuObjEnBook::setupEnBookIDList() {
     m_enBookList->clear();
     switch (m_listMode) {
     case 0: {
-        unsigned char* bdat = GfDataBdat::getFP(0x28);
+        unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
         int top = Bdat::getIdTop(bdat);
         for (int i = 0; i < Bdat::getIdCount(bdat); i++) {
             MenuID id;
@@ -416,7 +416,7 @@ void GfMenuObjEnBook::setupEnBookIDList() {
     }
     case 1: {
         GfBdatRsc* rsc = GfBdatRsc::get();
-        unsigned char* bdat = GfDataBdat::getFP(0x28);
+        unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
         int top = Bdat::getIdTop(bdat);
         for (int i = 0; i < Bdat::getIdCount(bdat); i++) {
             MenuID id;
@@ -440,13 +440,13 @@ void GfMenuObjEnBook::refreshEnBookList() {
     ui::UIStr text;
     mm::mtl::FixStr<32> name;
     unsigned int index = m_enBookList->getIndex(true);
-    GfDataBdat::getFP(0x28);
+    GfDataBdat::getFP(BDAT_BTL_EnBook);
     for (unsigned int i = 0; i < pad_70->getSize(); i++) {
         ui::UIObjectAcc acc(pad_70->getObject(i));
         if (i < m_enBookList->getSize()) {
             unsigned int id = m_enBookList->getContents(i).m_id;
             bool attack = false;
-            unsigned char* bdat = GfDataBdat::getFP(0x28);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
             if (bdat != nullptr) {
                 unsigned short enemy = Bdat::getVal(bdat, "BaseEnemyID", id);
                 attack = GfDataEnBook::isAttackFlag(enemy);
@@ -469,7 +469,7 @@ void GfMenuObjEnBook::refreshEnBookList() {
             name.format("IMG_en_list_item_icon@%02d", i + 1);
             ui::UIObjectAcc icon(acc.m_handle, name.m_str);
             bool defeated = false;
-            bdat = GfDataBdat::getFP(0x28);
+            bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
             if (bdat != nullptr) {
                 unsigned short enemy = Bdat::getVal(bdat, "BaseEnemyID", id);
                 defeated = GfDataEnBook::getDefeatNum(enemy) != 0;
@@ -773,7 +773,7 @@ void GfMenuObjEnBook::EnListListener::reciveEvent(const ui::EventData& event, un
             unsigned int id = list->getContents(list->getIndex(false)).m_id;
             m_owner->m_seq.clear();
             m_owner->m_seq.addJob(&GfMenuObjEnBook::seqDeleteEnmey);
-            unsigned char* bdat = GfDataBdat::getFP(0x28);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
             if (bdat != nullptr) {
                 unsigned short enemy = Bdat::getVal(bdat, "BaseEnemyID", id);
                 if (GfDataEnBook::isAttackFlag(enemy)) {
@@ -787,7 +787,7 @@ void GfMenuObjEnBook::EnListListener::reciveEvent(const ui::EventData& event, un
         if (event.m_param1 == 1) {
             GfMenuIDList* list = m_owner->m_enBookList;
             unsigned int id = list->getContents(list->getIndex(false)).m_id;
-            unsigned char* bdat = GfDataBdat::getFP(0x28);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
             if (bdat == nullptr) {
                 break;
             }
@@ -911,7 +911,7 @@ void GfMenuObjEnBook::DetailListener::reciveEvent(const ui::EventData& event, un
             GfMenuIDList* list = m_owner->m_enBookList;
             unsigned int id = list->getContents(list->getIndex(false)).m_id;
             bool defeated = false;
-            unsigned char* bdat = GfDataBdat::getFP(0x28);
+            unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_EnBook);
             if (bdat != nullptr) {
                 unsigned long enemy = Bdat::getVal(bdat, "BaseEnemyID", id);  // a u16 column
                 defeated = GfDataEnBook::getDefeatNum(static_cast<unsigned short>(enemy)) != 0;

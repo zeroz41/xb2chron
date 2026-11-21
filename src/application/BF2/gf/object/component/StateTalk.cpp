@@ -296,9 +296,9 @@ void StateTalk::seqWaitTalkEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& in
         const unsigned int bonusRows[] = {0x46, 0x2E, 0x2F, 0x30, 0x31, 0x32};
         unsigned int level = GfDataDevelop::getLevel(zone);
         unsigned int row = bonusRows[level];
-        unsigned short point = Bdat::getValCheck(GfDataBdat::getFP(0x7b), 1, row, 2);
+        unsigned short point = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, row, 2);
         if (point != 0) {
-            if (Bdat::getValCheckU8(GfDataBdat::getFP(0x5d), "zone", GfGameManager::getMapID()) != 0) {
+            if (Bdat::getValCheckU8(GfDataBdat::getFP(BDAT_FLD_maplist), "zone", GfGameManager::getMapID()) != 0) {
                 SCOM_ADD_DEVELOP::create(zone, point);
             } else {
                 for (unsigned int i = 1; i <= 8; ++i) {

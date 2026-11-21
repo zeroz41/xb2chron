@@ -372,11 +372,11 @@ void GfMenuObjCommonText::open(GfMenuCallContext* context, const MenuCommonWindo
 }
 
 void GfMenuObjCommonText::open(GfMenuCallContext* context, unsigned int text, unsigned int value) {
-    unsigned char* fp = GfDataBdat::getFP(0xF6);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_CmnWindow);
     if (fp == nullptr) {
         return;
     }
-    unsigned char* msg = GfDataBdat::getFP(0x111);
+    unsigned char* msg = GfDataBdat::getFP(BDAT_menu_cmnwindow);
     if (msg == nullptr) {
         return;
     }
@@ -409,11 +409,11 @@ void GfMenuObjCommonText::open(GfMenuCallContext* context, unsigned int text, un
 }
 
 void GfMenuObjCommonText::openItem(GfMenuCallContext* context, unsigned int kind, unsigned int item) {
-    unsigned char* fp = GfDataBdat::getFP(0xF6);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_CmnWindow);
     if (fp == nullptr) {
         return;
     }
-    unsigned char* msg = GfDataBdat::getFP(0x111);
+    unsigned char* msg = GfDataBdat::getFP(BDAT_menu_cmnwindow);
     if (msg == nullptr) {
         return;
     }
@@ -434,11 +434,11 @@ void GfMenuObjCommonText::openItem(GfMenuCallContext* context, unsigned int kind
 }
 
 void GfMenuObjCommonText::openError(GfMenuCallContext* context, unsigned int error, unsigned int value) {
-    unsigned char* fp = GfDataBdat::getFP(0x149);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Msg_ErrorInfo);
     if (fp == nullptr) {
         return;
     }
-    unsigned char* msg = GfDataBdat::getFP(0x11F);
+    unsigned char* msg = GfDataBdat::getFP(BDAT_menu_error_info_ms);
     if (msg == nullptr) {
         return;
     }
@@ -458,13 +458,13 @@ void GfMenuObjCommonText::openMissionStop(GfMenuCallContext* context, unsigned i
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         bool term = ui::UIObjectAcc(handle).isTerm();
         if (context != nullptr && !term) {
-            unsigned char* fp = GfDataBdat::getFP(0xF6);
+            unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_CmnWindow);
             if (fp == nullptr) {
                 return;
             }
             unsigned int id = static_cast<unsigned short>(Bdat::getVal(fp, "text", text));
             if (id != 0) {
-                unsigned short str = GfMenuObject::registString(ui::UIStr(GfDataBdat::getFP(0x111), id));
+                unsigned short str = GfMenuObject::registString(ui::UIStr(GfDataBdat::getFP(BDAT_menu_cmnwindow), id));
                 ui::EventData event;
                 event.m_type = 0x21;
                 event.m_param0 = value;
@@ -486,7 +486,7 @@ void GfMenuObjCommonText::openKizunaDialog(GfMenuCallContext* context, const Ope
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         bool term = ui::UIObjectAcc(handle).isTerm();
         if (context != nullptr && !term) {
-            if (GfDataBdat::getFP(0xF6) != nullptr) {
+            if (GfDataBdat::getFP(BDAT_MNU_CmnWindow) != nullptr) {
                 unsigned short str = GfMenuObject::registString(ui::UIStr(param.m_bdat, param.m_id));
                 ui::EventData event;
                 event.m_type = 0x21;

@@ -44,7 +44,7 @@ void UIManager::Destroy() {
 }
 
 void UIManager::NotifyMapChange() {
-    int base = 0xC710 - Bdat::getIdTop(gf::GfDataBdat::getFP(0xFF));
+    int base = 0xC710 - Bdat::getIdTop(gf::GfDataBdat::getFP(gf::BDAT_MNU_Tutorial));
     if (gf::GfGameFlag::getLocal(1, base + 0xC)) {
         gf::GfGameFlag::setLocal(1, base + 0xD, 1);
     }
@@ -163,7 +163,7 @@ void UIManager::UpdateTutorial(const fw::UpdateInfo& info) {
 }
 
 bool UIManager::RegisterTutorial(unsigned int id, float time, bool force) {
-    int top = Bdat::getIdTop(gf::GfDataBdat::getFP(0xFF + BattleGlobal::sys()->m_challengeAnySuccess));
+    int top = Bdat::getIdTop(gf::GfDataBdat::getFP(gf::BDAT_MNU_Tutorial + BattleGlobal::sys()->m_challengeAnySuccess));
     if (gf::GfGameFlag::getLocal(1, id + 0xC710 - top)) {
         return false;
     }
@@ -229,14 +229,14 @@ void UIManager::DispChainUI(gf::GF_OBJ_HANDLE* obj) {
 }
 
 void UIManager::DispBuffUI(const mm::Vec3& pos, int type, bool flag) {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x11);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Buff);
     unsigned char name = Bdat::getValCheckU8(fp, "Name", type);
     if (name != 0) {
         gf::GfMenuObjDamageBuff::OpenParam param;
         param.m_type = Bdat::getFlagVal(fp, "Flag", type, "Buff") == 0;
         param.m_resist = flag;
         param.m_icon = Bdat::getValCheckU16(fp, "Icon", type);
-        param.m_bdat = gf::GfDataBdat::getFP(0x196);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
         param.m_nameId = name;
         param.m_pos = pos;
         gf::GfMenuObjDamageBuff::open(param);
@@ -246,7 +246,7 @@ void UIManager::DispBuffUI(const mm::Vec3& pos, int type, bool flag) {
 void UIManager::DispSystemMessageUI(const BattleCharacter* chara, int type, bool flag) {
     gf::GfMenuObjDamageBuff::OpenParam param;
     param.m_type = !flag;
-    param.m_bdat = gf::GfDataBdat::getFP(0x196);
+    param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
     param.m_nameId = BtlSystemBalanceAccess::sys()->pad_D6[type];
     param.m_pos = chara->m_pos;
     param.m_pos.y += chara->GetCharacterParameterConst(true)->pad_38;
@@ -262,11 +262,11 @@ void UIManager::DispElementalEffectUI(gf::GF_OBJ_HANDLE* obj, int type) {
     if (cp == nullptr) {
         return;
     }
-    unsigned char caption = Bdat::getValCheckU8(gf::GfDataBdat::getFP(0x24), "Caption", type);
+    unsigned char caption = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalEffect), "Caption", type);
     if (caption != 0) {
         gf::GfMenuObjDamageBuff::OpenParam param;
         param.m_type = !chara->m_isPlayer;
-        param.m_bdat = gf::GfDataBdat::getFP(0x196);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
         param.m_nameId = caption;
         param.m_pos = chara->m_pos;
         param.m_pos.y += cp->pad_38;

@@ -37,7 +37,7 @@ const char* GfMenuTagHomuriName::getTagName() {
 }
 
 const char* GfMenuTagHomuriName::convBegin(const TagParams& params, unsigned short id) {
-    unsigned char* fp = GfDataBdat::getFP(425);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_cmm_homuri_name_ms);
     if (fp == nullptr) {
         return nullptr;
     }

@@ -111,7 +111,7 @@ namespace {
 inline unsigned int playMenuSe(unsigned int row) {
     if (mm::mtl::PtrSingleton<fw::SoundManager>::get() != nullptr) {
         unsigned short id = static_cast<unsigned short>(
-            Bdat::getVal(GfDataBdat::getFP(0x187), "resource_id", row));
+            Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_SoundSe), "resource_id", row));
         if (id != 0) {
             return mm::mtl::PtrSingleton<fw::SoundManager>::get()->playSe(id, nullptr, 1.0f,
                                                                            static_cast<fw::SoundCategory>(0));
@@ -693,7 +693,7 @@ const char* GfMenuObjUtil::getMenuMS(unsigned int id) {
     if (id == 0) {
         return nullptr;
     }
-    return Bdat::getMSText(GfDataBdat::getFP(0xF5), id);
+    return Bdat::getMSText(GfDataBdat::getFP(BDAT_menu_ms), id);
 }
 
 unsigned int GfMenuObjUtil::getLeaderPartyID() {
@@ -748,7 +748,7 @@ unsigned int GfMenuObjUtil::getDriverClassBuffType(unsigned int driverClass, uns
     if (driverClass == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(0x18);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_Class);
     if (fp == nullptr) {
         return 0;
     }
@@ -777,7 +777,7 @@ unsigned int GfMenuObjUtil::getDriverClassBuffRatio(unsigned int driverClass, un
     if (driverClass == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(0x18);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_Class);
     if (fp == nullptr) {
         return 0;
     }
@@ -802,7 +802,7 @@ unsigned int GfMenuObjUtil::getDriverClassBuffLv(unsigned int driverClass, unsig
     if (driverClass == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(0x18);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_Class);
     if (fp == nullptr) {
         return 0;
     }
@@ -1097,7 +1097,7 @@ bool GfMenuObjUtil::isBladeDifferentImage(unsigned int blade, unsigned int other
 }
 
 unsigned int GfMenuObjUtil::convMenuBladeID(unsigned int blade) {
-    unsigned char* fp = GfDataBdat::getFP(0x176);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_BlImageID);
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     unsigned int id = 0;
     if (acc.isValid()) {
@@ -1294,9 +1294,9 @@ bool GfMenuObjUtil::getBladeTeamName(unsigned int blade, ui::UIStr& name) {
     if (GfDataBlade::isCommonBlade(blade)) {
         DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
         ui::UIStr bladeName = getName(acc);
-        unsigned char* fp = GfDataBdat::getFP(0x13D);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Msg_Mercenaries);
         unsigned short id = fp != nullptr ? Bdat::getVal(fp, "name", 0x14) : 0;
-        ui::UIStr team(GfDataBdat::getFP(0xF5), id);
+        ui::UIStr team(GfDataBdat::getFP(BDAT_menu_ms), id);
         unsigned int bladeLength = strlen(bladeName.c_str());
         char* text;
         if (fw::LangUtil::getLangType() == 12 || fw::LangUtil::getLangType() == 2 ||
@@ -1459,9 +1459,9 @@ bool GfMenuObjUtil::getArtsIconInfo(unsigned int arts, unsigned int level, ArtsI
     if (level - 1 < 5) {
         unsigned short enhance = data.m_levels[level - 1].m_enhance;
         if (enhance != 0) {
-            unsigned short effect = Bdat::getVal(GfDataBdat::getFP(0x2C), "EnhanceEffect", enhance);
+            unsigned short effect = Bdat::getVal(GfDataBdat::getFP(BDAT_BTL_Enhance), "EnhanceEffect", enhance);
             if (effect != 0) {
-                info.m_enhance = static_cast<unsigned char>(Bdat::getVal(GfDataBdat::getFP(0x2D), "Icon", effect)) + 4;
+                info.m_enhance = static_cast<unsigned char>(Bdat::getVal(GfDataBdat::getFP(BDAT_BTL_EnhanceEff), "Icon", effect)) + 4;
             }
         }
     }
@@ -1586,7 +1586,7 @@ unsigned int GfMenuObjUtil::playBGM(unsigned int bgm, bool loop, fw::SoundCatego
     if (mm::mtl::PtrSingleton<fw::SoundManager>::get() != nullptr &&
         mm::mtl::PtrSingleton<GfBdatBgm>::get() != nullptr) {
         unsigned short resource =
-            static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x188), "resource", bgm));
+            static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_SoundBgm), "resource", bgm));
         if (resource) {
             const char* name = mm::mtl::PtrSingleton<GfBdatBgm>::get()->getBgmListfilename(resource);
             if (name != nullptr && name[0] != '\0') {
@@ -1636,8 +1636,8 @@ void GfMenuObjUtil::playVibration(fw::VibrationID id, float scale) {
 }
 
 ui::UIStr GfMenuObjUtil::getEnemyArtsName(unsigned int arts) {
-    unsigned char* fp = GfDataBdat::getFP(6);
-    unsigned char* ms = GfDataBdat::getFP(0x192);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_BTL_Arts_En);
+    unsigned char* ms = GfDataBdat::getFP(BDAT_btl_arts_en_ms);
     if (GfMenuBdat::isValidBdatID(fp, arts)) {
         unsigned short name = static_cast<unsigned short>(Bdat::getVal(fp, "Name", arts));
         if (name != 0) {
@@ -1748,7 +1748,7 @@ bool GfMenuObjUtil::getMissionInfo(unsigned int mission, MissionInfo& info) {
 }
 
 unsigned int GfMenuObjUtil::convMenuDriverID(unsigned int driver) {
-    unsigned char* fp = GfDataBdat::getFP(0x175);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DrImageID);
     DataParamAcc acc(3, driver, static_cast<GimmickType>(0));
     unsigned int id = 0;
     if (acc.isValid()) {
@@ -1917,7 +1917,7 @@ bool GfMenuObjUtil::getImageParam(unsigned int type, unsigned int id, ImageParam
     if (index > 4) {
         return false;
     }
-    unsigned char* fp = GfDataBdat::getFP(type != 0 ? 0x176 : 0x175);
+    unsigned char* fp = GfDataBdat::getFP(type != 0 ? BDAT_MNU_BlImageID : BDAT_MNU_DrImageID);
     mm::mtl::FixStr<32> offsX;
     mm::mtl::FixStr<32> offsY;
     mm::mtl::FixStr<32> scale;
@@ -1934,7 +1934,7 @@ bool GfMenuObjUtil::getImageParam(unsigned int type, unsigned int id, ImageParam
     if (type != 0) {
         row = convMenuBladeID(id);
     } else {
-        unsigned char* chr = GfDataBdat::getFP(0x88);
+        unsigned char* chr = GfDataBdat::getFP(BDAT_CHR_Dr);
         if (id < Bdat::getIdTop(chr) || id > Bdat::getIdEnd(chr)) {
             return false;
         }
@@ -1956,7 +1956,7 @@ bool GfMenuObjUtil::getImageParam(unsigned int type, unsigned int id, ImageParam
     return true;
 }
 bool GfMenuObjUtil::getMenuCondition(unsigned int condition) {
-    unsigned char* fp = GfDataBdat::getFP(0x17E);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Condition);
     if (condition < Bdat::getIdTop(fp) || condition > Bdat::getIdEnd(fp)) {
         return false;
     }

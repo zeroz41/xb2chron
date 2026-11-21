@@ -50,12 +50,12 @@ void GfFieldTbox::start(GF_OBJ_HANDLE* handle) {
         m_rscId = Bdat::getValCheckU16(tbox->getBindedBdatFp(), "RSC_ID", tbox->m_createInfo.m_bdatId);
         m_isExcavation = tbox->getBdatInfo()->m_dig && tbox->getProgress() == 0;
     } else if (type == gmk::GmkSalvageLocator::TYPE) {
-        m_rscId = Bdat::getValCheckU16(GfDataBdat::getFP(0x77), "RSC_ID",
+        m_rscId = Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_FLD_SalvageItemSet), "RSC_ID",
                                        static_cast<gmk::GmkSalvageLocator*>(gmk)->pad_e8);
     } else if (type == gmk::GmkBattleChallengeReward::TYPE) {
         m_rscId = static_cast<gmk::GmkBattleChallengeReward*>(gmk)->getBdatId_RSC_TboxList();
     }
-    unsigned char* fp = GfDataBdat::getFP(0xac);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_TboxList);
     Bdat::uVal time;
     time.ulong = Bdat::getValCheck(fp, "FS_starttime", m_rscId, 8);
     m_fsStartTime = time.real;

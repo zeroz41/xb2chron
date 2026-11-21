@@ -255,11 +255,11 @@ bool GfMenuArtsAdapter::update_ArtsTextType() {
         }
         return false;
     }
-    unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x14F, index);
+    unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ArtsType, index);
     if (id == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x121), id);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_arts_type), id);
     setText(text);
     return true;
 }
@@ -272,11 +272,11 @@ bool GfMenuArtsAdapter::update_ArtsTextRange() {
     if (!GfMenuObjUtil::getArtsIconInfo(m_artsId, m_level, info)) {
         return false;
     }
-    unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x151, info.m_range + 1);
+    unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ArtsRange, info.m_range + 1);
     if (id == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x122), id);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_range_type), id);
     setText(text);
     return true;
 }
@@ -291,17 +291,17 @@ bool GfMenuArtsAdapter::update_ArtsTextReact() {
     }
     unsigned int id;
     if (info.m_react != 0) {
-        id = GfMenuObjUtil::getMsgIDFromList(0x140, info.m_react);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ReactionAll, info.m_react);
         if (id == 0) {
             return false;
         }
     } else {
-        id = GfMenuObjUtil::getMsgIDFromList(0x140, 7);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ReactionAll, 7);
         if (id == 0) {
             return false;
         }
     }
-    ui::UIStr text(GfDataBdat::getFP(0x120), id);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_enemy_reaction), id);
     setText(text);
     return true;
 }
@@ -342,8 +342,8 @@ bool GfMenuArtsAdapter::update_ArtsEnhanceDescription() {
     }
     unsigned int enhance = GfDataDriverArts::getEnhance(m_artsId, m_level);
     if (enhance == 0) {
-        unsigned int id = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x15A), "name", 4);
-        ui::UIStr text(GfDataBdat::getFP(0xF5), id);
+        unsigned int id = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 4);
+        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), id);
         setText(text);
     } else {
         ui::UIStr text;
@@ -411,8 +411,8 @@ bool GfMenuArtsAdapter::update_ArtsEnhanceDescriptionNextLv() {
     }
     unsigned int enhance = GfDataDriverArts::getEnhance(m_artsId, level);
     if (enhance == 0) {
-        unsigned int id = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x15A), "name", 4);
-        ui::UIStr text(GfDataBdat::getFP(0xF5), id);
+        unsigned int id = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 4);
+        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), id);
         setText(text);
     } else {
         ui::UIStr text;
@@ -440,11 +440,11 @@ bool GfMenuArtsAdapter::update_ArtsTextIndex() {
     } else {
         return false;
     }
-    unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x150, index);
+    unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ArtsTypeIndex, index);
     if (id == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0xF5), id);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), id);
     setText(text);
     return true;
 }
@@ -457,7 +457,7 @@ bool GfMenuArtsAdapter::update_IraArtsTalentCaption() {
     if (id == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x191), id);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_btl_arts_dr_cap), id);
     setText(text);
     return true;
 }
@@ -470,7 +470,7 @@ bool GfMenuArtsAdapter::update_IraArtsTalentCond() {
     if (id == 0) {
         return false;
     }
-    ui::UIStr text(GfDataBdat::getFP(0x191), id);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_btl_arts_dr_cap), id);
     setText(text);
     return true;
 }

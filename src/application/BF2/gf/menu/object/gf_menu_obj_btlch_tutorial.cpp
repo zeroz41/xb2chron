@@ -139,11 +139,11 @@ void GfMenuObjBtlchTutorial::refreshList() {
         ui::UIObjectAcc item(list.m_handle, name.m_str);
         item.setDisp(exists);
         if (exists) {
-            unsigned char* fp = GfDataBdat::getFP(0x101);
+            unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Chbtl);
             if (fp == nullptr) {
                 break;
             }
-            unsigned char* message = GfDataBdat::getFP(299);
+            unsigned char* message = GfDataBdat::getFP(BDAT_menu_tutorial_chbtl);
             if (message == nullptr) {
                 break;
             }
@@ -161,11 +161,11 @@ void GfMenuObjBtlchTutorial::ListListener::reciveEvent(const ui::EventData& even
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
     case 1: {
-        unsigned char* fp = GfDataBdat::getFP(0x101);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Chbtl);
         if (fp == nullptr) {
             break;
         }
-        unsigned char* message = GfDataBdat::getFP(299);
+        unsigned char* message = GfDataBdat::getFP(BDAT_menu_tutorial_chbtl);
         if (message == nullptr) {
             break;
         }
@@ -245,11 +245,11 @@ void GfMenuObjBtlchTutorial::TutorialListener::reciveEvent(const ui::EventData& 
         break;
     case 0x21: {
         int id = event.m_param0;
-        unsigned char* fp = GfDataBdat::getFP(0x101);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Chbtl);
         if (fp == nullptr) {
             break;
         }
-        unsigned char* message = GfDataBdat::getFP(299);
+        unsigned char* message = GfDataBdat::getFP(BDAT_menu_tutorial_chbtl);
         if (message == nullptr) {
             break;
         }

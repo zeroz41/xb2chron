@@ -880,7 +880,7 @@ bool GfPlayFactory::createResetBladeForBladeSwitch(unsigned int slot, int setId)
 
 bool GfPlayFactory::createPartySwitchForIra() {
     if (!GfGameCond::isGameCond(
-            static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(0x17E), "cond", 0x2F, 2)))) {
+            static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_MNU_Condition), "cond", 0x2F, 2)))) {
         return false;
     }
     for (unsigned int i = 0; i < 3; i++) {

@@ -93,7 +93,7 @@ GfMenuObjMainMenu2::~GfMenuObjMainMenu2() {
 
 void GfMenuObjMainMenu2::initialize() {
     ui::UIObjectAcc acc(m_handle);
-    unsigned char* bdat = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+    unsigned char* bdat = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
     m_contentsIds.clear();
     for (unsigned int i = 0; i < (unsigned int)Bdat::getIdCount(bdat); i++) {
         if (GfMenuObjUtil::isValidExpansion(3)) {
@@ -345,7 +345,7 @@ void GfMenuObjMainMenu2::MainListener::reciveEvent(ui::EventData const& event, u
         if (GfMenuManager::hasGift()) {
             acc.setDispChild(GfMenuObjGiftBox::hasGetableGift(true), "LAY_gift_icon");
         }
-        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
         GfMenuObjOperationInfo::setGuideText(
             (unsigned short)Bdat::getVal(fp, "guide", m_owner->m_contentsIds[m_owner->m_contentsIndex]), 0);
         m_owner->m_menuId = 0;
@@ -374,8 +374,8 @@ void GfMenuObjMainMenu2::MainListener::reciveEvent(ui::EventData const& event, u
             ui::UIStr empty(" ", false);
             text.copy(empty);
         } else {
-            unsigned int name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x146), "name", event.m_param0);
-            ui::UIStr str(GfDataBdat::getFP(0x118), name);
+            unsigned int name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_Msg_OperationGuide), "name", event.m_param0);
+            ui::UIStr str(GfDataBdat::getFP(BDAT_menu_operation_guide), name);
             text.copy(str);
         }
         ui::UIObjectAcc guide(acc.searchChild("TXT_guide"));
@@ -501,7 +501,7 @@ void GfMenuObjMainMenu2::ContentsListener::reciveEvent(ui::EventData const& even
     case 8:
         if (event.m_param1 == 1) {
             int index = m_owner->m_contentsIndex;
-            unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+            unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
             if (index < (int)m_owner->m_contentsIds.size()) {
                 unsigned int id = m_owner->m_contentsIds[index];
                 if (id == 2 && GfMenuObjUtil::isValidExpansion(1) && GfMenuObjUtil::isInChallengeBattleMap()) {
@@ -565,7 +565,7 @@ void GfMenuObjMainMenu2::ContentsListener::reciveEvent(ui::EventData const& even
         m_owner->m_contentsIndex = -1;
         m_owner->pad_40 = -1;
         m_owner->m_menuId = 0;
-        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
         GfMenuObjOperationInfo::setGuideText(
             (unsigned short)Bdat::getVal(fp, "guide", m_owner->m_contentsIds[index]), 0);
         if (!m_owner->pad_8C) {
@@ -582,7 +582,7 @@ void GfMenuObjMainMenu2::ContentsListener::reciveEvent(ui::EventData const& even
             moveMainMenu(owner, 6, true);
             setDispGold(false);
             unsigned int id = m_owner->m_contentsIds[index];
-            unsigned char* bdat = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+            unsigned char* bdat = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
             if (GfMenuObjUtil::getMenuCondition((unsigned short)Bdat::getVal(bdat, "useCond", id))) {
                 bool layer3 = GfMenuObjUtil::isValidExpansion(3);
                 if (layer3 && id == 1) {
@@ -654,7 +654,7 @@ void GfMenuObjMainMenu2::ContentsListener::reciveEvent(ui::EventData const& even
         m_owner->m_contentsIndex = index;
         m_owner->pad_40 = prev;
         m_owner->m_menuId = 0;
-        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
         GfMenuObjOperationInfo::setGuideText(
             (unsigned short)Bdat::getVal(fp, "guide", m_owner->m_contentsIds[index]), 0);
         m_owner->pad_38 = true;
@@ -721,7 +721,7 @@ void GfMenuObjMainMenu2::IndexListener::reciveEvent(const ui::EventData& event, 
         }
     } else if (event.m_type == 0x101) {
         int index = event.m_param0;
-        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+        unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
         unsigned int id = m_owner->m_contentsIds[index];
         unsigned int text = (unsigned short)Bdat::getVal(fp, "subTitle", id);
         if (handle != 0) {
@@ -742,8 +742,8 @@ void GfMenuObjMainMenu2::setContentsSubText(unsigned int handle, unsigned int in
     bool disp = false;
     if (index != 0) {
         ui::UIObjectAcc acc(handle);
-        unsigned int name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x148), "name", index);
-        acc.setText(ui::UIStr(GfDataBdat::getFP(0x119), name));
+        unsigned int name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_Msg_SubContents), "name", index);
+        acc.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_sub_contents_ms), name));
         disp = true;
     }
     GfMenuObjUtil::setChildDisp(owner, "LAY_index", disp);
@@ -1110,13 +1110,13 @@ void GfMenuObjMainMenu2::CloseListener::reciveEvent(const ui::EventData& event, 
 }
 
 void GfMenuObjMainMenu2::getContentsText(unsigned int index, unsigned char*& bdat, unsigned int& text) {
-    unsigned char* menu = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+    unsigned char* menu = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
     int top = Bdat::getIdTop(menu);
     if (GfMenuObjUtil::getMenuCondition((unsigned short)Bdat::getVal(menu, "useCond", top + index))) {
-        bdat = GfDataBdat::getFP(0x117);
+        bdat = GfDataBdat::getFP(BDAT_menu_main_contents_ms);
         text = (unsigned short)Bdat::getVal(menu, "title", top + index);
     } else {
-        bdat = GfDataBdat::getFP(0xF5);
+        bdat = GfDataBdat::getFP(BDAT_menu_ms);
         text = 0x67C;
     }
 }
@@ -1220,7 +1220,7 @@ void GfMenuObjMainMenu2::execMapJump() {
 }
 
 bool SelectionChecker::isEnableSelect(unsigned int id, int select) {
-    unsigned char* bdat = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? 0x180 : 0x17F);
+    unsigned char* bdat = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
     return GfMenuObjUtil::getMenuCondition(static_cast<unsigned short>(
         Bdat::getVal(bdat, "useCond", Bdat::getIdTop(bdat) + select)));
 }

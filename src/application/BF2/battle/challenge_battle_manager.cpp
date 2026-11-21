@@ -193,7 +193,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
                 next = 157;
             }
         } else if (pad_29 == 3) {
-            int need = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(77), "NeedDefeat", pad_2a, 2);
+            int need = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl), "NeedDefeat", pad_2a, 2);
             int score = IsProc() ? gf::GfGameManager::getBattleArenaScore() : 0;
             if (score >= need) {
                 next = 157;
@@ -605,7 +605,7 @@ void ChallengeBattleManager::AddScoreByID(int id, BattleCharacter* character) {
     if (pad_26 == 0) {
         return;
     }
-    AddScore((unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(78), "Score", id, 2), false);
+    AddScore((unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtlScore), "Score", id, 2), false);
     if (character != nullptr) {
         character->DropEtherCubeByScoreID(id);
     }

@@ -195,7 +195,7 @@ void GfMenuObjHanaSubmenu::SubmenuListener::reciveEvent(const ui::EventData& eve
 }
 
 void GfMenuObjHanaSubmenu::setupSubmenu(ui::UIObjectAcc& acc) {
-    GfDataBdat::getFP(0x119);
+    GfDataBdat::getFP(BDAT_menu_sub_contents_ms);
     mm::mtl::FixStr<32> name;
     for (int i = 0; i < 3; i++) {
         name.format("IMG_sub_menu_bl_icon@%02d", i + 1);

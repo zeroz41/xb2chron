@@ -121,7 +121,7 @@ void BattleCharacter::SetupCustomVoiceData() {
     if (personality <= 0) {
         return;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0xE);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_Personality);
     mm::mtl::FixStr<32> column;
     for (int i = 0; i < 3; i++) {
         int id = Bdat::getValCheckU8(fp, column.format("Custom%02d", i + 1).m_str, personality);
@@ -147,7 +147,7 @@ void BattleCharacter::SetWeaponType(int type) {
     if (com != nullptr) {
         com->setVariable("V_weaponselect", (int)gf::GfDataWeapon::getAsmWeaponType(m_weaponType));
     }
-    m_voiceType = Bdat::getValCheckU8(gf::GfDataBdat::getFP(0x96), "VoiceType", type);
+    m_voiceType = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_ITM_PcWpnType), "VoiceType", type);
 }
 
 bool BattleCharacter::IsBattle() const {
@@ -394,7 +394,7 @@ bool BattleCharacter::GetReactionBlowParam(int reaction, int level, float& horiz
     }
     mm::mtl::FixStr<32> name;
     name.format("PowLv%d_%s", level, s_blowSizeNames[size]);
-    unsigned short value = Bdat::getValCheckU16(gf::GfDataBdat::getFP(0x3A), name.m_str, reaction);
+    unsigned short value = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Reaction), name.m_str, reaction);
     float rate = value != 0 ? value * 0.01f : 1.0f;
     bool result = false;
     switch (reaction) {
@@ -1024,7 +1024,7 @@ float BattleCharacter::GetKizunaMoveSpeedRate() const {
         }
     }
     int id = Misc::CovertKizunaStageToID(GetKizunaStage(nullptr));
-    return Bdat::getValCheckU16(gf::GfDataBdat::getFP(0x33), "MoveSpeedRev", id) * 0.01f;
+    return Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Kizuna), "MoveSpeedRev", id) * 0.01f;
 }
 
 bool BattleCharacter::IsIraEventGetupEnd() const {
@@ -1437,7 +1437,7 @@ void BattleCharacter::FluctuateTrust(int type, int value) {
     if (!m_isPlayer) {
         return;
     }
-    unsigned short point = Bdat::getValCheckU16(gf::GfDataBdat::getFP(0xF), "Point", type);
+    unsigned short point = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_TrustUp), "Point", type);
     if (point == 0) {
         return;
     }
@@ -1491,7 +1491,7 @@ void BattleCharacter::AddBladeArtsRecast(int id, float value) {
         (mm::mtl::PtrSingleton<BattleGlobal>::sys()->IsPlayerAutoOperate() || !IsControlCharacterGroup())) {
         column = SatisfyEnhanceCondition(0x15d, 0, 0.0f, nullptr, true) <= 0.0f ? "Param" : "Param2";
     }
-    float rate = Bdat::getValCheckU8(gf::GfDataBdat::getFP(0x40), column, id);
+    float rate = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_SpArtsRecast), column, id);
     AddSlotRecast(~16, (value + 1.0f) * rate, false, true);
 }
 
@@ -1867,7 +1867,7 @@ int BattleCharacter::CheckFightCombo(gf::GF_OBJ_HANDLE* handle, int id, bool for
         return 0;
     }
     BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(handle);
-    unsigned char* fp = gf::GfDataBdat::getFP(0x2E);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_FightCombo);
     if (!force && !(SatisfyEnhanceCondition(0x188, 0, 0.0f, nullptr, true) > 0.0f)) {
         if (target->GetCharacterParameterConst(false)->GetFightComboDataConst()->m_id !=
             Bdat::getValCheckU8(fp, "PreCombo", id)) {
@@ -1927,7 +1927,7 @@ int BattleCharacter::CreateElementalComboEffect(int id) {
     if (prop == nullptr) {
         return 0;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x23);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
     gf::MsgUnk_1000050 msg;
     msg.m_name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "Effect", id, 7));
     int handle = 0;
@@ -1954,7 +1954,7 @@ void BattleCharacter::CreateElementalEffect(int id) {
     if (caster == nullptr) {
         return;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x24);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalEffect);
     gf::MsgFxComboBuff msg;
     msg.m_name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "Effect", id, 7));
     if (*msg.m_name == '\0') {
@@ -1974,13 +1974,13 @@ void BattleCharacter::DispReactionUI(int reaction, int level, const mm::Vec3* po
     if (IsDead(0)) {
         return;
     }
-    unsigned char name = Bdat::getValCheckU8(gf::GfDataBdat::getFP(0x3A), "Name", reaction);
+    unsigned char name = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_Reaction), "Name", reaction);
     if (name == 0) {
         return;
     }
     gf::GfMenuObjDamageBuff::OpenParam param;
     param.m_type = 2;
-    param.m_bdat = gf::GfDataBdat::getFP(0x196);
+    param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
     param.m_nameId = name;
     if (level == 1) {
         param.m_resist2 = true;
@@ -2020,7 +2020,7 @@ void BattleCharacter::NotifySufferDamage(const gf::MsgObjectNotifyDamage& msg) {
             if (cur == id) {
                 return cur == 1 || cur == 2;
             }
-            unsigned char* fp = gf::GfDataBdat::getFP(0x3A);
+            unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Reaction);
             int priority = id != 0 ? Bdat::getValCheckU8(fp, "Priority", id) : 0;
             unsigned char curPriority = cur != 0 ? Bdat::getValCheckU8(fp, "Priority", cur) : 0;
             return priority >= curPriority;
@@ -2430,7 +2430,7 @@ void BattleCharacter::NotifyBuffStart(int buff, bool playSe) {
     if (!playSe || GetBuffEffectIndex(buff) < 0) {
         return;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x11);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Buff);
     if (Bdat::getFlagVal(fp, "Flag", buff, "SE") == 0) {
         return;
     }
@@ -3371,7 +3371,7 @@ void BattleCharacter::WeaponMountProc() {
 
 bool BattleCharacter::CheckBladeChangeHealMode() const {
     int cls = GetCharacterParameterConst(false)->GetClass();
-    if (cls != 0 && Bdat::getFlagVal(gf::GfDataBdat::getFP(0x18), "Flag", cls, "HealMode") != 0) {
+    if (cls != 0 && Bdat::getFlagVal(gf::GfDataBdat::getFP(gf::BDAT_BTL_Class), "Flag", cls, "HealMode") != 0) {
         mm::mtl::FixedVector<unsigned char, 90> list;
         Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x22);
         CharacterManager* manager = mm::mtl::PtrSingleton<CharacterManager>::sys();

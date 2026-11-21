@@ -370,8 +370,8 @@ bool SCOM_CREATE_PARTY_OBJ::exec(fw::UpdateInfo const&) {
                 formInfo.m_set = nullptr;
                 formInfo.m_index = -1;
                 formInfo.pad_c = false;
-                unsigned char* jump = GfDataBdat::getFP(182);
-                unsigned char* jumpDlc = GfDataBdat::getFP(183);
+                unsigned char* jump = GfDataBdat::getFP(BDAT_SYS_MapJumpList);
+                unsigned char* jumpDlc = GfDataBdat::getFP(BDAT_SYS_MapJumpEvList);
                 unsigned char* bdat;
                 if (Bdat::getIdTop(jump) <= id && id < Bdat::getIdTop(jump) + Bdat::getIdCount(jump)) {
                     formInfo.pad_c = false;

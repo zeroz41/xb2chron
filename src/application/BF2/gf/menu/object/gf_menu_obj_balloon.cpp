@@ -120,7 +120,7 @@ bool GfMenuObjBalloon::seqSaveWait() {
 
 bool GfMenuObjBalloon::canGetExpReward() {
     if (m_moneyType != 0) {
-        unsigned char* bdat = GfDataBdat::getFP(0xDD);
+        unsigned char* bdat = GfDataBdat::getFP(BDAT_FLD_AddItem);
         unsigned int row = m_moneyType;
         mm::mtl::FixStr<32> column;
         if (bdat == nullptr) {
@@ -190,7 +190,7 @@ void GfMenuObjBalloon::GetItemListener::reciveEvent(const ui::EventData& event, 
         break;
     case 0x21: {
         int row = event.m_param0;
-        unsigned char* bdat = GfDataBdat::getFP(0xDD);
+        unsigned char* bdat = GfDataBdat::getFP(BDAT_FLD_AddItem);
         mm::mtl::FixStr<32> name;
         if (bdat == nullptr) {
             break;

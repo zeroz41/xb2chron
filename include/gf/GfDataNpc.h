@@ -35,7 +35,7 @@ public:
     // first (GfGameFlag::getLocal(1, id)). Caller: GfComBehaviorNpc::BdatInfo:: isIconTalkBonus, with its talk event's
     // row in BDAT sheet 0xeb + 41878.
     static bool isTalkBonusFlag(unsigned int id);
-    // 2.0.0's symbols name it. What it does: false for ids below 2001; else sets bdat to GfDataBdat::getFP(0x1C3) and
+    // 2.0.0's symbols name it. What it does: false for ids below 2001; else sets bdat to GfDataBdat::getFP(BDAT_fld_npcjobname) and
     // id to GfBdatRsc::getRscNpcListJob(blade) (the PtrSingleton<GfBdatRsc> instance) and returns whether that id is
     // nonzero. GfMenuObjTargetInfo::openOther passes a type-6 object's BDAT id (GfObjAcc::getNpcRscId) and shows the
     // text at bdat/id as the other's shop name.
@@ -45,10 +45,10 @@ public:
     // getRscNpcListMSGID3 when condition getRscNpcListCondition2 holds, else getRscNpcListMSGID. GfDataNpc::getPlaceMsg
     // calls it.
     static unsigned int getPlaceMsgId(unsigned int id);
-    // 2.0.0's symbols name it. What it does: false for ids below 2001; else bdat = GfDataBdat::getFP(435) and id =
+    // 2.0.0's symbols name it. What it does: false for ids below 2001; else bdat = GfDataBdat::getFP(BDAT_fld_landmark) and id =
     // GfDataNpc::getPlaceMsgId(rsc), true when that id is nonzero. Caller: GfMenuObjHitonowa::dispStatus.
     static bool getPlaceMsg(unsigned char*& bdat, unsigned int& id, unsigned int rsc);
-    // a GfBdatRsc caption: bdat = GfDataBdat::getFP(452), id = GfBdatRsc::getRscNpcListresult(rsc); false for rows up to
+    // a GfBdatRsc caption: bdat = GfDataBdat::getFP(BDAT_fld_npcresult), id = GfBdatRsc::getRscNpcListresult(rsc); false for rows up to
     // 2000 or no caption (GfMenuObjHitonowa::dispResult)
     static bool getResultMsg(unsigned char*& bdat, unsigned int& id, unsigned int rsc);
     // 2.0.0's symbols name it. What it does: 0 for an id up to 2000, else GfBdatRsc::getRscNpcListHitonowaFlag(id)

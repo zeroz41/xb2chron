@@ -129,7 +129,7 @@ void PlayerParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     m_enMaterial = 0;
     m_enTypeFamily = 4;
     m_bladeChangeType = (challenge || objType != 4)
-                            ? Bdat::getValCheck(gf::GfDataBdat::getFP(0x88), "Personality", m_enArrangeID, 1)
+                            ? Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_CHR_Dr), "Personality", m_enArrangeID, 1)
                             : 0;
     if (m_artsPaletteData != nullptr) {
         delete[] m_artsPaletteData;
@@ -159,14 +159,14 @@ void PlayerParameter::InitializeAttackParam() {
     unsigned int weapon = GetWeaponID(-1);
     pad_e6 = GetEquipAccessory();
     pad_e4 = weapon;
-    unsigned char* wpn = gf::GfDataBdat::getFP(0x92);
+    unsigned char* wpn = gf::GfDataBdat::getFP(gf::BDAT_ITM_PcWpn);
     int type = 0;
     if (weapon != 0) {
         type = Bdat::getValCheckU8(wpn, "WpnType", weapon);
     }
     pad_f0_0 = type;
     if (type != 0) {
-        unsigned char* eff = gf::GfDataBdat::getFP(0x96);
+        unsigned char* eff = gf::GfDataBdat::getFP(gf::BDAT_ITM_PcWpnType);
         pad_ef_5 = Bdat::getValCheck(eff, "EffType", pad_f0_0, 1);
         m_weaponMinRange = Bdat::getValCheck(eff, "JustRange", pad_f0_0, 1);
         m_weaponRange = Bdat::getValCheck(eff, "JustRange2", pad_f0_0, 1);
@@ -587,10 +587,10 @@ void EnemyParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     pad_bit15 = challenge && arrange->isChrEnArrangeFlagNoKasumi(arrangeID);
     if (isEnemyBlade) {
         unsigned int bladeID = arrange->getChrEnArrangeBladeID(arrangeID);
-        int set = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(0x8A), "BKLSet", bladeID, 2);
-        pad_5da = Bdat::getValCheck(gf::GfDataBdat::getFP(0xC), "KizunaLink1", set, 2);
+        int set = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_CHR_Bl), "BKLSet", bladeID, 2);
+        pad_5da = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_KizunaLinkSet), "KizunaLink1", set, 2);
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x8C);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnParam);
     {
         gf::DataParamAcc acc(m_handle);
         unsigned int enParam = acc.getBdatIdEnParam();
@@ -624,7 +624,7 @@ void EnemyParameter::InitializeArtsPalette(int index) {
         {
             gf::DataParamAcc acc(m_handle);
             int id = acc.getBdatIdEnParam();
-            top = Bdat::getValCheckU16(gf::GfDataBdat::getFP(0x8C), "NormalAttackTop", id);
+            top = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_CHR_EnParam), "NormalAttackTop", id);
         }
         if (top != 0) {
             const ARTS_PALETTE_DATA* palette = GetArtsPaletteDataConst(index);
@@ -665,7 +665,7 @@ void EnemyParameter::InitializeAttackParam() {
     pad_f0_0 = 0;
     pad_e8 = 1;
     pad_ea = BtlSystemBalanceAccess::sys()->pad_2c;
-    unsigned char* fp = gf::GfDataBdat::getFP(0x8C);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnParam);
     unsigned char dir = Bdat::getFlagVal(fp, "Flag", id, "GrdDirFront") != 0;
     if (Bdat::getFlagVal(fp, "Flag", id, "GrdDirLeft") != 0) {
         dir |= 2;
@@ -1004,7 +1004,7 @@ void EnemyParameter::SetupElementalAwakeParam() {
     if (num == pad_8a3_4) {
         return;
     }
-    unsigned char* fp = gf::GfDataBdat::getFP(0x25);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_EnAwake);
     int level = pad_8a3_0;
     int attack = Bdat::getValCheckU8(fp, "AttackBonus", level);
     int recast = Bdat::getValCheckU8(fp, "RecastBonus", level);
@@ -1019,7 +1019,7 @@ void EnemyParameter::SetupElementalAwakeParam() {
             if (name != 0) {
                 gf::GfMenuObjDamageBuff::OpenParam param;
                 param.m_type = 0;
-                param.m_bdat = gf::GfDataBdat::getFP(0x196);
+                param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
                 param.m_nameId = name;
                 param.m_pos = chr->m_pos;
                 param.m_pos.y += pad_38;
@@ -1081,7 +1081,7 @@ void EnemyParameter::SetResistantAttr(int attr, int index, bool addHate) {
         AddEnhanceBallHateCallback(index);
     }
     if (!pad_bit1 && pad_8a3_0 != 0) {
-        unsigned char* fp = gf::GfDataBdat::getFP(0x25);
+        unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_EnAwake);
         unsigned int percent = (unsigned char)Bdat::getValCheck(fp, IsAngry() ? "AngryProb" : "NormalProb", pad_8a3_0, 1);
         float chance = percent * 0.01f;
         if (percent != 0) {
@@ -1399,7 +1399,7 @@ int fn_7100087A34(unsigned int party) {
             if (row == -1) {
                 continue;
             }
-            const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(gf::GfDataBdat::getFP(0xB0), "filename", row, 7));
+            const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_RSC_BgmList), "filename", row, 7));
             if (name != nullptr && *name != '\0') {
                 rows[count++] = row;
             }

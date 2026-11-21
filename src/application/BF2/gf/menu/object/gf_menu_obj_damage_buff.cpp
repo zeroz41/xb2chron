@@ -178,8 +178,8 @@ void GfMenuObjDamageBuff::ListListener::reciveEvent(const ui::EventData& event, 
             {
                 int combo = event.m_param2;
                 ui::UIObjectAcc text(screen.m_handle, "TXT_dr_combo_name");
-                unsigned int msg = GfMenuObjUtil::getMsgIDFromList(0x13f, combo);
-                ui::UIStr str(GfDataBdat::getFP(0x120), msg);
+                unsigned int msg = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Reaction, combo);
+                ui::UIStr str(GfDataBdat::getFP(BDAT_menu_enemy_reaction), msg);
                 text.setText(str);
             }
             {
@@ -252,9 +252,9 @@ void GfMenuObjDamageBuff::setupScreen(unsigned int handle, int type, int resist,
     GfMenuObjUtil::setChildText(handle, "TXT_name", text);
     if (resist != 0) {
         const int names[] = {1, 2};
-        unsigned char* data = GfDataBdat::getFP(0x161);
+        unsigned char* data = GfDataBdat::getFP(BDAT_MNU_MsgDamageBuff);
         int id = names[resist - 1];
-        unsigned char* msg = GfDataBdat::getFP(0xf5);
+        unsigned char* msg = GfDataBdat::getFP(BDAT_menu_ms);
         unsigned int name = static_cast<unsigned short>(Bdat::getVal(data, "name", id));
         ui::UIObjectAcc(handle, "TXT_resist").setText(ui::UIStr(msg, name));
     }

@@ -77,8 +77,8 @@ GfMenuEnhanceAdapter* GfMenuEnhanceAdapter::createFromArts(unsigned int handle, 
 }
 
 bool GfMenuEnhanceAdapter::getEnhanceCaption(unsigned int enhance, ui::UIStr& text) {
-    unsigned char* message = GfDataBdat::getFP(0x19B);
-    unsigned char* bdat = GfDataBdat::getFP(0x2C);
+    unsigned char* message = GfDataBdat::getFP(BDAT_btl_enhance_cap);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_BTL_Enhance);
     if (!GfMenuBdat::isValidBdatID(bdat, enhance)) {
         return false;
     }

@@ -41,7 +41,7 @@ public:
 // the BDAT table of each character category, -1 for a category with none (Proposed name, not the original's: the
 // symbols leave it unnamed (lbl_71009B9A50))
 static const unsigned int s_categoryBdatIds[16] = {
-    0xFFFFFFFF, 0xFFFFFFFF, 0x1D3, 0x1D4, 0xFFFFFFFF, 0x1D5, 0x1D6, 0x1D7,
+    0xFFFFFFFF, 0xFFFFFFFF, BDAT_FLD_LookSetDr, BDAT_FLD_LookSetBl, 0xFFFFFFFF, BDAT_FLD_LookSetEn, BDAT_FLD_LookSetNpc, BDAT_FLD_LookSetMob,
     0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF,
 };
 
@@ -159,14 +159,14 @@ void GfBdatLookAt::Impl::build() {
             }
         }
     }
-    for (unsigned int bdatId = 0x1D8; bdatId < 0x1DB; ++bdatId) {
+    for (unsigned int bdatId = BDAT_FLD_LookType000; bdatId <= BDAT_FLD_LookType002; ++bdatId) {
         unsigned char* fp = GfDataBdat::getFP(bdatId);
         unsigned int top = Bdat::getIdTop(fp);
         int count = Bdat::getIdCount(fp);
         for (unsigned int id = top; id < top + count; ++id) {
             unsigned short chara =
                 static_cast<unsigned short>(Bdat::getValCheck(fp, "Chara", id, 2));
-            LookInfo& info = m_lookInfos[bdatId - 0x1D8][chara];
+            LookInfo& info = m_lookInfos[bdatId - BDAT_FLD_LookType000][chara];
             union {
                 unsigned int bits;
                 float value;

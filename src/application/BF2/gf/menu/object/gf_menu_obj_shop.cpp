@@ -242,7 +242,7 @@ void GfMenuObjShop::setFilterIndex() {
     unsigned int filter = m_filters[m_filterIndex];
     ui::UIObjectAcc text(m_handle, "TXT_store_sell_index");
     if (text.m_object != nullptr) {
-        ui::UIStr str(GfDataBdat::getFP(0x11D), GfMenuObjUtil::getMsgIDFromList(0x14B, filter + 1));
+        ui::UIStr str(GfDataBdat::getFP(BDAT_menu_filter_category), GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_ItemListFilter, filter + 1));
         text.setText(str);
     }
 }
@@ -350,7 +350,7 @@ unsigned int GfMenuObjShop::getShopSubActLayer(unsigned int handle) {
 }
 
 bool GfMenuObjShop::isShopWeapon(unsigned int shop) {
-    unsigned char* fp = GfDataBdat::getFP(0xED);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ShopList);
     return static_cast<unsigned char>(Bdat::getVal(fp, "ShopType", shop)) == 0 &&
            static_cast<unsigned short>(Bdat::getVal(fp, "ShopIcon", shop)) == 0x1AE;
 }
@@ -408,7 +408,7 @@ void GfMenuObjShop::refreshStock() {
 
 int GfMenuObjShop::getSpecialShop(unsigned int shopId) {
     if (shopId != 0) {
-        unsigned char* fp = GfDataBdat::getFP(0xF4);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_SpecialShop);
         if (fp != nullptr) {
             unsigned short scenario = GfDataUtil::getScenarioFlag();
             int top = Bdat::getIdTop(fp);
@@ -683,7 +683,7 @@ void GfMenuObjShop::refreshExcReward() {
         item.setDisp(!hide);
         quest.setDisp(false);
     } else {
-        unsigned char* fp = GfDataBdat::getFP(0xF2);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
         if (fp != nullptr && GfMenuBdat::isValidBdatID(fp, task)) {
             value = static_cast<unsigned char>(Bdat::getVal(fp, "AddFlagValue", task));
             item.setDisp(false);
@@ -1593,8 +1593,8 @@ bool GfMenuObjShop::seqStartLevelUp() {
 void GfMenuObjShop::setGuideText(unsigned int id) {
     if (m_guideTextId != id) {
         ui::UIObjectAcc guide(m_handle, "TXT_common_guide");
-        unsigned int name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x146), "name", id));
-        guide.setText(ui::UIStr(GfDataBdat::getFP(0x118), name));
+        unsigned int name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_Msg_OperationGuide), "name", id));
+        guide.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_operation_guide), name));
         guide.setDisp(true);
         GfMenuObjUtil::CtrlParam param;
         param.m_methods = 0x10000000;
@@ -1757,7 +1757,7 @@ void GfMenuObjShop::refreshOrbRecipeOperation() {
 }
 
 bool GfMenuObjShop::getExcTaskRewardItem(unsigned int task, mm::mtl::FixedVector<unsigned short, 4>& items) {
-    unsigned char* bdat = GfDataBdat::getFP(0xF2);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
     if (bdat == nullptr || !GfMenuBdat::isValidBdatID(bdat, task)) {
         return false;
     }
@@ -1782,7 +1782,7 @@ bool GfMenuObjShop::getExcTaskRewardItem(unsigned int task, mm::mtl::FixedVector
 }
 
 bool GfMenuObjShop::getExcTaskReward(unsigned int task, unsigned int& value, GfMenuItemList* list, bool& hide) {
-    unsigned char* bdat = GfDataBdat::getFP(0xF2);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
     if (bdat != nullptr && GfMenuBdat::isValidBdatID(bdat, task)) {
         hide = static_cast<unsigned short>(Bdat::getVal(bdat, "HideReward", task)) != 0;
         list->clear();

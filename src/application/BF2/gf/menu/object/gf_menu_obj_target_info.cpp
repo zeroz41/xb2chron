@@ -516,7 +516,7 @@ void GfMenuObjTargetInfo::openSymbol(GfMenuCallContext* context, const OpenSymbo
                 }
             }
             if (GfMenuObjUtil::isValidExpansion(3) && param.m_icon == 2 && param.m_collect != 0) {
-                unsigned char* bdat = GfDataBdat::getFP(0x1E0);
+                unsigned char* bdat = GfDataBdat::getFP(BDAT_FLD_CollectionTable);
                 if (GfMenuBdat::isValidBdatID(bdat, param.m_collect)) {
                     unsigned short item = Bdat::getVal(bdat, "itm1ID", param.m_collect);
                     if (item != 0) {

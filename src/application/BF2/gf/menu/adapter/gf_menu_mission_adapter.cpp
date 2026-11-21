@@ -207,8 +207,8 @@ bool GfMenuMissionAdapter::update_MissionStatus() {
         row = 0xC;
         break;
     }
-    unsigned char* status = GfDataBdat::getFP(0x13D);
-    unsigned char* message = GfDataBdat::getFP(0xF5);
+    unsigned char* status = GfDataBdat::getFP(BDAT_MNU_Msg_Mercenaries);
+    unsigned char* message = GfDataBdat::getFP(BDAT_menu_ms);
     ui::UIStr text(message, (unsigned short)Bdat::getVal(status, "name", row));
     setText(text);
     return true;
@@ -311,24 +311,24 @@ bool GfMenuMissionAdapter::update_MissionCond() {
     switch (data.m_type) {
     case 1: {
         int index = data.m_param;  // read before getFP
-        bdat = GfDataBdat::getFP(0x1CF);
-        id = GfMenuObjUtil::getMsgIDFromList(0x141, index);
+        bdat = GfDataBdat::getFP(BDAT_itm_pcwpntype_ms);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Weapon_Type, index);
         break;
     }
     case 2:
-        bdat = GfDataBdat::getFP(0xF5);
-        id = GfMenuObjUtil::getMsgIDFromList(0x13D, 0x13);
+        bdat = GfDataBdat::getFP(BDAT_menu_ms);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Mercenaries, 0x13);
         break;
     case 3: {
         int index = data.m_param;  // read before getFP
-        bdat = GfDataBdat::getFP(0xF5);
-        id = GfMenuObjUtil::getMsgIDFromList(0x143, index);
+        bdat = GfDataBdat::getFP(BDAT_menu_ms);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Race, index);
         break;
     }
     case 4: {
         int index = data.m_param;  // read before getFP
-        bdat = GfDataBdat::getFP(0xF5);
-        id = GfMenuObjUtil::getMsgIDFromList(0x142, index);
+        bdat = GfDataBdat::getFP(BDAT_menu_ms);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Gender, index);
         break;
     }
     case 5:
@@ -343,8 +343,8 @@ bool GfMenuMissionAdapter::update_MissionCond() {
         break;
     case 7: {
         int index = data.m_param;  // read before getFP
-        bdat = GfDataBdat::getFP(0x114);
-        id = GfMenuObjUtil::getMsgIDFromList(0x13E, index + 1);
+        bdat = GfDataBdat::getFP(BDAT_menu_attr_ms);
+        id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_Attr, index + 1);
         break;
     }
     default:

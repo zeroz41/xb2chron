@@ -1091,10 +1091,10 @@ void GfMenuObjPouch2::setupFilter(ui::UIObjectAcc& acc, unsigned int filter) {
 
 void GfMenuObjPouch2::getFilterText(unsigned int filter, ui::UIStr& text) {
     if (GfMenuObjUtil::isValidExpansion(3)) {
-        ui::UIStr str(GfDataBdat::getFP(0x11D), GfMenuObjUtil::getMsgIDFromList(0x14D, filter + 1));
+        ui::UIStr str(GfDataBdat::getFP(BDAT_menu_filter_category), GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_PouchFilter_Ira, filter + 1));
         text.copy(str);
     } else {
-        ui::UIStr str(GfDataBdat::getFP(0x11D), GfMenuObjUtil::getMsgIDFromList(0x14C, filter + 1));
+        ui::UIStr str(GfDataBdat::getFP(BDAT_menu_filter_category), GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_PouchFilter, filter + 1));
         text.copy(str);
     }
 }

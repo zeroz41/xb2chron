@@ -635,7 +635,7 @@ bool GfMenuCharDataAdapter::update_BL_RoleName(const DataParamAcc& acc) {
     if (acc.getObjType() != 4) {
         return false;
     }
-    unsigned char* bdat = GfDataBdat::getFP(277);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_menu_role_name_ms);
     if (bdat == nullptr) {
         return false;
     }
@@ -748,7 +748,7 @@ bool GfMenuCharDataAdapter::update_BL_AffinityText(const DataParamAcc& acc) {
         return false;
     }
     unsigned int rank = GfDataBlade::getTrustRank(getBladeId(acc));
-    setText(ui::UIStr(GfDataBdat::getFP(0x128), rank));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_st_congeniality), rank));
     return rank != 0;
 }
 
@@ -929,7 +929,7 @@ bool GfMenuCharDataAdapter::update_BL_CorrectiveTypeName(const DataParamAcc& acc
     if (acc.getObjType() != 4) {
         return false;
     }
-    unsigned char* bdat = GfDataBdat::getFP(0x125);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_menu_st_correctionvalue);
     if (bdat == nullptr) {
         return false;
     }
@@ -971,7 +971,7 @@ bool GfMenuCharDataAdapter::update_BL_CVName(const DataParamAcc& acc) {
     if (name == 0) {
         return false;
     }
-    setText(ui::UIStr(GfDataBdat::getFP(0x137), name));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_cast_name), name));
     return true;
 }
 
@@ -987,7 +987,7 @@ bool GfMenuCharDataAdapter::update_BL_IlustName(const DataParamAcc& acc) {
     if (name == 0) {
         return false;
     }
-    setText(ui::UIStr(GfDataBdat::getFP(0x138), name));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_ilust_name), name));
     return true;
 }
 
@@ -1065,9 +1065,9 @@ bool GfMenuCharDataAdapter::update_BL_weaponTypeName(const DataParamAcc& acc) {
     if (acc.getObjType() != 4) {
         return false;
     }
-    unsigned char* weapons = GfDataBdat::getFP(0x141);
+    unsigned char* weapons = GfDataBdat::getFP(BDAT_MNU_Msg_Weapon_Type);
     unsigned char weaponType = GfDataBlade::getSDataBlade(getBladeId(acc))->m_weaponType;
-    unsigned char* names = GfDataBdat::getFP(0x1CF);
+    unsigned char* names = GfDataBdat::getFP(BDAT_itm_pcwpntype_ms);
     setText(ui::UIStr(names, static_cast<unsigned short>(Bdat::getVal(weapons, "name", weaponType))));
     return true;
 }
@@ -1076,9 +1076,9 @@ bool GfMenuCharDataAdapter::update_AttrName(const DataParamAcc& acc) {
     if (acc.getObjType() != 4 && acc.getObjType() != 5) {
         return false;
     }
-    unsigned char* attributes = GfDataBdat::getFP(0x13E);
+    unsigned char* attributes = GfDataBdat::getFP(BDAT_MNU_Msg_Attr);
     unsigned int attribute = acc.getAttribute(-1, false);
-    unsigned char* names = GfDataBdat::getFP(0x114);
+    unsigned char* names = GfDataBdat::getFP(BDAT_menu_attr_ms);
     setText(ui::UIStr(names, static_cast<unsigned short>(Bdat::getVal(attributes, "name", Bdat::getIdTop(names) + attribute))));
     return true;
 }
@@ -1166,7 +1166,7 @@ bool GfMenuCharDataAdapter::update_DR_ClassBuffName(const DataParamAcc& acc) {
     if (type == 0) {
         return false;
     }
-    setText(ui::UIStr(GfDataBdat::getFP(0x127), type));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_class), type));
     return true;
 }
 
@@ -1247,7 +1247,7 @@ bool GfMenuCharDataAdapter::update_EN_Family(const DataParamAcc& acc) {
     if (rsc == nullptr) {
         return false;
     }
-    unsigned char* families = GfDataBdat::getFP(0x157);
+    unsigned char* families = GfDataBdat::getFP(BDAT_MNU_MsgEnbFamily);
     if (families == nullptr) {
         return false;
     }
@@ -1260,7 +1260,7 @@ bool GfMenuCharDataAdapter::update_EN_Family(const DataParamAcc& acc) {
         return false;
     }
     unsigned int name = static_cast<unsigned short>(Bdat::getVal(families, "name", family - 1));
-    setText(ui::UIStr(GfDataBdat::getFP(0x130), name));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_enemy_category), name));
     return true;
 }
 
@@ -1379,9 +1379,9 @@ bool GfMenuCharDataAdapter::update_BL_GenderText(const DataParamAcc& acc) {
     } else {
         gender = 2;
     }
-    unsigned char* genders = GfDataBdat::getFP(0x142);
+    unsigned char* genders = GfDataBdat::getFP(BDAT_MNU_Msg_Gender);
     int top = Bdat::getIdTop(genders);
-    unsigned char* names = GfDataBdat::getFP(0xF5);
+    unsigned char* names = GfDataBdat::getFP(BDAT_menu_ms);
     setText(ui::UIStr(names, static_cast<unsigned short>(Bdat::getVal(genders, "name", top + gender))));
     return true;
 }
@@ -1448,7 +1448,7 @@ bool GfMenuCharDataAdapter::update_BL_RecastLv(const DataParamAcc& acc) {
         return false;
     }
     unsigned int blade = getBladeId(acc);
-    unsigned char* levels = GfDataBdat::getFP(0x172);
+    unsigned char* levels = GfDataBdat::getFP(BDAT_MNU_BlCoolTimeLv);
     float time = btl::Utility::GetBladeCoolTime(blade);
     if (m_virtualMode != 0 && GfMenuReference::getBladeVirtualEquipOrb() != 0) {
         unsigned int slot = GfMenuReference::getBladeVirtualEquipOrbSlot();
@@ -1522,7 +1522,7 @@ bool GfMenuCharDataAdapter::update_IRA_TeamName(const DataParamAcc& acc) {
         return false;
     }
     unsigned int driver = getDriverId(acc);
-    unsigned char* teams = GfDataBdat::getFP(0x89);
+    unsigned char* teams = GfDataBdat::getFP(BDAT_CHR_Ir);
     if (teams == nullptr || Bdat::getMember(teams, "TeamName") == nullptr) {
         return false;
     }
@@ -1537,7 +1537,7 @@ bool GfMenuCharDataAdapter::update_IRA_TeamName(const DataParamAcc& acc) {
     if (name == 0) {
         return false;
     }
-    setText(ui::UIStr(GfDataBdat::getFP(0x1A8), name));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_chr_dr_ms), name));
     return true;
 }
 
@@ -1654,14 +1654,14 @@ bool GfMenuCharDataAdapter::update_HobbyName(const DataParamAcc& acc) {
     unsigned int file;
     unsigned int name;
     if (stat == 1) {
-        name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x15A), "name", 1));
-        file = 0xF5;
+        name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 1));
+        file = BDAT_menu_ms;
     } else if (stat == 2) {
-        name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x15A), "name", 2));
-        file = 0xF5;
+        name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 2));
+        file = BDAT_menu_ms;
     } else if (item >= 12) {
         name = item - 11;
-        file = 0x12F;
+        file = BDAT_menu_favorite_category;
     } else {
         return false;
     }
@@ -1686,8 +1686,8 @@ bool GfMenuCharDataAdapter::update_FavoriteItemName(const DataParamAcc& acc) {
     ui::UIStr text;
     if (stat != 1) {
         if (stat == 2) {
-            unsigned int name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(0x15A), "name", 2));
-            text.copy(ui::UIStr(GfDataBdat::getFP(0xF5), name));
+            unsigned int name = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 2));
+            text.copy(ui::UIStr(GfDataBdat::getFP(BDAT_menu_ms), name));
         } else {
             GfMenuItemUtil::getItemName(10, item, text);
         }
@@ -1865,7 +1865,7 @@ bool GfMenuCharDataAdapter::update_EN_Genus(const DataParamAcc& acc) {
         return false;
     }
     unsigned int name = rsc->getRscEnGenusNAME(rsc->getRscEnTypeGenus(id));
-    setText(ui::UIStr(GfDataBdat::getFP(0x19A), name));
+    setText(ui::UIStr(GfDataBdat::getFP(BDAT_btl_engenus_ms), name));
     return true;
 }
 

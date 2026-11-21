@@ -120,11 +120,11 @@ void GfMenuObjNamedDialog::MainListener::reciveEvent(ui::EventData const& event,
         unsigned int index = GfMenuObjOption::getDifficultyIndex(difficulty);
         {
             ui::UIObjectAcc text(acc.m_handle, "TXT_en_diff");
-            if (GfDataBdat::getFP(0x169) == nullptr) {
+            if (GfDataBdat::getFP(BDAT_MNU_Msg_OptList) == nullptr) {
                 break;
             }
-            unsigned short message = GfMenuObjUtil::getMsgIDFromList(0x169, index + 1);
-            ui::UIStr str(GfDataBdat::getFP(0x135), message);
+            unsigned short message = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_OptList, index + 1);
+            ui::UIStr str(GfDataBdat::getFP(BDAT_menu_option_name_ms), message);
             text.setText(str);
         }
         if (difficulty < 5 && difficulty != 3) {

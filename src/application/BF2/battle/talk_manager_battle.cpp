@@ -258,7 +258,7 @@ TalkManager::BDAT_VALUE TalkManager::GetBdatData(CBdatWrapper& bdat, unsigned in
 }
 
 bool TalkManager::PlaySpWin(gf::GF_OBJ_HANDLE* handle, int id, bool noObject) {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x58 | BattleGlobal::sys()->m_challengeAnySuccess);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_Vo_WinSp | BattleGlobal::sys()->m_challengeAnySuccess);
     unsigned int voiceId = Bdat::getArrayValCheck(fp, "Voice", id, 0, 3);
     gf::GAME_VOICE_HANDLE* voice;
     {

@@ -184,7 +184,7 @@ bool GfFieldManager::getLandmarkNameId(unsigned char*& bdat, int& id) {
     if (landmark == nullptr) {
         return false;
     }
-    bdat = GfDataBdat::getFP(0x1B3);
+    bdat = GfDataBdat::getFP(BDAT_fld_landmark);
     id = landmark->getBdatInfo()->m_nameId;
     return true;
 }

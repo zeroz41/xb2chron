@@ -313,7 +313,7 @@ bool CharacterParameter::IsBuffInfinite(int buff) const {
 float CharacterParameter::GetTalentSinAttackSpeedBonus() const {
     float rate = 0.0f;
     if (BattleGlobal::sys()->m_challengeAnySuccess && IsBuff(29)) {
-        rate = Bdat::getValCheckU16(gf::GfDataBdat::getFP(0x11), "BaseRecast", 29) * 0.01f;
+        rate = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Buff), "BaseRecast", 29) * 0.01f;
     }
     return rate;
 }

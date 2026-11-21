@@ -42,12 +42,12 @@ bool GfEffectGround::getGroundEffectFileNameImpl(unsigned int kind, unsigned int
     if (footStepEffect == 0) {
         return false;
     }
-    unsigned char* materialFp = GfDataBdat::getFP(0x1dd);
+    unsigned char* materialFp = GfDataBdat::getFP(BDAT_Fx_Act_Surface_Table);
     if (materialFp == nullptr) {
         return false;
     }
     unsigned char effectId = Bdat::getVal(materialFp, material, kind);
-    unsigned char* footStepFp = GfDataBdat::getFP(0x1df);
+    unsigned char* footStepFp = GfDataBdat::getFP(BDAT_Fx_Surface_Chara_Table);
     if (effectId == 0 || footStepFp == nullptr) {
         return false;
     }
@@ -55,7 +55,7 @@ bool GfEffectGround::getGroundEffectFileNameImpl(unsigned int kind, unsigned int
     if (fileId == 0) {
         return false;
     }
-    fileName = reinterpret_cast<const char*>(Bdat::getVal(GfDataBdat::getFP(0x1de), "file_name", fileId));
+    fileName = reinterpret_cast<const char*>(Bdat::getVal(GfDataBdat::getFP(BDAT_Fx_FileName), "file_name", fileId));
     return fileName != nullptr;
 }
 

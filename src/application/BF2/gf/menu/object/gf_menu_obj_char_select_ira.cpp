@@ -275,11 +275,11 @@ void GfMenuObjCharSelectIra::refreshSubMenu(int index) {
     unsigned int title;
     unsigned int info;
     if (s_SubMenuMode == 1) {
-        bdat = GfDataBdat::getFP(0x182);
+        bdat = GfDataBdat::getFP(BDAT_MNU_CharDriverOrder_ira);
         title = acc.searchChild("TXT_index_dr");
         info = acc.searchChild("TXT_sub_menu_info_dr");
     } else {
-        bdat = GfDataBdat::getFP(0x184);
+        bdat = GfDataBdat::getFP(BDAT_MNU_CharBladeOrder_ira);
         title = acc.searchChild("TXT_index_bl");
         info = acc.searchChild("TXT_sub_menu_info_bl");
     }

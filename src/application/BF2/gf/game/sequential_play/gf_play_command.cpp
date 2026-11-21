@@ -716,9 +716,9 @@ GfPlayComMiniGame* GfPlayComMiniGame::create() {
 
 // hand: begin GfPlayComMenuChapter::~GfPlayComMenuChapter
 void GfPlayComStartTutorial::start() {
-    unsigned char* fp = GfDataBdat::getFP(0xFF);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial);
     if (GfMenuObjUtil::isValidExpansion(3)) {
-        if (unsigned char* fpLayer = GfDataBdat::getFP(0x100)) {
+        if (unsigned char* fpLayer = GfDataBdat::getFP(BDAT_MNU_Tutorial_Ira)) {
             Bdat::getIdTop(fpLayer);
             fp = fpLayer;
         }

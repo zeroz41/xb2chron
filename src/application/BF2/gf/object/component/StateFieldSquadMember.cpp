@@ -78,7 +78,7 @@ void StateFieldIdle::enter(GfComBehaviorEnemy* owner, ai::State* prev) {
     }
     if (static_cast<int>(setup->m_actMoveId) > 0) {
         pad_5c = -1.0f;
-        unsigned char* fp = GfDataBdat::getFP(0x6e);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
         int actMoveId = setup->m_actMoveId;
         for (int i = 0; i < 5; i++) {
             if (s_idleTimeColumns[i].m_stateId == id) {

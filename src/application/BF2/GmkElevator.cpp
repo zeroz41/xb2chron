@@ -1523,13 +1523,13 @@ void GmkNpcIdInfo::removeGmkNpc(AGmkNpc* npc) {
 
 void GmkNpcManager::create() {
     m_npcIdInfos.setAllocator(fw::FrameworkMemory::getAllocator(5));
-    unsigned char* fpA8 = gf::GfDataBdat::getFP(0xa8);
-    unsigned char* fp88 = gf::GfDataBdat::getFP(0x88);
-    unsigned char* fp8a = gf::GfDataBdat::getFP(0x8a);
+    unsigned char* fpA8 = gf::GfDataBdat::getFP(gf::BDAT_RSC_NpcList);
+    unsigned char* fp88 = gf::GfDataBdat::getFP(gf::BDAT_CHR_Dr);
+    unsigned char* fp8a = gf::GfDataBdat::getFP(gf::BDAT_CHR_Bl);
     unsigned int num = Bdat::getIdCount(fpA8) + Bdat::getIdCount(fp88) + Bdat::getIdCount(fp8a);
     m_npcIdInfos.reserve(num);
     m_npcIdInfos.resize(num);
-    m_npcIdTop = Bdat::getIdTop(gf::GfDataBdat::getFP(0xa8));
+    m_npcIdTop = Bdat::getIdTop(gf::GfDataBdat::getFP(gf::BDAT_RSC_NpcList));
 }
 
 const GmkNpcIdInfo* GmkNpcManager::getNpcIdInfoByNpcId(int npcId) const {
@@ -1537,9 +1537,9 @@ const GmkNpcIdInfo* GmkNpcManager::getNpcIdInfoByNpcId(int npcId) const {
 }
 
 int GmkNpcManager::getNpcIdInfoIdxFromNpcId(int npcId) {
-    unsigned char* fp88 = gf::GfDataBdat::getFP(0x88);
-    unsigned char* fp8a = gf::GfDataBdat::getFP(0x8a);
-    unsigned char* fpA8 = gf::GfDataBdat::getFP(0xa8);
+    unsigned char* fp88 = gf::GfDataBdat::getFP(gf::BDAT_CHR_Dr);
+    unsigned char* fp8a = gf::GfDataBdat::getFP(gf::BDAT_CHR_Bl);
+    unsigned char* fpA8 = gf::GfDataBdat::getFP(gf::BDAT_RSC_NpcList);
     if (npcId >= Bdat::getIdTop(fp88) && npcId < Bdat::getIdTop(fp88) + Bdat::getIdCount(fp88)) {
         return npcId - Bdat::getIdTop(fp88);
     }
@@ -3270,7 +3270,7 @@ void GmkCollection::create(const CreateInfo& info) {
     }
     setTargetable(gf::GfGameManager::isMapjumpWithSaveData() ? !isWaitRepop() : true);
     Bdat::uVal popDist;
-    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 1, 8);
+    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 1, 8);
     m_popDistSq = popDist.real * popDist.real;
 }
 
@@ -3332,7 +3332,7 @@ GmkPrecious::~GmkPrecious() { dispose(); }
 void GmkPrecious::create(const CreateInfo& info) {
     AGmkBase::create(info);
     Bdat::uVal popDist;
-    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 0x22, 8);
+    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x22, 8);
     m_popDistSq = popDist.real * popDist.real;
 }
 
@@ -3389,7 +3389,7 @@ void GmkGrave::BdatInfo::create(unsigned char* fp, int row, const AGmkBase& gmk)
     m_enPopId = 0;
     m_windowArg = 0;
     m_enPopId = Bdat::getValCheck(fp, "en_popID", row, 2);
-    unsigned char* mapFp = gf::GfDataBdat::getFP(0x5d);
+    unsigned char* mapFp = gf::GfDataBdat::getFP(gf::BDAT_FLD_maplist);
     if (mapFp != nullptr) {
         int mapId = gf::GfGameManager::getMapID();
         if (mapId >= Bdat::getIdTop(mapFp) && Bdat::getIdTop(mapFp) + Bdat::getIdCount(mapFp) > mapId) {
@@ -3614,7 +3614,7 @@ const mm::Vec3& getPlayerPos() {
 
 // the icon row of a quest target icon type (BDAT 0x7B member 1, rows 15..19), -1 for the others
 int getBdatIdOfQuestTargetIcon(unsigned int iconType) {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x7b);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     switch (iconType) {
     case 1:
         return (unsigned short)Bdat::getValCheck(fp, 1, 0xf, 2);
@@ -4008,7 +4008,7 @@ void GmkSalvage::popByRaffleResult() {
 
 void GmkSalvage::create(const CreateInfo& info) {
     AGmkBase::create(info);
-    unsigned char* fp = gf::GfDataBdat::getFP(0x7B);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     unsigned int popDist = Bdat::getValCheck(fp, 0, 0x1E, 8);
     m_popDistSq = *reinterpret_cast<float*>(&popDist) * *reinterpret_cast<float*>(&popDist);
     unsigned int dist = Bdat::getValCheck(fp, 0, 0x3A, 8);
@@ -4557,7 +4557,7 @@ void GmkSalvageLocator::debugDraw() const {
 void GmkSalvageLocator::createTboxGobInst() {
     m_isAccessed = false;
     disposeGobInst(false);
-    CBdatWrapper bdat(gf::GfDataBdat::getFP(0x77));
+    CBdatWrapper bdat(gf::GfDataBdat::getFP(gf::BDAT_FLD_SalvageItemSet));
     m_gob = gf::GfObjFactory::createGmkTbox(bdat, pad_e8);
     {
         gf::GfObjAcc acc(m_gob);
@@ -4680,7 +4680,7 @@ void GmkEnemyWave::create(const CreateInfo& info) {
         return a.m_index < b.m_index;
     });
     Bdat::uVal dist;
-    dist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 0x1E, 8);
+    dist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x1E, 8);
     m_accessDistSq = dist.real * dist.real;
     if (m_entries.size() != 0) {
         short lockName = m_entries[0].m_popInfo.m_battleLockName;
@@ -5107,7 +5107,7 @@ void GmkEnemyWave::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
     if (condition != 0 && !gf::GfGameCond::isGameCond(condition)) {
         const BdatInfo* bdat = getBdatInfo();
         gf::MenuCommonWindowParam param;
-        param.m_bdat = gf::GfDataBdat::getFP(0x1b1);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_fld_helpms);
         param.m_msgId = bdat->m_missMsgId;
         gf::GfPlayFactory::createCommonMessage(param);
         return;
@@ -5324,7 +5324,7 @@ void GmkBattleChallenge::seqWaveUpdate(float dt) {
         m_result = timer <= 0.0f ? 1 : 2;
         m_waveCount = clearedNum;
         if (m_waveCount < getWaveNum()) {
-            unsigned char* fp = gf::GfDataBdat::getFP(0x7B);
+            unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
             Bdat::uVal wait;
             if (timer <= 0.0f) {
                 wait.real = 0.0f;
@@ -5362,14 +5362,14 @@ void GmkBattleChallenge::suspend(bool flag) {
 
 // ---- GmkBattleChallengeReward (placeholder slot symbols: see its header)
 unsigned int GmkBattleChallengeReward::getBdatId_RSC_TboxList() const {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x4D);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl);
     mm::mtl::FixStr<32> column;
     column.format("TresureResource%d", m_index + 1);
     return Bdat::getValCheckU16(fp, column.m_str, m_bdatRow);
 }
 
 unsigned int GmkBattleChallengeReward::getBdatId_BTL_ChBtlRewardSet() const {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x4D);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl);
     mm::mtl::FixStr<16> column;
     column.format("TresureSet%d", m_index + 1);
     return Bdat::getValCheckU16(fp, column.m_str, m_bdatRow);
@@ -5493,7 +5493,7 @@ void GmkBattleChallengeReward::createTboxGobInst() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(gf::GfDataBdat::getFP(0x4D));
+    CBdatWrapper bdat(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl));
     m_gob = gf::GfObjFactory::createGmkTboxBattleChallenge(bdat, m_bdatRow, getBdatId_RSC_TboxList());
     {
         gf::GfObjAcc acc(m_gob);
@@ -5541,7 +5541,7 @@ void GmkBattleChallengeReward::seqWait(float) {
 }
 
 void GmkBattleChallengeReward::seqDepopWait(float dt) {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x7B);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     unsigned int value = Bdat::getValCheck(fp, 0, 0x52, 8);
     float waitTime = *reinterpret_cast<float*>(&value);
     m_timer += dt;
@@ -5788,7 +5788,7 @@ void GmkBattleChallengePortal::seqOpen(float) {
         if (gf::GfFieldSound* fieldSound = mm::mtl::PtrSingleton<gf::GfFieldSound>::sys()) {
             sound->playSe(se, fieldSound->getMapPack(), 1.0f, fw::SoundCategory(0));
             Bdat::uVal wait;
-            wait.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 0x55, 8);
+            wait.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x55, 8);
             m_timer = wait.real;
             m_seq = &GmkBattleChallengePortal::seqWait;
         }
@@ -5841,7 +5841,7 @@ bool GmkCamp::BdatInfo::isCondMatched() const {
 
 void GmkCamp::create(const CreateInfo& info) {
     AGmkBase::create(info);
-    unsigned char* fp = gf::GfDataBdat::getFP(0x7B);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     unsigned int dist = Bdat::getValCheck(fp, 0, 0x58, 8);
     float popDist = *reinterpret_cast<float*>(&dist);
     m_popDistSq = popDist * popDist;
@@ -5985,7 +5985,7 @@ void GmkSealedStone::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase
 
 void GmkSealedStone::create(const CreateInfo& info) {
     AGmkBase::create(info);
-    gf::GfDataBdat::getFP(0x7B);
+    gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     m_seq = &GmkSealedStone::seqValidateResHandle;
 }
 
@@ -6378,7 +6378,7 @@ GmkKizunaTalk::~GmkKizunaTalk() { dispose(); }
 void GmkKizunaTalk::create(const CreateInfo& info) {
     AGmkBase::create(info);
     Bdat::uVal popDist;
-    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 0x1E, 8);
+    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x1E, 8);
     m_popDistSq = popDist.real * popDist.real;
 }
 
@@ -6475,7 +6475,7 @@ void GmkKizunaTalk::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
     } else {
         const BdatInfo* info = getBdatInfo();
         gf::GfMenuObjCommonText::OpenKizunaParam param;
-        param.m_bdat = gf::GfDataBdat::getFP(0x1B2);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_fld_kizunatalktitle);
         param.m_id = info->m_title;
         param.m_value = info->m_evCondition;
         gf::GfPlayFactory::createMenuObjCommonText(param);
@@ -7034,7 +7034,7 @@ void GmkFieldLock::update(float dt) {
     if (m_collision.m_leaderEntered && pad_c0 > 2.0f && gf::GfGameManager::isFieldLockMsgOK()) {
         unsigned short msgId = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->m_txtId;
         gf::MenuCommonWindowParam param;
-        param.m_bdat = gf::GfDataBdat::getFP(0x1b1);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_fld_helpms);
         param.m_msgId = msgId;
         gf::GfPlayFactory::createCommonMessage(param);
     }
@@ -7896,7 +7896,7 @@ void GmkTbox::BdatInfo::create(unsigned char* fp, int row, const AGmkBase& gmk) 
     m_msgdigVisible = (unsigned char)Bdat::getValCheck(fp, "msgdigVisible", row, 1);
     {
         unsigned short rscId = Bdat::getValCheck(fp, "RSC_ID", row, 2);
-        unsigned char* rscFp = gf::GfDataBdat::getFP(0xAC);
+        unsigned char* rscFp = gf::GfDataBdat::getFP(gf::BDAT_RSC_TboxList);
         unsigned short visibleR = Bdat::getValCheck(rscFp, "visible_Radius", rscId, 2);
         m_visibleRadiusSq = (float)visibleR * (float)visibleR;
         unsigned short invisibleR = Bdat::getValCheck(rscFp, "invisible_Radius", rscId, 2);
@@ -7904,7 +7904,7 @@ void GmkTbox::BdatInfo::create(unsigned char* fp, int row, const AGmkBase& gmk) 
     }
     {
         unsigned short rscId = Bdat::getValCheck(fp, "RSC_ID", row, 2);
-        m_category = Bdat::getFlagVal(gf::GfDataBdat::getFP(0xAC), "flag", rscId, "TBOX_category") != 0;
+        m_category = Bdat::getFlagVal(gf::GfDataBdat::getFP(gf::BDAT_RSC_TboxList), "flag", rscId, "TBOX_category") != 0;
     }
     if (Bdat::getMember(fp, "DigPopflg") != nullptr) {
         m_digPop = Bdat::getFlagVal(fp, "flag", row, "DigPopflg") != 0;
@@ -8029,7 +8029,7 @@ bool GmkJump::BdatInfo::isPopCondMatched() const {
 // no row for the map: disposed again
 void GmkJump::create(const CreateInfo& info) {
     AGmkBase::create(info);
-    unsigned char* fp = gf::GfDataBdat::getFP(0x5D);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_maplist);
     if (fp != nullptr) {
         int mapId = gf::GfGameManager::getMapID();
         if (mapId >= Bdat::getIdTop(fp) && Bdat::getIdTop(fp) + Bdat::getIdCount(fp) > mapId) {
@@ -8044,7 +8044,7 @@ void GmkJump::create(const CreateInfo& info) {
             m_eneRelease.m_horizontalSq = r * r;
             m_eneRelease.m_verticalSq = h * h;
             Bdat::uVal iconDist;
-            iconDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 1, 8);
+            iconDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 1, 8);
             m_iconDistSq = iconDist.real * iconDist.real;
             return;
         }
@@ -8219,7 +8219,7 @@ void GmkJump::validateIconPos() {
     } else {
         pos = data->m_startPos;
         Bdat::uVal height;
-        height.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 0x25, 8);
+        height.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x25, 8);
         pos.y += height.real;
         rotY = data->m_rotY;
     }
@@ -8265,7 +8265,7 @@ void GmkLandmark::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& g
     m_cndId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "cndID", row, 2);
     m_noTelop = Bdat::getFlagVal(bdat.m_fp, "flag", row, "noTelop") != 0;
     if (m_nameId != 0) {
-        m_name = Bdat::getMSText(gf::GfDataBdat::getFP(0x1B3), m_nameId);
+        m_name = Bdat::getMSText(gf::GfDataBdat::getFP(gf::BDAT_fld_landmark), m_nameId);
     }
 }
 
@@ -8812,7 +8812,7 @@ void GmkElevator::onPlayerAccessed(gf::GF_OBJ_HANDLE* gob) {
     if (info->m_opCondition != 0 && !gf::GfGameCond::isGameCond(info->m_opCondition)) {
         unsigned short msgId = info->m_missMsgId;
         gf::MenuCommonWindowParam param;
-        param.m_bdat = gf::GfDataBdat::getFP(0x1b1);
+        param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_fld_helpms);
         param.m_msgId = msgId;
         gf::GfPlayFactory::createCommonMessage(param);
         return;
@@ -9306,7 +9306,7 @@ void GmkDoor::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
     }
     unsigned short msgId = info->m_missMsgId;
     gf::MenuCommonWindowParam param;
-    param.m_bdat = gf::GfDataBdat::getFP(0x1b1);
+    param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_fld_helpms);
     param.m_msgId = msgId;
     gf::GfPlayFactory::createCommonMessage(param);
 }
@@ -9409,7 +9409,7 @@ void GmkWarp::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) 
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_bootedGmk = BootedGmkCond(bdat, row, nullptr);
     m_nameRadius = (unsigned short)Bdat::getValCheck(bdat.m_fp, "nameRadius", row, 2);
-    unsigned char* fp = gf::GfDataBdat::getFP(0x5D);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_maplist);
     if (fp != nullptr) {
         int mapId = gf::GfGameManager::getMapID();
         if (mapId >= Bdat::getIdTop(fp) && Bdat::getIdTop(fp) + Bdat::getIdCount(fp) > mapId) {
@@ -9460,7 +9460,7 @@ bool GmkWarp::BdatInfo::isDepopCondMatched(const mm::Vec3& pos) const {
 void GmkWarp::create(const CreateInfo& info) {
     AGmkBase::create(info);
     Bdat::uVal popDist;
-    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 1, 8);
+    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 1, 8);
     m_popDistSq = popDist.real * popDist.real;
 }
 
@@ -9679,7 +9679,7 @@ bool GmkClimbing::BdatInfo::isPopCondMatched() const {
 
 void GmkClimbing::create(const CreateInfo& info) {
     m_iconPos = *m_pos;
-    unsigned int height = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 0x25, 8);
+    unsigned int height = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 0x25, 8);
     m_iconPos.y += *reinterpret_cast<float*>(&height);
     AGmkBase::create(info);
 }
@@ -9711,7 +9711,7 @@ void GmkClimbing::createIcon() {
     gf::GfMenuObjFieldIcon::OpenParam param;
     param.m_offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);
     param.m_offset.m_bone = nullptr;
-    param.m_icon = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(0x7b), 1, 0x26, 2);
+    param.m_icon = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 1, 0x26, 2);
     param.m_pos.x = m_iconPos.x;
     param.m_pos.y = m_iconPos.y;
     param.m_pos.z = m_iconPos.z;
@@ -10090,13 +10090,13 @@ void GmkCollection::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase&
     m_nameRadius = (unsigned short)Bdat::getValCheck(bdat.m_fp, "nameRadius", row, 2);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     Bdat::uVal popDist;
-    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(0x7B), 0, 1, 8);
+    popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 1, 8);
     m_popDistSq = popDist.real * popDist.real;
     if (gf::GfGameManager::isGameTypeIra()) {
         m_rarity = (unsigned char)Bdat::getValCheck(bdat.m_fp, "rarity", row, 1);
         m_collectionTable = Bdat::getValCheckU16(bdat.m_fp, "CollectionTable", row);
         if (m_collectionTable != 0) {
-            unsigned char* fp = gf::GfDataBdat::getFP(0x1E0);
+            unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_CollectionTable);
             if (Bdat::getValCheckU8(fp, "randitmPopMin", m_collectionTable) == 1 &&
                 Bdat::getValCheckU8(fp, "randitmPopMax", m_collectionTable) == 1) {
                 unsigned short itemId = Bdat::getValCheckU16(fp, "itm1ID", m_collectionTable);
@@ -10486,7 +10486,7 @@ void GmkEnemyInsts::PopInfo::PopEnemyInfo::dispose() {
 }
 
 void GmkEnemyInsts::PopInfo::removeDefeatedNamedEnemyInfo() {
-    unsigned char* fp = gf::GfDataBdat::getFP(0x8b);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnArrange);
     for (unsigned int i = 0; i < 4; i++) {
         PopEnemyInfo& info = m_enemyInfos[i];
         if (info.pad_10 != nullptr && info.pad_18 != nullptr && Bdat::getFlagVal(fp, "Flag", info.m_eneId, "Named") != 0 &&
@@ -10866,7 +10866,7 @@ unsigned int GmkCollection::getCategoryName_fld_gmkname() const {
     if (isValid()) {
         const BdatInfo* info = getBdatInfo();
         if (info->m_collectionTable != 0) {
-            unsigned char* fp = gf::GfDataBdat::getFP(0x1e0);
+            unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_CollectionTable);
             if (fp != nullptr) {
                 return Bdat::getValCheck(fp, "categoryName", info->m_collectionTable, 2);
             }
@@ -11254,7 +11254,7 @@ void GmkPrecious::createMenuIcon() {
     param.m_pos.x = m_pos->x;
     param.m_pos.y = m_pos->y;
     param.m_pos.z = m_pos->z;
-    unsigned char* fp = gf::GfDataBdat::getFP(0x7b);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     gf::GfMenuBdat::getMenuOffset((unsigned short)Bdat::getValCheck(fp, 1, 0x2a, 2), param.m_offset);
     gf::GfMenuObjFieldIcon::open(m_menuIcon, param);
 }

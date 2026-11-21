@@ -9,7 +9,7 @@ void AiScriptDataManager::init() {
 }
 
 void AiScriptDataManager::_init() {
-    unsigned char* fp = gf::GfDataBdat::getFP(0);
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Ai);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
     int num = count;

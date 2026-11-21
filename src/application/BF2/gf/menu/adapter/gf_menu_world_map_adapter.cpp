@@ -63,8 +63,8 @@ GfMenuWorldMapAdapter* GfMenuWorldMapAdapter::create(unsigned int handle, unsign
 }
 
 bool GfMenuWorldMapAdapter::update_WorldMapName() {
-    unsigned int name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(0x5D), "nameID", m_mapId);
-    ui::UIStr text(GfDataBdat::getFP(0x1B4), name);
+    unsigned int name = (unsigned short)Bdat::getVal(GfDataBdat::getFP(BDAT_FLD_maplist), "nameID", m_mapId);
+    ui::UIStr text(GfDataBdat::getFP(BDAT_fld_mapinfo), name);
     setText(text);
     return true;
 }

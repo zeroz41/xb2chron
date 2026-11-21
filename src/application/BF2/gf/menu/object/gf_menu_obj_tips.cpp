@@ -62,11 +62,11 @@ void GfMenuObjTips::start(unsigned int param) {
 }
 
 void GfMenuObjTips::unlockTips(unsigned int id) {
-    unsigned char* fp = GfDataBdat::getFP(0x102);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr || id < Bdat::getIdTop(fp)) {
         return;
     }
-    fp = GfDataBdat::getFP(0x102);
+    fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr) {
         return;
     }
@@ -75,11 +75,11 @@ void GfMenuObjTips::unlockTips(unsigned int id) {
 }
 
 void GfMenuObjTips::setTipsNoView(unsigned int id) {
-    unsigned char* fp = GfDataBdat::getFP(0x102);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr || id < Bdat::getIdTop(fp)) {
         return;
     }
-    fp = GfDataBdat::getFP(0x102);
+    fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr) {
         return;
     }
@@ -161,8 +161,8 @@ void GfMenuObjTips::initialize() {
         if (GfMenuManager::isClearCheck()) {
             m_onlyIra = GfMenuObjUtil::isValidExpansion(3) && GfMenuManager::isOnlyIra();
             if (m_onlyIra) {
-                unsigned char* fp = GfDataBdat::getFP(0x10C);
-                unsigned char* message = GfDataBdat::getFP(0x13B);
+                unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_AnnouncePageIra);
+                unsigned char* message = GfDataBdat::getFP(BDAT_menu_announce);
                 unsigned short title = Bdat::getVal(fp, "title", 1);
                 unsigned short summary = Bdat::getVal(fp, "summary", 1);
                 ui::UIObjectAcc(main.m_handle, "TXT_page_index").setText(ui::UIStr(message, title));
@@ -186,11 +186,11 @@ void GfMenuObjTips::update() {
 // Inferred helper (the name is not the original's): whether a tips id's row is unread, bit 1 of local game flag 2's
 // entry id - top + 0xEF05 clear (BDAT table 0x102's id top); true for an id outside the table.
 static inline bool isTipsUnread(unsigned int id) {
-    unsigned char* fp = GfDataBdat::getFP(0x102);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr || id < Bdat::getIdTop(fp)) {
         return true;
     }
-    fp = GfDataBdat::getFP(0x102);
+    fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr) {
         return true;
     }
@@ -200,11 +200,11 @@ static inline bool isTipsUnread(unsigned int id) {
 void GfMenuObjTips::refreshList(bool) {
     ui::UIObjectAcc list(m_handle, "LAY_list");
     mm::mtl::FixStr<32> name;
-    unsigned char* fp = GfDataBdat::getFP(0x102);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr) {
         return;
     }
-    unsigned char* message = GfDataBdat::getFP(299);
+    unsigned char* message = GfDataBdat::getFP(BDAT_menu_tutorial_chbtl);
     if (message == nullptr) {
         return;
     }
@@ -236,8 +236,8 @@ void GfMenuObjTips::ListListener::reciveEvent(const ui::EventData& event, unsign
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
     case 1: {
-        unsigned char* fp = GfDataBdat::getFP(0x102);
-        if (fp != nullptr && GfDataBdat::getFP(299) != nullptr) {
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
+        if (fp != nullptr && GfDataBdat::getFP(BDAT_menu_tutorial_chbtl) != nullptr) {
             int top = Bdat::getIdTop(fp);
             m_owner->m_idList->clear();
             for (int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -320,11 +320,11 @@ void GfMenuObjTips::ListListener::reciveEvent(const ui::EventData& event, unsign
 }
 
 bool GfMenuObjTips::isUnlockTipsID(unsigned int id) {
-    unsigned char* fp = GfDataBdat::getFP(0x102);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr || id < Bdat::getIdTop(fp)) {
         return false;
     }
-    fp = GfDataBdat::getFP(0x102);
+    fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr) {
         return false;
     }
@@ -347,14 +347,14 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
         break;
     case 0x21: {
         unsigned int id = event.m_param0;
-        unsigned char* fp = GfDataBdat::getFP(0x102);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
         if (fp == nullptr || Bdat::getIdTop(fp) > id) {
-            fp = GfDataBdat::getFP(0x101);
+            fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Chbtl);
             if (fp == nullptr) {
                 break;
             }
         }
-        unsigned char* message = GfDataBdat::getFP(299);
+        unsigned char* message = GfDataBdat::getFP(BDAT_menu_tutorial_chbtl);
         if (message == nullptr) {
             break;
         }
@@ -443,7 +443,7 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
         m_textIndex = top;
         GfMenuObject::releaseTimer(acc.m_handle);
         GfMenuObject::registTimer(acc.m_handle, 0, 0.5f, true);
-        unsigned char* tips = GfDataBdat::getFP(0x102);
+        unsigned char* tips = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
         if (tips != nullptr && Bdat::getIdTop(tips) <= id) {
             m_owner->setViewTipsID(id);
         }
@@ -546,11 +546,11 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
 }
 
 void GfMenuObjTips::setViewTipsID(unsigned int id) {
-    unsigned char* fp = GfDataBdat::getFP(0x102);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr || id < Bdat::getIdTop(fp) || !isUnlockTipsID(id)) {
         return;
     }
-    fp = GfDataBdat::getFP(0x102);
+    fp = GfDataBdat::getFP(BDAT_MNU_Tutorial_Tips);
     if (fp == nullptr) {
         return;
     }

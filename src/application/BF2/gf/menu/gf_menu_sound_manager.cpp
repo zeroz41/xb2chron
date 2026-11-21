@@ -14,7 +14,6 @@ namespace gf {
 
 namespace {
 // the BDAT table of jingles: a row's "resource" (a BGM list row) and "time" (how long it plays)
-const unsigned int JINGLE_BDAT = 0x188;  // the name is not the original's
 
 // the jingles that leave the field BGM as it is (playJingle does not turn it down for them, and postUpdate does not
 // turn it back up after them); the name is not the original's
@@ -60,7 +59,7 @@ void GfMenuSoundManager::postUpdate(const fw::UpdateInfo& info) {
     if (sound == nullptr) {
         return;
     }
-    unsigned char* fp = GfDataBdat::getFP(JINGLE_BDAT);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_SoundBgm);
     for (JingleInfo* it = manager->m_jingles.begin(); it != manager->m_jingles.end();) {
         // a float column: its value is the low 32 bits of what getVal returns
         unsigned int timeBits = static_cast<unsigned int>(Bdat::getVal(fp, "time", it->m_id));
@@ -101,7 +100,7 @@ SoundHandle GfMenuSoundManager::playJingle(unsigned int id) {
     if (sound == nullptr) {
         return SoundHandle(0);
     }
-    unsigned char* fp = GfDataBdat::getFP(JINGLE_BDAT);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_SoundBgm);
     unsigned short resource = static_cast<unsigned short>(Bdat::getVal(fp, "resource", id));
     const char* name;
     if (resource == 0 || (name = GfBdatBgm::get()->getBgmListfilename(resource)) == nullptr || name[0] == '\0') {

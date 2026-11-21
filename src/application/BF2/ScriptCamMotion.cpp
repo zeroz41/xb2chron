@@ -163,7 +163,7 @@ static int fn_7100657B04(VMThread* pThread) {
 // btl_ai.getElemComboStage
 static int fn_7100657B48(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
-    unsigned char* bdat = gf::GfDataBdat::getFP(0x23);
+    unsigned char* bdat = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
     int top = Bdat::getIdTop(bdat);
     int count = Bdat::getIdCount(bdat);
     int value = -1;
@@ -177,7 +177,7 @@ static int fn_7100657B48(VMThread* pThread) {
 // btl_ai.getElemComboAtr
 static int fn_7100657BF8(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
-    unsigned char* bdat = gf::GfDataBdat::getFP(0x23);
+    unsigned char* bdat = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
     int top = Bdat::getIdTop(bdat);
     int count = Bdat::getIdCount(bdat);
     int value = -1;

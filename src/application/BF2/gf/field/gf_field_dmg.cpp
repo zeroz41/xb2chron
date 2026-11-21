@@ -102,7 +102,7 @@ unsigned int GfFieldDmg::calculateDamage(unsigned int hp, unsigned char percent,
 
 void GfFieldDmgManager::create(const GfSetupParam& param) {
     dispose();
-    unsigned char* fp = GfDataBdat::getFP(0x6D);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_DMGFloor);
     int count = Bdat::getIdCount(fp);
     m_bdatInfos.setAllocator(getAllocator(ALLOCATOR(0)));
     m_bdatInfos.reserve(count);
@@ -117,7 +117,7 @@ GfFieldDmgManager::~GfFieldDmgManager() {
 void GfFieldDmgManager::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     if (gev == GEV(5)) {
         m_bdatInfos.clear();
-        CBdatWrapper bdat(GfDataBdat::getFP(0x6D));
+        CBdatWrapper bdat(GfDataBdat::getFP(BDAT_FLD_DMGFloor));
         int count = Bdat::getIdCount(bdat.m_fp);
         for (int i = 0; i < count; i++) {
             int id = Bdat::getIdTop(bdat.m_fp) + i;

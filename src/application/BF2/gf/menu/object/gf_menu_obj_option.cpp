@@ -99,7 +99,7 @@ void GfMenuObjOption::dispItemBase(unsigned int category, unsigned int index, bo
 void GfMenuObjOption::updateInfo(unsigned int index) {
     ui::UIObjectAcc acc(m_infoHandle);
     if (acc.m_object != nullptr) {
-        acc.setText(ui::UIStr(GfDataBdat::getFP(0x136), (unsigned short)Bdat::getVal(m_capBdat, "cap_id", index + 1)));
+        acc.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_option_cap_ms), (unsigned short)Bdat::getVal(m_capBdat, "cap_id", index + 1)));
     }
 }
 
@@ -260,8 +260,8 @@ void GfMenuObjOption::SubMenuListener::reciveEvent(ui::EventData const& event, u
                 indexText.setText(str);
             }
             if (msg != 0) {
-                unsigned short id = GfMenuObjUtil::getMsgIDFromList(0x164, msg);
-                infoText.setText(ui::UIStr(GfDataBdat::getFP(0x119), id));
+                unsigned short id = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_MenuDescription, msg);
+                infoText.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_sub_contents_ms), id));
             }
         }
         if (index != prev && hasPrev) {

@@ -403,7 +403,7 @@ void GfMenuObject::closeFSLayer(unsigned int handle, bool flag0, bool flag1) {
 }
 
 unsigned int GfMenuObject::getMenuLayerID(unsigned int menuId) {
-    unsigned char* bdat = GfDataBdat::getFP(0x173);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_FSMenu);
     if (bdat != nullptr && GfMenuBdat::isValidBdatID(bdat, menuId)) {
         return static_cast<unsigned short>(Bdat::getVal(bdat, "layer_id", menuId));
     }
@@ -411,7 +411,7 @@ unsigned int GfMenuObject::getMenuLayerID(unsigned int menuId) {
 }
 
 unsigned int GfMenuObject::getMenuIconID(unsigned int menuId) {
-    unsigned char* bdat = GfDataBdat::getFP(0x173);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_FSMenu);
     if (bdat != nullptr && GfMenuBdat::isValidBdatID(bdat, menuId)) {
         return static_cast<unsigned short>(Bdat::getVal(bdat, "icon", menuId));
     }
@@ -419,20 +419,20 @@ unsigned int GfMenuObject::getMenuIconID(unsigned int menuId) {
 }
 
 bool GfMenuObject::getMenuText(unsigned int menuId, unsigned char*& file, unsigned int& msgId) {
-    unsigned char* bdat = GfDataBdat::getFP(0x173);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_FSMenu);
     if (bdat != nullptr && GfMenuBdat::isValidBdatID(bdat, menuId)) {
         msgId = static_cast<unsigned short>(Bdat::getVal(bdat, "text", menuId));
-        file = GfDataBdat::getFP(0x119);
+        file = GfDataBdat::getFP(BDAT_menu_sub_contents_ms);
         return true;
     }
     return false;
 }
 
 bool GfMenuObject::getMenuDesc(unsigned int menuId, unsigned char*& file, unsigned int& msgId) {
-    unsigned char* bdat = GfDataBdat::getFP(0x173);
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_FSMenu);
     if (bdat != nullptr && GfMenuBdat::isValidBdatID(bdat, menuId)) {
-        msgId = GfMenuObjUtil::getMsgIDFromList(0x164, static_cast<unsigned short>(Bdat::getVal(bdat, "desc", menuId)));
-        file = GfDataBdat::getFP(0x119);
+        msgId = GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_Msg_MenuDescription, static_cast<unsigned short>(Bdat::getVal(bdat, "desc", menuId)));
+        file = GfDataBdat::getFP(BDAT_menu_sub_contents_ms);
         return true;
     }
     return false;

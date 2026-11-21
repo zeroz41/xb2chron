@@ -894,9 +894,9 @@ void GfBdatMaplist::destroyFP() {
 
 void GfBdatMaplist::createFP() {
 #line 135
-    m_fpMaplist = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x5D));
-    m_fpWeatherInfo = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x5F));
-    m_fpTimeInfo = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(0x5E));
+    m_fpMaplist = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_maplist));
+    m_fpWeatherInfo = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_WeatherInfo));
+    m_fpTimeInfo = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_TimeInfo));
 }
 
 void GfBdatMaplist::bdatRefresh() {

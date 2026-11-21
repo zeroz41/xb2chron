@@ -44,7 +44,7 @@ namespace enemy {
 __attribute__((used)) static const char* s_routePointCmdNames[7] = {nullptr, nullptr, "C_uniqueA", "C_uniqueB", "C_specialA_00", "C_specialB_00", nullptr};
 
 void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
-    unsigned char* fp = GfDataBdat::getFP(0x6e);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
     GfObjSetupEnemy* setup =
         mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(owner->m_owner)->m_handle)->m_setup);
     pad_18 = Bdat::getValCheck(fp, "actMove_Atr", setup->m_actMoveId, 1);
@@ -58,7 +58,7 @@ void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
         }
     }
     Bdat::uVal interval;
-    interval.ulong = Bdat::getValCheck(GfDataBdat::getFP(0x7b), 0, 0x34, 8);
+    interval.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 0, 0x34, 8);
     pad_98 = interval.real;
     int slope = 1;
     if (pad_18 & 0x20) {

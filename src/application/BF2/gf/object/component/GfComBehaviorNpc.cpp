@@ -92,7 +92,7 @@ void GfComBehaviorNpc::BdatInfo::create(const CBdatWrapper& bdat, int id, const 
         break;
     }
     if (m_talkEventId != 0) {
-        unsigned char* fp = GfDataBdat::getFP(0xeb);
+        unsigned char* fp = GfDataBdat::getFP(BDAT_EVT_listTlk01);
         if (Bdat::getIdTop(fp) <= m_talkEventId && m_talkEventId < Bdat::getIdTop(fp) + Bdat::getIdCount(fp) &&
             m_shopId == 0) {
             pad_1a = true;
@@ -108,12 +108,12 @@ bool GfComBehaviorNpc::BdatInfo::isIconTalkBonus() const {
     if (!pad_1a) {
         return false;
     }
-    unsigned char* fp = GfDataBdat::getFP(0xeb);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_EVT_listTlk01);
     return !GfDataNpc::isTalkBonusFlag(m_talkEventId + 41878 - Bdat::getIdTop(fp));
 }
 
 void GfComBehaviorNpc::BdatInfo::setTalkBonusFlag() const {
-    unsigned char* fp = GfDataBdat::getFP(0xeb);
+    unsigned char* fp = GfDataBdat::getFP(BDAT_EVT_listTlk01);
     GfDataNpc::setTalkBonusFlag(m_talkEventId + 41878 - Bdat::getIdTop(fp), 1);
 }
 
