@@ -103,6 +103,46 @@ bool PadRelay::checkAction(const ResAction& action) {
     return true;
 }
 
+#ifdef XC2_SW2
+void PadRelay::invokeAction(const ResActionInfo& info) {
+    mm::mtl::FixStr<32> key(info.m_name);
+    ActionMap::iterator n = m_actions.find(key);
+    if (n != m_actions.end()) {
+        if (n->second.isValid()) {
+            n->second();
+        }
+    }
+}
+
+void PadRelay::invokeAxis(const ResAxisInfo& info) {
+    mm::mtl::FixStr<32> key(info.m_name);
+    AxisMap::iterator n = m_axes.find(key);
+    if (n != m_axes.end()) {
+        if (n->second.isValid()) {
+            const PadData& pad = PadManager::getControlPadData(m_padNo);
+            float value;
+            switch (info.m_axis) {
+            case 0:
+                value = pad.m_lx;
+                break;
+            case 1:
+                value = pad.m_ly;
+                break;
+            case 2:
+                value = pad.m_rx;
+                break;
+            case 3:
+                value = pad.m_ry;
+                break;
+            default:
+                value = 0.0f;
+                break;
+            }
+            n->second(value * info.m_scale);
+        }
+    }
+}
+#else
 void PadRelay::invokeAction(const ResActionInfo& info) {
     mm::mtl::FixStr<32> key(info.m_name);
     if (ActionMap::node* n = m_actions.find(key)) {
@@ -139,6 +179,7 @@ void PadRelay::invokeAxis(const ResAxisInfo& info) {
         }
     }
 }
+#endif  // XC2_SW2
 
 bool PadRelayUtil::getFwPadKey(unsigned int pad, const char* name, unsigned int action, unsigned int key,
                                unsigned int* pKey) {

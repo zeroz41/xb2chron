@@ -104,6 +104,11 @@ void GfFobjSeManager::update(float deltaTime) {
             --it;
         }
     }
+#ifdef XC2_SW2
+    for (mm::mtl::Map<unsigned short, float>::iterator it = m_seTimes.begin(); it != m_seTimes.end(); ++it) {
+        it->second += deltaTime;
+    }
+#else
     typedef mm::mtl::Map<unsigned short, float>::tree_type Tree;
     Tree& tree = m_seTimes.m_tree;
     Tree::node* n = nullptr;
@@ -116,6 +121,7 @@ void GfFobjSeManager::update(float deltaTime) {
     for (; n != nullptr; n = tree.next(n)) {
         n->value.second += deltaTime;
     }
+#endif
 }
 
 GfFobjGottenEffectManager::GfFobjGottenEffectManager(const CreateInfo* info) {
@@ -544,8 +550,10 @@ int GfFobjDropitem::getResBdatIdFromItemId(int itemId) {
 
 }  // namespace gf
 
+#ifndef XC2_SW2
 // GfFobjSeManager::createSe (not written yet) adds a sound's time
 template mm::mtl::Map<unsigned short, float>::node* mm::mtl::Map<unsigned short, float>::tree_type::insert(const mm::mtl::Map<unsigned short, float>::tree_type::value_type&);
+#endif
 
 // the pair vector's growth (its user is not written yet)
 template void mm::mtl::Vector<std::pair<int, float> >::expand(size_t, size_t);

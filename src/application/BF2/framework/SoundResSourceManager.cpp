@@ -111,11 +111,19 @@ unsigned int SoundResSourceManager::playSe(const char* name, float volume, const
     if (self == nullptr || sound == nullptr) {
         return 0;
     }
+#ifdef XC2_SW2
+    mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>::iterator it = self->m_sources.find(anm::StringPtr(name));
+    if (it == self->m_sources.end()) {
+        return 0;
+    }
+    const ResSoundSourceBase* source = it->second;
+#else
     mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>::node* node = self->m_sources.find(anm::StringPtr(name));
     if (node == nullptr) {
         return 0;
     }
     const ResSoundSourceBase* source = node->value.second;
+#endif
     if (source->m_type == 0) {
         const ResSimpleSoundSource* simple = static_cast<const ResSimpleSoundSource*>(source);
         SoundPack* pack = sound->findPack(simple->m_data.m_packName, nullptr);

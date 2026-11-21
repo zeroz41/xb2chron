@@ -35,6 +35,53 @@ struct MapPair {
     V second;
 };
 
+}}  // namespace mm::mtl
+
+#ifdef XC2_SW2
+#include <map>
+#include "ml/MlMem.h"
+#include "mm/mtl/StlAllocator.h"
+#include "mtl/MemManager.h"
+
+namespace mm { namespace mtl {
+
+// Switch 2's mm_lib keeps no red-black tree of its own (none of red_black_tree.h's or map.h's assertion strings are
+// left): a Map is libc++'s std::map over an StlAllocator, 0x20 bytes (begin node, end node, allocator, size:
+// anm::StateMachine's constructor fn_71007A43C0, gf::GfGameVisible's fn_7100355EE0), its nodes freed through the
+// allocator's slot 3 (fn_71003565E0) and its finds libc++'s lower-bound walks (gf::GfGameVisible::isVisible,
+// gf::GfBdatUniqueMotion::getCharaInfo)
+template <typename K, typename V>
+class Map : public std::map<K, V, std::less<K>, StlAllocator<std::pair<const K, V> > > {
+    typedef std::map<K, V, std::less<K>, StlAllocator<std::pair<const K, V> > > base;
+
+public:
+    typedef typename base::allocator_type allocator_type;
+
+    // an empty map, its nodes from the product memory (the default anm::StateMachine's maps and the map
+    // fw's DynamicsUpdater makes, fn_71001681C0, get: MlMem::getProductMem through fn_7100BD9850)
+    Map() : base(std::less<K>(), allocator_type(::mtl::MemManager::getAllocator(::ml::MlMem::getProductMem()))) {}
+    // an empty map, its nodes from allocator
+    explicit Map(IAllocator* allocator) : base(std::less<K>(), allocator_type(allocator)) {}
+
+    using base::insert;
+    // value under key, unless key has one already (the mm_lib call the Switch 1 sources make)
+    std::pair<typename base::iterator, bool> insert(const MapPair<K, V>& pair) {
+        return base::insert(typename base::value_type(pair.first, pair.second));
+    }
+
+    IAllocator* getAllocator() const { return base::get_allocator().m_allocator; }
+    // a map changing allocator frees its nodes first (as mm::mtl::Vector does on Switch 2)
+    void setAllocator(IAllocator* allocator) {
+        if (getAllocator() != allocator) {
+            base(std::less<K>(), allocator_type(allocator)).swap(*this);
+        }
+    }
+};
+
+}}  // namespace mm::mtl
+#else
+namespace mm { namespace mtl {
+
 // mm_lib's red-black tree (its assertions cite mm_mtl/internal/red_black_tree.h and name m_allocator, mem,
 // new_node->color and m_size): the nodes come from the tree's allocator, and every tree of one kind shares one
 // sentinel node (m_sentinel) as its leaves, its root's parent and its empty root. Traits gives the element and
@@ -471,5 +518,6 @@ public:
 };
 
 }}  // namespace mm::mtl
+#endif  // XC2_SW2
 
 #endif

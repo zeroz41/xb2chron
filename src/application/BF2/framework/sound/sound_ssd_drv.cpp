@@ -349,8 +349,14 @@ void SoundSsdDriver::releaseHandle(ssd::SoundHandle* handle) {
         handle->RemoveDelegateInternal(found);
         ssd::SoundMemory::allocator_->DeleteInstance(found);
     }
+#ifdef XC2_SW2
+    mm::mtl::Map<ssd::SoundHandle*, SoundSsdPlayer*>::iterator it = m_handlePlayers.find(handle);
+    if (it != m_handlePlayers.end()) {
+        SoundSsdPlayer* player = it->second;
+#else
     if (mm::mtl::Map<ssd::SoundHandle*, SoundSsdPlayer*>::node* n = m_handlePlayers.find(handle)) {
         SoundSsdPlayer* player = n->value.second;
+#endif
         m_players.remove(player->m_soundHandle);
         m_handlePlayers.erase(handle);
         if (player != nullptr) {
@@ -933,8 +939,10 @@ void ISoundDriver::detachPoolMemory(void*, unsigned int) {}
 
 }  // namespace fw
 
+#ifndef XC2_SW2
 // playStream/playSeLocal (not written yet) add a handle's player
 template mm::mtl::Map<ssd::SoundHandle*, fw::SoundSsdPlayer*>::node* mm::mtl::Map<ssd::SoundHandle*, fw::SoundSsdPlayer*>::tree_type::insert(const mm::mtl::Map<ssd::SoundHandle*, fw::SoundSsdPlayer*>::tree_type::value_type&);
+#endif
 
 // FixStr<256>'s insert (its caller is not written yet)
 template mm::mtl::FixStr<256>& mm::mtl::FixStr<256>::insert(int, const char*, int);

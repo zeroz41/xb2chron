@@ -25,22 +25,8 @@ namespace mm { namespace mtl {
 #ifdef XC2_SW2
 }}  // namespace mm::mtl
 #include <vector>
+#include "mm/mtl/StlAllocator.h"
 namespace mm { namespace mtl {
-template <class T>
-struct StlAllocator {
-    typedef T value_type;
-    typedef std::true_type propagate_on_container_copy_assignment;
-    typedef std::true_type propagate_on_container_move_assignment;
-    typedef std::true_type propagate_on_container_swap;
-    IAllocator* m_allocator;
-    StlAllocator(IAllocator* a = nullptr) : m_allocator(a) {}
-    template <class U>
-    StlAllocator(const StlAllocator<U>& o) : m_allocator(o.m_allocator) {}
-    T* allocate(size_t n) { return static_cast<T*>(m_allocator->allocate(n * sizeof(T), alignof(T))); }
-    void deallocate(T* p, size_t) { m_allocator->deallocate(p); }
-    bool operator==(const StlAllocator& o) const { return m_allocator == o.m_allocator; }
-    bool operator!=(const StlAllocator& o) const { return m_allocator != o.m_allocator; }
-};
 template <typename T>
 class Vector : public std::vector<T, StlAllocator<T> > {
     typedef std::vector<T, StlAllocator<T> > base;

@@ -60,19 +60,35 @@ public:
     template <typename T, typename F>
     void bindAction(const char* name, T* object, F func) {
         mm::mtl::FixStr<32> key(name);
+#ifdef XC2_SW2
+        m_actions.insert(ActionMap::value_type(key, ActionDelegate()));
+        ActionMap::iterator it = m_actions.find(key);
+        if (it != m_actions.end()) {
+            it->second.set(object, func);
+        }
+#else
         m_actions.insert(mm::mtl::MapPair<mm::mtl::FixStr<32>, ActionDelegate>(key, ActionDelegate()));
         if (ActionMap::node* n = m_actions.find(key)) {
             n->value.second.set(object, func);
         }
+#endif
     }
     // the axis named name calls object's func with its value (as bindAction)
     template <typename T, typename F>
     void bindAxis(const char* name, T* object, F func) {
         mm::mtl::FixStr<32> key(name);
+#ifdef XC2_SW2
+        m_axes.insert(AxisMap::value_type(key, AxisDelegate()));
+        AxisMap::iterator it = m_axes.find(key);
+        if (it != m_axes.end()) {
+            it->second.set(object, func);
+        }
+#else
         m_axes.insert(mm::mtl::MapPair<mm::mtl::FixStr<32>, AxisDelegate>(key, AxisDelegate()));
         if (AxisMap::node* n = m_axes.find(key)) {
             n->value.second.set(object, func);
         }
+#endif
     }
 
     typedef mm::mtl::Map<mm::mtl::FixStr<32>, ActionDelegate> ActionMap;
