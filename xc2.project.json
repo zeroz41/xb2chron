@@ -498,6 +498,8 @@
           "-fno-rtti",
           "-fno-slp-vectorize",
           "-fno-vectorize",
+          "-mllvm",
+          "-partial-unrolling-threshold=64",
           "-fno-strict-aliasing",
           "-ffunction-sections",
           "-fdata-sections",
