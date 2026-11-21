@@ -135,6 +135,24 @@ object whose destructor only calls empty functions, where stock 3.9.1 drops it. 
 the three units that need it, with a small clang plugin on Linux and macOS, and on Windows (where clang can't
 load plugins) with a patched copy of `clang++.exe`. You don't need to do anything about it.
 
+### Switch 2
+
+The Switch 2 build (`xc2_sw2_301`) is compiled in two stages: clang 19.1.7 optimises each file to bitcode, and clang
+22.1.8 generates code from it. The target's flags are in `xc2.project.json`. The CPU, tuning and target features
+are attributes in the bitcode, so they only take effect when the first stage sees them.
+
+Layouts that changed on Switch 2 go in the same headers under `#ifdef XC2_SW2`, and the Switch 1 layout stays as
+it is.
+
+The `+arith-bcc-fusion` target feature is left out. Measured over the whole tree, leaving it out makes 76 functions
+match and loses 14, and `+cmp-bcc-fusion` and `+arith-cbz-fusion` do no better. The 14 functions that need it,
+whose cause is still open, are:
+
+- the nine `ui::UIUtil::make*FileName`
+- `btl::BladeArtsManager::GetButtonChallengeID` and `GetTargetHandle`
+- `gmk::GmkManager::collectGameObjsUnbound<GmkMob>` and `<GmkRoutedMob>`
+- `gf::GfGameSalvage::setPartyDisp`
+
 ## Data
 
 Data is matched like code: each unit defines its own tables, strings and variables, in source, at the addresses
