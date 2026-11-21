@@ -42,7 +42,7 @@ void GfMenuObjBladeChange::initialize() {
         GfMenuObject::attachExternalCall(0x3C, main.m_handle);
 #line 100
         BladeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -108,7 +108,7 @@ void GfMenuObjBladeChange::initialize() {
             ui::UIObjectAcc solo(acc.m_handle, "LAY_dr_solo");
 #line 224
             DrSoloListener* soloListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DrSoloListener(this);
-            soloListener->m_RefCount = 1;
+            soloListener->addRef();
             ui::UIEventManager::get()->registObjectListener(solo.m_handle, soloListener);
             if (soloListener != nullptr) {
                 soloListener->release();

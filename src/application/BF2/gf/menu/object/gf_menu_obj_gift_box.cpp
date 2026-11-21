@@ -247,7 +247,7 @@ void GfMenuObjGiftBox::initialize() {
     {
 #line 430
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -285,7 +285,7 @@ void GfMenuObjGiftBox::initialize() {
     {
 #line 482
         TopListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TopListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(top.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -335,7 +335,7 @@ void GfMenuObjGiftBox::initialize() {
     {
 #line 561
         SubListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SubListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(sub.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -386,7 +386,7 @@ void GfMenuObjGiftBox::initialize() {
     {
 #line 668
         FilterListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FilterListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(filter.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

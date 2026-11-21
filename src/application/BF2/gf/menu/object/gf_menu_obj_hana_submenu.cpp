@@ -46,7 +46,7 @@ void GfMenuObjHanaSubmenu::initialize() {
     unsigned int main = acc.searchChild("LAY_main");
 #line 101
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    listener->m_RefCount = 1;
+    listener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, listener);
     if (listener != nullptr) {
         listener->release();
@@ -55,7 +55,7 @@ void GfMenuObjHanaSubmenu::initialize() {
     unsigned int submenu = acc.searchChild("LAY_sub_menu");
 #line 107
     SubmenuListener* submenuListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SubmenuListener(this);
-    submenuListener->m_RefCount = 1;
+    submenuListener->addRef();
     ui::UIEventManager::get()->registObjectListener(submenu, submenuListener);
     if (submenuListener != nullptr) {
         submenuListener->release();

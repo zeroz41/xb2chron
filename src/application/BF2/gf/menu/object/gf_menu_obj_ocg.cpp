@@ -86,7 +86,7 @@ void GfMenuObjOCG::initialize() {
         ui::UIObjectAcc special(main.m_handle, "LAY_special");
 #line 178
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(special.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -124,7 +124,7 @@ void GfMenuObjOCG::initialize() {
         GfMenuReferenceAdapter::create(result.searchChild("TXT_result_total_num@02"), m_numbers[1], false);
 #line 240
         ResultListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ResultListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(result.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

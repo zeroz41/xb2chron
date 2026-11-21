@@ -2,6 +2,9 @@
 #define CLASSES_MM_MTL_REFERENCEOBJECT_H
 
 #include "mm/MMStdBase.h"
+#ifdef XC2_SW2
+#include <atomic>
+#endif
 
 // mm_lib's reference_object.h, as the including file's include path named it (see mm/mtl/FixStr.h)
 #ifdef MM_LIB_FROM_LIBS
@@ -21,7 +24,11 @@ class ReferenceObject {
 public:
     ReferenceObject() : m_RefCount(0) {}
     virtual ~ReferenceObject() {}  // slot 0
-    void addRef() { ++m_RefCount; }
+    // Switch 2 reads the count back after the increment (a seq_cst load nothing uses follows each ldaddal)
+    int addRef() {
+        ++m_RefCount;
+        return m_RefCount;
+    }
     void release() {
 #line 60 MM_MTL_REFERENCE_OBJECT_PATH
         MM_ASSERT(m_RefCount > 0);
@@ -29,7 +36,11 @@ public:
             delete this;
         }
     }
+#ifdef XC2_SW2
+    std::atomic<int> m_RefCount;  // Switch 2 counts atomically (ldaddal), Switch 1 does not
+#else
     int m_RefCount;  // reference_object.h asserts `m_RefCount > 0` as it releases one
+#endif
 };
 }}  // namespace mm::mtl
 

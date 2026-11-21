@@ -66,7 +66,7 @@ void GfMenuObjButtonChallenge2::initialize() {
         {
 #line 146
             MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -83,7 +83,7 @@ void GfMenuObjButtonChallenge2::initialize() {
             name.format("LAY_challenge_v2@%02d", i);
 #line 163
             RingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RingListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(main.searchChild(name.m_str), listener);
             if (listener != nullptr) {
                 listener->release();

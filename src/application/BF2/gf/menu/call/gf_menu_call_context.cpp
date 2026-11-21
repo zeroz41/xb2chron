@@ -16,8 +16,8 @@ GfMenuCallContext* GfMenuCallContext::create() {
     GfMenuCallContext* context = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuCallContext;
     context->m_id = s_nextId;
     s_nextId++;
-    // the caller holds its one reference: the original stores the count after the numbering, not with the base
-    context->m_RefCount = 1;
+    // the caller holds its one reference
+    context->addRef();
     return context;
 }
 

@@ -158,7 +158,7 @@ void GfMenuObjMercenaryTop::initialize() {
         mm::mtl::FixStr<32> name;
 #line 208
         ZoneListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ZoneListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(zoneAcc.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -320,7 +320,7 @@ void GfMenuObjMercenaryTop::initialize() {
                                               "IMG_mis_sel_scroll_base", true);
 #line 480
         MissionListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MissionListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(mis.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -348,7 +348,7 @@ void GfMenuObjMercenaryTop::initialize() {
     GfMenuObject::disableFSInput();
 #line 520
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    listener->m_RefCount = 1;
+    listener->addRef();
     ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
     if (listener != nullptr) {
         listener->release();

@@ -128,7 +128,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     {
 #line 240
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -139,7 +139,7 @@ void GfMenuObjDrArtsSet2::initialize() {
         handle = acc.searchChild("LAY_wpn");
 #line 249
         WpnTypeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) WpnTypeListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -149,7 +149,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     {
 #line 254
         ArtsListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ArtsListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -159,7 +159,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     {
 #line 258
         LevelupListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LevelupListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();

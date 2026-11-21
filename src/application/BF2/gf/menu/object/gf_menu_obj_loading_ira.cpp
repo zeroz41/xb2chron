@@ -19,8 +19,7 @@ void GfMenuObjLoadingIra::initialize() {
         ui::UIObjectAcc acc(m_handle, "LAY_loading");
 #line 53
         LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LoadingListener(this);
-        // the original stores the count after the listener's own fields, not with its base
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -30,7 +29,7 @@ void GfMenuObjLoadingIra::initialize() {
         ui::UIObjectAcc acc(m_handle, "LAY_saving");
 #line 58
         LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LoadingListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

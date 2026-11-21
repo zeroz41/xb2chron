@@ -76,7 +76,7 @@ void GfMenuObjPartyForm3::initialize() {
     unsigned int main = acc.searchChild("LAY_main");
 #line 181
     MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    mainListener->m_RefCount = 1;
+    mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
         mainListener->release();
@@ -85,7 +85,7 @@ void GfMenuObjPartyForm3::initialize() {
     unsigned int bg = acc.searchChild("LAY_bg");
 #line 187
     BGListener* bgListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BGListener(this);
-    bgListener->m_RefCount = 1;
+    bgListener->addRef();
     ui::UIEventManager::get()->registObjectListener(bg, bgListener);
     if (bgListener != nullptr) {
         bgListener->release();
@@ -94,7 +94,7 @@ void GfMenuObjPartyForm3::initialize() {
     DriverSelectListener* selectListener =
 #line 191
         new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DriverSelectListener(this);
-    selectListener->m_RefCount = 1;
+    selectListener->addRef();
     ui::UIEventManager::get()->registObjectListener(select, selectListener);
     if (selectListener != nullptr) {
         selectListener->release();

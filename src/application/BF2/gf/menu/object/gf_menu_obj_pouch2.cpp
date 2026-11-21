@@ -182,7 +182,7 @@ void GfMenuObjPouch2::initialize() {
     unsigned int main = acc.searchChild("LAY_main");
 #line 221
     MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    mainListener->m_RefCount = 1;
+    mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
         mainListener->release();
@@ -191,7 +191,7 @@ void GfMenuObjPouch2::initialize() {
     unsigned int slot = acc.searchChild("LAY_eqp_fevitem");
 #line 227
     SlotListener* slotListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SlotListener(this);
-    slotListener->m_RefCount = 1;
+    slotListener->addRef();
     ui::UIEventManager::get()->registObjectListener(slot, slotListener);
     if (slotListener != nullptr) {
         slotListener->release();
@@ -199,7 +199,7 @@ void GfMenuObjPouch2::initialize() {
     unsigned int stock = acc.searchChild("LAY_fvstock_fevitem");
 #line 231
     ItemListListener* itemListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
-    itemListener->m_RefCount = 1;
+    itemListener->addRef();
     ui::UIEventManager::get()->registObjectListener(stock, itemListener);
     if (itemListener != nullptr) {
         itemListener->release();
@@ -207,7 +207,7 @@ void GfMenuObjPouch2::initialize() {
     unsigned int filter = acc.searchChild("LAY_stock_filter2");
 #line 245
     FilterListener2* filterListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FilterListener2(this);
-    filterListener->m_RefCount = 1;
+    filterListener->addRef();
     ui::UIEventManager::get()->registObjectListener(filter, filterListener);
     if (filterListener != nullptr) {
         filterListener->release();
@@ -215,7 +215,7 @@ void GfMenuObjPouch2::initialize() {
     unsigned int party = acc.searchChild("LAY_chr_fevinfo");
 #line 249
     PartyInfoListener* partyListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartyInfoListener(this);
-    partyListener->m_RefCount = 1;
+    partyListener->addRef();
     ui::UIEventManager::get()->registObjectListener(party, partyListener);
     if (partyListener != nullptr) {
         partyListener->release();
@@ -223,7 +223,7 @@ void GfMenuObjPouch2::initialize() {
     unsigned int result = acc.searchChild("LAY_result");
 #line 253
     ResultListener* resultListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ResultListener(this);
-    resultListener->m_RefCount = 1;
+    resultListener->addRef();
     ui::UIEventManager::get()->registObjectListener(result, resultListener);
     if (resultListener != nullptr) {
         resultListener->release();

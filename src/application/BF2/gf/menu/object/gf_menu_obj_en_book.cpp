@@ -91,7 +91,7 @@ void GfMenuObjEnBook::initialize() {
     {
 #line 102
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -117,7 +117,7 @@ void GfMenuObjEnBook::initialize() {
         {
 #line 126
             TopListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TopListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(top.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -129,7 +129,7 @@ void GfMenuObjEnBook::initialize() {
         ui::UIObjectAcc index(main.m_handle, "LAY_index");
 #line 136
         IndexListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) IndexListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(index.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -154,7 +154,7 @@ void GfMenuObjEnBook::initialize() {
         {
 #line 153
             FamilySelListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FamilySelListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(type.searchChild("LAY_type_sel_cate"), listener);
             if (listener != nullptr) {
                 listener->release();
@@ -164,7 +164,7 @@ void GfMenuObjEnBook::initialize() {
         {
 #line 156
             GenusSelListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GenusSelListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(type.searchChild("LAY_type_sel_family"), listener);
             if (listener != nullptr) {
                 listener->release();
@@ -181,7 +181,7 @@ void GfMenuObjEnBook::initialize() {
         ui::UIObjectAcc location(main.m_handle, "LAY_location_select");
 #line 179
         LocationSelListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LocationSelListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(location.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -215,7 +215,7 @@ void GfMenuObjEnBook::initialize() {
         {
 #line 217
             EnListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EnListListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -256,7 +256,7 @@ void GfMenuObjEnBook::initialize() {
         {
 #line 290
             DetailListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DetailListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(detail.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();

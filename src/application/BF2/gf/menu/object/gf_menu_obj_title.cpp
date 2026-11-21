@@ -103,7 +103,7 @@ void GfMenuObjTitle::initialize() {
     if (ui::UIObjectAcc(main).m_object != nullptr) {
 #line 194
         ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main, listener);
         if (listener != nullptr) {
             listener->release();
@@ -154,7 +154,7 @@ void GfMenuObjTitle::initialize() {
         GfMenuObject::disableInput(info.m_handle);
 #line 262
         InfoListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) InfoListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(info.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -180,7 +180,7 @@ void GfMenuObjTitle::initialize() {
         ui::UIObjectAcc announce(main, "LAY_announce");
 #line 306
         AnnounceListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) AnnounceListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(announce.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

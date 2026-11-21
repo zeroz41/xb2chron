@@ -114,7 +114,7 @@ void GfMenuObjMainMenu2::initialize() {
     unsigned int main = acc.searchChild("LAY_main");
 #line 276
     MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    mainListener->m_RefCount = 1;
+    mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
         mainListener->release();
@@ -124,7 +124,7 @@ void GfMenuObjMainMenu2::initialize() {
     ContentsListener* contentsListener =
 #line 282
         new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ContentsListener(this);
-    contentsListener->m_RefCount = 1;
+    contentsListener->addRef();
     ui::UIEventManager::get()->registObjectListener(contents, contentsListener);
     if (contentsListener != nullptr) {
         contentsListener->release();
@@ -132,7 +132,7 @@ void GfMenuObjMainMenu2::initialize() {
     unsigned int index = acc.searchChild("LAY_index");
 #line 286
     IndexListener* indexListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) IndexListener(this);
-    indexListener->m_RefCount = 1;
+    indexListener->addRef();
     ui::UIEventManager::get()->registObjectListener(index, indexListener);
     if (indexListener != nullptr) {
         indexListener->release();
@@ -140,7 +140,7 @@ void GfMenuObjMainMenu2::initialize() {
     unsigned int close = acc.searchChild("LAY_close");
 #line 291
     CloseListener* closeListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CloseListener(this);
-    closeListener->m_RefCount = 1;
+    closeListener->addRef();
     ui::UIEventManager::get()->registObjectListener(close, closeListener);
     if (closeListener != nullptr) {
         closeListener->release();
@@ -149,7 +149,7 @@ void GfMenuObjMainMenu2::initialize() {
     ChrChangeListener* chrListener =
 #line 299
         new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ChrChangeListener(this);
-    chrListener->m_RefCount = 1;
+    chrListener->addRef();
     ui::UIEventManager::get()->registObjectListener(chrChange, chrListener);
     if (chrListener != nullptr) {
         chrListener->release();

@@ -29,8 +29,7 @@ void GfMenuObjElementEff::initialize() {
     GfMenuObject::attachExternalCall(0x17, main);
 #line 62
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    // the original stores the count after the listener's own fields, not with its base
-    listener->m_RefCount = 1;
+    listener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, listener);
     if (listener != nullptr) {
         listener->release();

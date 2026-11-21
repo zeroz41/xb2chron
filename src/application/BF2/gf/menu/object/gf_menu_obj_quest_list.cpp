@@ -136,8 +136,7 @@ void GfMenuObjQuestList::initialize() {
         m_menuFlag3 = GfMenuFlag::get4(3);
 #line 169
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        // the original stores the count after the listener's own fields, not with its base (as other menus' do)
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -189,7 +188,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
                                               "IMG_list_scroll_base", true);
 #line 247
         ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -252,7 +251,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         GfMenuReferenceAdapter::create(thumb.searchChild("TXT_thumb_page_max"), m_numbers[1], true);
 #line 340
         ThumbListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ThumbListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(thumb.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -292,7 +291,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         {
 #line 381
             TabListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TabListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(tab.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -301,7 +300,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         {
 #line 382
             TabSelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TabSelectListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(tab.searchChild("LAY_tab_select"), listener);
             if (listener != nullptr) {
                 listener->release();
@@ -316,7 +315,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         GfMenuObjUtil::addPos(open.searchChild("IMG_tab_open_btn"), -4, 0);
 #line 401
         TabOpenListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TabOpenListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(open.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -399,7 +398,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         {
 #line 497
             DetailListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DetailListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(detail.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -409,7 +408,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         {
 #line 500
             TaskListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TaskListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(detail.searchChild("LAY_detail_task"), listener);
             if (listener != nullptr) {
                 listener->release();

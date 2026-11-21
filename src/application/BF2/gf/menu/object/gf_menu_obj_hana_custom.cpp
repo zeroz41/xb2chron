@@ -86,7 +86,7 @@ void GfMenuObjHanaCustom::initialize() {
     {
 #line 175
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -97,7 +97,7 @@ void GfMenuObjHanaCustom::initialize() {
     {
 #line 181
         PartsListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartsListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -107,7 +107,7 @@ void GfMenuObjHanaCustom::initialize() {
     {
 #line 185
         ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -117,7 +117,7 @@ void GfMenuObjHanaCustom::initialize() {
     {
 #line 189
         PlanListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PlanListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -127,7 +127,7 @@ void GfMenuObjHanaCustom::initialize() {
     {
 #line 193
         EquipListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EquipListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();

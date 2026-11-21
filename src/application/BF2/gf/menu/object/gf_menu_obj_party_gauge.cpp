@@ -35,7 +35,7 @@ void GfMenuObjPartyGauge::initialize() {
             ui::UIObjectAcc gauge(acc.m_handle, "LAY_gauge");
 #line 79
             GaugeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GaugeListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(gauge.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -61,7 +61,7 @@ void GfMenuObjPartyGauge::initialize() {
             ui::UIObjectAcc siren(acc.m_handle, "LAY_siren");
 #line 114
             SirenListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SirenListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(siren.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();

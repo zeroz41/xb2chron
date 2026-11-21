@@ -48,7 +48,7 @@ void GfMenuObjEnemyStatus::initialize() {
         GfMenuObject::attachExternalCall(0x15, main);
 #line 106
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main, listener);
         if (listener != nullptr) {
             listener->release();
@@ -92,7 +92,7 @@ void GfMenuObjEnemyStatus::initialize() {
         ui::UIObjectAcc elem(root.m_handle, "LAY_elem2");
 #line 182
         ElemListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ElemListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(elem.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

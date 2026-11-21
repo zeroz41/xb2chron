@@ -47,7 +47,7 @@ void GfMenuObjChainAttack::initialize() {
             ui::UIObjectAcc start(acc.m_handle, "LAY_start");
 #line 92
             StartListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) StartListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(start.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -57,7 +57,7 @@ void GfMenuObjChainAttack::initialize() {
             ui::UIObjectAcc status(acc.m_handle, "LAY_status");
 #line 101
             StatusListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) StatusListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(status.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -121,7 +121,7 @@ void GfMenuObjChainAttack::initialize() {
             ui::UIObjectAcc result(acc.m_handle, "LAY_result");
 #line 189
             ResultListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ResultListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(result.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -134,7 +134,7 @@ void GfMenuObjChainAttack::initialize() {
 #line 203
             FullBurstListener* listener =
                 new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FullBurstListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(fullBurst.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -144,7 +144,7 @@ void GfMenuObjChainAttack::initialize() {
             ui::UIObjectAcc extend(acc.m_handle, "LAY_extend");
 #line 213
             ExtendListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ExtendListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(extend.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -155,7 +155,7 @@ void GfMenuObjChainAttack::initialize() {
 #line 221
             OverkillListener* listener =
                 new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OverkillListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(overkillStart.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();

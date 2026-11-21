@@ -75,7 +75,7 @@ void GfMenuObjBtlchTutorial::initialize() {
         ui::UIObjectAcc tutorial(main.m_handle, "LAY_tutorial");
 #line 111
         TutorialListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TutorialListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(tutorial.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -94,7 +94,7 @@ void GfMenuObjBtlchTutorial::initialize() {
                                               true);
 #line 145
         ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

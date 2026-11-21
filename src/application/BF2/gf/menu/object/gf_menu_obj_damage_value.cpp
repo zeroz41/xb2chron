@@ -38,8 +38,7 @@ void GfMenuObjDamageValue::initialize() {
         GfMenuObject::attachExternalCall(0x2c, list);
 #line 91
         ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-        // the original stores the count after the listener's own fields, not with its base
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list, listener);
         if (listener != nullptr) {
             listener->release();

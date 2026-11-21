@@ -59,22 +59,21 @@ void GfMenuObjLinkJump::initialize() {
     if (acc.m_object != nullptr) {
 #line 72
         RootListener* root = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RootListener(this);
-        // the original stores the count after the listener's own fields, not with its base
-        root->m_RefCount = 1;
+        root->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, root);
         if (root != nullptr) {
             root->release();
         }
 #line 73
         CategoryListener* category = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CategoryListener(this);
-        category->m_RefCount = 1;
+        category->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_category_list"), category);
         if (category != nullptr) {
             category->release();
         }
 #line 74
         NotifyListener* notify = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) NotifyListener(this);
-        notify->m_RefCount = 1;
+        notify->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_notify"), notify);
         if (notify != nullptr) {
             notify->release();
@@ -144,7 +143,7 @@ void GfMenuObjLinkJump::setupListObject(unsigned int index) {
     object.m_cursor = cursor;
 #line 680
     ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this, &object);
-    listener->m_RefCount = 1;
+    listener->addRef();
     ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
     if (listener != nullptr) {
         listener->release();

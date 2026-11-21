@@ -159,7 +159,7 @@ void GfMenuObjMercenaryForm::initialize() {
         ui::UIObjectAcc form(main.m_handle, "LAY_form");
 #line 244
         FormListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FormListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(form.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -208,7 +208,7 @@ void GfMenuObjMercenaryForm::initialize() {
         }
 #line 301
         UnitListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) UnitListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(unit.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -218,7 +218,7 @@ void GfMenuObjMercenaryForm::initialize() {
     {
 #line 309
         ApplyListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ApplyListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_form_apply"), listener);
         if (listener != nullptr) {
             listener->release();
@@ -271,7 +271,7 @@ void GfMenuObjMercenaryForm::initialize() {
         }
 #line 370
         ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -322,7 +322,7 @@ void GfMenuObjMercenaryForm::initialize() {
         ui::UIObjectAcc leader(main.m_handle, "LAY_leader");
 #line 453
         LeaderListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LeaderListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(leader.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -357,7 +357,7 @@ void GfMenuObjMercenaryForm::initialize() {
         }
 #line 498
         StartListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) StartListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(start.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -368,7 +368,7 @@ void GfMenuObjMercenaryForm::initialize() {
         GfMenuCharDataAdapter::createFromReferenceBlade(img.searchChild("IMG_leader_bl_img"), 0x36, 0, false);
 #line 511
         BlImgListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BlImgListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(img.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -425,7 +425,7 @@ void GfMenuObjMercenaryForm::initialize() {
         }
 #line 582
         PresetListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PresetListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(preset.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -434,7 +434,7 @@ void GfMenuObjMercenaryForm::initialize() {
     }
 #line 590
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    listener->m_RefCount = 1;
+    listener->addRef();
     ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
     if (listener != nullptr) {
         listener->release();

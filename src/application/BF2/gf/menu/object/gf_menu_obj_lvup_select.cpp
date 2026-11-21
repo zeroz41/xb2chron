@@ -60,7 +60,7 @@ void GfMenuObjLvupSelect::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
 #line 119
     MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    mainListener->m_RefCount = 1;
+    mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.m_handle, mainListener);
     if (mainListener != nullptr) {
         mainListener->release();
@@ -87,7 +87,7 @@ void GfMenuObjLvupSelect::initialize() {
         }
 #line 156
         SelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SelectListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(select.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -98,7 +98,7 @@ void GfMenuObjLvupSelect::initialize() {
         GfMenuCharDataAdapter::createFromReferenceDriver(image.searchChild("IMG_dr_img"), 0x1C, 0, false);
 #line 167
         DrImgListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DrImgListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(image.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

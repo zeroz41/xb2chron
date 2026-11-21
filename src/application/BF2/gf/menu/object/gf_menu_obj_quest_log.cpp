@@ -78,7 +78,7 @@ void GfMenuObjQuestLog::initialize() {
                 false);
 #line 145
             TitleListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TitleListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(title.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -138,7 +138,7 @@ void GfMenuObjQuestLog::initialize() {
                 mm::mtl::IntrusivePtr<GfMenuReferenceNumber>(static_cast<GfMenuReferenceNumber*>(m_refs[4].get())), true);
 #line 189
             LogListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LogListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(log.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -152,7 +152,7 @@ void GfMenuObjQuestLog::initialize() {
             ui::UIObjectAcc order(main.m_handle, "LAY_order");
 #line 211
             OrderListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OrderListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(order.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -174,7 +174,7 @@ void GfMenuObjQuestLog::initialize() {
                 false);
 #line 231
             CompleteListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CompleteListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(complete.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();

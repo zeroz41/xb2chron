@@ -64,7 +64,7 @@ void GfMenuObjBattleTelop::initialize() {
     {
 #line 139
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_telop"), listener);
         if (listener != nullptr) {
             listener->release();
@@ -73,7 +73,7 @@ void GfMenuObjBattleTelop::initialize() {
     {
 #line 142
         UniteComboListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) UniteComboListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_fusion_combo"), listener);
         if (listener != nullptr) {
             listener->release();

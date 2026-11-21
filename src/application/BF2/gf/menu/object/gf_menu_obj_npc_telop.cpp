@@ -76,7 +76,7 @@ void GfMenuObjNpcTelop::initialize() {
             GfMenuObject::attachExternalCall(0x8C, acc.m_handle);
 #line 154
             MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -96,7 +96,7 @@ void GfMenuObjNpcTelop::initialize() {
             if (dummy.m_object != nullptr) {
 #line 179
                 HitonowaListener* dummyListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) HitonowaListener(this);
-                dummyListener->m_RefCount = 1;
+                dummyListener->addRef();
                 ui::UIEventManager::get()->registObjectListener(dummy.m_handle, dummyListener);
                 if (dummyListener != nullptr) {
                     dummyListener->release();

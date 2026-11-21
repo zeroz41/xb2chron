@@ -71,7 +71,7 @@ void GfMenuObjBlEquip::initialize() {
     {
 #line 129
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -82,7 +82,7 @@ void GfMenuObjBlEquip::initialize() {
     {
 #line 134
         SlotListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SlotListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -92,7 +92,7 @@ void GfMenuObjBlEquip::initialize() {
     {
 #line 138
         ItemSelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemSelectListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();

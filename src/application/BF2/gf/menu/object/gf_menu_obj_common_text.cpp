@@ -132,7 +132,7 @@ void GfMenuObjCommonText::initialize() {
         unsigned int main = acc.searchChild("LAY_main");
 #line 234
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main, listener);
         if (listener != nullptr) {
             listener->release();
@@ -143,7 +143,7 @@ void GfMenuObjCommonText::initialize() {
         unsigned int handle = acc.searchChild("LAY_dialog");
 #line 240
         DialogListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DialogListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -153,7 +153,7 @@ void GfMenuObjCommonText::initialize() {
         unsigned int handle = acc.searchChild("LAY_error");
 #line 244
         ErrorListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ErrorListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -163,7 +163,7 @@ void GfMenuObjCommonText::initialize() {
         unsigned int handle = acc.searchChild("LAY_dialog_mer");
 #line 248
         MerListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MerListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -173,7 +173,7 @@ void GfMenuObjCommonText::initialize() {
         unsigned int handle = acc.searchChild("LAY_dialog_kizuna");
 #line 252
         KizunaListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) KizunaListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -206,7 +206,7 @@ void GfMenuObjCommonText::initialize() {
         }
 #line 292
         GetItemListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GetItemListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(getItem.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -239,7 +239,7 @@ void GfMenuObjCommonText::initialize() {
         ui::UIObjectAcc(select.searchChild("IMG_select_item_line_down")).setIgnoreSize(true);
 #line 342
         SelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SelectListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(select.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -276,7 +276,7 @@ void GfMenuObjCommonText::initialize() {
         }
 #line 392
         DrChangeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DrChangeListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(change.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -288,7 +288,7 @@ void GfMenuObjCommonText::initialize() {
         GfMenuCharDataAdapter::createFromReferenceDriver(owner.searchChild("IMG_owner_ch_after_face"), 3, 5, false);
 #line 406
         OwnerChangeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OwnerChangeListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(owner.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -299,7 +299,7 @@ void GfMenuObjCommonText::initialize() {
         unsigned int handle = acc.searchChild("LAY_num_select");
 #line 413
         NumSelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) NumSelectListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();

@@ -76,7 +76,7 @@ void GfMenuObjDrEquip2::initialize() {
     {
 #line 154
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -87,7 +87,7 @@ void GfMenuObjDrEquip2::initialize() {
     {
 #line 160
         SlotListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SlotListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -97,7 +97,7 @@ void GfMenuObjDrEquip2::initialize() {
     {
 #line 164
         ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -107,7 +107,7 @@ void GfMenuObjDrEquip2::initialize() {
     {
 #line 168
         EquipItemListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EquipItemListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
             listener->release();

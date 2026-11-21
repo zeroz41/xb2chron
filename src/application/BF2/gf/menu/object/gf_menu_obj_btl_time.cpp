@@ -33,7 +33,7 @@ void GfMenuObjBtlTime::initialize() {
         {
 #line 86
             TimeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TimeListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(time.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -49,7 +49,7 @@ void GfMenuObjBtlTime::initialize() {
             {
 #line 106
                 EtherListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EtherListener(this);
-                listener->m_RefCount = 1;
+                listener->addRef();
                 ui::UIEventManager::get()->registObjectListener(ether.m_handle, listener);
                 if (listener != nullptr) {
                     listener->release();
@@ -80,7 +80,7 @@ void GfMenuObjBtlTime::initialize() {
             {
 #line 145
                 ScoreListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ScoreListener(this);
-                listener->m_RefCount = 1;
+                listener->addRef();
                 ui::UIEventManager::get()->registObjectListener(score.m_handle, listener);
                 if (listener != nullptr) {
                     listener->release();

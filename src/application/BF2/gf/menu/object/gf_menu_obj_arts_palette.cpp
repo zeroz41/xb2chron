@@ -93,8 +93,7 @@ void GfMenuObjArtsPalette::initialize() {
         if (main.m_object != nullptr) {
 #line 190
             MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-            // the original stores the count after the listener's own fields, not with its base
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -213,7 +212,7 @@ void GfMenuObjArtsPalette::initialize() {
             main.setDispChild(false, "LAY_spsign");
 #line 354
             ReverseListener* reverse = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReverseListener(this);
-            reverse->m_RefCount = 1;
+            reverse->addRef();
             ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_reverse"), reverse);
             if (reverse != nullptr) {
                 reverse->release();

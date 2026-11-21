@@ -57,7 +57,7 @@ void GfMenuObjBladeBook::initialize() {
     {
 #line 266
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -77,7 +77,7 @@ void GfMenuObjBladeBook::initialize() {
         {
 #line 293
             ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(select.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();
@@ -149,7 +149,7 @@ void GfMenuObjBladeBook::initialize() {
         {
 #line 406
             PreviewListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PreviewListener(this);
-            listener->m_RefCount = 1;
+            listener->addRef();
             ui::UIEventManager::get()->registObjectListener(preview.m_handle, listener);
             if (listener != nullptr) {
                 listener->release();

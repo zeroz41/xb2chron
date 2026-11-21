@@ -51,7 +51,7 @@ void GfMenuObjQuestReward::create(GfMenuCallContext* context, const OpenParam& p
     RewardListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RewardListener();
     memset(listener->pad_0C, 0, sizeof(listener->pad_0C));
     memset(listener->pad_20, 0, sizeof(listener->pad_20));
-    listener->m_RefCount = 1;
+    listener->addRef();
     ui::UIEventManager::get()->registObjectListener(window.m_handle, listener);
     if (listener != nullptr) {
         listener->release();

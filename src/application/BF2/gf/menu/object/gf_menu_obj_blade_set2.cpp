@@ -91,7 +91,7 @@ void GfMenuObjBladeSet2::initialize() {
     unsigned int main = acc.searchChild("LAY_main");
 #line 187
     MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    mainListener->m_RefCount = 1;
+    mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
         mainListener->release();
@@ -100,7 +100,7 @@ void GfMenuObjBladeSet2::initialize() {
     unsigned int team = acc.searchChild("LAY_dr_team");
 #line 192
     BladeSlotListener* slotListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeSlotListener(this);
-    slotListener->m_RefCount = 1;
+    slotListener->addRef();
     ui::UIEventManager::get()->registObjectListener(team, slotListener);
     if (slotListener != nullptr) {
         slotListener->release();
@@ -108,7 +108,7 @@ void GfMenuObjBladeSet2::initialize() {
     unsigned int list = acc.searchChild("LAY_bl_list");
 #line 196
     BladeListListener* listListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeListListener(this);
-    listListener->m_RefCount = 1;
+    listListener->addRef();
     ui::UIEventManager::get()->registObjectListener(list, listListener);
     if (listListener != nullptr) {
         listListener->release();

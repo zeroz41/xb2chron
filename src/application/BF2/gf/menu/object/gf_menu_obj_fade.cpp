@@ -37,8 +37,7 @@ void GfMenuObjFade::initialize() {
     for (int channel = 0; channel < 3; channel++) {
 #line 68
         FadeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FadeListener(this);
-        // the original stores the count after the listener's own fields, not with its base
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(getFadeImage(m_handle, channel), listener);
         if (listener != nullptr) {
             listener->release();
@@ -48,7 +47,7 @@ void GfMenuObjFade::initialize() {
         ui::UIObjectAcc loading(m_handle, "LAY_loading");
 #line 74
         LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LoadingListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(loading.m_handle, listener);
         if (listener != nullptr) {
             listener->release();
@@ -58,7 +57,7 @@ void GfMenuObjFade::initialize() {
         ui::UIObjectAcc saving(m_handle, "LAY_saving");
 #line 79
         LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LoadingListener(this);
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(saving.m_handle, listener);
         if (listener != nullptr) {
             listener->release();

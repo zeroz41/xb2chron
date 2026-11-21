@@ -84,7 +84,7 @@ void GfMenuObjBlWeapon2::initialize() {
     unsigned int main = acc.searchChild("LAY_main");
 #line 173
     MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
-    mainListener->m_RefCount = 1;
+    mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
         mainListener->release();
@@ -93,7 +93,7 @@ void GfMenuObjBlWeapon2::initialize() {
     unsigned int chips = acc.searchChild("LAY_chips");
 #line 178
     ItemSelectListener* itemListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemSelectListener(this);
-    itemListener->m_RefCount = 1;
+    itemListener->addRef();
     ui::UIEventManager::get()->registObjectListener(chips, itemListener);
     if (itemListener != nullptr) {
         itemListener->release();
@@ -101,7 +101,7 @@ void GfMenuObjBlWeapon2::initialize() {
     unsigned int weapon = acc.searchChild("LAY_weapon");
 #line 182
     WeaponListener* weaponListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) WeaponListener(this);
-    weaponListener->m_RefCount = 1;
+    weaponListener->addRef();
     ui::UIEventManager::get()->registObjectListener(weapon, weaponListener);
     if (weaponListener != nullptr) {
         weaponListener->release();
@@ -109,7 +109,7 @@ void GfMenuObjBlWeapon2::initialize() {
     unsigned int chrChange = acc.searchChild("LAY_chr_change");
 #line 186
     ChrChangeListener* chrListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ChrChangeListener(this);
-    chrListener->m_RefCount = 1;
+    chrListener->addRef();
     ui::UIEventManager::get()->registObjectListener(chrChange, chrListener);
     if (chrListener != nullptr) {
         chrListener->release();

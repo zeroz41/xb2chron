@@ -22,8 +22,7 @@ void GfMenuObjEventSkip::initialize() {
     if (ui::UIObjectAcc(child).m_object != nullptr) {
 #line 72
         ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
-        // the original stores the count after the listener's own fields, not with its base
-        listener->m_RefCount = 1;
+        listener->addRef();
         ui::UIEventManager::get()->registObjectListener(child, listener);
         if (listener != nullptr) {
             listener->release();
