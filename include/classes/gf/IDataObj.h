@@ -10,7 +10,9 @@ namespace mm { namespace mtl { template <typename, unsigned long> class FixedArr
 namespace gf {
 // table none (its derived classes'). An object's game data, read from its bdat rows by the row id getBdatId gives.
 // Every default below is inline: the original emits them after the unit's own functions, in table order, and every
-// derived class's table points at the same copies.
+// derived class's table points at the same copies. Slot numbers are 3.0.1's on Switch 1; the Switch 2 build adds three
+// slots (24, 26, 28 there) after getPArmor, getEArmor and getCriticalRate, which DataObjBlade overrides with sums
+// that add GfDataBlade's value to an equipped item's.
 class IDataObj {
 public:
     virtual ~IDataObj() {}  // slot 0
@@ -37,8 +39,17 @@ public:
     virtual unsigned int getAgility(bool) const { return 0; }  // slot 21
     virtual unsigned int getLuck(bool) const { return 0; }  // slot 22
     virtual unsigned int getPArmor(bool) const { return 0; }  // slot 23
+#ifdef XC2_SW2
+    virtual unsigned int fn_7100270FB0(bool) const { return 0; }
+#endif
     virtual unsigned int getEArmor(bool) const { return 0; }  // slot 24
+#ifdef XC2_SW2
+    virtual unsigned int fn_7100270FD0(bool) const { return 0; }
+#endif
     virtual unsigned int getCriticalRate(bool) const { return 0; }  // slot 25
+#ifdef XC2_SW2
+    virtual unsigned int fn_7100270FF0(bool) const { return 0; }
+#endif
     virtual unsigned int getGuardRate(bool) const { return 0; }  // slot 26
     virtual unsigned int getAutoHate(bool) const { return 0; }  // slot 27
     virtual unsigned int getArtsHate(bool) const { return 0; }  // slot 28

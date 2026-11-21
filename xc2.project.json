@@ -316,6 +316,273 @@
           }
         }
       }
+    },
+    "xc2_sw2_301": {
+      "repository": "decomp",
+      "platform": "switch",
+      "module": "main",
+      "original": "orig/XC2_SW2_301/main",
+      "packages": "rom",
+      "sha1": "4df9903acbad9ff6fc7070b51bad6a38aaf62e16",
+      "symbols": "config/XC2_SW2_301/symbols.txt",
+      "splits": "config/XC2_SW2_301/splits.txt",
+      "objdiff": "config/XC2_SW2_301/objdiff.json",
+      "categories": [
+        {
+          "id": "game",
+          "name": "Game (application/BF2)",
+          "paths": [
+            "application/",
+            "apps/",
+            "ui/",
+            "users/",
+            "gf/",
+            "unit_71001DF274.cpp",
+            "unit_710028E618.cpp",
+            "unit_710028EBB0.cpp",
+            "unit_7100652854.cpp"
+          ]
+        },
+        {
+          "id": "game_gf",
+          "name": "Game: gf (objects, menus, fields, data)",
+          "paths": [
+            "application/BF2/gf/",
+            "gf/",
+            "unit_71001DF274.cpp",
+            "unit_710028E618.cpp",
+            "unit_710028EBB0.cpp"
+          ]
+        },
+        {
+          "id": "game_battle",
+          "name": "Game: battle",
+          "paths": [
+            "application/BF2/battle/"
+          ]
+        },
+        {
+          "id": "game_framework",
+          "name": "Game: framework",
+          "paths": [
+            "application/BF2/framework/"
+          ]
+        },
+        {
+          "id": "game_ui",
+          "name": "Game: ui",
+          "paths": [
+            "application/BF2/ui/",
+            "ui/"
+          ]
+        },
+        {
+          "id": "mm_lib",
+          "name": "mm_lib (mcl)",
+          "paths": [
+            "libs/mcl/"
+          ]
+        },
+        {
+          "id": "monolib",
+          "name": "monolib (ml)",
+          "paths": [
+            "libs/monolib_mm/",
+            "ml/",
+            "grlib/",
+            "cloud/",
+            "layer/",
+            "Stream.cpp",
+            "WriteChar.cpp",
+            "WriteStr.cpp",
+            "File.cpp",
+            "idcoli/",
+            "navi/"
+          ]
+        },
+        {
+          "id": "anmlib",
+          "name": "anmlib (animation)",
+          "paths": [
+            "libs/anmlib/"
+          ]
+        },
+        {
+          "id": "eflib",
+          "name": "eflib (effects)",
+          "paths": [
+            "libs/eflib/"
+          ]
+        },
+        {
+          "id": "wndlib",
+          "name": "wndlib (wind)",
+          "paths": [
+            "libs/wndlib/"
+          ]
+        },
+        {
+          "id": "ailib",
+          "name": "aiLib",
+          "paths": [
+            "libs/aiLib/"
+          ]
+        },
+        {
+          "id": "skdlib",
+          "name": "skdlib",
+          "paths": [
+            "libs/skdlib/",
+            "skt/",
+            "skd/"
+          ]
+        },
+        {
+          "id": "bin",
+          "name": "bin (binary resources)",
+          "paths": [
+            "bin/"
+          ]
+        },
+        {
+          "id": "csvb",
+          "name": "csvb",
+          "paths": [
+            "csvb/"
+          ]
+        },
+        {
+          "id": "ssd",
+          "name": "Sound driver (ssd)",
+          "paths": [
+            "ssd/",
+            "sources/"
+          ]
+        },
+        {
+          "id": "sdk",
+          "name": "NintendoSDK and middleware",
+          "paths": [
+            "unit_7100000024.cpp",
+            "unit_71000001B0.cpp",
+            "nn/",
+            "unit_71008AC858.cpp",
+            "unit_71008912C0.c",
+            "unit_7100891460.c",
+            "unit_710089194C.c",
+            "unit_7100891294.cpp",
+            "unit_71008AA7BC.cpp",
+            "unit_71008ACC24.cpp"
+          ]
+        }
+      ],
+      "report": "build/XC2_SW2_301/report.json",
+      "build": {
+        "compiler": "build/compilers/llvm-22.1.8/bin/clang++",
+        "cflags": [
+          "--target=aarch64-none-elf",
+          "-mcpu=cortex-a78c",
+          "-mtune=cortex-x1",
+          "-Xclang",
+          "-target-feature",
+          "-Xclang",
+          "+disable-latency-sched-heuristic",
+          "-Xclang",
+          "-target-feature",
+          "-Xclang",
+          "+arith-bcc-fusion",
+          "-fPIC",
+          "-O3",
+          "-mbranch-protection=pac-ret+b-key",
+          "-fno-exceptions",
+          "-fno-rtti",
+          "-fno-slp-vectorize",
+          "-fno-strict-aliasing",
+          "-ffunction-sections",
+          "-fdata-sections",
+          "-fno-asynchronous-unwind-tables",
+          "-funwind-tables",
+          "-std=gnu++14",
+          "-nostdlibinc",
+          "-g",
+          "-Wno-switch",
+          "-Wno-tautological-constant-out-of-range-compare",
+          "-DNDEBUG",
+          "-DXC2_SW2"
+        ],
+        "includes": [
+          "include",
+          "src"
+        ],
+        "source_root": "C:/Monolithsoft/BFUG2/prog",
+        "units": {
+          "libs/mcl/mm_lib/source/*": {
+            "extra_cflags": [
+              "-DMM_LIB_PROJECT"
+            ]
+          },
+          "libs/aiLib/*": {
+            "extra_cflags": [
+              "-DMM_LIB_FROM_LIBS"
+            ]
+          },
+          "libs/anmlib/*": {
+            "extra_cflags": [
+              "-DMM_LIB_FROM_LIBS"
+            ]
+          },
+          "libs/wndlib/*": {
+            "extra_cflags": [
+              "-DMM_LIB_FROM_LIBS"
+            ]
+          },
+          "libs/skdlib/*": {
+            "extra_cflags": [
+              "-DMM_LIB_FROM_LIBS",
+              "-DSKD_LIB_PROJECT"
+            ]
+          }
+        },
+        "compiler_version": "clang version 22.1.8",
+        "compiler_download": {
+          "folder": "build/compilers/llvm-22.1.8",
+          "linux-x86_64": [
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-Linux-X64.tar.xz",
+              "sha256": "df0e1ecf16caf3489a272a5eea4eec9b0d82878f6477fa309504f918a0006384",
+              "members": [
+                "bin/clang",
+                "bin/clang++",
+                "bin/clang-22",
+                "lib/clang/22/include/*"
+              ]
+            }
+          ],
+          "windows-x86_64": [
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/clang+llvm-22.1.8-x86_64-pc-windows-msvc.tar.xz",
+              "sha256": "d96c2cc1736f4eb7fa43cb9bbdf56d93551a9ae0a9aadb9c99c3c3b2b712a234",
+              "members": [
+                "bin/clang++.exe",
+                "lib/clang/22/include/*"
+              ]
+            }
+          ],
+          "macos-arm64": [
+            {
+              "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.8/LLVM-22.1.8-macOS-ARM64.tar.xz",
+              "sha256": "f260f4f7c0d430828a81ae8a3826a1d63fc0963ec2459489308cc23b1f7eab4f",
+              "members": [
+                "bin/clang",
+                "bin/clang++",
+                "bin/clang-22",
+                "lib/clang/22/include/*"
+              ]
+            }
+          ]
+        },
+        "relax": true
+      }
     }
   }
 }

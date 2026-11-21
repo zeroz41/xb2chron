@@ -19,10 +19,17 @@ public:
 
 }  // namespace mm
 
-// the game's assertion: what it reports is the expression as written, the file and the line
+// the game's assertion: what it reports is the expression as written, the file and the line; a build with NDEBUG
+// (the Switch 2 one) has none
+#ifdef NDEBUG
+#define MM_ASSERT(expression) \
+    do {                      \
+    } while (0)
+#else
 #define MM_ASSERT(expression)                                                    \
     do {                                                                         \
         if (!(expression)) ::mm::MMStdBase::mmAssert(#expression, __FILE__, __LINE__); \
     } while (0)
+#endif
 
 #endif

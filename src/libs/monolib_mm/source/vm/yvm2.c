@@ -263,12 +263,17 @@ static void vmPush(VMThread* pThread, VMData* pData) {
     pThread->stack[pThread->reg.sp++] = *pData;
 }
 
+// a build with NDEBUG (the Switch 2 one) checks nothing: its vmArgPtrGet reads no argument count
+#ifdef NDEBUG
+static void vmArgAssert(s32 cond) {}
+#else
 #line 4064
 static void vmArgAssert(s32 cond) {
     if (!cond) {
         vmMlAssert("[VM] INFINITY_LOOP", __FILE__, __LINE__);
     }
 }
+#endif
 
 
 // The name is 1.0.0's (vmInit, the one of vmInit/vmDestory with a caller).

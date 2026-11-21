@@ -14,8 +14,9 @@ namespace gf { namespace pc {
 
 // the field AI's parameter entries, by index into the AI agent's parameter list; no value has a name yet
 // (funcFollowInput<FollowMainPcParam> reads 0 and 1, funcFollowInput<FollowBuddyPcParam> 2 and 3,
-// TaskFieldJump::update 4)
-enum PARAM_ID_FIELD_AI {};
+// TaskFieldJump::update 4). Its type is fixed: an enum without enumerators holds only 0 and 1 in a constant
+// expression, which newer clang enforces for the template arguments 2 and 3
+enum PARAM_ID_FIELD_AI : int {};
 
 // the field AI's parameter blocks: their names and their fields' names are 1.0.0's (each one's createReflection
 // registers the fields by name and offset)
