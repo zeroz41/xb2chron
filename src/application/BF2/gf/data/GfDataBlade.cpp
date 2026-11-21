@@ -3946,21 +3946,23 @@ bool GfDataNpc::getExtraParts(unsigned int npc, unsigned int part) {
 }
 
 const char* GfDataNpc::getAddMotionName(unsigned int npc) {
-    if (npc > 2000) {
-        const char* name = GfBdatRsc::get()->getRscNpcListAddMotion(npc);
-        if (name != nullptr && name[0] != '\0') {
-            return name;
-        }
+    if (npc <= 2000) {
+        return nullptr;
+    }
+    const char* name = GfBdatRsc::get()->getRscNpcListAddMotion(npc);
+    if (name != nullptr && name[0] != '\0') {
+        return name;
     }
     return nullptr;
 }
 
 const char* GfDataNpc::getEffectName(unsigned int npc) {
-    if (npc > 2000) {
-        const char* name = GfBdatRsc::get()->getRscNpcListComp_Eff(npc);
-        if (name != nullptr && name[0] != '\0') {
-            return name;
-        }
+    if (npc <= 2000) {
+        return nullptr;
+    }
+    const char* name = GfBdatRsc::get()->getRscNpcListComp_Eff(npc);
+    if (name != nullptr && name[0] != '\0') {
+        return name;
     }
     return nullptr;
 }
@@ -7880,6 +7882,12 @@ bool GfDataBlade::getMercenaryName(unsigned char*& bdat, unsigned int& id, unsig
     bdat = GfBdatMsg::getFpMerceName();
     return id != 0;
 }
+
+#ifdef XC2_SW2
+unsigned char GfDataBlade::getPersonality(unsigned int blade) {
+    return getSDataBlade(blade)->m_personality;
+}
+#endif
 
 unsigned int GfDataBlade::getVoiceID(unsigned int blade) {
     unsigned int personality = getSDataBlade(blade)->m_personality;

@@ -231,6 +231,10 @@ public:
     static const BladeArtsSlot* getArts(unsigned int blade, unsigned int index);
     static unsigned int getArtsEnhance(unsigned int blade, unsigned int index);
     static unsigned int getBladeWeaponRank(unsigned int blade);  // its weapon's rank, 0 for none
+#ifdef XC2_SW2
+    // its personality (Switch 2: GfDataField::getFieldSkillVoice passes it to GfBdatBtl; Switch 1 has no such function)
+    static unsigned char getPersonality(unsigned int blade);
+#endif
     static unsigned int getVoiceID(unsigned int blade);  // its personality's voice id, 0 for none
     // the normal-talk message for a personality's voice id (0 when the id is outside the table)
     static unsigned int makeNormalTalkByPersonality(unsigned int personality);
