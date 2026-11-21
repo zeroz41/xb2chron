@@ -141,7 +141,10 @@ public:
 #ifdef XC2_SW2
     // SW2's WorkObj is 8 bytes smaller (its singleton base is at 0x1A0: the constructor's table store) but m_flags
     // stays at 0x1B0 (isShutdown): 8 bytes of its own come first
-    unsigned char pad_1a8[0x8];
+    unsigned char pad_1a8;
+    unsigned char pad_1a9;  // the bank of threadval's calculation copies (SW2's threadval constructor)
+    unsigned char pad_1aa;  // the bank of threadval's render copies (SW2's threadval constructor)
+    unsigned char pad_1ab[0x5];
 #endif
 
     // 0x1B0 0x2: shutting down (isShutdown), 0x20: the update ended (endUpdate) (the name is not the original's)

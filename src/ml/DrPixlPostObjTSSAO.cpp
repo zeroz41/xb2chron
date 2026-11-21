@@ -1303,7 +1303,12 @@ void ScnObjModelDrSys::apply() {
                 mdl->m_dispFlags &= ~0x2;
             }
             float& speed = m_pMdlObj->m_speed;
+#ifdef XC2_SW2
+            // SW2's flags are per thread (which copy apply reads is not checked)
+            speed = fn_7100BBD8E0(true)->m_unkFlag6 ? m_frameSpd : 0.0f;
+#else
             speed = m_unkFlag6 ? m_frameSpd : 0.0f;
+#endif
         }
     } else if (m_pMdlObj != nullptr) {
         m_pMdlObj->setDisp(false);

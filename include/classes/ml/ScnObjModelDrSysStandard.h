@@ -17,7 +17,11 @@ public:
             DrCreator creator;
             m_pMdlObj = creator.createMdl(m_pRes, m_mdlName.m_str, view);
             if (m_pMdlObj->m_mdlType == 3) {
+#ifdef XC2_SW2
+                fn_7100BBD8E0(true)->m_mdlType3 = 1;  // SW2's flags are the calculation copy's
+#else
                 m_mdlType3 = 1;
+#endif
             }
         }
     }

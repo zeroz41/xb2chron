@@ -18,8 +18,29 @@ class ScnObjModel : public ::ml::ScnObj {
 public:
     // what a model keeps per thread (0x140 bytes: threadval's tvSwap copies that much): its transform (getTrans
     // returns a bank's)
+#ifdef XC2_SW2
+    // SW2's flags, moved into RENDER_INFO (setDisp's bit 16 and setClip's bit 1 at 0x150 of m_info.m_cpu)
+    struct FLAGS {
+        unsigned int m_disp : 1;      // isDisp, set by the constructor (the name is not the original's)
+        unsigned int m_clip : 1;      // isClip; setClip sets it, so does the constructor (the name is not the original's)
+        unsigned int pad_bits2 : 2;
+        unsigned int m_warp : 1;      // setPosWarp sets it (the name is not the original's)
+        // ScnObjModelDrSysStandard's constructor sets it when its draw model's m_mdlType is 3 (the name is not the original's)
+        unsigned int m_mdlType3 : 1;
+        unsigned int m_unkFlag6 : 1;  // the constructor's last step sets it (meaning unknown; the name is not the original's)
+        unsigned int pad_bits7 : 1;
+        unsigned int pad_bit8 : 1;    // SW2's constructor sets it before it clears them
+        unsigned int pad_bits9 : 7;
+        unsigned int m_dispReq : 1;   // setDisp sets it, so does the constructor (the name is not the original's)
+        unsigned int pad_bits17 : 15;  // unknown flags: isDisp loads the whole 32-bit unit; the constructor clears them
+    };
+#endif
     struct RENDER_INFO {
         AttrTransform m_trans;  // (the name is not the original's)
+#ifdef XC2_SW2
+        // SW2 keeps the flags per thread: setDisp, setClip and tail reach them at 0x140 of the calculation copy
+        FLAGS m_flags;
+#endif
     };
     // the offset its render applies, kept per thread (0x10 bytes)
     struct alignas(16) RENDER_OFFSET_INFO {
@@ -37,6 +58,9 @@ public:
     void setDisp(bool on);  // GfObjAcc::applyDisp passes whether the object and its parent show
     bool isDisp() const;
     bool isClip() const;
+#ifdef XC2_SW2
+    FLAGS* fn_7100BBD8E0(bool cpu);  // the calculation copy's flags (true) or the render copy's (false)
+#endif
     // inline: subclass destructors inline its body (ScnObjModelDrSysStandard's, ScnObjModelDrSys's deleting one)
     virtual ~ScnObjModel() {}  // slot 0
     virtual void renderDebug(ml::DebDraw*);  // slot 3
@@ -72,6 +96,7 @@ public:
     mm::mtl::FixStr<32> m_name;  // 0x320 getName's, empty from the constructor (the name is not the original's)
     float m_frameSpd;             // setFrameSpd, 1 from the constructor (the name is not the original's)
     float m_unkValue;             // 0x348 1 from the constructor (meaning unknown; the name is not the original's)
+#ifndef XC2_SW2
     unsigned int m_disp : 1;      // isDisp, set by the constructor (the name is not the original's)
     unsigned int m_clip : 1;      // isClip; setClip sets it, so does the constructor (the name is not the original's)
     unsigned int pad_bits2 : 2;
@@ -82,6 +107,7 @@ public:
     unsigned int pad_bits7 : 9;
     unsigned int m_dispReq : 1;   // setDisp sets it, so does the constructor (the name is not the original's)
     unsigned int pad_bits17 : 15;  // unknown flags: isDisp loads the whole 32-bit unit; the constructor clears them
+#endif
     // 0x350 the constructor's name with its extension replaced by ".wismt"; ScnObjModelDrSysStandard's constructor
     // passes it to DrCreator::createMdl as the model's name (the name is not the original's)
     mm::mtl::FixStr<128> m_mdlName;
