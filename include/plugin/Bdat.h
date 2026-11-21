@@ -122,6 +122,20 @@ public:
     int getIdTop() const { return Bdat::getIdTop(m_fp); }
     int getIdCount() const { return Bdat::getIdCount(m_fp); }
     unsigned long getValCheck(unsigned char* member, int id, int type) const {
+#ifdef XC2_SW2
+        // Switch 2 reads a cached column from the cache (a plain column's, in the table's id range), else the table
+        // without the type check (the getters behind gf::_gfbit's column handles, fn_7100211900 and its siblings)
+        if (m_useCache) {
+            auto it = m_cache.find(member);
+            if (it != m_cache.end() && it->second.m_count == 1) {
+                int index = id - m_idTop;
+                if (index >= 0 && index < m_idCount) {
+                    return it->second.m_values[index];
+                }
+            }
+            return Bdat::getVal(m_fp, member, id);
+        }
+#endif
         return Bdat::getValCheck(m_fp, member, id, type);
     }
     int getFlagVal(unsigned char* member, int id, unsigned char* bitMember) const {
@@ -142,8 +156,10 @@ public:
     bool m_useCache;
     int m_idTop;  // 0xc, Bdat::getIdTop's
     int m_idCount;  // 0x10, Bdat::getIdCount's
-    // keyed by the column (the pointer Bdat's member lookup returns; libc++'s pointer hash and node 0x38)
-    std::unordered_map<unsigned char*, CacheEntry> m_cache;
+    // keyed by the column (the pointer Bdat's member lookup returns; libc++'s pointer hash and node 0x38). The key is
+    // const void*: find() then converts the getters' unsigned char* into a temporary (Switch 2 spills it to the stack
+    // on the cached path only); a const unsigned char* key binds the reference directly and the spill is gone
+    std::unordered_map<const void*, CacheEntry> m_cache;
 #endif
 };
 
