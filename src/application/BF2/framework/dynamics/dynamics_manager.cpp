@@ -30,7 +30,7 @@ namespace fw {
 DyanmicsManager::DyanmicsManager() : m_jobQueue(nullptr) {
     mm::mtl::IAllocator* allocator = Allocator::getProcAllocator();
 #line 30
-    m_jobQueue = new (allocator, 16, __FILE__, __LINE__) anm::JobQueue(allocator, 128);
+    m_jobQueue = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) anm::JobQueue(allocator, 128);
     m_jobQueue->registerFunc(0, &DynamicsColUpdateJob::exec);
     m_jobQueue->registerFunc(1, &DynamicsUpdateJob::exec);
 }

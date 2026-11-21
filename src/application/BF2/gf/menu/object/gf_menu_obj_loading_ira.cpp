@@ -21,7 +21,7 @@ void GfMenuObjLoadingIra::initialize() {
     {
         ui::UIObjectAcc acc(m_handle, "LAY_loading");
 #line 53
-        LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LoadingListener(this);
+        LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LoadingListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
@@ -31,7 +31,7 @@ void GfMenuObjLoadingIra::initialize() {
     {
         ui::UIObjectAcc acc(m_handle, "LAY_saving");
 #line 58
-        LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LoadingListener(this);
+        LoadingListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LoadingListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {

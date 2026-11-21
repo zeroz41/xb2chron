@@ -19,7 +19,7 @@ namespace fw {
 SlopeGroundSolver* SlopeGroundSolver::create(const Description& desc, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                              anm::Pose& pose, IKGroundInterface* ground) {
 #line 34
-    SlopeGroundSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) SlopeGroundSolver();
+    SlopeGroundSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) SlopeGroundSolver();
     solver->addRef();
     solver->createImpl(desc, frame, pose, ground);
     return solver;

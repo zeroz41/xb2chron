@@ -22,7 +22,7 @@ UIObjectNumberPlugin::~UIObjectNumberPlugin() {
 
 UIObjectNumberPlugin* UIObjectNumberPlugin::create(unsigned int handle) {
 #line 56
-    UIObjectNumberPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectNumberPlugin();
+    UIObjectNumberPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectNumberPlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (acc.m_object != nullptr) {

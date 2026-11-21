@@ -40,7 +40,7 @@ GfMenuEvTherterAdapter* GfMenuEvTherterAdapter::create(unsigned int handle, unsi
         return nullptr;
     }
 #line 150
-    GfMenuEvTherterAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuEvTherterAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuEvTherterAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_theaterId = theaterId;
@@ -84,7 +84,7 @@ GfMenuEvTherterAdapter* GfMenuEvTherterAdapter::createFromCoverter(unsigned int 
 GfMenuEvTherterAdapter* GfMenuEvTherterAdapter::createFromList(unsigned int handle, unsigned int type,
                                                                GfMenuIDList* list, int index, bool changed) {
 #line 166
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     return createFromCoverter(handle, type, converter, changed);
 }
 

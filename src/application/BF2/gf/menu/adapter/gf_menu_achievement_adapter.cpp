@@ -73,7 +73,7 @@ GfMenuAchievementAdapter* GfMenuAchievementAdapter::create(unsigned int handle, 
         return nullptr;
     }
 #line 190
-    GfMenuAchievementAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuAchievementAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuAchievementAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_bladeId = bladeId;
@@ -386,7 +386,7 @@ bool GfMenuAchievementAdapter::update_NetabareOkDisp() {
 GfMenuAchievementAdapter* GfMenuAchievementAdapter::createFromReferenceBlade(unsigned int handle, unsigned int type,
     unsigned int reference, unsigned short kizunaLine, unsigned short kizunaLevel, bool changed) {
 #line 221
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ReferenceBladeConverter(reference, kizunaLine, kizunaLevel);
     GfMenuAchievementAdapter* adapter = create(handle, type, converter->getBladeId(), converter->getKizunaLine(),
         converter->getKizunaLevel(), changed);
@@ -399,7 +399,7 @@ GfMenuAchievementAdapter* GfMenuAchievementAdapter::createFromReferenceBlade(uns
 GfMenuAchievementAdapter* GfMenuAchievementAdapter::createFromReferenceBladeLineLevel(unsigned int handle,
     unsigned int type, unsigned int reference, unsigned short kizunaLine, unsigned short kizunaLevel, bool changed) {
 #line 229
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ReferenceBladeLineLevelConverter(reference, kizunaLine, kizunaLevel);
     GfMenuAchievementAdapter* adapter = create(handle, type, converter->getBladeId(), converter->getKizunaLine(),
         converter->getKizunaLevel(), changed);

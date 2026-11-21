@@ -15,7 +15,7 @@ GfMenuMain::~GfMenuMain() {}
 
 void GfMenuMain::build(const GfSetupParam& param) {
 #line 41
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuMain(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuMain(param);
 }
 
 void GfMenuMain::destroy() {

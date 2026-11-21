@@ -138,7 +138,7 @@ void GfMenuObjTutorial::initialize() {
     if (acc.m_object != nullptr) {
         GfMenuObject::attachExternalCall(0x7A, acc.m_handle);
 #line 239
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {

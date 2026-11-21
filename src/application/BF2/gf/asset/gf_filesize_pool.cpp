@@ -59,7 +59,7 @@ GfFileSizePool::~GfFileSizePool() {}
 
 void GfFileSizePool::build(const GfSetupParam& param) {
 #line 62
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFileSizePool(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFileSizePool(param);
 }
 
 void GfFileSizePool::destroy() {
@@ -101,7 +101,7 @@ void GfFileSizePool::recalcFileSizeCache(unsigned long handle, const char* path)
     }
     info.m_handle = handle;
 #line 224
-    info.m_name = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) mm::mtl::FixStr<128>;
+    info.m_name = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::FixStr<128>;
     *info.m_name = path;
     info.m_size = -2;
     m_requestQueue.push_back(info);

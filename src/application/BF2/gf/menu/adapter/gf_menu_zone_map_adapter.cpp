@@ -41,7 +41,7 @@ GfMenuZoneMapAdapter* GfMenuZoneMapAdapter::create(unsigned int handle, unsigned
         return nullptr;
     }
 #line 197
-    GfMenuZoneMapAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuZoneMapAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuZoneMapAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_mapId = mapId;
@@ -95,7 +95,7 @@ GfMenuZoneMapAdapter* GfMenuZoneMapAdapter::createFromList(unsigned int handle, 
         return nullptr;
     }
 #line 233
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ListConverter(list, index, onPage);
     return createFromCoverter(handle, type, converter, changed);
 }

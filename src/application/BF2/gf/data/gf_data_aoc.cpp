@@ -76,7 +76,7 @@ GfDataAoc::~GfDataAoc() {}
 
 void GfDataAoc::build(const GfSetupParam& param) {
 #line 43
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfDataAoc(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfDataAoc(param);
 }
 
 void GfDataAoc::destroy() {

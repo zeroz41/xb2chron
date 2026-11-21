@@ -25,7 +25,7 @@ UICtrlFrame::~UICtrlFrame() {
 
 UICtrlFrame* UICtrlFrame::create(unsigned int handle, const Setting& setting) {
 #line 56
-    UICtrlFrame* ctrl = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UICtrlFrame(handle);
+    UICtrlFrame* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlFrame(handle);
     if (ctrl == nullptr) {
         return nullptr;
     }

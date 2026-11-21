@@ -51,7 +51,7 @@ GfMenuAdapterManager::~GfMenuAdapterManager() {
 
 void GfMenuAdapterManager::build(const GfSetupParam& param) {
 #line 90
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuAdapterManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuAdapterManager(param);
 }
 
 void GfMenuAdapterManager::destroy() {

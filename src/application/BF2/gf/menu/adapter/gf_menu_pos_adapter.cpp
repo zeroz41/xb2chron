@@ -28,7 +28,7 @@ GfMenuPosAdapter* GfMenuPosAdapter::create(unsigned int handle, GF_OBJ_HANDLE* o
         return nullptr;
     }
 #line 103
-    GfMenuPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuPosAdapter(plugin);
+    GfMenuPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuPosAdapter(plugin);
     if (adapter != nullptr) {
         adapter->setup(object, offset);
         adapter->m_pos = adapter->m_offset;
@@ -47,7 +47,7 @@ GfMenuPosAdapter* GfMenuPosAdapter::createDiffOffset(unsigned int handle, GF_OBJ
         return nullptr;
     }
 #line 131
-    GfMenuPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuPosAdapter(plugin);
+    GfMenuPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuPosAdapter(plugin);
     if (adapter != nullptr) {
         adapter->setup(object, offset);
         adapter->m_pos = adapter->m_offset;
@@ -69,7 +69,7 @@ GfMenuPosAdapter* GfMenuPosAdapter::createFixedPoint(unsigned int handle, const 
         return nullptr;
     }
 #line 210
-    GfMenuPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuPosAdapter(plugin);
+    GfMenuPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuPosAdapter(plugin);
     if (adapter != nullptr) {
         adapter->setup(reinterpret_cast<GF_OBJ_HANDLE*>(-1), nullptr);
         adapter->m_pos = pos;

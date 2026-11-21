@@ -22,14 +22,14 @@ void GfComTransform::setup(const SetupInfo& setup_info) {
 #line 46
     MM_ASSERT(setup_info.frame_max!=0);
 #line 48
-    m_frame = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) fw::ReferenceFrame;
+    m_frame = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) fw::ReferenceFrame;
     fw::Transform& transform = m_frame.get()->getWorldTransformForWrite();
     transform.position = setup_info.position;
     transform.rotation = setup_info.rotation;
     m_frame->syncLocalTransform();
     if (setup_info.childFrame) {
 #line 62
-        m_childFrame = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) fw::ReferenceFrame;
+        m_childFrame = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) fw::ReferenceFrame;
         m_frame->addChild(*m_childFrame.get());
         m_childFrame->getLocalTransformForWrite();
         m_childFrame->syncWorldTransform();

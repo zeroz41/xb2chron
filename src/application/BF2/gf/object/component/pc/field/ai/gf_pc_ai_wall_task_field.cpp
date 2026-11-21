@@ -51,7 +51,7 @@ inline void TaskFieldWallPrepare::onChangeActivate(BlackBoardField& bb, const ai
 
 void TaskFieldWallPrepare::onCreate(BlackBoardField& bb, const ai::CreateEvent& event) {
 #line 83
-    m_fsm.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ai::Fsm(getAllocator(ALLOCATOR(0))));
+    m_fsm.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ai::Fsm(getAllocator(ALLOCATOR(0))));
     m_fsm->beginSetup(&m_context, 3);
     m_fsm->registerState<StateFieldWallAiWait>(0);
     m_fsm->registerState<StateFieldWallAiPrepare>(1);

@@ -17,7 +17,7 @@ namespace fw {
 BlowRotateIkSolver* BlowRotateIkSolver::create(mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose,
                                                unsigned int bone) {
 #line 30
-    BlowRotateIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) BlowRotateIkSolver();
+    BlowRotateIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) BlowRotateIkSolver();
     solver->addRef();
     solver->bind(frame, pose);
     solver->m_bone = bone;

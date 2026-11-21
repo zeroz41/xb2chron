@@ -84,19 +84,19 @@ inline bool isSwimPlayer() {
 // 1.0.0's (name from its symbols); 3.0.1's linker dropped it as unused, leaving its strings in this file's .rodata.
 void GfGameTarget::Param::createReflection(fw::Reflection* reflection, const char* name, unsigned int index) {
 #line 40
-    fw::ReflectionValueStruct* value = new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    fw::ReflectionValueStruct* value = new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         fw::ReflectionValueStruct(name, sizeof(Param), __alignof__(Param));
 #line 41
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("nearRadius", 0, 0.0f, 10000.0f, 3.0f));
 #line 42
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("nearAngle", 4, 0.0f, 180.0f, 90.0f));
 #line 43
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("fadeTime", 8, 0.0f, 10.0f, 1.0f));
 #line 44
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("resetKeyTime", 12, 0.0f, 10.0f, 0.5f));
     reflection->setReflectionStruct(index, value);
 }
@@ -104,7 +104,7 @@ void GfGameTarget::Param::createReflection(fw::Reflection* reflection, const cha
 // 1.0.0's (name from its symbols); 3.0.1's linker dropped it as unused.
 fw::Reflection* GfGameTarget::createReflection() {
 #line 61
-    fw::Reflection* reflection = new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    fw::Reflection* reflection = new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         fw::Reflection(fw::Allocator::getDebAllocator());
     reflection->m_structs.resize(1, nullptr);
     Param::createReflection(reflection, "target", 0);
@@ -126,7 +126,7 @@ bool GfGameTarget::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
 
 void GfGameTarget::build(const GfSetupParam& param) {
 #line 442
-    GfGameTarget* target = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameTarget();
+    GfGameTarget* target = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameTarget();
     target->setup(param);
 }
 

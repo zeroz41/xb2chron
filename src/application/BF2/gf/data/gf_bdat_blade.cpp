@@ -2314,22 +2314,22 @@ void GfBdatBlade::destroyFP() {
 
 void GfBdatBlade::createFP() {
 #line 350
-    m_fpIdeaTable = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_IdeaTable));
-    m_fpBladeTable = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_BladeTable));
-    m_fpBladeList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_BladeList));
-    m_fpCommonList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_CommonList));
-    m_fpNameList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_NameList));
-    m_fpBladeModelList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_BladeModelList));
-    m_fpCreateConfig = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_CreateConfig));
-    m_fpCmnBl_Capacity = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_Capacity));
-    m_fpCmnBl_Power = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_Power));
-    m_fpCmnBl_NewBlArts = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_NewBlArts));
-    m_fpCmnBl_StatusType = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_StatusType));
-    m_fpCmnBl_Armor = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_Armor));
-    m_fpFLD_IdeaTable = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_IdeaTable));
-    m_fpBLD_Idea = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_Idea));
-    m_fpBLD_RareList = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_RareList));
-    m_fpBLD_ReleaceReward = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_ReleaceReward));
+    m_fpIdeaTable = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_IdeaTable));
+    m_fpBladeTable = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_BladeTable));
+    m_fpBladeList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_BladeList));
+    m_fpCommonList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_CommonList));
+    m_fpNameList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_NameList));
+    m_fpBladeModelList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_BladeModelList));
+    m_fpCreateConfig = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_CreateConfig));
+    m_fpCmnBl_Capacity = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_Capacity));
+    m_fpCmnBl_Power = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_Power));
+    m_fpCmnBl_NewBlArts = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_NewBlArts));
+    m_fpCmnBl_StatusType = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_StatusType));
+    m_fpCmnBl_Armor = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_CmnBl_Armor));
+    m_fpFLD_IdeaTable = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_IdeaTable));
+    m_fpBLD_Idea = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_Idea));
+    m_fpBLD_RareList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_RareList));
+    m_fpBLD_ReleaceReward = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BLD_ReleaceReward));
 }
 
 void GfBdatBlade::bdatRefresh() {

@@ -25,7 +25,7 @@ namespace ui {
 inline UILayoutObject::UILayoutObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
     : UIObject(layer, name, 3), m_list(nullptr), m_layoutData(nullptr), m_offset(0, 0) {
 #line 41
-    m_list = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectList();
+    m_list = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectList();
 }
 
 UILayoutObject::~UILayoutObject() {
@@ -58,7 +58,7 @@ UILayoutObject* UILayoutObject::create(UILayoutObject* parent, const mm::mtl::Fi
     }
     layout.setAutoAnchorMode(static_cast<layer::LAYER_ANCHOR>(2));
 #line 93
-    return new (allocator, 16, __FILE__, __LINE__) UILayoutObject(layer, mm::mtl::FixStr<32>(name.m_str));
+    return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UILayoutObject(layer, mm::mtl::FixStr<32>(name.m_str));
 }
 
 unsigned int UILayoutObject::addChild(unsigned int handle, UIObject* child) {

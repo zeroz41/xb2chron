@@ -22,7 +22,7 @@ namespace fw {
 LookAtIkSolver* LookAtIkSolver::create(const ParamAdapter& param, const char* bone,
                                        mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose) {
 #line 42
-    LookAtIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) LookAtIkSolver();
+    LookAtIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) LookAtIkSolver();
     solver->addRef();
     if (!solver->setupLimit(param, bone, frame, pose)) {
         if (solver != nullptr) {

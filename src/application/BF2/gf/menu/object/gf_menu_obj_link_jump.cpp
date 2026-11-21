@@ -61,21 +61,21 @@ void GfMenuObjLinkJump::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_root");
     if (acc.m_object != nullptr) {
 #line 72
-        RootListener* root = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RootListener(this);
+        RootListener* root = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RootListener(this);
         root->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, root);
         if (root != nullptr) {
             root->release();
         }
 #line 73
-        CategoryListener* category = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CategoryListener(this);
+        CategoryListener* category = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CategoryListener(this);
         category->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_category_list"), category);
         if (category != nullptr) {
             category->release();
         }
 #line 74
-        NotifyListener* notify = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) NotifyListener(this);
+        NotifyListener* notify = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) NotifyListener(this);
         notify->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_notify"), notify);
         if (notify != nullptr) {
@@ -145,7 +145,7 @@ void GfMenuObjLinkJump::setupListObject(unsigned int index) {
     object.m_selectList = selectList;
     object.m_cursor = cursor;
 #line 680
-    ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this, &object);
+    ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this, &object);
     listener->addRef();
     ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
     if (listener != nullptr) {

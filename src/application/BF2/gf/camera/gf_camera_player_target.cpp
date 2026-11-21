@@ -15,7 +15,7 @@ mm::mtl::RTTI PlayerCameraTarget::m_rtti("PlayerCameraTarget", &fw::CameraTarget
 
 PlayerCameraTarget* PlayerCameraTarget::create() {
 #line 35
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PlayerCameraTarget();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PlayerCameraTarget();
 }
 
 PlayerCameraTarget::PlayerCameraTarget()

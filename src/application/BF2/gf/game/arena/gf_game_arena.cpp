@@ -46,10 +46,10 @@ bool GfGameArena::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
 
 void GfGameArena::initialize(const GfSetupParam& param) {
 #line 109
-    m_partySetup = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfArenaParty(this);
-    m_msgObj = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfArenaBattle(this);
-    m_helper = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfArenaReward(this);
-    m_sound = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfArenaJingle();
+    m_partySetup = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfArenaParty(this);
+    m_msgObj = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfArenaBattle(this);
+    m_helper = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfArenaReward(this);
+    m_sound = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfArenaJingle();
     m_fsm.beginSetup(this, 10);
     m_fsm.registerState<StateArenaWait>(0);
     m_fsm.registerState<StateArenaSetup>(1);
@@ -64,7 +64,7 @@ void GfGameArena::initialize(const GfSetupParam& param) {
     m_fsm.endSetup();
     m_fsm.setState(0);
 #line 130
-    m_updater = new (fw::FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) MicroUpdater<GfGameArena>();
+    m_updater = new (fw::FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) MicroUpdater<GfGameArena>();
     m_updater->start(this, &fnUpdate);
     GfArenaUtil::setupChBtlList(m_ids);
     m_sound->initialize();
@@ -76,7 +76,7 @@ GfGameArena::~GfGameArena() {}
 
 void GfGameArena::build(const GfSetupParam& param) {
 #line 89
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameArena(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameArena(param);
 }
 
 void GfGameArena::destroy() {

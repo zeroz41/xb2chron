@@ -34,7 +34,7 @@ GfMenuHUD::~GfMenuHUD() {}
 
 void GfMenuHUD::build(const GfSetupParam& param) {
 #line 75
-    GfMenuHUD* hud = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuHUD;
+    GfMenuHUD* hud = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuHUD;
     hud->initialize(param);
 }
 

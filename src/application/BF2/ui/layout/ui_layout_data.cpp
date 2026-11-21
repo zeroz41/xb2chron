@@ -17,7 +17,7 @@ UILayoutData::~UILayoutData() {
 
 UILayoutData* UILayoutData::create(void* binary, mm::mtl::IAllocator* allocator, const UILayoutData* parent) {
 #line 47
-    UILayoutData* data = new (allocator, 16, __FILE__, __LINE__) UILayoutData(binary, parent);
+    UILayoutData* data = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UILayoutData(binary, parent);
     return data;
 }
 

@@ -15,7 +15,7 @@ UIDisplayInfo::UIDisplayInfo()
 void UIDisplayInfo::saveDefColor() {
     if (m_defColor == nullptr) {
 #line 130
-        m_defColor = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) DefColor();
+        m_defColor = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) DefColor();
     }
     m_defColor->m_addColor = getColorInfo()->m_addColor;
     m_defColor->m_mulColor = mm::Col3(getColorInfo()->m_mulColor.r, getColorInfo()->m_mulColor.g,

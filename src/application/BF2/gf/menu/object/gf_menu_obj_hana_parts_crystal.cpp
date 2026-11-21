@@ -81,7 +81,7 @@ void GfMenuObjHanaPartsCrystal::initialize() {
     unsigned int handle = acc.searchChild("LAY_main");
     {
 #line 128
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -92,7 +92,7 @@ void GfMenuObjHanaPartsCrystal::initialize() {
     handle = acc.searchChild("LAY_partsmake_window");
     {
 #line 134
-        PartsListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartsListListener(this);
+        PartsListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PartsListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -102,7 +102,7 @@ void GfMenuObjHanaPartsCrystal::initialize() {
     handle = acc.searchChild("LAY_recry_window");
     {
 #line 138
-        ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
+        ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ItemListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -112,7 +112,7 @@ void GfMenuObjHanaPartsCrystal::initialize() {
     handle = acc.searchChild("LAY_recrys_diarog");
     {
 #line 142
-        NumSelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) NumSelectListener(this);
+        NumSelectListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) NumSelectListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {

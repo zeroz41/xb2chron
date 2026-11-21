@@ -102,7 +102,7 @@ void GfMenuObjBlKizunaRing::initialize() {
     unsigned int handle = acc.searchChild("LAY_main");
     {
 #line 193
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -113,7 +113,7 @@ void GfMenuObjBlKizunaRing::initialize() {
     handle = acc.searchChild("LAY_kizunaring");
     {
 #line 199
-        RingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RingListener(this);
+        RingListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RingListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -123,7 +123,7 @@ void GfMenuObjBlKizunaRing::initialize() {
     handle = acc.searchChild("LAY_kizunaring_base");
     {
 #line 203
-        RingPadListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RingPadListener(this);
+        RingPadListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RingPadListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -133,7 +133,7 @@ void GfMenuObjBlKizunaRing::initialize() {
     handle = acc.searchChild("LAY_skillinfo");
     {
 #line 207
-        SkillDetailListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SkillDetailListener(this);
+        SkillDetailListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SkillDetailListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -143,7 +143,7 @@ void GfMenuObjBlKizunaRing::initialize() {
     handle = acc.searchChild("LAY_skillstock_info");
     {
 #line 217
-        BladeSkillInfoListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeSkillInfoListener(this);
+        BladeSkillInfoListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeSkillInfoListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {

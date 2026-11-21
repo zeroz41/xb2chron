@@ -16,7 +16,7 @@ UIObjectColorPlugin::~UIObjectColorPlugin() {
 
 UIObjectColorPlugin* UIObjectColorPlugin::create(unsigned int handle) {
 #line 45
-    UIObjectColorPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectColorPlugin();
+    UIObjectColorPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectColorPlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (acc.m_object != nullptr && UIObjectPluginUtil::attachPlugin(handle, plugin)) {

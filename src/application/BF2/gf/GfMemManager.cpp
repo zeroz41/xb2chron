@@ -132,7 +132,7 @@ void GfMemManager::finalizeCore() {
 }
 
 void GfMemManager::build(const GfSetupParam& param) {
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMemManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMemManager(param);
 }
 
 GfAllocator* getAllocator(ALLOCATOR allocator) {

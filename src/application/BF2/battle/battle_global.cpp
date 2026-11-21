@@ -1023,7 +1023,7 @@ void BattleGlobal::ApplyBattleCameraAdjustment(mm::Vec3& pos, mm::Vec3& target) 
 
 void BattleGlobal::Create() {
 #line 330
-    BattleGlobal* global = new (gf::getAllocator(gf::ALLOCATOR(1)), __FILE__, __LINE__, 8) BattleGlobal;
+    BattleGlobal* global = new (gf::getAllocator(gf::ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BattleGlobal;
     global->Initialize();
 }
 
@@ -1307,7 +1307,7 @@ void BattleGlobal::ShakeCameraRandom(const SHAKE_CAMERA_RANDOM_PARAM& param) {
         return;
     }
 #line 6430
-    ShakeCameraElementRandom* element = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) ShakeCameraElementRandom;
+    ShakeCameraElementRandom* element = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ShakeCameraElementRandom;
     if (element == nullptr) {
         return;
     }
@@ -1337,7 +1337,7 @@ void BattleGlobal::ShakeCameraAxis(const SHAKE_CAMERA_AXIS_PARAM& param) {
     ShakeCameraElement* element;
     if (param.axisType == 0) {
 #line 6456
-        ShakeCameraElementAxis* axis = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) ShakeCameraElementAxis;
+        ShakeCameraElementAxis* axis = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ShakeCameraElementAxis;
         if (axis == nullptr) {
             return;
         }
@@ -1374,7 +1374,7 @@ void BattleGlobal::ShakeCameraAxis(const SHAKE_CAMERA_AXIS_PARAM& param) {
             return;
         }
 #line 6476
-        ShakeCameraElementCameraAxis* axis = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) ShakeCameraElementCameraAxis();
+        ShakeCameraElementCameraAxis* axis = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ShakeCameraElementCameraAxis();
         if (axis == nullptr) {
             return;
         }

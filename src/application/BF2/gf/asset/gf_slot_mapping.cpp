@@ -75,8 +75,8 @@ void GfSlotMapping::destroyMapping() {
 
 GfSlotMapping::GfSlotMapping() : m_slotAll(nullptr), m_memTop(0), m_memEnd(0) {
 #line 382
-    m_slotAll = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfSlotAll();
-    m_slotAllocator = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfSlotAllocator();
+    m_slotAll = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfSlotAll();
+    m_slotAllocator = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfSlotAllocator();
 }
 
 GfSlotMapping::~GfSlotMapping() {

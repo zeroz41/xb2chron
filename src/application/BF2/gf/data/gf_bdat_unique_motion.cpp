@@ -140,13 +140,13 @@ __attribute__((noinline)) inline bool GfBdatUniqueMotion::PresetKey::isContain(c
 
 #line 180
 GfBdatUniqueMotion::GfBdatUniqueMotion() {
-    m_impl.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) Impl());
+    m_impl.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) Impl());
     m_impl->build();
 }
 
 #line 190
 void GfBdatUniqueMotion::bdatRefresh() {
-    m_impl.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) Impl());
+    m_impl.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) Impl());
     m_impl->build();
     GfGamePlayerUniqueScheduler::onReload();
 }

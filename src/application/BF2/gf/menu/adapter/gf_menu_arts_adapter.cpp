@@ -69,7 +69,7 @@ inline GfMenuArtsAdapter* GfMenuArtsAdapter::createFromCoverter(unsigned int han
 GfMenuArtsAdapter* GfMenuArtsAdapter::createFromList(unsigned int handle, unsigned int type, GfMenuArtsList* list,
                                                      int index, unsigned int driverId, bool changed) {
 #line 288
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index, driverId);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index, driverId);
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -77,7 +77,7 @@ GfMenuArtsAdapter* GfMenuArtsAdapter::createFromListReferenceDriver(unsigned int
                                                                     GfMenuArtsList* list, int index,
                                                                     unsigned int reference, bool changed) {
 #line 297
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ListReferenceDriverConverter(list, index, reference);
     return createFromCoverter(handle, type, converter, changed);
 }
@@ -86,7 +86,7 @@ GfMenuArtsAdapter* GfMenuArtsAdapter::createFromListReferenceDriverReferenceInde
     unsigned int handle, unsigned int type, GfMenuArtsList* list, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> index,
     unsigned int reference, bool changed) {
 #line 306
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ListReferenceDriverConverterReferenceIndex(list, index, reference);
     return createFromCoverter(handle, type, converter, changed);
 }
@@ -110,7 +110,7 @@ GfMenuArtsAdapter* GfMenuArtsAdapter::create(unsigned int handle, unsigned int t
         return nullptr;
     }
 #line 376
-    GfMenuArtsAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuArtsAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuArtsAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_artsId = artsId;

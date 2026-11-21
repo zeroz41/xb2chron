@@ -508,7 +508,7 @@ void AssetPackInfo::setupLoadStart() {
 
 GfAssetPack* GfAssetPack::create(const GfAssetFilesInfo& info) {
 #line 1170
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfAssetPack(info);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAssetPack(info);
 }
 
 void GfAssetPack::updateCacheCount() {
@@ -639,7 +639,7 @@ bool GfAssetFiles::addResource(GfFileIdx idx, const char* path) {
         }
     }
 #line 665
-    AssetFile* file = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) AssetFile(idx, path);
+    AssetFile* file = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) AssetFile(idx, path);
     m_files.push_back(file);
     return !m_enterLocked;
 }

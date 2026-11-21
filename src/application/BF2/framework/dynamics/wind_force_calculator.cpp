@@ -37,7 +37,7 @@ void DynamicsUpdateJob::exec(anm::Job& job) {
 
 mm::mtl::IntrusivePtr<WindForceCalculator> WindForceCalculator::create() {
 #line 31
-    return new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) WindForceCalculator();
+    return new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) WindForceCalculator();
 }
 
 WindForceCalculator::~WindForceCalculator() {

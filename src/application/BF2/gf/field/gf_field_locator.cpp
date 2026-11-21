@@ -904,19 +904,19 @@ GfFieldLocator::GfFieldLocator(const GfFieldLocator& other) : m_locator(nullptr)
 void GfFieldLocator::createLocatorTalkPreorder(unsigned short npcId) {
     dispose();
 #line 2983
-    LocatorTalk_NpcID* locator = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LocatorTalk_NpcID;
+    LocatorTalk_NpcID* locator = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LocatorTalk_NpcID;
     locator->createPreorder(npcId);
     m_locator = locator;
 }
 void GfFieldLocator::createLocatorEventPreorder(const gmk::GmkEvent& event) {
     dispose();
 #line 2995
-    m_locator = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LocatorEventPreorder(&event);
+    m_locator = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LocatorEventPreorder(&event);
 }
 void GfFieldLocator::createLocatorPreciousPreorder(const gmk::GmkPrecious& precious) {
     dispose();
 #line 3006
-    m_locator = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LocatorPreciousPreorder(&precious);
+    m_locator = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LocatorPreciousPreorder(&precious);
 }
 bool GfFieldLocator::isOtherMap() const {
     return m_locator->getMapBdatId() != gmk::getCurrentMapBdatId();

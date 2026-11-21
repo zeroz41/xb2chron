@@ -219,7 +219,7 @@ void GfFieldWeather::clear() {
 
 void GfFieldWeather::build(const GfSetupParam& param) {
 #line 1362
-    GfFieldWeather* weather = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldWeather();
+    GfFieldWeather* weather = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldWeather();
     _gffwt::destroyList();
     if (weather->m_cloudSea != 0) {
         GfGameEnv::destroyCloudSea(weather->m_cloudSea);

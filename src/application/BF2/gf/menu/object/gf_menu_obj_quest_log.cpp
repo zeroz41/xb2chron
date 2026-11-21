@@ -80,7 +80,7 @@ void GfMenuObjQuestLog::initialize() {
                 mm::mtl::IntrusivePtr<GfMenuReferenceQuest>(static_cast<GfMenuReferenceQuest*>(m_refs[0].get())), 0,
                 false);
 #line 145
-            TitleListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TitleListener(this);
+            TitleListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TitleListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(title.m_handle, listener);
             if (listener != nullptr) {
@@ -140,7 +140,7 @@ void GfMenuObjQuestLog::initialize() {
                 log.searchChild("TXT_log_info_task_page_max"),
                 mm::mtl::IntrusivePtr<GfMenuReferenceNumber>(static_cast<GfMenuReferenceNumber*>(m_refs[4].get())), true);
 #line 189
-            LogListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LogListener(this);
+            LogListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LogListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(log.m_handle, listener);
             if (listener != nullptr) {
@@ -154,7 +154,7 @@ void GfMenuObjQuestLog::initialize() {
         {
             ui::UIObjectAcc order(main.m_handle, "LAY_order");
 #line 211
-            OrderListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OrderListener(this);
+            OrderListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) OrderListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(order.m_handle, listener);
             if (listener != nullptr) {
@@ -176,7 +176,7 @@ void GfMenuObjQuestLog::initialize() {
                 mm::mtl::IntrusivePtr<GfMenuReferenceQuest>(static_cast<GfMenuReferenceQuest*>(m_refs[2].get())), 0x39,
                 false);
 #line 231
-            CompleteListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CompleteListener(this);
+            CompleteListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CompleteListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(complete.m_handle, listener);
             if (listener != nullptr) {

@@ -48,7 +48,7 @@ GfMenuShopAdapter* GfMenuShopAdapter::create(unsigned int handle, unsigned int t
         return nullptr;
     }
 #line 123
-    GfMenuShopAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuShopAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuShopAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_shopId = shopId;
@@ -208,7 +208,7 @@ GfMenuShopAdapter* GfMenuShopAdapter::createFromReference(unsigned int handle, u
         return nullptr;
     }
 #line 139
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceConverter();
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter();
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -219,7 +219,7 @@ GfMenuShopAdapter* GfMenuShopAdapter::createFromReference(unsigned int handle, u
         return nullptr;
     }
 #line 148
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceNumberConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceNumberConverter(reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 

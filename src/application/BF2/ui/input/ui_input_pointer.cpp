@@ -31,7 +31,7 @@ UIInputPointer::~UIInputPointer() {
 UIInputPointer* UIInputPointer::create(unsigned int id, unsigned int handle, const PointerSetup& setup,
                                        mm::mtl::IAllocator* allocator) {
 #line 56
-    return new (allocator, 16, __FILE__, __LINE__) UIInputPointer(id, handle, setup);
+    return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIInputPointer(id, handle, setup);
 }
 
 void UIInputPointer::setupPointerSelection(const SelectionSetup& setup) {

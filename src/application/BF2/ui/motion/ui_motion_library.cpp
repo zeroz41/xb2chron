@@ -36,7 +36,7 @@ void UIMotionLibrary::update(const fw::UpdateInfo& info) {
         if (it->m_data == nullptr && it->m_resource != nullptr && it->m_resource->valid()) {
             if (it->m_resource->getAssetSize() != 0) {
 #line 78
-                UIMotionData* data = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__)
+                UIMotionData* data = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                     UIMotionData(UIUtil::getProgAllocator());
                 data->deserialize(it->m_resource->getAssetData(), it->m_resource->getAssetSize());
                 it->m_data = data;

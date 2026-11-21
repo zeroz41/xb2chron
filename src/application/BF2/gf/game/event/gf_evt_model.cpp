@@ -300,7 +300,7 @@ GfEvtModelDriver::~GfEvtModelDriver() {
 // GEN driver begin
 GfEvtModelDriver* GfEvtModelDriver::create(GfInitParamDriver& param) {
 #line 403
-    GfEvtModelDriver* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelDriver(param);
+    GfEvtModelDriver* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelDriver(param);
     model->addRef();
     return model;
 }
@@ -518,7 +518,7 @@ void GfEvtModelDriver::StateEndBattle::update(GfEvtModelDriver* owner, const fw:
 
 GfEvtModelSalvage* GfEvtModelSalvage::create(GfInitParamDriver& param) {
 #line 734
-    GfEvtModelSalvage* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelSalvage(param);
+    GfEvtModelSalvage* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelSalvage(param);
     model->addRef();
     return model;
 }
@@ -528,7 +528,7 @@ GfEvtModelBlade* GfEvtModelBlade::create(GfInitParamBlade& param) {
         param.m_weaponId = mm::mtl::PtrSingleton<GfBdatChrBl>::sys()->getChrBlDefWeapon(0x3F0);
     }
 #line 810
-    GfEvtModelBlade* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelBlade(param);
+    GfEvtModelBlade* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelBlade(param);
     model->addRef();
     return model;
 }
@@ -807,7 +807,7 @@ GfEvtModelEnemy::~GfEvtModelEnemy() {
 // GEN enemy begin
 GfEvtModelEnemy* GfEvtModelEnemy::create(GfInitParamEnemy& param) {
 #line 1120
-    GfEvtModelEnemy* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelEnemy(param);
+    GfEvtModelEnemy* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelEnemy(param);
     model->addRef();
     return model;
 }
@@ -1005,7 +1005,7 @@ GfEvtModelNpc::GfEvtModelNpc(GfInitParamNpc& param) : GfEvtModel(4, param.m_objI
 // GEN npc begin
 GfEvtModelNpc* GfEvtModelNpc::create(GfInitParamNpc& param) {
 #line 1086
-    GfEvtModelNpc* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelNpc(param);
+    GfEvtModelNpc* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelNpc(param);
     model->addRef();
     return model;
 }
@@ -1033,7 +1033,7 @@ GfEvtModelWeapon::GfEvtModelWeapon(GfInitParamWeapon& param) : GfEvtModel(2, par
 // GEN weapon begin
 GfEvtModelWeapon* GfEvtModelWeapon::create(GfInitParamWeapon& param) {
 #line 1356
-    GfEvtModelWeapon* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelWeapon(param);
+    GfEvtModelWeapon* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelWeapon(param);
     model->addRef();
     return model;
 }
@@ -1163,7 +1163,7 @@ GfEvtModelEvent::GfEvtModelEvent(GfInitParamEventObj& param) : GfEvtModel(3, par
 // GEN event begin
 GfEvtModelEvent* GfEvtModelEvent::create(GfInitParamEventObj& param) {
 #line 1522
-    GfEvtModelEvent* model = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfEvtModelEvent(param);
+    GfEvtModelEvent* model = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtModelEvent(param);
     model->addRef();
     return model;
 }

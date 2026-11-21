@@ -27,7 +27,7 @@ UIObjectPosPlugin::~UIObjectPosPlugin() {
 
 UIObjectPosPlugin* UIObjectPosPlugin::create(unsigned int handle, short x, short y) {
 #line 49
-    UIObjectPosPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectPosPlugin();
+    UIObjectPosPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectPosPlugin();
     plugin->addRef();
     if (UIObjectPluginUtil::attachPlugin(handle, plugin)) {
         plugin->m_pos.x = x;

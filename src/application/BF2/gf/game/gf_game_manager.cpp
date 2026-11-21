@@ -1346,7 +1346,7 @@ void GfGameManager::postUpdate(const fw::UpdateInfo& info) {
 
 void GfGameManager::build(const GfSetupParam& param) {
 #line 138
-    GfGameManager* self = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameManager();
+    GfGameManager* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameManager();
     self->initialize(param);
 }
 

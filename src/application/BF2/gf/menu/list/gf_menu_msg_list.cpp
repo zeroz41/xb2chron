@@ -13,7 +13,7 @@ GfMenuMsgList::~GfMenuMsgList() {
 
 GfMenuMsgList* GfMenuMsgList::create() {
 #line 41
-    GfMenuMsgList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuMsgList;
+    GfMenuMsgList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuMsgList;
     list->addRef();
     return list;
 }

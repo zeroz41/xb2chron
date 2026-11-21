@@ -98,7 +98,7 @@ void GfMenuObjBladeRelease::initialize() {
     mm::mtl::FixStr<32> name;
     {
 #line 145
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
@@ -158,7 +158,7 @@ void GfMenuObjBladeRelease::initialize() {
                                           "IMG_list_bl_scroll_bar_base", true);
     {
 #line 230
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
         if (listener != nullptr) {

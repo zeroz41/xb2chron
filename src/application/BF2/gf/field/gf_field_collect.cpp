@@ -58,7 +58,7 @@ void GfFieldCollect::createDropitemEmitter(const GfDropitemEmitter::CreateInfo& 
 
 void GfFieldCollect::build(const GfSetupParam& param) {
 #line 188
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldCollect(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldCollect(param);
 }
 
 void GfFieldCollect::destroy() {

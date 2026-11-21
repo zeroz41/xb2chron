@@ -19,10 +19,10 @@ WindProbe::WindProbe(unsigned int capacity, float radius, mm::mtl::IntrusivePtr<
     wnd::SphereShape* shape;
     if (radius > 0.0f) {
 #line 52
-        shape = new (allocator, 16, __FILE__, __LINE__) wnd::SphereShape(radius);
+        shape = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) wnd::SphereShape(radius);
     } else {
 #line 56
-        shape = new (allocator, 16, __FILE__, __LINE__) wnd::SphereShape(0.01f);
+        shape = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) wnd::SphereShape(0.01f);
     }
     info.pShape = shape;
     wnd::Transform transform;
@@ -38,7 +38,7 @@ WindProbe::WindProbe(unsigned int capacity, float radius, mm::mtl::IntrusivePtr<
     info.filter = wnd::FILTER_DYNAMIC;
     unsigned int windIndex = ml::mtRand(12);
 #line 71
-    m_pProbe = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__)
+    m_pProbe = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE)
         wnd::WindProbe(info, windIndex, FrameworkMemory::getAllocator(5));
     m_pProbe->addRef();
     if (WindManager* manager = mm::mtl::PtrSingleton<WindManager>::sys()) {

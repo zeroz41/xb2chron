@@ -16,7 +16,7 @@ namespace fw {
 SpineIkSolver* SpineIkSolver::create(const ParamAdapter& param, const char* firstBone, const char* secondBone,
                                      mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose) {
 #line 42
-    SpineIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) SpineIkSolver();
+    SpineIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) SpineIkSolver();
     solver->addRef();
     if (!solver->setupLimit(param, firstBone, secondBone, frame, pose)) {
         if (solver != nullptr) {

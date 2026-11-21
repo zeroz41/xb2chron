@@ -245,7 +245,7 @@ SoundSsdDriver::SoundSsdDriver(mm::mtl::IAllocator* allocator, unsigned int hand
     param.timeStampType = ssd::LogTimeStamp::Type(1);
     m_core->Init(param);
 #line 1501 SOUND_SSD_DRV_PATH
-    m_listener = new (FrameworkMemory::getAllocator(5), 8, __FILE__, __LINE__) ssd::SoundListener();
+    m_listener = new (FrameworkMemory::getAllocator(5), 8, MM_NEW_FILE, MM_NEW_LINE) ssd::SoundListener();
     m_listener->Init();
     {
         CategoryInfo info;
@@ -264,7 +264,7 @@ SoundSsdDriver::SoundSsdDriver(mm::mtl::IAllocator* allocator, unsigned int hand
     m_players.reserve(allocator, handleCount);
     m_players.setRange(1, 0xFFFFFF, 0xFFFFFF);
 #line 1529 SOUND_SSD_DRV_PATH
-    m_bgmVolumes = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) csvb::CCsvbData();
+    m_bgmVolumes = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) csvb::CCsvbData();
     reloadBgmVolume(-1);
     pad_1b64 = 1;
     m_initialized = true;
@@ -303,7 +303,7 @@ void SoundSsdDriver::attachPoolMemory(void* memory, unsigned int size) {
         }
     }
 #line 1569 SOUND_SSD_DRV_PATH
-    SoundPoolMemory* pool = new (FrameworkMemory::getAllocator(5), 8, __FILE__, __LINE__) SoundPoolMemory(memory, size);
+    SoundPoolMemory* pool = new (FrameworkMemory::getAllocator(5), 8, MM_NEW_FILE, MM_NEW_LINE) SoundPoolMemory(memory, size);
     m_poolMemories.push_back(pool);
 }
 
@@ -852,7 +852,7 @@ unsigned int SoundSsdDriver::playSeLocal(mm::mtl::IntrusivePtr<SoundSsdSource> s
             }
             param.category = category;
 #line 2706 SOUND_SSD_DRV_PATH
-            SoundSsdPlayer* player = new (FrameworkMemory::getAllocator(5), 8, __FILE__, __LINE__) SoundSsdPlayer(param);
+            SoundSsdPlayer* player = new (FrameworkMemory::getAllocator(5), 8, MM_NEW_FILE, MM_NEW_LINE) SoundSsdPlayer(param);
             if (player != nullptr) {
                 unsigned int id = m_players.regist(player) | 0x3000000;
                 m_handlePlayers.insert(mm::mtl::MapPair<ssd::SoundHandle*, SoundSsdPlayer*>(handle, player));

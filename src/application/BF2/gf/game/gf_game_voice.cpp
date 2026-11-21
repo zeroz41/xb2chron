@@ -34,7 +34,7 @@ const char* s_szVoiceExt = ".wav";
 void GfGameVoice::initialize(const GfSetupParam& param) {
     for (int i = 0; i < 6; i++) {
 #line 141
-        VoiceInfo* info = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) VoiceInfo;
+        VoiceInfo* info = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) VoiceInfo;
         m_freeList.push_back(info);
     }
     m_isInitialized = true;
@@ -44,7 +44,7 @@ GfGameVoice::~GfGameVoice() {}
 
 void GfGameVoice::build(const GfSetupParam& param) {
 #line 122
-    GfGameVoice* self = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameVoice;
+    GfGameVoice* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameVoice;
     self->initialize(param);
 }
 
@@ -91,7 +91,7 @@ void GfGameVoice::update(const fw::UpdateInfo& info) {
 inline void VoiceInfo::addStop(CV_PRIO prio) {
     if (!m_jobs.full() && m_sound.isValid()) {
 #line 921
-        m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PJOB_STOP(this, prio));
+        m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PJOB_STOP(this, prio));
     }
 }
 
@@ -99,7 +99,7 @@ void VoiceInfo::addPlay(GAME_VOICE_HANDLE* voice, const ParamObj& obj, const GfV
     if (!m_jobs.full()) {
         m_obj = obj;
 #line 894
-        m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
                              PJOB_PLAY(this, voice, obj, name, prio));
     }
 }

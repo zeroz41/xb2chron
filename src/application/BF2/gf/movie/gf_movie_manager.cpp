@@ -141,7 +141,7 @@ void GfVolumeFade::setupKeyFrame(mm::mtl::FixedVector<VFKEYDATA, 4>& keys, VFEFF
 
 void GfMovieManager::build(const GfSetupParam& param) {
 #line 31
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMovieManager();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMovieManager();
 }
 
 void GfMovieManager::destroy() {

@@ -15,7 +15,7 @@ UIObjectSyncPlugin::~UIObjectSyncPlugin() {
 
 UIObjectSyncPlugin* UIObjectSyncPlugin::create(unsigned int handle) {
 #line 45
-    UIObjectSyncPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectSyncPlugin();
+    UIObjectSyncPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectSyncPlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (acc.m_object == nullptr || !UIObjectPluginUtil::attachPlugin(handle, plugin)) {

@@ -17,7 +17,7 @@ UIObjectFitPlugin::~UIObjectFitPlugin() {
 UIObjectFitPlugin* UIObjectFitPlugin::create(unsigned int handle, unsigned int target, unsigned short marginWidth,
                                              unsigned short marginHeight) {
 #line 52
-    UIObjectFitPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectFitPlugin();
+    UIObjectFitPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectFitPlugin();
     plugin->addRef();
     if (UIUtil::isValid(handle) && UIObjectPluginUtil::attachPlugin(handle, plugin)) {
         plugin->m_marginWidth = marginWidth;

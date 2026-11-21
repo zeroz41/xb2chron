@@ -32,7 +32,7 @@ GfMenuIDList::~GfMenuIDList() {
 
 GfMenuIDList* GfMenuIDList::create() {
 #line 53
-    GfMenuIDList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuIDList;
+    GfMenuIDList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuIDList;
     list->addRef();
     return list;
 }

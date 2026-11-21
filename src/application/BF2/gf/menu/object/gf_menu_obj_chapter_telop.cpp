@@ -31,7 +31,7 @@ void GfMenuObjChapterTelop::initialize() {
     ui::UIObjectAcc main(acc.m_handle, "LAY_main");
     if (main.m_object != nullptr) {
 #line 92
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {

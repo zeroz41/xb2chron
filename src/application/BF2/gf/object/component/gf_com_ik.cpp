@@ -75,7 +75,7 @@ void GfComIK::setup(const SetupInfo& info) {
     if (GfComProperty* property = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
         if (const GfEnvProperty* env = property->m_env.get()) {
 #line 267
-            m_ground.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) Ground());
+            m_ground.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) Ground());
             m_ground->setup(env, m_footCount);
         }
     }

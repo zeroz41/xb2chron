@@ -36,7 +36,7 @@ GfMenuSoundManager::~GfMenuSoundManager() {}
 
 void GfMenuSoundManager::build(const GfSetupParam& param) {
 #line 39
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuSoundManager();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuSoundManager();
 }
 
 void GfMenuSoundManager::destroy() {

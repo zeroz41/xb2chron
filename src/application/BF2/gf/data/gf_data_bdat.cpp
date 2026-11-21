@@ -572,7 +572,7 @@ GfDataBdat::~GfDataBdat() {}
 
 void GfDataBdat::build(const GfSetupParam& param) {
 #line 573
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfDataBdat(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfDataBdat(param);
 }
 
 void GfDataBdat::initialize(const GfSetupParam& param) {
@@ -583,22 +583,22 @@ void GfDataBdat::initialize(const GfSetupParam& param) {
     }
     setupBdatInfo();
 #line 617
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatQuest(param));
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatBlade());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatItem());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatCond());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatMaplist());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatChrDr());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatChrBl());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatBgm());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatChrEnArrange());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatChrEnParam());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatRsc());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatBtl());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatMsg());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatLookAt());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatShop());
-    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfBdatUniqueMotion());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatQuest(param));
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatBlade());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatItem());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatCond());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatMaplist());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrDr());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrBl());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatBgm());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrEnArrange());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrEnParam());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatRsc());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatBtl());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatMsg());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatLookAt());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatShop());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatUniqueMotion());
     m_initialized = true;
 }
 

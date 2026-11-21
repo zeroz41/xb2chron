@@ -78,7 +78,7 @@ void GfMenuObjDrEquip2::initialize() {
     unsigned int handle = acc.searchChild("LAY_main");
     {
 #line 154
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -89,7 +89,7 @@ void GfMenuObjDrEquip2::initialize() {
     handle = acc.searchChild("LAY_equip_slot");
     {
 #line 160
-        SlotListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SlotListener(this);
+        SlotListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SlotListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -99,7 +99,7 @@ void GfMenuObjDrEquip2::initialize() {
     handle = acc.searchChild("LAY_item_list");
     {
 #line 164
-        ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
+        ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ItemListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -109,7 +109,7 @@ void GfMenuObjDrEquip2::initialize() {
     handle = acc.searchChild("LAY_equip");
     {
 #line 168
-        EquipItemListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EquipItemListener(this);
+        EquipItemListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EquipItemListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {

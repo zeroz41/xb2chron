@@ -15,7 +15,7 @@ UIObjectPatternPlugin::~UIObjectPatternPlugin() {
 
 UIObjectPatternPlugin* UIObjectPatternPlugin::create(unsigned int handle) {
 #line 44
-    UIObjectPatternPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectPatternPlugin();
+    UIObjectPatternPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectPatternPlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (acc.m_object != nullptr && UIObjectPluginUtil::attachPlugin(handle, plugin)) {

@@ -50,7 +50,7 @@ GfGameObj::GfGameObj(const GfSetupParam& param) : m_enemy(nullptr), pad_55c70(fa
 
 void GfGameObj::initialize(const GfSetupParam& param) {
 #line 234
-    m_enemy = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameObjEnemy();
+    m_enemy = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameObjEnemy();
     GfGameSearchObj::build(param);
     pad_55c70 = true;
 }
@@ -61,7 +61,7 @@ GfGameObj::~GfGameObj() {
 
 void GfGameObj::build(const GfSetupParam& param) {
 #line 213
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameObj(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameObj(param);
 }
 
 void GfGameObj::destroy() {
@@ -454,7 +454,7 @@ void GfGameObjEnemy::enterEnemyObj(GF_OBJ_HANDLE* handle) {
                 if (info == pad_8.end()) {
                     mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>* list =
 #line 1761
-                        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>();
+                        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::FixedList<GF_OBJ_HANDLE*, 64>();
                     list->push_back(handle);
                     GINFO entry = {genus, list};
                     pad_8.push_back(entry);

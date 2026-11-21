@@ -62,7 +62,7 @@ void GfMenuOrderMgr::finishOrder(int channel) {
 
 void GfMenuOrderMgr::build(const GfSetupParam& param) {
 #line 67
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuOrderMgr;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuOrderMgr;
 }
 
 void GfMenuOrderMgr::destroy() {

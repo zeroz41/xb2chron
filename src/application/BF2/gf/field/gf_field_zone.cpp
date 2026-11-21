@@ -17,7 +17,7 @@ void GfFieldZone::initialize(const GfSetupParam& param) {
 
 void GfFieldZone::build(const GfSetupParam& param) {
 #line 40
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldZone(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldZone(param);
 }
 
 void GfFieldZone::destroy() {

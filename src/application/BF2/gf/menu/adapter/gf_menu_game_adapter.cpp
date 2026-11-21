@@ -66,7 +66,7 @@ GfMenuGameAdapter* GfMenuGameAdapter::create(unsigned int handle, unsigned int t
         return nullptr;
     }
 #line 88
-    GfMenuGameAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuGameAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuGameAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     plugin->release();

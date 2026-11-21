@@ -96,7 +96,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::create(unsigned int handle, unsigned
         return nullptr;
     }
 #line 234
-    GfMenuMissionAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuMissionAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuMissionAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_missionId = mission;
@@ -685,7 +685,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromList(unsigned int handle, 
                                                            unsigned int index, GfMenuBladeList* bladeList,
                                                            bool changed) {
 #line 262
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
@@ -701,7 +701,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReference(unsigned int han
                                                                 mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference,
                                                                 bool changed) {
 #line 285
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter(reference);
     GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
@@ -712,7 +712,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReference(unsigned int han
 GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReferenceMission(unsigned int handle, unsigned int type,
                                                                        unsigned int slot, bool changed) {
 #line 297
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceMissionConverter();
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceMissionConverter();
     GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed);
     if (adapter != nullptr) {
         adapter->m_converter = converter;

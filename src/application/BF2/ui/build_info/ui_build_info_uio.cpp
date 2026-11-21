@@ -35,7 +35,7 @@ void UIBuildInfoUIO::update() {
         return;
     }
 #line 61
-    UIObjBuildData* buildData = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__)
+    UIObjBuildData* buildData = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         UIObjBuildData(UIUtil::getProgAllocator());
     buildData->deserialize(m_resource->getAssetData(), m_resource->getAssetSize());
     unsigned int num = buildData->getObjectNum();

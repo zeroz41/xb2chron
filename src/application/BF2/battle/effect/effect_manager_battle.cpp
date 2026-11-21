@@ -32,7 +32,7 @@ inline void EffectManager::Initialize() {
 
 void EffectManager::Create() {
 #line 58
-    EffectManager* manager = new (gf::getAllocator(gf::ALLOCATOR(1)), __FILE__, __LINE__, 8) EffectManager;
+    EffectManager* manager = new (gf::getAllocator(gf::ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) EffectManager;
     manager->Initialize();
 }
 

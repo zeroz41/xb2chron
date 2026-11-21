@@ -30,7 +30,7 @@ BladeArtsManager::~BladeArtsManager() {}
 
 void BladeArtsManager::Create() {
 #line 54
-    BladeArtsManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeArtsManager;
+    BladeArtsManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeArtsManager;
     manager->NotifyMapChange();
 }
 

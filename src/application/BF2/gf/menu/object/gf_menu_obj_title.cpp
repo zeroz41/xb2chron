@@ -105,7 +105,7 @@ void GfMenuObjTitle::initialize() {
     unsigned int main = root.searchChild("LAY_main");
     if (ui::UIObjectAcc(main).m_object != nullptr) {
 #line 194
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main, listener);
         if (listener != nullptr) {
@@ -156,7 +156,7 @@ void GfMenuObjTitle::initialize() {
         ui::UIObjectAcc info(main, "LAY_ang_info");
         GfMenuObject::disableInput(info.m_handle);
 #line 262
-        InfoListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) InfoListener(this);
+        InfoListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) InfoListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(info.m_handle, listener);
         if (listener != nullptr) {
@@ -182,7 +182,7 @@ void GfMenuObjTitle::initialize() {
     if (m_onlyIra) {
         ui::UIObjectAcc announce(main, "LAY_announce");
 #line 306
-        AnnounceListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) AnnounceListener(this);
+        AnnounceListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) AnnounceListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(announce.m_handle, listener);
         if (listener != nullptr) {

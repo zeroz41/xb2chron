@@ -82,7 +82,7 @@ UIPolygonObject* UIPolygonObject::createObject(UILayoutObject* parent, const Pol
         return nullptr;
     }
 #line 222
-    UIPolygonObject* object = new (allocator, 16, __FILE__, __LINE__) UIPolygonObject(layer, mm::mtl::FixStr<32>(name.m_str));
+    UIPolygonObject* object = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIPolygonObject(layer, mm::mtl::FixStr<32>(name.m_str));
     if (object == nullptr) {
         return nullptr;
     }
@@ -142,13 +142,13 @@ UIShape* UIPolygonObject::createShape(const PolygonInfo& info, mm::mtl::IAllocat
     switch (info.m_shapeType) {
     case 1:
 #line 239
-        return new (allocator, 16, __FILE__, __LINE__) UIShapeSimpleFace(info.m_count);
+        return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIShapeSimpleFace(info.m_count);
     case 2:
 #line 242
-        return new (allocator, 16, __FILE__, __LINE__) UIShapeRing(info.m_division, info.m_weight);
+        return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIShapeRing(info.m_division, info.m_weight);
     case 3:
 #line 245
-        return new (allocator, 16, __FILE__, __LINE__) UIShapeParticle(info.m_data, info.m_dataSize, info.m_width, info.m_height);
+        return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIShapeParticle(info.m_data, info.m_dataSize, info.m_width, info.m_height);
     }
     return nullptr;
 }

@@ -20,7 +20,7 @@ ColiMoveObject* ColiMoveObject::createColiCharacter(ColiCharacterInfo const& inf
     idcoli::IDColiAccMan accMan;
     idcoli::IDColiObj* coliObj = accMan.createColiCharacter();
 #line 29
-    ColiMoveObject* object = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) ColiMoveObject();
+    ColiMoveObject* object = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) ColiMoveObject();
     object->addRef();
     object->setColiObject(coliObj);
     object->setHitMaterialFlag(~5u);

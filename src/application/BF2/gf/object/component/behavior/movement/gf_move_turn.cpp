@@ -11,13 +11,13 @@ namespace gf {
 // .rodata.
 void GfMoveTurnControler::createReflection(fw::Reflection* reflection, const char* name, unsigned int index) {
 #line 14
-    fw::ReflectionValueStruct* value = new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    fw::ReflectionValueStruct* value = new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         fw::ReflectionValueStruct(name, sizeof(Param), __alignof__(Param));
 #line 15
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("angularVelMin", 0, 0.0f, 10000.0f, 10.0f));
 #line 16
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("angularVelMax", 4, 0.0f, 10000.0f, 10.0f));
     reflection->setReflectionStruct(index, value);
 }

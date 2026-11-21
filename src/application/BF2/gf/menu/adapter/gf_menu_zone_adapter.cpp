@@ -52,7 +52,7 @@ GfMenuZoneAdapter* GfMenuZoneAdapter::create(unsigned int handle, unsigned int t
         return nullptr;
     }
 #line 125
-    GfMenuZoneAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuZoneAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuZoneAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_zoneId = zoneId;
@@ -181,7 +181,7 @@ GfMenuZoneAdapter* GfMenuZoneAdapter::createFromCoverter(unsigned int handle, un
 
 GfMenuZoneAdapter* GfMenuZoneAdapter::createFromReferenceZone(unsigned int handle, unsigned int type, bool changed) {
 #line 153
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceZoneConverter();
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceZoneConverter();
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -189,7 +189,7 @@ GfMenuZoneAdapter* GfMenuZoneAdapter::createFromReference(unsigned int handle, u
                                                           mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference,
                                                           bool changed) {
 #line 161
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceNumberConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceNumberConverter(reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 

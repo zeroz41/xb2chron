@@ -13,7 +13,7 @@ GfMenuCallContext::~GfMenuCallContext() {}
 
 GfMenuCallContext* GfMenuCallContext::create() {
 #line 54
-    GfMenuCallContext* context = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuCallContext;
+    GfMenuCallContext* context = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuCallContext;
     context->m_id = s_nextId;
     s_nextId++;
     // the caller holds its one reference

@@ -46,7 +46,7 @@ void UIObjFactory::update(const fw::UpdateInfo&) {
             it->m_info->update();
             if (it->m_info->isReady()) {
 #line 109
-                it->m_resource = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIResource(it->m_info->getName());
+                it->m_resource = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(it->m_info->getName());
                 it->m_resource->addRef();
                 it->m_resource->load(it->m_info, UIUtil::getResourceAllocator());
                 // looked at again: it now has its resource
@@ -64,7 +64,7 @@ void UIObjFactory::update(const fw::UpdateInfo&) {
             }
             if (order->m_info->isReady()) {
 #line 170
-                order->m_resource = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIResource(order->m_name);
+                order->m_resource = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(order->m_name);
                 order->m_resource->addRef();
                 order->m_resource->load(order->m_info, UIUtil::getResourceAllocator());
             }
@@ -105,11 +105,11 @@ void UIObjFactory::registPreloadResource(unsigned int type, const char* name) {
     switch (type) {
     case 0:
 #line 215
-        info = new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIBuildInfoBdat(name);
+        info = new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIBuildInfoBdat(name);
         break;
     case 1:
 #line 219
-        info = new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIBuildInfoUIO(name);
+        info = new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIBuildInfoUIO(name);
         break;
     default:
         return;
@@ -163,11 +163,11 @@ void UIObjFactory::order(const OrderParam& param) {
         switch (param.m_count) {
         case 0:
 #line 323
-            info.m_info = new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIBuildInfoBdat(param.m_name);
+            info.m_info = new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIBuildInfoBdat(param.m_name);
             break;
         case 1:
 #line 327
-            info.m_info = new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIBuildInfoUIO(param.m_name);
+            info.m_info = new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIBuildInfoUIO(param.m_name);
             break;
         }
         if (info.m_info != nullptr) {

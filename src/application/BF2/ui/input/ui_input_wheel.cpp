@@ -100,7 +100,7 @@ UIInputWheel::~UIInputWheel() {
 UIInputWheel* UIInputWheel::create(unsigned int id, unsigned int handle, const WheelSetup& setup,
                                    mm::mtl::IAllocator* allocator) {
 #line 40
-    return new (allocator, 16, __FILE__, __LINE__) UIInputWheel(id, handle, setup);
+    return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIInputWheel(id, handle, setup);
 }
 
 // updateImpl (0x710067B890): not identical yet (float registers)

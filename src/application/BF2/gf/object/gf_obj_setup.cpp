@@ -181,7 +181,7 @@ mm::mtl::RTTI GfObjSetupUiObj::m_rtti("GfObjSetupUiObj", &GfObjSetup::m_rtti, nu
 #line 128
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamDriver& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupDriver* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupDriver(param);
+    GfObjSetupDriver* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupDriver(param);
     info->m_setup = setup;
     setup->pad_6c = param.pad_1a0;
     if (param.m_hasTransform) {
@@ -199,7 +199,7 @@ GfObjSetupDriver::GfObjSetupDriver(const GfInitParamDriver& param)
 #line 150
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamBlade& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupBlade* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupBlade(param);
+    GfObjSetupBlade* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupBlade(param);
     info->m_setup = setup;
     setup->pad_6c = param.pad_98;
     return setup;
@@ -208,7 +208,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
 #line 164
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamMapSeamless& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupMap* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupMap(param);
+    GfObjSetupMap* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupMap(param);
     info->m_setup = setup;
     if (param.pad_90) {
         setup->pad_70 = param.m_objId;
@@ -229,7 +229,7 @@ GfObjSetupMap::GfObjSetupMap(const GfInitParam& param)
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamMapLodAnim& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupMapLodAnim* setup =
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupMapLodAnim(param);
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupMapLodAnim(param);
     info->m_setup = setup;
     return setup;
 }
@@ -240,7 +240,7 @@ GfObjSetupMapLodAnim::GfObjSetupMapLodAnim(const GfInitParamMapLodAnim& param)
 #line 214
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamEnemy& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupEnemy* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupEnemy(param);
+    GfObjSetupEnemy* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupEnemy(param);
     info->m_setup = setup;
     setup->pad_6c = param.m_paramId;
     setup->m_enArrangeId = param.m_arrangeId != 0 ? param.m_arrangeId : 1;
@@ -248,7 +248,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
         setup->m_actMoveId = param.pad_a8;
     }
 #line 227
-    SDataEnemy* sdata = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SDataEnemy(setup->m_enArrangeId, param.pad_ac);
+    SDataEnemy* sdata = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SDataEnemy(setup->m_enArrangeId, param.pad_ac);
     setup->m_sdata = sdata;
     GFOBJ_INFO* owner = GfObjManager::getObjInfo(param.pad_38);
     if (owner != nullptr && owner->m_setup != nullptr && owner->m_setup->m_type == owner->m_obj->m_type &&
@@ -265,7 +265,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
 #line 245
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamNpc& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupNpc* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupNpc(param);
+    GfObjSetupNpc* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupNpc(param);
     info->m_setup = setup;
     setup->pad_90 = param.pad_98;
     return setup;
@@ -277,7 +277,7 @@ GfObjSetupNpc::GfObjSetupNpc(const GfInitParamNpc& param)
 #line 260
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamMob& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupMob* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupMob(param);
+    GfObjSetupMob* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupMob(param);
     info->m_setup = setup;
     if (setup->m_bdatId != 0) {
         switch (static_cast<unsigned char>(
@@ -301,7 +301,7 @@ GfObjSetupMob::GfObjSetupMob(const GfInitParamMob& param) : GfObjSetup(7, param)
 #line 292
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamGimmick& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupGimmick* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupGimmick(param);
+    GfObjSetupGimmick* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupGimmick(param);
     info->m_setup = setup;
     setup->pad_98 = param.pad_90;
     return setup;
@@ -313,7 +313,7 @@ GfObjSetupGimmick::GfObjSetupGimmick(const GfInitParamGimmick& param)
 #line 320
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamFobj& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupFieldObj* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupFieldObj(param);
+    GfObjSetupFieldObj* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupFieldObj(param);
     info->m_setup = setup;
     mm::mtl::FixStr<16> column;
     column.format("paramid%d", param.pad_94);
@@ -332,7 +332,7 @@ GfObjSetupFieldObj::GfObjSetupFieldObj(const GfInitParamFobj& param)
 #line 341
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamWeapon& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupWeapon* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupWeapon(param);
+    GfObjSetupWeapon* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupWeapon(param);
     info->m_setup = setup;
     setup->pad_6c = param.pad_94;
     setup->m_mountIndex = param.pad_98.getMountIndex();
@@ -348,7 +348,7 @@ GfObjSetupWeapon::GfObjSetupWeapon(const GfInitParamWeapon& param)
 #line 358
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamEnWeapon& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupEnWeapon* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupEnWeapon(param);
+    GfObjSetupEnWeapon* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupEnWeapon(param);
     info->m_setup = setup;
     setup->m_mountIndex = param.m_append.getMountIndex();
     return setup;
@@ -359,7 +359,7 @@ GfObjSetupEnWeapon::GfObjSetupEnWeapon(const GfInitParamEnWeapon& param) : GfObj
 #line 373
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamBelonging& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupBelonging* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupBelonging(param);
+    GfObjSetupBelonging* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupBelonging(param);
     info->m_setup = setup;
     setup->m_mountIndex = param.m_append.getMountIndex();
     setup->pad_50 = param.pad_130 ? 1.0f : 0.0f;
@@ -372,7 +372,7 @@ GfObjSetupBelonging::GfObjSetupBelonging(const GfInitParamBelonging& param)
 #line 389
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamExtra& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupExtra* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupExtra(param);
+    GfObjSetupExtra* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupExtra(param);
     info->m_setup = setup;
     setup->m_mountIndex = param.m_append.getMountIndex();
     return setup;
@@ -383,7 +383,7 @@ GfObjSetupExtra::GfObjSetupExtra(const GfInitParamExtra& param) : GfObjSetup(14,
 #line 404
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamEventObj& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupEventObj* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupEventObj(param);
+    GfObjSetupEventObj* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupEventObj(param);
     info->m_setup = setup;
     GfAssetSetup* asset = param.m_assetSetup;
     if (asset != nullptr && asset->getArcFile(asset->getAssetType()) != nullptr) {
@@ -397,7 +397,7 @@ GfObjSetupEventObj::GfObjSetupEventObj(const GfInitParamEventObj& param) : GfObj
 #line 447
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamUiObj& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-    GfObjSetupUiObj* setup = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjSetupUiObj(param);
+    GfObjSetupUiObj* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupUiObj(param);
     info->m_setup = setup;
     GF_ASSET_HANDLE* assetHandle = GfObjUtil::getAssetHandle(handle);
     GfAssetSetupUiObj assetSetup;
@@ -489,7 +489,7 @@ GfObjSetupEnemy::GfObjSetupEnemy(const GfInitParamEnemy& param)
     m_stateName = "S_idle";
     if (m_bladeId != 0) {
 #line 662
-        pad_c0 = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SDataBlade;
+        pad_c0 = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SDataBlade;
         GfDataBlade::setupSDataBlade(*pad_c0, m_bladeId, false);
     }
 }

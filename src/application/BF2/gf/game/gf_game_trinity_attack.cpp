@@ -108,7 +108,7 @@ GfTrinityAttack* GfTrinityAttack::create() {
     GfTrinityAttack* attack = get();
     if (attack == nullptr) {
 #line 189
-        attack = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfTrinityAttack();
+        attack = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfTrinityAttack();
     }
     return attack;
 }

@@ -20,7 +20,7 @@ namespace gf {
 
 void GfGamePlayerFormation::build(const GfSetupParam& param) {
 #line 67
-    GfGamePlayerFormation* formation = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGamePlayerFormation();
+    GfGamePlayerFormation* formation = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGamePlayerFormation();
     formation->setup(param);
 }
 

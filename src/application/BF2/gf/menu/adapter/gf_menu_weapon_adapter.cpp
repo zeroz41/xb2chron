@@ -55,7 +55,7 @@ GfMenuWeaponAdapter* GfMenuWeaponAdapter::create(unsigned int handle, unsigned i
         return nullptr;
     }
 #line 191
-    GfMenuWeaponAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuWeaponAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuWeaponAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_weaponId = weaponId;
@@ -155,14 +155,14 @@ GfMenuWeaponAdapter* GfMenuWeaponAdapter::createFromCoverter(unsigned int handle
 GfMenuWeaponAdapter* GfMenuWeaponAdapter::createFromReferenceBlade(unsigned int handle, unsigned int type,
                                                                    unsigned int reference, bool changed) {
 #line 216
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceBladeConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceBladeConverter(reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 
 GfMenuWeaponAdapter* GfMenuWeaponAdapter::createFromReferenceChip(unsigned int handle, unsigned int type,
                                                                   const ReferenceChip& chip, bool changed) {
 #line 234
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceChipConverter(chip);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceChipConverter(chip);
     return createFromCoverter(handle, type, converter, changed);
 }
 

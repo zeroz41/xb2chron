@@ -18,7 +18,7 @@ mm::mtl::IntrusivePtr<ParamList> ParamBuilder::create(void* binary, unsigned int
 mm::mtl::IntrusivePtr<ParamList> ParamBuilder::importBinary(void* binary, Reflection* reflection) {
     ParamList::Binary* data = static_cast<ParamList::Binary*>(bin::BinaryResolver::resolve(binary));
 #line 90
-    ParamList* list = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) ParamList;
+    ParamList* list = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) ParamList;
     if (data != nullptr) {
         list->m_count = data->m_count;
         list->m_entries = data->m_entries;

@@ -35,7 +35,7 @@ DataManager::~DataManager() {}
 
 void DataManager::Create() {
 #line 109
-    DataManager* manager = new (gf::getAllocator(gf::ALLOCATOR(1)), __FILE__, __LINE__, 8) DataManager;
+    DataManager* manager = new (gf::getAllocator(gf::ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) DataManager;
     manager->ClearCache();
 }
 
@@ -93,7 +93,7 @@ int DataManager::RegisterCharacterParameter(gf::GF_OBJ_HANDLE* handle) {
     for (int i = 0; i < 70; i++) {
         if (m_enemyParameters[i] == nullptr) {
 #line 241
-            CharacterParameter* parameter = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) EnemyParameter;
+            CharacterParameter* parameter = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EnemyParameter;
             m_enemyParameters[i] = parameter;
             parameter->Initialize(handle);
             int id = i + 1000;

@@ -14,7 +14,7 @@ GfMenuEnemyList::~GfMenuEnemyList() {
 
 GfMenuEnemyList* GfMenuEnemyList::create() {
 #line 40
-    GfMenuEnemyList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuEnemyList();
+    GfMenuEnemyList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuEnemyList();
     list->addRef();
     return list;
 }

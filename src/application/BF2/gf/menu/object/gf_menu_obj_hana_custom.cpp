@@ -88,7 +88,7 @@ void GfMenuObjHanaCustom::initialize() {
     unsigned int handle = acc.searchChild("LAY_main");
     {
 #line 175
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -99,7 +99,7 @@ void GfMenuObjHanaCustom::initialize() {
     handle = acc.searchChild("LAY_parts_window");
     {
 #line 181
-        PartsListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartsListListener(this);
+        PartsListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PartsListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -109,7 +109,7 @@ void GfMenuObjHanaCustom::initialize() {
     handle = acc.searchChild("LAY_sub_window");
     {
 #line 185
-        ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
+        ItemListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ItemListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -119,7 +119,7 @@ void GfMenuObjHanaCustom::initialize() {
     handle = acc.searchChild("LAY_hana_main");
     {
 #line 189
-        PlanListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PlanListener(this);
+        PlanListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PlanListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -129,7 +129,7 @@ void GfMenuObjHanaCustom::initialize() {
     handle = acc.searchChild("LAY_equip_list");
     {
 #line 193
-        EquipListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EquipListListener(this);
+        EquipListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EquipListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -151,7 +151,7 @@ void GfMenuObjHanaCustom::initialize() {
     m_select = ui::UISelectObjList::create(create);
     m_context = GfMenuCallContext::create();
 #line 57 "D:/Monolithsoft/BF2/prog/application/BF2/gf/menu/object/../adapter/../gf_menu_reference_item.h"
-    m_refItem = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuReferenceItem;
+    m_refItem = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuReferenceItem;
     m_refItem->m_item = MenuItemInfo();
     for (int i = 0; i < 7; i++) {
         m_partsLists[i] = GfMenuIDList::create();

@@ -20,7 +20,7 @@ inline void GfReqManager::initialize(const GfSetupParam& param) {
     m_group = ml::MicroThread::get()->createGroup();
     m_thread = ml::MicroThread::get()->createThread(m_group, fnReqUpdate, this);
 #line 94
-    m_smallCom = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfReqSmallCom();
+    m_smallCom = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfReqSmallCom();
     m_initialized = true;
 }
 
@@ -34,7 +34,7 @@ GfReqManager::~GfReqManager() {}
 
 void GfReqManager::build(const GfSetupParam& param) {
 #line 54
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfReqManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfReqManager(param);
 }
 
 void GfReqManager::destroy() {

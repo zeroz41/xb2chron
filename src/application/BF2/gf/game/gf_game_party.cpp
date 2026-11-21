@@ -69,7 +69,7 @@ GfGameParty::~GfGameParty() {
 
 void GfGameParty::build(const GfSetupParam& param) {
 #line 90
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameParty(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameParty(param);
 }
 
 void GfGameParty::destroy() {
@@ -288,7 +288,7 @@ void GfGameParty::createPartyStatusProperty(unsigned int index, unsigned int, un
     if (party != nullptr) {
         mm::mtl::IntrusivePtr<GfStatusProperty>& property = party->m_members[index].m_statusProperty;
 #line 1529
-        mm::mtl::IntrusivePtr<GfStatusProperty>(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfStatusProperty(hp))
+        mm::mtl::IntrusivePtr<GfStatusProperty>(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfStatusProperty(hp))
             .swap(property);
     }
 }

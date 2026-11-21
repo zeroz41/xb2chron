@@ -18,7 +18,7 @@ GfPause::~GfPause() {}
 
 void GfPause::build(const GfSetupParam& param) {
 #line 46
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfPause(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPause(param);
 }
 
 void GfPause::destroy() {

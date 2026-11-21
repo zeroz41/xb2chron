@@ -19,7 +19,7 @@ NaviManager::NaviManager() : m_resource(nullptr), m_nvmsh(nullptr) {}
 bool NaviManager::initialize() {
     if (m_nvmsh == nullptr) {
 #line 30
-        m_nvmsh = new (Framework::getAllocator(), 16, __FILE__, __LINE__)
+        m_nvmsh = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
             navi::NvmshManager(mm::mtl::PtrSingleton<Framework>::get()->m_scn, FrameworkMemory::getMem(1));
     }
     return true;

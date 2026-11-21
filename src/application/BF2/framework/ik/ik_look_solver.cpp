@@ -12,7 +12,7 @@ namespace fw {
 LookIkSolver* LookIkSolver::create(const Description& desc, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                    anm::Pose& pose) {
 #line 26
-    LookIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) LookIkSolver();
+    LookIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) LookIkSolver();
     solver->addRef();
     solver->bind(frame, pose);
     solver->m_desc = desc;

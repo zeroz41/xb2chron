@@ -25,7 +25,7 @@ FootPlacementIKSolver* FootPlacementIKSolver::create(const Description& desc,
                                                      mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose,
                                                      IKFootGroundInterface* ground) {
 #line 66
-    FootPlacementIKSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) FootPlacementIKSolver();
+    FootPlacementIKSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) FootPlacementIKSolver();
     solver->addRef();
     if (!solver->createImpl(desc, frame, pose, ground)) {
         if (solver != nullptr) {

@@ -13,7 +13,7 @@ UIObjectTextPlugin::~UIObjectTextPlugin() {}
 
 UIObjectTextPlugin* UIObjectTextPlugin::create(unsigned int handle) {
 #line 44
-    UIObjectTextPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectTextPlugin();
+    UIObjectTextPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectTextPlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (acc.m_object != nullptr && acc.isText() && UIObjectPluginUtil::attachPlugin(handle, plugin)) {

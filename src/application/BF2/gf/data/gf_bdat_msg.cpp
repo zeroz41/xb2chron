@@ -165,7 +165,7 @@ void GfBdatMsg::destroyFP() {
 }
 
 // one message file's block, allocated where the statement is
-#define NEW_FP(id) new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) unsigned char*(GfDataBdat::getFP(id))
+#define NEW_FP(id) new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) unsigned char*(GfDataBdat::getFP(id))
 
 void GfBdatMsg::createFP() {
 #line 188

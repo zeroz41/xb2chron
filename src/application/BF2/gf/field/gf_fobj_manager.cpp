@@ -37,7 +37,7 @@ void GfFobjManager::initialize(const GfSetupParam& param) {
         m_dropitemParams = nullptr;
     }
 #line 89
-    m_dropitemParams = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfDropitemParams();
+    m_dropitemParams = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfDropitemParams();
     GfFobjGottenEffectManager::CreateInfo effectInfo;
     effectInfo.m_capacity = 0x20;
     m_gottenEffect.create(effectInfo);
@@ -58,7 +58,7 @@ GfFobjManager::~GfFobjManager() {
 
 void GfFobjManager::build(const GfSetupParam& param) {
 #line 66
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFobjManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFobjManager(param);
 }
 
 void GfFobjManager::destroy() {

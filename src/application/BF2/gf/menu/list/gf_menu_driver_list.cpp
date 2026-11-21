@@ -14,7 +14,7 @@ GfMenuDriverList::~GfMenuDriverList() {
 
 GfMenuDriverList* GfMenuDriverList::create() {
 #line 44
-    GfMenuDriverList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuDriverList();
+    GfMenuDriverList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuDriverList();
     list->addRef();
     return list;
 }

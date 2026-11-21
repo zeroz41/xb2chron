@@ -19,7 +19,7 @@ TalkManager::~TalkManager() {}
 
 void TalkManager::Create() {
 #line 96
-    TalkManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) TalkManager;
+    TalkManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TalkManager;
     manager->Initialize();
 }
 

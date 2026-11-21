@@ -77,7 +77,7 @@ void GfMenuObjBtlchTutorial::initialize() {
     {
         ui::UIObjectAcc tutorial(main.m_handle, "LAY_tutorial");
 #line 111
-        TutorialListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TutorialListener(this);
+        TutorialListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TutorialListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(tutorial.m_handle, listener);
         if (listener != nullptr) {
@@ -96,7 +96,7 @@ void GfMenuObjBtlchTutorial::initialize() {
         GfMenuObjUtil::createVScrollBarPlugin(list.searchChild("IMG_list_scroll_bar"), m_idList, "IMG_list_scroll_base",
                                               true);
 #line 145
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
         if (listener != nullptr) {

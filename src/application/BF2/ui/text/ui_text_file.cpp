@@ -24,7 +24,7 @@ UITextFile::~UITextFile() {
 
 UITextFile* UITextFile::create(unsigned char* data) {
 #line 42
-    UITextFile* file = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UITextFile(data);
+    UITextFile* file = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITextFile(data);
     file->m_name = Bdat::getSheetName(data);
     return file;
 }

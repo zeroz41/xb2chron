@@ -273,7 +273,7 @@ void GfSlotAll::createSlot(GfAssetType type, unsigned int count, const char* nam
         mm::mtl::FixStr<16> slotName;
         slotName.format("%s%d", name, i + 1);
 #line 562
-        GfSlotBase* slot = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8)
+        GfSlotBase* slot = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfSlotBase(slotName.m_str, parent, size, memoryDebug);
         slots.push_back(slot);
     }

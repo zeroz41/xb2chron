@@ -90,7 +90,7 @@ GfGameSalvage::~GfGameSalvage() {}
 
 void GfGameSalvage::build(const GfSetupParam& param) {
 #line 160
-    GfGameSalvage* salvage = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameSalvage();
+    GfGameSalvage* salvage = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameSalvage();
     salvage->initialize(param);
 }
 

@@ -57,7 +57,7 @@ GfMenuBtlchAdapter* GfMenuBtlchAdapter::create(unsigned int handle, unsigned int
         return nullptr;
     }
 #line 157
-    GfMenuBtlchAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuBtlchAdapter(plugin, changed);
+    GfMenuBtlchAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuBtlchAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_id = id;
     plugin->release();
@@ -260,14 +260,14 @@ GfMenuBtlchAdapter* GfMenuBtlchAdapter::createFromCoverter(unsigned int handle, 
 GfMenuBtlchAdapter* GfMenuBtlchAdapter::createFromList(unsigned int handle, unsigned int type, GfMenuIDList* list, int index,
                                         bool changed) {
 #line 173
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     return createFromCoverter(handle, type, converter, changed);
 }
 
 GfMenuBtlchAdapter* GfMenuBtlchAdapter::createFromReference(unsigned int handle, unsigned int type,
                                         mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference, bool changed) {
 #line 182
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter(reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 

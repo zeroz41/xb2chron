@@ -17,7 +17,7 @@ GfMenuMapInfo::~GfMenuMapInfo() {}
 
 void GfMenuMapInfo::build(const GfSetupParam& param) {
 #line 117
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuMapInfo(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuMapInfo(param);
 }
 
 void GfMenuMapInfo::destroy() {

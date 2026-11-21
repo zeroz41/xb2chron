@@ -192,11 +192,11 @@ GfFieldBgm::GfFieldBgm()
     : m_rscBossBattleBgmID(0), m_bossBattleBgmWait(0), m_rscBattleBgmID(0), m_rscGimmickBgmID(0),
       m_gimmickBgmID(0xFFFFFFFF), m_gimmickBgmClearWait(0), m_disableFieldBgmChange(false), m_deadSequence(false) {
 #line 349
-    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) BgmField(this));
-    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) BgmBattle(this));
-    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) BgmBattleBoss(this));
-    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) BgmGimmick(this));
-    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) BgmEvent(this));
+    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmField(this));
+    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmBattle(this));
+    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmBattleBoss(this));
+    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmGimmick(this));
+    m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmEvent(this));
 }
 
 void GfFieldBgm::destroy() {

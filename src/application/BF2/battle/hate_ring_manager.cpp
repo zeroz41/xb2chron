@@ -36,7 +36,7 @@ HateRingManager::~HateRingManager() {}
 
 void HateRingManager::Create() {
 #line 93
-    new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) HateRingManager;
+    new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) HateRingManager;
 }
 
 void HateRingManager::Destroy() {

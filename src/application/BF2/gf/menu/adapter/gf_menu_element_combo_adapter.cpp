@@ -50,7 +50,7 @@ GfMenuElementComboAdapter* GfMenuElementComboAdapter::create(unsigned int handle
         return nullptr;
     }
 #line 149
-    GfMenuElementComboAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuElementComboAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuElementComboAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_comboId = comboId;

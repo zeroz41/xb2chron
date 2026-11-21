@@ -494,7 +494,7 @@ void GfMenuObjBalloon::openEventSelectMoney(GfMenuCallContext* context, const Op
         }
         ui::EventData event;
 #line 2939
-        OpenSelectMoneyParam* copy = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OpenSelectMoneyParam();
+        OpenSelectMoneyParam* copy = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) OpenSelectMoneyParam();
         *copy = param;
         event.m_type = 0x21;
         event.m_paramPtr = copy;
@@ -515,7 +515,7 @@ void GfMenuObjBalloon::openEventSelectExp(GfMenuCallContext* context, const Open
         }
         ui::EventData event;
 #line 2977
-        OpenSelectExpParam* copy = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OpenSelectExpParam();
+        OpenSelectExpParam* copy = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) OpenSelectExpParam();
         *copy = param;
         event.m_type = 0x21;
         event.m_paramPtr = copy;

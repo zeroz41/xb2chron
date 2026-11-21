@@ -49,7 +49,7 @@ void AiManager::update(const fw::UpdateInfo& info) {
 
 void AiManager::regist(gf::GF_OBJ_HANDLE* handle, int id) {
 #line 61
-    AiData* data = new (fw::Framework::getAllocator(), 16, __FILE__, __LINE__) AiData();
+    AiData* data = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) AiData();
     data->setHandle(handle);
     data->setId(id);
     data->init();

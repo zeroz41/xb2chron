@@ -20,7 +20,7 @@ SoundPack* SoundPack::createFromStream(mm::mtl::IAllocator* allocator, const Set
         return pack;
     }
 #line 171
-    pack = new (FrameworkMemory::getAllocator(5), 8, __FILE__, __LINE__)
+    pack = new (FrameworkMemory::getAllocator(5), 8, MM_NEW_FILE, MM_NEW_LINE)
         SoundPack(info.category, allocator, info.name.m_str, info.priority);
     pack->addRef();
     mm::mtl::FixStr<256> bankName;
@@ -39,7 +39,7 @@ SoundPack* SoundPack::create(const SetupInfo& info) {
         return pack;
     }
 #line 210
-    pack = new (FrameworkMemory::getAllocator(5), 8, __FILE__, __LINE__)
+    pack = new (FrameworkMemory::getAllocator(5), 8, MM_NEW_FILE, MM_NEW_LINE)
         SoundPack(info.category, nullptr, info.name.m_str, info.priority);
     pack->addRef();
     mm::mtl::FixStr<256> bankName;

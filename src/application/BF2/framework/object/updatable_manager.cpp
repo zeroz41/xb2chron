@@ -113,7 +113,7 @@ void UpdatableObjectManager::Impl::registObject(unsigned int index, UpdatableObj
 
 UpdatableObjectManager::UpdatableObjectManager(mm::mtl::IAllocator* allocator, unsigned long count)
 #line 234
-    : m_impl(new (allocator, 8, __FILE__, __LINE__) Impl(allocator, count)) {}
+    : m_impl(new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE) Impl(allocator, count)) {}
 
 UpdatableObjectManager::~UpdatableObjectManager() {}
 
@@ -121,11 +121,11 @@ bool UpdatableObjectManager::initialize() {
     mm::mtl::IAllocator* allocator = m_impl->m_allocator;
     for (unsigned int i = 0; i < Impl::GROUP_MAX; i++) {
 #line 256
-        UpdatableGroup* group = new (allocator, 8, __FILE__, __LINE__) UpdatableGroup(allocator, i);
+        UpdatableGroup* group = new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE) UpdatableGroup(allocator, i);
         m_impl->registGroup(i, group);
     }
 #line 262
-    new (allocator, 8, __FILE__, __LINE__) UpdatableObjectFactory(allocator, this);
+    new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE) UpdatableObjectFactory(allocator, this);
     return true;
 }
 

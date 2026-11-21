@@ -32,7 +32,7 @@ void GfEvtBgm::clear() {
 
 void GfEvtBgm::build(const GfSetupParam& param) {
 #line 70
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfEvtBgm(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvtBgm(param);
 }
 
 void GfEvtBgm::destroy() {
@@ -72,12 +72,12 @@ bool GfEvtBgm::isPlayBgm() const {
 
 inline EvtBgmTaskDelay* EvtBgmTaskDelay::create(const EventBgmSetup& setup) {
 #line 355
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EvtBgmTaskDelay(setup);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EvtBgmTaskDelay(setup);
 }
 
 inline EvtBgmTaskDelayStop* EvtBgmTaskDelayStop::create(const EventBgmSetup& setup) {
 #line 400
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EvtBgmTaskDelayStop(setup);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EvtBgmTaskDelayStop(setup);
 }
 
 void GfEvtBgm::stopBgm(const EventBgmSetup& setup) {
@@ -99,7 +99,7 @@ void GfEvtBgm::cancelOverTime() {
 
 inline EvtBgmTaskVolume* EvtBgmTaskVolume::create(const EventBgmSetup& setup) {
 #line 445
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EvtBgmTaskVolume(setup);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EvtBgmTaskVolume(setup);
 }
 
 void GfEvtBgm::changeBgmVolume(const EventBgmSetup& setup) {

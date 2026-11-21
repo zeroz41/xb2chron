@@ -11,7 +11,7 @@ BtlSystemBalanceAccess::~BtlSystemBalanceAccess() {}
 
 void BtlSystemBalanceAccess::Create() {
 #line 48
-    BtlSystemBalanceAccess* access = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) BtlSystemBalanceAccess;
+    BtlSystemBalanceAccess* access = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BtlSystemBalanceAccess;
     access->Initialize();
 }
 

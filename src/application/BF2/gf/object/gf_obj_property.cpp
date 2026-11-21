@@ -23,59 +23,59 @@ GfObjProperty* GfObjProperty::create(GF_OBJ_HANDLE* handle) {
     switch (GfObjUtil::getObjType(handle)) {
     case 1:
 #line 26
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyMap(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyMap(handle);
         break;
     case 3:
 #line 28
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyDriver(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyDriver(handle);
         break;
     case 4:
 #line 30
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyBlade(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyBlade(handle);
         break;
     case 5:
 #line 32
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyEnemy(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyEnemy(handle);
         break;
     case 6:
 #line 34
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyNpc(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyNpc(handle);
         break;
     case 7:
 #line 36
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyMob(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyMob(handle);
         break;
     case 8:
 #line 38
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyGimmick(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyGimmick(handle);
         break;
     case 9:
 #line 40
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyFobj(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyFobj(handle);
         break;
     case 10:
 #line 42
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyPcWeapon(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyPcWeapon(handle);
         break;
     case 11:
 #line 44
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyEvent(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyEvent(handle);
         break;
     case 12:
 #line 46
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyEnWeapon(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyEnWeapon(handle);
         break;
     case 13:
 #line 48
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyBelonging(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyBelonging(handle);
         break;
     case 14:
 #line 50
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyExtra(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyExtra(handle);
         break;
     case 15:
 #line 52
-        property = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjPropertyUi(handle);
+        property = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjPropertyUi(handle);
         break;
     }
     return property;

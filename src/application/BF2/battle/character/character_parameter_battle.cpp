@@ -137,7 +137,7 @@ void PlayerParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     }
     unsigned int num = challenge ? 2 : (isBlade ? 1 : 5);
 #line 3595
-    m_artsPaletteData = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) ARTS_PALETTE_DATA[num];
+    m_artsPaletteData = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ARTS_PALETTE_DATA[num];
     m_artsPaletteNum = num;
     pad_634 = 0.0f;
     pad_642 = 0;

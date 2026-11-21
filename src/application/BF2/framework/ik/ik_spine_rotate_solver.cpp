@@ -11,7 +11,7 @@ SpineRotateIKSolver* SpineRotateIKSolver::create(const ParamAdapter& param, cons
                                                  const char* secondBone,
                                                  mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose) {
 #line 42
-    SpineRotateIKSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) SpineRotateIKSolver();
+    SpineRotateIKSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) SpineRotateIKSolver();
     solver->addRef();
     bool ok = solver->setupLimit(param, firstBone, secondBone, frame, pose);
     if (solver != nullptr && !ok) {

@@ -47,13 +47,13 @@ static const unsigned int s_categoryBdatIds[16] = {
 
 #line 80
 GfBdatLookAt::GfBdatLookAt() {
-    m_impl.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) Impl());
+    m_impl.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) Impl());
     m_impl->build();
 }
 
 #line 90
 void GfBdatLookAt::bdatRefresh() {
-    m_impl.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) Impl());
+    m_impl.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) Impl());
     m_impl->build();
     if (GfGameParty::get()) {
         for (unsigned int i = 0; i < 6; ++i) {

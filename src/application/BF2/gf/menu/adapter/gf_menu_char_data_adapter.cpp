@@ -229,7 +229,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::create(unsigned int handle, unsign
         return nullptr;
     }
 #line 931
-    GfMenuCharDataAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuCharDataAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuCharDataAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_objType = objType;
@@ -1060,7 +1060,7 @@ bool GfMenuCharDataAdapter::update_BL_AttrIcon(const DataParamAcc& acc) {
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromGfObj(unsigned int handle, unsigned int kind,
                                                               GF_OBJ_HANDLE* object, bool changed) {
 #line 962
-    GfObjConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfObjConverter(object);
+    GfObjConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjConverter(object);
     return createFromCoverter(handle, kind, converter, changed);
 }
 
@@ -1139,7 +1139,7 @@ bool GfMenuCharDataAdapter::update_IRA_NotReserve(const DataParamAcc& acc) {
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromPartyDriver(unsigned int handle, unsigned int kind,
                                                                     unsigned char party, bool changed) {
 #line 969
-    PartyDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    PartyDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         PartyDriverConverter(party);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1393,7 +1393,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromPartyBlade(unsigned int 
                                                                    unsigned char party, int slot, bool changed,
                                                                    bool back, bool flag) {
 #line 976
-    PartyBladeConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    PartyBladeConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         PartyBladeConverter(party, slot, back, flag);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1405,7 +1405,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromDriverList(unsigned int 
         return nullptr;
     }
 #line 985
-    DriverListConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    DriverListConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         DriverListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1414,7 +1414,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromBladeList(unsigned int h
                                                                   const GfMenuBladeList* list, int index,
                                                                   bool changed) {
 #line 992
-    BladeListConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    BladeListConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         BladeListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1470,7 +1470,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromEnemyList(unsigned int h
                                                                   const GfMenuEnemyList* list, int index,
                                                                   bool changed) {
 #line 999
-    EnemyListConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    EnemyListConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         EnemyListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1515,7 +1515,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromEnBookList(unsigned int 
                                                                    const GfMenuIDList* list, int index,
                                                                    bool changed) {
 #line 1006
-    EnBookListConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    EnBookListConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         EnBookListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1792,7 +1792,7 @@ bool GfMenuCharDataAdapter::update_BL_WpnImage(const DataParamAcc& acc) {
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromNamedList(unsigned int handle, unsigned int kind,
                                                             const GfMenuIDList* list, int index, bool changed) {
 #line 1013
-    NamedListConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    NamedListConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         NamedListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1816,7 +1816,7 @@ bool GfMenuCharDataAdapter::update_DR_ClassName(const DataParamAcc& acc) {
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromReferenceDriver(unsigned int handle, unsigned int kind,
                                                                         unsigned int index, bool changed) {
 #line 1020
-    ReferenceDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    ReferenceDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ReferenceDriverConverter(index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1824,7 +1824,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromReferenceDriver(unsigned
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromReferenceBlade(unsigned int handle, unsigned int kind,
                                                                        unsigned int index, bool changed) {
 #line 1027
-    ReferenceBladeConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    ReferenceBladeConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ReferenceBladeConverter(index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1832,7 +1832,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromReferenceBlade(unsigned 
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromReferenceBladeSet(unsigned int handle, unsigned int kind,
                                                             unsigned int index, int slot, bool changed) {
 #line 1041
-    ReferenceBladeSetConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    ReferenceBladeSetConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ReferenceBladeSetConverter(index, slot);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1841,7 +1841,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromBladeListOwnerDriver(uns
                                                                              const GfMenuBladeList* list,
                                                                              unsigned int index, bool changed) {
 #line 1055
-    BladeListOwnerDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    BladeListOwnerDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         BladeListOwnerDriverConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1850,7 +1850,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromBladeListSetDriver(unsig
                                                                            const GfMenuBladeList* list,
                                                                            unsigned int index, bool changed) {
 #line 1062
-    BladeListSetDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    BladeListSetDriverConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         BladeListSetDriverConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1878,7 +1878,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromIraCharForm(unsigned int
         return nullptr;
     }
 #line 1082
-    IraCharFormConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IraCharFormConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         IraCharFormConverter(blade);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1890,7 +1890,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromIraDriverListForm(unsign
         return nullptr;
     }
 #line 1092
-    IraDriverListFormConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IraDriverListFormConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         IraDriverListFormConverter(list, index, party);
     return createFromCoverter(handle, kind, converter, changed);
 }
@@ -1901,7 +1901,7 @@ GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromNpcIDList(unsigned int h
         return nullptr;
     }
 #line 1102
-    NpcIDListConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    NpcIDListConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         NpcIDListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }

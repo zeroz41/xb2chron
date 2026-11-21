@@ -10,7 +10,7 @@ GfAssetResource::~GfAssetResource() {
 
 GfAssetResource* GfAssetResource::create(const char* label, const char* name, void* data, unsigned int size) {
 #line 147
-    GfAssetResource* resource = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfAssetResource();
+    GfAssetResource* resource = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAssetResource();
     resource->m_data = data;
     resource->m_size = size;
     resource->m_name = name;
@@ -23,7 +23,7 @@ GfAssetResource* GfAssetResource::create(const char* label, const char* name, vo
 GfAssetResource* GfAssetResource::create(const char* label, const char* name, mm::mtl::IAllocator* allocator,
                                          int arg) {
 #line 172
-    GfAssetResource* resource = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfAssetResource();
+    GfAssetResource* resource = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAssetResource();
     resource->m_resource = fw::CommonResource::request(allocator, name, arg, false);
     resource->m_name = name;
     resource->m_label = label;

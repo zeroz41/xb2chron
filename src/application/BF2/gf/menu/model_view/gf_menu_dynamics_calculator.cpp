@@ -7,7 +7,7 @@ namespace gf {
 
 mm::mtl::IntrusivePtr<MenuForceCalculator> MenuForceCalculator::create() {
 #line 30
-    return new (fw::FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) MenuForceCalculator();
+    return new (fw::FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) MenuForceCalculator();
 }
 
 MenuForceCalculator::~MenuForceCalculator() {}

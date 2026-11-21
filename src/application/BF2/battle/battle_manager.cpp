@@ -69,7 +69,7 @@ BattleManager::~BattleManager() {
 void BattleManager::build(const gf::GfSetupParam& param) {
     BattleManager* manager =
 #line 112
-        new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) BattleManager;
+        new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BattleManager;
     manager->Initialize(param);
 }
 

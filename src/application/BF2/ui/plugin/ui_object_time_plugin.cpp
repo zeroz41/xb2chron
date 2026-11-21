@@ -16,7 +16,7 @@ UIObjectTimePlugin::~UIObjectTimePlugin() {
 
 UIObjectTimePlugin* UIObjectTimePlugin::create(unsigned int handle, unsigned char type) {
 #line 46
-    UIObjectTimePlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectTimePlugin();
+    UIObjectTimePlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectTimePlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (type == TYPE_NONE) {

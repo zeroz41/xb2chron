@@ -93,7 +93,7 @@ void GfMenuObjBladeSet2::initialize() {
     ui::UIObjectAcc acc(m_handle);
     unsigned int main = acc.searchChild("LAY_main");
 #line 187
-    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
@@ -102,7 +102,7 @@ void GfMenuObjBladeSet2::initialize() {
     GfMenuObject::attachExternalCall(0x67, main);
     unsigned int team = acc.searchChild("LAY_dr_team");
 #line 192
-    BladeSlotListener* slotListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeSlotListener(this);
+    BladeSlotListener* slotListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeSlotListener(this);
     slotListener->addRef();
     ui::UIEventManager::get()->registObjectListener(team, slotListener);
     if (slotListener != nullptr) {
@@ -110,7 +110,7 @@ void GfMenuObjBladeSet2::initialize() {
     }
     unsigned int list = acc.searchChild("LAY_bl_list");
 #line 196
-    BladeListListener* listListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeListListener(this);
+    BladeListListener* listListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeListListener(this);
     listListener->addRef();
     ui::UIEventManager::get()->registObjectListener(list, listListener);
     if (listListener != nullptr) {

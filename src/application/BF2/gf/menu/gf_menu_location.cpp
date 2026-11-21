@@ -33,7 +33,7 @@ GfMenuLocation::~GfMenuLocation() {}
 
 void GfMenuLocation::build(const GfSetupParam& param) {
 #line 76
-    GfMenuLocation* self = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuLocation(param);
+    GfMenuLocation* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuLocation(param);
     for (long i = 0; i < 5; i++) {
         LocatorList& list = self->m_lists[i];
         list.m_dataNum = 0;

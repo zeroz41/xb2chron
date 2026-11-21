@@ -15,7 +15,7 @@ GfMenuQuest::~GfMenuQuest() {}
 
 void GfMenuQuest::build(const GfSetupParam& param) {
 #line 47
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuQuest(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuQuest(param);
 }
 
 void GfMenuQuest::destroy() {

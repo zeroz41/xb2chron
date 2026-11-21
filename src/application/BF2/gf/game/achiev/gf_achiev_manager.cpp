@@ -24,7 +24,7 @@ GfAchievManager::~GfAchievManager() {}
 
 void GfAchievManager::build(const GfSetupParam& param) {
 #line 78
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfAchievManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAchievManager(param);
 }
 
 void GfAchievManager::destroy() {

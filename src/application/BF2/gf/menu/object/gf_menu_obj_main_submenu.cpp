@@ -85,14 +85,14 @@ GfMenuObjMainSubmenu::~GfMenuObjMainSubmenu() {
 void GfMenuObjMainSubmenu::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
 #line 134
-    MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
     if (listener != nullptr) {
         listener->release();
     }
 #line 135
-    ListListener* listListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+    ListListener* listListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
     listListener->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_item_list"), listListener);
     if (listListener != nullptr) {

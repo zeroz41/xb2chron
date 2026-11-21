@@ -22,7 +22,7 @@ UIObjectScrollBarPlugin* UIObjectScrollBarPlugin::create(unsigned int handle, un
     }
 #line 50
     UIObjectScrollBarPlugin* plugin =
-        new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectScrollBarPlugin();
+        new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectScrollBarPlugin();
     plugin->addRef();
     UIObjectAcc acc(handle);
     if (acc.m_object != nullptr && UIObjectPluginUtil::attachPlugin(handle, plugin)) {

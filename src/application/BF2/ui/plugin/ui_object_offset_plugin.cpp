@@ -17,7 +17,7 @@ UIObjectOffsetPlugin::~UIObjectOffsetPlugin() {
 
 UIObjectOffsetPlugin* UIObjectOffsetPlugin::create(unsigned int handle) {
 #line 42
-    UIObjectOffsetPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectOffsetPlugin();
+    UIObjectOffsetPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectOffsetPlugin();
     plugin->addRef();
     if (!UIObjectPluginUtil::attachPlugin(handle, plugin) && plugin != nullptr) {
         plugin->release();

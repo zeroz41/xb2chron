@@ -18,7 +18,7 @@ namespace fw {
 TransLocalIkSolver* TransLocalIkSolver::create(const char* boneName, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                                anm::Pose& pose) {
 #line 31
-    TransLocalIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) TransLocalIkSolver();
+    TransLocalIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) TransLocalIkSolver();
     solver->addRef();
     if (!solver->setup(boneName, frame, pose)) {
         if (solver != nullptr) {

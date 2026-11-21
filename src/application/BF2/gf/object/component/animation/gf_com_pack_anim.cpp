@@ -89,7 +89,7 @@ void GfComPackAnim::setup(const SetupInfo& info) {
     for (void* const* it = info.m_archives.begin(); it != info.m_archives.end(); ++it) {
         if (*it != nullptr) {
 #line 208
-            m_archives.push_back(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) arc::CArcData(*it));
+            m_archives.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) arc::CArcData(*it));
         }
     }
     m_sampleFlag = info.m_sampleFlag;

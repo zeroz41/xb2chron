@@ -80,7 +80,7 @@ GfMenuItemAdapter* GfMenuItemAdapter::create(unsigned int handle, unsigned int t
         return nullptr;
     }
 #line 657
-    GfMenuItemAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuItemAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuItemAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_item = item;
@@ -465,7 +465,7 @@ GfMenuItemAdapter* GfMenuItemAdapter::createFromList(unsigned int handle, unsign
         return nullptr;
     }
 #line 692
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     return createFromCoverter(handle, kind, converter, changed);
 }
 
@@ -476,7 +476,7 @@ GfMenuItemAdapter* GfMenuItemAdapter::createFromReference(unsigned int handle, u
         return nullptr;
     }
 #line 703
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceItemConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceItemConverter(reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -487,7 +487,7 @@ GfMenuItemAdapter* GfMenuItemAdapter::createFromPouchReferenceDriver(unsigned in
         return nullptr;
     }
 #line 747
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PouchReferenceDriverConverter(pouch, reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PouchReferenceDriverConverter(pouch, reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -498,7 +498,7 @@ GfMenuItemAdapter* GfMenuItemAdapter::createFromReferenceDriverEquip(unsigned in
         return nullptr;
     }
 #line 803
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceDriverEquipConverter(reference, slot);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceDriverEquipConverter(reference, slot);
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -509,7 +509,7 @@ GfMenuItemAdapter* GfMenuItemAdapter::createFromReferenceBladeEquip(unsigned int
         return nullptr;
     }
 #line 825
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceBladeEquipConverter(reference, slot);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceBladeEquipConverter(reference, slot);
     return createFromCoverter(handle, type, converter, changed);
 }
 

@@ -176,7 +176,7 @@ void UIFontManager::importMSBP(const void* data, unsigned int size) {
 void UIFontManager::loadFontSet(const char* name, mm::mtl::IAllocator* allocator) {
     UIBuildInfoBdat info(name);
 #line 263
-    UIResource* resource = new (fw::Allocator::getProcAllocator(), 16, __FILE__, __LINE__) UIResource(name);
+    UIResource* resource = new (fw::Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(name);
     if (m_resource != nullptr) {
         m_resource->release();
         m_resource = nullptr;

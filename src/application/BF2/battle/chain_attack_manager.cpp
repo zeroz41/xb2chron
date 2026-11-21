@@ -28,7 +28,7 @@ ChainAttackManager::~ChainAttackManager() {}
 
 void ChainAttackManager::Create() {
 #line 98
-    ChainAttackManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) ChainAttackManager;
+    ChainAttackManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ChainAttackManager;
     manager->Reset(0);
 }
 

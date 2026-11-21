@@ -315,7 +315,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrame(c
 
 mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrameImpl(unsigned short index) {
 #line 544
-    mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) fw::ReferenceFrame);
+    mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) fw::ReferenceFrame);
     m_poseModifier.bindReferenceFrameToBone(index, frame);
     getTransformFrame(*this)->addChild(*frame.get());
     GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
@@ -327,7 +327,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrameIm
 
 mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createMountReferenceFrameImpl(unsigned short index) {
 #line 580
-    mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) fw::ReferenceFrame);
+    mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) fw::ReferenceFrame);
     GfComTransform* com_trans = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
 #line 583
     MM_ASSERT(com_trans != NULL);

@@ -150,64 +150,64 @@ void Framework::createMemorySection() {
 void Framework::createManager() {
     mm::mtl::IAllocator* allocator = getAllocator();
 #line 261
-    new (allocator, 0x10, __FILE__, __LINE__) ManagerRegister;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ManagerRegister;
     LangUtil::initialize();
     RenderParam::initialize();
 #line 276
-    new (allocator, 0x10, __FILE__, __LINE__) AssetManager(allocator, m_config.pad_20);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) AssetManager(allocator, m_config.pad_20);
     if (m_config.pad_0 & 0x20) {
 #line 281
-        new (allocator, 0x10, __FILE__, __LINE__) CameraManager(m_scn);
+        new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) CameraManager(m_scn);
     }
 #line 285
-    new (allocator, 0x10, __FILE__, __LINE__) ModelManager();
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ModelManager();
 #line 288
-    new (allocator, 0x10, __FILE__, __LINE__) AnimationManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) AnimationManager;
 #line 291
-    new (allocator, 0x10, __FILE__, __LINE__) DyanmicsManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) DyanmicsManager;
 #line 294
-    new (allocator, 0x10, __FILE__, __LINE__) TransformManager();
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) TransformManager();
 #line 297
-    new (allocator, 0x10, __FILE__, __LINE__) MessageManager(allocator);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) MessageManager(allocator);
 #line 300
-    new (allocator, 0x10, __FILE__, __LINE__) UpdatableObjectManager(allocator, m_config.pad_30);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) UpdatableObjectManager(allocator, m_config.pad_30);
 #line 303
-    new (allocator, 0x10, __FILE__, __LINE__) ResourceManager(allocator, m_config.pad_2c);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ResourceManager(allocator, m_config.pad_2c);
     ResourceManager::setMemTMP(ml::WorkRoot::getMemTMP());
 #line 309
-    new (allocator, 0x10, __FILE__, __LINE__) PadManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) PadManager;
 #line 312
-    new (allocator, 0x10, __FILE__, __LINE__) BdatManager(allocator);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) BdatManager(allocator);
 #line 316
-    new (allocator, 0x10, __FILE__, __LINE__) ScriptManager(allocator, m_config.pad_34);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ScriptManager(allocator, m_config.pad_34);
 #line 319
-    new (allocator, 0x10, __FILE__, __LINE__) ColiManager(allocator, 0x1000);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ColiManager(allocator, 0x1000);
 #line 322
-    new (allocator, 0x10, __FILE__, __LINE__) NaviManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) NaviManager;
 #line 325
-    new (allocator, 0x10, __FILE__, __LINE__) LightManager();
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) LightManager();
 #line 328
-    new (allocator, 0x10, __FILE__, __LINE__) LayerSetManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) LayerSetManager;
 #line 335
-    new (allocator, 0x10, __FILE__, __LINE__) SoundManager(allocator);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) SoundManager(allocator);
     if (SoundManager::get() != nullptr) {
         SoundManager::get()->setupGameType(m_config.m_flag);
     }
 #line 342
-    new (allocator, 0x10, __FILE__, __LINE__) EffectManager(allocator, m_config.pad_28, m_scn);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) EffectManager(allocator, m_config.pad_28, m_scn);
     if (EffectManager::get() != nullptr) {
         EffectManager::get()->setIra(m_config.m_flag);
     }
 #line 348
-    new (allocator, 0x10, __FILE__, __LINE__) MovieManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) MovieManager;
 #line 351
-    new (allocator, 0x10, __FILE__, __LINE__) ParamManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ParamManager;
 #line 353
-    new (allocator, 0x10, __FILE__, __LINE__) WindManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) WindManager;
 #line 355
-    new (allocator, 0x10, __FILE__, __LINE__) SoundLayerManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) SoundLayerManager;
 #line 357
-    new (allocator, 0x10, __FILE__, __LINE__) SensorManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) SensorManager;
 }
 
 void Framework::destroyManager() {

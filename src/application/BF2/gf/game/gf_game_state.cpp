@@ -43,7 +43,7 @@ GfGameState::~GfGameState() {}
 
 void GfGameState::build(const GfSetupParam& param) {
 #line 434
-    GfGameState* self = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameState();
+    GfGameState* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameState();
     self->m_fsm.beginSetup(self, 25);
     self->m_fsm.registerState<StateGfInitialize>(1);
     self->m_fsm.registerState<StateGfDestroy>(2);

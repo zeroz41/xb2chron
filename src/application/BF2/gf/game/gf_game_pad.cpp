@@ -33,7 +33,7 @@ GfGamePad::~GfGamePad() {}
 
 void GfGamePad::build(const GfSetupParam& param) {
 #line 72
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGamePad(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGamePad(param);
 }
 
 void GfGamePad::destroy() {

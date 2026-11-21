@@ -42,7 +42,7 @@ void GfMenuObjPartyStatus::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     if (acc.m_object != nullptr) {
 #line 103
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
@@ -54,7 +54,7 @@ void GfMenuObjPartyStatus::initialize() {
             if (combo.m_object != nullptr) {
                 GfMenuObject::attachExternalCall(0x3E, combo.m_handle);
 #line 117
-                ComboReqListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ComboReqListener(this);
+                ComboReqListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ComboReqListener(this);
                 listener->addRef();
                 ui::UIEventManager::get()->registObjectListener(combo.m_handle, listener);
                 if (listener != nullptr) {

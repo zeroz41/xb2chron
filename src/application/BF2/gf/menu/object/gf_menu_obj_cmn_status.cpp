@@ -151,21 +151,21 @@ void GfMenuObjCmnStatus::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     GfMenuObject::attachExternalCall(0x52, acc.m_handle);
 #line 247
-    MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
     if (listener != nullptr) {
         listener->release();
     }
 #line 250
-    CharStatusListener* dr = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CharStatusListener(this);
+    CharStatusListener* dr = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CharStatusListener(this);
     dr->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_status_dr"), dr);
     if (dr != nullptr) {
         dr->release();
     }
 #line 253
-    CharStatusListener* bl = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CharStatusListener(this);
+    CharStatusListener* bl = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CharStatusListener(this);
     bl->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_status_bl"), bl);
     if (bl != nullptr) {

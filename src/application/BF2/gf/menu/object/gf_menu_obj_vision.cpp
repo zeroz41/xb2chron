@@ -86,7 +86,7 @@ void GfMenuObjVision::initialize() {
         ui::UIObjectAcc acc(m_handle, "LAY_main");
         GfMenuObject::attachExternalCall(0x8b, acc.m_handle);
 #line 149
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {

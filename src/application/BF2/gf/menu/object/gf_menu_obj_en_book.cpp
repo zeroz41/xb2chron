@@ -90,7 +90,7 @@ void GfMenuObjEnBook::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     {
 #line 102
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
@@ -98,7 +98,7 @@ void GfMenuObjEnBook::initialize() {
         }
     }
 #line 105
-    m_modelView = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuModelView(main.searchChild("SCR_mdl_view"), 2);
+    m_modelView = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuModelView(main.searchChild("SCR_mdl_view"), 2);
     {
         ui::UIObjectAcc top(main.m_handle, "LAY_top");
         {
@@ -116,7 +116,7 @@ void GfMenuObjEnBook::initialize() {
         }
         {
 #line 126
-            TopListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TopListener(this);
+            TopListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TopListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(top.m_handle, listener);
             if (listener != nullptr) {
@@ -128,7 +128,7 @@ void GfMenuObjEnBook::initialize() {
     {
         ui::UIObjectAcc index(main.m_handle, "LAY_index");
 #line 136
-        IndexListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) IndexListener(this);
+        IndexListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) IndexListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(index.m_handle, listener);
         if (listener != nullptr) {
@@ -153,7 +153,7 @@ void GfMenuObjEnBook::initialize() {
         pad_58->pickupObject(type.m_handle, "LAY_type_sel_fam_item@%02d", 1);
         {
 #line 153
-            FamilySelListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FamilySelListener(this);
+            FamilySelListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FamilySelListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(type.searchChild("LAY_type_sel_cate"), listener);
             if (listener != nullptr) {
@@ -163,7 +163,7 @@ void GfMenuObjEnBook::initialize() {
         GfMenuObject::setFSInputObject(1, type.searchChild("LAY_type_sel_cate"));
         {
 #line 156
-            GenusSelListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GenusSelListener(this);
+            GenusSelListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GenusSelListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(type.searchChild("LAY_type_sel_family"), listener);
             if (listener != nullptr) {
@@ -180,7 +180,7 @@ void GfMenuObjEnBook::initialize() {
     {
         ui::UIObjectAcc location(main.m_handle, "LAY_location_select");
 #line 179
-        LocationSelListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LocationSelListener(this);
+        LocationSelListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LocationSelListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(location.m_handle, listener);
         if (listener != nullptr) {
@@ -214,7 +214,7 @@ void GfMenuObjEnBook::initialize() {
                                               "IMG_en_list_scroll_base", false);
         {
 #line 217
-            EnListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EnListListener(this);
+            EnListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EnListListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
             if (listener != nullptr) {
@@ -255,7 +255,7 @@ void GfMenuObjEnBook::initialize() {
         GfMenuCharDataAdapter::createFromEnBookList(detail.searchChild("TXT_detail_btl_prm@11"), 6, m_enBookList, -1, false);
         {
 #line 290
-            DetailListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DetailListener(this);
+            DetailListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) DetailListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(detail.m_handle, listener);
             if (listener != nullptr) {

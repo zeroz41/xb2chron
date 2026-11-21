@@ -39,7 +39,7 @@ GfMenuPouchAdapter* GfMenuPouchAdapter::create(unsigned int handle, unsigned int
         return nullptr;
     }
 #line 183
-    GfMenuPouchAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuPouchAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuPouchAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_pouch = pouch;
@@ -66,7 +66,7 @@ GfMenuPouchAdapter* GfMenuPouchAdapter::createFromReferenceDriver(unsigned int h
                                                                   unsigned int pouch, unsigned int reference,
                                                                   bool changed) {
 #line 207
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceDriverConverter(pouch, reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceDriverConverter(pouch, reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 

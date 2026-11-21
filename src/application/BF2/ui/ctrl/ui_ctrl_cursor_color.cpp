@@ -115,7 +115,7 @@ UICtrlCursorColor* UICtrlCursorColor::create(unsigned int handle, const CursorSe
     }
     list->addRef();
 #line 47
-    UICtrlCursorColor* ctrl = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UICtrlCursorColor(handle);
+    UICtrlCursorColor* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlCursorColor(handle);
     if (ctrl == nullptr) {
         return nullptr;
     }

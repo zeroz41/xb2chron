@@ -86,7 +86,7 @@ GfMenuObjBladeCreate::GfMenuObjBladeCreate(unsigned int handle)
       pad_11A8(nullptr), m_saveReq(0), pad_11B4(false), pad_11B8(0), m_bgm(0), m_se() {
     m_number = GfMenuReferenceNumber::create();
 #line 170
-    m_camera = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuBladeCreateCamera();
+    m_camera = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuBladeCreateCamera();
     m_se[0] = 0;
     m_se[1] = 0;
     m_se[2] = 0;
@@ -1218,7 +1218,7 @@ bool GfMenuObjBladeCreate::seqCreateStartEvent() {
     }
     unsigned int event = GfDataBlade::getCreateEvent(m_pageContext.m_blade);
 #line 3049
-    m_eventSignal = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfSequentialPlaySignal();
+    m_eventSignal = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfSequentialPlaySignal();
     GfPlayFactory::createBlEvent(event, 1, m_pageContext.m_blade, m_eventSignal);
     m_seq.addJob(&GfMenuObjBladeCreate::seqCreateWaitEvent);
     {

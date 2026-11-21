@@ -71,7 +71,7 @@ void GfMenuObjExpGet::initialize() {
     if (ui::UIObjectAcc(list).m_object != nullptr) {
         GfMenuObject::attachExternalCall(0x2e, list);
 #line 101
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list, listener);
         if (listener != nullptr) {

@@ -1134,7 +1134,7 @@ DataObjBlade::~DataObjBlade() {
 inline void DataObjBlade::setupVirtualParam() {
     if (m_virtual == nullptr) {
 #line 1568
-        m_virtual = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SDataBlade();
+        m_virtual = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SDataBlade();
         *m_virtual = *m_sdata;
         m_sdata = m_virtual;
     }

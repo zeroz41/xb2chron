@@ -78,7 +78,7 @@ void GfFieldTbox::seqWaitCheckFs(float dt) {
 
 void GfFieldTbox::build(const GfSetupParam& param) {
 #line 224
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldTbox(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldTbox(param);
 }
 
 void GfFieldTbox::destroy() {

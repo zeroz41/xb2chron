@@ -61,7 +61,7 @@ UIImageObject* UIImageObject::create(UILayoutObject* parent, const void* resourc
         layer::LayerAccDefObj def(layer);
         def.setIconNum(0);
 #line 106
-        object = new (allocator, 16, __FILE__, __LINE__) UIImageObject(layer, mm::mtl::FixStr<32>(name.m_str));
+        object = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIImageObject(layer, mm::mtl::FixStr<32>(name.m_str));
         if (object != nullptr && mask) {
             object->m_flags.set(14, true);  // a mask object
         }
@@ -85,7 +85,7 @@ UIImageObject* UIImageObject::create(UILayoutObject* parent, ml::ScnRenderDrCapt
         object = nullptr;
     } else {
 #line 155
-        object = new (allocator, 16, __FILE__, __LINE__) UIImageObject(layer, mm::mtl::FixStr<32>(name.m_str));
+        object = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIImageObject(layer, mm::mtl::FixStr<32>(name.m_str));
     }
     object->m_capture = capture;
     return object;

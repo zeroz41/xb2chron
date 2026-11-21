@@ -208,7 +208,7 @@ GfGameScene::~GfGameScene() {}
 
 void GfGameScene::build(const GfSetupParam& param) {
 #line 461
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameScene(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameScene(param);
 }
 
 void GfGameScene::destroy() {
@@ -559,7 +559,7 @@ void GfGameScene::createDriverAppendModelControl(GF_OBJ_HANDLE* handle) {
         return;
     }
 #line 1342
-    m_appendWires.push_back(new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfAppendWire(owner, handle));
+    m_appendWires.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAppendWire(owner, handle));
 }
 
 GfAppendWire* GfGameScene::getAppendControl(GF_OBJ_HANDLE* handle) {

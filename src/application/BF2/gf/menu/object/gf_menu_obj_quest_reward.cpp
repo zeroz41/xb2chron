@@ -51,7 +51,7 @@ void GfMenuObjQuestReward::create(GfMenuCallContext* context, const OpenParam& p
     ui::UIObjectAcc reward(acc.searchChild("LAY_reward"));
     ui::UIObjectAcc window(reward.duplicate(param.m_handle));
 #line 63
-    RewardListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RewardListener();
+    RewardListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RewardListener();
     memset(listener->pad_0C, 0, sizeof(listener->pad_0C));
     memset(listener->pad_20, 0, sizeof(listener->pad_20));
     listener->addRef();
@@ -61,7 +61,7 @@ void GfMenuObjQuestReward::create(GfMenuCallContext* context, const OpenParam& p
     }
     ui::EventData event(0);
 #line 68
-    OpenParam* open = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OpenParam();
+    OpenParam* open = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) OpenParam();
     *open = param;
     event.m_type = 0x101;
     event.m_paramPtr = open;

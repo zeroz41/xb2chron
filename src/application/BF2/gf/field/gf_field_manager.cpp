@@ -67,7 +67,7 @@ GfFieldManager::~GfFieldManager() {
 
 void GfFieldManager::build(const GfSetupParam& param) {
 #line 70
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldManager(param);
 }
 
 void GfFieldManager::destroy() {

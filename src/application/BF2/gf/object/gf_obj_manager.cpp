@@ -24,7 +24,7 @@ GfObjManager::GfObjManager(const GfSetupParam& param) : m_initialized(false), pa
 
 void GfObjManager::build(const GfSetupParam& param) {
 #line 81
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfObjManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjManager(param);
 }
 
 void GfObjManager::destroy() {
@@ -310,7 +310,7 @@ void GfObjManager::setMultiBind(GF_OBJ_HANDLE* handle, unsigned int id, unsigned
     GfAssetMultiBind* bind = getAssetMultiBind(id);
     if (bind == nullptr) {
 #line 1235
-        bind = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfAssetMultiBind(id, flag);
+        bind = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAssetMultiBind(id, flag);
         m_multiBind.push_back(bind);
     }
     bind->m_objNum = objNum;

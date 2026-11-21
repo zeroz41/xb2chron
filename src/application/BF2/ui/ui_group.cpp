@@ -124,7 +124,7 @@ void UIGroup::setup(unsigned int count) {
         m_objList = nullptr;
     }
 #line 60
-    m_objList = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectList();
+    m_objList = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectList();
     m_rootObjs.setAllocator(UIUtil::getProgAllocator());
     m_rootObjs.reserve(count, 8);
     m_inputs.setAllocator(UIUtil::getProgAllocator());

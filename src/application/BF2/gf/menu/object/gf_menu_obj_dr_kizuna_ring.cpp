@@ -87,7 +87,7 @@ void GfMenuObjDrKizunaRing::initialize() {
     unsigned int handle = acc.searchChild("LAY_main");
     {
 #line 155
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -98,7 +98,7 @@ void GfMenuObjDrKizunaRing::initialize() {
     handle = acc.searchChild("LAY_dr_main");
     {
 #line 161
-        RingListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RingListener(this);
+        RingListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RingListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -108,7 +108,7 @@ void GfMenuObjDrKizunaRing::initialize() {
     handle = acc.searchChild("LAY_scale");
     {
 #line 165
-        RingPadListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RingPadListener(this);
+        RingPadListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RingPadListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -118,7 +118,7 @@ void GfMenuObjDrKizunaRing::initialize() {
     handle = acc.searchChild("LAY_skill_info");
     {
 #line 169
-        SkillDetailListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SkillDetailListener(this);
+        SkillDetailListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SkillDetailListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -128,7 +128,7 @@ void GfMenuObjDrKizunaRing::initialize() {
     handle = acc.searchChild("LAY_dr_stocksp");
     {
 #line 177
-        DriverStockSPListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DriverStockSPListener(this);
+        DriverStockSPListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) DriverStockSPListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {

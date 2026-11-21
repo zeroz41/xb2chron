@@ -10,7 +10,7 @@ GfItemManager::GfItemManager(const GfSetupParam& param) : m_initialized(false) {
 
 void GfItemManager::initialize(const GfSetupParam& param) {
 #line 80
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfItemBox;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfItemBox;
     GfItemBox::get()->initialize();
     m_initialized = true;
 }
@@ -19,7 +19,7 @@ GfItemManager::~GfItemManager() {}
 
 void GfItemManager::build(const GfSetupParam& param) {
 #line 51
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfItemManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfItemManager(param);
 }
 
 void GfItemManager::destroy() {

@@ -17,7 +17,7 @@ FormationChangeManager::~FormationChangeManager() {}
 
 void FormationChangeManager::Create() {
 #line 83
-    FormationChangeManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) FormationChangeManager;
+    FormationChangeManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FormationChangeManager;
     manager->NotifyMapChange();
 }
 

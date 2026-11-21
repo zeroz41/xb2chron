@@ -28,7 +28,7 @@ EffectData* EffectData::createFromMemory(void* data, unsigned int size, const ch
         return nullptr;
     }
 #line 43
-    EffectData* effectData = new (Framework::getAllocator(), 16, __FILE__, __LINE__) EffectData(data, name.m_str, unregistered);
+    EffectData* effectData = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) EffectData(data, name.m_str, unregistered);
     effectData->addRef();
     return effectData;
 }

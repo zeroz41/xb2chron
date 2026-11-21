@@ -35,7 +35,7 @@ TwoCharaGroundSolver* TwoCharaGroundSolver::create(const Description& desc,
                                                    mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose,
                                                    IKGroundInterface* ground) {
 #line 34
-    TwoCharaGroundSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) TwoCharaGroundSolver();
+    TwoCharaGroundSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) TwoCharaGroundSolver();
     solver->addRef();
     if (!solver->createImpl(desc, frame, pose, ground)) {
         if (solver != nullptr) {

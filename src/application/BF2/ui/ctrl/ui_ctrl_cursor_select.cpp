@@ -41,7 +41,7 @@ UICtrlCursorSelect* UICtrlCursorSelect::create(unsigned int handle, const Cursor
     }
     list->addRef();
 #line 78
-    UICtrlCursorSelect* ctrl = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UICtrlCursorSelect(handle);
+    UICtrlCursorSelect* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlCursorSelect(handle);
     if (ctrl == nullptr) {
         return nullptr;
     }

@@ -56,7 +56,7 @@ SpAttackManager::~SpAttackManager() {}
 
 void SpAttackManager::Create() {
 #line 152
-    SpAttackManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) SpAttackManager;
+    SpAttackManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SpAttackManager;
     manager->NotifyMapChange();
 }
 

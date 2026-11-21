@@ -184,7 +184,7 @@ void GfMenuObjPouch2::initialize() {
     ui::UIObjectAcc acc(m_handle);
     unsigned int main = acc.searchChild("LAY_main");
 #line 221
-    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
@@ -193,7 +193,7 @@ void GfMenuObjPouch2::initialize() {
     GfMenuObject::attachExternalCall(0x70, main);
     unsigned int slot = acc.searchChild("LAY_eqp_fevitem");
 #line 227
-    SlotListener* slotListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SlotListener(this);
+    SlotListener* slotListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SlotListener(this);
     slotListener->addRef();
     ui::UIEventManager::get()->registObjectListener(slot, slotListener);
     if (slotListener != nullptr) {
@@ -201,7 +201,7 @@ void GfMenuObjPouch2::initialize() {
     }
     unsigned int stock = acc.searchChild("LAY_fvstock_fevitem");
 #line 231
-    ItemListListener* itemListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemListListener(this);
+    ItemListListener* itemListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ItemListListener(this);
     itemListener->addRef();
     ui::UIEventManager::get()->registObjectListener(stock, itemListener);
     if (itemListener != nullptr) {
@@ -209,7 +209,7 @@ void GfMenuObjPouch2::initialize() {
     }
     unsigned int filter = acc.searchChild("LAY_stock_filter2");
 #line 245
-    FilterListener2* filterListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FilterListener2(this);
+    FilterListener2* filterListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FilterListener2(this);
     filterListener->addRef();
     ui::UIEventManager::get()->registObjectListener(filter, filterListener);
     if (filterListener != nullptr) {
@@ -217,7 +217,7 @@ void GfMenuObjPouch2::initialize() {
     }
     unsigned int party = acc.searchChild("LAY_chr_fevinfo");
 #line 249
-    PartyInfoListener* partyListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartyInfoListener(this);
+    PartyInfoListener* partyListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PartyInfoListener(this);
     partyListener->addRef();
     ui::UIEventManager::get()->registObjectListener(party, partyListener);
     if (partyListener != nullptr) {
@@ -225,7 +225,7 @@ void GfMenuObjPouch2::initialize() {
     }
     unsigned int result = acc.searchChild("LAY_result");
 #line 253
-    ResultListener* resultListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ResultListener(this);
+    ResultListener* resultListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ResultListener(this);
     resultListener->addRef();
     ui::UIEventManager::get()->registObjectListener(result, resultListener);
     if (resultListener != nullptr) {

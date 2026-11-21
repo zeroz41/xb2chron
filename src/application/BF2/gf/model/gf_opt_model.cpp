@@ -148,7 +148,7 @@ static void fn_71004A2030(GfAppendInfo* info, unsigned int id, GF_OBJ_HANDLE* ow
     }
     GfBdatRsc* rsc = GfBdatRsc::sys();
 #line 394
-    GfAppend* append = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfAppend* append = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfAppend(rsc->getRscEnWpnModel(id), rsc->getRscEnWpnMotion(id), info->m_appends[info->m_list].size(), id,
                  rsc->getRscEnWpnScale(id) * 0.01f, info->m_list != 0);
     GfAppend::MOUNT_INFO mount;
@@ -309,7 +309,7 @@ void GfAppendUtil::setupExtraModel(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* owner) 
     [&](GfAppendInfo& list) {
         GfBdatRsc* rsc = GfBdatRsc::sys();
 #line 630
-        GfAppend* append = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfAppend* append = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfAppend(rsc->getRscNpcListModel(rscId), rsc->getRscNpcListMotion(rscId),
                      list.m_appends[list.m_list].size(), rscId, 1.0f, list.m_list != 0);
         GfAppend::MOUNT_INFO mount;
@@ -331,7 +331,7 @@ void GfAppendUtil::setupBelongingForDriver(GF_OBJ_HANDLE* handle, const GfInitPa
     // built in an inlined callee taking the list by reference, as in setupExtraModel
     [&](GfAppendInfo& list) {
 #line 678
-        GfAppend* append = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfAppend* append = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfAppend(GfDataDriver::getBelongingModelName(param), "", list.m_appends[list.m_list].size(), 0, 1.0f,
                      list.m_list != 0);
         GfAppend::MOUNT_INFO mount;

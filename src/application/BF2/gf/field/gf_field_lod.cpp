@@ -622,7 +622,7 @@ void GfFieldLod::disposeBdatInfos() {
 
 void GfFieldLod::build(const GfSetupParam& param) {
 #line 2075
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldLod(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldLod(param);
 }
 
 void GfFieldLod::destroy() {

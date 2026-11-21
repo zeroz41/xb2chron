@@ -91,7 +91,7 @@ GfGameMercenaries::~GfGameMercenaries() {}
 
 void GfGameMercenaries::build(const GfSetupParam& param) {
 #line 81
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameMercenaries(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameMercenaries(param);
 }
 
 void GfGameMercenaries::destroy() {

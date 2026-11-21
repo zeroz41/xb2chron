@@ -11,7 +11,7 @@ GfMenuFade::~GfMenuFade() {}
 
 void GfMenuFade::build(const GfSetupParam& param) {
 #line 51
-    GfMenuFade* menu = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuFade();
+    GfMenuFade* menu = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuFade();
     ui::UIManager::get()->createLayer(1);
     menu->m_initialized = false;
 }

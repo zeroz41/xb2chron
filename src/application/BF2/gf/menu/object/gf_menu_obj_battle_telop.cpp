@@ -51,7 +51,7 @@ void GfMenuObjBattleTelop::openUniteCombo(const OpenUniteParam& param) {
     ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0x4E));
     if (root.m_object != nullptr) {
 #line 103
-        OpenUniteParam* copy = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OpenUniteParam();
+        OpenUniteParam* copy = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) OpenUniteParam();
         if (copy != nullptr) {
             *copy = param;
             ui::EventData event;
@@ -66,7 +66,7 @@ void GfMenuObjBattleTelop::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     {
 #line 139
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_telop"), listener);
         if (listener != nullptr) {
@@ -75,7 +75,7 @@ void GfMenuObjBattleTelop::initialize() {
     }
     {
 #line 142
-        UniteComboListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) UniteComboListener(this);
+        UniteComboListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) UniteComboListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_fusion_combo"), listener);
         if (listener != nullptr) {

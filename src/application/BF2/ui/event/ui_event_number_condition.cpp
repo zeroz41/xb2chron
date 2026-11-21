@@ -14,7 +14,7 @@ UIEventNumberCondition* UIEventNumberCondition::create(unsigned int userValue0, 
         return nullptr;
     }
 #line 67
-    return new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__)
+    return new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         UIEventNumberCondition(userValue0, userValue1, plugin, rate);
 }
 
@@ -24,7 +24,7 @@ UIEventNumberCondition* UIEventNumberCondition::create(unsigned int userValue0, 
         return nullptr;
     }
 #line 82
-    return new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__)
+    return new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         UIEventNumberCondition(userValue0, userValue1, plugin);
 }
 

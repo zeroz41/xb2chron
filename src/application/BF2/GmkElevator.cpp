@@ -3114,7 +3114,7 @@ void GmkRoutedNpc::create(const AGmkBase::CreateInfo& info) {
         GmkRouteNavi::CreateInfo naviInfo(this);
         naviInfo.m_offset = ml::mtRandf1(-1.0f, 1.0f);
 #line 84 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_npc/gmk_routed_npc_impl.h"
-        m_navi = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) GmkRouteNavi(&naviInfo);
+        m_navi = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkRouteNavi(&naviInfo);
     }
     pad_78 = 1;
 }
@@ -6163,7 +6163,7 @@ gmk::GmkType GmkSealedStone::getGmkType() const { return TYPE; }
 void GmkSealedStoneList::create(const IGmkList::CreateInfo& info) {
     TGmkList::create(info);
 #line 641 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_sealed_stone/gmk_sealed_stone_impl.h"
-    m_effects = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) GmkSealedStoneEnergyEffectManager();
+    m_effects = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSealedStoneEnergyEffectManager();
     m_effects->create();
 }
 
@@ -7275,7 +7275,7 @@ inline void GmkMobInsts::create(AGmkBase* gmk, unsigned char* bdatFp, int bdatId
     m_bdatId = bdatId;
     m_bdatInfo.create(bdatFp, bdatId, *gmk);
 #line 513 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
-    m_gobInsts = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) mm::mtl::Vector<gf::GF_OBJ_HANDLE*>();
+    m_gobInsts = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::Vector<gf::GF_OBJ_HANDLE*>();
     createSquad(m_bdatInfo.m_squadId);
     m_seq = &GmkMobInsts::seqUpdatePopDepop;
 }
@@ -7361,7 +7361,7 @@ void GmkMobInsts::createSquad(unsigned short squadId) {
         info.m_gmkSetId = static_cast<const GmkSet*>(m_gmk->m_list->getCreateInfo().m_param)->m_createInfo.m_bdatId;
         info.pad_4 = squadId - 1;
 #line 716 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
-        GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) GmkSquad;
+        GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad;
         squad->create(info);
         m_squad = squad;
         squad->addRef();
@@ -10539,7 +10539,7 @@ void GmkEnemyInsts::createSquad(unsigned short squadId, unsigned int num, float 
         info.pad_4 = squadId - 1;
         info.pad_8 = num;
 #line 1311 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_enemy/gmk_enemy_impl.h"
-        GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) GmkSquad;
+        GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad;
         squad->create(info);
         m_squad = squad;
         squad->addRef();

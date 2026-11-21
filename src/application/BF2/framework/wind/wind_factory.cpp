@@ -11,7 +11,7 @@ namespace fw {
 WindProbe* WindFactory::createProbe(unsigned int capacity, float radius, mm::mtl::IntrusivePtr<ReferenceFrame> frame,
                                     bool isMain) {
 #line 28
-    WindProbe* probe = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__)
+    WindProbe* probe = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE)
         WindProbe(capacity, radius, frame, isMain);
     probe->addRef();
     return probe;
@@ -19,7 +19,7 @@ WindProbe* WindFactory::createProbe(unsigned int capacity, float radius, mm::mtl
 
 mm::mtl::IntrusivePtr<DynamicWindResource> WindFactory::createWindResource(const mm::Vec3& min, const mm::Vec3& max) {
 #line 60
-    DynamicWindResource* resource = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) DynamicWindResource();
+    DynamicWindResource* resource = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) DynamicWindResource();
     resource->m_resWind.aabb.min = min;
     resource->m_resWind.aabb.max = max;
     return resource;

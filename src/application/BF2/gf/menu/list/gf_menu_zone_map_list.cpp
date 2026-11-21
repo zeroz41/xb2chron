@@ -9,7 +9,7 @@ GfMenuZoneMapList::~GfMenuZoneMapList() {
 
 GfMenuZoneMapList* GfMenuZoneMapList::create() {
 #line 36
-    GfMenuZoneMapList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuZoneMapList;
+    GfMenuZoneMapList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuZoneMapList;
     list->addRef();
     return list;
 }

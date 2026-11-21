@@ -17,14 +17,14 @@ inline void GfMenuScriptManager::initialize(const GfSetupParam& param) {
         m_slots[i].m_used = false;
     }
 #line 234
-    m_listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ScriptListener();
+    m_listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ScriptListener();
     m_listener->addRef();
     m_initialized = true;
 }
 
 void GfMenuScriptManager::build(const GfSetupParam& param) {
 #line 38
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuScriptManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuScriptManager(param);
 }
 
 inline void GfMenuScriptManager::finalize() {

@@ -71,12 +71,12 @@ void UITimerManager::update(const fw::UpdateInfo& info) {
 
 unsigned int UITimerManager::registTimer(unsigned int handle, unsigned short id, unsigned long end, bool repeat) {
 #line 172
-    UITimer* timer = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UITimer();
+    UITimer* timer = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITimer();
     if (timer == nullptr) {
         return 0;
     }
 #line 177
-    TimerNode* node = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) TimerNode;
+    TimerNode* node = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) TimerNode;
     if (node == nullptr) {
         delete timer;
         timer = nullptr;

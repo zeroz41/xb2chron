@@ -131,7 +131,7 @@ UIParticleEmitter::~UIParticleEmitter() {
 
 UIParticleEmitter* UIParticleEmitter::create(const UIParticleData& data) {
 #line 58
-    UIParticleEmitter* emitter = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIParticleEmitter();
+    UIParticleEmitter* emitter = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIParticleEmitter();
     emitter->m_duration = data.m_duration;
     emitter->m_interval = 1.0f / data.m_rate;
     emitter->m_gravity.x = data.m_gravityX * (1.0f / 900.0f);

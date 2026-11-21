@@ -51,7 +51,7 @@ GfMenuSkillAdapter* GfMenuSkillAdapter::create(unsigned int handle, unsigned int
         return nullptr;
     }
 #line 192
-    GfMenuSkillAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuSkillAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuSkillAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_driverId = driverId;
@@ -217,7 +217,7 @@ GfMenuSkillAdapter* GfMenuSkillAdapter::createFromReferenceDriver(unsigned int h
                                                                   unsigned short kizunaLevel, unsigned short round,
                                                                   bool changed) {
 #line 225
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceDriverConverter(reference, kizunaLine, kizunaLevel, round);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceDriverConverter(reference, kizunaLine, kizunaLevel, round);
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -227,7 +227,7 @@ GfMenuSkillAdapter* GfMenuSkillAdapter::createFromReferenceDriverLineLevel(unsig
                                                                            unsigned short kizunaLevel,
                                                                            unsigned short round, bool changed) {
 #line 233
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceDriverLineLevelConverter(reference, kizunaLine, kizunaLevel, round);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceDriverLineLevelConverter(reference, kizunaLine, kizunaLevel, round);
     return createFromCoverter(handle, type, converter, changed);
 }
 

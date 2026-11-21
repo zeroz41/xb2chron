@@ -16,7 +16,7 @@ namespace fw {
 SensorManager::SensorManager() : m_jobQueue(nullptr) {
     mm::mtl::IAllocator* allocator = Allocator::getProcAllocator();
 #line 31
-    m_jobQueue = new (allocator, 16, __FILE__, __LINE__) anm::JobQueue(allocator, 128);
+    m_jobQueue = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) anm::JobQueue(allocator, 128);
     m_jobQueue->registerFunc(0, &SensorUpdateJob::exec);
 }
 

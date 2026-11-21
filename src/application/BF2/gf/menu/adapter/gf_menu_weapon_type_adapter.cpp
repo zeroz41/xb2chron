@@ -70,7 +70,7 @@ GfMenuWeaponTypeAdapter* GfMenuWeaponTypeAdapter::create(unsigned int handle, un
         return nullptr;
     }
 #line 203
-    GfMenuWeaponTypeAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuWeaponTypeAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuWeaponTypeAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_driverId = driverId;
@@ -379,7 +379,7 @@ GfMenuWeaponTypeAdapter* GfMenuWeaponTypeAdapter::createFromReferenceDriverWpnTy
     unsigned int handle, unsigned int type, unsigned short driver, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> wpnType,
     unsigned short artsIndex, bool changed) {
 #line 234
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ReferenceDriverConverter(driver, wpnType, artsIndex);
     return createFromCoverter(handle, type, converter, changed);
 }

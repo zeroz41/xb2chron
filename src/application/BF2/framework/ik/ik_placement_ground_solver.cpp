@@ -31,7 +31,7 @@ PlacementGroundSolver* PlacementGroundSolver::create(const Description& desc,
                                                      mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose,
                                                      IKGroundInterface* ground) {
 #line 35
-    PlacementGroundSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) PlacementGroundSolver();
+    PlacementGroundSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) PlacementGroundSolver();
     solver->addRef();
     solver->createImpl(desc, frame, pose, ground);
     return solver;

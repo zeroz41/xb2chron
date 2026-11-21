@@ -68,7 +68,7 @@ TitleMain::TitleMain()
 
 TitleMain* TitleMain::create() {
 #line 107
-    TitleMain* title = new (fw::FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) TitleMain();
+    TitleMain* title = new (fw::FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) TitleMain();
     title->initialize();
     return title;
 }
@@ -90,7 +90,7 @@ void TitleMain::initialize() {
     m_fsm.endSetup();
     m_fsm.setState(0);
 #line 142
-    m_updater = new (fw::FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) MicroUpdater<TitleMain>();
+    m_updater = new (fw::FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) MicroUpdater<TitleMain>();
     m_updater->start(this, &fnUpdate);
 }
 

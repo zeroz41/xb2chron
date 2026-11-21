@@ -34,7 +34,7 @@ void MessageManager::Impl::update(const UpdateInfo& info) {
 unsigned int MessageManager::Impl::push(MessageObject* from, MessageObject* to, Message* msg, float delay) {
     MessageInfo message;
 #line 210
-    message.m_holder = new (Framework::getAllocator(), 8, __FILE__, __LINE__) MessageHolder(msg);
+    message.m_holder = new (Framework::getAllocator(), 8, MM_NEW_FILE, MM_NEW_LINE) MessageHolder(msg);
     // the ids wrap to the first past the last or below the first
     unsigned int first = m_firstId;
     unsigned int id = ++m_lastId;
@@ -55,7 +55,7 @@ unsigned int MessageManager::Impl::push(MessageObject* from, MessageObject* to, 
 
 MessageManager::MessageManager(mm::mtl::IAllocator* allocator)
 #line 248
-    : m_impl(new (allocator, 8, __FILE__, __LINE__) Impl(allocator)) {}
+    : m_impl(new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE) Impl(allocator)) {}
 
 MessageManager::~MessageManager() {}
 

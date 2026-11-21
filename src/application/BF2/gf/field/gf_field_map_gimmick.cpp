@@ -190,7 +190,7 @@ void GfFieldGrave::update(float dt) {
 
 void GfFieldGmkTutorial::build(const GfSetupParam&) {
 #line 1437
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldGmkTutorial();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldGmkTutorial();
 }
 
 void GfFieldGmkTutorial::destroy() {

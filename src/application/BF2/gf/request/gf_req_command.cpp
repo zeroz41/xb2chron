@@ -99,7 +99,7 @@ struct ReqStartScriptParam : public GfReqParam {
 
 unsigned int GfReqCommand::reqSave(SAVESLOT slot) {
 #line 139
-    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqSaveParam;
+    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqSaveParam;
     param->m_slot = slot;
     return GfReqManager::addCommand(param, execSave);
 }
@@ -138,7 +138,7 @@ void GfReqCommand::execSave(const GfReqParam* param) {
 
 unsigned int GfReqCommand::reqSaveForLastGame(SAVESLOT slot) {
 #line 147
-    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqSaveParam;
+    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqSaveParam;
     param->m_slot = slot;
     param->m_flag = true;
     return GfReqManager::addCommand(param, execSave);
@@ -146,7 +146,7 @@ unsigned int GfReqCommand::reqSaveForLastGame(SAVESLOT slot) {
 
 unsigned int GfReqCommand::reqSaveOption() {
 #line 157
-    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqSaveParam;
+    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqSaveParam;
     param->m_slot = -1;
     return GfReqManager::addCommand(param, execSaveOption);
 }
@@ -159,7 +159,7 @@ void GfReqCommand::execSaveOption(const GfReqParam* param) {
 
 unsigned int GfReqCommand::reqAutoSave(SAVESLOT slot) {
 #line 165
-    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqSaveParam;
+    ReqSaveParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqSaveParam;
     param->m_slot = slot;
     param->m_autoSave = true;
     return GfReqManager::addCommand(param, execSave);
@@ -167,7 +167,7 @@ unsigned int GfReqCommand::reqAutoSave(SAVESLOT slot) {
 
 unsigned int GfReqCommand::reqWaitEvent(float time, GF_OBJ_HANDLE* handle) {
 #line 223
-    ReqWaitEventParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqWaitEventParam;
+    ReqWaitEventParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqWaitEventParam;
     param->m_time = time;
     param->m_handle = handle;
     return GfReqManager::addCommand(param, execWaitEvent);
@@ -175,7 +175,7 @@ unsigned int GfReqCommand::reqWaitEvent(float time, GF_OBJ_HANDLE* handle) {
 
 unsigned int GfReqCommand::reqRebuildPartyWeapon(unsigned int blade) {
 #line 238
-    ReqRebuildPartyWeaponParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqRebuildPartyWeaponParam;
+    ReqRebuildPartyWeaponParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqRebuildPartyWeaponParam;
     unsigned int party = GfGameParty::getPartyId(4, blade);
     if (party == static_cast<unsigned int>(-1)) {
         return -1;
@@ -241,7 +241,7 @@ void GfReqCommand::execWaitEvent(const GfReqParam* param) {
 
 unsigned int GfReqCommand::reqChangeParty(const RQ_SETUP_PARTY& party) {
 #line 383
-    ReqChangePartyParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqChangePartyParam;
+    ReqChangePartyParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqChangePartyParam;
     param->m_party = party;
     fn_710055509C(param->m_party);
     return GfReqManager::addCommand(param, execChangeParty);
@@ -249,7 +249,7 @@ unsigned int GfReqCommand::reqChangeParty(const RQ_SETUP_PARTY& party) {
 
 unsigned int GfReqCommand::fn_710055570C() {
 #line 394
-    ReqChangePartyParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqChangePartyParam;
+    ReqChangePartyParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqChangePartyParam;
     GfGameParty::getCurrentPartyInfo(param->m_party);
     fn_710055509C(param->m_party);
     return GfReqManager::addCommand(param, execChangeParty);
@@ -258,7 +258,7 @@ unsigned int GfReqCommand::fn_710055570C() {
 unsigned int GfReqCommand::reqChangeBladeWithSetId(unsigned int slot, int setId, bool flag) {
     ReqChangeBladeWithSetIdParam* param =
 #line 406
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqChangeBladeWithSetIdParam;
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqChangeBladeWithSetIdParam;
     param->m_slot = slot;
     param->m_setId = setId;
     param->m_flag = flag;
@@ -283,13 +283,13 @@ void GfReqCommand::execChangeBladeWithSetId(const GfReqParam* param) {
 
 unsigned int GfReqCommand::reqPartySwitchForIra() {
 #line 427
-    ReqEmptyParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqEmptyParam;
+    ReqEmptyParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqEmptyParam;
     return GfReqManager::addCommand(param, execPartySwitchForIra);
 }
 
 unsigned int GfReqCommand::reqDestroyGf() {
 #line 1014
-    ReqEmptyParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqEmptyParam;
+    ReqEmptyParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqEmptyParam;
     unsigned int handle = GfReqManager::addCommand(param, execDestroyGf);
     GfReqManager::terminateCommand();
     return handle;
@@ -322,7 +322,7 @@ void GfReqCommand::execDestroyGf(const GfReqParam*) {
 
 unsigned int GfReqCommand::reqStartScript(unsigned int id, const char* name, bool start) {
 #line 1119
-    ReqStartScriptParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReqStartScriptParam;
+    ReqStartScriptParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqStartScriptParam;
     param->m_name = name;
     param->m_start = start;
     param->m_id = id;

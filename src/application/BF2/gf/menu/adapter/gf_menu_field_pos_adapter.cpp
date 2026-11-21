@@ -24,7 +24,7 @@ GfMenuFieldPosAdapter* GfMenuFieldPosAdapter::create(unsigned int handle, const 
         return nullptr;
     }
 #line 55
-    GfMenuFieldPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuFieldPosAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuFieldPosAdapter(plugin);
     if (adapter != nullptr) {
         adapter->setup(handle, pos, keepAdjusted);

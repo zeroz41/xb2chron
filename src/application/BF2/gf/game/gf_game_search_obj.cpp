@@ -12,7 +12,7 @@ GfGameSearchObj::~GfGameSearchObj() {}
 
 void GfGameSearchObj::build(const GfSetupParam& param) {
 #line 69
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameSearchObj(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameSearchObj(param);
 }
 
 void GfGameSearchObj::destroy() {
@@ -62,7 +62,7 @@ GF_SEARCH_OBJ* GfGameSearchObj::createObj(const GfSearchParam& param) {
         info->m_handle = handle;
         info->m_param = param;
 #line 160
-        info->m_list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) InfoList();
+        info->m_list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) InfoList();
         self->m_objs.push_back(handle);
     }
     return handle;

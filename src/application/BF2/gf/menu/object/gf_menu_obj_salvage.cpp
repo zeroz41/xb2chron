@@ -96,7 +96,7 @@ void GfMenuObjSalvage::initialize() {
         {
             ui::UIObjectAcc result(main.m_handle, "LAY_result");
 #line 170
-            ResultListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ResultListener(this);
+            ResultListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ResultListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_result"), listener);
             if (listener != nullptr) {
@@ -108,7 +108,7 @@ void GfMenuObjSalvage::initialize() {
             ui::UIObjectAcc record(main.m_handle, "LAY_record");
             {
 #line 179
-                RecordListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) RecordListener(this);
+                RecordListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RecordListener(this);
                 listener->addRef();
                 ui::UIEventManager::get()->registObjectListener(record.m_handle, listener);
                 if (listener != nullptr) {

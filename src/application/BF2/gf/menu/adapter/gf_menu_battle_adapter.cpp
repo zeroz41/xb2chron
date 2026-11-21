@@ -88,7 +88,7 @@ GfMenuBattleAdapter* GfMenuBattleAdapter::create(unsigned int handle, unsigned i
         return nullptr;
     }
 #line 155
-    GfMenuBattleAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuBattleAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuBattleAdapter(plugin);
     adapter->m_update.set(adapter, setup.func);
     plugin->release();

@@ -32,7 +32,7 @@ void GfMenuObjBtlTime::initialize() {
         ui::UIObjectAcc time(m_handle, "LAY_time");
         {
 #line 86
-            TimeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TimeListener(this);
+            TimeListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TimeListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(time.m_handle, listener);
             if (listener != nullptr) {
@@ -48,7 +48,7 @@ void GfMenuObjBtlTime::initialize() {
             ui::UIObjectAcc ether(m_handle, "LAY_ether");
             {
 #line 106
-                EtherListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EtherListener(this);
+                EtherListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EtherListener(this);
                 listener->addRef();
                 ui::UIEventManager::get()->registObjectListener(ether.m_handle, listener);
                 if (listener != nullptr) {
@@ -79,7 +79,7 @@ void GfMenuObjBtlTime::initialize() {
             ui::UIObjectAcc score(m_handle, "LAY_score");
             {
 #line 145
-                ScoreListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ScoreListener(this);
+                ScoreListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ScoreListener(this);
                 listener->addRef();
                 ui::UIEventManager::get()->registObjectListener(score.m_handle, listener);
                 if (listener != nullptr) {

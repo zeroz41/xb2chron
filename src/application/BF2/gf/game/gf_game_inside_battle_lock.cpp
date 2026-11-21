@@ -28,7 +28,7 @@ namespace gf {
 
 void GfGameInsideBattleLock::build(const GfSetupParam& param) {
 #line 35
-    GfGameInsideBattleLock* self = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameInsideBattleLock();
+    GfGameInsideBattleLock* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameInsideBattleLock();
     self->m_infos.setAllocator(fw::FrameworkMemory::getAllocator(5));
 }
 

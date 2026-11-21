@@ -17,7 +17,7 @@ UICtrlRoll::~UICtrlRoll() {
 
 UICtrlRoll* UICtrlRoll::create(unsigned int handle, const RollSetup& setting) {
 #line 46
-    UICtrlRoll* ctrl = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UICtrlRoll(handle);
+    UICtrlRoll* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlRoll(handle);
     if (ctrl == nullptr) {
         return nullptr;
     }

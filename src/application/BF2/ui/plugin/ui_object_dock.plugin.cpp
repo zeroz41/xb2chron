@@ -16,7 +16,7 @@ UIObjectDockPlugin::~UIObjectDockPlugin() {
 
 UIObjectDockPlugin* UIObjectDockPlugin::create(unsigned int handle, short x, short y, unsigned int target) {
 #line 53
-    UIObjectDockPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectDockPlugin(target);
+    UIObjectDockPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectDockPlugin(target);
     plugin->addRef();
     if (UIObjectPluginUtil::attachPlugin(handle, plugin)) {
         plugin->m_offset.x = x;

@@ -246,7 +246,7 @@ void GfMenuObjGiftBox::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     {
 #line 430
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
@@ -284,7 +284,7 @@ void GfMenuObjGiftBox::initialize() {
                                           "IMG_top_list_scroll_base", true);
     {
 #line 482
-        TopListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TopListener(this);
+        TopListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TopListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(top.m_handle, listener);
         if (listener != nullptr) {
@@ -334,7 +334,7 @@ void GfMenuObjGiftBox::initialize() {
                                           "IMG_sub_list_scroll_base", true);
     {
 #line 561
-        SubListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SubListener(this);
+        SubListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SubListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(sub.m_handle, listener);
         if (listener != nullptr) {
@@ -385,7 +385,7 @@ void GfMenuObjGiftBox::initialize() {
     }
     {
 #line 668
-        FilterListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FilterListener(this);
+        FilterListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FilterListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(filter.m_handle, listener);
         if (listener != nullptr) {

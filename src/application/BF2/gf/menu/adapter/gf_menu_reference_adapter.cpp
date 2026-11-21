@@ -30,7 +30,7 @@ GfMenuReferenceAdapter* GfMenuReferenceAdapter::create(unsigned int handle,
         return nullptr;
     }
 #line 52
-    GfMenuReferenceAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuReferenceAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuReferenceAdapter(plugin, changed);
     if (adapter == nullptr) {
         plugin->release();

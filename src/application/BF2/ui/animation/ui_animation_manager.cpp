@@ -49,7 +49,7 @@ bool UIAnimationManager::registObject(unsigned int handle) {
         return false;
     }
 #line 105
-    ObjectNode* node = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) ObjectNode;
+    ObjectNode* node = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) ObjectNode;
     node->m_handle = handle;
     node->m_eventHandle = handle;
     node->m_eventParam = 0;

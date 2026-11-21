@@ -60,7 +60,7 @@ GfArtsMovie* GfArtsMovie::createSiren() {
     GfArtsMovie* movie = get();
     if (movie == nullptr) {
 #line 116
-        movie = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfArtsMovie();
+        movie = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfArtsMovie();
     }
     return movie;
 }

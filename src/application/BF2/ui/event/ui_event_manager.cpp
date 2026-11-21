@@ -111,7 +111,7 @@ void UIEventManager::registObjectListener(unsigned int handle, UIObjectListener*
     }
     listener->addRef();
 #line 198
-    ListenerNode* node = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) ListenerNode;
+    ListenerNode* node = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) ListenerNode;
     node->m_handle = handle;
     node->m_listener = listener;
     node->m_conditions = nullptr;

@@ -27,7 +27,7 @@ void PlayerCamera::updateViewMatrix() {
 mm::mtl::IntrusivePtr<PlayerCamera> PlayerCamera::create() {
     fw::ParamAdapter param = fw::ParamManager::get()->m_paramLists[19]->getAdapter(0);
 #line 233
-    return new (fw::Framework::getAllocator(), 16, __FILE__, __LINE__) PlayerCamera(param);
+    return new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) PlayerCamera(param);
 }
 
 void PlayerCamera::resetClimb() {

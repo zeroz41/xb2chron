@@ -40,7 +40,7 @@ UIScreenObject* UIScreenObject::create(UILayoutObject* parent, ml::ScnRenderDrVi
         return nullptr;
     }
 #line 79
-    UIScreenObject* object = new (allocator, 16, __FILE__, __LINE__) UIScreenObject(layer, mm::mtl::FixStr<32>(name.m_str));
+    UIScreenObject* object = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIScreenObject(layer, mm::mtl::FixStr<32>(name.m_str));
     if (object != nullptr) {
         object->m_onMemory = 0;
         object->m_viewIndex = view->m_viewIndex;
@@ -61,7 +61,7 @@ UIScreenObject* UIScreenObject::createOnMemory(UILayoutObject* parent, unsigned 
         return nullptr;
     }
 #line 116
-    UIScreenObject* object = new (allocator, 16, __FILE__, __LINE__) UIScreenObject(layer, mm::mtl::FixStr<32>(name.m_str));
+    UIScreenObject* object = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIScreenObject(layer, mm::mtl::FixStr<32>(name.m_str));
     if (object != nullptr) {
         object->m_onMemory = 1;
     }

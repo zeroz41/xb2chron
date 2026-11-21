@@ -130,7 +130,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     unsigned int handle = acc.searchChild("LAY_main");
     {
 #line 240
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -141,7 +141,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     if (!GfMenuObjUtil::isValidExpansion(3)) {
         handle = acc.searchChild("LAY_wpn");
 #line 249
-        WpnTypeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) WpnTypeListener(this);
+        WpnTypeListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WpnTypeListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -151,7 +151,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     handle = acc.searchChild("LAY_arts");
     {
 #line 254
-        ArtsListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ArtsListListener(this);
+        ArtsListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ArtsListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {
@@ -161,7 +161,7 @@ void GfMenuObjDrArtsSet2::initialize() {
     handle = acc.searchChild("LAY_lvup_eff");
     {
 #line 258
-        LevelupListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) LevelupListener(this);
+        LevelupListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) LevelupListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(handle, listener);
         if (listener != nullptr) {

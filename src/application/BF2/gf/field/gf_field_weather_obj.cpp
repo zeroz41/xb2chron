@@ -273,8 +273,8 @@ WeatherInfo::WeatherInfo(WEATYPE type, unsigned int mapId, WEATHERID id, float t
     m_time = time;
     strcpy(m_resource, GfBdatMaplist::get()->getMaplistresource(mapId));
 #line 466
-    m_eff = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) WeatherEff();
-    m_snd = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) WeatherSnd();
+    m_eff = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WeatherEff();
+    m_snd = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WeatherSnd();
 }
 
 WeatherInfo::~WeatherInfo() {

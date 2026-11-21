@@ -55,7 +55,7 @@ void UIInputManager::disable() { m_enabled = false; }
 
 unsigned int UIInputManager::registInputLayer(UIInputLayer* layer, const char* name) {
 #line 128
-    InputLayerInfo* info = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) InputLayerInfo();
+    InputLayerInfo* info = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) InputLayerInfo();
     if (info == nullptr) {
         return 0;
     }

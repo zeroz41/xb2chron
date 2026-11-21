@@ -75,7 +75,7 @@ void GfMenuObjLvupMain::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     mm::mtl::FixStr<32> name;
 #line 107
-    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.searchChild("LAY_contents"), mainListener);
     if (mainListener != nullptr) {
@@ -89,7 +89,7 @@ void GfMenuObjLvupMain::initialize() {
         m_modeList = ui::UISelectObjList::create(param);
         m_modeList->pickupObject(mode.m_handle, "LAY_mode_sltag@%02d", 1);
 #line 124
-        MenuListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MenuListener(this);
+        MenuListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MenuListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(mode.m_handle, listener);
         if (listener != nullptr) {
@@ -172,7 +172,7 @@ void GfMenuObjLvupMain::initialize() {
             }
         }
 #line 244
-        SelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SelectListener(this);
+        SelectListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SelectListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(set.m_handle, listener);
         if (listener != nullptr) {

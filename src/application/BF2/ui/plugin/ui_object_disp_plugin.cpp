@@ -88,7 +88,7 @@ void UIObjectDispPlugin::setFadeMode(float time) {
 
 UIObjectDispPlugin* UIObjectDispPlugin::create(unsigned int handle) {
 #line 168
-    UIObjectDispPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectDispPlugin();
+    UIObjectDispPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectDispPlugin();
     plugin->addRef();
     if (UIObjectPluginUtil::attachPlugin(handle, plugin)) {
         plugin->init(handle);
@@ -117,7 +117,7 @@ void UIObjectDispPlugin::execute(UIObjectAcc& acc) {
             if (m_modeFlags & MODE_FADE) {
                 if (m_alphaParam == nullptr) {
 #line 221
-                    m_alphaParam = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectAlphaParam(acc.m_handle);
+                    m_alphaParam = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectAlphaParam(acc.m_handle);
                     m_alphaParam->m_alpha = disp ? 1.0f : 0.0f;
                 } else if (m_fadeUpdater.m_ctrl != nullptr) {
                     float alpha = m_fade.m_value[0];

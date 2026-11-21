@@ -17,7 +17,7 @@ GfMenuManyObjects::~GfMenuManyObjects() {}
 
 void GfMenuManyObjects::build(const GfSetupParam& param) {
 #line 32
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuManyObjects(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuManyObjects(param);
 }
 
 void GfMenuManyObjects::destroy() {

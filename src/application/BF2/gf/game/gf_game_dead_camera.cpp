@@ -14,7 +14,7 @@ namespace gf {
 GfDeadCamera::GfDeadCamera(GfPlayerDead dead) {
     if (dead == GfPlayerDead(4)) {
 #line 38
-        m_camera = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfGameFallDeadCamera();
+        m_camera = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameFallDeadCamera();
         if (m_camera) {
             if (fw::CameraManager* manager = fw::CameraManager::get()) {
                 manager->m_layers[0].push(m_camera, 0.0f);

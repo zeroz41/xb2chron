@@ -69,7 +69,7 @@ GfMenuHanaAdapter* GfMenuHanaAdapter::create(unsigned int handle, unsigned int t
         return nullptr;
     }
 #line 120
-    GfMenuHanaAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuHanaAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuHanaAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_hanaId = hanaId;
@@ -183,7 +183,7 @@ GfMenuHanaAdapter* GfMenuHanaAdapter::createFromReferenceIndex(unsigned int hand
         return nullptr;
     }
 #line 138
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceIndexConverter(index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceIndexConverter(index);
     return createFromCoverter(handle, type, converter, changed);
 }
 

@@ -46,7 +46,7 @@ GfMenuHanaPartsAdapter* GfMenuHanaPartsAdapter::create(unsigned int handle, unsi
         return nullptr;
     }
 #line 148
-    GfMenuHanaPartsAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuHanaPartsAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuHanaPartsAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_parts.m_partsId = partsId;
@@ -146,14 +146,14 @@ GfMenuHanaPartsAdapter* GfMenuHanaPartsAdapter::createFromCoverter(unsigned int 
 GfMenuHanaPartsAdapter* GfMenuHanaPartsAdapter::createFromList(unsigned int handle, unsigned int type,
                                                                GfMenuIDList* list, int index, bool changed) {
 #line 164
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     return createFromCoverter(handle, type, converter, changed);
 }
 
 GfMenuHanaPartsAdapter* GfMenuHanaPartsAdapter::createFromReference(
     unsigned int handle, unsigned int type, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference, bool changed) {
 #line 172
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceNumberConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceNumberConverter(reference);
     return createFromCoverter(handle, type, converter, changed);
 }
 

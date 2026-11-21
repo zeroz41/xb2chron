@@ -255,7 +255,7 @@ void GfSmnEnemyManager::create() {
         delete get();
     }
 #line 743
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfSmnEnemyManager();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfSmnEnemyManager();
 }
 
 void GfSmnEnemyManager::dispose() {
@@ -350,7 +350,7 @@ bool GfSmnEnemyManager::execRelSummon(const RelSmnInfo& info) {
         createInfo.handle = info.handle;
         createInfo.id = info.id;
 #line 955
-        GfRelSmnEnemy* rel = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfRelSmnEnemy();
+        GfRelSmnEnemy* rel = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfRelSmnEnemy();
         rel->create(createInfo);
         get()->m_relSmnEnemies.push_back(rel);
         return true;

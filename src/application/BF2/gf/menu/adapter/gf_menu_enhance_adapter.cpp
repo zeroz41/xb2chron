@@ -43,7 +43,7 @@ GfMenuEnhanceAdapter* GfMenuEnhanceAdapter::create(unsigned int handle, unsigned
         return nullptr;
     }
 #line 211
-    GfMenuEnhanceAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuEnhanceAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuEnhanceAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_enhance = enhance;
@@ -72,7 +72,7 @@ GfMenuEnhanceAdapter* GfMenuEnhanceAdapter::createFromCoverter(unsigned int hand
 GfMenuEnhanceAdapter* GfMenuEnhanceAdapter::createFromArts(unsigned int handle, unsigned int type,
                                                            unsigned int arts, unsigned int level, bool changed) {
 #line 254
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ArtsConverter(arts, level);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ArtsConverter(arts, level);
     return createFromCoverter(handle, type, converter, changed);
 }
 

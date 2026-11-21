@@ -47,7 +47,7 @@ UITextObject* UITextObject::create(UILayoutObject* parent, const mm::mtl::FixStr
     font.setBorderWeight(0.5f);
     font.setSlopeRot(0.20943952f);  // 12 degrees
 #line 80
-    return new (allocator, 16, __FILE__, __LINE__) UITextObject(layer, mm::mtl::FixStr<32>(name.m_str));
+    return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UITextObject(layer, mm::mtl::FixStr<32>(name.m_str));
 }
 
 void UITextObject::applyText(const char* text) {

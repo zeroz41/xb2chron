@@ -10,19 +10,19 @@ namespace gf {
 // 1.0.0's (name from its symbols); 3.0.1's linker dropped it as unused, leaving its strings in this file's .rodata.
 void GfMoveJumpControler::createReflection(fw::Reflection* reflection, const char* name, unsigned int index) {
 #line 15
-    fw::ReflectionValueStruct* value = new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    fw::ReflectionValueStruct* value = new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         fw::ReflectionValueStruct(name, sizeof(Param), __alignof__(Param));
 #line 16
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("velocityMax", 0, 0.001f, 10000.0f, 7.8f));
 #line 17
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("accel", 4, 0.0f, 10000.0f, 10.0f));
 #line 18
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("angularVelMax", 8, 0.0f, 10000.0f, 10.0f));
 #line 19
-    value->addValue(new (fw::Allocator::getDebAllocator(), 16, __FILE__, __LINE__)
+    value->addValue(new (fw::Allocator::getDebAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
                         fw::ReflectionValueF32("angularAccel", 12, 0.0f, 10000.0f, 10.0f));
     reflection->setReflectionStruct(index, value);
 }

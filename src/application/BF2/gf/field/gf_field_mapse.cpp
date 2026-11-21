@@ -84,7 +84,7 @@ void GfFieldMapSe::createMapSe() {
         for (; id < end; ++id) {
             if (strcmp(obj.getObjName(), bdat->getFLD_actorSELOD(id)) == 0) {
 #line 227
-                SEDATA* data = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SEDATA(i, obj.getMatrixMax(), id);
+                SEDATA* data = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SEDATA(i, obj.getMatrixMax(), id);
                 m_datas.push_back(data);
                 break;
             }

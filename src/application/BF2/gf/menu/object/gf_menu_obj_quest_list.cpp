@@ -138,7 +138,7 @@ void GfMenuObjQuestList::initialize() {
         m_menuFlag2 = GfMenuFlag::get4(2);
         m_menuFlag3 = GfMenuFlag::get4(3);
 #line 169
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
@@ -190,7 +190,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         GfMenuObjUtil::createVScrollBarPlugin(list.searchChild("IMG_list_scroll_bar"), m_questLists[0],
                                               "IMG_list_scroll_base", true);
 #line 247
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(list.m_handle, listener);
         if (listener != nullptr) {
@@ -253,7 +253,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         }
         GfMenuReferenceAdapter::create(thumb.searchChild("TXT_thumb_page_max"), m_numbers[1], true);
 #line 340
-        ThumbListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ThumbListener(this);
+        ThumbListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ThumbListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(thumb.m_handle, listener);
         if (listener != nullptr) {
@@ -293,7 +293,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         }
         {
 #line 381
-            TabListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TabListener(this);
+            TabListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TabListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(tab.m_handle, listener);
             if (listener != nullptr) {
@@ -302,7 +302,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         }
         {
 #line 382
-            TabSelectListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TabSelectListener(this);
+            TabSelectListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TabSelectListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(tab.searchChild("LAY_tab_select"), listener);
             if (listener != nullptr) {
@@ -317,7 +317,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         GfMenuObjUtil::setDockPos(open.searchChild("IMG_tab_open_btn"), open.searchChild("TXT_tab_open"), 1, true);
         GfMenuObjUtil::addPos(open.searchChild("IMG_tab_open_btn"), -4, 0);
 #line 401
-        TabOpenListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TabOpenListener(this);
+        TabOpenListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TabOpenListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(open.m_handle, listener);
         if (listener != nullptr) {
@@ -400,7 +400,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         }
         {
 #line 497
-            DetailListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) DetailListener(this);
+            DetailListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) DetailListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(detail.m_handle, listener);
             if (listener != nullptr) {
@@ -410,7 +410,7 @@ void GfMenuObjQuestList::initializeSub(ui::UIObjectAcc& main) {
         GfMenuObject::disableInput(detail.m_handle);
         {
 #line 500
-            TaskListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TaskListener(this);
+            TaskListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TaskListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(detail.searchChild("LAY_detail_task"), listener);
             if (listener != nullptr) {

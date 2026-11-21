@@ -22,9 +22,9 @@ AnimationManager::AnimationManager() : m_threadPool(nullptr), m_jobQueue(nullptr
     info.m_priority = 2;
     info.m_maxJobs = 2;
 #line 40
-    m_threadPool = new (allocator, 16, __FILE__, __LINE__) anm::ThreadPool(info, *allocator);
+    m_threadPool = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) anm::ThreadPool(info, *allocator);
 #line 43
-    m_jobQueue = new (allocator, 16, __FILE__, __LINE__) anm::JobQueue(allocator, 128);
+    m_jobQueue = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) anm::JobQueue(allocator, 128);
     m_jobQueue->registerFunc(0, &AnimSamplePoseJob::exec);
     m_jobQueue->registerFunc(1, &AnimModifyPoseJob::exec);
     m_jobQueue->registerFunc(2, &AnimAfterModifyJob::exec);

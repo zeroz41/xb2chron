@@ -26,7 +26,7 @@ GfScriptManager::~GfScriptManager() {}
 
 void GfScriptManager::build(const GfSetupParam& param) {
 #line 59
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfScriptManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfScriptManager(param);
 }
 
 void GfScriptManager::destroy() {

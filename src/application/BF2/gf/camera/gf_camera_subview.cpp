@@ -19,7 +19,7 @@ SubViewCamera::~SubViewCamera() {}
 
 mm::mtl::IntrusivePtr<SubViewCamera> SubViewCamera::create(VIEWCAM viewCam) {
 #line 44
-    SubViewCamera* camera = new (fw::Framework::getAllocator(), 16, __FILE__, __LINE__) SubViewCamera();
+    SubViewCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) SubViewCamera();
     camera->m_viewCam = viewCam;
     return camera;
 }

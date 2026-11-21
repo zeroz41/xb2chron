@@ -15,7 +15,7 @@ UIObjectArrangePlugin::~UIObjectArrangePlugin() {
 
 UIObjectArrangePlugin* UIObjectArrangePlugin::create(unsigned int handle) {
 #line 45
-    UIObjectArrangePlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectArrangePlugin();
+    UIObjectArrangePlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectArrangePlugin();
     plugin->addRef();
     if (!UIObjectPluginUtil::attachPlugin(handle, plugin) && plugin != nullptr) {
         plugin->release();

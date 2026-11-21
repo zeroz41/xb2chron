@@ -16,7 +16,7 @@ GfGameCamera::~GfGameCamera() {}
 
 void GfGameCamera::build(const GfSetupParam& param) {
 #line 51
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameCamera(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameCamera(param);
 }
 
 void GfGameCamera::destroy() {

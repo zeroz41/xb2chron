@@ -70,7 +70,7 @@ GfChainAttack* GfChainAttack::create() {
     GfChainAttack* attack = get();
     if (attack == nullptr) {
 #line 128
-        attack = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfChainAttack();
+        attack = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfChainAttack();
     }
     return attack;
 }

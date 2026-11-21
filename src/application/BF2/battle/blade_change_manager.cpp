@@ -32,7 +32,7 @@ BladeChangeManager::~BladeChangeManager() {}
 
 void BladeChangeManager::Create() {
 #line 87
-    BladeChangeManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeChangeManager;
+    BladeChangeManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeChangeManager;
     manager->NotifyMapChange();
 }
 

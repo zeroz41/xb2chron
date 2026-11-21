@@ -54,7 +54,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::create(unsigned int handle, QuestID id, 
             return nullptr;
         }
 #line 217
-        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfMenuQuestAdapter(plugin, changed);
         if (adapter != nullptr) {
             adapter->setQuestID(id);
@@ -71,7 +71,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::create(unsigned int handle, QuestID id, 
             return nullptr;
         }
 #line 230
-        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfMenuQuestAdapter(plugin, changed);
         if (adapter != nullptr) {
             adapter->setQuestID(id);
@@ -88,7 +88,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::create(unsigned int handle, QuestID id, 
             return nullptr;
         }
 #line 243
-        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfMenuQuestAdapter(plugin, changed);
         if (adapter != nullptr) {
             adapter->setQuestID(id);
@@ -105,7 +105,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::create(unsigned int handle, QuestID id, 
             return nullptr;
         }
 #line 256
-        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfMenuQuestAdapter(plugin, changed);
         if (adapter != nullptr) {
             adapter->setQuestID(id);
@@ -122,7 +122,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::create(unsigned int handle, QuestID id, 
             return nullptr;
         }
 #line 271
-        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfMenuQuestAdapter(plugin, changed);
         if (adapter != nullptr) {
             adapter->setQuestID(id);
@@ -139,7 +139,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::create(unsigned int handle, QuestID id, 
             return nullptr;
         }
 #line 284
-        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        GfMenuQuestAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfMenuQuestAdapter(plugin, changed);
         if (adapter != nullptr) {
             adapter->setQuestID(id);
@@ -159,7 +159,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::createFromReference(unsigned int handle,
                                                             mm::mtl::IntrusivePtr<GfMenuReferenceQuest> reference,
                                                             unsigned int type, bool changed) {
 #line 299
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceConverter(reference);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter(reference);
     QuestID id;
     converter->getQuestID(id);
     GfMenuQuestAdapter* adapter = create(handle, id, type, changed);
@@ -172,7 +172,7 @@ GfMenuQuestAdapter* GfMenuQuestAdapter::createFromReference(unsigned int handle,
 GfMenuQuestAdapter* GfMenuQuestAdapter::createFromList(unsigned int handle, GfMenuQuestList* list, int index,
                                                        unsigned int type, bool changed) {
 #line 317
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     QuestID id;
     converter->getQuestID(id);
     GfMenuQuestAdapter* adapter = create(handle, id, type, changed);

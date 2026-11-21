@@ -45,7 +45,7 @@ void GfMenuObjTargetInfo::initialize() {
     {
         ui::UIObjectAcc root(main.m_handle, "LAY_ene_root");
 #line 90
-        EnemyListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EnemyListener(this);
+        EnemyListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EnemyListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(root.m_handle, listener);
         if (listener != nullptr) {
@@ -56,7 +56,7 @@ void GfMenuObjTargetInfo::initialize() {
     {
         ui::UIObjectAcc root(main.m_handle, "LAY_other_root");
 #line 101
-        OtherListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) OtherListener(this);
+        OtherListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) OtherListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(root.m_handle, listener);
         if (listener != nullptr) {
@@ -67,7 +67,7 @@ void GfMenuObjTargetInfo::initialize() {
     {
         ui::UIObjectAcc root(main.m_handle, "LAY_symbol_root");
 #line 113
-        SymbolListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SymbolListener(this);
+        SymbolListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SymbolListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(root.m_handle, listener);
         if (listener != nullptr) {

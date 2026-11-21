@@ -122,7 +122,7 @@ void MovieManager::open(mm::mtl::IAllocator* allocator, unsigned int layer) {
     }
     m_layer = layer;
 #line 33
-    m_movie = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) CMovie;
+    m_movie = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) CMovie;
     m_movie->initialize(FrameworkMemory::getAllocator(9));
     if (m_layer != 0) {
         ui::UIObjectAcc acc(m_layer);
@@ -188,7 +188,7 @@ void MovieManager::open(mm::mtl::IAllocator* allocator, int width, int height, u
     ml::ScnRenderDrMdlTexture modelTexture = {texture, 0, true};
     acc.setModelTexture(modelTexture);
 #line 104
-    m_movie = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) CMovie;
+    m_movie = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) CMovie;
     m_movie->initialize(FrameworkMemory::getAllocator(9));
 }
 

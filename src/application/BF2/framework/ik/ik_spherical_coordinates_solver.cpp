@@ -16,7 +16,7 @@ SphericalCoordinatesIkSolver* SphericalCoordinatesIkSolver::create(const ParamAd
                                                                    anm::Pose& pose) {
     SphericalCoordinatesIkSolver* solver =
 #line 37
-        new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) SphericalCoordinatesIkSolver();
+        new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) SphericalCoordinatesIkSolver();
     if (!solver->setupLimit(param, bone, frame, pose)) {
         if (solver != nullptr) {
             solver->release();

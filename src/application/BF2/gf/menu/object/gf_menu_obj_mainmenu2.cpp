@@ -116,7 +116,7 @@ void GfMenuObjMainMenu2::initialize() {
     s_contentsCount = m_contentsIds.size();
     unsigned int main = acc.searchChild("LAY_main");
 #line 276
-    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
@@ -126,7 +126,7 @@ void GfMenuObjMainMenu2::initialize() {
     unsigned int contents = acc.searchChild("LAY_contents");
     ContentsListener* contentsListener =
 #line 282
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ContentsListener(this);
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ContentsListener(this);
     contentsListener->addRef();
     ui::UIEventManager::get()->registObjectListener(contents, contentsListener);
     if (contentsListener != nullptr) {
@@ -134,7 +134,7 @@ void GfMenuObjMainMenu2::initialize() {
     }
     unsigned int index = acc.searchChild("LAY_index");
 #line 286
-    IndexListener* indexListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) IndexListener(this);
+    IndexListener* indexListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) IndexListener(this);
     indexListener->addRef();
     ui::UIEventManager::get()->registObjectListener(index, indexListener);
     if (indexListener != nullptr) {
@@ -142,7 +142,7 @@ void GfMenuObjMainMenu2::initialize() {
     }
     unsigned int close = acc.searchChild("LAY_close");
 #line 291
-    CloseListener* closeListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) CloseListener(this);
+    CloseListener* closeListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) CloseListener(this);
     closeListener->addRef();
     ui::UIEventManager::get()->registObjectListener(close, closeListener);
     if (closeListener != nullptr) {
@@ -151,7 +151,7 @@ void GfMenuObjMainMenu2::initialize() {
     unsigned int chrChange = acc.searchChild("LAY_chr_change");
     ChrChangeListener* chrListener =
 #line 299
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ChrChangeListener(this);
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ChrChangeListener(this);
     chrListener->addRef();
     ui::UIEventManager::get()->registObjectListener(chrChange, chrListener);
     if (chrListener != nullptr) {

@@ -27,7 +27,7 @@ UICtrlRevolveSelect* UICtrlRevolveSelect::create(unsigned int handle, const Revo
         return nullptr;
     }
 #line 52
-    UICtrlRevolveSelect* ctrl = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UICtrlRevolveSelect(handle);
+    UICtrlRevolveSelect* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlRevolveSelect(handle);
     if (ctrl == nullptr) {
         return nullptr;
     }

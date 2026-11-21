@@ -143,7 +143,7 @@ void GfFieldTime::gevReloadBdat(RELOAD_BDAT type, unsigned int id) {}
 
 void GfFieldTime::build(const GfSetupParam& param) {
 #line 108
-    GfFieldTime* time = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldTime();
+    GfFieldTime* time = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldTime();
     time->clear();
     time->m_initialized = true;
 }

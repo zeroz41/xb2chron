@@ -89,9 +89,9 @@ void GfFieldSound::initialize(const GfSetupParam& param) {
         m_eventCategoryHandle = sound->createCategoryHandle();
     }
 #line 154
-    m_bgm = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldBgm;
+    m_bgm = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldBgm;
 #line 157
-    m_mapSe = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldMapSe;
+    m_mapSe = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldMapSe;
     createCommonSound(param.m_dlcCameraParam);
     m_isInitialized = true;
 }
@@ -100,7 +100,7 @@ GfFieldSound::~GfFieldSound() {}
 
 void GfFieldSound::build(const GfSetupParam& param) {
 #line 124
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldSound(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldSound(param);
 }
 
 void GfFieldSound::destroy() {

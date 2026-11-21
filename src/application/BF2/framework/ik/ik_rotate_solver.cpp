@@ -13,7 +13,7 @@ namespace fw {
 RotateIkSolver* RotateIkSolver::create(const char* boneName, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                        anm::Pose& pose) {
 #line 31
-    RotateIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) RotateIkSolver();
+    RotateIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) RotateIkSolver();
     solver->addRef();
     if (!solver->setup(boneName, frame, pose)) {
         if (solver != nullptr) {
@@ -42,7 +42,7 @@ RotateIkSolver::~RotateIkSolver() {}
 RotateLocalIkSolver* RotateLocalIkSolver::create(const char* boneName, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                                  anm::Pose& pose) {
 #line 112
-    RotateLocalIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) RotateLocalIkSolver();
+    RotateLocalIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) RotateLocalIkSolver();
     solver->addRef();
     if (!solver->setup(boneName, frame, pose)) {
         if (solver != nullptr) {

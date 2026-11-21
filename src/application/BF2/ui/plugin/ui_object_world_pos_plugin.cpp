@@ -16,7 +16,7 @@ UIObjectWorldPosPlugin::~UIObjectWorldPosPlugin() {
 
 UIObjectWorldPosPlugin* UIObjectWorldPosPlugin::create(unsigned int handle) {
 #line 44
-    UIObjectWorldPosPlugin* plugin = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UIObjectWorldPosPlugin();
+    UIObjectWorldPosPlugin* plugin = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectWorldPosPlugin();
     plugin->addRef();
     if (UIObjectPluginUtil::attachPlugin(handle, plugin)) {
         layer::LayerAccObjBase acc(UIUtil::getObject(handle)->m_layer);

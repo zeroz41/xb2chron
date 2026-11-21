@@ -23,7 +23,7 @@ void GfMenuObjZoneTelop::initialize() {
     unsigned int child = acc.searchChild("LAY_main");
     if (ui::UIObjectAcc(child).m_object != nullptr) {
 #line 70
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(child, listener);
         if (listener != nullptr) {

@@ -9,7 +9,7 @@ namespace fw {
 TwoJointIkSolver* TwoJointIkSolver::create(const Description& desc, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                            anm::Pose& pose) {
 #line 30
-    TwoJointIkSolver* solver = new (Allocator::getProcAllocator(), 16, __FILE__, __LINE__) TwoJointIkSolver();
+    TwoJointIkSolver* solver = new (Allocator::getProcAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) TwoJointIkSolver();
     if (!solver->setupLimit(desc, frame, pose)) {
         if (solver != nullptr) {
             solver->release();

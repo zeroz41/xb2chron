@@ -130,7 +130,7 @@ GfMenuGfObjAdapter* GfMenuGfObjAdapter::create(unsigned int handle, unsigned int
     }
     bool managerFlag = !(type == 2 || type == 3);
 #line 266
-    GfMenuGfObjAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuGfObjAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuGfObjAdapter(plugin, managerFlag, changed);
     if (adapter == nullptr) {
         return nullptr;
@@ -742,7 +742,7 @@ GfMenuGfObjAdapter* GfMenuGfObjAdapter::createFromPartyDriver(unsigned int handl
                                                               unsigned char driver, bool changed) {
     PartyDriverConverter* converter =
 #line 294
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartyDriverConverter(driver);
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PartyDriverConverter(driver);
     GfMenuGfObjAdapter* adapter = create(handle, type, converter->getGfObjHandle(), changed);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
@@ -755,7 +755,7 @@ GfMenuGfObjAdapter* GfMenuGfObjAdapter::createFromPartyBlade(unsigned int handle
                                                              bool flag) {
     PartyBladeConverter* converter =
 #line 301
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PartyBladeConverter(driver, blade, flag);
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PartyBladeConverter(driver, blade, flag);
     GfMenuGfObjAdapter* adapter = create(handle, type, converter->getGfObjHandle(), changed);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
@@ -767,7 +767,7 @@ GfMenuGfObjAdapter* GfMenuGfObjAdapter::createFromTargetEnemy(unsigned int handl
                                                               bool changed) {
     TargetEnemyConverter* converter =
 #line 308
-        new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TargetEnemyConverter();
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TargetEnemyConverter();
     GfMenuGfObjAdapter* adapter = create(handle, type, converter->getGfObjHandle(), changed);
     if (adapter != nullptr) {
         adapter->m_converter = converter;

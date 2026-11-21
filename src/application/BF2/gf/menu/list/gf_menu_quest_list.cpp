@@ -15,7 +15,7 @@ GfMenuQuestList::~GfMenuQuestList() {
 
 GfMenuQuestList* GfMenuQuestList::create() {
 #line 41
-    GfMenuQuestList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuQuestList;
+    GfMenuQuestList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuQuestList;
     list->addRef();
     return list;
 }

@@ -80,7 +80,7 @@ GfMenuMercenariesAdapter* GfMenuMercenariesAdapter::create(unsigned int handle, 
         return nullptr;
     }
 #line 150
-    GfMenuMercenariesAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuMercenariesAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuMercenariesAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_teamId = teamId;
@@ -434,14 +434,14 @@ GfMenuMercenariesAdapter* GfMenuMercenariesAdapter::createFromCoverter(unsigned 
 GfMenuMercenariesAdapter* GfMenuMercenariesAdapter::createFromReferenceTeam(unsigned int handle, unsigned int type,
                                                                             bool changed) {
 #line 178
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceTeamConverter();
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceTeamConverter();
     return createFromCoverter(handle, type, converter, changed);
 }
 
 GfMenuMercenariesAdapter* GfMenuMercenariesAdapter::createFromReferenceBlade(unsigned int handle, unsigned int type,
                                                                              unsigned int index, bool changed) {
 #line 232
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceBladeConverter(index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceBladeConverter(index);
     return createFromCoverter(handle, type, converter, changed);
 }
 

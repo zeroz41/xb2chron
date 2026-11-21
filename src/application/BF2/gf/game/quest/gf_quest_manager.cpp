@@ -41,9 +41,9 @@ inline void GfQuestManager::initialize(const GfSetupParam& param) {
     s_pThis = this;
     s_bdat = GfBdatQuest::get();
 #line 317
-    s_event = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfQuestEvent;
+    s_event = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfQuestEvent;
 #line 321
-    s_target = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfQuestTarget;
+    s_target = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfQuestTarget;
     GfQuestUtil::clearOrderParentQuest();
     m_requestRefreshQuestTaskState = false;
     m_requestOrderAchievementQuest = false;
@@ -61,7 +61,7 @@ GfQuestManager::~GfQuestManager() {
 
 void GfQuestManager::build(const GfSetupParam& param) {
 #line 101
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfQuestManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfQuestManager(param);
 }
 
 void GfQuestManager::destroy() {
@@ -177,7 +177,7 @@ void GfQuestManager::eventCompleteChildQuest(QuestID id) {
         GfQuestManager* self = s_pThis;
         if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1854
-            QuestParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) QuestCompleteChildParam(id);
+            QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestCompleteChildParam(id);
             self->m_eventParams.push_back(param);
         }
     }
@@ -379,7 +379,7 @@ void GfQuestManager::eventOrderQuest(QuestID id) {
         GfQuestManager* self = s_pThis;
         if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1800
-            QuestParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) QuestOrderParam(id);
+            QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestOrderParam(id);
             self->m_eventParams.push_back(param);
         }
     }
@@ -493,7 +493,7 @@ void GfQuestManager::eventCompleteQuest(QuestID id, QSTATE state) {
         GfQuestManager* self = s_pThis;
         if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1810
-            QuestParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) QuestCompleteParam(id, state);
+            QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestCompleteParam(id, state);
             self->m_eventParams.push_back(param);
         }
     }
@@ -505,7 +505,7 @@ void GfQuestManager::eventChangeQuestState(QuestID id, QSTATE before, QSTATE aft
         if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1833
             QuestParam* param =
-                new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) QuestStateParam(id, before, after);
+                new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestStateParam(id, before, after);
             self->m_eventParams.push_back(param);
         }
     }
@@ -515,7 +515,7 @@ void GfQuestManager::eventChangeTaskState(const QuestTaskParam& task) {
     GfQuestManager* self = s_pThis;
     if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1843
-        QuestParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+        QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             QuestTaskParam(task.m_questId, task.m_task, task.m_state);
         self->m_eventParams.push_back(param);
     }
@@ -526,7 +526,7 @@ void GfQuestManager::eventChangeCurrentQuest(QuestID before, QuestID after) {
         GfQuestManager* self = s_pThis;
         if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1865
-            QuestParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) QuestChangeParam(before, after);
+            QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestChangeParam(before, after);
             self->m_eventParams.push_back(param);
         }
     }
@@ -536,7 +536,7 @@ void GfQuestManager::eventAchievementCount(QuestID id) {
     GfQuestManager* self = s_pThis;
     if (static_cast<int>(self->m_eventParams.size()) < 256) {
 #line 1873
-        QuestParam* param = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) QuestOrderParam(id);
+        QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestOrderParam(id);
         self->m_eventParams.push_back(param);
     }
 }

@@ -59,7 +59,7 @@ void GfMenuObjBladeBook::initialize() {
     mm::mtl::FixStr<32> name;
     {
 #line 266
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
         if (listener != nullptr) {
@@ -79,7 +79,7 @@ void GfMenuObjBladeBook::initialize() {
         ui::UIObjectAcc select(acc.m_handle, "LAY_select");
         {
 #line 293
-            ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+            ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(select.m_handle, listener);
             if (listener != nullptr) {
@@ -151,7 +151,7 @@ void GfMenuObjBladeBook::initialize() {
         GfMenuCharDataAdapter::createFromReferenceBlade(preview.searchChild("TXT_preview_ilust_name"), 0x57, 0, false);
         {
 #line 406
-            PreviewListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) PreviewListener(this);
+            PreviewListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) PreviewListener(this);
             listener->addRef();
             ui::UIEventManager::get()->registObjectListener(preview.m_handle, listener);
             if (listener != nullptr) {

@@ -57,7 +57,7 @@ GfMenuWorldMapAdapter* GfMenuWorldMapAdapter::create(unsigned int handle, unsign
         return nullptr;
     }
 #line 225
-    GfMenuWorldMapAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuWorldMapAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuWorldMapAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_mapId = mapId;
@@ -122,7 +122,7 @@ GfMenuWorldMapAdapter* GfMenuWorldMapAdapter::createFromList(unsigned int handle
         return nullptr;
     }
 #line 257
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index, onPage);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index, onPage);
     return createFromCoverter(handle, type, converter, changed);
 }
 
@@ -133,7 +133,7 @@ GfMenuWorldMapAdapter* GfMenuWorldMapAdapter::createFromListWork(unsigned int ha
         return nullptr;
     }
 #line 266
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         ListWorkConverter(list, index, onPage);
     return createFromCoverter(handle, type, converter, changed);
 }
@@ -144,7 +144,7 @@ GfMenuWorldMapAdapter* GfMenuWorldMapAdapter::createFromReference(unsigned int h
         return nullptr;
     }
 #line 276
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ReferenceConverter();
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter();
     return createFromCoverter(handle, type, converter, changed);
 }
 

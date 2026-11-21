@@ -42,7 +42,7 @@ GfGameEnv::~GfGameEnv() {}
 
 void GfLayerPause::build(const GfSetupParam& param) {
 #line 116
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfLayerPause();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfLayerPause();
 }
 
 void GfLayerPause::destroy() {
@@ -189,7 +189,7 @@ void GfGameSpeed::initialize(const GfSetupParam& param) {
 
 void GfGameSpeed::build(const GfSetupParam& param) {
 #line 355
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameSpeed(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameSpeed(param);
     setGlobalSpeed(param.m_gameSpeed);
 }
 
@@ -381,7 +381,7 @@ void GfGameEnv::clear() {
 
 void GfGameEnv::build(const GfSetupParam& param) {
 #line 732
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameEnv();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameEnv();
     clear();
 }
 
@@ -698,7 +698,7 @@ bool GfGameAoc::isExistGameAoc(GAMEAOC id) const {
 
 void GfGameAoc::build(const GfSetupParam& param) {
 #line 1258
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameAoc();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameAoc();
 }
 
 void GfGameAoc::destroy() {

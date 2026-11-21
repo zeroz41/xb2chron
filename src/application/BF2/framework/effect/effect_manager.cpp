@@ -40,7 +40,7 @@ namespace fw {
 EffectCasterSend* EffectCasterSend::create(EffectCasterBase* caster, mm::mtl::IAllocator* allocator,
                                            unsigned int count) {
 #line 196 "D:/Monolithsoft/BF2/prog/application/BF2\\framework/effect/effect_caster_impl.h"
-    EffectCasterSend* send = new (allocator, 16, __FILE__, __LINE__) EffectCasterSend(allocator);
+    EffectCasterSend* send = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) EffectCasterSend(allocator);
 #line 32 "D:/Monolithsoft/BF2/prog/application/BF2/framework/effect/effect_manager.cpp"
     if (send) {
         send->m_caster = caster;
@@ -1136,7 +1136,7 @@ void EffectManager::apply(ml::IDrDrawWorkInfo const* info) {
             ResourceEntry& entry = *m_kizunaLinkResources.at(i);
             if (entry.m_resource != nullptr && entry.m_resource->getAssetSize() != 0) {
 #line 2704
-                grlib::CGLibTextureBuffer* buffer = new (Framework::getAllocator(), 16, __FILE__, __LINE__) grlib::CGLibTextureBuffer();
+                grlib::CGLibTextureBuffer* buffer = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) grlib::CGLibTextureBuffer();
                 grlib::CGLibTexSwizzle swizzle;
                 swizzle.r = 1;
                 swizzle.g = 1;

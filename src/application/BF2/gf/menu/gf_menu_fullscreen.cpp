@@ -56,7 +56,7 @@ GfMenuFullScreen::~GfMenuFullScreen() {}
 
 void GfMenuFullScreen::build(const GfSetupParam& param) {
 #line 89
-    GfMenuFullScreen* screen = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuFullScreen(param);
+    GfMenuFullScreen* screen = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuFullScreen(param);
     screen->initialize(param);
     screen->resetLayer(0);
     screen->resetLayer(1);

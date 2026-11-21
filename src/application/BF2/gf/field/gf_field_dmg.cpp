@@ -131,7 +131,7 @@ void GfFieldDmgManager::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
 
 void GfFieldDmgManager::build(const GfSetupParam& param) {
 #line 275
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfFieldDmgManager(&param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldDmgManager(&param);
 }
 
 void GfFieldDmgManager::destroy() {

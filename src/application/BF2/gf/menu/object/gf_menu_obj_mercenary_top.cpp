@@ -160,7 +160,7 @@ void GfMenuObjMercenaryTop::initialize() {
         ui::UIObjectAcc zoneAcc(main.m_handle, "LAY_zone");
         mm::mtl::FixStr<32> name;
 #line 208
-        ZoneListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ZoneListener(this);
+        ZoneListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ZoneListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(zoneAcc.m_handle, listener);
         if (listener != nullptr) {
@@ -322,7 +322,7 @@ void GfMenuObjMercenaryTop::initialize() {
         GfMenuObjUtil::createVScrollBarPlugin(mis.searchChild("IMG_mis_sel_scroll_bar"), m_missionList,
                                               "IMG_mis_sel_scroll_base", true);
 #line 480
-        MissionListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MissionListener(this);
+        MissionListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MissionListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(mis.m_handle, listener);
         if (listener != nullptr) {
@@ -350,7 +350,7 @@ void GfMenuObjMercenaryTop::initialize() {
     sendOpenOrMain(main.searchChild(target), 0);
     GfMenuObject::disableFSInput();
 #line 520
-    MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();
     ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
     if (listener != nullptr) {

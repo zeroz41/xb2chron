@@ -38,7 +38,7 @@ inline bool hasSuffix(const char* str, const char* sub) {
 
 EffectResData* EffectResData::createEffectResData(const SetupInfo& info) {
 #line 63
-    EffectResData* data = new (info.m_allocator, 16, __FILE__, __LINE__) EffectResData(info.m_allocator);
+    EffectResData* data = new (info.m_allocator, 16, MM_NEW_FILE, MM_NEW_LINE) EffectResData(info.m_allocator);
     if (data != nullptr) {
         data->init(info);
         data->addRef();

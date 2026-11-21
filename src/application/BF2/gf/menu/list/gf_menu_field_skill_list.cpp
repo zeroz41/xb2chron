@@ -14,7 +14,7 @@ GfMenuFieldSkillList::~GfMenuFieldSkillList() {
 
 GfMenuFieldSkillList* GfMenuFieldSkillList::create() {
 #line 41
-    GfMenuFieldSkillList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuFieldSkillList;
+    GfMenuFieldSkillList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuFieldSkillList;
     list->addRef();
     return list;
 }

@@ -39,7 +39,7 @@ GfMenuObjStaffroll::~GfMenuObjStaffroll() {
 void GfMenuObjStaffroll::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
 #line 110
-    MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();
     ui::UIEventManager::get()->registObjectListener(acc.m_handle, listener);
     if (listener != nullptr) {

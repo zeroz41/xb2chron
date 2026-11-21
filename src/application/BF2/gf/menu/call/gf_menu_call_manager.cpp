@@ -25,7 +25,7 @@ bool GfMenuCallManager::canCall(unsigned int id) const {
 
 void GfMenuCallManager::build(const GfSetupParam& param) {
 #line 75
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfMenuCallManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuCallManager(param);
 }
 
 void GfMenuCallManager::destroy() {

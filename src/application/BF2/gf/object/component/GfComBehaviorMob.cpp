@@ -429,7 +429,7 @@ void GfComBehaviorMob::Listener::onWkStandbyLogout() {
 
 Plugin* EyeBlinkPlugin::create() {
 #line 26 "D:/Monolithsoft/BF2/prog/application/BF2\\gf/object/component/behavior/plugin/gf_eye_blink_plugin.h"
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) EyeBlinkPlugin;
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EyeBlinkPlugin;
 }
 
 namespace npc {

@@ -32,7 +32,7 @@ ChainAttackCameraEntity::~ChainAttackCameraEntity() {}
 
 mm::mtl::IntrusivePtr<ChainAttackCameraEntity> ChainAttackCameraEntity::create() {
 #line 58 "D:/Monolithsoft/BF2/prog/application/BF2/gf/camera/chain_attack/gf_camera_chain_attack.cpp"
-    return new (fw::Framework::getAllocator(), 16, __FILE__, __LINE__) ChainAttackCameraEntity();
+    return new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) ChainAttackCameraEntity();
 }
 
 void ChainAttackCameraEntity::onActivate() {}

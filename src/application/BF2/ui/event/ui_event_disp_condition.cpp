@@ -14,7 +14,7 @@ UIEventDispCondition* UIEventDispCondition::create(unsigned int userValue0, unsi
         return nullptr;
     }
 #line 43
-    return new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__)
+    return new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
         UIEventDispCondition(userValue0, userValue1, plugin);
 }
 

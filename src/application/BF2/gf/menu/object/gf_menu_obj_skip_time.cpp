@@ -36,7 +36,7 @@ void GfMenuObjSkipTime::initialize() {
     ui::UIObjectAcc acc(m_handle);
     unsigned int main = acc.searchChild("LAY_main");
 #line 98
-    MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, listener);
     if (listener != nullptr) {
@@ -45,7 +45,7 @@ void GfMenuObjSkipTime::initialize() {
     GfMenuObject::attachExternalCall(0x6D, main);
     unsigned int time = acc.searchChild("LAY_skiptime_main");
 #line 104
-    TimeChangeListener* timeListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TimeChangeListener(this);
+    TimeChangeListener* timeListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TimeChangeListener(this);
     timeListener->addRef();
     ui::UIEventManager::get()->registObjectListener(time, timeListener);
     if (timeListener != nullptr) {

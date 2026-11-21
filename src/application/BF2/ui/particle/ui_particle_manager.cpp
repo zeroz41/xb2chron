@@ -34,7 +34,7 @@ int UIParticleManager::create(const UIParticleData& data) {
         return -1;
     }
 #line 78
-    EmitterNode* node = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) EmitterNode();
+    EmitterNode* node = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) EmitterNode();
     node->m_handle = m_nextHandle;
     node->m_emitter = emitter;
     node->m_weight = 1.0f;

@@ -20,11 +20,11 @@ ColiObject* ColiObject::createColiGrand(const void* resource) {
     idcoli::IDColiAccMan accMan;
     idcoli::IDColiObj* coliObj = accMan.createColiGrand(resource);
 #line 44
-    ColiObject* object = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) ColiObject();
+    ColiObject* object = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) ColiObject();
     object->addRef();
     object->setColiObject(coliObj);
 #line 54
-    ColiShapeGrand* shape = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) ColiShapeGrand;
+    ColiShapeGrand* shape = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) ColiShapeGrand;
     shape->m_kind = 4;
     shape->m_resource = resource;
     object->m_shape.reset(shape);
@@ -39,7 +39,7 @@ ColiObject* ColiObject::createColiCharacter(ColiCharacterInfo const& info,
     idcoli::IDColiAccMan accMan;
     idcoli::IDColiObj* coliObj = accMan.createColiCharacter();
 #line 71
-    ColiObject* object = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) ColiObject();
+    ColiObject* object = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) ColiObject();
     object->addRef();
     object->setColiObject(coliObj);
     object->setHitMaterialFlag(~5u);
@@ -65,7 +65,7 @@ ColiObject* ColiObject::createColiPhantom(ColiPhantomInfo const& info,
     idcoli::IDColiAccMan accMan;
     idcoli::IDColiObj* coliObj = accMan.createColiPhantom();
 #line 100
-    ColiObject* object = new (FrameworkMemory::getAllocator(5), 16, __FILE__, __LINE__) ColiObject();
+    ColiObject* object = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) ColiObject();
     object->addRef();
     object->setColiObject(coliObj);
     mm::mtl::PtrSingleton<ColiManager>::get()->registObject(object);

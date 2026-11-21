@@ -1405,7 +1405,7 @@ void GfBdatChrBl::destroyFP() {
 
 void GfBdatChrBl::createFP() {
 #line 135
-    m_fpChrBl = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_Bl));
+    m_fpChrBl = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_Bl));
 }
 
 void GfBdatChrBl::bdatRefresh() {

@@ -208,7 +208,7 @@ void GfAutoTalkList::dispose() {
 
 void GfAutoTalkManager::build(const GfSetupParam& param) {
 #line 483 GF_AUTO_TALK_PATH
-    GfAutoTalkManager* self = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfAutoTalkManager(param);
+    GfAutoTalkManager* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAutoTalkManager(param);
     self->create();
 }
 
@@ -265,7 +265,7 @@ bool GfAutoTalkManager::createAutoTalkList(int id) {
         return false;
     }
 #line 597 GF_AUTO_TALK_PATH
-    GfAutoTalkList* list = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfAutoTalkList(&info);
+    GfAutoTalkList* list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAutoTalkList(&info);
     m_lists.push_back(list);
     return true;
 }

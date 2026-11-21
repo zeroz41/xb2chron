@@ -79,7 +79,7 @@ UIInputPad::~UIInputPad() {}
 UIInputPad* UIInputPad::create(unsigned int id, unsigned int handle, const PadSetup& setup,
                                mm::mtl::IAllocator* allocator) {
 #line 114
-    return new (allocator, 16, __FILE__, __LINE__) UIInputPad(id, handle, setup);
+    return new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UIInputPad(id, handle, setup);
 }
 
 void UIInputPad::setLineSelectionMax(unsigned int max) {

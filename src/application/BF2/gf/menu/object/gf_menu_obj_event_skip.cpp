@@ -21,7 +21,7 @@ void GfMenuObjEventSkip::initialize() {
     unsigned int child = acc.searchChild("LAY_main");
     if (ui::UIObjectAcc(child).m_object != nullptr) {
 #line 72
-        ListListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListListener(this);
+        ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(child, listener);
         if (listener != nullptr) {

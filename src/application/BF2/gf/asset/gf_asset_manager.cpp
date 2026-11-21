@@ -23,7 +23,7 @@ GfAssetManager::GfAssetManager(const GfSetupParam& param) : m_serial(0), m_slotM
 
 void GfAssetManager::initialize(const GfSetupParam& param) {
 #line 101
-    m_slotMapping = new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfSlotMapping();
+    m_slotMapping = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfSlotMapping();
     param.m_view->attachWorkEvent(this, false);
     unsigned long size = mtl::MemManager::maxAllocSize(getAllocator(ALLOCATOR(3))->getMemHandle()) & ~0x1FFFUL;
     m_slotMapping->setup(param, getAllocator(ALLOCATOR(3)), size);
@@ -33,7 +33,7 @@ void GfAssetManager::initialize(const GfSetupParam& param) {
 
 void GfAssetManager::build(const GfSetupParam& param) {
 #line 69
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfAssetManager(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAssetManager(param);
 }
 
 void GfAssetManager::destroy() {

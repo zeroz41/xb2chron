@@ -16,7 +16,7 @@ UISelectObjList::~UISelectObjList() {
 
 UISelectObjList* UISelectObjList::create(const CreateParam& param) {
 #line 38
-    UISelectObjList* list = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) UISelectObjList();
+    UISelectObjList* list = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UISelectObjList();
     UIListInfoBase::SetupParam setup;
     setup.m_pageRowSize = 0x20;
     list->setup(param.m_allocator, setup);

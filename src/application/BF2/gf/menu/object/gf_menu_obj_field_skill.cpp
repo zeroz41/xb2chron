@@ -148,7 +148,7 @@ void GfMenuObjFieldSkill::initialize() {
         GfMenuObject::attachExternalCall(0x35, main.m_handle);
         GfMenuObject::attachExternalCall(0x36, main.m_handle);
 #line 125
-        MainListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(main.m_handle, listener);
         if (listener != nullptr) {
@@ -160,7 +160,7 @@ void GfMenuObjFieldSkill::initialize() {
         mm::mtl::FixStr<32> name;
         GfMenuObject::attachExternalCall(0x37, request.m_handle);
 #line 138
-        TotalListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) TotalListener(this);
+        TotalListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TotalListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(request.m_handle, listener);
         if (listener != nullptr) {
@@ -203,7 +203,7 @@ void GfMenuObjFieldSkill::initialize() {
         GfMenuCharDataAdapter::createFromReferenceBlade(blade.searchChild("IMG_blade_shadow"), 0x36, 5, false);
         GfMenuCharDataAdapter::createFromReferenceBlade(blade.searchChild("IMG_blade"), 0x36, 5, false);
 #line 203
-        BladeListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BladeListener(this);
+        BladeListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(blade.m_handle, listener);
         if (listener != nullptr) {
@@ -213,7 +213,7 @@ void GfMenuObjFieldSkill::initialize() {
     {
         ui::UIObjectAcc base(acc.m_handle, "LAY_base");
 #line 213
-        BaseListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) BaseListener(this);
+        BaseListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BaseListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(base.m_handle, listener);
         if (listener != nullptr) {
@@ -226,7 +226,7 @@ void GfMenuObjFieldSkill::initialize() {
         GfMenuFieldSkillAdapter::createFromReference(info.searchChild("TXT_blade_info_skill_name"), 0, m_skillRef);
         GfMenuFieldSkillAdapter::createFromReference(info.searchChild("TXT_blade_info_skill_lv_num"), 1, m_skillRef);
 #line 232
-        SkillInfoListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) SkillInfoListener(this);
+        SkillInfoListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SkillInfoListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(info.m_handle, listener);
         if (listener != nullptr) {
@@ -240,7 +240,7 @@ void GfMenuObjFieldSkill::initialize() {
         GfMenuObjUtil::createDockPlugin(acc.searchChild("TXT_result_success_eff_text"),
                                         acc.searchChild("TXT_result_success_eff_name"), 1, mm::Pnt<short>(8, 0), 0);
 #line 250
-        ResultListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ResultListener(this);
+        ResultListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ResultListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(result.m_handle, listener);
         if (listener != nullptr) {
@@ -251,7 +251,7 @@ void GfMenuObjFieldSkill::initialize() {
         ui::UIObjectAcc input(acc.m_handle, "LAY_input");
         GfMenuObject::attachExternalCall(0x32, input.m_handle);
 #line 262
-        InputListener* listener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) InputListener(this);
+        InputListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) InputListener(this);
         listener->addRef();
         ui::UIEventManager::get()->registObjectListener(input.m_handle, listener);
         if (listener != nullptr) {

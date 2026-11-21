@@ -10,7 +10,7 @@ GfGameFlag::~GfGameFlag() {}
 
 void GfGameFlag::build(const GfSetupParam& param) {
 #line 58
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfGameFlag(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameFlag(param);
 }
 
 void GfGameFlag::destroy() {

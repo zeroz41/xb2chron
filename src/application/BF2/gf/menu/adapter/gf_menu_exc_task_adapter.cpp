@@ -42,7 +42,7 @@ GfMenuExcTaskAdapter* GfMenuExcTaskAdapter::create(unsigned int handle, unsigned
         return nullptr;
     }
 #line 113
-    GfMenuExcTaskAdapter* adapter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8)
+    GfMenuExcTaskAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuExcTaskAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_taskId = taskId;
@@ -75,7 +75,7 @@ GfMenuExcTaskAdapter* GfMenuExcTaskAdapter::createFromCoverter(unsigned int hand
 GfMenuExcTaskAdapter* GfMenuExcTaskAdapter::createFromList(unsigned int handle, unsigned int type,
                                                            GfMenuIDList* list, int index, bool changed) {
 #line 144
-    IConverter* converter = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ListConverter(list, index);
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     return createFromCoverter(handle, type, converter, changed);
 }
 

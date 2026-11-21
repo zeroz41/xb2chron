@@ -86,7 +86,7 @@ void GfMenuObjBlWeapon2::initialize() {
     ui::UIObjectAcc acc(m_handle);
     unsigned int main = acc.searchChild("LAY_main");
 #line 173
-    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) MainListener(this);
+    MainListener* mainListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     mainListener->addRef();
     ui::UIEventManager::get()->registObjectListener(main, mainListener);
     if (mainListener != nullptr) {
@@ -95,7 +95,7 @@ void GfMenuObjBlWeapon2::initialize() {
     GfMenuObject::attachExternalCall(0x68, main);
     unsigned int chips = acc.searchChild("LAY_chips");
 #line 178
-    ItemSelectListener* itemListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ItemSelectListener(this);
+    ItemSelectListener* itemListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ItemSelectListener(this);
     itemListener->addRef();
     ui::UIEventManager::get()->registObjectListener(chips, itemListener);
     if (itemListener != nullptr) {
@@ -103,7 +103,7 @@ void GfMenuObjBlWeapon2::initialize() {
     }
     unsigned int weapon = acc.searchChild("LAY_weapon");
 #line 182
-    WeaponListener* weaponListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) WeaponListener(this);
+    WeaponListener* weaponListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) WeaponListener(this);
     weaponListener->addRef();
     ui::UIEventManager::get()->registObjectListener(weapon, weaponListener);
     if (weaponListener != nullptr) {
@@ -111,7 +111,7 @@ void GfMenuObjBlWeapon2::initialize() {
     }
     unsigned int chrChange = acc.searchChild("LAY_chr_change");
 #line 186
-    ChrChangeListener* chrListener = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) ChrChangeListener(this);
+    ChrChangeListener* chrListener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ChrChangeListener(this);
     chrListener->addRef();
     ui::UIEventManager::get()->registObjectListener(chrChange, chrListener);
     if (chrListener != nullptr) {

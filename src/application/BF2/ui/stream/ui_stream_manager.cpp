@@ -26,7 +26,7 @@ unsigned int UIStreamManager::regist(unsigned char* bdat) {
         }
     }
 #line 224
-    Contents* contents = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) Contents();
+    Contents* contents = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) Contents();
     if (contents == nullptr) {
         return 0;
     }
@@ -60,7 +60,7 @@ void UIStreamManager::start(unsigned int contents, unsigned int handle, unsigned
     }
     if (stream == nullptr) {
 #line 284
-        stream = new (UIUtil::getProgAllocator(), 16, __FILE__, __LINE__) Stream();
+        stream = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) Stream();
         if (stream == nullptr) {
             return;
         }
