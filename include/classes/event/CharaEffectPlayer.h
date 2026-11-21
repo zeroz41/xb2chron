@@ -20,11 +20,11 @@ public:
     // same one). No symbol names it: the names are not the original's
     struct RimBloomMessage : fw::Message {
 #ifdef XC2_SW2
-        // Switch 2's id is 0x1000058, its category 0x100 (playRimBloom, 0x71000D8780)
-        RimBloomMessage() : fw::Message(0x1000058, 0x100) {
+        static const unsigned int ID = 0x1000058, CATEGORY = 0x100;  // Switch 2's (playRimBloom, 0x71000D8780)
 #else
-        RimBloomMessage() : fw::Message(0x1000056, 0x80) {
+        static const unsigned int ID = 0x1000056, CATEGORY = 0x80;
 #endif
+        RimBloomMessage() : fw::Message(ID, CATEGORY) {
             m_flag = false;
             m_on = true;
         }

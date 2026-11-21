@@ -30,13 +30,14 @@
 #include "classes/gf/GfDataManager.h"
 #include "classes/gf/GfBdatBtl.h"
 #include "gf/SDataGame.h"
+#include "gf/MsgGameBtlArena.h"
 
 namespace gf {
 
 MapJumpForReturnBattle::MapJumpForReturnBattle() : m_mapjumpId(0xE1) {}
 
 bool GfGameArena::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    if (msg.m_id == 0x1000034) {
+    if (msg.m_id == MsgGameBtlArena::ID) {
         procMsgGameBtlArena(sender, static_cast<MsgGameBtlArena&>(msg));
         return true;
     }

@@ -12,6 +12,7 @@
 #include "anm/QsTransform.h"
 #include "mm/Math.h"
 #include "classes/gf/GfComSlot.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
@@ -133,8 +134,8 @@ bool GfComPropertyPc::recieveMessage(fw::MessageObject* sender, fw::Message& msg
         procMsgPcFieldNotifyChangePlayerID(sender, static_cast<MsgPcFieldNotifyChangePlayerID&>(msg));
         return true;
     }
-    if (msg.m_id == 0x1000003) {
-        procMsgActivateComponentDebugWindow(sender, reinterpret_cast<MsgDebugActivateComponentWindow&>(msg));
+    if (msg.m_id == MsgDebugActivateComponentWindow::ID) {
+        procMsgActivateComponentDebugWindow(sender, static_cast<MsgDebugActivateComponentWindow&>(msg));
         return true;
     }
     if (m_stateFlags & 1) {

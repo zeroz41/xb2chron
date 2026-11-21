@@ -555,7 +555,7 @@ void GfComBehaviorPc::procMsgObjectNotifyDead(fw::MessageObject* sender, MsgObje
                 global->m_controlCharacterDead = true;
                 break;
             case 3:
-                if (msg.m_cause && msg.m_cause->m_id == 0x1000035) {
+                if (msg.m_cause && msg.m_cause->m_id == MsgObjectDamage::ID) {
                     unsigned int maxHp = GfGameUtil::getMaxHp(handle, GfObjUtil::getObjType(handle),
                                                               GfObjUtil::getGameObjectID(handle));
                     if (static_cast<const MsgObjectDamage*>(msg.m_cause)->m_damage >= maxHp) {

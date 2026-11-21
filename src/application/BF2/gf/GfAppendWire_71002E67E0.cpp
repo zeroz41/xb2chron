@@ -42,11 +42,12 @@
 #include "classes/gf/GfReqManager.h"
 #include "gf/GfReqCommand.h"
 #include "gf/SDataBlade.h"
+#include "gf/MsgGameBtlArena.h"
 
 namespace gf {
 
 bool GfArenaBattle::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    if (msg.m_id == 0x1000034) {
+    if (msg.m_id == MsgGameBtlArena::ID) {
         procMsgGameBtlArena(sender, static_cast<MsgGameBtlArena&>(msg));
         return true;
     }

@@ -55,17 +55,6 @@ public:
         m_chara = nullptr;
         m_model = nullptr;
     }
-    // the message playFoot sends to the object's GfComEffectCaster (id 0x100005b; the name is not the original's)
-    struct FootMessage : fw::Message {
-#ifdef XC2_SW2
-        // Switch 2's id is 0x100005e, its category 0x100 (playFoot, 0x71000E79F0)
-        FootMessage(int side) : fw::Message(0x100005e, 0x100), m_side(side), pad_c(0) {}
-#else
-        FootMessage(int side) : fw::Message(0x100005b, 0x80), m_side(side), pad_c(0) {}
-#endif
-        int m_side;  // 0 when playFoot's foot is set, else 1
-        int pad_c;  // 0xc: 0
-    };
     // play: bit 0 = play's action flag, bit 1 = its weapon flag, bit 2 = weapon state set (stop resets it), bit 3 =
     // the name holds wp050101_l/_r (or wp730011 in Ira) (the field names here are not the original's)
     unsigned int m_flags;  // 0x8

@@ -49,6 +49,9 @@
 #include "ml/ScnObjAccEtcParams.h"
 #include "classes/fw/AnimationManager.h"
 #include <string.h>
+#include "gf/MsgDebugActivateComponentWindow.h"
+#include "gf/MsgUnk_100003A.h"
+#include "gf/MsgObjectNotifyDead.h"
 
 namespace gf {
 namespace {
@@ -163,9 +166,9 @@ void GfComModel::cleanup() {
 
 bool GfComModel::recieveMessage(fw::MessageObject*, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x01000003:
-    case 0x0100003A:
-    case 0x0100003B:
+    case MsgDebugActivateComponentWindow::ID:
+    case MsgObjectNotifyDamage::ID:
+    case MsgObjectNotifyDead::ID:
         return true;
     }
     return false;

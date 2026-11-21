@@ -22,7 +22,7 @@ void GfComPropertyEvent::setMoveSpeed(float speed) {
 }
 
 bool GfComPropertyEvent::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    if (msg.m_id == 0x1000049) {
+    if (msg.m_id == MsgObjectGetVelocity::ID) {
         procMsgObjectGetVelocity(sender, static_cast<MsgObjectGetVelocity&>(msg));
         return true;
     }

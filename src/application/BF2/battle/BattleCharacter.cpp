@@ -58,6 +58,7 @@
 #include "gf/GfTargetProperty.h"
 #include "gf/EnviromentSensor.h"
 #include "classes/fw/PadManager.h"
+#include "gf/MsgFxForceCancel.h"
 
 namespace btl {
 
@@ -955,7 +956,7 @@ void BattleCharacter::ForceDeleteEffect() {
     if (caster != nullptr) {
         const gf::GfComProperty* prop = GetComPropertyConst();
         if (prop != nullptr) {
-            fw::Message msg(0x100004C, 0x80);
+            gf::MsgFxForceCancel msg;
             gf::GfObj* owner = static_cast<gf::GfObj*>(prop->m_owner);
             caster->recieveMessage(owner, msg);
         }
@@ -2012,7 +2013,7 @@ void BattleCharacter::NotifySufferDamage(const gf::MsgObjectNotifyDamage& msg) {
         pad_F08_1 = true;
     }
     const gf::MsgObjectDamage* damage = msg.m_damage;
-    if (damage->m_id != 0x1000035) {
+    if (damage->m_id != gf::MsgObjectDamage::ID) {
         return;
     }
     if (!m_isPlayer && !m_isBattle) {
@@ -2059,7 +2060,7 @@ void BattleCharacter::NotifyDead(const gf::MsgObjectNotifyDead& msg) {
                 global->m_controlCharacterDead = true;
                 break;
             case 3:
-                if (msg.m_cause && msg.m_cause->m_id == 0x1000035) {
+                if (msg.m_cause && msg.m_cause->m_id == gf::MsgObjectDamage::ID) {
                     if (const CharacterParameter* param = GetCharacterParameter(false)) {
                         unsigned int maxHp = param->GetMaxHP();
                         if (static_cast<const gf::MsgObjectDamage*>(msg.m_cause)->m_damage >= maxHp) {

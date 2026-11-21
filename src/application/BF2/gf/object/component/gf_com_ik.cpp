@@ -28,11 +28,12 @@
 #include "classes/gf/GfComProperty.h"
 #include "classes/gf/GfComTransform.h"
 #include "classes/gf/GfComSlot.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
 bool GfComIK::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    return msg.m_id == 0x1000003;
+    return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
 GfComIK::GfComIK() : m_footCount(0), m_pViewer(nullptr) {

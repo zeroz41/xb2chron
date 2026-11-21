@@ -19,10 +19,10 @@ namespace gf {
 
 bool GfComBehaviorWeapon::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000042:
+    case MsgObjectNotifyAsmCallback::ID:
         procMsgObjectNotifyAsmCallback(sender, static_cast<MsgObjectNotifyAsmCallback&>(msg));
         break;
-    case 0x1000043:
+    case MsgObjectForceWeaponMount::ID:
         procMsgObjectOnChangeWeapon(sender, static_cast<MsgObjectForceWeaponMount&>(msg));
         break;
     default:

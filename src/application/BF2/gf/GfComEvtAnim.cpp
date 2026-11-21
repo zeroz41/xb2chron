@@ -27,11 +27,12 @@
 #include "mm/Vec4.h"
 #include "anm/QsTransform.h"
 #include <string.h>
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
 bool GfComEvtAnim::recieveMessage(fw::MessageObject*, fw::Message& msg) {
-    return msg.m_id == 0x1000003;
+    return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
 void GfComEvtAnim::Asm::cleanup(unsigned int layer) {

@@ -78,19 +78,19 @@ inline void GfComBehaviorGmk::procMsgPcGetLookPoint(fw::MessageObject* sender, M
 
 bool GfComBehaviorGmk::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000008:
+    case MsgPcGetLookPoint::ID:
         procMsgPcGetLookPoint(sender, static_cast<MsgPcGetLookPoint&>(msg));
         return true;
-    case 0x100000C:
+    case MsgPcFieldGetAccessType::ID:
         procMsgPcFieldGetAccessType(sender, static_cast<MsgPcFieldGetAccessType&>(msg));
         return true;
-    case 0x100000D:
+    case MsgPcFieldNotifyAction::ID:
         procMsgPcFieldNotifyAction(sender, static_cast<MsgPcFieldNotifyAction&>(msg));
         return true;
-    case 0x100001E:
+    case MsgPcFieldNotifySkillEvent::ID:
         procMsgPcFieldNotifySkillEvent(sender, static_cast<MsgPcFieldNotifySkillEvent&>(msg));
         return true;
-    case 0x1000027:
+    case MsgPcGetElvLift::ID:
         procMsgPcGetElvLift(sender, static_cast<MsgPcGetElvLift&>(msg));
         return true;
     }

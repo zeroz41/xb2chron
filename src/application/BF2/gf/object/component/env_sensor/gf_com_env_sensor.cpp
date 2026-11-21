@@ -18,11 +18,12 @@
 #include "mm/Plane.h"
 #include "mm/mtl/Delegate.h"
 #include "mm/mtl/UniquePtr.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
 bool GfComEnvSensor::recieveMessage(fw::MessageObject*, fw::Message& msg) {
-    return msg.m_id == 0x1000003;
+    return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
 GfComEnvSensor::GfComEnvSensor() : m_rootBone(0xFFFF), m_pViewer(nullptr) {

@@ -18,6 +18,7 @@
 #include "fw/UpdateInfo.h"
 #include "mm/Vec3.h"
 #include "classes/gf/GfComSlot.h"
+#include "gf/MsgUnk_100000B.h"
 
 namespace gf {
 namespace pc {
@@ -153,7 +154,7 @@ bool StateBattleActionBase::recieveMessage(void* owner, fw::MessageObject*, fw::
         m_owner = nullptr;
         result = true;
         break;
-    case 0x100000B:
+    case MsgUnk_100000B::ID:
         m_owner = behavior;
         GetBattleCharacter()->SetExitBattle(true, false);
         m_owner = nullptr;

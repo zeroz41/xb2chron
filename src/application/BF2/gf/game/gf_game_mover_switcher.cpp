@@ -72,7 +72,7 @@ void GfGameMoverSwitcher::switchMover() {
 
 bool GfGameMoverSwitcher::recieveMessage(fw::MessageObject*, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000032:
+    case MsgUnk_1000032::ID:
         if (m_enable) {
             switchMover();
             if (static_cast<MsgUnk_1000032&>(msg).m_value == 1) {
@@ -84,7 +84,7 @@ bool GfGameMoverSwitcher::recieveMessage(fw::MessageObject*, fw::Message& msg) {
             }
         }
         return true;
-    case 0x1000033: {
+    case MsgUnk_1000033::ID: {
         MsgUnk_1000033& ira = static_cast<MsgUnk_1000033&>(msg);
         switchMoverForIra(ira.m_slot, static_cast<PTPOS>(ira.m_value0), static_cast<PTPOS>(ira.m_value1));
         return true;

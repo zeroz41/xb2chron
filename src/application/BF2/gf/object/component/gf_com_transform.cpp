@@ -6,11 +6,12 @@
 #include "fw/Message.h"
 
 #include <algorithm>
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
 bool GfComTransform::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    return msg.m_id == 0x1000003;
+    return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
 GfComTransform::GfComTransform() : m_pViewer(nullptr), m_listener(this) {}

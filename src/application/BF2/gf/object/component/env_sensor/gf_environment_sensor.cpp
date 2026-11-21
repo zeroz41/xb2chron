@@ -38,6 +38,7 @@
 #include "classes/fw/LookIkSolver.h"
 #include "classes/fw/LookAtIkSolver.h"
 #include "classes/fw/SpineIkSolver.h"
+#include "gf/MsgObjectGetVelocity.h"
 
 namespace gf {
 
@@ -169,7 +170,7 @@ void GfComBehaviorEvent::execTurnCmd(float rotY, float speed, float threshold, f
 }
 
 bool GfComBehaviorEvent::recieveMessage(fw::MessageObject*, fw::Message& msg) {
-    if (msg.m_id == 0x1000049) {
+    if (msg.m_id == MsgObjectGetVelocity::ID) {
         if (GfComPropertyEvent* property = m_owner->getComponent<GfComPropertyEvent>(gf::GFCOM_SLOT_PROPERTY)) {
             GfObj* owner = static_cast<GfObj*>(m_owner);
             property->recieveMessage(owner, msg);

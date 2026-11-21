@@ -390,7 +390,7 @@ void StateFieldOnWall::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) 
 
 bool StateFieldOnWall::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000013:
+    case MsgPcFieldWallJump::ID:
         procMsgPcFieldWallJump(static_cast<GfComBehaviorPc*>(owner), from, static_cast<MsgPcFieldWallJump&>(msg));
         return true;
     }
@@ -502,7 +502,7 @@ void StateFieldWallPrepareJump::update(GfComBehaviorPc* behavior, const fw::Upda
 
 bool StateFieldWallPrepareJump::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000010:
+    case MsgPcFieldNotifyWallJump::ID:
         procMsgPcFieldNotifyWallJump(static_cast<GfComBehaviorPc*>(owner), from,
                                      static_cast<MsgPcFieldNotifyWallJump&>(msg));
         return true;

@@ -62,6 +62,7 @@
 #include "classes/gmk/GmkNpc.h"
 #include "classes/gmk/GmkBlade.h"
 #include "classes/gmk/GmkBattleChallengePortal.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
@@ -129,7 +130,7 @@ gmk::AGmkBase* GfComBehaviorNpc::getBindedGmkInst() const {
 bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg) {
     bool result = false;
     switch (msg.m_id) {
-    case 0x1000003:
+    case MsgDebugActivateComponentWindow::ID:
         result = true;
         break;
     case MsgPcGetLookPoint::ID:

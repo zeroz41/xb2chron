@@ -163,13 +163,13 @@ void StateFieldIdle::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& inf
 bool StateFieldIdle::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x1000016:
+    case MsgPcFieldHighJump::ID:
         procMsgPcFieldHighJump(behavior, from, static_cast<MsgPcFieldHighJump&>(msg));
         return true;
-    case 0x1000024:
+    case MsgPcFieldTestEnableUniqueMotion::ID:
         procMsgPcFieldTestEnableUniqueMotion(behavior, from, static_cast<MsgPcFieldTestEnableUniqueMotion&>(msg));
         return true;
-    case 0x1000023:
+    case MsgPcFieldSetUniqueMotion::ID:
         procMsgPcFieldSetUniqueMotion(behavior, from, static_cast<MsgPcFieldSetUniqueMotion&>(msg));
         return true;
     }

@@ -45,6 +45,7 @@
 #include "classes/gmk/GmkRoutedMob.h"
 #include "classes/gf/EyeBlinkPlugin.h"
 #include "classes/gf/GfAllocator.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
@@ -68,10 +69,10 @@ mm::mtl::RTTI GfComBehaviorMob::m_rtti("GfComBehaviorMob", &GfComBehavior::m_rtt
 bool GfComBehaviorMob::recieveMessage(fw::MessageObject*, fw::Message& msg) {
     bool result = false;
     switch (msg.m_id) {
-    case 0x1000003:
+    case MsgDebugActivateComponentWindow::ID:
         result = true;
         break;
-    case 0x1000049:
+    case MsgObjectGetVelocity::ID:
         static_cast<MsgObjectGetVelocity&>(msg).m_velocity = pad_100;
         result = true;
         break;

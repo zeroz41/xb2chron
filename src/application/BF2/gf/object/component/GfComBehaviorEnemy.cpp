@@ -68,6 +68,7 @@
 #include "classes/gf/GfComPropertyEnemy.h"
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfComAsm.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
@@ -378,7 +379,7 @@ void GfBehaviorEnemyField::applyFieldMoveSpeed(MoveSpeed from, MoveSpeed to, GfC
 
 bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000003:
+    case MsgDebugActivateComponentWindow::ID:
         break;
     case MsgPcGetLookPoint::ID:
         if (fw::ReferenceFrame* frame = pad_138.get()) {

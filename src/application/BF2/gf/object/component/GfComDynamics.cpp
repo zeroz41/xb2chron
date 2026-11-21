@@ -19,12 +19,13 @@
 #include "classes/gf/GfComWind.h"
 #include "fw/Message.h"
 #include "classes/gf/GfComSlot.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
 
 namespace gf {
 
 // 1.0.0 handed this message to procMsgActivateComponentDebugWindow, whose body was empty
 bool GfComDynamics::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    return msg.m_id == 0x1000003;
+    return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
 GfComDynamics::GfComDynamics() : m_level(6), m_forceHighLevel(false), m_pViewer(nullptr) {

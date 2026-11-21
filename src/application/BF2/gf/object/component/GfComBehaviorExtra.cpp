@@ -9,15 +9,16 @@
 #include "fw/Message.h"
 #include "string.h"
 #include "classes/gf/GfComSlot.h"
+#include "gf/MsgUnk_1000022.h"
 
 namespace gf {
 
 bool GfComBehaviorExtra::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x1000042:
+    case MsgObjectNotifyAsmCallback::ID:
         procMsgObjectNotifyAsmCallback(sender, static_cast<MsgObjectNotifyAsmCallback&>(msg));
         break;
-    case 0x1000022:
+    case MsgUnk_1000022::ID:
         if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             asmCom->execCmd("C_schedule_00_00", AnimLayer(0));
         }

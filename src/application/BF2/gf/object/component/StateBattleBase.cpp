@@ -52,7 +52,7 @@ void StateBattleBase::AfterUpdate(btl::BattleCharacter*, GfComBehaviorEnemy*, co
 
 // an animation annotation the enemy's state machine reached goes to its battle character
 bool StateBattleActionBase::recieveMessage(void* owner, fw::MessageObject*, fw::Message& msg) {
-    if (msg.m_id != 0x1000042) {
+    if (msg.m_id != MsgObjectNotifyAsmCallback::ID) {
         return false;
     }
     m_owner = owner;

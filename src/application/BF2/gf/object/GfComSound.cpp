@@ -21,6 +21,8 @@
 #include "gf/GfEnvProperty.h"
 #include "fw/SoundResTrigger.h"
 #include "string.h"
+#include "gf/MsgDebugActivateComponentWindow.h"
+#include "gf/MsgUnk_100004B.h"
 
 namespace gf {
 
@@ -316,8 +318,8 @@ void GfComSound::callbackAnimImpl(const CallBackCache& cache) {
 
 bool GfComSound::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     bool result = false;
-    if (msg.m_id != 0x100004B) {
-        if (msg.m_id == 0x1000003) {
+    if (msg.m_id != MsgUnk_100004B::ID) {
+        if (msg.m_id == MsgDebugActivateComponentWindow::ID) {
             result = true;
         }
     } else {

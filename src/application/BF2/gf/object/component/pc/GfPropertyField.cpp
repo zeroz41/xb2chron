@@ -41,6 +41,7 @@
 #include "classes/gf/pc/WaterInPlugin.h"
 #include "classes/gf/GfComCollider.h"
 #include "classes/fw/ColiObject.h"
+#include "gf/MsgObjectFlushProperty.h"
 
 namespace gf { namespace pc {
 
@@ -54,7 +55,7 @@ GfPropertyField::GfPropertyField()
 
 bool GfPropertyField::recieveMessage(const gf::GfComPropertyPc& property, fw::MessageObject*, fw::Message& msg) {
     switch (msg.m_id) {
-    case 0x100003E:
+    case MsgObjectFlushProperty::ID:
         flashWallInfo(property);
         if (GfObjProperty::TargetInfo* target =
                 GfObjUtil::getProperty(static_cast<GfObj*>(property.m_owner)->m_handle)->m_target) {
