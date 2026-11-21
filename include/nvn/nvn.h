@@ -71,7 +71,13 @@ typedef struct NVNdepthStencilState { char reserved[8]; } NVNdepthStencilState;
 typedef struct NVNmemoryPool { char reserved[256]; } NVNmemoryPool;
 typedef struct NVNmemoryPoolBuilder { char reserved[64]; } NVNmemoryPoolBuilder;
 typedef struct NVNpolygonState { char reserved[4]; } NVNpolygonState;
+#ifdef XC2_SW2
+// 168 bytes in the Switch 2 SDK: grlib::CGLibShader is 0xC0 there (CGLibDecShader::release and calcWorkSize step 0xC0
+// per shader, and its releaseProgram at 0x71008E70A0 finalizes the program at 0x18)
+typedef struct NVNprogram { char reserved[168]; } NVNprogram;
+#else
 typedef struct NVNprogram { char reserved[192]; } NVNprogram;
+#endif
 typedef struct NVNshaderData { NVNbufferAddress data; const void* control; } NVNshaderData;
 typedef struct NVNqueue { char reserved[8192]; } NVNqueue;
 typedef struct NVNqueueBuilder { char reserved[64]; } NVNqueueBuilder;
@@ -85,7 +91,12 @@ typedef struct NVNtexturePool { char reserved[32]; } NVNtexturePool;
 typedef struct NVNwindow { char reserved[384]; } NVNwindow;
 typedef struct NVNwindowBuilder { char reserved[64]; } NVNwindowBuilder;
 typedef void* NVNnativeWindow;
+#ifdef XC2_SW2
+// CGLibRenderTarget::setTextureInfo sets up the colour buffer's view at 0x90 and stores its texture at 0xA0
+typedef struct NVNtextureView { char reserved[16]; } NVNtextureView;
+#else
 typedef struct NVNtextureView { char reserved[40]; } NVNtextureView;
+#endif
 typedef struct NVNvertexAttribState { char reserved[4]; } NVNvertexAttribState;
 typedef struct NVNvertexStreamState { char reserved[8]; } NVNvertexStreamState;
 

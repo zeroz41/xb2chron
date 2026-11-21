@@ -4548,10 +4548,10 @@ void DrMdoCtlSeamAll::callShadowCacheUpdate(unsigned long bits) {
 }
 
 bool DrMdoCtlSeamAll::callDeleteUpdate() {
-    if (!(m_seamFlags & 0x10000000)) {
+    if (!(m_seamFlags & SEAM_FLAG_DELETE)) {
         return true;
     }
-    if (m_seamFlags & 0x20000000) {
+    if (m_seamFlags & SEAM_FLAG_RELEASE) {
         resourceRelease();
         if (m_seamFlags & 0x2000) {
             for (DrResMdoSeamWrkBase* wrk = m_basePool.m_list; wrk != nullptr;) {
@@ -4611,7 +4611,7 @@ void DrMdoCtlSeamRead::updateReadCall() {
     } else {
         m_parmRead.resetHeightLvTexture();
     }
-    if (m_seamFlags & 0x10001000) {
+    if (m_seamFlags & (SEAM_FLAG_DELETE | 0x1000)) {
         m_readSkip = 0;
         return;
     }
@@ -4662,7 +4662,11 @@ void DrMdoCtlSeamAll::noOffScreenUpdate() {
     if (!m_seamRead.isRead()) {
         m_seamRead.release();
         if (m_offScreenCnt >= 4) {
+#ifdef XC2_SW2
+            m_dispFlags |= 0x38;  // SW2 sets a third of setDeleteCall's 8 << index bits
+#else
             m_dispFlags |= 0x18;
+#endif
         }
     }
     if (!(m_seamFlags & 0x1000)) {
@@ -5507,7 +5511,7 @@ void DrMdoCtlSeamAll::callRefractionRenderSeamEnvMap() {
 }
 
 void DrMdoCtlSeamAll::shadowCacheAddRender(int idx) {
-    if ((m_dispFlags & 1) && !(m_seamFlags & 0x10000000)) {
+    if ((m_dispFlags & 1) && !(m_seamFlags & SEAM_FLAG_DELETE)) {
         m_pDrMan->m_pixlMan->setupShadowUnifrom(idx);
         callInstShadowCacheAddRender(idx);
     }
@@ -5580,7 +5584,7 @@ void DrMdoCtlSeamInstMap::callInstShadowCacheAddRender(int idx) {
 }
 
 void DrMdoCtlSeamAll::occRender() {
-    if (!(m_dispFlags & 1) || (m_seamFlags & 0x10000000) || m_pDrMan->m_seamOccRenderOff) {
+    if (!(m_dispFlags & 1) || (m_seamFlags & SEAM_FLAG_DELETE) || m_pDrMan->m_seamOccRenderOff) {
         return;
     }
     for (DrResMdoSeamWrkInst* wrk = m_instPool.m_list; wrk != nullptr; wrk = wrk->m_pLink) {
@@ -5592,7 +5596,7 @@ void DrMdoCtlSeamAll::occRender() {
 }
 
 void DrMdoCtlSeamAll::setDeleteCall(int idx) {
-    m_seamFlags |= 0x40000000 << idx;
+    m_seamFlags |= SEAM_FLAG_DELETE_CALL << idx;
     m_seamRead.readCancel();
     resourceRelease();
 }

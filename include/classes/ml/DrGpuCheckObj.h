@@ -28,7 +28,12 @@ public:
     enum {
         FLAG_POS = 1 << 0,            // setPos, shifted by DrMan::s_nDblStockIdx: m_pos[idx] is new
         FLAG_QUERIED = 1 << 2,        // render, shifted by DrMan::s_nDblIdx: a query was issued
+#ifdef XC2_SW2
+        // SW2's isRender, update and render test bit 6, the constructor's bit (update sets and clears it)
+        FLAG_RENDER = 1 << 6,
+#else
         FLAG_RENDER = 1 << 4,         // isRender
+#endif
         FLAG_QUERY = 1 << 5,          // update put the object in the instance ring: render queries it
         FLAG_CREATE = 1 << 6,         // the constructor's bool
         FLAG_PAUSE = 1 << 7,          // setPause

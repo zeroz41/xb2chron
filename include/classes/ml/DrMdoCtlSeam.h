@@ -304,6 +304,21 @@ public:
     // 0xC7C: DrMdoCtlSeamRead::wait*Stream set bit 16 when a stream ends without its data (and bit 10 while
     // DrMan::m_seamReadErrMode is high enough); DrMdoCtlSeamAll::callRenderSeamAll tests bit 3
     unsigned int m_seamFlags;
+    // m_seamFlags' top bits, each one bit lower in SW2 (its callDeleteUpdate, occRender and shadowCacheAddRender test
+    // 0x08000000 and 0x10000000, updateReadCall 0x08001000, setDeleteCall sets 0x20000000 << idx). The names are not
+    // the original's: SEAM_FLAG_DELETE stops reading and rendering (callDeleteUpdate does nothing without it),
+    // SEAM_FLAG_RELEASE makes callDeleteUpdate release the resources, SEAM_FLAG_DELETE_CALL is setDeleteCall's.
+    enum {
+#ifdef XC2_SW2
+        SEAM_FLAG_DELETE = 0x08000000,
+        SEAM_FLAG_RELEASE = 0x10000000,
+        SEAM_FLAG_DELETE_CALL = 0x20000000,
+#else
+        SEAM_FLAG_DELETE = 0x10000000,
+        SEAM_FLAG_RELEASE = 0x20000000,
+        SEAM_FLAG_DELETE_CALL = 0x40000000,
+#endif
+    };
     unsigned char pad_C80[0x4];
     // 0xC84: a bit per stream kind (_wkSeamReadCall::m_type) started or still waiting (the name is not the
     // original's)

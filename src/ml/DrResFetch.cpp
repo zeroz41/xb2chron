@@ -1174,7 +1174,11 @@ DrResMdoTexList::~DrResMdoTexList() {
 
 void DrResMdoTexList::update() {
     texStmUpdate();
+#ifdef XC2_SW2
+    m_flags &= ~(FLAG_STM_READ | FLAG_STM_READ_ALL | FLAG_UNK_40000);
+#else
     m_flags &= ~(FLAG_STM_READ | FLAG_STM_READ_ALL);
+#endif
 }
 
 void DrResMdoTexList::callStmRead(int mode) {

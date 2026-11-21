@@ -57,6 +57,10 @@ public:
         FLAG_STM = 0x8000,
         FLAG_STM_READ = 0x10000,
         FLAG_STM_READ_ALL = 0x20000,
+#ifdef XC2_SW2
+        // SW2's update clears this bit with the two above; nothing seen sets it (the name is a placeholder)
+        FLAG_UNK_40000 = 0x40000,
+#endif
     };
 
     DrResMdoTexList* m_pPrev;          // 0x0: DrMdoTextureMan's list link
