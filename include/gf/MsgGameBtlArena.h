@@ -13,8 +13,9 @@ namespace gf {
 // challenge to start (GfPlayComStartChallengeBattle::start)
 class MsgGameBtlArena : public ::fw::Message {
 public:
+    static const unsigned int ID = 0x1000034, CATEGORY = 0;
     explicit MsgGameBtlArena(unsigned int type, ArenaBattleStart start = ArenaBattleStart())
-        : fw::Message(0x1000034, 0), m_type(type), pad_0C(0), pad_10(0), pad_14(0), pad_18(0), pad_28(0), pad_2C(0),
+        : fw::Message(ID, CATEGORY), m_type(type), pad_0C(0), pad_10(0), pad_14(0), pad_18(0), pad_28(0), pad_2C(0),
           pad_30(0), pad_34(0), pad_38(0), pad_3C(0), pad_40(0) {
         m_start = start;
     }

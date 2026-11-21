@@ -10,12 +10,17 @@ namespace gf {
 // an object's death (StateUtil::notifyDead hands it on; FallIntoColiPlugin::update builds one on the stack)
 class MsgObjectNotifyDead : public ::fw::Message {
 public:
+#ifdef XC2_SW2
+    static const unsigned int ID = 0x100003C, CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int ID = 0x100003B, CATEGORY = 0x40;
+#endif
     MsgObjectNotifyDead()
-        : fw::Message(0x100003B, 0x40), m_deadType(0), m_cause(nullptr),
+        : fw::Message(ID, CATEGORY), m_deadType(0), m_cause(nullptr),
           m_killer(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_20(), pad_24(90), pad_28() {}
     // one of a given type (StateBattleDead::Update's 1: its store pairs with the message's own)
     explicit MsgObjectNotifyDead(int deadType)
-        : fw::Message(0x100003B, 0x40), m_deadType(deadType), m_cause(nullptr),
+        : fw::Message(ID, CATEGORY), m_deadType(deadType), m_cause(nullptr),
           m_killer(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_20(), pad_24(90), pad_28() {}
 
     // how it died: 3 from damage, 4 killed outright (StateUtil::notifyDead lets 4 through a death already

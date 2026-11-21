@@ -8,6 +8,7 @@
 #include "fw/Message.h"
 #include "gf/MsgObjectGetVelocity.h"
 #include "gf/MsgPcFieldNotifyChangePlayerID.h"
+#include "gf/MsgObjectFlushProperty.h"
 #include "anm/QsTransform.h"
 #include "mm/Math.h"
 #include "classes/gf/GfComSlot.h"
@@ -120,15 +121,15 @@ void GfComPropertyPc::setEnvSensorCheckFlags(unsigned int flags, bool on) {
 }
 
 bool GfComPropertyPc::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    if (msg.m_id == 0x100003E) {
+    if (msg.m_id == MsgObjectFlushProperty::ID) {
         procMsgObjectFlushProperty(sender, reinterpret_cast<MsgObjectFlushProperty&>(msg));
         return true;
     }
-    if (msg.m_id == 0x1000049) {
+    if (msg.m_id == MsgObjectGetVelocity::ID) {
         procMsgObjectGetVelocity(sender, static_cast<MsgObjectGetVelocity&>(msg));
         return true;
     }
-    if (msg.m_id == 0x100001D) {
+    if (msg.m_id == MsgPcFieldNotifyChangePlayerID::ID) {
         procMsgPcFieldNotifyChangePlayerID(sender, static_cast<MsgPcFieldNotifyChangePlayerID&>(msg));
         return true;
     }

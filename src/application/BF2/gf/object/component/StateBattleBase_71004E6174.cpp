@@ -74,7 +74,7 @@ const GfPropertyBattle* StateBattleBase::GetBattlePropertyConst() const {
 bool StateBattleBase::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x100003A: {
+    case MsgObjectNotifyDamage::ID: {
         bool set = false;
         if (m_owner == nullptr) {
             set = true;
@@ -89,10 +89,10 @@ bool StateBattleBase::recieveMessage(void* owner, fw::MessageObject* from, fw::M
         }
         return true;
     }
-    case 0x100003B:
+    case MsgObjectNotifyDead::ID:
         procMsgObjectNotifyDead(behavior, from, static_cast<MsgObjectNotifyDead&>(msg));
         return true;
-    case 0x100003C: {
+    case MsgObjectNotifyHealHp::ID: {
         MsgObjectNotifyHealHp& heal = static_cast<MsgObjectNotifyHealHp&>(msg);
         if (heal.m_healType == 0) {
             StateUtil::notifyRevival(*behavior, heal);
@@ -147,7 +147,7 @@ bool StateBattleActionBase::recieveMessage(void* owner, fw::MessageObject*, fw::
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     bool result = false;
     switch (msg.m_id) {
-    case 0x1000042:
+    case MsgObjectNotifyAsmCallback::ID:
         m_owner = behavior;
         GetBattleCharacter()->AsmCallback(static_cast<MsgObjectNotifyAsmCallback&>(msg));
         m_owner = nullptr;

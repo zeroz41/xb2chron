@@ -14,7 +14,13 @@ namespace gf {
 // (0 to 3: enter sends 0, leave 1, 2 into state 0xF)
 class MsgPcFieldNotifyWall : public ::fw::Message {
 public:
-    MsgPcFieldNotifyWall() : fw::Message(0x100000F, 0x40) {}
+    static const unsigned int ID = 0x100000F;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgPcFieldNotifyWall() : fw::Message(ID, CATEGORY) {}
 
     mm::Plane m_plane;  // the wall's (the name is not the original's)
     mm::Vec3 m_pos;     // the PC's (the name is not the original's)

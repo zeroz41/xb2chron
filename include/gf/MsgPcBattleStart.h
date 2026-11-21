@@ -10,7 +10,13 @@ namespace gf {
 // after it gets down; StateField builds one with 3 from a damage that starts a battle
 class MsgPcBattleStart : public ::fw::Message {
 public:
-    explicit MsgPcBattleStart(int value) : fw::Message(0x100000A, 0x40), m_value(value) {}
+    static const unsigned int ID = 0x100000A;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    explicit MsgPcBattleStart(int value) : fw::Message(ID, CATEGORY), m_value(value) {}
 
     // SetStartCondition keeps the three as bytes (the names are not the original's)
     int m_value;

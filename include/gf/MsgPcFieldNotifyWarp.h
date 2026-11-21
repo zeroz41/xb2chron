@@ -13,7 +13,13 @@ namespace gf {
 // point of the warp's other end
 class MsgPcFieldNotifyWarp : public ::fw::Message {
 public:
-    MsgPcFieldNotifyWarp() : fw::Message(0x1000014, 0x40), m_pos(mm::Vec3::zero), m_param(0.0f), m_bdat(nullptr), m_bdatId(0), m_gmkId(0) {}
+    static const unsigned int ID = 0x1000014;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgPcFieldNotifyWarp() : fw::Message(ID, CATEGORY), m_pos(mm::Vec3::zero), m_param(0.0f), m_bdat(nullptr), m_bdatId(0), m_gmkId(0) {}
 
     // (8 bytes of alignment padding before m_pos: the copies GfPropertyField keeps skip them)
     mm::Vec3 m_pos;  // where to go (the name is not the original's)

@@ -12,8 +12,14 @@ namespace gf {
 // lifts' objects and whether the asking object is on its switch (the field names are not the original's)
 class MsgPcGetElvLift : public ::fw::Message {
 public:
+    static const unsigned int ID = 0x1000027;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
     // StateFieldAccess::enter asks the accessed object with one
-    MsgPcGetElvLift() : fw::Message(0x1000027, 0x40), m_isLiftSwitch(false) {}
+    MsgPcGetElvLift() : fw::Message(ID, CATEGORY), m_isLiftSwitch(false) {}
 
     mm::mtl::FixedVector<gf::GF_OBJ_HANDLE*, 16> m_lifts;  // the lift objects found
     bool m_isLiftSwitch;

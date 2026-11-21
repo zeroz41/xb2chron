@@ -61,6 +61,7 @@
 #include "gf/MsgObjectGetVelocity.h"
 #include "gf/MsgUnk_100003A.h"
 #include "gf/MsgObjectNotifyDead.h"
+#include "gf/MsgUnk_1000044.h"
 #include "classes/fw/NaviManager.h"
 #include "classes/fw/ParamManager.h"
 #include "classes/fw/ParamList.h"
@@ -379,19 +380,19 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
     switch (msg.m_id) {
     case 0x1000003:
         break;
-    case 0x1000008:
+    case MsgPcGetLookPoint::ID:
         if (fw::ReferenceFrame* frame = pad_138.get()) {
             static_cast<MsgPcGetLookPoint&>(msg).m_point = frame->getWorldTransform().position;
             static_cast<MsgPcGetLookPoint&>(msg).m_found = true;
         }
         return true;
-    case 0x100003A:
+    case MsgObjectNotifyDamage::ID:
         procMsgObjectNotifyDamage(sender, static_cast<MsgObjectNotifyDamage&>(msg));
         break;
-    case 0x100003B:
+    case MsgObjectNotifyDead::ID:
         procMsgObjectNotifyDead(sender, static_cast<MsgObjectNotifyDead&>(msg));
         break;
-    case 0x1000044:
+    case MsgUnk_1000044::ID:
         if (sender != nullptr) {
             pad_54e4 = true;
             MsgObjectDamage damage(1, 0);
@@ -399,7 +400,7 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
             sender->sendMessage(static_cast<GfObj*>(m_owner), damage);
         }
         return true;
-    case 0x1000049:
+    case MsgObjectGetVelocity::ID:
         static_cast<MsgObjectGetVelocity&>(msg).m_velocity = pad_54d0;
         break;
     default:

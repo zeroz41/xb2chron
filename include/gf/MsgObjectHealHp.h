@@ -13,8 +13,13 @@ namespace gf {
 // GfGameUtil::setHp sends it): heals an object's hit points, or sets them (GfGameUtil::setHp passes type 2)
 class MsgObjectHealHp : public ::fw::Message {
 public:
+#ifdef XC2_SW2
+    static const unsigned int ID = 0x1000037, CATEGORY = 0x40;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int ID = 0x1000036, CATEGORY = 0x20;
+#endif
     MsgObjectHealHp(unsigned int hp, int type)
-        : fw::Message(0x1000036, 0x20), m_hp(hp), m_type(type), m_pos(nullptr),
+        : fw::Message(ID, CATEGORY), m_hp(hp), m_type(type), m_pos(nullptr),
           m_healer(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_flags() {
         m_flags.m_reviveDead = true;
     }

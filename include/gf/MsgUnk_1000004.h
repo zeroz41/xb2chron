@@ -9,7 +9,13 @@ namespace gf {
 // party member once it has rebuilt the look-at tables
 class MsgUnk_1000004 : public ::fw::Message {
 public:
-    MsgUnk_1000004() : fw::Message(0x1000004, 0x40) {}
+    static const unsigned int ID = 0x1000004;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgUnk_1000004() : fw::Message(ID, CATEGORY) {}
 };
 
 }  // namespace gf

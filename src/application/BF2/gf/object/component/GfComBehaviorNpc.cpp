@@ -132,18 +132,18 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
     case 0x1000003:
         result = true;
         break;
-    case 0x1000008:
+    case MsgPcGetLookPoint::ID:
         result = true;
         if (fw::ReferenceFrame* frame = pad_1b8.get()) {
             static_cast<MsgPcGetLookPoint&>(msg).m_point = frame->getWorldTransform().position;
             static_cast<MsgPcGetLookPoint&>(msg).m_found = true;
         }
         break;
-    case 0x100000C:
+    case MsgPcFieldGetAccessType::ID:
         procMsgPcFieldGetAccessType(from, static_cast<MsgPcFieldGetAccessType&>(msg));
         result = true;
         break;
-    case 0x100000D: {
+    case MsgPcFieldNotifyAction::ID: {
         MsgPcFieldNotifyAction& action = static_cast<MsgPcFieldNotifyAction&>(msg);
         switch (action.m_action) {
         case 0:
@@ -167,21 +167,21 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
         result = true;
         break;
     }
-    case 0x100002E:
+    case MsgGameTalkAction::ID:
         procMsgGameTalkAction(from, static_cast<MsgGameTalkAction&>(msg));
         result = true;
         break;
-    case 0x100002F:
+    case MsgGameLipAction::ID:
         procMsgGameLipAction(from, static_cast<MsgGameLipAction&>(msg));
         result = true;
         break;
-    case 0x1000030:
+    case MsgUnk_1000030::ID:
         if (LipSyncPlugin* lipSync = getPlugin<LipSyncPlugin>(2)) {
             lipSync->setWeight(static_cast<MsgUnk_1000030&>(msg).m_weight);
         }
         result = true;
         break;
-    case 0x1000049:
+    case MsgObjectGetVelocity::ID:
         static_cast<MsgObjectGetVelocity&>(msg).m_velocity = pad_f0;
         result = true;
         break;

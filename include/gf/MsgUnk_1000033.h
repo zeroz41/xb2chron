@@ -11,8 +11,9 @@ namespace gf {
 // not the original's.
 class MsgUnk_1000033 : public ::fw::Message {
 public:
+    static const unsigned int ID = 0x1000033, CATEGORY = 0;
     MsgUnk_1000033(unsigned int slot, int value0, int value1)
-        : fw::Message(0x1000033, 0), m_kind(0), m_slot(slot), m_value0(value0), m_value1(value1) {}
+        : fw::Message(ID, CATEGORY), m_kind(0), m_slot(slot), m_value0(value0), m_value1(value1) {}
 
     int m_kind;           // 0 from all three senders
     unsigned int m_slot;  // the party slot (0-2)

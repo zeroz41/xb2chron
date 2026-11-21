@@ -9,7 +9,12 @@ namespace gf {
 // character property, so a derived property fills the rest; it carries nothing
 class MsgObjectFlushProperty : public ::fw::Message {
 public:
-    MsgObjectFlushProperty() : fw::Message(0x100003E, 0x20) {}
+#ifdef XC2_SW2
+    static const unsigned int ID = 0x100003F, CATEGORY = 0x40;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int ID = 0x100003E, CATEGORY = 0x20;
+#endif
+    MsgObjectFlushProperty() : fw::Message(ID, CATEGORY) {}
 };
 }  // namespace gf
 

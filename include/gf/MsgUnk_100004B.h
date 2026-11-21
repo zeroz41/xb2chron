@@ -9,7 +9,12 @@ namespace gf {
 // the PC's object after a warp
 class MsgUnk_100004B : public ::fw::Message {
 public:
-    MsgUnk_100004B() : fw::Message(0x100004B, 0x400) {}
+#ifdef XC2_SW2
+    static const unsigned int ID = 0x100004C, CATEGORY = 0x800;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int ID = 0x100004B, CATEGORY = 0x400;
+#endif
+    MsgUnk_100004B() : fw::Message(ID, CATEGORY) {}
 };
 
 }  // namespace gf

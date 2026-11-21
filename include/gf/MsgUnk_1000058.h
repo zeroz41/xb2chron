@@ -9,7 +9,12 @@ namespace gf {
 // to a new target of object type 5
 class MsgUnk_1000058 : public ::fw::Message {
 public:
-    MsgUnk_1000058() : fw::Message(0x1000058, 0x80) {}
+#ifdef XC2_SW2
+    static const unsigned int ID = 0x100005A, CATEGORY = 0x100;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int ID = 0x1000058, CATEGORY = 0x80;
+#endif
+    MsgUnk_1000058() : fw::Message(ID, CATEGORY) {}
 };
 
 }  // namespace gf

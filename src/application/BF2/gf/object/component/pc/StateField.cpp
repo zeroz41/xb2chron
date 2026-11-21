@@ -276,20 +276,20 @@ void StateField::onDead(GfComBehaviorPc* behavior, MsgObjectNotifyDead& msg) {
 bool StateField::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x100000A: {
+    case MsgPcBattleStart::ID: {
         GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         property->m_battle.SetStartCondition(static_cast<MsgPcBattleStart&>(msg));
         requestState(0x3F);
         return true;
     }
-    case 0x100001F: {
+    case MsgPcFieldRelaySurvive::ID: {
         fw::Message* inner = static_cast<MsgPcFieldRelaySurvive&>(msg).m_msg;
-        if (inner != nullptr && inner->m_id == 0x100003B) {
+        if (inner != nullptr && inner->m_id == MsgObjectNotifyDead::ID) {
             onDead(behavior, static_cast<MsgObjectNotifyDead&>(*inner));
         }
         return true;
     }
-    case 0x100003A: {
+    case MsgObjectNotifyDamage::ID: {
         const MsgObjectDamage* damage = static_cast<MsgObjectNotifyDamage&>(msg).m_damage;
         if (damage != nullptr && damage->m_type == 0) {
             unsigned char type = damage->m_battleStartType;
@@ -304,7 +304,7 @@ bool StateField::recieveMessage(void* owner, fw::MessageObject* from, fw::Messag
         }
         return true;
     }
-    case 0x100003B:
+    case MsgObjectNotifyDead::ID:
         procMsgObjectNotifyDead(behavior, from, static_cast<MsgObjectNotifyDead&>(msg));
         return true;
     }
@@ -313,7 +313,7 @@ bool StateField::recieveMessage(void* owner, fw::MessageObject* from, fw::Messag
 
 void StateField::procMsgObjectNotifyDead(GfComBehaviorPc* behavior, fw::MessageObject* from, MsgObjectNotifyDead& msg) {
     const fw::Message* cause = msg.m_cause;
-    if (cause != nullptr && cause->m_id == 0x1000035 && static_cast<const MsgObjectDamage*>(cause)->m_type == 0) {
+    if (cause != nullptr && cause->m_id == MsgObjectDamage::ID && static_cast<const MsgObjectDamage*>(cause)->m_type == 0) {
         GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
         property->m_velocity = mm::Vec3::zero;
         property->m_moveVec2.x = 0.0f;
@@ -415,13 +415,13 @@ void StateFieldTalk::procMsgGameTalkAction(GfComBehaviorPc* behavior, fw::Messag
 bool StateFieldTalk::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x100002E:
+    case MsgGameTalkAction::ID:
         procMsgGameTalkAction(behavior, from, static_cast<MsgGameTalkAction&>(msg));
         return true;
-    case 0x100002F:
+    case MsgGameLipAction::ID:
         procMsgGameLipAction(behavior, from, static_cast<MsgGameLipAction&>(msg));
         return true;
-    case 0x1000030:
+    case MsgUnk_1000030::ID:
         if (LipSyncPlugin* lipSync = behavior->getPlugin<LipSyncPlugin>(2)) {
             lipSync->setWeight(static_cast<MsgUnk_1000030&>(msg).m_weight);
         }
@@ -493,7 +493,7 @@ void StateFieldPrepareBigJump::leave(GfComBehaviorPc* behavior, ai::State* next)
 }
 
 bool StateFieldPrepareBigJump::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
-    if (msg.m_id == 0x1000011) {
+    if (msg.m_id == MsgPcFieldNotifyBigJump::ID) {
         procMsgPcFieldNotifyBigJump(static_cast<GfComBehaviorPc*>(owner), from, static_cast<MsgPcFieldNotifyBigJump&>(msg));
         return true;
     }
@@ -655,7 +655,7 @@ unsigned int StateFieldRideOn::getRiderMotType(GfComAsm& com) const {
 }
 
 bool StateFieldRideOn::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
-    if (msg.m_id == 0x1000025) {
+    if (msg.m_id == MsgPcFieldNotifyRiderEvent::ID) {
         procMsgPcFieldNotifyRiderEvent(static_cast<GfComBehaviorPc*>(owner), from,
                                        static_cast<MsgPcFieldNotifyRiderEvent&>(msg));
         return true;
@@ -689,12 +689,12 @@ void StateFieldDead::enter(GfComBehaviorPc* behavior, ai::State* prev) {
 bool StateFieldDead::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x100003C:
+    case MsgObjectNotifyHealHp::ID:
         procMsgObjectNotifyHealHp(behavior, from, static_cast<MsgObjectNotifyHealHp&>(msg));
         return true;
-    case 0x100001F: {
+    case MsgPcFieldRelaySurvive::ID: {
         fw::Message* inner = static_cast<MsgPcFieldRelaySurvive&>(msg).m_msg;
-        if (inner != nullptr && inner->m_id == 0x100003C && static_cast<MsgObjectNotifyHealHp*>(inner)->m_healType == 0) {
+        if (inner != nullptr && inner->m_id == MsgObjectNotifyHealHp::ID && static_cast<MsgObjectNotifyHealHp*>(inner)->m_healType == 0) {
             StateUtil::notifyRevival(*behavior, static_cast<MsgObjectNotifyHealHp&>(*inner));
             StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM), static_cast<ASM_CMD_ID_FIELD>(0x21));
             requestState(0x3B);

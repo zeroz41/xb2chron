@@ -11,7 +11,13 @@ namespace gf {
 // pending warp otherwise
 class MsgPcFieldWarp : public ::fw::Message {
 public:
-    MsgPcFieldWarp() : fw::Message(0x1000019, 0x40), m_immediate(true), m_accepted(false) {}
+    static const unsigned int ID = 0x1000019;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgPcFieldWarp() : fw::Message(ID, CATEGORY), m_immediate(true), m_accepted(false) {}
 
     unsigned char pad_8[0x8];
     fw::Transform m_transform;

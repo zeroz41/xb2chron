@@ -10,7 +10,13 @@ namespace gf {
 // water states act on the message it carries
 class MsgPcFieldRelaySurvive : public ::fw::Message {
 public:
-    explicit MsgPcFieldRelaySurvive(fw::Message* msg) : fw::Message(0x100001F, 0x40), m_msg(msg) {}
+    static const unsigned int ID = 0x100001F;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    explicit MsgPcFieldRelaySurvive(fw::Message* msg) : fw::Message(ID, CATEGORY), m_msg(msg) {}
     fw::Message* m_msg;  // the message relayed: a MsgObjectNotifyDead or MsgObjectNotifyHealHp (the name is not the original's)
 };
 

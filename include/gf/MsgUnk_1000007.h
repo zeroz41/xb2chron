@@ -9,7 +9,13 @@ namespace gf {
 // sends it to the object before it moves the object's transform when asked to
 class MsgUnk_1000007 : public ::fw::Message {
 public:
-    MsgUnk_1000007() : fw::Message(0x1000007, 0x40) {}
+    static const unsigned int ID = 0x1000007;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgUnk_1000007() : fw::Message(ID, CATEGORY) {}
 };
 
 }  // namespace gf

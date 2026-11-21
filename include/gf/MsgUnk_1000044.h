@@ -9,7 +9,12 @@ namespace gf {
 // StateFieldLure::update sends it to the lure's target once the PC is back to idle
 class MsgUnk_1000044 : public ::fw::Message {
 public:
-    MsgUnk_1000044() : fw::Message(0x1000044, 0x40) {}
+#ifdef XC2_SW2
+    static const unsigned int ID = 0x1000045, CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int ID = 0x1000044, CATEGORY = 0x40;
+#endif
+    MsgUnk_1000044() : fw::Message(ID, CATEGORY) {}
 };
 
 }  // namespace gf

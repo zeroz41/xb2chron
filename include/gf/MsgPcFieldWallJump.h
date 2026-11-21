@@ -9,7 +9,13 @@ namespace gf {
 // wall to jump; TaskFieldWallJumpWait::update sends it once no other player is in the way
 class MsgPcFieldWallJump : public ::fw::Message {
 public:
-    MsgPcFieldWallJump() : fw::Message(0x1000013, 0x40), m_accepted(false) {}
+    static const unsigned int ID = 0x1000013;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgPcFieldWallJump() : fw::Message(ID, CATEGORY), m_accepted(false) {}
 
     bool m_accepted;  // set by the state that takes it (the name is not the original's)
 };

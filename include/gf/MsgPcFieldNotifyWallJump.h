@@ -12,7 +12,13 @@ namespace gf {
 // gimmick whose row's type is 0, with the gimmick's landing point
 class MsgPcFieldNotifyWallJump : public ::fw::Message {
 public:
-    MsgPcFieldNotifyWallJump() : fw::Message(0x1000010, 0x40), m_pos(mm::Vec3::zero), m_bdat(nullptr), m_bdatId(0), m_gmkId(0) {}
+    static const unsigned int ID = 0x1000010;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgPcFieldNotifyWallJump() : fw::Message(ID, CATEGORY), m_pos(mm::Vec3::zero), m_bdat(nullptr), m_bdatId(0), m_gmkId(0) {}
 
     // (8 bytes of alignment padding before m_pos: the copies GfPropertyField keeps skip them)
     mm::Vec3 m_pos;  // where to go (the name is not the original's)

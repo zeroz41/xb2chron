@@ -9,7 +9,13 @@ namespace gf {
 // GfComBehaviorGmk's procMsgPcFieldGetAccessType answer it)
 class MsgPcFieldGetAccessType : public ::fw::Message {
 public:
-    MsgPcFieldGetAccessType() : fw::Message(0x100000C, 0x40), m_type(0), m_enable(true), m_salvage(false) {}
+    static const unsigned int ID = 0x100000C;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    MsgPcFieldGetAccessType() : fw::Message(ID, CATEGORY), m_type(0), m_enable(true), m_salvage(false) {}
 
     unsigned int m_type;  // the access kind (GfComBehaviorNpc's answer: 2) (the name is not the original's)
     bool m_enable;        // whether it can be accessed now; the handlers clear it (the name is not the original's)

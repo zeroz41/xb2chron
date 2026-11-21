@@ -37,7 +37,13 @@ public:
     // original's
     class JumpStartMessage : public ::fw::Message {
     public:
-        explicit JumpStartMessage(const MsgPcFieldNotifyWallJump* info) : fw::Message(0x1000012, 0x40), m_info(info) {}
+        static const unsigned int ID = 0x1000012;
+#ifdef XC2_SW2
+        static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+        static const unsigned int CATEGORY = 0x40;
+#endif
+        explicit JumpStartMessage(const MsgPcFieldNotifyWallJump* info) : fw::Message(ID, CATEGORY), m_info(info) {}
 
         const MsgPcFieldNotifyWallJump* m_info;
     };

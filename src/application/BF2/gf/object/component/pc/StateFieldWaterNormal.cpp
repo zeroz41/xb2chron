@@ -215,16 +215,16 @@ void StateFieldWaterNormal::onDead(GfComBehaviorPc* behavior, MsgObjectNotifyDea
 bool StateFieldWaterNormal::recieveMessage(void* owner, fw::MessageObject* sender, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x1000018:
+    case MsgPcFieldWaterWarp::ID:
         procMsgPcFieldWaterWarp(behavior, sender, static_cast<MsgPcFieldWaterWarp&>(msg));
         return true;
-    case 0x1000021:
+    case MsgPcFieldWaterWarpBuddy::ID:
         procMsgPcFieldWaterWarpBuddy(behavior, sender, static_cast<MsgPcFieldWaterWarpBuddy&>(msg));
         return true;
-    case 0x100003B:
+    case MsgObjectNotifyDead::ID:
         procMsgObjectNotifyDead(behavior, sender, static_cast<MsgObjectNotifyDead&>(msg));
         return true;
-    case 0x100001F:
+    case MsgPcFieldRelaySurvive::ID:
         procMsgPcFieldRelaySurvive(behavior, sender, static_cast<MsgPcFieldRelaySurvive&>(msg));
         return true;
     }
@@ -261,7 +261,7 @@ void StateFieldWaterNormal::procMsgObjectNotifyDead(GfComBehaviorPc* behavior, f
 void StateFieldWaterNormal::procMsgPcFieldRelaySurvive(GfComBehaviorPc* behavior, fw::MessageObject*,
                                                        MsgPcFieldRelaySurvive& msg) {
     fw::Message* relayed = msg.m_msg;
-    if (relayed != nullptr && relayed->m_id == 0x100003B) {
+    if (relayed != nullptr && relayed->m_id == MsgObjectNotifyDead::ID) {
         onDead(behavior, static_cast<MsgObjectNotifyDead&>(*relayed));
     }
 }
@@ -296,10 +296,10 @@ void StateFieldWaterDive::onDead(GfComBehaviorPc* behavior, MsgObjectNotifyDead&
 bool StateFieldWaterDive::recieveMessage(void* owner, fw::MessageObject* sender, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x100003B:
+    case MsgObjectNotifyDead::ID:
         procMsgObjectNotifyDead(behavior, sender, static_cast<MsgObjectNotifyDead&>(msg));
         return true;
-    case 0x100001F:
+    case MsgPcFieldRelaySurvive::ID:
         procMsgPcFieldRelaySurvive(behavior, sender, static_cast<MsgPcFieldRelaySurvive&>(msg));
         return true;
     }
@@ -318,7 +318,7 @@ void StateFieldWaterDive::procMsgObjectNotifyDead(GfComBehaviorPc* behavior, fw:
 void StateFieldWaterDive::procMsgPcFieldRelaySurvive(GfComBehaviorPc* behavior, fw::MessageObject*,
                                                      MsgPcFieldRelaySurvive& msg) {
     fw::Message* relayed = msg.m_msg;
-    if (relayed != nullptr && relayed->m_id == 0x100003B) {
+    if (relayed != nullptr && relayed->m_id == MsgObjectNotifyDead::ID) {
         onDead(behavior, static_cast<MsgObjectNotifyDead&>(*relayed));
     }
 }
@@ -356,7 +356,7 @@ void StateFieldWaterPrepareWarp::update(GfComBehaviorPc* behavior, const fw::Upd
 
 bool StateFieldWaterPrepareWarp::recieveMessage(void* owner, fw::MessageObject* sender, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
-    if (msg.m_id == 0x1000014) {
+    if (msg.m_id == MsgPcFieldNotifyWarp::ID) {
         procMsgPcFieldNotifyWarp(behavior, sender, static_cast<MsgPcFieldNotifyWarp&>(msg));
         return true;
     }
@@ -396,10 +396,10 @@ void StateFieldWaterDead::onAlive(GfComBehaviorPc* behavior, MsgObjectNotifyHeal
 bool StateFieldWaterDead::recieveMessage(void* owner, fw::MessageObject* sender, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     switch (msg.m_id) {
-    case 0x100003C:
+    case MsgObjectNotifyHealHp::ID:
         procMsgObjectNotifyHealHp(behavior, sender, static_cast<MsgObjectNotifyHealHp&>(msg));
         return true;
-    case 0x100001F:
+    case MsgPcFieldRelaySurvive::ID:
         procMsgPcFieldRelaySurvive(behavior, sender, static_cast<MsgPcFieldRelaySurvive&>(msg));
         return true;
     }
@@ -418,7 +418,7 @@ void StateFieldWaterDead::procMsgObjectNotifyHealHp(GfComBehaviorPc* behavior, f
 void StateFieldWaterDead::procMsgPcFieldRelaySurvive(GfComBehaviorPc* behavior, fw::MessageObject*,
                                                      MsgPcFieldRelaySurvive& msg) {
     fw::Message* relayed = msg.m_msg;
-    if (relayed != nullptr && relayed->m_id == 0x100003C &&
+    if (relayed != nullptr && relayed->m_id == MsgObjectNotifyHealHp::ID &&
         static_cast<MsgObjectNotifyHealHp*>(relayed)->m_healType == 0) {
         onAlive(behavior, *static_cast<MsgObjectNotifyHealHp*>(relayed));
     }

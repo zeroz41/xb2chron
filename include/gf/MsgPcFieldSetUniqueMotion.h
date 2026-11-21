@@ -11,7 +11,13 @@ namespace gf {
 // motion (0 to 2) the member is to play
 class MsgPcFieldSetUniqueMotion : public ::fw::Message {
 public:
-    explicit MsgPcFieldSetUniqueMotion(unsigned int motion) : fw::Message(0x1000023, 0x40), m_motion(motion), m_flag(false) {}
+    static const unsigned int ID = 0x1000023;
+#ifdef XC2_SW2
+    static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
+#else
+    static const unsigned int CATEGORY = 0x40;
+#endif
+    explicit MsgPcFieldSetUniqueMotion(unsigned int motion) : fw::Message(ID, CATEGORY), m_motion(motion), m_flag(false) {}
 
     unsigned int m_motion;  // the name is not the original's
     bool m_flag;            // the sender clears it (meaning not known)
