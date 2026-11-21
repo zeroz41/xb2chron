@@ -300,7 +300,7 @@ void GfComEffectCaster::setupEfp(const SetupInfo& info) {
         init.allocator = fw::Framework::getAllocator();
         init.data = resource->getAssetData();
         init.size = resource->getAssetSize();
-        m_pPoint = new (init.allocator, 16, __FILE__, 606) fw::EffectPoint(init);
+        m_pPoint = new (init.allocator, 16, MM_NEW_FILE, MM_NEW_LINE_SW1(606)) fw::EffectPoint(init);
         if (m_pPoint) {
             m_pPoint->addRef();
         }
@@ -352,7 +352,7 @@ void GfComEffectCaster::setupEfTail(unsigned int id) {
 void GfComEffectCaster::setupCaster(const fw::EffectPoint* point) {
     GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame = transform->getFrame();
-    m_caster = new (fw::Framework::getAllocator(), 16, __FILE__, 669) EffectCaster(point, m_layer);
+    m_caster = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE_SW1(669)) EffectCaster(point, m_layer);
     if (m_caster) {
         m_caster->pad_8 = frame;
         m_caster->m_pOwner = this;

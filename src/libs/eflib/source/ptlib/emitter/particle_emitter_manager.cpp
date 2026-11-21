@@ -223,7 +223,7 @@ void EmitterManager::init() {
 #line 44 "D:/Monolithsoft/BF2/prog/libs/eflib/proj/windows/../../../eflib/source\\ptlib/emitter/particle_emitter_manager.cpp"
     MM_ASSERT(!getPtr());
 #line 59 "D:/Monolithsoft/BF2/prog/libs/eflib/proj/windows/../../../eflib/source\\ptlib/emitter/particle_emitter_manager.cpp"
-    StaticAllocObj* alloc = StaticAllocObj::create(0xC9CA50, __FILE__, __LINE__);
+    StaticAllocObj* alloc = StaticAllocObj::create(0xC9CA50, PT_ALLOC_FILE, PT_ALLOC_LINE);
     getPtr() = static_cast<EmitterManager*>(alloc->sysAlloc(sizeof(EmitterManager), 16, nullptr, 0));
     if (getPtr() != nullptr) {
         new (getPtr()) EmitterManager();
@@ -237,7 +237,7 @@ void ComputeManager::init() {
 #line 40 "D:/Monolithsoft/BF2/prog/libs/eflib/proj/windows/../../../eflib/source\\ptlib/emitter/compute/particle_emitter_compute_impl.h"
     MM_ASSERT(!getPtr());
 #line 41 "D:/Monolithsoft/BF2/prog/libs/eflib/proj/windows/../../../eflib/source\\ptlib/emitter/compute/particle_emitter_compute_impl.h"
-    getPtr() = static_cast<ComputeManager*>(ParticleManager::sysAlloc(sizeof(ComputeManager), 32, __FILE__, __LINE__));
+    getPtr() = static_cast<ComputeManager*>(ParticleManager::sysAlloc(sizeof(ComputeManager), 32, PT_ALLOC_FILE, PT_ALLOC_LINE));
     if (getPtr() != nullptr) {
         new (getPtr()) ComputeManager();
         getPtr()->initSub();

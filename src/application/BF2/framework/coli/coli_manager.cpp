@@ -12,7 +12,7 @@ namespace fw {
 
 inline void ColiManager::Impl::initialize() {
     if (m_coli == nullptr) {
-        m_coli = new (Framework::getAllocator(), 16, __FILE__, 248)
+        m_coli = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE_SW1(248))
             idcoli::IDColiManager(mm::mtl::PtrSingleton<Framework>::get()->m_scn, FrameworkMemory::getMem(5), 0x80000);
     }
 }
@@ -215,7 +215,7 @@ void ColiManager::Impl::removeObject(ColiObject* object) {
 }
 
 ColiManager::ColiManager(mm::mtl::IAllocator* allocator, unsigned int count)
-    : m_impl(new (allocator, 8, __FILE__, 884) Impl(allocator, count)) {}
+    : m_impl(new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE_SW1(884)) Impl(allocator, count)) {}
 
 ColiManager::~ColiManager() {}
 

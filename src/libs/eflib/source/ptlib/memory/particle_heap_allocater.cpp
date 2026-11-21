@@ -252,7 +252,7 @@ void HeapAllocaterManager::init() {
         s_pIns = nullptr;
     }
 #line 24
-    s_pIns = static_cast<HeapAllocator*>(ParticleManager::sysAlloc(HEAP_OFFSET + HEAP_SIZE, 16, __FILE__, __LINE__));
+    s_pIns = static_cast<HeapAllocator*>(ParticleManager::sysAlloc(HEAP_OFFSET + HEAP_SIZE, 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     if (s_pIns != nullptr) {
         new (s_pIns) HeapAllocator();
         s_pIns->create(reinterpret_cast<char*>(s_pIns) + HEAP_OFFSET, HEAP_SIZE, "EfctHeap");

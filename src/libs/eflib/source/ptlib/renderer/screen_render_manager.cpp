@@ -45,7 +45,7 @@ void ScreenRenderManager::init() {
 #line 98
     MM_ASSERT(!getPtr());
 #line 102
-    StaticAllocObj* alloc = StaticAllocObj::create(0x2F0, __FILE__, __LINE__);
+    StaticAllocObj* alloc = StaticAllocObj::create(0x2F0, PT_ALLOC_FILE, PT_ALLOC_LINE);
     getPtr() = static_cast<ScreenRenderManager*>(alloc->sysAlloc(sizeof(ScreenRenderManager), 16, nullptr, 0));
     new (getPtr()) ScreenRenderManager();
     if (getPtr() != nullptr) {

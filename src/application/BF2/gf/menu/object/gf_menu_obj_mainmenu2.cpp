@@ -63,7 +63,7 @@ GfMenuObjMainMenu2::GfMenuObjMainMenu2(unsigned int handle)
       m_jobStarted(false) {
     m_driverList = GfMenuDriverList::create();
     m_bladeList = GfMenuBladeList::create();
-    m_checker = new (getAllocator(ALLOCATOR(0)), __FILE__, 210, 8) SelectionChecker;
+    m_checker = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(210), 8) SelectionChecker;
     s_openMenuID = 0;
     s_IraPartyFormDirect = false;
     s_IraHitonowaDirect = 0;

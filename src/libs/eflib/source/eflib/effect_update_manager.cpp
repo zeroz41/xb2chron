@@ -43,7 +43,7 @@ SystemManager::~SystemManager() {
 
 SystemManager* SystemManager::create(const ptlib::DrDrawWorkInfoEF* info) {
 #line 551
-    getPtr() = static_cast<SystemManager*>(ptlib::ParticleManager::sysAlloc(sizeof(SystemManager), 16, __FILE__, __LINE__));
+    getPtr() = static_cast<SystemManager*>(ptlib::ParticleManager::sysAlloc(sizeof(SystemManager), 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     new (getPtr()) SystemManager;
     if (getPtr() == nullptr) {
         ptlib::efAstMsg("0", "task create error!!");

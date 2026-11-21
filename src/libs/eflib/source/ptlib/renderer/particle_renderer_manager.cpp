@@ -26,7 +26,7 @@ void RenderManager::init(const DrDrawWorkInfoEF* pDrInfo, FxParam* pFxParam) {
 #line 35
     MM_ASSERT(!getPtr());
 #line 37
-    StaticAllocObj* pAlloc = StaticAllocObj::create(0x19000, __FILE__, __LINE__);
+    StaticAllocObj* pAlloc = StaticAllocObj::create(0x19000, PT_ALLOC_FILE, PT_ALLOC_LINE);
     getPtr() = static_cast<RenderManager*>(pAlloc->sysAlloc(sizeof(RenderManager), 16, nullptr, 0));
     if (getPtr() == nullptr) {
         efAstMsg("0", "initialize error");

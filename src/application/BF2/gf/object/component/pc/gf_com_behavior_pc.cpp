@@ -120,9 +120,9 @@ void GfComBehaviorPc::setup(const SetupInfo& info) {
     GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     bool pad = (property->m_stateFlags & 0x400) != 0;
     if (pad) {
-        m_agent.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, 160, 8) pc::PadAgent(0));
+        m_agent.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(160), 8) pc::PadAgent(0));
     } else {
-        m_agent.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, 165, 8) pc::AIAgent);
+        m_agent.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(165), 8) pc::AIAgent);
     }
     m_agent->setup(*property);
     GfGamePlayerFormation* formation = GfGamePlayerFormation::sys();
@@ -499,7 +499,7 @@ void GfComBehaviorPc::procMsgPcFieldChangeControlModeForIra(fw::MessageObject*,
         property->setPadControl(false);
     }
     if (msg.m_mode == 0) {
-        m_agent.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, 2320, 8) pc::PadAgent(0));
+        m_agent.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(2320), 8) pc::PadAgent(0));
         m_agent->setup(*property);
         property->setPadControl(true);
         m_pluginManager.createPlugin<pc::AccessPlugin>();
@@ -521,7 +521,7 @@ void GfComBehaviorPc::procMsgPcFieldChangeControlModeForIra(fw::MessageObject*,
             plugin->setActivate(true);
         }
     } else if (msg.m_mode == 1) {
-        m_agent.reset(new (getAllocator(ALLOCATOR(0)), __FILE__, 2357, 8) pc::AIAgent);
+        m_agent.reset(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(2357), 8) pc::AIAgent);
         m_agent->setup(*property);
         if ((flags & 1) != 0) {
             m_hfsm.setState(3);

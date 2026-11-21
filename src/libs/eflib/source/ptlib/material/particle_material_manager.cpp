@@ -18,7 +18,7 @@ void MaterialManager::init() {
     MM_ASSERT(!getPtr());
     MaterialManager* manager = static_cast<MaterialManager*>(
 #line 36
-        ParticleManager::sysAlloc(sizeof(MaterialManager), 16, __FILE__, __LINE__));
+        ParticleManager::sysAlloc(sizeof(MaterialManager), 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     getPtr() = manager;
     if (manager != nullptr) {
         new (manager) MaterialManager();
@@ -35,7 +35,7 @@ void MaterialManager::initSub() {
     m_aActiveMaterial.clear();
     m_pTextures = static_cast<MaterialTexture*>(
 #line 99
-        ParticleManager::sysAlloc(sizeof(MaterialTexture) * 2048, 16, __FILE__, __LINE__));
+        ParticleManager::sysAlloc(sizeof(MaterialTexture) * 2048, 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     if (m_pTextures != nullptr) {
         for (int i = 0; i < 2048; i++) {
             new (&m_pTextures[i]) MaterialTexture();

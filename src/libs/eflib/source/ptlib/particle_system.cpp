@@ -102,7 +102,7 @@ void* ParticleManager::sysAlloc(unsigned int size, unsigned int align, const cha
 void ParticleManager::init(const DrDrawWorkInfoEF* pDrInfo) {
     HeapAllocaterManager::init();
 #line 122
-    getPtr() = static_cast<ParticleManager*>(sysAlloc(sizeof(ParticleManager), 16, __FILE__, __LINE__));
+    getPtr() = static_cast<ParticleManager*>(sysAlloc(sizeof(ParticleManager), 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     getPtr()->m_fxParam.reset();
     efAstMsg("getPtr()", "particle system cannot create");
     getPtr()->clear();
@@ -488,7 +488,7 @@ namespace ptlib {
 
 void HashManager::init() {
 #line 56
-    getPtr() = static_cast<HashManager*>(ParticleManager::sysAlloc(sizeof(HashManager), 16, __FILE__, __LINE__));
+    getPtr() = static_cast<HashManager*>(ParticleManager::sysAlloc(sizeof(HashManager), 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     getPtr()->m_createKey = math::fxMath_RandI() + 1;
     if (getPtr()->m_createKey == 0) {
         getPtr()->m_createKey++;
@@ -650,7 +650,7 @@ static FfManager* s_pIns;
 
 void FfManager::init() {
 #line 22 PTLIB_FORCE_FIELD_PATH
-    getPtr() = static_cast<FfManager*>(ParticleManager::sysAlloc(sizeof(FfManager), 16, __FILE__, __LINE__));
+    getPtr() = static_cast<FfManager*>(ParticleManager::sysAlloc(sizeof(FfManager), 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     if (getPtr() != nullptr) {
         new (getPtr()) FfManager;
     }
@@ -694,7 +694,7 @@ void FfManager::update(float frame) {
 
 void FfManager::addForce(const AddForceParam& param) {
 #line 306 PTLIB_FORCE_FIELD_PATH
-    Force* pForce = new (ParticleManager::sysAlloc(sizeof(Force), 16, __FILE__, __LINE__)) Force;
+    Force* pForce = new (ParticleManager::sysAlloc(sizeof(Force), 16, PT_ALLOC_FILE, PT_ALLOC_LINE)) Force;
     if (pForce != nullptr) {
         pForce->m_param = param;
         if (pForce->m_param.m_life != -1) {

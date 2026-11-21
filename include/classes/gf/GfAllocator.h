@@ -34,9 +34,12 @@ GfAllocator* getAllocator(ALLOCATOR allocator);
 #ifdef XC2_SW2
 #define GF_NEW_FILE ""
 #define GF_NEW_LINE 0
+#define GF_NEW_LINE_SW1(line) 0
 #else
 #define GF_NEW_FILE __FILE__
 #define GF_NEW_LINE __LINE__
+// the line Switch 1 records where it is not the line of this file's call
+#define GF_NEW_LINE_SW1(line) line
 #endif
 
 // `new (allocator, GF_NEW_FILE, GF_NEW_LINE, alignment) T(...)`

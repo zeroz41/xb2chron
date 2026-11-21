@@ -8,6 +8,17 @@ namespace mtl { class ALLOC_HANDLE; }
 namespace mm { class Vec3; class Col4; }
 namespace ptlib { namespace emitter { class EmitterParam; class EmitterObj; class EmitterArg; class ParticleObj; } }
 
+// the source position the library's allocations record (sysAlloc, StaticAllocObj::create; the macros' names are
+// not the original's): the Switch 2 build passes "" and 0 (effect::SystemManager::create 0x71008ACBF0: x2 = the
+// empty string 0x7100C0A041, w3 = wzr); Switch 1 the file and its line
+#ifdef XC2_SW2
+#define PT_ALLOC_FILE ""
+#define PT_ALLOC_LINE 0
+#else
+#define PT_ALLOC_FILE __FILE__
+#define PT_ALLOC_LINE __LINE__
+#endif
+
 namespace ptlib {
 class DrDrawWorkInfoEF;
 
