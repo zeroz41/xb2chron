@@ -258,7 +258,7 @@ bool GfPlayComPause::update(const fw::UpdateInfo& info, bool flag) { return true
 
 GfPlayComPause* GfPlayComPause::create(unsigned int pause) {
 #line 309
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComPause(pause);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComPause(pause);
 }
 
 void GfPlayComState::start() {
@@ -276,7 +276,7 @@ bool GfPlayComState::update(const fw::UpdateInfo& info, bool flag) { return true
 // check: set GfGameState's reserved state only when the reserve holds 3 (the name is not the original's)
 GfPlayComState* GfPlayComState::create(GF_STATE state, bool check) {
 #line 351
-    GfPlayComState* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComState(state, check);
+    GfPlayComState* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComState(state, check);
     if (!check || GfGameState::getStateReserve() == GF_STATE(3)) {
         GfGameState::setStateReserve(state);
     }
@@ -297,7 +297,7 @@ bool GfPlayComWait::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComWait* GfPlayComWait::create(float time) {
 #line 393
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComWait(time);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWait(time);
 }
 
 void GfPlayComMapjump::start() { m_req = GfReqCommand::reqMapjump(m_info); }
@@ -313,7 +313,7 @@ bool GfPlayComMapjump::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMapjump* GfPlayComMapjump::create(const GfMapjumpInfo& info) {
 #line 501
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMapjump(info);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMapjump(info);
 }
 
 void GfPlayComWaitBattleEnd::start() {
@@ -339,7 +339,7 @@ void GfPlayComWaitBattleEnd::end() {
 
 GfPlayComWaitBattleEnd* GfPlayComWaitBattleEnd::create(unsigned int eventId) {
 #line 637
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComWaitBattleEnd(eventId);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWaitBattleEnd(eventId);
 }
 
 GfPlayComEvent::GfPlayComEvent(unsigned int id, unsigned int a, unsigned int b, const char* bgm, const mm::Vec3* pos,
@@ -406,7 +406,7 @@ void GfPlayComEvent::gevPlayEvent(GEV gev, unsigned int id) {
 GfPlayComEvent* GfPlayComEvent::create(unsigned int id, unsigned int a, unsigned int b, const char* bgm,
                                        const mm::Vec3* pos, float time) {
 #line 904
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComEvent(id, a, b, bgm, pos, time);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComEvent(id, a, b, bgm, pos, time);
 }
 
 void GfPlayComCallbackEventSequence::start() { GfEvent::callEventPlay(GEV(m_begin ? 12 : 13), m_id); }
@@ -417,7 +417,7 @@ bool GfPlayComCallbackEventSequence::update(const fw::UpdateInfo& info, bool fla
 
 GfPlayComCallbackEventSequence* GfPlayComCallbackEventSequence::create(int id, bool begin) {
 #line 942
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComCallbackEventSequence(id, begin);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComCallbackEventSequence(id, begin);
 }
 
 GfPlayComIraCampSave::~GfPlayComIraCampSave() { s_refCount--; }
@@ -444,12 +444,12 @@ bool GfPlayComIraCampSave::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComIraCampSave* GfPlayComIraCampSave::createForEvent() {
 #line 1006
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComIraCampSave(false);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComIraCampSave(false);
 }
 
 GfPlayComIraCampSave* GfPlayComIraCampSave::createForTutorial() {
 #line 1012
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComIraCampSave(true);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComIraCampSave(true);
 }
 
 // hand: begin GfPlayComOpenMenu::~GfPlayComOpenMenu
@@ -549,7 +549,7 @@ bool GfPlayComEventFade::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComEventFade* GfPlayComEventFade::create() {
 #line 254
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComEventFade();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComEventFade();
 }
 
 void GfPlayComEventWeather::start() {
@@ -564,7 +564,7 @@ void GfPlayComEventWeather::start() {
 
 GfPlayComEventWeather* GfPlayComEventWeather::create(WEATYPE weather) {
 #line 276
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComEventWeather(weather);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComEventWeather(weather);
 }
 
 // hand4: end
@@ -590,7 +590,7 @@ bool GfPlayComWaitEvent::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComWaitEvent* GfPlayComWaitEvent::create(float time, GF_OBJ_HANDLE* handle) {
 #line 462
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComWaitEvent(time, handle);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWaitEvent(time, handle);
 }
 
 GfPlayComAfterEventScript::~GfPlayComAfterEventScript() { s_activate--; }
@@ -622,7 +622,7 @@ GfPlayComAfterEventScript* GfPlayComAfterEventScript::create(unsigned int id) {
         GfMenuFade::setFade(1, 0, mm::Col4::black);
     }
 #line 788
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComAfterEventScript(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComAfterEventScript(id);
 }
 
 void GfPlayComEventPlayerStop::start() {
@@ -638,7 +638,7 @@ void GfPlayComEventPlayerStop::start() {
 
 GfPlayComEventPlayerStop* GfPlayComEventPlayerStop::create(bool stop) {
 #line 676
-    GfPlayComEventPlayerStop* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComEventPlayerStop(stop);
+    GfPlayComEventPlayerStop* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComEventPlayerStop(stop);
     if (stop) {
         if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
             scene->setEventPlayerStop(true);
@@ -658,7 +658,7 @@ void GfPlayComResetBladePlayerStop::start() {
 
 GfPlayComResetBladePlayerStop* GfPlayComResetBladePlayerStop::create(bool stop) {
 #line 706
-    GfPlayComResetBladePlayerStop* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComResetBladePlayerStop(stop);
+    GfPlayComResetBladePlayerStop* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComResetBladePlayerStop(stop);
     if (stop) {
         if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
             scene->setResetBladePlayerStop(true);
@@ -690,7 +690,7 @@ bool GfPlayComOpenMenu::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComOpenMenu* GfPlayComOpenMenu::create(unsigned int menu) {
 #line 1064
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComOpenMenu(menu);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComOpenMenu(menu);
 }
 
 void GfPlayComMiniGame::start() { GfMenuManager::openFullScreen(4, true, true); }
@@ -711,7 +711,7 @@ bool GfPlayComMiniGame::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMiniGame* GfPlayComMiniGame::create() {
 #line 1321
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMiniGame();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMiniGame();
 }
 
 // hand: begin GfPlayComMenuChapter::~GfPlayComMenuChapter
@@ -736,7 +736,7 @@ bool GfPlayComStartTutorial::update(const fw::UpdateInfo& info, bool flag) { ret
 
 GfPlayComStartTutorial* GfPlayComStartTutorial::create(unsigned int id) {
 #line 1229
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComStartTutorial(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComStartTutorial(id);
 }
 
 void GfPlayComOpenNpcEntry::start() {
@@ -766,7 +766,7 @@ bool GfPlayComOpenNpcEntry::update(const fw::UpdateInfo& info, bool flag) { retu
 
 GfPlayComOpenNpcEntry* GfPlayComOpenNpcEntry::create(const mm::mtl::FixedVector<unsigned short, 256>& entries) {
 #line 1277
-    GfPlayComOpenNpcEntry* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComOpenNpcEntry();
+    GfPlayComOpenNpcEntry* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComOpenNpcEntry();
     com->m_entries = entries;
     com->m_context = GfMenuCallContext::create();
     return com;
@@ -795,7 +795,7 @@ bool GfPlayComMenuChapterSave::isDisp() { return s_bExist; }
 
 GfPlayComMenuChapterSave* GfPlayComMenuChapterSave::create(unsigned int id) {
 #line 1405
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuChapterSave(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuChapterSave(id);
 }
 
 // hand: end
@@ -813,7 +813,7 @@ bool GfPlayComMenuChapter::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMenuChapter* GfPlayComMenuChapter::create(unsigned int id) {
 #line 1454
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuChapter(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuChapter(id);
 }
 
 GfPlayComMenuChapterEnd::~GfPlayComMenuChapterEnd() { s_activate--; }
@@ -830,7 +830,7 @@ bool GfPlayComMenuChapterEnd::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMenuChapterEnd* GfPlayComMenuChapterEnd::create(unsigned int id) {
 #line 1502
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuChapterEnd(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuChapterEnd(id);
 }
 
 GfPlayComMenuZone::~GfPlayComMenuZone() { s_activate--; }
@@ -852,7 +852,7 @@ bool GfPlayComMenuZone::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMenuZone* GfPlayComMenuZone::create(unsigned int id) {
 #line 1558
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuZone(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuZone(id);
 }
 
 GfPlayComMenuDummyTutorial::~GfPlayComMenuDummyTutorial() { s_activate--; }
@@ -869,7 +869,7 @@ bool GfPlayComMenuDummyTutorial::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMenuDummyTutorial* GfPlayComMenuDummyTutorial::create(unsigned int id) {
 #line 1602
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuDummyTutorial(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuDummyTutorial(id);
 }
 
 // hand: begin void GfPlayComMenuCommon::end
@@ -888,7 +888,7 @@ bool GfPlayComMenuPrecious::update(const fw::UpdateInfo& info, bool flag) { retu
 
 GfPlayComMenuPrecious* GfPlayComMenuPrecious::create(unsigned int id) {
 #line 1739
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuPrecious(id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuPrecious(id);
 }
 
 // hand: end
@@ -925,7 +925,7 @@ GfPlayComMenuCommon::~GfPlayComMenuCommon() {
 
 bool GfPlayComMenuCommon::isDisp(unsigned int id) {
     for (mm::mtl::FixedQueue<unsigned int, 32>::iterator it = s_list.begin(); it != s_list.end(); ++it) {
-        if ((*it >> 24) == 0 && (*it & 0xFFFFFF) == id) {
+        if ((*it & 0xFFFFFF) == id && (*it >> 24) == 0) {
             return true;
         }
     }
@@ -944,7 +944,7 @@ int GfPlayComMenuCommon::getResult(unsigned int id) {
 GfPlayComMenuCommon* GfPlayComMenuCommon::create(unsigned int id) {
     unsigned int handle = s_gblHandle++;
 #line 1837
-    GfPlayComMenuCommon* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuCommon(id, handle);
+    GfPlayComMenuCommon* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuCommon(id, handle);
     if (s_list.size() >= 32) {
         s_list.pop_front();
     }
@@ -987,7 +987,7 @@ GfPlayComMenuCommonFromParam::~GfPlayComMenuCommonFromParam() {
 GfPlayComMenuCommonFromParam* GfPlayComMenuCommonFromParam::create(const MenuCommonWindowParam& param) {
     unsigned int handle = s_gblHandle++;
 #line 1935
-    GfPlayComMenuCommonFromParam* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuCommonFromParam(param, handle);
+    GfPlayComMenuCommonFromParam* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuCommonFromParam(param, handle);
     if (s_list.size() >= 32) {
         s_list.pop_front();
     }
@@ -1004,7 +1004,7 @@ void GfPlayComSalvage::end() {
 
 GfPlayComSalvage* GfPlayComSalvage::create(GF_OBJ_HANDLE* handle) {
 #line 2063
-    GfPlayComSalvage* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComSalvage(handle);
+    GfPlayComSalvage* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComSalvage(handle);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         com->m_pause = scene->createPlayerPause();
     }
@@ -1047,7 +1047,7 @@ void GfPlayComGmkTutorialSeq::end() {
 
 GfPlayComGmkTutorialSeq* GfPlayComGmkTutorialSeq::create(const char* name, unsigned int id) {
 #line 2458
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComGmkTutorialSeq(name, id);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComGmkTutorialSeq(name, id);
 }
 
 bool GfPlayComPlayerDead::isDead() {
@@ -1060,7 +1060,7 @@ bool GfPlayComPlayerDead::isDead() {
 inline void GfPlayComPlayerDead::setDeadType(GfPlayerDead dead) {
     m_deadType = dead;
 #line 2562
-    m_camera = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfDeadCamera(m_deadType);
+    m_camera = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfDeadCamera(m_deadType);
     MsgObjectNotifyDead msg;
     msg.m_deadType = m_deadType;
     SCOM_CHAR_DEAD::create(GfGameManager::getControlMover(), msg);
@@ -1113,7 +1113,7 @@ void GfPlayComPlayerDead::gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const&
 
 GfPlayComPlayerDead* GfPlayComPlayerDead::create(GfPlayerDead dead) {
 #line 2705
-    GfPlayComPlayerDead* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComPlayerDead(dead);
+    GfPlayComPlayerDead* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComPlayerDead(dead);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         scene->setDeadType(dead);
     }
@@ -1164,7 +1164,7 @@ void GfPlayComTalk::end() {
         QuestID quest = m_lastOrder == GfQuestManager::getLastOrder() ? QuestID() : GfQuestManager::getLastOrder();
         GfQuestUtil::finishTalkNpc(m_map, m_npc, quest);
     }
-    if (!GfManager::isExecModeThater() && GfGameManager::isGameTypeIra() && m_newMeet) {
+    if (!GfManager::isExecModeThater() && GfGameManager::isGameTypeIra() && m_newMeet == true) {
         GfMenuManager::requestNpcEntry(m_npc);
     }
     s_questTargetNpc = 0;
@@ -1181,7 +1181,7 @@ bool GfPlayComTalk::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComTalk* GfPlayComTalk::create(const GfSetupPfTalk& talk) {
 #line 2844
-    GfPlayComTalk* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComTalk(talk);
+    GfPlayComTalk* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComTalk(talk);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         com->m_pause = scene->createPlayerPause();
     }
@@ -1247,7 +1247,7 @@ bool GfPlayComResetBlade::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComResetBlade* GfPlayComResetBlade::create(unsigned int blade, int mode) {
 #line 3349
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComResetBlade(blade, mode);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComResetBlade(blade, mode);
 }
 
 GfPlayComResetBlade::~GfPlayComResetBlade() {
@@ -1259,7 +1259,7 @@ GfPlayComResetBlade::~GfPlayComResetBlade() {
 
 GfPlayComResetBlade* GfPlayComResetBlade::createPartySwitch() {
 #line 3355
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComResetBlade(3, -1);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComResetBlade(3, -1);
 }
 
 bool GfPlayComResetBlade::isPlaying(unsigned int slot) {
@@ -1295,7 +1295,7 @@ GfPlayComMenuObjCommonText::~GfPlayComMenuObjCommonText() {
 
 GfPlayComMenuObjCommonText* GfPlayComMenuObjCommonText::create(GfMenuObjCommonText::OpenKizunaParam& param) {
 #line 3577
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMenuObjCommonText(param);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuObjCommonText(param);
 }
 
 void GfPlayComMapjumpForLeaveArena::start() {
@@ -1329,7 +1329,7 @@ bool GfPlayComMapjumpForLeaveArena::update(const fw::UpdateInfo& info, bool flag
 
 GfPlayComMapjumpForLeaveArena* GfPlayComMapjumpForLeaveArena::create(const GfMapjumpInfo& info) {
 #line 3707
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMapjumpForLeaveArena(info);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMapjumpForLeaveArena(info);
 }
 
 void GfPlayComMapjumpForBattleMapFromArena::start() {
@@ -1353,7 +1353,7 @@ bool GfPlayComMapjumpForBattleMapFromArena::update(const fw::UpdateInfo& info, b
 
 GfPlayComMapjumpForBattleMapFromArena* GfPlayComMapjumpForBattleMapFromArena::create(const GfMapjumpInfo& info) {
 #line 3753
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComMapjumpForBattleMapFromArena(info);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMapjumpForBattleMapFromArena(info);
 }
 
 bool GfPlayComWaitArenaStateField::update(const fw::UpdateInfo& info, bool flag) {
@@ -1368,7 +1368,7 @@ bool GfPlayComWaitArenaStateField::update(const fw::UpdateInfo& info, bool flag)
 
 GfPlayComWaitArenaStateField* GfPlayComWaitArenaStateField::create() {
 #line 3785
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComWaitArenaStateField();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWaitArenaStateField();
 }
 
 void GfPlayComStartChallengeBattle::start() {
@@ -1390,7 +1390,7 @@ void GfPlayComStartChallengeBattle::gevMapjump(GEV gev, const MapjumpCallbackInf
 
 GfPlayComStartChallengeBattle* GfPlayComStartChallengeBattle::create(const ArenaBattleStart& start) {
 #line 3851
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComStartChallengeBattle(start);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComStartChallengeBattle(start);
 }
 
 // hand5: end
@@ -1412,7 +1412,7 @@ bool GfPlayComGmkCameraSeq::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComGmkCameraSeq* GfPlayComGmkCameraSeq::create(mm::mtl::IntrusivePtr<fw::Camera> camera) {
 #line 2515
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComGmkCameraSeq(camera);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComGmkCameraSeq(camera);
 }
 
 // hand5: end
@@ -1482,7 +1482,7 @@ bool GfPlayComChainAttack::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComChainAttack* GfPlayComChainAttack::create() {
 #line 3191
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComChainAttack();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComChainAttack();
 }
 
 void GfPlayComArtsMovie::start() {
@@ -1503,7 +1503,7 @@ bool GfPlayComArtsMovie::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComArtsMovie* GfPlayComArtsMovie::create(const char* name) {
 #line 3234
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComArtsMovie(name);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComArtsMovie(name);
 }
 
 void GfPlayComExecuteSignal::start() {
@@ -1517,7 +1517,7 @@ GfPlayComExecuteSignal* GfPlayComExecuteSignal::create(bool start, GfSequentialP
         return nullptr;
     }
 #line 3130
-    GfPlayComExecuteSignal* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComExecuteSignal(start, signal);
+    GfPlayComExecuteSignal* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComExecuteSignal(start, signal);
     if (start) {
         signal->m_active = true;
     }
@@ -1560,7 +1560,7 @@ bool GfPlayComGimmickTaskComplete::update(const fw::UpdateInfo& info, bool flag)
 
 GfPlayComGimmickTaskComplete* GfPlayComGimmickTaskComplete::create(gmk::GmkType type, unsigned int id, float time) {
 #line 3004
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComGimmickTaskComplete(type, id, time);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComGimmickTaskComplete(type, id, time);
 }
 
 // hand4: end
@@ -1597,7 +1597,7 @@ bool GfPlayComQuestOrderUI::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComQuestOrderUI* GfPlayComQuestOrderUI::create(QuestID id, bool flag) {
 #line 2905
-    GfPlayComQuestOrderUI* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComQuestOrderUI(id, flag);
+    GfPlayComQuestOrderUI* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComQuestOrderUI(id, flag);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         scene->setPlayerTalkForce(true);
     }
@@ -1633,7 +1633,7 @@ bool GfPlayComQuestCompleteUI::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComQuestCompleteUI* GfPlayComQuestCompleteUI::create(QuestID id, QuestID next, QSTATE state) {
 #line 2969
-    GfPlayComQuestCompleteUI* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComQuestCompleteUI(id, next, state);
+    GfPlayComQuestCompleteUI* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComQuestCompleteUI(id, next, state);
     GfQuestManager::setCompleteQuest(id, next, state);
     return com;
 }
@@ -1641,14 +1641,14 @@ GfPlayComQuestCompleteUI* GfPlayComQuestCompleteUI::create(QuestID id, QuestID n
 // hand4: end
 GfPlayComReturnTitle* GfPlayComReturnTitle::create(const ParamReturnTitle& param) {
 #line 3058
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComReturnTitle(param);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComReturnTitle(param);
 }
 // end generated: GfPlayComReturnTitle
 
 // generated: GfPlayComHoodHomuraBattou
 GfPlayComHoodHomuraBattou* GfPlayComHoodHomuraBattou::create() {
 #line 3519
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComHoodHomuraBattou();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComHoodHomuraBattou();
 }
 // end generated: GfPlayComHoodHomuraBattou
 
@@ -1666,7 +1666,7 @@ void GfPlayComCollect::end() {
 
 GfPlayComCollect* GfPlayComCollect::create(GF_OBJ_HANDLE* handle) {
 #line 2117
-    GfPlayComCollect* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComCollect(handle);
+    GfPlayComCollect* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComCollect(handle);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         com->m_pause = scene->createPlayerPause();
     }
@@ -1757,7 +1757,7 @@ bool GfPlayComFieldTbox::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComFieldTbox* GfPlayComFieldTbox::create(GF_OBJ_HANDLE* handle) {
 #line 2258
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComFieldTbox(handle);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComFieldTbox(handle);
 }
 // end generated: GfPlayComFieldTbox
 
@@ -1785,7 +1785,7 @@ GfPlayComFieldSeq* GfPlayComFieldSeq::create(IFieldSeq* seq, GF_OBJ_HANDLE* hand
         return nullptr;
     }
 #line 2322
-    GfPlayComFieldSeq* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComFieldSeq(seq, handle);
+    GfPlayComFieldSeq* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComFieldSeq(seq, handle);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         com->m_pause = scene->createPlayerPause();
     }
@@ -1821,7 +1821,7 @@ bool GfPlayComBattleStart::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComBattleStart* GfPlayComBattleStart::create(bool flag) {
 #line 3097
-    GfPlayComBattleStart* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComBattleStart(flag);
+    GfPlayComBattleStart* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComBattleStart(flag);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         scene->setAutoBattle(true);
     }
@@ -1896,7 +1896,7 @@ bool GfPlayComOpenMenu2::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComOpenMenu2* GfPlayComOpenMenu2::create(unsigned int menu, MAINMENU main) {
 #line 1161
-    GfPlayComOpenMenu2* com = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComOpenMenu2();
+    GfPlayComOpenMenu2* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComOpenMenu2();
     com->m_menu = menu;
     com->m_main = main;
     return com;
@@ -1922,7 +1922,7 @@ bool GfPlayComWaitPlayerToStartGmkTuto::update(const fw::UpdateInfo& info, bool 
 
 GfPlayComWaitPlayerToStartGmkTuto* GfPlayComWaitPlayerToStartGmkTuto::create() {
 #line 2361
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComWaitPlayerToStartGmkTuto();
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWaitPlayerToStartGmkTuto();
 }
 
 GfPlayComScriptTutorialSeq::~GfPlayComScriptTutorialSeq() { s_refCount--; }
@@ -1953,7 +1953,7 @@ bool GfPlayComScriptTutorialSeq::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComScriptTutorialSeq* GfPlayComScriptTutorialSeq::create(const char* name, unsigned int startId) {
 #line 3922
-    return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfPlayComScriptTutorialSeq(name, startId);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComScriptTutorialSeq(name, startId);
 }
 
 // hand: end

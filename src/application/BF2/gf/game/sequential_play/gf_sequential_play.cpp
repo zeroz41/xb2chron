@@ -71,7 +71,7 @@ GfSequentialPlay::~GfSequentialPlay() {}
 
 void GfSequentialPlay::build(const GfSetupParam& param) {
 #line 52
-    new (getAllocator(ALLOCATOR(1)), __FILE__, __LINE__, 8) GfSequentialPlay(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfSequentialPlay(param);
 }
 
 void GfSequentialPlay::destroy() {

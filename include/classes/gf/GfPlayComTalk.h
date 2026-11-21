@@ -36,7 +36,13 @@ public:
     unsigned int m_map;     // GfGameManager::getMapID when created
     QuestID m_quest;        // GfQuestManager::getProgressCurrentQuest(0) at the start
     QuestID m_lastOrder;    // GfQuestManager::getLastOrder at the start
+#ifdef XC2_SW2
+    // a byte, not a bool, on Switch 2: end compares it with 1 (0x71003873D0 +0x78..+0x80: ldrb, cmp #1, b.ne) where
+    // the Switch 1 build tests bit 0; start stores 1 (0x71003872B0 +0x108)
+    unsigned char m_newMeet;  // the talk set the NPC's met flag (GfDataNpc::isHitonowaMeetsFlag changed)
+#else
     bool m_newMeet;         // the talk set the NPC's met flag (GfDataNpc::isHitonowaMeetsFlag changed)
+#endif
 };
 }  // namespace gf
 #endif
