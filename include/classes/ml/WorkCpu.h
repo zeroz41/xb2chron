@@ -35,7 +35,13 @@ public:
         unsigned int pad_4;
         // 0x8 the group's jobs on each CPU, by the CPU less one (wkTail moves each job to its own CPU's; the name is
         // not the original's)
+#ifdef XC2_SW2
+        // SW2 keeps six (its m_group's nodes are 0x40 bytes: the list ends at 0x2440, where the constructor sets
+        // pad_1738)
+        reslist<TJOB*>* m_job[6];
+#else
         reslist<TJOB*>* m_job[3];
+#endif
     };
 
     WorkCpu(const char* name, WorkObj* parent);
@@ -156,19 +162,34 @@ public:
     // 0x1C0 the values swapped each frame, one list per CPU: entrySwap enters a value in the shortest of the first
     // m_cpuNum and keeps the list's index as its getCpuBank, removeSwap picks the list by it, thSwap swaps one list
     // (the name is not the original's)
+#ifdef XC2_SW2
+    // SW2 keeps six lists (the constructor installs the reslist table at 0x1C0 to 0x300) and 0x30 bytes of its own
+    // before m_group, which fn_7100BD49A0 constructs at 0x370
+    reslist<IThreadValue*> m_swap[6];
+    unsigned char pad_340[0x30];
+#else
     reslist<IThreadValue*> m_swap[3];
+#endif
     // 0x280 the job groups (createGroupHandle, releaseGroupHandle) (the name is not the original's)
     mm::mtl::FixedList<GRPLIST, 128> m_group;
     int pad_1738;                      // 0x1738 the constructor sets 1; getWaitingJob, wakeup test it
     int pad_173c;                      // 0x173C the constructor sets 1
     // 0x1740 the thread work of each CPU, m_cpuNum of them (isInitialized asks each it is logged in; the name is not
     // the original's)
+#ifdef XC2_SW2
+    WorkCpuThread* m_thread[6];  // SW2's constructor zeroes six from 0x2448
+#else
     WorkCpuThread* m_thread[3];
+#endif
     // 0x1758 the job group the renderer wakes (beginRender) and syncs (endUpdate); -1 for none (the name is not the
     // original's)
     int m_renderGroup;
     // 0x175C the job group swapBank wakes and syncs; -1 for none (the name is not the original's)
     int m_swapGroup;
+#ifdef XC2_SW2
+    // SW2 has 8 more bytes here: its constructor clears m_rendering at 0x2488 and m_bank at 0x248C (getEven)
+    unsigned char pad_2480[0x8];
+#endif
     bool m_rendering;                  // 0x1760 set while thRender renders (the name is not the original's)
     unsigned char pad_1761[0x3];
     int m_bank;                        // 0x1764 getEven (the name is not the original's)
@@ -185,6 +206,12 @@ public:
     // information (add/removeSystemInfoListener), under one lock (the names are not the original's)
     mm::mtl::FixedList<IWorkBackground*, 32> m_backgroundListener;
     mm::mtl::FixedList<IWorkInfomation*, 32> m_systemInfoListener;  // 0x1DE0
+#ifdef XC2_SW2
+    // SW2 has a fourth list of 8-byte values after it (the constructor builds lists at 0x2688, 0x28C8, 0x2B08 and
+    // 0x2D48; addBackgroundListener uses 0x28C8 and its neighbours fn_7100BD30C0 and fn_7100BD3220 0x2B08;
+    // element type not recovered)
+    mm::mtl::FixedList<void*, 32> pad_2d48;
+#endif
     unsigned long m_mainThreadId;      // 0x2020 getMainThreadId (the name is not the original's)
     int m_bankCount[2];                // 0x2028 beginFrame zeroes the current bank's (the name is not the original's)
     float m_renderTime;                // 0x2030 thRender's time of WorkRootState::renderWork (the name is not the original's)

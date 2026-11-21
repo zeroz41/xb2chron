@@ -429,8 +429,11 @@ namespace grlib {
 CGLibDeviceObj::CGLibDeviceObj() {}
 
 void CGLibDeviceVI::init() {
+#ifndef XC2_SW2
+    // SW2's VI has no size (inline in CGLibDeviceObj::init there)
     m_width = 1280;
     m_height = 720;
+#endif
     nn::vi::Initialize();
     nn::vi::OpenDefaultDisplay(&m_display);
     NN_ASSERT(nn::vi::CreateLayer(&m_layer, m_display).IsSuccess());

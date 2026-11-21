@@ -4477,6 +4477,17 @@ void FileResTh::setMem(void* data, int size, const char* path, bool ownsData) {
     SetName(PathUtil::getFilePtrFromPath(path));
 }
 
+#ifdef XC2_SW2
+void FileResTh::fn_7100BA0360(void* data, int size, unsigned long timeStamp, unsigned long extra,
+                              mm::mtl::IAllocator* allocator) {
+    m_data = data;
+    m_size = size;
+    m_timeStamp = timeStamp;
+    m_extra = extra;
+    m_allocator = allocator;
+}
+#endif
+
 DevFileArchiver::DevFileArchiver(mtl::ALLOC_HANDLE handle) : m_handle(handle), m_dicAllocator(handle) {
     for (int i = 0; i < 8; i++) {
         m_medias[i].m_media = static_cast<MEDIA>(i);

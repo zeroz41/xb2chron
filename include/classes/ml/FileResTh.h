@@ -17,6 +17,14 @@ public:
     FileResTh();
     virtual ~FileResTh();  // slot 0
     virtual void setMem(void*, int, char const*, bool);  // slot 5
+#ifdef XC2_SW2
+    // SW2's table (0x7100E62FE0) has two more slots here, so loadBlock is slot 8 (readTextureMapFile calls +0x40)
+    // slot 6: sets m_data, m_size, m_timeStamp, m_extra and m_allocator from its arguments
+    virtual void fn_7100BA0360(void* data, int size, unsigned long timeStamp, unsigned long extra,
+                               mm::mtl::IAllocator* allocator);
+    // slot 7: hands its argument, m_data and m_size to an SDK call (not recovered)
+    virtual void fn_7100BA0380(void*);
+#endif
     // whether the read started (fw::BdatManager::Impl's loadBdat and reloadBdat test the result)
     virtual bool loadBlock(mtl::ALLOC_HANDLE, char const*, unsigned int, unsigned int);  // slot 6
     virtual bool loadBlock(mm::mtl::IAllocator*, char const*, unsigned int);  // slot 7 (returns whether the read started, like slot 6)
@@ -43,6 +51,13 @@ public:
     // the handle's, set by OnFileEvent (the name is not the original's): release frees m_data through it when set
     // (slot 3), else through mtl::MemManager; to 0x100, the size DrShdLgtMan::reloadShader allocates
     mm::mtl::IAllocator* m_allocator;
+#ifdef XC2_SW2
+    // SW2's is 0x110 bytes (readTextureMapFile's new): the constructor zeroes 0x100 and 0x104, OnFileEvent sets
+    // 0x104 from the handle's 0x1EC (the names are not the original's)
+    unsigned int pad_100;
+    int pad_104;
+    unsigned char pad_108[0x8];
+#endif
 };
 }  // namespace ml
 

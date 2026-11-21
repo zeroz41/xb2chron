@@ -448,7 +448,13 @@ public:
     // 0x256, 0x258: EmitterArg::get_kf's key indices for m_spdKey and m_sizeKey (the names are not the original's)
     short m_spdKeyIndex;
     short m_sizeKeyIndex;
+#ifdef XC2_SW2
+    // SW2 has four more bytes before m_drawLayer: createRGB01 still reads key indices at 0x25A and 0x25C,
+    // prioritySort reads m_drawLayer at 0x264, emitter_set_viewnum's m_viewNum is at 0x278
+    unsigned char pad_25a[0xA];
+#else
     unsigned char pad_25a[0x6];
+#endif
     unsigned char m_drawLayer;  // 0x260: 0xFF gives the draw constants -3 (the name is not the original's)
     // 0x261: low four bits; 1 makes createCommon link the particle in first (the name is not the original's)
     unsigned char m_allocMode : 4;
@@ -469,7 +475,13 @@ public:
     unsigned short m_computeIndex;
     unsigned short m_computeCount;
     unsigned short m_computeBlock;
+#ifdef XC2_SW2
+    // SW2 has four more bytes here: emitter_create_local_check reads 0x2B0 for SW1's 0x2A8 and createScale01 the
+    // size key table at 0x2C8
+    unsigned char pad_284[0x3C];
+#else
     unsigned char pad_280[0x38];
+#endif
     // 0x2B8, 0x2C0, 0x2C8: EmitterArg::get_kf's last argument for the speed, size and rotation keys (the names are
     // not the original's)
     float* m_pSpdKfTable;

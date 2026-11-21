@@ -85,7 +85,13 @@ typedef struct NVNprogram { char reserved[168]; } NVNprogram;
 typedef struct NVNprogram { char reserved[192]; } NVNprogram;
 #endif
 typedef struct NVNshaderData { NVNbufferAddress data; const void* control; } NVNshaderData;
+#ifdef XC2_SW2
+// 12288 bytes in the Switch 2 SDK: grlib::CGLibDeviceObj::init (0x71008D9D40) keeps the queue at 0x3000 and the
+// video interface after it at 0x6000
+typedef struct NVNqueue { char reserved[12288]; } NVNqueue;
+#else
 typedef struct NVNqueue { char reserved[8192]; } NVNqueue;
+#endif
 typedef struct NVNqueueBuilder { char reserved[64]; } NVNqueueBuilder;
 typedef struct __attribute__((aligned(8))) NVNsampler { char reserved[96]; } NVNsampler;  // 8-aligned as the SDK declares it (releaseParams reads 0x60..0x67 as one word)
 typedef struct NVNsamplerBuilder { char reserved[96]; } NVNsamplerBuilder;

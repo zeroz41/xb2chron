@@ -19,16 +19,33 @@ public:
     grlib::CGLibRenderTarget* m_pOrgDepth;   // "orgDep"
     unsigned char pad_28[0x18];
     grlib::CGLibRenderTarget* m_pTarget1;  // RenderSeparate's second target, with m_pDepthBloom
+#ifdef XC2_SW2
+    // SW2 grows the info by 0x20 before the camera, in three places: ScreenRenderManager::RenderSeparate reads
+    // m_pTarget2 at 0x60, m_pDepthColor at 0x70 and m_pDepthBloom at 0x78 (the targets before stay put),
+    // ComputeManager::calculateParticle the shadow textures at 0xA0, effect::SystemManager::updateCam the eye at
+    // 0xD0; everything after is 0x20 further (fxcore_setup_target_update's 0x1F0, draw_common_uparam's 0x564,
+    // RenderScreen's 0x570, alphaRender's 0x580, draw_capture's 0x590)
+    unsigned char pad_48[0x18];
+#else
     unsigned char pad_48[0x10];
+#endif
     grlib::CGLibRenderTarget* m_pTarget2;  // RenderSeparate's last target when there is one
     grlib::CGLibRenderTarget* m_pCapture;  // 0x60: RenderGrObj::draw_capture draws the captured screen to it
     grlib::CGLibRenderTarget* m_pDepthColor;  // "depCol"; its size is the separation's
     grlib::CGLibRenderTarget* m_pDepthBloom;  // "depBlm", none without bloom
+#ifdef XC2_SW2
+    unsigned char pad_78[0x20];
+#else
     unsigned char pad_78[0x18];
+#endif
     // 0x90: the textures ComputeManager::calculateParticle binds to the shader's "shw1", "shw2" and "shw3" (the name
     // is not the original's)
     grlib::CGLibTextureBuffer* m_pShadowTex[3];
+#ifdef XC2_SW2
+    unsigned char pad_a8[0x18];
+#else
     unsigned char pad_a8[0x8];
+#endif
     // the camera (effect::SystemManager::updateCam reads them; the names are not the original's)
     mm::Vec3 m_eye;
     mm::Vec3 m_target;
