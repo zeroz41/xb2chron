@@ -28,7 +28,18 @@ enum ALLOCATOR : unsigned int {};
 GfAllocator* getAllocator(ALLOCATOR allocator);
 }  // namespace gf
 
-// `new (allocator, __FILE__, __LINE__, alignment) T(...)`
+// the source position a `new (allocator, file, line, alignment)` records (the macros' names are not the
+// original's): the Switch 2 build passes "" and 0 at every call (BladeChangeManager::Create 0x71000175EC, the
+// SCOM create functions: x2 = the empty string 0x7100C0A041, x3 = xzr); Switch 1 the file and its line
+#ifdef XC2_SW2
+#define GF_NEW_FILE ""
+#define GF_NEW_LINE 0
+#else
+#define GF_NEW_FILE __FILE__
+#define GF_NEW_LINE __LINE__
+#endif
+
+// `new (allocator, GF_NEW_FILE, GF_NEW_LINE, alignment) T(...)`
 void* operator new(unsigned long size, gf::GfAllocator* allocator, const char* file, unsigned long line, int alignment);
 void* operator new[](unsigned long size, gf::GfAllocator* allocator, const char* file, unsigned long line,
                      int alignment);

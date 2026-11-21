@@ -228,6 +228,13 @@ public:
         ListNode* added = node(index);
         new (added->m_value) T(value);
         added->m_index = index;
+#ifdef XC2_SW2
+        // Switch 2's fixed_list.h sets the new node's links to its own index first (SCOM_PARTY_ADD::removeBlade
+        // 0x710064B990 +0x12C..+0x134, its inlined request push: three strh of the index at 0x8/0xA/0xC, both links
+        // stored over later)
+        added->m_next = index;
+        added->m_prev = index;
+#endif
         ++m_num_nodes;
 #line 246 MM_MTL_FIXED_LIST_PATH
         MM_ASSERT(m_num_nodes <= N + 1);
@@ -247,6 +254,12 @@ public:
         ListNode* added = node(index);
         new (added->m_value) T(value);
         added->m_index = index;
+#ifdef XC2_SW2
+        // Switch 2's fixed_list.h sets the new node's links to its own index first (GfSequentialPlay::addWait
+        // 0x710038E6B0 +0x50..+0x58: three strb of the index at 0x8/0x9/0xA, both links stored over later)
+        added->m_next = index;
+        added->m_prev = index;
+#endif
         ++m_num_nodes;
 #line 224 MM_MTL_FIXED_LIST_PATH
         MM_ASSERT(m_num_nodes <= N);
