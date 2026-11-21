@@ -62,15 +62,6 @@ ScnObjEnvColiDr::~ScnObjEnvColiDr() {
     }
 }
 
-ScnObjEnvColiDr* ScnObjEnvColiDr::create(Scn* scn, const void* res, int view) {
-    if (!scn->m_pool->isValidInsert(4)) {
-        return nullptr;
-    }
-    ScnObjEnvColiDr* obj = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjEnvColiDr(scn, res, view);
-    scn->m_pool->insert(obj);
-    return obj;
-}
-
 inline ScnObjIBLDr::ScnObjIBLDr(Scn* scn, const void* res, int view) : ScnObjIBL(scn), m_pPack(nullptr), m_view(view) {
     ScnRenderDrSys* render = m_scn->m_renderDrSys;
     if (render != nullptr && render->m_drMan != nullptr && render->m_drMan->m_iblMan[view] != nullptr) {
@@ -86,33 +77,6 @@ ScnObjIBLDr::~ScnObjIBLDr() {
         }
     }
 }
-
-ScnObjIBLDr* ScnObjIBLDr::create(Scn* scn, const void* res, int view) {
-    if (!scn->m_pool->isValidInsert(5)) {
-        return nullptr;
-    }
-    ScnObjIBLDr* obj = new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjIBLDr(scn, res, view);
-    scn->m_pool->insert(obj);
-    return obj;
-}
-
-void ScnObjIBLDr::setReferencePos(const mm::Vec3&) {}
-
-const mm::Vec3& ScnObjIBLDr::getReferencePos() const { return mm::Vec3::zero; }
-
-void ScnObjIBLDr::setFromCaptureTool() { m_pPack->m_captureMode = 2; }
-
-void ScnObjIBLDr::dispDebugWindow(bool, const char*, ml::WinProc*) {}
-
-void ScnObjIBLDr::apply() {
-    if (DrGlobalIBLPack* pack = m_pPack) {
-        pack->m_flags = !isDisp() ? (pack->m_flags | DrGlobalIBLPack::FLAG_HIDE) : (pack->m_flags & ~DrGlobalIBLPack::FLAG_HIDE);
-    }
-}
-
-void ScnObjIBLDr::setName(const char*) {}
-
-const char* ScnObjIBLDr::getName() const { return "IBLList"; }
 
 inline ScnObjLightDrSys::ScnObjLightDrSys(Scn* scn, const void* res, int view)
     : ScnObjLight(scn), m_pRes(res), m_pEnvObj(nullptr), m_view(view) {

@@ -154,38 +154,6 @@ void DrPixlPostObjCapture::renderDef() {
     }
 }
 
-unsigned int DrPixlPostObjCubeMapMultiIBL::getPremMipCount() const { return m_premMipCount; }
-
-bool DrPixlPostObjCubeMapMultiIBL::requestIBL(DrRequetIBL& request) {
-    DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
-    if (!parm->m_multiIBL || m_requests.full()) {
-        return false;
-    }
-    int count = 0;
-    for (mm::mtl::FixedQueue<DrRequetIBL, 30>::iterator it = m_requests.begin(); it != m_requests.end(); ++it) {
-        if ((*it).m_id == request.m_id) {
-            if (*(*it).m_pState == 1) {
-                return false;
-            }
-            if (++count == 4) {
-                return false;
-            }
-        }
-    }
-    *request.m_pState = 1;
-    m_requests.push_back(request);
-    return true;
-}
-
-void DrPixlPostObjCubeMapMultiIBL::cancelIBL(unsigned long id) {
-    const mm::mtl::FixedQueue<DrRequetIBL, 30>& requests = m_requests;
-    for (mm::mtl::FixedQueue<DrRequetIBL, 30>::const_iterator it = requests.begin(); it != requests.end(); ++it) {
-        if ((*it).m_id == id) {
-            *(*it).m_pState = 3;
-        }
-    }
-}
-
 DrPixlPostObjExpStencil::DrPixlPostObjExpStencil(DrMan* drMan) : m_pDrMan(drMan) {}
 
 DrPixlPostObjExpStencil::~DrPixlPostObjExpStencil() {}
@@ -1182,96 +1150,7 @@ DrPixlRenderTarget* DrPixlShadowRaytrace::getTemporalHistoryTexture() { return m
 
 DrRequetIBL::DrRequetIBL(DrLightObjGlobalIBL* ibl) : m_pIBL(ibl), m_id(reinterpret_cast<unsigned long>(ibl)) {}
 
-unsigned int DrRequetIBL::getTextureNum() const { return m_pIBL->m_textureNum; }
-
-const grlib::CGLibTextureBuffer* DrRequetIBL::getTexture(unsigned int index) const { return &m_pIBL->m_texture[index]; }
-
-const mm::Mat44* DrRequetIBL::getSHMatrix(unsigned int index, unsigned int term) const {
-    return m_pIBL->m_shMatrix + (term + index * 4);
-}
-
-float DrRequetIBL::getSkyIntensity() const { return m_pIBL->m_skyIntensity; }
-
-float DrRequetIBL::getDirLightIntensity() const { return m_pIBL->m_dirLightIntensity; }
-
-const mm::Vec3* DrRequetIBL::getAdditionalAmbient() const { return &m_pIBL->m_additionalAmbient; }
-
-unsigned int DrRequetIBL::getVersion() const { return m_pIBL->m_version; }
-
-DrShdLgtHybrid::DrShdLgtHybrid(DrMan* drMan) {
-    m_pDrMan = drMan;
-    m_pClustered = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtClustered(drMan, false);
-    m_pTileBasedDr = new (drMan->m_workHandle, nullptr, 0, 4, false) DrShdLgtTileBasedDr(drMan);
-}
-
-DrShdLgtHybrid::~DrShdLgtHybrid() {
-    if (m_pClustered) {
-        delete m_pClustered;
-        m_pClustered = nullptr;
-    }
-    if (m_pTileBasedDr) {
-        delete m_pTileBasedDr;
-        m_pTileBasedDr = nullptr;
-    }
-}
-
 DrShdCubeCapFilter::DrShdCubeCapFilter(DrMan* drMan) : m_pDrMan(drMan) {}
-
-DrShdCubeCapFilter::~DrShdCubeCapFilter() {}
-
-void DrShdLgtHybrid::stockBegin() {
-    m_pClustered->stockBegin();
-    m_pTileBasedDr->stockBegin();
-}
-
-void DrShdLgtHybrid::stockEnd() {
-    m_pClustered->stockEnd();
-    m_pTileBasedDr->stockEnd();
-}
-
-void DrShdLgtHybrid::update() {
-    m_pClustered->update();
-    m_pTileBasedDr->update();
-}
-
-void DrShdLgtHybrid::setupCate(int cateIdx) {
-    m_cateIdx = cateIdx;
-    m_pClustered->setupCate(cateIdx);
-    m_pTileBasedDr->setupCate(cateIdx);
-}
-
-void DrShdLgtHybrid::addViewInfo(int view) {
-    m_pClustered->addViewInfo(view);
-    m_pTileBasedDr->addViewInfo(view);
-}
-
-void DrShdLgtHybrid::delViewInfo(int view) {
-    m_pClustered->delViewInfo(view);
-    m_pTileBasedDr->delViewInfo(view);
-}
-
-void DrShdLgtHybrid::stockPntList(DrLightObjPnt* light) {
-    m_pClustered->stockPntList(light);
-    m_pTileBasedDr->stockPntList(light);
-}
-
-void DrShdLgtHybrid::stockSptList(DrLightObjSpt* light) {
-    m_pClustered->stockSptList(light);
-    m_pTileBasedDr->stockSptList(light);
-}
-
-void DrShdLgtHybrid::render(DrShdLgtMan* shdLgtMan, DrLightMan* lightMan) {
-    switch (m_pDrMan->m_shdLgtType) {
-    case 0:
-        m_pTileBasedDr->render(shdLgtMan, lightMan);
-        break;
-    case 1:
-        if (!DrMan::getIns()->m_clusteredRenderOff) {
-            m_pClustered->render(shdLgtMan, lightMan);
-        }
-        break;
-    }
-}
 
 void DrShdLgtHybrid::debugRender() {
     switch (m_pDrMan->m_shdLgtType) {

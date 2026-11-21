@@ -65,33 +65,6 @@
 namespace gf {
 namespace pc {
 
-bool StateBattleIdle::Enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    StateUtil::setFallDamageDisable(*behavior, false);
-    return StateBattleActionBase::Enter(behavior, prev);
-}
-
-void StateBattleIdle::Leave(GfComBehaviorPc*, ai::State*) {}
-
-void StateBattleIdle::Update(btl::BattleCharacter* chr, GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    StateBattleActionBase::Update(chr, behavior, info);
-}
-
-inline const char* StateBattleIdle::getName() const {
-    return "StateBattleIdle";
-}
-
-inline void StateBattleIdle::onEnter(void* owner, ai::State* prev) {
-    enter(static_cast<GfComBehaviorPc*>(owner), prev);
-}
-
-inline void StateBattleIdle::onLeave(void* owner, ai::State* next) {
-    leave(static_cast<GfComBehaviorPc*>(owner), next);
-}
-
-inline void StateBattleIdle::onStep(void* owner, const void* arg) {
-    update(static_cast<GfComBehaviorPc*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
-}
-
 bool StateBattleFormationChange::Enter(GfComBehaviorPc* behavior, ai::State* prev) {
     StateUtil::setFallDamageDisable(*behavior, false);
     return StateBattleActionBase::Enter(behavior, prev);

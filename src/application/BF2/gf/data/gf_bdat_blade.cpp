@@ -3399,10 +3399,6 @@ unsigned int GfBdatBlade::getBLD_IdeaStart() const {
     return Bdat::getIdTop(m_fpBLD_Idea->m_fp);
 }
 
-unsigned int GfBdatBlade::getBLD_IdeaEnd() const {
-    return Bdat::getIdTop(m_fpBLD_Idea->m_fp) + Bdat::getIdCount(m_fpBLD_Idea->m_fp);
-}
-
 unsigned int GfBdatBlade::getBLD_IdeaNeedPoint(unsigned int id) const {
     return _gfbdb::getBLD_IdeaNeedPoint(*m_fpBLD_Idea, id);
 }

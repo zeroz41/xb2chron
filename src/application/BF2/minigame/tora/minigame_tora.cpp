@@ -70,22 +70,6 @@ static const unsigned char s_stickDirTbl[16] = {1, 1, 4, 4, 2, 8, 2, 8, 3, 9, 6,
 // enemy_draw: sprite cell of sprite set 0x3D per animation step.
 static const unsigned char s_enemy3DCellTbl[6] = {0, 0, 0, 1, 2, 0};
 
-void minigame::finalize() {
-    fw::SoundManager::sys()->stopBgmAll();
-    fw::SoundManager::sys()->stopSeAll();
-    gf::SDataGame* game = gf::GfDataManager::getDataGame();
-    memset(game->m_toraSave, 0, 0x100);
-    memcpy(game->m_toraSave, &m_save, sizeof(m_save));
-    if (m_task != nullptr) {
-        delete m_task;
-        m_task = nullptr;
-    }
-    if (m_screen != nullptr) {
-        gf::getAllocator(gf::ALLOCATOR(0))->deallocate(m_screen);
-        m_screen = nullptr;
-    }
-}
-
 void minigame::update_pad() {
     PadBits prev = m_padHold;
     PadBits hold;

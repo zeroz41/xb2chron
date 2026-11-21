@@ -65,33 +65,6 @@
 namespace gf {
 namespace pc {
 
-bool StateBattleKnockBack::Enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    StateUtil::setFallDamageDisable(*behavior, false);
-    return StateBattleActionBase::Enter(behavior, prev);
-}
-
-void StateBattleKnockBack::Leave(GfComBehaviorPc*, ai::State*) {}
-
-void StateBattleKnockBack::Update(btl::BattleCharacter* chr, GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    StateBattleActionBase::Update(chr, behavior, info);
-}
-
-inline const char* StateBattleKnockBack::getName() const {
-    return "StateBattleKnockBack";
-}
-
-inline void StateBattleKnockBack::onEnter(void* owner, ai::State* prev) {
-    enter(static_cast<GfComBehaviorPc*>(owner), prev);
-}
-
-inline void StateBattleKnockBack::onLeave(void* owner, ai::State* next) {
-    leave(static_cast<GfComBehaviorPc*>(owner), next);
-}
-
-inline void StateBattleKnockBack::onStep(void* owner, const void* arg) {
-    update(static_cast<GfComBehaviorPc*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
-}
-
 bool StateBattleMindEye::Enter(GfComBehaviorPc* behavior, ai::State* prev) {
     StateUtil::setFallDamageDisable(*behavior, false);
     return StateBattleActionBase::Enter(behavior, prev);

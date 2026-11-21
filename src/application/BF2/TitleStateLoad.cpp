@@ -193,26 +193,4 @@ void TitleMenu::fadeoutEventTheater() {
     gf::GfMenuObjEvTheater::fadeout(m_context);
 }
 
-void TitleStateLoad::update(TitleMain* title, const fw::UpdateInfo& info) {
-    m_timeCount.reset();
-    title->m_menu.m_request = 0;
-    requestState(1);
-    title->m_returnSlot = static_cast<gf::SAVESLOT>(-1);
-}
-
-void TitleStateSaveData::update(TitleMain* title, const fw::UpdateInfo& info) {
-    if (gf::GfGameManager::isGameTypeIra()) {
-        gf::GfGameLoad load(static_cast<gf::SAVESLOT>(0x16));
-        title->getIraSaveBuffer()->clear();
-        load.execGameLoadWithMicroThread(*title->getIraSaveBuffer());
-        if (title->getIraSaveBuffer()->m_system.m_version != 0x3A15B) {
-            requestState(11);
-            return;
-        }
-    }
-    title->m_menu.m_request = 0;
-    requestState(2);
-    title->m_returnSlot = static_cast<gf::SAVESLOT>(-1);
-}
-
 }  // namespace tl

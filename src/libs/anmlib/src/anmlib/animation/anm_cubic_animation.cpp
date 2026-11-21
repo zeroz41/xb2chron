@@ -37,8 +37,6 @@ Binding::~Binding() {
     }
 }
 
-CubicAnimation::CubicAnimation(const SerialiseArg& arg) {}
-
 void CubicAnimation::sampleTrucks(float time, const Binding& binding, QsTransform* pOut) const {
     float frame = m_frameRate * time;
     bool clampTime = m_clampTime;
@@ -113,10 +111,6 @@ void calcQuat(const Array<Cubic4Curve>& curves, float time, mm::Quat* pValue) {
     pValue->y = length * pValue->y;
     pValue->z = length * pValue->z;
     pValue->w = length * pValue->w;
-}
-
-int CubicAnimation::getImplType() const {
-    return 1;
 }
 
 }  // namespace anm

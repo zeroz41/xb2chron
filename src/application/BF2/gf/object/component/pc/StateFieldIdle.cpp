@@ -106,22 +106,6 @@
 namespace gf {
 namespace pc {
 
-inline const char* StateFieldIdle::getName() const {
-    return "StateFieldIdle";
-}
-
-inline void StateFieldIdle::onEnter(void* owner, ai::State* prev) {
-    enter(static_cast<GfComBehaviorPc*>(owner), prev);
-}
-
-inline void StateFieldIdle::onLeave(void* owner, ai::State* next) {
-    leave(static_cast<GfComBehaviorPc*>(owner), next);
-}
-
-inline void StateFieldIdle::onStep(void* owner, const void* arg) {
-    update(static_cast<GfComBehaviorPc*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
-}
-
 
 void StateFieldAir::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     StateUtil::setEnableGravity(*behavior, false);
@@ -394,151 +378,6 @@ void StateFieldAirDead::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& 
     requestState(0x3A);
 }
 
-void StateFieldMoveCommon::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    m_noInputFrames = 0;
-}
-
-void StateFieldMoveCommon::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-}
-
-void StateFieldMoveCommon::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    m_noInputFrames = property->existInputXY() ? 0 : m_noInputFrames + 1;
-    behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (StateUtilField::isStop(*property, m_noInputFrames)) {
-        requestState(5);
-    }
-}
-
-void StateFieldMove::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    MoveUtilField::enterMoveRun(*property, false);
-    StateUtilField::setAsmSpeedMove(*property);
-    StateUtil::changePlacementDownDist(*behavior, 0.05f);
-    StateUtil::setEnableDownIK(*behavior, false);
-}
-
-void StateFieldMove::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    StateUtil::resetPlacementDownDist(*behavior);
-}
-
-void StateFieldMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (StateUtilField::isTurnRange(*property, m_inputQueue)) {
-        requestState(8);
-        return;
-    }
-    MoveUtilField::updateMoveRun(info, *property);
-    StateUtilField::setAsmSpeedMove(*property);
-}
-
-void StateFieldTurn::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    StateUtilField::setAsmSpeedMove(*property);
-    property->m_velocity = mm::Vec3::zero;
-    property->m_moveVec2.y = 0.0f;
-    m_walk = prev->m_stateID != 7;
-    m_dir = property->m_inputDir.y * property->m_groundFrontDir + property->m_inputDir.x * property->m_stickSideDir;
-    if (!m_dir.isZero()) {
-        float length = m_dir.length();
-        if (length <= 1e-6f) {
-            m_dir = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            m_dir.x = scale * m_dir.x;
-            m_dir.y = scale * m_dir.y;
-            m_dir.z = scale * m_dir.z;
-        }
-    } else {
-        m_dir = property->m_moveDirInv;
-    }
-    StateUtilField::notifyTurn(*behavior);
-}
-
-void StateFieldTurn::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    if (next != nullptr && next->m_stateID != 0xC) {
-        property->m_velocity = mm::Vec3::zero;
-    }
-    property->m_moveVec2.y = 0.0f;
-}
-
-void StateFieldTurn::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    if (StateUtilField::isTurnEndRangeCacheInput(*property, m_dir)) {
-        requestState(7);
-        return;
-    }
-    if (m_walk) {
-        MoveUtilField::updateMoveWalkTurn(info, *property, m_dir);
-    } else {
-        MoveUtilField::updateMoveTurn(info, *property, m_dir);
-    }
-}
-
-void StateFieldStopBrake::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->m_moveVec2.y = 0.0f;
-    m_stopped = false;
-}
-
-void StateFieldStopBrake::leave(GfComBehaviorPc* behavior, ai::State* next) {}
-
-void StateFieldStopBrake::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (property->existInputXY() && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_MOVE)) {
-        if (StateUtilField::isInputInverseDir(*property)) {
-            requestState(4);
-        } else {
-            requestState(7);
-        }
-        return;
-    }
-    const GfPropertyField::MoveParam* param =
-        property->m_field.m_paramList->getAdapter(0).get<GfPropertyField::MoveParam>();
-    MoveUtilField::updateBrake(info, *property);
-    float speed = property->m_velocity.length();
-    if (speed <= 0.0f && (param->m_brakeStopSpeed != 0.0f
-                              ? strcmp(comAsm->getStateName(static_cast<AnimLayer>(0)), "S_idle") == 0
-                              : StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_IDLE))) {
-        requestState(3);
-        return;
-    }
-    if (param->m_brakeStopSpeed != 0.0f && !m_stopped && speed <= param->m_brakeStopSpeed &&
-        StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(5))) {
-        m_stopped = true;
-        StateUtil::setEnableDownIK(*behavior, true);
-        property->m_velocity = mm::Vec3::zero;
-    }
-    StateUtilField::setAsmSpeedMove(*property);
-}
-
-void StateFieldOnGround::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    StateUtilField::setAccessFlag(*behavior, true);
-    StateUtil::setEnableFootStep(*behavior, true);
-    m_keepAccess = false;
-    m_keepLure = false;
-    StateUtilField::setEnableLure(*behavior, true);
-    if (AccessPlugin* plugin = behavior->getPlugin<AccessPlugin>(4)) {
-        plugin->m_accessKinds = 0x2E;
-    }
-}
-
-void StateFieldOnGround::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    if (!m_keepAccess) {
-        StateUtilField::setAccessFlag(*behavior, false);
-    }
-    StateUtil::setEnableFootStep(*behavior, false);
-    if (!m_keepLure) {
-        StateUtilField::setEnableLure(*behavior, false);
-    }
-    if (AccessPlugin* plugin = behavior->getPlugin<AccessPlugin>(4)) {
-        plugin->m_accessKinds = 0;
-    }
-}
-
 void StateFieldIdle::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     StateUtil::setEnableDownIK(*behavior, true);
     GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
@@ -551,20 +390,6 @@ void StateFieldIdle::leave(GfComBehaviorPc* behavior, ai::State* next) {
     StateUtilField::setIdleStatus(*behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY), false);
     StateUtil::setEnableDownIK(*behavior, false);
     StateUtil::setEnableLookIK(*behavior, true);
-}
-
-void StateFieldIdle::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    const char* state = comAsm->getStateName(AnimLayer(0));
-    StateUtil::setEnableLookIK(*behavior, state != nullptr && strcmp(state, "S_idle") == 0);
-    if (property->existInputXY() && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(1))) {
-        if (StateUtilField::isInputInverseDir(*property)) {
-            requestState(4);
-        } else {
-            requestState(7);
-        }
-    }
 }
 
 bool StateFieldIdle::checkSpace(GfComBehaviorPc* behavior) const {
@@ -584,22 +409,6 @@ bool StateFieldIdle::checkSpace(GfComBehaviorPc* behavior) const {
         return !fw::ColiCheck::testCapsule(result, start, end, 0.5f, config);
     }
     return true;
-}
-
-bool StateFieldIdle::recieveMessage(void* owner, fw::MessageObject* from, fw::Message& msg) {
-    GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
-    switch (msg.m_id) {
-    case 0x1000016:
-        procMsgPcFieldHighJump(behavior, from, static_cast<MsgPcFieldHighJump&>(msg));
-        return true;
-    case 0x1000024:
-        procMsgPcFieldTestEnableUniqueMotion(behavior, from, static_cast<MsgPcFieldTestEnableUniqueMotion&>(msg));
-        return true;
-    case 0x1000023:
-        procMsgPcFieldSetUniqueMotion(behavior, from, static_cast<MsgPcFieldSetUniqueMotion&>(msg));
-        return true;
-    }
-    return false;
 }
 
 void StateFieldIdle::procMsgPcFieldHighJump(GfComBehaviorPc* behavior, fw::MessageObject* from,
@@ -623,74 +432,6 @@ void StateFieldIdle::procMsgPcFieldTestEnableUniqueMotion(GfComBehaviorPc* behav
         enable = hasState && isIdle;
     }
     msg.m_result = enable;
-}
-
-void StateFieldIdle::procMsgPcFieldSetUniqueMotion(GfComBehaviorPc* behavior, fw::MessageObject* from,
-                                                   MsgPcFieldSetUniqueMotion& msg) {
-    if (GfGameRide::isVehicle(static_cast<GfObj*>(behavior->m_owner)->m_handle)) {
-        return;
-    }
-    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-    if (comAsm == nullptr) {
-        return;
-    }
-    const char* state = comAsm->getStateName(AnimLayer(0));
-    if (state == nullptr || strcmp("S_idle", state) != 0) {
-        return;
-    }
-    if (!checkSpace(behavior)) {
-        return;
-    }
-    if (GfComAsm* motionAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-        unsigned int motion = msg.m_motion;
-        msg.m_flag = StateUtilField::execAsmCmd(*motionAsm, ASM_CMD_ID_FIELD(motion < 3 ? motion + 0x22 : 0x22));
-    }
-}
-
-void StateFieldIdleTurn::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->setVariable("V_speed", 8.0f);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    property->m_velocity = mm::Vec3::zero;
-    property->m_moveVec2.y = 0.0f;
-    m_dir = property->m_inputDir.y * property->m_groundFrontDir + property->m_inputDir.x * property->m_stickSideDir;
-    if (m_dir.isZero()) {
-        m_dir = property->m_moveDirInv;
-    } else {
-        float length = m_dir.length();
-        if (length <= 1e-6f) {
-            m_dir = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            m_dir.x = scale * m_dir.x;
-            m_dir.y = scale * m_dir.y;
-            m_dir.z = scale * m_dir.z;
-        }
-    }
-    StateUtilField::notifyTurn(*behavior);
-}
-
-void StateFieldIdleTurn::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    property->m_velocity = mm::Vec3::zero;
-    property->m_moveVec2.y = 0.0f;
-}
-
-void StateFieldIdleTurn::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    if (StateUtilField::isTurnEndRangeCacheInput(*property, m_dir)) {
-        GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-        if (!property->existInputXY() && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0))) {
-            requestState(3);
-            return;
-        }
-        StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(1));
-        const char* state = comAsm->getStateName(AnimLayer(0));
-        if (state != nullptr && strcmp(state, "S_move") == 0) {
-            requestState(7);
-            return;
-        }
-    }
-    MoveUtilField::updateMoveTurn(info, *property, m_dir);
 }
 
 }  // namespace pc

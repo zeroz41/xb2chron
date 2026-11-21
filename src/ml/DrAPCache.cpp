@@ -73,38 +73,6 @@ ScnObjModelDrSysStandard::~ScnObjModelDrSysStandard() {
 
 void ScnObjModelDrSysStandard::update() { ScnObjModelDrSys::update(); }
 
-// the draw model takes the world matrix with the scale applied to its rows, and the offset
-void ScnObjModelDrSysStandard::apply() {
-    ScnObjModelDrSys::apply();
-    if (m_pMdlObj != nullptr) {
-        mm::Mat44 mat(getTrans(false)->m_worldMat);
-        const mm::Vec3& scl = static_cast<const ScnObjModel*>(this)->getTrans(false)->m_scl;
-        mat.m[0][0] = scl.x * mat.m[0][0];
-        mat.m[0][1] = scl.x * mat.m[0][1];
-        mat.m[0][2] = scl.x * mat.m[0][2];
-        mat.m[1][0] = scl.y * mat.m[1][0];
-        mat.m[1][1] = scl.y * mat.m[1][1];
-        mat.m[1][2] = scl.y * mat.m[1][2];
-        mat.m[2][0] = scl.z * mat.m[2][0];
-        mat.m[2][1] = scl.z * mat.m[2][1];
-        mat.m[2][2] = scl.z * mat.m[2][2];
-        m_pMdlObj->setMatrix(mat);
-        m_pMdlObj->setOffsetPos(getOffsetInfo(false));
-    }
-}
-
-void ScnObjModelDrSysStandard::tail() { ScnObjModel::tail(); }
-
-ScnObjModelDrSysStandard* ScnObjModelDrSysStandard::create(Scn* scn, const void* res, const char* name, int view) {
-    if (!scn->m_pool->isValidInsert(1)) {
-        return nullptr;
-    }
-    ScnObjModelDrSysStandard* mdl =
-        new (scn->m_allocHandle, nullptr, 0, 4, false) ScnObjModelDrSysStandard(scn, res, name, view);
-    scn->m_pool->insert(mdl);
-    return mdl;
-}
-
 // the clamp modes the first 64 samplers combine (the name is not the original's)
 static const int s_samplerClampTbl[4] = {0, 1, 2, 6};
 

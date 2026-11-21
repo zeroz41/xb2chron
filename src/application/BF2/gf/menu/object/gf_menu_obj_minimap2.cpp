@@ -31,31 +31,6 @@ const char* const s_segmentDockTargets[9] = {
 const unsigned int s_segmentDockSides[9] = {4, 2, 6, 0, 8, 1, 5, 3, 7};
 }  // namespace
 
-GfMenuObjMiniGame::GfMenuObjMiniGame(unsigned int handle) : GfMenuObject(handle) {}
-
-GfMenuObjMiniGame::~GfMenuObjMiniGame() {
-    ;  // the original body has a statement the build compiles away; an empty one would drop the table store
-}
-
-void GfMenuObjMiniGame::initialize() {
-    ui::UIObjectAcc* acc =
-        new (getAllocator(ALLOCATOR(0))->getMemHandle(), nullptr, 0, 4, false) ui::UIObjectAcc(m_handle, "SCR_minigame");
-    m_minigame = minigame::tora::factory::create(acc);
-    GfMenuObject::initialize();
-}
-
-void GfMenuObjMiniGame::finalize() {
-    GfMenuObject::finalize();
-}
-
-void GfMenuObjMiniGame::update() {
-    if (m_minigame != nullptr && m_minigame->isTerminate()) {
-        GfMenuObject::closeFSLayer(m_handle, true, true);
-        m_minigame = nullptr;
-    }
-    GfMenuObject::update();
-}
-
 GfMenuObjMinimap2::GfMenuObjMinimap2(unsigned int handle)
     : GfMenuObject(handle), m_mapCreated(false), m_zoomMode(0), m_scale(1.0f) {}
 

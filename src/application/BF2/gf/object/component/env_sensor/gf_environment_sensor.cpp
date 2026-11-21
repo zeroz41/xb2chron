@@ -41,14 +41,6 @@
 
 namespace gf {
 
-void GfEnemySensor::update(GF_OBJ_HANDLE* handle) {
-    if (GfGameManager::isGameTypeIra()) {
-        updateIra(handle);
-    } else {
-        updateMain(handle);
-    }
-}
-
 EnviromentSensor::GroundInfo::GroundInfo()
     : m_pos(mm::Vec3::zero), m_attr(0), m_obj(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_velocity(mm::Vec3::zero),
       pad_50(mm::Col4::white), pad_60(0) {

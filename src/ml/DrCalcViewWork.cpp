@@ -287,8 +287,6 @@ DrCalcClipWorkCone::~DrCalcClipWorkCone() {}
 
 DrCalcClipWorkPlane::~DrCalcClipWorkPlane() {}
 
-DrCalcClipWorkShadowPlane::~DrCalcClipWorkShadowPlane() {}
-
 DrCalcGpuCost::~DrCalcGpuCost() {}
 
 DrCalcMan::DrCalcMan(DrMan* drMan, int viewIdx) {
@@ -1312,70 +1310,13 @@ DrCalcStmListObj::~DrCalcStmListObj() {
     }
 }
 
-bool DrCalcStmListObj::texstm_stmchk_topheader() {
-    m_stateNo = 0;
-    m_idleFrame[0] = 0;
-    m_idleFrame[1] = 0;
-    if (!(m_flags & FLAG_KEEPMEM)) {
-        end();
-    } else {
-        DrCalcTexStreamMan* pMan = DrCalcTexStreamMan::get();
-        if (pMan->pad_2498 >= 0) {
-            pMan->pad_2498 = 0;
-        }
-        if (!(pMan->pad_2068 & 0x20)) {
-            m_pMemObj = pMan->createReadFreeObj(0x1000);
-            if (m_pMemObj == nullptr) {
-                DrCalcTexStreamMan::get()->m_errReadSize += 0x1000;
-            } else {
-                DevFileParamTh param;
-                param.m_offset = 0;
-                param.m_readSize = 0x40;
-                param.m_buffer = m_pMemObj->m_pMem;
-                param.m_size = 0x1000;
-                param.m_listener = this;
-                param.m_path = m_name.m_str;
-                m_pFile = DevFileTh::readFile(param);
-                if (m_pFile == nullptr) {
-                    if (m_pMemObj) {
-                        DrCalcTexStreamMan::get()->clearMemObj(m_pMemObj);
-                        m_pMemObj = nullptr;
-                    }
-                    m_func = &DrCalcStmListObj::texstm_notfileWait;
-                    m_endFunc = &DrCalcStmListObj::texstm_notfileWait;
-                } else {
-                    m_pMemObj->m_flags |= 0x24;
-                    m_func = &DrCalcStmListObj::texstm_stmchk_topWait;
-                    m_flags |= FLAG_READ;
-                    DrMan::get()->setAllMiddelTexStmChk(true);
-                }
-            }
-        }
-    }
-    return false;
-}
-
 bool DrCalcStmListObj::isResTex() const { return (m_flags & (FLAG_RESTEX << DrMan::s_nDblStockIdx)) != 0; }
-
-bool DrCalcStmListObj::isResSub() const { return (m_flags & (FLAG_RESSUB << DrMan::s_nDblStockIdx)) != 0; }
 
 void DrCalcStmListObj::setUseMode(DrTexUseMode mode) {
     if (m_useMode[DrMan::s_nDblStockIdx] <= mode) {
         m_flags |= FLAG_USEMODE << DrMan::s_nDblStockIdx;
         m_useMode[DrMan::s_nDblStockIdx] = mode;
     }
-}
-
-DrCalcStmListObj::ResTexObj* DrCalcStmListObj::getResVertexObj() {
-    return &m_pResObj[DrMan::s_nDblStockIdx][m_vertexIdx];
-}
-
-DrCalcStmListObj::ResTexObj* DrCalcStmListObj::getResShaderObj() {
-    return &m_pResObj[DrMan::s_nDblStockIdx][m_shaderIdx];
-}
-
-DrCalcStmListObj::ResTexObj* DrCalcStmListObj::getResLowTexObj() {
-    return &m_pResObj[DrMan::s_nDblStockIdx][m_lowTexIdx];
 }
 
 grlib::CGLibTextureBuffer* DrCalcStmListObj::getTexObj(unsigned int idx) {

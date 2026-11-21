@@ -10,8 +10,6 @@
 
 namespace gf {
 
-void GfComBehaviorEnemy::callbackBattle(GfComAsm*, const CallBackCache&) {}
-
 namespace enemy {
 
 GfEnemyBattleProperty::GfEnemyBattleProperty() : m_characterIndex(-1), pad_1e(false), pad_1f(false) {}

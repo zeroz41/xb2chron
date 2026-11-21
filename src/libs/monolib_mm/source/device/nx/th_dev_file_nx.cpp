@@ -131,64 +131,6 @@ namespace mm { namespace threading {
 
 // ---- mm::threading::EventWait, SpinLock (mm_thread_nx's, built into this file) ----
 
-EventWait::EventWait(bool manualClear, bool signaled) {
-    CS lock(m_section);
-    nn::os::InitializeEvent(&m_event, signaled,
-                            manualClear ? nn::os::EventClearMode_ManualClear : nn::os::EventClearMode_AutoClear);
-    m_initialized = true;
-}
-
-EventWait::~EventWait() {
-    finalize();
-}
-
-void EventWait::finalize() {
-    if (m_initialized) {
-        nn::os::FinalizeEvent(&m_event);
-        m_initialized = false;
-    }
-}
-
-void EventWait::setSignal(bool signal) {
-    if (signal) {
-        nn::os::SignalEvent(&m_event);
-    } else {
-        CS lock(m_section);
-        nn::os::ClearEvent(&m_event);
-    }
-}
-
-bool EventWait::waitSignal(unsigned int milliseconds) {
-    if (milliseconds != 0) {
-        nn::TimeSpan timeout = nn::TimeSpan::FromMilliSeconds(milliseconds);
-        return nn::os::TimedWaitEvent(&m_event, timeout);
-    }
-    nn::os::WaitEvent(&m_event);
-    return true;
-}
-
-bool EventWait::isSignal() const {
-    return nn::os::TimedWaitEvent(const_cast<nn::os::EventType*>(&m_event), nn::TimeSpan::FromMilliSeconds(0));
-}
-
-SpinLock::SpinLock() : m_lock(0) {}
-
-void SpinLock::lock(float wait) {
-    std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
-    while (__atomic_exchange_n(&m_lock, 1, __ATOMIC_ACQUIRE) == 1) {
-        std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now();
-        float sec = (now - start).count() / 1000.0f / 1000000.0f;
-        if (wait > 0.0f) {
-            if (sec > wait) {
-                return;
-            }
-        } else if (sec > 0.1f) {
-            start = now;
-            nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
-        }
-    }
-}
-
 }}  // namespace mm::threading
 
 namespace ml {
