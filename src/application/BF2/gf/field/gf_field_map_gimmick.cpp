@@ -83,8 +83,8 @@ void AFieldSeq::create(GF_OBJ_HANDLE* handle) {
 void AFieldSeq::dispose() {
     m_isEnd = false;
     m_isFsSucceeded = false;
-    m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
     m_seq = nullptr;
+    m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
 void AFieldSeq::update(float dt) {

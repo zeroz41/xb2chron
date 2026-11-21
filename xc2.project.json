@@ -510,7 +510,8 @@
           "-Wno-switch",
           "-Wno-tautological-constant-out-of-range-compare",
           "-DNDEBUG",
-          "-DXC2_SW2"
+          "-DXC2_SW2",
+          "-mno-implicit-float"
         ],
         "includes": [
           "build/compilers/libcxx-19.1.7/include",
