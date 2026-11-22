@@ -190,11 +190,11 @@ void TGmkList<T0, T1, T2, T3, T4>::debugUpdateMmf() {
     if (isValid() && mm::mtl::PtrSingleton<ml::Scn>::get() != nullptr &&
         mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1) != nullptr) {
         const mm::Vec3& camPos = mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1)->m_info.m_render->m_transform.m_posGbl;
+        mm::Vec3 offset;  // one for the loop: Switch 2 keeps its fourth lane from one gimmick to the next
         for (T0* it = m_gmks.begin(); it != m_gmks.end(); ++it) {
             if (it->m_pos != nullptr) {
-                float dx = camPos.x - it->m_pos->x;
-                float dz = camPos.z - it->m_pos->z;
-                if (!(dx * dx + dz * dz > 10000.0f)) {
+                offset = camPos - *it->m_pos;
+                if (!(offset.lengthSqXZ() > 10000.0f)) {
                     it->debugUpdateMmf();
                 }
             }
@@ -208,11 +208,11 @@ void TGmkList<T0, T1, T2, T3, T4>::debugDraw() const {
     if (isValid() && mm::mtl::PtrSingleton<ml::Scn>::get() != nullptr &&
         mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1) != nullptr) {
         const mm::Vec3& camPos = mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1)->m_info.m_render->m_transform.m_posGbl;
+        mm::Vec3 offset;  // one for the loop: Switch 2 keeps its fourth lane from one gimmick to the next
         for (const T0* it = m_gmks.begin(); it != m_gmks.end(); ++it) {
             if (it->m_pos != nullptr) {
-                float dx = camPos.x - it->m_pos->x;
-                float dz = camPos.z - it->m_pos->z;
-                if (!(dx * dx + dz * dz > 10000.0f)) {
+                offset = camPos - *it->m_pos;
+                if (!(offset.lengthSqXZ() > 10000.0f)) {
                     it->debugDraw();
                 }
             }
