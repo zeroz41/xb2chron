@@ -38,7 +38,7 @@ void GfMenuObjLoadingIra::initialize() {
             listener->release();
         }
     }
-    GfMenuObject::attachExternalCall(0x8f, m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0xA5), m_handle);
     GfMenuObject::initialize();
 }
 
@@ -94,7 +94,7 @@ void GfMenuObjLoadingIra::LoadingListener::reciveEvent(const ui::EventData& even
 }
 
 void GfMenuObjLoadingIra::dispLoading(bool open, unsigned short frames) {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8f));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA5)));
     if (acc.m_object != nullptr && !acc.isTerm()) {
         ui::EventData event;
         event.m_type = open ? 0x21 : 0x22;
@@ -104,7 +104,7 @@ void GfMenuObjLoadingIra::dispLoading(bool open, unsigned short frames) {
 }
 
 void GfMenuObjLoadingIra::dispSaving(bool open, unsigned short frames) {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8f));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA5)));
     if (acc.m_object != nullptr && !acc.isTerm()) {
         ui::EventData event;
         event.m_type = open ? 0x21 : 0x22;

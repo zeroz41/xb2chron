@@ -27,7 +27,7 @@ GfMenuObjBtlTime::~GfMenuObjBtlTime() {}
 
 void GfMenuObjBtlTime::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
-    GfMenuObject::attachExternalCall(0x87, main.m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0x9D), main.m_handle);
     {
         ui::UIObjectAcc time(m_handle, "LAY_time");
         {
@@ -118,7 +118,7 @@ void GfMenuObjBtlTime::initialize() {
 }
 
 void GfMenuObjBtlTime::reset() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x87));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9D)));
     if (acc.m_object != nullptr && !acc.isTerm()) {
         ui::EventData event;
         event.m_type = 0x103;
@@ -144,7 +144,7 @@ void GfMenuObjBtlTime::update() {
 
 void GfMenuObjBtlTime::open(unsigned int part, int param) {
     if (part == 0 || (!GfMenuObjUtil::isValidExpansion(3) && GfMenuObjUtil::isValidExpansion(1))) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x87));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9D)));
         if (acc.m_object != nullptr && !acc.isTerm()) {
             unsigned int handle = getTypeObject(acc.m_handle, part, false);
             if (handle != 0) {
@@ -178,7 +178,7 @@ unsigned int GfMenuObjBtlTime::getTypeObject(unsigned int handle, unsigned int p
 
 void GfMenuObjBtlTime::close(unsigned int part) {
     if (part == 0 || (!GfMenuObjUtil::isValidExpansion(3) && GfMenuObjUtil::isValidExpansion(1))) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x87));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9D)));
         if (acc.m_object != nullptr && !acc.isTerm()) {
             unsigned int handle = getTypeObject(acc.m_handle, part, false);
             if (handle != 0) {
@@ -216,7 +216,7 @@ void GfMenuObjBtlTime::closeAll() {
 }
 
 void GfMenuObjBtlTime::noticeNewRecord() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x87));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9D)));
     if (acc.m_object != nullptr && !acc.isTerm()) {
         unsigned int handle = getTypeObject(acc.m_handle, 0, false);
         if (handle != 0) {
@@ -228,7 +228,7 @@ void GfMenuObjBtlTime::noticeNewRecord() {
 }
 
 void GfMenuObjBtlTime::noticeTimeLimit() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x87));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9D)));
     if (acc.m_object != nullptr && !acc.isTerm()) {
         unsigned int handle = getTypeObject(acc.m_handle, 0, false);
         if (handle != 0) {

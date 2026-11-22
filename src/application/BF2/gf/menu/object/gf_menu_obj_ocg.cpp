@@ -31,14 +31,14 @@ GfMenuObjOCG::~GfMenuObjOCG() {
 }
 
 void GfMenuObjOCG::disp(bool disp) {
-    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0x90));
+    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA6)));
     if (root.m_object != nullptr) {
         root.setDisp(disp);
     }
 }
 
 void GfMenuObjOCG::openGear() {
-    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0x90));
+    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA6)));
     if (root.m_object != nullptr) {
         ui::UIObjectAcc special(root.searchChild("LAY_special"));
         root.setDisp(true);
@@ -47,7 +47,7 @@ void GfMenuObjOCG::openGear() {
 }
 
 void GfMenuObjOCG::closeGear() {
-    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0x90));
+    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA6)));
     if (root.m_object != nullptr) {
         ui::UIObjectAcc special(root.searchChild("LAY_special"));
         GfMenuObject::sendCloseEvent(special.m_handle, 0, 0.0f);
@@ -55,7 +55,7 @@ void GfMenuObjOCG::closeGear() {
 }
 
 void GfMenuObjOCG::openResult(GfMenuCallContext* context, unsigned int first, unsigned int second) {
-    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0x90));
+    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA6)));
     if (root.m_object != nullptr && GfMenuObjUtil::checkCCStart(context)) {
         ui::UIObjectAcc result(root.searchChild("LAY_result"));
         ui::EventData event;
@@ -68,7 +68,7 @@ void GfMenuObjOCG::openResult(GfMenuCallContext* context, unsigned int first, un
 }
 
 void GfMenuObjOCG::noticeExtend() {
-    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0x90));
+    ui::UIObjectAcc root(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA6)));
     if (root.m_object != nullptr) {
         ui::UIObjectAcc special(root.searchChild("LAY_special"));
         ui::EventData event;
@@ -84,7 +84,7 @@ void GfMenuObjOCG::initialize() {
     }
     ui::UIObjectAcc main(m_handle, "LAY_main");
     mm::mtl::FixStr<32> name;
-    GfMenuObject::attachExternalCall(0x90, main.m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0xA6), main.m_handle);
     {
         ui::UIObjectAcc special(main.m_handle, "LAY_special");
 #line 178

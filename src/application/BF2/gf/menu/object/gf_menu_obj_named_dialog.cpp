@@ -38,7 +38,7 @@ void GfMenuObjNamedDialog::open(unsigned int row) {
     if (!enable) {
         return;
     }
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8A));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA0)));
     if (acc.m_object != nullptr) {
         int index = GfGameUtil::getNamedListIndex(row);
         if (index != 0) {
@@ -52,7 +52,7 @@ void GfMenuObjNamedDialog::close() {
     if (!enable) {
         return;
     }
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8A));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA0)));
     if (acc.m_object != nullptr) {
         GfMenuObject::sendCloseEvent(acc.m_handle, 0, 0.0f);
     }
@@ -60,7 +60,7 @@ void GfMenuObjNamedDialog::close() {
 
 void GfMenuObjNamedDialog::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
-    GfMenuObject::attachExternalCall(0x8A, acc.m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0xA0), acc.m_handle);
 #line 107
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();

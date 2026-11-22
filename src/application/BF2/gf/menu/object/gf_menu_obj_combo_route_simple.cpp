@@ -22,7 +22,7 @@ GfMenuObjComboRouteSimple::~GfMenuObjComboRouteSimple() {
 }
 
 void GfMenuObjComboRouteSimple::open() {
-    unsigned int handle = GfMenuObject::getAttachedObject(0x8E);
+    unsigned int handle = GfMenuObject::getAttachedObject(GF_MENU_ID(0xA4));
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         if (!ui::UIObjectAcc(handle).isTerm()) {
             ui::EventData event;
@@ -33,7 +33,7 @@ void GfMenuObjComboRouteSimple::open() {
 }
 
 void GfMenuObjComboRouteSimple::close() {
-    unsigned int handle = GfMenuObject::getAttachedObject(0x8E);
+    unsigned int handle = GfMenuObject::getAttachedObject(GF_MENU_ID(0xA4));
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         if (!ui::UIObjectAcc(handle).isTerm()) {
             ui::EventData event;
@@ -44,7 +44,7 @@ void GfMenuObjComboRouteSimple::close() {
 }
 
 void GfMenuObjComboRouteSimple::disp(bool disp) {
-    unsigned int handle = GfMenuObject::getAttachedObject(0x8E);
+    unsigned int handle = GfMenuObject::getAttachedObject(GF_MENU_ID(0xA4));
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         if (!ui::UIObjectAcc(handle).isTerm()) {
             ui::UIObjectAcc(handle).setDisp(disp);
@@ -53,7 +53,7 @@ void GfMenuObjComboRouteSimple::disp(bool disp) {
 }
 
 void GfMenuObjComboRouteSimple::refresh() {
-    unsigned int handle = GfMenuObject::getAttachedObject(0x8E);
+    unsigned int handle = GfMenuObject::getAttachedObject(GF_MENU_ID(0xA4));
     if (ui::UIObjectAcc(handle).m_object != nullptr) {
         if (!ui::UIObjectAcc(handle).isTerm()) {
             ui::EventData event;
@@ -65,7 +65,7 @@ void GfMenuObjComboRouteSimple::refresh() {
 
 void GfMenuObjComboRouteSimple::initialize() {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
-    GfMenuObject::attachExternalCall(0x8E, acc.m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0xA4), acc.m_handle);
 #line 115
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();

@@ -17,7 +17,7 @@ GfMenuCallManager::~GfMenuCallManager() {
 }
 
 bool GfMenuCallManager::canCall(unsigned int id) const {
-    if (id <= 0x90) {
+    if (id <= GF_MENU_ID_LAST) {
         return m_handles[id] != 0;
     }
     return false;
@@ -103,13 +103,13 @@ void GfMenuCallManager::attachCall(unsigned int id, unsigned int handle) {
 }
 
 void GfMenuCallManager::detachCall(unsigned int id) {
-    if (id <= 0x90 && m_handles[id] != 0) {
+    if (id <= GF_MENU_ID_LAST && m_handles[id] != 0) {
         m_handles[id] = 0;
     }
 }
 
 unsigned int GfMenuCallManager::getAttachedObject(unsigned int id) {
-    if (id <= 0x90) {
+    if (id <= GF_MENU_ID_LAST) {
         return m_handles[id];
     }
     return 0;

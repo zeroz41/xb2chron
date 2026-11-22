@@ -27,7 +27,7 @@ GfMenuObjBtlchTelop::~GfMenuObjBtlchTelop() {
 
 void GfMenuObjBtlchTelop::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
-    GfMenuObject::attachExternalCall(0x88, main.m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0x9E), main.m_handle);
 #line 71
     MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
     listener->addRef();
@@ -60,7 +60,7 @@ void GfMenuObjBtlchTelop::update() {
 bool GfMenuObjBtlchTelop::open(GfMenuCallContext* context, const OpenParam& param) {
     bool result = false;
     if (GfMenuObjUtil::isValidExpansion(1) && GfGameManager::isBattleArenaActive() && GfMenuObjUtil::checkCCStart(context)) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x88));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9E)));
         if (acc.m_object != nullptr && !acc.isTerm()) {
             ui::EventData event;
             event.m_type = 0x21;
@@ -85,7 +85,7 @@ bool GfMenuObjBtlchTelop::open(GfMenuCallContext* context, const OpenParam& para
 
 void GfMenuObjBtlchTelop::forceClose() {
     if (GfMenuObjUtil::isValidExpansion(1) && GfGameManager::isBattleArenaActive()) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x88));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9E)));
         if (acc.m_object != nullptr && !acc.isTerm()) {
             ui::EventData event;
             event.m_type = 0x22;

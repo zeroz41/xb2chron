@@ -57,7 +57,7 @@ void GfMenuObjTips::registStartTutorialID(unsigned int menuId) {
 }
 
 void GfMenuObjTips::start(unsigned int param) {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x89));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9F)));
     if (acc.m_object != nullptr) {
         ui::UIObjectAcc tutorial(acc.m_handle, "LAY_tutorial");
         GfMenuObject::sendOpenEvent(tutorial.m_handle, param, 0.0f);
@@ -92,7 +92,7 @@ void GfMenuObjTips::setTipsNoView(unsigned int id) {
 
 void GfMenuObjTips::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
-    GfMenuObject::attachExternalCall(0x89, main.m_handle);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0x9F), main.m_handle);
     if (GfMenuObjUtil::getMenuCondition(0x3A)) {
         main.setDispChild(true, "IMG_add_a@02");
         main.setDispChild(true, "IMG_add@04");

@@ -215,7 +215,7 @@ void GfMenuObjFade::dispLoading(bool disp, unsigned short frames) {
         event.m_param0 = frames;
         GfMenuObject::sendEvent(acc.searchChild("LAY_loading"), event, 0.0f);
         ui::UIObjectAcc image(acc.m_handle, "IMG_loading");
-        if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObject::existAttachedObject(0x8F)) {
+        if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObject::existAttachedObject(GF_MENU_ID(0xA5))) {
             image.setAlpha(0.0f);
             GfMenuObjLoadingIra::dispLoading(disp, frames);
         } else {
@@ -232,7 +232,7 @@ void GfMenuObjFade::dispSaving(bool disp, unsigned short frames) {
         event.m_param0 = frames;
         GfMenuObject::sendEvent(acc.searchChild("LAY_saving"), event, 0.0f);
         ui::UIObjectAcc image(acc.m_handle, "IMG_saving");
-        if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObject::existAttachedObject(0x8F)) {
+        if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObject::existAttachedObject(GF_MENU_ID(0xA5))) {
             image.setAlpha(0.0f);
             GfMenuObjLoadingIra::dispSaving(disp, frames);
         } else {

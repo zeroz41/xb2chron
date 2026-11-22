@@ -51,7 +51,7 @@ GfMenuObjNpcTelop::~GfMenuObjNpcTelop() {
 
 void GfMenuObjNpcTelop::open(GfMenuCallContext* context, const OpenParam& param) {
     if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObjUtil::checkCCStart(context)) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8C));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA2)));
         if (acc.m_object != nullptr) {
             s_OpenParam = param;
             ui::UIObjectAcc dummy(acc.searchSibiling("LAY_dummy"));
@@ -73,7 +73,7 @@ void GfMenuObjNpcTelop::initialize() {
     if (GfMenuObjUtil::isValidExpansion(3)) {
         ui::UIObjectAcc acc(m_handle, "LAY_main");
         if (acc.m_object != nullptr) {
-            GfMenuObject::attachExternalCall(0x8C, acc.m_handle);
+            GfMenuObject::attachExternalCall(GF_MENU_ID(0xA2), acc.m_handle);
 #line 154
             MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
             listener->addRef();

@@ -3,6 +3,7 @@
 
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "classes/gf/GfAllocator.h"
+#include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuStrLinker.h"
 #include "mm/mtl/FixedVector.h"
 #include "string.h"
@@ -50,7 +51,7 @@ public:
     void nextCallContext(GfMenuCallContext* context, unsigned int id);
     void setCallContextEventHandler(GfMenuCallContext* context, unsigned int handle);
 
-    unsigned int m_handles[0x91];  // attachCall's, by id (0 for none); the name is not the original's
+    unsigned int m_handles[GF_MENU_ID_LAST + 1];  // attachCall's, by id (0 for none); the name is not the original's
     GfMenuStrLinker m_strLinker;  // registString's texts; the name is not the original's
     mm::mtl::FixedVector<CallInfo, 256> m_calls;  // startCallContext's; the name is not the original's
 };

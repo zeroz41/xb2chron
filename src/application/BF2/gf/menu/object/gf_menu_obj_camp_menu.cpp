@@ -80,7 +80,7 @@ int GfMenuObjCampMenu::getSelectResult() {
 }
 
 void GfMenuObjCampMenu::returnFromEvent() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8D));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA3)));
     if (acc.m_object != nullptr) {
         GfMenuObject::sendOpenEvent(acc.searchChild("LAY_menu"), 0, 0.0f);
         s_SelectResult = 0;
@@ -88,7 +88,7 @@ void GfMenuObjCampMenu::returnFromEvent() {
 }
 
 void GfMenuObjCampMenu::closeShopToTalk() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8D));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA3)));
     if (acc.m_object != nullptr) {
         ui::EventData event;
         event.m_type = 0x101;
@@ -98,7 +98,7 @@ void GfMenuObjCampMenu::closeShopToTalk() {
 }
 
 void GfMenuObjCampMenu::enableCraftChrChange() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8D));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA3)));
     if (acc.m_object != nullptr) {
         ui::UIObjectAcc child(acc.m_handle, "LAY_chr_change");
         GfMenuObject::enableInput(child.m_handle);
@@ -106,7 +106,7 @@ void GfMenuObjCampMenu::enableCraftChrChange() {
 }
 
 void GfMenuObjCampMenu::disableCraftChrChange() {
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8D));
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA3)));
     if (acc.m_object != nullptr) {
         ui::UIObjectAcc child(acc.m_handle, "LAY_chr_change");
         GfMenuObject::disableInput(child.m_handle);
@@ -118,7 +118,7 @@ void GfMenuObjCampMenu::setCampTalkNew() {
 }
 
 void GfMenuObjCampMenu::finalize() {
-    GfMenuObject::detachExternalCall(0x8D);
+    GfMenuObject::detachExternalCall(GF_MENU_ID(0xA3));
     GfMenuObject::finalize();
 }
 

@@ -49,7 +49,7 @@ GfMenuObjVision::~GfMenuObjVision() {
 
 void GfMenuObjVision::open(GfMenuCallContext* context, const OpenParam& param) {
     if (GfMenuObjUtil::isValidExpansion(1)) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8b));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA1)));
         if (acc.m_object != nullptr && GfMenuObjUtil::checkCCStart(context)) {
             ui::EventData event;
             event.m_type = 0x21;
@@ -66,7 +66,7 @@ void GfMenuObjVision::open(GfMenuCallContext* context, const OpenParam& param) {
 
 void GfMenuObjVision::close(unsigned int value, GfMenuCallContext* context) {
     if (GfMenuObjUtil::isValidExpansion(1)) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8b));
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA1)));
         if (acc.m_object != nullptr) {
             if (context != nullptr && GfMenuObjUtil::checkCCStart(context)) {
                 GfMenuObject::startCallContext(context, 0x8b, acc.m_handle);
@@ -84,7 +84,7 @@ void GfMenuObjVision::close(unsigned int value, GfMenuCallContext* context) {
 void GfMenuObjVision::initialize() {
     if (GfMenuObjUtil::isValidExpansion(1)) {
         ui::UIObjectAcc acc(m_handle, "LAY_main");
-        GfMenuObject::attachExternalCall(0x8b, acc.m_handle);
+        GfMenuObject::attachExternalCall(GF_MENU_ID(0xA1), acc.m_handle);
 #line 149
         MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
         listener->addRef();
