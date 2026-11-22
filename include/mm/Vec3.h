@@ -80,6 +80,23 @@ public:
         return vget_lane_f32(vadd_f32(vget_low_f32(m), vget_high_f32(m)), 0);
     }
     float lengthXZ() const { return ::sqrtf(lengthSqXZ()); }
+    // all four lanes times s (fmul v.4s by element, str q: btl::Misc::Normalize)
+    Vec3& operator*=(float s) {
+        *reinterpret_cast<float32x4_t*>(this) = vmulq_n_f32(vec(), s);
+        return *this;
+    }
+    // to length 1 by the reciprocal square root estimate and two Newton steps, zero where the estimate is at
+    // most 1e-6 (frsqrte, frsqrts, facge, bic: btl::Misc::Normalize's scaled-up case); the name is not the original's
+    void normalizeEst() {
+        float32x4_t a = vec();
+        float32x2_t d = dot2(a, a);
+        float32x2_t e = vrsqrte_f32(d);
+        float32x2_t r = vmul_f32(e, vrsqrts_f32(e, vmul_f32(e, d)));
+        r = vmul_f32(r, vrsqrts_f32(r, vmul_f32(d, r)));
+        float32x4_t n = vmulq_lane_f32(a, r, 0);
+        uint32x4_t small = vcageq_f32(vdupq_n_f32(1e-6f), vdupq_lane_f32(e, 0));
+        *reinterpret_cast<float32x4_t*>(this) = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(n), small));
+    }
 #else
     float dot(const Vec3& v) const { return x * v.x + y * v.y + z * v.z; }
     float lengthSqXZ() const { return x * x + z * z; }

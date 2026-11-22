@@ -24,6 +24,17 @@ namespace btl {
 namespace Misc {
 
 void Normalize(mm::Vec3& v) {
+#ifdef XC2_SW2
+    float length = v.length();
+    if (length > 1e-6f) {
+        v *= 1.0f / length;
+    } else if (length == 0.0f) {
+        v = mm::Vec3::unitZ;
+    } else {
+        v *= 1e6f;
+        v.normalizeEst();
+    }
+#else
     float length = v.length();
     if (length > 1e-6f) {
         float scale = 1.0f / length;
@@ -46,6 +57,7 @@ void Normalize(mm::Vec3& v) {
             v.z = scale * v.z;
         }
     }
+#endif
 }
 
 bool CalcDirection(const mm::Vec3& from, const mm::Vec3& to, mm::Vec3& out) {
@@ -96,7 +108,11 @@ float CalcRotY(const mm::Vec3& v) {
 }
 
 bool NormalizeXZ(mm::Vec3& v) {
+#ifdef XC2_SW2
+    float length = v.lengthXZ();
+#else
     float length = ::sqrtf(v.x * v.x + v.z * v.z);
+#endif
     if (length <= 1e-6f) {
         v = mm::Vec3::unitZ;
         return false;
@@ -130,7 +146,11 @@ float CalcSquareLengthXZ(const mm::Vec3& a, const mm::Vec3& b) {
 }
 
 float CalcLengthXZ(const mm::Vec3& v) {
+#ifdef XC2_SW2
+    return v.lengthXZ();
+#else
     return ::sqrtf(v.x * v.x + v.z * v.z);
+#endif
 }
 
 bool CalcDirectionXZ(const mm::Vec3& from, const mm::Vec3& to, mm::Vec3& out) {
