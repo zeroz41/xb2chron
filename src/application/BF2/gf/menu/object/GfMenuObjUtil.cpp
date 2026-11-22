@@ -232,8 +232,13 @@ void GfMenuObjUtil::setDockPosNoScale(unsigned int handle, unsigned int target, 
     ui::UIObjectAcc targetAcc(target);
     unsigned short mode = outer;
     if (acc.m_object != nullptr && targetAcc.m_object != nullptr) {
+#ifdef XC2_SW2
+        mm::Pnt<short> pos;  // Switch 2's frame keeps pos above width
+        short width;
+#else
         short width;
         mm::Pnt<short> pos;
+#endif
         short height;
         acc.getSize(true, width, height);
         width /= 2;

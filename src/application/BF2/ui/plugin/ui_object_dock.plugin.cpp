@@ -34,8 +34,13 @@ void UIObjectDockPlugin::execute(UIObjectAcc& acc) {
     }
     UIObjectAcc target(m_target);
     if (target.m_object != nullptr && target.isDisp()) {
+#ifdef XC2_SW2
+        mm::Pnt<short> pos;  // Switch 2's frame keeps pos above width
+        short width;
+#else
         short width;
         mm::Pnt<short> pos;
+#endif
         short height;
         mm::Rect<short> area;
         acc.getSize(true, width, height);
