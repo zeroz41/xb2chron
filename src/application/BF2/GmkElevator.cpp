@@ -8870,7 +8870,12 @@ bool GmkEvent::BdatInfo::isCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
+#ifdef XC2_SW2
+    // Switch 2 tests both halves at once (both bytes read, one branch)
+    if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
+#else
     if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
+#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -8883,7 +8888,12 @@ bool GmkTutorial::BdatInfo::isCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
+#ifdef XC2_SW2
+    // Switch 2 tests both halves at once (both bytes read, one branch)
+    if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
+#else
     if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
+#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -8896,7 +8906,12 @@ bool GmkPrecious::BdatInfo::isPopCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
+#ifdef XC2_SW2
+    // Switch 2 tests both halves at once (both bytes read, one branch)
+    if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
+#else
     if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
+#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -9670,7 +9685,12 @@ bool GmkClimbing::BdatInfo::isPopCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
+#ifdef XC2_SW2
+    // Switch 2 tests both halves at once (both bytes read, one branch)
+    if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
+#else
     if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
+#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -10119,7 +10139,12 @@ bool GmkSe::BdatInfo::isPopCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
+#ifdef XC2_SW2
+    // Switch 2 tests both halves at once (both bytes read, one branch)
+    if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
+#else
     if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
+#endif
         !m_questFlag.isMatch()) {
         return false;
     }
