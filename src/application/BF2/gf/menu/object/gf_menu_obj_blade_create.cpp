@@ -83,7 +83,7 @@ const unsigned int s_pageCameras[6] = {0, 1, 2, 3, 4, 4};
 GfMenuObjBladeCreate::GfMenuObjBladeCreate(unsigned int handle)
     : GfMenuObject(handle), m_seq(this), m_eventSignal(nullptr), pad_1120(false), pad_1140(4), pad_1144(0),
       pad_1170(0), m_boosterNumbers(), pad_1180(0), m_number(), m_camera(nullptr), pad_1198(-1), pad_11A0(0),
-      pad_11A8(nullptr), m_saveReq(0), pad_11B4(false), pad_11B8(0), m_bgm(0), m_se() {
+      pad_11A8(nullptr), m_saveReq(0), pad_11B4(false), pad_11B8(0), m_bgm(SoundHandle::kNone), m_se() {
     m_number = GfMenuReferenceNumber::create();
 #line 170
     m_camera = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuBladeCreateCamera();
@@ -281,7 +281,7 @@ void GfMenuObjBladeCreate::MainListener::reciveEvent(const ui::EventData& event,
                 GfMenuSoundManager::fadeFieldBgm(1.0f, 0.5f);
             }
             GfMenuObjUtil::stopBGM(m_owner->m_bgm, 1.0f);
-            m_owner->m_bgm = 0;
+            m_owner->m_bgm = SoundHandle::kNone;
             GfMenuObjBladeCreate* owner = m_owner;
             for (int i = 0; i < 3; i++) {
                 if (owner->m_se[i] != 0) {
@@ -404,7 +404,7 @@ void GfMenuObjBladeCreate::DriverSelectListener::reciveEvent(const ui::EventData
         list = m_context->m_driverList;
         GfMenuModelView* view = m_context->m_modelView;
         view->sendObjectCommand(view->findGfObj(3, list->getContents(list->getIndex(false)).m_driver), "C_idle");
-        if (m_owner->m_bgm == 0) {
+        if (m_owner->m_bgm == SoundHandle::kNone) {
             m_owner->m_bgm = GfMenuObjUtil::playBGM(0x14, false, fw::SoundCategory(0x11));
         }
         m_owner->m_pageContext.m_confirmed = false;
@@ -1113,7 +1113,7 @@ bool GfMenuObjBladeCreate::seqCreateWaitFade() {
 
 bool GfMenuObjBladeCreate::seqCreatePlayJingle() {
     GfMenuObjUtil::stopBGM(m_bgm, 1.0f);
-    m_bgm = 0;
+    m_bgm = SoundHandle::kNone;
     return true;
 }
 

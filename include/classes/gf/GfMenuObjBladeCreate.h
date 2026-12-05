@@ -217,10 +217,12 @@ public:
     unsigned int pad_11B8;
     bool pad_11BC;  // seqResultConfirm adds the blade to the party straight away while it and pad_11B4 are set
     unsigned char pad_11BD[3];
-    unsigned int m_bgm;  // the handle seqCreatePlayJingle stops (GfMenuObjUtil::stopBGM); the name is not the original's
+    // the handle seqCreatePlayJingle stops (GfMenuObjUtil::stopBGM); the name is not the original's. Sound handles
+    // are SoundHandle ids: Switch 2 keeps them in 64 bits (0x11B8, the constructor sets -1; m_se at 0x11C0..0x11D0)
+    SoundHandle::Id m_bgm;
     // three sound handles MainListener's event 2 stops in a loop (the name is not the original's): [1] is the one
     // seqCreateStartSE stops first, [2] its "se_fld_allmap_715"
-    unsigned int m_se[3];
+    SoundHandle::Id m_se[3];
 };
 }  // namespace gf
 

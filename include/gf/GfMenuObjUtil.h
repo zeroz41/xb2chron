@@ -164,9 +164,11 @@ public:
     static bool isBusyCtrl(int slot);
     // the length of that motion library's motion (GfMenuObjBlWeapon2::seqSrcLeave times a fade by it)
     static float getCtrlMotionTime(const char* motionLib, const char* motion);
-    // the sound of a menu sound table row (BDAT 0x187's resource_id), and its handle (0 when nothing plays)
-    static unsigned int playSE(unsigned int se);
-    static unsigned int playSE(const char* se);  // a sound by its name
+    // the sound of a menu sound table row (BDAT 0x187's resource_id), and its handle (SoundHandle::kNone when nothing
+    // plays). The menus' sound handles are SoundHandle ids: 64 bits on Switch 2 (playSE returns -1 in x0 for none,
+    // stopSE and stopBGM hand x0 on to fw::SoundManager::stopSe/stopBgm whole, stopBGM skips -1)
+    static SoundHandle::Id playSE(unsigned int se);
+    static SoundHandle::Id playSE(const char* se);  // a sound by its name
     // places the list's objects in a row around center, width apart (GfMenuObjNpcTelop's listener)
     static void placeObjectH(ui::UISelectObjList* list, const mm::Pnt<short>& center, unsigned int width);
     // places count objects named by format (numbered from 1) in a row around center, width apart (the names are not
@@ -184,16 +186,16 @@ public:
     static bool setPointSpeedRate(ui::UIObjectAcc acc, float rate);  // the pointer's speed over the object
     static short getBtnIconNumber(unsigned int button);  // the icon number of a button
     static short getPadSelectIconNumber(unsigned int select);  // the icon number of a pad selection, 0xFFFF for none
-    static unsigned int playBGM(unsigned int bgm, bool, fw::SoundCategory category);  // the handle stopBGM takes
-    static void stopBGM(unsigned int handle, float time);
+    static SoundHandle::Id playBGM(unsigned int bgm, bool, fw::SoundCategory category);  // the handle stopBGM takes
+    static void stopBGM(SoundHandle::Id handle, float time);
     static bool isValidBlade(unsigned int blade);
     static bool getBladeTeamName(unsigned int blade, ui::UIStr& name);  // false when it has none
     static ui::UIStr getName(const DataParamAcc& acc);
     static void playSECommonFromInput(unsigned int input);  // the common sound for a menu input
-    static unsigned int playSECommonCursor();  // the common sound of a cursor move
-    static unsigned int playSECommon(unsigned int se);  // one of the common menu sounds (0-2)
-    static unsigned int playSECommonDecide();
-    static unsigned int playSECommonCancel();
+    static SoundHandle::Id playSECommonCursor();  // the common sound of a cursor move
+    static SoundHandle::Id playSECommon(unsigned int se);  // one of the common menu sounds (0-2)
+    static SoundHandle::Id playSECommonDecide();
+    static SoundHandle::Id playSECommonCancel();
     static void setChildDisp(unsigned int handle, const char* child, bool disp);  // its child of that name
     static void setChildAddColor(unsigned int handle, const char* child, const char* color);  // a named colour
     static void setChildText(unsigned int handle, const char* child, const ui::UIStr& text);
@@ -220,11 +222,11 @@ public:
     static unsigned int getDriverPartyID(unsigned int driver);  // the driver's party slot, -1 for none
     static bool isExitDriver(unsigned int index);  // a driver in that party slot (index modulo 3)
     // the other common sounds (BDAT 0x187 rows 5, 0xB, 0xC, 0xE)
-    static unsigned int playSECommonTab();
-    static unsigned int playSECommonSort();
-    static unsigned int playSECommonOpenSubMenu();
-    static unsigned int playSECommonCloseSubMenu();
-    static void stopSE(unsigned int handle, float time);
+    static SoundHandle::Id playSECommonTab();
+    static SoundHandle::Id playSECommonSort();
+    static SoundHandle::Id playSECommonOpenSubMenu();
+    static SoundHandle::Id playSECommonCloseSubMenu();
+    static void stopSE(SoundHandle::Id handle, float time);
     static void playVibration(fw::VibrationID id, float scale);
     static bool isQuestCompleted(QuestID id);
     // the current quest of a quest type (GfMenuLocation::refreshLocatorFromQuest passes 0 for its list 0, 1 for list 1)

@@ -111,7 +111,7 @@ namespace gf {
 namespace {
 // a menu sound table row's sound (BDAT 0x187's resource_id), played when the sound manager exists: its handle, 0
 // when nothing plays (the name is not the original's)
-inline unsigned int playMenuSe(unsigned int row) {
+inline SoundHandle::Id playMenuSe(unsigned int row) {
     if (mm::mtl::PtrSingleton<fw::SoundManager>::get() != nullptr) {
         unsigned short id = static_cast<unsigned short>(
             Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_SoundSe), "resource_id", row));
@@ -120,7 +120,7 @@ inline unsigned int playMenuSe(unsigned int row) {
                                                                            static_cast<fw::SoundCategory>(0));
         }
     }
-    return 0;
+    return SoundHandle::kNone;
 }
 }  // namespace
 
@@ -1376,15 +1376,15 @@ unsigned short GfMenuObjUtil::getMsgIDFromList(unsigned int list, unsigned short
     return 0;
 }
 
-unsigned int GfMenuObjUtil::playSE(unsigned int se) {
+SoundHandle::Id GfMenuObjUtil::playSE(unsigned int se) {
     return playMenuSe(se);
 }
 
-unsigned int GfMenuObjUtil::playSE(const char* se) {
+SoundHandle::Id GfMenuObjUtil::playSE(const char* se) {
     if (fw::SoundManager* sound = mm::mtl::PtrSingleton<fw::SoundManager>::get()) {
         return sound->playSe(se, nullptr, 1.0f, static_cast<fw::SoundCategory>(3));
     }
-    return 0;
+    return SoundHandle::kNone;
 }
 
 bool GfMenuObjUtil::isBladeAchivementReleased(unsigned int blade) {
@@ -1538,39 +1538,39 @@ bool GfMenuObjUtil::checkCCNext(GfMenuCallContext* context, unsigned int id) {
     return context != nullptr && context->m_objectId == id;
 }
 
-unsigned int GfMenuObjUtil::playSECommonDecide() {
+SoundHandle::Id GfMenuObjUtil::playSECommonDecide() {
     return playMenuSe(1);
 }
 
-unsigned int GfMenuObjUtil::playSECommon(unsigned int se) {
+SoundHandle::Id GfMenuObjUtil::playSECommon(unsigned int se) {
     static const unsigned short s_rows[] = {1, 2, 7};
     if (se > 2) {
-        return 0;
+        return SoundHandle::kNone;
     }
     return playMenuSe(s_rows[se]);
 }
 
-unsigned int GfMenuObjUtil::playSECommonCancel() {
+SoundHandle::Id GfMenuObjUtil::playSECommonCancel() {
     return playMenuSe(2);
 }
 
-unsigned int GfMenuObjUtil::playSECommonCursor() {
+SoundHandle::Id GfMenuObjUtil::playSECommonCursor() {
     return playMenuSe(6);
 }
 
-unsigned int GfMenuObjUtil::playSECommonTab() {
+SoundHandle::Id GfMenuObjUtil::playSECommonTab() {
     return playMenuSe(5);
 }
 
-unsigned int GfMenuObjUtil::playSECommonSort() {
+SoundHandle::Id GfMenuObjUtil::playSECommonSort() {
     return playMenuSe(0xB);
 }
 
-unsigned int GfMenuObjUtil::playSECommonOpenSubMenu() {
+SoundHandle::Id GfMenuObjUtil::playSECommonOpenSubMenu() {
     return playMenuSe(0xC);
 }
 
-unsigned int GfMenuObjUtil::playSECommonCloseSubMenu() {
+SoundHandle::Id GfMenuObjUtil::playSECommonCloseSubMenu() {
     return playMenuSe(0xE);
 }
 
@@ -1584,13 +1584,13 @@ void GfMenuObjUtil::playSECommonFromInput(unsigned int input) {
     }
 }
 
-void GfMenuObjUtil::stopSE(unsigned int handle, float time) {
+void GfMenuObjUtil::stopSE(SoundHandle::Id handle, float time) {
     if (fw::SoundManager* sound = mm::mtl::PtrSingleton<fw::SoundManager>::get()) {
         sound->stopSe(handle, time);
     }
 }
 
-unsigned int GfMenuObjUtil::playBGM(unsigned int bgm, bool loop, fw::SoundCategory category) {
+SoundHandle::Id GfMenuObjUtil::playBGM(unsigned int bgm, bool loop, fw::SoundCategory category) {
     if (mm::mtl::PtrSingleton<fw::SoundManager>::get() != nullptr &&
         mm::mtl::PtrSingleton<GfBdatBgm>::get() != nullptr) {
         unsigned short resource =
@@ -1604,11 +1604,11 @@ unsigned int GfMenuObjUtil::playBGM(unsigned int bgm, bool loop, fw::SoundCatego
             }
         }
     }
-    return 0;
+    return SoundHandle::kNone;
 }
 
-void GfMenuObjUtil::stopBGM(unsigned int handle, float time) {
-    if (handle != 0) {
+void GfMenuObjUtil::stopBGM(SoundHandle::Id handle, float time) {
+    if (handle != SoundHandle::kNone) {
         if (fw::SoundManager* sound = mm::mtl::PtrSingleton<fw::SoundManager>::get()) {
             sound->stopBgm(handle, time);
         }

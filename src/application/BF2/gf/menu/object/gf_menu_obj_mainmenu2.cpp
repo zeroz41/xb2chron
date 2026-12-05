@@ -1120,7 +1120,11 @@ void GfMenuObjMainMenu2::getContentsText(unsigned int index, unsigned char*& bda
         text = (unsigned short)Bdat::getVal(menu, "title", top + index);
     } else {
         bdat = GfDataBdat::getFP(BDAT_menu_ms);
+#ifdef XC2_SW2
+        text = 0x67E;  // Switch 2's menu_ms has two more texts before it (the original's mov #0x67e)
+#else
         text = 0x67C;
+#endif
     }
 }
 
