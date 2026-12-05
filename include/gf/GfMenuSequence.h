@@ -24,7 +24,12 @@ public:
         mm::mtl::FixStr<32> m_name;
     };
 
+#ifdef XC2_SW2
+    // Switch 2's constructors also zero the wait count (GfMenuObjPouch2's: str wzr at m_waiting + 4)
+    GfMenuSequence(T* owner) : m_owner(owner), m_waiting(false), m_animStarted(false), m_waitCount(0) {}
+#else
     GfMenuSequence(T* owner) : m_owner(owner), m_waiting(false), m_animStarted(false) {}
+#endif
 
     // the names of addJob, update and clear are not the original's (they are inline in both versions)
     void addJob(bool (T::*job)()) {

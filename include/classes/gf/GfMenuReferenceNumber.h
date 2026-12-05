@@ -17,7 +17,7 @@ public:
     // a new one (GfMenuObjMercenaryReport's constructor holds it; inline: the name is not the original's)
     static GfMenuReferenceNumber* create() {
 #line 46 GF_MENU_REFERENCE_NUMBER_PATH
-        return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuReferenceNumber();
+        return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuReferenceNumber();
     }
     // GfMenuReferenceAdapter shows it (plus its offset) and its range; the names are not the original's
     int m_value;
