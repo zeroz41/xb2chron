@@ -49,7 +49,21 @@ public:
     virtual bool isCapture() const { return false; }  // slot 30
     virtual void playLocalVibration(int, ml::PadVibrationInfo const&) {}  // slot 31
     virtual void stopLocalVibration(int) {}  // slot 32
+#ifdef XC2_SW2
+    // SW2's DevPad table (0x7100E62010) has four more slots here (+0x108..+0x120) and three after
+    // loadLocalVibration (+0x130..+0x140); DevPadNx overrides them. Parameters unknown; the base bodies
+    // are these.
+    virtual void fn_7100BA0C00() {}
+    virtual void fn_7100BA0C10() {}
+    virtual int fn_7100BA0C20() { return 0; }
+    virtual int fn_7100BA0C30() { return 0; }
+#endif
     virtual void loadLocalVibration(unsigned int, void*, unsigned long) {}  // slot 33
+#ifdef XC2_SW2
+    virtual void fn_7100BA0C50() {}
+    virtual void fn_7100BA0C60() {}
+    virtual int fn_7100BA0C70() { return -1; }
+#endif
     virtual void viBeginFrame();  // slot 34
 
     // reads the pads into the button words (viBeginFrame runs it each frame)

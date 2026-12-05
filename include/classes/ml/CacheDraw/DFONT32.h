@@ -12,7 +12,12 @@ namespace ml {
 class CacheDraw::DFONT32 : public CacheDraw::CMD {
 public:
     // CacheDraw::font queues it for a text shorter than 32 characters
+#ifdef XC2_SW2
+    // Switch 2 numbers every command from DRLINE on one higher than Switch 1
+    DFONT32(short x, short y, const char* text) : CMD(0x39, 0, sizeof(DFONT32)), m_pos(x, y) {
+#else
     DFONT32(short x, short y, const char* text) : CMD(0x38, 0, sizeof(DFONT32)), m_pos(x, y) {
+#endif
         m_text = text;
     }
     virtual void flush(ml::DebDraw*);  // slot 0

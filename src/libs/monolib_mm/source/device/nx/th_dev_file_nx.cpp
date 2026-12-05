@@ -83,6 +83,7 @@
 #include "classes/ml/CacheDraw.h"
 #include "classes/ml/DebDrawCmd.h"
 #include "grlib/CGLibVtxVertex.h"
+#include "grlib/CGLibVtlMemPool.h"
 #include "mm/Col4.h"
 #include "classes/ml/CacheDraw/DFONT32.h"
 #include "classes/ml/CacheDraw/DFONT64.h"
@@ -172,8 +173,13 @@ bool ShopApplicationApplet::showApplet(int flag) {
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EC7360). The debug draw the statics
 // work on; every user (ml/CacheDraw's code too) reaches it without the GOT, so it is file-static
 static DebDraw* s_debDraw;
+#ifdef XC2_SW2
+// Proposed name, not the original's (lbl_71011D2688): what ~DebDrawCmd hands to thDestroy on the render thread
+static DebDrawCmd::DESTROY s_destroy;
+#else
 // Proposed name, not the original's (lbl_7100EC7368): the vertex buffer ~DebDrawCmd hands to thDestroy on the render thread
 static grlib::CGLibVtxVertex* s_destroyVtx;
+#endif
 
 // commands go to the cache when a debug draw exists and the caller is not the render thread, or the cache is used
 // there too (1.0.0 has it out of line; 3.0.1 inlines every use)
@@ -1688,12 +1694,58 @@ void DebDraw::setCol(float r, float g, float b, float a) {
     setCol(mm::Col4(r, g, b, a));
 }
 
+#ifdef XC2_SW2
+DebDrawCmd::DebDrawCmd()
+    : pad_219(false), pad_21c(mm::Col4::white), pad_230(mm::Vec3::unitY), pad_240(mm::Col4::white),
+      pad_250(mm::Col4::white), pad_260(mm::Col4::white), pad_270(false), m_vtx(nullptr), m_pool(nullptr),
+      m_poolMem(nullptr), pad_2d8(0), m_cur(nullptr) {
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false,
+                       static_cast<WKCPU_SYNC>(0));
+}
+
 unsigned int DebDrawCmd::thInitialize(void* p, void*) {
-    DebDrawCmd* self = static_cast<DebDrawCmd*>(p);
-    self->m_size = 0xC00000;
-    self->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
-    self->m_vtx->createVertexBuff(self->m_size, sizeof(VERTEX));
-    self->pad_2f0 = false;
+    DebDrawCmd* cmd = static_cast<DebDrawCmd*>(p);
+    cmd->m_size = 0xC00000;
+    cmd->m_poolMem = mtl::MemManager::allocate(MlMem::getDebugMem(), cmd->m_size, 0x1000, "no name", 0);
+    cmd->m_pool = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtlMemPool();
+    cmd->m_pool->setupBuffer(cmd->m_poolMem, cmd->m_size);
+    cmd->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
+    cmd->m_vtx->createMemVertexBuff(cmd->m_pool, 0, cmd->m_size, sizeof(VERTEX));
+    cmd->pad_2f0 = false;
+    return 0;
+}
+
+DebDrawCmd::~DebDrawCmd() {
+    s_destroy.m_vtx = m_vtx;
+    s_destroy.m_pool = m_pool;
+    s_destroy.m_poolMem = m_poolMem;
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDestroy, &s_destroy, nullptr, nullptr, false,
+                       static_cast<WKCPU_SYNC>(0));
+}
+
+unsigned int DebDrawCmd::thDestroy(void* p, void*) {
+    DESTROY* destroy = static_cast<DESTROY*>(p);
+    if (destroy->m_vtx != nullptr) {
+        delete destroy->m_vtx;
+        destroy->m_vtx = nullptr;
+    }
+    if (destroy->m_pool != nullptr) {
+        delete destroy->m_pool;
+        destroy->m_pool = nullptr;
+    }
+    if (destroy->m_poolMem != nullptr) {
+        mtl::MemManager::deallocate(destroy->m_poolMem, 0, 0);
+        destroy->m_poolMem = nullptr;
+    }
+    return 0;
+}
+#else
+unsigned int DebDrawCmd::thInitialize(void* p, void*) {
+    DebDrawCmd* cmd = static_cast<DebDrawCmd*>(p);
+    cmd->m_size = 0xC00000;
+    cmd->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
+    cmd->m_vtx->createVertexBuff(cmd->m_size, sizeof(VERTEX));
+    cmd->pad_2f0 = false;
     return 0;
 }
 
@@ -1711,6 +1763,7 @@ unsigned int DebDrawCmd::thDestroy(void* p, void*) {
     }
     return 0;
 }
+#endif
 
 void DebDrawCmd::fastSetup() {
     pad_156 = false;
@@ -2261,9 +2314,14 @@ bool DevGraphNx::wkStandbyLogin() {
     if (!WorkRoot::isWinDestroy()) {
         WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false,
                            static_cast<WKCPU_SYNC>(0));
+#ifdef XC2_SW2
+        // Switch 2's constructor queues DebDrawCmd::thInitialize itself
+        new (WorkUtil::getWorkMem(), nullptr, 0) DebDrawCmd();
+#else
         DebDrawCmd* cmd = new (WorkUtil::getWorkMem(), nullptr, 0) DebDrawCmd();
         WorkCpu::runThread(WorkCpu::getRenderCPUID(), DebDrawCmd::thInitialize, cmd, nullptr, nullptr, false,
                            static_cast<WKCPU_SYNC>(0));
+#endif
     }
     return true;
 }
@@ -3793,7 +3851,7 @@ bool DevFileTh::Impl::rfClose(FileHandleTh* handle) {
     CS lock(m_handleCs);
     MEDIA media = DevFileTh::getMediaType(handle->m_path);
     DevFileAccessor* accessor =
-        __atomic_load_n(&handle->pad_1fc, __ATOMIC_SEQ_CST) ? m_archives[media] : m_accessors[media];
+        __atomic_load_n(&handle->m_inArchive, __ATOMIC_ACQUIRE) ? m_archives[media] : m_accessors[media];
     if (accessor != nullptr) {
         accessor->rfClose(handle);
         handle->clear();
@@ -4216,7 +4274,7 @@ inline bool DevFileTh::Impl::rfRead(FileHandleTh* handle, const DevFileParamTh& 
         return false;
     }
     DevFileAccessor* accessor =
-        __atomic_load_n(&handle->pad_1fc, __ATOMIC_SEQ_CST) ? m_archives[media] : m_accessors[media];
+        __atomic_load_n(&handle->m_inArchive, __ATOMIC_ACQUIRE) ? m_archives[media] : m_accessors[media];
     if (accessor == nullptr || !handle->pad_1f4) {
         return false;
     }
@@ -4239,7 +4297,7 @@ inline bool DevFileTh::Impl::rfIsBusy(FileHandleTh* handle) {
         return false;
     }
     DevFileAccessor* accessor =
-        __atomic_load_n(&handle->pad_1fc, __ATOMIC_SEQ_CST) ? m_archives[media] : m_accessors[media];
+        __atomic_load_n(&handle->m_inArchive, __ATOMIC_ACQUIRE) ? m_archives[media] : m_accessors[media];
     if (accessor == nullptr) {
         return false;
     }
@@ -4267,7 +4325,11 @@ int DevFileTh::rfClose(FileHandleTh* handle) {
 
 void DevFileTh::flushSave() {
     if (DevFileNxTh::m_mountSave) {
+#ifdef XC2_SW2
+        nn::fs::Commit("save");
+#else
         nn::fs::CommitSaveData("save");
+#endif
     }
 }
 

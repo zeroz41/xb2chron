@@ -41,6 +41,9 @@ Result DeleteFile(const char* path);
 // commits a mounted save data's writes (DevFileTh::flushSave passes "save")
 Result CommitSaveData(const char* name);
 
+// commits a mount's writes (Switch 2's DevFileTh::flushSave calls this one, 0x7100BEFC30, for "save")
+Result Commit(const char* name);
+
 // the save data of a user: whether it exists, its creation, its mount under `name` (ml::DevFileNxTh::initializeSave
 // mounts "save")
 bool IsSaveDataExisting(const account::Uid& uid);
