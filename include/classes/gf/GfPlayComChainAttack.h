@@ -7,7 +7,11 @@ namespace gf {
 // table 0x7100B58148
 class GfPlayComChainAttack : public GfPlayCom {
 public:
+#ifdef XC2_SW2
+    GfPlayComChainAttack();  // out of line on Switch 2 (0x7100387E20, called by create)
+#else
     GfPlayComChainAttack() : GfPlayCom(40, true), m_step(0), m_state(0) {}
+#endif
     static GfPlayComChainAttack* create();
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3

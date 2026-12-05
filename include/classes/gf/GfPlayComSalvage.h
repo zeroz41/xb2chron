@@ -9,7 +9,12 @@ namespace gf {
 class GfPlayComSalvage : public GfPlayCom {
 public:
     // inline: create builds it (type 25); the wait starts at 3 frames
+#ifdef XC2_SW2
+    // out of line on Switch 2 (0x7100385B30, called by create at 0x7100385CC0); it makes the player pause
+    explicit GfPlayComSalvage(GF_OBJ_HANDLE* handle);
+#else
     explicit GfPlayComSalvage(GF_OBJ_HANDLE* handle) : GfPlayCom(25, false), m_handle(handle), m_wait(3), m_step(0) {}
+#endif
     static GfPlayComSalvage* create(GF_OBJ_HANDLE* handle);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3
