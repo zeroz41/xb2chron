@@ -686,7 +686,11 @@ bool EffectManager::updateComboBall(unsigned int handle, const mm::Vec3& pos, co
 void EffectManager::KizunaWork::term() {
     if (m_model != nullptr) {
         m_model->setDisp(false);
+#ifdef XC2_SW2
+        m_model->setDeleteCall(ml::DrMan::s_nTriStockIdx);
+#else
         m_model->setDeleteCall(ml::DrMan::s_nDblStockIdx);
+#endif
         m_model = nullptr;
     }
     for (int i = 0; i < 8; ++i) {
@@ -797,7 +801,12 @@ void* EffectManager::createGroup(int arg, int viewNum) {
 
 void EffectManager::destroyGroup(void* grp) {
     if (grp != nullptr && mm::mtl::PtrSingleton<Framework>::sys() != nullptr) {
-        static_cast<ml::DrMdoGrpObj*>(grp)->setDeleteCall(ml::DrMan::s_nDblStockIdx);
+        ml::DrMdoGrpObj* group = static_cast<ml::DrMdoGrpObj*>(grp);
+#ifdef XC2_SW2
+        group->setDeleteCall(ml::DrMan::s_nTriStockIdx);
+#else
+        group->setDeleteCall(ml::DrMan::s_nDblStockIdx);
+#endif
     }
 }
 
@@ -814,8 +823,13 @@ void* EffectManager::createMdl(const void* res, const char* name, int index, con
 
 void EffectManager::deleteMdl(void* mdl) {
     if (mdl != nullptr && mm::mtl::PtrSingleton<Framework>::sys() != nullptr) {
-        static_cast<ml::DrMdlObj*>(mdl)->setDisp(false);
-        static_cast<ml::DrMdlObj*>(mdl)->setDeleteCall(ml::DrMan::s_nDblStockIdx);
+        ml::DrMdlObj* model = static_cast<ml::DrMdlObj*>(mdl);
+        model->setDisp(false);
+#ifdef XC2_SW2
+        model->setDeleteCall(ml::DrMan::s_nTriStockIdx);
+#else
+        model->setDeleteCall(ml::DrMan::s_nDblStockIdx);
+#endif
     }
 }
 
