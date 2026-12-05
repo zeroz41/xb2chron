@@ -2393,12 +2393,22 @@ void DrPixlPostObjHistgram::resetMaxLuminance(float maxLum) {
 void DrPixlTileParm::update() { m_idx = DrMan::get()->m_qualityMode == 0; }
 
 DrPixlMdlSampler::DrPixlMdlSampler() {
+#ifdef XC2_SW2
+    // SW2 starts both samplers at 10 and 3 (SW1: 4 and 1)
+    m_cur.m_value0 = 10;
+    m_cur.m_value1 = 3;
+    m_cur.m_flag = false;
+    m_next.m_value0 = 10;
+    m_next.m_value1 = 3;
+    m_next.m_flag = false;
+#else
     m_cur.m_value0 = 4;
     m_cur.m_value1 = 1;
     m_cur.m_flag = false;
     m_next.m_value0 = 4;
     m_next.m_value1 = 1;
     m_next.m_flag = false;
+#endif
 }
 
 bool DrPixlMdlSampler::update() {
@@ -2518,9 +2528,20 @@ void DrPixlPostParm::calcReductionBuffer(int& width, int& height) {
     }
 }
 
+// the override block the setters write: on SW2 the thread value's calculation-thread copy (fn_710085F420, SW2's
+// setOverrideToneMap, loads m_override.m_cpu for each store), on SW1 the one by DrMan::s_nDblIdx (an inline helper:
+// the name is not the original's)
+inline DrPixlPostParm::stOverrideParm& DrPixlPostParm::overrideParm() {
+#ifdef XC2_SW2
+    return *m_override.m_cpu;
+#else
+    return m_override[DrMan::s_nDblIdx];
+#endif
+}
+
 void DrPixlPostParm::setOverrideToneMap(float value) {
-    m_override[DrMan::s_nDblIdx].m_overrideToneMap = true;
-    m_override[DrMan::s_nDblIdx].m_toneMap = value;
+    overrideParm().m_overrideToneMap = true;
+    overrideParm().m_toneMap = value;
 }
 
 float DrPixlPostParm::getToonDirLightScale() const {
@@ -2546,24 +2567,24 @@ float DrPixlPostParm::getWeatherFrame() const { return m_weatherFrame[DrMan::s_n
 
 void DrPixlPostParm::resetWeatherFrame() { m_weatherFrame[DrMan::s_nDblIdx] = 60.0f; }
 
-void DrPixlPostParm::setOverrideMotBlur(bool value) { m_override[DrMan::s_nDblIdx].m_overrideMotBlur = value; }
-void DrPixlPostParm::setOverrideDOF(bool value) { m_override[DrMan::s_nDblIdx].m_overrideDOF = value; }
-void DrPixlPostParm::setDOF(bool value) { m_override[DrMan::s_nDblIdx].m_dof = value; }
-void DrPixlPostParm::setDOFHlv(bool value) { m_override[DrMan::s_nDblIdx].m_dofHlv = value; }
-void DrPixlPostParm::setDOFAutoFocus(bool value) { m_override[DrMan::s_nDblIdx].m_dofAutoFocus = value; }
-void DrPixlPostParm::setDoFPixlRatio(float value) { m_override[DrMan::s_nDblIdx].m_dofPixlRatio = value; }
-void DrPixlPostParm::setDoFDistance(float value) { m_override[DrMan::s_nDblIdx].m_dofDistance = value; }
-void DrPixlPostParm::setDoFRange(float value) { m_override[DrMan::s_nDblIdx].m_dofRange = value; }
-void DrPixlPostParm::setDoFStrength(float value) { m_override[DrMan::s_nDblIdx].m_dofStrength = value; }
-void DrPixlPostParm::setDoFLens(float value) { m_override[DrMan::s_nDblIdx].m_dofLens = value; }
-void DrPixlPostParm::setDoFBlend(float value) { m_override[DrMan::s_nDblIdx].m_dofBlend = value; }
-void DrPixlPostParm::setDoFPixlLv(int value) { m_override[DrMan::s_nDblIdx].m_dofPixlLv = value; }
-void DrPixlPostParm::setDoFocusNum(int value) { m_override[DrMan::s_nDblIdx].m_dofFocusNum = value; }
-void DrPixlPostParm::setDofFocusMin(float value) { m_override[DrMan::s_nDblIdx].m_dofFocusMin = value; }
-void DrPixlPostParm::setOverrideColorFilter(bool value) { m_override[DrMan::s_nDblIdx].m_overrideColorFilter = value; }
-void DrPixlPostParm::setColorFilterNum(int value) { m_override[DrMan::s_nDblIdx].m_colorFilterNum = value; }
-void DrPixlPostParm::setColorFilterFrm(float value) { m_override[DrMan::s_nDblIdx].m_colorFilterFrm = value; }
-void DrPixlPostParm::setColorFilterFarNum(int value) { m_override[DrMan::s_nDblIdx].m_colorFilterFarNum = value; }
+void DrPixlPostParm::setOverrideMotBlur(bool value) { overrideParm().m_overrideMotBlur = value; }
+void DrPixlPostParm::setOverrideDOF(bool value) { overrideParm().m_overrideDOF = value; }
+void DrPixlPostParm::setDOF(bool value) { overrideParm().m_dof = value; }
+void DrPixlPostParm::setDOFHlv(bool value) { overrideParm().m_dofHlv = value; }
+void DrPixlPostParm::setDOFAutoFocus(bool value) { overrideParm().m_dofAutoFocus = value; }
+void DrPixlPostParm::setDoFPixlRatio(float value) { overrideParm().m_dofPixlRatio = value; }
+void DrPixlPostParm::setDoFDistance(float value) { overrideParm().m_dofDistance = value; }
+void DrPixlPostParm::setDoFRange(float value) { overrideParm().m_dofRange = value; }
+void DrPixlPostParm::setDoFStrength(float value) { overrideParm().m_dofStrength = value; }
+void DrPixlPostParm::setDoFLens(float value) { overrideParm().m_dofLens = value; }
+void DrPixlPostParm::setDoFBlend(float value) { overrideParm().m_dofBlend = value; }
+void DrPixlPostParm::setDoFPixlLv(int value) { overrideParm().m_dofPixlLv = value; }
+void DrPixlPostParm::setDoFocusNum(int value) { overrideParm().m_dofFocusNum = value; }
+void DrPixlPostParm::setDofFocusMin(float value) { overrideParm().m_dofFocusMin = value; }
+void DrPixlPostParm::setOverrideColorFilter(bool value) { overrideParm().m_overrideColorFilter = value; }
+void DrPixlPostParm::setColorFilterNum(int value) { overrideParm().m_colorFilterNum = value; }
+void DrPixlPostParm::setColorFilterFrm(float value) { overrideParm().m_colorFilterFrm = value; }
+void DrPixlPostParm::setColorFilterFarNum(int value) { overrideParm().m_colorFilterFarNum = value; }
 
 bool DrPixlPostParm::getRainDropOn() const { return m_rainDrop; }
 

@@ -24,11 +24,21 @@ public:
         FLAG_CACHE_SHADOW = 0x4,  // isCacheShadow
         FLAG_TEX = 0x8,  // isTex (1.0.0)
         FLAG_RELEASE = 0x10000,  // shifted by DrMan's double-buffer index (DrLightMan::releaseInstant*Light)
+#ifdef XC2_SW2
+        // SW2 buffers three frames, so the release bits take 0x10000..0x40000 and the bits after them move up one
+        // (isCharShadow, isBaseMapShadow, isInstMapShadow, isInstSelMapShadow, setSubtractOn test them there)
+        FLAG_CHAR_SHADOW = 0x80000,  // isCharShadow
+        FLAG_BASE_MAP_SHADOW = 0x100000,  // isBaseMapShadow
+        FLAG_INST_MAP_SHADOW = 0x200000,  // isInstMapShadow
+        FLAG_INST_SEL_MAP_SHADOW = 0x400000,  // isInstSelMapShadow
+        FLAG_SUBTRACT = 0x800000,  // setSubtractOn
+#else
         FLAG_CHAR_SHADOW = 0x40000,  // isCharShadow
         FLAG_BASE_MAP_SHADOW = 0x80000,  // isBaseMapShadow
         FLAG_INST_MAP_SHADOW = 0x100000,  // isInstMapShadow
         FLAG_INST_SEL_MAP_SHADOW = 0x200000,  // isInstSelMapShadow
         FLAG_SUBTRACT = 0x400000,  // setSubtractOn
+#endif
         FLAG_CULL = 0x40000000,  // isCullON
     };
 
