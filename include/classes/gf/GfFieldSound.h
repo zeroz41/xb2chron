@@ -94,6 +94,13 @@ public:
     GfFieldMapSe* m_mapSe;
     fw::SoundResource* m_commonResource;  // createCommonSound's
     fw::SoundPack* m_commonPack;
+#ifdef XC2_SW2
+    // Switch 2's createCommonSound (fn_71002D3400) also requests "se_fld_allmap" (_gffsn::s_szCommonName) here when
+    // s_bReadSeIra holds, beside the DLC pack at +0x20, and finds its pack (+0x38); initialize's stores from +0x1F0
+    // and getMapPack's +0x48 load place them (the names are not the original's)
+    fw::SoundResource* m_commonBaseResource;
+    fw::SoundPack* m_commonBasePack;
+#endif
     SoundDlc m_mapSound;  // createMapSound's ("se_fld_<map>" or "dlc_<map>")
     SoundDlc m_dlcSound;  // createMapSound's "dlc_se_btl_spskill" when GfGameUtil::isEnableBladeElma holds
     GF_SE_CATEGORY_HANDLE* m_categoryHandle;
