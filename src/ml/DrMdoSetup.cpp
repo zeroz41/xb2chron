@@ -225,11 +225,10 @@ void DrMdoCtl::partsShadowRender(const MdsMdlInfoHeader* info, int triIdx, int m
     if (info->m_flags & 0x1000000) {
         m_pWrkMatRes->m_pVertex->setMofBlendVertexBind(m_pWrkMatRes->m_pMofBlendArray, info->m_vtxBindIdx, 2);
     }
-    DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
     if (info->m_flags & 0x2000) {
-        vtx->render(info->m_renderIdx[1]);
+        m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[1]);
     } else {
-        vtx->render(info->m_renderIdx[0]);
+        m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[0]);
     }
 }
 
@@ -273,11 +272,10 @@ void DrMdoCtl::partsShadowDirRender(const MdsMdlInfoHeader* info, int triIdx, in
     if (info->m_flags & 0x1000000) {
         m_pWrkMatRes->m_pVertex->setMofBlendVertexBind(m_pWrkMatRes->m_pMofBlendArray, info->m_vtxBindIdx, 2);
     }
-    DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
     if (info->m_flags & 0x2000) {
-        vtx->render(info->m_renderIdx[1]);
+        m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[1]);
     } else {
-        vtx->render(info->m_renderIdx[0]);
+        m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[0]);
     }
 }
 
@@ -297,11 +295,10 @@ void DrMdoCtl::partsShadowBaseRender(const MdsMdlTopHeader* top) {
                 DrMdoShdSetShadow shd;
                 shd.m_pMdl = this;
                 (shd.*DrMdoShdSetShadow::s_pShwMaterial[3])(3, mat, 0, matIdx, list);
-                DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
                 if (info->m_flags & 0x2000) {
-                    vtx->render(info->m_renderIdx[1]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[1]);
                 } else {
-                    vtx->render(info->m_renderIdx[0]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[0]);
                 }
             }
         }
@@ -330,11 +327,10 @@ void DrMdoCtl::partsShadowNukiBaseRender(const MdsMdlTopHeader* top) {
                     shd.m_pMdl = this;
                     (shd.*DrMdoShdSetShadow::s_pShwMaterial[4])(4, mat, 0, matIdx, list);
                 }
-                DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
                 if (info->m_flags & 0x2000) {
-                    vtx->render(info->m_renderIdx[1]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[1]);
                 } else {
-                    vtx->render(info->m_renderIdx[0]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[0]);
                 }
             }
         }
@@ -359,11 +355,10 @@ void DrMdoCtl::partsPosShadowRender(const MdsMdlTopHeader* top) {
                 DrMdoShdSetShadow shd;
                 shd.m_pMdl = this;
                 (shd.*DrMdoShdSetShadow::s_pShwMaterial[3])(3, mat, 0, matIdx, list);
-                DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
                 if (info->m_flags & 0x2000) {
-                    vtx->render(info->m_renderIdx[1]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[1]);
                 } else {
-                    vtx->render(info->m_renderIdx[0]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[0]);
                 }
             }
         }
@@ -390,11 +385,10 @@ void DrMdoCtl::partsPosNukiShadowRender(const MdsMdlTopHeader* top) {
                 DrMdoShdSetShadow shd;
                 shd.m_pMdl = this;
                 (shd.*DrMdoShdSetShadow::s_pShwMaterial[shdIdx])(shdIdx, mat, 0, matIdx, list);
-                DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
                 if (info->m_flags & 0x2000) {
-                    vtx->render(info->m_renderIdx[1]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[1]);
                 } else {
-                    vtx->render(info->m_renderIdx[0]);
+                    m_pWrkMatRes->m_pVertex->render(info->m_renderIdx[0]);
                 }
             }
         }
@@ -432,11 +426,10 @@ void DrMdoCtl::partsPosNoamShadowRender(const MdsMdlTopHeader* top, grlib::CGLib
                 (shd.*DrMdoShdSetShadow::s_pShwMaterial[11])(11, mat, 0, matIdx, list);
             }
             grlib::CGLibCtlVertex::setInstanceVertex(*inst, first, count, 1, 1);
-            DrResMdoVertex* vtx = m_pWrkMatRes->m_pVertex;
             if (info->m_flags & 0x2000) {
-                vtx->renderIns(info->m_renderIdx[1], instances);
+                m_pWrkMatRes->m_pVertex->renderIns(info->m_renderIdx[1], instances);
             } else {
-                vtx->renderIns(info->m_renderIdx[0], instances);
+                m_pWrkMatRes->m_pVertex->renderIns(info->m_renderIdx[0], instances);
             }
         }
     }
@@ -3090,8 +3083,8 @@ void DrMdoCtlMpfWork::auto_alpha_changeSet(_wkMpfAlphaObjBuff* buff, const _MPFW
         next->m_head.m_pAutoList = next->m_list.m_auto;
         next->m_list.m_auto[0] = inf;
         next->m_head.m_num = 1;
-        next->m_head.m_pNext = 0;
         next->m_head.m_pAutoSet = &DrMdoCtlMpfWork::auto_alpha_countSet;
+        next->m_head.m_pNext = 0;
         m_pObjWork[idx].m_pLastAlphaBuff = &next->m_head;
         buff->m_pNext = &next->m_head;
     } else {
@@ -3758,7 +3751,7 @@ void DrMdoCtlPos::chankShadowRenderMdl(const MdsPosRangeTreeData* tree, DrPixlSh
     if (childNum != 0) {
         const unsigned short* child = tree->childTbl(m_pPosHead);
         for (int i = 0; i < childNum; i++) {
-            chankShadowRenderMdl(m_pRangeTree + child[i], cache);
+            chankShadowRenderMdl(m_pRangeTree + *child++, cache);
         }
     }
     if (tree->m_mdlNum != 0) {

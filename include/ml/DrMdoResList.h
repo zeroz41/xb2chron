@@ -23,7 +23,8 @@ struct DrMdoResList {
         if (prev != nullptr) {
             if (next != nullptr) {
                 prev->m_pNext = next;
-                node->m_pNext->m_pPrev = node->m_pPrev;
+                T* after = node->m_pNext;
+                after->m_pPrev = node->m_pPrev;
             } else {
                 m_pTail = prev;
                 prev->m_pNext = nullptr;

@@ -24,6 +24,11 @@ public:
     int m_refCount;  // 0x18, DrShdMdoMan::releaseShaderObj deletes the object at 0
     DrCalcStmListObj* m_pStmObj;  // 0x20, the stream whose shader resource update moves the programs to
     grlib::CGLibShdListBase<DrShdMdoDecRes> m_shdList;  // 0x28
+#ifdef XC2_SW2
+    // 0x88: Switch 2's constructor (fn_71008A9530) stores !createPacShader() here; DrShdMdoMan::createShaderObj
+    // allocates 0x90 bytes and the material releases delete 0x90 (the name is not the original's)
+    bool m_pacFailed;
+#endif
 };
 
 // DrShdMan's list of model shaders (0x10 bytes). 1.0.0 has its constructor, destructor and update out of line;
