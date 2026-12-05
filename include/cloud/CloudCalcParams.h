@@ -10,11 +10,16 @@ namespace grlib { class CGLibRenderTarget; class CGLibDepthBuffer; class CGLibDe
 namespace ml { class IDrDrawWorkInfo; }
 
 namespace cloud {
-// the cloud parameters CloudObjMan allocates (0x4F0); only what CloudMan reads is named, and the names are not the
+// the cloud parameters CloudObjMan allocates (0x4F0; Switch 2: 0x550); only what CloudMan reads is named, and the names are not the
 // original's
 class CloudCalcParams {
 public:
     CloudCalcParams();
+#ifdef XC2_SW2
+    // out of line on Switch 2 (0x71007BE8F0, after CloudUniform::createUniform: it destroys m_uniform at 0x4C8 and
+    // ~CloudObjMan calls it before freeing the 0x550 bytes)
+    ~CloudCalcParams();
+#endif
     // CloudObjMan::update's first call each frame (stores the draw info)
     void apply(const ml::IDrDrawWorkInfo* info);
 
@@ -24,7 +29,13 @@ public:
     mm::Mat44 m_skyMat[2];       // 0x90, CloudObjSky::updateUniform sends [0], then [1] twice
     mm::Mat44 m_invMat;          // 0x110, apply inverts a matrix into it (CloudObjReduction::update sends it)
     mm::Vec3 m_skyPos;           // 0x150, CloudObjSky::updateUniform sends it with m_far * 0.9
+#ifdef XC2_SW2
+    // SW2 adds 0x10 here: Switch 2's CloudObjFlow::update reads m_flowBlend at 0x180, the uv scales at 0x190 and 0x198,
+    // m_height and m_flowParam at 0x1A4 and 0x1A8 (the sky uniform still reads m_skyPos at 0x150)
+    unsigned char pad_160[0x20];
+#else
     unsigned char pad_160[0x10];
+#endif
     float m_flowBlend;           // 0x170, CloudObjFlow::update sends it and 1 - it
     unsigned char pad_174[0xC];
     float m_uvScale0;            // 0x180, CloudObjFlow and the sky uniform send it (with m_uvScale1)
@@ -39,7 +50,13 @@ public:
     // CloudUniform::createBlurUniform's tap step is 1 / (this * the reduction target's width / height)
     float m_blurScaleX;          // 0x1A4
     float m_blurScaleY;          // 0x1A8
+#ifdef XC2_SW2
+    // SW2 keeps three of the 0x30-byte block m_uvScale0 starts: its constructor sets the uv scales, m_skySpeed..m_cldNum,
+    // a flag and the blur scales alike at 0x190, 0x1C0 and 0x1F0; CloudMan::getPlaneCol reads m_planeCol at 0x224
+    unsigned char pad_1AC[0x68];
+#else
     unsigned char pad_1AC[0xC];
+#endif
     mm::Col3 m_planeCol[2];      // 0x1B8, CloudMan::getPlaneCol (0 picks the first)
     unsigned char pad_1D0[0x12C];
     float m_skyCol0[3];          // 0x2FC, the sky uniform sends both with alpha 1
@@ -67,7 +84,11 @@ public:
     unsigned char pad_388[0x44];
     float m_near;                // 0x3CC (apply's; CloudObjReduction sends far - near, far * near, far: the names
     float m_far;                 // 0x3D0  are inferred from that use)
+#ifndef XC2_SW2
+    // not on SW2: Switch 2's CloudObjMdl::updateUniform reads m_near and m_far at 0x438 and 0x43C (0x6C further), but
+    // m_mdlVec, m_lightVec0 and m_lightVec1 at 0x440, 0x44C and 0x460 (0x60 further)
     unsigned char pad_3D4[0xC];
+#endif
     float m_mdlVec[3];           // 0x3E0, CloudObjMdl::updateUniform sends it with w 0
     float m_lightVec0[3];        // 0x3EC, the model and sky uniforms send both (with w 0 / 1)
     unsigned char pad_3F8[0x8];
@@ -82,6 +103,10 @@ public:
     grlib::CGLibRenderTarget* m_pDeptTarget;  // 0x440
     unsigned char pad_448[0x10];
     grlib::CGLibRenderTarget* m_pMrtTarget;   // 0x458
+#ifdef XC2_SW2
+    // SW2's m_uniform is at 0x4C8 (its constructor; m_pMrtTarget at 0x4B8 in CloudObjPlane::renderLastPoli)
+    unsigned char pad_4c0[0x8];
+#endif
     CloudUniform m_uniform;               // 0x460, CLOUD_UNIFORM_CALC
     // the GPU's tiled cache settings by m_tiledIdx and pass: CloudObjReduction::alphaFastRender uses [idx][0],
     // CloudObjMdl::renderLastPoli [idx][2] (stride 0xC, three per index; names not the original's)
@@ -94,7 +119,12 @@ public:
     unsigned short m_tiledIdx;          // 0x498
     unsigned char pad_49a[0x2];
     TiledCache m_tiledCache[2][3];      // 0x49C
+#ifdef XC2_SW2
+    // SW2: m_tiledIdx at 0x500, the caches to 0x54C (its constructor), 0x550 in all (CloudObjMan::~CloudObjMan)
+    unsigned char pad_4e4[0x4];
+#else
     unsigned char pad_4e4[0xC];
+#endif
 };
 }  // namespace cloud
 

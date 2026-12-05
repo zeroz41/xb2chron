@@ -93,8 +93,15 @@ typedef struct NVNqueue { char reserved[12288]; } NVNqueue;
 typedef struct NVNqueue { char reserved[8192]; } NVNqueue;
 #endif
 typedef struct NVNqueueBuilder { char reserved[64]; } NVNqueueBuilder;
+#ifdef XC2_SW2
+// 64 bytes each in the Switch 2 SDK: grlib::CGLibSamplerParam::releaseParams (0x71008E2120) reads the flag and id
+// after the sampler at 0x40/0x44, and setupResource builds the sampler in a 0x40-byte stack slot below its frame record
+typedef struct __attribute__((aligned(8))) NVNsampler { char reserved[64]; } NVNsampler;
+typedef struct NVNsamplerBuilder { char reserved[64]; } NVNsamplerBuilder;
+#else
 typedef struct __attribute__((aligned(8))) NVNsampler { char reserved[96]; } NVNsampler;  // 8-aligned as the SDK declares it (releaseParams reads 0x60..0x67 as one word)
 typedef struct NVNsamplerBuilder { char reserved[96]; } NVNsamplerBuilder;
+#endif
 typedef struct NVNsamplerPool { char reserved[32]; } NVNsamplerPool;
 typedef struct NVNsync { char reserved[64]; } NVNsync;
 typedef struct NVNtexture { char reserved[192]; } NVNtexture;

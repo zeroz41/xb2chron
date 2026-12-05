@@ -1166,16 +1166,27 @@ unsigned int CGLibOcclusionQuery::getQueryPixel() {
 
 // ---- CGLibPixlCounter ----
 
+#ifdef XC2_SW2
+CGLibPixlCounter::CGLibPixlCounter() : m_gpuAddress(0), m_counterType(static_cast<NVNcounterType>(1)) {}
+#else
 CGLibPixlCounter::CGLibPixlCounter() : m_gpuAddress(0) {}
+#endif
 
 void CGLibPixlCounter::release() {
     CGLibMemHandle::free(m_mem);
     m_gpuAddress = 0;
 }
 
+#ifdef XC2_SW2
+void CGLibPixlCounter::beginCounter(NVNcounterType type) {
+    m_counterType = type;
+    nvnCommandBufferResetCounter(context::CGLibSystemContext::sys()->m_pipeline.m_pCmdBuf, type);
+}
+#else
 void CGLibPixlCounter::beginCounter() {
     nvnCommandBufferResetCounter(context::CGLibSystemContext::sys()->m_pipeline.m_pCmdBuf, static_cast<NVNcounterType>(1));
 }
+#endif
 
 void CGLibPixlCounter::endCounter() {
     context::CGLibSystemContext* pSys = context::CGLibSystemContext::sys();
@@ -1183,7 +1194,12 @@ void CGLibPixlCounter::endCounter() {
         CGLibMemHandle::allocUniform(m_mem, 0x100);
         context::CGLibSystemContext::sys()->getUniformoGpuAddress(m_gpuAddress, m_mem);
     }
+#ifdef XC2_SW2
+    nvnCommandBufferReportCounter(pSys->m_pipeline.m_pCmdBuf, m_counterType, m_gpuAddress);
+    m_counterType = static_cast<NVNcounterType>(1);
+#else
     nvnCommandBufferReportCounter(pSys->m_pipeline.m_pCmdBuf, static_cast<NVNcounterType>(1), m_gpuAddress);
+#endif
 }
 
 // ---- CGLibSamplerParam ----

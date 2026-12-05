@@ -27,7 +27,16 @@ class DrDrawWorkInfoEF;
 struct CamParam {
     mm::Mat44 m_viewMtx;      // the draw info's view matrix
     mm::Mat44 m_cameraMtx;    // the draw info's camera matrix
+#ifdef XC2_SW2
+    // SW2 grows it by 0x100 (0x230; ParticleManager::init allocates 0x290 for 0x190): Switch 2's updateCam stores
+    // the view times the draw info's matrix at 0x170 at 0x80, view * projection at 0xC0, that matrix at 0x100, the
+    // projection at 0x140 and again at 0x180, the billboard at 0x1C0 and the angles at 0x220
+    unsigned char pad_80[0x40];
     mm::Mat44 m_viewProjMtx;  // view * projection
+    unsigned char pad_100[0xC0];
+#else
+    mm::Mat44 m_viewProjMtx;  // view * projection
+#endif
     mm::Mat34 m_billboard;    // the camera matrix's first two rows, transposed
     unsigned char pad_f0[0x30];
     float m_pitch;  // atan2 of the view direction's height over its ground length

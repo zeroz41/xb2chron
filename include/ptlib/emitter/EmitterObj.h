@@ -159,6 +159,12 @@ public:
     // EmitterManager::particleAlloc starts the second at the first (the names are not the original's)
     mm::Vec3 m_pos;
     mm::Vec3 m_prevPos;
+#ifdef XC2_SW2
+    // SW2 adds 0x20 here: Switch 2's createCommon (particleAlloc inlined) keeps m_pos and m_prevPos at 0x10 and 0x20
+    // but stores the goal at 0x50 and zeroes pad_40 and m_drawOfs at 0x60 and 0x70; calcParSize and calcParRot
+    // read m_baseSize, m_sizeScale and m_rot 0x20 further too
+    unsigned char pad_30[0x20];
+#endif
     mm::Vec3 m_goal;  // 0x30: calc_start2goal01's goal (EmitterManager::createCommon; the name is not the original's)
     mm::Vec3 pad_40;  // createCommon zeroes it
     // 0x50: createCommon zeroes it; draw_common_atr_normal draws the particle at m_pos plus it (the name is not the
@@ -181,9 +187,21 @@ public:
     float m_speedKey;
     // 0xB8, 0xBC: their product is the particle's frame for move_common_check_begin_end_fin_fout (the names are not the
     // original's)
+#ifdef XC2_SW2
+    // SW2 makes the life a float and adds a frame limit: Switch 2's move01_common_keyframe reads m_frame and
+    // m_frameSpeed at 0xF4, a float at 0x100 it clamps their product to, and compares the life at 0xFC with 32767.0;
+    // move_type1_sort converts the life at 0xFC to an int. What lies at 0xD8..0xF3 is not known (the speeds before
+    // are placed by the 0x20 shift, not yet proven)
+    unsigned char pad_d8[0x1C];
+    float m_frame;
+    float m_frameSpeed;
+    float m_life;  // 0xFC: 0x7FFF lives on (the name is not the original's)
+    float pad_100;
+#else
     float m_frame;
     float m_frameSpeed;
     unsigned short m_life;  // 0xC0: 0x7FFF lives on (the name is not the original's)
+#endif
     // 0xC2: bits 0..2 negate calcParRot's turn per axis for the emitter's rotation mode 2; createCommon clears it
     // (the name is not the original's)
     unsigned char m_rotSign;
@@ -201,7 +219,13 @@ public:
     float* m_pSizeKf;
     float* m_pRotKf;
     float* m_pVecKf;  // 0xF0: EmitterArg::get_kf's key data for m_keyVec (the name is not the original's)
+#ifdef XC2_SW2
+    // Switch 2's m_pWork is at 0x180 (particle_clear_union, createCommon), m_pVecKf at 0x138 (0x48 on: its
+    // m_rotSign is at 0x104, m_pRotKf at 0x130)
+    unsigned char pad_f8[0x40];
+#else
     unsigned char pad_f8[0x38];
+#endif
     Work* m_pWork;  // 0x130
     unsigned int m_id;  // 0x138: initUtilObj's number (the name is not the original's)
     unsigned char pad_13c[0x2];
