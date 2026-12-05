@@ -141,12 +141,21 @@ public:
     int m_value14;
 };
 
+#ifdef XC2_SW2
+// the Switch 2 build drops the effect library's messages: it has no efAstMsg, efMsg or efWng, and their callers
+// keep no call and no text (RenderManager::init 0x71008C6E50 and term 0x71008C6F80 just return on their failed
+// checks, parseEfb 0x71008C2F20 calls neither on a bad header)
+inline void efAstMsg(const char* expression, const char* format, ...) {}
+inline void efMsg(const char* format, ...) {}
+inline void efWng(const char* format, ...) {}
+#else
 // reports a failed check of the effect library with a printf-style message; the expression comes first
 void efAstMsg(const char* expression, const char* format, ...);
 // prints a printf-style message of the effect library
 void efMsg(const char* format, ...);
 // prints a printf-style warning of the effect library
 void efWng(const char* format, ...);
+#endif
 
 // the game's drawing hooks, as setUserDrFunc stores them; ParticleManager's forwarders of the same names call
 // them (the type's name is not the original's; the members are named after 1.0.0's forwarders)

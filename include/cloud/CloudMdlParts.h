@@ -12,6 +12,12 @@ class CloudMdlDataObj;
 // field names are not the original's.
 class CloudMdlParts {
 public:
+#ifdef XC2_SW2
+    // out of line on SW2 (0x71007C8EA0 and 0x71007C8E40); the constructor also creates the uniform (kind 10), which
+    // SW1's CloudMdlListMan::createParts does after it
+    CloudMdlParts();
+    ~CloudMdlParts();
+#else
     // inline: CloudMdlDataObj::create builds it in place (the symbols name no out-of-line copy)
     CloudMdlParts() {
         m_pos.x = 0.0f;
@@ -31,6 +37,7 @@ public:
     }
     // inline: the lists delete the parts in place (the symbols name no out-of-line copy)
     ~CloudMdlParts() { m_uniform.releaseUniform(); }
+#endif
     // 0 or 1, read as a 32-bit value (CloudObjMdl::counterRender tests the whole register: not a bool)
     int isDisp() const;
     void bindVertex();

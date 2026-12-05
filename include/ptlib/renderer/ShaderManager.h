@@ -21,9 +21,15 @@ public:
         unsigned int m_usingTemporalAA;  // "USING_TEMPORAL_AA"
     };
 
+#ifdef XC2_SW2
+    // out of line on SW2 (particle_renderer_obj.cpp): RenderGrObj's constructor and destructor call them
+    ShaderManager();
+    ~ShaderManager();
+#else
     // inline in RenderManager::init (it builds the RenderGrObj in place)
     ShaderManager() : m_pFile(nullptr) {}
     ~ShaderManager() { m_shdList.release(); }
+#endif
     void init();
     // releases the shaders and frees the package (inline in RenderGrObj::term; the name is not the original's)
     void term() {

@@ -661,6 +661,28 @@ void CloudVertexMan::bindVertexList(CloudVertexType type) { grlib::CGLibCtlVerte
 
 void CloudVertexMan::renderIndexList(CloudVertexType type) { m_pIndex[type]->drawIndex(); }
 
+#ifdef XC2_SW2
+CloudMdlParts::CloudMdlParts() {
+    m_pos.x = 0.0f;
+    m_pos.y = 0.0f;
+    m_pos.z = 0.0f;
+    m_scroll.x = 0.0f;
+    m_scroll.y = 0.0f;
+    m_scroll.z = 0.0f;
+    m_detailScroll.x = 0.0f;
+    m_detailScroll.y = 0.0f;
+    m_detailScroll.z = 0.0f;
+    m_sortKey = 0;
+    m_param = 0.0f;
+    m_dispBit = 0;
+    m_pNext = nullptr;
+    m_pPrev = nullptr;
+    m_uniform.createUniform(CloudUniformType(10), 0);
+}
+
+CloudMdlParts::~CloudMdlParts() { m_uniform.releaseUniform(); }
+#endif
+
 void CloudMdlParts::createUniform(const mm::Vec3& dir) {
     float speed = m_params0[1] * 0.05f;
     m_scroll.x += speed * (dir.x * m_params1[4]);

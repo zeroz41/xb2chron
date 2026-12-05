@@ -239,6 +239,14 @@ grlib::CGLibDecShader* ShaderManager::getShaderByIndex(EffShdType type) {
     return &m_shdList.get(type);
 }
 
+#ifdef XC2_SW2
+ShaderManager::ShaderManager() : m_pFile(nullptr) {}
+
+ShaderManager::~ShaderManager() {
+    m_shdList.release();
+}
+#endif
+
 void BackBuffer::createAll(StaticAllocObj* pAlloc, float width, float height, float, float, unsigned int offset) {
     m_pHalfDepth = static_cast<grlib::CGLibRenderTarget*>(pAlloc->sysAlloc(sizeof(grlib::CGLibRenderTarget), 16, nullptr, 0));
     m_pHalfColor = static_cast<grlib::CGLibRenderTarget*>(pAlloc->sysAlloc(sizeof(grlib::CGLibRenderTarget), 16, nullptr, 0));
@@ -252,6 +260,18 @@ void BackBuffer::createAll(StaticAllocObj* pAlloc, float width, float height, fl
     m_pTiny2->setTextureInfo(8.0f, 8.0f, static_cast<GrlSurfaceFormat>(0x26), false, 0);
     resizeHalf(width, height, offset);
 }
+
+#ifdef XC2_SW2
+RenderGrObj::RenderGrObj() : pad_40(nullptr), pad_48(0), pad_50(0), pad_60(mm::Vec3::zero), pad_70(nullptr) {
+    m_backBuffer.reset();
+    m_reserved = 0;
+    m_blendState = 0;
+    m_reserved0 = false;
+    for (int i = 0; i < 12; i++) {
+        m_screenParam[i] = 0.0f;
+    }
+}
+#endif
 
 RenderGrObj::~RenderGrObj() {
     term();
@@ -336,6 +356,9 @@ void RenderGrObj::myGX2SetBlendControl(int mode) {
 void RenderGrObj::draw_capture() {
     if (m_pDrInfo->m_pCapture != nullptr && screen::ScreenRenderManager::isValid()) {
         screen::ScreenRenderManager* pScreen = screen::ScreenRenderManager::getPtr();
+#ifdef XC2_SW2
+        grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+#endif
         grlib::CGLibDepthCtl::setDepthControl(0, 0, static_cast<GrlCompare>(7));
         grlib::CGLibColorCtl::setBlendOffControl(static_cast<GrlLogicType>(3));
         m_pDrInfo->m_pCapture->setRenderTarget();
@@ -599,8 +622,8 @@ void RenderGrObj::draw_common_uconst(float* pOut, emitter::EmitterObj* pEmitter)
         if (pEmitter->m_drawLayer == 0xFF) {
             depth = -3.0f;
         }
-        float value = pData->m_uconst14;
         float param2 = pData->m_constParam2;
+        float value = pData->m_uconst14;
         float fade = pEmitter->calc_fade();
         pOut[0] = m_screenParam[0];
         pOut[1] = m_screenParam[1];

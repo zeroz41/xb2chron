@@ -546,12 +546,10 @@ void LayerObjDraw::draw_call_onm_tex(grlib::CGLibDblUniformBlock* block, const L
     shdManager->setupVertex(static_cast<LayerDefVertType>(1));
     shdManager->m_select.m_shaderType = 1;
     shdManager->setupShader(block);
-    unsigned char texNum = data->m_texNum;
-    if (texNum != 0) {
-        const TexRef* refs = m_texRefs->m_refs + data->m_texIdx;
-        for (unsigned int i = 0; i != texNum; i++) {
-            shdManager->setupTexture(*m_textures[refs[i].m_texIdx], static_cast<LayerSamplerType>(m_texFilterType), i);
-        }
+    unsigned int texNum = data->m_texNum;
+    const TexRef* ref = &m_texRefs->m_refs[data->m_texIdx];
+    for (unsigned int i = 0; i < texNum; i++, ref++) {
+        shdManager->setupTexture(*m_textures[ref->m_texIdx], static_cast<LayerSamplerType>(m_texFilterType), i);
     }
     shdManager->renderQuadsIndex();
 }
@@ -610,12 +608,10 @@ void LayerObjDraw::draw_call_icon(grlib::CGLibDblUniformBlock* block, const LyrD
     shdManager->setupVertex(static_cast<LayerDefVertType>(2));
     shdManager->m_select.m_shaderType = 4;
     shdManager->setupShader(block);
-    unsigned char texNum = data->m_texNum;
-    if (texNum != 0) {
-        const TexRef* refs = m_texRefs->m_refs + data->m_texIdx;
-        for (unsigned int i = 0; i != texNum; i++) {
-            shdManager->setupTexture(*m_textures[refs[i].m_texIdx], static_cast<LayerSamplerType>(m_texFilterType), i);
-        }
+    unsigned int texNum = data->m_texNum;
+    const TexRef* ref = &m_texRefs->m_refs[data->m_texIdx];
+    for (unsigned int i = 0; i < texNum; i++, ref++) {
+        shdManager->setupTexture(*m_textures[ref->m_texIdx], static_cast<LayerSamplerType>(m_texFilterType), i);
     }
     shdManager->renderQuadsIndex();
 }
@@ -625,12 +621,10 @@ void LayerObjDraw::draw_call_number(grlib::CGLibDblUniformBlock* block, const Ly
     shdManager->m_select.m_shaderType = 5;
     shdManager->setupShader(block);
     shdManager->setupInstaceVertex(*m_texRefs->m_number->m_instans, 0x24, 0);
-    unsigned char texNum = data->m_texNum;
-    if (texNum != 0) {
-        const TexRef* refs = m_texRefs->m_refs + data->m_texIdx;
-        for (unsigned int i = 0; i != texNum; i++) {
-            shdManager->setupTexture(*m_textures[refs[i].m_texIdx], static_cast<LayerSamplerType>(m_texFilterType), i);
-        }
+    unsigned int texNum = data->m_texNum;
+    const TexRef* ref = &m_texRefs->m_refs[data->m_texIdx];
+    for (unsigned int i = 0; i < texNum; i++, ref++) {
+        shdManager->setupTexture(*m_textures[ref->m_texIdx], static_cast<LayerSamplerType>(m_texFilterType), i);
     }
     shdManager->renderInstaceQuadsIndex(m_texRefs->m_number->m_num);
 }
@@ -1134,8 +1128,14 @@ void LayerObjTopDef::updateParams(LayerArgMdlRenInf& arg, const LayerRenderView*
         updateMeshUniformBlock(arg);
         arg.m_dispFlags++;
     }
+#ifdef XC2_SW2
+    // SW2's last slot is [3] (0x410)
+    if (m_secTexture[3] != nullptr) {
+        m_secTexture[3]->update();
+#else
     if (m_secTexture[2] != nullptr) {
         m_secTexture[2]->update();
+#endif
     }
 }
 void LayerObjTopDef::applyEnd(LayerResUpdateInfo& info, const LayerRenderView* view) {
@@ -1438,7 +1438,11 @@ void LayerObjTopTexObj::finalRender() {
         shdManager->set3DSpaceMode(m_defUniform);
     }
     shdManager->m_select.m_gaugeType = 1;
+#ifdef XC2_SW2
+    shdManager->setSecTexture(m_secTexture[3]);
+#else
     shdManager->setSecTexture(m_secTexture[2]);
+#endif
     shdManager->setupVertex(static_cast<LayerDefVertType>(1));
     shdManager->m_select.m_shaderType = 1;
     shdManager->setupShader(&m_uniform);
@@ -1612,7 +1616,11 @@ void LayerObjTopMemObj::lastRender() {
         shdManager->set3DSpaceMode(m_defUniform);
     }
     shdManager->m_select.m_gaugeType = 1;
+#ifdef XC2_SW2
+    shdManager->setSecTexture(m_secTexture[3]);
+#else
     shdManager->setSecTexture(m_secTexture[2]);
+#endif
     shdManager->setupVertex(static_cast<LayerDefVertType>(1));
     shdManager->m_select.m_shaderType = 1;
     shdManager->setupShader(&m_uniform);
@@ -1801,7 +1809,11 @@ void LayerObjTopPolyObj::finalRender() {
     } else {
         shdManager->m_select.m_option = 1;
     }
+#ifdef XC2_SW2
+    shdManager->setSecTexture(m_secTexture[3]);
+#else
     shdManager->setSecTexture(m_secTexture[2]);
+#endif
     grlib::CGLibCtlVertex::setVertex(*m_polyWork.m_vertex[m_vertexBufIdx]);
     shdManager->m_select.m_shaderType = 6;
     shdManager->setupShader(&m_uniform);
