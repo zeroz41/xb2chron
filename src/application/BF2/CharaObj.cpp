@@ -1265,11 +1265,7 @@ int CharaFade::update(const ICmd::Param& param) {
 void BlurManager::OnEventProc(event::MSG_TYPE) {}
 
 EffectEvaPlayer::~EffectEvaPlayer() {
-    if (m_rcha) {
-        delete m_rcha;
-        m_rcha = nullptr;
-    }
-    m_ctrl = nullptr;
+    stop();
 }
 
 void EffectEvaPlayer::play(EffectCtrl* ctrl, void* data) {
@@ -2694,7 +2690,9 @@ void LightObj::render(int x, int y) {
     }
 }
 
+#ifndef XC2_SW2
 SelectManager::~SelectManager() {}
+#endif
 
 int SelectManager::getResult() const {
     return m_result;
@@ -5892,7 +5890,9 @@ DofManager::DofManager()
     : pad_10(0), pad_14(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
       pad_30(0.1f), pad_34(5.0f), pad_38(0.6f), pad_3c(4.0f), pad_40(1.0f), pad_44(0), pad_48(false), pad_50("") {}
 
+#ifndef XC2_SW2
 DofManager::~DofManager() {}
+#endif
 
 void DofManager::update() {
     if (!(pad_14 & 1)) return;
@@ -6067,7 +6067,9 @@ void DofManager::playSimple(int type, int id) {
     pad_50 = name;
 }
 
+#ifndef XC2_SW2
 FadeManager::~FadeManager() {}
+#endif
 
 FadeCtrl::~FadeCtrl() {}
 
@@ -8989,7 +8991,9 @@ void LightManager::render() {
     }
 }
 
+#ifndef XC2_SW2
 LightManager::~LightManager() {}
+#endif
 
 void LightManager::loadResource(const char* name) {
     if (m_modeFlags & 1) {
@@ -9455,12 +9459,16 @@ void LodManager::OnEventProc(MSG_TYPE msg) {
 DebugManager::DebugManager() : m_flags(0), pad_224(0) {}
 
 // out of line: Singleton<DebugManager>::getPtr registers it with __cxa_atexit (D2 0x7100149758, a bare ret)
+#ifndef XC2_SW2
 DebugManager::~DebugManager() {}
+#endif
 
 MovieManager::MovieManager() : pad_10(0), pad_118(false), pad_220(-1) {}
 
 // out of line: Singleton<MovieManager>::getPtr registers it with __cxa_atexit (D2 0x710014B038, a bare ret)
+#ifndef XC2_SW2
 MovieManager::~MovieManager() {}
+#endif
 
 TodoManager::TodoManager() : pad_10(0), pad_14(0), pad_8c20(0) {}
 

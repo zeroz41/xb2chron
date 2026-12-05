@@ -20,7 +20,13 @@ namespace event {
 class SelectManager : public IManager, public mm::mtl::Singleton<SelectManager> {
 public:
     // out of line: Singleton<SelectManager>::getPtr registers it with __cxa_atexit (see DofManager.h)
+#ifdef XC2_SW2
+    // inline on Switch 2: its D0 and thunks follow the unit's last function (emitted with the vtable), D0 inlines
+    // the empty body and getPtr's __cxa_atexit registration is gone (the D1 has no code references)
+    virtual ~SelectManager() {}  // slot 0
+#else
     virtual ~SelectManager();  // slot 0
+#endif
     SelectManager();  // out of line (Singleton<SelectManager>::getPtr calls it)
     // evt_sel.play: returns false while the script has to wait
     bool play(SELECT_TYPE type, const char* text, mm::mtl::FixedVector<const char*, 16>& items, CharaObj* chara);

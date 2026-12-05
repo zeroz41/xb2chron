@@ -112,7 +112,13 @@ public:
     float pad_2b0;  // 0x2b0: play's float argument when isGameTypeIra, else 0
     // set by setLanguageMode (NONE when disabled), tested by checkLanguageMode; the name is not the original's
     LANGUAGE_MODE m_languageMode;  // 0x2b4
+#ifdef XC2_SW2
+    // Switch 2's constructor zeroes 8 bytes at 0x2b8 and 4 at 0x2c0 (what they hold is not known); create allocates
+    // 0x2D0 bytes
+    unsigned char pad_2b8[0x2D0 - 0x2B8];
+#else
     unsigned char pad_2b8[0x2C0 - 0x2B8];  // create allocates 0x2C0 bytes
+#endif
 };
 }  // namespace event
 

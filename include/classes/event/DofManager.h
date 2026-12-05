@@ -9,9 +9,15 @@ namespace event {
 // table 0x7100B3CDC0; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::DofManager>
 class DofManager : public IManager, public mm::mtl::Singleton<DofManager> {
 public:
-    // out of line: Singleton<DofManager>::getPtr hands __cxa_atexit its D1 (an alias of a strong D2), which an inline empty
-    // destructor would let the optimizer drop (evt_post's entries keep the call)
+    // Switch 1: out of line: Singleton<DofManager>::getPtr hands __cxa_atexit its D1 (an alias of a strong D2), which an
+    // inline empty destructor would let the optimizer drop (evt_post's entries keep the call)
+#ifdef XC2_SW2
+    // inline on Switch 2: its D0 and thunks follow the unit's last function (emitted with the vtable), D0 inlines
+    // the empty body and getPtr's __cxa_atexit registration is gone (the D1 has no code references)
+    virtual ~DofManager() {}  // slot 0
+#else
     virtual ~DofManager();  // slot 0
+#endif
     // out of line (0x71000EF0AC; Singleton<DofManager>::getPtr calls it): 0x18 = 1, 0x24/0x34 = 5, 0x30 = 0.1,
     // 0x38 = 0.6, 0x3c = 4, 0x40 = 1, 0x50 = "", the rest 0
     DofManager();
