@@ -18,6 +18,7 @@
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfBdatBtl.h"
 #include "classes/gf/GfBdatBlade.h"
+#include "classes/gf/TUnk_E43D70.h"
 #include "classes/gf/GfObjSetup.h"
 #include "gf/GfObjUtil.h"
 #include "gf/GfDataDriverArts.h"
@@ -338,6 +339,9 @@ unsigned int DataObjDriver::getWeaponPoint(unsigned int wpnType) const {
         if (blade == 0) {
             return 0;
         }
+#ifdef XC2_SW2
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
         wpnType = GfDataBlade::getSDataBlade(blade)->m_weaponType;
     }
     return GfDataDriverArts::getWp(m_bdatId, wpnType, static_cast<PTPOS>(0));
@@ -349,6 +353,9 @@ void DataObjDriver::addWeaponPoint(unsigned int wpnType, int point) {
         if (blade == 0) {
             return;
         }
+#ifdef XC2_SW2
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
         DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
         wpnType = acc.getWeaponType(-1, false);
     }
@@ -368,6 +375,9 @@ unsigned int DataObjDriver::getBladeArts(bool virtualParam, unsigned int index) 
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArts(index, false);
 }
@@ -386,6 +396,9 @@ unsigned int DataObjDriver::getBladeArtsLevel(bool virtualParam, unsigned int in
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsLevel(index, false);
 }
@@ -395,6 +408,9 @@ unsigned int DataObjDriver::getBladeArtsH(bool virtualParam, unsigned int index)
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsH(index, false);
 }
@@ -404,6 +420,9 @@ unsigned int DataObjDriver::getBladeArtsN(bool virtualParam, unsigned int index)
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsN(index, false);
 }
@@ -413,6 +432,9 @@ unsigned int DataObjDriver::getBladeArtsNH(bool virtualParam, unsigned int index
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsNH(index, false);
 }
@@ -422,6 +444,9 @@ unsigned int DataObjDriver::getBladeArtsEx(bool virtualParam) const {
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsEx(false);
 }
@@ -431,6 +456,9 @@ unsigned int DataObjDriver::getBladeArtsExH(bool virtualParam) const {
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsExH(false);
 }
@@ -440,6 +468,9 @@ unsigned int DataObjDriver::getBladeArtsEx2(bool virtualParam) const {
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsEx2(false);
 }
@@ -449,6 +480,9 @@ unsigned int DataObjDriver::getBladeArtsEx2H(bool virtualParam) const {
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsEx2H(false);
 }
@@ -458,6 +492,9 @@ unsigned int DataObjDriver::getBladeSkill(bool virtualParam, unsigned int index)
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeSkill(index, false);
 }
@@ -467,6 +504,9 @@ unsigned int DataObjDriver::getBladeSkillLevel(bool virtualParam, unsigned int i
     if (blade == 0) {
         return 0;
     }
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeSkillLevel(index, false);
 }
@@ -1064,7 +1104,11 @@ bool DataObjDriver::isScenarioMask() const {
 }
 
 unsigned int DataObjDriver::getRole() const {
-    return GfDataBlade::getRole(getBlade(false, -1));
+    unsigned int blade = getBlade(false, -1);
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+#endif
+    return GfDataBlade::getRole(blade);
 }
 
 const char* DataObjDriver::getVoiceStr() const {
@@ -1072,7 +1116,11 @@ const char* DataObjDriver::getVoiceStr() const {
 }
 
 unsigned int DataObjDriver::getFieldSkill(bool, unsigned int index) const {
-    DataObjBlade blade(getBlade(false, -1));
+    unsigned int bladeId = getBlade(false, -1);
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+#endif
+    DataObjBlade blade(bladeId);
     return blade.getFieldSkill(false, index);
 }
 
@@ -1081,7 +1129,11 @@ unsigned int DataObjBlade::getFieldSkill(bool, unsigned int index) const {
 }
 
 unsigned int DataObjDriver::getFieldSkillLevel(bool, unsigned int index) const {
-    DataObjBlade blade(getBlade(false, -1));
+    unsigned int bladeId = getBlade(false, -1);
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+#endif
+    DataObjBlade blade(bladeId);
     return blade.getFieldSkillLevel(false, index);
 }
 
@@ -1090,7 +1142,11 @@ unsigned int DataObjBlade::getFieldSkillLevel(bool, unsigned int index) const {
 }
 
 unsigned int DataObjDriver::getKeyLevel() const {
-    DataObjBlade blade(getBlade(false, -1));
+    unsigned int bladeId = getBlade(false, -1);
+#ifdef XC2_SW2
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+#endif
+    DataObjBlade blade(bladeId);
     return blade.getKeyLevel();
 }
 
