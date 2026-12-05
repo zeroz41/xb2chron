@@ -156,8 +156,15 @@ public:
     ::mm::mtl::FixedQueue<QuestData, 8000> pad_16820;
     ::mm::mtl::FixedQueue<QuestData, 8000> pad_1E530;
     ::mm::mtl::FixedQueue<QuestData, 8000> pad_26240;
+#ifdef XC2_SW2
+    // Switch 2 doubles both queues: getPrevCompleteQuest reads m_completeQuest's count at 0x2E350 (its elements stay
+    // at 0x2DF50) and setCompleteState masks pad_2E160's index with 0xFF
+    ::mm::mtl::FixedQueue<QuestID, 256> m_completeQuest;  // getPrevCompleteQuest reads its last (name not original)
+    ::mm::mtl::FixedQueue<QuestID, 256> pad_2E160;  // setCompleteState pushes the quest (at 0x2E360 here)
+#else
     ::mm::mtl::FixedQueue<QuestID, 128> m_completeQuest;  // getPrevCompleteQuest reads its last (name not original)
     ::mm::mtl::FixedQueue<QuestID, 128> pad_2E160;  // setCompleteState pushes the quest
+#endif
     // a quest and its state (updateOrderQuest passes each to checkQuestComplete; the names are not the original's)
     struct CompleteCheck {
         // updateQuestTask finds the pair in the queue before it pushes it

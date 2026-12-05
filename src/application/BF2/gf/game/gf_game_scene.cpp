@@ -983,9 +983,11 @@ void GfGameScene::gevItemAdd(unsigned int item, int count) {
         }
     }
     if (GfGameManager::isGameTypeIra()) {
-        unsigned int type = GfItemUtil::getType(item);
-        if (type == 6 || type == 14) {
+        switch (GfItemUtil::getType(item)) {
+        case 6:
+        case 14:
             GfGameManager::reqestCraftPopupForIra();
+            break;
         }
     }
 }
@@ -1127,7 +1129,11 @@ void GfGameScene::playEventSequenceEnd(unsigned int id) {
 }
 
 void GfGameScene::gevPlayEvent(GEV gev, unsigned int id) {
+    // case 12 comes first: Switch 2 tests 14, 13, then 12 (its body is the block after the switch)
     switch (gev) {
+    case 12:
+        playEventSequenceStart(id);
+        break;
     case 8:
         if (!GfManager::isExecModeThater()) {
             GfGameUtil::setWatchedEvent(id);
@@ -1144,9 +1150,6 @@ void GfGameScene::gevPlayEvent(GEV gev, unsigned int id) {
         break;
     case 11:
         playEventPlayEnd(id);
-        break;
-    case 12:
-        playEventSequenceStart(id);
         break;
     case 13:
         playEventSequenceEnd(id);

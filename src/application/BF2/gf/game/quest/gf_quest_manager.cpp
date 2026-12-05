@@ -241,7 +241,7 @@ void GfQuestManager::setCompleteState(QuestID id, QuestID next, QSTATE state) {
     }
     s_pThis->pad_2E160.push_back(id);
     unsigned int category = GfDataQuest::getListQuestCategory(id);
-    if (id.m_achieveId == 0 && category != 1) {
+    if (category != 1 && id.m_achieveId == 0) {
         SCOM_ACHIEV_INC::addTotalCount(1, 1);
         SCOM_ACHIEV_INC::create(1, 1, 0);
     }
@@ -392,11 +392,10 @@ bool GfQuestManager::compEntryQuest::operator()(const QuestData& data) const {
         return true;
     }
     if (category == 6) {
-        if (m_id.m_achieveId != 0) {
-            if (data.m_id.m_achieveId == 0) {
-                return true;
-            }
-        } else if (data.m_id.m_achieveId != 0) {
+        if (m_id.m_achieveId != 0 && data.m_id.m_achieveId == 0) {
+            return true;
+        }
+        if (m_id.m_achieveId == 0 && data.m_id.m_achieveId != 0) {
             return false;
         }
         AchievQuest* quest = GfDataQuest::getAchievQuest(m_id);
