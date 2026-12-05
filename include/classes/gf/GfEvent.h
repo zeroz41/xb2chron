@@ -26,6 +26,11 @@ public:
     static void build(const GfSetupParam& param);
     static void destroy();
     static void callTargetAccess(GF_OBJ_HANDLE*);
+#ifdef XC2_SW2
+    // Switch 2 only: calls IGfEvent's new slot 42 (fn_7100010320, +0x150) of every listener with its one 32-bit
+    // argument; the unit defines it right after callTargetAccess. Caller: GfGameManager's fn_7100307510 (tail call)
+    static void fn_71003961E0(unsigned int value);
+#endif
     // 2.0.0's symbols name it. What it does: calls slot 5 (+0x28) of every listener in the instance's 32-entry ring
     // (count at +0x108, start at +0x110), taking no argument; GfGameSave::execOptionSaveWithMicroThread calls it first.
     static void callChangeGameDifficult();

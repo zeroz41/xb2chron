@@ -116,6 +116,7 @@
 #include "gf/GfDataNpc.h"
 #include "gf/GfItemUtil.h"
 #include "gf/GfGameUtilDiff.h"
+#include "gf/MapjumpCallbackInfo.h"
 #include "classes/gf/GfMenuObjArtsPalette.h"
 #include "classes/gf/GfMenuObjSpecialGauge.h"
 #include "classes/gf/GfMenuObjTargetCursor.h"
@@ -480,7 +481,7 @@ void GfMenuManager::updateHudState() {
 }
 
 void GfMenuManager::applyGammaCorrectValue(float value) {
-    float gamma = value + value + 1.2f;
+    float gamma = value * 2.0f + 1.2f;
     layer::LayerAccManager layerAcc;
     layerAcc.setGamma(gamma);
     ml::ScnRenderDrSysParmAcc scnAcc;
@@ -602,10 +603,17 @@ bool GfMenuManager::isOpenCommonWindow() {
     if (mgr->m_callContext == nullptr || mgr->m_callContext->getState() == 0) {
         return false;
     }
+#ifdef XC2_SW2
+    if (mgr->m_callContext->isActive() && mgr->m_callContext->m_objectId == 100) {
+        return true;
+    }
+    return false;
+#else
     if (!mgr->m_callContext->isActive()) {
         return false;
     }
     return mgr->m_callContext->m_objectId == 100;
+#endif
 }
 
 int GfMenuManager::getCommonWindowResult() {
@@ -647,10 +655,17 @@ bool GfMenuManager::isOpenPreciousWindow() {
     if (mgr->m_callContext == nullptr || mgr->m_callContext->getState() == 0) {
         return false;
     }
+#ifdef XC2_SW2
+    if (mgr->m_callContext->isActive() && mgr->m_callContext->m_objectId == 100) {
+        return true;
+    }
+    return false;
+#else
     if (!mgr->m_callContext->isActive()) {
         return false;
     }
     return mgr->m_callContext->m_objectId == 100;
+#endif
 }
 
 void GfMenuManager::openChapterTelop(unsigned char chapter) {
@@ -658,7 +673,12 @@ void GfMenuManager::openChapterTelop(unsigned char chapter) {
     if (mgr == nullptr || !mgr->m_initialized) {
         return;
     }
+#ifdef XC2_SW2
+    // chapters 1..10 as one unsigned test (Switch 2 keeps the widened chapter for the call)
+    if (chapter - 1 >= 10u || mgr->m_callContext == nullptr) {
+#else
     if (chapter < 1 || chapter > 10 || mgr->m_callContext == nullptr) {
+#endif
         return;
     }
     mgr->m_callContext->reset();
@@ -670,7 +690,12 @@ void GfMenuManager::openChapterEndTelop(unsigned char chapter) {
     if (mgr == nullptr || !mgr->m_initialized) {
         return;
     }
+#ifdef XC2_SW2
+    // chapters 1..10 as one unsigned test (Switch 2 keeps the widened chapter for the call)
+    if (chapter - 1 >= 10u || mgr->m_callContext == nullptr) {
+#else
     if (chapter < 1 || chapter > 10 || mgr->m_callContext == nullptr) {
+#endif
         return;
     }
     mgr->m_callContext->reset();
@@ -937,6 +962,12 @@ void GfMenuManager::gevAccessTarget(GF_OBJ_HANDLE* handle) {
         m_accessObjHandle = handle;
     }
 }
+
+#ifdef XC2_SW2
+void GfMenuManager::fn_7100010320(unsigned int value) {
+    GfMenuObjActionWindow::fn_71003FF560(value);
+}
+#endif
 
 void GfMenuManager::gevChangeTarget(GF_OBJ_HANDLE* handle) {
     GfObjAcc acc(handle);
@@ -1298,13 +1329,19 @@ void GfMenuManager::unloadBchUI() {
     }
 }
 
-void GfMenuManager::gevMapjump(gf::GEV gev, const gf::MapjumpCallbackInfo&) {
+void GfMenuManager::gevMapjump(gf::GEV gev, const gf::MapjumpCallbackInfo& info) {
     GfMenuObjComboRoute::close();
     GfMenuObjPartyGauge::close();
     if (static_cast<int>(gev) == 2) {
         GfGmkLocatorAtlas& atlas = GfFieldGimmick::get()->m_locatorAtlas;
         if (atlas.m_info.m_mapId >= 1) {
+#ifdef XC2_SW2
+            if (info.m_skipAtlasRestore != 1) {
+                m_mapjumpAtlasInfo = atlas.m_info;
+            }
+#else
             m_mapjumpAtlasInfo = atlas.m_info;
+#endif
             atlas.dispose();
         }
     } else if (static_cast<int>(gev) == 6) {
@@ -1476,12 +1513,12 @@ void GfMenuManager::openCampMenu() {
     if (mgr == nullptr || !GfMenuObjUtil::isValidExpansion(3)) {
         return;
     }
-    if (mgr->m_layer300Open) {
+    if (!mgr->m_layer300Open) {
+        ui::UIManager::get()->createLayer(300);
+        mgr->m_layer300Open = true;
+    } else {
         GfMenuObjCampMenu::returnFromEvent();
-        return;
     }
-    ui::UIManager::get()->createLayer(300);
-    mgr->m_layer300Open = true;
 }
 
 bool GfMenuManager::isOpenCampMenu() {

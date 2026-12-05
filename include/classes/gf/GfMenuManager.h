@@ -76,6 +76,11 @@ public:
     virtual void reciveEvent(ui::EventData const&, unsigned int);  // slot 2
     virtual void gevMapjump(gf::GEV, gf::MapjumpCallbackInfo const&);  // slot 3 (1.0.0 slot 3)
     virtual void gevAccessTarget(gf::GF_OBJ_HANDLE*);  // slot 4
+#ifdef XC2_SW2
+    // Switch 2 only: overrides IGfEvent's new slot 42 (primary slot 5, 0x71003D2420; thunk 0x71003D2430): hands its
+    // argument to GfMenuObjActionWindow::fn_71003FF560 (`mov w0, w1; b`). Every later primary slot is one higher
+    void fn_7100010320(unsigned int value) override;
+#endif
     virtual void gevChangeTarget(gf::GF_OBJ_HANDLE*);  // slot 5
     virtual void gevCameraControl(unsigned int);  // slot 6
     virtual void gevBattleStart();  // slot 7

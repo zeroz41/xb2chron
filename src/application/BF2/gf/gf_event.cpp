@@ -73,6 +73,15 @@ void GfEvent::callTargetAccess(GF_OBJ_HANDLE*handle) {
     }
 }
 
+#ifdef XC2_SW2
+void GfEvent::fn_71003961E0(unsigned int value) {
+    GfEvent* event = get();
+    for (unsigned long i = 0; i < event->m_listeners.size(); ++i) {
+        event->m_listeners[i]->fn_7100010320(value);
+    }
+}
+#endif
+
 void GfEvent::callTargetChange(GF_OBJ_HANDLE*handle) {
     GfEvent* event = get();
     for (unsigned long i = 0; i < event->m_listeners.size(); ++i) {
