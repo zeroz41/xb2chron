@@ -42,6 +42,13 @@ public:
     // the frame's two halves (tail swaps them): objects mark requests in bits shifted by s_nStkIdx
     static int s_nStkIdx;
     static int s_nDebIdx;
+#ifdef XC2_SW2
+    // Switch 2 keeps three m_subNum slots: setSubNum writes [s_nSubStkIdx], the grand objects' instance tests read
+    // [s_nSubDebIdx], tail carries the written value into the next slot and advances both (mod 3). Proposed names,
+    // not the original's (lbl_71011C50C4 in .bss beside s_nDebIdx, lbl_7100E8F574 = 1 in .data beside s_nStkIdx).
+    static int s_nSubStkIdx;
+    static int s_nSubDebIdx;
+#endif
 
     ColiLinkList<IDColiObj> m_objList[KIND_NUM];  // 0x8, update calls each object's update
     ColiLinkList<IDColiObj> m_addList[KIND_NUM][2];  // 0x48, the createColi* functions add to [kind][s_nStkIdx]
@@ -49,9 +56,15 @@ public:
     IDColiTreeTop* m_charTree;  // 0xD8, createColiCharacter's objects
     IDColiTreeTop* m_phantomTree;  // 0xE0, createColiPhantom's objects
     unsigned int* m_gblIdBits;  // 0xE8, isGblId/setGblId's bits (0x400 bytes)
+#ifdef XC2_SW2
+    unsigned int m_subNum[3];  // 0xF0, IDColiAccMan::setSubNum's [s_nSubStkIdx]
+    mtl::ALLOC_HANDLE m_allocHandle;  // 0xFC, the "Collision" heap
+    IDColiMemHandleAllocator m_allocator;  // 0x100, allocates from m_allocHandle
+#else
     unsigned int m_subNum;  // 0xF0, IDColiAccMan::setSubNum
     mtl::ALLOC_HANDLE m_allocHandle;  // 0xF4, the "Collision" heap
     IDColiMemHandleAllocator m_allocator;  // 0xF8, allocates from m_allocHandle
+#endif
 };
 }  // namespace idcoli
 

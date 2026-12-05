@@ -18,6 +18,13 @@ public:
         pad_82 = 1;
     }
 
+#ifdef XC2_SW2
+    // Switch 2 moves pad_90 to the end (GfObjFactory::createGmkNpc's stack stores: pad_98 at 0x78, pad_a0 at
+    // 0x80, pad_90 at 0x88; createNpc reads pad_a0 at 0x80); the comments are in the Switch 1 layout below
+    void* pad_98;
+    unsigned short pad_a0[4];
+    bool pad_90;
+#else
     // GfObjFactory::createGmkNpc sets it when it fills pad_98 with its row's "name"
     bool pad_90;
     unsigned char pad_91[0x98 - 0x91];
@@ -26,6 +33,7 @@ public:
     // GfObjFactory::createGmkNpc stores its row's MountPoint, MountObject, MountPoint2, MountObject2 here;
     // createNpc passes them on to the unnamed file-local helper of gf_obj_factory.cpp that sets up the belongings
     unsigned short pad_a0[4];
+#endif
 };
 }  // namespace gf
 

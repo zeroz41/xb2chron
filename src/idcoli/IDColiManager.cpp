@@ -590,6 +590,10 @@ bool IDColiAccMan::getGrandAABB(mm::Vec3& max, mm::Vec3& min) const {
     return found;
 }
 
+#ifdef XC2_SW2
+void IDColiAccMan::setSubNum(unsigned int num) { IDColiManager::get()->m_subNum[IDColiManager::s_nSubStkIdx] = num; }
+#else
 void IDColiAccMan::setSubNum(unsigned int num) { IDColiManager::get()->m_subNum = num; }
+#endif
 
 }  // namespace idcoli

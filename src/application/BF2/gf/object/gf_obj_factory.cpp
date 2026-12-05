@@ -1283,8 +1283,7 @@ anm::Skeleton* fn_7100541780(GF_ASSET_HANDLE* asset, GfFileIdx file) {
     }
     GfAssetPack* pack = GfAssetManager::getAssetPack(asset, file);
     arc::CArcData arc(resource->getAssetData());
-    mm::mtl::FixStr<32> name = pack->pad_258;
-    return anm::SkeletonImporter::import(arc.getFileAdr((name + ".skl").m_str));
+    return anm::SkeletonImporter::import(arc.getFileAdr((mm::mtl::FixStr<32>(pack->pad_258) + ".skl").m_str));
 }
 
 void fn_71005418C4(GF_OBJ_HANDLE* handle, GfFileIdx file, GfFileIdx skeletonFile, const char* name, float scale,

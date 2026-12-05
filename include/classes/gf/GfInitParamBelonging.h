@@ -18,8 +18,13 @@ public:
     // inline: no copy of it exists (fn_7100528684 builds one on the stack; m_assetSetup is cleared before
     // m_append's constructor runs, m_belongingValues is left as it is)
     GfInitParamBelonging()
+#ifdef XC2_SW2
+        : GfInitParam(13, 6), m_assetSetup(nullptr), m_append(), m_driverParam(nullptr), m_isForDriver(false),
+          pad_130(true) {}
+#else
         : GfInitParam(13, 6), m_assetSetup(nullptr), m_append(), m_isForDriver(false), m_driverParam(nullptr),
           pad_130(true) {}
+#endif
 
     // the model: createSetupParam takes its getMountIndex()
     GfAppend m_append;
@@ -28,11 +33,19 @@ public:
     unsigned short m_belongingValues[4];
     // whether GfObjFactory::createBelonging sets the belonging up for m_driverParam's driver (the name is not the
     // original's)
+#ifdef XC2_SW2
+    // Switch 2 puts the pointer first: fn_7100528684's stack copy clears 0x108 and stores the two bools at 0x110
+    // as one halfword; GfObjFactory::createBelonging reads m_isForDriver at 0x110 and m_driverParam at 0x108
+    const GfInitParamDriver* m_driverParam;
+    bool m_isForDriver;
+    bool pad_130;
+#else
     bool m_isForDriver;
     unsigned char pad_121[0x128 - 0x121];
     const GfInitParamDriver* m_driverParam;  // GfAppendUtil::setupBelongingForDriver's (the name is not the original's)
     // whether the setup's pad_50 is 1.0f (else 0.0f; createSetupParam)
     bool pad_130;
+#endif
 };
 }  // namespace gf
 
