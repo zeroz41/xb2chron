@@ -1622,7 +1622,9 @@ void GfAssetSetupNpc::setup(GF_ASSET_HANDLE* handle, const GfInitParamNpc& param
 
     // the motion's name: the np423000 motions take asset type 18; types 15 and 18 add "Mot"
     auto makeMotName = [&](const char* file) {
+#ifndef XC2_SW2  // Switch 2's build has no empty-name check here
         NN_ABORT_UNLESS(*file != '\0');
+#endif
         GfAssetType type = info.m_type;
         if (strstr(file, "np423000") != nullptr) {
             type = static_cast<GfAssetType>(18);
@@ -2010,13 +2012,19 @@ void GfAssetSetupMob::setup(GF_ASSET_HANDLE* handle, const GfInitParamMob& param
     GfAssetPack* core = GfAssetManager::createAssetFiles(info);
     requestCoreResource(core, handle, info.m_type);
 
+    auto makeMotName = [&](const char* file) {
+#ifndef XC2_SW2  // Switch 2's build has no empty-name check here
+        NN_ABORT_UNLESS(*file != '\0');
+#endif
+        GfAssetType type = static_cast<GfAssetType>(strstr(file, "np423000") == nullptr ? 15 : 18);
+        makeAssetNamePrefix(name, type, file, "Mot");
+        info.m_type = type;
+    };
+
     info.m_type = static_cast<GfAssetType>(0);
     const char* mot = getRetargetMotFile(info.m_type);
     if (mot != nullptr) {
-        NN_ABORT_UNLESS(*mot != '\0');
-        GfAssetType type = static_cast<GfAssetType>(strstr(mot, "np423000") == nullptr ? 15 : 18);
-        makeAssetNamePrefix(name, type, mot, "Mot");
-        info.m_type = type;
+        makeMotName(mot);
         GfAssetPack* pack = GfAssetManager::createAssetFiles(info);
         if (!setupReference(pack, name.m_str, static_cast<GfFileIdx>(getRetargetMotSlot()))) {
             GfAssetManager::setMotionInfo(handle, mot);
@@ -2029,10 +2037,7 @@ void GfAssetSetupMob::setup(GF_ASSET_HANDLE* handle, const GfInitParamMob& param
     const char* retarget = getRetargetMotFile(static_cast<GfAssetType>(0));
     const char* add = GfDataMob::getAddMotionName(m_objId);
     if (retarget != nullptr && add != nullptr && strcmp(retarget, add) != 0) {
-        NN_ABORT_UNLESS(*add != '\0');
-        GfAssetType type = static_cast<GfAssetType>(strstr(add, "np423000") == nullptr ? 15 : 18);
-        makeAssetNamePrefix(name, type, add, "Mot");
-        info.m_type = type;
+        makeMotName(add);
         GfAssetPack* pack = GfAssetManager::createAssetFiles(info);
         mm::mtl::FixStr<128> path;
         path.format("%s%s%s", getPath(), add, ".mot");
