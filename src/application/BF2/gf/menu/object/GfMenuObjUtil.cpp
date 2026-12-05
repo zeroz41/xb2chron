@@ -1543,6 +1543,7 @@ SoundHandle::Id GfMenuObjUtil::playSECommonDecide() {
 }
 
 SoundHandle::Id GfMenuObjUtil::playSECommon(unsigned int se) {
+    // the menu SE rows for se 0..2 (Switch 2's lbl_7100C320AC; the name is not the original's)
     static const unsigned short s_rows[] = {1, 2, 7};
     if (se > 2) {
         return SoundHandle::kNone;

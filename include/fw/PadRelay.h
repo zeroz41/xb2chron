@@ -45,6 +45,11 @@ public:
     typedef mm::mtl::Delegate<void()> ActionDelegate;
     typedef mm::mtl::Delegate<void(float)> AxisDelegate;
 
+#ifdef XC2_SW2
+    // Switch 2: the maps take their allocator here (0x710018DFA0, called by CameraPadData's, GfGamePad's,
+    // GfGameTarget's, PadBattle's and PadField's constructors on their PadRelay; its symbol is a placeholder)
+    explicit PadRelay(mm::mtl::IAllocator* allocator);
+#endif
     PadRelay();
     ~PadRelay();
     void bind(int padNo, int eventNo, mm::mtl::IAllocator* allocator);
