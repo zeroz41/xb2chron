@@ -128,6 +128,10 @@ public:
     // lbl_71011C40AC: Switch 2's tail steps it mod 2 at 30 fps, else mod 3; DrMdlObj::setAlpha/getAlpha index the
     // three-slot buffers by it where Switch 1 used s_nDblStockIdx (the name is not the original's)
     static int s_nTriStockIdx;
+    // lbl_71011C40B0: Switch 2's tail sets it to the slot after s_nTriStockIdx (1 - it at 30 fps, else + 1 mod 3);
+    // the triple-buffered flags are read by it where Switch 1 read them by s_nDblIdx (DrResQueryObj::begin,
+    // DrResMdoVtxMeshObj::updateInit, DrGpuCheckObj::isDeleteCall; the name is not the original's)
+    static int s_nTriIdx;
 #endif
     static bool s_bSRGBMode;
     static bool s_bFogSRGB;
