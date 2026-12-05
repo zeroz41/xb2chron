@@ -921,7 +921,8 @@ void GfMenuManager::applyOptionData(const SDataOption& option) {
 
 void GfMenuManager::setBattleState(unsigned int state, bool on) {
     GfMenuManager* mgr = get();
-    if (mgr == nullptr || !mgr->m_initialized || !mgr->m_battleStateEnable) {
+    // `== false`: Switch 2 tests the flag with cbz (`!` gives cmp #1); Switch 1 compiles both alike
+    if (mgr == nullptr || !mgr->m_initialized || mgr->m_battleStateEnable == false) {
         return;
     }
     mgr->m_battleState.set(state, on);

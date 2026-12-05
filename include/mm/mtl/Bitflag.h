@@ -37,7 +37,12 @@ public:
     void set(unsigned int index, bool on) {
 #line 104 MM_MTL_BITFLAG_PATH
         MM_ASSERT(index < Size);
+#ifdef XC2_SW2
+        // a 32-bit mask on Switch 2: GfMenuManager::setBattleState keeps the two branches (orr / bic) there
+        unsigned int mask = 1UL << index;
+#else
         unsigned long mask = 1UL << index;
+#endif
         if (on) {
             m_flags[0] |= mask;
         } else {
