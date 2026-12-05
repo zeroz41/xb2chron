@@ -50,7 +50,15 @@ const ml::CriticalSection& CGLibSystemContext::getCriticalSection() {
     return s_cs;
 }
 
+#ifdef XC2_SW2
+CGLibSystemContext::CGLibSystemContext() : pad_2448(0), pad_2450(0), pad_5C38(0), pad_5E78(0), pad_5E80(0) {
+    // SW2 clears these after the last member is made (stores follow the SpinLock constructor)
+    m_isSetup = false;
+    m_clearFrames = 0;
+}
+#else
 CGLibSystemContext::CGLibSystemContext() : pad_2448(0), pad_2450(0), m_isSetup(false) {}
+#endif
 
 CGLibSystemContext::~CGLibSystemContext() {}
 
@@ -139,7 +147,12 @@ using context::CGLibSystemContext;
 
 void CGLibState::setMainFrameBuffer() {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
+#ifdef XC2_SW2
+    // SW2 binds the window's render target alone (0x71008EA440 tail-calls setRenderTarget())
+    ctx->m_display.m_renderTargets[ctx->m_display.m_index].setRenderTarget();
+#else
     ctx->m_display.m_renderTargets[ctx->m_display.m_index].setRenderTarget(*ctx->m_display.m_depthTarget.m_pDepthBuffer);
+#endif
 }
 
 }  // namespace grlib
@@ -178,10 +191,18 @@ void CGLibSystemContext::getVertexGpuAddress(unsigned long& address, const CGLib
     }
 }
 
+#ifdef XC2_SW2
+void CGLibSystemContext::fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used) {
+    buffer = m_pGlbUniformBuffer + m_glbUniformOffset;
+    gpuAddress = m_glbUniformGpuAddress + m_glbUniformOffset;
+    used = m_glbUniformSize - m_glbUniformRest;
+}
+#else
 void CGLibSystemContext::getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress) {
     buffer = m_pGlbUniformBuffer + m_glbUniformOffset;
     gpuAddress = m_glbUniformGpuAddress + m_glbUniformOffset;
 }
+#endif
 
 void CGLibSystemContext::nextGlbUniformOfs(unsigned int size) {
     unsigned int alignedSize = size + (-size & 0xFF);
@@ -272,8 +293,14 @@ void CGLibState::setOnlyScissor(const LibMainStateViewPort& viewport) {
 
 void CGLibState::beginRegisterRenderTarget() {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
+#ifdef XC2_SW2
     ctx->m_renderTargetNum = 0;
     ctx->m_pDepthTarget = nullptr;
+    ctx->m_registerFlag = false;
+#else
+    ctx->m_renderTargetNum = 0;
+    ctx->m_pDepthTarget = nullptr;
+#endif
 }
 
 void CGLibState::setRegisterRenderTarget(CGLibColorBuffer& buffer, GrlMrtType mrt) {
@@ -748,6 +775,10 @@ void CGLibDisplay::swapChain(NVNqueue* queue) {
         nvnSyncWait(&m_sync, ~0UL);
     }
 }
+
+#ifdef XC2_SW2
+CGLibPipeline::CGLibPipeline() {}
+#endif
 
 CGLibDisplay::~CGLibDisplay() {
     release();

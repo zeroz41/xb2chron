@@ -1020,7 +1020,11 @@ void CGLibTriUniformBlock::setOldUniformBlock(unsigned int location) {
 }
 
 CGLibEtcUniformBlock::CGLibEtcUniformBlock() : m_size(0) {
+#ifdef XC2_SW2
+    ::grlib::context::CGLibSystemContext::sys()->fn_71008EAC70(m_pBuff, m_gpuAddress, m_glbUsed);
+#else
     ::grlib::context::CGLibSystemContext::sys()->getGlbUniformParam(m_pBuff, m_gpuAddress);
+#endif
 }
 
 CGLibEtcUniformBlock::~CGLibEtcUniformBlock() {}
@@ -1033,7 +1037,11 @@ void CGLibEtcUniformBlock::updateData(unsigned int size) {
 }
 
 void CGLibEtcUniformBlock::Rebuilding() {
+#ifdef XC2_SW2
+    ::grlib::context::CGLibSystemContext::sys()->fn_71008EAC70(m_pBuff, m_gpuAddress, m_glbUsed);
+#else
     ::grlib::context::CGLibSystemContext::sys()->getGlbUniformParam(m_pBuff, m_gpuAddress);
+#endif
 }
 
 void CGLibEtcUniformBlock::setMoveMem(unsigned int size) {
@@ -2265,6 +2273,15 @@ void CGLibRenderTarget::releaseTexture() {
     m_width = 0;
     m_height = 0;
 }
+
+#ifdef XC2_SW2
+CGLibDepthBuffer::CGLibDepthBuffer() {
+    m_flags = 0;
+    m_dataSize = 0;
+    m_pStorage = nullptr;
+    m_pData = nullptr;
+}
+#endif
 
 inline void CGLibDepthBuffer::delayRelease() {
     unsigned int flags = m_flags;

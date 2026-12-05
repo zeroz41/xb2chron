@@ -11,6 +11,11 @@ namespace grlib {
 // context's, at 0x1070). The field names are not the original's.
 class CGLibPipeline {
 public:
+#ifdef XC2_SW2
+    // SW2: CGLibSystemContext's constructor calls an empty function on the pipeline (0x71008ED970, a lone ret named
+    // CGLibDisplay::fasteTargetClear by the analysis): an out-of-line constructor with nothing to do
+    CGLibPipeline();
+#endif
     void setDefaults();
     // binds the vertex streams the setters changed since the last draw
     void updateVertex();

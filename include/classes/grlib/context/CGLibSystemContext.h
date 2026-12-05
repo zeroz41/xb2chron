@@ -62,8 +62,16 @@ public:
     void getVertexGpuAddress(unsigned long& address, const CGLibMemType& mem);
     // the GPU address of a uniform block's memory, into address
     void getUniformoGpuAddress(unsigned long& address, const CGLibMemType& mem);
+#ifdef XC2_SW2
+    // SW2's form of getGlbUniformParam (0x71008EAC70, where SW1 has getGlbUniformParam, just before
+    // nextGlbUniformOfs; SW2 has no two-argument form): the global uniform buffer's current position, its CPU pointer
+    // and its GPU address, and the bytes used so far this frame (m_glbUniformSize - m_glbUniformRest).
+    // CGLibEtcUniformBlock's constructor and Rebuilding call it. Inferred name: getGlbUniformParam.
+    void fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used);
+#else
     // the global uniform buffer's current position: its CPU pointer and its GPU address
     void getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress);
+#endif
     // advances the global uniform buffer past size bytes (rounded up to 0x100)
     void nextGlbUniformOfs(unsigned int size);
     unsigned int getPixelResAreaOffset(unsigned int offset);
@@ -131,12 +139,24 @@ public:
 #endif
     CGLibGpuTimeStamp m_gpuTimeStamp;  // 0x24D8: end() ends it, CGLibManager::getGpuTimeStamp reads it
     bool m_isSetup;  // 0x2540: cleared as made; cleanup releases everything only while it holds, then clears it (the name is not the original's)
+#ifdef XC2_SW2
+    // SW2: CGLibState::setRegisterRenderTarget (0x71008EB2C0) sets m_registerFlag when the buffer's byte 9 is set,
+    // beginRegisterRenderTarget clears it, endRegisterRenderTarget (0x71008EB3A0) applies it to the pipeline's SW2
+    // state when it differs from m_registerFlagPrev and keeps it there (the names are not the original's)
+    bool m_registerFlag;      // 0x5D51
+    bool m_registerFlagPrev;  // 0x5D52
+    unsigned char pad_2543[0x1];
+    int m_clearFrames;  // 0x5D54: end() 0x71008EA470 clears the shown display target while it is positive and counts it down (the name is not the original's)
+#else
     unsigned char pad_2541[0x7];
+#endif
     unsigned long m_glbUniformGpuAddress;  // 0x2548
     unsigned char* m_pGlbUniformBuffer;  // 0x2550
     unsigned char pad_2558[0x10];
     unsigned long m_glbUniformOffset;  // 0x2568
-    unsigned char pad_2570[0x4];
+    // 0x2570: the global uniform buffer's bytes per frame (setup sets 0x700000; begin copies it to m_glbUniformRest;
+    // the name is not the original's)
+    unsigned int m_glbUniformSize;
     unsigned int m_glbUniformRest;  // 0x2574: the bytes left
     unsigned char pad_2578[0x8];
 #ifdef XC2_SW2
