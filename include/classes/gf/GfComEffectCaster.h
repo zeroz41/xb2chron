@@ -42,12 +42,18 @@ public:
     // a running effect (findEffectCasterParam looks one up by m_id; setSpeed and startTimer set its fields)
     // The copy constructor and assignment are the implicit ones (out of line in the original): two FixStr<32>s,
     // the runs between them copied as blocks, two Vec3s, 16-byte alignment (0x5C, 0x74 and 0x8C are padding).
+    // Switch 2 keeps m_scale after m_speed (0x34), so the FixStr is at 0x38, the Vec3s at 0x70/0x80 and the
+    // element is 0xB0 bytes (its FixedVector<Param, 256>::erase copies 0x24..0x38, 0x38, 0x5C, 0x60, 0x68..0x70,
+    // 0x70, 0x80, 0x90..0xB0; effectStart stores EffectSetUp::m_scale at 0x34 and reads it back there).
     struct Param {
         mm::mtl::FixStr<32> pad_0;
         unsigned int pad_24;
         float m_timer;  // startTimer clears it (the name is not the original's)
         unsigned int pad_2c;
         float m_speed;  // setSpeed's (the name is not the original's)
+#ifdef XC2_SW2
+        float m_scale;  // 0x34: effectStart's EffectSetUp::m_scale (the name is not the original's)
+#endif
         mm::mtl::FixStr<32> pad_34;
         unsigned int m_id;  // findEffectCasterParam's key (the name is not the original's)
         // released by the destructor (reference_object.h's `m_RefCount > 0`); what it holds is unknown
@@ -56,7 +62,10 @@ public:
         unsigned char pad_6a[0x4];
         // set when the effect took a bone frame from the effect point (cleanup hands pad_34's frame back)
         bool pad_6e;
-        unsigned char pad_6f[0x5];
+        unsigned char pad_6f;
+#ifndef XC2_SW2
+        float m_scale;  // 0x70: effectStart's EffectSetUp::m_scale (the name is not the original's)
+#endif
         mm::Vec3 pad_80;
         mm::Vec3 pad_90;
         unsigned char pad_a0[0x19];
@@ -213,7 +222,11 @@ public:
     float m_waterDepthLimit;
     // GfComBehaviorPc::setup sets it to the PC property's m_chestHeight (the name is not the original's)
     float m_chestHeight;
+#ifdef XC2_SW2
+    unsigned int m_layer;  // changeLayer's, the caster's layer (the name is not the original's); SW2 keeps it at 0x2C
+#else
     unsigned char pad_2c[0x4];
+#endif
     // cleared by the constructor; what they hold is unknown
     unsigned long pad_30;
     unsigned long pad_38;
@@ -228,8 +241,10 @@ public:
     mm::mtl::FixedVector<Param, 256> m_params;
     // 16-aligned (its elements hold a Vec3): ends at 0x116D0 (the name is not the original's)
     mm::mtl::FixedVector<EventEfHandleTbl, 256> m_eventEfHandles;
+#ifndef XC2_SW2
     unsigned int m_layer;  // changeLayer's, the caster's layer (the name is not the original's)
     unsigned char pad_116d4[0xC];
+#endif
     // set to the identity by the constructor; what they hold is unknown
     mm::Mat44 pad_116e0;
     mm::Mat44 pad_11720;

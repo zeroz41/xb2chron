@@ -140,11 +140,14 @@ public:
     // the names are not the original's
     float m_scale;  // 0xE8: DrMdlObj::getInitialVertexAABBMax/Min scale by it on request (the name is not the original's)
     unsigned int pad_EC;
-    bool m_gpuRender;  // 0xF0, isGpuRender
 #ifdef XC2_SW2
-    // SW2 adds an int and a byte here (DrMdoCtl's constructor zeroes 0x508 and 0x50C): m_renderPass is at 0x510
+    // SW2 adds a byte and an int here (DrMdoCtl's constructor zeroes 0x504 and 0x508): DrMdlObj::isGpuRender
+    // reads 0x50C and m_renderPass is at 0x510
+    unsigned char pad_504;
     unsigned int pad_508;
-    unsigned char pad_50C;
+    bool m_gpuRender;  // 0x50C, isGpuRender
+#else
+    bool m_gpuRender;  // 0xF0, isGpuRender
 #endif
     unsigned char pad_F1[0x1];
     // 0xF2: the technique index partsDefRender looks up in the material's technique list; every call*Render pass

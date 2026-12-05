@@ -124,6 +124,11 @@ public:
     static int s_nDblMemIdx;
     // tail steps it 0, 1, 2, 0 (a triple-buffer index)
     static int s_nTriNowIdx;
+#ifdef XC2_SW2
+    // lbl_71011C40AC: Switch 2's tail steps it mod 2 at 30 fps, else mod 3; DrMdlObj::setAlpha/getAlpha index the
+    // three-slot buffers by it where Switch 1 used s_nDblStockIdx (the name is not the original's)
+    static int s_nTriStockIdx;
+#endif
     static bool s_bSRGBMode;
     static bool s_bFogSRGB;
 
