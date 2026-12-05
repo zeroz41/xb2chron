@@ -188,8 +188,14 @@ bool GfMenuMissionAdapter::update_MissionTimeRemain() {
 }
 
 bool GfMenuMissionAdapter::update_MissionStatusIcon() {
+#ifdef XC2_SW2
+    // Switch 2 sets each status's icon straight after getStat (no table: team 1/2, party 1, complete 2, else 0)
+    int stat = getStat(m_missionId, true);
+    setNumber(stat == 3 ? 2 : stat);
+#else
     static const int icons[] = {0, 1, 2, 2};
     setNumber(icons[getStat(m_missionId, true)]);
+#endif
     return true;
 }
 

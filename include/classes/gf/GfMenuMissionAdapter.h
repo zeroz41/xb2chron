@@ -106,6 +106,11 @@ public:
     mm::mtl::Delegate<bool()> m_update;
     IConverter* m_converter;  // owned
     unsigned int m_missionId;
+#ifdef XC2_SW2
+    // Switch 2: a GfBdatBlade row index; create (new last argument set, flag at 0x7c) and update store the row whose
+    // value equals m_missionId (SW2 create 0x71003B9D40, update 0x71003BD1E0)
+    unsigned char pad_5c[4];
+#endif
     int m_stat;  // getStat(m_missionId, false) as update last saw it
     // the team member (index into GfDataMercenaries::getTeamMember) the MemberFieldSkill callbacks show; the name is
     // not the original's
@@ -113,6 +118,11 @@ public:
     int m_condType;  // update_MissionCondParamIcon shows the condition only when it is of this type
     GfMenuBladeList* m_bladeList;  // referenced; the blades the condition callbacks count
     int m_slot;  // the condition or field skill slot the callbacks show (0..2)
+#ifdef XC2_SW2
+    // Switch 2 (0xF8 bytes, constructor 0x71003B9C00): 0x7c a flag from create's new last argument (the condition
+    // callbacks then read the 0x5c row), then three 0x24-byte text buffers at 0x80/0xa4/0xc8 and fields to 0xf8
+    unsigned char pad_7c[0xf8 - 0x7c];
+#endif
 };
 }  // namespace gf
 
