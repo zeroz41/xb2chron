@@ -1972,12 +1972,8 @@ application/BF2/gf/data/gf_game_flag.cpp:
 	.text        start:0x002A55B0 end:0x002A5BD4
 	.data        start:0x00E28300 end:0x00E28320
 
-unit_71002A5BE0.cpp:
-	.text        start:0x002A5BE0 end:0x002B3388
-	.bss         start:0x00F38498 end:0x00F38B10
-
 application/BF2/gf/QuestListAcc.cpp:
-	.text        start:0x002B3390 end:0x002B72FC
+	.text        start:0x002A5BE0 end:0x002B72FC
 	.rodata      start:0x00C00594 end:0x00C005BA
 	.rodata      start:0x00C01CC6 end:0x00C01CFA
 	.rodata      start:0x00C0327D end:0x00C032A4
@@ -2011,6 +2007,7 @@ application/BF2/gf/QuestListAcc.cpp:
 	.rodata      start:0x00C2B304 end:0x00C2B32A
 	.rodata      start:0x00C2C9C4 end:0x00C2CA25
 	.data        start:0x00E28320 end:0x00E284E8
+	.bss         start:0x00F38498 end:0x00F38B10
 
 unit_71002B7300.cpp:
 	.text        start:0x002B7300 end:0x002B7380
