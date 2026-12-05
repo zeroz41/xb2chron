@@ -709,7 +709,12 @@ void GfObjAcc::setupExtraParts() {
     ml::ScnObjAccResSubMesh subMesh(scn);
     subMesh.getExtMax();
     DataParamAcc param(getType(), getBdatId(), static_cast<GimmickType>(0));
+#ifdef XC2_SW2
+    // Switch 2's RSC table has that enemy at row 0x10D
+    const char* const* names = getEnRscId() == 0x10D ? s_extraPartsEn106 : s_extraParts;
+#else
     const char* const* names = getEnRscId() == 0x106 ? s_extraPartsEn106 : s_extraParts;
+#endif
     int num = 6;
     if (param.getObjType() == 5) {
         GfBdatRsc* rsc = GfBdatRsc::get();

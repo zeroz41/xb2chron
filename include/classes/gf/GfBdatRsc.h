@@ -159,6 +159,7 @@ public:
     float getFLD_actorSEoffsetY(unsigned int id) const;
     float getFLD_actorSEoffsetZ(unsigned int id) const;
     // the tables, made by createFP in this order of GfDataBdat::getFP ids; names follow their accessors
+    // (Switch 2 offsets: createFP 0x7100258000 stores the getFP(0xA9..0xF0) tables at 0x10..0xB8; size 0xC0)
     CBdatWrapper* m_fpRscEn;  // 0x10
     CBdatWrapper* m_fpRscEnGenus;  // 0x18
     CBdatWrapper* m_fpRscEnUnd;  // 0x20
@@ -166,16 +167,23 @@ public:
     CBdatWrapper* m_fpRscNpcWpn;  // 0x30
     CBdatWrapper* m_fpRscMobList;  // 0x38
     CBdatWrapper* m_fpRSC_PcWpn;  // 0x40
-    CBdatWrapper* m_fpRSC_PcWpnMount;  // 0x48
-    CBdatWrapper* m_fpRscEnWpn;  // 0x50
-    CBdatWrapper* m_fpRSC_TboxList;  // 0x58
-    CBdatWrapper* m_fpRSC_MapObjList;  // 0x60
-    CBdatWrapper* m_fpDriverParam;  // 0x68
+#ifdef XC2_SW2
+    CBdatWrapper* m_fpRSC_PcWpn_MP;  // 0x48 (named after its table, BDAT_RSC_PcWpn_MP)
+#endif
+    CBdatWrapper* m_fpRSC_PcWpnMount;  // 0x48 (Switch 2: 0x50)
+    CBdatWrapper* m_fpRscEnWpn;  // 0x50 (Switch 2: 0x58)
+    CBdatWrapper* m_fpRSC_TboxList;  // 0x58 (Switch 2: 0x60)
+    CBdatWrapper* m_fpRSC_MapObjList;  // 0x60 (Switch 2: 0x68)
+#ifdef XC2_SW2
+    CBdatWrapper* m_fpRSC_MPlusGmkList;  // 0x70 (named after its table, BDAT_RSC_MPlusGmkList)
+    CBdatWrapper* m_fpRSC_MPlusEscortGmkList;  // 0x78 (named after its table, BDAT_RSC_MPlusEscortGmkList)
+#endif
+    CBdatWrapper* m_fpDriverParam;  // 0x68 (Switch 2: 0x80)
     CBdatWrapper* m_fpVoiceTable;  // 0x70
     CBdatWrapper* m_fpVoiceTableBlade;  // 0x78
     CBdatWrapper* m_fpVoiceTableRare;  // 0x80
     CBdatWrapper* m_fpVoiceTableCommon;  // 0x88
-    CBdatWrapper* m_fpFLD_actorSE;  // 0x90
+    CBdatWrapper* m_fpFLD_actorSE;  // 0x90 (Switch 2: 0xA8)
     CBdatWrapper* m_fpNoRetargetA;  // 0x98  (the name is not the original's: only its noRetarget column is read)
     CBdatWrapper* m_fpNoRetargetB;  // 0xA0  (the name is not the original's: only its noRetarget column is read)
 };

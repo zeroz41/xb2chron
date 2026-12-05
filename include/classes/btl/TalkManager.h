@@ -67,7 +67,9 @@ public:
         bool pad_bit5 : 1;  // IsTalkSirenSp tests it
         bool pad_bit6 : 1;
         bool pad_bit7 : 1;
-        unsigned char pad_15[4];  // 0x5A each when UpdateProc drops the entry
+        // CharacterManager::CHARACTER_NUM each (no character: 0x5A on Switch 1, 0x5D on Switch 2) when UpdateProc
+        // drops the entry
+        unsigned char pad_15[4];
         unsigned char pad_19[7];
     };
     // GetBdatData's result, returned in x0/x1: the column's value (zero-extended from its width) and whether the
@@ -172,7 +174,12 @@ public:
     void SetTriggerInterval(TRIGGER index, float time);
 
     gf::GAME_VOICE_HANDLE* m_narrationVoice;  // NotifyMapChange stops it (the name is not the original's)
+#ifdef XC2_SW2
+    // one entry per battle character: Switch 2 has 93 (CharacterManager::CHARACTER_NUM; the count sits at 0xBB0)
+    ::mm::mtl::FixedVector<CHR_VOICE_DATA, 93> m_voices;
+#else
     ::mm::mtl::FixedVector<CHR_VOICE_DATA, 90> m_voices;
+#endif
     ::mm::mtl::FixedVector<COUNT_DATA, 4> m_counts;
     ::mm::mtl::FixedList<CHR_INTERVAL_DATA, 200> m_intervals;
     // timers by 1-based id, counted down to 0 by UpdateProc while m_isTimeA / m_isTimeB (the names are not the

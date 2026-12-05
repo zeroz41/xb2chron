@@ -128,7 +128,7 @@ void TalkManager::UpdateProc(const fw::UpdateInfo& info) {
                 empty.pad_bit5 = false;
                 empty.pad_bit6 = false;
                 empty.pad_bit7 = false;
-                memset(empty.pad_15, 0x5A, sizeof(empty.pad_15));
+                memset(empty.pad_15, CharacterManager::CHARACTER_NUM, sizeof(empty.pad_15));
                 *it = empty;
                 it = m_voices.erase(it);
                 continue;
@@ -296,7 +296,7 @@ bool TalkManager::PlaySpWin(gf::GF_OBJ_HANDLE* handle, int id, bool noObject) {
     data.pad_bit5 = false;
     data.pad_bit6 = false;
     data.pad_bit7 = false;
-    memset(data.pad_15, 0x5A, sizeof(data.pad_15));
+    memset(data.pad_15, CharacterManager::CHARACTER_NUM, sizeof(data.pad_15));
     CHR_VOICE_DATA* entry = const_cast<CHR_VOICE_DATA*>(GetRegisterDataConst(handle));
     if (entry != nullptr) {
         *entry = data;
@@ -359,7 +359,7 @@ unsigned long TalkManager::PlayVoice(int chr, const char* name) {
         data.pad_bit5 = false;
         data.pad_bit6 = false;
         data.pad_bit7 = false;
-        memset(data.pad_15, 0x5A, sizeof(data.pad_15));
+        memset(data.pad_15, CharacterManager::CHARACTER_NUM, sizeof(data.pad_15));
         CHR_VOICE_DATA* entry = const_cast<CHR_VOICE_DATA*>(GetRegisterDataConst(chr));
         if (entry != nullptr) {
             *entry = data;

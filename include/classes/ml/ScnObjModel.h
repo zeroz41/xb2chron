@@ -75,6 +75,12 @@ public:
     virtual void addRot(mm::Quat const&);  // slot 13
     virtual void setScl(mm::Vec3 const&);  // slot 14
     virtual void addScl(mm::Vec3 const&);  // slot 15
+#ifdef XC2_SW2
+    // Switch 2's (table 0x7100E63E00 slot 16): copies the quaternion to the transform's 0x110 as addRot(mm::Quat
+    // const&) does, but sets flag bits 0x14 where that sets 0x12
+    virtual void fn_71007B0B10(mm::Quat const&);  // slot 16
+#endif
+    // the slots below are one higher on Switch 2 (GfObjAcc::applyAlpha calls setAlpha at 0x90)
     virtual void setMat(mm::Mat44 const&);  // slot 16
     virtual void setAlpha(float) = 0;  // slot 17
     virtual float getAlpha() const = 0;  // slot 18
@@ -89,6 +95,13 @@ public:
     virtual void setGroups(int) = 0;  // slot 27
     virtual int getGroups() = 0;  // slot 28
     virtual void dispDebugWindow(bool, char const*, ml::WinProc*) {}  // slot 29
+#ifdef XC2_SW2
+    // Switch 2's slots 31-33 (0x71007B0BC0, 0x71007B0BD0 return 0, 0x71007B0BE0 does nothing; the parameters and
+    // whether the results are bool are not known)
+    virtual bool fn_71007B0BC0() { return false; }  // slot 31
+    virtual bool fn_71007B0BD0() { return false; }  // slot 32
+    virtual void fn_71007B0BE0() {}  // slot 33
+#endif
 
     unsigned char pad_14[0xC];
     threadval<RENDER_INFO> m_info;  // its destructor's (the name is not the original's)
