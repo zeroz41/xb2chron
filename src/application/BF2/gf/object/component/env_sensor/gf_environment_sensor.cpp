@@ -182,6 +182,7 @@ bool GfComBehaviorEvent::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 
 GfComBehaviorEvent::~GfComBehaviorEvent() {}
 
+#ifndef XC2_SW2  // Switch 2 inlines create into its callers (TFieldExecCmd.h)
 template <typename T>
 void TFieldExecCmd<T>::create(const CreateInfo& info) {
     m_executed = false;
@@ -191,6 +192,7 @@ void TFieldExecCmd<T>::create(const CreateInfo& info) {
 
 // TFieldExecCmdTurn<GfComEvtAnim>::create's (not written yet)
 template void TFieldExecCmd<GfComEvtAnim>::create(const CreateInfo& info);
+#endif
 
 // whether the command's state is already the current one ("S_..." for "C_...") or the component executes it
 template <typename T>

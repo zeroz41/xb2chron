@@ -13,7 +13,8 @@ namespace fw {
 ColiCharactorProxy::ColiCharactorProxy() : m_object(nullptr), m_floor(0.4f) {}
 
 void ColiCharactorProxy::integrate(mm::Vec3 const& position, mm::Vec3 const& move, mm::Vec3* result) {
-    mm::Vec3 target = position + move;
+    mm::Vec3 target;
+    target = position + move;  // assigned, not initialized: Switch 2 stores only x, y and z (stur d0; st1 v0.s[2])
     idcoli::IDColiMove coliMove;
     coliMove.setFloor(m_floor);
     coliMove.setAccuracy(true);

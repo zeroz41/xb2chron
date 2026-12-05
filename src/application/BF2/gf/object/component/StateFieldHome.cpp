@@ -109,12 +109,14 @@ void StateFieldAreaWalk::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::Upd
 
 }  // namespace enemy
 
+#ifndef XC2_SW2
 template <typename T>
 void TFieldExecCmd<T>::create(const CreateInfo& info) {
     m_executed = false;
     clear();
     m_info = info;
 }
+#endif
 
 template <typename T>
 bool TFieldExecCmd<T>::execCmd(T& com, const char* name) const {

@@ -34,7 +34,16 @@ public:
         m_time = 0.0f;
         m_info = CreateInfo();
     }
+#ifdef XC2_SW2
+    // Switch 2 inlines it into every caller (no out-of-line copy; StateFieldWalk::seqWaitTurnEnd)
+    void create(const CreateInfo& info) {
+        m_executed = false;
+        clear();
+        m_info = info;
+    }
+#else
     void create(const CreateInfo& info);
+#endif
     void update(float dt);
     bool execCmd(T& com, const char* name) const;
 
