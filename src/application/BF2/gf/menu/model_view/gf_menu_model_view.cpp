@@ -243,8 +243,8 @@ void GfMenuModelView::sendObjectCommand(GF_OBJ_HANDLE* handle, const char* cmd) 
 }
 
 void GfMenuModelView::attachObject(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* parent, const char* bone) {
-    GfObjAcc acc(handle);
-    if (GfComTransform* transform = acc.getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
+    // Switch 2 builds both accessors in one stack slot: the first is a temporary
+    if (GfComTransform* transform = GfObjAcc(handle).getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)) {
         GfObjAcc parentAcc(parent);
         if (GfComModel* model = parentAcc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
             model->addBoneReferenceFrame(bone, transform->m_frame);

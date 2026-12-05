@@ -23,7 +23,7 @@ public:
     virtual void update();  // slot 6
     // 2.0.0's symbols name it. What it does: like its siblings' create(): clears, stores the quest and the collection
     // row, reads the row's "ZoneID" from BDAT 0x1E0 (0: clears again), stores it as the map, the map's gimmick set, and
-    // the icon of GfQuestTarget::getIconTypeCollect(4, row, quest, map, true) (0x19f when none)
+    // the icon of GfQuestTarget::getIconTypeCollect(4, row, quest, map, true) (ICON_BDAT_ID_NONE when none)
     void create(QuestID questId, unsigned short collectionId);
     // the destructor's clearing (its siblings' 1.0.0 symbols name theirs dispose(); 3.0.1 inlines it)
     void dispose() {

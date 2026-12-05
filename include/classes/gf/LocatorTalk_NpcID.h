@@ -36,7 +36,7 @@ public:
         m_gmkSetId = gmk::GmkManager::sys()->findFirstBdatId_RSC_GmkSetList(mapId);
         m_npcId = npcId;
         int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestTarget::getIconTypeTalk(npcId, m_questId, mapId, true));
-        m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+        m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     }
     // a locator of an NPC on the current map, for no quest; 1.0.0 has it out of line (the parameter name is not the
     // original's)
@@ -46,7 +46,7 @@ public:
         m_gmkSetId = gmk::GmkManager::sys()->findFirstBdatId_RSC_GmkSetList(m_mapBdatId);
         m_npcId = npcId;
         int iconId = gmk::getBdatIdOfQuestTargetIcon(2);
-        m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+        m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     }
     // the destructor's clearing; 1.0.0's symbols name it dispose() (3.0.1 inlines it)
     void dispose() {

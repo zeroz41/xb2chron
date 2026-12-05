@@ -195,7 +195,7 @@ void LocatorPrecious::create(QuestID questId, unsigned short preciousId) {
     m_mapBdatId = GfFieldGimmick::getBdatIdFrom_RSC_GmkSetList_To_FLD_maplist(row);
     int iconId =
         gmk::getBdatIdOfQuestTargetIcon(GfQuestTarget::getIconTypeCollect(2, preciousId, m_questId, m_mapBdatId, true));
-    m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+    m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
 }
 void LocatorPrecious::update() {
     if (m_preciousId == 0) {
@@ -368,7 +368,7 @@ void LocatorBat_EnemyGroupID::create(QuestID questId, unsigned short groupId) {
     m_gmkSetId = GfFieldGimmick::getBdatIdFrom_FLD_maplist_To_RSC_GmkSetList(getMapBdatId());
     int iconId = gmk::getBdatIdOfQuestTargetIcon(
         GfQuestTarget::getIconTypeBattle(2, groupId, questId, reinterpret_cast<GF_OBJ_HANDLE*>(-1), true));
-    m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+    m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
 }
 // an enemy's setup when its info holds one of its own kind (5), as DataParamAcc.cpp's _gfdac::getEnemySetup (inline,
 // the name is not the original's)
@@ -729,7 +729,7 @@ void LocatorGimmick::update() {
         return;
     }
     int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestInfo::isScenarioQuest(m_questId) ? 1 : 3);
-    m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+    m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     const gmk::AGmkBase* gmk =
         gmk::GmkManager::sys()->findFirstGmkInstByBdatId(static_cast<gmk::GmkType>(m_gmkType), m_gmkId);
     if (gmk == nullptr || !gmk->isValid()) {
@@ -825,7 +825,7 @@ void LocatorGimmickEnemyWave::update() {
         return;
     }
     int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestInfo::isScenarioQuest(m_questId) ? 1 : 3);
-    m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+    m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     m_posList.clear();
     gmk::GmkEnemyWave* gmk = static_cast<gmk::GmkEnemyWave*>(
         gmk::GmkManager::sys()->findFirstGmkInstByBdatId(gmk::GmkType(0x3a), m_enemyWaveId));
@@ -867,7 +867,7 @@ void LocatorCollection::create(QuestID questId, unsigned short collectionId) {
     int mapId = getMapBdatId();
     m_gmkSetId = GfFieldGimmick::getBdatIdFrom_FLD_maplist_To_RSC_GmkSetList(mapId);
     int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestTarget::getIconTypeCollect(4, collectionId, m_questId, mapId, true));
-    m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+    m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
 }
 void LocatorCollection::update() {
     if (m_collectionId == 0) {
@@ -1000,8 +1000,15 @@ bool GfGmkLocator::isShop(const gmk::AGmkBase& gmk) {
     unsigned short icon = Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_MNU_ShopList), "ShopIcon", shopId);
     return icon != 0x1A3 && icon != 0x1A4;
 }
+#ifdef XC2_SW2
+// Switch 2's vectors take allocator 0 (gf::getAllocator(0) before each, 0x71002C6740)
+GfGmkLocatorAtlas::GfGmkLocatorAtlas(const CreateInfo* info)
+    : m_bdatInfos(getAllocator(ALLOCATOR(0))), m_bdatIdTop(-1), m_curGmkSet(nullptr), m_gmkSet(nullptr),
+      m_locators(getAllocator(ALLOCATOR(0))), m_seq(nullptr) {
+#else
 GfGmkLocatorAtlas::GfGmkLocatorAtlas(const CreateInfo* info)
     : m_bdatIdTop(-1), m_curGmkSet(nullptr), m_gmkSet(nullptr), m_seq(nullptr) {
+#endif
     if (info != nullptr) {
         create(*info);
     }

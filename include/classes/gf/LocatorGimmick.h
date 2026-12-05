@@ -2,6 +2,7 @@
 #define CLASSES_GF_LOCATORGIMMICK_H
 
 #include "classes/gf/AFieldLocator.h"
+#include "classes/gmk/AGmkBase.h"
 
 namespace gf {
 // table 0x7100B51D98
@@ -24,10 +25,10 @@ public:
     void dispose() {
         m_posNum = 0;
         m_gmkId = 0;
-        m_gmkType = 0x41;
+        m_gmkType = gmk::GMK_TYPE_NUM + 1;  // one past the kinds: 0x41, Switch 2 0x45 (0x71002C7F20)
     }
 
-    int m_gmkType;  // a gmk::GmkType; 0x41 when cleared
+    int m_gmkType;  // a gmk::GmkType; GMK_TYPE_NUM + 1 when cleared
     unsigned short m_gmkId;
     unsigned char m_posNum;
     mm::Vec3 m_pos;

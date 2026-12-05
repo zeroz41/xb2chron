@@ -45,8 +45,9 @@ public:
     int m_bdatIdTop;                        // 0x58: the level table's first id (-1 when none)
     // 0x60: the gimmick set the steps work on: GmkManager's first set on the current map, else m_gmkSet
     gmk::GmkSet* m_curGmkSet;
-    unsigned char pad_68[0x8];
-    gmk::GmkSet m_gmkSet;                   // 0x70: the set create builds for another map
+    // 0x70 (Switch 2 0x60, after its 0x20-byte Vector): the set create builds for another map (16-aligned: its
+    // CreateInfo holds an mm::Vec3, so Switch 1 leaves 0x68..0x70 empty)
+    gmk::GmkSet m_gmkSet;
     mm::mtl::Vector<GfGmkLocators> m_locators;  // 0x440
     void (GfGmkLocatorAtlas::*m_seq)(float);    // 0x468: the step update runs
 };

@@ -38,7 +38,7 @@ public:
         unsigned int mapId = getMapBdatId();
         int iconId = gmk::getBdatIdOfQuestTargetIcon(
             GfQuestTarget::getIconTypeReachPlace(m_category, m_placeId, m_questId, mapId, true));
-        m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+        m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     }
     // whether create found a place to show (inline, no symbol: update tests it first; the name is not the original's)
     bool isValid() const { return m_category != 0 && m_placeId != 0; }

@@ -26,7 +26,7 @@ public:
         m_mapBdatId = GfFieldGimmick::getBdatIdFrom_RSC_GmkSetList_To_FLD_maplist(gmkSetId);
         int iconId = gmk::getBdatIdOfQuestTargetIcon(
             GfQuestTarget::getIconTypeCollect(1, tboxId, m_questId, m_mapBdatId, true));
-        m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+        m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     }
     virtual ~LocatorTbox() {  // slot 0
         dispose();

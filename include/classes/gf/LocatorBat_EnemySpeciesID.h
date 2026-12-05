@@ -34,7 +34,7 @@ public:
         m_gmkSetId = GfFieldGimmick::getBdatIdFrom_FLD_maplist_To_RSC_GmkSetList(m_mapBdatId);
         int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestTarget::getIconTypeBattle(
             3, speciesId, questId, reinterpret_cast<GF_OBJ_HANDLE*>(-1), true));
-        m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+        m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     }
     // Placeholder name: nothing in 1.0.0's place names it (its update calls fn_71002E14A8 there). A member because
     // update passes this; inline (weak, emitted after the unit's table slots). What it does: when the object has a

@@ -385,7 +385,12 @@ void StateSalvageDiveFadeWait::update(GfGameSalvage* salvage, const fw::UpdateIn
 }
 
 void StateSalvageDiveFadeIn::enter(GfGameSalvage* salvage, ai::State* prev) {
+#ifdef XC2_SW2
+    m_clock = 0;
+    m_time = 0.0f;
+#else
     ml::DevClock::getClockNow(m_clock);
+#endif
     SCOM_FADE::create(0, 10, mm::Col4(0.0f, 0.0f, 0.0f, 0.0f));
     salvage->playClimbReady();
     salvage->playWireStart(0.0f, 2.0f, 0.3f);

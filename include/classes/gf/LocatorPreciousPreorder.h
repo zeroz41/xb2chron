@@ -28,7 +28,7 @@ public:
         }
         m_mapBdatId = GfFieldGimmick::getBdatIdFrom_RSC_GmkSetList_To_FLD_maplist(gmkSetId);
         int iconId = gmk::getBdatIdOfQuestTargetIcon(2);
-        m_iconBdatId = iconId < 0 ? 0x19f : iconId;
+        m_iconBdatId = iconId < 0 ? ICON_BDAT_ID_NONE : iconId;
     }
     virtual ~LocatorPreciousPreorder() {  // slot 0
         dispose();

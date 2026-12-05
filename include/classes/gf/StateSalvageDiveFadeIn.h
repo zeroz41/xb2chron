@@ -26,6 +26,12 @@ public:
     void update(GfGameSalvage* salvage, const fw::UpdateInfo& info);
 
     long m_clock;  // when it began (the name is not the original's)
+#ifdef XC2_SW2
+    // Switch 2 times the fade by adding up the update steps instead of reading the clock: enter zeroes m_clock and
+    // this, update adds UpdateInfo::m_deltaTime (0x7100382310, 0x7100382390; sized delete 0x28). The name is not
+    // the original's.
+    float m_time;
+#endif
 };
 }  // namespace gf
 
