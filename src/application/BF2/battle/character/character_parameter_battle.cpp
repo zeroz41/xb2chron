@@ -791,7 +791,7 @@ void EnemyParameter::Update(fw::UpdateInfo const& info, bool flag) {
     CheckChangeAttr();
     HateProc(info, flag);
     if ((IsDriver(false) || IsBlade(false)) && m_flags622_6) {
-        mm::mtl::FixedVector<unsigned char, 90> list;
+        mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x40);
         CharacterManager* manager = CharacterManager::sys();
         for (unsigned char index : list) {
@@ -813,7 +813,7 @@ void EnemyParameter::CheckChangeAttr() {
         unsigned int attr = GetAttribute();
         unsigned char prevAttr = m_notifiedAttr;
         if (prevAttr < 9 && attr != prevAttr) {
-            mm::mtl::FixedVector<unsigned char, 90> list;
+            mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
             Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(0), 0x23);
             CharacterManager* manager = CharacterManager::sys();
             for (unsigned char index : list) {
@@ -884,7 +884,7 @@ int EnemyParameter::GetAttribute() const {
 }
 
 void EnemyParameter::AngryInfection(float range) {
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     if (Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x62) > 0) {
         CharacterManager* manager = CharacterManager::sys();
         mm::Vec3 pos = manager->GetCharacterConst(m_charaIndex)->m_pos;

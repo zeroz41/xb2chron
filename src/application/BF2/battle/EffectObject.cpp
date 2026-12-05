@@ -111,7 +111,7 @@ void EffectObject::UpdateSubEffect() {
     if (owner == nullptr) {
         return;
     }
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     Utility::GetCharacterList(list, owner->m_handle, Utility::CHECK_CHR_NUM_MODE(1), 0x23);
     float range = m_circleParamB;
     CharacterManager* manager = mm::mtl::PtrSingleton<CharacterManager>::sys();

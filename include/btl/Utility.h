@@ -2,6 +2,7 @@
 #define BTL_UTILITY_H
 
 #include "classes/btl/DataManager.h"
+#include "classes/btl/CharacterManager.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class MsgObjectNotifyDead; }
@@ -74,7 +75,8 @@ bool IsEnableFieldBladeChange();
 void NotifyNeedPutAwayWeapon();
 // fills the list with the indices of the characters the handle's character sees (EnemyParameter::CheckChangeAttr
 // passes mode 0 and 0x23, AngryInfection mode 1 and 0x62) and returns how many
-int GetCharacterList(mm::mtl::FixedVector<unsigned char, 90>& list, gf::GF_OBJ_HANDLE* handle,
+// (the list holds every character: Switch 2's callers zero 93 bytes of it, CharacterManager::CHARACTER_NUM)
+int GetCharacterList(mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM>& list, gf::GF_OBJ_HANDLE* handle,
                      CHECK_CHR_NUM_MODE mode, unsigned int flags);
 bool AI_IsAngry(gf::GF_OBJ_HANDLE* handle);
 bool AI_SetAngry(gf::GF_OBJ_HANDLE* handle, float time);

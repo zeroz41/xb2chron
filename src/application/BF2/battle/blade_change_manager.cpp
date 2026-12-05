@@ -93,7 +93,7 @@ void BladeChangeManager::AppearBuff(int type, BattleCharacter* first, BattleChar
         return;
     }
     if (type == 2) {
-        mm::mtl::FixedVector<unsigned char, 90> list;
+        mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, first->m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x23);
         CharacterManager* manager = CharacterManager::get();
         for (unsigned char id : list) {

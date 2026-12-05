@@ -344,7 +344,7 @@ void DataManager::SetElementalEffect(int effect, int chr) {
     }
     m_elementalEffectID = effect;
     unsigned char* bdat = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalEffect);
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     Utility::GetCharacterList(list, chara->m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x23);
     bool created = false;
     for (unsigned char id : list) {

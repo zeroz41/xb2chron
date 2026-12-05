@@ -587,7 +587,7 @@ float Utility::AI_GetVertDiff(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* targ
 
 int Utility::AI_GetEnemyNum() {
     int num = 0;
-    for (int i = 20; i < 90; i++) {
+    for (int i = CharacterManager::PLAYER_NUM; i < CharacterManager::CHARACTER_NUM; i++) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(i);
         if (chr && !chr->IsBackward() && !chr->IsDead(0)) {
             num += chr->IsBattle();
@@ -598,7 +598,7 @@ int Utility::AI_GetEnemyNum() {
 
 int Utility::AI_GetPlayerNum() {
     int num = 0;
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < CharacterManager::PLAYER_NUM; i++) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(i);
         if (chr && !chr->IsBackward() && !chr->IsDead(0)) {
             num += chr->IsBattle();
@@ -609,7 +609,7 @@ int Utility::AI_GetPlayerNum() {
 
 int Utility::AI_GetAimCharacterNum(gf::GF_OBJ_HANDLE* handle) {
     int num = 0;
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     if (GetCharacterList(list, handle, static_cast<CHECK_CHR_NUM_MODE>(0), 0x23) > 0) {
         CharacterManager* manager = CharacterManager::sys();
         for (unsigned char index : list) {
@@ -662,7 +662,7 @@ int Utility::AI_GetStamp(gf::GF_OBJ_HANDLE* handle) {
 }
 
 int Utility::AI_GetStampCharacterID(int stamp) {
-    for (int i = 0; i < 90; i++) {
+    for (int i = 0; i < CharacterManager::CHARACTER_NUM; i++) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(i);
         if (chr == nullptr || chr->IsDead(0)) {
             continue;
@@ -883,7 +883,7 @@ bool Utility::AI_SetAngry(gf::GF_OBJ_HANDLE* handle, float time) {
 
 int Utility::AI_GetArtsEnemyNum() {
     int num = 0;
-    for (int i = 20; i < 90; i++) {
+    for (int i = CharacterManager::PLAYER_NUM; i < CharacterManager::CHARACTER_NUM; i++) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(i);
         if (chr && !chr->IsBackward() && !chr->IsDead(0) && chr->IsBattle()) {
             switch (chr->m_state) {
@@ -900,7 +900,7 @@ int Utility::AI_GetArtsEnemyNum() {
 
 int Utility::AI_GetArtsPlayerNum() {
     int num = 0;
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < CharacterManager::PLAYER_NUM; i++) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(i);
         if (chr && !chr->IsBackward() && !chr->IsDead(0) && chr->IsBattle()) {
             switch (chr->m_state) {
@@ -1080,7 +1080,7 @@ bool Utility::AI_StartMoveFriendBack(gf::GF_OBJ_HANDLE* handle, float value0, fl
     if (BattleGlobal::sys()->m_challengeAnySuccess && !chr->IsForward()) {
         return false;
     }
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     if (GetCharacterList(list, handle, static_cast<CHECK_CHR_NUM_MODE>(1), 0x63) > 0) {
         mm::Vec3 self = chr->m_pos;
         float nearest = 3.40282347e+38f;
@@ -1255,7 +1255,7 @@ int Utility::AI_GetTargetDirection(gf::GF_OBJ_HANDLE* target, gf::GF_OBJ_HANDLE*
 
 int Utility::AI_CheckCharacterNum(gf::GF_OBJ_HANDLE* handle, int direction, CHECK_CHR_NUM_MODE mode) {
     int num = 0;
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     if (GetCharacterList(list, handle, mode, 0x63) > 0) {
         int position = direction >= 1 && direction <= 4 ? direction - 1 : -1;
         CharacterManager* manager = CharacterManager::sys();
@@ -1270,7 +1270,7 @@ int Utility::AI_CheckCharacterNum(gf::GF_OBJ_HANDLE* handle, int direction, CHEC
 
 int Utility::AI_CheckHpRateCharacterNum(gf::GF_OBJ_HANDLE* handle, int rate, CHECK_CHR_NUM_MODE mode) {
     int num = 0;
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     if (GetCharacterList(list, handle, mode, 0x23) > 0) {
         float threshold = rate * 0.01f;
         CharacterManager* manager = CharacterManager::sys();
@@ -1285,12 +1285,12 @@ int Utility::AI_CheckHpRateCharacterNum(gf::GF_OBJ_HANDLE* handle, int rate, CHE
 }
 
 int Utility::AI_GetDeadCharacterNum(gf::GF_OBJ_HANDLE* handle, CHECK_CHR_NUM_MODE mode) {
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     return GetCharacterList(list, handle, mode, 0x65);
 }
 
 int Utility::AI_GetDeadCharacterNumIncludeNoBattle(gf::GF_OBJ_HANDLE* handle, CHECK_CHR_NUM_MODE mode) {
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     return GetCharacterList(list, handle, mode, 0x64);
 }
 
@@ -1412,7 +1412,7 @@ bool Utility::AI_IsEnableTalentArts(gf::GF_OBJ_HANDLE* handle, int target) {
 
 int Utility::AI_SearchVoiceCodeCharacter(int voiceCode) {
     CharacterManager* manager = CharacterManager::sys();
-    for (int i = 0; i < 90; i++) {
+    for (int i = 0; i < CharacterManager::CHARACTER_NUM; i++) {
         BattleCharacter* chr = manager->GetCharacterConst(i);
         if (chr && atoi(chr->m_voiceCode) == voiceCode) {
             return chr->GetAiChrID();
@@ -1484,7 +1484,7 @@ int Utility::AI_GetBdatID(gf::GF_OBJ_HANDLE* handle) {
 }
 
 bool Utility::AI_IsPartyMember(unsigned int id) {
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     GetCharacterList(list, gf::GfGameManager::getPartyLeaderDriver(), static_cast<CHECK_CHR_NUM_MODE>(1), 0);
     for (int index : list) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(index);

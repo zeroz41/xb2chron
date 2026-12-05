@@ -373,7 +373,7 @@ void BattleGlobal::SpeakFutureViewVoice(int trigger, int kind) {
     int voices[2];
     int num = 0;
     {
-        mm::mtl::FixedVector<unsigned char, 90> list;
+        mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, control->m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x13);
         if (list.empty()) {
             return;
@@ -1501,7 +1501,7 @@ void BattleGlobal::RegisterFutureView(gf::GF_OBJ_HANDLE* handle, float time, uns
         return;
     }
     {
-        ::mm::mtl::FixedVector<unsigned char, 90> list;
+        ::mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(0), 0x12);
         CharacterManager* manager = CharacterManager::sys();
         bool found452 = false;

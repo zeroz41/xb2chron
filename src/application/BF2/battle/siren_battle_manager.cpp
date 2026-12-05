@@ -109,7 +109,7 @@ bool SirenBattleManager::NotifyInputSpAttack() {
         return false;
     }
     {
-        ::mm::mtl::FixedVector<unsigned char, 90> list;
+        ::mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, BattleGlobal::get()->m_controlHandle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 2);
         CharacterManager* manager = CharacterManager::get();
         int voice = -1;

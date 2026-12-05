@@ -12,8 +12,15 @@ class ButtonChallenge {
 public:
     // what a challenge asks for: Start copies it into m_param (the field names are not the original's)
     struct BUTTON_CHALLENGE_PARAM {
+        // m_character starts at CharacterManager::CHARACTER_NUM, none (Switch 2's constructor stores 0x5D, Switch 1's
+        // 0x5A); spelled as a number because CharacterManager.h is not included here
         BUTTON_CHALLENGE_PARAM() : m_menuType(0), m_menuId(0), m_kind(4), m_flag(0), m_stat(0), m_target(0),
-                                   m_character(0x5A), m_priority(0) {}
+#ifdef XC2_SW2
+                                   m_character(93),
+#else
+                                   m_character(90),
+#endif
+                                   m_priority(0) {}
         unsigned int m_menuType : 14;  // 0xF9 opens GfMenuObjButtonChallenge2's sequence, any other its single one
         unsigned int m_menuId : 14;    // what GfMenuObjButtonChallenge2::open gets
         unsigned int m_kind : 4;       // whose result it is: 0 an attack, 1 a chain attack turn, 2 an enemy's, 3

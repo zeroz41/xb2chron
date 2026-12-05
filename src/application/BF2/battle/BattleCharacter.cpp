@@ -1443,7 +1443,7 @@ void BattleCharacter::FluctuateTrust(int type, int value) {
         return;
     }
     if (type == 1) {
-        mm::mtl::FixedVector<unsigned char, 90> list;
+        mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0xB);
         CharacterManager* manager = mm::mtl::PtrSingleton<CharacterManager>::sys();
         for (unsigned char index : list) {
@@ -1998,7 +1998,7 @@ void BattleCharacter::DispReactionUI(int reaction, int level, const mm::Vec3* po
 }
 
 void BattleCharacter::HealFriendHpRate(float rate, int type, BattleCharacter* attacker) {
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x23);
     CharacterManager* manager = CharacterManager::sys();
     for (unsigned char index : list) {
@@ -2083,7 +2083,7 @@ void BattleCharacter::ResetAllEffect() {
         param->pad_5df = 0;
         CharacterParameter::FIGHT_COMBO_DATA& combo = param->m_fightCombos[0];
         combo.m_id = 0;
-        combo.pad_1 = 0x5A;
+        combo.pad_1 = CharacterManager::CHARACTER_NUM;
         memset(combo.pad_2, 0, sizeof(combo.pad_2));
         param->SetAngry(false, -1.0f);
         param->ResetSpecialEnhanceRate(true);
@@ -3373,7 +3373,7 @@ void BattleCharacter::WeaponMountProc() {
 bool BattleCharacter::CheckBladeChangeHealMode() const {
     int cls = GetCharacterParameterConst(false)->GetClass();
     if (cls != 0 && Bdat::getFlagVal(gf::GfDataBdat::getFP(gf::BDAT_BTL_Class), "Flag", cls, "HealMode") != 0) {
-        mm::mtl::FixedVector<unsigned char, 90> list;
+        mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
         Utility::GetCharacterList(list, m_handle, static_cast<Utility::CHECK_CHR_NUM_MODE>(1), 0x22);
         CharacterManager* manager = mm::mtl::PtrSingleton<CharacterManager>::sys();
         float rate = mm::mtl::PtrSingleton<BtlSystemBalanceAccess>::sys()->pad_A5 * 0.01f;

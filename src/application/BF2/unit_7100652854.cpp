@@ -412,7 +412,7 @@ static int fn_71006539F8(VMThread* th, ai::AiData* data) {
     } else {
         mode = 1;
     }
-    mm::mtl::FixedVector<unsigned char, 90> list;
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     Utility::GetCharacterList(list, data->getHandle(), static_cast<Utility::CHECK_CHR_NUM_MODE>(mode), 75);
     int id = -1;
     float nearest = -1.0f;
