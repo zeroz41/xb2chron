@@ -18,7 +18,7 @@ namespace gf {
 
 GfMenuObjOCG::GfMenuObjOCG(unsigned int handle)
     : GfMenuObject(handle), m_count(0), m_seq(this), m_ctrl(-1), m_animHandle(0), m_numbers(),
-      m_se(0) {
+      m_se(SoundHandle::kNone) {
     m_numbers[0] = GfMenuReferenceNumber::create();
     m_numbers[1] = GfMenuReferenceNumber::create();
 }
@@ -61,7 +61,7 @@ void GfMenuObjOCG::openResult(GfMenuCallContext* context, unsigned int first, un
         event.m_param0 = first;
         event.m_param1 = second;
         GfMenuObject::sendEvent(result.m_handle, event, 0.0f);
-        GfMenuObject::startCallContext(context, 0x90, result.m_handle);
+        GfMenuObject::startCallContext(context, GF_MENU_ID(0xA6), result.m_handle);
     }
 }
 
@@ -182,9 +182,9 @@ void GfMenuObjOCG::MainListener::reciveEvent(const ui::EventData& event, unsigne
             GfMenuObject::hookCtrlEvent(acc.m_handle, ctrl);
         }
         m_owner->refreshGearCount(0);
-        if (m_owner->m_se != 0) {
+        if (m_owner->m_se != SoundHandle::kNone) {
             GfMenuObjUtil::stopSE(m_owner->m_se, 0.0f);
-            m_owner->m_se = 0;
+            m_owner->m_se = SoundHandle::kNone;
         }
         m_owner->m_se = GfMenuObjUtil::playSE("dlc_se_btl_bl40040117");
         break;
@@ -198,9 +198,9 @@ void GfMenuObjOCG::MainListener::reciveEvent(const ui::EventData& event, unsigne
             int ctrl = GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_special_main"), 2, 0);
             GfMenuObject::hookCtrlEvent(acc.m_handle, ctrl);
         }
-        if (m_owner->m_se != 0) {
+        if (m_owner->m_se != SoundHandle::kNone) {
             GfMenuObjUtil::stopSE(m_owner->m_se, 0.0f);
-            m_owner->m_se = 0;
+            m_owner->m_se = SoundHandle::kNone;
         }
         break;
     case 0x102: {

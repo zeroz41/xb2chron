@@ -20,6 +20,8 @@
 
 namespace gf {
 
+GfComPackAnim::Mot::Mot() : m_model(nullptr), m_control(nullptr), m_playBackTime(0.0f) {}
+
 void GfComPackAnim::Mot::stop(unsigned int layer) {
     if (m_control == nullptr) {
         return;
@@ -53,9 +55,7 @@ void GfComPackAnim::Mot::play(unsigned int layer, void* data, bool sampleFlag) {
     anm::Binding* binding = anm::AnimationImporter::import(data);
     m_playBackTime = anm::Util::getPlayBackTime(*binding);
     m_control = anm::Factory::createControl(binding, getAllocator(ALLOCATOR(7)));
-    if (binding != nullptr) {
-        binding->release();
-    }
+    binding->release();
     m_updater.bind(m_control);
     m_sampler.m_sampleFlag = sampleFlag;
     m_sampler.bind(m_control, pose, extra);

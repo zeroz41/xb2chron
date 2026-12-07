@@ -248,7 +248,7 @@ public:
     Array<ResAppendix> m_appendices;  // sorted by name (Util::findAppendix finds one with lessAppendix)
 };
 
-// one state of an animation state machine: 0x1E0 bytes
+// one state of an animation state machine: 0x178 bytes on Switch 2 (ResASM::findResStateData's stride)
 struct ResStateData {
     ResStateData();
     // (anm_res_state_data.cpp)
@@ -261,7 +261,9 @@ struct ResStateData {
     void cleanup();
 
     const ResState* m_pInfo;
-    mm::mtl::Vector<ResClipData> m_clips;
+    // an anm Array on Switch 2: its ResStateData is 0x178 bytes (ResASM::findResStateData's stride) and
+    // sortAnnotation reads the clips' pointer at 0x8 and their count at 0x10
+    Array<ResClipData> m_clips;
     unsigned long m_attributes[4];  // StateMachine::getAttribute's categories 1 to 4 (the name is not the original's)
     mm::mtl::FixedArray<mm::mtl::Vector<AsmAnnotetion>, 5> m_enterAnnotations;  // per kind (AsmState::notifyEnter)
     mm::mtl::FixedArray<mm::mtl::Vector<AsmAnnotetion>, 5> m_leaveAnnotations;  // per kind (AsmState::notifyLeave)

@@ -3,6 +3,7 @@
 
 #include "classes/gf/GfMenuObject.h"
 #include "gf/GfMenuSequence.h"
+#include "gf/SoundHandle.h"
 #include "mm/mtl/IntrusivePtr.h"
 
 namespace gf { class GfMenuReferenceNumber; }
@@ -50,9 +51,10 @@ public:
     unsigned int m_animHandle;  // the object whose animation seqAnimWait waits for (the name is not the original's)
     // the reference adapters' numbers (the names are not the original's)
     mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_numbers[2];
-    // the sound MainListener plays when LAY_special opens (playSE's handle; stopped on its close), 0 for none (the
-    // name is not the original's)
-    unsigned int m_se;
+    // the sound MainListener plays when LAY_special opens (playSE's handle; stopped on its close), kNone for none
+    // (the name is not the original's): a 64-bit SoundHandle id on Switch 2 (the constructor stores -1 at 0x528,
+    // MainListener compares it with -1)
+    SoundHandle::Id m_se;
 };
 }  // namespace gf
 

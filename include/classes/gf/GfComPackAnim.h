@@ -16,11 +16,11 @@ namespace gf {
 // component's pose
 class GfComPackAnim : public ::gf::GfComAnimation {
 public:
-    // one animation played on a model's pose (1.0.0's names; its constructor, setup, cleanup, isPlayEnd and
-    // setSpeed are inline in 3.0.1)
+    // one animation played on a model's pose (1.0.0's names; its setup, cleanup, isPlayEnd and setSpeed are
+    // inline in 3.0.1; Switch 2 has the constructor out of line, 0x710057EA60)
     class Mot {
     public:
-        Mot() : m_model(nullptr), m_control(nullptr), m_playBackTime(0.0f) {}
+        Mot();
         void setup(GfComModel* model, unsigned int layer) { m_model = model; }
         void cleanup(unsigned int layer) { stop(layer); }
         void stop(unsigned int layer);

@@ -24,12 +24,13 @@ public:
         mm::Vec3 m_pos;  // 0x0
         mm::Vec3 m_dir;  // 0x10
     };
-    // what update takes: the mover's position as three floats, zero by default (12 bytes: the field states copy the
-    // three components; the field's name is not the original's)
+    // what update takes: the mover's position, zero by default (the field states copy the three components; the
+    // field's name is not the original's). An aligned Vec3 on Switch 2: its callers' copy sits at the start of a
+    // 16-byte stack slot (updateNextPos, StateFieldHome::seqInitHomePos, npc::StateWalk::updateGoalPos)
     class UpdateInfo {
     public:
         UpdateInfo() { m_pos.x = 0.0f; m_pos.y = 0.0f; m_pos.z = 0.0f; }
-        mm::Vec3NA m_pos;
+        mm::Vec3 m_pos;
     };
     // 0x28 bytes: create copies it whole (memcpy 0x28) into m_info
     class CreateInfo {

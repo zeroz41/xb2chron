@@ -156,7 +156,7 @@ void StateUtil::setTargetLock(bool lock) {
 
 unsigned int StateUtil::getFwPadKey(const char* name) {
     unsigned int key = 0;
-    for (unsigned int pad = 0; pad < 5; pad++) {
+    for (unsigned int pad = 0; pad < 6; pad++) {  // Switch 2 asks pads 0-5
         if (fw::PadRelayUtil::getFwPadKey(pad, name, 0, 0, &key)) {
             break;
         }
