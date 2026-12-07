@@ -66,8 +66,8 @@ void GfMenuObjDropItem::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjDropItem::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjDropItem::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjDropItem::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

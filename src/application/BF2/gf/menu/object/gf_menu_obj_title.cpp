@@ -194,9 +194,9 @@ void GfMenuObjTitle::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTitle::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjTitle::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 bool GfMenuObjTitle::attach(GfMenuCallContext* context) {
@@ -414,7 +414,7 @@ void GfMenuObjTitle::moveCursor(unsigned int handle, int index) {
     }
 }
 
-bool GfMenuObjTitle::seqAocError(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTitle::seqAocError(float deltaTime) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0x11B);
         m_confirmOpen = true;
@@ -433,7 +433,7 @@ bool GfMenuObjTitle::seqAocError(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTitle::seqConfirmNewGame(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTitle::seqConfirmNewGame(float deltaTime) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0xE1);
         m_confirmOpen = true;
@@ -596,7 +596,7 @@ void GfMenuObjTitle::refreshInfo(unsigned int) {
     }
 }
 
-bool GfMenuObjTitle::seqConfirmAdvancedNewGame(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTitle::seqConfirmAdvancedNewGame(float deltaTime) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0x116);
         m_confirmOpen = true;
@@ -619,7 +619,7 @@ bool GfMenuObjTitle::seqConfirmAdvancedNewGame(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTitle::seqInfoFadeOut(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTitle::seqInfoFadeOut(float deltaTime) {
     ui::UIObjectAcc list(m_handle, "LAY_ang_info_list");
     bool done = false;
     if (!m_confirmOpen) {
@@ -657,7 +657,7 @@ bool GfMenuObjTitle::seqInfoFadeOut(GF_MENU_SEQ_DELTA) {
     return done;
 }
 
-bool GfMenuObjTitle::seqInfoFadeIn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTitle::seqInfoFadeIn(float deltaTime) {
     ui::UIObjectAcc list(m_handle, "LAY_ang_info_list");
     bool done = false;
     if (m_confirmOpen) {

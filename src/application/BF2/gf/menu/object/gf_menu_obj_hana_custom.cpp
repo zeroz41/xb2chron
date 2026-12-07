@@ -169,9 +169,9 @@ void GfMenuObjHanaCustom::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjHanaCustom::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjHanaCustom::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjHanaCustom::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {

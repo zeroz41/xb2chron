@@ -22,7 +22,7 @@ public:
     virtual ~GfMenuObjBtlchOrder();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 2.0.0's symbols name it. What it does: shows the selected difficulty (m_difficulty): "TXT_difficulty_index" gets
     // BDAT 0x169's message for it, "IMG_list_base"/"IMG_difficulty_base" its animation, "IMG_list_item_base@01" its
     // colour, and GfMenuReference::setReferenceBtlchDifficulty gets the option value (initialize and the list listener

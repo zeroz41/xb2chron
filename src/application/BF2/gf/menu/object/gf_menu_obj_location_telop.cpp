@@ -38,8 +38,8 @@ void GfMenuObjLocationTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjLocationTelop::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjLocationTelop::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjLocationTelop::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

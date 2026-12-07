@@ -20,25 +20,25 @@ public:
     virtual ~GfMenuObjBladeRelease();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-    bool seqOpenImage(GF_MENU_SEQ_DELTA);
-    bool seqConfirmRelease(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuOpen(GF_MENU_SEQ_DELTA);
-    bool seqEffReleaseA(GF_MENU_SEQ_DELTA);
-    bool seqEffReleaseB(GF_MENU_SEQ_DELTA);
-    bool seqExecRelease(GF_MENU_SEQ_DELTA);
-    bool seqConfirmBoosterGet(GF_MENU_SEQ_DELTA);
-    bool seqResumeRelease(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuEnd(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuOpenCustomize(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuErrorOvdOnly(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuErrorOvdLastOne(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuDrChange(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuConfSetRex(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuConfRemoveRex(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuOwnerChange(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuWaitLoadCustomize(GF_MENU_SEQ_DELTA);
-    bool seqSubMenuWaitEndCustomize(GF_MENU_SEQ_DELTA);
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    bool seqOpenImage(float deltaTime);
+    bool seqConfirmRelease(float deltaTime);
+    bool seqSubMenuOpen(float deltaTime);
+    bool seqEffReleaseA(float deltaTime);
+    bool seqEffReleaseB(float deltaTime);
+    bool seqExecRelease(float deltaTime);
+    bool seqConfirmBoosterGet(float deltaTime);
+    bool seqResumeRelease(float deltaTime);
+    bool seqSubMenuEnd(float deltaTime);
+    bool seqSubMenuOpenCustomize(float deltaTime);
+    bool seqSubMenuErrorOvdOnly(float deltaTime);
+    bool seqSubMenuErrorOvdLastOne(float deltaTime);
+    bool seqSubMenuDrChange(float deltaTime);
+    bool seqSubMenuConfSetRex(float deltaTime);
+    bool seqSubMenuConfRemoveRex(float deltaTime);
+    bool seqSubMenuOwnerChange(float deltaTime);
+    bool seqSubMenuWaitLoadCustomize(float deltaTime);
+    bool seqSubMenuWaitEndCustomize(float deltaTime);
 
     mm::mtl::ReferenceObject* pad_28;          // the constructor zeroes it, the destructor releases it
     GfMenuBladeList* m_bladeList;              // initialize's: the releasable blades

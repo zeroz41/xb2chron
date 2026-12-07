@@ -54,7 +54,7 @@ void GfMenuObjCompass::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCompass::update(GF_MENU_UPDATE_INFO) {
+void GfMenuObjCompass::update(const fw::UpdateInfo& info) {
     mm::Rect<short> rect;
     GfObjAcc leader(GfGameManager::getPartyLeaderDriver());
     if (leader.m_obj == nullptr) {
@@ -199,7 +199,7 @@ void GfMenuObjCompass::update(GF_MENU_UPDATE_INFO) {
         }
         icon.setDisp(false);
     }
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjCompass::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

@@ -152,9 +152,9 @@ void GfMenuObjTutorial::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTutorial::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjTutorial::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjTutorial::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -319,7 +319,7 @@ void GfMenuObjTutorial::MainListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjTutorial::seqTelopStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTutorial::seqTelopStart(float deltaTime) {
     ui::UIObjectAcc img(m_handle, "IMG_start");
     if (!m_telopStarted) {
         ui::UIObjectAcc lay(m_handle, "LAY_start");
@@ -352,7 +352,7 @@ bool GfMenuObjTutorial::seqTelopStart(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTutorial::seqTelopEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTutorial::seqTelopEnd(float deltaTime) {
     ui::UIObjectAcc img(m_handle, "IMG_start");
     if (!m_telopStarted) {
         img.startAnimation("end", false);
@@ -379,7 +379,7 @@ bool GfMenuObjTutorial::seqTelopEnd(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTutorial::seqEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTutorial::seqEnd(float deltaTime) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     ui::EventData event;
     event.m_type = 0x105;

@@ -138,9 +138,9 @@ void GfMenuObjOCG::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjOCG::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjOCG::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjOCG::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -249,7 +249,7 @@ void GfMenuObjOCG::ResultListener::reciveEvent(const ui::EventData& event, unsig
     }
 }
 
-bool GfMenuObjOCG::seqStartResult(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOCG::seqStartResult(float deltaTime) {
     mm::Pnt<short> pos;
     ui::UIObjectAcc result(m_handle, "LAY_result");
     result.setDisp(true);
@@ -334,7 +334,7 @@ bool GfMenuObjOCG::seqStartResult(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjOCG::seqCtrlWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOCG::seqCtrlWait(float deltaTime) {
     if (m_ctrl != -1) {
         if (GfMenuObjUtil::isBusyCtrl(m_ctrl)) {
             return false;
@@ -344,7 +344,7 @@ bool GfMenuObjOCG::seqCtrlWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjOCG::seqAnimWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOCG::seqAnimWait(float deltaTime) {
     bool done = true;
     if (m_animHandle != 0) {
         ui::UIObjectAcc anim(m_animHandle);
@@ -357,7 +357,7 @@ bool GfMenuObjOCG::seqAnimWait(GF_MENU_SEQ_DELTA) {
     return done;
 }
 
-bool GfMenuObjOCG::seqCloseResult(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOCG::seqCloseResult(float deltaTime) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     {
         ui::UIObjectAcc base(result.m_handle, "IMG_result_base");
@@ -388,7 +388,7 @@ bool GfMenuObjOCG::seqCloseResult(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjOCG::seqEndResult(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOCG::seqEndResult(float deltaTime) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     ui::EventData event;
     event.m_type = 0x101;

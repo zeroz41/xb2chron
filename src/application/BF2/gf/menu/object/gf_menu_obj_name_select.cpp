@@ -13,8 +13,8 @@
 
 namespace gf {
 
-void GfMenuObjNameSelect::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjNameSelect::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjNameSelect::finalize() {

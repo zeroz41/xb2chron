@@ -82,8 +82,8 @@ void GfMenuObjTargetInfo::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTargetInfo::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjTargetInfo::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjTargetInfo::EnemyListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

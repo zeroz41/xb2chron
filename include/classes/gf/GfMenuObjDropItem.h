@@ -13,7 +13,7 @@ public:
     virtual ~GfMenuObjDropItem();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // shows the screen of that type on a LAY_item_root copy (0 gold, 1 heal, 2 an item got, 3 an item sold, 4 ether),
     // with its value and item (the parameter names are not the original's)
     static void setupScreen(unsigned int handle, int type, int value, int item);

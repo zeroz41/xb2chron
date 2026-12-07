@@ -25,7 +25,7 @@ public:
     virtual ~GfMenuObjCharSelectIra();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // 2.0.0's symbols name the functions below. Members: their code is in this unit, among the class's own
     // functions.
@@ -77,18 +77,18 @@ public:
     // sends LAY_char its open event (0)
     bool seqOpenCharSelectByInit();
     // done once m_req is -1 or GfReqManager::isValid(m_req)
-    bool seqWaitRequest(GF_MENU_SEQ_DELTA);
+    bool seqWaitRequest(float deltaTime);
     // when LAY_char runs no control: refills the list for m_driver keeping its index, sends LAY_char open event 2
     // selects the list's driver again (updateDriverList), releases m_ctrl and m_ctrl2's controls, then refreshes the
     // rows for the selected one of m_ids (refreshCharSelect)
-    bool seqChangeDriverList(GF_MENU_SEQ_DELTA);
-    bool seqOpenCharSelectByFormChange(GF_MENU_SEQ_DELTA);
+    bool seqChangeDriverList(float deltaTime);
+    bool seqOpenCharSelectByFormChange(float deltaTime);
     // the same without keeping the index, open event 1
     bool seqOpenCharSelect();
     // done once IMG_char_move_img is no longer streaming
-    bool seqWaitStreamingDriver(GF_MENU_SEQ_DELTA);
+    bool seqWaitStreamingDriver(float deltaTime);
     // runs a fade-in control of half preset 6's time on LAY_move
-    bool seqOpenDriver(GF_MENU_SEQ_DELTA);
+    bool seqOpenDriver(float deltaTime);
 
     // the screen's mode (0, 1, 2): the destructor clears it, a listener sets it. 2.0.0's symbols name it
     // (lbl_7100EAA1DC); this unit's code reaches it through the GOT, so it is not a file static

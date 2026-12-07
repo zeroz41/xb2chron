@@ -78,8 +78,8 @@ void GfMenuObjActionWindow::MainListener::reciveEvent(const ui::EventData& event
     }
 }
 
-void GfMenuObjActionWindow::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjActionWindow::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjActionWindow::eventHudSceneChange(unsigned int) {}

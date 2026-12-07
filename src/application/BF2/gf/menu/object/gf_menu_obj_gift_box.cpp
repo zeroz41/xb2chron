@@ -550,9 +550,9 @@ void GfMenuObjGiftBox::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjGiftBox::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjGiftBox::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjGiftBox::updateSubList() {
@@ -1006,11 +1006,11 @@ void GfMenuObjGiftBox::TopListener::reciveEvent(const ui::EventData& event, unsi
     }
 }
 
-bool GfMenuObjGiftBox::seqWaitCommonDialog(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjGiftBox::seqWaitCommonDialog(float deltaTime) {
     return !GfMenuManager::isOpenCommonWindow();
 }
 
-bool GfMenuObjGiftBox::seqReturnTop(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjGiftBox::seqReturnTop(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     ui::EventData event;
     event.m_type = 0x100;
@@ -1127,7 +1127,7 @@ void GfMenuObjGiftBox::SubListener::reciveEvent(const ui::EventData& event, unsi
     }
 }
 
-bool GfMenuObjGiftBox::seqGetItem(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjGiftBox::seqGetItem(float deltaTime) {
     execGetItem(m_subList->getContents(m_subList->getIndex(false)).m_id);
     refreshTopList(true);
     refreshSubList();
@@ -1135,7 +1135,7 @@ bool GfMenuObjGiftBox::seqGetItem(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjGiftBox::seqGetItemAll(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjGiftBox::seqGetItemAll(float deltaTime) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     if (m_ids.capacity() != 0) {
         m_ids.destroy();
@@ -1165,7 +1165,7 @@ bool GfMenuObjGiftBox::seqGetItemAll(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjGiftBox::seqReturnSub(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjGiftBox::seqReturnSub(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     ui::EventData event;
     event.m_type = 0x100;

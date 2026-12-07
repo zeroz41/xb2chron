@@ -104,8 +104,8 @@ void GfMenuObjNamedList::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjNamedList::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjNamedList::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 // ListListener::reciveEvent is not identical yet (its table and destructor come with it)

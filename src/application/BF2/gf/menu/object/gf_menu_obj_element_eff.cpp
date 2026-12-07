@@ -41,9 +41,9 @@ void GfMenuObjElementEff::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjElementEff::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjElementEff::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjElementEff::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -73,7 +73,7 @@ void GfMenuObjElementEff::MainListener::reciveEvent(const ui::EventData& event, 
     }
 }
 
-bool GfMenuObjElementEff::seqInit(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjElementEff::seqInit(float deltaTime) {
     m_ctrl = -1;
     ui::UIObjectAcc top(m_handle, "IMG_top");
     if (top.isPlayingAnimation()) {
@@ -86,7 +86,7 @@ bool GfMenuObjElementEff::seqInit(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjElementEff::seqOpen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjElementEff::seqOpen(float deltaTime) {
     ui::UIObjectAcc top(m_handle, "IMG_top");
     ui::UIObjectAcc bottom(m_handle, "IMG_bottom");
     mm::mtl::FixStr<32> color;
@@ -121,7 +121,7 @@ bool GfMenuObjElementEff::seqOpen(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjElementEff::seqComboName(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjElementEff::seqComboName(float deltaTime) {
     if (m_ctrl == -1) {
         m_ctrl = 0;
         m_wait = 37;
@@ -140,7 +140,7 @@ bool GfMenuObjElementEff::seqComboName(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjElementEff::seqLoop(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjElementEff::seqLoop(float deltaTime) {
     ui::UIObjectAcc top(m_handle, "IMG_top");
     ui::UIObjectAcc bottom(m_handle, "IMG_bottom");
     if (top.isPlayingAnimation()) {
@@ -155,7 +155,7 @@ bool GfMenuObjElementEff::seqLoop(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjElementEff::seqClose(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjElementEff::seqClose(float deltaTime) {
     ui::UIObjectAcc top(m_handle, "IMG_top");
     ui::UIObjectAcc bottom(m_handle, "IMG_bottom");
     if (m_ctrl == -1) {

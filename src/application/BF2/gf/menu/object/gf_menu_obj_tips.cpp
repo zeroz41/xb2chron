@@ -178,10 +178,10 @@ void GfMenuObjTips::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTips::update(GF_MENU_UPDATE_INFO) {
-    m_mainSeq.update(GF_MENU_UPDATE_ARG);
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjTips::update(const fw::UpdateInfo& info) {
+    m_mainSeq.update(info);
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 // Inferred helper (the name is not the original's): whether a tips id's row is unread, bit 1 of local game flag 2's

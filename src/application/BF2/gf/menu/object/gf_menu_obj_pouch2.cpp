@@ -252,9 +252,9 @@ void GfMenuObjPouch2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPouch2::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjPouch2::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjPouch2::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -283,7 +283,7 @@ void GfMenuObjPouch2::MainListener::reciveEvent(const ui::EventData& event, unsi
     }
 }
 
-bool GfMenuObjPouch2::seqFavOpen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPouch2::seqFavOpen(float deltaTime) {
     m_favVoice = false;
     m_favIndex = 0;
     m_favKind = 0;
@@ -821,7 +821,7 @@ void GfMenuObjPouch2::setFavFlag(unsigned int driver, unsigned int chr, mm::mtl:
     }
 }
 
-bool GfMenuObjPouch2::seqFavLoop(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPouch2::seqFavLoop(float deltaTime) {
     ui::UIObjectAcc acc(m_handle);
     if (m_voice != nullptr && GfMenuObjUtil::isVoiceSkip()) {
         GfGameVoice::playStop(m_voice);
@@ -870,7 +870,7 @@ bool GfMenuObjPouch2::seqFavLoop(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjPouch2::seqFavClose(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPouch2::seqFavClose(float deltaTime) {
     ui::UIObjectAcc acc(m_handle);
     sendEvent(acc.searchChild("LAY_fvstock_fevitem"), 0x22, 0);
     sendEvent(acc.searchChild("LAY_stock_filter2"), 0x22, 0);
@@ -881,7 +881,7 @@ bool GfMenuObjPouch2::seqFavClose(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjPouch2::seqFavPouchIn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPouch2::seqFavPouchIn(float deltaTime) {
     ui::UIObjectAcc acc(m_handle);
     int index = m_number->m_value;
     mm::mtl::FixStr<32> name;

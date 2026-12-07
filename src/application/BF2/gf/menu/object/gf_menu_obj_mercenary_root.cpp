@@ -49,9 +49,9 @@ void GfMenuObjMercenaryRoot::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMercenaryRoot::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjMercenaryRoot::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjMercenaryRoot::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -132,7 +132,7 @@ void GfMenuObjMercenaryRoot::MainListener::reciveEvent(const ui::EventData& even
     }
 }
 
-bool GfMenuObjMercenaryRoot::seqWaitBGStream(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjMercenaryRoot::seqWaitBGStream(float deltaTime) {
     ui::UIObjectAcc bg(m_handle, "IMG_bg");
     if (bg.isStreaming()) {
         return false;

@@ -32,7 +32,7 @@ public:
     virtual ~GfMenuObjHanaCustom();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 1.0.0's helpers (out of line there), inlined into their callers in 3.0.1
     static void setupMain(ui::UIObjectAcc& acc) {
         GfMenuHanaAdapter::createFromReferenceIndex(acc.searchChild("TXT_hplist_etnum"), 0, 0, true);

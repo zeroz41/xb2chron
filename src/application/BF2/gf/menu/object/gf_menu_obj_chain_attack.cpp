@@ -170,8 +170,8 @@ void GfMenuObjChainAttack::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjChainAttack::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjChainAttack::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 bool GfMenuObjChainAttack::isEnableSelect(unsigned int id, int select) {

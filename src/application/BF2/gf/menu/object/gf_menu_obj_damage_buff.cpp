@@ -61,13 +61,13 @@ void GfMenuObjDamageBuff::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjDamageBuff::update(GF_MENU_UPDATE_INFO) {
+void GfMenuObjDamageBuff::update(const fw::UpdateInfo& info) {
     const mm::mtl::FixedQueue<OpenParam, 32>& requests = s_queue;
     for (mm::mtl::FixedQueue<OpenParam, 32>::const_iterator it = requests.begin(); it != requests.end(); ++it) {
         myOpen(*it);
     }
     s_queue.clear();
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 inline void GfMenuObjDamageBuff::setupPlugin(unsigned int handle) {

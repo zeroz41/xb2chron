@@ -36,8 +36,8 @@ void GfMenuObjEventSkip::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEventSkip::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjEventSkip::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjEventSkip::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

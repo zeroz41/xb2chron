@@ -18,14 +18,6 @@ namespace ui { class IUIInputSelectionChecker; }
 #define GF_MENU_ID(id) (id)
 #define GF_MENU_ID_LAST 0xA6
 
-// Switch 2's menu objects run on time: GfMenuManager::postUpdate (fn_71003D1840) calls each object's update (slot 4)
-// with its own fw::UpdateInfo (x1, from GfManager::postUpdate), which the overrides hand on to their sequences and to
-// the base's update; Switch 1's update takes nothing. Every override has that signature, so the source writes Switch 2's
-// parameter through GF_MENU_UPDATE_INFO and passes it on with GF_MENU_UPDATE_ARG (both empty on Switch 1; the #else
-// goes with Switch 1)
-#define GF_MENU_UPDATE_INFO const fw::UpdateInfo& info
-#define GF_MENU_UPDATE_ARG info
-
 namespace gf {
 // table 0x7100B5EE40
 class GfMenuObject {
@@ -34,7 +26,10 @@ public:
     virtual ~GfMenuObject();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    // menu objects run on time: GfMenuManager::postUpdate (fn_71003D1840) calls each object's update with its own
+    // fw::UpdateInfo (x1, from GfManager::postUpdate), which the overrides hand on to their sequences and to the
+    // base's update (Switch 1's took nothing)
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     virtual void reloadParam();  // slot 5
     virtual void eventHudSceneChange(unsigned int);  // slot 6
     // GfMenuCallManager's, without one nothing (0/false): attach a UI object handle under an id, the handle attached

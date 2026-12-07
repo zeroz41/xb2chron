@@ -213,10 +213,10 @@ void GfMenuObjBladeRelease::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeRelease::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    m_subSeq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBladeRelease::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    m_subSeq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjBladeRelease::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
@@ -454,7 +454,7 @@ void GfMenuObjBladeRelease::ListListener::reciveEvent(ui::EventData const& event
     }
 }
 
-bool GfMenuObjBladeRelease::seqOpenImage(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqOpenImage(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "IMG_bl_img");
     if (image.isStreaming()) {
         image.setAlpha(0.0f);
@@ -484,7 +484,7 @@ bool GfMenuObjBladeRelease::seqOpenImage(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqConfirmRelease(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqConfirmRelease(float deltaTime) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0x11);
         m_seqStep = true;
@@ -507,7 +507,7 @@ bool GfMenuObjBladeRelease::seqConfirmRelease(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuOpen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuOpen(float deltaTime) {
     if (!m_seqStep) {
         const MenuBladeInfo& info = m_bladeList->getContents(m_bladeList->getIndex(false));
         m_idList->clear();
@@ -566,7 +566,7 @@ bool GfMenuObjBladeRelease::seqSubMenuOpen(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqEffReleaseA(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqEffReleaseA(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "IMG_bl_img");
     int ctrl = GfMenuObjUtil::getCtrlID(image.m_handle);
     if (!m_seqStep) {
@@ -601,7 +601,7 @@ bool GfMenuObjBladeRelease::seqEffReleaseA(GF_MENU_SEQ_DELTA) {
     return false;
 }
 
-bool GfMenuObjBladeRelease::seqEffReleaseB(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqEffReleaseB(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_bl_img");
     int ctrl = GfMenuObjUtil::getCtrlID(acc.m_handle);
     if (!m_seqStep) {
@@ -633,7 +633,7 @@ bool GfMenuObjBladeRelease::seqEffReleaseB(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqExecRelease(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqExecRelease(float deltaTime) {
     // Proposed name, not the original's (lbl_7100EA71B8): the boosters the released blade gives back
     static mm::mtl::FixedVector<GfItem, 1024> s_items;
     unsigned int blade = m_bladeList->getContents(m_bladeList->getIndex(false)).m_blade;
@@ -667,7 +667,7 @@ bool GfMenuObjBladeRelease::seqExecRelease(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqConfirmBoosterGet(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqConfirmBoosterGet(float deltaTime) {
     if (m_itemList->getSize() != 0) {
         if (!m_seqStep) {
             m_context->reset();
@@ -683,7 +683,7 @@ bool GfMenuObjBladeRelease::seqConfirmBoosterGet(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqResumeRelease(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqResumeRelease(float deltaTime) {
     ui::UIObjectAcc list(m_handle, "LAY_list_bl");
     GfMenuObject::sendOpenEvent(list.m_handle, 0, 0.0f);
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
@@ -693,7 +693,7 @@ bool GfMenuObjBladeRelease::seqResumeRelease(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuEnd(float deltaTime) {
     ui::UIObjectAcc list(m_handle, "LAY_list_bl");
     GfMenuObject::sendOpenEvent(list.m_handle, 1, 0.0f);
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
@@ -701,7 +701,7 @@ bool GfMenuObjBladeRelease::seqSubMenuEnd(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuOpenCustomize(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuOpenCustomize(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_list_bl"), 0, 0);
     GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_index"), 0, 0);
@@ -711,7 +711,7 @@ bool GfMenuObjBladeRelease::seqSubMenuOpenCustomize(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuErrorOvdOnly(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuErrorOvdOnly(float deltaTime) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0xDD);
         m_seqStep = true;
@@ -725,7 +725,7 @@ bool GfMenuObjBladeRelease::seqSubMenuErrorOvdOnly(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuErrorOvdLastOne(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuErrorOvdLastOne(float deltaTime) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0xDE);
         m_seqStep = true;
@@ -739,7 +739,7 @@ bool GfMenuObjBladeRelease::seqSubMenuErrorOvdLastOne(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuDrChange(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuDrChange(float deltaTime) {
     if (!m_seqStep) {
         const MenuBladeInfo& info = m_bladeList->getContents(m_bladeList->getIndex(false));
         MenuDriverInfo driver;
@@ -782,7 +782,7 @@ bool GfMenuObjBladeRelease::seqSubMenuDrChange(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuConfSetRex(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuConfSetRex(float deltaTime) {
     if (!m_seqStep) {
         m_context->reset();
         GfMenuObjCommonText::open(m_context, 0xC5, 0);
@@ -809,7 +809,7 @@ bool GfMenuObjBladeRelease::seqSubMenuConfSetRex(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuConfRemoveRex(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuConfRemoveRex(float deltaTime) {
     if (!m_seqStep) {
         m_context->reset();
         GfMenuObjCommonText::open(m_context, 0xC6, 0);
@@ -836,7 +836,7 @@ bool GfMenuObjBladeRelease::seqSubMenuConfRemoveRex(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuOwnerChange(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuOwnerChange(float deltaTime) {
     if (!m_seqStep) {
         const MenuBladeInfo& info = m_bladeList->getContents(m_bladeList->getIndex(false));
         m_idList->getContents(pad_46C);
@@ -856,7 +856,7 @@ bool GfMenuObjBladeRelease::seqSubMenuOwnerChange(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuWaitLoadCustomize(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuWaitLoadCustomize(float deltaTime) {
     if (GfMenuManager::isSwitchingFullScreen()) {
         return false;
     }
@@ -870,7 +870,7 @@ bool GfMenuObjBladeRelease::seqSubMenuWaitLoadCustomize(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuWaitEndCustomize(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeRelease::seqSubMenuWaitEndCustomize(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     if (!m_subContext->m_results.empty()) {
         GfMenuCallContext::GfMenuResult result;

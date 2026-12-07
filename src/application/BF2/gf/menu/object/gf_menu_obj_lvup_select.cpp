@@ -122,9 +122,9 @@ void GfMenuObjLvupSelect::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjLvupSelect::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjLvupSelect::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjLvupSelect::updateBonusExp() {
@@ -276,7 +276,7 @@ void GfMenuObjLvupSelect::SelectListener::reciveEvent(ui::EventData const& event
     }
 }
 
-bool GfMenuObjLvupSelect::seqConfirmLevelUp(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupSelect::seqConfirmLevelUp(float deltaTime) {
     if (!m_confirmOpen) {
         if (GfGameManager::isClearGame()) {
             GfMenuManager::openCommonWindow(0x104);
@@ -331,7 +331,7 @@ void GfMenuObjLvupSelect::DrImgListener::reciveEvent(ui::EventData const& event,
     }
 }
 
-bool GfMenuObjLvupSelect::seqConfirmLostExp(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupSelect::seqConfirmLostExp(float deltaTime) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0x102);
         m_confirmOpen = true;
@@ -350,7 +350,7 @@ bool GfMenuObjLvupSelect::seqConfirmLostExp(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjLvupSelect::seqExecLevelUp(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupSelect::seqExecLevelUp(float deltaTime) {
     ui::UIObjectAcc effect(m_handle, "IMG_lv_lvupeff@01");
     if (!m_confirmOpen) {
         effect.startAnimation("start", false);

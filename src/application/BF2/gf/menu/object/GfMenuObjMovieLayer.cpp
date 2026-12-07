@@ -22,8 +22,8 @@ void GfMenuObjMovieLayer::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMovieLayer::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjMovieLayer::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 unsigned int GfMenuObjMovieLayer::m_CreatedCount;

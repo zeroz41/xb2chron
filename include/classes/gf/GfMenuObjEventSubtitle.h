@@ -12,7 +12,7 @@ public:
     virtual ~GfMenuObjEventSubtitle();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // shows a message table's text on a subtitle line (0-2: TXT_str00-02, or TXT_str_v for a vertical first line)
     static void dispText(unsigned char* bdat, unsigned int id, unsigned int line);
     static void hideText();  // hides every line

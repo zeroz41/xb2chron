@@ -36,7 +36,7 @@ public:
     static void setActive(bool active);
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // the names are not the original's: update opened it (it compares the leader's state with it), its open
     // event (0x21) ran and its close (0x22) not yet, setActive's last value
     bool m_shown;

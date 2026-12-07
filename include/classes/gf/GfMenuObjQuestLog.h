@@ -32,38 +32,38 @@ public:
     static void closeLog();
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-    bool seqLogTaskComplete(GF_MENU_SEQ_DELTA);
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    bool seqLogTaskComplete(float deltaTime);
     // 2.0.0's symbols name it. What it does: GfMenuObjUtil::playJingle(6), returns true.
-    bool seqOrderJingle(GF_MENU_SEQ_DELTA);
+    bool seqOrderJingle(float deltaTime);
     // 2.0.0's symbols name it. What it does: GfMenuObjUtil::playJingle(7), returns true.
-    bool seqCompleteJingle(GF_MENU_SEQ_DELTA);
-    bool seqTitleStart(GF_MENU_SEQ_DELTA);  // TitleListener queues it
-    bool seqTitleEndWait(GF_MENU_SEQ_DELTA);
-    bool seqLogStart(GF_MENU_SEQ_DELTA);
-    bool seqLogNextWaitInfo(GF_MENU_SEQ_DELTA);
-    bool seqLogNextEnd(GF_MENU_SEQ_DELTA);
-    bool seqOrderWait(GF_MENU_SEQ_DELTA);
+    bool seqCompleteJingle(float deltaTime);
+    bool seqTitleStart(float deltaTime);  // TitleListener queues it
+    bool seqTitleEndWait(float deltaTime);
+    bool seqLogStart(float deltaTime);
+    bool seqLogNextWaitInfo(float deltaTime);
+    bool seqLogNextEnd(float deltaTime);
+    bool seqOrderWait(float deltaTime);
     void setupLogClear();
-    bool seqLogOut(GF_MENU_SEQ_DELTA);
-    bool seqTitleFadeInText(GF_MENU_SEQ_DELTA);
-    bool seqTitleFadeInScenario(GF_MENU_SEQ_DELTA);
-    bool seqTitleFadeOutScenario(GF_MENU_SEQ_DELTA);
-    bool seqTitleFadeInNormal(GF_MENU_SEQ_DELTA);
-    bool seqTitleFadeOutNormal(GF_MENU_SEQ_DELTA);
-    bool seqLogIn(GF_MENU_SEQ_DELTA);
-    bool seqLogOpen(GF_MENU_SEQ_DELTA);
-    bool seqOrderStart(GF_MENU_SEQ_DELTA);
-    bool seqLogNext(GF_MENU_SEQ_DELTA);
+    bool seqLogOut(float deltaTime);
+    bool seqTitleFadeInText(float deltaTime);
+    bool seqTitleFadeInScenario(float deltaTime);
+    bool seqTitleFadeOutScenario(float deltaTime);
+    bool seqTitleFadeInNormal(float deltaTime);
+    bool seqTitleFadeOutNormal(float deltaTime);
+    bool seqLogIn(float deltaTime);
+    bool seqLogOpen(float deltaTime);
+    bool seqOrderStart(float deltaTime);
+    bool seqLogNext(float deltaTime);
     void setupLog();
     void setupLogItem();
-    bool seqLogClose(GF_MENU_SEQ_DELTA);
-    bool seqLogCloseEnd(GF_MENU_SEQ_DELTA);
-    bool seqOrderActivation(GF_MENU_SEQ_DELTA);
-    bool seqOrderWaitCtrl(GF_MENU_SEQ_DELTA);
-    bool seqCompleteStart(GF_MENU_SEQ_DELTA);  // CompleteListener queues it
-    bool seqCompleteWaitCtrl(GF_MENU_SEQ_DELTA);
-    bool seqCompleteWait(GF_MENU_SEQ_DELTA);
+    bool seqLogClose(float deltaTime);
+    bool seqLogCloseEnd(float deltaTime);
+    bool seqOrderActivation(float deltaTime);
+    bool seqOrderWaitCtrl(float deltaTime);
+    bool seqCompleteStart(float deltaTime);  // CompleteListener queues it
+    bool seqCompleteWaitCtrl(float deltaTime);
+    bool seqCompleteWait(float deltaTime);
 
     unsigned char pad_24[4];
     // the references the log's UI shows, created in initialize and released first in the destructor (one loop):

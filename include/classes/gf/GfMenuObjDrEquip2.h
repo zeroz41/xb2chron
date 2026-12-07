@@ -26,7 +26,7 @@ public:
     virtual ~GfMenuObjDrEquip2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // 2.0.0's symbols name it. What it does: enables action 10 of the operation guide on "LAY_equip_slot"
     // (GfMenuObjOperationInfo::setActionEnable) when the game is cleared, the reference driver m_driver's

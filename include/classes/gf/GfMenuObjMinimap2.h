@@ -25,7 +25,7 @@ public:
     virtual ~GfMenuObjMinimap2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // Switch 2's slot 4 (0x71004E08B0) calls this (0x71004E0900, the update work, by a direct `bl`) and then the
     // base's update with its UpdateInfo; MapListener calls it after streaming the map images
     void update();

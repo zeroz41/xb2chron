@@ -77,7 +77,7 @@ public:
     virtual ~GfMenuObjBladeCreate();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // inline helpers (the names are not the original's; their CtrlParams sit above a listener's acc in the frame,
     // as an inlined callee's locals do): IdeagramListener's and ResultListener's fade in (0x21) and out (0x22)
@@ -138,36 +138,36 @@ public:
 
     // m_seq's jobs
     bool seqStart();
-    bool seqWaitLoading(GF_MENU_SEQ_DELTA);
+    bool seqWaitLoading(float deltaTime);
     bool seqEnd();
     bool seqSave();
     bool seqSaveWait();
-    bool seqResultStart(GF_MENU_SEQ_DELTA);
-    bool seqResultConfirm(GF_MENU_SEQ_DELTA);
-    bool seqCreateStartSE(GF_MENU_SEQ_DELTA);
-    bool seqCreateWaitFade(GF_MENU_SEQ_DELTA);
-    bool seqCreatePlayJingle(GF_MENU_SEQ_DELTA);
-    bool seqCreatePlayBgmAfter(GF_MENU_SEQ_DELTA);
+    bool seqResultStart(float deltaTime);
+    bool seqResultConfirm(float deltaTime);
+    bool seqCreateStartSE(float deltaTime);
+    bool seqCreateWaitFade(float deltaTime);
+    bool seqCreatePlayJingle(float deltaTime);
+    bool seqCreatePlayBgmAfter(float deltaTime);
     bool seqSetupDriverObj();
-    bool seqSetupCrystal(GF_MENU_SEQ_DELTA);
+    bool seqSetupCrystal(float deltaTime);
     void refreshCrystalList();
     bool seqCreateStart();
-    bool seqCreateSetup(GF_MENU_SEQ_DELTA);
+    bool seqCreateSetup(float deltaTime);
     // 2.0.0's symbols name it (not in 1.0.0; between seqCreateSetup and seqCreateStartDriver): once no fade runs, steps
     // the page sequence on
-    bool seqCreateSkipToReslt(GF_MENU_SEQ_DELTA);
+    bool seqCreateSkipToReslt(float deltaTime);
     // 2.0.0's symbols name it (not in 1.0.0, whose seqCreateStart is followed by ResultListener::reciveEvent);
     // CreationListener queues it: once no fade runs, idles the driver, hides the drivers and the crystals and
     // queues seqCreateSkipToReslt
     bool seqCreateSkip();
-    bool seqCreateStartDriver(GF_MENU_SEQ_DELTA);
-    bool seqCreateWaitDriver(GF_MENU_SEQ_DELTA);
-    bool seqCreateBuildBlade(GF_MENU_SEQ_DELTA);
-    bool seqCreateCtrlBlade(GF_MENU_SEQ_DELTA);
-    bool seqCreateWaitBlade(GF_MENU_SEQ_DELTA);
-    bool seqCreateStartEvent(GF_MENU_SEQ_DELTA);
-    bool seqCreateWaitEvent(GF_MENU_SEQ_DELTA);
-    bool seqResultEnd(GF_MENU_SEQ_DELTA);
+    bool seqCreateStartDriver(float deltaTime);
+    bool seqCreateWaitDriver(float deltaTime);
+    bool seqCreateBuildBlade(float deltaTime);
+    bool seqCreateCtrlBlade(float deltaTime);
+    bool seqCreateWaitBlade(float deltaTime);
+    bool seqCreateStartEvent(float deltaTime);
+    bool seqCreateWaitEvent(float deltaTime);
+    bool seqResultEnd(float deltaTime);
 
     unsigned char pad_24[4];
     // 0x28: the main page sequence's (changePage, nextPage and returnPage get it; its m_page is the page updateIdea

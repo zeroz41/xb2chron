@@ -159,8 +159,8 @@ void GfMenuObjShop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjShop::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
+void GfMenuObjShop::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
     if (m_refreshItemList) {
         refreshItemList();
         m_refreshItemList = false;
@@ -169,7 +169,7 @@ void GfMenuObjShop::update(GF_MENU_UPDATE_INFO) {
         refreshStock();
         m_stockNumDirty = false;
     }
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjShop::open(GfMenuCallContext* context, const OpenParam& param) {
@@ -221,7 +221,7 @@ void GfMenuObjShop::changeCraft() {
     }
 }
 
-bool GfMenuObjShop::seqEndDialog(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqEndDialog(float deltaTime) {
     if (m_dialog != 0) {
         ui::EventData event;
         event.m_type = 0x42;
@@ -230,7 +230,7 @@ bool GfMenuObjShop::seqEndDialog(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjShop::seqWaitLoadBlWeapon(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqWaitLoadBlWeapon(float deltaTime) {
     m_blWeaponContext->reset();
     if (GfMenuObjBlWeapon2::attach(m_blWeaponContext)) {
         m_seq.addJob(&GfMenuObjShop::seqWaitEndBlWeapon);
@@ -248,7 +248,7 @@ void GfMenuObjShop::setFilterIndex() {
     }
 }
 
-bool GfMenuObjShop::seqWaitSleepFade(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqWaitSleepFade(float deltaTime) {
     if (!m_seqStarted) {
         GfMenuFade::setFade(2, 30, mm::Col4::black);
         m_seqStarted = true;
@@ -257,14 +257,14 @@ bool GfMenuObjShop::seqWaitSleepFade(GF_MENU_SEQ_DELTA) {
     return !GfMenuManager::isFading();
 }
 
-bool GfMenuObjShop::seqIntervalSleep(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqIntervalSleep(float deltaTime) {
     if (m_sleepInterval == 0) {
         m_sleepInterval = 1;
     }
     return --m_sleepInterval == 0;
 }
 
-bool GfMenuObjShop::seqWaitFSClose(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqWaitFSClose(float deltaTime) {
     return !GfMenuManager::isOpenFullScreen();
 }
 
@@ -369,7 +369,7 @@ void GfMenuObjShop::openNumSelect(unsigned int caller, unsigned int item, GfItem
     GfMenuObject::sendEvent(numSelect.m_handle, event, 0.0f);
 }
 
-bool GfMenuObjShop::seqEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqEnd(float deltaTime) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfSequentialPlay::pauseOff();
     if (m_result != 0) {
@@ -379,7 +379,7 @@ bool GfMenuObjShop::seqEnd(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjShop::seqWaitEndBlWeapon(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqWaitEndBlWeapon(float deltaTime) {
     if (!m_blWeaponContext->isTerm()) {
         return false;
     }
@@ -1580,7 +1580,7 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
     UIObjectListener::reciveEvent(event, handle);
 }
 
-bool GfMenuObjShop::seqStartLevelUp(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqStartLevelUp(float deltaTime) {
     if (m_switchInnCloudSea) {
         GfGameUtilCloudSea::setInnCloudSea(static_cast<CLOUD_SEA>(GfGameUtilCloudSea::getCloudSea() == 0));
         m_switchInnCloudSea = false;
@@ -1609,7 +1609,7 @@ void GfMenuObjShop::setGuideText(unsigned int id) {
     }
 }
 
-bool GfMenuObjShop::seqStartSleepFade(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqStartSleepFade(float deltaTime) {
     GfSequentialPlay::pauseOn(0x59);
     SCOM_ACHIEV_INC::addTotalCount(0x23, 1);
     SCOM_ACHIEV_INC::create(0x23, 1, 0);
@@ -1623,7 +1623,7 @@ bool GfMenuObjShop::seqStartSleepFade(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjShop::seqWaitOrbCreate(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqWaitOrbCreate(float deltaTime) {
     if (GfMenuManager::isOpenCommonWindow()) {
         return false;
     }
@@ -1676,7 +1676,7 @@ bool GfMenuObjShop::seqWaitOrbCreate(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjShop::seqItemGet(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjShop::seqItemGet(float deltaTime) {
     if (m_itemGetState != 1) {
         return true;
     }

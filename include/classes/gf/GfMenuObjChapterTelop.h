@@ -13,10 +13,10 @@ public:
     virtual ~GfMenuObjChapterTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-    bool seqWaitStreamBegin(GF_MENU_SEQ_DELTA);
-    bool seqOutChapterEnd(GF_MENU_SEQ_DELTA);
-    bool seqWaitChapterEnd(GF_MENU_SEQ_DELTA);
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    bool seqWaitStreamBegin(float deltaTime);
+    bool seqOutChapterEnd(float deltaTime);
+    bool seqWaitChapterEnd(float deltaTime);
     // the telops of a chapter (1-10, else 1) through the object attached under 0x44: its beginning, its end (with
     // add-on layer 3, 1-11 kept, else 12) and the avant-title
     static void openBeginTelop(GfMenuCallContext* context, int chapter);

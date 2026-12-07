@@ -66,9 +66,9 @@ void GfMenuObjBladeName::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeName::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBladeName::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjBladeName::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -111,7 +111,7 @@ void GfMenuObjBladeName::MainListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjBladeName::seqStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeName::seqStart(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     unsigned int blade = GfMenuReference::getReferenceBladeID(0);
     if (blade == 0) {
@@ -129,7 +129,7 @@ bool GfMenuObjBladeName::seqStart(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeName::seqApperRare(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeName::seqApperRare(float deltaTime) {
     ui::UIObjectAcc base(m_handle, "IMG_bl_name_base");
     base.setDisp(true);
     base.startAnimation("rare", false);
@@ -137,7 +137,7 @@ bool GfMenuObjBladeName::seqApperRare(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeName::seqApperWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeName::seqApperWait(float deltaTime) {
     ui::UIObjectAcc base(m_handle, "IMG_bl_name_base");
     if (base.isPlayingAnimation()) {
         return false;
@@ -147,7 +147,7 @@ bool GfMenuObjBladeName::seqApperWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeName::seqApperNormal(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeName::seqApperNormal(float deltaTime) {
     ui::UIObjectAcc base(m_handle, "IMG_bl_name_base");
     base.setDisp(true);
     base.startAnimation("common", false);
@@ -166,7 +166,7 @@ inline bool GfMenuObjBladeName::seqApperName() {
     return true;
 }
 
-bool GfMenuObjBladeName::seqLeave(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBladeName::seqLeave(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     bool done = false;
     if (!m_leaving) {

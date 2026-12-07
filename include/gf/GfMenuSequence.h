@@ -7,12 +7,6 @@
 #include "classes/ui/UIObjectAcc.h"
 #include "fw/UpdateInfo.h"
 
-// Switch 2's menu sequences run on time, Switch 1's on frames: their update hands each job the frame's time step
-// (fw::UpdateInfo's m_deltaTime: GfMenuObjEvTheater::update loads [x1 + 4] into s0 before it calls the job), and a
-// wait counts seconds down from it. Every job is a member function of that signature, so the source writes Switch 2's
-// parameter list of a job through GF_MENU_SEQ_DELTA (empty on Switch 1; the #else goes with Switch 1).
-#define GF_MENU_SEQ_DELTA float deltaTime
-
 namespace gf {
 
 // 1.0.0's gf::GfMenuSequence<T, N> (its wait, wait_anim and addAnimJob are out of line there, and
@@ -34,11 +28,13 @@ public:
     // Switch 2's constructors also zero the wait count (GfMenuObjPouch2's: str wzr at m_waiting + 4)
     GfMenuSequence(T* owner) : m_owner(owner), m_waiting(false), m_animStarted(false), m_waitCount(0) {}
 
-    // a job: a member function the sequence's update calls (with the frame's time step on Switch 2)
-    typedef mm::mtl::Delegate<bool(GF_MENU_SEQ_DELTA)> Job;
+    // a job: a member function the sequence's update calls with the frame's time step, fw::UpdateInfo's m_deltaTime
+    // (GfMenuObjEvTheater::update loads [x1 + 4] into s0 before it calls the job; Switch 1's jobs took nothing and
+    // counted frames), so a wait counts seconds down from it
+    typedef mm::mtl::Delegate<bool(float)> Job;
 
     // the names of addJob, update and clear are not the original's (they are inline in both versions)
-    void addJob(bool (T::*job)(GF_MENU_SEQ_DELTA)) {
+    void addJob(bool (T::*job)(float)) {
         Job delegate;
         delegate.set(m_owner, job);
         m_jobs.push_back(delegate);
@@ -48,7 +44,7 @@ public:
     // are GfMenuObjPopup's members, called on the sequence's object (seqGiftOut builds the delegate from the
     // owner at 0x278 with memberFuncInvoker<GfMenuObjPopup>)
     template <typename U>
-    void addJob(bool (U::*job)(GF_MENU_SEQ_DELTA)) {
+    void addJob(bool (U::*job)(float)) {
         Job delegate;
         delegate.set((U*)m_owner, job);
         m_jobs.push_back(delegate);
@@ -81,12 +77,12 @@ public:
         m_jobs.push_back(delegate);
     }
     // the job addWait queues: counts the first wait down, then drops it
-    bool wait(GF_MENU_SEQ_DELTA);
+    bool wait(float deltaTime);
     // queues an animation of a UI object: the object and the animation's name for wait_anim, and a job of the
     // sequence's own that runs it
     void addAnimJob(unsigned int handle, const char* name);
     // the job addAnimJob queues: starts the first animation, then drops it once it has stopped playing
-    bool wait_anim(GF_MENU_SEQ_DELTA);
+    bool wait_anim(float deltaTime);
 
     mm::mtl::FixedVector<Job, N> m_jobs;
     mm::mtl::FixedVector<float, N> m_waits;  // the seconds wait() counts down, first to last
@@ -123,7 +119,7 @@ bool GfMenuSequence<T, N>::wait(float deltaTime) {
 }
 
 template <typename T, int N>
-bool GfMenuSequence<T, N>::wait_anim(GF_MENU_SEQ_DELTA) {
+bool GfMenuSequence<T, N>::wait_anim(float deltaTime) {
     if (m_anims.empty()) {
         return true;
     }

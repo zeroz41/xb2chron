@@ -185,9 +185,9 @@ void GfMenuObjLvupMain::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjLvupMain::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjLvupMain::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjLvupMain::refreshLevelUpInfo() {
@@ -204,7 +204,7 @@ void GfMenuObjLvupMain::refreshLevelUpInfo() {
     }
 }
 
-bool GfMenuObjLvupMain::seqExecLevelUp(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqExecLevelUp(float deltaTime) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     unsigned int number = m_drivers->getIndex(true) + 1;
     mm::mtl::FixStr<32> name;
@@ -232,7 +232,7 @@ bool GfMenuObjLvupMain::seqExecLevelUp(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjLvupMain::seqEndLevelUp(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqEndLevelUp(float deltaTime) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     unsigned int index = m_drivers->getIndex(true);
     mm::mtl::FixStr<32> name;
@@ -315,7 +315,7 @@ void GfMenuObjLvupMain::MenuListener::reciveEvent(ui::EventData const& event, un
     }
 }
 
-bool GfMenuObjLvupMain::seqClose(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqClose(float deltaTime) {
     float time = 1.0f / GfInfo::m_fSecPerFrame * 2.0f;
     GfMenuSoundManager::fadeOutFieldBgm(2.0f);
     ui::UIObjectAcc acc(m_handle);
@@ -330,13 +330,13 @@ bool GfMenuObjLvupMain::seqClose(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjLvupMain::seqClose2(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqClose2(float deltaTime) {
     m_jingle = GfMenuObjUtil::playJingle(4);
     m_seq.addJob(&GfMenuObjLvupMain::seqClose3);
     return true;
 }
 
-bool GfMenuObjLvupMain::seqClose3(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqClose3(float deltaTime) {
     GfSound* sound = GfSound::get();
     if (sound != nullptr) {
         if (sound->isPlaying(m_jingle)) {
@@ -529,11 +529,11 @@ void GfMenuObjLvupMain::SelectListener::reciveEvent(ui::EventData const& event, 
     }
 }
 
-bool GfMenuObjLvupMain::seqANG_WaitFade(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqANG_WaitFade(float deltaTime) {
     return !GfMenuManager::isFading();
 }
 
-bool GfMenuObjLvupMain::seqANG_Notice(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjLvupMain::seqANG_Notice(float deltaTime) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     if (!m_textOpened) {
         m_textContext->reset();

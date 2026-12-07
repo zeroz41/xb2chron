@@ -88,9 +88,9 @@ void GfMenuObjBtlchOrder::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBtlchOrder::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBtlchOrder::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 // Proposed names, not the original's: the symbols leave them unnamed (lbl_7100B60738, lbl_7100B607B0). The colour

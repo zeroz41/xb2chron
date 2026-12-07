@@ -96,8 +96,8 @@ void GfMenuObjBattleTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBattleTelop::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBattleTelop::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 inline int GfMenuObjBattleTelop::MainListener::startFade(unsigned int handle, int slot, unsigned int out, int eventId) {

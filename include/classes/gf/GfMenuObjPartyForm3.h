@@ -27,9 +27,9 @@ public:
     virtual ~GfMenuObjPartyForm3();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-    bool seqAnnounceChange(GF_MENU_SEQ_DELTA);
-    bool seqWaitOpenEnd(GF_MENU_SEQ_DELTA);
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    bool seqAnnounceChange(float deltaTime);
+    bool seqWaitOpenEnd(float deltaTime);
     // the operation info's action 9 (remove/add a driver) enabled and its text by the party's driver count against
     // count, while no driver is being moved (m_moveIndex < 0)
     void refreshRemoveAddOperation(unsigned int handle, int count);

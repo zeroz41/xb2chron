@@ -202,9 +202,9 @@ void GfMenuObjDrArtsSet2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjDrArtsSet2::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjDrArtsSet2::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 namespace {
@@ -966,7 +966,7 @@ void GfMenuObjDrArtsSet2::setupWpnTypeIcon2(ui::UIObjectAcc& acc, mm::mtl::Fixed
     }
 }
 
-bool GfMenuObjDrArtsSet2::seqConfirmItem(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjDrArtsSet2::seqConfirmItem(float deltaTime) {
     if (!m_seqStep) {
         unsigned int item = m_items->getContents(m_items->getIndex(false)).m_id;
         if (item - 0x633D < 3) {
@@ -1004,13 +1004,13 @@ bool GfMenuObjDrArtsSet2::seqConfirmItem(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjDrArtsSet2::seqReturnArtsSelect(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjDrArtsSet2::seqReturnArtsSelect(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_arts");
     sendEvent(acc.m_handle, 0x101, 0);
     return true;
 }
 
-bool GfMenuObjDrArtsSet2::seqReturnWeaponSelect(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjDrArtsSet2::seqReturnWeaponSelect(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_wpn");
     sendEvent(acc.m_handle, 0x101, 0);
     return true;

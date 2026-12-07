@@ -139,9 +139,9 @@ void GfMenuObjPartyForm3::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPartyForm3::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjPartyForm3::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjPartyForm3::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -242,7 +242,7 @@ void GfMenuObjPartyForm3::refreshRemoveAddOperation(unsigned int handle, int cou
     }
 }
 
-bool GfMenuObjPartyForm3::seqAnnounceChange(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPartyForm3::seqAnnounceChange(float deltaTime) {
     if (GfMenuObjUtil::isValidExpansion(3) && m_openType == 2) {
         return true;
     }
@@ -254,7 +254,7 @@ bool GfMenuObjPartyForm3::seqAnnounceChange(GF_MENU_SEQ_DELTA) {
     return false;
 }
 
-bool GfMenuObjPartyForm3::seqWaitOpenEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPartyForm3::seqWaitOpenEnd(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_dr_select");
     GfMenuObject::enableInput(acc.m_handle);
     if (GfMenuObjUtil::isValidExpansion(3)) {

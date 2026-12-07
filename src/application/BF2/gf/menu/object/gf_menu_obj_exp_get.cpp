@@ -87,13 +87,13 @@ void GfMenuObjExpGet::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjExpGet::update(GF_MENU_UPDATE_INFO) {
+void GfMenuObjExpGet::update(const fw::UpdateInfo& info) {
     const mm::mtl::FixedQueue<OpenParam, 64>& requests = s_queue;
     for (mm::mtl::FixedQueue<OpenParam, 64>::const_iterator it = requests.begin(); it != requests.end(); ++it) {
         myOpen(*it);
     }
     s_queue.clear();
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 unsigned int GfMenuObjExpGet::myOpen(const OpenParam& param) {

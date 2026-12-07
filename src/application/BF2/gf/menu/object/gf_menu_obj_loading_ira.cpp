@@ -44,8 +44,8 @@ void GfMenuObjLoadingIra::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjLoadingIra::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjLoadingIra::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjLoadingIra::LoadingListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

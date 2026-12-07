@@ -28,7 +28,7 @@ public:
     virtual ~GfMenuObjVision();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 2.0.0's symbols name open. open: with the context started, event 0x21 with param to the attached object (without
     // isValidExpansion(1) it aborts the context as GfMenuCallContext::abort does).
     static void open(GfMenuCallContext* context, const OpenParam& param);
@@ -43,18 +43,18 @@ public:
     // seqEnFadeIn, seqArtsFadeIn and seqCharFadeIn fade LAY_en, LAY_arts and LAY_char in one after another (each
     // queues a 3-frame wait and the next); seqSuccess shows IMG_eff's start animation and queues a 9-frame wait,
     // seqSuccess2, seqAnimWait and seqEnd
-    bool seqStart(GF_MENU_SEQ_DELTA);
-    bool seqEnFadeIn(GF_MENU_SEQ_DELTA);
-    bool seqArtsFadeIn(GF_MENU_SEQ_DELTA);
-    bool seqCharFadeIn(GF_MENU_SEQ_DELTA);
-    bool seqFadeInEnd(GF_MENU_SEQ_DELTA);
-    bool seqSuccess(GF_MENU_SEQ_DELTA);
-    bool seqWait(GF_MENU_SEQ_DELTA);
-    bool seqFailed(GF_MENU_SEQ_DELTA);
-    bool seqSuccess2(GF_MENU_SEQ_DELTA);
-    bool seqAnimWait(GF_MENU_SEQ_DELTA);
-    bool seqEnd(GF_MENU_SEQ_DELTA);
-    bool seqCtrlWait(GF_MENU_SEQ_DELTA);
+    bool seqStart(float deltaTime);
+    bool seqEnFadeIn(float deltaTime);
+    bool seqArtsFadeIn(float deltaTime);
+    bool seqCharFadeIn(float deltaTime);
+    bool seqFadeInEnd(float deltaTime);
+    bool seqSuccess(float deltaTime);
+    bool seqWait(float deltaTime);
+    bool seqFailed(float deltaTime);
+    bool seqSuccess2(float deltaTime);
+    bool seqAnimWait(float deltaTime);
+    bool seqEnd(float deltaTime);
+    bool seqCtrlWait(float deltaTime);
     unsigned char pad_24[4];
     GfMenuSequence<GfMenuObjVision, 16> m_seq;
     int m_ctrl;                   // the fade-out's control slot, -1 for none (the name is not the original's)

@@ -14,12 +14,12 @@ public:
     virtual ~GfMenuObjHelpHud();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     static void enable();
     static void disable();
-    bool seqPageFadeOut(GF_MENU_SEQ_DELTA);
-    bool seqPageLoad(GF_MENU_SEQ_DELTA);
-    bool seqPageFadeIn(GF_MENU_SEQ_DELTA);
+    bool seqPageFadeOut(float deltaTime);
+    bool seqPageLoad(float deltaTime);
+    bool seqPageFadeIn(float deltaTime);
     // 1.0.0's (out of line there; 3.0.1 has no copies): IMG_help's fades
     static int ctrlFadeOut(unsigned int handle) {
         GfMenuObjUtil::CtrlParam param;

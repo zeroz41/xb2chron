@@ -49,7 +49,7 @@ public:
     virtual ~GfMenuObjShop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // starts the shop's call context (object id 0x77): its layer opens (event 0x21), category 1 joins the adapters
     static void open(GfMenuCallContext* context, const OpenParam& param);
@@ -126,19 +126,19 @@ public:
     // "TXT_store_sell_index" shows the current filter's name (BDAT 0x11D, list 0x14B's entry filter + 1)
     void setFilterIndex();
 
-    bool seqWaitLoadBlWeapon(GF_MENU_SEQ_DELTA);
-    bool seqEnd(GF_MENU_SEQ_DELTA);
-    bool seqWaitEndBlWeapon(GF_MENU_SEQ_DELTA);
-    bool seqEndDialog(GF_MENU_SEQ_DELTA);
-    bool seqWaitSleepFade(GF_MENU_SEQ_DELTA);
-    bool seqIntervalSleep(GF_MENU_SEQ_DELTA);
-    bool seqWaitFSClose(GF_MENU_SEQ_DELTA);
-    bool seqStartLevelUp(GF_MENU_SEQ_DELTA);
-    bool seqStartSleepFade(GF_MENU_SEQ_DELTA);
+    bool seqWaitLoadBlWeapon(float deltaTime);
+    bool seqEnd(float deltaTime);
+    bool seqWaitEndBlWeapon(float deltaTime);
+    bool seqEndDialog(float deltaTime);
+    bool seqWaitSleepFade(float deltaTime);
+    bool seqIntervalSleep(float deltaTime);
+    bool seqWaitFSClose(float deltaTime);
+    bool seqStartLevelUp(float deltaTime);
+    bool seqStartSleepFade(float deltaTime);
     // the orb's common window answered: on yes the orb list's selected item is made into its orb
     // (GfRecipeOrbUtil::execOrbRecipe with the recipe's items) and taken from the list
-    bool seqWaitOrbCreate(GF_MENU_SEQ_DELTA);
-    bool seqItemGet(GF_MENU_SEQ_DELTA);
+    bool seqWaitOrbCreate(float deltaTime);
+    bool seqItemGet(float deltaTime);
     // the orb recipe list's operations ("LAY_orb_rcp"): what the selected row allows, and the page arrows
     void refreshOrbRecipeOperation();
 

@@ -156,9 +156,9 @@ void GfMenuObjCharSelect::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCharSelect::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjCharSelect::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjCharSelect::setPartyData(mm::mtl::FixedArray<DriverData, 5>& drivers, GfMenuDriverList* list) {
@@ -622,7 +622,7 @@ bool GfMenuObjCharSelect::seqStreamWaitStatBlBefore() {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqConfSpecialWaitError(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqConfSpecialWaitError(float deltaTime) {
     if (GfMenuManager::isOpenCommonWindow()) {
         return false;
     }
@@ -631,17 +631,17 @@ bool GfMenuObjCharSelect::seqConfSpecialWaitError(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpHomuraToHikari(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqSpHomuraToHikari(float deltaTime) {
     GfGameUtil::changeHikariCurrent(true);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpHikariToHomura(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqSpHikariToHomura(float deltaTime) {
     GfGameUtil::changeHikariCurrent(false);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpNiaChangeBl(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqSpNiaChangeBl(float deltaTime) {
     SCOM_NIA_BLADE::create(true);
     unsigned int num = 0;
     for (unsigned int i = 0; i < 3; i++) {
@@ -670,18 +670,18 @@ bool GfMenuObjCharSelect::seqSpNiaChangeBl(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpNiaChangeDr(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqSpNiaChangeDr(float deltaTime) {
     SCOM_NIA_BLADE::create(false);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqReturn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqReturn(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
     requestEvent(acc.m_handle, 0x107, 0);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpUpdateParty(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqSpUpdateParty(float deltaTime) {
     unsigned int driver = m_driverList->getContents(m_driverList->getIndex(false)).m_driver;
     GfMenuDriverList::PartySetup setup;
     setup.m_skipUnused = false;
@@ -700,13 +700,13 @@ bool GfMenuObjCharSelect::seqSpUpdateParty(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqReturnChange(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqReturnChange(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
     requestEvent(acc.m_handle, 0x107, 1);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqConfirmItem(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjCharSelect::seqConfirmItem(float deltaTime) {
     if (!pad_6C0) {
         unsigned int item = m_itemList->getContents(m_itemList->getIndex(false)).m_id;
         if (item - 0x63C1 <= 3) {

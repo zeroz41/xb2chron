@@ -51,9 +51,9 @@ void GfMenuObjBalloon::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBalloon::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBalloon::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 int GfMenuObjBalloon::setupEvTalk(unsigned int handle, int msgId, int nameId) {

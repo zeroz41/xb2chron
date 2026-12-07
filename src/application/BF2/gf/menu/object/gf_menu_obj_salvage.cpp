@@ -149,9 +149,9 @@ void GfMenuObjSalvage::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjSalvage::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjSalvage::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjSalvage::ResultListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -170,7 +170,7 @@ void GfMenuObjSalvage::ResultListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjSalvage::seqResultAppear(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjSalvage::seqResultAppear(float deltaTime) {
     ui::UIObjectAcc rating(m_handle, "IMG_result_rating");
     if (!m_appeared) {
         ui::UIObjectAcc result(m_handle, "LAY_result");
@@ -264,7 +264,7 @@ void GfMenuObjSalvage::RecordListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjSalvage::seqResultLeave(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjSalvage::seqResultLeave(float deltaTime) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     if (!m_appeared) {
         GfMenuObjUtil::CtrlParam param;
@@ -283,13 +283,13 @@ bool GfMenuObjSalvage::seqResultLeave(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjSalvage::seqResultEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjSalvage::seqResultEnd(float deltaTime) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     GfMenuObject::termCallContext(result.m_handle);
     return true;
 }
 
-bool GfMenuObjSalvage::seqCtrlWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjSalvage::seqCtrlWait(float deltaTime) {
     if (m_ctrlSlot != -1) {
         if (GfMenuObjUtil::isBusyCtrl(m_ctrlSlot)) {
             return false;
@@ -412,7 +412,7 @@ bool GfMenuObjSalvage::seqRecordFadeout() {
     return true;
 }
 
-bool GfMenuObjSalvage::seqRecordEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjSalvage::seqRecordEnd(float deltaTime) {
     ui::UIObjectAcc record(m_handle, "LAY_record");
     mm::mtl::FixStr<32> name;
     for (int i = 1; i < 4; i++) {

@@ -136,10 +136,10 @@ void GfMenuObjBtlTime::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBtlTime::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    m_seq2.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBtlTime::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    m_seq2.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjBtlTime::open(unsigned int part, int param) {
@@ -338,7 +338,7 @@ void GfMenuObjBtlTime::TimeListener::reciveEvent(const ui::EventData& event, uns
     }
 }
 
-bool GfMenuObjBtlTime::seqNewRecordFadeIn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqNewRecordFadeIn(float deltaTime) {
     ui::UIObjectAcc record(m_handle, "LAY_time_new_record");
     record.setDisp(true);
     {
@@ -498,7 +498,7 @@ void GfMenuObjBtlTime::EtherListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjBtlTime::seqGetBoxStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqGetBoxStart(float deltaTime) {
     {
         ui::UIObjectAcc get(m_handle, "TXT_ether_box_get");
         if (get.m_object != nullptr) {
@@ -576,12 +576,12 @@ void GfMenuObjBtlTime::ScoreListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjBtlTime::seqNewRecordSE(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqNewRecordSE(float deltaTime) {
     GfMenuObjUtil::playSE(0x22);
     return true;
 }
 
-bool GfMenuObjBtlTime::seqNewRecordWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqNewRecordWait(float deltaTime) {
     ui::UIObjectAcc eff(m_handle, "IMG_time_new_record_eff");
     if (eff.isPlayingAnimation()) {
         return false;
@@ -590,7 +590,7 @@ bool GfMenuObjBtlTime::seqNewRecordWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlTime::seqNewRecordFadeOut(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqNewRecordFadeOut(float deltaTime) {
     ui::UIObjectAcc record(m_handle, "LAY_time_new_record");
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;
@@ -603,7 +603,7 @@ bool GfMenuObjBtlTime::seqNewRecordFadeOut(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlTime::seqNewRecordFadeWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqNewRecordFadeWait(float deltaTime) {
     ui::UIObjectAcc text(m_handle, "TXT_time_new_record");
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(text.m_handle))) {
         return false;
@@ -612,7 +612,7 @@ bool GfMenuObjBtlTime::seqNewRecordFadeWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlTime::seqNewRecordEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqNewRecordEnd(float deltaTime) {
     ui::UIObjectAcc record(m_handle, "LAY_time_new_record");
     record.setDisp(false);
     ui::EventData event;
@@ -621,7 +621,7 @@ bool GfMenuObjBtlTime::seqNewRecordEnd(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlTime::seqGetBoxWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqGetBoxWait(float deltaTime) {
     ui::UIObjectAcc get(m_handle, "TXT_ether_box_get");
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(get.m_handle))) {
         return false;
@@ -631,7 +631,7 @@ bool GfMenuObjBtlTime::seqGetBoxWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlTime::seqGetBoxEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlTime::seqGetBoxEnd(float deltaTime) {
     ui::UIObjectAcc get(m_handle, "TXT_ether_box_get");
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;

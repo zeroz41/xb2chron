@@ -35,16 +35,16 @@ public:
     virtual ~GfMenuObjSaveLoad2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // the three party drivers' names and levels, the clock, progress, play time and area texts on "LAY_main"
     void setupSave(ui::UIObjectAcc& acc, mm::mtl::IntrusivePtr<GfMenuReferenceNumber>* numbers);
     void refreshSave(ui::UIObjectAcc& acc, unsigned int);
     // the save sequence's jobs: request the save (slot 22) and wait for it, then refresh and either reopen the
     // input or close the menu
-    bool seqSave(GF_MENU_SEQ_DELTA);
-    bool seqSaveWait(GF_MENU_SEQ_DELTA);
-    bool seqSaveWaitToClose(GF_MENU_SEQ_DELTA);
+    bool seqSave(float deltaTime);
+    bool seqSaveWait(float deltaTime);
+    bool seqSaveWaitToClose(float deltaTime);
 
     // 1.0.0's setFadeIn/setFadeOut (0x71004C9858, 0x71004C9BC0) and sendEvent (0x71004C9964), out of line there;
     // 3.0.1 inlines them: the common fade of that type (0 the preset, 1 from the left, 2 from the right), heard by

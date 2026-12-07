@@ -59,14 +59,14 @@ void GfMenuObjTargetCursor::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTargetCursor::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjTargetCursor::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
     ui::UIObjectAcc acc(m_cursor);
     if (acc.m_object == nullptr) {
         return;
     }
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    m_lockSeq.update(GF_MENU_UPDATE_ARG);
+    m_seq.update(info);
+    m_lockSeq.update(info);
     if (acc.isTerm()) {
         return;
     }
@@ -218,7 +218,7 @@ void GfMenuObjTargetCursor::MainListener::reciveEvent(const ui::EventData& event
 }
 
 
-bool GfMenuObjTargetCursor::seqEnCursorOpen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqEnCursorOpen(float deltaTime) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc arrow(m_handle, "IMG_en_cursor_arrow");
     if (!m_stepStarted) {
@@ -241,7 +241,7 @@ bool GfMenuObjTargetCursor::seqEnCursorOpen(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorLock(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqEnCursorLock(float deltaTime) {
     ui::UIObjectAcc sub(m_handle, "IMG_en_cursor_sub");
     if (!m_stepStarted) {
         sub.startAnimation("lock", false);
@@ -257,7 +257,7 @@ bool GfMenuObjTargetCursor::seqEnCursorLock(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqCursorClose(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqCursorClose(float deltaTime) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     ui::UIObjectAcc sub(m_handle, "IMG_en_cursor_sub");
@@ -289,7 +289,7 @@ bool GfMenuObjTargetCursor::seqCursorClose(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorOutScreen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqEnCursorOutScreen(float deltaTime) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     if (!m_stepStarted) {
@@ -306,7 +306,7 @@ bool GfMenuObjTargetCursor::seqEnCursorOutScreen(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorInScreen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqEnCursorInScreen(float deltaTime) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     if (!m_stepStarted) {
@@ -323,7 +323,7 @@ bool GfMenuObjTargetCursor::seqEnCursorInScreen(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorInTarget(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqEnCursorInTarget(float deltaTime) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     if (!m_stepStarted) {
         startCursorAnimation("fadein");
@@ -338,7 +338,7 @@ bool GfMenuObjTargetCursor::seqEnCursorInTarget(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorInBattle(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjTargetCursor::seqEnCursorInBattle(float deltaTime) {
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     if (!m_stepStarted) {
         startCursorAnimation("fadein");

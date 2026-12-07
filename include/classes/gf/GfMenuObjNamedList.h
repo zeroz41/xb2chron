@@ -20,7 +20,7 @@ public:
     virtual ~GfMenuObjNamedList();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 2.0.0's symbols name it. What it does: clears m_list, then adds each row of the named enemy table (0x2A, 0x2B
     // when GfGameManager::isGameTypeIra) whose enemy has a resource, is named, has the difficulty's record flag
     // (GfGameUtil::isDefeatNamed), no blade and lies in the selected zone (all for zone 0); the entry's second id is the zone (8

@@ -178,12 +178,12 @@ void GfMenuObjBlKizunaRing::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBlKizunaRing::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBlKizunaRing::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
     if (m_voiceRequest != -1 && !GfReqSmallCom::get()->isValid(reinterpret_cast<GF_SCOM_HANDLE*>(m_voiceRequest))) {
         m_voiceRequest = -1;
     }
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 bool GfMenuObjBlKizunaRing::seqWaitVoice() {
@@ -270,7 +270,7 @@ bool GfMenuObjBlKizunaRing::seqEnd() {
     return true;
 }
 
-bool GfMenuObjBlKizunaRing::seqWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBlKizunaRing::seqWait(float deltaTime) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc base(acc.searchChild("LAY_kizunaring_base"));
     GfMenuObject::enableInput(base.m_handle);
@@ -439,7 +439,7 @@ unsigned int GfMenuObjBlKizunaRing::getAchievementList(mm::mtl::FixedVector<Achi
     return list.size();
 }
 
-bool GfMenuObjBlKizunaRing::seqAchieve(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBlKizunaRing::seqAchieve(float deltaTime) {
     ui::UIObjectAcc root(m_handle);
     mm::mtl::FixStr<32> name;
     unsigned int blade = GfMenuReference::getReferenceBladeID(0);

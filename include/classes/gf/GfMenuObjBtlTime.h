@@ -17,7 +17,7 @@ public:
     virtual ~GfMenuObjBtlTime();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // 2.0.0's symbols name them. Static members: their code is in this unit among the class's functions and takes no
     // instance; they reach the object through attached object 0x87. reset sends event 0x103 to LAY_time, and to
@@ -51,15 +51,15 @@ public:
     // LAY_time_new_record, sends LAY_time event 0x102). LAY_ether's box (m_seq2): seqGetBoxStart fades
     // TXT_ether_box_get in, seqGetBoxWait waits for that control, then 60 frames, then seqGetBoxEnd fades it out
     // (fade_out_r). All return true once done.
-    bool seqNewRecordFadeIn(GF_MENU_SEQ_DELTA);
-    bool seqGetBoxStart(GF_MENU_SEQ_DELTA);
-    bool seqNewRecordSE(GF_MENU_SEQ_DELTA);
-    bool seqNewRecordWait(GF_MENU_SEQ_DELTA);
-    bool seqNewRecordFadeOut(GF_MENU_SEQ_DELTA);
-    bool seqNewRecordFadeWait(GF_MENU_SEQ_DELTA);
-    bool seqNewRecordEnd(GF_MENU_SEQ_DELTA);
-    bool seqGetBoxWait(GF_MENU_SEQ_DELTA);
-    bool seqGetBoxEnd(GF_MENU_SEQ_DELTA);
+    bool seqNewRecordFadeIn(float deltaTime);
+    bool seqGetBoxStart(float deltaTime);
+    bool seqNewRecordSE(float deltaTime);
+    bool seqNewRecordWait(float deltaTime);
+    bool seqNewRecordFadeOut(float deltaTime);
+    bool seqNewRecordFadeWait(float deltaTime);
+    bool seqNewRecordEnd(float deltaTime);
+    bool seqGetBoxWait(float deltaTime);
+    bool seqGetBoxEnd(float deltaTime);
 
     unsigned char pad_24[4];
     GfMenuSequence<GfMenuObjBtlTime, 8> m_seq;   // LAY_time's jobs (the name is not the original's)

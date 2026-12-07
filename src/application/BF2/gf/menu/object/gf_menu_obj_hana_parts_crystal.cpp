@@ -141,8 +141,8 @@ void GfMenuObjHanaPartsCrystal::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjHanaPartsCrystal::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjHanaPartsCrystal::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjHanaPartsCrystal::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {

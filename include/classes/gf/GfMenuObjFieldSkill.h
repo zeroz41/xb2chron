@@ -27,9 +27,9 @@ public:
     virtual ~GfMenuObjFieldSkill();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // its sequence step while a voice plays: done (the call context ends) once update has let the voice go
-    bool seqWaitVoice(GF_MENU_SEQ_DELTA);
+    bool seqWaitVoice(float deltaTime);
 
     // what openResult shows (GfMenuFieldSkill::StateDispResult fills it from its StartParam; the names are not the
     // original's)

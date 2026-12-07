@@ -158,11 +158,11 @@ void GfMenuObjWorldMap::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjWorldMap::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
+void GfMenuObjWorldMap::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
     GfMenuLocation::updateLocator();
     mm::mtl::PtrSingleton<GfFieldGimmick>::sys()->m_locatorAtlas.update(0.0f);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 bool GfMenuObjWorldMap::isEnterMap(unsigned int mapId) {
@@ -198,7 +198,7 @@ void GfMenuObjWorldMap::refreshIconFilter() {
     }
 }
 
-bool GfMenuObjWorldMap::seqTexDelete(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjWorldMap::seqTexDelete(float deltaTime) {
     ui::UIObjectAcc main(ui::UIObjectAcc(m_handle).searchChild("LAY_main"));
     if (m_floorLoaded) {
         [&] {
@@ -235,11 +235,11 @@ bool GfMenuObjWorldMap::seqTexDelete(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjWorldMap::seqTexDeleteWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjWorldMap::seqTexDeleteWait(float deltaTime) {
     return true;
 }
 
-bool GfMenuObjWorldMap::seqTexLoadWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjWorldMap::seqTexLoadWait(float deltaTime) {
     ui::UIObjectAcc main(ui::UIObjectAcc(m_handle).searchChild("LAY_main"));
     ui::UIObjectAcc floor(main.searchChild("LAY_floor"));
     return !floor.isStreaming();
@@ -824,7 +824,7 @@ unsigned int GfMenuObjWorldMap::getFloor() {
     return static_cast<unsigned short>(Bdat::getVal(m_gmkBdat, "menuMapImage", pointId));
 }
 
-bool GfMenuObjWorldMap::seqTexLoad(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjWorldMap::seqTexLoad(float deltaTime) {
     ui::UIObjectAcc main(ui::UIObjectAcc(m_handle).searchChild("LAY_main"));
     GfDataMap::getMapResourceNameByMapID(GfMenuReference::getReferenceWorldMapID());
     unsigned int floor = getFloor();
@@ -845,7 +845,7 @@ bool GfMenuObjWorldMap::seqTexLoad(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjWorldMap::seqGimik(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjWorldMap::seqGimik(float deltaTime) {
     ui::UIObjectAcc main(ui::UIObjectAcc(m_handle).searchChild("LAY_main"));
     GfGmkLocatorAtlas& atlas = mm::mtl::PtrSingleton<GfFieldGimmick>::sys()->m_locatorAtlas;
     if (atlas.m_info.m_mapId < 1 || atlas.m_seq) {
@@ -883,7 +883,7 @@ bool GfMenuObjWorldMap::seqGimik(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjWorldMap::seqNext(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjWorldMap::seqNext(float deltaTime) {
     ui::UIObjectAcc main(ui::UIObjectAcc(m_handle).searchChild("LAY_main"));
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 1;

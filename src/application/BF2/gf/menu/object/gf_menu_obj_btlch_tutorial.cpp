@@ -124,10 +124,10 @@ void GfMenuObjBtlchTutorial::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBtlchTutorial::update(GF_MENU_UPDATE_INFO) {
-    m_mainSeq.update(GF_MENU_UPDATE_ARG);
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBtlchTutorial::update(const fw::UpdateInfo& info) {
+    m_mainSeq.update(info);
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjBtlchTutorial::refreshList() {
@@ -444,14 +444,14 @@ void GfMenuObjBtlchTutorial::TutorialListener::reciveEvent(const ui::EventData& 
     }
 }
 
-bool GfMenuObjBtlchTutorial::seqStartTelop(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlchTutorial::seqStartTelop(float deltaTime) {
     m_context->reset();
     GfMenuObjBtlchTelop::open(m_context, m_telopParam);
     m_mainSeq.addJob(&GfMenuObjBtlchTutorial::seqWaitTelop);
     return true;
 }
 
-bool GfMenuObjBtlchTutorial::seqWaitTelop(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlchTutorial::seqWaitTelop(float deltaTime) {
     if (!m_context->isTerm()) {
         return false;
     }
@@ -460,7 +460,7 @@ bool GfMenuObjBtlchTutorial::seqWaitTelop(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlchTutorial::seqWaitLoading(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBtlchTutorial::seqWaitLoading(float deltaTime) {
     return !ui::UIManager::get()->isLoading();
 }
 

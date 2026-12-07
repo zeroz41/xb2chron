@@ -71,8 +71,8 @@ void GfMenuObjEnvironmentInfo::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEnvironmentInfo::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjEnvironmentInfo::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjEnvironmentInfo::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

@@ -141,8 +141,8 @@ void GfMenuObjDrEquip2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjDrEquip2::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjDrEquip2::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 namespace {

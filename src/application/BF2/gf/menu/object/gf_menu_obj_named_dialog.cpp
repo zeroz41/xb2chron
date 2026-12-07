@@ -82,8 +82,8 @@ void GfMenuObjNamedDialog::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjNamedDialog::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjNamedDialog::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B638D0). The animation of each

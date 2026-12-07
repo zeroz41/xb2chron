@@ -21,7 +21,7 @@ public:
     virtual ~GfMenuObjLocationTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     static void open(const OpenParam& param);  // through GfMenuOrderMgr's channel 2
     static void close();
     static void cancel();

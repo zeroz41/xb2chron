@@ -14,7 +14,7 @@ public:
     virtual ~GfMenuObjSort();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // shows the list's page: each LAY_list_item@NN with its sort id's label, the selected one's TXT_list_name
     // faded out and TXT_list_select in
     void refreshItem();

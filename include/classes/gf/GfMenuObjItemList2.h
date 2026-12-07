@@ -23,7 +23,7 @@ public:
     virtual ~GfMenuObjItemList2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // 1.0.0's helpers (0x710047BE34, 0x710047BEC0, 0x710047BEFC, 0x710047BE70; out of line there), inlined into
     // their callers in 3.0.1: the common fades with their control events hooked (setFadeOutSub: unhooked), and an event

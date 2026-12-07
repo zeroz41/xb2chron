@@ -26,7 +26,7 @@ public:
     virtual ~GfMenuObjMainMenu2BG();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // moves the backgrounds; event 3 (the move's end) hands handle the result 1 (the context is not used)
     static void move(GfMenuCallContext* context, unsigned int handle, const OpenMainMenuBg& param);
     static int s_ThemaIndex;  // the backgrounds' image (time of day: 1 day, 2 evening, 3 night)

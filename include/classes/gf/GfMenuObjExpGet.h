@@ -32,7 +32,7 @@ public:
     virtual ~GfMenuObjExpGet();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // a screen of that param on a LAY_main_root copy, its object queued (1.0.0 symbol; the same code at the same size
     // in 3.0.1; 2.0.0's symbols name it myOpen): the copy's handle, or 0 when none opens (a level up only tells
     // GfMenuObjPartyStatus2)

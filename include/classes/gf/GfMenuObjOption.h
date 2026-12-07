@@ -45,11 +45,11 @@ public:
     virtual ~GfMenuObjOption();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     void dispItemBase(unsigned int category, unsigned int index, bool disp);
     void updateInfo(unsigned int index);
-    bool seqSave(GF_MENU_SEQ_DELTA);
-    bool seqSaveWait(GF_MENU_SEQ_DELTA);
+    bool seqSave(float deltaTime);
+    bool seqSaveWait(float deltaTime);
 
     // the field names are not the original's
     unsigned char pad_24[0x4];

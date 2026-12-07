@@ -136,10 +136,10 @@ void GfMenuObjBladeSet2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeSet2::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    m_subSeq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBladeSet2::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    m_subSeq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjBladeSet2::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {

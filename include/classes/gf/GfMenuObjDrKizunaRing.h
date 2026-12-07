@@ -29,7 +29,7 @@ public:
     virtual ~GfMenuObjDrKizunaRing();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 1.0.0's helpers (out of line there), inlined into their callers in 3.0.1
     // the driver's SP number (1.0.0 made the adapter by hand; 3.0.1's code calls createFromReferenceDriver)
     static void setupMain(ui::UIObjectAcc& acc) {
@@ -89,14 +89,14 @@ public:
         name.format("TXT_dr_spnummax_S20_L1H2@%02d", 1);
         GfMenuSkillAdapter::createFromReferenceDriver(acc.searchChild(name.m_str), 9, 0, 0, 1, 2, false);
     }
-    bool seqWait(GF_MENU_SEQ_DELTA);
-    bool seqSkillAnime(GF_MENU_SEQ_DELTA);
-    bool seqUnlockAnime(GF_MENU_SEQ_DELTA);
-    bool seqCircleAnime(GF_MENU_SEQ_DELTA);
-    bool seqOpenAnime(GF_MENU_SEQ_DELTA);
-    bool seqExecSkill(GF_MENU_SEQ_DELTA);
-    bool seqComplete(GF_MENU_SEQ_DELTA);
-    bool seqEndAnime(GF_MENU_SEQ_DELTA);
+    bool seqWait(float deltaTime);
+    bool seqSkillAnime(float deltaTime);
+    bool seqUnlockAnime(float deltaTime);
+    bool seqCircleAnime(float deltaTime);
+    bool seqOpenAnime(float deltaTime);
+    bool seqExecSkill(float deltaTime);
+    bool seqComplete(float deltaTime);
+    bool seqEndAnime(float deltaTime);
 
     // the names below are not the original's
     ui::UISelectObjList* m_ringList;     // initialize's

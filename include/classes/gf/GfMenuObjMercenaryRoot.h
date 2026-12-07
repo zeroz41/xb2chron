@@ -14,8 +14,8 @@ public:
     static void openBg(int image);
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-    bool seqWaitBGStream(GF_MENU_SEQ_DELTA);
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    bool seqWaitBGStream(float deltaTime);
     // the image IMG_bg shows: -1 until openBg's first, which fades it in, then each one fades in over it on
     // IMG_bg_front (the name is not the original's)
     int m_bgImage;

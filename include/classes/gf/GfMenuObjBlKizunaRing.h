@@ -54,7 +54,7 @@ public:
     virtual ~GfMenuObjBlKizunaRing();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     static bool attach(GfMenuCallContext* context);  // opens the ring on that call context (false: it did not)
     // registers the full-screen layer's parameter (mode 1, the mercenary value) and changes to the ring's layer
     static void openForMercenary(unsigned int handle, unsigned int value, unsigned short group);
@@ -70,8 +70,8 @@ public:
     bool seqWaitVoice();
     bool seqComplete();
     bool seqEnd();
-    bool seqAchieve(GF_MENU_SEQ_DELTA);
-    bool seqWait(GF_MENU_SEQ_DELTA);
+    bool seqAchieve(float deltaTime);
+    bool seqWait(float deltaTime);
 
     // the names below are not the original's
     ui::UISelectObjList* m_ringList;           // initialize's

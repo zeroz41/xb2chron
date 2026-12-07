@@ -15,7 +15,7 @@ public:
     virtual ~GfMenuObjOtherCursor();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     static void disp(bool disp);  // shows or hides the cursor (external call 0x13)
     // the cursor (LAY_main), which initialize gives its listener and position adapter (the names of the fields
     // are not the original's)

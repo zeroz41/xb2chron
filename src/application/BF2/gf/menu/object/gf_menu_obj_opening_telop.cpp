@@ -180,7 +180,7 @@ void GfMenuObjOpeningTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjOpeningTelop::update(GF_MENU_UPDATE_INFO) {
+void GfMenuObjOpeningTelop::update(const fw::UpdateInfo& info) {
     for (unsigned int i = 0; i < m_streaming->getSize(); i++) {
         ui::UIObjectAcc image(m_streaming->getObject(i));
         if (!image.isStreaming()) {
@@ -188,7 +188,7 @@ void GfMenuObjOpeningTelop::update(GF_MENU_UPDATE_INFO) {
             m_streaming->delObject(image.m_handle);
         }
     }
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjOpeningTelop::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

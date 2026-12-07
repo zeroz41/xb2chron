@@ -18,7 +18,7 @@ public:
     virtual ~GfMenuObjSalvage();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // what openResult shows (the name of the field is not the original's: StateSalvageResultUi gives 1 to 3 by the
     // raffle's rank)
     struct ResultParam {
@@ -39,15 +39,15 @@ public:
     // m_newRecords). The code reaches it through the GOT: not file-local. 2.0.0's symbols name it.
     static bool s_BtlchNewRecord;
 
-    bool seqResultAppear(GF_MENU_SEQ_DELTA);
-    bool seqResultLeave(GF_MENU_SEQ_DELTA);
-    bool seqResultEnd(GF_MENU_SEQ_DELTA);
+    bool seqResultAppear(float deltaTime);
+    bool seqResultLeave(float deltaTime);
+    bool seqResultEnd(float deltaTime);
     // 2.0.0's symbols name them. What they do: seqRecordInfoOpen lays out LAY_record from
     // GfGameManager::getBattleArenaMenuInfo()'s record and queues the jobs below; seqCtrlWait waits for the control
     // m_ctrlSlot; seqNewRecordSE plays "dlc_se_btl_chbtl004"; seqRecordStartConfirm enables LAY_record's input and
     // opens the operation guide; seqRecordWaitConfirm waits for m_inputClosed.
-    bool seqRecordInfoOpen(GF_MENU_SEQ_DELTA);
-    bool seqCtrlWait(GF_MENU_SEQ_DELTA);
+    bool seqRecordInfoOpen(float deltaTime);
+    bool seqCtrlWait(float deltaTime);
     bool seqNewRecordFadeIn();
     bool seqNewRecordSE();
     bool seqNewRecordWait();
@@ -55,7 +55,7 @@ public:
     bool seqRecordWaitConfirm();
     bool seqRecordBoxOpen();
     bool seqRecordFadeout();
-    bool seqRecordEnd(GF_MENU_SEQ_DELTA);
+    bool seqRecordEnd(float deltaTime);
 
     ResultParam m_param;  // 0x24: the open event's parameters (the name is not the original's)
     GfMenuSequence<GfMenuObjSalvage, 12> m_seq;  // 0x28

@@ -46,7 +46,7 @@ public:
     virtual ~GfMenuObjBladeChange();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // 2.0.0's symbols name it. Whether "LAY_dr_solo" is open: openDrSolo sets it, closeDrSolo clears it,
     // refreshBattleMode reads it (through the GOT: not file-static)

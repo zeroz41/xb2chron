@@ -38,9 +38,9 @@ void GfMenuObjZoneTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjZoneTelop::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjZoneTelop::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjZoneTelop::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -84,7 +84,7 @@ void GfMenuObjZoneTelop::MainListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjZoneTelop::seqFadeIn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjZoneTelop::seqFadeIn(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     if (!m_fadeStarted) {
         GfMenuObjUtil::CtrlParam param;
@@ -101,7 +101,7 @@ bool GfMenuObjZoneTelop::seqFadeIn(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjZoneTelop::seqFadeOut(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjZoneTelop::seqFadeOut(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     if (!m_fadeStarted) {
         GfMenuObjUtil::CtrlParam param;

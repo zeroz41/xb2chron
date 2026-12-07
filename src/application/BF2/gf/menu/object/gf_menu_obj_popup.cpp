@@ -102,10 +102,10 @@ void GfMenuObjPopup::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPopup::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    m_giftSeq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjPopup::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    m_giftSeq.update(info);
+    GfMenuObject::update(info);
 }
 
 // 1.0.0's sendOpen (out of line there, inlined in 3.0.1): the open event (0x21) carrying a queued request
@@ -283,7 +283,7 @@ bool GfMenuObjPopup::removeBlade(unsigned int value) {
     return false;
 }
 
-bool GfMenuObjPopup::seqGiftEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjPopup::seqGiftEnd(float deltaTime) {
     m_giftWait = false;
     return true;
 }

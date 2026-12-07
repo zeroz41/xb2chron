@@ -23,22 +23,22 @@ public:
     virtual ~GfMenuObjLvupMain();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // the drivers' level-up marks, per row of m_driverObjs (1.0.0's name)
     void refreshLevelUpInfo();
     // m_seq's jobs (1.0.0's names)
-    bool seqExecLevelUp(GF_MENU_SEQ_DELTA);
-    bool seqEndLevelUp(GF_MENU_SEQ_DELTA);
-    bool seqClose(GF_MENU_SEQ_DELTA);
-    bool seqClose2(GF_MENU_SEQ_DELTA);
-    bool seqClose3(GF_MENU_SEQ_DELTA);
+    bool seqExecLevelUp(float deltaTime);
+    bool seqEndLevelUp(float deltaTime);
+    bool seqClose(float deltaTime);
+    bool seqClose2(float deltaTime);
+    bool seqClose3(float deltaTime);
     // 2.0.0's symbols name it. What it does: waits (false) while GfMenuManager::isFading, then true.
-    bool seqANG_WaitFade(GF_MENU_SEQ_DELTA);
+    bool seqANG_WaitFade(float deltaTime);
     // 2.0.0's symbols name it. What it does: once (m_textOpened), resets m_textContext and opens GfMenuObjCommonText
     // text 0x132 (with GfMenuObjUtil::isValidExpansion(3)) or 0x103 on it; false while that context is active, then
     // sends the open event to "LAY_lv_driverset" of "LAY_main" and returns true.
-    bool seqANG_Notice(GF_MENU_SEQ_DELTA);
+    bool seqANG_Notice(float deltaTime);
 
     ui::UISelectObjList* m_modeList;  // 0x28: "LAY_mode_sltag@%02d" of "LAY_mode_menu"
     GfMenuDriverList* m_drivers;  // 0x30: the party's drivers (setupFromParty, type 0)

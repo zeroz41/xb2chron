@@ -98,7 +98,7 @@ public:
     virtual ~GfMenuObjBalloon();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // ends the balloon a call context shows (GfAutoTalk's disposeMenuObj passes its context and true)
     static void close(GfMenuCallContext* context, bool);
     static void nextEvent(GfMenuCallContext* context, const NextParam& param);

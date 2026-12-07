@@ -18,7 +18,7 @@ public:
     virtual ~GfMenuObjComboRouteSimple();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 2.0.0's symbols name it. What it does: unless the object is missing or terminating, requests the open event
     // (0x21) on it through the ui::UIManager; GfMenuObjComboRoute::open calls it.
     static void open();

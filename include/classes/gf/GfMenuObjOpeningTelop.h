@@ -14,7 +14,7 @@ public:
     virtual ~GfMenuObjOpeningTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // event 0x21 (show the next image of the position) and 0x22 (fade the position out) to the object attached under
     // 0x82: center 0, left 1, right 2
     static void openCenter(unsigned int image);

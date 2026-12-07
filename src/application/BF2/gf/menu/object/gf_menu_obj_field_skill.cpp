@@ -97,8 +97,8 @@ void GfMenuObjFieldIcon::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjFieldIcon::update(GF_MENU_UPDATE_INFO) {
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjFieldIcon::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
 }
 
 namespace {
@@ -263,7 +263,7 @@ void GfMenuObjFieldSkill::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjFieldSkill::update(GF_MENU_UPDATE_INFO) {
+void GfMenuObjFieldSkill::update(const fw::UpdateInfo& info) {
     if (m_voice != nullptr) {
         if (GfMenuObjUtil::isValidExpansion(3) && GfMenuObjUtil::isVoiceSkip()) {
             GfGameVoice::playStop(m_voice);
@@ -274,8 +274,8 @@ void GfMenuObjFieldSkill::update(GF_MENU_UPDATE_INFO) {
             m_voice = nullptr;
         }
     }
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjFieldSkill::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -317,7 +317,7 @@ void GfMenuObjFieldSkill::MainListener::reciveEvent(const ui::EventData& event, 
     }
 }
 
-bool GfMenuObjFieldSkill::seqWaitVoice(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjFieldSkill::seqWaitVoice(float deltaTime) {
     if (m_voice != nullptr) {
         return false;
     }

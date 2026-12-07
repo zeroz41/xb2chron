@@ -25,7 +25,7 @@ public:
     virtual ~GfMenuObjCompass();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // the open (0x21) and close (0x22) events for the compass attached under 0x42
     static void open();
     static void close();

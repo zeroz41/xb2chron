@@ -64,7 +64,7 @@ void GfMenuObjHelpHud::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjHelpHud::update(GF_MENU_UPDATE_INFO) {
+void GfMenuObjHelpHud::update(const fw::UpdateInfo& info) {
     if (m_page != 0) {
         if (GfMenuManager::isOpenFullScreen()) {
             ui::UIObjectAcc image(m_handle, "IMG_help");
@@ -78,11 +78,11 @@ void GfMenuObjHelpHud::update(GF_MENU_UPDATE_INFO) {
             m_seq.addJob(&GfMenuObjHelpHud::seqPageLoad);
         }
     }
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
-bool GfMenuObjHelpHud::seqPageFadeOut(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjHelpHud::seqPageFadeOut(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "IMG_help");
     if (!m_jobStarted) {
         ctrlFadeOut(image.m_handle);
@@ -97,7 +97,7 @@ bool GfMenuObjHelpHud::seqPageFadeOut(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjHelpHud::seqPageLoad(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjHelpHud::seqPageLoad(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "IMG_help");
     if (!m_jobStarted) {
         if (m_page == 0) {
@@ -191,7 +191,7 @@ void GfMenuObjHelpHud::MainListener::reciveEvent(const ui::EventData& event, uns
     UIObjectListener::reciveEvent(event, handle);
 }
 
-bool GfMenuObjHelpHud::seqPageFadeIn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjHelpHud::seqPageFadeIn(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "IMG_help");
     if (!m_jobStarted) {
         ctrlFadeIn(image.m_handle);

@@ -25,18 +25,18 @@ public:
     virtual ~GfMenuObjCampMenu();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     // the sequence's jobs (2.0.0's symbols name them)
     bool seqConfirmSleep();  // opens common window 0x11F; on result 0 closes LAY_menu and opens LAY_sleep, else LAY_menu event 0x100
     bool seqConfirmExit();  // opens common window 0x11E, then sends LAY_menu event 0x100 (1 when its result is 0)
-    bool seqWaitSleepFade(GF_MENU_SEQ_DELTA);  // starts fade 2 (30 frames, black), then waits for it
-    bool seqWaitShop(GF_MENU_SEQ_DELTA);  // once m_context is terminated, closes LAY_main's LAY_shop
-    bool seqCloseSpecialFadeOut(GF_MENU_SEQ_DELTA);  // starts fade 1 (15 frames, black)
-    bool seqCloseSpecialFadeWait(GF_MENU_SEQ_DELTA);  // waits while GfMenuManager::isFading
-    bool seqAutoSave(GF_MENU_SEQ_DELTA);  // GfFieldTime setTime(7, 0), then GfGameManager::reqestEventAutoSave
-    bool seqAutoSaveWait(GF_MENU_SEQ_DELTA);  // done at once
-    bool seqCloseSpecial(GF_MENU_SEQ_DELTA);  // terminates m_fsLayer's UI layer
+    bool seqWaitSleepFade(float deltaTime);  // starts fade 2 (30 frames, black), then waits for it
+    bool seqWaitShop(float deltaTime);  // once m_context is terminated, closes LAY_main's LAY_shop
+    bool seqCloseSpecialFadeOut(float deltaTime);  // starts fade 1 (15 frames, black)
+    bool seqCloseSpecialFadeWait(float deltaTime);  // waits while GfMenuManager::isFading
+    bool seqAutoSave(float deltaTime);  // GfFieldTime setTime(7, 0), then GfGameManager::reqestEventAutoSave
+    bool seqAutoSaveWait(float deltaTime);  // done at once
+    bool seqCloseSpecial(float deltaTime);  // terminates m_fsLayer's UI layer
     // what getDriverShopInfo answers (2.0.0's symbols name the type; the field names follow the BDAT columns it
     // reads, they are not the original's)
     struct ShopInfo {
@@ -75,11 +75,11 @@ public:
     void refreshNotice();  // shows LAY_menu's entries by the game flags
     bool seqClose();  // queues fade 1, its wait, (with GfGameUtilDiff::isEnableAutoSave) the time jobs and seqCloseSpecial
     void refreshCraftInfo();  // the cursor's driver: its shop becomes the reference shop, its summary TXT_craft_info
-    bool seqStartLevelUp(GF_MENU_SEQ_DELTA);  // opens full screen 5 and queues its jobs
+    bool seqStartLevelUp(float deltaTime);  // opens full screen 5 and queues its jobs
     unsigned int refreshShopInfo();  // the cursor's driver: LAY_shop's header texts and reference; returns its shop
     void refreshChrChange(int index);  // shows the driver list 1 entry at index (-1: none)
-    bool seqWaitFSClose(GF_MENU_SEQ_DELTA);  // waits while a full-screen menu is open
-    bool seqEndSleep(GF_MENU_SEQ_DELTA);  // the same code as seqCloseSpecial
+    bool seqWaitFSClose(float deltaTime);  // waits while a full-screen menu is open
+    bool seqEndSleep(float deltaTime);  // the same code as seqCloseSpecial
 
     unsigned char pad_24[4];
     GfMenuSequence<GfMenuObjCampMenu, 8> m_seq;  // 0x28 (the name is not the original's)

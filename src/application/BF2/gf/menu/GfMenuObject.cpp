@@ -47,7 +47,7 @@ void GfMenuObject::finalize() {
     m_stateFlags |= 2;
 }
 
-void GfMenuObject::update(GF_MENU_UPDATE_INFO) {}
+void GfMenuObject::update(const fw::UpdateInfo& info) {}
 
 void GfMenuObject::reloadParam() {}
 

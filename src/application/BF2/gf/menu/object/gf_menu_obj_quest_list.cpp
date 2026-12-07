@@ -433,9 +433,9 @@ void GfMenuObjQuestList::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjQuestList::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjQuestList::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjQuestList::setupList(unsigned int quest) {
@@ -973,7 +973,7 @@ void GfMenuObjQuestList::DetailListener::reciveEvent(const ui::EventData& event,
     }
 }
 
-bool GfMenuObjQuestList::seqActivateStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestList::seqActivateStart(float deltaTime) {
     if (m_quest != 0) {
         m_context->reset();
         if (GfQuestManager::getCurrentQuest(QTYPE(0)).m_id == m_quest) {
@@ -1074,7 +1074,7 @@ void GfMenuObjQuestList::TaskListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjQuestList::seqActivateSelect(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestList::seqActivateSelect(float deltaTime) {
     if (m_context != nullptr) {
         if (m_context->isActive()) {
             return false;
@@ -1091,7 +1091,7 @@ bool GfMenuObjQuestList::seqActivateSelect(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestList::seqEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestList::seqEnd(float deltaTime) {
     unsigned int handle = m_closeHandle != 0 ? m_closeHandle : ui::UIObjectAcc(m_handle, "LAY_main").m_handle;
     ui::EventData event;
     event.m_type = 0x103;

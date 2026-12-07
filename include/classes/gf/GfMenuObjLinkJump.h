@@ -29,7 +29,7 @@ public:
     virtual ~GfMenuObjLinkJump();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     void setupListObject(unsigned int index);
     void changeCategory(int index);
     void listenerCategorySelect(const ui::EventData& event);

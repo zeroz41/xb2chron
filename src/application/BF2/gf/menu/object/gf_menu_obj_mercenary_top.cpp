@@ -401,9 +401,9 @@ void GfMenuObjMercenaryTop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMercenaryTop::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjMercenaryTop::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjMercenaryTop::refreshMissionList() {
@@ -858,7 +858,7 @@ void GfMenuObjMercenaryTop::MissionListener::reciveEvent(ui::EventData const& ev
     }
 }
 
-bool GfMenuObjMercenaryTop::seqUnitBreak(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjMercenaryTop::seqUnitBreak(float deltaTime) {
     if (!m_jobStarted) {
         unsigned int team =
             GfDataMercenaries::getTeamIDByMissionID(m_missionList->getContents(m_missionList->getIndex(false)).m_id);
@@ -891,7 +891,7 @@ bool GfMenuObjMercenaryTop::seqUnitBreak(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjMercenaryTop::seqCanNotOrder(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjMercenaryTop::seqCanNotOrder(float deltaTime) {
     if (!m_jobStarted) {
         GfMenuManager::openCommonWindow(0x9E);
         m_jobStarted = true;
@@ -906,7 +906,7 @@ bool GfMenuObjMercenaryTop::seqCanNotOrder(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjMercenaryTop::seqExit(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjMercenaryTop::seqExit(float deltaTime) {
     if (m_exitHandle != 0) {
         ui::EventData event;
         event.m_type = 0x100;

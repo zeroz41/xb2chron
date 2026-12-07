@@ -32,7 +32,7 @@ public:
     virtual ~GfMenuObjNpcTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 2.0.0's symbols name it. What it does: with GfMenuObjUtil::isValidExpansion(3) and a context checkCCStart
     // accepts, copies param into s_OpenParam, sends an open event to the object's sibling LAY_dummy and starts the
     // context on it. Callers: event::UIManager::openHitonowaUI, GfPlayComOpenNpcEntry::start.
@@ -45,10 +45,10 @@ public:
     static OpenParam s_OpenParam;  // 2.0.0's symbols name it (lbl_7100EAB8D0)
     static bool s_Open;  // 2.0.0's symbols name it (lbl_7100EAB928)
     // the sequences' jobs (2.0.0's symbols name them)
-    bool seqWaitStream(GF_MENU_SEQ_DELTA);  // waits while a face (IMG_char_face@NN of LAY_main) is streaming, then counts m_waitCount
-    bool seqWaitCloseFullscreen(GF_MENU_SEQ_DELTA);  // waits while a full-screen menu is open
-    bool seqEndHitonowa(GF_MENU_SEQ_DELTA);  // sends LAY_dummy a close event
-    bool seqStart(GF_MENU_SEQ_DELTA);  // sends LAY_main event 0x100 per entry of m_idList, 0.1 s apart
+    bool seqWaitStream(float deltaTime);  // waits while a face (IMG_char_face@NN of LAY_main) is streaming, then counts m_waitCount
+    bool seqWaitCloseFullscreen(float deltaTime);  // waits while a full-screen menu is open
+    bool seqEndHitonowa(float deltaTime);  // sends LAY_dummy a close event
+    bool seqStart(float deltaTime);  // sends LAY_main event 0x100 per entry of m_idList, 0.1 s apart
     unsigned char pad_24[4];
     ui::UISelectObjList* m_selectList;  // 0x28 the constructor creates them, the destructor releases them
     GfMenuIDList* m_idList;             // 0x30

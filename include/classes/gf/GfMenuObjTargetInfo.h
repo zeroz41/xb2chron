@@ -22,7 +22,7 @@ public:
     virtual ~GfMenuObjTargetInfo();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // closes the menu a context opened
     static void close(GfMenuCallContext* context);
     static void openEnemy(GfMenuCallContext* context, const OpenEnemyParam& param);

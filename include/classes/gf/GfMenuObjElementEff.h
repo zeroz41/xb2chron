@@ -17,12 +17,12 @@ public:
     virtual ~GfMenuObjElementEff();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-    bool seqInit(GF_MENU_SEQ_DELTA);
-    bool seqOpen(GF_MENU_SEQ_DELTA);
-    bool seqComboName(GF_MENU_SEQ_DELTA);
-    bool seqLoop(GF_MENU_SEQ_DELTA);
-    bool seqClose(GF_MENU_SEQ_DELTA);
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    bool seqInit(float deltaTime);
+    bool seqOpen(float deltaTime);
+    bool seqComboName(float deltaTime);
+    bool seqLoop(float deltaTime);
+    bool seqClose(float deltaTime);
     // the elemental combo's call context (attached under 0x17): start it and open the combo, close it
     static void start(GfMenuCallContext* context, const StartParam& param);
     static void cancel(GfMenuCallContext* context);

@@ -287,11 +287,11 @@ void GfMenuObjEnBook::setupFamilyMsgList() {
     }
 }
 
-bool GfMenuObjEnBook::seqWaitLoading(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjEnBook::seqWaitLoading(float deltaTime) {
     return !m_modelView->isLoading();
 }
 
-bool GfMenuObjEnBook::seqStartTop(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjEnBook::seqStartTop(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_top");
     GfMenuObject::sendOpenEvent(acc.m_handle, 0, 0.0f);
     return true;
@@ -305,12 +305,12 @@ void GfMenuObjEnBook::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEnBook::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
+void GfMenuObjEnBook::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
     if (m_modelView != nullptr) {
         m_modelView->update();
     }
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjEnBook::refreshFamilyList() {
@@ -846,7 +846,7 @@ void GfMenuObjEnBook::EnListListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjEnBook::seqDeleteEnmey(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjEnBook::seqDeleteEnmey(float deltaTime) {
     if (m_enBookList->getSize() != 0) {
         unsigned int id = m_enBookList->getContents(m_enBookList->getIndex(false)).m_id;
         unsigned int enemy = mm::mtl::PtrSingleton<GfBdatChrEnArrange>::sys()->getBTL_EnBookBaseEnemyID(id);
@@ -861,7 +861,7 @@ bool GfMenuObjEnBook::seqDeleteEnmey(GF_MENU_SEQ_DELTA) {
     return !m_modelView->isLoading();
 }
 
-bool GfMenuObjEnBook::seqCreateEnmey(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjEnBook::seqCreateEnmey(float deltaTime) {
     if (!pad_320) {
         unsigned int id = m_enBookList->getContents(m_enBookList->getIndex(false)).m_id;
         unsigned int enemy = mm::mtl::PtrSingleton<GfBdatChrEnArrange>::sys()->getBTL_EnBookBaseEnemyID(id);
@@ -882,7 +882,7 @@ bool GfMenuObjEnBook::seqCreateEnmey(GF_MENU_SEQ_DELTA) {
     return false;
 }
 
-bool GfMenuObjEnBook::seqFadeOutEnmey(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjEnBook::seqFadeOutEnmey(float deltaTime) {
     if (!pad_320) {
         if (pad_88 == 0) {
             return true;

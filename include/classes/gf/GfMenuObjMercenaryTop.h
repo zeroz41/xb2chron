@@ -28,7 +28,7 @@ public:
     virtual ~GfMenuObjMercenaryTop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // registers the param of full-screen layer 0x34 (this menu's)
     static void registOpenParam(OpenParam const& param);
     // shows unit slot index of the zone layout handle as ready / on a mission / returning (static: no object)
@@ -37,9 +37,9 @@ public:
     static void setDispUnitReady(unsigned int handle, unsigned int index);
     static void setDispUnitProgress(unsigned int handle, unsigned int index);
     static void setDispUnitReturn(unsigned int handle, unsigned int index);
-    bool seqUnitBreak(GF_MENU_SEQ_DELTA);
-    bool seqCanNotOrder(GF_MENU_SEQ_DELTA);
-    bool seqExit(GF_MENU_SEQ_DELTA);
+    bool seqUnitBreak(float deltaTime);
+    bool seqCanNotOrder(float deltaTime);
+    bool seqExit(float deltaTime);
     // sends the open event (0x21, its first parameter param) to handle, or to LAY_main when the handle is 0 (the
     // Zone listener's decide to LAY_mis_sel, the Mission listener's cancel to LAY_zone). Inlined in the original:
     // its allocas sit in the listeners' top slots. The name is not the original's

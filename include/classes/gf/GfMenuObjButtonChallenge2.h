@@ -68,7 +68,7 @@ public:
     virtual ~GfMenuObjButtonChallenge2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
 
     static void open(GfMenuCallContext* context, const OpenParam& param, unsigned int id);
     static void open(GfMenuCallContext* context, unsigned int id, bool flag0, bool flag1);
@@ -85,24 +85,24 @@ public:
     void setup(const OpenParam& param, unsigned int index, bool flag);
     bool seqStart();
     void setupV2(const OpenParam& param);
-    bool seqRunningV2(GF_MENU_SEQ_DELTA);
-    bool seqClose(GF_MENU_SEQ_DELTA);
-    bool seqEnd(GF_MENU_SEQ_DELTA);
+    bool seqRunningV2(float deltaTime);
+    bool seqClose(float deltaTime);
+    bool seqEnd(float deltaTime);
     void pushChallengeButtonV2(unsigned char button);
     void pushChallengeButton(unsigned char button);
     void setRingScaleV2(unsigned int index, float scale);
     void nextChallenge();
-    bool seqCheckSequence(GF_MENU_SEQ_DELTA);
-    bool seqAppearCursor(GF_MENU_SEQ_DELTA);
-    bool seqMovePush(GF_MENU_SEQ_DELTA);
-    bool seqMoveMashing(GF_MENU_SEQ_DELTA);
-    bool seqSuccess(GF_MENU_SEQ_DELTA);
-    bool seqFailed(GF_MENU_SEQ_DELTA);
+    bool seqCheckSequence(float deltaTime);
+    bool seqAppearCursor(float deltaTime);
+    bool seqMovePush(float deltaTime);
+    bool seqMoveMashing(float deltaTime);
+    bool seqSuccess(float deltaTime);
+    bool seqFailed(float deltaTime);
     bool seqWaitMashing();
-    bool seqWaitRestartV2(GF_MENU_SEQ_DELTA);
-    bool seqResultStart(GF_MENU_SEQ_DELTA);
-    bool seqResultWait(GF_MENU_SEQ_DELTA);
-    bool seqWaitMashingV2(GF_MENU_SEQ_DELTA);
+    bool seqWaitRestartV2(float deltaTime);
+    bool seqResultStart(float deltaTime);
+    bool seqResultWait(float deltaTime);
+    bool seqWaitMashingV2(float deltaTime);
 
     OpenParam m_param;               // 0x28
     unsigned int m_index;            // 0x80: the button being challenged

@@ -240,7 +240,7 @@ void GfMenuObjQuestLog::unlockLogOpen() {
     GfMenuFlag::set1(0x20, 0);
 }
 
-bool GfMenuObjQuestLog::seqLogTaskComplete(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogTaskComplete(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;
@@ -251,7 +251,7 @@ bool GfMenuObjQuestLog::seqLogTaskComplete(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqTitleEndWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleEndWait(float deltaTime) {
     ui::UIObjectAcc base(m_handle, "IMG_title_base");
     if (base.isPlayingAnimation()) {
         return false;
@@ -260,24 +260,24 @@ bool GfMenuObjQuestLog::seqTitleEndWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqLogStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogStart(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     GfMenuObject::enableInput(log.m_handle);
     return true;
 }
 
-bool GfMenuObjQuestLog::seqLogNextWaitInfo(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogNextWaitInfo(float deltaTime) {
     ui::UIObjectAcc info(m_handle, "LAY_log_info");
     return !GfMenuObjUtil::isBusyCtrl(m_infoCtrl);
 }
 
-bool GfMenuObjQuestLog::seqLogNextEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogNextEnd(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     GfMenuObject::enableInput(log.m_handle);
     return true;
 }
 
-bool GfMenuObjQuestLog::seqOrderWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqOrderWait(float deltaTime) {
     ui::UIObjectAcc text(m_handle, "TXT_order");
     return !GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(text.m_handle));
 }
@@ -308,10 +308,10 @@ void GfMenuObjQuestLog::completeTask(const QuestTaskParam& param) {
     }
 }
 
-void GfMenuObjQuestLog::update(GF_MENU_UPDATE_INFO) {
-    m_titleSeq.update(GF_MENU_UPDATE_ARG);
-    m_logSeq.update(GF_MENU_UPDATE_ARG);
-    m_orderSeq.update(GF_MENU_UPDATE_ARG);
+void GfMenuObjQuestLog::update(const fw::UpdateInfo& info) {
+    m_titleSeq.update(info);
+    m_logSeq.update(info);
+    m_orderSeq.update(info);
     QuestID id;
     getRef<GfMenuReferenceQuest>(1)->getQuest(id);
     GfGameScene* scene = GfGameScene::sys();
@@ -331,7 +331,7 @@ void GfMenuObjQuestLog::update(GF_MENU_UPDATE_INFO) {
         ui::UIObjectAcc detail(m_handle, "LAY_log_to_detail_main");
         detail.setAlpha(GfGameManager::isEnableOpenMainMenu() ? 1.0f : 0.5f);
     }
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjQuestLog::setupLog() {
@@ -384,7 +384,7 @@ void GfMenuObjQuestLog::setupLogItem() {
     taskItem.setDisp(result.m_count != 0);
 }
 
-bool GfMenuObjQuestLog::seqLogOut(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogOut(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     if (!pad_940) {
         GfMenuObjUtil::PresetCtrlParam param;
@@ -417,7 +417,7 @@ void GfMenuObjQuestLog::TitleListener::reciveEvent(ui::EventData const& event, u
     }
 }
 
-bool GfMenuObjQuestLog::seqTitleStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleStart(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "IMG_title_base");
     QuestID id;
     getRef<GfMenuReferenceQuest>(0)->getQuest(id);
@@ -594,7 +594,7 @@ void GfMenuObjQuestLog::LogListener::reciveEvent(ui::EventData const& event, uns
     }
 }
 
-bool GfMenuObjQuestLog::seqLogOpen(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogOpen(float deltaTime) {
     ui::UIObjectAcc base(m_handle, "IMG_log_base");
     if (!pad_940) {
         ui::UIObjectAcc log(m_handle, "LAY_log");
@@ -633,7 +633,7 @@ bool GfMenuObjQuestLog::seqLogOpen(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqLogNext(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogNext(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     // the task reference is asserted held and not used further (operator-> only)
     getRef<GfMenuReferenceNumber>(3);
@@ -650,7 +650,7 @@ bool GfMenuObjQuestLog::seqLogNext(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqLogClose(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogClose(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     log.setDispChild(false, "LAY_log_info");
     log.setDispChild(false, "LAY_log_to_detail");
@@ -668,7 +668,7 @@ bool GfMenuObjQuestLog::seqLogClose(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqLogCloseEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogCloseEnd(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     if (!pad_5A) {
         GfMenuObject::enableInput(log.m_handle);
@@ -679,7 +679,7 @@ bool GfMenuObjQuestLog::seqLogCloseEnd(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqCompleteStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqCompleteStart(float deltaTime) {
     ui::UIObjectAcc(m_handle, "IMG_complete_base").startAnimation("start", false);
     ui::UIObjectAcc(m_handle, "IMG_complete_eff").startAnimation("start", false);
     GfMenuObjUtil::CtrlParam param;
@@ -692,12 +692,12 @@ bool GfMenuObjQuestLog::seqCompleteStart(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqCompleteJingle(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqCompleteJingle(float deltaTime) {
     GfMenuObjUtil::playJingle(7);
     return true;
 }
 
-bool GfMenuObjQuestLog::seqTitleFadeInText(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleFadeInText(float deltaTime) {
     GfMenuObjUtil::CtrlParam param;
     param.m_time = 0.2f;
     param.m_methods = 1;
@@ -708,7 +708,7 @@ bool GfMenuObjQuestLog::seqTitleFadeInText(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqTitleFadeInScenario(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleFadeInScenario(float deltaTime) {
     GfMenuObjUtil::CtrlParam param;
     param.m_time = 0.2f;
     param.m_methods = 1;
@@ -716,7 +716,7 @@ bool GfMenuObjQuestLog::seqTitleFadeInScenario(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqTitleFadeOutScenario(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleFadeOutScenario(float deltaTime) {
     GfMenuObjUtil::CtrlParam param;
     param.m_time = 0.2f;
     param.m_methods = 2;
@@ -726,7 +726,7 @@ bool GfMenuObjQuestLog::seqTitleFadeOutScenario(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqTitleFadeInNormal(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleFadeInNormal(float deltaTime) {
     GfMenuObjUtil::CtrlParam param;
     param.m_time = 0.2f;
     param.m_methods = 1;
@@ -734,7 +734,7 @@ bool GfMenuObjQuestLog::seqTitleFadeInNormal(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqTitleFadeOutNormal(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqTitleFadeOutNormal(float deltaTime) {
     GfMenuObjUtil::CtrlParam param;
     param.m_time = 0.2f;
     param.m_methods = 2;
@@ -744,7 +744,7 @@ bool GfMenuObjQuestLog::seqTitleFadeOutNormal(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqLogIn(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqLogIn(float deltaTime) {
     ui::UIObjectAcc log(m_handle, "LAY_log");
     if (!pad_940) {
         GfMenuObjUtil::PresetCtrlParam param;
@@ -764,7 +764,7 @@ bool GfMenuObjQuestLog::seqLogIn(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqOrderActivation(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqOrderActivation(float deltaTime) {
     if (!pad_940) {
         GfMenuManager::openCommonWindow(1);
         pad_940 = true;
@@ -818,12 +818,12 @@ void GfMenuObjQuestLog::OrderListener::reciveEvent(ui::EventData const& event, u
     }
 }
 
-bool GfMenuObjQuestLog::seqOrderJingle(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqOrderJingle(float deltaTime) {
     GfMenuObjUtil::playJingle(6);
     return true;
 }
 
-bool GfMenuObjQuestLog::seqOrderStart(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqOrderStart(float deltaTime) {
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;
     param.m_motionLib = "sample";
@@ -906,7 +906,7 @@ void GfMenuObjQuestLog::CompleteListener::reciveEvent(ui::EventData const& event
     }
 }
 
-bool GfMenuObjQuestLog::seqOrderWaitCtrl(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqOrderWaitCtrl(float deltaTime) {
     ui::UIObjectAcc text(m_handle, "TXT_order");
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(text.m_handle))) {
         return false;
@@ -924,7 +924,7 @@ bool GfMenuObjQuestLog::seqOrderWaitCtrl(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqCompleteWaitCtrl(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqCompleteWaitCtrl(float deltaTime) {
     ui::UIObjectAcc text(m_handle, "TXT_complete");
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(text.m_handle))) {
         return false;
@@ -939,7 +939,7 @@ bool GfMenuObjQuestLog::seqCompleteWaitCtrl(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjQuestLog::seqCompleteWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjQuestLog::seqCompleteWait(float deltaTime) {
     if (ui::UIObjectAcc(m_handle, "IMG_complete_baae").isPlayingAnimation()) {
         return false;
     }

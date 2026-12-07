@@ -132,9 +132,9 @@ void GfMenuObjBlWeapon2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBlWeapon2::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjBlWeapon2::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjBlWeapon2::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
@@ -462,7 +462,7 @@ void GfMenuObjBlWeapon2::ChrChangeListener::reciveEvent(ui::EventData const& eve
     }
 }
 
-bool GfMenuObjBlWeapon2::seqEnd(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBlWeapon2::seqEnd(float deltaTime) {
     GfMenuObjOperationInfo::setDisp(true);
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
     {
@@ -476,7 +476,7 @@ bool GfMenuObjBlWeapon2::seqEnd(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBlWeapon2::seqSrcAppear(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBlWeapon2::seqSrcAppear(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "LAY_wpn_img@01");
     if (!m_seqStep) {
         GfEquipUtil::equipBladeChip(GfMenuReference::getReferenceBladeID(0), m_chip->m_value);
@@ -524,7 +524,7 @@ bool GfMenuObjBlWeapon2::seqSrcAppear(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBlWeapon2::seqSrcEffect(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBlWeapon2::seqSrcEffect(float deltaTime) {
     ui::UIObjectAcc tag(m_handle, "IMG_wpn_tag_eff@01");
     if (!m_seqStep) {
         ui::UIObjectAcc image(m_handle, "IMG_wpn_img_eff@01");
@@ -557,7 +557,7 @@ bool GfMenuObjBlWeapon2::seqSrcEffect(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBlWeapon2::seqDstResume(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjBlWeapon2::seqDstResume(float deltaTime) {
     ui::UIObjectAcc weapon(m_handle, "LAY_bl_weapon@02");
     if (!m_seqStep) {
         ui::UIObjectAcc arrow(m_handle, "IMG_weapon_arrow");

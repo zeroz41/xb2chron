@@ -50,7 +50,7 @@ public:
     virtual ~GfMenuObjCmnStatus();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // whether the driver's [0] and the blade's [1] page is open
     static bool s_DispFlag[2];
     // 2.0.0's symbols name it. Whether the driver page shows the team's name (setIraFrontMode sets it, the constructor

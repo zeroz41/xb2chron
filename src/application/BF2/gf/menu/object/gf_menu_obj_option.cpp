@@ -66,9 +66,9 @@ void GfMenuObjOption::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjOption::update(GF_MENU_UPDATE_INFO) {
-    m_seq.update(GF_MENU_UPDATE_ARG);
-    GfMenuObject::update(GF_MENU_UPDATE_ARG);
+void GfMenuObjOption::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
 }
 
 void GfMenuObjOption::dispItemBase(unsigned int category, unsigned int index, bool disp) {
@@ -150,7 +150,7 @@ void GfMenuObjOption::MainListener::reciveEvent(ui::EventData const& event, unsi
     }
 }
 
-bool GfMenuObjOption::seqSave(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOption::seqSave(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_submenu");
     GfMenuObject::disableInput(acc.m_handle);
     GfMenuObjMainMenu2::setCloseKeyEnable(false);
@@ -159,7 +159,7 @@ bool GfMenuObjOption::seqSave(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjOption::seqSaveWait(GF_MENU_SEQ_DELTA) {
+bool GfMenuObjOption::seqSaveWait(float deltaTime) {
     if (GfReqManager::isValid(m_saveReq)) {
         return false;
     }

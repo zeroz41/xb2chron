@@ -70,7 +70,7 @@ public:
     virtual ~GfMenuObjMainMenu2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // lays out the main menu's contents entries (their texts, layouts for 7 / 8 entries), its time, money and gift
     // icon. 1.0.0's setupMainMenu took the accessor only; 3.0.1's also reads initialize's m_contentsIds (x1)
     static void setupMainMenu(ui::UIObjectAcc& acc, const mm::mtl::FixedVector<unsigned int, 8>& ids);
@@ -78,7 +78,7 @@ public:
     // answers the control it started
     static int moveMainMenu(ui::UIObjectAcc& acc, unsigned int dir, bool);
     // the sequence's term step (a Delegate job; it always answers true)
-    bool seqExecTerm(GF_MENU_SEQ_DELTA);
+    bool seqExecTerm(float deltaTime);
     // shows or hides the main menu's money, time and clear mark (LAY_info_money, LAY_info_time, LAY_clear_mark)
     static void setDispGold(bool disp);
     static void setCloseKeyEnable(bool enable);

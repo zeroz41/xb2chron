@@ -29,7 +29,7 @@ public:
     virtual ~GfMenuObjDamageValue();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // a LAY_damage_root copy of that param at its position, its object queued (the oldest closes past 32): the copy's
     // handle, or 0 when none opens (1.0.0's open, 0x7100445578: the same code but for the check of a free text index;
     // 2.0.0's symbols name it myOpen)

@@ -49,7 +49,7 @@ public:
     virtual ~GfMenuObjWorldMap();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // 2.0.0's symbols name it. What it does: true when the 1-bit local game flag 51161 + id is 1;
     // GfMenuZoneMapAdapter::update_ZonePointName passes its map id and shows the point's name only then (else
     // GfDataBdat 0xF5's row 0x67C). isEnableJump inlines it.
@@ -143,13 +143,13 @@ public:
     void refreshIconFilter();
     // when the floor shown changed: queues the floor image's reload (seqTexDelete .. seqNext)
     void loadTex();
-    bool seqTexDelete(GF_MENU_SEQ_DELTA);
-    bool seqTexDeleteWait(GF_MENU_SEQ_DELTA);
-    bool seqTexLoad(GF_MENU_SEQ_DELTA);
-    bool seqTexLoadWait(GF_MENU_SEQ_DELTA);
-    bool seqTexDraw(GF_MENU_SEQ_DELTA);
-    bool seqGimik(GF_MENU_SEQ_DELTA);
-    bool seqNext(GF_MENU_SEQ_DELTA);
+    bool seqTexDelete(float deltaTime);
+    bool seqTexDeleteWait(float deltaTime);
+    bool seqTexLoad(float deltaTime);
+    bool seqTexLoadWait(float deltaTime);
+    bool seqTexDraw(float deltaTime);
+    bool seqGimik(float deltaTime);
+    bool seqNext(float deltaTime);
 
     // the names of the members are not the original's; types from initialize's create calls
     GfMenuIDList* m_mapList;                    // 0x28
