@@ -254,9 +254,9 @@ void GfMenuObjPouch2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPouch2::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjPouch2::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjPouch2::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -285,7 +285,7 @@ void GfMenuObjPouch2::MainListener::reciveEvent(const ui::EventData& event, unsi
     }
 }
 
-bool GfMenuObjPouch2::seqFavOpen() {
+bool GfMenuObjPouch2::seqFavOpen(GF_MENU_SEQ_DELTA) {
     m_favVoice = false;
     m_favIndex = 0;
     m_favKind = 0;
@@ -823,7 +823,7 @@ void GfMenuObjPouch2::setFavFlag(unsigned int driver, unsigned int chr, mm::mtl:
     }
 }
 
-bool GfMenuObjPouch2::seqFavLoop() {
+bool GfMenuObjPouch2::seqFavLoop(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     if (m_voice != nullptr && GfMenuObjUtil::isVoiceSkip()) {
         GfGameVoice::playStop(m_voice);
@@ -872,7 +872,7 @@ bool GfMenuObjPouch2::seqFavLoop() {
     return true;
 }
 
-bool GfMenuObjPouch2::seqFavClose() {
+bool GfMenuObjPouch2::seqFavClose(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     sendEvent(acc.searchChild("LAY_fvstock_fevitem"), 0x22, 0);
     sendEvent(acc.searchChild("LAY_stock_filter2"), 0x22, 0);
@@ -883,7 +883,7 @@ bool GfMenuObjPouch2::seqFavClose() {
     return true;
 }
 
-bool GfMenuObjPouch2::seqFavPouchIn() {
+bool GfMenuObjPouch2::seqFavPouchIn(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     int index = m_number->m_value;
     mm::mtl::FixStr<32> name;
@@ -1277,7 +1277,11 @@ GAME_VOICE_HANDLE* GfMenuObjPouch2::procFavFlag(ui::UIObjectAcc& acc, FavoriteFl
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjPouch2>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjPouch2>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

@@ -158,8 +158,8 @@ void GfMenuObjLinkJump::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjLinkJump::update() {
-    GfMenuObject::update();
+void GfMenuObjLinkJump::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjLinkJump::RootListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

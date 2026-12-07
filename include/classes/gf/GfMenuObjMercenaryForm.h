@@ -34,27 +34,27 @@ public:
     virtual ~GfMenuObjMercenaryForm();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // its sequence's jobs (1.0.0's names)
-    bool seqLeaveBlade();
-    bool seqReturnMissionSelect();
-    bool seqPresetSave();
-    bool seqPresetLoad();
-    bool seqConfirmStart();
-    bool seqOpenImage();
-    bool seqDepartureStart();
-    bool seqApperBlade();
-    bool seqDepartureEnd();
+    bool seqLeaveBlade(GF_MENU_SEQ_DELTA);
+    bool seqReturnMissionSelect(GF_MENU_SEQ_DELTA);
+    bool seqPresetSave(GF_MENU_SEQ_DELTA);
+    bool seqPresetLoad(GF_MENU_SEQ_DELTA);
+    bool seqConfirmStart(GF_MENU_SEQ_DELTA);
+    bool seqOpenImage(GF_MENU_SEQ_DELTA);
+    bool seqDepartureStart(GF_MENU_SEQ_DELTA);
+    bool seqApperBlade(GF_MENU_SEQ_DELTA);
+    bool seqDepartureEnd(GF_MENU_SEQ_DELTA);
     // 2.0.0's (names from its symbols, where they follow seqDepartureEnd); 3.0.1's linker dropped them as unused,
     // leaving their strings in gf_menu_obj_mercenary_form's .rodata. Each queues the next: seqStartActiveFS shows
     // LAY_start_fs, seqOpenActiveFS plays IMG_start_fs_base's result, seqDispActiveFS its fade_in_info and a wait,
     // seqEndActiveFS hides LAY_start_fs and queues seqLeaveBlade
     bool seqStartActiveFS();
-    bool seqOpenActiveFS();
-    bool seqDispActiveFS();
-    bool seqEndActiveFS();
-    bool seqPresetEnd();
-    bool seqRevertBladeSet();
+    bool seqOpenActiveFS(GF_MENU_SEQ_DELTA);
+    bool seqDispActiveFS(GF_MENU_SEQ_DELTA);
+    bool seqEndActiveFS(GF_MENU_SEQ_DELTA);
+    bool seqPresetEnd(GF_MENU_SEQ_DELTA);
+    bool seqRevertBladeSet(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them. Their code reads the form's lists and sequence state and sits among the class's
     // functions. whether the blade is already in the team list (m_unitBlades), or both it and a member are one of
     // GfMenuObjUtil::isBladeHana's blades; caller seqConfirmHana
@@ -66,10 +66,10 @@ public:
     bool chkTempUnlink(unsigned int blade);
     // m_seq job (ListListener adds it): asks common window 0x10F and, on yes, adds the blade list's selected blade
     // to the team list (with its creator) unless chkUnitBladeList holds, then reopens LAY_form_list_bl
-    bool seqConfirmHana();
+    bool seqConfirmHana(GF_MENU_SEQ_DELTA);
     // m_seq job (ListListener adds it): asks common window 199 (0x10F for isBladeHana's blades) and, on yes,
     // puts the blade list's selected blade into m_bladeIds (once) and then into the team list as seqConfirmHana does
-    bool seqConfirmRemoveBladeSet();
+    bool seqConfirmRemoveBladeSet(GF_MENU_SEQ_DELTA);
     void setDetailBladePos(unsigned int index);
     void updateBladeCount(bool, bool);
     void refreshBladeList();

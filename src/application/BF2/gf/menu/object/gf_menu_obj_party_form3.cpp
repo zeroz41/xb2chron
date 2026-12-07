@@ -141,9 +141,9 @@ void GfMenuObjPartyForm3::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPartyForm3::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjPartyForm3::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjPartyForm3::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -244,7 +244,7 @@ void GfMenuObjPartyForm3::refreshRemoveAddOperation(unsigned int handle, int cou
     }
 }
 
-bool GfMenuObjPartyForm3::seqAnnounceChange() {
+bool GfMenuObjPartyForm3::seqAnnounceChange(GF_MENU_SEQ_DELTA) {
     if (GfMenuObjUtil::isValidExpansion(3) && m_openType == 2) {
         return true;
     }
@@ -256,7 +256,7 @@ bool GfMenuObjPartyForm3::seqAnnounceChange() {
     return false;
 }
 
-bool GfMenuObjPartyForm3::seqWaitOpenEnd() {
+bool GfMenuObjPartyForm3::seqWaitOpenEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_dr_select");
     GfMenuObject::enableInput(acc.m_handle);
     if (GfMenuObjUtil::isValidExpansion(3)) {
@@ -278,7 +278,11 @@ void GfMenuObjPartyForm3::BGListener::reciveEvent(const ui::EventData& event, un
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjPartyForm3>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjPartyForm3>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 // instantiated for gf::GfMenuObjPartyForm3::DriverSelectListener::reciveEvent (not written yet)
 template void ui::UIListInfo<gf::MenuDriverInfo>::swapContents(unsigned int, unsigned int);

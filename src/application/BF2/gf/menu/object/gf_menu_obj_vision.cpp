@@ -108,10 +108,10 @@ void GfMenuObjVision::finalize() {
     }
 }
 
-void GfMenuObjVision::update() {
+void GfMenuObjVision::update(GF_MENU_UPDATE_INFO) {
     if (GfMenuObjUtil::isValidExpansion(1)) {
-        m_seq.update();
-        GfMenuObject::update();
+        m_seq.update(GF_MENU_UPDATE_ARG);
+        GfMenuObject::update(GF_MENU_UPDATE_ARG);
     }
 }
 
@@ -184,7 +184,7 @@ void GfMenuObjVision::MainListener::reciveEvent(const ui::EventData& event, unsi
     acc.setSuspend(true);
 }
 
-bool GfMenuObjVision::seqStart() {
+bool GfMenuObjVision::seqStart(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     main.setDisp(true);
     main.setAlpha(1.0f);
@@ -193,7 +193,7 @@ bool GfMenuObjVision::seqStart() {
     return true;
 }
 
-bool GfMenuObjVision::seqEnFadeIn() {
+bool GfMenuObjVision::seqEnFadeIn(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc part(m_handle, "LAY_en");
     GfMenuObjUtil::CtrlParam param;
     GfMenuObjUtil::setPresetCtrl_Fadein(0, param, -1);
@@ -206,7 +206,7 @@ bool GfMenuObjVision::seqEnFadeIn() {
     return true;
 }
 
-bool GfMenuObjVision::seqArtsFadeIn() {
+bool GfMenuObjVision::seqArtsFadeIn(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc part(m_handle, "LAY_arts");
     GfMenuObjUtil::CtrlParam param;
     GfMenuObjUtil::setPresetCtrl_Fadein(0, param, -1);
@@ -219,7 +219,7 @@ bool GfMenuObjVision::seqArtsFadeIn() {
     return true;
 }
 
-bool GfMenuObjVision::seqCharFadeIn() {
+bool GfMenuObjVision::seqCharFadeIn(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc part(m_handle, "LAY_char");
     GfMenuObjUtil::CtrlParam param;
     GfMenuObjUtil::setPresetCtrl_Fadein(0, param, -1);
@@ -232,7 +232,7 @@ bool GfMenuObjVision::seqCharFadeIn() {
     return true;
 }
 
-bool GfMenuObjVision::seqFadeInEnd() {
+bool GfMenuObjVision::seqFadeInEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfMenuObject::termCallContext(main.m_handle);
     m_result = 0;
@@ -240,7 +240,7 @@ bool GfMenuObjVision::seqFadeInEnd() {
     return true;
 }
 
-bool GfMenuObjVision::seqWait() {
+bool GfMenuObjVision::seqWait(GF_MENU_SEQ_DELTA) {
     if (m_result == 0) {
         return false;
     }
@@ -252,7 +252,7 @@ bool GfMenuObjVision::seqWait() {
     return true;
 }
 
-bool GfMenuObjVision::seqSuccess() {
+bool GfMenuObjVision::seqSuccess(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc eff(m_handle, "IMG_eff");
     eff.setDisp(true);
     eff.startAnimation("start", false);
@@ -264,7 +264,7 @@ bool GfMenuObjVision::seqSuccess() {
     return true;
 }
 
-bool GfMenuObjVision::seqFailed() {
+bool GfMenuObjVision::seqFailed(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     m_ctrl = GfMenuObjUtil::setCommonFadeOut(main.m_handle, 0, 0);
     m_seq.addJob(&GfMenuObjVision::seqCtrlWait);
@@ -272,7 +272,7 @@ bool GfMenuObjVision::seqFailed() {
     return true;
 }
 
-bool GfMenuObjVision::seqSuccess2() {
+bool GfMenuObjVision::seqSuccess2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     main.setDispChild(false, "LAY_en");
     main.setDispChild(false, "LAY_arts");
@@ -282,7 +282,7 @@ bool GfMenuObjVision::seqSuccess2() {
     return true;
 }
 
-bool GfMenuObjVision::seqAnimWait() {
+bool GfMenuObjVision::seqAnimWait(GF_MENU_SEQ_DELTA) {
     bool done = true;
     if (m_animHandle != 0) {
         ui::UIObjectAcc anim(m_animHandle);
@@ -295,13 +295,13 @@ bool GfMenuObjVision::seqAnimWait() {
     return done;
 }
 
-bool GfMenuObjVision::seqEnd() {
+bool GfMenuObjVision::seqEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfMenuObject::sendCloseEvent(main.m_handle, 0, 0.0f);
     return true;
 }
 
-bool GfMenuObjVision::seqCtrlWait() {
+bool GfMenuObjVision::seqCtrlWait(GF_MENU_SEQ_DELTA) {
     if (m_ctrl != -1) {
         if (GfMenuObjUtil::isBusyCtrl(m_ctrl)) {
             return false;

@@ -38,7 +38,7 @@ public:
     virtual ~GfMenuObjCommonText();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // opens text `text` for a call context
     static void open(GfMenuCallContext* context, unsigned int text, unsigned int);
     static void open(GfMenuCallContext* context, const MenuCommonWindowParam& param);

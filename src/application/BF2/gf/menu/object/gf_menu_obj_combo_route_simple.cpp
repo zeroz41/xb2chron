@@ -80,8 +80,8 @@ void GfMenuObjComboRouteSimple::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjComboRouteSimple::update() {
-    GfMenuObject::update();
+void GfMenuObjComboRouteSimple::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjComboRouteSimple::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

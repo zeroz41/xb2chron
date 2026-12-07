@@ -85,9 +85,9 @@ void GfMenuObjPartyGauge::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPartyGauge::update() {
+void GfMenuObjPartyGauge::update(GF_MENU_UPDATE_INFO) {
     ui::UIObjectAcc(m_handle).setAlpha(1.0f);
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjPartyGauge::open() {

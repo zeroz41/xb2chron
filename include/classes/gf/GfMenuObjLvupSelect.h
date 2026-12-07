@@ -18,19 +18,19 @@ public:
     virtual ~GfMenuObjLvupSelect();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // opens the level select for a driver row (GfMenuObjLvupMain's MainListener passes its context and the selection)
     static void openLevelSelect(GfMenuCallContext* context, unsigned int driver);
     // m_bonusExp: the reference driver's experience left at the virtual level (1.0.0's name)
     void updateBonusExp();
     // m_seq's jobs (1.0.0's names: SelectListener queues seqConfirmLevelUp at the same place in both versions, and
     // it queues seqExecLevelUp)
-    bool seqConfirmLevelUp();
+    bool seqConfirmLevelUp(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: a second confirmation (common window 0x102), queued instead of
     // seqExecLevelUp after the game is cleared when the bonus experience overflows (m_bonusOver); once answered with 0
     // it queues seqExecLevelUp, otherwise enables input 4.
-    bool seqConfirmLostExp();
-    bool seqExecLevelUp();
+    bool seqConfirmLostExp(GF_MENU_SEQ_DELTA);
+    bool seqExecLevelUp(GF_MENU_SEQ_DELTA);
 
     GfMenuSequence<GfMenuObjLvupSelect, 8> m_seq;  // 0x28
     bool m_confirmOpen;  // 0x2B8: the running job has started (its window opened, its effect started)

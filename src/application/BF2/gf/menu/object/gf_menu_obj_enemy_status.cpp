@@ -181,7 +181,7 @@ void GfMenuObjEnemyStatus::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEnemyStatus::update() {
+void GfMenuObjEnemyStatus::update(GF_MENU_UPDATE_INFO) {
     GF_OBJ_HANDLE* target = GfMenuManager::getTargetObjHandle();
     if (m_target != target) {
         for (unsigned int i = 0; i < m_adapters.m_list.size(); i++) {
@@ -197,13 +197,13 @@ void GfMenuObjEnemyStatus::update() {
         }
         m_target = target;
     }
-    m_seq.update();
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (GfMenuObjUtil::isValidExpansion(1)) {
         bool battle = GfMenuManager::isBattleState(8);
         ui::UIObjectAcc acc(m_handle, "LAY_arts_name");
         acc.setAlpha(battle ? 0.0f : 1.0f);
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

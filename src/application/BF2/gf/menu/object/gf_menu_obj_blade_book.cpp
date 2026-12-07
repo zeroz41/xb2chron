@@ -177,12 +177,12 @@ void GfMenuObjBladeBook::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeBook::update() {
-    m_seq.update();
+void GfMenuObjBladeBook::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (m_voice != nullptr && GfGameVoice::getResult(m_voice) > 2) {
         m_voice = nullptr;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeBook::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -597,7 +597,7 @@ bool GfMenuObjBladeBook::seqEffReleaseC() {
     return true;
 }
 
-bool GfMenuObjBladeBook::seqOpenImage() {
+bool GfMenuObjBladeBook::seqOpenImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_bl_img");
     if (image.isStreaming()) {
         image.setAlpha(0.0f);

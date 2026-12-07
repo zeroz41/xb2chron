@@ -116,8 +116,8 @@ void GfMenuObjBlEquip::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBlEquip::update() {
-    GfMenuObject::update();
+void GfMenuObjBlEquip::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBlEquip::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {

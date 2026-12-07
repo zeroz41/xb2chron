@@ -171,9 +171,9 @@ void GfMenuObjHanaCustom::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjHanaCustom::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjHanaCustom::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjHanaCustom::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
@@ -802,7 +802,11 @@ bool GfMenuObjHanaCustom::refreshEquipListSub(ui::UIObjectAcc& acc, unsigned int
 
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjHanaCustom>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjHanaCustom>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

@@ -107,9 +107,9 @@ void GfMenuObjButtonChallenge2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjButtonChallenge2::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjButtonChallenge2::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjButtonChallenge2::open(GfMenuCallContext* context, unsigned int id, bool flag0, bool flag1) {
@@ -253,7 +253,7 @@ void GfMenuObjButtonChallenge2::setupV2(const OpenParam& param) {
     }
 }
 
-bool GfMenuObjButtonChallenge2::seqRunningV2() {
+bool GfMenuObjButtonChallenge2::seqRunningV2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_challenge_v2");
     mm::mtl::FixStr<32> name;
     ui::EventData event;
@@ -315,7 +315,7 @@ bool GfMenuObjButtonChallenge2::seqRunningV2() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqClose() {
+bool GfMenuObjButtonChallenge2::seqClose(GF_MENU_SEQ_DELTA) {
     if (pad_330.empty()) {
         ui::UIObjectAcc main(m_handle, "LAY_main");
         if (m_param.m_option.m_speed > 0.0f) {
@@ -340,7 +340,7 @@ bool GfMenuObjButtonChallenge2::seqClose() {
     return pad_330.empty();
 }
 
-bool GfMenuObjButtonChallenge2::seqEnd() {
+bool GfMenuObjButtonChallenge2::seqEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     main.setDisp(false);
     GfMenuObject::termCallContext(GfMenuObject::getAttachedObject(0x4B));
@@ -486,7 +486,7 @@ void GfMenuObjButtonChallenge2::nextChallenge() {
     }
 }
 
-bool GfMenuObjButtonChallenge2::seqCheckSequence() {
+bool GfMenuObjButtonChallenge2::seqCheckSequence(GF_MENU_SEQ_DELTA) {
     bool found = false;
     if (pad_90 != 0) {
         unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_BtnChallengeSeq);
@@ -537,7 +537,7 @@ bool GfMenuObjButtonChallenge2::seqCheckSequence() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqAppearCursor() {
+bool GfMenuObjButtonChallenge2::seqAppearCursor(GF_MENU_SEQ_DELTA) {
     if (m_param.m_option.m_flag0) {
         return false;
     }
@@ -591,7 +591,7 @@ bool GfMenuObjButtonChallenge2::seqAppearCursor() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqSuccess() {
+bool GfMenuObjButtonChallenge2::seqSuccess(GF_MENU_SEQ_DELTA) {
     if (pad_330.empty()) {
         m_param.m_buttons[m_index];
         GfMenuObjUtil::CtrlParam param;
@@ -614,7 +614,7 @@ bool GfMenuObjButtonChallenge2::seqSuccess() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqFailed() {
+bool GfMenuObjButtonChallenge2::seqFailed(GF_MENU_SEQ_DELTA) {
     if (pad_330.empty()) {
         m_param.m_buttons[m_index];
         GfMenuObjUtil::CtrlParam param;
@@ -684,7 +684,7 @@ bool GfMenuObjButtonChallenge2::seqWaitMashing() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqWaitRestartV2() {
+bool GfMenuObjButtonChallenge2::seqWaitRestartV2(GF_MENU_SEQ_DELTA) {
     if (!pad_4A0) {
         return false;
     }
@@ -694,7 +694,7 @@ bool GfMenuObjButtonChallenge2::seqWaitRestartV2() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqResultStart() {
+bool GfMenuObjButtonChallenge2::seqResultStart(GF_MENU_SEQ_DELTA) {
     if (pad_330.empty()) {
         {
             ui::UIObjectAcc main(m_handle, "LAY_main");
@@ -767,7 +767,7 @@ bool GfMenuObjButtonChallenge2::seqResultStart() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqResultWait() {
+bool GfMenuObjButtonChallenge2::seqResultWait(GF_MENU_SEQ_DELTA) {
     if (m_resultWait != 0) {
         m_resultWait--;
         return false;
@@ -799,7 +799,7 @@ bool GfMenuObjButtonChallenge2::seqResultWait() {
     return true;
 }
 
-bool GfMenuObjButtonChallenge2::seqWaitMashingV2() {
+bool GfMenuObjButtonChallenge2::seqWaitMashingV2(GF_MENU_SEQ_DELTA) {
     if (m_index < m_param.m_buttons.size()) {
         pad_490++;
         if (GfMenuManager::isBattleState(8)) {

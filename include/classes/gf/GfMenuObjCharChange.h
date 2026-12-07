@@ -23,7 +23,7 @@ public:
     virtual ~GfMenuObjCharChange();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // 2.0.0's symbols name them. Each sends an event to that object while it is there (and, except reverse and
     // updateOperation, not terminated), only while GfMenuObjUtil::isValidExpansion(3) holds: open: event 0x108; close:

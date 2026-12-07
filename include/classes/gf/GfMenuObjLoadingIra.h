@@ -17,7 +17,7 @@ public:
     virtual ~GfMenuObjLoadingIra();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name them. What they do: event 0x21 (open true) or 0x22 to its LAY_loading (dispLoading) or
     // LAY_saving (dispSaving) child, m_param0 the fade's frames; GfMenuObjFade::dispLoading and dispSaving call them
     // with their own arguments.

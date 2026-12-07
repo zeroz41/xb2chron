@@ -56,8 +56,8 @@ void GfMenuObjChainIcon::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjChainIcon::update() {
-    GfMenuObject::update();
+void GfMenuObjChainIcon::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjChainIcon::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

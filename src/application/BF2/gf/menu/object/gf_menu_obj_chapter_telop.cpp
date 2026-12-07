@@ -49,9 +49,9 @@ void GfMenuObjChapterTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjChapterTelop::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjChapterTelop::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -222,7 +222,7 @@ void GfMenuObjChapterTelop::ListListener::reciveEvent(const ui::EventData& event
     }
 }
 
-bool GfMenuObjChapterTelop::seqWaitStreamBegin() {
+bool GfMenuObjChapterTelop::seqWaitStreamBegin(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc track(m_handle, "IMG_begin_track");
     ui::UIObjectAcc title(m_handle, "IMG_begin_title");
     if (track.isStreamImage() && track.isStreaming()) {
@@ -238,7 +238,7 @@ bool GfMenuObjChapterTelop::seqWaitStreamBegin() {
     return true;
 }
 
-bool GfMenuObjChapterTelop::seqOutChapterEnd() {
+bool GfMenuObjChapterTelop::seqOutChapterEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc telop(m_handle, "LAY_end_telop");
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 2;
@@ -312,7 +312,7 @@ void GfMenuObjChapterTelop::close(unsigned short frames) {
     }
 }
 
-bool GfMenuObjChapterTelop::seqWaitChapterEnd() {
+bool GfMenuObjChapterTelop::seqWaitChapterEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc telop(m_handle, "LAY_end_telop");
     if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(telop.m_handle))) {
         return false;

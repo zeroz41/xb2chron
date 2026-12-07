@@ -229,12 +229,12 @@ void GfMenuObjArtsPalette::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjArtsPalette::update() {
-    m_slotSeqs[0]->update();
-    m_slotSeqs[1]->update();
-    m_slotSeqs[2]->update();
-    m_elemSeq.update();
-    GfMenuObject::update();
+void GfMenuObjArtsPalette::update(GF_MENU_UPDATE_INFO) {
+    m_slotSeqs[0]->update(GF_MENU_UPDATE_ARG);
+    m_slotSeqs[1]->update(GF_MENU_UPDATE_ARG);
+    m_slotSeqs[2]->update(GF_MENU_UPDATE_ARG);
+    m_elemSeq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjArtsPalette::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

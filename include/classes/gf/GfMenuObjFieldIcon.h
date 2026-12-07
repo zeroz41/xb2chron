@@ -23,7 +23,7 @@ public:
     virtual ~GfMenuObjFieldIcon();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static void open(GfMenuCallContext* context, const OpenParam& param);
     static void close(GfMenuCallContext* context);
     static void disp(GfMenuCallContext* context, bool disp);

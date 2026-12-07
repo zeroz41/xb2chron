@@ -180,8 +180,8 @@ void GfMenuObjCmnStatus::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCmnStatus::update() {
-    GfMenuObject::update();
+void GfMenuObjCmnStatus::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjCmnStatus::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

@@ -159,12 +159,12 @@ void GfMenuObjDrKizunaRing::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjDrKizunaRing::update() {
-    m_seq.update();
+void GfMenuObjDrKizunaRing::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (m_voice != nullptr && GfGameVoice::getResult(m_voice) >= 3) {
         m_voice = nullptr;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjDrKizunaRing::setupRing(ui::UIObjectAcc& acc) {
@@ -438,14 +438,14 @@ void GfMenuObjDrKizunaRing::RingPadListener::reciveEvent(ui::EventData const& ev
     }
 }
 
-bool GfMenuObjDrKizunaRing::seqWait() {
+bool GfMenuObjDrKizunaRing::seqWait(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc scale(acc.searchChild("LAY_scale"));
     GfMenuObject::enableInput(scale.m_handle);
     return true;
 }
 
-bool GfMenuObjDrKizunaRing::seqSkillAnime() {
+bool GfMenuObjDrKizunaRing::seqSkillAnime(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_dr_main"));
     ui::UIObjectAcc open(main.searchChild("IMG_skill_open"));
@@ -535,7 +535,7 @@ void GfMenuObjDrKizunaRing::DriverStockSPListener::reciveEvent(ui::EventData con
     }
 }
 
-bool GfMenuObjDrKizunaRing::seqUnlockAnime() {
+bool GfMenuObjDrKizunaRing::seqUnlockAnime(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_dr_main"));
     ui::UIObjectAcc open(main.searchChild("IMG_lock_open"));
@@ -560,7 +560,7 @@ bool GfMenuObjDrKizunaRing::seqUnlockAnime() {
     return false;
 }
 
-bool GfMenuObjDrKizunaRing::seqCircleAnime() {
+bool GfMenuObjDrKizunaRing::seqCircleAnime(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_dr_main"));
     unsigned int level = getSkillUnlockLevel(GfMenuReference::getReferenceDriverID(0));
@@ -578,7 +578,7 @@ bool GfMenuObjDrKizunaRing::seqCircleAnime() {
     return false;
 }
 
-bool GfMenuObjDrKizunaRing::seqOpenAnime() {
+bool GfMenuObjDrKizunaRing::seqOpenAnime(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_dr_main"));
     int node = getSkillUnlockLevel(GfMenuReference::getReferenceDriverID(0)) == 1 ? 2 : 3;
@@ -604,7 +604,7 @@ bool GfMenuObjDrKizunaRing::seqOpenAnime() {
     return false;
 }
 
-bool GfMenuObjDrKizunaRing::seqEndAnime() {
+bool GfMenuObjDrKizunaRing::seqEndAnime(GF_MENU_SEQ_DELTA) {
     getSkillUnlockLevel(GfMenuReference::getReferenceDriverID(0));
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_dr_main"));
@@ -620,11 +620,19 @@ bool GfMenuObjDrKizunaRing::seqEndAnime() {
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjDrKizunaRing>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>>(const mm::mtl::Delegate<bool()>*);
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjDrKizunaRing>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 
@@ -795,13 +803,13 @@ void GfMenuObjDrKizunaRing::RingListener::reciveEvent(ui::EventData const& event
     }
 }
 
-bool GfMenuObjDrKizunaRing::seqExecSkill() {
+bool GfMenuObjDrKizunaRing::seqExecSkill(GF_MENU_SEQ_DELTA) {
     GfGameUtil::execDriverSkillLevelUp(GfMenuReference::getReferenceDriverID(0), GfMenuReference::getReferenceNumber(0),
                                        GfMenuReference::getReferenceNumber(1), GfMenuReference::getReferenceNumber(2) != 0);
     return true;
 }
 
-bool GfMenuObjDrKizunaRing::seqComplete() {
+bool GfMenuObjDrKizunaRing::seqComplete(GF_MENU_SEQ_DELTA) {
     unsigned int driver = GfMenuReference::getReferenceDriverID(0);
     bool round = GfMenuReference::getReferenceNumber(2) != 0;
     if (GfDataDriver::isKizunaringComplete(driver, round)) {

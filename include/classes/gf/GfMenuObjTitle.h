@@ -30,7 +30,7 @@ public:
     virtual ~GfMenuObjTitle();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // the title menu's items (TXT_newgame, TXT_continue, TXT_option, TXT_theater, TXT_newgame_adv) show when these
     // answer true
     static bool isEnableNewGame();
@@ -45,7 +45,7 @@ public:
     static void setInputMode(unsigned int handle, int mode);
     void moveCursor(unsigned int handle, int index);
     // 2.0.0's symbols name it. What it does: opens common window 0x11B once, then sends event 0x101 to LAY_main
-    bool seqAocError();
+    bool seqAocError(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them. What they do: seqSelectDifficulity: a job the confirm jobs below queue on a 0 window
     // result (not written yet). seqConfirmNewGame: opens common window 0xE1 once, then on result 0 queues
     // seqSelectDifficulity, else sends event 0x101 to LAY_main; queued by ListListener::reciveEvent.
@@ -53,9 +53,9 @@ public:
     // queues seqSelectDifficulity, else enables LAY_ang_info's input; queued by InfoListener::reciveEvent.
     // seqTipsDifficulity: opens common window 0x10A once, then hands m_index to LAY_main's call context as the result;
     // queued by seqSelectDifficulity.
-    bool seqSelectDifficulity();
-    bool seqConfirmNewGame();
-    bool seqConfirmAdvancedNewGame();
+    bool seqSelectDifficulity(GF_MENU_SEQ_DELTA);
+    bool seqConfirmNewGame(GF_MENU_SEQ_DELTA);
+    bool seqConfirmAdvancedNewGame(GF_MENU_SEQ_DELTA);
     bool seqTipsDifficulity();
     // 2.0.0's symbols name them. What they do: updateInfoPage fills m_msgList with page's rows of the add-on info
     // list (bdat 0x16A, 0x16B with add-on 3; its first row is the title, copied to m_str); refreshInfo shows m_str
@@ -63,8 +63,8 @@ public:
     // m_seq jobs that slide LAY_ang_info_list out (then switch to m_infoPage) and back in
     void updateInfoPage(unsigned int page);
     void refreshInfo(unsigned int page);
-    bool seqInfoFadeOut();
-    bool seqInfoFadeIn();
+    bool seqInfoFadeOut(GF_MENU_SEQ_DELTA);
+    bool seqInfoFadeIn(GF_MENU_SEQ_DELTA);
 
     static bool s_NoSaveData;  // initialize: the save data's version is not 0x3A15B
 

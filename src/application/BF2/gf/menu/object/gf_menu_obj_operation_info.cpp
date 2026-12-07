@@ -36,8 +36,8 @@ void GfMenuObjOperationInfo::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjOperationInfo::update() {
-    GfMenuObject::update();
+void GfMenuObjOperationInfo::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjOperationInfo::createIconTable(ui::UIObjectAcc& acc, mm::mtl::FixedVector<DupItem, 16>& items) {

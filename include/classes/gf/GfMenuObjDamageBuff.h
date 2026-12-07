@@ -42,7 +42,7 @@ public:
     virtual ~GfMenuObjDamageBuff();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // a name screen of that param on a LAY_buff_root copy, its object queued (1.0.0 symbol; the same callees at nearly
     // the same size in 3.0.1; 2.0.0's symbols name it myOpen): the copy's handle, or 0 when none opens
     static unsigned int myOpen(const OpenParam& param);

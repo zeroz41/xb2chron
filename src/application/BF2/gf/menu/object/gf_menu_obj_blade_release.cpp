@@ -215,10 +215,10 @@ void GfMenuObjBladeRelease::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeRelease::update() {
-    m_seq.update();
-    m_subSeq.update();
-    GfMenuObject::update();
+void GfMenuObjBladeRelease::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_subSeq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeRelease::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
@@ -456,7 +456,7 @@ void GfMenuObjBladeRelease::ListListener::reciveEvent(ui::EventData const& event
     }
 }
 
-bool GfMenuObjBladeRelease::seqOpenImage() {
+bool GfMenuObjBladeRelease::seqOpenImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_bl_img");
     if (image.isStreaming()) {
         image.setAlpha(0.0f);
@@ -486,7 +486,7 @@ bool GfMenuObjBladeRelease::seqOpenImage() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqConfirmRelease() {
+bool GfMenuObjBladeRelease::seqConfirmRelease(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0x11);
         m_seqStep = true;
@@ -509,7 +509,7 @@ bool GfMenuObjBladeRelease::seqConfirmRelease() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuOpen() {
+bool GfMenuObjBladeRelease::seqSubMenuOpen(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         const MenuBladeInfo& info = m_bladeList->getContents(m_bladeList->getIndex(false));
         m_idList->clear();
@@ -568,7 +568,7 @@ bool GfMenuObjBladeRelease::seqSubMenuOpen() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqEffReleaseA() {
+bool GfMenuObjBladeRelease::seqEffReleaseA(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_bl_img");
     int ctrl = GfMenuObjUtil::getCtrlID(image.m_handle);
     if (!m_seqStep) {
@@ -603,7 +603,7 @@ bool GfMenuObjBladeRelease::seqEffReleaseA() {
     return false;
 }
 
-bool GfMenuObjBladeRelease::seqEffReleaseB() {
+bool GfMenuObjBladeRelease::seqEffReleaseB(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_bl_img");
     int ctrl = GfMenuObjUtil::getCtrlID(acc.m_handle);
     if (!m_seqStep) {
@@ -635,7 +635,7 @@ bool GfMenuObjBladeRelease::seqEffReleaseB() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqExecRelease() {
+bool GfMenuObjBladeRelease::seqExecRelease(GF_MENU_SEQ_DELTA) {
     // Proposed name, not the original's (lbl_7100EA71B8): the boosters the released blade gives back
     static mm::mtl::FixedVector<GfItem, 1024> s_items;
     unsigned int blade = m_bladeList->getContents(m_bladeList->getIndex(false)).m_blade;
@@ -669,7 +669,7 @@ bool GfMenuObjBladeRelease::seqExecRelease() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqConfirmBoosterGet() {
+bool GfMenuObjBladeRelease::seqConfirmBoosterGet(GF_MENU_SEQ_DELTA) {
     if (m_itemList->getSize() != 0) {
         if (!m_seqStep) {
             m_context->reset();
@@ -685,7 +685,7 @@ bool GfMenuObjBladeRelease::seqConfirmBoosterGet() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqResumeRelease() {
+bool GfMenuObjBladeRelease::seqResumeRelease(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc list(m_handle, "LAY_list_bl");
     GfMenuObject::sendOpenEvent(list.m_handle, 0, 0.0f);
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
@@ -695,7 +695,7 @@ bool GfMenuObjBladeRelease::seqResumeRelease() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuEnd() {
+bool GfMenuObjBladeRelease::seqSubMenuEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc list(m_handle, "LAY_list_bl");
     GfMenuObject::sendOpenEvent(list.m_handle, 1, 0.0f);
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
@@ -703,7 +703,7 @@ bool GfMenuObjBladeRelease::seqSubMenuEnd() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuOpenCustomize() {
+bool GfMenuObjBladeRelease::seqSubMenuOpenCustomize(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_list_bl"), 0, 0);
     GfMenuObjUtil::setCommonFadeOut(acc.searchChild("LAY_index"), 0, 0);
@@ -713,7 +713,7 @@ bool GfMenuObjBladeRelease::seqSubMenuOpenCustomize() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuErrorOvdOnly() {
+bool GfMenuObjBladeRelease::seqSubMenuErrorOvdOnly(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0xDD);
         m_seqStep = true;
@@ -727,7 +727,7 @@ bool GfMenuObjBladeRelease::seqSubMenuErrorOvdOnly() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuErrorOvdLastOne() {
+bool GfMenuObjBladeRelease::seqSubMenuErrorOvdLastOne(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0xDE);
         m_seqStep = true;
@@ -741,7 +741,7 @@ bool GfMenuObjBladeRelease::seqSubMenuErrorOvdLastOne() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuDrChange() {
+bool GfMenuObjBladeRelease::seqSubMenuDrChange(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         const MenuBladeInfo& info = m_bladeList->getContents(m_bladeList->getIndex(false));
         MenuDriverInfo driver;
@@ -784,7 +784,7 @@ bool GfMenuObjBladeRelease::seqSubMenuDrChange() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuConfSetRex() {
+bool GfMenuObjBladeRelease::seqSubMenuConfSetRex(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         m_context->reset();
         GfMenuObjCommonText::open(m_context, 0xC5, 0);
@@ -811,7 +811,7 @@ bool GfMenuObjBladeRelease::seqSubMenuConfSetRex() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuConfRemoveRex() {
+bool GfMenuObjBladeRelease::seqSubMenuConfRemoveRex(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         m_context->reset();
         GfMenuObjCommonText::open(m_context, 0xC6, 0);
@@ -838,7 +838,7 @@ bool GfMenuObjBladeRelease::seqSubMenuConfRemoveRex() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuOwnerChange() {
+bool GfMenuObjBladeRelease::seqSubMenuOwnerChange(GF_MENU_SEQ_DELTA) {
     if (!m_seqStep) {
         const MenuBladeInfo& info = m_bladeList->getContents(m_bladeList->getIndex(false));
         m_idList->getContents(pad_46C);
@@ -858,7 +858,7 @@ bool GfMenuObjBladeRelease::seqSubMenuOwnerChange() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuWaitLoadCustomize() {
+bool GfMenuObjBladeRelease::seqSubMenuWaitLoadCustomize(GF_MENU_SEQ_DELTA) {
     if (GfMenuManager::isSwitchingFullScreen()) {
         return false;
     }
@@ -872,7 +872,7 @@ bool GfMenuObjBladeRelease::seqSubMenuWaitLoadCustomize() {
     return true;
 }
 
-bool GfMenuObjBladeRelease::seqSubMenuWaitEndCustomize() {
+bool GfMenuObjBladeRelease::seqSubMenuWaitEndCustomize(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     if (!m_subContext->m_results.empty()) {
         GfMenuCallContext::GfMenuResult result;

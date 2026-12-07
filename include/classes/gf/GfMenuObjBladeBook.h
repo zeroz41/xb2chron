@@ -25,10 +25,10 @@ public:
     virtual ~GfMenuObjBladeBook();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     void refreshBladeList();
-    bool seqOpenImage();
+    bool seqOpenImage(GF_MENU_SEQ_DELTA);
     void getScreenOverSize(unsigned int handle, float scale, short& width, short& height);
     void setPreviewScale(unsigned int step);
     // 2.0.0's symbols name these two; 3.0.1 has no caller left and its linker strips them, but their strings stay in

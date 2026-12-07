@@ -109,7 +109,7 @@ void GfMenuObjMercenaryReport::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMercenaryReport::update() {
+void GfMenuObjMercenaryReport::update(GF_MENU_UPDATE_INFO) {
     if (!m_seq.m_jobs.empty()) {
         if (m_waitVoice && GfMenuObjUtil::isVoiceSkip()) {
             m_rewardShown = false;
@@ -121,12 +121,12 @@ void GfMenuObjMercenaryReport::update() {
                 m_voice = -1;
             }
         }
-        m_seq.update();
+        m_seq.update(GF_MENU_UPDATE_ARG);
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
-bool GfMenuObjMercenaryReport::seqDispReward() {
+bool GfMenuObjMercenaryReport::seqDispReward(GF_MENU_SEQ_DELTA) {
     if (!m_rewardShown) {
         ui::UIObjectAcc acc(m_handle, "LAY_reward");
         ui::EventData event;
@@ -168,7 +168,7 @@ void GfMenuObjMercenaryReport::MainListener::reciveEvent(const ui::EventData& ev
     }
 }
 
-bool GfMenuObjMercenaryReport::seqStart() {
+bool GfMenuObjMercenaryReport::seqStart(GF_MENU_SEQ_DELTA) {
     for (unsigned int i = 0; i < GfDataMercenaries::getTeamNum(); i++) {
         GfDataMercenaries::Team* team = GfDataMercenaries::getTeamByIndex(i);
         if (team != nullptr && GfDataMercenaries::isTeamStateReward(team->m_teamId)) {
@@ -280,7 +280,7 @@ void GfMenuObjMercenaryReport::RewardListener::reciveEvent(const ui::EventData& 
     }
 }
 
-bool GfMenuObjMercenaryReport::seqEnd() {
+bool GfMenuObjMercenaryReport::seqEnd(GF_MENU_SEQ_DELTA) {
     if (GfMenuManager::isSwitchingFullScreen()) {
         return false;
     }
@@ -288,7 +288,7 @@ bool GfMenuObjMercenaryReport::seqEnd() {
     return true;
 }
 
-bool GfMenuObjMercenaryReport::seqDispBlade() {
+bool GfMenuObjMercenaryReport::seqDispBlade(GF_MENU_SEQ_DELTA) {
     GfMenuObjUtil::ImageParam imageParam;
     ui::UIObjectAcc image(m_handle, "IMG_bl_img");
     if (!m_rewardShown) {
@@ -322,7 +322,7 @@ bool GfMenuObjMercenaryReport::seqDispBlade() {
     return true;
 }
 
-bool GfMenuObjMercenaryReport::seqDispInfo() {
+bool GfMenuObjMercenaryReport::seqDispInfo(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_report");
     ui::UIObjectAcc effect(acc.m_handle, "IMG_report_eff");
     if (!m_rewardShown) {
@@ -347,7 +347,7 @@ bool GfMenuObjMercenaryReport::seqDispInfo() {
     return true;
 }
 
-bool GfMenuObjMercenaryReport::seqClose() {
+bool GfMenuObjMercenaryReport::seqClose(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     if (!m_rewardShown) {
         GfMenuObjUtil::CtrlParam param;
@@ -376,7 +376,7 @@ bool GfMenuObjMercenaryReport::seqClose() {
     return true;
 }
 
-bool GfMenuObjMercenaryReport::seqCheckAchive() {
+bool GfMenuObjMercenaryReport::seqCheckAchive(GF_MENU_SEQ_DELTA) {
     if (m_bladeList->getSize() != 0) {
         while (m_bladeList->getSize() != 0) {
             if (GfMenuObjUtil::isBladeAchivementReleased(m_bladeList->getContents(0).m_blade)) {
@@ -397,7 +397,7 @@ bool GfMenuObjMercenaryReport::seqCheckAchive() {
     return true;
 }
 
-bool GfMenuObjMercenaryReport::seqWaitLoadKizuna() {
+bool GfMenuObjMercenaryReport::seqWaitLoadKizuna(GF_MENU_SEQ_DELTA) {
     if (GfMenuManager::isSwitchingFullScreen()) {
         return false;
     }
@@ -409,7 +409,7 @@ bool GfMenuObjMercenaryReport::seqWaitLoadKizuna() {
     return true;
 }
 
-bool GfMenuObjMercenaryReport::seqWaitEndKizuna() {
+bool GfMenuObjMercenaryReport::seqWaitEndKizuna(GF_MENU_SEQ_DELTA) {
     if (!m_kizunaContext->isTerm() || GfMenuManager::isSwitchingFullScreen()) {
         return false;
     }

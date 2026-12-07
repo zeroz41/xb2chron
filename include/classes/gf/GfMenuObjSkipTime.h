@@ -20,7 +20,7 @@ public:
     virtual ~GfMenuObjSkipTime();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // shows the time now and the time to skip to on the layout: the plugin of the second's text
     static ui::UIObjectTimePlugin* setupTimeChange(ui::UIObjectAcc& acc, GameTime& time, GameTime& newTime);
     static void refreshSelect(ui::UIObjectAcc& acc, unsigned int select);  // marks tag 1 or 2 selected

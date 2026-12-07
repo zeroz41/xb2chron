@@ -57,8 +57,8 @@ void GfMenuObjItemList2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjItemList2::update() {
-    GfMenuObject::update();
+void GfMenuObjItemList2::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjItemList2::initialize() {

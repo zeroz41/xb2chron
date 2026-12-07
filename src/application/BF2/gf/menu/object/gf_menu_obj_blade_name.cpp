@@ -68,9 +68,9 @@ void GfMenuObjBladeName::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeName::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjBladeName::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeName::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -113,7 +113,7 @@ void GfMenuObjBladeName::MainListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjBladeName::seqStart() {
+bool GfMenuObjBladeName::seqStart(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     unsigned int blade = GfMenuReference::getReferenceBladeID(0);
     if (blade == 0) {
@@ -131,7 +131,7 @@ bool GfMenuObjBladeName::seqStart() {
     return true;
 }
 
-bool GfMenuObjBladeName::seqApperRare() {
+bool GfMenuObjBladeName::seqApperRare(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc base(m_handle, "IMG_bl_name_base");
     base.setDisp(true);
     base.startAnimation("rare", false);
@@ -139,7 +139,7 @@ bool GfMenuObjBladeName::seqApperRare() {
     return true;
 }
 
-bool GfMenuObjBladeName::seqApperWait() {
+bool GfMenuObjBladeName::seqApperWait(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc base(m_handle, "IMG_bl_name_base");
     if (base.isPlayingAnimation()) {
         return false;
@@ -149,7 +149,7 @@ bool GfMenuObjBladeName::seqApperWait() {
     return true;
 }
 
-bool GfMenuObjBladeName::seqApperNormal() {
+bool GfMenuObjBladeName::seqApperNormal(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc base(m_handle, "IMG_bl_name_base");
     base.setDisp(true);
     base.startAnimation("common", false);
@@ -168,7 +168,7 @@ inline bool GfMenuObjBladeName::seqApperName() {
     return true;
 }
 
-bool GfMenuObjBladeName::seqLeave() {
+bool GfMenuObjBladeName::seqLeave(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     bool done = false;
     if (!m_leaving) {

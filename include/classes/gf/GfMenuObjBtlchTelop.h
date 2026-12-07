@@ -20,15 +20,15 @@ public:
     virtual ~GfMenuObjBtlchTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name them. seqAnimWait waits for m_animHandle's animation; seqEnd sends LAY_main the close event
     // (0x22); seqCtrlWait waits for m_ctrl's control; seqResultOpenSuccessSE and seqResultOpenFailedSE do nothing (true
     // at once).
-    bool seqAnimWait();
-    bool seqEnd();
-    bool seqCtrlWait();
-    bool seqResultOpenSuccessSE();
-    bool seqResultOpenFailedSE();
+    bool seqAnimWait(GF_MENU_SEQ_DELTA);
+    bool seqEnd(GF_MENU_SEQ_DELTA);
+    bool seqCtrlWait(GF_MENU_SEQ_DELTA);
+    bool seqResultOpenSuccessSE(GF_MENU_SEQ_DELTA);
+    bool seqResultOpenFailedSE(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them. What they do: each shows a telop part, plays its animation on its base image (into
     // m_animHandle) and starts a control (into m_ctrl): seqStartTitleOpen the start (LAY_start,
     // "start_battlechallenge", SE dlc_se_btl_chbtl001 unless GfMenuObjBtlchTutorial::isOpen), then seqStartOpen
@@ -38,17 +38,17 @@ public:
     // (LAY_success_title, "start_success") with seqResultFadeoutSuccess ("end_success"); seqResultOpenFailed its
     // failure or time-up (m_result 1: LAY_failed_title, 2: LAY_timeup_title, "start_failed") with
     // seqResultFadeoutFailed ("end_failed"). All return true.
-    bool seqStartTitleOpen();
-    bool seqWaveOpen();
-    bool seqWaveOpen2();
-    bool seqResultOpenSuccess();
-    bool seqResultOpenFailed();
-    bool seqStartOpen();
-    bool seqStartFadeout();
-    bool seqWaveFadeout();
-    bool seqWaveFadeout2();
-    bool seqResultFadeoutSuccess();
-    bool seqResultFadeoutFailed();
+    bool seqStartTitleOpen(GF_MENU_SEQ_DELTA);
+    bool seqWaveOpen(GF_MENU_SEQ_DELTA);
+    bool seqWaveOpen2(GF_MENU_SEQ_DELTA);
+    bool seqResultOpenSuccess(GF_MENU_SEQ_DELTA);
+    bool seqResultOpenFailed(GF_MENU_SEQ_DELTA);
+    bool seqStartOpen(GF_MENU_SEQ_DELTA);
+    bool seqStartFadeout(GF_MENU_SEQ_DELTA);
+    bool seqWaveFadeout(GF_MENU_SEQ_DELTA);
+    bool seqWaveFadeout2(GF_MENU_SEQ_DELTA);
+    bool seqResultFadeoutSuccess(GF_MENU_SEQ_DELTA);
+    bool seqResultFadeoutFailed(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: clears m_seq, stops m_ctrl's control and m_animHandle's animation, and
     // hides LAY_start, LAY_start_title, LAY_start_bch, LAY_wave, LAY_wave_title, LAY_result, LAY_success_title,
     // LAY_failed_title, LAY_timeup_title and LAY_result_info.

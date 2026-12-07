@@ -25,7 +25,7 @@ public:
     virtual ~GfMenuObjTutorial();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // the tutorial window attached under 0x7A: its text (event 0x101), focus (0x102) and icon (0x103) of an index
     // open (with a parameter) or close, start (0x104) begins it and closeAll (0x22) ends it
     static void openText(unsigned int index, const TextParam& param);
@@ -37,9 +37,9 @@ public:
     static void closeIcon(unsigned int index);
     static void start();
     static void closeAll();
-    bool seqTelopStart();
-    bool seqTelopEnd();
-    bool seqEnd();
+    bool seqTelopStart(GF_MENU_SEQ_DELTA);
+    bool seqTelopEnd(GF_MENU_SEQ_DELTA);
+    bool seqEnd(GF_MENU_SEQ_DELTA);
     GfMenuSequence<GfMenuObjTutorial, 8> m_seq;
     // seqTelopStart and seqTelopEnd: the telop's animation was started (the name is not the original's)
     bool m_telopStarted;

@@ -29,7 +29,7 @@ public:
     virtual ~GfMenuObjBlWeapon2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // binds the blade weapon menu to that call context; false while it cannot yet (GfMenuObjShop::
     // seqWaitLoadBlWeapon retries it each update after resetting the context)
@@ -60,10 +60,10 @@ public:
     void closeCharChange();
     bool seqStart();
     bool seqSrcLeave();
-    bool seqEnd();
-    bool seqSrcAppear();
-    bool seqSrcEffect();
-    bool seqDstResume();
+    bool seqEnd(GF_MENU_SEQ_DELTA);
+    bool seqSrcAppear(GF_MENU_SEQ_DELTA);
+    bool seqSrcEffect(GF_MENU_SEQ_DELTA);
+    bool seqDstResume(GF_MENU_SEQ_DELTA);
 
     GfMenuItemList* m_items;                         // the chips listed (initialize creates it)
     ui::UISelectObjList* m_select;                   // the list's selection (initialize creates it)

@@ -19,7 +19,7 @@ public:
     virtual ~GfMenuObjMainSubmenu();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // (the field names below are not the original's)
     unsigned int m_kind;          // 1 book, 2 crystal, 3 system: which item table initialize picked
     unsigned int m_guideText;     // GfMenuObjOperationInfo::setGuideText's when the list opens

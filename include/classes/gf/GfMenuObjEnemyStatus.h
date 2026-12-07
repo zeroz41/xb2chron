@@ -28,7 +28,7 @@ public:
     virtual ~GfMenuObjEnemyStatus();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it (1.0.0's copy, fn_710045D1BC, is unnamed
     // too). A member because it sits in this class's unit and only MainListener::reciveEvent calls it. What it

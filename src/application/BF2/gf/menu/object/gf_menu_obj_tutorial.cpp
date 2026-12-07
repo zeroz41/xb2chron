@@ -152,9 +152,9 @@ void GfMenuObjTutorial::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTutorial::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjTutorial::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjTutorial::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -319,7 +319,7 @@ void GfMenuObjTutorial::MainListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjTutorial::seqTelopStart() {
+bool GfMenuObjTutorial::seqTelopStart(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc img(m_handle, "IMG_start");
     if (!m_telopStarted) {
         ui::UIObjectAcc lay(m_handle, "LAY_start");
@@ -352,7 +352,7 @@ bool GfMenuObjTutorial::seqTelopStart() {
     return true;
 }
 
-bool GfMenuObjTutorial::seqTelopEnd() {
+bool GfMenuObjTutorial::seqTelopEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc img(m_handle, "IMG_start");
     if (!m_telopStarted) {
         img.startAnimation("end", false);
@@ -379,7 +379,7 @@ bool GfMenuObjTutorial::seqTelopEnd() {
     return true;
 }
 
-bool GfMenuObjTutorial::seqEnd() {
+bool GfMenuObjTutorial::seqEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     ui::EventData event;
     event.m_type = 0x105;
@@ -388,11 +388,19 @@ bool GfMenuObjTutorial::seqEnd() {
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjTutorial>(const mm::mtl::Delegate<bool(float)>*, float);
+
+template bool gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjTutorial>(const mm::mtl::Delegate<bool()>*);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

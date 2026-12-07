@@ -154,9 +154,9 @@ void GfMenuObjSaveLoad2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjSaveLoad2::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjSaveLoad2::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjSaveLoad2::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -476,7 +476,7 @@ void GfMenuObjSaveLoad2::refreshSave(ui::UIObjectAcc& acc, unsigned int refresh)
     GfMenuObjUtil::placeObjectH(m_selectList, center, width);
 }
 
-bool GfMenuObjSaveLoad2::seqSave() {
+bool GfMenuObjSaveLoad2::seqSave(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfMenuObject::disableInput(main.m_handle);
     GfMenuObjMainMenu2::setCloseKeyEnable(false);
@@ -485,7 +485,7 @@ bool GfMenuObjSaveLoad2::seqSave() {
     return true;
 }
 
-bool GfMenuObjSaveLoad2::seqSaveWait() {
+bool GfMenuObjSaveLoad2::seqSaveWait(GF_MENU_SEQ_DELTA) {
     if (GfReqManager::isValid(m_saveReq)) {
         return false;
     }
@@ -501,7 +501,7 @@ bool GfMenuObjSaveLoad2::seqSaveWait() {
     return true;
 }
 
-bool GfMenuObjSaveLoad2::seqSaveWaitToClose() {
+bool GfMenuObjSaveLoad2::seqSaveWaitToClose(GF_MENU_SEQ_DELTA) {
     if (GfReqManager::isValid(m_saveReq)) {
         return false;
     }

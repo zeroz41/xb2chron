@@ -57,13 +57,13 @@ void GfMenuObjDamageValue::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjDamageValue::update() {
+void GfMenuObjDamageValue::update(GF_MENU_UPDATE_INFO) {
     const mm::mtl::FixedQueue<OpenParam, 32>& requests = s_queue;
     for (mm::mtl::FixedQueue<OpenParam, 32>::const_iterator it = requests.begin(); it != requests.end(); ++it) {
         myOpen(*it);
     }
     s_queue.clear();
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 // 0x71003E634C myOpen(const OpenParam&) (GfMenuObjDamageValue::myOpen): not identical yet

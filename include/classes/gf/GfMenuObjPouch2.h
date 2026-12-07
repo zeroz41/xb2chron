@@ -42,7 +42,7 @@ public:
     virtual ~GfMenuObjPouch2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static void setupSlot(ui::UIObjectAcc& acc, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> number);
     static void updateSlotList(GfMenuItemList* items);
     static void refreshSlot(ui::UIObjectAcc& acc, unsigned int index);
@@ -52,10 +52,10 @@ public:
                          unsigned int index);
     static void setFavFlag(unsigned int driver, unsigned int chr, mm::mtl::FixedArray<FavoriteFlag, 4>& flags,
                            const GfMenuBladeList* blades);
-    bool seqFavOpen();
-    bool seqFavLoop();
-    bool seqFavClose();
-    bool seqFavPouchIn();
+    bool seqFavOpen(GF_MENU_SEQ_DELTA);
+    bool seqFavLoop(GF_MENU_SEQ_DELTA);
+    bool seqFavClose(GF_MENU_SEQ_DELTA);
+    bool seqFavPouchIn(GF_MENU_SEQ_DELTA);
     static void setupResult(ui::UIObjectAcc& acc);
     static void refreshResult(ui::UIObjectAcc& acc, const GfMenuBladeList* blades);
     static void setupFilter(ui::UIObjectAcc& acc, unsigned int filter);

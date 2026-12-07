@@ -138,10 +138,10 @@ void GfMenuObjBladeSet2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeSet2::update() {
-    m_seq.update();
-    m_subSeq.update();
-    GfMenuObject::update();
+void GfMenuObjBladeSet2::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_subSeq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeSet2::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
@@ -401,11 +401,19 @@ bool GfMenuObjBladeSet2::checkBladeSet(unsigned int blade, GfMenuBladeList* list
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjBladeSet2>(const mm::mtl::Delegate<bool(float)>*, float);
+
+template bool gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjBladeSet2>(const mm::mtl::Delegate<bool()>*);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

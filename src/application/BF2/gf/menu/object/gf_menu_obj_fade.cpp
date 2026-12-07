@@ -71,8 +71,8 @@ void GfMenuObjFade::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjFade::update() {
-    GfMenuObject::update();
+void GfMenuObjFade::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 // a fade's start (0xA) or end (0xB) on a channel, as a game event from the channel's image (the name is not the

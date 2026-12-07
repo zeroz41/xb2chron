@@ -155,9 +155,9 @@ void GfMenuObjEvTheater::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEvTheater::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjEvTheater::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 bool GfMenuObjEvTheater::updateTimezone(unsigned int value) {
@@ -970,7 +970,7 @@ void GfMenuObjEvTheater::PreviewListener::reciveEvent(const ui::EventData& event
     }
 }
 
-bool GfMenuObjEvTheater::seqWaitStreaming() {
+bool GfMenuObjEvTheater::seqWaitStreaming(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_preview");
     m_previewTime += GfMenuManager::getUpdateDT();
     if (m_previewTime < 5.0f && image.isStreaming()) {
@@ -982,7 +982,7 @@ bool GfMenuObjEvTheater::seqWaitStreaming() {
     return true;
 }
 
-bool GfMenuObjEvTheater::seqStartInput() {
+bool GfMenuObjEvTheater::seqStartInput(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_preview");
     ui::EventData event;
     event.m_type = 0x105;

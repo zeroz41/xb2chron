@@ -34,13 +34,13 @@ public:
     static void closeAll();  // closes every popup (GfMenuManyObjects::closeAll with close)
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     bool seqExecContinue();
     static void pausePickup();
     static void continuePickup(unsigned int param);
 
     // 2.0.0's symbols name it. What it does: clears m_giftWait and answers true (the job is done).
-    bool seqGiftEnd();
+    bool seqGiftEnd(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: plays IMG_gift_icon's "out" animation, then seqGiftEnd.
     bool seqGiftOut();
     // 2.0.0's symbols name it. What it does: waits (false) while GfMenuManager::isFading; then shows IMG_gift_icon,

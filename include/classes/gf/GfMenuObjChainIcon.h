@@ -19,7 +19,7 @@ public:
     virtual ~GfMenuObjChainIcon();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // a LAY_chain_icon_root copy over the object, its handle (0 for none); the oldest one closes past 32
     static unsigned int open(const OpenParam& param);
     static void close(unsigned int handle);  // fades that copy out (event 0x22)

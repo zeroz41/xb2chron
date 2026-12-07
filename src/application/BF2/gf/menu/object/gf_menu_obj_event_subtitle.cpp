@@ -54,8 +54,8 @@ void GfMenuObjEventSubtitle::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEventSubtitle::update() {
-    GfMenuObject::update();
+void GfMenuObjEventSubtitle::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjEventSubtitle::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

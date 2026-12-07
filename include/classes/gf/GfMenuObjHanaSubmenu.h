@@ -19,7 +19,7 @@ public:
     virtual ~GfMenuObjHanaSubmenu();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static void setupSubmenu(ui::UIObjectAcc& acc);  // the three entries' icons and the texts docked to them
     static void returnHanaSubMenu();  // back from a submenu entry's menu (event 0x101)
     // 1.0.0's (out of line there; 3.0.1 has no copies): the common fades, heard by the handle's object

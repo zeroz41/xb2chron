@@ -199,7 +199,7 @@ bool GfMenuObjBladeCreate::seqStart() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqWaitLoading() {
+bool GfMenuObjBladeCreate::seqWaitLoading(GF_MENU_SEQ_DELTA) {
     return !m_pageContext.m_modelView->isLoading();
 }
 
@@ -251,12 +251,12 @@ bool GfMenuObjBladeCreate::seqEnd() {
     return true;
 }
 
-void GfMenuObjBladeCreate::update() {
-    m_seq.update();
+void GfMenuObjBladeCreate::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (m_pageContext.m_modelView != nullptr) {
         m_pageContext.m_modelView->update();
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeCreate::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -530,7 +530,7 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
     }
 }
 
-bool GfMenuObjBladeCreate::seqSetupCrystal() {
+bool GfMenuObjBladeCreate::seqSetupCrystal(GF_MENU_SEQ_DELTA) {
     GfMenuDriverList* list = m_pageContext.m_driverList;
     unsigned int driver = list->getContents(list->getIndex(false)).m_driver;
     {
@@ -956,7 +956,7 @@ void GfMenuObjBladeCreate::ResultListener::reciveEvent(const ui::EventData& even
     }
 }
 
-bool GfMenuObjBladeCreate::seqResultStart() {
+bool GfMenuObjBladeCreate::seqResultStart(GF_MENU_SEQ_DELTA) {
     pad_1120 = false;
     m_seq.addJob(&GfMenuObjBladeCreate::seqResultConfirm);
     return true;
@@ -1059,7 +1059,7 @@ void GfMenuObjBladeCreate::BoosterNumListener::reciveEvent(const ui::EventData& 
     }
 }
 
-bool GfMenuObjBladeCreate::seqCreateSetup() {
+bool GfMenuObjBladeCreate::seqCreateSetup(GF_MENU_SEQ_DELTA) {
     m_seq.addJob(&GfMenuObjBladeCreate::seqCreateStartDriver);
     m_seq.addWait(120);
     m_seq.addJob(&GfMenuObjBladeCreate::seqCreateStartSE);
@@ -1070,7 +1070,7 @@ bool GfMenuObjBladeCreate::seqCreateSetup() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateSkipToReslt() {
+bool GfMenuObjBladeCreate::seqCreateSkipToReslt(GF_MENU_SEQ_DELTA) {
     if (GfMenuManager::isFading()) {
         return false;
     }
@@ -1078,7 +1078,7 @@ bool GfMenuObjBladeCreate::seqCreateSkipToReslt() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateStartDriver() {
+bool GfMenuObjBladeCreate::seqCreateStartDriver(GF_MENU_SEQ_DELTA) {
     GfMenuDriverList* list = m_pageContext.m_driverList;
     GfMenuModelView* view = m_pageContext.m_modelView;
     unsigned int driver = list->getContents(list->getIndex(false)).m_driver;
@@ -1087,7 +1087,7 @@ bool GfMenuObjBladeCreate::seqCreateStartDriver() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateStartSE() {
+bool GfMenuObjBladeCreate::seqCreateStartSE(GF_MENU_SEQ_DELTA) {
     if (m_se[1] != 0) {
         GfMenuObjUtil::stopSE(m_se[1], 0.0f);
         m_se[1] = 0;
@@ -1096,7 +1096,7 @@ bool GfMenuObjBladeCreate::seqCreateStartSE() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateWaitDriver() {
+bool GfMenuObjBladeCreate::seqCreateWaitDriver(GF_MENU_SEQ_DELTA) {
     GfMenuDriverList* list = m_pageContext.m_driverList;
     unsigned int driver = list->getContents(list->getIndex(false)).m_driver;
     GfMenuModelView* view = m_pageContext.m_modelView;
@@ -1107,21 +1107,21 @@ bool GfMenuObjBladeCreate::seqCreateWaitDriver() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateWaitFade() {
+bool GfMenuObjBladeCreate::seqCreateWaitFade(GF_MENU_SEQ_DELTA) {
     return !GfMenuManager::isFading();
 }
 
-bool GfMenuObjBladeCreate::seqCreatePlayJingle() {
+bool GfMenuObjBladeCreate::seqCreatePlayJingle(GF_MENU_SEQ_DELTA) {
     GfMenuObjUtil::stopBGM(m_bgm, 1.0f);
     m_bgm = SoundHandle::kNone;
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreatePlayBgmAfter() {
+bool GfMenuObjBladeCreate::seqCreatePlayBgmAfter(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateCtrlBlade() {
+bool GfMenuObjBladeCreate::seqCreateCtrlBlade(GF_MENU_SEQ_DELTA) {
     unsigned int blade = *pad_1128.begin();
     switch (pad_1144) {
     case 0: {
@@ -1181,7 +1181,7 @@ bool GfMenuObjBladeCreate::seqCreateCtrlBlade() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateWaitBlade() {
+bool GfMenuObjBladeCreate::seqCreateWaitBlade(GF_MENU_SEQ_DELTA) {
     unsigned int blade = *pad_1128.begin();
     GfMenuModelView* view = m_pageContext.m_modelView;
     if (view->isObjectCtrlBusy(view->findGfObj(4, blade))) {
@@ -1210,7 +1210,7 @@ bool GfMenuObjBladeCreate::seqCreateWaitBlade() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateStartEvent() {
+bool GfMenuObjBladeCreate::seqCreateStartEvent(GF_MENU_SEQ_DELTA) {
     for (unsigned int i = 0; i < m_pageContext.m_driverList->getSize(); i++) {
         unsigned int driver = m_pageContext.m_driverList->getContents(i).m_driver;
         GfObjAcc acc(m_pageContext.m_modelView->findGfObj(3, driver));
@@ -1240,7 +1240,7 @@ bool GfMenuObjBladeCreate::seqCreateStartEvent() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqCreateWaitEvent() {
+bool GfMenuObjBladeCreate::seqCreateWaitEvent(GF_MENU_SEQ_DELTA) {
     if (m_eventSignal->m_active) {
         return false;
     }
@@ -1253,7 +1253,7 @@ bool GfMenuObjBladeCreate::seqCreateWaitEvent() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqResultConfirm() {
+bool GfMenuObjBladeCreate::seqResultConfirm(GF_MENU_SEQ_DELTA) {
     if (!pad_1120) {
         if (pad_11B4 && pad_11BC) {
             GfMenuDriverList* list = m_pageContext.m_driverList;
@@ -1296,7 +1296,7 @@ bool GfMenuObjBladeCreate::seqResultConfirm() {
     return true;
 }
 
-bool GfMenuObjBladeCreate::seqResultEnd() {
+bool GfMenuObjBladeCreate::seqResultEnd(GF_MENU_SEQ_DELTA) {
     unsigned int blade = m_pageContext.m_blade;
     m_pageContext.m_modelView->delGfObj(4, blade);
     m_pageContext.m_modelView->stopCameraMotion();
@@ -1332,9 +1332,15 @@ const char* GfMenuBladeCreateCamera::getName() const {
 // instantiated for gf::GfMenuObjBladeCreate::initialize, gf::GfMenuObjMainMenu2::openChrChangeSub, gf::GfMenuObjPartyForm3::DriverSelectListener::reciveEvent (not written yet)
 template mm::mtl::Vector<gf::MenuDriverInfo>::iterator mm::mtl::Vector<gf::MenuDriverInfo>::erase(gf::MenuDriverInfo*);
 
+#ifdef XC2_SW2
+template bool gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

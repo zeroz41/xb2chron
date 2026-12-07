@@ -209,12 +209,12 @@ void GfMenuObjMainMenu2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMainMenu2::update() {
+void GfMenuObjMainMenu2::update(GF_MENU_UPDATE_INFO) {
     if (m_menuId != 0x28) {
         s_openMenuID = m_menuId;
     }
-    m_seq.update();
-    GfMenuObject::update();
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 // 1.0.0's moveMainMenu (0x7100485C14), inlined into the main listener in 1.0.0 and 3.0.1 alike: LAY_move placed for
@@ -457,7 +457,7 @@ void GfMenuObjMainMenu2::setupMainMenu(ui::UIObjectAcc& acc, const mm::mtl::Fixe
     bg.startAnimation("loop", false);
 }
 
-bool GfMenuObjMainMenu2::seqExecTerm() {
+bool GfMenuObjMainMenu2::seqExecTerm(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_main"));
     if (GfMenuObjUtil::isValidExpansion(3)) {

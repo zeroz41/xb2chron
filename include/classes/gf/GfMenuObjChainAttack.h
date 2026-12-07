@@ -30,7 +30,7 @@ public:
     virtual ~GfMenuObjChainAttack();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // a selection of LAY_turn_sel can be chosen when its reference number is 0; any other layer's always
     virtual bool isEnableSelect(unsigned int id, int select);  // slot 7
 

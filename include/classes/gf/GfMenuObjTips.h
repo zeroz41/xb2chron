@@ -18,7 +18,7 @@ public:
     virtual ~GfMenuObjTips();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name it. What it does: registers full-screen layer 0x12E's open parameter, the menu id its caller
     // (startBtlchTutorial) passes.
     static void registStartTutorialID(unsigned int menuId);

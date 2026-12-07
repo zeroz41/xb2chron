@@ -53,9 +53,9 @@ void GfMenuObjBalloon::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBalloon::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjBalloon::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 int GfMenuObjBalloon::setupEvTalk(unsigned int handle, int msgId, int nameId) {
@@ -526,7 +526,11 @@ void GfMenuObjBalloon::openEventSelectExp(GfMenuCallContext* context, const Open
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjBalloon>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjBalloon>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

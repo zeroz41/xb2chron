@@ -19,17 +19,17 @@ public:
     virtual ~GfMenuObjMercenaryReport();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // its sequence's jobs (1.0.0's names)
-    bool seqDispReward();
-    bool seqStart();
-    bool seqEnd();
-    bool seqDispBlade();
-    bool seqDispInfo();
-    bool seqClose();
-    bool seqCheckAchive();
-    bool seqWaitLoadKizuna();
-    bool seqWaitEndKizuna();
+    bool seqDispReward(GF_MENU_SEQ_DELTA);
+    bool seqStart(GF_MENU_SEQ_DELTA);
+    bool seqEnd(GF_MENU_SEQ_DELTA);
+    bool seqDispBlade(GF_MENU_SEQ_DELTA);
+    bool seqDispInfo(GF_MENU_SEQ_DELTA);
+    bool seqClose(GF_MENU_SEQ_DELTA);
+    bool seqCheckAchive(GF_MENU_SEQ_DELTA);
+    bool seqWaitLoadKizuna(GF_MENU_SEQ_DELTA);
+    bool seqWaitEndKizuna(GF_MENU_SEQ_DELTA);
     unsigned int m_teamId;           // GfMenuReference::setReferenceTeamID's (the name is not the original's)
     GfMenuBladeList* m_bladeList;    // the team's blades for the adapters (the name is not the original's)
     GfMenuSequence<GfMenuObjMercenaryReport, 10> m_seq;

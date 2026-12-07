@@ -110,16 +110,16 @@ void GfMenuObjNpcTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjNpcTelop::update() {
+void GfMenuObjNpcTelop::update(GF_MENU_UPDATE_INFO) {
     if (!GfMenuObjUtil::isValidExpansion(3)) {
         return;
     }
-    m_seq0.update();
-    m_seq1.update();
-    GfMenuObject::update();
+    m_seq0.update(GF_MENU_UPDATE_ARG);
+    m_seq1.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
-bool GfMenuObjNpcTelop::seqWaitStream() {
+bool GfMenuObjNpcTelop::seqWaitStream(GF_MENU_SEQ_DELTA) {
     if (m_idList != nullptr) {
         ui::UIObjectAcc acc(m_handle, "LAY_main");
         mm::mtl::FixStr<32> name;
@@ -137,17 +137,17 @@ bool GfMenuObjNpcTelop::seqWaitStream() {
     return true;
 }
 
-bool GfMenuObjNpcTelop::seqWaitCloseFullscreen() {
+bool GfMenuObjNpcTelop::seqWaitCloseFullscreen(GF_MENU_SEQ_DELTA) {
     return !GfMenuManager::isOpenFullScreen();
 }
 
-bool GfMenuObjNpcTelop::seqEndHitonowa() {
+bool GfMenuObjNpcTelop::seqEndHitonowa(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc dummy(m_handle, "LAY_dummy");
     GfMenuObject::sendCloseEvent(dummy.m_handle, 0, 0.0f);
     return true;
 }
 
-bool GfMenuObjNpcTelop::seqStart() {
+bool GfMenuObjNpcTelop::seqStart(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     float delay = 0.0f;
     for (unsigned int i = 0; i < m_idList->getSize(); i++) {

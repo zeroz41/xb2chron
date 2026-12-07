@@ -17,7 +17,7 @@ public:
     virtual ~GfMenuObjBattleTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // one combo line of a unite combo telop (packed in one word; the names are not the original's)
     struct UniteCombo {
         unsigned char m_type;  // 0, 1, 2: the line

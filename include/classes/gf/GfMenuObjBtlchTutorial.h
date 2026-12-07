@@ -18,7 +18,7 @@ public:
     virtual ~GfMenuObjBtlchTutorial();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name it. What it does: registers full-screen layer 0x67's open parameter, the menu id its caller
     // (startBtlchTutorial) passes.
     static void registStartTutorialID(unsigned int menuId);
@@ -28,15 +28,15 @@ public:
     // 2.0.0's symbols name it. What it does: returns s_Open (set while an instance lives).
     static bool isOpen();
     // 2.0.0's symbols name it. What it does: returns true once the UI manager is not loading (a sequence job's shape).
-    bool seqWaitLoading();
+    bool seqWaitLoading(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: shows LAY_list's items, each the "title" text of BDAT table 0x101 row of
     // m_idList's page entry, and the cursor on the selected one.
     void refreshList();
     // 2.0.0's symbols name them. What they do: seqStartTelop resets m_context, starts it with m_telopParam
     // (GfMenuObjBtlchTelop::open) and queues seqWaitTelop; seqWaitTelop waits for the context to end, then queues a
     // 4-frame wait and seqStartTelop again.
-    bool seqStartTelop();
-    bool seqWaitTelop();
+    bool seqStartTelop(GF_MENU_SEQ_DELTA);
+    bool seqWaitTelop(GF_MENU_SEQ_DELTA);
 
     class ListListener;
     class TutorialListener;

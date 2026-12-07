@@ -52,8 +52,8 @@ void GfMenuObjOtherCursor::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjOtherCursor::update() {
-    GfMenuObject::update();
+void GfMenuObjOtherCursor::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
     ui::UIObjectAcc acc(m_cursor);
     if (acc.m_object != nullptr && !acc.isTerm()) {
         if (m_target != GfMenuManager::getAccessObjHandle()) {

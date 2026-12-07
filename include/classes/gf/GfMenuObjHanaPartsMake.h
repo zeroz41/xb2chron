@@ -31,7 +31,7 @@ public:
     virtual ~GfMenuObjHanaPartsMake();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // 1.0.0's helper (out of line there), inlined into its callers in 3.0.1
     static void sendEvent(unsigned int handle, unsigned int type, unsigned int param) {

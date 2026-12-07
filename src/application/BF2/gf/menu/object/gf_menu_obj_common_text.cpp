@@ -315,8 +315,8 @@ void GfMenuObjCommonText::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCommonText::update() {
-    GfMenuObject::update();
+void GfMenuObjCommonText::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjCommonText::setupDialog(unsigned int handle) {

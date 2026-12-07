@@ -36,12 +36,12 @@ public:
     void initializeSub(ui::UIObjectAcc& main);
     void setupList(unsigned int quest);  // selects the parent of that quest when it is listed
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     void changeView(unsigned int view);
     bool changeThumbPage(int page);  // false when there is one page or none
-    bool seqActivateStart();
-    bool seqActivateSelect();
-    bool seqEnd();
+    bool seqActivateStart(GF_MENU_SEQ_DELTA);
+    bool seqActivateSelect(GF_MENU_SEQ_DELTA);
+    bool seqEnd(GF_MENU_SEQ_DELTA);
     // sends an event of that type to an object, to LAY_main when it is 0 (the listeners pass a sibling they search
     // for, or their own object). Inline: its UIObjectAcc and EventData sit above the callers' locals in their
     // frames. The name is not the original's.

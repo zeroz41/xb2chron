@@ -158,9 +158,9 @@ void GfMenuObjCharSelect::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCharSelect::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjCharSelect::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjCharSelect::setPartyData(mm::mtl::FixedArray<DriverData, 5>& drivers, GfMenuDriverList* list) {
@@ -624,7 +624,7 @@ bool GfMenuObjCharSelect::seqStreamWaitStatBlBefore() {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqConfSpecialWaitError() {
+bool GfMenuObjCharSelect::seqConfSpecialWaitError(GF_MENU_SEQ_DELTA) {
     if (GfMenuManager::isOpenCommonWindow()) {
         return false;
     }
@@ -633,17 +633,17 @@ bool GfMenuObjCharSelect::seqConfSpecialWaitError() {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpHomuraToHikari() {
+bool GfMenuObjCharSelect::seqSpHomuraToHikari(GF_MENU_SEQ_DELTA) {
     GfGameUtil::changeHikariCurrent(true);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpHikariToHomura() {
+bool GfMenuObjCharSelect::seqSpHikariToHomura(GF_MENU_SEQ_DELTA) {
     GfGameUtil::changeHikariCurrent(false);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpNiaChangeBl() {
+bool GfMenuObjCharSelect::seqSpNiaChangeBl(GF_MENU_SEQ_DELTA) {
     SCOM_NIA_BLADE::create(true);
     unsigned int num = 0;
     for (unsigned int i = 0; i < 3; i++) {
@@ -672,18 +672,18 @@ bool GfMenuObjCharSelect::seqSpNiaChangeBl() {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpNiaChangeDr() {
+bool GfMenuObjCharSelect::seqSpNiaChangeDr(GF_MENU_SEQ_DELTA) {
     SCOM_NIA_BLADE::create(false);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqReturn() {
+bool GfMenuObjCharSelect::seqReturn(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
     requestEvent(acc.m_handle, 0x107, 0);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqSpUpdateParty() {
+bool GfMenuObjCharSelect::seqSpUpdateParty(GF_MENU_SEQ_DELTA) {
     unsigned int driver = m_driverList->getContents(m_driverList->getIndex(false)).m_driver;
     GfMenuDriverList::PartySetup setup;
     setup.m_skipUnused = false;
@@ -702,13 +702,13 @@ bool GfMenuObjCharSelect::seqSpUpdateParty() {
     return true;
 }
 
-bool GfMenuObjCharSelect::seqReturnChange() {
+bool GfMenuObjCharSelect::seqReturnChange(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
     requestEvent(acc.m_handle, 0x107, 1);
     return true;
 }
 
-bool GfMenuObjCharSelect::seqConfirmItem() {
+bool GfMenuObjCharSelect::seqConfirmItem(GF_MENU_SEQ_DELTA) {
     if (!pad_6C0) {
         unsigned int item = m_itemList->getContents(m_itemList->getIndex(false)).m_id;
         if (item - 0x63C1 <= 3) {
@@ -810,9 +810,15 @@ bool GfMenuObjCharSelect::attach(GfMenuCallContext* context) {
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

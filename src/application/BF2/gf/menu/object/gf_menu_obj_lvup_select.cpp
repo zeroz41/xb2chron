@@ -124,9 +124,9 @@ void GfMenuObjLvupSelect::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjLvupSelect::update() {
-    m_seq.update();
-    GfMenuObject::update();
+void GfMenuObjLvupSelect::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjLvupSelect::updateBonusExp() {
@@ -278,7 +278,7 @@ void GfMenuObjLvupSelect::SelectListener::reciveEvent(ui::EventData const& event
     }
 }
 
-bool GfMenuObjLvupSelect::seqConfirmLevelUp() {
+bool GfMenuObjLvupSelect::seqConfirmLevelUp(GF_MENU_SEQ_DELTA) {
     if (!m_confirmOpen) {
         if (GfGameManager::isClearGame()) {
             GfMenuManager::openCommonWindow(0x104);
@@ -333,7 +333,7 @@ void GfMenuObjLvupSelect::DrImgListener::reciveEvent(ui::EventData const& event,
     }
 }
 
-bool GfMenuObjLvupSelect::seqConfirmLostExp() {
+bool GfMenuObjLvupSelect::seqConfirmLostExp(GF_MENU_SEQ_DELTA) {
     if (!m_confirmOpen) {
         GfMenuManager::openCommonWindow(0x102);
         m_confirmOpen = true;
@@ -352,7 +352,7 @@ bool GfMenuObjLvupSelect::seqConfirmLostExp() {
     return true;
 }
 
-bool GfMenuObjLvupSelect::seqExecLevelUp() {
+bool GfMenuObjLvupSelect::seqExecLevelUp(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc effect(m_handle, "IMG_lv_lvupeff@01");
     if (!m_confirmOpen) {
         effect.startAnimation("start", false);

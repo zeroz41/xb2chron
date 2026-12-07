@@ -58,8 +58,8 @@ void GfMenuObjSkipTime::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjSkipTime::update() {
-    GfMenuObject::update();
+void GfMenuObjSkipTime::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjSkipTime::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

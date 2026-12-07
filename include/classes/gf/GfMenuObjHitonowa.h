@@ -31,7 +31,7 @@ public:
     virtual ~GfMenuObjHitonowa();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // 2.0.0's symbols name it. What it does: registers full-screen layer 0x12F with a GfMenuTypes::Param whose menu is
     // 1. Caller: GfMenuObjNpcTelop::HitonowaListener::reciveEvent (gf_menu_obj_* code).
@@ -118,16 +118,16 @@ public:
     // sends LAY_main event 0x102
     bool seqDialogEnd();
     // waits for the m_busyCtrl control to end, then forgets it
-    bool seqCtrlWait();
+    bool seqCtrlWait(GF_MENU_SEQ_DELTA);
     // sends LAY_image event 0x101
-    bool seqStartImage();
+    bool seqStartImage(GF_MENU_SEQ_DELTA);
     // play voices "702870101", "703750201", "704670105" and "701580101" into m_voice
-    bool seqImageVoiceA();
-    bool seqImageVoiceB();
-    bool seqImageVoiceC();
-    bool seqImageVoiceD();
+    bool seqImageVoiceA(GF_MENU_SEQ_DELTA);
+    bool seqImageVoiceB(GF_MENU_SEQ_DELTA);
+    bool seqImageVoiceC(GF_MENU_SEQ_DELTA);
+    bool seqImageVoiceD(GF_MENU_SEQ_DELTA);
     // waits for m_voice's result to reach 3, then forgets it
-    bool seqVoiceWait();
+    bool seqVoiceWait(GF_MENU_SEQ_DELTA);
     // starts control 3 into m_busyCtrl
     bool seqStartLevelMax();
     // does nothing
@@ -141,35 +141,35 @@ public:
     // starts control 2 into m_busyCtrl
     bool seqStartLevelUp();
     // adds seqWaitStreaming2 and seqReturnMain to m_seq
-    bool seqReturn();
+    bool seqReturn(GF_MENU_SEQ_DELTA);
     // unless IMG_image@01 is still streaming: fades LAY_image in (preset time 6) into m_busyCtrl
-    bool seqWaitStreamingImg();
+    bool seqWaitStreamingImg(GF_MENU_SEQ_DELTA);
     // unless IMG_image@01 is still streaming: hides TXT_telop@04, plays IMG_telop_base's "end_max" and shows
     // LAY_image
-    bool seqWaitStreamingImgFirst();
+    bool seqWaitStreamingImgFirst(GF_MENU_SEQ_DELTA);
     // fades LAY_telop out (0.2) into m_busyCtrl
-    bool seqCloseTelop();
+    bool seqCloseTelop(GF_MENU_SEQ_DELTA);
     // m_seq's job seqStartGet adds last (not written yet)
-    bool seqMoveGet();
+    bool seqMoveGet(GF_MENU_SEQ_DELTA);
     // sets up the list object at m_cursor with m_ids[m_cursor] (dispResult), enables LAY_result's input and its
     // operation info, clears m_resultDone and calls createHitonowaGet
-    bool seqDispResult();
+    bool seqDispResult(GF_MENU_SEQ_DELTA);
     // waits for m_resultDone; then, when m_resultFadeOut is set, slides LAY_result out ("cmn_fade_motion_lr"
     // "fade_out_l") and clears it
-    bool seqConfirmGet();
+    bool seqConfirmGet(GF_MENU_SEQ_DELTA);
     // moves m_cursor on: adds seqMoveEntry while it is inside m_list, else seqReturn
-    bool seqNextEntry();
+    bool seqNextEntry(GF_MENU_SEQ_DELTA);
     // sets up m_ids[m_cursor] (delNpc with 0, refreshComplete), then moves m_cursor on: adds seqMoveLost
     // while it is inside m_list, else seqReturn
-    bool seqNextLost();
+    bool seqNextLost(GF_MENU_SEQ_DELTA);
     // m_seq's job seqNextLost adds (not written yet)
-    bool seqMoveLost();
+    bool seqMoveLost(GF_MENU_SEQ_DELTA);
     // m_seq's job seqReturn adds first (not written yet)
-    bool seqWaitStreaming2();
+    bool seqWaitStreaming2(GF_MENU_SEQ_DELTA);
     // sends LAY_main event 0x100
-    bool seqReturnMain();
+    bool seqReturnMain(GF_MENU_SEQ_DELTA);
     // m_seq's job seqStartEntry adds (not written yet)
-    bool seqMoveEntry();
+    bool seqMoveEntry(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them (callers: ListListener::reciveEvent). selectComplete moves the list object to the
     // centre of its parent's "char_region" and scales its LAY_icon_face up (returns the move's control);
     // unselectComplete returns it (control into m_busyCtrl) and scales LAY_icon_face back.
@@ -182,16 +182,16 @@ public:
     // navigating when it is already the target
     bool seqWaitNavi();
     bool seqChangeGet();
-    bool seqInGet();
-    bool seqNextGet();
+    bool seqInGet(GF_MENU_SEQ_DELTA);
+    bool seqNextGet(GF_MENU_SEQ_DELTA);
     // fades in each list-0 object whose alpha is 0 ("cmn_fade_emotion" "fade_in", 0.1 s apart)
     bool seqDispGet();
     // shows m_list's IMG_icon_frame at m_cursor, starts its control into m_busyCtrl, then seqChangeLost2
     bool seqChangeLost();
-    bool seqChangeLost2();
-    bool seqInLost();
-    bool seqInEntry();
-    bool seqMoveEntry2();
+    bool seqChangeLost2(GF_MENU_SEQ_DELTA);
+    bool seqInLost(GF_MENU_SEQ_DELTA);
+    bool seqInEntry(GF_MENU_SEQ_DELTA);
+    bool seqMoveEntry2(GF_MENU_SEQ_DELTA);
 
     unsigned char pad_24[0x4];
     // the id lists the ctor creates (GfMenuIDList::create) and the select lists showing them, by kind (0-3; the

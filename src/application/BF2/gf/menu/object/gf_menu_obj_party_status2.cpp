@@ -64,8 +64,8 @@ void GfMenuObjPartyStatus2::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPartyStatus2::update() {
-    GfMenuObject::update();
+void GfMenuObjPartyStatus2::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjPartyStatus2::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

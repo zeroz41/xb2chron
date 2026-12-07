@@ -61,7 +61,7 @@ public:
     virtual ~GfMenuObjEvTheater();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // 2.0.0's symbols name them. setupSetting (a member: it reads this object's fields) queues each one as a delegate
     // on this object, with a parameter, in the 3-entry delegate list at 0x88; they return true. What it does: sets
@@ -80,11 +80,11 @@ public:
     // What it does: stores `value` into m_number's value.
     bool updateCommonVoice(unsigned int value);
     // 2.0.0's symbols name it. What it does: sends event 0x105 to "LAY_preview"; returns true.
-    bool seqStartInput();
+    bool seqStartInput(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: adds GfMenuManager::getUpdateDT() to m_previewTime; while that is under 5
     // and "IMG_preview" is still streaming returns false, else fades "LAY_preview" in (setCommonFadeIn(handle, 1, 0)),
     // clears m_previewTime and returns true.
-    bool seqWaitStreaming();
+    bool seqWaitStreaming(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: when the UI object m_capHandle exists, sets its text to bdat 0x136's
     // message whose id is m_capBdat's "cap_id" at row s_capRows[index] (3 rows: 1, 2, 9).
     void updateInfo(unsigned int index);

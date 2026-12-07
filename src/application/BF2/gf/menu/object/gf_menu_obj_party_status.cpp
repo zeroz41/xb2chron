@@ -85,8 +85,8 @@ void GfMenuObjPartyStatus::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPartyStatus::update() {
-    GfMenuObject::update();
+void GfMenuObjPartyStatus::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 int GfMenuObjPartyStatus::openPartyStatus(unsigned int handle, int value) {

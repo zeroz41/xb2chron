@@ -126,12 +126,12 @@ void GfMenuObjBladeChange::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeChange::update() {
+void GfMenuObjBladeChange::update(GF_MENU_UPDATE_INFO) {
     ui::UIObjectAcc(m_handle).setAlpha(1.0f);
     if (m_seqActive) {
-        m_seq.update();
+        m_seq.update(GF_MENU_UPDATE_ARG);
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeChange::refreshBattleMode() {

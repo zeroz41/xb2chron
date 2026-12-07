@@ -122,12 +122,12 @@ void GfMenuObjCampMenu::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCampMenu::update() {
-    m_seq.update();
+void GfMenuObjCampMenu::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (m_voice != nullptr && GfGameVoice::getResult(m_voice) >= 3) {
         m_voice = nullptr;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjCampMenu::refreshNotice() {
@@ -332,7 +332,7 @@ void GfMenuObjCampMenu::SleepListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjCampMenu::seqWaitSleepFade() {
+bool GfMenuObjCampMenu::seqWaitSleepFade(GF_MENU_SEQ_DELTA) {
     if (!m_jobStarted) {
         GfMenuFade::setFade(2, 30, mm::Col4::black);
         m_jobStarted = true;
@@ -341,7 +341,7 @@ bool GfMenuObjCampMenu::seqWaitSleepFade() {
     return !GfMenuManager::isFading();
 }
 
-bool GfMenuObjCampMenu::seqStartLevelUp() {
+bool GfMenuObjCampMenu::seqStartLevelUp(GF_MENU_SEQ_DELTA) {
     GfMenuManager::openFullScreen(5, true, true);
     m_seq.addJob(&GfMenuObjCampMenu::seqWaitFSClose);
     if (GfGameUtilDiff::isEnableAutoSave()) {
@@ -440,7 +440,7 @@ unsigned int GfMenuObjCampMenu::refreshShopInfo() {
     return 0;
 }
 
-bool GfMenuObjCampMenu::seqWaitShop() {
+bool GfMenuObjCampMenu::seqWaitShop(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     if (m_context->isTerm()) {
         GfMenuObject::sendCloseEvent(main.searchChild("LAY_shop"), 0, 0.0f);
@@ -450,26 +450,26 @@ bool GfMenuObjCampMenu::seqWaitShop() {
     return false;
 }
 
-bool GfMenuObjCampMenu::seqCloseSpecialFadeOut() {
+bool GfMenuObjCampMenu::seqCloseSpecialFadeOut(GF_MENU_SEQ_DELTA) {
     GfMenuFade::setFade(1, 15, mm::Col4::black);
     return true;
 }
 
-bool GfMenuObjCampMenu::seqCloseSpecialFadeWait() {
+bool GfMenuObjCampMenu::seqCloseSpecialFadeWait(GF_MENU_SEQ_DELTA) {
     return !GfMenuManager::isFading();
 }
 
-bool GfMenuObjCampMenu::seqAutoSave() {
+bool GfMenuObjCampMenu::seqAutoSave(GF_MENU_SEQ_DELTA) {
     mm::mtl::PtrSingleton<GfFieldTime>::sys()->setTime(7, 0);
     GfGameManager::reqestEventAutoSave();
     return true;
 }
 
-bool GfMenuObjCampMenu::seqAutoSaveWait() {
+bool GfMenuObjCampMenu::seqAutoSaveWait(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjCampMenu::seqCloseSpecial() {
+bool GfMenuObjCampMenu::seqCloseSpecial(GF_MENU_SEQ_DELTA) {
     mm::mtl::PtrSingleton<ui::UIManager>::sys()->terminateLayer(m_fsLayer, true);
     m_jobStarted = false;
     return true;
@@ -555,11 +555,11 @@ bool GfMenuObjCampMenu::getDriverShopInfo(unsigned int driver, ShopInfo& shop) {
     return false;
 }
 
-bool GfMenuObjCampMenu::seqWaitFSClose() {
+bool GfMenuObjCampMenu::seqWaitFSClose(GF_MENU_SEQ_DELTA) {
     return !GfMenuManager::isOpenFullScreen();
 }
 
-bool GfMenuObjCampMenu::seqEndSleep() {
+bool GfMenuObjCampMenu::seqEndSleep(GF_MENU_SEQ_DELTA) {
     mm::mtl::PtrSingleton<ui::UIManager>::sys()->terminateLayer(m_fsLayer, true);
     m_jobStarted = false;
     return true;

@@ -23,18 +23,18 @@ public:
     virtual ~GfMenuObjEnBook();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     void setupFamilyMsgList();
     void refreshFamilyList();
     void setupGenusMsgList();
     void refreshGenusMsgList();
     void setupEnBookIDList();
     void refreshEnBookList();
-    bool seqWaitLoading();
-    bool seqStartTop();
-    bool seqDeleteEnmey();
-    bool seqCreateEnmey();
-    bool seqFadeOutEnmey();
+    bool seqWaitLoading(GF_MENU_SEQ_DELTA);
+    bool seqStartTop(GF_MENU_SEQ_DELTA);
+    bool seqDeleteEnmey(GF_MENU_SEQ_DELTA);
+    bool seqCreateEnmey(GF_MENU_SEQ_DELTA);
+    bool seqFadeOutEnmey(GF_MENU_SEQ_DELTA);
 
     // The constructor zeroes 0x24..0x8C; the destructor releases 0x30..0x78 (last to first).
     // setupEnBookIDList: 0 lists every enemy of the enemy book table, 1 those of m_family and m_genus (the names

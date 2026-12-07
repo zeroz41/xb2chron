@@ -69,7 +69,7 @@ void GfMenuObjStaffroll::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjStaffroll::update() {
+void GfMenuObjStaffroll::update(GF_MENU_UPDATE_INFO) {
     if (m_resource == nullptr) {
         return;
     }
@@ -205,7 +205,7 @@ void GfMenuObjStaffroll::update() {
             }
         }
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 // the text parts createText duplicates, per column (lbl_7100B64B20; the name is not the original's)

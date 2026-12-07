@@ -20,16 +20,16 @@ public:
     virtual ~GfMenuObjOCG();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name them. seqCtrlWait waits for m_ctrl's control to end; seqAnimWait for m_animHandle's
     // animation; seqEndResult sends event 0x101 to LAY_result. 2.0.0's symbols name it. A member because it is a job of
     // its sequence (ResultListener::reciveEvent queues it on this object after a one-frame wait when LAY_result opens).
-    bool seqStartResult();
-    bool seqCtrlWait();
-    bool seqAnimWait();
+    bool seqStartResult(GF_MENU_SEQ_DELTA);
+    bool seqCtrlWait(GF_MENU_SEQ_DELTA);
+    bool seqAnimWait(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it.
-    bool seqCloseResult();
-    bool seqEndResult();
+    bool seqCloseResult(GF_MENU_SEQ_DELTA);
+    bool seqEndResult(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them. Static members: they lie among this class's functions and act on its object (attached
     // object 0x90); GfMenuReference's openOCG / A48 / BAC / A4C tail-call them. openGear shows LAY_special and sends it
     // the open event; closeGear sends it the close event; openResult (when checkCCStart(context)) sends event 0x21 with

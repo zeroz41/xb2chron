@@ -24,7 +24,7 @@ public:
     virtual ~GfMenuObjAnnounce();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name it. What it does: registers full-screen layer 0x47 with a GfMenuTypes::Param whose m_menuId
     // is 1 (GfMenuFullScreen::registLayerParam).
     static void setCloseToDlcGift();
@@ -35,10 +35,10 @@ public:
     static bool hasAnyDLC();
     // 2.0.0's symbols name them. seqCloseImage2, seqCloseImage, seqOpenImage and seqWaitImage are m_seq jobs over
     // LAY_contents_img (fades it out, swaps IMG_contents_img to m_imageIndex, fades it back in).
-    bool seqCloseImage2();
-    bool seqCloseImage();
-    bool seqOpenImage();
-    bool seqWaitImage();
+    bool seqCloseImage2(GF_MENU_SEQ_DELTA);
+    bool seqCloseImage(GF_MENU_SEQ_DELTA);
+    bool seqOpenImage(GF_MENU_SEQ_DELTA);
+    bool seqWaitImage(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: stops the control running on each LAY_schedule@%02d row of a page of
     // m_idList; the LAY_schedule listener calls it.
     void stopScheduleMove();

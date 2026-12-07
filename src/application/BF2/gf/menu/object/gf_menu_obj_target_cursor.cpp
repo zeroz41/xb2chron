@@ -61,14 +61,14 @@ void GfMenuObjTargetCursor::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjTargetCursor::update() {
-    GfMenuObject::update();
+void GfMenuObjTargetCursor::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
     ui::UIObjectAcc acc(m_cursor);
     if (acc.m_object == nullptr) {
         return;
     }
-    m_seq.update();
-    m_lockSeq.update();
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_lockSeq.update(GF_MENU_UPDATE_ARG);
     if (acc.isTerm()) {
         return;
     }
@@ -220,7 +220,7 @@ void GfMenuObjTargetCursor::MainListener::reciveEvent(const ui::EventData& event
 }
 
 
-bool GfMenuObjTargetCursor::seqEnCursorOpen() {
+bool GfMenuObjTargetCursor::seqEnCursorOpen(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc arrow(m_handle, "IMG_en_cursor_arrow");
     if (!m_stepStarted) {
@@ -243,7 +243,7 @@ bool GfMenuObjTargetCursor::seqEnCursorOpen() {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorLock() {
+bool GfMenuObjTargetCursor::seqEnCursorLock(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc sub(m_handle, "IMG_en_cursor_sub");
     if (!m_stepStarted) {
         sub.startAnimation("lock", false);
@@ -259,7 +259,7 @@ bool GfMenuObjTargetCursor::seqEnCursorLock() {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqCursorClose() {
+bool GfMenuObjTargetCursor::seqCursorClose(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     ui::UIObjectAcc sub(m_handle, "IMG_en_cursor_sub");
@@ -291,7 +291,7 @@ bool GfMenuObjTargetCursor::seqCursorClose() {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorOutScreen() {
+bool GfMenuObjTargetCursor::seqEnCursorOutScreen(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     if (!m_stepStarted) {
@@ -308,7 +308,7 @@ bool GfMenuObjTargetCursor::seqEnCursorOutScreen() {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorInScreen() {
+bool GfMenuObjTargetCursor::seqEnCursorInScreen(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     if (!m_stepStarted) {
@@ -325,7 +325,7 @@ bool GfMenuObjTargetCursor::seqEnCursorInScreen() {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorInTarget() {
+bool GfMenuObjTargetCursor::seqEnCursorInTarget(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc cursor(m_handle, "IMG_en_cursor");
     if (!m_stepStarted) {
         startCursorAnimation("fadein");
@@ -340,7 +340,7 @@ bool GfMenuObjTargetCursor::seqEnCursorInTarget() {
     return true;
 }
 
-bool GfMenuObjTargetCursor::seqEnCursorInBattle() {
+bool GfMenuObjTargetCursor::seqEnCursorInBattle(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc btl(m_handle, "IMG_en_cursor_btl");
     if (!m_stepStarted) {
         startCursorAnimation("fadein");

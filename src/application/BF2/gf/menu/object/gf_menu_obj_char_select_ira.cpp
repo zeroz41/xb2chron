@@ -162,9 +162,9 @@ void GfMenuObjCharSelectIra::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjCharSelectIra::update() {
-    m_seq.update();
-    m_seq2.update();
+void GfMenuObjCharSelectIra::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_seq2.update(GF_MENU_UPDATE_ARG);
     unsigned int driver = 0;
     if (s_SubMenuMode == 1) {
         driver = GfMenuReference::getReferenceDriverID(0);
@@ -179,7 +179,7 @@ void GfMenuObjCharSelectIra::update() {
         m_shownDriver = driver;
         mnu_chr_sel_ira::setReferenceChar(driver);
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void mnu_chr_sel_ira::setReferenceChar(unsigned int driver) {
@@ -374,14 +374,14 @@ void GfMenuObjCharSelectIra::applyDriverForm(const mm::mtl::FixedVector<unsigned
     m_seq.addJob(&GfMenuObjCharSelectIra::seqOpenCharSelectByFormChange);
 }
 
-bool GfMenuObjCharSelectIra::seqWaitRequest() {
+bool GfMenuObjCharSelectIra::seqWaitRequest(GF_MENU_SEQ_DELTA) {
     if (m_req == -1) {
         return true;
     }
     return GfReqManager::isValid(m_req);
 }
 
-bool GfMenuObjCharSelectIra::seqChangeDriverList() {
+bool GfMenuObjCharSelectIra::seqChangeDriverList(GF_MENU_SEQ_DELTA) {
     unsigned int driver = m_driverList->getContents(m_driverList->getIndex(false)).m_driver;
     updateDriverList(driver, false);
     if (m_ctrl != -1) {
@@ -404,7 +404,7 @@ bool GfMenuObjCharSelectIra::seqChangeDriverList() {
     return true;
 }
 
-bool GfMenuObjCharSelectIra::seqOpenCharSelectByFormChange() {
+bool GfMenuObjCharSelectIra::seqOpenCharSelectByFormChange(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
     if (GfMenuObjUtil::getCtrlID(acc.m_handle) == -1) {
         updateDriverList(m_driver, true);
@@ -654,12 +654,12 @@ void GfMenuObjCharSelectIra::CharMoveListener::reciveEvent(const ui::EventData& 
     }
 }
 
-bool GfMenuObjCharSelectIra::seqWaitStreamingDriver() {
+bool GfMenuObjCharSelectIra::seqWaitStreamingDriver(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "IMG_char_move_img");
     return !acc.isStreaming();
 }
 
-bool GfMenuObjCharSelectIra::seqOpenDriver() {
+bool GfMenuObjCharSelectIra::seqOpenDriver(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_move");
     startHalfFadeIn(acc.m_handle, 0);
     return true;
@@ -667,8 +667,16 @@ bool GfMenuObjCharSelectIra::seqOpenDriver() {
 
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjCharSelectIra>(const mm::mtl::Delegate<bool(float)>*, float);
+
+template bool gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjCharSelectIra>(const mm::mtl::Delegate<bool()>*);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>>(const mm::mtl::Delegate<bool()>*);
+#endif

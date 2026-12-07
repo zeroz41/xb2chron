@@ -161,8 +161,8 @@ void GfMenuObjShop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjShop::update() {
-    m_seq.update();
+void GfMenuObjShop::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (m_refreshItemList) {
         refreshItemList();
         m_refreshItemList = false;
@@ -171,7 +171,7 @@ void GfMenuObjShop::update() {
         refreshStock();
         m_stockNumDirty = false;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjShop::open(GfMenuCallContext* context, const OpenParam& param) {
@@ -223,7 +223,7 @@ void GfMenuObjShop::changeCraft() {
     }
 }
 
-bool GfMenuObjShop::seqEndDialog() {
+bool GfMenuObjShop::seqEndDialog(GF_MENU_SEQ_DELTA) {
     if (m_dialog != 0) {
         ui::EventData event;
         event.m_type = 0x42;
@@ -232,7 +232,7 @@ bool GfMenuObjShop::seqEndDialog() {
     return true;
 }
 
-bool GfMenuObjShop::seqWaitLoadBlWeapon() {
+bool GfMenuObjShop::seqWaitLoadBlWeapon(GF_MENU_SEQ_DELTA) {
     m_blWeaponContext->reset();
     if (GfMenuObjBlWeapon2::attach(m_blWeaponContext)) {
         m_seq.addJob(&GfMenuObjShop::seqWaitEndBlWeapon);
@@ -250,7 +250,7 @@ void GfMenuObjShop::setFilterIndex() {
     }
 }
 
-bool GfMenuObjShop::seqWaitSleepFade() {
+bool GfMenuObjShop::seqWaitSleepFade(GF_MENU_SEQ_DELTA) {
     if (!m_seqStarted) {
         GfMenuFade::setFade(2, 30, mm::Col4::black);
         m_seqStarted = true;
@@ -259,14 +259,14 @@ bool GfMenuObjShop::seqWaitSleepFade() {
     return !GfMenuManager::isFading();
 }
 
-bool GfMenuObjShop::seqIntervalSleep() {
+bool GfMenuObjShop::seqIntervalSleep(GF_MENU_SEQ_DELTA) {
     if (m_sleepInterval == 0) {
         m_sleepInterval = 1;
     }
     return --m_sleepInterval == 0;
 }
 
-bool GfMenuObjShop::seqWaitFSClose() {
+bool GfMenuObjShop::seqWaitFSClose(GF_MENU_SEQ_DELTA) {
     return !GfMenuManager::isOpenFullScreen();
 }
 
@@ -371,7 +371,7 @@ void GfMenuObjShop::openNumSelect(unsigned int caller, unsigned int item, GfItem
     GfMenuObject::sendEvent(numSelect.m_handle, event, 0.0f);
 }
 
-bool GfMenuObjShop::seqEnd() {
+bool GfMenuObjShop::seqEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfSequentialPlay::pauseOff();
     if (m_result != 0) {
@@ -381,7 +381,7 @@ bool GfMenuObjShop::seqEnd() {
     return true;
 }
 
-bool GfMenuObjShop::seqWaitEndBlWeapon() {
+bool GfMenuObjShop::seqWaitEndBlWeapon(GF_MENU_SEQ_DELTA) {
     if (!m_blWeaponContext->isTerm()) {
         return false;
     }
@@ -1582,7 +1582,7 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
     UIObjectListener::reciveEvent(event, handle);
 }
 
-bool GfMenuObjShop::seqStartLevelUp() {
+bool GfMenuObjShop::seqStartLevelUp(GF_MENU_SEQ_DELTA) {
     if (m_switchInnCloudSea) {
         GfGameUtilCloudSea::setInnCloudSea(static_cast<CLOUD_SEA>(GfGameUtilCloudSea::getCloudSea() == 0));
         m_switchInnCloudSea = false;
@@ -1611,7 +1611,7 @@ void GfMenuObjShop::setGuideText(unsigned int id) {
     }
 }
 
-bool GfMenuObjShop::seqStartSleepFade() {
+bool GfMenuObjShop::seqStartSleepFade(GF_MENU_SEQ_DELTA) {
     GfSequentialPlay::pauseOn(0x59);
     SCOM_ACHIEV_INC::addTotalCount(0x23, 1);
     SCOM_ACHIEV_INC::create(0x23, 1, 0);
@@ -1625,7 +1625,7 @@ bool GfMenuObjShop::seqStartSleepFade() {
     return true;
 }
 
-bool GfMenuObjShop::seqWaitOrbCreate() {
+bool GfMenuObjShop::seqWaitOrbCreate(GF_MENU_SEQ_DELTA) {
     if (GfMenuManager::isOpenCommonWindow()) {
         return false;
     }
@@ -1678,7 +1678,7 @@ bool GfMenuObjShop::seqWaitOrbCreate() {
     return true;
 }
 
-bool GfMenuObjShop::seqItemGet() {
+bool GfMenuObjShop::seqItemGet(GF_MENU_SEQ_DELTA) {
     if (m_itemGetState != 1) {
         return true;
     }

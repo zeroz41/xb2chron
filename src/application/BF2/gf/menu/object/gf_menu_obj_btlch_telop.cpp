@@ -49,12 +49,12 @@ void GfMenuObjBtlchTelop::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBtlchTelop::update() {
+void GfMenuObjBtlchTelop::update(GF_MENU_UPDATE_INFO) {
     if (m_ctrl != -1 && !GfMenuObjUtil::isBusyCtrl(m_ctrl)) {
         m_ctrl = -1;
     }
-    m_seq.update();
-    GfMenuObject::update();
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 bool GfMenuObjBtlchTelop::open(GfMenuCallContext* context, const OpenParam& param) {
@@ -170,7 +170,7 @@ void GfMenuObjBtlchTelop::MainListener::reciveEvent(const ui::EventData& event, 
     }
 }
 
-bool GfMenuObjBtlchTelop::seqStartTitleOpen() {
+bool GfMenuObjBtlchTelop::seqStartTitleOpen(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc start(m_handle, "LAY_start");
     start.setDisp(true);
     {
@@ -197,7 +197,7 @@ bool GfMenuObjBtlchTelop::seqStartTitleOpen() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqWaveOpen() {
+bool GfMenuObjBtlchTelop::seqWaveOpen(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc wave(m_handle, "LAY_wave");
     wave.setDisp(true);
     {
@@ -224,7 +224,7 @@ bool GfMenuObjBtlchTelop::seqWaveOpen() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqWaveOpen2() {
+bool GfMenuObjBtlchTelop::seqWaveOpen2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc wave(m_handle, "LAY_wave");
     wave.setDisp(true);
     {
@@ -251,7 +251,7 @@ bool GfMenuObjBtlchTelop::seqWaveOpen2() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqResultOpenSuccess() {
+bool GfMenuObjBtlchTelop::seqResultOpenSuccess(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     result.setDisp(true);
     {
@@ -279,7 +279,7 @@ bool GfMenuObjBtlchTelop::seqResultOpenSuccess() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqResultOpenFailed() {
+bool GfMenuObjBtlchTelop::seqResultOpenFailed(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     result.setDisp(true);
     {
@@ -311,7 +311,7 @@ bool GfMenuObjBtlchTelop::seqResultOpenFailed() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqAnimWait() {
+bool GfMenuObjBtlchTelop::seqAnimWait(GF_MENU_SEQ_DELTA) {
     bool done = true;
     if (m_animHandle != 0) {
         ui::UIObjectAcc anim(m_animHandle);
@@ -324,7 +324,7 @@ bool GfMenuObjBtlchTelop::seqAnimWait() {
     return done;
 }
 
-bool GfMenuObjBtlchTelop::seqStartOpen() {
+bool GfMenuObjBtlchTelop::seqStartOpen(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc start(m_handle, "LAY_start");
     start.setDisp(true);
     {
@@ -352,7 +352,7 @@ bool GfMenuObjBtlchTelop::seqStartOpen() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqStartFadeout() {
+bool GfMenuObjBtlchTelop::seqStartFadeout(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc start(m_handle, "LAY_start");
     start.setDisp(true);
     {
@@ -375,7 +375,7 @@ bool GfMenuObjBtlchTelop::seqStartFadeout() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqEnd() {
+bool GfMenuObjBtlchTelop::seqEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     ui::EventData event;
     event.m_type = 0x22;
@@ -383,7 +383,7 @@ bool GfMenuObjBtlchTelop::seqEnd() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqWaveFadeout() {
+bool GfMenuObjBtlchTelop::seqWaveFadeout(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc wave(m_handle, "LAY_wave");
     wave.setDisp(true);
     {
@@ -405,7 +405,7 @@ bool GfMenuObjBtlchTelop::seqWaveFadeout() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqWaveFadeout2() {
+bool GfMenuObjBtlchTelop::seqWaveFadeout2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc wave(m_handle, "LAY_wave");
     wave.setDisp(true);
     {
@@ -427,7 +427,7 @@ bool GfMenuObjBtlchTelop::seqWaveFadeout2() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqCtrlWait() {
+bool GfMenuObjBtlchTelop::seqCtrlWait(GF_MENU_SEQ_DELTA) {
     if (m_ctrl != -1) {
         if (GfMenuObjUtil::isBusyCtrl(m_ctrl)) {
             return false;
@@ -437,11 +437,11 @@ bool GfMenuObjBtlchTelop::seqCtrlWait() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqResultOpenSuccessSE() {
+bool GfMenuObjBtlchTelop::seqResultOpenSuccessSE(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqResultFadeoutSuccess() {
+bool GfMenuObjBtlchTelop::seqResultFadeoutSuccess(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     result.setDisp(true);
     {
@@ -461,11 +461,11 @@ bool GfMenuObjBtlchTelop::seqResultFadeoutSuccess() {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqResultOpenFailedSE() {
+bool GfMenuObjBtlchTelop::seqResultOpenFailedSE(GF_MENU_SEQ_DELTA) {
     return true;
 }
 
-bool GfMenuObjBtlchTelop::seqResultFadeoutFailed() {
+bool GfMenuObjBtlchTelop::seqResultFadeoutFailed(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc result(m_handle, "LAY_result");
     result.setDisp(true);
     {

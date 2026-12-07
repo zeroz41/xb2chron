@@ -84,9 +84,9 @@ void GfMenuObjSpecialGauge::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjSpecialGauge::update() {
+void GfMenuObjSpecialGauge::update(GF_MENU_UPDATE_INFO) {
     ui::UIObjectAcc(m_handle).setAlpha(1.0f);
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjSpecialGauge::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

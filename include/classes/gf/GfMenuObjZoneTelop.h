@@ -13,9 +13,9 @@ public:
     virtual ~GfMenuObjZoneTelop();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
-    bool seqFadeIn();
-    bool seqFadeOut();
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
+    bool seqFadeIn(GF_MENU_SEQ_DELTA);
+    bool seqFadeOut(GF_MENU_SEQ_DELTA);
     // shows the zone's name (an id of BDAT file 0x12D's texts) through GfMenuOrderMgr's channel 1
     static void open(GfMenuCallContext* context, unsigned short name);
     static void close(float time);  // fades out over that time (0: at once)

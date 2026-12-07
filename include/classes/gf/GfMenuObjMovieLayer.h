@@ -12,7 +12,7 @@ public:
     virtual ~GfMenuObjMovieLayer();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // a screen object for a movie of that size under the attached movie layer (0x7E); its handle, or 0
     static unsigned int createMovieLayer(unsigned int width, unsigned int height,
                                          const ui::UIScreenObject::OnMemoryInfo& info);

@@ -287,11 +287,11 @@ void GfMenuObjEnBook::setupFamilyMsgList() {
     }
 }
 
-bool GfMenuObjEnBook::seqWaitLoading() {
+bool GfMenuObjEnBook::seqWaitLoading(GF_MENU_SEQ_DELTA) {
     return !m_modelView->isLoading();
 }
 
-bool GfMenuObjEnBook::seqStartTop() {
+bool GfMenuObjEnBook::seqStartTop(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_top");
     GfMenuObject::sendOpenEvent(acc.m_handle, 0, 0.0f);
     return true;
@@ -305,12 +305,12 @@ void GfMenuObjEnBook::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjEnBook::update() {
-    m_seq.update();
+void GfMenuObjEnBook::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
     if (m_modelView != nullptr) {
         m_modelView->update();
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjEnBook::refreshFamilyList() {
@@ -846,7 +846,7 @@ void GfMenuObjEnBook::EnListListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjEnBook::seqDeleteEnmey() {
+bool GfMenuObjEnBook::seqDeleteEnmey(GF_MENU_SEQ_DELTA) {
     if (m_enBookList->getSize() != 0) {
         unsigned int id = m_enBookList->getContents(m_enBookList->getIndex(false)).m_id;
         unsigned int enemy = mm::mtl::PtrSingleton<GfBdatChrEnArrange>::sys()->getBTL_EnBookBaseEnemyID(id);
@@ -861,7 +861,7 @@ bool GfMenuObjEnBook::seqDeleteEnmey() {
     return !m_modelView->isLoading();
 }
 
-bool GfMenuObjEnBook::seqCreateEnmey() {
+bool GfMenuObjEnBook::seqCreateEnmey(GF_MENU_SEQ_DELTA) {
     if (!pad_320) {
         unsigned int id = m_enBookList->getContents(m_enBookList->getIndex(false)).m_id;
         unsigned int enemy = mm::mtl::PtrSingleton<GfBdatChrEnArrange>::sys()->getBTL_EnBookBaseEnemyID(id);
@@ -882,7 +882,7 @@ bool GfMenuObjEnBook::seqCreateEnmey() {
     return false;
 }
 
-bool GfMenuObjEnBook::seqFadeOutEnmey() {
+bool GfMenuObjEnBook::seqFadeOutEnmey(GF_MENU_SEQ_DELTA) {
     if (!pad_320) {
         if (pad_88 == 0) {
             return true;
@@ -970,11 +970,19 @@ void GfMenuObjEnBook::DetailListener::reciveEvent(const ui::EventData& event, un
 }
 }  // namespace gf
 
+#ifdef XC2_SW2
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjEnBook>(const mm::mtl::Delegate<bool(float)>*, float);
+
+template bool gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjEnBook>(const mm::mtl::Delegate<bool()>*);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>>(const mm::mtl::Delegate<bool()>*);
+#endif
 
 namespace gf {
 

@@ -31,7 +31,7 @@ public:
     virtual ~GfMenuObjBlEquip();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // 1.0.0's out-of-line helpers (0x7100412E6C, 0x7100412EA8, 0x7100412EEC); 3.0.1 inlines them all
     static int setFadeIn(unsigned int handle) {

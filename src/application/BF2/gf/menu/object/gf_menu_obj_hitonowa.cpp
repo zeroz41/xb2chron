@@ -324,10 +324,10 @@ unsigned int getNpcGroup(unsigned int id) {
     return static_cast<unsigned short>(Bdat::getVal(fp, "AreaNumber1", id));
 }
 
-void GfMenuObjHitonowa::update() {
-    m_seq.update();
-    m_seq2.update();
-    GfMenuObject::update();
+void GfMenuObjHitonowa::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_seq2.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjHitonowa::dispStatus(unsigned int handle, unsigned int id, unsigned int group) {
@@ -865,7 +865,7 @@ void GfMenuObjHitonowa::ImageListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjHitonowa::seqWaitStreamingImg() {
+bool GfMenuObjHitonowa::seqWaitStreamingImg(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_image@01");
     if (image.isStreaming()) {
         return false;
@@ -879,7 +879,7 @@ bool GfMenuObjHitonowa::seqWaitStreamingImg() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqCtrlWait() {
+bool GfMenuObjHitonowa::seqCtrlWait(GF_MENU_SEQ_DELTA) {
     if (m_busyCtrl != -1) {
         if (GfMenuObjUtil::isBusyCtrl(m_busyCtrl)) {
             return false;
@@ -889,7 +889,7 @@ bool GfMenuObjHitonowa::seqCtrlWait() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqStartImage() {
+bool GfMenuObjHitonowa::seqStartImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_image");
     ui::EventData event;
     event.m_type = 0x101;
@@ -897,7 +897,7 @@ bool GfMenuObjHitonowa::seqStartImage() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqWaitStreamingImgFirst() {
+bool GfMenuObjHitonowa::seqWaitStreamingImgFirst(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_image@01");
     if (image.isStreaming()) {
         return false;
@@ -913,27 +913,27 @@ bool GfMenuObjHitonowa::seqWaitStreamingImgFirst() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqImageVoiceA() {
+bool GfMenuObjHitonowa::seqImageVoiceA(GF_MENU_SEQ_DELTA) {
     m_voice = GfGameVoice::playVoice("702870101");
     return true;
 }
 
-bool GfMenuObjHitonowa::seqImageVoiceB() {
+bool GfMenuObjHitonowa::seqImageVoiceB(GF_MENU_SEQ_DELTA) {
     m_voice = GfGameVoice::playVoice("703750201");
     return true;
 }
 
-bool GfMenuObjHitonowa::seqImageVoiceC() {
+bool GfMenuObjHitonowa::seqImageVoiceC(GF_MENU_SEQ_DELTA) {
     m_voice = GfGameVoice::playVoice("704670105");
     return true;
 }
 
-bool GfMenuObjHitonowa::seqImageVoiceD() {
+bool GfMenuObjHitonowa::seqImageVoiceD(GF_MENU_SEQ_DELTA) {
     m_voice = GfGameVoice::playVoice("701580101");
     return true;
 }
 
-bool GfMenuObjHitonowa::seqVoiceWait() {
+bool GfMenuObjHitonowa::seqVoiceWait(GF_MENU_SEQ_DELTA) {
     if (m_voice != nullptr) {
         if (GfGameVoice::getResult(m_voice) < 3) {
             return false;
@@ -963,7 +963,7 @@ void GfMenuObjHitonowa::BgListener::reciveEvent(const ui::EventData& event, unsi
     }
 }
 
-bool GfMenuObjHitonowa::seqCloseTelop() {
+bool GfMenuObjHitonowa::seqCloseTelop(GF_MENU_SEQ_DELTA) {
     int ctrl;
     {
         ui::UIObjectAcc telop(m_handle, "LAY_telop");
@@ -976,7 +976,7 @@ bool GfMenuObjHitonowa::seqCloseTelop() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqDispResult() {
+bool GfMenuObjHitonowa::seqDispResult(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     unsigned int id = m_ids[m_cursor];
     dispResult(object.m_handle, id);
@@ -988,7 +988,7 @@ bool GfMenuObjHitonowa::seqDispResult() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqConfirmGet() {
+bool GfMenuObjHitonowa::seqConfirmGet(GF_MENU_SEQ_DELTA) {
     if (!m_resultDone) {
         return false;
     }
@@ -1027,7 +1027,7 @@ bool GfMenuObjHitonowa::seqChangeGet() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqInGet() {
+bool GfMenuObjHitonowa::seqInGet(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;
@@ -1103,13 +1103,13 @@ bool GfMenuObjHitonowa::seqStartLevelUp() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqReturn() {
+bool GfMenuObjHitonowa::seqReturn(GF_MENU_SEQ_DELTA) {
     m_seq.addJob(&GfMenuObjHitonowa::seqWaitStreaming2);
     m_seq.addJob(&GfMenuObjHitonowa::seqReturnMain);
     return true;
 }
 
-bool GfMenuObjHitonowa::seqWaitStreaming2() {
+bool GfMenuObjHitonowa::seqWaitStreaming2(GF_MENU_SEQ_DELTA) {
     for (int kind = 0; kind < 4; kind++) {
         for (unsigned int i = 0; i < m_selectLists[kind]->getSize(); i++) {
             ui::UIObjectAcc face(m_selectLists[kind]->getObject(i), "IMG_icon_face");
@@ -1121,7 +1121,7 @@ bool GfMenuObjHitonowa::seqWaitStreaming2() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqReturnMain() {
+bool GfMenuObjHitonowa::seqReturnMain(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     ui::EventData event;
     event.m_type = 0x100;
@@ -1145,7 +1145,7 @@ bool GfMenuObjHitonowa::seqChangeLost() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqChangeLost2() {
+bool GfMenuObjHitonowa::seqChangeLost2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     ui::UIObjectAcc frame(object.m_handle, "IMG_icon_frame");
     frame.setDisp(true);
@@ -1160,7 +1160,7 @@ bool GfMenuObjHitonowa::seqChangeLost2() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqInLost() {
+bool GfMenuObjHitonowa::seqInLost(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;
@@ -1176,7 +1176,7 @@ bool GfMenuObjHitonowa::seqInLost() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqNextLost() {
+bool GfMenuObjHitonowa::seqNextLost(GF_MENU_SEQ_DELTA) {
     delNpc(0, m_ids[m_cursor]);
     refreshComplete();
     if (++m_cursor < m_list->getSize()) {
@@ -1187,7 +1187,7 @@ bool GfMenuObjHitonowa::seqNextLost() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqMoveEntry() {
+bool GfMenuObjHitonowa::seqMoveEntry(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     object.setDisp(true);
     object.setAlpha(1.0f);
@@ -1206,7 +1206,7 @@ bool GfMenuObjHitonowa::seqMoveEntry() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqInEntry() {
+bool GfMenuObjHitonowa::seqInEntry(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     ui::UIObjectAcc newText(object.m_handle, "TXT_icon_new");
     ui::UIObjectAcc newIcon(object.m_handle, "LAY_icon_new");
@@ -1225,7 +1225,7 @@ bool GfMenuObjHitonowa::seqInEntry() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqMoveEntry2() {
+bool GfMenuObjHitonowa::seqMoveEntry2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x80000;
@@ -1256,7 +1256,7 @@ bool GfMenuObjHitonowa::seqMoveEntry2() {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqNextEntry() {
+bool GfMenuObjHitonowa::seqNextEntry(GF_MENU_SEQ_DELTA) {
     if (++m_cursor < m_list->getSize()) {
         m_seq.addJob(&GfMenuObjHitonowa::seqMoveEntry);
     } else {
@@ -1279,6 +1279,12 @@ template void std::__sort<gf::GfMenuObjHitonowa::CompareEntry&, unsigned int*>(u
                                                                               gf::GfMenuObjHitonowa::CompareEntry&);
 #endif
 
+#ifdef XC2_SW2
+template bool gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>::wait(float);
+
+template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>>(const mm::mtl::Delegate<bool(float)>*, float);
+#else
 template bool gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>::wait();
 
 template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>>(const mm::mtl::Delegate<bool()>*);
+#endif

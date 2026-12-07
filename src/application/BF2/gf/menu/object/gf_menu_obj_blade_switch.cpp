@@ -49,7 +49,7 @@ void GfMenuObjBladeSwitch::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBladeSwitch::update() {
+void GfMenuObjBladeSwitch::update(GF_MENU_UPDATE_INFO) {
     if (!m_active) {
         return;
     }
@@ -81,7 +81,7 @@ void GfMenuObjBladeSwitch::update() {
         }
         m_shown = show;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjBladeSwitch::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

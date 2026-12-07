@@ -220,8 +220,8 @@ void GfMenuObjQuestReward::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjQuestReward::update() {
-    GfMenuObject::update();
+void GfMenuObjQuestReward::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 }  // namespace gf

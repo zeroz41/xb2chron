@@ -5,6 +5,17 @@
 #include "mm/mtl/FixStr.h"
 #include "mm/mtl/FixedVector.h"
 #include "classes/ui/UIObjectAcc.h"
+#include "fw/UpdateInfo.h"
+
+// Switch 2's menu sequences run on time, Switch 1's on frames: their update hands each job the frame's time step
+// (fw::UpdateInfo's m_deltaTime: GfMenuObjEvTheater::update loads [x1 + 4] into s0 before it calls the job), and a
+// wait counts seconds down from it. Every job is a member function of that signature, so the source writes Switch 2's
+// parameter list of a job through GF_MENU_SEQ_DELTA (empty on Switch 1; the #else goes with Switch 1).
+#ifdef XC2_SW2
+#define GF_MENU_SEQ_DELTA float deltaTime
+#else
+#define GF_MENU_SEQ_DELTA
+#endif
 
 namespace gf {
 
@@ -31,9 +42,12 @@ public:
     GfMenuSequence(T* owner) : m_owner(owner), m_waiting(false), m_animStarted(false) {}
 #endif
 
+    // a job: a member function the sequence's update calls (with the frame's time step on Switch 2)
+    typedef mm::mtl::Delegate<bool(GF_MENU_SEQ_DELTA)> Job;
+
     // the names of addJob, update and clear are not the original's (they are inline in both versions)
-    void addJob(bool (T::*job)()) {
-        mm::mtl::Delegate<bool()> delegate;
+    void addJob(bool (T::*job)(GF_MENU_SEQ_DELTA)) {
+        Job delegate;
         delegate.set(m_owner, job);
         m_jobs.push_back(delegate);
     }
@@ -42,11 +56,22 @@ public:
     // are GfMenuObjPopup's members, called on the sequence's object (seqGiftOut builds the delegate from the
     // owner at 0x278 with memberFuncInvoker<GfMenuObjPopup>)
     template <typename U>
-    void addJob(bool (U::*job)()) {
-        mm::mtl::Delegate<bool()> delegate;
+    void addJob(bool (U::*job)(GF_MENU_SEQ_DELTA)) {
+        Job delegate;
         delegate.set((U*)m_owner, job);
         m_jobs.push_back(delegate);
     }
+#ifdef XC2_SW2
+    // runs the first job with the frame's time step, and drops it once it returns true (the object's update hands on
+    // GfMenuManager::postUpdate's fw::UpdateInfo)
+    void update(const fw::UpdateInfo& info) {
+        if (!m_jobs.empty()) {
+            if (m_jobs.begin()[0](info.m_deltaTime)) {
+                m_jobs.erase(m_jobs.begin());
+            }
+        }
+    }
+#else
     // runs the first job, and drops it once it returns true
     void update() {
         if (!m_jobs.empty()) {
@@ -55,6 +80,7 @@ public:
             }
         }
     }
+#endif
     void clear() {
         m_jobs.clear();
         m_waits.clear();
@@ -65,22 +91,37 @@ public:
     }
     // queues a wait of that many frames: the count for wait() and a job of the sequence's own that runs it
     // (GfMenuObjBladeName::seqStart and seqApperWait inline it; the name is not the original's)
+#ifdef XC2_SW2
+    // Switch 2 keeps it in seconds, the frames at 30 a second (GfMenuObjEvTheater::PreviewListener's addWait(60)
+    // stores 2.0f; GfMenuObjLvupMain::seqClose divides its float frame count by 30.0f)
+    void addWait(float frames) {
+        Job delegate;
+        delegate.set(this, &GfMenuSequence::wait);
+        m_waits.push_back(frames / 30.0f);
+        m_jobs.push_back(delegate);
+    }
+#else
     void addWait(int frames) {
-        mm::mtl::Delegate<bool()> delegate;
+        Job delegate;
         delegate.set(this, &GfMenuSequence::wait);
         m_waits.push_back(frames);
         m_jobs.push_back(delegate);
     }
-    // the job addWait queues: counts the first wait's frames down, then drops it
-    bool wait();
+#endif
+    // the job addWait queues: counts the first wait down, then drops it
+    bool wait(GF_MENU_SEQ_DELTA);
     // queues an animation of a UI object: the object and the animation's name for wait_anim, and a job of the
     // sequence's own that runs it
     void addAnimJob(unsigned int handle, const char* name);
     // the job addAnimJob queues: starts the first animation, then drops it once it has stopped playing
-    bool wait_anim();
+    bool wait_anim(GF_MENU_SEQ_DELTA);
 
-    mm::mtl::FixedVector<mm::mtl::Delegate<bool()>, N> m_jobs;
+    mm::mtl::FixedVector<Job, N> m_jobs;
+#ifdef XC2_SW2
+    mm::mtl::FixedVector<float, N> m_waits;  // the seconds wait() counts down, first to last
+#else
     mm::mtl::FixedVector<int, N> m_waits;  // the frame counts wait() counts down, first to last
+#endif
     mm::mtl::FixedVector<AnimJob, N> m_anims;
     T* m_owner;           // the jobs' object
     bool m_waiting;       // wait(): counting the first wait down
@@ -88,7 +129,7 @@ public:
     // Switch 2 keeps the flags together (wait_anim reads m_animStarted at m_waiting + 1), so the sequence, and every
     // menu object's members after one, are 8 bytes smaller
     bool m_animStarted;   // wait_anim(): the first animation has started
-    int m_waitCount;      // wait(): the frames left of it
+    float m_waitCount;    // wait(): the seconds left of it (fsub/fcmp in GfMenuObjEvTheater's, fn_710047F630)
 #else
     int m_waitCount;
     bool m_animStarted;
@@ -98,6 +139,27 @@ public:
 // wait(), addAnimJob and wait_anim are out of line in both versions (gf_menu_obj_quest_log emits them for
 // GfMenuSequence<GfMenuObjQuestLog, 8> and wait for <GfMenuObjQuestLog, 12>). wait clears the count after its
 // erase of the first one, then the flag
+#ifdef XC2_SW2
+template <typename T, int N>
+bool GfMenuSequence<T, N>::wait(float deltaTime) {
+    if (m_waits.empty()) {
+        return true;
+    }
+    if (!m_waiting) {
+        m_waitCount = *m_waits.begin();
+        m_waiting = true;
+        return false;
+    }
+    m_waitCount -= deltaTime;
+    if (m_waitCount > 0.0f) {
+        return false;
+    }
+    m_waits.erase(m_waits.begin());
+    m_waitCount = 0.0f;
+    m_waiting = false;
+    return true;
+}
+#else
 template <typename T, int N>
 bool GfMenuSequence<T, N>::wait() {
     if (m_waits.empty()) {
@@ -116,9 +178,10 @@ bool GfMenuSequence<T, N>::wait() {
     m_waiting = false;
     return true;
 }
+#endif
 
 template <typename T, int N>
-bool GfMenuSequence<T, N>::wait_anim() {
+bool GfMenuSequence<T, N>::wait_anim(GF_MENU_SEQ_DELTA) {
     if (m_anims.empty()) {
         return true;
     }
@@ -139,7 +202,7 @@ bool GfMenuSequence<T, N>::wait_anim() {
 template <typename T, int N>
 void GfMenuSequence<T, N>::addAnimJob(unsigned int handle, const char* name) {
     m_anims.push_back(AnimJob(handle, name));
-    mm::mtl::Delegate<bool()> delegate;
+    Job delegate;
     delegate.set(this, &GfMenuSequence::wait_anim);
     m_jobs.push_back(delegate);
 }

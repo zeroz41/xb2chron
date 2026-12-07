@@ -451,7 +451,7 @@ void GfMenuObjMercenaryForm::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMercenaryForm::update() {
+void GfMenuObjMercenaryForm::update(GF_MENU_UPDATE_INFO) {
     if (!m_seq.m_jobs.empty()) {
         if (m_leaveRequest && GfMenuObjUtil::isVoiceSkip()) {
             m_seqStep = false;
@@ -464,16 +464,16 @@ void GfMenuObjMercenaryForm::update() {
             m_leaveRequest = false;
         }
     }
-    m_seq.update();
-    m_subSeq.update();
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_subSeq.update(GF_MENU_UPDATE_ARG);
     if (m_waitFrames != 0) {
         m_waitFrames--;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 
-bool GfMenuObjMercenaryForm::seqLeaveBlade() {
+bool GfMenuObjMercenaryForm::seqLeaveBlade(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "LAY_bl_img");
     bool done;
     if (!m_seqStep) {
@@ -1109,7 +1109,7 @@ inline bool GfMenuObjMercenaryForm::chkTempUnlink(unsigned int blade) {
     return std::find(m_bladeIds.begin(), last, static_cast<unsigned short>(blade)) != last;
 }
 
-bool GfMenuObjMercenaryForm::seqConfirmHana() {
+bool GfMenuObjMercenaryForm::seqConfirmHana(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     bool done;
     if (!m_seqStep) {
@@ -1138,7 +1138,7 @@ bool GfMenuObjMercenaryForm::seqConfirmHana() {
     return done;
 }
 
-bool GfMenuObjMercenaryForm::seqConfirmRemoveBladeSet() {
+bool GfMenuObjMercenaryForm::seqConfirmRemoveBladeSet(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     bool done;
     if (!m_seqStep) {
@@ -1177,7 +1177,7 @@ bool GfMenuObjMercenaryForm::seqConfirmRemoveBladeSet() {
     return done;
 }
 
-bool GfMenuObjMercenaryForm::seqReturnMissionSelect() {
+bool GfMenuObjMercenaryForm::seqReturnMissionSelect(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     bool done;
     if (!m_seqStep) {
@@ -1329,7 +1329,7 @@ void GfMenuObjMercenaryForm::ApplyListener::reciveEvent(const ui::EventData& eve
     }
 }
 
-bool GfMenuObjMercenaryForm::seqPresetSave() {
+bool GfMenuObjMercenaryForm::seqPresetSave(GF_MENU_SEQ_DELTA) {
     bool done;
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0x43);
@@ -1362,7 +1362,7 @@ bool GfMenuObjMercenaryForm::seqPresetSave() {
     return done;
 }
 
-bool GfMenuObjMercenaryForm::seqPresetLoad() {
+bool GfMenuObjMercenaryForm::seqPresetLoad(GF_MENU_SEQ_DELTA) {
     GfDataMercenaries::Preset* preset = GfDataMercenaries::getPreset(m_idList->getIndex(true));
     MenuBladeInfo info;
     m_unitBlades->clear();
@@ -1579,7 +1579,7 @@ void GfMenuObjMercenaryForm::BlImgListener::reciveEvent(const ui::EventData& eve
     }
 }
 
-bool GfMenuObjMercenaryForm::seqConfirmStart() {
+bool GfMenuObjMercenaryForm::seqConfirmStart(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_leader");
     bool done;
     if (!m_seqStep) {
@@ -1603,7 +1603,7 @@ bool GfMenuObjMercenaryForm::seqConfirmStart() {
     return done;
 }
 
-bool GfMenuObjMercenaryForm::seqOpenImage() {
+bool GfMenuObjMercenaryForm::seqOpenImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc image(m_handle, "IMG_leader_bl_img");
     bool done;
     if (!image.isStreaming()) {
@@ -1690,7 +1690,7 @@ void GfMenuObjMercenaryForm::StartListener::reciveEvent(const ui::EventData& eve
     }
 }
 
-bool GfMenuObjMercenaryForm::seqDepartureStart() {
+bool GfMenuObjMercenaryForm::seqDepartureStart(GF_MENU_SEQ_DELTA) {
     m_seqStep = false;
     m_seq.addJob(&GfMenuObjMercenaryForm::seqApperBlade);
     m_voice = SCOM_FIELD_VOICE::createMercenariesLeader(GfMenuReference::getReferenceBladeID(0));
@@ -1698,7 +1698,7 @@ bool GfMenuObjMercenaryForm::seqDepartureStart() {
     return true;
 }
 
-bool GfMenuObjMercenaryForm::seqApperBlade() {
+bool GfMenuObjMercenaryForm::seqApperBlade(GF_MENU_SEQ_DELTA) {
     if (m_voice != nullptr) {
         if (GfMenuObjUtil::isVoiceSkip()) {
             GfGameVoice::playStop(m_voice);
@@ -1766,7 +1766,7 @@ bool GfMenuObjMercenaryForm::seqApperBlade() {
     return done;
 }
 
-bool GfMenuObjMercenaryForm::seqDepartureEnd() {
+bool GfMenuObjMercenaryForm::seqDepartureEnd(GF_MENU_SEQ_DELTA) {
     bool done;
     if (!m_seqStep) {
         GfMenuManager::openCommonWindow(0x25);
@@ -1814,7 +1814,7 @@ bool GfMenuObjMercenaryForm::seqStartActiveFS() {
 }
 
 // 2.0.0's (name from its symbols); 3.0.1's linker dropped it as unused.
-bool GfMenuObjMercenaryForm::seqOpenActiveFS() {
+bool GfMenuObjMercenaryForm::seqOpenActiveFS(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc base(m_handle, "IMG_start_fs_base");
     bool done;
     if (!m_seqStep) {
@@ -1834,7 +1834,7 @@ bool GfMenuObjMercenaryForm::seqOpenActiveFS() {
 }
 
 // 2.0.0's (name from its symbols); 3.0.1's linker dropped it as unused, leaving its strings in this file's .rodata.
-bool GfMenuObjMercenaryForm::seqDispActiveFS() {
+bool GfMenuObjMercenaryForm::seqDispActiveFS(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc base(m_handle, "IMG_start_fs_base");
     bool done;
     if (!m_seqStep) {
@@ -1857,21 +1857,21 @@ bool GfMenuObjMercenaryForm::seqDispActiveFS() {
 }
 
 // 2.0.0's (name from its symbols); 3.0.1's linker dropped it as unused.
-bool GfMenuObjMercenaryForm::seqEndActiveFS() {
+bool GfMenuObjMercenaryForm::seqEndActiveFS(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc layout(m_handle, "LAY_start_fs");
     layout.setDisp(false);
     m_seq.addJob(&GfMenuObjMercenaryForm::seqLeaveBlade);
     return true;
 }
 
-bool GfMenuObjMercenaryForm::seqPresetEnd() {
+bool GfMenuObjMercenaryForm::seqPresetEnd(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc preset(m_handle, "LAY_preset");
     sendCloseEvent(preset.m_handle, 0, 0.0f);
     sendOpenEvent(preset.searchSibiling("LAY_form_menu"), 0, 0.0f);
     return true;
 }
 
-bool GfMenuObjMercenaryForm::seqRevertBladeSet() {
+bool GfMenuObjMercenaryForm::seqRevertBladeSet(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     bool done;
     if (!m_seqStep) {

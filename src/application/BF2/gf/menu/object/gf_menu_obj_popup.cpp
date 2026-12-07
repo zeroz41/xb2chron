@@ -104,10 +104,10 @@ void GfMenuObjPopup::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjPopup::update() {
-    m_seq.update();
-    m_giftSeq.update();
-    GfMenuObject::update();
+void GfMenuObjPopup::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_giftSeq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 // 1.0.0's sendOpen (out of line there, inlined in 3.0.1): the open event (0x21) carrying a queued request
@@ -285,7 +285,7 @@ bool GfMenuObjPopup::removeBlade(unsigned int value) {
     return false;
 }
 
-bool GfMenuObjPopup::seqGiftEnd() {
+bool GfMenuObjPopup::seqGiftEnd(GF_MENU_SEQ_DELTA) {
     m_giftWait = false;
     return true;
 }
@@ -294,4 +294,8 @@ bool GfMenuObjPopup::seqGiftEnd() {
 
 // the popup queue's remove and the sequence's wait (their callers are not written yet)
 template void gf::GfMenuManyObjects::remove<gf::GfMenuObjPopup::PopupInfo>(unsigned int, unsigned int);
+#ifdef XC2_SW2
+template bool gf::GfMenuSequence<gf::GfMenuObjPopup, 8>::wait(float);
+#else
 template bool gf::GfMenuSequence<gf::GfMenuObjPopup, 8>::wait();
+#endif

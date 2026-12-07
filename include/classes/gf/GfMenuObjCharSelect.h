@@ -39,13 +39,13 @@ public:
     virtual ~GfMenuObjCharSelect();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static bool getCharBusy();
     static void returnSubMenu();
     static void execCharPosScale(unsigned int);
     // opens the blade customize menu for a blade over a layer group (GfMenuObjBladeRelease::seqSubMenuOpenCustomize)
     static void openBladeCustomize(unsigned int handle, unsigned int blade, unsigned short layerGroup);
-    bool seqConfSpecialWaitError();
+    bool seqConfSpecialWaitError(GF_MENU_SEQ_DELTA);
     // a special operation's confirmation (pad_748 0-3: Homura/Hikari swap, Nia blade/driver): its common window, then
     // the operation's job, a two-frame wait, seqSpUpdateParty and seqReturnChange (seqReturn when declined)
     bool seqConfSpecial();
@@ -79,12 +79,12 @@ public:
     bool seqStreamWaitStatBl();
     bool seqStreamWaitStatDrBefore();
     bool seqStreamWaitStatBlBefore();
-    bool seqReturn();
-    bool seqReturnChange();
-    bool seqSpHomuraToHikari();
-    bool seqSpHikariToHomura();
-    bool seqSpNiaChangeDr();
-    bool seqSpNiaChangeBl();
+    bool seqReturn(GF_MENU_SEQ_DELTA);
+    bool seqReturnChange(GF_MENU_SEQ_DELTA);
+    bool seqSpHomuraToHikari(GF_MENU_SEQ_DELTA);
+    bool seqSpHikariToHomura(GF_MENU_SEQ_DELTA);
+    bool seqSpNiaChangeDr(GF_MENU_SEQ_DELTA);
+    bool seqSpNiaChangeBl(GF_MENU_SEQ_DELTA);
     // refills the three blade lists with the driver's blades from the party data (none when the driver is not in it)
     static void adjustBladeList(mm::mtl::FixedArray<DriverData, 5>& drivers,
                                 mm::mtl::FixedVector<unsigned short, 422>& blades,
@@ -92,11 +92,11 @@ public:
     // a sequence job: with special operation 4 (pad_748), opens the item select once (pad_6C0) and waits for it; a
     // picked item selects it in m_itemList and adds seqConfirmItem, otherwise seqReturn
     bool seqConfSpecialSelect();
-    bool seqConfirmItem();
+    bool seqConfirmItem(GF_MENU_SEQ_DELTA);
     // fills the party data from the list's first five drivers: each valid driver's blades (getBladeFromDriver)
     static void setPartyData(mm::mtl::FixedArray<DriverData, 5>& drivers, GfMenuDriverList* list);
     // rebuilds the driver list (setupFromParty, type 2) keeping the selected driver, then the party data
-    bool seqSpUpdateParty();
+    bool seqSpUpdateParty(GF_MENU_SEQ_DELTA);
     // waits for the driver's layout and the three blade images to stream in, then fades LAY_main in (unless pad_768)
     bool seqStreamWait();
     // the sub menu icons: the driver's (five), blade (three) and special (four) menus' BDAT icons, the rest hidden

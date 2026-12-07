@@ -16,8 +16,8 @@ void GfMenuObjBtlMdlView::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjBtlMdlView::update() {
-    GfMenuObject::update();
+void GfMenuObjBtlMdlView::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 }  // namespace gf

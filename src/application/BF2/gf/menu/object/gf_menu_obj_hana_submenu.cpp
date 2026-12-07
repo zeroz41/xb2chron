@@ -67,8 +67,8 @@ void GfMenuObjHanaSubmenu::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjHanaSubmenu::update() {
-    GfMenuObject::update();
+void GfMenuObjHanaSubmenu::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjHanaSubmenu::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

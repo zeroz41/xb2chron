@@ -152,7 +152,7 @@ void GfMenuObjMainMenu2BG::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMainMenu2BG::update() {
+void GfMenuObjMainMenu2BG::update(GF_MENU_UPDATE_INFO) {
     if (m_bgList != nullptr) {
         for (unsigned int i = 0; i < m_bgList->getSize(); i++) {
             ui::UIObjectAcc bg(m_bgList->getObject(i));
@@ -163,7 +163,7 @@ void GfMenuObjMainMenu2BG::update() {
             }
         }
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjMainMenu2BG::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

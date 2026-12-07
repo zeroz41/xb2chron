@@ -89,14 +89,14 @@ inline void GfMenuObjSort::close() {
     }
 }
 
-void GfMenuObjSort::update() {
+void GfMenuObjSort::update(GF_MENU_UPDATE_INFO) {
     if (m_resultHandle != 0) {
         ui::UIObjectAcc acc(m_resultHandle);
         if (acc.m_object == nullptr || acc.isTerm()) {
             close();
         }
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjSort::refreshItem() {

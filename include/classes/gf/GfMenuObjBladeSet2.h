@@ -22,7 +22,7 @@ public:
     virtual ~GfMenuObjBladeSet2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // register how the full-screen layer of menu 0x1E is closed: 1 returns, 2 closes the full screen
     static void setCloseToReturn();
     static void setCloseToFSClose();

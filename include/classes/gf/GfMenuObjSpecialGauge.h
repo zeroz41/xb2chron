@@ -13,7 +13,7 @@ public:
     static void push();  // event 0x10A: the listener's sound (40) while shown
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static void open();   // event 0x100: fades in during battle
     static void close();  // event 0x101
     static void reverse(bool reverse);  // event 0x10B: hides the parent object when it is set

@@ -40,7 +40,7 @@ public:
     virtual ~GfMenuObjPartyStatus();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // shows the party's members on the object of that handle and opens the combo requests; -1 without a leader,
     // else the value it is given

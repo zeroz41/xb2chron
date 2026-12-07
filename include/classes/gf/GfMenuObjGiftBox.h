@@ -31,7 +31,7 @@ public:
     virtual ~GfMenuObjGiftBox();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     // 2.0.0's symbols name them. fn_7100383310 calls them; each registers the gift box's full-screen layer (0x46) with
     // menu id 1 / 2, which initialize reads back into m_menuId. 2.0.0's symbols name it. A
     // static member: its address lies in this class's unit (before canGetItem, which it calls) and it takes no object.
@@ -49,14 +49,14 @@ public:
     // 2.0.0's symbols name them. seqWaitCommonDialog waits for the common window to close; seqReturnTop / seqReturnSub
     // open "LAY_top_list" / "LAY_sub_list" (event 0x100); seqGetItem acts on the top list's selected id, refreshes and
     // opens common window 0xE8.
-    bool seqWaitCommonDialog();
-    bool seqReturnTop();
-    bool seqGetItem();
-    bool seqReturnSub();
+    bool seqWaitCommonDialog(GF_MENU_SEQ_DELTA);
+    bool seqReturnTop(GF_MENU_SEQ_DELTA);
+    bool seqGetItem(GF_MENU_SEQ_DELTA);
+    bool seqReturnSub(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them. getAddedItemValue: what seqGetItemAll hands canGetItem as the row's second argument
     // (it reads m_ids, the rows already taken); seqGetItemAll takes every row of the top list's titles it can.
     unsigned int getAddedItemValue(unsigned int row);
-    bool seqGetItemAll();
+    bool seqGetItemAll(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name them. canGetItem: the row's local flag (type 1) is clear, its game condition holds and
     // isGetItemFull(row, arg) is false. hasFreeGift: add-on 5 is present (gf::GfDataAoc::getContentVersion(5) >= 0) and some row's
     // "releasecount" has bit 7 set. isGetItemFull is called with the row and the caller's second

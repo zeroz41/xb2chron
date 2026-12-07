@@ -19,7 +19,7 @@ public:
     virtual ~GfMenuObjFade();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static void start(const StartParam& param);
     // shows (or hides) LAY_loading, fading over `frames` frames (0: at once)
     static void dispLoading(bool disp, unsigned short frames);

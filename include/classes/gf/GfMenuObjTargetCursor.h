@@ -18,16 +18,16 @@ public:
     virtual ~GfMenuObjTargetCursor();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
     static void disp(bool disp);  // shows or hides the cursor (external call 0x12)
     // the sequence steps: each returns true when done; m_stepStarted is set while its animation plays
-    bool seqEnCursorOpen();
-    bool seqEnCursorLock();
-    bool seqCursorClose();
-    bool seqEnCursorOutScreen();
-    bool seqEnCursorInScreen();
-    bool seqEnCursorInTarget();
-    bool seqEnCursorInBattle();
+    bool seqEnCursorOpen(GF_MENU_SEQ_DELTA);
+    bool seqEnCursorLock(GF_MENU_SEQ_DELTA);
+    bool seqCursorClose(GF_MENU_SEQ_DELTA);
+    bool seqEnCursorOutScreen(GF_MENU_SEQ_DELTA);
+    bool seqEnCursorInScreen(GF_MENU_SEQ_DELTA);
+    bool seqEnCursorInTarget(GF_MENU_SEQ_DELTA);
+    bool seqEnCursorInBattle(GF_MENU_SEQ_DELTA);
     void refreshDisp(unsigned int type);  // shows the field (0) or the battle (1) cursor images
     void startCursorAnimation(const char* anim);  // on the cursor and arrow of m_dispType
 

@@ -40,12 +40,12 @@ void GfMenuObjMiniGame::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMiniGame::update() {
+void GfMenuObjMiniGame::update(GF_MENU_UPDATE_INFO) {
     if (m_minigame != nullptr && m_minigame->isTerminate()) {
         GfMenuObject::closeFSLayer(m_handle, true, true);
         m_minigame = nullptr;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 }

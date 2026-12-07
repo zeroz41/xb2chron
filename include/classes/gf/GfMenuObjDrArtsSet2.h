@@ -29,7 +29,7 @@ public:
     virtual ~GfMenuObjDrArtsSet2();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
-    virtual void update();  // slot 4
+    virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
 
     // 1.0.0's helper (0x710044BBD4), inlined into its callers in 3.0.1: an event of that type and first parameter
     // to the object of that handle
@@ -82,10 +82,10 @@ public:
     // is set.
     void updateArtsSwapSelectIra(int index, bool close);
     bool seqSelectItem();
-    bool seqConfirmItem();
-    bool seqReturnWeaponSelect();
+    bool seqConfirmItem(GF_MENU_SEQ_DELTA);
+    bool seqReturnWeaponSelect(GF_MENU_SEQ_DELTA);
     // 2.0.0's symbols name it. What it does: sends event 0x101 to "LAY_arts"; returns true.
-    bool seqReturnArtsSelect();
+    bool seqReturnArtsSelect(GF_MENU_SEQ_DELTA);
 
     // 2.0.0's symbols name them. The constructor clears the first and sets the second to isActiveBCHWpn's answer while
     // the game is cleared, layer 3 is not usable and layer 1 is.

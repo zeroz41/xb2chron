@@ -50,8 +50,8 @@ void GfMenuObjMainRoot::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMainRoot::update() {
-    GfMenuObject::update();
+void GfMenuObjMainRoot::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjMainRoot::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

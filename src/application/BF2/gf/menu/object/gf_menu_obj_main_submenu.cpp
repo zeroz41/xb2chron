@@ -159,8 +159,8 @@ void GfMenuObjMainSubmenu::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjMainSubmenu::update() {
-    GfMenuObject::update();
+void GfMenuObjMainSubmenu::update(GF_MENU_UPDATE_INFO) {
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjMainSubmenu::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

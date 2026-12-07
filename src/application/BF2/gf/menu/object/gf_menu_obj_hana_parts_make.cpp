@@ -163,7 +163,7 @@ void GfMenuObjHanaPartsMake::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjHanaPartsMake::update() {
+void GfMenuObjHanaPartsMake::update(GF_MENU_UPDATE_INFO) {
     if (s_UpdateItemList) {
         if (m_listMode == 0) {
             for (unsigned int i = 0; i < m_itemList->getSize(); i++) {
@@ -172,7 +172,7 @@ void GfMenuObjHanaPartsMake::update() {
         }
         s_UpdateItemList = false;
     }
-    GfMenuObject::update();
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjHanaPartsMake::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {

@@ -66,10 +66,10 @@ void GfMenuObjAnnounce::finalize() {
     GfMenuObject::finalize();
 }
 
-void GfMenuObjAnnounce::update() {
-    m_seq.update();
-    m_mainSeq.update();
-    GfMenuObject::update();
+void GfMenuObjAnnounce::update(GF_MENU_UPDATE_INFO) {
+    m_seq.update(GF_MENU_UPDATE_ARG);
+    m_mainSeq.update(GF_MENU_UPDATE_ARG);
+    GfMenuObject::update(GF_MENU_UPDATE_ARG);
 }
 
 void GfMenuObjAnnounce::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
@@ -193,7 +193,7 @@ void GfMenuObjAnnounce::MainListener::reciveEvent(const ui::EventData& event, un
     }
 }
 
-bool GfMenuObjAnnounce::seqCloseImage2() {
+bool GfMenuObjAnnounce::seqCloseImage2(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc img(m_handle, "LAY_contents_img");
     float alpha;
     img.getAlpha(alpha);
@@ -333,7 +333,7 @@ void GfMenuObjAnnounce::TopListener::reciveEvent(const ui::EventData& event, uns
     }
 }
 
-bool GfMenuObjAnnounce::seqCloseImage() {
+bool GfMenuObjAnnounce::seqCloseImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc img(m_handle, "LAY_contents_img");
     float alpha;
     img.getAlpha(alpha);
@@ -624,7 +624,7 @@ void GfMenuObjAnnounce::AlertListener::reciveEvent(const ui::EventData& event, u
     }
 }
 
-bool GfMenuObjAnnounce::seqOpenImage() {
+bool GfMenuObjAnnounce::seqOpenImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc img(m_handle, "LAY_contents_img");
     bool ready;
     if (img.isStreaming()) {
@@ -640,7 +640,7 @@ bool GfMenuObjAnnounce::seqOpenImage() {
     return ready;
 }
 
-bool GfMenuObjAnnounce::seqWaitImage() {
+bool GfMenuObjAnnounce::seqWaitImage(GF_MENU_SEQ_DELTA) {
     ui::UIObjectAcc img(m_handle, "LAY_contents_img");
     int ctrl = GfMenuObjUtil::getCtrlID(img.m_handle);
     if (ctrl != -1 && GfMenuObjUtil::isBusyCtrl(ctrl)) {
