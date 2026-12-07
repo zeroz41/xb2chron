@@ -44,7 +44,7 @@ void ButtonChallenge::OpenButtonChallenge(const BUTTON_CHALLENGE_PARAM& param) {
         } else {
             m_context = gf::GfMenuCallContext::create();
         }
-        if (param.m_menuType == 0xF9) {
+        if (param.m_menuType == 0x100) {
             gf::GfMenuObjButtonChallenge2::openSequence(m_context, param.m_menuId, false, true);
         } else {
             gf::GfMenuObjButtonChallenge2::open(m_context, param.m_menuId, false, true);

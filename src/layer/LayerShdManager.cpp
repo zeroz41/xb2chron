@@ -27,8 +27,9 @@
 
 namespace layer {
 
-LayerRceManager::LayerRceManager(LayerManager* manager) : m_pManager(manager) {
-    for (int i = 0; i < 2; i++) {
+LayerRceManager::LayerRceManager(LayerManager* manager) {
+    m_pManager = manager;
+    for (int i = 0; i < 3; i++) {
         m_lists[i] = LayerLinkList<Work>();
     }
 }
@@ -58,6 +59,8 @@ void LayerRceManager::update() {
         }
     }
 }
+
+LayerRceObj::~LayerRceObj() {}
 
 LayerRceManager::~LayerRceManager() {}
 

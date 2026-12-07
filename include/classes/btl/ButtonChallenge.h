@@ -17,7 +17,8 @@ public:
         BUTTON_CHALLENGE_PARAM() : m_menuType(0), m_menuId(0), m_kind(4), m_flag(0), m_stat(0), m_target(0),
                                    m_character(93),
                                    m_priority(0) {}
-        unsigned int m_menuType : 14;  // 0xF9 opens GfMenuObjButtonChallenge2's sequence, any other its single one
+        // 0x100 (0xF9 on Switch 1) opens GfMenuObjButtonChallenge2's sequence, any other its single one
+        unsigned int m_menuType : 14;
         unsigned int m_menuId : 14;    // what GfMenuObjButtonChallenge2::open gets
         unsigned int m_kind : 4;       // whose result it is: 0 an attack, 1 a chain attack turn, 2 an enemy's, 3
                                        // BattleGlobal's; 4 none (IsProc)
@@ -39,9 +40,10 @@ public:
     void Update(const fw::UpdateInfo& info);
     bool IsEnemyChallengeSuccess();
 
-    // 2.0.0's symbols name it. What it does: opens GfMenuObjButtonChallenge2 (its sequence for menu type 0xF9) on a new
-    // or reset m_context, unless BattleGlobal::IsButtonChallengeAutoSuccess holds (and, for a kind other than 0,
-    // BattleGlobal::IsPlayerAutoOperate too): then it drops m_context and marks the challenge skipped.
+    // 2.0.0's symbols name it. What it does: opens GfMenuObjButtonChallenge2 (its sequence for menu type 0x100,
+    // 0xF9 on Switch 1) on a new or reset m_context, unless BattleGlobal::IsButtonChallengeAutoSuccess holds (and,
+    // for a kind other than 0, BattleGlobal::IsPlayerAutoOperate too): then it drops m_context and marks the
+    // challenge skipped.
     void OpenButtonChallenge(const BUTTON_CHALLENGE_PARAM& param);
     // 2.0.0's symbols name it. What it does: plays the result's pad vibration, applies the result by the challenge's
     // kind (damage, the chain attack turn, the enemy's success, BattleGlobal's), plays the narration voice when the

@@ -72,7 +72,7 @@ public:
         unsigned char m_flag2 : 1;
         unsigned char m_flag3 : 1;
         unsigned char pad_e1_4 : 4;
-        unsigned char m_hitFlags[0xB4];
+        unsigned char m_hitFlags[0xBA];  // twice CharacterManager::CHARACTER_NUM (0xB4 on Switch 1)
     };
 
     mm::mtl::FixedVector<fw::EffectPack*, 8> m_effectPacks;
@@ -98,7 +98,7 @@ public:
     unsigned char m_circleParamB;
     unsigned short m_circleParamC;
     ARTS_SLOT_DATA m_artsSlot;
-    unsigned char pad_1b4[0xC];
+    unsigned char pad_1b8[0x8];
     EffectMoveComponent m_move;
     unsigned int m_id;  // Initialize's
     unsigned int m_artsParam;
