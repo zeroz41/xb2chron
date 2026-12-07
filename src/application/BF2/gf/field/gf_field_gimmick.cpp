@@ -245,6 +245,7 @@ GfFieldGimmick::GfFieldGimmick(const GfSetupParam& param)
     : m_initialized(false),
       m_locatorAtlas(nullptr),
       m_unknownFlag1(false),
+      m_reserved0(false),
       m_enableOpenMainMenu(true),
       m_unknownFlag2(true),
       m_unknownFlag3(true) {

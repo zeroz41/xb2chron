@@ -382,9 +382,10 @@ void IDColiObjChar::release() {
 
 void IDColiObjChar::update() {
     if (!(m_flags & 0x80)) {
+        // in this order: Switch 2 stores 0x210 and 0x214 as one pair and 0x218 alone
         pad_210 = 0;
-        pad_214 = 0.0f;
         pad_218 = 0.0f;
+        pad_214 = 0.0f;
         sizeUpdate();
     }
 }

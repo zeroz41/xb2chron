@@ -118,15 +118,18 @@ public:
     // own CreateInfo; the name is not the original's). Its constructor runs at 0xF4C0 in GfFieldGimmick's.
     GfGmkLocatorAtlas m_locatorAtlas;  // 0xF4C0
     GfMobSlotManager m_mobSlotMgr;  // 0xF940
-    // the constructor sets these four as one word (0, 1, 1, 1); the other three's uses are not known (the names are
-    // not the original's)
-    bool m_unknownFlag1;  // 0xFE70
+    // the constructor sets these five as a word and a byte (0, 0, 1, 1, 1); the others' uses are not known (the
+    // names are not the original's)
+    bool m_unknownFlag1;  // 0xFE58
+    // Switch 2 adds a byte here: the constructor clears it, the update writes m_enableOpenMainMenu at 0xFE5A and
+    // build allocates 0xFE60 (which of the two cleared bytes is the new one is not known; the name is not the
+    // original's)
+    bool m_reserved0;  // 0xFE59
     // GfGameManager::isEnableOpenMainMenu answers false while it is clear; update sets it to whether the player's
     // position is savable (GfGameUtil::isPointSavable; the name is not the original's)
-    bool m_enableOpenMainMenu;  // 0xFE71
-    bool m_unknownFlag2;  // 0xFE72
-    bool m_unknownFlag3;  // 0xFE73
-    unsigned char pad_FE74[0xC];
+    bool m_enableOpenMainMenu;  // 0xFE5A
+    bool m_unknownFlag2;  // 0xFE5B
+    bool m_unknownFlag3;  // 0xFE5C
 };
 }  // namespace gf
 

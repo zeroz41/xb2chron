@@ -684,8 +684,7 @@ bool GfGameManager::isEnableFieldAccess() {
             if (needChange) {
                 return false;
             }
-            unsigned int id = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
-            if (GfDataDriver::getBlade(id, -1) == 1004 &&
+            if (GfDataDriver::getBlade(acc.fn_71003081B0(), -1) == 1004 &&
                 GfObjUtil::getParentHandle(acc.m_handle) != GfGameParty::getHandleBlade(0, -1)) {
                 return false;
             }
@@ -708,10 +707,11 @@ bool GfGameManager::isEnableFieldBattleTarget() {
             isInnerState(static_cast<GF_STATE>(19)) ||
             isInnerState(static_cast<GF_STATE>(16)) ||
             isInnerState(static_cast<GF_STATE>(17)) ||
-            isInnerState(static_cast<GF_STATE>(18))) {
+            isInnerState(static_cast<GF_STATE>(18)) ||
+            isInnerState(static_cast<GF_STATE>(20))) {
             return false;
         }
-        return !isInnerState(static_cast<GF_STATE>(20));
+        return !isInnerState(static_cast<GF_STATE>(25));
     }
     return true;
 }
@@ -1225,9 +1225,9 @@ bool GfGameManager::fn_71002AC77C(unsigned int party) {
     if (!driver.m_obj) {
         return false;
     }
-    GfObj* bladeObj = blade.m_obj;
+    bool hasBlade = blade.m_obj != nullptr;
     bool battle = driver.isBattle();
-    if (bladeObj) {
+    if (hasBlade) {
         return battle || blade.isBattle();
     }
     return battle;

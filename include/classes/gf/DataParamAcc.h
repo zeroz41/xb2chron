@@ -37,6 +37,10 @@ public:
     const char* getMotionResourceName() const;
     const char* getEffectResourceName() const;
     unsigned int getBdatId() const;  // the SCOM_ENBOOK_* creates store it (0 for an invalid object)
+    // the driver's bdat id: getBdatId of a valid object of type 3 (a driver), else 0. Switch 2 emits it out of line
+    // in gf_game_manager (GfGameManager::isEnableFieldAccess, GfMenuCharDataAdapter::update, GfObjUtil::
+    // createVolumeFade call it); Switch 1 inlines it everywhere. The name is a placeholder.
+    unsigned int fn_71003081B0() const { return isValid() && getObjType() == 3 ? getBdatId() : 0; }
     unsigned int getHp() const;
     unsigned int getLevel(bool flag) const;
     unsigned int getExp() const;
