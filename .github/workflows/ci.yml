@@ -2,11 +2,11 @@
 # executable identical to the original; nothing that matched or linked in the base commit lost; no decompiler
 # leftovers in the added lines (`zkit check`); no files that must not be committed (`zkit hygiene`).
 #
-# Runs on the maintainer's self-hosted runner (x86_64 Linux: the game's clang is an x86_64 program), labelled
-# `xc2`. The runner is a container with no Docker of its own: jobs must NOT use `container:`.
+# Runs on the maintainer's self-hosted runner (x86_64 Linux), labelled `xc2`. The runner is a container with no
+# Docker of its own: jobs must NOT use `container:`.
 #
-# The game's 3.0.1 executable (`main`) is the only game file on the runner: read-only at
-# /opt/xc2-ci/orig/XC2_301/main, checked against its SHA-1 below, never uploaded anywhere.
+# The game's executable (`main` of the Switch 2 version 3.0.1) is the only game file on the runner: read-only at
+# /opt/xc2-ci/orig/XC2_SW2_301/main, checked against its SHA-1 below, never uploaded anywhere.
 #
 # Security note for maintainers: this runs pull request code on the self-hosted runner, including the zkit that
 # the pull request's build.py pins. Keep Settings → Actions → General → "Approval for running fork pull request
@@ -41,7 +41,7 @@ jobs:
     runs-on: [self-hosted, xc2]
     timeout-minutes: 120
     env:
-      EXECUTABLE_SHA1: 55a82580cd6826cfb9ffbbb2da5fe9a4c5a4b4c8
+      EXECUTABLE_SHA1: 4df9903acbad9ff6fc7070b51bad6a38aaf62e16
       ORIG: /opt/xc2-ci/orig
       GITHUB_TOKEN: ${{ github.token }}
 
@@ -56,9 +56,9 @@ jobs:
         run: |
           # A copy, not a link: zkit refuses links that lead out of the repository. orig/ is ignored by git, and
           # the next run's clean checkout deletes it.
-          test -f "$ORIG/XC2_301/main" || { echo "::error::the game's executable is missing at $ORIG/XC2_301/main"; exit 1; }
-          install -D -m 0444 "$ORIG/XC2_301/main" orig/XC2_301/main
-          echo "$EXECUTABLE_SHA1  orig/XC2_301/main" | sha1sum -c -
+          test -f "$ORIG/XC2_SW2_301/main" || { echo "::error::the game's executable is missing at $ORIG/XC2_SW2_301/main"; exit 1; }
+          install -D -m 0444 "$ORIG/XC2_SW2_301/main" orig/XC2_SW2_301/main
+          echo "$EXECUTABLE_SHA1  orig/XC2_SW2_301/main" | sha1sum -c -
 
       - name: Baseline from the base commit
         if: github.event_name == 'pull_request'
@@ -73,7 +73,7 @@ jobs:
           merge=$(git rev-parse HEAD)
           git checkout --detach "$BASE_SHA"
           python3 build.py
-          cp build/XC2_301/report.json "$RUNNER_TEMP/baseline.json"
+          cp build/XC2_SW2_301/report.json "$RUNNER_TEMP/baseline.json"
           git checkout --detach "$merge"
 
       - name: Build
@@ -89,7 +89,7 @@ jobs:
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
             # A manual run has no base: compare the build with itself, which still checks the build and the files.
-            cp build/XC2_301/report.json "$RUNNER_TEMP/baseline.json"
+            cp build/XC2_SW2_301/report.json "$RUNNER_TEMP/baseline.json"
             BASE_SHA=$(git rev-parse HEAD)
           fi
           python3 build.py zkit ci check --baseline "$RUNNER_TEMP/baseline.json" --base "$BASE_SHA" \
@@ -111,7 +111,7 @@ jobs:
         if: success() && github.event_name == 'pull_request'
         run: |
           mkdir -p progress-report
-          cp build/XC2_301/report.json progress-report/
+          cp build/XC2_SW2_301/report.json progress-report/
           echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
 
       - name: Upload the report for master
