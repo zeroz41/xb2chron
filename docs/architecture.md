@@ -135,8 +135,9 @@ downloads are checked by SHA-256, and the changed copies are kept beside them. `
 
 - the optimiser never evaluates a static constructor at compile time (`no-ctor-evaluation`);
 - the code generator doesn't split a large constant offset into an `add` and the load's own offset
-  (`no-large-offset-merge`),
-  and doesn't hoist a constant's `fmov` out of the loop that uses it (`licm-cheap-copies`);
+  (`no-large-offset-merge`), doesn't hoist a constant's `fmov` out of the loop that uses it (`licm-cheap-copies`),
+  and folds a pointer's increment into a load (`ldr x0, [x20], #8`) only when both are in one block
+  (`no-successor-update-merge`);
 - libc++'s `vector` destroys its elements as the SDK's copy does (`vector-destruct-end-first`);
 - a trap is `udf #0x8002`, not clang's `brk #1`.
 
