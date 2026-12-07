@@ -64,7 +64,7 @@ public:
         m_flag61 = 0;
         m_flag62 = 0;
         m_meshNum = 0;
-        m_isMeshNum = false;
+        m_isMeshNum = 0;
         m_route5C = -1;
         m_moveSpd = 0.0f;
         m_flags = 0x18;
@@ -86,7 +86,7 @@ public:
         m_flag61 = 0;
         m_flag62 = 0;
         m_meshNum = 0;
-        m_isMeshNum = false;
+        m_isMeshNum = 0;
         m_request = 0;
         m_route5C = -1;
         m_result = 0;
@@ -167,7 +167,9 @@ public:
     unsigned char m_flag61;
     unsigned char m_flag62;
     signed char m_meshNum;  // getMeshNum
-    bool m_isMeshNum;  // setMeshNum: whether the number it was given is positive
+    // setMeshNum: whether the number it was given is positive (1 or 0); a byte, not bool: stateUpdate compares it
+    // with the signed mesh number via ldrsb, and our clang narrows a bool to ldrb
+    unsigned char m_isMeshNum;
     // bit 0: NvmshAcMan::releaseObj asks for the object's release; the name is not the original's
     unsigned char m_request;
     // a grid cell to read (the name is not the original's)

@@ -415,10 +415,8 @@ void NvmshAcObjBaseDef::stateUpdate() {
         m_status &= 0xFF4BE3E0;
     }
     if (m_status & 4) {
-        float x = m_vec130.x - m_vec110.x;
-        float y = m_vec130.y - m_vec110.y;
-        float z = m_vec130.z - m_vec110.z;
-        if (x * x + y * y + z * z >= 16.0f) {
+        mm::Vec3 d = m_vec130 - m_vec110;
+        if (d.dot(d) >= 16.0f) {
             m_status &= 0xFF6FE3FF;
             m_flag5F = 0;
         }

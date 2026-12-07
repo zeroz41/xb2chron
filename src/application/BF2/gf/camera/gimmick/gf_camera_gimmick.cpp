@@ -48,6 +48,8 @@ void CameraUtilities::getCameraLookBonePosition(GF_OBJ_HANDLE* handle, mm::Vec3&
     }
 }
 
+GimmickCamera::GimmickCamera() : GimmickCamera(fw::CAMERA_PRIO(0x37)) {}
+
 GimmickCamera::~GimmickCamera() {}
 
 float GimmickCamera::getPitch(const mm::Vec3& dir, const mm::Vec3& front) {
@@ -131,7 +133,7 @@ float GimmickCamera::getYaw(const mm::Vec3& from, const mm::Vec3& to) {
 
 mm::mtl::IntrusivePtr<fw::Camera> GimmickCamera::create(const char* name) {
 #line 119
-    GimmickCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) GimmickCamera(fw::CAMERA_PRIO(0x37));
+    GimmickCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) GimmickCamera();
     camera->m_readKind = 1;
     camera->m_coordType = 0;
     camera->setReadFile(name);
@@ -177,7 +179,7 @@ void GimmickCamera::setReadFile(const char* name) {
 
 mm::mtl::IntrusivePtr<fw::Camera> GimmickCamera::create(const char* name, GF_OBJ_HANDLE* target) {
 #line 130
-    GimmickCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) GimmickCamera(fw::CAMERA_PRIO(0x37));
+    GimmickCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) GimmickCamera();
     camera->m_readKind = 1;
     camera->m_coordType = 1;
     camera->m_target = target;
@@ -187,7 +189,7 @@ mm::mtl::IntrusivePtr<fw::Camera> GimmickCamera::create(const char* name, GF_OBJ
 
 mm::mtl::IntrusivePtr<fw::Camera> GimmickCamera::create(const char* name, const mm::Vec3& pos, float rotY) {
 #line 142
-    GimmickCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) GimmickCamera(fw::CAMERA_PRIO(0x37));
+    GimmickCamera* camera = new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) GimmickCamera();
     camera->m_readKind = 1;
     camera->m_coordType = 2;
     camera->m_basePos = pos;

@@ -49,6 +49,9 @@ public:
         Entry m_entries[1];
     };
 
+    // Switch 2's: the gimmick cameras' priority 0x37 (0x71001C47E0 sets it and branches to the other; the three
+    // create functions call this one)
+    GimmickCamera();
     GimmickCamera(fw::CAMERA_PRIO prio);
     virtual ~GimmickCamera();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2

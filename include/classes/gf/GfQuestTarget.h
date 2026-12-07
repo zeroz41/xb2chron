@@ -26,7 +26,7 @@ class TargetInfo {
 public:
     TargetInfo()
         : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_id(0), m_mapId(0), m_flag(false), m_type(0),
-          m_category(0), m_reachCategory(0), pad_24(0), m_gmkValue(0x41) {}
+          m_category(0), m_reachCategory(0), pad_24(0), m_gmkValue(0x45) {}
     // the talk targets' setup (getIconTypeTalk's two forms; the name is not the original's). Takes the quest by
     // value and the map already resolved, as 1.0.0's out-of-line setupForCollect(QuestID, COLLECT_CATEGORY, ...) does
     void setupForTalk(QuestID questId, unsigned int npcId, GF_OBJ_HANDLE* handle, unsigned int mapId, bool flag) {
@@ -69,7 +69,7 @@ public:
     unsigned int m_category;  // 0x1C: setupForCollect's COLLECT_CATEGORY
     unsigned int m_reachCategory;  // 0x20: setupForReach's place category (1-3)
     unsigned int pad_24;           // 0x24: zeroed by the constructor
-    unsigned int m_gmkValue;  // 0x28: 0x41, or what setupForGimmick's gimmick's slot 2 returns
+    unsigned int m_gmkValue;  // 0x28: 0x45 (Switch 1: 0x41), or what setupForGimmick's gimmick's slot 2 returns
 };
 
 // table 0x7100B56DF8
