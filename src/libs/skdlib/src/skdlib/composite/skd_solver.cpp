@@ -15,8 +15,8 @@
 namespace skd {
 
 DynamicsSolver::DynamicsSolver(mm::mtl::IAllocator* allocator, const ResSolver& res, unsigned int index)
-    : m_pRes(&res), m_nodes(allocator, res.m_nodes, res.m_collisions), m_prevDeltaTime(1.0f / 30.0f),
-      m_forces(allocator), m_index(index), m_blendWeight(0.0f), m_initialized(false) {
+    : m_pRes(&res), m_nodes(allocator, res.m_nodes, res.m_collisions), m_forces(allocator), m_index(index),
+      m_prevDeltaTime(1.0f / 30.0f), m_blendWeight(0.0f), m_initialized(false) {
     m_forces.resize(res.m_nodes.size(), mm::Vec3::zero);
 }
 

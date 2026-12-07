@@ -118,7 +118,7 @@ public:
     unsigned char pad_29;
     unsigned char pad_2a;
     unsigned char pad_2b;
-    mutable unsigned char pad_2c;  // CheckChallengeFailure (const) sets it
+    mutable bool pad_2c;  // CheckChallengeFailure (const) sets it; a bool (Switch 2 tests it with tbz)
     mutable unsigned char pad_2d;  // CheckChallengeFailure (const) sets it
 };
 

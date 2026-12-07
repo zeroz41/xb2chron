@@ -56,6 +56,9 @@ public:
     // m_pads[padNo] from m_rawPads[padNo] through the pad's key assignment
     void replacePadData(int padNo);
     static void initVibData();  // static: Framework::initializeManager calls it with no object
+    // Switch 2 only (no symbol names it): ml::DevPad::fn_7100B88270 for each control pad slot's pad that is not -1
+    // (m_controlPadNos[0..11]); initVibData calls it after loading the vibrations, updateControlPadNo too
+    void fn_710018CF40();
     static void playVibration(const ml::PadVibrationInfo& info);
     // the control pad's data of pad padNo for this frame (m_nullPad's without a manager)
     static const PadData& getControlPadData(int padNo);

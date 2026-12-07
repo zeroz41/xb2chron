@@ -19,9 +19,12 @@ public:
     void cleanup();
     static void setResource(unsigned int index, const PadResEvent* resource);
     // the resource at index (the name is not the original's)
-    const PadResEvent* getResource(unsigned int index) const { return m_resources[index].get(); }
+    const PadResEvent* getResource(unsigned int index) const { return (*m_resources)[index].get(); }
 
-    mm::mtl::Vector<mm::mtl::IntrusivePtr<const PadResEvent> > m_resources;  // the name is not the original's
+    // the name is not the original's. Switch 2 keeps the list behind a pointer: the object is 0x10 bytes (its
+    // deleting destructor frees 0x10, PadManager's 0x3720 ends 0x10 after it), setup news the 0x20-byte vector from
+    // its allocator and cleanup deletes it
+    mm::mtl::Vector<mm::mtl::IntrusivePtr<const PadResEvent> >* m_resources;
 };
 }  // namespace fw
 

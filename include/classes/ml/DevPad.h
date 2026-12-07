@@ -80,6 +80,9 @@ public:
     static void playVibration(int pad, const PadVibrationInfo& info);
     static void stopVibration(int pad);
     static void loadVibration(unsigned int id, void* data, unsigned long size);
+    // Switch 2 only (no symbol names it): the device's slot at +0x130 (fn_7100BA0C50) for pad when there is a device,
+    // as stopVibration does with stopLocalVibration; fw::PadManager::fn_710018CF40 calls it per control pad
+    static void fn_7100B88270(int pad);
 
     unsigned char pad_1b8[0x8];
     // the per-pad button words getDown/getUp/getBtn/getDbl return, one per pad of getPadMax(), and the buttons of

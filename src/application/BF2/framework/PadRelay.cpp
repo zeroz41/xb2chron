@@ -163,22 +163,24 @@ bool PadRelayUtil::getFwPadKey(unsigned int pad, const char* name, unsigned int 
 }
 
 void PadResEventManager::setup(unsigned int count, mm::mtl::IAllocator* allocator) {
-    m_resources.setAllocator(allocator);
-    m_resources.resize(count, mm::mtl::IntrusivePtr<const PadResEvent>());
+    m_resources = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE)
+        mm::mtl::Vector<mm::mtl::IntrusivePtr<const PadResEvent> >(allocator);
+    m_resources->resize(count, mm::mtl::IntrusivePtr<const PadResEvent>());
 }
 
 void PadResEventManager::cleanup() {
-    m_resources.clear();
-    m_resources.setAllocator(nullptr);
+    m_resources->clear();
+    delete m_resources;
+    m_resources = nullptr;
 }
 
 void PadResEventManager::setResource(unsigned int index, const PadResEvent* resource) {
     if (PadResEventManager* manager = get()) {
-        manager->m_resources[index] = resource;
+        (*manager->m_resources)[index] = resource;
     }
 }
 
-PadResEventManager::PadResEventManager() {}
+PadResEventManager::PadResEventManager() : m_resources(nullptr) {}
 
 PadResEventManager::~PadResEventManager() {}
 

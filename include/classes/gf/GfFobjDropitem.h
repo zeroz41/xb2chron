@@ -3,6 +3,7 @@
 
 #include "mm/Vec3.h"
 #include "mm/mtl/Vector.h"
+#include "classes/fw/FrameworkMemory.h"
 
 namespace fw { class UpdateInfo; }
 namespace gf { class GF_OBJ_HANDLE; struct GfDropitemParam; }
@@ -26,10 +27,12 @@ public:
     // what emitDropitems drops and where (GfDropitemEmitter::seqWaitBeginDrop builds one from its CreateInfo; the
     // field names are not the original's)
     struct EmitInfo {
-        EmitInfo()
+        // Switch 2 fetches the drop list's allocator (kind 5) before anything is stored, even before mm::Vec3::zero
+        // is read (seqWaitBeginDrop, DropLoseEtherCube): an argument, not a member initializer
+        EmitInfo(mm::mtl::IAllocator* allocator = fw::FrameworkMemory::getAllocator(5))
             : m_pos(mm::Vec3::zero), m_angle(0.0f), m_angleRange(3.14159265f), m_dropDistance(0.0f),
-              m_appearDelay(0.0f), m_appearDelayRange(0.0f), m_items(), pad_0x50(0), m_paramId(0), pad_0x55(false),
-              pad_0x56(0) {}
+              m_appearDelay(0.0f), m_appearDelayRange(0.0f), m_items(allocator),
+              pad_0x50(0), m_paramId(0), pad_0x55(false), pad_0x56(0), m_reserved4f(0) {}
         // fills m_items from count rows of items (the item and gold tables)
         void createDropitemInfos(unsigned char* items, int count);
         // 2.0.0's symbols name it. What it does: fills m_items (Vector<GfDropitemInfo>::expand) from count random rows
@@ -50,6 +53,9 @@ public:
         unsigned char m_paramId;  // emitDropitem/emitDropgold's paramId
         bool pad_0x55;  // emitDropitems tests it for item 0x61C3
         unsigned char pad_0x56;  // copied into each item's setup (0x90)
+        // the name is not the original's: only the constructor writes it (Switch 2 clears 0x48..0x4F with one
+        // 8-byte store in seqWaitBeginDrop and DropLoseEtherCube)
+        unsigned char m_reserved4f;
     };
 
     GfFobjDropitem(GF_OBJ_HANDLE* handle);

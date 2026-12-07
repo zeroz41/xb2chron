@@ -104,6 +104,11 @@ public:
     mm::mtl::Vector<ShpereCollObj> m_spheres;
     mm::mtl::Vector<CapsuleCollObj> m_capsules;
     mm::mtl::Vector<PlaneCollObj> m_planes;
+    // Switch 2 only: the constructor zeroes them and ORs in 1 << m_group of each sphere's, capsule's and plane's
+    // resource (0x68, 0x6C, 0x70; m_valid moves to 0x74, CollisionObject::m_pPose to 0x90)
+    unsigned int m_sphereGroups;
+    unsigned int m_capsuleGroups;
+    unsigned int m_planeGroups;
     bool m_valid;  // every shape's bone was found: update does nothing otherwise
 };
 

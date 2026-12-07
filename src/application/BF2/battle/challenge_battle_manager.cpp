@@ -528,9 +528,7 @@ void ChallengeBattleManager::DropLoseEtherCube() {
     range = fminf(fmaxf(range, 5.23598766f), 3.14159274f);
     gf::GfFobjDropitem::EmitInfo info;
     info.m_pos = pos;
-    info.m_items.setAllocator(fw::FrameworkMemory::getAllocator(5));
     info.m_items.reserve(1);
-    info.m_paramId = 0;
     info.m_angle = angle;
     info.m_angleRange = range;
     gf::GfDropitemInfo item;
@@ -616,14 +614,10 @@ void ChallengeBattleManager::AddScore(int score, bool always) {
     if (pad_26 == 0) {
         return;
     }
-    bool limited = (pad_29 >= 2 && pad_29 <= 3) && !always;
-    if (score == 0) {
-        return;
+    bool enable = !(pad_29 >= 2 && pad_29 <= 3) || always;
+    if (score != 0 && enable) {
+        gf::SCOM_ADD_SCORE::create(score);
     }
-    if (limited) {
-        return;
-    }
-    gf::SCOM_ADD_SCORE::create(score);
 }
 
 void ChallengeBattleManager::AddEtherCube(int value) {
