@@ -34,9 +34,7 @@
 #include "mm/Math.h"
 #include "btl/siren_battle_manager.h"
 #include "btl/challenge_battle_manager.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -169,12 +167,8 @@ void GfGameTarget::update(const fw::UpdateInfo& info) {
 void GfGameTarget::updateImpl(const fw::UpdateInfo& info) {
     if (m_nearHold) {
         m_nearTimer = info.m_deltaTime + m_nearTimer;
-#ifdef XC2_SW2
         // Switch 2 checks the list's count but not the entry it finds
         const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);
-#else
-        const Param* param = static_cast<const Param*>(m_paramList->m_entries->m_data);
-#endif
         if (m_nearTimer >= param->m_resetKeyTime) {
             btl::BattleGlobal::get()->NotifyShiftTimeOver();
         }
@@ -189,11 +183,7 @@ void GfGameTarget::updateImpl(const fw::UpdateInfo& info) {
         notifyTarget();
         m_fsm.setState(0);
     }
-#ifdef XC2_SW2
     const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);  // as above
-#else
-    const Param* param = getParam();
-#endif
     if (m_fading) {
         m_fadeTimer = info.m_deltaTime + m_fadeTimer;
         if (m_fadeTimer >= param->m_fadeTime) {
@@ -215,10 +205,8 @@ GfGameTarget::GfGameTarget()
       m_target(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_changed(false), m_lock(false), m_fading(false),
       m_fadeTimer(0.0f), m_reqChangeMode(false), m_reqSelectRight(false), m_reqSelectLeft(false),
       m_reqNearTarget(false), m_nearHold(false), m_nearTimer(0.0f)
-#ifdef XC2_SW2
       ,
       m_padRelay(getAllocator(ALLOCATOR(0)))
-#endif
 {
 }
 
@@ -235,11 +223,9 @@ void GfGameTarget::selectRight() {
     if (btl::BattleGlobal::get()->IsPause(-1) || GfMenuManager::isOpenCommonWindow()) {
         return;
     }
-#ifdef XC2_SW2
     if (GfMenuManager::isDispHud(7)) {  // as startNearTarget
         return;
     }
-#endif
     if (btl::UIManager::get()->pad_bit15) {
         btl::BattleGlobal* global = btl::BattleGlobal::get();
         if (!global->pad_bit40 || testLockTarget() || global->IsPlayerAutoOperate()) {
@@ -259,11 +245,9 @@ void GfGameTarget::selectLeft() {
     if (btl::BattleGlobal::get()->IsPause(-1) || GfMenuManager::isOpenCommonWindow()) {
         return;
     }
-#ifdef XC2_SW2
     if (GfMenuManager::isDispHud(7)) {  // as startNearTarget
         return;
     }
-#endif
     if (btl::UIManager::get()->pad_bit15) {
         btl::BattleGlobal* global = btl::BattleGlobal::get();
         if (!global->pad_bit40 || testLockTarget() || global->IsPlayerAutoOperate()) {
@@ -286,12 +270,10 @@ void GfGameTarget::startNearTarget() {
     if (btl::BattleGlobal::get()->IsPause(-1) || GfMenuManager::isOpenCommonWindow()) {
         return;
     }
-#ifdef XC2_SW2
     // Switch 2 also ignores the key while HUD 7 shows
     if (GfMenuManager::isDispHud(7)) {
         return;
     }
-#endif
     if (!m_reqChangeMode) {
         m_nearTimer = 0.0f;
         m_nearHold = true;
@@ -300,12 +282,8 @@ void GfGameTarget::startNearTarget() {
 
 void GfGameTarget::judgeNearTarget() {
     if (m_nearHold) {
-#ifdef XC2_SW2
         // Switch 2 checks the list's count but not the entry it finds
         const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);
-#else
-        const Param* param = static_cast<const Param*>(m_paramList->m_entries->m_data);
-#endif
         if (m_nearTimer < param->m_resetKeyTime) {
             if (!(btl::UIManager::get()->pad_bit15 && btl::BattleGlobal::get()->IsPlayerAutoOperate()) &&
                 !btl::BattleGlobal::get()->IsPause(-1) && !GfMenuManager::isOpenCommonWindow()) {

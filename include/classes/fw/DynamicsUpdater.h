@@ -35,7 +35,6 @@ public:
     void copyFrameTransform();
     void setEnableMovement(bool enable);
 
-#ifdef XC2_SW2
     // SW2 packs the flags and the time scale after m_pDynamics and drops the gaps (the constructor, 0x7100167290,
     // stores the flags at 0x20..0x22 and the scale at 0x24; unbind clears m_frame at 0x28; the sized delete is 0xa0)
     skd::Dynamics* m_pDynamics;  // 0x18
@@ -49,25 +48,6 @@ public:
     mm::mtl::Delegate<void()> m_callback;  // 0x70
     DynamicsDrawer* m_pDrawer;  // 0x90
     unsigned char pad_a8[0x8];
-#else
-    skd::Dynamics* m_pDynamics;  // bind's, referenced; unbind releases it (the name is not the original's)
-    mm::mtl::IntrusivePtr<ReferenceFrame> m_frame;  // bind's (the name is not the original's)
-    unsigned char pad_28[0x8];
-    // the frame's world transform as bind and setEnableMovement(true) last took it, and the one before (the
-    // names are not the original's)
-    Transform m_transform;
-    Transform m_prevTransform;
-    bool m_enable;  // the constructor's is true (the name is not the original's)
-    bool m_enableMovement;  // setEnableMovement's (the name is not the original's)
-    // update resets the dynamics and clears it while it is set (the name is not the original's)
-    bool m_resetRequest;
-    // GfComDynamics::setup sets it to its applyAttribute, cleanup clears it (the name is not the original's)
-    mm::mtl::Delegate<void()> m_callback;
-    float m_timeScale;  // update scales the frame's time step by it; the constructor's is 1 (the name is not the original's)
-    unsigned char pad_9c[0x4];
-    DynamicsDrawer* m_pDrawer;  // drawDebug draws with it when set (the name is not the original's)
-    unsigned char pad_a8[0x8];
-#endif
 };
 }  // namespace fw
 

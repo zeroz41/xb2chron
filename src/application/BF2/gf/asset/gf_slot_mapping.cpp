@@ -195,7 +195,3 @@ bool GfSlotMapping::deallocateSize(void* memory) {
 }  // namespace gf
 
 // requestSlotLoad's std::sort instantiates the libc++ sort core for the requests.
-#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
-template void std::__sort<gf::GfSlotMapping::BiggerPrio&, gf::GfSlotMapping::REQ*>(
-    gf::GfSlotMapping::REQ*, gf::GfSlotMapping::REQ*, gf::GfSlotMapping::BiggerPrio&);
-#endif

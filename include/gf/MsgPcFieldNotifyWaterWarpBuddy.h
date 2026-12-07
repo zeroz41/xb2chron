@@ -12,11 +12,7 @@ class MsgPcFieldNotifyWarp;
 class MsgPcFieldNotifyWaterWarpBuddy : public ::fw::Message {
 public:
     static const unsigned int ID = 0x1000020;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     MsgPcFieldNotifyWaterWarpBuddy(const MsgPcFieldNotifyWarp* warp) : fw::Message(ID, CATEGORY), m_warp(warp) {}
 
     const MsgPcFieldNotifyWarp* m_warp;  // the PC's kept warp notice (the name is not the original's)

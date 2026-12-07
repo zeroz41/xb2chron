@@ -51,9 +51,7 @@ public:
         float m_timer;  // startTimer clears it (the name is not the original's)
         unsigned int pad_2c;
         float m_speed;  // setSpeed's (the name is not the original's)
-#ifdef XC2_SW2
         float m_scale;  // 0x34: effectStart's EffectSetUp::m_scale (the name is not the original's)
-#endif
         mm::mtl::FixStr<32> pad_34;
         unsigned int m_id;  // findEffectCasterParam's key (the name is not the original's)
         // released by the destructor (reference_object.h's `m_RefCount > 0`); what it holds is unknown
@@ -63,9 +61,6 @@ public:
         // set when the effect took a bone frame from the effect point (cleanup hands pad_34's frame back)
         bool pad_6e;
         unsigned char pad_6f;
-#ifndef XC2_SW2
-        float m_scale;  // 0x70: effectStart's EffectSetUp::m_scale (the name is not the original's)
-#endif
         mm::Vec3 pad_80;
         mm::Vec3 pad_90;
         unsigned char pad_a0[0x19];
@@ -222,11 +217,7 @@ public:
     float m_waterDepthLimit;
     // GfComBehaviorPc::setup sets it to the PC property's m_chestHeight (the name is not the original's)
     float m_chestHeight;
-#ifdef XC2_SW2
     unsigned int m_layer;  // changeLayer's, the caster's layer (the name is not the original's); SW2 keeps it at 0x2C
-#else
-    unsigned char pad_2c[0x4];
-#endif
     // cleared by the constructor; what they hold is unknown
     unsigned long pad_30;
     unsigned long pad_38;
@@ -241,10 +232,6 @@ public:
     mm::mtl::FixedVector<Param, 256> m_params;
     // 16-aligned (its elements hold a Vec3): ends at 0x116D0 (the name is not the original's)
     mm::mtl::FixedVector<EventEfHandleTbl, 256> m_eventEfHandles;
-#ifndef XC2_SW2
-    unsigned int m_layer;  // changeLayer's, the caster's layer (the name is not the original's)
-    unsigned char pad_116d4[0xC];
-#endif
     // set to the identity by the constructor; what they hold is unknown
     mm::Mat44 pad_116e0;
     mm::Mat44 pad_11720;

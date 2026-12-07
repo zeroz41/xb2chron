@@ -173,13 +173,8 @@ bool ShopApplicationApplet::showApplet(int flag) {
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EC7360). The debug draw the statics
 // work on; every user (ml/CacheDraw's code too) reaches it without the GOT, so it is file-static
 static DebDraw* s_debDraw;
-#ifdef XC2_SW2
 // Proposed name, not the original's (lbl_71011D2688): what ~DebDrawCmd hands to thDestroy on the render thread
 static DebDrawCmd::DESTROY s_destroy;
-#else
-// Proposed name, not the original's (lbl_7100EC7368): the vertex buffer ~DebDrawCmd hands to thDestroy on the render thread
-static grlib::CGLibVtxVertex* s_destroyVtx;
-#endif
 
 // commands go to the cache when a debug draw exists and the caller is not the render thread, or the cache is used
 // there too (1.0.0 has it out of line; 3.0.1 inlines every use)
@@ -1694,7 +1689,6 @@ void DebDraw::setCol(float r, float g, float b, float a) {
     setCol(mm::Col4(r, g, b, a));
 }
 
-#ifdef XC2_SW2
 DebDrawCmd::DebDrawCmd()
     : pad_219(false), pad_21c(mm::Col4::white), pad_230(mm::Vec3::unitY), pad_240(mm::Col4::white),
       pad_250(mm::Col4::white), pad_260(mm::Col4::white), pad_270(false), m_vtx(nullptr), m_pool(nullptr),
@@ -1739,31 +1733,6 @@ unsigned int DebDrawCmd::thDestroy(void* p, void*) {
     }
     return 0;
 }
-#else
-unsigned int DebDrawCmd::thInitialize(void* p, void*) {
-    DebDrawCmd* cmd = static_cast<DebDrawCmd*>(p);
-    cmd->m_size = 0xC00000;
-    cmd->m_vtx = new (WorkUtil::getWorkMem(), nullptr, 0) grlib::CGLibVtxVertex();
-    cmd->m_vtx->createVertexBuff(cmd->m_size, sizeof(VERTEX));
-    cmd->pad_2f0 = false;
-    return 0;
-}
-
-DebDrawCmd::~DebDrawCmd() {
-    s_destroyVtx = m_vtx;
-    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDestroy, &s_destroyVtx, nullptr, nullptr, false,
-                       static_cast<WKCPU_SYNC>(0));
-}
-
-unsigned int DebDrawCmd::thDestroy(void* p, void*) {
-    grlib::CGLibVtxVertex** vtx = static_cast<grlib::CGLibVtxVertex**>(p);
-    if (*vtx != nullptr) {
-        delete *vtx;
-        *vtx = nullptr;
-    }
-    return 0;
-}
-#endif
 
 void DebDrawCmd::fastSetup() {
     pad_156 = false;
@@ -2286,11 +2255,9 @@ unsigned int DevGraphNx::fontGetHeightSys(FONT_STYLE, float scale) {
     return str.get_origin_size() * scale;
 }
 
-#ifdef XC2_SW2
 float DevGraphNx::fn_7100B8ED10() {
     return 0.0f;
 }
-#endif
 
 void DevGraphNx::fontDrawSys(short x, short y, float scaleH, float scaleV, const char* text, const mm::Col4* col, bool) {
     WriteStr str;
@@ -2314,14 +2281,8 @@ bool DevGraphNx::wkStandbyLogin() {
     if (!WorkRoot::isWinDestroy()) {
         WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false,
                            static_cast<WKCPU_SYNC>(0));
-#ifdef XC2_SW2
         // Switch 2's constructor queues DebDrawCmd::thInitialize itself
         new (WorkUtil::getWorkMem(), nullptr, 0) DebDrawCmd();
-#else
-        DebDrawCmd* cmd = new (WorkUtil::getWorkMem(), nullptr, 0) DebDrawCmd();
-        WorkCpu::runThread(WorkCpu::getRenderCPUID(), DebDrawCmd::thInitialize, cmd, nullptr, nullptr, false,
-                           static_cast<WKCPU_SYNC>(0));
-#endif
     }
     return true;
 }
@@ -2632,11 +2593,9 @@ void DevPadNx::Impl::initializeVibration(unsigned int id, PadData& pad) {
 
 DevPadNx::~DevPadNx() {}
 
-#ifdef XC2_SW2
 int DevPadNx::fn_7100B92430() const {
     return m_impl->m_userSelectController;
 }
-#endif
 
 bool DevPadNx::isLocalConnect(int pad) const {
     return m_impl->getPadData(pad).m_connect;
@@ -4325,11 +4284,7 @@ int DevFileTh::rfClose(FileHandleTh* handle) {
 
 void DevFileTh::flushSave() {
     if (DevFileNxTh::m_mountSave) {
-#ifdef XC2_SW2
         nn::fs::Commit("save");
-#else
-        nn::fs::CommitSaveData("save");
-#endif
     }
 }
 
@@ -4539,7 +4494,6 @@ void FileResTh::setMem(void* data, int size, const char* path, bool ownsData) {
     SetName(PathUtil::getFilePtrFromPath(path));
 }
 
-#ifdef XC2_SW2
 void FileResTh::fn_7100BA0360(void* data, int size, unsigned long timeStamp, unsigned long extra,
                               mm::mtl::IAllocator* allocator) {
     m_data = data;
@@ -4548,7 +4502,6 @@ void FileResTh::fn_7100BA0360(void* data, int size, unsigned long timeStamp, uns
     m_extra = extra;
     m_allocator = allocator;
 }
-#endif
 
 DevFileArchiver::DevFileArchiver(mtl::ALLOC_HANDLE handle) : m_handle(handle), m_dicAllocator(handle) {
     for (int i = 0; i < 8; i++) {

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "xenoblade-chronicles2-decomp-xc2-301",
   "title": "Xenoblade Chronicles 2",
-  "subtitle": "Nintendo Switch \u00b7 version 3.0.1 \u00b7 main",
+  "subtitle": "Nintendo Switch 2 \u00b7 version 3.0.1 \u00b7 main",
   "repositories": {
     "decomp": {
       "root": ".",
@@ -26,15 +26,15 @@
     }
   },
   "targets": {
-    "xc2_301": {
+    "xc2_sw2_301": {
       "repository": "decomp",
       "platform": "switch",
       "module": "main",
-      "original": "orig/XC2_301/main",
+      "original": "orig/XC2_SW2_301/main",
       "packages": "rom",
-      "sha1": "55a82580cd6826cfb9ffbbb2da5fe9a4c5a4b4c8",
-      "symbols": "config/XC2_301/symbols.txt",
-      "splits": "config/XC2_301/splits.txt",
+      "sha1": "4df9903acbad9ff6fc7070b51bad6a38aaf62e16",
+      "symbols": "config/XC2_SW2_301/symbols.txt",
+      "splits": "config/XC2_SW2_301/splits.txt",
       "objdiff": "objdiff.json",
       "categories": [
         {
@@ -46,10 +46,7 @@
             "ui/",
             "users/",
             "gf/",
-            "unit_71001DF274.cpp",
-            "unit_710028E618.cpp",
-            "unit_710028EBB0.cpp",
-            "unit_7100652854.cpp"
+            "fw/"
           ]
         },
         {
@@ -57,10 +54,7 @@
           "name": "Game: gf (objects, menus, fields, data)",
           "paths": [
             "application/BF2/gf/",
-            "gf/",
-            "unit_71001DF274.cpp",
-            "unit_710028E618.cpp",
-            "unit_710028EBB0.cpp"
+            "gf/"
           ]
         },
         {
@@ -74,7 +68,8 @@
           "id": "game_framework",
           "name": "Game: framework",
           "paths": [
-            "application/BF2/framework/"
+            "application/BF2/framework/",
+            "fw/"
           ]
         },
         {
@@ -102,18 +97,18 @@
             "cloud/",
             "layer/",
             "Stream.cpp",
-            "WriteChar.cpp",
-            "WriteStr.cpp",
             "File.cpp",
             "idcoli/",
-            "navi/"
+            "navi/",
+            "File_7100BA4F60.cpp"
           ]
         },
         {
           "id": "anmlib",
           "name": "anmlib (animation)",
           "paths": [
-            "libs/anmlib/"
+            "libs/anmlib/",
+            "anm/"
           ]
         },
         {
@@ -172,7 +167,6 @@
           "id": "sdk",
           "name": "NintendoSDK and middleware",
           "paths": [
-            "unit_7100000024.cpp",
             "unit_71000001B0.cpp",
             "nn/",
             "unit_71008AC858.cpp",
@@ -183,296 +177,22 @@
             "unit_71008AA7BC.cpp",
             "unit_71008ACC24.cpp"
           ]
-        }
-      ],
-      "report": "build/XC2_301/report.json",
-      "build": {
-        "compiler": "build/compilers/clang-3.9/bin/clang++",
-        "cflags": [
-          "--target=aarch64-none-elf",
-          "-mcpu=cortex-a57+fp+simd+crypto+crc",
-          "-fPIC",
-          "-O3",
-          "-fno-exceptions",
-          "-fno-rtti",
-          "-fno-strict-aliasing",
-          "-fno-slp-vectorize",
-          "-mno-implicit-float",
-          "-ffunction-sections",
-          "-fdata-sections",
-          "-fasynchronous-unwind-tables",
-          "-std=gnu++14",
-          "-nostdlibinc",
-          "-g",
-          "-Wno-switch",
-          "-Wno-tautological-constant-out-of-range-compare"
-        ],
-        "clang_plugins": [
-          "bare-return-atexit"
-        ],
-        "includes": [
-          "include",
-          "src"
-        ],
-        "source_root": "D:/Monolithsoft/BF2/prog",
-        "units": {
-          "ssd/*": {
-            "compiler": "build/compilers/clang-4.0/bin/clang++",
-            "compiler_version": "clang version 4.0.1",
-            "clang_plugins": [],
-            "compiler_download": {
-              "folder": "build/compilers/clang-4.0",
-              "linux-x86_64": [
-                {
-                  "url": "https://releases.llvm.org/4.0.1/clang+llvm-4.0.1-x86_64-linux-gnu-debian8.tar.xz",
-                  "sha256": "ca48a4def4cbc9dd6af3f46ce1dc2bd903d26c7ad51387f57884ad1eaa58e42f"
-                },
-                {
-                  "url": "https://snapshot.debian.org/archive/debian/20230507T205304Z/pool/main/n/ncurses/libtinfo5_6.4-4_amd64.deb",
-                  "sha256": "dd347f794e651039e7b4c391f86c674fed7f415b3dca6b0937beb0d470f09c1a",
-                  "folder": "build/compilers/clang-4.0/lib",
-                  "strip": 2,
-                  "members": [
-                    "libtinfo.so.5*"
-                  ]
-                }
-              ],
-              "macos-x86_64": {
-                "url": "https://releases.llvm.org/4.0.1/clang+llvm-4.0.1-x86_64-apple-darwin.tar.xz",
-                "sha256": "5f697801a46239c04251730b7ccccd3ebbacb9043ad381a061ae6812409e9eae"
-              },
-              "windows-x86_64": {
-                "url": "https://releases.llvm.org/4.0.1/LLVM-4.0.1-win64.exe",
-                "sha256": "139ba95f9f88199cdc419a674f0a85df3568367623486336843207a4982e36e9"
-              }
-            }
-          },
-          "ssd/Delegate/MultiCast.cpp": {
-            "compiler": "build/compilers/clang-3.9/bin/clang++",
-            "compiler_version": [
-              "clang version 3.9.1",
-              "clang version 3.9.0"
-            ],
-            "clang_plugins": [
-              "bare-return-atexit"
-            ]
-          },
-          "libs/mcl/mm_lib/source/*": {
-            "source_root": "C:/MonolithSoft/BF2/prog",
-            "extra_cflags": [
-              "-DMM_LIB_PROJECT"
-            ]
-          },
-          "libs/aiLib/*": {
-            "extra_cflags": [
-              "-DMM_LIB_FROM_LIBS"
-            ]
-          },
-          "libs/anmlib/*": {
-            "extra_cflags": [
-              "-DMM_LIB_FROM_LIBS"
-            ]
-          },
-          "libs/wndlib/*": {
-            "extra_cflags": [
-              "-DMM_LIB_FROM_LIBS"
-            ]
-          },
-          "libs/skdlib/*": {
-            "extra_cflags": [
-              "-DMM_LIB_FROM_LIBS",
-              "-DSKD_LIB_PROJECT"
-            ]
-          }
         },
-        "compiler_version": [
-          "clang version 3.9.1",
-          "clang version 3.9.0"
-        ],
-        "compiler_download": {
-          "folder": "build/compilers/clang-3.9",
-          "linux-x86_64": [
-            {
-              "url": "https://releases.llvm.org/3.9.1/clang+llvm-3.9.1-x86_64-linux-gnu-ubuntu-16.04.tar.xz",
-              "sha256": "99d1ffd4be8fd3331b4d2478ada7ee6ed352729bfe4a1070450cdb9a3ce8ef9b"
-            },
-            {
-              "url": "https://snapshot.debian.org/archive/debian/20230507T205304Z/pool/main/n/ncurses/libtinfo5_6.4-4_amd64.deb",
-              "sha256": "dd347f794e651039e7b4c391f86c674fed7f415b3dca6b0937beb0d470f09c1a",
-              "folder": "build/compilers/clang-3.9/lib",
-              "strip": 2,
-              "members": [
-                "libtinfo.so.5*"
-              ]
-            }
-          ],
-          "macos-x86_64": {
-            "url": "https://releases.llvm.org/3.9.0/clang+llvm-3.9.0-x86_64-apple-darwin.tar.xz",
-            "sha256": "bd689aaeafa19832016d5a4917405a73b21bc5281846c0cb816e9545cf99e82b"
-          },
-          "windows-x86_64": {
-            "url": "https://releases.llvm.org/3.9.1/LLVM-3.9.1-win64.exe",
-            "sha256": "7ea2b7bc0de6b96a6ce11e6cfece7b84a31fb0c86c977f42ee178cba41517606"
-          }
-        }
-      }
-    },
-    "xc2_sw2_301": {
-      "repository": "decomp",
-      "platform": "switch",
-      "module": "main",
-      "original": "orig/XC2_SW2_301/main",
-      "packages": "rom",
-      "sha1": "4df9903acbad9ff6fc7070b51bad6a38aaf62e16",
-      "symbols": "config/XC2_SW2_301/symbols.txt",
-      "splits": "config/XC2_SW2_301/splits.txt",
-      "objdiff": "config/XC2_SW2_301/objdiff.json",
-      "categories": [
         {
-          "id": "game",
-          "name": "Game (application/BF2)",
+          "id": "wwise",
+          "name": "Wwise (Audiokinetic sound engine)",
           "paths": [
-            "application/",
-            "apps/",
-            "ui/",
-            "users/",
-            "gf/",
-            "unit_71001DF274.cpp",
-            "unit_710028E618.cpp",
-            "unit_710028EBB0.cpp",
-            "unit_7100652854.cpp"
+            "AkAudiolib/",
+            "Plugins/",
+            "samples/Plugins/",
+            "source/SpatialAudio/"
           ]
         },
         {
-          "id": "game_gf",
-          "name": "Game: gf (objects, menus, fields, data)",
+          "id": "unplaced",
+          "name": "Not placed yet (unit_<address>)",
           "paths": [
-            "application/BF2/gf/",
-            "gf/",
-            "unit_71001DF274.cpp",
-            "unit_710028E618.cpp",
-            "unit_710028EBB0.cpp"
-          ]
-        },
-        {
-          "id": "game_battle",
-          "name": "Game: battle",
-          "paths": [
-            "application/BF2/battle/"
-          ]
-        },
-        {
-          "id": "game_framework",
-          "name": "Game: framework",
-          "paths": [
-            "application/BF2/framework/"
-          ]
-        },
-        {
-          "id": "game_ui",
-          "name": "Game: ui",
-          "paths": [
-            "application/BF2/ui/",
-            "ui/"
-          ]
-        },
-        {
-          "id": "mm_lib",
-          "name": "mm_lib (mcl)",
-          "paths": [
-            "libs/mcl/"
-          ]
-        },
-        {
-          "id": "monolib",
-          "name": "monolib (ml)",
-          "paths": [
-            "libs/monolib_mm/",
-            "ml/",
-            "grlib/",
-            "cloud/",
-            "layer/",
-            "Stream.cpp",
-            "WriteChar.cpp",
-            "WriteStr.cpp",
-            "File.cpp",
-            "idcoli/",
-            "navi/"
-          ]
-        },
-        {
-          "id": "anmlib",
-          "name": "anmlib (animation)",
-          "paths": [
-            "libs/anmlib/"
-          ]
-        },
-        {
-          "id": "eflib",
-          "name": "eflib (effects)",
-          "paths": [
-            "libs/eflib/"
-          ]
-        },
-        {
-          "id": "wndlib",
-          "name": "wndlib (wind)",
-          "paths": [
-            "libs/wndlib/"
-          ]
-        },
-        {
-          "id": "ailib",
-          "name": "aiLib",
-          "paths": [
-            "libs/aiLib/"
-          ]
-        },
-        {
-          "id": "skdlib",
-          "name": "skdlib",
-          "paths": [
-            "libs/skdlib/",
-            "skt/",
-            "skd/"
-          ]
-        },
-        {
-          "id": "bin",
-          "name": "bin (binary resources)",
-          "paths": [
-            "bin/"
-          ]
-        },
-        {
-          "id": "csvb",
-          "name": "csvb",
-          "paths": [
-            "csvb/"
-          ]
-        },
-        {
-          "id": "ssd",
-          "name": "Sound driver (ssd)",
-          "paths": [
-            "ssd/",
-            "sources/"
-          ]
-        },
-        {
-          "id": "sdk",
-          "name": "NintendoSDK and middleware",
-          "paths": [
-            "unit_7100000024.cpp",
-            "unit_71000001B0.cpp",
-            "nn/",
-            "unit_71008AC858.cpp",
-            "unit_71008912C0.c",
-            "unit_7100891460.c",
-            "unit_710089194C.c",
-            "unit_7100891294.cpp",
-            "unit_71008AA7BC.cpp",
-            "unit_71008ACC24.cpp"
+            "unit_*"
           ]
         }
       ],
@@ -510,7 +230,6 @@
           "-Wno-switch",
           "-Wno-tautological-constant-out-of-range-compare",
           "-DNDEBUG",
-          "-DXC2_SW2",
           "-mno-implicit-float"
         ],
         "includes": [
@@ -652,6 +371,166 @@
         },
         "relax": true
       }
+    },
+    "xc2_301": {
+      "repository": "decomp",
+      "platform": "switch",
+      "module": "main",
+      "original": "orig/XC2_301/main",
+      "packages": "rom",
+      "sha1": "55a82580cd6826cfb9ffbbb2da5fe9a4c5a4b4c8",
+      "symbols": "archive/switch1/config/symbols.txt",
+      "splits": "archive/switch1/config/splits.txt",
+      "categories": [
+        {
+          "id": "game",
+          "name": "Game (application/BF2)",
+          "paths": [
+            "application/",
+            "apps/",
+            "ui/",
+            "users/",
+            "gf/",
+            "unit_71001DF274.cpp",
+            "unit_710028E618.cpp",
+            "unit_710028EBB0.cpp",
+            "unit_7100652854.cpp"
+          ]
+        },
+        {
+          "id": "game_gf",
+          "name": "Game: gf (objects, menus, fields, data)",
+          "paths": [
+            "application/BF2/gf/",
+            "gf/",
+            "unit_71001DF274.cpp",
+            "unit_710028E618.cpp",
+            "unit_710028EBB0.cpp"
+          ]
+        },
+        {
+          "id": "game_battle",
+          "name": "Game: battle",
+          "paths": [
+            "application/BF2/battle/"
+          ]
+        },
+        {
+          "id": "game_framework",
+          "name": "Game: framework",
+          "paths": [
+            "application/BF2/framework/"
+          ]
+        },
+        {
+          "id": "game_ui",
+          "name": "Game: ui",
+          "paths": [
+            "application/BF2/ui/",
+            "ui/"
+          ]
+        },
+        {
+          "id": "mm_lib",
+          "name": "mm_lib (mcl)",
+          "paths": [
+            "libs/mcl/"
+          ]
+        },
+        {
+          "id": "monolib",
+          "name": "monolib (ml)",
+          "paths": [
+            "libs/monolib_mm/",
+            "ml/",
+            "grlib/",
+            "cloud/",
+            "layer/",
+            "Stream.cpp",
+            "WriteChar.cpp",
+            "WriteStr.cpp",
+            "File.cpp",
+            "idcoli/",
+            "navi/"
+          ]
+        },
+        {
+          "id": "anmlib",
+          "name": "anmlib (animation)",
+          "paths": [
+            "libs/anmlib/"
+          ]
+        },
+        {
+          "id": "eflib",
+          "name": "eflib (effects)",
+          "paths": [
+            "libs/eflib/"
+          ]
+        },
+        {
+          "id": "wndlib",
+          "name": "wndlib (wind)",
+          "paths": [
+            "libs/wndlib/"
+          ]
+        },
+        {
+          "id": "ailib",
+          "name": "aiLib",
+          "paths": [
+            "libs/aiLib/"
+          ]
+        },
+        {
+          "id": "skdlib",
+          "name": "skdlib",
+          "paths": [
+            "libs/skdlib/",
+            "skt/",
+            "skd/"
+          ]
+        },
+        {
+          "id": "bin",
+          "name": "bin (binary resources)",
+          "paths": [
+            "bin/"
+          ]
+        },
+        {
+          "id": "csvb",
+          "name": "csvb",
+          "paths": [
+            "csvb/"
+          ]
+        },
+        {
+          "id": "ssd",
+          "name": "Sound driver (ssd)",
+          "paths": [
+            "ssd/",
+            "sources/"
+          ]
+        },
+        {
+          "id": "sdk",
+          "name": "NintendoSDK and middleware",
+          "paths": [
+            "unit_7100000024.cpp",
+            "unit_71000001B0.cpp",
+            "nn/",
+            "unit_71008AC858.cpp",
+            "unit_71008912C0.c",
+            "unit_7100891460.c",
+            "unit_710089194C.c",
+            "unit_7100891294.cpp",
+            "unit_71008AA7BC.cpp",
+            "unit_71008ACC24.cpp"
+          ]
+        }
+      ],
+      "report": "archive/switch1/report.json.gz"
     }
   }
 }

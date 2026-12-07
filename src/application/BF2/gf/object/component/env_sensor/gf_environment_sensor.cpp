@@ -182,18 +182,6 @@ bool GfComBehaviorEvent::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 
 GfComBehaviorEvent::~GfComBehaviorEvent() {}
 
-#ifndef XC2_SW2  // Switch 2 inlines create into its callers (TFieldExecCmd.h)
-template <typename T>
-void TFieldExecCmd<T>::create(const CreateInfo& info) {
-    m_executed = false;
-    clear();
-    m_info = info;
-}
-
-// TFieldExecCmdTurn<GfComEvtAnim>::create's (not written yet)
-template void TFieldExecCmd<GfComEvtAnim>::create(const CreateInfo& info);
-#endif
-
 // whether the command's state is already the current one ("S_..." for "C_...") or the component executes it
 template <typename T>
 bool TFieldExecCmd<T>::execCmd(T& com, const char* name) const {
@@ -239,6 +227,3 @@ mm::mtl::RTTI GfComBehaviorEvent::m_rtti("GfComBehaviorEvent", &GfComBehavior::m
 }  // namespace gf
 
 // searchVertical's std::sort (not written yet) instantiates the libc++ sort core for the hits.
-#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
-template void std::__sort<gf::ContactLess&, fw::ContactInfo*>(fw::ContactInfo*, fw::ContactInfo*, gf::ContactLess&);
-#endif

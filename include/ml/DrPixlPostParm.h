@@ -2,9 +2,7 @@
 #define ML_DRPIXLPOSTPARM_H
 
 #include "mm/Vec3.h"
-#ifdef XC2_SW2
 #include "classes/ml/threadval.h"
-#endif
 
 namespace ml {
 // a view's post-process parameters (DrMan::DrMan makes four, 0x1110 bytes each). Its setters write a block per
@@ -18,10 +16,8 @@ public:
     // a block of override settings per DrMan::s_nDblIdx (the setOverride*/setDoF*/setColorFilter* setters write the
     // current one). The type and field names are not the original's: each field is named after its setter.
     struct stOverrideParm {
-#ifdef XC2_SW2
         // SW2: 4 more bytes first (fn_710085F420, SW2's setOverrideToneMap, writes the flag at 0x4 and the value at 0x8)
         unsigned char pad_sw2_0[0x4];
-#endif
         bool m_overrideToneMap;  // 0x0
         unsigned char pad_1[0x3];
         float m_toneMap;  // 0x4
@@ -53,11 +49,9 @@ public:
         unsigned char pad_278[0x4];
         int m_colorFilterFarNum;  // 0x27C
         unsigned char pad_280[0x2A0];
-#ifdef XC2_SW2
         // SW2: 0x530 bytes in all (reset clears that many of the calculation thread's copy); where the other 0xC
         // bytes sit is not known
         unsigned char pad_sw2_524[0xC];
-#endif
     };
 
     DrPixlPostParm();
@@ -270,12 +264,8 @@ public:
     unsigned char pad_4D1[0x7];
     float m_glassBrParm[15];  // 0x4D8, setGlassBrk's values (their meanings are not known)
     unsigned char pad_514[0x4];
-#ifdef XC2_SW2
     // SW2: the override blocks moved into m_override at the end; reset clears the byte at 0x520 (SW1's 0xF54)
     unsigned char pad_518[0xC];
-#else
-    stOverrideParm m_override[2];  // 0x518, by DrMan::s_nDblIdx
-#endif
     // 0xF58: DrPixlPostObjBloom::calcRender rebuilds its buffers when it changes, at a quarter scale for 1 and half
     // otherwise (the name is not the original's)
     int m_bloomType;
@@ -358,12 +348,10 @@ public:
     bool m_ssrGpuCheckOff;
     bool m_resetScene[2];  // 0x1105, resetScene sets [DrMan::s_nDblStockIdx]
     unsigned char pad_1107[0x9];
-#ifdef XC2_SW2
     // 0x6E0 (SW2): the override blocks the setters write, a thread value (the constructor constructs it first,
     // fn_710085E130; setOverrideToneMap writes through m_cpu at 0x6F0; reset clears m_cpu's and copies it to the
     // others). sizeof 0x2670 (DrIniSys's fields after m_postParm sit 0x1560 later)
     threadval<stOverrideParm> m_override;
-#endif
 };
 }  // namespace ml
 

@@ -76,11 +76,9 @@ public:
     virtual void reciveEvent(ui::EventData const&, unsigned int);  // slot 2
     virtual void gevMapjump(gf::GEV, gf::MapjumpCallbackInfo const&);  // slot 3 (1.0.0 slot 3)
     virtual void gevAccessTarget(gf::GF_OBJ_HANDLE*);  // slot 4
-#ifdef XC2_SW2
     // Switch 2 only: overrides IGfEvent's new slot 42 (primary slot 5, 0x71003D2420; thunk 0x71003D2430): hands its
     // argument to GfMenuObjActionWindow::fn_71003FF560 (`mov w0, w1; b`). Every later primary slot is one higher
     void fn_7100010320(unsigned int value) override;
-#endif
     virtual void gevChangeTarget(gf::GF_OBJ_HANDLE*);  // slot 5
     virtual void gevCameraControl(unsigned int);  // slot 6
     virtual void gevBattleStart();  // slot 7
@@ -229,7 +227,6 @@ public:
     static void setDispAll(bool disp);
     // (field names follow the 1.0.0 accessors that read them; where marked, the name is not the original's)
     ::ml::fixed_size_alloc_inside<OBJ, 512> m_objs;  // 0x28 (the name is not the original's)
-#ifdef XC2_SW2
     // Switch 2 declares the members in another order: the pointers and words first, the flags after them (offsets
     // from the Switch 2 accessors and the constructor at 0x71003CE9A0; operator new asks for 0x43B0). The comments
     // of the Switch 1 branch below tell what each member is.
@@ -289,79 +286,6 @@ public:
     // first; the constructor zeroes them
     unsigned short pad_4398[6];
     unsigned char pad_43A4[0xC];
-#else
-    bool m_initialized;     // 0x4090: every accessor tests it (the name is not the original's)
-    bool m_locked;  // 0x4091: getFadeColor, setDispAll and isDispHud do nothing while it holds (the name is not the original's)
-    unsigned char pad_4092;  // the constructor clears it
-    unsigned char pad_4093[0x5];
-    // 0x4098: the constructor builds it (IntrusiveListBase's constructor, out of line); the element type and the name
-    // are not known (the name is not the original's)
-    ::mm::mtl::IntrusiveListBase m_list;
-    unsigned char pad_40B0;  // the constructor clears it
-    unsigned char pad_40B1[0x7];
-    GF_OBJ_HANDLE* m_targetObjHandle;  // 0x40B8 getTargetObjHandle
-    GF_OBJ_HANDLE* m_accessObjHandle;  // 0x40C0 getAccessObjHandle
-    bool m_targetChanged;  // 0x40C8 gevChangeTarget sets it when the target changes (the name is not the original's)
-    bool m_accessChanged;  // 0x40C9 gevAccessTarget sets it when the access object changes (the name is not the original's)
-    // 0x40CA setBattleState and gevBattleStart change m_battleState only while it holds; gevPlayEvent(12) clears it
-    // (the name is not the original's)
-    bool m_battleStateEnable;
-    unsigned char pad_40CB[0x1];
-    unsigned int m_curCameraType;  // 0x40CC getCurCameraType, gevCameraControl
-    GfMenuCallContext* m_callContext;  // 0x40D0 the common window's and telops' (the name is not the original's)
-    int m_commonWindowResult;  // 0x40D8 getCommonWindowResult
-    mm::mtl::Bitflag<32> m_battleState;  // 0x40DC isBattleState, setBattleState (the name is not the original's)
-    unsigned char pad_40E0[0x4];
-    mm::mtl::Bitflag<32> m_dispHud;  // 0x40E4 isDispHud (the name is not the original's)
-    // 0x40E8 the m_dispHud flags updateHudState last applied (it opens or closes the HUD objects of the flags that
-    // differ, then copies m_dispHud here; the name is not the original's)
-    mm::mtl::Bitflag<32> m_dispHudPrev;
-    unsigned char pad_40EC[0x4];
-    unsigned long pad_40F0;  // the constructor clears it
-    float m_updateDT;  // 0x40F8 getUpdateDT
-    // 0x40FC whether checkElementCombo opened GfMenuObjComboRoute for the target's elemental combo (the name is not
-    // the original's)
-    bool m_comboRouteOpen;
-    bool m_openBtlModelView;  // 0x40FD isOpenBtlModelView
-    bool m_openNameSelect;  // 0x40FE isOpenNameSelect, openNameSelect sets it
-    bool m_openOpeningTelop;  // 0x40FF openOpeningTelop sets it (the name is not the original's)
-    bool m_hideAll;  // 0x4100 setDispAll stores !disp (the name is not the original's)
-    bool m_enableQuestOpen;  // 0x4101 isEnableQuestOpen, setEnableQuestOpen
-    // 0x4102 setTheaterNonTelop stores it (GfMenuObjEvTheater::finalize), isTheaterNonTelop reads it (the name is not
-    // the original's)
-    bool m_evTheaterFlag;
-    bool m_layer101Open;  // 0x4103 openBtlchOrder sets it after creating ui layer 101 (the name is not the original's)
-    bool m_layer72Open;  // 0x4104 openNamedList sets it after creating ui layer 72 (the name is not the original's)
-    bool m_layer300Open;  // 0x4105 openCampMenu sets it after creating ui layer 300 (the name is not the original's)
-    unsigned char pad_4106[0x6];
-    unsigned int m_region;  // 0x410C getRegion; the constructor sets 1 without bdat/jp.bin (the name is not the original's)
-    bool m_optionFlag;  // 0x4110 isEnableVoiceChange reads it (GfMenuObjOption, flushOptionSaveData) (the name is not the original's)
-    bool m_onlyIra;  // 0x4111 isOnlyIra
-    // 0x4112 isEnableExpBlade3 returns it unless GfGameManager::isGameTypeIra() answers true (the name is not the
-    // original's)
-    bool m_baseGameFlag;
-    unsigned char pad_4113;  // the constructor makes it 1 and clears it when GfGameManager::isGameTypeIra() holds
-    // 0x4114 isResExist reads its flag 0 (GfMenuBladeList::setupFromBook); the constructor clears the word and sets
-    // flag 0 when menu/image/fim_bl_142.wilay exists (the name is not the original's)
-    mm::mtl::Bitflag<32> m_bladeBookFlag;
-    unsigned int pad_4118;  // the constructor clears it
-    unsigned char pad_411C[0x4];
-    unsigned char pad_4120[0x44];  // the constructor clears it
-    unsigned int m_latestCommonWinID;  // 0x4164 getLatestCommonWinID, openCommonWindow
-    unsigned char pad_4168[0x8];
-    // 0x4170 updateLocatorAtlasCinfo copies GfMenuMapInfo::postUpdate's atlas setup here during a map jump (the name is
-    // not the original's)
-    GfGmkLocatorAtlas::CreateInfo m_mapjumpAtlasInfo;
-    int m_titleValue;  // 0x41A0 getTutotialStartID returns it (the name is not the original's)
-    int m_titleCount;  // 0x41A4 isOpenBtlchTutorial tests it against 0 (TitleStateWarning) (the name is not the original's)
-    // 0x41A8 requestNpcEntry appends the ids the fld plugin's setNpcMeet reports (fixed_vector.h's push_back asserts);
-    // hasNpcEntry tests it for elements, the destructor clears it (the name is not the original's)
-    mm::mtl::FixedVector<unsigned short, 256> m_npcMeetIds;
-    // 0x43B0 gevPlayerControl sets it after GfPlayFactory::createNpcEntry; updateHudState clears it (in place of
-    // GfMenuObjPopup::continuePickup) when the quest log opens (the name is not the original's)
-    bool m_npcEntryCreated;
-    unsigned char pad_43B1[0xF];
-#endif
 };
 }  // namespace gf
 

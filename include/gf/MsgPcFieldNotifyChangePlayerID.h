@@ -10,11 +10,7 @@ namespace gf {
 class MsgPcFieldNotifyChangePlayerID : public ::fw::Message {
 public:
     static const unsigned int ID = 0x100001D;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x40;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x20;
-#endif
     MsgPcFieldNotifyChangePlayerID(unsigned int playerID) : fw::Message(ID, CATEGORY), m_playerID(playerID) {}
 
     unsigned int m_playerID;

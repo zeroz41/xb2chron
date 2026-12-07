@@ -342,11 +342,7 @@ bool IDColiGrandObj::coliCallCheck(bool (IDColiGrandTree::*parts)(const IDCmfPos
         const wrkIDCmfWork::Inst* inst = m_work->m_insts;
         for (int i = 0; i < m_work->m_instNum; i++, inst++) {
             if (inst->m_id != 0 && IDColiManager::sys()->isGblId(inst->m_id)) continue;
-#ifdef XC2_SW2
             if ((inst->m_flags & 1) && (inst->m_flags >> 8) != IDColiManager::sys()->m_subNum[IDColiManager::s_nSubDebIdx]) continue;
-#else
-            if ((inst->m_flags & 1) && (inst->m_flags >> 8) != IDColiManager::sys()->m_subNum) continue;
-#endif
             if ((this->*m_treeHit)(inst->m_index)) return true;
         }
     }
@@ -396,11 +392,7 @@ bool IDColiGrandObj::coliCallResl(bool (IDColiGrandTree::*parts)(const IDCmfPosD
         const wrkIDCmfWork::Inst* inst = m_work->m_insts;
         for (int i = 0; i < m_work->m_instNum; i++, inst++) {
             if (inst->m_id != 0 && IDColiManager::sys()->isGblId(inst->m_id)) continue;
-#ifdef XC2_SW2
             if ((inst->m_flags & 1) && (inst->m_flags >> 8) != IDColiManager::sys()->m_subNum[IDColiManager::s_nSubDebIdx]) continue;
-#else
-            if ((inst->m_flags & 1) && (inst->m_flags >> 8) != IDColiManager::sys()->m_subNum) continue;
-#endif
             hit |= (this->*m_treeHit)(inst->m_index);
         }
     } else {

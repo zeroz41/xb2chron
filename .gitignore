@@ -5,6 +5,7 @@ orig/
 build/
 objdiff.json
 __pycache__/
+*.nup
 *.nsp
 *.xci
 *.nsz

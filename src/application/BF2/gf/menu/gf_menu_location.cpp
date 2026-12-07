@@ -14,9 +14,7 @@
 #include "gf/GfQuestInfo.h"
 #include "gf/GfQuestTask.h"
 #include "gf/QuestTaskParam.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -170,7 +168,3 @@ void GfMenuLocation::reset() {
 }  // namespace gf
 
 // updateDataNum's std::sort (not written yet) instantiates the libc++ sort core for the order list.
-#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
-template void std::__sort<gf::GfMenuLocation::CompareOrder&, gf::GfMenuLocation::OrderInfo*>(
-    gf::GfMenuLocation::OrderInfo*, gf::GfMenuLocation::OrderInfo*, gf::GfMenuLocation::CompareOrder&);
-#endif

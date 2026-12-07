@@ -16,16 +16,11 @@ namespace btl {
 class CharacterManager : public ::mm::mtl::PtrSingleton< ::btl::CharacterManager>, public ::fw::MessageObject {
 public:
     enum {
-#ifdef XC2_SW2
         // Switch 2 has 3 more player slots, 93 in all: GetCharacterByBdatIDConst walks 0-22 or 23-92, GetCharacterConst
         // checks index <= 0x5C, and m_controlIndex sits at 0x67975 (93 slots of 0x11D0 from 0x20, then m_sortedSlots
         // and m_aiChrTable sized by 93)
         PLAYER_NUM = 23,  // slots 0-22 hold the players (Register's range for a non-enemy)
         CHARACTER_NUM = 93,  // slots 23-92 the enemies
-#else
-        PLAYER_NUM = 20,  // slots 0-19 hold the players (Register's range for a non-enemy)
-        CHARACTER_NUM = 90,  // slots 20-89 the enemies
-#endif
     };
     // a character and whether its slot is in use (the names are not the original's)
     struct CHARACTER_SLOT {

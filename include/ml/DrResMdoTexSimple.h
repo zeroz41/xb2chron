@@ -16,11 +16,7 @@ public:
     // Field and flag names below are not the original's.
     enum {
         FLAG_CREATED = 1 << 0,  // createTex
-#ifdef XC2_SW2
         FLAG_CLEAR_MASK = 0x1D,  // the destructor clears these (SW2 also clears bit 4)
-#else
-        FLAG_CLEAR_MASK = 0xD,  // the destructor clears these
-#endif
     };
     grlib::CGLibTextureBuffer m_tex;  // 0x10
     const void* m_image;              // 0x80: createTex's image

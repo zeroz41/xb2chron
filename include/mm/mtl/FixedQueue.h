@@ -99,13 +99,9 @@ public:
     typedef fixed_queue_iterator<T, N> iterator;
     typedef fixed_queue_iterator<const T, N> const_iterator;
 
-#ifdef XC2_SW2
     // Switch 2's zeroes its ring first, as its FixedVector does: GfFieldZone's constructor (0x71002D9490) stores zero
     // over all of m_events, and the asset setups (GfAssetSetupMob::setup) over GfAssetFilesInfo's m_backupTypes
     FixedQueue() : m_buffer(), m_size(0), m_head(0) {}
-#else
-    FixedQueue() : m_size(0), m_head(0) {}
-#endif
 
     iterator begin() {
         return iterator(data(), m_head);

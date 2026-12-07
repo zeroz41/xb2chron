@@ -6,9 +6,7 @@
 #endif
 
 #include "mm/MMStdBase.h"
-#ifdef XC2_SW2
 #include <atomic>
-#endif
 #include "mm/Mat44.h"
 #include "mm/Vec3.h"
 #include "mm/mtl/Delegate.h"
@@ -86,11 +84,7 @@ public:
         }
     }
 
-#ifdef XC2_SW2
     std::atomic<int> m_RefCount;  // effect_point.h's assertion names it; Switch 2 counts atomically (ldaddal)
-#else
-    int m_RefCount;  // effect_point.h's assertion names it
-#endif
     // EffectCasterBase::changeLayer sets it to the caster's new layer (the name is not the original's)
     unsigned int m_layer;
     mm::mtl::Vector<Param> m_params;           // 0x10 the csvb's rows

@@ -156,7 +156,3 @@ float GfFieldMapSe::getVolume(const SEOBJ* obj) {
 }  // namespace gf
 
 // updateSeObjDataForActivate's std::sort (not written yet) instantiates the libc++ sort core for the sound list.
-#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
-template void std::__sort<gf::GfFieldMapSe::DistCompare&, gf::GfFieldMapSe::SEOBJ**>(
-    gf::GfFieldMapSe::SEOBJ**, gf::GfFieldMapSe::SEOBJ**, gf::GfFieldMapSe::DistCompare&);
-#endif

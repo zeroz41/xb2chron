@@ -15,11 +15,7 @@ namespace gf {
 class MsgPcFieldNotifyWall : public ::fw::Message {
 public:
     static const unsigned int ID = 0x100000F;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     MsgPcFieldNotifyWall() : fw::Message(ID, CATEGORY) {}
 
     mm::Plane m_plane;  // the wall's (the name is not the original's)

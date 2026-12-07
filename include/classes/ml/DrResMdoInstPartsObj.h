@@ -28,9 +28,7 @@ public:
     virtual void update() {}  // slot 16
     virtual void getMatrix(mm::Mat44&) const;  // slot 17
     virtual void getAnmMatrix(mm::Mat44& m) const { getMatrix(m); }  // slot 18
-#ifdef XC2_SW2
     virtual void fn_7100897310() {}  // slot 20 (SW2): another empty one (both tables, 0x7100897310)
-#endif
     virtual void setMatrix(mm::Mat44 const&) {}  // slot 19
 
     // The record a part's object reads (0x18); type and field names are not the original's.
@@ -44,11 +42,7 @@ public:
 
     // m_flags' bits ScnObjAccPartsPos reads (SW2's isLoop, isColiOff and isColiSkipData test bits 3, 4 and 5: one more
     // comes first; the names are not the original's)
-#ifdef XC2_SW2
     enum { FLAG_LOOP = 3, FLAG_COLI_OFF = 4, FLAG_COLI_SKIP_DATA = 5 };
-#else
-    enum { FLAG_LOOP = 2, FLAG_COLI_OFF = 3, FLAG_COLI_SKIP_DATA = 4 };
-#endif
     unsigned int m_flags;      // 0x8: bit 2 loop, bit 3 collision off, bit 4 collision skip data (ScnObjAccPartsPos)
     unsigned char pad_C[0x4];
     const char* m_names;       // 0x10: the name block Info::nameOfs indexes (ScnObjAccPartsPos::getName)

@@ -57,10 +57,8 @@ public:
         FLAG_STM = 0x8000,
         FLAG_STM_READ = 0x10000,
         FLAG_STM_READ_ALL = 0x20000,
-#ifdef XC2_SW2
         // SW2's update clears this bit with the two above; nothing seen sets it (the name is a placeholder)
         FLAG_UNK_40000 = 0x40000,
-#endif
     };
 
     DrResMdoTexList* m_pPrev;          // 0x0: DrMdoTextureMan's list link
@@ -82,11 +80,6 @@ public:
     const unsigned char* m_data;       // 0x80: an MdsTexHeader
     const unsigned char* m_mem;        // 0x88: the texture memory
     void* pad_90;
-#ifndef XC2_SW2
-    // SW2 has no such pointer: its m_pool is 8 bytes longer, yet the object stays 0xA0 bytes (DrMdoTextureMan's
-    // destructor deletes it with that size; the one-argument constructor's stores end at 0x98)
-    void* pad_98;
-#endif
 };
 }  // namespace ml
 

@@ -203,11 +203,7 @@ void GfComModel::ViewerListener::onWkStandbyLogout() {
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfComModel>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfComModel>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

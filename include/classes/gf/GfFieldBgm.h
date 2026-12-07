@@ -55,14 +55,12 @@ public:
     // set to 30 when setGimmickBgmID clears a set gimmick BGM (the name is not the original's)
     // update counts it down as signed and applies m_gimmickBgmID when it reaches 0
     int m_gimmickBgmClearWait;
-#ifdef XC2_SW2
     // Switch 2's 0xb8-byte instance (its deleting destructor fn_71002B7E80) has 9 more bytes here, zeroed by its
     // constructor fn_71002B7C00: an id GmkElevator's fn_71006AD120 and fn_71006ADBA0 store (a halfword of their
     // data) and fn_71006ACFE0 clears, and a flag fn_7100577BD0 sets to 1
     unsigned int pad_a8;
     unsigned char pad_ac[0x4];
     bool pad_b0;
-#endif
     bool m_disableFieldBgmChange;  // 1.0.0's isDisableFieldBgmChange reads it
     // bgmvolFadeDeadSequence fades out while it is set (the name is not the original's)
     bool m_deadSequence;

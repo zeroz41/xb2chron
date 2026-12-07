@@ -141,10 +141,8 @@ public:
     // not the original's)
     AGmkBase* m_gmk = nullptr;
     unsigned char* m_bdatFp = nullptr;
-#ifdef XC2_SW2
     // SW2 has 0x38 more bytes after the table (validateDisp reads pad_a0 at 0xd8)
     unsigned char pad_sw2_10[0x38];
-#endif
     int m_bdatId = -1;
     unsigned char pad_14[0x4];  // not set by the constructor; the copy copies it with pad_0..pad_10
     BdatInfo m_bdatInfo;  // 0x18 (the name is not the original's)

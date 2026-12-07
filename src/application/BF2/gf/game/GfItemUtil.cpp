@@ -56,9 +56,7 @@
 #include "gf/GfDataQuest.h"
 #include "gf/GfGameUtil.h"
 #include "gf/GfQuestUtil.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 

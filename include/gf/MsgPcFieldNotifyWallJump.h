@@ -13,11 +13,7 @@ namespace gf {
 class MsgPcFieldNotifyWallJump : public ::fw::Message {
 public:
     static const unsigned int ID = 0x1000010;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     MsgPcFieldNotifyWallJump() : fw::Message(ID, CATEGORY), m_pos(mm::Vec3::zero), m_bdat(nullptr), m_bdatId(0), m_gmkId(0) {}
 
     // (8 bytes of alignment padding before m_pos: the copies GfPropertyField keeps skip them)

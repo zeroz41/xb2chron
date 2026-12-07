@@ -39,17 +39,11 @@ public:
     virtual unsigned int getAgility(bool) const { return 0; }  // slot 21
     virtual unsigned int getLuck(bool) const { return 0; }  // slot 22
     virtual unsigned int getPArmor(bool) const { return 0; }  // slot 23
-#ifdef XC2_SW2
     virtual unsigned int fn_7100270FB0(bool) const { return 0; }
-#endif
     virtual unsigned int getEArmor(bool) const { return 0; }  // slot 24
-#ifdef XC2_SW2
     virtual unsigned int fn_7100270FD0(bool) const { return 0; }
-#endif
     virtual unsigned int getCriticalRate(bool) const { return 0; }  // slot 25
-#ifdef XC2_SW2
     virtual unsigned int fn_7100270FF0(bool) const { return 0; }
-#endif
     virtual unsigned int getGuardRate(bool) const { return 0; }  // slot 26
     virtual unsigned int getAutoHate(bool) const { return 0; }  // slot 27
     virtual unsigned int getArtsHate(bool) const { return 0; }  // slot 28

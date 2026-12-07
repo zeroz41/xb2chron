@@ -53,13 +53,9 @@ public:
     void seqCreateMapBdat(float dt);
     void seqUpdate(float dt);
     // how many kinds of gimmicks a set can hold: a list per GmkType
-#ifdef XC2_SW2
     // SW2 has four more kinds (its names table, 0x220 bytes, ends in mplusFieldGimmick, mplusEscortGimmick,
     // mplusEnemyWave, mplus; the lists run 0x1b0..0x3d0 in fn_71006636E0's loop)
     static const int GMK_LIST_NUM = 68;
-#else
-    static const int GMK_LIST_NUM = 64;
-#endif
     unsigned char pad_8[0x8];
     // 0x10: create's parameter, kept (dispose resets it from a default one: a struct copy; the name is not the
     // original's). Its m_allocHandle is its lists' memory (createGmkLists passes it on), m_bdatId its

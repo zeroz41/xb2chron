@@ -3,9 +3,7 @@
 
 #include <string.h>
 #include "mm/mtl/Array.h"
-#ifdef XC2_SW2
 #include "mm/mtl/Vector.h"
-#endif
 #include "classes/gf/GfAllocator.h"
 #include "plugin/Bdat.h"
 
@@ -41,13 +39,9 @@ public:
     // added to the UI HP (GfGameUtil::getNowHpForUi) by GfMenuGfObjAdapter::update_IRA_TemporaryHp
     int pad_8;
     unsigned char pad_C[0x2];
-#ifdef XC2_SW2
     // SW2 keeps them in a libc++ vector with its allocator (the constructor: begin/end/capacity at 0x10..0x20, the
     // allocator at 0x28, std::vector::reserve's length check), 8 more than SW1's Array: every later field is 8 higher
     mm::mtl::Vector<Buff> m_buffs;  // 0x10
-#else
-    mm::mtl::Array<Buff> m_buffs;  // 0x10
-#endif
     long pad_28;  // -1 from the constructor and reset
     bool pad_30;  // false from the constructor
 };

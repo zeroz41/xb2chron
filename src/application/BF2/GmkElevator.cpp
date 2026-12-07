@@ -376,12 +376,10 @@ static const char* s_gmkKindNames[gmk::GmkSet::GMK_LIST_NUM] = {
     "npc",
     "campPop",
     "sealedStone",
-#ifdef XC2_SW2
     "mplusFieldGimmick",
     "mplusEscortGimmick",
     "mplusEnemyWave",
     "mplus",
-#endif
 };
 
 // one kind's entry of the names table; its users pass the table in, which keeps it writable (.data, reached
@@ -6226,7 +6224,6 @@ void GmkSealedStoneList::update(float dt) {
 GmkSealedStoneList::~GmkSealedStoneList() { dispose(); }
 
 // ---- kinds holding one game object
-#ifdef XC2_SW2
 void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable);
 
 // Switch 2 checks the handle here and leaves the rest to an out-of-line function (Switch 1 inlines it)
@@ -6238,13 +6235,6 @@ void GmkTbox::setTargetable(bool targetable) const {
 
 // sets or clears the targetable bits of a game object's gimmick setup and of the object
 void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable) {
-#else
-void GmkTbox::setTargetable(bool targetable) const {
-    gf::GF_OBJ_HANDLE* gob = m_gob;
-    if (gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        return;
-    }
-#endif
     gf::GfObjAcc acc(gob);
     if (acc.m_obj != nullptr) {
         gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
@@ -8884,12 +8874,8 @@ bool GmkEvent::BdatInfo::isCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2 tests both halves at once (both bytes read, one branch)
     if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
-#else
-    if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -8902,12 +8888,8 @@ bool GmkTutorial::BdatInfo::isCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2 tests both halves at once (both bytes read, one branch)
     if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
-#else
-    if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -8920,12 +8902,8 @@ bool GmkPrecious::BdatInfo::isPopCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2 tests both halves at once (both bytes read, one branch)
     if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
-#else
-    if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -9699,12 +9677,8 @@ bool GmkClimbing::BdatInfo::isPopCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2 tests both halves at once (both bytes read, one branch)
     if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
-#else
-    if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-#endif
         !m_questFlag.isMatch()) {
         return false;
     }
@@ -10153,12 +10127,8 @@ bool GmkSe::BdatInfo::isPopCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2 tests both halves at once (both bytes read, one branch)
     if ((m_questFlag.m_questFlag != 0) & (m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax) &&
-#else
-    if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-#endif
         !m_questFlag.isMatch()) {
         return false;
     }

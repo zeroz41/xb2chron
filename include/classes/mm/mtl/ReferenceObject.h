@@ -2,9 +2,7 @@
 #define CLASSES_MM_MTL_REFERENCEOBJECT_H
 
 #include "mm/MMStdBase.h"
-#ifdef XC2_SW2
 #include <atomic>
-#endif
 
 // mm_lib's reference_object.h, as the including file's include path named it (see mm/mtl/FixStr.h)
 #ifdef MM_LIB_FROM_LIBS
@@ -36,11 +34,7 @@ public:
             delete this;
         }
     }
-#ifdef XC2_SW2
     std::atomic<int> m_RefCount;  // Switch 2 counts atomically (ldaddal), Switch 1 does not
-#else
-    int m_RefCount;  // reference_object.h asserts `m_RefCount > 0` as it releases one
-#endif
 };
 }}  // namespace mm::mtl
 

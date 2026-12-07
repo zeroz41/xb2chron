@@ -18,9 +18,7 @@
 #include "classes/fw/PadManager.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuObjButtonChallenge2.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace btl {
 

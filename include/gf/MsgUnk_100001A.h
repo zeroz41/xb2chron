@@ -9,11 +9,7 @@ namespace gf {
 class MsgUnk_100001A : public ::fw::Message {
 public:
     static const unsigned int ID = 0x100001A;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x40;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x20;
-#endif
     MsgUnk_100001A() : fw::Message(ID, CATEGORY) {}
 };
 

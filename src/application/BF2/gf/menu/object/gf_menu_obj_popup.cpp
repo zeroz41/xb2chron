@@ -13,9 +13,7 @@
 #include "plugin/Bdat.h"
 #include "ui/EventData.h"
 #include "ui/UIStr.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -294,8 +292,4 @@ bool GfMenuObjPopup::seqGiftEnd(GF_MENU_SEQ_DELTA) {
 
 // the popup queue's remove and the sequence's wait (their callers are not written yet)
 template void gf::GfMenuManyObjects::remove<gf::GfMenuObjPopup::PopupInfo>(unsigned int, unsigned int);
-#ifdef XC2_SW2
 template bool gf::GfMenuSequence<gf::GfMenuObjPopup, 8>::wait(float);
-#else
-template bool gf::GfMenuSequence<gf::GfMenuObjPopup, 8>::wait();
-#endif

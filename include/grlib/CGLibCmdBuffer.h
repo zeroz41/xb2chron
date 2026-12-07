@@ -30,15 +30,11 @@ public:
     unsigned int m_cmdSize;      // 0xCC
     unsigned int m_ctrlSize;     // 0xD0
     CGLibMemPool* m_pPool;       // 0xD8 (SW2 0xF8)
-#ifdef XC2_SW2
     void* pad_100;
-#endif
     unsigned int m_cmdUsed;      // 0xE0 (SW2 0x108): end's
     unsigned int m_ctrlUsed;     // 0xE4: end's
     bool m_init;                 // 0xE8 (SW2 0x110): setup sets it
-#ifdef XC2_SW2
     bool pad_111;
-#endif
 };
 }  // namespace grlib
 

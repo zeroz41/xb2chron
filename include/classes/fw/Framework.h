@@ -34,15 +34,10 @@ public:
     ml::Scn* m_scn;  // 0x08 Framework's m_scn
     // 0x10 the launcher's view (apps::FrameworkLauncher::mlthFnBuild passes its m_view; the name is not the original's)
     ml::WinView* m_view;
-#ifdef XC2_SW2
     // SW2 swaps the last two: mlthFnBuild stores the launcher's 0x1b8 address at 0x18 and FrameworkMemory's kind 5
     // at 0x20; Framework::initialize copies them to its 0x68 and 0x70
     unsigned long pad_20;  // 0x18
     mtl::ALLOC_HANDLE m_memHandle;  // 0x20 Framework's m_memHandle: its allocator's memory
-#else
-    mtl::ALLOC_HANDLE m_memHandle;  // 0x18 Framework's m_memHandle: its allocator's memory
-    unsigned long pad_20;
-#endif
 };
 }  // namespace fw
 namespace fw {
@@ -111,15 +106,10 @@ public:
     unsigned long pad_50;  // the FrameworkEnv's fields, copied one by one by initialize
     ml::Scn* m_scn;  // what LayerSetManager gives layer::LayerManager; the name is not the original's
     ml::WinView* m_view;  // 0x60 the FrameworkEnv's view (FrameworkLauncher::create<T> hands it to the applet; the name is not the original's)
-#ifdef XC2_SW2
     // SW2 swaps these two as in FrameworkEnv (initialize stores the env's 0x18 at 0x68; getMemHandle reads 0x70)
     unsigned long pad_70;  // 0x68
     mtl::ALLOC_HANDLE m_memHandle;  // 0x70 getMemHandle hands it out (FrameworkMemory's kind 5 while it is empty)
     unsigned int pad_74;  // initialize's frame times stay at 0x78; neither the constructor nor initialize writes 0x74
-#else
-    mtl::ALLOC_HANDLE m_memHandle;  // getMemHandle hands it out (FrameworkMemory's kind 5 while it is empty)
-    unsigned long pad_70;
-#endif
     fw::UpdateInfo m_updateInfo;    // beginFrame fills it; the name is not the original's
     int m_state;                    // prepareEnter sets 3, initialize 1; updates run in 2..4 (name inferred)
     bool pad_88;
@@ -149,7 +139,6 @@ public:
         // of Framework::postUpdate (name inferred)
         bool m_threadFlag;
     };
-#ifdef XC2_SW2
     // SW2 has a second thread before the post-update one, laid out like it plus an update info at 0x6C: the
     // constructor (0x710017A360) clears 0x3F0 and constructs an EventWait at 0x3F8; initialize creates the
     // "UpdateThread" thread (entry fn_710017C8C0) on 0x3F0 and sets 0x459; the entry waits on 0x8 until 0x68 is
@@ -168,10 +157,6 @@ public:
     UpdateThread m_updateThread;  // 0x3F0
     PostUpdateThread m_postUpdateThread;  // 0x468
     unsigned char pad_460[0x8];  // 0x4D8
-#else
-    PostUpdateThread m_postUpdateThread;
-    unsigned char pad_460[0x8];  // the object is 0x468 bytes (FrameworkLauncher::mlthFnBuild's new)
-#endif
 };
 }  // namespace fw
 

@@ -25,15 +25,10 @@ namespace fw {
 class SoundManager : public ::fw::ManagerObject, public ::mm::mtl::PtrSingleton< ::fw::SoundManager> {
 public:
     // a playing sound's handle (the names are not the original's)
-#ifdef XC2_SW2
     // Switch 2's are 64 bits, ~0 for none: stopSe (0x7100199490) takes x1 and ignores -1, and GmkSe::dispose
     // (0x7100685740) keeps its handle in a 64-bit field it sets to -1
     typedef unsigned long Handle;
     static const Handle kNoHandle = ~0ul;
-#else
-    typedef unsigned int Handle;
-    static const Handle kNoHandle = 0;
-#endif
     SoundManager(mm::mtl::IAllocator* allocator);
     virtual ~SoundManager();  // slot 0
     virtual bool initialize();  // slot 2

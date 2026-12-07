@@ -246,19 +246,12 @@ public:
     unsigned char m_status;  // release sets 0x22 (the name is not the original's)
     unsigned char pad_1D[0x3];
     mm::Mat44 m_matrix[2];  // setMatrix writes the one m_matrixIdx does not name
-#ifdef XC2_SW2
     // 0xA0 (SW2): the constructor (0x71009133B0) sets a third identity matrix after the two; what reads it is not
     // known
     mm::Mat44 pad_A0;
-#else
-    unsigned int m_flags[2];  // FLAG_*, indexed by LayerManager::s_nStkIdx / s_nDebIdx
-#endif
     unsigned int m_stateFlags;  // STATE_*
     unsigned char pad_AC[0xC];
     const void* m_resData;  // getResData
-#ifndef XC2_SW2
-    unsigned short m_priority;  // setPriority
-#endif
     unsigned char m_matrixIdx;  // getMatrix
     unsigned char m_space;  // setSpace (a LAYER_SPACE_TYPE)
     unsigned char m_blendType;  // setBlendType (a LayerBlendType)
@@ -266,7 +259,6 @@ public:
     // original's)
     unsigned char m_curBlendType;
     unsigned char m_texFilterType;  // setTexFilterType (a LayerTexFilterType)
-#ifdef XC2_SW2
     unsigned char pad_FD[0x3];
     // 0x100 (SW2): an ml::threadval (table lbl_7100E533A0, copy table lbl_7100E533E8; the constructor enters it with
     // WorkCpu::entrySwap, ~LayerObjTopDef removes it) replaces SW1's m_flags, m_priority and m_params[0]/[1]: each
@@ -280,34 +272,20 @@ public:
     unsigned char pad_122[0x15E];
     // 0x2F0 (SW2): m_params[2], the copy the getters fall back to, follows the threadval (applyEnd reads its colors)
     LayerResParmInfo m_params[3];
-#else
-    unsigned char pad_C7[0x1];
-    // what setPos/setRot/setScale/setMulCol/setAddCol write, one per m_flags entry and a third the getters fall
-    // back to (and LayerAnimeObj::update moves)
-    LayerResParmInfo m_params[3];
-#endif
     // the screen bounds setDrawList tests: drawn only while [0] > 0, [1] > 0, [2] < 1 and [3] < 1 (the name is not
     // the original's)
     LayerResDispInfo m_dispInfo;
     LayerResRenderInfo m_renderInfo;  // 0x180 (SW2 0x338)
-#ifdef XC2_SW2
     // 0x354 (SW2): three, updateDefPos copies the s_nDebIdx one
     UvParam m_uvParams[3];
-#else
-    UvParam m_uvParams[2];  // 0x19C
-#endif
     // the uv transform LayerObjMesh's call_uniform_def/uvscl/hdr write (offset, scale, rotation about the scaled
     // center; the names are not the original's)
     float m_uvOfs[2];  // 0x1C4 (SW2 0x390)
     float m_uvScl[2];  // 0x1CC
     float m_uvRot;     // 0x1D4
-#ifdef XC2_SW2
     // 0x3A4 (SW2): three, LayerActBase::actionIdx writes the s_nStkIdx one; the constructor clears all six bytes
     unsigned short m_runningActIdx[3];
     unsigned char pad_3AA[0x2];
-#else
-    unsigned short m_runningActIdx[2];  // LayerAccAction::getRunningActIdx, indexed by LayerManager::s_nDebIdx
-#endif
     LayerResMatrix m_localMatrix;  // 0x1DC: applyEnd multiplies it by its parent's (the name is not the original's)
     float m_ctrlSpd;  // LayerActBase::actcmd_ctrlspd (the name is not the original's)
     // m_ctrlSpd as of this frame's update: the animation advances by it times the frame time (the name is not the
@@ -319,15 +297,10 @@ public:
     float m_depth;  // setDrawList's set3DSpace distance (the name is not the original's)
     unsigned char pad_204[0x4];
     // what baseRelease deletes (the names are not the original's)
-#ifdef XC2_SW2
     // 0x3D8 (SW2): four of each, the constructor clears them all; baseRelease deletes [0], [1] and [3], and
     // updateDefPos deletes [3] for FLAG_ANIME_STOP and reads the s_nDebIdx one
     LayerAnimeObj* m_animeObj[4];
     LayerResSecTexture* m_secTexture[4];  // 0x3F8
-#else
-    LayerAnimeObj* m_animeObj[3];  // 0x208
-    LayerResSecTexture* m_secTexture[3];  // 0x220
-#endif
     grlib::CGLibDblUniformBlock* m_defUniform;  // 0x238
     const LayerBase* m_maskObj;  // setMaskObj
     // the mask object it draws with: m_maskObj, else its parent's (applyEnd; the name is not the original's)

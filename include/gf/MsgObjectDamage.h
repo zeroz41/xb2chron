@@ -12,11 +12,7 @@ namespace gf {
 // StateUtil::applyDamage and FallDamagePlugin::onDeactivate
 class MsgObjectDamage : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000036, CATEGORY = 0x40;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000035, CATEGORY = 0x20;
-#endif
     MsgObjectDamage(unsigned int damage, int type)
         : fw::Message(ID, CATEGORY), m_damage(damage), m_dispDamage(damage), m_type(type), m_pos(nullptr),
           m_attacker(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_attackFlags(), pad_29(), m_battleStartType(), m_battleStartParam(),

@@ -145,19 +145,13 @@ enum BdatId {
     BDAT_CHR_Dr,
     BDAT_CHR_Ir,
     BDAT_CHR_Bl,
-#ifdef XC2_SW2
     BDAT_CHR_Bl_MP,
     BDAT_CHR_En_MP,
-#endif
     BDAT_CHR_EnArrange,
-#ifdef XC2_SW2
     BDAT_CHR_EnArrange_MP,
-#endif
     BDAT_CHR_EnParam,
     BDAT_CHR_EnParamTable,
-#ifdef XC2_SW2
     BDAT_CHR_EnParamTable_MP,
-#endif
     BDAT_CHR_EnParam_Rev,
     BDAT_CHR_EnRstDebuff_Rev,
     BDAT_CHR_DriverParam,
@@ -190,18 +184,14 @@ enum BdatId {
     BDAT_RSC_MapObjList,
     BDAT_RSC_TboxList,
     BDAT_RSC_PcWpn,
-#ifdef XC2_SW2
     BDAT_RSC_PcWpn_MP,
-#endif
     BDAT_RSC_PcWpnMount,
     BDAT_RSC_EnWpn,
     BDAT_RSC_BgmList,
     BDAT_RSC_BgmCondition,
     BDAT_RSC_TypeWpn,
-#ifdef XC2_SW2
     BDAT_RSC_MPlusGmkList,
     BDAT_RSC_MPlusEscortGmkList,
-#endif
     BDAT_COL_CharList,
     BDAT_SYS_PcFldKeyList,
     BDAT_SYS_PcBtlKeyList,
@@ -303,9 +293,7 @@ enum BdatId {
     BDAT_menu_role_name_ms,
     BDAT_menu_tag_ms,
     BDAT_menu_main_contents_ms,
-#ifdef XC2_SW2
     BDAT_menu_mercenaries_plus_ms,
-#endif
     BDAT_menu_operation_guide,
     BDAT_menu_sub_contents_ms,
     BDAT_menu_rarity,
@@ -507,7 +495,6 @@ enum BdatId {
     BDAT_Fx_FileName,
     BDAT_Fx_Surface_Chara_Table,
     BDAT_FLD_CollectionTable,
-#ifdef XC2_SW2
     BDAT_MP_Ai,
     BDAT_MP_Bl_Skill,
     BDAT_MP_Bl_LinkSkill_Efficacy,
@@ -541,7 +528,6 @@ enum BdatId {
     BDAT_menu_tutorial_ug_ms,
     BDAT_MNU_ExTipsPage,
     BDAT_menu_extips_ms,
-#endif
     BDAT_COUNT  // the number of tables
 };
 }  // namespace gf

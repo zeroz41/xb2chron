@@ -17,9 +17,7 @@
 #include "gf/GfReqParam.h"
 #include "ui/UIUtil.h"
 #include "fw/PadData.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -567,18 +565,10 @@ void GfMenuObjCharChange::ChainListener::reciveEvent(const ui::EventData& event,
 
 }  // namespace gf
 
-#ifdef XC2_SW2
 template void gf::GfMenuSequence<gf::GfMenuObjCharChange, 4>::addAnimJob(unsigned int, const char*);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjCharChange, 4>::wait_anim(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharChange, 4>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template void gf::GfMenuSequence<gf::GfMenuObjCharChange, 4>::addAnimJob(unsigned int, const char*);
-
-template bool gf::GfMenuSequence<gf::GfMenuObjCharChange, 4>::wait_anim();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharChange, 4>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 template void ui::UIListInfo<gf::MenuArtsInfo>::addContents(const gf::MenuArtsInfo&);

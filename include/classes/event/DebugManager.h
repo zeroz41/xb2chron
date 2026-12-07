@@ -11,13 +11,9 @@ namespace event {
 // table 0x7100B3BFD0; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::DebugManager>
 class DebugManager : public IManager, public mm::mtl::Singleton<DebugManager> {
 public:
-#ifdef XC2_SW2
     // inline on Switch 2: its D0 and thunks follow the unit's last function (emitted with the vtable), D0 inlines
     // the empty body and getPtr's __cxa_atexit registration is gone (the D1 has no code references)
     virtual ~DebugManager() {}  // slot 0
-#else
-    virtual ~DebugManager();  // slot 0
-#endif
     // the constructor (out of line: the unit has it at its own address, Singleton<T>::getPtr calls it)
     DebugManager();
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
@@ -58,11 +54,9 @@ public:
     // a blade id per driver id 1..15: ModelObj::setupModel gives an event's driver this blade when its OPTION
     // names none (outside isGameTypeIra's mode)
     unsigned int pad_228[16];
-#ifdef XC2_SW2
     // Switch 2's D0 deletes 0x270 bytes (0x268 on Switch 1) and 0x10..0x224 keep their offsets (render, OnEventProc):
     // 8 more bytes after pad_228 that nothing here reads
     unsigned char pad_268[0x8];
-#endif
 };
 }  // namespace event
 

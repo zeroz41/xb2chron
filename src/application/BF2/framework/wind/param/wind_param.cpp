@@ -30,37 +30,22 @@ SoundVariableTable::~SoundVariableTable() {}
 
 void SoundVariableTable::setVariable(const char* name, int value) {
     mm::mtl::FixStr<64> key(name);
-#ifdef XC2_SW2
     mm::mtl::Map<mm::mtl::FixStr<64>, int>::iterator it = m_variables.find(key);
     if (it != m_variables.end()) {
         it->second = value;
         return;
     }
-#else
-    if (mm::mtl::Map<mm::mtl::FixStr<64>, int>::node* node = m_variables.find(key)) {
-        node->value.second = value;
-        return;
-    }
-#endif
     mm::mtl::MapPair<mm::mtl::FixStr<64>, int> pair(key, value);
     m_variables.insert(pair);
 }
 
 bool SoundVariableTable::getVariable(const char* name, int* value) const {
     mm::mtl::FixStr<64> key(name);
-#ifdef XC2_SW2
     mm::mtl::Map<mm::mtl::FixStr<64>, int>::const_iterator it = m_variables.find(key);
     if (it == m_variables.end()) {
         return false;
     }
     *value = it->second;
-#else
-    mm::mtl::Map<mm::mtl::FixStr<64>, int>::node* node = m_variables.find(key);
-    if (node == nullptr) {
-        return false;
-    }
-    *value = node->value.second;
-#endif
     return true;
 }
 

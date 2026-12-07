@@ -46,11 +46,7 @@ public:
     // the root object listed under the handle, null when none is (inline: 1.0.0 has it out of line at 0x71006EFA3C,
     // resume inlines it in 3.0.1)
     RootObjInfo* getRootInfo(unsigned int handle) {
-#ifdef XC2_SW2
         for (RootObjInfo* it = m_rootObjs->begin(); it != m_rootObjs->end(); ++it) {
-#else
-        for (RootObjInfo* it = m_rootObjs.begin(); it != m_rootObjs.end(); ++it) {
-#endif
             if (it->m_handle == handle) {
                 return it;
             }
@@ -73,15 +69,10 @@ public:
     bool hasObject() const;
 
     UIObjectList* m_objList;  // setup's
-#ifdef XC2_SW2
     // Switch 2 keeps the vectors on the heap: setup news them (0x20 bytes each, libc++'s std::vector over an
     // StlAllocator, mm::mtl::Vector's Switch 2 form) and clean deletes them
     mm::mtl::Vector<RootObjInfo>* m_rootObjs;
     mm::mtl::Vector<InputInfo>* m_inputs;
-#else
-    mm::mtl::Vector<RootObjInfo> m_rootObjs;
-    mm::mtl::Vector<InputInfo> m_inputs;
-#endif
     // bit 0: updateObject skips (suspend's); bit 1: applyObject skips (suspend(true)'s); bit 2: hidden (disp(false)'s)
     unsigned int m_flags;
 };

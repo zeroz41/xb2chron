@@ -40,22 +40,14 @@ public:
         pad_8 = flags;
     }
     unsigned int pad_8;  // 0x8: flags update tests
-#ifdef XC2_SW2
     // SW2 moves m_speed into the hole after pad_8 (the constructor zeroes 0x8..0x48 and stores 1 at 0x48; CharaEvaPlayer
     // holds the two 0x50 apart; m_mots at 0x20, count at 0x40)
     float m_speed;  // 0xc
-#else
-    unsigned char pad_c[0x4];
-#endif
     // the model mount() stores (the name is not the original's)
     gf::GfEvtModel* m_model;  // 0x10
     // CharaEvaPlayer::stop's inlined reset clears both; update passes m_param to play and hands m_speed (the
     // previous update's speed) to the model's weapon animation (the names are not the original's)
     void* m_param;  // 0x18
-#ifndef XC2_SW2
-    float m_speed;  // 0x20
-    unsigned char pad_24[0x4];
-#endif
     // execCmd (0x71000E0928) pushes motion numbers, update clears them (the name is not the original's)
     mm::mtl::FixedVector<unsigned int, 8> m_mots;  // 0x28 (count at 0x48)
     unsigned int pad_50;  // 0x50: update sets 1

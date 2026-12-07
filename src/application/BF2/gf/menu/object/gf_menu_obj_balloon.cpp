@@ -26,9 +26,7 @@
 #include "ui/UIStr.h"
 #include "ui/UIUtil.h"
 #include "mm/mtl/Delegate.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -526,11 +524,7 @@ void GfMenuObjBalloon::openEventSelectExp(GfMenuCallContext* context, const Open
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjBalloon>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjBalloon>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

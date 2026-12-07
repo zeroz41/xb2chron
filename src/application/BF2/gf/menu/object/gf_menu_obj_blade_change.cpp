@@ -17,9 +17,7 @@
 #include "mm/mtl/Vector.h"
 #include "classes/gf/GfMenuBladeList.h"
 #include "gf/GfGameUtilDiff.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 // instantiated for gf::GfMenuObjBladeRelease::seqExecRelease, gf::GfMenuObjMercenaryForm::ListListener::reciveEvent, gf::GfMenuObjMercenaryForm::StartListener::reciveEvent, gf::GfMenuObjMercenaryForm::UnitListener::reciveEvent, gf::GfMenuObjMercenaryForm::updateBladeCount, gf::GfMenuObjMercenaryReport::seqCheckAchive (not written yet)
 template mm::mtl::Vector<gf::MenuBladeInfo>::iterator mm::mtl::Vector<gf::MenuBladeInfo>::erase(gf::MenuBladeInfo*);

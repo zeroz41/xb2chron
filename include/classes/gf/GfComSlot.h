@@ -14,7 +14,6 @@ enum GfComSlot : unsigned int {
     GFCOM_SLOT_ANIM = 2,
     GFCOM_SLOT_IK = 3,
     GFCOM_SLOT_COLLIDER = 4,
-#ifdef XC2_SW2
     GFCOM_SLOT_PROPERTY = 6,
     GFCOM_SLOT_BEHAVIOR = 7,
     GFCOM_SLOT_EFFECT_CASTER = 8,
@@ -22,15 +21,6 @@ enum GfComSlot : unsigned int {
     GFCOM_SLOT_WIND = 10,
     GFCOM_SLOT_SOUND = 11,
     GFCOM_SLOT_ENV_SENSOR = 12,
-#else
-    GFCOM_SLOT_PROPERTY = 5,
-    GFCOM_SLOT_BEHAVIOR = 6,
-    GFCOM_SLOT_EFFECT_CASTER = 7,
-    GFCOM_SLOT_DYNAMICS = 8,
-    GFCOM_SLOT_WIND = 9,
-    GFCOM_SLOT_SOUND = 10,
-    GFCOM_SLOT_ENV_SENSOR = 11,
-#endif
 };
 }  // namespace gf
 

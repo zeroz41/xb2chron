@@ -115,10 +115,8 @@ public:
     virtual unsigned int fontGetWidthSys(char const*, ml::FONT_STYLE, float) = 0;  // slot 32
     virtual unsigned int fontGetHeightSys(ml::FONT_STYLE, float) = 0;  // slot 33
     virtual float getCostSys() const = 0;  // slot 34
-#ifdef XC2_SW2
     // SW2 adds a slot after getCostSys (DevGraphNx's returns 0.0; the signature is read from that body only)
     virtual float fn_7100B8ED10() = 0;
-#endif
     virtual void cmdExecDisplayListSys() {}  // slot 35
     virtual void cmdAddDisplayListSys(void*, unsigned int, unsigned int) {}  // slot 36
     virtual void cmdSetupDisplayListSys() {}  // slot 37
@@ -144,13 +142,9 @@ public:
     // 0x218's w and h into it
     mm::Rect<int> pad_228;
     mm::Rect<int> pad_238;     // 0x238
-#ifdef XC2_SW2
     // SW2's is 8 bytes shorter: wkStandbyLogin's rects end 8 lower (WorkObj's change) but the constructor clears the
     // bool at 0x300 and grInitContext reads m_que at 0x320, 0x10 lower
     unsigned char pad_248[0xC0];
-#else
-    unsigned char pad_248[0xC8];
-#endif
     bool pad_310;              // 0x310 the constructor clears it
     unsigned char pad_311[0x3];
     RSTAT m_renderState;  // 0x314 setRenderState stores it under its lock (the name is not the original's)

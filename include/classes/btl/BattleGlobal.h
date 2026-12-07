@@ -382,12 +382,8 @@ public:
     gf::GF_OBJ_HANDLE* m_controlTargetHandle;
     unsigned char pad_20[0x10];
     // GetSeTag's cache of BDAT 0x3B's "tag" strings, by row id (the name is not the original's)
-#ifdef XC2_SW2
     // SW2's table has 226 rows (GetSeTag checks id - 1 < 0xE2; Destroy reads m_shakeCamera at 0x748): 3 more slots
     mutable const char* m_seTags[0xE3];
-#else
-    mutable const char* m_seTags[0xE0];
-#endif
     ShakeCameraManager* m_shakeCamera;  // ApplyBattleCameraAdjustment (the name is not the original's)
     // the button challenge in progress (the destructor destroys it in place; the name is not the original's)
     ButtonChallenge m_buttonChallenge;

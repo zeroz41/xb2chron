@@ -13,11 +13,7 @@ enum GmkType : int {};
 // the count of kinds, which also stands for none (GmkAcc's and GmkRouteNavi's defaults; the name is not the
 // original's). Switch 2 has four more kinds (GmkSet::GMK_LIST_NUM): its GmkAcc constructors store 0x44
 // (0x7100668B50) and GmkAcc::dispose compares with it (0x7100668F80)
-#ifdef XC2_SW2
 const GmkType GMK_TYPE_NUM = GmkType(0x44);
-#else
-const GmkType GMK_TYPE_NUM = GmkType(0x40);
-#endif
 }  // namespace gmk
 
 namespace gmk {

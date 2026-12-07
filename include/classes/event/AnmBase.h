@@ -34,14 +34,9 @@ public:
     unsigned int pad_58;  // UIManager's constructor stores 1; update passes it to Curve::getValue as the CV_TYPE
     float pad_5c;  // compared with pad_60 (the linear commands' updates)
     float pad_60;
-#ifdef XC2_SW2
     // SW2 puts the blend before the index (update stores them at 0x64 and 0x68; the class is 0x70 bytes)
     float pad_70;  // calcEvalute's blend
     unsigned long pad_68;  // calcEvalute's key index
-#else
-    unsigned long pad_68;  // calcEvalute's key index
-    float pad_70;  // calcEvalute's blend
-#endif
 };
 }  // namespace event
 

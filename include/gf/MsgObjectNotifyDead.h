@@ -10,11 +10,7 @@ namespace gf {
 // an object's death (StateUtil::notifyDead hands it on; FallIntoColiPlugin::update builds one on the stack)
 class MsgObjectNotifyDead : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x100003C, CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x100003B, CATEGORY = 0x40;
-#endif
     MsgObjectNotifyDead()
         : fw::Message(ID, CATEGORY), m_deadType(0), m_cause(nullptr),
           m_killer(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_20(), pad_24(90), pad_28() {}

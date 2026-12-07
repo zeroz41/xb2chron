@@ -143,13 +143,9 @@ public:
     void SynchroHomnuraData(int from, int to);
 
     gf::GF_OBJ_HANDLE* m_handle;
-#ifdef XC2_SW2
     // Switch 2 has 6: its GROUP_DATA constructor sets m_stage 7 at 0x1E + 0x2C * 0-5 and the tail moved by 0x2C
     // (sizeof 0x148: ReleaseEnemyGroup's stride, DataManager's groups end 0x5F0 later)
     GROUP_BLADE_DATA m_blades[6];
-#else
-    GROUP_BLADE_DATA m_blades[5];
-#endif
     // the recasts of the arts in palette slots 0-2 (PlayerParameter::WritebackRecast stores them, 0 for an empty
     // slot; the name is not the original's)
     float m_artsRecast[3];
@@ -181,11 +177,7 @@ public:
     unsigned char : 3;
     // BattleCharacter::GetGroupDataConst answers the group only while it is set (the name is not the original's)
     bool m_isValid : 1;
-#ifdef XC2_SW2
     unsigned char pad_147[0x1];  // Switch 2's sizeof is 0x148 (the run above ends at 0x147)
-#else
-    unsigned char pad_11B[0x5];
-#endif
 };
 
 }  // namespace btl

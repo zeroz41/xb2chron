@@ -145,10 +145,8 @@ public:
     const LayerObjTopMaskObj* m_pMaskObj;  // 0x50, setShaderMaskMode
     grlib::CGLibTextureBuffer* m_pSecTexture;  // 0x58, setSecTexture (null: none)
     grlib::CGLibDblUniformBlock* m_pSecUniform;  // 0x60, the LayerResSecTexture's block
-#ifdef XC2_SW2
     // Switch 2 adds two pointers and a word here (the constructor zeroes them); the fields after move by 0x18
     unsigned char pad_68[0x18];
-#endif
     bool m_renderWorkCreated;  // 0x68 (Switch 2: 0x80), createRenderWork sets it (setupUpdate creates the work once)
     unsigned char pad_69[0x7];
     grlib::CGLibVtxFetch m_fetches[5];  // 0x70
@@ -181,10 +179,8 @@ public:
     bool m_renderTargetSet;  // 0x52A, setViewPort bound a render target (the next viewport is set unconditionally)
     unsigned char pad_52B[0x1];
     unsigned int m_curBlend;  // 0x52C: the s_CallBlend mode last set (the finalRender functions; the name is not the original's)
-#ifdef XC2_SW2
     // Switch 2 adds 0x54 bytes here (the constructor sets 0x20 on to 1.0f); the fields after move by 0x74
     unsigned char pad_550[0x54];
-#endif
     float m_screenWidth;  // LayerAccManager::getScreenWidth
     float m_screenHeight;  // LayerAccManager::getScreenHeight
     float m_screenDivWidth;  // LayerManager::getScreenDivWidth
@@ -202,18 +198,11 @@ public:
     // moving it by -1/+1 (screen to clip space; the names are not the original's)
     float m_clipSclX;
     float m_clipSclY;
-#ifndef XC2_SW2
-    unsigned char pad_56C[0x8];  // not on Switch 2
-#endif
     float m_viewPortDivY;  // 0x574, LayerObjUtil::calcLayerRenderView divides the y offset by it (the name is not the original's)
     float m_gamma;  // LayerAccManager::setGamma
-#ifdef XC2_SW2
     // Switch 2 has 0x18 bytes here (the constructor zeroes the halfword at 0x5F9; LayerObjTopTexObj::finalRender
     // reads and clears its first byte)
     unsigned char pad_5E8[0x18];
-#else
-    unsigned char pad_57C[0x4];
-#endif
 };
 }  // namespace layer
 

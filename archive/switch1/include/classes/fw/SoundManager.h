@@ -1,0 +1,158 @@
+#ifndef CLASSES_FW_SOUNDMANAGER_H
+#define CLASSES_FW_SOUNDMANAGER_H
+
+#include "classes/fw/ManagerObject.h"
+#include "classes/fw/ISoundDriver.h"
+#include "classes/mm/mtl/PtrSingleton.h"
+#include "classes/mm/mtl/List.h"
+#include "mm/mtl/IntrusivePtr.h"
+#include "classes/fw/SoundResource.h"
+#include "classes/fw/SoundResSourceManager.h"
+#include "classes/fw/SoundReferenceObject.h"
+#include "mm/mtl/FixedVector.h"
+
+namespace fw { class UpdateInfo; }
+namespace mm { class Vec3; }
+namespace mm { class Mat44; }
+namespace fw { class SoundPack; }
+namespace fw { enum SoundCategory : int; }
+namespace fw { enum SoundVolumeType : int; }
+namespace mm { namespace mtl { class IAllocator; }}
+
+namespace fw {
+// table 0x7100B42DA0; the base at 0x10 is mm::mtl::PtrSingleton<fw::SoundManager> (the constructor installs its
+// table 0x7100B42E40 and asserts singleton.h's `get()==0`)
+class SoundManager : public ::fw::ManagerObject, public ::mm::mtl::PtrSingleton< ::fw::SoundManager> {
+public:
+    // a playing sound's handle (the names are not the original's)
+    typedef unsigned int Handle;
+    static const Handle kNoHandle = 0;
+    SoundManager(mm::mtl::IAllocator* allocator);
+    virtual ~SoundManager();  // slot 0
+    virtual bool initialize();  // slot 2
+    virtual bool finalize();  // slot 3
+    virtual const char* getName() const;  // slot 5
+    virtual void update(fw::UpdateInfo const&);  // slot 8
+    virtual void tail(fw::UpdateInfo const&);  // slot 9
+
+    void attachPoolMemory(void* memory, unsigned int size);
+    void loadBattleSe();
+    // releases m_commonSe and requests it again (dlc_common.xsp when m_dlc); tl::TitleStateChangeGameType::update
+    // calls it
+    void loadCommonSe();
+    void pauseAll(bool pause, float fade);
+    // a member: fw::SoundSsdDriver calls it on the instance (its this unused)
+    mm::mtl::IAllocator* getProcAllocator();
+    // a new handle: the next of m_uniqueID's serial numbers, category in the top byte
+    static unsigned int getUniqueID(SoundCategory category);
+    void setListeningPoint(const mm::Mat44& mtx);
+    void setCategoryVolume(SoundCategory category, float volume, float fade);
+    void setCategoryPitch(SoundCategory category, float pitch, float fade);
+    Handle playBgm(const char* name, float volume, bool flag, int param, SoundCategory category);
+    bool startBgm(Handle handle);
+    void stopBgm(Handle handle, float fade);  // GfMenuObjUtil::stopBGM's, for a nonzero handle
+    Handle playVoice(const char* name, float volume, bool flag, SoundCategory category);
+    bool startVoice(Handle handle);
+    void stopVoice(Handle handle, float fade);
+    SoundPack* getCommonPack();
+    // the registered pack of a name and allocator, or null
+    SoundPack* findPack(const char* name, mm::mtl::IAllocator* allocator);
+    // plays the sound of that name (GfMenuObjUtil::playSE passes category 3)
+    Handle playSe(const char* name, SoundPack* pack, float volume, SoundCategory category);
+    // plays sound id of pack in category, at volume: the sound's handle, 0 when nothing plays
+    Handle playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category);
+    // stops the sound of handle, fading over fade (the driver's stopSe)
+    void stopSe(Handle handle, float fade);
+    // whether handle's sound still plays (GfComSound::flush drops its cache entry otherwise)
+    bool isValid(Handle handle) const;
+    bool isPlaying(Handle handle) const;
+    bool isPause(Handle handle) const;
+    bool isPreparing(Handle handle) const;
+    bool isPrepared(Handle handle) const;
+    void setCategory(Handle handle, SoundCategory category);
+    void setVolume(Handle handle, float volume, float fade);
+    float getVolume(Handle handle, SoundVolumeType type);
+    void setPitch(Handle handle, float pitch, float fade);
+    void setPan(Handle handle, float pan, float fade);
+    void setPos(Handle handle, const mm::Vec3& pos);
+    bool setPlayTime(Handle handle, float time);
+    bool getPlayTime(Handle handle, float& time);
+    bool getTotalTime(Handle handle, float& time);
+    bool isLoop(Handle handle);
+    bool isLoop(Handle handle, SoundPack* pack);
+    void pause(Handle handle, bool pause, float fade);
+    void stopBgmAll();
+    void stopSeAll();
+    // 2.0.0's symbols name it. What it does: stores its bool at 0x44C8
+    void setupGameType(bool flag);
+    void registPack(SoundPack* pack);
+    void removePack(SoundPack* pack);
+    // releases m_commonSe (tl::TitleStateChangeGameType::update, when the game type changes)
+    void destroyCommonSe();
+    bool isCommonLoaded() const;
+    bool isBattleLoaded() const;
+    void detachPoolMemory(void* memory, unsigned int size);
+
+    // whether the manager's driver plays anything: the singleton exists, the driver is made and its device enabled
+    // (every driver forwarder tests these three; the name is not the original's)
+    bool isDriverEnable() const {
+        return mm::mtl::PtrSingleton<SoundManager>::get() != nullptr && m_driver != nullptr && m_deviceEnable;
+    }
+
+    // serial number, first and last of the handles getUniqueID hands out (1.0.0 names the object; its fields'
+    // names are not the original's)
+    struct UniqueID {
+        unsigned int current;
+        unsigned int min;
+        unsigned int max;
+    };
+    static UniqueID m_uniqueID;
+
+    // a volume that moves from start to target over time seconds (update steps it; the names are not the
+    // original's)
+    struct Fade {
+        Fade() : current(1.0f), target(1.0f), start(1.0f), time(0.0f), timer(0.0f) {}
+        void update(float delta) {
+            timer += delta;
+            if (timer >= time) {
+                timer = time;
+                current = target;
+            } else {
+                current = start + (target - start) * (timer / time);
+            }
+        }
+        float current;
+        float target;
+        float start;
+        float time;
+        float timer;
+    };
+
+    // the names are not the original's
+    ISoundDriver* m_driver;  // initialize makes a SoundSsdDriver
+    // what finalize releases (SoundReferenceObject::release per element)
+    mm::mtl::FixedVector<SoundReferenceObject*, 8> m_references;
+    unsigned int pad_68;
+    Fade m_volume;  // 0x6C: update hands m_volume * m_volume2 to the driver's setMasterVolume
+    Fade m_volume2;  // 0x80
+    int m_pauseCount;  // pauseAll's nesting count: the driver pauses at the first, resumes at the last
+    bool m_deviceEnable;  // the driver's isDeviceEnable after initialize
+    unsigned char pad_99[0x7];
+    mm::mtl::List<SoundPack*> m_packs;  // 0xA0
+    // the sound resources initialize and loadBattleSe request (the names are not the original's: from their files)
+    SoundResource* m_commonSe;  // 0xE0: "/sound/se/common.xsp" (dlc_common.xsp when m_dlc)
+    SoundResource* m_battleSystemSe;  // "/sound/se/se_btl_system.xsp"
+    SoundResource* m_battleElemSe;  // "/sound/se/se_btl_elem.xsp"
+    SoundResource* m_battleWeaponSe;  // "/sound/se/se_btl_weapon.xsp"
+    // the driver's updateDebugInfo takes vectors of these sizes (an inference from the layout: 128 0x80-byte entries
+    // end at 0x4100, 18 0x30-byte ones at 0x4470)
+    mm::mtl::FixedVector<SoundHandleDebugInfo, 128> m_handleDebugInfo;  // 0x100
+    unsigned char pad_4108[0x8];
+    mm::mtl::FixedVector<SoundCategoryDebugInfo, 18> m_categoryDebugInfo;  // 0x4110
+    SoundResSourceManager m_resSourceManager;  // 0x4478
+    bool m_dlc;  // 0x44C8: getCommonPack finds "dlc_common" instead of "common" when set
+    unsigned char pad_44c9[0x7];
+};
+}  // namespace fw
+
+#endif

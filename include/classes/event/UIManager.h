@@ -129,12 +129,10 @@ public:
     // openSkip's countdown: 14 when it starts, the skip menu opens at 11, -1 once it is closed; the constructor
     // leaves it (Singleton<UIManager>'s .bss instance is 0x2C0 bytes)
     int pad_2b4;
-#ifdef XC2_SW2
     // Switch 2 only: while bit 26 of m_openFlags is set, update (0x71001089C0) counts this down and then enables or
     // disables ui::UIInputManager by bit 25 (the class is 0x2B0 bytes: the D0 deletes 0x2B0); the name is not the
     // original's
     int m_inputWait;  // 0x2a8
-#endif
 };
 }  // namespace event
 

@@ -25,12 +25,10 @@ public:
     static void disp(bool disp);
     static void openBattle(const OpenParam& param);
     static void closeBattle();
-#ifdef XC2_SW2
     // Switch 2 only (the unit's last function): moves the attached action window's (getAttachedObject(10))
     // LAY_main panes "bg" (IMG_bg), "content" (TXT_content) and "btn" (IMG_btn) by the argument in y
     // (GfMenuObjUtil::addPos(pane, 0, y)). Caller: GfMenuManager's IGfEvent slot 42 override
     static void fn_71003FF560(unsigned int y);
-#endif
 };
 }  // namespace gf
 

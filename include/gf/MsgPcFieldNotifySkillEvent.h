@@ -10,11 +10,7 @@ namespace gf {
 class MsgPcFieldNotifySkillEvent : public ::fw::Message {
 public:
     static const unsigned int ID = 0x100001E;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     // StateUtilField::notifySkillAct sends it with category 0x40
     explicit MsgPcFieldNotifySkillEvent(int event) : fw::Message(ID, CATEGORY), m_event(event) {}
 

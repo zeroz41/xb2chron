@@ -31,9 +31,7 @@
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/SCOM_ACHIEV_INC.h"
 #include <algorithm>
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 

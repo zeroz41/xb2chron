@@ -221,13 +221,9 @@ public:
 
     ml::CriticalSection m_criticalSection;  // the destructor destroys it (the name is not the original's)
     // GetCharacterParameterConst answers ids below 1000 from here (the name is not the original's)
-#ifdef XC2_SW2
     // Switch 2 has 21: its constructor builds 21 PlayerParameters (0x648 bytes each from 0x30) and
     // GetCharacterParameterConst reads m_enemyParameters at 0x8418
     PlayerParameter m_playerParameters[21];
-#else
-    PlayerParameter m_playerParameters[18];
-#endif
     // GetCharacterParameterConst answers ids from 1000 from here (the name is not the original's)
     CharacterParameter* m_enemyParameters[70];
     // the arts caches by type (pad_0_22): 1, 2, 3, and every other type; each the indices of its used entries, kept

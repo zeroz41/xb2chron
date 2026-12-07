@@ -12,9 +12,7 @@
 #include "classes/ml/ScnObjIBL.h"
 #include "fw/UpdateInfo.h"
 #include "math.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 

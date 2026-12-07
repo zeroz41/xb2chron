@@ -162,14 +162,9 @@ void GfBdatUniqueMotion::queryPreset(mm::mtl::FixedQueue<const PresetInfo*, 32>*
 const GfBdatUniqueMotion::CharaInfo* GfBdatUniqueMotion::getCharaInfo(unsigned short charaId) {
     if (GfBdatUniqueMotion* self = get()) {
         if (self->m_impl) {
-#ifdef XC2_SW2
             mm::mtl::Map<unsigned short, CharaInfo>& infos = self->m_impl->m_charaInfos;
             mm::mtl::Map<unsigned short, CharaInfo>::iterator it = infos.find(charaId);
             return it == infos.end() ? nullptr : &it->second;
-#else
-            mm::mtl::Map<unsigned short, CharaInfo>::node* n = self->m_impl->m_charaInfos.find(charaId);
-            return n == nullptr ? nullptr : &n->value.second;
-#endif
         }
     }
     return nullptr;

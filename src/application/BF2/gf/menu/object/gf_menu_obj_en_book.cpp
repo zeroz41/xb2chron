@@ -970,19 +970,11 @@ void GfMenuObjEnBook::DetailListener::reciveEvent(const ui::EventData& event, un
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjEnBook>(const mm::mtl::Delegate<bool(float)>*, float);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjEnBook>(const mm::mtl::Delegate<bool()>*);
-
-template bool gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjEnBook, 8>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

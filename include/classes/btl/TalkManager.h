@@ -174,12 +174,8 @@ public:
     void SetTriggerInterval(TRIGGER index, float time);
 
     gf::GAME_VOICE_HANDLE* m_narrationVoice;  // NotifyMapChange stops it (the name is not the original's)
-#ifdef XC2_SW2
     // one entry per battle character: Switch 2 has 93 (CharacterManager::CHARACTER_NUM; the count sits at 0xBB0)
     ::mm::mtl::FixedVector<CHR_VOICE_DATA, 93> m_voices;
-#else
-    ::mm::mtl::FixedVector<CHR_VOICE_DATA, 90> m_voices;
-#endif
     ::mm::mtl::FixedVector<COUNT_DATA, 4> m_counts;
     ::mm::mtl::FixedList<CHR_INTERVAL_DATA, 200> m_intervals;
     // timers by 1-based id, counted down to 0 by UpdateProc while m_isTimeA / m_isTimeB (the names are not the

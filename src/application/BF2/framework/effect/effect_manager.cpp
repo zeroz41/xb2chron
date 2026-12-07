@@ -30,9 +30,7 @@
 #include "grlib/CGLibTexture.h"
 #include "grlib/CGLibTextureBuffer.h"
 #include "classes/fw/RenderResource.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace fw {
 
@@ -193,11 +191,7 @@ void EffectManager::removePack(EffectPack* pack) {
 EffectPack* EffectManager::findPack(const char* name) {
     PackMap::iterator it = m_packMap->find(std::string(name));
     if (it != m_packMap->end()) {
-#ifdef XC2_SW2
         return it->second;
-#else
-        return it.__node_->__value_.__cc.second;
-#endif
     }
     return nullptr;
 }
@@ -686,11 +680,7 @@ bool EffectManager::updateComboBall(unsigned int handle, const mm::Vec3& pos, co
 void EffectManager::KizunaWork::term() {
     if (m_model != nullptr) {
         m_model->setDisp(false);
-#ifdef XC2_SW2
         m_model->setDeleteCall(ml::DrMan::s_nTriStockIdx);
-#else
-        m_model->setDeleteCall(ml::DrMan::s_nDblStockIdx);
-#endif
         m_model = nullptr;
     }
     for (int i = 0; i < 8; ++i) {
@@ -802,11 +792,7 @@ void* EffectManager::createGroup(int arg, int viewNum) {
 void EffectManager::destroyGroup(void* grp) {
     if (grp != nullptr && mm::mtl::PtrSingleton<Framework>::sys() != nullptr) {
         ml::DrMdoGrpObj* group = static_cast<ml::DrMdoGrpObj*>(grp);
-#ifdef XC2_SW2
         group->setDeleteCall(ml::DrMan::s_nTriStockIdx);
-#else
-        group->setDeleteCall(ml::DrMan::s_nDblStockIdx);
-#endif
     }
 }
 
@@ -825,11 +811,7 @@ void EffectManager::deleteMdl(void* mdl) {
     if (mdl != nullptr && mm::mtl::PtrSingleton<Framework>::sys() != nullptr) {
         ml::DrMdlObj* model = static_cast<ml::DrMdlObj*>(mdl);
         model->setDisp(false);
-#ifdef XC2_SW2
         model->setDeleteCall(ml::DrMan::s_nTriStockIdx);
-#else
-        model->setDeleteCall(ml::DrMan::s_nDblStockIdx);
-#endif
     }
 }
 

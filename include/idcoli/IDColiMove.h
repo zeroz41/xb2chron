@@ -59,7 +59,6 @@ public:
     // bit per hit, m_type 2 (a table); m_skipObj is the object moved (null for a move without one). The test*
     // functions hand it to the grand, character and grdChar tests. The name is inferred.
     IDColiResult m_coliResult;
-#ifdef XC2_SW2
     // Switch 2 keeps the counters after the vectors (its constructor fn_71008F29E0 sets the eight vectors from
     // 0x120 to Vec3::zero and zeroes 0x1A0..0x1AF; calcWallHitChkVec reads m_wallCount at 0x1A0, moveColi stores
     // m_halfLength at 0x1A8 and m_stepLength at 0x1AC); every field from m_shapeParms on sits 8 bytes lower
@@ -75,21 +74,6 @@ public:
     unsigned int pad_124;  // 0x1A4 (moveColi clears it)
     float m_halfLength;  // 0x1A8
     float m_stepLength;  // 0x1AC
-#else
-    int m_wallCount;  // 0x120, the entries of the caller's wrlResTempVec (calcColiShapeParms clears it; name inferred)
-    unsigned int pad_124;
-    unsigned char pad_128[8];
-    mm::Vec3 m_result;  // moveColi's: the move it allowed (the whole move for an object it skips)
-    mm::Vec3 m_move;  // 0x140, setupParms
-    mm::Vec3 m_pos;  // 0x150, the position being checked (moved by m_step per step)
-    mm::Vec3 m_startPos;  // 0x160
-    mm::Vec3 m_basePos;  // 0x170, IDColiPrimitive::s_CallBasePos's position
-    mm::Vec3 m_baseOffset;  // 0x180, IDColiPrimitive::s_CallBasePos's offset
-    mm::Vec3 m_step;  // 0x190, calcCheckParams
-    mm::Vec3 m_backDir;  // 0x1A0, -m_move flattened to y 0 and normalized (setupParms; valid when m_hasBackDir)
-    float m_halfLength;  // 0x1B0, half of m_move's length
-    float m_stepLength;  // 0x1B4, m_step's length
-#endif
     float m_shapeParms[2];  // 0x1B8, setShapeParms (the constructor's 1 and 2); s_CallBasePos's radius and height
     float m_slopeAngle;  // 0x1C0, degrees (the constructor's 45); setupParms keeps its cosine in m_slopeCos
     float m_floor;  // 0x1C4, setFloor
@@ -114,9 +98,6 @@ public:
     bool m_hasBackDir;  // 0x1F3, setupParms: m_backDir is valid (an accurate move with a horizontal part)
     bool pad_1f4;
     bool pad_1f5;
-#ifndef XC2_SW2
-    unsigned char pad_1f6[0xA];  // Switch 2's object is 0x1F0 bytes (integrate's frame), 0x1EE rounded up
-#endif
 };
 }  // namespace idcoli
 

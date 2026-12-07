@@ -37,15 +37,11 @@ Control* Factory::createControl(const Binding* pBinding, mm::mtl::IAllocator* pA
     if (pBinding == nullptr || pBinding->m_pAnimation == nullptr) {
         return nullptr;
     }
-#ifdef XC2_SW2
     // Switch 2: one allocation for the control and its track weights after it
     unsigned int count = pBinding->m_indexTable.size();
     void* buffer = pAllocator->allocate(sizeof(Control) + count * sizeof(float), 8);
     float* trackWeights = reinterpret_cast<float*>(static_cast<char*>(buffer) + sizeof(Control));
     Control* control = new (buffer) Control(pBinding, pAllocator, trackWeights, count);
-#else
-    Control* control = new (pAllocator->allocate(sizeof(Control), 8)) Control(pBinding, pAllocator);
-#endif
     control->addRef();
     return control;
 }

@@ -47,11 +47,7 @@ public:
     unsigned long getAttribute(unsigned int category) const;
     // whether an additive state of the name plays (inline: gf::GfComAsm::isActiveAdditiveState; the name is not the
     // original's)
-#ifdef XC2_SW2
     bool isActiveAdditiveState(const char* state) const { return m_additives.find(state) != m_additives.end(); }
-#else
-    bool isActiveAdditiveState(const char* state) const { return m_additives.find(state) != nullptr; }
-#endif
     // whether a state is being blended in (inline: gf::GfComAsm::isInterpolate; the name is not the original's)
     bool isInterpolate() const { return m_interpolate != nullptr; }
 
@@ -61,21 +57,17 @@ public:
     const InterpolateInfo* m_interpolate;  // doTrans's while m_pPrevState blends out, none when there is none
     float m_elapsed;  // doTrans resets it
     StateMap m_states;  // by name
-#ifdef XC2_SW2
     // Switch 2: the layer's states in setup's order as well (setup 0x71007A4620 reserves one per resource state,
     // fn_71007A4B20; the name is not the original's)
     mm::mtl::Vector<mm::mtl::IntrusivePtr<AsmState> > m_stateList;
-#endif
     AsmListener* m_pListener;
     AsmBlender* m_pBlender;
     mm::mtl::Vector<Variable>* m_pVariables;  // the blend trees read them
     mm::mtl::IAllocator* m_pAllocator;  // setup's: the states come from it
-#ifdef XC2_SW2
     // Switch 2: 0xA0 the block setup sizes for the layer's states and frees again (through m_pAllocator's slot 3),
     // 0xB0 an IAllocator over it (0x30, table 0x7100E4FB18: the constructor fn_71007A43C0 builds it with
     // fn_71007A6E90); the machine is 0xE0 (ASMControl's constructor 0x71007A3A40 keeps seven from 0x68, 0xE0 apart)
     unsigned char pad_a0[0x40];
-#endif
 };
 // a random number in [0, 1) from the state machines' own Mersenne Twister, seeded by the system tick
 float rand();

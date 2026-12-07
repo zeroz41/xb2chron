@@ -19,13 +19,6 @@
 
 namespace ptlib {
 
-#ifndef XC2_SW2
-// efAstMsg's, efMsg's and efWng's text (the name is not the original's: the symbols leave it unnamed)
-static char s_message[0x1000];
-// the line efAstMsg prints around its text (the name is not the original's)
-static const char s_separator[] = "_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_";
-#endif
-
 // the speed update_model_spd hands the models (Proposed name, not the original's: the symbols leave it unnamed
 // (lbl_71015E9E30))
 static float s_mdlSpd;
@@ -123,21 +116,6 @@ void ParticleManager::init(const DrDrawWorkInfoEF* pDrInfo) {
     }
 }
 
-#ifndef XC2_SW2
-void efAstMsg(const char* expression, const char* format, ...) {
-    if (expression == nullptr) {
-        va_list arguments;
-        va_start(arguments, format);
-        vsnprintf(s_message, sizeof(s_message), format, arguments);
-        va_end(arguments);
-        ParticleManager::s_pOutputDebugStringFunc(s_separator);
-        ParticleManager::s_pOutputDebugStringFunc(s_message);
-        ParticleManager::s_pOutputDebugStringFunc(s_separator);
-        asm volatile(".inst 0xe7ffdefe");  // stops here: an undefined instruction
-    }
-}
-#endif
-
 FxParam* ParticleManager::getFxParam() {
     return &m_fxParam;
 }
@@ -232,16 +210,6 @@ unsigned char* ParticleManager::parseEfb(unsigned char* pData, const char*, unsi
 CamParam* ParticleManager::getCamParam() {
     return &m_camParam;
 }
-
-#ifndef XC2_SW2
-void efMsg(const char* format, ...) {
-    va_list arguments;
-    va_start(arguments, format);
-    vsnprintf(s_message, sizeof(s_message), format, arguments);
-    va_end(arguments);
-    ParticleManager::s_pOutputDebugStringFunc(s_message);
-}
-#endif
 
 void ParticleManager::emitter_set_free_all(bool flag) {
     emitter::EmitterManager::get()->emitter_set_free_all_sub(flag);
@@ -553,15 +521,6 @@ int HashManager::searchDead(unsigned int handle) {
 }
 
 // back in particle_system.cpp
-#ifndef XC2_SW2
-void efWng(const char* format, ...) {
-    va_list arguments;
-    va_start(arguments, format);
-    vsnprintf(s_message, sizeof(s_message), format, arguments);
-    va_end(arguments);
-    ParticleManager::s_pOutputWarnStringFunc(s_message);
-}
-#endif
 
 }  // namespace ptlib
 

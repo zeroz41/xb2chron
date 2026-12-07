@@ -10,11 +10,7 @@ namespace gf {
 // CharaEffectPlayer::RimBloomMessage, 0x1000056, started). Switch 2's id is 0x1000059 (stopRimBloom, 0x71000D8070).
 class MsgUnk_1000057 : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000059, CATEGORY = 0x100;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000057, CATEGORY = 0x80;
-#endif
     MsgUnk_1000057() : fw::Message(ID, CATEGORY) {}
 };
 

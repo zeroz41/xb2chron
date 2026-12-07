@@ -11,11 +11,7 @@ namespace gf {
 class MsgPcGetLookPoint : public ::fw::Message {
 public:
     static const unsigned int ID = 0x1000008;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     MsgPcGetLookPoint() : fw::Message(ID, CATEGORY), m_point(mm::Vec3::zero), m_found(false) {}
 
     mm::Vec3 m_point;  // the answer

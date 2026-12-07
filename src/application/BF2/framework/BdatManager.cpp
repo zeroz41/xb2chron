@@ -178,19 +178,11 @@ bool BdatManager::isEnableBdat(int slot) {
 
 unsigned char* BdatManager::getFp(const char* name) {
     Impl* impl = get()->m_impl;
-#ifdef XC2_SW2
     mm::mtl::Map<unsigned int, Impl::SheetFpInfo>::iterator it = impl->m_sheets.find(mm::mtl::hashStrCrc(name));
     if (it == impl->m_sheets.end()) {
         return nullptr;
     }
     return it->second.m_fp;
-#else
-    mm::mtl::Map<unsigned int, Impl::SheetFpInfo>::node* n = impl->m_sheets.find(mm::mtl::hashStrCrc(name));
-    if (n == nullptr) {
-        return nullptr;
-    }
-    return n->value.second.m_fp;
-#endif
 }
 
 BdatManager::~BdatManager() {}
@@ -200,9 +192,3 @@ const char* BdatManager::getName() const {
 }
 
 }  // namespace fw
-
-#ifndef XC2_SW2
-// the sheet map's tree operations (their callers are not written yet)
-template void mm::mtl::Map<unsigned int, fw::BdatManager::Impl::SheetFpInfo>::tree_type::erase(mm::mtl::Map<unsigned int, fw::BdatManager::Impl::SheetFpInfo>::node*);
-template mm::mtl::Map<unsigned int, fw::BdatManager::Impl::SheetFpInfo>::node* mm::mtl::Map<unsigned int, fw::BdatManager::Impl::SheetFpInfo>::tree_type::insert(const mm::mtl::Map<unsigned int, fw::BdatManager::Impl::SheetFpInfo>::tree_type::value_type&);
-#endif

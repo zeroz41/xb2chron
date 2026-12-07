@@ -3578,11 +3578,9 @@ void SCOM_PARTY_ADD::addBlade(unsigned int blade, unsigned int driver, int param
     create();
 }
 
-#ifdef XC2_SW2
 // Switch 2 keeps no copy of create: its callers build the request in place (removeBlade(unsigned int, bool, bool)
 // at 0x710064BA40), where 3.0.1 Switch 1 calls it (0x710056173C)
 inline
-#endif
 unsigned long SCOM_PARTY_ADD::create() {
     if (sys() != nullptr) {
         return -1;

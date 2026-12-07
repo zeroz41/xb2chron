@@ -12,11 +12,7 @@ public:
 
     // the slots of DrMan::s_nDblStockIdx: the Switch 2 build keeps three (setPreParams sets bit 3 + idx and writes
     // 0x10 + 4 * idx, setInitParams fills seven floats, getParams reads 0x1C)
-#ifdef XC2_SW2
     enum { STOCK_NUM = 3 };
-#else
-    enum { STOCK_NUM = 2 };
-#endif
     enum { FLAG_PRE = 1 << STOCK_NUM };  // shifted by the slot; the value's bit is 1 << slot
 
     // Field names are not the original's. setParams/setPreParams write the slot of DrMan::s_nDblStockIdx and set

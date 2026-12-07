@@ -14,7 +14,6 @@ namespace gf {
 enum GfCreateType : int {
     GF_CREATE_TYPE_0 = 0,
     GF_CREATE_TYPE_PARTY = 1,
-#ifdef XC2_SW2
     // Switch 2 only: fn_71006328B0, the setup after setupForParty, stores it; isFollowObjNotReady and fn_71005260B8
     // test it with GF_CREATE_TYPE_PARTY
     GF_CREATE_TYPE_SW2_2 = 2,
@@ -36,40 +35,18 @@ enum GfCreateType : int {
     GF_CREATE_TYPE_EVENT_MODEL = 15,
     GF_CREATE_TYPE_12 = 16,
     GF_CREATE_TYPE_13 = 17,
-#else
-    GF_CREATE_TYPE_EVENT = 2,
-    GF_CREATE_TYPE_EVENT_CS = 3,
-    GF_CREATE_TYPE_4 = 4,
-    GF_CREATE_TYPE_ENEMY_BLADE = 5,
-    GF_CREATE_TYPE_UI = 6,
-    GF_CREATE_TYPE_CHAIN_ATTACK = 7,
-    GF_CREATE_TYPE_TRINITY = 8,
-    GF_CREATE_TYPE_SALVAGE = 9,
-    GF_CREATE_TYPE_10 = 10,
-    GF_CREATE_TYPE_EVENT_MODEL = 11,
-    GF_CREATE_TYPE_12 = 12,
-    GF_CREATE_TYPE_13 = 13,
-#endif
 };
 
 // a party member's create types (the name is not the original's; Switch 2 adds GF_CREATE_TYPE_SW2_2:
 // isFollowObjNotReady tests 1..2, fn_71005260B8 the bits 0x806)
 inline bool isPartyCreateType(int type) {
-#ifdef XC2_SW2
     return type == GF_CREATE_TYPE_PARTY || type == GF_CREATE_TYPE_SW2_2;
-#else
-    return type == GF_CREATE_TYPE_PARTY;
-#endif
 }
 
 // an enemy blade's create types (the name is not the original's; Switch 2 adds GF_CREATE_TYPE_SW2_8: isEnemyBlade,
 // GfObjAcc::getBladeId and the asset setups test (type & ~1) == 8)
 inline bool isEnemyBladeCreateType(int type) {
-#ifdef XC2_SW2
     return type == GF_CREATE_TYPE_SW2_8 || type == GF_CREATE_TYPE_ENEMY_BLADE;
-#else
-    return type == GF_CREATE_TYPE_ENEMY_BLADE;
-#endif
 }
 }  // namespace gf
 

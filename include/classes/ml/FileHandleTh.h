@@ -118,17 +118,11 @@ public:
     unsigned long pad_1e0;  // cleared by DevFileTh::Impl::rfClose
 
     int m_state;  // 0x1E8 (DevFileReaderTh::asyncUpdate: 2 read, 4 failed or canceled)
-#ifdef XC2_SW2
     // Switch 2 has 4 bytes more here (FileHandleTh::setup zeroes 0x1E0-0x1F7, Switch 1's 0x1E0-0x1F3): the fields
     // from pad_1f4 on are 4 bytes later, the 0x210 bytes stay
     unsigned char pad_1ec[0xC];
-#else
-    unsigned char pad_1ec[0x8];
-#endif
     bool pad_1f4;  // cleared by DevFileTh::Impl::rfClose
-#ifdef XC2_SW2
     bool pad_1f9_sw2;  // Switch 2 only, at 0x1F9 (setup clears it after pad_1f4)
-#endif
     bool pad_1f5;  // stored atomically by DevFileTh::Impl::writeFile when pad_14 or m_size is positive
     unsigned char pad_1f6[0x3];
     bool pad_1f9;  // stored atomically by DevFileTh::Impl::writeFile when its last argument is negative
@@ -141,11 +135,7 @@ public:
     bool m_done;      // 0x1FF (stored atomically when a medium read the file)
     bool pad_200;  // stored atomically (DevFileNxTh::rfRead clears it with the three before it)
     // 0x210 bytes: FixedObjectAllocator<FileHandleTh, 640>::deallocate divides a slot's offset by 0x210
-#ifdef XC2_SW2
     unsigned char pad_201[0xA];
-#else
-    unsigned char pad_201[0xF];
-#endif
 };
 }  // namespace ml
 

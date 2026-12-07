@@ -24,15 +24,10 @@ struct _wkSeamReadCall;
 // (begin stores the pack data at 0x630). Field and type names are not the original's.
 class DrResMdoSeamParmRead {
 public:
-#ifdef XC2_SW2
     // the Switch 2 build keeps more (setStock* compare the counts with 23 and 9; seachMpfPoliPos's polygon stock
     // runs from 0xF00 to the counts at 0x1080): the class is 0x10E8 bytes, the fields from the counts on are 0xAB0 on
     enum { STOCK_BASE_MAP_MAX = 24, STOCK_INST_MAP_MAX = 24, STOCK_LOW_MDL_MAX = 24, STOCK_MPF_MDL_MAX = 10,
            STOCK_LIGHT_MAX = 10, STOCK_MPF_POLI_MAX = 24, POS_MAX = 3 };
-#else
-    enum { STOCK_BASE_MAP_MAX = 8, STOCK_INST_MAP_MAX = 8, STOCK_LOW_MDL_MAX = 8, STOCK_MPF_MDL_MAX = 4,
-           STOCK_LIGHT_MAX = 4, STOCK_MPF_POLI_MAX = 8, POS_MAX = 3 };
-#endif
     enum { FLAG_POS = 1 << 0 };
     enum { STOCK_TYPE_INST = 2 };
     struct StockInst {
@@ -83,11 +78,7 @@ public:
     unsigned short m_stockLowMdl[STOCK_LOW_MDL_MAX];     // 0x100
     unsigned short m_stockMpfMdl[STOCK_MPF_MDL_MAX];     // 0x110
     unsigned short m_stockLight[STOCK_LIGHT_MAX];        // 0x118
-#ifdef XC2_SW2
     unsigned char pad_278[0xC88];                        // Switch 2: from 0x278 (m_stockInstMap at 0xA0)
-#else
-    unsigned char pad_120[0x430];
-#endif
     StockMpfPoli m_stockMpfPoli[STOCK_MPF_POLI_MAX];     // 0x550 (Switch 2: 0xF00)
     unsigned short m_stockBaseMapCnt;                    // 0x5D0
     unsigned short m_stockInstMapCnt;                    // 0x5D2

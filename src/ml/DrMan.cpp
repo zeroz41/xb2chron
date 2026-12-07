@@ -1057,13 +1057,8 @@ void DrMdlObj::setAlpha(float alpha) {
     if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
         m_singleAlpha = alpha;
     } else {
-#ifdef XC2_SW2
         m_ctlFlags2 |= CTL2_ALPHA_SLOT << DrMan::s_nTriStockIdx;
         m_alpha[DrMan::s_nTriStockIdx] = alpha;
-#else
-        m_ctlFlags2 |= CTL2_ALPHA_SLOT << DrMan::s_nDblStockIdx;
-        m_alpha[DrMan::s_nDblStockIdx] = alpha;
-#endif
     }
 }
 
@@ -1071,11 +1066,7 @@ float DrMdlObj::getAlpha() const {
     if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
         return m_singleAlpha;
     }
-#ifdef XC2_SW2
     return m_alpha[DrMan::s_nTriStockIdx];
-#else
-    return m_alpha[DrMan::s_nDblStockIdx];
-#endif
 }
 
 void DrMdlObj::setWriteStencil(bool enable) {
@@ -1090,11 +1081,7 @@ void DrMdlObj::setWriteStencil(bool enable) {
         }
         m_ctlFlags &= ~0x10;
     }
-#ifdef XC2_SW2
     m_dispFlags &= ~0x1C0;  // SW2: three bits after setDeleteCall's three 8 << index bits
-#else
-    m_dispFlags &= ~0x60;
-#endif
 }
 
 MdoRimBloomWrk* DrMdlObj::getRimBloomWrk(unsigned int bank) {

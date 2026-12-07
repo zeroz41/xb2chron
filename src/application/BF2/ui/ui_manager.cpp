@@ -33,11 +33,7 @@ namespace ui {
 
 #line 50
 UIManager::UIManager(const UIPadRead* padRead, mtl::ALLOC_HANDLE handle)
-#ifdef XC2_SW2
     : m_groups(), m_layers(), m_mode(1), m_padRead(padRead), m_updateCallback(nullptr), m_resource(nullptr) {
-#else
-    : m_groups(), m_layers(), m_mode(1), m_padRead(padRead), m_updateCallback(nullptr) {
-#endif
     UIUtil::initLayerLib();
     UIUtil::setupAllocator(handle);
 #line 54
@@ -118,13 +114,11 @@ void UIManager::resetData() {
 }
 
 UIManager::~UIManager() {
-#ifdef XC2_SW2
     // Switch 2 releases its resource before cleaning the groups
     if (m_resource != nullptr) {
         m_resource->release();
         m_resource = nullptr;
     }
-#endif
     for (int i = 0; i < 8; ++i) {
         m_groups[i].clean();
     }
@@ -200,7 +194,6 @@ void UIManager::terminate() {
     }
 }
 
-#ifdef XC2_SW2
 // Switch 2 hands the base layers straight to createLayerEx and combines an expansion's check with its result
 bool UIManager::createLayer(unsigned int id) {
     if (id < 100) {
@@ -213,20 +206,6 @@ bool UIManager::createLayer(unsigned int id) {
     }
     return enabled && created;
 }
-#else
-bool UIManager::createLayer(unsigned int id) {
-    unsigned char* bdat;
-    if (id < 100) {
-        bdat = UIUtil::getLayerBdat(0);
-    } else {
-        if (!UIUtil::isEnableExpType(id / 100)) {
-            return false;
-        }
-        bdat = UIUtil::getLayerBdat(id / 100);
-    }
-    return createLayerEx(bdat, id, false);
-}
-#endif
 
 unsigned int UIManager::searchObject(const char* name, unsigned short group) {
     if (name != nullptr && group < 8 && *name != '\0') {
@@ -326,11 +305,7 @@ void UIManager::requestObjectEvent(unsigned int handle, const EventData& event, 
     if (UIUtil::isValid(handle)) {
         UIEventManager::EventInfo info;
         info.m_handle = handle;
-#ifdef XC2_SW2
         info.m_data = event;  // Switch 2 copies the event front to back
-#else
-        info.m_data.copyFrom(event);
-#endif
         info.m_delay = delay;
         UIEventManager::get()->pushObjectEvent(info);
     }
@@ -340,11 +315,7 @@ void UIManager::requestGameEvent(unsigned int handle, const EventData& event) {
     if (UIUtil::isValid(handle)) {
         UIEventManager::EventInfo info;
         info.m_handle = handle;
-#ifdef XC2_SW2
         info.m_data = event;  // Switch 2 copies the event front to back
-#else
-        info.m_data.copyFrom(event);
-#endif
         UIEventManager::get()->pushGameEvent(info);
     }
 }

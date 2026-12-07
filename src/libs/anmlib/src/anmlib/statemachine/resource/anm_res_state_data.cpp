@@ -37,6 +37,3 @@ void ResStateData::cleanup() {
 
 // the clip and annotation vectors' growth (their users are not written yet)
 template void mm::mtl::Vector<anm::ResClipData>::resize(size_t);
-#ifndef XC2_SW2  // the Switch 1 Vector's own member (the Switch 2 Vector is libc++ 19's std::vector)
-template void mm::mtl::Vector<anm::AsmKeyframeAnnotation>::assign(const mm::mtl::Vector<anm::AsmKeyframeAnnotation>&);
-#endif

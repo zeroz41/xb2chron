@@ -40,9 +40,7 @@ public:
     virtual unsigned int fontGetWidthSys(char const*, ml::FONT_STYLE, float);  // slot 32
     virtual unsigned int fontGetHeightSys(ml::FONT_STYLE, float);  // slot 33
     virtual float getCostSys() const;  // slot 34
-#ifdef XC2_SW2
     virtual float fn_7100B8ED10();
-#endif
 
     // the render thread's callbacks (their returns: nonzero when done)
     static unsigned int thInitialize(void*, void*);

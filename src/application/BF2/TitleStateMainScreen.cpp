@@ -73,9 +73,7 @@
 #include "classes/gf/SCOM_DESTROY_PARTY_OBJ.h"
 #include "classes/gf/SCOM_OBJ_WARP_POS.h"
 #include "fw/Transform.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 // the title states with their own tables (MainScreen, PlayGame, PlayEvent) and the other states' updates
 namespace tl {

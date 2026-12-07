@@ -40,9 +40,7 @@
 #include "gf/GfQuestReward.h"
 #include "gf/GfQuestUtil.h"
 #include "classes/gf/SCOM_FIELD_VOICE.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gmo_dr_kizuna_ring {
 float rateTbl[2] = {1.0f, 0.5f};
@@ -620,19 +618,11 @@ bool GfMenuObjDrKizunaRing::seqEndAnime(GF_MENU_SEQ_DELTA) {
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjDrKizunaRing>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjDrKizunaRing, 8>>(const mm::mtl::Delegate<bool()>*);
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjDrKizunaRing>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

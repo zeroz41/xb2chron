@@ -140,15 +140,11 @@ public:
     // the names are not the original's
     float m_scale;  // 0xE8: DrMdlObj::getInitialVertexAABBMax/Min scale by it on request (the name is not the original's)
     unsigned int pad_EC;
-#ifdef XC2_SW2
     // SW2 adds a byte and an int here (DrMdoCtl's constructor zeroes 0x504 and 0x508): DrMdlObj::isGpuRender
     // reads 0x50C and m_renderPass is at 0x510
     unsigned char pad_504;
     unsigned int pad_508;
     bool m_gpuRender;  // 0x50C, isGpuRender
-#else
-    bool m_gpuRender;  // 0xF0, isGpuRender
-#endif
     unsigned char pad_F1[0x1];
     // 0xF2: the technique index partsDefRender looks up in the material's technique list; every call*Render pass
     // sets it (7 gbuffer, 4 light pre-pass, 8 refraction, 1 alpha, 0 opaque) (the name is not the original's)
@@ -168,9 +164,6 @@ public:
         CTL2_ALPHA_SLOTS = CTL2_ALPHA_SLOT * ((1 << DBL_BUF_NUM) - 1),
         CTL2_SINGLE_ALPHA = CTL2_ALPHA_SLOT << DBL_BUF_NUM,
     };
-#ifndef XC2_SW2
-    unsigned char pad_104[0xC];  // SW2 has none: its m_ctlFlags2 ends at 0x520, where m_aabbMax starts
-#endif
     mm::Vec3 m_aabbMax;  // 0x110, (0.5, 0.5, 0.5) from the constructor
     mm::Vec3 m_aabbMin;  // 0x120, (-0.5, -0.5, -0.5) from the constructor
     mm::Vec3 m_center;  // 0x130

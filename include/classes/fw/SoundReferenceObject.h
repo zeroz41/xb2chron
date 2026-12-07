@@ -1,9 +1,7 @@
 #ifndef CLASSES_FW_SOUNDREFERENCEOBJECT_H
 #define CLASSES_FW_SOUNDREFERENCEOBJECT_H
 
-#ifdef XC2_SW2
 #include <atomic>
-#endif
 
 namespace fw {
 // table none (its derived classes'): a sound object that counts its references (sound_ssd_drv.cpp's release
@@ -20,11 +18,7 @@ public:
     }
     int release();
 
-#ifdef XC2_SW2
     std::atomic<int> m_RefCount;  // Switch 2 counts atomically (ldaddal)
-#else
-    int m_RefCount;
-#endif
 };
 }  // namespace fw
 

@@ -250,12 +250,10 @@ public:
     // what the constructor is handed: its allocator and the scene (the destructor releases the draw callback from the
     // scene's ScnRenderDrSys; the names are not the original's)
     mm::mtl::IAllocator* m_allocator;
-#ifdef XC2_SW2
     // SW2 has two more words here: its constructor (0x710016AF40) zeroes 0x40 and 0x48 and stores the scene at 0x50,
     // m_casterGroups follows at 0x58 (changeLayerCaster) (the names are not the original's)
     unsigned long pad_40;
     unsigned long pad_48;
-#endif
     ml::Scn* m_scn;
     mm::mtl::FixedArray<CasterGroup, 32> m_casterGroups;  // by layer (changeLayerCaster moves a send between them)
     // packs and data by name, each in an allocator-backed std::unordered_map (the names are not the original's)
@@ -267,13 +265,9 @@ public:
         DataMap;
     PackMap* m_packMap;
     DataMap* m_dataMap;
-#ifdef XC2_SW2
     // SW2's constructor stores 1.0f twice at 0x368 (SW1 once at 0x358) and clears the bytes that follow at 0x370 and
     // 0x770 (SW1 0x35C and 0x75C), so m_leaderMtx moves to 0x780 and everything after it 0x20 later (setIra 0x2FF8)
     unsigned char pad_368[0x40C];
-#else
-    unsigned char pad_358[0x408];
-#endif
     // gf::EffectCaster::postUpdate copies the party leader's caster matrix in (the name is not the original's)
     mm::Mat44 m_leaderMtx;
     // a resource commonLoaded requests (RenderResource::request) and a counted object pushed as null with it; the

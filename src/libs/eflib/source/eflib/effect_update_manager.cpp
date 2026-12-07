@@ -544,12 +544,8 @@ void SystemManager::updateKizunaPos(int index, KizunaWork& work) {
     if (manager == nullptr) {
         return;
     }
-#ifdef XC2_SW2
     // SW2 writes the threadval's calculation copy
     ptlib::emitter::EmitterManager::KizunaWork& dst = *(manager->m_kizunaWorks.m_cpu->m_data + index);
-#else
-    ptlib::emitter::EmitterManager::KizunaWork& dst = *(manager->m_kizunaWorks[manager->m_flip].m_data + index);
-#endif
     for (int i = 0; i < 20; i++) {
         dst.m_points.m_data[i] = work.m_points[i];
     }

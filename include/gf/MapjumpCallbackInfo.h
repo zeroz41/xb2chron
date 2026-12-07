@@ -16,16 +16,12 @@ public:
     // whether the jump loads save data (GfGameEnv::gevMapjump keeps it for isMapjumpWithSaveData; the name is not
     // the original's)
     bool m_withSaveData;
-#ifdef XC2_SW2
     // Switch 2 only: when it is 1, GfMenuManager::gevMapjump (GEV 2) disposes the locator atlas without keeping its
     // setup to create again at GEV 6, and GfFieldGimmick::gevMapjump (GEV 1) sets a second flag beside the one
     // m_withSaveData sets. A byte both compare with 1 (ldrb; cmp #1: a bool test compiles to tbnz there). The name is
     // not the original's
     unsigned char m_skipAtlasRestore;
     unsigned char pad_E[0x2];
-#else
-    unsigned char pad_D[0x3];
-#endif
     // the kind of jump (GfFieldBgm::gevMapjump sets and clears its dead-sequence flag for kind 2; the name is not
     // the original's)
     int m_jumpKind;

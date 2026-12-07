@@ -111,12 +111,10 @@ public:
     void clearMemObj(DrResMdoSeamMemObj* obj, DrResChankList<DrResMdoSeamMemObj>& list);
 
     DrResChankList<DrResMdoSeamMemObj> m_memList;    // 0x00
-#ifdef XC2_SW2
     // SW2 has 0x20 more bytes here (releaseMem and the destructor at 0x710087D880 read m_objNum at 0x50 and m_objs at
     // 0x58, createFreeObj takes m_spareList at 0x30): a tree container by its use (both reset 0x10 to point at 0x18,
     // clear 0x18 and 0x28 and pass 0x10 to fn_71008986C0, which destroys its nodes). Type and name unknown.
     unsigned char pad_10[0x20];
-#endif
     DrResChankList<DrResMdoSeamMemObj> m_spareList;  // 0x10
     int m_memSize;                                   // 0x20: setupMem's size
     int pad_24;                                      // 0x24: zeroed by the constructor, setupMem's 4th argument

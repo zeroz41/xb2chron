@@ -19,9 +19,7 @@
 #include "mm/Pnt.h"
 #include "gf/GfMenuSequence.h"
 #include "mm/mtl/Delegate.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -445,15 +443,9 @@ bool GfMenuObjSalvage::seqRecordEnd(GF_MENU_SEQ_DELTA) {
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool gf::GfMenuSequence<gf::GfMenuObjSalvage, 12>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjSalvage, 12>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool gf::GfMenuSequence<gf::GfMenuObjSalvage, 12>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjSalvage, 12>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

@@ -22,9 +22,7 @@
 #include "gf/GfMenuTypes.h"
 #include "mm/mtl/Delegate.h"
 #include "gf/GfGameUtil.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -278,11 +276,7 @@ void GfMenuObjPartyForm3::BGListener::reciveEvent(const ui::EventData& event, un
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjPartyForm3>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjPartyForm3>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 // instantiated for gf::GfMenuObjPartyForm3::DriverSelectListener::reciveEvent (not written yet)
 template void ui::UIListInfo<gf::MenuDriverInfo>::swapContents(unsigned int, unsigned int);

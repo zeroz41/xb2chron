@@ -17,11 +17,9 @@ public:
         m_handle = handle;
         m_req = -1;
     }
-#ifdef XC2_SW2
     // Switch 2's create news one with no arguments (0x71003833F0 calls _ZN2gf18GfPlayComWaitEventC1Ev, which only
     // makes the base and counts s_activate up) and then sets the fields
     GfPlayComWaitEvent();
-#endif
     static GfPlayComWaitEvent* create(float time, GF_OBJ_HANDLE* handle);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComWaitEvent();  // slot 1

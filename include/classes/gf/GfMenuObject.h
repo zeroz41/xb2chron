@@ -15,26 +15,16 @@ namespace ui { class IUIInputSelectionChecker; }
 // The ids menus attach UI objects under: Switch 2 has 22 more, 0x87-0x9C, so Switch 1's 0x87-0x90 are its 0x9D-0xA6
 // (both originals' calls to getAttachedObject and attachExternalCall pass those ids the same number of times). The
 // source writes Switch 2's id; GF_MENU_ID gives Switch 1's for it, GF_MENU_ID_LAST is the last id
-#ifdef XC2_SW2
 #define GF_MENU_ID(id) (id)
 #define GF_MENU_ID_LAST 0xA6
-#else
-#define GF_MENU_ID(id) ((id) >= 0x9D ? (id) - 0x16 : (id))
-#define GF_MENU_ID_LAST 0x90
-#endif
 
 // Switch 2's menu objects run on time: GfMenuManager::postUpdate (fn_71003D1840) calls each object's update (slot 4)
 // with its own fw::UpdateInfo (x1, from GfManager::postUpdate), which the overrides hand on to their sequences and to
 // the base's update; Switch 1's update takes nothing. Every override has that signature, so the source writes Switch 2's
 // parameter through GF_MENU_UPDATE_INFO and passes it on with GF_MENU_UPDATE_ARG (both empty on Switch 1; the #else
 // goes with Switch 1)
-#ifdef XC2_SW2
 #define GF_MENU_UPDATE_INFO const fw::UpdateInfo& info
 #define GF_MENU_UPDATE_ARG info
-#else
-#define GF_MENU_UPDATE_INFO
-#define GF_MENU_UPDATE_ARG
-#endif
 
 namespace gf {
 // table 0x7100B5EE40

@@ -239,13 +239,11 @@ grlib::CGLibDecShader* ShaderManager::getShaderByIndex(EffShdType type) {
     return &m_shdList.get(type);
 }
 
-#ifdef XC2_SW2
 ShaderManager::ShaderManager() : m_pFile(nullptr) {}
 
 ShaderManager::~ShaderManager() {
     m_shdList.release();
 }
-#endif
 
 void BackBuffer::createAll(StaticAllocObj* pAlloc, float width, float height, float, float, unsigned int offset) {
     m_pHalfDepth = static_cast<grlib::CGLibRenderTarget*>(pAlloc->sysAlloc(sizeof(grlib::CGLibRenderTarget), 16, nullptr, 0));
@@ -261,7 +259,6 @@ void BackBuffer::createAll(StaticAllocObj* pAlloc, float width, float height, fl
     resizeHalf(width, height, offset);
 }
 
-#ifdef XC2_SW2
 RenderGrObj::RenderGrObj() : pad_40(nullptr), pad_48(0), pad_50(0), pad_60(mm::Vec3::zero), pad_70(nullptr) {
     m_backBuffer.reset();
     m_reserved = 0;
@@ -271,7 +268,6 @@ RenderGrObj::RenderGrObj() : pad_40(nullptr), pad_48(0), pad_50(0), pad_60(mm::V
         m_screenParam[i] = 0.0f;
     }
 }
-#endif
 
 RenderGrObj::~RenderGrObj() {
     term();
@@ -356,9 +352,7 @@ void RenderGrObj::myGX2SetBlendControl(int mode) {
 void RenderGrObj::draw_capture() {
     if (m_pDrInfo->m_pCapture != nullptr && screen::ScreenRenderManager::isValid()) {
         screen::ScreenRenderManager* pScreen = screen::ScreenRenderManager::getPtr();
-#ifdef XC2_SW2
         grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
-#endif
         grlib::CGLibDepthCtl::setDepthControl(0, 0, static_cast<GrlCompare>(7));
         grlib::CGLibColorCtl::setBlendOffControl(static_cast<GrlLogicType>(3));
         m_pDrInfo->m_pCapture->setRenderTarget();

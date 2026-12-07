@@ -64,11 +64,7 @@ public:
     // names are not the original's). Switch 2 keeps three buffers: setActive and updateInit use 0x10000 and 0x80000
     enum {
         FLAG_ACTIVATE = 0x10000,
-#ifdef XC2_SW2
         FLAG_DEACTIVATE = FLAG_ACTIVATE << 3,
-#else
-        FLAG_DEACTIVATE = FLAG_ACTIVATE << 2,
-#endif
     };
 
     grlib::CGLibVtxVertex* m_vertex;           // 0x0: the vertex's EtcBlock::vertex

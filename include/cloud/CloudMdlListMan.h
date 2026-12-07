@@ -39,9 +39,6 @@ public:
 
 inline CloudMdlParts* CloudMdlListMan::createParts() {
     CloudMdlParts* parts = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudMdlParts();
-#ifndef XC2_SW2
-    parts->m_uniform.createUniform(CloudUniformType(10), 0);  // SW2's constructor does it
-#endif
     pushBack(parts);
     return parts;
 }

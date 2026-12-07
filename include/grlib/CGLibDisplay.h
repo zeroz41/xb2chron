@@ -11,24 +11,8 @@ namespace grlib {
 // the size is not known). CGLibSystemContext holds it at 0x1110 (CGLibManager::begin calls updateSignaled there).
 class CGLibDisplay {
 public:
-#ifdef XC2_SW2
     // SW2 builds it out of line (0x71008ED610; CGLibSystemContext's constructor calls it)
     CGLibDisplay();
-#else
-    // inline: CGLibSystemContext's constructor builds it in place
-    CGLibDisplay() {
-        m_init = false;
-        m_windowInit = false;
-        m_textureNum = 0;
-        m_storageAlign[1] = 0;
-        m_storageAlign[0] = 0;
-        m_storageSize[1] = 0;
-        m_storageSize[0] = 0;
-        m_index = 1;
-        m_needWait = true;
-        m_signaled = true;
-    }
-#endif
     ~CGLibDisplay();
     // finalizes the syncs, the textures and the window while set up (the destructor and
     // CGLibSystemContext::cleanup inline it; the name is not the original's)
@@ -52,11 +36,9 @@ public:
     // SW2 (0x1420 bytes; constructor 0x71008ED610, destructor 0x71008ED680, swapChain 0x71008ED940): two pointers
     // cleared as made come first, the render and depth targets are larger, a pointer the destructor frees and a word
     // come before the syncs (at 0x10A0), the window builder is 0x80 bytes and 0x100 bytes follow the window
-#ifdef XC2_SW2
     // two pointers the constructor clears; nothing else seen uses them (the names are not the original's)
     void* m_pUnk0;
     void* m_pUnk8;
-#endif
     CGLibRenderTarget m_renderTargets[2];  // 0x0: m_index picks the current one
     CGLibDepthTarget m_depthTarget;        // 0x790 (its m_pDepthBuffer at 0x8B0)
     CGLibMemPool m_pool;                   // 0xF90
@@ -73,21 +55,17 @@ public:
     bool m_windowInit;  // 0xFCA: the destructor clears it after finalizing the window (the name is not the original's)
     bool m_needWait;  // 0xFCB
     unsigned char pad_FCC[0x4];
-#ifdef XC2_SW2
     // SW2: setup (0x71008E9B10) allocates the window textures' memory from CGLibMemHandle::s_hPxlHandle (both colour
     // textures and the depth texture, aligned) and clears it; the destructor frees it (the names are not the
     // original's)
     void* m_pTextureMem;           // 0x1090
     unsigned int m_textureMemSize;  // 0x1098
     unsigned char pad_109C[0x4];
-#endif
     NVNsync m_sync;  // 0xFD0
     NVNsync m_sync2;  // 0x1010: the destructor finalizes it after m_sync (the name is not the original's)
     NVNwindowBuilder m_windowBuilder;  // 0x1050: resize sets the render targets' textures on it (the name is not the original's)
     NVNwindow m_window;  // 0x1090: the destructor finalizes it (0x1210 bytes in all: CGLibUtilObj follows it)
-#ifdef XC2_SW2
     unsigned char pad_1320[0x100];
-#endif
 };
 }  // namespace grlib
 

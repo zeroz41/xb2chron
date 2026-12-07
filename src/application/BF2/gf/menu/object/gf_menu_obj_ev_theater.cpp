@@ -33,9 +33,7 @@
 #include "gf/GfGameUtilSaveData.h"
 #include "classes/ui/UIInputManager.h"
 #include "ui/UIUtil.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 

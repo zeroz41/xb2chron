@@ -10,12 +10,8 @@ namespace gf {
 // table 0x7100B57DF8; GfSequentialPlay::addCollect makes it
 class GfPlayComCollect : public GfPlayCom, public mm::mtl::PtrSingleton<GfPlayComCollect> {
 public:
-#ifdef XC2_SW2
     // out of line on Switch 2 (0x7100385D20, called by create at 0x7100385E90); it makes the player pause
     explicit GfPlayComCollect(GF_OBJ_HANDLE* handle);
-#else
-    explicit GfPlayComCollect(GF_OBJ_HANDLE* handle) : GfPlayCom(26, false), m_handle(handle) {}
-#endif
     static GfPlayComCollect* create(GF_OBJ_HANDLE* handle);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3

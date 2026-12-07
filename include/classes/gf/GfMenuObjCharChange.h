@@ -91,11 +91,9 @@ public:
     bool pad_1BF;
     bool pad_1C0;
     GfMenuArtsList* m_artsList;  // 0x1C8: made by the constructor (two rows, one column), released by the destructor
-#ifdef XC2_SW2
     // Switch 2's object is 0x1D0 (D0 deletes that much) while m_artsList is at 0x1C0 (the constructor's stores):
     // nothing in the unit reads these 8 bytes
     unsigned char pad_1C8[8];
-#endif
 };
 // The four listeners initialize makes (2.0.0's symbols name their tables 0x7100B60E80, 0x7100B60ED0, 0x7100B60EA8,
 // 0x7100B60EF8). initialize zeroes 0xC-0x1B of each after storing its table and sets the owner at 0x20.

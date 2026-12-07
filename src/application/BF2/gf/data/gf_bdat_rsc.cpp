@@ -168,10 +168,8 @@ static unsigned char* s_memberRSC_TboxListMotion;
 static unsigned char* s_memberRSC_PcWpnModel;
 static unsigned char* s_memberRSC_PcWpnMotion;
 static unsigned char* s_memberRSC_PcWpnMenuImageID;
-#ifdef XC2_SW2
 static unsigned char* s_memberRSC_PcWpn_MPModel;
 static unsigned char* s_memberRSC_PcWpn_MPMotion;
-#endif
 static unsigned char* s_memberRSC_PcWpnMountWpn01rIn;
 static unsigned char* s_memberRSC_PcWpnMountWpn01rOut;
 static unsigned char* s_memberRSC_PcWpnMountWpn02rIn;
@@ -284,10 +282,8 @@ static unsigned char* s_memberRSC_PcWpnMountWpn35lIn;
 static unsigned char* s_memberRSC_PcWpnMountWpn35lOut;
 static unsigned char* s_memberRSC_PcWpnMountWpn36rIn;
 static unsigned char* s_memberRSC_PcWpnMountWpn36rOut;
-#ifdef XC2_SW2
 static unsigned char* s_memberRSC_PcWpnMountWpn37rIn;
 static unsigned char* s_memberRSC_PcWpnMountWpn37rOut;
-#endif
 static unsigned char* s_memberRscEnWpnModel;
 static unsigned char* s_memberRscEnWpnScale;
 static unsigned char* s_memberRscEnWpnMotion;
@@ -297,12 +293,10 @@ static unsigned char* s_memberRscEnWpnMtpOutChara;
 static unsigned char* s_memberRscEnWpnMtpOutWpn;
 static unsigned char* s_memberRscNpcWpnModel;
 static unsigned char* s_memberRscNpcWpnMotion;
-#ifdef XC2_SW2
 static unsigned char* s_memberRSC_MPlusGmkListModel;
 static unsigned char* s_memberRSC_MPlusGmkListMotion;
 static unsigned char* s_memberRSC_MPlusEscortGmkListModel;
 static unsigned char* s_memberRSC_MPlusEscortGmkListMotion;
-#endif
 static unsigned char* s_memberDriverParamExtMountNpc;
 static unsigned char* s_memberDriverParamExtMountBone;
 static unsigned char* s_memberDriverParamExtMountCond;
@@ -376,10 +370,8 @@ static unsigned char* s_memberVoiceTableRareRareBlade41;
 static unsigned char* s_memberVoiceTableRareRareBlade42;
 static unsigned char* s_memberVoiceTableRareRareBlade43;
 static unsigned char* s_memberVoiceTableRareRareBlade44;
-#ifdef XC2_SW2
 static unsigned char* s_memberVoiceTableRareRareBlade45;
 static unsigned char* s_memberVoiceTableRareRareBlade46;
-#endif
 static unsigned char* s_memberVoiceTableCommonCommonBlade1;
 static unsigned char* s_memberVoiceTableCommonCommonBlade2;
 static unsigned char* s_memberVoiceTableCommonCommonBlade3;
@@ -1964,7 +1956,6 @@ unsigned int getRSC_PcWpnMenuImageID(const CBdatWrapper& bdat, unsigned int id) 
     return 0;
 }
 
-#ifdef XC2_SW2
 // Switch 2's column: Switch 1 has no RSC_PcWpn_MP table (the name is not the original's)
 void initRSC_PcWpn_MPModel(const CBdatWrapper& bdat) {
     s_memberRSC_PcWpn_MPModel = bdat.getMember("Model");
@@ -1990,8 +1981,6 @@ const char* getRSC_PcWpn_MPMotion(const CBdatWrapper& bdat, unsigned int id) {
     }
     return nullptr;
 }
-
-#endif
 
 void initRSC_PcWpnMountWpn01rIn(const CBdatWrapper& bdat) {
     s_memberRSC_PcWpnMountWpn01rIn = bdat.getMember("Wpn01rIn");
@@ -3439,7 +3428,6 @@ const char* getRSC_PcWpnMountWpn36rOut(const CBdatWrapper& bdat, unsigned int id
     return nullptr;
 }
 
-#ifdef XC2_SW2
 // Switch 2's column: Switch 1's table ends at Wpn36rOut (the name is not the original's)
 void initRSC_PcWpnMountWpn37rIn(const CBdatWrapper& bdat) {
     s_memberRSC_PcWpnMountWpn37rIn = bdat.getMember("Wpn37rIn");
@@ -3466,7 +3454,6 @@ const char* getRSC_PcWpnMountWpn37rOut(const CBdatWrapper& bdat, unsigned int id
     return nullptr;
 }
 
-#endif
 void initRscEnWpnModel(const CBdatWrapper& bdat) {
     s_memberRscEnWpnModel = bdat.getMember("Model");
 }
@@ -3559,7 +3546,6 @@ const char* getRscNpcWpnMotion(const CBdatWrapper& bdat, unsigned int id) {
     return nullptr;
 }
 
-#ifdef XC2_SW2
 // Switch 2's column: Switch 1 has no RSC_MPlusGmkList table (the name is not the original's)
 void initRSC_MPlusGmkListModel(const CBdatWrapper& bdat) {
     s_memberRSC_MPlusGmkListModel = bdat.getMember("Model");
@@ -3612,7 +3598,6 @@ const char* getRSC_MPlusEscortGmkListMotion(const CBdatWrapper& bdat, unsigned i
     return nullptr;
 }
 
-#endif
 void initDriverParamExtMountNpc(const CBdatWrapper& bdat) {
     s_memberDriverParamExtMountNpc = bdat.getMember("ExtMountNpc");
 }
@@ -4537,7 +4522,6 @@ const char* getVoiceTableRareRareBlade44(const CBdatWrapper& bdat, unsigned int 
     return nullptr;
 }
 
-#ifdef XC2_SW2
 // Switch 2's column: Switch 1's table ends at RareBlade44 (the name is not the original's)
 void initVoiceTableRareRareBlade45(const CBdatWrapper& bdat) {
     s_memberVoiceTableRareRareBlade45 = bdat.getMember("RareBlade45");
@@ -4564,7 +4548,6 @@ const char* getVoiceTableRareRareBlade46(const CBdatWrapper& bdat, unsigned int 
     return nullptr;
 }
 
-#endif
 void initVoiceTableCommonCommonBlade1(const CBdatWrapper& bdat) {
     s_memberVoiceTableCommonCommonBlade1 = bdat.getMember("CommonBlade1");
 }
@@ -5127,17 +5110,13 @@ GfBdatRsc::GfBdatRsc() {
     m_fpRscNpcWpn = nullptr;
     m_fpRscMobList = nullptr;
     m_fpRSC_PcWpn = nullptr;
-#ifdef XC2_SW2
     m_fpRSC_PcWpn_MP = nullptr;
-#endif
     m_fpRSC_PcWpnMount = nullptr;
     m_fpRscEnWpn = nullptr;
     m_fpRSC_TboxList = nullptr;
     m_fpRSC_MapObjList = nullptr;
-#ifdef XC2_SW2
     m_fpRSC_MPlusGmkList = nullptr;
     m_fpRSC_MPlusEscortGmkList = nullptr;
-#endif
     m_fpDriverParam = nullptr;
     m_fpVoiceTable = nullptr;
     m_fpVoiceTableBlade = nullptr;
@@ -5182,12 +5161,10 @@ void GfBdatRsc::destroyFP() {
         delete m_fpRSC_PcWpn;
         m_fpRSC_PcWpn = nullptr;
     }
-#ifdef XC2_SW2
     if (m_fpRSC_PcWpn_MP != nullptr) {
         delete m_fpRSC_PcWpn_MP;
         m_fpRSC_PcWpn_MP = nullptr;
     }
-#endif
     if (m_fpRSC_PcWpnMount != nullptr) {
         delete m_fpRSC_PcWpnMount;
         m_fpRSC_PcWpnMount = nullptr;
@@ -5204,7 +5181,6 @@ void GfBdatRsc::destroyFP() {
         delete m_fpRSC_MapObjList;
         m_fpRSC_MapObjList = nullptr;
     }
-#ifdef XC2_SW2
     if (m_fpRSC_MPlusGmkList != nullptr) {
         delete m_fpRSC_MPlusGmkList;
         m_fpRSC_MPlusGmkList = nullptr;
@@ -5213,7 +5189,6 @@ void GfBdatRsc::destroyFP() {
         delete m_fpRSC_MPlusEscortGmkList;
         m_fpRSC_MPlusEscortGmkList = nullptr;
     }
-#endif
     if (m_fpDriverParam != nullptr) {
         delete m_fpDriverParam;
         m_fpDriverParam = nullptr;
@@ -5257,18 +5232,14 @@ void GfBdatRsc::createFP() {
     m_fpRscNpcWpn = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_NpcWpn));
     m_fpRscMobList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_MobList));
     m_fpRSC_PcWpn = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_PcWpn));
-#ifdef XC2_SW2
     m_fpRSC_PcWpn_MP = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_PcWpn_MP));
-#endif
 #line 298  // Switch 1's line numbers (GF_NEW_LINE) go on past Switch 2's tables
     m_fpRSC_PcWpnMount = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_PcWpnMount));
     m_fpRscEnWpn = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_EnWpn));
     m_fpRSC_TboxList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_TboxList));
     m_fpRSC_MapObjList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_MapObjList));
-#ifdef XC2_SW2
     m_fpRSC_MPlusGmkList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_MPlusGmkList));
     m_fpRSC_MPlusEscortGmkList = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_RSC_MPlusEscortGmkList));
-#endif
 #line 302
     m_fpDriverParam = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_DriverParam));
     m_fpVoiceTable = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_VoiceTable));
@@ -5427,10 +5398,8 @@ void GfBdatRsc::bdatRefresh() {
     _gfbrs::initRSC_PcWpnModel(*m_fpRSC_PcWpn);
     _gfbrs::initRSC_PcWpnMotion(*m_fpRSC_PcWpn);
     _gfbrs::initRSC_PcWpnMenuImageID(*m_fpRSC_PcWpn);
-#ifdef XC2_SW2
     _gfbrs::initRSC_PcWpn_MPModel(*m_fpRSC_PcWpn_MP);
     _gfbrs::initRSC_PcWpn_MPMotion(*m_fpRSC_PcWpn_MP);
-#endif
     _gfbrs::initRSC_PcWpnMountWpn01rIn(*m_fpRSC_PcWpnMount);
     _gfbrs::initRSC_PcWpnMountWpn01rOut(*m_fpRSC_PcWpnMount);
     _gfbrs::initRSC_PcWpnMountWpn02rIn(*m_fpRSC_PcWpnMount);
@@ -5543,10 +5512,8 @@ void GfBdatRsc::bdatRefresh() {
     _gfbrs::initRSC_PcWpnMountWpn35lOut(*m_fpRSC_PcWpnMount);
     _gfbrs::initRSC_PcWpnMountWpn36rIn(*m_fpRSC_PcWpnMount);
     _gfbrs::initRSC_PcWpnMountWpn36rOut(*m_fpRSC_PcWpnMount);
-#ifdef XC2_SW2
     _gfbrs::initRSC_PcWpnMountWpn37rIn(*m_fpRSC_PcWpnMount);
     _gfbrs::initRSC_PcWpnMountWpn37rOut(*m_fpRSC_PcWpnMount);
-#endif
     _gfbrs::initRscEnWpnModel(*m_fpRscEnWpn);
     _gfbrs::initRscEnWpnScale(*m_fpRscEnWpn);
     _gfbrs::initRscEnWpnMotion(*m_fpRscEnWpn);
@@ -5556,12 +5523,10 @@ void GfBdatRsc::bdatRefresh() {
     _gfbrs::initRscEnWpnMtpOutWpn(*m_fpRscEnWpn);
     _gfbrs::initRscNpcWpnModel(*m_fpRscNpcWpn);
     _gfbrs::initRscNpcWpnMotion(*m_fpRscNpcWpn);
-#ifdef XC2_SW2
     _gfbrs::initRSC_MPlusGmkListModel(*m_fpRSC_MPlusGmkList);
     _gfbrs::initRSC_MPlusGmkListMotion(*m_fpRSC_MPlusGmkList);
     _gfbrs::initRSC_MPlusEscortGmkListModel(*m_fpRSC_MPlusEscortGmkList);
     _gfbrs::initRSC_MPlusEscortGmkListMotion(*m_fpRSC_MPlusEscortGmkList);
-#endif
     _gfbrs::initDriverParamExtMountNpc(*m_fpDriverParam);
     _gfbrs::initDriverParamExtMountBone(*m_fpDriverParam);
     _gfbrs::initDriverParamExtMountCond(*m_fpDriverParam);
@@ -5635,10 +5600,8 @@ void GfBdatRsc::bdatRefresh() {
     _gfbrs::initVoiceTableRareRareBlade42(*m_fpVoiceTableRare);
     _gfbrs::initVoiceTableRareRareBlade43(*m_fpVoiceTableRare);
     _gfbrs::initVoiceTableRareRareBlade44(*m_fpVoiceTableRare);
-#ifdef XC2_SW2
     _gfbrs::initVoiceTableRareRareBlade45(*m_fpVoiceTableRare);
     _gfbrs::initVoiceTableRareRareBlade46(*m_fpVoiceTableRare);
-#endif
     _gfbrs::initVoiceTableCommonCommonBlade1(*m_fpVoiceTableCommon);
     _gfbrs::initVoiceTableCommonCommonBlade2(*m_fpVoiceTableCommon);
     _gfbrs::initVoiceTableCommonCommonBlade3(*m_fpVoiceTableCommon);

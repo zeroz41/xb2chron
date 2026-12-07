@@ -39,13 +39,9 @@ public:
     void addAdapter(GfMenuAdapter* adapter, bool uncategorized);
     void setAfterUpdate(GfMenuAdapter* adapter);  // moves it from its category's list to the after list
 
-#ifdef XC2_SW2
     // Switch 2 has six categories: its constructor value-initializes six lists before the uncategorized one at 0x98,
     // and postUpdate tests bit 5 of m_activeCategories (the name is not the original's)
     enum { CATEGORY_COUNT = 6 };
-#else
-    enum { CATEGORY_COUNT = 5 };
-#endif
     AdapterList m_categoryLists[CATEGORY_COUNT];  // updated by postUpdate while their bit of m_activeCategories is set
     AdapterList m_list;              // uncategorized: postUpdate updates up to 200 a frame from m_cursor
     AdapterList m_afterList;         // postUpdateAfter's

@@ -38,9 +38,7 @@
 #include "classes/gmk/GmkMob.h"
 #include "classes/gmk/GmkRoutedMob.h"
 #include "mm/mtl/FixedList.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gmk {
 
@@ -110,25 +108,16 @@ void GfMobSlotManager::update() {
             slot = slots[0];
         }
         if (slot != reinterpret_cast<GF_SLOT_HANDLE*>(-1)) {
-#ifdef XC2_SW2
             if (m_slotDistSqs.find(slot) == m_slotDistSqs.end() || info.m_distSq < m_slotDistSqs[slot]) {
-#else
-            if (m_slotDistSqs.lookup(slot).m_node == nullptr || info.m_distSq < m_slotDistSqs[slot]) {
-#endif
                 m_slotDistSqs[slot] = info.m_distSq;
             }
         }
     }
-#ifdef XC2_SW2
     if (!hasEmpty || m_slotDistSqs.empty()) {
-#else
-    if (!hasEmpty || m_slotDistSqs.m_tree.m_size == 0) {
-#endif
         return;
     }
     float maxDistSq = 0.0f;
     GF_SLOT_HANDLE* maxSlot = reinterpret_cast<GF_SLOT_HANDLE*>(-1);
-#ifdef XC2_SW2
     typedef mm::mtl::Map<GF_SLOT_HANDLE*, float>::iterator SlotIterator;
     for (SlotIterator it = m_slotDistSqs.begin(); it != m_slotDistSqs.end(); ++it) {
         if (maxDistSq < it->second) {
@@ -136,15 +125,6 @@ void GfMobSlotManager::update() {
             maxDistSq = it->second;
         }
     }
-#else
-    typedef mm::mtl::Map<GF_SLOT_HANDLE*, float>::node SlotNode;
-    for (SlotNode* n = m_slotDistSqs.m_tree.first(); n != nullptr; n = m_slotDistSqs.m_tree.next(n)) {
-        if (maxDistSq < n->value.second) {
-            maxSlot = n->value.first;
-            maxDistSq = n->value.second;
-        }
-    }
-#endif
     if (!(minEmptyDistSq < maxDistSq)) {
         return;
     }

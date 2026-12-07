@@ -2,9 +2,7 @@
 #define GRLIB_CGLIBBUFFRELEASETBL_H
 
 #include "grlib/CGLibMemHandle.h"
-#ifdef XC2_SW2
 #include "mm/threading/SpinLock.h"
-#endif
 
 namespace grlib {
 
@@ -72,10 +70,8 @@ public:
         }
         CGLibReleaseObj* m_pHead;  // 0x0
         CGLibReleaseObj* m_pTail;  // 0x8
-#ifdef XC2_SW2
         // SW2: a word after the links, cleared as made (the constructor 0x71008D7680 clears 0x10 of each list)
         int pad_10;
-#endif
     };
     CGLibBuffReleaseTbl();
     ~CGLibBuffReleaseTbl();
@@ -87,12 +83,10 @@ public:
     CGLibReleaseObj* m_pTbl;   // 0x08
     List m_free;               // 0x10
     List m_stock[2];           // 0x20: per CGLibManager stack index, released by update two frames on
-#ifdef XC2_SW2
     // SW2 (0x68 bytes, constructor 0x71008D7680): the lists are 0x18 bytes (m_free at 0x10, m_stock at 0x28), a
     // lock at 0x58 and 8 bytes the constructor leaves alone
     mm::threading::SpinLock pad_58;
     unsigned long pad_60;
-#endif
 };
 
 }  // namespace grlib

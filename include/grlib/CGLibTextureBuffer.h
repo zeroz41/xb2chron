@@ -32,15 +32,11 @@ public:
     unsigned short m_height;       // 0x06
     unsigned short m_depth;        // 0x08: a 3D texture's depth (setupVolumeTextureBuff; the name is not the original's)
     unsigned short m_arrayNum;     // 0x0A: a cube map array's cubes (setupCubeMapTextureArrayBuff; the name is not the original's)
-#ifdef XC2_SW2
     // SW2: a byte (getMipmap 0x71008E0B90 loads it with ldrb; the setup functions store it with strb) and a byte the
     // setup functions clear (setupTextureBuff 0x71008E2160 +0x58); what that one holds is not known (the name is not
     // the original's)
     unsigned char m_mipmap;        // 0x0C: getMipmap
     unsigned char m_option;        // 0x0D
-#else
-    unsigned short m_mipmap;       // 0x0C: getMipmap
-#endif
     unsigned short m_type;         // 0x0E: 0 = 2D, 1 = 1D (isTexture1D), 3 = cube map, 4 = cube map array, 5 = 3D (isTexture3D)
     unsigned int m_flags;          // 0x10: 1 = initialized, 2 = owns m_pData, 0x20 = linear (not block-linear) layout
     unsigned char pad_14[0x4];

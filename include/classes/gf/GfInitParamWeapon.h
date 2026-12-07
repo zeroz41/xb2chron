@@ -19,7 +19,6 @@ public:
     void setupBladeForEventLeftCS(unsigned int bladeId);
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
-#ifdef XC2_SW2
     GfInitParamWeapon()
         : GfInitParam(10, 6), m_assetSetup(nullptr), pad_98(), pad_130(), pad_120(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
           pad_1e4(0), pad_94(-1), pad_128(0), pad_12c(0), pad_90(false), pad_91(false), pad_1e0(false),
@@ -40,31 +39,6 @@ public:
     bool pad_1e0;  // 0x1ca
     bool pad_1e1;
     bool pad_1e8;
-#else
-    GfInitParamWeapon()
-        : GfInitParam(10, 6), m_assetSetup(nullptr), pad_90(false), pad_91(false), pad_94(-1), pad_98(),
-          pad_120(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_128(0), pad_12c(0), pad_130(), pad_1e0(false),
-          pad_1e1(false), pad_1e4(0), pad_1e8(false) {}
-
-    // setupForEventBlade clears it
-    bool pad_90;
-    bool pad_91;
-    unsigned char pad_92[0x94 - 0x92];
-    int pad_94;
-    GfAppend pad_98;
-    GF_OBJ_HANDLE* pad_120;
-    unsigned int pad_128;
-    // a blade id: GfGameEvent::createWeapon gives blade 1011 its default weapon (GfBdatChrBl::getChrBlDefWeapon)
-    // in event 10345
-    unsigned int pad_12c;
-    GfAppendHandles pad_130;
-    // set by setupBladeForEventRightCS and setupBladeForEventLeftCS
-    bool pad_1e0;
-    bool pad_1e1;
-    unsigned char pad_1e2[0x1e4 - 0x1e2];
-    unsigned int pad_1e4;
-    bool pad_1e8;
-#endif
 };
 }  // namespace gf
 

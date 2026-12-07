@@ -1,10 +1,8 @@
 #ifndef PLUGIN_BDAT_H
 #define PLUGIN_BDAT_H
 
-#ifdef XC2_SW2
 #include <unordered_map>
 #include <vector>
-#endif
 
 // the BDAT tables (application/BF2/plugin/bdat.cpp)
 namespace Bdat {
@@ -109,20 +107,15 @@ inline unsigned short getArrayValCheckU16(unsigned char* fp, const char* column,
 // a column handle, an argument, is read before the table (the method names are not the original's)
 class CBdatWrapper {
 public:
-#ifdef XC2_SW2
     // Switch 2's is 0x40 bytes: after the table, a flag, the table's first id and id count and a cache of its
     // values by column (GfBdatBtl::createFP's new(0x40) passes true and then calls fn_71001E71A0, which empties the
     // cache and, when the flag is set, reads every column into it; GfAssetSetup::setupParam's copy passes nothing)
     CBdatWrapper(unsigned char* fp, bool useCache = false)
         : m_fp(fp), m_useCache(useCache), m_idTop(0), m_idCount(0) {}
-#else
-    CBdatWrapper(unsigned char* fp) : m_fp(fp) {}
-#endif
     unsigned char* getMember(const char* name) const { return Bdat::getMember(m_fp, name); }
     int getIdTop() const { return Bdat::getIdTop(m_fp); }
     int getIdCount() const { return Bdat::getIdCount(m_fp); }
     unsigned long getValCheck(unsigned char* member, int id, int type) const {
-#ifdef XC2_SW2
         // Switch 2 reads a cached column from the cache (a plain column's, in the table's id range), else the table
         // without the type check (the getters behind gf::_gfbit's column handles, fn_7100211900 and its siblings)
         if (m_useCache) {
@@ -135,7 +128,6 @@ public:
             }
             return Bdat::getVal(m_fp, member, id);
         }
-#endif
         return Bdat::getValCheck(m_fp, member, id, type);
     }
     int getFlagVal(unsigned char* member, int id, unsigned char* bitMember) const {
@@ -145,7 +137,6 @@ public:
         return Bdat::getArrayValCheck(m_fp, member, id, index, type);
     }
     unsigned char* m_fp;  // the name is not the original's
-#ifdef XC2_SW2
     // one column's values, as fn_71001E71A0 reads them: the array size (1 for a plain column) and every row's
     // values (the names are not the original's)
     struct CacheEntry {
@@ -160,7 +151,6 @@ public:
     // const void*: find() then converts the getters' unsigned char* into a temporary (Switch 2 spills it to the stack
     // on the cached path only); a const unsigned char* key binds the reference directly and the spill is gone
     std::unordered_map<const void*, CacheEntry> m_cache;
-#endif
 };
 
 #endif

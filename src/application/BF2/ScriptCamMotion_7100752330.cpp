@@ -64,9 +64,7 @@
 #include "classes/event/ScriptEffectTurn.h"
 #include "classes/event/AttachActorBase.h"
 #include "classes/event/EnvManager.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 // The plugins' return-value setters. Inferred: the names are not the original's (the original may have spelled
 // these out in every function).

@@ -164,19 +164,13 @@ const char* s_aszGfBdatName[BDAT_COUNT] = {
     "CHR_Dr",
     "CHR_Ir",
     "CHR_Bl",
-#ifdef XC2_SW2
     "CHR_Bl_MP",
     "CHR_En_MP",
-#endif
     "CHR_EnArrange",
-#ifdef XC2_SW2
     "CHR_EnArrange_MP",
-#endif
     "CHR_EnParam",
     "CHR_EnParamTable",
-#ifdef XC2_SW2
     "CHR_EnParamTable_MP",
-#endif
     "CHR_EnParam_Rev",
     "CHR_EnRstDebuff_Rev",
     "CHR_DriverParam",
@@ -209,18 +203,14 @@ const char* s_aszGfBdatName[BDAT_COUNT] = {
     "RSC_MapObjList",
     "RSC_TboxList",
     "RSC_PcWpn",
-#ifdef XC2_SW2
     "RSC_PcWpn_MP",
-#endif
     "RSC_PcWpnMount",
     "RSC_EnWpn",
     "RSC_BgmList",
     "RSC_BgmCondition",
     "RSC_TypeWpn",
-#ifdef XC2_SW2
     "RSC_MPlusGmkList",
     "RSC_MPlusEscortGmkList",
-#endif
     "COL_CharList",
     "SYS_PcFldKeyList",
     "SYS_PcBtlKeyList",
@@ -322,9 +312,7 @@ const char* s_aszGfBdatName[BDAT_COUNT] = {
     "menu_role_name_ms",
     "menu_tag_ms",
     "menu_main_contents_ms",
-#ifdef XC2_SW2
     "menu_mercenaries_plus_ms",
-#endif
     "menu_operation_guide",
     "menu_sub_contents_ms",
     "menu_rarity",
@@ -526,7 +514,6 @@ const char* s_aszGfBdatName[BDAT_COUNT] = {
     "Fx_FileName",
     "Fx_Surface_Chara_Table",
     "FLD_CollectionTable",
-#ifdef XC2_SW2
     "MP_Ai",
     "MP_Bl_Skill",
     "MP_Bl_LinkSkill_Efficacy",
@@ -560,7 +547,6 @@ const char* s_aszGfBdatName[BDAT_COUNT] = {
     "menu_tutorial_ug_ms",
     "MNU_ExTipsPage",
     "menu_extips_ms",
-#endif
 };
 }  // namespace _gfbdat
 

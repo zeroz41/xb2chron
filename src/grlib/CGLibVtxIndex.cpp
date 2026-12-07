@@ -125,12 +125,8 @@ void CGLibVtxFetch::createFetchObj(CGLibVtxAttr* attributes, int count) {
     int size = count * sizeof(NVNvertexAttribState);
     release();
     m_pAttribs = static_cast<NVNvertexAttribState*>(
-#ifdef XC2_SW2
         // SW2 takes them from the general handle (0x71008EF160 +0x50 loads s_hMemHandle; SW2 has no s_hFchHandle user)
         mtl::MemManager::allocate(CGLibMemHandle::s_hMemHandle, size, 4, "no name", 0));
-#else
-        mtl::MemManager::allocate(CGLibMemHandle::s_hFchHandle, size, 4, "no name", 0));
-#endif
     m_isAlloc = 1;
     m_attribNum = count;
     for (int i = 0; i < count; i++) {
@@ -195,10 +191,6 @@ void CGLibVtxIndex::createCopyIndexBuff(const void* indices, unsigned int count,
     int size = getIndexSize();
     CGLibMemHandle::allocVertex(m_mem, size + (4 - size % 4) % 4);
     memcpy(m_mem.m_pMem, indices, size);
-#ifndef XC2_SW2
-    // SW2 does not flush (0x71008EF4E0 goes from memcpy to getVertexGpuAddress)
-    nn::os::FlushDataCache(m_mem.m_pMem, size);
-#endif
     CGLibSystemContext::get()->getVertexGpuAddress(m_gpuAddress, m_mem);
 }
 

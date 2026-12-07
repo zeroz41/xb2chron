@@ -11,13 +11,8 @@ namespace ptlib { namespace emitter { class EmitterParam; class EmitterObj; clas
 // the source position the library's allocations record (sysAlloc, StaticAllocObj::create; the macros' names are
 // not the original's): the Switch 2 build passes "" and 0 (effect::SystemManager::create 0x71008ACBF0: x2 = the
 // empty string 0x7100C0A041, w3 = wzr); Switch 1 the file and its line
-#ifdef XC2_SW2
 #define PT_ALLOC_FILE ""
 #define PT_ALLOC_LINE 0
-#else
-#define PT_ALLOC_FILE __FILE__
-#define PT_ALLOC_LINE __LINE__
-#endif
 
 namespace ptlib {
 class DrDrawWorkInfoEF;
@@ -27,16 +22,12 @@ class DrDrawWorkInfoEF;
 struct CamParam {
     mm::Mat44 m_viewMtx;      // the draw info's view matrix
     mm::Mat44 m_cameraMtx;    // the draw info's camera matrix
-#ifdef XC2_SW2
     // SW2 grows it by 0x100 (0x230; ParticleManager::init allocates 0x290 for 0x190): Switch 2's updateCam stores
     // the view times the draw info's matrix at 0x170 at 0x80, view * projection at 0xC0, that matrix at 0x100, the
     // projection at 0x140 and again at 0x180, the billboard at 0x1C0 and the angles at 0x220
     unsigned char pad_80[0x40];
     mm::Mat44 m_viewProjMtx;  // view * projection
     unsigned char pad_100[0xC0];
-#else
-    mm::Mat44 m_viewProjMtx;  // view * projection
-#endif
     mm::Mat34 m_billboard;    // the camera matrix's first two rows, transposed
     unsigned char pad_f0[0x30];
     float m_pitch;  // atan2 of the view direction's height over its ground length
@@ -141,21 +132,12 @@ public:
     int m_value14;
 };
 
-#ifdef XC2_SW2
 // the Switch 2 build drops the effect library's messages: it has no efAstMsg, efMsg or efWng, and their callers
 // keep no call and no text (RenderManager::init 0x71008C6E50 and term 0x71008C6F80 just return on their failed
 // checks, parseEfb 0x71008C2F20 calls neither on a bad header)
 inline void efAstMsg(const char* expression, const char* format, ...) {}
 inline void efMsg(const char* format, ...) {}
 inline void efWng(const char* format, ...) {}
-#else
-// reports a failed check of the effect library with a printf-style message; the expression comes first
-void efAstMsg(const char* expression, const char* format, ...);
-// prints a printf-style message of the effect library
-void efMsg(const char* format, ...);
-// prints a printf-style warning of the effect library
-void efWng(const char* format, ...);
-#endif
 
 // the game's drawing hooks, as setUserDrFunc stores them; ParticleManager's forwarders of the same names call
 // them (the type's name is not the original's; the members are named after 1.0.0's forwarders)

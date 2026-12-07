@@ -11,11 +11,9 @@ namespace grlib {
 // context's, at 0x1070). The field names are not the original's.
 class CGLibPipeline {
 public:
-#ifdef XC2_SW2
     // SW2: CGLibSystemContext's constructor calls an empty function on the pipeline (0x71008ED970, a lone ret named
     // CGLibDisplay::fasteTargetClear by the analysis): an out-of-line constructor with nothing to do
     CGLibPipeline();
-#endif
     void setDefaults();
     // binds the vertex streams the setters changed since the last draw
     void updateVertex();
@@ -29,11 +27,9 @@ public:
     NVNcolorState m_blendOffColorState;  // 0x20: CGLibColorCtl::setBlendOffControl
     NVNcolorState m_blendOnColorState;  // 0x24: CGLibColorCtl::setBlendControl
     NVNdepthStencilState m_depthStencilState;  // 0x28
-#ifdef XC2_SW2
     // SW2 (0xB8 bytes, setDefaults 0x71008E9520): a 0x18-byte state at 0x30 that setDefaults sets to its
     // defaults (through a pointer the loader fills), so everything after it is 0x18 on
     unsigned long pad_30[3];
-#endif
     NVNpolygonState m_polygonCullOff;  // 0x30: CGLibPolygon::setCullingOff
     NVNpolygonState m_polygonCullFront;  // 0x34
     NVNpolygonState m_polygonCullBack;  // 0x38
@@ -42,11 +38,9 @@ public:
     NVNvertexStreamState m_vertexStreams[8];  // 0x50
     int m_lastVertexStream;  // 0x90: the highest stream the setters changed
     bool m_vertexStreamDirty;  // 0x94: the streams need binding before the next draw
-#ifdef XC2_SW2
     // SW2: two flags after it, cleared with it by setDefaults
     bool pad_AD;
     bool pad_AE;
-#endif
     CGLibShader* m_pShader;  // 0x98: the shader setShader / setComputeShader bound last
 };
 }  // namespace grlib

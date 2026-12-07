@@ -27,9 +27,7 @@
 #include "classes/gf/GfGameParty.h"
 #include "gf/GfReqCommand.h"
 #include "gf/GfReqParam.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -667,16 +665,8 @@ bool GfMenuObjCharSelectIra::seqOpenDriver(GF_MENU_SEQ_DELTA) {
 
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjCharSelectIra>(const mm::mtl::Delegate<bool(float)>*, float);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjCharSelectIra>(const mm::mtl::Delegate<bool()>*);
-
-template bool gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelectIra, 8>>(const mm::mtl::Delegate<bool()>*);
-#endif

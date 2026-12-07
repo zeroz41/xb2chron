@@ -27,9 +27,7 @@
 #include "classes/gf/GfDataBdat.h"
 #include "plugin/Bdat.h"
 #include "ui/UIStr.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -802,11 +800,7 @@ bool GfMenuObjHanaCustom::refreshEquipListSub(ui::UIObjectAcc& acc, unsigned int
 
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjHanaCustom>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjHanaCustom>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

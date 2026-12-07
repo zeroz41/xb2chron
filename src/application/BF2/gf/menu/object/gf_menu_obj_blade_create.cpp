@@ -1332,15 +1332,9 @@ const char* GfMenuBladeCreateCamera::getName() const {
 // instantiated for gf::GfMenuObjBladeCreate::initialize, gf::GfMenuObjMainMenu2::openChrChangeSub, gf::GfMenuObjPartyForm3::DriverSelectListener::reciveEvent (not written yet)
 template mm::mtl::Vector<gf::MenuDriverInfo>::iterator mm::mtl::Vector<gf::MenuDriverInfo>::erase(gf::MenuDriverInfo*);
 
-#ifdef XC2_SW2
 template bool gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeCreate, 20>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

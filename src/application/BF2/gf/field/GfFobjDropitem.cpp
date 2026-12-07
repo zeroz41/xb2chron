@@ -104,34 +104,15 @@ void GfFobjSeManager::update(float deltaTime) {
             --it;
         }
     }
-#ifdef XC2_SW2
     for (mm::mtl::Map<unsigned short, float>::iterator it = m_seTimes.begin(); it != m_seTimes.end(); ++it) {
         it->second += deltaTime;
     }
-#else
-    typedef mm::mtl::Map<unsigned short, float>::tree_type Tree;
-    Tree& tree = m_seTimes.m_tree;
-    Tree::node* n = nullptr;
-    if (tree.m_root != &Tree::m_sentinel) {
-        n = tree.m_root;
-        while (n->left != &Tree::m_sentinel) {
-            n = n->left;
-        }
-    }
-    for (; n != nullptr; n = tree.next(n)) {
-        n->value.second += deltaTime;
-    }
-#endif
 }
 
-#ifdef XC2_SW2
 // Switch 2's constructor (fn_71002DA680) zeroes the info and the effects, gives the vector its allocator and sets
 // the byte at 0x40; create no longer sets the allocator
 GfFobjGottenEffectManager::GfFobjGottenEffectManager(const CreateInfo* info)
     : m_info(), m_effectRes(), m_effects(getAllocator(ALLOCATOR(0))), pad_40(true) {
-#else
-GfFobjGottenEffectManager::GfFobjGottenEffectManager(const CreateInfo* info) {
-#endif
     if (info != nullptr) {
         create(*info);
     }
@@ -143,14 +124,10 @@ void GfFobjGottenEffectManager::create(const CreateInfo& info) {
     m_effectRes[0] = fw::EffectManager::sys()->search("cmn_200_030", nullptr);
     m_effectRes[1] = fw::EffectManager::sys()->search("cmn_200_031", nullptr);
     m_effectRes[2] = fw::EffectManager::sys()->search("cmn_200_032", nullptr);
-#ifndef XC2_SW2
-    m_effects.setAllocator(getAllocator(ALLOCATOR(0)));
-#endif
     m_effects.reserve(info.m_capacity);
 }
 
 void GfFobjGottenEffectManager::dispose() {
-#ifdef XC2_SW2
     // Switch 2 empties the vector and keeps its storage (end = begin)
     if (!m_effects.empty()) {
         for (EffectInfo& effect : m_effects) {
@@ -158,14 +135,6 @@ void GfFobjGottenEffectManager::dispose() {
         }
         m_effects.clear();
     }
-#else
-    if (m_effects.size() != 0) {
-        for (EffectInfo& effect : m_effects) {
-            fw::EffectManager::sys()->kill(effect.m_handle);
-        }
-        m_effects.destroy();
-    }
-#endif
     m_info = CreateInfo();
 }
 
@@ -568,11 +537,6 @@ int GfFobjDropitem::getResBdatIdFromItemId(int itemId) {
 }
 
 }  // namespace gf
-
-#ifndef XC2_SW2
-// GfFobjSeManager::createSe (not written yet) adds a sound's time
-template mm::mtl::Map<unsigned short, float>::node* mm::mtl::Map<unsigned short, float>::tree_type::insert(const mm::mtl::Map<unsigned short, float>::tree_type::value_type&);
-#endif
 
 // the pair vector's growth (its user is not written yet)
 template void mm::mtl::Vector<std::pair<int, float> >::expand(size_t, size_t);

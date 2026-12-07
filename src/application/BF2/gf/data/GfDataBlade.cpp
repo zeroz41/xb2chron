@@ -1885,11 +1885,8 @@ unsigned int GfDataDriver::getLevel(unsigned int driver) {
 }
 
 bool GfDataEvent::isBladeCreateEvent(unsigned int event) {
-#ifdef XC2_SW2  // the Switch 2 build counts one more blade-create event (cmp #0x3e there, #0x3d on Switch 1)
+    // the Switch 2 build counts one more blade-create event (cmp #0x3e there, #0x3d on Switch 1)
     return event >= 19001 && event < 19063;
-#else
-    return event >= 19001 && event < 19062;
-#endif
 }
 
 bool GfDataEvent::isBladeQuestEvent(unsigned int event) {
@@ -2364,11 +2361,8 @@ unsigned int GfDataBlade::getBladeWeapon(unsigned int blade) {
 unsigned int GfDataBlade::getBladeWeaponByRank(unsigned int blade, unsigned int chip) {
     GfBdatItem* bdat = GfBdatItem::get();
     unsigned int type = getBladeWpnType(blade);
-#ifdef XC2_SW2  // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
+    // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
     if (type < 39 || type - 1 < 16) {
-#else
-    if (type < 37 || type - 1 < 16) {
-#endif
         return bdat->getPcWpnChipCreateWpn(chip, type - 1);
     }
     return 0;
@@ -2430,15 +2424,11 @@ bool GfDataBlade::isMale(unsigned int blade) {
         return false;
     }
     unsigned int index = getBladeIndex(blade);
-#ifdef XC2_SW2  // the Switch 2 build reads both fields before testing; no one form gives both builds' code
+    // the Switch 2 build reads both fields before testing; no one form gives both builds' code
     SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     bool gender = data.m_gender == 1;
     bool race = data.m_questRace == 1;
     return gender && race;
-#else
-    SDataGame* game = GfDataManager::getDataGame();
-    return game->m_blades[index].m_gender == 1 && game->m_blades[index].m_questRace == 1;
-#endif
 }
 
 bool GfDataBlade::isFemale(unsigned int blade) {
@@ -2446,15 +2436,11 @@ bool GfDataBlade::isFemale(unsigned int blade) {
         return false;
     }
     unsigned int index = getBladeIndex(blade);
-#ifdef XC2_SW2  // the Switch 2 build reads both fields before testing; no one form gives both builds' code
+    // the Switch 2 build reads both fields before testing; no one form gives both builds' code
     SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
     bool gender = data.m_gender == 2;
     bool race = data.m_questRace == 1;
     return gender && race;
-#else
-    SDataGame* game = GfDataManager::getDataGame();
-    return game->m_blades[index].m_gender == 2 && game->m_blades[index].m_questRace == 1;
-#endif
 }
 
 bool GfDataAchievement::getAchievementType(ACHIEVEMENT_TYPE& type, unsigned int& index, unsigned int line) {
@@ -4570,11 +4556,9 @@ bool GfDataBlade::getListRare(mm::mtl::FixedVector<unsigned short, 422>& list) {
         list.push_back(blade);
     }
     list.push_back(1104);
-#ifdef XC2_SW2
     // Switch 2 lists blades 1113 and 1114 too
     list.push_back(1113);
     list.push_back(1114);
-#endif
     return !list.empty();
 }
 
@@ -6603,12 +6587,8 @@ unsigned short GfDataDriver::getDefaultWpnType(const SDataDriver& data) {
     mm::mtl::FixedVector<unsigned short, 32> types;
     unsigned int id = data.m_id;
     GfBdatChrDr* chrDr = GfBdatChrDr::get();
-#ifdef XC2_SW2
     // Switch 2 checks one more weapon type
     const unsigned int typeEnd = 38;
-#else
-    const unsigned int typeEnd = 37;
-#endif
     for (unsigned int type = 1; type < 50; type++) {
         if (type < typeEnd && chrDr->getChrDrWpnType(id, type - 1) - 1 < 4 &&
             GfDataBlade::getBladeByWeaponType(type, id, false) != 0) {
@@ -7908,11 +7888,9 @@ bool GfDataBlade::getMercenaryName(unsigned char*& bdat, unsigned int& id, unsig
     return id != 0;
 }
 
-#ifdef XC2_SW2
 unsigned char GfDataBlade::getPersonality(unsigned int blade) {
     return getSDataBlade(blade)->m_personality;
 }
-#endif
 
 unsigned int GfDataBlade::getVoiceID(unsigned int blade) {
     unsigned int personality = getSDataBlade(blade)->m_personality;
@@ -8371,7 +8349,7 @@ bool GfDataHana::isOpenCircuit(unsigned int hana, unsigned int circuit) {
 
 void GfDataHana::setOpenCircuit(unsigned int hana, unsigned int circuit, bool open) {
     unsigned short bit = 1 << circuit;
-#ifdef XC2_SW2  // Switch 2 finds the blade's index before the save data; Switch 1's build reads the save data first
+    // Switch 2 finds the blade's index before the save data; Switch 1's build reads the save data first
     if (open) {
         unsigned int index = GfDataBlade::getBladeIndex(hana);
         GfDataManager::getDataGame()->m_blades[index].m_openCircuit |= bit;
@@ -8379,13 +8357,6 @@ void GfDataHana::setOpenCircuit(unsigned int hana, unsigned int circuit, bool op
         unsigned int index = GfDataBlade::getBladeIndex(hana);
         GfDataManager::getDataGame()->m_blades[index].m_openCircuit &= ~bit;
     }
-#else
-    if (open) {
-        GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_openCircuit |= bit;
-    } else {
-        GfDataManager::getDataGame()->m_blades[GfDataBlade::getBladeIndex(hana)].m_openCircuit &= ~bit;
-    }
-#endif
 }
 
 unsigned int GfDataBlade::getBladePower(unsigned int blade) {
@@ -8413,11 +8384,8 @@ bool GfDataDriver::isScenarioMask(unsigned int driver) {
 unsigned int GfDataWeapon::getNewWeapon(unsigned int weapon, unsigned int chip) {
     GfBdatItem* bdat = GfBdatItem::get();
     unsigned int type = bdat->getPcWpnWpnType(weapon);
-#ifdef XC2_SW2  // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
+    // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
     if (type < 39 || type - 1 < 16) {
-#else
-    if (type < 37 || type - 1 < 16) {
-#endif
         return bdat->getPcWpnChipCreateWpn(chip, type - 1);
     }
     return 0;

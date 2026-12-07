@@ -32,7 +32,6 @@ public:
         pad_82 = 1;
     }
     // setupForParty: 1, and its bool argument
-#ifdef XC2_SW2
     // Switch 2 orders the fields otherwise (GfObjSetupBlade's constructor, isAllWeapon); the comments are in the
     // Switch 1 layout below. Which of 0x78 and 0x7c is m_weaponId, and of 0x87 and 0x88 pad_a4, is not known
     unsigned int m_weaponId;  // 0x78
@@ -43,24 +42,6 @@ public:
     bool m_isAllWeapon;  // 0x86
     bool pad_a4;
     bool pad_a5;
-#else
-    bool pad_90;
-    bool pad_91;
-    unsigned char pad_92[0x94 - 0x92];
-    // the blade's weapon: GfEvtModelBlade::create sets blade 0x3F0's default (GfBdatChrBl::getChrBlDefWeapon) in
-    // event 0x4A3A (the name is not the original's)
-    unsigned int m_weaponId;
-    // setupForParty's int argument
-    int pad_98;
-    // what isAllWeapon returns (the name is not the original's)
-    bool m_isAllWeapon;
-    unsigned char pad_9d[0xa0 - 0x9d];
-    unsigned int pad_a0;
-    // setupForEvent: blade 1001 and its bool argument
-    bool pad_a4;
-    // set by GfEvtModelBlade's constructor for blade 0x451 before it makes the blade; not known yet
-    bool pad_a5;
-#endif
 };
 }  // namespace gf
 

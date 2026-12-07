@@ -14,13 +14,9 @@ namespace event {
 class FadeManager : public IManager, public mm::mtl::Singleton<FadeManager> {
 public:
     // out of line: Singleton<FadeManager>::getPtr registers it with __cxa_atexit (see DofManager.h)
-#ifdef XC2_SW2
     // inline on Switch 2: its D0 and thunks follow the unit's last function (emitted with the vtable), D0 inlines
     // the empty body and getPtr's __cxa_atexit registration is gone (the D1 has no code references)
     virtual ~FadeManager() {}  // slot 0
-#else
-    virtual ~FadeManager();  // slot 0
-#endif
     FadeManager();  // out of line at 0x71000F54E4; Singleton<FadeManager>::getPtr inlines it in its own unit
     // the symbol _ZNK5event11FadeManager8isFadingEv (SeqManager::end_fadewait::update waits while it is true)
     bool isFading() const;

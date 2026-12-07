@@ -8,9 +8,7 @@
 #include "classes/ai/AiScriptDataManager.h"
 #include "classes/fw/Framework.h"
 #include "classes/mm/mtl/IAllocator.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace ai {
 

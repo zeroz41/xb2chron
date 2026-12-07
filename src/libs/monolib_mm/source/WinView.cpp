@@ -1674,9 +1674,7 @@ namespace _dsk {
 
 }  // namespace _dsk
 
-#ifdef XC2_SW2
 WinSplitFrame::~WinSplitFrame() {}
-#endif
 
 WinView::~WinView() {}
 
@@ -1901,11 +1899,7 @@ bool WinView::wkStandbyLogin() {
 
 bool WinView::wkStandbyLogout() {
     wkCheckTimeout(30000, m_child.size() == 0 && m_renderWorks.size() == 0 && !isSplit(true),
-#ifdef XC2_SW2
                    nullptr);  // SW2 builds the message out (LibMain::wkStandbyLogout passes none either)
-#else
-                   "ログアウトに失敗しました");
-#endif
     if (m_child.size() == 0 && (m_renderWorks.size() == 0 || m_forceLogout)) {
         for (reslist<unsigned int>::iterator it = m_renderWorks.begin(); it != m_renderWorks.end();
              it = m_renderWorks.begin()) {

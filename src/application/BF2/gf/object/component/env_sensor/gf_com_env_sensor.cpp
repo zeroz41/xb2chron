@@ -189,7 +189,3 @@ mm::mtl::RTTI GfComEnvSensor::m_rtti("GfComEnvSensor", &GfComponent::m_rtti, nul
 }  // namespace gf
 
 // setup (not identical yet) looks bones up by label (anm::Skeleton::getBoneFromLabel)
-#ifndef XC2_SW2  // libc++ 3.9.1's lower_bound core (the Switch 2 build's libc++ 19 has its own)
-template anm::ArrayIterartor<const anm::SkelLabel> std::__lower_bound<anm::Skeleton::CompLable&, anm::ArrayIterartor<const anm::SkelLabel>, anm::Skeleton::LabelKey>(
-    anm::ArrayIterartor<const anm::SkelLabel>, anm::ArrayIterartor<const anm::SkelLabel>, const anm::Skeleton::LabelKey&, anm::Skeleton::CompLable&);
-#endif

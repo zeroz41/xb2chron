@@ -50,10 +50,8 @@ void CloudUniform::createUniform(CloudUniformType type, unsigned int num) {
     setup(s_nUniformBlockSize[type] * (num == 0 ? 1 : num));
 }
 
-#ifdef XC2_SW2
 CloudCalcParams::~CloudCalcParams() {}
 
-#endif
 void CloudUniform::updateData() {
     grlib::CGLibDblUniformBlock::updateData();
 }
@@ -773,11 +771,7 @@ void CloudObjSky::renderSkyPoli() {
 }
 
 void CloudObjSky::renderLastPoli() {
-#ifdef XC2_SW2
     grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);  // Switch 2 adds bit 0x10
-#else
-    grlib::CGLibCtlShader::setMemoryBarrierBit(4);
-#endif
     CloudObjMan* man = CloudMan::sys()->m_pObjMan;
     CloudCalcParams* calc = man->m_pCalcParams;
     calc->m_pTarget->setRenderTarget(*calc->m_pDepth);
@@ -840,11 +834,7 @@ void CloudUniform::releaseUniform() {
 }
 
 // the reduced depth buffers' format: Switch 2 asks for 0x33 where Switch 1 asks for 0x34
-#ifdef XC2_SW2
 static const GrlDepthFormat s_reductionDepthFormat = (GrlDepthFormat)0x33;
-#else
-static const GrlDepthFormat s_reductionDepthFormat = (GrlDepthFormat)0x34;
-#endif
 unsigned int CloudObjReduction::getPixelMem(unsigned int& mem, unsigned int width, unsigned int height) {
     unsigned int size;
     unsigned int align;

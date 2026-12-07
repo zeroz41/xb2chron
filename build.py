@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Xenoblade Chronicles 2 decompilation. Needs Python 3.11 or newer.
+"""Builds the Xenoblade Chronicles 2 decompilation (Nintendo Switch 2, version 3.0.1). Needs Python 3.11 or newer.
 
     python build.py                   build (the first run sets everything up)
     python build.py --rom FOLDER      take the game from FOLDER instead of rom/
@@ -21,9 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT / "xc2.project.json"
 ENV = ROOT / "build" / "env"
-EXECUTABLE = ROOT / "orig" / "XC2_301" / "main"
+TARGET = "xc2_sw2_301"  # the project's target: the Switch 2 executable (archive/switch1 has the Switch 1 one)
+EXECUTABLE = ROOT / "orig" / "XC2_SW2_301" / "main"
 ROMS = ROOT / "rom"
-GAME_FILES = (".nsp", ".xci", ".nsz", ".xcz")
+GAME_FILES = (".nup", ".nsp", ".xci", ".nsz", ".xcz")
 
 # The build tooling, pinned: zkit at a commit, Ninja at a release.
 ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/74c46ec487770797159e7d82432be2d15aa807eb.zip"
@@ -75,22 +76,6 @@ def setup(spec, ghidra=False):
     stamp.write_text(wanted, encoding="utf-8")
 
 
-def check_host():
-    """What the compilers need from this computer, beyond what the build downloads."""
-    if os.name == "nt":
-        return
-    if not (os.environ.get("CXX") or shutil.which("c++") or shutil.which("g++") or shutil.which("clang++")):
-        fail("The build needs a C++ compiler to build a small plugin for the game's clang. Install one:\n"
-             "  Debian/Ubuntu: sudo apt install g++\n"
-             "  Fedora:        sudo dnf install gcc-c++\n"
-             "  Arch:          sudo pacman -S gcc\n"
-             "  macOS:         xcode-select --install")
-    if sys.platform == "darwin" and platform.machine() == "arm64" and \
-            subprocess.run(["arch", "-x86_64", "/usr/bin/true"], capture_output=True).returncode != 0:
-        fail("The game's clang is an Intel program, which an Arm Mac runs with Rosetta 2. Install it:\n"
-             "  softwareupdate --install-rosetta --agree-to-license")
-
-
 def has_game():
     """Whether the executable is out already, or there are game files in rom/ (or its subfolders)."""
     return EXECUTABLE.is_file() or any(path.suffix.lower() in GAME_FILES for path in ROMS.rglob("*"))
@@ -114,7 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description="Build the Xenoblade Chronicles 2 decompilation.",
                                      epilog="`python build.py zkit ARGS...` runs the build's zkit.")
     parser.add_argument("--rom", type=Path, action="append", metavar="FOLDER",
-                        help="a folder holding the game's .nsp or .xci files (searched with its subfolders)")
+                        help="a folder holding the game's package (searched with its subfolders)")
     parser.add_argument("--keys", type=Path, metavar="FILE", help="prod.keys, if no emulator here has it")
     parser.add_argument("--zkit", default=ZKIT, metavar="SPEC",
                         help="install this zkit instead of the pinned one (a pip requirement or a local checkout)")
@@ -123,18 +108,16 @@ def main():
     args = parser.parse_args()
 
     if not (args.rom or args.keys or has_game()):
-        fail("The game is missing. Put your copy of Xenoblade Chronicles 2 in the rom/ folder: the base game and\n"
-             "its 3.0.1 update (.nsp or .xci), and prod.keys unless an emulator on this computer has it.\n"
-             "Or point the build at the folder they are in:\n"
+        fail("The game is missing. Put your copy of Xenoblade Chronicles 2 for Nintendo Switch 2, version 3.0.1\n"
+             "(its .nup), in the rom/ folder. Or point the build at the folder it is in:\n"
              "  python build.py --rom <folder>")
-    check_host()
     setup(args.zkit, args.ghidra)
     if args.rom or args.keys:
-        found = zkit("extract", *[str(folder.expanduser().resolve()) for folder in args.rom or []],
+        found = zkit("--target", TARGET, "extract", *[str(folder.expanduser().resolve()) for folder in args.rom or []],
                      *(["--keys", str(args.keys.expanduser().resolve())] if args.keys else []))
         if found != 0:
             return found
-    return zkit("build", "--download-build-tools")
+    return zkit("--target", TARGET, "build", "--download-build-tools")
 
 
 if __name__ == "__main__":

@@ -13,14 +13,9 @@ public:
     struct Request {
         Request(int type, const char* name, float value) : m_type(type), m_name(name), m_value(value) {}
         int m_type;          // 0x0
-#ifdef XC2_SW2
         // SW2 puts the value before the name (updateRequest reads it at 0x4 and the name at 0x8, count at 0x98)
         float m_value;       // 0x4 setExtDisp(Weapon) store 1 or 0
         const char* m_name;  // 0x8
-#else
-        const char* m_name;  // 0x8
-        float m_value;       // 0x10 setExtDisp(Weapon) store 1 or 0
-#endif
     };
 
     CharaPartUpdater() : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_10(0) {}

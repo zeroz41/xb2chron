@@ -568,11 +568,9 @@ GfPlayComEventWeather* GfPlayComEventWeather::create(WEATYPE weather) {
 }
 
 // hand4: end
-#ifdef XC2_SW2
 GfPlayComWaitEvent::GfPlayComWaitEvent() : GfPlayCom(4, false) {
     s_activate++;
 }
-#endif
 
 GfPlayComWaitEvent::~GfPlayComWaitEvent() { s_activate--; }
 
@@ -595,16 +593,11 @@ bool GfPlayComWaitEvent::update(const fw::UpdateInfo& info, bool flag) {
 }
 
 GfPlayComWaitEvent* GfPlayComWaitEvent::create(float time, GF_OBJ_HANDLE* handle) {
-#ifdef XC2_SW2
     GfPlayComWaitEvent* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWaitEvent();
     com->m_time = time;
     com->m_handle = handle;
     com->m_req = -1;
     return com;
-#else
-#line 462
-    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComWaitEvent(time, handle);
-#endif
 }
 
 GfPlayComAfterEventScript::~GfPlayComAfterEventScript() { s_activate--; }
@@ -1016,25 +1009,14 @@ void GfPlayComSalvage::end() {
     }
 }
 
-#ifdef XC2_SW2
 GfPlayComSalvage::GfPlayComSalvage(GF_OBJ_HANDLE* handle) : GfPlayCom(25, false), m_handle(handle), m_wait(3), m_step(0) {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         m_pause = scene->createPlayerPause();
     }
 }
-#endif
 
 GfPlayComSalvage* GfPlayComSalvage::create(GF_OBJ_HANDLE* handle) {
-#ifdef XC2_SW2
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComSalvage(handle);
-#else
-#line 2063
-    GfPlayComSalvage* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComSalvage(handle);
-    if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
-        com->m_pause = scene->createPlayerPause();
-    }
-    return com;
-#endif
 }
 
 // hand5: begin void GfPlayComGmkCameraSeq::start() {}
@@ -1506,9 +1488,7 @@ bool GfPlayComChainAttack::update(const fw::UpdateInfo& info, bool flag) {
     return true;
 }
 
-#ifdef XC2_SW2
 GfPlayComChainAttack::GfPlayComChainAttack() : GfPlayCom(40, true), m_step(0), m_state(0) {}
-#endif
 
 GfPlayComChainAttack* GfPlayComChainAttack::create() {
 #line 3191
@@ -1542,29 +1522,18 @@ void GfPlayComExecuteSignal::start() {
     }
 }
 
-#ifdef XC2_SW2
 GfPlayComExecuteSignal::GfPlayComExecuteSignal(bool start, GfSequentialPlaySignal* signal)
     : GfPlayCom(38, true), m_start(start), m_signal(signal) {
     if (start) {
         signal->m_active = true;
     }
 }
-#endif
 
 GfPlayComExecuteSignal* GfPlayComExecuteSignal::create(bool start, GfSequentialPlaySignal* signal) {
     if (signal == nullptr) {
         return nullptr;
     }
-#ifdef XC2_SW2
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComExecuteSignal(start, signal);
-#else
-#line 3130
-    GfPlayComExecuteSignal* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComExecuteSignal(start, signal);
-    if (start) {
-        signal->m_active = true;
-    }
-    return com;
-#endif
 }
 
 // generated: GfPlayComReturnTitle
@@ -1601,10 +1570,8 @@ bool GfPlayComGimmickTaskComplete::update(const fw::UpdateInfo& info, bool flag)
     return true;
 }
 
-#ifdef XC2_SW2
 GfPlayComGimmickTaskComplete::GfPlayComGimmickTaskComplete(gmk::GmkType type, unsigned int id, float time)
     : GfPlayCom(35, false), m_type(type), m_id(id), m_time(time) {}
-#endif
 
 GfPlayComGimmickTaskComplete* GfPlayComGimmickTaskComplete::create(gmk::GmkType type, unsigned int id, float time) {
 #line 3004
@@ -1679,12 +1646,10 @@ bool GfPlayComQuestCompleteUI::update(const fw::UpdateInfo& info, bool flag) {
     return true;
 }
 
-#ifdef XC2_SW2
 GfPlayComQuestCompleteUI::GfPlayComQuestCompleteUI(QuestID id, QuestID next, QSTATE state)
     : GfPlayCom(35, false), m_id(id), m_next(next), m_state(state), m_context(nullptr) {
     s_active++;
 }
-#endif
 
 GfPlayComQuestCompleteUI* GfPlayComQuestCompleteUI::create(QuestID id, QuestID next, QSTATE state) {
 #line 2969
@@ -1719,25 +1684,14 @@ void GfPlayComCollect::end() {
     }
 }
 
-#ifdef XC2_SW2
 GfPlayComCollect::GfPlayComCollect(GF_OBJ_HANDLE* handle) : GfPlayCom(26, false), m_handle(handle) {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         m_pause = scene->createPlayerPause();
     }
 }
-#endif
 
 GfPlayComCollect* GfPlayComCollect::create(GF_OBJ_HANDLE* handle) {
-#ifdef XC2_SW2
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComCollect(handle);
-#else
-#line 2117
-    GfPlayComCollect* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComCollect(handle);
-    if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
-        com->m_pause = scene->createPlayerPause();
-    }
-    return com;
-#endif
 }
 // end generated: GfPlayComCollect
 

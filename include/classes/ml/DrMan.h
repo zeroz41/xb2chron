@@ -124,7 +124,6 @@ public:
     static int s_nDblMemIdx;
     // tail steps it 0, 1, 2, 0 (a triple-buffer index)
     static int s_nTriNowIdx;
-#ifdef XC2_SW2
     // lbl_71011C40AC: Switch 2's tail steps it mod 2 at 30 fps, else mod 3; DrMdlObj::setAlpha/getAlpha index the
     // three-slot buffers by it where Switch 1 used s_nDblStockIdx (the name is not the original's)
     static int s_nTriStockIdx;
@@ -132,7 +131,6 @@ public:
     // the triple-buffered flags are read by it where Switch 1 read them by s_nDblIdx (DrResQueryObj::begin,
     // DrResMdoVtxMeshObj::updateInit, DrGpuCheckObj::isDeleteCall; the name is not the original's)
     static int s_nTriIdx;
-#endif
     static bool s_bSRGBMode;
     static bool s_bFogSRGB;
 
@@ -199,13 +197,9 @@ public:
         // 0x28: DrPixlPostObjCapture::update sizes its capture target from it (the names are not the original's)
         int m_captureWidth;
         int m_captureHeight;  // 0x2C
-#ifdef XC2_SW2
         // SW2 has 8 more bytes here: the constructor copies the screen size into 0x30/0x34 too, and stores at 0x38
         // and 0x3C what SW1 stores at 0x30 and 0x34; apply reads m_enable at 0x40 (record 0x48 bytes)
         unsigned char pad_30[0x10];
-#else
-        unsigned char pad_30[0x8];
-#endif
         unsigned int m_enable : 1;  // 0x38
         // render draws the enabled views without it first, then those with it (the name is not the original's)
         unsigned int m_renderLate : 1;
@@ -213,12 +207,8 @@ public:
         unsigned char pad_3C[0x4];
     };
     ViewInfo m_viewInfo[4];
-#ifdef XC2_SW2
     // SW2: m_viewInfo ends at 0x560 (records of 0x48) and 8 more bytes come before m_calcMan (0x5A8, applyView)
     unsigned char pad_560[0x48];
-#else
-    unsigned char pad_540[0x40];
-#endif
     // the current view's DrCalcMan: beginSetup stores the one it makes at 0xA0 + index * 8 here too (the name is
     // not the original's)
     DrCalcMan* m_calcMan;               // 0x580
@@ -239,12 +229,8 @@ public:
     unsigned char pad_5D0[0x8];
     IDrDrawCallback* m_callBack[16];    // 0x5D8, setCallBack/releaseCallBack
     int m_callBackNum;                  // 0x658
-#ifdef XC2_SW2
     // SW2: m_callBackNum is at 0x680 and m_drawWorkInfo at 0x690 (applyView's base)
     unsigned char pad_684[0xC];
-#else
-    unsigned char pad_65C[0x4];
-#endif
     // 0x660: one per view; DrResMdoSortCloud::alphaRender hands the one m_postParmIdx selects to
     // cloud::CloudMan::alphaRender (the name is not the original's)
     IDrDrawWorkInfo m_drawWorkInfo[4];
@@ -257,29 +243,20 @@ public:
     mm::Vec3 m_seamMapReadPos;
     bool m_seamMapAddPosMode;
     unsigned char m_captureMode[2];     // by s_nDblStockIdx: 1 on, 2 off
-#ifdef XC2_SW2
     // SW2 (0x1D31..): 5 more bytes; 0x1D38: apply stores m_glbSpd times the float at 0x1D48 here
     unsigned char pad_1C83[0x5];
     float pad_1D38;
-#else
-    unsigned char pad_1C83[0x1];
-#endif
     float m_glbSpd;  // SW2 0x1D3C (ScnRenderDrSys::setGlbSpd)
     float m_mpfWindRate;  // 0x1C88: apply sets m_mpfWindPower to m_glbSpd times it (the name is not the original's)
     // 0x1C8C: DrMdoMpfMan::update scales its wind calculators' update by it (the name is not the original's)
     float m_mpfWindPower;
-#ifdef XC2_SW2
     // 0x1D48 (SW2 only): apply scales m_glbSpd and m_mpfWindPower by it
     float pad_1D48;
-#endif
     float m_gamma;
     unsigned char pad_1C94[0x4];
     int m_postParmIdx;                  // 0x1C98, DrMdoMat::matCall_OutLineVal reads m_postParm[this] (name inferred)
     unsigned int m_viewRenderSkip;      // a bit per view
     unsigned char pad_1CA0[0x4];
-#ifndef XC2_SW2
-    float m_timeVal[2];                 // 0x1CA4, by s_nDblStockIdx: setTimeVal clamps to [0, 1] (name inferred)
-#endif
     // 0x1CAC, DrEnvironmentObjLgt::update copies it to its DrEnvironmentTime; a float: DrMdoAnim::calcAnim scales it
     // by 240 into a frame (name inferred)
     float m_hour;
@@ -290,11 +267,7 @@ public:
     unsigned char m_weatherFrameReq[2];
     bool m_homeMenu;                    // 0x1CC2, bkgHomeMenu(true) sets it
     bool m_autoResetScene;
-#ifdef XC2_SW2
     unsigned char pad_1CC4[0x48];  // SW2: m_seamReadErrMode is at 0x1DC0 (the constructor's 5)
-#else
-    unsigned char pad_1CC4[0x38];
-#endif
     // 0x1CFC: while >= 1, DrMdoCtlSeamRead::wait*Stream also set bit 10 of a seam model's flags when its stream
     // ends without data (the name is not the original's)
     int m_seamReadErrMode;
@@ -305,7 +278,6 @@ public:
     float m_seamBaseReadRange;
     float m_seamBaseVertexCheck;
     float m_seamBaseVertexMiddle;
-#ifdef XC2_SW2
     // SW2: 4 more bytes (the constructor stores 0.998 at 0x1DDC, SW1 at 0x1D10)
     unsigned char pad_1D0C[0x18];
     // 0x1DE8 (SW2): an IThreadValue (table lbl_7100E50B20, 0x88 bytes: WorkCpu::entrySwap takes it) replaces SW1's
@@ -314,10 +286,6 @@ public:
     unsigned int* m_dispOffBits;
     unsigned char pad_1DF0[0x80];
     unsigned char pad_1E70[0x18];  // 0x1E70: the constructor's bytes and words up to m_specLv (0x1E88, updateSpec)
-#else
-    unsigned char pad_1D0C[0x14];
-    unsigned int* m_dispOffBits;  // 0x1D20: a bit per display index, set = hidden (ScnObjAccPartsEtcPos::isDisp; name inferred)
-#endif
     // 0x1D28: DrPixlPostParm::updateSpec applies the post parameters of this level when it changes: 1 turns most
     // effects off, 0 restores DrIniSys's, 2 and 3 adjust (name inferred)
     int m_specLv;
@@ -334,10 +302,8 @@ public:
     bool m_seamRenderOff;
     // 0x1D7E: applyView copies it to the view's IDrDrawWorkInfo::m_viewFlag (the name is not the original's)
     bool m_viewFlag;
-#ifdef XC2_SW2
     // 0x1EDF (SW2 only): applyView copies it to the view's IDrDrawWorkInfo next to m_viewFlag
     unsigned char pad_1EDF;
-#endif
     unsigned char pad_1D7F[0x5];
     // 0x1D84: DrMdlMan::shadowRender renders nothing while set (the name is not the original's)
     bool m_mdlShadowOff;
@@ -368,46 +334,29 @@ public:
     bool m_endFlagReq;
     bool m_endFlag;                     // 0x1DA9
     bool pad_1DAA;  // 0x1DAA, DrEnvColiMan::update skips the collision test while set
-#ifdef XC2_SW2
     // SW2: m_allMiddelTexStmChk is at 0x1F3C (0x2D more bytes than SW1 from here)
     unsigned char pad_1DAB[0x5];
     FILE_PRIO m_seamReadPrio;  // SW2 0x1F14: not checked against an SW2 reader yet
     unsigned char pad_1DB4[0x24];
-#else
-    unsigned char pad_1DAB[0x5];
-    // 0x1DB0: the priority DrResMdoSeamRead::read gives its reads (the name is not the original's)
-    FILE_PRIO m_seamReadPrio;
-    unsigned char pad_1DB4[0x4];
-#endif
     bool m_allMiddelTexStmChk[2];       // 0x1DB8, by s_nDblStockIdx
     bool m_seamMapStmOk[2];             // 0x1DBA, setSeamMapStmOk writes [s_nDblIdx]
     // 0x1DBC: setSeamMapOn (DrMdoCtlSeam::calcBegin's call) sets [s_nDblIdx], isSeamMapOn reads [s_nDblStockIdx]
     // (the name is not the original's)
     bool m_seamCalc[2];
-#ifdef XC2_SW2
     // SW2: the constructor clears the byte at 0x1F44 (SW1 clears m_cameraLight); m_shdLgtType is at 0x1F48
     unsigned char pad_1F42[0x2];
     bool m_cameraLight;
     unsigned char pad_1DBF[0x3];
-#else
-    bool m_cameraLight;
-    unsigned char pad_1DBF[0x1];
-#endif
     // 0x1DC0: DrShdLgtHybrid renders the tile-based lights for 0, the clustered ones for 1, none otherwise (the name
     // is not the original's)
     int m_shdLgtType;
-#ifdef XC2_SW2
     unsigned char pad_1DC4[0x54];  // SW2: m_cloudMan is at 0x1FA0 (end)
-#else
-    unsigned char pad_1DC4[0x4C];
-#endif
     cloud::CloudMan* m_cloudMan;        // setPlaneCloudNum hands it the cloud count
     bool m_toonDirLightScale;
     unsigned char pad_1E19[0x3];
     int m_toonAmbient;                  // 3 on, 0 off
     // 0x1E20: DrPixlPostObjUnbranchToDepth::render adds its quarter pass while set (the name is not the original's)
     bool m_unbranchQuater;
-#ifdef XC2_SW2
     unsigned char pad_1E21[0x7];
     // 0x1FB8 (SW2): an IThreadValue (table lbl_7100E50B90, 0x88 bytes) replaces SW1's m_timeVal: setTimeVal stores
     // through its pointer at +0x10 (0x1FC8). The type is not modelled yet: this member stands in at its start so the
@@ -415,9 +364,6 @@ public:
     float m_timeVal[2];
     unsigned char pad_1FC0[0x80];
     unsigned char pad_2040[0x20];  // sizeof 0x2060: ScnRenderDrSys::ScnRenderDrSys news it
-#else
-    unsigned char pad_1E21[0xF];
-#endif
 };
 }  // namespace ml
 

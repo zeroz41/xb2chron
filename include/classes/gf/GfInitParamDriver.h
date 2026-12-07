@@ -42,7 +42,6 @@ public:
         unsigned char pad_6[0x8 - 0x6];
     };
 
-#ifdef XC2_SW2
     // Switch 2 orders these otherwise (GfObjSetupDriver's constructor, setupForEventCS, isAllWeapon); the
     // comments are in the Switch 1 layout below. Which of 0x180 and 0x184 is pad_90 is not known (both zeroed).
     mm::mtl::FixedVector<Entry, 32> pad_98;  // 0x78
@@ -54,22 +53,6 @@ public:
     bool m_isAllWeapon;  // 0x191
     bool pad_1a2;
     unsigned char pad_1a3;
-#else
-    unsigned int pad_90;
-    // emptied by the (implicit) destructor: ModelObj::setupModel clears its size after making the driver
-    mm::mtl::FixedVector<Entry, 32> pad_98;
-    unsigned char pad_1a0;
-    // what isAllWeapon returns (the name is not the original's)
-    bool m_isAllWeapon;
-    // GfGameEvent::createDriver sets it for an event's driver unless GfGameManager::isInMetJIJI
-    bool pad_1a2;
-    unsigned char pad_1a3;
-    unsigned int pad_1a4;
-    float pad_1a8;
-    // the driver's blade: GfEvtModelDriver keeps it, reading the driver's own when it is 0 (the name is not the
-    // original's)
-    unsigned int m_bladeId;
-#endif
 };
 }  // namespace gf
 

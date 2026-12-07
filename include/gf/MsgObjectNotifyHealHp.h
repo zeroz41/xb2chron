@@ -11,11 +11,7 @@ namespace gf {
 // it; 1.0.0's id is 0x1000039): an object's HP healed
 class MsgObjectNotifyHealHp : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x100003D, CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x100003C, CATEGORY = 0x40;
-#endif
     // StateFieldWaterDeadIdle sends itself one (inline: its code has it)
     MsgObjectNotifyHealHp() : fw::Message(ID, CATEGORY), m_heal(nullptr), m_healType(0) {}
 

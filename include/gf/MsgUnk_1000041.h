@@ -12,11 +12,7 @@ namespace gf {
 // collision objects reports the event against another component's collider
 class MsgUnk_1000041 : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000042, CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000041, CATEGORY = 0x40;
-#endif
     MsgUnk_1000041()
         : fw::Message(ID, CATEGORY), m_other(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_info(nullptr) {}
 

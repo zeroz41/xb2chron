@@ -10,9 +10,7 @@
 #include "classes/gf/GfMenuReferenceAdapter.h"
 #include "classes/ui/UIEventManager.h"
 #include "mm/mtl/FixStr.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 

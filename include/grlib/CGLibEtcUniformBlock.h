@@ -18,11 +18,9 @@ public:
 
     unsigned char* m_pBuff;  // 0x0
     unsigned int m_size;  // 0x8
-#ifdef XC2_SW2
     // SW2: the bytes of the global uniform buffer already used when it was made or rebuilt (the constructor and
     // Rebuilding pass it as fn_71008EAC70's third reference; the name is not the original's)
     unsigned int m_glbUsed;  // 0xC
-#endif
     unsigned long m_gpuAddress;  // 0x10
 };
 

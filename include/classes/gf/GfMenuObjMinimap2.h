@@ -26,11 +26,9 @@ public:
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
     virtual void update(GF_MENU_UPDATE_INFO);  // slot 4
-#ifdef XC2_SW2
     // Switch 2's slot 4 (0x71004E08B0) calls this (0x71004E0900, the update work, by a direct `bl`) and then the
     // base's update with its UpdateInfo; MapListener calls it after streaming the map images
     void update();
-#endif
     // centers "LAY_map_image" on the current map's segment offset (scaled while zoomed); false without one
     bool refreshMapPosition();
     // 256 copies of "LAY_icon"'s "IMG_icon" (hidden, suspended, masked by "IMG_map_mask") into the table

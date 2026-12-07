@@ -81,7 +81,3 @@ void DrShdLgtGlobalIBL::updateUniformBlock(int viewIdx) {
 template mm::mtl::List<ml::DrLightObjGlobalIBL*>::~List();
 template mm::mtl::_ReslistBase<ml::DrLightObjGlobalIBL*>::~_ReslistBase();
 // updateView's std::sort with CompareByPriority (updateView is not written yet)
-#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
-template void std::__sort<bool (*&)(const ml::DrLightObjGlobalIBL*, const ml::DrLightObjGlobalIBL*), ml::DrLightObjGlobalIBL**>(
-    ml::DrLightObjGlobalIBL**, ml::DrLightObjGlobalIBL**, bool (*&)(const ml::DrLightObjGlobalIBL*, const ml::DrLightObjGlobalIBL*));
-#endif

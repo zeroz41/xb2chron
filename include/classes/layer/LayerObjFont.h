@@ -30,11 +30,7 @@ public:
     // applyPartsSetup moves the s_nDebIdx one to m_work, the old one to m_oldWork, and frees that one a frame later
     // (the names are not the original's)
     LayerFontDrawBuffer::Work* m_work;
-#ifdef XC2_SW2
     LayerFontDrawBuffer::Work* m_newWork[3];  // 0x438: workRelease releases all three
-#else
-    LayerFontDrawBuffer::Work* m_newWork[2];  // 0x258
-#endif
     LayerFontDrawBuffer::Work* m_oldWork;  // 0x268
     // 0x270: LayerObjTopFont::finalRender sets it as the viewport when no mask object applies (as
     // LayerObjTopTexObj::m_viewData; the name is not the original's)

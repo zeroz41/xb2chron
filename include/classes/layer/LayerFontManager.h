@@ -43,13 +43,9 @@ public:
     // The names are not the original's.
     LayerLinkList<LayerBase> m_objList;  // 0x0: the set-up objects (update moves them from m_setupList)
     // 0x18: the objects made while LayerManager::s_nStkIdx names each, before update sets them up
-#ifdef XC2_SW2
     // SW2: three (the constructor sets up five lists from 0x0, then the three pointers from 0x78 and m_styleList at
     // 0x90; LayerAccFontObj::setMsg reads m_defaultObj at 0x80 and m_defaultStyle at 0x88)
     LayerLinkList<LayerBase> m_setupList[3];
-#else
-    LayerLinkList<LayerBase> m_setupList[2];
-#endif
     LayerLinkList<LayerBase> m_deleteList;  // 0x48: the released objects update deletes the frame after
     // the first font object (0x60) and icon object (0x68) made, what LayerAccFontObj::setMsg draws with when the
     // object has none: the second stands in for both the font and the icon object there

@@ -148,9 +148,7 @@ GfMenuManager::GfMenuManager(const GfSetupParam& param)
       m_layer72Open(false), m_layer300Open(false), m_region(0), m_optionFlag(false), m_onlyIra(false),
       m_baseGameFlag(false), pad_4113(1), m_bladeBookFlag(), pad_4118(0), pad_4120(), m_latestCommonWinID(0),
       m_mapjumpAtlasInfo(), m_titleValue(0), m_titleCount(0), m_npcMeetIds(), m_npcEntryCreated(false)
-#ifdef XC2_SW2
       , m_dispSynced(false), m_dispShown(true), pad_4158(0), pad_4398()
-#endif
 {
     bool jp = ml::DevFileTh::checkValidFileBlock("bdat/jp.bin");
     m_region = !jp;
@@ -603,17 +601,10 @@ bool GfMenuManager::isOpenCommonWindow() {
     if (mgr->m_callContext == nullptr || mgr->m_callContext->getState() == 0) {
         return false;
     }
-#ifdef XC2_SW2
     if (mgr->m_callContext->isActive() && mgr->m_callContext->m_objectId == 100) {
         return true;
     }
     return false;
-#else
-    if (!mgr->m_callContext->isActive()) {
-        return false;
-    }
-    return mgr->m_callContext->m_objectId == 100;
-#endif
 }
 
 int GfMenuManager::getCommonWindowResult() {
@@ -655,17 +646,10 @@ bool GfMenuManager::isOpenPreciousWindow() {
     if (mgr->m_callContext == nullptr || mgr->m_callContext->getState() == 0) {
         return false;
     }
-#ifdef XC2_SW2
     if (mgr->m_callContext->isActive() && mgr->m_callContext->m_objectId == 100) {
         return true;
     }
     return false;
-#else
-    if (!mgr->m_callContext->isActive()) {
-        return false;
-    }
-    return mgr->m_callContext->m_objectId == 100;
-#endif
 }
 
 void GfMenuManager::openChapterTelop(unsigned char chapter) {
@@ -673,12 +657,8 @@ void GfMenuManager::openChapterTelop(unsigned char chapter) {
     if (mgr == nullptr || !mgr->m_initialized) {
         return;
     }
-#ifdef XC2_SW2
     // chapters 1..10 as one unsigned test (Switch 2 keeps the widened chapter for the call)
     if (chapter - 1 >= 10u || mgr->m_callContext == nullptr) {
-#else
-    if (chapter < 1 || chapter > 10 || mgr->m_callContext == nullptr) {
-#endif
         return;
     }
     mgr->m_callContext->reset();
@@ -690,12 +670,8 @@ void GfMenuManager::openChapterEndTelop(unsigned char chapter) {
     if (mgr == nullptr || !mgr->m_initialized) {
         return;
     }
-#ifdef XC2_SW2
     // chapters 1..10 as one unsigned test (Switch 2 keeps the widened chapter for the call)
     if (chapter - 1 >= 10u || mgr->m_callContext == nullptr) {
-#else
-    if (chapter < 1 || chapter > 10 || mgr->m_callContext == nullptr) {
-#endif
         return;
     }
     mgr->m_callContext->reset();
@@ -964,11 +940,9 @@ void GfMenuManager::gevAccessTarget(GF_OBJ_HANDLE* handle) {
     }
 }
 
-#ifdef XC2_SW2
 void GfMenuManager::fn_7100010320(unsigned int value) {
     GfMenuObjActionWindow::fn_71003FF560(value);
 }
-#endif
 
 void GfMenuManager::gevChangeTarget(GF_OBJ_HANDLE* handle) {
     GfObjAcc acc(handle);
@@ -1336,13 +1310,9 @@ void GfMenuManager::gevMapjump(gf::GEV gev, const gf::MapjumpCallbackInfo& info)
     if (static_cast<int>(gev) == 2) {
         GfGmkLocatorAtlas& atlas = GfFieldGimmick::get()->m_locatorAtlas;
         if (atlas.m_info.m_mapId >= 1) {
-#ifdef XC2_SW2
             if (info.m_skipAtlasRestore != 1) {
                 m_mapjumpAtlasInfo = atlas.m_info;
             }
-#else
-            m_mapjumpAtlasInfo = atlas.m_info;
-#endif
             atlas.dispose();
         }
     } else if (static_cast<int>(gev) == 6) {

@@ -11,11 +11,7 @@ namespace gf {
 // GfComEffectCaster::recieveMessage hands it to procMsgFxBuff. The field names are not the original's.
 class MsgFxBuff : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000051;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x100004F;
-#endif
     unsigned char pad_8[0x8];
     GfObj* pad_10;  // the object procMsgFxBuff hands effectStart (EffectSetUp::pad_20)
 };

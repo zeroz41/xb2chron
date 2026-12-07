@@ -38,7 +38,6 @@ public:
     // 0x10: linkTopB animated parts (setup builds them after the m_parts table; update updates each)
     DrResMdoInstPartsAnm* m_partsAnm;
     unsigned char pad_18[0x18];
-#ifdef XC2_SW2
     // SW2's object is 0x40 (its constructor at 0x710087C450 zeroes 0x30-0x3F; DrMdoCtlPos and DrMdoCtlSeam place
     // their next member 0x10 later). Its release (0x710087C460) destroys pad_30 of m_partsAnm (0x1B0 each),
     // pad_38 + pad_3C 0xC8-byte objects at 0x18 and pad_34 0xD90-byte ones at 0x28: counts, names unknown.
@@ -46,7 +45,6 @@ public:
     int pad_34;
     int pad_38;
     int pad_3C;
-#endif
 };
 }  // namespace ml
 

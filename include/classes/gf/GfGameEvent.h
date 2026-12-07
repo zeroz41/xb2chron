@@ -157,7 +157,6 @@ public:
 
     // the names are not the original's unless a function above says so
     unsigned int m_flags;  // bit 0: setCancelFlag's
-#ifdef XC2_SW2
     // SW2 moves m_initialized and m_afterEventStartID behind m_disp (initialize/finalize: m_eventMem 0xC, m_eventMem2
     // 0x10, m_initialized 0x3B; clear: m_mapjumped 0x14, m_layerPause 0x18, m_afterEventStartID 0x3C): 8 smaller
     mtl::ALLOC_HANDLE m_eventMem;  // initialize's "GfTalk" memory (getEventMem returns it)
@@ -167,16 +166,6 @@ public:
     bool m_disp[27];  // setDisp(EVTDISP)'s flags
     bool m_initialized;  // initialize sets it, finalize clears it
     int m_afterEventStartID;  // setAfterEventStartID's
-#else
-    bool m_initialized;  // initialize sets it, finalize clears it
-    mtl::ALLOC_HANDLE m_eventMem;  // initialize's "GfTalk" memory (getEventMem returns it)
-    mtl::ALLOC_HANDLE m_eventMem2;  // finalize erases it too
-    int m_afterEventStartID;  // setAfterEventStartID's
-    int m_mapjumped;  // gevMapjump sets it for GEV 6 while an event plays
-    GF_LP_HANDLE* m_layerPause;  // clear hands it to GfLayerPause::destroyLayerPause
-    bool m_disp[27];  // setDisp(EVTDISP)'s flags
-    unsigned char pad_43[5];
-#endif
     mm::mtl::FixedVector<unsigned int, 1024> m_dispObjects;  // clear empties it
     mm::mtl::FixedList<GfEvtModel*, 128> m_models;  // update runs each model
     CFILTER_HANDLE m_colorFilter;  // setColorFilter's GfGameEnv filter
@@ -189,19 +178,12 @@ public:
     int m_playEventId;  // getPlayEventId's
     int m_playBladeId;  // getPlayBladeId's
     int pad_1914;
-#ifndef XC2_SW2
-    // the name is not the original's: SCOM_QUEST_REACH::exec waits (in GF_STATE 20) until it is 2 or more
-    // (1.0.0 read it at 0x1914)
-    int m_eventPhase;
-#endif
     GF_SE_CATEGORY_HANDLE* m_categoryHandle;  // setCategoryVolume's GfSound category handle
     GF_SE_CATEGORY_HANDLE* m_csCategoryHandle;  // updateCsEventCategoryVolume's
     bool m_csEventMute;  // updateCsEventCategoryVolume mutes category 13 while it is set
     bool m_stop;  // stop sets it, isStop returns it
-#ifdef XC2_SW2
     // SW2 keeps it after m_stop (gevPlayEvent stores it at 0x1924, the constructor clears it there): 8 smaller
     int m_eventPhase;
-#endif
     GfEvtSe m_se;  // createSe, destroySe and isLoadedSe forward to it
     float m_fadeInWaitSec;  // setFadeInSec's first
     float m_fadeInSec;  // setFadeInSec's second

@@ -4,9 +4,7 @@
 #include "ptlib/IntrusiveList.h"
 #include "classes/effect/SystemManager.h"
 #include "mm/mtl/FixedArray.h"
-#ifdef XC2_SW2
 #include "classes/ml/threadval.h"
-#endif
 #include <string.h>
 
 namespace ptlib { class FxHeader; class StaticAllocObj; }
@@ -119,16 +117,10 @@ public:
     // releases an emitter's stream and particles and takes it off the active list
     void removeEmitterActive(EmitterObj* pEmitter);
 
-#ifdef XC2_SW2
     // SW2 keeps the bond lines' points in a threadval: init's 0x46F0-byte EmitterManager starts with its out-of-line
     // constructor (0x71008BEC80: 0xB90-byte copies from 0x20, m_cpuBank at 0x4580) and updateKizunaPos writes the
     // copy at +0x10 (m_cpu); everything after it sits 0x2EB0 later (the name is not the original's)
     ml::threadval<mm::mtl::FixedArray<KizunaWork, 8> > m_kizunaWorks;
-#else
-    // two sets of the bond lines' points: SystemManager::updateKizunaPos writes set m_flip, tail copies it to the
-    // other (the name is not the original's)
-    mm::mtl::FixedArray<KizunaWork, 8> m_kizunaWorks[2];
-#endif
     float m_categorySpeed[1];  // indexed by category; the count is not known yet
     unsigned char pad_1704[0x44];
     unsigned long pad_1748;  // clear zeroes it
@@ -152,13 +144,11 @@ public:
     IntrusiveList<EmitterSetNode> m_emitterSetList;
     // the emitter sets' nodes not in use (emitter_set_link takes them; the name is not the original's)
     IntrusiveList<EmitterSetNode> m_emitterSetFreeList;
-#ifdef XC2_SW2
     // SW2's 0x46F0 bytes end with three more: clear zeroes 0x46D0 and 0x46D8, init sets 0x46E0 to
     // "bl302009_attack_00_00" (the names are not the original's)
     unsigned long pad_46d0;
     unsigned short pad_46d8;
     const char* pad_46e0;
-#endif
 };
 }}  // namespace ptlib::emitter
 

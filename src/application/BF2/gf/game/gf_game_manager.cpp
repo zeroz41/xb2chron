@@ -144,9 +144,7 @@
 #include "classes/gf/GfAutoTalkManager.h"
 #include "classes/gf/GfGameTarget.h"
 #include "classes/gf/GfItemManager.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -659,7 +657,6 @@ bool GfGameManager::isFieldLockMsgOK() {
     if (!isEnableFieldAccess()) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2 tests the scene again after the call (cmp, cset, and): a flag-and-value pair, the value unset without
     // a scene
     GfGameScene* scene = GfGameScene::get();
@@ -668,12 +665,6 @@ bool GfGameManager::isFieldLockMsgOK() {
         free = scene->isControlFree();
     }
     return scene != nullptr && free;
-#else
-    if (GfGameScene* scene = GfGameScene::get()) {
-        return scene->isControlFree();
-    }
-    return false;
-#endif
 }
 
 bool GfGameManager::isEnableFieldAccess() {
@@ -1479,7 +1470,6 @@ bool GfGameManager::isEvent(bool sequential) {
 }
 
 bool GfGameManager::isPlayEventHideChar(GF_OBJ_HANDLE* handle) {
-#ifdef XC2_SW2
     // Switch 2 tests the scene again at the end (cmp, cset, and), as isFieldLockMsgOK
     GfGameScene* scene = GfGameScene::get();
     bool hidden;
@@ -1491,16 +1481,6 @@ bool GfGameManager::isPlayEventHideChar(GF_OBJ_HANDLE* handle) {
         }
     }
     return scene != nullptr && hidden;
-#else
-    bool hidden = false;
-    if (GfGameScene* scene = GfGameScene::get()) {
-        GfObjAcc acc(handle);
-        if (scene->isPlayEvent()) {
-            hidden = !acc.isDisp(static_cast<OBJDISP>(0));
-        }
-    }
-    return hidden;
-#endif
 }
 
 bool GfGameManager::isField() {
@@ -1723,7 +1703,6 @@ bool GfGameManager::isPlayEvent() {
 
 bool GfGameManager::isGmkTutorialSequenceOK() {
     GfGameScene* scene = GfGameScene::get();
-#ifdef XC2_SW2
     // Switch 2 tests the scene again at the end (cmp, cset, and), as isFieldLockMsgOK
     bool stop;
     if (scene != nullptr) {
@@ -1731,13 +1710,6 @@ bool GfGameManager::isGmkTutorialSequenceOK() {
                scene->isPlayerStopFlag(static_cast<PLSTOP>(4)) || scene->isPlayerStopFlag(static_cast<PLSTOP>(5));
     }
     return scene != nullptr && stop;
-#else
-    if (scene == nullptr) {
-        return false;
-    }
-    return scene->isPlayerStopFlag(static_cast<PLSTOP>(1)) || scene->isPlayerStopFlag(static_cast<PLSTOP>(3)) ||
-           scene->isPlayerStopFlag(static_cast<PLSTOP>(4)) || scene->isPlayerStopFlag(static_cast<PLSTOP>(5));
-#endif
 }
 
 bool GfGameManager::isAutoTalkOK() {

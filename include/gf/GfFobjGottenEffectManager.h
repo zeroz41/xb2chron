@@ -22,14 +22,9 @@ public:
         // object followed
         mm::Vec3 m_points[4];
         unsigned int m_handle;  // EffectManager's handle: dispose kills it
-#ifdef XC2_SW2
         // Switch 2 keeps the time at 0x44 and the object at 0x48 (update reads them there; dispose steps 0x50)
         float m_time;  // update adds its time step; past 0.8 the effect is dead and erased
         GF_OBJ_HANDLE* m_target;  // the object followed (update reads its world transform through GfObjAcc)
-#else
-        GF_OBJ_HANDLE* m_target;  // the object followed (update reads its world transform through GfObjAcc)
-        float m_time;  // update adds its time step; past 0.8 the effect is dead and erased
-#endif
     };
 
     GfFobjGottenEffectManager(const CreateInfo* info);
@@ -46,11 +41,9 @@ public:
     // info's byte at 0x18; the name is not the original's)
     void* m_effectRes[3];
     mm::mtl::Vector<EffectInfo> m_effects;  // the name is not the original's
-#ifdef XC2_SW2
     // Switch 2's constructor (fn_71002DA680) sets this byte to 1; createEffect needs it set while the byte
     // fn_710054D360 tests is set (the name is not the original's)
     bool pad_40;
-#endif
 };
 }  // namespace gf
 

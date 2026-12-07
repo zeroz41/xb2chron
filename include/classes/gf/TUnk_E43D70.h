@@ -1,7 +1,6 @@
 #ifndef CLASSES_GF_TUNK_E43D70_H
 #define CLASSES_GF_TUNK_E43D70_H
 
-#ifdef XC2_SW2
 namespace gf {
 
 // table 0x7100E43D70. Placeholder name: a class new in Switch 2 (unit_710062D300), vtable lbl_7100E43D70 (no RTTI; slots fn_710062DB20,
@@ -21,6 +20,5 @@ public:
 };
 
 }  // namespace gf
-#endif
 
 #endif

@@ -43,11 +43,9 @@ public:
     bool m_opened;
     bool m_active;
     GfMenuSequence<GfMenuObjBladeSwitch, 8> m_seq;  // no job uses it in 3.0.1
-#ifdef XC2_SW2
     // Switch 2's object is 0x2B8 (D0 deletes that much) while its sequence ends at 0x2B0 (the constructor's stores):
     // nothing in the unit reads these 8 bytes
     unsigned char pad_2B0[8];
-#endif
 };
 }  // namespace gf
 

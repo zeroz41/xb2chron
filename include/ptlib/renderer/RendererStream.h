@@ -34,13 +34,9 @@ public:
 
     static EffStateManager* s_instance;  // the constructor sets it, the destructor clears it
 
-#ifdef XC2_SW2
     // 33 on SW2: the constructor (0x71008CBD90) builds one more at 0x400 and initSampler sets it up, so everything
     // below is 0x20 further (begin's m_instans is at 0x638) and RenderManager::init allocates 0x740 bytes
     grlib::CGLibSampler m_samplers[33];
-#else
-    grlib::CGLibSampler m_samplers[32];
-#endif
     // the vertex fetch objects of the streams' sizes 16?, 20, 24, ... 40 (StreamObj::initFetchVertex takes
     // [1] to [6]); the destructor releases each with its instanced counterpart
     grlib::CGLibVtxFetch m_fetch[7];

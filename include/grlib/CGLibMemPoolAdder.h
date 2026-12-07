@@ -25,10 +25,8 @@ public:
     static const ml::CriticalSection& getCriticalSection();
     CGLibPartsMemPool* m_pHead;  // 0x0
     CGLibPartsMemPool* m_pTail;  // 0x8
-#ifdef XC2_SW2
     // SW2 (0x18 bytes): a word after the list, cleared as made (constructor 0x71008D5470)
     unsigned int pad_10;
-#endif
 };
 }  // namespace grlib
 

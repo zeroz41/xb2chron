@@ -32,12 +32,10 @@ public:
     void* m_samplerBuf;               // 0x20: the samplers' allocation, freed by the destructor
     int m_samplerNum;                 // 0x28
     grlib::CGLibSampler* m_samplers;  // 0x30: m_samplerNum of them
-#ifdef XC2_SW2
     // Switch 2: setupSampler allocates m_samplerNum * 0x24 bytes, the samplers then a float per sampler from here,
     // and stores each Entry's m_lod in it (DrMdoSamplerMan's destructor deletes 0x48-byte objects)
     float* m_lods;  // 0x38 (the name is not the original's)
     float pad_40;   // 0x40: setupSampler and setup compare it with 0.0
-#endif
 };
 }  // namespace ml
 

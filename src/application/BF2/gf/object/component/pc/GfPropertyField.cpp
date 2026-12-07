@@ -42,9 +42,7 @@
 #include "classes/gf/GfComCollider.h"
 #include "classes/fw/ColiObject.h"
 #include "gf/MsgObjectFlushProperty.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf { namespace pc {
 

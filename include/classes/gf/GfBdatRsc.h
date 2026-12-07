@@ -167,17 +167,13 @@ public:
     CBdatWrapper* m_fpRscNpcWpn;  // 0x30
     CBdatWrapper* m_fpRscMobList;  // 0x38
     CBdatWrapper* m_fpRSC_PcWpn;  // 0x40
-#ifdef XC2_SW2
     CBdatWrapper* m_fpRSC_PcWpn_MP;  // 0x48 (named after its table, BDAT_RSC_PcWpn_MP)
-#endif
     CBdatWrapper* m_fpRSC_PcWpnMount;  // 0x48 (Switch 2: 0x50)
     CBdatWrapper* m_fpRscEnWpn;  // 0x50 (Switch 2: 0x58)
     CBdatWrapper* m_fpRSC_TboxList;  // 0x58 (Switch 2: 0x60)
     CBdatWrapper* m_fpRSC_MapObjList;  // 0x60 (Switch 2: 0x68)
-#ifdef XC2_SW2
     CBdatWrapper* m_fpRSC_MPlusGmkList;  // 0x70 (named after its table, BDAT_RSC_MPlusGmkList)
     CBdatWrapper* m_fpRSC_MPlusEscortGmkList;  // 0x78 (named after its table, BDAT_RSC_MPlusEscortGmkList)
-#endif
     CBdatWrapper* m_fpDriverParam;  // 0x68 (Switch 2: 0x80)
     CBdatWrapper* m_fpVoiceTable;  // 0x70
     CBdatWrapper* m_fpVoiceTableBlade;  // 0x78

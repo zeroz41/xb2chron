@@ -325,11 +325,7 @@ void DrPixlMan::resetColorBuff(bool capture) {
             }
         }
     }
-#ifdef XC2_SW2
     m_objTbl->m_flags |= 0x40;  // SW2 moved this bit from 0x20 (updateShadowDisplayList clears it)
-#else
-    m_objTbl->m_flags |= 0x20;
-#endif
     if ((m_objTbl->m_flags & 4) && m_objTbl->m_capture != nullptr) {
         m_objTbl->m_capture->setTextureInfo(m_drMan->m_curViewInfo->m_renderWidth,
                                             m_drMan->m_curViewInfo->m_renderHeight,
@@ -382,16 +378,10 @@ grlib::CGLibRenderTarget* DrPixlMan::getResponsiveAAMask() { return m_objTbl->m_
 void DrPixlMan::displayUpdate() { m_objTbl->m_deferred->displayUpdate(); }
 
 void DrPixlMan::updateShadowDisplayList() {
-#ifdef XC2_SW2
     // SW2 moved this m_flags bit (resetColorBuff sets it) from 0x20 to 0x40
     if (m_objTbl->m_flags & 0x40) {
         m_objTbl->m_flags &= ~0x40;
     }
-#else
-    if (m_objTbl->m_flags & 0x20) {
-        m_objTbl->m_flags &= ~0x20;
-    }
-#endif
 }
 
 void DrPixlMan::afterUpdate(int mode) {
@@ -2393,7 +2383,6 @@ void DrPixlPostObjHistgram::resetMaxLuminance(float maxLum) {
 void DrPixlTileParm::update() { m_idx = DrMan::get()->m_qualityMode == 0; }
 
 DrPixlMdlSampler::DrPixlMdlSampler() {
-#ifdef XC2_SW2
     // SW2 starts both samplers at 10 and 3 (SW1: 4 and 1)
     m_cur.m_value0 = 10;
     m_cur.m_value1 = 3;
@@ -2401,14 +2390,6 @@ DrPixlMdlSampler::DrPixlMdlSampler() {
     m_next.m_value0 = 10;
     m_next.m_value1 = 3;
     m_next.m_flag = false;
-#else
-    m_cur.m_value0 = 4;
-    m_cur.m_value1 = 1;
-    m_cur.m_flag = false;
-    m_next.m_value0 = 4;
-    m_next.m_value1 = 1;
-    m_next.m_flag = false;
-#endif
 }
 
 bool DrPixlMdlSampler::update() {
@@ -2532,11 +2513,7 @@ void DrPixlPostParm::calcReductionBuffer(int& width, int& height) {
 // setOverrideToneMap, loads m_override.m_cpu for each store), on SW1 the one by DrMan::s_nDblIdx (an inline helper:
 // the name is not the original's)
 inline DrPixlPostParm::stOverrideParm& DrPixlPostParm::overrideParm() {
-#ifdef XC2_SW2
     return *m_override.m_cpu;
-#else
-    return m_override[DrMan::s_nDblIdx];
-#endif
 }
 
 void DrPixlPostParm::setOverrideToneMap(float value) {

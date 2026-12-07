@@ -1622,9 +1622,6 @@ void GfAssetSetupNpc::setup(GF_ASSET_HANDLE* handle, const GfInitParamNpc& param
 
     // the motion's name: the np423000 motions take asset type 18; types 15 and 18 add "Mot"
     auto makeMotName = [&](const char* file) {
-#ifndef XC2_SW2  // Switch 2's build has no empty-name check here
-        NN_ABORT_UNLESS(*file != '\0');
-#endif
         GfAssetType type = info.m_type;
         if (strstr(file, "np423000") != nullptr) {
             type = static_cast<GfAssetType>(18);
@@ -2013,9 +2010,6 @@ void GfAssetSetupMob::setup(GF_ASSET_HANDLE* handle, const GfInitParamMob& param
     requestCoreResource(core, handle, info.m_type);
 
     auto makeMotName = [&](const char* file) {
-#ifndef XC2_SW2  // Switch 2's build has no empty-name check here
-        NN_ABORT_UNLESS(*file != '\0');
-#endif
         GfAssetType type = static_cast<GfAssetType>(strstr(file, "np423000") == nullptr ? 15 : 18);
         makeAssetNamePrefix(name, type, file, "Mot");
         info.m_type = type;

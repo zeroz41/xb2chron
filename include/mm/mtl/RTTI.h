@@ -12,11 +12,7 @@ public:
     // first. A loop-free one is folded into initialized data instead.
     // Switch 2 keeps no type names: every class's m_rtti names the empty string (the one "" every unit shares),
     // while its getName() still returns the class's name.
-#ifdef XC2_SW2
     RTTI(const char* name, const RTTI* base, const RTTI* base2) : m_name("") {
-#else
-    RTTI(const char* name, const RTTI* base, const RTTI* base2) : m_name(name) {
-#endif
         for (int i = 0; i < 2; i++) {
             m_bases[i] = nullptr;
         }

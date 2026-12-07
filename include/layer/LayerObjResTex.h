@@ -22,14 +22,10 @@ public:
     bool updateTexutre(grlib::CGLibTextureBuffer** textures, LayerTextureObj* textureObj);
 
     LayerLinkList<LayerResAddTexObj> m_list;          // 0x0
-#ifdef XC2_SW2
     LayerLinkList<LayerResAddTexObj> m_addLists[3];  // 0x18: by LayerManager::s_nStkIdx
     // 0x60 (SW2): clear() zeroes both after deleting the lists; readers unknown
     unsigned short pad_60;
     unsigned char pad_62;
-#else
-    LayerLinkList<LayerResAddTexObj> m_addLists[2];  // 0x18: by LayerManager::s_nStkIdx
-#endif
 };
 }  // namespace layer
 

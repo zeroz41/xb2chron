@@ -13,14 +13,7 @@ namespace gf {
 class GfPlayComQuestCompleteUI : public GfPlayCom {
 public:
     // counts itself in s_active (the field names are not the original's)
-#ifdef XC2_SW2
     GfPlayComQuestCompleteUI(QuestID id, QuestID next, QSTATE state);  // out of line on Switch 2 (0x7100387730)
-#else
-    GfPlayComQuestCompleteUI(QuestID id, QuestID next, QSTATE state)
-        : GfPlayCom(35, false), m_id(id), m_next(next), m_state(state), m_context(nullptr) {
-        s_active++;
-    }
-#endif
     static GfPlayComQuestCompleteUI* create(QuestID id, QuestID next, QSTATE state);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComQuestCompleteUI();  // slot 1

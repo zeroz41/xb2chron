@@ -38,9 +38,7 @@
 #include "gf/GfQuestUtil.h"
 #include "classes/ui/UIShapeRing.h"
 #include "classes/gf/GfMenuObjMainMenu2.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -1274,17 +1272,7 @@ namespace gf {
 }  // namespace gf
 
 // initialize's std::sort (not written yet) instantiates the libc++ sort core for the id lists.
-#ifndef XC2_SW2  // libc++ 3.9.1's sort core (the Switch 2 build's libc++ 19 has its own)
-template void std::__sort<gf::GfMenuObjHitonowa::CompareEntry&, unsigned int*>(unsigned int*, unsigned int*,
-                                                                              gf::GfMenuObjHitonowa::CompareEntry&);
-#endif
 
-#ifdef XC2_SW2
 template bool gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjHitonowa, 16>>(const mm::mtl::Delegate<bool()>*);
-#endif

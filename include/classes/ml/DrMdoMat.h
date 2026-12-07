@@ -24,9 +24,7 @@ public:
           pad_C0(0.0f, 0.0f, 0.0f), m_colorScale(1.0f), m_speed(1.0f), m_singleAlpha(1.0f), m_outLineDist(0.0f) {
         m_alpha[0] = 1.0f;
         m_alpha[1] = 1.0f;
-#ifdef XC2_SW2
         m_alpha[2] = 1.0f;
-#endif
         // the original zeroes 0x40..0x70 after the identity copy (the body, not the initializer list)
         m_pAvatarColor = nullptr;
         pad_48 = nullptr;
@@ -42,11 +40,7 @@ public:
     // DrMdlObj::setAlpha stores at 0x4E0 + idx * 4, DrMdoCtl's constructor sets 0x4E8 to 1.0f too (m_colorScale
     // follows at 0x4EC), getVanishEffectWrk indexes index * 4 + bank, and varStTex_VolumeTex00 and
     // ScnObjAccVolumeFade::getRatio ask for bank 3
-#ifdef XC2_SW2
     static const int DBL_BUF_NUM = 3;
-#else
-    static const int DBL_BUF_NUM = 2;
-#endif
 
     void updateMatCallBack(const unsigned int* dispBits);
     // DrMdoCtlSeamRead::waitMpfMdlStream passes four blocks of an MdsSeamMpfMapHead (the return type is not known)
@@ -137,11 +131,9 @@ public:
     // 0x60, by DrMan::s_nDblStockIdx: the node matrices DrMdoNode::getNodeMatrix/setNodeMatrix index (the name is
     // not the original's)
     mm::Mat44* m_pNodeMats[2];
-#ifdef XC2_SW2
     // SW2 adds a 0x410-byte object here with its own table (lbl_7100E50AD8), built by fn_710082D120 (it holds
     // WorkCpu::entrySwap thread values; DrMdoNode::setNodeMatrix reads its node matrices from it): m_matrix is at 0x480
     unsigned char pad_70[0x410];
-#endif
     mm::Mat44 m_matrix;  // 0x70, DrMdoCtl::setMatrix (the name is not the original's)
     mm::Vec3 m_offsetPos;  // 0xB0, DrMdoCtl::setOffsetPos (the name is not the original's)
     mm::Vec3 pad_C0;  // 0xC0, zeroed by the constructor

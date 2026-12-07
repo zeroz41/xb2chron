@@ -111,11 +111,6 @@ public:
     DrResMdoLodObj* m_lodObj;
     DrResQueryAcc* m_queryAcc;  // 0x1F8, occRender's box query (the name is not the original's)
     DrResEtcPamObj* m_etcParams;  // 0x200, ScnObjAccEtcParams's
-#ifndef XC2_SW2
-    // SW2 has none: its m_etcParams is at 0x610 and m_cldMdlData right after it at 0x618 (callNomSetupRender,
-    // setDeleteCall)
-    unsigned char pad_208[0x8];
-#endif
     // 0x210: setDeleteCall stops its display (the name is not the original's)
     cloud::CloudMdlDataObj* m_cldMdlData;
     // 0x218: the after image updateAfterImage shows; it takes over m_afterImageStock[s_nDblStockIdx] (the name is

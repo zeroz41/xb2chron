@@ -11,11 +11,7 @@ namespace gf {
 // component's state "S_<motion resource name past its first 3 characters>_" + "idle" or "btidle")
 class MsgObjectForceWeaponMount : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000044, CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000043, CATEGORY = 0x40;
-#endif
     // GfObjUtil::resetWeaponMotion sends it to each of a mount's weapons (inline)
     MsgObjectForceWeaponMount(unsigned int mount, gf::GF_OBJ_HANDLE* handle)
         : fw::Message(ID, CATEGORY), m_mount(mount), m_handle(handle) {}

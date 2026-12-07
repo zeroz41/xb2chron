@@ -10,11 +10,7 @@ namespace gf {
 // (GfEffectGround::emitSplashdownEffect). The field name is not the original's.
 class MsgFxSplashdown : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x100005B, CATEGORY = 0x100;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000059, CATEGORY = 0x80;
-#endif
     explicit MsgFxSplashdown(bool big) : fw::Message(ID, CATEGORY), m_big(big) {}
 
     bool m_big;  // the big splash (a big-splash fall into water deeper than the sound's water threshold)

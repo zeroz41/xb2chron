@@ -91,7 +91,6 @@ ScnObjClip::~ScnObjClip() {}
 
 ScnObjEnvColi::~ScnObjEnvColi() {}
 
-#ifdef XC2_SW2
 // SW2 (0x7100BBD400): the flags are the calculation copy's; it sets bit 8 first, clears them with the transform
 // and ends with bits 0, 1, 4 and 6
 ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSpd(1.0f), m_unkValue(1.0f) {
@@ -119,29 +118,6 @@ ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSp
     flags.m_warp = true;
     flags.m_unkFlag6 = true;
 }
-#else
-ScnObjModel::ScnObjModel(Scn* scn, const char* name)
-    : ScnObj(scn, 1), m_frameSpd(1.0f), m_unkValue(1.0f), m_disp(true), m_clip(true), pad_bits2(0), m_warp(false),
-      m_mdlType3(false), m_unkFlag6(false), pad_bits7(0), m_dispReq(true), pad_bits17(0) {
-    if (name != nullptr) {
-        m_mdlName = name;
-        int dot = m_mdlName.findLast('.');
-        if (dot != -1 && m_mdlName.m_nLen > dot) {
-            m_mdlName.m_str[dot] = '\0';
-            m_mdlName.m_nLen = dot;
-        }
-        m_mdlName += ".wismt";
-    }
-    m_info.m_cpu->m_trans.clear();
-    m_info.setCopy();
-    mm::Vec3& ofs = m_offsetInfo.m_cpu->m_ofs;
-    ofs.x = 0.0f;
-    ofs.y = 0.0f;
-    ofs.z = 0.0f;
-    m_offsetInfo.setCopy();
-    m_unkFlag6 = true;
-}
-#endif
 
 void ScnObjModel::setDelete() {
     m_delete = true;
@@ -155,7 +131,6 @@ void ScnObjModel::setFrameSpd(float spd) {
     m_frameSpd = spd;
 }
 
-#ifdef XC2_SW2
 bool ScnObjModel::isDisp() const {
     return m_info.m_cpu->m_flags.m_disp;
 }
@@ -167,15 +142,6 @@ bool ScnObjModel::isClip() const {
 ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD8E0(bool cpu) {
     return &(cpu ? m_info.m_cpu : m_info.m_render)->m_flags;
 }
-#else
-bool ScnObjModel::isDisp() const {
-    return m_disp;
-}
-
-bool ScnObjModel::isClip() const {
-    return m_clip;
-}
-#endif
 
 ScnObjIBL::~ScnObjIBL() {}
 
@@ -620,11 +586,7 @@ void ScnObjModel::setPos(const mm::Vec3& pos) {
 
 void ScnObjModel::setPosWarp(const mm::Vec3& pos) {
     m_info.m_cpu->m_trans.m_pos = pos;
-#ifdef XC2_SW2
     m_info.m_cpu->m_flags.m_warp = true;
-#else
-    m_warp = true;
-#endif
 }
 
 void ScnObjModel::addPos(const mm::Vec3& pos) {
@@ -667,7 +629,6 @@ mm::Vec3& ScnObjModel::getOffsetInfo(bool cpu) {
     return (cpu ? m_offsetInfo.m_cpu : m_offsetInfo.m_render)->m_ofs;
 }
 
-#ifdef XC2_SW2
 void ScnObjModel::setDisp(bool on) {
     FLAGS& flags = m_info.m_cpu->m_flags;
     if (on) {
@@ -685,23 +646,6 @@ void ScnObjModel::setClip(bool on) {
         flags.m_clip = false;
     }
 }
-#else
-void ScnObjModel::setDisp(bool on) {
-    if (on) {
-        m_dispReq = true;
-    } else {
-        m_dispReq = false;
-    }
-}
-
-void ScnObjModel::setClip(bool on) {
-    if (on) {
-        m_clip = true;
-    } else {
-        m_clip = false;
-    }
-}
-#endif
 
 void ScnObjLight::setPos(const mm::Vec3& pos) {
     m_info.m_cpu->m_trans.m_pos = pos;

@@ -45,14 +45,10 @@ public:
     GrlDepthFormat m_format;  // 0x00 (CGLibTexture_plf::setupDepthBuff)
     unsigned short m_width;   // 0x04
     unsigned short m_height;  // 0x06
-#ifdef XC2_SW2
     // SW2: the flags are a halfword at 0xA (CGLibDepthTarget::releaseWork 0x71008DF490 ldrh/strh 0x1A, the
     // constructor 0x71008E1A10 strh 0xA)
     unsigned char pad_8[0x2];
     unsigned short m_flags;   // 0x0A: 1 = texture initialized, 2 = owns m_pData
-#else
-    unsigned int m_flags;     // 0x08: 1 = texture initialized, 2 = owns m_pData
-#endif
     unsigned char pad_C[0x4];
     NVNtexture* m_pNvnTexture;  // 0x10: from CGLibSystemContext::m_textureAlloc
     void* m_pStorage;           // 0x18: the texture's memory (pool memory + offset)
@@ -61,17 +57,8 @@ public:
 
     // CGLibDepthTarget's constructor and destructor inline these (the name delayRelease is not the original's;
     // CGLibTextureBuffer::delayRelease without the ids and the memory pool)
-#ifdef XC2_SW2
     // SW2 builds the constructor out of line (fn_71008E1A10, CGLibUniBaseUtility's unit)
     CGLibDepthBuffer();
-#else
-    CGLibDepthBuffer() {
-        m_flags = 0;
-        m_dataSize = 0;
-        m_pStorage = nullptr;
-        m_pData = nullptr;
-    }
-#endif
     ~CGLibDepthBuffer() { release(); }
     // defined inline in CGLibUniBaseUtility.cpp, its only user
     void delayRelease();

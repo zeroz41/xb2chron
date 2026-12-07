@@ -4627,11 +4627,7 @@ void DrMdoCtlSeamAll::noOffScreenUpdate() {
     if (!m_seamRead.isRead()) {
         m_seamRead.release();
         if (m_offScreenCnt >= 4) {
-#ifdef XC2_SW2
             m_dispFlags |= 0x38;  // SW2 sets a third of setDeleteCall's 8 << index bits
-#else
-            m_dispFlags |= 0x18;
-#endif
         }
     }
     if (!(m_seamFlags & 0x1000)) {

@@ -60,7 +60,6 @@ public:
     virtual void gevCameraControl(unsigned int) {}  // slot 39
     virtual void gevChangeTarget(gf::GF_OBJ_HANDLE*) {}  // slot 40
     virtual void gevAccessTarget(gf::GF_OBJ_HANDLE*) {}  // slot 41
-#ifdef XC2_SW2
     // Switch 2 only: slot 42 (+0x150); every later slot is one higher there. Evidence: Switch 2's table
     // 0x7100E2C978 has 64 slots against 63, its run of empty bodies 0x71000100A0.. grows by one (this slot,
     // 0x7100010320) while gevMapjump/gevBattleStart/gevBattleEnd keep their own copies (0x7100152220/30/40, slots
@@ -69,7 +68,6 @@ public:
     // One 32-bit argument: GfEvent's caller fn_71003961E0 passes its w0 on as w1, and GfMenuManager's override
     // hands it to GfMenuObjActionWindow::fn_71003FF560 as a 16-bit position (signedness unproven)
     virtual void fn_7100010320(unsigned int) {}  // slot 42
-#endif
     virtual void gevMapjump(gf::GEV, gf::MapjumpCallbackInfo const&) {}  // slot 42
     virtual void gevBattleStart() {}  // slot 43
     virtual void gevBattleEnd() {}  // slot 44

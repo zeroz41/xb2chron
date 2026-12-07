@@ -30,9 +30,7 @@
 #include "gf/GfReqParam.h"
 #include "mm/Vec2.h"
 #include "mm/mtl/FixStr.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -401,19 +399,11 @@ bool GfMenuObjBladeSet2::checkBladeSet(unsigned int blade, GfMenuBladeList* list
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjBladeSet2>(const mm::mtl::Delegate<bool(float)>*, float);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjBladeSet2>(const mm::mtl::Delegate<bool()>*);
-
-template bool gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjBladeSet2, 8>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

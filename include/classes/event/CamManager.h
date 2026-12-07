@@ -43,10 +43,8 @@ public:
     mm::mtl::FixedVector<CamInterface*, 4> m_interfaces;  // 0x60: init creates 4 (the name is not the original's)
     CamObj* m_cur;  // 0x88 (the name is not the original's)
     CamFree m_free;  // 0x90 (the name is not the original's)
-#ifdef XC2_SW2
     // Switch 2's constructor (0x71000D3880) zeroes a word after its 0x60-byte CamFree; the D0 deletes 0x100 bytes
     unsigned int pad_f0;
-#endif
 };
 }  // namespace event
 

@@ -179,9 +179,6 @@ bool s_bDispLogH;
 
 WorkObj::WorkObj(const char* name, WorkObj* parent, int childCapacity)
     : m_state(0), m_wid(-1), m_parent(parent), m_flags(0), m_lastEvent(0),
-#ifndef XC2_SW2
-      m_retryWid(-1),
-#endif
       m_clock(0), m_priority(10), m_updateStop(false), m_childOrder(nullptr) {
     m_mem = WorkRootState::getWorkMem();
     m_name = name;
@@ -350,7 +347,6 @@ void WorkRoot::setThreadRender(bool threadRender) {
     WorkRootState::setThreadRender(threadRender);
 }
 
-#ifdef XC2_SW2
 // the main render target's size once the graphics system is up, 1280x720 before (Switch 1 always returns those)
 int WorkRoot::getWidth() {
     grlib::CGLibManager* manager = grlib::CGLibManager::sys();
@@ -367,15 +363,6 @@ int WorkRoot::getHeight() {
     }
     return 720;
 }
-#else
-int WorkRoot::getWidth() {
-    return 1280;
-}
-
-int WorkRoot::getHeight() {
-    return 720;
-}
-#endif
 
 bool WorkRoot::isWinDestroy() {
     return false;

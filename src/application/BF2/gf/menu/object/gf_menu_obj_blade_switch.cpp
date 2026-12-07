@@ -11,9 +11,7 @@
 #include "gf/GfMenuObjUtil.h"
 #include "gf/GfObjAcc.h"
 #include "ui/EventData.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 

@@ -10,11 +10,7 @@ namespace gf {
 // sends it (Switch 2 0x71000E79F0). The field names are not the original's.
 class MsgFxFootPrintEv : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x100005E, CATEGORY = 0x100;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x100005B, CATEGORY = 0x80;
-#endif
     MsgFxFootPrintEv(int side) : fw::Message(ID, CATEGORY), m_side(side), pad_c(0) {}
 
     int m_side;  // 0 when playFoot's foot is set, else 1

@@ -10,11 +10,7 @@ namespace gf {
 // (the field names are not the original's)
 class MsgUnk_100004A : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x100004B;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x100004A;
-#endif
     float m_speed;
     AnimLayer m_layer;  // up to 6; GfComAsm ignores the message past it
 };

@@ -309,15 +309,9 @@ public:
     // the original's: SEAM_FLAG_DELETE stops reading and rendering (callDeleteUpdate does nothing without it),
     // SEAM_FLAG_RELEASE makes callDeleteUpdate release the resources, SEAM_FLAG_DELETE_CALL is setDeleteCall's.
     enum {
-#ifdef XC2_SW2
         SEAM_FLAG_DELETE = 0x08000000,
         SEAM_FLAG_RELEASE = 0x10000000,
         SEAM_FLAG_DELETE_CALL = 0x20000000,
-#else
-        SEAM_FLAG_DELETE = 0x10000000,
-        SEAM_FLAG_RELEASE = 0x20000000,
-        SEAM_FLAG_DELETE_CALL = 0x40000000,
-#endif
     };
     unsigned char pad_C80[0x4];
     // 0xC84: a bit per stream kind (_wkSeamReadCall::m_type) started or still waiting (the name is not the
@@ -342,12 +336,8 @@ public:
     unsigned char pad_CC9[0x7];
     // 0xCD0: the destructor destroys it; DrMdoCtlSeamAll::setDeleteCall cancels its reads
     DrResMdoSeamRead m_seamRead;
-#ifdef XC2_SW2
     // Switch 2: m_seamRead is 0xE0 bytes, from 0x1110 to m_parmRead at 0x11F0 (updateReadCall passes this + 0x11F0
     // to DrResMdoSeamParmRead::calcReadParms), so nothing lies between them
-#else
-    unsigned char pad_D28[0x8];
-#endif
     // 0xD30: destroyed by the destructor (DrMdoCtlSeamBaseMap.h); updateVertexSeam keeps the vertex resources 10
     // frames instead of 60 while it holds positions (the name is not the original's)
     DrResMdoSeamParmRead m_parmRead;

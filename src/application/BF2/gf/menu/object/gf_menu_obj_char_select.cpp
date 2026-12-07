@@ -45,9 +45,7 @@
 #include "classes/gf/GfBdatItem.h"
 #include "classes/gf/SCOM_ADD_IDEA.h"
 #include "ml/MTRand.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -810,15 +808,9 @@ bool GfMenuObjCharSelect::attach(GfMenuCallContext* context) {
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjCharSelect, 8>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

@@ -19,9 +19,7 @@
 #include "gf/GfSalvageVoice.h"
 #include "ml/MTRand.h"
 #include "mm/mtl/FixedArray.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 namespace _gfgvo {
@@ -281,9 +279,6 @@ void VoiceInfo::clear() {
         m_sound.clear();
     }
     m_prio = CV_PRIO(0);
-#ifndef XC2_SW2
-    m_state = 0;
-#endif
     m_voice = nullptr;
     m_time = 0.0f;
     m_obj = ParamObj(0, 0);

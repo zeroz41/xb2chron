@@ -24,12 +24,10 @@ public:
     // one volume per sound category (1.0.0's set takes a const mm::mtl::FixedArray<float, 14>*); the name is not the original's
     mm::mtl::FixedArray<float, 14> m_volumes;  // 0xc
     unsigned int pad_44;
-#ifdef XC2_SW2
     // Switch 2's start (0x71001146D0) reads 0x44 and 0x48 as one pair and its end (0x7100115070) reads 0x4c; the
     // D0 deletes 0x50 bytes. (Switch 1's start and end read 0x48 and 0x4c too, but its D0 takes no size.)
     unsigned int pad_48;
     unsigned int pad_4c;
-#endif
 };
 }  // namespace event
 

@@ -39,9 +39,7 @@
 #include "gf/GfMenuObjUtil.h"
 #include "ui/EventData.h"
 #include "mm/mtl/Delegate.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -1277,11 +1275,7 @@ GAME_VOICE_HANDLE* GfMenuObjPouch2::procFavFlag(ui::UIObjectAcc& acc, FavoriteFl
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjPouch2>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjPouch2>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

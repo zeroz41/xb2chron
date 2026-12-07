@@ -26,13 +26,11 @@ public:
     int m_size;    // 0x4, createWorkBuff's size rounded up to 4
     int m_stride;  // 0x8, begin stores its argument (createWorkBuff clears it)
     unsigned char pad_C[0x4];
-#ifdef XC2_SW2
     // SW2 has 0x10 more bytes here (createWorkBuff at 0x71008EFA40 frees m_mem at 0x20, setStorageBuffer binds
     // m_gpuAddress at 0x30; DrShdDataList's m_oldBoneStmOut follows m_boneStmOut 0x38 later). Names unknown.
     unsigned long pad_10;  // 0x10: createWorkBuff stores m_gpuAddress + m_size
     int pad_18;            // 0x18: createWorkBuff clears it
     unsigned char pad_1C[0x4];
-#endif
     CGLibMemType m_mem;  // 0x10
     unsigned long m_gpuAddress;  // 0x20
 };

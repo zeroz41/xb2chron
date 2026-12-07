@@ -11,11 +11,7 @@ namespace gf {
 class MsgPcFieldChangeControlMode : public ::fw::Message {
 public:
     static const unsigned int ID = 0x100001B;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     MsgPcFieldChangeControlMode(int mode) : fw::Message(ID, CATEGORY), m_mode(mode) {}
 
     int m_mode;  // (the name is not the original's)

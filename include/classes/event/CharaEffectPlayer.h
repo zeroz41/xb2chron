@@ -19,11 +19,7 @@ public:
     // the message playRimBloom sends the effect caster (id 0x1000056; BattleCharacter::SetOneShotRimBloom sends the
     // same one). No symbol names it: the names are not the original's
     struct RimBloomMessage : fw::Message {
-#ifdef XC2_SW2
         static const unsigned int ID = 0x1000058, CATEGORY = 0x100;  // Switch 2's (playRimBloom, 0x71000D8780)
-#else
-        static const unsigned int ID = 0x1000056, CATEGORY = 0x80;
-#endif
         RimBloomMessage() : fw::Message(ID, CATEGORY) {
             m_flag = false;
             m_on = true;

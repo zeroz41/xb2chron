@@ -11,11 +11,7 @@ namespace gf {
 // not the original's.
 class MsgUnk_1000050 : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000052, CATEGORY = 0x100;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000050, CATEGORY = 0x80;
-#endif
     MsgUnk_1000050() : fw::Message(ID, CATEGORY), pad_8(0) {}
 
     unsigned int pad_8;  // the sender clears it; meaning unknown

@@ -49,21 +49,11 @@ public:
     // bit 0: idle shake enabled (setIdleShake), bit 1: play's shake running (update resumes the idle one after
     // it); the name is not the original's
     unsigned int m_flags;  // @0x10
-#ifdef XC2_SW2
     // SW2 packs the resource ids before the shaker: m_idleResId at 0x14, m_resIds at 0x18, m_shaker at 0x28
     // (setIdleShake, play)
     unsigned int m_idleResId;  // setIdleShake's resource; the name is not the original's
     unsigned int m_resIds[4];  // the shaker resource of each s_names type; the name is not the original's
     Shaker m_shaker;
-#else
-    unsigned char pad_0x14[0x4];
-    Shaker m_shaker;  // @0x18 (the constructor stores event::Shaker's table there); the name is not the original's
-    // the shaker resource of each s_names type (create stores them, play picks one); zeroed by term (Manager's
-    // destructor); the name is not the original's
-    unsigned int m_resIds[4];  // 0xca8
-    unsigned int m_idleResId;  // 0xcb8: setIdleShake's resource; the name is not the original's
-    // the instance is 0xCC0 bytes
-#endif
 };
 }  // namespace event
 

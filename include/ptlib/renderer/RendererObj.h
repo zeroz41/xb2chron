@@ -139,20 +139,8 @@ struct Compare {
 // the renderer's graphics objects (particle_renderer_obj.cpp)
 class RenderGrObj {
 public:
-#ifdef XC2_SW2
     // out of line on SW2 (0x71008C7FE0, which RenderManager::init calls)
     RenderGrObj();
-#else
-    // inline in RenderManager::init, which builds it in place
-    RenderGrObj() : pad_40(nullptr), pad_48(0), pad_50(0), pad_60(mm::Vec3::zero), pad_70(nullptr) {
-        m_backBuffer.reset();
-        m_reserved = 0;
-        m_blendState = 0;
-        for (int i = 0; i < 12; i++) {
-            m_screenParam[i] = 0.0f;
-        }
-    }
-#endif
     ~RenderGrObj();
     // RenderManager::init inlines it after setDrInfo (the name is not the original's)
     void init(StaticAllocObj* pAlloc) {
@@ -186,17 +174,12 @@ public:
     void setEffectRenderTarget(grlib::CGLibRenderTarget* pTarget, grlib::CGLibDepthBuffer* pDepth,
                                grlib::CGLibRenderTarget* pTarget1, grlib::CGLibRenderTarget* pTarget2);
 
-#ifdef XC2_SW2
     // SW2 puts 0x18 bytes in front: the constructor clears the byte at 0x0 (after m_blendState); everything from
     // m_backBuffer on is 0x18 further and pad_40 on 0x10 further (getBackBuffer is `add x0, x0, #0x18`)
     bool m_reserved0;  // 0x0: cleared by the constructor, never read (the name is not the original's)
     unsigned char pad_1[0x17];
     BackBuffer m_backBuffer;  // 0x18
     unsigned char pad_48b[0x8];  // 0x48 (pad_30 of SW1, 8 bytes shorter)
-#else
-    BackBuffer m_backBuffer;  // 0x0
-    unsigned char pad_30[0x10];
-#endif
     void* pad_40;              // 0x40: cleared by the constructor and init
     unsigned long pad_48;      // 0x48: cleared by the constructor and init
     unsigned long pad_50;      // 0x50: cleared by the constructor and init
@@ -213,11 +196,7 @@ public:
     unsigned long m_reserved;  // 0x260: cleared by the constructor, never read (the name is not the original's)
     StaticAllocObj* m_pAlloc;  // 0x268: the block createAll makes the targets in
     int m_blendState;          // 0x270: draw and draw_capture reset it (the name is not the original's)
-#ifdef XC2_SW2
     unsigned char pad_28C[0x4];  // SW2: RenderManager::init allocates 0x290 bytes
-#else
-    unsigned char pad_274[0xC];
-#endif
 };
 
 // one state's frame block in a caster's bind data (SwtPackData::getAddr returns it by value in x8, and getFramePos

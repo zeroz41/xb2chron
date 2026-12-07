@@ -1088,11 +1088,5 @@ void CMovie::doHomeMenu(bool homeMenu) {
 }  // namespace CMovieNX
 
 // VideoRenderer::OnOutputAvailable's growth path (its caller, MovieDecoderPlayer::VideoOutputBufferAvailableEvent, is not written yet)
-#ifndef XC2_SW2  // libc++ 3.9.1's growth path (the Switch 2 build's libc++ 19 has its own)
-template void std::vector<VideoRenderer::VideoData>::__push_back_slow_path<const VideoRenderer::VideoData&>(const VideoRenderer::VideoData&);
-#endif
 
 // AudioOutRenderer::GenerateFixedSizeAudioFrame's growth path (it emplaces filled buffers; not written yet)
-#ifndef XC2_SW2  // libc++ 3.9.1's growth path (the Switch 2 build's libc++ 19 has its own)
-template void std::vector<movie::Buffer>::__emplace_back_slow_path<movie::Buffer&>(movie::Buffer&);
-#endif

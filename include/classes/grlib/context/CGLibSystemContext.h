@@ -19,9 +19,7 @@
 #include "grlib/CGLibBuffReleaseTbl.h"
 #include "grlib/CGLibCmdBuffer.h"
 #include "grlib/CGLibUtilObj.h"
-#ifdef XC2_SW2
 #include "mm/threading/SpinLock.h"
-#endif
 namespace grlib { struct CGLibMemType; }
 
 namespace grlib { namespace context { class CGLibSystemContext; }}
@@ -62,16 +60,11 @@ public:
     void getVertexGpuAddress(unsigned long& address, const CGLibMemType& mem);
     // the GPU address of a uniform block's memory, into address
     void getUniformoGpuAddress(unsigned long& address, const CGLibMemType& mem);
-#ifdef XC2_SW2
     // SW2's form of getGlbUniformParam (0x71008EAC70, where SW1 has getGlbUniformParam, just before
     // nextGlbUniformOfs; SW2 has no two-argument form): the global uniform buffer's current position, its CPU pointer
     // and its GPU address, and the bytes used so far this frame (m_glbUniformSize - m_glbUniformRest).
     // CGLibEtcUniformBlock's constructor and Rebuilding call it. Inferred name: getGlbUniformParam.
     void fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used);
-#else
-    // the global uniform buffer's current position: its CPU pointer and its GPU address
-    void getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress);
-#endif
     // advances the global uniform buffer past size bytes (rounded up to 0x100)
     void nextGlbUniformOfs(unsigned int size);
     unsigned int getPixelResAreaOffset(unsigned int offset);
@@ -94,12 +87,10 @@ public:
     CGLibMemPoolList m_memPoolList0;
     CGLibMemPoolList m_memPoolList1;
     CGLibMemPoolList m_memPoolList2;
-#ifdef XC2_SW2
     // SW2 (0x5E88 bytes, constructor 0x71008E8850): a fourth pool list at 0x88, so the command buffers start at 0xB0;
     // the members' own SW2 sizes put m_samplerTbl at 0x708 (CGLibSampler::updateData), m_pipeline at 0x4620 and
     // m_display at 0x46D8
     CGLibMemPoolList pad_88;
-#endif
     // 0x88 and 0x268: two pairs of command buffers and one more at 0x448 (the destructor destroys each pair down to
     // its own first element, kept in a register, after the single one); the names are not the original's
     CGLibCmdBuffer m_cmdBuffers[2];
@@ -123,23 +114,18 @@ public:
     CGLibUtilObj m_utilObj;  // 0x2320 (the name is not the original's)
     unsigned long pad_2448;  // cleared as made
     unsigned long pad_2450;  // cleared as made
-#ifdef XC2_SW2
     // SW2: a word cleared as made at 0x5C38, then the pools from 0x5C48
     unsigned int pad_5C38;
     unsigned char pad_5C3C[0xC];
-#endif
     // 0x2458: the pool the occlusion reports are written to (its m_pPool, its memory at m_pBuffer)
     CGLibMemPool m_reportPool;
     CGLibMemPool m_pixelPool;  // 0x2478: the pool pixel memory comes from
     CGLibMemPool m_extraPool0;  // 0x2498 (the name is not the original's)
     CGLibMemPool m_extraPool1;  // 0x24B8 (the name is not the original's)
-#ifdef XC2_SW2
     // SW2: a fifth pool, the one setPixelResidentArea (0x71008EB4B0) sets up over the area it allocates
     CGLibMemPool pad_5CC8;
-#endif
     CGLibGpuTimeStamp m_gpuTimeStamp;  // 0x24D8: end() ends it, CGLibManager::getGpuTimeStamp reads it
     bool m_isSetup;  // 0x2540: cleared as made; cleanup releases everything only while it holds, then clears it (the name is not the original's)
-#ifdef XC2_SW2
     // SW2: CGLibState::setRegisterRenderTarget (0x71008EB2C0) sets m_registerFlag when the buffer's byte 9 is set,
     // beginRegisterRenderTarget clears it, endRegisterRenderTarget (0x71008EB3A0) applies it to the pipeline's SW2
     // state when it differs from m_registerFlagPrev and keeps it there (the names are not the original's)
@@ -147,9 +133,6 @@ public:
     bool m_registerFlagPrev;  // 0x5D52
     unsigned char pad_2543[0x1];
     int m_clearFrames;  // 0x5D54: end() 0x71008EA470 clears the shown display target while it is positive and counts it down (the name is not the original's)
-#else
-    unsigned char pad_2541[0x7];
-#endif
     unsigned long m_glbUniformGpuAddress;  // 0x2548
     unsigned char* m_pGlbUniformBuffer;  // 0x2550
     unsigned char pad_2558[0x10];
@@ -159,10 +142,8 @@ public:
     unsigned int m_glbUniformSize;
     unsigned int m_glbUniformRest;  // 0x2574: the bytes left
     unsigned char pad_2578[0x8];
-#ifdef XC2_SW2
     // SW2: 0x10 more bytes, m_pPixelResArea is at 0x5DA0 (setPixelResidentArea 0x71008EB4B0)
     unsigned char pad_5D90[0x10];
-#endif
     void* m_pPixelResArea;  // 0x2580: CGLibState::setPixelResidentArea's
     void* m_pPixelResAreaPrev[2];  // 0x2588: the area each CGLibManager::s_nStkNowIdx half had before
     unsigned int m_pixelResAreaSize;  // 0x2598
@@ -173,12 +154,10 @@ public:
     const NVNtexture* m_renderTargets[8];  // 0x25F0
     LibMainStateViewPort m_viewport;  // 0x2630
     const NVNtexture* m_pDepthTarget;  // 0x2648 (SW2 0x5E68: setRegisterDepthTarget 0x71008EB380)
-#ifdef XC2_SW2
     // SW2: a lock and two pointers cleared as made end it
     mm::threading::SpinLock pad_5E70;
     unsigned long pad_5E78;
     unsigned long pad_5E80;
-#endif
 };
 }}  // namespace grlib::context
 

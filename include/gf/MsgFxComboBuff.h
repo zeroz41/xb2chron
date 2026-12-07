@@ -10,11 +10,7 @@ namespace gf {
 // effect m_name names. BattleCharacter::CreateElementalEffect sends it. The field names are not the original's.
 class MsgFxComboBuff : public ::fw::Message {
 public:
-#ifdef XC2_SW2
     static const unsigned int ID = 0x1000053, CATEGORY = 0x100;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int ID = 0x1000051, CATEGORY = 0x80;
-#endif
     MsgFxComboBuff() : fw::Message(ID, CATEGORY), pad_8(0) {}
 
     unsigned int pad_8;  // the sender clears it; meaning unknown

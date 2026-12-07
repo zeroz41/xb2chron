@@ -135,10 +135,6 @@ public:
     // the command setTar queues in m_cmdQueue2 (ScriptCharaTgt::doit tests whether it is queued); the name is not
     // the original's
     CharaSetTar m_setTar;  // 0x530
-#ifndef XC2_SW2
-    // SW2 has no gap here (its constructor builds m_setIdle at 0x590, right after m_setTar at 0x4f0)
-    unsigned char pad_5c0[0x20];
-#endif
     // the commands setIdle erases from m_cmdQueue0 (CharaObj's constructor builds them); the names are not the original's
     CharaSetIdle m_setIdle;  // 0x5e0
     CharaPlayActionAuto m_playActionAuto;  // 0x608
@@ -164,12 +160,10 @@ public:
     // bit 5: playFade's flag (it sets or clears it); the name is not the original's
     // bit 4: set while mounted (mount sets or clears it), bit 7: setDispJiji's flag (it sets or clears it); the name is not the original's
     unsigned int m_flags;  // 0xca0
-#ifdef XC2_SW2
     // SW2 adds a value WorkCpu swaps here (the constructor installs the tables 0x7100E1CA70 and 0x7100E1CAB8 at 0xbe0
     // and 0xbf8.., then calls WorkCpu::entrySwap; m_state follows at 0xc80): kept as bytes, its type is not known
     unsigned char pad_bdc[0x4];
     unsigned char pad_be0[0xa0];
-#endif
     // createGhost sets 6 (what the values mean is not known); the name is not the original's
     int m_state;  // 0xca4
     // the name the constructor takes; the name is not the original's
@@ -178,13 +172,9 @@ public:
     int pad_cec;  // 0xcec
     int pad_cf0;  // 0xcf0
     mm::mtl::FixStr<64> pad_cf4;
-#ifdef XC2_SW2
     // SW2: two ints right after pad_cf4 (the constructor clears 0xd14 and 0xd18; m_gfHandle follows at 0xd20)
     int pad_d14;
     int pad_d18;
-#else
-    unsigned long pad_d38;
-#endif
     // the character's gf object (RandPlayer::Wait::update hands it to GfObjUtil::isStanbyTalkingPlayer); the name is
     // not the original's
     gf::GF_OBJ_HANDLE* m_gfHandle;  // 0xd40
@@ -199,10 +189,6 @@ public:
     CharaIKUpdater m_ikUpdater;  // 0xd60
     // tail updates it last; resetDynamics forwards to it; the name is not the original's
     CharaDysUpdater m_dysUpdater;  // 0xde0
-#ifndef XC2_SW2
-    // SW2 has no gap here (its constructor builds m_tarPlayer at 0xde0, right after m_dysUpdater at 0xdc0)
-    unsigned char pad_e08[0x8];
-#endif
     // the players the destructor destroys, in reverse order; the names are not the original's
     CharaTarPlayer m_tarPlayer;  // 0xe10
     CharaTarPlayerMot m_tarPlayerMot;  // 0xfe0
@@ -232,10 +218,8 @@ public:
     // update stores its FrameInfo here; the commands read it through val(0)'s CharaObj (the name is not the
     // original's)
     FrameInfo m_frameInfo;  // 0x3030
-#ifdef XC2_SW2
     // SW2: four bytes the constructor clears before m_motionParam (0x2f84; m_motionParam at 0x2f88)
     unsigned char pad_2f84[0x4];
-#endif
     // playMotion's first float, kept when it starts the model stream (state 4 or 5); the name is not the original's
     float m_motionParam;  // 0x3044
     // setScaleWeapon's scale; the name is not the original's
@@ -244,13 +228,8 @@ public:
     unsigned int m_hideWpnMask[2];  // 0x304c
     // the id createGhost hands ModelManager::createModel; the name is not the original's
     int m_modelId;  // 0x3054
-#ifdef XC2_SW2
     // SW2's object is 0x2fa0 bytes (the constructor stores the halfword 0xff00 at 0x2f9c)
     unsigned char pad_3058[0x4];
-#else
-    // ObjectChara::createGfObj allocates 0x3060 bytes
-    unsigned char pad_3058[0x8];
-#endif
 };
 }  // namespace event
 

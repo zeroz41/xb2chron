@@ -12,13 +12,9 @@ namespace event {
 class LightManager : public IManager, public mm::mtl::Singleton<LightManager> {
 public:
     // out of line: Singleton<LightManager>::getPtr registers it with __cxa_atexit (see DofManager.h)
-#ifdef XC2_SW2
     // inline on Switch 2: its D0 and thunks follow the unit's last function (emitted with the vtable), D0 inlines
     // the empty body and getPtr's __cxa_atexit registration is gone (the D1 has no code references)
     virtual ~LightManager() {}  // slot 0
-#else
-    virtual ~LightManager();  // slot 0
-#endif
     LightManager();  // out of line (Singleton<LightManager>::getPtr calls it)
     // called by the evt_setup script plugin (application/BF2/ScriptPlayText); a result its callers ignore is declared void
     void loadResource(const char* name);

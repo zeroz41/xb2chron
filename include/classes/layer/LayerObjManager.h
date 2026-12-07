@@ -46,12 +46,8 @@ public:
     LayerSortMan* m_sortMan;  // 0x10: made by the constructor (512 2D and 256 3D entries); setDrawList's 3D space
     // its object lists, laid out as LayerFontManager's (the names are LayerFontManager's)
     LayerLinkList<LayerBase> m_objList;
-#ifdef XC2_SW2
     // SW2: three (the constructor sets up five lists from 0x18; the destructor deletes 0x30, 0x48 and 0x60)
     LayerLinkList<LayerBase> m_setupList[3];
-#else
-    LayerLinkList<LayerBase> m_setupList[2];
-#endif
     LayerLinkList<LayerBase> m_deleteList;
     LayerRenderView m_view;  // 0x78: apply resets it and passes it to every object (the name is not the original's)
 };

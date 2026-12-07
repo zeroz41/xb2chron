@@ -61,9 +61,7 @@
 #include "classes/gf/GfBdatItem.h"
 #include "gf/GfDataNpc.h"
 #include "gf/GfGameUtil.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gf {
 
@@ -897,16 +895,10 @@ bool GfMenuCharDataAdapter::update_IRA_TalentIcon(const DataParamAcc& acc) {
     if (icon == 0) {
         return false;
     }
-#ifdef XC2_SW2
     // Switch 2's face icon ids are one higher here (the original compares with 0x14A and picks 0x144)
     if (icon == 0x14A) {
         icon = 0x144;
     }
-#else
-    if (icon == 0x149) {
-        icon = 0x143;
-    }
-#endif
     setNumber(GfMenuBdat::getIconImageIndex(icon));
     return true;
 }
@@ -1492,7 +1484,6 @@ bool GfMenuCharDataAdapter::update_IRA_ChangeRecast(const DataParamAcc& acc) {
             return false;
         }
         unsigned int bit;
-#ifdef XC2_SW2
         // Switch 2 tests type 1 first (cmp #1, then #2)
         switch (gauge->m_type) {
         case 1:
@@ -1504,15 +1495,6 @@ bool GfMenuCharDataAdapter::update_IRA_ChangeRecast(const DataParamAcc& acc) {
         default:
             return false;
         }
-#else
-        if (gauge->m_type == 2) {
-            bit = 1;
-        } else if (gauge->m_type == 1) {
-            bit = 0;
-        } else {
-            return false;
-        }
-#endif
         setNumber(GfMenuReference::isIraFlag(bit) ? 100 : 0);
         return false;
     } else {

@@ -7,9 +7,7 @@
 #include "mm/Math.h"
 #include "mm/Vec3.h"
 #include <math.h>
-#ifdef XC2_SW2
 #include <arm_neon.h>
-#endif
 
 // mm_lib's mm_math/mm_mat44.h, as the including file's include path named it (see mm/Math.h)
 #ifdef MM_LIB_FROM_LIBS
@@ -44,7 +42,6 @@ public:
     Mat44(const Mat44& ma) {
 #line 195 MM_MAT44_PATH
         MM_ASSERT((reinterpret_cast<size_t>(&ma) & size_t(MM_MAT_ALIGN - 1)) == 0);
-#ifdef XC2_SW2
         // Switch 2 copies the rows in vector registers (ldp q, stp q; CacheDraw::setMatrix), which its
         // -mno-implicit-float keeps a memcpy from doing
         const float32x4_t* src = reinterpret_cast<const float32x4_t*>(&ma);
@@ -57,9 +54,6 @@ public:
         dst[1] = r1;
         dst[2] = r2;
         dst[3] = r3;
-#else
-        memcpy(this, &ma, sizeof(Mat44));
-#endif
     }
     Mat44& operator=(const Mat44& ma) = default;
 

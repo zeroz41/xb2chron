@@ -41,9 +41,7 @@
 #include "ui/EventData.h"
 #include "ui/UIStr.h"
 #include "mm/Rect.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 
 namespace gmo_bl_kizuna_ring {
 float rateTbl[2] = {1.0f, 0.5f};

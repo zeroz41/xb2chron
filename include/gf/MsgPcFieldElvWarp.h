@@ -15,11 +15,7 @@ namespace gf {
 class MsgPcFieldElvWarp : public ::fw::Message {
 public:
     static const unsigned int ID = 0x1000029;
-#ifdef XC2_SW2
     static const unsigned int CATEGORY = 0x80;  // Switch 2's (fw/Message.h)
-#else
-    static const unsigned int CATEGORY = 0x40;
-#endif
     MsgPcFieldElvWarp(const MsgPcGetElvLift* lift, GF_OBJ_HANDLE* elv)
         : fw::Message(ID, CATEGORY), m_lift(lift), m_elv(elv) {}
 

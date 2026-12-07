@@ -55,16 +55,8 @@ public:
             v = 0.0f;
         }
     };
-#ifdef XC2_SW2
     // out of line on Switch 2: it queues thInitialize on the render thread itself
     DebDrawCmd();
-#else
-    // DevGraphNx::wkStandbyLogin builds it inline (no out-of-line constructor in the original)
-    DebDrawCmd()
-        : pad_219(false), pad_21c(mm::Col4::white), pad_230(mm::Vec3::unitY), pad_240(mm::Col4::white),
-          pad_250(mm::Col4::white), pad_260(mm::Col4::white), pad_270(false), m_vtx(nullptr), pad_2d8(0),
-          m_cur(nullptr) {}
-#endif
     virtual ~DebDrawCmd();  // slot 0
     virtual void fastSetup();  // slot 7
     virtual void restoreShader() {}  // slot 8
@@ -90,7 +82,6 @@ public:
     // (Switch 2: thDestroy takes a DESTROY)
     static unsigned int thInitialize(void*, void*);
     static unsigned int thDestroy(void*, void*);
-#ifdef XC2_SW2
     // what the destructor hands thDestroy: the buffer, its pool and the pool's memory (the name and its fields'
     // names are not the original's)
     struct DESTROY {
@@ -98,7 +89,6 @@ public:
         grlib::CGLibVtlMemPool* m_pool;
         void* m_poolMem;
     };
-#endif
 
     // p relative to pad_160 through the matrix (the name is not the original's)
     void transform(const mm::Vec3& p, mm::Vec3& out) const {
@@ -154,11 +144,9 @@ public:
     mm::Mat44 m_mdlMtx;              // 0x280 end uploads it as the U_MDL uniform block (the name is not the original's)
     unsigned char pad_2c0[0x10];
     grlib::CGLibVtxVertex* m_vtx;    // 0x2D0 thInitialize's vertex buffer (the name is not the original's)
-#ifdef XC2_SW2
     // Switch 2 builds the buffer in a pool of its own over debug memory (thInitialize; the size is 0x310)
     grlib::CGLibVtlMemPool* m_pool;  // 0x2D8 (the name is not the original's)
     void* m_poolMem;                 // 0x2E0 m_size bytes, 0x1000-aligned (the name is not the original's)
-#endif
     unsigned int pad_2d8;            // 0x2D8 (Switch 2 0x2E8) the frame's first byte offset (fastSetup)
     unsigned int m_ofs;              // 0x2DC (0x2EC) byte offset of the cursor (the name is not the original's)
     unsigned int m_size;             // 0x2E0 (0x2F0) the buffer's bytes, 0xC00000 (the name is not the original's)

@@ -261,15 +261,9 @@ void DrResEtcPamObj::release(DrResEtcPamObj*& obj) {
 }
 
 void DrResMdoMeshParts::setDefAlpha(float alpha) {
-#ifdef XC2_SW2
     m_alpha[DrMan::s_nTriStockIdx] = alpha;
     m_flags |= 2 << DrMan::s_nTriStockIdx;
     m_alpha[DrMan::s_nTriIdx] = alpha;
-#else
-    m_alpha[DrMan::s_nDblStockIdx] = alpha;
-    m_flags |= 2 << DrMan::s_nDblStockIdx;
-    m_alpha[DrMan::s_nDblIdx] = alpha;
-#endif
 }
 
 unsigned int DrResMdoMeshObj::setup(const unsigned char* mdo, unsigned char* work) {
@@ -1070,9 +1064,6 @@ void DrResMdoSeamWrkPosMpf::setupMpfBasePos(const unsigned char* data) {
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(nullptr),
       m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(data), pad_90(nullptr)
-#ifndef XC2_SW2
-      , pad_98(nullptr)
-#endif
 {
     createTexInfoList();
     createTexList(m_data, m_mem);
@@ -1113,9 +1104,6 @@ DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* st
                                  const MdsTexHeader* stmTex)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
       m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr)
-#ifndef XC2_SW2
-      , pad_98(nullptr)
-#endif
 {
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmTex), true);
     createTexList(m_data, m_mem);
@@ -1171,9 +1159,6 @@ DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* st
                                  const unsigned short* stmIdx)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
       m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr)
-#ifndef XC2_SW2
-      , pad_98(nullptr)
-#endif
 {
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmIdx), false);
     createTexList(m_data, m_mem);
@@ -1187,11 +1172,7 @@ DrResMdoTexList::~DrResMdoTexList() {
 
 void DrResMdoTexList::update() {
     texStmUpdate();
-#ifdef XC2_SW2
     m_flags &= ~(FLAG_STM_READ | FLAG_STM_READ_ALL | FLAG_UNK_40000);
-#else
-    m_flags &= ~(FLAG_STM_READ | FLAG_STM_READ_ALL);
-#endif
 }
 
 void DrResMdoTexList::callStmRead(int mode) {
@@ -4377,34 +4358,20 @@ void DrResShdObjMot::motblur_notObjTex() {
 }
 
 void DrResEtcParams::setParams(float value) {
-#ifdef XC2_SW2
     m_flags |= 1 << DrMan::s_nTriStockIdx;
     m_value[DrMan::s_nTriStockIdx] = value;
-#else
-    m_flags |= 1 << DrMan::s_nDblStockIdx;
-    m_value[DrMan::s_nDblStockIdx] = value;
-#endif
 }
 
 void DrResEtcParams::setPreParams(float value) {
-#ifdef XC2_SW2
     m_flags |= FLAG_PRE << DrMan::s_nTriStockIdx;
     m_preValue[DrMan::s_nTriStockIdx] = value;
-#else
-    m_flags |= FLAG_PRE << DrMan::s_nDblStockIdx;
-    m_preValue[DrMan::s_nDblStockIdx] = value;
-#endif
 }
 
 void DrResEtcParams::setInitParams(float value) {
-#ifdef XC2_SW2
     m_preValue[2] = value;  // the Switch 2 build's third slot
-#endif
     m_preValue[1] = value;
     m_preValue[0] = value;
-#ifdef XC2_SW2
     m_value[2] = value;
-#endif
     m_value[1] = value;
     m_value[0] = value;
     m_params = value;
@@ -4442,11 +4409,7 @@ void DrResQueryAcc::releaseQuery() {
 }
 
 int DrResQueryObj::getOccZPassCount() {
-#ifdef XC2_SW2
     if (m_flags & (4 << DrMan::s_nTriIdx)) {
-#else
-    if (m_flags & (4 << DrMan::s_nDblNowIdx)) {
-#endif
         return m_query.getQueryPixel();
     }
     return 0;
@@ -4486,11 +4449,7 @@ bool DrResQueryObj::update() {
 
 void DrResQueryObj::begin() {
     m_query.beginQuery();
-#ifdef XC2_SW2
     m_flags |= 4 << DrMan::s_nTriIdx;
-#else
-    m_flags |= 4 << DrMan::s_nDblNowIdx;
-#endif
 }
 
 void DrResQueryObj::end() {
@@ -4913,33 +4872,13 @@ DrResMpfSampler::DrResMpfSampler(const MdsMpfMatInfoHeader* header) : m_sampler(
     setupSampler(header);
 }
 
-#ifdef XC2_SW2
 // Switch 2 keeps samplerRelease out of line: the destructor is one branch to it
 DrResMpfSampler::~DrResMpfSampler() {
     samplerRelease();
 }
-#else
-DrResMpfSampler::~DrResMpfSampler() {
-    for (int i = 0; i < 3; i++) {
-        if (m_sampler[i] != nullptr) {
-            delete m_sampler[i];
-            m_sampler[i] = nullptr;
-        }
-    }
-}
-#endif
 
 void DrResMpfSampler::setupSampler(const MdsMpfMatInfoHeader* header) {
-#ifdef XC2_SW2
     samplerRelease();
-#else
-    for (int i = 0; i < 3; i++) {
-        if (m_sampler[i] != nullptr) {
-            delete m_sampler[i];
-            m_sampler[i] = nullptr;
-        }
-    }
-#endif
     for (int i = 0; i < 3; i++) {
         m_sampler[i] = new (DrMan::getIns()->m_resHandle, nullptr, 0) grlib::CGLibSampler;
         unsigned short flags;
@@ -4973,7 +4912,6 @@ void DrResMpfSampler::setupSampler(const MdsMpfMatInfoHeader* header) {
     }
 }
 
-#ifdef XC2_SW2
 void DrResMpfSampler::samplerRelease() {
     for (int i = 0; i < 3; i++) {
         if (m_sampler[i] != nullptr) {
@@ -4982,7 +4920,6 @@ void DrResMpfSampler::samplerRelease() {
         }
     }
 }
-#endif
 
 DrPixlToonGrad::DrPixlToonGrad(DrMan* drMan) {
     m_update = true;
@@ -5065,7 +5002,6 @@ void DrGpuCheckObj::setPause(bool pause) {
     }
 }
 
-#ifdef XC2_SW2
 void DrGpuCheckObj::release() {
     m_slotFlags[DrMan::s_nTriStockIdx] |= SLOT_RELEASE;
 }
@@ -5073,15 +5009,6 @@ void DrGpuCheckObj::release() {
 unsigned int DrGpuCheckObj::isDeleteCall() const {
     return (m_slotFlags[DrMan::s_nTriIdx] & SLOT_RELEASE) | (m_flags & FLAG_RELEASE);
 }
-#else
-void DrGpuCheckObj::release() {
-    m_flags |= FLAG_RELEASE << DrMan::s_nDblStockIdx;
-}
-
-unsigned int DrGpuCheckObj::isDeleteCall() const {
-    return m_flags & (FLAG_RELEASE << DrMan::s_nDblIdx);
-}
-#endif
 
 void DrGpuCheckObj::render() {
     if (m_flags & FLAG_QUERY) {
@@ -5093,11 +5020,7 @@ void DrGpuCheckObj::render() {
             check->render(m_instansOfs, 1);
         }
         m_query.endQuery();
-#ifdef XC2_SW2
         m_flags |= FLAG_QUERIED << DrMan::s_nDblStockIdx;
-#else
-        m_flags |= FLAG_QUERIED << DrMan::s_nDblIdx;
-#endif
     }
 }
 
@@ -5209,25 +5132,17 @@ void DrGpuCheckRender::render(unsigned int ofs, int mode) {
     }
 }
 
-#ifdef XC2_SW2
 // 0x3DCCCCCE: three frames of 1/30 s (3 * (1/30) rounds up from 0.1)
 DrGpuCheckObj::DrGpuCheckObj(int type, bool eff)
     : m_prev(nullptr), m_next(nullptr), m_type(type), m_query(), m_instansOfs(0), m_flags(0),
       m_pos{mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f)},
       m_worldPos(0.0f, 0.0f, 0.0f, 1.0f), m_slotFlags(), m_holdTime(3 * (1.0f / 30.0f)), m_waitTime(0.0f) {
-#else
-DrGpuCheckObj::DrGpuCheckObj(int type, bool eff)
-    : m_prev(nullptr), m_next(nullptr), m_type(type), m_query(), m_instansOfs(0), m_flags(0),
-      m_pos{mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f)}, m_worldPos(0.0f, 0.0f, 0.0f, 1.0f),
-      m_holdCnt(3), m_waitCnt(0) {
-#endif
     if (eff) {
         m_flags = FLAG_CREATE;
     }
 }
 
 void DrGpuCheckObj::setPos(const mm::Vec3& pos, float radius) {
-#ifdef XC2_SW2
     // the index is read again after the flag byte's store (the original's reload)
     m_slotFlags[DrMan::s_nTriStockIdx] |= SLOT_POS;
     mm::Vec3 p(pos);
@@ -5236,15 +5151,6 @@ void DrGpuCheckObj::setPos(const mm::Vec3& pos, float radius) {
     dst.y = p.y;
     dst.z = p.z;
     dst.w = radius;
-#else
-    int idx = DrMan::s_nDblStockIdx;
-    m_flags |= FLAG_POS << idx;
-    mm::Vec3 p(pos);
-    m_pos[idx].x = p.x;
-    m_pos[idx].y = p.y;
-    m_pos[idx].z = p.z;
-    m_pos[idx].w = radius;
-#endif
 }
 
 void DrGpuCheckObj::setWorldPos(const mm::Vec3& pos, float radius) {
@@ -5253,7 +5159,6 @@ void DrGpuCheckObj::setWorldPos(const mm::Vec3& pos, float radius) {
     m_worldPos.y = p.y;
     m_worldPos.z = p.z;
     m_worldPos.w = radius;
-#ifdef XC2_SW2
     // Switch 2 takes the current view work here when beginUpdate has not set it yet
     DrGpuCheckRender* check = DrMan::get()->m_mdlMan->m_gpuCheckRender;
     if (check->m_viewWork == nullptr) {
@@ -5263,21 +5168,11 @@ void DrGpuCheckObj::setWorldPos(const mm::Vec3& pos, float radius) {
         m_holdTime = 3 * (1.0f / 30.0f);
         m_flags |= FLAG_RENDER;
     }
-#else
-    if (DrMan::get()->m_mdlMan->m_gpuCheckRender->m_viewWork->m_gpuCheckAllVisible) {
-        m_holdCnt = 3;
-        m_flags |= FLAG_RENDER;
-    }
-#endif
 }
 
 
 
-#ifdef XC2_SW2
 DrStmReadCheck::DrStmReadCheck(const char* name) : m_mode(0), m_flags(0) {
-#else
-DrStmReadCheck::DrStmReadCheck(const char* name) : m_flags(0) {
-#endif
     m_list = DrMan::get()->m_texStreamMan->createTexStmListObj(name);
 }
 
@@ -5304,7 +5199,6 @@ bool DrStmReadCheck::update() {
         return true;
     }
     if (!(m_flags & FLAG_READY)) {
-#ifdef XC2_SW2
         // Switch 2 numbers the use modes 1, 3 and 4 (setUseMode's values have no recovered names)
         if (m_mode == 2) {
             m_list->setUseMode(static_cast<DrCalcStmListObj::DrTexUseMode>(4));
@@ -5313,15 +5207,6 @@ bool DrStmReadCheck::update() {
         } else {
             m_list->setUseMode(static_cast<DrCalcStmListObj::DrTexUseMode>(1));
         }
-#else
-        if (m_mode == 2) {
-            m_list->setUseMode(static_cast<DrCalcStmListObj::DrTexUseMode>(2));
-        } else if (m_mode == 1) {
-            m_list->setUseMode(static_cast<DrCalcStmListObj::DrTexUseMode>(1));
-        } else {
-            m_list->setUseMode(static_cast<DrCalcStmListObj::DrTexUseMode>(0));
-        }
-#endif
     }
     return false;
 }
@@ -5670,24 +5555,14 @@ void DrResMdoSeamWrkEnv::setInfo(const mm::Vec3& pos0, const mm::Vec3& pos1, boo
     m_pos1 = pos1;
 }
 
-#ifdef XC2_SW2
 unsigned int DrResMdoSeamWrkEnv::chkDispState() { return m_flags & (1 << DrMan::s_nTriIdx); }
 
 void DrResMdoSeamWrkEnv::setDispState() { m_flags |= 1 << DrMan::s_nTriIdx; }
-#else
-unsigned int DrResMdoSeamWrkEnv::chkDispState() { return m_flags & (1 << DrMan::s_nDblNowIdx); }
-
-void DrResMdoSeamWrkEnv::setDispState() { m_flags |= 1 << DrMan::s_nDblNowIdx; }
-#endif
 
 
 
 void DrResMdoInstMdlInfo::update(DrResMdlInstMdlArg& arg) {
-#ifdef XC2_SW2
     if ((m_deleteFlags & ((2 << DrMan::s_nTriIdx) | 1)) != 0) {
-#else
-    if ((m_deleteFlags & ((2 << DrMan::s_nDblIdx) | 1)) != 0) {
-#endif
         m_deleteFlags |= 1;
         return;
     }
@@ -5754,19 +5629,11 @@ void DrResMdoInstMdlInfo::releaseCall() {
     for (int i = 0; i < m_num; i++) {
         DrMdlBase* mdl = m_list[i].m_mdl;
         if (mdl != nullptr) {
-#ifdef XC2_SW2
             mdl->setDeleteCall(DrMan::s_nTriStockIdx);
-#else
-            mdl->setDeleteCall(DrMan::s_nDblStockIdx);
-#endif
         }
     }
     m_num = 0;
-#ifdef XC2_SW2
     m_deleteFlags |= 2 << DrMan::s_nTriStockIdx;
-#else
-    m_deleteFlags |= 2 << DrMan::s_nDblStockIdx;
-#endif
 }
 
 void DrResMdoInstMdlInfo::release(DrResMdoInstMdlInfo*& info) {
@@ -5774,11 +5641,7 @@ void DrResMdoInstMdlInfo::release(DrResMdoInstMdlInfo*& info) {
     for (int i = 0; i < obj->m_num; i++) {
         DrResMdoInstMdlObj& entry = obj->m_list[i];
         if (entry.m_mdl != nullptr) {
-#ifdef XC2_SW2
             entry.m_mdl->setDeleteCall(DrMan::s_nTriStockIdx);
-#else
-            entry.m_mdl->setDeleteCall(DrMan::s_nDblStockIdx);
-#endif
             entry.m_mdl = nullptr;
         }
     }
@@ -5899,11 +5762,7 @@ void DrResMdoSeamMemMan::releaseFreeObj(DrResMdoSeamMemObj* obj) {
 
 // Zeroes 0x8-0x58 as one block, then sets the flags.
 DrResMdoSeamRead::DrResMdoSeamRead() : m_handles(), m_readWaitBits(0), m_readDoneBits(0), m_flags(0), m_path(nullptr) {
-#ifdef XC2_SW2
     m_flags = FLAG_READ_SYNC;  // Switch 2 starts in the sync mode
-#else
-    m_flags = FLAG_READ_ASYNC;
-#endif
 }
 
 DrResMdoSeamRead::~DrResMdoSeamRead() { release(); }
@@ -6657,23 +6516,13 @@ void DrResMdoSeamWrkLow::stockRenderListLowMap(int base, unsigned int pass, unsi
 void DrResMdoVtxMeshObj::setActive(bool active, unsigned int count) {
     if (active) {
         if (!m_active) {
-#ifdef XC2_SW2
             m_flags |= FLAG_ACTIVATE << DrMan::s_nTriStockIdx;
             m_flags &= ~(FLAG_DEACTIVATE << DrMan::s_nTriIdx);
-#else
-            m_flags |= FLAG_ACTIVATE << DrMan::s_nDblStockIdx;
-            m_flags &= ~(FLAG_DEACTIVATE << DrMan::s_nDblIdx);
-#endif
             m_countMax = count;
         }
     } else {
-#ifdef XC2_SW2
         m_flags |= FLAG_DEACTIVATE << DrMan::s_nTriStockIdx;
         m_flags &= ~(FLAG_ACTIVATE << DrMan::s_nTriIdx);
-#else
-        m_flags |= FLAG_DEACTIVATE << DrMan::s_nDblStockIdx;
-        m_flags &= ~(FLAG_ACTIVATE << DrMan::s_nDblIdx);
-#endif
     }
 }
 
@@ -6698,7 +6547,6 @@ void DrResMdoVtxMeshObj::update(const mm::Mat44& mtx, float a, float step, float
 }
 
 void DrResMdoVtxMeshObj::updateInit(const mm::Mat44& mtx, float scale) {
-#ifdef XC2_SW2
     if (m_flags & (FLAG_ACTIVATE << DrMan::s_nTriIdx)) {
         m_flags &= ~(FLAG_ACTIVATE << DrMan::s_nTriIdx);
         m_active = true;
@@ -6707,16 +6555,6 @@ void DrResMdoVtxMeshObj::updateInit(const mm::Mat44& mtx, float scale) {
         m_flags &= ~(FLAG_DEACTIVATE << DrMan::s_nTriIdx);
         m_active = false;
     }
-#else
-    if (m_flags & (FLAG_ACTIVATE << DrMan::s_nDblIdx)) {
-        m_flags &= ~(FLAG_ACTIVATE << DrMan::s_nDblIdx);
-        m_active = true;
-    }
-    if (m_flags & (FLAG_DEACTIVATE << DrMan::s_nDblIdx)) {
-        m_flags &= ~(FLAG_DEACTIVATE << DrMan::s_nDblIdx);
-        m_active = false;
-    }
-#endif
     if (m_vtxNum == 0) {
         m_active = false;
     }

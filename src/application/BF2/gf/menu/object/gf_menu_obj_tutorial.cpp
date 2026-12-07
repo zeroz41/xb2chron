@@ -388,19 +388,11 @@ bool GfMenuObjTutorial::seqEnd(GF_MENU_SEQ_DELTA) {
 }
 }  // namespace gf
 
-#ifdef XC2_SW2
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuObjTutorial>(const mm::mtl::Delegate<bool(float)>*, float);
 
 template bool gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>::wait(float);
 
 template bool mm::mtl::Delegate<bool(float)>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>>(const mm::mtl::Delegate<bool(float)>*, float);
-#else
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuObjTutorial>(const mm::mtl::Delegate<bool()>*);
-
-template bool gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>::wait();
-
-template bool mm::mtl::Delegate<bool()>::memberFuncInvoker<gf::GfMenuSequence<gf::GfMenuObjTutorial, 8>>(const mm::mtl::Delegate<bool()>*);
-#endif
 
 namespace gf {
 

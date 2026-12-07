@@ -40,9 +40,7 @@
 #include "classes/gf/GfMenuItemAdapter.h"
 #include "classes/gf/GfMenuReferenceAdapter.h"
 #include "classes/gf/GfMenuReferenceNumber.h"
-#ifdef XC2_SW2
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
-#endif
 namespace gf {
 
 GfMenuObjQuestList::GfMenuObjQuestList(unsigned int handle)

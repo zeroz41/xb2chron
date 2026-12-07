@@ -37,7 +37,6 @@ public:
     static void clear();
     // size bytes at the alignment from the handle's allocator, under a name and line (csvb's pass "no name", 0);
     // the parameter names are not the original's
-#ifdef XC2_SW2
     // Switch 2 has no flag: fn_7100BD9E60 hands x0-x3 and w4 to allocate_section, and callers pass "no name" in x3
     // and 0 in w4 (fw::MemHandlebaseAllocator::allocate, ms::MsWrapper::myAlloc)
     static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name, int line);
@@ -45,18 +44,6 @@ public:
     // the size and the last argument as 64-bit zeros (mov x1, xzr; mov x2, xzr) and fn_7100BD9F60 reads neither;
     // the type of the last is not known (a bool would be mov w2, wzr)
     static void deallocate(void* p, unsigned long size, unsigned long flag);
-#else
-    static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag, const char* name,
-                          int line);
-    // Switch 1 only, not monolib's: the source calls Switch 2's form, which has Switch 1's meaning with the flag
-    // false (no caller passes true), until Switch 1 is dropped
-    static void* allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
-                          int line) {
-        return allocate(handle, size, alignment, false, name, line);
-    }
-    // gives p back to the allocator that holds it, once the manager is initialized
-    static void deallocate(void* p, unsigned long size, bool flag);
-#endif
     // the first address of the handle's allocator's memory and its size (CGLibMemPoolAdder::addAdder pools them)
     static void* getTopAdr(const ALLOC_HANDLE& handle);
     static unsigned long getTotalSize(ALLOC_HANDLE handle);
@@ -64,18 +51,11 @@ public:
     static unsigned long maxAllocSize(ALLOC_HANDLE handle);
     // deallocate's work: memory create(void*, ...) was not handed goes back to free; the rest to its region's
     // allocator, under the region's lock unless told not to (the parameter names are not the original's)
-#ifdef XC2_SW2
     // (Switch 2: fn_7100BD9FF0 takes p alone; deallocate hands it nothing else)
     static void deallocate_section(void* p);
     // allocate's work, done under its critical section (Switch 2: fn_7100BD8C60, allocate's parameters, no flag)
     static void* allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
                                   int line);
-#else
-    static void deallocate_section(void* p, unsigned long size, bool flag);
-    // allocate's work, done under its critical section (the parameters as allocate's)
-    static void* allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, bool flag,
-                                  const char* name, int line);
-#endif
     // p's memory resized to size (MultimediaReallocate's, flag false)
     static void* reallocate(void* p, unsigned long size, bool flag);
     // reallocate's work, done under its critical section (1.0.0 has it out of line; 3.0.1 inlines it)
@@ -118,13 +98,9 @@ public:
     struct HandleRegion;
 
     // the allocator over the handle's memory (the entry of _existHandle whose handle and region it names), or nullptr
-#ifdef XC2_SW2
     // Switch 2 takes the handle by value: a caller passing a handle it holds copies it first (ml::DrIBLColiAcc's
     // constructor its parameter, StlAllocator's default its product memory handle)
     static ::mm::mtl::IAllocator* getAllocator(ALLOC_HANDLE handle);
-#else
-    static ::mm::mtl::IAllocator* getAllocator(const ALLOC_HANDLE& handle);
-#endif
     // the region whose memory holds p, searched from the handle's region (none: every region)
     static Region* getArea_section(const ALLOC_HANDLE& handle, const void* p);
 
@@ -223,7 +199,6 @@ public:
 
 }  // namespace mtl
 
-#ifdef XC2_SW2
 // Switch 2's forms take no flag. `new (handle, file, line) T(...)`: fn_7100BDADC0 reads the handle and hands
 // allocate_section the size, alignment 0, file (x2) and line (x3, 64-bit, passed on as an int)
 void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line);
@@ -233,16 +208,5 @@ void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* f
 // constructors and ml::DeviceNx::createDevice call it, the Switch 1 sites that pass 8
 void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
                    unsigned long alignment);
-#else
-// Switch 1's: `new (handle, file, line, alignment, flag) T(...)` from a monolib memory handle (every caller passes
-// 4 or 8, and false); the parameter names are not the original's. The defaults are not monolib's: the source is
-// written in Switch 2's forms, `new (handle, file, line)` and `new (handle, file, line, 8)`, and they give them
-// Switch 1's meaning until Switch 1 is dropped
-void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
-                   int alignment = 4, bool flag = false);
-// the array form (ml::WorkObj's constructor allocates its children's nodes so: none, 0, 4, false)
-void* operator new[](unsigned long size, mtl::ALLOC_HANDLE handle, const char* file, unsigned long line,
-                     int alignment = 4, bool flag = false);
-#endif
 
 #endif

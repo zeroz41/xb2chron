@@ -1,0 +1,18 @@
+#ifndef GF_MSGUNK_100004B_H
+#define GF_MSGUNK_100004B_H
+
+#include "fw/Message.h"
+
+namespace gf {
+
+// message 0x100004B (no name for it survives; category 0x400, no payload): GfComBehaviorPc::onWarpNormal sends it to
+// the PC's object after a warp
+class MsgUnk_100004B : public ::fw::Message {
+public:
+    static const unsigned int ID = 0x100004B, CATEGORY = 0x400;
+    MsgUnk_100004B() : fw::Message(ID, CATEGORY) {}
+};
+
+}  // namespace gf
+
+#endif

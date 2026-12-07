@@ -1000,15 +1000,10 @@ bool GfGmkLocator::isShop(const gmk::AGmkBase& gmk) {
     unsigned short icon = Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_MNU_ShopList), "ShopIcon", shopId);
     return icon != 0x1A3 && icon != 0x1A4;
 }
-#ifdef XC2_SW2
 // Switch 2's vectors take allocator 0 (gf::getAllocator(0) before each, 0x71002C6740)
 GfGmkLocatorAtlas::GfGmkLocatorAtlas(const CreateInfo* info)
     : m_bdatInfos(getAllocator(ALLOCATOR(0))), m_bdatIdTop(-1), m_curGmkSet(nullptr), m_gmkSet(nullptr),
       m_locators(getAllocator(ALLOCATOR(0))), m_seq(nullptr) {
-#else
-GfGmkLocatorAtlas::GfGmkLocatorAtlas(const CreateInfo* info)
-    : m_bdatIdTop(-1), m_curGmkSet(nullptr), m_gmkSet(nullptr), m_seq(nullptr) {
-#endif
     if (info != nullptr) {
         create(*info);
     }
