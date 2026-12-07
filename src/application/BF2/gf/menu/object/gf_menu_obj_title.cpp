@@ -552,7 +552,7 @@ void GfMenuObjTitle::updateInfoPage(unsigned int page) {
     int top = Bdat::getIdTop(fp);
     m_msgList->clear();
     for (unsigned int i = 0; i < m_msgList->getPageRowSize() + 1; i++) {
-        unsigned int list = GfMenuObjUtil::isValidExpansion(3) ? 0x16B : 0x16A;
+        unsigned int list = GfMenuObjUtil::isValidExpansion(3) ? 0x173 : 0x172;
         unsigned int id = top + page * rowSize + page + i;
         unsigned short msg = GfMenuObjUtil::getMsgIDFromList(list, id);
         if (msg == 0) {

@@ -67,16 +67,17 @@ EffectPack::~EffectPack() {
 }
 
 void* EffectPack::searchEfb(const char* name) const {
+    EffectData* data = fn_7100177890(name);
+    return data != nullptr ? data->getHandle() : nullptr;
+}
+
+EffectData* EffectPack::fn_7100177890(const char* name) const {
     if (m_data != nullptr) {
         mm::mtl::FixStr<128> path;
         ml::PathUtil::getFsaPath(path, name);
         DataMap::const_iterator it = m_datas.find(std::string(path.m_str));
         if (it != m_datas.end()) {
-            EffectData* data = it->second;
-            if (data == nullptr) {
-                return nullptr;
-            }
-            return data->getHandle();
+            return it->second;
         }
     }
     return nullptr;

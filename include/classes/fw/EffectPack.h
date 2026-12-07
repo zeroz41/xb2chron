@@ -17,6 +17,9 @@ class EffectPack : public ::mm::mtl::ReferenceObject {
 public:
     // the pack's effect resource (efb) by name, null when it has none
     void* searchEfb(const char* name) const;
+    // Placeholder name (Switch 2 splits it out of searchEfb, its only caller): the pack's effect data by name, null
+    // when it has none
+    EffectData* fn_7100177890(const char* name) const;
     // files the pack's effects (each a fw::EffectData) by name, registers the pack with the effect system and
     // adds it to the EffectManager, which then holds the first reference
     EffectPack(mtl::ALLOC_HANDLE handle, void* data, unsigned int size, const char* name, bool flag);

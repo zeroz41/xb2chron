@@ -118,7 +118,7 @@ GfItemInfo* GfItemBoxBase::findItemHandle(unsigned int item, GfItemHandle handle
     item_iterator last = end(type);
     for (; it.m_cur != last.m_cur; ++it) {
         GfItemInfo* info = *it.m_cur;
-        if (info->getType() == type && info->m_id == index && info->getHandle().m_handle == handle.m_handle) {
+        if (info->getType() == type && index == info->m_id && info->getHandle().m_handle == handle.m_handle) {
             return info;
         }
     }
