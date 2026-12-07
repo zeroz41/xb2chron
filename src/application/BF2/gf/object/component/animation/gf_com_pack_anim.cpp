@@ -98,9 +98,7 @@ void GfComPackAnim::setup(const SetupInfo& info) {
 
 void GfComPackAnim::play(const char* name) {
     if (name == nullptr) {
-        // stops here: an undefined instruction
-        asm volatile(".inst 0xe7ffdefe");
-        __builtin_unreachable();
+        return;
     }
     if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
         m_mot.setup(model, getLayer());
