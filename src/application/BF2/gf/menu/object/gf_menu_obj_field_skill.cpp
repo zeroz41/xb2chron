@@ -51,12 +51,15 @@ void GfMenuObjFieldIcon::open(GfMenuCallContext* context, const OpenParam& param
         ui::UIObjectAcc icon(root.duplicateChild("LAY_icon"));
         if (icon.m_object != nullptr) {
             unsigned int image = GfMenuBdat::getIconImageIndex(param.m_icon);
-            ui::UIObjectAcc(icon.m_handle, "IMG_icon").setImageIndex(image);
-            icon.setDisp(true);
+            {
+                // Switch 2 shows the icon at half its size
+                ui::UIObjectAcc img(icon.m_handle, "IMG_icon");
+                img.setImageIndex(image);
+                img.setScale(mm::Vec2(0.5f, 0.5f));
+                icon.setDisp(true);
+            }
             mm::Vec3 pos(param.m_pos);
-            pos.x = pos.x + param.m_offset.m_offset.x;
-            pos.y = pos.y + param.m_offset.m_offset.y;
-            pos.z = pos.z + param.m_offset.m_offset.z;
+            pos += param.m_offset.m_offset;
             GfMenuPosAdapter::createFixedPoint(icon.m_handle, pos, false);
             GfMenuObject::startCallContext(context, 0x78, icon.m_handle);
         }

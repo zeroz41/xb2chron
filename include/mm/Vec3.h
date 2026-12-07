@@ -29,14 +29,14 @@ public:
         z = v.z;
         return *this;
     }
-    // each sum loads its own component first (ConpoundWind::calcWind's order), which `x += v.x` would not
+    // on all four lanes on Switch 2 (ldr q, fadd v.4s, str q: GfMenuObjFieldIcon::open, GfGameScene::
+    // updateReserverFollowForIra, fw::VisibleObject::update). Switch 1's ConpoundWind::calcWind summed each
+    // component in turn
     Vec3& operator+=(const Vec3& v) {
-        x = x + v.x;
-        y = y + v.y;
-        z = z + v.z;
+        *reinterpret_cast<float32x4_t*>(this) = vaddq_f32(vec(), v.vec());
         return *this;
     }
-    // likewise (CalcUtil::addForceSpring loads, subtracts and stores each component in turn)
+    // each component in turn (CalcUtil::addForceSpring loads, subtracts and stores each component in turn)
     Vec3& operator-=(const Vec3& v) {
         x = x - v.x;
         y = y - v.y;
