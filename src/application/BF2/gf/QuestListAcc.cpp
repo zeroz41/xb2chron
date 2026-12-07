@@ -3789,16 +3789,15 @@ void QuestListAcc::makeQuestTaskInfo(bool) {
     }
 }
 
-// reads a copy; the category id goes through FixedVector's const operator[] (its word room gives the original's
-// second asr after the assert)
+// the category id goes through FixedVector's const operator[] (its word room gives the original's second asr after
+// the assert)
 QuestID qlist_iterator::getQuestID() const {
-    qlist_iterator it = *this;
-    if (it.m_pos.m_type != 0) {
-        return QuestID(it.m_category->m_ids[it.m_pos.m_index]);
+    if (m_pos.m_type != 0) {
+        return QuestID(m_category->m_ids[m_pos.m_index]);
     }
     QuestID id;
     CBdatWrapper* bdat;
-    it.m_acc->getQuestListByIndex(bdat, id.m_id, it.m_pos.m_index);
+    m_acc->getQuestListByIndex(bdat, id.m_id, m_pos.m_index);
     return id;
 }
 
@@ -4060,7 +4059,7 @@ void QuestListAcc::rebuild() {
 unsigned int QuestListAcc::getTaskFlag(unsigned int purposeId, unsigned int task) const {
     QuestRow row(purposeId);
     findRow(*this, row);
-    unsigned int base;
+    unsigned int base = 0;
     switch (row.m_category) {
     case 1:
         base = 4002;
@@ -4076,9 +4075,6 @@ unsigned int QuestListAcc::getTaskFlag(unsigned int purposeId, unsigned int task
         break;
     case 6:
         base = 4603;
-        break;
-    default:
-        base = 0;
         break;
     }
     return base + (row.m_row - row.m_begin) * 4 + task;

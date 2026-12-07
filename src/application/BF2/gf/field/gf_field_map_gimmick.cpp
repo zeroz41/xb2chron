@@ -233,8 +233,8 @@ void AFieldSeq::onFsFailed() {}
 
 GfFieldMapGimmick::GfFieldMapGimmick(const GfSetupParam& param)
     : AFieldSeq(param), m_camera(nullptr), m_seqCamera(nullptr), m_seqLod(nullptr), m_lodStep(0), m_lodAnim(0),
-      m_seqMapObj(nullptr), m_seqOther(nullptr), m_waitTime(0.0f), m_elapsedTime(0.0f), m_seHandle(0),
-      m_solveState(0) {}
+      m_seqMapObj(nullptr), m_seqOther(nullptr), m_waitTime(0.0f), m_elapsedTime(0.0f),
+      m_seHandle(fw::SoundManager::kNoHandle), m_solveState(0) {}
 
 void GfFieldMapGimmick::seqCamera_waitToLoaded(float) {
     if (m_camera.isLoaded()) {
@@ -258,11 +258,11 @@ void GfFieldMapGimmick::clearSe() {
     for (int i = 0; i < 5; i++) {
         m_se[i].dispose();
     }
-    if (m_seHandle != 0) {
+    if (m_seHandle != fw::SoundManager::kNoHandle) {
         if (mm::mtl::PtrSingleton<fw::SoundManager>::get()->isLoop(m_seHandle)) {
             mm::mtl::PtrSingleton<fw::SoundManager>::get()->stopSe(m_seHandle, 0.0f);
         }
-        m_seHandle = 0;
+        m_seHandle = fw::SoundManager::kNoHandle;
     }
 }
 
@@ -436,8 +436,7 @@ bool GfFieldMapGimmick::BdatInfo::isCondMatched() const {
     if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-    if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-        !m_questFlag.isMatch()) {
+    if (m_questFlag.isSet() && !m_questFlag.isMatch()) {
         return false;
     }
     if (m_time.m_time != 0 && !m_time.isMatch()) {

@@ -93,7 +93,7 @@ public:
     float m_waitTime;     // the time the waits wait for
     float m_elapsedTime;  // the time waited so far
     gmk::GmkCtrlVolSe m_se[5];
-    unsigned int m_seHandle;  // a sound clearSe stops when it loops
+    fw::SoundManager::Handle m_seHandle;  // a sound clearSe stops when it loops (the constructor stores -1 at 0x4E0)
     unsigned char m_solveState;  // 2 after SCOM_QUEST_GIMMICK::createMapGimmick and GmkMapGimmick::setSolved
 };
 }  // namespace gf
