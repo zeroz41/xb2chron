@@ -379,6 +379,7 @@ void GfMenuObjPartyStatus2::clearDying(unsigned int value) {
             ui::EventData event;
             event.m_type = 0xD;
             event.m_param0 = 3;
+            event.m_param1 = 0;
             event.m_param2 = value;
             ui::UIManager::get()->requestObjectEvent(handle, event, 0.0f);
         }

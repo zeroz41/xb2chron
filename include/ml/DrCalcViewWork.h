@@ -139,7 +139,9 @@ public:
     bool pad_9AB;
     bool pad_9AC;  // 0x9AC, DrEnvColiMan::update resets its fade while set
     bool m_renderReq;               // 0x9AD: DrCalcMan::renderEnd clears it (the name is not the original's)
-    unsigned char pad_9AE[0x132];
+    // SW2 has 8 more bytes here: its constructor fills the 16 jitter samples at 0xB00 (no padding before them now) and
+    // zeroes one more 16-byte slot after them (0xC00, 0xC10, 0xC20): m_jitter is at 0xC30
+    unsigned char pad_9AE[0x13A];
     float m_jitter[2];              // 0xAE0
     unsigned char pad_AE8[0x8];
     float m_oldJitter[2];           // 0xAF0

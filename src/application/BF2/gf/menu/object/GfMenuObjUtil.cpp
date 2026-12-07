@@ -440,10 +440,12 @@ void GfMenuObjUtil::createFitPlugin(unsigned int handle, unsigned int target, in
         plugin->setFlag(ui::UIObjectFitPlugin::FLAG_ADD_HALF_SIZE, option.m_addHalfSize);
         plugin->setFlag(ui::UIObjectFitPlugin::FLAG_KEEP_SCALE_X, option.m_keepScaleX);
         plugin->setFlag(ui::UIObjectFitPlugin::FLAG_KEEP_SCALE_Y, option.m_keepScaleY);
+        plugin->setFlag(ui::UIObjectFitPlugin::FLAG_TALL_HEIGHT, option.m_tallHeight);
         plugin->m_offsetWidth = option.m_offsetWidth;
         plugin->m_offsetHeight = option.m_offsetHeight;
         plugin->m_minWidth = option.m_minWidth;
         plugin->m_minHeight = option.m_minHeight;
+        plugin->m_marginWidthCut = option.m_marginWidthCut;
         plugin->release();
     }
 }

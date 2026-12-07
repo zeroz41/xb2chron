@@ -10,6 +10,10 @@
 
 namespace ui {
 
+UIObjectFitPlugin::UIObjectFitPlugin()
+    : m_marginWidth(0), m_marginHeight(0), m_offsetWidth(0), m_offsetHeight(0), m_minWidth(0), m_minHeight(0),
+      m_marginWidthCut(0), m_flags(), m_target(0) {}
+
 UIObjectFitPlugin::~UIObjectFitPlugin() {
     ;  // the original stores the table and returns; clang drops the store for an empty body
 }
@@ -42,11 +46,17 @@ void UIObjectFitPlugin::execute(UIObjectAcc& acc) {
     if (isFlag(FLAG_ADD_HALF_SIZE)) {
         marginWidth += width / 2;
         marginHeight += height / 2;
+        if (m_marginWidthCut != 0) {
+            marginWidth = marginWidth >= m_marginWidthCut ? marginWidth - m_marginWidthCut : 0;
+        }
     }
     rect.x -= marginWidth;
     rect.y -= marginHeight;
     rect.w += marginWidth * 2;
     rect.h += marginHeight * 2;
+    if (isFlag(FLAG_TALL_HEIGHT)) {
+        height = height * 1.5f;
+    }
     if (rect.w < m_minWidth) {
         rect.x -= (m_minWidth - rect.w) / 2;
         rect.w = m_minWidth;

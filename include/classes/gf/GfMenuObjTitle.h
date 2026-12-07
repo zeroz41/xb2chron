@@ -31,12 +31,14 @@ public:
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
     virtual void update(const fw::UpdateInfo& info);  // slot 4
-    // the title menu's items (TXT_newgame, TXT_continue, TXT_option, TXT_theater, TXT_newgame_adv) show when these
-    // answer true
+    // the title menu's items (TXT_newgame, TXT_continue, TXT_option, TXT_theater, TXT_information, TXT_newgame_adv)
+    // show when these answer true
     static bool isEnableNewGame();
     static bool isEnableContinue();
     static bool isEnableOption();
     static bool isEnableEventsTheater();
+    // Switch 2's TXT_information item's test (s_titleItems' fifth entry points to it): always true
+    static bool fn_71005250A0();
     static bool isEnableNewGameAdv();
     // 2.0.0's symbols name them (3.0.1's linker dropped the copies ListListener::reciveEvent inlines). What they do:
     // mode 0 shows LAY_keywait and gives it the input, mode 1 does so for LAY_list (the modes are
@@ -68,7 +70,7 @@ public:
 
     static bool s_NoSaveData;  // initialize: the save data's version is not 0x3A15B
 
-    mm::mtl::FixedVector<unsigned int, 5> m_items;  // 0x28: the shown items' indices into the item table
+    mm::mtl::FixedVector<unsigned int, 6> m_items;  // 0x28: the shown items' indices into the item table
     int m_index;  // 0x48 (the name is not the original's)
     ui::UISelectObjList* m_list;  // 0x50 (the name is not the original's)
     GfMenuSequence<GfMenuObjTitle, 4> m_seq;  // 0x58

@@ -142,15 +142,17 @@ public:
     // how createFitPlugin's UIObjectFitPlugin fits: its flags and sizes (the names are UIObjectFitPlugin's fields')
     struct FitOption {
         FitOption()
-            : m_addHalfSize(false), m_keepScaleX(false), m_keepScaleY(false), m_offsetWidth(0), m_offsetHeight(0),
-              m_minWidth(0), m_minHeight(0) {}
+            : m_addHalfSize(false), m_keepScaleX(false), m_keepScaleY(false), m_tallHeight(false), m_offsetWidth(0),
+              m_offsetHeight(0), m_minWidth(0), m_minHeight(0), m_marginWidthCut(0) {}
         bool m_addHalfSize;
         bool m_keepScaleX;
         bool m_keepScaleY;
+        bool m_tallHeight;  // UIObjectFitPlugin::FLAG_TALL_HEIGHT (the name is not the original's)
         short m_offsetWidth;
         short m_offsetHeight;
         unsigned short m_minWidth;
         unsigned short m_minHeight;
+        unsigned short m_marginWidthCut;  // UIObjectFitPlugin::m_marginWidthCut (the name is not the original's)
     };
     // a UIObjectFitPlugin on the handle's object over target, with those margins and options
     static void createFitPlugin(unsigned int handle, unsigned int target, int marginWidth, int marginHeight,

@@ -327,7 +327,7 @@ int DrCalcViewWork::unistatic_digher_val(float* pDst, bool) {
     float w = static_cast<unsigned short>(pTex->getWidth());
     float h = static_cast<unsigned short>(pTex->getHeight());
     pDst[0] = m_pDrMan->m_curViewInfo->m_width * 0.25f;
-    pDst[1] = (1.0f / h) * m_pDrMan->m_curViewInfo->m_height;
+    pDst[1] = m_pDrMan->m_curViewInfo->m_height * (1.0f / h);
     pDst[2] = 4.0f / w;
     pDst[3] = w * 0.25f;
     return DrResMdoUniformBlock::s_nVarSizeTbl[26];
@@ -586,7 +586,8 @@ void DrCalcClipObj::setupClip(const unsigned char* pRes, DrMan* drMan) {
     }
 }
 
-void DrCalcClipObj::release() { m_relFlag |= 1 << DrMan::s_nDblStockIdx; }
+// Switch 2 marks the release by the triple-buffered stock index (Switch 1: s_nDblStockIdx)
+void DrCalcClipObj::release() { m_relFlag |= 1 << DrMan::s_nTriStockIdx; }
 
 bool DrCalcClipObj::clipcoli_sphere(const unsigned char* pData, const mm::Vec3& pos) {
     const ShapeData* pShape = reinterpret_cast<const ShapeData*>(pData);
@@ -760,37 +761,35 @@ bool DrCalcClipObj::clipcoli_cylinder(const unsigned char* pData, const mm::Vec3
 
 bool DrCalcClipObj::clipcoli_notrot_box(const unsigned char* pData, const mm::Vec3& pos) {
     const ShapeData* pShape = reinterpret_cast<const ShapeData*>(pData);
-    float dx = pos.x - pShape->pos[0];
-    float dy = pos.y - pShape->pos[1];
-    float dz = pos.z - pShape->pos[2];
-    if (!(dx * dx + dy * dy + dz * dz <= pShape->radiusSq)) {
+    // Switch 2 subtracts the centre as one vector (its fourth lane is radiusSq) and tests the axes by the lanes
+    mm::Vec3 d = pos - *reinterpret_cast<const mm::Vec3*>(pShape->pos);
+    if (!(d.dot(d) <= pShape->radiusSq)) {
         return false;
     }
-    if (!(pShape->size[0] >= dx && dx >= -pShape->size[0])) {
+    if (!(pShape->size[0] >= d.x && d.x >= -pShape->size[0])) {
         return false;
     }
-    if (!(pShape->size[2] >= dz && dz >= -pShape->size[2])) {
+    if (!(pShape->size[2] >= d.z && d.z >= -pShape->size[2])) {
         return false;
     }
-    if (pShape->size[1] >= dy) {
-        return dy >= -pShape->size[1];
+    if (pShape->size[1] >= d.y) {
+        return d.y >= -pShape->size[1];
     }
     return false;
 }
 
 bool DrCalcClipObj::clipcoli_notrot_cylinder(const unsigned char* pData, const mm::Vec3& pos) {
     const ShapeData* pShape = reinterpret_cast<const ShapeData*>(pData);
-    float dy = pos.y - pShape->pos[1];
-    if (!(pShape->size[0] >= dy && dy >= -pShape->size[0])) {
+    // Switch 2: one vector subtraction as in clipcoli_notrot_box, then x * x + z * z of it
+    mm::Vec3 d = pos - *reinterpret_cast<const mm::Vec3*>(pShape->pos);
+    if (!(pShape->size[0] >= d.y && d.y >= -pShape->size[0])) {
         return false;
     }
-    float dx = pos.x - pShape->pos[0];
-    float dz = pos.z - pShape->pos[2];
-    return dx * dx + dz * dz <= pShape->radiusSq;
+    return d.lengthSqXZ() <= pShape->radiusSq;
 }
 
 void DrCalcCpPlaneObj::release() {
-    m_relFlag |= 1 << DrMan::s_nDblStockIdx;
+    m_relFlag |= 1 << DrMan::s_nTriStockIdx;
     m_planeIdx = 0;
 }
 

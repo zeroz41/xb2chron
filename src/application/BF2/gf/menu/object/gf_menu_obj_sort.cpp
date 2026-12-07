@@ -373,11 +373,11 @@ void GfMenuObjSort::open(unsigned int handle, unsigned int caller, unsigned shor
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x83));
     if (acc.m_object != nullptr) {
         ui::EventData event;
-        event.m_type = 0x21;
         event.m_param0 = handle;
         event.m_param1 = caller;
         event.m_paramShort[4] = menu;
         event.m_paramShort[5] = index;
+        event.m_type = 0x21;
         GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
     }
 }

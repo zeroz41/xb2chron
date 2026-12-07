@@ -38,11 +38,12 @@ struct TitleItem {
     const char* m_name;
     bool (*m_isEnable)();
 };
-TitleItem s_titleItems[5] = {
+TitleItem s_titleItems[6] = {
     {"TXT_newgame", GfMenuObjTitle::isEnableNewGame},
     {"TXT_continue", GfMenuObjTitle::isEnableContinue},
     {"TXT_option", GfMenuObjTitle::isEnableOption},
     {"TXT_theater", GfMenuObjTitle::isEnableEventsTheater},
+    {"TXT_information", GfMenuObjTitle::fn_71005250A0},
     {"TXT_newgame_adv", GfMenuObjTitle::isEnableNewGameAdv},
 };
 }  // namespace
@@ -125,7 +126,7 @@ void GfMenuObjTitle::initialize() {
         m_list = ui::UISelectObjList::create(create);
     }
     m_items.clear();
-    for (unsigned int i = 0; i < 5; i++) {
+    for (unsigned int i = 0; i < 6; i++) {
         ui::UIObjectAcc item(root.m_handle, s_titleItems[i].m_name);
         if (item.m_object != nullptr) {
             if (s_titleItems[i].m_isEnable()) {
@@ -222,6 +223,10 @@ bool GfMenuObjTitle::isEnableOption() {
 
 bool GfMenuObjTitle::isEnableEventsTheater() {
     return !s_NoSaveData;
+}
+
+bool GfMenuObjTitle::fn_71005250A0() {
+    return true;
 }
 
 void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
