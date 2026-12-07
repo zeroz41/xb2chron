@@ -611,10 +611,10 @@ void CGLibCtlVertex::setStreamOutVertex(CGLibVtxStmOut& vertex, int stride, int 
     nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot, vertex.m_gpuAddress + offset, vertex.getSize());
 }
 
-void CGLibCtlVertex::renderVertex(GrlPrimitiveType type, int count) {
+void CGLibCtlVertex::renderVertex(GrlPrimitiveType type, int count, int first) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     ctx->m_pipeline.updateVertex();
-    nvnCommandBufferDrawArrays(ctx->m_pipeline.m_pCmdBuf, (NVNdrawPrimitive)type, 0, count);
+    nvnCommandBufferDrawArrays(ctx->m_pipeline.m_pCmdBuf, (NVNdrawPrimitive)type, first, count);
 }
 
 void CGLibPipeline::updateVertex() {

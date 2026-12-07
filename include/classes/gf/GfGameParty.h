@@ -114,7 +114,9 @@ public:
     // (3.0.1's getHandleDriver reads a second argument too, as getDriverBdatId does: StateUtil passes 0; 2.0.0's
     // symbols type it gf::PTPOS)
     static gf::GF_OBJ_HANDLE* getHandleDriver(unsigned int index, PTPOS party);
-    static gf::GF_OBJ_HANDLE* getHandleBlade(unsigned int index, int slot);
+    // Switch 2 adds the third argument (the name is not the original's): 134 of the original's 142 calls pass true,
+    // which looks the handle up in TUnk_E43D70's groups; false reads the party slot only
+    static gf::GF_OBJ_HANDLE* getHandleBlade(unsigned int index, int slot, bool grouped = true);
     // the handle of the party driver of a driver id (GfGameUtil::refreshEnhanceState)
     static gf::GF_OBJ_HANDLE* getHandleDriverByBdatID(unsigned int driver);
     // the handle of the party blade of a blade id (the members 0-2's current blades)
@@ -181,7 +183,8 @@ public:
     // the symbols name it. What it does: the position and y rotation of every hierarchy's object (1-6, 1-9 in an
     // Ira game) into its record, valid when the object has a transform
     static void getPartyPosition(GfPartyPosInfo& info);
-    static gf::GfWeapon* getHandleWeapon(unsigned int index, int set);
+    // grouped goes to getHandleBlade (Switch 2; 10 of the original's 11 calls pass true, destroyHandleWeapon false)
+    static gf::GfWeapon* getHandleWeapon(unsigned int index, int set, bool grouped = true);
     // the symbols name it. What it does: destroys every object of getHandleWeapon's weapon, both sets (the second,
     // then the first, each made the one in use), clearing their handles (GfGameUnit::destroyParty calls it)
     static void destroyHandleWeapon(unsigned int index, int set);

@@ -1,4 +1,5 @@
 #include "classes/gf/GfMountManager.h"
+#include "classes/gf/TUnk_E43D70.h"
 #include "classes/gf/GfGameParty.h"
 #include "gf/GfObjUtil.h"
 #include "gf/GfDataParty.h"
@@ -104,11 +105,28 @@ GF_OBJ_HANDLE* GfGameParty::getHandleDriver(unsigned int index, PTPOS party) {
                                                                      : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
-GF_OBJ_HANDLE* GfGameParty::getHandleBlade(unsigned int index, int slot) {
+GF_OBJ_HANDLE* GfGameParty::getHandleBlade(unsigned int index, int slot, bool grouped) {
     GfGameParty* party = get();
     if (index != static_cast<unsigned int>(-1) && party != nullptr) {
         int set = getBladeSetId(index, slot);
-        return set >= 0 ? party->m_members[index].m_handles[3 + set] : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        if (set < 0) {
+            return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        }
+        // the blades from m_handles[3] indexed by set (m_handles[3 + set] adds in 32 bits; the original scales set
+        // straight onto +0x28)
+        if (!grouped) {
+            return (&party->m_members[index].m_handles[3])[set];
+        }
+        GF_OBJ_HANDLE* handle;
+        int handleSet;
+        if (TUnk_E43D70::s_instance->fn_710062EA20(set, handle, handleSet) &&
+            handle == (&party->m_members[index].m_handles[3])[handleSet]) {
+            TUnk_E43D70::s_instance->fn_710062E360(handle, set, handle);
+        } else {
+            handle = (&party->m_members[index].m_handles[3])[set];
+            TUnk_E43D70::s_instance->fn_710062E600(handle, handle);
+        }
+        return handle;
     }
     return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
@@ -1069,12 +1087,12 @@ void GfGameParty::setupPartyPositionByPartyPosition(const GfPartyPosInfo& info) 
     }
 }
 
-GfWeapon* GfGameParty::getHandleWeapon(unsigned int index, int set) {
+GfWeapon* GfGameParty::getHandleWeapon(unsigned int index, int set, bool grouped) {
     GF_OBJ_HANDLE* handle;
     if (GfDataDriver::isIra(getDriverBdatId(index, static_cast<PTPOS>(0)))) {
         handle = getHandleDriver(index, static_cast<PTPOS>(0));
     } else {
-        handle = getHandleBlade(index, getBladeSetId(index, set));
+        handle = getHandleBlade(index, getBladeSetId(index, set), grouped);
     }
     return GfMountManager::getGfWeapon(handle, GFATTACH(0));
 }
@@ -1093,7 +1111,7 @@ GfWeapon* GfGameParty::getHandleWeaponDriver(GF_OBJ_HANDLE* handle) {
 }
 
 void GfGameParty::destroyHandleWeapon(unsigned int index, int set) {
-    GfWeapon* weapon = getHandleWeapon(index, set);
+    GfWeapon* weapon = getHandleWeapon(index, set, false);
     if (weapon == nullptr) {
         return;
     }

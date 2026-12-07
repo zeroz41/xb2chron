@@ -3,6 +3,8 @@
 
 namespace gf {
 
+class GF_OBJ_HANDLE;
+
 // table 0x7100E43D70. Placeholder name: a class new in Switch 2 (unit_710062D300), vtable lbl_7100E43D70 (no RTTI; slots fn_710062DB20,
 // fn_710062DC50). Its constructor fn_710062D8A0 stores this in s_instance, stores the vtable and an allocator (+0x8,
 // +0x28) and clears the group list (+0x10-+0x20: 0x50-byte groups); fn_710062DB20 resets the vtable and frees each
@@ -14,6 +16,14 @@ public:
     // 0x18-byte members from +0x10 to +0x18 start with an id), writes the selected member's id to out and answers
     // true; false for id 0 or no such group. gf::DataObjDriver's blade getters run the driver's blade through it.
     bool fn_710062E580(unsigned int id, unsigned int& out);
+    // Placeholder names (GfGameParty::getHandleBlade calls them). What they do: fn_710062EA20, for a blade set above 4:
+    // the first group with a current member (+0 >= 0) that lists the set (a member's +0x4) writes that current
+    // member's handle (+0x10) and set and answers true. fn_710062E360: the first group that lists handle writes its
+    // member of the set. fn_710062E600: the first group with a selected member (+0x4 >= 0) that lists handle writes
+    // the selected member's handle. Each answers false (out untouched) when nothing is found.
+    bool fn_710062EA20(int set, GF_OBJ_HANDLE*& handle, int& handleSet);
+    bool fn_710062E360(GF_OBJ_HANDLE* handle, int set, GF_OBJ_HANDLE*& out);
+    bool fn_710062E600(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE*& out);
 
     // proposed name (lbl_7100E9A2E0): the one instance, set by the constructor
     static TUnk_E43D70* s_instance;

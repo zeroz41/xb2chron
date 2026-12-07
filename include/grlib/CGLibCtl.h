@@ -24,8 +24,9 @@ public:
     // binds the frame's buffer of the block (CGLibManager::s_nDblNowIdx) from offset bytes on as stream slot
     static void setUniformVertex(CGLibDblUniformBlock& block, int stride, int offset, int slot, unsigned int divisor);
     static void setStreamOutVertex(CGLibVtxStmOut& vertex, int stride, int offset, int slot, unsigned int divisor);
-    // draws count vertices of the bound vertex buffer as the primitive type (once per instance)
-    static void renderVertex(GrlPrimitiveType type, int count);
+    // draws count vertices of the bound vertex buffer, from vertex first on, as the primitive type (Switch 2 adds
+    // first: its name is not the original's, and all 12 of the original's calls pass 0)
+    static void renderVertex(GrlPrimitiveType type, int count, int first = 0);
     static void renderInstanceVertex(GrlPrimitiveType type, int count, int instances);
     // binds an instance vertex buffer (layer::LayerShdManager::setupInstaceVertex passes 1, 1 for the last two;
     // the parameter names are not the original's)
