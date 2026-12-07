@@ -33,6 +33,9 @@
 #include "mm/mtl/FixedVector.h"
 #include "mtl/MemManager.h"
 #include "classes/mm/mtl/PtrSingleton.h"
+#include "classes/grlib/CGLibManager.h"
+#include "grlib/CGLibRenderTarget.h"
+#include "grlib/CGLibState.h"
 #include "classes/ml/WorkObj.h"
 #include "classes/ml/DevClock.h"
 #include "classes/ml/WorkControl.h"
@@ -347,6 +350,24 @@ void WorkRoot::setThreadRender(bool threadRender) {
     WorkRootState::setThreadRender(threadRender);
 }
 
+#ifdef XC2_SW2
+// the main render target's size once the graphics system is up, 1280x720 before (Switch 1 always returns those)
+int WorkRoot::getWidth() {
+    grlib::CGLibManager* manager = grlib::CGLibManager::sys();
+    if (manager != nullptr && manager->m_pSystemContext != nullptr) {
+        return grlib::CGLibState::getMainRenderTarget()->m_width;
+    }
+    return 1280;
+}
+
+int WorkRoot::getHeight() {
+    grlib::CGLibManager* manager = grlib::CGLibManager::sys();
+    if (manager != nullptr && manager->m_pSystemContext != nullptr) {
+        return grlib::CGLibState::getMainRenderTarget()->m_height;
+    }
+    return 720;
+}
+#else
 int WorkRoot::getWidth() {
     return 1280;
 }
@@ -354,6 +375,7 @@ int WorkRoot::getWidth() {
 int WorkRoot::getHeight() {
     return 720;
 }
+#endif
 
 bool WorkRoot::isWinDestroy() {
     return false;

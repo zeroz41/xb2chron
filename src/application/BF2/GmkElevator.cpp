@@ -6226,11 +6226,25 @@ void GmkSealedStoneList::update(float dt) {
 GmkSealedStoneList::~GmkSealedStoneList() { dispose(); }
 
 // ---- kinds holding one game object
+#ifdef XC2_SW2
+void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable);
+
+// Switch 2 checks the handle here and leaves the rest to an out-of-line function (Switch 1 inlines it)
+void GmkTbox::setTargetable(bool targetable) const {
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, targetable);
+    }
+}
+
+// sets or clears the targetable bits of a game object's gimmick setup and of the object
+void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable) {
+#else
 void GmkTbox::setTargetable(bool targetable) const {
     gf::GF_OBJ_HANDLE* gob = m_gob;
     if (gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return;
     }
+#endif
     gf::GfObjAcc acc(gob);
     if (acc.m_obj != nullptr) {
         gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);

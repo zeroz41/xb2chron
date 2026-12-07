@@ -25,6 +25,7 @@ struct CategoryTable {
 class GfBdatLookAt::Impl {
 public:
     Impl();
+    ~Impl();
     void build();
     // the look parameters of a look type and chara type, none past the tables (the name is not the original's)
     const LookInfo* getLookInfo(unsigned int lookType, unsigned int charaType) const {
@@ -127,6 +128,9 @@ unsigned short GfBdatLookAt::getCharaType(unsigned int category, unsigned int re
 }
 
 GfBdatLookAt::Impl::Impl() : m_maxRadius(0.0f), m_maxUpper(0.0f), m_maxLower(0.0f) {}
+
+// out of line: the original calls it on the old Impl right before freeing its 0x3F8 bytes
+GfBdatLookAt::Impl::~Impl() {}
 
 void GfBdatLookAt::Impl::build() {
     for (unsigned int i = 0; i < 16; ++i) {

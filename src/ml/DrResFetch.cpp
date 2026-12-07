@@ -142,6 +142,12 @@ unsigned int DrResMdoLodObj::calcWorkSize(const unsigned char* data) {
     return sizeof(DrResMdoLodObj) + grpNum * 0x20 + partsNum * 0x20;
 }
 
+DrResMdoAlpTbl::DrResMdoAlpTbl() {}
+
+DrResMdoAlpTbl::~DrResMdoAlpTbl() {
+    m_inst.release();
+}
+
 unsigned int DrResMdoAlpTbl::calcWorkSize(const unsigned char* data) {
     const MdoHeader* header = reinterpret_cast<const MdoHeader*>(data);
     if (!(header->m_flags & MdoHeader::FLAG_ALPTBL)) {
@@ -180,7 +186,6 @@ unsigned int DrResMdoAlpTbl::create(unsigned char* work, const unsigned char* da
 void DrResMdoAlpTbl::release(DrResMdoAlpTbl*& obj) {
     DrResMdoAlpTbl* p = obj;
     if (p != nullptr) {
-        p->m_inst.release();
         p->~DrResMdoAlpTbl();
         obj = nullptr;
     }
@@ -404,7 +409,9 @@ unsigned int DrResMdoMeshObj::calcWorkSize(const unsigned char* mdo) {
 
 // The original builds a grlib::CGLibVtxInstans at the work start before setup fills the object.
 unsigned int DrResMdoMeshObj::create(unsigned char* work, const unsigned char* mdo) {
-    new (work) grlib::CGLibVtxInstans;
+    // the original constructs a DrResMdoAlpTbl here: Switch 2 calls its out-of-line constructor, which Switch 1's
+    // 2.0.0 and 3.0.1 inline to the same CGLibVtxInstans constructor call
+    new (work) DrResMdoAlpTbl;
     return reinterpret_cast<DrResMdoMeshObj*>(work)->setup(mdo, work);
 }
 
@@ -4906,6 +4913,12 @@ DrResMpfSampler::DrResMpfSampler(const MdsMpfMatInfoHeader* header) : m_sampler(
     setupSampler(header);
 }
 
+#ifdef XC2_SW2
+// Switch 2 keeps samplerRelease out of line: the destructor is one branch to it
+DrResMpfSampler::~DrResMpfSampler() {
+    samplerRelease();
+}
+#else
 DrResMpfSampler::~DrResMpfSampler() {
     for (int i = 0; i < 3; i++) {
         if (m_sampler[i] != nullptr) {
@@ -4914,14 +4927,19 @@ DrResMpfSampler::~DrResMpfSampler() {
         }
     }
 }
+#endif
 
 void DrResMpfSampler::setupSampler(const MdsMpfMatInfoHeader* header) {
+#ifdef XC2_SW2
+    samplerRelease();
+#else
     for (int i = 0; i < 3; i++) {
         if (m_sampler[i] != nullptr) {
             delete m_sampler[i];
             m_sampler[i] = nullptr;
         }
     }
+#endif
     for (int i = 0; i < 3; i++) {
         m_sampler[i] = new (DrMan::getIns()->m_resHandle, nullptr, 0) grlib::CGLibSampler;
         unsigned short flags;
@@ -4954,6 +4972,17 @@ void DrResMpfSampler::setupSampler(const MdsMpfMatInfoHeader* header) {
         m_sampler[i]->updateData();
     }
 }
+
+#ifdef XC2_SW2
+void DrResMpfSampler::samplerRelease() {
+    for (int i = 0; i < 3; i++) {
+        if (m_sampler[i] != nullptr) {
+            delete m_sampler[i];
+            m_sampler[i] = nullptr;
+        }
+    }
+}
+#endif
 
 DrPixlToonGrad::DrPixlToonGrad(DrMan* drMan) {
     m_update = true;

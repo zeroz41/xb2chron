@@ -96,7 +96,11 @@ public:
     ::mm::mtl::FixedVector<MTHREAD*, 64> m_newThreads;  // 0x88: made by createThread, not yet in a group (tail)
     int m_groupNum;                              // 0x290
     unsigned int m_serial;                       // 0x294: the next thread handle's serial number
+#ifdef XC2_SW2
+    CriticalSectionNC m_cs;  // 0x298: the destructors call CriticalSectionNC's
+#else
     CriticalSection m_cs;                        // 0x298
+#endif
     GROUP* m_currentGroup;  // 0x2C0: the group running now (getCurrentThreadID reads its thread); the name is not the original's
 };
 }  // namespace ml

@@ -23,6 +23,8 @@ public:
         int m_num;               // 0x4
     };
 
+    DrResMdoAlpTbl();
+    ~DrResMdoAlpTbl();  // releases the instance buffer
     static unsigned int calcWorkSize(const unsigned char* data);
     static unsigned int create(unsigned char* work, const unsigned char* data);
     static void release(DrResMdoAlpTbl*& obj);
