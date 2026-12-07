@@ -110,8 +110,18 @@ public:
     // Switch 2's is 0x40 bytes: after the table, a flag, the table's first id and id count and a cache of its
     // values by column (GfBdatBtl::createFP's new(0x40) passes true and then calls fn_71001E71A0, which empties the
     // cache and, when the flag is set, reads every column into it; GfAssetSetup::setupParam's copy passes nothing)
+    // (the createFPs that pass true call fn_71001E71A0 on the new wrapper before they store it, so the constructor
+    // makes that call; the copies that pass nothing make none)
     CBdatWrapper(unsigned char* fp, bool useCache = false)
-        : m_fp(fp), m_useCache(useCache), m_idTop(0), m_idCount(0) {}
+        : m_fp(fp), m_useCache(useCache), m_idTop(0), m_idCount(0) {
+        if (useCache) {
+            fn_71001E71A0();
+        }
+    }
+    // Placeholder name (gf_bdat_btl's unit holds it): empties the cache and, when m_useCache is set, reads every
+    // column's values into it, with the table's first id and id count (GfBdatChrEnParam::createFP and
+    // GfBdatBtl::createFP call it on each wrapper they make with true)
+    void fn_71001E71A0();
     unsigned char* getMember(const char* name) const { return Bdat::getMember(m_fp, name); }
     int getIdTop() const { return Bdat::getIdTop(m_fp); }
     int getIdCount() const { return Bdat::getIdCount(m_fp); }
