@@ -58,7 +58,7 @@ float IkFadeSolver::calcBezier(float t, float from, float to) {
     float u = 1.0f - t;
     float tt = t * t;
     float uu = u * u;
-    return (u * uu + 3.0f * uu * t) * from + (3.0f * u * tt + t * tt) * to;
+    return (uu * u + 3.0f * uu * t) * from + (3.0f * u * tt + t * tt) * to;
 }
 
 void IkFadeSolver::fadeIn(float time) {
@@ -81,14 +81,14 @@ void IkFadeSolver::fadeIn(float time) {
 
 void IkFadeSolver::fadeOut(float time) {
     if (time > 0.0f) {
-        m_fadeFromWeight = m_weight;
         m_fadeTime = time;
+        m_fadeFromWeight = m_weight;
         m_fadeType = FADE_OUT;
     } else {
-        m_fadeTime = 0.0f;
-        m_fadeFromWeight = 0.0f;
         m_weight = 0.0f;
         m_fadeType = FADE_NONE;
+        m_fadeTime = 0.0f;
+        m_fadeFromWeight = 0.0f;
         onDisable();
     }
     m_fadeElapsed = 0.0f;

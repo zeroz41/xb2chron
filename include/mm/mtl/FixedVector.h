@@ -264,9 +264,11 @@ public:
     // destroys the elements from the last (GfMenuStrLinker's destructor, for ui::UIStr); for elements with nothing
     // to destroy it compiles to storing 0 when the vector is not empty
     // Switch 2's destroys them from the first, then zeroes the size (GfMenuStrLinker's destructor, 0x71003E8480;
-    // BattleGlobal's destructor stores 0 whether or not its vectors are empty)
+    // BattleGlobal's destructor stores 0 whether or not its vectors are empty); it reads the size once and counts
+    // it down across the element destructors (GfMenuStrLinker's and PlacementGroundSolver's destructors)
     void clear() {
-        for (iterator it = begin(); it != end(); ++it) {
+        iterator it = begin();
+        for (unsigned long n = m_size; n != 0; --n, ++it) {
             it->~T();
         }
         m_size = 0;

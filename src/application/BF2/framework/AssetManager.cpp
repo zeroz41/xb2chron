@@ -40,21 +40,21 @@ AssetManager::AssetManager(mm::mtl::IAllocator* allocator, unsigned int count)
 }
 
 AssetManager::~AssetManager() {
-    while (m_assets.size() != 0) {
+    while (!m_assets.empty()) {
         if (m_assets[m_assets.size() - 1] != nullptr) {
             m_assets[m_assets.size() - 1]->release();
             m_assets[m_assets.size() - 1] = nullptr;
         }
     }
     m_assets.clear();
-    while (m_csvbs.size() != 0) {
+    while (!m_csvbs.empty()) {
         if (m_csvbs[m_csvbs.size() - 1] != nullptr) {
             m_csvbs[m_csvbs.size() - 1]->release();
             m_csvbs[m_csvbs.size() - 1] = nullptr;
         }
     }
     m_csvbs.clear();
-    while (m_loaders.size() != 0) {
+    while (!m_loaders.empty()) {
         if (m_loaders[m_loaders.size() - 1] != nullptr) {
             m_loaders[m_loaders.size() - 1]->release();
             m_loaders[m_loaders.size() - 1] = nullptr;
