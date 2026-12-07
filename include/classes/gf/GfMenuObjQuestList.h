@@ -53,6 +53,9 @@ public:
         event.m_type = type;
         GfMenuObject::sendEvent(handle, event, 0.0f);
     }
+    // sends 0x101 with that parameter to an object, to LAY_main when it is 0 (Switch 2: out of line, called by
+    // ThumbListener and DetailListener)
+    void sendSuspendEvent(unsigned int handle, int param);
 
     unsigned char pad_24[4];
     // the field names below are not the original's

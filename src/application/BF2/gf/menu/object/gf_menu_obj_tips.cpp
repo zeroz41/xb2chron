@@ -254,8 +254,8 @@ void GfMenuObjTips::ListListener::reciveEvent(const ui::EventData& event, unsign
             m_owner->m_idList->sortFromWork(false);
             m_owner->m_idList->setIndex(0);
             acc.setDisp(false);
-            GfMenuObjOperationInfo::setGuideText(0x4C, 0);
-            GfMenuObjMainMenu2::setSubIndexText(0x21);
+            GfMenuObjOperationInfo::setGuideText(0x51, 0);
+            GfMenuObjMainMenu2::setSubIndexText(0x24);
         }
         break;
     }

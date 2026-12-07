@@ -30,6 +30,15 @@ inline void HateRingManager::RING_DATA::Reset() {
     m_pos = mm::Vec3::zero;
 }
 
+HateRingManager::HateRingManager() {
+    for (int i = 0; i < 3; i++) {
+        m_ringEffects[i] = 0;
+    }
+    for (int i = 0; i < 3; i++) {
+        m_hateEnemyNum[i] = 0;
+    }
+}
+
 HateRingManager::~HateRingManager() {}
 
 void HateRingManager::Create() {
@@ -45,7 +54,7 @@ void HateRingManager::Destroy() {
         ring->Reset();
         ring++;
         i++;
-    } while (i < 90);
+    } while (i < 93);
     delete manager;
 }
 
@@ -61,7 +70,7 @@ void HateRingManager::UpdateProc(const fw::UpdateInfo& info) {
     }
     if (BattleGlobal::sys()->IsEnableBattle()) {
         RING_DATA* ring = m_rings;
-        for (int i = 0; i < 90; i++, ring++) {
+        for (int i = 0; i < 93; i++, ring++) {
             if (ring->m_handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
                 continue;
             }
@@ -80,7 +89,7 @@ void HateRingManager::UpdateProc(const fw::UpdateInfo& info) {
         }
     }
     RING_DATA* ring = m_rings;
-    for (int i = 0; i < 90; i++, ring++) {
+    for (int i = 0; i < 93; i++, ring++) {
         UpdateArrow(i, *ring, info.m_deltaTime);
     }
 }

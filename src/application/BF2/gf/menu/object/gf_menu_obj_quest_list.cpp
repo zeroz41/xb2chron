@@ -498,6 +498,16 @@ void GfMenuObjQuestList::setupList(unsigned int quest) {
     }
 }
 
+void GfMenuObjQuestList::sendSuspendEvent(unsigned int handle, int param) {
+    if (handle == 0) {
+        handle = ui::UIObjectAcc(m_handle, "LAY_main").m_handle;
+    }
+    ui::EventData event;
+    event.m_type = 0x101;
+    event.m_param0 = param;
+    GfMenuObject::sendEvent(handle, event, 0.0f);
+}
+
 void GfMenuObjQuestList::changeView(unsigned int view) {
     if (m_view == view) {
         return;
@@ -645,7 +655,7 @@ void GfMenuObjQuestList::ThumbListener::reciveEvent(const ui::EventData& event, 
         if (event.m_param1 == 1 && m_owner->m_questLists[0]->getSize() != 0) {
             GfMenuQuestList* list = m_owner->m_questLists[0];
             if (list->getContents(list->getIndex(false)).m_id != 0) {
-                m_owner->sendMenuEvent(acc.m_handle, 0x101);
+                m_owner->sendSuspendEvent(acc.m_handle, 0);
                 list = m_owner->m_questLists[1];
                 m_owner->m_quest = list->getContents(list->getIndex(false)).m_id;
                 GfMenuObject::sendOpenEvent(acc.searchSibiling("LAY_detail"), 0, 0.0f);
@@ -657,23 +667,17 @@ void GfMenuObjQuestList::ThumbListener::reciveEvent(const ui::EventData& event, 
             }
         }
         break;
-    case 9: {
-        GfMenuObjQuestList* owner;
-        int page;
+    case 9:
         if (event.m_param0 == 3) {
-            owner = m_owner;
-            page = owner->m_numbers[0]->m_value + 1;
+            if (m_owner->changeThumbPage(m_owner->m_numbers[0]->m_value + 1)) {
+                GfMenuObjUtil::playSECommonCursor();
+            }
         } else if (event.m_param0 == 4) {
-            owner = m_owner;
-            page = owner->m_numbers[0]->m_value - 1;
-        } else {
-            break;
-        }
-        if (owner->changeThumbPage(page)) {
-            GfMenuObjUtil::playSECommonCursor();
+            if (m_owner->changeThumbPage(m_owner->m_numbers[0]->m_value - 1)) {
+                GfMenuObjUtil::playSECommonCursor();
+            }
         }
         break;
-    }
     case 0x21:
         acc.setDisp(true);
         break;
@@ -843,12 +847,13 @@ void GfMenuObjQuestList::DetailListener::reciveEvent(const ui::EventData& event,
     case 3:
         if (event.m_param0 == 1) {
             unsigned int finished = m_questFinished;
+            bool enable = finished != 1;
             GfMenuObject::enableInput(acc.m_handle);
             GfMenuObjOperationInfo::add(acc.m_handle, 0, 0, 0);
             QuestID id;
             m_owner->m_detailQuest->getQuest(id);
-            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, finished != 1);
-            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, finished != 1);
+            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, enable);
+            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, enable);
             if (finished != 1) {
                 bool current = GfQuestManager::getCurrentQuest(QTYPE(0)).m_id == m_owner->m_quest;
                 if (m_owner->m_openQuest == 0) {
@@ -870,7 +875,7 @@ void GfMenuObjQuestList::DetailListener::reciveEvent(const ui::EventData& event,
             QuestID id;
             m_owner->m_detailQuest->getQuest(id);
             if (!GfQuestInfo::isQuestFin(id)) {
-                m_owner->sendMenuEvent(acc.m_handle, 0x101);
+                m_owner->sendSuspendEvent(acc.m_handle, 0);
                 GfMenuObject::sendOpenEvent(acc.searchChild("LAY_detail_task"), 0, 0.0f);
                 GfMenuObjUtil::playSECommonOpenSubMenu();
             }

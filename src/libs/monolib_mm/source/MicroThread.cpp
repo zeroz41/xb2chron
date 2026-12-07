@@ -71,8 +71,8 @@ CSNC::~CSNC() {
 }
 
 MicroThreadNx::MicroThreadNx() {
-    for (int i = 0; i < 16; i++) {
-        m_fibers[i].m_stack = mtl::MemManager::allocate(WorkCpu::getMemStack(), 0x10000, 0x1000, "no name", 0);
+    for (int i = 0; i < 6; i++) {
+        m_fibers[i].m_stack = mtl::MemManager::allocate(WorkCpu::getMemStack(), 0x40000, 0x1000, "no name", 0);
     }
 }
 
@@ -96,13 +96,13 @@ MicroThread::~MicroThread() {}
 
 void MicroThreadNx::setupThread(MTHREAD* thread, nn::os::FiberType* (*func)(void*)) {
     FIBER* fiber = nullptr;
-    for (FIBER* it = m_fibers; it != m_fibers + 16; ++it) {
+    for (FIBER* it = m_fibers; it != m_fibers + 6; ++it) {
         if (it->m_useNum == 0) {
             fiber = it;
             break;
         }
     }
-    nn::os::InitializeFiber(&fiber->m_fiber, func, nullptr, fiber->m_stack, 0x10000, 0);
+    nn::os::InitializeFiber(&fiber->m_fiber, func, nullptr, fiber->m_stack, 0x40000, 0);
     ++fiber->m_useNum;
     thread->m_fiber = &fiber->m_fiber;
 }
@@ -314,7 +314,7 @@ bool Thread::create(Thread** thread, const char* name, bool start, unsigned int 
 }
 
 int ThreadUtil::getCpuNum() {
-    return 3;
+    return 6;  // Switch 2: six
 }
 
 void ThreadUtil::setCpuThread(MLTHREAD* thread, CPUID cpu) {

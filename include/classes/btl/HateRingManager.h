@@ -36,14 +36,7 @@ public:
         unsigned int m_arrowEffect;  // EffectManager::destroyHateArrow's handle
     };
 
-    HateRingManager() {
-        for (int i = 0; i < 3; i++) {
-            m_ringEffects[i] = 0;
-        }
-        for (int i = 0; i < 3; i++) {
-            m_hateEnemyNum[i] = 0;
-        }
-    }
+    HateRingManager();  // Switch 2: out of line (Create tail-calls it)
 
     virtual ~HateRingManager();  // slot 0
     static void Create();
@@ -56,10 +49,10 @@ public:
     void UpdateArrow(int index, RING_DATA& ring, float deltaTime);
     void UpdateRing(int index, mm::Vec3 pos, mm::Vec3 dir);
     void SetData(int index, gf::GF_OBJ_HANDLE* handle, int target);
-    // 2.0.0's symbols name it. What it does: answers the byte at 0x112C + index (BattleCharacter's IsEnableArts and
+    // 2.0.0's symbols name it. What it does: answers the byte at 0x11BC + index (BattleCharacter's IsEnableArts and
     // AI_PickupHealPot call it).
     unsigned char GetHateEnemyNum(int index) const;
-    // 2.0.0's symbols name it. What it does: packs the three bytes at 0x112C into one word, 10 bits apart
+    // 2.0.0's symbols name it. What it does: packs the three bytes at 0x11BC into one word, 10 bits apart
     // (UIManager::UpdateMenuData calls it).
     unsigned int GetHateEnemyNumAll() const;
 
@@ -71,7 +64,7 @@ public:
     // GetTargetHandle inlines it)
     int GetTarget(gf::GF_OBJ_HANDLE* handle) const {
         const RING_DATA* ring = m_rings;
-        for (int i = 0; i < 90; i++, ring++) {
+        for (int i = 0; i < 93; i++, ring++) {
             if (ring->m_handle == handle) {
                 return ring->m_target;
             }
@@ -80,7 +73,7 @@ public:
     }
 
     unsigned char pad_8[8];
-    RING_DATA m_rings[90];
+    RING_DATA m_rings[93];  // Switch 2: 93 (the constructor and GetTargetHandle loop over 93; Create allocates 0x11C0)
     // per party member: where its hate ring is (UpdateRing stores it) and the ring's EffectManager::createHateRing
     // handle; the names are not the original's
     mm::Vec3 m_partyPos[3];
@@ -88,7 +81,7 @@ public:
     // per party member: how many rings target it (UpdateProc counts them; GetHateEnemyNum reads them); the name
     // follows 2.0.0's GetHateEnemyNum
     unsigned char m_hateEnemyNum[3];
-    unsigned char pad_112F;  // Create allocates 0x1130 bytes
+    unsigned char pad_11BF;  // Create allocates 0x11C0 bytes
 };
 }  // namespace btl
 

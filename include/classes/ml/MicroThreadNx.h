@@ -13,7 +13,7 @@ public:
     public:
         FIBER() : m_stack(nullptr), m_useNum(0), m_unk68(nullptr) {}
         nn::os::FiberType m_fiber;  // 0x0
-        void* m_stack;              // 0x58: 0x10000 bytes from WorkCpu's stack memory
+        void* m_stack;              // 0x58: 0x40000 bytes from WorkCpu's stack memory
         int m_useNum;               // 0x60: threads set up on it (0: free)
         void* m_unk68;              // 0x68: null from construction, read nowhere in this unit
     };
@@ -25,7 +25,7 @@ public:
     virtual void switchThread(ml::MicroThread::MTHREAD*, ml::MicroThread::MTHREAD*);  // slot 4
     virtual void setupThread(ml::MicroThread::MTHREAD*, nn::os::FiberType* (*)(void*));  // slot 5
 
-    FIBER m_fibers[16];  // 0x2C8
+    FIBER m_fibers[6];  // 0x2C8 (Switch 2: six, 0x40000-byte stacks; the class is 0x568 bytes)
 };
 }  // namespace ml
 
