@@ -27,11 +27,14 @@ and the compiler.
 ## What you can work on
 
 - **Match functions**: write C++ for a function that isn't matched yet, until objdiff reports it exact.
+- **Carry Switch 1 matches**: `zkit progress --carry xc2_301` lists every function the Switch 1 decompilation
+  matched that isn't exact on Switch 2 yet. Its Switch 1 source, `archive/switch1/src/<unit>`, is the place to
+  start: copy what you need into `src/` and change it to Switch 2's code.
 - **Define data**: a unit's tables, strings and variables in source, so its data matches.
 - **Link a unit**: once everything in a unit matches, the build uses that unit's compiled code in the rebuilt
   game. `zkit unit --blocked` lists units that match but don't link yet, and what stops them.
-- **Fix units**: move functions or data to the unit that really owns them, in `config/XC2_301/splits.txt`, with
-  the evidence ([Units](docs/architecture.md#units)).
+- **Fix units**: move functions or data to the unit that really owns them, in `config/XC2_SW2_301/splits.txt`,
+  with the evidence ([Units](docs/architecture.md#units)).
 - **Name things**: real names for functions, classes, members and data, with the evidence in the same change.
 - **Clean up matched code**: real types, members and names in place of what a first match left behind, without
   changing a byte ([Checking a change](#checking-a-change)).
@@ -52,13 +55,9 @@ and the compiler.
 
 Things the original's source did that yours has to do too:
 
-- **Line numbers.** File names in assertions are already right. Line numbers are not: put `#line <n>` before a
-  statement whose `__LINE__` the original prints. In a header, give the path the original printed too:
-  `#line <n> "<that path>"`. For example, mm_lib's singleton.h prints as
-  `D:/Monolithsoft/BF2/prog/application/BF2//../../libs/mcl/mm_lib/source\mm_mtl/singleton.h`.
-- **Local variables change the code.** The original was built with `-g`, and in this compiler that changes
-  optimisation. If a near miss differs only in the order of floating-point operations or in which registers it
-  uses, try adding or removing a local variable ([Compiler and flags](docs/architecture.md#compiler-and-flags)).
+- **No file names or line numbers.** The game's own code prints neither: assertions are compiled out (`NDEBUG`)
+  and its allocations pass an empty file name and line 0. The `#line` directives in the source are left from the
+  Switch 1 version, which printed them; they don't change Switch 2's code.
 - **The C library is the SDK's.** `include/string.h` and its neighbours declare what the game imports; the
   build never reads your system's headers. Add a declaration there when code needs one.
 - **Empty destructors.** A destructor whose code stores its class's table and returns had a statement the build
@@ -96,8 +95,8 @@ A change that must not change any code, such as a cleanup or a rename, is proven
 
 - Nothing that matches or links today may stop matching or linking.
 - One source file per unit, functions in address order, class declarations in `include/`.
-- No assembly. A function that can only be matched with it stays unmatched. (The only `asm` in the tree is the
-  undefined instruction `.inst 0xe7ffdefe` that the original stops on.)
+- No assembly. A function that can only be matched with it stays unmatched. (The traps the original's compiler
+  wrote, `udf #0x8002`, need none: the build rewrites clang's trap, `brk #1`, to that instruction.)
 - No data from the game beyond what its code needs: no textures, models, sounds, text or other assets.
 - Write source, not decompiler output: class members and real types, not raw pointer offsets, `void *`
   parameters, hand-mangled names, decompiler macros or hand-written vtables.
@@ -110,13 +109,14 @@ A change that must not change any code, such as a cleanup or a rename, is proven
 
 ## Names
 
-The names in `config/XC2_301/symbols.txt` are the game's original ones, carried over from versions 1.0.0 and 2.0.0
-where the code proves them ([Names](docs/architecture.md#names)). A placeholder (`fn_<address>` for a function,
-`lbl_<address>` for data) means nothing has proven a name yet.
+The names in `config/XC2_SW2_301/symbols.txt` are the game's original ones, carried over from the Switch 1 versions
+1.0.0 and 2.0.0 and the Switch 1 decompilation where the code proves them ([Names](docs/architecture.md#names)). A
+placeholder (`fn_<address>` for a function, `lbl_<address>` for data) means nothing has proven a name yet.
 
 Evidence that can name something: strings tied to the code, the vtable a constructor installs, `this` passed from
-methods with proven names, or the function 1.0.0 had in the same place. Data the symbols leave unnamed can get a
-proposed name, with a comment giving its `lbl_<address>`. A rename changes every file that uses the symbol.
+methods with proven names, or the function 1.0.0 or Switch 1 had in the same place. Data the symbols leave unnamed
+can get a proposed name, with a comment giving its `lbl_<address>`. A rename changes every file that uses the
+symbol.
 
 ## Pull requests
 

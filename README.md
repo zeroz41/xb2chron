@@ -1,6 +1,6 @@
 # Xenoblade Chronicles 2
 
-A work-in-progress matching decompilation of *Xenoblade Chronicles 2* for the Nintendo Switch, version 3.0.1:
+A work-in-progress matching decompilation of *Xenoblade Chronicles 2* for the Nintendo Switch 2, version 3.0.1:
 C++ source that compiles to the same code as the game's executable, function for function, in its original
 translation units.
 
@@ -20,29 +20,31 @@ Nothing from the game is included here. You need your own copy of the game to bu
 [Data linked]: https://img.shields.io/endpoint?url=https%3A%2F%2Fzeroz41.github.io%2Fxb2chron%2Fbadges%2Fdata-linked.json
 [Units linked]: https://img.shields.io/endpoint?url=https%3A%2F%2Fzeroz41.github.io%2Fxb2chron%2Fbadges%2Funits-linked.json
 
-Measured on `main` from the latest build of `master`. The [progress page] breaks it down by unit and function, and
-the [treemap] shows every function and data section as a tile sized by its bytes. A function is matched when it
-compiles to the original's exact bytes. Code, data and units are linked when the build takes them from compiled
-source instead of the original. Data includes `.bss`.
+Measured on the Switch 2 `main` from the latest build of `master`. The [progress page] breaks it down by unit and
+function, and the [treemap] shows every function and data section as a tile sized by its bytes. A function is
+matched when it compiles to the original's exact bytes. Code, data and units are linked when the build takes them
+from compiled source instead of the original. Data includes `.bss`.
 
 ## Target
 
 | | |
 |---|---|
-| Game | Xenoblade Chronicles 2 version 3.0.1: the base game (`0100E95004038000`) and its 3.0.1 update (`0100E95004038800`, `v1114112`), combined |
-| Executable | `main`, SHA-1 `55a82580cd6826cfb9ffbbb2da5fe9a4c5a4b4c8` |
-| Compiler | clang 3.9.1 (NintendoSDK 3.5.0); clang 4.0.1 for most of `ssd/` |
+| Game | Xenoblade Chronicles 2 for Nintendo Switch 2, version 3.0.1 (`0400E95004038001`) |
+| Executable | `main`, SHA-1 `4df9903acbad9ff6fc7070b51bad6a38aaf62e16` |
+| Compiler | NintendoSDK 21.4.4's clang, reproduced with LLVM 19.1.7 (optimisation) and 22.1.8 (code generation) |
 
-3.0.1 is the only version built. Versions 1.0.0 and 2.0.0 only supply the original names
-([Names](docs/architecture.md#names)).
+The Switch 2 version is the only one built. The project started on the Switch 1 version 3.0.1, where 31,862 of
+35,531 functions matched and the rebuilt executable was identical to the original. That source is kept in
+[archive/switch1/](archive/switch1/README.md) as donor code: the Switch 2 version is the same code base, and a
+Switch 1 match is usually most of the way to a Switch 2 one. The Switch 1 versions 1.0.0 and 2.0.0 only supply
+the original names ([Names](docs/architecture.md#names)).
 
 ## Building
 
-You need Python 3.11 or newer, your own dumps of both the base game and its 3.0.1 update (version 3.0.1 is the two
-combined), and your Switch's `prod.keys`. On Linux and macOS you also need a C++ compiler (`g++`, or
-`xcode-select --install` on macOS).
+You need Python 3.11 or newer and your own dump of the Switch 2 version 3.0.1 (its `.nup`, which includes the
+update), on Linux (x86-64), Windows (x86-64) or macOS (Apple silicon).
 
-1. Put the base game and the 3.0.1 update (each an NSP or XCI) and `prod.keys` in `rom/`.
+1. Put the `.nup` in `rom/`.
 2. Run:
 
        python3 build.py
@@ -50,12 +52,11 @@ combined), and your Switch's `prod.keys`. On Linux and macOS you also need a C++
    On Windows, `py build.py`.
 
 The first build downloads [zkit](https://github.com/zeroz41/zkit-gcnx), Ninja and the compilers into `build/`.
-The build finds the 3.0.1 executable in your files by its SHA-1, whatever they are named. If they are somewhere
-else, pass `--rom <folder>`; `--keys <file>` points it at a `prod.keys` that is not in `rom/` or an emulator's
-folder.
+The build finds the executable in your files by its SHA-1, whatever they are named. If they are somewhere else,
+pass `--rom <folder>`.
 
-The build rebuilds `main` as `build/XC2_301/link/main.nso` and checks it against the original's SHA-1. Code that is
-not decompiled yet still comes from the original, so a passing build does not mean the decompilation is complete.
+The build rebuilds `main` as `build/XC2_SW2_301/link/main.nso` and checks it against the original's SHA-1. Code that
+is not decompiled yet still comes from the original, so a passing build does not mean the decompilation is complete.
 
 ## Objdiff and the progress page
 
@@ -71,6 +72,9 @@ not decompiled yet still comes from the original, so a passing build does not me
   `python3 build.py zkit ci check --base master` after it, the same check CI runs on every pull request. It
   rebuilds, compares the reports by original address, so renaming or moving functions never hides a lost match,
   and checks the added lines and files.
+- **Start from the Switch 1 code.** `python3 build.py zkit progress --carry xc2_301` lists every function the
+  Switch 1 decompilation matched and where it stands on Switch 2: exact, compiled but not exact yet, no source
+  file, or not found. `archive/switch1/src/<unit>` is the Switch 1 version of `src/<unit>`.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers what a change can do and the rules for it.
 [docs/architecture.md](docs/architecture.md) describes how the executable and the source tree are laid out.
