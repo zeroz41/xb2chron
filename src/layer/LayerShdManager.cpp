@@ -323,6 +323,14 @@ void LayerShdManager::setupMainRenderTarget() {
     grlib::CGLibState::setMainFrameBuffer();
 }
 
+void LayerShdManager::fn_7100924F20() {
+    m_addTexList.deleteAll();
+}
+
+void LayerShdManager::fn_7100924F80(LayerResAddTexObj* obj) {
+    m_addTexList.addListNotNull(obj);
+}
+
 // sets the viewport of the rectangle unless it is the one set (inline in setViewPort and setShaderMaskMode)
 inline void LayerShdManager::setViewPortRect(const LayerShdViewPort& viewPort) {
     if (m_renderTargetSet || m_viewPort.m_x != viewPort.m_x || m_viewPort.m_y != viewPort.m_y ||

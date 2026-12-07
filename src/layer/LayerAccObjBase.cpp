@@ -365,8 +365,8 @@ LayerFontStyleInfo LayerAccFontStyle::getStyleInfo(unsigned int style) const {
     LayerFontStyleObj* obj = static_cast<LayerFontStyleObj*>(m_layer);
     unsigned int max = obj->m_styleDataMax;
     LayerFontStyleInfo info;
-    info.m_strings = obj->m_strings;
     info.m_data = style < max ? &obj->m_styleData[style] : obj->m_styleData;
+    info.m_strings = obj->m_strings;
     return info;
 }
 
@@ -767,6 +767,7 @@ void LayerManager::defSetup() {
     m_flags &= ~FLAG_LOADING;
     m_fontManager->update();
     m_rceManager->update();
+    m_shdManager->fn_7100924F20();
     m_objManager->begin();
 }
 
@@ -867,7 +868,7 @@ void LayerTagStr::parseNotTag(const wchar_t* str, unsigned int& pos) {
         dst[1] = 0x80 | (c & 0x3F);
         length = 2;
     } else {
-        dst[0] = 0xE0 | ((c >> 12) & 0x0F);
+        dst[0] = 0xE0 | (c >> 12);
         dst[1] = 0x80 | ((c >> 6) & 0x3F);
         dst[2] = 0x80 | (c & 0x3F);
         length = 3;

@@ -29,6 +29,10 @@ static GfMenuSkillAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuSkillAdapter::update_SkillLevelUnlockNum, {0, 0, 15}},
 };
 
+GfMenuSkillAdapter::GfMenuSkillAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), pad_58(), m_driverId(0), m_kizunaLine(0),
+      m_kizunaLevel(0), m_round(0) {}
+
 GfMenuSkillAdapter::~GfMenuSkillAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;
@@ -64,19 +68,19 @@ bool GfMenuSkillAdapter::update_SkillName() {
     if (m_kizunaLine >= 5) {
         return false;
     }
-    unsigned int skill = GfDataDriverSkill::getSkillFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, m_round != 0);
-    if (skill == 0) {
-        return false;
+    bool round = m_round != 0;
+    unsigned int skill = GfDataDriverSkill::getSkillFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, round);
+    if (skill != 0) {
+        unsigned char* bdat;
+        unsigned int id;
+        GfDataDriverSkill::getName(bdat, id, skill);
+        if (id != 0) {
+            ui::UIStr text(bdat, id);
+            setText(text);
+            return true;
+        }
     }
-    unsigned char* bdat;
-    unsigned int id;
-    GfDataDriverSkill::getName(bdat, id, skill);
-    if (id == 0) {
-        return false;
-    }
-    ui::UIStr text(bdat, id);
-    setText(text);
-    return true;
+    return false;
 }
 
 bool GfMenuSkillAdapter::update_SkillCaption() {
@@ -85,19 +89,18 @@ bool GfMenuSkillAdapter::update_SkillCaption() {
     }
     bool round = m_round != 0;
     unsigned int skill = GfDataDriverSkill::getSkillFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, round);
-    if (skill == 0) {
-        return false;
+    if (skill != 0) {
+        unsigned char* bdat;
+        unsigned int id;
+        GfDataDriverSkill::getEnhanceCaption(bdat, id, skill);
+        if (id != 0) {
+            ui::UIStr text(bdat, id);
+            text.m_ownerId = GfDataDriverSkill::getEnhanceFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, round);
+            setText(text);
+            return true;
+        }
     }
-    unsigned char* bdat;
-    unsigned int id;
-    GfDataDriverSkill::getEnhanceCaption(bdat, id, skill);
-    if (id == 0) {
-        return false;
-    }
-    ui::UIStr text(bdat, id);
-    text.m_ownerId = GfDataDriverSkill::getEnhanceFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, round);
-    setText(text);
-    return true;
+    return false;
 }
 
 bool GfMenuSkillAdapter::update_SkillPoint() {
@@ -149,7 +152,8 @@ bool GfMenuSkillAdapter::update_SkillReleaseFlagColorIcon() {
     if (m_kizunaLine >= 5) {
         return false;
     }
-    setNumber(GfDataDriverSkill::getSkillCategoryFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, m_round != 0) + 0x12);
+    bool round = m_round != 0;
+    setNumber(GfDataDriverSkill::getSkillCategoryFromBdat(m_driverId, m_kizunaLine, m_kizunaLevel, round) + 0x12);
     return true;
 }
 
@@ -170,8 +174,9 @@ bool GfMenuSkillAdapter::update_SkillLearnDisp() {
 }
 
 bool GfMenuSkillAdapter::update_SkillLevelLockIcon() {
+    bool round = m_round != 0;
     int number = 5;
-    if (m_kizunaLevel != 1 && !GfDataDriverSkill::isSkillLevelUnlock(m_driverId, m_kizunaLevel, m_round != 0)) {
+    if (m_kizunaLevel != 1 && !GfDataDriverSkill::isSkillLevelUnlock(m_driverId, m_kizunaLevel, round)) {
         number = 0xB;
     }
     setNumber(number);
@@ -179,7 +184,8 @@ bool GfMenuSkillAdapter::update_SkillLevelLockIcon() {
 }
 
 bool GfMenuSkillAdapter::update_SkillLearnNum() {
-    setNumber(GfDataDriverSkill::getValidSkillNum(m_driverId, m_round != 0));
+    bool round = m_round != 0;
+    setNumber(GfDataDriverSkill::getValidSkillNum(m_driverId, round));
     return true;
 }
 
@@ -192,7 +198,8 @@ bool GfMenuSkillAdapter::update_SkillLevelUnlockNum() {
     if (m_kizunaLine != 5) {
         return false;
     }
-    unsigned int num = GfDataDriverSkill::getSkillLevelUnlockNum(m_driverId, m_kizunaLevel, m_round != 0);
+    bool round = m_round != 0;
+    unsigned int num = GfDataDriverSkill::getSkillLevelUnlockNum(m_driverId, m_kizunaLevel, round);
     if (num == 0) {
         return false;
     }

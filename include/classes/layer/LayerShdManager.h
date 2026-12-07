@@ -10,6 +10,8 @@
 #include "grlib/CGLibVtxIndex.h"
 #include "grlib/CGLibVtxVertex.h"
 #include "layer/LayerResViewPortInfo.h"
+#include "layer/LayerLinkList.h"
+#include "layer/LayerResAddTexObj.h"
 #include "mm/Mat44.h"
 
 namespace ml { class EventFileTh; class FileHandleTh; class IDrDrawWorkInfo; }
@@ -68,6 +70,11 @@ public:
     void setupMainRenderTarget();
     void setViewPort(LayerResViewPortInfo* info);
     void setShaderMaskMode(const LayerObjTopMaskObj* maskObj);
+    // Switch 2: deletes m_addTexList's objects and empties it (its only callers are LayerManager::defSetup and the
+    // loadWait it inlines into; 0x7100924F20)
+    void fn_7100924F20();
+    // Switch 2: adds obj to m_addTexList (no null test; its one caller is fn_7100920940; 0x7100924F80)
+    void fn_7100924F80(LayerResAddTexObj* obj);
     // sets the viewport of a rectangle unless it is the one set (inline in setViewPort and setShaderMaskMode; the name
     // is not the original's)
     void setViewPortRect(const LayerShdViewPort& viewPort);
@@ -145,8 +152,9 @@ public:
     const LayerObjTopMaskObj* m_pMaskObj;  // 0x50, setShaderMaskMode
     grlib::CGLibTextureBuffer* m_pSecTexture;  // 0x58, setSecTexture (null: none)
     grlib::CGLibDblUniformBlock* m_pSecUniform;  // 0x60, the LayerResSecTexture's block
-    // Switch 2 adds two pointers and a word here (the constructor zeroes them); the fields after move by 0x18
-    unsigned char pad_68[0x18];
+    // Switch 2: a list of LayerResAddTexObj (head, tail, count; the constructor zeroes it, fn_7100924F20 deletes its
+    // objects); the fields after move by 0x18 (the name is not the original's)
+    LayerLinkList<LayerResAddTexObj> m_addTexList;  // 0x68
     bool m_renderWorkCreated;  // 0x68 (Switch 2: 0x80), createRenderWork sets it (setupUpdate creates the work once)
     unsigned char pad_69[0x7];
     grlib::CGLibVtxFetch m_fetches[5];  // 0x70

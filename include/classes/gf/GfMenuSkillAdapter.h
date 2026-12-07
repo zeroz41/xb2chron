@@ -19,10 +19,7 @@ public:
         bool (GfMenuSkillAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuSkillAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), pad_58(), m_driverId(0), m_kizunaLine(0),
-          m_kizunaLevel(0), m_round(0) {}
+    GfMenuSkillAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuSkillAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuSkillAdapter* create(unsigned int handle, unsigned int type, unsigned int driverId,
