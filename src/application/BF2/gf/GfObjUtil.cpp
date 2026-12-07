@@ -186,7 +186,7 @@ GfAppend* GfObjUtil::getAppend(GF_OBJ_HANDLE* handle, GFATTACH attach) {
         if (GfObjSetup* setup = info->m_setup) {
             if (setup->m_type == info->m_obj->m_type && info->m_obj->m_type == 10) {
                 if (GfObjSetupWeapon* weapon = mm::mtl::rttiCast<GfObjSetupWeapon>(setup)) {
-                    second = weapon->pad_78 != 0;
+                    second = weapon->m_secondList;
                 }
             }
         }

@@ -336,12 +336,12 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     info->m_setup = setup;
     setup->pad_6c = param.pad_94;
     setup->m_mountIndex = param.pad_98.getMountIndex();
-    setup->pad_78 = param.pad_98.m_secondList;
+    setup->m_secondList = param.pad_98.m_secondList;
     return setup;
 }
 
 GfObjSetupWeapon::GfObjSetupWeapon(const GfInitParamWeapon& param)
-    : GfObjSetup(10, param), pad_6c(-1), pad_70(0), m_mountIndex(-1), pad_78(0) {
+    : GfObjSetup(10, param), pad_6c(-1), pad_70(0), m_mountIndex(-1), m_secondList(false) {
     m_param = param;
 }
 

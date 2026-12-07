@@ -796,7 +796,7 @@ void GfGameParty::buildObjWeapon(GF_OBJ_HANDLE* handle) {
     if (weapon == nullptr || append == nullptr) {
         return;
     }
-    bool second = setup->pad_78;
+    bool second = setup->m_secondList;
     unsigned short index = append->getMountIndex();
     if (weapon->getObjHandle(index, second) == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         index = append->getMountIndex();

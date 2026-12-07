@@ -465,9 +465,8 @@ void StateFieldTalk::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& inf
     }
     GfComAsm* com = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const char* state = com->getStateName(AnimLayer(0));
-    bool done = strcmp(state, "S_idle") == 0;
-    done |= strcmp(state, "S_talkA_02") == 0;
-    if (done || StateUtilField::execAsmCmd(*com, ASM_CMD_ID_FIELD_IDLE)) {
+    if (strcmp(state, "S_idle") == 0 || strcmp(state, "S_talkA_02") == 0 ||
+        StateUtilField::execAsmCmd(*com, ASM_CMD_ID_FIELD_IDLE)) {
         requestState(3);
     }
 }

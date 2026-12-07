@@ -28,6 +28,7 @@
 #include "classes/gf/GfGameLoad.h"
 #include "ml/EventFileTh.h"
 #include "classes/gf/GfDataZlib.h"
+#include "classes/ml/WorkCpu.h"
 #include "classes/gf/LoadIraSaveData.h"
 #include "classes/gf/GfInfo.h"
 #include "classes/ml/Thread.h"
@@ -137,7 +138,7 @@ GfDataZlib::Buffer* GfDataZlib::execForSave(const void* src, unsigned long size)
     m_compress.m_src = src;
     m_compress.m_srcSize = size;
     if (GfIsMicroThread()) {
-        ml::Thread* thread = ml::Thread::create("CompressThread", false, fnThreadSave, this, 0x10000, ml::CPUID(2), 0);
+        ml::Thread* thread = ml::Thread::create("CompressThread", false, fnThreadSave, this, 0x10000, ml::WorkCpu::getSubWorkCPUID(), 0);
         if (thread != nullptr) {
             thread->resume();
             while (!thread->isTerminated()) {
@@ -224,7 +225,7 @@ int LoadIraSaveData::execLoad(void* data, unsigned long size) {
     m_data = data;
     m_size = size;
     if (GfIsMicroThread()) {
-        ml::Thread* thread = ml::Thread::create("LoadIraSaveData", false, fnThreadLoad, this, 0x10000, ml::CPUID(2), 0);
+        ml::Thread* thread = ml::Thread::create("LoadIraSaveData", false, fnThreadLoad, this, 0x10000, ml::WorkCpu::getSubWorkCPUID(), 0);
         if (thread != nullptr) {
             thread->resume();
             while (!thread->isTerminated()) {
@@ -313,7 +314,7 @@ GfDataZlib::Buffer* GfDataZlib::execForLoad(const void* src, unsigned long size)
     m_decompress.m_src = src;
     m_decompress.m_srcSize = size;
     if (GfIsMicroThread()) {
-        ml::Thread* thread = ml::Thread::create("DecompressThread", false, fnThreadLoad, this, 0x10000, ml::CPUID(2), 0);
+        ml::Thread* thread = ml::Thread::create("DecompressThread", false, fnThreadLoad, this, 0x10000, ml::WorkCpu::getSubWorkCPUID(), 0);
         if (thread != nullptr) {
             thread->resume();
             while (!thread->isTerminated()) {

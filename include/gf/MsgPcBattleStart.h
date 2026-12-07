@@ -18,7 +18,8 @@ public:
     int m_value;
     int m_param0;
     int m_param1;
-    unsigned char pad_14[0x4];  // the stack object is 0x18 bytes
+    // Switch 2's stack object is 0x14 bytes (StateField::recieveMessage builds it at sp+0xc, its last word at 0x1C;
+    // Switch 1's was 0x18)
 };
 
 }  // namespace gf

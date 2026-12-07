@@ -19,8 +19,9 @@ public:
     unsigned char pad_70;
     // the parameter's append's mount index (createSetupParam copies it; the name is not the original's)
     int m_mountIndex;
-    // the parameter append's m_secondList (createSetupParam copies it)
-    unsigned char pad_78;
+    // the parameter append's m_secondList (createSetupParam copies it): a bool, as Switch 2's GfObjUtil::getAppend
+    // indexes the append lists with the loaded byte as is
+    bool m_secondList;
     // a copy of the parameter the weapon was made with (the constructor assigns it; the name is not the original's)
     GfInitParamWeapon m_param;
 };
