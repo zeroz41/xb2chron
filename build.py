@@ -27,7 +27,7 @@ ROMS = ROOT / "rom"
 GAME_FILES = (".nup", ".nsp", ".xci", ".nsz", ".xcz")
 
 # The build tooling, pinned: zkit at a commit, Ninja at a release.
-ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/6350c005036ce972b0ab714cd1710a9226868197.zip"
+ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/e0ce659569a0ec24589a89b4ab8e1cbc6b108bda.zip"
 NINJA = "ninja==1.13.0"
 
 
