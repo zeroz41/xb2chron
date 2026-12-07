@@ -647,12 +647,9 @@ ml/BaseObjectM.cpp:
 	.data        start:0x00E1DB58 end:0x00E1DC28
 
 application/BF2/framework/AssetManager.cpp:
-	.text        start:0x0015AEE0 end:0x0015B928
+	.text        start:0x0015AEE0 end:0x0015B948
 	.rodata      start:0x00C0CBA6 end:0x00C0CBB3
 	.data        start:0x00E1DC28 end:0x00E1DCC0
-
-unit_710015B930.cpp:
-	.text        start:0x0015B930 end:0x0015B948
 
 application/BF2/framework/BdatManager.cpp:
 	.text        start:0x0015B950 end:0x0015CA58
@@ -763,11 +760,8 @@ application/BF2/framework/EffectPack.cpp:
 	.data        start:0x00E1E440 end:0x00E1E460
 
 application/BF2/framework/EffectPoint.cpp:
-	.text        start:0x00177B80 end:0x00179278
+	.text        start:0x00177B80 end:0x00179424
 	.data        start:0x00E1E460 end:0x00E1E480
-
-unit_7100179280.cpp:
-	.text        start:0x00179280 end:0x00179424
 
 unit_7100179440.cpp:
 	.text        start:0x00179440 end:0x00179684
@@ -974,12 +968,9 @@ application/BF2/framework/LocalizeResource.cpp:
 	.data        start:0x00E1F678 end:0x00E1F740
 
 application/BF2/framework/ResourceManager.cpp:
-	.text        start:0x00191250 end:0x00192624
+	.text        start:0x00191250 end:0x00192648
 	.data        start:0x00E1F740 end:0x00E1F7D8
 	.bss         start:0x00F276F0 end:0x00F276F4
-
-unit_7100192630.cpp:
-	.text        start:0x00192630 end:0x00192648
 
 application/BF2/framework/ResourceObject.cpp:
 	.text        start:0x00192650 end:0x00192724
@@ -2112,6 +2103,7 @@ application/BF2/gf/field/LocatorBat_EnemyID.cpp:
 
 application/BF2/gf/field/gf_field_locator.cpp:
 	.text        start:0x002C1DA0 end:0x002C8148
+	.text        start:0x002C8160 end:0x002C8388
 	.rodata      start:0x00C032A4 end:0x00C032AC
 	.rodata      start:0x00C0E764 end:0x00C0E76E
 	.rodata      start:0x00C145BF end:0x00C145C6
@@ -2121,9 +2113,6 @@ application/BF2/gf/field/gf_field_locator.cpp:
 	.rodata      start:0x00C305A8 end:0x00C306A8
 	.data        start:0x00E28DC8 end:0x00E291D0
 	.bss         start:0x010709A0 end:0x010709B0
-
-unit_71002C8160.cpp:
-	.text        start:0x002C8160 end:0x002C8388
 
 unit_71002C83A0.cpp:
 	.text        start:0x002C83A0 end:0x002C8748
@@ -6733,10 +6722,8 @@ unit_71005A1820.cpp:
 
 application/BF2/gf/object/component/gf_com_transform.cpp:
 	.text        start:0x005A1840 end:0x005A2588
-	.data        start:0x00E3EA38 end:0x00E3EAA0
-
-unit_71005A25A0.cpp:
 	.text        start:0x005A25A0 end:0x005A28D4
+	.data        start:0x00E3EA38 end:0x00E3EAA0
 
 application/BF2/gf/object/component/GfComWind.cpp:
 	.text        start:0x005A28E0 end:0x005A2AF4
@@ -7084,11 +7071,9 @@ application/BF2/gf/object/component/model/gf_com_model_71005C4EA0.cpp:
 
 application/BF2/gf/object/component/model/gf_com_model.cpp:
 	.text        start:0x005C5720 end:0x005C7788
+	.text        start:0x005C77A0 end:0x005C7954
 	.rodata      start:0x00C21BF1 end:0x00C21C01
 	.data        start:0x00E401E0 end:0x00E40248
-
-unit_71005C77A0.cpp:
-	.text        start:0x005C77A0 end:0x005C7954
 
 application/BF2/gf/object/component/GfComVisible.cpp:
 	.text        start:0x005C7960 end:0x005C7B2C
@@ -9078,12 +9063,9 @@ libs/aiLib/src/ailib/behavior/ai_behavior_tree.cpp:
 	.data        start:0x00E4F508 end:0x00E4F548
 
 libs/aiLib/src/ailib/behavior/node/ai_behavior_root_node.cpp:
-	.text        start:0x00790760 end:0x00791344
+	.text        start:0x00790760 end:0x00791368
 	.rodata      start:0x00C19B21 end:0x00C19B2A
 	.data        start:0x00E4F548 end:0x00E4F668
-
-unit_7100791350.cpp:
-	.text        start:0x00791350 end:0x00791368
 
 libs/aiLib/src/ailib/ParallelNode.cpp:
 	.text        start:0x00791370 end:0x007914D8
