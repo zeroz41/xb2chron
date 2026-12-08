@@ -11,12 +11,14 @@ namespace anm { struct ResStateData; }
 namespace mm { namespace mtl { class IAllocator; } }
 
 namespace anm {
-// table 0x7100B81468; a state playing its base clips at its weight and adding one of the rest: the one whose point
+// table 0x7100E4FC98; a state playing its base clips at its weight and adding one of the rest: the one whose point
 // a float variable's value reaches, weighted by the value over the point (the fields' names are not the original's)
 class LerpAddBlendTree : public ::anm::AsmState {
 public:
+    // pClips: room for the clips (the Switch 2 createState places them right after the state); without it the state
+    // allocates them and owns them (the default keeps the not yet rewritten Switch 1 form of createState building)
     LerpAddBlendTree(const ResStateData* pRes, const ResLerpAddTree* pTree, mm::mtl::Vector<Variable>& variables,
-                     mm::mtl::IAllocator& allocator);
+                     mm::mtl::IAllocator& allocator, AsmClip* pClips = nullptr);
     virtual ~LerpAddBlendTree();  // slot 0
     virtual void attach(AsmBlender* blender);  // slot 2
     virtual void dettach(AsmBlender* blender);  // slot 3
@@ -32,9 +34,10 @@ public:
     void adjustWeight();
 
     const ResLerpAddTree* m_pTree;
-    AsmClip* m_pClips;          // one per clip of the state, from the allocator
+    AsmClip* m_pClips;          // one per clip of the state, the caller's room or from the allocator
     unsigned int m_clipCount;
     const Variable* m_pVariable;
+    bool m_ownsClips;           // the clips came from the allocator: the destructor frees them
 };
 }  // namespace anm
 

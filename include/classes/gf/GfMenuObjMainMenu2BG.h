@@ -22,6 +22,15 @@ public:
         short m_x;
         short m_flip;
     };
+    // initialize's tables of the background sets (the names of the types and fields are not the original's)
+    struct BgFormat {
+        const char* m_layFormat;  // the backgrounds' layouts
+        const char* m_imgFormat;  // their images
+    };
+    struct BgImage {
+        const char* m_name;
+        unsigned int m_mapId;  // GfMenuObjWorldMap::chkMapCond's map, 0 for always shown
+    };
     GfMenuObjMainMenu2BG(unsigned int handle);
     virtual ~GfMenuObjMainMenu2BG();  // slot 0
     virtual void initialize();  // slot 2

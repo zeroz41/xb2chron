@@ -17,8 +17,8 @@ namespace anm {
 SpeedLerpBlendTree::SpeedLerpBlendTree(const ResStateData* pRes, const ResSpeedLerpTree* pTree,
                                        mm::mtl::Vector<Variable>& variables, mm::mtl::IAllocator& allocator,
                                        AsmClip* pClips)
-    : AsmState(pRes, allocator), m_pTree(pTree), m_pClips(pClips), m_ownsClips(pClips == nullptr) {
-    m_clipCount = pRes->m_clips.size();
+    : AsmState(pRes, allocator), m_pTree(pTree), m_pClips(pClips), m_clipCount(pRes->m_clips.size()),
+      m_ownsClips(pClips == nullptr) {
     if (pClips == nullptr) {
         m_pClips = static_cast<AsmClip*>(allocator.allocate(sizeof(AsmClip) * m_clipCount, 8));
     }
