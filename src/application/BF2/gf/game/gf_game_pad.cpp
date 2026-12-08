@@ -48,7 +48,7 @@ void GfGamePad::destroy() {
 
 void GfGamePad::changePadInputMode() {
     m_padRelay.unbind();
-    m_padRelay.bind(0, 4, getAllocator(ALLOCATOR(0)));
+    m_padRelay.bind(0, 4);
     if (GfManager::isExecModeDebug() || GfManager::isExecModeScenarioGame()) {
         if (GfGameManager::isEvent(false) || GfGameManager::isTalking()) {
             m_padRelay.bindAction("pause_event", this, &GfGamePad::eventInGameEventPause);

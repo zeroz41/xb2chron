@@ -50,7 +50,9 @@ public:
     explicit PadRelay(mm::mtl::IAllocator* allocator);
     PadRelay();
     ~PadRelay();
-    void bind(int padNo, int eventNo, mm::mtl::IAllocator* allocator);
+    // Switch 2: the pad and event numbers only (0x710018E010: stp w1, w2, [x0]; the maps take the allocator in the
+    // constructor; its symbol is a placeholder)
+    void bind(int padNo, int eventNo);
     void unbind();
     void update();
     bool checkAction(const ResAction& action);

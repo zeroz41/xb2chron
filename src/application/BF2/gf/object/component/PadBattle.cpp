@@ -77,7 +77,7 @@ namespace gf { namespace pc {
 PadBattle::PadBattle() : m_property(nullptr) {}
 
 void PadBattle::setup(int padNo, GfComPropertyPc& property) {
-    m_relay0.bind(padNo, 1, getAllocator(ALLOCATOR(0)));
+    m_relay0.bind(padNo, 1);
     m_relay0.bindAction("btl_start", this, &PadBattle::battleStart);
     m_relay0.bindAction("btl_end", this, &PadBattle::battleEnd);
     m_relay0.bindAction("art_01", this, &PadBattle::art01);
@@ -107,7 +107,7 @@ void PadBattle::setup(int padNo, GfComPropertyPc& property) {
     m_relay0.bindAction("spskill", this, &PadBattle::ocg);
     m_relay0.bindAxis("move_front", this, &PadBattle::moveFront);
     m_relay0.bindAxis("move_side", this, &PadBattle::moveSide);
-    m_relay1.bind(padNo, 3, getAllocator(ALLOCATOR(0)));
+    m_relay1.bind(padNo, 3);
     m_relay1.bindAction("select_right", this, &PadBattle::changeTargetR);
     m_relay1.bindAction("select_left", this, &PadBattle::changeTargetL);
 }

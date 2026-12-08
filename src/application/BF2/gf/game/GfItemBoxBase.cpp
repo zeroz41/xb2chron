@@ -160,7 +160,7 @@ GfItemInfo* GfItemBoxBase::findItem(unsigned int item) {
     item_iterator last = end(type);
     for (; it.m_cur != last.m_cur; ++it) {
         GfItemInfo* info = *it.m_cur;
-        if (info->getType() == type && info->m_id == index) {
+        if (info->getType() == type && index == info->m_id) {
             return info;
         }
     }
@@ -208,7 +208,7 @@ int GfItemBoxBase::countItem(unsigned int item) {
     if (item != 0) {
         for (; it.m_cur != last.m_cur; ++it) {
             GfItemInfo* info = *it.m_cur;
-            if (info->m_id != 0 && info->m_id == index && info->getType() == type) {
+            if (info->m_id != 0 && index == info->m_id && info->getType() == type) {
                 count += info->m_count;
             }
         }
@@ -267,7 +267,7 @@ unsigned int GfItemBoxBase::getItemTime(unsigned int item, GfItemHandle handle) 
 }
 
 unsigned short GfItemInfo::getItemID() const {
-    return GfDataItem::getItemStartID(getType()) + m_id - 1;
+    return GfDataItem::getItemStartID(getType()) + getIndex() - 1;
 }
 
 bool GfItemBox::addItem(unsigned int item, unsigned int count) {

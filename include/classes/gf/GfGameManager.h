@@ -193,6 +193,9 @@ public:
     static bool isChangeNormalHomuraForce(unsigned int blade);
     // whether the field target may be a battle target (GfGameTarget asks it each update)
     static bool isEnableFieldBattleTarget();
+    // Switch 2 only: a test of the manager held at lbl_7101070C48 (false without one; fn_710054D360 asks it), which
+    // GfGameTarget's StateDriverNotActive::onStep checks after isEnableFieldBattleTarget (placeholder name)
+    static bool fn_7100309710();
     // the game's state (GfGameState::getState's: this only forwards to it; GfGameSalvage::startSalvage starts only in
     // state 11)
     static GF_STATE getState();

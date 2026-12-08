@@ -126,9 +126,10 @@ unsigned short UIImageObject::getImageMax() {
     if (m_layer == nullptr) {
         return 1;
     }
-    return m_contents != 0
-               ? mm::mtl::PtrSingleton<UIStreamManager>::get()->getContentsNum(m_contents)
-               : layer::LayerAccDefObj(m_layer).getIconMax() + 1;
+    if (m_contents != 0) {
+        return mm::mtl::PtrSingleton<UIStreamManager>::get()->getContentsNum(m_contents);
+    }
+    return layer::LayerAccDefObj(m_layer).getIconMax() + 1;
 }
 
 unsigned short UIImageObject::getImageIndex() {

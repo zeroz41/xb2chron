@@ -137,7 +137,7 @@ void GfGameTarget::setup(const GfSetupParam& param) {
     m_fsm.registerState<StateBattleTarget>(3);
     m_fsm.endSetup();
     m_fsm.setState(0);
-    m_padRelay.bind(0, 3, getAllocator(ALLOCATOR(0)));
+    m_padRelay.bind(0, 3);
     m_padRelay.bindAction("change_mode", this, &GfGameTarget::changeMode);
     m_padRelay.bindAction("select_right", this, &GfGameTarget::selectRight);
     m_padRelay.bindAction("select_left", this, &GfGameTarget::selectLeft);
@@ -146,18 +146,19 @@ void GfGameTarget::setup(const GfSetupParam& param) {
     GfEvent::addEventCallback(this);
 }
 
-void GfGameTarget::destroy() {
-    GfGameTarget* target = get();
-    target->cleanup();
-    delete target;
-}
-
-void GfGameTarget::cleanup() {
+// inline on Switch 2: destroy (0x7100336D40, the symbols' cleanup) holds its body
+inline void GfGameTarget::cleanup() {
     GfEvent::removeEventCallback(this);
     m_padRelay.unbind();
     m_fsm.cleanup();
     destroySearchObj();
     m_paramList = nullptr;
+}
+
+void GfGameTarget::destroy() {
+    GfGameTarget* target = get();
+    target->cleanup();
+    delete target;
 }
 
 void GfGameTarget::update(const fw::UpdateInfo& info) {
@@ -474,7 +475,7 @@ void GfGameTarget::StateDriverNotActive::onLeave(void* owner, ai::State* next) {
 }
 
 void GfGameTarget::StateDriverNotActive::onStep(void* owner, const void* arg) {
-    if (GfGameManager::isEnableFieldBattleTarget()) {
+    if (GfGameManager::isEnableFieldBattleTarget() && !GfGameManager::fn_7100309710()) {
         GF_OBJ_HANDLE* mover = GfGameManager::getControlMover();
         if (GfObj* obj = GfObjUtil::getObj(mover)) {
             if (obj->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM) != nullptr) {

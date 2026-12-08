@@ -476,8 +476,8 @@ int GfGameSalvage::getButtonChallengeId(int index) {
 
 void GfGameSalvage::setPartyDisp(bool disp) {
     int num = GfGameParty::getHierarchyMax();
-    for (int i = 0; i < num; i++) {
-        GfObjAcc acc(GfGameParty::getHandleByHierarchy(i + 1));
+    for (int i = 1; i <= num; i++) {
+        GfObjAcc acc(GfGameParty::getHandleByHierarchy(i));
         acc.setAlphaEvent(disp ? 1.0f : 0.0f);
     }
 }
@@ -508,7 +508,7 @@ void GfGameSalvage::playVoice(VoiceType type) {
         return;
     }
     int random = static_cast<int>(ml::mtRand()) % 2;
-    int voice;
+    int voice = 0;
     switch (type) {
     case 0:
         voice = random;
@@ -532,7 +532,6 @@ void GfGameSalvage::playVoice(VoiceType type) {
         voice = random + 10;
         break;
     default:
-        voice = 0;
         break;
     }
     m_pVoice = SCOM_SALVAGE_VOICE::create(handle, CV_SALVAGE(voice));
@@ -566,26 +565,22 @@ inline int getAt(const int (&row)[N], unsigned long index) {
 }
 }  // namespace _gfgs
 
-namespace _gfgs {
-// calcClimb's tables, one object (lbl_7100B575D0; the type and field names are not the original's): the climb's kind
-// (1-9) by the raffle's rank (RSC_ID 4-6, else row 0) and enemy (none, an enemy, a powerful one), then for each kind
-// the climb animations (AnimationType), the vibrations and the result voices (CV_SALVAGE_RESULT) to draw from
-struct ClimbTable {
-    int m_types[4][3];
-    int m_animations[9][3];
-    int m_vibrations[9][4];
-    int m_results[9][5];
+// calcClimb's tables (proposed names, not the original's: the symbols leave them unnamed): the climb's kind (1-9) by
+// the raffle's rank (RSC_ID 4-6, else row 0) and enemy (none, an enemy, a powerful one), then for each kind the climb
+// animations (AnimationType), the result voices (CV_SALVAGE_RESULT) and the vibrations to draw from. Switch 2 reads
+// them as four objects (lbl_7100C31054, lbl_7100C31084, lbl_7100C310F0, lbl_7100C311A4), the result voices before
+// the vibrations
+static int s_climbTypes[4][3] = {{1, 5, 9}, {2, 6, 9}, {3, 7, 9}, {4, 8, 9}};
+static int s_climbAnimations[9][3] = {
+    {5, 6, 7}, {5, 6, 7}, {7, 8, 9}, {8, 9, -1}, {5, 6, 7}, {5, 6, 7}, {7, 8, 9}, {8, 9, -1}, {10, -1, -1},
 };
-}  // namespace _gfgs
-
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B575D0)
-static _gfgs::ClimbTable s_climbTable = {
-    {{1, 5, 9}, {2, 6, 9}, {3, 7, 9}, {4, 8, 9}},
-    {{5, 6, 7}, {5, 6, 7}, {7, 8, 9}, {8, 9, -1}, {5, 6, 7}, {5, 6, 7}, {7, 8, 9}, {8, 9, -1}, {10, -1, -1}},
-    {{4, -1, -1, -1}, {4, 5, -1, -1}, {4, 18, -1, -1}, {4, 19, -1, -1}, {20, 4, -1, -1}, {20, 5, -1, -1},
-     {20, 18, -1, -1}, {20, 19, -1, -1}, {6, 18, 19, 5}},
-    {{0, 1, 10, -1, -1}, {3, 4, 10, -1, -1}, {2, 3, 9, 10, -1}, {4, 5, 9, -1, -1}, {0, 1, 6, 10, -1},
-     {3, 4, 6, 10, -1}, {2, 3, 6, 9, 10}, {4, 5, 6, 9, -1}, {7, 8, -1, -1, -1}},
+static int s_climbResults[9][5] = {
+    {0, 1, 10, -1, -1}, {3, 4, 10, -1, -1}, {2, 3, 9, 10, -1}, {4, 5, 9, -1, -1}, {0, 1, 6, 10, -1},
+    {3, 4, 6, 10, -1},  {2, 3, 6, 9, 10},   {4, 5, 6, 9, -1},  {7, 8, -1, -1, -1},
+};
+static int s_climbVibrations[9][4] = {
+    {4, -1, -1, -1},  {4, 5, -1, -1},   {4, 18, -1, -1},  {4, 19, -1, -1}, {20, 4, -1, -1},
+    {20, 5, -1, -1},  {20, 18, -1, -1}, {20, 19, -1, -1}, {6, 18, 19, 5},
 };
 
 void GfGameSalvage::calcClimb() {
@@ -612,17 +607,17 @@ void GfGameSalvage::calcClimb() {
     } else {
         enemy = ret.m_enemyDrawn;
     }
-    unsigned int type = _gfgs::getAt(s_climbTable.m_types[rank], enemy) - 1;
-    unsigned long num = _gfgs::getNum(s_climbTable.m_animations[type]);
+    unsigned int type = _gfgs::getAt(s_climbTypes[rank], enemy) - 1;
+    unsigned long num = _gfgs::getNum(s_climbAnimations[type]);
     unsigned int index = static_cast<int>(ml::mtRand()) % num;
-    m_climbAnimType = AnimationType(_gfgs::getAt(s_climbTable.m_animations[type], index));
-    num = _gfgs::getNum(s_climbTable.m_results[type]);
+    m_climbAnimType = AnimationType(_gfgs::getAt(s_climbAnimations[type], index));
+    num = _gfgs::getNum(s_climbResults[type]);
     index = static_cast<int>(ml::mtRand()) % num;
-    m_climbResult = _gfgs::getAt(s_climbTable.m_results[type], index);
+    m_climbResult = _gfgs::getAt(s_climbResults[type], index);
     // the original draws the vibration's entry by the vibrations' count but reads it from the result voices' row
-    num = _gfgs::getNum(s_climbTable.m_vibrations[type]);
+    num = _gfgs::getNum(s_climbVibrations[type]);
     index = static_cast<int>(ml::mtRand()) % num;
-    m_vibration = _gfgs::getAt(s_climbTable.m_results[type], index);
+    m_vibration = _gfgs::getAt(s_climbResults[type], index);
 }
 
 void GfGameSalvage::playDiveVibration() {
@@ -709,9 +704,7 @@ void GfGameSalvage::addSalvagerPoint(unsigned int point) {
 bool GfGameSalvage::isChaseKikuInSupervia() {
     if (GfGameManager::getMapID() == 10) {
         unsigned short scenario = GfDataUtil::getScenarioFlag();
-        if (scenario >= 0xFBD && scenario <= 0xFC9) {
-            return true;
-        }
+        return scenario >= 0xFBD && scenario <= 0xFC9;
     }
     return false;
 }

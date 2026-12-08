@@ -122,7 +122,7 @@ namespace gf { namespace pc {
 PadField::PadField() : m_property(nullptr) {}
 
 void PadField::setup(int padNo, GfComPropertyPc& property) {
-    m_relay.bind(padNo, 0, getAllocator(ALLOCATOR(0)));
+    m_relay.bind(padNo, 0);
     m_relay.bindAction("decide", this, &PadField::decideAction);
     m_relay.bindAction("jump", this, &PadField::jumpAction);
     m_relay.bindAction("lock", this, &PadField::lockAction);

@@ -12,7 +12,7 @@ CameraPadData::CameraPadData() {
 }
 
 void CameraPadData::bind() {
-    PadRelay::bind(0, 2, getAllocator(ALLOCATOR(0)));
+    PadRelay::bind(0, 2);
     bindAction("reset", this, &CameraPadData::resetAction);
     bindAction("zoom", this, &CameraPadData::zoomCamera);
     bindAction("height", this, &CameraPadData::heightCamera);

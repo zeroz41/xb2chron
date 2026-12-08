@@ -12,11 +12,9 @@ PadRelay::PadRelay() : m_padNo(-1), m_eventNo(-1) {}
 
 PadRelay::~PadRelay() {}
 
-void PadRelay::bind(int padNo, int eventNo, mm::mtl::IAllocator* allocator) {
+void PadRelay::bind(int padNo, int eventNo) {
     m_padNo = padNo;
     m_eventNo = eventNo;
-    m_actions.setAllocator(allocator);
-    m_axes.setAllocator(allocator);
 }
 
 void PadRelay::unbind() {
