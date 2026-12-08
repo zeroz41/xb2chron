@@ -15,11 +15,11 @@ void SoundLayerManager::update(unsigned int layerMask) {
                 updater.m_keep = updater.m_delegate.isValid() ? updater.m_delegate() != 0 : false;
             }
             for (mm::mtl::IntrusiveList<SoundUpdater>::iterator it = list.begin(); it != list.end();) {
-                if (it->m_keep) {
-                    ++it;
-                } else {
+                if (!it->m_keep) {
                     it->m_linked = false;
                     it = list.erase(it);
+                } else {
+                    ++it;
                 }
             }
         }
