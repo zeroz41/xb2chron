@@ -90,16 +90,21 @@ int GfMenuBdat::getValueLevel(unsigned char* bdat, unsigned int value) {
     }
     unsigned int first = Bdat::getVal(bdat, "value", top);
     unsigned int second = Bdat::getVal(bdat, "value", top + 1);
+    // the count is advanced before the test (the loops stay unrotated: their latch exits)
     if (first > second) {
-        for (int i = 0; i < Bdat::getIdCount(bdat); i++) {
-            if ((unsigned int)Bdat::getVal(bdat, "value", top + i) <= value) {
-                return i + 1;
+        for (int i = 0; i < Bdat::getIdCount(bdat);) {
+            unsigned int level = Bdat::getVal(bdat, "value", top + i);
+            i++;
+            if (level <= value) {
+                return i;
             }
         }
     } else {
-        for (int i = 0; i < Bdat::getIdCount(bdat); i++) {
-            if ((unsigned int)Bdat::getVal(bdat, "value", top + i) >= value) {
-                return i + 1;
+        for (int i = 0; i < Bdat::getIdCount(bdat);) {
+            unsigned int level = Bdat::getVal(bdat, "value", top + i);
+            i++;
+            if (level >= value) {
+                return i;
             }
         }
     }
@@ -228,7 +233,7 @@ int GfMenuBdat::getIconIDFromArtsID(unsigned short arts) {
         // the column is 16 bits wide; 0 keeps the default icon
         unsigned long id = (unsigned short)Bdat::getVal(bdat, "UI", arts);
         if (id != 0) {
-            icon = id;
+            icon = (unsigned short)id;
         }
     }
     return icon;

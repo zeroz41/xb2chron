@@ -41,7 +41,7 @@ int GfMenuObjCampMenu::s_SelectResult;
 
 GfMenuObjCampMenu::GfMenuObjCampMenu(unsigned int handle)
     : GfMenuObject(handle), m_seq(this), m_jobStarted(false), m_driverList0(nullptr), m_driverList1(nullptr),
-      m_selectList(nullptr), m_cursor(nullptr), m_context(nullptr), m_voice(nullptr), m_sound(0) {
+      m_selectList(nullptr), m_cursor(nullptr), m_context(nullptr), m_voice(nullptr), m_sound(SoundHandle::kNone) {
     m_driverList0 = GfMenuDriverList::create();
     m_driverList1 = GfMenuDriverList::create();
     ui::UISelectObjList::CreateParam create;
@@ -139,7 +139,9 @@ void GfMenuObjCampMenu::refreshNotice() {
         bool notice = hasNewCraft(m_driverList0->getContents(i).m_driver);
         name.format("IMG_craft_item_notice@%02d", i + 1);
         main.setDispChild(notice, name.m_str);
-        craft |= notice;
+        if (notice) {
+            craft = true;
+        }
     }
     main.setDispChild(craft, "IMG_select_craft_notice");
     if (GfGameFlag::getLocal(1, 0xC6C9) == 0) {

@@ -3,6 +3,7 @@
 #include "classes/gf/GfMenuFullScreen.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfManager.h"
+#include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfMenuFade.h"
 #include "classes/gf/GfMenuManager.h"
 #include "classes/gf/GfMenuObjCommonText.h"
@@ -20,8 +21,8 @@ namespace gf {
 
 namespace {
 // the ui layer of each screen (getScreenLayerID's; 1.0.0's convScreenIDToLayerID reads it too)
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_71009B7B28)
-const unsigned int s_screenLayerIDs[8] = {0, 9, 2, 4, 7, 11, 3, 26};
+// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100C31560; Switch 2 adds a ninth screen)
+const unsigned int s_screenLayerIDs[9] = {0, 9, 2, 4, 7, 11, 3, 26, 79};
 }  // namespace
 
 void GfMenuFlag::set1(int id, unsigned int value) {
@@ -109,7 +110,7 @@ void GfMenuFullScreen::switchLayerStart() {
     }
     if (m_fadeOut) {
         if (m_fadeOutTime == 0) {
-            GfMenuFade::setFade(2, 15, mm::Col4::black);
+            GfMenuFade::setFade(2, GfGameManager::isGameTypeIra() ? 15 : 5, mm::Col4::black);
         } else {
             GfMenuFade::setFade(2, m_fadeOutTime, mm::Col4::black);
             m_fadeOutTime = 0;
@@ -137,7 +138,7 @@ bool GfMenuFullScreen::isSwitching() {
 }
 
 unsigned int GfMenuFullScreen::getScreenLayerID(unsigned int screen) {
-    if (screen > 7) {
+    if (screen > 8) {
         return 0;
     }
     return s_screenLayerIDs[screen];
@@ -293,11 +294,11 @@ void GfMenuFullScreen::switchLayerWaitScreen() {
         return;
     }
     if (m_fadeIn) {
-        if (m_fadeInTime == 0) {
-            GfMenuFade::setFade(2, 15, mm::Col4(0.0f, 0.0f, 0.0f, 0.0f));
-        } else {
-            GfMenuFade::setFade(2, m_fadeInTime, mm::Col4(0.0f, 0.0f, 0.0f, 0.0f));
+        unsigned int time = m_fadeInTime;
+        if (time == 0) {
+            time = GfGameManager::isGameTypeIra() ? 15 : 5;
         }
+        GfMenuFade::setFade(2, time, mm::Col4(0.0f, 0.0f, 0.0f, 0.0f));
     }
     m_fadeIn = true;
     if (m_nextScreen != 0) {
@@ -311,7 +312,8 @@ void GfMenuFullScreen::switchLayerWaitScreen() {
         if (input != nullptr) {
             input->m_minimumLayerHandle = 0;
         }
-        if (!m_switchSeq.isValid() && !m_subSeq.isValid()) {
+        bool idle = !m_switchSeq.isValid() && !m_subSeq.isValid();
+        if (idle) {
             m_switching = false;
         }
         m_pushHistory = true;
@@ -359,7 +361,8 @@ void GfMenuFullScreen::subLayerWaitOpen() {
     if (m_sub.m_layer == 0) {
         unsigned long group = m_sub.m_group;
         if (group != 0) {
-            unsigned int object = m_layers[group - 1].m_object;
+            unsigned int index = group - 1;
+            unsigned int object = m_layers[index].m_object;
             if (object != 0) {
                 ui::EventData event;
                 event.m_type = 0x43;
