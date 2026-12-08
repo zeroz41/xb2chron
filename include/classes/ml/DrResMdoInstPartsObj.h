@@ -12,10 +12,12 @@ public:
     virtual float getPosFrame() const { return 0.0f; }  // slot 3
     virtual float getPosMaxFrame() const { return 0.0f; }  // slot 4
     virtual float getPosStartFrame() const { return 0.0f; }  // slot 5
-    // SW2 inserts an empty virtual here (both tables' slot 6) and the ones below move down a slot. Not declared yet:
-    // its body folds into setPosFrame's (0x7100897240), so the symbols carry no name for it (8 Switch 2 functions
-    // in ScnRenderDrSysParmAcc wait on it)
-    virtual void setNodeFrame(float) {}  // slot 6
+    // Placeholder name: SW2 inserts an empty virtual here (both tables' slot 6, 0x7100897240) and the ones below move
+    // down a slot (ScnObjAccPartsPos's calls read slot 8 for getNodeFrame). Its arguments are not known (the body is
+    // a bare return). The SW2 symbols are one off here: 0x7100897200 (slot 2) carries the destructor's name and
+    // 0x7100897240 setPosFrame's
+    virtual void fn_7100897240() {}  // slot 6
+    virtual void setNodeFrame(float) {}  // slot 7
     virtual float getNodeFrame() const { return 0.0f; }  // slot 7
     virtual float getCalcNodeFrame() const { return 0.0f; }  // slot 8
     virtual float getCalcOldNodeFrame() const { return 0.0f; }  // slot 9

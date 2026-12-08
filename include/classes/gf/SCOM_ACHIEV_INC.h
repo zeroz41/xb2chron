@@ -11,40 +11,26 @@ class GF_OBJ_HANDLE;
 // table 0x7100B6AA60
 class SCOM_ACHIEV_INC : public ::gf::SCOM {
 public:
-    // inline: every create function builds its request in place; each type-0x22 request counts once more
-    SCOM_ACHIEV_INC(unsigned int type, int value) : SCOM(SCOM_TYPE(0x37)), m_value(type), m_value2(value) {
-        if (type == 0x22) {
-            ++s_countSalvageShop;
-        }
-    }
-    // the same with the request handle passed in and the blade it counts for (0: none): createBladeArts,
-    // createBladeArtsSp and createBladeNArts call newHandle, then DataParamAcc::getBlade, then store the fields, which
-    // only this argument order gives
-    SCOM_ACHIEV_INC(unsigned long handle, unsigned int type, int value, unsigned int blade)
-        : SCOM(SCOM_TYPE(0x37), handle), m_value(type), m_value2(value) {
-        if (type == 0x22) {
-            ++s_countSalvageShop;
-        }
-        if (blade != 0) {
-            m_blades.push_back(blade);
-        }
-    }
+    // out of line (fn_710064D4E0, the one constructor all 21 of Switch 2's create functions call): the request
+    // handle passed in and the blade it counts for (0: none); each type-0x22 request counts once more.
+    // createBladeArts, createBladeArtsSp and createBladeNArts call newHandle, then DataParamAcc::getBlade
+    SCOM_ACHIEV_INC(unsigned long handle, unsigned int type, int value, unsigned int blade);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // queues a request that adds value to achievement counter type (type 0x22 also counts salvage-shop requests)
     static unsigned long create(unsigned int type, int value, unsigned int);
     // the same for every blade in the party (GfDataBlade::getListPartyAll)
     static unsigned long createParty(unsigned int type, int value);
-    // queues one request (type, value) for every blade fn_7100563BB4 lists for the handle (its third argument false)
+    // queues one request (type, value) for every blade fn_710064DB00 lists for the handle (its third argument false)
     static void createCurrentBlade(GF_OBJ_HANDLE* handle, unsigned int type, int value);
     static void addTotalCount(unsigned int type, unsigned int value);
     // counts and queues achievement 49 (value 1) and adds 50 for every blade in the party
     static void createBladeCreate();
     static void createCrystal();
-    // counts achievement 99 once and 100 for every blade fn_7100563BB4 lists for the handle (the enemy killer)
+    // counts achievement 99 once and 100 for every blade fn_710064DB00 lists for the handle (the enemy killer)
     static void createKillEnemy(GF_OBJ_HANDLE*);
     // placeholders (callers: one dispatch at 0x710000FDEC): fn_7100564360 counts type-1 once, then type for every
-    // blade fn_7100563BB4 lists for the handle; the wrappers pass a fixed type and value 1
-    static void fn_7100563BB4(mm::mtl::FixedVector<unsigned short, 422>&, GF_OBJ_HANDLE*, bool);
+    // blade fn_710064DB00 lists for the handle; the wrappers pass a fixed type and value 1
+    static void fn_710064DB00(mm::mtl::FixedVector<unsigned short, 422>&, GF_OBJ_HANDLE*, bool);
     static unsigned long createBladeArts(GF_OBJ_HANDLE*, unsigned int);
     static unsigned long createBladeArtsSp(GF_OBJ_HANDLE*, unsigned int);
     static unsigned long createBladeNArts(GF_OBJ_HANDLE*);
@@ -74,7 +60,7 @@ public:
     static void createCriticalGet(GF_OBJ_HANDLE*);
     static void createBattle();  // GfGameScene::gevBattleEnd calls it after a battle with damage counted
     // placeholder, a member because it follows createCriticalGet in this class's run of gf_req_scom and has its shape:
-    // counts achievement 0x76 once and 0x77 for every blade fn_7100563BB4 lists for the handle; its one caller is the
+    // counts achievement 0x76 once and 0x77 for every blade fn_710064DB00 lists for the handle; its one caller is the
     // dispatch at 0x710000FDEC
     static void createKizuna(GF_OBJ_HANDLE*);
 

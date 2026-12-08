@@ -43,12 +43,12 @@ public:
 
     // the party voices (createSkipTravel) pass true: they are cut short by an event
     SCOM_FIELD_VOICE(bool stopOnEvent = false)
-        : SCOM(SCOM_TYPE(0x3f)), m_flagD0(false), m_flagD1(false), m_stopOnEvent(stopOnEvent),
+        : SCOM(SCOM_TYPE(0x40)), m_flagD0(false), m_flagD1(false), m_stopOnEvent(stopOnEvent),
           m_flagD3(false) {}
     // the same with the request handle passed in: createLevelup takes the handle (newHandle) before it asks
     // GfGameManager::isTalking, which only this argument order gives
     SCOM_FIELD_VOICE(unsigned long handle, bool stopOnEvent)
-        : SCOM(SCOM_TYPE(0x3f), handle), m_flagD0(false), m_flagD1(false), m_stopOnEvent(stopOnEvent),
+        : SCOM(SCOM_TYPE(0x40), handle), m_flagD0(false), m_flagD1(false), m_stopOnEvent(stopOnEvent),
           m_flagD3(false) {}
     // inline: the create functions queue their voices in place
     void add(const ParamObj& obj, CV_FIELD field, CV_PRIO prio, float wait = 0.0f) {

@@ -34,7 +34,8 @@ public:
         virtual ~Reset() {}  // slot 0 (inline: its D0 0x710014B06C is in the unit's inline tail)
         virtual int update(event::ICmd::Param const&);  // slot 3
     };
-    RandPlayer() : m_flags(0) {}
+    // out of line on Switch 2 (_ZN5event10RandPlayerC1Ev, 0x71001028F0): RandManager's constructor tail-calls it
+    RandPlayer();
     virtual ~RandPlayer();  // slot 0
     // RandManager::play starts the row it picked
     void play(int id, bool);

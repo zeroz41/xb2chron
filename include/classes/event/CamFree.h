@@ -13,11 +13,9 @@ namespace event {
 // table 0x7100B3C818
 class CamFree : public ::event::CamBase, public ::ml::IWorkEvent {
 public:
-    // inline: CamManager's constructor (1.0.0 0x71000B5DE8, inlined in Singleton<CamManager>::getPtr) builds it
-    // (Switch 2's is out of line, _ZN5event7CamFreeC1Eb at 0x71000CE0D0: it stores a bool argument in CamBase's
-    // pad_8, CamManager's constructor passes false; not written yet)
-    CamFree() : m_flags(0), pad_49(0), pad_4a(0), pad_4c(0), pad_50(0), pad_54(5.0f) {
-    }
+    // out of line on Switch 2 (_ZN5event7CamFreeC1Eb, 0x71000CE0D0; 1.0.0's 0x71000B5DE8 took no argument and was
+    // inlined): CamManager's constructor calls it with false; the bool lands in CamBase's m_focal
+    CamFree(bool focal);
     virtual ~CamFree();  // slot 0
     virtual void update(event::FrameInfo const&);  // slot 2
     // the mouse and key slots return whether they took the event (w0 is set on every path)
@@ -30,10 +28,10 @@ public:
     void ctrlDolly(mm::Pnt<int> const&);
     void getScreenMove2TargetMove(mm::Vec3&, mm::Pnt<int> const&) const;
     void getViewMatrix(mm::Mat44&) const;
-    // inline: moves the eye (pad_10) and the target (pad_20) by the screen move pnt, faster with pad_54 (OnMouseMove's
+    // inline: moves the eye (pad_10) and the target (pad_20) by the screen move pnt, faster with m_speed (OnMouseMove's
     // mode 2 and OnKeyDown's 0x82/0x84/0x86/0x88 keys inline the same code); the name is not the original's
     void moveScreen(const mm::Pnt<int>& pnt) {
-        float speed = pad_54 * 0.2f;
+        float speed = m_speed * 0.2f;
         if (speed > 1.0f) {
             speed *= 20.0f;
         }
@@ -46,13 +44,16 @@ public:
     // bit 0 is set while the camera is attached to the scene's view: the destructor then detaches it (ml::WinView's
     // detachWorkEvent); the name is not the original's
     unsigned char m_flags;  // 0x48
-    unsigned char pad_49;
-    unsigned short pad_4a;
-    unsigned int pad_4c;
-    // 0x50: the drag mode the mouse buttons pick while bit 3 of pad_4c (a key) is held: 1 ctrlDolly, 2 a target
+    // written by the constructor only so far; the names are not the original's
+    unsigned char m_reserved0;  // 0x49
+    unsigned short m_reserved1;  // 0x4a
+    // 0x4c: input state, bits 0-2 the mouse buttons held (OnMouseButtonDown sets them, OnMouseButtonUp clears
+    // them), bit 3 the key OnKeyDown/OnMouseButtonDown see held (EventView bit 0); the name is not the original's
+    unsigned int m_input;
+    // 0x50: the drag mode the mouse buttons pick while bit 3 of m_input (a key) is held: 1 ctrlDolly, 2 a target
     // move, 3 ctrlTumble (OnMouseMove); 0 from the constructor
-    int pad_50;
-    float pad_54;  // 0x54: 5 from the constructor
+    int m_dragMode;  // the name is not the original's
+    float m_speed;  // 0x54: 5 from the constructor; scales moveScreen (the name is not the original's)
 };
 }  // namespace event
 

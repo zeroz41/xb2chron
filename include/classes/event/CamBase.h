@@ -12,7 +12,8 @@ class CamBase {
 public:
     // inline: the constructors of CamFree (CamManager's), CamField, CamHands and CamMotion (CamObj's) store these
     // values for every camera before its own table, so they are the base's
-    CamBase() : pad_8(0) {
+    // CamFree's constructor passes its bool (Switch 2: CamFree(bool), the store comes first); the others none
+    CamBase(bool focal = false) : m_focal(focal) {
         pad_10.x = 0.0f;
         pad_10.y = 1.0f;
         pad_10.z = 2.0f;
@@ -28,7 +29,9 @@ public:
     virtual void update(event::FrameInfo const&) = 0;  // slot 2
     virtual void render(mm::Col4 const&) {}  // slot 3
     virtual void tail() {}  // slot 4
-    unsigned char pad_8;  // 0x8: CamFree's constructor clears it
+    // 0x8: CamFree's constructor stores its bool (CamManager's passes false): while it is set CamManager::update
+    // reads pad_30 as a focal length and converts it to a fov (2 atan(25.39 / 2f)); the name is not the original's
+    unsigned char m_focal;
     unsigned char pad_9[0x7];
     // 0x10 and 0x20: two vectors, (0, 1, 2) and (0, 1, 1) from CamFree's constructor. mm::Vec3, so the class is
     // 16-aligned: the original's CamManager singleton is 0x100 bytes (its last member CamFree rounds up to 0x70), and

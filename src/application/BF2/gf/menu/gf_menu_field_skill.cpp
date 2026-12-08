@@ -236,7 +236,7 @@ inline void GfMenuFieldSkill::StateDispResult::onLeave(void* owner, ai::State* n
 inline void GfMenuFieldSkill::StateDispResult::onStep(void* owner, const void* arg) {
     update(static_cast<GfMenuFieldSkill*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
 }
-inline void GfMenuFieldSkill::StateDispResult::update(GfMenuFieldSkill* menu, const fw::UpdateInfo& info) {
+void GfMenuFieldSkill::StateDispResult::update(GfMenuFieldSkill* menu, const fw::UpdateInfo& info) {
     if (!m_closed) {
         m_time = info.m_deltaTime + m_time;
         if (m_time > 2.0f) {
@@ -266,15 +266,13 @@ inline void GfMenuFieldSkill::StateWait::onLeave(void* owner, ai::State* next) {
 }
 inline void GfMenuFieldSkill::StateWait::onStep(void* owner, const void* arg) {
     GfMenuFieldSkill* menu = static_cast<GfMenuFieldSkill*>(owner);
-    unsigned int frames = menu->m_waitFrames;
-    unsigned int next = menu->m_nextState;
-    if (frames != 0 && (menu->m_waitFrames = frames - 1) != 0 && !menu->m_skipped) {
+    if (menu->m_waitFrames != 0 && --menu->m_waitFrames != 0 && !menu->m_skipped) {
         return;
     }
-    if (menu->m_skipped && next != 5) {
+    if (menu->m_skipped && menu->m_nextState != 5) {
         requestState(7);
     } else {
-        requestState(next);
+        requestState(menu->m_nextState);
     }
 }
 

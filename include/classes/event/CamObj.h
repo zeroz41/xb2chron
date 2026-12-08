@@ -74,17 +74,15 @@ public:
     unsigned long pad_68;
     CamField m_field;  // 0x70; changeActive queues no command for it; the name is not the original's
     CamHands m_hands;  // 0xb0; the name is not the original's
-    CamMotion m_motion;  // 0xbb0; ScriptCamMotion plays it; the name is not the original's
-    // 1.0.0's CamObj::end (0x71000B5748; 3.0.1 inlines it into ObjectCamera::end): the queued commands erased
-    // first to last, then the motion stopped
-    void end() {
-        m_cmdQueue.eraseAll();
-        m_motion.stop();
-    }
+    CamMotion m_motion;  // 0xb80 (Switch 2); ScriptCamMotion plays it; the name is not the original's
+    // 1.0.0's CamObj::end (0x71000B5748; Switch 1's 3.0.1 inlines it into ObjectCamera::end, Switch 2 has it out of
+    // line again, 0x71000D2F80, ObjectCamera::end's tail call): the queued commands erased first to last, the
+    // motion stopped, then a DrMan word reset
+    void end();
     // the camera update runs and copies its fields from (0x70 holds one of them); render/tail work only while one is
     // set; the name is not the original's
-    CamBase* m_activeCam;  // 0xc70
-    CmdQueue<8, 0> m_cmdQueue;  // 0xc78; erased by end (CmdQueue<8,0>::erase); the name is not the original's
+    CamBase* m_activeCam;  // 0xc20 (Switch 2)
+    CmdQueue<8, 0> m_cmdQueue;  // 0xc28 (Switch 2); erased by end (CmdQueue<8,0>::erase); the name is not the original's
 
 };
 }  // namespace event

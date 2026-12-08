@@ -7,8 +7,9 @@ namespace event {
 // table 0x7100B3D8F0; VolumeManager's member at 0xa0 (its constructor stores this table there)
 class VolumeSkip {
 public:
-    // inline: 3.0.1 has no copy (1.0.0's VolumeSkip() at 0x71000FD960 stores what clear stores)
-    VolumeSkip() { clear(); }
+    // out of line on Switch 2 (_ZN5event10VolumeSkipC1Ev, 0x7100114690; VolumeManager's constructor tail-calls
+    // it); 1.0.0's VolumeSkip() at 0x71000FD960 stores what clear stores
+    VolumeSkip();
     virtual ~VolumeSkip() {}  // slot 0
     // 1.0.0's VolumeSkip::clear (0x71000FD998): zero, every volume 1.0, zero
     void clear() {

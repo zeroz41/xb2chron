@@ -10,9 +10,9 @@ namespace event {
 class CharaManager : public IManager, public mm::mtl::Singleton<CharaManager> {
 public:
     CharaManager();
-    // out of line: Singleton<CharaManager>::getPtr in the evt_setup plugin registers it with __cxa_atexit (an inline
-    // empty one would be dropped)
-    virtual ~CharaManager();  // slot 0
+    // inline on Switch 2: the D0 (0x7100144AE0) is `mov w1, #0x20; b operator delete` with the D2 inlined, and
+    // the evt_setup plugin's Singleton<CharaManager>::getPtr registers no __cxa_atexit (the empty inline one is dropped)
+    virtual ~CharaManager() {}  // slot 0
     // called by the evt_setup script plugin (application/BF2/ScriptPlayText); a result its callers ignore is declared void
     void loadResource(const char* name);
     void loadMdlstream(float frame, const char* name, unsigned int id);

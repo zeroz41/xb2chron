@@ -500,6 +500,9 @@ bool AttachActorBase::hasBone(const char* name) const {
     return getBoneMat(mat, name);
 }
 
+CamFree::CamFree(bool focal)
+    : CamBase(focal), m_flags(0), m_reserved0(0), m_reserved1(0), m_input(0), m_dragMode(0), m_speed(5.0f) {}
+
 CamFree::~CamFree() {
     if (m_flags & 1) {
         mm::mtl::PtrSingleton<Manager>::sys()->m_scn->getView(-1)->detachWorkEvent(this);
@@ -510,29 +513,29 @@ void CamFree::update(const event::FrameInfo&) {}
 
 bool CamFree::OnMouseButtonDown(ml::EventView* view) {
     if (view->pad_28 & 1) {
-        pad_4c |= 8;
+        m_input |= 8;
     } else {
-        pad_4c &= ~8u;
+        m_input &= ~8u;
     }
     if (view->m_buttons & 4) {
-        pad_4c |= 1;
+        m_input |= 1;
     }
     if (view->m_buttons & 2) {
-        pad_4c |= 2;
+        m_input |= 2;
     }
     if (view->m_buttons & 1) {
-        pad_4c |= 4;
+        m_input |= 4;
     }
-    pad_50 = 0;
-    if (!(pad_4c & 8)) {
+    m_dragMode = 0;
+    if (!(m_input & 8)) {
         return false;
     }
-    if (pad_4c & 1) {
-        pad_50 = 1;
-    } else if (pad_4c & 2) {
-        pad_50 = 2;
-    } else if (pad_4c & 4) {
-        pad_50 = 3;
+    if (m_input & 1) {
+        m_dragMode = 1;
+    } else if (m_input & 2) {
+        m_dragMode = 2;
+    } else if (m_input & 4) {
+        m_dragMode = 3;
     } else {
         return false;
     }
@@ -541,24 +544,24 @@ bool CamFree::OnMouseButtonDown(ml::EventView* view) {
 
 bool CamFree::OnMouseButtonUp(ml::EventView* view) {
     if (view->m_buttons & 4) {
-        pad_4c &= ~1u;
+        m_input &= ~1u;
     }
     if (view->m_buttons & 2) {
-        pad_4c &= ~2u;
+        m_input &= ~2u;
     }
     if (view->m_buttons & 1) {
-        pad_4c &= ~4u;
+        m_input &= ~4u;
     }
-    pad_50 = 0;
-    if (!(pad_4c & 8)) {
+    m_dragMode = 0;
+    if (!(m_input & 8)) {
         return false;
     }
-    if (pad_4c & 1) {
-        pad_50 = 1;
-    } else if (pad_4c & 2) {
-        pad_50 = 2;
-    } else if (pad_4c & 4) {
-        pad_50 = 3;
+    if (m_input & 1) {
+        m_dragMode = 1;
+    } else if (m_input & 2) {
+        m_dragMode = 2;
+    } else if (m_input & 4) {
+        m_dragMode = 3;
     } else {
         return false;
     }
@@ -569,14 +572,14 @@ bool CamFree::OnKeyUp(ml::EventView* view) {
     if (!(view->pad_28 & 1)) {
         return false;
     }
-    pad_4c &= ~8u;
-    pad_50 = 0.0f;
+    m_input &= ~8u;
+    m_dragMode = 0.0f;
     return true;
 }
 
 bool CamFree::OnKeyDown(ml::EventView* view) {
     if (view->pad_28 & 1) {
-        pad_4c |= 8;
+        m_input |= 8;
     }
     if (view->pad_2c & 1) {
         switch (view->pad_33) {
@@ -2605,6 +2608,7 @@ void Param::createString(mm::mtl::FixStr<256>& str) {
 #include "classes/event/LightEvt.h"
 #include "classes/event/ObjectLight.h"
 #include "classes/event/ObjectCamera.h"
+#include "classes/ml/DrMan.h"
 #include "classes/gf/GfComAsm.h"
 
 namespace event {
@@ -2990,6 +2994,12 @@ ObjectCamera::~ObjectCamera() {
         }
     }
     m_cam = nullptr;
+}
+
+void CamObj::end() {
+    m_cmdQueue.eraseAll();
+    m_motion.stop();
+    ml::DrMan::get()->m_reserved = -1;
 }
 
 void ObjectCamera::end() {
@@ -5738,8 +5748,6 @@ void CharaManager::loadMdlstream(float frame, const char* name, unsigned int id)
     }
 }
 
-CharaManager::~CharaManager() {}
-
 void CharaManager::clear() {
     m_offscrID = 0;
     m_reuseFlag = 0;
@@ -6404,7 +6412,7 @@ void MovieManager::OnEventProc(event::MSG_TYPE msg) {
 
 namespace event {
 
-CamManager::CamManager() : m_cur(nullptr) {}
+CamManager::CamManager() : m_cur(nullptr), m_free(false), m_reserved(0) {}
 
 void CamManager::init() {
     m_list.pad_10 = 0;
@@ -6430,7 +6438,7 @@ void CamManager::update() {
         tar.z = m_free.pad_20.z;
         float fov = m_free.pad_30;
         float roll = m_free.pad_34;
-        if (m_free.pad_8) {
+        if (m_free.m_focal) {
             fov = atanf(25.39f / (fov + fov));
             fov = (fov + fov) * 180.0f / 3.1415f;
         }
@@ -10350,6 +10358,8 @@ void SelectManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
+RandPlayer::RandPlayer() : m_flags(0) {}
+
 RandManager::RandManager() : m_flags(0) {}
 
 bool RandManager::play(int no) {
@@ -11170,14 +11180,23 @@ void VolumePlayer::update() {
     m_entries.clear();
 }
 
+VolumeSkip::VolumeSkip() {
+    clear();
+}
+
+VolumeSeamless::VolumeSeamless() : m_flags(0), m_reserved0(0), m_reserved1(0) {
+    m_volumes.assign(1.0f);
+    m_reserved2 = 0;
+}
+
 VolumeManager::VolumeManager() : pad_10(0), pad_14(0) {}
 
 void VolumeManager::init() {
     m_volumes.assign(1.0f);
     m_seamless.m_flags = 0;
-    m_seamless.pad_48 = 0;
+    m_seamless.m_reserved2 = 0;
     m_seamless.m_timer = 0.0f;
-    m_seamless.pad_10 = 0;
+    m_seamless.m_reserved1 = 0;
     m_seamless.m_volumes.assign(1.0f);
     m_skip.clear();
     VolumePlayer* player = mm::mtl::Singleton<VolumePlayer>::getPtr();
@@ -11191,9 +11210,9 @@ void VolumeManager::clear() {
         resetCategoryVolume(static_cast<CATE>(cate), 30.0f);
     }
     m_seamless.m_flags = 0;
-    m_seamless.pad_48 = 0;
+    m_seamless.m_reserved2 = 0;
     m_seamless.m_timer = 0.0f;
-    m_seamless.pad_10 = 0;
+    m_seamless.m_reserved1 = 0;
     m_seamless.m_volumes.assign(1.0f);
     m_skip.clear();
     VolumePlayer* player = mm::mtl::Singleton<VolumePlayer>::getPtr();

@@ -353,7 +353,11 @@ public:
     // 0x1DC0: DrShdLgtHybrid renders the tile-based lights for 0, the clustered ones for 1, none otherwise (the name
     // is not the original's)
     int m_shdLgtType;
-    unsigned char pad_1DC4[0x54];  // SW2: m_cloudMan is at 0x1FA0 (end)
+    unsigned char pad_1DC4[0x40];  // SW2: m_cloudMan is at 0x1FA0 (end)
+    // 0x1F8C (SW2): event::CamObj::end (0x71000D2F80) stores -1 after stopping its motion; written only in the
+    // source so far, the name is not the original's
+    int m_reserved;
+    unsigned char pad_1F90[0x10];
     cloud::CloudMan* m_cloudMan;        // setPlaneCloudNum hands it the cloud count
     bool m_toonDirLightScale;
     unsigned char pad_1E19[0x3];

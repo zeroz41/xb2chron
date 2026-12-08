@@ -10,7 +10,7 @@ namespace gf {
 // MsgGameBtlArena to the arena game mode); create queues it (2.0.0's symbols name the class and create)
 class SCOM_ADD_ECUBE : public ::gf::SCOM {
 public:
-    explicit SCOM_ADD_ECUBE(int value) : SCOM(SCOM_TYPE(0x53)), m_value(value) {}
+    explicit SCOM_ADD_ECUBE(int value) : SCOM(SCOM_TYPE(0x54)), m_value(value) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
 
     // 0x20-byte request; nothing for 0. Callers: btl::ChallengeBattleManager (AddEtherCube, AddScore)

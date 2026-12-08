@@ -1650,7 +1650,7 @@ bool GfGameManager::isStopBattleSequence() {
     if (!btl::BattleManager::isInitialized()) {
         return true;
     }
-    if (GfReqSmallCom::isExistCommand(static_cast<SCOM_TYPE>(53))) {
+    if (GfReqSmallCom::isExistCommand(static_cast<SCOM_TYPE>(54))) {
         return true;
     }
     if (GfObjManager* manager = GfObjManager::get()) {

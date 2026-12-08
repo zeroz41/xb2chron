@@ -16,6 +16,10 @@ public:
     // 0x18-byte members from +0x10 to +0x18 start with an id), writes the selected member's id to out and answers
     // true; false for id 0 or no such group. gf::DataObjDriver's blade getters run the driver's blade through it.
     bool fn_710062E580(unsigned int id, unsigned int& out);
+    // Placeholder name (unit_710062D300, 0x64 bytes). What it does: true when any group lists id (one of its 0x18-byte
+    // members from +0x10 to +0x18 starts with it); false for id 0 or no groups. SCOM_ACHIEV_INC::fn_7100564360 asks it
+    // before fn_710062E580 for each blade it counts.
+    bool fn_710062DF00(unsigned int id);
     // Placeholder names (GfGameParty::getHandleBlade calls them). What they do: fn_710062EA20, for a blade set above 4:
     // the first group with a current member (+0 >= 0) that lists the set (a member's +0x4) writes that current
     // member's handle (+0x10) and set and answers true. fn_710062E360: the first group that lists handle writes its

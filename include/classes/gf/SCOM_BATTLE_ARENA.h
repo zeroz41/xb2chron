@@ -11,7 +11,7 @@ namespace gf {
 // MsgGameBtlArena carrying m_type and m_param; five create placeholders queue it with a fixed type and parameter 0
 class SCOM_BATTLE_ARENA : public ::gf::SCOM {
 public:
-    explicit SCOM_BATTLE_ARENA(unsigned int type) : SCOM(SCOM_TYPE(0x55)), m_type(type), m_param(0) {}
+    explicit SCOM_BATTLE_ARENA(unsigned int type) : SCOM(SCOM_TYPE(0x56)), m_type(type), m_param(0) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     static unsigned long createWin();
     static unsigned long createLose();

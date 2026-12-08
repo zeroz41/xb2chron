@@ -7,7 +7,8 @@ namespace fw { class UpdateInfo; }
 
 namespace gf {
 // what a request is: GfReqSmallCom::isExistCommand(SCOM_TYPE) compares it with m_type; the values are the ones
-// the create functions pass
+// the create functions pass. Switch 2 has one more type at 47 than Switch 1: SCOM_ACCESS_TARGET stays 46,
+// SCOM_TARGET_UI is 48 (Switch 1: 47) and every later value is one higher
 enum SCOM_TYPE : int {};
 
 // table 0x7100B6A8E8
