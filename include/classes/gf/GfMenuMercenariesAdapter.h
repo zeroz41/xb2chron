@@ -24,10 +24,8 @@ public:
         bool (GfMenuMercenariesAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 1.0.0 has it out of line, 3.0.1 none; m_index is left as it was (1.0.0's leaves it too)
-    GfMenuMercenariesAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_teamId(0), m_missionId(0),
-          m_bladeList(nullptr), m_fieldSkillList(nullptr) {}
+    // out of line on Switch 2 (C2 before create, which calls it); m_index is left as it was (1.0.0's leaves it too)
+    GfMenuMercenariesAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuMercenariesAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuMercenariesAdapter* create(unsigned int handle, unsigned int type, unsigned int teamId, bool changed);

@@ -51,6 +51,10 @@ static GfMenuMercenariesAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuMercenariesAdapter::update_TeamDispNum1, {3, 0, 0}},
 };
 
+GfMenuMercenariesAdapter::GfMenuMercenariesAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_teamId(0), m_missionId(0),
+      m_bladeList(nullptr), m_fieldSkillList(nullptr) {}
+
 GfMenuMercenariesAdapter::~GfMenuMercenariesAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

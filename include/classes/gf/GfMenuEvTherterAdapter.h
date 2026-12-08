@@ -20,9 +20,8 @@ public:
         bool (GfMenuEvTherterAdapter::*func)(unsigned int theaterId);
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 3.0.1 has no copy of it
-    GfMenuEvTherterAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_theaterId(0), m_converter(nullptr) {}
+    // out of line on Switch 2 (C1 before create, which calls it)
+    GfMenuEvTherterAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuEvTherterAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuEvTherterAdapter* create(unsigned int handle, unsigned int type, unsigned int theaterId,

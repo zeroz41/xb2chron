@@ -52,6 +52,10 @@ static GfMenuAchievementAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuAchievementAdapter::update_NetabareOkDisp, {3, 0, 0}},
 };
 
+GfMenuAchievementAdapter::GfMenuAchievementAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_reserved58(), m_bladeId(0),
+      m_kizunaLine(0), m_kizunaLevel(0) {}
+
 GfMenuAchievementAdapter::~GfMenuAchievementAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

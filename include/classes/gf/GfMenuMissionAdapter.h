@@ -35,7 +35,10 @@ public:
           m_member(0), m_condType(0), m_bladeList(nullptr), m_slot(0) {}
     virtual ~GfMenuMissionAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
-    static GfMenuMissionAdapter* create(unsigned int handle, unsigned int type, unsigned int mission, bool changed);
+    // Switch 2 adds the last argument (the createFrom* functions pass false; set, create stores the flag at 0x7c and
+    // finds the GfBdatBlade row whose value equals the mission, see pad_5c); 0x71003B9D40
+    static GfMenuMissionAdapter* create(unsigned int handle, unsigned int type, unsigned int mission, bool changed,
+                                        bool findRow);
     static GfMenuMissionAdapter* createFromList(unsigned int handle, unsigned int type, GfMenuIDList* list,
                                                 unsigned int index, GfMenuBladeList* bladeList, bool changed);
     static GfMenuMissionAdapter* createFromReference(unsigned int handle, unsigned int type,

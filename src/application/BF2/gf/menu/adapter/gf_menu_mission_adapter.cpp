@@ -82,8 +82,9 @@ GfMenuMissionAdapter::~GfMenuMissionAdapter() {
     }
 }
 
+// Switch 2: the body is still Switch 1's (no row search, no flag, the type table not yet a local static)
 GfMenuMissionAdapter* GfMenuMissionAdapter::create(unsigned int handle, unsigned int type, unsigned int mission,
-                                                   bool changed) {
+                                                   bool changed, bool findRow) {
     ui::UIObjectAcc acc(handle);
     if (acc.m_object == nullptr) {
         return nullptr;
@@ -685,7 +686,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromList(unsigned int handle, 
                                                            bool changed) {
 #line 262
     IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
-    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed);
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, false);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
         if (bladeList != nullptr) {
@@ -701,7 +702,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReference(unsigned int han
                                                                 bool changed) {
 #line 285
     IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter(reference);
-    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed);
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, false);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
     }
@@ -712,7 +713,7 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReferenceMission(unsigned 
                                                                        unsigned int slot, bool changed) {
 #line 297
     IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceMissionConverter();
-    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed);
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, false);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
         adapter->m_slot = slot;

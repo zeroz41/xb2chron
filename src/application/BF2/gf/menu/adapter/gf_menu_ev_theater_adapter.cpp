@@ -19,6 +19,9 @@ static GfMenuEvTherterAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuEvTherterAdapter::update_Thumb, {1, 0, 0}},
 };
 
+GfMenuEvTherterAdapter::GfMenuEvTherterAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_theaterId(0), m_converter(nullptr) {}
+
 GfMenuEvTherterAdapter::~GfMenuEvTherterAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

@@ -18,9 +18,8 @@ public:
         bool (GfMenuAchievementAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuAchievementAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), pad_58(), m_bladeId(0),
-          m_kizunaLine(0), m_kizunaLevel(0) {}
+    // out of line on Switch 2 (C2 before create, which calls it)
+    GfMenuAchievementAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuAchievementAdapter();
     virtual void update(const fw::UpdateInfo& info);
     static GfMenuAchievementAdapter* create(unsigned int handle, unsigned int type, unsigned int bladeId,
@@ -59,7 +58,7 @@ public:
     // from the converter; create initializes them from its arguments.
     mm::mtl::Delegate<bool()> m_update;
     IConverter* m_converter;
-    unsigned char pad_58[4];
+    unsigned char m_reserved58[4];  // only the constructor zeroes it (the name is not the original's)
     unsigned int m_bladeId;
     unsigned int m_kizunaLine;
     unsigned int m_kizunaLevel;
