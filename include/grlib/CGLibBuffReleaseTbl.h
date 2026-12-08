@@ -41,21 +41,29 @@ public:
     ~CGLibReleaseObj();
     void release();
     wrkRelease m_work;          // 0x00
-    CGLibReleaseObj* m_pNext;   // 0x20
+    // SW2 (0x30 bytes; constructor 0x71008D7620 clears all of it): the lists are doubly linked
+    CGLibReleaseObj* m_pPrev;   // 0x20
+    CGLibReleaseObj* m_pNext;   // 0x28
 };
 
 class CGLibBuffReleaseTbl {
 public:
-    // a singly linked list of entries (the name is not the original's)
+    // a doubly linked list of entries with its count (SW2: setup, createObj and update 0x71008D7A40 count every
+    // push and pop at 0x10; the name is not the original's)
     struct List {
+        List() : m_pHead(nullptr), m_pTail(nullptr), m_count(0) {}
         void push(CGLibReleaseObj* pObj) {
-            if (m_pTail == nullptr) {
-                m_pHead = pObj;
-            } else {
+            if (m_pTail != nullptr) {
                 m_pTail->m_pNext = pObj;
+                pObj->m_pPrev = m_pTail;
+                m_pTail = pObj;
+            } else {
+                m_pHead = pObj;
+                m_pTail = pObj;
+                pObj->m_pPrev = nullptr;
             }
-            m_pTail = pObj;
             pObj->m_pNext = nullptr;
+            m_count++;
         }
         CGLibReleaseObj* pop() {
             CGLibReleaseObj* pObj = m_pHead;
@@ -65,13 +73,13 @@ public:
                     m_pTail = nullptr;
                 }
                 pObj->m_pNext = nullptr;
+                m_count--;
             }
             return pObj;
         }
         CGLibReleaseObj* m_pHead;  // 0x0
         CGLibReleaseObj* m_pTail;  // 0x8
-        // SW2: a word after the links, cleared as made (the constructor 0x71008D7680 clears 0x10 of each list)
-        int pad_10;
+        int m_count;               // 0x10
     };
     CGLibBuffReleaseTbl();
     ~CGLibBuffReleaseTbl();
@@ -85,7 +93,8 @@ public:
     List m_stock[2];           // 0x20: per CGLibManager stack index, released by update two frames on
     // SW2 (0x68 bytes, constructor 0x71008D7680): the lists are 0x18 bytes (m_free at 0x10, m_stock at 0x28), a
     // lock at 0x58 and 8 bytes the constructor leaves alone
-    mm::threading::SpinLock pad_58;
+    // SW2: createObj holds it while it moves an entry (the name is not the original's)
+    mm::threading::SpinLock m_lock;
     unsigned long pad_60;
 };
 

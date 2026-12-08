@@ -378,7 +378,7 @@ void CGLibBuffSamplerTbl::freeSampler(CGLibBuffResSamObj*& pObj) {
 
 void CGLibBuffTexture::createTexture(unsigned int num) {
     release();
-    setupTbl(CGLibMemHandle::s_hDefHandle, CGLibMemHandle::s_hDefHandle, num, 0xC0, 0x10);
+    setupTbl(CGLibMemHandle::s_hDefHandle, CGLibMemHandle::s_hDefHandle, num, 0x80, 0x10);
     createPlf(num, m_pBuff);
 }
 
@@ -475,7 +475,10 @@ void CGLibVtlMemPool::fn_71008D8D10(unsigned int, unsigned int) {}
 
 void CGLibVtlMemPool::delayRelease() {
     if (m_isOwner) {
-        context::CGLibSystemContext::sys()->releaseDelayMempool(m_pPool, nullptr);
+        if (context::CGLibSystemContext::sys()->m_memPoolTbl.m_shareTbl.fn_71008D82C0(m_pShareEntry)) {
+            context::CGLibSystemContext::sys()->releaseDelayMempool(m_pPool, nullptr);
+        }
+        m_pPool = nullptr;
     }
     m_size = 0;
     m_pMem = nullptr;
@@ -845,7 +848,7 @@ void CGLibBuffMemPoolTbl::createMemPoolTbl(unsigned int num, unsigned int shareN
 }
 
 // 1.0.0 still had these three out of line (3.0.1 inlines them everywhere)
-CGLibReleaseObj::CGLibReleaseObj() : m_work(), m_pNext(nullptr) {}
+CGLibReleaseObj::CGLibReleaseObj() : m_work(), m_pPrev(nullptr), m_pNext(nullptr) {}
 
 CGLibReleaseObj::~CGLibReleaseObj() { release(); }
 
@@ -856,7 +859,13 @@ void CGLibReleaseObj::release() {
     }
 }
 
-CGLibBuffReleaseTbl::CGLibBuffReleaseTbl() : m_num(0), m_pTbl(nullptr), m_free(), m_stock() {}
+CGLibBuffReleaseTbl::CGLibBuffReleaseTbl() {
+    m_num = 0;
+    m_stock[0] = List();
+    m_stock[1] = List();
+    m_pTbl = nullptr;
+    m_free = List();
+}
 
 CGLibBuffReleaseTbl::~CGLibBuffReleaseTbl() { release(); }
 
@@ -869,19 +878,22 @@ void CGLibBuffReleaseTbl::release() {
         m_pTbl = nullptr;
     }
     m_num = 0;
-    m_stock[1] = List();
-    m_stock[0] = List();
     m_free = List();
+    m_stock[0] = List();
+    m_stock[1] = List();
 }
 
 CGLibReleaseObj* CGLibBuffReleaseTbl::createObj() {
+    m_lock.lock(0.0f);
     CGLibReleaseObj* pObj = m_free.pop();
-    m_stock[CGLibManager::s_nStkNowIdx].push(pObj);
+    // the original indexes with the stack index zero-extended (umaddl)
+    m_stock[static_cast<unsigned int>(CGLibManager::s_nDblNowIdx)].push(pObj);
+    m_lock.unlock();
     return pObj;
 }
 
 void CGLibBuffReleaseTbl::update() {
-    List& list = m_stock[CGLibManager::s_nDblNowIdx];
+    List& list = m_stock[(CGLibManager::s_nDblNowIdx + 1) & 1];
     CGLibReleaseObj* pObj = list.m_pHead;
     if (pObj != nullptr) {
         do {
@@ -890,7 +902,7 @@ void CGLibBuffReleaseTbl::update() {
             m_free.push(pObj);
             pObj = pNext;
         } while (pObj != nullptr);
-        m_stock[CGLibManager::s_nDblNowIdx] = List();
+        list = List();
     }
 }
 
@@ -924,8 +936,7 @@ void CGLibVtlMemPool::release() {
 
 void CGLibReleaseObj_plf::release_mempool(wrkRelease& work) {
     if (work.m_mempool) {
-        nvnMemoryPoolFinalize(static_cast<NVNmemoryPool*>(work.m_res.m_obj.m_pObj));
-        context::CGLibSystemContext::sys()->m_memPoolTbl.freeBuffer(work.m_res.m_obj.m_pObj);
+        context::CGLibSystemContext::sys()->fn_71008EADD0(static_cast<NVNmemoryPool*>(work.m_res.m_obj.m_pObj));
     }
     if (work.m_res.m_obj.m_pBuff != nullptr) {
         mtl::MemManager::deallocate(work.m_res.m_obj.m_pBuff, 0, false);
@@ -935,8 +946,7 @@ void CGLibReleaseObj_plf::release_mempool(wrkRelease& work) {
 
 void CGLibReleaseObj_plf::release_textrue(wrkRelease& work) {
     if (work.m_texture) {
-        nvnTextureFinalize(static_cast<NVNtexture*>(work.m_res.m_obj.m_pObj));
-        context::CGLibSystemContext::sys()->m_textureAlloc.freeBuffer(work.m_res.m_obj.m_pObj);
+        context::CGLibSystemContext::sys()->fn_71008EAF50(static_cast<NVNtexture*>(work.m_res.m_obj.m_pObj));
     }
     if (work.m_res.m_obj.m_pBuff != nullptr) {
         mtl::MemManager::deallocate(work.m_res.m_obj.m_pBuff, 0, false);

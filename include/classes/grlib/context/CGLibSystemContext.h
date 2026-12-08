@@ -37,6 +37,9 @@ public:
     bool cleanup();
     void begin();
     void end();
+    // SW2 (0x71008EA540, CGLibManager::tail's callee): reads fn_7100B897F0 and fn_7100B89820 (two ml::DevPerf
+    // interface values) and, when either differs from m_perfMode/m_perfState, keeps them and resets state tables
+    void fn_71008EA540();
 
     // the etc uniform buffers' sizes (CGLibManager::deviceInit hands them to CGLibMemHandle::setup)
     static const unsigned int ETCBUFFER_128_SIZE;
@@ -77,6 +80,9 @@ public:
     // (nvnMemoryPoolFinalize) and gives it back to m_memPoolTbl; CGLibMemPool::release calls it where SW1 did those
     // two steps itself. Inferred name: finalizeMemPool.
     void fn_71008EADD0(NVNmemoryPool* pool);
+    // SW2 (0x71008EAF50): nvnTextureFinalize(texture), then m_textureAlloc.freeBuffer(texture) (release_textrue's
+    // first step; SW1 inlined it there)
+    void fn_71008EAF50(NVNtexture* texture);
     // releases the pool (and frees the buffer, when one is passed) once the GPU is done with it
     void releaseDelayMempool(NVNmemoryPool* pool, void* buffer);
     // finalizes and frees the texture, frees the memory and the descriptor ids once the GPU is done with them
@@ -148,7 +154,10 @@ public:
     // the name is not the original's)
     unsigned int m_glbUniformSize;
     unsigned int m_glbUniformRest;  // 0x2574: the bytes left
-    unsigned char pad_2578[0x8];
+    // SW2 0x5D88/0x5D8C: the two ml::DevPerf values fn_71008EA540 last saw (fn_7100B897F0's, default 2, and
+    // fn_7100B89820's, default 0); CGLibManager::fn_71008D9CD0/fn_71008D9CE0 return them (the names are not the original's)
+    int m_perfMode;
+    int m_perfState;
     // SW2: 0x10 more bytes, m_pPixelResArea is at 0x5DA0 (setPixelResidentArea 0x71008EB4B0)
     unsigned char pad_5D90[0x10];
     void* m_pPixelResArea;  // 0x2580: CGLibState::setPixelResidentArea's

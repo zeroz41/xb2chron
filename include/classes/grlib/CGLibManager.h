@@ -27,6 +27,13 @@ public:
     void swap();
     void tail();
     unsigned long getGpuTimeStamp() const;
+    // SW2: return s_bCalcViewFlag / s_bHdr (DrCalcViewWork's fn_71007DE660 and fn_71007DECF0 call the first;
+    // CGLibDisplay::resize and DrPixlPostObj3dLut::render_applyLUT the second)
+    static bool fn_71008D9CA0();
+    static bool fn_71008D9CB0();
+    // SW2: return the system context's m_perfMode / m_perfState (DrMan::DrMan and fn_71007CEAE0 call both)
+    int fn_71008D9CD0();
+    int fn_71008D9CE0();
 
     context::CGLibSystemContext* m_pSystemContext;  // 0x5028: deviceInit creates it
 
@@ -38,6 +45,14 @@ public:
     static int s_nTriNowIdx;
     // set once the device is released (the destructor and deviceRelease set it, the constructor clears it)
     static bool s_nReleaseOk;
+    // SW2: begin copies s_bPendingFlag (lbl_7100E8F2CE, true as built) to s_bFrameFlag (lbl_7100E8F2CD, true as
+    // built) before it updates the display (the names are not the original's)
+    static bool s_bFrameFlag;
+    static bool s_bPendingFlag;
+    // SW2 .bss bools (lbl_71011C4F48, lbl_71011C4F49) read only through fn_71008D9CA0 / fn_71008D9CB0. s_bHdr: CGLibDisplay::resize
+    // picks its colour format by it, render_applyLUT the "HDR" shader declaration (the names are not the original's)
+    static bool s_bCalcViewFlag;
+    static bool s_bHdr;
 };
 }  // namespace grlib
 

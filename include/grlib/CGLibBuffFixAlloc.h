@@ -66,7 +66,7 @@ public:
     void release();
     void createOcclusion(unsigned int num);
 };
-// the texture slots (0xC0 bytes each); the platform part keeps the slots' top (1.0.0: createPlf stores it, at 0)
+// the texture slots (SW2: 0x80 bytes each, createTexture; SW1 0xC0); the platform part keeps the slots' top (1.0.0: createPlf stores it, at 0)
 class CGLibBuffTexture_plf {
 public:
     CGLibBuffTexture_plf() : m_pTop(nullptr) {}

@@ -50,6 +50,10 @@ int CGLibManager::s_nDblNowIdx;
 int CGLibManager::s_nStkNowIdx = 1;
 int CGLibManager::s_nTriNowIdx;
 bool CGLibManager::s_nReleaseOk = true;
+bool CGLibManager::s_bFrameFlag = true;
+bool CGLibManager::s_bPendingFlag = true;
+bool CGLibManager::s_bCalcViewFlag;
+bool CGLibManager::s_bHdr;
 
 CGLibManager::CGLibManager() : m_pSystemContext(nullptr) {
     s_nReleaseOk = false;
@@ -77,17 +81,18 @@ bool CGLibManager::deviceInit() {
     CGLibMemHandle::ArgMemInfo info;
     info.m_memSize = 0x200000;
     info.m_fetSize = 0x40000;
+    info.m_shdSize = 0x300000;
     info.m_cntSize = 0x80000;
     info.m_etc128Size = context::CGLibSystemContext::ETCBUFFER_128_SIZE;
     info.m_etc256Size = context::CGLibSystemContext::ETCBUFFER_256_SIZE;
     info.m_etc512Size = context::CGLibSystemContext::ETCBUFFER_512_SIZE;
     info.m_etc768Size = context::CGLibSystemContext::ETCBUFFER_768_SIZE;
     info.m_etc1024Size = context::CGLibSystemContext::ETCBUFFER_1024_SIZE;
-    info.m_topSize = 0x2800000;
-    info.m_pxlSize = 0x16A00000;
-    info.m_shdSize = 0x200000;
-    info.m_vtxSize = 0x2A00000;
-    info.m_uniSize = 0x1C00000;
+    info.m_vtxSize = 0x7200000;
+    info.m_uniSize = 0xA00000;
+    info.m_topSize = 0x8000000;
+    info.m_pxlSize = 0x40000000;
+    info.m_reserved20 = 0x200000;
     CGLibMemHandle::setup(info);
     bool result = init();
     if (!m_pSystemContext) {
@@ -113,12 +118,14 @@ bool CGLibManager::deviceRelease() {
 }
 
 void CGLibManager::begin() {
+    s_bFrameFlag = s_bPendingFlag;
     m_pSystemContext->m_display.updateSignaled();
     context::CGLibSystemContext* context = m_pSystemContext;
     if (context->m_display.m_needWait) {
         int dbl = s_nDblNowIdx;
+        int stk = dbl != 0;
         s_nDblNowIdx = dbl == 0;
-        s_nStkNowIdx = dbl != 0;
+        s_nStkNowIdx = stk;
         s_nTriNowIdx = s_nTriNowIdx > 1 ? 0 : s_nTriNowIdx + 1;
     }
     context->begin();
@@ -136,7 +143,25 @@ void CGLibManager::swap() {
     swapChain();
 }
 
-void CGLibManager::tail() {}
+void CGLibManager::tail() {
+    m_pSystemContext->fn_71008EA540();
+}
+
+bool CGLibManager::fn_71008D9CA0() {
+    return s_bCalcViewFlag;
+}
+
+bool CGLibManager::fn_71008D9CB0() {
+    return s_bHdr;
+}
+
+int CGLibManager::fn_71008D9CD0() {
+    return m_pSystemContext->m_perfMode;
+}
+
+int CGLibManager::fn_71008D9CE0() {
+    return m_pSystemContext->m_perfState;
+}
 
 unsigned long CGLibManager::getGpuTimeStamp() const {
     return m_pSystemContext->m_gpuTimeStamp.m_time;
