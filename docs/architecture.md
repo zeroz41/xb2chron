@@ -133,7 +133,8 @@ effect when the first stage sees them.
 Where the fork is measured to differ from the official releases, zkit changes them the same way on every host. The
 downloads are checked by SHA-256, and the changed copies are kept beside them. `xc2.project.json` names each change:
 
-- the optimiser never evaluates a static constructor at compile time (`no-ctor-evaluation`);
+- the optimiser evaluates a file's static constructors at compile time, but gives up on all of them when they
+  initialise a `const` object (`ctor-evaluation-stops-at-invariant-start`);
 - the code generator doesn't split a large constant offset into an `add` and the load's own offset
   (`no-large-offset-merge`), doesn't hoist a constant's `fmov` out of the loop that uses it (`licm-cheap-copies`),
   and folds a pointer's increment into a load (`ldr x0, [x20], #8`) only when both are in one block
