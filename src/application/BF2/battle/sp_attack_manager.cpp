@@ -52,22 +52,24 @@ inline void SpAttackManager::PROC_DATA::Reset() {
 }
 SpAttackManager::~SpAttackManager() {}
 
+inline void SpAttackManager::fn_71000ADF00() {
+    for (int i = 0; i < 5; i++) {
+        m_procs[i].Reset();
+    }
+    m_procCount = 0;
+}
+
 void SpAttackManager::Create() {
 #line 152
     SpAttackManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SpAttackManager;
-    manager->NotifyMapChange();
+    manager->fn_71000ADF00();
 }
 
 void SpAttackManager::Destroy() {
     delete get();
 }
 
-void SpAttackManager::NotifyMapChange() {
-    for (int i = 0; i < 5; i++) {
-        m_procs[i].Reset();
-    }
-    m_procCount = 0;
-}
+void SpAttackManager::NotifyMapChange() { fn_71000ADF00(); }
 
 void SpAttackManager::DeleteCamera(bool interpolate) {
     if (m_camera) {

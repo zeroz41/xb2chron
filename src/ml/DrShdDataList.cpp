@@ -192,6 +192,10 @@ void DrShdDataList::renderPoint(int count, int instances) {
 
 DrResFetch* DrShdDataList::getFetchShader(int i) { return &m_fetchShader[i]; }
 
+DrShdDataObj::DrShdDataObj() : m_pFetch() {}
+
+DrShdDataObj::~DrShdDataObj() {}
+
 void DrShdDataObj::setupShader(unsigned int fetch) { grlib::CGLibCtlShader::setShader(*this, *m_pFetch[fetch]); }
 
 void DrShdDataObj::setupShader(DrResFetch* fetch) { grlib::CGLibCtlShader::setShader(*this, *fetch); }

@@ -758,6 +758,8 @@ void CGLibDisplay::swapChain(NVNqueue* queue) {
 
 CGLibPipeline::CGLibPipeline() {}
 
+CGLibPipeline::~CGLibPipeline() {}
+
 CGLibDisplay::~CGLibDisplay() {
     release();
 }

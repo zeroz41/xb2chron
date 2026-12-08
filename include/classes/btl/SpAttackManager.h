@@ -81,6 +81,10 @@ public:
     virtual ~SpAttackManager();  // slot 0
     static void Create();
     static void Destroy();
+    // resets the procs; Create and NotifyMapChange call it. Switch 2 builds it out of line (0x71000ADF00, after
+    // Create, its first user; NotifyMapChange at 0x71000AE100 is a branch to it); 3.0.1 has no copy of it, its
+    // Create and NotifyMapChange inline it. The name is a placeholder
+    void fn_71000ADF00();
     void NotifyMapChange();
     void DeleteCamera(bool interpolate);
     // 3.0.1 leaves it unnamed (fn_71000A76B0); 1.0.0's BattleManager::update calls this name (0x7100086900, a bare

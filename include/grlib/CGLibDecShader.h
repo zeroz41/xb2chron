@@ -41,7 +41,8 @@ struct CGLibDecShaderDecl {
     unsigned int m_nameOfs;   // 0x8, from the data's start
 };
 
-// a shader with declarations (0x68 bytes): its programs by the declarations' current values
+// a shader with declarations (0x70 bytes in SW2: DrShdDataObj::setupShader reads its own field at 0x70): its
+// programs by the declarations' current values
 
 class CGLibDecShader {
 public:

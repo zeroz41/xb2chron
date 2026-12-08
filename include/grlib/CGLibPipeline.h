@@ -14,6 +14,9 @@ public:
     // SW2: CGLibSystemContext's constructor calls an empty function on the pipeline (0x71008ED970, a lone ret named
     // CGLibDisplay::fasteTargetClear by the analysis): an out-of-line constructor with nothing to do
     CGLibPipeline();
+    // SW2: CGLibSystemContext's destructor calls an empty function on the pipeline (0x71008ED980, a lone ret right
+    // after the constructor): an out-of-line destructor with nothing to do
+    ~CGLibPipeline();
     void setDefaults();
     // binds the vertex streams the setters changed since the last draw
     void updateVertex();
