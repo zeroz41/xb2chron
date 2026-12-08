@@ -624,12 +624,9 @@ application/BF2/framework/AnimSinglePoseSamper.cpp:
 	.data        start:0x00E1DA38 end:0x00E1DB00
 
 application/BF2/framework/AnimResAsmResolver.cpp:
-	.text        start:0x00159520 end:0x0015A088
-	.rodata      start:0x00C18ADB end:0x00C18AE3
-	.data        start:0x00E1DB00 end:0x00E1DB38
-
-unit_710015A090.cpp:
-	.text        start:0x0015A090 end:0x0015A0A8
+	.text       start:0x00159520 end:0x0015A0A8
+	.rodata     start:0x00C18ADB end:0x00C18AE3
+	.data       start:0x00E1DB00 end:0x00E1DB38
 
 application/BF2/framework/AssetData.cpp:
 	.text        start:0x0015A0B0 end:0x0015A960
@@ -9954,11 +9951,8 @@ libs/skdlib/src/skdlib/composite/skd_solver.cpp:
 	.text        start:0x0093F9C0 end:0x009400F4
 	.data        start:0x00E53848 end:0x00E53878
 
-unit_7100940100.cpp:
-	.text        start:0x00940100 end:0x00940674
-
 libs/skdlib/src/skdlib/composite/skd_calc_util.cpp:
-	.text        start:0x00940680 end:0x009419D0
+	.text       start:0x00940100 end:0x009419D0
 
 libs/wndlib/src/wndlib/broadphaze/wnd_broad_phaze_octree.cpp:
 	.text        start:0x009419E0 end:0x009444E8
