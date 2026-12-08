@@ -60,14 +60,12 @@ unsigned int hashStrCrc(const char* str) {
     if (str == nullptr || *str == '\0') {
         return 0;
     }
-    unsigned int value = 0;
     unsigned int crc = 0;
     int length = 0;
     for (const char* p = str; *p != '\0' && length < 255; p++, length++) {
-        value = s_crcTable[(value ^ *p) & 0xFF] ^ crc;
-        crc = value >> 8;
+        crc = s_crcTable[(crc & 0xFF) ^ *p] ^ (crc >> 8);
     }
-    return s_crcTable[length] ^ crc;
+    return s_crcTable[length] ^ (crc >> 8);
 }
 
 IntrusiveListBase::IntrusiveListBase() : m_size(0) {}

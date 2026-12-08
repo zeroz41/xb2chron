@@ -110,21 +110,25 @@ typedef struct VMPlugin {
     VMPluginFunc* pPlugin;  // vmPluginRegist's table
 } VMPlugin;
 
+// the script threads the VM runs at once: 64 on Switch 2 (Switch 1: 32). vmThreadIsFinish/vmThreadIsAlive walk 64
+// threads of 0x88 from 0x410; the plugin table sits at 0x1A610 (the name is not the original's)
+#define VM_THREAD_MAX 64
+
 typedef struct VMWork {
     VMLink link[32];            // 0x0000
     VMThread* pCurThread;       // 0x0200
     s32 threadId;               // 0x0208
-    VMThread* execList[32];     // 0x0210
-    VMThread thread[32];        // 0x0310
-    VMData stack[32][0x80];     // 0x1410
-    VMPlugin plugin[48];        // 0xD410
-    VMOC* oc[48];               // 0xD710
-    VMOC* pBuiltinOC;           // 0xD890
+    VMThread* execList[VM_THREAD_MAX];  // 0x0210
+    VMThread thread[VM_THREAD_MAX];     // 0x0410
+    VMData stack[VM_THREAD_MAX][0x80];  // 0x2610
+    VMPlugin plugin[48];                // 0x1A610
+    VMOC* oc[48];                       // 0x1A910
+    VMOC* pBuiltinOC;                   // 0x1AA90
 } VMWork;
 
 extern "C" {
 
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_71015DA308)
+// Proposed name, not the original's: the symbols leave it unnamed (lbl_71018DD978, 0x1AA98 bytes)
 static VMWork s_vmWork;
 
 #line 1 "D:/Monolithsoft/BF2/prog/libs/monolib_mm/source/vm/yvm2.c"
@@ -412,7 +416,7 @@ s32 vmUnlink(void* pSb) {
         return 0;
     }
     idx = vmLinkIdxGet(pSb);
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < VM_THREAD_MAX; i++) {
         if (s_vmWork.thread[i].linkNo == idx) {
             s_vmWork.thread[i].pSb = NULL;
         }
@@ -430,14 +434,14 @@ static sSbFunc* vmFunctionPoolGet(sSbHeader* pSb, s32 no) {
 
 VMThread* vmThreadCreate(sSbHeader* pSb, s32 no, s32 reserved) {
     s32 i;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < VM_THREAD_MAX; i++) {
         VMThread* pNew = &s_vmWork.thread[i];
         if (pNew->pSb == NULL) {
             s32 j;
             s32 idx;
             s32* pOfs;
             u32* pDataOfs;
-            for (j = 0; j < 32; j++) {
+            for (j = 0; j < VM_THREAD_MAX; j++) {
                 if (s_vmWork.execList[j] == NULL) {
                     s_vmWork.execList[j] = pNew;
                     break;
@@ -553,10 +557,13 @@ void vmWkIdxSet(VMThread* pThread, s16 idx) {
 
 // Raises a script exception of that kind on the thread at its current instruction, reporting the values the caller
 // left in reg.exc (the name is inferred).
+// Switch 2 (an NDEBUG build) does none of it: its exception throws only record the kind and the instruction
 static void vmExceptionJump(VMThread* pThread) {
+#ifndef NDEBUG
     vmDataGet(pThread, pThread->reg.excPc + 1, s_vmOpcode[pThread->pCode[pThread->reg.excPc]].size);
     pThread->reg.pc = pThread->reg.excPc;
     vmArgAssert(0);
+#endif
 }
 
 static void vmExceptionThrow(VMThread* pThread, s32 code) {
@@ -629,7 +636,7 @@ void vmOCExceptionThrow(VMThread* pThread) {
 
 s32 vmThreadIsFinish(void* pSb) {
     s32 i;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < VM_THREAD_MAX; i++) {
         if (s_vmWork.thread[i].pSb == pSb) {
             return 0;
         }
@@ -651,7 +658,7 @@ s32 vmThreadGetOC(VMThread* pThread, s32 func, s32* pId, s32 reserved) {
 
 static VMThread* vmThreadSearch(s32 id) {
     s32 i;
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < VM_THREAD_MAX; i++) {
         if (s_vmWork.thread[i].pSb != NULL && s_vmWork.thread[i].id == id) {
             return &s_vmWork.thread[i];
         }

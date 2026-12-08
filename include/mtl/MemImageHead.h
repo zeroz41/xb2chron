@@ -12,8 +12,9 @@ struct MEMIMAGE_HEAD {
         unsigned long m_size;
     };
 
-    unsigned long pad_0;  // DlAllocator::getMemImage zeroes it when it has no mspace
-    unsigned long pad_8;  // likewise
+    unsigned long m_reserved0;  // write-only: DlAllocator::getMemImage zeroes it when it has no mspace (the name is
+                                // not the original's)
+    unsigned long m_reserved8;  // likewise (the name is not the original's)
     unsigned long m_num;  // +0x10
     Image m_images[1];  // +0x18: m_num of them (written past the declared extent)
 };

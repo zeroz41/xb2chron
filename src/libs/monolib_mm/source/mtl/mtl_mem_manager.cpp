@@ -6698,9 +6698,9 @@ void DlAllocator::getMemImage(MEMIMAGE_HEAD* head) const {
                 for (msegmentptr s = &ms->seg; s != 0; s = s->next) {
                     mchunkptr q = align_as_chunk(s->base);
                     while (segment_holds(s, q) && q != ms->top && q->head != FENCEPOST_HEAD) {
+                        size_t sz = chunksize(q);
                         // the first chunk holds the mstate itself
-                        if (nchunks > 0 && is_inuse(q)) {
-                            size_t sz = chunksize(q);
+                        if (is_inuse(q) && nchunks > 0) {
                             void* mem = chunk2mem(q);
                             unsigned long offset = mspace_usable_size(mem) - sizeof(Footer);
                             Footer* footer = reinterpret_cast<Footer*>(static_cast<char*>(mem) + offset);
@@ -6719,9 +6719,9 @@ void DlAllocator::getMemImage(MEMIMAGE_HEAD* head) const {
             }
         }
     } else {
-        head->pad_8 = 0;
+        head->m_reserved8 = 0;
         head->m_num = 0;
-        head->pad_0 = 0;
+        head->m_reserved0 = 0;
     }
 }
 
@@ -6775,7 +6775,7 @@ unsigned long DlAllocator::getAllocSize(const void* p) const {
                 size_t sz = chunksize(q);
                 if (is_inuse(q) && nchunks > 0 && mem == p) {
                     unsigned long offset = mspace_usable_size(mem) - sizeof(Footer);
-                    const Footer* footer = reinterpret_cast<const Footer*>(static_cast<const char*>(p) + offset);
+                    const Footer* footer = reinterpret_cast<const Footer*>(static_cast<const char*>(mem) + offset);
                     if (offset == footer->m_offset) {
                         return sz;
                     }
@@ -6798,22 +6798,19 @@ int DlAllocator::getMemInfo1(MemoryInfo1* info, unsigned int num) const {
             for (msegmentptr s = &ms->seg; s != 0; s = s->next) {
                 mchunkptr q = align_as_chunk(s->base);
                 while (segment_holds(s, q) && q != ms->top && q->head != FENCEPOST_HEAD) {
-                    if (is_inuse(q)) {
+                    // the first chunk holds the mstate itself
+                    if (is_inuse(q) && count < num && nchunks > 0) {
                         void* mem = chunk2mem(q);
-                        // the first chunk holds the mstate itself
-                        if (nchunks > 0) {
-                            unsigned long offset = mspace_usable_size(mem) - sizeof(Footer);
-                            Footer* footer = reinterpret_cast<Footer*>(static_cast<char*>(mem) + offset);
-                            if (count < num) {
-                                MemoryInfo1& out = info[count];
-                                out.m_addr = mem;
-                                out.m_size = footer->m_offset;
-                                out.m_file = footer->m_info != nullptr ? footer->m_info->m_file : "noname";
-                                out.m_line = footer->m_info != nullptr ? footer->m_info->m_line : 0;
-                                out.m_reserved[0] = '\0';
-                                ++count;
-                            }
-                        }
+                        unsigned long offset = mspace_usable_size(mem) - sizeof(Footer);
+                        Footer* footer = reinterpret_cast<Footer*>(static_cast<char*>(mem) + offset);
+                        // Switch 2 reads no call-stack record here: every block is "noname", line 0
+                        MemoryInfo1& out = info[count];
+                        out.m_addr = mem;
+                        out.m_size = footer->m_offset;
+                        out.m_file = "noname";
+                        out.m_line = 0;
+                        out.m_reserved[0] = '\0';
+                        ++count;
                     }
                     q = next_chunk(q);
                     ++nchunks;
