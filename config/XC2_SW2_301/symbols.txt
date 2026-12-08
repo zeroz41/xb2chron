@@ -37728,7 +37728,7 @@ _ZN5ptlib7emitter14EmitterManager18emitter_update_subERNS_8CamParamERN2mm3mtl11F
 _ZN5ptlib7emitter14EmitterManager17emitter_free_coreEPNS0_10EmitterObjE = .text:0x008B76E0; // type:function size:0x218 scope:global
 _ZN5ptlib7emitter14EmitterManager15emitter_alloc01EPNS_8FxHeaderEPNS0_12EmitterGroupEjPNS0_11ParticleObjEibPNS0_12EmitterParamEfi = .text:0x008B7900; // type:function size:0x12E8 scope:global
 fn_71008B8BF0 = .text:0x008B8BF0; // type:function size:0x150 scope:global
-fn_71008B8D40 = .text:0x008B8D40; // type:function size:0x90 scope:global
+_ZN5ptlib7emitter14EmitterManager16emitter_set_linkEPNS_8FxHeaderE = .text:0x008B8D40; // type:function size:0x90 scope:global
 _ZN5ptlib7emitter14EmitterManager26emitter_set_param_pos_onlyEjPNS0_12EmitterParamE = .text:0x008B8DE0; // type:function size:0xC4 scope:global
 _ZN5ptlib7emitter14EmitterManager27emitter_set_param_pos_only2EjPNS0_12EmitterParamE = .text:0x008B8EC0; // type:function size:0x94 scope:global
 _ZN5ptlib7emitter14EmitterManager17emitter_set_paramEjPNS0_12EmitterParamE = .text:0x008B8F60; // type:function size:0xEC scope:global
@@ -38559,7 +38559,7 @@ _ZN5grlib13CGLibVtxIndex18createMemIndexBuffEPNS_15CGLibVtlMemPoolEjj16GrlPrimit
 _ZN5grlib13CGLibVtxIndex19createCopyIndexBuffEPKvj16GrlPrimitiveType14GrlIndexFormat = .text:0x008EF4E0; // type:function size:0xA4 scope:global
 _ZN5grlib13CGLibVtxIndex14resetIndexBuffEPNS_15CGLibVtlMemPoolEj = .text:0x008EF590; // type:function size:0x4C scope:global
 _ZN5grlib13CGLibVtxIndex9drawIndexEv = .text:0x008EF5E0; // type:function size:0x58 scope:global
-_ZN5grlib13CGLibVtxIndex9drawIndexEjj = .text:0x008EF640; // type:function size:0x80 scope:global
+_ZN5grlib13CGLibVtxIndex9drawIndexEjj16GrlPrimitiveType = .text:0x008EF640; // type:function size:0x80 scope:global
 _ZN5grlib13CGLibVtxIndex12drawInsIndexEi = .text:0x008EF6C0; // type:function size:0x70 scope:global
 fn_71008EF730 = .text:0x008EF730; // type:function size:0x90 scope:global
 _ZN5grlib13CGLibVtxIndex4lockEPPvPj = .text:0x008EF7C0; // type:function size:0x2C scope:global

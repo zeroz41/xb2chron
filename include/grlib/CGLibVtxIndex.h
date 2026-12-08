@@ -23,8 +23,9 @@ public:
     // the buffer moves to offset of the pool
     void resetIndexBuff(CGLibVtlMemPool* pool, unsigned int offset);
     void drawIndex();
-    // count indices from offset bytes into the buffer
-    void drawIndex(unsigned int count, unsigned int offset);
+    // count indices from offset bytes into the buffer, drawn as type; 13 draws the buffer's own primitive type (SW2
+    // adds the argument: 0x71008EF640 compares it with 13, its callers pass 13 in w3)
+    void drawIndex(unsigned int count, unsigned int offset, GrlPrimitiveType type = static_cast<GrlPrimitiveType>(13));
     void drawInsIndex(int instances);
     void drawInsIndex(int instances, unsigned int count, unsigned int offset);
     // the buffer's memory and size, to write the indices (unlock flushes them)

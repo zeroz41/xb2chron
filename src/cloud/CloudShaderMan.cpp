@@ -715,15 +715,14 @@ void CloudMdlParts::createUniform(const mm::Vec3& dir) {
 
 void CloudMdlParts::bindVertex() {
     CloudMdlDataObj* data = m_pData;
-    const CloudMdlDataObj::MeshInfo* mesh = data->m_pMesh + (data->m_pObjData + m_index)->m_meshIdx;
-    grlib::CGLibCtlVertex::setVertex((data->m_pVtxBuf + mesh->m_vtxIdx)->m_vertex);
+    const CloudMdlDataObj::MeshInfo& mesh = data->m_pMesh[data->getObjData(m_index).m_meshIdx];
+    grlib::CGLibCtlVertex::setVertex(data->m_pVtxBuf[mesh.m_vtxIdx].m_vertex);
 }
 
 void CloudMdlParts::render() {
     CloudMdlDataObj* data = m_pData;
-    const CloudMdlDataObj::MeshInfo* mesh = data->m_pMesh + (data->m_pObjData + m_index)->m_meshIdx;
-    grlib::CGLibVtxIndex& index = (data->m_pVtxBuf + mesh->m_vtxIdx)->m_index;
-    index.drawIndex(mesh->m_count, mesh->m_start * 2);
+    const CloudMdlDataObj::MeshInfo& mesh = data->m_pMesh[data->getObjData(m_index).m_meshIdx];
+    data->m_pVtxBuf[mesh.m_vtxIdx].m_index.drawIndex(mesh.m_count, mesh.m_start * 2);
 }
 
 int CloudMdlParts::isDisp() const {

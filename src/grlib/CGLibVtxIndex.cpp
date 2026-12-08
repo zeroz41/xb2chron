@@ -206,11 +206,11 @@ void CGLibVtxIndex::drawIndex() {
                                  m_gpuAddress);
 }
 
-void CGLibVtxIndex::drawIndex(unsigned int count, unsigned int offset) {
+void CGLibVtxIndex::drawIndex(unsigned int count, unsigned int offset, GrlPrimitiveType type) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     ctx->m_pipeline.updateVertex();
-    nvnCommandBufferDrawElements(ctx->m_pipeline.m_pCmdBuf, (NVNdrawPrimitive)m_type, (NVNindexType)m_format, count,
-                                 m_gpuAddress + offset);
+    nvnCommandBufferDrawElements(ctx->m_pipeline.m_pCmdBuf, (NVNdrawPrimitive)(type == 13 ? m_type : type),
+                                 (NVNindexType)m_format, count, m_gpuAddress + offset);
 }
 
 void CGLibVtxIndex::drawInsIndex(int instances) {

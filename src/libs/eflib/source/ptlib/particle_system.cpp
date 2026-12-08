@@ -314,17 +314,13 @@ void ParticleManager::set_pause(bool pause) {
 }
 
 int ParticleManager::convert_key_by_material_index(int index, FxHeader* pHeader) const {
-    if (index > 0xfffffff) {
-        return index;
+    if (index <= 0xfffffff) {
+        const FxMaterialTable* pTable = pHeader->getMaterialTable();
+        if (pTable != nullptr && index < static_cast<int>(pTable->m_count)) {
+            return pTable->getEntry(index)->m_key;
+        }
     }
-    const FxMaterialTable* pTable = pHeader->getMaterialTable();
-    if (pTable == nullptr) {
-        return index;
-    }
-    if (index >= static_cast<int>(pTable->m_count)) {
-        return index;
-    }
-    return pTable->getEntry(index)->m_key;
+    return index;
 }
 
 unsigned char* ParticleManager::parse_efs(const char*, void* pData, unsigned int) {
