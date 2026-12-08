@@ -97,13 +97,13 @@ void StateMachine::update(float dt) {
         float t = m_elapsed / m_interpolate->m_time;
         if (t >= 1.0f) {
             m_pPrevState->dettach(m_pBlender);
-            m_pPrevState = nullptr;
+            fn_71007A53E0(m_pPrevState);
             m_pState->setWeight(1.0f);
             m_interpolate = nullptr;
             m_elapsed = 0.0f;
         } else {
             if (m_interpolate->m_curve == 1) {
-                t = t * (t * ((1.0f - t) * 3.0f)) + t * (t * t);
+                t = t * ((1.0f - t) * 3.0f) * t + t * (t * t);
             }
             m_pState->setWeight(t);
             m_pPrevState->setWeight(1.0f - t);
@@ -121,6 +121,18 @@ void StateMachine::update(float dt) {
         }
         for (unsigned int i = 0; i < count; i++) {
             m_additives.erase(ended[i]);
+        }
+    }
+}
+
+void StateMachine::fn_71007A53E0(mm::mtl::IntrusivePtr<AsmState>& state) {
+    if (AsmState* p = state.get()) {
+        StateMap::iterator n = m_states.find(p->m_pRes->m_pInfo->m_name);
+        if (n != m_states.end() && n->second == state) {
+            state = nullptr;
+        } else {
+            m_stateList.push_back(state);
+            state = nullptr;
         }
     }
 }

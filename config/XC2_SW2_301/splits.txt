@@ -1260,12 +1260,12 @@ application/BF2/gf/camera/script/gf_camera_script.cpp:
 	.data        start:0x00E22800 end:0x00E22898
 
 application/BF2/gf/data/gf_bdat_bgm.cpp:
-	.text        start:0x001C9B80 end:0x001CBBD8
+	.text        start:0x001C9B80 end:0x001CACF4
 	.data        start:0x00E22898 end:0x00E22948
-	.bss         start:0x00F282F8 end:0x00F28518
+	.bss         start:0x00F282F8 end:0x00F28358
 
 application/BF2/gf/data/gf_bdat_blade.cpp:
-	.text        start:0x001CBBE0 end:0x001D4AF4
+	.text        start:0x001CAD00 end:0x001D4AF4
 	.rodata      start:0x00C001EF end:0x00C00234
 	.rodata      start:0x00C01901 end:0x00C01913
 	.rodata      start:0x00C02F16 end:0x00C02F31
@@ -1299,7 +1299,7 @@ application/BF2/gf/data/gf_bdat_blade.cpp:
 	.rodata      start:0x00C2AF65 end:0x00C2AFA6
 	.rodata      start:0x00C2C6D1 end:0x00C2C70B
 	.data        start:0x00E22948 end:0x00E22C00
-	.bss         start:0x00F28518 end:0x00F28898
+	.bss         start:0x00F28358 end:0x00F28898
 
 application/BF2/gf/data/gf_bdat_btl.cpp:
 	.text        start:0x001D4B00 end:0x001E7CF4

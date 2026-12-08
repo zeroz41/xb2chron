@@ -267,8 +267,9 @@ void MicroThread::tail() {
     for (MTHREAD** it = m_newThreads.begin(); it != m_newThreads.end(); ++it) {
         MTHREAD* thread = *it;
         unsigned long handle = reinterpret_cast<unsigned long>(thread->m_id);
+        unsigned char slot = handle >> 16;
         GROUP* group = m_groups[handle >> 28 & 0xF];
-        group->m_threads[handle >> 16 & 0xFF] = thread;
+        group->m_threads[slot] = thread;
         group->m_list.push_back(thread);
     }
     m_newThreads.clear();

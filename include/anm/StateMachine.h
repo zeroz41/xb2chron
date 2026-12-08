@@ -28,6 +28,9 @@ public:
     AsmState* createState(const ResStateData& res);
     void cleanup();
     void update(float dt);
+    // Switch 2: drops the state's reference, first keeping it in m_stateList when m_states does not hold it under its
+    // name (update, doTrans and setState call it for the state blended out)
+    void fn_71007A53E0(mm::mtl::IntrusivePtr<AsmState>& state);
     void updateFrame(float dt);
     bool doTrans(const char* state, const TransInfo& trans, const InterpolateInfo& interpolate, float time, float frame);
     void clearState();
