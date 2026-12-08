@@ -10,6 +10,13 @@ enum LAYER_TYPE {};
 // UIObject passes its LayerBase to LayerAccLayoutBinary::setLayoutObj as a LayerObj
 class LayerBase {
 public:
+    // LayerObj's constructor (0x71009133B0) runs it first: the state byte, the kind, then the links
+    LayerBase() {
+        m_state = 0xCC;
+        m_objType = 0;
+        m_prev = nullptr;
+        m_next = nullptr;
+    }
     virtual ~LayerBase() {}  // slot 0
     // its owner's end of it: UIFontManager's destructor calls slot 2 of the font objects LayerAccManager made, as
     // LayerObj's slot 2 (release)
@@ -20,6 +27,9 @@ public:
     // its kind: UIObject::importDisplaySize reads a memory object's size (5) and a font object's (2) through their
     // accessors (the name is not the original's)
     int m_objType;
+    // 0x1C: 0xCC when made, 0x22 once released (every kind: LayerObj, LayerFontStyleObj, LayerFontIconObj and
+    // LayerFontResObj set it the same way; the name is not the original's)
+    unsigned char m_state;
 };
 }  // namespace layer
 

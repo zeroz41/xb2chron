@@ -130,7 +130,7 @@ void LayerObj::baseRelease() {
 void LayerObj::release() {
     onFlag(FLAG_RELEASE);
     m_objType = 0;
-    m_status = 0x22;
+    m_state = 0x22;
 }
 void LayerObj::setInitPos(float x, float y, bool allCopies) {
     m_initParam.m_pos[0] = x;
@@ -145,27 +145,100 @@ void LayerObj::setInitPos(float x, float y, bool allCopies) {
         m_work.m_cpu->m_value.m_param.m_pos[1] = y;
     }
 }
-void LayerObj::setInitPosScl(float x, float y, float width, float height, bool allCopies) {
+inline void LayerObj::setInitPosX(float x, bool update) {
+    m_initParam.m_pos[0] = x;
+    if (update) {
+        m_work.m_cpu->m_value.m_param.m_pos[0] = x;
+        onFlag(FLAG_POS);
+    } else {
+        for (int i = 0; i < 3; i++) {
+            m_work.m_buf[0][i].m_value.m_param.m_pos[0] = x;
+        }
+    }
+}
+// SW2: with update only the current calculation copy takes the values and marks them (as setPos/setScale), without
+// it every copy does
+void LayerObj::setInitPosScl(float x, float y, float width, float height, bool update) {
     if (m_objType == 2) {
-        setInitPos(x, y, allCopies);
+        m_initParam.m_pos[0] = x;
+        m_initParam.m_pos[1] = y;
+        if (update) {
+            m_work.m_cpu->m_value.m_param.m_pos[0] = x;
+            m_work.m_cpu->m_value.m_param.m_pos[1] = y;
+            onFlag(FLAG_POS);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                m_work.m_buf[0][i].m_value.m_param.m_pos[0] = x;
+                m_work.m_buf[0][i].m_value.m_param.m_pos[1] = y;
+            }
+        }
         return;
     }
     if (m_stateFlags & 0x2) {
         if (mm::mtl::PtrSingleton<LayerManager>::sys()->m_coordinate != 0) {
-            setInitPos(x + width, y, allCopies);
+            setInitPosX(x + width, update);
         } else {
-            setInitPos(x + static_cast<unsigned short>(m_renderInfo.m_pixelWidth) * width, y, allCopies);
+            setInitPosX(x + width * static_cast<unsigned short>(m_renderInfo.m_pixelWidth), update);
         }
-        setInitScale(height, height);
-    } else {
-        setInitPos(x, y, allCopies);
-        if (mm::mtl::PtrSingleton<LayerManager>::sys()->m_coordinate != 0) {
-            setInitScale(width / m_renderInfo.m_width, height / m_renderInfo.m_height);
+        m_initParam.m_pos[1] = y;
+        m_initParam.m_scale[0] = height;
+        m_initParam.m_scale[1] = height;
+        if (update) {
+            m_work.m_cpu->m_value.m_param.m_pos[1] = y;
+            m_work.m_cpu->m_value.m_param.m_scale[0] = height;
+            m_work.m_cpu->m_value.m_param.m_scale[1] = height;
+            onFlag(FLAG_POS);
+            onFlag(FLAG_SCALE);
         } else {
-            setInitScale(width, height);
+            for (int i = 0; i < 3; i++) {
+                m_work.m_buf[0][i].m_value.m_param.m_pos[1] = y;
+                m_work.m_buf[0][i].m_value.m_param.m_scale[0] = height;
+                m_work.m_buf[0][i].m_value.m_param.m_scale[1] = height;
+            }
+        }
+    } else {
+        m_initParam.m_pos[0] = x;
+        m_initParam.m_pos[1] = y;
+        if (update) {
+            m_work.m_cpu->m_value.m_param.m_pos[0] = x;
+            m_work.m_cpu->m_value.m_param.m_pos[1] = y;
+            onFlag(FLAG_POS);
+        } else {
+            for (int i = 0; i < 3; i++) {
+                m_work.m_buf[0][i].m_value.m_param.m_pos[0] = x;
+                m_work.m_buf[0][i].m_value.m_param.m_pos[1] = y;
+            }
+        }
+        if (mm::mtl::PtrSingleton<LayerManager>::sys()->m_coordinate != 0) {
+            m_initParam.m_scale[0] = width / m_renderInfo.m_width;
+            m_initParam.m_scale[1] = height / m_renderInfo.m_height;
+            if (update) {
+                m_work.m_cpu->m_value.m_param.m_scale[0] = width / m_renderInfo.m_width;
+                m_work.m_cpu->m_value.m_param.m_scale[1] = height / m_renderInfo.m_height;
+                onFlag(FLAG_SCALE);
+            } else {
+                for (int i = 0; i < 3; i++) {
+                    m_work.m_buf[0][i].m_value.m_param.m_scale[0] = width / m_renderInfo.m_width;
+                    m_work.m_buf[0][i].m_value.m_param.m_scale[1] = height / m_renderInfo.m_height;
+                }
+            }
+        } else {
+            m_initParam.m_scale[0] = width;
+            m_initParam.m_scale[1] = height;
+            if (update) {
+                m_work.m_cpu->m_value.m_param.m_scale[0] = width;
+                m_work.m_cpu->m_value.m_param.m_scale[1] = height;
+                onFlag(FLAG_SCALE);
+            } else {
+                for (int i = 0; i < 3; i++) {
+                    m_work.m_buf[0][i].m_value.m_param.m_scale[0] = width;
+                    m_work.m_buf[0][i].m_value.m_param.m_scale[1] = height;
+                }
+            }
         }
     }
 }
+
 void LayerObj::updateDefSpace(grlib::CGLibDblUniformBlock*& uniform, LAYER_SPACE_TYPE space, const mm::Mat44& mtx) {
     switch (space) {
     case 2:

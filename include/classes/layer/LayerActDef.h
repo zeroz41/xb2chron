@@ -131,9 +131,10 @@ public:
     float m_param;  // setParm
     unsigned short m_iconNum;  // setIconNum / getIconNum
     unsigned char pad_486[0x2];
-    // 0x488 (SW2): setIconNum (0x710090E2F0) stores the count in the LayerManager::s_nStkIdx entry when it differs
-    // from m_iconNum; readers unknown
-    unsigned int pad_488[3];
+    // 0x488 (SW2): a count per LayerManager stack index, -1 when none waits: setIconNum (0x710090E2F0) stores the
+    // count in the s_nStkIdx entry when it differs from m_iconNum; LayerObjTopDef's slot 11 takes the s_nDebIdx entry
+    // into m_iconNum (the name is not the original's)
+    int m_iconNumReq[3];
     unsigned short m_iconMax;  // getIconMax
     unsigned short m_gauge;  // setGauge / getGauge (a LAYER_GAUGE)
     unsigned char pad_2AA[0x6];

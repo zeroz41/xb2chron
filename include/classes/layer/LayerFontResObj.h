@@ -27,28 +27,13 @@ struct LayerFontResHead {
 // their LayerBase* to its methods unadjusted (LayerAccFontObj::setMsg/setColorMap, LayerAccFontStyle).
 class LayerFontResObj : public ::layer::LayerBase {
 public:
-    // 1.0.0/2.0.0's constructor (out of line there, inline in LayerFontManager::createFontResObj in 3.0.1)
-    LayerFontResObj(LayerFontManager* manager) {
-        m_prev = nullptr;
-        m_next = nullptr;
-        m_manager = manager;
-        m_state = 0xCC;
-        m_objType = 10;
-        m_releaseFlags = 0;
-        m_data = nullptr;
-        m_texture = nullptr;
-        m_cellUvWidth = 1.0f;
-        m_cellUvHeight = 1.0f;
-        m_border = 0.0f;
-        m_borderWidth = 0.0f;
-    }
+    // out of line in 1.0.0/2.0.0 and SW2 (0x7100912270; inline in SW1 3.0.1's LayerFontManager::createFontResObj)
+    LayerFontResObj(LayerFontManager* manager);
     virtual ~LayerFontResObj();  // slot 0
     virtual void release();  // slot 2
     virtual void setupResource();  // slot 3
 
     // The field names are not the original's.
-    unsigned char m_state;  // 0x1C: 0xCC when made, 0x22 once released
-    unsigned char pad_1D[0x3];
     LayerFontManager* m_manager;  // 0x20
     unsigned int m_releaseFlags;  // 0x28: release sets bit LayerManager::s_nStkIdx (LayerFontManager::update)
     unsigned char pad_2C[0x4];
@@ -109,7 +94,7 @@ public:
         m_borderWidth = m_border + m_border;
         m_cellUvWidth = (float)m_texInfo->m_cellWidth / (float)m_texInfo->m_texWidth;
         m_cellUvHeight = (float)m_texInfo->m_cellHeight / (float)m_texInfo->m_texHeight;
-        m_releaseFlags |= 4;
+        m_releaseFlags |= 8;  // SW2: the bit past its three stack indices (SW1, two: 4)
     }
     const HashEntry* m_hashTbl;      // 0x40: in the resource (LayerFontManager::createFontResObj)
     const unsigned short* m_codeIndex;  // 0x48: the same

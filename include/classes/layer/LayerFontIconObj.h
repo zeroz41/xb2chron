@@ -47,22 +47,9 @@ struct LayerFontIconInfo {
 // LayerFontManager::createFontIconObj (type 11) and createFontColMapObj (type 12) make it.
 class LayerFontIconObj : public ::layer::LayerBase {
 public:
-    // 1.0.0/2.0.0's constructor (out of line there, inline in LayerFontManager::createFontIconObj and
-    // createFontColMapObj in 3.0.1)
-    LayerFontIconObj(LayerFontManager* manager, const void* data, LAYER_TYPE type) {
-        m_prev = nullptr;
-        m_next = nullptr;
-        m_manager = manager;
-        m_releaseFlags = 0;
-        m_state = 0xCC;
-        m_objType = type;
-        m_data = static_cast<const unsigned char*>(data);
-        m_texture = nullptr;
-        m_texHeight = 0.0f;
-        m_uvNum = 0;
-        m_cellHeight = 0.0f;
-        createIconRes();
-    }
+    // out of line in 1.0.0/2.0.0 and SW2 (0x7100912060; inline in SW1 3.0.1's LayerFontManager::createFontIconObj
+    // and createFontColMapObj)
+    LayerFontIconObj(LayerFontManager* manager, const void* data, LAYER_TYPE type);
     virtual ~LayerFontIconObj();  // slot 0
     virtual void release();  // slot 2
     virtual void setupResource();  // slot 3
@@ -90,8 +77,6 @@ public:
     }
 
     // The field names are not the original's.
-    unsigned char m_state;  // 0x1C: 0xCC when made, 0x22 once released
-    unsigned char pad_1D[0x3];
     LayerFontManager* m_manager;  // 0x20
     unsigned int m_releaseFlags;  // 0x28: release sets bit LayerManager::s_nStkIdx (LayerFontManager::update)
     unsigned char pad_2C[0x4];

@@ -220,6 +220,16 @@ LayerBase* LayerFontManager::createFontIconObj(const void* data) {
     return obj;
 }
 
+LayerBase* LayerFontManager::createStyleObj(const void* data) {
+    LayerFontStyleObj* obj = new (m_manager->m_workHandle, nullptr, 0) LayerFontStyleObj(this);
+    obj->setStyleData(data);
+    m_styleList.addListNotNull(obj);
+    if (m_defaultStyle == nullptr) {
+        m_defaultStyle = obj;
+    }
+    return obj;
+}
+
 LayerBase* LayerFontManager::createFontColMapObj(const void* data) {
     LayerFontIconObj* obj =
         new (m_manager->m_workHandle, nullptr, 0) LayerFontIconObj(this, data, static_cast<LAYER_TYPE>(12));
@@ -276,6 +286,36 @@ void LayerFontManager::update() {
         }
         m_defaultObj = nullptr;
     }
+}
+
+LayerFontIconObj::LayerFontIconObj(LayerFontManager* manager, const void* data, LAYER_TYPE type) {
+    m_manager = manager;
+    m_releaseFlags = 0;
+    m_objType = type;
+    m_data = static_cast<const unsigned char*>(data);
+    m_texture = nullptr;
+    m_texHeight = 0.0f;
+    m_uvNum = 0;
+    m_cellHeight = 0.0f;
+    createIconRes();
+}
+
+LayerFontResObj::LayerFontResObj(LayerFontManager* manager) {
+    m_manager = manager;
+    m_objType = 10;
+    m_releaseFlags = 0;
+    m_data = nullptr;
+    m_texture = nullptr;
+    m_cellUvWidth = 1.0f;
+    m_cellUvHeight = 1.0f;
+    m_border = 0.0f;
+    m_borderWidth = 0.0f;
+}
+
+LayerFontStyleObj::LayerFontStyleObj(LayerFontManager* manager)
+    : m_manager(manager), m_colorInfo(nullptr), m_iconInfo(nullptr) {
+    m_objType = 9;
+    m_ratio = 0.4f;
 }
 
 LayerFontIconObj::~LayerFontIconObj() {

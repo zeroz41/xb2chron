@@ -149,6 +149,8 @@ public:
     // setInitPos with the size too (LayerAccLayoutBinary::setLayoutObj passes a layout position's x, y, width, height)
     // (SW2 0x71009137C0; allCopies as setInitPos)
     void setInitPosScl(float x, float y, float width, float height, bool allCopies);
+    // inline (inferred name): the x half of setInitPosScl, written once per coordinate mode
+    void setInitPosX(float x, bool update);
     void setRot(float rot);
     // recomputes the default position from the parameters (apply, applyBegin, the TopDef/TopLayout updateFast)
     void updateDefPos();
@@ -254,9 +256,12 @@ public:
     // the bits the update reads (SW1's s_nDebIdx entry): the current calculation copy's while
     // LayerManager::s_nStkIdx and s_nDebIdx agree, else the render copy's (LayerObjTopDef::updateFast; the name is
     // not the original's)
-    unsigned int getUpdateFlags() const {
-        if (LayerManager::s_nStkIdx == LayerManager::s_nDebIdx) return m_work.m_cpu->m_value.m_flags;
-        return m_work.m_render->m_value.m_flags;
+    unsigned int getUpdateFlags() const { return getWork(LayerManager::s_nDebIdx).m_flags; }
+    // the idx-th entry of SW1's per-index work: the current calculation copy for LayerManager::s_nStkIdx, else the
+    // render copy (the name is not the original's)
+    const ThreadParm& getWork(int idx) const {
+        if (idx == LayerManager::s_nStkIdx) return m_work.m_cpu->m_value;
+        return m_work.m_render->m_value;
     }
     // SW1's m_flags[idx]: the current copy's bits when idx is LayerManager::s_nStkIdx, else those of the two
     // calculation copies before it (LayerAccAction::isRunning passes s_nDebIdx, which it loads before s_nStkIdx;
@@ -291,14 +296,13 @@ public:
     }
 
     // The field names follow the accessors that read and write them (not the original's).
-    unsigned char m_status;  // release sets 0x22 (the name is not the original's)
-    unsigned char pad_1D[0x3];
-    mm::Mat44 m_matrix[2];  // setMatrix writes the one m_matrixIdx does not name
-    // 0xA0 (SW2): the constructor (0x71009133B0) sets a third identity matrix after the two; what reads it is not
-    // known
-    mm::Mat44 pad_A0;
-    unsigned int m_stateFlags;  // STATE_*
-    unsigned char pad_AC[0xC];
+    // setMatrix writes the one m_matrixIdx does not name; SW2 has three, the constructor sets all of them (what
+    // reads the third is not known)
+    mm::Mat44 m_matrix[3];
+    unsigned int m_stateFlags;  // 0xE0: STATE_*
+    unsigned char pad_E4[0x4];
+    // 0xE8: the constructor clears it; nothing known reads it (the name is not the original's)
+    void* m_reservedE8;
     const void* m_resData;  // getResData
     unsigned char m_matrixIdx;  // getMatrix
     unsigned char m_space;  // setSpace (a LAYER_SPACE_TYPE)

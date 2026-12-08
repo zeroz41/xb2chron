@@ -11736,7 +11736,8 @@ void Manager::destroy() {
 }
 
 void EnvManager::setMotBlur(bool enable) {
-    if (((m_flags >> 4) & 1) == enable) {
+    // the original tests both bits as bools (eor/tbnz); the shift-and-compare form builds cset/cmp
+    if (!enable == !(m_flags & 0x10)) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setMotBlurOverride(true);
         acc.setMotBlur(enable);

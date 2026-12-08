@@ -20,6 +20,9 @@ public:
     virtual void applyBegin(layer::LayerResUpdateInfo&, layer::LayerRenderView const*);  // slot 5
     virtual void applyEnd(layer::LayerResUpdateInfo&, layer::LayerRenderView const*);  // slot 6
     virtual void setDrawList(layer::LayerSortMan*, bool);  // slot 7
+    // slot 11 (0x7100918BB0): takes the icon count waiting at LayerManager::s_nDebIdx; true once none of the
+    // others differs
+    virtual bool fn_7100921B50();
     // the per-frame update apply and applyBegin run first: textures, action, position, animation
     void updateFast();
     void updateParams(LayerArgMdlRenInf& arg, const LayerRenderView* view);

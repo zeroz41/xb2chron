@@ -13,14 +13,8 @@ namespace layer {
 // their LayerBase* to its methods unadjusted (LayerAccFontObj::setMsg/setColorMap, LayerAccFontStyle).
 class LayerFontStyleObj : public ::layer::LayerBase {
 public:
-    // 1.0.0's constructor (out of line there, inline in LayerFontManager::createStyleObj in 3.0.1)
-    LayerFontStyleObj(LayerFontManager* manager)
-        : m_state(0xCC), m_strings(nullptr), m_styleDataMax(0), m_styleData(nullptr), m_manager(manager),
-          m_ratio(0.4f), m_colorInfo(nullptr), m_iconInfo(nullptr) {
-        m_prev = nullptr;
-        m_next = nullptr;
-        m_objType = 9;
-    }
+    // out of line in 1.0.0 and SW2 (0x71009123F0; inline in SW1 3.0.1's LayerFontManager::createStyleObj)
+    LayerFontStyleObj(LayerFontManager* manager);
     virtual ~LayerFontStyleObj();  // slot 0
     virtual void release();  // slot 2
     // the style-th record (the first past the last)
@@ -50,8 +44,6 @@ public:
     }
 
     // The field names follow LayerAccFontStyle's accessors that read them (not the original's).
-    unsigned char m_state;  // 0x1C: 0xCC when made, 0x22 once released
-    unsigned char pad_1D[0x3];
     const char* m_strings;  // getStyleInfo
     unsigned int m_styleDataMax;  // getStyleDataMax
     unsigned char pad_2C[0x4];
