@@ -462,13 +462,10 @@ int BattleCharacter::GetAlphaSetID(ALPHA_PROC_ID id) {
     if (id >= 0 && id < 2) {
         return id;
     }
-    switch (id) {
-    case 2:
-    case 3:
+    if (id >= 2) {
         return id - 2;
-    default:
-        return -1;
     }
+    return -1;
 }
 
 void BattleCharacter::DispBladeLine(bool disp, float time) {
@@ -2337,17 +2334,17 @@ void BattleCharacter::NotifyBuddyFightCombo(gf::GF_OBJ_HANDLE*, int value) {
     if ((pad_ECC & bit) == 0 || (pad_ED0 & bit) != 0) {
         return;
     }
-    const TalkTriggerEntry* entry;
-    if (pad_ED4[0].m_id == 11) {
-        entry = &pad_ED4[0];
-    } else if (pad_ED4[1].m_id == 11) {
-        entry = &pad_ED4[1];
-    } else if (pad_ED4[2].m_id == 11) {
-        entry = &pad_ED4[2];
-    } else {
+    int index = -1;
+    for (int i = 0; i < 3; i++) {
+        if (pad_ED4[i].m_id == 11) {
+            index = i;
+            break;
+        }
+    }
+    if (index < 0) {
         return;
     }
-    if (entry->m_value != 0 && entry->m_value != value) {
+    if (pad_ED4[index].m_value != 0 && pad_ED4[index].m_value != value) {
         return;
     }
     PlayCustomVoice(11);
@@ -2367,17 +2364,17 @@ void BattleCharacter::NotifyBuddySufferFightCombo(int, int value) {
     if ((pad_ECC & bit) == 0 || (pad_ED0 & bit) != 0) {
         return;
     }
-    const TalkTriggerEntry* entry;
-    if (pad_ED4[0].m_id == 12) {
-        entry = &pad_ED4[0];
-    } else if (pad_ED4[1].m_id == 12) {
-        entry = &pad_ED4[1];
-    } else if (pad_ED4[2].m_id == 12) {
-        entry = &pad_ED4[2];
-    } else {
+    int index = -1;
+    for (int i = 0; i < 3; i++) {
+        if (pad_ED4[i].m_id == 12) {
+            index = i;
+            break;
+        }
+    }
+    if (index < 0) {
         return;
     }
-    if (entry->m_value != 0 && entry->m_value != value) {
+    if (pad_ED4[index].m_value != 0 && pad_ED4[index].m_value != value) {
         return;
     }
     PlayCustomVoice(12);
@@ -2409,17 +2406,17 @@ bool BattleCharacter::NotifyBuddyAvoid(int value) {
     if ((pad_ECC & bit) == 0 || (pad_ED0 & bit) != 0) {
         return false;
     }
-    const TalkTriggerEntry* entry;
-    if (pad_ED4[0].m_id == 6) {
-        entry = &pad_ED4[0];
-    } else if (pad_ED4[1].m_id == 6) {
-        entry = &pad_ED4[1];
-    } else if (pad_ED4[2].m_id == 6) {
-        entry = &pad_ED4[2];
-    } else {
+    int index = -1;
+    for (int i = 0; i < 3; i++) {
+        if (pad_ED4[i].m_id == 6) {
+            index = i;
+            break;
+        }
+    }
+    if (index < 0) {
         return false;
     }
-    if (entry->m_value > value) {
+    if (pad_ED4[index].m_value > value) {
         return false;
     }
     return PlayCustomVoice(6);
@@ -2906,12 +2903,7 @@ void BattleCharacter::ActionRun() {
 }
 
 bool BattleCharacter::IsBladeArtsEnd() const {
-    if (const CharacterParameter* param = GetCharacterParameterConst(false)) {
-        if (param->IsDriver(false)) {
-            return m_bladeArtsState != 1;
-        }
-    }
-    return false;
+    return IsDriver(false) && m_bladeArtsState != 1;
 }
 
 void BattleCharacter::AddPartyGauge(float value) {

@@ -6343,6 +6343,22 @@ const char* GfBdatRsc::getRscNpcWpnMotion(unsigned int id) const {
     return _gfbrs::getRscNpcWpnMotion(*m_fpRscNpcWpn, id);
 }
 
+const char* GfBdatRsc::getRSC_MPlusGmkListModel(unsigned int id) const {
+    return _gfbrs::getRSC_MPlusGmkListModel(*m_fpRSC_MPlusGmkList, id);
+}
+
+const char* GfBdatRsc::getRSC_MPlusGmkListMotion(unsigned int id) const {
+    return _gfbrs::getRSC_MPlusGmkListMotion(*m_fpRSC_MPlusGmkList, id);
+}
+
+const char* GfBdatRsc::getRSC_MPlusEscortGmkListModel(unsigned int id) const {
+    return _gfbrs::getRSC_MPlusEscortGmkListModel(*m_fpRSC_MPlusEscortGmkList, id);
+}
+
+const char* GfBdatRsc::getRSC_MPlusEscortGmkListMotion(unsigned int id) const {
+    return _gfbrs::getRSC_MPlusEscortGmkListMotion(*m_fpRSC_MPlusEscortGmkList, id);
+}
+
 unsigned int GfBdatRsc::getDriverParamExtMountNpc(unsigned int id) const {
     return _gfbrs::getDriverParamExtMountNpc(*m_fpDriverParam, id);
 }

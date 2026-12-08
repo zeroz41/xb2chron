@@ -201,7 +201,7 @@ void fn_71005260B8(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
                     if (type == 0) {
                         if (!param.pad_98.empty()) {
                             GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
-                            setup->pad_58 = param.pad_98.begin()->m_bladeId;
+                            setup->m_allWeaponBlade = param.pad_98.begin()->m_bladeId;
                             type = param.pad_98.begin()->m_weaponId;
                         } else {
                             type = 0;
@@ -267,7 +267,7 @@ void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon) {
         weapon = GfDataBlade::getBladeWeapon(blade);
     }
     if (blade != 0 && setup->m_isAllWeapon) {
-        setup->pad_58 = blade;
+        setup->m_allWeaponBlade = blade;
     }
     if (GfObjUtil::getMountHandle(handle, GFATTACH(0)) == reinterpret_cast<GF_MOUNT_HANDLE*>(-1)) {
         GfMountManager::addMountHandle(GfMountManager::createMount(handle, handle, GFATTACH(0), OPTMNT(2)), handle);
@@ -317,7 +317,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
         handles->setAlpha(0.0f);
         handles->destroy();
     }
-    setup->pad_58 = 0;
+    setup->m_allWeaponBlade = 0;
     GfMountManager::getMountType(handle, GFATTACH(0));
     GfMountManager::resetMountType(handle, GFATTACH(0));
     GfMountManager::setMountType(handle, GFATTACH(0), OPTMNT(1));
@@ -331,7 +331,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
     fn_71005260B8(param, handle);
     if (id != 0) {
         GfObjSetup* driverSetup = GfObjUtil::getObjSetup(handle);
-        driverSetup->pad_58 = id;
+        driverSetup->m_allWeaponBlade = id;
         if (GfObjUtil::getMountHandle(handle, GFATTACH(0)) == reinterpret_cast<GF_MOUNT_HANDLE*>(-1)) {
             GfMountManager::addMountHandle(GfMountManager::createMount(handle, handle, GFATTACH(0), OPTMNT(1)), handle);
         }

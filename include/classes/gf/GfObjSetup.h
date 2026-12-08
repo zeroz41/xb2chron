@@ -55,6 +55,10 @@ public:
     // takes a transform as the object's initial one (GfObjUtil::copyTransformToSetup)
     void setInitialTransform(const fw::Transform& transform);
     static mm::mtl::RTTI m_rtti;
+    // the blade an all-weapon setup carries, 0 without one (inline: DataObjDriver::getWeaponType and getAttribute
+    // load m_allWeaponBlade before testing m_isAllWeapon, which a getter's dereferenceable `this` allows; the name
+    // is not the original's)
+    unsigned int getAllWeaponBlade() const { return m_isAllWeapon ? m_allWeaponBlade : 0; }
 
     // which kind of object the setup makes: 3 a driver, 4 a blade (getFootStep reads the driver's or the blade's
     // data by it; the name is not the original's)
@@ -81,7 +85,9 @@ public:
     float pad_50;
     // the parameter's isAllWeapon() (the constructor stores it; the name is not the original's)
     bool m_isAllWeapon;
-    unsigned int pad_58;
+    // the blade an all-weapon setup carries: GfObjFactory stores a blade id in it (the party's or the Ira
+    // driver's blade), DataObjDriver::getBlade returns it (the name is not the original's)
+    unsigned int m_allWeaponBlade;
     // the parameter's m_gimmickType: for a gimmick its type, DataObjGmk(GF_OBJ_HANDLE*) copies it (the name is
     // not the original's)
     GimmickType m_gimmickType;
@@ -93,7 +99,8 @@ protected:
     // every kind's constructor starts so (inline: no copy of its own in the original)
     GfObjSetup(int type, const GfInitParam& param)
         : m_type(type), pad_c(param.pad_40), m_bdatId(param.m_objId), m_partyId(param.pad_20),
-          pad_18(param.pad_24), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()), pad_58(0),
+          pad_18(param.pad_24), m_createType(param.m_createType), m_isAllWeapon(param.isAllWeapon()),
+          m_allWeaponBlade(0),
           m_gimmickType(param.m_gimmickType), pad_60(param.pad_81), pad_64(-1), pad_68(-1) {
         if (param.m_hasTransform) {
             m_initialPos = param.m_initialPos;

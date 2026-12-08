@@ -98,7 +98,7 @@ void fn_71005260B8(GfInitParamDriver& param, GF_OBJ_HANDLE* handle);
 // Placeholder name (no symbol names it). Called by GfObjFactory::createDriver (this unit) with the driver's handle and
 // a weapon: the blade of the weapon's type (GfBdatChrBl's first blade of the weapon's GfBdatItem type, else the
 // driver setup's param entry of that type; the Ira driver's own blade and its weapon in the Ira game) goes into an
-// all-weapon setup's pad_58; mounts the driver (attach 0, option 2) if it has no mount and makes the weapon
+// all-weapon setup's m_allWeaponBlade; mounts the driver (attach 0, option 2) if it has no mount and makes the weapon
 // (creation type 10) through createDriverWeapon.
 void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon);
 // Placeholder name (no symbol names it). Called by GfObjFactory::createDriver (this unit): when the driver's data

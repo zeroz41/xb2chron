@@ -122,6 +122,10 @@ public:
     unsigned int getRSC_MapObjListExtraParts1(unsigned int id) const;
     const char* getRSC_TboxListModel(unsigned int id) const;
     const char* getRSC_TboxListMotion(unsigned int id) const;
+    const char* getRSC_MPlusGmkListModel(unsigned int id) const;
+    const char* getRSC_MPlusGmkListMotion(unsigned int id) const;
+    const char* getRSC_MPlusEscortGmkListModel(unsigned int id) const;
+    const char* getRSC_MPlusEscortGmkListMotion(unsigned int id) const;
     const char* getRSC_PcWpnModel(unsigned int id) const;
     const char* getRSC_PcWpnMotion(unsigned int id) const;
     int getRSC_PcWpnMenuImageID(unsigned int id) const;

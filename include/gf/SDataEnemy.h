@@ -19,8 +19,10 @@ public:
 
     unsigned short m_id;  // the enemy's GfBdatChrEnArrange row (DataObjEnemy::getBdatId)
     unsigned char pad_2[0x2];
-    bool m_named : 1;  // btl::EnemyParameter::IsNamed reads it
-    bool m_boss : 1;   // btl::EnemyParameter::IsBoss reads it
+    // not bool: the bool readers (EnemyParameter::IsNamed, IsBossOrNamed, GfMenuObjUtil::isEnemyNamed) test the bits
+    // in their own block (ldrb + and #1 / tst #3) where a bool bit-field's value is merged first (and after the phi)
+    unsigned int m_named : 1;  // btl::EnemyParameter::IsNamed reads it
+    unsigned int m_boss : 1;   // btl::EnemyParameter::IsBoss reads it
     unsigned char m_flags4 : 2;  // unknown
     bool m_linkGenus : 1;
     bool m_guardFront : 1;
@@ -162,7 +164,6 @@ inline void SDataEnemy::clear() {
     m_detects = 0;
     m_searchRange = 10;
     m_bookId = 0;
-    m_enhanceId1 = 0;
     m_searchAngle = 0;
     m_searchRadius = 0;
     m_batArea = 0;
@@ -217,6 +218,7 @@ inline void SDataEnemy::clear() {
     m_actType = 0;
     pad_9b = 0;
     pad_9c = 1;
+    m_enhanceId1 = 0;
     m_enhanceId2 = 0;
     m_enhanceId3 = 0;
     m_level = 1;

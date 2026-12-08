@@ -66,7 +66,7 @@ public:
     int pad_63c;  // BattleEnd clears it; slot 54 returns it when set; meaning unknown
     unsigned char m_artsPaletteNum;  // GetArtsPaletteNum (the name is not the original's)
     unsigned char m_bladeChangeType;  // GetBladeChangeType (the name is not the original's)
-    unsigned char pad_642;  // whether the 0x634 timer runs (slots 43, 44; read as a byte); meaning unknown
+    bool m_isMindEye;  // IsMindEye returns it, StartMindEye sets it, EndMindEye clears it (the name is not the original's)
     bool pad_643;  // returned by slot 75 (IsApplyMapRev); true after construction; meaning unknown
 };
 }  // namespace btl

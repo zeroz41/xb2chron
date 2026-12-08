@@ -100,7 +100,7 @@ inline ENHANCE_EFFECT_DATA* FindEnhanceEffect(
 
 PlayerParameter::PlayerParameter()
     : m_artsPaletteData(nullptr), pad_630(-1), pad_634(0.0f), pad_638(0.0f), pad_63c(0), m_artsPaletteNum(0),
-      m_bladeChangeType(0), pad_642(0), pad_643(true) {}
+      m_bladeChangeType(0), m_isMindEye(false), pad_643(true) {}
 
 PlayerParameter::~PlayerParameter() {
     if (m_artsPaletteData != nullptr) {
@@ -140,7 +140,7 @@ void PlayerParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
     m_artsPaletteData = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ARTS_PALETTE_DATA[num];
     m_artsPaletteNum = num;
     pad_634 = 0.0f;
-    pad_642 = 0;
+    m_isMindEye = false;
     pad_638 = 0.0f;
     pad_643 = (challenge || objType != 4) ? true : !gf::GfDataBlade::isNoMapRev(m_enArrangeID);
     pad_630 = -1;
@@ -350,15 +350,15 @@ int PlayerParameter::GetIdeaLevel(int idea) const {
 
 void PlayerParameter::StartMindEye() {
     if (BattleGlobal::sys()->IsEnableBattle()) {
-        pad_642 = 1;
+        m_isMindEye = true;
         pad_634 = BtlSystemBalanceAccess::sys()->pad_10c;
     }
 }
 
 void PlayerParameter::EndMindEye(bool flag) {
-    unsigned char running = pad_642;
+    bool running = m_isMindEye;
     pad_634 = 0.0f;
-    pad_642 = 0;
+    m_isMindEye = false;
     if (running) {
         CharacterManager::sys()->GetCharacterConst(m_charaIndex)->NotifyMindEyeEnd(flag);
     }
@@ -366,7 +366,7 @@ void PlayerParameter::EndMindEye(bool flag) {
 
 float PlayerParameter::GetMindEyeArtsSpeedRate() const {
     float rate = 1.0f;
-    if (IsDriver(false) && pad_642) {
+    if (IsDriver(false) && m_isMindEye) {
         rate = BtlSystemBalanceAccess::sys()->pad_110[0] * 0.01f;
     }
     return rate;
@@ -452,7 +452,7 @@ bool PlayerParameter::IsMindEye() const {
         }
         return false;
     }
-    return pad_642 != 0;
+    return m_isMindEye;
 }
 
 bool CharacterParameter::IsMindEye() const {
@@ -471,10 +471,7 @@ bool PlayerParameter::IsDriver(bool flag) const {
     if (flag && BattleGlobal::sys()->m_challengeAnySuccess) {
         return false;
     }
-    if (IsBlade(false)) {
-        return false;
-    }
-    return m_driverHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    return !IsBlade(false) && m_driverHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
 }
 
 bool CharacterParameter::IsDriver(bool flag) const {
@@ -879,8 +876,7 @@ int EnemyParameter::GetAttribute() const {
             return attr;
         }
     }
-    gf::DataParamAcc acc(m_handle);
-    return acc.getAttribute(-1, false);
+    return CharacterParameter::GetAttribute();
 }
 
 void EnemyParameter::AngryInfection(float range) {

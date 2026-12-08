@@ -379,6 +379,7 @@ unsigned int DataObjDriver::getBladeArtsEnhance(bool virtualParam, unsigned int 
     if (blade == 0) {
         return 0;
     }
+    TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     return acc.getBladeArtsEnhance(index, false);
 }
@@ -638,8 +639,10 @@ unsigned int DataObjDriver::getLuck(bool virtualParam) const {
 // GEN-STATS-END
 unsigned int DataObjDriver::getPArmor(bool virtualParam) const {
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
-    DataObjBlade blade(getBlade(virtualParam, -1));
-    if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
         return data->m_pArmor;
     }
     int slot = getBladeSet(virtualParam);
@@ -675,16 +678,18 @@ unsigned int DataObjBlade::getPArmor(bool virtualParam) const {
         value += item->getPcWpnPArmor(weapon);
     }
     fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 8, 18,
-                  isVirtualSetting() | m_menuParam);
+                  isVirtualSetting() || m_menuParam);
     fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 0, 146,
-                  isVirtualSetting() | m_menuParam);
+                  isVirtualSetting() || m_menuParam);
     return value;
 }
 
 unsigned int DataObjDriver::getEArmor(bool virtualParam) const {
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
-    DataObjBlade blade(getBlade(virtualParam, -1));
-    if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
         return data->m_eArmor;
     }
     int slot = getBladeSet(virtualParam);
@@ -704,9 +709,9 @@ unsigned int DataObjBlade::getEArmor(bool virtualParam) const {
         value += item->getPcWpnEArmor(weapon);
     }
     fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 9, 19,
-                  isVirtualSetting() | m_menuParam);
+                  isVirtualSetting() || m_menuParam);
     fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 0, 146,
-                  isVirtualSetting() | m_menuParam);
+                  isVirtualSetting() || m_menuParam);
     return value;
 }
 
@@ -723,8 +728,10 @@ unsigned int DataObjDriver::getCriticalRate(bool virtualParam) const {
             fn_710022571C(value, *m_dlc, 7, 17);
         }
     } else {
-        DataObjBlade blade(getBlade(virtualParam, -1));
-        if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+        unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+        if (!blade.isValid()) {
             return value;
         }
         int slot = getBladeSet(virtualParam);
@@ -747,7 +754,7 @@ unsigned int DataObjBlade::getCriticalRate(bool virtualParam) const {
         value = item->getPcWpnCriRate(weapon);
     }
     fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 7, 17,
-                  isVirtualSetting() | m_menuParam);
+                  isVirtualSetting() || m_menuParam);
     return value;
 }
 
@@ -764,8 +771,10 @@ unsigned int DataObjDriver::getGuardRate(bool virtualParam) const {
             fn_710022571C(value, *m_dlc, 10, 20);
         }
     } else {
-        DataObjBlade blade(getBlade(virtualParam, -1));
-        if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+        unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+        if (!blade.isValid()) {
             return value;
         }
         int slot = getBladeSet(virtualParam);
@@ -788,16 +797,18 @@ unsigned int DataObjBlade::getGuardRate(bool virtualParam) const {
         value = item->getPcWpnGuardRate(weapon);
     }
     fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 10, 20,
-                  isVirtualSetting() | m_menuParam);
+                  isVirtualSetting() || m_menuParam);
     return value;
 }
 
 unsigned int DataObjDriver::getAutoHate(bool virtualParam) const {
-    unsigned int blade = getBlade(virtualParam, -1);
-    if (blade != 0 && GfDataBlade::getSDataBlade(blade)->m_bladeId != 0 && GfDataHana::isValid(blade)) {
-        return GfDataHana::getAutoHate(blade);
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
+        return 0;
     }
-    return 0;
+    return blade.getAutoHate(virtualParam);
 }
 
 unsigned int DataObjBlade::getAutoHate(bool) const {
@@ -808,11 +819,13 @@ unsigned int DataObjBlade::getAutoHate(bool) const {
 }
 
 unsigned int DataObjDriver::getArtsHate(bool virtualParam) const {
-    unsigned int blade = getBlade(virtualParam, -1);
-    if (blade != 0 && GfDataBlade::getSDataBlade(blade)->m_bladeId != 0 && GfDataHana::isValid(blade)) {
-        return GfDataHana::getArtsHate(blade);
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
+        return 0;
     }
-    return 0;
+    return blade.getArtsHate(virtualParam);
 }
 
 unsigned int DataObjBlade::getArtsHate(bool) const {
@@ -835,8 +848,10 @@ unsigned int DataObjDriver::getWeaponStability(bool virtualParam) const {
     if (GfDataDriver::isIraFront(getBdatId())) {
         return GfDataWeapon::getStabilityForIra(getBdatId());
     }
-    DataObjBlade blade(getBlade(virtualParam, -1));
-    if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
         return 0;
     }
     int slot = getBladeSet(virtualParam);
@@ -862,8 +877,10 @@ unsigned int DataObjDriver::getNorAtkDmgMin(bool virtualParam) const {
         unsigned int strength = getStrength(virtualParam);
         return static_cast<unsigned int>(damage * spread) + strength;
     }
-    DataObjBlade blade(getBlade(virtualParam, -1));
-    if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
         return 0;
     }
     unsigned int strength = getStrength(virtualParam);
@@ -889,8 +906,10 @@ unsigned int DataObjDriver::getNorAtkDmgMax(bool virtualParam) const {
         unsigned int strength = getStrength(virtualParam);
         return static_cast<unsigned int>(damage * spread) + strength;
     }
-    DataObjBlade blade(getBlade(virtualParam, -1));
-    if (blade.getBdatId() == 0 || blade.m_sdata->m_bladeId == 0) {
+    unsigned int bladeId = getBlade(virtualParam, -1);
+    TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    DataObjBlade blade(bladeId);
+    if (!blade.isValid()) {
         return 0;
     }
     unsigned int strength = getStrength(virtualParam);
@@ -944,8 +963,8 @@ unsigned int DataObjDriver::getBlade(bool virtualParam, int slot) const {
         return GfDataDriver::getIraBlade(getBdatId(), -1);
     }
     GfObjSetup* setup = GfObjUtil::getObjSetup(m_handle);
-    if (setup != nullptr && setup->m_isAllWeapon && setup->pad_58 != 0) {
-        return setup->pad_58;
+    if (setup != nullptr && setup->m_isAllWeapon && setup->m_allWeaponBlade != 0) {
+        return setup->m_allWeaponBlade;
     }
     if (slot >= 0) {
         return m_sdata->m_blades[slot];
@@ -962,12 +981,8 @@ unsigned int DataObjDriver::getEquipWeapon(bool virtualParam, int slot) const {
     if (slot < 0) {
         slot = getBladeSet(virtualParam);
     }
-    unsigned int blade = getBlade(virtualParam, slot);
-    if (blade == 0) {
-        return 0;
-    }
-    const SDataBlade* data = GfDataBlade::getSDataBlade(blade);
-    if (data->m_bladeId == 0) {
+    DataObjBlade blade(getBlade(virtualParam, slot));
+    if (!blade.isValid()) {
         return 0;
     }
     if (virtualParam) {
@@ -975,9 +990,8 @@ unsigned int DataObjDriver::getEquipWeapon(bool virtualParam, int slot) const {
         if (weapon != 0) {
             return weapon;
         }
-        return data->m_equipWeapon;
     }
-    return GfDataBlade::getSDataBlade(blade)->m_equipWeapon;
+    return blade.getEquipWeapon(virtualParam, -1);
 }
 
 unsigned int DataObjBlade::getEquipWeapon(bool virtualParam, int) const {
@@ -989,22 +1003,16 @@ unsigned int DataObjDriver::getWeaponType(bool virtualParam, int slot) const {
     unsigned int blade = getBlade(virtualParam, slot);
     GfObjSetup* setup = GfObjUtil::getObjSetup(m_handle);
     if (setup != nullptr) {
-        unsigned int other = setup->m_isAllWeapon ? setup->pad_58 : 0;
+        unsigned int other = setup->getAllWeaponBlade();
         if (other != 0) {
             blade = other;
         }
     }
-    if (blade == 0) {
+    DataObjBlade data(blade);
+    if (!data.isValid()) {
         return 0;
     }
-    const SDataBlade* data = GfDataBlade::getSDataBlade(blade);
-    if (data->m_bladeId == 0) {
-        return 0;
-    }
-    if (!virtualParam) {
-        data = GfDataBlade::getSDataBlade(blade);
-    }
-    return data->m_weaponType;
+    return data.getWeaponType(virtualParam, -1);
 }
 
 unsigned int DataObjBlade::getWeaponType(bool virtualParam, int) const {
@@ -1058,7 +1066,7 @@ unsigned int DataObjDriver::getAttribute(bool virtualParam, int slot) const {
     unsigned int blade = slot >= 0 ? m_sdata->m_blades[slot] : 0;
     GfObjSetup* setup = GfObjUtil::getObjSetup(m_handle);
     if (setup != nullptr) {
-        unsigned int id = setup->m_isAllWeapon ? setup->pad_58 : 0;
+        unsigned int id = setup->getAllWeaponBlade();
         if (id != 0) {
             blade = id;
         }
@@ -2342,17 +2350,29 @@ bool DataObjGmk::getName(unsigned char*&, unsigned int&) const {
 }
 
 const char* DataObjGmk::getModelResourceName() const {
-    if (m_gimmickType == 1) {
+    switch (m_gimmickType) {
+    case 1:
         return GfBdatRsc::sys()->getRSC_TboxListModel(getBdatId());
+    case 2:
+        return GfBdatRsc::sys()->getRSC_MPlusGmkListModel(getBdatId());
+    case 3:
+        return GfBdatRsc::sys()->getRSC_MPlusEscortGmkListModel(getBdatId());
+    default:
+        return GfBdatRsc::sys()->getRSC_MapObjListModel(getBdatId());
     }
-    return GfBdatRsc::sys()->getRSC_MapObjListModel(getBdatId());
 }
 
 const char* DataObjGmk::getMotionResourceName() const {
-    if (m_gimmickType == 1) {
+    switch (m_gimmickType) {
+    case 1:
         return GfBdatRsc::sys()->getRSC_TboxListMotion(getBdatId());
+    case 2:
+        return GfBdatRsc::sys()->getRSC_MPlusGmkListMotion(getBdatId());
+    case 3:
+        return GfBdatRsc::sys()->getRSC_MPlusEscortGmkListMotion(getBdatId());
+    default:
+        return GfBdatRsc::sys()->getRSC_MapObjListMotion(getBdatId());
     }
-    return GfBdatRsc::sys()->getRSC_MapObjListMotion(getBdatId());
 }
 
 unsigned int DataObjGmk::getBdatId() const {
@@ -2360,7 +2380,7 @@ unsigned int DataObjGmk::getBdatId() const {
 }
 
 bool DataObjGmk::isDispInitExtraParts(unsigned int) const {
-    if (m_gimmickType == 1) {
+    if (m_gimmickType == 1 || m_gimmickType == 2 || m_gimmickType == 3) {
         return false;
     }
     return GfBdatRsc::sys()->getRSC_MapObjListExtraParts1(getBdatId()) != 0;

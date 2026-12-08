@@ -214,7 +214,7 @@ bool ChainAttackManager::IsProc(bool excludeStartWait) const {
     if (m_procState == 0) {
         return false;
     }
-    if (IsStartWait(true) && excludeStartWait) {
+    if (excludeStartWait && IsStartWait(true)) {
         return false;
     }
     return true;
@@ -239,7 +239,7 @@ float ChainAttackManager::GetDamageRate() const {
 }
 
 void ChainAttackManager::AddCriticalBonus(float value) {
-    if (m_procState >= 1 && m_procState <= 50) {
+    if (m_procState <= 50 && m_procState != 0) {
         m_addedValue += value;
     }
 }
@@ -252,13 +252,13 @@ float ChainAttackManager::GetCriticalBonus() const {
 }
 
 void ChainAttackManager::AddTotalDamage(unsigned int damage) {
-    if (m_procState >= 1 && m_procState <= 50) {
+    if (m_procState <= 50 && m_procState != 0) {
         m_totalDamage += damage;
     }
 }
 
 void ChainAttackManager::AddOverKillDamage(unsigned int damage) {
-    if (m_procState >= 1 && m_procState <= 50) {
+    if (m_procState <= 50 && m_procState != 0) {
         if (BattleGlobal::sys()->pad_bit5) {
             BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(pad_8);
             if (character != nullptr) {
