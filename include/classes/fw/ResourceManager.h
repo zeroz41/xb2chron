@@ -5,6 +5,7 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "mm/mtl/Vector.h"
 #include "mm/mtl/FixedVector.h"
+#include "mm/mtl/FixedArray.h"
 #include "mtl/AllocHandle.h"
 
 namespace fw { class ResourceObject; }
@@ -61,14 +62,16 @@ public:
     static mtl::ALLOC_HANDLE m_hMemoryTemp;  // setMemTMP's
 
     // the names are not the original's
-    mm::mtl::Vector<ResourceObject*> m_resources[32];  // by type, by load priority
+    // by type, by load priority. Switch 2's constructor zero-fills the 32 lists and calls their out-of-line
+    // constructor (fn_71001913E0: 32 default-made Vectors), then reserves: a fixed array, value-initialized
+    mm::mtl::FixedArray<mm::mtl::Vector<ResourceObject*>, 32> m_resources;
     mm::mtl::IAllocator* m_allocator;  // the constructor's
     int m_loadCount;  // update zeroes it
     unsigned char pad_524[0x8];
     int m_finalizeState;  // enterFinalizeApplet sets 2
     bool m_isFinalizeApplet;  // enterFinalizeApplet sets it
     mm::mtl::FixedVector<SafeObject, 1024> m_safeObjects;  // addSafeObject's
-    // removeSafeObject's, released after three updates (updateSafeReleaseList)
+    // removeSafeObject's, released after six updates (updateSafeReleaseList)
     mm::mtl::FixedVector<SafeObject, 1024> m_releaseList;
     // the extensions isDelayReleaseExtention looks for
     mm::mtl::FixedVector<const char*, 32> m_delayReleaseExtentions;

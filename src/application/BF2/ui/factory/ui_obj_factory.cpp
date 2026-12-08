@@ -33,7 +33,7 @@ UIObjFactory::~UIObjFactory() {
             it->m_resource = nullptr;
         }
     }
-    m_orders.destroy();
+    m_orders.clear();
     clearPreloadResource();
     UIUtil::termObjectMap();
 }

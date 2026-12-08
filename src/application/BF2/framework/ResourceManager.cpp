@@ -26,9 +26,9 @@ unsigned int ResourceManager::getHash(const char* path) {
 }
 
 ResourceManager::ResourceManager(mm::mtl::IAllocator* allocator, unsigned int count)
-    : m_allocator(allocator), m_loadCount(0), pad_524(), m_finalizeState(0), m_isFinalizeApplet(false) {
+    : m_resources(), m_allocator(allocator), m_loadCount(0), pad_524(), m_finalizeState(0), m_isFinalizeApplet(false),
+      m_safeObjects(), m_releaseList(), m_delayReleaseExtentions() {
     for (int i = 0; i < 32; i++) {
-        m_resources[i].setAllocator(allocator);
         m_resources[i].reserve(count);
     }
 }
@@ -171,9 +171,9 @@ void ResourceManager::addSafeObject(mm::mtl::ReferenceObject* object, eResourceT
     }
 }
 
-// drops one hold on object; when none is left it moves to the release list, released after 3 updates. The search
-// steps past each entry before testing it (3.0.1's loop is not rotated: its compare block is the latch, and its
-// iterator is the entry after the one tested)
+// drops one hold on object; when none is left it moves to the release list, released after 6 updates (Switch 2
+// stores 6, Switch 1 3). The search steps past each entry before testing it (3.0.1's loop is not rotated: its
+// compare block is the latch, and its iterator is the entry after the one tested)
 void ResourceManager::removeSafeObject(mm::mtl::ReferenceObject* object) {
     SafeObject* it = m_safeObjects.begin();
     while (it != m_safeObjects.end()) {
@@ -188,7 +188,7 @@ void ResourceManager::removeSafeObject(mm::mtl::ReferenceObject* object) {
     if (--it->m_count == 0) {
         SafeObject entry;
         entry.m_object = it->m_object;
-        entry.m_count = 3;
+        entry.m_count = 6;
         entry.m_type = it->m_type;
         m_releaseList.push_back(entry);
         m_safeObjects.erase(it);
