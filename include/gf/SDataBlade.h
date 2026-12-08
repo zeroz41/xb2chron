@@ -28,7 +28,10 @@ struct BladeArtsSlot {
     unsigned char pad_4[0x2];
     unsigned char m_releaseLevel;  // GfDataBlade::getAchievReleaseLevel (named after it; the name is not the original's)
     unsigned char m_level;  // getBladeArtsLevel
-    unsigned char pad_8[0x4];
+    // the line's chart's QuestListAcc::getFLD_AchievementSetAbilityLevel (setupSDataBlade): setAchievReleaseLevel
+    // raises m_level while below it (the name is not the original's)
+    unsigned char m_abilityLevel;
+    unsigned char pad_9[0x3];
 };
 
 // one of a blade's skills (the name is not the original's)
@@ -36,7 +39,8 @@ struct BladeSkillSlot {
     unsigned short m_id;  // getBladeSkill, getFieldSkill
     unsigned char m_releaseLevel;  // GfDataBlade::getAchievReleaseLevel (named after it; the name is not the original's)
     unsigned char m_level;  // getBladeSkillLevel, getFieldSkillLevel
-    unsigned char pad_4[0x2];
+    unsigned char m_abilityLevel;  // as BladeArtsSlot's (the name is not the original's)
+    unsigned char pad_5[0x1];
 };
 
 // no table: one of a blade's two favorites (GfDataBlade::getFavorite, isUsedFavorite; the names are not the original's)
@@ -104,12 +108,22 @@ public:
     char m_condMotionName[0x10];
     int m_hasCondMotion;
     char m_addMotionName[0x14];  // GfDataBlade::getResourceNameAddMotion; the length is the distance to the next
-    char m_voiceStr[0x1C];  // GfDataBlade::getVoiceStr; the length is the distance to the next
+    // GfDataBlade::getVoiceStr; 0x14 bytes like the names before it (setupSDataBlade stores its length at +0x10)
+    char m_voiceStr[0x14];
+    // 0x784-0x78D and 0x792-0x7A9: fields GfDataUtil::refreshBladeSaveData clears in save data that lacks
+    // m_saveStamp (the names are not the original's)
+    unsigned int m_reserved784;
+    unsigned short m_reserved788;
+    unsigned char pad_78a[0x2];
     unsigned char m_bladeLock;  // GfDataBlade::isBladeLock/setBladeLock (named after them)
     // a byte only Hana's forms use (GfDataHana::getMercenaryUnuse/setMercenaryUnuse; GfGameMercenaries::addTeamMember sets
     // it). The name is not the original's.
     unsigned char m_hanaTeamFlag;
-    unsigned char pad_78e[0x1E];
+    // 3E F4 8A 5B (0x5B8AF43E): GfDataUtil::refreshBladeSaveData stamps it after clearing the fields above and below
+    // (the name is not the original's)
+    unsigned char m_saveStamp[4];
+    unsigned char m_reserved792[0x18];
+    unsigned char pad_7aa[0x2];
     char m_effectName[0x28];  // getEffectResourceName; the length is not known
     char m_centerBone[0x14];  // getCenterBone; the length is the distance to the next
     char m_camBone[0x14];  // getCamBone; the length is the distance to the next

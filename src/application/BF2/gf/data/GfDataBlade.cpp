@@ -2359,6 +2359,122 @@ unsigned int GfDataBlade::getKeyReleaseLevel(unsigned int blade) {
     return data.m_keyLevel;
 }
 
+// raises a line's release level to the level (true when it rose); an arts or skill line's level rises by one with it
+// while below its chart's ability level
+bool GfDataBlade::setAchievReleaseLevel(unsigned int blade, unsigned int line, unsigned int level) {
+    unsigned int bladeIndex = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
+    ACHIEVEMENT_TYPE type;
+    unsigned int index;
+    if (!GfDataAchievement::getAchievementType(type, index, line)) {
+        return false;
+    }
+    unsigned int release = 0;
+    switch (type) {
+    case 0: {
+        BladeArtsSlot& arts = data.m_arts[index];
+        release = arts.m_releaseLevel;
+        if (release < level) {
+            arts.m_releaseLevel = level;
+            if (arts.m_abilityLevel > arts.m_level) {
+                arts.m_level++;
+            }
+        }
+        break;
+    }
+    case 1: {
+        BladeSkillSlot& skill = data.m_skills[index];
+        release = skill.m_releaseLevel;
+        if (release < level) {
+            skill.m_releaseLevel = level;
+            if (skill.m_abilityLevel > skill.m_level) {
+                skill.m_level++;
+            }
+        }
+        break;
+    }
+    case 2: {
+        BladeSkillSlot& skill = data.m_fieldSkills[index];
+        release = skill.m_releaseLevel;
+        if (release < level) {
+            skill.m_releaseLevel = level;
+            if (skill.m_abilityLevel > skill.m_level) {
+                skill.m_level++;
+            }
+        }
+        break;
+    }
+    case 3:
+        release = data.m_keyLevel;
+        if (release < level) {
+            data.m_keyLevel = level;
+        }
+        break;
+    }
+    return release < level;
+}
+
+unsigned int GfDataBlade::getAchievReleaseLevel(unsigned int blade, unsigned int line) {
+    unsigned int bladeIndex = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
+    ACHIEVEMENT_TYPE type;
+    unsigned int index;
+    if (!GfDataAchievement::getAchievementType(type, index, line)) {
+        return 0;
+    }
+    switch (type) {
+    case 0:
+        return data.m_arts[index].m_releaseLevel;
+    case 1:
+        return data.m_skills[index].m_releaseLevel;
+    case 2:
+        return data.m_fieldSkills[index].m_releaseLevel;
+    case 3:
+        return data.m_keyLevel;
+    }
+    return 0;
+}
+
+// sets a line's level; a line set to 0 loses its release level too
+void GfDataBlade::setSkillLineLevel(unsigned int blade, unsigned int line, unsigned int level) {
+    unsigned int bladeIndex = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
+    ACHIEVEMENT_TYPE type;
+    unsigned int index;
+    if (!GfDataAchievement::getAchievementType(type, index, line)) {
+        return;
+    }
+    switch (type) {
+    case 0: {
+        BladeArtsSlot& arts = data.m_arts[index];
+        arts.m_level = level;
+        if (level == 0) {
+            arts.m_releaseLevel = 0;
+        }
+        break;
+    }
+    case 1: {
+        BladeSkillSlot& skill = data.m_skills[index];
+        skill.m_level = level;
+        if (level == 0) {
+            skill.m_releaseLevel = 0;
+        }
+        break;
+    }
+    case 2: {
+        BladeSkillSlot& skill = data.m_fieldSkills[index];
+        skill.m_level = level;
+        if (level == 0) {
+            skill.m_releaseLevel = 0;
+        }
+        break;
+    }
+    case 3:
+        data.m_keyLevel = level;
+        break;
+    }
+}
+
 bool GfDataBlade::isSetBlade(unsigned int blade) {
     unsigned int index = getBladeIndex(blade);
     SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
