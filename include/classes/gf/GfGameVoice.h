@@ -197,16 +197,22 @@ public:
     // GfMenuObjMercenaryReport::update, GfMenuObjBlKizunaRing::finalize and its RingListener.
     static void playStop(GF_SCOM_HANDLE* voice);
     // waitForOthers: the voice waits while an object of type 3 or 4 has a voice playing (3.0.1 added the
-    // parameter: 1.0.0's playVoice has three)
-    static GAME_VOICE_HANDLE* playVoice(const ParamObj& obj, const char* name, CV_PRIO prio, bool waitForOthers);
-    static GAME_VOICE_HANDLE* playVoice(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio);
-    static GAME_VOICE_HANDLE* playVoice(unsigned int type, unsigned int id, const char* name, CV_PRIO prio);
+    // parameter: 1.0.0's playVoice has three). Switch 2 adds a float to it and the four wrappers below (the name is
+    // not the original's): most callers pass 1.0 (fn_7100573F80 a computed value), the wrappers pass theirs on, this
+    // one keeps it across its work and hands it to VoiceInfo::addPlay
+    static GAME_VOICE_HANDLE* playVoice(const ParamObj& obj, const char* name, CV_PRIO prio, bool waitForOthers,
+                                        float scale = 1.0f);
+    static GAME_VOICE_HANDLE* playVoice(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio, float scale = 1.0f);
+    static GAME_VOICE_HANDLE* playVoice(unsigned int type, unsigned int id, const char* name, CV_PRIO prio,
+                                        float scale = 1.0f);
     // 2.0.0's symbols name it. What it does: plays a voice for the object of a kind and an ID (ParamObj(type, id)) that
     // waits while another object's voice plays (playVoice's waitForOthers true); its one caller is createDriverForIra.
-    static GAME_VOICE_HANDLE* playVoiceParty(unsigned int type, unsigned int id, const char* name, CV_PRIO prio);
+    static GAME_VOICE_HANDLE* playVoiceParty(unsigned int type, unsigned int id, const char* name, CV_PRIO prio,
+                                             float scale = 1.0f);
     // 2.0.0's symbols name it. What it does: plays a voice for an object (playVoice(ParamObj(handle), name, prio,
     // false)), then sets waitForOthers on the slot that plays it; its one caller is createInPartyForIra.
-    static GAME_VOICE_HANDLE* playVoiceParty(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio);
+    static GAME_VOICE_HANDLE* playVoiceParty(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio,
+                                             float scale = 1.0f);
     // plays the named voice ("702870101"), handing back its handle for getResult
     static GAME_VOICE_HANDLE* playVoice(const char* name);
     // plays a narration voice (TalkManager::PlayNarrationVoice), handing back its handle

@@ -36,6 +36,16 @@ inline unsigned long GfReqSmallCom::addRequest(SCOM* request) {
     sys()->m_list.push_back(request);
     return request->m_handle;
 }
+// inline on Switch 2 too: no out-of-line copy is left (0x71006565D0, once labelled so, is SCOM_POPUP's constructor)
+inline unsigned long GfReqSmallCom::addRequestParallel(SCOM* request) {
+    GfReqSmallCom* self = sys();
+    if (!self->m_isSubParallel) {
+        self->m_parallelList.push_back(request);
+    } else {
+        self->m_subParallelList.push_back(request);
+    }
+    return request->m_handle;
+}
 }  // namespace gf
 
 #endif

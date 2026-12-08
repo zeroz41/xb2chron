@@ -30,6 +30,9 @@ public:
     }
     static void apply();
     static unsigned int getFrameCount32();
+    // 0x7100397F70, after getFrameCount32: a tail call of ml::DevGraph::getFrameSyncSec (labelled isDebugDisp,
+    // which it is not); likely the frame's seconds, as the constructor sets m_fSecPerFrame
+    static float fn_7100397F70();
 
     bool m_initialized;  // cleared by the constructor and finalize
 

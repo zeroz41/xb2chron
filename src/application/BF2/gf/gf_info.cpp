@@ -74,6 +74,10 @@ unsigned int GfInfo::getFrameCount32() {
     return fw::Framework::getFrameCount();
 }
 
+float GfInfo::fn_7100397F70() {
+    return ml::DevGraph::getFrameSyncSec();
+}
+
 void GfSleep(unsigned int frames) {
     ml::MicroThread::get()->sleep(frames, true);
 }

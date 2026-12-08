@@ -399,6 +399,9 @@ public:
     static unsigned int getFavoriteStat(unsigned int type, unsigned int id, FAVORITE favorite);
     // the blades of the list that meet a mission's blade condition
     static unsigned int getMissionCondBladeCount(const GfRequestBladeData& data, const GfMenuBladeList* list);
+    // Switch 2 only (0x7100528A90, between the two above and below in this class's unit): a blade weapon type with
+    // 37 read as 15; callers compare a blade's DataParamAcc::getWeaponType or SDataBlade weapon byte through it
+    static unsigned int fn_7100528A90(unsigned int weaponType);
     // the list's blades meet every blade condition of the mission
     static bool checkMissionCond(unsigned int mission, const GfMenuBladeList* list);
     // a mercenary mission's data as GfMenuObjMercenaryTop::updateMissionList shows it (getMissionInfo fills it from

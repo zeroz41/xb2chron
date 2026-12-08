@@ -162,20 +162,22 @@ GAME_VOICE_HANDLE* GfGameVoice::playVoice(const char* name) {
     return nullptr;
 }
 
-GAME_VOICE_HANDLE* GfGameVoice::playVoice(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio) {
-    return playVoice(ParamObj(handle), name, prio, false);
+GAME_VOICE_HANDLE* GfGameVoice::playVoice(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio, float scale) {
+    return playVoice(ParamObj(handle), name, prio, false, scale);
 }
 
-GAME_VOICE_HANDLE* GfGameVoice::playVoice(unsigned int type, unsigned int id, const char* name, CV_PRIO prio) {
-    return playVoice(ParamObj(type, id), name, prio, false);
+GAME_VOICE_HANDLE* GfGameVoice::playVoice(unsigned int type, unsigned int id, const char* name, CV_PRIO prio,
+                                          float scale) {
+    return playVoice(ParamObj(type, id), name, prio, false, scale);
 }
 
-GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(unsigned int type, unsigned int id, const char* name, CV_PRIO prio) {
-    return playVoice(ParamObj(type, id), name, prio, true);
+GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(unsigned int type, unsigned int id, const char* name, CV_PRIO prio,
+                                               float scale) {
+    return playVoice(ParamObj(type, id), name, prio, true, scale);
 }
 
-GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio) {
-    GAME_VOICE_HANDLE* voice = playVoice(ParamObj(handle), name, prio, false);
+GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio, float scale) {
+    GAME_VOICE_HANDLE* voice = playVoice(ParamObj(handle), name, prio, false, scale);
     if (voice != nullptr) {
         GfGameVoice* self = sys();
         for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin();

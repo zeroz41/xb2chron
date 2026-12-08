@@ -13,10 +13,10 @@ class SCOM_OBJ_WARP_POS : public ::gf::SCOM {
 public:
     // warps an object to pos facing rot (GfEvtModelSalvage::setTransform; the last flag's meaning is not known)
     explicit SCOM_OBJ_WARP_POS(SCOM_TYPE type) : SCOM(type) {}
-    static void create(GF_OBJ_HANDLE* handle, const mm::Vec3& pos, const mm::Vec3& rot, bool arg);
+    static unsigned long create(GF_OBJ_HANDLE* handle, const mm::Vec3& pos, const mm::Vec3& rot, bool arg);  // the request's ID
     // 2.0.0's symbols name it. What it does: create with a ready transform (no rotation conversion); callers
     // TitleStatePlayEvent::update, GfGameScene::playEventStartFrame and updateReserverFollowForIra.
-    static void create(GF_OBJ_HANDLE* handle, const fw::Transform& transform, bool arg);
+    static unsigned long create(GF_OBJ_HANDLE* handle, const fw::Transform& transform, bool arg);  // the request's ID
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
 
     // the names are not the original's: what the create functions store (their arguments, in order)

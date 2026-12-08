@@ -11,7 +11,9 @@ namespace gf {
 // table 0x7100B6AB98
 class SCOM_POPUP : public ::gf::SCOM {
 public:
-    explicit SCOM_POPUP(SCOM_TYPE type) : SCOM(type) {}
+    // out of line on Switch 2 (0x71006565D0, its 12 callers are the create functions): type 76, the popup to open,
+    // the frames exec waits first (20)
+    SCOM_POPUP(unsigned long handle, const GfMenuObjPopup::OpenParam& param);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     static unsigned long createAffinity(unsigned int, unsigned int, unsigned int);
     static unsigned long createIdea(unsigned int, unsigned int, unsigned int);
@@ -37,7 +39,7 @@ public:
     static unsigned long createChBtlNewChallenge(unsigned int);
     static unsigned long createCraft(unsigned int driver, unsigned int, unsigned int);
 
-    // the names are not the original's: the popup to open, and the frames exec waits first (create sets 20)
+    // the names are not the original's: the popup to open, and the frames exec waits first (the constructor sets 20)
     GfMenuObjPopup::OpenParam m_param;
     int m_wait;
 };
