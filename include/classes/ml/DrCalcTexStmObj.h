@@ -7,15 +7,18 @@ namespace ml {
 // table 0x7100B7EDC8
 class DrCalcTexStmObj : public DrResChankList<DrCalcTexStmObj>::Node {
 public:
-    DrCalcTexStmObj() : m_pMem(), m_size(), m_flags(), pad_28() {}
-    virtual ~DrCalcTexStmObj() {}  // slot 0
+    // Switch 2 has it out of line (0x71007DB940, setupMem's only call)
+    DrCalcTexStmObj();
+    // slot 0; out of line (0x71007DBBD0 sits in the table, the constructor takes the table with adrp/add: it is
+    // the key function)
+    virtual ~DrCalcTexStmObj();
 
     // (field names are not the original's; DrCalcTexStreamMan::setupMem builds 0x30-byte objects and links them
     // into its DrResChankLists through the Node links at 0x08/0x10)
     void* m_pMem;  // 0x18: the memory the object hands out (DrCalcStmListObj::getAdder)
     int m_size;    // 0x20: setupMem gives the first object all of the manager's memory
     unsigned int m_flags;  // 0x24: DrCalcTexStreamMan::cntMemUpdate tests bit 1
-    int pad_28;    // 0x28: zeroed by the constructor
+    int m_reserved28;  // 0x28: zeroed by the constructor (the name is not the original's)
     unsigned char pad_2C[0x4];
 };
 }  // namespace ml

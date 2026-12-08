@@ -34,7 +34,7 @@ public:
     struct MemRequest {
         void* m_target;
         void* m_param;
-        int m_size;
+        unsigned int m_size;  // the thread's step 7 copies it zero-extended
     };
 
     DrCalcTexStreamMan();
@@ -66,6 +66,13 @@ public:
     static unsigned int fn_71007D80C0(DrCalcTexStreamMan* man);
     // the thread's loop (waits for m_event, runs the stream steps until bit 2 of m_threadFlags is set)
     void fn_71007D80E0();
+    // the thread's steps 0, 3, 4, 5, 6 and 8 (fn_71007D80E0 calls them by m_step)
+    void fn_71007D8480();
+    void fn_71007D8780();
+    void fn_71007D89C0();
+    void fn_71007D8AE0();
+    void fn_71007D8E60();
+    void fn_71007D9300();
     // the error waits add each list's read size (the name is the symbols')
     void callOptimization(unsigned int size);
     // the 0x18-byte memory requests' count limit: fewer than 0x40 taken
@@ -82,11 +89,29 @@ public:
     // (Switch 1 inlined the same test into its stream states)
     bool fn_71007DA7F0(int level);
     DrCalcStmListObj* createChildObj(DrCalcTexStmObj* obj, unsigned int);
+    // obj given back: merged into a free neighbour (whose object goes to the spare list) (Switch 2's: its callers
+    // are Switch 1's clearMemObj callers, the same merge of the previous then the next free object)
     void clearMemObj(DrCalcTexStmObj* obj);
+    // obj given back unless bit 11 of its flags is set, then cleared (the stream lists' memory objects; Switch 1's
+    // callers did the null test and the clear around clearMemObj themselves)
+    void fn_71007DA420(DrCalcTexStmObj*& obj);
+    // a free memory object of size bytes: searched from the back when bit 0 or 11 of m_flags is set
+    // (fn_71007DA120, below limit when one is given), else from the front (fn_71007DA2A0)
+    DrCalcTexStmObj* fn_71007DA0F0(unsigned int size);
+    DrCalcTexStmObj* fn_71007DA120(unsigned int size, void* limit);
+    DrCalcTexStmObj* fn_71007DA2A0(unsigned int size);
+    // fn_71007DA0F0's search, from the front for MEM_LARGE_SIZE bytes or more
+    DrCalcTexStmObj* fn_71007DA3F0(unsigned int size);
+    // whether size bytes can be had (below MEM_LARGE_SIZE always; else a free object of size bytes before the
+    // first used one smaller than MEM_LARGE_SIZE); if not the wait for size bytes is set (bit 10 of m_flags)
+    bool fn_71007DAD00(unsigned int size);
     // obj cut after size bytes: a spare object takes the rest (Switch 1's inline; the name is not the original's)
     static DrCalcTexStmObj* splitMemObj(DrCalcTexStmObj* obj, unsigned int size);
     // the reads' sizes are rounded up to it (0x1000, lbl_7100E8CE18)
     static unsigned int MEM_4K_ALIGNMENT;
+    // 0x800000 (lbl_7100E8CE1C): the size from which memory is searched from the front (the name is not the
+    // original's)
+    static unsigned int MEM_LARGE_SIZE;
 
     // (the field names are not the original's) 0x10: the memory objects covering m_mem; 0x20: the spare ones
     DrResChankList<DrCalcTexStmObj> m_memList;
@@ -100,12 +125,16 @@ public:
     ::mm::mtl::FixedVector<FileRead, 16> m_listReads;
     ::mm::mtl::FixedVector<FileRead, 16> m_texReads;
     ::mm::mtl::FixedVector<FileRead, 6> m_subReads;
-    int m_reserved3d8;          // 0x3D8: zeroed by the constructor and entryJob
+    // 0x3D8: the stream thread's step (fn_71007D80E0 switches on it, 11 ends a job; the constructor and entryJob
+    // zero it; the name is not the original's)
+    int m_step;
     unsigned int m_memSize;     // 0x3DC: setupMem's size
     unsigned int m_reqLimitMax;  // 0x3E0: setupMem's third argument
     unsigned int m_reqLimit;    // 0x3E4: setupMem's third argument; fn_71007DA820 compares m_reqSize with it
     unsigned int m_reqSize;     // 0x3E8: the memory requests' sizes added up
-    unsigned int m_reserved3ec;  // 0x3EC: zeroed with m_reqSize by setupMem
+    // 0x3EC: how much of the last memory request step 7 copied so far (0x80000 at a time; the name is not the
+    // original's)
+    unsigned int m_copyOffset;
     unsigned int m_flags;       // 0x3F0: bits 0 and 11 pick the free-object search's direction, bit 10 a wait
     int m_reserved3f4;          // 0x3F4: zeroed by the constructor, setupMem and release
     unsigned char pad_3f8[0x4];

@@ -48,6 +48,9 @@ public:
     enum DrTexUseMode {};
 
     void release();
+    // the stream thread's step 2 calls it on every list of the manager's m_stmList: the use mode taken from
+    // the stock's, then m_func called until it returns false
+    void fn_71007DCD00();
     void afterUpdate(DrStmListAfterArg& arg);
     void memChkUpdate(DrStmListAfterArg& arg);
     // the entries of the stream's info read (the constructor ends with it)

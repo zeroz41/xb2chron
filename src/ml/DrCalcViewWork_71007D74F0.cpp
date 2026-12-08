@@ -85,6 +85,7 @@ DrCalcStmListObj::ResTexObj* DrCalcStmListObj::getResLowTexObj() {
 
 
 unsigned int DrCalcTexStreamMan::MEM_4K_ALIGNMENT = 0x1000;
+unsigned int DrCalcTexStreamMan::MEM_LARGE_SIZE = 0x800000;
 
 CriticalSection& DrCalcTexStreamMan::getCriticalSection() {
     static CriticalSection s_cs;
@@ -108,7 +109,7 @@ DrCalcTexStreamMan::DrCalcTexStreamMan()
     m_maxFreeSize = 0;
     m_waitSize = 0;
     m_reserved408 = 0;
-    m_reserved3d8 = 0;
+    m_step = 0;
     for (int i = 0; i < 2; i++) {
         m_stmSubLists[i].m_head = nullptr;
         m_stmSubLists[i].m_tail = nullptr;
@@ -203,7 +204,7 @@ unsigned int DrCalcTexStreamMan::fn_71007D80C0(DrCalcTexStreamMan* man) {
 }
 
 void DrCalcTexStreamMan::entryJob() {
-    m_reserved3d8 = 0;
+    m_step = 0;
     __atomic_fetch_or(&m_threadFlags, 2, __ATOMIC_SEQ_CST);
     m_event.setSignal(true);
 }
@@ -211,6 +212,47 @@ void DrCalcTexStreamMan::entryJob() {
 void DrCalcTexStreamMan::fn_71007D8420() {
     while (__atomic_load_n(&m_threadFlags, __ATOMIC_SEQ_CST) & 2) {
         nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(0));
+    }
+}
+
+DrCalcTexStmObj* DrCalcTexStreamMan::fn_71007DA0F0(unsigned int size) {
+    if (m_flags & 0x801) {
+        return fn_71007DA120(size, nullptr);
+    }
+    return fn_71007DA2A0(size);
+}
+
+DrCalcTexStmObj* DrCalcTexStreamMan::fn_71007DA3F0(unsigned int size) {
+    if (size < MEM_LARGE_SIZE && (m_flags & 0x801)) {
+        return fn_71007DA120(size, nullptr);
+    }
+    return fn_71007DA2A0(size);
+}
+
+void DrCalcTexStreamMan::fn_71007DA420(DrCalcTexStmObj*& obj) {
+    if (obj != nullptr) {
+        if (!(obj->m_flags & 0x800)) {
+            clearMemObj(obj);
+        }
+        obj = nullptr;
+    }
+}
+
+void DrCalcTexStreamMan::clearMemObj(DrCalcTexStmObj* obj) {
+    DrCalcTexStmObj* prev = obj->m_prev;
+    obj->m_flags = 0;
+    if (prev != nullptr && !(prev->m_flags & 1)) {
+        prev->m_size = prev->m_size + obj->m_size;
+        m_memList.remove(obj);
+        m_spareList.pushBack(obj);
+        obj = prev;
+    }
+    DrCalcTexStmObj* next = obj->m_next;
+    if (next != nullptr && !(next->m_flags & 1)) {
+        obj->m_size += next->m_size;
+        m_memList.remove(next);
+        next->m_flags = 0;
+        m_spareList.pushBack(next);
     }
 }
 
@@ -392,5 +434,10 @@ void DrCalcStmListObj::release() {
         m_useCount = 0;
     }
 }
+
+
+DrCalcTexStmObj::DrCalcTexStmObj() : m_pMem(), m_size(), m_flags(), m_reserved28() {}
+
+DrCalcTexStmObj::~DrCalcTexStmObj() {}
 
 }

@@ -35,7 +35,8 @@ public:
             prev->m_next = nullptr;
         } else {
             prev->m_next = next;
-            obj->m_next->m_prev = obj->m_prev;
+            T* objNext = obj->m_next;
+            objNext->m_prev = obj->m_prev;
         }
         obj->m_prev = nullptr;
         obj->m_next = nullptr;
