@@ -11,7 +11,8 @@ public:
     // not known
     enum TYPE {};
 
-    FadePlanner() : pad_8(0) {}  // inline (no symbol; FadeManager's constructor inlines it)
+    // out of line in SW2 (0x71000FB3A0, right before update; FadeManager's constructor ends with a branch to it)
+    FadePlanner();
     virtual ~FadePlanner() {}  // slot 0
     void update(float);  // counts each pending entry's timer down by the frame step and plays it at < 0
     void play(TYPE type);
@@ -45,14 +46,14 @@ public:
     // one planned fade per FadePlanner::TYPE (play(type) indexes it, update counts each timer down); the name is
     // not the original's
     struct Entry {
-        Entry() : pad_0(0), pad_4(0), pad_8(0), pad_c(0), pad_10(mm::Col4::black), pad_20(0.0f) {}
-
-        unsigned int pad_0;  // 0x0: flags (bit 0: enabled, request sets bit 1; bit 2: the timer at 0x20 runs, update clears it when it fires)
-        unsigned int pad_4;  // 0x4: play passes it on as the fade's value (0 while event::SkipManager skips)
-        unsigned int pad_8;  // 0x8: request's delay in frames (0: play at once)
-        unsigned int pad_c;  // 0xc: the event::FadeCtrl slot play writes
-        mm::Col4 pad_10;  // 0x10: the colour play copies into that slot
-        float pad_20;  // 0x20: the timer update counts down
+        // SW2: member initializers and no constructor of its own: FadePlanner's value-initializes the array (the
+        // whole room zeroed first, then the fields set: 0x71000FB3A0)
+        unsigned int pad_0 = 0;  // 0x0: flags (bit 0: enabled, request sets bit 1; bit 2: the timer at 0x20 runs, update clears it when it fires)
+        unsigned int pad_4 = 0;  // 0x4: play passes it on as the fade's value (0 while event::SkipManager skips)
+        unsigned int pad_8 = 0;  // 0x8: request's delay in frames (0: play at once)
+        unsigned int pad_c = 0;  // 0xc: the event::FadeCtrl slot play writes
+        mm::Col4 pad_10 = mm::Col4::black;  // 0x10: the colour play copies into that slot
+        float pad_20 = 0.0f;  // 0x20: the timer update counts down
     };
 
     unsigned int pad_8;  // 0x8

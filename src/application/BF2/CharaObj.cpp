@@ -6230,6 +6230,8 @@ void EffectCtrl::setMount(IAttachActor* actor, const char* name, const mm::Vec3&
 
 EffectCtrl::~EffectCtrl() {}
 
+FadePlanner::FadePlanner() : pad_8(0), pad_c() {}
+
 void FadePlanner::update(float step) {
     for (int i = 0; i < 4; i++) {
         Entry& entry = pad_c[i];
@@ -9748,6 +9750,10 @@ EffectManager::~EffectManager() {}
 namespace event {
 
 // 1.0.0's BouManager::clear: detaches from the view first when attached
+BouRect::BouRect() : mm::Rect<int>(mm::Rect<int>::zero()) {}
+
+BouManager::BouManager() : m_flags(), m_debugFlags() {}
+
 inline void BouManager::clear() {
     endActive();
     if (m_flags.test(1)) {
@@ -11454,6 +11460,7 @@ bool Manager::end() {
             sendMessage(static_cast<MSG_TYPE>(11));
             m_flags |= 0x20;
         }
+        mm::mtl::PtrSingleton<fw::EffectManager>::sys()->fn_7100174490();
         if (m_flags & 1) {
             return false;
         }
@@ -11534,7 +11541,7 @@ bool Manager::setupSceneEnd() {
     return false;
 }
 
-bool SeqManager::isSetupSceneEnd() const {
+bool SeqManager::isSetupSceneEnd() {
     if (m_cmdQueue.contains(&m_startLoading) || m_cmdQueue.contains(&m_startOther)) {
         return false;
     }

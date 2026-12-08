@@ -53,6 +53,9 @@ public:
     // 2.0.0's symbols name it. What it does: hands the flag to setDisableCollision on effect::SystemManager::getPtr()'s
     // system; GfMapManager passes false before building a map's data, true before destroying it (then waits a frame).
     void setDisableCollision(bool flag);
+    // SW2 only (0x7100174490): clears a field of the emitter manager effect::SystemManager::getPtr()'s system holds
+    // (fn_71008AEF20 zeroes EmitterManager::get()'s 0x46d0); event::Manager::end and stop call it on every end
+    void fn_7100174490();
     // the casters' sends of one layer
     class CasterGroup : public ::mm::mtl::IntrusiveList<EffectCasterSend> {};
     // out of line (Framework::createManager calls it with its config's count and scene)

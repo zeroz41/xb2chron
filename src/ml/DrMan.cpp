@@ -1347,16 +1347,16 @@ void DrMan::setAlphaRenderTarget() {
 }
 
 void DrMan::setGblIdx(int index) {
-    if ((m_dispOffBits[index >> 5] & (1 << (index & 0x1F))) == 0) {
+    if ((m_dispOff.m_cpu->m_bits[index >> 5] & (1 << (index & 0x1F))) == 0) {
         m_pixlMan->callShadowCacheVariance();
-        m_dispOffBits[index >> 5] |= 1 << (index & 0x1F);
+        m_dispOff.m_cpu->m_bits[index >> 5] |= 1 << (index & 0x1F);
     }
 }
 
 void DrMan::offGblIdx(int index) {
-    if ((m_dispOffBits[index >> 5] & (1 << (index & 0x1F))) != 0) {
+    if ((m_dispOff.m_cpu->m_bits[index >> 5] & (1 << (index & 0x1F))) != 0) {
         m_pixlMan->callShadowCacheVariance();
-        m_dispOffBits[index >> 5] &= ~(1 << (index & 0x1F));
+        m_dispOff.m_cpu->m_bits[index >> 5] &= ~(1 << (index & 0x1F));
     }
 }
 

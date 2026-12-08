@@ -617,7 +617,7 @@ void DrCalcClipObj::seachTree(const MdsClipListTreeData* pTree, const mm::Vec3& 
             if (!(m_pBitTbl[pShape->bit >> 5] & (1 << (pShape->bit & 31)))) {
                 const CheckEntry* pCheck = m_pCheckData + pLeaves[i];
                 if (pCheck->dispBit == 0 ||
-                    !(DrMan::getIns()->m_dispOffBits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) {
+                    !(DrMan::getIns()->m_dispOff.m_render->m_bits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) {
                     if ((this->*s_pColiCheck[pShape->type])(reinterpret_cast<const unsigned char*>(m_pRes) + pShape->dataOfs, pos)) {
                         m_pBitTbl[pShape->bit >> 5] |= 1 << (pShape->bit & 31);
                         if (m_pBitData != nullptr) {
@@ -657,7 +657,7 @@ void DrCalcClipObj::seachCheckTree(const MdsClipListTreeData* pTree, const mm::V
             if (!(pBit->flags & 2) && (m_pBitTbl[pShape->bit >> 5] & (1 << (pShape->bit & 31)))) {
                 const CheckEntry* pCheck = m_pCheckData + pLeaves[i];
                 if ((pCheck->dispBit == 0 ||
-                     !(DrMan::getIns()->m_dispOffBits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) &&
+                     !(DrMan::getIns()->m_dispOff.m_render->m_bits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) &&
                     !(pBit->range < radius) && pBit->priority >= m_hitPriority &&
                     !(m_pBitWork[pShape->bit >> 5] & (1 << (pShape->bit & 31)))) {
                     if ((this->*s_pColiCheck[pShape->type])(reinterpret_cast<const unsigned char*>(m_pRes) + pShape->dataOfs,
@@ -696,7 +696,7 @@ void DrCalcClipObj::seachOffTree(const MdsClipListTreeData* pTree, const mm::Vec
             if (m_pBitWork[pShape->bit >> 5] & (1 << (pShape->bit & 31))) {
                 const CheckEntry* pCheck = m_pCheckData + *pLeaves;
                 if (pCheck->dispBit == 0 ||
-                    !(DrMan::getIns()->m_dispOffBits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) {
+                    !(DrMan::getIns()->m_dispOff.m_render->m_bits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) {
                     const BitInfo* pBit = m_pBitData + pShape->bit;
                     if (!(pBit->range < radius) && pBit->priority >= m_hitPriority) {
                         if ((this->*s_pColiCheck[pShape->type])(

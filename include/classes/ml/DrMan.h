@@ -5,6 +5,7 @@
 #include "classes/ml/IWorkBackground.h"
 #include "mm/Vec3.h"
 #include "classes/ml/IDrDrawWorkInfo.h"
+#include "classes/ml/threadval.h"
 
 namespace cloud { class CloudMan; }
 namespace grlib { class CGLibTextureBuffer; }
@@ -286,12 +287,14 @@ public:
     float m_seamBaseVertexMiddle;
     // SW2: 4 more bytes (the constructor stores 0.998 at 0x1DDC, SW1 at 0x1D10)
     unsigned char pad_1D0C[0x18];
-    // 0x1DE8 (SW2): an IThreadValue (table lbl_7100E50B20, 0x88 bytes: WorkCpu::entrySwap takes it) replaces SW1's
-    // pointer: ScnObjAccPartsEtcPos::isDisp reads the bits through the record at +8 (+8 in it). The type is not
-    // modelled yet: this member stands in at its start so the shared source compiles, and no SW2 reader of it matches
-    unsigned int* m_dispOffBits;
-    unsigned char pad_1DF0[0x80];
-    unsigned char pad_1E70[0x18];  // 0x1E70: the constructor's bytes and words up to m_specLv (0x1E88, updateSpec)
+    // 0x1DE8 (SW2): the display-off bits, a threadval (table lbl_7100E50B20, 0xA0 bytes; its swap 0x71007D4E00 has
+    // the template's tail at 0x78..0x9C) in place of SW1's pointer: readers (DrEnvironmentObjLgt::callback_Chk_*,
+    // DrMdoCtlSeamInstMap::initInstMapParts) take the render copy's (0x1DF0) bits, setGblIdx/offGblIdx
+    // (0x71007D24D0/0x71007D2530) the calculation copy's (0x1DF8). The struct and names are not the original's
+    struct DISP_OFF {
+        unsigned int* m_bits;
+    };
+    threadval<DISP_OFF> m_dispOff;
     // 0x1D28: DrPixlPostParm::updateSpec applies the post parameters of this level when it changes: 1 turns most
     // effects off, 0 restores DrIniSys's, 2 and 3 adjust (name inferred)
     int m_specLv;

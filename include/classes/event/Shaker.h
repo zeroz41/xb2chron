@@ -23,12 +23,13 @@ public:
     // ShakeManager::idle: shakes with resource idx for time frames (none: until stopped), fading in and out over
     // fadeIn/fadeOut frames (the parameter names are not the original's)
     bool play(unsigned int idx, float time, float fadeIn, float fadeOut) {
-        m_cur = &m_res[idx];
+        // SW2 sets the flags before the resource (setIdleShake stores 0x30 before 0x338)
         if (time > 0.0f) {
             m_flags |= 3;
         } else {
             m_flags = (m_flags & ~3u) | 1;
         }
+        m_cur = &m_res[idx];
         m_frame = 0.0f;
         m_fadeInFrame = 0.0f;
         m_time = time;

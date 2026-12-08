@@ -25,7 +25,9 @@ public:
         }
     }
     // whether cmd is queued (inlined by the event script commands and CharaObj::stopHead); the name is not the original's
-    bool contains(const ICmd* cmd) const {
+    // not const: the original reads the item through the mutable operator[] (the room plus 8, then i * 0x128 added in
+    // the load: ScriptCharaFacial::doit), which the const operator[] does not give
+    bool contains(const ICmd* cmd) {
         for (unsigned int i = 0; i < m_items.size(); i++) {
             if (m_items[i].m_cmd == cmd) {
                 return true;

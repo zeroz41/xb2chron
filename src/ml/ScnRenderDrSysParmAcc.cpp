@@ -872,7 +872,7 @@ bool ScnObjAccPartsEtcPos::isDisp(unsigned int index) const {
     const DrMdoCtlSeam::EtcPos::Data* data = m_entry->m_data;
     unsigned short dispIdx =
         reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(data) + data->dispIdxOfs)[index];
-    if (dispIdx != 0 && (DrMan::getIns()->m_dispOffBits[dispIdx >> 5] & (1 << (dispIdx & 0x1F))) != 0) {
+    if (dispIdx != 0 && (DrMan::getIns()->m_dispOff.m_render->m_bits[dispIdx >> 5] & (1 << (dispIdx & 0x1F))) != 0) {
         return false;
     }
     return true;

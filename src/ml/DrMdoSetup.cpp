@@ -520,11 +520,11 @@ void DrMdoCtlSeamBaseMap::releaseFreeSeamBase(DrResMdoSeamWrkBase* wrk) {
         if (before != nullptr) {
             before->m_prev = nullptr;
         }
-    } else {
-        if (before != nullptr) {
-            before->m_prev = after;
-        }
+    } else if (before != nullptr) {
+        before->m_prev = after;
         after->m_next = before;
+    } else {
+        after->m_next = nullptr;
     }
     if (m_basePool.m_usedTail == wrk) {
         m_basePool.m_usedTail = before;
@@ -654,11 +654,11 @@ void DrMdoCtlSeamEnvMap::releaseFreeSeamEnvMap(DrResMdoSeamWrkEnv* wrk) {
         if (before != nullptr) {
             before->m_prev = nullptr;
         }
-    } else {
-        if (before != nullptr) {
-            before->m_prev = after;
-        }
+    } else if (before != nullptr) {
+        before->m_prev = after;
         after->m_next = before;
+    } else {
+        after->m_next = nullptr;
     }
     if (m_envPool.m_usedTail == wrk) {
         m_envPool.m_usedTail = before;
@@ -750,11 +750,11 @@ void DrMdoCtlSeamMpfMap::releaseFreeSeamMpf(DrResMdoSeamWrkMpf* wrk) {
         if (before != nullptr) {
             before->m_prev = nullptr;
         }
-    } else {
-        if (before != nullptr) {
-            before->m_prev = after;
-        }
+    } else if (before != nullptr) {
+        before->m_prev = after;
         after->m_next = before;
+    } else {
+        after->m_next = nullptr;
     }
     if (m_mpfPool.m_usedTail == wrk) {
         m_mpfPool.m_usedTail = before;
@@ -838,7 +838,7 @@ bool DrMdoCtlSeamMpfMap::readMpfModelCheck(const mm::Vec3& pos) {
     const MapHead* head = m_pMapHead;
     int num = head->m_mpfMdlNum;
     bool ret = true;
-    const unsigned int* offBits = m_pDrMan->m_dispOffBits;
+    const unsigned int* offBits = m_pDrMan->m_dispOff.m_render->m_bits;
     const DrResMdoSeamWrkMpf::MapEntry* entry = reinterpret_cast<const DrResMdoSeamWrkMpf::MapEntry*>(
         reinterpret_cast<const unsigned char*>(head) + head->m_mpfMdlTblOfs);
     for (int i = 0; i < num; i++, entry++) {
@@ -2279,7 +2279,7 @@ void DrMdoCtlMpf::update() {
     if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
         m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        int idx = DrMan::s_nDblIdx;
+        int idx = DrMan::s_nTriIdx;
         unsigned int bit = CTL2_ALPHA_SLOT << idx;
         if (bit & m_ctlFlags2) {
             m_ctlFlags2 &= ~bit;
@@ -2526,14 +2526,14 @@ void DrMdoCtlMpfAuto::autoMpfRelease() {
 }
 
 DrMdoCtlMpfAuto::DrMdoCtlMpfAuto() {
-    m_buffNum = 0;
-    m_autoFlags = 0;
     m_lodMask = 0;
+    m_pos[0] = m_pos[1] = m_pos[2] = 0.0f;
     m_workNum = 0;
     m_workNum2 = 0;
-    m_pos[0] = m_pos[1] = m_pos[2] = 0.0f;
     m_pHeader = nullptr;
     m_pPoliData = nullptr;
+    m_buffNum = 0;
+    m_autoFlags = 0;
 }
 
 DrMdoCtlMpfAuto::~DrMdoCtlMpfAuto() {
@@ -3128,10 +3128,10 @@ void DrMdoCtlNom::update() {
     if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
         m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nDblIdx;
+        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nTriIdx;
         if (m_ctlFlags2 & bit) {
             m_ctlFlags2 &= ~bit;
-            m_singleAlpha = m_alpha[DrMan::s_nDblIdx];
+            m_singleAlpha = m_alpha[DrMan::s_nTriIdx];
         }
     }
     updateNom();
@@ -3631,10 +3631,10 @@ void DrMdoCtlPos::update() {
     if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
         m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nDblIdx;
+        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nTriIdx;
         if (m_ctlFlags2 & bit) {
             m_ctlFlags2 &= ~bit;
-            m_singleAlpha = m_alpha[DrMan::s_nDblIdx];
+            m_singleAlpha = m_alpha[DrMan::s_nTriIdx];
         }
     }
     if (m_mdlFlags & 8) {
@@ -4260,11 +4260,11 @@ void DrMdoCtlSeam::releaseFreeSeamTexture(DrResMdoSeamTexture* tex, bool keepMem
             if (before != nullptr) {
                 before->m_prev = nullptr;
             }
-        } else {
-            if (before != nullptr) {
-                before->m_prev = after;
-            }
+        } else if (before != nullptr) {
+            before->m_prev = after;
             after->m_next = before;
+        } else {
+            after->m_next = nullptr;
         }
         if (m_texturePool.m_usedTail == res) {
             m_texturePool.m_usedTail = before;
@@ -4294,7 +4294,8 @@ void DrMdoCtlSeam::releaseFreeSeamTexture(DrResMdoSeamTexture* tex, bool keepMem
     } else {
         DrResMdoSeamMemObj* memObj = tex->m_memObj;
         DrResMdoSeamMemObj* heightMemObj = tex->m_heightMemObj;
-        m_pTextureNo[tex->m_dataIdx] = 0;
+        unsigned int idx = tex->m_dataIdx;
+        m_pTextureNo[idx] = 0;
         tex->release();
         tex->m_memObj = nullptr;
         toFree(tex);
@@ -4323,11 +4324,11 @@ void DrMdoCtlSeam::releaseFreeSeamTexList(DrResMdoSeamTexList* list, bool keepMe
             if (before != nullptr) {
                 before->m_prev = nullptr;
             }
-        } else {
-            if (before != nullptr) {
-                before->m_prev = after;
-            }
+        } else if (before != nullptr) {
+            before->m_prev = after;
             after->m_next = before;
+        } else {
+            after->m_next = nullptr;
         }
         if (m_texListPool.m_usedTail == res) {
             m_texListPool.m_usedTail = before;
@@ -4356,7 +4357,8 @@ void DrMdoCtlSeam::releaseFreeSeamTexList(DrResMdoSeamTexList* list, bool keepMe
         toFree(list);
     } else {
         DrResMdoSeamMemObj* memObj = list->m_memObj;
-        m_pTexListNo[list->m_dataIdx] = 0;
+        unsigned int idx = list->m_dataIdx;
+        m_pTexListNo[idx] = 0;
         list->release();
         list->m_memObj = nullptr;
         toFree(list);
@@ -4405,11 +4407,11 @@ void DrMdoCtlSeam::releaseFreeSeamVertex(DrResMdoSeamVertex* vtx, bool keepMem) 
             if (before != nullptr) {
                 before->m_prev = nullptr;
             }
-        } else {
-            if (before != nullptr) {
-                before->m_prev = after;
-            }
+        } else if (before != nullptr) {
+            before->m_prev = after;
             after->m_next = before;
+        } else {
+            after->m_next = nullptr;
         }
         if (m_vertexPool.m_usedTail == res) {
             m_vertexPool.m_usedTail = before;
@@ -4438,7 +4440,8 @@ void DrMdoCtlSeam::releaseFreeSeamVertex(DrResMdoSeamVertex* vtx, bool keepMem) 
         toFree(vtx);
     } else {
         DrResMdoSeamMemObj* memObj = vtx->m_memObj;
-        m_pVertexNo[vtx->m_dataIdx] = 0;
+        unsigned int idx = vtx->m_dataIdx;
+        m_pVertexNo[idx] = 0;
         vtx->release();
         vtx->m_memObj = nullptr;
         toFree(vtx);
@@ -4610,10 +4613,10 @@ void DrMdoCtlSeamAll::dispOffUpdate() {
     if (m_ctlFlags2 & CTL2_SINGLE_ALPHA) {
         m_ctlFlags2 &= ~CTL2_ALPHA_SLOTS;
     } else {
-        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nDblIdx;
+        unsigned int bit = CTL2_ALPHA_SLOT << DrMan::s_nTriIdx;
         if (m_ctlFlags2 & bit) {
             m_ctlFlags2 &= ~bit;
-            m_singleAlpha = m_alpha[DrMan::s_nDblIdx];
+            m_singleAlpha = m_alpha[DrMan::s_nTriIdx];
         }
     }
     if (calcBegin()) {
@@ -4738,7 +4741,7 @@ void DrMdoCtlSeamInstMap::initInstMapParts(DrResMdoSeamWrkInst* wrk, DrResMdoSea
     const DrResMdoSeamWrkInst::MapEntry* tbl = reinterpret_cast<const DrResMdoSeamWrkInst::MapEntry*>(
         reinterpret_cast<const unsigned char*>(m_pMapHead) + m_pMapHead->m_instMapTblOfs);
     m_instMemSize += tbl[wrk->m_dataIdx].m_size;
-    wrk->setupWork(matRes, m_triUniformArray, m_pDrMan->m_allocHandle, this, head, m_pDrMan->m_dispOffBits, 500,
+    wrk->setupWork(matRes, m_triUniformArray, m_pDrMan->m_allocHandle, this, head, m_pDrMan->m_dispOff.m_render->m_bits, 500,
                    &m_instAnm);
     unsigned int idx = wrk->m_dataIdx;
     m_pInstBits[idx >> 5] |= 1 << (idx & 0x1F);
@@ -4846,11 +4849,11 @@ void DrMdoCtlSeamLowMap::releaseFreeSeamLow(DrResMdoSeamWrkLow* wrk) {
         if (before != nullptr) {
             before->m_prev = nullptr;
         }
-    } else {
-        if (before != nullptr) {
-            before->m_prev = after;
-        }
+    } else if (before != nullptr) {
+        before->m_prev = after;
         after->m_next = before;
+    } else {
+        after->m_next = nullptr;
     }
     if (m_lowPool.m_usedTail == wrk) {
         m_lowPool.m_usedTail = before;
@@ -4916,11 +4919,11 @@ void DrMdoCtlSeamLight::releaseFreeSeamLight(DrResMdoSeamWrkLight* wrk) {
             if (before != nullptr) {
                 before->m_prev = nullptr;
             }
-        } else {
-            if (before != nullptr) {
-                before->m_prev = after;
-            }
+        } else if (before != nullptr) {
+            before->m_prev = after;
             after->m_next = before;
+        } else {
+            after->m_next = nullptr;
         }
         if (m_lightPool.m_usedTail == wrk) {
             m_lightPool.m_usedTail = before;
@@ -5896,7 +5899,8 @@ void DrMdoCtlSeamRead::callBaseVertexStream(_wkSeamReadWait* wait) {
 }
 
 void DrMdoCtlSeamRead::callHeightTexutreStream(_wkSeamReadWait* wait) {
-    if (m_pTextureNo[wait->m_idx] == 0) {
+    unsigned int idx = wait->m_idx;
+    if (m_pTextureNo[idx] == 0) {
         return;
     }
     const MapHead::TexSize* tbl = reinterpret_cast<const MapHead::TexSize*>(
@@ -5912,7 +5916,8 @@ void DrMdoCtlSeamRead::callHeightTexutreStream(_wkSeamReadWait* wait) {
     if (memObj != nullptr) {
         int readIdx;
         if (m_seamRead.read(readIdx, entry->m_heightOfs, entry->m_heightSize, memObj)) {
-            unsigned int texNo = m_pTextureNo[wait->m_idx] - 1;
+            unsigned int texIdx = wait->m_idx;
+            unsigned int texNo = m_pTextureNo[texIdx] - 1;
             DrResMdoSeamTexture* tex = &m_texturePool.m_works[texNo];
             tex->m_cnt = 0;
             tex->m_heightCnt = 0;
@@ -7079,16 +7084,30 @@ const unsigned char DrMdoShdSetShadow::s_pShwTypeDec[30] = {17, 33, 49, 17, 33, 
                                                         18, 34, 50, 18, 34, 50, 18, 34, 50, 18, 34, 50, 18, 34, 50};
 const unsigned char* DrMdoShdSetShadow::s_pShwFethcTbl[2] = {s_pShwFethcDef, s_pShwFethcMof};
 
+// SW2 has no out-of-line copy: every setter inlines it (SW1 kept it at 0x710077D8F4); inline so none is emitted
+inline void DrMdoShdSet::setOneTexShaderSet(int texEntry, unsigned int location) {
+    DrAPCache* ap = DrMan::get()->m_apCache;
+    const MdsMatTexEntry* entry = &m_pMdl->m_pWrkMatRes->getTexEntries()[texEntry];
+    const grlib::CGLibTextureBuffer* tex = m_pMdl->m_pWrkMatRes->m_ppTexture[entry->m_texIdx];
+    unsigned short mipmap = tex->getMipmap();
+    ap->setTexture(*tex, m_pMdl->m_pWrkMatRes->m_pSampler->m_samplers[mipmap ? entry->m_samplerMip : entry->m_samplerNoMip],
+                   location);
+}
+
 void DrMdoShdSetShadow::shwShd_Obj(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7108,13 +7127,17 @@ void DrMdoShdSetShadow::shwShd_Obj(int shd, const MdsMatInfoHeader* info, int tr
 void DrMdoShdSetShadow::shwShd_ObjT(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7168,13 +7191,17 @@ void DrMdoShdSetShadow::shwShd_InstT(int shd, const MdsMatInfoHeader* info, int,
 void DrMdoShdSetShadow::shwShd_Mot(int shd, const MdsMatInfoHeader* info, int, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7191,13 +7218,17 @@ void DrMdoShdSetShadow::shwShd_Mot(int shd, const MdsMatInfoHeader* info, int, i
 void DrMdoShdSetShadow::shwShd_MotT(int shd, const MdsMatInfoHeader* info, int, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7273,7 +7304,8 @@ void DrMdoShdSetShadow::shwShd_Fw(int shd, const MdsMatInfoHeader* info, int tri
     }
     MdoFlagWaveRes* fw = m_pMdl->m_pWrkMatRes->m_pFlagWave;
     if (fw) {
-        fw->m_pUniformArray->m_pArray[fw->m_pData[matIdx]].setUniformBlock(obj->m_shaderSel[4]);
+        unsigned int idx = fw->m_pData[matIdx];
+        fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[4]);
     }
     m_pMdl->m_curTriBlockIdx = triIdx;
 }
@@ -7495,13 +7527,17 @@ void DrMdoShdSetPrePass::preshd_Obj(int shd, const MdsMatInfoHeader* info, int t
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7518,13 +7554,17 @@ void DrMdoShdSetPrePass::preshd_ObjT(int shd, const MdsMatInfoHeader* info, int 
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7546,13 +7586,17 @@ void DrMdoShdSetPrePass::preshd_ObjT_Al(int shd, const MdsMatInfoHeader* info, i
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7609,13 +7653,17 @@ void DrMdoShdSetPrePass::preshd_Mot(int shd, const MdsMatInfoHeader* info, int, 
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx == shd) {
@@ -7631,13 +7679,17 @@ void DrMdoShdSetPrePass::preshd_MotT(int shd, const MdsMatInfoHeader* info, int,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7654,13 +7706,17 @@ void DrMdoShdSetPrePass::preshd_MotT_Al(int shd, const MdsMatInfoHeader* info, i
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7741,13 +7797,17 @@ void DrMdoShdSetPrePass::preshd_Obj_Al(int shd, const MdsMatInfoHeader* info, in
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7802,13 +7862,17 @@ void DrMdoShdSetPrePass::preshd_ObjT_Al_FS(int shd, const MdsMatInfoHeader* info
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7873,13 +7937,17 @@ void DrMdoShdSetPrePass::preshd_Mot_Al(int shd, const MdsMatInfoHeader* info, in
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -7936,13 +8004,17 @@ void DrMdoShdSetPrePass::preshd_MotT_Al_FS(int shd, const MdsMatInfoHeader* info
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -8103,13 +8175,17 @@ void DrMdoShdSetPrePass::preshd_Fw(int shd, const MdsMatInfoHeader* info, int tr
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -8129,7 +8205,8 @@ void DrMdoShdSetPrePass::preshd_Fw(int shd, const MdsMatInfoHeader* info, int tr
     }
     MdoFlagWaveRes* fw = m_pMdl->m_pWrkMatRes->m_pFlagWave;
     if (fw) {
-        fw->m_pUniformArray->m_pArray[fw->m_pData[matIdx]].setUniformBlock(obj->m_shaderSel[10]);
+        unsigned int idx = fw->m_pData[matIdx];
+        fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
     }
     m_pMdl->m_curTriBlockIdx = triIdx;
 }
@@ -8138,13 +8215,17 @@ void DrMdoShdSetPrePass::preshd_Fw_Al(int shd, const MdsMatInfoHeader* info, int
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
     DrMdoCtl* mdl = m_pMdl;
+    bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
             mdl->m_bindFlags[1] = 1;
-            m_pMdl->m_curShaderIdx = -1;
+            changed = true;
         }
     } else if (mdl->m_bindFlags[1] != 0) {
         mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
         m_pMdl->m_curShaderIdx = -1;
     }
     if (m_pMdl->m_curShaderIdx != shd) {
@@ -8204,7 +8285,8 @@ void DrMdoShdSetPrePass::preshd_Fw_Al(int shd, const MdsMatInfoHeader* info, int
     list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
     MdoFlagWaveRes* fw = m_pMdl->m_pWrkMatRes->m_pFlagWave;
     if (fw) {
-        fw->m_pUniformArray->m_pArray[fw->m_pData[matIdx]].setUniformBlock(obj->m_shaderSel[10]);
+        unsigned int idx = fw->m_pData[matIdx];
+        fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
     }
     m_pMdl->m_curTriBlockIdx = triIdx;
 }

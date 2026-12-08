@@ -257,7 +257,7 @@ public:
     void play(const char* name);
     void setupScene();
     // Manager::setupSceneEnd waits on it (0x7100148CC8, 3.0.1 symbol)
-    bool isSetupSceneEnd() const;
+    bool isSetupSceneEnd();
     void startScene();
     void render();
     void end();
