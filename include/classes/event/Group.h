@@ -21,6 +21,9 @@ public:
     int pad_418;
     unsigned char pad_41c[0x4];
     long pad_420;
+    // Switch 2 grows Group by 8 bytes (its D0 deletes 0x430; SW1 0x428); nothing reads them, and GroupManager's
+    // matrix stays at 0x450, so they fill what was GroupManager's padding after the group
+    unsigned char pad_428[0x8];
 };
 }  // namespace event
 

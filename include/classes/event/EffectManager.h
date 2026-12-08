@@ -13,7 +13,7 @@ namespace event {
 // table 0x7100B3CED8; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::EffectManager>
 class EffectManager : public IManager, public mm::mtl::Singleton<EffectManager> {
 public:
-    virtual ~EffectManager();  // slot 0
+    virtual ~EffectManager() {}  // slot 0
     EffectManager();  // out of line (Singleton<EffectManager>::getPtr calls it)
     // called by the evt_setup script plugin (application/BF2/ScriptPlayText); a result its callers ignore is declared void
     void loadResource(const char* name);

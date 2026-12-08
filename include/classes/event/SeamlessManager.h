@@ -14,7 +14,7 @@ namespace event {
 // table 0x7100B3D470; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::SeamlessManager>
 class SeamlessManager : public IManager, public mm::mtl::Singleton<SeamlessManager> {
 public:
-    virtual ~SeamlessManager();  // slot 0
+    virtual ~SeamlessManager() {}  // slot 0
     SeamlessManager();  // out of line (Singleton<SeamlessManager>::getPtr calls it)
     void addFirstSeamPoint(const char* name, const PosAxis& pos);
     void addSeamPoint(float frame, const PosAxis& pos);  // the parameter name is not the original's

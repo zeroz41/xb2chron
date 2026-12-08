@@ -7,7 +7,8 @@ namespace event {
 // table 0x7100B3D868
 class VoiceMaker {
 public:
-    VoiceMaker() : m_flags(0) {}
+    // out of line on Switch 2 (0x7100113E30: VoiceManager's constructor calls it)
+    VoiceMaker();
     virtual ~VoiceMaker() {}  // slot 0
     // clears the path; with use set and a voice name starting "bf", "qst", "fev", "deb" or "kizuna", formats
     // "/stream/<dir>/<voice folder>/<name>/" into m_path and sets bit 0 (the parameter names are not the original's)

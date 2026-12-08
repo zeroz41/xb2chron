@@ -18,7 +18,7 @@ public:
     // out of line (0x710012A11C; 1.0.0 0x710011C8C0): the evt_setup plugin's Singleton<ObjectManager>::getPtr calls it; the event unit
     // that defines it (application/BF2/CharaObj) inlines it into its own getPtr
     ObjectManager();
-    virtual ~ObjectManager();  // slot 0
+    virtual ~ObjectManager() {}  // slot 0
     // each creates an event::ObjectChara (createGfObjTalk: new ObjectChara(name)) and links it in; called by the
     // evt_setup script plugin (application/BF2/ScriptPlayText), names from 1.0.0's symbols
     event::Object* createGfObjTalk(const char* name);

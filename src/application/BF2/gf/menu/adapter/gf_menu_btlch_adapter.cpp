@@ -37,6 +37,9 @@ static GfMenuBtlchAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuBtlchAdapter::update_TimeClear, {7, 4, 0}},
 };
 
+GfMenuBtlchAdapter::GfMenuBtlchAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_update(), m_id(0), m_mode(6), m_converter(nullptr) {}
+
 GfMenuBtlchAdapter::~GfMenuBtlchAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

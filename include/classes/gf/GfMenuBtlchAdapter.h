@@ -24,8 +24,8 @@ public:
         bool (GfMenuBtlchAdapter::*func)(unsigned int id);
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuBtlchAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_update(), m_id(0), m_mode(6), m_converter(nullptr) {}
+    // out of line on Switch 2 (0x71003A3260, before create, which calls it)
+    GfMenuBtlchAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuBtlchAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     // 2.0.0's symbols name them. create: a plugin of that type on the handle (an entry of the 0x20-byte table) and an

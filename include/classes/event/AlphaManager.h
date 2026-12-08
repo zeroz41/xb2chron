@@ -23,7 +23,7 @@ public:
     void update();
     // the debug list (while m_debugFlags bit 0 is set)
     void render();
-    virtual ~AlphaManager();  // slot 0
+    virtual ~AlphaManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
 
 private:

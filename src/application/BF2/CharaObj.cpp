@@ -5841,7 +5841,6 @@ void QuestManager::OnEventProc(event::MSG_TYPE msg) {
 
 StatusManager::StatusManager() : m_flags(0) {}
 
-StatusManager::~StatusManager() {}
 
 void StatusManager::init() {
     clear();
@@ -6850,7 +6849,6 @@ CaptureManager::~CaptureManager() {}
 
 event::ObjectManager::ObjectManager() : m_flags(0), m_dispFlags(0), m_sceneName("default") {}
 
-event::ObjectManager::~ObjectManager() {}
 #include "classes/event/ObjectChara.h"
 #include "classes/event/ObjectEffect.h"
 #include "classes/event/PosAxis.h"
@@ -7858,7 +7856,6 @@ void GroupManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
-GroupManager::~GroupManager() {}
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
@@ -9110,7 +9107,6 @@ void SeamlessManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
-SeamlessManager::~SeamlessManager() {}
 
 SkipManager::SkipManager() : m_flags(0), pad_14(0), m_endFrame(-1.0f) {}
 
@@ -9372,7 +9368,6 @@ void HideManager::OnEventProc(MSG_TYPE msg) {
     }
 }
 
-HideManager::~HideManager() {}
 
 }  // namespace event
 
@@ -9734,9 +9729,7 @@ MemoryManager::~MemoryManager() {}
 
 namespace event {
 
-AlphaManager::~AlphaManager() {}
 
-EffectManager::~EffectManager() {}
 
 }  // namespace event
 #include "classes/event/BouManager.h"
@@ -10445,14 +10438,14 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
         voice->pad_10 &= ~4u;
     }
     voice->m_player.pause(voicePause);
-    if (voicePause != (voice->m_oneShoter.pad_8 & 1)) {
+    if (voicePause != (voice->m_oneShoter.m_flags & 1)) {
         for (unsigned int i = 0; i < voice->m_oneShoter.m_handles.size(); i++) {
             mm::mtl::PtrSingleton<fw::SoundManager>::sys()->pause(*voice->m_oneShoter.m_handles.at(i), voicePause, 0.0f);
         }
         if (voicePause) {
-            voice->m_oneShoter.pad_8 |= 1;
+            voice->m_oneShoter.m_flags |= 1;
         } else {
-            voice->m_oneShoter.pad_8 &= ~1u;
+            voice->m_oneShoter.m_flags &= ~1u;
         }
     }
     if (mm::mtl::Singleton<MovieManager>::getPtr()->pad_10 & 4) {
@@ -11083,13 +11076,15 @@ const char* VoiceMaker::makePath(const char* name) {
     return m_voicePath.m_str;
 }
 
-VoicePlayer::~VoicePlayer() {}
+VoiceMaker::VoiceMaker() : m_flags(0) {}
 
-VoiceOneShoter::~VoiceOneShoter() {}
+VoicePlayer::VoicePlayer()
+    : m_flags(0), m_nextHandle(fw::SoundManager::kNoHandle), m_nextTime(0.0f),
+      m_nowHandle(fw::SoundManager::kNoHandle), m_event(nullptr) {}
+
+VoiceOneShoter::VoiceOneShoter() : m_flags(0) {}
 
 VoiceManager::VoiceManager() : pad_10(0), pad_14(0) {}
-
-VoiceManager::~VoiceManager() {}
 
 void VoiceManager::preloadAuto(float frame, const char* name) {
     if (pad_10 & 1) {
@@ -11124,14 +11119,14 @@ void VoiceManager::OnEventProc(event::MSG_TYPE msg) {
             mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopVoice(m_oneShoter.m_handles[i], 1.0f / 3.0f);
         }
         m_oneShoter.m_handles.clear();
-        m_oneShoter.pad_8 = 0;
+        m_oneShoter.m_flags = 0;
         pad_10 = 0;
         break;
     case 7:
     case 8:
-        if (m_player.m_nextHandle != 0) {
+        if (m_player.m_nextHandle != fw::SoundManager::kNoHandle) {
             mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopVoice(m_player.m_nextHandle, 0.0f);
-            m_player.m_nextHandle = 0;
+            m_player.m_nextHandle = fw::SoundManager::kNoHandle;
         }
         m_player.m_nextName = "";
         m_player.m_keys.clear();
@@ -11143,7 +11138,7 @@ void VoiceManager::OnEventProc(event::MSG_TYPE msg) {
             mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopVoice(m_oneShoter.m_handles[i], 1.0f / 3.0f);
         }
         m_oneShoter.m_handles.clear();
-        m_oneShoter.pad_8 = 0;
+        m_oneShoter.m_flags = 0;
         pad_10 = 0;
         break;
     case 14:
@@ -11257,16 +11252,20 @@ void VolumeManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
+CsSndManager::CsSndManager()
+    : m_flags(0), m_reserved14(0), m_bgmHandle0(fw::SoundManager::kNoHandle),
+      m_bgmHandle1(fw::SoundManager::kNoHandle), m_reserved240(0), m_bgmFrame1(0.0f) {}
+
 inline void CsSndManager::stop0() {
     mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopBgm(m_bgmHandle0, 1.0f);
-    m_bgmHandle0 = 0;
+    m_bgmHandle0 = fw::SoundManager::kNoHandle;
     m_bgmName0 = "";
     m_flags &= ~1;
 }
 
 inline void CsSndManager::stop1() {
     mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopBgm(m_bgmHandle1, 1.0f);
-    m_bgmHandle1 = 0;
+    m_bgmHandle1 = fw::SoundManager::kNoHandle;
     m_bgmName1 = "";
     m_flags &= ~0xe;
 }
@@ -11284,7 +11283,7 @@ inline void CsSndManager::clear() {
 void CsSndManager::update() {
     if (m_flags & 2) {
         if (!mm::mtl::PtrSingleton<fw::SoundManager>::sys()->isPlaying(m_bgmHandle1)) {
-            m_bgmHandle1 = 0;
+            m_bgmHandle1 = fw::SoundManager::kNoHandle;
             m_flags &= ~0xa;
         }
         if (!(m_flags & 4) && mm::mtl::PtrSingleton<fw::SoundManager>::sys()->isPlaying(m_bgmHandle1)) {
@@ -11316,19 +11315,19 @@ void CsSndManager::play(const char* name) {
             stop1();
         }
         const char* wav = mm::mtl::Singleton<Extend>::getPtr()->wav(name);
-        unsigned int handle = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playBgm(
+        fw::SoundManager::Handle handle = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playBgm(
             wav, 1.0f, false, -1, static_cast<fw::SoundCategory>(9));
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->pause(handle, false, 0.0f);
         m_bgmHandle1 = handle;
         m_bgmFrame1 = 0.0f;
         m_startFrame = mm::mtl::Singleton<FrameManager>::getPtr()->getSkipEndFrame();
-        if (m_bgmHandle1 == 0) {
+        if (m_bgmHandle1 == fw::SoundManager::kNoHandle) {
             return;
         }
     } else {
         m_bgmHandle1 = m_bgmHandle0;
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->startBgm(m_bgmHandle0);
-        m_bgmHandle0 = 0;
+        m_bgmHandle0 = fw::SoundManager::kNoHandle;
         m_bgmName0 = "";
         m_flags &= ~1;
     }
