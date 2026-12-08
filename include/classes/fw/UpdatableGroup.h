@@ -9,7 +9,7 @@ namespace fw { class UpdatableObject; }
 namespace mm { namespace mtl { class IAllocator; } }
 
 namespace fw {
-// table 0x7100B424A0; UpdatableObjectManager::initialize makes 32 (0x60 bytes each) and registObject hands one an
+// table 0x7100B424A0; UpdatableObjectManager::initialize makes 32 and registObject hands one an
 // object
 class UpdatableGroup {
 public:
@@ -25,9 +25,11 @@ public:
     // deletes the object and hands its handle back to its map (1.0.0's; 3.0.1 has no out-of-line copy)
     void destroyObject(fw::UpdatableObject* object);
 
-    mm::mtl::List<fw::UpdatableObject*> m_objects;
-    unsigned char pad_48[0x4];  // cleared by the constructor
+    // Switch 2's constructor stores the allocator at 0x8, then the list at 0x10 (0x20 bytes) and clears the word at
+    // 0x30: 0x38 bytes
     mm::mtl::IAllocator* m_allocator;  // the constructor's (the name is not the original's)
+    mm::mtl::List<fw::UpdatableObject*> m_objects;
+    unsigned int m_reserved30;  // cleared by the constructor, read by no code (the name is not the original's)
     // the constructor's: UpdatableObjectManager::initialize passes the group's index (the name is not the original's)
     unsigned int m_index;
 };

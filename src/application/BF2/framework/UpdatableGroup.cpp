@@ -5,10 +5,7 @@
 namespace fw {
 
 UpdatableGroup::UpdatableGroup(mm::mtl::IAllocator* allocator, unsigned int index)
-    : pad_48(), m_allocator(allocator), m_index(index) {
-    m_objects.setAllocator(allocator);
-    m_objects.reserve(0x1000);
-}
+    : m_allocator(allocator), m_objects(allocator), m_reserved30(0), m_index(index) {}
 
 UpdatableGroup::~UpdatableGroup() {
     m_objects.clear();

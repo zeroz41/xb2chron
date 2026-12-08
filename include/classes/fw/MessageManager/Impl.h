@@ -40,7 +40,6 @@ public:
     explicit Impl(mm::mtl::IAllocator* allocator)
         : m_allocator(allocator), m_lastId(0), m_firstId(1), m_lastIdMax(0xFFFFFFFF), m_messages(allocator) {
         m_pointerMap.reserve(allocator, 0x600);
-        m_messages.reserve(0x800);
     }
     ~Impl();
     // the queue emptied and the map's room given back (1.0.0's; inline: 3.0.1 has no out-of-line copy)

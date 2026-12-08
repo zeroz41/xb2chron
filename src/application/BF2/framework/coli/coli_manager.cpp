@@ -52,8 +52,8 @@ inline void ColiManager::Impl::tail() {
 }
 
 ColiManager::Impl::Impl(mm::mtl::IAllocator* allocator, unsigned int count)
-    : m_grand(nullptr), m_coli(nullptr), m_frame(1), m_allocator(allocator) {
-    m_handles.reserve(allocator, count);
+    : m_grand(nullptr), m_coli(nullptr), m_frame(1), m_allocator(allocator), m_handles(allocator) {
+    m_handles.fn_710018F250(count);
     m_handles.setRange(1, 0x7FFFFFFF, 0x7FFFFFFF);
     m_contactTable.clear();
 }
@@ -217,6 +217,12 @@ void ColiManager::Impl::removeObject(ColiObject* object) {
 ColiManager::ColiManager(mm::mtl::IAllocator* allocator, unsigned int count)
     : m_impl(new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE_SW1(884)) Impl(allocator, count)) {}
 
+// inline on Switch 2: the out-of-line deleter ~ColiManager calls (fn_7100161B40, right after this unit) holds its
+// body (finalize) and the frees of its members
+inline ColiManager::Impl::~Impl() {
+    finalize();
+}
+
 ColiManager::~ColiManager() {}
 
 bool ColiManager::initialize() {
@@ -283,17 +289,6 @@ void ColiManager::setGblId(unsigned int id, bool clear) {
     if (coli != nullptr) {
         coli->setGblId(id, clear);
     }
-}
-}  // namespace fw
-
-template mm::mtl::List<fw::ColiManager::Impl::ContactParam>::~List();
-
-template mm::mtl::_ReslistBase<fw::ColiManager::Impl::ContactParam>::~_ReslistBase();
-
-namespace fw {
-
-ColiManager::Impl::~Impl() {
-    finalize();
 }
 
 }  // namespace fw
