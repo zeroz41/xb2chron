@@ -146,7 +146,7 @@ public:
     // (an inferred helper; the name is not the original's)
     void releaseAccCount() {
         if (m_isAccCounted && m_acc.isValid()) {
-            static_cast<GmkBattleLock*>(m_acc.m_gmk)->pad_c4--;
+            static_cast<GmkBattleLock*>(m_acc.m_gmk)->m_enemyCount--;
             m_isAccCounted = false;
         }
     }

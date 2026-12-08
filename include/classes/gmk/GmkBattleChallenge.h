@@ -17,7 +17,7 @@ class GmkBattleChallengeGob;
 class alignas(16) GmkBattleChallenge : public ::gmk::AGmkBase {
 public:
     // user-provided: construct_n<GmkBattleChallenge> stores the defaults below only (no zero fill of the element first)
-    GmkBattleChallenge() {}
+    GmkBattleChallenge();  // out of line on Switch 2 (0x71006A5C60, Vector<GmkBattleChallenge>::resize calls it)
     // weak (tail of the unit): emitted with the table, whose key function is create
     virtual ~GmkBattleChallenge() { dispose(); }  // slot 0 (~GmkBattleChallenge, dispose inlined; D0 ~GmkBattleChallenge)
     virtual gmk::GmkType getGmkType() const { return TYPE; }  // slot 2 (getGmkType)
@@ -69,8 +69,11 @@ public:
     // in GmkElevator.cpp, which sees GmkEnemyList; the name is not the original's)
     GmkEnemyWave* getWave(unsigned int index) const;
     // 2.0.0's symbols name them. getBattleLock: the gimmick its first wave's access reaches, when valid (a battle
-    // lock: seqCheckCondition counts the challenge in its pad_c4)
+    // lock: seqCheckCondition counts the challenge in its m_enemyCount)
     GmkBattleLock* getBattleLock();
+    // create's first step, out of line on Switch 2: makes the phantom (on the battle lock when there is one) unless
+    // the gimmick set says otherwise
+    void fn_71006A5E60();
     // seqCheckCondition, seqWaveStart: the steps create and the first step store in m_seq
     void seqCheckCondition(float dt);
     void seqWaveStart(float dt);

@@ -14,7 +14,7 @@ public:
     ~DrCalcGpuCost();
     void update(const DrPixlPostParm* pParm);
 
-    bool m_debug;           // 0x0: false from the constructor (no reader known)
+    bool m_autoReduction;   // 0x0: false from the constructor; DrMan::setAutoReduction writes it (name inferred)
     float m_targetCost;     // 0x4: 95; update steps the level up when the cost reaches it
     float m_lowCost;        // 0x8: 95 * 0.95 (update recomputes it)
     float m_minCost;        // 0xC: 95 * 0.89 (update recomputes it)
@@ -26,6 +26,9 @@ public:
     int m_level;            // 0x34
     int m_counter;          // 0x38
     bool m_lock;            // 0x3C: update keeps the level while set
+    // SW2: 8 more bytes (sizeof 0x48: DrMan news and deletes it with that size; its constructor stores 3 at 0x40
+    // and clears the byte at 0x44). The fields above are Switch 1's layout, not re-derived for SW2
+    unsigned char pad_40[0x8];
 };
 
 }  // namespace ml

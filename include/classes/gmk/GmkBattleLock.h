@@ -37,7 +37,8 @@ public:
     unsigned int m_effectHandle = 0;  // 0xc0: dispose removes the effect it names (the name is not the original's)
     // the enemies counted inside it (GfComBehaviorEnemy's update counts in and out; signed: update makes its
     // collision while it is 1 or more and drops it below)
-    int pad_c4 = 0;  // (0xc8..0xcf: tail padding; the size: TGmkList::getInst's stride)
+    // (the name is not the original's; 0xc8..0xcf: tail padding, the size: TGmkList::getInst's stride)
+    int m_enemyCount = 0;
 };
 }  // namespace gmk
 

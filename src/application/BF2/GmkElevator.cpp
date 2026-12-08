@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <string.h>
+#include <float.h>
 #include "classes/gmk/GmkBdat.h"
 #include "classes/gmk/GmkPhantomManager.h"
 #include "classes/gmk/GmkLandmarkManager.h"
@@ -623,7 +624,7 @@ void GmkElevator::onLeavePhantom(const gmk::IGmkPhantomEventListener::OnLeaveInf
 
 void GmkTrigger::debugDraw() const {}
 
-void GmkTrigger::seqUpdate(float) { applyPopCondMatched(m_phantom.pad_83); }
+void GmkTrigger::seqUpdate(float) { applyPopCondMatched(m_phantom.m_isInside); }
 
 void GmkTrigger::update(float dt) {
     AGmkBase::update(dt);
@@ -759,7 +760,7 @@ void GmkManager::seqUpdate(float dt) {
         TGmkActiveList<GmkTutorial>* list = TGmkActiveList<GmkTutorial>::sys();
         for (mm::mtl::IntrusiveList<GmkTutorial>::iterator it = list->m_list.begin(); it != list->m_list.end(); ++it) {
             GmkTutorial& tutorial = *it;
-            if (tutorial.m_phantom.pad_83 && gf::GfGameFlag::getLocal(1, tutorial.getGameFlagId()) == 0 &&
+            if (tutorial.m_phantom.m_isInside && gf::GfGameFlag::getLocal(1, tutorial.getGameFlagId()) == 0 &&
                 gf::GfGameManager::isGmkTutorialOK()) {
                 tutorial.beginTutorial();
             }
@@ -3445,7 +3446,7 @@ void GmkMapJump::update(float) {
         }
         pad_e0 = matched;
     }
-    if (m_phantom.pad_83) {
+    if (m_phantom.m_isInside) {
         beginEvent();
     } else if (pad_e1) {
         pad_e1 = false;
@@ -4935,7 +4936,7 @@ void GmkEnemyWave::seqWaitPlayerIntoPhantom(float) {
         }
         m_isInvincibleMarked = true;
     }
-    if (m_phantom.m_coliObject == nullptr || m_phantom.pad_83) {
+    if (m_phantom.m_coliObject == nullptr || m_phantom.m_isInside) {
         for (Entry& entry : m_entries) {
             GmkEnemy* enemy = entry.m_enemy;
             enemy->m_insts.reqClearRepopCounter();
@@ -5191,16 +5192,29 @@ inline GmkEnemyWave* GmkBattleChallenge::getWave(unsigned int index) const {
         return nullptr;
     }
     unsigned int waveIndex = index + getData()->m_waveBegin;
-    if (enemies->m_waveExt.m_waveList.getInstNum() <= waveIndex) {
+    // through a reference: the original asks the list's count with a virtual call
+    GmkEnemyWaveList& waves = enemies->m_waveExt.m_waveList;
+    if (waves.getInstNum() <= waveIndex) {
         return nullptr;
     }
-    return &enemies->m_waveExt.m_waveList.m_gmks[waveIndex];
+    return &waves.m_gmks[waveIndex];
 }
 
 // its phantom is made unless the gimmick set says otherwise (on the access's target when there is one); its waves'
 // phantoms are released
-void GmkBattleChallenge::create(const CreateInfo& info) {
-    AGmkBase::create(info);
+GmkBattleChallenge::GmkBattleChallenge() : m_phantom(nullptr) {}
+
+inline GmkBattleLock* GmkBattleChallenge::getBattleLock() {
+    if (getWaveNum() != 0) {
+        GmkEnemyWave* wave = getWave(0);
+        if (wave != nullptr && wave->m_acc.isValid()) {
+            return static_cast<GmkBattleLock*>(wave->m_acc.m_gmk);
+        }
+    }
+    return nullptr;
+}
+
+void GmkBattleChallenge::fn_71006A5E60() {
     const GmkSet* set = static_cast<const GmkSet*>(m_list->getCreateInfo().m_param);
     if (set == nullptr || !set->m_createInfo.m_flag) {
         AGmkBase* target = getBattleLock();
@@ -5211,6 +5225,11 @@ void GmkBattleChallenge::create(const CreateInfo& info) {
         }
         m_isAccCounted = false;
     }
+}
+
+void GmkBattleChallenge::create(const CreateInfo& info) {
+    AGmkBase::create(info);
+    fn_71006A5E60();
     for (unsigned int i = 0; i < getWaveNum(); i++) {
         GmkEnemyWave* wave = getWave(i);
         wave->m_isChallenge = true;
@@ -5233,19 +5252,30 @@ void GmkBattleChallenge::seqCheckCondition(float) {
     if (info->m_scenarioFlag.m_scenarioFlagMax != 0 && !info->m_scenarioFlag.isMatch()) {
         return;
     }
-    if (!m_phantom.pad_83) {
+    if (!m_phantom.m_isInside) {
         return;
     }
     sm_activeInstance = this;
     if (!m_isAccCounted) {
         GmkBattleLock* lock = getBattleLock();
         if (lock != nullptr) {
-            lock->pad_c4++;
+            lock->m_enemyCount++;
             m_isAccCounted = true;
         }
     }
     m_result = 0;
     m_seq = &GmkBattleChallenge::seqWaveStart;
+}
+
+// the wave it starts is marked started; its row's wait time (none: no limit) is the challenge's timer
+void GmkBattleChallenge::seqWaveStart(float) {
+    m_seq = &GmkBattleChallenge::seqWaveUpdate;
+    GmkEnemyWave* wave = getWave(m_waveCount);
+    if (wave != nullptr) {
+        wave->m_isStarted = true;
+        unsigned short waitTime = wave->getBdatInfo()->m_waitTime;
+        m_timer = waitTime != 0 ? (float)waitTime : FLT_MAX;
+    }
 }
 
 void GmkBattleChallenge::dispose() {
@@ -6154,7 +6184,169 @@ void GmkSealedStoneList::update(float dt) {
 GmkSealedStoneList::~GmkSealedStoneList() { dispose(); }
 
 // ---- GmkMplus, GmkMplusEnemyWave (Switch 2 only; GmkMplusEnemyWaveList's elements)
-GmkMplus::GmkMplus() : m_phantom(nullptr), m_seq(nullptr), m_timer(0.0f), m_isAccCounted(false), m_isPaused(false), m_reserved_fa(), m_result(0) {}
+GmkMplus::GmkMplus() : m_phantom(nullptr), m_seq(nullptr), m_timer(0.0f), m_waveCount(0), m_isAccCounted(false), m_isPaused(false), m_result(0) {}
+
+// GmkMplus runs like GmkBattleChallenge (the same steps, by size and shape) over the mplus enemy waves
+GmkMplus* GmkMplus::sm_activeInstance;
+unsigned int GmkMplus::sm_targetGmkBdatId;
+GmkMplus::State GmkMplus::sm_battleStatus;
+
+inline GmkMplusEnemyWave* GmkMplus::getWave(unsigned int index) const {
+    const GmkSet* set = static_cast<const GmkSet*>(m_list->getCreateInfo().m_param);
+    GmkEnemyList* enemies = static_cast<GmkEnemyList*>(set->m_gmkLists[GmkEnemy::TYPE]);
+    if (enemies == nullptr) {
+        return nullptr;
+    }
+    unsigned int waveIndex = index + getData()->m_waveBegin;
+    // through a reference: the original asks the list's count with a virtual call
+    GmkMplusEnemyWaveList& waves = enemies->m_mplusExt.m_list;
+    if (waves.getInstNum() <= waveIndex) {
+        return nullptr;
+    }
+    return &waves.m_gmks[waveIndex];
+}
+
+inline GmkBattleLock* GmkMplus::getBattleLock() {
+    if (getWaveNum() != 0) {
+        GmkMplusEnemyWave* wave = getWave(0);
+        if (wave != nullptr && wave->m_acc.isValid()) {
+            return static_cast<GmkBattleLock*>(wave->m_acc.m_gmk);
+        }
+    }
+    return nullptr;
+}
+
+void GmkMplus::fn_71006ABA20() {
+    const GmkSet* set = static_cast<const GmkSet*>(m_list->getCreateInfo().m_param);
+    if (set == nullptr || !set->m_createInfo.m_flag) {
+        AGmkBase* target = getBattleLock();
+        if (target != nullptr) {
+            m_phantom.create(*target, nullptr, false);
+        } else {
+            m_phantom.create(*this, nullptr, false);
+        }
+        m_isAccCounted = false;
+    }
+}
+
+void GmkMplus::create(const CreateInfo& info) {
+    AGmkBase::create(info);
+    fn_71006ABA20();
+    for (unsigned int i = 0; i < getWaveNum(); i++) {
+        GmkMplusEnemyWave* wave = getWave(i);
+        wave->m_isChallenge = true;
+        wave->m_phantom.dispose();
+    }
+    m_seq = &GmkMplus::fn_71006ABB10;
+}
+
+// seqCheckCondition's clone: also waits for its row to be the target
+void GmkMplus::fn_71006ABB10(float) {
+    m_list->getCreateInfo();
+    const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
+    if (info->m_condition != 0 && !gf::GfGameCond::isGameCond(info->m_condition)) {
+        return;
+    }
+    if (info->m_questFlag.isSet() && !info->m_questFlag.isMatch()) {
+        return;
+    }
+    if (info->m_scenarioFlag.m_scenarioFlagMax != 0 && !info->m_scenarioFlag.isMatch()) {
+        return;
+    }
+    if (m_createInfo.m_bdatId == 0 || m_createInfo.m_bdatId != (int)sm_targetGmkBdatId) {
+        return;
+    }
+    if (!m_phantom.m_isInside) {
+        return;
+    }
+    sm_activeInstance = this;
+    if (!m_isAccCounted) {
+        GmkBattleLock* lock = getBattleLock();
+        if (lock != nullptr) {
+            lock->m_enemyCount++;
+            m_isAccCounted = true;
+        }
+    }
+    m_result = 0;
+    m_seq = &GmkMplus::fn_71006AC0C0;
+}
+
+void GmkMplus::dispose() {
+    m_seq = nullptr;
+    m_phantom.dispose();
+    if (sm_activeInstance == this) {
+        fn_71006ABDA0();
+    }
+    AGmkBase::dispose();
+}
+
+void GmkMplus::fn_71006ABDA0() {
+    sm_battleStatus.clear();
+    sm_targetGmkBdatId = 0;
+    sm_activeInstance = nullptr;
+}
+
+void GmkMplus::update(float dt) {
+    AGmkBase::update(dt);
+    if (!m_isPaused) {
+        if (m_seq) {
+            (this->*m_seq)(dt);
+        }
+    }
+}
+
+void GmkMplus::debugDraw() const {}
+
+// seqWaveStart's clone: also keeps the row's wait time
+void GmkMplus::fn_71006AC0C0(float) {
+    m_result = 0;
+    sm_battleStatus.m_isStarted = false;
+    m_seq = &GmkMplus::fn_71006AC180;
+    GmkMplusEnemyWave* wave = getWave(m_waveCount);
+    if (wave != nullptr) {
+        wave->m_isStarted = true;
+        unsigned short waitTime = wave->getBdatInfo()->m_waitTime;
+        m_waitTime = (float)waitTime;
+        m_timer = waitTime != 0 ? (float)waitTime : FLT_MAX;
+    }
+}
+
+// seqFinish's clone
+void GmkMplus::fn_71006AC490(float) {
+    sm_battleStatus.m_waveNum = getWaveNum();
+    unsigned int waveIndex = m_waveCount + 1;
+    unsigned int waveNum = getWaveNum();
+    sm_battleStatus.m_waveIndex = waveIndex < waveNum ? waveIndex : waveNum;
+    sm_battleStatus.m_timer = m_timer;
+    sm_battleStatus.m_waitTime = m_waitTime;
+    sm_battleStatus.m_result = m_result;
+    sm_battleStatus.m_isEnd = true;
+    sm_battleStatus.m_isStarted = true;
+    m_seq = nullptr;
+}
+
+// seqWaitNextWave's clone
+void GmkMplus::fn_71006AC540(float dt) {
+    m_timer -= dt;
+    if (m_timer < 0.0f) {
+        m_seq = &GmkMplus::fn_71006AC0C0;
+    }
+}
+
+inline void GmkMplus::suspendAll(bool pause) {
+    m_isPaused = pause;
+    unsigned int num = getWaveNum();
+    for (unsigned int i = 0; i < num; i++) {
+        getWave(i)->m_isInvincibleMarked = pause;
+    }
+}
+
+// suspend's clone
+void GmkMplus::fn_71006AC580(bool pause) {
+    if (sm_activeInstance != nullptr) {
+        sm_activeInstance->suspendAll(pause);
+    }
+}
 
 void GmkMplusEnemyWave::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
@@ -6530,7 +6722,7 @@ void GmkSe::update(float) {
         m_popCondMatched = matched;
     }
     if (m_seHandle == fw::SoundManager::kNoHandle) {
-        if (m_popCondMatched && (m_phantom.m_coliObject == nullptr || m_phantom.pad_83)) {
+        if (m_popCondMatched && (m_phantom.m_coliObject == nullptr || m_phantom.m_isInside)) {
             createInst();
             return;
         }
@@ -6538,7 +6730,7 @@ void GmkSe::update(float) {
             return;
         }
     }
-    if (m_popCondMatched && (m_phantom.m_coliObject == nullptr || m_phantom.pad_83)) {
+    if (m_popCondMatched && (m_phantom.m_coliObject == nullptr || m_phantom.m_isInside)) {
         return;
     }
     if (m_seHandle != fw::SoundManager::kNoHandle) {
@@ -6744,7 +6936,7 @@ void GmkTutorial::disposeGmkPhantom() {
 }
 
 void GmkEvent::updateInActiveList(float) {
-    if (!m_phantom.pad_83) {
+    if (!m_phantom.m_isInside) {
         return;
     }
     if (!getBdatInfo()->isCondMatched()) {
@@ -6913,7 +7105,7 @@ void GmkBattleLock::update(float) {
     if (!isValid()) {
         return;
     }
-    if (pad_c4 > 0) {
+    if (m_enemyCount > 0) {
         if (m_collision.m_coliObject == nullptr && gf::GfGameManager::isEnableCreateBattleLock()) {
             createGmkCollision();
             createEffect();
@@ -7541,7 +7733,7 @@ void GmkLandmark::update(float) {
         }
         pad_f0 = matched;
     }
-    if (m_phantom.pad_83 && gf::GfGameManager::isLandmarkUiOK()) {
+    if (m_phantom.m_isInside && gf::GfGameManager::isLandmarkUiOK()) {
         beginEvent();
     }
 }

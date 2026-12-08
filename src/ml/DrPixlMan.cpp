@@ -61,6 +61,7 @@
 #include "ml/DrPixlPostObjToneMap.h"
 #include "ml/DrPixlPostObjHistgram.h"
 #include "ml/DrPixlPostObjGlassBr.h"
+#include "ml/DrCalcGpuCost.h"
 #include <math.h>
 #include <string.h>
 
@@ -2494,14 +2495,14 @@ bool DrPixlPostParm::updateSpec() {
                 m_shadowAddObjPos = ini.m_shadowAddObjPos;
                 m_shwRaytrace = ini.m_shwRaytrace;
                 m_rainDrop = ini.m_rainDrop;
-                *DrMan::getIns()->m_pAutoReduction = true;
+                DrMan::getIns()->m_gpuCost->m_autoReduction = true;
                 pad_16D = ini.pad_16D;
                 m_tmaaSharpness[0] = ini.m_tmaaSharpness[0];
                 DrMan::get()->pad_1D92 = false;
             }
             if (m_specLv == 2) {
                 DrPixlPostParm& ini = DrMan::getIns()->m_iniSys->m_postParm;
-                *DrMan::getIns()->m_pAutoReduction = false;
+                DrMan::getIns()->m_gpuCost->m_autoReduction = false;
                 pad_16D = ini.pad_16D;
                 m_tmaaSharpness[0] = 0.4f;
             }
@@ -2509,7 +2510,7 @@ bool DrPixlPostParm::updateSpec() {
                 DrPixlPostParm& ini = DrMan::getIns()->m_iniSys->m_postParm;
                 pad_16D = false;
                 m_tmaaSharpness[0] = ini.m_tmaaSharpness[0];
-                *DrMan::getIns()->m_pAutoReduction = true;
+                DrMan::getIns()->m_gpuCost->m_autoReduction = true;
             }
             return false;
         }

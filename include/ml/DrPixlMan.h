@@ -180,10 +180,9 @@ public:
     int m_renderTargetSub;  // 0x85C, cleared and set together with m_renderTarget (name inferred)
     int m_cateIdx;  // 0x860, setupCate stores the category (name inferred)
     // SW2: m_cate grows to 0x880 (the constructor's memset), so the fields above sit 0xA0 later; the constructor also
-    // sets fields at 0x904..0x92C, and varStTex_Capture4 (fn_7100834890, s_pStaticTexture's slot) reads m_capture4 at
-    // 0xA88
-    unsigned char pad_864[0x184];
-    grlib::CGLibRenderTarget* m_capture4;  // 0x9C0
+    // sets fields at 0x904..0x92C. sizeof 0x930: DrMan's constructor news it and its destructor deletes it with that
+    // size
+    unsigned char pad_904[0x2C];
 };
 }  // namespace ml
 

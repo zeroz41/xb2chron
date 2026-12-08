@@ -22,6 +22,8 @@ namespace ml { class DrFogMan; }
 namespace ml { class DrGlobalIBLMan; }
 namespace ml { class DrIBLMan; }
 namespace ml { class DrCalcTexStreamMan; }
+namespace ml { class DrCalcGpuCost; }
+namespace ml { class DrPixlMemMan; }
 namespace ml { class DrIniSys; }
 namespace ml { class DrIrrVolMan; }
 namespace ml { class DrPixlMan; }
@@ -63,7 +65,7 @@ class DrMan : public ::ml::IWorkBackground {
 public:
     // ScnRenderDrSys::thDrSysInitialize news it (0x1E30 bytes) with the scene's handle
     DrMan(Scn* scn);
-    virtual ~DrMan();  // slot 0
+    virtual ~DrMan();  // slot 0 (0x71007CDA70)
     virtual void bkgHomeMenu(bool);  // slot 2
 
     // both read s_pTop
@@ -141,12 +143,16 @@ public:
     static bool s_bSRGBMode;
     static bool s_bFogSRGB;
 
-    unsigned char pad_8[0x4];
+    // 0x8: the constructor creates it (0x1FB4000 bytes) from the product memory and the other heaps inside it; the
+    // destructor erases it last (the name is not the original's)
+    mtl::ALLOC_HANDLE m_topHandle;
     // 0xC, DrMdoZSortMan's constructor allocates its buckets from it (the name is not the original's)
     mtl::ALLOC_HANDLE m_workHandle;
     mtl::ALLOC_HANDLE m_resHandle;      // 0x10, DrResMpfSampler news its samplers from it (the name is not the original's)
     mtl::ALLOC_HANDLE m_allocHandle;    // 0x14, DrResOccUniformObj/DrResEtcUniformObj allocate from it (the name is not the original's)
-    unsigned char pad_18[0x4];
+    // 0x18: the constructor creates it (0x180000 bytes) inside m_topHandle; no user known (the name is not the
+    // original's)
+    mtl::ALLOC_HANDLE m_subHandle;
     // 0x1C, DrShdLgtMan::reloadShader reads its shader file into it (the name is not the original's)
     mtl::ALLOC_HANDLE m_fileHandle;
     // 0x20, DrPixlOccQuery's constructor allocates its query pool from it (the name is not the original's)
@@ -236,8 +242,11 @@ public:
     // 0x5B8: the current view's record in m_viewInfo (end resets it to [0]; the name is not the original's)
     ViewInfo* m_curViewInfo;
     DrAPCache* m_apCache;               // 0x5C0, DrMdoSetup::varStTex_* bind textures through it (the name is not the original's)
-    bool* m_pAutoReduction;             // 0x5C8, setAutoReduction writes through it
-    unsigned char pad_5D0[0x8];
+    // 0x5F0: the constructor makes it, the destructor deletes it (~DrCalcGpuCost, 0x48 bytes); setAutoReduction
+    // writes its first byte (the name is not the original's)
+    DrCalcGpuCost* m_gpuCost;
+    // 0x5F8: the constructor makes it (0x480 bytes), the destructor deletes it (the name is not the original's)
+    DrPixlMemMan* m_pixlMemMan;
     IDrDrawCallback* m_callBack[16];    // 0x5D8, setCallBack/releaseCallBack
     int m_callBackNum;                  // 0x658
     // SW2: m_callBackNum is at 0x680 and m_drawWorkInfo at 0x690 (applyView's base)
@@ -295,7 +304,10 @@ public:
     float m_seamBaseVertexCheck;
     float m_seamBaseVertexMiddle;
     // SW2: 4 more bytes (the constructor stores 0.998 at 0x1DDC, SW1 at 0x1D10)
-    unsigned char pad_1D0C[0x18];
+    unsigned char pad_1D0C[0x10];
+    // 0x1DE0 (SW2): the constructor clears it, the destructor gives it back with MemManager::deallocate (the name is
+    // not the original's)
+    void* m_freeBuf;
     // 0x1DE8 (SW2): the display-off bits, a threadval (table lbl_7100E50B20, 0xA0 bytes; its swap 0x71007D4E00 has
     // the template's tail at 0x78..0x9C) in place of SW1's pointer: readers (DrEnvironmentObjLgt::callback_Chk_*,
     // DrMdoCtlSeamInstMap::initInstMapParts) take the render copy's (0x1DF0) bits, setGblIdx/offGblIdx

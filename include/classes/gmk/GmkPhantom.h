@@ -62,7 +62,7 @@ public:
             coli->m_eventMask = 0;
             coli->m_listener = nullptr;
         }
-        pad_83 = false;
+        m_isInside = false;
         if (m_coliObject != nullptr) {
             m_coliObject->release();
             m_coliObject = nullptr;
@@ -80,12 +80,14 @@ public:
     const char* m_name;
     // the collision object it listens to, referenced while held (the name is not the original's)
     fw::ColiObject* m_coliObject;
-    // 0x80: the constructor clears these four bytes with one word store; dispose clears 0x83
+    // 0x80: the constructor clears these four bytes with one word store; dispose clears 0x83. update keeps 0x80 as
+    // this frame's test result, sets 0x81 on entering and 0x82 on leaving (telling the listener), and sets 0x83 on
+    // entering and clears it on leaving: m_isInside (the name is not the original's)
     union {
         int pad_80;
         struct {
             unsigned char pad_80_0[3];
-            bool pad_83;
+            bool m_isInside;
         };
     };
 };

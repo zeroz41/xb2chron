@@ -166,7 +166,7 @@ public:
     GfFieldDmg m_fieldDmg;
     unsigned char pad_54c8[0x8];
     mm::Vec3 pad_54d0;  // what it answers MsgObjectGetVelocity (0x1000049) with
-    // set while the enemy is counted in its sensor's battle lock (GmkBattleLock::pad_c4); update counts it in and
+    // set while the enemy is counted in its sensor's battle lock (GmkBattleLock::m_enemyCount); update counts it in and
     // out, the destructor takes it out
     bool pad_54e0;
     bool pad_54e1;  // StateFieldWalk::leave clears it

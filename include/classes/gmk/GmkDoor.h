@@ -188,7 +188,7 @@ public:
         }
     }
     void pollBootGmk() {
-        if (!pad_2b1 && !m_phantom.pad_83) {
+        if (!pad_2b1 && !m_phantom.m_isInside) {
             return;
         }
         switch (getBdatInfo()->m_responseType) {

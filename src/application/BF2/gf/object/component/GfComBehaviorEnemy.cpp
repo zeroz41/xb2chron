@@ -421,7 +421,7 @@ GfComBehaviorEnemy::~GfComBehaviorEnemy() {
     if (pad_54e0) {
         pad_54e0 = false;
         if (m_field.m_sensor.m_gmkAcc.isValid()) {
-            static_cast<gmk::GmkBattleLock*>(m_field.m_sensor.m_gmkAcc.m_gmk)->pad_c4--;
+            static_cast<gmk::GmkBattleLock*>(m_field.m_sensor.m_gmkAcc.m_gmk)->m_enemyCount--;
         }
     }
     cleanup();

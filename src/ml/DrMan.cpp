@@ -66,6 +66,10 @@
 #include "ml/DrPixlTileParm.h"
 #include "ml/DrPixlPostParm.h"
 #include "ml/DrGlobalIBLMan.h"
+#include "ml/DrCalcGpuCost.h"
+#include "classes/ml/DrPixlMemMan.h"
+#include "grlib/CGLibState.h"
+#include "ml/DrPixlMdlSampler.h"
 
 namespace cloud {
 using namespace grlib;
@@ -419,6 +423,139 @@ void DrIniSys::getWetnessSetting(unsigned short row, WetSetting& setting) const 
 
 const void* DrIniSys::getGlassBreakage() const { return m_glassBreakage->m_data; }
 
+DrMan::~DrMan() {
+    WorkCpu::removeBackgroundListener(this);
+    m_pixlMan->pixelEndMode();
+    if (m_freeBuf != nullptr) {
+        mtl::MemManager::deallocate(m_freeBuf, 0, 0);
+        m_freeBuf = nullptr;
+    }
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 3; j++) {
+            if (m_dispOff.m_buf[i][j].m_value.m_bits != nullptr) {
+                mtl::MemManager::deallocate(m_dispOff.m_buf[i][j].m_value.m_bits, 0, 0);
+                m_dispOff.m_buf[i][j].m_value.m_bits = nullptr;
+            }
+        }
+    }
+    if (m_mdlMan != nullptr) {
+        delete m_mdlMan;
+        m_mdlMan = nullptr;
+    }
+    if (m_cloudMan != nullptr) {
+        delete m_cloudMan;
+        m_cloudMan = nullptr;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (m_envMan[i] != nullptr) {
+            delete m_envMan[i];
+            m_envMan[i] = nullptr;
+        }
+        if (m_viewIBLMan[i] != nullptr) {
+            delete m_viewIBLMan[i];
+            m_viewIBLMan[i] = nullptr;
+        }
+        if (m_iblMan[i] != nullptr) {
+            delete m_iblMan[i];
+            m_iblMan[i] = nullptr;
+        }
+        if (m_viewLightMan[i] != nullptr) {
+            delete m_viewLightMan[i];
+            m_viewLightMan[i] = nullptr;
+        }
+        if (m_viewFogMan[i] != nullptr) {
+            delete m_viewFogMan[i];
+            m_viewFogMan[i] = nullptr;
+        }
+    }
+    if (m_pixlMan != nullptr) {
+        delete m_pixlMan;
+        m_pixlMan = nullptr;
+    }
+    if (m_irrVolMan != nullptr) {
+        delete m_irrVolMan;
+        m_irrVolMan = nullptr;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (m_postParm[i] != nullptr) {
+            delete m_postParm[i];
+            m_postParm[i] = nullptr;
+        }
+    }
+    if (m_tileParm != nullptr) {
+        delete m_tileParm;
+        m_tileParm = nullptr;
+    }
+    if (m_pMdlSampler != nullptr) {
+        delete m_pMdlSampler;
+        m_pMdlSampler = nullptr;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (m_viewCalcMan[i] != nullptr) {
+            delete m_viewCalcMan[i];
+            m_viewCalcMan[i] = nullptr;
+        }
+    }
+    if (m_shdMan != nullptr) {
+        delete m_shdMan;
+        m_shdMan = nullptr;
+    }
+    if (m_filterData != nullptr) {
+        delete m_filterData;
+        m_filterData = nullptr;
+    }
+    if (m_texStreamMan != nullptr) {
+        delete m_texStreamMan;
+        m_texStreamMan = nullptr;
+    }
+    if (m_gpuCost != nullptr) {
+        delete m_gpuCost;
+        m_gpuCost = nullptr;
+    }
+    if (m_iniSys != nullptr) {
+        delete m_iniSys;
+        m_iniSys = nullptr;
+    }
+    if (m_pixlMemMan != nullptr) {
+        delete m_pixlMemMan;
+        m_pixlMemMan = nullptr;
+    }
+    if (m_apCache != nullptr) {
+        delete m_apCache;
+        m_apCache = nullptr;
+    }
+    if (m_workHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_workHandle);
+        m_workHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_resHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_resHandle);
+        m_resHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_allocHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_allocHandle);
+        m_allocHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_subHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_subHandle);
+        m_subHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_fileHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_fileHandle);
+        m_fileHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_queryHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_queryHandle);
+        m_queryHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_topHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_topHandle);
+        m_topHandle = mtl::ALLOC_HANDLE();
+    }
+    s_pTop = nullptr;
+    grlib::CGLibState::setPixelResidentArea(false, 0);
+}
+
 DrMan* DrMan::getIns() { return s_pTop; }
 
 DrMan* DrMan::get() { return s_pTop; }
@@ -764,7 +901,7 @@ void DrMan::openPixelDebugWindow(WinProc* proc) {}
 
 void DrMan::openHistgramDebugWindow(WinProc* proc) {}
 
-void DrMan::setAutoReduction(bool enable) { *m_pAutoReduction = enable; }
+void DrMan::setAutoReduction(bool enable) { m_gpuCost->m_autoReduction = enable; }
 
 const mm::Vec3& DrMan::getGlobalWind() const { return m_globalWind[s_nDblNowIdx]; }
 

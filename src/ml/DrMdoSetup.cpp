@@ -1651,8 +1651,9 @@ void DrMdoSetup::varStTex_Capture4(const MdsMatInfoHeader* info, unsigned int lo
     DrAPCache* ap = m_pDrMan->m_apCache;
     DrPixlMan* pixl = m_pDrMan->m_pixlMan;
     ap->beginTexSampling(2, 1);
-    if (pixl->m_capture4 != nullptr) {
-        ap->setTexture(*pixl->m_capture4->m_pTexture, location);
+    // the original reads one category past m_cate's end (0xA88 of a 0x930-byte DrPixlMan): m_cate[4]
+    if (pixl->m_cate[4].m_capture != nullptr) {
+        ap->setTexture(*pixl->m_cate[4].m_capture->m_pTexture, location);
     } else {
         ap->setTexture(*pixl->getDammyTexObj(), location);
     }
