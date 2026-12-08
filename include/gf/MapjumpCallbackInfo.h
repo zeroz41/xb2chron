@@ -5,8 +5,10 @@ namespace gf {
 // what the map jump events (IGfEvent::gevMapjump) pass (the file and field names are not the original's)
 class MapjumpCallbackInfo {
 public:
-    // every field zeroed (GfFieldWeather's constructor, inlined in its build, zeroes its copy so)
-    MapjumpCallbackInfo() : m_mapJumpId(0), m_mapId(0), pad_8(0), m_withSaveData(false), m_jumpKind(0) {}
+    // every field zeroed (GfFieldWeather's constructor zeroes its copy so)
+    // Switch 2: GfFieldWeather's constructor zeroes m_skipAtlasRestore too
+    MapjumpCallbackInfo()
+        : m_mapJumpId(0), m_mapId(0), pad_8(0), m_withSaveData(false), m_skipAtlasRestore(0), m_jumpKind(0) {}
 
     // the map jump (GfFieldManager::gevMapjump hands it to GfDataMap::getMapID, as gevReloadBdat does
     // GfGameManager::getMapJumpID; the name is not the original's)

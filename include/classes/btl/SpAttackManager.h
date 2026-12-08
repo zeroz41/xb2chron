@@ -81,6 +81,10 @@ public:
     virtual ~SpAttackManager();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     // resets the procs; Create and NotifyMapChange call it. Switch 2 builds it out of line (0x71000ADF00, after
     // Create, its first user; NotifyMapChange at 0x71000AE100 is a branch to it); 3.0.1 has no copy of it, its
     // Create and NotifyMapChange inline it. The name is a placeholder

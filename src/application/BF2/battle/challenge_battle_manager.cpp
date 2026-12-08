@@ -50,7 +50,9 @@ void ChallengeBattleManager::Create() {
 }
 
 void ChallengeBattleManager::Destroy() {
-    delete ChallengeBattleManager::get();
+    ChallengeBattleManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 // 2.0.0 has it out of line (0x7100027470); 3.0.1 inlines it into Start, End and Retry.

@@ -3646,7 +3646,7 @@ const mm::Vec3& getInterestPos() {
         }
         return mm::Vec3::zero;
     }
-    return ml::Scn::sys()->getCam(-1)->m_info.m_render->m_transform.m_posGbl;
+    return ml::Scn::sys()->getCam(-1)->m_info.m_render->m_value.m_transform.m_posGbl;
 }
 
 const mm::Vec3& getPlayerPos() {
@@ -9598,7 +9598,7 @@ void GmkClimbing::updateIcon() {
     if (scn != nullptr && scn->getCam(-1) != nullptr) {
         fw::TColiCheckResult<256> result;
         result.clear();
-        mm::Vec3 eye = ml::Scn::sys()->getCam(-1)->m_info.m_render->m_transform.m_posGbl;
+        mm::Vec3 eye = ml::Scn::sys()->getCam(-1)->m_info.m_render->m_value.m_transform.m_posGbl;
         fw::ColiCheckConfig config;
         config.m_mode = 0;
         config.m_option = false;

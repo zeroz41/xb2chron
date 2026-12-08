@@ -167,8 +167,9 @@ unsigned int GfGameParty::getHierarchyMax() {
 bool GfGameParty::isExistObj() {
     GfGameParty* self = get();
     for (unsigned int i = 0; i < 3; ++i) {
+        GfMemberInfo& member = self->m_members[i];
         for (unsigned int& party : self->m_hierarchy) {
-            GF_OBJ_HANDLE* handle = self->m_members[i].m_handles[party];
+            GF_OBJ_HANDLE* handle = member.m_handles[party];
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc acc(handle);
                 if (acc.isDestroy()) {
@@ -178,7 +179,8 @@ bool GfGameParty::isExistObj() {
         }
         int set = getBladeSetId(i, -1);
         if (set >= 0) {
-            GF_OBJ_HANDLE* handle = self->m_members[i].m_handles[3 + set];
+            // the blades from m_handles[3] indexed by set, as getHandleBlade reads them
+            GF_OBJ_HANDLE* handle = (&self->m_members[i].m_handles[3])[set];
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc acc(handle);
                 if (acc.isDestroy()) {
@@ -228,6 +230,36 @@ int GfGameParty::getPartyMemberNum() {
         }
     }
     return count;
+}
+
+GF_OBJ_HANDLE* GfGameParty::fn_7100316D90(unsigned int index, int set, int& outSet) {
+    GfGameParty* party = get();
+    if (index != static_cast<unsigned int>(-1) && party != nullptr) {
+        set = getBladeSetId(index, set);
+        if (set < 0) {
+            return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        }
+        GF_OBJ_HANDLE* handle = (&party->m_members[index].m_handles[3])[set];
+        if (!TUnk_E43D70::s_instance->fn_710062E700(handle, handle, outSet)) {
+            outSet = set;
+        }
+        return handle;
+    }
+    return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+}
+
+GF_OBJ_HANDLE* GfGameParty::fn_7100316E50(unsigned int index) {
+    GfGameParty* party = get();
+    if (index != static_cast<unsigned int>(-1) && party != nullptr) {
+        int set = getBladeSetId(index, -1);
+        if (set < 0) {
+            return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        }
+        GF_OBJ_HANDLE* handle = (&party->m_members[index].m_handles[3])[set];
+        TUnk_E43D70::s_instance->fn_710062E780(handle, handle);
+        return handle;
+    }
+    return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
 GF_OBJ_HANDLE* GfGameParty::getHandleBladeByBdatID(unsigned int blade) {
@@ -298,10 +330,9 @@ void GfGameParty::setPartyGauge(unsigned short gauge) {
 void GfGameParty::createPartyStatusProperty(unsigned int index, unsigned int, unsigned int hp) {
     GfGameParty* party = get();
     if (party != nullptr) {
-        mm::mtl::IntrusivePtr<GfStatusProperty>& property = party->m_members[index].m_statusProperty;
 #line 1529
-        mm::mtl::IntrusivePtr<GfStatusProperty>(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfStatusProperty(hp))
-            .swap(property);
+        party->m_members[index].m_statusProperty =
+            new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfStatusProperty(hp);
     }
 }
 
@@ -503,6 +534,35 @@ void GfGameParty::swapMemberForIra(unsigned int index, PTPOS a, PTPOS b) {
     if (index == 0 && a == 0) {
         m_leader = handles[a];
     }
+}
+
+GfMemberInfo::GfMemberInfo() {
+    clear();
+}
+
+GfMemberInfo::~GfMemberInfo() {
+    clear();
+}
+
+GfSelectBlade::GfSelectBlade() {
+    s_pThis = this;
+    for (int i = 0; i < 3; ++i) {
+        m_bladeOrder[i].m_default[0] = 0;
+        m_bladeOrder[i].m_default[1] = 1;
+        m_bladeOrder[i].m_default[2] = 2;
+    }
+    for (int i = 0; i < 3; ++i) {
+        m_bladeOrder[i].m_current[0] = 0;
+        m_bladeOrder[i].m_current[1] = 1;
+        m_bladeOrder[i].m_current[2] = 2;
+    }
+    m_startBattleSetId[0] = -1;
+    m_startBattleSetId[1] = -1;
+    m_startBattleSetId[2] = -1;
+}
+
+GfSelectBlade::~GfSelectBlade() {
+    s_pThis = nullptr;
 }
 
 int GfSelectBlade::getStartBattleSetId(unsigned int slot) {
@@ -848,7 +908,9 @@ void GfGameParty::gevChangeBlade(GF_OBJ_HANDLE* handle, int, int) {
     }
     OPTMNT type = GfMountManager::getMountType(driver, GFATTACH(0));
     GfMountManager::removeMountHandle(driver, GFATTACH(0));
-    GfMountManager::addMountHandle(GfObjUtil::getMountHandle(getHandleBlade(index, -1), GFATTACH(0)), driver);
+    GF_OBJ_HANDLE* blade = getHandleBlade(index, -1);
+    TUnk_E43D70::s_instance->fn_710062E780(blade, blade);
+    GfMountManager::addMountHandle(GfObjUtil::getMountHandle(blade, GFATTACH(0)), driver);
     GfMountManager::setMountType(driver, GFATTACH(0), type);
 }
 
@@ -1153,5 +1215,9 @@ GF_OBJ_HANDLE* GfGameParty::getDummpMover() {
     GfGameParty* party = get();
     return party != nullptr ? party->m_warpObj : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
+
+GfSelectIra::GfSelectIra() : m_currentPartyValid(false) {}
+
+GfSelectIra::~GfSelectIra() {}
 
 }  // namespace gf

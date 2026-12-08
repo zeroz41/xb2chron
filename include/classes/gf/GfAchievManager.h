@@ -34,6 +34,10 @@ public:
     explicit GfAchievManager(const GfSetupParam&);
     static void build(const GfSetupParam& param);
     static void destroy();
+    // Switch 2: destroy deletes the object with no null test, which a member call on it before the delete gives
+    // (as in btl::TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's
+    // Finalize and is not the original's
+    void finalize() {}
     // flushes up to 60 waiting count changes
     void update(const fw::UpdateInfo& info);
     void flushEventIncAchiev(const IncQuest& quest);

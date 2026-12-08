@@ -839,7 +839,7 @@ bool DrEnvironmentObjLgt::callback_Chk_Point(DrEnvironmentLgtList* list, DrCalcV
         }
     }
     unsigned int dispIdx = pos->m_dispIdx;
-    if (dispIdx != 0 && (*(m_drMan->m_dispOff.m_render->m_bits + (dispIdx >> 5)) & (1 << (dispIdx & 0x1F))) != 0) {
+    if (dispIdx != 0 && (*(m_drMan->m_dispOff.m_render->m_value.m_bits + (dispIdx >> 5)) & (1 << (dispIdx & 0x1F))) != 0) {
         return false;
     }
     if (data->m_flags & 1) {
@@ -881,7 +881,7 @@ bool DrEnvironmentObjLgt::callback_Chk_Spot(DrEnvironmentLgtList* list, DrCalcVi
         }
     }
     unsigned int dispIdx = pos->m_dispIdx;
-    if (dispIdx != 0 && (*(m_drMan->m_dispOff.m_render->m_bits + (dispIdx >> 5)) & (1 << (dispIdx & 0x1F))) != 0) {
+    if (dispIdx != 0 && (*(m_drMan->m_dispOff.m_render->m_value.m_bits + (dispIdx >> 5)) & (1 << (dispIdx & 0x1F))) != 0) {
         return false;
     }
     if (data->m_flags & 1) {
@@ -924,7 +924,7 @@ bool DrEnvironmentObjLgt::callback_Chk_LocalIBL(DrEnvironmentLgtList* list, DrCa
     const mm::Vec3& lightPos = light->m_pos;
     list->m_rate = 1.0f;
     unsigned int dispIdx = pos->m_dispIdx;
-    if (dispIdx != 0 && (*(m_drMan->m_dispOff.m_render->m_bits + (dispIdx >> 5)) & (1 << (dispIdx & 0x1F))) != 0) {
+    if (dispIdx != 0 && (*(m_drMan->m_dispOff.m_render->m_value.m_bits + (dispIdx >> 5)) & (1 << (dispIdx & 0x1F))) != 0) {
         return false;
     }
     return work->m_clipPlane.clipTest(lightPos, light->m_radius);

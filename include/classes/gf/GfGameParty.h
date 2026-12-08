@@ -22,11 +22,13 @@ namespace gf { class GfObj; class GfSetupParam; class GfWeapon; struct GfPartyPo
 
 namespace gf {
 // a party member's objects (0x50 bytes; GfGameParty holds three, by party slot). Its constructor and destructor
-// clear the handles to -1 (1.0.0's GfMemberInfo::GfMemberInfo, clear and ~GfMemberInfo; 3.0.1 inlines them).
+// clear the handles to -1 (1.0.0's GfMemberInfo::GfMemberInfo, clear and ~GfMemberInfo; Switch 2 keeps the
+// constructor and destructor out of line in gf_game_party: GfGameParty's constructor and destructor call them for
+// each of the three members).
 class GfMemberInfo {
 public:
-    GfMemberInfo() { clear(); }
-    ~GfMemberInfo() { clear(); }
+    GfMemberInfo();
+    ~GfMemberInfo();
     // the first eight handles from last to first, then the ninth: the order of 3.0.1's stores in
     // FixedArray<GfMemberInfo, 3>'s destructor and GfGameParty's constructor (1.0.0's clear, with seven handles,
     // stores the first six likewise, then the seventh)
@@ -117,6 +119,13 @@ public:
     // Switch 2 adds the third argument (the name is not the original's): 134 of the original's 142 calls pass true,
     // which looks the handle up in TUnk_E43D70's groups; false reads the party slot only
     static gf::GF_OBJ_HANDLE* getHandleBlade(unsigned int index, int slot, bool grouped = true);
+    // Placeholder names (new in Switch 2; btl::CharacterManager::AssignAiChrID calls fn_7100316D90 for sets 0-4,
+    // GfGamePlayerUniqueScheduler::gevPartyMemberOK calls fn_7100316E50 for party slot 0). What they do: the blade
+    // of a party slot's set (getBladeSetId; -1 without one) looked up in TUnk_E43D70's groups: fn_7100316D90 through
+    // fn_710062E700, writing the set it found to outSet (the set itself when no group lists the blade);
+    // fn_7100316E50 through fn_710062E780 for the current set
+    static gf::GF_OBJ_HANDLE* fn_7100316D90(unsigned int index, int set, int& outSet);
+    static gf::GF_OBJ_HANDLE* fn_7100316E50(unsigned int index);
     // the handle of the party driver of a driver id (GfGameUtil::refreshEnhanceState)
     static gf::GF_OBJ_HANDLE* getHandleDriverByBdatID(unsigned int driver);
     // the handle of the party blade of a blade id (the members 0-2's current blades)

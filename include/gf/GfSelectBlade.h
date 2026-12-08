@@ -5,26 +5,12 @@ namespace gf { class GF_OBJ_HANDLE; }
 
 namespace gf {
 // the blades chosen for the party's drivers (functions, by 1.0.0's symbols); GfGameParty holds the one instance
-// (0x20 bytes at +0x104) and its constructor and destructor inline this class's
+// (0x20 bytes at +0x104)
 class GfSelectBlade {
 public:
-    GfSelectBlade() {
-        s_pThis = this;
-        for (int i = 0; i < 3; ++i) {
-            m_bladeOrder[i].m_default[0] = 0;
-            m_bladeOrder[i].m_default[1] = 1;
-            m_bladeOrder[i].m_default[2] = 2;
-        }
-        for (int i = 0; i < 3; ++i) {
-            m_bladeOrder[i].m_current[0] = 0;
-            m_bladeOrder[i].m_current[1] = 1;
-            m_bladeOrder[i].m_current[2] = 2;
-        }
-        m_startBattleSetId[0] = -1;
-        m_startBattleSetId[1] = -1;
-        m_startBattleSetId[2] = -1;
-    }
-    ~GfSelectBlade() { s_pThis = nullptr; }
+    // Switch 2 keeps both out of line (GfGameParty's constructor and destructor call them)
+    GfSelectBlade();
+    ~GfSelectBlade();
 
     // the blade set a driver slot (0-2) starts its battles with, -1 for none
     static int getStartBattleSetId(unsigned int slot);

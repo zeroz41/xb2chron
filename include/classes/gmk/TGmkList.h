@@ -190,7 +190,7 @@ template <typename T0, typename T1, unsigned int T2, unsigned int T3, typename T
 void TGmkList<T0, T1, T2, T3, T4>::debugUpdateMmf() {
     if (isValid() && mm::mtl::PtrSingleton<ml::Scn>::get() != nullptr &&
         mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1) != nullptr) {
-        const mm::Vec3& camPos = mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1)->m_info.m_render->m_transform.m_posGbl;
+        const mm::Vec3& camPos = mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1)->m_info.m_render->m_value.m_transform.m_posGbl;
         mm::Vec3 offset;  // one for the loop: Switch 2 keeps its fourth lane from one gimmick to the next
         for (T0* it = m_gmks.begin(); it != m_gmks.end(); ++it) {
             if (it->m_pos != nullptr) {
@@ -208,7 +208,7 @@ template <typename T0, typename T1, unsigned int T2, unsigned int T3, typename T
 void TGmkList<T0, T1, T2, T3, T4>::debugDraw() const {
     if (isValid() && mm::mtl::PtrSingleton<ml::Scn>::get() != nullptr &&
         mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1) != nullptr) {
-        const mm::Vec3& camPos = mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1)->m_info.m_render->m_transform.m_posGbl;
+        const mm::Vec3& camPos = mm::mtl::PtrSingleton<ml::Scn>::get()->getCam(-1)->m_info.m_render->m_value.m_transform.m_posGbl;
         mm::Vec3 offset;  // one for the loop: Switch 2 keeps its fourth lane from one gimmick to the next
         for (const T0* it = m_gmks.begin(); it != m_gmks.end(); ++it) {
             if (it->m_pos != nullptr) {

@@ -1245,8 +1245,8 @@ void DrMan::setAlphaRenderTarget() {
 }
 
 void DrMan::setGblIdx(int index, bool defer) {
-    if ((m_dispOff.m_cpu->m_bits[index >> 5] & (1 << (index & 0x1F))) == 0) {
-        m_dispOff.m_cpu->m_bits[index >> 5] |= 1 << (index & 0x1F);
+    if ((m_dispOff.m_cpu->m_value.m_bits[index >> 5] & (1 << (index & 0x1F))) == 0) {
+        m_dispOff.m_cpu->m_value.m_bits[index >> 5] |= 1 << (index & 0x1F);
         if (defer) {
             m_shadowCacheReq[s_nDblStockIdx] = 1;
         } else {
@@ -1256,8 +1256,8 @@ void DrMan::setGblIdx(int index, bool defer) {
 }
 
 void DrMan::offGblIdx(int index, bool defer) {
-    if ((m_dispOff.m_cpu->m_bits[index >> 5] & (1 << (index & 0x1F))) != 0) {
-        m_dispOff.m_cpu->m_bits[index >> 5] &= ~(1 << (index & 0x1F));
+    if ((m_dispOff.m_cpu->m_value.m_bits[index >> 5] & (1 << (index & 0x1F))) != 0) {
+        m_dispOff.m_cpu->m_value.m_bits[index >> 5] &= ~(1 << (index & 0x1F));
         if (defer) {
             m_shadowCacheReq[s_nDblStockIdx] = 1;
         } else {
@@ -1277,11 +1277,11 @@ bool DrMan::isTemporalUPSToGlobalIBL() const {
 
 void DrMan::setTimeVal(float time) {
     if (time > 1.0f) {
-        m_timeVal.m_cpu->m_time = 1.0f;
+        m_timeVal.m_cpu->m_value.m_time = 1.0f;
     } else if (time < 0.0f) {
-        m_timeVal.m_cpu->m_time = 0.0f;
+        m_timeVal.m_cpu->m_value.m_time = 0.0f;
     } else {
-        m_timeVal.m_cpu->m_time = time;
+        m_timeVal.m_cpu->m_value.m_time = time;
     }
 }
 

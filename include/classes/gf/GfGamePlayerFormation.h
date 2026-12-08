@@ -27,22 +27,19 @@ public:
         bool m_standalone;
     };
 
-    // build inlines it (1.0.0 has a copy; 3.0.1 none)
-    GfGamePlayerFormation() : m_formation(0), m_flip(false) {}
+    // Switch 2: out of line (build calls it; 3.0.1 on Switch 1 inlined it)
+    GfGamePlayerFormation();
     virtual ~GfGamePlayerFormation();  // slot 0
 
     static void build(const GfSetupParam& param);
     static void destroy();
+    // Switch 2: destroy deletes the object with no null test, which a member call on it before the delete gives
+    // (as in btl::TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's
+    // Finalize and is not the original's
+    void finalize() {}
     static void update(const fw::UpdateInfo& info);
-    // 1.0.0's: every position zero, every rotation none (build inlines it; 3.0.1 has no copy)
-    void setup(const GfSetupParam& param) {
-        for (int i = 0; i < 9; i++) {
-            m_targetPos[i] = mm::Vec3::zero;
-            m_formationPos[i] = mm::Vec3::zero;
-            m_followTransforms[i].position = mm::Vec3::zero;
-            m_followTransforms[i].rotation = mm::Quat::identity;
-        }
-    }
+    // 1.0.0's: every position zero, every rotation none (Switch 2: out of line, build tail-calls it)
+    void setup(const GfSetupParam& param);
     void updateImpl(const fw::UpdateInfo& info);
     // where the player at index stands in the formation around transform
     void calcTargetTransform(const fw::Transform& transform, unsigned int index, mm::Vec3* pOut) const;

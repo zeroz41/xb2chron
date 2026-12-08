@@ -20,7 +20,9 @@ void FormationChangeManager::Create() {
 }
 
 void FormationChangeManager::Destroy() {
-    delete FormationChangeManager::get();
+    FormationChangeManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void FormationChangeManager::NotifyMapChange() {

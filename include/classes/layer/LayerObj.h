@@ -118,6 +118,8 @@ public:
 // table 0x7100B7F9E8
 class LayerObj : public ::layer::LayerBase {
 public:
+    // 0x71009133B0: every LayerObjTop* constructor's first step (SW2: out of line)
+    LayerObj();
     // inline: its deleting destructor sits in the unit's tail with the table's other inline slots
     virtual ~LayerObj() {}  // slot 0
     virtual void release();  // slot 2
@@ -130,6 +132,10 @@ public:
     virtual void setDrawList(layer::LayerSortMan*, bool) = 0;  // slot 7
     virtual void applyPartsSetup() {}  // slot 8
     virtual void applyParams(layer::LayerRenderView const*, layer::LayerResMatrix const&, layer::LayerResColor const&) {}  // slot 9
+    // SW2: two more virtuals (what they are is not known): slot 10 does nothing; slot 11 returns false
+    // (LayerObjTopDef's, fn_7100918BB0, tests its icon counts by LayerManager::s_nDebIdx)
+    virtual void fn_7100921B40() {}  // slot 10
+    virtual bool fn_7100921B50() { return false; }  // slot 11
 
     // Switch 2: sets or clears m_stateFlags bit 0x800000 (UIScreenObject::create sets it on its texture object
     // through LayerAccObjBase::fn_710090E2B0; what reads the bit is not known)
@@ -231,45 +237,45 @@ public:
 
     // the calculation copy `back` banks before the current one: the work keeps two banks at 30 frames a second,
     // three otherwise (getPos, LayerAccAction::isRunning; the name is not the original's)
-    ml::threadval<ThreadParm>::VALUE* getCpuBefore(int back) const {
+    ThreadParm* getCpuBefore(int back) const {
         int count = ml::DevGraph::fn_7100B871A0() == 30 ? 2 : 3;
         ml::WorkCpu* cpu = ml::WorkCpu::sys();
         unsigned char bank = cpu != nullptr ? cpu->m_cpuBank : 0;
         unsigned int index = static_cast<unsigned short>(count + bank - back) % count;
-        return const_cast<ml::threadval<ThreadParm>::VALUE*>(m_work.m_buf[0] + index);
+        return const_cast<ThreadParm*>(&(m_work.m_buf[0] + index)->m_value);
     }
     // the entry the getters read for a value: the current calculation copy when it set it, else the one before when
     // that set it, else m_initParam (the name is not the original's)
     const LayerResParmInfo& getParam(unsigned int flag) const;
     // the current calculation copy's bits (the names are not the original's)
-    bool isFlag(unsigned int flag) const { return (m_work.m_cpu->m_flags & flag) != 0; }
-    void onFlag(unsigned int flag) { m_work.m_cpu->m_flags |= flag; }
-    void offFlag(unsigned int flag) { m_work.m_cpu->m_flags &= ~flag; }
+    bool isFlag(unsigned int flag) const { return (m_work.m_cpu->m_value.m_flags & flag) != 0; }
+    void onFlag(unsigned int flag) { m_work.m_cpu->m_value.m_flags |= flag; }
+    void offFlag(unsigned int flag) { m_work.m_cpu->m_value.m_flags &= ~flag; }
     // the bits the update reads (SW1's s_nDebIdx entry): the current calculation copy's while
     // LayerManager::s_nStkIdx and s_nDebIdx agree, else the render copy's (LayerObjTopDef::updateFast; the name is
     // not the original's)
     unsigned int getUpdateFlags() const {
-        if (LayerManager::s_nStkIdx == LayerManager::s_nDebIdx) return m_work.m_cpu->m_flags;
-        return m_work.m_render->m_flags;
+        if (LayerManager::s_nStkIdx == LayerManager::s_nDebIdx) return m_work.m_cpu->m_value.m_flags;
+        return m_work.m_render->m_value.m_flags;
     }
     // SW1's m_flags[idx]: the current copy's bits when idx is LayerManager::s_nStkIdx, else those of the two
     // calculation copies before it (LayerAccAction::isRunning passes s_nDebIdx, which it loads before s_nStkIdx;
     // the name is not the original's)
     unsigned int getFlags(int idx) const {
-        if (LayerManager::s_nStkIdx == idx) return m_work.m_cpu->m_flags;
+        if (LayerManager::s_nStkIdx == idx) return m_work.m_cpu->m_value.m_flags;
         return getCpuBefore(1)->m_flags | getCpuBefore(2)->m_flags;
     }
     // m_initParam and the calculation copies: with now the current copy, which marks it, else all three (the
     // actions and setInitPosScl; the names are not the original's)
     void setInitRot(float rot) {
         m_initParam.m_rot = rot;
-        m_work.m_cpu->m_param.m_rot = rot;
+        m_work.m_cpu->m_value.m_param.m_rot = rot;
     }
     void setInitScale(float x, float y) {
         m_initParam.m_scale[0] = x;
         m_initParam.m_scale[1] = y;
-        m_work.m_cpu->m_param.m_scale[0] = x;
-        m_work.m_cpu->m_param.m_scale[1] = y;
+        m_work.m_cpu->m_value.m_param.m_scale[0] = x;
+        m_work.m_cpu->m_value.m_param.m_scale[1] = y;
     }
     // updates the object's default uniform block from its matrix and color (the TopTexObj/TopMemObj/TopPolyObj
     // applyParams)
@@ -281,7 +287,7 @@ public:
         if (m_dispInfo.m_minX <= 0.0f || m_dispInfo.m_minY <= 0.0f || m_dispInfo.m_maxX >= 1.0f || m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
-        sortMan->set2DSpace(obj, m_work.m_render->m_priority);
+        sortMan->set2DSpace(obj, m_work.m_render->m_value.m_priority);
     }
 
     // The field names follow the accessors that read and write them (not the original's).
@@ -344,7 +350,7 @@ public:
     const LayerBase* m_curMaskObj;
 };
 inline const LayerResParmInfo& LayerObj::getParam(unsigned int flag) const {
-    if (isFlag(flag)) return m_work.m_cpu->m_param;
+    if (isFlag(flag)) return m_work.m_cpu->m_value.m_param;
     if (getCpuBefore(1)->m_flags & flag) return getCpuBefore(1)->m_param;
     return m_initParam;
 }

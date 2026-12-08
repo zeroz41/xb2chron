@@ -28,6 +28,9 @@ public:
     static void build(const GfSetupParam& param);
     static void setWeather(WEATYPE type, bool flag);  // the fld script plugin's setWeather (name from the symbols)
     static void destroy();
+    // Switch 2: destroy calls it on the object before deleting it (it follows destroy). What it does: destroys
+    // both cloud seas, empties the weather list and clears m_built
+    void fn_71002D8480();
     static void clear();
     // 1.0.0's GfFieldManager::setupGame calls setupGame() where 3.0.1's calls this, and the bodies make the same calls
     static void setupGame();
@@ -62,17 +65,19 @@ public:
     void updateWeather(const fw::UpdateInfo& info);
     static bool isDispWeather();  // whether the weather shows (WeatherEff and WeatherSnd play only then)  // the weather now (GfMenuBdat::getIconIDFromWeatherType takes it)
 
-    GfFieldWeather()
-        : m_built(false), pad_9(false), pad_a(false), m_mapjumpInfo(), pad_74(0), m_cloudSea(), m_cloudSeaRequest(0),
-          m_innCloudSea(), m_dispWeather(true) {}
+    // Switch 2: out of line (build passes it its param, and it ends calling fn_71002D61A0)
+    explicit GfFieldWeather(const GfSetupParam& param);
+    // Switch 2: the constructor ends with it (it follows the constructor). What it does: empties the weather list,
+    // replaces m_cloudSea with a new GfGameEnv cloud sea (type 0, priority 0) and sets m_built
+    void fn_71002D61A0();
 
     // the field names are not the original's
     bool m_built;  // 0x8: build sets it, destroy clears it
-    bool pad_9;
-    bool pad_a;
+    bool m_reserved9;  // 0x9: the constructor zeroes it; no reader known (the name is not the original's)
+    bool m_reservedA;  // 0xA: the constructor zeroes it; no reader known (the name is not the original's)
     ::mm::mtl::FixedQueue<GEV, 16> m_gevQueue;  // 0x10: gevMapjump's events
     MapjumpCallbackInfo m_mapjumpInfo;  // 0x60: gevMapjump's last info
-    int pad_74;
+    int m_reserved74;  // 0x74: the constructor zeroes it; no reader known (the name is not the original's)
     CLOUD_SEA_HANDLE m_cloudSea;  // 0x78: build's GfGameEnv cloud sea (type 0, priority 0)
     // 0x7C: the cloud sea to set: 0 none, 1 off, 2 on (setCloudSea, setupGame; updateCloudSea applies and clears it)
     int m_cloudSeaRequest;

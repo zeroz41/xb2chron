@@ -39,9 +39,9 @@ namespace btl {
 UIManager::~UIManager() {}
 
 void UIManager::Destroy() {
-    if (sys() != nullptr) {
-        delete sys();
-    }
+    UIManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void UIManager::NotifyMapChange() {

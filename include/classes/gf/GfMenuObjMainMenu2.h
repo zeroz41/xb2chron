@@ -82,6 +82,8 @@ public:
     // shows or hides the main menu's money, time and clear mark (LAY_info_money, LAY_info_time, LAY_clear_mark)
     static void setDispGold(bool disp);
     static void setCloseKeyEnable(bool enable);
+    // the symbol's name; called with no receiver (gf_menu_obj_exp_get's ExTips body listener, on its close end)
+    static void openMainMenu();
     static void setSystemKeyEnable(bool enable);
     static void closeCharChange();
     // GfMenuObjBlWeapon2::openCharChange passes its LAY_chips handle, 1 and false (the parameter names are not the

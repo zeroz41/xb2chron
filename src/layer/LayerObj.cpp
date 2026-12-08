@@ -137,12 +137,12 @@ void LayerObj::setInitPos(float x, float y, bool allCopies) {
     m_initParam.m_pos[1] = y;
     if (allCopies) {
         for (int i = 0; i < 3; i++) {
-            m_work.m_buf[0][i].m_param.m_pos[0] = x;
-            m_work.m_buf[0][i].m_param.m_pos[1] = y;
+            m_work.m_buf[0][i].m_value.m_param.m_pos[0] = x;
+            m_work.m_buf[0][i].m_value.m_param.m_pos[1] = y;
         }
     } else {
-        m_work.m_cpu->m_param.m_pos[0] = x;
-        m_work.m_cpu->m_param.m_pos[1] = y;
+        m_work.m_cpu->m_value.m_param.m_pos[0] = x;
+        m_work.m_cpu->m_value.m_param.m_pos[1] = y;
     }
 }
 void LayerObj::setInitPosScl(float x, float y, float width, float height, bool allCopies) {
@@ -172,7 +172,7 @@ void LayerObj::updateDefSpace(grlib::CGLibDblUniformBlock*& uniform, LAYER_SPACE
         LayerObjUtil::calcMatrixToZBuffPos(m_depth, m_posZ, mtx);
         m_stateFlags &= ~0x1000;
         m_stateFlags |= STATE_3D_SPACE | STATE_RAW_POS;
-        LayerObjUtil::createWorldMatrixUniform(uniform, mtx, m_work.m_render->m_priority * 0.0625f);
+        LayerObjUtil::createWorldMatrixUniform(uniform, mtx, m_work.m_render->m_value.m_priority * 0.0625f);
         return;
     case 1:
         LayerObjUtil::calcMatrixToZBuffPos(m_depth, m_posZ, mtx);
@@ -209,27 +209,27 @@ void LayerObj::fn_7100915130(bool on) {
     m_stateFlags = (m_stateFlags & ~0x800000) | (on ? 0x800000 : 0);
 }
 void LayerObj::setPos(float x, float y) {
-    LayerResParmInfo& param = m_work.m_cpu->m_param;
+    LayerResParmInfo& param = m_work.m_cpu->m_value.m_param;
     param.m_pos[0] = x;
     param.m_pos[1] = y;
     onFlag(FLAG_POS);
 }
 void LayerObj::setRot(float rot) {
-    m_work.m_cpu->m_param.m_rot = rot;
+    m_work.m_cpu->m_value.m_param.m_rot = rot;
     onFlag(FLAG_ROT);
 }
 void LayerObj::setScale(float x, float y) {
-    LayerResParmInfo& param = m_work.m_cpu->m_param;
+    LayerResParmInfo& param = m_work.m_cpu->m_value.m_param;
     param.m_scale[0] = x;
     param.m_scale[1] = y;
     onFlag(FLAG_SCALE);
 }
 void LayerObj::setMulCol(const mm::Col4& col) {
-    m_work.m_cpu->m_param.m_color.m_mulCol = col;
+    m_work.m_cpu->m_value.m_param.m_color.m_mulCol = col;
     onFlag(FLAG_MUL_COL);
 }
 void LayerObj::setAddCol(const mm::Col3& col) {
-    m_work.m_cpu->m_param.m_color.m_addCol = col;
+    m_work.m_cpu->m_value.m_param.m_color.m_addCol = col;
     onFlag(FLAG_ADD_COL);
 }
 void LayerObj::setMatrix(const mm::Mat44& mtx) {
@@ -253,7 +253,7 @@ void LayerObj::getScale(float& x, float& y) const {
 }
 const mm::Col4& LayerObj::getMulCol() const {
     if (isFlag(FLAG_MUL_COL)) {
-        return m_work.m_cpu->m_param.m_color.m_mulCol;
+        return m_work.m_cpu->m_value.m_param.m_color.m_mulCol;
     }
     if (getCpuBefore(1)->m_flags & FLAG_MUL_COL) {
         return getCpuBefore(1)->m_param.m_color.m_mulCol;
@@ -407,7 +407,7 @@ bool LayerActBase::actcmd_numrot(const unsigned char*& cmd) {
     return wait;
 }
 bool LayerActBase::actcmd_priority(const unsigned char*& cmd) {
-    m_work.m_cpu->m_priority = reinterpret_cast<const unsigned short*>(cmd)[1];
+    m_work.m_cpu->m_value.m_priority = reinterpret_cast<const unsigned short*>(cmd)[1];
     cmd += 4;
     return false;
 }
@@ -1478,6 +1478,23 @@ void LayerObjTopMemObj::createWorkBuffer() {
     clear[0] = 0;
     clear[1] = 0;
 }
+LayerObjTopMemObj::LayerObjTopMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB)
+    : m_sortObj(this) {
+    m_memSize.m_width = width;
+    m_memSize.m_height = height;
+    m_memType = type;
+    m_planeOfs = 0;
+    m_planeSize = 0;
+    m_objType = 5;
+    m_stateFlags |= STATE_DISP;
+    m_renderFlags = RENDER_ON;
+    m_renderInit = true;
+    if (flagA) m_renderFlags |= RENDER_FLAG_A;
+    if (flagB) m_renderFlags |= RENDER_FLAG_B;
+    m_viewData = nullptr;
+    m_defUniform = nullptr;
+    createWorkBuffer();
+}
 LayerObjTopMemObj::~LayerObjTopMemObj() {
     baseRelease();
     m_renderTarget.release();
@@ -1602,6 +1619,44 @@ void LayerObjTopMemObj::lastRender() {
     shdManager->setupShader(&m_uniform);
     shdManager->setupTexture(*m_renderTarget.m_pTexture, static_cast<LayerSamplerType>(m_texFilterType), 0);
     shdManager->renderQuadsIndex();
+}
+LayerObjTopTexObj::LayerObjTopTexObj(const grlib::CGLibTextureBuffer* texture, unsigned int width, unsigned int height)
+    : m_sortObj(this) {
+    m_texture = texture;
+    m_width = width;
+    m_height = height;
+    m_viewData = nullptr;
+    m_defUniform = nullptr;
+    m_objType = 4;
+    m_stateFlags |= STATE_DISP;
+    createWorkBuffer();
+}
+void LayerObjTopTexObj::createWorkBuffer() {
+    m_uniform.setup(0x80);
+    unsigned int width = m_width;
+    unsigned int height = m_height;
+    if (width == 0 && height == 0) {
+        if (m_texture->isInitialized()) {
+            width = static_cast<unsigned short>(m_texture->getWidth());
+            height = static_cast<unsigned short>(m_texture->getHeight());
+        } else {
+            width = 64;
+            height = 64;
+        }
+    }
+    m_renderInfo.m_width = 1.0f;
+    m_renderInfo.m_height = static_cast<float>(height) / static_cast<float>(width);
+    if (width > height) {
+        m_renderInfo.m_scale[0] = 1.0f;
+        m_renderInfo.m_scale[1] = static_cast<float>(height) / static_cast<float>(width);
+    } else {
+        m_renderInfo.m_scale[0] = static_cast<float>(width) / static_cast<float>(height);
+        m_renderInfo.m_scale[1] = 1.0f;
+    }
+    m_renderInfo.m_pixelX = 0;
+    m_renderInfo.m_pixelY = 0;
+    m_renderInfo.m_pixelWidth = width;
+    m_renderInfo.m_pixelHeight = height;
 }
 LayerObjTopTexObj::~LayerObjTopTexObj() {
     baseRelease();

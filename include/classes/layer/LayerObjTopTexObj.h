@@ -19,6 +19,9 @@ public:
     LayerObjTopTexObj(const grlib::CGLibTextureBuffer* texture, unsigned int width, unsigned int height);
     virtual ~LayerObjTopTexObj();  // slot 0
     void finalRender();
+    // SW2: sets up m_uniform and the render size from the constructor's size, else the texture's (64 x 64 while it
+    // is not initialized)
+    void createWorkBuffer();
     virtual void setDrawList(layer::LayerSortMan*, bool);  // slot 7
     virtual void applyParams(layer::LayerRenderView const*, layer::LayerResMatrix const&, layer::LayerResColor const&);  // slot 9
 

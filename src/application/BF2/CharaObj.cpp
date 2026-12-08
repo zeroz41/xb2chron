@@ -1189,7 +1189,7 @@ CharaObj::CharaObj(const char* name)
       pad_1730(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_posGoal(0.0f, 0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
       m_rotGoal(0.0f, 0.0f, 0.0f), m_frameInfo(), m_weaponScale(1.0f), m_hideWpnMask(),
       m_modelId(mm::mtl::Singleton<CharaManager>::getPtr()->getReuseFlag()) {
-    m_modelState.m_cpu->m_bits = 0;
+    m_modelState.m_cpu->m_value.m_bits = 0;
     m_modelState.setCopy();
 }
 
@@ -4831,7 +4831,7 @@ void ObjectChara::tail() {
 void Object::tail() {}
 
 bool ObjectChara::isLoading() const {
-    return !(m_chara->m_modelState.m_render->m_bits & 8);
+    return !(m_chara->m_modelState.m_render->m_value.m_bits & 8);
 }
 
 void ObjectChara::turnRotAxis(const RotAxis& rot, EVT_rotcvtype type, float time) {

@@ -5,6 +5,8 @@
 
 namespace btl {
 
+BtlSystemBalanceAccess::BtlSystemBalanceAccess() {}
+
 BtlSystemBalanceAccess::~BtlSystemBalanceAccess() {}
 
 void BtlSystemBalanceAccess::Create() {
@@ -14,9 +16,9 @@ void BtlSystemBalanceAccess::Create() {
 }
 
 void BtlSystemBalanceAccess::Destroy() {
-    if (sys() != nullptr) {
-        delete sys();
-    }
+    BtlSystemBalanceAccess* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 bool BtlSystemBalanceAccess::IsOneBoundEnemy(unsigned int enemyId) const {

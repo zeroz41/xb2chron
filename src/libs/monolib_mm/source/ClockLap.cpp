@@ -67,14 +67,19 @@ float TimeCount::getSecLap() const {
 void AttrTransform::clear() {
     m_pos = mm::Vec3::zero;
     m_scl = mm::Vec3(1.0f, 1.0f, 1.0f);
-    m_mat = mm::Mat44::identity;
-    m_worldMat = mm::Mat44::identity;
-    pad_B0 = mm::Mat44::identity;
+    m_mat = mm::Mat44(mm::Mat44::identity);
+    m_worldMat = mm::Mat44(mm::Mat44::identity);
+    pad_B0 = mm::Mat44(mm::Mat44::identity);
     m_posGbl = mm::Vec3::zero;
     m_flags = 0;
     m_rot = mm::Vec3::zero;
-    pad_120 = mm::Quat::identity;
+    m_quat = mm::Quat(float32x4_t{0.0f, 0.0f, 0.0f, 1.0f});
+    pad_120 = mm::Quat(float32x4_t{0.0f, 0.0f, 0.0f, 1.0f});
     pad_100 = mm::Vec3::zero;
+}
+
+AttrTransform::AttrTransform() {
+    clear();
 }
 
 void CamUtil::getViewLocalToDeviceCoord(mm::Vec3& out, const mm::Mat44& proj, const mm::Vec3& pos) {

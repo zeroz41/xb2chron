@@ -104,6 +104,22 @@ inline void requestCloudSea(CLOUD_SEA cloudSea) {
 
 }  // namespace _gffwt
 
+GfFieldWeather::GfFieldWeather(const GfSetupParam&)
+    : m_built(false), m_reserved9(false), m_reservedA(false), m_mapjumpInfo(), m_reserved74(0), m_cloudSea(),
+      m_cloudSeaRequest(0), m_innCloudSea(), m_dispWeather(true) {
+    fn_71002D61A0();
+}
+
+void GfFieldWeather::fn_71002D61A0() {
+    _gffwt::destroyList();
+    if (m_cloudSea != 0) {
+        GfGameEnv::destroyCloudSea(m_cloudSea);
+        m_cloudSea = CLOUD_SEA_HANDLE(0);
+    }
+    m_cloudSea = GfGameEnv::createCloudSea(CLOUD_SEA(0), CLOUD_SEA_PRIO(0));
+    m_built = true;
+}
+
 GfFieldWeather::~GfFieldWeather() {}
 
 void GfFieldWeather::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
@@ -219,29 +235,26 @@ void GfFieldWeather::clear() {
 
 void GfFieldWeather::build(const GfSetupParam& param) {
 #line 1362
-    GfFieldWeather* weather = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldWeather();
-    _gffwt::destroyList();
-    if (weather->m_cloudSea != 0) {
-        GfGameEnv::destroyCloudSea(weather->m_cloudSea);
-        weather->m_cloudSea = CLOUD_SEA_HANDLE(0);
-    }
-    weather->m_cloudSea = GfGameEnv::createCloudSea(CLOUD_SEA(0), CLOUD_SEA_PRIO(0));
-    weather->m_built = true;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldWeather(param);
 }
 
 void GfFieldWeather::destroy() {
     GfFieldWeather* weather = get();
-    if (weather->m_cloudSea != 0) {
-        GfGameEnv::destroyCloudSea(weather->m_cloudSea);
-        weather->m_cloudSea = CLOUD_SEA_HANDLE(0);
+    weather->fn_71002D8480();
+    delete weather;
+}
+
+void GfFieldWeather::fn_71002D8480() {
+    if (m_cloudSea != 0) {
+        GfGameEnv::destroyCloudSea(m_cloudSea);
+        m_cloudSea = CLOUD_SEA_HANDLE(0);
     }
-    if (weather->m_innCloudSea != 0) {
-        GfGameEnv::destroyCloudSea(weather->m_innCloudSea);
-        weather->m_innCloudSea = CLOUD_SEA_HANDLE(0);
+    if (m_innCloudSea != 0) {
+        GfGameEnv::destroyCloudSea(m_innCloudSea);
+        m_innCloudSea = CLOUD_SEA_HANDLE(0);
     }
     _gffwt::destroyList();
-    weather->m_built = false;
-    delete weather;
+    m_built = false;
 }
 
 void GfFieldWeather::update(const fw::UpdateInfo& info) {

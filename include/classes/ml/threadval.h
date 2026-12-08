@@ -36,20 +36,27 @@ class threadval : public IThreadValue {
 public:
     // one copy: the value after a table (copies at 0x20, 0x170, ... with T0 at 0x10 of each for the 16-aligned
     // ScnObjLight::RENDER_INFO; the struct and its names are not the original's)
-    struct VALUE : public T0 {
+    struct VALUE {
         // slot 0: a byte copy of the value into dst (0x7100BBFCE0 for ScnObjLight::RENDER_INFO)
-        virtual void fn_7100BBFCE0(VALUE* dst) const { memcpy(static_cast<T0*>(dst), static_cast<const T0*>(this), sizeof(T0)); }
+        virtual void fn_7100BBFCE0(VALUE* dst) const { memcpy(&dst->m_value, &m_value, sizeof(T0)); }
         // slot 1: dst takes this at a ratio of 1, else next (0x7100BBF1B0); threadval's slot 3 passes whether it
         // blends (64-bit: slot 3 passes it as 1 or `mov x3, xzr`; the parameter names are not the original's)
         virtual void fn_7100BBF1B0(float ratio, VALUE* dst, const VALUE* next, unsigned long blend) const {
             (ratio == 1.0f ? this : next)->fn_7100BBFCE0(dst);
         }
         virtual void fn_7100147910() {}  // slot 2: empty for ScnObjLight::RENDER_INFO
+
+        T0 m_value;
     };
 
-    // mask: m_mask (4 in DrMan's and ScnObjLight's, 1 in CharaObj's, stored before entrySwap so the owner cannot set
-    // it later; the mangled names show one template argument, so it is taken as an argument)
-    explicit threadval(unsigned int mask = 4) {
+    // mask 4 (DrMan's, ScnObjLight's): Scn's out-of-line copies (0x7100BBD1B0, 0x7100BBD7A0) take no argument and
+    // store the 4 themselves
+    threadval() { initialize(4); }
+    // mask: m_mask (1 in CharaObj's, stored before entrySwap so the owner cannot set it later; the mangled names show
+    // one template argument, so it is taken as an argument)
+    explicit threadval(unsigned int mask) { initialize(mask); }
+    // the constructors' body (the name is not the original's)
+    void initialize(unsigned int mask) {
         // the clears in ScnObjLight's constructor's order (0x7100BBD1B0: 0x810, 0x814 as a halfword, ..., 0x800)
         m_entered = false;
         m_toPending = 0;

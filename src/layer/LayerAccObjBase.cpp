@@ -249,7 +249,7 @@ void LayerAccObjBase::setBlendType(LayerBlendType type) { static_cast<LayerObj*>
 
 void LayerAccObjBase::setTexFilterType(LayerTexFilterType type) { static_cast<LayerObj*>(m_layer)->m_texFilterType = type; }
 
-void LayerAccObjBase::setPriority(unsigned short priority) { static_cast<LayerObj*>(m_layer)->m_work.m_cpu->m_priority = priority; }
+void LayerAccObjBase::setPriority(unsigned short priority) { static_cast<LayerObj*>(m_layer)->m_work.m_cpu->m_value.m_priority = priority; }
 
 void LayerAccObjBase::setDisp(bool disp) { static_cast<LayerObj*>(m_layer)->setDisp(disp); }
 

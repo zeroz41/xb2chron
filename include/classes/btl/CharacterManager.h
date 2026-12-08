@@ -34,6 +34,10 @@ public:
     virtual ~CharacterManager();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     int Register(gf::GF_OBJ_HANDLE* handle, bool isEnemy);
     // frees the slot index Register gave handle (GfPropertyBattle::cleanup)
     void Release(int index, gf::GF_OBJ_HANDLE* handle);

@@ -28,9 +28,9 @@ void GfAchievManager::build(const GfSetupParam& param) {
 }
 
 void GfAchievManager::destroy() {
-    if (GfAchievManager* manager = get()) {
-        delete manager;
-    }
+    GfAchievManager* manager = get();
+    manager->finalize();
+    delete manager;
 }
 
 void GfAchievManager::update(const fw::UpdateInfo&) {

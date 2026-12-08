@@ -838,7 +838,7 @@ bool DrMdoCtlSeamMpfMap::readMpfModelCheck(const mm::Vec3& pos) {
     const MapHead* head = m_pMapHead;
     int num = head->m_mpfMdlNum;
     bool ret = true;
-    const unsigned int* offBits = m_pDrMan->m_dispOff.m_render->m_bits;
+    const unsigned int* offBits = m_pDrMan->m_dispOff.m_render->m_value.m_bits;
     const DrResMdoSeamWrkMpf::MapEntry* entry = reinterpret_cast<const DrResMdoSeamWrkMpf::MapEntry*>(
         reinterpret_cast<const unsigned char*>(head) + head->m_mpfMdlTblOfs);
     for (int i = 0; i < num; i++, entry++) {
@@ -4741,7 +4741,7 @@ void DrMdoCtlSeamInstMap::initInstMapParts(DrResMdoSeamWrkInst* wrk, DrResMdoSea
     const DrResMdoSeamWrkInst::MapEntry* tbl = reinterpret_cast<const DrResMdoSeamWrkInst::MapEntry*>(
         reinterpret_cast<const unsigned char*>(m_pMapHead) + m_pMapHead->m_instMapTblOfs);
     m_instMemSize += tbl[wrk->m_dataIdx].m_size;
-    wrk->setupWork(matRes, m_triUniformArray, m_pDrMan->m_allocHandle, this, head, m_pDrMan->m_dispOff.m_render->m_bits, 500,
+    wrk->setupWork(matRes, m_triUniformArray, m_pDrMan->m_allocHandle, this, head, m_pDrMan->m_dispOff.m_render->m_value.m_bits, 500,
                    &m_instAnm);
     unsigned int idx = wrk->m_dataIdx;
     m_pInstBits[idx >> 5] |= 1 << (idx & 0x1F);

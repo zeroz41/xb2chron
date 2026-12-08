@@ -9,9 +9,14 @@ namespace btl {
 // table 0x7100B3A900
 class BtlSystemBalanceAccess : public ::mm::mtl::PtrSingleton< ::btl::BtlSystemBalanceAccess> {
 public:
+    BtlSystemBalanceAccess();  // Switch 2: out of line (Create calls it)
     virtual ~BtlSystemBalanceAccess();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     void Initialize();
     // 2.0.0's symbols name it. What it does: pad_78 while BattleGlobal's m_challengeAnySuccess is set, else pad_76.
     unsigned short GetChainAttackStartDamageBonusPercent() const;

@@ -55,6 +55,10 @@ public:
     virtual ~ChainAttackManager();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     void Reset(int);
     // tops the bond gauge of every valid blade of group (DataManager's m_groups) up to 300
     void RecoveryKizuna(int group);

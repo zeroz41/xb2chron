@@ -34,6 +34,9 @@ public:
     // set by the constructor; resourceInit clears it once it has set the render target up (the name is not the
     // original's)
     enum { RENDER_INIT = 0x8 };
+    // SW2: the constructor adds them for its flagA and flagB (what reads them is not known; the names are not the
+    // original's)
+    enum { RENDER_FLAG_A = 0x4, RENDER_FLAG_B = 0x20 };
 
     // The field names follow LayerAccMemObj's accessors that read them (not the original's).
     // The field names follow the functions that use them (not the original's).
@@ -51,9 +54,9 @@ public:
     grlib::CGLibOneUniformBlock m_clearBuffers[3];  // 0x918 (SW2)
     // 0x990 (SW2): the destructor clears byte i after releasing m_clearBuffers[i]; readers unknown
     bool pad_990[3];
-    // 0x993 (SW2): resourceInit tests and clears it where SW1 tests RENDER_INIT; resourceInit's SW2 source is not
-    // written, so RENDER_INIT stays the SW1 flag
-    bool pad_993;
+    // 0x993 (SW2): the constructor sets it; resourceInit tests and clears it where SW1 tests RENDER_INIT
+    // (resourceInit's SW2 source is not written, so RENDER_INIT stays the SW1 flag; the name is not the original's)
+    bool m_renderInit;
     // the buffer's size (the type and names are not the original's; createWorkBuffer reads both as one 8-byte copy)
     struct MemSize {
         unsigned int m_width;  // LayerAccMemObj::getMemWidth

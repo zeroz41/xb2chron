@@ -22,8 +22,19 @@ void GfGamePlayerFormation::build(const GfSetupParam& param) {
     formation->setup(param);
 }
 
+void GfGamePlayerFormation::setup(const GfSetupParam& param) {
+    for (int i = 0; i < 9; i++) {
+        m_targetPos[i] = mm::Vec3::zero;
+        m_formationPos[i] = mm::Vec3::zero;
+        m_followTransforms[i].position = mm::Vec3::zero;
+        m_followTransforms[i].rotation = mm::Quat::identity;
+    }
+}
+
 void GfGamePlayerFormation::destroy() {
-    delete get();
+    GfGamePlayerFormation* formation = get();
+    formation->finalize();
+    delete formation;
 }
 
 void GfGamePlayerFormation::update(const fw::UpdateInfo& info) {
@@ -68,6 +79,8 @@ void GfGamePlayerFormation::updateImpl(const fw::UpdateInfo& info) {
         }
     }
 }
+
+GfGamePlayerFormation::GfGamePlayerFormation() : m_formation(0), m_flip(false) {}
 
 GfGamePlayerFormation::~GfGamePlayerFormation() {}
 

@@ -66,7 +66,9 @@ void SpAttackManager::Create() {
 }
 
 void SpAttackManager::Destroy() {
-    delete get();
+    SpAttackManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void SpAttackManager::NotifyMapChange() { fn_71000ADF00(); }

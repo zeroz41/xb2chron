@@ -26,10 +26,9 @@ void CharacterManager::Create() {
 }
 
 void CharacterManager::Destroy() {
-    CharacterManager* manager = sys();
-    if (manager != nullptr) {
-        delete manager;
-    }
+    CharacterManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 int CharacterManager::SearchCharacter(gf::GF_OBJ_HANDLE* handle) const {

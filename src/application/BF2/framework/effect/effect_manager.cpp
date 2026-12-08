@@ -61,9 +61,9 @@ EffectCasterSend* EffectCasterSend::create(EffectCasterBase* caster, mm::mtl::IA
 
 void EffectCasterSend::fn_710016A780(ml::threadval<SendValue>::VALUE& value, unsigned int count,
                                      const MtxAndName& entry) {
-    value.m_mtxAndNames.reserve(count);
+    value.m_value.m_mtxAndNames.reserve(count);
     for (unsigned int n = count; n != 0; n--) {
-        value.m_mtxAndNames.push_back(entry);
+        value.m_value.m_mtxAndNames.push_back(entry);
     }
 }
 
@@ -71,7 +71,7 @@ EffectCasterSend::~EffectCasterSend() {}
 
 void EffectCasterSend::sendData(mm::Mat44& mtx, const char* name, int index) {
     if (m_caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-        MtxAndName* entries = &m_values.m_cpu->m_mtxAndNames[0];
+        MtxAndName* entries = &m_values.m_cpu->m_value.m_mtxAndNames[0];
         entries[index].m_mtx = mtx;
         if (name != nullptr) {
             strcpy(entries[index].m_name, name);
@@ -84,12 +84,12 @@ void EffectCasterSend::sendData(mm::Mat44& mtx, const char* name, int index) {
 
 void EffectCasterSend::sendDataStateName(const char* name) {
     if (m_caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-        m_values.m_cpu->m_stateName = name;
+        m_values.m_cpu->m_value.m_stateName = name;
     }
 }
 
 const char* EffectCasterSend::getStateName() {
-    return m_values.m_render->m_stateName.m_str;
+    return m_values.m_render->m_value.m_stateName.m_str;
 }
 
 void* EffectCasterSend::getBindData(unsigned int& size) {
@@ -102,11 +102,11 @@ void* EffectCasterSend::getBindData(unsigned int& size) {
 }
 
 float EffectCasterSend::getMdlFrame() {
-    return m_values.m_render->m_frame;
+    return m_values.m_render->m_value.m_frame;
 }
 
 float EffectCasterSend::getMdlScl() {
-    return m_values.m_render->m_scl;
+    return m_values.m_render->m_value.m_scl;
 }
 
 bool EffectCasterSend::getMdlMat(mm::Mat44& mtx) {
@@ -115,8 +115,8 @@ bool EffectCasterSend::getMdlMat(mm::Mat44& mtx) {
     }
     effect::SystemManager::getPtr();  // SW2 fetches the system again and reads nothing of it (the call stays)
     unsigned int hash = AssetManager::getHash("root");
-    for (unsigned int i = 0; i < m_values.m_render->m_mtxAndNames.size(); i++) {
-        const MtxAndName* entry = m_values.m_render->m_mtxAndNames.begin() + i;
+    for (unsigned int i = 0; i < m_values.m_render->m_value.m_mtxAndNames.size(); i++) {
+        const MtxAndName* entry = m_values.m_render->m_value.m_mtxAndNames.begin() + i;
         if (hash == entry->m_hash && strcmp(entry->m_name, "root") == 0) {
             mtx = entry->m_mtx;
             return true;
@@ -129,8 +129,8 @@ bool EffectCasterSend::getEfpMat(mm::Mat44& mtx, const char* name) {
     if (effect::SystemManager::getPtr() != nullptr && name != nullptr) {
         effect::SystemManager::getPtr();  // as in getMdlMat
         unsigned int hash = AssetManager::getHash(name);
-        for (unsigned int i = 0; i < m_values.m_render->m_mtxAndNames.size(); i++) {
-            const MtxAndName* entry = m_values.m_render->m_mtxAndNames.begin() + i;
+        for (unsigned int i = 0; i < m_values.m_render->m_value.m_mtxAndNames.size(); i++) {
+            const MtxAndName* entry = m_values.m_render->m_value.m_mtxAndNames.begin() + i;
             if (hash == entry->m_hash && strcmp(entry->m_name, name) == 0) {
                 mtx = entry->m_mtx;
                 return true;
@@ -207,7 +207,7 @@ void EffectManager::sendCaster(EffectCasterBase* caster, float scl) {
         for (CasterGroup::iterator it = m_casterGroups[i].begin(); it != m_casterGroups[i].end(); ++it) {
             if (it->m_caster == caster) {
                 if (caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-                    it->m_values.m_cpu->m_scl = scl;
+                    it->m_values.m_cpu->m_value.m_scl = scl;
                 }
                 return;
             }
@@ -220,7 +220,7 @@ void EffectManager::sendCasterFrame(EffectCasterBase* caster, float frame) {
         for (CasterGroup::iterator it = m_casterGroups[i].begin(); it != m_casterGroups[i].end(); ++it) {
             if (it->m_caster == caster) {
                 if (caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-                    it->m_values.m_cpu->m_frame = frame;
+                    it->m_values.m_cpu->m_value.m_frame = frame;
                 }
                 return;
             }

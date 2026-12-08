@@ -66,7 +66,7 @@ void NaviManager::update() {
     if (!isFinalized() && m_nvmsh != nullptr && m_resource != nullptr) {
         ml::ScnObjCam* cam = mm::mtl::PtrSingleton<Framework>::get()->m_scn->getCam(-1);
         if (cam != nullptr) {
-            m_nvmsh->setPos(cam->m_info.m_render->m_transform.m_posGbl);
+            m_nvmsh->setPos(cam->m_info.m_render->m_value.m_transform.m_posGbl);
         }
     }
 }

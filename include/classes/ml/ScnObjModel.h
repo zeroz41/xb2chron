@@ -35,8 +35,12 @@ public:
     };
     struct RENDER_INFO {
         AttrTransform m_trans;  // (the name is not the original's)
-        // SW2 keeps the flags per thread: setDisp, setClip and tail reach them at 0x140 of the calculation copy
-        FLAGS m_flags;
+        // SW2 keeps the flags per thread: setDisp, setClip and tail reach them at 0x140 of the calculation copy;
+        // threadval's constructor (0x7100BBD7A0) clears them in each copy
+        FLAGS m_flags = FLAGS();
+        // 0x144 (SW2) threadval's constructor clears it in each copy; nothing found reads it yet (the name is not
+        // the original's)
+        bool m_reserved144 = false;
     };
     // the offset its render applies, kept per thread (0x10 bytes)
     struct alignas(16) RENDER_OFFSET_INFO {

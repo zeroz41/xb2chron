@@ -49,6 +49,10 @@ public:
     virtual ~UIManager();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     void NotifyMapChange();
     // 2.0.0's symbols name it. What it does: pad_38 = its argument; nothing in the module calls it directly.
     void NotifyRecordUpdate(gf::GF_OBJ_HANDLE* obj);

@@ -2551,7 +2551,7 @@ void DrPixlPostParm::calcReductionBuffer(int& width, int& height) {
 // setOverrideToneMap, loads m_override.m_cpu for each store), on SW1 the one by DrMan::s_nDblIdx (an inline helper:
 // the name is not the original's)
 inline DrPixlPostParm::stOverrideParm& DrPixlPostParm::overrideParm() {
-    return *m_override.m_cpu;
+    return m_override.m_cpu->m_value;
 }
 
 void DrPixlPostParm::setOverrideToneMap(float value) {

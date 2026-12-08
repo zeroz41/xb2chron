@@ -40,6 +40,10 @@ public:
     virtual ~BladeArtsManager();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     void NotifyMapChange();
     // 1.0.0's and 2.0.0's BattleManager::update call PreUpdate, as 3.0.1's calls this one before CharacterManager's
     // update (their PreUpdateProc beside it has no callers, and 3.0.1 keeps only one)

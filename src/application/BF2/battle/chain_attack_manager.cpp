@@ -33,9 +33,9 @@ void ChainAttackManager::Create() {
 }
 
 void ChainAttackManager::Destroy() {
-    if (sys() != nullptr) {
-        delete sys();
-    }
+    ChainAttackManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void ChainAttackManager::PreUpdate(const fw::UpdateInfo& info) {

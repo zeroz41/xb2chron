@@ -194,10 +194,10 @@ void GfGamePlayerUniqueScheduler::gevPartyMemberOK(bool ok) {
                 }
             }
         } else {
-            // the first three drivers and their blades
+            // the first three drivers and their blades (Switch 2 looks the blades up with fn_7100316E50)
             for (unsigned int i = 0; i < 3; i++) {
                 setMember(m_members[i * 2], GfGameParty::getHandleDriver(i, static_cast<PTPOS>(0)));
-                setMember(m_members[i * 2 + 1], GfGameParty::getHandleBlade(i, -1));
+                setMember(m_members[i * 2 + 1], GfGameParty::fn_7100316E50(i));
             }
         }
         rebuildPreset();

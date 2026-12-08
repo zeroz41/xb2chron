@@ -28,6 +28,13 @@ public:
     bool fn_710062EA20(int set, GF_OBJ_HANDLE*& handle, int& handleSet);
     bool fn_710062E360(GF_OBJ_HANDLE* handle, int set, GF_OBJ_HANDLE*& out);
     bool fn_710062E600(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE*& out);
+    // Placeholder name (GfGameParty::gevChangeBlade calls it on the blade getHandleBlade gives, then mounts what it
+    // wrote). What it does: like fn_710062E600 with the group's member at +0x8 (>= 0): the first such group that lists
+    // handle writes that member's handle and answers true; false (out untouched) when nothing is found.
+    bool fn_710062E780(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE*& out);
+    // Placeholder name (GfGameParty::fn_7100316D90 calls it). What it does: like fn_710062E600 (the group's member at
+    // +0x4, >= 0), also writing that member's set (+0x4) to outSet
+    bool fn_710062E700(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE*& out, int& outSet);
 
     // Placeholder names (GfManager::initialize calls fn_710062D820 right after GfObjManager::build, and
     // GfManager::finalize calls fn_710062D880 right after GfSound::destroy). What they do: fn_710062D820 constructs

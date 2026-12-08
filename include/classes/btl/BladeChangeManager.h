@@ -60,6 +60,10 @@ public:
     virtual ~BladeChangeManager();  // slot 0
     static void Create();
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     // 1.0.0's name: 3.0.1's BattleManager::gevMapjump calls it where 1.0.0's calls BladeChangeManager::NotifyMapChange
     // (the same code). 2.0.0's symbols name it.
     void NotifyMapChange();

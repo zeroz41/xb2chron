@@ -33,7 +33,9 @@ void BladeArtsManager::Create() {
 }
 
 void BladeArtsManager::Destroy() {
-    delete get();
+    BladeArtsManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void BladeArtsManager::NotifyMapChange() {

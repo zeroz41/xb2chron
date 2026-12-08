@@ -94,7 +94,7 @@ ScnObjEnvColi::~ScnObjEnvColi() {}
 // SW2 (0x7100BBD400): the flags are the calculation copy's; it sets bit 8 first, clears them with the transform
 // and ends with bits 0, 1, 4 and 6
 ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSpd(1.0f), m_unkValue(1.0f) {
-    m_info.m_cpu->m_flags.pad_bit8 = true;
+    m_info.m_cpu->m_value.m_flags.pad_bit8 = true;
     if (name != nullptr) {
         m_mdlName = name;
         int dot = m_mdlName.findLast('.');
@@ -104,15 +104,15 @@ ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSp
         }
         m_mdlName += ".wismt";
     }
-    m_info.m_cpu->m_trans.clear();
-    m_info.m_cpu->m_flags = FLAGS();
+    m_info.m_cpu->m_value.m_trans.clear();
+    m_info.m_cpu->m_value.m_flags = FLAGS();
     m_info.setCopy();
-    mm::Vec3& ofs = m_offsetInfo.m_cpu->m_ofs;
+    mm::Vec3& ofs = m_offsetInfo.m_cpu->m_value.m_ofs;
     ofs.x = 0.0f;
     ofs.y = 0.0f;
     ofs.z = 0.0f;
     m_offsetInfo.setCopy();
-    FLAGS& flags = m_info.m_cpu->m_flags;
+    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
     flags.m_disp = true;
     flags.m_clip = true;
     flags.m_warp = true;
@@ -129,15 +129,15 @@ void ScnObjModel::setFrameSpd(float spd) {
 
 // Switch 2's read the render thread's copy (0x7100BBDA20, 0x7100BBDA30)
 bool ScnObjModel::isDisp() const {
-    return m_info.m_render->m_flags.m_disp;
+    return m_info.m_render->m_value.m_flags.m_disp;
 }
 
 bool ScnObjModel::isClip() const {
-    return m_info.m_render->m_flags.m_clip;
+    return m_info.m_render->m_value.m_flags.m_clip;
 }
 
 ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD8E0(bool cpu) {
-    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_flags;
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_flags;
 }
 
 ScnObjIBL::~ScnObjIBL() {}
@@ -381,8 +381,8 @@ void Scn::callbackToListener(SCNCB type) {
                 cb.m_render->cbRenderAfter(this, cb.m_prio);
             }
             if (m_debDraw[0].m_prio == cb.m_prio) {
-                DebDraw::flushPrio(-2, getCam(-1)->m_info.m_render->m_proj,
-                                   getCam(-1)->m_info.m_render->m_transform.m_worldMat);
+                DebDraw::flushPrio(-2, getCam(-1)->m_info.m_render->m_value.m_proj,
+                                   getCam(-1)->m_info.m_render->m_value.m_transform.m_worldMat);
             }
             DevGraph::cmdCloseDisplayList();
             break;
@@ -404,7 +404,7 @@ void ScnCamMan::update() {
     if (view != nullptr) {
         ScnObjCam* cam = getCam(-1);
         mm::Pnt<int> size = view->getClientSize(false);
-        threadval<ScnObjCam::RENDER_INFO>::VALUE* info = cam->m_info.m_cpu;
+        ScnObjCam::RENDER_INFO* info = &cam->m_info.m_cpu->m_value;
         if (info->m_size != size) {
             info->m_size.x = size.x;
             info->m_size.y = size.y;
@@ -580,23 +580,23 @@ void ScnDebugManipu::createRot(const mm::Mat44* mtx, const mm::Vec3* pos) {
 }
 
 AttrTransform* ScnObjModel::getTrans(bool cpu) {
-    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_trans;
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_trans;
 }
 
 const AttrTransform* ScnObjModel::getTrans(bool cpu) const {
-    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_trans;
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_trans;
 }
 
 const ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD9C0(bool cpu) const {
-    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_flags;
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_flags;
 }
 
 mm::Vec3& ScnObjModel::getOffsetInfo(bool cpu) {
-    return (cpu ? m_offsetInfo.m_cpu : m_offsetInfo.m_render)->m_ofs;
+    return (cpu ? m_offsetInfo.m_cpu : m_offsetInfo.m_render)->m_value.m_ofs;
 }
 
 void ScnObjModel::setDisp(bool on) {
-    FLAGS& flags = m_info.m_cpu->m_flags;
+    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
     if (on) {
         flags.m_dispReq = true;
     } else {
@@ -605,7 +605,7 @@ void ScnObjModel::setDisp(bool on) {
 }
 
 void ScnObjModel::setClip(bool on) {
-    FLAGS& flags = m_info.m_cpu->m_flags;
+    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
     if (on) {
         flags.m_clip = true;
     } else {
@@ -617,18 +617,18 @@ ScnObjLight::ScnObjLight(Scn* scn) : ScnObj(scn, 4) {
     m_disp = false;
     m_ofsMatrix = false;
     pad_bits = 0;
-    m_info.m_cpu->m_trans.clear();
+    m_info.m_cpu->m_value.m_trans.clear();
     m_info.setCopy();
     m_disp = true;
 }
 
 AttrTransform* ScnObjLight::getTrans(bool cpu) {
-    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_trans;
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_trans;
 }
 
 const mm::Plane& ScnObjCam::getPlaneGbl(unsigned int index, bool cpu) const {
     // the bank's copy as threadval keeps it (a RENDER_INFO pointer would add a null test SW2 does not have)
-    const threadval<RENDER_INFO>::VALUE* info = cpu ? m_info.m_cpu : m_info.m_render;
+    const RENDER_INFO* info = &(cpu ? m_info.m_cpu : m_info.m_render)->m_value;
     return info->m_planeGbl[index];
 }
 
@@ -644,33 +644,36 @@ inline void ScnObjCam::RENDER_INFO::initialize() {
     m_far = 80000.0f;
     m_dist = 4.0f;
     m_invTan = 1.0f;
-    m_target = mm::Vec3(0.0f, 0.0f, 0.0f);
+    m_target = s_defaultTarget;
     m_nearExtent[0] = 0.0f;
     m_nearExtent[1] = 0.0f;
     m_nearExtent[2] = 0.0f;
     m_nearExtent[3] = 0.0f;
     m_aspect = static_cast<float>(DevGraph::getRootWidth()) / static_cast<float>(DevGraph::getRootHeight());
     m_transform.clear();
-    m_transform.m_flags |= 8;
+    m_transform.m_flags |= 0x18;
     int width = DevGraph::getRootWidth();
     int height = DevGraph::getRootHeight();
     m_size.x = width;
     m_size.y = height;
+    m_reserved38D = false;
 }
 
 ScnObjCam::ScnObjCam(Scn* scn, const char* name)
     : ScnObj(scn, 2), m_index(-1), m_name(name), m_changed(false), m_controller(nullptr) {
-    m_info.m_cpu->initialize();
-    m_info.m_render->initialize();
+    m_info.m_cpu->m_value.initialize();
+    m_info.m_render->m_value.initialize();
     updateViewMatrix(false);
-    DevGraph::getPers(m_info.m_cpu->m_proj, m_info.m_render->m_fov, m_info.m_render->m_near, m_info.m_render->m_far);
+    DevGraph::getPers(m_info.m_cpu->m_value.m_proj, m_info.m_render->m_value.m_fov, m_info.m_render->m_value.m_near, m_info.m_render->m_value.m_far);
     setDefault();
     m_info.setCopy();
+    m_reservedTransform.clear();
+    m_reserved17CC = 0;
 }
 
 void ScnObjCam::setDefault() {
     setLookAt(s_defaultEye, s_defaultTarget, 0.0f);
-    m_info.m_cpu->m_fov = 40.0f;
+    m_info.m_cpu->m_value.m_fov = 40.0f;
     updateViewMatrix(false);
 }
 
@@ -682,7 +685,7 @@ ScnObjCam::~ScnObjCam() {
 }
 
 void ScnObjCam::updateFovNearFar() {
-    RENDER_INFO& info = *m_info.m_cpu;
+    RENDER_INFO& info = m_info.m_cpu->m_value;
     info.m_invTan = 1.0f / tanf(info.m_fov * 0.0174532924f * 0.5f);
     float extent = -info.m_near / info.m_invTan;
     info.m_nearExtent[0] = extent;
@@ -692,7 +695,7 @@ void ScnObjCam::updateFovNearFar() {
 }
 
 void ScnObjCam::setDist(const float& dist) {
-    threadval<RENDER_INFO>::VALUE* info = m_info.m_cpu;
+    RENDER_INFO* info = &m_info.m_cpu->m_value;
     info->m_dist = dist;
     const mm::Mat44& rot = info->m_transform.m_worldMat;
     mm::Vec3 offset(0.0f, 0.0f, dist);
@@ -705,7 +708,7 @@ void ScnObjCam::setDist(const float& dist) {
 }
 
 void ScnObjCam::apply() {
-    threadval<RENDER_INFO>::VALUE* info = m_info.m_render;
+    RENDER_INFO* info = &m_info.m_render->m_value;
     const mm::Rect<int>& viewport = DevGraph::getViewport();
     if (viewport.w != 0 && viewport.h != 0) {
         info->m_aspect = static_cast<float>(viewport.w) / static_cast<float>(viewport.h);
@@ -735,7 +738,7 @@ bool ScnCamUtil::getScreenPos(mm::Vec3& out, const ScnObjCam* cam, bool cpu, con
     if (cam == nullptr) {
         return false;
     }
-    ScnObjCam::RENDER_INFO* const& info = cpu ? cam->m_info.m_cpu : cam->m_info.m_render;
+    ScnObjCam::RENDER_INFO* const& info = &(cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value;
     const mm::Mat44& view = info->m_transform.pad_B0;
     mm::Vec3 p = pos;
     float z = p.x * view.m[0][2] + p.y * view.m[1][2] + p.z * view.m[2][2] + view.m[3][2];
@@ -818,7 +821,7 @@ bool ScnDebugManipu::isPick() const {
 const AttrTransform* ScnDebugManipu::getTrans(bool cpu) const {
     CS cs(m_cs);
     if (m_obj != nullptr) {
-        return &(cpu ? m_obj->m_info.m_cpu : m_obj->m_info.m_render)->m_trans;
+        return &(cpu ? m_obj->m_info.m_cpu : m_obj->m_info.m_render)->m_value.m_trans;
     }
     return nullptr;
 }
@@ -826,8 +829,8 @@ const AttrTransform* ScnDebugManipu::getTrans(bool cpu) const {
 void ScnDebugManipu::setTrans(const AttrTransform& trans) {
     CS cs(m_cs);
     if (m_obj != nullptr) {
-        m_obj->m_info.m_cpu->m_trans = trans;
-        m_obj->m_info.m_cpu->m_trans.update();
+        m_obj->m_info.m_cpu->m_value.m_trans = trans;
+        m_obj->m_info.m_cpu->m_value.m_trans.update();
     }
 }
 
@@ -901,7 +904,7 @@ bool ScnDebugManipuTrans::checkMouseButtonUp(EventView*) {
 }
 
 ScnObjIBL::ScnObjIBL(Scn* scn) : ScnObj(scn, 5), m_disp(false), m_reservedBits(0) {
-    m_info.m_cpu->m_trans.clear();
+    m_info.m_cpu->m_value.m_trans.clear();
     m_info.setCopy();
     m_disp = true;
 }

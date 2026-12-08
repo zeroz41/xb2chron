@@ -28,6 +28,10 @@ public:
     // 2.0.0's symbols name it. What it does: deletes that object; btl::BattleManager::Finalize
     // calls it between BladeArtsManager::Destroy and DataManager's (the reverse of the create order).
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     // 2.0.0's symbols name it. btl::BattleManager::update calls it with its update info between
     // CharacterManager::Update and BladeArtsManager::Update (the managers' static Update(const fw::UpdateInfo&) slot).
     // What it does: the singleton's UpdateProc(info).

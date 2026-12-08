@@ -146,7 +146,7 @@ void GfMovieManager::build(const GfSetupParam& param) {
 
 void GfMovieManager::destroy() {
     GfMovieManager* manager = get();
-    fw::MovieManager::get()->close();
+    manager->close();
     delete manager;
 }
 

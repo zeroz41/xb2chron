@@ -41,12 +41,12 @@ SystemManager::SystemManager()
       m_commands(0x10), m_reserved330(), m_reserved338(), m_globalSpeed(), m_clearAllFlag(false), m_destroyFlag(false),
       m_testRenderFlagA(false), m_testRenderFlagB(false), m_writeSide(0), m_secondBuffer(false), m_frameCount(0),
       m_clearAllCount(0) {
-    m_commands.m_cpu->clear();
+    m_commands.m_cpu->m_value.clear();
     m_commands.setCopy();
 }
 
 SystemManager::~SystemManager() {
-    m_commands.m_cpu->clear();
+    m_commands.m_cpu->m_value.clear();
     m_commands.setCopy();
 }
 
@@ -161,7 +161,7 @@ void SystemManager::MainLoop(const ptlib::DrDrawWorkInfoEF* info) {
     }
     ptlib::ParticleManager::get()->move();
     if (info->m_view == 0 && m_clearAllCount >= 3) {
-        m_commands.m_cpu->clear();
+        m_commands.m_cpu->m_value.clear();
         m_commands.copyCpu();
         ptlib::ParticleManager::get()->emitter_set_free_all(m_clearAllFlag);
         m_clearAllFlag = false;
@@ -178,7 +178,7 @@ void SystemManager::es_pause(bool pause) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -195,7 +195,7 @@ void* SystemManager::es_pack_regist(void* data, unsigned int size) {
         ptlib::efMsg("addCommandError!!");
         return data;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -210,7 +210,7 @@ void SystemManager::es_pack_free(unsigned long pack) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -225,7 +225,7 @@ void* SystemManager::es_regist(void* data, unsigned int size) {
         ptlib::efMsg("addCommandError!!");
         return data;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -252,7 +252,7 @@ unsigned int SystemManager::es_create(void* efb, bool flag) {
         ptlib::efMsg("addCommandError!!");
         return handle;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -269,7 +269,7 @@ void SystemManager::es_set_param_pos_only(unsigned int handle, const SendParam* 
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -287,7 +287,7 @@ void SystemManager::es_set_param_pos_only2(unsigned int handle, const SendParam*
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -305,7 +305,7 @@ void SystemManager::es_set_category(unsigned int handle, unsigned int category) 
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -323,7 +323,7 @@ void SystemManager::es_set_param(unsigned int handle, const SendParam* param) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -341,7 +341,7 @@ void SystemManager::es_set_alpha(unsigned int handle, float alpha) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -359,7 +359,7 @@ void SystemManager::es_set_viewnum(unsigned int handle, int viewnum) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -382,7 +382,7 @@ unsigned int SystemManager::es_create(void* efb, const SendParam* param, bool fl
         ptlib::efMsg("addCommandError!!");
         return handle;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -408,7 +408,7 @@ void SystemManager::es_set_param_cas(unsigned int handle, const IEffectCallBack*
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -426,7 +426,7 @@ void SystemManager::es_set_disp(unsigned int handle, int disp) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < 1024) {
         commands.push_back(command);
     } else {
@@ -448,7 +448,7 @@ void SystemManager::es_fade_core(void* instance, unsigned int handle, int frames
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -468,7 +468,7 @@ void SystemManager::es_remove_cas(void* cas) {
         ptlib::efMsg("addCommandError!!");
         return;
     }
-    mm::mtl::FixedVector<Command, 1152>& commands = *m_commands.m_cpu;
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
     if (commands.size() < commands.capacity()) {
         commands.push_back(command);
     }
@@ -566,7 +566,7 @@ void SystemManager::updateKizunaPos(int index, KizunaWork& work) {
         return;
     }
     // SW2 writes the threadval's calculation copy
-    ptlib::emitter::EmitterManager::KizunaWork& dst = *(manager->m_kizunaWorks.m_cpu->m_data + index);
+    ptlib::emitter::EmitterManager::KizunaWork& dst = *(manager->m_kizunaWorks.m_cpu->m_value.m_data + index);
     for (int i = 0; i < 20; i++) {
         dst.m_points.m_data[i] = work.m_points[i];
     }

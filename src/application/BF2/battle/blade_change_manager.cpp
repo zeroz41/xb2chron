@@ -35,7 +35,9 @@ void BladeChangeManager::Create() {
 }
 
 void BladeChangeManager::Destroy() {
-    delete get();
+    BladeChangeManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void BladeChangeManager::NotifyMapChange() {

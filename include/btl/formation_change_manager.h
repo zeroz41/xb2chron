@@ -23,6 +23,10 @@ public:
     // 2.0.0's symbols name it. What it does:
     // deletes that object; btl::BattleManager::Finalize calls it between SpAttackManager::Destroy and BladeChangeManager::Destroy (the reverse of the create order).
     static void Destroy();
+    // Switch 2: Destroy deletes the manager with no null test, which a member call on it before the delete gives
+    // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
+    // not the original's
+    void Finalize() {}
     // One queued request (PROC_DATA: the Switch 2 symbols of FormationChangeProc/BladeChangeProc name it; the fields'
     // names are not the original's): type 1 (RegisterFormationChange) fades
     // a pair of characters, run by FormationChangeProc; type 2 (RegisterBladeChange) changes one character's group driver, run

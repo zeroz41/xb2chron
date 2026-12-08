@@ -446,7 +446,7 @@ bool ScnObjAccPartsPos::isRandomStart() const { return (m_obj->m_info->flags >> 
 bool ScnObjAccPartsPos::isSwitch() const { return (m_obj->m_info->flags >> 7) & 1; }
 bool ScnObjAccPartsPos::isColiOff() const { return (m_obj->m_flags >> DrResMdoInstPartsObj::FLAG_COLI_OFF) & 1; }
 bool ScnObjAccPartsPos::isColiSkipData() const { return (m_obj->m_flags >> DrResMdoInstPartsObj::FLAG_COLI_SKIP_DATA) & 1; }
-void ScnObjAccPartsPos::setAlpha(float alpha) { m_obj->m_alpha.m_cpu->m_alpha = alpha; }
+void ScnObjAccPartsPos::setAlpha(float alpha) { m_obj->m_alpha.m_cpu->m_value.m_alpha = alpha; }
 bool ScnObjAccPartsPos::isLoop() const { return (m_obj->m_flags >> DrResMdoInstPartsObj::FLAG_LOOP) & 1; }
 void ScnObjAccPartsPos::setPosFrame(float frame, bool apply) { m_obj->setPosFrame(frame, apply); }
 float ScnObjAccPartsPos::getPosFrame() const { return m_obj->getPosFrame(); }
@@ -505,7 +505,7 @@ bool ScnObjAccPartsEtcPos::isDisp(unsigned int index) const {
     const DrMdoCtlSeam::EtcPos::Data* data = m_entry->m_data;
     unsigned short dispIdx =
         reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(data) + data->dispIdxOfs)[index];
-    if (dispIdx != 0 && (DrMan::getIns()->m_dispOff.m_render->m_bits[dispIdx >> 5] & (1 << (dispIdx & 0x1F))) != 0) {
+    if (dispIdx != 0 && (DrMan::getIns()->m_dispOff.m_render->m_value.m_bits[dispIdx >> 5] & (1 << (dispIdx & 0x1F))) != 0) {
         return false;
     }
     return true;
