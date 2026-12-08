@@ -69,26 +69,21 @@ public:
         unsigned int m_enemyEnd;    // 0x10
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
-    // one entry of the array isPopCondMatched walks (0x18 bytes): one of its enemies; create sorts them by priority, then
-    // index
-    struct Entry {
-        Entry() {}
-        // the pop settings copied member by member (create's stores skip the WavePopInfo's padding byte)
-        Entry(GmkEnemy* enemy, unsigned short index, const GmkEnemyWaveExtension::WavePopInfo& popInfo) : m_enemy(enemy), pad_8(0), m_index(index), pad_e(0) {
-            m_popInfo.m_partyFlag = popInfo.m_partyFlag;
-            m_popInfo.m_popPriority = popInfo.m_popPriority;
-            m_popInfo.m_popNumCond = popInfo.m_popNumCond;
-            m_popInfo.m_battleLockName = popInfo.m_battleLockName;
-            m_popInfo.m_popTimerCond = popInfo.m_popTimerCond;
-        }
+    // one entry of the array isPopCondMatched walks (0x18 bytes; 2.0.0's symbols name it and its constructor): one of
+    // its enemies; create sorts them by priority, then index
+    struct WaveInfo {
+        WaveInfo() {}
+        // out of line on Switch 2 (create calls it): reads the enemy's pop settings with
+        // GmkEnemyWaveExtension::getWavePopInfo and copies them member by member (skipping the padding byte)
+        WaveInfo(unsigned short index, GmkEnemy* enemy);
         GmkEnemy* m_enemy;
         // create and seqWaitToValidLinkGmkList clear it; requestPopWaveEnemy's timer (adds dt to it, compares it with
         // m_popInfo.m_popTimerCond and, Ira only, with 5)
-        float pad_8;
+        float m_timer;  // 0x8 (the name is not the original's)
         unsigned short m_index;  // 0xC: its index in the data's range (the name is not the original's)
         // create and seqWaitToValidLinkGmkList clear it; requestPopWaveEnemy's step: 0 waiting, 1 timer running, 2 popping,
         // 3 done
-        unsigned short pad_e;
+        unsigned short m_state;  // 0xE (the name is not the original's)
         GmkEnemyWaveExtension::WavePopInfo m_popInfo;  // 0x10 (the name is not the original's)
     };
     // 2.0.0's symbols name the next three (defined in GmkElevator.cpp's unit).
@@ -166,7 +161,7 @@ public:
     bool m_isInvincibleMarked;
     bool m_isPaused;      // 0x145: GmkBattleChallenge::suspendAll sets it
     unsigned char pad_146[0x2];
-    mm::mtl::FixedVector<Entry, 32> m_entries;  // 0x148, size at 0x448 (the name is not the original's)
+    mm::mtl::FixedVector<WaveInfo, 32> m_entries;  // 0x148, size at 0x448 (the name is not the original's)
     // 0x450: the gimmick set's sealed stone its row names, taken by seqWaitToValidLinkGmkList (the name is not the original's)
     GmkSealedStone* m_sealedStone;
     GmkAcc m_secondAcc;  // 0x458 (the name is not the original's)

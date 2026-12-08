@@ -295,8 +295,11 @@ public:
     mutable ForcePopEnemyInfo m_forcePopInfo;
     // its squad, counted (createSquad makes it; dispose releases it; the name is not the original's)
     GmkSquad* m_squad = nullptr;
-    unsigned char pad_158 = 0;
-    unsigned char pad_159 = 0;
+    // set when a wave or trigger takes over its pop condition (GmkEnemyWave::applyPopCondMatchedEnemies, the trigger's
+    // and mplus wave's waits set it; the name is not the original's)
+    unsigned char m_hasPopCond = 0;
+    // that pop condition's result (onEnemyDead clears it when its last object goes; the name is not the original's)
+    unsigned char m_isPopCondMatched = 0;
     // set by reqClearRepopCounter (a const member), cleared by seqUpdateRepopCounter as it zeroes m_popWait (the
     // name is not the original's)
     mutable bool m_clearRepopCounterReq = false;
@@ -317,7 +320,10 @@ public:
     GmkEnemyInstsWaveExtension m_waveExt;
     // SW2's insts are 0x1e8 bytes: GmkRoutedEnemy's m_navis follows its insts (at 0x50) at 0x238, GmkEnemy's
     // GmkEnemyWaveExtension its insts (at 0x48) at 0x230 (their destructors)
-    unsigned char pad_sw2_1e0[0x8];
+    // 0x1e0 (Switch 2): flag bits the mplus enemy wave gimmick (GmkMplusEnemyWave::create) sets, 0x2 and 0x1, as
+    // GmkEnemyWave's create sets m_waveExt's (the name is not the original's)
+    unsigned char m_mplusFlags;
+    unsigned char pad_sw2_1e1[0x7];
 };
 }  // namespace gmk
 

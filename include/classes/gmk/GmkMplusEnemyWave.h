@@ -52,8 +52,39 @@ public:
         unsigned int m_reserved34 = 0;  // (the name is not the original's)
         unsigned short m_bgmCondId = 0;   // 0x38: "bgmCndID"
     };
+    // one of its enemies (0x18 bytes; GmkEnemyWave::WaveInfo without the party flag: the name is inferred from it)
+    struct WaveInfo {
+        WaveInfo() {}
+        // out of line (create calls it): the enemy's pop settings from fn_7100672280, copied member by member
+        WaveInfo(unsigned short index, GmkEnemy* enemy);
+        GmkEnemy* m_enemy;
+        float m_timer;  // 0x8: requestPopWaveEnemy's timer (the name is not the original's)
+        unsigned short m_index;  // 0xC: its index in the data's range (the name is not the original's)
+        unsigned short m_state;  // 0xE: requestPopWaveEnemy's step (the name is not the original's)
+        // 0x10: the pop settings but the party flag (the names are not the original's)
+        struct PopInfo {
+            unsigned char m_popPriority;
+            unsigned char m_popNumCond;
+            short m_battleLockName;
+            unsigned short m_popTimerCond;
+        } m_popInfo;
+    };
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     static const gmk::GmkType TYPE = gmk::GmkType(0x42);
+    // its data (m_createInfo.m_data), laid out like GmkEnemyWave's: the range of enemies it holds
+    const GmkEnemyWave::Data* getData() const { return reinterpret_cast<const GmkEnemyWave::Data*>(m_createInfo.m_data); }
+    unsigned int getBindedEnemyNum() const { return getData()->m_enemyEnd - getData()->m_enemyBegin; }
+    // inline (defined in GmkElevator.cpp's unit): GmkEnemyWave::getBindedEnemy's clone
+    GmkEnemy* getBindedEnemy(unsigned int index);
+    // the step create starts with (GmkEnemyWave::seqWaitToValidLinkGmkList's clone, by shape)
+    void fn_71006ACCC0(float dt);
+    // GmkEnemyWave::reset's clone (by shape; fn_71006ACCC0 and fn_71006ADE80 call it)
+    void fn_71006ABE60();
+    // clones of GmkEnemyWave's createGfObjHandle, seqWaitAccessing and seqAbortWait (2.0.0's symbols name those; the same
+    // bodies, by shape, so the names are inferred)
+    void fn_71006AD4E0();
+    void fn_71006AD100(float dt);
+    void fn_71006ADE80(float dt);
     gf::GF_OBJ_HANDLE* m_gob;  // 0x48: -1 when none (the name is not the original's)
     float m_accessDistSq;  // 0x50 (the name is not the original's)
     unsigned char m_reserved54[0xc];
@@ -66,7 +97,7 @@ public:
     bool m_isChallenge;
     bool m_isStarted;
     bool m_isInvincibleMarked;
-    mm::mtl::FixedVector<GmkEnemyWave::Entry, 32> m_entries;  // 0x148, size at 0x448 (the name is not the original's)
+    mm::mtl::FixedVector<WaveInfo, 32> m_entries;  // 0x148, size at 0x448 (the name is not the original's)
     bool m_isEnabled;  // 0x450: the constructor sets it (the name is not the original's)
 };
 }  // namespace gmk
