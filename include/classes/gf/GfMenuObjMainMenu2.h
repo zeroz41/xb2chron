@@ -152,10 +152,18 @@ public:
     static bool s_IraPartyFormDirect;
     // 2.0.0's symbols name it. The constructor and the destructor clear it; GfMenuObjMainMenu2BG::initialize reads it
     // through isOpenHitonowaDirect.
-    static unsigned char s_IraHitonowaDirect;
+    static bool s_IraHitonowaDirect;
     // 2.0.0's symbols name it. The index listener stores the selected index in it on menu layer 3; getSubIndexTextID
     // returns it.
     static unsigned int s_IraSubIndexText;
+    // Proposed name, not the original's (lbl_71011B15C0, unnamed): initialize stores how many contents ids it collected
+    // (m_contentsIds' size); setupMainMenu, the contents listener and GfMenuObjMainMenu2BG's listener read it. A
+    // class static: the original reaches it through the GOT.
+    static unsigned int s_contentsCount;
+    // Proposed name, not the original's (lbl_71011B15C4, unnamed; Switch 2 only): the contents entry the menu opens
+    // on. The constructor copies it into m_contentsIndex (clearing it first on menu layer 3, GfDataUtil::isIra); the
+    // contents listener and GfMenuObjMainMenu2BG's listener read it.
+    static int s_lastContentsIndex;
 
     unsigned char pad_24[4];
     // the contents' cursor (the main listener shows it and reads its list's selection); released by the destructor

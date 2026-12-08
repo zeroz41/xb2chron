@@ -44,16 +44,15 @@
 
 namespace gf {
 
+unsigned int GfMenuObjMainMenu2::s_contentsCount;
+int GfMenuObjMainMenu2::s_lastContentsIndex;
 unsigned int GfMenuObjMainMenu2::s_openMenuID;
 bool GfMenuObjMainMenu2::s_openDirect;
 bool GfMenuObjMainMenu2::s_cancelEnable;
 bool GfMenuObjMainMenu2::s_closeLock;
 bool GfMenuObjMainMenu2::s_IraPartyFormDirect;
-unsigned char GfMenuObjMainMenu2::s_IraHitonowaDirect;
+bool GfMenuObjMainMenu2::s_IraHitonowaDirect;
 unsigned int GfMenuObjMainMenu2::s_IraSubIndexText;
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EAB890). initialize stores how many
-// contents ids it collected (m_contentsIds' size); setupMainMenu and the contents listener read it.
-static unsigned int s_contentsCount;
 
 GfMenuObjMainMenu2::GfMenuObjMainMenu2(unsigned int handle)
     : GfMenuObject(handle), m_cursor(nullptr), m_context(nullptr), pad_38(false), pad_39(false), m_contentsIndex(-1), pad_40(-1), m_menuId(0),
@@ -62,9 +61,11 @@ GfMenuObjMainMenu2::GfMenuObjMainMenu2(unsigned int handle)
     m_driverList = GfMenuDriverList::create();
     m_bladeList = GfMenuBladeList::create();
     m_checker = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(210), 8) SelectionChecker;
+    if (GfDataUtil::isIra()) s_lastContentsIndex = 0;
+    m_contentsIndex = s_lastContentsIndex;
     s_openMenuID = 0;
     s_IraPartyFormDirect = false;
-    s_IraHitonowaDirect = 0;
+    s_IraHitonowaDirect = false;
 }
 
 GfMenuObjMainMenu2::~GfMenuObjMainMenu2() {
@@ -89,7 +90,7 @@ GfMenuObjMainMenu2::~GfMenuObjMainMenu2() {
         m_checker = nullptr;
     }
     s_openMenuID = 0;
-    s_IraHitonowaDirect = 0;
+    s_IraHitonowaDirect = false;
 }
 
 void GfMenuObjMainMenu2::initialize() {
@@ -225,7 +226,7 @@ inline int GfMenuObjMainMenu2::moveMainMenu(ui::UIObjectAcc& acc, unsigned int d
     mm::Rect<short> rect;
     move.getLayoutRect("move_guide_line", rect);
     param.m_distance = rect.y;
-    param.m_time = 0.35f;
+    param.m_time = GfGameManager::isGameTypeIra() ? 0.35f : 0.16f;
     mm::Pnt<short> pos(0, 0);
     switch (dir) {
     case 3:
@@ -234,7 +235,7 @@ inline int GfMenuObjMainMenu2::moveMainMenu(ui::UIObjectAcc& acc, unsigned int d
         param.m_methods = 0x20;
         break;
     case 4:
-        pos.y = -rect.y;
+        pos.y = -param.m_distance;
         move.setPos(pos);
         param.m_eventId = 4;
         param.m_methods = 0x40;
@@ -245,7 +246,7 @@ inline int GfMenuObjMainMenu2::moveMainMenu(ui::UIObjectAcc& acc, unsigned int d
         param.m_methods = 0;
         break;
     case 6:
-        pos.y = -rect.y;
+        pos.y = -param.m_distance;
         move.setPos(pos);
         param.m_eventId = 6;
         param.m_methods = 0;
@@ -349,6 +350,8 @@ void GfMenuObjMainMenu2::MainListener::reciveEvent(ui::EventData const& event, u
         unsigned char* fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
         GfMenuObjOperationInfo::setGuideText(
             (unsigned short)Bdat::getVal(fp, "guide", m_owner->m_contentsIds[m_owner->m_contentsIndex]), 0);
+        fp = GfDataBdat::getFP(GfMenuObjUtil::isValidExpansion(3) ? BDAT_MNU_MainOrder_ira : BDAT_MNU_MainOrder);
+        setSubIndexText((unsigned short)Bdat::getVal(fp, "subTitle", m_owner->m_contentsIds[m_owner->m_contentsIndex]));
         m_owner->m_menuId = 0;
         setCloseKeyEnable(true);
         break;
@@ -600,7 +603,7 @@ void GfMenuObjMainMenu2::ContentsListener::reciveEvent(ui::EventData const& even
                 if (GfMenuObjUtil::isValidExpansion(3) && m_owner->m_menuId == 0x12F) {
                     ui::UIObjectAcc parent(acc.getParentHandle());
                     parent.setAlpha(0.0f);
-                    s_IraHitonowaDirect = 1;
+                    s_IraHitonowaDirect = true;
                 }
             }
         }
@@ -672,12 +675,11 @@ void GfMenuObjMainMenu2::ContentsListener::reciveEvent(ui::EventData const& even
 }
 
 void GfMenuObjMainMenu2::setCloseKeyEnable(bool enable) {
-    if (GfMenuObjUtil::isValidExpansion(3) && s_closeLock) {
-        return;
-    }
-    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x5F));
-    if (acc.m_object != nullptr) {
-        GfMenuObject::setInputActionEnable(acc.searchChild("LAY_close"), 3, enable);
+    if (!(GfMenuObjUtil::isValidExpansion(3) && s_closeLock)) {
+        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x5F));
+        if (acc.m_object != nullptr) {
+            GfMenuObject::setInputActionEnable(acc.searchChild("LAY_close"), 3, enable);
+        }
     }
 }
 
@@ -933,7 +935,7 @@ bool GfMenuObjMainMenu2::isOpenCharMenu() {
 }
 
 bool GfMenuObjMainMenu2::isOpenHitonowaDirect() {
-    return GfMenuObjUtil::isValidExpansion(3) && s_IraHitonowaDirect != 0;
+    return GfMenuObjUtil::isValidExpansion(3) && s_IraHitonowaDirect;
 }
 
 bool GfMenuObjMainMenu2::isOpenDirect() {

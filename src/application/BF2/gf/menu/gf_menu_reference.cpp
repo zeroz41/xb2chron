@@ -77,7 +77,8 @@ void GfMenuReference::resetBladeVirtual() {
     GfMenuReference* self = get();
     if (self) {
         self->m_bladeVirtualEquipWpnChip = 0;
-        self->m_bladeVirtualEquipOrb = BladeVirtualOrb();
+        self->m_bladeVirtualEquipOrb.m_orb = 0;
+        self->m_bladeVirtualEquipOrb.m_slot = 0;
     }
 }
 
@@ -125,27 +126,34 @@ void GfMenuReference::setArtsPaletteEnable(unsigned char slot, bool enable, unsi
     }
 }
 
+// the arts palette getters index with the slot widened to 64 bits: the original folds the extended records' -3
+// into the field offset
 const GfMenuReference::ArtsPaletteInfo* GfMenuReference::getArtsPaletteInfo(unsigned char slot) {
     static ArtsPaletteInfo s_dummy;
     GfMenuReference* self = get();
     if (!self) return &s_dummy;
-    if (slot < 3) return &self->m_artsPalette[slot].m_info;
-    return slot < 9 ? &self->m_artsPaletteEx[slot - 3].m_info : &s_dummy;
+    unsigned long index = slot;
+    if (index < 3) return &self->m_artsPalette[index].m_info;
+    if (index < 9) return &self->m_artsPaletteEx[index - 3].m_info;
+    return &s_dummy;
 }
 
 const GfMenuReference::ArtsPaletteIconInfo* GfMenuReference::getArtsPaletteIconInfo(unsigned char slot) {
     static ArtsPaletteIconInfo s_dummy;
     GfMenuReference* self = get();
     if (!self) return &s_dummy;
-    if (slot < 3) return &self->m_artsPalette[slot].m_iconInfo;
-    return slot < 9 ? &self->m_artsPaletteEx[slot - 3].m_iconInfo : &s_dummy;
+    unsigned long index = slot;
+    if (index < 3) return &self->m_artsPalette[index].m_iconInfo;
+    if (index < 9) return &self->m_artsPaletteEx[index - 3].m_iconInfo;
+    return &s_dummy;
 }
 
 int GfMenuReference::getArtsPaletteElementType(unsigned char slot) {
     GfMenuReference* self = get();
     if (self) {
-        if (slot < 3) return self->m_artsPalette[slot].m_elementType;
-        if (slot < 9) return self->m_artsPaletteEx[slot - 3].m_elementType;
+        unsigned long index = slot;
+        if (index < 3) return self->m_artsPalette[index].m_elementType;
+        if (index < 9) return self->m_artsPaletteEx[index - 3].m_elementType;
     }
     return 0;
 }
@@ -153,8 +161,9 @@ int GfMenuReference::getArtsPaletteElementType(unsigned char slot) {
 bool GfMenuReference::isArtsPaletteEnable(unsigned char slot) {
     GfMenuReference* self = get();
     if (self) {
-        if (slot < 3) return self->m_artsPalette[slot].m_enable;
-        if (slot < 9) return self->m_artsPaletteEx[slot - 3].m_enable;
+        unsigned long index = slot;
+        if (index < 3) return self->m_artsPalette[index].m_enable;
+        if (index < 9) return self->m_artsPaletteEx[index - 3].m_enable;
     }
     return false;
 }
@@ -162,8 +171,9 @@ bool GfMenuReference::isArtsPaletteEnable(unsigned char slot) {
 unsigned int GfMenuReference::getArtsPaletteDisable(unsigned char slot) {
     GfMenuReference* self = get();
     if (self) {
-        if (slot < 3) return self->m_artsPalette[slot].m_disable;
-        if (slot < 9) return self->m_artsPaletteEx[slot - 3].m_disable;
+        unsigned long index = slot;
+        if (index < 3) return self->m_artsPalette[index].m_disable;
+        if (index < 9) return self->m_artsPaletteEx[index - 3].m_disable;
     }
     return 0;
 }
@@ -621,10 +631,13 @@ void GfMenuReference::setIraSirenInfoDown(unsigned int index, bool on) {
             bool old = gauge.m_stateA;
             gauge.m_stateA = on;
             if (old != on) {
-                if (index == 1) {
-                    GfMenuObjPartyGauge::setLock(on);
-                } else if (index == 0) {
+                switch (index) {
+                case 0:
                     GfMenuObjPartyGauge::setLockSirenEN(on);
+                    break;
+                case 1:
+                    GfMenuObjPartyGauge::setLock(on);
+                    break;
                 }
             }
         }
@@ -639,14 +652,17 @@ void GfMenuReference::setIraSirenInfoCompete(unsigned int index, bool on) {
             bool old = gauge.m_stateB;
             gauge.m_stateB = on;
             if (old != on) {
-                if (index == 1) {
-                    GfMenuObjPartyGauge::dispSirenPT(!on);
-                } else if (index == 0) {
+                switch (index) {
+                case 0:
                     if (on) {
                         GfMenuObjPartyGauge::closeSirenEN();
                     } else {
                         GfMenuObjPartyGauge::openSirenEN();
                     }
+                    break;
+                case 1:
+                    GfMenuObjPartyGauge::dispSirenPT(!on);
+                    break;
                 }
             }
         }
@@ -868,7 +884,7 @@ unsigned int GfMenuReference::getReferenceShopID() {
 
 void GfMenuReference::setReferenceWorldMapID(unsigned int map) {
     GfMenuReference* self = get();
-    if (self) self->m_referenceWorldMapID = map == 0 ? 1 : map > 59 ? 59 : map;
+    if (self) self->m_referenceWorldMapID = map == 0 ? 1 : map > 77 ? 77 : map;
 }
 
 unsigned int GfMenuReference::getReferenceWorldMapID() {
