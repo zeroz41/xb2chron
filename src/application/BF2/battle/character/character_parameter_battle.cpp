@@ -463,7 +463,7 @@ void PlayerParameter::SetHanaBusterRebootTimer() {
     pad_638 = BtlSystemBalanceAccess::sys()->pad_f4 * (1.0f / 30.0f);
 }
 
-int PlayerParameter::IsHanaBusterReboot() const {
+bool PlayerParameter::IsHanaBusterReboot() const {
     return pad_638 <= 0.0f;
 }
 
@@ -1260,8 +1260,8 @@ void CharacterParameter::ResetHanaBusterRebootTimer() {}
 
 void CharacterParameter::SetHanaBusterRebootTimer() {}
 
-int CharacterParameter::IsHanaBusterReboot() const {
-    return 0;
+bool CharacterParameter::IsHanaBusterReboot() const {
+    return false;
 }
 
 int CharacterParameter::GetIraDummyBladeID() const {

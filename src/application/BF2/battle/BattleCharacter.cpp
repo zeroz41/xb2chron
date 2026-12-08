@@ -579,7 +579,7 @@ bool BattleCharacter::IsRescue() const {
     if (m_state == 0x14) {
         return true;
     }
-    if (m_state == 4 && m_moveKind == 1 && m_moveState == 0x14) {
+    if (m_state == 4 && m_moveKind == 1 && GetMoveState() == 0x14) {
         return true;
     }
     return false;
@@ -627,7 +627,7 @@ bool BattleCharacter::MoveStop(bool flag) {
     if (m_moveKind != 1) {
         return false;
     }
-    if (m_moveState != 1) {
+    if (GetMoveState() != 1) {
         return false;
     }
     if (m_isScout) {
@@ -3461,7 +3461,7 @@ gf::GF_OBJ_HANDLE* BattleCharacter::GetRescueTarget() const {
     const int* target = nullptr;
     if (m_state == 0x14) {
         target = &m_actionParam;
-    } else if (m_state == 4 && m_moveKind == 1 && m_moveState == 0x14) {
+    } else if (m_state == 4 && m_moveKind == 1 && GetMoveState() == 0x14) {
         target = &m_moveRescueTarget;
     }
     if (target == nullptr || *target < 0) {
@@ -3636,6 +3636,55 @@ void fn_710007A520(bool flag, bool input, int value, bool enable) {
             BattleGlobal::sys()->PlayErrorSE();
         }
     }
+}
+
+bool BattleCharacter::AI_HanaBusterReboot(ACTION_ID id) {
+    if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_challengeAnySuccess || !m_noSpeakVoice) {
+        return false;
+    }
+    if (id != ACTION_KIZUNA_MAX && id != ACTION_PUT_OUT_WEAPON) {
+        return false;
+    }
+    if (m_moveKind == 1 && m_moveState != 1) {
+        return false;
+    }
+    const CharacterParameter* param = GetCharacterParameterConst(false);
+    if (param != nullptr && !param->IsHanaBusterReboot()) {
+        return false;
+    }
+    SetAction(static_cast<ACTION_ID>(23), false, false, 0, 0.0f);
+    return true;
+}
+
+void BattleCharacter::PlayHitSE(int kind, bool critical, const mm::Vec3* pos) {
+    const CharacterParameter* param = GetCharacterParameterConst(false);
+    if (param == nullptr) {
+        return;
+    }
+    int no;
+    switch (param->m_enMaterial) {
+    case 0:
+        if (kind == 1) {
+            no = critical ? 2 : 1;
+        } else if (kind == 2) {
+            no = critical ? 4 : 3;
+        } else {
+            return;
+        }
+        break;
+    case 1:
+        if (kind == 1) {
+            no = critical ? 6 : 5;
+        } else if (kind == 2) {
+            no = critical ? 8 : 7;
+        } else {
+            return;
+        }
+        break;
+    default:
+        return;
+    }
+    PlaySE(static_cast<BTL_SE>(1), no, pos, true);
 }
 
 }  // namespace btl

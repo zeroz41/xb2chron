@@ -322,7 +322,7 @@ public:
     // 2.0.0's symbols name it. What it does: does nothing.
     virtual void SetHanaBusterRebootTimer();  // slot 52
     // 2.0.0's symbols name it. What it does: returns 0.
-    virtual int IsHanaBusterReboot() const;  // slot 53
+    virtual bool IsHanaBusterReboot() const;  // slot 53
     // 2.0.0's symbols name it. What it does: returns 0.
     virtual int GetIraDummyBladeID() const;  // slot 54
     // 2.0.0's symbols name it. What it does: returns 0; EnemyParameter's returns its 16-bit field at 0x8AA.

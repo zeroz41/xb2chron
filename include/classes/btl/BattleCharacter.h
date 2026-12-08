@@ -69,6 +69,9 @@ public:
     // attr) at pos, following
     void PlayHitAttrSE(int attr, const mm::Vec3* pos);
     void PlayHitBulletSE(int attr, const mm::Vec3* pos);
+    // the original's symbol names it. What it does: a hit sound by the parameter's m_enMaterial (0: 1-4, 1: 5-8; kind 1
+    // or 2, +1 when critical) at pos, following
+    void PlayHitSE(int kind, bool critical, const mm::Vec3* pos);
     // the original's symbol names it. What it does: plays sound no of m_seType (not following) and, when it
     // played, keeps both in pad_1070 (the type in its low 11 bits, no above)
     void PlayArtsSE(int no);
@@ -310,6 +313,7 @@ public:
     bool AI_Rescue(ACTION_ID id, int index);
     bool AI_SpAttack(ACTION_ID id, bool, bool);
     bool AI_Move(ACTION_ID id, bool, const AI_MOVE_PARAM* param);
+    bool AI_HanaBusterReboot(ACTION_ID id);
     void DropItem(DROP_ITEM_TYPE type, bool);
     void SetRimBloom(RIMBLOOM_ID id, bool on);
     // 1.0.0's name: its DeleteKizunaLinkEffect() (0x7100022458) has the same body without the flag (the SE is
@@ -1147,10 +1151,13 @@ public:
     bool pad_10E0;
     unsigned char pad_10E1[0x3F];
     // the moving kind's own state, 0x14 while it rescues m_moveRescueTarget (IsRescue, GetRescueTarget, MoveStop;
-    // the names are not the original's). A 32-bit bitfield run and a plain int: IsRescue and MoveStop compare the
-    // state as a 32-bit value, GetRescueTarget's one 8-byte load is GVN widening its two loads.
-    unsigned int m_moveState : 8;
-    unsigned int pad_1120_8 : 24;
+    // the names are not the original's). An int: SetAiMoveTarget stores it as a word from its parameter's byte and
+    // AI_HanaBusterReboot compares the word with 1; IsRescue, MoveStop and GetRescueTarget compare its low byte
+    // (a word load, and, compare: the cost keeps their loads from being hoisted, where a plain byte read is), so
+    // they read it through GetMoveState (the accessor's name is not the original's). GetRescueTarget's one 8-byte
+    // load is GVN widening its two loads.
+    int GetMoveState() const { return m_moveState & 0xFF; }
+    int m_moveState;
     int m_moveRescueTarget;
     unsigned char pad_1128[0xC];
     // SetScout adds 10 to it when scouting starts (the name is not the original's)

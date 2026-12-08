@@ -41,7 +41,7 @@ public:
     virtual bool IsMindEye() const;  // slot 50
     virtual void ResetHanaBusterRebootTimer();  // slot 51 (placeholder name: see CharacterParameter)
     virtual void SetHanaBusterRebootTimer();  // slot 52
-    virtual int IsHanaBusterReboot() const;  // slot 53
+    virtual bool IsHanaBusterReboot() const;  // slot 53
     virtual int GetIraDummyBladeID() const;  // slot 54
     virtual int GetBladeChangeType() const;  // slot 63
     virtual bool IsDriver(bool) const;  // slot 64
