@@ -28,11 +28,11 @@ public:
     unsigned char pad_C[0x4];
     // SW2 has 0x10 more bytes here (createWorkBuff at 0x71008EFA40 frees m_mem at 0x20, setStorageBuffer binds
     // m_gpuAddress at 0x30; DrShdDataList's m_oldBoneStmOut follows m_boneStmOut 0x38 later). Names unknown.
-    unsigned long pad_10;  // 0x10: createWorkBuff stores m_gpuAddress + m_size
-    int pad_18;            // 0x18: createWorkBuff clears it
+    unsigned long m_gpuEndAddress;  // 0x10: createWorkBuff stores m_gpuAddress + m_size (the name is not the original's)
+    int m_reserved18;  // 0x18: the ctor and release clear it; nothing seen reads it (the name is not the original's)
     unsigned char pad_1C[0x4];
-    CGLibMemType m_mem;  // 0x10
-    unsigned long m_gpuAddress;  // 0x20
+    CGLibMemType m_mem;  // 0x20
+    unsigned long m_gpuAddress;  // 0x30
 };
 }  // namespace grlib
 

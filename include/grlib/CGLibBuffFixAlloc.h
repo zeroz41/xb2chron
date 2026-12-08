@@ -41,7 +41,8 @@ public:
     unsigned int m_bitsIdx;       // 0x24: the word allocID searches from
     // SW2 adds a lock (every CGLibBuffFixAlloc constructor there builds a SpinLock at 0x28, e.g. CGLibBuffOcclusion's
     // at 0x71008D7470): the table is 0x30 bytes
-    mm::threading::SpinLock pad_28;
+    // freeID, freeBuffer and allocID hold it (the name is not the original's)
+    mm::threading::SpinLock m_lock;
 };
 // the occlusion report slots (CGLibSystemContext::m_occlusion; 1.0.0's CGLibBuffOcclusion_plf functions are its
 // platform part's, an empty base: getBufferSize is the slot size)

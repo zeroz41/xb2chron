@@ -23,6 +23,8 @@ class AreaWind : public WindObject {
 public:
     AreaWind(const AreaWindCreateInfo& info);
     virtual ~AreaWind() {}  // slot 0: inline, so its D1 slot is the base's destructor
+    // its compound wind updated (Switch 2: WindWorld::update calls it for each of its area winds; name unknown)
+    void fn_71009470E0(const UpdateInfo& info);
 
     ConpoundWind m_wind;  // its resource is the create-info's m_pResWind
     float m_blendTime;  // the create-info's; WindProbe::setAreaWind blends its winds to or from this one's over it

@@ -232,9 +232,4 @@ void CGLibVtxIndex::lock(void** buffer, unsigned int* size) {
     *size = getIndexSize();
 }
 
-void CGLibVtxIndex::unlock() {
-    int size = getIndexSize();
-    nn::os::FlushDataCache(m_mem.m_pMem, size);
-}
-
 }  // namespace grlib

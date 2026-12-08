@@ -67,6 +67,7 @@
 #include "grlib/CGLibVtxOneInstans.h"
 #include "grlib/CGLibVtxVertex.h"
 #include "grlib/CGLibVtxStmOut.h"
+#include "grlib/CGLibVtxIndex.h"
 #include <string.h>
 #include <new>
 
@@ -115,13 +116,12 @@ void CGLibVtxOneInstans::beginInstansBuff() {
 void* CGLibVtxOneInstans::getBuff() { return m_mem.m_pMem; }
 
 void CGLibVtxStmOut::createWorkBuff(int size) {
-    CGLibMemHandle::free(m_mem);
-    size += (4 - size % 4) % 4;
-    CGLibMemHandle::allocVertex(m_mem, size);
-    m_stride = 0;
-    m_used = 0;
+    release();
+    size += -size & 0xFF;
+    CGLibMemHandle::allocVertex(m_mem, size + (-size & 0xFF) + 0x100);
     m_size = size;
-    context::CGLibSystemContext::sys()->getVertexGpuAddress(m_gpuAddress, m_mem);
+    context::CGLibSystemContext::sys()->getUniformoGpuAddress(m_gpuAddress, m_mem);
+    m_gpuEndAddress = m_gpuAddress + m_size;
 }
 
 void CGLibVtxStmOut::setStorageBuffer(unsigned int location) {
@@ -174,7 +174,6 @@ void CGLibVtxVertex::createCopyVertexBuff(const void* vertices, unsigned int siz
     m_stride = stride;
     CGLibMemHandle::allocVertex(m_mem, size + (-size & 3));
     memcpy(m_mem.m_pMem, vertices, size);
-    nn::os::FlushDataCache(m_mem.m_pMem, size);
     context::CGLibSystemContext::sys()->getVertexGpuAddress(m_gpuAddress, m_mem);
 }
 
@@ -190,5 +189,56 @@ void CGLibVtxVertex::lock(void** ppBuffer, unsigned int* pSize) {
 
 void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempool, release_textrue, release_sampler,
                                                                    release_vertex};
+
+// Switch 2 writes no data cache back here (nor in CGLibVtxVertex::unlock): only the bookkeeping is left
+void CGLibVtxInstans::updateInstansBuff() {
+    if (m_offset != m_flushed) {
+        m_flushed = m_offset;
+    }
+}
+
+void CGLibVtxOneInstans::updateInstansBuff() {
+    if (m_offset != m_flushed) {
+        m_flushed = m_offset;
+    }
+}
+
+CGLibVtxStmOut::CGLibVtxStmOut() {
+    m_used = 0;
+    m_stride = 0;
+    m_reserved18 = 0;
+}
+
+CGLibVtxStmOut::~CGLibVtxStmOut() { release(); }
+
+void CGLibVtxStmOut::release() {
+    m_used = 0;
+    m_stride = 0;
+    m_reserved18 = 0;
+    CGLibMemHandle::free(m_mem);
+}
+
+void CGLibVtxStmOut::begin(int stride) {
+    m_stride = stride;
+    context::CGLibSystemContext* pSys = context::CGLibSystemContext::sys();
+    nvnCommandBufferSetRasterizerDiscard(pSys->m_pipeline.m_pCmdBuf, true);
+    nvnCommandBufferBindTransformFeedbackBuffer(pSys->m_pipeline.m_pCmdBuf, 0, m_gpuAddress, m_size);
+    nvnCommandBufferBeginTransformFeedback(pSys->m_pipeline.m_pCmdBuf, m_gpuAddress + m_size);
+}
+
+void CGLibVtxStmOut::end(unsigned int count) {
+    m_used = m_stride * count;
+    context::CGLibSystemContext* pSys = context::CGLibSystemContext::sys();
+    nvnCommandBufferEndTransformFeedback(pSys->m_pipeline.m_pCmdBuf, m_gpuAddress + m_used);
+    nvnCommandBufferSetRasterizerDiscard(pSys->m_pipeline.m_pCmdBuf, false);
+    nvnCommandBufferBarrier(pSys->m_pipeline.m_pCmdBuf, 0x21);
+}
+
+// Switch 2 writes no data cache back in the unlocks
+void CGLibVtxIndex::unlock() {}
+
+void CGLibVtxVertex::unlock() {}
+
+void CGLibVtxVertex::unlock(unsigned int, unsigned int) {}
 
 }

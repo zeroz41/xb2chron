@@ -11,14 +11,19 @@ namespace wnd { class ResConpoundWind; }
 
 namespace wnd {
 // the global winds: a compound wind per resource, and the blender that goes from one to another (WindWorld keeps
-// one at 0x10)
+// one at 0x10; 0x130 bytes on Switch 2)
 class GlobalWindManager {
 public:
     GlobalWindManager();
     void setup(const Array<const ResConpoundWind*>& resWind, mm::mtl::IAllocator* allocator);
     bool setCurrentWind(int index);  // false past the winds; -1 for none
+    // the winds destroyed and their vector deleted (Switch 2: ~WindWorld calls it first, before its own clean-up;
+    // name unknown)
+    void fn_7100946680();
 
-    mm::mtl::Vector<ConpoundWind> m_winds;  // setup's, one per resource; the name is not the original's
+    // setup's, one per resource, in a vector setup takes from its allocator (Switch 2: the manager holds a pointer;
+    // Switch 1 held the vector in place); the name is not the original's
+    mm::mtl::Vector<ConpoundWind>* m_pWinds;
     const ResConpoundWind* const* m_ppResWinds;  // setup's resources; the name is not the original's
     unsigned int m_resWindNum;  // and their count; the name is not the original's
     GlobalWind m_globalWind;  // the name is not the original's

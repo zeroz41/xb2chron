@@ -7,6 +7,7 @@
 #include "wnd/ResConpoundWind.h"
 #include "wnd/UpdateInfo.h"
 #include "mm/MMStdBase.h"
+#include "classes/mm/mtl/IAllocator.h"
 
 namespace wnd {
 
@@ -15,24 +16,28 @@ GlobalWindManager::GlobalWindManager() : m_currentIndex(-1), m_debugIndex(-1) {}
 void GlobalWindManager::setup(const Array<const ResConpoundWind*>& resWind, mm::mtl::IAllocator* allocator) {
     m_resWindNum = resWind.m_size;
     m_ppResWinds = resWind.m_pElements;
-    m_winds.setAllocator(allocator);
+    m_pWinds = new (allocator->allocate(sizeof(mm::mtl::Vector<ConpoundWind>), 8)) mm::mtl::Vector<ConpoundWind>(allocator);
     unsigned int num = resWind.m_size;
-    m_winds.resize(num);
+    m_pWinds->resize(num);
     for (unsigned int i = 0; i < num; i++) {
-#line 42
         MM_ASSERT(resWind[i]);
-        ConpoundWind& wind = m_winds[i];
+        ConpoundWind& wind = (*m_pWinds)[i];
         wind.m_pRes = resWind[i];
     }
 }
 
+void GlobalWindManager::fn_7100946680() {
+    m_pWinds->clear();
+    delete m_pWinds;
+}
+
 bool GlobalWindManager::setCurrentWind(int index) {
-    if (index > static_cast<int>(m_winds.size())) {
+    if (index > static_cast<int>(m_pWinds->size())) {
         return false;
     }
     if (m_currentIndex != index) {
         if (m_debugIndex == -1) {
-            ConpoundWind* pWind = index == -1 ? nullptr : &m_winds[index];
+            ConpoundWind* pWind = index == -1 ? nullptr : &(*m_pWinds)[index];
             m_globalWind.changeNode(pWind, 1.0f);
             m_globalWind.setWind(pWind);
         }

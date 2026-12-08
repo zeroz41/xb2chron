@@ -529,3 +529,326 @@ int CGLibSamplerDescriptor_plf::setSampler(const CGLibSampler& sampler) {
 }
 
 }
+
+namespace grlib {
+
+CGLibMemPoolList::CGLibMemPoolList() : m_offset(0) {}
+
+CGLibMemPoolList::~CGLibMemPoolList() { release(); }
+
+void CGLibMemPoolList::release() {
+    CGLibMemPool::release();
+    m_offset = 0;
+}
+
+void CGLibMemPoolList::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags) {
+    CGLibMemPool::setupHandle(handle, size, flags);
+}
+
+void CGLibMemPool::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags) {
+    release();
+    m_pAlloc = mtl::MemManager::allocate(handle, size, 0x1000, "no name", 0);
+    setupBuffer(m_pAlloc, size + (-size & 0xFFF), flags);
+}
+
+void CGLibMemPool::release() {
+    if (m_size != 0) {
+        nvnMemoryPoolFinalize(m_pPool);
+        context::CGLibSystemContext::sys()->m_memPoolTbl.freeBuffer(m_pPool);
+        m_size = 0;
+        if (m_pAlloc != nullptr) {
+            mtl::MemManager::deallocate(m_pAlloc, 0, false);
+            m_pAlloc = nullptr;
+        }
+        m_pPool = nullptr;
+    }
+}
+
+CGLibPartsMemPool::~CGLibPartsMemPool() { m_pool.release(); }
+
+CGLibMemPool::~CGLibMemPool() { release(); }
+
+void CGLibPartsMemPool::addAdder(void* buffer, unsigned int size) { m_pool.setupBuffer(buffer, size, 100); }
+
+// Out of line here; Switch 2 inlines it into every caller (its statics are this file's: adrp+add, no GOT) and keeps
+// no copy
+const ml::CriticalSection& CGLibMemPoolAdder::getCriticalSection() {
+    // Proposed name, not the original's: the symbols leave it unnamed (lbl_71015E92E0, its guard lbl_71015E9308)
+    static ml::CriticalSection s_cs;
+    return s_cs;
+}
+
+CGLibMemPoolAdder::CGLibMemPoolAdder() : m_pHead(nullptr), m_pTail(nullptr) {}
+
+CGLibMemPoolAdder::~CGLibMemPoolAdder() { release(); }
+
+void CGLibMemPoolAdder::release() {
+    CGLibPartsMemPool* pPool = m_pHead;
+    while (pPool != nullptr) {
+        CGLibPartsMemPool* pNext = pPool->m_pNext;
+        delete pPool;
+        pPool = pNext;
+    }
+    m_pHead = nullptr;
+    m_pTail = nullptr;
+}
+
+void CGLibMemPoolAdder::releaseAdder(void* buffer) {
+    ml::CS lock(getCriticalSection());
+    for (CGLibPartsMemPool* pPool = m_pHead; pPool != nullptr; pPool = pPool->m_pNext) {
+        if (pPool->m_pool.m_pBuffer == buffer) {
+            CGLibPartsMemPool* pPrev = pPool->m_pPrev;
+            CGLibPartsMemPool* pNext = pPool->m_pNext;
+            if (pPrev == nullptr) {
+                if (pNext == nullptr) {
+                    m_pHead = nullptr;
+                    m_pTail = nullptr;
+                } else {
+                    m_pHead = pNext;
+                    pNext->m_pPrev = nullptr;
+                }
+            } else if (pNext == nullptr) {
+                m_pTail = pPrev;
+                pPrev->m_pNext = nullptr;
+            } else {
+                pPool->m_pPrev->m_pNext = pPool->m_pNext;
+                pPool->m_pNext->m_pPrev = pPool->m_pPrev;
+            }
+            pPool->m_pPrev = nullptr;
+            pPool->m_pNext = nullptr;
+            delete pPool;
+            break;
+        }
+    }
+}
+
+void CGLibMemPoolAdder::releaseAdder(mtl::ALLOC_HANDLE handle) { releaseAdder(mtl::MemManager::getTopAdr(handle)); }
+
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hTop;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hDefHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hPxlHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hVtxHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hUniHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hMemHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hFchHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hShdHandle;
+mtl::ALLOC_HANDLE CGLibMemHandle::s_hCntHandle;
+
+// Out of line here; Switch 2 inlines it into every caller (its statics are this file's: adrp+add, no GOT) and keeps
+// no copy
+const ml::CriticalSection& CGLibMemHandle::getCriticalSection() {
+    // Proposed name, not the original's: the symbols leave it unnamed (lbl_71015E9338, its guard lbl_71015E9360)
+    static ml::CriticalSection s_cs;
+    return s_cs;
+}
+
+void CGLibBuffFixAlloc::freeBuffer(void* p) {
+    unsigned int id = (reinterpret_cast<unsigned long>(p) - reinterpret_cast<unsigned long>(m_pBuff)) / m_elemSize;
+    m_lock.lock(0.0f);
+    m_pBits[id >> 6] &= ~(1UL << (static_cast<unsigned long>(id) & 0x3F));
+    m_useNum--;
+    m_lock.unlock();
+}
+
+CGLibBuffFixAlloc::CGLibBuffFixAlloc() : m_pBuff(nullptr), m_pBits(nullptr), m_nextID(0), m_num(0) {}
+
+CGLibBuffFixAlloc::~CGLibBuffFixAlloc() { releaseTbl(); }
+
+void CGLibBuffFixAlloc::releaseTbl() {
+    if (m_pBuff != nullptr) {
+        mtl::MemManager::deallocate(m_pBuff, 0, false);
+        m_pBuff = nullptr;
+    }
+    if (m_pBits != nullptr) {
+        mtl::MemManager::deallocate(m_pBits, 0, false);
+        m_pBits = nullptr;
+    }
+}
+
+int CGLibBuffFixAlloc::createBuff() {
+    m_pBits[m_nextID >> 6] |= 1UL << (m_nextID & 0x3F);
+    int id = m_nextID;
+    m_nextID = id + 1 < m_num ? id + 1 : 0;
+    m_useNum++;
+    m_bitsIdx = m_nextID >> 6;
+    return id;
+}
+
+void CGLibBuffFixAlloc::freeID(unsigned int id) {
+    m_lock.lock(0.0f);
+    m_pBits[id >> 6] &= ~(1UL << (static_cast<unsigned long>(id) & 0x3F));
+    m_useNum--;
+    m_lock.unlock();
+}
+
+CGLibBuffSamplerTbl::CGLibBuffSamplerTbl() : m_pBuff(nullptr), m_useNum(0), m_num(0) {}
+
+CGLibBuffTexture::CGLibBuffTexture() {}
+
+CGLibBuffTexture::~CGLibBuffTexture() { release(); }
+
+void CGLibBuffTexture::release() {
+    releasePlf();
+    releaseTbl();
+}
+
+CGLibBuffOcclusion::CGLibBuffOcclusion() {}
+
+CGLibBuffOcclusion::~CGLibBuffOcclusion() { release(); }
+
+void CGLibBuffOcclusion::release() {
+    releasePlf();
+    releaseTbl();
+}
+
+unsigned int CGLibBuffOcclusion_plf::getBufferSize() { return context::CGLibSystemContext::s_nvReportCounterSize * 2; }
+
+CGLibBuffMemPoolTbl::CGLibBuffMemPoolTbl() {}
+
+CGLibBuffMemPoolTbl::~CGLibBuffMemPoolTbl() { release(); }
+
+void CGLibBuffMemPoolTbl::release() { releaseTbl(); }
+
+void CGLibBuffMemPoolTbl::createMemPoolTbl(unsigned int num) {
+    release();
+    setupTbl(CGLibMemHandle::s_hDefHandle, CGLibMemHandle::s_hDefHandle, num, 0x100, 0x100);
+}
+
+// 1.0.0 still had these three out of line (3.0.1 inlines them everywhere)
+CGLibReleaseObj::CGLibReleaseObj() : m_work(), m_pNext(nullptr) {}
+
+CGLibReleaseObj::~CGLibReleaseObj() { release(); }
+
+void CGLibReleaseObj::release() {
+    if (m_work.m_use) {
+        s_callRelease[m_work.m_type](m_work);
+        m_work = wrkRelease();
+    }
+}
+
+CGLibBuffReleaseTbl::CGLibBuffReleaseTbl() : m_num(0), m_pTbl(nullptr), m_free(), m_stock() {}
+
+CGLibBuffReleaseTbl::~CGLibBuffReleaseTbl() { release(); }
+
+void CGLibBuffReleaseTbl::release() {
+    for (int i = 0; i < m_num; i++) {
+        m_pTbl[i].release();
+    }
+    if (m_pTbl != nullptr) {
+        mtl::MemManager::deallocate(m_pTbl, 0, false);
+        m_pTbl = nullptr;
+    }
+    m_num = 0;
+    m_stock[1] = List();
+    m_stock[0] = List();
+    m_free = List();
+}
+
+CGLibReleaseObj* CGLibBuffReleaseTbl::createObj() {
+    CGLibReleaseObj* pObj = m_free.pop();
+    m_stock[CGLibManager::s_nStkNowIdx].push(pObj);
+    return pObj;
+}
+
+void CGLibBuffReleaseTbl::update() {
+    List& list = m_stock[CGLibManager::s_nDblNowIdx];
+    CGLibReleaseObj* pObj = list.m_pHead;
+    if (pObj != nullptr) {
+        do {
+            CGLibReleaseObj* pNext = pObj->m_pNext;
+            pObj->release();
+            m_free.push(pObj);
+            pObj = pNext;
+        } while (pObj != nullptr);
+        m_stock[CGLibManager::s_nDblNowIdx] = List();
+    }
+}
+
+CGLibBuffMinUniform::CGLibBuffMinUniform() { release(); }
+
+void CGLibBuffMinUniform::release() {
+    m_pool.release();
+    releaseTbl();
+}
+
+CGLibBuffMinUniform::~CGLibBuffMinUniform() {}
+
+void CGLibBuffMinUniform::createUniform(unsigned int size, unsigned int elemSize) {
+    release();
+    setupFixTbl(CGLibMemHandle::s_hDefHandle, CGLibMemHandle::s_hDefHandle, size / elemSize, elemSize, size, 0x1000);
+    m_pool.setupBuffer(m_pBuff, size, 0x24);
+}
+
+void CGLibVtlMemPool::release() {
+    if (m_isOwner) {
+        nvnMemoryPoolFinalize(m_pPool);
+        context::CGLibSystemContext::sys()->m_memPoolTbl.freeBuffer(m_pPool);
+    }
+    m_size = 0;
+    m_pMem = nullptr;
+    m_isOwner = false;
+    m_offset = 0;
+}
+
+void CGLibReleaseObj_plf::release_mempool(wrkRelease& work) {
+    if (work.m_mempool) {
+        nvnMemoryPoolFinalize(static_cast<NVNmemoryPool*>(work.m_res.m_obj.m_pObj));
+        context::CGLibSystemContext::sys()->m_memPoolTbl.freeBuffer(work.m_res.m_obj.m_pObj);
+    }
+    if (work.m_res.m_obj.m_pBuff != nullptr) {
+        mtl::MemManager::deallocate(work.m_res.m_obj.m_pBuff, 0, false);
+        work.m_res.m_obj.m_pBuff = nullptr;
+    }
+}
+
+void CGLibReleaseObj_plf::release_textrue(wrkRelease& work) {
+    if (work.m_texture) {
+        nvnTextureFinalize(static_cast<NVNtexture*>(work.m_res.m_obj.m_pObj));
+        context::CGLibSystemContext::sys()->m_textureAlloc.freeBuffer(work.m_res.m_obj.m_pObj);
+    }
+    if (work.m_res.m_obj.m_pBuff != nullptr) {
+        mtl::MemManager::deallocate(work.m_res.m_obj.m_pBuff, 0, false);
+        work.m_res.m_obj.m_pBuff = nullptr;
+    }
+    if (work.m_textureID != -1) {
+        context::CGLibSystemContext::sys()->m_texDescriptor.freeID(work.m_textureID);
+    }
+    if (work.m_samplerID != -1) {
+        context::CGLibSystemContext::sys()->m_texDescriptor.freeID(work.m_samplerID);
+    }
+}
+
+
+CGLibTexDescriptor::CGLibTexDescriptor() {}
+
+CGLibTexDescriptor::~CGLibTexDescriptor() { release(); }
+
+void CGLibTexDescriptor::release() {
+    nvnTexturePoolFinalize(&m_texPool);
+    m_pool.release();
+    releaseTbl();
+}
+
+CGLibTexDescriptor_plf::~CGLibTexDescriptor_plf() {}
+
+CGLibSamplerDescriptor::CGLibSamplerDescriptor() {}
+
+CGLibSamplerDescriptor::~CGLibSamplerDescriptor() { release(); }
+
+void CGLibSamplerDescriptor::release() {
+    nvnSamplerPoolFinalize(&m_samplerPool);
+    m_pool.release();
+    releaseTbl();
+}
+
+CGLibDeviceObj::CGLibDeviceObj() {}
+
+void CGLibDeviceVI::init() {
+    nn::vi::Initialize();
+    nn::vi::OpenDefaultDisplay(&m_display);
+    NN_ASSERT(nn::vi::CreateLayer(&m_layer, m_display).IsSuccess());
+    nn::vi::SetLayerScalingMode(m_layer, static_cast<nn::vi::ScalingMode>(2));
+    NN_ASSERT(nn::vi::GetNativeWindow(&m_nativeWindow, m_layer).IsSuccess());
+}
+
+}  // namespace grlib
