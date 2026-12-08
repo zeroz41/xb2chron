@@ -104,6 +104,11 @@ public:
     void releaseTexture();
     // the texture's size and format, its pixels at offset in the pool (the parameter names are not the original's)
     void setTextureInfo(float width, float height, GrlSurfaceFormat format, bool flag, unsigned int offset);
+    // setTextureInfo's body, with a sample count: setTextureInfo passes 0; nonzero builds a 2D multisample
+    // texture (texture builder target 5, its samples set to this count). Switch 2 only (0x71008DB620); the name
+    // is a placeholder and the parameter names are not the original's
+    void fn_71008DB620(float width, float height, int samples, GrlSurfaceFormat format, bool flag,
+                       unsigned int offset);
     // makes texture's memory this target's texture (DrPixlMan::captureMainFrameBuffer's frame copy)
     void setTextureInfo(CGLibTextureBuffer& texture);
     // makes this target current, with up to two more (the other colour buffers)

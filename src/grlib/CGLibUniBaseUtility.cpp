@@ -1551,6 +1551,12 @@ inline void CGLibTexture::createTextureBuff(CGLibTextureBuffer& buffer, unsigned
 
 void CGLibRenderTarget::setTextureInfo(float width, float height, GrlSurfaceFormat format, bool flag,
                                        unsigned int offset) {
+    fn_71008DB620(width, height, 0, format, flag, offset);
+}
+
+// the single-sample path only: the samples != 0 path (a 2D multisample texture) is not written yet
+void CGLibRenderTarget::fn_71008DB620(float width, float height, int samples, GrlSurfaceFormat format, bool flag,
+                                      unsigned int offset) {
     releaseWork();
     m_isSetup = flag;
     m_width = width;
