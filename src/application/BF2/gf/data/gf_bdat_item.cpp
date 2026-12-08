@@ -4813,10 +4813,6 @@ unsigned int GfBdatItem::getOrbRecipeStart() const {
     return Bdat::getIdTop(m_fpOrbRecipe->m_fp);
 }
 
-unsigned int GfBdatItem::getOrbRecipeEnd() const {
-    return Bdat::getIdTop(m_fpOrbRecipe->m_fp) + Bdat::getIdCount(m_fpOrbRecipe->m_fp);
-}
-
 unsigned int GfBdatItem::getOrbRecipeRecipeType(unsigned int id) const {
     return _gfbit::getOrbRecipeRecipeType(*m_fpOrbRecipe, id);
 }

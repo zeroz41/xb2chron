@@ -63,7 +63,6 @@ public:
     unsigned int getEmptyOrbEquipItemID(unsigned int id) const;
     unsigned int getEmptyOrbsortJP(unsigned int id) const;
     unsigned int getOrbRecipeStart() const;
-    unsigned int getOrbRecipeEnd() const;
     unsigned int getOrbRecipeRecipeType(unsigned int id) const;
     unsigned int getOrbRecipeRarity(unsigned int id) const;
     unsigned int getOrbRecipeRscCat(unsigned int id) const;
