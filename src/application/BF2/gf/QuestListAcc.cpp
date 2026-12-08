@@ -2790,14 +2790,16 @@ inline void findRow(const QuestListAcc& acc, QuestRow& row) {
     }
 }
 
-// the table a row is read from (category 0: the second category's first table; the names are not the original's)
-template <unsigned long N>
-inline CBdatWrapper* getRowBdat(const QuestCategory<N>* categories, const QuestRow& row) {
+// a purpose's task table (no category: the second category's first table; the row is the helper's own, so its
+// writes die with it; the name is not the original's)
+inline CBdatWrapper* getTaskBdat(const QuestListAcc& acc, unsigned int purposeId) {
+    QuestRow row(purposeId);
+    findRow(acc, row);
     if (row.m_category == 0) {
-        return categories[1].m_bdat;
+        return acc.m_task[1].m_bdat;
     }
-    const QuestCategory<N>& category = categories[row.m_category - 1];
-    return row.m_row >= category.m_split ? category.m_bdat2 : category.m_bdat;
+    const QuestCategory<4096>& category = acc.m_task[row.m_category - 1];
+    return category.m_split <= row.m_row ? category.m_bdat2 : category.m_bdat;
 }
 
 // a quest's list table and its row in it (no category: the second category's first table, the row left as it is;
@@ -2809,8 +2811,8 @@ inline void getListBdat(const QuestListAcc& acc, CBdatWrapper*& bdat, unsigned s
         bdat = acc.m_list[1].m_bdat;
         return;
     }
-    rowId = row.m_questId.m_id;
     const QuestCategory<8096>& category = acc.m_list[row.m_category - 1];
+    rowId = row.m_questId.m_id;
     bdat = category.m_split <= row.m_row ? category.m_bdat2 : category.m_bdat;
 }
 }  // namespace
@@ -3104,9 +3106,7 @@ unsigned int QuestListAcc::getListLinkedQuestID(QuestID id) const {
 }
 
 unsigned int QuestListAcc::getTaskPreCondition(unsigned int purposeId) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3114,9 +3114,7 @@ unsigned int QuestListAcc::getTaskPreCondition(unsigned int purposeId) const {
 }
 
 unsigned int QuestListAcc::getTaskTaskCondition1(unsigned int purposeId) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3124,9 +3122,7 @@ unsigned int QuestListAcc::getTaskTaskCondition1(unsigned int purposeId) const {
 }
 
 unsigned int QuestListAcc::getTaskTaskID(unsigned int purposeId, unsigned int task) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3134,9 +3130,7 @@ unsigned int QuestListAcc::getTaskTaskID(unsigned int purposeId, unsigned int ta
 }
 
 unsigned int QuestListAcc::getTaskTaskUI(unsigned int purposeId, unsigned int task) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3144,9 +3138,7 @@ unsigned int QuestListAcc::getTaskTaskUI(unsigned int purposeId, unsigned int ta
 }
 
 unsigned int QuestListAcc::getTaskTaskType(unsigned int purposeId, unsigned int task) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3154,9 +3146,7 @@ unsigned int QuestListAcc::getTaskTaskType(unsigned int purposeId, unsigned int 
 }
 
 unsigned int QuestListAcc::getTaskTaskBranch(unsigned int purposeId, unsigned int task) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3164,9 +3154,7 @@ unsigned int QuestListAcc::getTaskTaskBranch(unsigned int purposeId, unsigned in
 }
 
 unsigned int QuestListAcc::getTaskTaskLog(unsigned int purposeId, unsigned int task) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3174,9 +3162,7 @@ unsigned int QuestListAcc::getTaskTaskLog(unsigned int purposeId, unsigned int t
 }
 
 unsigned int QuestListAcc::getTaskTaskCondition(unsigned int purposeId, unsigned int task) const {
-    QuestRow row(purposeId);
-    findRow(*this, row);
-    CBdatWrapper* bdat = getRowBdat(m_task, row);
+    CBdatWrapper* bdat = getTaskBdat(*this, purposeId);
     if (bdat == nullptr) {
         return 0;
     }
@@ -3714,8 +3700,22 @@ bool QuestListAcc::getQuestListByIndex(CBdatWrapper*& bdat, unsigned short& id, 
 
 qlist_iterator QuestListAcc::begin(QTYPE type) const {
     qlist_iterator it(type);
-    if (type == 0 || (static_cast<unsigned int>(type - 1) < 6 && !m_list[type - 1].m_ids.empty())) {
+    switch (type) {
+    case 0:
         it.m_pos.m_index = 0;
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        if (!m_list[type - 1].m_ids.empty()) {
+            it.m_pos.m_index = 0;
+        }
+        break;
+    default:
+        break;
     }
     return it;
 }
@@ -3797,7 +3797,7 @@ QuestID qlist_iterator::getQuestID() const {
     }
     QuestID id;
     CBdatWrapper* bdat;
-    m_acc->getQuestListByIndex(bdat, id.m_id, m_pos.m_index);
+    m_owner->getQuestListByIndex(bdat, id.m_id, m_pos.m_index);
     return id;
 }
 
@@ -3815,7 +3815,7 @@ qlist_iterator qlist_iterator::operator++() {
             } else {
                 CBdatWrapper* bdat;
                 unsigned short id;
-                if (m_acc->getQuestListByIndex(bdat, id, pos.m_index + 1)) {
+                if (m_owner->getQuestListByIndex(bdat, id, pos.m_index + 1)) {
                     m_pos.m_index++;
                 } else {
                     m_pos.m_index = -1;
@@ -4087,4 +4087,11 @@ namespace _gfdsv {
 SDataSaveIra s_tempSav;
 }  // namespace _gfdsv
 
+// out of line, after the acc's members (the original calls it from begin, end and makeQuestTaskInfo; its body sits
+// at the end of the unit's text, before the static initializer)
+qlist_iterator::qlist_iterator(QTYPE type)
+    : m_pos{type, -1} {
+    m_owner = QuestListAcc::get();
+    m_category = type != 0 ? &m_owner->m_list[type - 1] : nullptr;
+}
 }  // namespace gf

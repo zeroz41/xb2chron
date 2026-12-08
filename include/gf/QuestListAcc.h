@@ -39,7 +39,8 @@ public:
 // a position in a quest list (0x18 bytes: 1.0.0's operator++ copies it out as three words)
 class qlist_iterator {
 public:
-    // at the end of type's list (begin and end build one; a walk of the acc QuestListAcc::get returns)
+    // at the end of type's list (begin and end build one; a walk of the acc QuestListAcc::get returns). Defined in
+    // QuestListAcc.cpp after the acc's members: begin, end and makeQuestTaskInfo call it out of line.
     explicit qlist_iterator(QTYPE type);
     QuestID getQuestID() const;
     qlist_iterator operator++();
@@ -53,7 +54,7 @@ public:
         int m_index;   // the position (-1 past the end, 1.0.0's operator++)
     };
 
-    QuestListAcc* m_acc;  // what 1.0.0's operator++ asks getQuestListByIndex; the name is not the original's
+    QuestListAcc* m_owner;  // what 1.0.0's operator++ asks getQuestListByIndex; the name is not the original's
     Position m_pos;
     const QuestCategory<8096>* m_category;  // m_type's category (begin, end); the name is not the original's
 };
@@ -270,11 +271,6 @@ public:
     mm::mtl::FixedVector<unsigned short, 1024> m_taskInfo;  // per collect/use task: its count flag
 };
 
-inline qlist_iterator::qlist_iterator(QTYPE type)
-    : m_pos{type, -1} {
-    m_acc = QuestListAcc::get();
-    m_category = type != 0 ? &m_acc->m_list[type - 1] : nullptr;
-}
 }  // namespace gf
 
 #endif
