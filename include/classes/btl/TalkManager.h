@@ -103,15 +103,8 @@ public:
         unsigned short m_second;
     };
 
-    TalkManager() : m_narrationVoice(nullptr), m_narrationState(0), m_narrationType(5) {
-        memset(m_timeA, 0, sizeof(m_timeA));
-        memset(m_timeB, 0, sizeof(m_timeB));
-        ResetVoiceGroupID();
-        pad_1a2e = 0;
-        pad_1a2f = 0;
-        m_isTimeA = false;
-        m_isTimeB = false;
-    }
+    // out of line on Switch 2: Create calls it (0x71000B0B40)
+    TalkManager();
     virtual ~TalkManager();  // slot 0
     void ResetVoiceGroupID() { memset(m_groupTop, 0, sizeof(m_groupTop)); }
     static void Create();
@@ -185,8 +178,11 @@ public:
     GROUP_TOP m_groupTop[112];  // by the "Group" column's value
     unsigned char m_narrationState;  // NotifyMapChange and UpdateProc set it to 0 (the name is not the original's)
     unsigned char m_narrationType;   // NotifyMapChange and UpdateProc set it to 5 (the name is not the original's)
-    unsigned char pad_1a2e;
-    unsigned char pad_1a2f;
+    // DecideVoiceBdatID skips the LotRate roll while it is set (the name is not the original's)
+    bool m_skipLotRate;
+    // the constructor and BattleCharacter (for the controlled character) clear it; no reader found in TalkManager
+    // (the name is not the original's)
+    unsigned char m_reserved1a8f;
     bool m_isTimeA;
     bool m_isTimeB;
     unsigned char pad_1a32[6];

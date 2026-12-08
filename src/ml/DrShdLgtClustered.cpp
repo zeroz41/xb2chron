@@ -152,8 +152,8 @@ void DrShdLgtClustered::stockEnd() {
 void DrShdLgtClustered::update() {}
 
 void DrShdLgtClustered::addViewInfo(int idx) {
-    ViewWork& view = m_viewWork[idx];
     const ClusterSetting& s = getClusterSetting(idx);
+    ViewWork& view = m_viewWork[idx];
     view.sliceScale = 1.36f;
     view.sliceNear = 5.0f;
     view.pSliceDepth[0] = 0.0f;
@@ -175,7 +175,7 @@ void DrShdLgtClustered::stockPntList(DrLightObjPnt* light) {
         m_pntBuffRest -= sizeof(PntLightEntry);
         PntLightEntry* entry = m_pPntBuff++;
         const float* pos = &light->m_pos.x;
-        float px = mtx.m[3][0] + (pos[0] * mtx.m[0][0] + pos[1] * mtx.m[1][0] + pos[2] * mtx.m[2][0]);
+        float px = (pos[0] * mtx.m[0][0] + pos[1] * mtx.m[1][0] + pos[2] * mtx.m[2][0]) + mtx.m[3][0];
         float py = mtx.m[3][1] + (pos[0] * mtx.m[0][1] + pos[1] * mtx.m[1][1] + pos[2] * mtx.m[2][1]);
         float pz = (pos[0] * mtx.m[0][2] + pos[1] * mtx.m[1][2] + pos[2] * mtx.m[2][2]) + mtx.m[3][2];
         entry->pos[0] = px;

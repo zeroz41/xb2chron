@@ -29,10 +29,13 @@ public:
         // inline (the name is not the original's)
         int getCellNum() const { return gridX * gridY * gridZ; }
     };
-    // [m_bSmallGrid * 2 + (view != 0)]: view 0 has its own grid, views 1-3 share the second
+    // [(m_bSmallGrid ? 2 : 0) + (view != 0)]: view 0 has its own grid, views 1-3 share the second (the select,
+    // not a multiply: stockBegin and addViewInfo pick 2 or 0 with a csel)
     static const ClusterSetting c_ClusterSettings[4];
     // the view's grid (inline; the name is not the original's)
-    const ClusterSetting& getClusterSetting(int view) const { return c_ClusterSettings[m_bSmallGrid * 2 + (view != 0)]; }
+    const ClusterSetting& getClusterSetting(int view) const {
+        return c_ClusterSettings[(m_bSmallGrid ? 2 : 0) + (view != 0 ? 1 : 0)];
+    }
 
     // the bool is stored at 0x18 (true selects c_ClusterSettings' smaller grids; its meaning is not proven)
     DrShdLgtClustered(DrMan* drMan, bool flag);

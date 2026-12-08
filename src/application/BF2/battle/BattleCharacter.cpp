@@ -1189,7 +1189,7 @@ void BattleCharacter::BattleEndInitialize() {
         param->BattleEndInitialize();
     }
     if (IsControlCharacter()) {
-        mm::mtl::PtrSingleton<TalkManager>::sys()->pad_1a2f = 0;
+        mm::mtl::PtrSingleton<TalkManager>::sys()->m_reserved1a8f = 0;
     }
     if (m_isPlayer) {
         gf::GfObjUtil::setInvincible(m_handle, false, false);

@@ -75,15 +75,14 @@ void UIStr::release() {
 }
 
 const char* UIStr::c_str() const {
-    if (m_type == TYPE_MSTXT) {
-        if (isValidMstxt(m_mstxt)) {
-            return UITextManager::sys()->getText(m_mstxt.m_file, m_mstxt.m_msgId);
-        }
-        return nullptr;
-    } else if (m_type == TYPE_REFERENCE) {
+    if (m_type == TYPE_REFERENCE) {
         return m_text;
     } else if (m_type == TYPE_ALLOCATED) {
         return m_text != nullptr && m_bufferSize != 0 ? m_text : nullptr;
+    } else if (m_type == TYPE_MSTXT) {
+        if (isValidMstxt(m_mstxt)) {
+            return UITextManager::sys()->getText(m_mstxt.m_file, m_mstxt.m_msgId);
+        }
     }
     return nullptr;
 }
@@ -157,7 +156,7 @@ void UITransform::operator=(const UITransform& other) {
     m_changed = true;
 }
 
-UIUioLibrary::UIUioLibrary() {}
+UIUioLibrary::UIUioLibrary() : m_uios(UIUtil::getProgAllocator()) {}
 
 UIUioLibrary::~UIUioLibrary() {
     reset();
@@ -186,8 +185,7 @@ void UIUioLibrary::reset() {
 bool UIUioLibrary::add(const char* name) {
     unsigned int hash = mm::mtl::hashStrCrc(name);
     if (m_uios.capacity() == 0) {
-        m_uios.setAllocator(UIUtil::getProgAllocator());
-        m_uios.reserve(8, 8);
+        m_uios.reserve(12);
     } else {
         for (mm::mtl::Vector<UioInfo>::iterator it = m_uios.begin(); it != m_uios.end(); ++it) {
             if (it->m_hash == hash) {

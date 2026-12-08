@@ -23,8 +23,8 @@ public:
     void init() {
         m_type = TYPE_NONE;
         m_ownerId = 0;
-        m_bufferSize = 0;
         m_text = nullptr;
+        m_bufferSize = 0;
     }
     unsigned int size() const;
     bool isValid() const;
@@ -50,8 +50,8 @@ public:
         unsigned int m_file;   // its table's handle in UITextManager (registTextFile's)
         unsigned int m_msgId;  // the text's id in the table
     };
-    // both set (the tests read the pair as one value, so it is passed by value; the name is not the original's)
-    static bool isValidMstxt(Mstxt mstxt) { return mstxt.m_msgId != 0 && mstxt.m_file != 0; }
+    // both set (the name is not the original's)
+    static bool isValidMstxt(const Mstxt& mstxt) { return mstxt.m_file != 0 && mstxt.m_msgId != 0; }
     union {
         const char* m_text;
         Mstxt m_mstxt;

@@ -13,6 +13,16 @@
 
 namespace btl {
 
+TalkManager::TalkManager() : m_narrationVoice(nullptr), m_narrationState(0), m_narrationType(5) {
+    memset(m_timeA, 0, sizeof(m_timeA));
+    memset(m_timeB, 0, sizeof(m_timeB));
+    ResetVoiceGroupID();
+    m_skipLotRate = false;
+    m_reserved1a8f = 0;
+    m_isTimeA = false;
+    m_isTimeB = false;
+}
+
 TalkManager::~TalkManager() {}
 
 void TalkManager::Create() {
