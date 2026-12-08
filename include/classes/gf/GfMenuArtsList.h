@@ -15,6 +15,7 @@ public:
 // table 0x7100B5F110
 class GfMenuArtsList : public ::ui::UIListInfo< ::gf::MenuArtsInfo> {
 public:
+    GfMenuArtsList();
     virtual ~GfMenuArtsList();  // slot 0
     static GfMenuArtsList* create();
 };

@@ -24,6 +24,7 @@ namespace gf {
 // table 0x7100B5F180
 class GfMenuBladeList : public ::ui::UIListInfo< ::gf::MenuBladeInfo> {
 public:
+    GfMenuBladeList();
     virtual ~GfMenuBladeList();  // slot 0
     static GfMenuBladeList* create();
     // the blades a driver has, added to list (GfMenuHanaAdapter::getHanaCount passes false)

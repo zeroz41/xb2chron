@@ -26,6 +26,8 @@ const MercenaryZone s_mercenaryZones[] = {
 };
 }  // namespace
 
+GfMenuIDList::GfMenuIDList() : ::ui::UIListInfo< ::gf::MenuID>(getAllocator(ALLOCATOR(0))) {}
+
 GfMenuIDList::~GfMenuIDList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

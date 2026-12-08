@@ -20,6 +20,7 @@ public:
         // original's
         unsigned int m_stateMask;
     };
+    GfMenuQuestList();
     virtual ~GfMenuQuestList();  // slot 0
     static GfMenuQuestList* create();
     void setup(const SetupParam& param);

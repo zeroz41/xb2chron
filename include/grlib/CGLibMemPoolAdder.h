@@ -25,8 +25,9 @@ public:
     static const ml::CriticalSection& getCriticalSection();
     CGLibPartsMemPool* m_pHead;  // 0x0
     CGLibPartsMemPool* m_pTail;  // 0x8
-    // SW2 (0x18 bytes): a word after the list, cleared as made (constructor 0x71008D5470)
-    unsigned int pad_10;
+    // SW2 (0x18 bytes): how many pools the list holds (addAdder counts up, releaseAdder down, release clears it;
+    // the name is not the original's)
+    unsigned int m_count;
 };
 }  // namespace grlib
 

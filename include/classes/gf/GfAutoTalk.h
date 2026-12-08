@@ -33,13 +33,7 @@ public:
         unsigned short m_beforeId;
     };
 
-    GfAutoTalk(const CreateInfo* info = nullptr)
-        : m_info(), m_bdatInfo(), m_dist(), m_context(nullptr), m_disp(false),
-          m_dispTime(0.0f) {
-        if (info != nullptr) {
-            create(*info);
-        }
-    }
+    GfAutoTalk(const CreateInfo* info = nullptr);  // out of line on Switch 2 (the vector's append calls C1)
     virtual ~GfAutoTalk() {
         dispose();
     }  // slot 0
@@ -69,7 +63,7 @@ public:
     // 0x2c: Range squared on both axes (canDispText calls gmk::DistHvCond::isMatch on it with the mob's position;
     // the name is not the original's)
     gmk::DistHvCond m_dist;
-    unsigned char pad_34[0x4];
+    // 0x34: alignment padding (Switch 2 vector growth copies 0x18..0x34 only)
     gmk::GmkAcc m_gmkAcc;  // 0x38: the MOBID's mob
     GfMenuCallContext* m_context;  // 0x78: the balloon's call context (the name is not the original's)
     bool m_disp;           // 0x80: shown (the names are not the original's)

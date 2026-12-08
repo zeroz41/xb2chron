@@ -70,6 +70,10 @@ public:
     unsigned int getPixelResAreaOffset(unsigned int offset);
     // frees the block once the GPU is done with it
     void releaseDelayVertex(CGLibMemType& mem);
+    // SW2 (0x71008EADD0): under m_memPoolLock, hands the pool to fn_71008D98E0, finalizes it
+    // (nvnMemoryPoolFinalize) and gives it back to m_memPoolTbl; CGLibMemPool::release calls it where SW1 did those
+    // two steps itself. Inferred name: finalizeMemPool.
+    void fn_71008EADD0(NVNmemoryPool* pool);
     // releases the pool (and frees the buffer, when one is passed) once the GPU is done with it
     void releaseDelayMempool(NVNmemoryPool* pool, void* buffer);
     // finalizes and frees the texture, frees the memory and the descriptor ids once the GPU is done with them
@@ -154,8 +158,9 @@ public:
     const NVNtexture* m_renderTargets[8];  // 0x25F0
     LibMainStateViewPort m_viewport;  // 0x2630
     const NVNtexture* m_pDepthTarget;  // 0x2648 (SW2 0x5E68: setRegisterDepthTarget 0x71008EB380)
-    // SW2: a lock and two pointers cleared as made end it
-    mm::threading::SpinLock pad_5E70;
+    // SW2: a lock and two pointers cleared as made end it. The lock guards the pool table: fn_71008EADD0 holds it
+    // while it finalizes and frees a pool (the name is not the original's)
+    mm::threading::SpinLock m_memPoolLock;
     unsigned long pad_5E78;
     unsigned long pad_5E80;
 };

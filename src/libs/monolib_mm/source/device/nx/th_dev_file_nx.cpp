@@ -2727,6 +2727,22 @@ void DevPadNx::stopLocalVibration(int id) {
     m_impl->fn_7100B91940(id);
 }
 
+void DevPadNx::fn_7100BA0C10(int pad) {
+    m_impl->stopVibration(m_impl->getPadData(pad));
+}
+
+bool DevPadNx::fn_7100BA0C20(unsigned int id) {
+    return m_impl->fn_7100B91A50(id);
+}
+
+void DevPadNx::fn_7100BA0C50(int pad) {
+    m_impl->fn_7100B91B80(m_impl->getPadData(pad));
+}
+
+void DevPadNx::fn_7100BA0C60(float gain) {
+    m_impl->m_handheldGain = gain;
+}
+
 void DevPadNx::setUserSelectControllerID(unsigned int id) {
     DevPadNx* dev = static_cast<DevPadNx*>(get());
     if (dev != nullptr) {
@@ -3919,10 +3935,9 @@ DevSettingNx::~DevSettingNx() {}
 
 void DevSettingNx::initialize() {
     LangType lang = getLang();
-    if (lang == 15) {
-#line 40 "D:/Monolithsoft/BF2/prog/libs/monolib_mm/proj/windows/../../source\\device/nx/dev_setting_nx.cpp"
-        NN_LOG("getLang() is DEV_LANG_INVALID!!\n");
-    } else {
+    // Switch 2 compares 17 (DEV_LANG_INVALID: its language list has 17 entries, FixedVector<..., 17>) and has no
+    // "getLang() is DEV_LANG_INVALID!!" log any more
+    if (lang != 17) {
         DevSetting::m_defaultLang = lang;
     }
 }
@@ -5255,6 +5270,10 @@ void DebDraw::renderRect(int x, int y, int w, int h) {
         return;
     }
     renderRect(mm::Rect<int>(x, y, w, h));
+}
+
+int DevGraph::getVSync() {
+    return dg::s_nVSync;
 }
 
 void DevGraph::setVSync(int vsync) {

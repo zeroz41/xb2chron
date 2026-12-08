@@ -18,11 +18,7 @@ public:
         unsigned char* m_fpMs;
     };
 
-    GfAutoTalkList(const CreateInfo* info = nullptr) : m_info(), m_talks() {
-        if (info != nullptr) {
-            create(*info);
-        }
-    }
+    GfAutoTalkList(const CreateInfo* info = nullptr);  // out of line on Switch 2 (createAutoTalkList calls C1)
     virtual ~GfAutoTalkList();  // slot 0
     void create(const CreateInfo& info);
     void dispose();

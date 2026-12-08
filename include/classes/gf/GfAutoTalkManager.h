@@ -18,9 +18,7 @@ namespace gf {
 // table 0x7100B53838: the current map's auto talks, a list per gimmick set. The members are 1.0.0's.
 class GfAutoTalkManager : public ::mm::mtl::PtrSingleton< ::gf::GfAutoTalkManager>, public ::gf::IGfEvent {
 public:
-    GfAutoTalkManager(const GfSetupParam& param) : m_seq(nullptr) {
-        GfEvent::addEventCallback(this);
-    }
+    GfAutoTalkManager(const GfSetupParam& param);  // out of line on Switch 2 (build calls C1)
     virtual ~GfAutoTalkManager() {  // slot 0
         dispose();
         GfEvent::removeEventCallback(this);

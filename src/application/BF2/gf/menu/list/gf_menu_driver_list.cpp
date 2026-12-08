@@ -8,6 +8,8 @@
 
 namespace gf {
 
+GfMenuDriverList::GfMenuDriverList() : ::ui::UIListInfo< ::gf::MenuDriverInfo>(getAllocator(ALLOCATOR(0))) {}
+
 GfMenuDriverList::~GfMenuDriverList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

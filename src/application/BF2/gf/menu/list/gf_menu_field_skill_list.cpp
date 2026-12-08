@@ -8,6 +8,8 @@
 
 namespace gf {
 
+GfMenuFieldSkillList::GfMenuFieldSkillList() : ::ui::UIListInfo< ::gf::MenuFieldSkill>(getAllocator(ALLOCATOR(0))) {}
+
 GfMenuFieldSkillList::~GfMenuFieldSkillList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

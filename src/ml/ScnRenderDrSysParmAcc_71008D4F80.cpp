@@ -124,10 +124,16 @@ void CGLibMemPoolAdder::addAdder(void* buffer, unsigned int size) {
         m_pTail = pPool;
     }
     pPool->m_pNext = nullptr;
+    m_count++;
 }
 
 void CGLibMemPoolAdder::addAdder(mtl::ALLOC_HANDLE handle) {
-    addAdder(mtl::MemManager::getTopAdr(handle), mtl::MemManager::getTotalSize(handle));
+    // Switch 2 hands getTopAdr a copy of the handle and adds nothing without memory
+    void* top = mtl::MemManager::getTopAdr(mtl::ALLOC_HANDLE(handle));
+    unsigned int size = mtl::MemManager::getTotalSize(handle);
+    if (top != nullptr) {
+        addAdder(top, size);
+    }
 }
 
 void CGLibMemHandle::setup(const ArgMemInfo& info) {
@@ -553,8 +559,7 @@ void CGLibMemPool::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsi
 
 void CGLibMemPool::release() {
     if (m_size != 0) {
-        nvnMemoryPoolFinalize(m_pPool);
-        context::CGLibSystemContext::sys()->m_memPoolTbl.freeBuffer(m_pPool);
+        context::CGLibSystemContext::sys()->fn_71008EADD0(m_pPool);
         m_size = 0;
         if (m_pAlloc != nullptr) {
             mtl::MemManager::deallocate(m_pAlloc, 0, false);
@@ -566,8 +571,6 @@ void CGLibMemPool::release() {
 
 CGLibPartsMemPool::~CGLibPartsMemPool() { m_pool.release(); }
 
-CGLibMemPool::~CGLibMemPool() { release(); }
-
 void CGLibPartsMemPool::addAdder(void* buffer, unsigned int size) { m_pool.setupBuffer(buffer, size, 100); }
 
 // Out of line here; Switch 2 inlines it into every caller (its statics are this file's: adrp+add, no GOT) and keeps
@@ -578,7 +581,7 @@ const ml::CriticalSection& CGLibMemPoolAdder::getCriticalSection() {
     return s_cs;
 }
 
-CGLibMemPoolAdder::CGLibMemPoolAdder() : m_pHead(nullptr), m_pTail(nullptr) {}
+CGLibMemPoolAdder::CGLibMemPoolAdder() : m_pHead(nullptr), m_pTail(nullptr), m_count(0) {}
 
 CGLibMemPoolAdder::~CGLibMemPoolAdder() { release(); }
 
@@ -591,6 +594,7 @@ void CGLibMemPoolAdder::release() {
     }
     m_pHead = nullptr;
     m_pTail = nullptr;
+    m_count = 0;
 }
 
 void CGLibMemPoolAdder::releaseAdder(void* buffer) {
@@ -616,13 +620,19 @@ void CGLibMemPoolAdder::releaseAdder(void* buffer) {
             }
             pPool->m_pPrev = nullptr;
             pPool->m_pNext = nullptr;
+            m_count--;
             delete pPool;
             break;
         }
     }
 }
 
-void CGLibMemPoolAdder::releaseAdder(mtl::ALLOC_HANDLE handle) { releaseAdder(mtl::MemManager::getTopAdr(handle)); }
+void CGLibMemPoolAdder::releaseAdder(mtl::ALLOC_HANDLE handle) {
+    void* top = mtl::MemManager::getTopAdr(mtl::ALLOC_HANDLE(handle));
+    if (top != nullptr) {
+        releaseAdder(top);
+    }
+}
 
 mtl::ALLOC_HANDLE CGLibMemHandle::s_hTop;
 mtl::ALLOC_HANDLE CGLibMemHandle::s_hDefHandle;

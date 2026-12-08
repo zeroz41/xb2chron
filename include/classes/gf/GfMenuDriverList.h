@@ -15,7 +15,7 @@ public:
 // table 0x7100B5F280
 class GfMenuDriverList : public ::ui::UIListInfo< ::gf::MenuDriverInfo> {
 public:
-    GfMenuDriverList() {}  // the symbols name no copy (inline in create)
+    GfMenuDriverList();
     virtual ~GfMenuDriverList();  // slot 0
     static GfMenuDriverList* create();
 

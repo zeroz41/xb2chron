@@ -17,6 +17,7 @@ public:
 // table 0x7100B5F360
 class GfMenuFieldSkillList : public ::ui::UIListInfo< ::gf::MenuFieldSkill> {
 public:
+    GfMenuFieldSkillList();
     virtual ~GfMenuFieldSkillList();  // slot 0
     static GfMenuFieldSkillList* create();
     // adds a skill, or its level to the same skill's (at most 99)

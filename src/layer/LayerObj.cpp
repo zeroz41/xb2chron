@@ -128,17 +128,22 @@ void LayerObj::baseRelease() {
     }
 }
 void LayerObj::release() {
-    onFlag(LayerManager::s_nStkIdx, FLAG_RELEASE);
+    onFlag(FLAG_RELEASE);
     m_objType = 0;
     m_status = 0x22;
 }
 void LayerObj::setInitPos(float x, float y, bool allCopies) {
-    m_params[1].m_pos[0] = x;
-    m_params[0].m_pos[0] = x;
-    m_params[2].m_pos[0] = x;
-    m_params[1].m_pos[1] = y;
-    m_params[0].m_pos[1] = y;
-    m_params[2].m_pos[1] = y;
+    m_initParam.m_pos[0] = x;
+    m_initParam.m_pos[1] = y;
+    if (allCopies) {
+        for (int i = 0; i < 3; i++) {
+            m_work.m_buf[0][i].m_param.m_pos[0] = x;
+            m_work.m_buf[0][i].m_param.m_pos[1] = y;
+        }
+    } else {
+        m_work.m_cpu->m_param.m_pos[0] = x;
+        m_work.m_cpu->m_param.m_pos[1] = y;
+    }
 }
 void LayerObj::setInitPosScl(float x, float y, float width, float height, bool allCopies) {
     if (m_objType == 2) {
@@ -167,7 +172,7 @@ void LayerObj::updateDefSpace(grlib::CGLibDblUniformBlock*& uniform, LAYER_SPACE
         LayerObjUtil::calcMatrixToZBuffPos(m_depth, m_posZ, mtx);
         m_stateFlags &= ~0x1000;
         m_stateFlags |= STATE_3D_SPACE | STATE_RAW_POS;
-        LayerObjUtil::createWorldMatrixUniform(uniform, mtx, m_priority * 0.0625f);
+        LayerObjUtil::createWorldMatrixUniform(uniform, mtx, m_work.m_render->m_priority * 0.0625f);
         return;
     case 1:
         LayerObjUtil::calcMatrixToZBuffPos(m_depth, m_posZ, mtx);
@@ -192,7 +197,7 @@ void LayerObj::applyEnd(LayerResUpdateInfo& info, const LayerRenderView* view) {
     LayerResMatrix matrix;
     matrix.mul(m_localMatrix, *info.m_matrix);
     LayerResColor color;
-    color.mul(m_params[2].m_color, *info.m_color);
+    color.mul(m_initParam.m_color, *info.m_color);
     applyParams(view, matrix, color);
     if (m_maskObj != nullptr) {
         m_curMaskObj = m_maskObj;
@@ -201,31 +206,28 @@ void LayerObj::applyEnd(LayerResUpdateInfo& info, const LayerRenderView* view) {
     }
 }
 void LayerObj::setPos(float x, float y) {
-    int index = LayerManager::s_nStkIdx;
-    m_params[index].m_pos[0] = x;
-    m_params[index].m_pos[1] = y;
-    onFlag(index, FLAG_POS);
+    LayerResParmInfo& param = m_work.m_cpu->m_param;
+    param.m_pos[0] = x;
+    param.m_pos[1] = y;
+    onFlag(FLAG_POS);
 }
 void LayerObj::setRot(float rot) {
-    int index = LayerManager::s_nStkIdx;
-    m_params[index].m_rot = rot;
-    onFlag(index, FLAG_ROT);
+    m_work.m_cpu->m_param.m_rot = rot;
+    onFlag(FLAG_ROT);
 }
 void LayerObj::setScale(float x, float y) {
-    int index = LayerManager::s_nStkIdx;
-    m_params[index].m_scale[0] = x;
-    m_params[index].m_scale[1] = y;
-    onFlag(index, FLAG_SCALE);
+    LayerResParmInfo& param = m_work.m_cpu->m_param;
+    param.m_scale[0] = x;
+    param.m_scale[1] = y;
+    onFlag(FLAG_SCALE);
 }
 void LayerObj::setMulCol(const mm::Col4& col) {
-    int index = LayerManager::s_nStkIdx;
-    m_params[index].m_color.m_mulCol = col;
-    onFlag(index, FLAG_MUL_COL);
+    m_work.m_cpu->m_param.m_color.m_mulCol = col;
+    onFlag(FLAG_MUL_COL);
 }
 void LayerObj::setAddCol(const mm::Col3& col) {
-    int index = LayerManager::s_nStkIdx;
-    m_params[index].m_color.m_addCol = col;
-    onFlag(index, FLAG_ADD_COL);
+    m_work.m_cpu->m_param.m_color.m_addCol = col;
+    onFlag(FLAG_ADD_COL);
 }
 void LayerObj::setMatrix(const mm::Mat44& mtx) {
     if (m_matrixIdx) {
@@ -233,7 +235,7 @@ void LayerObj::setMatrix(const mm::Mat44& mtx) {
     } else {
         m_matrix[1] = mtx;
     }
-    onFlag(LayerManager::s_nStkIdx, FLAG_MATRIX);
+    onFlag(FLAG_MATRIX);
 }
 void LayerObj::getPos(float& x, float& y) const {
     const LayerResParmInfo& param = getParam(FLAG_POS);
@@ -247,16 +249,16 @@ void LayerObj::getScale(float& x, float& y) const {
     y = param.m_scale[1];
 }
 const mm::Col4& LayerObj::getMulCol() const {
-    if (isFlag(LayerManager::s_nStkIdx, FLAG_MUL_COL)) {
-        return m_params[LayerManager::s_nStkIdx].m_color.m_mulCol;
+    if (isFlag(FLAG_MUL_COL)) {
+        return m_work.m_cpu->m_param.m_color.m_mulCol;
     }
-    if (isFlag(LayerManager::s_nDebIdx, FLAG_MUL_COL)) {
-        return m_params[LayerManager::s_nDebIdx].m_color.m_mulCol;
+    if (getCpuBefore(1)->m_flags & FLAG_MUL_COL) {
+        return getCpuBefore(1)->m_param.m_color.m_mulCol;
     }
-    return m_params[2].m_color.m_mulCol;
+    return m_initParam.m_color.m_mulCol;
 }
 const mm::Mat44& LayerObj::getMatrix() const {
-    if (isFlag(LayerManager::s_nStkIdx, FLAG_MATRIX)) {
+    if (isFlag(FLAG_MATRIX)) {
         if (m_matrixIdx) return m_matrix[0];
         return m_matrix[1];
     }
@@ -265,11 +267,11 @@ const mm::Mat44& LayerObj::getMatrix() const {
 }
 void LayerObj::setDisp(bool disp) {
     if (disp) {
-        onFlag(LayerManager::s_nStkIdx, FLAG_DISP_ON);
-        offFlag(LayerManager::s_nStkIdx, FLAG_DISP_OFF);
+        onFlag(FLAG_DISP_ON);
+        offFlag(FLAG_DISP_OFF);
     } else {
-        offFlag(LayerManager::s_nStkIdx, FLAG_DISP_ON);
-        onFlag(LayerManager::s_nStkIdx, FLAG_DISP_OFF);
+        onFlag(FLAG_DISP_OFF);
+        offFlag(FLAG_DISP_ON);
     }
 }
 void LayerObj::setFlip(LayerFlipType type, bool flip) {
@@ -321,11 +323,10 @@ void LayerActBase::setupAction(unsigned char* work, const unsigned char* data) {
     }
 }
 void LayerActBase::actionIdx(unsigned int index) {
-    int stkIdx = LayerManager::s_nStkIdx;
-    onFlag(stkIdx, FLAG_ACTION_RUNNING);
-    m_runningActIdx[stkIdx] = index;
+    onFlag(FLAG_ACTION_RUNNING);
+    m_runningActIdx[LayerManager::s_nStkIdx] = index;
 }
-void LayerActBase::actionEnd() { onFlag(LayerManager::s_nStkIdx, FLAG_ACTION_END); }
+void LayerActBase::actionEnd() { onFlag(FLAG_ACTION_END); }
 bool LayerActBase::actcmd_no(const unsigned char*& cmd) {
     cmd += 4;
     return false;
@@ -342,7 +343,7 @@ bool LayerActBase::actcmd_pos(const unsigned char*& cmd) {
         } else {
             float rate = 1.0f / ((arg[3] - data->m_runningSec) * data->m_stepRate);
             rate = 1.0f < rate ? 1.0f : rate;
-            for (int i = 0; i < 2; i++) pos[i] = m_params[2].m_pos[i] + (arg[1 + i] - m_params[2].m_pos[i]) * rate;
+            for (int i = 0; i < 2; i++) pos[i] = m_initParam.m_pos[i] + (arg[1 + i] - m_initParam.m_pos[i]) * rate;
         }
         setInitPos(pos[0], pos[1], true);
     }
@@ -362,11 +363,9 @@ bool LayerActBase::actcmd_rot(const unsigned char*& cmd) {
         } else {
             float rate = 1.0f / ((arg[2] - data->m_runningSec) * data->m_stepRate);
             rate = 1.0f < rate ? 1.0f : rate;
-            rot = m_params[2].m_rot + (*target - m_params[2].m_rot) * rate;
+            rot = m_initParam.m_rot + (*target - m_initParam.m_rot) * rate;
         }
-        m_params[1].m_rot = rot;
-        m_params[0].m_rot = rot;
-        m_params[2].m_rot = rot;
+        setInitRot(rot);
     }
     cmd += 12;
     return wait;
@@ -383,7 +382,7 @@ bool LayerActBase::actcmd_scl(const unsigned char*& cmd) {
         } else {
             float rate = 1.0f / ((arg[3] - data->m_runningSec) * data->m_stepRate);
             rate = 1.0f < rate ? 1.0f : rate;
-            for (int i = 0; i < 2; i++) scl[i] = m_params[2].m_scale[i] + (arg[1 + i] - m_params[2].m_scale[i]) * rate;
+            for (int i = 0; i < 2; i++) scl[i] = m_initParam.m_scale[i] + (arg[1 + i] - m_initParam.m_scale[i]) * rate;
         }
         setInitScale(scl[0], scl[1]);
     }
@@ -396,16 +395,14 @@ bool LayerActBase::actcmd_numrot(const unsigned char*& cmd) {
     if (data->m_stepSec != 0.0f) {
         const float* arg = reinterpret_cast<const float*>(cmd);
         wait = !(arg[2] <= data->m_runningSec);
-        float rot = fmodf(m_params[2].m_rot + data->m_stepSec * arg[1], 6.2831855f);
-        m_params[1].m_rot = rot;
-        m_params[0].m_rot = rot;
-        m_params[2].m_rot = rot;
+        float rot = fmodf(m_initParam.m_rot + data->m_stepSec * arg[1], 6.2831855f);
+        setInitRot(rot);
     }
     cmd += 12;
     return wait;
 }
 bool LayerActBase::actcmd_priority(const unsigned char*& cmd) {
-    m_priority = reinterpret_cast<const unsigned short*>(cmd)[1];
+    m_work.m_cpu->m_priority = reinterpret_cast<const unsigned short*>(cmd)[1];
     cmd += 4;
     return false;
 }
@@ -761,7 +758,7 @@ void LayerObjManager::begin() {
     m_setupList[LayerManager::s_nDebIdx].m_tail = nullptr;
     for (LayerBase* obj = m_objList.m_head; obj != nullptr;) {
         LayerBase* next = obj->m_next;
-        if (static_cast<LayerObj*>(obj)->isFlag(LayerManager::s_nDebIdx, LayerObj::FLAG_RELEASE)) {
+        if (static_cast<LayerObj*>(obj)->isFlag(LayerObj::FLAG_RELEASE)) {
             m_objList.removeList(obj);
             m_deleteList.addListNotNull(obj);
         }
@@ -1065,15 +1062,15 @@ void LayerObjTopDef::updateFast() {
             break;
         }
     }
-    if (isFlag(LayerManager::s_nDebIdx, FLAG_ANIME_PAUSE_ON | FLAG_ANIME_PAUSE_OFF | FLAG_HIDE_ON | FLAG_HIDE_OFF)) {
-        if (isFlag(LayerManager::s_nDebIdx, FLAG_ANIME_PAUSE_ON)) {
+    if (getUpdateFlags() & (FLAG_ANIME_PAUSE_ON | FLAG_ANIME_PAUSE_OFF | FLAG_HIDE_ON | FLAG_HIDE_OFF)) {
+        if (getUpdateFlags() & FLAG_ANIME_PAUSE_ON) {
             m_stateFlags |= STATE_ANIME_PAUSE;
-        } else if (isFlag(LayerManager::s_nDebIdx, FLAG_ANIME_PAUSE_OFF)) {
+        } else if (getUpdateFlags() & FLAG_ANIME_PAUSE_OFF) {
             m_stateFlags &= ~STATE_ANIME_PAUSE;
         }
-        if (isFlag(LayerManager::s_nDebIdx, FLAG_HIDE_ON)) {
+        if (getUpdateFlags() & FLAG_HIDE_ON) {
             m_stateFlags |= STATE_HIDE;
-        } else if (isFlag(LayerManager::s_nDebIdx, FLAG_HIDE_OFF)) {
+        } else if (getUpdateFlags() & FLAG_HIDE_OFF) {
             m_stateFlags &= ~STATE_HIDE;
         }
     }
@@ -1082,14 +1079,14 @@ void LayerObjTopDef::updateFast() {
     updateDefPos();
     if (m_animeObj[2] != nullptr) {
         float frame = m_frameCtrlSpd * mm::mtl::PtrSingleton<LayerManager>::sys()->m_frameRate.y;
-        if (m_animeObj[2]->update(m_params[2], (m_stateFlags & STATE_ANIME_PAUSE) ? 0.0f : frame)) {
+        if (m_animeObj[2]->update(m_initParam, (m_stateFlags & STATE_ANIME_PAUSE) ? 0.0f : frame)) {
             if (m_animeObj[2] != nullptr) {
                 delete m_animeObj[2];
                 m_animeObj[2] = nullptr;
             }
         }
     }
-    if (m_params[2].m_color.m_mulCol.a <= 0.0f && m_objType != 7) {
+    if (m_initParam.m_color.m_mulCol.a <= 0.0f && m_objType != 7) {
         m_stateFlags |= STATE_ALPHA_ZERO;
     }
 }
@@ -1119,7 +1116,7 @@ void LayerObjTopDef::applyEnd(LayerResUpdateInfo& info, const LayerRenderView* v
     LayerResMatrix matrix;
     matrix.mul(m_localMatrix, *info.m_matrix);
     LayerResColor color;
-    color.mul(m_params[2].m_color, *info.m_color);
+    color.mul(m_initParam.m_color, *info.m_color);
     LayerArgMdlRenInf arg;
     arg.m_viewMatrix = &matrix;
     arg.m_color = &color;
@@ -1287,7 +1284,7 @@ void LayerObjTopLayout::workLayoutCreate(const void* resource) {
 void LayerObjTopLayout::updateDispOffLayout(LayerResUpdateInfo& info, const LayerRenderView* view) {
     for (LayerBase* obj = m_objList.m_head; obj != nullptr;) {
         LayerBase* next = obj->m_next;
-        if (static_cast<LayerObj*>(obj)->isFlag(LayerManager::s_nDebIdx, LayerObj::FLAG_RELEASE)) {
+        if (static_cast<LayerObj*>(obj)->isFlag(LayerObj::FLAG_RELEASE)) {
             m_objList.removeList(obj);
             mm::mtl::PtrSingleton<LayerManager>::sys()->m_objManager->m_deleteList.addListNotNull(obj);
         } else {
@@ -1336,7 +1333,7 @@ void LayerObjTopLayout::applyEnd(LayerResUpdateInfo& info, const LayerRenderView
     LayerResMatrix matrix;
     matrix.mul(m_localMatrix, *info.m_matrix);
     LayerResColor color;
-    color.mul(m_params[2].m_color, *info.m_color);
+    color.mul(m_initParam.m_color, *info.m_color);
     LayerResUpdateInfo child;
     child.m_matrix = &matrix;
     child.m_color = &color;

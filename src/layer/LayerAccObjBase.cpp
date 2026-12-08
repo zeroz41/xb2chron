@@ -128,7 +128,7 @@ bool LayerAccAction::isRunning() const {
     if (act->m_stateFlags & LayerObj::STATE_PARTS_ACTION) {
         return true;
     }
-    return act->isFlag(LayerManager::s_nDebIdx, LayerObj::FLAG_ACTION_RUNNING);
+    return (act->getFlags(LayerManager::s_nDebIdx) & LayerObj::FLAG_ACTION_RUNNING) != 0;
 }
 
 unsigned int LayerAccAction::getRunningActIdx() const {
@@ -136,17 +136,16 @@ unsigned int LayerAccAction::getRunningActIdx() const {
     if (act->m_stateFlags & LayerObj::STATE_PARTS_ACTION) {
         return act->m_actionData->m_runningIdx;
     }
-    int index = LayerManager::s_nDebIdx;
-    if (!act->isFlag(index, LayerObj::FLAG_ACTION_RUNNING)) {
+    if (!(act->getFlags(LayerManager::s_nDebIdx) & LayerObj::FLAG_ACTION_RUNNING)) {
         return -1;
     }
-    return act->m_runningActIdx[index];
+    return static_cast<LayerActBase*>(m_layer)->m_runningActIdx[LayerManager::s_nDebIdx];
 }
 
 void LayerAccAction::setRunningActSec(float sec) {
     LayerActBase* act = static_cast<LayerActBase*>(m_layer);
     if ((act->m_stateFlags & LayerObj::STATE_PARTS_ACTION) ||
-        act->isFlag(LayerManager::s_nDebIdx, LayerObj::FLAG_ACTION_RUNNING)) {
+        (act->getFlags(LayerManager::s_nDebIdx) & LayerObj::FLAG_ACTION_RUNNING)) {
         act->m_actionData->m_runningSec = sec;
     }
 }
@@ -247,7 +246,7 @@ void LayerAccObjBase::setBlendType(LayerBlendType type) { static_cast<LayerObj*>
 
 void LayerAccObjBase::setTexFilterType(LayerTexFilterType type) { static_cast<LayerObj*>(m_layer)->m_texFilterType = type; }
 
-void LayerAccObjBase::setPriority(unsigned short priority) { static_cast<LayerObj*>(m_layer)->m_priority = priority; }
+void LayerAccObjBase::setPriority(unsigned short priority) { static_cast<LayerObj*>(m_layer)->m_work.m_cpu->m_priority = priority; }
 
 void LayerAccObjBase::setDisp(bool disp) { static_cast<LayerObj*>(m_layer)->setDisp(disp); }
 
@@ -504,8 +503,9 @@ void LayerAccLayoutObj::setViewPort(float x, float y, float width, float height)
 }
 
 void LayerAccLayoutObj::createPriorityTbl(unsigned int count) {
-    static_cast<LayerObjLayout*>(m_layer)->m_priorityTblCount[LayerManager::s_nStkIdx] = count;
-    static_cast<LayerObjLayout*>(m_layer)->offFlag(LayerManager::s_nStkIdx, LayerObj::FLAG_PRIORITY_TBL);
+    LayerObjLayout* obj = static_cast<LayerObjLayout*>(m_layer);
+    obj->m_priorityTblCount[LayerManager::s_nStkIdx] = count;
+    obj->offFlag(LayerObj::FLAG_PRIORITY_TBL);
 }
 
 void LayerAccLayoutObj::setAutoAnchorMode(LAYER_ANCHOR anchor) { static_cast<LayerObjLayout*>(m_layer)->m_anchorMode = anchor; }

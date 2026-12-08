@@ -15,6 +15,7 @@ public:
 // table 0x7100B5F3D0
 class GfMenuIDList : public ::ui::UIListInfo< ::gf::MenuID> {
 public:
+    GfMenuIDList();
     virtual ~GfMenuIDList();  // slot 0
     static GfMenuIDList* create();
     // the zones (1..7) that have missions; with checkCondition only those whose menu condition is met

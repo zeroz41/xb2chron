@@ -8,7 +8,7 @@
 namespace ui {
 
 // 1.0.0's constructor (3.0.1 has it only inlined into create)
-UISelectObjList::UISelectObjList() {}
+UISelectObjList::UISelectObjList() : ::ui::UIListInfo<unsigned int>(UIUtil::getProgAllocator()) {}
 
 UISelectObjList::~UISelectObjList() {
     ;  // the original body has a statement the build compiles away; an empty one would drop the table store

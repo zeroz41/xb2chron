@@ -30,6 +30,13 @@
 
 namespace gf {
 
+GfAutoTalk::GfAutoTalk(const CreateInfo* info)
+    : m_info(), m_bdatInfo(), m_dist(), m_context(nullptr), m_disp(false), m_dispTime(0.0f) {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 void GfAutoTalk::disposeMenuObj() {
     if (m_context != nullptr) {
         GfMenuObjBalloon::close(m_context, true);
@@ -55,12 +62,10 @@ void GfAutoTalk::BdatInfo::create(const CBdatWrapper& bdat, int id) {
         int i = 0;
         do {
             next = Bdat::getValCheckU16(bdat.m_fp, "BeforeID", before);
-            if (next == 0) {
-                break;
+            if (next != 0) {
+                before = next;
             }
-            before = next;
-            ++i;
-        } while (count > i);
+        } while (next != 0 && count > ++i);
         m_range = Bdat::getValCheckU16(bdat.m_fp, "Range", before);
         m_condition = Bdat::getValCheckU16(bdat.m_fp, "Condition", before);
     }
@@ -103,11 +108,10 @@ void GfAutoTalk::update(float dt) {
     bool disp = canDispText();
     if (m_disp != disp) {
         m_disp = disp;
+        m_dispTime = disp ? m_bdatInfo.m_ontime : 0.0f;
         if (disp) {
-            m_dispTime = m_bdatInfo.m_ontime;
             createMenuObj();
         } else {
-            m_dispTime = 0.0f;
             disposeMenuObj();
         }
     }
@@ -177,13 +181,18 @@ void GfAutoTalk::createMenuObj() {
     GfMenuObjBalloon::openAutoTalk(m_context, param);
 }
 
+// Switch 2: the vector takes its allocator here; create only resizes it
+GfAutoTalkList::GfAutoTalkList(const CreateInfo* info) : m_info(), m_talks(fw::FrameworkMemory::getAllocator(5)) {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 void GfAutoTalkList::create(const CreateInfo& info) {
     dispose();
     m_info = info;
     unsigned char* fp = info.m_fp;
     int count = Bdat::getIdCount(fp);
-    m_talks.setAllocator(fw::FrameworkMemory::getAllocator(5));
-    m_talks.reserve(count);
     m_talks.resize(count);
     int top = Bdat::getIdTop(fp);
     for (int i = 0; i < count; ++i) {
@@ -202,6 +211,10 @@ void GfAutoTalkList::dispose() {
     }
     m_talks.clear();
     m_info = CreateInfo();
+}
+
+GfAutoTalkManager::GfAutoTalkManager(const GfSetupParam& param) : m_seq(nullptr) {
+    GfEvent::addEventCallback(this);
 }
 
 void GfAutoTalkManager::build(const GfSetupParam& param) {

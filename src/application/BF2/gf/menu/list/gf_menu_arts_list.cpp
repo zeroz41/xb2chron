@@ -52,6 +52,8 @@ void GfMenuStrLinker::clearSelectString() {
     m_selectStrings.clear();
 }
 
+GfMenuArtsList::GfMenuArtsList() : ::ui::UIListInfo< ::gf::MenuArtsInfo>(getAllocator(ALLOCATOR(0))) {}
+
 GfMenuArtsList::~GfMenuArtsList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

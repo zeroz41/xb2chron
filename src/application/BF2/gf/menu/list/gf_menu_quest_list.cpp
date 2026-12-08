@@ -9,6 +9,8 @@
 
 namespace gf {
 
+GfMenuQuestList::GfMenuQuestList() : ::ui::UIListInfo< ::gf::QuestID>(getAllocator(ALLOCATOR(0))) {}
+
 GfMenuQuestList::~GfMenuQuestList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

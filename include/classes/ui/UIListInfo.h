@@ -14,6 +14,9 @@ template <typename T0>
 class UIListInfo : public ::ui::UIListInfoBase {
 public:
     UIListInfo() : m_list(), m_dummy(), m_changed(false) {}
+    // Switch 2's lists hand the list's allocator in: GfMenuBladeList's constructor fetches gf::getAllocator(0)
+    // before UIListInfoBase's constructor runs and stores it as the vector's allocator (0x50)
+    explicit UIListInfo(mm::mtl::IAllocator* allocator) : m_list(allocator), m_dummy(), m_changed(false) {}
     virtual ~UIListInfo();  // slot 0
     virtual void clear();  // slot 2
     virtual void setup(mm::mtl::IAllocator* allocator, const ui::UIListInfoBase::SetupParam& param);  // slot 4
@@ -47,7 +50,7 @@ public:
 template <typename T0>
 UIListInfo<T0>::~UIListInfo() {
     if (m_list.capacity() != 0) {
-        m_list.destroy();
+        m_list.clear();
     }
 }
 

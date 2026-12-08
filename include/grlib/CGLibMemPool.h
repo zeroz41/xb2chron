@@ -11,7 +11,9 @@ namespace grlib {
 class CGLibMemPool {
 public:
     CGLibMemPool();
-    ~CGLibMemPool();
+    // in the class: Switch 2 keeps no copy of it (~CGLibPartsMemPool 0x71008D51E0 inlines it, a second release;
+    // ~CGLibMemPoolList 0x71008D4F80 ends in a jump to release)
+    ~CGLibMemPool() { release(); }
     void release();
     // a buffer of size bytes (rounded up to 0x1000) allocated from the handle, the pool over it
     void setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags);

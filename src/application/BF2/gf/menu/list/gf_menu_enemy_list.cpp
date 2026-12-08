@@ -6,7 +6,7 @@
 
 namespace gf {
 
-GfMenuEnemyList::GfMenuEnemyList() {}
+GfMenuEnemyList::GfMenuEnemyList() : ::ui::UIListInfo< ::gf::MenuEnemyInfo>(getAllocator(ALLOCATOR(0))) {}
 
 GfMenuEnemyList::~GfMenuEnemyList() {
     ;  // the original stores the table: its body had a statement the build compiles away

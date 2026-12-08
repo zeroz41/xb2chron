@@ -49,14 +49,14 @@ public:
     virtual void stopLocalVibration(int) {}  // slot 32
     // SW2's DevPad table (0x7100E62010) has four more slots here (+0x108..+0x120) and three after
     // loadLocalVibration (+0x130..+0x140); DevPadNx overrides them. Parameters unknown; the base bodies
-    // are these.
-    virtual void fn_7100BA0C00() {}
+    // are these. The parameters are DevPadNx's overrides' (they read a pad and a vibration id, a gain).
+    virtual void fn_7100BA0C00(int pad, unsigned int id) {}  // DevPadNx's stops the id's player on the pad
     virtual void fn_7100BA0C10(int pad) {}  // DevPad::fn_7100B88210 passes its pad
-    virtual int fn_7100BA0C20() { return 0; }
-    virtual int fn_7100BA0C30() { return 0; }
+    virtual bool fn_7100BA0C20(unsigned int id) { return false; }  // DevPadNx's: any pad plays the id
+    virtual bool fn_7100BA0C30(int pad, unsigned int id) { return false; }  // DevPadNx's: the pad plays the id
     virtual void loadLocalVibration(unsigned int, void*, unsigned long) {}  // slot 33
     virtual void fn_7100BA0C50(int pad) {}  // DevPad::fn_7100B88270 passes its pad
-    virtual void fn_7100BA0C60() {}
+    virtual void fn_7100BA0C60(float gain) {}  // DevPadNx's sets its handheld gain
     virtual int fn_7100BA0C70() { return -1; }
     virtual void viBeginFrame();  // slot 34
 

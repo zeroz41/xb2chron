@@ -9,6 +9,8 @@
 
 namespace gf {
 
+GfMenuBladeList::GfMenuBladeList() : ::ui::UIListInfo< ::gf::MenuBladeInfo>(getAllocator(ALLOCATOR(0))) {}
+
 GfMenuBladeList::~GfMenuBladeList() {
     ;  // the original stores the table: its body had a statement the build compiles away
 }

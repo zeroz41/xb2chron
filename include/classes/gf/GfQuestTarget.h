@@ -89,7 +89,7 @@ public:
         unsigned long m_value;       // 0x8: entryTargetCache zeroes it
         QuestID m_questId;           // 0x10: destroyTargetQuest drops the entries of its quest
         unsigned short m_frames;     // 0x14: update counts it up while the entry lives
-        bool m_destroy;              // 0x16: set after 300 frames or when its quest changes; update erases one a frame
+        unsigned char m_destroy;     // 0x16 (a byte, not bool: SW2 update tests it with cbnz): set after 300 frames or when its quest changes; update erases one a frame
         bool m_flag;                 // 0x17: entryTargetCache clears it
     };
 

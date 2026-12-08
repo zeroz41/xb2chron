@@ -177,6 +177,12 @@ public:
         // stops the vibration id's playing players on every pad (stopLocalVibration forwards to it; no symbol
         // names it)
         void fn_7100B91940(int id);
+        // whether any pad plays the vibration id (false for an id past 255; DevPadNx's slot fn_7100BA0C20
+        // forwards to it; no symbol names it)
+        bool fn_7100B91A50(unsigned int id);
+        // rebuilds a pad's vibration connections from the loaded files (DevPadNx's slot fn_7100BA0C50 passes
+        // getPadData's pad; no symbol names it)
+        void fn_7100B91B80(PadData& pad);
         // a connected pad whose style changed or that went away, once stopVibration ran: resets the vibration and
         // clears the input up to the connect flag (updateNpad's inline work; the name is not the original's)
         void resetPad(PadData& pad) {
@@ -249,7 +255,11 @@ public:
     virtual void releaseDevice();  // slot 27
     virtual void playLocalVibration(int, ml::PadVibrationInfo const&);  // slot 31
     virtual void stopLocalVibration(int);  // slot 32
+    virtual void fn_7100BA0C10(int pad);
+    virtual bool fn_7100BA0C20(unsigned int id);
     virtual void loadLocalVibration(unsigned int, void*, unsigned long);  // slot 33
+    virtual void fn_7100BA0C50(int pad);
+    virtual void fn_7100BA0C60(float gain);
 
     // named by the symbols: makes the controller with this id the user-selected one (index into Impl's ids)
     static void setUserSelectControllerID(unsigned int);
