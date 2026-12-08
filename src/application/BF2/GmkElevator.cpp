@@ -1788,6 +1788,7 @@ void GmkGobEventListener::listenerGfObj(gf::IGfObjListener::OBJEVT evt, gf::GF_O
 
 // ---- each kind's type (its TYPE constant)
 gmk::GmkType GmkAreaBgm::getGmkType() const { return TYPE; }
+GmkPrecious::GmkPrecious() {}
 gmk::GmkType GmkPrecious::getGmkType() const { return TYPE; }
 gmk::GmkType GmkSe::getGmkType() const { return TYPE; }
 gmk::GmkType GmkSeLine::getGmkType() const { return TYPE; }
@@ -1806,8 +1807,11 @@ bool GmkRoutedEnemy::isValid() const { return GmkRoute::isValid() && m_insts.isV
 gmk::GmkType GmkRoutePoint::getGmkType() const { return gmk::GmkType(23); }
 gmk::GmkType GmkNpc::getGmkType() const { return TYPE; }
 gmk::GmkType GmkRoutedNpc::getGmkType() const { return TYPE; }
+GmkMapObj::GmkMapObj() {}
 gmk::GmkType GmkMapObj::getGmkType() const { return TYPE; }
+GmkRoutedMapObj::GmkRoutedMapObj() {}
 gmk::GmkType GmkRoutedMapObj::getGmkType() const { return TYPE; }
+GmkTbox::GmkTbox() {}
 gmk::GmkType GmkTbox::getGmkType() const { return TYPE; }
 gmk::GmkType GmkBattleLock::getGmkType() const { return TYPE; }
 gmk::GmkType GmkFieldLock::getGmkType() const { return TYPE; }
@@ -1815,13 +1819,17 @@ gmk::GmkType GmkEffect::getGmkType() const { return TYPE; }
 gmk::GmkType GmkMob::getGmkType() const { return gmk::GmkType(18); }
 gmk::GmkType GmkRoutedMob::getGmkType() const { return TYPE; }
 gmk::GmkType GmkLandmark::getGmkType() const { return TYPE; }
+GmkCollection::GmkCollection() {}
 gmk::GmkType GmkCollection::getGmkType() const { return gmk::GmkType(28); }
 gmk::GmkType GmkAreaWeather::getGmkType() const { return TYPE; }
 gmk::GmkType GmkSalvage::getGmkType() const { return gmk::GmkType(31); }
 gmk::GmkType GmkSalvageLocator::getGmkType() const { return gmk::GmkType(32); }
+GmkMapGimmick::GmkMapGimmick() {}
 gmk::GmkType GmkMapGimmick::getGmkType() const { return gmk::GmkType(33); }
+GmkGrave::GmkGrave() {}
 gmk::GmkType GmkGrave::getGmkType() const { return TYPE; }
 gmk::GmkType GmkKizunaTalk::getGmkType() const { return TYPE; }
+GmkJump::GmkJump() {}
 gmk::GmkType GmkJump::getGmkType() const { return TYPE; }
 gmk::GmkType GmkWarp::getGmkType() const { return TYPE; }
 gmk::GmkType GmkDoor::getGmkType() const { return TYPE; }
@@ -1834,6 +1842,7 @@ gmk::GmkType GmkDmgGimmick::getGmkType() const { return TYPE; }
 gmk::GmkType GmkDmgPhantom::getGmkType() const { return gmk::GmkType(49); }
 gmk::GmkType GmkDmgEffect::getGmkType() const { return gmk::GmkType(50); }
 gmk::GmkType GmkDmgSe::getGmkType() const { return gmk::GmkType(51); }
+GmkRoutedFootPrint::GmkRoutedFootPrint() {}
 gmk::GmkType GmkRoutedFootPrint::getGmkType() const { return TYPE; }
 gmk::GmkType GmkRoutedFootPrintPoint::getGmkType() const { return gmk::GmkType(55); }
 gmk::GmkType GmkAntiBladeArea::getGmkType() const { return TYPE; }
@@ -5428,6 +5437,7 @@ void GmkBattleChallengeReward::seqDepopWait(float dt) {
     }
 }
 
+GmkBattleChallengeReward::GmkBattleChallengeReward() {}
 gmk::GmkType GmkBattleChallengeReward::getGmkType() const { return TYPE; }
 
 bool GmkBattleChallengeReward::isValid() const { return m_list != nullptr && m_createInfo.m_data != nullptr; }
@@ -5797,6 +5807,8 @@ void GmkCamp::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
 
 bool GmkCamp::isFound() const { return gf::GfGameFlag::getLocal(1, m_createInfo.m_bdatId + 0xD869) != 0; }
 
+GmkCamp::GmkCamp() {}
+
 gmk::GmkType GmkCamp::getGmkType() const { return TYPE; }
 
 void GmkSealedStone::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
@@ -5997,6 +6009,8 @@ void GmkSealedStone::updateProgress(float progress) {
     }
 }
 
+GmkSealedStone::GmkSealedStone() {}
+
 gmk::GmkType GmkSealedStone::getGmkType() const { return TYPE; }
 
 // ---- GmkSealedStoneList (the list of kind 0x3F; placeholder slot symbols)
@@ -6020,21 +6034,20 @@ void GmkSealedStoneList::dispose() {
     TGmkList::dispose();
 }
 
-void GmkSealedStoneEnergyEffectManager::create() {
+inline void GmkSealedStoneEnergyEffectManager::create() {
     dispose();
     if (fw::EffectPack* pack = gf::GfFieldManager::getEffectPack()) {
         m_effectRes = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search("ma40a_01_140_dlc", pack);
     }
-    m_entries.setAllocator(gf::getAllocator(gf::ALLOCATOR(0)));
-    m_entries.reserve(32, 16);
+    m_entries.reserve(32);
 }
 
-void GmkSealedStoneEnergyEffectManager::dispose() {
-    if (m_entries.size() != 0) {
+inline void GmkSealedStoneEnergyEffectManager::dispose() {
+    if (!m_entries.empty()) {
         for (EffectInfo& entry : m_entries) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->kill(entry.m_effectHandle);
         }
-        m_entries.destroy();
+        m_entries.clear();
     }
 }
 

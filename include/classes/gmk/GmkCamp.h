@@ -13,7 +13,9 @@ class GmkCampGob;
 
 class GmkCamp : public ::gmk::AGmkBase {
 public:
-    GmkCamp() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkCamp>::__append calls it
+    GmkCamp();
     // the overrides its table holds (slot functions still carry their placeholder symbols, given per slot)
     virtual ~GmkCamp() { dispose(); }  // slot 0 (~GmkCamp)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)

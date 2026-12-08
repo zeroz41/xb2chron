@@ -29,7 +29,9 @@ public:
         float m_invisibleXZSq = 0.0f;
         float m_invisibleYSq = 0.0f;
     };
-    GmkMapObj() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkMapObj>::__append calls it
+    GmkMapObj();
     virtual ~GmkMapObj() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5

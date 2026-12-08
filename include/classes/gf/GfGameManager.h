@@ -31,7 +31,9 @@ namespace gf {
 // table 0x7100B54938; IGfEvent at 0x8 (1.0.0's table names the overrides), IQuestEvent at 0x10
 class GfGameManager : public ::mm::mtl::PtrSingleton< ::gf::GfGameManager>, public ::gf::IGfEvent, public ::gf::IQuestEvent {
 public:
-    GfGameManager() : m_initialized(false), m_leaveGameForDebug(false) {}
+    // Switch 2 builds it out of line (0x7100304470, right before initialize): it clears both flags, then runs
+    // initialize(param); build's operator new tail-calls it
+    explicit GfGameManager(const GfSetupParam& param);
     static void setStartGame();
     static bool isEnableRoomForHikariLv4();
     static void setStopMainMenuOpenForGimmick(bool stop);
@@ -151,6 +153,11 @@ public:
     // fn_710054D310) holds. The gimmick wave reads (GmkEnemyWaveExtension::getWavePopInfo,
     // GmkEnemyListWaveExtension::create) skip their work when it holds.
     static bool fn_7100305E50();
+    // Switch 2 only (0x7100305EC0, right after fn_7100305E50): stores getControlMover()'s answer through the pointer
+    static void fn_7100305EC0(gf::GF_OBJ_HANDLE** handle);
+    // Switch 2 only (0x71003061A0, before isEnableBattouWithHoodHomura): whether the controlled mover is in battle
+    // (GfObjAcc::isBattle); isEnableOpenMainMenuSequence calls it
+    static bool fn_71003061A0();
     static gf::GF_OBJ_HANDLE* getPartyLeaderDriver();
     // whether an event is playing; with sequential, a sequential play's inner event state counts too
     static bool isEvent(bool sequential);
@@ -199,6 +206,9 @@ public:
     // Switch 2 only: a test of the manager held at lbl_7101070C48 (false without one; fn_710054D360 asks it), which
     // GfGameTarget's StateDriverNotActive::onStep checks after isEnableFieldBattleTarget (placeholder name)
     static bool fn_7100309710();
+    // Switch 2 only (0x7100309760, right after fn_7100309710): with a handle that has an object setup, whether its
+    // m_createType is 3 or 7; else fn_7100309710(). DataObjBlade's get*ResourceName pass their handle (0x10)
+    static bool fn_7100309760(gf::GF_OBJ_HANDLE* handle);
     // the game's state (GfGameState::getState's: this only forwards to it; GfGameSalvage::startSalvage starts only in
     // state 11)
     static GF_STATE getState();
@@ -252,6 +262,9 @@ public:
     // 2.0.0's symbols name it. A static member: its code is in gf_game_manager's unit among
     // GfGameManager's functions and takes no instance. What it does: whether id is 0 or one of 30255..30258.
     static bool isEventTutorial(unsigned int id);
+    // Switch 2 only (0x7100307510, between fn_7100307090 and setupGame): tail-calls GfEvent::fn_71003961E0 with its
+    // value; the exec of an SW2 small command (table lbl_7100E453F8, fn_7100649B60) passes its request's int at 0x1C
+    static void fn_7100307510(unsigned int value);
     // 2.0.0's symbols name it. What it does: the byte at 0x21B of PtrSingleton<tl::TitleMain>'s instance is set (false
     // without one).
     static bool isCompleteBothGame();

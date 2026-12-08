@@ -222,8 +222,9 @@ void TGmkList<T0, T1, T2, T3, T4>::debugDraw() const {
 
 template <typename T0, typename T1, unsigned int T2, unsigned int T3, typename T4>
 void TGmkList<T0, T1, T2, T3, T4>::disposeGmk() {
-    m_gmks.destroy();
-    m_bdatInfos.destroy();
+    // Switch 2 empties both vectors but keeps their storage
+    m_gmks.clear();
+    m_bdatInfos.clear();
     m_assetData = nullptr;
     m_xformSection = nullptr;
     m_xforms = nullptr;

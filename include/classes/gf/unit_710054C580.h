@@ -1,7 +1,10 @@
 #ifndef CLASSES_GF_UNIT_710054C580_H
 #define CLASSES_GF_UNIT_710054C580_H
 
+#include "classes/mm/mtl/PtrSingleton.h"
+
 namespace gf { class GfSetupParam; }
+namespace gf { class GfWaveBattleMoverCtrl; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for an unnamed class (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -11,6 +14,23 @@ namespace gf {
 // fn_710054C5D0 destroys it through its virtual destructor.
 void fn_710054C580(const GfSetupParam& param);
 void fn_710054C5D0();
+
+// The class itself (vtable lbl_7100E3C988, 0xB0 bytes, its ai::Fsm at 0x8, instance in PtrSingleton::sys()'s
+// s_instance at lbl_7101070C48). GfGameManager's getControlMover family hands the control to its mover while one of
+// its three state tests holds. The name is not the original's (the states start, run and end waves of a battle).
+class GfGameWaveBattle : public ::mm::mtl::PtrSingleton< ::gf::GfGameWaveBattle> {
+public:
+    virtual ~GfGameWaveBattle();  // slot 0: fn_710054CA70
+    // whether the fsm's current state id (+0x8 of the state at fsm+0x8) is not 0
+    bool fn_710054D360();
+    // whether the fsm's current state id is in [4, 14)
+    bool fn_710054D3A0();
+    // bit 2 / bit 4 of the flag byte at 0x78
+    bool fn_710054D2E0();
+    bool fn_710054D310();
+    // the mover control object at 0x98
+    GfWaveBattleMoverCtrl* fn_710054D6A0();
+};
 }  // namespace gf
 
 #endif

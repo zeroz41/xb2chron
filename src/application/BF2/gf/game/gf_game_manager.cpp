@@ -145,6 +145,7 @@
 #include "classes/gf/GfGameTarget.h"
 #include "classes/gf/GfItemManager.h"
 #include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_710056B020.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -154,6 +155,10 @@ namespace _gfgm {
 // setDisablePlayerCameraPauseForTitle sets it (reached through the GOT, so not a file static)
 bool s_bDisablePlayerCamPause;
 }  // namespace _gfgm
+
+GfGameManager::GfGameManager(const GfSetupParam& param) : m_initialized(false), m_leaveGameForDebug(false) {
+    initialize(param);
+}
 
 GfGameManager::~GfGameManager() {
     ;
@@ -524,6 +529,9 @@ bool GfGameManager::isInnerState(GF_STATE state) {
 }
 
 GF_OBJ_HANDLE* GfGameManager::getControlMover() {
+    if (fn_7100305E50()) {
+        return GfGameWaveBattle::get()->fn_710054D6A0()->fn_710056C730();
+    }
     if (GfGamePlayerFormation* formation = GfGamePlayerFormation::get()) {
         GF_OBJ_HANDLE* handle = formation->m_players[0].m_handle;
         if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
@@ -533,7 +541,34 @@ GF_OBJ_HANDLE* GfGameManager::getControlMover() {
     return getPartyLeader();
 }
 
+bool GfGameManager::fn_7100305E50() {
+    // Switch 2 tests the battle again after the calls (cmp, cset, and): a flag-and-value pair, the value unset without
+    // a battle
+    GfGameWaveBattle* battle = GfGameWaveBattle::get();
+    bool active;
+    if (battle != nullptr) {
+        active = battle->fn_710054D3A0() || battle->fn_710054D2E0() || battle->fn_710054D310();
+    }
+    return battle != nullptr && active;
+}
+
+void GfGameManager::fn_7100305EC0(GF_OBJ_HANDLE** handle) {
+    *handle = getControlMover();
+}
+
+bool GfGameManager::fn_71003061A0() {
+    GfObjAcc acc(getControlMover());
+    return acc.isBattle();
+}
+
 GF_OBJ_HANDLE* GfGameManager::getControlMoverForGimmick() {
+    if (fn_7100305E50()) {
+        GF_OBJ_HANDLE* mover = GfGameWaveBattle::get()->fn_710054D6A0()->fn_710056C730();
+        if (mover != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+            return mover;
+        }
+        return GfGameParty::getDummpMover();
+    }
     GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
     if (formation) {
         GF_OBJ_HANDLE* handle = formation->m_players[0].m_handle;
@@ -637,6 +672,48 @@ bool GfGameManager::isGameOver() {
         return true;
     }
     return false;
+}
+
+bool GfGameManager::isPlayEventOK() {
+    bool ok = false;
+    if (GfObj* obj = GfObjUtil::getObj(getControlMover())) {
+        if (GfObjProperty* property = GfObjUtil::getProperty(obj->m_handle)) {
+            if (GfObjProperty::TargetInfo* target = property->m_target) {
+                switch (target->m_state) {
+                case 1:
+                    ok = target->m_gmkTutorialOK;
+                    break;
+                case 0:
+                case 2:
+                case 5:
+                    ok = isControlFree() && (GfGameState::getStateReserve() == static_cast<GF_STATE>(3) ||
+                                             GfGameState::getStateReserve() == static_cast<GF_STATE>(20));
+                    break;
+                }
+            }
+        }
+    }
+    return ok;
+}
+
+bool GfGameManager::isGmkTutorialOK() {
+    bool ok = false;
+    if (GfObj* obj = GfObjUtil::getObj(getControlMover())) {
+        if (GfObjProperty* property = GfObjUtil::getProperty(obj->m_handle)) {
+            if (GfObjProperty::TargetInfo* target = property->m_target) {
+                switch (target->m_state) {
+                case 1:
+                    ok = target->m_gmkTutorialOK;
+                    break;
+                case 0:
+                    ok = isControlFree() && (GfGameState::getStateReserve() == static_cast<GF_STATE>(3) ||
+                                             GfGameState::getStateReserve() == static_cast<GF_STATE>(18));
+                    break;
+                }
+            }
+        }
+    }
+    return ok;
 }
 
 bool GfGameManager::isEnemyChangeBattleOK() {
@@ -865,11 +942,8 @@ bool GfGameManager::isEnableOpenMainMenuSequence() {
     if (isBattle()) {
         return false;
     }
-    {
-        GfObjAcc acc(getControlMover());
-        if (acc.isBattle()) {
-            return false;
-        }
+    if (fn_71003061A0()) {
+        return false;
     }
     {
         DataParamAcc param(getPartyLeaderDriver());
@@ -1076,6 +1150,10 @@ bool GfGameManager::isAssetNumberInvalid() {
     return GfAssetManager::getUsedAssetPackInfo() > 511;
 }
 
+void GfGameManager::fn_7100307510(unsigned int value) {
+    GfEvent::fn_71003961E0(value);
+}
+
 void GfGameManager::resetGameType(bool flag) {
     if (GfGameAoc* aoc = GfGameAoc::get()) {
         aoc->setupGame(GAME_TYPE(flag));
@@ -1249,6 +1327,10 @@ unsigned int GfGameManager::getHitonowaLevel() {
     return GfDataHitonowa::getFlag4Level();
 }
 
+bool GfGameManager::isEventTutorial(unsigned int id) {
+    return (id >= 30255 && id <= 30258) || id == 0;
+}
+
 bool GfGameManager::isCompleteBothGame() {
     if (tl::TitleMain* title = tl::TitleMain::get()) {
         return title->m_flag21B;
@@ -1344,6 +1426,26 @@ void GfGameManager::fn_7100309700(const fw::UpdateInfo& info) {
     GfGameEvent::fn_71002FC680(info);
 }
 
+bool GfGameManager::fn_7100309710() {
+    // the same flag-and-value pair as fn_7100305E50
+    GfGameWaveBattle* battle = GfGameWaveBattle::get();
+    bool active;
+    if (battle != nullptr) {
+        active = battle->fn_710054D360();
+    }
+    return battle != nullptr && active;
+}
+
+bool GfGameManager::fn_7100309760(GF_OBJ_HANDLE* handle) {
+    bool result = fn_7100309710();
+    if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        if (GfObjSetup* setup = GfObjUtil::getObjSetup(handle)) {
+            result = (setup->m_createType & ~4) == 3;
+        }
+    }
+    return result;
+}
+
 void GfGameManager::postUpdate(const fw::UpdateInfo& info) {
     GfSequentialPlay::postUpdate(info);
     GfGameObj::postUpdate(info);
@@ -1356,8 +1458,7 @@ void GfGameManager::postUpdate(const fw::UpdateInfo& info) {
 
 void GfGameManager::build(const GfSetupParam& param) {
 #line 138
-    GfGameManager* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameManager();
-    self->initialize(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameManager(param);
 }
 
 bool GfGameManager::isValidCollisionVelocity() {
@@ -1374,13 +1475,14 @@ void GfGameManager::setValidCollisionVelocity(bool valid) {
 }
 
 bool GfGameManager::isLeaveGameForDebug() {
-    if (GfGameManager* manager = get()) {
-        if (manager->m_leaveGameForDebug) {
-            return true;
-        }
-        return GfManager::isDestroyNow();
+    GfGameManager* manager = get();
+    if (manager == nullptr) {
+        return false;
     }
-    return false;
+    if (manager->m_leaveGameForDebug) {
+        return true;
+    }
+    return GfManager::isDestroyNow();
 }
 
 void GfGameManager::leaveGameForDebug() {

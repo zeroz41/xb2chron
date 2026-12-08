@@ -31,7 +31,9 @@ public:
         DistHvCond m_eneRelease;
     };
     // user-provided: Vector<GmkGrave>::resize stores the defaults below only (no zero fill of the element first)
-    GmkGrave() {}
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkGrave>::__append calls it
+    GmkGrave();
     virtual ~GmkGrave();  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5

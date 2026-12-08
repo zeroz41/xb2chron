@@ -36,7 +36,9 @@ public:
         TimeCond m_popTime;        // the row's "POP_TIME"
         WeatherCond m_popWeather;  // the row's "popWeather"
     };
-    GmkPrecious() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkPrecious>::__append calls it
+    GmkPrecious();
     virtual ~GmkPrecious() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

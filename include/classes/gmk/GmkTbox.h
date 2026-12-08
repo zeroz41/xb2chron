@@ -31,7 +31,9 @@ public:
         float m_visibleRadiusSq;      // 0x8: its RSC_ID row's "visible_Radius", squared
         float m_invisibleRadiusSq;    // 0xC: its RSC_ID row's "invisible_Radius", squared
     };
-    GmkTbox() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkTbox>::__append calls it
+    GmkTbox();
     virtual ~GmkTbox() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

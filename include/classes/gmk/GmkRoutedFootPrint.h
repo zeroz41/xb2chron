@@ -30,7 +30,9 @@ public:
         QuestFlagCond m_questFlag;  // 0xe
         // (0x12..0x18: tail padding, neither stored by resize nor copied)
     };
-    GmkRoutedFootPrint() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkRoutedFootPrint>::__append calls it
+    GmkRoutedFootPrint();
     // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
     virtual ~GmkRoutedFootPrint() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2

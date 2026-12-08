@@ -12,7 +12,9 @@ namespace gmk {
 // table 0x7100B6C340
 class GmkRoutedMapObj : public ::gmk::GmkRoute {
 public:
-    GmkRoutedMapObj() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkRoutedMapObj>::__append calls it
+    GmkRoutedMapObj();
     virtual ~GmkRoutedMapObj() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

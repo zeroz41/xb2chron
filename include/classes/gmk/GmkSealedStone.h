@@ -13,7 +13,9 @@ class GmkSealedStoneGob;
 
 class GmkSealedStone : public ::gmk::AGmkBase {
 public:
-    GmkSealedStone() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkSealedStone>::__append calls it
+    GmkSealedStone();
     // the overrides its table holds (slot functions still carry their placeholder symbols, given per slot)
     virtual ~GmkSealedStone() { dispose(); }  // slot 0 (~GmkSealedStone)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)

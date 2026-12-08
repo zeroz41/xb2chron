@@ -32,7 +32,9 @@ public:
         BootedGmkCond m_bootedGmk;  // the row's OP_gimmickType/ID
     };
     // user-provided: Vector<GmkMapGimmick>::resize/extend store the defaults below only (no zero fill of the element first)
-    GmkMapGimmick() {}
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkMapGimmick>::__append calls it
+    GmkMapGimmick();
     virtual ~GmkMapGimmick() { dispose(); }  // slot 0
     void setSolved() const;
     bool isNotSolved() const;

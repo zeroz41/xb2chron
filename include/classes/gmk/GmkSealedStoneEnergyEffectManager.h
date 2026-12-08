@@ -3,6 +3,7 @@
 
 #include "mm/Vec3.h"
 #include "mm/mtl/Vector.h"
+#include "classes/gf/GfAllocator.h"
 
 namespace gmk {
 // 2.0.0's symbols name it (and Vector<GmkSealedStoneEnergyEffectManager::EffectInfo>, the vector create grows). A
@@ -18,16 +19,18 @@ public:
         float m_time;                 // 0x44: update adds its time step; past 0.8 the entry ends (the name is not the original's)
         mm::Vec3 m_targetPos;         // 0x50: update reads it against m_points[3] (the name is not the original's)
     };
-    // the original's constructor stores only the vector (nothing at 0x0)
-    GmkSealedStoneEnergyEffectManager() {}
+    // Switch 2's constructor zeroes m_effectRes and gives the vector gf::getAllocator(0) (GmkSealedStoneList::create,
+    // which inlines it)
+    GmkSealedStoneEnergyEffectManager() : m_effectRes(nullptr), m_entries(gf::getAllocator(gf::ALLOCATOR(0))) {}
     ~GmkSealedStoneEnergyEffectManager() { dispose(); }
     // 2.0.0's symbols name it. GmkSealedStoneList::dispose and this destructor call it. What it does: when the vector
-    // holds entries, kills each entry's effect (fw::EffectManager::kill) and frees the vector (Vector::destroy, inline).
-    void dispose();
-    // 2.0.0's symbols name it. GmkSealedStoneList::create (fn_71005BA900) tail-calls it with the object it has just
-    // allocated. What it does: fills the entries from the field's effect pack (gf::GfFieldManager::getEffectPack,
-    // fw::EffectManager::search; asserts; calls dispose and Vector<EffectInfo>::expand).
-    void create();
+    // holds entries, kills each entry's effect (fw::EffectManager::kill) and empties the vector (keeping its storage).
+    // Switch 2 inlines it into GmkSealedStoneList::dispose and keeps no copy of its own.
+    inline void dispose();
+    // 2.0.0's symbols name it. What it does: fills the entries from the field's effect pack
+    // (gf::GfFieldManager::getEffectPack, fw::EffectManager::search; calls dispose and reserves 32 entries). Switch 2
+    // inlines it into GmkSealedStoneList::create and keeps no copy of its own.
+    inline void create();
     // 2.0.0's symbols name it; GmkSealedStoneList::update calls it while it exists
     void update(float dt);
     // what create finds as "ma40a_01_140_dlc" in the field's effect pack (fw::EffectManager::search; the name is not

@@ -12,7 +12,9 @@ class GmkBattleChallengeRewardGob;
 
 class GmkBattleChallengeReward : public ::gmk::AGmkBase {
 public:
-    GmkBattleChallengeReward() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
+    // vector<GmkBattleChallengeReward>::__append calls it
+    GmkBattleChallengeReward();
     // the overrides its table holds (slot functions still carry their placeholder symbols, given per slot)
     virtual ~GmkBattleChallengeReward() { dispose(); }  // slot 0 (~GmkBattleChallengeReward)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)
