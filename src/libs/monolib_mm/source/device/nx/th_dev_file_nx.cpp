@@ -89,6 +89,7 @@
 #include "classes/ml/CacheDraw/DFONT64.h"
 #include "classes/ml/CacheDraw/DFONT128.h"
 #include "classes/ml/CacheDraw/DFONT256.h"
+#include "classes/ml/CacheDraw/DFONT_BACKCOL.h"
 #include "classes/ml/CacheDraw/DFONT_COL.h"
 #include "classes/ml/CacheDraw/DFONT_SHADOW.h"
 #include "classes/ml/CacheDraw/DFONT_FLUSH.h"
@@ -538,6 +539,15 @@ bool CacheDraw::fontColor(const mm::Col4& col) {
     }
     new (getBuf(false)->m_cur) DFONT_COL(col);
     return calcCurrentBuf(sizeof(DFONT_COL));
+}
+
+bool CacheDraw::fontBack(const mm::Col4& col) {
+    CSNC lock(*m_section);
+    if (!DebDraw::isNotRender()) {
+        return false;
+    }
+    new (getBuf(false)->m_cur) DFONT_BACKCOL(col);
+    return calcCurrentBuf(sizeof(DFONT_BACKCOL));
 }
 
 bool CacheDraw::fontShadow(bool on) {
@@ -1103,6 +1113,18 @@ void FontLayer::fontColor(const mm::Col4& col) {
     }
 }
 
+void CacheDraw::DFONT_BACKCOL::flush(DebDraw*) {
+    WinView::getView(false)->fontBack(m_col);
+}
+
+void FontLayer::fontBack(const mm::Col4& col) {
+    if (DebDraw::isNotRender()) {
+        s_debDraw->m_cache->fontBack(col);
+    } else {
+        DevFont::fontLayerBack(this, col);
+    }
+}
+
 void CacheDraw::DFONT_SHADOW::flush(DebDraw*) {
     WinView::getView(false)->fontShadow(m_on);
 }
@@ -1317,7 +1339,11 @@ inline void DevFontLayer::pushQue(const LAYER_QUE* que) {
 }
 
 inline void DevFontLayer::queColor(const mm::Col4& col) {
-    if (m_que != nullptr) {
+    if (m_que == nullptr) {
+        return;
+    }
+    // Switch 2: a full queue keeps its last slot for the end command
+    if (m_queNum < m_queMax - 1) {
         QUE_COL* que = newQue<QUE_COL>();
         que->m_type = 1;
         que->m_col = col;
@@ -1327,7 +1353,11 @@ inline void DevFontLayer::queColor(const mm::Col4& col) {
 }
 
 inline void DevFontLayer::queShadowColor(const mm::Col4& col) {
-    if (m_que != nullptr) {
+    if (m_que == nullptr) {
+        return;
+    }
+    // Switch 2: a full queue keeps its last slot for the end command
+    if (m_queNum < m_queMax - 1) {
         QUE_COL* que = newQue<QUE_COL>();
         que->m_type = 2;
         que->m_col = col;
@@ -1337,7 +1367,11 @@ inline void DevFontLayer::queShadowColor(const mm::Col4& col) {
 }
 
 inline void DevFontLayer::queScale(float x, float y) {
-    if (m_que != nullptr) {
+    if (m_que == nullptr) {
+        return;
+    }
+    // Switch 2: a full queue keeps its last slot for the end command
+    if (m_queNum < m_queMax - 1) {
         QUE_SCALE* que = newQue<QUE_SCALE>();
         que->m_type = 3;
         que->m_x = x;
@@ -1349,7 +1383,11 @@ inline void DevFontLayer::queScale(float x, float y) {
 }
 
 inline void DevFontLayer::queStyle(FONT_STYLE style) {
-    if (m_que != nullptr) {
+    if (m_que == nullptr) {
+        return;
+    }
+    // Switch 2: a full queue keeps its last slot for the end command
+    if (m_queNum < m_queMax - 1) {
         QUE_STYLE* que = newQue<QUE_STYLE>();
         que->m_type = 5;
         que->m_style = style;
@@ -1359,7 +1397,11 @@ inline void DevFontLayer::queStyle(FONT_STYLE style) {
 }
 
 inline void DevFontLayer::queShadow(bool on) {
-    if (m_que != nullptr) {
+    if (m_que == nullptr) {
+        return;
+    }
+    // Switch 2: a full queue keeps its last slot for the end command
+    if (m_queNum < m_queMax - 1) {
         QUE_SHADOW* que = newQue<QUE_SHADOW>();
         que->m_type = 6;
         que->m_on = on;
@@ -1403,7 +1445,7 @@ inline void DevFont::doneFontLayer(const FontLayer* layer) {
 
 void DevFont::fontLayer(const FontLayer* layer, int x, int y, const char* text) {
     DevFontLayer* fontLayer = findFontLayer(layer);
-    if (fontLayer != nullptr && fontLayer->m_que != nullptr) {
+    if (fontLayer != nullptr && fontLayer->m_que != nullptr && fontLayer->m_queNum < fontLayer->m_queMax - 1) {
         unsigned int size = strlen(text) + 1;
         char* str = static_cast<char*>(DevGraph::get()->allocWork(size));
         memcpy(str, text, size);
@@ -1419,6 +1461,14 @@ void DevFont::fontLayerColor(const FontLayer* layer, const mm::Col4& col) {
     DevFontLayer* fontLayer = findFontLayer(layer);
     if (fontLayer != nullptr) {
         fontLayer->queColor(col);
+    }
+}
+
+// queues command 2, the colour queShadowColor stores (the text's background colour on Switch 2)
+void DevFont::fontLayerBack(const FontLayer* layer, const mm::Col4& col) {
+    DevFontLayer* fontLayer = findFontLayer(layer);
+    if (fontLayer != nullptr) {
+        fontLayer->queShadowColor(col);
     }
 }
 
@@ -1894,9 +1944,11 @@ void FontLayer::fontSetMaxQue(unsigned int max) {
 unsigned int FontLayer::fontGetHeight() const {
     DevFontLayer* fontLayer = DevFont::findFontLayer(this);
     if (fontLayer != nullptr) {
+        FONT_STYLE style = fontLayer->m_style;
+        float scale = fontLayer->m_scaleY;
         DevGraph* dev = DevGraph::get();
         if (dev != nullptr) {
-            return dev->fontGetHeightSys(fontLayer->m_style, fontLayer->m_scaleY);
+            return dev->fontGetHeightSys(style, scale);
         }
     }
     return 0;
@@ -5077,7 +5129,23 @@ void DevGraph::renderSync() {
     if (dev != nullptr) {
         dev->renderSyncSys();
         DebDraw::swap();
+        DevGraph* graph = get();
+        if (graph->m_halfRate) {
+            graph->m_halfRateOdd = !graph->m_halfRateOdd;
+        } else {
+            graph->m_halfRateOdd = false;
+        }
     }
+}
+
+bool DevGraph::fn_7100B86990() {
+    DevGraph* dev = get();
+    return dev != nullptr && dev->m_halfRate;
+}
+
+bool DevGraph::fn_7100B869B0() {
+    DevGraph* dev = get();
+    return dev != nullptr && dev->m_halfRateOdd;
 }
 
 void DebDraw::swap() {

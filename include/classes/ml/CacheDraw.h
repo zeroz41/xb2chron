@@ -26,6 +26,7 @@ public:
     class DFONT32;
     class DFONT64;
     class DFONT_COL;
+    class DFONT_BACKCOL;
     class DFONT_FLUSH;
     class DFONT_SCALE;
     class DFONT_SHADOW;
@@ -159,6 +160,8 @@ public:
     bool add(const mm::Vec3& v0, const mm::Vec3& v1);
     bool add(const mm::Vec3& v0);
     bool fontColor(const mm::Col4& col);
+    // Switch 2: records a DFONT_BACKCOL (the text's background colour)
+    bool fontBack(const mm::Col4& col);
     bool fontShadow(bool on);
     bool fontFlush(bool on);
     bool fontScale(float x, float y);

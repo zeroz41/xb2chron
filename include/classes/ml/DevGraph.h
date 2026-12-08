@@ -58,7 +58,7 @@ public:
     // the value setVSync last stored (dg::s_nVSync)
     static int getVSync();
     static bool isIgnore();
-    // Switch 2: the instance's bools at 0x301 and 0x302, false with no instance; the minigame skips its update
+    // Switch 2: the instance's m_halfRate and m_halfRateOdd, false with no instance; the minigame skips its update
     // while the first is set and the second is not (an update pause and a step through it?)
     static bool fn_7100B86990();
     static bool fn_7100B869B0();
@@ -159,7 +159,11 @@ public:
     // bool at 0x300 and grInitContext reads m_que at 0x320, 0x10 lower
     unsigned char pad_248[0xC0];
     bool pad_310;              // 0x310 the constructor clears it
-    unsigned char pad_311[0x3];
+    // Switch 2 (0x301, 0x302 there): while m_halfRate is set renderSync flips m_halfRateOdd every frame, else clears
+    // it; fn_7100B86990/fn_7100B869B0 return them (the names are not the original's)
+    bool m_halfRate;
+    bool m_halfRateOdd;
+    unsigned char pad_313[0x1];
     RSTAT m_renderState;  // 0x314 setRenderState stores it under its lock (the name is not the original's)
     // grSetClearCol copies the colour in and sets 0x328 to 1 (the names are not the original's)
     mm::Col4 m_clearCol;  // 0x318

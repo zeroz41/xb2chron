@@ -18,6 +18,8 @@ public:
     // each records into the debug draw's command cache off the render thread (DebDraw::isNotRender), else goes
     // straight to DevFont
     void fontColor(const mm::Col4& col);
+    // Switch 2: the background colour of the text (DevFont::fontLayerBack queues command 2)
+    void fontBack(const mm::Col4& col);
     void fontShadow(bool on);
     void fontFlush(bool on);
     void fontScale(float x, float y);

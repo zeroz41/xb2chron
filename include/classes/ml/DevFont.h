@@ -38,6 +38,7 @@ public:
     static void fontLayerStyle(const FontLayer* layer, FONT_STYLE style);
     static void fontLayer(const FontLayer* layer, int x, int y, const char* text);
     static void fontLayerColor(const FontLayer* layer, const mm::Col4& col);
+    static void fontLayerBack(const FontLayer* layer, const mm::Col4& col);
     static void fontLayerShadow(const FontLayer* layer, bool on);
     static void fontLayerFlush(const FontLayer* layer, bool on);
     static void fontLayerScale(const FontLayer* layer, float x, float y);
