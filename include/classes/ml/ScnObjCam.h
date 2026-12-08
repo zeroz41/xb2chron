@@ -43,6 +43,11 @@ public:
         float m_dist;    // 0x1FC setLookAt's distance from the eye to the target, 4 by default (the name is not the original's)
         unsigned char pad_200[0xC0];
         mm::Plane m_planeGbl[6];  // 0x2C0 getPlaneGbl's (the name is not the original's)
+        // 0x380 (SW2) the information grew to 0x390 bytes: threadval's copies are 0x3A0 apart and the destructors
+        // clear threadval's flag at 0x15F0 (ScnObjCam's constructor, 0x7100BBA800)
+        unsigned char pad_380[0xD];
+        // 0x38D (SW2) the constructor clears it in both banks; nothing found reads it yet (not the original's name)
+        bool m_reserved38D;
     };
     // one of the six planes of the calculation thread's (true) or the render thread's (false) information
     const mm::Plane& getPlaneGbl(unsigned int index, bool cpu) const;
@@ -77,6 +82,11 @@ public:
     Controller* m_controller;
     unsigned char pad_68[0x8];
     threadval<RENDER_INFO> m_info;  // apply and setLookAt read its banks (the name is not the original's)
+    // 0x1680 (SW2) a transform of the camera's own: the constructor builds and clears it (fn_7100BC3920 and
+    // fn_7100BC3890 on this + 0x1680); create's 0x17D0-byte new ends after it (the name is not the original's)
+    AttrTransform m_reservedTransform;
+    unsigned char pad_17C0[0xC];
+    unsigned short m_reserved17CC;  // 0x17CC (SW2) the constructor clears it last (the name is not the original's)
 };
 }  // namespace ml
 

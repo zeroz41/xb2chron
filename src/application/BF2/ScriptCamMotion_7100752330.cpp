@@ -321,14 +321,14 @@ static int fn_7100658328(VMThread* pThread) {
 }
 
 // btl_ai.rand
-static int fn_7100658370(VMThread* pThread) {
+static int fn_71007530F0(VMThread* pThread) {
     int rate = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     vmRetBoolSet(pThread, rate >= ml::mtRand(100));
     return 1;
 }
 
 // btl_ai.rand2
-static int fn_71006583DC(VMThread* pThread) {
+static int fn_7100753160(VMThread* pThread) {
     int max = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     vmRetIntSet(pThread, (int)ml::mtRand() % max);
     return 1;
@@ -406,8 +406,8 @@ VMPluginFunc btl_ai[] = {
     {"buttonChallange", fn_7100658260},
     {"getButtonChallangeResult", fn_71006582C0},
     {"canButtonChallange", fn_7100658328},
-    {"rand", fn_7100658370},
-    {"rand2", fn_71006583DC},
+    {"rand", fn_71007530F0},
+    {"rand2", fn_7100753160},
     {"setSpAttackRecast", fn_7100658440},
     {"setResistantAttr", fn_71006584EC},
     {"setKizunaStage", fn_7100658518},

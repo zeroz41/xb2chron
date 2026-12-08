@@ -212,7 +212,7 @@ static int fn_7100653088(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getTargetDirectionCount
-static int fn_7100653104(VMThread* th, ai::AiData* data) {
+static int fn_710074A330(VMThread* th, ai::AiData* data) {
     int num = argInt(th, 1);
     gf::GfObjAcc acc(data->getHandle());
     gf::GfObjAcc accTarget(data->getHandleTarget());
@@ -259,7 +259,7 @@ static int fn_71006532AC(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getPartyId
-static int fn_7100653324(VMThread* th, ai::AiData* data) {
+static int fn_710074A550(VMThread* th, ai::AiData* data) {
     gf::GfObjAcc acc(data->getHandle());
     int partyId = acc.getPartyID();
     VMData ret;
@@ -942,10 +942,10 @@ VMOCMethod aiData_selector[] = {
     {"getRadius", reinterpret_cast<void*>(&fn_7100652FF8), 0},
     {"getRadiusTarget", reinterpret_cast<void*>(&fn_7100653040), 0},
     {"getTargetDirection", reinterpret_cast<void*>(&fn_7100653088), 0},
-    {"getTargetDirectionCount", reinterpret_cast<void*>(&fn_7100653104), 0},
+    {"getTargetDirectionCount", reinterpret_cast<void*>(&fn_710074A330), 0},
     {"getDirectionCount", reinterpret_cast<void*>(&fn_7100653204), 0},
     {"getDirectionTarget", reinterpret_cast<void*>(&fn_71006532AC), 0},
-    {"getPartyId", reinterpret_cast<void*>(&fn_7100653324), 0},
+    {"getPartyId", reinterpret_cast<void*>(&fn_710074A550), 0},
     {"getKizuna", reinterpret_cast<void*>(&fn_7100653380), 0},
     {"getWeaponType", reinterpret_cast<void*>(&fn_71006533CC), 0},
     {"getBladeArtsLevel", reinterpret_cast<void*>(&fn_7100653438), 0},

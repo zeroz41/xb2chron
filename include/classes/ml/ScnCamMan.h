@@ -22,8 +22,8 @@ public:
     // Scn::move calls it each frame
     void update();
     // the view of slot index; a negative index the current slot's (1.0.0 keeps it out of line; 3.0.1's
-    // Scn::getView inlines it)
-    WinView* getView(short index) {
+    // Scn::getView inlines it; SW2's takes an int: Scn::getView compares the whole register with zero)
+    WinView* getView(int index) {
         if (index < 0) {
             index = m_curCam;
         }
@@ -45,6 +45,12 @@ public:
     // 0x10 each slot's view work id (WorkObj::m_wid), -1 for none (the name is not the original's)
     mm::mtl::FixedVector<unsigned int, 10> m_views;
     int m_curCam;  // 0x40 the slot getView(-1) takes; the constructor clears it (the name is not the original's)
+    // 0x44 (SW2) update gives the current camera m_fixedSize instead of its view's client size; the constructor
+    // clears it (the name is not the original's)
+    bool m_useFixedSize;
+    // 0x48 (SW2) the size update uses with m_useFixedSize: 1280 x 720 from the constructor (the name is not the
+    // original's)
+    mm::Pnt<int> m_fixedSize;
 };
 }  // namespace ml
 

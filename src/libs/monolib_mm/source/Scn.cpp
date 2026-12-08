@@ -331,11 +331,8 @@ void Scn::releaseItem(ScnObj* item) {
     }
 }
 
-void Scn::setView(WinView* view, int index) {
-    m_camMan->setView(view, index);
-}
-
-void ScnCamMan::setView(WinView* view, int index) {
+// inline: SW2 keeps no copy of its own, Scn::setView (0x7100BB1650) inlines it
+inline void ScnCamMan::setView(WinView* view, int index) {
     if (m_views[index] != -1 && m_views[index] != view->m_wid) {
         WinView* old = WinViewRoot::getView(m_views[index]);
         if (old != nullptr) {
@@ -344,6 +341,10 @@ void ScnCamMan::setView(WinView* view, int index) {
     }
     view->attachWorkEvent(m_scn, false);
     m_views[index] = view->m_wid;
+}
+
+void Scn::setView(WinView* view, int index) {
+    m_camMan->setView(view, index);
 }
 
 WinView* Scn::getView(int index) {
@@ -418,6 +419,16 @@ void ScnCamMan::update() {
             cam->updateViewMatrix(false);
         }
     }
+}
+
+ScnCamMan::ScnCamMan(Scn* scn) : m_scn(scn), m_curCam(0), m_useFixedSize(false) {
+    for (int i = 0; i < 10; i++) {
+        m_views.push_back(-1);
+    }
+    for (int i = 0; i < 10; i++) {
+        ScnObjCam::create(m_scn, i);
+    }
+    m_fixedSize = mm::Pnt<int>(1280, 720);
 }
 
 void ScnPoolObj::apply() {
@@ -678,7 +689,8 @@ AttrTransform* ScnObjLight::getTrans(bool cpu) {
 }
 
 const mm::Plane& ScnObjCam::getPlaneGbl(unsigned int index, bool cpu) const {
-    const RENDER_INFO* info = cpu ? m_info.m_cpu : m_info.m_render;
+    // the bank's copy as threadval keeps it (a RENDER_INFO pointer would add a null test SW2 does not have)
+    const threadval<RENDER_INFO>::VALUE* info = cpu ? m_info.m_cpu : m_info.m_render;
     return info->m_planeGbl[index];
 }
 
