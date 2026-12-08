@@ -716,16 +716,8 @@ void DrPixlPostObjTMAA::render() {
 
 DrPixlRenderTarget* DrPixlPostObjTMAA::getBloomTexture() { return m_bloomBuff[DrMan::s_nDblIdx]; }
 
-void DrPixlPostObjTMAA::renderSharpness() {
-    if (DrMan::getIns()->m_qualityMode != 0) {
-        renderSharpnessImpl(SHARPNESS_TYPE_4);
-        return;
-    }
-    if (m_flags & 4) {
-        renderSharpnessImpl(SHARPNESS_TYPE_1);
-    }
-    renderSharpnessImpl(SHARPNESS_TYPE_2);
-}
+// Switch 2 keeps only Switch 1's high-quality path (0x710086BF60: renderSharpnessImpl(4), no quality or m_flags test)
+void DrPixlPostObjTMAA::renderSharpness() { renderSharpnessImpl(SHARPNESS_TYPE_4); }
 
 DrPixlPostObjTSSAO::DrPixlPostObjTSSAO(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0), m_extraBuff(), m_frame(0) {

@@ -16,12 +16,8 @@ public:
           m_param1(0.5f, 0.5f, 0.5f), m_param2(0.0f, 0.0f, 0.0f) {
         m_query = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
     }
-    ~DrPixlSkyDome() {
-        if (m_query != nullptr) {
-            delete m_query;
-            m_query = nullptr;
-        }
-    }
+    // Switch 2: out of line (DrPixlPostMan's destructor calls 0x7100865570)
+    ~DrPixlSkyDome();
     void baseRender();
     void godRayRender();
     void updateUniform();

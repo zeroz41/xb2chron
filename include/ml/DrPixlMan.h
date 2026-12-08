@@ -29,7 +29,9 @@ struct wkPixlManRes {
     grlib::CGLibRenderTarget* m_gBuff[5][2];  // 0x0, refractionGBuffInvalidate invalidates [i][0]
     unsigned char pad_50[0xD0];
     grlib::CGLibRenderTarget* m_responsiveAAMask;  // 0x120, getResponsiveAAMask
-    unsigned char pad_128[0x10];
+    unsigned char pad_128[0x8];
+    // 0x130: changeColorBuff swaps m_hdrBuff[0] between this and m_hdrBuff[1] (the name is not the original's)
+    DrPixlRenderTarget* m_colorBuff;
     DrPixlRenderTarget* m_hdrBuff[2];  // 0x138, changeHDRBuff
     grlib::CGLibRenderTarget* m_backFaceDepth;  // 0x148, getBackFaceDepthTexture
     // SW2 has 0x10 fewer bytes here and 0x20 more after m_toneMapVal (displayUpdate reads m_deferred at 0x160,
@@ -127,6 +129,8 @@ public:
     grlib::CGLibRenderTarget* getResponsiveAAMask();
     void displayUpdate();
     void thicknessFirstEnd();
+    void endGlobalIBLIndexRenderTarget();
+    void changeColorBuff();
     void refractionGBuffInvalidate();
     void lastDeferredRender();
     void renderEnd(int);

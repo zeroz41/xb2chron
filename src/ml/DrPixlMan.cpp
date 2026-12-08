@@ -190,14 +190,14 @@ void DrPixlDeferred::lgtCalcRender() {
     grlib::CGLibState::setRegisterRenderTarget(*pixlMan->m_objTbl->m_obj[5][0], (grlib::GrlMrtType)0);
     grlib::CGLibState::setRegisterRenderTarget(*pixlMan->m_objTbl->m_obj[6][0], (grlib::GrlMrtType)1);
     grlib::CGLibState::setRegisterRenderTarget(**(pixlMan->m_objTbl->m_obj[9] + DrMan::s_nDblIdx), (grlib::GrlMrtType)2);
-    grlib::CGLibState::setRegisterDepthTarget(*pixlMan->m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    grlib::CGLibState::setRegisterDepthTarget(*pixlMan->getDepthObj()->m_pDepthBuffer);
     grlib::CGLibState::endRegisterRenderTarget();
     DrAPGxType::setupCullingOff();
     DrAPGxType::setupBlend(7);
     pixlMan = m_pixlMan;
     grlib::CGLibState::beginRegisterRenderTarget();
     grlib::CGLibState::setRegisterRenderTarget(*pixlMan->m_objTbl->m_obj[5][0], (grlib::GrlMrtType)0);
-    grlib::CGLibState::setRegisterDepthTarget(*pixlMan->m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    grlib::CGLibState::setRegisterDepthTarget(*pixlMan->getDepthObj()->m_pDepthBuffer);
     grlib::CGLibState::endRegisterRenderTarget();
 }
 
@@ -369,7 +369,9 @@ void DrPixlMan::setMainRenderTarget() {
 
 void DrPixlMan::resetRenderTarget() { m_renderTarget = 0; }
 
-grlib::CGLibDepthTarget* DrPixlMan::getDepthObj() { return m_objTbl->m_depth[DrMan::s_nDblIdx]; }
+grlib::CGLibDepthTarget* DrPixlMan::getDepthObj() {
+    return DrMan::get()->m_dblDepth ? m_objTbl->m_depth[DrMan::s_nDblIdx] : m_objTbl->m_depth[0];
+}
 
 grlib::CGLibTextureBuffer* DrPixlMan::getDammyWhiteTexObj() { return m_dammyWhiteObj->m_pTexture; }
 
@@ -411,7 +413,7 @@ void DrPixlMan::selectZprepassRenderTarget() {
     m_renderTarget = 1;
     m_renderTargetSub = 0;
     grlib::CGLibState::beginRegisterRenderTarget();
-    grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
     grlib::CGLibState::endRegisterRenderTarget();
 }
 
@@ -419,7 +421,7 @@ void DrPixlMan::thicknessFirstBegin() {
     m_renderTarget = 13;
     grlib::CGLibState::beginRegisterRenderTarget();
     grlib::CGLibState::setRegisterRenderTarget(*m_objTbl->m_backFaceDepth, (grlib::GrlMrtType)0);
-    grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
     grlib::CGLibState::endRegisterRenderTarget();
 }
 
@@ -439,7 +441,7 @@ bool DrPixlMan::selectGBuffRenderTarget(unsigned int target) {
             mrt++;
         }
     }
-    grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
     grlib::CGLibState::endRegisterRenderTarget();
     return true;
 }
@@ -464,7 +466,7 @@ void DrPixlMan::selectSubtractLightRenderTarget() {
         m_renderTarget = 16;
         grlib::CGLibState::beginRegisterRenderTarget();
         grlib::CGLibState::setRegisterRenderTarget(*m_objTbl->m_gBuff[2][0], (grlib::GrlMrtType)0);
-        grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+        grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
         grlib::CGLibState::endRegisterRenderTarget();
         grlib::CGLibColorCtl::setBlendControl((GrlBlendFunc)2, (GrlBlendFunc)2, (GrlBlendCombine)4, (GrlLogicType)3);
     }
@@ -478,7 +480,7 @@ void DrPixlMan::skyRenderTarget() {
         grlib::CGLibState::beginRegisterRenderTarget();
         grlib::CGLibState::setRegisterRenderTarget(*m_objTbl->m_obj[5][0], (grlib::GrlMrtType)0);
         grlib::CGLibState::setRegisterRenderTarget(*m_objTbl->m_gBuff[3][0], (grlib::GrlMrtType)1);
-        grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+        grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
         grlib::CGLibState::endRegisterRenderTarget();
         grlib::CGLibColorCtl::setColorChannelMask((grlib::GrlMrtType)1, 1, 1, 0, 1);
         setMainViewPort();
@@ -561,7 +563,7 @@ bool DrPixlMan::renderRefractionBegin() {
     m_drMan->m_apCache->begin();
     m_renderTarget = 5;
     grlib::CGLibState::beginRegisterRenderTarget();
-    grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
     grlib::CGLibState::endRegisterRenderTarget();
     m_drMan->m_tileParm->begin((DrPixlTileParm::TileType)2);
     DrPixlPostMan* postMan = m_objTbl->m_postMan;
@@ -625,6 +627,8 @@ grlib::CGLibRenderTarget* DrPixlMan::getBackFaceDepthTexture() { return m_objTbl
 
 void DrPixlMan::thicknessFirstEnd() { m_objTbl->m_backFaceDepth->setColorInvalidate(); }
 
+void DrPixlMan::endGlobalIBLIndexRenderTarget() { m_objTbl->m_backFaceDepth->setColorInvalidate(); }
+
 void DrPixlMan::lastDeferredRender() { m_objTbl->m_deferred->lastDeferredRender(); }
 
 void DrPixlMan::occRenderEnd() { DrAPGxType::endOccQuery(); }
@@ -644,7 +648,7 @@ void DrPixlMan::depCheckBegin(bool useDepth) {
     m_renderTarget = 0;
     if (useDepth) {
         grlib::CGLibState::beginRegisterRenderTarget();
-        grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+        grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
         grlib::CGLibState::endRegisterRenderTarget();
     } else {
         m_objTbl->m_depthCheck->setRenderTarget();
@@ -658,7 +662,7 @@ void DrPixlMan::occRenderBegin(bool useDepth) {
     m_renderTarget = 0;
     if (useDepth) {
         grlib::CGLibState::beginRegisterRenderTarget();
-        grlib::CGLibState::setRegisterDepthTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+        grlib::CGLibState::setRegisterDepthTarget(*getDepthObj()->m_pDepthBuffer);
         grlib::CGLibState::endRegisterRenderTarget();
     } else {
         m_objTbl->m_depthCheck->setRenderTarget();
@@ -866,7 +870,7 @@ void DrPixlMan::gammaRender(bool depth) {
 
 void DrPixlMan::offScreenAlphaRender() {
     DrAPGxType::setupScreenQuads(false);
-    m_objTbl->m_capture->setRenderTarget(*m_objTbl->m_depth[DrMan::s_nDblIdx]->m_pDepthBuffer);
+    m_objTbl->m_capture->setRenderTarget(*getDepthObj()->m_pDepthBuffer);
     DrAPGxType::setupStencilTest(0, 0, 7, 0, 0, 0, 7, 0, 0, 0);
     DrShdDataList* list = m_drMan->m_shdMan->m_dataList;
     DrShdDataObj* obj = list->getPostShdObj(19);
@@ -961,6 +965,11 @@ void DrPixlMan::lastCapRender() {
 }
 
 void DrPixlMan::setMainSRGBRenderTarget() { grlib::CGLibState::setMainFrameBuffer(); }
+
+void DrPixlMan::changeColorBuff() {
+    m_objTbl->m_hdrBuff[0]->setColorInvalidate();
+    m_objTbl->m_hdrBuff[0] = m_objTbl->m_hdrBuff[0] == m_objTbl->m_colorBuff ? m_objTbl->m_hdrBuff[1] : m_objTbl->m_colorBuff;
+}
 
 void DrPixlMan::changeHDRBuff(DrPixlRenderTarget* target) {
     if (m_objTbl->m_hdrBuff[0] == m_objTbl->m_hdrBuff[1]) {
@@ -1194,9 +1203,9 @@ void DrPixlOccQuery::occRenderPosAABB(DrResQueryAcc* acc, const mm::Mat44* mtx, 
 
 inline DrPixlPostMan::VolumeWork::VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
     : m_drMan(drMan), m_pixlMan(pixlMan), m_postMan(postMan), m_flag(false) {
-    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) RenderVolume(m_drMan);
+    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
     m_volume[0]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
-    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) RenderVolume(m_drMan);
+    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
     m_volume[1]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
 }
 
@@ -1781,6 +1790,8 @@ DrPixlPostObjBloom::DrPixlPostObjBloom(DrMan* drMan, DrPixlMan* pixlMan, DrPixlP
     m_flags |= 1;
     m_bloomType = 0;
 }
+
+DrPixlPostObjBloom::~DrPixlPostObjBloom() { releaseBloomTexture(); }
 
 void DrPixlPostObjBloom::releaseBloomTexture() {
     if (m_bloomBuff) {
@@ -2410,6 +2421,24 @@ bool DrPixlMdlSampler::update() {
     }
     return false;
 }
+
+DrPixlPostObjHistgram::~DrPixlPostObjHistgram() {
+    if (m_query != nullptr) {
+        delete m_query;
+        m_query = nullptr;
+    }
+}
+
+DrPixlPostObjFxAA::~DrPixlPostObjFxAA() {
+    if (m_target != nullptr) {
+        delete m_target;
+        m_target = nullptr;
+    }
+}
+
+DrPixlRenderVolume::DrPixlRenderVolume(DrMan* drMan) { m_drMan = drMan; }
+
+DrPixlRenderVolume::~DrPixlRenderVolume() { releaseWork(); }
 
 DrPixlPostParm::DrPixlPostParm() { reset(); }
 
@@ -3041,6 +3070,13 @@ int DrPixlShadowObjSpt::clipTypeChk(mm::Vec3 const& pos, float radius) {
         return 0;
     }
     return m_clip.clipTypeTest(pos, radius);
+}
+
+DrPixlSkyDome::~DrPixlSkyDome() {
+    if (m_query != nullptr) {
+        delete m_query;
+        m_query = nullptr;
+    }
 }
 
 bool DrPixlShadowObjSpt::setSptCalcPos(mm::Vec3 const& pos, float radius) {

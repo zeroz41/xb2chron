@@ -15,7 +15,8 @@ public:
     static float BLOOMTEX_SCALE;
 
     DrPixlPostObjBloom(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan);
-    ~DrPixlPostObjBloom() { releaseBloomTexture(); }
+    // Switch 2: out of line (DrPixlPostMan's destructor calls 0x7100856B80)
+    ~DrPixlPostObjBloom();
     void resetColorBuff(bool all);
     void releaseBloomTexture();
     void releaseColorBuff(bool all);

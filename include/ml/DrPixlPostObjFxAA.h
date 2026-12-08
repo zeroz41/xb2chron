@@ -16,12 +16,8 @@ public:
         m_width = m_drMan->m_curViewInfo->m_width;
         m_height = m_drMan->m_curViewInfo->m_height;
     }
-    ~DrPixlPostObjFxAA() {
-        if (m_target != nullptr) {
-            delete m_target;
-            m_target = nullptr;
-        }
-    }
+    // Switch 2: out of line (DrPixlPostMan's destructor calls 0x710085ABE0)
+    ~DrPixlPostObjFxAA();
     void calcScale();
 
     DrPixlRenderTarget* m_target;  // 0x18, made by the constructor

@@ -355,7 +355,11 @@ public:
     // SW2: m_allMiddelTexStmChk is at 0x1F3C (0x2D more bytes than SW1 from here)
     unsigned char pad_1DAB[0x5];
     FILE_PRIO m_seamReadPrio;  // SW2 0x1F14: not checked against an SW2 reader yet
-    unsigned char pad_1DB4[0x24];
+    unsigned char pad_1DB4[0x8];
+    // 0x1F20 (SW2): DrPixlMan::getDepthObj picks the depth target by s_nDblIdx while set, else the first (the name
+    // is not the original's)
+    bool m_dblDepth;
+    unsigned char pad_1F21[0x1B];
     bool m_allMiddelTexStmChk[2];       // 0x1DB8, by s_nDblStockIdx
     bool m_seamMapStmOk[2];             // 0x1DBA, setSeamMapStmOk writes [s_nDblIdx]
     // 0x1DBC: setSeamMapOn (DrMdoCtlSeam::calcBegin's call) sets [s_nDblIdx], isSeamMapOn reads [s_nDblStockIdx]

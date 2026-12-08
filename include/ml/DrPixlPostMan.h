@@ -3,6 +3,7 @@
 
 #include "grlib/CGLibRenderTarget.h"
 #include "ml/DrPixlRenderTarget.h"
+#include "ml/DrPixlRenderVolume.h"
 
 namespace grlib { class CGLibTextureBuffer; }
 namespace ml { class DrPixlPostObjCubeMapIBL; }
@@ -21,15 +22,6 @@ namespace ml {
 // wkPixlManRes::m_postMan. Only what DrMdoSetup reads is known; the field names are not the original's.
 class DrPixlPostMan {
 public:
-    // m_volumeWork's render volume: a CGLibRenderVolume that keeps its DrMan (inline constructor and destructor; no
-    // symbol, the name is not the original's)
-    class RenderVolume : public grlib::CGLibRenderVolume {
-    public:
-        RenderVolume(DrMan* drMan) { m_drMan = drMan; }
-        ~RenderVolume() { releaseWork(); }
-
-        DrMan* m_drMan;  // 0x90
-    };
     // m_volumeWork (0x30 bytes, inline constructor and destructor; no symbol, the names are not the original's): the
     // managers and two 16x16x16 render volumes
     class VolumeWork {
@@ -49,7 +41,7 @@ public:
         DrPixlPostMan* m_postMan;  // 0x10
         bool m_flag;  // 0x18, the constructor clears it
         unsigned char pad_19[0x7];
-        RenderVolume* m_volume[2];  // 0x20
+        DrPixlRenderVolume* m_volume[2];  // 0x20
     };
 
     DrPixlPostMan(DrMan* drMan, DrPixlMan* pixlMan, int);

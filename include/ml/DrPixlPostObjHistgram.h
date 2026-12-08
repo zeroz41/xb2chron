@@ -16,12 +16,8 @@ public:
         m_query = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
         resetMaxLuminance(32.0f);
     }
-    ~DrPixlPostObjHistgram() {
-        if (m_query != nullptr) {
-            delete m_query;
-            m_query = nullptr;
-        }
-    }
+    // Switch 2: out of line (DrPixlPostMan's destructor calls 0x710085DF60)
+    ~DrPixlPostObjHistgram();
     void update();
     void render();
     void resetMaxLuminance(float);
