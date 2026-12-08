@@ -72,7 +72,8 @@ public:
     int m_ctrl;  // a control slot update and seqCtrlWait wait for, -1 for none (the name is not the original's)
     unsigned int m_animHandle;  // the object seqAnimWait waits for (the name is not the original's)
     mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_number;  // the reference adapters' number (the name is not the original's)
-    unsigned char pad_2C8[4];
+    // Switch 2's constructor zeroes it (strb wzr at 0x2C0); no code of this unit reads it (the name is not the original's)
+    bool m_reserved2C0;
     // the result seqResultOpenFailed and seqResultFadeoutFailed show: 1 failed, 2 time up (OpenParam::m_value of an open of type
     // 3; the name is not the original's)
     unsigned int m_result;

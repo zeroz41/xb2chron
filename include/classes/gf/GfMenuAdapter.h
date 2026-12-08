@@ -23,7 +23,7 @@ public:
                               // 8 color, 9 pattern
         int m_min;            // a number plugin's setMin (7: the time plugin's second argument)
         int m_max;            // a number plugin's setMax
-        unsigned char pad_C[4];
+        // Switch 2: 12 bytes (GfMenuPosAdapter::createFixedPoint keeps one at sp + 4); Switch 1 padded it to 16
     };
     // it takes a reference to the plugin and adds itself to GfMenuAdapterManager (with the first flag)
     GfMenuAdapter(ui::UIObjectPlugin* plugin, bool managerFlag, bool changed);

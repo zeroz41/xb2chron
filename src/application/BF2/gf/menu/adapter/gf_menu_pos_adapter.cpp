@@ -13,6 +13,11 @@
 
 namespace gf {
 
+GfMenuPosAdapter::GfMenuPosAdapter(ui::UIObjectPlugin* plugin)
+    : GfMenuAdapter(plugin, false, true), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_bone(), m_world(false),
+      m_fixedPoint(false), m_diffOffset(false), m_cameraCheck(false),
+      m_screenOffset(0, 0), m_converter(nullptr) {}
+
 GfMenuPosAdapter::~GfMenuPosAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

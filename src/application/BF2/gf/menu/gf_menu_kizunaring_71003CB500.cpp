@@ -21,6 +21,12 @@
 
 namespace gf {
 
+GfMenuKizunaring::GfMenuKizunaring(const GfSetupParam& param) {
+    initialize(param);
+}
+
+GfMenuKizunaring::~GfMenuKizunaring() {}
+
 void GfMenuKizunaring::build(const GfSetupParam& param) {
 #line 41
     new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuKizunaring(param);

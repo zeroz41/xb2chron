@@ -15,7 +15,8 @@
 namespace gf {
 
 GfMenuObjBtlchTelop::GfMenuObjBtlchTelop(unsigned int handle)
-    : GfMenuObject(handle), m_seq(this), m_ctrl(-1), m_number(), m_result(0) {
+    : GfMenuObject(handle), m_seq(this), m_ctrl(-1), m_animHandle(0), m_number(), m_reserved2C0(false),
+      m_result(0) {
     m_number = GfMenuReferenceNumber::create();
 }
 
@@ -70,7 +71,7 @@ bool GfMenuObjBtlchTelop::open(GfMenuCallContext* context, const OpenParam& para
                 event.m_param1 = param.m_value;
             }
             GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
-            GfMenuObject::startCallContext(context, 0x88, acc.m_handle);
+            GfMenuObject::startCallContext(context, 0x9E, acc.m_handle);
             result = true;
         } else if (context != nullptr) {
             context->abort();

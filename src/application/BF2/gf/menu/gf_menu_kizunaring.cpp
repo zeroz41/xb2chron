@@ -340,18 +340,4 @@ bool GfMenuItemUtil::convShopIcon(unsigned int icon, ItemType::Type& type, unsig
     return false;
 }
 
-GfMenuKizunaring::GfMenuKizunaring(const GfSetupParam& param) {
-    initialize(param);
-}
-
-void GfMenuKizunaring::initialize(const GfSetupParam& param) {
-    m_initialized = true;
-}
-
-GfMenuKizunaring::~GfMenuKizunaring() {}
-
-void GfMenuKizunaring::finalize() {
-    m_initialized = false;
-}
-
 }  // namespace gf

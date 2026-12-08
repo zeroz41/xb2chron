@@ -6,10 +6,13 @@
 
 namespace gf {
 
+GfMenuMapInfo::MiniIconList::MiniIconList() : mm::mtl::Vector<MiniIcon>(gf::getAllocator(ALLOCATOR(0))) {}
+
 GfMenuMapInfo::GfMenuMapInfo(const GfSetupParam& param)
-    : m_initialized(false), m_curMapIndex(-1), m_curAreaIndex(-1), m_segOffsX(0), m_segOffsY(0), m_segImageOffsX(0),
-      m_segImageOffsY(0), pad_2e8(false), pad_2f0(nullptr), pad_2f8(0), pad_300(nullptr), pad_308(0),
-      pad_310(nullptr) {
+    : m_initialized(false), m_mapResources(getAllocator(ALLOCATOR(0))), m_segInfos(getAllocator(ALLOCATOR(0))),
+      m_curMapIndex(-1), m_curAreaIndex(-1), m_reserved58(0), m_segOffsX(0), m_segOffsY(0), m_segImageOffsX(0),
+      m_segImageOffsY(0), m_reserved6c(0), m_mapRatioX(0), m_mapRatioY(0), m_mapX(0), m_mapY(0), m_mapWidth(0),
+      m_mapHeight(0), pad_2e8(false), pad_2f0(nullptr), pad_2f8(0), pad_300(nullptr), pad_308(0), pad_310(nullptr) {
     initialize(param);
 }
 
@@ -27,9 +30,7 @@ void GfMenuMapInfo::destroy() {
 }
 
 void GfMenuMapInfo::initialize(const GfSetupParam& param) {
-    m_segInfos.setAllocator(getAllocator(ALLOCATOR(0)));
     for (int i = 0; i < 15; i++) {
-        m_miniIcons[i].setAllocator(getAllocator(ALLOCATOR(0)));
         m_miniIcons[i].reserve(64);
     }
     m_initialized = true;
@@ -250,8 +251,7 @@ bool GfMenuMapInfo::getCurMapAreaInfo(MapAreaInfo& out) {
     if (info == nullptr) {
         return false;
     }
-    getMapArea(info->m_curMapIndex, info->m_curAreaIndex, out);
-    return true;
+    return getMapArea(info->m_curMapIndex, info->m_curAreaIndex, out);
 }
 
 bool GfMenuMapInfo::getCurMapRegionInfo(RegionInfo& region) {

@@ -124,7 +124,8 @@ int CharacterParameter::GetClass() const {
     int cls = pad_5ea;
     if (cls < 0) {
         if (!BattleGlobal::sys()->m_challengeAnySuccess) {
-            gf::DataParamAcc acc(IsBlade(true) ? m_driverHandle : m_handle);
+            gf::GF_OBJ_HANDLE* handle = IsBlade(true) ? m_driverHandle : m_handle;
+            gf::DataParamAcc acc(handle);
             cls = acc.getClass(false);
         } else if (IsPlayerParameter()) {
             return gf::GfGameUtil::getGroupClass(m_enArrangeID);
@@ -475,8 +476,13 @@ unsigned int CharacterParameter::GetGender() const {
 }
 
 int CharacterParameter::GetAttribute() const {
+    // Switch 2: a blade's attribute stays the plain one; anyone else's goes through fn_71002A4FA0's remap
+    if (IsBlade(false)) {
+        gf::DataParamAcc acc(m_handle);
+        return acc.getAttribute(-1, false);
+    }
     gf::DataParamAcc acc(m_handle);
-    return acc.getAttribute(-1, false);
+    return acc.fn_71002A4FA0(-1);
 }
 
 

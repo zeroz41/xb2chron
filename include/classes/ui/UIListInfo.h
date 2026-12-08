@@ -63,15 +63,16 @@ void UIListInfo<T0>::setup(mm::mtl::IAllocator* allocator, const ui::UIListInfoB
     if (!isValid()) {
         return;
     }
+    // Switch 2 empties the list in place and keeps its allocator (the allocator argument goes unused): the
+    // original stores begin over end and reserves through the list's own allocator
     if (m_list.size() != 0) {
-        m_list.destroy();
+        m_list.clear();
     }
     unsigned int count = getPageColumnSize() * getPageRowSize();
     if (count < 8) {
         count = 8;
     }
-    m_list.setAllocator(allocator);
-    m_list.reserve(count, 8);  // setup's allocation asks for 8
+    m_list.reserve(count);
 }
 
 template <typename T0>

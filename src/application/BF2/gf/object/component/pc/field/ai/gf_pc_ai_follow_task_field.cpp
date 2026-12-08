@@ -35,9 +35,11 @@ void TaskFieldFollowTarget::update(BlackBoardField& bb) {
     navi::NvmshAcObj* nvmshAcObj = bb.m_nvmshAcObj;
     nvmshAcObj->setBeginPos(property->m_pos);
     nvmshAcObj->setEndPos(bb.m_targetPos);
-    mm::Vec3 toTarget(bb.m_targetPos.x - property->m_pos.x, 0.0f, bb.m_targetPos.z - property->m_pos.z);
+    mm::Vec3 toTarget = bb.m_targetPos - property->m_pos;
+    toTarget.y = 0.0f;
     bb.m_targetDist = toTarget.length();
-    mm::Vec3 toFollow(bb.m_followPos.x - property->m_pos.x, 0.0f, bb.m_followPos.z - property->m_pos.z);
+    mm::Vec3 toFollow = bb.m_followPos - property->m_pos;
+    toFollow.y = 0.0f;
     bb.m_followDist = toFollow.length();
 }
 
@@ -83,11 +85,12 @@ bool isFollowMainPc(const BlackBoardField& bb) {
         return true;
     }
     if (bb.m_targetDist > param->stopDist) {
+        unsigned int kind = property->m_setupKind;
         GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
-        if (formation->m_players[property->m_setupKind].m_standalone) {
+        if (formation->m_players[kind].m_standalone) {
             return property->m_velocity.dot(property->m_velocity) > 0.0f || property->m_moveSpeed > 0.0f;
         }
-        unsigned int followIndex = formation->m_players[property->m_setupKind].m_followIndex;
+        unsigned int followIndex = formation->m_players[kind].m_followIndex;
         if (followIndex != 0xFFFFFFFF) {
             GfObjProperty* followed = GfObjUtil::getProperty(formation->m_players[followIndex].m_handle);
             if (followed->m_target != nullptr) {
@@ -98,7 +101,7 @@ bool isFollowMainPc(const BlackBoardField& bb) {
     return false;
 }
 
-inline bool TaskFieldFollowMainPc::testCondition(const BlackBoardField& bb) {
+bool TaskFieldFollowMainPc::testCondition(const BlackBoardField& bb) {
     bool follow = isFollowMainPc(bb);
     if (follow) {
         m_adjustTimer = 0.0f;
@@ -134,9 +137,9 @@ inline void TaskFieldFollowMainPc::update(BlackBoardField& bb) {
 // the AI's stopDist from its target while it is moving, or while it (standalone) or the player it follows is
 bool isFollowBuddyPc(const BlackBoardField& bb) {
     GfComPropertyPc* property = bb.m_property;
+    unsigned int kind = property->m_setupKind;
     GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
-    GfObjProperty* followed =
-        GfObjUtil::getProperty(formation->m_players[formation->m_players[property->m_setupKind].m_followIndex].m_handle);
+    GfObjProperty* followed = GfObjUtil::getProperty(formation->m_players[formation->m_players[kind].m_followIndex].m_handle);
     if (followed->m_target->m_state == 3) {
         return false;
     }

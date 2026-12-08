@@ -215,11 +215,21 @@ inline int GfMenuObjHanaCustom::searchIdList(GfMenuIDList* list, unsigned int id
 
 void GfMenuObjHanaCustom::updatePartsList(ui::UIObjectAcc& acc, GfMenuIDList* list, ui::UISelectObjList* select,
                                           mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists) {
-    // the BDAT 0x17D column of each Hana form (1005-1007) (lbl_7100B627B0; the name is not the original's)
-    static const char* const s_columns[] = {"JS_SET", "JK_SET", "JD_SET"};
     int hana = GfMenuReference::getReferenceBladeID(0);
     list->clear();
-    if (hana < 1005 || hana > 1007) {
+    // the BDAT 0x17D column of each Hana form (Switch 2 picks it by a switch: a table of string offsets)
+    const char* column;
+    switch (hana) {
+    case 1005:
+        column = "JS_SET";
+        break;
+    case 1006:
+        column = "JK_SET";
+        break;
+    case 1007:
+        column = "JD_SET";
+        break;
+    default:
         return;
     }
     partsLists[0]->clear();
@@ -232,7 +242,6 @@ void GfMenuObjHanaCustom::updatePartsList(ui::UIObjectAcc& acc, GfMenuIDList* li
     unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_HanaMode);
     int top = Bdat::getIdTop(fp);
     int count = Bdat::getIdCount(fp);
-    const char* column = s_columns[hana - 1005];
     for (int i = 0; i != count; i++) {
         MenuID id = {};
         id.m_id = static_cast<unsigned short>(Bdat::getVal(fp, column, i + top));
@@ -280,50 +289,66 @@ void GfMenuObjHanaCustom::refreshPartsList(ui::UIObjectAcc& acc, mm::mtl::FixedA
         if (base == 0) {
             continue;
         }
-        unsigned int size = 0;
-        for (unsigned long j = 0; j < 7; j++) {
-            if (partsLists[j]->getContents(0).m_id == base) {
-                size = partsLists[j]->getSize();
-                break;
-            }
-        }
+        unsigned int size = chkSameSlot(partsLists, base);
         name.format("IMG_parts_base@%02d", i + 1);
         ui::UIObjectAcc img(acc.searchChild(name.m_str));
         mm::mtl::FixStr<32> anim;
-        const EquipHana* equip = GfDataHana::getEquipParts(GfMenuReference::getReferenceBladeID(0));
-        int equipped = 0;
-        switch (base) {
-        case 1:
-        case 2:
-        case 15:
-            equipped = 1;
-            break;
-        case 3:
-            equipped = (equip->m_nArtsParts[0].m_item != 0) + (equip->m_nArtsParts[1].m_item != 0) +
-                       (equip->m_nArtsParts[2].m_item != 0);
-            break;
-        case 6: {
-            const unsigned short* condenser = equip->m_condenserParts;
-            equipped = (condenser[0] != 0) + (condenser[1] != 0) + (condenser[2] != 0);
-            break;
-        }
-        case 9:
-            equipped = (equip->m_artsParts[0].m_item != 0) + (equip->m_artsParts[1].m_item != 0) +
-                       (equip->m_artsParts[2].m_item != 0);
-            break;
-        case 12: {
-            const unsigned short* condenser = equip->m_extendCondenserParts;
-            equipped = (condenser[0] != 0) + (condenser[1] != 0) + (condenser[2] != 0);
-            break;
-        }
-        }
-        if (equipped != 0) {
+        if (getEquipSlot(partsLists, base) != 0) {
             anim.format("icon_%d_set", size);
         } else {
             anim.format("icon_%d", size);
         }
         img.startAnimation(anim.m_str, false);
     }
+}
+
+int GfMenuObjHanaCustom::chkSameSlot(mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists, unsigned int base) {
+    for (unsigned long j = 0; j < 7; j++) {
+        if (partsLists[j]->getContents(0).m_id == base) {
+            return partsLists[j]->getSize();
+        }
+    }
+    return 0;
+}
+
+int GfMenuObjHanaCustom::getEquipSlot(mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists, unsigned int base) {
+    const EquipHana* equip = GfDataHana::getEquipParts(GfMenuReference::getReferenceBladeID(0));
+    int equipped = 0;
+    switch (base) {
+    case 1:
+    case 2:
+    case 15:
+        return 1;
+    case 3:
+        for (int i = 0; i < 3; i++) {
+            if (equip->m_nArtsParts[i].m_item != 0) {
+                equipped++;
+            }
+        }
+        break;
+    case 6:
+        for (int i = 0; i < 3; i++) {
+            if (equip->m_condenserParts[i] != 0) {
+                equipped++;
+            }
+        }
+        break;
+    case 9:
+        for (int i = 0; i < 3; i++) {
+            if (equip->m_artsParts[i].m_item != 0) {
+                equipped++;
+            }
+        }
+        break;
+    case 12:
+        for (int i = 0; i < 3; i++) {
+            if (equip->m_extendCondenserParts[i] != 0) {
+                equipped++;
+            }
+        }
+        break;
+    }
+    return equipped;
 }
 
 void GfMenuObjHanaCustom::getEquipItem(unsigned int hana, unsigned int slot, MenuItemInfo& item) {

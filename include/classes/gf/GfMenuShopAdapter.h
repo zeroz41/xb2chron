@@ -21,9 +21,7 @@ public:
         bool (GfMenuShopAdapter::*func)(unsigned int shopId);
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuShopAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_shopId(0), pad_5C() {}
+    GfMenuShopAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuShopAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuShopAdapter* create(unsigned int handle, unsigned int type, unsigned int shopId, bool changed);

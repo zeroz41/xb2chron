@@ -32,15 +32,18 @@ public:
     void startCursorAnimation(const char* anim);  // on the cursor and arrow of m_dispType
 
     unsigned int m_cursor;  // LAY_main, which initialize gives its listener
+    // Switch 2 keeps it before m_target (the constructor's stur xzr at 0x24, MainListener's ldr [x, #0x28])
+    unsigned int m_cameraType;  // GfMenuManager::getCurCameraType's when update last sent it (event 0x102)
     // the object it shows the cursor at: GfMenuManager::getTargetObjHandle's when update last saw it change
     GF_OBJ_HANDLE* m_target;
-    unsigned int m_cameraType;  // GfMenuManager::getCurCameraType's when update last sent it (event 0x102)
     GfMenuPosAdapter* m_posAdapter;  // keeps LAY_en_cursor at m_target
     GfMenuSequence<GfMenuObjTargetCursor, 8> m_seq;      // open, close and move steps
     GfMenuSequence<GfMenuObjTargetCursor, 8> m_lockSeq;  // the lock step event 0x102 queues
+    // Switch 2 keeps the two flags together (the constructor's strh wzr at 0x550) and zeroes m_dispType (str xzr at
+    // 0x554; startCursorAnimation reads it at 0x558)
     bool m_stepStarted;
-    int pad_564;  // the constructor zeroes it; no code here reads it
     bool m_mini;  // the cursor is out of the screen (its mini animations)
+    int m_reserved554;  // the constructor zeroes it; no code here reads it (the name is not the original's)
     unsigned int m_dispType;  // 0 field, 1 battle (isInBattle of the target)
 };
 }  // namespace gf

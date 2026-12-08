@@ -117,7 +117,11 @@ public:
     bool m_reqDestroy;
     // set by returnTitle to have TitleStatePlayGame change to TitleStateToTitle (8) (the name is not the original's)
     bool m_reqReturnTitle;
-    unsigned char pad_96[0x2];
+    // Switch 2: TitleStateSelectOption's fn_71001504C0 sets it when the option menu left m_byte39 of the option
+    // buffer unchanged; TitleStateMainScreen::update then plays the title BGM without the title event and clears it
+    // (the name is not the original's)
+    bool m_skipTitleEvent;
+    unsigned char pad_8F;
     gf::SoundHandle m_titleBgm;  // the title BGM; stopTitleBGM stops and clears it (the name is not the original's)
     bool m_isTitleBgm;  // stopTitleBGM clears it (the name is not the original's)
     unsigned char pad_A1[0x3];
@@ -154,7 +158,9 @@ public:
     // (the name is not the original's)
     bool m_reqChangeGameType;
     bool m_flag21B;  // GfGameManager::isCompleteBothGame answers it (the name is not the original's)
-    unsigned char pad_21C[0x4];
+    // Switch 2: the constructor sets -1; fn_7100149A50 stores and fn_7100149A30 returns it (-1 without a title) for
+    // GfMenuObjTitle::ListListener::reciveEvent (the name is not the original's)
+    int m_titleListValue;
 };
 }  // namespace tl
 

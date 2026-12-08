@@ -16,7 +16,7 @@
 namespace gf {
 
 GfMenuObjMercenaryRoot::GfMenuObjMercenaryRoot(unsigned int handle)
-    : GfMenuObject(handle), m_bgImage(-1), m_seq(this), m_bgm(0) {}
+    : GfMenuObject(handle), m_bgImage(-1), m_seq(this), m_bgm(SoundHandle::kNone) {}
 
 GfMenuObjMercenaryRoot::~GfMenuObjMercenaryRoot() {}
 
@@ -25,8 +25,19 @@ void GfMenuObjMercenaryRoot::openBg(int image) {
     if (acc.m_object != nullptr) {
         ui::EventData event;
         event.m_param0 = image;
-        event.m_param1 = 0;
         event.m_type = 0x21;
+        GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+    }
+}
+
+// Switch 2 only: GfMenuObjMercenaryTop's zone listener closes the background (event 2 with 1, which the main
+// listener's case 2 answers by stopping the music and ending the layout)
+void GfMenuObjMercenaryRoot::closeBg() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x4D));
+    if (acc.m_object != nullptr) {
+        ui::EventData event;
+        event.m_type = 2;
+        event.m_param0 = 1;
         GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
     }
 }
@@ -77,7 +88,7 @@ void GfMenuObjMercenaryRoot::MainListener::reciveEvent(const ui::EventData& even
             GfMenuSoundManager::fadeOutFieldBgm(0.5f);
             m_owner->m_bgm = GfMenuObjUtil::playBGM(22, false, fw::SoundCategory(17));
         } else {
-            m_owner->m_bgm = 0;
+            m_owner->m_bgm = SoundHandle::kNone;
         }
         break;
     }
@@ -85,9 +96,14 @@ void GfMenuObjMercenaryRoot::MainListener::reciveEvent(const ui::EventData& even
         if (GfSound::get() != nullptr) {
             GfMenuSoundManager::fadeFieldBgm(1.0f, 0.5f);
             GfMenuObjUtil::stopBGM(m_owner->m_bgm, 1.0f);
-            m_owner->m_bgm = 0;
+            m_owner->m_bgm = SoundHandle::kNone;
         }
         acc.setTerm();
+        // Switch 2: closing the menu also gives the close key back, and closeBg's close (1) returns the sub layer
+        GfMenuObjMainMenu2::setCloseKeyEnable(false);
+        if (event.m_param0 == 1) {
+            GfMenuObject::returnFSSubLayer(m_owner);
+        }
         break;
     case 3:
         if (event.m_param0 == 1) {

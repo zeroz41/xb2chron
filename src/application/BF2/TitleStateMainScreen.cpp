@@ -341,7 +341,30 @@ void TitleStateSelectEvent::update(TitleMain* title, const fw::UpdateInfo& info)
     requestState(7);
 }
 
-void TitleStateSelectOption::enter(TitleMain* title, ai::State* prev) {}
+void TitleStateSelectOption::enter(TitleMain* title, ai::State* prev) {
+    m_optionByte39 = title->getOptionBuffer().m_soundUi.m_byte39;
+}
+
+bool TitleStateSelectOption::fn_71001504C0(TitleMain* title) {
+    while (!title->m_menu.isCloseTitle()) {
+        TitleMain::sleep(1);
+    }
+    title->m_reqReturnTitle = false;
+    if (m_optionByte39 == title->getOptionBuffer().m_soundUi.m_byte39) {
+        title->m_skipTitleEvent = true;
+    } else {
+        gf::SCOM_FADE::create(0, 15, mm::Col4::black);
+        gf::SCOM_FADE::create(1, 15, mm::Col4::black);
+        gf::SCOM_FADE::create(2, 15, mm::Col4::black);
+        TitleMain::sleep(15);
+        gf::GfGameEvent::stop();
+        while (gf::GfGameEvent::isPlaying()) {
+            TitleMain::sleep(1);
+        }
+    }
+    requestState(2);
+    return true;
+}
 
 void TitleStateSelectOption::update(TitleMain* title, const fw::UpdateInfo& info) {
     title->m_menu.openOption();
@@ -357,11 +380,7 @@ void TitleStateSelectOption::update(TitleMain* title, const fw::UpdateInfo& info
         TitleMain::sleep(1);
     }
     title->m_menu.exitOption();
-    while (!title->m_menu.isCloseTitle()) {
-        TitleMain::sleep(1);
-    }
-    title->m_reqReturnTitle = false;
-    requestState(2);
+    fn_71001504C0(title);
 }
 
 void TitleStatePlayEvent::update(TitleMain* title, const fw::UpdateInfo& info) {

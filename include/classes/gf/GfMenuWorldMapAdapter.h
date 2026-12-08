@@ -23,9 +23,7 @@ public:
         bool (GfMenuWorldMapAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuWorldMapAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_mapId(0), pad_5C() {}
+    GfMenuWorldMapAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuWorldMapAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuWorldMapAdapter* create(unsigned int handle, unsigned int type, unsigned short mapId, bool changed);

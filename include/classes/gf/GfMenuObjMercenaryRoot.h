@@ -3,6 +3,7 @@
 
 #include "classes/gf/GfMenuObject.h"
 #include "gf/GfMenuSequence.h"
+#include "gf/SoundHandle.h"
 
 namespace gf {
 // table 0x7100B63598
@@ -12,6 +13,7 @@ public:
     GfMenuObjMercenaryRoot(unsigned int handle);
     virtual ~GfMenuObjMercenaryRoot();  // slot 0
     static void openBg(int image);
+    static void closeBg();
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
     virtual void update(const fw::UpdateInfo& info);  // slot 4
@@ -20,7 +22,9 @@ public:
     // IMG_bg_front (the name is not the original's)
     int m_bgImage;
     GfMenuSequence<GfMenuObjMercenaryRoot, 4> m_seq;
-    unsigned int m_bgm;  // the menu's music, from GfMenuObjUtil::playBGM (the name is not the original's)
+    // the menu's music, from GfMenuObjUtil::playBGM; kNone when none plays (Switch 2: the ctor and the close store
+    // -1 to the 64-bit field at 0x180) (the name is not the original's)
+    SoundHandle::Id m_bgm;
 };
 }  // namespace gf
 

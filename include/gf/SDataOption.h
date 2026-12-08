@@ -49,7 +49,10 @@ struct SSoundUiOption {
     unsigned char m_flagD;
     unsigned char m_flagE;
     unsigned char m_flagF;
-    unsigned char pad_39[0x2];
+    // Switch 2: TitleStateSelectOption::enter keeps the title option buffer's copy and fn_71001504C0 compares it
+    // after the option menu (a change fades out and stops the title event)
+    unsigned char m_byte39;
+    unsigned char pad_3A;
     unsigned char m_byte3B;
 };
 

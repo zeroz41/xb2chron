@@ -19,9 +19,8 @@ public:
         bool (GfMenuHanaAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 1.0.0 has it out of line (it leaves the blade unset), 3.0.1 none
-    GfMenuHanaAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_partsId(0) {}
+    // 1.0.0's copy leaves the blade unset
+    GfMenuHanaAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuHanaAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuHanaAdapter* create(unsigned int handle, unsigned int type, unsigned int hanaId, bool changed);

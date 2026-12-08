@@ -36,6 +36,10 @@ static const unsigned int s_paramKinds[] = {
     1, 0, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 2, 1,
 };
 
+GfMenuQuestAdapter::GfMenuQuestAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_questId(), m_type(0), m_kind(0), m_created(false), m_rewardText(),
+      m_converter(nullptr), m_reference() {}
+
 GfMenuQuestAdapter::~GfMenuQuestAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

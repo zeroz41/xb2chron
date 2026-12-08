@@ -48,6 +48,9 @@ static const struct {
     {1, 0x17}, {2, 0x18}, {3, 0x19}, {6, 0x1A}, {9, 0x1B},
 };
 
+GfMenuHanaAdapter::GfMenuHanaAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_partsId(0) {}
+
 GfMenuHanaAdapter::~GfMenuHanaAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

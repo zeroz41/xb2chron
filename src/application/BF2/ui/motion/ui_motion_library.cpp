@@ -8,7 +8,7 @@
 
 namespace ui {
 
-UIMotionLibrary::UIMotionLibrary() {}
+UIMotionLibrary::UIMotionLibrary() : m_motions(UIUtil::getProgAllocator()) {}
 
 UIMotionLibrary::~UIMotionLibrary() {
     reset();
@@ -26,7 +26,7 @@ void UIMotionLibrary::reset() {
                 it->m_resource = nullptr;
             }
         }
-        m_motions.destroy();
+        m_motions.clear();
     }
 }
 
@@ -66,8 +66,7 @@ namespace ui {
 bool UIMotionLibrary::add(const char* name) {
     unsigned int hash = mm::mtl::hashStrCrc(name);
     if (m_motions.capacity() == 0) {
-        m_motions.setAllocator(UIUtil::getProgAllocator());
-        m_motions.reserve(8, 8);
+        m_motions.reserve(39);
     } else {
         for (mm::mtl::Vector<MotionInfo>::iterator it = m_motions.begin(); it != m_motions.end(); ++it) {
             if (it->m_hash == hash) {

@@ -27,6 +27,9 @@ static GfMenuShopAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuShopAdapter::update_Owner, {3, 0, 0}},
 };
 
+GfMenuShopAdapter::GfMenuShopAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_shopId(0), pad_5C() {}
+
 GfMenuShopAdapter::~GfMenuShopAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

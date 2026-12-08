@@ -20,10 +20,7 @@ public:
     class IConverter;
     class ListConverter;
     class ReferenceConverter;
-    // inline: 3.0.1 has no copy of it
-    GfMenuQuestAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_questId(), m_type(0), m_kind(0), m_created(false), m_rewardText(),
-          m_converter(nullptr), m_reference() {}
+    GfMenuQuestAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuQuestAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuQuestAdapter* create(unsigned int handle, QuestID id, unsigned int type, bool changed);

@@ -16,6 +16,11 @@
 
 namespace ui {
 
+UICtrlFrame::UICtrlFrame(unsigned int handle)
+    : UICtrlObject(handle), m_view(0), m_content(0), m_offsObj(0), m_centerObj(0), m_list(nullptr), m_scale(1.0f),
+      m_move(), m_moveTime(0.0f), m_moveCurve(CURVE_LINEAR), m_scaleMove(), m_scaleTime(0.0f),
+      m_scaleCurve(CURVE_LINEAR), m_distance(-1), m_objPos(UIUtil::getProgAllocator()) {}
+
 UICtrlFrame::~UICtrlFrame() {
     if (m_list != nullptr) {
         m_list->release();
@@ -59,9 +64,11 @@ UICtrlFrame* UICtrlFrame::create(unsigned int handle, const Setting& setting) {
     ctrl->m_list = setting.m_list;
     if (ctrl->m_list != nullptr) {
         unsigned int size = ctrl->m_list->getSize();
+        if (size == 0) {
+            size = 4;
+        }
         ctrl->m_list->addRef();
-        ctrl->m_objPos.setAllocator(UIUtil::getProgAllocator());
-        ctrl->m_objPos.reserve(size == 0 ? 4 : size);
+        ctrl->m_objPos.reserve(size);
     }
     ctrl->m_distance = setting.m_distance;
     return ctrl;
@@ -69,18 +76,17 @@ UICtrlFrame* UICtrlFrame::create(unsigned int handle, const Setting& setting) {
 
 void UICtrlFrame::setScale(float scale, bool anim) {
     if (anim && m_scaleTime != 0.0f) {
-        if (m_scale == scale) {
-            return;
+        if (m_scale != scale) {
+            UICtrlSimple<1>::Range range = {m_scale, scale};
+            m_scaleMove.start(&range, m_scaleTime, m_scaleCurve);
+            uiEventParam time;
+            time.m_float = m_scaleTime;
+            uiEventParam from;
+            from.m_float = m_scale;
+            uiEventParam to;
+            to.m_float = scale;
+            sendEvent(2, &time, &from, &to);
         }
-        UICtrlSimple<1>::Range range = {m_scale, scale};
-        m_scaleMove.start(&range, m_scaleTime, m_scaleCurve);
-        uiEventParam time;
-        time.m_float = m_scaleTime;
-        uiEventParam from;
-        from.m_float = m_scale;
-        uiEventParam to;
-        to.m_float = scale;
-        sendEvent(2, &time, &from, &to);
     } else {
         m_scale = scale;
     }

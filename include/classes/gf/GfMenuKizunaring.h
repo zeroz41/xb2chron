@@ -12,10 +12,11 @@ class GfMenuKizunaring : public ::mm::mtl::PtrSingleton<GfMenuKizunaring> {
 public:
     GfMenuKizunaring(const GfSetupParam& param);
     virtual ~GfMenuKizunaring();  // slot 0
-    void initialize(const GfSetupParam& param);
+    // initialize and finalize are inline: Switch 2 has no copy of either (the constructor and destroy inline them)
+    void initialize(const GfSetupParam& param) { m_initialized = true; }
     static void build(const GfSetupParam& param);
     static void destroy();
-    void finalize();
+    void finalize() { m_initialized = false; }
     static bool isInitialized();
     void postUpdate(const fw::UpdateInfo& info);
     bool m_initialized;  // set by initialize, cleared by finalize

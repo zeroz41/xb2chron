@@ -4,6 +4,9 @@
 
 namespace ui {
 
+UIEventNumberCondition::UIEventNumberCondition(unsigned int userValue0, unsigned int userValue1)
+    : UIEventCondition(userValue0, userValue1), m_plugin(nullptr), m_state() {}
+
 UIEventNumberCondition::~UIEventNumberCondition() {
     ;  // the original body has a statement the build compiles away; an empty one would drop the table store
 }
@@ -14,8 +17,14 @@ UIEventNumberCondition* UIEventNumberCondition::create(unsigned int userValue0, 
         return nullptr;
     }
 #line 67
-    return new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
-        UIEventNumberCondition(userValue0, userValue1, plugin, rate);
+    UIEventNumberCondition* condition =
+        new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIEventNumberCondition(userValue0, userValue1);
+    condition->addRef();  // the creator holds the first reference
+    condition->m_plugin = plugin;
+    condition->m_state.thresholdRate = rate;
+    condition->m_state.number = plugin->m_number;
+    condition->m_anyChange = 0;
+    return condition;
 }
 
 UIEventNumberCondition* UIEventNumberCondition::create(unsigned int userValue0, unsigned int userValue1,
@@ -24,8 +33,13 @@ UIEventNumberCondition* UIEventNumberCondition::create(unsigned int userValue0, 
         return nullptr;
     }
 #line 82
-    return new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
-        UIEventNumberCondition(userValue0, userValue1, plugin);
+    UIEventNumberCondition* condition =
+        new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIEventNumberCondition(userValue0, userValue1);
+    condition->addRef();  // the creator holds the first reference
+    condition->m_plugin = plugin;
+    condition->m_state.number = plugin->m_number;
+    condition->m_anyChange = 1;
+    return condition;
 }
 
 int UIEventNumberCondition::update() {

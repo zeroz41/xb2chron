@@ -23,8 +23,9 @@
 namespace gf {
 
 GfMenuObjTargetCursor::GfMenuObjTargetCursor(unsigned int handle)
-    : GfMenuObject(handle), m_cursor(0), m_target(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_cameraType(0),
-      m_posAdapter(nullptr), m_seq(this), m_lockSeq(this), m_stepStarted(false), pad_564(0), m_mini(false) {}
+    : GfMenuObject(handle), m_cursor(0), m_cameraType(0), m_target(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
+      m_posAdapter(nullptr), m_seq(this), m_lockSeq(this), m_stepStarted(false), m_mini(false),
+      m_reserved554(0), m_dispType(0) {}
 
 GfMenuObjTargetCursor::~GfMenuObjTargetCursor() {
     ;  // the original body has a statement the build compiles away; an empty one would drop the table store

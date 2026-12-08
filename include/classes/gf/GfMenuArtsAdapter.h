@@ -23,9 +23,8 @@ public:
         bool (GfMenuArtsAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuArtsAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_artsId(0), m_level(0) {}
+    // out of line in 1.0.0 and Switch 2 (create calls it), inline in Switch 1's 3.0.1
+    GfMenuArtsAdapter(ui::UIObjectPlugin* plugin, bool changed);
     // inline: 1.0.0 has it out of line, 3.0.1 none (the original spells it "Coverter")
     static inline GfMenuArtsAdapter* createFromCoverter(unsigned int handle, unsigned int type, IConverter* converter,
                                                         bool changed);

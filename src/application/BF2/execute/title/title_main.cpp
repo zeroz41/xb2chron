@@ -58,11 +58,12 @@ namespace tl {
 
 TitleMain::TitleMain()
     : m_fsm(fw::FrameworkMemory::getAllocator(5)), m_updater(nullptr), m_reqDestroy(false), m_reqReturnTitle(false),
+      m_skipTitleEvent(false),
       m_titleBgm(gf::SoundHandle::kNone), m_isTitleBgm(false), m_returnSlot(static_cast<gf::SAVESLOT>(-1)), m_saveBuffer(nullptr),
       m_optionBuffer(nullptr), m_playTitleEvent(0),
       m_seCategory(reinterpret_cast<gf::GF_SE_CATEGORY_HANDLE*>(-1)),
       m_seCategorySub(reinterpret_cast<gf::GF_SE_CATEGORY_HANDLE*>(-1)), m_isClear(false), m_newGameAdv(false),
-      m_reqChangeGameType(false), m_flag21B(false) {}
+      m_reqChangeGameType(false), m_flag21B(false), m_titleListValue(-1) {}
 
 TitleMain* TitleMain::create() {
 #line 107

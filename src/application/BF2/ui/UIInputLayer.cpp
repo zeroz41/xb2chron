@@ -98,16 +98,11 @@ bool UIInputLayer::hasEventExt() const {
 }
 
 void UIInputLayer::clear() {
-    m_event.m_type = 0;
-    m_event.m_param2 = 0;
-    m_event.m_param3 = 0;
-    m_event.m_param0 = 0;
-    m_event.m_param1 = 0;
-    m_actionEvent.m_type = 0;
-    m_actionEvent.m_param2 = 0;
-    m_actionEvent.m_param3 = 0;
-    m_actionEvent.m_param0 = 0;
-    m_actionEvent.m_param1 = 0;
+    // two cleared events copied in whole (Switch 2 copies their unset bytes 2-7 too, from two stack slots)
+    EventData event(0);
+    m_event = event;
+    EventData actionEvent(0);
+    m_actionEvent = actionEvent;
     clearExt();
 }
 

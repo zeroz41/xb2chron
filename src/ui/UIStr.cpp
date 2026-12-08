@@ -176,7 +176,7 @@ void UIUioLibrary::reset() {
                 it->m_resource = nullptr;
             }
         }
-        m_uios.destroy();
+        m_uios.clear();
     }
 }
 

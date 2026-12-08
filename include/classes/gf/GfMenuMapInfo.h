@@ -40,10 +40,32 @@ public:
     struct MiniIcon {
         unsigned int pad_0;
         unsigned int pad_4;
-        mm::Vec3 m_pos;
+        // the icon's position. Its copy checks for self-copy: the constructor's reserve moves each icon's other
+        // words unconditionally and this one under `this != &other` (Switch 2), so it is not mm::Vec3 (the name is
+        // not the original's)
+        struct Pos {
+            Pos(const Pos& v) { *this = v; }
+            Pos& operator=(const Pos& v) {
+                if (this != &v) {
+                    x = v.x;
+                    y = v.y;
+                    z = v.z;
+                }
+                return *this;
+            }
+            float x;
+            float y;
+            float z;
+        } __attribute__((aligned(16)));
+        Pos m_pos;
         unsigned int pad_20;
         unsigned int pad_24;
         unsigned int pad_28;
+    };
+    // an icon kind's list. Switch 2 builds each with gf::getAllocator(0) in a constructor of its own, out of line
+    // (fn_71003DD4A0, called once per list by GfMenuMapInfo's constructor) (the name is not the original's)
+    struct MiniIconList : public mm::mtl::Vector<MiniIcon> {
+        MiniIconList();
     };
     // a map segment image resource (0x18 bytes)
     struct SegInfo {
@@ -77,7 +99,7 @@ public:
     virtual ~GfMenuMapInfo();  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();
-    void initialize(const GfSetupParam& param);
+    void initialize(const GfSetupParam& param);  // Switch 2 inlines it into the constructor (no symbol of its own)
     void finalize();
     static bool isInitialized();
     static bool isLoading();
@@ -123,13 +145,13 @@ public:
     mm::mtl::Vector<SegInfo> m_segInfos;                   // the current map's segment images
     int m_curMapIndex;                                     // -1: none
     int m_curAreaIndex;                                    // -1: none
-    unsigned char pad_68[4];
+    int m_reserved58;  // only the constructor zeroes it (the name is not the original's)
     int m_segOffsX;  // the segment grid's offset (getMapSegImageName adds the column and row to it)
     int m_segOffsY;
     int m_segImageOffsX;
     int m_segImageOffsY;
-    unsigned char pad_7c[4];
-    mm::mtl::Vector<MiniIcon> m_miniIcons[15];             // per icon kind
+    int m_reserved6c;  // only the constructor zeroes it (the name is not the original's)
+    MiniIconList m_miniIcons[15];                         // per icon kind
     float m_mapRatioX;
     float m_mapRatioY;
     short m_mapX;
@@ -137,6 +159,9 @@ public:
     short m_mapWidth;
     short m_mapHeight;
     bool pad_2e8;
+    // Switch 2 only: 8 bytes the constructor leaves alone (it stores the bool at 0x260, the pointer after it at 0x270;
+    // the object is 0x2A0, build's operator new)
+    unsigned long pad_268;
     void* pad_2f0;
     int pad_2f8;
     void* pad_300;

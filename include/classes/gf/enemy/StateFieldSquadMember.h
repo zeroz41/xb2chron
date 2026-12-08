@@ -20,7 +20,8 @@ public:
     StateFieldSquadMember();  // out of line (StateFieldWalk's unit): create calls it
     // what GfComBehaviorEnemy::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateFieldSquadMember; }
-    virtual ~StateFieldSquadMember();  // slot 0
+    // slot 0: inline (Switch 2: the deleting destructor inlines it, only the delete is left)
+    virtual ~StateFieldSquadMember() {}
     virtual const char* getName() const;  // slot 2
     virtual void onEnter(void*, ai::State*);  // slot 3
     virtual void onLeave(void*, ai::State*);  // slot 4

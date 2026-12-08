@@ -15,16 +15,16 @@ namespace gf {
 // table 0x7100B5D7E0; a menu object placed on the screen where an object (or a bone of it, or a fixed point) is
 class GfMenuPosAdapter : public ::gf::GfMenuAdapter {
 public:
-    // where update takes its object from instead of m_handle (1.0.0's PartyDriverConverter derives from it; it has
-    // no virtual destructor: the adapter frees it with operator delete); the name is not the original's
+    // where update takes its object from instead of m_handle (1.0.0's PartyDriverConverter derives from it); the
+    // name is not the original's. Switch 1's had no virtual destructor (the adapter freed it with operator delete);
+    // Switch 2's adapter destructor calls slot 1 and update calls getGfObjHandle at slot 2
     class IConverter {
     public:
-        virtual GF_OBJ_HANDLE* getGfObjHandle() = 0;  // slot 0
+        virtual ~IConverter() {}  // slots 0, 1
+        virtual GF_OBJ_HANDLE* getGfObjHandle() = 0;  // slot 2
     };
-    // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuPosAdapter(ui::UIObjectPlugin* plugin)
-        : GfMenuAdapter(plugin, false, true), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_bone(), m_world(false),
-          m_fixedPoint(false), m_diffOffset(false), m_screenOffset(0, 0), m_converter(nullptr) {}
+    // out of line in 1.0.0 and Switch 2 (the create functions call it), inline in Switch 1's 3.0.1
+    GfMenuPosAdapter(ui::UIObjectPlugin* plugin);
     virtual ~GfMenuPosAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuPosAdapter* create(unsigned int handle, GF_OBJ_HANDLE* object, const MenuOffset* offset);
@@ -56,6 +56,9 @@ public:
     bool m_world;
     bool m_fixedPoint;
     bool m_diffOffset;
+    // Switch 2 only: update goes through fw::CameraManager's checks of the position only when it is set (ldrb 0x83,
+    // cmp #1); the constructor clears it (the name is not the original's)
+    bool m_cameraCheck;
     mm::Pnt<short> m_screenOffset;  // added to the screen position; the name is not the original's
     IConverter* m_converter;  // owned
 };

@@ -61,6 +61,10 @@ public:
     static void setupPartsList(ui::UIObjectAcc& acc, GfMenuIDList* list, ui::UISelectObjList* select,
                                GfMenuReferenceItem* refItem, mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists);
     static void refreshPartsList(ui::UIObjectAcc& acc, mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists);
+    // Switch 2 has these two out of line (refreshPartsList calls them): the size of the parts list whose first
+    // content is that base id (0 for none), and how many of that base's slots the referenced Hana has equipped
+    static int chkSameSlot(mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists, unsigned int base);
+    static int getEquipSlot(mm::mtl::FixedArray<GfMenuIDList*, 7>& partsLists, unsigned int base);
     static void getEquipItem(unsigned int hana, unsigned int slot, MenuItemInfo& item);
     static void refreshItemInfo(ui::UIObjectAcc& acc, GfMenuItemList* list, unsigned int hana, unsigned int slot);
     static bool isExpandCircuit(unsigned int hana, unsigned int slot, RESULT_HANA& result);

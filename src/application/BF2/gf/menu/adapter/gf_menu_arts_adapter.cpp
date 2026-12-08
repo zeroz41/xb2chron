@@ -89,6 +89,9 @@ GfMenuArtsAdapter* GfMenuArtsAdapter::createFromListReferenceDriverReferenceInde
     return createFromCoverter(handle, type, converter, changed);
 }
 
+GfMenuArtsAdapter::GfMenuArtsAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_artsId(0), m_level(0) {}
+
 GfMenuArtsAdapter::~GfMenuArtsAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

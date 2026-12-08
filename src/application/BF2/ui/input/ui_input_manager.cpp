@@ -89,7 +89,7 @@ void UIInputManager::releaseInputLayer(unsigned int handle) {
             }
             InputLayerInfo* info = it.operator->();
             m_layers.erase(it);
-            operator delete(info);
+            delete info;
             return;
         }
     }
@@ -147,12 +147,8 @@ unsigned int UIInputManager::searchInputHandle(unsigned int object) {
     }
     if (obj->m_flags.test(2)) {
         for (InputList::iterator it = m_layers.begin(); it != m_layers.end(); ++it) {
-            // the layer's own object test is taken before the second *it (the original branches on it after
-            // each path of that check)
-            bool found = (*it).m_layer->m_id == object;
-            InputLayerInfo& info = *it;
-            if (found || info.m_target == object) {
-                return info.m_handle;
+            if (it->m_layer->m_id == object || it->m_target == object) {
+                return it->m_handle;
             }
         }
     }
@@ -219,7 +215,7 @@ bool UIInputManager::isEnableInput(unsigned int handle) {
         for (InputList::iterator it = m_layers.begin(); it != m_layers.end(); ++it) {
             InputLayerInfo& info = *it;
             if (info.m_handle == handle) {
-                return info.m_enabled != 0;
+                return info.m_enabled;
             }
         }
     }

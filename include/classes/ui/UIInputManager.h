@@ -16,7 +16,7 @@ public:
         UIInputLayer* m_layer;
         unsigned int m_handle;  // CRC of the registration name
         unsigned int m_target;  // migrateInput's replacement event recipient, zero for the layer's object
-        unsigned char m_enabled;
+        bool m_enabled;
     };
     typedef mm::mtl::IntrusiveList<InputLayerInfo> InputList;
 

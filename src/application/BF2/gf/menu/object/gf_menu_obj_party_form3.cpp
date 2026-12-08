@@ -39,15 +39,11 @@ GfMenuObjPartyForm3::GfMenuObjPartyForm3(unsigned int handle)
       m_announceContext(nullptr),
       m_canRemoveAdd(true),
       pad_319(false) {
-    for (unsigned long i = 0; i < 7; ++i) {
-        m_numbers[i] = nullptr;
-    }
+    m_numbers.assign(nullptr);
 }
 
 GfMenuObjPartyForm3::~GfMenuObjPartyForm3() {
-    for (mm::mtl::IntrusivePtr<GfMenuReferenceNumber>* it = m_numbers.begin(); it != m_numbers.end(); ++it) {
-        *it = nullptr;
-    }
+    m_numbers.assign(nullptr);
     if (m_driverList != nullptr) {
         m_driverList->release();
         m_driverList = nullptr;
@@ -111,10 +107,10 @@ void GfMenuObjPartyForm3::initialize() {
         GfPartySelect::getDriverList(list, GfPartySelect::LIST_TYPE(1), 0);
         m_standbyCount = list.size();
         GfMenuDriverList::PartySetup setup;
-        setup.m_skipUnused = false;
-        setup.m_convertDriver = false;
-        setup.m_selectFlag = false;
         setup.m_type = 2;
+        setup.m_selectFlag = false;
+        setup.m_convertDriver = false;
+        setup.m_skipUnused = false;
         m_driverList->setupFromParty(setup);
     }
     if (m_driverList->getSize() == 1) {
@@ -128,7 +124,7 @@ void GfMenuObjPartyForm3::initialize() {
     if (GfMenuObjUtil::isValidExpansion(3)) {
         ui::UIObjectAcc(m_handle, "LAY_guest@01").setDisp(GfGameUtil::isEnableIraSatahiko());
         ui::UIObjectAcc(m_handle, "LAY_guest@02").setDisp(GfGameUtil::isEnableIraMilto());
-        if (!GfMenuObjUtil::getMenuCondition(0x2F)) {
+        if (!GfMenuObjUtil::getMenuCondition(0x31)) {
             m_canRemoveAdd = false;
         }
     }

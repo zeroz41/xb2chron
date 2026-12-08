@@ -36,6 +36,9 @@ static const MapZone s_mapZones[] = {
     {3, 1}, {6, 2}, {9, 3}, {10, 4}, {14, 5}, {12, 6}, {13, 7},
 };
 
+GfMenuWorldMapAdapter::GfMenuWorldMapAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_mapId(0), pad_5C() {}
+
 GfMenuWorldMapAdapter::~GfMenuWorldMapAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

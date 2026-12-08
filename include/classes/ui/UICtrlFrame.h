@@ -43,11 +43,8 @@ public:
         CURVE_TYPE m_scaleCurve;
         UISelectObjList* m_list;  // objects placed in the content (a reference held until the destructor)
     };
-    // inline: 3.0.1 has no out-of-line copy (1.0.0's is at 0x71006CC728, create holds its stores)
-    UICtrlFrame(unsigned int handle)
-        : UICtrlObject(handle), m_view(0), m_content(0), m_offsObj(0), m_centerObj(0), m_list(nullptr), m_scale(1.0f),
-          m_move(), m_moveTime(0.0f), m_moveCurve(CURVE_LINEAR), m_scaleMove(), m_scaleTime(0.0f),
-          m_scaleCurve(CURVE_LINEAR), m_distance(-1), m_objPos() {}
+    // out of line on Switch 2 (0x710076A560; 1.0.0's is at 0x71006CC728): m_objPos takes UIUtil's program allocator
+    UICtrlFrame(unsigned int handle);
     virtual ~UICtrlFrame();  // slot 0
     virtual void update(const fw::UpdateInfo& info);  // slot 2
     static UICtrlFrame* create(unsigned int handle, const Setting& setting);

@@ -55,7 +55,7 @@ void GfMenuObjVision::open(GfMenuCallContext* context, const OpenParam& param) {
             event.m_paramShort[2] = param.m_flag;
             event.m_param23 = param.m_target;
             GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
-            GfMenuObject::startCallContext(context, 0x8b, acc.m_handle);
+            GfMenuObject::startCallContext(context, 0xA1, acc.m_handle);
         }
         return;
     }
@@ -67,7 +67,7 @@ void GfMenuObjVision::close(unsigned int value, GfMenuCallContext* context) {
         ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0xA1)));
         if (acc.m_object != nullptr) {
             if (context != nullptr && GfMenuObjUtil::checkCCStart(context)) {
-                GfMenuObject::startCallContext(context, 0x8b, acc.m_handle);
+                GfMenuObject::startCallContext(context, 0xA1, acc.m_handle);
             }
             ui::EventData event;
             event.m_type = 0x100;

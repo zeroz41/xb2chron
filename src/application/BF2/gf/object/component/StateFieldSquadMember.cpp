@@ -116,8 +116,6 @@ bool StateFieldSquadMember::isCondMatch(const GfComBehaviorEnemy& owner) {
     return owner.m_field.m_squadNavi.isInSquad() && owner.m_field.m_squadNavi.m_index != 0;
 }
 
-StateFieldSquadMember::~StateFieldSquadMember() {}
-
 const char* StateFieldSquadMember::getName() const { return "StateFieldSquadMember"; }
 
 void StateFieldSquadMember::onEnter(void* owner, ai::State*) {
