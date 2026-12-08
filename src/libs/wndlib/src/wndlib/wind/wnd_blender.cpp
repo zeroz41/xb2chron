@@ -1,4 +1,6 @@
 #include "math.h"
+#include "classes/wnd/WindObject.h"
+#include "classes/wnd/Shape.h"
 #include "classes/wnd/ConpoundWind.h"
 #include "classes/wnd/WindBlender.h"
 #include "mm/MMStdBase.h"
@@ -7,6 +9,24 @@
 #include "wnd/UpdateInfo.h"
 
 namespace wnd {
+
+WindObject::WindObject(ObjectType type, const WindObjectCreateInfo& info)
+    : m_type(type), m_filter(info.filter), m_pProxy(nullptr), m_flags(0) {
+    MM_ASSERT(info.pTransform);
+    MM_ASSERT(info.pShape);
+    m_transform = *info.pTransform;
+    m_pShape = info.pShape;
+    m_pShape->addRef();
+    m_releaseNode.m_pOwner = this;
+}
+
+WindObject::~WindObject() {
+    if (m_pShape != nullptr) {
+        m_pShape->release();
+        m_pShape = nullptr;
+    }
+    MM_ASSERT(m_pProxy == nullptr);
+}
 
 WindBlender::WindBlender() : m_pNode(nullptr), m_pPrevNode(nullptr), m_rate(1.0f), m_time(0.0f) {}
 
