@@ -1015,10 +1015,7 @@ void DrMdlObj::getInitialVertexAABBMax(mm::Vec3& out, bool scaled) const {
     const MdsMdlTopHeader* top = m_pWrkMatRes->m_pMdlTop;
     out = mm::Vec3(top->m_max[0], top->m_max[1], top->m_max[2]);
     if (scaled) {
-        float scale = m_scale;
-        out.x = scale * out.x;
-        out.y = scale * out.y;
-        out.z = scale * out.z;
+        out *= m_scale;
     }
 }
 
@@ -1026,10 +1023,7 @@ void DrMdlObj::getInitialVertexAABBMin(mm::Vec3& out, bool scaled) const {
     const MdsMdlTopHeader* top = m_pWrkMatRes->m_pMdlTop;
     out = mm::Vec3(top->m_min[0], top->m_min[1], top->m_min[2]);
     if (scaled) {
-        float scale = m_scale;
-        out.x = scale * out.x;
-        out.y = scale * out.y;
-        out.z = scale * out.z;
+        out *= m_scale;
     }
 }
 

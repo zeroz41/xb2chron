@@ -36,20 +36,27 @@ public:
         *reinterpret_cast<float32x4_t*>(this) = vaddq_f32(vec(), v.vec());
         return *this;
     }
-    // each component in turn (CalcUtil::addForceSpring loads, subtracts and stores each component in turn)
+    // on all four lanes on Switch 2 (ldr q, fsub v.4s, str q: skd::CalcUtil::addForceSpring's spring term)
     Vec3& operator-=(const Vec3& v) {
-        x = x - v.x;
-        y = y - v.y;
-        z = z - v.z;
+        *reinterpret_cast<float32x4_t*>(this) = vsubq_f32(vec(), v.vec());
         return *this;
     }
-    // Switch 2's operations work on all four lanes (ldr q, fsub v.4s, str q); a copy still takes x, y and z
+    // Switch 2's operations work on all four lanes (ldr q, fsub v.4s, str q); a copy still takes x, y and z.
+    // Some originals build a sum or difference from lanes 0..2 instead (idcoli::IDColiUtilColiSimple::
+    // isCapsuleSphere, StateUtilField::isNearPlayer); taking lanes here loses five that store all four
+    // (GfGameScene::updateReserverFollowForIra, DrCalcClipObj::clipcoli_notrot_box/_cylinder, isLineSphere)
     explicit Vec3(float32x4_t v) { *reinterpret_cast<float32x4_t*>(this) = v; }
     float32x4_t vec() const { return *reinterpret_cast<const float32x4_t*>(this); }
     Vec3 operator+(const Vec3& v) const { return Vec3(vaddq_f32(vec(), v.vec())); }
     Vec3 operator-(const Vec3& v) const { return Vec3(vsubq_f32(vec(), v.vec())); }
-    Vec3 operator*(float s) const { return Vec3(x * s, y * s, z * s); }
-    friend Vec3 operator*(float s, const Vec3& v) { return Vec3(s * v.x, s * v.y, s * v.z); }
+    // all four lanes times s, the result taken from lanes 0..2 (fmul v.4s by element, then str d + st1 {v.s}[2]
+    // or mov v.s[3]: ml::DrShdLgtMan::renderDebugPnt, ml::DrCalcClipWorkCone::setConeWork, gf::pc::
+    // StateFieldWallJumpMove::update)
+    Vec3 operator*(float s) const {
+        float32x4_t m = vmulq_n_f32(vec(), s);
+        return Vec3(vgetq_lane_f32(m, 0), vgetq_lane_f32(m, 1), vgetq_lane_f32(m, 2));
+    }
+    friend Vec3 operator*(float s, const Vec3& v) { return v * s; }
 
     // this = -v (the name is not the original's)
     void setV(Vec3 v) { *this = v; }
@@ -106,18 +113,11 @@ public:
         return ::fabsf(other.x - x) <= 1e-6f && ::fabsf(other.y - y) <= 1e-6f && ::fabsf(other.z - z) <= 1e-6f;
     }
     bool isZero() const { return ::fabsf(x) <= 1e-6f && ::fabsf(y) <= 1e-6f && ::fabsf(z) <= 1e-6f; }
-    // to length 1; one too short for that becomes zero
+    // to length 1 unless already zero; Switch 2 by the estimate (fabs/fcmp tests, then frsqrte and two
+    // frsqrts: gf::GfMoveBrakeControler::update); Switch 1 divided by the length
     void normalize() {
         if (!isZero()) {
-            float length = this->length();
-            if (length <= 1e-6f) {
-                *this = zero;
-            } else {
-                float scale = 1.0f / length;
-                x = scale * x;
-                y = scale * y;
-                z = scale * z;
-            }
+            normalizeEst();
         }
     }
 

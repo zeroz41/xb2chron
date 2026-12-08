@@ -354,15 +354,7 @@ bool CharacterParameter::GetBlowRotAxis(mm::Vec3& axis) const {
         return false;
     }
     axis = mm::Vec3(x, y, z);
-    float length = axis.length();
-    if (length <= 1e-6f) {
-        axis = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / length;
-        axis.x = scale * axis.x;
-        axis.y = scale * axis.y;
-        axis.z = scale * axis.z;
-    }
+    axis.normalizeEst();
     return true;
 }
 

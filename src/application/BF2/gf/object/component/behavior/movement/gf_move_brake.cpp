@@ -9,9 +9,7 @@ void GfMoveBrakeControler::update(const fw::UpdateInfo& info, Packet& packet) {
     float speed = velocity.length() - param->m_deceleration * info.m_deltaTime;
     speed = speed > 0.0f ? speed : 0.0f;
     velocity.normalize();
-    velocity.x = speed * velocity.x;
-    velocity.y = speed * velocity.y;
-    velocity.z = speed * velocity.z;
+    velocity *= speed;
 }
 
 }  // namespace gf
