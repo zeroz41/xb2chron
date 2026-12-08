@@ -29,6 +29,9 @@ namespace btl {
 
 SirenBattleManager::~SirenBattleManager() {}
 
+SirenBattleManager::SirenBattleManager()
+    : pad_c0(0), pad_c4(-1.0f), pad_d0(0), pad_1c8(0xFF), pad_1c9(0xFF), pad_1ca(0), pad_1cb(0), pad_1cc(0) {}
+
 void SirenBattleManager::Create() {
 #line 81
     SirenBattleManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SirenBattleManager;

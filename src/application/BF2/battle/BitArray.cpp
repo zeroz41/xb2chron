@@ -1243,10 +1243,7 @@ int Utility::AI_GetTargetDirection(gf::GF_OBJ_HANDLE* target, gf::GF_OBJ_HANDLE*
     if (chr) {
         bool invalid;
         unsigned char position = chr->CheckAttackPosition(target, false, &invalid);
-        if (invalid) {
-            return 0;
-        }
-        return position < 4 ? position + 1 : 0;
+        return invalid || position >= 4 ? 0 : position + 1;
     }
     return 0;
 }

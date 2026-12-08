@@ -52,7 +52,7 @@ public:
         bool pad_d;                   // GetShootBulletNum returns it
         bool pad_e;                   // while set AddSirenSpGaugeRate also sets the party gauge
         unsigned char pad_f;
-        signed char pad_10;           // the BattleCharacter's byte at 0xEEF; 90 after a reset
+        signed char pad_10;           // the BattleCharacter's byte at 0xEEF; 93 after a reset (Switch 2; Switch 1 had 90)
         unsigned char m_level;        // indexes m_params' level arrays
         unsigned char pad_12_0 : 1;   // while set the side's damage/gauge rates are 0
         unsigned char pad_12_1 : 1;   // while set the gauge rate is multiplied by m_gaugeBonus
@@ -65,7 +65,7 @@ public:
             pad_c = 1;
             pad_d = false;
             m_handle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-            pad_10 = 90;
+            pad_10 = 93;
             m_level = 0;
             pad_12_0 = 0;
             pad_12_1 = 0;
@@ -75,14 +75,15 @@ public:
             pad_d = false;
             pad_c = 1;
             m_handle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-            pad_10 = 90;
+            pad_10 = 93;
             m_level = 0;
             pad_12_0 = 0;
             pad_12_1 = 0;
         }
     };
 
-    SirenBattleManager() : pad_c0(0), pad_c4(-1.0f), pad_d0(0), pad_1c8(0xFF), pad_1c9(0xFF), pad_1ca(0), pad_1cb(0), pad_1cc(0) {}
+    // out of line on Switch 2 (Create calls it at 0x71000ABB40)
+    SirenBattleManager();
     virtual ~SirenBattleManager();  // slot 0
 
     // 2.0.0's symbols name them. What they do: Initialize: fills m_params from BDAT table 0x3C (one row each) and the
@@ -152,8 +153,8 @@ public:
     unsigned char pad_1c8;
     unsigned char pad_1c9;  // GfGameParty::getHandleDriver's first argument (IsEnableSpAttack)
     unsigned char pad_1ca;  // NotifyLodFieldBreak's once-only bits: 0x8 with flag, else 0x10
-    unsigned char pad_1cb;  // set while a siren battle runs (most functions test it)
-    unsigned char pad_1cc;
+    bool pad_1cb;  // set while a siren battle runs (most functions test it)
+    bool pad_1cc;  // Switch 2 tests bit 0 (GetGaugeRate)
     unsigned char pad_1cd[0x3];
 };
 }  // namespace btl

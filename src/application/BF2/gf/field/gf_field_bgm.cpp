@@ -489,8 +489,9 @@ void BgmTrack::play(unsigned int id) {
 }
 
 void BgmBattle::update(const fw::UpdateInfo& info) {
-    if (getBgmCondID() != m_fieldBgm->getRscBattleBgmID()) {
-        play(m_fieldBgm->getRscBattleBgmID());
+    unsigned int id = m_fieldBgm->getRscBattleBgmID();
+    if (getBgmCondID() != id) {
+        play(id);
     }
     BgmTrack::update(info);
 }

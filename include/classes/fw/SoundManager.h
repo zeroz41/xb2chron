@@ -81,7 +81,8 @@ public:
     bool getPlayTime(Handle handle, float& time);
     bool getTotalTime(Handle handle, float& time);
     bool isLoop(Handle handle);
-    bool isLoop(Handle handle, SoundPack* pack);
+    // Switch 2 takes the sound id as 32 bits (its symbol is isLoop(unsigned int, SoundPack*): GmkDoor::closeDoor passes w1)
+    bool isLoop(unsigned int id, SoundPack* pack);
     void pause(Handle handle, bool pause, float fade);
     void stopBgmAll();
     void stopSeAll();

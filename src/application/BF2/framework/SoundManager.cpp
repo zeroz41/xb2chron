@@ -404,12 +404,12 @@ bool SoundManager::isLoop(Handle handle) {
     return false;
 }
 
-bool SoundManager::isLoop(Handle handle, SoundPack* pack) {
+bool SoundManager::isLoop(unsigned int id, SoundPack* pack) {
     if (isDriverEnable()) {
         if (pack == nullptr) {
             pack = getCommonPack();
         }
-        return m_driver->isLoop(handle, pack);
+        return m_driver->isLoop(id, pack);
     }
     return false;
 }

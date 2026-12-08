@@ -40,7 +40,8 @@ public:
     unsigned int getRscFieldBgmID() const;
     unsigned int getRscGimmickBgmID() const { return m_rscGimmickBgmID; }
     unsigned int getRscBossBattleBgmID() const { return m_rscBossBattleBgmID; }
-    unsigned int getRscBattleBgmID() const { return m_rscBattleBgmID; }
+    // Switch 2: m_battleBgmOverrideID while m_battleBgmOverride is set (BgmBattle::update's csel on 0xB0)
+    unsigned int getRscBattleBgmID() const { return m_battleBgmOverride ? m_battleBgmOverrideID : m_rscBattleBgmID; }
     bool isDisableFieldBgmChange() const { return m_disableFieldBgmChange; }
 
     // the tracks the constructor creates (field, battle, boss, gimmick, event; gevPause pauses each)
@@ -58,9 +59,10 @@ public:
     // Switch 2's 0xb8-byte instance (its deleting destructor fn_71002B7E80) has 9 more bytes here, zeroed by its
     // constructor fn_71002B7C00: an id GmkElevator's fn_71006AD120 and fn_71006ADBA0 store (a halfword of their
     // data) and fn_71006ACFE0 clears, and a flag fn_7100577BD0 sets to 1
-    unsigned int pad_a8;
+    // the battle BGM id getRscBattleBgmID returns while m_battleBgmOverride is set (the names are not the original's)
+    unsigned int m_battleBgmOverrideID;
     unsigned char pad_ac[0x4];
-    bool pad_b0;
+    bool m_battleBgmOverride;
     bool m_disableFieldBgmChange;  // 1.0.0's isDisableFieldBgmChange reads it
     // bgmvolFadeDeadSequence fades out while it is set (the name is not the original's)
     bool m_deadSequence;
