@@ -25,18 +25,25 @@ public:
     virtual bool applyLoopCnt();  // slot 13
     virtual void applyUpdate(int) {}  // slot 14
     virtual void applyRender(int) {}  // slot 15
-    virtual void tail() {}  // slot 16
-    virtual void setMdlDblPause(bool) {}  // slot 17
-    virtual void setGlbSpd(float) {}  // slot 18
-    virtual bool attachModel(ml::ScnObjModel*);  // the base takes none  // slot 19
-    virtual void setup(ml::ScnSetup const*) {}  // slot 20
-    virtual void openPixelDebugWindow(ml::WinProc*) {}  // slot 21
-    virtual void openHisgtramDebugWindow(ml::WinProc*) {}  // slot 22
-    virtual ml::ScnObjModel* createMdl(ml::Scn*, void const*, char const*, int);  // slot 23
-    virtual ml::ScnObj* createLgt(ml::Scn*, void const*, int);  // slot 24
-    virtual void createClip(ml::Scn*, void const*, int) = 0;  // slot 25
-    virtual ml::ScnObjIBL* createIBL(ml::Scn*, void const*, int) = 0;  // slot 26
-    virtual void createEnvColi(ml::Scn*, void const*, int) = 0;  // slot 27
+    // slot 16, new on Switch 2: ScnRenderDrSys's (0x71007B02E0) hands its DrMan's fn_71007D2220 the frame's first
+    // half of 1.0.0's tail (the texture-stream wait); the base's is empty. Its name is not known
+    virtual void fn_71007B02E0() {}
+    virtual void tail() {}  // slot 17
+    virtual void setMdlDblPause(bool) {}  // slot 18 (Switch 2's tables; FrameworkLauncher::setDebugPause calls 0x90)
+    virtual void setGlbSpd(float) {}  // slot 19
+    virtual bool attachModel(ml::ScnObjModel*);  // the base takes none  // slot 20
+    virtual void setup(ml::ScnSetup const*) {}  // slot 21
+    virtual void openPixelDebugWindow(ml::WinProc*) {}  // slot 22
+    virtual void openHisgtramDebugWindow(ml::WinProc*) {}  // slot 23
+    virtual ml::ScnObjModel* createMdl(ml::Scn*, void const*, char const*, int);  // slot 24
+    virtual ml::ScnObj* createLgt(ml::Scn*, void const*, int);  // slot 25
+    virtual void createClip(ml::Scn*, void const*, int) = 0;  // slot 26
+    virtual ml::ScnObjIBL* createIBL(ml::Scn*, void const*, int) = 0;  // slot 27
+    virtual void createEnvColi(ml::Scn*, void const*, int) = 0;  // slot 28
+    // slots 29 and 30, new on Switch 2: empty in the base, which both tables share (0x71007B0490, 0x71007B04A0); their
+    // names and arguments are not known
+    virtual void fn_71007B0490() {}
+    virtual void fn_71007B04A0() {}
 
     Scn* m_scn;  // ScnRender::ScnRender(Scn*) stores it
 };

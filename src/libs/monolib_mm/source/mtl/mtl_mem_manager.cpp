@@ -6810,6 +6810,7 @@ int DlAllocator::getMemInfo1(MemoryInfo1* info, unsigned int num) const {
                                 out.m_size = footer->m_offset;
                                 out.m_file = footer->m_info != nullptr ? footer->m_info->m_file : "noname";
                                 out.m_line = footer->m_info != nullptr ? footer->m_info->m_line : 0;
+                                out.m_reserved[0] = '\0';
                                 ++count;
                             }
                         }
@@ -7550,6 +7551,7 @@ void AssetAllocator<N>::memoryInfo(MemoryInfo* info) const {
     info->m_usedSize = used;
     info->m_maxFreeSize = maxFree;
     info->m_usedRate = used * 100.0f / m_size;
+    info->m_type = static_cast<AllocatorType>(2);  // this allocator's getType
     info->m_chunkUsedRate = usedNodes * 100.0f / nodes;
     info->m_footerCount = m_usedList.size();
 }
@@ -7582,6 +7584,7 @@ int AssetAllocator<N>::getMemInfo1(MemoryInfo1* info, unsigned int num) const {
             info->m_size = m_blockSize * n;
             info->m_file = it->m_file != nullptr ? it->m_file : "";
             info->m_line = it->m_line;
+            info->m_reserved[0] = '\0';
             info++;
             count++;
         }

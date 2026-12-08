@@ -28,17 +28,18 @@ public:
     virtual bool applyLoopCnt();  // slot 13
     virtual void applyUpdate(int);  // slot 14
     virtual void applyRender(int);  // slot 15
-    virtual void tail();  // slot 16
-    virtual void setMdlDblPause(bool);  // slot 17
-    virtual void setGlbSpd(float);  // slot 18
-    virtual void setup(ml::ScnSetup const*);  // slot 20
-    virtual void openPixelDebugWindow(ml::WinProc*);  // slot 21
-    virtual void openHisgtramDebugWindow(ml::WinProc*);  // slot 22
-    virtual ml::ScnObjModel* createMdl(ml::Scn*, void const*, char const*, int);  // slot 23
-    virtual ml::ScnObj* createLgt(ml::Scn*, void const*, int);  // slot 24
-    virtual void createClip(ml::Scn*, void const*, int);  // slot 25
-    virtual ml::ScnObjIBL* createIBL(ml::Scn*, void const*, int);  // slot 26
-    virtual void createEnvColi(ml::Scn*, void const*, int);  // slot 27
+    virtual void fn_71007B02E0();  // slot 16 (Switch 2; see ScnRender)
+    virtual void tail();  // slot 17
+    virtual void setMdlDblPause(bool);  // slot 18
+    virtual void setGlbSpd(float);  // slot 19
+    virtual void setup(ml::ScnSetup const*);  // slot 21
+    virtual void openPixelDebugWindow(ml::WinProc*);  // slot 22
+    virtual void openHisgtramDebugWindow(ml::WinProc*);  // slot 23
+    virtual ml::ScnObjModel* createMdl(ml::Scn*, void const*, char const*, int);  // slot 24
+    virtual ml::ScnObj* createLgt(ml::Scn*, void const*, int);  // slot 25
+    virtual void createClip(ml::Scn*, void const*, int);  // slot 26
+    virtual ml::ScnObjIBL* createIBL(ml::Scn*, void const*, int);  // slot 27
+    virtual void createEnvColi(ml::Scn*, void const*, int);  // slot 28
 
     void setCallBack(IDrDrawCallback* callback);
     void releaseCallBack(IDrDrawCallback* callback);

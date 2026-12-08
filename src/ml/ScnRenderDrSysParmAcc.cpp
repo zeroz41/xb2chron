@@ -936,6 +936,8 @@ void ScnRenderDrSys::applyUpdate(int arg) { m_drMan->apply(arg); }
 
 void ScnRenderDrSys::applyRender(int arg) { m_drMan->render(arg); }
 
+void ScnRenderDrSys::fn_71007B02E0() { m_drMan->fn_71007D2220(); }
+
 void ScnRenderDrSys::tail() { m_drMan->tail(); }
 
 void ScnRenderDrSys::setMdlDblPause(bool pause) { m_drMan->m_mdlDblPause = pause; }

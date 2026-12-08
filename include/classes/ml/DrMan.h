@@ -97,6 +97,9 @@ public:
     void renderView(int);
     void GBuffRender();
     void tail();
+    // Switch 2: ScnRenderDrSys::fn_71007B02E0 calls it; it hands the object at 0x5D8 to fn_71007D8420 (1.0.0's tail
+    // began with m_texStream's jobWait; Switch 2's tail no longer does). The name is not known
+    void fn_71007D2220();
     void setCallBack(IDrDrawCallback* callback);
     void releaseCallBack(IDrDrawCallback* callback);
     void openPixelDebugWindow(WinProc* proc);

@@ -10,6 +10,9 @@ struct MemoryInfo1 {
     unsigned long m_size;
     const char* m_file;  // the allocating file ("" or "noname" when unknown)
     unsigned int m_line;
+    // +0x1C: Switch 2 grew the record to 0x60 bytes; both getMemInfo1s empty this string (strb wzr at 0x1C, the
+    // caller's pointer steps by 0x60). Nothing kept fills it (the name is not the original's)
+    char m_reserved[64];
 };
 
 }  // namespace mtl
