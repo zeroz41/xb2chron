@@ -277,7 +277,7 @@
         "compiler_version": "clang version 22.1.8",
         "optimizer_version": "clang version 19.1.7", "optimizer_patches": ["ctor-evaluation-stops-at-invariant-start"],
         "trap": "0x00008002",
-        "clang_patches": ["no-large-offset-merge", "licm-cheap-copies", "no-successor-update-merge", "no-ubfm-narrowing", "no-mi-pl-conditions", "v1-width12-store-uops", "no-vreg-use-remat", "no-fpr-int-stores", "ge-zero-for-gt-minus-one"],
+        "clang_patches": ["no-large-offset-merge", "licm-cheap-copies", "no-successor-update-merge", "no-ubfm-narrowing", "no-mi-pl-conditions", "v1-width12-store-uops", "no-vreg-use-remat", "no-fpr-int-stores", "ge-zero-for-gt-minus-one", "v1-ldp-second-result-latency"],
         "header_patches": ["vector-destruct-end-first"],
         "compiler_download": {
           "folder": "build/compilers/llvm-22.1.8",
