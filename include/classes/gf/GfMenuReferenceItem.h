@@ -18,7 +18,7 @@ public:
     // a new one (GfMenuObjGiftBox's constructor holds it; inline: the name is not the original's)
     static GfMenuReferenceItem* create() {
 #line 57 GF_MENU_REFERENCE_ITEM_PATH
-        return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuReferenceItem;
+        return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuReferenceItem;
     }
     virtual void getItem(gf::MenuItemInfo& item) const { item = m_item; }  // slot 2
     MenuItemInfo m_item;  // 0xC

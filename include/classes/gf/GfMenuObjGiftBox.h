@@ -3,6 +3,7 @@
 
 #include "classes/gf/GfMenuObject.h"
 #include "gf/GfMenuSequence.h"
+#include "mm/mtl/FixedArray.h"
 #include "mm/mtl/IntrusivePtr.h"
 #include "mm/mtl/Vector.h"
 
@@ -63,6 +64,8 @@ public:
     // argument.
     static bool canGetItem(unsigned int row, unsigned int arg);
     static bool hasFreeGift();
+    // the Switch 2 symbols name it: the row's "condition" game condition holds
+    static bool isGetItemCond(unsigned int row);
     static bool isGetItemFull(unsigned int row, unsigned int arg);
     // 2.0.0's symbols name them.
     static void execGetItem(unsigned int id);
@@ -75,11 +78,14 @@ public:
     // 2.0.0's symbols name them.
     void updateSubList();
     int ctrlTopItem(bool);
+    // the symbols name it: TopListener hands the filter the input (true) or takes it back (false)
+    void setFilter(bool);
     int ctrlSubItem(bool);
 
     GfMenuMsgList* m_topList;  // 0x28: "LAY_top_list"'s list (initialize: setBdat(0, 0x139))
     GfMenuIDList* m_subList;   // 0x30: seqGetItem reads its selected id
-    mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_numbers[22];  // 0x38
+    // 0x38. Switch 2: a FixedArray (its destructor, 22 releases, stays out of line: the owner's destructor calls it)
+    mm::mtl::FixedArray<mm::mtl::IntrusivePtr<GfMenuReferenceNumber>, 22> m_numbers;
     GfMenuSequence<GfMenuObjGiftBox, 8> m_seq;  // 0xE8: update runs it
     unsigned char pad_378;
     // 0x379-0x37B: the top list's filter (FilterListener sets them; hasGetableGiftFromFilter / updateTopList test

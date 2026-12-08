@@ -34,8 +34,8 @@ public:
         bool (GfMenuItemAdapter::*func)(const MenuItemInfo&);
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuItemAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_item(), m_update(), m_converter(nullptr) {}
+    // Switch 2 keeps it out of line (C2 at the unit's start, called by create)
+    GfMenuItemAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuItemAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     virtual void changeItem(gf::MenuItemInfo const&);  // slot 3

@@ -26,7 +26,8 @@
 #include "classes/ui/UIObjectPlugin.h"
 #include "plugin/Bdat.h"
 #include "mm/mtl/FixStr.h"
-#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "gf/FileStaticVec3.h"
+#include "gf/GfMenuEnhanceAdapter.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
 
@@ -58,6 +59,9 @@ static GfMenuItemAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuItemAdapter::update_canStack, {3, 0, 0}},
     {&GfMenuItemAdapter::update_IconElem, {1, 0, 0}},
 };
+
+GfMenuItemAdapter::GfMenuItemAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_item(), m_update(), m_converter(nullptr) {}
 
 GfMenuItemAdapter::~GfMenuItemAdapter() {
     if (m_converter != nullptr) {
@@ -387,6 +391,23 @@ bool GfMenuItemAdapter::update_EArmor(const MenuItemInfo& item) {
 }
 
 
+
+bool GfMenuItemAdapter::update_revise(const MenuItemInfo& item) {
+    if (m_item.m_id == 0 || m_item.m_type == 0 || item.m_type != 16) {
+        return false;
+    }
+    ItemProperty property;
+    GfItemUtil::getProperty(property, item.m_id, 0);
+    int revise = 0;
+    for (int i = 0; i < 6; i++) {
+        if (property.m_revise[i] != 0) {
+            revise = property.m_revise[i];
+            break;
+        }
+    }
+    setNumber(revise);
+    return true;
+}
 
 bool GfMenuItemAdapter::update_dispRevise(const MenuItemInfo& item) {
     if (m_item.m_id == 0 || m_item.m_type == 0 || item.m_type != 16) {

@@ -20644,7 +20644,7 @@ _ZN2mm3mtl8DelegateIFbfEE17memberFuncInvokerIN2gf19GfMenuObjFieldSkillEEEbPKS3_f
 _GLOBAL__sub_I_gf_menu_obj_field_skill.cpp = .text:0x00488100; // type:function size:0x40 scope:local
 _ZN2gf16GfMenuObjGiftBoxC1Ej = .text:0x00488140; // type:function size:0x1D8 scope:global
 _ZN2gf16GfMenuObjGiftBoxD1Ev = .text:0x00488320; // type:function size:0x510 scope:global
-fn_7100488830 = .text:0x00488830; // type:function size:0x39C scope:global
+_ZN2mm3mtl10FixedArrayINS0_12IntrusivePtrIN2gf21GfMenuReferenceNumberEEELm22EED2Ev = .text:0x00488830; // type:function size:0x39C scope:global
 _ZN2gf16GfMenuObjGiftBoxD0Ev = .text:0x00488BD0; // type:function size:0x30 scope:global
 _ZN2gf16GfMenuObjGiftBox14hasGetableGiftEb = .text:0x00488C00; // type:function size:0x1C0 scope:global
 _ZN2gf16GfMenuObjGiftBox10canGetItemEjj = .text:0x00488DC0; // type:function size:0x94 scope:global

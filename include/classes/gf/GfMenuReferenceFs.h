@@ -15,7 +15,7 @@ public:
     // a new one (GfMenuObjFieldSkill's constructor holds it; inline: the name is not the original's)
     static GfMenuReferenceFs* create() {
 #line 57 GF_MENU_REFERENCE_FS_PATH
-        return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuReferenceFs;
+        return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuReferenceFs;
     }
     virtual ~GfMenuReferenceFs() {}  // slot 0: its D1 is the shared trivial one (ICF), the D0 is this unit's
     virtual void getFs(gf::MenuFieldSkill&) const;  // slot 2: copies m_fs out

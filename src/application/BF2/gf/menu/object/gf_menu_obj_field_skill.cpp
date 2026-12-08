@@ -117,7 +117,7 @@ const char* s_baseAnims[5][4] = {
 }  // namespace
 
 GfMenuObjFieldSkill::GfMenuObjFieldSkill(unsigned int handle)
-    : GfMenuObject(handle), m_skillList(nullptr), pad_5C(0), pad_5D(0), m_seq(this) {
+    : GfMenuObject(handle), m_skillList(nullptr), m_requested(false), m_noSkills(false), m_seq(this) {
     for (int i = 0; i < 2; i++) {
         m_skillLevels[i] = GfMenuReferenceNumber::create();
     }
@@ -556,8 +556,8 @@ void GfMenuObjFieldSkill::BaseListener::reciveEvent(const ui::EventData& event, 
         acc.setDisp(true);
         shadow.setDisp(true);
         unsigned int type = 0;
-        if (m_owner->pad_5C) {
-            if (m_owner->pad_5D) {
+        if (m_owner->m_requested) {
+            if (m_owner->m_noSkills) {
                 shadow.setDisp(false);
                 type = m_owner->m_skillList->getSize() == 1 ? 1 : 2;
             } else {
@@ -566,19 +566,22 @@ void GfMenuObjFieldSkill::BaseListener::reciveEvent(const ui::EventData& event, 
         }
         m_type = type;
         if (mode == 0) {
-            if (m_owner->pad_5C) {
+            if (m_owner->m_requested) {
                 GfMenuObject::sendOpenEvent(acc.searchSibiling("LAY_request"), 0, 0.0f);
             }
-            base.startAnimation(s_baseAnims[m_type][0], false);
-            shadow.startAnimation(s_baseAnims[m_type][0], false);
+            // Switch 2 skips a type without an opening animation
+            if (s_baseAnims[m_type][0] != nullptr) {
+                base.startAnimation(s_baseAnims[m_type][0], false);
+                shadow.startAnimation(s_baseAnims[m_type][0], false);
+            }
         } else if (mode == 1) {
             if (m_shown == 0) {
-                if (type - 1UL > 1) {
+                if (type - 1 > 1) {
                     base.startAnimation(s_baseAnims[m_type][1], false);
                     shadow.startAnimation(s_baseAnims[m_type][1], false);
                 }
                 m_shown = 1;
-            } else if (type - 1UL > 1) {
+            } else if (type - 1 > 1) {
                 base.startAnimation(s_baseAnims[m_type][2], false);
                 shadow.startAnimation(s_baseAnims[m_type][2], false);
             }
@@ -730,7 +733,7 @@ void GfMenuObjFieldSkill::TotalListener::reciveEvent(const ui::EventData& event,
         if (event.m_param0 == 1) {
             GfMenuObject::addResultCallContext(acc.m_handle, 1, 0);
         } else if (event.m_param0 == 2) {
-            m_owner->pad_5C = 0;
+            m_owner->m_requested = false;
         }
         break;
     case 0x21:
@@ -819,8 +822,8 @@ void GfMenuObjFieldSkill::TotalListener::reciveEvent(const ui::EventData& event,
         } else {
             GfMenuObject::addResultCallContext(acc.m_handle, 1, 0);
         }
-        m_owner->pad_5D = noSkills == 1;
-        m_owner->pad_5C = 1;
+        m_owner->m_noSkills = noSkills == 1;
+        m_owner->m_requested = true;
         break;
     }
     case 0x101:

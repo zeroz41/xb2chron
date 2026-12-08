@@ -85,9 +85,10 @@ public:
     mm::mtl::IntrusivePtr<GfMenuReferenceFs> m_skillRef;
     // SkillInfoListener's open (0x21) takes it from the event (the name is not the original's)
     MenuFieldSkill m_skill;
-    // BaseListener's open (0x21): 0x5C set picks its skill variants, 0x5D set (with it) the one-blade ones
-    unsigned char pad_5C;
-    unsigned char pad_5D;
+    // BaseListener's open (0x21): m_requested set picks its skill variants, m_noSkills set (with it) the one-blade
+    // ones. Bools on Switch 2 (BaseListener tests them as `cmp #1`). The names are not the original's
+    bool m_requested;  // 0x5C: the request event (0x100) filled the skill list; ResultListener's close clears it
+    bool m_noSkills;   // 0x5D: that event's no-skills flag (FieldSkill open param's m_noSkills) was 1
     unsigned int m_mainHandle;  // 0x60 MainListener's close (0x22) keeps the LAY_main handle (the name is not the original's)
     GAME_VOICE_HANDLE* m_voice;  // update stops or drops it; seqWaitVoice waits for it to go
     // 0x70: update runs its jobs; MainListener's event 0x10D clears it and adds seqWaitVoice (the name is not the

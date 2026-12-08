@@ -43,7 +43,10 @@ namespace gf {
 
 GfMenuObjGiftBox::GfMenuObjGiftBox(unsigned int handle)
     : GfMenuObject(handle), m_topList(nullptr), m_subList(nullptr), m_numbers(), m_seq(this), pad_378(0),
-      m_filterCount(0), m_filterIndex(0), m_filterCursor(0), m_refItem(), m_ids(), m_counts(), m_menuId(0), m_hasMenuId(false), m_noMenuId(false) {
+      m_filterCount(0), m_filterIndex(0), m_filterCursor(0), m_refItem(),
+      // Switch 2: both vectors take the menu allocator (gf::getAllocator(0) stored after their three pointers)
+      m_ids(getAllocator(ALLOCATOR(0))), m_counts(getAllocator(ALLOCATOR(0))), m_menuId(0), m_hasMenuId(false),
+      m_noMenuId(false) {
     m_topList = GfMenuMsgList::create();
     m_subList = GfMenuIDList::create();
     m_refItem = GfMenuReferenceItem::create();
@@ -58,7 +61,7 @@ GfMenuObjGiftBox::~GfMenuObjGiftBox() {
         m_numbers[i] = nullptr;
     }
     if (m_counts.capacity() != 0) {
-        m_counts.destroy();
+        m_counts.clear();  // Switch 2: end = begin (no swap with an empty vector)
     }
     if (m_subList != nullptr) {
         m_subList->release();
@@ -698,6 +701,10 @@ void GfMenuObjGiftBox::refreshSubList() {
     }
 }
 
+bool GfMenuObjGiftBox::isGetItemCond(unsigned int row) {
+    return GfGameCond::isGameCond(static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "condition", row)));
+}
+
 bool GfMenuObjGiftBox::isGetItemFull(unsigned int row, unsigned int arg) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
     unsigned char category = Bdat::getVal(fp, "category", row);
@@ -751,6 +758,18 @@ void GfMenuObjGiftBox::execGetItem(unsigned int row) {
         break;
     }
     GfGameFlag::setLocal(1, static_cast<unsigned short>(Bdat::getVal(fp, "getflag", row)), 1);
+}
+
+// tells the filter ("LAY_filter", FilterListener) to take (true) or leave (false) the input when the gift box has
+// filters
+void GfMenuObjGiftBox::setFilter(bool active) {
+    if (m_filterCount != 0) {
+        ui::UIObjectAcc filter(m_handle, "LAY_filter");
+        ui::EventData event;
+        event.m_type = 0x101;
+        event.m_param0 = active;
+        GfMenuObject::sendEvent(filter.m_handle, event, 0.0f);
+    }
 }
 
 int GfMenuObjGiftBox::ctrlTopItem(bool out) {
@@ -871,18 +890,6 @@ void GfMenuObjGiftBox::MainListener::reciveEvent(const ui::EventData& event, uns
     }
 }
 
-// tells the filter ("LAY_filter", FilterListener) to take (1) or leave (0) the input when the gift box has filters
-// (the name is not the original's)
-static inline void setFilterInput(GfMenuObjGiftBox* owner, int active) {
-    if (owner->m_filterCount != 0) {
-        ui::UIObjectAcc filter(owner->m_handle, "LAY_filter");
-        ui::EventData event;
-        event.m_type = 0x101;
-        event.m_param0 = active;
-        GfMenuObject::sendEvent(filter.m_handle, event, 0.0f);
-    }
-}
-
 void GfMenuObjGiftBox::TopListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
@@ -920,7 +927,7 @@ void GfMenuObjGiftBox::TopListener::reciveEvent(const ui::EventData& event, unsi
                 GfMenuObject::disableFSInput();
                 GfMenuObjMainMenu2::setSystemKeyEnable(false);
                 GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
-                setFilterInput(m_owner, 0);
+                m_owner->setFilter(false);
                 GfMenuObjUtil::playSECommonDecide();
             }
             break;
@@ -945,7 +952,7 @@ void GfMenuObjGiftBox::TopListener::reciveEvent(const ui::EventData& event, unsi
                     GfMenuObject::disableFSInput();
                     GfMenuObjMainMenu2::setSystemKeyEnable(false);
                     GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
-                    setFilterInput(m_owner, 0);
+                    m_owner->setFilter(false);
                 } else {
                     GfMenuObjUtil::playSECommon(2);
                 }
@@ -972,7 +979,7 @@ void GfMenuObjGiftBox::TopListener::reciveEvent(const ui::EventData& event, unsi
         GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, m_owner->hasGetableGiftFromFilter(false));
         GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, m_owner->m_noMenuId);
         GfMenuObjOperationInfo::setGuideText(0x46, 0);
-        setFilterInput(m_owner, 1);
+        m_owner->setFilter(true);
         break;
     case 0x100:
         if (event.m_param0 == 1) {
@@ -984,7 +991,7 @@ void GfMenuObjGiftBox::TopListener::reciveEvent(const ui::EventData& event, unsi
             GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 2, m_owner->m_menuId != 0);
             GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, m_owner->hasGetableGiftFromFilter(false));
             GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, m_owner->m_noMenuId);
-            setFilterInput(m_owner, 1);
+            m_owner->setFilter(true);
         } else {
             int ctrl = m_owner->ctrlTopItem(false);
             if (ctrl != -1) {
@@ -1068,7 +1075,7 @@ void GfMenuObjGiftBox::SubListener::reciveEvent(const ui::EventData& event, unsi
                 GfMenuObjUtil::playSECommonDecide();
                 break;
             }
-            if (!GfGameCond::isGameCond(static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_DlcGift), "condition", row)))) {
+            if (!isGetItemCond(row)) {
                 GfMenuManager::openCommonWindow(0xE7);
                 m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqWaitCommonDialog);
             } else if (isGetItemFull(row, 0)) {
