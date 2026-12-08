@@ -20,8 +20,23 @@ typedef float AkReal32;
 typedef AkInt16 AkPluginParamID;
 
 enum AKRESULT {
+    AK_NotImplemented = 0,
     AK_Success = 1,
+    AK_Fail = 2,
+    AK_NoMoreData = 17,
     AK_InvalidParameter = 31,
+    AK_DataReady = 45,
+};
+
+// AK_WWISESDK_VERSION_COMBINED, (major << 8) | minor: the plug-ins' GetPluginInfo report 0x7E801 (2024.1).
+#define AK_WWISESDK_VERSION_COMBINED ((2024 << 8) | 1)
+
+// One byte: GetPluginInfo stores it with strb, the static registrations at +8 as a byte (2 = source).
+enum AkPluginType : AkUInt8 {
+    AkPluginTypeNone = 0,
+    AkPluginTypeCodec = 1,
+    AkPluginTypeSource = 2,
+    AkPluginTypeEffect = 3,
 };
 
 // A speaker setup packed in 32 bits: 0x2D63F10C = 12 channels, standard, 7.1.4 mask; 0x3102 = stereo.
@@ -41,6 +56,41 @@ struct AkChannelConfig {
     AkUInt32 uNumChannels : 8;
     AkUInt32 eConfigType : 4;
     AkUInt32 uChannelMask : 20;
+};
+
+// What GetPluginInfo fills: the type byte at 0, the SDK build at 4, the in-place flag at 8.
+struct AkPluginInfo {
+    AkPluginType eType;
+    AkUInt32 uBuildVersion;
+    bool bIsInPlace;
+    bool bCanChangeRate;
+    bool bReserved;
+};
+
+// Format handed to a source's Init: sample rate at 0, channel configuration at 4, then the 16-bit word whose bits 0-5
+// are the bits per sample (the silence source reads them >> 3 as bytes per sample).
+struct AkAudioFormat {
+    AkUInt32 GetBitsPerSample() const { return uBitsPerSample; }
+
+    AkUInt32 uSampleRate;
+    AkChannelConfig channelConfig;
+    AkUInt32 uBitsPerSample : 6;
+    AkUInt32 uBlockAlign : 10;
+    AkUInt32 uTypeID : 2;
+    AkUInt32 uInterleaveID : 1;
+};
+
+// The buffer a source's Execute fills: data at 0, state at 0xC, maximum and valid frame counts at 0x10/0x12.
+class AkAudioBuffer {
+public:
+    void* GetInterleavedData() { return pData; }
+    AkUInt16 MaxFrames() const { return uMaxFrames; }
+
+    void* pData;
+    AkChannelConfig channelConfig;
+    AKRESULT eState;
+    AkUInt16 uMaxFrames;
+    AkUInt16 uValidFrames;
 };
 
 namespace AK {
@@ -71,6 +121,58 @@ public:
     virtual AKRESULT Init(IAkPluginMemAlloc* in_pAllocator, const void* in_pParamsBlock, AkUInt32 in_ulBlockSize) = 0;
     virtual AKRESULT Term(IAkPluginMemAlloc* in_pAllocator) = 0;
     virtual AKRESULT SetParamsBlock(const void* in_pParamsBlock, AkUInt32 in_ulBlockSize) = 0;
+};
+
+class IAkSourcePluginContext;
+
+// Plug-in instance interface. Slots after the two destructors, checked against the silence source's vtable
+// (lbl_7100E57A50): Term, Reset, GetPluginInfo, then the two media-relocation defaults (emitted once, in the delay
+// effect's unit: fn_7100948730 returns false, fn_7100948740 returns AK_NotImplemented).
+class IAkPlugin {
+protected:
+    virtual ~IAkPlugin() {}
+
+public:
+    virtual AKRESULT Term(IAkPluginMemAlloc* in_pAllocator) = 0;
+    virtual AKRESULT Reset() = 0;
+    virtual AKRESULT GetPluginInfo(AkPluginInfo& out_rPluginInfo) = 0;
+    virtual bool SupportMediaRelocation() const { return false; }
+    virtual AKRESULT RelocateMedia(AkUInt8* in_pNewMedia, AkUInt8* in_pOldMedia) { return AK_NotImplemented; }
+};
+
+// Source plug-in: Init (allocator, context, parameters, format), GetDuration, GetEnvelope (default 1, emitted after
+// the silence source's members), StopLooping, Seek, TimeSkip (Execute calls it through slot 0x60), Execute.
+class IAkSourcePlugin : public IAkPlugin {
+protected:
+    virtual ~IAkSourcePlugin() {}
+
+public:
+    virtual AKRESULT Init(IAkPluginMemAlloc* in_pAllocator, IAkSourcePluginContext* in_pSourcePluginContext,
+                          IAkPluginParam* in_pParams, AkAudioFormat& io_rFormat) = 0;
+    virtual AkReal32 GetDuration() const = 0;
+    virtual AkReal32 GetEnvelope() const { return 1.0f; }
+    virtual AKRESULT StopLooping() { return AK_Success; }
+    virtual AKRESULT Seek(AkUInt32 in_uPosition) { return AK_Success; }
+    virtual AKRESULT TimeSkip(AkUInt32& io_uFrames) { return AK_NotImplemented; }
+    virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
+};
+
+class IAkEffectPluginContext;
+
+// Effect plug-in: Init (allocator, context, parameters, format) after the IAkPlugin slots.
+class IAkEffectPlugin : public IAkPlugin {
+protected:
+    virtual ~IAkEffectPlugin() {}
+
+public:
+    virtual AKRESULT Init(IAkPluginMemAlloc* in_pAllocator, IAkEffectPluginContext* in_pEffectPluginContext,
+                          IAkPluginParam* in_pParams, AkAudioFormat& io_rFormat) = 0;
+};
+
+// In-place effect: Execute (buffer) after Init; the meter's vtable (lbl_7100E53F10) ends there (no TimeSkip slot).
+class IAkInPlaceEffectPlugin : public IAkEffectPlugin {
+public:
+    virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
 }  // namespace AK
