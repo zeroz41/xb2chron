@@ -13,6 +13,7 @@
 #include "gf/GfDataFieldSkill.h"
 #include "classes/gf/DataParamAcc.h"
 #include "classes/gf/GfDataBdat.h"
+#include "classes/gf/GfBdatMP.h"
 #include "plugin/Bdat.h"
 #include "gf/GfDataQuest.h"
 #include "ui/uiDateTime.h"
@@ -71,6 +72,11 @@ static GfMenuMissionAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuMissionAdapter::update_MissionFieldSkillBladeMax, {0, 0, 6}},
 };
 
+GfMenuMissionAdapter::GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_update(), m_converter(nullptr), m_missionId(0), m_missionRow(0),
+      m_stat(0), m_member(0), m_condType(0), m_bladeList(nullptr), m_slot(0), m_useMissionList(false), m_texts(),
+      m_reservedEC(false), m_reservedF0(0) {}
+
 GfMenuMissionAdapter::~GfMenuMissionAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;
@@ -79,6 +85,16 @@ GfMenuMissionAdapter::~GfMenuMissionAdapter() {
     if (m_bladeList != nullptr) {
         m_bladeList->release();
         m_bladeList = nullptr;
+    }
+}
+
+inline void GfMenuMissionAdapter::findMissionRow() {
+    GfBdatMP* mp = GfBdatMP::get();
+    for (unsigned int row = mp->fn_71002389B0(), end = mp->fn_71002389C0(); row < end; row++) {
+        if (mp->fn_7100238A00(row) == m_missionId) {
+            m_missionRow = row;
+            break;
+        }
     }
 }
 
@@ -293,7 +309,11 @@ bool GfMenuMissionAdapter::update_MissionRewardMerPoint() {
 bool GfMenuMissionAdapter::update_MissionFieldSkill() {
     unsigned char* bdat;
     unsigned int id;
-    if (!GfDataMercenaries::getFieldSkillInfo(bdat, id, m_missionId, m_slot)) {
+    if (m_useMissionList == true && m_missionRow != 0) {
+        if (!GfDataMercenaries::fn_71002A11D0(bdat, id, m_missionId, m_missionRow, m_slot)) {
+            return false;
+        }
+    } else if (!GfDataMercenaries::getFieldSkillInfo(bdat, id, m_missionId, m_slot)) {
         return false;
     }
     ui::UIStr text(bdat, id);
@@ -306,7 +326,7 @@ bool GfMenuMissionAdapter::update_MissionCond() {
         return false;
     }
     GfRequestBladeData data = {};
-    if (!GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
+    if (!getCondition(data)) {
         return false;
     }
     unsigned char* bdat = nullptr;
@@ -359,20 +379,25 @@ bool GfMenuMissionAdapter::update_MissionCond() {
 }
 
 bool GfMenuMissionAdapter::update_MissionCondIcon() {
-    if (m_slot < 3) {
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
-            setNumber(data.m_type - 1);
-            return true;
-        }
+    if (m_slot >= 3) {
+        return false;
     }
-    return false;
+    GfRequestBladeData data = {};
+    if (!getCondition(data)) {
+        return false;
+    }
+    setNumber(data.m_type - 1);
+    return true;
 }
 
 bool GfMenuMissionAdapter::update_MissionCondParam() {
-    if (m_slot < 3) {
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot) && data.m_type == 2) {
+    if (m_slot >= 3) {
+        return false;
+    }
+    GfRequestBladeData data = {};
+    if (getCondition(data)) {
+        switch (data.m_type) {
+        case 2:
             setNumber(data.m_level);
             return true;
         }
@@ -381,19 +406,13 @@ bool GfMenuMissionAdapter::update_MissionCondParam() {
 }
 
 bool GfMenuMissionAdapter::update_MissionCondLv() {
-    if (m_slot < 3) {
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
-            if (data.m_type == 5) {
-                setNumber(data.m_level);
-                return true;
-            }
-            if (data.m_type == 6) {
-                setNumber(data.m_level);
-                return true;
-            }
-            return false;
-        }
+    if (m_slot >= 3) {
+        return false;
+    }
+    GfRequestBladeData data = {};
+    if (getCondition(data) && (data.m_type == 5 || data.m_type == 6)) {
+        setNumber(data.m_level);
+        return true;
     }
     return false;
 }
@@ -403,7 +422,7 @@ bool GfMenuMissionAdapter::update_MissionCondParamIcon() {
         return false;
     }
     GfRequestBladeData data = {};
-    if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot) && data.m_type == m_condType) {
+    if (getCondition(data) && data.m_type == m_condType) {
         int icon;
         if (data.m_type == 1) {
             icon = data.m_param;
@@ -421,41 +440,47 @@ bool GfMenuMissionAdapter::update_MissionCondParamIcon() {
 }
 
 bool GfMenuMissionAdapter::update_MissionCondBladeMax() {
-    if (m_slot < 3) {
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
-            setNumber(data.m_count == 0 ? 1 : data.m_count);
-            return true;
-        }
+    if (m_slot >= 3) {
+        return false;
     }
-    return false;
+    GfRequestBladeData data = {};
+    if (!getCondition(data)) {
+        return false;
+    }
+    setNumber(data.m_count == 0 ? 1 : data.m_count);
+    return true;
 }
 
 bool GfMenuMissionAdapter::update_MissionCondBladeCount() {
-    if (m_slot < 3) {
-        if (m_bladeList == nullptr || m_bladeList->getSize() == 0) {
-            return false;
-        }
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
-            setNumber(GfMenuObjUtil::getMissionCondBladeCount(data, m_bladeList));
-            return true;
-        }
+    if (m_slot >= 3) {
+        return false;
     }
-    return false;
+    if (m_bladeList == nullptr || m_bladeList->getSize() == 0) {
+        return false;
+    }
+    GfRequestBladeData data = {};
+    if (!getCondition(data)) {
+        return false;
+    }
+    setNumber(GfMenuObjUtil::getMissionCondBladeCount(data, m_bladeList));
+    return true;
 }
 
 bool GfMenuMissionAdapter::update_MissionCondCheckIcon() {
-    if (m_slot < 3 && m_bladeList != nullptr && m_bladeList->getSize() != 0) {
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
-            unsigned int count = GfMenuObjUtil::getMissionCondBladeCount(data, m_bladeList);
-            unsigned int need = data.m_count == 0 ? 1 : data.m_count;
-            setNumber(count >= need);
-            return true;
-        }
+    if (m_slot >= 3) {
+        return false;
     }
-    return false;
+    if (m_bladeList == nullptr || m_bladeList->getSize() == 0) {
+        return false;
+    }
+    GfRequestBladeData data = {};
+    if (!getCondition(data)) {
+        return false;
+    }
+    unsigned int count = GfMenuObjUtil::getMissionCondBladeCount(data, m_bladeList);
+    unsigned int need = data.m_count == 0 ? 1 : data.m_count;
+    setNumber(count >= need);
+    return true;
 }
 
 bool GfMenuMissionAdapter::update_MissionCondCheckDisp() {
@@ -465,15 +490,16 @@ bool GfMenuMissionAdapter::update_MissionCondCheckDisp() {
     if (m_slot == -1) {
         return GfMenuObjUtil::checkMissionCond(m_missionId, m_bladeList);
     }
-    if (m_slot < 3) {
-        GfRequestBladeData data = {};
-        if (GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot)) {
-            unsigned int count = GfMenuObjUtil::getMissionCondBladeCount(data, m_bladeList);
-            unsigned int need = data.m_count == 0 ? 1 : data.m_count;
-            return count >= need;
-        }
+    if (m_slot >= 3) {
+        return false;
     }
-    return false;
+    GfRequestBladeData data = {};
+    if (!getCondition(data)) {
+        return false;
+    }
+    unsigned int count = GfMenuObjUtil::getMissionCondBladeCount(data, m_bladeList);
+    unsigned int need = data.m_count == 0 ? 1 : data.m_count;
+    return count >= need;
 }
 
 bool GfMenuMissionAdapter::update_MissionTeamIcon() {
@@ -726,6 +752,9 @@ void GfMenuMissionAdapter::update(const fw::UpdateInfo& info) {
         unsigned int mission = m_converter->getMissionId();
         if (mission != m_missionId) {
             m_missionId = mission;
+            if (m_useMissionList == true) {
+                findMissionRow();
+            }
             setChange();
         }
     }

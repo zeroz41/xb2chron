@@ -65,6 +65,10 @@ public:
     static bool getMsgZoneName(unsigned char*& bdat, unsigned int& id, unsigned int mission);
     static bool getMsgSummaryName(unsigned char*& bdat, unsigned int& id, unsigned int mission);
     static bool getFieldSkillInfo(unsigned char*& bdat, unsigned int& id, unsigned int mission, unsigned int slot);
+    // Switch 2: getFieldSkillInfo for a mission's MP_MissionList row (it follows getFieldSkillInfo; the mission
+    // adapter's callbacks call it with the row when the adapter has one, see GfMenuMissionAdapter::m_missionRow)
+    static bool fn_71002A11D0(unsigned char*& bdat, unsigned int& id, unsigned int mission, unsigned int row,
+                              unsigned int slot);
     static unsigned int getFieldSkill(unsigned int mission, unsigned int slot);
     static unsigned int getFieldSkill1(unsigned int mission);
     static unsigned int getFieldSkill2(unsigned int mission);
@@ -73,6 +77,9 @@ public:
     static QuestID getMissionQuestID(unsigned int mission);
     static unsigned int getMissionTime(unsigned int mission);
     static bool getRequestCondition(GfRequestBladeData& data, unsigned int mission, unsigned int slot);
+    // Switch 2: getRequestCondition for a mission's MP_MissionList row (it follows getRequestCondition: the task's
+    // "TaskType%d"/"TaskID%d" of the row, then the same Request* columns); same callers as fn_71002A11D0
+    static bool fn_71002A15F0(GfRequestBladeData& data, unsigned int mission, unsigned int row, unsigned int slot);
     // the first blade (1001-1422) a party condition of the task after the mission's quest names, 0 for none
     static unsigned int getBladeWithLeader(unsigned int mission);
     static bool isValidTeamID(unsigned int teamId);

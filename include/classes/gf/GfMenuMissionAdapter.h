@@ -5,6 +5,7 @@
 #include "mm/mtl/Delegate.h"
 #include "gf/GfDataMercenaries.h"
 #include "mm/mtl/IntrusivePtr.h"
+#include "mm/mtl/FixStr.h"
 
 namespace fw { class UpdateInfo; }
 namespace ui { class UIObjectPlugin; }
@@ -30,9 +31,8 @@ public:
         bool (GfMenuMissionAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_update(), m_converter(nullptr), m_missionId(0), m_stat(0),
-          m_member(0), m_condType(0), m_bladeList(nullptr), m_slot(0) {}
+    // Switch 2 has it out of line (0x71003B9C00, before create)
+    GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuMissionAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     // Switch 2 adds the last argument (the createFrom* functions pass false; set, create stores the flag at 0x7c and
@@ -103,15 +103,26 @@ public:
     bool update_MissionFieldSkillLevelCount();
     bool update_MissionFieldSkillBladeCount();
     bool update_MissionFieldSkillBladeMax();
+    // Switch 2: m_missionRow = the MP_MissionList row whose "MerMissionID" is m_missionId (create and update inline
+    // it; the name is not the original's)
+    void findMissionRow();
+    // the condition in slot m_slot: Switch 2 reads it from the mission's MP_MissionList row when create was asked to
+    // find one (the condition callbacks all inline it; the name is not the original's)
+    bool getCondition(GfRequestBladeData& data) {
+        if (m_useMissionList == true && m_missionRow != 0) {
+            return GfDataMercenaries::fn_71002A15F0(data, m_missionId, m_missionRow, m_slot);
+        }
+        return GfDataMercenaries::getRequestCondition(data, m_missionId, m_slot);
+    }
 
     // the field names are not the original's: create sets the callback and the mission, update takes the
     // mission from the converter and keeps getStat's answer
     mm::mtl::Delegate<bool()> m_update;
     IConverter* m_converter;  // owned
     unsigned int m_missionId;
-    // Switch 2: a GfBdatBlade row index; create (new last argument set, flag at 0x7c) and update store the row whose
-    // value equals m_missionId (SW2 create 0x71003B9D40, update 0x71003BD1E0)
-    unsigned char pad_5c[4];
+    // Switch 2: the MP_MissionList row whose "MerMissionID" (GfBdatMP::fn_7100238A00) is m_missionId, 0 for none;
+    // create (when asked) and update look it up. The name is not the original's.
+    unsigned int m_missionRow;
     int m_stat;  // getStat(m_missionId, false) as update last saw it
     // the team member (index into GfDataMercenaries::getTeamMember) the MemberFieldSkill callbacks show; the name is
     // not the original's
@@ -119,9 +130,14 @@ public:
     int m_condType;  // update_MissionCondParamIcon shows the condition only when it is of this type
     GfMenuBladeList* m_bladeList;  // referenced; the blades the condition callbacks count
     int m_slot;  // the condition or field skill slot the callbacks show (0..2)
-    // Switch 2 (0xF8 bytes, constructor 0x71003B9C00): 0x7c a flag from create's new last argument (the condition
-    // callbacks then read the 0x5c row), then three 0x24-byte text buffers at 0x80/0xa4/0xc8 and fields to 0xf8
-    unsigned char pad_7c[0xf8 - 0x7c];
+    // Switch 2 (0xF8 bytes, constructor 0x71003B9C00): create's last argument; the condition and field skill
+    // callbacks then read the m_missionRow row. The name is not the original's.
+    bool m_useMissionList;
+    // Switch 2: texts create copies from the object (the first: the object's text, for types 48-50 and 52); the
+    // name is not the original's
+    mm::mtl::FixStr<32> m_texts[3];
+    bool m_reservedEC;  // the constructor clears it (not the original's name)
+    int m_reservedF0;   // the constructor clears it; a Switch 2 callback (0x71003BC780) shows it (not the original's name)
 };
 }  // namespace gf
 
