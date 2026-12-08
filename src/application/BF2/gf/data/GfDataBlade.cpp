@@ -27,6 +27,9 @@
 #include "gf/GfDataQuest.h"
 #include "gf/GfDataShop.h"
 #include "gf/GfDataUtil.h"
+#include "classes/gf/TUnk_E43D70.h"
+#include "classes/gf/DataObjBlade.h"
+#include "classes/gf/DataParamAcc.h"
 #include "gf/SDataBlade.h"
 #include "gf/SDataGame.h"
 #include "gf/GfQuestInfo.h"
@@ -1947,6 +1950,103 @@ unsigned int GfDataNanakoori::getItemForSoulLevelUp() {
     return 25177;
 }
 
+// the mission's clear flag (a 1-bit local game flag), 0 for none. The Switch 2 build inlines it into every caller
+// (no copy left), so it is defined inline here; Switch 1 kept it out of line (0x7100254144, the compares in this
+// order).
+inline unsigned int GfDataNanakoori::getNanakooriMissionClearFlg1Offset(unsigned int mission) {
+    if (mission == 0xC5) {
+        return 0x1;
+    }
+    if (mission == 0xC6) {
+        return 0x2;
+    }
+    if (mission == 0xC7) {
+        return 0x3;
+    }
+    if (mission == 0xD0) {
+        return 0x4;
+    }
+    if (mission == 0xD1) {
+        return 0x5;
+    }
+    if (mission == 0xD2) {
+        return 0x6;
+    }
+    if (mission == 0xC1) {
+        return 0x15;
+    }
+    if (mission == 0xC2) {
+        return 0x16;
+    }
+    if (mission == 0xC3) {
+        return 0x17;
+    }
+    if (mission == 0xC4) {
+        return 0x18;
+    }
+    if (mission == 0xCB) {
+        return 0x19;
+    }
+    if (mission == 0xCC) {
+        return 0x1A;
+    }
+    if (mission == 0xCD) {
+        return 0x1B;
+    }
+    if (mission == 0xCE) {
+        return 0x1C;
+    }
+    if (mission == 0xCF) {
+        return 0x1D;
+    }
+    if (mission == 0xB2) {
+        return 0x29;
+    }
+    if (mission == 0xB3) {
+        return 0x2A;
+    }
+    if (mission == 0xB4) {
+        return 0x2B;
+    }
+    if (mission == 0xB5) {
+        return 0x2C;
+    }
+    if (mission == 0xB6) {
+        return 0x2D;
+    }
+    if (mission == 0xB7) {
+        return 0x2E;
+    }
+    if (mission == 0xB8) {
+        return 0x2F;
+    }
+    if (mission == 0xB9) {
+        return 0x30;
+    }
+    if (mission == 0xBA) {
+        return 0x31;
+    }
+    if (mission == 0xBB) {
+        return 0x32;
+    }
+    if (mission == 0xBC) {
+        return 0x33;
+    }
+    if (mission == 0xBD) {
+        return 0x34;
+    }
+    if (mission == 0xBE) {
+        return 0x35;
+    }
+    if (mission == 0xBF) {
+        return 0x36;
+    }
+    if (mission == 0xC0) {
+        return 0x37;
+    }
+    return 0;
+}
+
 unsigned int GfDataNanakoori::getClearMissionForSpecial() {
     // Proposed name, not the original's (the loop is unrolled; the array leaves no data)
     static const unsigned short s_specialMissions[6] = {0xC5, 0xC6, 0xC7, 0xD0, 0xD1, 0xD2};
@@ -3188,6 +3288,10 @@ unsigned int GfDataMercenaries::getTeamPower(unsigned int teamId) {
 
 bool GfDataMercenaries::isValidTeamID(unsigned int teamId) {
     return getTeamByTeamID(teamId) != nullptr;
+}
+
+void GfDataMercenaries::addTeam() {
+    GfDataManager::getDataGame()->m_teams.push_back(Team(getTeamNum() + 1));
 }
 
 GfDataMercenaries::Team* GfDataMercenaries::getTeamByIndex(unsigned int index) {
@@ -4632,8 +4736,15 @@ unsigned int GfDataDriver::getHpMaxRev(const SDataDriver& data) {
     for (int i = 0; i < getMaxSetBladeNum(data); i++) {
         unsigned int blade = getBlade(data, i);
         if (blade != 0) {
+            TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            unsigned int pair = blade == 1113 ? 1114 : blade == 1114 ? 1113 : 0;
+            if (pair != 0) {
+                rev += GfDataBlade::getHpMaxRev(pair);
+            }
             rev += GfDataBlade::getHpMaxRev(blade);
-            set1002 |= blade == 1002;
+            if (blade == 1002) {
+                set1002 = true;
+            }
         }
     }
     if (data.m_id == 1 && !GfDataBlade::isActivateUnuse(1002) && !set1002) {
@@ -4654,6 +4765,12 @@ unsigned int GfDataDriver::getStrengthRev(const SDataDriver& data) {
     for (int i = 0; i < getMaxSetBladeNum(data); i++) {
         unsigned int blade = getBlade(data, i);
         if (blade != 0) {
+            // Switch 2: the blade TUnk_E43D70 maps it to, and the other of the paired blades 1113/1114 with it
+            TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            unsigned int pair = blade == 1113 ? 1114 : blade == 1114 ? 1113 : 0;
+            if (pair != 0) {
+                rev += GfDataBlade::getStrengthRev(pair);
+            }
             rev += GfDataBlade::getStrengthRev(blade);
         }
     }
@@ -4672,6 +4789,11 @@ unsigned int GfDataDriver::getPowEtherRev(const SDataDriver& data) {
     for (int i = 0; i < getMaxSetBladeNum(data); i++) {
         unsigned int blade = getBlade(data, i);
         if (blade != 0) {
+            TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            unsigned int pair = blade == 1113 ? 1114 : blade == 1114 ? 1113 : 0;
+            if (pair != 0) {
+                rev += GfDataBlade::getPowerEtherRev(pair);
+            }
             rev += GfDataBlade::getPowerEtherRev(blade);
         }
     }
@@ -4690,6 +4812,11 @@ unsigned int GfDataDriver::getDexRev(const SDataDriver& data) {
     for (int i = 0; i < getMaxSetBladeNum(data); i++) {
         unsigned int blade = getBlade(data, i);
         if (blade != 0) {
+            TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            unsigned int pair = blade == 1113 ? 1114 : blade == 1114 ? 1113 : 0;
+            if (pair != 0) {
+                rev += GfDataBlade::getDexRev(pair);
+            }
             rev += GfDataBlade::getDexRev(blade);
         }
     }
@@ -4708,6 +4835,11 @@ unsigned int GfDataDriver::getAgilityRev(const SDataDriver& data) {
     for (int i = 0; i < getMaxSetBladeNum(data); i++) {
         unsigned int blade = getBlade(data, i);
         if (blade != 0) {
+            TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            unsigned int pair = blade == 1113 ? 1114 : blade == 1114 ? 1113 : 0;
+            if (pair != 0) {
+                rev += GfDataBlade::getAgilityRev(pair);
+            }
             rev += GfDataBlade::getAgilityRev(blade);
         }
     }
@@ -4726,6 +4858,11 @@ unsigned int GfDataDriver::getLuckRev(const SDataDriver& data) {
     for (int i = 0; i < getMaxSetBladeNum(data); i++) {
         unsigned int blade = getBlade(data, i);
         if (blade != 0) {
+            TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            unsigned int pair = blade == 1113 ? 1114 : blade == 1114 ? 1113 : 0;
+            if (pair != 0) {
+                rev += GfDataBlade::getLuckRev(pair);
+            }
             rev += GfDataBlade::getLuckRev(blade);
         }
     }
@@ -5043,9 +5180,7 @@ unsigned int GfDataDriver::getFavorite(unsigned int driver, FAVORITE favorite) {
     if (static_cast<unsigned int>(favorite) <= 1) {
         return GfBdatChrDr::get()->getChrDrFavoriteCategory(driver, favorite);
     }
-    switch (favorite) {
-    case 2:
-    case 3:
+    if (favorite == 2 || favorite == 3) {
         return GfBdatChrDr::get()->getChrDrFavoriteItem(driver, favorite - 2);
     }
     return 0;
@@ -5419,9 +5554,13 @@ unsigned int GfDataHitonowa::getEntryOn(unsigned int id) {
     if (rsc == 0) {
         return 0;
     }
-    for (unsigned int i = 0; i < 256; i++) {
-        if (GfGameFlag::getLocal(8, i + 0x10C4) == rsc - 0xED02) {
-            return i + 1;
+    // the count goes up before the compare: the loop keeps its test at the top (the original's shape)
+    unsigned int entry = 0;
+    while (entry < 256) {
+        unsigned int value = GfGameFlag::getLocal(8, entry + 0x10C4);
+        entry++;
+        if (value == rsc - 0xED02) {
+            return entry;
         }
     }
     return 0;
@@ -5435,9 +5574,12 @@ unsigned int GfDataHitonowa::getEntryComplete(unsigned int id) {
     if (rsc == 0) {
         return 0;
     }
-    for (unsigned int i = 0; i < 256; i++) {
-        if (GfGameFlag::getLocal(8, i + 0x11C5) == rsc - 0xED02) {
-            return i + 1;
+    unsigned int entry = 0;
+    while (entry < 256) {
+        unsigned int value = GfGameFlag::getLocal(8, entry + 0x11C5);
+        entry++;
+        if (value == rsc - 0xED02) {
+            return entry;
         }
     }
     return 0;
@@ -6783,9 +6925,7 @@ unsigned int GfDataBlade::getFavorite(unsigned int blade, FAVORITE favorite) {
     unsigned int index = getBladeIndex(blade);
     SDataGame* game = GfDataManager::getDataGame();
     SDataBlade& data = game->m_blades[index];
-    switch (favorite) {
-    case 2:
-    case 3:
+    if (favorite == 2 || favorite == 3) {
         return data.m_favorites[favorite - 2].m_item;
     }
     if (static_cast<unsigned int>(favorite) <= 1) {
@@ -7327,18 +7467,14 @@ void GfDataDriver::setDriverArtsLevel(unsigned int driver, unsigned int arts, un
 
 mm::Vec3* GfDataParty::getSavePos(unsigned int index, bool flag) {
     SDataGame* game = GfDataManager::getDataGame();
-    if (flag) {
-        return &game->m_savePos[index];
-    }
-    return &game->m_savePos2[index];
+    mm::Vec3* pos = flag ? game->m_savePos : game->m_savePos2;
+    return &pos[index];
 }
 
 mm::Vec3* GfDataParty::getSaveRot(unsigned int index, bool flag) {
     SDataGame* game = GfDataManager::getDataGame();
-    if (flag) {
-        return &game->m_saveRot[index];
-    }
-    return &game->m_saveRot2[index];
+    mm::Vec3* rot = flag ? game->m_saveRot : game->m_saveRot2;
+    return &rot[index];
 }
 
 bool GfDataParty::isExistBlade(unsigned int index, unsigned int blade) {
@@ -8669,7 +8805,7 @@ bool GfDataDriver::isEquipDefaultAcce(unsigned int driver) {
     if (driver == 0) {
         return false;
     }
-    return getSDataDriver(driver).m_defaultAcceDone;
+    return getSDataDriver(driver).m_defaultAcceDone != 0;
 }
 
 int GfDataDriver::getMaxSetBladeNum(unsigned int driver) {
@@ -9341,6 +9477,26 @@ unsigned int GfDataDriver::getEquipWpnAcce(unsigned int driver) {
         return GfDataManager::getDataGameIra()->m_drivers[driver - 0x11].m_item;
     }
     return 0;
+}
+
+// Switch 2: the attribute of the blade TUnk_E43D70 maps the object's blade to, else the object's own
+unsigned int DataParamAcc::fn_71002A4FA0(int index) const {
+    unsigned int blade = getBlade(index, false);
+    if (TUnk_E43D70::s_instance->fn_710062E580(blade, blade)) {
+        DataObjBlade obj(blade);
+        return obj.getAttribute(false, index);
+    }
+    return getAttribute(index, false);
+}
+
+// Switch 2: the weapon type of the blade TUnk_E43D70 maps the object's blade to, else the object's own
+unsigned int GfDataBlade::fn_71002A50B0(const DataParamAcc& acc, int index) {
+    unsigned int blade = acc.getBlade(index, false);
+    if (TUnk_E43D70::s_instance->fn_710062E580(blade, blade)) {
+        DataObjBlade obj(blade);
+        return obj.getWeaponType(false, index);
+    }
+    return acc.getWeaponType(index, false);
 }
 
 }  // namespace gf

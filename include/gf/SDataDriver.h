@@ -84,8 +84,9 @@ public:
     // it; the name is not the original's)
     unsigned char m_stateFlag;
     // 0x572: the driver's default accessory was handed out (GfGameUtil::execEquipDriverDefaultAcce sets it, its
-    // isEquipDefaultAcce check reads it; the name is not the original's)
-    bool m_defaultAcceDone;
+    // isEquipDefaultAcce check reads it; the name is not the original's). Not a bool: the Switch 2 reader compares
+    // the byte with zero
+    unsigned char m_defaultAcceDone;
     // 0x573: bit 0 or 1 (by a flag) set by GfDataDriver::setKizunaringComplete and tested by isKizunaringComplete, whose one caller
     // is GfMenuObjDrKizunaRing::seqComplete (the name is not the original's)
     unsigned char m_kizunaRingFlags;

@@ -22,6 +22,11 @@ public:
     static unsigned int getMissionMapID(unsigned int mission);
     // a team, as the game data keeps them (0x28 bytes); the name is not the original's
     struct Team {
+        // inline: addTeam pushes a new team with only its id set; Switch 1's copy carries the temporary's unset
+        // bytes after m_missionEnd along, so the fields are set one by one
+        explicit Team(unsigned int teamId)
+            : m_members(), m_quest(), m_teamId(teamId), m_mission(0), m_secondCount(0), m_missionTime(),
+              m_missionTimeTotal(), m_missionEnd(false) {}
         unsigned short m_members[6];  // its blades (getTeamMember; getTeamLeader reads the first)
         // the mission's quest (GfGameMercenaries::orderMission stores getMissionQuestID; the name is not the original's)
         QuestID m_quest;
