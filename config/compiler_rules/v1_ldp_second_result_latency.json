@@ -1,0 +1,118 @@
+{
+ "about": [
+  "build.clang_patches rule `v1-ldp-second-result-latency`: the AArch64 machine scheduler's model for Neoverse V1",
+  "(NeoverseV1Model, which -mcpu or -mtune neoverse-v1, neoverse-512tvb, cortex-x1 and cortex-x1c pick) gives the",
+  "second register a load pair of S or D registers writes (LDPSi, LDPDi, LDNPSi, LDNPDi: `ldp s0, s1, [x1]`) the load's",
+  "latency, 6 cycles, as the first, so the scheduler keeps a use of it as far from the load as one of the first. Every",
+  "LLVM release with the model (17 to 22) writes that second register with V1Write_0c_0Z (AArch64SchedNeoverseV1.td,",
+  "`^LDN?P[SD]i$`), 0 cycles, so its users (a store of the value) come right after the load. The rule is empirical:",
+  "with it a whole C++ code base built with -mtune=cortex-x1 matched more functions and lost none (an llc built with",
+  "the second result's latency set to 6, or to the first result's, gave the same code). It is data, not code, and no",
+  "option sets it: the four classes' WriteLatencyIdx in NeoverseV1ModelSchedClasses go from 335 to 201 in",
+  "AArch64WriteLatencyTable, which every AArch64 model shares (entry 336, the 0-cycle write, is also other models' and",
+  "other writes'): 335 and 336 are (6 cycles, write resource 0) and (0, 0); 201 and 202 are both (6, 0), so the first",
+  "result stays as it was and no other class changes. zkit applies a patch to a copy of the binary whose SHA-256 is the",
+  "patch's `sha256` (the official release, or the copy any of no-large-offset-merge, licm-cheap-copies,",
+  "no-successor-update-merge, no-ubfm-narrowing, no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat,",
+  "no-fpr-int-stores and ge-zero-for-gt-minus-one, in that order, made first; those entries take the official one's",
+  "edits, `edits_as`), checks each edit's `old` bytes first and the result against `patched_sha256`",
+  "(build.patched_clang). Offsets are file offsets; each `why` names the class it changes (its index and its",
+  "instructions in an LLVM 22.1.8 build with names). A macOS copy's ad hoc code signature gets the changed pages'",
+  "hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one`",
+   "sha256": "f880448ac6330aedc854edf49c075fcf1c18b28307bb168c70d01262b39be960",
+   "patched_sha256": "89b6fae4018463f27c408ea68b9762dac89946c667a52e746f18971c961f629a",
+   "edits": [
+    {
+     "offset": "0x1326334",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[57] (LDPSi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x1328420",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[659] (LDNPDi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x132843c",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[661] (LDNPSi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x132844a",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[662] (LDPDi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one`",
+   "sha256": "32510b77a124e4db015df875357b09b7605d03954477f64cc3cda8396cb4be25",
+   "patched_sha256": "73eb685f569161e4f0143f3a962cacf2612a56a4b1b530275e7b21fd38258db8",
+   "edits": [
+    {
+     "offset": "0x4b606a4",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[57] (LDPSi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x4b62790",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[659] (LDNPDi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x4b627ac",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[661] (LDNPSi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x4b627ba",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[662] (LDPDi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one`",
+   "sha256": "478608192d3f7df18e2f9f6c87802472006323c5f20d5781e6b1427179579db9",
+   "patched_sha256": "a53c448366b7abec1d3f8d3d50fd702322c77c18015282219d4a4c4d27aaf12a",
+   "edits": [
+    {
+     "offset": "0x58069b4",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[57] (LDPSi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x5808aa0",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[659] (LDNPDi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x5808abc",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[661] (LDNPSi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    },
+    {
+     "offset": "0x5808aca",
+     "old": "4f01",
+     "new": "c900",
+     "why": "NeoverseV1ModelSchedClasses[662] (LDPDi) WriteLatencyIdx 335 -> 201: its 2 entries (6, 0) and (6, 0), not (6, 0) and (0, 0)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+# Compiler rules
+
+The game was built with Nintendo's fork of LLVM, which isn't public. The build uses official LLVM releases instead,
+and these files change them where the fork was measured to differ. Each clang rule is a byte patch to the official
+binary for Linux x86-64, Windows x86-64 and macOS Arm64; the header rule is a text edit to libc++'s `vector`. Both
+are checked by SHA-256 before and after. `xc2.project.json` names them, and zkit applies them in that order and
+keeps the patched copy next to the download.
+
+These are workarounds fitted to this game, not known facts about the fork. Each one was kept because it matched more
+functions across the whole game and lost none. Two of them (`v1_width12_store_uops`, `v1_ldp_second_result_latency`)
+use fitted values that no LLVM release has. Replace or drop a rule when better evidence turns up, and gate the build
+as for any other change.
+
+| File | Applies to | Change |
+|---|---|---|
+| `ctor_evaluation_stops_at_invariant_start.json` | optimiser, clang 19.1.7 | static constructors are evaluated at compile time, except in a file where one initialises a `const` object |
+| `no_large_offset_merge.json` | code generator, clang 22.1.8 | a large constant offset stays a register offset (`ldr w0, [x8, x9]`), not an `add` plus the load's own offset |
+| `licm_cheap_copies.json` | | a constant's `fmov` stays in the loop that uses it |
+| `no_successor_update_merge.json` | | a pointer's increment folds into a load (`ldr x0, [x20], #8`) only when both are in one block |
+| `no_ubfm_narrowing.json` | | a 64-bit bitfield extract whose value fits in 32 bits stays `ubfx x`, not `lsr w` |
+| `no_mi_pl_conditions.json` | | a signed compare with zero uses `lt`/`ge`, not `mi`/`pl` |
+| `v1_width12_store_uops.json` | | the Neoverse V1 scheduling model issues 12 micro-ops a cycle and counts each store one fewer |
+| `no_vreg_use_remat.json` | | a value computed from another register is kept in a register, not computed again where it is used |
+| `no_fpr_int_stores.json` | | a float converted to an integer only to be stored converts in a general register (`fcvtzs w8`, `strh w8`) |
+| `ge_zero_for_gt_minus_one.json` | | `x > -1` compares with 0 and `ge`, not `cmn #1` and `gt` |
+| `v1_ldp_second_result_latency.json` | | in the V1 model, the second register of an `ldp` of S or D registers gets the load's latency |
+| `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
+
+The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a
+patch for each of the three binaries the full list produces. Taking a rule out of the middle means making the later
+rules' patches again.

@@ -275,10 +275,10 @@
           }
         },
         "compiler_version": "clang version 22.1.8",
-        "optimizer_version": "clang version 19.1.7", "optimizer_patches": ["ctor-evaluation-stops-at-invariant-start"],
+        "optimizer_version": "clang version 19.1.7", "optimizer_patches": ["config/compiler_rules/ctor_evaluation_stops_at_invariant_start.json"],
         "trap": "0x00008002",
-        "clang_patches": ["no-large-offset-merge", "licm-cheap-copies", "no-successor-update-merge", "no-ubfm-narrowing", "no-mi-pl-conditions", "v1-width12-store-uops", "no-vreg-use-remat", "no-fpr-int-stores", "ge-zero-for-gt-minus-one", "v1-ldp-second-result-latency"],
-        "header_patches": ["vector-destruct-end-first"],
+        "clang_patches": ["config/compiler_rules/no_large_offset_merge.json", "config/compiler_rules/licm_cheap_copies.json", "config/compiler_rules/no_successor_update_merge.json", "config/compiler_rules/no_ubfm_narrowing.json", "config/compiler_rules/no_mi_pl_conditions.json", "config/compiler_rules/v1_width12_store_uops.json", "config/compiler_rules/no_vreg_use_remat.json", "config/compiler_rules/no_fpr_int_stores.json", "config/compiler_rules/ge_zero_for_gt_minus_one.json", "config/compiler_rules/v1_ldp_second_result_latency.json"],
+        "header_patches": ["config/compiler_rules/vector_destruct_end_first.json"],
         "compiler_download": {
           "folder": "build/compilers/llvm-22.1.8",
           "linux-x86_64": [

@@ -130,17 +130,11 @@ generates the code from it. The flags are:
 add a define of their own). The CPU, tuning and target features are attributes in the bitcode, so they only take
 effect when the first stage sees them.
 
-Where the fork is measured to differ from the official releases, zkit changes them the same way on every host. The
-downloads are checked by SHA-256, and the changed copies are kept beside them. `xc2.project.json` names each change:
-
-- the optimiser evaluates a file's static constructors at compile time, but gives up on all of them when they
-  initialise a `const` object (`ctor-evaluation-stops-at-invariant-start`);
-- the code generator doesn't split a large constant offset into an `add` and the load's own offset
-  (`no-large-offset-merge`), doesn't hoist a constant's `fmov` out of the loop that uses it (`licm-cheap-copies`),
-  and folds a pointer's increment into a load (`ldr x0, [x20], #8`) only when both are in one block
-  (`no-successor-update-merge`);
-- libc++'s `vector` destroys its elements as the SDK's copy does (`vector-destruct-end-first`);
-- a trap is `udf #0x8002`, not clang's `brk #1`.
+Where the fork is measured to differ from the official releases, the build changes them the same way on every host.
+The downloads are checked by SHA-256, and the changed copies are kept beside them. The changes are this project's
+own files in `config/compiler_rules/`, and its README lists what each one does. They are workarounds fitted to this
+game's code, not known facts about the fork. One more difference needs no patch: a trap is `udf #0x8002`, not
+clang's `brk #1` (`trap` in `xc2.project.json`).
 
 The game was linked with lld's relaxations: a load from the GOT next to its `adrp` became an `add`, and an
 `adrp`+`add` within 1 MB became `nop`+`adr`. The build compares with them folded back, so source never has to deal

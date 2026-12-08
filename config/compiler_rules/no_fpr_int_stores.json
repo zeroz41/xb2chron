@@ -1,0 +1,59 @@
+{
+ "about": [
+  "build.clang_patches rule `no-fpr-int-stores`: AArch64 code generation converting a floating-point value whose",
+  "integer result is only stored in a general-purpose register and storing it from there (`fcvtzs w8, s0`, `strh w8,",
+  "[x0]`), as LLVM 19 does, where LLVM 22's store combine (combineStoreValueFPToInt, called by performSTORECombine in",
+  "llvm/lib/Target/AArch64/AArch64ISelLowering.cpp once the DAG is legalized, when NEON is available) converts in the",
+  "SIMD&FP register and stores its low lane (`fcvtzs s0, s0`, `str h0, [x0]`; also `str s0` and `str b0`). No option",
+  "turns the combine off, so the rule is a byte patch: its first test, which returns before the DAG is legalized,",
+  "returns at every combiner level, so it never applies; the other store combines are as before. zkit applies a patch",
+  "to a copy of the binary whose SHA-256 is the patch's `sha256` (the official release, or the copy any of",
+  "no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing, no-mi-pl-conditions,",
+  "v1-width12-store-uops and no-vreg-use-remat, in that order, made first; those entries take the official one's edits,",
+  "`edits_as`), checks each edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang).",
+  "Offsets are file offsets; each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code",
+  "signature gets the changed pages' hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is",
+  "of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat`",
+   "sha256": "2ee6cfcab9f568f004eb86b385cf5c1abd4a96fa1fd67104e424de8c6fb276f0",
+   "patched_sha256": "0334b154ea1d326e496f0599d9eb9bf9e42897ec3ddd2315ebb221ee244a1cdc",
+   "edits": [
+    {
+     "offset": "0x72cc319",
+     "old": "0f8459010000",
+     "new": "90e959010000",
+     "why": "0x72cd319 je 0x72cd478 -> nop; jmp 0x72cd478: the combine returns at every combiner level, as before LLVM 22 had it"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat`",
+   "sha256": "265d9bbd6ec584620f46aabcff8b23a9c6dc70e7cb8a34bb58e358f98e2c9ae8",
+   "patched_sha256": "f34b3ead069eabf90c5d7c2a89fc8c8dd1824f07cd5188a20c091e11f683093b",
+   "edits": [
+    {
+     "offset": "0x157a6d0",
+     "old": "0f84bb900000",
+     "new": "90e9bb900000",
+     "why": "0x14157b2d0 je 0x141584391 -> nop; jmp 0x141584391: the combine returns at every combiner level, as before LLVM 22 had it"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat`",
+   "sha256": "6d30f2832122f39e3277112e489d183e05eab4229763fbdc95a8755f592f8bb2",
+   "patched_sha256": "d451afe9bde943cd207d592c46c4d382d1367931e2a3a59330068072d16a357b",
+   "edits": [
+    {
+     "offset": "0x19d7628",
+     "old": "68030034",
+     "new": "1b000014",
+     "why": "0x1019d7628 cbz w8, 0x1019d7694 -> b 0x1019d7694: the combine returns at every combiner level, as before LLVM 22 had it"
+    }
+   ]
+  }
+ ]
+}

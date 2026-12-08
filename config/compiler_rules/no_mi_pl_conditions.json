@@ -1,0 +1,107 @@
+{
+ "about": [
+  "build.clang_patches rule `no-mi-pl-conditions`: AArch64 code generation tests a signed value against zero (`x < 0`,",
+  "or its inverse) with the conditions LT and GE after a compare with zero (`cmp w0, #0; csel w0, w1, w2, lt`), as LLVM",
+  "21 and earlier did. LLVM 22 (e6b4daf48c1a, \"[AArch64] Support MI and PL\", #150314) gives changeIntCCToAArch64CC",
+  "(llvm/lib/Target/AArch64/AArch64ISelLowering.cpp) the comparison's right-hand side and maps SETLT and SETGE against",
+  "a constant zero to MI and PL, which read only the N flag; getAArch64Cmp (the compare of a select, set or branch) and",
+  "emitConjunctionRec (a chain of conditional compares) pass it. Since MI and PL leave the V flag unread, the compare",
+  "with zero is also folded into the subtraction or addition that made its operand where LLVM 21 kept it",
+  "(AArch64InstrInfo's substituteCmpToZero: `cmp w0, w1; csel ..., mi` for `sub w8, w0, w1; cmp w8, #0; csel ..., lt`).",
+  "No option turns it off, so the rule is a byte patch: each SETLT and SETGE case takes its LT or GE path whatever the",
+  "right-hand side, as when none is passed. An absolute value keeps its MI or PL (LowerABS picks PL itself: `cmp w0,",
+  "#0; cneg w0, w0, mi`), as in LLVM 21; GlobalISel's changeICMPPredToAArch64CC (the instruction selector of -O0),",
+  "which the same commit changed, is not patched. zkit applies a patch to a copy of the binary whose SHA-256 is the",
+  "patch's `sha256` (the official release, or the copy any of no-large-offset-merge, licm-cheap-copies,",
+  "no-successor-update-merge and no-ubfm-narrowing, in that order, made first), checks each edit's `old` bytes first",
+  "and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the",
+  "instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed pages' hashes after",
+  "the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing`",
+   "sha256": "05fd14598f2e6947bf3f747230ae19633efea2f213fe6f6368d0858c39b4aee0",
+   "patched_sha256": "9abe1177b1f0ba68746c8c466c0fe5dec520b766e35f82460c285d831802c201",
+   "function": "as for the official binary (the other rules' edits are elsewhere)",
+   "edits": [
+    {
+     "offset": "0x729da1c",
+     "old": "74",
+     "new": "eb",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0x729da51",
+     "old": "74",
+     "new": "eb",
+     "why": "as for the official binary"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing`",
+   "sha256": "72b1827af2da416a0b1efaaa73384ef7388e6c9fd8ad3d23a62951c0c4ae20dc",
+   "patched_sha256": "0701e1297db2356dada7a41c1bd6f043f4af1e5e77ddf6307af2c71f72b57cb6",
+   "function": "as for the official binary (the other rules' edits are elsewhere)",
+   "edits": [
+    {
+     "offset": "0x1509b9c",
+     "old": "0f84",
+     "new": "90e9",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0x1509bdf",
+     "old": "0f84",
+     "new": "90e9",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0x15b090e",
+     "old": "74",
+     "new": "eb",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0x15b0945",
+     "old": "74",
+     "new": "eb",
+     "why": "as for the official binary"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing`",
+   "sha256": "20cfe31d2a4ef1adc52b8d5888afbc827259e8361c793225c91d7d3e110ab8cc",
+   "patched_sha256": "e9930e8c7b914973df528be4162c6e62a9bb1dbc63119e9d2a531ee4f1cb93e4",
+   "function": "as for the official binary (the other rules' edits are elsewhere)",
+   "edits": [
+    {
+     "offset": "0xce6754",
+     "old": "88008052",
+     "new": "68018052",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0xce67f0",
+     "old": "a8008052",
+     "new": "48018052",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0x176d4c4",
+     "old": "3311931a",
+     "new": "1f2003d5",
+     "why": "as for the official binary"
+    },
+    {
+     "offset": "0x176d52c",
+     "old": "1311931a",
+     "new": "1f2003d5",
+     "why": "as for the official binary"
+    }
+   ]
+  }
+ ]
+}

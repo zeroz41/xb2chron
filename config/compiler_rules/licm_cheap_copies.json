@@ -1,0 +1,63 @@
+{
+ "about": [
+  "build.clang_patches rule `licm-cheap-copies`: machine loop-invariant code motion as LLVM 20 and earlier had it,",
+  "counting every copy as a cheap instruction (MachineLICMImpl::IsCheapInstruction: isAsCheapAsAMove or",
+  "isCopyLike, that is COPY or SUBREG_TO_REG). LLVM 21 (a38cf8573890, \"[MachineLICM] Let targets decide if copy",
+  "instructions are cheap\") keeps only SUBREG_TO_REG, so a cross-class copy of a loop-invariant value (an AArch64",
+  "`fmov s1, w22` of a float constant built in a general register) is no longer cheap and is hoisted out of the",
+  "loop, into a callee-saved register when pressure allows; with the older rule it is hoisted only when that adds",
+  "no register pressure and otherwise stays in the loop beside its use. No option restores it (hoist-cheap-insts",
+  "hoists more, not less), so the rule is a byte patch: IsProfitableToHoist has IsCheapInstruction inlined, and",
+  "the edit replaces its compare of the opcode with SUBREG_TO_REG (12) by one that also accepts COPY (20),",
+  "`(opcode - 12) & ~8 == 0`, made room for by encoding the instructions around it more compactly. zkit applies a",
+  "patch to a copy of the binary whose SHA-256 is the patch's `sha256` (the official release, or the copy",
+  "another rule made first), checks each edit's `old` bytes first and the result against `patched_sha256`",
+  "(build.patched_clang). Offsets are file offsets; each `why` names the instructions (virtual addresses) it",
+  "changes. A macOS copy's ad hoc code signature gets the changed pages' hashes after the edits",
+  "(build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge`",
+   "sha256": "1229ac892afa78c039cb6445d6312b96bc48d25206a60f7ba28938d9641eae44",
+   "patched_sha256": "5126f8fecf1c555d0281d88a34bff801a322bc62fa583adc378150d005ac7a00",
+   "function": "as for the official binary (the other rule's edit is elsewhere)",
+   "edits": [
+    {
+     "offset": "0xba2cca6",
+     "old": "66837b440c4989db4c8b5424080f84dd000000498b43100fb658044531c985db",
+     "new": "4989db4c8b5424080fb7434483e80c83e0f7740c498b431031db4531c90a5804",
+     "why": "as for the official binary"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge`",
+   "sha256": "50098420e5d872ba72e3ef6961ff5802c608f36023513fc2c3e0d4783834fe84",
+   "patched_sha256": "7bf6abb58cfee604f12c108aa706880fe3b2dda50aae1f2c1950c9c70136afd2",
+   "function": "as for the official binary (the other rule's edit is elsewhere)",
+   "edits": [
+    {
+     "offset": "0x12f9be4",
+     "old": "6641837c24540c4c8b5424480f84a2000000498b4424180fb670044531ed85f60f848e000000",
+     "new": "4c8b542448498b4424180fb67004410fb744245483e80c83e0f774054531ed85f6747b0f1f00",
+     "why": "as for the official binary"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge`",
+   "sha256": "2a6f960aa4fc117fca3809b4f8658f6e481bbd759853b3cbd65d373cab9273e5",
+   "patched_sha256": "cccd055142ca9650503eebf80bc3e10fa02c1b1b11708ee3a617c7f3d6577e87",
+   "function": "as for the official binary (the other rule's edit is elsewhere)",
+   "edits": [
+    {
+     "offset": "0x128e944",
+     "old": "e10313aa00013fd62f00805280000037688a40791f310071",
+     "new": "00013fd62f008052a0000037688a40791f3100710419547a",
+     "why": "as for the official binary"
+    }
+   ]
+  }
+ ]
+}

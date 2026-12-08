@@ -1,0 +1,68 @@
+{
+ "about": [
+  "build.clang_patches rule `no-vreg-use-remat`: code generation rematerializes (computes again where it is needed,",
+  "instead of keeping it in a register) only an instruction that reads no virtual register, as LLVM 21 and earlier did,",
+  "where TargetInstrInfo's generic test (isReallyTriviallyReMaterializable, llvm/lib/CodeGen/TargetInstrInfo.cpp)",
+  "returned false for any virtual register's use (\"Don't allow any virtual-register uses. Rematting an instruction with",
+  "virtual register uses would length the live ranges of the uses\"). LLVM 22's isReMaterializableImpl, which AArch64",
+  "uses, no longer has that check, so the register coalescer and the register allocator also compute an address or a",
+  "sum from a register that lives on again where LLVM 21 kept its value: an argument that is also the call's return",
+  "value (strcpy's `returned`), such as `add x20, x21, #8; mov x0, x20; bl strcpy; bl strlen` (x0 kept across the",
+  "call), became `add x0, x21, #8; bl strcpy; add x0, x21, #8; bl strlen`. No option restores the check, so the rule is",
+  "a byte patch: the operand loop's branch that lets a virtual register's use pass takes the function's `return false`",
+  "instead; a physical register is tested as before. zkit applies a patch to a copy of the binary whose SHA-256 is the",
+  "patch's `sha256` (the official release, or the copy any of no-large-offset-merge, licm-cheap-copies,",
+  "no-successor-update-merge, no-ubfm-narrowing, no-mi-pl-conditions and v1-width12-store-uops, in that order, made",
+  "first; those entries take the official one's edits, `edits_as`), checks each edit's `old` bytes first and the result",
+  "against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the instruction (virtual",
+  "address) it changes. A macOS copy's ad hoc code signature gets the changed pages' hashes after the edits",
+  "(build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops`",
+   "sha256": "407a458b303cbe8dcad066ad4deefe7526755fdddf366a07dbecd98a746c4625",
+   "patched_sha256": "2ee6cfcab9f568f004eb86b385cf5c1abd4a96fa1fd67104e424de8c6fb276f0",
+   "edits": [
+    {
+     "offset": "0x5d28d85",
+     "old": "7308",
+     "new": "7363",
+     "why": "0x5d29d85 jae 0x5d29d8f -> jae 0x5d29dea (jmp 0x5d29ebd, the function's `return false`): a virtual register's use returns false, as through LLVM 21, in the second copy"
+    },
+    {
+     "offset": "0xb9ed061",
+     "old": "73d8",
+     "new": "736b",
+     "why": "0xb9ed061 jae 0xb9ed03b -> jae 0xb9ed0ce (xor %eax,%eax, the function's `return false`): a virtual register's use returns false, as through LLVM 21"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops`",
+   "sha256": "1de361d279bc2d6ef384d7c8299d64ea49520d032f8826be7fc8fd10c42f9078",
+   "patched_sha256": "265d9bbd6ec584620f46aabcff8b23a9c6dc70e7cb8a34bb58e358f98e2c9ae8",
+   "edits": [
+    {
+     "offset": "0x2fc9a77",
+     "old": "7308",
+     "new": "73a3",
+     "why": "0x142fca677 jae 0x142fca681 -> jae 0x142fca61c (jmp 0x142fca4c3, the function's `return false`): a virtual register's use returns false, as through LLVM 21"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops`",
+   "sha256": "a201729ff4b6ea3a201f7e171ab1bebdd7e9a5d71bbfaeb7ade0d9c080cf09f2",
+   "patched_sha256": "6d30f2832122f39e3277112e489d183e05eab4229763fbdc95a8755f592f8bb2",
+   "edits": [
+    {
+     "offset": "0x1a7e5f8",
+     "old": "6800c036",
+     "new": "8803c036",
+     "why": "0x101a7e5f8 tbz w8, #24, 0x101a7e604 -> tbz w8, #24, 0x101a7e668 (mov w0, #0, the function's `return false`): a virtual register's use returns false, as through LLVM 21"
+    }
+   ]
+  }
+ ]
+}

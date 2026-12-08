@@ -1,0 +1,79 @@
+{
+ "about": [
+  "build.clang_patches rule `ge-zero-for-gt-minus-one`: AArch64 instruction selection testing a signed comparison with",
+  "-1 by SETGT or SETLE as one with 0 by SETGE or SETLT (`cmp w0, #0`, `csinv w0, w0, wzr, ge` for x > -1 ? x : -1), as",
+  "LLVM 19 does, where LLVM 22's getAArch64Cmp (llvm/lib/Target/AArch64/AArch64ISelLowering.cpp) keeps -1 (`cmn w0,",
+  "#1`, `csinv w0, w0, wzr, gt`): it takes a constant whose absolute value is an arithmetic immediate as legal",
+  "(isLegalCmpImmed), so -1 no longer goes through the adjustment by one that made it 0 before, and turns it into 0",
+  "only when the compare's left operand is an AND (shouldBeAdjustedToZero). No option restores it, so the rule is a",
+  "byte patch: an operand other than an AND goes on to shouldBeAdjustedToZero's test for all ones (SETLE/SETGT by -1 ->",
+  "SETLT/SETGE by 0) instead of returning false; its test for 1 (SETLT/SETGE by 1 -> SETLE/SETGT by 0) is still for an",
+  "AND only, so no other compare changes. The first compare of a chain of conditional compares (`ccmp`) does not go",
+  "through getAArch64Cmp and is left as it is. zkit applies a patch to a copy of the binary whose SHA-256 is the",
+  "patch's `sha256` (the official release, or the copy any of no-large-offset-merge, licm-cheap-copies,",
+  "no-successor-update-merge, no-ubfm-narrowing, no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat and",
+  "no-fpr-int-stores, in that order, made first; those entries take the official one's edits, `edits_as`), checks each",
+  "edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets;",
+  "each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed",
+  "pages' hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores`",
+   "sha256": "0334b154ea1d326e496f0599d9eb9bf9e42897ec3ddd2315ebb221ee244a1cdc",
+   "patched_sha256": "f880448ac6330aedc854edf49c075fcf1c18b28307bb168c70d01262b39be960",
+   "edits": [
+    {
+     "offset": "0x7267453",
+     "old": "756b",
+     "new": "7543",
+     "why": "0x7268453 jne 0x72684c0 -> jne 0x7268498 (the test for all ones): a compare with all ones by SETLE/SETGT becomes one with 0 by SETLT/SETGE whatever its left operand is, as before LLVM 22; a compare with 1 still only when it is an AND"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores`",
+   "sha256": "f34b3ead069eabf90c5d7c2a89fc8c8dd1824f07cd5188a20c091e11f683093b",
+   "patched_sha256": "32510b77a124e4db015df875357b09b7605d03954477f64cc3cda8396cb4be25",
+   "edits": [
+    {
+     "offset": "0x1508d70",
+     "old": "0f85a4000000",
+     "new": "0f8548000000",
+     "why": "0x141509970 jne 0x141509a1a -> jne 0x1415099be (the test for all ones): a compare with all ones by SETLE/SETGT becomes one with 0 by SETLT/SETGE whatever its left operand is, as before LLVM 22; a compare with 1 still only when it is an AND"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores`",
+   "sha256": "d451afe9bde943cd207d592c46c4d382d1367931e2a3a59330068072d16a357b",
+   "patched_sha256": "478608192d3f7df18e2f9f6c87802472006323c5f20d5781e6b1427179579db9",
+   "edits": [
+    {
+     "offset": "0xce62c8",
+     "old": "1a008052",
+     "new": "2d010014",
+     "why": "0x100ce62c8 mov w26, #0x0 -> b 0x100ce677c (the test for all ones): a compare with all ones by SETLE/SETGT becomes one with 0 by SETLT/SETGE whatever its left operand is, as before LLVM 22; a compare with 1 still only when it is an AND"
+    },
+    {
+     "offset": "0xce6f30",
+     "old": "60000054",
+     "new": "a41a527a",
+     "why": "0x100ce6f30 b.eq 0x100ce6f3c -> ccmp w21, #0x12, #0x4, ne: with the `cmp w21, #0x15` before it, equal when the condition is SETLE or SETGT"
+    },
+    {
+     "offset": "0xce6f34",
+     "old": "bf4a0071",
+     "new": "fa179f1a",
+     "why": "0x100ce6f34 cmp w21, #0x12 -> cset w26, eq: the adjusted flag, 0 when the condition is neither (what the `mov w26, #0x0` at 0x100ce62c8 gave before)"
+    },
+    {
+     "offset": "0xce6f38",
+     "old": "819cff54",
+     "new": "a19cff54",
+     "why": "0x100ce6f38 b.ne 0x100ce62c8 -> b.ne 0x100ce62cc: neither condition goes on past the old `false`, now the jump to the test for all ones, with w26 0; SETLE/SETGT go on to 0x100ce6f3c as before"
+    }
+   ]
+  }
+ ]
+}

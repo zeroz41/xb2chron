@@ -1,0 +1,3395 @@
+{
+ "about": [
+  "build.clang_patches rule `v1-width12-store-uops`: the AArch64 machine scheduler's model for Neoverse V1",
+  "(NeoverseV1Model, which -mcpu or -mtune neoverse-v1, neoverse-512tvb, cortex-x1 and cortex-x1c pick) issues 12",
+  "micro-ops a cycle, not 8, and counts each store one micro-op fewer (a plain store or store pair 1, not 2; one with",
+  "writeback 2, not 3), so a function's stores and the moves around them come out in the order code built with such a",
+  "model has them. No LLVM release has this model: V1's stores are 2 micro-ops or more in every release that has it (17",
+  "to 22), and its IssueWidth is 15 in 17 to 21 and 8 in 22. The rule is empirical: the values that matched the most",
+  "functions of a whole C++ code base built with -mtune=cortex-x1, losing none (issue widths 7 to 16 and other store",
+  "counts tried; width 12 with V1's own store counts, or every store 1 micro-op at width 8, matched fewer and lost",
+  "functions). It is data, not code, and no option sets it (-mtune picks the whole model): NeoverseV1Model's IssueWidth",
+  "(the first field of its MCSchedModel) 8 -> 12, and NumMicroOps (the low 13 bits of each entry's first uint16; the",
+  "BeginGroup, EndGroup and RetireOOO bits kept) one less in the 185 entries of NeoverseV1ModelSchedClasses (2304",
+  "MCSchedClassDesc of 14 bytes, a release build having no name field) that only store instructions (mayStore, not",
+  "calls) resolve to, over every predicate of a variant class, and that count more than one: all but LDXP and LDAXP's,",
+  "which LLVM marks mayStore (the same code with or without them). zkit applies a patch to a copy of the binary whose",
+  "SHA-256 is the patch's `sha256` (the official release, or the copy any of no-large-offset-merge, licm-cheap-copies,",
+  "no-successor-update-merge, no-ubfm-narrowing and no-mi-pl-conditions, in that order, made first; those entries take",
+  "the official one's edits, `edits_as`), checks each edit's `old` bytes first and the result against `patched_sha256`",
+  "(build.patched_clang). Offsets are file offsets; each `why` names the class (its index and its SchedWrite names in",
+  "an LLVM 22.1.8 build with them) or the field it changes. A macOS copy's ad hoc code signature gets the changed",
+  "pages' hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions`",
+   "sha256": "9abe1177b1f0ba68746c8c466c0fe5dec520b766e35f82460c285d831802c201",
+   "patched_sha256": "407a458b303cbe8dcad066ad4deefe7526755fdddf366a07dbecd98a746c4625",
+   "edits": [
+    {
+     "offset": "0x13260e2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[15] (WriteAdr_WriteST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1326240",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[40] (WriteSTP) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132624e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[41] (WriteAdr_WriteSTP) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132626a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[43] (WriteSTX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13265ce",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[105] (ST1i16_ST1i32_ST1i64_ST1i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13265dc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[106] (ST1Onev1d_ST1Onev2s_ST1Onev4h_ST1Onev8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13265ea",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[107] (ST1Onev16b_ST1Onev2d_ST1Onev4s_ST1Onev8h) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13265f8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[108] (ST1Twov1d_ST1Twov2s_ST1Twov4h_ST1Twov8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1326606",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[109] (ST1Twov16b_ST1Twov2d_ST1Twov4s_ST1Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1326614",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[110] (ST1Threev16b_ST1Threev1d_ST1Threev2d_ST1) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x1326622",
+     "old": "0800",
+     "new": "0700",
+     "why": "NeoverseV1ModelSchedClasses[111] (ST1Fourv16b_ST1Fourv1d_ST1Fourv2d_ST1Fou) NumMicroOps 8 -> 7"
+    },
+    {
+     "offset": "0x1326630",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[112] (ST1i16_POST_ST1i32_POST_ST1i64_POST_ST1i) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132663e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[113] (ST1Onev1d_POST_ST1Onev2s_POST_ST1Onev4h_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132664c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[114] (ST1Onev16b_POST_ST1Onev2d_POST_ST1Onev4s) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132665a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[115] (ST1Twov1d_POST_ST1Twov2s_POST_ST1Twov4h_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1326668",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[116] (ST1Twov16b_POST_ST1Twov2d_POST_ST1Twov4s) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1326676",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[117] (ST1Threev16b_POST_ST1Threev1d_POST_ST1Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x1326684",
+     "old": "0900",
+     "new": "0800",
+     "why": "NeoverseV1ModelSchedClasses[118] (ST1Fourv16b_POST_ST1Fourv1d_POST_ST1Four) NumMicroOps 9 -> 8"
+    },
+    {
+     "offset": "0x1326692",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[119] (ST2i16_ST2i32_ST2i64_ST2i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13266a0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[120] (ST2Twov2s_ST2Twov4h_ST2Twov8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13266ae",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[121] (ST2Twov16b_ST2Twov2d_ST2Twov4s_ST2Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x13266bc",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[122] (ST2i16_POST_ST2i32_POST_ST2i64_POST_ST2i) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13266ca",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[123] (ST2Twov2s_POST_ST2Twov4h_POST_ST2Twov8b_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13266d8",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[124] (ST2Twov16b_POST_ST2Twov2d_POST_ST2Twov4s) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x13266e6",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[125] (ST3i16_ST3i32_ST3i64_ST3i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x13266f4",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[126] (ST3Threev16b_ST3Threev2d_ST3Threev2s_ST3) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x1326702",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[127] (ST3i16_POST_ST3i32_POST_ST3i64_POST_ST3i) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1326710",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[128] (ST3Threev16b_POST_ST3Threev2d_POST_ST3Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x132671e",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[129] (ST4i16_ST4i32_ST4i64_ST4i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x132672c",
+     "old": "0800",
+     "new": "0700",
+     "why": "NeoverseV1ModelSchedClasses[130] (ST4Fourv16b_ST4Fourv2d_ST4Fourv2s_ST4Fou) NumMicroOps 8 -> 7"
+    },
+    {
+     "offset": "0x132673a",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[131] (ST4i16_POST_ST4i32_POST_ST4i64_POST_ST4i) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1326748",
+     "old": "0900",
+     "new": "0800",
+     "why": "NeoverseV1ModelSchedClasses[132] (ST4Fourv16b_POST_ST4Fourv2d_POST_ST4Four) NumMicroOps 9 -> 8"
+    },
+    {
+     "offset": "0x1327812",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[439] (STR_ZXI) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327820",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[440] (ST1B_IMM_ST1D_IMM_ST1H_IMM_ST1W_IMM_ST1B) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132782e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[441] (ST1H_ST1H_D_ST1H_S) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132783c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[442] (ST1B_ST1D_ST1W_ST1B_D_ST1B_H_ST1B_S_ST1W) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132784a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[443] (ST2B_IMM_ST2D_IMM_ST2H_IMM_ST2W_IMM) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327858",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[444] (ST2H) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1327866",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[445] (ST2B_ST2D_ST2W) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327874",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[446] (ST3B_IMM_ST3H_IMM_ST3W_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x1327882",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[447] (ST3D_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x1327890",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[448] (ST3B_ST3H_ST3W) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x132789e",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[449] (ST3D) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x13278ac",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[450] (ST4B_IMM_ST4H_IMM_ST4W_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x13278ba",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[451] (ST4D_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x13278c8",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[452] (ST4B_ST4H_ST4W) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x13278d6",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[453] (ST4D) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x13278e4",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[454] (STNT1B_ZRI_STNT1D_ZRI_STNT1H_ZRI_STNT1W_) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13278f2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[455] (STNT1H_ZRR) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1327900",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[456] (STNT1B_ZRR_STNT1D_ZRR_STNT1W_ZRR) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132792a",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[459] (SST1B_S_IMM_SST1H_S_IMM_SST1W_IMM) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327938",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[460] (SST1B_D_IMM_SST1H_D_IMM_SST1W_D_IMM_SST1) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327946",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[461] (SST1H_S_SXTW_SCALED_SST1H_S_UXTW_SCALED_) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327954",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[462] (SST1B_D_SXTW_SST1B_D_UXTW_SST1H_D_SXTW_S) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327962",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[463] (SST1H_D_SXTW_SCALED_SST1H_D_UXTW_SCALED_) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327970",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[464] (SST1B_S_SXTW_SST1B_S_UXTW_SST1H_S_SXTW_S) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x132797e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[465] (SST1H_D_SCALED_SST1W_D_SCALED_SST1D_SCAL) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132798c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[466] (SST1B_D_SST1H_D_SST1W_D_SST1D) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327a5e",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[481] (ST3Threev16b_ST3Threev2s_ST3Threev4h_ST3) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x1327a6c",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[482] (ST3Threev16b_POST_ST3Threev2s_POST_ST3Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x1327a7a",
+     "old": "0c00",
+     "new": "0b00",
+     "why": "NeoverseV1ModelSchedClasses[483] (ST4Fourv16b_ST4Fourv2s_ST4Fourv4h_ST4Fou) NumMicroOps 12 -> 11"
+    },
+    {
+     "offset": "0x1327a88",
+     "old": "0d00",
+     "new": "0c00",
+     "why": "NeoverseV1ModelSchedClasses[484] (ST4Fourv16b_POST_ST4Fourv2s_POST_ST4Four) NumMicroOps 13 -> 12"
+    },
+    {
+     "offset": "0x1327dd0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[544] (ST1i16_ST1i32_ST1i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327dde",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[545] (ST1i16_POST_ST1i32_POST_ST1i8_POST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1327dec",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[546] (ST1Threev1d_ST1Threev2s_ST1Threev4h_ST1T) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327dfa",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[547] (ST1Threev1d_POST_ST1Threev2s_POST_ST1Thr) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1327e08",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[548] (ST1Fourv1d_ST1Fourv2s_ST1Fourv4h_ST1Four) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327e16",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[549] (ST1Fourv1d_POST_ST1Fourv2s_POST_ST1Fourv) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1327e24",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[550] (ST2i16_ST2i32_ST2i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1327e32",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[551] (ST2i16_POST_ST2i32_POST_ST2i8_POST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1327e40",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[552] (ST2Twov16b_ST2Twov4s_ST2Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327e4e",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[553] (ST2Twov16b_POST_ST2Twov4s_POST_ST2Twov8h) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1327e5c",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[554] (ST3i16_ST3i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327e6a",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[555] (ST3i16_POST_ST3i8_POST) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1327e78",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[556] (ST3i32) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327e86",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[557] (ST3i32_POST) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1327e94",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[558] (ST3Threev2s_ST3Threev4h_ST3Threev8b) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1327ea2",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[559] (ST3Threev2s_POST_ST3Threev4h_POST_ST3Thr) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x1327eb0",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[560] (ST4i16_ST4i8) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x1327ebe",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[561] (ST4i16_POST_ST4i8_POST) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x1327ecc",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[562] (ST4i32) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x1327eda",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[563] (ST4i32_POST) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x1327ee8",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[564] (ST4Fourv2s_ST4Fourv4h_ST4Fourv8b) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x1327ef6",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[565] (ST4Fourv2s_POST_ST4Fourv4h_POST_ST4Fourv) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x13286d6",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[709] (STNPDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13286e4",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[710] (STNPQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13286f2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[711] (STNPXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1328700",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[712] (STPDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132870e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[713] (STPDpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132871c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[714] (STPDpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132872a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[715] (STPQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1328738",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[716] (STPQpost) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1328746",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[717] (STPQpre) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x1328754",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[718] (STPSpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328762",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[719] (STPSpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328770",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[720] (STPWpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132877e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[721] (STPWpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132878c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[722] (STPXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132879a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[723] (STPXpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13287a8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[724] (STPXpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13287b6",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[725] (STRBBpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13287c4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[726] (STRBBpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13287d2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[727] (STRBpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13287e0",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[728] (STRBpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13287ee",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[729] (STRBroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13287fc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[730] (STRBroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132880a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[731] (STRDpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328818",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[732] (STRDpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328826",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[733] (STRHHpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328834",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[734] (STRHHpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328842",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[735] (STRHHroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1328850",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[736] (STRHHroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132885e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[737] (STRHpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132886c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[738] (STRHpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132887a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[739] (STRHroW) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328888",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[740] (STRHroX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328896",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[741] (STRQpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13288a4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[742] (STRQpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13288b2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[743] (STRQroW) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13288c0",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[744] (STRQroX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13288ce",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[745] (STRQui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13288dc",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[746] (STRSpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13288ea",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[747] (STRSpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13288f8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[748] (STRWpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328906",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[749] (STRWpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328914",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[750] (STRXpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328922",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[751] (STRXpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1328930",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[752] (STURQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132934e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[937] (STRBui_STRDui_STRHui_STRSui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132935c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[938] (STRDroW_STRDroX_STRSroW_STRSroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132936a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[939] (STPSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1329378",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[940] (STURBi_STURDi_STURHi_STURSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1329386",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[941] (STNPSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1329730",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1008] (STNPWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132975a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1011] (STLRB_STLRH_STLRW_STLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1329768",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1012] (STXPW_STXPX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1329776",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1013] (STXRB_STXRH_STXRW_STXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1329784",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1014] (STLXPW_STLXPX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x1329792",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1015] (STLXRB_STLXRH_STLXRW_STLXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x13297a0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1016] (STPWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13297ae",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1017] (STRBBui_STRHHui_STRWui_STRXui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13297bc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1018] (STRBBroW_STRBBroX_STRWroW_STRWroX_STRXro) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13297ca",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1019] (STTRBi_STTRHi_STTRWi_STTRXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x13297d8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1020] (STURBBi_STURHHi_STURWi_STURXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1329b9e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1089] (STRBBroW_STRWroW_STRXroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x1329c2a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1099] (STRDroW_STRSroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a450",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1248] (STURBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a45e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1249] (STURBBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a46c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1250] (STURDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a47a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1251] (STURHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a488",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1252] (STURHHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a496",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1253] (STURWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4a4",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1254] (STTRBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4b2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1255] (STTRHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4c0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1256] (STTRWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4ce",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1257] (STRBui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4dc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1258] (STRDui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4ea",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1259] (STRHui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a4f8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1260] (STRXui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a506",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1261] (STRWui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a514",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1262] (STRBBroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a522",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1263] (STRBBroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a530",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1264] (STRDroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a53e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1265] (STRDroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a54c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1266] (STRWroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a55a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1267] (STRWroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132a93c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1338] (STLLRB_STLLRH_STLLRW_STLLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132ad80",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1416] (ST2B) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132ad8e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1417] (ST2B_IMM_ST2H_IMM) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132ad9c",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[1418] (ST3B_ST3H) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x132adaa",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[1419] (ST3B_IMM_ST3H_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x132adb8",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[1420] (ST4B_ST4H) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x132adc6",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[1421] (ST4B_IMM_ST4H_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x132b17e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1489] (STGPi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132b18c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1490] (STGPpre_STGPpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132b456",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[1541] (ST3H) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x132b464",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[1542] (ST4H) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x132b80e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1609] (STRBBui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132b81c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1610] (STLRW_STLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132b82a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1611] (STLLRW_STLLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132b838",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1612] (STLURWi_STLURXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132b846",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1613] (STLURBi_STLURHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x132b854",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1614] (STXRW_STXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132b862",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1615] (STLXRW_STLXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x132cf84",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[2038] (SST1H_S_SXTW_SCALED_SST1H_S_UXTW_SCALED) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0xacfd5b8",
+     "old": "08000000",
+     "new": "0c000000",
+     "why": "0xacff5b8: NeoverseV1Model's IssueWidth 8 -> 12"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions`",
+   "sha256": "0701e1297db2356dada7a41c1bd6f043f4af1e5e77ddf6307af2c71f72b57cb6",
+   "patched_sha256": "1de361d279bc2d6ef384d7c8299d64ea49520d032f8826be7fc8fd10c42f9078",
+   "edits": [
+    {
+     "offset": "0x4ad6a68",
+     "old": "08000000",
+     "new": "0c000000",
+     "why": "0x144ad7a68: NeoverseV1Model's IssueWidth 8 -> 12"
+    },
+    {
+     "offset": "0x4b60452",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[15] (WriteAdr_WriteST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b605b0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[40] (WriteSTP) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b605be",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[41] (WriteAdr_WriteSTP) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b605da",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[43] (WriteSTX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b6093e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[105] (ST1i16_ST1i32_ST1i64_ST1i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6094c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[106] (ST1Onev1d_ST1Onev2s_ST1Onev4h_ST1Onev8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6095a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[107] (ST1Onev16b_ST1Onev2d_ST1Onev4s_ST1Onev8h) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b60968",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[108] (ST1Twov1d_ST1Twov2s_ST1Twov4h_ST1Twov8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b60976",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[109] (ST1Twov16b_ST1Twov2d_ST1Twov4s_ST1Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b60984",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[110] (ST1Threev16b_ST1Threev1d_ST1Threev2d_ST1) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x4b60992",
+     "old": "0800",
+     "new": "0700",
+     "why": "NeoverseV1ModelSchedClasses[111] (ST1Fourv16b_ST1Fourv1d_ST1Fourv2d_ST1Fou) NumMicroOps 8 -> 7"
+    },
+    {
+     "offset": "0x4b609a0",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[112] (ST1i16_POST_ST1i32_POST_ST1i64_POST_ST1i) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b609ae",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[113] (ST1Onev1d_POST_ST1Onev2s_POST_ST1Onev4h_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b609bc",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[114] (ST1Onev16b_POST_ST1Onev2d_POST_ST1Onev4s) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b609ca",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[115] (ST1Twov1d_POST_ST1Twov2s_POST_ST1Twov4h_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b609d8",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[116] (ST1Twov16b_POST_ST1Twov2d_POST_ST1Twov4s) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b609e6",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[117] (ST1Threev16b_POST_ST1Threev1d_POST_ST1Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x4b609f4",
+     "old": "0900",
+     "new": "0800",
+     "why": "NeoverseV1ModelSchedClasses[118] (ST1Fourv16b_POST_ST1Fourv1d_POST_ST1Four) NumMicroOps 9 -> 8"
+    },
+    {
+     "offset": "0x4b60a02",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[119] (ST2i16_ST2i32_ST2i64_ST2i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b60a10",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[120] (ST2Twov2s_ST2Twov4h_ST2Twov8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b60a1e",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[121] (ST2Twov16b_ST2Twov2d_ST2Twov4s_ST2Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b60a2c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[122] (ST2i16_POST_ST2i32_POST_ST2i64_POST_ST2i) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b60a3a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[123] (ST2Twov2s_POST_ST2Twov4h_POST_ST2Twov8b_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b60a48",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[124] (ST2Twov16b_POST_ST2Twov2d_POST_ST2Twov4s) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b60a56",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[125] (ST3i16_ST3i32_ST3i64_ST3i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b60a64",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[126] (ST3Threev16b_ST3Threev2d_ST3Threev2s_ST3) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x4b60a72",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[127] (ST3i16_POST_ST3i32_POST_ST3i64_POST_ST3i) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b60a80",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[128] (ST3Threev16b_POST_ST3Threev2d_POST_ST3Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x4b60a8e",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[129] (ST4i16_ST4i32_ST4i64_ST4i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b60a9c",
+     "old": "0800",
+     "new": "0700",
+     "why": "NeoverseV1ModelSchedClasses[130] (ST4Fourv16b_ST4Fourv2d_ST4Fourv2s_ST4Fou) NumMicroOps 8 -> 7"
+    },
+    {
+     "offset": "0x4b60aaa",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[131] (ST4i16_POST_ST4i32_POST_ST4i64_POST_ST4i) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b60ab8",
+     "old": "0900",
+     "new": "0800",
+     "why": "NeoverseV1ModelSchedClasses[132] (ST4Fourv16b_POST_ST4Fourv2d_POST_ST4Four) NumMicroOps 9 -> 8"
+    },
+    {
+     "offset": "0x4b61b82",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[439] (STR_ZXI) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61b90",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[440] (ST1B_IMM_ST1D_IMM_ST1H_IMM_ST1W_IMM_ST1B) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61b9e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[441] (ST1H_ST1H_D_ST1H_S) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b61bac",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[442] (ST1B_ST1D_ST1W_ST1B_D_ST1B_H_ST1B_S_ST1W) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61bba",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[443] (ST2B_IMM_ST2D_IMM_ST2H_IMM_ST2W_IMM) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61bc8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[444] (ST2H) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b61bd6",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[445] (ST2B_ST2D_ST2W) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61be4",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[446] (ST3B_IMM_ST3H_IMM_ST3W_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x4b61bf2",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[447] (ST3D_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x4b61c00",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[448] (ST3B_ST3H_ST3W) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x4b61c0e",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[449] (ST3D) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x4b61c1c",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[450] (ST4B_IMM_ST4H_IMM_ST4W_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x4b61c2a",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[451] (ST4D_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x4b61c38",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[452] (ST4B_ST4H_ST4W) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x4b61c46",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[453] (ST4D) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x4b61c54",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[454] (STNT1B_ZRI_STNT1D_ZRI_STNT1H_ZRI_STNT1W_) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61c62",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[455] (STNT1H_ZRR) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b61c70",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[456] (STNT1B_ZRR_STNT1D_ZRR_STNT1W_ZRR) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61c9a",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[459] (SST1B_S_IMM_SST1H_S_IMM_SST1W_IMM) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b61ca8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[460] (SST1B_D_IMM_SST1H_D_IMM_SST1W_D_IMM_SST1) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61cb6",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[461] (SST1H_S_SXTW_SCALED_SST1H_S_UXTW_SCALED_) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b61cc4",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[462] (SST1B_D_SXTW_SST1B_D_UXTW_SST1H_D_SXTW_S) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61cd2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[463] (SST1H_D_SXTW_SCALED_SST1H_D_UXTW_SCALED_) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61ce0",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[464] (SST1B_S_SXTW_SST1B_S_UXTW_SST1H_S_SXTW_S) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b61cee",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[465] (SST1H_D_SCALED_SST1W_D_SCALED_SST1D_SCAL) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61cfc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[466] (SST1B_D_SST1H_D_SST1W_D_SST1D) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b61dce",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[481] (ST3Threev16b_ST3Threev2s_ST3Threev4h_ST3) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x4b61ddc",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[482] (ST3Threev16b_POST_ST3Threev2s_POST_ST3Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x4b61dea",
+     "old": "0c00",
+     "new": "0b00",
+     "why": "NeoverseV1ModelSchedClasses[483] (ST4Fourv16b_ST4Fourv2s_ST4Fourv4h_ST4Fou) NumMicroOps 12 -> 11"
+    },
+    {
+     "offset": "0x4b61df8",
+     "old": "0d00",
+     "new": "0c00",
+     "why": "NeoverseV1ModelSchedClasses[484] (ST4Fourv16b_POST_ST4Fourv2s_POST_ST4Four) NumMicroOps 13 -> 12"
+    },
+    {
+     "offset": "0x4b62140",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[544] (ST1i16_ST1i32_ST1i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6214e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[545] (ST1i16_POST_ST1i32_POST_ST1i8_POST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b6215c",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[546] (ST1Threev1d_ST1Threev2s_ST1Threev4h_ST1T) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b6216a",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[547] (ST1Threev1d_POST_ST1Threev2s_POST_ST1Thr) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b62178",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[548] (ST1Fourv1d_ST1Fourv2s_ST1Fourv4h_ST1Four) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b62186",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[549] (ST1Fourv1d_POST_ST1Fourv2s_POST_ST1Fourv) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b62194",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[550] (ST2i16_ST2i32_ST2i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b621a2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[551] (ST2i16_POST_ST2i32_POST_ST2i8_POST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b621b0",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[552] (ST2Twov16b_ST2Twov4s_ST2Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b621be",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[553] (ST2Twov16b_POST_ST2Twov4s_POST_ST2Twov8h) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b621cc",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[554] (ST3i16_ST3i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b621da",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[555] (ST3i16_POST_ST3i8_POST) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b621e8",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[556] (ST3i32) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b621f6",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[557] (ST3i32_POST) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b62204",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[558] (ST3Threev2s_ST3Threev4h_ST3Threev8b) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b62212",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[559] (ST3Threev2s_POST_ST3Threev4h_POST_ST3Thr) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x4b62220",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[560] (ST4i16_ST4i8) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x4b6222e",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[561] (ST4i16_POST_ST4i8_POST) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x4b6223c",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[562] (ST4i32) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x4b6224a",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[563] (ST4i32_POST) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x4b62258",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[564] (ST4Fourv2s_ST4Fourv4h_ST4Fourv8b) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x4b62266",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[565] (ST4Fourv2s_POST_ST4Fourv4h_POST_ST4Fourv) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x4b62a46",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[709] (STNPDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62a54",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[710] (STNPQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62a62",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[711] (STNPXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62a70",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[712] (STPDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62a7e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[713] (STPDpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62a8c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[714] (STPDpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62a9a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[715] (STPQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62aa8",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[716] (STPQpost) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b62ab6",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[717] (STPQpre) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x4b62ac4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[718] (STPSpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62ad2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[719] (STPSpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62ae0",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[720] (STPWpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62aee",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[721] (STPWpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62afc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[722] (STPXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62b0a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[723] (STPXpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b18",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[724] (STPXpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b26",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[725] (STRBBpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b34",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[726] (STRBBpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b42",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[727] (STRBpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b50",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[728] (STRBpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b5e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[729] (STRBroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62b6c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[730] (STRBroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62b7a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[731] (STRDpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b88",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[732] (STRDpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62b96",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[733] (STRHHpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62ba4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[734] (STRHHpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62bb2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[735] (STRHHroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62bc0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[736] (STRHHroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62bce",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[737] (STRHpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62bdc",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[738] (STRHpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62bea",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[739] (STRHroW) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62bf8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[740] (STRHroX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c06",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[741] (STRQpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c14",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[742] (STRQpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c22",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[743] (STRQroW) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c30",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[744] (STRQroX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c3e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[745] (STRQui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b62c4c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[746] (STRSpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c5a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[747] (STRSpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c68",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[748] (STRWpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c76",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[749] (STRWpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c84",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[750] (STRXpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62c92",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[751] (STRXpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b62ca0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[752] (STURQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b636be",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[937] (STRBui_STRDui_STRHui_STRSui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b636cc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[938] (STRDroW_STRDroX_STRSroW_STRSroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b636da",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[939] (STPSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b636e8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[940] (STURBi_STURDi_STURHi_STURSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b636f6",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[941] (STNPSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63aa0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1008] (STNPWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63aca",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1011] (STLRB_STLRH_STLRW_STLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63ad8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1012] (STXPW_STXPX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b63ae6",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1013] (STXRB_STXRH_STXRW_STXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b63af4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1014] (STLXPW_STLXPX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b63b02",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1015] (STLXRB_STLXRH_STLXRW_STLXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b63b10",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1016] (STPWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63b1e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1017] (STRBBui_STRHHui_STRWui_STRXui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63b2c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1018] (STRBBroW_STRBBroX_STRWroW_STRWroX_STRXro) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63b3a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1019] (STTRBi_STTRHi_STTRWi_STTRXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63b48",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1020] (STURBBi_STURHHi_STURWi_STURXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63f0e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1089] (STRBBroW_STRWroW_STRXroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b63f9a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1099] (STRDroW_STRSroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b647c0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1248] (STURBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b647ce",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1249] (STURBBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b647dc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1250] (STURDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b647ea",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1251] (STURHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b647f8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1252] (STURHHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64806",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1253] (STURWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64814",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1254] (STTRBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64822",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1255] (STTRHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64830",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1256] (STTRWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6483e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1257] (STRBui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6484c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1258] (STRDui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6485a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1259] (STRHui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64868",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1260] (STRXui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64876",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1261] (STRWui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64884",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1262] (STRBBroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64892",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1263] (STRBBroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b648a0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1264] (STRDroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b648ae",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1265] (STRDroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b648bc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1266] (STRWroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b648ca",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1267] (STRWroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b64cac",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1338] (STLLRB_STLLRH_STLLRW_STLLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b650f0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1416] (ST2B) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b650fe",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1417] (ST2B_IMM_ST2H_IMM) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b6510c",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[1418] (ST3B_ST3H) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x4b6511a",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[1419] (ST3B_IMM_ST3H_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x4b65128",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[1420] (ST4B_ST4H) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x4b65136",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[1421] (ST4B_IMM_ST4H_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x4b654ee",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1489] (STGPi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b654fc",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1490] (STGPpre_STGPpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b657c6",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[1541] (ST3H) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x4b657d4",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[1542] (ST4H) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x4b65b7e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1609] (STRBBui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b65b8c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1610] (STLRW_STLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b65b9a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1611] (STLLRW_STLLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b65ba8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1612] (STLURWi_STLURXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b65bb6",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1613] (STLURBi_STLURHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x4b65bc4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1614] (STXRW_STXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b65bd2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1615] (STLXRW_STLXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x4b672f4",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[2038] (SST1H_S_SXTW_SCALED_SST1H_S_UXTW_SCALED) NumMicroOps 4 -> 3"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions`",
+   "sha256": "e9930e8c7b914973df528be4162c6e62a9bb1dbc63119e9d2a531ee4f1cb93e4",
+   "patched_sha256": "a201729ff4b6ea3a201f7e171ab1bebdd7e9a5d71bbfaeb7ade0d9c080cf09f2",
+   "edits": [
+    {
+     "offset": "0x5806762",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[15] (WriteAdr_WriteST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x58068c0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[40] (WriteSTP) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58068ce",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[41] (WriteAdr_WriteSTP) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x58068ea",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[43] (WriteSTX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806c4e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[105] (ST1i16_ST1i32_ST1i64_ST1i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5806c5c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[106] (ST1Onev1d_ST1Onev2s_ST1Onev4h_ST1Onev8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5806c6a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[107] (ST1Onev16b_ST1Onev2d_ST1Onev4s_ST1Onev8h) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5806c78",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[108] (ST1Twov1d_ST1Twov2s_ST1Twov4h_ST1Twov8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5806c86",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[109] (ST1Twov16b_ST1Twov2d_ST1Twov4s_ST1Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5806c94",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[110] (ST1Threev16b_ST1Threev1d_ST1Threev2d_ST1) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x5806ca2",
+     "old": "0800",
+     "new": "0700",
+     "why": "NeoverseV1ModelSchedClasses[111] (ST1Fourv16b_ST1Fourv1d_ST1Fourv2d_ST1Fou) NumMicroOps 8 -> 7"
+    },
+    {
+     "offset": "0x5806cb0",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[112] (ST1i16_POST_ST1i32_POST_ST1i64_POST_ST1i) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806cbe",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[113] (ST1Onev1d_POST_ST1Onev2s_POST_ST1Onev4h_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806ccc",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[114] (ST1Onev16b_POST_ST1Onev2d_POST_ST1Onev4s) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806cda",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[115] (ST1Twov1d_POST_ST1Twov2s_POST_ST1Twov4h_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806ce8",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[116] (ST1Twov16b_POST_ST1Twov2d_POST_ST1Twov4s) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5806cf6",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[117] (ST1Threev16b_POST_ST1Threev1d_POST_ST1Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x5806d04",
+     "old": "0900",
+     "new": "0800",
+     "why": "NeoverseV1ModelSchedClasses[118] (ST1Fourv16b_POST_ST1Fourv1d_POST_ST1Four) NumMicroOps 9 -> 8"
+    },
+    {
+     "offset": "0x5806d12",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[119] (ST2i16_ST2i32_ST2i64_ST2i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5806d20",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[120] (ST2Twov2s_ST2Twov4h_ST2Twov8b) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5806d2e",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[121] (ST2Twov16b_ST2Twov2d_ST2Twov4s_ST2Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5806d3c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[122] (ST2i16_POST_ST2i32_POST_ST2i64_POST_ST2i) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806d4a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[123] (ST2Twov2s_POST_ST2Twov4h_POST_ST2Twov8b_) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5806d58",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[124] (ST2Twov16b_POST_ST2Twov2d_POST_ST2Twov4s) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5806d66",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[125] (ST3i16_ST3i32_ST3i64_ST3i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5806d74",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[126] (ST3Threev16b_ST3Threev2d_ST3Threev2s_ST3) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x5806d82",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[127] (ST3i16_POST_ST3i32_POST_ST3i64_POST_ST3i) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5806d90",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[128] (ST3Threev16b_POST_ST3Threev2d_POST_ST3Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x5806d9e",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[129] (ST4i16_ST4i32_ST4i64_ST4i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5806dac",
+     "old": "0800",
+     "new": "0700",
+     "why": "NeoverseV1ModelSchedClasses[130] (ST4Fourv16b_ST4Fourv2d_ST4Fourv2s_ST4Fou) NumMicroOps 8 -> 7"
+    },
+    {
+     "offset": "0x5806dba",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[131] (ST4i16_POST_ST4i32_POST_ST4i64_POST_ST4i) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5806dc8",
+     "old": "0900",
+     "new": "0800",
+     "why": "NeoverseV1ModelSchedClasses[132] (ST4Fourv16b_POST_ST4Fourv2d_POST_ST4Four) NumMicroOps 9 -> 8"
+    },
+    {
+     "offset": "0x5807e92",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[439] (STR_ZXI) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807ea0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[440] (ST1B_IMM_ST1D_IMM_ST1H_IMM_ST1W_IMM_ST1B) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807eae",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[441] (ST1H_ST1H_D_ST1H_S) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5807ebc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[442] (ST1B_ST1D_ST1W_ST1B_D_ST1B_H_ST1B_S_ST1W) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807eca",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[443] (ST2B_IMM_ST2D_IMM_ST2H_IMM_ST2W_IMM) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807ed8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[444] (ST2H) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5807ee6",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[445] (ST2B_ST2D_ST2W) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807ef4",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[446] (ST3B_IMM_ST3H_IMM_ST3W_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x5807f02",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[447] (ST3D_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x5807f10",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[448] (ST3B_ST3H_ST3W) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x5807f1e",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[449] (ST3D) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x5807f2c",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[450] (ST4B_IMM_ST4H_IMM_ST4W_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x5807f3a",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[451] (ST4D_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x5807f48",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[452] (ST4B_ST4H_ST4W) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x5807f56",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[453] (ST4D) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x5807f64",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[454] (STNT1B_ZRI_STNT1D_ZRI_STNT1H_ZRI_STNT1W_) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807f72",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[455] (STNT1H_ZRR) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5807f80",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[456] (STNT1B_ZRR_STNT1D_ZRR_STNT1W_ZRR) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807faa",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[459] (SST1B_S_IMM_SST1H_S_IMM_SST1W_IMM) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5807fb8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[460] (SST1B_D_IMM_SST1H_D_IMM_SST1W_D_IMM_SST1) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807fc6",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[461] (SST1H_S_SXTW_SCALED_SST1H_S_UXTW_SCALED_) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5807fd4",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[462] (SST1B_D_SXTW_SST1B_D_UXTW_SST1H_D_SXTW_S) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807fe2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[463] (SST1H_D_SXTW_SCALED_SST1H_D_UXTW_SCALED_) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5807ff0",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[464] (SST1B_S_SXTW_SST1B_S_UXTW_SST1H_S_SXTW_S) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5807ffe",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[465] (SST1H_D_SCALED_SST1W_D_SCALED_SST1D_SCAL) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580800c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[466] (SST1B_D_SST1H_D_SST1W_D_SST1D) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58080de",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[481] (ST3Threev16b_ST3Threev2s_ST3Threev4h_ST3) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x58080ec",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[482] (ST3Threev16b_POST_ST3Threev2s_POST_ST3Th) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x58080fa",
+     "old": "0c00",
+     "new": "0b00",
+     "why": "NeoverseV1ModelSchedClasses[483] (ST4Fourv16b_ST4Fourv2s_ST4Fourv4h_ST4Fou) NumMicroOps 12 -> 11"
+    },
+    {
+     "offset": "0x5808108",
+     "old": "0d00",
+     "new": "0c00",
+     "why": "NeoverseV1ModelSchedClasses[484] (ST4Fourv16b_POST_ST4Fourv2s_POST_ST4Four) NumMicroOps 13 -> 12"
+    },
+    {
+     "offset": "0x5808450",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[544] (ST1i16_ST1i32_ST1i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580845e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[545] (ST1i16_POST_ST1i32_POST_ST1i8_POST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x580846c",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[546] (ST1Threev1d_ST1Threev2s_ST1Threev4h_ST1T) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x580847a",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[547] (ST1Threev1d_POST_ST1Threev2s_POST_ST1Thr) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5808488",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[548] (ST1Fourv1d_ST1Fourv2s_ST1Fourv4h_ST1Four) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5808496",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[549] (ST1Fourv1d_POST_ST1Fourv2s_POST_ST1Fourv) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x58084a4",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[550] (ST2i16_ST2i32_ST2i8) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58084b2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[551] (ST2i16_POST_ST2i32_POST_ST2i8_POST) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x58084c0",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[552] (ST2Twov16b_ST2Twov4s_ST2Twov8h) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x58084ce",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[553] (ST2Twov16b_POST_ST2Twov4s_POST_ST2Twov8h) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x58084dc",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[554] (ST3i16_ST3i8) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x58084ea",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[555] (ST3i16_POST_ST3i8_POST) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x58084f8",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[556] (ST3i32) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5808506",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[557] (ST3i32_POST) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5808514",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[558] (ST3Threev2s_ST3Threev4h_ST3Threev8b) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5808522",
+     "old": "0500",
+     "new": "0400",
+     "why": "NeoverseV1ModelSchedClasses[559] (ST3Threev2s_POST_ST3Threev4h_POST_ST3Thr) NumMicroOps 5 -> 4"
+    },
+    {
+     "offset": "0x5808530",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[560] (ST4i16_ST4i8) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x580853e",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[561] (ST4i16_POST_ST4i8_POST) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x580854c",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[562] (ST4i32) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x580855a",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[563] (ST4i32_POST) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x5808568",
+     "old": "0600",
+     "new": "0500",
+     "why": "NeoverseV1ModelSchedClasses[564] (ST4Fourv2s_ST4Fourv4h_ST4Fourv8b) NumMicroOps 6 -> 5"
+    },
+    {
+     "offset": "0x5808576",
+     "old": "0700",
+     "new": "0600",
+     "why": "NeoverseV1ModelSchedClasses[565] (ST4Fourv2s_POST_ST4Fourv4h_POST_ST4Fourv) NumMicroOps 7 -> 6"
+    },
+    {
+     "offset": "0x5808d56",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[709] (STNPDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808d64",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[710] (STNPQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808d72",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[711] (STNPXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808d80",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[712] (STPDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808d8e",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[713] (STPDpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808d9c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[714] (STPDpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808daa",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[715] (STPQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808db8",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[716] (STPQpost) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5808dc6",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[717] (STPQpre) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x5808dd4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[718] (STPSpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808de2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[719] (STPSpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808df0",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[720] (STPWpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808dfe",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[721] (STPWpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e0c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[722] (STPXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808e1a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[723] (STPXpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e28",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[724] (STPXpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e36",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[725] (STRBBpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e44",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[726] (STRBBpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e52",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[727] (STRBpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e60",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[728] (STRBpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e6e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[729] (STRBroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808e7c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[730] (STRBroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808e8a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[731] (STRDpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808e98",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[732] (STRDpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808ea6",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[733] (STRHHpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808eb4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[734] (STRHHpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808ec2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[735] (STRHHroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808ed0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[736] (STRHHroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808ede",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[737] (STRHpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808eec",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[738] (STRHpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808efa",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[739] (STRHroW) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f08",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[740] (STRHroX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f16",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[741] (STRQpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f24",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[742] (STRQpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f32",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[743] (STRQroW) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f40",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[744] (STRQroX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f4e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[745] (STRQui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5808f5c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[746] (STRSpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f6a",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[747] (STRSpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f78",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[748] (STRWpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f86",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[749] (STRWpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808f94",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[750] (STRXpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808fa2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[751] (STRXpre) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5808fb0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[752] (STURQi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58099ce",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[937] (STRBui_STRDui_STRHui_STRSui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58099dc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[938] (STRDroW_STRDroX_STRSroW_STRSroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58099ea",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[939] (STPSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x58099f8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[940] (STURBi_STURDi_STURHi_STURSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809a06",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[941] (STNPSi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809db0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1008] (STNPWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809dda",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1011] (STLRB_STLRH_STLRW_STLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809de8",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1012] (STXPW_STXPX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5809df6",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1013] (STXRB_STXRH_STXRW_STXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5809e04",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1014] (STLXPW_STLXPX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5809e12",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1015] (STLXRB_STLXRH_STLXRW_STLXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x5809e20",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1016] (STPWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809e2e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1017] (STRBBui_STRHHui_STRWui_STRXui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809e3c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1018] (STRBBroW_STRBBroX_STRWroW_STRWroX_STRXro) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809e4a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1019] (STTRBi_STTRHi_STTRWi_STTRXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x5809e58",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1020] (STURBBi_STURHHi_STURWi_STURXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580a21e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1089] (STRBBroW_STRWroW_STRXroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580a2aa",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1099] (STRDroW_STRSroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580aad0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1248] (STURBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580aade",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1249] (STURBBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580aaec",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1250] (STURDi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580aafa",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1251] (STURHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab08",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1252] (STURHHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab16",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1253] (STURWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab24",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1254] (STTRBi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab32",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1255] (STTRHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab40",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1256] (STTRWi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab4e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1257] (STRBui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab5c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1258] (STRDui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab6a",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1259] (STRHui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab78",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1260] (STRXui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab86",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1261] (STRWui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580ab94",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1262] (STRBBroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580aba2",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1263] (STRBBroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580abb0",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1264] (STRDroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580abbe",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1265] (STRDroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580abcc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1266] (STRWroW) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580abda",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1267] (STRWroX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580afbc",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1338] (STLLRB_STLLRH_STLLRW_STLLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580b400",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1416] (ST2B) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580b40e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1417] (ST2B_IMM_ST2H_IMM) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580b41c",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[1418] (ST3B_ST3H) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x580b42a",
+     "old": "0a00",
+     "new": "0900",
+     "why": "NeoverseV1ModelSchedClasses[1419] (ST3B_IMM_ST3H_IMM) NumMicroOps 10 -> 9"
+    },
+    {
+     "offset": "0x580b438",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[1420] (ST4B_ST4H) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x580b446",
+     "old": "1200",
+     "new": "1100",
+     "why": "NeoverseV1ModelSchedClasses[1421] (ST4B_IMM_ST4H_IMM) NumMicroOps 18 -> 17"
+    },
+    {
+     "offset": "0x580b7fe",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1489] (STGPi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580b80c",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1490] (STGPpre_STGPpost) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x580bad6",
+     "old": "0f00",
+     "new": "0e00",
+     "why": "NeoverseV1ModelSchedClasses[1541] (ST3H) NumMicroOps 15 -> 14"
+    },
+    {
+     "offset": "0x580bae4",
+     "old": "1b00",
+     "new": "1a00",
+     "why": "NeoverseV1ModelSchedClasses[1542] (ST4H) NumMicroOps 27 -> 26"
+    },
+    {
+     "offset": "0x580be8e",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1609] (STRBBui) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580be9c",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1610] (STLRW_STLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580beaa",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1611] (STLLRW_STLLRX) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580beb8",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1612] (STLURWi_STLURXi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580bec6",
+     "old": "0200",
+     "new": "0100",
+     "why": "NeoverseV1ModelSchedClasses[1613] (STLURBi_STLURHi) NumMicroOps 2 -> 1"
+    },
+    {
+     "offset": "0x580bed4",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1614] (STXRW_STXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x580bee2",
+     "old": "0300",
+     "new": "0200",
+     "why": "NeoverseV1ModelSchedClasses[1615] (STLXRW_STLXRX) NumMicroOps 3 -> 2"
+    },
+    {
+     "offset": "0x580d604",
+     "old": "0400",
+     "new": "0300",
+     "why": "NeoverseV1ModelSchedClasses[2038] (SST1H_S_SXTW_SCALED_SST1H_S_UXTW_SCALED) NumMicroOps 4 -> 3"
+    },
+    {
+     "offset": "0x8b17528",
+     "old": "08000000",
+     "new": "0c000000",
+     "why": "0x108b17528: NeoverseV1Model's IssueWidth 8 -> 12"
+    }
+   ]
+  }
+ ]
+}
