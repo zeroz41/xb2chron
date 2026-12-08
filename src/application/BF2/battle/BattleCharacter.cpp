@@ -240,7 +240,7 @@ bool BattleCharacter::IsInputButton(gf::pc::InputID id) const {
          !ChainAttackManager::sys()->IsSelectAction()) ||
         BattleGlobal::sys()->m_uniteComboCamera || BattleGlobal::sys()->pad_bit12 ||
         BattleGlobal::sys()->m_elementalCombo.m_camera || SpAttackManager::sys()->m_camera ||
-        SirenBattleManager::sys()->IsCameraProc() || UIManager::sys()->pad_bit17 || BattleGlobal::sys()->IsFutureView()) {
+        SirenBattleManager::sys()->IsCameraProc() || UIManager::sys()->m_forcedTutorial || BattleGlobal::sys()->IsFutureView()) {
         switch (id) {
         case 14:
         case 15:
@@ -2172,7 +2172,7 @@ bool BattleCharacter::IsBanOperate() const {
     }
     if (BattleGlobal::sys()->m_uniteComboCamera || BattleGlobal::sys()->pad_bit12 ||
         BattleGlobal::sys()->m_elementalCombo.m_camera || SpAttackManager::sys()->m_camera ||
-        SirenBattleManager::sys()->IsCameraProc() || UIManager::sys()->pad_bit17) {
+        SirenBattleManager::sys()->IsCameraProc() || UIManager::sys()->m_forcedTutorial) {
         return true;
     }
     return BattleGlobal::sys()->IsFutureView();

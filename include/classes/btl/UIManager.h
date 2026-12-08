@@ -22,30 +22,13 @@ public:
         unsigned int m_id : 8;     // the tutorial
         unsigned int m_time : 21;  // RegisterTutorial's time, in 1/0x40000 units
         unsigned int m_force : 1;  // RegisterTutorial's bool
-        bool pad_bit30 : 1;
-        bool pad_bit31 : 1;  // set for tutorial 0x6C
+        // UpdateTutorial holds the tutorial back until m_dispHud (m_waitHud) or m_leaderInBattle is set
+        bool m_wait : 1;
+        bool m_waitHud : 1;  // set for tutorial 0x6C
     };
 
-    // 3.0.1 has no out-of-line copy (1.0.0's 0x710008D8B0): Create builds it in place
-    UIManager()
-        : m_kakuseiRate(0.0f), m_kakusei(false), m_kakuseiOther(false),
-          m_rescueObj(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_rescueOpen(false),
-          pad_30(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_38(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
-          pad_40(0), pad_41(0), pad_e0(0.0f), m_elementComboSerial(1), pad_e8(0), pad_ec(0.0f), pad_f0(3) {
-        pad_bit8 = false;
-        pad_bit9 = false;
-        pad_bit10 = false;
-        pad_bit11 = false;
-        pad_bit12 = false;
-        pad_bit13 = false;
-        pad_bit14 = false;
-        pad_bit15 = false;
-        pad_bit16 = false;
-        pad_bit17 = false;
-        pad_bit18 = false;
-        pad_bit19 = false;
-        pad_bit20 = false;
-    }
+    // Switch 2: out of line (0x71000B6070; Create calls it, Switch 1's 3.0.1 built it in place)
+    UIManager();
     virtual ~UIManager();  // slot 0
     static void Create();
     static void Destroy();
@@ -54,7 +37,7 @@ public:
     // not the original's
     void Finalize() {}
     void NotifyMapChange();
-    // 2.0.0's symbols name it. What it does: pad_38 = its argument; nothing in the module calls it directly.
+    // 2.0.0's symbols name it. What it does: m_recordObj = its argument; nothing in the module calls it directly.
     void NotifyRecordUpdate(gf::GF_OBJ_HANDLE* obj);
     static void PreUpdate(const fw::UpdateInfo& info);
     static void Update(const fw::UpdateInfo& info);
@@ -63,7 +46,8 @@ public:
     void UpdateRescueUI();
     // 2.0.0's symbols name it. UpdateProc calls it with this after UpdateRescueUI.
     void UpdatePartyGauge();
-    // 2.0.0's symbols name it. UpdateProc calls it with this; it updates pad_40/pad_41.
+    // 2.0.0's symbols name it. UpdateProc calls it with this; it updates the battle time display
+    // (m_battleTimeObj, m_recordObj, m_battleTimeOpen, m_timeLimitNoticed).
     void UpdateBattleTime();
     // 2.0.0's symbols name it. UpdateProc tail-calls it with this and its UpdateInfo; it shows the tutorials
     // RegisterTutorial queued in m_tutorials.
@@ -111,31 +95,43 @@ public:
     // (the names are not the original's)
     gf::GF_OBJ_HANDLE* m_rescueObj;
     bool m_rescueOpen;
-    gf::GF_OBJ_HANDLE* pad_30;
-    gf::GF_OBJ_HANDLE* pad_38;  // NotifyRecordUpdate sets it
-    unsigned char pad_40;
-    unsigned char pad_41;
+    // UpdateBattleTime's battle time display (the names are not the original's): the object whose time it shows,
+    // -1 when none; NotifyRecordUpdate's object, -1 when none (a new record notice when the two meet); whether
+    // GfMenuObjBtlTime is open; whether its time limit notice was given. ChallengeBattleManager resets all four
+    gf::GF_OBJ_HANDLE* m_battleTimeObj;
+    gf::GF_OBJ_HANDLE* m_recordObj;
+    bool m_battleTimeOpen;
+    bool m_timeLimitNoticed;
     mm::mtl::FixedVector<TutorialInfo, 36> m_tutorials;  // RegisterTutorial queues (the name is not the original's)
-    float pad_e0;
+    // UpdateTutorial: 1 s after a tutorial starts, counted down by the frame time; ChallengeBattleManager waits
+    // while it is positive (the name is not the original's)
+    float m_tutorialWait;
     unsigned int m_elementComboSerial;  // StartElementalComboDirectionUI's ids, from 1 (the name is not the original's)
-    unsigned int pad_e8;
-    float pad_ec;
-    unsigned char pad_f0;  // Create sets it to 3
-    // flags from 0xF1, one 16-bit storage unit
-    bool pad_bit8 : 1;
-    bool pad_bit9 : 1;
-    bool pad_bit10 : 1;
-    bool pad_bit11 : 1;  // NotifyInput(3) sets it
-    bool pad_bit12 : 1;  // NotifyInput(4) sets it
-    bool pad_bit13 : 1;  // NotifyInput(5) sets it
-    bool pad_bit14 : 1;  // NotifyInput(6) sets it
-    // GfGameTarget's changeMode, selectRight/selectLeft and startNearTarget test it (the name is not the original's)
-    bool pad_bit15 : 1;
-    bool pad_bit16 : 1;
-    bool pad_bit17 : 1;  // RegisterTutorial sets it for a forced tutorial
-    bool pad_bit18 : 1;  // RegisterTutorial sets it
-    bool pad_bit19 : 1;  // NotifyMapChange clears it
-    bool pad_bit20 : 1;
+    // UpdateMenuData: per party, the bit set of its blades' elements (1 << attribute), worked out once a battle
+    // (the name is not the original's)
+    unsigned short m_partyElements[3];
+    unsigned short m_reservedEE;  // only the constructor writes it (zero; the name is not the original's)
+    // UpdatePartyGauge: the last value given GfMenuObjPartyGauge::setLimit (the name is not the original's)
+    unsigned char m_shownGaugeLimit;
+    // flags from 0xF1, one 16-bit storage unit (the names are not the original's)
+    bool m_partyElementsSet : 1;  // UpdateMenuData: m_partyElements is worked out; cleared out of battle
+    // UpdateMenuData passes these to GfMenuReference::setReversePaletteBtnState(slot, state) and clears them:
+    // slot 0 and 3 state 1; slots 0-3 state 2 (NotifyInput 3-6 set those)
+    bool m_reverseSlot0State1 : 1;
+    bool m_reverseSlot3State1 : 1;
+    bool m_reverseSlot0State2 : 1;
+    bool m_reverseSlot1State2 : 1;
+    bool m_reverseSlot2State2 : 1;
+    bool m_reverseSlot3State2 : 1;
+    // UpdateMenuData sets it while the leader is in battle (not game over); GfGameTarget's changeMode,
+    // selectRight/selectLeft and startNearTarget test it
+    bool m_leaderInBattle : 1;
+    bool m_dispHud : 1;  // UpdateMenuData: GfMenuManager::isDispHud(0) while m_leaderInBattle
+    bool m_forcedTutorial : 1;  // RegisterTutorial sets it for a forced tutorial
+    bool m_waitTutorial : 1;  // RegisterTutorial sets it for a tutorial that waits on m_leaderInBattle/m_dispHud
+    // UpdatePartyGauge calls GfMenuObjPartyGauge::damage while set; NotifyMapChange clears it
+    bool m_partyGaugeDamage : 1;
+    bool m_shownGaugeLock : 1;  // UpdatePartyGauge: the last value given GfMenuObjPartyGauge::setLock
 };
 }  // namespace btl
 

@@ -317,7 +317,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
     case 154:
         operate = false;
         if (IsProgressHeld() || BattleGlobal::get()->pad_bit43 || UIManager::get()->m_tutorials.size() != 0 ||
-            UIManager::get()->pad_e0 > 0.0f) {
+            UIManager::get()->m_tutorialWait > 0.0f) {
             break;
         }
         if (pad_28 != 0) {
@@ -409,10 +409,10 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         }
         gf::GfMenuObjBtlTime::closeAll();
         UIManager* ui = UIManager::get();
-        ui->pad_30 = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-        ui->pad_38 = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-        ui->pad_40 = 0;
-        ui->pad_41 = 0;
+        ui->m_battleTimeObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        ui->m_recordObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        ui->m_battleTimeOpen = 0;
+        ui->m_timeLimitNoticed = 0;
         next = 161;
         break;
     }

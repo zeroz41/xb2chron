@@ -1045,7 +1045,7 @@ void BattleGlobal::NotifyShiftNone() {
 }
 
 void BattleGlobal::NotifyShiftTimeOver() {
-    if (UIManager::sys()->pad_bit15) {
+    if (UIManager::sys()->m_leaderInBattle) {
         pad_bit41 = true;
     }
 }

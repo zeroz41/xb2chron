@@ -551,7 +551,7 @@ public:
     bool IsEnableSpeakVoice(bool flag) const;
     // The original's symbol names it. What it does: true while m_isRunHold is set, while a formation change request runs
     // (pad_EF4) unless ChainAttackManager::IsSelectAction, while a unite combo / elemental combo / special attack
-    // camera runs, BattleGlobal pad_bit12, SirenBattleManager::IsCameraProc or UIManager pad_bit17; else
+    // camera runs, BattleGlobal pad_bit12, SirenBattleManager::IsCameraProc or UIManager m_forcedTutorial; else
     // BattleGlobal::IsFutureView.
     bool IsBanOperate() const;
     // The original's symbol names it. What it does: true unless the battle is enabled (or the flag is set) and the character

@@ -36,7 +36,40 @@
 
 namespace btl {
 
+UIManager::UIManager()
+    : m_kakuseiRate(0.0f), m_kakusei(false), m_kakuseiOther(false),
+      m_rescueObj(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_rescueOpen(false),
+      m_battleTimeObj(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_recordObj(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
+      m_battleTimeOpen(false), m_timeLimitNoticed(false), m_tutorialWait(0.0f), m_elementComboSerial(1),
+      m_partyElements(), m_shownGaugeLimit(3) {
+    // in the body: in the list its zero joins the array's into one 8-byte store; the original stores 0xEC 4 bytes
+    m_reservedEE = 0;
+    m_partyElementsSet = false;
+    m_reverseSlot0State1 = false;
+    m_reverseSlot3State1 = false;
+    m_reverseSlot0State2 = false;
+    m_reverseSlot1State2 = false;
+    m_reverseSlot2State2 = false;
+    m_reverseSlot3State2 = false;
+    m_leaderInBattle = false;
+    m_dispHud = false;
+    m_forcedTutorial = false;
+    m_waitTutorial = false;
+    m_partyGaugeDamage = false;
+    m_shownGaugeLock = false;
+}
+
 UIManager::~UIManager() {}
+
+void UIManager::Create() {
+    new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) UIManager;
+    gf::GfMenuReference::IraOperationBtnSetting setting;
+    setting.m_command[0] = 0;
+    setting.m_command[1] = 3;
+    setting.m_command[2] = 1;
+    setting.m_command[3] = 2;
+    gf::GfMenuReference::setupIraOperation(setting);
+}
 
 void UIManager::Destroy() {
     UIManager* manager = get();
@@ -49,11 +82,11 @@ void UIManager::NotifyMapChange() {
     if (gf::GfGameFlag::getLocal(1, base + 0xC)) {
         gf::GfGameFlag::setLocal(1, base + 0xD, 1);
     }
-    pad_bit19 = false;
+    m_partyGaugeDamage = false;
 }
 
 void UIManager::NotifyRecordUpdate(gf::GF_OBJ_HANDLE* obj) {
-    pad_38 = obj;
+    m_recordObj = obj;
 }
 
 void UIManager::PreUpdate(const fw::UpdateInfo& info) {}
@@ -94,8 +127,8 @@ void UIManager::UpdateRescueUI() {
 }
 
 void UIManager::UpdateTutorial(const fw::UpdateInfo& info) {
-    if (pad_e0 > 0.0f) {
-        pad_e0 -= info.m_frameTime;
+    if (m_tutorialWait > 0.0f) {
+        m_tutorialWait -= info.m_frameTime;
     }
     if (m_tutorials.empty()) {
         return;
@@ -105,9 +138,9 @@ void UIManager::UpdateTutorial(const fw::UpdateInfo& info) {
            BattleGlobal::sys()->IsEnableBattle()) ||
           ChallengeBattleManager::sys()->IsProc())) {
         m_tutorials.clear();
-        pad_e0 = 0.0f;
-        pad_bit17 = false;
-        pad_bit18 = false;
+        m_tutorialWait = 0.0f;
+        m_forcedTutorial = false;
+        m_waitTutorial = false;
         return;
     }
     // the least time a queued tutorial waits while the battle is busy: 0.3 s in 1/0x40000 units
@@ -139,24 +172,24 @@ void UIManager::UpdateTutorial(const fw::UpdateInfo& info) {
         if (it->m_time != 0) {
             continue;
         }
-        if (it->pad_bit30 && !(it->pad_bit31 ? pad_bit16 : pad_bit15)) {
+        if (it->m_wait && !(it->m_waitHud ? m_dispHud : m_leaderInBattle)) {
             continue;
         }
         if (it->m_id != 0x1C || !ChallengeBattleManager::sys()->IsResult()) {
             if (gf::GfMenuManager::startTutorial(it->m_id)) {
-                pad_e0 = 1.0f;
+                m_tutorialWait = 1.0f;
                 BattleGlobal::sys()->SetPause(8, true);
             }
         }
         m_tutorials.erase(it);
-        pad_bit17 = false;
-        pad_bit18 = false;
+        m_forcedTutorial = false;
+        m_waitTutorial = false;
         for (TutorialInfo* rest = m_tutorials.begin(); rest != m_tutorials.end(); ++rest) {
             if (rest->m_force) {
-                pad_bit17 = true;
+                m_forcedTutorial = true;
             }
-            if (rest->pad_bit30) {
-                pad_bit18 = true;
+            if (rest->m_wait) {
+                m_waitTutorial = true;
             }
         }
         return;
@@ -164,7 +197,8 @@ void UIManager::UpdateTutorial(const fw::UpdateInfo& info) {
 }
 
 bool UIManager::RegisterTutorial(unsigned int id, float time, bool force) {
-    int top = Bdat::getIdTop(gf::GfDataBdat::getFP(gf::BDAT_MNU_Tutorial + BattleGlobal::sys()->m_challengeAnySuccess));
+    gf::BdatId table = BattleGlobal::sys()->m_challengeAnySuccess ? gf::BDAT_MNU_Tutorial_Ira : gf::BDAT_MNU_Tutorial;
+    int top = Bdat::getIdTop(gf::GfDataBdat::getFP(table));
     if (gf::GfGameFlag::getLocal(1, id + 0xC710 - top)) {
         return false;
     }
@@ -173,12 +207,12 @@ bool UIManager::RegisterTutorial(unsigned int id, float time, bool force) {
     info.m_time = time * 0x40000;
     info.m_force = force;
     if (force) {
-        pad_bit17 = true;
+        m_forcedTutorial = true;
     }
     if (id == 0x6C || (force && id != 1 && id != 0x66)) {
-        info.pad_bit31 = id == 0x6C;
-        info.pad_bit30 = true;
-        pad_bit18 = true;
+        info.m_waitHud = id == 0x6C;
+        info.m_wait = true;
+        m_waitTutorial = true;
     }
     m_tutorials.push_back(info);
     return true;
@@ -214,8 +248,8 @@ void UIManager::ExitElementalComboDirectionUI(unsigned int id) {
 }
 
 void UIManager::SetKakuseiData(bool kakusei, bool other, float rate) {
-    m_kakusei = kakusei;
     m_kakuseiRate = rate;
+    m_kakusei = kakusei;
     m_kakuseiOther = other;
 }
 
@@ -324,16 +358,16 @@ void UIManager::NotifyInput(INPUT_TYPE type, int arg) {
         gf::GfMenuObjSpecialGauge::push();
         break;
     case 3:
-        pad_bit11 = true;
+        m_reverseSlot0State2 = true;
         break;
     case 4:
-        pad_bit12 = true;
+        m_reverseSlot1State2 = true;
         break;
     case 5:
-        pad_bit13 = true;
+        m_reverseSlot2State2 = true;
         break;
     case 6:
-        pad_bit14 = true;
+        m_reverseSlot3State2 = true;
         break;
     case 7:
         gf::GfMenuObjBladeChange::pushBladeChange(0);

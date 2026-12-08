@@ -695,7 +695,7 @@ public:
     bool pad_bit39 : 1;
     // GfGameTarget's selectRight/selectLeft change no target while it is clear (the name is not the original's)
     bool pad_bit40 : 1;
-    // NotifyShiftTimeOver sets it while UIManager's pad_bit15 is set; NotifyShiftNone clears it with pad_bit40
+    // NotifyShiftTimeOver sets it while UIManager's m_leaderInBattle is set; NotifyShiftNone clears it with pad_bit40
     bool pad_bit41 : 1;
     // while set, Utility::IsSatisfyCondition holds for its conditions 0-2, 5-7, 10, 11, 14, 15 and 19 (1, 2, 16-19 with
     // m_challengeAnySuccess) without asking FLD_ConditionList (meaning unknown)
