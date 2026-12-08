@@ -10,11 +10,12 @@ namespace ui { struct EventData; }
 namespace ui {
 // a parameter of an event a control sends (sendEvent copies its 4 bytes): UICtrlCursorSelect::update fills its
 // halves apart (the new index, the old one), UICtrlRevolveSelect sends times and angles; the names of its fields are
-// not the original's
+// not the original's. 8 bytes: UICtrlRevolveSelect::moveCenterOffset's three on the stack lie 8 apart
 union uiEventParam {
     int m_value;
     short m_half[2];
     float m_float;
+    unsigned long m_reserved;  // not the original's: only its size is known (nothing reads 8 bytes)
 };
 
 // table 0x7100B74598; a control UICtrlManager runs (the constructor hands it to the manager) on an object: the

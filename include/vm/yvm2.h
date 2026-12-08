@@ -110,8 +110,9 @@ void vmExec(void);
 int vmThreadIsFinish(void* program);
 // Script threads by id (the thread script class's methods): vmThreadGetOC makes a thread of the script function
 // func (from vmArgFunctionGet) and stores its id, nonzero on success; vmThreadStart starts the thread of that id
-// with the running call's arguments (its return value is not known: its caller ignores it).
-int vmThreadGetOC(VMThread* pThread, int func, int* pId);
+// with the running call's arguments (its return value is not known: its caller ignores it). Switch 2 adds reserved,
+// handed to the new thread (thread(func) passes 0; the name is not the original's).
+int vmThreadGetOC(VMThread* pThread, int func, int* pId, int reserved);
 void vmThreadStart(VMThread* pThread, int id);
 int vmThreadEnd(int id);
 int vmThreadIsAlive(int id);

@@ -43,6 +43,7 @@
 #include "gf/SDataGame.h"
 #include "gf/SDataDlc.h"
 #include "classes/gf/GfGameEvent.h"
+#include "classes/gf/TUnk_E43D70.h"
 
 namespace gf {
 
@@ -82,6 +83,7 @@ void GfManager::initialize() {
     GfReqManager::build(m_setupParam);
     GfAssetManager::build(m_setupParam);
     GfObjManager::build(m_setupParam);
+    TUnk_E43D70::fn_710062D820();
     GfSound::build(m_setupParam);
     GfMapManager::build(m_setupParam);
     GfGameManager::build(m_setupParam);
@@ -127,6 +129,7 @@ void GfManager::finalize() {
     GfGameManager::destroy();
     GfMapManager::destroy();
     GfSound::destroy();
+    TUnk_E43D70::fn_710062D880();
     GfObjManager::destroy();
     GfAssetManager::destroy();
     GfReqManager::destroy();
@@ -425,8 +428,10 @@ void GfManager::postUpdate(const fw::UpdateInfo& info) {
     if (GfFieldManager* field = GfFieldManager::get()) {
         field->postUpdate(info);
     }
-    if (btl::BattleManager* battle = btl::BattleManager::get()) {
-        battle->postUpdate(info);
+    if (!GfGameManager::isStopBattleSequence()) {
+        if (btl::BattleManager* battle = btl::BattleManager::get()) {
+            battle->postUpdate(info);
+        }
     }
     if (GfGameManager* game = GfGameManager::get()) {
         game->postUpdate(info);

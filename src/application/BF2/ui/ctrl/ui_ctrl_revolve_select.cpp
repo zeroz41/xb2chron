@@ -14,6 +14,10 @@
 
 namespace ui {
 
+UICtrlRevolveSelect::UICtrlRevolveSelect(unsigned int handle)
+    : UICtrlObject(handle), m_setting(), m_startAngle(0), m_list(nullptr), m_index(0), m_targetAngle(0.0f),
+      m_angle(0.0f), m_roll(), m_centerOffset(0, 0), m_move(), m_pointer(0) {}
+
 UICtrlRevolveSelect::~UICtrlRevolveSelect() {
     if (m_list != nullptr) {
         m_list->release();
@@ -41,18 +45,6 @@ UICtrlRevolveSelect* UICtrlRevolveSelect::create(unsigned int handle, const Revo
         ctrl->m_startAngle = setting.m_startAngle;
     }
     return ctrl;
-}
-
-void UICtrlRevolveSelect::reset() {
-    int index = m_list->getIndex(false);
-    if (m_list->getSize() == 0) {
-        return;
-    }
-    float step = getAngleStep();
-    if (index >= 0) {
-        m_targetAngle = m_angle = -(index * step);
-    }
-    m_index = index;
 }
 
 void UICtrlRevolveSelect::setIndex(int index, bool anim) {

@@ -94,7 +94,10 @@ typedef struct VMThread {
     s16 wkIdx;      // 0x66
     void* wk[3];    // 0x68
     s16 pad_80;
-    u8 pad_82[6];
+    u8 pad_82[2];
+    // Switch 2: vmThreadCreate's third argument, stored last (`str w19, [x22, #0x84]`); every caller seen passes 0
+    // and no reader is known (the name is not the original's)
+    s32 reserved;   // 0x84
 } VMThread;
 
 typedef struct VMLink {
@@ -260,7 +263,10 @@ static s32 vmLinkIdxGet(void* pSb) {
 #line 1702
 static void vmPush(VMThread* pThread, VMData* pData) {
     assert(pThread->reg.sp < pThread->stackSize);
-    pThread->stack[pThread->reg.sp++] = *pData;
+    // Switch 2 also checks at run time: vmRetValSet pushes nothing on a full stack
+    if (pThread->reg.sp < pThread->stackSize) {
+        pThread->stack[pThread->reg.sp++] = *pData;
+    }
 }
 
 // a build with NDEBUG (the Switch 2 one) checks nothing: its vmArgPtrGet reads no argument count
@@ -422,7 +428,7 @@ static sSbFunc* vmFunctionPoolGet(sSbHeader* pSb, s32 no) {
     return (sSbFunc*)((u8*)pFunc + pFunc->ofs) + no;
 }
 
-VMThread* vmThreadCreate(sSbHeader* pSb, s32 no) {
+VMThread* vmThreadCreate(sSbHeader* pSb, s32 no, s32 reserved) {
     s32 i;
     for (i = 0; i < 32; i++) {
         VMThread* pNew = &s_vmWork.thread[i];
@@ -464,6 +470,7 @@ VMThread* vmThreadCreate(sSbHeader* pSb, s32 no) {
             pNew->wk[1] = NULL;
             pNew->wk[2] = NULL;
             pNew->pad_80 = 0;
+            pNew->reserved = reserved;
             return pNew;
         }
     }
@@ -482,7 +489,7 @@ void vmStart(void* program) {
     sSbHeader* pSb = (sSbHeader*)program;
     s32* pCode = (s32*)((u8*)pSb + pSb->codeOfs);
     u16 id;
-    vmThreadCreate(pSb, pCode[1]);
+    vmThreadCreate(pSb, pCode[1], 0);
     id = vmSysAtrPoolGet(pSb, 0);
     if (id != 0xFFFF) {
         // the program's name: only its check is left in this build
@@ -630,10 +637,10 @@ s32 vmThreadIsFinish(void* pSb) {
     return 1;
 }
 
-s32 vmThreadGetOC(VMThread* pThread, s32 func, s32* pId) {
+s32 vmThreadGetOC(VMThread* pThread, s32 func, s32* pId, s32 reserved) {
     s32 linkNo = func >> 16;
     s32 no = func & 0xFFFF;
-    VMThread* pNew = vmThreadCreate(s_vmWork.link[linkNo].pSb, no);
+    VMThread* pNew = vmThreadCreate(s_vmWork.link[linkNo].pSb, no, reserved);
     if (pNew == NULL) {
         return 0;
     }

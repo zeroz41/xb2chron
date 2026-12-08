@@ -35,15 +35,13 @@ public:
         CURVE_TYPE m_moveCurve;
         float m_colorRate;  // how much darker the objects away from the front are
     };
-    // inline: 3.0.1 has no out-of-line copy (1.0.0's is at 0x71006D0248, create holds its stores)
-    UICtrlRevolveSelect(unsigned int handle)
-        : UICtrlObject(handle), m_setting(), m_startAngle(0), m_list(nullptr), m_index(0), m_targetAngle(0.0f),
-          m_angle(0.0f), m_roll(), m_centerOffset(0, 0), m_move(), m_pointer(0) {}
+    UICtrlRevolveSelect(unsigned int handle);
     virtual ~UICtrlRevolveSelect();  // slot 0
     virtual void update(const fw::UpdateInfo& info);  // slot 2
     // a ring on the objects of list (it holds a reference to it); null without one
     static UICtrlRevolveSelect* create(unsigned int handle, const RevolveSetting& setting, UISelectObjList* list);
-    void reset();  // turns to the list's selection at once
+    // turns to the list's selection at once (inline: create holds its call, there is no out-of-line copy)
+    void reset() { setIndex(m_list->getIndex(false), false); }
     void setIndex(int index, bool anim);  // turns to index, over m_rollTime when anim
     // inline: 3.0.1 has no out-of-line copy (1.0.0's is at 0x71006D07A0)
     void resetAngelRange(unsigned short range) { m_setting.m_angleRange = range; }

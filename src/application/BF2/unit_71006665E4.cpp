@@ -1461,7 +1461,7 @@ static int fn_710066ABB0(VMThread* th, void* unused, unsigned long ocId) {
     VMData ret;
     int func = vmArgFunctionGet(1, vmArgPtrGet(th, 1));
     int id;
-    if (!vmThreadGetOC(th, func, &id)) {
+    if (!vmThreadGetOC(th, func, &id, 0)) {
         vmOCExceptionThrow(th);
         return 0;
     }

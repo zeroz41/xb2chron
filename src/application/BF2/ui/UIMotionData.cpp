@@ -22,12 +22,8 @@ struct MotionFileEntry {
 };
 }  // namespace
 
-UIMotionData::UIMotionData(mm::mtl::IAllocator* allocator) : m_allocator(allocator) {
-    if (allocator != nullptr) {
-        m_motions.setAllocator(allocator);
-        m_names.setAllocator(allocator);
-    }
-}
+UIMotionData::UIMotionData(mm::mtl::IAllocator* allocator)
+    : m_allocator(allocator), m_motions(allocator), m_names(allocator) {}
 
 UIMotionData::~UIMotionData() {
     clear();

@@ -49,10 +49,11 @@ public:
     bool getMotionParamFrame(unsigned int index, unsigned int frame, unsigned int& kind, MotionParam& param) const;
     // what the motion's values change by from time to time + step
     bool getMotionParamDelta(unsigned int index, float time, float step, MotionParam& param) const;
-    // 0x60 bytes: UIMotionLibrary::update allocates them so (the field names are not the original's)
-    mm::mtl::Vector<MotionData> m_motions;  // 0x08
+    // 0x50 bytes: UIMotionLibrary::update allocates them so, and the constructor (fn_71007776E0) stores the
+    // allocator at 0x08 and into both vectors (the field names are not the original's)
+    mm::mtl::IAllocator* m_allocator;       // 0x08, the constructor's; the motions' lists come from it
+    mm::mtl::Vector<MotionData> m_motions;  // 0x10
     mm::mtl::Vector<const char*> m_names;   // 0x30, into the file's name block
-    mm::mtl::IAllocator* m_allocator;       // 0x58, the constructor's; the motions' lists come from it
 };
 }  // namespace ui
 

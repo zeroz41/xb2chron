@@ -25,6 +25,12 @@ public:
     bool fn_710062E360(GF_OBJ_HANDLE* handle, int set, GF_OBJ_HANDLE*& out);
     bool fn_710062E600(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE*& out);
 
+    // Placeholder names (GfManager::initialize calls fn_710062D820 right after GfObjManager::build, and
+    // GfManager::finalize calls fn_710062D880 right after GfSound::destroy). What they do: fn_710062D820 constructs
+    // the instance (0x30 bytes from allocator 1, handed allocator 0); fn_710062D880 deletes it when there is one.
+    static void fn_710062D820();
+    static void fn_710062D880();
+
     // proposed name (lbl_7100E9A2E0): the one instance, set by the constructor
     static TUnk_E43D70* s_instance;
 };

@@ -25,8 +25,11 @@ void TalkManager::Initialize() {
     InitializeGroupTopData();
 }
 
+// Switch 2 deletes it without a null test: Finalize's call on it first (as SirenBattleManager::Destroy)
 void TalkManager::Destroy() {
-    delete get();
+    TalkManager* manager = get();
+    manager->Finalize();
+    delete manager;
 }
 
 void TalkManager::Finalize() {}
