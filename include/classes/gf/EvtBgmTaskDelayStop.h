@@ -10,8 +10,8 @@ namespace gf {
 // table 0x7100B53B38: stops the event BGM after its setup's m_stopTime (GfEvtBgm::playBgm and stopBgm queue it)
 class EvtBgmTaskDelayStop : public ::gf::EvtBgmTask {
 public:
-    // out of line in 1.0.0; inline in 3.0.1
-    EvtBgmTaskDelayStop(const EventBgmSetup& setup) : m_setup(setup), m_time(setup.m_stopTime), m_cancel(false) {}
+    // out of line in 1.0.0 and on Switch 2; inline in Switch 1's 3.0.1
+    EvtBgmTaskDelayStop(const EventBgmSetup& setup);
     virtual void start(gf::GfEvtBgm*);  // slot 4
     virtual bool update(gf::GfEvtBgm*, fw::UpdateInfo const&);  // slot 5
     virtual void cancel(gf::GfEvtBgm*);  // slot 6

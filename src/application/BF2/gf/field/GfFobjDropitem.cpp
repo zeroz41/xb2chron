@@ -392,7 +392,7 @@ bool GfFobjDropitem::applyGetItem(GF_OBJ_HANDLE* item, GF_OBJ_HANDLE* getter) {
 }
 
 GF_OBJ_HANDLE* GfFobjDropitem::emitDropitem(unsigned char paramId, int itemId, float value) {
-    unsigned char* fp = GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr;
+    CBdatWrapper fp(GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr);
     GfFobjManager::getDropitemParams();
     const unsigned int bdats[] = {BDAT_ITM_CollectionList, BDAT_ITM_TresureList, BDAT_ITM_PcWpnChip, BDAT_ITM_PcEquip, BDAT_ITM_Orb, BDAT_BTL_HealPot, BDAT_ITM_PreciousList, BDAT_ITM_CrystalList, BDAT_ITM_SalvageList, BDAT_ITM_BoosterList, BDAT_ITM_OrbEquip, BDAT_ITM_PreciousListIra};
     unsigned int itemBdat = BDAT_COUNT;
@@ -421,7 +421,7 @@ GF_OBJ_HANDLE* GfFobjDropitem::emitDropitem(unsigned char paramId, int itemId, f
     param.m_isDropItem = true;
     param.pad_90 = 2;
     param.m_objId = resId;
-    param.pad_18 = &fp;
+    param.m_bdat = &fp;
     param.pad_94 = paramId;
     GF_OBJ_HANDLE* handle = GfObjFactory::createFieldObj(param);
     GfObjSetupFieldObj* setup = getFieldObjSetup(handle);
@@ -433,13 +433,13 @@ GF_OBJ_HANDLE* GfFobjDropitem::emitDropitem(unsigned char paramId, int itemId, f
 }
 
 GF_OBJ_HANDLE* GfFobjDropitem::emitDropEtherCube(unsigned char paramId, unsigned int amount) {
-    unsigned char* fp = GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr;
+    CBdatWrapper fp(GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr);
     GfFobjManager::getDropitemParams();
     GfInitParamFobj param;
     param.m_isDropItem = true;
     param.pad_90 = 2;
     param.m_objId = 30;
-    param.pad_18 = &fp;
+    param.m_bdat = &fp;
     param.pad_94 = paramId;
     GF_OBJ_HANDLE* handle = GfObjFactory::createFieldObj(param);
     GfObjSetupFieldObj* setup = getFieldObjSetup(handle);
@@ -449,7 +449,7 @@ GF_OBJ_HANDLE* GfFobjDropitem::emitDropEtherCube(unsigned char paramId, unsigned
 }
 
 GF_OBJ_HANDLE* GfFobjDropitem::emitDropgold(unsigned char paramId, unsigned int gold) {
-    unsigned char* fp = GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr;
+    CBdatWrapper fp(GfFobjManager::sys() != nullptr ? GfFobjManager::sys()->m_dropitemListFP : nullptr);
     GfFobjManager::getDropitemParams();
     GfInitParamFobj param;
     param.m_isDropItem = true;
@@ -470,7 +470,7 @@ GF_OBJ_HANDLE* GfFobjDropitem::emitDropgold(unsigned char paramId, unsigned int 
     } else {
         param.m_objId = 14;
     }
-    param.pad_18 = &fp;
+    param.m_bdat = &fp;
     param.pad_94 = paramId;
     GF_OBJ_HANDLE* handle = GfObjFactory::createFieldObj(param);
     GfObjSetupFieldObj* setup = getFieldObjSetup(handle);

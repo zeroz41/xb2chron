@@ -51,17 +51,6 @@
 
 namespace gf {
 
-namespace _gfgev {
-// gives a memory back and clears its handle (finalize's two; inlined, so it has no symbol: the name is not the
-// original's). Through a reference the two handles load one at a time
-inline void eraseMem(mtl::ALLOC_HANDLE& mem) {
-    if (mem.m_handle != 0) {
-        mtl::MemManager::erase(mem);
-        mem = mtl::ALLOC_HANDLE();
-    }
-}
-}  // namespace _gfgev
-
 void GfGameEvent::initialize(const GfSetupParam& param) {
     // SW2 makes it with allocator type 3 (`mov w4, #0x3`), SW1 with 1
     m_eventMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x2300000, "GfTalk", false, mtl::AllocatorType(3),
@@ -109,8 +98,14 @@ void GfGameEvent::finalize() {
     if (event::Manager::get() != nullptr) {
         event::Manager::destroy();
     }
-    _gfgev::eraseMem(m_eventMem);
-    _gfgev::eraseMem(m_eventMem2);
+    if (m_eventMem.m_handle != 0) {
+        mtl::MemManager::erase(m_eventMem);
+        m_eventMem = mtl::ALLOC_HANDLE();
+    }
+    if (m_eventMem2.m_handle != 0) {
+        mtl::MemManager::erase(m_eventMem2);
+        m_eventMem2 = mtl::ALLOC_HANDLE();
+    }
     m_initialized = false;
 }
 
@@ -278,19 +273,18 @@ void GfGameEvent::setDisp(EVTDISP disp, bool flag) {
 }
 
 void GfGameEvent::applySetDisp(EVTDISP disp) {
-    // the gimmick type each display kind 16..26 shows (65 for the kinds below 16, which are object lists); the
-    // name is not the original's
-    static const unsigned char s_gmkType[27] = {65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65,
-                                                65, 65, 28, 31, 34, 9,  13, 15, 37, 38, 50, 51, 35};
+    // the gimmick type each display kind 16..26 shows (69, gmk::GMK_TYPE_NUM + 1, for the kinds below 16, which are
+    // object lists; Switch 1's was 65); the name is not the original's
+    static const unsigned char s_gmkType[27] = {69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69,
+                                                69, 69, 28, 31, 34, 9,  13, 15, 37, 38, 50, 51, 35};
     if (disp == 1) {
         applySetDispObject(GfMapManager::getGfObjHandle());
         return;
     }
     if (disp >= 16) {
+        // Switch 2 reads the table with no range check (Switch 1 checked index - 16 < 11)
         unsigned long index = disp;
-        if (index - 16 < 11) {
-            GfGameUtil::setDispByGmkType(gmk::GmkType(s_gmkType[index]), get() != nullptr ? get()->m_disp[index] : true);
-        }
+        GfGameUtil::setDispByGmkType(gmk::GmkType(s_gmkType[index]), get() != nullptr ? get()->m_disp[index] : true);
     } else {
         mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024>& list = *GfGameObj::getList(disp);
         for (mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024>::iterator it = list.begin(); it != list.end(); ++it) {
@@ -670,18 +664,18 @@ GfEvtModelBlade* GfGameEvent::createBlade(GfInitParamBlade& param) {
 
 
 GfEvtModelNpc* GfGameEvent::createNpc(GfInitParamNpc& param) {
-    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_NpcList);
-    if (param.pad_18 == nullptr) {
-        param.pad_18 = &fp;
+    CBdatWrapper fp(GfDataBdat::getFP(BDAT_RSC_NpcList));
+    if (param.m_bdat == nullptr) {
+        param.m_bdat = &fp;
     }
     return GfEvtModelNpc::create(param);
 }
 
 
 GfEvtModelEnemy* GfGameEvent::createEnemy(GfInitParamEnemy& param) {
-    unsigned char* fp = GfDataBdat::getFP(BDAT_RSC_En);
-    if (param.pad_18 == nullptr) {
-        param.pad_18 = &fp;
+    CBdatWrapper fp(GfDataBdat::getFP(BDAT_RSC_En));
+    if (param.m_bdat == nullptr) {
+        param.m_bdat = &fp;
     }
     GfEvtModelEnemy* model = GfEvtModelEnemy::create(param);
     get()->m_models.push_back(model);

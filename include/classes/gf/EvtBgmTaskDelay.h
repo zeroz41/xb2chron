@@ -10,8 +10,8 @@ namespace gf {
 // table 0x7100B53AF0: plays a BGM after its setup's delay (GfEvtBgm::playBgm queues it)
 class EvtBgmTaskDelay : public ::gf::EvtBgmTask {
 public:
-    // out of line in 1.0.0; inline in 3.0.1
-    EvtBgmTaskDelay(const EventBgmSetup& setup) : m_setup(setup), m_cancel(false) {}
+    // out of line in 1.0.0 and on Switch 2; inline in Switch 1's 3.0.1
+    EvtBgmTaskDelay(const EventBgmSetup& setup);
     virtual bool isPlayTask() const { return true; }  // slot 3
     virtual void start(gf::GfEvtBgm*);  // slot 4
     virtual bool update(gf::GfEvtBgm*, fw::UpdateInfo const&);  // slot 5

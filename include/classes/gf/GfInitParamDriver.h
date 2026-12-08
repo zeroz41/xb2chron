@@ -22,12 +22,12 @@ public:
     GfInitParamDriver() : GfInitParam(3), pad_98() {
         m_assetSetup = nullptr;
         pad_90 = 0;
-        pad_1a0 = 0;
-        m_isAllWeapon = false;
-        pad_1a2 = false;
         pad_1a4 = 0;
         pad_1a8 = 1.0f;
         m_bladeId = 0;
+        pad_1a0 = 0;
+        m_isAllWeapon = false;
+        pad_1a2 = false;
         pad_84 = 1;
         pad_82 = 1;
     }

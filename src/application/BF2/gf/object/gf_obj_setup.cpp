@@ -317,10 +317,10 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     info->m_setup = setup;
     mm::mtl::FixStr<16> column;
     column.format("paramid%d", param.pad_94);
-    unsigned char** table = param.pad_18;
+    CBdatWrapper* table = param.m_bdat;
     unsigned int id = param.m_objId;
     setup->pad_6c =
-        static_cast<unsigned short>(Bdat::getValCheck(*table, column.m_str, id, 2));
+        static_cast<unsigned short>(Bdat::getValCheck(table->m_fp, column.m_str, id, 2));
     setup->m_bdatId = param.m_objId;
     return setup;
 }

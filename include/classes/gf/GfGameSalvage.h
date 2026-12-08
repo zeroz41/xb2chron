@@ -111,6 +111,10 @@ public:
     void execRaffle(const RaffleInfo& info);
     bool getRaffleResult(RaffleRet& ret) const;  // true
     void execPop();
+    // Placeholder name (Switch 2 only; gf_game_salvage's unit holds it): when the salvage model exists, hands its
+    // object handle (the model's +0x20) and the flag to fn_7100343640 (GfWeapon's unit, which goes through
+    // GfGameScene::getAppendControl); StateSalvageResult::enter calls it with false after execPop
+    void fn_710037FFF0(bool flag);
     unsigned int getTBoxNum();
     void addSalvagerPoint(unsigned int point);
     void createLog();

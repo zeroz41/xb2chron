@@ -14,6 +14,10 @@
 
 namespace gf {
 
+GfEvtBgm::GfEvtBgm(const GfSetupParam& param) : m_state(PLAY_STATE_STOP), m_currentTask(nullptr) {
+    initialize(param);
+}
+
 GfEvtBgm::~GfEvtBgm() {}
 
 void GfEvtBgm::clear() {
@@ -48,6 +52,9 @@ void GfEvtBgm::playBgm(const EventBgmSetup& setup) {
         }
     }
     while (!m_tasks.empty() && m_tasks.back()->isVolumeTask()) {
+        if (m_tasks.back() == m_currentTask) {
+            m_currentTask = nullptr;
+        }
         if (m_tasks.back() != nullptr) {
             delete m_tasks.back();
             m_tasks.back() = nullptr;
@@ -142,18 +149,14 @@ void GfEvtBgm::updateBgmTask(const fw::UpdateInfo& info) {
         m_currentTask = m_tasks.front();
         m_currentTask->start(this);
     }
-    if (m_currentTask->update(this, info)) {
-        if (m_currentTask != nullptr) {
-            delete m_currentTask;
-            m_currentTask = nullptr;
-        }
+    if (m_currentTask->update(this, info) && m_currentTask != nullptr) {
+        delete m_currentTask;
+        m_currentTask = nullptr;
         m_tasks.pop();
     }
 }
 
-void GfEvtBgm::update(const fw::UpdateInfo& info) {
-    updateBgmTask(info);
-}
+EvtBgmTaskDelay::EvtBgmTaskDelay(const EventBgmSetup& setup) : m_setup(setup), m_cancel(false) {}
 
 void EvtBgmTaskDelay::start(GfEvtBgm* bgm) {
     if (bgm->m_setup.m_noBgm) {
@@ -185,6 +188,9 @@ void EvtBgmTaskDelay::cancel(GfEvtBgm* bgm) {
     m_cancel = true;
 }
 
+EvtBgmTaskDelayStop::EvtBgmTaskDelayStop(const EventBgmSetup& setup)
+    : m_setup(setup), m_time(setup.m_stopTime), m_cancel(false) {}
+
 void EvtBgmTaskDelayStop::start(GfEvtBgm* bgm) {
     bgm->setPlayState(GfEvtBgm::PLAY_STATE_STOP_DELAY);
 }
@@ -207,6 +213,9 @@ bool EvtBgmTaskDelayStop::update(GfEvtBgm* bgm, const fw::UpdateInfo& info) {
 void EvtBgmTaskDelayStop::cancel(GfEvtBgm* bgm) {
     m_cancel = true;
 }
+
+EvtBgmTaskVolume::EvtBgmTaskVolume(const EventBgmSetup& setup)
+    : m_time(setup.m_volumeTime), m_volume(setup.m_volume), m_cancel(false) {}
 
 void EvtBgmTaskVolume::start(GfEvtBgm* bgm) {}
 

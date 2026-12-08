@@ -11,8 +11,8 @@ namespace gf {
 // (GfEvtBgm::changeBgmVolume queues it)
 class EvtBgmTaskVolume : public ::gf::EvtBgmTask {
 public:
-    // out of line in 1.0.0; inline in 3.0.1
-    EvtBgmTaskVolume(const EventBgmSetup& setup) : m_time(setup.m_volumeTime), m_volume(setup.m_volume), m_cancel(false) {}
+    // out of line in 1.0.0 and on Switch 2; inline in Switch 1's 3.0.1
+    EvtBgmTaskVolume(const EventBgmSetup& setup);
     virtual bool isVolumeTask() const { return true; }  // slot 2
     virtual void start(gf::GfEvtBgm*);  // slot 4
     virtual bool update(gf::GfEvtBgm*, fw::UpdateInfo const&);  // slot 5

@@ -50,10 +50,8 @@ public:
         PLAY_STATE_STOP_DELAY = 4,  // EvtBgmTaskDelayStop::start: waiting out its stop time
     };
 
-    // out of line in 1.0.0; inline in 3.0.1
-    GfEvtBgm(const GfSetupParam& param) : m_state(PLAY_STATE_STOP), m_currentTask(nullptr) {
-        initialize(param);
-    }
+    // out of line in 1.0.0 and on Switch 2 (GfEvtBgm::build tail-calls it); inline in Switch 1's 3.0.1
+    GfEvtBgm(const GfSetupParam& param);
     virtual ~GfEvtBgm();  // slot 0
     void initialize(const GfSetupParam& param) {
         m_initialized = true;
@@ -91,7 +89,10 @@ public:
     float getPlayBgmTime() const;
     float getTotalBgmTime() const;
     void updateBgmTask(const fw::UpdateInfo& info);
-    void update(const fw::UpdateInfo& info);
+    // inline on Switch 2 (GfGameEvent::update calls updateBgmTask); out of line on Switch 1
+    void update(const fw::UpdateInfo& info) {
+        updateBgmTask(info);
+    }
 
     bool m_initialized;  // initialize sets it, finalize clears it
     EventBgmSetup m_setup;  // the BGM that plays (the tasks set it)

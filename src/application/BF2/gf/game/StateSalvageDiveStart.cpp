@@ -337,7 +337,7 @@ void StateSalvageDiveFadeWait::enter(GfGameSalvage* salvage, ai::State* prev) {
         GfFieldTime::get()->setMin(min);
         salvage->setLogLapsedTime(lapsed);
     }
-    unsigned int item = salvage->m_item;
+    int item = salvage->m_item;
     unsigned char* fp = salvage->getBindedBdatFp();
     unsigned int id = salvage->getBindedBdatId();
     unsigned short eventId = Bdat::getValCheckU16(fp, "SpecialEventID", id);
@@ -393,9 +393,9 @@ void StateSalvageDiveFadeIn::enter(GfGameSalvage* salvage, ai::State* prev) {
 void StateSalvageDiveFadeIn::leave(GfGameSalvage* salvage, ai::State* next) {}
 
 void StateSalvageDiveFadeIn::update(GfGameSalvage* salvage, const fw::UpdateInfo& info) {
-    float time = 0.0f;
-    ml::DevClock::getTimeNow(time, m_clock);
-    if (time >= 0.9f) {
+    // Switch 2 counts the frames' time instead of reading the clock
+    m_time += info.m_deltaTime;
+    if (m_time >= 0.9f) {
         requestState(m_stateID + 1);
     }
     if (GfManager::isDestroyNow()) {
@@ -465,6 +465,7 @@ void StateSalvageResult::enter(GfGameSalvage* salvage, ai::State* prev) {
     salvage->destroyCameraClimb();
     salvage->playCameraCut01();
     salvage->execPop();
+    salvage->fn_710037FFF0(false);
 }
 
 void StateSalvageResult::leave(GfGameSalvage* salvage, ai::State* next) {
