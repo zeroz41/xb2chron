@@ -61,14 +61,11 @@ const char* nd_lay_icon_node_tbl[10] = {
 };
 
 namespace {
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B65150; its second array is lbl_7100B65158).
-// The maps the map select lists: with add-on menu layer 3, then without it. One object: the code reaches the second
-// array as the first's address + 8.
-struct SelectMaps {
-    unsigned int layer3[2];
-    unsigned int normal[15];
-};
-SelectMaps sSelectMaps = {{52, 53}, {3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21}};
+// Proposed names, not the original's: the symbols leave them unnamed (lbl_7100C2EB28, lbl_7100C32130).
+// The maps the map select lists: with add-on menu layer 3, then without it. Two objects on Switch 2: the code reaches
+// each through its own address (Switch 1 reached the second as the first's address + 8).
+const unsigned int sSelectMapsLayer3[2] = {52, 53};
+const unsigned int sSelectMapsNormal[15] = {3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21};
 }  // namespace
 
 GfMenuObjWorldMap::GfMenuObjWorldMap(unsigned int handle)
@@ -248,9 +245,9 @@ bool GfMenuObjWorldMap::seqTexLoadWait(float deltaTime) {
 void GfMenuObjWorldMap::setupMapList(GfMenuIDList* list) {
     list->clear();
     for (unsigned int i = 0; i < (GfMenuObjUtil::isValidExpansion(3) ? 2u : 15u); i++) {
-        if (chkMapCond((GfMenuObjUtil::isValidExpansion(3) ? sSelectMaps.layer3 : sSelectMaps.normal)[i], nullptr)) {
+        if (chkMapCond((GfMenuObjUtil::isValidExpansion(3) ? sSelectMapsLayer3 : sSelectMapsNormal)[i], nullptr)) {
             MenuID id = MenuID();
-            id.m_id = (GfMenuObjUtil::isValidExpansion(3) ? sSelectMaps.layer3 : sSelectMaps.normal)[i];
+            id.m_id = (GfMenuObjUtil::isValidExpansion(3) ? sSelectMapsLayer3 : sSelectMapsNormal)[i];
             list->addContents(id);
         }
     }
@@ -727,7 +724,7 @@ void GfMenuObjWorldMap::IconFilterListener::reciveEvent(ui::EventData const& eve
             {
                 ui::UIObjectAcc text(acc.m_handle, "TXT_icon_filter_index");
                 unsigned short msg =
-                    GfMenuObjUtil::getMsgIDFromList(GfMenuObjUtil::isValidExpansion(3) ? 0x160 : 0x15F, index + 1);
+                    GfMenuObjUtil::getMsgIDFromList(GfMenuObjUtil::isValidExpansion(3) ? 0x168 : 0x167, index + 1);
                 ui::UIStr str(GfDataBdat::getFP(BDAT_menu_ms), msg);
                 text.setText(str);
             }

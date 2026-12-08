@@ -353,7 +353,7 @@ unsigned int GfMenuObjShop::getShopSubActLayer(unsigned int handle) {
 bool GfMenuObjShop::isShopWeapon(unsigned int shop) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ShopList);
     return static_cast<unsigned char>(Bdat::getVal(fp, "ShopType", shop)) == 0 &&
-           static_cast<unsigned short>(Bdat::getVal(fp, "ShopIcon", shop)) == 0x1AE;
+           static_cast<unsigned short>(Bdat::getVal(fp, "ShopIcon", shop)) == 0x1AF;
 }
 
 void GfMenuObjShop::openNumSelect(unsigned int caller, unsigned int item, GfItemHandle entry, bool sell) {
@@ -1482,19 +1482,7 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
                 return;
             }
             switch (m_owner->m_recipeInfo.m_recipeType) {
-            case 0: {
-                unsigned int recipe = acc.searchSibiling("LAY_orb_rcp");
-                GfMenuObjUtil::playSECommonDecide();
-                if (recipe != 0) {
-                    if (m_owner->pad_F0->getSize() != 0) {
-                        m_owner->pad_F0->setIndex(0);
-                    }
-                    ui::EventData enable;
-                    enable.m_type = 0x40;
-                    GfMenuObject::sendEvent(recipe, enable, 0.0f);
-                }
-                break;
-            }
+            case 0:
             case 1: {
                 unsigned int recipe = acc.searchSibiling("LAY_orb_rcp");
                 GfMenuObjUtil::playSECommonDecide();

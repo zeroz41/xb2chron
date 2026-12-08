@@ -52,7 +52,7 @@ GfMenuObjHitonowa::GfMenuObjHitonowa(unsigned int handle)
     : GfMenuObject(handle), pad_68(), m_roll(nullptr), pad_78(), m_levelNum(), m_nextNum(), pad_90(false), pad_94(0),
       m_resultDone(false), m_ids(), m_list(nullptr), m_seq(this), m_seq2(this), m_questList(nullptr), pad_AB0(),
       m_kind(0), m_listItems(nullptr), m_listCursor(nullptr), m_statusFadeOut(false), m_resultFadeOut(false),
-      pad_ED2(false), pad_ED3(false), m_voice(nullptr) {
+      pad_ED2(0), pad_ED3(false), m_voice(nullptr) {
     ui::UIListInfoBase::SetupParam param;
     param.m_pageRowSize = 10;
     ui::UISelectObjList::CreateParam create;
@@ -196,23 +196,23 @@ void GfMenuObjHitonowa::setupGame() {
     GfMenuLocation::startNpcNavigate(0);
 }
 
+namespace {
+// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E392F8). The layout each icon kind is
+// duplicated under; initialize, fn_710049A1D0 and fn_710049CAE0 index it by kind.
+const char* const sIconGroupLayouts[4] = {"LAY_icon_complete", "LAY_icon_group_a", "LAY_icon_group_b", "LAY_icon_group_c"};
+}  // namespace
+
+unsigned int GfMenuObjHitonowa::fn_710049A1D0(unsigned int kind) {
+    ui::UIObjectAcc layout(m_handle, "LAY_main");
+    if (kind < 4) {
+        return layout.searchChild(sIconGroupLayouts[kind]);
+    }
+    return 0;
+}
+
 unsigned int GfMenuObjHitonowa::createNpcObj(unsigned int id, unsigned int kind) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
-    unsigned int parent = [&]() -> unsigned int {
-        ui::UIObjectAcc layout(m_handle, "LAY_main");
-        switch (kind) {
-        case 0:
-            return layout.searchChild("LAY_icon_complete");
-        case 1:
-            return layout.searchChild("LAY_icon_group_a");
-        case 2:
-            return layout.searchChild("LAY_icon_group_b");
-        case 3:
-            return layout.searchChild("LAY_icon_group_c");
-        default:
-            return 0;
-        }
-    }();
+    unsigned int parent = fn_710049A1D0(kind);
     if (parent == 0) {
         return 0;
     }

@@ -115,6 +115,11 @@ GfMenuObjBladeCreate::~GfMenuObjBladeCreate() {
         pad_11A8->release();
         pad_11A8 = nullptr;
     }
+    for (int i = 0; i < 3; i++) {
+        if (m_se[i] != SoundHandle::kNone) {
+            GfMenuObjUtil::stopSE(m_se[i], 0.0f);
+        }
+    }
 }
 
 inline unsigned int GfMenuObjBladeCreate::getPageObject(unsigned int handle, unsigned int page, bool sibling) {
@@ -775,6 +780,7 @@ void GfMenuObjBladeCreate::ConfirmListener::reciveEvent(const ui::EventData& eve
 }
 
 bool GfMenuObjBladeCreate::seqSave() {
+    GfMenuObjUtil::fn_710052F8B0();
     m_saveReq = GfReqCommand::reqSave(static_cast<SAVESLOT>(22));
     GfMenuObjFade::dispSaving(true, 0);
     return true;
@@ -1321,6 +1327,10 @@ void GfMenuObjBladeCreate::registOpenParam(const OpenParam& param) {
 void GfMenuObjBladeCreate::openCreatedBladeName(GfMenuCallContext* context) {
     GfMenuObjBladeName::open(context);
 }
+
+GfMenuBladeCreateCamera::GfMenuBladeCreateCamera()
+    : ::fw::Camera(::fw::CAMERA_PRIO(0x37)), m_rotTime(0.0f), m_rotTimer(0.0f), m_rotOffsetY(0.0f), m_rotY(0.0f),
+      m_rotYEnd(0.0f), m_rotYStart(0.0f), m_rotDir(0) {}
 
 GfMenuBladeCreateCamera::~GfMenuBladeCreateCamera() {}
 

@@ -59,6 +59,9 @@ public:
     // GfDataNpc::getHitonowaFlag2Index - 0xED03), masks face and base with IMG_icon_mask and shows it; returns the
     // new object, 0 for another kind
     unsigned int createNpcObj(unsigned int id, unsigned int kind);
+    // Placeholder (0x710049A1D0, this class's unit): the child of LAY_main that holds icons of the given kind
+    // (complete, group a/b/c), 0 for any other kind; fn_710049CAE0 calls it, createNpcObj inlines it
+    unsigned int fn_710049A1D0(unsigned int kind);
     // the order addNpc's std::sort gives a list: ascending GfDataHitonowa::getEntryOn (the name is the original's, from
     // the sort's template arguments; stateless)
     struct CompareEntry {
@@ -245,7 +248,7 @@ public:
     // seqConfirmGet slides LAY_result out when it is set, and clears it (the name is not the original's)
     bool m_resultFadeOut;
     // the ctor zeroes 0xED0-0xED3 with one 32-bit store
-    bool pad_ED2;
+    unsigned char pad_ED2;  // a byte, not bool: dispStatus tests it with cbz (a bool test compiles to cmp #1 here)
     bool pad_ED3;
     unsigned char pad_ED4[0x4];
     // the counts shown for the id lists, by kind (addNpc stores each list's size; the name is not the

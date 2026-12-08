@@ -402,6 +402,10 @@ public:
     // Switch 2 only (0x7100528A90, between the two above and below in this class's unit): a blade weapon type with
     // 37 read as 15; callers compare a blade's DataParamAcc::getWeaponType or SDataBlade weapon byte through it
     static unsigned int fn_7100528A90(unsigned int weaponType);
+    // Switch 2 only (0x710052F8B0, this class's unit): when the bool at lbl_71011B1C48 (set by fn_710052F880) is
+    // set, writes 1 to the GfDataGame byte at 0x11F0E0; GfMenuObjBladeCreate::seqSave and GfMenuObjSaveLoad2::seqSave
+    // call it right before GfReqCommand::reqSave
+    static void fn_710052F8B0();
     // the list's blades meet every blade condition of the mission
     static bool checkMissionCond(unsigned int mission, const GfMenuBladeList* list);
     // a mercenary mission's data as GfMenuObjMercenaryTop::updateMissionList shows it (getMissionInfo fills it from

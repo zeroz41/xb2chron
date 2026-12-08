@@ -10,10 +10,8 @@ namespace gf {
 // table 0x7100B5FFE8
 class GfMenuBladeCreateCamera : public ::fw::Camera {
 public:
-    // 1.0.0 has it out of line (0x71003FDD00); 3.0.1 inlines it into GfMenuObjBladeCreate's constructor
-    GfMenuBladeCreateCamera()
-        : ::fw::Camera(::fw::CAMERA_PRIO(0x37)), m_rotTime(0.0f), m_rotTimer(0.0f), m_rotOffsetY(0.0f), m_rotY(0.0f),
-          m_rotYEnd(0.0f), m_rotYStart(0.0f), m_rotDir(0) {}
+    // out of line (Switch 2 0x71004209F0, after GfMenuObjBladeCreate's listeners; Switch 1 3.0.1 inlined it)
+    GfMenuBladeCreateCamera();
     virtual ~GfMenuBladeCreateCamera();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual const char* getName() const;  // slot 3

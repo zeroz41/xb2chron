@@ -43,7 +43,7 @@ public:
     // the context (context + 0xAC8). The constructor zeroes its 0x08..0x28 and 0x30..0x40.
     struct PageContext {
         // GfMenuObjBladeCreate's constructor zeroes these (0x30..0x50, 0x58, 0x60) and the FixedVector's size
-        PageContext() : pad_08(), pad_30(nullptr), m_callContext(nullptr), pad_A90() {}
+        PageContext() : pad_08(), pad_30(nullptr), m_callContext(nullptr), pad_AB0() {}
         unsigned int m_page;      // the page shown: nextPage and returnPage step from it (0xFF steps on to 0)
         unsigned int m_prevPage;  // changePage keeps the page it leaves here
         unsigned char pad_08[0x20];
@@ -66,7 +66,10 @@ public:
         // 0x78: the booster list: BoosterNumListener's open caps the number at its selected item's count
         GfMenuItemList* m_boosterList;
         GfBladeCreate m_bladeCreate;  // 0x80
-        mm::mtl::FixedVector<unsigned int, 10> pad_A90;  // 0xAB8: a FixedVector of 0x28 bytes (element type unknown)
+        unsigned char pad_A90[0x20];  // 0xAB8: the constructor leaves it alone
+        // 0xAD8: a FixedVector with 8 bytes of room (Switch 2's constructor zeroes 0xAD8 and the count at 0xAE0; the
+        // element type is unknown)
+        mm::mtl::FixedVector<unsigned int, 2> pad_AB0;
         unsigned char pad_AC0[8];
         // 0xAF0: seqWaitLoading waits for its loading, update updates it, changePage moves its camera
         GfMenuModelView* m_modelView;

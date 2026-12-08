@@ -321,9 +321,10 @@ void GfMenuObjCommonText::setupDialog(unsigned int handle) {
     GfMenuObjUtil::FitOption option;
     option.m_addHalfSize = true;
     option.m_keepScaleX = true;
+    option.m_tallHeight = true;
     unsigned int text = ui::UIUtil::searchChild(handle, "LAY_dialog_text");
-    GfMenuObjUtil::createFitPlugin(ui::UIUtil::searchChild(handle, "IMG_dialog_win@01"), text, 0, 0, option);
-    GfMenuObjUtil::createFitPlugin(ui::UIUtil::searchChild(handle, "IMG_dialog_win@02"), text, 0, 0, option);
+    GfMenuObjUtil::createFitPlugin(ui::UIUtil::searchChild(handle, "IMG_dialog_win@01"), text, 0, 4, option);
+    GfMenuObjUtil::createFitPlugin(ui::UIUtil::searchChild(handle, "IMG_dialog_win@02"), text, 0, 4, option);
     unsigned int cursor = ui::UIUtil::searchChild(handle, "LAY_dialog_cursor");
     ui::UIObjectSyncPlugin* plugin;
     {
