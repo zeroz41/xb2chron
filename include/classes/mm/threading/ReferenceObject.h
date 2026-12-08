@@ -30,9 +30,10 @@ public:
         return m_refCount;
     }
     // drops a reference: the last one destroys the object and gives its memory back to its allocator (the count
-    // compares as 16 bits; the name is not the original's)
+    // compares as 32 bits on Switch 2: DrCalcTexStreamMan::release's subs/b.ne, where Switch 1 tested 16 bits; the name
+    // is not the original's)
     void release() {
-        if (static_cast<unsigned short>(--m_refCount) == 0) {
+        if (--m_refCount == 0) {
 #line 46 MM_THREAD_REFCOUNT_PATH
             MM_ASSERT(m_allocator);
             this->~ReferenceObject();

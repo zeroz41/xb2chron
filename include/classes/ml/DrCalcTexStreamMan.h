@@ -1,87 +1,144 @@
 #ifndef CLASSES_ML_DRCALCTEXSTREAMMAN_H
 #define CLASSES_ML_DRCALCTEXSTREAMMAN_H
 
+#include "classes/ml/IWorkEvent.h"
 #include "classes/mm/mtl/PtrSingleton.h"
+#include "classes/mm/threading/EventWait.h"
+#include "mm/mtl/FixStr.h"
+#include "mm/mtl/FixedVector.h"
 #include "ml/DrResMdoSeamMemMan.h"
 #include "classes/ml/DrCalcTexStmObj.h"
 
 namespace ml { class DrCalcTexStreamMan; }
 namespace ml { class DrCalcStmListObj; }
 namespace ml { class CriticalSection; }
+namespace ml { class EventFileTh; }
+namespace ml { class FileHandleTh; }
+namespace mm { namespace threading { class Thread; }}
 
 namespace ml {
-// table 0x7100B7EDA8
-class DrCalcTexStreamMan : public ::mm::mtl::PtrSingleton< ::ml::DrCalcTexStreamMan> {
+// Switch 2's texture streamer (rewritten: it reads on a thread of its own, "testure stream", and takes the file
+// events itself): 0x10E0 bytes, table lbl_7100E50C78 (IWorkEvent's slots, OnFileEvent at slot 9), PtrSingleton's at
+// 0x8 (lbl_7100E50CE8); DrMan's constructor news it and calls setupMem
+class DrCalcTexStreamMan : public IWorkEvent, public ::mm::mtl::PtrSingleton< ::ml::DrCalcTexStreamMan> {
 public:
-    enum { STOCK_MAX = 0x200 };  // the stock lists' length (the name is not the original's)
+    enum { STOCK_MAX = 0x200 };  // Switch 1's stock lists' length (the name is not the original's)
+
+    // a pending read and the object it is for (OnFileEvent finds the handle, release cancels it; the struct's and
+    // fields' names are not the original's)
+    struct FileRead {
+        FileHandleTh* m_handle;
+        void* m_target;
+    };
+    // a memory request: what reads it and its size (fn_71007DACC0 appends one; the names are not the original's)
+    struct MemRequest {
+        void* m_target;
+        void* m_param;
+        int m_size;
+    };
 
     DrCalcTexStreamMan();
     virtual ~DrCalcTexStreamMan();  // slot 0
+    // slot 9 (IWorkEvent's): a finished read's handle searched in the three read lists under the file lock
+    virtual bool OnFileEvent(EventFileTh* pEvent);
 
-    // the lock of the stream lists (1.0.0 has it out of line; 3.0.1 inlines it everywhere)
+    // the lock of the stream lists (the stream lists' release calls it out of line)
     static CriticalSection& getCriticalSection();
-    // num memory objects (the first one covering all of the size bytes allocated) and the job thread
-    // (the parameter names are not the original's)
+    // num memory objects (the first one covering all of the size bytes allocated) and the stream thread (the
+    // parameter names are not the original's)
     void setupMem(int num, unsigned int size, unsigned int);
 
     // the stream list of the named texture stream (DrStmReadCheck's constructor; the parameter name is not the
     // original's)
     DrCalcStmListObj* createTexStmListObj(const char* name);
+    // the reads canceled, the thread ended, the lists' objects deleted, the memory given back (the destructor's;
+    // Switch 1's release, which its destructor calls likewise)
     void release();
-    // Switch 2: DrMan::fn_71007D2220 calls it (ScnRenderDrSys::fn_71007B02E0's call) where Switch 1's DrMan::tail
-    // began with jobWait: it waits while bit 1 of the atomic word at 0x1098 is set (an acquire load, sleeping between
-    // tests)
-    void fn_71007D8420();
-    // the job thread's function (setupMem hands it and the manager to WorkCpu::entryJobThread)
-    static unsigned int jobUpdate(void* man, void* arg);
-    void update();
-    // the job group's threads started and waited for
+    // DrMan::apply calls it where Switch 1's apply called entryJob: the thread woken (bit 1 of m_threadFlags set)
     void entryJob();
+    // Switch 2: DrMan::fn_71007D2220 calls it (ScnRenderDrSys::fn_71007B02E0's call) where Switch 1's DrMan::tail
+    // began with jobWait: it waits while bit 1 of m_threadFlags is set (sleeping between tests)
+    void fn_71007D8420();
+    // Switch 1's (Switch 2's DrMan does not call it)
     void jobWait();
-    // the stream lists stocked this frame (s_nDblStockIdx's) run their API updates, the stock emptied
-    void apiUpdate();
+    // the thread's function (setupMem hands it and the manager to mm::threading::Thread::create; Switch 1's
+    // jobUpdate took two arguments): fn_71007D80E0 runs, 0 returned
+    static unsigned int fn_71007D80C0(DrCalcTexStreamMan* man);
+    // the thread's loop (waits for m_event, runs the stream steps until bit 2 of m_threadFlags is set)
+    void fn_71007D80E0();
+    // the error waits add each list's read size (the name is the symbols')
+    void callOptimization(unsigned int size);
+    // the 0x18-byte memory requests' count limit: fewer than 0x40 taken
+    bool fn_71007DAD60() const;
+    // a memory request appended; its size added to m_reqSize
+    void fn_71007DACC0(void* target, void* param, int size);
+    // whether the requests' sizes fit in m_reqLimit
+    bool fn_71007DA820() const;
+    // bit 9 of m_flags
+    bool fn_71007DA7E0() const;
+    // m_reserved1018 set to 0xA0
+    void fn_71007DA7D0();
+    // the stream level lowered to level when it is not below it: whether level is at most the previous frame's
+    // (Switch 1 inlined the same test into its stream states)
+    bool fn_71007DA7F0(int level);
+    DrCalcStmListObj* createChildObj(DrCalcTexStmObj* obj, unsigned int);
     void clearMemObj(DrCalcTexStmObj* obj);
-    DrCalcTexStmObj* createReadFreeObj(unsigned int size);
-    // obj cut after size bytes: a spare object takes the rest (inline; the name is not the original's)
+    // obj cut after size bytes: a spare object takes the rest (Switch 1's inline; the name is not the original's)
     static DrCalcTexStmObj* splitMemObj(DrCalcTexStmObj* obj, unsigned int size);
-    // the reads' sizes are rounded up to it (0x1000)
+    // the reads' sizes are rounded up to it (0x1000, lbl_7100E8CE18)
     static unsigned int MEM_4K_ALIGNMENT;
-    // while bit 0 of m_flags is set: the m_memCache entries not in use (bit 1 of their flags) given back
-    void cntMemUpdate();
-    // the stream lists' update steps (update calls them in this order)
-    void calcUpdateList();
-    void calcMemOptimization();
-    void afterUpdate();
-    // obj's data moved into the first free memory object if it fits, else into one cut from the end (copyMemObj):
-    // the two objects swap their memory and list places (calcMemOptimization)
-    DrCalcTexStmObj* copyTempBuff(DrCalcTexStmObj* obj);
-    DrCalcTexStmObj* copyMemObj(DrCalcTexStmObj* obj);
 
-    // (the list names are not the original's) 0x8: the memory objects covering m_mem; 0x18: the spare ones
+    // (the field names are not the original's) 0x10: the memory objects covering m_mem; 0x20: the spare ones
     DrResChankList<DrCalcTexStmObj> m_memList;
     DrResChankList<DrCalcTexStmObj> m_spareList;
-    // 0x28: lists of stream lists (update walks the first; the name is not the original's)
-    DrResChankList<DrCalcStmListObj> m_stmLists[3];
-    DrCalcStmListObj* m_stock[2][STOCK_MAX];  // 0x58: by DrMan::s_nDblStockIdx (the name is not the original's)
-    unsigned int m_stockNum[2];                       // 0x2058 (the name is not the original's)
-    unsigned int m_memSize;   // 0x2060: setupMem's size (the name is not the original's)
-    unsigned int pad_2064;    // 0x2064: setupMem's third argument
-    unsigned int m_flags;     // 0x2068: flags (afterUpdate tests bit 1, cntMemUpdate bit 0; the name is not the original's)
-    int pad_206C;             // 0x206C: zeroed by setupMem and release
-    unsigned int m_memObjNum;  // 0x2070: setupMem's num (the name is not the original's)
-    DrCalcTexStmObj* m_memObjs;  // 0x2078: the m_memObjNum memory objects (the name is not the original's)
-    void* m_mem;              // 0x2080: the memory the objects share (the name is not the original's)
-    DrCalcTexStmObj* m_memCache[0x40];  // 0x2088: zeroed by setupMem (the name is not the original's)
-    unsigned char pad_2288[0x200];
-    int m_memFreeFrame;       // 0x2488: zeroed by setupMem, counted up by cntMemUpdate (the name is not the original's)
-    int m_memCacheNum;        // 0x248C: zeroed by setupMem, the m_memCache entries cntMemUpdate tests (the name is not the original's)
-    // 0x2490: update zeroes it; the error waits add each list's m_readSize (the name is not the original's)
-    int m_errReadSize;
-    short pad_2494;           // 0x2494: zeroed by the constructor
-    unsigned char pad_2496[0x2];
-    int m_stmLevel;           // 0x2498: 3 from the constructor; the stream states lower it (the name is not the original's)
-    int m_prevStmLevel;       // 0x249C: 3 from the constructor; update copies m_stmLevel here (the name is not the original's)
-    int m_jobGroup;  // 0x24A0: WorkCpu::createGroupHandle's, set by setupMem (the name is not the original's)
+    // 0x30, 0x40, 0x60: lists of stream lists (release deletes their objects; the constructor clears the ones from
+    // 0x40 twice)
+    DrResChankList<DrCalcStmListObj> m_stmList;
+    DrResChankList<DrCalcStmListObj> m_stmSubLists[2];
+    DrResChankList<DrCalcStmListObj> m_stmLevelLists[16];
+    // 0x160, 0x268, 0x370: the pending reads (OnFileEvent; the first list's targets are stream lists)
+    ::mm::mtl::FixedVector<FileRead, 16> m_listReads;
+    ::mm::mtl::FixedVector<FileRead, 16> m_texReads;
+    ::mm::mtl::FixedVector<FileRead, 6> m_subReads;
+    int m_reserved3d8;          // 0x3D8: zeroed by the constructor and entryJob
+    unsigned int m_memSize;     // 0x3DC: setupMem's size
+    unsigned int m_reqLimitMax;  // 0x3E0: setupMem's third argument
+    unsigned int m_reqLimit;    // 0x3E4: setupMem's third argument; fn_71007DA820 compares m_reqSize with it
+    unsigned int m_reqSize;     // 0x3E8: the memory requests' sizes added up
+    unsigned int m_reserved3ec;  // 0x3EC: zeroed with m_reqSize by setupMem
+    unsigned int m_flags;       // 0x3F0: bits 0 and 11 pick the free-object search's direction, bit 10 a wait
+    int m_reserved3f4;          // 0x3F4: zeroed by the constructor, setupMem and release
+    unsigned char pad_3f8[0x4];
+    unsigned int m_memObjNum;   // 0x3FC: setupMem's num
+    unsigned int m_maxFreeSize;  // 0x400: the largest free memory object's size the search saw
+    unsigned int m_waitSize;    // 0x404: the size a wait is for
+    unsigned int m_reserved408;  // 0x408: zeroed by the constructor
+    unsigned char pad_40c[0x4];
+    DrCalcTexStmObj* m_memObjs;  // 0x410: the m_memObjNum memory objects
+    void* m_mem;                // 0x418: the memory the objects share
+    MemRequest m_requests[0x40];  // 0x420
+    unsigned char pad_a20[0x1E0];
+    int m_requestNum;           // 0xC00: m_requests taken
+    int m_reservedC04;          // 0xC04: zeroed with m_requestNum by the constructor
+    unsigned char m_reservedC08[0x200];  // 0xC08: zeroed by setupMem
+    unsigned char pad_e08[0x200];
+    unsigned long m_reserved1008;  // 0x1008: zeroed by setupMem
+    int m_errReadSize;          // 0x1010: callOptimization adds to it
+    short m_reserved1014;       // 0x1014: zeroed by the constructor
+    short m_reserved1016;       // 0x1016: zeroed by setupMem
+    short m_reserved1018;       // 0x1018: zeroed by the constructor, 0xA0 from fn_71007DA7D0
+    short m_reserved101a;       // 0x101A: zeroed by the constructor
+    int m_reserved101c;         // 0x101C: zeroed by the constructor
+    unsigned char pad_1020[0x4];
+    int m_stmLevel;             // 0x1024: 3 from the constructor; fn_71007DA7F0 lowers it
+    int m_prevStmLevel;         // 0x1028: 3 from the constructor
+    unsigned char pad_102c[0x4];
+    ::mm::threading::Thread* m_thread;  // 0x1030: setupMem's stream thread, released by release
+    ::mm::threading::EventWait m_event;  // 0x1038: wakes the thread (entryJob)
+    // 0x1098, atomic: bit 1 the thread is asked to run (entryJob sets it, the thread clears it), bit 2 it is asked to
+    // end (release)
+    unsigned int m_threadFlags;
+    ::mm::mtl::FixStr<64> m_texDir;  // 0x109C: "chr/tex/" from the constructor
 };
 }  // namespace ml
 

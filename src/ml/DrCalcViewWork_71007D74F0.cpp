@@ -36,6 +36,9 @@
 #include "ml/EventFileTh.h"
 #include "ml/DevFileParamTh.h"
 #include "classes/ml/DevFileTh.h"
+#include "classes/ml/DevGraph.h"
+#include "classes/mm/threading/Thread.h"
+#include "mtl/MemManager.h"
 #include "ml/DrAPGxType.h"
 #include "ml/DrCalcClipMan.h"
 #include "ml/DrCalcGpuCost.h"
@@ -88,118 +91,154 @@ CriticalSection& DrCalcTexStreamMan::getCriticalSection() {
     return s_cs;
 }
 
+// the lock of the pending reads (release, OnFileEvent and the read steps take it; inlined into each of them, so its
+// name is not the original's; its static is lbl_71011C4158)
+static CriticalSection& getReadCriticalSection() {
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+DrCalcTexStreamMan::DrCalcTexStreamMan()
+    : m_memList(), m_spareList(), m_stmList(), m_stmSubLists(), m_stmLevelLists(), m_reqLimitMax(0), m_reqLimit(0),
+      m_flags(0), m_memObjNum(0), m_memObjs(nullptr), m_mem(nullptr), m_errReadSize(0), m_reserved1014(0),
+      m_event(false, true) {
+    m_reserved3f4 = 0;
+    m_requestNum = 0;
+    m_reservedC04 = 0;
+    m_maxFreeSize = 0;
+    m_waitSize = 0;
+    m_reserved408 = 0;
+    m_reserved3d8 = 0;
+    for (int i = 0; i < 2; i++) {
+        m_stmSubLists[i].m_head = nullptr;
+        m_stmSubLists[i].m_tail = nullptr;
+    }
+    for (int i = 0; i < 16; i++) {
+        m_stmLevelLists[i].m_head = nullptr;
+        m_stmLevelLists[i].m_tail = nullptr;
+    }
+    m_stmLevel = 3;
+    m_prevStmLevel = 3;
+    m_listReads.clear();
+    m_texReads.clear();
+    m_subReads.clear();
+    m_reserved1018 = 0;
+    m_reserved101a = 0;
+    m_reserved101c = 0;
+    __atomic_store_n(&m_threadFlags, 0, __ATOMIC_SEQ_CST);
+    m_texDir = "chr/tex/";
+}
+
 DrCalcTexStreamMan::~DrCalcTexStreamMan() { release(); }
 
-void DrCalcTexStreamMan::update() {
-    calcUpdateList();
-    m_errReadSize = 0;
-    m_prevStmLevel = m_stmLevel;
-    m_stmLevel = 3;
-    for (DrCalcStmListObj* p = m_stmLists[0].m_head; p != nullptr; p = p->m_next) {
-        if (p->m_flags & (0x1000000 << DrMan::s_nDblIdx)) {
-            p->m_curUseMode = p->m_useMode[DrMan::s_nDblIdx];
-            p->m_flags &= ~(0x1000000 << DrMan::s_nDblIdx);
-            p->m_useMode[DrMan::s_nDblIdx] = 0;
-        }
-        if (p->m_useCount == 0) {
-            p->m_curUseMode = 0;
-        }
-        while ((p->*p->m_func)()) {
-        }
-    }
-    calcMemOptimization();
-    afterUpdate();
-}
-
-void DrCalcTexStreamMan::afterUpdate() {
-    DrStmListAfterArg arg;
-    arg.m_reserved0 = false;
-    arg.m_memChk = false;
-    arg.m_size = 0;
-    if (m_flags & 2) {
-        arg.m_memChk = true;
-        arg.m_size = m_errReadSize;
-    }
-    for (DrCalcStmListObj* p = m_stmLists[0].m_head; p != nullptr; p = p->m_next) {
-        p->afterUpdate(arg);
-    }
-    if (!(m_errReadSize == 0 || arg.m_size <= 0)) {
-        arg.m_size = m_errReadSize;
-        for (DrCalcStmListObj* p = m_stmLists[0].m_head; p != nullptr; p = p->m_next) {
-            if (arg.m_memChk && !(p->m_flags & 2) && (p->m_useCount == 0 || p->m_curUseMode == 0)) {
-                if (p->m_idleFrame[0] < 0x708) {
-                    p->m_idleFrame[0] = 0x707;
-                }
-                if (p->m_idleFrame[1] < 0xE10) {
-                    p->m_idleFrame[1] = 0xE0F;
-                }
-                arg.m_size -= p->m_filledSize;
-                if (arg.m_size < 0) {
-                    arg.m_size = 0;
-                }
-                arg.m_size -= p->m_readMemSize;
-                if (arg.m_size < 0) {
-                    arg.m_size = 0;
-                }
+void DrCalcTexStreamMan::release() {
+    {
+        CS cs(getReadCriticalSection());
+        FileRead* listRead = m_listReads.begin();
+        for (int i = 0; i < m_listReads.size(); i++, listRead++) {
+            if (listRead->m_handle != nullptr) {
+                DevFileTh::cancel(listRead->m_handle, false);
             }
         }
+        FileRead* texRead = m_texReads.begin();
+        for (int i = 0; i < m_texReads.size(); i++, texRead++) {
+            if (texRead->m_handle != nullptr) {
+                DevFileTh::cancel(texRead->m_handle, false);
+            }
+        }
+        FileRead* subRead = m_subReads.begin();
+        for (int i = 0; i < m_subReads.size(); i++, subRead++) {
+            if (subRead->m_handle != nullptr) {
+                DevFileTh::cancel(subRead->m_handle, false);
+            }
+        }
+        m_listReads.clear();
+        m_texReads.clear();
+        m_subReads.clear();
     }
-    int idx = DrMan::s_nDblIdx;
-    DrCalcStmListObj** stock = m_stock[idx];
-    unsigned int num = 0;
-    for (DrCalcStmListObj* p = m_stmLists[0].m_head; p != nullptr; p = p->m_next) {
-        if (!(p->m_flags & 2) && num < STOCK_MAX) {
-            stock[num++] = p;
+    __atomic_fetch_or(&m_threadFlags, 4, __ATOMIC_SEQ_CST);
+    if (m_thread != nullptr) {
+        fn_71007D8420();
+        m_event.setSignal(true);
+        while (!m_thread->isTerminated()) {
+            nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
+        }
+        if (m_thread != nullptr) {
+            m_thread->release();
+            m_thread = nullptr;
         }
     }
-    m_stockNum[idx] = num;
-}
-
-void DrCalcTexStreamMan::entryJob() { WorkCpu::wakeup(m_jobGroup); }
-
-void DrCalcTexStreamMan::jobWait() { WorkCpu::sync(m_jobGroup, static_cast<WKCPU_SYNC>(0)); }
-
-void DrCalcTexStreamMan::apiUpdate() {
-    unsigned int num = m_stockNum[DrMan::s_nDblStockIdx];
-    DrCalcStmListObj** pList = m_stock[DrMan::s_nDblStockIdx];
-    for (unsigned int i = 0; i < num; i++) {
-        pList[i]->apiUpdate();
-    }
-    m_stockNum[DrMan::s_nDblStockIdx] = 0;
-}
-
-void DrCalcTexStreamMan::cntMemUpdate() {
-    if (m_flags & 1) {
-        if (m_memFreeFrame++ < 1) {
-            int freeNum = 0;
-            for (int i = 0; i < m_memCacheNum; i++) {
-                DrCalcTexStmObj* pObj = m_memCache[i];
-                if (pObj == nullptr) {
-                    freeNum++;
-                } else if (!(pObj->m_flags & 2)) {
-                    clearMemObj(pObj);
-                    m_memCache[i] = nullptr;
-                    freeNum++;
-                }
-            }
-            if (freeNum == m_memCacheNum) {
-                m_memFreeFrame = 0;
-                m_memCacheNum = 0;
-                m_flags &= ~1;
-            }
-        } else {
-            m_memFreeFrame = 0;
-            m_flags &= ~1;
-            for (int i = 0; i < m_memCacheNum; i++) {
-                if (m_memCache[i] != nullptr) {
-                    clearMemObj(m_memCache[i]);
-                    m_memCache[i] = nullptr;
-                }
-            }
-            m_memCacheNum = 0;
+    if (m_mem != nullptr) {
+        m_stmSubLists[0].deleteAll();
+        m_stmSubLists[1].deleteAll();
+        m_stmList.deleteAll();
+        m_reserved3f4 = 0;
+        for (int i = 0; i < 16; i++) {
+            m_stmLevelLists[i].deleteAll();
+        }
+        for (unsigned int i = 0; i < m_memObjNum; i++) {
+            m_memObjs[i].~DrCalcTexStmObj();
+        }
+        m_memObjNum = 0;
+        if (m_memObjs != nullptr) {
+            mtl::MemManager::deallocate(m_memObjs, 0, 0);
+            m_memObjs = nullptr;
+        }
+        m_spareList.m_head = nullptr;
+        m_spareList.m_tail = nullptr;
+        m_memList.m_head = nullptr;
+        m_memList.m_tail = nullptr;
+        DevGraph::releaseMemPoolBuffer(m_mem);
+        if (m_mem != nullptr) {
+            mtl::MemManager::deallocate(m_mem, 0, 0);
+            m_mem = nullptr;
         }
     }
+    m_flags = 0;
 }
+
+unsigned int DrCalcTexStreamMan::fn_71007D80C0(DrCalcTexStreamMan* man) {
+    man->fn_71007D80E0();
+    return 0;
+}
+
+void DrCalcTexStreamMan::entryJob() {
+    m_reserved3d8 = 0;
+    __atomic_fetch_or(&m_threadFlags, 2, __ATOMIC_SEQ_CST);
+    m_event.setSignal(true);
+}
+
+void DrCalcTexStreamMan::fn_71007D8420() {
+    while (__atomic_load_n(&m_threadFlags, __ATOMIC_SEQ_CST) & 2) {
+        nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(0));
+    }
+}
+
+void DrCalcTexStreamMan::callOptimization(unsigned int size) { m_errReadSize += size; }
+
+void DrCalcTexStreamMan::fn_71007DA7D0() { m_reserved1018 = 0xA0; }
+
+bool DrCalcTexStreamMan::fn_71007DA7E0() const { return (m_flags >> 9) & 1; }
+
+bool DrCalcTexStreamMan::fn_71007DA7F0(int level) {
+    if (m_stmLevel < level) {
+        return false;
+    }
+    m_stmLevel = level;
+    return level <= m_prevStmLevel;
+}
+
+bool DrCalcTexStreamMan::fn_71007DA820() const { return m_reqSize <= m_reqLimit; }
+
+void DrCalcTexStreamMan::fn_71007DACC0(void* target, void* param, int size) {
+    m_requests[m_requestNum].m_target = target;
+    m_requests[m_requestNum].m_param = param;
+    m_requests[m_requestNum].m_size = size;
+    m_requestNum++;
+    m_reqSize += size;
+}
+
+bool DrCalcTexStreamMan::fn_71007DAD60() const { return m_requestNum < 0x40; }
 
 template <class T>
 void DrResChankList<T>::changeList(T* obj, T* other) {
