@@ -27,7 +27,7 @@ struct ARTS_DATA {
     // clears the bit fields (the first 0x20 bytes) only
     ARTS_DATA()
         : pad_0_0(0), pad_0_11(0), pad_0_22(0), m_kind(0), m_subKind(0), pad_0_32(0), m_hitWeightTotal(0),
-          m_initialRecast(0), pad_8_0(0), m_category(0), m_hitCount(0), m_range(0), pad_8_19(0), pad_8_28(0),
+          m_initialRecast(0), pad_8_0(0), m_category(0), m_hitCount(0), m_range(0), m_attr(0), pad_8_23(0), pad_8_28(0),
           m_fightCombo(0), pad_C_3(0), m_hitRow(0), pad_10_12(0), pad_10_23(0), pad_10_28(0), pad_14(0), pad_18(0),
           m_distance(0), pad_1C_12(0), m_iconType(0) {}
     // the share of the hits' damage that hit takes (the hits' weights, divided by the two counts and the BDAT
@@ -54,7 +54,10 @@ struct ARTS_DATA {
     unsigned int m_hitCount : 5;
     // the range kind (GfMenuObjUtil::getArtsIconInfo turns it into a range icon; the name is not the original's)
     unsigned int m_range : 3;
-    unsigned int pad_8_19 : 9;
+    // the arts' own attribute, 0 for none (BattleCharacter::GetArtsAttr falls back to it, then to the
+    // character's GetAttribute; the name is not the original's)
+    unsigned int m_attr : 4;
+    unsigned int pad_8_23 : 5;
     unsigned int pad_8_28 : 4;  // GetHitWeightRate divides by it from 2 on (meaning unknown)
     // the fight combo it starts, 0 for none (GfMenuBattleAdapter::update_ArtsFightComboIcon shows it less 1; the
     // name is not the original's)

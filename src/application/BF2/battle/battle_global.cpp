@@ -174,7 +174,7 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
                     if (const CharacterParameter* param = chr->GetCharacterParameterConst(true)) {
                         mm::Vec3 pos;
                         Misc::GetObjectTransform(pad_5d08, pos, Misc::TRANS_TYPE_POS);
-                        pos.y += param->pad_38;
+                        pos.y += param->m_dispHeight;
                         UIManager::sys()->DispUniteComboUI(pos, pad_5d3a, pad_5d3b);
                     }
                 }
@@ -745,7 +745,7 @@ float BattleGlobal::GetDamageRate(unsigned int id, bool* changed) const {
 }
 
 const BattleGlobal::ELEMENTAL_COMBO_FLOW_DATA& BattleGlobal::GetElementalComboFlowData(int id) const {
-    return m_elementalComboFlow[static_cast<unsigned int>(id) < 66 ? id : 0];
+    return GetElementalComboFlowDataFast(static_cast<unsigned int>(id) < 66 ? id : 0);
 }
 
 int BattleGlobal::GetElementalComboStage(int id) const {

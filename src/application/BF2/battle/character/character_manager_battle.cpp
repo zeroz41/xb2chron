@@ -14,6 +14,10 @@
 
 namespace btl {
 
+CharacterManager::CharacterManager() : m_controlIndex(CHARACTER_NUM) {
+    memset(&m_aiChrTable, 0xFF, sizeof(m_aiChrTable));
+}
+
 CharacterManager::~CharacterManager() {}
 
 void CharacterManager::Create() {

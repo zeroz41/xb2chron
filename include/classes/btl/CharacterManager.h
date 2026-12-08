@@ -29,10 +29,8 @@ public:
         bool m_isUsed;
     };
 
-    // Create builds it in place (1.0.0 has it out of line; 3.0.1 none)
-    CharacterManager() : m_controlIndex(CHARACTER_NUM) {
-        memset(&m_aiChrTable, 0xFF, sizeof(m_aiChrTable));
-    }
+    // out of line (1.0.0 and Switch 2; Switch 1's 3.0.1 inlines it into Create): Create tail-calls it
+    CharacterManager();
     virtual ~CharacterManager();  // slot 0
     static void Create();
     static void Destroy();

@@ -402,8 +402,9 @@ public:
     // BattleCharacter::IsEnableArtsHeight lets the character stand this much into water above its land height
     // (meaning unknown)
     float pad_34;
-    // BattleCharacter::CheckRandSatisfyEnhanceCondition shows its buff name this far above m_pos (meaning unknown)
-    float pad_38;
+    // how far above the character's position its buff/damage names (CheckRandSatisfyEnhanceCondition,
+    // DispEnhanceNameDirect, UIManager) and effect targets show (the name is not the original's)
+    float m_dispHeight;
     float pad_3c;  // see pad_30
     unsigned char pad_40[0xC];
     // an angle: BattleCharacter::CheckAttackPosition counts a target within half of it either side of the

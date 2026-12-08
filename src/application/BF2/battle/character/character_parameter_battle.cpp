@@ -1018,7 +1018,7 @@ void EnemyParameter::SetupElementalAwakeParam() {
                 param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
                 param.m_nameId = name;
                 param.m_pos = chr->m_pos;
-                param.m_pos.y += pad_38;
+                param.m_pos.y += m_dispHeight;
                 gf::GfMenuObjDamageBuff::open(param);
             }
             chr->NotifyElementalAwakeStart();

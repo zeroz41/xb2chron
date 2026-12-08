@@ -128,7 +128,7 @@ void EffectObject::StartNextAttack() {
     if (!Misc::GetNodePosition(pad_58, chara->pad_C50, target)) {
         if (chara != nullptr) {
             target = chara->m_pos;
-            target.y += chara->GetCharacterParameterConst(true)->pad_38;
+            target.y += chara->GetCharacterParameterConst(true)->m_dispHeight;
         } else {
             target = m_move.m_dir * -3.5f;
             target += m_pos;

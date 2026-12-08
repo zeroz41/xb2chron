@@ -522,7 +522,7 @@ void ChallengeBattleManager::DropLoseEtherCube() {
         return;
     }
     mm::Vec3 pos = character->m_pos;
-    pos.y += param->pad_38;
+    pos.y += param->m_dispHeight;
     float angle = (ml::mtRandf1() - 0.5f) * 6.2831855f;
     float range = ml::mtRandf1() * 3.14159274f;
     range = fminf(fmaxf(range, 5.23598766f), 3.14159274f);

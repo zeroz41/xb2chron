@@ -65,6 +65,17 @@ public:
     bool PlaySE(BTL_SE se, int no, const mm::Vec3* pos, bool follow);
     void PlaySystemSE(BTL_SE se, int no, bool, bool);
     void StopSE(BTL_SE se, int no);
+    // the original's symbols name them. What they do: for an attribute 1-8, PlaySE(1, 9 + attr) / PlaySE(1, 0x11 +
+    // attr) at pos, following
+    void PlayHitAttrSE(int attr, const mm::Vec3* pos);
+    void PlayHitBulletSE(int attr, const mm::Vec3* pos);
+    // the original's symbol names it. What it does: plays sound no of m_seType (not following) and, when it
+    // played, keeps both in pad_1070 (the type in its low 11 bits, no above)
+    void PlayArtsSE(int no);
+    // the original's symbol names it. What it does: the sound type PlaySE takes for type: 60000 and 60001 answer 1
+    // and 2, 60002 the weapon's (Utility::GetWeaponSeType), 60003 the attribute's (Utility::GetAttrSeType(attr)),
+    // 60004 m_seType; any other is its own
+    int GetSeType(int type, int attr) const;
     // 2.0.0's symbols name it (1.0.0's GetWeaponEffectCaster sat here). What it does: its parameter's
     // IsSeriousBattleEnemy for a living non-player character in battle while BattleGlobal's m_challengeAnySuccess is
     // set, else false
@@ -128,6 +139,9 @@ public:
     void SetCollisionPriority(int priority);
     void ResetCollisionPriority();
     void WriteBackChrCollisionFlag();
+    // the original's symbol names it. What it does: keeps the flag in m_chrCollision and writes it back when it
+    // changed (or while pad_F09_3 is set)
+    void SetChrCollisionFlag(bool on);
     bool IsDead(unsigned int) const;
     // whether the two characters' heights (from m_pos.y up by their parameters' pad_30) overlap
     bool IsOverlapVert(const BattleCharacter* other) const;
@@ -174,6 +188,19 @@ public:
     // up in BDAT table 0x100 (GfDataBdat::getFP) and updates the character from it.
     void CheckTutorialEnemy();
     gf::GF_OBJ_HANDLE* GetRescueTarget() const;
+    // the original's symbols name them: the parameter's IsBoss / IsNamed (false without one)
+    bool IsBoss() const;
+    bool IsNamed() const;
+    // the original's symbol names it: the animation component's isEnd on layer 0 (true without one)
+    bool IsAnimationEnd() const;
+    // the original's symbol names it. What it does: for an enemy (not m_isPlayer) with a parameter,
+    // EnemyParameter::ResetHate(-1, false)
+    void ResetHate();
+    // the original's symbol names it: HateRingManager's GetHateEnemyNum for the parameter's group (0 without one)
+    unsigned char GetHateEnemyNum() const;
+    // the original's symbol names it. What it does: shows UIManager's elemental effect UI for the id once (see
+    // m_dispElementalEffect)
+    void DispElementalEffectUI(int id);
     // the id the AI scripts know the character by: its index for a player character, 100 more for an enemy (the
     // Utility::AI_ getters compute it so; the name is not the original's)
     int GetAiChrID() const {
@@ -290,6 +317,8 @@ public:
     // name it too
     void DeleteKizunaLinkEffect(bool playSE);
     const gf::GfComProperty* GetComPropertyConst() const;
+    // GetComPropertyConst's body, not const (callers AttackUpdate and NotifyDamage; the name is not known)
+    gf::GfComProperty* fn_710002FD70();
     gf::GfComEffectCaster* GetEffectCaster();
     bool IsOnSlide() const;
     gf::GF_OBJ_HANDLE* GetBuddyTargetObjectHandle() const;
@@ -317,6 +346,8 @@ public:
     void StartBladeTimer(BLADE_TIMER_MODE mode);
     void EndBladeTimer(BLADE_TIMER_MODE mode);
     const ARTS_SLOT_DATA* GetArtsSlotData(int slot, bool, int palette) const;
+    // the original's symbol names it: the arts data of GetArtsSlotData's slot
+    void GetSlotArtsData(ARTS_DATA& data, int slot, bool, int palette) const;
     void NotifyAngryStart();
     void CreateDeadEffect();
     void NotifyAngryEnd();
@@ -512,7 +543,7 @@ public:
     void NotifyGetHateTarget(int, bool flag);
     // 2.0.0's symbols name it. A member: it sits among BattleCharacter's
     // functions and reads its fields. What it does: false when dead (IsDead(0), unless the flag is set), while
-    // m_reactionID is non-zero or while pad_F09_2 is set; else true. Callers: TalkManager, Utility.
+    // m_reactionID is non-zero or while m_noSpeakVoice is set; else true. Callers: TalkManager, Utility.
     bool IsEnableSpeakVoice(bool flag) const;
     // The original's symbol names it. What it does: true while m_isRunHold is set, while a formation change request runs
     // (pad_EF4) unless ChainAttackManager::IsSelectAction, while a unite combo / elemental combo / special attack
@@ -531,7 +562,7 @@ public:
     void SetPosition(const mm::Vec3& pos, bool flag);
     // 2.0.0's symbols name it. A member: it sits among BattleCharacter's
     // functions and writes its fields. What it does: sets pad_F09_3 to the argument; when set, or when it was set
-    // before, keeps (m_state == 8, or true when cleared) in pad_F03_4/pad_F03_7 (pad_F03_5 set, then
+    // before, keeps (m_state == 8, or true when cleared) in m_chrCollision/pad_F03_7 (m_chrCollisionDirty set, then
     // WriteBackChrCollisionFlag) when it changed or pad_F09_3 is set; a false value resets pad_D0 to
     // mm::Vec3::zero and pad_E0 to 1. Callers: ChainAttackManager::UpdateProc, formation_change_manager's
     // BladeChangeProc.
@@ -557,6 +588,15 @@ public:
     // 2.0.0's symbols name it. What it does: sends message 0x100004C (second word 0x80) to the effect caster, from the
     // property's owner object, then clears pad_F04_1. Callers: SetAction, BeforeUpdate, ActionDead, SirenActionProc.
     void ForceDeleteEffect();
+    // the original's symbol names it. What it does: id 1 is DeleteKizunaLinkEffect(true); else ends m_effects[id]
+    // (dead for fade 0, removed for -1 or while BattleGlobal's m_removeEffect is set, else faded out over fade)
+    void DeleteEffect(int id, int fade);
+    // the original's symbol names it. What it does: while m_launchRotate is set, turns the blow rotate IK off, clears
+    // the flag and m_reserved1064 and ends m_effects[5] (removed while BattleGlobal's m_removeEffect is set)
+    void FinishLaunchRotate();
+    // the original's symbol names it. What it does: SetAction(9), then m_actionID 7 for a character BladeArtsManager
+    // has not registered, 6 when its blade arts started, else 0xB
+    void ReturnBladeArts();
     void ResetAllEffect();
     void SetWarpPostureByDir(const mm::Vec3& dir);
     // what GetBladeMovePos places a blade by (ChainAttackManager::ModifyPositionBackward fills one on the stack; the
@@ -618,6 +658,31 @@ public:
     // blade's 9 or a driver's 3; id 9: a driver's 8); answers whether it could, and with test set leaves it as is
     bool ProgressActionState(ACTION_ID id, int step, bool test);
     void TurnDirection(const mm::Vec3& dir, bool, bool);
+    // the original's symbols name them. What they do: the position of the object (m_targetHandle for -1) gives the
+    // direction: GetTargetDirection answers GetTargetPosDirection's, TurnObject clears m_flagEFF_5 and turns to the
+    // XZ direction from m_pos
+    bool GetTargetDirection(mm::Vec3& dir, bool, bool, gf::GF_OBJ_HANDLE* handle) const;
+    bool GetTargetPosDirection(const mm::Vec3& pos, mm::Vec3& dir, bool, bool) const;
+    void TurnObject(gf::GF_OBJ_HANDLE* handle, bool, bool);
+    // the original's symbols name them. ScoutProc: for an enemy, JoinProc(its BDAT 0x8F "ScoutJoinRad", true)
+    void JoinProc(float radius, bool);
+    void ScoutProc();
+    // the attribute an attack of arts data takes: BattleGlobal's attack attribute for id when set and not -1,
+    // else the arts' own m_attr, else the character parameter's GetAttribute (0 without one)
+    int GetArtsAttr(const ARTS_DATA& data, unsigned int id) const;
+    // whether reaction 'reaction' outranks 'current' (m_reactionID when below 0) by BDAT 0x3A "Priority" (equal
+    // or higher wins; the same reaction wins only for 1 and 2)
+    bool IsPriorityReaction(int reaction, int current) const;
+    // removes every registered command of the type (the last one moves into its place); true when any went
+    bool DeleteRegisterCommand(ActionCommand::COMMAND_TYPE type);
+    // registers a blade guard command unless one is registered (and there is a free one), then has TalkManager
+    // speak trigger 0x18 (a player) or 0x19
+    void RegisterBladeGuardCommand();
+    // extends m_stopTime to time (0 or less clears it); with driver, while SpAttackManager has the character in
+    // state 0xC, its parameter's m_driverHandle character's too
+    void StopStart(float time, bool driver);
+    // shows buff name id (BDAT 0x19E) over the character, as a buff (type 0) or a debuff (type 1); nothing for 0
+    void DispEnhanceNameDirect(int id, bool buff) const;
     void SetAnimation(ANIM_ID id, bool, int, int, bool, bool);
     // 1.0.0's UpdateBuffEffect(int) (0x7100036A18, right before UpdateTargetLockArrow as here): one buff id
     // updates the target lock arrow, the others their effect's position and scale (3.0.1's symbols spell
@@ -708,7 +773,9 @@ public:
     float pad_CE4;
     // Utility::AI_GetBdatID returns it (the name is not the original's)
     int m_bdatID;
-    unsigned char pad_CEC[0x4];
+    // the stop time StopStart keeps: the longer of it and the new time, 0 for a time of 0 or less (the name is not
+    // the original's)
+    float m_stopTime;
     // the blade timer StartBladeTimer sets for its mode and EndBladeTimer clears (the name is not the original's)
     float m_bladeTimer;
     unsigned char pad_CF4[0x8];
@@ -777,7 +844,10 @@ public:
     // a one-shot attribute for PlaySE's sound (9 = none: PlaySE then uses the parameter's GetAttribute; the
     // name is not the original's)
     unsigned int m_seAttribute : 4;
-    unsigned int pad_EE8_16 : 16;
+    // the BTL_SE PlaySE takes for the character's own sounds: GetSeType answers it for type 60004 and PlayArtsSE
+    // plays its arts sound with it (the name is not the original's)
+    unsigned int m_seType : 10;
+    unsigned int pad_EE8_26 : 6;
     // SetRimBloom's: bit 0 for RIMBLOOM_ID 0, one of bits 1-8 for the ids 1-8 (the name is not the original's)
     unsigned short m_rimBloomFlags;
     unsigned char pad_EEE;
@@ -867,8 +937,10 @@ public:
     // (run bit 43; meaning unknown)
     unsigned int pad_F03_3 : 1;
     // SetIraReserve's: the value it last wrote back, set once written, and the value it keeps (meaning unknown)
-    unsigned int pad_F03_4 : 1;
-    unsigned int pad_F03_5 : 1;
+    // the character collision state WriteBackChrCollisionFlag sets (set) or clears on the collision object, and
+    // whether one is waiting to be written back (SetChrCollisionFlag sets both; the names are not the original's)
+    unsigned int m_chrCollision : 1;
+    unsigned int m_chrCollisionDirty : 1;
     unsigned int pad_F03_6 : 1;
     unsigned int pad_F03_7 : 1;
     unsigned int pad_F04_0 : 1;
@@ -919,7 +991,8 @@ public:
     unsigned int pad_F08_5 : 1;
     unsigned int pad_F08_6 : 1;
     unsigned int pad_F08_7 : 3;
-    unsigned int pad_F09_2 : 1;  // IsEnableSpeakVoice answers false while it is set (meaning unknown)
+    // IsEnableSpeakVoice answers false while it is set (the name is not the original's)
+    unsigned int m_noSpeakVoice : 1;
     unsigned int pad_F09_3 : 1;  // SetIraReserve's argument (meaning unknown)
     // Utility::AI_IsEnableTalentArts answers false unless it is set and pad_F09_3 is clear (meaning unknown)
     unsigned int pad_F09_4 : 1;
@@ -974,7 +1047,9 @@ public:
     int pad_1058;
     unsigned char pad_105C;
     bool pad_105D;
-    unsigned char pad_105E[0xE];
+    unsigned char pad_105E[0x6];
+    // FinishLaunchRotate clears both words with m_launchRotate (only written here; the name is not the original's)
+    unsigned int m_reserved1064[2];
     // a ButtonChallenge id: ResetAllEffect cancels it (BattleGlobal's m_buttonChallenge) when not 0 and clears it
     unsigned int pad_106C;
     unsigned int pad_1070 : 16;
@@ -995,7 +1070,9 @@ public:
     unsigned short pad_1076_3 : 2;
     // ActionCommandIdle clears it when a command sets m_actionID to 3 or 5 (meaning unknown)
     unsigned short pad_1076_5 : 1;
-    unsigned short pad_1076_6 : 6;
+    // while set, FinishLaunchRotate turns the blow rotate IK off and ends effect 5 (the name is not the original's)
+    unsigned short m_launchRotate : 1;
+    unsigned short pad_1076_7 : 5;
     unsigned short pad_1076_12 : 1;  // IsIraEventGetupEnd answers true while it is clear (meaning unknown)
     unsigned short pad_1076_13 : 1;  // IsIraEventGetupEnd's answer once it counts (meaning unknown)
     unsigned short pad_1076_14 : 2;
@@ -1013,7 +1090,8 @@ public:
     float pad_1094;  // see pad_107C
     float pad_1098;
     float pad_109C;
-    unsigned char pad_10A0[0x2];
+    // the elemental effects (bit 1 << id) DispElementalEffectUI has shown, each once (the name is not the original's)
+    unsigned short m_dispElementalEffect;
     // ManagerUpdate_Attack counts it down by 4096 per time unit, to 0 at least (meaning unknown)
     unsigned short pad_10A2;
     unsigned char pad_10A4[0x3];

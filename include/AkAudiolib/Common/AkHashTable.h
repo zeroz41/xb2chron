@@ -11,34 +11,74 @@
 struct AkJobAllocator;
 extern AkJobAllocator g_akJobAllocator;  // lbl_71011CAE80 (the name is not the original's)
 
-// A job handle with a result code beside it (the result is an AKRESULT: 52 = AK_InsufficientMemory).
-// fn_7100A21880 / fn_7100A21890 / fn_7100A218A0 set one up, fn_7100A21960 / fn_7100A21990 move one (the source
-// is left empty). Callers return it in memory (x8), so the original type has a non-trivial copy/move or destructor.
-struct AkJobResult {
+// One 0x38-byte slot of the pool. m_state counts up as the slot is taken (its low 12 bits nonzero = in use) and
+// gives the handle's generation; m_next is the handle that follows it (-1 = none) and m_waits starts at
+// 0x80000000 (the high bit is cleared when the job is released, the low bits count what it waits for).
+struct AkJobSlot {
+    unsigned long long m_state;
+    unsigned long long m_reserved8;  // stored 0 here, not read in this unit's matched code (not the original's name)
+    const char* m_name;  // a debug name: callers pass "VoiceGraph", "CallGlobalExt WhenAll"
+    unsigned int m_reserved18;  // stored 0 here (not the original's name)
+    unsigned int m_type;
+    unsigned long long m_next;
+    unsigned long long m_dependents;
+    unsigned int m_waits;
+};
+extern AkJobSlot* g_akJobSlots;  // lbl_71011CAE10: table of 0x1000 slots (the name is not the original's)
+extern unsigned long long g_akJobCursor;  // lbl_71011CAE18: index of the last slot handed out (the name is not the original's)
+
+// An owning reference to a pool job by its handle (-1 = none); moving one leaves -1 behind. Callers pass it by
+// value through a pointer to a temporary (fn_7100A218A0), so its move constructor is user-provided.
+class AkJob {
+public:
+    AkJob() : m_handle(-1) {}
+    explicit AkJob(unsigned long long handle) : m_handle(handle) {}
+    AkJob(AkJob&& other) : m_handle(other.m_handle) { other.m_handle = -1; }
+
+    unsigned long long m_handle;
+};
+
+// A job handle with a result code beside it (the result is an AKRESULT: 52 = AK_InsufficientMemory). Functions
+// return it in memory (x8): its user-provided move constructor (fn_7100A21960) and move assignment
+// (fn_7100A21990) make it non-trivial. The constructors are out of line (other units call them).
+class AkJobResult {
+public:
+    AkJobResult();                               // fn_7100A21880
+    AkJobResult(unsigned int result);            // fn_7100A21890
+    AkJobResult(AkJob job, unsigned int result);  // fn_7100A218A0: kicks the job (fn_7100A20A00) and keeps its handle
+    // fn_7100A218F0: the same, after making the job wait for dependency (when not -1)
+    AkJobResult(AkJob job, unsigned int result, unsigned long long dependency);
+    AkJobResult(AkJobResult&& other);            // fn_7100A21960
+    AkJobResult& operator=(AkJobResult&& other);  // fn_7100A21990
+
     unsigned int m_result;
     unsigned long long m_handle;
 };
 
-// A job being built (set up by fn_7100A21680, which takes a pool slot for it): its handle, the dependency handles
-// it waits for and their count, the result it reports and whether it owns the dependency array (fn_7100A21770
-// frees it then).
-struct AkJobBuilder {
-    unsigned long long m_handle;
-    unsigned long long* m_deps;
+// A job being built on the stack (fn_7100A9EA40 constructs one, adds dependencies, takes its result with
+// fn_7100A21800 and destroys it): its job, the dependency jobs it waits for and their count, the result it reports
+// and whether it owns the dependency array (the destructor frees it then).
+class AkJobBuilder {
+public:
+    // Takes a pool slot for the job.
+    AkJobBuilder(AkJob* deps, unsigned int depCount, const char* name, unsigned int type);  // fn_7100A21680
+    ~AkJobBuilder();                                                                       // fn_7100A21770
+
+    void fn_7100A21520(unsigned long long dependency);  // makes the job wait for dependency (fn_7100A21020)
+    void fn_7100A217C0(unsigned int index, unsigned int dependency);  // dependency job index waits for job dependency
+    void fn_7100A217E0(unsigned int index, const AkJobResult& dependency);
+    AkJobResult fn_7100A21800();  // kicks the dependency jobs and hands the job over to the result
+
+    AkJob m_job;
+    AkJob* m_deps;
     unsigned int m_depCount;
     unsigned int m_result;
     bool m_ownsDeps;
 };
 
-void fn_7100A20A00(unsigned long long* handles, unsigned int count, bool flag);
-void fn_7100A21020(unsigned long long* handle, unsigned long long dependency);
-void fn_7100A21520(unsigned long long* handle, unsigned long long dependency);
-void fn_7100A21770(AkJobBuilder* builder);
-void fn_7100A217C0(AkJobBuilder* builder, unsigned int index, unsigned int dependency);
-void fn_7100A21880(AkJobResult* result);
-void fn_7100A21890(AkJobResult* result, unsigned int code);
-void fn_7100A218A0(AkJobResult* result, unsigned long long* handle, unsigned int code);
-void fn_7100A21960(AkJobResult* to, AkJobResult* from);
-void fn_7100A21990(AkJobResult* to, AkJobResult* from);
+void fn_7100A20A00(AkJob* jobs, unsigned int count, bool flag);
+void fn_7100A21020(AkJob* job, unsigned long long dependency);
+// Takes a pool slot for a job that waits for every job of deps and kicks it (a caller names it "CallGlobalExt WhenAll").
+AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* name, unsigned int type);
 
 #endif

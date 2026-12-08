@@ -250,7 +250,7 @@ void UIManager::DispSystemMessageUI(const BattleCharacter* chara, int type, bool
     param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
     param.m_nameId = BtlSystemBalanceAccess::sys()->pad_D6[type];
     param.m_pos = chara->m_pos;
-    param.m_pos.y += chara->GetCharacterParameterConst(true)->pad_38;
+    param.m_pos.y += chara->GetCharacterParameterConst(true)->m_dispHeight;
     gf::GfMenuObjDamageBuff::open(param);
 }
 
@@ -270,7 +270,7 @@ void UIManager::DispElementalEffectUI(gf::GF_OBJ_HANDLE* obj, int type) {
         param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_buff_ms);
         param.m_nameId = caption;
         param.m_pos = chara->m_pos;
-        param.m_pos.y += cp->pad_38;
+        param.m_pos.y += cp->m_dispHeight;
         gf::GfMenuObjDamageBuff::open(param);
     }
 }

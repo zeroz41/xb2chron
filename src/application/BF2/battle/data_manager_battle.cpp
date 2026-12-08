@@ -362,7 +362,7 @@ void DataManager::SetElementalEffect(int effect, int chr) {
         param.m_bdat = gf::GfDataBdat::getFP(gf::BDAT_btl_elementaleffect_ms);
         param.m_nameId = name;
         param.m_pos = target->m_pos;
-        param.m_pos.y += target->GetCharacterParameterConst(true)->pad_38;
+        param.m_pos.y += target->GetCharacterParameterConst(true)->m_dispHeight;
         gf::GfMenuObjDamageBuff::open(param);
     }
     if (created) {

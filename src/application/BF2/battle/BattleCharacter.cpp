@@ -3,6 +3,8 @@
 #include "btl/ActionCommand.h"
 #include "btl/Misc.h"
 #include "classes/btl/DataManager.h"
+#include "classes/btl/EnemyParameter.h"
+#include "classes/btl/HateRingManager.h"
 #include "gf/GfDataWeapon.h"
 #include "classes/btl/CharacterParameter.h"
 #include "classes/gf/GfGameParty.h"
@@ -639,25 +641,6 @@ bool BattleCharacter::MoveStop(bool flag) {
     }
     return true;
 }
-
-gf::GF_OBJ_HANDLE* BattleCharacter::GetRescueTarget() const {
-    int target;
-    if (m_state == 0x14) {
-        target = m_actionParam;
-    } else if (m_state == 4) {
-        if (m_moveKind != 1 || m_moveState != 0x14) {
-            return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-        }
-        target = m_moveRescueTarget;
-    } else {
-        return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-    }
-    if (target < 0) {
-        return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-    }
-    return gf::GfGameParty::getHandleDriver(target, static_cast<gf::PTPOS>(0));
-}
-
 
 bool BattleCharacter::IsEnableBackHome() const {
     return m_state == 1;
@@ -1466,7 +1449,7 @@ void BattleCharacter::StartAngryArts(const ARTS_DATA& arts) {
             return;
         }
         mm::Vec3 pos = m_pos;
-        pos.y += param->pad_38;
+        pos.y += param->m_dispHeight;
         target->SetBuff(0x23, 1.0f, 1.0f, &pos);
         param->UseAngryArts();
     }
@@ -1992,7 +1975,7 @@ void BattleCharacter::DispReactionUI(int reaction, int level, const mm::Vec3* po
         param.m_pos = *pos;
     } else {
         param.m_pos = m_pos;
-        param.m_pos.y += GetCharacterParameterConst(false)->pad_38;
+        param.m_pos.y += GetCharacterParameterConst(false)->m_dispHeight;
     }
     gf::GfMenuObjDamageBuff::open(param);
 }
@@ -2266,7 +2249,7 @@ void BattleCharacter::ResetCollisionPriority() {
 }
 
 void BattleCharacter::WriteBackChrCollisionFlag() {
-    if (!pad_F03_5) {
+    if (!m_chrCollisionDirty) {
         return;
     }
     const gf::GfComCollider* collider = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
@@ -2277,7 +2260,7 @@ void BattleCharacter::WriteBackChrCollisionFlag() {
     if (coli == nullptr) {
         return;
     }
-    if (!pad_F03_4) {
+    if (!m_chrCollision) {
         coli->clearState(static_cast<fw::ColiState>(1));
     } else {
         if (IsDead(0)) {
@@ -2285,7 +2268,7 @@ void BattleCharacter::WriteBackChrCollisionFlag() {
         }
         coli->setState(static_cast<fw::ColiState>(1));
     }
-    pad_F03_5 = false;
+    m_chrCollisionDirty = false;
 }
 
 bool BattleCharacter::IsElementalAwake() const {
@@ -2806,9 +2789,9 @@ void BattleCharacter::FinalizeArtsEffect(bool flag) {
     param->ClearBuff(0x16, false, true);
     m_elementalCombo.pad_ab2_2 = 0;
     if (!Utility::IsThirdCharacter(m_handle)) {
-        if (!pad_F03_4 || pad_F09_3) {
-            pad_F03_4 = true;
-            pad_F03_5 = true;
+        if (!m_chrCollision || pad_F09_3) {
+            m_chrCollision = true;
+            m_chrCollisionDirty = true;
             WriteBackChrCollisionFlag();
         }
     }
@@ -3379,6 +3362,240 @@ bool BattleCharacter::CheckBladeChangeHealMode() const {
         }
     }
     return false;
+}
+
+
+void BattleCharacter::PlayHitAttrSE(int attr, const mm::Vec3* pos) {
+    if (attr >= 1 && attr <= 8) {
+        PlaySE((BTL_SE)1, attr + 9, pos, true);
+    }
+}
+
+void BattleCharacter::PlayHitBulletSE(int attr, const mm::Vec3* pos) {
+    if (attr >= 1 && attr <= 8) {
+        PlaySE((BTL_SE)1, attr + 0x11, pos, true);
+    }
+}
+
+void BattleCharacter::SetChrCollisionFlag(bool on) {
+    if (m_chrCollision != on || pad_F09_3) {
+        m_chrCollision = on;
+        m_chrCollisionDirty = true;
+        WriteBackChrCollisionFlag();
+    }
+}
+
+gf::GfComProperty* BattleCharacter::fn_710002FD70() {
+    gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle);
+    if (obj == nullptr) {
+        return nullptr;
+    }
+    return obj->getComponent<gf::GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+}
+
+bool BattleCharacter::IsBoss() const {
+    if (const CharacterParameter* param = GetCharacterParameterConst(false)) {
+        return param->IsBoss();
+    }
+    return false;
+}
+
+bool BattleCharacter::IsNamed() const {
+    if (const CharacterParameter* param = GetCharacterParameterConst(false)) {
+        return param->IsNamed();
+    }
+    return false;
+}
+
+bool BattleCharacter::IsAnimationEnd() const {
+    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    if (com != nullptr) {
+        return com->isEnd(static_cast<gf::AnimLayer>(0));
+    }
+    return true;
+}
+
+void BattleCharacter::ResetHate() {
+    if (m_isPlayer) {
+        return;
+    }
+    if (CharacterParameter* param = GetCharacterParameter(false)) {
+        static_cast<EnemyParameter*>(param)->ResetHate(-1, false);
+    }
+}
+
+unsigned char BattleCharacter::GetHateEnemyNum() const {
+    if (const CharacterParameter* param = GetCharacterParameterConst(false)) {
+        return mm::mtl::PtrSingleton<HateRingManager>::sys()->GetHateEnemyNum(param->m_groupIndex);
+    }
+    return 0;
+}
+
+const ARTS_SLOT_DATA* BattleCharacter::GetArtsSlotData(int slot, bool flag, int palette) const {
+    return GetCharacterParameterConst(false)->GetArtsPaletteDataConst(palette)->GetSlotDataConst(slot, flag);
+}
+
+bool BattleCharacter::IsEnableSpeakVoice(bool flag) const {
+    if (!flag && IsDead(0)) {
+        return false;
+    }
+    if (m_reactionID != 0) {
+        return false;
+    }
+    return !m_noSpeakVoice;
+}
+
+void BattleCharacter::PlayArtsSE(int no) {
+    if (no == 0) {
+        return;
+    }
+    int se = m_seType;
+    if (PlaySE((BTL_SE)se, no, nullptr, false)) {
+        pad_1070 = se | no << 11;
+    }
+}
+
+gf::GF_OBJ_HANDLE* BattleCharacter::GetRescueTarget() const {
+    // the index the rescue aims at, read once through a pointer (the original loads it after an add of the
+    // field's offset on both paths)
+    const int* target = nullptr;
+    if (m_state == 0x14) {
+        target = &m_actionParam;
+    } else if (m_state == 4 && m_moveKind == 1 && m_moveState == 0x14) {
+        target = &m_moveRescueTarget;
+    }
+    if (target == nullptr || *target < 0) {
+        return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+    return gf::GfGameParty::getHandleDriver(*target, static_cast<gf::PTPOS>(0));
+}
+
+void BattleCharacter::ScoutProc() {
+    if (m_isPlayer) {
+        return;
+    }
+    gf::DataParamAcc acc(m_handle);
+    int id = acc.getBdatIdEnParam();
+    JoinProc(Bdat::getValCheckU8(gf::GfDataBdat::getFP(0x8F), "ScoutJoinRad", id), true);
+}
+
+void BattleCharacter::GetSlotArtsData(ARTS_DATA& data, int slot, bool flag, int palette) const {
+    GetArtsSlotData(slot, flag, palette)->GetArtsData(data);
+}
+
+bool BattleCharacter::GetTargetDirection(mm::Vec3& dir, bool flag0, bool flag1, gf::GF_OBJ_HANDLE* handle) const {
+    mm::Vec3 pos;
+    if (!Misc::GetObjectTransform(handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) ? m_targetHandle : handle, pos,
+                                  Misc::TRANS_TYPE_POS)) {
+        return false;
+    }
+    return GetTargetPosDirection(pos, dir, flag0, flag1);
+}
+
+void BattleCharacter::TurnObject(gf::GF_OBJ_HANDLE* handle, bool flag0, bool flag1) {
+    mm::Vec3 pos;
+    if (Misc::GetObjectTransform(handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) ? m_targetHandle : handle, pos,
+                                 Misc::TRANS_TYPE_POS)) {
+        m_flagEFF_5 = false;
+        mm::Vec3 dir;
+        if (Misc::CalcDirectionXZ(m_pos, pos, dir)) {
+            TurnDirection(dir, flag0, flag1);
+        }
+    }
+}
+
+void BattleCharacter::ReturnBladeArts() {
+    SetAction((ACTION_ID)9, false, false, 0, 0.0f);
+    BladeArtsManager* manager = mm::mtl::PtrSingleton<BladeArtsManager>::sys();
+    if (!manager->IsRegister(m_handle)) {
+        m_actionID = 7;
+    } else if (manager->IsBladeStart(m_handle)) {
+        m_actionID = 6;
+    } else {
+        m_actionID = 0xB;
+    }
+}
+
+void BattleCharacter::FinishLaunchRotate() {
+    if (!m_launchRotate) {
+        return;
+    }
+    gf::GfObjUtil::setEnableBlowRotateIK(m_handle, false, 0.3f);
+    m_launchRotate = false;
+    m_reserved1064[0] = 0;
+    m_reserved1064[1] = 0;
+    if (m_effects[5] != 0) {
+        if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_removeEffect) {
+            mm::mtl::PtrSingleton<fw::EffectManager>::sys()->remove(m_effects[5]);
+        } else {
+            mm::mtl::PtrSingleton<fw::EffectManager>::sys()->dead(m_effects[5]);
+        }
+        m_effects[5] = 0;
+    }
+}
+
+int BattleCharacter::GetArtsAttr(const ARTS_DATA& data, unsigned int id) const {
+    if (id != 0) {
+        int attr = mm::mtl::PtrSingleton<BattleGlobal>::sys()->GetAttackAttr(id);
+        if (attr >= 0) {
+            return attr;
+        }
+    }
+    if (int attr = data.m_attr) {
+        return attr;
+    }
+    if (const CharacterParameter* param = GetCharacterParameterConst(false)) {
+        return param->GetAttribute();
+    }
+    return 0;
+}
+
+bool BattleCharacter::IsPriorityReaction(int reaction, int current) const {
+    if (current < 0) {
+        current = m_reactionID;
+    }
+    if (current == reaction) {
+        return reaction == 1 || reaction == 2;
+    }
+    unsigned char* fp = gf::GfDataBdat::getFP(0x3A);
+    unsigned int priority = reaction != 0 ? Bdat::getValCheckU8(fp, "Priority", reaction) : 0;
+    unsigned int currentPriority = current != 0 ? Bdat::getValCheckU8(fp, "Priority", current) : 0;
+    return priority >= currentPriority;
+}
+void BattleCharacter::SetBattleFace(bool on, float time) {
+    if (m_battleFace == on) {
+        return;
+    }
+    if (!IsEnableBattleFace()) {
+        return;
+    }
+    if (gf::GfObjUtil::getObj(m_handle) == nullptr) {
+        return;
+    }
+    gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    if (com == nullptr) {
+        return;
+    }
+    if (on) {
+        com->easeIn("S_eye_battle", time, static_cast<gf::AnimLayer>(3));
+    } else {
+        com->easeOut("S_eye_battle", time, static_cast<gf::AnimLayer>(3));
+    }
+    m_battleFace = on;
+}
+
+void BattleCharacter::DispEnhanceNameDirect(int id, bool buff) const {
+    if (id == 0) {
+        return;
+    }
+    mm::Vec3 pos = m_pos;
+    pos.y += GetCharacterParameterConst(false)->m_dispHeight;
+    gf::GfMenuObjDamageBuff::OpenParam param;
+    param.m_type = !buff;
+    param.m_bdat = gf::GfDataBdat::getFP(0x19E);
+    param.m_nameId = id;
+    param.m_pos = pos;
+    gf::GfMenuObjDamageBuff::open(param);
 }
 
 }  // namespace btl

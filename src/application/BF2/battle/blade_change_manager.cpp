@@ -99,7 +99,7 @@ void BladeChangeManager::AppearBuff(int type, BattleCharacter* first, BattleChar
             CharacterParameter* param = target->GetCharacterParameter(true);
             if (param != nullptr) {
                 mm::Vec3 pos = target->m_pos;
-                pos.y += param->pad_38;
+                pos.y += param->m_dispHeight;
                 param->SetBuff(5, 1.0f, 1.0f, &pos);
             }
         }
