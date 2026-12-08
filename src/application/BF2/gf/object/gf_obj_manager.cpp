@@ -7,6 +7,9 @@
 #include "classes/gf/GfAssetMultiBind.h"
 #include "classes/gf/GfObjProperty.h"
 #include "classes/gf/GfAssetManager.h"
+#include "classes/ml/Thread.h"
+#include "classes/ml/WorkCpu.h"
+#include "classes/anm/ASMControl.h"
 #include <string.h>
 
 namespace gf {
@@ -18,7 +21,30 @@ static const int s_objCapacity[16] = {-1, -1, -1, -1, -1, 0x28, 0x20, 0x40, -1, 
 GfObjManager* GfObjManager::s_pThis;
 mm::mtl::FixedList<GfObjManager::ObjListener, 256> GfObjManager::m_aListenerObj;
 
-GfObjManager::GfObjManager(const GfSetupParam& param) : m_initialized(false), pad_14(0) {
+// what the constructor does (the name is not the original's: 1.0.0 keeps finalize, which undoes it; the
+// constructor hands it the setup parameters, which build passes on although nothing reads them)
+inline void GfObjManager::initialize(const GfSetupParam& param) {
+    m_suspendUpdate = false;
+    m_mapjumpValue = 1;
+    m_reserved0 = -1;
+    m_reserved1 = 0;
+    m_capacityOutOfEvent = 0x28;
+    s_pThis = this;
+    memset(pad_4849C0, 0xFF, sizeof(pad_4849C0));
+    memset(m_objectNum, 0, sizeof(m_objectNum));
+    m_releaseThread = ml::Thread::create("GfAsmReleaseThread", false, fn_710062A260, this, 0x10000,
+                                         ml::WorkCpu::getSubWorkCPUID(), 0);
+    if (m_releaseThread != nullptr) {
+        m_releaseThread->resume();
+    }
+    GfEvent::addEventCallback(this);
+    GfObjLayerSpeed::initialize();
+    m_initialized = true;
+}
+
+GfObjManager::GfObjManager(const GfSetupParam& param)
+    : m_initialized(false), pad_14(0), m_releaseThread(nullptr), m_releaseEvent(false, true), m_releasing(nullptr),
+      m_exitReleaseThread(false), m_releaseBusy(false) {
     initialize(param);
 }
 
@@ -37,7 +63,45 @@ void GfObjManager::destroy() {
     GfSleep(10);
 }
 
+void GfObjManager::fn_71006288C0() {
+    {
+        mm::threading::CS cs(m_releaseCs);
+        if (m_releasing != nullptr) {
+            m_releasing->release();
+            m_releasing = nullptr;
+        }
+    }
+    while (!m_releaseList.empty()) {
+        anm::ASMControl* control = m_releaseList.front();
+        m_releaseList.pop_front();
+        if (control != nullptr) {
+            control->release();
+        }
+    }
+}
+
+void GfObjManager::fn_7100628A40() {
+    if (m_releaseThread != nullptr) {
+        m_exitReleaseThread = true;
+        while (!m_releaseThread->isTerminated()) {
+            m_releaseEvent.setSignal(true);
+            GfSleep(1);
+        }
+        if (m_releaseThread != nullptr) {
+            m_releaseThread->release();
+            m_releaseThread = nullptr;
+        }
+        mm::threading::CS cs(m_releaseCs);
+        if (m_releasing != nullptr) {
+            m_releasing->release();
+            m_releasing = nullptr;
+        }
+        m_releaseBusy = false;
+    }
+}
+
 void GfObjManager::update(const fw::UpdateInfo& info) {
+    fn_71006288C0();
     checkLoadingAndCreate(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
     checkTerminate();
     applyModelLayerPauseSpeed();
@@ -96,6 +160,37 @@ GFOBJ_INFO* GfObjManager::getObjInfo(GF_OBJ_HANDLE* handle) {
 template mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 4096>::iterator mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 4096>::erase(mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 4096>::iterator);
 
 namespace gf {
+
+void GfObjManager::fn_710062A170(anm::ASMControl* control) {
+    if (control == nullptr) {
+        return;
+    }
+    if (m_releaseList.size() >= 2048) {
+        control->release();
+    } else {
+        m_releaseList.push_back(control);
+    }
+}
+
+unsigned int GfObjManager::fn_710062A260(void* argument) {
+    GfObjManager* manager = static_cast<GfObjManager*>(argument);
+    manager->m_releaseBusy = true;
+    while (!manager->m_exitReleaseThread) {
+        anm::ASMControl* control;
+        {
+            mm::threading::CS cs(manager->m_releaseCs);
+            control = manager->m_releasing;
+            manager->m_releasing = nullptr;
+        }
+        if (control != nullptr) {
+            control->release();
+        }
+        manager->m_releaseBusy = false;
+        manager->m_releaseEvent.waitSignal(0);
+        manager->m_releaseBusy = true;
+    }
+    return 0;
+}
 
 int GfObjManager::getGfObjCapacity(unsigned int type) {
     unsigned long index = type;
@@ -205,6 +300,10 @@ void GfObjManager::addApplyParam(GF_OBJ_HANDLE* handle) {
 
 bool GfObjManager::isSuspendUpdate() const {
     return m_suspendUpdate;
+}
+
+void GfObjManager::fn_710062CC80(int value) {
+    m_mapjumpValue = value < 0 ? 0 : value;
 }
 
 void GfObjManager::gevMapjump(GEV gev, const MapjumpCallbackInfo&) {

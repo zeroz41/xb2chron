@@ -10,6 +10,8 @@
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfInfo.h"
 #include "classes/gf/GfObj.h"
+#include "classes/mm/threading/EventWait.h"
+#include "mm/threading/CriticalSection.h"
 #include <string.h>
 
 namespace gf { class GfSetupParam; }
@@ -21,9 +23,11 @@ namespace gf { class GfAssetMultiBind; }
 namespace gf { class GfInitParam; }
 namespace gf { class GfObj; }
 namespace gf { class GfObjAcc; }
+namespace anm { class ASMControl; }
+namespace ml { class Thread; }
 
 namespace gf {
-// table 0x7100B69FF8; 0x484A30 bytes (build's allocation). The lists' and fields' names are not the original's
+// table 0x7100B69FF8; 0x48DAF8 bytes (build's allocation). The lists' and fields' names are not the original's
 // unless a comment says otherwise: they are named by the functions that fill or read them.
 class GfObjManager : public ::mm::mtl::PtrSingleton< ::gf::GfObjManager>, public ::gf::IGfEvent {
 public:
@@ -42,16 +46,7 @@ public:
 
     // what the constructor does (the name is not the original's: 1.0.0 keeps finalize, which undoes it; the
     // constructor hands it the setup parameters, which build passes on although nothing reads them)
-    void initialize(const GfSetupParam& param) {
-        m_suspendUpdate = false;
-        m_capacityOutOfEvent = 0x28;
-        s_pThis = this;
-        memset(pad_4849C0, 0xFF, sizeof(pad_4849C0));
-        memset(m_objectNum, 0, sizeof(m_objectNum));
-        GfEvent::addEventCallback(this);
-        GfObjLayerSpeed::initialize();
-        m_initialized = true;
-    }
+    void initialize(const GfSetupParam& param);
     static void build(const GfSetupParam& param);
     static void destroy();
     // 1.0.0's: what destroy does before deleting the manager (3.0.1 inlines it)
@@ -60,6 +55,8 @@ public:
         while (!isEmptyObj()) {
             GfSleep(1);
         }
+        fn_71006288C0();
+        fn_7100628A40();
         GfObjLayerSpeed::finalize();
         GfEvent::removeEventCallback(this);
         m_initialized = false;
@@ -124,6 +121,18 @@ public:
     void addApplyParam(GF_OBJ_HANDLE* handle);
     // while set, objects' components are not updated (GfObjUtil::applyExecUpdate)
     bool isSuspendUpdate() const;
+    // Switch 2's: an anm::ASMControl GfComAsm::cleanup gives up, queued on m_releaseList for release (released at
+    // once when the list is full)
+    void fn_710062A170(anm::ASMControl* control);
+    // Switch 2's: releases m_releasing and every queued ASMControl (update and finalize call it)
+    void fn_71006288C0();
+    // Switch 2's: stops and releases the "GfAsmReleaseThread" thread, then releases m_releasing (finalize)
+    void fn_7100628A40();
+    // Switch 2's "GfAsmReleaseThread" function: releases m_releasing each time m_releaseEvent wakes it, until
+    // m_exitReleaseThread is set
+    static unsigned int fn_710062A260(void* argument);
+    // Switch 2's: m_mapjumpValue set to value, 0 when negative (GfReqCommand::execMapjump calls it)
+    void fn_710062CC80(int value);
     static void enterStayObject(GF_OBJ_HANDLE* handle);
 
     static GfObjManager* s_pThis;
@@ -143,7 +152,19 @@ public:
     short m_objectNum[16];              // getObjectNum
     mm::mtl::FixedList<GfAssetMultiBind*, 64> m_multiBind;  // getAssetMultiBind
     unsigned char pad_4849C0[0x68];     // all 0xFF at first
-    bool m_suspendUpdate;               // isSuspendUpdate
+    // Switch 2's anm::ASMControl release queue and its thread (the names are not the original's; the thread's name is
+    // "GfAsmReleaseThread")
+    mm::mtl::FixedList<anm::ASMControl*, 2048> m_releaseList;  // 0x484A28 fn_710062A170 fills it
+    ml::Thread* m_releaseThread;                               // 0x48DA48
+    mm::threading::EventWait m_releaseEvent;                   // 0x48DA50 wakes the thread
+    mm::threading::CriticalSection m_releaseCs;                // 0x48DAB0 guards m_releasing
+    anm::ASMControl* m_releasing;                              // 0x48DAD8 the one the thread releases
+    bool m_exitReleaseThread;                                  // 0x48DAE0 fn_7100628A40 sets it: the thread returns
+    bool m_releaseBusy;                                        // 0x48DAE1 set while the thread works
+    bool m_suspendUpdate;               // 0x48DAE2 isSuspendUpdate
+    int m_mapjumpValue;                 // 0x48DAE4 1 at first, fn_710062CC80 sets it (the name is not the original's)
+    int m_reserved0;                    // 0x48DAE8 -1 at first; its use is unknown (the name is not the original's)
+    int m_reserved1;                    // 0x48DAEC 0 at first; its use is unknown (the name is not the original's)
     int m_capacityOutOfEvent;           // getGfObjCapacity's capacity of type 7 out of events (0x28)
 };
 }  // namespace gf

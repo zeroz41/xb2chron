@@ -34,20 +34,22 @@
 #include "gf/EvtTheaterParam.h"
 #include "gf/MsgGameBtlArena.h"
 #include "classes/gf/GfPlayComPlayerDead.h"
+#include "classes/gf/GfMenuFieldSkill.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
 
 bool GfPlayFactory::createReturnTitle(const ParamReturnTitle& param) {
-    if (mm::mtl::PtrSingleton<GfPlayComReturnTitle>::sys() != nullptr) {
-        return false;
+    GfPlayComReturnTitle* com = mm::mtl::PtrSingleton<GfPlayComReturnTitle>::sys();
+    if (com == nullptr) {
+        // Switch 2: a command of type 1 outside theater mode
+        GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(GfManager::isExecModeThater() ? 0 : 1));
+        GfSequentialPlay::pushState(GF_STATE(6));
+        GfSequentialPlay::addReturnTitle(param);
+        GfSequentialPlay::popState();
+        GfSequentialPlay::play();
     }
-    GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
-    GfSequentialPlay::pushState(GF_STATE(6));
-    GfSequentialPlay::addReturnTitle(param);
-    GfSequentialPlay::popState();
-    GfSequentialPlay::play();
-    return true;
+    return com == nullptr;
 }
 
 bool GfPlayFactory::createOpenMenu(unsigned int menu, GfSequentialPlaySignal* signal) {
@@ -143,7 +145,7 @@ void GfPlayFactory::createMiniGame() {
 }
 
 bool GfPlayFactory::createSalvage(GF_OBJ_HANDLE* handle) {
-    if (GfGameManager::isLeaveGameForDebug() || GfSequentialPlay::isInnerState(GF_STATE(9)) || GfSequentialPlay::isInnerState(GF_STATE(0x18)) ||
+    if (GfMenuFieldSkill::isRunning() || GfGameManager::isLeaveGameForDebug() || GfSequentialPlay::isInnerState(GF_STATE(9)) || GfSequentialPlay::isInnerState(GF_STATE(0x18)) ||
         !GfGameManager::isControlFree()) {
         return false;
     }
@@ -168,6 +170,9 @@ bool GfPlayFactory::createCollect(GF_OBJ_HANDLE* handle) {
     if (GfSequentialPlay::isInnerState(GF_STATE(0x14))) {
         return false;
     }
+    if (GfMenuFieldSkill::isRunning()) {
+        return false;
+    }
     GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
     GfSequentialPlay::pushState(GF_STATE(0xC));
     GfSequentialPlay::addWaitBattleEnd(0);
@@ -180,6 +185,9 @@ bool GfPlayFactory::createCollect(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfPlayFactory::createFieldTbox(GF_OBJ_HANDLE* handle) {
+    if (GfMenuFieldSkill::isRunning()) {
+        return false;
+    }
     // a box still being opened
     if (mm::mtl::PtrSingleton<GfFieldTbox>::sys()->m_seq) {
         return false;
@@ -202,6 +210,9 @@ bool GfPlayFactory::createFieldTbox(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfPlayFactory::createMapGimmick(GF_OBJ_HANDLE* handle) {
+    if (GfMenuFieldSkill::isRunning()) {
+        return false;
+    }
     if (GfGameManager::isLeaveGameForDebug()) {
         return false;
     }
@@ -881,7 +892,7 @@ bool GfPlayFactory::createResetBladeForBladeSwitch(unsigned int slot, int setId)
 
 bool GfPlayFactory::createPartySwitchForIra() {
     if (!GfGameCond::isGameCond(
-            static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_MNU_Condition), "cond", 0x2F, 2)))) {
+            static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_MNU_Condition), "cond", 0x31, 2)))) {
         return false;
     }
     for (unsigned int i = 0; i < 3; i++) {
