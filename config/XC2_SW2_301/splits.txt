@@ -52,7 +52,7 @@ application/BF2/battle/battle_global_71000045F0.cpp:
 application/BF2/battle/battle_global.cpp:
 	.text        start:0x000056F0 end:0x0000EC60
 	.rodata      start:0x00BFFFC4 end:0x00BFFFE9
-	.rodata      start:0x00C01700 end:0x00C01706
+	.rodata      start:0x00C01700 end:0x00C0171C
 	.rodata      start:0x00C02D54 end:0x00C02D63
 	.rodata      start:0x00C04398 end:0x00C043AC
 	.rodata      start:0x00C05B29 end:0x00C05B38
@@ -60,24 +60,26 @@ application/BF2/battle/battle_global.cpp:
 	.rodata      start:0x00C08934 end:0x00C0893B
 	.rodata      start:0x00C0A042 end:0x00C0A04F
 	.rodata      start:0x00C0B66F end:0x00C0B679
+	.rodata      start:0x00C0C9CD end:0x00C0C9D8
+	.rodata      start:0x00C0E23B end:0x00C0E246
 	.rodata      start:0x00C0FA46 end:0x00C0FA69
 	.rodata      start:0x00C11273 end:0x00C1129C
-	.rodata      start:0x00C128EA end:0x00C128FD
-	.rodata      start:0x00C14097 end:0x00C1409C
+	.rodata      start:0x00C128EA end:0x00C12913
+	.rodata      start:0x00C14097 end:0x00C140B2
 	.rodata      start:0x00C15923 end:0x00C15946
 	.rodata      start:0x00C17137 end:0x00C1713E
 	.rodata      start:0x00C19F2B end:0x00C19F35
-	.rodata      start:0x00C1B5AE end:0x00C1B5C2
-	.rodata      start:0x00C1CB08 end:0x00C1CB3B
+	.rodata      start:0x00C1B5AE end:0x00C1B5CD
+	.rodata      start:0x00C1CB08 end:0x00C1CB46
 	.rodata      start:0x00C1E3CE end:0x00C1E3E7
-	.rodata      start:0x00C1F973 end:0x00C1F977
+	.rodata      start:0x00C1F973 end:0x00C1F982
 	.rodata      start:0x00C23C42 end:0x00C23C51
-	.rodata      start:0x00C25226 end:0x00C25230
+	.rodata      start:0x00C25226 end:0x00C2523B
 	.rodata      start:0x00C26724 end:0x00C2672A
 	.rodata      start:0x00C27D72 end:0x00C27D7E
 	.rodata      start:0x00C29508 end:0x00C29522
 	.rodata      start:0x00C2AD97 end:0x00C2ADA7
-	.rodata      start:0x00C2C497 end:0x00C2C4B2
+	.rodata      start:0x00C2C497 end:0x00C2C4BD
 	.rodata      start:0x00C2DAC9 end:0x00C2DC8C
 	.init_array  start:0x00E16020 end:0x00E16028
 	.data        start:0x00E173B8 end:0x00E17458
@@ -97,10 +99,21 @@ application/BF2/battle/BitArray.cpp:
 	.text        start:0x000104D0 end:0x000160D0
 	.rodata      start:0x00C02D63 end:0x00C02D6A
 	.rodata      start:0x00C05B38 end:0x00C05B43
+	.rodata      start:0x00C0739C end:0x00C0739F
+	.rodata      start:0x00C0B67B end:0x00C0B67E
 	.rodata      start:0x00C0C9E0 end:0x00C0C9E8
+	.rodata      start:0x00C0E246 end:0x00C0E249
+	.rodata      start:0x00C0FA69 end:0x00C0FA6E
 	.rodata      start:0x00C1129C end:0x00C112AE
-	.rodata      start:0x00C1CB46 end:0x00C1CB52
+	.rodata      start:0x00C15954 end:0x00C15956
+	.rodata      start:0x00C1B5CD end:0x00C1B5D0
+	.rodata      start:0x00C1CB46 end:0x00C1CB54
+	.rodata      start:0x00C1E3F2 end:0x00C1E3F4
+	.rodata      start:0x00C1F982 end:0x00C1F985
+	.rodata      start:0x00C2672A end:0x00C26730
+	.rodata      start:0x00C27D7E end:0x00C27D81
 	.rodata      start:0x00C29522 end:0x00C2953A
+	.rodata      start:0x00C2ADA7 end:0x00C2ADAA
 	.rodata      start:0x00C2DC8C end:0x00C2E4F0
 	.init_array  start:0x00E16030 end:0x00E16038
 	.bss         start:0x00E9A270 end:0x00E9A2A0
@@ -343,19 +356,21 @@ unit_710009C130.cpp:
 application/BF2/battle/effect/effect_manager_battle.cpp:
 	.text        start:0x0009C180 end:0x0009F990
 	.rodata      start:0x00C017B6 end:0x00C017BF
-	.rodata      start:0x00C05BDA end:0x00C05BE0
+	.rodata      start:0x00C05BD5 end:0x00C05BE0
 	.rodata      start:0x00C0A09E end:0x00C0A0A6
 	.rodata      start:0x00C0B712 end:0x00C0B71B
 	.rodata      start:0x00C0CA8A end:0x00C0CA9F
 	.rodata      start:0x00C0FAB7 end:0x00C0FAC0
 	.rodata      start:0x00C11323 end:0x00C1132A
-	.rodata      start:0x00C14129 end:0x00C14135
-	.rodata      start:0x00C159DD end:0x00C159E5
+	.rodata      start:0x00C14124 end:0x00C14135
+	.rodata      start:0x00C159D8 end:0x00C159E5
+	.rodata      start:0x00C18A05 end:0x00C18A11
 	.rodata      start:0x00C1B61F end:0x00C1B626
 	.rodata      start:0x00C1CC2B end:0x00C1CC39
-	.rodata      start:0x00C20E57 end:0x00C20E5F
+	.rodata      start:0x00C20E53 end:0x00C20E5F
 	.rodata      start:0x00C2259B end:0x00C225A4
 	.rodata      start:0x00C252B6 end:0x00C252C0
+	.rodata      start:0x00C2959B end:0x00C295A1
 	.rodata      start:0x00C2F678 end:0x00C2F69C
 	.init_array  start:0x00E160B0 end:0x00E160B8
 	.data        start:0x00E18920 end:0x00E18960
@@ -510,11 +525,11 @@ application/BF2/CharaObj.cpp:
 	.rodata      start:0x00C1CC5D end:0x00C1CD3E
 	.rodata      start:0x00C1E460 end:0x00C1E51A
 	.rodata      start:0x00C1F9DE end:0x00C1FAF2
-	.rodata      start:0x00C20E7F end:0x00C20F72
+	.rodata      start:0x00C20E7F end:0x00C20F76
 	.rodata      start:0x00C225C0 end:0x00C22708
 	.rodata      start:0x00C23CB7 end:0x00C23CBC
 	.rodata      start:0x00C23CF0 end:0x00C23DD7
-	.rodata      start:0x00C252CC end:0x00C25370
+	.rodata      start:0x00C252CC end:0x00C25374
 	.rodata      start:0x00C267BF end:0x00C26879
 	.rodata      start:0x00C27DD4 end:0x00C27E9F
 	.rodata      start:0x00C295B2 end:0x00C296CB
@@ -1896,7 +1911,7 @@ application/BF2/gf/data/GfDataBlade.cpp:
 	.rodata      start:0x00C08DEA end:0x00C08E07
 	.rodata      start:0x00C0A491 end:0x00C0A4B3
 	.rodata      start:0x00C0BC0C end:0x00C0BC30
-	.rodata      start:0x00C0CEDB end:0x00C0CF00
+	.rodata      start:0x00C0CEC9 end:0x00C0CF00
 	.rodata      start:0x00C0E721 end:0x00C0E753
 	.rodata      start:0x00C0FFB5 end:0x00C10007
 	.rodata      start:0x00C1182A end:0x00C11839
@@ -1905,14 +1920,14 @@ application/BF2/gf/data/GfDataBlade.cpp:
 	.rodata      start:0x00C15E81 end:0x00C15EAB
 	.rodata      start:0x00C17695 end:0x00C176A7
 	.rodata      start:0x00C18ED2 end:0x00C18EF2
-	.rodata      start:0x00C1A462 end:0x00C1A473
+	.rodata      start:0x00C1A462 end:0x00C1A494
 	.rodata      start:0x00C1BA5B end:0x00C1BA85
 	.rodata      start:0x00C1D135 end:0x00C1D14D
 	.rodata      start:0x00C1E8CF end:0x00C1E8F8
 	.rodata      start:0x00C1FE43 end:0x00C1FE8B
 	.rodata      start:0x00C21285 end:0x00C21296
 	.rodata      start:0x00C22AC4 end:0x00C22AD4
-	.rodata      start:0x00C24153 end:0x00C24161
+	.rodata      start:0x00C24143 end:0x00C24161
 	.rodata      start:0x00C2570E end:0x00C2574A
 	.rodata      start:0x00C26BF4 end:0x00C26C29
 	.rodata      start:0x00C29B2A end:0x00C29B90
@@ -2277,7 +2292,7 @@ application/BF2/gf/field/GfFobjDropitem.cpp:
 	.rodata      start:0x00C1189F end:0x00C118AA
 	.rodata      start:0x00C12EC7 end:0x00C12ED4
 	.rodata      start:0x00C145F1 end:0x00C145F9
-	.rodata      start:0x00C15EF3 end:0x00C15F28
+	.rodata      start:0x00C15EF3 end:0x00C15F40
 	.rodata      start:0x00C176F9 end:0x00C17715
 	.rodata      start:0x00C1A50D end:0x00C1A53E
 	.rodata      start:0x00C1BAE7 end:0x00C1BAFF
@@ -2290,7 +2305,7 @@ application/BF2/gf/field/GfFobjDropitem.cpp:
 	.rodata      start:0x00C26C6A end:0x00C26C8A
 	.rodata      start:0x00C28214 end:0x00C2822A
 	.rodata      start:0x00C29C0E end:0x00C29C2F
-	.rodata      start:0x00C2B332 end:0x00C2B33E
+	.rodata      start:0x00C2B332 end:0x00C2B34A
 	.rodata      start:0x00C2CA42 end:0x00C2CA4D
 	.rodata      start:0x00C306E0 end:0x00C306EC
 	.data        start:0x00E29BA0 end:0x00E29C10
@@ -2641,8 +2656,10 @@ application/BF2/gf/game/gf_game_target.cpp:
 	.text        start:0x00336460 end:0x00338D80
 	.rodata      start:0x00C01D46 end:0x00C01D5B
 	.rodata      start:0x00C10058 end:0x00C10074
-	.rodata      start:0x00C118DB end:0x00C118E7
+	.rodata      start:0x00C118DB end:0x00C11900
+	.rodata      start:0x00C14624 end:0x00C1463E
 	.rodata      start:0x00C15F7E end:0x00C15F8F
+	.rodata      start:0x00C1E96E end:0x00C1E986
 	.rodata      start:0x00C1FF07 end:0x00C1FF17
 	.rodata      start:0x00C29C3F end:0x00C29C5E
 	.rodata      start:0x00C2B38D end:0x00C2B39E
@@ -3007,7 +3024,9 @@ application/BF2/gf/menu/adapter/gf_menu_char_data_adapter.cpp:
 
 application/BF2/gf/menu/adapter/gf_menu_diff_adapter.cpp:
 	.text        start:0x003AC370 end:0x003AC6CC
-	.rodata      start:0x00C31270 end:0x00C31314
+	.rodata      start:0x00C1A5D4 end:0x00C1A5DE
+	.rodata      start:0x00C29C9C end:0x00C29CA5
+	.rodata      start:0x00C31270 end:0x00C3127C
 	.data        start:0x00E312E0 end:0x00E31308
 	.data        start:0x00E87A10 end:0x00E87AB0
 
@@ -3064,7 +3083,7 @@ application/BF2/gf/menu/adapter/gf_menu_hana_adapter.cpp:
 	.rodata      start:0x00C0A593 end:0x00C0A5AB
 	.rodata      start:0x00C0CFB1 end:0x00C0CFC1
 	.rodata      start:0x00C282A4 end:0x00C282A9
-	.rodata      start:0x00C31314 end:0x00C31370
+	.rodata      start:0x00C3127C end:0x00C31370
 	.init_array  start:0x00E164A8 end:0x00E164B0
 	.data        start:0x00E31600 end:0x00E31650
 	.data        start:0x00E88470 end:0x00E885F0
@@ -3716,13 +3735,14 @@ application/BF2/gf/menu/object/gf_menu_obj_bl_kizuna_ring.cpp:
 	.rodata      start:0x00C0BD82 end:0x00C0BDB3
 	.rodata      start:0x00C0D0E2 end:0x00C0D0F0
 	.rodata      start:0x00C101C6 end:0x00C101D9
-	.rodata      start:0x00C11A04 end:0x00C11A10
+	.rodata      start:0x00C11A04 end:0x00C11A16
 	.rodata      start:0x00C13075 end:0x00C13082
 	.rodata      start:0x00C14817 end:0x00C14853
 	.rodata      start:0x00C1609B end:0x00C160BE
 	.rodata      start:0x00C17927 end:0x00C17946
 	.rodata      start:0x00C19062 end:0x00C1906F
 	.rodata      start:0x00C1A6F7 end:0x00C1A72E
+	.rodata      start:0x00C1BC04 end:0x00C1BC0A
 	.rodata      start:0x00C1D2AB end:0x00C1D2CA
 	.rodata      start:0x00C1EB19 end:0x00C1EB3A
 	.rodata      start:0x00C214B2 end:0x00C214C3
@@ -3857,7 +3877,7 @@ application/BF2/gf/menu/object/gf_menu_obj_blade_create.cpp:
 	.rodata      start:0x00C1EB89 end:0x00C1EBC4
 	.rodata      start:0x00C21502 end:0x00C2150C
 	.rodata      start:0x00C22D17 end:0x00C22D25
-	.rodata      start:0x00C243EE end:0x00C24400
+	.rodata      start:0x00C243DC end:0x00C24400
 	.rodata      start:0x00C2590D end:0x00C2594A
 	.rodata      start:0x00C26E13 end:0x00C26E1D
 	.rodata      start:0x00C283FD end:0x00C28428
@@ -3969,6 +3989,7 @@ application/BF2/gf/menu/object/gf_menu_obj_btl_time.cpp:
 
 application/BF2/gf/menu/object/gf_menu_obj_btlch_order.cpp:
 	.text        start:0x0042B840 end:0x0042E510
+	.rodata      start:0x00C00853 end:0x00C00865
 	.rodata      start:0x00C01F45 end:0x00C01F57
 	.rodata      start:0x00C03565 end:0x00C0357E
 	.rodata      start:0x00C04A8C end:0x00C04AC1
@@ -3985,7 +4006,7 @@ application/BF2/gf/menu/object/gf_menu_obj_btlch_order.cpp:
 	.rodata      start:0x00C148C3 end:0x00C148D5
 	.rodata      start:0x00C1612C end:0x00C16180
 	.rodata      start:0x00C19135 end:0x00C1914C
-	.rodata      start:0x00C1BCFA end:0x00C1BD2E
+	.rodata      start:0x00C1BCFA end:0x00C1BD50
 	.rodata      start:0x00C1D369 end:0x00C1D3CB
 	.rodata      start:0x00C1EBF0 end:0x00C1EC39
 	.rodata      start:0x00C2152C end:0x00C2154F
@@ -3993,7 +4014,7 @@ application/BF2/gf/menu/object/gf_menu_obj_btlch_order.cpp:
 	.rodata      start:0x00C25991 end:0x00C259AD
 	.rodata      start:0x00C26E71 end:0x00C26EA8
 	.rodata      start:0x00C28489 end:0x00C28494
-	.rodata      start:0x00C29E09 end:0x00C29E1C
+	.rodata      start:0x00C29E09 end:0x00C29E28
 	.rodata      start:0x00C2B5F0 end:0x00C2B5FD
 	.rodata      start:0x00C31890 end:0x00C318A0
 	.init_array  start:0x00E16650 end:0x00E16658
@@ -4100,8 +4121,9 @@ application/BF2/gf/menu/object/gf_menu_obj_camp_menu.cpp:
 	.rodata      start:0x00C1A843 end:0x00C1A87C
 	.rodata      start:0x00C1BD93 end:0x00C1BDAC
 	.rodata      start:0x00C1D3CB end:0x00C1D3E1
+	.rodata      start:0x00C1EC48 end:0x00C1EC4D
 	.rodata      start:0x00C21571 end:0x00C215BE
-	.rodata      start:0x00C22D9A end:0x00C22DBD
+	.rodata      start:0x00C22D9A end:0x00C22DC5
 	.rodata      start:0x00C24489 end:0x00C244CB
 	.rodata      start:0x00C259EF end:0x00C25A19
 	.rodata      start:0x00C26EB5 end:0x00C26EC6
@@ -4210,21 +4232,22 @@ application/BF2/gf/menu/object/gf_menu_obj_char_select.cpp:
 	.rodata      start:0x00C0BEE4 end:0x00C0BF0F
 	.rodata      start:0x00C0D29C end:0x00C0D2C2
 	.rodata      start:0x00C0EAA8 end:0x00C0EAD6
-	.rodata      start:0x00C103A7 end:0x00C103F8
+	.rodata      start:0x00C103A7 end:0x00C103FF
 	.rodata      start:0x00C11B50 end:0x00C11B8C
 	.rodata      start:0x00C131A0 end:0x00C131E3
 	.rodata      start:0x00C149BA end:0x00C149CD
 	.rodata      start:0x00C161E8 end:0x00C16215
 	.rodata      start:0x00C17AB2 end:0x00C17B07
 	.rodata      start:0x00C19218 end:0x00C19257
-	.rodata      start:0x00C1A8AD end:0x00C1A8ED
+	.rodata      start:0x00C1A8AD end:0x00C1A8FF
 	.rodata      start:0x00C1BE0B end:0x00C1BE43
 	.rodata      start:0x00C1D462 end:0x00C1D475
-	.rodata      start:0x00C1EC75 end:0x00C1ECA7
+	.rodata      start:0x00C1EC75 end:0x00C1ECB0
 	.rodata      start:0x00C200D9 end:0x00C200EA
 	.rodata      start:0x00C215D0 end:0x00C215D7
 	.rodata      start:0x00C22DF2 end:0x00C22E30
 	.rodata      start:0x00C24541 end:0x00C2459B
+	.rodata      start:0x00C25A9D end:0x00C25AA6
 	.rodata      start:0x00C26F19 end:0x00C26F5F
 	.rodata      start:0x00C28584 end:0x00C285AE
 	.rodata      start:0x00C29EA4 end:0x00C29EBB
@@ -4421,11 +4444,14 @@ application/BF2/gf/menu/object/gf_menu_obj_damage_buff.cpp:
 	.rodata      start:0x00C064A5 end:0x00C064C0
 	.rodata      start:0x00C07D94 end:0x00C07DA4
 	.rodata      start:0x00C11C9A end:0x00C11CAC
+	.rodata      start:0x00C132FA end:0x00C13304
 	.rodata      start:0x00C1A9FC end:0x00C1AA17
 	.rodata      start:0x00C1BECF end:0x00C1BEDD
 	.rodata      start:0x00C1D5FC end:0x00C1D605
+	.rodata      start:0x00C22F05 end:0x00C22F10
 	.rodata      start:0x00C25BD3 end:0x00C25BF2
 	.rodata      start:0x00C29F81 end:0x00C29F8F
+	.rodata      start:0x00C2B76B end:0x00C2B774
 	.rodata      start:0x00C319A8 end:0x00C319B4
 	.data        start:0x00E37D00 end:0x00E37D98
 	.bss         start:0x011AFDF0 end:0x011B0400
@@ -4815,6 +4841,7 @@ application/BF2/gf/menu/object/gf_menu_obj_hana_custom.cpp:
 	.rodata      start:0x00C093A9 end:0x00C093D8
 	.rodata      start:0x00C0AAC8 end:0x00C0AADC
 	.rodata      start:0x00C0D45C end:0x00C0D486
+	.rodata      start:0x00C0ED85 end:0x00C0EDA4
 	.rodata      start:0x00C1062F end:0x00C10677
 	.rodata      start:0x00C134B9 end:0x00C134CA
 	.rodata      start:0x00C14CD8 end:0x00C14D27
@@ -4823,7 +4850,7 @@ application/BF2/gf/menu/object/gf_menu_obj_hana_custom.cpp:
 	.rodata      start:0x00C19426 end:0x00C1943F
 	.rodata      start:0x00C1AB21 end:0x00C1AB54
 	.rodata      start:0x00C1BFF4 end:0x00C1C032
-	.rodata      start:0x00C1D75E end:0x00C1D788
+	.rodata      start:0x00C1D741 end:0x00C1D788
 	.rodata      start:0x00C1EE5E end:0x00C1EE77
 	.rodata      start:0x00C2033B end:0x00C20362
 	.rodata      start:0x00C218EC end:0x00C21933
@@ -4854,7 +4881,7 @@ application/BF2/gf/menu/object/gf_menu_obj_hana_parts_crystal.cpp:
 	.rodata      start:0x00C2A0C9 end:0x00C2A0F5
 	.rodata      start:0x00C2B8E7 end:0x00C2B8FA
 	.rodata      start:0x00C2CECF end:0x00C2CEE7
-	.rodata      start:0x00C31AE8 end:0x00C31B38
+	.rodata      start:0x00C31AE8 end:0x00C31B10
 	.init_array  start:0x00E16750 end:0x00E16758
 	.data        start:0x00E38EC8 end:0x00E38FF8
 	.bss         start:0x011B1420 end:0x011B1440
@@ -4877,7 +4904,7 @@ application/BF2/gf/menu/object/gf_menu_obj_hana_parts_make.cpp:
 	.rodata      start:0x00C2721C end:0x00C27235
 	.rodata      start:0x00C2B8FA end:0x00C2B910
 	.rodata      start:0x00C2CEE7 end:0x00C2CEFB
-	.rodata      start:0x00C31B38 end:0x00C31B70
+	.rodata      start:0x00C31B10 end:0x00C31B70
 	.init_array  start:0x00E16758 end:0x00E16760
 	.data        start:0x00E38FF8 end:0x00E390E0
 	.bss         start:0x011B1440 end:0x011B1470
@@ -5324,11 +5351,15 @@ application/BF2/gf/menu/object/GfMenuObjMovieLayer.cpp:
 
 application/BF2/gf/menu/object/gf_menu_obj_name_select.cpp:
 	.text        start:0x004E2480 end:0x004E2CC0
+	.rodata      start:0x00C023BF end:0x00C023CA
+	.rodata      start:0x00C04F07 end:0x00C04F15
 	.rodata      start:0x00C16630 end:0x00C16640
+	.rodata      start:0x00C1D8C8 end:0x00C1D8D6
 	.rodata      start:0x00C1EFEE end:0x00C1F00A
 	.rodata      start:0x00C24895 end:0x00C248AA
 	.rodata      start:0x00C25E45 end:0x00C25E5A
 	.rodata      start:0x00C272FF end:0x00C2730F
+	.rodata      start:0x00C2A260 end:0x00C2A26B
 	.rodata      start:0x00C31DBC end:0x00C31DCC
 	.data        start:0x00E3AC18 end:0x00E3ACD0
 
@@ -5421,21 +5452,23 @@ application/BF2/gf/menu/object/gf_menu_obj_operation_info.cpp:
 
 application/BF2/gf/menu/object/gf_menu_obj_option.cpp:
 	.text        start:0x004EA540 end:0x004F0210
-	.rodata      start:0x00C00C7D end:0x00C00CA8
-	.rodata      start:0x00C04F21 end:0x00C04F32
+	.rodata      start:0x00C00C7D end:0x00C00CAC
+	.rodata      start:0x00C023E4 end:0x00C023F2
+	.rodata      start:0x00C04F21 end:0x00C04F40
 	.rodata      start:0x00C067DF end:0x00C06807
-	.rodata      start:0x00C07F58 end:0x00C07F8B
+	.rodata      start:0x00C07F58 end:0x00C07F8F
 	.rodata      start:0x00C0951F end:0x00C0956A
 	.rodata      start:0x00C0AC25 end:0x00C0AC3C
 	.rodata      start:0x00C0C189 end:0x00C0C1B2
 	.rodata      start:0x00C0EF16 end:0x00C0EF2D
-	.rodata      start:0x00C10802 end:0x00C1081A
+	.rodata      start:0x00C107F4 end:0x00C1081A
 	.rodata      start:0x00C11EB5 end:0x00C11EC6
 	.rodata      start:0x00C1361D end:0x00C13666
-	.rodata      start:0x00C17E2F end:0x00C17E3C
+	.rodata      start:0x00C16640 end:0x00C1664E
+	.rodata      start:0x00C17E2F end:0x00C17E44
 	.rodata      start:0x00C19562 end:0x00C195A3
 	.rodata      start:0x00C1AC44 end:0x00C1AC60
-	.rodata      start:0x00C1C21C end:0x00C1C242
+	.rodata      start:0x00C1C21C end:0x00C1C246
 	.rodata      start:0x00C1D8F5 end:0x00C1D907
 	.rodata      start:0x00C1F060 end:0x00C1F072
 	.rodata      start:0x00C20492 end:0x00C204B1
@@ -5443,7 +5476,7 @@ application/BF2/gf/menu/object/gf_menu_obj_option.cpp:
 	.rodata      start:0x00C248DC end:0x00C248E4
 	.rodata      start:0x00C25E7D end:0x00C25E8A
 	.rodata      start:0x00C2730F end:0x00C27317
-	.rodata      start:0x00C2893D end:0x00C28954
+	.rodata      start:0x00C2893D end:0x00C28966
 	.rodata      start:0x00C2A27A end:0x00C2A28A
 	.rodata      start:0x00C2BA75 end:0x00C2BAA8
 	.rodata      start:0x00C317B0 end:0x00C317B8
@@ -5506,9 +5539,10 @@ application/BF2/gf/menu/object/gf_menu_obj_party_gauge.cpp:
 	.rodata      start:0x00C13666 end:0x00C13676
 	.rodata      start:0x00C1667C end:0x00C16683
 	.rodata      start:0x00C17E7F end:0x00C17E8C
-	.rodata      start:0x00C219C6 end:0x00C219E8
+	.rodata      start:0x00C219C6 end:0x00C219F0
 	.rodata      start:0x00C2325C end:0x00C2326B
 	.rodata      start:0x00C2491E end:0x00C2493B
+	.rodata      start:0x00C27329 end:0x00C27331
 	.rodata      start:0x00C2A28A end:0x00C2A29A
 	.rodata      start:0x00C2D090 end:0x00C2D098
 	.rodata      start:0x00C31E68 end:0x00C31E74
@@ -5595,10 +5629,10 @@ application/BF2/gf/menu/object/gf_menu_obj_pouch2.cpp:
 	.rodata      start:0x00C0245A end:0x00C02470
 	.rodata      start:0x00C039AF end:0x00C039FD
 	.rodata      start:0x00C04FBF end:0x00C04FF8
-	.rodata      start:0x00C0684B end:0x00C068EC
+	.rodata      start:0x00C0684B end:0x00C06907
 	.rodata      start:0x00C07FBB end:0x00C07FE1
 	.rodata      start:0x00C095C0 end:0x00C095F7
-	.rodata      start:0x00C0AC75 end:0x00C0ACB7
+	.rodata      start:0x00C0AC75 end:0x00C0ACD2
 	.rodata      start:0x00C0C1CE end:0x00C0C213
 	.rodata      start:0x00C0D6A8 end:0x00C0D6E7
 	.rodata      start:0x00C0EF71 end:0x00C0EF83
@@ -5609,14 +5643,15 @@ application/BF2/gf/menu/object/gf_menu_obj_pouch2.cpp:
 	.rodata      start:0x00C16693 end:0x00C166C4
 	.rodata      start:0x00C17EDE end:0x00C17EFA
 	.rodata      start:0x00C1964B end:0x00C19663
+	.rodata      start:0x00C1ACAF end:0x00C1ACC8
 	.rodata      start:0x00C1C26C end:0x00C1C2B9
 	.rodata      start:0x00C1F0AE end:0x00C1F0C7
 	.rodata      start:0x00C204DF end:0x00C2052C
 	.rodata      start:0x00C219F0 end:0x00C21A46
 	.rodata      start:0x00C2327C end:0x00C232CB
 	.rodata      start:0x00C2493B end:0x00C24960
-	.rodata      start:0x00C25EB4 end:0x00C25EBF
-	.rodata      start:0x00C289EF end:0x00C28A1D
+	.rodata      start:0x00C25EB4 end:0x00C25ED8
+	.rodata      start:0x00C289EF end:0x00C28A51
 	.rodata      start:0x00C2A2EF end:0x00C2A337
 	.rodata      start:0x00C2BABA end:0x00C2BAE7
 	.rodata      start:0x00C2D0E8 end:0x00C2D111
@@ -5694,14 +5729,17 @@ application/BF2/gf/menu/object/gf_menu_obj_quest_reward.cpp:
 application/BF2/gf/menu/object/gf_menu_obj_salvage.cpp:
 	.text        start:0x0050B8E0 end:0x0050DD20
 	.rodata      start:0x00C00D93 end:0x00C00DA9
+	.rodata      start:0x00C024BD end:0x00C024C4
 	.rodata      start:0x00C03A3F end:0x00C03A54
-	.rodata      start:0x00C0C228 end:0x00C0C22E
+	.rodata      start:0x00C0C221 end:0x00C0C22E
 	.rodata      start:0x00C0EF99 end:0x00C0EFCC
 	.rodata      start:0x00C11F59 end:0x00C11F8C
 	.rodata      start:0x00C13730 end:0x00C13742
 	.rodata      start:0x00C14EB5 end:0x00C14ECA
+	.rodata      start:0x00C16729 end:0x00C16730
 	.rodata      start:0x00C1D973 end:0x00C1D99F
 	.rodata      start:0x00C1F0E3 end:0x00C1F104
+	.rodata      start:0x00C21AB7 end:0x00C21ABE
 	.rodata      start:0x00C249B0 end:0x00C249D0
 	.rodata      start:0x00C28A8B end:0x00C28AA0
 	.rodata      start:0x00C2BB10 end:0x00C2BB1E
@@ -5823,9 +5861,12 @@ application/BF2/gf/menu/object/gf_menu_obj_staffroll.cpp:
 	.text        start:0x0051E210 end:0x0051F228
 	.rodata      start:0x00C069EE end:0x00C06A02
 	.rodata      start:0x00C0AD98 end:0x00C0AD9E
+	.rodata      start:0x00C0D7EB end:0x00C0D7F4
 	.rodata      start:0x00C137D4 end:0x00C137DA
-	.rodata      start:0x00C196EB end:0x00C196F7
+	.rodata      start:0x00C17F9B end:0x00C17FA6
+	.rodata      start:0x00C196E0 end:0x00C196F7
 	.rodata      start:0x00C1ADED end:0x00C1ADFC
+	.rodata      start:0x00C1DAAC end:0x00C1DAB6
 	.rodata      start:0x00C1F1CD end:0x00C1F1EB
 	.rodata      start:0x00C21B38 end:0x00C21B3E
 	.rodata      start:0x00C28B28 end:0x00C28B41
@@ -5935,9 +5976,13 @@ application/BF2/gf/menu/object/gf_menu_obj_tutorial.cpp:
 
 application/BF2/gf/menu/object/GfMenuObjUtil.cpp:
 	.text        start:0x00528270 end:0x0052FBD0
+	.rodata      start:0x00C0F0A3 end:0x00C0F0AF
 	.rodata      start:0x00C109CD end:0x00C109D7
+	.rodata      start:0x00C17FD0 end:0x00C17FDC
+	.rodata      start:0x00C1970E end:0x00C1971C
 	.rodata      start:0x00C1DAD5 end:0x00C1DAE8
-	.rodata      start:0x00C24A9A end:0x00C24AA4
+	.rodata      start:0x00C24A9A end:0x00C24AB0
+	.rodata      start:0x00C25F96 end:0x00C25FA0
 	.rodata      start:0x00C27406 end:0x00C2740D
 	.rodata      start:0x00C2BB99 end:0x00C2BBA2
 	.rodata      start:0x00C31FC8 end:0x00C32130
