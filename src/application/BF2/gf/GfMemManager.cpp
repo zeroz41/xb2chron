@@ -9,6 +9,10 @@
 
 namespace gf {
 
+GfMemManager::GfMemManager(const GfSetupParam& param) : m_initialized(false) {
+    initialize(param);
+}
+
 GfMemManager::~GfMemManager() {}
 
 GfAllocatorManager GfMemManager::s_allocator;
@@ -29,38 +33,40 @@ void GfMemManager::buildCoreMemory(const GfSetupParam& param) {
     initializeCore(param);
 }
 
+// Switch 2: the memories are unnamed ("" for Switch 1's GfProg, GfInitial, ...) and all but AssetMain's are of
+// allocator type 3 (Switch 1: 1 or 2)
 void GfMemManager::initializeCore(const GfSetupParam& param) {
     mtl::ALLOC_HANDLE parent = param.m_hMem;
-    s_hMemProg = mtl::MemManager::create(parent, 0x2400000, "GfProg", false, mtl::AllocatorType(1), 0x10, "no name", 0);
+    s_hMemProg = mtl::MemManager::create(parent, 0x2400000, "", false, mtl::AllocatorType(3), 0x10, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(0), s_hMemProg);
     s_hMemInitial =
-        mtl::MemManager::create(parent, 0xE00000, "GfInitial", false, mtl::AllocatorType(1), 0x10, "no name", 0);
+        mtl::MemManager::create(parent, 0xE00000, "", false, mtl::AllocatorType(3), 0x10, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(1), s_hMemInitial);
     s_hMemScript =
-        mtl::MemManager::create(parent, 0x200000, "GfScript", false, mtl::AllocatorType(2), 0x1000, "no name", 0);
+        mtl::MemManager::create(parent, 0x200000, "", false, mtl::AllocatorType(3), 0x1000, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(2), s_hMemScript);
-    s_hMemBdat = mtl::MemManager::create(parent, 0x100000, "GfBdat", false, mtl::AllocatorType(2), 0x1000, "no name", 0);
+    s_hMemBdat = mtl::MemManager::create(parent, 0x100000, "", false, mtl::AllocatorType(3), 0x1000, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(4), s_hMemBdat);
     s_hMemFontRsc =
-        mtl::MemManager::create(parent, 0x1400000, "GfFontRsc", false, mtl::AllocatorType(2), 0x1000, "no name", 0);
+        mtl::MemManager::create(parent, 0x1400000, "", false, mtl::AllocatorType(3), 0x1000, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(5), s_hMemFontRsc);
-    s_hMemMenu = mtl::MemManager::create(parent, 0x5A00000, "GfMenu", false, mtl::AllocatorType(2), 0x1000, "no name", 0);
+    s_hMemMenu = mtl::MemManager::create(parent, 0x5A00000, "", false, mtl::AllocatorType(3), 0x1000, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(6), s_hMemMenu);
     s_hMemAnimation =
-        mtl::MemManager::create(parent, 0xE00000, "GfAnim", false, mtl::AllocatorType(1), 0x10, "no name", 0);
+        mtl::MemManager::create(parent, 0xE00000, "", false, mtl::AllocatorType(3), 0x10, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(7), s_hMemAnimation);
-    s_hMemGimmick = mtl::MemManager::create(parent, 0x400000, "GfGmk", false, mtl::AllocatorType(1), 0x10, "no name", 0);
+    s_hMemGimmick = mtl::MemManager::create(parent, 0x400000, "", false, mtl::AllocatorType(3), 0x10, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(8), s_hMemGimmick);
     s_hMemGmkBdat =
-        mtl::MemManager::create(parent, 0x200000, "GfGmkBdat", false, mtl::AllocatorType(1), 0x10, "no name", 0);
+        mtl::MemManager::create(parent, 0x200000, "", false, mtl::AllocatorType(3), 0x10, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(9), s_hMemGmkBdat);
     s_allocator.buildAllocator(ALLOCATOR(10), ml::MlMem::getDebugMem());
-    s_hMemAsset = mtl::MemManager::create(parent, GfSlotMapping::getAllSize(), "AssetMain", false, mtl::AllocatorType(2),
+    s_hMemAsset = mtl::MemManager::create(parent, GfSlotMapping::getAllSize(), "", false, mtl::AllocatorType(2),
                                           0x1000, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(3), s_hMemAsset);
     ml::DevGraph::setMemPoolMemHandle(s_hMemAsset);
     s_hMemProgLarge =
-        mtl::MemManager::create(parent, 0x4000, "ProgLarge", false, mtl::AllocatorType(2), 0x1000, "no name", 0);
+        mtl::MemManager::create(parent, 0x4000, "", false, mtl::AllocatorType(3), 0x1000, "no name", 0);
     s_allocator.buildAllocator(ALLOCATOR(11), s_hMemProgLarge);
 }
 

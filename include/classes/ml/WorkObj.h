@@ -63,15 +63,10 @@ public:
         }
         return -1;
     }
-    // logged in and running: no shutdown flagged, no event 2 queued, in state 2 or 3 (inline: LibMain::isInitialized
-    // and WorkCpu::isInitialized inline it; the name is not the original's)
+    // logged in and running: in state 2 or 3 (inline: LibMain::isInitialized and WorkCpu::isInitialized inline it;
+    // Switch 2 tests only the state, Switch 1 also the shutdown flag and a queued event 2; the name is not the
+    // original's)
     bool isLoggedIn() const {
-        if (m_flags & 0x10) {
-            return false;
-        }
-        if (findEvent(EVT(2)) >= 0) {
-            return false;
-        }
         return m_state == 2 || m_state == 3;
     }
 

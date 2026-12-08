@@ -36,6 +36,7 @@
 #include "classes/gf/GfObjSetupMap.h"
 #include "ml/ScnObjAccResSubMesh.h"
 #include "ml/ScnObjAccEtcParams.h"
+#include "classes/btl/BattleManager.h"
 #include "classes/btl/CharacterManager.h"
 #include "classes/btl/CharacterParameter.h"
 #include "classes/gmk/AGmkBase.h"
@@ -254,7 +255,7 @@ void GfObjAcc::setDisp(OBJDISP disp, bool on) {
              it != end; ++it) {
             fw::UpdatableObject& child = *it;
             GfObj* obj = child.getRTTI()->isKindOf(&GfObj::m_rtti) ? static_cast<GfObj*>(&child) : nullptr;
-            GfObjUtil::setFlag(GfObjManager::getObjInfo(obj->m_handle), 1, true);
+            GfObjUtil::setFlag(GfObjAcc(obj->m_handle).m_info, 1, true);
         }
     }
     if (GfAppendHandles* handles = GfObjUtil::getExtraMountObject(getHandle())) {
@@ -672,11 +673,11 @@ const char* GfObjAcc::getExtMeshName(int mesh) const {
 const char* GfObjAcc::getDebugName() const { return ""; }
 
 bool GfObjAcc::isBattle() const {
-    btl::CharacterManager* manager = mm::mtl::PtrSingleton<btl::CharacterManager>::sys();
-    if (manager == nullptr) {
+    // Switch 2 asks for the battle manager, then reads the character manager unchecked
+    if (btl::BattleManager::get() == nullptr) {
         return false;
     }
-    btl::BattleCharacter* chr = manager->GetCharacterConst(getHandle());
+    btl::BattleCharacter* chr = mm::mtl::PtrSingleton<btl::CharacterManager>::sys()->GetCharacterConst(getHandle());
     if (chr == nullptr) {
         return false;
     }

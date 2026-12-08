@@ -15,9 +15,9 @@ static inline bool isCross(const layer::LayerPolyVertex& a, const layer::LayerPo
     return tc * td < 0.0f && ta * tb < 0.0f;
 }
 
-UIShapeSimpleFace::UIShapeSimpleFace(unsigned int count) : m_faceDirty(true) {
+UIShapeSimpleFace::UIShapeSimpleFace(unsigned int count)
+    : m_faceVertices(UIUtil::getProgAllocator()), m_faceDirty(true) {
     setupBuffer(count, count * 3 - 6);
-    m_faceVertices.setAllocator(UIUtil::getProgAllocator());
     m_faceVertices.reserve(count);
     for (unsigned int i = 0; i < count; i++) {
         m_faceVertices[i].x = m_faceVertices[i].y = 0.0f;

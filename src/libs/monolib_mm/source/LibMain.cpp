@@ -13,6 +13,8 @@
 
 namespace ml {
 
+LibMain::LibMain(const char* name, WorkObj* parent) : WorkObj(name, parent, 8) {}
+
 LibMain::~LibMain() {}
 
 bool LibMain::isInitialized() {
@@ -32,10 +34,8 @@ bool LibMain::wkStandbyLogin() {
 }
 
 bool LibMain::wkStandbyLogout() {
-    // the count read first, the system tested first (the original's order)
-    int childNum = m_child.size();
-    wkCheckTimeout(30000, mm::mtl::PtrSingleton<WorkSystem>::get() == nullptr && childNum == 0,
-                   "ログアウトに失敗しました");
+    // Switch 2 passes no message (Switch 1: "ログアウトに失敗しました")
+    wkCheckTimeout(30000, m_child.size() == 0 && mm::mtl::PtrSingleton<WorkSystem>::get() == nullptr, nullptr);
     if (m_child.size() == 0 && mm::mtl::PtrSingleton<WorkSystem>::get() == nullptr) {
         return WorkObj::wkStandbyLogout();
     }
@@ -44,7 +44,7 @@ bool LibMain::wkStandbyLogout() {
 
 LibMain* LibMain::create() {
     WorkControl* parent = mm::mtl::PtrSingleton<WorkControl>::get();
-    LibMain* main = new (WorkUtil::getWorkMem(), nullptr, 0) LibMain(parent);
+    LibMain* main = new (WorkUtil::getWorkMem(), nullptr, 0) LibMain("", parent);
     WorkRootState::entryWork(main, parent, false);
     return main;
 }

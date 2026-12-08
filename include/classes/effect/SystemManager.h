@@ -2,6 +2,7 @@
 #define CLASSES_EFFECT_SYSTEMMANAGER_H
 
 #include "mm/mtl/FixedVector.h"
+#include "classes/ml/threadval.h"
 #include "ptlib/forcefield/FfManager.h"
 #include "effect/SendParam.h"
 
@@ -11,7 +12,7 @@ namespace ptlib { class DrDrawWorkInfoEF; }
 namespace effect {
 class IEffectCallBack;
 
-// table 0x7100B80770
+// table 0x7100E52648 (Switch 2; Switch 1 0x7100B80770), 0x1B0350 bytes (create)
 class SystemManager {
 public:
     // one queued request of the es_ functions, run by es_command_core (the field names are not the original's)
@@ -62,10 +63,8 @@ public:
         float pad_16c;
     };
 
-    SystemManager()
-        : m_enableUpdate(true), m_enableAlphaRender(true), m_dispEmitterList(false), m_flagC(true), m_clearAllFlag(false),
-          m_destroyFlag(false), m_testRenderFlagA(false), m_testRenderFlagB(false), m_writeSide(0), m_secondBuffer(false),
-          m_clearAllCount(0) {}
+    // Switch 2's is out of line (create calls it, 0x71008AC680)
+    SystemManager();
     virtual ~SystemManager();  // slot 0
 
     static SystemManager* get();
@@ -128,7 +127,13 @@ public:
     bool es_is_loop(void* data) const;
     bool es_contais_cam_axis(void* data);
     void es_clearall(bool flag);
+    // writes m_globalSpeed, the speed es_command_core applies (SW1's setGlobalSpeed did the same); Switch 2 has
+    // no symbol for it (0x71008AEE80)
     void setGlobalSpeed(float speed);
+    // Switch 2 only: the same for m_reserved330 and m_reserved338 (0x71008AEE20, 0x71008AEE50: inlined into every
+    // caller, no symbol)
+    void fn_71008AEE20(float speed);
+    void fn_71008AEE50(float speed);
     void setCategorySpd(unsigned int category, float speed);
     void begin();
     void end();
@@ -144,27 +149,31 @@ public:
     void updateKizunaPos(int index, KizunaWork& work);
 
     // the field names are not the original's
-    unsigned char pad_8[0x1];
+    bool m_reserved8;          // the constructor clears it; no reader found (not the original's name)
     bool m_enableUpdate;       // apply runs MainLoop while set
     bool m_enableAlphaRender;  // alphaRender draws while set
     bool m_dispEmitterList;    // testUpdate prints the emitter list (DISP_EMITTER_LIST_START) while set
     bool m_flagC;              // create sets it; nothing in 3.0.1 reads it
     unsigned char pad_d[0x3];
-    // tail hands them to the force-field manager (AddForceParam is 16-aligned: the vector ends at 0x220)
+    // tail hands them to the force-field manager (AddForceParam is 16-aligned: the vector ends at 0x218)
     mm::mtl::FixedVector<ptlib::AddForceParam, 8> m_addForces;
-    // the es_ functions queue their requests on side m_writeSide; es_command_core runs them
-    mm::mtl::FixedVector<Command, 1152> m_commands[2];
-    float m_globalSpeed[2];  // setGlobalSpeed writes the side m_writeSide is not
-    bool m_clearAllFlag;     // es_clearall's flag, for emitter_set_free_all
+    // 0x220 (Switch 2: SW1's two queues and their write side became a threadval, mask 0x10, table lbl_7100E52668;
+    // 0x1B0110 bytes): the es_ functions queue their requests on m_cpu, es_command_core runs m_render's, tail
+    // walks every calculation copy
+    ml::threadval<mm::mtl::FixedVector<Command, 1152> > m_commands;
+    float m_reserved330[2];  // 0x1B0330 (Switch 2) fn_71008AEE20 writes the side m_writeSide is not; no reader found
+    float m_reserved338[2];  // 0x1B0338 (Switch 2) fn_71008AEE50 writes the side m_writeSide is not; no reader found
+    float m_globalSpeed[2];  // 0x1B0340 setGlobalSpeed writes the side m_writeSide is not, es_command_core reads it
+    bool m_clearAllFlag;     // 0x1B0348 es_clearall's flag, for emitter_set_free_all
     bool m_destroyFlag;      // destroy clears it before the destructor; nothing in 3.0.1 reads it
     bool m_testRenderFlagA;  // testRender tests it
     bool m_testRenderFlagB;  // testRender tests it
-    unsigned char m_writeSide;
+    unsigned char m_writeSide;  // 0x1B034C
     // the stream renderers lock and unlock the second half of their double buffer while set
     // a byte, not a bool: the readers compare it with 0 (cmp, cset), which a bool load would not need
     unsigned char m_secondBuffer;
     unsigned char m_frameCount;     // MainLoop counts the main view's frames
-    unsigned char m_clearAllCount;  // es_clearall starts it, tail counts it up, MainLoop clears everything at 3
+    unsigned char m_clearAllCount;  // 0x1B034F es_clearall starts it, tail counts it up, MainLoop clears everything at 3
 };
 }  // namespace effect
 

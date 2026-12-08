@@ -55,6 +55,4 @@ void AiScriptManager::_update() {
     }
 }
 
-AiScriptManager::~AiScriptManager() {}
-
 }  // namespace ai

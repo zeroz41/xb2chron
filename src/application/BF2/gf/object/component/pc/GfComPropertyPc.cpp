@@ -80,7 +80,7 @@ void GfComPropertyPc::setPadControl(bool on) {
 }
 
 bool GfComPropertyPc::existInputXY() const {
-    const float* threshold = getParam<float>(0);
+    const float* threshold = getParamAdapter(0).get<float>();
     if (mm::fabs(m_inputDir.x) < *threshold && mm::fabs(m_inputDir.y) < *threshold) {
         return false;
     }
@@ -143,12 +143,7 @@ bool GfComPropertyPc::recieveMessage(fw::MessageObject* sender, fw::Message& msg
             return true;
         }
     }
-    if (m_stateFlags & 2) {
-        pc::GfPropertyPcInterface& battle = m_battle;
-        if (battle.recieveMessage(*this, sender, msg)) {
-            return true;
-        }
-    }
+    // Switch 2 asks no battle property (Switch 1 asked m_battle while m_stateFlags has 2)
     return GfComProperty::recieveMessage(sender, msg);
 }
 
@@ -161,7 +156,7 @@ void GfComPropertyPc::procMsgPcFieldNotifyChangePlayerID(fw::MessageObject* send
 }
 
 void GfComPropertyPc::procMsgObjectGetVelocity(fw::MessageObject* sender, MsgObjectGetVelocity& msg) {
-    msg.m_velocity = m_moveVec2.x * mm::Vec3::unitY + m_velocity;
+    msg.m_velocity = m_velocity + mm::Vec3::unitY * m_moveVec2.x;
 }
 
 mm::mtl::RTTI GfComPropertyPc::m_rtti("GfComPropertyPc", &GfComProperty::m_rtti, nullptr);

@@ -43,6 +43,8 @@ bool SphericalCoordinatesIkSolver::setupLimit(const ParamAdapter& param, const c
     return true;
 }
 
+SphericalCoordinatesIkSolver::SphericalCoordinatesIkSolver() : m_enable(false) {}
+
 SphericalCoordinatesIkSolver::~SphericalCoordinatesIkSolver() {}
 
 void SphericalCoordinatesIkSolver::solve(UpdateInfo const& info) {

@@ -148,6 +148,10 @@ CriticalSection& getAutoExecCriticalSection() {
 bool s_bEnableLib;
 bool s_bStallRender;
 bool s_bBackGround;
+// Proposed names, not the original's: unnamed in the symbols (lbl_71011DB0B2, lbl_71011DB0B4); threadval's slot 3
+// blends only while s_bNoBlend is clear and the value's mask meets s_blendMask
+bool s_bNoBlend;
+unsigned int s_blendMask;
 
 }  // namespace _mlwcpu
 
@@ -918,7 +922,7 @@ void WorkObj::wkRemoveChild(WorkObj* child) {
 unsigned int WorkCpu::thSwap(void* bank, void* param) {
     reslist<IThreadValue*>& list = get()->m_swap[reinterpret_cast<long>(bank)];
     for (reslist<IThreadValue*>::iterator it = list.begin(); it != list.end(); ++it) {
-        (*it)->tvSwap();
+        (*it)->tvSwap(get()->m_renderBank, get()->m_cpuBank);  // the banks entrySwap passes
     }
     return 0;
 }
@@ -926,17 +930,25 @@ unsigned int WorkCpu::thSwap(void* bank, void* param) {
 void WorkCpu::entrySwap(IThreadValue* value) {
     CS lock(_mlwcpu::getSwapCriticalSection());
     WorkCpu* cpu = get();
-    value->tvSwap();
+    value->tvSwap(cpu->m_renderBank, cpu->m_cpuBank);
     unsigned int shortest = 0xFFFFF;
-    unsigned int index = 0;
-    for (unsigned int i = 0; i != get()->m_cpuNum; i++) {
+    unsigned char index = 0;
+    for (unsigned char i = 0; i < get()->m_cpuNum; i++) {
         if (shortest > static_cast<unsigned int>(cpu->m_swap[i].size())) {
             shortest = cpu->m_swap[i].size();
             index = i;
         }
     }
     value->setCpuBank(index);
-    cpu->m_swap[index].push_back(value);
+    // SW2 keeps each list ordered by slot 6: the value goes before the first that is not lower
+    reslist<IThreadValue*>& list = cpu->m_swap[index];
+    reslist<IThreadValue*>::iterator it = list.begin();
+    for (; it != list.end(); ++it) {
+        if ((*it)->fn_71007B1F40() >= value->fn_71007B1F40()) {
+            break;
+        }
+    }
+    list.insert(it, value);
 }
 
 void WorkCpu::removeSwap(IThreadValue* value) {

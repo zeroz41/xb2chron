@@ -235,6 +235,9 @@ public:
     void move();
     void tail();
     void setDrInfo(const DrDrawWorkInfoEF* pDrInfo);
+    // Switch 2 only (0x71008C55B0): hands the draw info to renderer::RenderManager (its setDrInfo) and runs the
+    // render manager's fn_71008C76F0; effect::SystemManager::lastRender calls it after updateCam
+    void fn_71008C55B0(const DrDrawWorkInfoEF* pDrInfo);
     void draw(const DrDrawWorkInfoEF* pDrInfo, int view, bool blur);
     // the ground under a ray or a line (idcoli::IDColiDef), false while m_initFlags[1] is set
     bool testRayGround(mm::Vec3& outNormal, mm::Vec3& outPos, const mm::Vec3& pos, const mm::Vec3& dir, float, float);

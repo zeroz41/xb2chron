@@ -9,8 +9,9 @@ namespace ml {
 // there and clears its instance; the secondary table at 0x7100B792E0)
 class LibMain : public ::ml::WorkObj, public ::mm::mtl::PtrSingleton< ::ml::LibMain> {
 public:
-    // (inline: create builds it)
-    LibMain(WorkObj* parent) : WorkObj("LibMain", parent, 8) {}
+    // out of line on Switch 2 (fn_7100BD4E60, called by create with an empty name; Switch 1 inlined it, named
+    // "LibMain")
+    LibMain(const char* name, WorkObj* parent);
     virtual ~LibMain();  // slot 0
     virtual bool wkStandbyLogin();  // slot 14
     virtual bool wkStandbyLogout();  // slot 15

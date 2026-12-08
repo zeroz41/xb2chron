@@ -74,7 +74,8 @@ void GfComBehaviorPc::callbackBattle(GfComAsm* asmCom, const CallBackCache& cach
 
 namespace gf { namespace pc {
 
-PadBattle::PadBattle() : m_property(nullptr) {}
+PadBattle::PadBattle()
+    : m_relay0(getAllocator(ALLOCATOR(0))), m_relay1(getAllocator(ALLOCATOR(0))), m_property(nullptr) {}
 
 void PadBattle::setup(int padNo, GfComPropertyPc& property) {
     m_relay0.bind(padNo, 1);

@@ -144,8 +144,8 @@ public:
 
     // SW2's WorkObj is 8 bytes smaller (its singleton base is at 0x1A0: the constructor's table store) but m_flags
     // stays at 0x1B0 (isShutdown): 8 bytes of its own come first
-    unsigned char pad_1a8;
-    unsigned char pad_1a9;  // the bank of threadval's calculation copies (SW2's threadval constructor)
+    unsigned char m_renderBank;  // the render bank entrySwap passes to tvSwap (names not the original's)
+    unsigned char m_cpuBank;  // the bank of threadval's calculation copies (SW2's threadval constructor)
     unsigned char pad_1aa;  // the bank of threadval's render copies (SW2's threadval constructor)
     unsigned char pad_1ab[0x5];
 
@@ -216,6 +216,13 @@ public:
     mm::mtl::FixedList<IErrorCB*, 32> m_errorCB;
     CriticalSectionNC m_errorCBLock;   // 0x22E0
 };
+
+// work_cpu's flags beside s_bEnableLib (0x71011DB0AF) and s_bStallRender (0x71011DB0B0); Switch 2 only, threadval's
+// slot 3 reads them (proposed names, not the original's: the symbols leave them unnamed)
+namespace _mlwcpu {
+extern bool s_bNoBlend;            // lbl_71011DB0B2: set, the render copies take the next calculation copy unblended
+extern unsigned int s_blendMask;   // lbl_71011DB0B4: the threadval masks (m_mask) that blend
+}  // namespace _mlwcpu
 }  // namespace ml
 
 #endif

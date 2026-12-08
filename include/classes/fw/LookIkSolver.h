@@ -25,7 +25,8 @@ public:
         float spineFadeInTime;
     };
 
-    LookIkSolver() : m_enableSpine(true) {}
+    // out of line on Switch 2 (create calls it; Switch 1 inlined it)
+    LookIkSolver();
     virtual ~LookIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void solve(fw::UpdateInfo const&);  // slot 3

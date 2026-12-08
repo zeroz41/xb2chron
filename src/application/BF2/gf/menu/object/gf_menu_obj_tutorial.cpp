@@ -4,6 +4,7 @@
 #include "classes/gf/GfDataBdat.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuObject.h"
+#include "classes/ml/DevGraph.h"
 #include "classes/ui/UIEventManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "gf/GfMenuObjUtil.h"
@@ -20,7 +21,7 @@ namespace gf {
 // original's; the symbol is unnamed)
 static GfMenuCallContext* s_context;
 
-GfMenuObjTutorial::GfMenuObjTutorial(unsigned int handle) : GfMenuObject(handle), m_seq(this), m_termWait(0) {
+GfMenuObjTutorial::GfMenuObjTutorial(unsigned int handle) : GfMenuObject(handle), m_seq(this), m_telopStarted(false), m_termWait(0) {
     s_context = GfMenuCallContext::create();
     s_context->reset();
 }
@@ -207,27 +208,32 @@ void GfMenuObjTutorial::MainListener::reciveEvent(const ui::EventData& event, un
                 short width;
                 short height;
                 lay.getSize(true, width, height);
-                mm::Pnt<short> pos;
-                pos.x = event.m_paramShort[3];
-                pos.y = event.m_paramShort[4];
+                // Switch 2 works in 1920x1080 layout units scaled to the root screen
+                float scaleX = 1920.0f / ml::DevGraph::getRootWidth();
+                float scaleY = 1080.0f / ml::DevGraph::getRootHeight();
+                float x = scaleX * static_cast<short>(event.m_paramShort[3]);
+                float y = scaleY * static_cast<short>(event.m_paramShort[4]);
                 float rot = 0.0f;
                 switch (side) {
                 case 0:
-                    pos.y += height / 2;
+                    y += scaleY * height * 0.5f;
                     break;
                 case 1:
-                    pos.y -= height / 2;
+                    y += scaleY * height * -0.5f;
                     rot = 3.14159274f;
                     break;
                 case 2:
-                    pos.x += width / 2;
+                    x += scaleX * width * 0.5f;
                     rot = 1.57079637f;
                     break;
                 case 3:
-                    pos.x -= width / 2;
+                    x += scaleX * width * -0.5f;
                     rot = 4.71238899f;
                     break;
                 }
+                mm::Pnt<short> pos;
+                pos.x = static_cast<short>(1.0f / scaleX * x);
+                pos.y = static_cast<short>(1.0f / scaleY * y);
                 lay.setRot(rot);
                 lay.setPosCenter(pos);
                 name.format("IMG_focus_icon@%02d", index + 1);

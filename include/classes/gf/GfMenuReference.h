@@ -297,7 +297,7 @@ public:
         // (record 0) or "LAY_gauge" (record 1) events (GfMenuObjPartyGauge::setLockSirenEN etc.); the names are not the
         // original's
         bool m_stateA;
-        bool m_stateB;
+        unsigned char m_stateB;
         // no explicit tail member: getIraSirenInfo's guarded dummy zeroes 7 bytes and is not merged with the file's
         // other statics, as the original's (an explicit pad byte here lets GlobalMerge take it)
     };

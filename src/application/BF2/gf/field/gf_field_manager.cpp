@@ -20,6 +20,7 @@
 #include "classes/gf/GfFieldTbox.h"
 #include "classes/gf/GfFieldGmkTutorial.h"
 #include "classes/gf/GfFieldDmgManager.h"
+#include "classes/gf/unit_710054E1A0.h"
 #include "classes/gf/GfFobjManager.h"
 #include "classes/gf/GfObjManager.h"
 #include "classes/gf/GfAllocator.h"
@@ -61,6 +62,7 @@ void GfFieldManager::initialize(const GfSetupParam& param) {
     GfFieldLod::build(param);
     GfFobjManager::build(param);
     GfFieldDmgManager::build(param);
+    GfFieldGmkDropitem::fn_710054E510(param);
     m_initialized = true;
 }
 
@@ -102,6 +104,7 @@ void GfFieldManager::finalize() {
     GfFieldSound::destroy();
     GfFieldWeather::destroy();
     GfFieldTime::destroy();
+    GfFieldGmkDropitem::fn_710054E560();
     GfEvent::removeEventCallback(this);
     m_initialized = false;
 }
@@ -248,6 +251,7 @@ void GfFieldManager::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     if (GfFieldSound::get() != nullptr) {
         GfFieldSound::get()->gevMapjump(gev, info);
     }
+    GfFieldGmkDropitem::get()->fn_710054E230(gev, info);
 }
 
 void GfFieldManager::gevGameMapModel(GF_OBJ_HANDLE* handle, bool flag) {
@@ -318,6 +322,7 @@ void GfFieldManager::update(const fw::UpdateInfo& info) {
             GfFieldWarp::get()->update(info.m_deltaTime);
         }
         GfFieldLod::update(info);
+        GfFieldGmkDropitem::fn_710054E5E0(info);
     }
     GfFieldTime* time = GfFieldTime::get();
     if (time != nullptr) {

@@ -25,7 +25,8 @@ public:
         float limitAngleRight;
     };
 
-    SphericalCoordinatesIkSolver() : m_enable(false) {}
+    // out of line on Switch 2 (create calls it; Switch 1 inlined it)
+    SphericalCoordinatesIkSolver();
     virtual ~SphericalCoordinatesIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void solve(fw::UpdateInfo const&);  // slot 3

@@ -18,6 +18,8 @@
 
 namespace gf {
 
+GfAchievManager::GfAchievManager(const GfSetupParam&) {}
+
 GfAchievManager::~GfAchievManager() {}
 
 void GfAchievManager::build(const GfSetupParam& param) {
@@ -38,29 +40,10 @@ void GfAchievManager::update(const fw::UpdateInfo&) {
     }
 }
 
-void GfAchievManager::flushEventIncAchiev(const IncQuest& inc) {
-    AchievQuest* quest = GfDataQuest::getAchievQuest(inc.m_questId);
-    if (quest == nullptr || quest->m_blade == 0 || quest->m_level == 0) {
-        return;
-    }
-    ACHIEVEMENT_TYPE type;
-    unsigned int index;
-    mm::mtl::FixStr<128> name;
-    GfDataAchievement::getAchievementType(type, index, quest->m_line);
-    switch (static_cast<int>(type)) {
-    case 0:
-        name.format("アーツアチーブメント[%d]", index + 1);
-        break;
-    case 1:
-        name.format("ブレイドスキルアチーブメント[%d]", index + 1);
-        break;
-    case 2:
-        name.format("フィールドスキルアチーブメント[%d]", index + 1);
-        break;
-    case 3:
-        name.format("キーアチーブメント");
-        break;
-    }
+// Switch 2: inline (no copy of its own; update and incleaseAchievCount carry it) and only the quest lookup is left:
+// Switch 1 went on to format the achievement's name (arts/blade skill/field skill/key) and used it nowhere
+inline void GfAchievManager::flushEventIncAchiev(const IncQuest& inc) {
+    GfDataQuest::getAchievQuest(inc.m_questId);
 }
 
 void fn_710028A448(unsigned int type, int value, unsigned int blade) {

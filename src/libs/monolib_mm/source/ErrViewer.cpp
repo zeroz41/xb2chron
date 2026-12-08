@@ -157,11 +157,10 @@ void ErrViewer::term() {
 
 void ErrViewer::bkgHomeMenu(bool) {}
 
+// Switch 2 has no WorkCpu::isHomeMenuEnable test here
 void ErrViewer::bkgHomeMenuDenied() {
-    if (!WorkCpu::isHomeMenuEnable()) {
-        DevClock::getClockNow(m_deniedClock);
-        m_homeMenuDenied = true;
-    }
+    DevClock::getClockNow(m_deniedClock);
+    m_homeMenuDenied = true;
 }
 
 }  // namespace ml

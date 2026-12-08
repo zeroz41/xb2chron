@@ -20,7 +20,9 @@ public:
     };
 
     AiScriptManager() { memset(m_scripts, 0, sizeof(m_scripts)); }
-    virtual ~AiScriptManager();  // slot 0
+    // in the class on Switch 2: getPtr's static registers no destructor (an empty inline one), and its D2 (ret) and
+    // D0 sit at the unit's end (0x71000045D0, 0x71000045E0: slots of the vtable at 0x7100E17398)
+    virtual ~AiScriptManager() {}  // slot 0
     static void init();
     static void destroy();
     static void update(const fw::UpdateInfo& info);

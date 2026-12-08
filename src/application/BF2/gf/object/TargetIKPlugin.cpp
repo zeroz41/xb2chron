@@ -107,9 +107,8 @@ bool TargetIKPlugin::isActiveRange(gf::GfComPropertyPc& property, const mm::Vec3
 
 void TargetIKPlugin::procMsgGameChangeTarget(fw::MessageObject*, gf::MsgGameChangeTarget& msg) {
     if (msg.m_target != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        const LookParam* param = m_param.get<LookParam>();
         if (m_solver.get() != nullptr) {
-            m_solver.get()->startTargetFade(param->targetMoveTime);
+            m_solver.get()->startTargetFade(m_param.get<LookParam>()->targetMoveTime);
         }
     }
     m_target = msg.m_target;

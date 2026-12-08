@@ -19,6 +19,8 @@ LookIkSolver* LookIkSolver::create(const Description& desc, mm::mtl::IntrusivePt
     return solver;
 }
 
+LookIkSolver::LookIkSolver() : m_enableSpine(true) {}
+
 LookIkSolver::~LookIkSolver() {}
 
 LookAtIkSolver* LookIkSolver::createLookAtIK(const ParamAdapter& param, const char* bone) {
@@ -88,9 +90,7 @@ void LookIkSolver::setEnableSpine(bool enable) {
             m_spine->fadeIn(m_desc.spineFadeInTime);
         }
     } else {
-        // through the base here: the original's two isEnable calls stay apart (one merged call otherwise)
-        IkFadeSolver* spine = m_spine.get();
-        if (spine->isEnable() || m_spine->m_fadeType == IkFadeSolver::FADE_IN) {
+        if (m_spine->isEnable() || m_spine->m_fadeType == IkFadeSolver::FADE_IN) {
             m_spine->fadeOut(m_desc.spineFadeOutTime);
         }
     }

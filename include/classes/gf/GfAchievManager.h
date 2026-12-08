@@ -30,8 +30,8 @@ public:
         }
     };
 
-    // inline: 3.0.1's build inlines it (1.0.0's is out of line and stores nothing else)
-    explicit GfAchievManager(const GfSetupParam&) {}
+    // out of line on Switch 2 (build calls it; Switch 1 3.0.1's build inlined it)
+    explicit GfAchievManager(const GfSetupParam&);
     static void build(const GfSetupParam& param);
     static void destroy();
     // flushes up to 60 waiting count changes

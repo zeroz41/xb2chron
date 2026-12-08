@@ -13,10 +13,9 @@ namespace gf {
 // table 0x7100B59868
 class GfMemManager : public ::mm::mtl::PtrSingleton< ::gf::GfMemManager> {
 public:
-    // inline: this build has no copy of it nor of initialize, initializeGame and finalize (1.0.0 has all four)
-    GfMemManager(const GfSetupParam& param) : m_initialized(false) {
-        initialize(param);
-    }
+    // out of line on Switch 2 (fn_710039BDB0, build's callee, the file's first function); inline: no copy of
+    // initialize, initializeGame and finalize (1.0.0 has all four)
+    GfMemManager(const GfSetupParam& param);
     virtual ~GfMemManager();  // slot 0
     void initialize(const GfSetupParam& param) {
         initializeGame(ml::MlMem::getProductMem());

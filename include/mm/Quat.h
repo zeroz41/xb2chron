@@ -4,6 +4,7 @@
 #include <math.h>
 #include "mm/MMStdBase.h"
 #include "mm/Vec3.h"
+#include <arm_neon.h>
 
 // mm_lib's mm_math/mm_quat_impl_nx.h, as the including file's include path named it (see mm/Math.h)
 #ifdef MM_LIB_FROM_LIBS
@@ -55,12 +56,26 @@ public:
         out.z = (-(y * tx) + x * ty - z * tw) + w * tz;
     }
 
-    // the opposite rotation: qa's conjugate over its squared length (mm_quat_impl_nx.h asserts `!qa.isZero()`)
+    explicit Quat(float32x4_t v) { *reinterpret_cast<float32x4_t*>(this) = v; }
+    float32x4_t vec() const { return *reinterpret_cast<const float32x4_t*>(this); }
+
+    // the opposite rotation: qa's conjugate over its squared length (mm_quat_impl_nx.h asserts `!qa.isZero()`).
+    // Switch 2's is on all four lanes: the conjugate as qa times (-1, -1, -1, 1), the squared length by ext, fadd
+    // and faddp, its reciprocal by the estimate and two Newton steps (frecpe, frecps), the conjugate alone where
+    // the length is 0 (fcmeq, bsl: fw::SphericalCoordinatesIkSolver::setupLimit's inlined resetLimit)
     static __attribute__((always_inline)) Quat inverse(const Quat& qa) {
 #line 86 MM_QUAT_IMPL_PATH
         MM_ASSERT(!qa.isZero());
-        float scale = 1.0f / (qa.x * qa.x + qa.y * qa.y + qa.z * qa.z + qa.w * qa.w);
-        return Quat(-qa.x * scale, -qa.y * scale, -qa.z * scale, qa.w * scale);
+        float32x4_t q = qa.vec();
+        float32x4_t conj = vmulq_f32(q, (float32x4_t){-1.0f, -1.0f, -1.0f, 1.0f});
+        float32x4_t sq = vmulq_f32(q, q);
+        float32x2_t half = vadd_f32(vget_high_f32(sq), vget_low_f32(sq));
+        float32x2_t len = vpadd_f32(half, half);
+        float32x4_t lenSq = vcombine_f32(len, len);
+        float32x4_t recip = vrecpeq_f32(lenSq);
+        recip = vmulq_f32(recip, vrecpsq_f32(recip, lenSq));
+        recip = vmulq_f32(recip, vrecpsq_f32(recip, lenSq));
+        return Quat(vbslq_f32(vceqzq_f32(lenSq), conj, vmulq_f32(conj, recip)));
     }
 
     // every component a number: none infinite or NaN, none the 0xCCCCCCCC of uninitialized memory
