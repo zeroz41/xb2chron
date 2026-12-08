@@ -132,12 +132,457 @@
 #include "classes/gf/GfMenuObjBladeChange.h"
 #include "classes/gf/GfMenuObjHitonowa.h"
 #include "classes/gf/GfMenuObjPopup.h"
+#include "classes/gf/GfMenuObjAnnounce.h"
+#include "classes/gf/GfMenuObjBalloon.h"
+#include "classes/gf/GfMenuObjBattleTelop.h"
+#include "classes/gf/GfMenuObjBlEquip.h"
+#include "classes/gf/GfMenuObjBlKizunaRing.h"
+#include "classes/gf/GfMenuObjBlWeapon2.h"
+#include "classes/gf/GfMenuObjBladeBook.h"
+#include "classes/gf/GfMenuObjBladeCreate.h"
+#include "classes/gf/GfMenuObjBladeName.h"
+#include "classes/gf/GfMenuObjBladeRelease.h"
+#include "classes/gf/GfMenuObjBladeSet2.h"
+#include "classes/gf/GfMenuObjBtlMdlView.h"
+#include "classes/gf/GfMenuObjBtlTime.h"
+#include "classes/gf/GfMenuObjBtlchOrder.h"
+#include "classes/gf/GfMenuObjBtlchTelop.h"
+#include "classes/gf/GfMenuObjButtonChallenge2.h"
+#include "classes/gf/GfMenuObjChainIcon.h"
+#include "classes/gf/GfMenuObjCharSelect.h"
+#include "classes/gf/GfMenuObjCharSelectIra.h"
+#include "classes/gf/GfMenuObjCmnStatus.h"
+#include "classes/gf/GfMenuObjComboRouteSimple.h"
+#include "classes/gf/GfMenuObjCylinderSelect.h"
+#include "classes/gf/GfMenuObjDrArtsSet2.h"
+#include "classes/gf/GfMenuObjDrEquip2.h"
+#include "classes/gf/GfMenuObjDrKizunaRing.h"
+#include "classes/gf/GfMenuObjElementEff.h"
+#include "classes/gf/GfMenuObjEnBook.h"
+#include "classes/gf/GfMenuObjEvTheater.h"
+#include "classes/gf/GfMenuObjEventSkip.h"
+#include "classes/gf/GfMenuObjEventSubtitle.h"
+#include "classes/gf/GfMenuObjFade.h"
+#include "classes/gf/GfMenuObjFieldSkill.h"
+#include "classes/gf/GfMenuObjGiftBox.h"
+#include "classes/gf/GfMenuObjHanaCustom.h"
+#include "classes/gf/GfMenuObjHanaPartsCrystal.h"
+#include "classes/gf/GfMenuObjHanaSubmenu.h"
+#include "classes/gf/GfMenuObjItemList2.h"
+#include "classes/gf/GfMenuObjLinkJump.h"
+#include "classes/gf/GfMenuObjLoadingIra.h"
+#include "classes/gf/GfMenuObjLvupMain.h"
+#include "classes/gf/GfMenuObjLvupSelect.h"
+#include "classes/gf/GfMenuObjMainMenu2BG.h"
+#include "classes/gf/GfMenuObjMainSubmenu.h"
+#include "classes/gf/GfMenuObjMercenaryForm.h"
+#include "classes/gf/GfMenuObjMercenaryReport.h"
+#include "classes/gf/GfMenuObjMercenaryRoot.h"
+#include "classes/gf/GfMenuObjMercenaryTop.h"
+#include "classes/gf/GfMenuObjMiniGame.h"
+#include "classes/gf/GfMenuObjMovieLayer.h"
+#include "classes/gf/GfMenuObjNameSelect.h"
+#include "classes/gf/GfMenuObjNamedDialog.h"
+#include "classes/gf/GfMenuObjNamedList.h"
+#include "classes/gf/GfMenuObjNpcTelop.h"
+#include "classes/gf/GfMenuObjOpeningTelop.h"
+#include "classes/gf/GfMenuObjOperationInfo.h"
+#include "classes/gf/GfMenuObjPartyForm3.h"
+#include "classes/gf/GfMenuObjPouch2.h"
+#include "classes/gf/GfMenuObjQuestList.h"
+#include "classes/gf/GfMenuObjQuestReward.h"
+#include "classes/gf/GfMenuObjSalvage.h"
+#include "classes/gf/GfMenuObjShop.h"
+#include "classes/gf/GfMenuObjSkipTime.h"
+#include "classes/gf/GfMenuObjSort.h"
+#include "classes/gf/GfMenuObjStaffroll.h"
+#include "classes/gf/GfMenuObjTitle.h"
+#include "classes/gf/GfMenuObjVision.h"
+#include "classes/gf/GfMenuObjWorldMap.h"
+#include "classes/gf/gf_menu_obj_exp_get.h"
+#include <functional>
+#include <string>
+#include <unordered_map>
 
 namespace gf {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EA6F48). getGameVersionString reads the
 // application's display version into it.
 static nn::oe::DisplayVersion s_displayVersion;
+
+// The menu objects reciveEvent creates when the UI announces a new object (event 5), by the object's name: the base
+// game's, then the first and third expansions' (GfMenuObjUtil::isValidExpansion(1) / (3) gate the lookups). Each
+// entry is a std::function whose lambda news the object from allocator 0. (The names are not the original's: the
+// symbols leave the three maps unnamed, lbl_71011AC2D0, lbl_71011AC2F8 and lbl_71011AC320.)
+// The factory lambdas are numbered $_0, $_1, ... in source order and their symbols carry those numbers: adding an
+// entry renumbers every lambda after it, so their symbol renames must then be regenerated.
+typedef std::unordered_map<std::string, std::function<GfMenuObject*(unsigned int)>> MenuObjCreatorMap;
+
+static MenuObjCreatorMap s_menuObjCreators = {
+    {"mnu025_fade", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjFade(handle);
+     }},
+    {"mnu010_mainroot", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainRoot(handle);
+     }},
+    {"mnu001_title", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjTitle(handle);
+     }},
+    {"mnu036_eventsubtitle", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjEventSubtitle(handle);
+     }},
+    {"mnu002_balloon", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBalloon(handle);
+     }},
+    {"mnu030_fieldtarget_cursor", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjTargetCursor(handle);
+     }},
+    {"mnu030_fieldtarget_cursor_other", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjOtherCursor(handle);
+     }},
+    {"mnu030_actionwindow", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjActionWindow(handle);
+     }},
+    {"mnu030_fieldtarget_info", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjTargetInfo(handle);
+     }},
+    {"mnu030_enemystatus", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjEnemyStatus(handle);
+     }},
+    {"mnu035_locationtelop2", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjLocationTelop(handle);
+     }},
+    {"mnu040_environmentinfo", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjEnvironmentInfo(handle);
+     }},
+    {"mnu004_palette", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjArtsPalette(handle);
+     }},
+    {"mnu004_gauge", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSpecialGauge(handle);
+     }},
+    {"mnu003_dropitem", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjDropItem(handle);
+     }},
+    {"mnu029_fieldskill", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjFieldSkill(handle);
+     }},
+    {"mnu007_damage", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjDamageValue(handle);
+     }},
+    {"mnu007_buff", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjDamageBuff(handle);
+     }},
+    {"mnu055_blade_create", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeCreate(handle);
+     }},
+    {"mnu055_blade_name", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeName(handle);
+     }},
+    {"mnu041_eventskip", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjEventSkip(handle);
+     }},
+    {"mnu037_bladechange", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeChange(handle);
+     }},
+    {"mnu034_partystatus", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjPartyStatus(handle);
+     }},
+    {"mnu009_expget", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjExpGet(handle);
+     }},
+    {"mnu999_chainicon", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjChainIcon(handle);
+     }},
+    {"mnu030_elem_eff", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjElementEff(handle);
+     }},
+    {"mnu045_compass", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCompass(handle);
+     }},
+    {"mnu050_chapter_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjChapterTelop(handle);
+     }},
+    {"mnu092_zone_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjZoneTelop(handle);
+     }},
+    {"mnu064_cylinderselect", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCylinderSelect(handle);
+     }},
+    {"mnu051_operation_info", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjOperationInfo(handle);
+     }},
+    {"mnu052_link_jump", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjLinkJump(handle);
+     }},
+    {"mnu200_minigame", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMiniGame(handle);
+     }},
+    {"mnu032_buttonchallenge", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjButtonChallenge2(handle);
+     }},
+    {"mnu062_battle_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBattleTelop(handle);
+     }},
+    {"mnu066_movie_layer", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMovieLayer(handle);
+     }},
+    {"mnu064_salvage", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSalvage(handle);
+     }},
+    {"mnu065_chain_attack", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjChainAttack(handle);
+     }},
+    {"mnu067_party_gauge", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjPartyGauge(handle);
+     }},
+    {"mnu085_shop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjShop(handle);
+     }},
+    {"mnu031_overheadicon", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjFieldIcon(handle);
+     }},
+    {"mnu034_partystatus2", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjPartyStatus2(handle);
+     }},
+    {"mnu074_comboroot", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjComboRoute(handle);
+     }},
+    {"mnu075_main_menu", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainMenu2(handle);
+     }},
+    {"mnu077_main_menu_bg", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainMenu2BG(handle);
+     }},
+    {"mnu076_char_menu", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCharSelect(handle);
+     }},
+    {"mnu082_ptform", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjPartyForm3(handle);
+     }},
+    {"mnu084_dr_equip", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjDrEquip2(handle);
+     }},
+    {"mnu087_dialog", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCommonText(handle);
+     }},
+    {"mnu088_dr_arts_set", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjDrArtsSet2(handle);
+     }},
+    {"mnu089_dr_kizuna_ring", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjDrKizunaRing(handle);
+     }},
+    {"mnu086_blade_set", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeSet2(handle);
+     }},
+    {"mnu081_quest_log", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjQuestLog(handle);
+     }},
+    {"mnu201_btl_mdl_view", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBtlMdlView(handle);
+     }},
+    {"mnu083_cmn_status", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCmnStatus(handle);
+     }},
+    {"mnu071_blade_weapon", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBlWeapon2(handle);
+     }},
+    {"mnu072_blade_orb", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBlEquip(handle);
+     }},
+    {"mnu089_bl_kizuna_ring", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBlKizunaRing(handle);
+     }},
+    {"mnu018_world_map", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjWorldMap(handle);
+     }},
+    {"mnu018_skip_time", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSkipTime(handle);
+     }},
+    {"mnu048_itemlist_main", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjItemList2(handle);
+     }},
+    {"mnu070_pouch_main", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjPouch2(handle);
+     }},
+    {"mnu076_hana_submenu", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjHanaSubmenu(handle);
+     }},
+    {"mnu091_hana_main2", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjHanaCustom(handle);
+     }},
+    {"mnu091_parts_make2", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjHanaPartsMake(handle);
+     }},
+    {"mnu091_parts_recrystal", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjHanaPartsCrystal(handle);
+     }},
+    {"mnu020_quest_list", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjQuestList(handle);
+     }},
+    {"mnu020_quest_reward", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjQuestReward(handle);
+     }},
+    {"mnu090_mercenary_root", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMercenaryRoot(handle);
+     }},
+    {"mnu090_mercenary_top", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMercenaryTop(handle);
+     }},
+    {"mnu090_mercenary_form", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMercenaryForm(handle);
+     }},
+    {"mnu090_mercenary_report", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMercenaryReport(handle);
+     }},
+    {"mnu069_tutorial", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjTutorial(handle);
+     }},
+    {"mnu079_event_theater", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjEvTheater(handle);
+     }},
+    {"mnu061_inn_main", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjLvupMain(handle);
+     }},
+    {"mnu061_lv_setup", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjLvupSelect(handle);
+     }},
+    {"mnu094_submenu_book", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainSubmenu(handle);
+     }},
+    {"mnu094_submenu_crystal", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainSubmenu(handle);
+     }},
+    {"mnu094_submenu_system", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainSubmenu(handle);
+     }},
+    {"mnu094_submenu_mercenary", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMainSubmenu(handle);
+     }},
+    {"mnu095_blade_release", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeRelease(handle);
+     }},
+    {"mnu021_blade_book", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeBook(handle);
+     }},
+    {"mnu022_en_book", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjEnBook(handle);
+     }},
+    {"mnu096_blade_switch", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBladeSwitch(handle);
+     }},
+    {"mnu093_minimap", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMinimap2(handle);
+     }},
+    {"mnu033_save2", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSaveLoad2(handle);
+     }},
+    {"mnu046_popup_window", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjPopup(handle);
+     }},
+    {"mnu080_option", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjOption(handle);
+     }},
+    {"mnu100_name_select", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjNameSelect(handle);
+     }},
+    {"mnu101_sort", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSort(handle);
+     }},
+    {"mnu101_opening_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjOpeningTelop(handle);
+     }},
+    {"mnu102_help_hud", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjHelpHud(handle);
+     }},
+    {"mnu103_staffroll", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjStaffroll(handle);
+     }},
+    {"mnu104_gift_box", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjGiftBox(handle);
+     }},
+    {"mnu105_announce", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjAnnounce(handle);
+     }},
+    {"mnu106_named_dialog", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjNamedDialog(handle);
+     }},
+    {"mnu107_named_list", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjNamedList(handle);
+     }},
+    {"mnu108_btl_time", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBtlTime(handle);
+     }},
+    // "mnu300_bonus": an unnamed class (0x8F8 bytes, constructor fn_71004B01E0) is not written yet
+    // "mnu302_time": an unnamed class (0x28 bytes, constructor fn_71004CCC00) is not written yet
+    // "mnu303_fever": an unnamed class (0xF0 bytes, constructor fn_71004B4920) is not written yet
+    // "mnu304_pcstatus": an unnamed class (0x28 bytes, constructor fn_71004C0D60) is not written yet
+    // "mnu305_enemystatus": an unnamed class (0x2B8 bytes, constructor fn_71004B25B0) is not written yet
+    // "mnu306_mission_details": an unnamed class (0xE8 bytes, constructor fn_71004BE9B0) is not written yet
+    // "mnu307_telop": an unnamed class (0x828 bytes, constructor fn_71004CAC00) is not written yet
+    // "mnu308_mercenary_plus_root": an unnamed class (0x188 bytes, constructor fn_71004C47B0) is not written yet
+    // "mnu308_mercenary_plus_top": an unnamed class (0x350 bytes, constructor fn_71004CE780) is not written yet
+    // "mnu308_mercenary_plus_form": an unnamed class (0x9F8 bytes, constructor fn_71004B5550) is not written yet
+    // "mnu308_mercenary_plus_rpt": an unnamed class (0x378 bytes, constructor fn_71004C1660) is not written yet
+    // "mnu308_mercenary_plus_stats": an unnamed class (0x40 bytes, constructor fn_71004C4FD0, table lbl_7100E3A480)
+    // whose constructor's code equals GfMenuObjCmnStatus's but installs its own table; not written yet
+    // "mnu311_result": an unnamed class (0x320 bytes, constructor fn_71004C2FC0) is not written yet
+    // "mnu312_pctarget": an unnamed class (0x28 bytes, constructor fn_71004C13C0) is not written yet
+    // "mnu313_fieldgimmick": an unnamed class (0x28 bytes, constructor fn_71004BDE40) is not written yet
+    // "mnu314_pcgauge": an unnamed class (0x18B8 bytes, constructor fn_71004BF380) is not written yet
+    // "mnu320_amiibo": an unnamed class (0x318 bytes, constructor fn_71003FF6F0) is not written yet
+    {"mnu321_extips", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjExTips(handle);
+     }},
+    {"mnu322_reiwa_costume_get", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSpecialAmiibo(handle);
+     }},
+    // "mnu323_tips": an unnamed class (0x48 bytes, constructor fn_71004CD340) is not written yet
+    // "mnu324_help_hud": an unnamed class (0x188 bytes, constructor fn_71004BE1E0) is not written yet
+};
+
+static MenuObjCreatorMap s_menuObjCreatorsExp1 = {
+    {"dlc105_btlch_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBtlchTelop(handle);
+     }},
+    {"dlc103_btlch_order", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBtlchOrder(handle);
+     }},
+    {"dlc107_vision", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjVision(handle);
+     }},
+    {"dlc108_btlch_tutorial", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBtlchTutorial(handle);
+     }},
+};
+
+static MenuObjCreatorMap s_menuObjCreatorsExp3 = {
+    {"dlc304_char_change", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCharChange(handle);
+     }},
+    {"dlc302_npc_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjNpcTelop(handle);
+     }},
+    {"dlc303_menu", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCampMenu(handle);
+     }},
+    {"dlc305_tips", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjTips(handle);
+     }},
+    {"dlc3_mnu076_char_menu", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjCharSelectIra(handle);
+     }},
+    {"dlc307_combo_route_simple", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjComboRouteSimple(handle);
+     }},
+    {"dlc301_list", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjHitonowa(handle);
+     }},
+    {"dlc3_mnu025_loading", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjLoadingIra(handle);
+     }},
+};
+
 
 GfMenuManager::GfMenuManager(const GfSetupParam& param)
     : m_objs(), m_initialized(false), m_locked(false), pad_4092(0), m_list(), pad_40B0(0), m_targetObjHandle((GF_OBJ_HANDLE*)-1),
