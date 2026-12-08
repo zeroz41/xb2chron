@@ -318,7 +318,7 @@ void CGLibBuffFixAlloc::setupFixTbl(mtl::ALLOC_HANDLE hTbl, mtl::ALLOC_HANDLE hB
 CGLibBuffSamplerTbl::~CGLibBuffSamplerTbl() { release(); }
 
 void CGLibBuffSamplerTbl::release() {
-    for (int i = 0; i < 128; i++) {
+    for (int i = 0; i < 512; i++) {
         for (CGLibBuffResSamObj* pObj = m_hashList[i].m_pHead; pObj != nullptr; pObj = pObj->m_pNext) {
             new (&pObj->m_params) CGLibWkrSamplerParams;
             pObj->m_param.releaseParams();
@@ -347,6 +347,37 @@ void CGLibBuffSamplerTbl::release() {
     }
     m_useNum = 0;
     m_num = 0;
+}
+
+unsigned int CGLibBuffSamplerTbl::setup(mtl::ALLOC_HANDLE handle, unsigned int num) {
+    unsigned int size = num * sizeof(CGLibBuffResSamObj);
+    CGLibBuffResSamObj* pBuff =
+        static_cast<CGLibBuffResSamObj*>(mtl::MemManager::allocate(handle, size, 0x10, "no name", 0));
+    release();
+    CGLibBuffResSamObj* pObj = pBuff;
+    for (unsigned int i = 0; i < num; i++, pObj++) {
+        new (pObj) CGLibBuffResSamObj;
+        m_freeList.push_back(pObj);
+    }
+    m_useNum = 0;
+    m_num = num;
+    m_pBuff = pBuff;
+    return size;
+}
+
+void CGLibBuffSamplerTbl::freeSampler(CGLibBuffResSamObj*& pObj) {
+    short refCount = pObj->m_refCount - 1;
+    if (refCount < 0) {
+        refCount = 0;
+    }
+    pObj->m_refCount = refCount;
+    if (refCount <= 0) {
+        m_hashList[pObj->m_hash].remove(pObj);
+        context::CGLibSystemContext::sys()->releaseDelaySampler(pObj);
+        m_releaseList.push_back(pObj);
+        m_useNum--;
+    }
+    pObj = nullptr;
 }
 
 void CGLibBuffTexture::createTexture(unsigned int num) {
@@ -707,7 +738,16 @@ void CGLibBuffFixAlloc::freeID(unsigned int id) {
     m_lock.unlock();
 }
 
-CGLibBuffSamplerTbl::CGLibBuffSamplerTbl() : m_pBuff(nullptr), m_useNum(0), m_num(0) {}
+CGLibBuffSamplerTbl::CGLibBuffSamplerTbl() {
+    m_pBuff = nullptr;
+    for (int i = 0; i < 512; i++) {
+        m_hashList[i].clear();
+    }
+    m_freeList.clear();
+    m_releaseList.clear();
+    m_useNum = 0;
+    m_num = 0;
+}
 
 CGLibBuffTexture::CGLibBuffTexture() {}
 
@@ -728,6 +768,27 @@ void CGLibBuffOcclusion::release() {
 }
 
 unsigned int CGLibBuffOcclusion_plf::getBufferSize() { return context::CGLibSystemContext::s_nvReportCounterSize * 2; }
+
+CGLibMemPoolShareObj::CGLibMemPoolShareObj(unsigned long key) : m_pPrev(nullptr), m_pNext(nullptr), m_key(key), m_refCount(1), m_reserved1C(0) {}
+
+CGLibMemPoolShareObj::~CGLibMemPoolShareObj() {}
+
+bool CGLibMemPoolShareTbl::fn_71008D82C0(CGLibMemPoolShareObj*& pObj) {
+    unsigned int bucket = (pObj->m_key >> 8) & 0x7F;
+    m_lock.lock(0.0f);
+    int refCount = pObj->m_refCount > 0 ? pObj->m_refCount - 1 : 0;
+    pObj->m_refCount = refCount;
+    if (refCount <= 0) {
+        m_hashList[bucket].remove(pObj);
+        pObj->~CGLibMemPoolShareObj();
+        unsigned int id = (reinterpret_cast<unsigned long>(pObj) - reinterpret_cast<unsigned long>(m_pBuff)) / m_elemSize;
+        m_pBits[id >> 6] &= ~(1UL << (static_cast<unsigned long>(id) & 0x3F));
+        m_useNum--;
+    }
+    m_lock.unlock();
+    pObj = nullptr;
+    return refCount <= 0;
+}
 
 CGLibBuffMemPoolTbl::CGLibBuffMemPoolTbl() {}
 
@@ -807,8 +868,10 @@ void CGLibBuffMinUniform::createUniform(unsigned int size, unsigned int elemSize
 
 void CGLibVtlMemPool::release() {
     if (m_isOwner) {
-        nvnMemoryPoolFinalize(m_pPool);
-        context::CGLibSystemContext::sys()->m_memPoolTbl.freeBuffer(m_pPool);
+        if (context::CGLibSystemContext::sys()->m_memPoolTbl.m_shareTbl.fn_71008D82C0(m_pShareEntry)) {
+            context::CGLibSystemContext::sys()->fn_71008EADD0(m_pPool);
+        }
+        m_pPool = nullptr;
     }
     m_size = 0;
     m_pMem = nullptr;

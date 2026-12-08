@@ -4,6 +4,7 @@
 #include "mtl/AllocHandle.h"
 #include "grlib/CGLibMemPool.h"
 #include "mm/threading/SpinLock.h"
+#include "grlib/CGLibObjList.h"
 
 namespace grlib {
 
@@ -75,15 +76,45 @@ public:
     void createTexture(unsigned int num);
 };
 // the NVNmemoryPool slots CGLibMemPool takes its pool object from (0x100 bytes each)
+// SW2: an entry of CGLibMemPoolShareTbl, a pool several CGLibVtlMemPool share (0x20 bytes; the names are not the
+// original's)
+class CGLibMemPoolShareObj {
+public:
+    // SW2: out of line (0x71008D7B20, CGLibVtlMemPool::setupBuffer calls it)
+    CGLibMemPoolShareObj(unsigned long key);
+    // SW2: out of line and empty (0x71008D7B30, CGLibMemPoolShareTbl::fn_71008D82C0 calls it before freeing the slot)
+    ~CGLibMemPoolShareObj();
+
+    CGLibMemPoolShareObj* m_pPrev;  // 0x00: in its bucket's list
+    CGLibMemPoolShareObj* m_pNext;  // 0x08
+    unsigned long m_key;            // 0x10: what it is found by; bits 8..14 pick the bucket
+    int m_refCount;                 // 0x18: its users
+    int m_reserved1C;               // 0x1C: cleared by the constructor, read nowhere seen (not the original's name)
+};
+
+// SW2: the pool entries CGLibVtlMemPool shares, in slots of its own CGLibBuffFixAlloc and 128 bucket lists
+// (CGLibBuffMemPoolTbl's at 0x30, 0xC30 bytes; the name is not the original's)
+class CGLibMemPoolShareTbl : public CGLibBuffFixAlloc {
+public:
+    // SW2: out of line (0x71008D7B40, CGLibBuffMemPoolTbl's constructor ends with a branch to it)
+    CGLibMemPoolShareTbl();
+    // SW2: out of line (0x71008D81A0, CGLibBuffMemPoolTbl's destructor calls it between its own two releases)
+    ~CGLibMemPoolShareTbl();
+    // drops a reference to the entry under the lock, unlinks and frees it when none is left; clears the pointer and
+    // returns whether the entry went (CGLibVtlMemPool::release finalizes the pool then)
+    bool fn_71008D82C0(CGLibMemPoolShareObj*& pObj);
+
+    CGLibObjList<CGLibMemPoolShareObj> m_hashList[128];  // 0x30
+};
+
 class CGLibBuffMemPoolTbl : public CGLibBuffFixAlloc {
 public:
     CGLibBuffMemPoolTbl();
     ~CGLibBuffMemPoolTbl();
     void release();
     void createMemPoolTbl(unsigned int num);
-    // SW2 (0xC60 bytes, constructor 0x71008D83E0): an object of 0xC30 bytes follows, built by fn_71008D7B40 (a
-    // lock at its 0x28 and 128 lists of 0x18 bytes from its 0x30)
-    unsigned long pad_30[0xC30 / 8];
+    // SW2 (0xC60 bytes, constructor 0x71008D83E0): the shared pools (the name is not the original's)
+    CGLibMemPoolShareTbl m_shareTbl;
 };
 // fixed-size uniform slots in one GPU memory pool
 class CGLibBuffMinUniform : public CGLibBuffFixAlloc {
