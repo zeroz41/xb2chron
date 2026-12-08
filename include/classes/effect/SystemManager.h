@@ -134,6 +134,13 @@ public:
     // caller, no symbol)
     void fn_71008AEE20(float speed);
     void fn_71008AEE50(float speed);
+    // Switch 2 only: fn_71008AEEF0 keeps name in ptlib::emitter::EmitterManager::get()'s 0x46d0, fn_71008AEF20
+    // clears it; fn_71008AEF40 and fn_71008AEF70 store flag in its bytes 0x46d8 and 0x46d9 (fw::EffectManager's
+    // fn_7100174460, fn_7100174490 and fn_71001744B0 call them)
+    void fn_71008AEEF0(const char* name);
+    void fn_71008AEF20();
+    void fn_71008AEF40(bool flag);
+    void fn_71008AEF70(bool flag);
     void setCategorySpd(unsigned int category, float speed);
     void begin();
     void end();

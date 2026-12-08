@@ -56,6 +56,13 @@ public:
     // SW2 only (0x7100174490): clears a field of the emitter manager effect::SystemManager::getPtr()'s system holds
     // (fn_71008AEF20 zeroes EmitterManager::get()'s 0x46d0); event::Manager::end and stop call it on every end
     void fn_7100174490();
+    // SW2 only (0x7100174460): hands name to effect::SystemManager::getPtr()'s fn_71008AEEF0, which keeps it in
+    // EmitterManager::get()'s 0x46d0 (event::Manager::init passes "Group/M_tree000")
+    void fn_7100174460(const char* name);
+    // SW2 only (0x71001744B0): hands flag to fn_71008AEF40 and fn_71008AEF70 (EmitterManager::get()'s 0x46d8, 0x46d9)
+    void fn_71001744B0(bool flag);
+    // SW2 only (0x7100174300): sets the byte after m_inUse (m_activeFlag) of each used kizuna work 1..7 to flag
+    void fn_7100174300(bool flag);
     // the casters' sends of one layer
     class CasterGroup : public ::mm::mtl::IntrusiveList<EffectCasterSend> {};
     // out of line (Framework::createManager calls it with its config's count and scene)
@@ -82,11 +89,13 @@ public:
     virtual void begin();  // slot 8
     virtual void end();  // slot 9
     virtual void apply(ml::IDrDrawWorkInfo const*);  // slot 10
-    virtual void opacityRender(ml::IDrDrawWorkInfo const*);  // slot 11
-    virtual void alphaRender(ml::IDrDrawWorkInfo const*);  // slot 12
-    virtual void lastRender(ml::IDrDrawWorkInfo const*);  // slot 13
-    virtual void blurRender(ml::IDrDrawWorkInfo const*);  // slot 14
-    virtual void finalRender(ml::IDrDrawWorkInfo const*);  // slot 15
+    // Switch 2 only (IDrDrawCallback's slot 5): waits for the update job apply woke (WorkCpu::sync), if one runs
+    virtual void fn_7100174870(ml::IDrDrawWorkInfo const*);  // slot 11
+    virtual void opacityRender(ml::IDrDrawWorkInfo const*);  // slot 12
+    virtual void alphaRender(ml::IDrDrawWorkInfo const*);  // slot 13
+    virtual void lastRender(ml::IDrDrawWorkInfo const*);  // slot 14
+    virtual void blurRender(ml::IDrDrawWorkInfo const*);  // slot 15
+    virtual void finalRender(ml::IDrDrawWorkInfo const*);  // slot 16
     // 2.0.0's symbols name them. What they do: requestDestroy sets pad_2fdb and pad_2fd7 to 1 and pad_2fda to 0;
     // isDestryed is true while pad_2fdb is 0; requestLoad sets pad_2fdc to 1; isLoaded is true while pad_2fdc is 0.
     void requestDestroy();
@@ -317,7 +326,7 @@ public:
     // the volume fade (vanish) parameters by gf::VFEFF, each from its effect/common/vanish/<VolumeName>.dprm
     // (BTL_VolumeFade's rows; gf::GfVolumeFade reads them)
     VolumeFadeParams* m_volumeFadeParams[32];
-    RimBloomCalc m_rimBlooms[64];  // 0x30E0, the constructor clears them (the name is not the original's)
+    RimBloomCalc m_rimBlooms[64];  // 0x3100 (SW1 0x30E0), the constructor clears them (the name is not the original's)
     // vertex particle parameters by index (GfObjUtil::setDeadParticle copies the first 0x30 bytes of one; the name
     // is not the original's)
     ml::MdlVtxParticle* m_particleParams[32];
@@ -351,7 +360,7 @@ public:
         float pad_454;  // init: ml::mtRandf1() times pi
         bool pad_458;   // init clears it
         bool m_inUse;  // createKizunaLine takes a work whose flag is clear and sets it (the name is not the original's)
-        bool pad_45a;   // init sets it
+        bool m_activeFlag;  // init sets it; SW2 fn_7100174300 sets it on every work in use (the name is not the original's)
         bool pad_45b;   // init sets it
         unsigned char pad_45c[0x4];
         // a counted object the work's destructor releases, null from the constructor (the name is not the original's)
@@ -360,7 +369,7 @@ public:
         // not the original's)
         ml::DrMdlBase* m_model;
     };
-    KizunaWork m_kizunaWorks[8];  // 0x353E0, by handle (the name is not the original's)
+    KizunaWork m_kizunaWorks[8];  // 0x35400 (SW1 0x353E0), by handle (the name is not the original's)
     // the texture buffers apply makes from the kizuna link resources; the destructor deletes them (the name is not the
     // original's)
     mm::mtl::FixedVector<grlib::CGLibTextureBuffer*, 32> m_textureBuffers;  // 0x37760
@@ -368,6 +377,13 @@ public:
     // an effect speed per category: apply hands each to effect::SystemManager::setCategorySpd, gf::MapEff::update
     // sets category 1's from the frame's update speed (the name is not the original's)
     float m_categorySpeed[8];
+    // Switch 2: apply keeps its draw info here, then wakes the effect update job (WorkCpu group m_updateJobGroup)
+    // and sets m_updateJobRunning; fn_7100174870 (and apply, before waking it again) waits for it while that is 1
+    // and clears it (the names are not the original's)
+    const ml::IDrDrawWorkInfo* m_updateJobInfo;
+    int m_updateJobGroup;
+    unsigned char m_updateJobRunning;
+    unsigned char pad_379a5[0xB];  // the destructor's delete frees 0x379B0
 };
 }  // namespace fw
 

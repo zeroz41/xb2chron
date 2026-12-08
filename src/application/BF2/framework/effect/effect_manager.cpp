@@ -30,6 +30,8 @@
 #include "grlib/CGLibTexture.h"
 #include "grlib/CGLibTextureBuffer.h"
 #include "classes/fw/RenderResource.h"
+#include "classes/ml/WorkCpu.h"
+#include "ml/ScnObjAccResMdlInfo.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace fw {
@@ -1081,8 +1083,46 @@ void EffectManager::tail(const UpdateInfo& info, bool flag) {
     }
 }
 
+void EffectManager::fn_7100174300(bool flag) {
+    for (unsigned int i = 1; i < 8; ++i) {
+        KizunaWork& work = m_kizunaWorks[i];
+        if (work.m_inUse) {
+            work.m_activeFlag = flag;
+        }
+    }
+}
+
+bool EffectManager::getAfterImageParams(unsigned int src, unsigned int dst, ml::DrMdlAfterImageParams& params) {
+    // the colours are built from their components: a plain Col3 copy moves the third as an integer word, the
+    // original moves it as a float
+    const RimBloomCalc& first = m_rimBlooms[src];
+    const RimBloomCalc& second = m_rimBlooms[dst];
+    params.m_color0 = mm::Col3(first.m_color.r, first.m_color.g, first.m_color.b);
+    params.m_params1[0] = first.m_params[0];
+    params.m_params1[1] = first.m_params[1];
+    params.m_params1[2] = first.m_params[2];
+    params.m_color1 = mm::Col3(second.m_color.r, second.m_color.g, second.m_color.b);
+    params.m_params2[0] = second.m_params[0];
+    params.m_params2[1] = second.m_params[1];
+    params.m_params2[2] = second.m_params[2];
+    return true;
+}
+
 void EffectManager::setIra(bool flag) {
     m_gfManagerFlag = flag;
+}
+
+void EffectManager::fn_7100174460(const char* name) {
+    effect::SystemManager::getPtr()->fn_71008AEEF0(name);
+}
+
+void EffectManager::fn_7100174490() {
+    effect::SystemManager::getPtr()->fn_71008AEF20();
+}
+
+void EffectManager::fn_71001744B0(bool flag) {
+    effect::SystemManager::getPtr()->fn_71008AEF40(flag);
+    effect::SystemManager::getPtr()->fn_71008AEF70(flag);
 }
 
 void EffectManager::begin() {
@@ -1121,7 +1161,20 @@ void EffectManager::apply(ml::IDrDrawWorkInfo const* info) {
         for (unsigned int i = 0; i < 8; ++i) {
             effect::SystemManager::getPtr()->setCategorySpd(i, m_categorySpeed[i]);
         }
-        effect::SystemManager::getPtr()->apply(reinterpret_cast<const ptlib::DrDrawWorkInfoEF*>(info));
+        // Switch 2: the effect update job applies it; wait for the last one before waking it again
+        m_updateJobInfo = info;
+        if (m_updateJobRunning == 1) {
+            ml::WorkCpu::sync(m_updateJobGroup, static_cast<ml::WKCPU_SYNC>(0));
+        }
+        m_updateJobRunning = 1;
+        ml::WorkCpu::wakeup(m_updateJobGroup);
+    }
+}
+
+void EffectManager::fn_7100174870(ml::IDrDrawWorkInfo const* info) {
+    if (m_updateJobRunning == 1) {
+        ml::WorkCpu::sync(m_updateJobGroup, static_cast<ml::WKCPU_SYNC>(0));
+        m_updateJobRunning = 0;
     }
 }
 }  // namespace fw
