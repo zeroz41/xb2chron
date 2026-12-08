@@ -185,6 +185,16 @@ void GfGameEvent::postUpdate(const fw::UpdateInfo& info) {
     }
 }
 
+void GfGameEvent::fn_71002FC680(const fw::UpdateInfo& info) {
+    GfGameEvent* gameEvent = get();
+    if (gameEvent != nullptr && gameEvent->m_initialized) {
+        event::Manager* manager = event::Manager::get();
+        if (manager != nullptr) {
+            manager->render();
+        }
+    }
+}
+
 mtl::ALLOC_HANDLE GfGameEvent::getEventMem() {
     if (get() != nullptr) {
         return get()->m_eventMem;

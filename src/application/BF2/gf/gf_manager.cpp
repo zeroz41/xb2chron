@@ -451,6 +451,8 @@ void GfManager::postUpdate(const fw::UpdateInfo& info) {
     }
 }
 
+void GfManager::fn_7100399400(const fw::UpdateInfo& info) {}
+
 void GfManager::update(const fw::UpdateInfo& info) {
     if (s_pThis == nullptr || !s_pThis->m_initialized) {
         return;
@@ -498,6 +500,15 @@ void GfManager::update(const fw::UpdateInfo& info) {
     int count = lap & 0xF;
     for (int i = 0; i < count; i++) {
         ml::mtRandf1();
+    }
+}
+
+void GfManager::fn_71003995B0(const fw::UpdateInfo& info) {
+    if (GfGameManager* game = GfGameManager::get()) {
+        game->fn_7100309700(info);
+    }
+    if (GfFieldTime* time = GfFieldTime::get()) {
+        time->update(info);
     }
 }
 

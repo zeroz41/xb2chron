@@ -60,6 +60,9 @@ public:
     // 2.0.0's symbols name it. What it does: when PtrSingleton<gf::GfGameScene>'s instance exists, calls
     // updateAfterLayer on it (the update info passed on unused); the info is TitleApplet's per-frame one
     void updateAfterLayer(const fw::UpdateInfo& info);
+    // new in 3.0.1 (0x7100309700): hands the update info on to gf_game_event's fn_71002FC680; gf::GfManager's
+    // fn_71003995B0 (tl::TitleApplet's fw::Applet slot 15) calls it on the instance when there is one
+    void fn_7100309700(const fw::UpdateInfo& info);
     // 2.0.0's symbols name it. What it does: copies the Vec3 into the static Vec3 getControlMoverPosition falls back on
     // (guard 0x7100D6CC00, first set to mm::Vec3::zero); TitleStatePlayEvent::gevPlayEvent passes gf::GfInfo::m_camPos
     // (GEV 0xE) and mm::Vec3::zero (GEV 0xD).

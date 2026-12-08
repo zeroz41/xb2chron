@@ -52,6 +52,9 @@ public:
     // calls it on the instance)
     void updateCsEventCategoryVolume();
     static void postUpdate(const fw::UpdateInfo& info);
+    // new in 3.0.1 (0x71002FC680): postUpdate's form with event::Manager::render; gf::GfGameManager's fn_7100309700
+    // calls it (tl::TitleApplet's fw::Applet slot 15 through gf::GfManager's fn_71003995B0)
+    static void fn_71002FC680(const fw::UpdateInfo& info);
     static void finishNewGameWait();
     static void stop();
     // shows the object as the running events' display settings ask (GfGameObj::addInObj, listenerGfObj)

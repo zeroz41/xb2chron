@@ -1340,6 +1340,10 @@ void GfGameManager::updateAfterLayer(const fw::UpdateInfo& info) {
     }
 }
 
+void GfGameManager::fn_7100309700(const fw::UpdateInfo& info) {
+    GfGameEvent::fn_71002FC680(info);
+}
+
 void GfGameManager::postUpdate(const fw::UpdateInfo& info) {
     GfSequentialPlay::postUpdate(info);
     GfGameObj::postUpdate(info);

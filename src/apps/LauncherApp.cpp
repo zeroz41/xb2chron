@@ -63,14 +63,6 @@ bool LauncherApp::wkStandbyLogout() {
     return WinProc::wkStandbyLogout();
 }
 
-bool LauncherApp::OnMouseButtonDown(ml::EventView*) { return false; }
-
-bool LauncherApp::OnFMenuSelect(ml::EventFloatingMenu*) { return false; }
-
-bool LauncherApp::OnKeyDown(ml::EventView*) { return false; }
-
-bool LauncherApp::OnCButtonSelect(ml::EventButton*) { return false; }
-
 bool LauncherApp::OnFileEvent(ml::EventFileTh* event) {
     if (event == nullptr) {
         return false;
@@ -120,6 +112,15 @@ void LauncherApp::OnViewResize(ml::EventView* event) {
             applet->OnViewResize(event);
         }
     }
+}
+
+bool LauncherApp::fn_71000022E0(unsigned long first, unsigned long second) {
+    if (fw::Framework::sys() != nullptr) {
+        if (fw::Applet* applet = fw::Framework::sys()->getApplet()) {
+            return applet->fn_71000022E0(first, second);
+        }
+    }
+    return false;
 }
 
 void LauncherApp::errcbCallback(ml::CPUID, unsigned long) {}

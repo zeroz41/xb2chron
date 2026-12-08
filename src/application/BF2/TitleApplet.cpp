@@ -37,12 +37,20 @@ void TitleApplet::update(const fw::UpdateInfo& info) {
     TitleMain::update(info);
 }
 
+void TitleApplet::fn_7100149280(const fw::UpdateInfo& info) {
+    gf::GfManager::fn_71003995B0(info);
+}
+
 void TitleApplet::updateAfterLayer(const fw::UpdateInfo& info) {
     gf::GfManager::updateAfterLayer(info);
 }
 
 void TitleApplet::postUpdate(const fw::UpdateInfo& info) {
     gf::GfManager::postUpdate(info);
+}
+
+void TitleApplet::fn_71001492B0(const fw::UpdateInfo& info) {
+    gf::GfManager::fn_7100399400(info);
 }
 
 }  // namespace tl

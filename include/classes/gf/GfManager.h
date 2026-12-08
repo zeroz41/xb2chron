@@ -36,6 +36,12 @@ public:
     // which calls GfManager::update) and postUpdate
     static void updateAfterLayer(const fw::UpdateInfo& info);
     static void update(const fw::UpdateInfo& info);
+    // new in 3.0.1: tl::TitleApplet's fw::Applet slot 15 passes the update info to it; it hands it to the game manager
+    // (fn_7100309700) and to GfFieldTime::update when they exist
+    static void fn_71003995B0(const fw::UpdateInfo& info);
+    // new in 3.0.1, empty: tl::TitleApplet's fw::Applet slot 18 (the framework's postUpdate when its frame check fails)
+    // passes the update info to it
+    static void fn_7100399400(const fw::UpdateInfo& info);
     virtual ~GfManager();  // slot 0
     void finalize();
     // makes the game manager from the setup parameters (tl::TitleApplet::initialize)

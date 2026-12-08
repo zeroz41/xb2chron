@@ -4,6 +4,7 @@
 #include "classes/ml/WinProc.h"
 #include "classes/apps/FrameworkLauncher.h"
 #include "classes/ml/IErrorCB.h"
+#include "classes/ml/IForwardedEvent.h"
 #include "mm/mtl/FixedVector.h"
 
 namespace ml { class EventButton; }
@@ -15,10 +16,11 @@ namespace ml { class Scn; }
 namespace ml { class WinView; }
 
 namespace apps {
-// table 0x7100B3A258; base at 0x0 ml::WinProc (its destructor stores WinProc's table), base at 0x1F0 ml::IErrorCB
+// table 0x7100E17228; base at 0x0 ml::WinProc (its destructor stores WinProc's table), base at 0x1E8 ml::IErrorCB
 // (the constructor hands it to WorkCpu::registErrorCB, the destructor to unregistErrorCB; its table holds
-// errcbCallback's thunk)
-class LauncherApp : public ::ml::WinProc, public ::ml::IErrorCB {
+// errcbCallback's thunk), base at 0x1F0 ml::IForwardedEvent (new in 3.0.1: the constructor stores its table there and
+// the menus start at 0x1F8)
+class LauncherApp : public ::ml::WinProc, public ::ml::IErrorCB, public ::ml::IForwardedEvent {
 public:
     // what the second vector holds: wkRender calls slot 2 with the app, the launcher's scene and view while
     // m_debugInfo is set, destroyDebugDraw deletes them (the class name and draw are not the original's)
@@ -40,11 +42,10 @@ public:
     virtual void wkTail();  // slot 12
     virtual bool wkStandbyLogin() = 0;  // slot 14
     virtual bool wkStandbyLogout();  // slot 15
-    virtual bool OnMouseButtonDown(ml::EventView*);  // slot 17
-    virtual bool OnKeyDown(ml::EventView*);  // slot 18
-    virtual bool OnFMenuSelect(ml::EventFloatingMenu*);  // slot 19
-    virtual bool OnCButtonSelect(ml::EventButton*);  // slot 20
-    virtual void errcbCallback(ml::CPUID, unsigned long);  // slot 21
+    // 3.0.1 has no OnMouseButtonDown, OnKeyDown, OnFMenuSelect or OnCButtonSelect (Switch 1's slots 17-20)
+    // ml::IForwardedEvent's: passes both values on to the framework's applet and returns its answer, false without one
+    virtual bool fn_71000022E0(unsigned long, unsigned long);  // slot 16
+    virtual void errcbCallback(ml::CPUID, unsigned long);  // slot 17
     // 1.0.0's destroyMenu and destroyDebugDraw (3.0.1 inlines them into the destructor): delete every element
     // the vector holds, then empty it
     void destroyMenu() {
