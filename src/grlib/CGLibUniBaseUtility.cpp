@@ -234,7 +234,7 @@ void CGLibAccUtilTexture::setup2DTexutreInfo(CGLibTextureBuffer& buffer, unsigne
     m_height = height;
     m_depth = 1;
     m_sliceSize = width * height;
-    m_channelNum = getCalcChanel(buffer.m_format);
+    m_channelNum = getChannelNum(buffer.m_format);
     m_channelIdx = m_channelNum - 1 > 2 ? 2 : m_channelNum - 1;
     m_texelSize = getTexelSize(buffer.m_format);
     unsigned int type = getCalcType(buffer.m_format);
@@ -706,8 +706,10 @@ void CGLibUniformEtcUtility::setStorageBuffer() {
     m_block.setStorageBuffer(m_location);
 }
 
+// Switch 2 reads the reflection data from the binary's start (m_pData) only: setupProgram no longer keeps m_pInfo
+// (CGLibDecShader::setupDataShader 0x71008E53E0 stores the binary at +0x0 and nothing at +0x8)
 void CGLibShader_plf::setUniformBlock(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long gpuAddress, unsigned int size) {
-    const CGLibShaderResourceTbl& tbl = m_pInfo->m_uniformBlocks;
+    const CGLibShaderResourceTbl& tbl = dataInfo()->m_uniformBlocks;
     if (location < tbl.m_locationNum) {
         unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
         if (idx != 0xFF) {
@@ -722,7 +724,7 @@ void CGLibShader_plf::setUniformBlock(unsigned int location, NVNcommandBuffer* p
 }
 
 void CGLibShader_plf::setStorageBuffer(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long gpuAddress, unsigned int size) {
-    const CGLibShaderResourceTbl& tbl = m_pInfo->m_storageBuffers;
+    const CGLibShaderResourceTbl& tbl = dataInfo()->m_storageBuffers;
     if (location < tbl.m_locationNum) {
         unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
         if (idx != 0xFF) {
@@ -737,7 +739,7 @@ void CGLibShader_plf::setStorageBuffer(unsigned int location, NVNcommandBuffer* 
 }
 
 void CGLibShader_plf::setTextureHandle(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long handle) {
-    const CGLibShaderResourceTbl& tbl = m_pInfo->m_textures;
+    const CGLibShaderResourceTbl& tbl = dataInfo()->m_textures;
     if (location < tbl.m_locationNum) {
         unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
         if (idx != 0xFF) {
@@ -752,7 +754,7 @@ void CGLibShader_plf::setTextureHandle(unsigned int location, NVNcommandBuffer* 
 }
 
 void CGLibShader_plf::setImageHandle(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long handle) {
-    const CGLibShaderResourceTbl& tbl = m_pInfo->m_images;
+    const CGLibShaderResourceTbl& tbl = dataInfo()->m_images;
     if (location < tbl.m_locationNum) {
         unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
         if (idx != 0xFF) {
@@ -767,9 +769,9 @@ void CGLibShader_plf::setImageHandle(unsigned int location, NVNcommandBuffer* pC
 }
 
 unsigned int CGLibShader::getTextureLocation(const char* name) const {
-    int num = m_pInfo->m_textures.m_num;
+    int num = dataInfo()->m_textures.m_num;
     const CGLibShaderTextureInfo* pInfo =
-        reinterpret_cast<const CGLibShaderTextureInfo*>(m_pData + m_pInfo->m_textures.m_entryOfs);
+        reinterpret_cast<const CGLibShaderTextureInfo*>(m_pData + dataInfo()->m_textures.m_entryOfs);
     for (unsigned int i = 0; i < num; i++, pInfo++) {
         if (strcmp(reinterpret_cast<const char*>(m_pData + pInfo->m_nameOfs), name) == 0) {
             return pInfo->m_location;
@@ -779,9 +781,9 @@ unsigned int CGLibShader::getTextureLocation(const char* name) const {
 }
 
 unsigned int CGLibShader::getUniformBlockOfs(const char* name) const {
-    int num = m_pInfo->m_uniformBlocks.m_num;
+    int num = dataInfo()->m_uniformBlocks.m_num;
     const CGLibShaderBufferInfo* pInfo =
-        reinterpret_cast<const CGLibShaderBufferInfo*>(m_pData + m_pInfo->m_uniformBlocks.m_entryOfs);
+        reinterpret_cast<const CGLibShaderBufferInfo*>(m_pData + dataInfo()->m_uniformBlocks.m_entryOfs);
     for (unsigned int i = 0; i < num; i++, pInfo++) {
         if (strcmp(reinterpret_cast<const char*>(m_pData + pInfo->m_nameOfs), name) == 0) {
             return pInfo->m_location;
@@ -791,14 +793,14 @@ unsigned int CGLibShader::getUniformBlockOfs(const char* name) const {
 }
 
 unsigned int CGLibShader::getUniformBlockValOfs(unsigned int location, const char* name) const {
-    const CGLibShaderResourceTbl& tbl = m_pInfo->m_uniformBlocks;
+    const CGLibShaderResourceTbl& tbl = dataInfo()->m_uniformBlocks;
     if (location <= tbl.m_locationNum) {
         unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
         if (idx != 0xFF) {
             const CGLibShaderBufferInfo& info = reinterpret_cast<const CGLibShaderBufferInfo*>(m_pData + tbl.m_entryOfs)[idx];
             unsigned int num = info.m_valNum;
             const CGLibShaderValInfo* pVal =
-                reinterpret_cast<const CGLibShaderValInfo*>(m_pData + m_pInfo->m_valTblOfs) + info.m_valIdx;
+                reinterpret_cast<const CGLibShaderValInfo*>(m_pData + dataInfo()->m_valTblOfs) + info.m_valIdx;
             for (unsigned int i = 0; i < num; i++, pVal++) {
                 if (strcmp(reinterpret_cast<const char*>(m_pData + pVal->m_nameOfs), name) == 0) {
                     return pVal->m_ofs;
@@ -849,9 +851,8 @@ void CGLibDblUniformBlock::updateData() {
     updateData(0, m_size);
 }
 
-void CGLibDblUniformBlock::updateData(unsigned int ofs, unsigned int size) {
-    nn::os::FlushDataCache(m_pBuff[CGLibManager::s_nDblNowIdx] + ofs, size);
-}
+// Switch 2 flushes nothing here (Switch 1 flushed the current buffer's range)
+void CGLibDblUniformBlock::updateData(unsigned int ofs, unsigned int size) {}
 
 unsigned char* CGLibDblUniformBlock::getBuff() {
     return m_pBuff[CGLibManager::s_nDblNowIdx];
@@ -928,10 +929,8 @@ void CGLibOneUniformBlock::updateData() {
     updateData(0, m_size);
 }
 
-// 3.0.1's linker dropped this (no caller); 1.0.0 has it (0x71007A5FA0)
-void CGLibOneUniformBlock::updateData(unsigned int ofs, unsigned int size) {
-    nn::os::FlushDataCache(m_pBuff + ofs, size);
-}
+// 3.0.1's linker dropped this (no caller); 1.0.0 has it (0x71007A5FA0). Switch 2 flushes nothing here
+void CGLibOneUniformBlock::updateData(unsigned int ofs, unsigned int size) {}
 
 void CGLibOneUniformBlock::setUniformBlock(unsigned int location) {
     ::grlib::context::CGLibSystemContext* pSys = ::grlib::context::CGLibSystemContext::sys();
@@ -987,16 +986,11 @@ void CGLibTriUniformBlock::updateData() {
     updateData(0, m_size);
 }
 
-// 3.0.1's linker dropped this (no caller); 1.0.0 has it (0x71007A673C)
-void CGLibTriUniformBlock::updateData(unsigned int ofs, unsigned int size) {
-    nn::os::FlushDataCache(m_pBuff[CGLibManager::s_nTriNowIdx] + ofs, size);
-}
+// 3.0.1's linker dropped this (no caller); 1.0.0 has it (0x71007A673C). Switch 2 flushes nothing here
+void CGLibTriUniformBlock::updateData(unsigned int ofs, unsigned int size) {}
 
-void CGLibTriUniformBlock::updateOldData() {
-    unsigned int size = m_size;
-    int idx = CGLibManager::s_nTriNowIdx;
-    nn::os::FlushDataCache(m_pBuff[idx < 1 ? 2 : idx - 1], size);
-}
+// Switch 2 flushes nothing here (Switch 1 flushed the previous frame's buffer)
+void CGLibTriUniformBlock::updateOldData() {}
 
 unsigned char* CGLibTriUniformBlock::getBuff() {
     return m_pBuff[CGLibManager::s_nTriNowIdx];
@@ -2210,7 +2204,7 @@ CGLibRenderArrayCubeMap::~CGLibRenderArrayCubeMap() {
 void CGLibRenderArrayCubeMap::releaseWork() {
     unsigned int num = (m_mipNum * m_arrayNum + m_mipNum) * 6;
     for (unsigned int i = 0; i < num; i++) {
-        m_pColorBuffers[i].release();
+        m_pColorBuffers[i].~CGLibColorBuffer();
     }
     if (m_pColorBuffers != nullptr) {
         mtl::MemManager::deallocate(m_pColorBuffers, 0, false);
@@ -2240,6 +2234,8 @@ CGLibRenderTarget::CGLibRenderTarget() {
     m_width = 0;
     m_height = 0;
     m_isSetup = false;
+    // Switch 2 stores the base's texture pointer again here (0x71008DB160 +0x5C)
+    m_pTexture = &m_texture;
     m_mipNum = 0;
     memset(m_mipWork, 0, sizeof(m_mipWork));
 }
@@ -2266,6 +2262,12 @@ void CGLibRenderTarget::releaseTexture() {
     releaseWork();
     m_width = 0;
     m_height = 0;
+}
+
+CGLibColorBuffer::CGLibColorBuffer() : m_flags(0) {}
+
+CGLibColorBuffer::~CGLibColorBuffer() {
+    release();
 }
 
 CGLibDepthBuffer::CGLibDepthBuffer() {
@@ -2354,11 +2356,13 @@ void CGLibRenderCubeMapMipMap::setRenderTarget(GrlCubeMapFace face, unsigned int
 
 
 CGLibRenderVolume::CGLibRenderVolume() {
-    m_pColorBuffers = nullptr;
     m_width = 0;
     m_height = 0;
-    m_isSetup = false;
     m_depth = 0;
+    // Switch 2 stores the base's texture pointer again here (0x71008DEA90 +0x20)
+    m_pTexture = &m_texture;
+    m_pColorBuffers = nullptr;
+    m_isSetup = false;
 }
 
 CGLibRenderVolume::~CGLibRenderVolume() {
@@ -2378,7 +2382,7 @@ void CGLibRenderVolume::setRenderTarget(unsigned int slice, CGLibRenderVolume& o
 
 void CGLibRenderVolume::releaseWork() {
     for (unsigned int i = 0; i < m_depth; i++) {
-        m_pColorBuffers[i].release();
+        m_pColorBuffers[i].~CGLibColorBuffer();
     }
     if (m_pColorBuffers != nullptr) {
         mtl::MemManager::deallocate(m_pColorBuffers, 0, false);
@@ -2492,9 +2496,9 @@ void CGLibTextureBuffer::delayRelease() {
         return;
     }
     void* mem = (flags & 2) ? m_pData : nullptr;
-    NVNtexture* texture = (flags & 1) ? m_pNvnTexture : nullptr;
     m_pData = nullptr;
     m_dataSize = 0;
+    NVNtexture* texture = (flags & 1) ? m_pNvnTexture : nullptr;
     m_flags = flags & ~3;
     ::grlib::context::CGLibSystemContext::sys()->releaseDelayTexture(texture, mem, m_textureId, m_samplerId);
     m_textureId = -1;

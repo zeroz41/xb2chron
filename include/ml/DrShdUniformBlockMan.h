@@ -21,8 +21,9 @@ public:
         int m_size;  // 0x4: times m_num the block's size
         int m_num;  // 0x8
         unsigned char pad_c[0x2];
-        unsigned char m_flags;  // 0xE, bit 0: the block gets uniform memory and a copy of its data
-        unsigned char pad_f[0x1];
+        // 0xE, bit 0: the block gets uniform memory and a copy of its data (a halfword: Switch 2's
+        // changeMotionBlendObj 0x71008AAC00 tests it with ldrh)
+        unsigned short m_flags;
     };
     struct BlockHeader {
         unsigned char pad_0[0x8];

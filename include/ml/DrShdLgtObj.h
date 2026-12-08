@@ -11,15 +11,13 @@ class DrMan;
 class DrResFetch;
 
 // One of DrShdLgtMan's light shaders (0x158 bytes: grlib::CGLibShdListBase<DrShdLgtObj> steps its list by it): a
-// declared shader and four double-buffered uniform blocks. The constructor and destructor are inline (the list's
-// createPacShader and release build and destroy them in place). The field names are not the original's.
+// declared shader and four double-buffered uniform blocks. The constructor and destructor are inline in Switch 1 3.0.1 and
+// out of line on Switch 2 (the list's createPacShader and release build and destroy them in place). The field names are not the original's.
 class DrShdLgtObj : public grlib::CGLibDecShader {
 public:
-    DrShdLgtObj() {
-        m_uniformIdx[0] = -1;
-        m_uniformIdx[1] = -1;
-    }
-    ~DrShdLgtObj() { lgtRelease(); }
+    // Switch 2 has these out of line (0x71008A63E0, 0x71008A6430: DrShdDataList's unit)
+    DrShdLgtObj();
+    ~DrShdLgtObj();
     // releases the uniform blocks and the shader (inline in 3.0.1; 1.0.0 has it out of line)
     void lgtRelease() {
         m_uniform[0].release();

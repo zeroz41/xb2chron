@@ -2075,7 +2075,7 @@ LangType DevSetting::getLang() {
     return m_defaultLang;
 }
 
-mm::mtl::FixedVector<LangType, 15>& DevSetting::getLangList(mm::mtl::FixedVector<LangType, 15>& list) {
+mm::mtl::FixedVector<LangType, 17>& DevSetting::getLangList(mm::mtl::FixedVector<LangType, 17>& list) {
     list.clear();
     DevSetting* dev = get();
     if (dev != nullptr) {
@@ -2976,7 +2976,7 @@ void DevFileNxTh::tail() {
             continue;
         }
         mm::threading::WriteLockGuard lock(param->m_lock);
-        if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_SEQ_CST)) {
+        if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_ACQUIRE)) {
             FileHandleTh* handle = param->m_request;
             if (handle->m_readSize != 0 && handle->m_readSize == handle->m_size) {
                 param->m_busy = false;
@@ -3036,9 +3036,9 @@ void DevFileNxTh::thUpdate(void* arg) {
     DevFileNxTh* owner = static_cast<DevFileNxTh*>(param->m_owner);
     mm::threading::ReadWriteLock& channelLock = param->m_lock;
     FileHandleTh*& request = param->m_request;
-    while (!__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_SEQ_CST)) {
+    while (!__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_ACQUIRE)) {
         param->m_thread->waitSignalEvent();
-        if (__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_SEQ_CST)) {
+        if (__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_ACQUIRE)) {
             break;
         }
         void* buffer;
@@ -3051,7 +3051,7 @@ void DevFileNxTh::thUpdate(void* arg) {
             buffer = param->m_param.m_buffer;
             size = param->m_param.m_readSize;
             if (param->m_busy) {
-                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_SEQ_CST);
+                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE);
             } else {
                 canceled = true;
             }
@@ -3086,7 +3086,7 @@ bool DevFileUtilNx::readFile(FileHandleTh*& handle, nn::fs::FileHandle& file, in
         long bytes = 0;
         fileSize = nn::fs::GetFileSize(&bytes, file).IsSuccess() ? bytes : -1;
     }
-    if (fileSize < 0 || __atomic_load_n(&handle->m_canceled, __ATOMIC_SEQ_CST)) {
+    if (fileSize < 0 || __atomic_load_n(&handle->m_canceled, __ATOMIC_ACQUIRE)) {
         return false;
     }
     Xbc1Header header;
@@ -3105,7 +3105,7 @@ bool DevFileUtilNx::readFile(FileHandleTh*& handle, nn::fs::FileHandle& file, in
             stream.zalloc = zlibAlloc;
             stream.zfree = zlibFree;
             bool done = false;
-            while (!__atomic_load_n(&handle->m_canceled, __ATOMIC_SEQ_CST)) {
+            while (!__atomic_load_n(&handle->m_canceled, __ATOMIC_ACQUIRE)) {
                 if (stream.avail_in == 0) {
                     int chunk = remain > 0x80000 ? 0x80000 : remain;
                     nn::fs::ReadFile(file, offset, packed, chunk);
@@ -3144,7 +3144,7 @@ bool DevFileUtilNx::readFile(FileHandleTh*& handle, nn::fs::FileHandle& file, in
     result.m_size = 0;
     result.m_whole = false;
     while (remain > 0) {
-        if (__atomic_load_n(&handle->m_canceled, __ATOMIC_SEQ_CST)) {
+        if (__atomic_load_n(&handle->m_canceled, __ATOMIC_ACQUIRE)) {
             return false;
         }
         int chunk = remain > 0x100000 ? 0x100000 : remain;
@@ -3508,7 +3508,7 @@ void DevFileArchiveNx::tail() {
             continue;
         }
         mm::threading::WriteLockGuard lock(param->m_lock);
-        if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_SEQ_CST)) {
+        if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_ACQUIRE)) {
             FileHandleTh* handle = param->m_request;
             if (handle->m_readSize != 0 && handle->m_readSize == handle->m_size) {
                 param->m_busy = false;
@@ -3567,9 +3567,9 @@ void DevFileArchiveNx::thUpdate(void* arg) {
     DevFileArchiveNx* owner = static_cast<DevFileArchiveNx*>(param->m_owner);
     mm::threading::ReadWriteLock& channelLock = param->m_lock;
     FileHandleTh*& request = param->m_request;
-    while (!__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_SEQ_CST)) {
+    while (!__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_ACQUIRE)) {
         param->m_thread->waitSignalEvent();
-        if (__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_SEQ_CST)) {
+        if (__atomic_load_n(&owner->m_impl->m_quit, __ATOMIC_ACQUIRE)) {
             break;
         }
         void* buffer;
@@ -3584,7 +3584,7 @@ void DevFileArchiveNx::thUpdate(void* arg) {
             size = param->m_param.m_readSize;
             base = param->m_archiveOffset;
             if (param->m_busy) {
-                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_SEQ_CST);
+                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE);
             } else {
                 canceled = true;
             }
@@ -3620,7 +3620,7 @@ unsigned int DevFileTh::Impl::thFileLoader(void* arg) {
     Impl* impl = static_cast<Impl*>(arg);
     __atomic_fetch_add(&impl->m_loaderCount, 1, __ATOMIC_SEQ_CST);
     nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(100));
-    while (!__atomic_load_n(&impl->m_stop, __ATOMIC_SEQ_CST)) {
+    while (!__atomic_load_n(&impl->m_stop, __ATOMIC_ACQUIRE)) {
         if (DevFileTh::isInitialized()) {
             impl->thUpdate();
         }
@@ -3650,7 +3650,7 @@ bool DevFileTh::Impl::initialize() {
     if (s_useArchive) {
         for (int i = 0; i < 8; i++) {
             if (m_archives[i] != nullptr) {
-                result &= m_archives[i]->initialize();
+                result = m_archives[i]->initialize() && result;
             }
         }
     }
@@ -3666,12 +3666,12 @@ bool DevFileTh::Impl::finalize() {
     bool result = true;
     for (int i = 0; i < 8; i++) {
         if (m_archives[i] != nullptr) {
-            result &= m_archives[i]->finalize();
+            result = m_archives[i]->finalize() && result;
         }
     }
     for (int i = 0; i < 8; i++) {
         if (m_accessors[i] != nullptr) {
-            result &= m_accessors[i]->finalize();
+            result = m_accessors[i]->finalize() && result;
         }
     }
     return result;
@@ -3698,11 +3698,11 @@ void DevFileTh::Impl::tail() {
             FileHandleTh* handle = job->m_handle;
             // the failed and done flags are read too, but only a cancel changes the kind
             int kind;
-            if (__atomic_load_n(&handle->m_canceled, __ATOMIC_SEQ_CST)) {
+            if (__atomic_load_n(&handle->m_canceled, __ATOMIC_ACQUIRE)) {
                 kind = 4;
-            } else if (__atomic_load_n(&handle->m_failed, __ATOMIC_SEQ_CST)) {
+            } else if (__atomic_load_n(&handle->m_failed, __ATOMIC_ACQUIRE)) {
                 kind = handle->m_state;
-            } else if (__atomic_load_n(&handle->m_done, __ATOMIC_SEQ_CST)) {
+            } else if (__atomic_load_n(&handle->m_done, __ATOMIC_ACQUIRE)) {
                 kind = handle->m_state;
             } else {
                 kind = handle->m_state;
@@ -3885,7 +3885,7 @@ LangType DevSettingNx::getLang() const {
     return findLangType(code);
 }
 
-mm::mtl::FixedVector<LangType, 15>& DevSettingNx::getLangList(mm::mtl::FixedVector<LangType, 15>& list) const {
+mm::mtl::FixedVector<LangType, 17>& DevSettingNx::getLangList(mm::mtl::FixedVector<LangType, 17>& list) const {
     list.clear();
     nn::settings::GetAvailableLanguageCodeCount();
     nn::settings::LanguageCode codes[15];
@@ -4484,9 +4484,9 @@ bool FileResTh::OnFileEvent(EventFileTh* event) {
 }
 
 void FileResTh::setMem(void* data, int size, const char* path, bool ownsData) {
-    m_ownsData = ownsData;
     m_data = data;
     m_size = size;
+    m_ownsData = ownsData;
     SetName(PathUtil::getFilePtrFromPath(path));
 }
 
@@ -4675,6 +4675,13 @@ void DevPad::loadVibration(unsigned int id, void* data, unsigned long size) {
     DevPad* dev = get();
     if (dev != nullptr) {
         dev->loadLocalVibration(id, data, size);
+    }
+}
+
+void DevPad::fn_7100B88270(int pad) {
+    DevPad* dev = get();
+    if (dev != nullptr) {
+        dev->fn_7100BA0C50(pad);
     }
 }
 

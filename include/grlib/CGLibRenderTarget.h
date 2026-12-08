@@ -14,9 +14,10 @@ namespace grlib {
 // names are not the original's; the size is not known, 0x40 is what its users prove)
 class CGLibColorBuffer {
 public:
-    // the render targets' constructors and destructors inline these (the name of release is not the original's)
-    CGLibColorBuffer() : m_flags(0) {}
-    ~CGLibColorBuffer() { release(); }
+    // Switch 2 builds the constructor and destructor out of line (0x71008E19E0, 0x71008E19F0: CGLibUniBaseUtility's
+    // unit; the render targets call them). The name of release is not the original's
+    CGLibColorBuffer();
+    ~CGLibColorBuffer();
     void release() { m_flags &= ~1; }
     // unsigned short: CGLibDepthCtl's clears zero-extend what they return
     unsigned short getWidth() const;

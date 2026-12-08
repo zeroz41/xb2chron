@@ -13,7 +13,7 @@ public:
     DFONT_FLUSH(bool on) : CMD(0x40, 0, sizeof(DFONT_FLUSH)), m_on(on) {}
     virtual void flush(ml::DebDraw*);  // slot 0
 
-    unsigned char m_on;  // 0x0C read as a byte, tested != 0 (the name is not the original's)
+    bool m_on;  // 0x0C (SW2 passes the byte on as a bool; the name is not the original's)
 };
 }  // namespace ml
 

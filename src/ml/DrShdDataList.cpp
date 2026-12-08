@@ -202,6 +202,29 @@ void DrShdDataObj::setupShader(DrResFetch* fetch) { grlib::CGLibCtlShader::setSh
 
 void DrShdDataObj::setupComputeShader() { grlib::CGLibCtlShader::setComputeShader(*this); }
 
+DrShdFetchObj::DrShdFetchObj(unsigned int attrBits0, unsigned int attrBits1, unsigned int strideSum, int num,
+                             const MdsMatVertexInfo* info)
+    : m_pPrev(nullptr), m_pNext(nullptr), m_attrBits{attrBits0, attrBits1}, m_strideSum(strideSum), m_refCount(1) {
+    m_fetch.setMdlVertexParam(num, info);
+}
+
+DrShdFetchObj::~DrShdFetchObj() {
+    m_fetch.clearWork();
+}
+
+DrShdFetchMan::DrShdFetchMan(DrMan* drMan) : m_pTop(nullptr), m_pEnd(nullptr), m_pDrMan(drMan), m_num(0) {}
+
+DrShdFetchMan::~DrShdFetchMan() {
+    DrShdFetchObj* obj = m_pTop;
+    while (obj != nullptr) {
+        DrShdFetchObj* next = obj->m_pNext;
+        delete obj;
+        obj = next;
+    }
+    m_pTop = nullptr;
+    m_pEnd = nullptr;
+}
+
 DrShdLgtMan::DrShdLgtMan(DrMan* drMan) : m_pDrMan(drMan), m_pRes(nullptr), m_pHybrid(nullptr), m_pClustered(nullptr) {
     m_pShdList = new (m_pDrMan->m_workHandle, nullptr, 0) grlib::CGLibShdListBase<DrShdLgtObj>;
     m_fetch.setLgtVertexParam();
@@ -211,6 +234,15 @@ DrShdLgtMan::DrShdLgtMan(DrMan* drMan) : m_pDrMan(drMan), m_pRes(nullptr), m_pHy
     m_pHybrid = new (drMan->m_workHandle, nullptr, 0) DrShdLgtHybrid(drMan);
     m_pGlobalIBL = new (drMan->m_workHandle, nullptr, 0) DrShdLgtGlobalIBL(drMan);
     m_pClustered = new (drMan->m_workHandle, nullptr, 0) DrShdLgtClustered(drMan, true);
+}
+
+DrShdLgtObj::DrShdLgtObj() {
+    m_uniformIdx[0] = -1;
+    m_uniformIdx[1] = -1;
+}
+
+DrShdLgtObj::~DrShdLgtObj() {
+    lgtRelease();
 }
 
 void DrShdLgtMan::releaseLightShader() {
@@ -433,6 +465,19 @@ void DrShdMan::resetColorBuff(int viewIdx) {
     }
 }
 
+DrShdMdoMan::DrShdMdoMan() : m_pTop(nullptr), m_pEnd(nullptr) {}
+
+DrShdMdoMan::~DrShdMdoMan() {
+    DrShdMdoDecShdObj* obj = m_pTop;
+    while (obj != nullptr) {
+        DrShdMdoDecShdObj* next = obj->m_pNext;
+        delete obj;
+        obj = next;
+    }
+    m_pTop = nullptr;
+    m_pEnd = nullptr;
+}
+
 DrShdMdoDecShdObj* DrShdMdoMan::createShaderObj(const unsigned char* shdData, const unsigned char* tblData,
                                                 const MdsMatTechnique* tech) {
     for (DrShdMdoDecShdObj* obj = m_pTop; obj != nullptr; obj = obj->m_pNext) {
@@ -538,6 +583,14 @@ void DrShdMdoDecShdObj::changeMemShader(const unsigned char* shdData, const unsi
         m_shdList.m_pList[i].changeMemPoolSetMem(shaders + entries[i].m_ofs, programs, &m_shdList.m_memPool);
     }
 }
+
+DrShdMdoDecRes::DrShdMdoDecRes() : m_pFetchObj(nullptr) {}
+
+DrShdMdoDecRes::~DrShdMdoDecRes() {
+    releaseObj();
+}
+
+DrShdMdoDecExtTbl::DrShdMdoDecExtTbl() {}
 
 void DrShdMdoDecRes::releaseObj() {
     release();

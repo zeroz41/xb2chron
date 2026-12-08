@@ -12,6 +12,7 @@
 #include "classes/ml/FileHandleTh.h"
 #include "ml/CriticalSection.h"
 #include <condition_variable>
+#include <mutex>
 
 namespace mm { class VAL64; }
 namespace ml { class CERR_STRUCT; }
@@ -102,10 +103,11 @@ public:
         int m_loaderCount;  // 0x5CC74: the loader threads running (thFileLoader; the name is not the original's)
         // 0x5CC78: appendRequest wakes a loader through it (the name is not the original's)
         std::condition_variable m_jobCond;
-        // 0x5CCA0: the slot of m_handles checkValidFile tries first, wrapping at its capacity (the name is not the
-        // original's)
+        // 0x5CC80: thUpdate waits on m_jobCond holding it (the name is not the original's)
+        std::mutex m_jobMutex;
+        // 0x5CC88: the slot of m_handles checkValidFile tries first, wrapping at its capacity (the name is not the
+        // original's). Impl is 0x5CC90 bytes (~DevFileTh's operator delete)
         unsigned int m_handleCursor;
-        unsigned char pad_5cca4[0xC];
     };
     // what setup copies for Impl's constructor (nnMain fills it). 6 bytes, 2-aligned: setup copies 2 bytes at 0x4,
     // then 4 at 0x0 (a 6-byte copy; a 4-byte first field would make it an 8-byte one). The static's initial value is

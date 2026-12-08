@@ -30,18 +30,12 @@ public:
 };
 
 // DrShdMan's list of model shaders (0x10 bytes). 1.0.0 has its constructor, destructor and update out of line;
-// 3.0.1 inlines them. The field names are not the original's.
+// Switch 1 3.0.1 inlines them; Switch 2 has the constructor and destructor out of line again (0x71008A9230,
+// 0x71008A9240). The field names are not the original's.
 class DrShdMdoMan {
 public:
-    DrShdMdoMan() : m_pTop(nullptr), m_pEnd(nullptr) {}
-    ~DrShdMdoMan() {
-        DrShdMdoDecShdObj* obj = m_pTop;
-        while (obj != nullptr) {
-            DrShdMdoDecShdObj* next = obj->m_pNext;
-            delete obj;
-            obj = next;
-        }
-    }
+    DrShdMdoMan();
+    ~DrShdMdoMan();
     void update() {
         for (DrShdMdoDecShdObj* obj = m_pTop; obj != nullptr; obj = obj->m_pNext) {
             obj->update();

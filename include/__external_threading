@@ -1,7 +1,8 @@
 // The Switch 2 build's libc++ 19 threading hook (_LIBCPP_HAS_THREAD_API_EXTERNAL in __config_site): the interface
 // libc++ 19.1.7's __thread/support.h lists (see third_party/LICENSES/libcxx-19.txt), over the SDK's own thread
-// objects. Only the sizes the game shows are measured: the condition variable is 0x28 bytes (ml::DevFileTh::Impl's
-// constructor). The mutex is opaque, its size unmeasured, until a caller shows it.
+// objects. Only the sizes the game shows are measured, from ml::DevFileTh::Impl (its condition variable at 0x5CC78,
+// its mutex at 0x5CC80, the next field at 0x5CC88): both are 8 bytes, their constructor sets the first byte to 1 and
+// clears the rest, and Impl's destructor destroys neither (trivial destruction: see __config_site).
 
 #ifndef _LIBCPP_EXTERNAL_THREADING
 #define _LIBCPP_EXTERNAL_THREADING
@@ -16,8 +17,8 @@ struct __libcpp_timespec_t {
     long tv_nsec;
 };
 
-struct alignas(8) __libcpp_mutex_t { unsigned char __m_[0x20]; };
-#define _LIBCPP_MUTEX_INITIALIZER {}
+struct alignas(8) __libcpp_mutex_t { unsigned char __m_[0x8]; };
+#define _LIBCPP_MUTEX_INITIALIZER {{1}}
 typedef __libcpp_mutex_t __libcpp_recursive_mutex_t;
 
 int __libcpp_recursive_mutex_init(__libcpp_recursive_mutex_t*);
@@ -30,8 +31,8 @@ bool __libcpp_mutex_trylock(__libcpp_mutex_t*);
 int __libcpp_mutex_unlock(__libcpp_mutex_t*);
 int __libcpp_mutex_destroy(__libcpp_mutex_t*);
 
-struct alignas(8) __libcpp_condvar_t { unsigned char __cv_[0x28]; };
-#define _LIBCPP_CONDVAR_INITIALIZER {}
+struct alignas(8) __libcpp_condvar_t { unsigned char __cv_[0x8]; };
+#define _LIBCPP_CONDVAR_INITIALIZER {{1}}
 
 int __libcpp_condvar_signal(__libcpp_condvar_t*);
 int __libcpp_condvar_broadcast(__libcpp_condvar_t*);

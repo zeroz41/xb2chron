@@ -53,7 +53,7 @@ void LangUtil::setLangType(LangType type) {
 }
 
 LangUtil::LangList& LangUtil::getLangList(LangList& list) {
-    mm::mtl::FixedVector<ml::LangType, 15> langs;
+    mm::mtl::FixedVector<ml::LangType, 17> langs;
     ml::DevSetting::getLangList(langs);
     list.clear();
     if (!langs.empty()) {

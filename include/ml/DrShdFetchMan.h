@@ -9,17 +9,13 @@ struct MdsMatVertexInfo;
 
 // A model vertex fetch DrShdFetchMan shares between materials with the same attributes (1.0.0's
 // DrShdFetchObj(unsigned int, unsigned int, unsigned int, int, MdsMatVertexInfo const*) and ~DrShdFetchObj; both
-// inline in 3.0.1). The field names are not the original's.
+// inline in Switch 1 3.0.1, out of line on Switch 2). The field names are not the original's.
 class DrShdFetchObj {
 public:
+    // Switch 2 has these out of line (0x71008A5450, 0x71008A54B0: DrShdDataList's unit)
     DrShdFetchObj(unsigned int attrBits0, unsigned int attrBits1, unsigned int strideSum, int num,
-                  const MdsMatVertexInfo* info)
-        : m_pPrev(nullptr), m_pNext(nullptr), m_strideSum(strideSum), m_refCount(1) {
-        m_attrBits[0] = attrBits0;
-        m_attrBits[1] = attrBits1;
-        m_fetch.setMdlVertexParam(num, info);
-    }
-    ~DrShdFetchObj() { m_fetch.clearWork(); }
+                  const MdsMatVertexInfo* info);
+    ~DrShdFetchObj();
 
     DrShdFetchObj* m_pPrev;  // 0x0
     DrShdFetchObj* m_pNext;  // 0x8
@@ -29,19 +25,13 @@ public:
     DrResFetch m_fetch;  // 0x20
 };
 
-// DrShdMan's list of model vertex fetches (0x20 bytes; constructor and destructor inline in 3.0.1, out of line in
-// 1.0.0). The field names are not the original's.
+// DrShdMan's list of model vertex fetches (0x20 bytes; constructor and destructor out of line in 1.0.0 and on
+// Switch 2, inline in Switch 1 3.0.1). The field names are not the original's.
 class DrShdFetchMan {
 public:
-    DrShdFetchMan(DrMan* drMan) : m_pTop(nullptr), m_pEnd(nullptr), m_pDrMan(drMan), m_num(0) {}
-    ~DrShdFetchMan() {
-        DrShdFetchObj* obj = m_pTop;
-        while (obj != nullptr) {
-            DrShdFetchObj* next = obj->m_pNext;
-            delete obj;
-            obj = next;
-        }
-    }
+    // Switch 2 has these out of line (0x71008A5190, 0x71008A51A0: DrShdDataList's unit)
+    DrShdFetchMan(DrMan* drMan);
+    ~DrShdFetchMan();
     DrShdFetchObj* createFetchObj(int num, const MdsMatVertexInfo* info);
     // drops a reference to obj; the last one unlinks and deletes it (1.0.0 out of line, inline in 3.0.1)
     void releaseFetchObj(DrShdFetchObj* obj) {

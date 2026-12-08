@@ -70,6 +70,10 @@ public:
     void setTextureHandle(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long handle);
     void setImageHandle(unsigned int location, NVNcommandBuffer* pCmdBuf, unsigned long handle);
 
+    // the reflection header at the start of m_pData (Switch 2's getters read it through m_pData, not m_pInfo;
+    // the name is not the original's)
+    const CGLibShaderInfo* dataInfo() const { return reinterpret_cast<const CGLibShaderInfo*>(m_pData); }
+
     unsigned char* m_pData;  // 0x0
     const CGLibShaderInfo* m_pInfo;  // 0x8
 };

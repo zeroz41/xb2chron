@@ -15,12 +15,13 @@ class DrShdFetchMan;
 struct MdsMatVertexInfo;
 
 // A model material's shader (0x70 bytes: grlib::CGLibShdListBase<DrShdMdoDecRes> steps its list by it) and its
-// vertex fetch. The constructor and destructor are inline in 3.0.1 (out of line in 1.0.0). The name of the field is
+// vertex fetch. The constructor and destructor are inline in Switch 1 3.0.1 (out of line in 1.0.0 and on Switch 2). The name of the field is
 // not the original's.
 class DrShdMdoDecRes : public grlib::CGLibDecShader {
 public:
-    DrShdMdoDecRes() : m_pFetchObj(nullptr) {}
-    ~DrShdMdoDecRes() { releaseObj(); }
+    // Switch 2 has these out of line (0x71008AA400, 0x71008AA430: DrShdDataList's unit)
+    DrShdMdoDecRes();
+    ~DrShdMdoDecRes();
     // releases the shader and hands the vertex fetch back to DrShdFetchMan
     void releaseObj();
     void setVertexParam(DrShdFetchMan* fetchMan, int num, const MdsMatVertexInfo* info);
@@ -32,6 +33,8 @@ public:
 // original's.
 class DrShdMdoDecExtTbl : public grlib::CGLibDecShdExtTbl {
 public:
+    // Switch 2 has it out of line (0x71008AA530: DrShdDataList's unit)
+    DrShdMdoDecExtTbl();
     void setupShderInfo(DrShdMdoDecRes* res, const MdsMatTechnique* tech, const unsigned char* tblData);
     unsigned int getValGlobalParam(int idx);
     void bindShader();

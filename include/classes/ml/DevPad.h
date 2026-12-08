@@ -55,7 +55,7 @@ public:
     virtual int fn_7100BA0C20() { return 0; }
     virtual int fn_7100BA0C30() { return 0; }
     virtual void loadLocalVibration(unsigned int, void*, unsigned long) {}  // slot 33
-    virtual void fn_7100BA0C50() {}
+    virtual void fn_7100BA0C50(int pad) {}  // DevPad::fn_7100B88270 passes its pad
     virtual void fn_7100BA0C60() {}
     virtual int fn_7100BA0C70() { return -1; }
     virtual void viBeginFrame();  // slot 34

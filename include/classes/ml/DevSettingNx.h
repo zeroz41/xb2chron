@@ -21,7 +21,7 @@ public:
     // 2.0.0's symbols name it. It fills DevSettingNx's slot 5. What it does: DevSetting::getLangList clears its
     // list and passes it here; returns the list (its epilogue moves the parameter to x0, and getLangList returns
     // what it answers).
-    virtual mm::mtl::FixedVector<LangType, 15>& getLangList(mm::mtl::FixedVector<LangType, 15>& list) const;  // slot 5
+    virtual mm::mtl::FixedVector<LangType, 17>& getLangList(mm::mtl::FixedVector<LangType, 17>& list) const;  // slot 5
     virtual void setAutoSleepExtended(SleepExtendType type);  // slot 6
     virtual bool isAutoSleepExtended() const;  // slot 7
 

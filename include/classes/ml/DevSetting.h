@@ -22,8 +22,9 @@ public:
     DevSetting() : m_impl(nullptr) {}
     virtual ~DevSetting();  // slot 0
     static LangType getLang();  // the device's language
-    // the languages there are; returns list (the null-object path returns it, the other its impl's answer)
-    static mm::mtl::FixedVector<LangType, 15>& getLangList(mm::mtl::FixedVector<LangType, 15>& list);
+    // the languages there are; returns list (the null-object path returns it, the other its impl's answer). Switch 2
+    // holds 17 (the list's size sits at 0x48; DevSettingNx::getLangList skips the end value 17, Switch 1's 15)
+    static mm::mtl::FixedVector<LangType, 17>& getLangList(mm::mtl::FixedVector<LangType, 17>& list);
     static void setAutoSleepExtended(SleepExtendType type);
 
     // 0x08 the platform object: the destructor deletes it, the statics forward to it (the name is not the original's)

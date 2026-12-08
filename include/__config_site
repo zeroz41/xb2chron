@@ -37,6 +37,11 @@
 #define _LIBCPP_HAS_NO_TIME_ZONE_DATABASE
 /* #undef _LIBCPP_INSTRUMENTED_WITH_ASAN */
 
+// The SDK's mutex and condition variable need no destroying: ml::DevFileTh::Impl's destructor (0x7100B9B580) calls
+// no destructor for its std::condition_variable (0x5CC78) or std::mutex (0x5CC80), and the game has neither one.
+#define _LIBCPP_HAS_TRIVIAL_MUTEX_DESTRUCTION
+#define _LIBCPP_HAS_TRIVIAL_CONDVAR_DESTRUCTION
+
 // PSTL backends
 #define _LIBCPP_PSTL_BACKEND_SERIAL
 /* #undef _LIBCPP_PSTL_BACKEND_STD_THREAD */
