@@ -36,6 +36,9 @@
 #include "classes/gf/GfGameScene.h"
 #include "classes/gf/GfFieldWeather.h"
 #include "classes/gf/GfPlayComEventWeather.h"
+#include "classes/fw/Framework.h"
+#include "classes/ml/Scn.h"
+#include "ml/ScnRenderDrSysParmAcc.h"
 #include "classes/gf/GfPlayComIraCampSave.h"
 #include "gf/GfReqParam.h"
 #include "gf/GfReqCommand.h"
@@ -556,15 +559,18 @@ void GfPlayComEventWeather::start() {
     if (GfFieldWeather::get() == nullptr) {
         return;
     }
-    if (m_weather == 0x15) {
-        return;
+    if (m_weather != 0x15) {
+        GfFieldWeather::setWeatherForEvent(m_weather, nullptr);
     }
-    GfFieldWeather::setWeatherForEvent(m_weather, nullptr);
+    if (m_frmEnd) {
+        ml::ScnRenderDrSysParmAcc acc(fw::Framework::sys()->m_scn->m_renderDrSys, 0);
+        acc.weatherFrmEnd();
+    }
 }
 
-GfPlayComEventWeather* GfPlayComEventWeather::create(WEATYPE weather) {
+GfPlayComEventWeather* GfPlayComEventWeather::create(WEATYPE weather, bool frmEnd) {
 #line 276
-    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComEventWeather(weather);
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComEventWeather(weather, frmEnd);
 }
 
 // hand4: end

@@ -58,7 +58,8 @@ namespace gf {
 // table 0x7100B54838
 class GfGameEnv : public ::mm::mtl::PtrSingleton< ::gf::GfGameEnv> {
 public:
-    GfGameEnv() {}
+    // Switch 2: out of line (fn_7100301E30; build tail-calls it with its parameter): sets what clear sets
+    GfGameEnv(const GfSetupParam& param);
     virtual ~GfGameEnv();  // slot 0
     static void clear();
     static void build(const GfSetupParam& param);
@@ -88,6 +89,9 @@ public:
     bool m_mapjump;              // 0x8: gevMapjump's GEV 1 sets it, GEV 6 clears it
     bool m_mapjumpEnd;           // 0x9: gevMapjump's GEV 2 sets it; update keeps the room count while it is set
     bool m_mapjumpWithSaveData;  // 0xA: MapjumpCallbackInfo's flag at 0xC on GEV 1
+    // 0xB: Switch 2 only: gevMapjump's GEV 1 copies MapjumpCallbackInfo::m_skipAtlasRestore (0xD), GEV 6 and clear
+    // zero it with the three flags before it (the name is not the original's)
+    unsigned char m_mapjumpSkipAtlasRestore;
     int m_mapID;                 // 0xC
     unsigned int m_mapJumpID;    // 0x10
     float m_fadeTimer;           // 0x14: gevMapjump's GEV 5 sets 0 or 3; update counts it down outside a map jump
@@ -98,7 +102,9 @@ public:
     mm::mtl::FixedQueue<WeatherSet, 16> m_weathers;        // 0x248
     unsigned long m_weatherSerial;                         // 0x318: clear sets 1
     int m_room;  // 0x320: frames counted in (> 0) or out of (< 0) a room by update, -99..99; isRoom: above -3
-    unsigned char m_screenShotWait;  // 0x324: frames until update enables screenshots again (GEV 6 sets 180)
+    // 0x324: Switch 1's frames until update enabled screenshots again (GEV 6 set 180); Switch 2 only zeroes it in
+    // the constructor and clear
+    unsigned char m_screenShotWait;
 };
 }  // namespace gf
 

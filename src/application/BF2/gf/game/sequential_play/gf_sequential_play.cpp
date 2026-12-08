@@ -245,8 +245,8 @@ void GfSequentialPlay::addEventFade() {
 
 // 2.0.0's symbols name it, with the same body (3.0.1's symbols spelled 1.0.0's addEvent(int, ...) overload at this
 // place, called from createTheaterEvent there and here)
-void GfSequentialPlay::addEventWeather(WEATYPE weather) {
-    addCommand(GfPlayComEventWeather::create(weather));
+void GfSequentialPlay::addEventWeather(WEATYPE weather, bool frmEnd) {
+    addCommand(GfPlayComEventWeather::create(weather, frmEnd));
 }
 
 void GfSequentialPlay::addEvent(int id, unsigned int first, unsigned int second, const char* bgm,

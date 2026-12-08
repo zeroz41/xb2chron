@@ -11,13 +11,8 @@ namespace gf {
 // unpaused when its last handle is destroyed (the field names are not the original's)
 class GfLayerPause : public ::mm::mtl::PtrSingleton< ::gf::GfLayerPause> {
 public:
-    GfLayerPause()
-        : m_layer4Pauses(0), m_layer1Pauses(0), m_layer7Pauses(0), m_layer10Pauses(0), m_layer0Pauses(0),
-          m_eventPause4(reinterpret_cast<GF_LP_HANDLE*>(-1)), m_eventPause0(reinterpret_cast<GF_LP_HANDLE*>(-1)),
-          m_eventPause1(reinterpret_cast<GF_LP_HANDLE*>(-1)), m_eventPause7(reinterpret_cast<GF_LP_HANDLE*>(-1)),
-          m_eventPause10(reinterpret_cast<GF_LP_HANDLE*>(-1)) {
-        m_valid = true;
-    }
+    // Switch 2: out of line (fn_7100300DF0; build tail-calls it with its parameter)
+    GfLayerPause(const GfSetupParam& param);
     virtual ~GfLayerPause();  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();

@@ -525,7 +525,7 @@ bool GfPlayFactory::createTheaterEvent(const EvtTheaterParam& param) {
     GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
     GfSequentialPlay::pushState(GF_STATE(0x14));
     GfSequentialPlay::addCallbackEventSequence(param.m_eventId, true);
-    GfSequentialPlay::addEventWeather(WEATYPE(param.m_weather));
+    GfSequentialPlay::addEventWeather(WEATYPE(param.m_weather), true);
     GfSequentialPlay::addWaitBattleEnd(0);
     GfSequentialPlay::pushPause(GfDataEvent::getEventType(param.m_eventId) == 2 ? 0x30 : 0x20);
     GfSequentialPlay::addEvent(param.m_eventId, bladeCreate, param.pad_2, param.pad_10, nullptr, 0.0f);

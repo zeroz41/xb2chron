@@ -34,6 +34,15 @@
 
 namespace gf {
 
+// Switch 2 keeps it out of line, ahead of the destructor (the split puts it in unit_7100300DF0)
+GfLayerPause::GfLayerPause(const GfSetupParam& param)
+    : m_layer4Pauses(0), m_layer1Pauses(0), m_layer7Pauses(0), m_layer10Pauses(0), m_layer0Pauses(0),
+      m_eventPause4(reinterpret_cast<GF_LP_HANDLE*>(-1)), m_eventPause0(reinterpret_cast<GF_LP_HANDLE*>(-1)),
+      m_eventPause1(reinterpret_cast<GF_LP_HANDLE*>(-1)), m_eventPause7(reinterpret_cast<GF_LP_HANDLE*>(-1)),
+      m_eventPause10(reinterpret_cast<GF_LP_HANDLE*>(-1)) {
+    m_valid = true;
+}
+
 GfLayerPause::~GfLayerPause() {}
 
 GfGameSpeed::~GfGameSpeed() {}
@@ -42,7 +51,7 @@ GfGameEnv::~GfGameEnv() {}
 
 void GfLayerPause::build(const GfSetupParam& param) {
 #line 116
-    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfLayerPause();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfLayerPause(param);
 }
 
 void GfLayerPause::destroy() {
@@ -296,18 +305,18 @@ void GfGameSpeed::clear() {
 
 void GfGameSpeed::setLayerSpeed(unsigned int layer, float speed) {
     GfGameSpeed* self = get();
-    switch (layer) {  // case 0 last: the original lays its block out to end at the shared return
-    case 1:
-        self->m_speeds[SPEED_LAYER1].set(speed);
-        break;
+    switch (layer) {  // case order as the original's block layout: 4, 1, 10, 7, then 0 ending at the shared return
     case 4:
         self->m_speeds[SPEED_LAYER4].set(speed);
         break;
-    case 7:
-        self->m_speeds[SPEED_LAYER7].set(speed);
+    case 1:
+        self->m_speeds[SPEED_LAYER1].set(speed);
         break;
     case 10:
         self->m_speeds[SPEED_LAYER10].set(speed);
+        break;
+    case 7:
+        self->m_speeds[SPEED_LAYER7].set(speed);
         break;
     case 0:
         self->m_speeds[SPEED_LAYER0].set(speed);
@@ -318,18 +327,18 @@ void GfGameSpeed::setLayerSpeed(unsigned int layer, float speed) {
 float GfGameSpeed::getLayerSpeed(unsigned int layer) {
     float speed = 1.0f;
     GfGameSpeed* self = get();
-    switch (layer) {  // case 0 last: the original lays its block out to end at the shared return
-    case 1:
-        speed = self->m_speeds[SPEED_LAYER1].m_applied;
-        break;
+    switch (layer) {  // the same case order as setLayerSpeed: the table's unused entries hold layer 4's offset
     case 4:
         speed = self->m_speeds[SPEED_LAYER4].m_applied;
         break;
-    case 7:
-        speed = self->m_speeds[SPEED_LAYER7].m_applied;
+    case 1:
+        speed = self->m_speeds[SPEED_LAYER1].m_applied;
         break;
     case 10:
         speed = self->m_speeds[SPEED_LAYER10].m_applied;
+        break;
+    case 7:
+        speed = self->m_speeds[SPEED_LAYER7].m_applied;
         break;
     case 0:
         speed = self->m_speeds[SPEED_LAYER0].m_applied;
@@ -368,6 +377,7 @@ void GfGameEnv::clear() {
     env->m_mapjump = false;
     env->m_mapjumpEnd = false;
     env->m_mapjumpWithSaveData = false;
+    env->m_mapjumpSkipAtlasRestore = 0;
     env->m_mapID = 0;
     env->m_mapJumpID = 0;
     env->m_fadeTimer = 0.0f;
@@ -376,13 +386,27 @@ void GfGameEnv::clear() {
     env->m_weatherSerial = 1;
     env->m_room = 0;
     env->m_screenShotWait = 0;
-    nn::oe::EnableScreenShot();
 }
 
 void GfGameEnv::build(const GfSetupParam& param) {
 #line 732
-    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameEnv();
-    clear();
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameEnv(param);
+}
+
+// the members as clear sets them, in the body: the original zeroes the queues before its memset of 0x8-0x168
+GfGameEnv::GfGameEnv(const GfSetupParam& param) {
+    m_mapjump = false;
+    m_mapjumpEnd = false;
+    m_mapjumpWithSaveData = false;
+    m_mapjumpSkipAtlasRestore = 0;
+    m_mapID = 0;
+    m_mapJumpID = 0;
+    m_fadeTimer = 0.0f;
+    m_colorFilterSerial = 1;
+    m_cloudSeaSerial = 1;
+    m_weatherSerial = 1;
+    m_room = 0;
+    m_screenShotWait = 0;
 }
 
 void GfGameEnv::destroy() {
@@ -518,6 +542,7 @@ void GfGameEnv::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     case GEV(1):
         env->m_mapjump = true;
         env->m_mapjumpWithSaveData = info.m_withSaveData;
+        env->m_mapjumpSkipAtlasRestore = info.m_skipAtlasRestore;
         break;
     case GEV(2):
         env->m_mapjumpEnd = true;
@@ -529,10 +554,7 @@ void GfGameEnv::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
         env->m_mapjump = false;
         env->m_mapjumpEnd = false;
         env->m_mapjumpWithSaveData = false;
-        if (!GfGameManager::isEvent(false)) {
-            nn::oe::DisableScreenShot();
-            env->m_screenShotWait = 180;
-        }
+        env->m_mapjumpSkipAtlasRestore = 0;
         break;
     default:
         break;
@@ -588,9 +610,6 @@ void GfGameEnv::update(const fw::UpdateInfo& info) {
     if (!env->m_colorFilters.empty()) {
         ColorFilter& filter = env->m_colorFilters.back();
         fw::RenderParam::setColorFilter(filter.m_num, filter.m_farNum, filter.m_time, fw::CAMERA_TYPE(0));
-    }
-    if (env->m_screenShotWait != 0 && --env->m_screenShotWait == 0) {
-        nn::oe::EnableScreenShot();
     }
 }
 

@@ -92,7 +92,7 @@ public:
     static void addWaitBattleEnd(unsigned int wait);
     static void addMiniGame();
     static void addEventFade();
-    static void addEventWeather(WEATYPE weather);
+    static void addEventWeather(WEATYPE weather, bool frmEnd);  // Switch 2 adds the bool
     // 2.0.0's symbols name it (3.0.1's symbols spelled 1.0.0's addEvent(char const*, unsigned int, unsigned int, bool)
     // here; same GfPlayFactory callers). What it does: hands them all to GfPlayComEvent::create and adds the command it makes.
     static void addEvent(int id, unsigned int, unsigned int, const char* bgm, const mm::Vec3* pos,

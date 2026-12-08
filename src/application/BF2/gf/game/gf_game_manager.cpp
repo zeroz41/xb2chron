@@ -144,6 +144,7 @@
 #include "classes/gf/GfAutoTalkManager.h"
 #include "classes/gf/GfGameTarget.h"
 #include "classes/gf/GfItemManager.h"
+#include "classes/gf/unit_710054C580.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -174,6 +175,7 @@ void GfGameManager::initialize(const GfSetupParam& param) {
     GfItemManager::build(param);
     GfQuestManager::build(param);
     GfGameMercenaries::build(param);
+    fn_710054C580(param);
     GfGameTalk::build(param);
     GfGameEvent::build(param);
     GfGameTarget::build(param);
@@ -238,6 +240,7 @@ void GfGameManager::finalize() {
     GfGameTarget::destroy();
     GfGameEvent::destroy();
     GfGameTalk::destroy();
+    fn_710054C5D0();
     GfGameMercenaries::destroy();
     GfItemManager::destroy();
     GfQuestManager::destroy();
