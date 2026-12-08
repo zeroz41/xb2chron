@@ -210,7 +210,7 @@ void GfFieldLodColiAnim::dispose() {
 }
 
 void GfFieldLodColiAnim::update(fw::UpdateInfo const& info) {
-    if (m_info.m_model == nullptr || m_info.m_lod == nullptr || GfManager::isDestroyNow() || m_posInfos.size() == 0) {
+    if (m_info.m_model == nullptr || m_info.m_lod == nullptr || GfManager::isDestroyNow()) {
         return;
     }
     for (PosInfo& posInfo : m_posInfos) {

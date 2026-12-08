@@ -174,13 +174,10 @@ void GfFobjGottenEffectManager::update(float deltaTime) {
     }
 }
 
-GfDropitemParams::GfDropitemParams() {
-    m_idTop = 0;
-    setAllocator(gf::getAllocator(ALLOCATOR(0)));
-}
+GfDropitemParams::GfDropitemParams() : mm::mtl::Vector<GfDropitemParam>(gf::getAllocator(ALLOCATOR(0))), m_idTop(0) {}
 
 GfDropitemParams::~GfDropitemParams() {
-    destroy();
+    clear();
 }
 
 void GfDropitemParam::loadFromBdat(int& id) {
@@ -214,7 +211,7 @@ void GfDropitemParam::loadFromBdat(int& id) {
 }
 
 void GfDropitemParams::update() {
-    if (size() != 0) {
+    if (!empty()) {
         return;
     }
     unsigned char* fp = Bdat::isExistFP("RSC_dropitemParam");
@@ -230,7 +227,7 @@ void GfDropitemParams::update() {
     }
 }
 
-GfDropitemEmitter::GfDropitemEmitter(const CreateInfo* info) : m_isEmitted(false), m_timer(0.0f), m_endTime(0.0f) {
+GfDropitemEmitter::GfDropitemEmitter(const CreateInfo* info) : m_isEmitted(false), m_timer(0.0f), m_endTime(0.0f), m_seq(nullptr) {
     if (info != nullptr) {
         create(*info);
     }
@@ -243,8 +240,8 @@ void GfDropitemEmitter::create(const CreateInfo& info) {
 }
 
 void GfDropitemEmitter::dispose() {
-    m_timer = 0.0f;
     m_endTime = 0.0f;
+    m_timer = 0.0f;
     m_isEmitted = false;
     // the original keeps the defaults in a stack copy and copies them with memcpy: the self-copy test (folded
     // later) keeps the copy from being split into direct stores, as in the original

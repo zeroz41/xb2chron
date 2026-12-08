@@ -24,10 +24,14 @@ class IDColiResult {
 public:
     // inlined into IDColiDef's, IDColiPhantom's and IDColiCheckObj's constructors (same stores in all three)
     IDColiResult() {
+        m_tblPos = nullptr;
+        m_tblNormal = nullptr;
+        m_tblVector = nullptr;
+        m_tblPoli = nullptr;
         pad_d8 = nullptr;
-        m_type = 0;
         m_tblMax = 0;
         m_nearLength = 100000.0f;
+        m_type = 0;
         m_tblNum = 0;
         m_ignoreMaterial = 0;
         m_secNearLength = -100000.0f;
@@ -36,10 +40,6 @@ public:
         pad_b2 = 0;
         m_calcVector = false;
         pad_f8 = nullptr;
-        m_tblVector = nullptr;
-        m_tblPoli = nullptr;
-        m_tblPos = nullptr;
-        m_tblNormal = nullptr;
         m_skipObj = nullptr;
         m_callback = nullptr;
     }
