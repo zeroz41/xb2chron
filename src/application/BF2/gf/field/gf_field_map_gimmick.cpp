@@ -451,9 +451,9 @@ bool GfFieldMapGimmick::BdatInfo::isCondMatched() const {
 void GfFieldMapGimmick::create(GF_OBJ_HANDLE* handle) {
     AFieldSeq::create(handle);
     if (gmk::AGmkBase* gmk = gmk::getBindedGmkInst(handle)) {
-        unsigned char* fp = gmk->getBindedBdatFp();
+        CBdatWrapper bdat(gmk->getBindedBdatFp());
         int row = gmk->m_createInfo.m_bdatId;
-        m_bdatInfo.create(fp, row);
+        m_bdatInfo.create(bdat, row);
         GfObj* obj = GfObjUtil::getObj(m_handle);
         if (obj == nullptr || (obj->pad_110 & 4) == 0 || m_bdatInfo.isCondMatched()) {
             {
@@ -461,34 +461,36 @@ void GfFieldMapGimmick::create(GF_OBJ_HANDLE* handle) {
                 accInfo.validate(*gmk);
                 m_gmkAcc.create(accInfo);
             }
-            const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "gmkCamName", row, 7));
-            if (name == nullptr || name[0] == '\0') {
-                return;
-            }
-            gmk::GmkCamera::CreateInfo camInfo;
-            camInfo.m_name = name;
-            if (m_bdatInfo.m_camGimAtr != 0) {
-                camInfo.m_attr = m_bdatInfo.m_camGimAtr;
-            }
-            camInfo.pad_105 = false;
-            if (m_bdatInfo.m_gmkCamPos) {
-                if (m_lodAnim > 0) {
-                    camInfo.validateTransform(m_lodAnim);
-                } else {
-                    camInfo.validateTransform(m_handle);
+            const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(bdat.m_fp, "gmkCamName", row, 7));
+            if (name != nullptr && name[0] != '\0') {
+                gmk::GmkCamera::CreateInfo camInfo;
+                camInfo.m_name = name;
+                if (m_bdatInfo.m_camGimAtr != 0) {
+                    camInfo.m_attr = m_bdatInfo.m_camGimAtr;
                 }
+                camInfo.pad_105 = false;
+                if (m_bdatInfo.m_gmkCamPos) {
+                    if (m_lodAnim > 0) {
+                        camInfo.validateTransform(m_lodAnim);
+                    } else {
+                        camInfo.validateTransform(m_handle);
+                    }
+                }
+                m_camera.create(camInfo);
+                m_seqCamera = &GfFieldMapGimmick::seqCamera_waitToLoaded;
             }
-            m_camera.create(camInfo);
-            m_seqCamera = &GfFieldMapGimmick::seqCamera_waitToLoaded;
-            return;
+        } else {
+            MenuCommonWindowParam param;
+            param.m_bdat = GfDataBdat::getFP(BDAT_fld_helpms);
+            param.m_msgId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "missMSG_ID", row, 2);
+            GfPlayFactory::createCommonMessage(param);
+            dispose();
+            m_isEnd = true;
         }
-        MenuCommonWindowParam param;
-        param.m_bdat = GfDataBdat::getFP(BDAT_fld_helpms);
-        param.m_msgId = (unsigned short)Bdat::getValCheck(fp, "missMSG_ID", row, 2);
-        GfPlayFactory::createCommonMessage(param);
+    } else {
+        dispose();
+        m_isEnd = true;
     }
-    dispose();
-    m_isEnd = true;
 }
 
 void GfFieldMapGimmick::update(float dt) {

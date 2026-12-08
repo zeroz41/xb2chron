@@ -82,8 +82,12 @@ void GfSleep(unsigned int frames) {
     ml::MicroThread::get()->sleep(frames, true);
 }
 
-int GfScreenW() {
-    return GfInfo::m_nScreenW;
+short GfScreenW() {
+    return 1280;
+}
+
+short fn_7100397FB0() {
+    return 720;
 }
 
 bool GfIsMicroThread() {

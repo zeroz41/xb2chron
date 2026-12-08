@@ -277,9 +277,7 @@ void GfQuestUtil::execReward(const GfQuestReward& reward) {
     SCOM_ADD_TRUST::create(reward.m_trustBlade, static_cast<unsigned short>(reward.m_items[5].m_value));
     SCOM_ADD_MERCENARIES_POINT::create(static_cast<unsigned short>(reward.m_items[7].m_value));
     for (int i = 8; i < 12; i++) {
-        unsigned int value = reward.m_items[i].m_value;
-        int count = value >> 16;
-        SCOM_ADD_ITEM::create(value & 0xFFFF, count);
+        SCOM_ADD_ITEM::create(reward.m_items[i].m_low, reward.m_items[i].m_high);
     }
     // the idea (item 6: category in the high half, points in the low half) goes to the trust blade's driver
     if (reward.m_trustBlade != 0) {

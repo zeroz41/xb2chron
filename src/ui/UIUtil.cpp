@@ -21,11 +21,12 @@
 #include "classes/ui/UIObject.h"
 #include "mtl/MemManager.h"
 #include "classes/ml/DevGraph.h"
+#include "classes/gf/GfInfo.h"
 
 namespace ui { namespace UIUtil {
 
 
-fw::PointerMap s_ObjPtrMap;
+fw::PointerMap* s_ObjPtrMap;
 unsigned int s_ObjPtrMax;
 fw::MemHandlebaseAllocator s_ProgAllocator;
 fw::MemHandlebaseAllocator s_ResAllocator;
@@ -47,7 +48,8 @@ void initLayerLib() {
 void termLayerLib() {}
 
 void initObjectMap(unsigned int count) {
-    s_ObjPtrMap.reserve(&s_ProgAllocator, count);
+    s_ObjPtrMap = new (&s_ProgAllocator, 16, MM_NEW_FILE, MM_NEW_LINE) fw::PointerMap(&s_ProgAllocator);
+    s_ObjPtrMap->fn_710018F250(count);
     s_ObjPtrMax = count;
 }
 
@@ -56,12 +58,13 @@ mm::mtl::IAllocator* getProgAllocator() {
 }
 
 void termObjectMap() {
-    s_ObjPtrMap.destroy();
+    s_ObjPtrMap->destroy();
+    delete s_ObjPtrMap;
     s_ObjPtrMax = 0;
 }
 
 unsigned int registObject(UIObject* object) {
-    return s_ObjPtrMap.regist(object);
+    return s_ObjPtrMap->regist(object);
 }
 
 void releaseObject(unsigned int handle) {
@@ -76,12 +79,12 @@ void releaseObject(unsigned int handle) {
         if (UIEventManager::sys() != nullptr) {
             UIEventManager::sys()->removeObjectListener(handle);
         }
-        s_ObjPtrMap.remove(handle);
+        s_ObjPtrMap->remove(handle);
     }
 }
 
 UIObject* getObject(unsigned int handle) {
-    return static_cast<UIObject*>(s_ObjPtrMap.getPtr(handle));
+    return static_cast<UIObject*>(s_ObjPtrMap->getPtr(handle));
 }
 
 UILayoutObject* getLayoutObject(unsigned int handle) {
@@ -122,10 +125,13 @@ void setDispChild(unsigned int handle, bool disp, const char* child) {
         return;
     }
     object->m_displayInfo.setDisp(disp);
+    if (!disp) {
+        layout->fn_7100788BA0();
+    }
 }
 
 bool isValid(unsigned int handle) {
-    return s_ObjPtrMap.isValid(handle);
+    return s_ObjPtrMap->isValid(handle);
 }
 
 bool isTerm(unsigned int handle) {
@@ -316,9 +322,9 @@ void makeMenuEnvFileName(mm::mtl::FixStr<128>& path, const char* name) {
 
 void setupAllocator(mtl::ALLOC_HANDLE handle) {
     mtl::ALLOC_HANDLE prog =
-        mtl::MemManager::create(handle, 0x500000, "MenuProgram", false, mtl::AllocatorType(1), 0x10, "no name", 0);
+        mtl::MemManager::create(handle, 0x500000, "", false, mtl::AllocatorType(3), 0x10, "no name", 0);
     mtl::ALLOC_HANDLE res =
-        mtl::MemManager::create(handle, 0x5500000, "MenuResource", false, mtl::AllocatorType(2), 0x1000, "no name", 0);
+        mtl::MemManager::create(handle, 0x1F400000, "", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
     ml::DevGraph::setMemPoolMemHandle(res);
     s_ProgAllocator.m_name = "MenuProgram";
     s_ProgAllocator.setMemHandle(prog);
@@ -362,9 +368,9 @@ bool adjustScreen(mm::Rect<short>& rect) {
     r = rect;
     mm::Rect<short> screen;
     screen.x = s_SafeMarginW;
-    screen.w = (int)manager.getScreenWidth() - s_SafeMarginW * 2;
+    screen.w = gf::GfScreenW() - s_SafeMarginW * 2;
     screen.y = s_SafeMarginH;
-    screen.h = (int)manager.getScreenHeight() - s_SafeMarginH * 2;
+    screen.h = gf::fn_7100397FB0() - s_SafeMarginH * 2;
     if (screen.x <= rect.x && right(screen) > right(rect) && screen.y <= rect.y && bottom(screen) > bottom(rect)) {
         return false;
     }
@@ -410,13 +416,11 @@ unsigned long timeSecToUITime(float sec) {
 }
 
 unsigned int getScreenWidth() {
-    layer::LayerAccManager manager;
-    return manager.getScreenWidth();
+    return gf::GfScreenW();
 }
 
 unsigned int getScreenHeight() {
-    layer::LayerAccManager manager;
-    return manager.getScreenHeight();
+    return gf::fn_7100397FB0();
 }
 
 namespace {

@@ -42,6 +42,8 @@ public:
     void setParent(unsigned int handle);
     UIObject* getParentPtr() const;  // the object its parent handle names (none for 0)
     void resetDirty();  // clears its transform's and display information's changed flags
+    // Switch 2: m_layerAcc.fn_710090E190() (UIUtil::setDispChild calls it on the layout when it hides a child)
+    void fn_7100788BA0();
     // its layer object's position, scale and rotation from its transform (the parameter is not read)
     void applyTransform(const UIObjectParam::AdditionalParam& param);
     unsigned int duplicate(unsigned int parent);  // a copy under the parent's handle (its handle; 0 when it fails)

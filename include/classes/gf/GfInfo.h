@@ -57,7 +57,10 @@ public:
     static int m_nScreenH;
 };
 
-int GfScreenW();  // GfInfo::m_nScreenW
+// Switch 2: the constant 1280, a short (its callers sign-extend it; Switch 1 returned GfInfo::m_nScreenW)
+short GfScreenW();
+// Switch 2: the constant 720 (right after GfScreenW, the same form; probably GfScreenH, not the original's name)
+short fn_7100397FB0();
 void GfSleep(unsigned int frames);
 // whether a micro-thread group is running (MicroThread::update sets the one it runs)
 bool GfIsMicroThread();

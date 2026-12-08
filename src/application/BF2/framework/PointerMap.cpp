@@ -51,6 +51,15 @@ void PointerMap::setRange(unsigned int first, unsigned int last, unsigned int ma
     m_mask = mask;
 }
 
+PointerMap::PointerMap(mm::mtl::IAllocator* allocator)
+    : m_params(allocator), m_count(0), m_registCount(0), m_lastHandle(0), m_first(1), m_last(0xFFFFFFFF),
+      m_mask(0xFFFFFFFF) {}
+
+void PointerMap::fn_710018F250(unsigned long count) {
+    m_params.reserve(count);
+    m_count = count;
+}
+
 void PointerMap::reserve(mm::mtl::IAllocator* allocator, unsigned long count) {
     m_params.setAllocator(allocator);
     m_params.reserve(count);

@@ -39,7 +39,7 @@
 namespace gf {
 
 // Placeholder name: 1.0.0 leaves it unnamed too (fn_7100374C7C, a file-local function).
-static void fn_710030E510(QuestID id);
+static void fn_7100376B60(QuestID id);
 // Placeholder name: 1.0.0 leaves it unnamed too (fn_7100374118, a file-local function).
 static void fn_710030D8B0(QuestID id, unsigned int type, unsigned int target);
 // Placeholder name: 1.0.0 leaves it unnamed too (fn_710037528C, a file-local function).
@@ -318,7 +318,7 @@ void GfQuestTask::setupOrderTask(QuestID id) {
             GfQuestManager::checkQuestComplete(id, state);
         }
     } else {
-        fn_710030E510(id);
+        fn_7100376B60(id);
         refreshTaskParam(id);
     }
 }
@@ -328,7 +328,7 @@ void GfQuestTask::setupOrderTaskForInitialize(QuestID id) {
         GfDataBlade::setupAchievQuest(*GfDataQuest::getAchievQuest(id));
         refreshTaskParam(id);
     } else {
-        fn_710030E510(id);
+        fn_7100376B60(id);
     }
 }
 

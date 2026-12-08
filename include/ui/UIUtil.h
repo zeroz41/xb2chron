@@ -32,7 +32,7 @@ enum CURVE_TYPE {
 namespace ui { class UIImageObject; }
 
 namespace ui { namespace UIUtil {
-extern fw::PointerMap s_ObjPtrMap;                 // the UI objects by handle (registObject)
+extern fw::PointerMap* s_ObjPtrMap;                // the UI objects by handle (registObject; initObjectMap makes it)
 extern unsigned int s_ObjPtrMax;                   // initObjectMap's count
 extern fw::MemHandlebaseAllocator s_ProgAllocator; // getProgAllocator's ("MenuProgram")
 extern fw::MemHandlebaseAllocator s_ResAllocator;  // getResourceAllocator's ("MenuResource")

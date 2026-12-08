@@ -46,6 +46,8 @@ public:
     void setTexFilterType(LayerTexFilterType type);
     void setPriority(unsigned short priority);
     void setDisp(bool disp);  // the resource it was made from (a polygon object's texture)
+    // Switch 2: clears a byte (+0x46) of the object its layer object holds at +0x110 (UIObject::fn_7100788BA0's)
+    void fn_710090E190();
 
     LayerBase* m_layer;  // the constructor's
 };

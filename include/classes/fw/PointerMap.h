@@ -35,9 +35,14 @@ class PointerMap {
 public:
     // inline: 3.0.1 has no out-of-line copy (UITimerManager's constructor holds its stores); the ids run from 1
     PointerMap() : m_count(0), m_registCount(0), m_lastHandle(0), m_first(1), m_last(0xFFFFFFFF), m_mask(0xFFFFFFFF) {}
+    // out of line on Switch 2 (UIUtil::initObjectMap's, after its operator new): the map on that allocator
+    explicit PointerMap(mm::mtl::IAllocator* allocator);
     virtual ~PointerMap();  // slot 0
     void reserve(mm::mtl::IAllocator* allocator, unsigned long count);
     void destroy();
+    // reserve without the allocator: resizes the entries to count and keeps it (UIUtil::initObjectMap's, after
+    // the constructor that takes the allocator; probably Switch 2's reserve(count))
+    void fn_710018F250(unsigned long count);
     // the handle after id, wrapping to the range's first (1.0.0's; 3.0.1 inlines it into regist)
     unsigned int nextID(unsigned int id);
     unsigned int regist(const void* ptr);  // its handle, 0 when the map is full

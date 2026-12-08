@@ -146,6 +146,10 @@ void UIObject::resetDirty() {
     m_displayInfo.m_changed = false;
 }
 
+void UIObject::fn_7100788BA0() {
+    m_layerAcc.fn_710090E190();
+}
+
 void UIObject::attachPlugin(UIObjectPlugin* plugin) {
     plugin->m_next = m_plugins;
     m_plugins = plugin;
