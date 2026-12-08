@@ -88,27 +88,37 @@ public:
         return *this;
     }
     // to length 1 by the reciprocal square root estimate and two Newton steps, zero where the estimate is at
-    // most 1e-6 (frsqrte, frsqrts, facge, bic: btl::Misc::Normalize's scaled-up case); the name is not the original's
-    void normalizeEst() {
+    // most 1e-6 (frsqrte, frsqrts, facge, bic: btl::Misc::Normalize's scaled-up case); the name is not the original's.
+    // Forced inline, as Quat::inverse and operator* are: where the vector comes from another block the fmul after
+    // frsqrte keeps the order the body arrives with, and only a body inlined before it is optimized keeps the
+    // source's (d, e) (gf::GimmickCamera::getPitch, gf::GfFieldLookIk::isCondMatched, ml::DrCalcClipWorkCone::
+    // clipTest); a plain inline one arrives as (e, d), as a function wrapping it does (btl::Misc::CalcDirection)
+    __attribute__((always_inline)) void normalizeEst() {
         float32x4_t a = vec();
         float32x2_t d = dot2(a, a);
         float32x2_t e = vrsqrte_f32(d);
-        float32x2_t r = vmul_f32(e, vrsqrts_f32(e, vmul_f32(e, d)));
+        float32x2_t r = vmul_f32(e, vrsqrts_f32(e, vmul_f32(d, e)));
         r = vmul_f32(r, vrsqrts_f32(r, vmul_f32(d, r)));
         float32x4_t n = vmulq_lane_f32(a, r, 0);
         uint32x4_t small = vcageq_f32(vdupq_n_f32(1e-6f), vdupq_lane_f32(e, 0));
         *reinterpret_cast<float32x4_t*>(this) = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(n), small));
     }
     // on all four lanes on Switch 2: (y, z, x) and (z, x, y) by ext and a lane insert, then fmul v.4s and a fused
-    // fmls v.4s, kept whole even where one lane is read (gf::GimmickCamera::getPitch's inlined getYaw)
+    // fmls v.4s, kept whole even where one lane is read (gf::GimmickCamera::getPitch's inlined getYaw). The four
+    // ext come first, then the four lane inserts (ml::DrCalcClipWorkCone::clipTest's two products)
     Vec3 cross(const Vec3& v) const {
         float32x4_t a = vec();
         float32x4_t b = v.vec();
-        return Vec3(vfmsq_f32(vmulq_f32(yzx(a), zxy(b)), zxy(a), yzx(b)));
+        float32x4_t ay = vextq_f32(a, a, 1);
+        float32x4_t bz = vextq_f32(b, b, 3);
+        float32x4_t az = vextq_f32(a, a, 3);
+        float32x4_t by = vextq_f32(b, b, 1);
+        ay = vsetq_lane_f32(vgetq_lane_f32(a, 0), ay, 2);
+        bz = vsetq_lane_f32(vgetq_lane_f32(b, 2), bz, 0);
+        az = vsetq_lane_f32(vgetq_lane_f32(a, 2), az, 0);
+        by = vsetq_lane_f32(vgetq_lane_f32(b, 0), by, 2);
+        return Vec3(vfmsq_f32(vmulq_f32(ay, bz), az, by));
     }
-    // the lanes rotated to (y, z, x) and (z, x, y) (the names are not the original's)
-    static float32x4_t yzx(float32x4_t a) { return vsetq_lane_f32(vgetq_lane_f32(a, 0), vextq_f32(a, a, 1), 2); }
-    static float32x4_t zxy(float32x4_t a) { return vsetq_lane_f32(vgetq_lane_f32(a, 2), vextq_f32(a, a, 3), 0); }
     float length() const { return ::sqrtf(dot(*this)); }
     // a component infinite or NaN, or the 0xCCCCCCCC of uninitialized memory (ptlib's "!outPos.isError()")
     bool isError() const { return !(isValid(x) && isValid(y) && isValid(z)); }
@@ -126,8 +136,9 @@ public:
     }
     bool isZero() const { return ::fabsf(x) <= 1e-6f && ::fabsf(y) <= 1e-6f && ::fabsf(z) <= 1e-6f; }
     // to length 1 unless already zero; Switch 2 by the estimate (fabs/fcmp tests, then frsqrte and two
-    // frsqrts: gf::GfMoveBrakeControler::update); Switch 1 divided by the length
-    void normalize() {
+    // frsqrts: gf::GfMoveBrakeControler::update); Switch 1 divided by the length. Forced inline as normalizeEst
+    // (gf::GfComBehaviorGmk::update's tested normalize keeps (d, e))
+    __attribute__((always_inline)) void normalize() {
         if (!isZero()) {
             normalizeEst();
         }
