@@ -1125,8 +1125,13 @@ public:
     // Utility::AI_GetAutoAttackState answers m_autoAttackStep only while it is set (the name is not the original's)
     unsigned int m_isAutoAttack : 1;
     unsigned int pad_10B9_1 : 2;
-    unsigned int pad_10B9_3 : 1;  // NotifySufferDamage sets it for a damage with MsgObjectDamage's pad_2e set (meaning unknown)
-    unsigned int pad_10B9_4 : 1;
+    // NotifyDamage sets it (with m_isDamagedThisUpdate, one `orr #0x1800`) for a nonzero damage, NotifySufferDamage
+    // for a damage with MsgObjectDamage's pad_2c[2] set; CharacterManager::IsExistBattleEnemy reports whether a
+    // counted enemy has it (the name is not the original's)
+    unsigned int m_isDamaged : 1;
+    // NotifyDamage sets it for a nonzero damage, ManagerUpdate clears it; CharacterManager::IsExistBattleEnemy
+    // counts an enemy that has it even when dead (the name is not the original's)
+    unsigned int m_isDamagedThisUpdate : 1;
     unsigned int pad_10B9_5 : 1;  // BattleEndInitialize clears it (run bit 13; meaning unknown)
     unsigned int pad_10B9_6 : 1;  // NotifyDead sets it (run bit 14; meaning unknown)
     unsigned int pad_10B9_7 : 2;

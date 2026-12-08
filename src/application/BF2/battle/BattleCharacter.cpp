@@ -1991,7 +1991,7 @@ void BattleCharacter::HealFriendHpRate(float rate, int type, BattleCharacter* at
 
 void BattleCharacter::NotifySufferDamage(const gf::MsgObjectNotifyDamage& msg) {
     if (msg.m_damage->pad_2c[2]) {
-        pad_10B9_3 = true;
+        m_isDamaged = true;
     } else if (m_isBattle) {
         pad_F08_1 = true;
     }

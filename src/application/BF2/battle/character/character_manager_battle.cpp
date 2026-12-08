@@ -63,10 +63,9 @@ int CharacterManager::Register(gf::GF_OBJ_HANDLE* handle, bool isEnemy) {
         if (slot.m_isUsed) continue;
         slot.m_isUsed = true;
         bool inserted = false;
-        for (mm::mtl::FixedVector<unsigned char, CHARACTER_NUM>::iterator it = m_sortedSlots.begin();
-             it != m_sortedSlots.end(); ++it) {
-            if (handle < GetCharacterConst(*it)->m_handle) {
-                m_sortedSlots.insert(it, i);
+        for (unsigned char& index : m_sortedSlots) {
+            if (handle < GetCharacterConst(index)->m_handle) {
+                m_sortedSlots.insert(&index, i);
                 inserted = true;
                 break;
             }
@@ -424,6 +423,27 @@ bool CharacterManager::IsExistBattlePlayer() const {
         }
     }
     return false;
+}
+
+bool CharacterManager::IsExistBattleEnemy(bool* result, gf::GF_OBJ_HANDLE* handle, bool flag) const {
+    bool found = false;
+    bool any = false;
+    for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if (chr->m_handle == handle) continue;
+        const CharacterParameter* param = chr->GetCharacterParameterConst(false);
+        if (param == nullptr || !param->m_hasHateTarget) continue;
+        if (flag && param->IsBlade(false)) continue;
+        if ((result == nullptr || !chr->m_isDamagedThisUpdate) && chr->IsDead(0)) continue;
+        found = true;
+        if (result == nullptr) break;
+        if (chr->m_isDamaged) any = true;
+    }
+    if (result != nullptr) {
+        *result = any;
+    }
+    return found;
 }
 
 bool CharacterManager::IsExistEnArrange(unsigned int bdatID) const {
