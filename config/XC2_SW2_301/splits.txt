@@ -1475,43 +1475,77 @@ application/BF2/gf/data/gf_bdat_chrenarrange.cpp:
 	.data        start:0x00E23360 end:0x00E233D0
 	.bss         start:0x00F2A460 end:0x00F2A768
 
-application/BF2/gf/data/gf_bdat_chrenparam.cpp:
-	.text        start:0x002004B0 end:0x0020BB74
+application/BF2/gf/data/unit_71002004B0.cpp:
+	.text        start:0x002004B0 end:0x00201194
+	.rodata      start:0x00C18C99 end:0x00C18CA5
+	.rodata      start:0x00C27FEE end:0x00C28001
+	.data        start:0x00E233D0 end:0x00E23440
+	.bss         start:0x00F2A770 end:0x00F2A7B8
+
+application/BF2/gf/data/unit_71002011A0.cpp:
+	.text        start:0x002011A0 end:0x00205844
 	.rodata      start:0x00C002A5 end:0x00C002DE
-	.rodata      start:0x00C019D7 end:0x00C01A38
-	.rodata      start:0x00C02FD2 end:0x00C03010
-	.rodata      start:0x00C04712 end:0x00C04741
-	.rodata      start:0x00C05DEE end:0x00C05E14
-	.rodata      start:0x00C07677 end:0x00C0767E
-	.rodata      start:0x00C08BD3 end:0x00C08BE9
-	.rodata      start:0x00C0A2B8 end:0x00C0A2C2
+	.rodata      start:0x00C019D7 end:0x00C01A0F
+	.rodata      start:0x00C02FD2 end:0x00C02FFE
+	.rodata      start:0x00C04712 end:0x00C04730
+	.rodata      start:0x00C08BD3 end:0x00C08BE0
 	.rodata      start:0x00C0B9B2 end:0x00C0B9DC
 	.rodata      start:0x00C0CCD4 end:0x00C0CCE0
-	.rodata      start:0x00C0E52F end:0x00C0E54B
-	.rodata      start:0x00C0FD7E end:0x00C0FDB9
-	.rodata      start:0x00C1157D end:0x00C115A7
-	.rodata      start:0x00C12C05 end:0x00C12C31
-	.rodata      start:0x00C143D5 end:0x00C143EB
-	.rodata      start:0x00C15C72 end:0x00C15CA2
+	.rodata      start:0x00C0FD7E end:0x00C0FD98
+	.rodata      start:0x00C12C05 end:0x00C12C1D
+	.rodata      start:0x00C143D5 end:0x00C143E2
+	.rodata      start:0x00C15C72 end:0x00C15C90
 	.rodata      start:0x00C1745C end:0x00C17485
-	.rodata      start:0x00C18C99 end:0x00C18CBB
-	.rodata      start:0x00C1A26B end:0x00C1A274
-	.rodata      start:0x00C1B82D end:0x00C1B892
-	.rodata      start:0x00C1CECA end:0x00C1CEF6
+	.rodata      start:0x00C18CA5 end:0x00C18CB2
+	.rodata      start:0x00C1B82D end:0x00C1B855
+	.rodata      start:0x00C1CECA end:0x00C1CEE2
 	.rodata      start:0x00C1E68A end:0x00C1E696
-	.rodata      start:0x00C210EA end:0x00C21105
-	.rodata      start:0x00C22884 end:0x00C228BC
-	.rodata      start:0x00C23F4D end:0x00C23F81
-	.rodata      start:0x00C25459 end:0x00C25490
-	.rodata      start:0x00C269C7 end:0x00C269DB
-	.rodata      start:0x00C27FEE end:0x00C28019
+	.rodata      start:0x00C210EA end:0x00C210F4
+	.rodata      start:0x00C22884 end:0x00C2289F
+	.rodata      start:0x00C23F4D end:0x00C23F68
+	.rodata      start:0x00C25459 end:0x00C25467
+	.rodata      start:0x00C28001 end:0x00C2800F
 	.rodata      start:0x00C2B049 end:0x00C2B064
-	.rodata      start:0x00C2C7D8 end:0x00C2C7FB
-	.data        start:0x00E233D0 end:0x00E23600
-	.bss         start:0x00F2A770 end:0x00F2AC48
+	.rodata      start:0x00C2C7D8 end:0x00C2C7E5
+	.data        start:0x00E23440 end:0x00E234B0
+	.bss         start:0x00F2A7B8 end:0x00F2A980
+
+application/BF2/gf/data/gf_bdat_chrenparam.cpp:
+	.text        start:0x00205850 end:0x0020BB74
+	.rodata      start:0x00C01A0F end:0x00C01A38
+	.rodata      start:0x00C02FFE end:0x00C03010
+	.rodata      start:0x00C04730 end:0x00C04741
+	.rodata      start:0x00C05DEE end:0x00C05E14
+	.rodata      start:0x00C07677 end:0x00C0767E
+	.rodata      start:0x00C08BE0 end:0x00C08BE9
+	.rodata      start:0x00C0A2B8 end:0x00C0A2C2
+	.rodata      start:0x00C0E52F end:0x00C0E54B
+	.rodata      start:0x00C0FD98 end:0x00C0FDB9
+	.rodata      start:0x00C1157D end:0x00C115A7
+	.rodata      start:0x00C12C1D end:0x00C12C31
+	.rodata      start:0x00C143E2 end:0x00C143EB
+	.rodata      start:0x00C15C90 end:0x00C15CA2
+	.rodata      start:0x00C18CB2 end:0x00C18CBB
+	.rodata      start:0x00C1A26B end:0x00C1A274
+	.rodata      start:0x00C1B855 end:0x00C1B892
+	.rodata      start:0x00C1CEE2 end:0x00C1CEF6
+	.rodata      start:0x00C210F4 end:0x00C21105
+	.rodata      start:0x00C2289F end:0x00C228BC
+	.rodata      start:0x00C23F68 end:0x00C23F81
+	.rodata      start:0x00C25467 end:0x00C25490
+	.rodata      start:0x00C269C7 end:0x00C269DB
+	.rodata      start:0x00C2800F end:0x00C28019
+	.rodata      start:0x00C2C7E5 end:0x00C2C7FB
+	.data        start:0x00E234B0 end:0x00E23600
+	.bss         start:0x00F2A980 end:0x00F2AC48
+
+application/BF2/gf/data/unit_710020BB80.cpp:
+	.text        start:0x0020BB80 end:0x0020C214
+	.data        start:0x00E23600 end:0x00E23670
+	.bss         start:0x00F2AC48 end:0x00F2AC68
 
 application/BF2/gf/data/gf_bdat_cond.cpp:
-	.text        start:0x0020BB80 end:0x002118F4
+	.text        start:0x0020C220 end:0x002118F4
 	.rodata      start:0x00C002DE end:0x00C002E9
 	.rodata      start:0x00C03010 end:0x00C0301E
 	.rodata      start:0x00C04741 end:0x00C04763
@@ -1538,8 +1572,8 @@ application/BF2/gf/data/gf_bdat_cond.cpp:
 	.rodata      start:0x00C28019 end:0x00C2802C
 	.rodata      start:0x00C29831 end:0x00C2986B
 	.rodata      start:0x00C2B064 end:0x00C2B088
-	.data        start:0x00E23600 end:0x00E237F8
-	.bss         start:0x00F2AC48 end:0x00F2AE70
+	.data        start:0x00E23670 end:0x00E237F8
+	.bss         start:0x00F2AC68 end:0x00F2AE70
 
 application/BF2/gf/data/gf_bdat_item.cpp:
 	.text        start:0x00211900 end:0x00226F44
