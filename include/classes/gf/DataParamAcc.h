@@ -73,6 +73,11 @@ public:
     unsigned int getQuestRace() const;
     unsigned int getGender() const;
     unsigned int getAttribute(int value, bool flag) const;
+    // Switch 2 only (0x71002A4FA0, placed in GfDataBlade's unit): the attribute of the blade at index, through
+    // TUnk_E43D70::fn_710062E580's remap (DataObjBlade(blade).getAttribute(false, index)) when the blade maps, else
+    // getAttribute(index, false); GfGameUtil::getObjAttribute and setBladeSelect call it where Switch 1 called
+    // getAttribute(-1, false)
+    unsigned int fn_71002A4FA0(int index) const;
     bool isDispInitExtraParts(unsigned int index) const;
     bool isHideInitExtraParts(unsigned int index) const;  // placeholder: see the comment above the block
     bool isScenarioMask() const;

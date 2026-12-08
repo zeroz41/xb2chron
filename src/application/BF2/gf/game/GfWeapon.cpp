@@ -329,6 +329,8 @@ bool GfGameUtil::isUiInfoIconDistMatch(GF_OBJ_HANDLE* handle) {
         case 0x2A:
         case 0x3A:
         case 0x3C:
+        case 0x40:  // Switch 2 adds gimmick types 0x40 and 0x41
+        case 0x41:
             dist = getUiNameDist(handle);
             if (!(dist > 0.0f)) {
                 return false;
@@ -373,7 +375,7 @@ bool GfGameUtil::isUiNameDistMatch(GF_OBJ_HANDLE* handle) {
 
 unsigned int GfGameUtil::getFsLevelSum(unsigned int fieldSkill) {
     mm::mtl::FixedVector<unsigned short, 422> blades;
-    GfDataBlade::getListForFieldSkill(blades);
+    GfDataBlade::getListForFieldSkill(blades, nullptr);
     unsigned int total = 0;
     for (unsigned short id : blades) {
         if (fieldSkill == 0x21 && id == 0x41A) {
@@ -468,7 +470,8 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
 
 void GfGameUtil::addMoney(int money) {
     int value = GfDataUtil::getMoney() + money;
-    value = value < 0 ? 0 : (value > 999999999 ? 999999999 : value);
+    // Switch 2 compares the upper bound unsigned (csel lo)
+    value = value < 0 ? 0 : (value > 999999999u ? 999999999 : value);
     GfDataUtil::setMoney(value);
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         scene->addMoneyLog();
@@ -483,13 +486,13 @@ void GfGameUtil::addMoney(int money) {
 
 void GfGameUtil::addCoin(int coin) {
     int value = GfDataUtil::getCoin() + coin;
-    value = value < 0 ? 0 : (value > 9999 ? 9999 : value);
+    value = value < 0 ? 0 : (value > 9999u ? 9999 : value);  // unsigned upper bound (csel lo)
     GfDataUtil::setCoin(value);
 }
 
 void GfGameUtil::addEther(int ether) {
     int value = GfDataHana::getEther() + ether;
-    value = value < 0 ? 0 : (value > 999999999 ? 999999999 : value);
+    value = value < 0 ? 0 : (value > 999999999u ? 999999999 : value);  // unsigned upper bound (csel lo)
     GfDataHana::setEther(value);
 }
 
@@ -751,14 +754,12 @@ unsigned int GfGameUtil::getMaxHp(GF_OBJ_HANDLE* handle, unsigned int type, unsi
 
 bool GfGameUtil::getNowHpForUi(GF_OBJ_HANDLE* handle, unsigned int* hp) {
     fn_71002DF8B0(handle);
-    if (GfObjProperty* property = GfObjUtil::getProperty(handle)) {
-        if (property->m_character == nullptr) {
-            return false;
-        }
-        *hp = property->m_character->m_uiHp;
-        return true;
+    GfObjProperty* property = GfObjUtil::getProperty(handle);
+    if (property == nullptr || property->m_character == nullptr) {
+        return false;
     }
-    return false;
+    *hp = property->m_character->m_uiHp;
+    return true;
 }
 
 void GfGameUtil::setGameObjWait(GF_OBJ_HANDLE* handle, bool wait) {
@@ -809,14 +810,12 @@ void GfGameUtil::levelupForEnemy(GF_OBJ_HANDLE* handle, unsigned int add) {
 
 bool GfGameUtil::getMaxHpForUi(GF_OBJ_HANDLE* handle, unsigned int* hp) {
     fn_71002DF8B0(handle);
-    if (GfObjProperty* property = GfObjUtil::getProperty(handle)) {
-        if (property->m_character == nullptr) {
-            return false;
-        }
-        *hp = property->m_character->m_uiMaxHp;
-        return true;
+    GfObjProperty* property = GfObjUtil::getProperty(handle);
+    if (property == nullptr || property->m_character == nullptr) {
+        return false;
     }
-    return false;
+    *hp = property->m_character->m_uiMaxHp;
+    return true;
 }
 
 void GfGameUtil::requestFieldDamage(GF_OBJ_HANDLE* handle) {
@@ -827,7 +826,7 @@ void GfGameUtil::requestFieldDamage(GF_OBJ_HANDLE* handle) {
 
 int GfGameUtil::getObjAttribute(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
-    return acc.getAttribute(-1, false);
+    return acc.fn_71002A4FA0(-1);
 }
 
 void GfGameUtil::startWire(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, float time) {
@@ -993,7 +992,9 @@ void GfGameUtil::dispSinMask(GF_OBJ_HANDLE* handle, bool disp) {
 
 void GfGameUtil::setKosmosArts3EnableBothWeapon(GF_OBJ_HANDLE* handle, bool enable) {
     GfObjAcc acc(handle);
-    if (acc.getType() != 4 || acc.getBladeId() != 0x40f) {
+    // Switch 2 also skips a GF_CREATE_TYPE_SW2_3 object
+    if (acc.getType() != 4 || acc.getBladeId() != 0x40f ||
+        GfObjUtil::getObjSetup(handle)->m_createType == GF_CREATE_TYPE_SW2_3) {
         return;
     }
     GfWeapon* weapon = GfMountManager::getGfWeapon(handle, static_cast<GFATTACH>(0));
@@ -1164,7 +1165,8 @@ void GfGameUtil::makeStateBattle(mm::mtl::FixStr<32>& out, GF_OBJ_HANDLE* handle
     GfObjAcc acc(handle);
     int type = acc.getType();
     unsigned int bdatId = acc.getBdatId();
-    if (type == 3 && !(bdatId >= 7 && bdatId <= 9)) {
+    // range written negated: Switch 2 compiles the range check in this form
+    if (type == 3 && (bdatId < 7 || bdatId > 9)) {
         DataParamAcc param(handle);
         out.format("S_%02d_", param.getWeaponType(-1, false));
     } else {
@@ -1212,7 +1214,8 @@ bool GfGameUtil::isBladeInVillage(unsigned int blade) {
 int GfGameUtilHana::getConvertToEther(unsigned int item) {
     ItemProperty property;
     GfItemUtil::getProperty(property, item, 0);
-    if (static_cast<unsigned int>(property.m_type - 16) > 4) return 0;
+    // range written negated: Switch 2 compiles the range check in this form
+    if (!(property.m_type >= 16 && property.m_type <= 20)) return 0;
     return GfItemUtil::getItemBoxCountWithoutEquip(item);
 }
 
@@ -1619,7 +1622,8 @@ void GfGameUtil::addTrustPoint(unsigned int blade, unsigned int point) {
     int before = GfDataBlade::getTrustRank(blade);
     if (GfDataBlade::isCompleteAchievement(blade)) {
         int rank = GfDataBlade::getTrustRank(blade);
-        while (rank >= 6 && rank <= 15 &&
+        // range written negated: Switch 2 compiles the range check in this form
+        while (!(rank < 6 || rank > 15) &&
                mm::mtl::PtrSingleton<GfBdatBlade>::sys()->getFLD_IdeaTableTrustPoint(rank) <= trust) {
             GfDataBlade::setTrustRank(blade, static_cast<GfIdea>(rank + 1));
             rank = GfDataBlade::getTrustRank(blade);
@@ -1809,7 +1813,7 @@ void GfGameUtil::addExpBattle(unsigned int driver, unsigned int exp) {
         return;
     }
     if (driver != 0) {
-        fn_71002DAD5C(driver, exp);
+        fn_710033CFE0(driver, exp);
         return;
     }
     mm::mtl::FixedVector<unsigned short, 32> drivers;
@@ -1828,7 +1832,7 @@ void GfGameUtil::addExpBattle(unsigned int driver, unsigned int exp) {
         }
     }
     for (unsigned short id : drivers) {
-        fn_71002DAD5C(id, exp);
+        fn_710033CFE0(id, exp);
     }
 }
 
@@ -2279,11 +2283,11 @@ GF_OBJ_HANDLE* GfGameUtil::getWeaponOwner(GF_OBJ_HANDLE* handle) {
 
 void GfGameUtil::setBladeSelect(GF_OBJ_HANDLE* handle, int select) {
     DataParamAcc acc(handle);
-    unsigned int prev = acc.getAttribute(-1, false);
+    unsigned int prev = acc.fn_71002A4FA0(-1);
     acc.setBladeSet(select);
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
         MsgUnk_1000045 msg(0);
-        msg.m_value = acc.getAttribute(-1, false);
+        msg.m_value = acc.fn_71002A4FA0(-1);
         msg.pad_C = prev;
         static_cast<fw::MessageObject*>(obj)->recieveMessage(obj, msg);
     }
@@ -2413,7 +2417,8 @@ int GfGameUtilHana::getNeedEtherForExecPowerRankup(unsigned int hana, unsigned i
 RESULT_HANA GfGameUtilHana::execConvertToEther(unsigned int item) {
     ItemProperty property;
     GfItemUtil::getProperty(property, item, 0);
-    if (static_cast<unsigned int>(property.m_type - 16) > 4) {
+    // range written negated: Switch 2 compiles the range check in this form
+    if (!(property.m_type >= 16 && property.m_type <= 20)) {
         return static_cast<RESULT_HANA>(0);
     }
     if (GfItemUtil::getItemBoxCountWithoutEquip(item) == 0) {
@@ -2758,78 +2763,98 @@ RESULT_HANA GfGameUtilHana::openCondenserCircuit(unsigned int hana, unsigned int
 }
 
 RESULT_HANA GfGameUtilHana::exchangeRoleParts(unsigned int item) {
+    return fn_710034BC40(item, true);
+}
+
+RESULT_HANA GfGameUtilHana::fn_710034BC40(unsigned int item, bool exec) {
     if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
     unsigned int ether = GfDataHana::getNeedRolePartsEther(item);
     if (static_cast<unsigned int>(GfDataHana::getEther()) < ether) return static_cast<RESULT_HANA>(3);
-    GfGameUtil::addEther(-static_cast<int>(ether));
-    GfItemUtil::addItemBox(item, 1);
+    if (exec) {
+        GfGameUtil::addEther(-static_cast<int>(ether));
+        GfItemUtil::addItemBox(item, 1);
+    }
     return static_cast<RESULT_HANA>(0);
 }
 
 RESULT_HANA GfGameUtilHana::isExchangeRoleParts(unsigned int item) {
-    if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
-    unsigned int ether = GfDataHana::getNeedRolePartsEther(item);
-    return static_cast<RESULT_HANA>(static_cast<unsigned int>(GfDataHana::getEther()) < ether ? 3 : 0);
+    return fn_710034BC40(item, false);
 }
 
 RESULT_HANA GfGameUtilHana::exchangeAttributeParts(unsigned int item) {
+    return fn_710034C060(item, true);
+}
+
+RESULT_HANA GfGameUtilHana::fn_710034C060(unsigned int item, bool exec) {
     if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
     unsigned int ether = GfDataHana::getNeedAttributePartsEther(item);
     if (static_cast<unsigned int>(GfDataHana::getEther()) < ether) return static_cast<RESULT_HANA>(3);
-    GfGameUtil::addEther(-static_cast<int>(ether));
-    GfItemUtil::addItemBox(item, 1);
+    if (exec) {
+        GfGameUtil::addEther(-static_cast<int>(ether));
+        GfItemUtil::addItemBox(item, 1);
+    }
     return static_cast<RESULT_HANA>(0);
 }
 
 RESULT_HANA GfGameUtilHana::isExchangeAttributeParts(unsigned int item) {
-    if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
-    unsigned int ether = GfDataHana::getNeedAttributePartsEther(item);
-    return static_cast<RESULT_HANA>(static_cast<unsigned int>(GfDataHana::getEther()) < ether ? 3 : 0);
+    return fn_710034C060(item, false);
 }
 
 RESULT_HANA GfGameUtilHana::exchangeArtsParts(unsigned int item) {
+    return fn_710034C480(item, true);
+}
+
+RESULT_HANA GfGameUtilHana::fn_710034C480(unsigned int item, bool exec) {
     if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
     unsigned int ether = GfDataHana::getNeedArtsPartsEther(item);
     if (static_cast<unsigned int>(GfDataHana::getEther()) < ether) return static_cast<RESULT_HANA>(3);
-    GfGameUtil::addEther(-static_cast<int>(ether));
-    GfItemUtil::addItemBox(item, 1);
+    if (exec) {
+        GfGameUtil::addEther(-static_cast<int>(ether));
+        GfItemUtil::addItemBox(item, 1);
+    }
     return static_cast<RESULT_HANA>(0);
 }
 
 RESULT_HANA GfGameUtilHana::isExchangeArtsParts(unsigned int item) {
-    if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
-    unsigned int ether = GfDataHana::getNeedArtsPartsEther(item);
-    return static_cast<RESULT_HANA>(static_cast<unsigned int>(GfDataHana::getEther()) < ether ? 3 : 0);
+    return fn_710034C480(item, false);
 }
 
 RESULT_HANA GfGameUtilHana::exchangeNArtsParts(unsigned int item) {
+    return fn_710034C8E0(item, true);
+}
+
+RESULT_HANA GfGameUtilHana::fn_710034C8E0(unsigned int item, bool exec) {
     if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
     unsigned int ether = GfDataHana::getNeedNArtsPartsEther(item);
     if (static_cast<unsigned int>(GfDataHana::getEther()) < ether) return static_cast<RESULT_HANA>(3);
-    GfGameUtil::addEther(-static_cast<int>(ether));
-    GfItemUtil::addItemBox(item, 1);
+    if (exec) {
+        GfGameUtil::addEther(-static_cast<int>(ether));
+        GfItemUtil::addItemBox(item, 1);
+    }
     return static_cast<RESULT_HANA>(0);
 }
 
 RESULT_HANA GfGameUtilHana::isExchangeNArtsParts(unsigned int item) {
-    if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
-    unsigned int ether = GfDataHana::getNeedNArtsPartsEther(item);
-    return static_cast<RESULT_HANA>(static_cast<unsigned int>(GfDataHana::getEther()) < ether ? 3 : 0);
+    return fn_710034C8E0(item, false);
 }
 
 RESULT_HANA GfGameUtilHana::exchangeCondenserParts(unsigned int item) {
+    return fn_710034CD60(item, true);
+}
+
+RESULT_HANA GfGameUtilHana::fn_710034CD60(unsigned int item, bool exec) {
     if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
     unsigned int ether = GfDataHana::getNeedCondenserPartsEther(item);
     if (static_cast<unsigned int>(GfDataHana::getEther()) < ether) return static_cast<RESULT_HANA>(3);
-    GfGameUtil::addEther(-static_cast<int>(ether));
-    GfItemUtil::addItemBox(item, 1);
+    if (exec) {
+        GfGameUtil::addEther(-static_cast<int>(ether));
+        GfItemUtil::addItemBox(item, 1);
+    }
     return static_cast<RESULT_HANA>(0);
 }
 
 RESULT_HANA GfGameUtilHana::isExchangeCondenserParts(unsigned int item) {
-    if (getEmptyParts(item) == 0) return static_cast<RESULT_HANA>(7);
-    unsigned int ether = GfDataHana::getNeedCondenserPartsEther(item);
-    return static_cast<RESULT_HANA>(static_cast<unsigned int>(GfDataHana::getEther()) < ether ? 3 : 0);
+    return fn_710034CD60(item, false);
 }
 
 RESULT_HANA GfGameUtilHana::isEnableEquipRoleParts(unsigned int hana, unsigned int item) {
@@ -3247,7 +3272,7 @@ void GfGameUtilSaveData::setupOptionSaveData(SDataOption& option) {
         option.m_soundUi.m_volume[10] = GfMasterVolume::getU16Volume(sound->m_masterVolume.m_nareVoiceVolume);
         option.m_soundUi.m_volume[12] = GfMasterVolume::getU16Volume(sound->m_masterVolume.m_menuBgmVolume);
     }
-    option.m_soundUi.m_langType = fw::LangUtil::getLangType();
+    // Switch 2 no longer records fw::LangUtil::getLangType() in m_soundUi.m_langType here
 }
 
 SDataOption* GfGameUtilSaveData::getValidOptionData() {

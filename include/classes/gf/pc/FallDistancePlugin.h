@@ -19,8 +19,7 @@ public:
     // what GfComBehaviorPc's plugin manager makes it with (inline: gf_com_behavior_pc's unit emits it, citing
     // this header)
     static Plugin* create() {
-#line 26 "D:/Monolithsoft/BF2/prog/application/BF2\\gf/object/component/pc/plugin/gf_pc_fall_distance_plugin.h"
-        return new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) FallDistancePlugin;
+        return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE_SW1(26), 8) FallDistancePlugin;
     }
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~FallDistancePlugin();  // slot 1

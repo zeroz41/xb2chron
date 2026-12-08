@@ -36,6 +36,13 @@ public:
     static RESULT_HANA isExchangeArtsParts(unsigned int item);
     static RESULT_HANA isExchangeNArtsParts(unsigned int item);
     static RESULT_HANA isExchangeCondenserParts(unsigned int item);
+    // Switch 2 moves each exchange*Parts body into a worker taking exec: exchange*Parts calls it with true (buys),
+    // isExchange*Parts with false (checks only); placeholders, the workers sit right after the exchange wrappers
+    static RESULT_HANA fn_710034BC40(unsigned int item, bool exec);
+    static RESULT_HANA fn_710034C060(unsigned int item, bool exec);
+    static RESULT_HANA fn_710034C480(unsigned int item, bool exec);
+    static RESULT_HANA fn_710034C8E0(unsigned int item, bool exec);
+    static RESULT_HANA fn_710034CD60(unsigned int item, bool exec);
     // whether a part can go into Hana's slot: 4 when the blade is not Hana, 12 when the part does not fit her, 8 when
     // the party has none, 9 when every one is equipped, 13 when another condenser has its effect, 5 when her power
     // capacity cannot carry it
