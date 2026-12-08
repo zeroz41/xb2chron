@@ -103,10 +103,11 @@ public:
     static void beginPush(unsigned int count, mm::mtl::IAllocator* allocator);
     static void endPush();
     static void pushResource(const ResSoundSource* resource);
-    static unsigned int playSe(const char* name, float volume, const SoundVariableTable& variables,
-                               SoundCategory category,
+    // the handles are SoundManager::Handle's (64 bits, ~0 for none on Switch 2: stopSe passes x0 on as x1)
+    static unsigned long playSe(const char* name, float volume, const SoundVariableTable& variables,
+                                SoundCategory category,
                                const mm::mtl::Delegate<void(const ResSoundData&, CustomInfo*)>& callback);
-    static void stopSe(unsigned int handle, float fade);
+    static void stopSe(unsigned long handle, float fade);
 
     // every source of the pushed resources, by name (the names are not the original's)
     mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*> m_sources;

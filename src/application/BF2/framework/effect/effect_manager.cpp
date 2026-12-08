@@ -34,6 +34,11 @@
 
 namespace fw {
 
+EffectCasterSend::EffectCasterSend(mm::mtl::IAllocator* allocator) : m_caster(nullptr), m_mdl(nullptr) {
+    m_values.m_state.m_flags |= 1;
+    m_allocator = allocator;
+}
+
 // the original's new names effect_caster_impl.h: the EffectCasterSend members come from that header
 EffectCasterSend* EffectCasterSend::create(EffectCasterBase* caster, mm::mtl::IAllocator* allocator,
                                            unsigned int count) {
@@ -42,36 +47,31 @@ EffectCasterSend* EffectCasterSend::create(EffectCasterBase* caster, mm::mtl::IA
 #line 32 "D:/Monolithsoft/BF2/prog/application/BF2/framework/effect/effect_manager.cpp"
     if (send) {
         send->m_caster = caster;
-        send->m_mtxAndNames[0].reserve(count);
-        send->m_mtxAndNames[1].reserve(count);
         MtxAndName entry;
-        for (unsigned int i = count; i != 0; i--) {
-            send->m_mtxAndNames[0].push_back(entry);
-            send->m_mtxAndNames[1].push_back(entry);
+        for (int i = 0; i < 3; i++) {
+            fn_710016A780(send->m_values.m_buf[0][i], count, entry);
+        }
+        MtxAndName entry2;
+        for (int i = 0; i < 3; i++) {
+            fn_710016A780(send->m_values.m_buf[1][i], count, entry2);
         }
     }
     return send;
 }
 
-EffectCasterSend::~EffectCasterSend() {}
-
-void EffectCasterSend::tailCopy() {
-    int src = effect::SystemManager::getPtr()->m_secondBuffer != 0;
-    int dst = effect::SystemManager::getPtr()->m_secondBuffer == 0;
-    m_scl[dst] = m_scl[src];
-    m_frame[dst] = m_frame[src];
-    m_stateName[dst] = m_stateName[src];
+void EffectCasterSend::fn_710016A780(ml::threadval<SendValue>::VALUE& value, unsigned int count,
+                                     const MtxAndName& entry) {
+    value.m_mtxAndNames.reserve(count);
+    for (unsigned int n = count; n != 0; n--) {
+        value.m_mtxAndNames.push_back(entry);
+    }
 }
+
+EffectCasterSend::~EffectCasterSend() {}
 
 void EffectCasterSend::sendData(mm::Mat44& mtx, const char* name, int index) {
     if (m_caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-        // the half effect::SystemManager does not read
-        MtxAndName* entries;
-        if (effect::SystemManager::getPtr()->m_secondBuffer) {
-            entries = &m_mtxAndNames[0][0];
-        } else {
-            entries = &m_mtxAndNames[1][0];
-        }
+        MtxAndName* entries = &m_values.m_cpu->m_mtxAndNames[0];
         entries[index].m_mtx = mtx;
         if (name != nullptr) {
             strcpy(entries[index].m_name, name);
@@ -84,12 +84,12 @@ void EffectCasterSend::sendData(mm::Mat44& mtx, const char* name, int index) {
 
 void EffectCasterSend::sendDataStateName(const char* name) {
     if (m_caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-        m_stateName[effect::SystemManager::getPtr()->m_secondBuffer ? 1 : 0] = name;
+        m_values.m_cpu->m_stateName = name;
     }
 }
 
 const char* EffectCasterSend::getStateName() {
-    return m_stateName[!effect::SystemManager::getPtr()->m_secondBuffer].m_str;
+    return m_values.m_render->m_stateName.m_str;
 }
 
 void* EffectCasterSend::getBindData(unsigned int& size) {
@@ -102,32 +102,24 @@ void* EffectCasterSend::getBindData(unsigned int& size) {
 }
 
 float EffectCasterSend::getMdlFrame() {
-    return m_frame[!effect::SystemManager::getPtr()->m_secondBuffer];
+    return m_values.m_render->m_frame;
 }
 
 float EffectCasterSend::getMdlScl() {
-    return m_scl[!effect::SystemManager::getPtr()->m_secondBuffer];
+    return m_values.m_render->m_scl;
 }
 
 bool EffectCasterSend::getMdlMat(mm::Mat44& mtx) {
     if (effect::SystemManager::getPtr() == nullptr) {
         return true;
     }
-    bool second = effect::SystemManager::getPtr()->m_secondBuffer;
+    effect::SystemManager::getPtr();  // SW2 fetches the system again and reads nothing of it (the call stays)
     unsigned int hash = AssetManager::getHash("root");
-    if (second) {
-        for (unsigned int i = 0; i < m_mtxAndNames[0].size(); i++) {
-            if (hash == m_mtxAndNames[0][i].m_hash && strcmp(m_mtxAndNames[0][i].m_name, "root") == 0) {
-                mtx = m_mtxAndNames[0][i].m_mtx;
-                return true;
-            }
-        }
-    } else {
-        for (unsigned int i = 0; i < m_mtxAndNames[1].size(); i++) {
-            if (hash == m_mtxAndNames[1][i].m_hash && strcmp(m_mtxAndNames[1][i].m_name, "root") == 0) {
-                mtx = m_mtxAndNames[1][i].m_mtx;
-                return true;
-            }
+    for (unsigned int i = 0; i < m_values.m_render->m_mtxAndNames.size(); i++) {
+        const MtxAndName* entry = m_values.m_render->m_mtxAndNames.begin() + i;
+        if (hash == entry->m_hash && strcmp(entry->m_name, "root") == 0) {
+            mtx = entry->m_mtx;
+            return true;
         }
     }
     return false;
@@ -135,32 +127,17 @@ bool EffectCasterSend::getMdlMat(mm::Mat44& mtx) {
 
 bool EffectCasterSend::getEfpMat(mm::Mat44& mtx, const char* name) {
     if (effect::SystemManager::getPtr() != nullptr && name != nullptr) {
-        bool second = effect::SystemManager::getPtr()->m_secondBuffer;
+        effect::SystemManager::getPtr();  // as in getMdlMat
         unsigned int hash = AssetManager::getHash(name);
-        if (second) {
-            for (unsigned int i = 0; i < m_mtxAndNames[0].size(); i++) {
-                if (hash == m_mtxAndNames[0][i].m_hash && strcmp(m_mtxAndNames[0][i].m_name, name) == 0) {
-                    mtx = m_mtxAndNames[0][i].m_mtx;
-                    return true;
-                }
+        for (unsigned int i = 0; i < m_values.m_render->m_mtxAndNames.size(); i++) {
+            const MtxAndName* entry = m_values.m_render->m_mtxAndNames.begin() + i;
+            if (hash == entry->m_hash && strcmp(entry->m_name, name) == 0) {
+                mtx = entry->m_mtx;
+                return true;
             }
-        } else {
-            for (unsigned int i = 0; i < m_mtxAndNames[1].size(); i++) {
-                if (hash == m_mtxAndNames[1][i].m_hash && strcmp(m_mtxAndNames[1][i].m_name, name) == 0) {
-                    mtx = m_mtxAndNames[1][i].m_mtx;
-                    return true;
-                }
-            }
-        }
-        getMdlMat(mtx);
-    } else {
-        getMdlMat(mtx);
-        if (name == nullptr) {
-            ptlib::efWng("error EFP null");
-        } else {
-            ptlib::efWng("error EFP %s", name);
         }
     }
+    getMdlMat(mtx);
     return false;
 }
 
@@ -230,7 +207,7 @@ void EffectManager::sendCaster(EffectCasterBase* caster, float scl) {
         for (CasterGroup::iterator it = m_casterGroups[i].begin(); it != m_casterGroups[i].end(); ++it) {
             if (it->m_caster == caster) {
                 if (caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-                    it->m_scl[effect::SystemManager::getPtr()->m_secondBuffer ? 1 : 0] = scl;
+                    it->m_values.m_cpu->m_scl = scl;
                 }
                 return;
             }
@@ -243,7 +220,7 @@ void EffectManager::sendCasterFrame(EffectCasterBase* caster, float frame) {
         for (CasterGroup::iterator it = m_casterGroups[i].begin(); it != m_casterGroups[i].end(); ++it) {
             if (it->m_caster == caster) {
                 if (caster != nullptr && effect::SystemManager::getPtr() != nullptr) {
-                    it->m_frame[effect::SystemManager::getPtr()->m_secondBuffer ? 1 : 0] = frame;
+                    it->m_values.m_cpu->m_frame = frame;
                 }
                 return;
             }
@@ -839,7 +816,7 @@ void EffectManager::deleteLgt(unsigned int type, void* lgt) {
         return;
     }
     ml::DrMan* dr = ml::DrMan::getIns();
-    if (dr == nullptr || dr->m_lightMan == nullptr) {
+    if (dr->m_lightMan == nullptr) {  // SW2 tests the light manager only
         return;
     }
     switch (type) {
@@ -863,7 +840,7 @@ void EffectManager::setLgtPos(unsigned int type, void* lgt, void* pos) {
         return;
     }
     ml::DrMan* dr = ml::DrMan::getIns();
-    if (dr == nullptr || dr->m_lightMan == nullptr) {
+    if (dr->m_lightMan == nullptr) {  // SW2 tests the light manager only
         return;
     }
     switch (type) {
@@ -881,7 +858,7 @@ void EffectManager::setLgtMatrix(unsigned int type, void* lgt, void* matrix) {
         return;
     }
     ml::DrMan* dr = ml::DrMan::getIns();
-    if (dr == nullptr || dr->m_lightMan == nullptr) {
+    if (dr->m_lightMan == nullptr) {  // SW2 tests the light manager only
         return;
     }
     switch (type) {
@@ -899,7 +876,7 @@ void EffectManager::setLgtParam(unsigned int type, void* lgt, void* param) {
         return;
     }
     ml::DrMan* dr = ml::DrMan::getIns();
-    if (dr == nullptr || dr->m_lightMan == nullptr) {
+    if (dr->m_lightMan == nullptr) {  // SW2 tests the light manager only
         return;
     }
     const LgtParam* src = static_cast<const LgtParam*>(param);
@@ -1096,11 +1073,7 @@ void EffectManager::tail(const UpdateInfo& info, bool flag) {
         effect::SystemManager::destroy();
         effect::SystemManager::setUserFuncClear();
     }
-    for (unsigned long i = 0; i < 32; ++i) {
-        for (CasterGroup::iterator it = m_casterGroups[i].begin(); it != m_casterGroups[i].end(); ++it) {
-            it->tailCopy();
-        }
-    }
+    // SW2: no copy of the sends' halves any more (WorkCpu swaps their thread values)
     m_tailFlip = (m_tailFlip + 1) % 2;
     EffectCasterBase::tail();
     if (effect::SystemManager::getPtr() != nullptr) {

@@ -103,24 +103,24 @@ unsigned int findComplexIndex(const SoundVariableTable& table, const ResComplexS
     return -1;
 }
 
-unsigned int SoundResSourceManager::playSe(const char* name, float volume, const SoundVariableTable& variables,
-                                           SoundCategory category,
+SoundManager::Handle SoundResSourceManager::playSe(const char* name, float volume, const SoundVariableTable& variables,
+                                                   SoundCategory category,
                                            const mm::mtl::Delegate<void(const ResSoundData&, CustomInfo*)>& callback) {
     SoundResSourceManager* self = get();
     SoundManager* sound = mm::mtl::PtrSingleton<SoundManager>::get();
     if (self == nullptr || sound == nullptr) {
-        return 0;
+        return SoundManager::kNoHandle;
     }
     mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>::iterator it = self->m_sources.find(anm::StringPtr(name));
     if (it == self->m_sources.end()) {
-        return 0;
+        return SoundManager::kNoHandle;
     }
     const ResSoundSourceBase* source = it->second;
     if (source->m_type == 0) {
         const ResSimpleSoundSource* simple = static_cast<const ResSimpleSoundSource*>(source);
         SoundPack* pack = sound->findPack(simple->m_data.m_packName, nullptr);
         if (pack == nullptr) {
-            return 0;
+            return SoundManager::kNoHandle;
         }
         if (callback.isValid()) {
             CustomInfo info;
@@ -132,12 +132,12 @@ unsigned int SoundResSourceManager::playSe(const char* name, float volume, const
         const ResComplexSoundSource* complex = static_cast<const ResComplexSoundSource*>(source);
         unsigned int index = findComplexIndex(variables, complex);
         if (index == static_cast<unsigned int>(-1)) {
-            return 0;
+            return SoundManager::kNoHandle;
         }
         const ResSoundData& data = complex->m_entries[index].m_data;
         SoundPack* pack = sound->findPack(data.m_packName, nullptr);
         if (pack == nullptr) {
-            return 0;
+            return SoundManager::kNoHandle;
         }
         if (callback.isValid()) {
             CustomInfo info;
@@ -146,10 +146,10 @@ unsigned int SoundResSourceManager::playSe(const char* name, float volume, const
         }
         return sound->playSe(data.m_id, pack, volume, category);
     }
-    return 0;
+    return SoundManager::kNoHandle;
 }
 
-void SoundResSourceManager::stopSe(unsigned int handle, float fade) {
+void SoundResSourceManager::stopSe(SoundManager::Handle handle, float fade) {
     if (SoundManager* sound = mm::mtl::PtrSingleton<SoundManager>::get()) {
         sound->stopSe(handle, fade);
     }

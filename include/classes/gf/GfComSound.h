@@ -7,7 +7,8 @@
 #include "mm/mtl/FixStr.h"
 #include "mm/mtl/IntrusivePtr.h"
 #include "mm/mtl/IntrusiveList.h"
-#include "classes/mm/mtl/List.h"
+#include <list>
+#include "mm/mtl/StlAllocator.h"
 #include "classes/fw/ReferenceFrame.h"
 #include "classes/fw/SoundResSourceManager.h"
 #include "classes/fw/SoundUpdater.h"
@@ -31,7 +32,7 @@ public:
     // a sound it plays (playSe, playSeBone, playSe2D store them; flush follows m_frame while m_follow is set)
     struct SoundInfo {
         SoundInfo() : m_handle(0), m_type(0), m_offset(mm::Vec3::zero), m_follow(true) {}
-        unsigned int m_handle;  // SoundResSourceManager::playSe's: eraseCache stops it
+        unsigned long m_handle;  // SoundResSourceManager::playSe's (a SoundManager::Handle): eraseCache stops it
         mm::mtl::FixStr<32> m_name;  // the source's name: stopSe finds the entry by it
         mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_frame;  // the frame flush places the sound at
         int m_type;  // 1: m_frame is m_boneName's (eraseCache destroys that bone frame)
@@ -50,7 +51,10 @@ public:
         }
         GfComSound* m_pOwner;  // GfComSound's constructor sets it in its body (the name is not the original's)
     };
-    typedef mm::mtl::_reslist_iterator<SoundInfo, SoundInfo&, SoundInfo*> CacheIterator;
+    // SW2 keeps them in a std::list (the constructor's 0x20 bytes from 0x30: the end node, the size and the allocator;
+    // the destructor's clear unlinks every node before it frees them)
+    typedef std::list<SoundInfo, mm::mtl::StlAllocator<SoundInfo> > Cache;
+    typedef Cache::iterator CacheIterator;
 
     GfComSound();
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
@@ -80,7 +84,7 @@ public:
     static mm::mtl::RTTI m_rtti;
 
     fw::SoundVariableTable m_variables;  // what the sounds it plays pick by (setup sets them)
-    mm::mtl::List<SoundInfo> m_cache;  // the sounds playing (cleanup erases them all); 16-aligned, to 0xF0
+    Cache m_cache;  // 0x30 the sounds playing (cleanup erases them all)
     // linked into SoundLayerManager's list of its layer; its delegate is setup's: flush (the name is not the
     // original's)
     fw::SoundUpdater m_soundUpdater;
