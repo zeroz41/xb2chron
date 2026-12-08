@@ -47,6 +47,4 @@ void GfAssetUtil::setRetargetLoad(GF_ASSET_HANDLE* handle, bool retargetLoad) {
     }
 }
 
-mm::mtl::RTTI GfExtendResource::m_rtti("GfExtendResource", nullptr, nullptr);
-
 }  // namespace gf

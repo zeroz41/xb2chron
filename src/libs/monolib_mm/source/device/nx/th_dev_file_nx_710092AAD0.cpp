@@ -122,6 +122,7 @@
 #include "mtl/MemManager.h"
 #include "classes/mm/threading/EventWait.h"
 #include "mm/threading/SpinLock.h"
+#include "mm/threading/ThreadUtil.h"
 #include "classes/ml/ControllerApplet.h"
 #include "nn/ec.h"
 #include "classes/ml/_reslist_base.h"
@@ -129,6 +130,12 @@
 
 namespace mm {
 namespace threading {
+
+// SW2: the original holds this right after mm_thread_nx's code (ThreadNx's inline virtuals end that unit),
+// ahead of EventWait, not at the end of mm_thread_util as on Switch 1
+void ThreadUtil::resumeThread(MMTHREAD* thread) {
+    nn::os::StartThread(thread);
+}
 
 EventWait::EventWait(bool manualClear, bool signaled) {
     CS lock(m_section);

@@ -56,6 +56,7 @@ void GfExtendPacking::registerSoundTrigger() {
     }
 }
 
+mm::mtl::RTTI GfExtendResource::m_rtti("GfExtendResource", nullptr, nullptr);
 mm::mtl::RTTI GfExtendPacking::m_rtti("GfExtendPacking", &GfExtendResource::m_rtti, nullptr);
 
 }  // namespace gf
