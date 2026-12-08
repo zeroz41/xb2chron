@@ -494,20 +494,8 @@ CPUID WorkCpu::getRenderCPUID() {
     return CPUID(1);
 }
 
-CPUID WorkCpu::getSubWorkCPUID() {
-    unsigned int cpuNum = get()->m_cpuNum;
-    CPUID cpu = CPUID(1);
-    if (s_bRenderSubCpu) {
-        if (cpuNum > 2) {
-            cpu = CPUID(2);
-        }
-    } else if (cpuNum > 2) {
-        return CPUID(2);
-    } else if (cpuNum == 2) {
-        cpu = CPUID(2);
-    }
-    return cpu;
-}
+// SW2: a fixed CPU; Switch 1 chose 1 or 2 by s_bRenderSubCpu and the CPU count
+CPUID WorkCpu::getSubWorkCPUID() { return CPUID(6); }
 
 const unsigned long& WorkCpu::getFrameCount() {
     return get()->m_frameCount;

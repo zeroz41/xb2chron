@@ -10804,7 +10804,8 @@ bool MovieManager::makePath(mm::mtl::FixStr<256>& path, const char* name) {
             path += "_s";
             mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("call HIKARI movie");
         }
-        if (gf::GfMenuManager::getRegion() == 1) {
+        // SW2 picks the _us movie by the voice language; Switch 1 asked GfMenuManager::getRegion()
+        if (fw::LangUtil::getVoiceType() == 1) {
             path += "_us";
         }
     }
