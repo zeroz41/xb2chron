@@ -5166,9 +5166,8 @@ void GmkEnemyWave::seqAbortWait(float) {
 }
 
 void GmkEnemyWave::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2), (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2), (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_popTime.m_time = (unsigned int)Bdat::getValCheck(bdat.m_fp, "POP_TIME", row, 3);
     m_popWeather.m_weather = (unsigned char)Bdat::getValCheck(bdat.m_fp, "popWeather", row, 1);
@@ -5573,11 +5572,8 @@ void GmkBattleChallengeReward::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
 
 // ---- GmkBattleChallengePortal (placeholder slot symbols: see its header)
 void GmkBattleChallengePortal::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_timeRange.m_time = (unsigned short)Bdat::getValCheck(bdat.m_fp, "TimeRange", row, 2);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     unsigned int visibleXZ = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Visible_XZ", row, 2);
@@ -7210,11 +7206,8 @@ void GmkMobInsts::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& g
     m_group = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Group", row, 2);
     m_squadId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "squadId", row, 2);
     if (m_group == 0) {
-        m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                          (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-        m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                    (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                    (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+        m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+        m_questFlag = QuestFlagCond(bdat, row, gmk);
         m_timeRange.m_time = (unsigned short)Bdat::getValCheck(bdat.m_fp, "TimeRange", row, 2);
         m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     }
@@ -7651,11 +7644,8 @@ void GmkNpc::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_group = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Group", row, 2);
     m_battleReaction = (unsigned short)Bdat::getValCheck(bdat.m_fp, "BattleReaction", row, 2);
     if (m_group == 0) {
-        m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                          (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-        m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                    (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                    (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+        m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+        m_questFlag = QuestFlagCond(bdat, row, gmk);
         m_timeRange.m_time = (unsigned short)Bdat::getValCheck(bdat.m_fp, "TimeRange", row, 2);
         m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     }
@@ -8280,22 +8270,16 @@ void GmkLandmark::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& g
 }
 
 void GmkEvent::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_eventId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "EventID", row, 2);
     m_iconBdatId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Icon", row, 2);
 }
 
 void GmkFieldLock::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_rockType = (unsigned char)Bdat::getValCheck(bdat.m_fp, "rockTYPE", row, 1);
     m_txtId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "txtID", row, 2);
@@ -8307,11 +8291,8 @@ void GmkPrecious::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& g
     gf::GfItemUtil::isPrecious(m_itmId);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_questId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestID", row, 2);
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_popTime.m_time = (unsigned int)Bdat::getValCheck(bdat.m_fp, "POP_TIME", row, 3);
     m_popWeather.m_weather = (unsigned char)Bdat::getValCheck(bdat.m_fp, "popWeather", row, 1);
 }
@@ -8321,9 +8302,7 @@ void GmkTutorial::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& g
     if (scenarioFlag.m_scenarioFlagMin != 0) {
         m_scenarioFlag = scenarioFlag;
     }
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_sysMultiFlag = (unsigned char)Bdat::getValCheck(bdat.m_fp, "SysMultiFlag", row, 1);
 }
 
@@ -9663,11 +9642,8 @@ void GmkWarp::reqRecreateIcon() {
 GmkWarp::~GmkWarp() { dispose(); }
 GmkDoor::~GmkDoor() { dispose(); }
 void GmkClimbing::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_bootedGmk = BootedGmkCond(bdat, row, "OP_");
     m_climiconRadius = (unsigned short)Bdat::getValCheck(bdat.m_fp, "climiconRadius", row, 2);
@@ -9756,8 +9732,7 @@ void GmkClimbing::updateIcon() {
 
 void GmkBlade::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_kind = (unsigned char)Bdat::getValCheck(bdat.m_fp, "BladeSizeCheck", row, 1);
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
     m_timeRange.m_time = (unsigned short)Bdat::getValCheck(bdat.m_fp, "TimeRange", row, 2);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_battleReaction = (unsigned short)Bdat::getValCheck(bdat.m_fp, "BattleReaction", row, 2);
@@ -10085,11 +10060,8 @@ void GmkSe::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_seName = (unsigned short)Bdat::getValCheck(bdat.m_fp, "seName", row, 2);
     m_volumeMax = (unsigned char)Bdat::getValCheck(bdat.m_fp, "volumeMAX", row, 1);
     m_volumeMin = (unsigned char)Bdat::getValCheck(bdat.m_fp, "volumeMIN", row, 1);
-    m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2),
-                                      (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-    m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     m_popTime.m_time = (unsigned short)Bdat::getValCheck(bdat.m_fp, "SEpopTime", row, 2);
     m_weather.m_weather = (unsigned char)Bdat::getValCheck(bdat.m_fp, "wtrSEType", row, 1);
@@ -10200,6 +10172,15 @@ bool DistCond::isMatch(float distSq, const mm::Vec3& pos) {
     return !(dx * dx + dy * dy + dz * dz > distSq);
 }
 
+ScenarioFlagCond::ScenarioFlagCond(const CBdatWrapper& bdat, int row, const AGmkBase& gmk) {
+    unsigned short min = Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2);
+    unsigned short max = Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2);
+    if (max >= min) {
+        m_scenarioFlagMin = min;
+        m_scenarioFlagMax = max;
+    }
+}
+
 ScenarioFlagCond::ScenarioFlagCond(const CBdatWrapper& bdat, int row, const char* prefix) {
     unsigned short min;
     unsigned short max;
@@ -10216,6 +10197,17 @@ ScenarioFlagCond::ScenarioFlagCond(const CBdatWrapper& bdat, int row, const char
     if (max >= min) {
         m_scenarioFlagMin = min;
         m_scenarioFlagMax = max;
+    }
+}
+
+QuestFlagCond::QuestFlagCond(const CBdatWrapper& bdat, int row, const AGmkBase& gmk) {
+    unsigned short flag = Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2);
+    unsigned char min = Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1);
+    unsigned char max = Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1);
+    if (max >= min) {
+        m_questFlag = flag;
+        m_questFlagMin = min;
+        m_questFlagMax = max;
     }
 }
 

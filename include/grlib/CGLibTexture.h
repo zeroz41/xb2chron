@@ -78,8 +78,10 @@ public:
     // the buffer's image moved to offset of pool's memory (DrResMdoTexList)
     static void changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,
                                        unsigned int offset);
-    // the buffer's image moved to new memory holding the same size bytes (DrResMdoSeamTexture::changeMemTexture)
-    static void changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size);
+    // the buffer's image moved to new memory holding the same size bytes (DrResMdoSeamTexture::changeMemTexture).
+    // Switch 2 adds swizzle (x3, read as four u32 when non-null); all five Switch 2 callers pass null
+    static void changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
+                                       const CGLibTexSwizzle* swizzle);
     // as changeTextureImagePtrs for an image of two parts (the parameter names are not the original's)
     static void changeMixTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
                                           unsigned int size2);

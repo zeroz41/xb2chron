@@ -381,6 +381,23 @@ void GfMenuObjBlEquip::refreshItemList(ui::UIObjectAcc& acc, GfMenuItemList* ite
     }
 }
 
+// out of line between refreshItemList and ItemSelectListener::reciveEvent (Switch 2 0x710040E020; Switch 1 3.0.1
+// inlines it): the context goes unused, so its callers leave x6 unset (an inline definition would make them load it)
+bool GfMenuObjBlEquip::removeItem(ui::UIObjectAcc& acc, GfMenuItemList* items, GfMenuItemList* items2,
+                                  ui::UISelectObjList* select, unsigned int blade, unsigned int slot,
+                                  GfMenuCallContext*) {
+    GfEquipUtil::equipBladeOrb(blade, 0, slot, GfItemHandle());
+    if (items != nullptr && slot < items->m_list.size()) {
+        MenuItemInfo& info = items->m_list[slot];
+        info.m_type = 3;
+        info.m_id = 0;
+        info.m_count = 0;
+        info.m_entry = GfItemHandle();
+    }
+    refreshItemList(acc, items2, select, slot);
+    return true;
+}
+
 void GfMenuObjBlEquip::ItemSelectListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
     ui::UIObjectAcc owner(m_owner->m_handle);
     ui::UIObjectAcc acc(handle);

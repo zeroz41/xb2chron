@@ -479,7 +479,9 @@ bool TGmkList<T0, T1, T2, T3, T4>::initGmkBdatInfo(T1& bdatInfo, int& bdatId, co
     if (found >= 0) {
         bdatId = found;
         // T1::create takes a CBdatWrapper (made from the table) or the table itself (GmkTbox, GmkGrave)
-        GmkBdatRow<T1>::create(bdatInfo, getBindedBdatFp(), found, gmk);
+        if constexpr (GmkBdatRow<T1>::HAS_ROW) {
+            bdatInfo.create(getBindedBdatFp(), found, gmk);
+        }
         return true;
     }
     return false;

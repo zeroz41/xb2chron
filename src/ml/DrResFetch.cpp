@@ -5939,7 +5939,7 @@ bool DrResMdoSeamTexList::update(DrResMdoSeamParmRead*) {
         const Table* table = reinterpret_cast<const Table*>(m_data + reinterpret_cast<const DataHead*>(m_data)->tableOfs);
         const Entry* entry = table->entries;
         for (int i = 0; i < m_num; i++, entry++) {
-            grlib::CGLibTexture::changeTextureImagePtrs(m_texture[i], m_data + entry->imageOfs, entry->size);
+            grlib::CGLibTexture::changeTextureImagePtrs(m_texture[i], m_data + entry->imageOfs, entry->size, nullptr);
         }
         m_readIn = 1;
     }
@@ -6016,7 +6016,7 @@ void DrResMdoSeamTexture::createTexture(int size) {
 }
 
 void DrResMdoSeamTexture::createHeightMoveTexture(int offset, unsigned int size) {
-    grlib::CGLibTexture::changeTextureImagePtrs(m_texture, m_heightMemObj->m_pData + offset, size);
+    grlib::CGLibTexture::changeTextureImagePtrs(m_texture, m_heightMemObj->m_pData + offset, size, nullptr);
     m_cnt = 0;
     m_heightCnt = 0;
     m_heightOffset = offset;
@@ -6033,7 +6033,7 @@ void DrResMdoSeamTexture::resetTexture(int size) {
 }
 
 void DrResMdoSeamTexture::changeMemTexture(int size) {
-    grlib::CGLibTexture::changeTextureImagePtrs(m_texture, m_memObj->m_pData, size);
+    grlib::CGLibTexture::changeTextureImagePtrs(m_texture, m_memObj->m_pData, size, nullptr);
 }
 
 void DrResMdoSeamTexture::changeMemTexture(int size, int size2) {

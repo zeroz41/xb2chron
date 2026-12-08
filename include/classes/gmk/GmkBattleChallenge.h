@@ -31,9 +31,8 @@ public:
     class BdatInfo {
     public:
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
-            m_scenarioFlag = ScenarioFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMin", row, 2), (unsigned short)Bdat::getValCheck(bdat.m_fp, "ScenarioFlagMax", row, 2));
-            m_questFlag = QuestFlagCond((unsigned short)Bdat::getValCheck(bdat.m_fp, "QuestFlag", row, 2), (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMin", row, 1),
-                                        (unsigned char)Bdat::getValCheck(bdat.m_fp, "QuestFlagMax", row, 1));
+            m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+            m_questFlag = QuestFlagCond(bdat, row, gmk);
             m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
         }
         ScenarioFlagCond m_scenarioFlag;  // 0x0

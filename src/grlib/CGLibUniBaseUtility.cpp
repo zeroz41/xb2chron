@@ -1823,7 +1823,8 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
     CGLibTexture_plf::allocTextureID(buffer, false);
 }
 
-void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size) {
+void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
+                                          const CGLibTexSwizzle* swizzle) {
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
         reinterpret_cast<unsigned long>(image) + size - sizeof(CGLibTexImageFooter));
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
@@ -1852,6 +1853,15 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void
     } else {
         nvnTextureBuilderSetStorage(&builder, buffer.m_memPool.m_pPool, storageOffset);
         buffer.m_pStorage = reinterpret_cast<void*>(buffer.m_memPool.m_gpuAddress + storageOffset);
+    }
+    if (swizzle != nullptr) {
+        nvnTextureBuilderSetSwizzle(&builder, static_cast<NVNtextureSwizzle>(swizzle->r),
+                                    static_cast<NVNtextureSwizzle>(swizzle->g),
+                                    static_cast<NVNtextureSwizzle>(swizzle->b),
+                                    static_cast<NVNtextureSwizzle>(swizzle->a));
+    } else if (footer->m_format == 0x49 || footer->m_format == 1) {
+        nvnTextureBuilderSetSwizzle(&builder, NVN_TEXTURE_SWIZZLE_R, NVN_TEXTURE_SWIZZLE_R, NVN_TEXTURE_SWIZZLE_R,
+                                    NVN_TEXTURE_SWIZZLE_ONE);
     }
     unsigned int textureIdx = ctx->m_textureAlloc.allocID();
     buffer.m_pNvnTexture = reinterpret_cast<NVNtexture*>(ctx->m_textureAlloc.m_pTop) + textureIdx;

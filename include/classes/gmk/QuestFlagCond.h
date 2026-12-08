@@ -4,6 +4,8 @@
 class CBdatWrapper;
 
 namespace gmk {
+class AGmkBase;
+
 // a gimmick row's condition of 4 bytes (no table); GfFieldMapGimmick::BdatInfo holds one, built from the row's
 // "OP_" columns by the (CBdatWrapper, row, prefix) constructor
 class QuestFlagCond {
@@ -13,6 +15,9 @@ public:
     QuestFlagCond(unsigned short flag, unsigned char min, unsigned char max)
         : m_questFlag(flag), m_questFlagMin(min), m_questFlagMax(max) {}
     QuestFlagCond(const CBdatWrapper& bdat, int row, const char* prefix);
+    // Switch 2's: the row's plain QuestFlag/Min/Max columns, kept when min <= max (the gimmick sheets' BdatInfo::create
+    // call it with their gimmick, which it does not read)
+    QuestFlagCond(const CBdatWrapper& bdat, int row, const AGmkBase& gmk);
     bool isMatch() const;
     // a quest is named and min <= max (GmkEnemyInsts::BdatInfo tests this before isMatch; an inline member: its
     // loads keep the class's 2-byte alignment, the two bytes read as one halfword; the name is not the original's)
