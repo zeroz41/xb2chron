@@ -116,8 +116,6 @@ bool GfGameInsideBattleLock::isInside(const mm::Vec3& pos) {
     return inside;
 }
 
-GfGameInsideBattleLock::~GfGameInsideBattleLock() {}
-
 template <typename T>
 void GfGameInsideBattleLock::updateInfoByGmk() {
     auto f = [this](const gmk::AGmkBase& gmk) {

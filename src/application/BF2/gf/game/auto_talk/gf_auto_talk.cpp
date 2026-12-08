@@ -274,10 +274,6 @@ void GfAutoTalkManager::seqUpdate(float dt) {
     }
 }
 
-GfAutoTalk::~GfAutoTalk() {
-    dispose();
-}
-
 GfAutoTalkList::~GfAutoTalkList() {
     dispose();
 }

@@ -13,7 +13,7 @@ namespace fw {
 // table 0x7100B41858 there and clears its instance)
 class LightManager : public ::fw::ManagerObject, public ::mm::mtl::PtrSingleton< ::fw::LightManager> {
 public:
-    virtual ~LightManager();  // slot 0
+    virtual ~LightManager() {}  // slot 0
     virtual void update(fw::UpdateInfo const&, unsigned int) {}  // slot 8
     // one list per layer (the symbols name mm::mtl::FixedArray<fw::LightManager::Group, 32>; Framework::createManager's
     // value-initialized new calls its out-of-line constructor, 0x18 bytes each, each an IntrusiveListBase). What the

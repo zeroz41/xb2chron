@@ -14,7 +14,7 @@ namespace event {
 // table 0x7100B3D428; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::SeManager>
 class SeManager : public IManager, public mm::mtl::Singleton<SeManager> {
 public:
-    virtual ~SeManager();  // slot 0
+    virtual ~SeManager() {}  // slot 0
     SeManager();  // out of line (Singleton<SeManager>::getPtr calls it)
     // called by the evt_setup script plugin (application/BF2/ScriptPlayText); a result its callers ignore is declared void
     void load(const char* name);

@@ -39,7 +39,7 @@ public:
             m_iconEffects[i] = 0;
         }
     }  // inline: Vector<T>::resize/extend construct in place
-    virtual ~GmkWarp();  // slot 0
+    virtual ~GmkWarp() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

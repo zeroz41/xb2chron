@@ -21,7 +21,9 @@ public:
 
     // inline: GmkManager's constructor inlines it (no symbol)
     GmkBdat() : m_resource(nullptr), m_assetData(nullptr), m_seq(nullptr) {}
-    virtual ~GmkBdat();  // slot 0
+    virtual ~GmkBdat() {
+        dispose();
+    }  // slot 0
     // requests the BDAT file and starts seqWaitResourceLoaded (GmkManager::create calls it)
     // false when the file is already referenced elsewhere (its count is not 1)
     bool create(const CreateInfo& info);

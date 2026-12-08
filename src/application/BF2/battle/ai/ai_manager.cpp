@@ -114,6 +114,4 @@ void AiManager::listenerGfObj(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE*
     }
 }
 
-AiManager::~AiManager() {}
-
 }  // namespace ai

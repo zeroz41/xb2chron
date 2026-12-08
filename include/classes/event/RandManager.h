@@ -11,7 +11,7 @@ namespace event {
 // table 0x7100B3D3C0; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::RandManager>
 class RandManager : public IManager, public mm::mtl::Singleton<RandManager> {
 public:
-    virtual ~RandManager();  // slot 0
+    virtual ~RandManager() {}  // slot 0
     RandManager();  // out of line (Singleton<RandManager>::getPtr calls it)
     // evt_rand.play: returns false while the script has to wait
     bool play(int no);
@@ -29,6 +29,8 @@ public:
     unsigned int m_flags;  // 0x10 (the name is not the original's)
     unsigned int pad_14;
     RandPlayer m_player;  // 0x18 (the name is not the original's)
+    // Switch 2: the D0 deletes 0x9A0 bytes (RandPlayer's 0x980); nothing seen reads 0x998
+    unsigned char pad_998[8];
 };
 }  // namespace event
 

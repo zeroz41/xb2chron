@@ -530,13 +530,6 @@ void GfMenuItemAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuItemAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 void GfMenuItemAdapter::ListConverter::getItemInfo(MenuItemInfo& item) {
     GfMenuItemList* list;
     unsigned int index;
@@ -569,10 +562,6 @@ GfMenuItemAdapter::MissionConverter* GfMenuItemAdapter::IConverter::fromMission(
 
 GfMenuItemAdapter::ListConverter* GfMenuItemAdapter::IConverter::fromList() {
     return nullptr;
-}
-
-GfMenuItemAdapter::ReferenceItemConverter::~ReferenceItemConverter() {
-    m_reference = nullptr;
 }
 
 void GfMenuItemAdapter::ReferenceItemConverter::getItemInfo(MenuItemInfo& item) {

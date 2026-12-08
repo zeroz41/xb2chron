@@ -46,7 +46,7 @@ public:
     };
     // user-provided: construct_n<GmkMapJump> stores the defaults below only (no zero fill of the element first)
     GmkMapJump() {}
-    virtual ~GmkMapJump();  // slot 0
+    virtual ~GmkMapJump() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5
     virtual void update(float);  // slot 6

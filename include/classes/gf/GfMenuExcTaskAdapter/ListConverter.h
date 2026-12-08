@@ -12,7 +12,12 @@ public:
     ListConverter(GfMenuIDList* list, unsigned int index) : m_list(list), m_index(index) {
         m_list->addRef();
     }
-    virtual ~ListConverter();  // slot 0
+    virtual ~ListConverter() {
+        if (m_list != nullptr) {
+            m_list->release();
+            m_list = nullptr;
+        }
+    }  // slot 0
     virtual void getTaskID(unsigned int& taskId);  // slot 2
     virtual void fromList();  // slot 3; does nothing
     GfMenuIDList* m_list;  // referenced

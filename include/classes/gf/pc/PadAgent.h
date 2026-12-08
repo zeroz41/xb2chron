@@ -18,7 +18,7 @@ class PadAgent : public ::gf::pc::Agent {
 public:
     PadAgent(unsigned int padNo);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
-    virtual ~PadAgent();  // slot 1
+    virtual ~PadAgent() {}  // slot 1
     virtual void setup(gf::GfComPropertyPc&);  // slot 3
     virtual void cleanup(gf::GfComPropertyPc&);  // slot 4
     virtual void update(fw::UpdateInfo const&, gf::GfComPropertyPc&);  // slot 5

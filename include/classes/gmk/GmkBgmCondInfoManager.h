@@ -13,7 +13,12 @@ class GmkBgmCondInfoManager : public ::mm::mtl::PtrSingleton< ::gmk::GmkBgmCondI
 public:
     // inline: GmkManager's constructor inlines it (no symbol)
     GmkBgmCondInfoManager() : m_current(nullptr) {}
-    virtual ~GmkBgmCondInfoManager();  // slot 0
+    virtual ~GmkBgmCondInfoManager() {
+        m_current = nullptr;
+        for (mm::mtl::IntrusiveList<GmkBgmCondInfo>::iterator it = m_list.begin(); it != m_list.end();) {
+            it = m_list.erase(it);
+        }
+    }  // slot 0
     // 0x8: a list the destructor empties (its element type and the name are not known)
     // 1.0.0's: the field's gimmick BGM from m_current's row (0 when none)
     void applyFieldBgm() const;

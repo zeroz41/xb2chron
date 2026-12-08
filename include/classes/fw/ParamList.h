@@ -19,7 +19,7 @@ public:
     };
 
     ParamList() : m_count(0), m_entries(nullptr) {}  // inline: ParamBuilder::importBinary's code has it
-    virtual ~ParamList();  // slot 0
+    virtual ~ParamList() {}  // slot 0
 
     // the entry at index, none past the end (inline: the name is not the original's)
     ParamAdapter getAdapter(unsigned int index) const {

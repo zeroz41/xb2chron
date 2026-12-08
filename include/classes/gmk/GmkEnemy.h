@@ -45,7 +45,7 @@ public:
     // GfComBehaviorEnemy::procMsgObjectNotifyDead calls it
     void onEnemyDead(gf::GF_OBJ_HANDLE* handle);
     GmkEnemy() {}  // inline: Vector<GmkEnemy>::resize/extend construct in place with its members' defaults
-    virtual ~GmkEnemy();  // slot 0
+    virtual ~GmkEnemy() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

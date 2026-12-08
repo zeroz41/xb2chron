@@ -27,7 +27,7 @@ public:
     };
     // user-provided: Vector<GmkFieldLock>::resize stores the defaults below only (no zero fill of the element first)
     GmkFieldLock() {}
-    virtual ~GmkFieldLock();  // slot 0
+    virtual ~GmkFieldLock() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

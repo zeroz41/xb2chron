@@ -34,7 +34,7 @@ public:
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     GmkTutorial() {}  // inline: construct_n<GmkTutorial> constructs in place with these stores
-    virtual ~GmkTutorial();  // slot 0
+    virtual ~GmkTutorial() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

@@ -35,7 +35,7 @@ public:
         float m_invisibleYSq;    // 0x2C: "Invisible_Y" (at least Visible_Y + 1) squared
     };
     GmkBlade() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
-    virtual ~GmkBlade();  // slot 0
+    virtual ~GmkBlade() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5
     virtual void update(float);  // slot 6

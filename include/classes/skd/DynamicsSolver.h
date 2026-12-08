@@ -17,7 +17,7 @@ namespace skd {
 class DynamicsSolver {
 public:
     DynamicsSolver(mm::mtl::IAllocator* allocator, const ResSolver& res, unsigned int index);
-    virtual ~DynamicsSolver();  // slot 0
+    virtual ~DynamicsSolver() {}  // slot 0
     virtual void solve(float deltaTime, const CollionArray& collisions, const Packet& packet);  // slot 2
     virtual void solveMT(float deltaTime, const CollionArray& collisions, const Packet& packet,
                          anm::ThreadPool& pool);  // slot 3

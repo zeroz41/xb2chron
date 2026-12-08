@@ -19,7 +19,7 @@ public:
     typedef mm::mtl::FixedList<ScriptData, 512> ScriptList;  // the name is not the original's
 
     AiScriptDataManager() {}
-    virtual ~AiScriptDataManager();  // slot 0
+    virtual ~AiScriptDataManager() {}  // slot 0
 
     static void init();
     static void destroy();

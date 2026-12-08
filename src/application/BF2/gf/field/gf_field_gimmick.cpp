@@ -42,10 +42,6 @@
 
 namespace gmk {
 
-GmkAntiBladeAreaManager::~GmkAntiBladeAreaManager() {
-    dispose();
-}
-
 }  // namespace gmk
 
 namespace gf {

@@ -33,7 +33,7 @@ public:
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // user-provided: construct_n<GmkAntiBladeArea> stores the defaults below only (no zero fill of the element first)
     GmkAntiBladeArea() {}
-    virtual ~GmkAntiBladeArea();  // slot 0
+    virtual ~GmkAntiBladeArea() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

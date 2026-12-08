@@ -12,7 +12,7 @@ namespace event {
 // table 0x7100B3C558; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::MotstmManager>
 class MotstmManager : public IManager, public mm::mtl::Singleton<MotstmManager> {
 public:
-    virtual ~MotstmManager();  // slot 0
+    virtual ~MotstmManager() {}  // slot 0
     // inline: no constructor symbol; Singleton<MotstmManager>::getPtr's inlined copy zeroes 0x10..0x17 and builds
     // the StmManager with this name
     MotstmManager() : m_flags(), m_dispFlags(0), m_stmManager("streaming 1(eva lgt hkt)") {}

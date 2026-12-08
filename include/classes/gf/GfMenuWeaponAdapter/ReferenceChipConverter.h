@@ -9,7 +9,7 @@ namespace gf {
 class GfMenuWeaponAdapter::ReferenceChipConverter : public ::gf::GfMenuWeaponAdapter::IConverter {
 public:
     ReferenceChipConverter(const ReferenceChip& chip) : m_chip(chip) {}
-    virtual ~ReferenceChipConverter();  // slot 0
+    virtual ~ReferenceChipConverter() {}  // slot 0
     virtual unsigned int getWeaponID();  // slot 2
     ReferenceChip m_chip;
 };

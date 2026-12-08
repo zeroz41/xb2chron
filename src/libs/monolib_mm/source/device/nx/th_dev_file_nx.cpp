@@ -5206,12 +5206,6 @@ DevGraphCB::DevGraphCB() {
     }
 }
 
-GraphQue::~GraphQue() {
-    if (m_buf[0] != nullptr) {
-        mtl::MemManager::deallocate(m_buf[0], 0, false);
-        m_buf[0] = nullptr;
-    }
-}
 }  // namespace ml
 
 template ml::reslist<ml::IDevFontInfo*>::~reslist();

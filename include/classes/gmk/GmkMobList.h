@@ -12,7 +12,7 @@ namespace gmk {
 class GmkMobList : public ::gmk::TGmkList< ::gmk::GmkMob, ::gmk::GmkMob::BdatInfo, 4345677u, 2u, ::gmk::GmkMobGob> {
 public:
     explicit GmkMobList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame), m_resetCount(0) {}
-    virtual ~GmkMobList();  // slot 0
+    virtual ~GmkMobList() {}  // slot 0
     virtual void onResetUpdateGmkIndex();  // slot 18
     // onResetUpdateGmkIndex counts the wraps of the update index and resets it every second one (the name is
     // not the original's)

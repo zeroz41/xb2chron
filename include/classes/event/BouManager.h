@@ -21,7 +21,7 @@ public:
     // inline: Singleton<BouManager>::getPtr (0x710014D480, out of line in its callers) holds it; both flag words
     // zeroed, the rectangle from Rect<int>::zero(), both vectors empty
     BouManager() : m_flags(), m_debugFlags() {}
-    virtual ~BouManager();  // slot 0
+    virtual ~BouManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     virtual bool OnMouseButtonDown(ml::EventView*);  // slot 3
     virtual bool OnMouseMove(ml::EventView*);  // slot 4

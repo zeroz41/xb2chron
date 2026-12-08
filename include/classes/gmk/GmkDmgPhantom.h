@@ -13,7 +13,7 @@ public:
     // empty: its Vector<BdatInfo>::resize is the empty-element form (no element stores)
     class BdatInfo {};
     GmkDmgPhantom() {}  // inline: Vector<GmkDmgPhantom>::resize constructs in place with these stores
-    virtual ~GmkDmgPhantom();  // slot 0
+    virtual ~GmkDmgPhantom() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void dispose();  // slot 5

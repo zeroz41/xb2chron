@@ -13,7 +13,7 @@ namespace fw {
 class LayerSetManager : public ::fw::ManagerObject, public ::mm::mtl::PtrSingleton< ::fw::LayerSetManager> {
 public:
     LayerSetManager();
-    virtual ~LayerSetManager();  // slot 0
+    virtual ~LayerSetManager() {}  // slot 0
     virtual bool initialize();  // slot 2
     virtual bool finalize();  // slot 3
     void tail();

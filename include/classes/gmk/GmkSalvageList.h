@@ -13,7 +13,7 @@ namespace gmk {
 class GmkSalvageList : public ::gmk::TGmkList< ::gmk::GmkSalvage, ::gmk::GmkSalvage::BdatInfo, 1447838035u, 2u, ::gmk::GmkSalvageGobCustom> {
 public:
     explicit GmkSalvageList(unsigned int updateGmkNumPerFrame);
-    virtual ~GmkSalvageList();  // slot 0
+    virtual ~GmkSalvageList() {}  // slot 0
     virtual void update(float);  // slot 11
     virtual void debugUpdateMmf();  // slot 13
     virtual void debugDraw() const;  // slot 14

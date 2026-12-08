@@ -31,7 +31,7 @@ public:
     };
     // the stores Vector<GmkEffect>::resize makes in each element
     GmkEffect() : pad_48(0), m_seq(nullptr), pad_a0(nullptr), pad_a8(0), m_effectHandle(0), pad_b0(1), pad_b1(0), pad_b2(0), pad_c0(0), pad_c1(0) {}
-    virtual ~GmkEffect();  // slot 0
+    virtual ~GmkEffect() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

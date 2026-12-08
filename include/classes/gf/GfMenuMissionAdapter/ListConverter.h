@@ -11,7 +11,12 @@ public:
     ListConverter(GfMenuIDList* list, unsigned int index) : m_list(list), m_index(index) {
         m_list->addRef();
     }
-    virtual ~ListConverter();  // slot 0
+    virtual ~ListConverter() {
+        if (m_list != nullptr) {
+            m_list->release();
+            m_list = nullptr;
+        }
+    }  // slot 0
     virtual unsigned int getMissionId();  // slot 2
     GfMenuIDList* m_list;  // referenced
     unsigned int m_index;  // an index of the page shown (getPageIndex)

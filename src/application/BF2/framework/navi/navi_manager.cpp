@@ -77,6 +77,4 @@ void NaviManager::tail() {
     }
 }
 
-NaviManager::~NaviManager() {}
-
 }  // namespace fw

@@ -21,7 +21,7 @@ public:
 class GmkCollision : public TUnk_B6BEE8, public ::fw::IColiEventListener {
 public:
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
-    virtual ~GmkCollision();  // slot 1
+    virtual ~GmkCollision() { dispose(); }  // slot 1
     virtual void enter(fw::IColiEventListener::EnterInfo const&);  // slot 3
     virtual void leave(fw::IColiEventListener::LeaveInfo const&);  // slot 4
     // 1.0.0 has it out of line (0x88 bytes); 3.0.1 inlines it into the destructor and the locks' dispose: it

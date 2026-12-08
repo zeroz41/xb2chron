@@ -661,8 +661,6 @@ void CameraManager::Listener::onWkStandbyLogout() {
 
 TransformManager::~TransformManager() {}
 
-LightManager::~LightManager() {}
-
 ParamManager::~ParamManager() {}
 
 }  // namespace fw

@@ -120,13 +120,6 @@ void GfMenuFieldSkillAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuFieldSkillAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 void GfMenuFieldSkillAdapter::ListConverter::getFieldSkill(MenuFieldSkill& skill) {
     if (m_index == -1 || m_index >= m_list->getSize()) {
         return;
@@ -134,10 +127,6 @@ void GfMenuFieldSkillAdapter::ListConverter::getFieldSkill(MenuFieldSkill& skill
     const MenuFieldSkill& contents = m_list->getContents(m_list->getPageIndex(m_index));
     skill.m_id = contents.m_id;
     skill.m_lv = contents.m_lv;
-}
-
-GfMenuFieldSkillAdapter::ReferenceConverter::~ReferenceConverter() {
-    m_reference = nullptr;
 }
 
 void GfMenuFieldSkillAdapter::ReferenceConverter::getFieldSkill(MenuFieldSkill& skill) {

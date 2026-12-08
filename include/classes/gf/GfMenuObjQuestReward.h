@@ -44,7 +44,7 @@ public:
     // original's references are merged into one 16-byte clear before those stores, which only happens when the
     // other clears are not in the constructor)
     RewardListener() : m_quest(), m_number() {}
-    virtual ~RewardListener();  // slot 0
+    virtual ~RewardListener() {}  // slot 0
     virtual void reciveEvent(ui::EventData const&, unsigned int);  // slot 2
     unsigned char pad_0C[0x10];
     unsigned char pad_1C[4];

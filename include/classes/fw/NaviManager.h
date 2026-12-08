@@ -14,7 +14,7 @@ namespace fw {
 class NaviManager : public ::fw::ManagerObject, public ::mm::mtl::PtrSingleton< ::fw::NaviManager> {
 public:
     NaviManager();
-    virtual ~NaviManager();  // slot 0
+    virtual ~NaviManager() {}  // slot 0
     virtual bool initialize();  // slot 2: creates the navigation mesh manager
     virtual bool finalize();  // slot 3
     // hands the mesh resource to the navigation mesh manager; false before initialize

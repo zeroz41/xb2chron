@@ -28,7 +28,7 @@ public:
         QuestFlagCond m_questFlag;            // the row's QuestFlag/Min/Max
         BootedGmkCond m_bootedGmk;            // the row's OP_gimmickType/ID
     };
-    virtual ~GmkClimbing();  // slot 0
+    virtual ~GmkClimbing() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

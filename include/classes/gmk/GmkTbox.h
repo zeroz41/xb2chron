@@ -32,7 +32,7 @@ public:
         float m_invisibleRadiusSq;    // 0xC: its RSC_ID row's "invisible_Radius", squared
     };
     GmkTbox() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
-    virtual ~GmkTbox();  // slot 0
+    virtual ~GmkTbox() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

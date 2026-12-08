@@ -503,13 +503,6 @@ void GfMenuArtsAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuArtsAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 void GfMenuArtsAdapter::ListConverter::getArtsInfo(MenuArtsInfo& info) {
     GfMenuArtsList* list;
     unsigned int index;
@@ -531,13 +524,6 @@ unsigned int GfMenuArtsAdapter::ListConverter::getDriverId() {
     return m_driverId;
 }
 
-GfMenuArtsAdapter::ListReferenceDriverConverter::~ListReferenceDriverConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 void GfMenuArtsAdapter::ListReferenceDriverConverter::getArtsInfo(MenuArtsInfo& info) {
     GfMenuArtsList* list;
     unsigned int index;
@@ -557,14 +543,6 @@ void GfMenuArtsAdapter::ListReferenceDriverConverter::getArtsInfo(MenuArtsInfo& 
 
 unsigned int GfMenuArtsAdapter::ListReferenceDriverConverter::getDriverId() {
     return GfMenuReference::getReferenceDriverID(m_reference);
-}
-
-GfMenuArtsAdapter::ListReferenceDriverConverterReferenceIndex::~ListReferenceDriverConverterReferenceIndex() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-    m_index = nullptr;
 }
 
 void GfMenuArtsAdapter::ListReferenceDriverConverterReferenceIndex::getArtsInfo(MenuArtsInfo& info) {

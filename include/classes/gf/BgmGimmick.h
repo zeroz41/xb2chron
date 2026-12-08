@@ -11,7 +11,7 @@ namespace gf {
 class BgmGimmick : public ::gf::BgmTrack, public ::mm::mtl::PtrSingleton< ::gf::BgmGimmick> {
 public:
     explicit BgmGimmick(GfFieldBgm* fieldBgm);
-    virtual ~BgmGimmick();  // slot 0
+    virtual ~BgmGimmick() {}  // slot 0
     virtual const char* getTrackName() const;  // slot 2
     virtual void update(fw::UpdateInfo const&);  // slot 4
 };

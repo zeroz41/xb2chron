@@ -43,7 +43,7 @@ public:
             return last;
         }
     };
-    virtual ~ModelManager();  // slot 0
+    virtual ~ModelManager() {}  // slot 0
     virtual void update(fw::UpdateInfo const&, unsigned int);  // slot 8
     mm::mtl::FixedArray<Group, 32> m_groups;  // by layer; update updates the layers whose bits it is given
 };

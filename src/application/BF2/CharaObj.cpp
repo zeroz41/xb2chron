@@ -2073,8 +2073,6 @@ void MotstmManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
-MotstmManager::~MotstmManager() {}
-
 MstxtRes::MstxtRes(const char* name) : m_flags(0), m_name(name) {
     m_fileName = mm::mtl::Singleton<Extend>::getPtr()->filename(name);
     m_fileName += "_ms";
@@ -8196,8 +8194,6 @@ void SeManager::pan(int id, float pan, float frame, CV_TYPE type) {
 
 SeManager::SeManager() : pad_10(0), m_loadCount(0) {}
 
-SeManager::~SeManager() {}
-
 bool UIManager::openSkip(bool& result) {
     if (!(m_openFlags & 1)) {
         m_openFlags |= 1;
@@ -9853,8 +9849,6 @@ void BouManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
-BouManager::~BouManager() {}
-
 }  // namespace event
 
 #include "classes/event/ManiManager.h"
@@ -10614,9 +10608,6 @@ void CpuManager::OnEventProc(event::MSG_TYPE msg) {
 namespace event {
 
 // RandManager's table is emitted by OnEventProc; its D2 inlines the RandPlayer's (0x710014B070)
-RandManager::~RandManager() {}
-
-RandPlayer::~RandPlayer() {}
 
 // 1.0.0's LightManager::clearEvtLight
 inline void LightManager::clearEvtLight() {

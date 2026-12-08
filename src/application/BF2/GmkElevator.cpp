@@ -584,8 +584,6 @@ GmkRoutePointList::~GmkRoutePointList() {}
 
 GmkRoutedEnemyPointList::~GmkRoutedEnemyPointList() {}
 
-GmkMobList::~GmkMobList() {}
-
 void GmkMobList::onResetUpdateGmkIndex() {
     if (++m_resetCount >= 2) {
         m_resetCount = 0;
@@ -1114,8 +1112,6 @@ void GmkSalvageList::debugUpdateMmf() {
 void GmkSalvageList::debugDraw() const {
     TGmkList::debugDraw();
 }
-
-GmkSalvageList::~GmkSalvageList() {}
 
 GmkTutorialList::~GmkTutorialList() {
     dispose();
@@ -2366,11 +2362,7 @@ void GmkDmgPhantomManager::gevPartyMover(gf::GF_OBJ_HANDLE* handle, bool mover) 
     }
 }
 
-GmkDmgPhantom::~GmkDmgPhantom() { dispose(); }
-
 bool GmkDmgPhantom::isValid() const { return m_list != nullptr && m_createInfo.m_data != nullptr; }
-
-GmkPhantomSimple::~GmkPhantomSimple() { dispose(); }
 
 // a gimmick shape's phantom shape (LvlbInfo::m_shape 2: sphere, 3: box, 4: capsule; 1 has none): lbl_71009C652C,
 // read by the phantoms' and the locks' collision setups (the name is not the original's)
@@ -3291,8 +3283,6 @@ void GmkCollection::dispose() {
     AGmkBase::dispose();
 }
 
-GmkCollection::~GmkCollection() { dispose(); }
-
 void GmkCollection::update(float dt) {
     AGmkBase::update(dt);
     if (m_seq) {
@@ -3309,8 +3299,6 @@ void GmkDmgEffect::dispose() {
     AGmkBase::dispose();
 }
 
-GmkDmgEffect::~GmkDmgEffect() { dispose(); }
-
 void GmkDmgSe::dispose() {
     if (m_seHandle != fw::SoundManager::kNoHandle) {
         mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopSe(m_seHandle, 0.0f);
@@ -3319,8 +3307,6 @@ void GmkDmgSe::dispose() {
     AGmkBase::dispose();
 }
 
-GmkDmgSe::~GmkDmgSe() { dispose(); }
-
 void GmkRoutedFootPrintPoint::dispose() {
     if (m_effectHandle != 0) {
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->dead(m_effectHandle);
@@ -3328,10 +3314,6 @@ void GmkRoutedFootPrintPoint::dispose() {
     }
     AGmkBase::dispose();
 }
-
-GmkRoutedFootPrintPoint::~GmkRoutedFootPrintPoint() { dispose(); }
-
-GmkPrecious::~GmkPrecious() { dispose(); }
 
 void GmkPrecious::create(const CreateInfo& info) {
     AGmkBase::create(info);
@@ -4205,7 +4187,6 @@ IGmkList* GmkSquadLeader::getBindedSquadMemberList() const {
     return static_cast<const GmkSet*>(m_list->getCreateInfo().m_param)->m_gmkLists[GmkSquadMember::TYPE];
 }
 void GmkSquadMember::create(const CreateInfo& info) { AGmkBase::create(info); }
-GmkRoutedNpc::~GmkRoutedNpc() { dispose(); }
 
 bool GmkRoutedMapObj::canPopGobInst() const {
     if (m_gobInst == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && isPlayerExist()) {
@@ -4305,7 +4286,6 @@ void GmkRoutedMapObj::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HAND
     }
 }
 
-GmkRoutedMapObj::~GmkRoutedMapObj() { dispose(); }
 GmkSquad::~GmkSquad() { dispose(); }
 
 void GmkSquad::seqUpdate(float) {
@@ -4363,8 +4343,6 @@ void GmkSquad::removeGmkSquadNavi(GmkSquadNavi* navi) {
 
 GmkRoutedEnemyPoint::~GmkRoutedEnemyPoint() { dispose(); }
 
-GmkElevator::~GmkElevator() { dispose(); }
-
 // ---- GmkDmgGimmick
 void GmkDmgGimmick::seqWaitToCreateChild(float) {
     m_seq = &GmkDmgGimmick::seqUpdatePopDepop;
@@ -4408,8 +4386,6 @@ void GmkDmgGimmick::debugDraw() const {
     AGmkBase::debugDraw();
     isValid();
 }
-
-GmkAntiBladeArea::~GmkAntiBladeArea() { dispose(); }
 
 // its phantom (listened to by itself) is made unless the gimmick set says otherwise
 void GmkAntiBladeArea::create(const CreateInfo& info) {
@@ -4456,7 +4432,6 @@ void GmkAntiBladeAreaManager::dispose() {
 }
 
 // ---- GmkSalvageLocator
-GmkSalvageLocator::~GmkSalvageLocator() { dispose(); }
 
 void GmkSalvageLocator::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
     m_isAccessed = true;
@@ -5550,8 +5525,6 @@ void GmkBattleChallengeReward::seqDepopWait(float dt) {
     }
 }
 
-GmkBattleChallengeReward::~GmkBattleChallengeReward() { dispose(); }
-
 gmk::GmkType GmkBattleChallengeReward::getGmkType() const { return TYPE; }
 
 bool GmkBattleChallengeReward::isValid() const { return m_list != nullptr && m_createInfo.m_data != nullptr; }
@@ -5815,8 +5788,6 @@ void GmkBattleChallengePortal::seqWait(float dt) {
     }
 }
 
-GmkBattleChallengePortal::~GmkBattleChallengePortal() { dispose(); }
-
 gmk::GmkType GmkBattleChallengePortal::getGmkType() const { return TYPE; }
 
 bool GmkBattleChallengePortal::isValid() const { return m_list != nullptr && m_createInfo.m_data != nullptr; }
@@ -5933,8 +5904,6 @@ void GmkCamp::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
 }
 
 bool GmkCamp::isFound() const { return gf::GfGameFlag::getLocal(1, m_createInfo.m_bdatId + 0xD869) != 0; }
-
-GmkCamp::~GmkCamp() { dispose(); }
 
 gmk::GmkType GmkCamp::getGmkType() const { return TYPE; }
 
@@ -6138,8 +6107,6 @@ void GmkSealedStone::updateProgress(float progress) {
         createEffect(info->m_feedbackEffectName);
     }
 }
-
-GmkSealedStone::~GmkSealedStone() { dispose(); }
 
 gmk::GmkType GmkSealedStone::getGmkType() const { return TYPE; }
 
@@ -6367,10 +6334,6 @@ bool GmkGrave::reqPopEnemy() const {
     return reqPopEnemy<GmkRoutedEnemy>();
 }
 
-GmkTbox::~GmkTbox() { dispose(); }
-
-GmkKizunaTalk::~GmkKizunaTalk() { dispose(); }
-
 void GmkKizunaTalk::create(const CreateInfo& info) {
     AGmkBase::create(info);
     Bdat::uVal popDist;
@@ -6477,8 +6440,6 @@ void GmkKizunaTalk::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
         gf::GfPlayFactory::createMenuObjCommonText(param);
     }
 }
-
-GmkBlade::~GmkBlade() { dispose(); }
 
 // 1.0.0's out-of-line member; 3.0.1 inlines it (it reads m_current again through the singleton)
 inline void GmkBgmCondInfoManager::applyFieldBgm() const {
@@ -6645,8 +6606,6 @@ void GmkSe::updateInActiveList(float dt) {
     mm::mtl::PtrSingleton<fw::SoundManager>::sys()->setVolume(m_seHandle, volume, 0.0f);
 }
 
-GmkSe::~GmkSe() { dispose(); }
-
 void GmkSe::debugDraw() const {
     if (isValid() && m_popCondMatched) {
         mm::Mat44 mtx;
@@ -6665,8 +6624,6 @@ void GmkSeLine::dispose() {
     }
     AGmkBase::dispose();
 }
-
-GmkSeLine::~GmkSeLine() { dispose(); }
 
 void GmkSeLine::update(float) {
     debugUpdateMmf();
@@ -6743,8 +6700,6 @@ void GmkTrigger::dispose() {
     AGmkBase::dispose();
 }
 
-GmkTrigger::~GmkTrigger() { dispose(); }
-
 void GmkEvent::disposeGmkPhantom() {
     TGmkActiveList<GmkEvent>::removeGmk(this);
     m_phantom.dispose();
@@ -6805,15 +6760,11 @@ void GmkEvent::dispose() {
     AGmkBase::dispose();
 }
 
-GmkEvent::~GmkEvent() { dispose(); }
-
 void GmkTutorial::dispose() {
     pad_f0 = 0;
     disposeGmkPhantom();
     AGmkBase::dispose();
 }
-
-GmkTutorial::~GmkTutorial() { dispose(); }
 
 void GmkMapObj::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
     AGmkBase::onGobEvent(evt, handle);
@@ -6900,10 +6851,6 @@ void GmkMapObj::createGobInst() {
     setup->setInitialScale(m_pos[2].x);
 }
 
-GmkMapObj::~GmkMapObj() { dispose(); }
-
-GmkCollision::~GmkCollision() { dispose(); }
-
 void GmkCollision::create(const CreateInfo& info) {
     dispose();
     m_info = info;
@@ -6955,8 +6902,6 @@ void GmkBattleLock::dispose() {
     m_collision.dispose();
     AGmkBase::dispose();
 }
-
-GmkBattleLock::~GmkBattleLock() { dispose(); }
 
 void GmkBattleLock::update(float) {
     debugUpdateMmf();
@@ -7019,8 +6964,6 @@ void GmkFieldLock::dispose() {
     m_collision.dispose();
     AGmkBase::dispose();
 }
-
-GmkFieldLock::~GmkFieldLock() { dispose(); }
 
 void GmkFieldLock::update(float dt) {
     debugUpdateMmf();
@@ -7177,8 +7120,6 @@ void GmkEffect::update(float dt) {
         }
     }
 }
-
-GmkEffect::~GmkEffect() { dispose(); }
 
 // getYSnapPos with the pop finders' line test (all four build the same config inline; the name is not the
 // original's)
@@ -7798,10 +7739,6 @@ bool GmkForm::create(const mm::Vec3& pos, float rotY) {
 
 void GmkForm::dispose() { pad_0 = 0; }
 
-GmkBdat::~GmkBdat() {
-    dispose();
-}
-
 void GmkBdat::seqWaitResourceLoaded(float) {
     if (m_resource->valid()) {
         m_assetData = m_resource->getAssetData();
@@ -7812,10 +7749,6 @@ void GmkBdat::seqWaitResourceLoaded(float) {
         fw::BdatManager::loadBdatFromMemory(m_createInfo.m_param, m_assetData);
         m_seq = nullptr;
     }
-}
-
-GmkLandmarkManager::~GmkLandmarkManager() {
-    dispose();
 }
 
 void GmkLandmark::onLeavePhantom(const IGmkPhantomEventListener::OnLeaveInfo&) {
@@ -7871,12 +7804,6 @@ void GmkSquadManager::clearGmkSquads() {
 }
 
 // the list emptied by its own loop (written out here: the list's clear() inlined lays the size check out the other way)
-GmkBgmCondInfoManager::~GmkBgmCondInfoManager() {
-    m_current = nullptr;
-    for (mm::mtl::IntrusiveList<GmkBgmCondInfo>::iterator it = m_list.begin(); it != m_list.end();) {
-        it = m_list.erase(it);
-    }
-}
 
 void GmkTbox::BdatInfo::create(unsigned char* fp, int row, const AGmkBase& gmk) {
     m_condition = (unsigned short)Bdat::getValCheck(fp, "Condition", row, 2);
@@ -7983,8 +7910,6 @@ void GmkAreaWeather::dispose() {
     m_phantom.dispose();
     AGmkBase::dispose();
 }
-
-GmkAreaWeather::~GmkAreaWeather() { dispose(); }
 
 bool GmkLandmark::BdatInfo::isCondMatched() const {
     if (m_cndId != 0 && !gf::GfGameCond::isGameCond(m_cndId)) {
@@ -8245,8 +8170,6 @@ void GmkJump::onFsSucceeded() const {
         suceededBigJump();
     }
 }
-
-GmkJump::~GmkJump() { dispose(); }
 
 void GmkLandmark::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_nameId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "MSGID", row, 2);
@@ -9628,7 +9551,6 @@ void GmkWarp::reqRecreateIcon() {
     }
 }
 
-GmkWarp::~GmkWarp() { dispose(); }
 GmkDoor::~GmkDoor() { dispose(); }
 void GmkClimbing::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
@@ -10013,14 +9935,6 @@ void GmkMapGimmick::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
 }
-
-GmkSalvage::~GmkSalvage() { dispose(); }
-
-GmkMapGimmick::~GmkMapGimmick() { dispose(); }
-
-GmkClimbing::~GmkClimbing() { dispose(); }
-
-GmkMapJump::~GmkMapJump() { dispose(); }
 
 void GmkMapObj::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
@@ -10650,8 +10564,6 @@ template void mm::mtl::Vector<gmk::GmkSet*>::expand(unsigned long, unsigned long
 
 namespace gmk {
 
-GmkEnemy::~GmkEnemy() { dispose(); }
-
 void GmkRoutedEnemy::dispose() {
     if (m_navis.size() != 0) {
         m_navis.destroy();
@@ -10659,8 +10571,6 @@ void GmkRoutedEnemy::dispose() {
     m_insts.dispose();
     GmkRoute::dispose();
 }
-
-GmkRoutedEnemy::~GmkRoutedEnemy() { dispose(); }
 
 void GmkEnemy::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_targetPointName = static_cast<unsigned short>(Bdat::getValCheck(bdat.m_fp, "tagetpoint_name", row, 2));

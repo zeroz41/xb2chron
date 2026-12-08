@@ -26,7 +26,7 @@ public:
         unsigned short m_evCondition;  // the row's "EVCondition"
     };
     GmkKizunaTalk() {}
-    virtual ~GmkKizunaTalk();  // slot 0
+    virtual ~GmkKizunaTalk() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

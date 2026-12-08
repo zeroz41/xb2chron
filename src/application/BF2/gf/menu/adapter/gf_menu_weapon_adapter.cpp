@@ -182,8 +182,6 @@ void GfMenuWeaponAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuWeaponAdapter::ReferenceChipConverter::~ReferenceChipConverter() {}
-
 unsigned int GfMenuWeaponAdapter::ReferenceChipConverter::getWeaponID() {
     DataParamAcc acc(4, GfMenuReference::getReferenceBladeID(m_chip.m_reference), GimmickType(0));
     unsigned int weapon = 0;

@@ -169,13 +169,6 @@ void GfMenuHanaPartsAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuHanaPartsAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 unsigned int GfMenuHanaPartsAdapter::ListConverter::getPartsId() {
     if (m_index == -1) {
         return m_list->getContents(m_list->getIndex(false)).m_id;
@@ -184,10 +177,6 @@ unsigned int GfMenuHanaPartsAdapter::ListConverter::getPartsId() {
         return 0;
     }
     return m_list->getContents(m_list->getPageIndex(m_index)).m_id;
-}
-
-GfMenuHanaPartsAdapter::ReferenceNumberConverter::~ReferenceNumberConverter() {
-    m_reference = nullptr;
 }
 
 unsigned int GfMenuHanaPartsAdapter::ReferenceNumberConverter::getPartsId() {

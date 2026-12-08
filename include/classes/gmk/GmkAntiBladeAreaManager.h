@@ -11,7 +11,9 @@ namespace gmk {
 class GmkAntiBladeAreaManager : public ::mm::mtl::PtrSingleton< ::gmk::GmkAntiBladeAreaManager> {
 public:
     GmkAntiBladeAreaManager() : m_active(nullptr) {}
-    virtual ~GmkAntiBladeAreaManager();  // slot 0
+    virtual ~GmkAntiBladeAreaManager() {
+        dispose();
+    }  // slot 0
     void dispose();
     // area unlinked when it is linked, the first remaining area (none when empty) made the active one
     // (GmkAntiBladeArea::onLeavePhantom inlines it: a null check of the area before its node, as in

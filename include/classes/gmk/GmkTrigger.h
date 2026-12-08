@@ -17,7 +17,7 @@ public:
     };
     // user-provided: construct_n<GmkTrigger> stores the defaults below only (no zero fill of the element first)
     GmkTrigger() {}
-    virtual ~GmkTrigger();  // slot 0
+    virtual ~GmkTrigger() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

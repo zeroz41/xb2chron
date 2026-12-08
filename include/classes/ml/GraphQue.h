@@ -10,7 +10,12 @@ class GraphQue {
 public:
     // a queue of two halves of size bytes for owner (DevGraphQue::createQue inlines it; defined in DevGraphQue.h)
     inline GraphQue(DevGraphQue* owner, unsigned int size);
-    virtual ~GraphQue();  // slot 0
+    virtual ~GraphQue() {
+        if (m_buf[0] != nullptr) {
+            mtl::MemManager::deallocate(m_buf[0], 0, false);
+            m_buf[0] = nullptr;
+        }
+    }  // slot 0
     // points the queue at its owner's current half and empties it (createQue and DevGraph::wkTail inline it; the
     // name is not the original's). Defined in DevGraphQue.h
     inline void reset();

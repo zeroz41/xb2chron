@@ -954,11 +954,8 @@ unsigned int BgmTrack::getBgmConditionBgmID(unsigned int id, unsigned int index)
 }
 
 BgmTrack::~BgmTrack() {}
-BgmGimmick::~BgmGimmick() {}
 const char* BgmGimmick::getTrackName() const { return "GimmickBGM"; }
-BgmBattle::~BgmBattle() {}
 const char* BgmBattle::getTrackName() const { return "BattleBGM"; }
-BgmBattleBoss::~BgmBattleBoss() {}
 const char* BgmBattleBoss::getTrackName() const { return "BossBGM"; }
 const char* BgmEvent::getTrackName() const { return "EventBGM"; }
 const char* BgmField::getTrackName() const { return "FieldBGM"; }

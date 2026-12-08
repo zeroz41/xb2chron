@@ -35,6 +35,4 @@ void LayerSetManager::tail() {
     }
 }
 
-LayerSetManager::~LayerSetManager() {}
-
 }  // namespace fw

@@ -37,6 +37,4 @@ void ModelManager::update(const UpdateInfo&, unsigned int layers) {
     }
 }
 
-ModelManager::~ModelManager() {}
-
 }  // namespace fw

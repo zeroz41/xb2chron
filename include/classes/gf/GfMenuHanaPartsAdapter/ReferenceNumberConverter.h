@@ -11,7 +11,9 @@ namespace gf {
 class GfMenuHanaPartsAdapter::ReferenceNumberConverter : public ::gf::GfMenuHanaPartsAdapter::IConverter {
 public:
     ReferenceNumberConverter(mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference) : m_reference(reference) {}
-    virtual ~ReferenceNumberConverter();  // slot 0
+    virtual ~ReferenceNumberConverter() {
+        m_reference = nullptr;
+    }  // slot 0
     virtual unsigned int getPartsId();  // slot 2
     mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_reference;
 };

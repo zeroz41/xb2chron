@@ -12,7 +12,7 @@ class alignas(16) GmkAreaWeather : public ::gmk::AGmkBase {
 public:
     // empty: its Vector<BdatInfo>::resize is the empty-element form (no element stores)
     class BdatInfo {};
-    virtual ~GmkAreaWeather();  // slot 0
+    virtual ~GmkAreaWeather() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

@@ -102,8 +102,6 @@ void DynamicsSolver::resetNodes(const Packet& packet) {
     CalcUtil::initNodes(*packet.m_pBindPose, &m_nodes);
 }
 
-DynamicsSolver::~DynamicsSolver() {}
-
 // addApplyDetectJobs (0x710088C17C) is not identical yet
 
 }  // namespace skd

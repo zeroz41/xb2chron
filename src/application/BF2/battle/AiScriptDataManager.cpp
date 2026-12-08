@@ -45,6 +45,4 @@ const char* AiScriptDataManager::getScriptName(int id) {
     return nullptr;
 }
 
-AiScriptDataManager::~AiScriptDataManager() {}
-
 }  // namespace ai

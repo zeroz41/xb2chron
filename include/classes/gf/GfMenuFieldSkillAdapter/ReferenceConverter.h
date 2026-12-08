@@ -11,7 +11,9 @@ namespace gf {
 class GfMenuFieldSkillAdapter::ReferenceConverter : public ::gf::GfMenuFieldSkillAdapter::IConverter {
 public:
     ReferenceConverter(mm::mtl::IntrusivePtr<GfMenuReferenceFs> reference) : m_reference(reference) {}
-    virtual ~ReferenceConverter();  // slot 0
+    virtual ~ReferenceConverter() {
+        m_reference = nullptr;
+    }  // slot 0
     virtual void getFieldSkill(MenuFieldSkill& skill);  // slot 2
     mm::mtl::IntrusivePtr<GfMenuReferenceFs> m_reference;
 };

@@ -18,7 +18,7 @@ public:
 
     // btl::BattleManager::Initialize constructs it inline in Singleton::getPtr's static
     AiManager() {}
-    virtual ~AiManager();  // slot 0
+    virtual ~AiManager() {}  // slot 0
     virtual void listenerGfObj(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle, unsigned int);  // slot 2
 
     void init();

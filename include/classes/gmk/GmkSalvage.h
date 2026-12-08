@@ -79,7 +79,7 @@ public:
     GmkSalvage()
         : m_seq(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_popDistSq(0.0f), pad_64(0.0f), m_eventLocator(nullptr),
           pad_d0(false), pad_d1(false), pad_128(1), pad_129(0) {}
-    virtual ~GmkSalvage();  // slot 0
+    virtual ~GmkSalvage() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

@@ -40,7 +40,9 @@ public:
             create(*info);
         }
     }
-    virtual ~GfAutoTalk();  // slot 0
+    virtual ~GfAutoTalk() {
+        dispose();
+    }  // slot 0
     void create(const CreateInfo& info);
     bool isValid() const {
         return m_info.m_fp != nullptr && m_info.m_fpMs != nullptr && m_info.m_id > 0 && m_gmkAcc.isValid();

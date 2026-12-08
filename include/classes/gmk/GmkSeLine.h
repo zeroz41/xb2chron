@@ -23,7 +23,7 @@ public:
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     // its row's BdatInfo: GmkSe's (TGmkList<GmkSeLine, GmkSe::BdatInfo, ...>)
     const GmkSe::BdatInfo* getBdatInfo() const { return static_cast<const GmkSe::BdatInfo*>(m_createInfo.m_bdatInfo); }
-    virtual ~GmkSeLine();  // slot 0
+    virtual ~GmkSeLine() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5
     virtual void update(float);  // slot 6

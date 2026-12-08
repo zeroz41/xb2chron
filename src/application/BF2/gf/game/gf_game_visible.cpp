@@ -75,6 +75,4 @@ bool GfGameVisible::isVisible(GF_OBJ_HANDLE* handle) {
     return found & visible;
 }
 
-GfGameVisible::~GfGameVisible() {}
-
 }  // namespace gf

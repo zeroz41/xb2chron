@@ -29,7 +29,7 @@ public:
         float m_size[3];      // 0x30: the shape's sizes
     };
     GmkPhantomSimple() : m_coliObject(nullptr) {}
-    virtual ~GmkPhantomSimple();  // slot 0
+    virtual ~GmkPhantomSimple() { dispose(); }  // slot 0
     // 1.0.0 has it out of line (gmk::GmkPhantomSimple::dispose()); 3.0.1 inlines it (the destructor,
     // GmkDmgPhantom::dispose): the collision object released, the parameters reset
     void dispose() {

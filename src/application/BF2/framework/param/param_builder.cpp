@@ -37,6 +37,4 @@ mm::mtl::IntrusivePtr<ParamList> ParamBuilder::importBinary(void* binary, Reflec
 // it differs only in the slot's address: the original recomputes manager + index * 8 for the store (its own
 // address computation in the store's block, from a zero-extended copy of index), where this reuses the load's
 
-ParamList::~ParamList() {}
-
 }  // namespace fw

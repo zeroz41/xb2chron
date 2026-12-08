@@ -33,7 +33,7 @@ public:
         float m_popDistSq = 0.0f;    // 0x30: BDAT 0x7B's row 1 member 0, squared
     };
     GmkCollection() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
-    virtual ~GmkCollection();  // slot 0
+    virtual ~GmkCollection() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

@@ -17,7 +17,7 @@ namespace gmk {
 // 16-aligned: TGmkList::createGmk reserves its Vector with alignment 16 (the 16-aligned field is not typed yet)
 class alignas(16) GmkRoutedNpc : public ::gmk::GmkRoute, public ::gmk::AGmkNpc {
 public:
-    virtual ~GmkRoutedNpc();  // slot 0
+    virtual ~GmkRoutedNpc() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

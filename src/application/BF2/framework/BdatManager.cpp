@@ -185,8 +185,6 @@ unsigned char* BdatManager::getFp(const char* name) {
     return it->second.m_fp;
 }
 
-BdatManager::~BdatManager() {}
-
 const char* BdatManager::getName() const {
     return "BdatManager";
 }

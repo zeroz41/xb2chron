@@ -16,7 +16,7 @@ public:
     class BdatInfo {};
     // user-provided: Vector<GmkBattleLock>::resize stores the defaults below only (no zero fill of the element first)
     GmkBattleLock() {}
-    virtual ~GmkBattleLock();  // slot 0
+    virtual ~GmkBattleLock() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

@@ -739,13 +739,6 @@ void GfMenuMissionAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuMissionAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 unsigned int GfMenuMissionAdapter::ListConverter::getMissionId() {
     if (m_index < m_list->getSize()) {
         GfMenuIDList* list = m_list;

@@ -50,7 +50,7 @@ public:
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     GmkSe() {}  // inline: construct_n<GmkSe> constructs in place with these stores
-    virtual ~GmkSe();  // slot 0
+    virtual ~GmkSe() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void dispose();  // slot 5
     virtual void update(float);  // slot 6

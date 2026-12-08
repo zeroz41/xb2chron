@@ -13,7 +13,12 @@ public:
         : m_list(list), m_index(index), m_onPage(onPage) {
         m_list->addRef();
     }
-    virtual ~ListConverter();  // slot 0
+    virtual ~ListConverter() {
+        if (m_list != nullptr) {
+            m_list->release();
+            m_list = nullptr;
+        }
+    }  // slot 0
     virtual unsigned int getMapId();  // slot 2
     virtual unsigned int getParam();  // slot 3
     virtual bool isGroupMode();  // slot 4

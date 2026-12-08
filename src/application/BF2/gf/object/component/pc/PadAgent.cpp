@@ -34,8 +34,6 @@ void PadAgent::update(const fw::UpdateInfo& info, GfComPropertyPc& property) {
     m_field.update(info, property);
 }
 
-PadAgent::~PadAgent() {}
-
 mm::mtl::RTTI PadAgent::m_rtti("PadAgent", &Agent::m_rtti, nullptr);
 
 }}  // namespace gf::pc

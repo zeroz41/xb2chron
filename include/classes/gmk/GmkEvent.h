@@ -29,7 +29,7 @@ public:
         QuestFlagCond m_questFlag;        // the row's QuestFlag/Min/Max
     };
     GmkEvent() {}  // inline: construct_n<GmkEvent> constructs in place with these stores
-    virtual ~GmkEvent();  // slot 0
+    virtual ~GmkEvent() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

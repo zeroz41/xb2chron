@@ -27,7 +27,7 @@ public:
     };
     typedef ::mm::mtl::Map<GF_OBJ_HANDLE*, Info*> InfoMap;
 
-    virtual ~GfGameVisible();  // slot 0
+    virtual ~GfGameVisible() {}  // slot 0
     static void build(const GfSetupParam& param);
     void setup();
     static void destroy();

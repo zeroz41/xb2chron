@@ -13,7 +13,9 @@ namespace gf {
 class GfMenuItemAdapter::ReferenceItemConverter : public ::gf::GfMenuItemAdapter::IConverter {
 public:
     ReferenceItemConverter(mm::mtl::IntrusivePtr<IGfMenuReferenceItem> reference) : m_reference(reference) {}
-    virtual ~ReferenceItemConverter();  // slot 0
+    virtual ~ReferenceItemConverter() {
+        m_reference = nullptr;
+    }  // slot 0
     virtual void getItemInfo(gf::MenuItemInfo&);  // slot 2
     mm::mtl::IntrusivePtr<IGfMenuReferenceItem> m_reference;
 };

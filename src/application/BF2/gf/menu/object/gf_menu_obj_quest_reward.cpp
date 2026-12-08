@@ -212,8 +212,6 @@ void GfMenuObjQuestReward::initialize() {
     }
 }
 
-GfMenuObjQuestReward::RewardListener::~RewardListener() {}
-
 void GfMenuObjQuestReward::finalize() {
     GfMenuObject::finalize();
 }

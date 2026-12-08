@@ -16,7 +16,7 @@ public:
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {}
     };
     GmkRoutedFootPrintPoint() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
-    virtual ~GmkRoutedFootPrintPoint();  // slot 0
+    virtual ~GmkRoutedFootPrintPoint() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void dispose();  // slot 5

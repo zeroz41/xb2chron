@@ -126,13 +126,6 @@ void GfMenuZoneMapAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuZoneMapAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 unsigned int GfMenuZoneMapAdapter::ListConverter::getMapId() {
     if (m_index == -1) {
         return m_list->getContents(m_list->getIndex(false)).m_mapId;

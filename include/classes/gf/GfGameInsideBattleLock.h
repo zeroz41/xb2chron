@@ -15,7 +15,7 @@ namespace gf {
 class GfGameInsideBattleLock : public ::mm::mtl::PtrSingleton< ::gf::GfGameInsideBattleLock> {
 public:
     GfGameInsideBattleLock() : m_hasLock(false) {}
-    virtual ~GfGameInsideBattleLock();  // slot 0
+    virtual ~GfGameInsideBattleLock() {}  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();
     static void update(const fw::UpdateInfo& info);

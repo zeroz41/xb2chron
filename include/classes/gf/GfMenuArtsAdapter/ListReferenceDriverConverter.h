@@ -14,7 +14,12 @@ public:
         : m_list(list), m_index(index), m_reference(reference) {
         m_list->addRef();
     }
-    virtual ~ListReferenceDriverConverter();  // slot 0
+    virtual ~ListReferenceDriverConverter() {
+        if (m_list != nullptr) {
+            m_list->release();
+            m_list = nullptr;
+        }
+    }  // slot 0
     virtual void getArtsInfo(MenuArtsInfo& info);  // slot 2
     virtual unsigned int getDriverId();  // slot 3
     GfMenuArtsList* m_list;  // referenced

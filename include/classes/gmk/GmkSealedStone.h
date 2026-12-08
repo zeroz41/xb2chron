@@ -15,7 +15,7 @@ class GmkSealedStone : public ::gmk::AGmkBase {
 public:
     GmkSealedStone() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
     // the overrides its table holds (slot functions still carry their placeholder symbols, given per slot)
-    virtual ~GmkSealedStone();  // slot 0 (~GmkSealedStone)
+    virtual ~GmkSealedStone() { dispose(); }  // slot 0 (~GmkSealedStone)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4 (create)
     virtual void dispose();  // slot 5 (dispose)

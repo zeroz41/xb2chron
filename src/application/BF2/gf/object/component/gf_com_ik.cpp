@@ -307,8 +307,6 @@ const mm::Vec3* GfComIK::Ground::getHitPosSub() const {
     return nullptr;
 }
 
-GfComIK::Ground::~Ground() {}
-
 const mm::Plane* GfComIK::FootGround::getPlane() const {
     const GfEnvProperty::Ground* ground = m_result != nullptr ? m_result->getGround(m_index) : nullptr;
     return ground == nullptr ? nullptr : &ground->m_plane;

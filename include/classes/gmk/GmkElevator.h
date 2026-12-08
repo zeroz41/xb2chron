@@ -61,7 +61,7 @@ public:
     };
     // out of line (0x71005ACB14; Vector<GmkElevator>::resize calls it)
     GmkElevator();
-    virtual ~GmkElevator();  // slot 0
+    virtual ~GmkElevator() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

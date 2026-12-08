@@ -17,7 +17,7 @@ class GmkBattleChallengePortal : public ::gmk::AGmkBase {
 public:
     GmkBattleChallengePortal() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
     // the overrides its table holds
-    virtual ~GmkBattleChallengePortal();  // slot 0 (~GmkBattleChallengePortal)
+    virtual ~GmkBattleChallengePortal() { dispose(); }  // slot 0 (~GmkBattleChallengePortal)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)
     virtual bool isValid() const;  // slot 3 (isValid)
     virtual void dispose();  // slot 5 (dispose)

@@ -16,7 +16,7 @@ class alignas(16) GmkSalvageLocator : public ::gmk::AGmkBase {
 public:
     // its row of the list's BDAT table: nothing of it is kept (Vector<BdatInfo>::resize allocates a byte an element)
     class BdatInfo {};
-    virtual ~GmkSalvageLocator();  // slot 0
+    virtual ~GmkSalvageLocator() { dispose(); }  // slot 0
     void reqDisposeTboxGobInst(float wait) const;
     // sets or clears its object's targetable bits (GfObjSetupGimmick 0x6c, GfObj 0x110: |= 7 / &= ~7)
     void setTargetable(bool targetable) const;

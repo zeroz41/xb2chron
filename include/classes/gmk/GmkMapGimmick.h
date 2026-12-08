@@ -33,7 +33,7 @@ public:
     };
     // user-provided: Vector<GmkMapGimmick>::resize/extend store the defaults below only (no zero fill of the element first)
     GmkMapGimmick() {}
-    virtual ~GmkMapGimmick();  // slot 0
+    virtual ~GmkMapGimmick() { dispose(); }  // slot 0
     void setSolved() const;
     bool isNotSolved() const;
     // creates the effect asset of the LOD model's row and, when it has one (with flag: only a looping one), starts it

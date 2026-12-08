@@ -14,7 +14,7 @@ class GmkBattleChallengeReward : public ::gmk::AGmkBase {
 public:
     GmkBattleChallengeReward() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
     // the overrides its table holds (slot functions still carry their placeholder symbols, given per slot)
-    virtual ~GmkBattleChallengeReward();  // slot 0 (~GmkBattleChallengeReward)
+    virtual ~GmkBattleChallengeReward() { dispose(); }  // slot 0 (~GmkBattleChallengeReward)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)
     virtual bool isValid() const;  // slot 3 (isValid)
     virtual void dispose();  // slot 5 (dispose)

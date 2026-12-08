@@ -16,7 +16,7 @@ public:
     class Impl;
 
     explicit BdatManager(mm::mtl::IAllocator* allocator);
-    virtual ~BdatManager();  // slot 0
+    virtual ~BdatManager() {}  // slot 0
     virtual bool initialize();  // slot 2
     virtual bool finalize();  // slot 3
     virtual const char* getName() const;  // slot 5

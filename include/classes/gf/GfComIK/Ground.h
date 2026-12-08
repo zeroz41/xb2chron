@@ -16,7 +16,7 @@ public:
     virtual const mm::Vec3* getHitPos() const;  // slot 2
     virtual const mm::Plane* getPlaneSub() const;  // slot 3
     virtual const mm::Vec3* getHitPosSub() const;  // slot 4
-    virtual ~Ground();  // slot 5
+    virtual ~Ground() {}  // slot 5
 
     // m_result and one foot ground on it per foot, numbered from 1 (inline: the name is not the original's)
     void setup(const GfEnvProperty* result, unsigned int footCount) {

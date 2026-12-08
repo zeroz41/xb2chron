@@ -12,7 +12,12 @@ public:
     ListConverter(GfMenuFieldSkillList* list, int index) : m_list(list), m_index(index) {
         m_list->addRef();
     }
-    virtual ~ListConverter();  // slot 0
+    virtual ~ListConverter() {
+        if (m_list != nullptr) {
+            m_list->release();
+            m_list = nullptr;
+        }
+    }  // slot 0
     virtual void getFieldSkill(MenuFieldSkill& skill);  // slot 2
     GfMenuFieldSkillList* m_list;  // referenced
     int m_index;  // -1 gives nothing

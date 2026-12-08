@@ -98,13 +98,6 @@ void GfMenuExcTaskAdapter::update(const fw::UpdateInfo& info) {
     }
 }
 
-GfMenuExcTaskAdapter::ListConverter::~ListConverter() {
-    if (m_list != nullptr) {
-        m_list->release();
-        m_list = nullptr;
-    }
-}
-
 void GfMenuExcTaskAdapter::ListConverter::getTaskID(unsigned int& taskId) {
     if (m_index == -1) {
         taskId = m_list->getContents(m_list->getIndex(false)).m_id;

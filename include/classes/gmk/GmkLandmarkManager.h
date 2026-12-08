@@ -11,7 +11,9 @@ namespace gmk {
 // table 0x7100B6C7F0
 class GmkLandmarkManager : public ::mm::mtl::PtrSingleton< ::gmk::GmkLandmarkManager> {
 public:
-    virtual ~GmkLandmarkManager();  // slot 0
+    virtual ~GmkLandmarkManager() {
+        dispose();
+    }  // slot 0
     // not virtual: the destructor and its callers call it directly
     void dispose();
     // landmark linked before the first landmark of the same or a higher category (BdatInfo::m_category), last when

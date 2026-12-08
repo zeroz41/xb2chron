@@ -11,7 +11,7 @@ namespace gf {
 class BgmBattle : public ::gf::BgmTrack, public ::mm::mtl::PtrSingleton< ::gf::BgmBattle> {
 public:
     explicit BgmBattle(GfFieldBgm* fieldBgm);
-    virtual ~BgmBattle();  // slot 0
+    virtual ~BgmBattle() {}  // slot 0
     virtual const char* getTrackName() const;  // slot 2
     virtual void update(fw::UpdateInfo const&);  // slot 4
 };
