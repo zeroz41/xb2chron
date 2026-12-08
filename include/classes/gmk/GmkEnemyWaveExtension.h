@@ -22,9 +22,10 @@ public:
         short m_battleLockName;
         unsigned short m_popTimerCond;
     };
-    // neither GmkEnemy's constructor (construct_n<gmk::GmkEnemy>) nor its copy (Vector<gmk::GmkEnemy>::expand, which
-    // copies up to 0x1d0) writes it
-    GmkEnemyWaveExtension() {}
+    // empty and out of line on Switch 2 (0x71006709C0, 0x71006709D0): GmkEnemy's vector construction and its
+    // destructor call them
+    GmkEnemyWaveExtension();
+    ~GmkEnemyWaveExtension();
     GmkEnemyWaveExtension(const GmkEnemyWaveExtension&) {}
     // reads enemy's WavePopInfo from its row while isInstalledBattleArenaContents or isGameTypeIra holds; its caller
     // is GmkEnemyWave::create
@@ -37,7 +38,19 @@ public:
     // the enemy wave gimmick binding enemy (its list's wave list), none outside the battle arena and Ira
     // (GfQuestTarget::getIconTypeBattle asks)
     GmkEnemyWave* getBindedGmkEnemyWave(const GmkEnemy* enemy) const;
-    void* pad_0;  // size 8: GmkEnemy's size 0x1d8 (TGmkList::getInst's stride)
+    // no fields on Switch 2: GmkEnemy holds it at 0x230 and GmkEnemyMplusExtension at 0x231
+};
+
+// Switch 2 only: the mplus wave's counterpart of GmkEnemyWaveExtension (as GmkEnemyListMplusExtension is GmkEnemyListWaveExtension's), GmkEnemy's member at 0x231 (an empty class:
+// GmkEnemy's vector construction calls its constructor 0x7100672260 right after GmkEnemyWaveExtension's, the
+// destructor its destructor 0x7100672270 right before GmkEnemyWaveExtension's; the class name is not the original's)
+class GmkEnemyMplusExtension {
+public:
+    GmkEnemyMplusExtension();
+    ~GmkEnemyMplusExtension();
+    // getWavePopInfo's clone for the mplus wave (GmkMplusEnemyWave::WaveInfo's constructor calls it): reads enemy's
+    // WavePopInfo from its row while GfGameManager::fn_7100305E50 holds
+    void fn_7100672280(const GmkEnemy* enemy, GmkEnemyWaveExtension::WavePopInfo& info) const;
 };
 }  // namespace gmk
 

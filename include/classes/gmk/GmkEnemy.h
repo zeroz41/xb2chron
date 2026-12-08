@@ -60,6 +60,7 @@ public:
     // 0x1d0: GfQuestTarget::getIconTypeBattle passes its address as this to GmkEnemyWaveExtension's
     // getBindedGmkEnemyWave (the name is not the original's)
     GmkEnemyWaveExtension pad_1d0;
+    GmkEnemyMplusExtension m_mplusWaveExt;  // 0x231 (the name is not the original's)
     // its game objects, as GmkManager::collectGameObjsUnbound<T> reads them inline (the names are not the
     // original's)
     unsigned int getGobInstNum() const { return m_insts.m_popInfo.getGobInstNum(); }

@@ -67,13 +67,8 @@ public:
     typedef void (TGmkList::*SeqFunc)(float);
     // the count of gimmicks seqUpdate updates a frame comes from the creator (GmkSet::createGmkLists)
     // every list shares the gimmick object listener (GmkGobEventListener::addRef); the destructor releases it
-    explicit TGmkList(unsigned int updateGmkNumPerFrame)
-        : m_resource(nullptr), m_assetData(nullptr), m_xformSection(nullptr), m_xforms(nullptr), m_infoSection(nullptr), m_infos(nullptr),
-          m_gmkSection(nullptr), m_gmkData(nullptr), m_strings(nullptr), m_bdatFp(nullptr),
-          m_bdatInfos(fw::FrameworkMemory::getAllocator(5)), m_gmks(fw::FrameworkMemory::getAllocator(5)), m_seq(nullptr),
-          m_updateGmkNumPerFrame(updateGmkNumPerFrame), m_updateGmkIndex(0) {
-        GmkGobEventListener::addRef();
-    }
+    // defined outside the class (no inline hint): GmkSet::createGmkLists calls each instance's out of line
+    explicit TGmkList(unsigned int updateGmkNumPerFrame);
     virtual ~TGmkList();  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
@@ -155,6 +150,15 @@ gmk::AGmkBase* TGmkList<T0, T1, T2, T3, T4>::getInst(unsigned int index) const {
 template <typename T0, typename T1, unsigned int T2, unsigned int T3, typename T4>
 unsigned char* TGmkList<T0, T1, T2, T3, T4>::getBindedBdatFp() const {
     return m_bdatFp;
+}
+
+template <typename T0, typename T1, unsigned int T2, unsigned int T3, typename T4>
+TGmkList<T0, T1, T2, T3, T4>::TGmkList(unsigned int updateGmkNumPerFrame)
+    : m_resource(nullptr), m_assetData(nullptr), m_xformSection(nullptr), m_xforms(nullptr), m_infoSection(nullptr), m_infos(nullptr),
+      m_gmkSection(nullptr), m_gmkData(nullptr), m_strings(nullptr), m_bdatFp(nullptr),
+      m_bdatInfos(fw::FrameworkMemory::getAllocator(5)), m_gmks(fw::FrameworkMemory::getAllocator(5)), m_seq(nullptr),
+      m_updateGmkNumPerFrame(updateGmkNumPerFrame), m_updateGmkIndex(0) {
+    GmkGobEventListener::addRef();
 }
 
 template <typename T0, typename T1, unsigned int T2, unsigned int T3, typename T4>

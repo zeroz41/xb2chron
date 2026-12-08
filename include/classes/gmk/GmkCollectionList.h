@@ -21,7 +21,8 @@ public:
         int m_mapId;  // the map's row, -1 when it has none
         unsigned char m_repopTime;  // its "m_repoptime"
     };
-    explicit GmkCollectionList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame) {}
+    // out of line (GmkSet::createGmkLists calls it)
+    explicit GmkCollectionList(unsigned int updateGmkNumPerFrame);
     virtual ~GmkCollectionList();  // slot 0
     virtual void create(gmk::IGmkList::CreateInfo const&);  // slot 9
     BdatInfo m_bdatInfo;  // 0x228 (the name is not the original's)

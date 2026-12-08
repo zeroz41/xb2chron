@@ -51,11 +51,13 @@ public:
             // how many objects the slot has: its two lists' sizes (PopInfo::getGobInstNum adds the four slots';
             // inline, the name is not the original's)
             unsigned char getGobInstNum() const {
-                if (pad_10 == nullptr || pad_18 == nullptr) {
+                if (!isCreated()) {
                     return 0;
                 }
                 return pad_10->size() + pad_18->size();
             }
+            // whether it holds both lists (the name is not the original's)
+            bool isCreated() const { return pad_10 != nullptr && pad_18 != nullptr; }
             // the defaults: Vector<GmkEnemy>::resize's stores (gaps at 0xd and 0x22 not set), as PopInfo::create
             // 0x7100583BAC resets each slot before it reads the row. The names m_eneId..m_chestHeight are not the
             // original's: the columns create reads into them.

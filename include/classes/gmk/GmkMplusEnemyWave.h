@@ -55,7 +55,7 @@ public:
     // one of its enemies (0x18 bytes; GmkEnemyWave::WaveInfo without the party flag: the name is inferred from it)
     struct WaveInfo {
         WaveInfo() {}
-        // out of line (create calls it): the enemy's pop settings from fn_7100672280, copied member by member
+        // out of line (create calls it): the enemy's pop settings from GmkEnemyMplusExtension::fn_7100672280, copied member by member
         WaveInfo(unsigned short index, GmkEnemy* enemy);
         GmkEnemy* m_enemy;
         float m_timer;  // 0x8: requestPopWaveEnemy's timer (the name is not the original's)

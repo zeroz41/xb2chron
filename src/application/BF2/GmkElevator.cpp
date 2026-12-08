@@ -392,6 +392,10 @@ static inline const char* getGmkKindName(const char** names, unsigned int type) 
 namespace gmk {
 
 // ---- GmkEnemyWaveExtension's pop settings reader
+GmkEnemyWaveExtension::GmkEnemyWaveExtension() {}
+
+GmkEnemyWaveExtension::~GmkEnemyWaveExtension() {}
+
 void GmkEnemyWaveExtension::getWavePopInfo(const GmkEnemy* enemy, WavePopInfo& info) const {
     if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
         !gf::GfGameManager::fn_7100305E50()) {
@@ -458,7 +462,8 @@ void GmkEnemyWaveExtension::createSealedEnergyEffect(gf::GF_OBJ_HANDLE* handle) 
 }
 
 void GmkEnemyWaveExtension::backHome(const GmkEnemy* enemy) {
-    if (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) {
+    if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+        !gf::GfGameManager::fn_7100305E50()) {
         unsigned int num = enemy->getGobInstNum();
         for (unsigned int i = 0; i < num; i++) {
             btl::Utility::AI_StartActionEscape(enemy->getGobInst(i));
@@ -540,6 +545,23 @@ namespace gmk {
 void GmkEnemyWaveList::debugDraw() const {
     TGmkList::debugDraw();
     m_subList.debugDraw();
+}
+
+// ---- GmkEnemyMplusExtension (Switch 2 only; GmkEnemy's member at 0x231)
+GmkEnemyMplusExtension::GmkEnemyMplusExtension() {}
+
+GmkEnemyMplusExtension::~GmkEnemyMplusExtension() {}
+
+void GmkEnemyMplusExtension::fn_7100672280(const GmkEnemy* enemy, GmkEnemyWaveExtension::WavePopInfo& info) const {
+    if (gf::GfGameManager::fn_7100305E50()) {
+        unsigned char* fp = enemy->m_list->getBindedBdatFp();
+        int row = enemy->m_createInfo.m_bdatId;
+        info.m_partyFlag = Bdat::getValCheck(fp, "party_flag", row, 1);
+        info.m_popPriority = Bdat::getValCheck(fp, "Wpop_Priority", row, 1);
+        info.m_popTimerCond = Bdat::getValCheck(fp, "Wpop_TimerCond", row, 2);
+        info.m_popNumCond = Bdat::getValCheck(fp, "Wpop_PopNumCond", row, 1);
+        info.m_battleLockName = static_cast<short>(Bdat::getValCheck(fp, "battlelockname", row, 2)) - 1;
+    }
 }
 
 // ---- GmkEnemyListMplusExtension, GmkMplusEnemyWaveList (Switch 2 only; GmkEnemyList's member at 0x8a0)
@@ -1164,6 +1186,8 @@ GmkRoutedEnemyList::~GmkRoutedEnemyList() {
     dispose();
 }
 
+GmkCollectionList::GmkCollectionList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame) {}
+
 GmkCollectionList::~GmkCollectionList() {
     dispose();
 }
@@ -1188,6 +1212,8 @@ void GmkSalvageList::debugUpdateMmf() {
 void GmkSalvageList::debugDraw() const {
     TGmkList::debugDraw();
 }
+
+GmkTutorialList::GmkTutorialList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame) {}
 
 GmkTutorialList::~GmkTutorialList() {
     dispose();
@@ -1809,8 +1835,6 @@ void GmkSet::createGmkLists(int id) {
         list->create(info);
     }
 }
-
-GmkMapGimmickList::GmkMapGimmickList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame), m_triggerList(-1) {}
 
 void GmkSet::seqCreateMapBdat(float) {
     createGmkLists(m_createInfo.m_bdatId);
@@ -4650,6 +4674,18 @@ GmkEnemy* GmkEnemyWave::getBindedEnemy(unsigned int index) {
     return &enemies->m_gmks[enemyIndex];
 }
 
+// inline (no copy of its own): its enemies' pop condition taken over (set) and matched or not
+inline void GmkEnemyWave::applyPopCondMatchedEnemies(bool matched) {
+    unsigned int num = getBindedEnemyNum();
+    for (unsigned int i = 0; i < num; i++) {
+        GmkEnemy* enemy = getBindedEnemy(i);
+        if (enemy != nullptr) {
+            enemy->m_insts.m_hasPopCond = 1;
+            enemy->m_insts.m_isPopCondMatched = matched;
+        }
+    }
+}
+
 // whether a list of the gimmick set is still loading: it has a path to load but is not valid yet (an inferred helper;
 // the name is not the original's)
 static inline bool isGmkListLoading(const IGmkList* list) {
@@ -6377,6 +6413,15 @@ GmkMplusEnemyWave::GmkMplusEnemyWave()
     : m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_accessDistSq(0.0f), m_phantom(nullptr), m_seq(nullptr), m_isAccCounted(false),
       m_isCleared(false), m_isChallenge(false), m_isStarted(false), m_isInvincibleMarked(false), m_entries(), m_isEnabled(true) {}
 
+GmkMplusEnemyWave::WaveInfo::WaveInfo(unsigned short index, GmkEnemy* enemy) : m_enemy(enemy), m_timer(0), m_index(index), m_state(0) {
+    GmkEnemyWaveExtension::WavePopInfo popInfo;
+    enemy->m_mplusWaveExt.fn_7100672280(enemy, popInfo);
+    m_popInfo.m_popPriority = popInfo.m_popPriority;
+    m_popInfo.m_popNumCond = popInfo.m_popNumCond;
+    m_popInfo.m_battleLockName = popInfo.m_battleLockName;
+    m_popInfo.m_popTimerCond = popInfo.m_popTimerCond;
+}
+
 inline GmkEnemy* GmkMplusEnemyWave::getBindedEnemy(unsigned int index) {
     const GmkSet* set = static_cast<const GmkSet*>(m_list->getCreateInfo().m_param);
     GmkEnemyList* enemies = static_cast<GmkEnemyList*>(set->m_gmkLists[GmkEnemy::TYPE]);
@@ -7961,6 +8006,9 @@ void GmkNpc::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
 unsigned char* GmkRoutedNpc::getBindedBdatFp() const { return m_list->getBindedBdatFp(); }
 
 int GmkRoutedNpc::getBindedBdatId() const { return m_createInfo.m_bdatId; }
+
+// the count it is given is not used: the list updates none a frame (GmkNpcManager updates the NPCs)
+GmkNpcList::GmkNpcList(unsigned int) : TGmkList(0) {}
 
 void GmkNpcList::createGmk(void* data) {
     TGmkList::createGmk(data);
@@ -10671,7 +10719,7 @@ bool GmkEnemyInsts::BdatInfo::isPopCondMatchedOfSmn() const {
 bool GmkEnemyInsts::PopInfo::hasEneID(unsigned short id, bool popped) const {
     for (unsigned int i = 0; i < 4; i++) {
         const PopEnemyInfo& info = m_enemyInfos[i];
-        if (info.pad_10 == nullptr || info.pad_18 == nullptr) {
+        if (!info.isCreated()) {
             continue;
         }
         if (popped && info.pad_3 < 100) {
@@ -10687,7 +10735,7 @@ bool GmkEnemyInsts::PopInfo::hasEneID(unsigned short id, bool popped) const {
 bool GmkEnemyInsts::PopInfo::hasTypeGenus(unsigned char genus, bool popped) const {
     for (unsigned int i = 0; i < 4; i++) {
         const PopEnemyInfo& info = m_enemyInfos[i];
-        if (info.pad_10 == nullptr || info.pad_18 == nullptr) {
+        if (!info.isCreated()) {
             continue;
         }
         if (popped && info.pad_3 < 100) {
@@ -10724,7 +10772,7 @@ void GmkEnemyInsts::PopInfo::removeDefeatedNamedEnemyInfo() {
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_CHR_EnArrange);
     for (unsigned int i = 0; i < 4; i++) {
         PopEnemyInfo& info = m_enemyInfos[i];
-        if (info.pad_10 != nullptr && info.pad_18 != nullptr && Bdat::getFlagVal(fp, "Flag", info.m_eneId, "Named") != 0 &&
+        if (info.isCreated() && Bdat::getFlagVal(fp, "Flag", info.m_eneId, "Named") != 0 &&
             gf::GfDataEnemy::getEnemySuppress(info.m_eneId) != 0) {
             info.dispose();
         }
@@ -10736,11 +10784,10 @@ gf::GF_OBJ_HANDLE* GmkEnemyInsts::getGobInst(unsigned int index) const {
         const PopInfo::PopEnemyInfo& info = m_popInfo.m_enemyInfos[i];
         unsigned int num = info.getGobInstNum();
         if (index < num) {
-            unsigned char idx = index;
-            if (idx < info.pad_18->size()) {
-                return info.pad_18->at(idx);
+            if (index < info.pad_18->size()) {
+                return info.pad_18->at(index);
             }
-            return info.pad_10->at(idx - info.pad_18->size());
+            return info.pad_10->at(index - info.pad_18->size());
         }
         index -= num;
     }

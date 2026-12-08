@@ -13,8 +13,9 @@ namespace gmk {
 // table 0x7100B6DF28
 class GmkMapGimmickList : public ::gmk::TGmkList< ::gmk::GmkMapGimmick, ::gmk::GmkMapGimmick::BdatInfo, 1196441933u, 2u, ::gmk::GmkMapGimmickGob> {
 public:
-    // 0x71005783E8 (2.0.0's symbols name it): builds TGmkList<GmkMapGimmick> and m_triggerList
-    explicit GmkMapGimmickList(unsigned int updateGmkNumPerFrame);
+    // 0x71005783E8 (2.0.0's symbols name it): builds TGmkList<GmkMapGimmick> and m_triggerList; inline on Switch 2
+    // (GmkSet::createGmkLists calls both TGmkList constructors itself, no copy of its own)
+    explicit GmkMapGimmickList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame), m_triggerList(-1) {}
     virtual ~GmkMapGimmickList();  // slot 0
     virtual gmk::AGmkBase* getInst(unsigned int) const;  // slot 6
     virtual void setUpdateGmkNumPerFrame(unsigned int);  // slot 8
