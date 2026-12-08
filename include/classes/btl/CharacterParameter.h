@@ -417,7 +417,9 @@ public:
     float pad_4c;
     // Reset sets them to 0, 0, -1 and -1 (meaning unknown)
     float pad_50;
-    float pad_54;
+    // the seconds UIManager::UpdateBattleTime shows for a named enemy (IsNamed) while above 0, the smallest of them
+    // when the controlled character's target has none (the name is not the original's)
+    float m_namedBattleTime;
     float pad_58;
     float pad_5c;
     // Set/Add/Min/GetSpecialEnhanceRate's rate by SPECIAL_ENHANCE_TYPE (22 of them; the name is not the original's)

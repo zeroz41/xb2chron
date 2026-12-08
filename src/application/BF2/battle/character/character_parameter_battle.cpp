@@ -736,7 +736,7 @@ void EnemyParameter::BattleStart(int) {
         BattleGlobal::sys()->pad_bit27 = true;
     }
     if (IsNamed()) {
-        BattleGlobal::sys()->pad_bit28 = true;
+        BattleGlobal::sys()->m_namedBattle = true;
     }
     if (BtlSystemBalanceAccess::sys()->IsSpPlayerZombieEnemy(id)) {
         BattleGlobal::sys()->pad_bit25 = true;

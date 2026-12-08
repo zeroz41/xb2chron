@@ -109,11 +109,11 @@ bool Utility::IsSatisfyCondition(int condition) {
                 return false;
             }
             column = "FLD_CondID2";
-            if (((1 << condition) & 0xF0006) && global->pad_bit42) {
+            if (((1 << condition) & 0xF0006) && global->m_conditionsHold) {
                 return true;
             }
         } else {
-            if (global->pad_bit42) {
+            if (global->m_conditionsHold) {
                 if ((1 << condition) & 0x8CCE7) {
                     return true;
                 }

@@ -21,6 +21,7 @@
 #include "classes/gf/GfMenuObjActionWindow.h"
 #include "classes/gf/GfMenuObjArtsPalette.h"
 #include "classes/gf/GfMenuObjBattleTelop.h"
+#include "classes/gf/GfMenuObjBtlTime.h"
 #include "classes/gf/GfMenuObjBladeChange.h"
 #include "classes/gf/GfMenuObjChainIcon.h"
 #include "classes/gf/GfMenuObjDamageBuff.h"
@@ -32,6 +33,7 @@
 #include "mm/Vec3.h"
 #include "plugin/Bdat.h"
 #include <algorithm>
+#include <cmath>
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace btl {
@@ -126,6 +128,81 @@ void UIManager::UpdateRescueUI() {
     m_rescueObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
 }
 
+void UIManager::UpdateBattleTime() {
+    // bound before the branches: the original's store to it addresses the field from a register (stur)
+    gf::GF_OBJ_HANDLE*& shownObj = m_battleTimeObj;
+    bool warning = false;
+    float time;
+    gf::GF_OBJ_HANDLE* obj;
+    if (ChallengeBattleManager::sys()->IsProc()) {
+        time = ChallengeBattleManager::sys()->GetWinWalkRestTime(warning);
+        if (time < 0.0f && !ChallengeBattleManager::sys()->IsResult()) {
+            time = ChallengeBattleManager::sys()->m_time;
+            warning = ChallengeBattleManager::sys()->IsChallengeTimeWarning();
+        }
+        obj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        m_recordObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    } else {
+        BattleGlobal* global = BattleGlobal::sys();
+        if (!global->m_namedBattle || (global->m_challengeAnySuccess && !global->m_conditionsHold)) {
+            time = 0.0f;
+        } else {
+            obj = global->m_controlTargetHandle;
+            const BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(obj);
+            time = 0.0f;
+            const CharacterParameter* param;
+            if (target != nullptr && !target->IsDead(0) &&
+                (param = target->GetCharacterParameterConst(true)) != nullptr && param->IsNamed()) {
+                time = param->m_namedBattleTime;
+            } else {
+                obj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+            }
+            if (!(time > 0.0f)) {
+                for (int i = 23; i < 93; i++) {
+                    const BattleCharacter* enemy = CharacterManager::sys()->GetCharacterConst(i);
+                    if (enemy == nullptr) {
+                        continue;
+                    }
+                    const CharacterParameter* enemyParam = enemy->GetCharacterParameterConst(true);
+                    if (enemyParam != nullptr && enemyParam->IsNamed() && enemyParam->m_hasHateTarget &&
+                        !enemy->IsDead(0) && (time <= 0.0f || enemyParam->m_namedBattleTime < time)) {
+                        obj = enemy->m_handle;
+                        time = enemyParam->m_namedBattleTime;
+                    }
+                }
+            }
+        }
+    }
+    if (time <= 0.0f) {
+        if (m_battleTimeOpen == true) {
+            if (m_recordObj != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && m_recordObj == m_battleTimeObj) {
+                gf::GfMenuObjBtlTime::noticeNewRecord();
+            }
+            gf::GfMenuObjBtlTime::close(0);
+        }
+        m_battleTimeOpen = false;
+        m_timeLimitNoticed = false;
+        m_battleTimeObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        m_recordObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        return;
+    }
+    if (!m_battleTimeOpen) {
+        gf::GfMenuObjBtlTime::open(0, 0);
+        m_battleTimeOpen = true;
+    }
+    if (warning == true && !m_timeLimitNoticed) {
+        gf::GfMenuObjBtlTime::noticeTimeLimit();
+        m_timeLimitNoticed = true;
+    }
+    if (m_recordObj != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && m_recordObj == m_battleTimeObj) {
+        gf::GfMenuObjBtlTime::noticeNewRecord();
+        m_recordObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+    shownObj = obj;
+    // the display's limit: 99:59
+    gf::GfMenuReference::setBattleTime(std::fmin(time, 5999.0f));
+}
+
 void UIManager::UpdateTutorial(const fw::UpdateInfo& info) {
     if (m_tutorialWait > 0.0f) {
         m_tutorialWait -= info.m_frameTime;
@@ -202,6 +279,8 @@ bool UIManager::RegisterTutorial(unsigned int id, float time, bool force) {
     if (gf::GfGameFlag::getLocal(1, id + 0xC710 - top)) {
         return false;
     }
+    // bound here: the original computes the queue's address before the flags and indexes the new entry from it
+    mm::mtl::FixedVector<TutorialInfo, 36>& tutorials = m_tutorials;
     TutorialInfo info;
     info.m_id = id;
     info.m_time = time * 0x40000;
@@ -214,7 +293,7 @@ bool UIManager::RegisterTutorial(unsigned int id, float time, bool force) {
         info.m_wait = true;
         m_waitTutorial = true;
     }
-    m_tutorials.push_back(info);
+    tutorials.push_back(info);
     return true;
 }
 

@@ -18,7 +18,7 @@ namespace btl {
 class ChallengeBattleManager : public ::mm::mtl::PtrSingleton< ::btl::ChallengeBattleManager> {
 public:
     ChallengeBattleManager()
-        : pad_8(nullptr), pad_10(0.0f), pad_14(0.0f), pad_18(0.0f), pad_1c(0.0f), pad_20(0), pad_22(0), pad_24(0),
+        : pad_8(nullptr), m_time(0.0f), pad_14(0.0f), pad_18(0.0f), pad_1c(0.0f), pad_20(0), pad_22(0), pad_24(0),
           pad_26(0), pad_27(0), pad_28(0), pad_29(4), pad_2a(0), pad_2b(0), pad_2c(0), pad_2d(0) {}
     virtual ~ChallengeBattleManager() {}  // slot 0
     // 2.0.0's symbols name it. btl::BattleManager::Initialize calls it after DataManager's create. What it
@@ -47,7 +47,7 @@ public:
     // BattleManager::CheckBattle, Utility::IsEnableEventStart, ...)
     bool IsProc() const;
     // NotifyStartTelop: TalkManager::PlayNarrationVoice(0x30, 0, 0), then pad_1c = 2.75
-    // 2.0.0's symbols name them. What they do: release pad_8 and reset pad_10..pad_2d
+    // 2.0.0's symbols name them. What they do: release pad_8 and reset m_time..pad_2d
     // (GfMenuReference::setBattleTime(0), DataManager's SetPartyGauge(0, false), gf::GfMenuObjBtlTime::reset); Start
     // only while pad_26 is 0 and then loads pad_20/pad_22 from lbl_7100EB7DBC and sets pad_26; End only while pad_26 is
     // set, clears it and sets bit 15 of a halfword in each of DataManager's 18 entries; Retry only while pad_26 is set.
@@ -88,16 +88,16 @@ public:
     bool IsEnableOperate() const;
     bool IsEnableEnemyBattle() const;
     bool IsEnableReturnHome() const;
-    // 2.0.0's symbols name it. What it does: whether getBattleArenaMenuInfo()'s m_value4 (seconds) less pad_10 is at
+    // 2.0.0's symbols name it. What it does: whether getBattleArenaMenuInfo()'s m_value4 (seconds) less m_time is at
     // most 300.
     bool IsChallengeTimeWarning() const;
     // 2.0.0's symbols name it. What it does: the per-frame update: pad_26's state machine (1..3 start, 51 and
     // 101..104 the waves, 151..156 the loss and its retry window, 157..161 the win, 201/202 the exit), then the
-    // gimmick's suspend, pad_2b, the time pad_10 and the state's time pad_14/pad_18, the start telop's narration
+    // gimmick's suspend, pad_2b, the time m_time and the state's time pad_14/pad_18, the start telop's narration
     // (pad_1c), RetireProc and the BGM id pad_24.
     void UpdateProc(const fw::UpdateInfo& info);
     // 2.0.0's symbols name it. What it does: true once pad_2c is set; otherwise, while no pause, camera direction or
-    // chain attack runs, sets pad_2c on game over, or pad_2c and pad_2d once pad_10 reaches the challenge's seconds.
+    // chain attack runs, sets pad_2c on game over, or pad_2c and pad_2d once m_time reaches the challenge's seconds.
     bool CheckChallengeFailure() const;
     // 2.0.0's symbols name it. What it does: drops ether cubes (gf::GfFobjDropitem::emitDropitems) around the
     // controlled character while the arena menu info's float at 0xAD4 is above 0.
@@ -109,7 +109,9 @@ public:
     // the context UpdateProc opens GfMenuObjBtlchTelop's menu with (states 151 and 158); released (and cleared) by
     // Start/End/Retry and by UpdateProc once it terminates
     ::gf::GfMenuCallContext* pad_8;
-    float pad_10;
+    // the challenge's elapsed seconds: UpdateProc adds each frame's time up to the challenge's seconds;
+    // UIManager::UpdateBattleTime shows it once GetWinWalkRestTime has no time left (the name is not the original's)
+    float m_time;
     float pad_14;
     float pad_18;
     float pad_1c;

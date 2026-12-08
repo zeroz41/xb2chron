@@ -61,7 +61,7 @@ inline void ChallengeBattleManager::ResetData() {
         pad_8->release();
         pad_8 = nullptr;
     }
-    pad_10 = 0.0f;
+    m_time = 0.0f;
     pad_14 = 0.0f;
     pad_18 = 0.0f;
     pad_1c = 0.0f;
@@ -165,13 +165,13 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         DataManager::get()->RegisterUpdateAttackParam(true, false);
         gf::GfMenuObjBtlTime::openFromChallengeBattle();
         operate = false;
-        pad_10 = 0.0f;
+        m_time = 0.0f;
         next = 2;
         pad_2c = false;
         pad_2d = false;
         break;
     case 2:
-        pad_10 = 0.0f;
+        m_time = 0.0f;
         pad_2c = false;
         pad_2d = false;
         operate = false;
@@ -180,7 +180,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         }
         break;
     case 3:
-        pad_10 = 0.0f;
+        m_time = 0.0f;
         pad_2c = false;
         pad_2d = false;
         operate = false;
@@ -354,7 +354,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         }
         break;
     case 157: {
-        unsigned int time = pad_10;
+        unsigned int time = m_time;
         time = time < 5999 ? time : 5999;
         gf::GfMenuObjSalvage::setBtlchNewRecord(time < gf::GfGameManager::getBattleArenaMenuInfo()->m_rule.m_value0);
         gf::SCOM_CLEAR_TIME::create(time);
@@ -428,9 +428,9 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
     pad_2b = operate && pad_26 < 200;
     bool pause = BattleGlobal::get()->IsPause(-1);
     if (!pause && next >= 50 && next < 150) {
-        float time = pad_10 + info.m_frameTime;
+        float time = m_time + info.m_frameTime;
         float limit = gf::GfGameManager::getBattleArenaMenuInfo()->m_value4;
-        pad_10 = time < limit ? time : limit;
+        m_time = time < limit ? time : limit;
     }
     if (next == state) {
         pad_14 += info.m_frameTime;
@@ -499,7 +499,7 @@ bool ChallengeBattleManager::CheckChallengeFailure() const {
         return false;
     }
     float limit = gf::GfGameManager::getBattleArenaMenuInfo()->m_value4;
-    if (pad_10 >= limit) {
+    if (m_time >= limit) {
         pad_2c = true;
         pad_2d = true;
         return true;
@@ -706,7 +706,7 @@ bool ChallengeBattleManager::IsEnableReturnHome() const {
 }
 
 bool ChallengeBattleManager::IsChallengeTimeWarning() const {
-    return gf::GfGameManager::getBattleArenaMenuInfo()->m_value4 - pad_10 <= 300.0f;
+    return gf::GfGameManager::getBattleArenaMenuInfo()->m_value4 - m_time <= 300.0f;
 }
 
 }  // namespace btl

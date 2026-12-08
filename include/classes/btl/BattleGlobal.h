@@ -672,7 +672,9 @@ public:
     // (meaning unknown)
     bool pad_bit26 : 1;
     bool pad_bit27 : 1;  // EnemyParameter::BattleStart sets it for a boss (IsBoss); meaning unknown
-    bool pad_bit28 : 1;  // EnemyParameter::BattleStart sets it for a named enemy (IsNamed); meaning unknown
+    // EnemyParameter::BattleStart sets it for a named enemy (IsNamed); UIManager::UpdateBattleTime shows a named
+    // enemy's time while it is set (the name is not the original's)
+    bool m_namedBattle : 1;
     // CharacterManager::PostUpdateProc sets it to whether an enemy answers BattleCharacter::IsScout (meaning
     // unknown)
     bool pad_bit29 : 1;
@@ -698,8 +700,9 @@ public:
     // NotifyShiftTimeOver sets it while UIManager's m_leaderInBattle is set; NotifyShiftNone clears it with pad_bit40
     bool pad_bit41 : 1;
     // while set, Utility::IsSatisfyCondition holds for its conditions 0-2, 5-7, 10, 11, 14, 15 and 19 (1, 2, 16-19 with
-    // m_challengeAnySuccess) without asking FLD_ConditionList (meaning unknown)
-    bool pad_bit42 : 1;
+    // m_challengeAnySuccess) without asking FLD_ConditionList; UIManager::UpdateBattleTime shows named enemies' times
+    // with m_challengeAnySuccess only while it is set (the name is not the original's)
+    bool m_conditionsHold : 1;
     bool pad_bit43 : 1;  // while set, UIManager::UpdateTutorial shows no queued tutorial (meaning unknown)
     // BattleManager::update stops the battle's time (a zero time step) while pad_bit43 or one of these is set
     bool pad_bit44 : 1;
