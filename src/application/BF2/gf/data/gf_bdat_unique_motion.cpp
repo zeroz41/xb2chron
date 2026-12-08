@@ -12,13 +12,20 @@ namespace gf {
 
 class GfBdatUniqueMotion::Impl {
 public:
-    Impl() : m_presets(getAllocator(ALLOCATOR(0))), m_charaInfos(getAllocator(ALLOCATOR(0))) {}
+    // out of line on Switch 2: bdatRefresh and the constructor call 0x71002616A0, the destructors 0x71002616F0, the
+    // two functions right before build (inline in Switch 1's 3.0.1)
+    Impl();
+    ~Impl();
     void build();
     void queryPreset(mm::mtl::FixedQueue<const PresetInfo*, 32>* presets, const PresetKey& key);
 
     mm::mtl::Vector<PresetInfo> m_presets;
     mm::mtl::Map<unsigned short, CharaInfo> m_charaInfos;  // by chara id
 };
+
+GfBdatUniqueMotion::Impl::Impl() : m_presets(getAllocator(ALLOCATOR(0))), m_charaInfos(getAllocator(ALLOCATOR(0))) {}
+
+GfBdatUniqueMotion::Impl::~Impl() {}
 
 void GfBdatUniqueMotion::Impl::build() {
     {

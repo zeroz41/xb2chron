@@ -61,6 +61,8 @@ inline void disposeMob(const GfMobSlotManager::MobInfo& info) {
 }
 }  // namespace
 
+GfMobSlotManager::GfMobSlotManager() : m_slotDistSqs(getAllocator(ALLOCATOR(0))), m_popDistSqLimit(1.0e12f) {}
+
 bool GfMobSlotManager::addFailedPopDistSq(float distSq) {
     if (m_failedPopDistSqs.size() == m_failedPopDistSqs.capacity()) {
         return false;

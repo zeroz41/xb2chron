@@ -20,8 +20,8 @@ namespace fw { class UpdateInfo; }
 
 namespace gf {
 // the mob slots (GfFieldGimmick holds one at 0xF940; its update and createMobInfos are gf_field_gimmick's)
-// table-less; constructed and destroyed inline in GfFieldGimmick's constructor and destructor (1.0.0 has its
-// constructor and disposeMobInfos out of line)
+// table-less; destroyed inline in GfFieldGimmick's destructor (1.0.0 has its constructor and disposeMobInfos out of
+// line; Switch 2's 3.0.1 its constructor)
 class GfMobSlotManager {
 public:
     // one mob's game object and its squared distance from the interest position (createMobInfos pushes them;
@@ -31,9 +31,8 @@ public:
         float m_distSq;
     };
 
-    GfMobSlotManager() : m_popDistSqLimit(1.0e12f) {
-        m_slotDistSqs.setAllocator(getAllocator(ALLOCATOR(0)));
-    }
+    // out of line on Switch 2 (0x71002BF6F0, right before addFailedPopDistSq; GfFieldGimmick's constructor calls it)
+    GfMobSlotManager();
     ~GfMobSlotManager() {
         disposeMobInfos();
     }
@@ -46,11 +45,11 @@ public:
     void createMobInfos();
 
     mm::mtl::FixedVector<MobInfo, 64> m_mobInfos;  // 0x0 (the names of the fields are not the original's)
-    mm::mtl::Map<GF_SLOT_HANDLE*, float> m_slotDistSqs;  // 0x408
+    mm::mtl::Map<GF_SLOT_HANDLE*, float> m_slotDistSqs;  // 0x408 (0x20 bytes on Switch 2)
     // ascending (addFailedPopDistSq inserts each before the first that is not smaller)
-    mm::mtl::FixedVector<float, 64> m_failedPopDistSqs;  // 0x420
+    mm::mtl::FixedVector<float, 64> m_failedPopDistSqs;  // 0x428
     // createMobInfos sets it to the last failed distance, or 0 when there are more mobs than GfObj capacity
-    float m_popDistSqLimit;  // 0x528
+    float m_popDistSqLimit;  // 0x530
 };
 }  // namespace gf
 

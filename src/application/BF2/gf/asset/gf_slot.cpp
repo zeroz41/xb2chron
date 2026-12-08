@@ -82,6 +82,12 @@ void GfSlotBase::deallocate(void* memory) {
     m_allocator.deallocate(memory);
 }
 
+GfSlotBase::GfSlotBase(const char* name, GfSlotAllocator* parent, unsigned int size, bool memoryDebug)
+    : m_slotHandle(reinterpret_cast<GF_SLOT_HANDLE*>(-1)), m_slotSize(size), m_parentSlot(nullptr), m_multiSlot(1),
+      m_slotParam(0), m_memoryDebug(memoryDebug) {
+    m_allocator.setup(name, parent, size, 0x2000, memoryDebug);
+}
+
 const char* GfSlotBase::getName() const {
     ml::CS lock(GfSlotBase::s_section);
     return m_allocator.m_name.m_str;

@@ -14,12 +14,8 @@ namespace gf {
 // original's: they are what 1.0.0's accessors (getSlotHandle, getSlotSize, setParentSlot, getMultiSlot) read.
 class GfSlotBase : public mm::mtl::IAllocator {
 public:
-    // inline in 3.0.1 (GfSlotAll::createSlot holds it; out of line in 1.0.0)
-    GfSlotBase(const char* name, GfSlotAllocator* parent, unsigned int size, bool memoryDebug)
-        : m_slotHandle(reinterpret_cast<GF_SLOT_HANDLE*>(-1)), m_slotSize(size), m_parentSlot(nullptr),
-          m_multiSlot(1), m_slotParam(0), m_memoryDebug(memoryDebug) {
-        m_allocator.setup(name, parent, size, 0x2000, memoryDebug);
-    }
+    // out of line on Switch 2 (0x71001B6CB0: GfSlotAll::createSlot calls it; inline in Switch 1's 3.0.1)
+    GfSlotBase(const char* name, GfSlotAllocator* parent, unsigned int size, bool memoryDebug);
     virtual ~GfSlotBase();  // slot 0
     virtual void* allocate(unsigned long size, unsigned long alignment);  // slot 2
     virtual void deallocate(void* memory);  // slot 3

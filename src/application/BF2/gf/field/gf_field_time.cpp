@@ -31,9 +31,11 @@ struct TimeRange {
 };
 }  // namespace
 
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B52658)
+// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E85C00)
+// kept as data (`used`): Switch 2's getTimeRange loads every bound from it (0x71002D5280, adrp/add per range) where a
+// table the compiler may treat as constant folds into immediate compares
 // the six ranges of the day, then day (7:00 to 18:59, getTimeRangeDN's 6), night (19:00 to 6:59, 7) and the whole day
-static TimeRange s_timeRanges[9] = {
+static TimeRange s_timeRanges[9] __attribute__((used)) = {
     {7, 0, 11, 59}, {12, 0, 15, 59}, {16, 0, 18, 59}, {19, 0, 23, 59}, {0, 0, 4, 59},
     {5, 0, 6, 59},  {7, 0, 18, 59},  {19, 0, 6, 59},  {0, 0, 23, 59},
 };
