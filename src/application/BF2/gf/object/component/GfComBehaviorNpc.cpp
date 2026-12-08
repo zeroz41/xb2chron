@@ -531,8 +531,8 @@ void GfComBehaviorNpc::execTurnCmd(float rotY, float speed, float threshold, flo
 }
 
 void GfComBehaviorNpc::execTurnCmdToPos(const mm::Vec3& pos) {
-    const mm::Vec3& cur = getPos();
-    float angle = atan2f(pos.x - cur.x, pos.z - cur.z);
+    mm::Vec3 dir = pos - getPos();
+    float angle = atan2f(dir.x, dir.z);
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info(static_cast<GfObj*>(m_owner)->m_handle, angle + steer);
     m_turnCmd.create(info);

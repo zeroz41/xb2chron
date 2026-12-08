@@ -27,6 +27,7 @@
 #include "classes/gf/GfComAsm.h"
 #include "gf/GfObjUtil.h"
 #include "gf/GfDataWeapon.h"
+#include "gf/GfDataBlade.h"
 #include "classes/gf/DataParamAcc.h"
 #include "classes/fw/EffectPack.h"
 #include "effect/SendParam.h"
@@ -490,7 +491,7 @@ fw::EffectPack* GfComEffectCaster::getWeaponEffectPack(const char* name) {
         unsigned int type;
         {
             DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
-            type = GfDataWeapon::getEffWeaponType(acc.getWeaponType(-1, false));
+            type = GfDataWeapon::getEffWeaponType(GfDataBlade::fn_71002A50B0(acc, -1));
         }
         fw::EffectPack* found = nullptr;
         for (unsigned int i = 0; i < m_packs.size(); ++i) {

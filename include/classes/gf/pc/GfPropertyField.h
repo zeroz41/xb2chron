@@ -71,6 +71,13 @@ public:
         float m_brakeSlowSpeed;  // StateFieldWaterBrake::update runs C_swim_01 once the PC is this slow
     };
 
+    // m_paramList's entry 0 through its adapter, used without a null check: Switch 2's readers test the list's
+    // count where getParam's do not (StateUtilField::isStop, ignoreOnGroundJump; inline, the name is not the
+    // original's)
+    const MoveParam* getMoveParam() const {
+        return static_cast<const MoveParam*>(m_paramList->getAdapter(0).m_entry->m_data);
+    }
+
     // m_paramList's entry 15 (the name is not the original's)
     struct WallParam {
         unsigned char pad_0[0x34];

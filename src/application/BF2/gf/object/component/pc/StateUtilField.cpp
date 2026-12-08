@@ -140,7 +140,7 @@ gf::GfObj* StateUtilField::getAccessTarget(gf::GfComBehaviorPc& behavior) {
 }
 
 bool StateUtilField::isStop(gf::GfComPropertyPc& property, unsigned int noInputFrames) {
-    return property.m_field.getParam<GfPropertyField::MoveParam>(0)->m_stopFrames <= noInputFrames;
+    return property.m_field.getMoveParam()->m_stopFrames <= noInputFrames;
 }
 
 void StateUtilField::flipAutoRun(gf::GfComPropertyPc& property) {
@@ -194,16 +194,16 @@ float StateUtilField::setAsmSpeedMove(gf::GfComPropertyPc& property) {
 
 bool StateUtilField::isTurnEndRangeCacheInput(gf::GfComPropertyPc& property, const mm::Vec3& dir) {
     float angle = mm::acos(mm::clamp(dir.dot(property.m_moveDir), -1.0f, 1.0f));
-    return property.m_field.getParam<GfPropertyField::MoveParam>(0)->m_turnEndRange >= angle;
+    return property.m_field.getMoveParam()->m_turnEndRange >= angle;
 }
 
 bool StateUtilField::isBackRangeAir(gf::GfComPropertyPc& property) {
     float angle = calcInputDiffAngleVel(property);
-    return angle >= property.m_field.getParam<GfPropertyField::MoveParam>(0)->m_backRangeAir;
+    return angle >= property.m_field.getMoveParam()->m_backRangeAir;
 }
 
 bool StateUtilField::ignoreOnGroundJump(gf::GfComPropertyPc& property, float time) {
-    return property.m_field.getParam<GfPropertyField::MoveParam>(0)->m_groundIgnoreTime > time;
+    return property.m_field.getMoveParam()->m_groundIgnoreTime > time;
 }
 
 void StateUtilField::notifyTurn(gf::GfComBehaviorPc& behavior) {

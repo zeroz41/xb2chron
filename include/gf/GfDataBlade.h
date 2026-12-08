@@ -31,6 +31,10 @@ class GfDataBlade {
 public:
     // fills an affinity chart quest from its chart (GfQuestTask::setupOrderTask passes GfDataQuest::getAchievQuest's)
     static void setupAchievQuest(AchievQuest& quest);
+    // Switch 2: the weapon type of acc's blade (acc.getBlade(index, false)): the blade TUnk_E43D70::fn_710062E580
+    // maps it to, through DataObjBlade::getWeaponType(false, index), else acc.getWeaponType(index, false)
+    // (GfComEffectCaster::getWeaponEffectPack passes -1; placeholder name, the unit's code)
+    static unsigned int fn_71002A50B0(const DataParamAcc& acc, int index);
     // the ids of the blades with field skills (GfFieldCollect::seqWaitDo checks each one's skills); Switch 2 adds
     // count: when not null it gets the list's size (0x7100281820 stores it at both returns; getFsLevelSum passes
     // null, findBladeSkillList and GfMenuObjWorldMap::initialize a local)

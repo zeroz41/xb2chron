@@ -94,7 +94,7 @@ public:
     struct EffectSetUp {
         EffectSetUp()
             : pad_20(nullptr), m_name(nullptr), m_caster(nullptr), m_scale(1.0f), pad_3c(-1.0f), pad_40(1.0f), pad_44(0), pad_46(0), pad_48(0),
-              pad_49(0), pad_4a(0), pad_4b(0), pad_4c(0), pad_4d(0), pad_4e(1), pad_4f(0) {
+              pad_49(0), pad_4a(0), pad_4b(0), pad_4c(0), pad_4d(0), pad_4e(1), pad_4f(0), m_reserved50(false) {
             m_pos = mm::Vec3::zero;
             m_rot = mm::Vec3::zero;
         }
@@ -120,6 +120,9 @@ public:
         unsigned char pad_4d;
         unsigned char pad_4e;
         unsigned char pad_4f;
+        // Switch 2 only (the struct grew to 0x60): cleared by the constructor, copied by effectStart into its send
+        // parameters (the name is not the original's)
+        bool m_reserved50;
     };
 
     // what setup and setupEfp read (the layout is what setupEfp shows; the names are not the original's)

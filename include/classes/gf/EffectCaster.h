@@ -13,8 +13,8 @@ class EffectCaster : public ::fw::EffectCasterBase {
 public:
     // GfComEffectCaster::setupCaster's (inline: its stores are in setupCaster)
     EffectCaster(const fw::EffectPoint* point, unsigned int layer)
-        : EffectCasterBase(point, layer), m_pOwner(nullptr), m_isLeader(false) {
-        m_mtx = mm::Mat44::identity;
+        : EffectCasterBase(point, layer), m_pOwner(nullptr), m_mtx(mm::Mat44::identity), m_isLeader(false) {
+        // Switch 2 copies the matrix by Mat44's copy constructor (ldp/stp q)
         pad_44 = 0;
         pad_48 = 0;
         pad_4c = 0;
