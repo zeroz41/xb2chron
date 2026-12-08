@@ -14,6 +14,8 @@ public:
     DevGraphQue();
     // makes a queue of size bytes per half and keeps it (DevGraph::wkStandbyLogin)
     GraphQue* createQue(unsigned int size);
+    // frees que and drops it from the queues (DevGraph::wkStandbyLogout on Switch 2)
+    bool removeQue(GraphQue* que);
     void flushViewport();
     void pushRect(const mm::Rect<int>& a, const mm::Rect<int>& b, const mm::Rect<int>& c, bool flag);
     void popRect();

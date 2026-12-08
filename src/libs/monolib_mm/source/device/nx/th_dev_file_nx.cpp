@@ -3012,6 +3012,29 @@ DevFileJobTh* DevFileNxTh::createFileValid(mtl::ALLOC_HANDLE handle) {
     return new (handle, nullptr, 0) DevFileJobValidNxTh();
 }
 
+bool DevFileWriterNx::asyncUpdate() {
+    DevFileResult result = DevFileResult();
+    bool written;
+    if (m_cancel || (written = mm::mtl::PtrSingleton<DevFileNxTh>::get()->writeBlock(m_handle, result), m_cancel)) {
+        __atomic_store_n(&m_handle->m_canceled, true, __ATOMIC_SEQ_CST);
+        m_handle->m_state = 6;
+        return m_result == 2;
+    }
+    if (written) {
+        __atomic_store_n(&m_handle->m_written, true, __ATOMIC_SEQ_CST);
+        m_handle->m_state = 5;
+        m_result = 2;
+        return true;
+    }
+    // the result is read before the stores (the original loads it ahead of the handle reloads)
+    int error = result;
+    __atomic_store_n(&m_handle->m_failed, true, __ATOMIC_SEQ_CST);
+    m_handle->m_state = 6;
+    m_handle->m_writeResult = error;
+    m_result = -1;
+    return false;
+}
+
 bool DevFileNxTh::readBlock(FileHandleTh* handle, const char* path) {
     void* buf = mtl::MemManager::allocate(WorkRoot::getMemTMP(), 0x20000, 4, "no name", 0);
     bool result = readBlockSlice(handle, path, buf, 0x20000);
@@ -3516,6 +3539,23 @@ DevFileWriterTh* DevFileArchiveNx::createWriter(mtl::ALLOC_HANDLE) {
 
 DevFileJobTh* DevFileArchiveNx::createFileValid(mtl::ALLOC_HANDLE handle) {
     return new (handle, nullptr, 0) DevFileJobValidArcNxTh();
+}
+
+bool DevFileJobValidArcNxTh::asyncUpdate() {
+    FileHandleTh* handle = m_handle;
+    mm::mtl::FixStr<256> name;
+    DevFileTh::normalizeDvdFileName(name, handle->m_path);
+    MEDIA media = DevFileTh::getMediaType(handle->m_path);
+    DevFileArchiver::FileInfoResult result;
+    if (mm::mtl::PtrSingleton<DevFileArchiver>::get()->getFileInfo(media, name.m_str, result)) {
+        m_handle->m_state = 9;
+        m_result = 2;
+    } else {
+        __atomic_store_n(&m_handle->m_failed, true, __ATOMIC_SEQ_CST);
+        m_handle->m_state = 10;
+        m_result = -1;
+    }
+    return true;
 }
 
 void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
@@ -4858,6 +4898,21 @@ void DevPad::fn_7100B88270(int pad) {
     }
 }
 
+void DevPad::fn_7100B882A0(float gain) {
+    DevPad* dev = get();
+    if (dev != nullptr) {
+        dev->fn_7100BA0C60(gain);
+    }
+}
+
+int DevPad::fn_7100B882C0(int arg) {
+    DevPad* dev = get();
+    if (dev != nullptr) {
+        return dev->fn_7100BA0C70(arg);
+    }
+    return -1;
+}
+
 bool DevPad::wkStandbyLogin() {
     if (!dg::s_bIgnore && !createDevice()) {
         return false;
@@ -4881,6 +4936,11 @@ namespace dg {
 int s_nVSync = -1;
 int s_nVSyncOld = -1;
 bool s_bIgnore;
+int s_nFrameRate = 30;
+bool s_bRateChanged;
+bool s_bFrameTickOld;
+bool s_bFrameTick;
+float s_fFrameTimer;
 }  // namespace dg
 
 void DevGraph::wkStandby() {
@@ -5090,6 +5150,17 @@ bool DevGraph::wkStandbyLogin() {
     return WorkObj::wkStandbyLogin();
 }
 
+bool DevGraphQue::removeQue(GraphQue* que) {
+    for (reslist<GraphQue*>::iterator it = m_ques.begin(); it != m_ques.end(); ++it) {
+        if (*it == que) {
+            delete que;
+            m_ques.erase(it);
+            break;
+        }
+    }
+    return true;
+}
+
 GraphQue* DevGraphQue::createQue(unsigned int size) {
     GraphQue* que = new (WorkUtil::getWorkMem(), nullptr, 0) GraphQue(this, size);
     m_ques.push_back(que);
@@ -5146,6 +5217,45 @@ bool DevGraph::fn_7100B86990() {
 bool DevGraph::fn_7100B869B0() {
     DevGraph* dev = get();
     return dev != nullptr && dev->m_halfRateOdd;
+}
+
+int DevGraph::fn_7100B871A0() {
+    return dg::s_nFrameRate;
+}
+
+void DevGraph::fn_7100B871B0(int rate) {
+    if (dg::s_nFrameRate != rate) {
+        dg::s_bRateChanged = true;
+        dg::s_bFrameTick = true;
+        dg::s_fFrameTimer = 1.0f / 30.0f;
+    }
+    dg::s_nFrameRate = rate;
+}
+
+void DevGraph::fn_7100B87200(float frameTime) {
+    dg::s_bFrameTickOld = dg::s_bFrameTick;
+    dg::s_bRateChanged = false;
+    dg::s_bFrameTick = false;
+    dg::s_fFrameTimer -= frameTime;
+    if (dg::s_fFrameTimer <= 0.0005f) {
+        dg::s_bFrameTick = true;
+        if (frameTime >= 1.0f / 30.0f - 0.0005f) {
+            dg::s_fFrameTimer = 1.0f / 30.0f;
+        } else {
+            do {
+                dg::s_fFrameTimer += 1.0f / 30.0f;
+                dg::s_fFrameTimer = dg::s_fFrameTimer >= 1.0f / 30.0f - 0.0005f ? 1.0f / 30.0f : dg::s_fFrameTimer;
+            } while (dg::s_fFrameTimer <= 0.0005f);
+        }
+    }
+}
+
+float DevGraph::fn_7100B872D0() {
+    return dg::s_fFrameTimer;
+}
+
+bool DevGraph::fn_7100B872E0() {
+    return dg::s_bRateChanged;
 }
 
 void DebDraw::swap() {

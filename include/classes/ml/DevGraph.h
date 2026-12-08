@@ -23,6 +23,15 @@ extern int s_nVSync;
 extern int s_nVSyncOld;
 // isIgnore returns it; DevPad/DevFont log in without their device while it is set
 extern bool s_bIgnore;
+// Switch 2's frame pacing (no symbol names them; the names are proposed): the frame rate (lbl_7100E95468, 30;
+// DevGraph::fn_7100B871B0 sets it), set when the rate changed this frame (lbl_71011D2669), set on the frames whose
+// timer ran out (lbl_71011D266B; DevGraph::cb begins the callbacks' frame only then) and the previous frame's value
+// (lbl_71011D266A), and the timer that counts the frame time down (lbl_71011D266C; DevGraph::fn_7100B87200)
+extern int s_nFrameRate;
+extern bool s_bRateChanged;
+extern bool s_bFrameTickOld;
+extern bool s_bFrameTick;
+extern float s_fFrameTimer;
 }  // namespace dg
 
 // table 0x7100B75C48; its base at 0x1B0 is its singleton (the destructor stores PtrSingleton<ml::DevGraph>'s table
@@ -66,6 +75,17 @@ public:
     // changes it); placed between setVSync and setRenderState. layer::LayerObj keeps two calculation banks at 30
     // and three otherwise
     static int fn_7100B871A0();
+    // Switch 2: sets the frame rate global; a change also flags the frame and restarts the timer at 1/30 s
+    // (nnMain calls it)
+    static void fn_7100B871B0(int rate);
+    // Switch 2: counts the frame timer down by the frame time and flags the frames where it runs out
+    // (WorkRootState::runSingle calls it)
+    static void fn_7100B87200(float frameTime);
+    // Switch 2: the frame timer
+    static float fn_7100B872D0();
+    // Switch 2: whether the timer ran out this frame, or the frame before with previous set (fw::Framework's
+    // updates, LayerActBase, DrResFetch: 22 callers)
+    static bool fn_7100B86C10(bool previous);
     // Switch 2: the bool global lbl_71011D2669 (between fn_7100B871A0 and the DevGraph statics after it in the
     // unit); threadval's tvSwap copies the calculation copy over all six while it is set
     static bool fn_7100B872E0();

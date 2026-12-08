@@ -57,7 +57,8 @@ public:
     virtual void loadLocalVibration(unsigned int, void*, unsigned long) {}  // slot 33
     virtual void fn_7100BA0C50(int pad) {}  // DevPad::fn_7100B88270 passes its pad
     virtual void fn_7100BA0C60(float gain) {}  // DevPadNx's sets its handheld gain
-    virtual int fn_7100BA0C70() { return -1; }
+    // takes an int: the Switch 2 wrapper fn_7100B882C0 passes its argument on, DevPadNx's (0x7100B92CC0) tests it
+    virtual int fn_7100BA0C70(int) { return -1; }
     virtual void viBeginFrame();  // slot 34
 
     // reads the pads into the button words (viBeginFrame runs it each frame)
@@ -86,6 +87,12 @@ public:
     // Switch 2 only (no symbol names it): the device's slot at +0x130 (fn_7100BA0C50) for pad when there is a device,
     // as stopVibration does with stopLocalVibration; fw::PadManager::fn_710018CF40 calls it per control pad
     static void fn_7100B88270(int pad);
+    // Switch 2 only (no symbol names it; the 1.0.0 name isCaprurePad does not fit): the device's slot at +0x138
+    // (fn_7100BA0C60) with gain when there is a device; fw::PadManager::initialize passes 0.65
+    static void fn_7100B882A0(float gain);
+    // Switch 2 only (no symbol names it): the device's slot at +0x140 (fn_7100BA0C70) with the argument when there is
+    // a device, else -1; fw::PadManager::updateControlPadNo calls it
+    static int fn_7100B882C0(int arg);
 
     unsigned char pad_1b8[0x8];
     // the per-pad button words getDown/getUp/getBtn/getDbl return, one per pad of getPadMax(), and the buttons of
