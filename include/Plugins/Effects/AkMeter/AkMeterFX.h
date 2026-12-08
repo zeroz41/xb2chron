@@ -31,4 +31,10 @@ private:
 // AK_PLUGIN_NEW(allocator, CAkMeterFX()): the effect factory the registration (plug-in id 129) holds.
 AK::IAkPlugin* CreateAkMeterFX(AK::IAkPluginMemAlloc* in_pAllocator);
 
+// The meter's global callback, held by its registration (+0x38): on AkGlobalCallbackLocation_Register it calls the
+// global context's slot +0x48 with (effect, company 0, id 129, fn_710096EC10, 0xA0, NULL) and on _Term its slot +0x50
+// with (fn_710096EC10, 0xA0): it (un)registers the meter manager's callback. In AkMeterManager's range; not static
+// (the registration loads it through the GOT).
+void fn_710096EBB0(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation, void* in_pCookie);
+
 #endif

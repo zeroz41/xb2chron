@@ -83,3 +83,7 @@ AKRESULT CAkDelayFXParams::SetParam(AkPluginParamID in_paramID, const void* in_p
     }
     return AK_Success;
 }
+
+// The flanger effect's registration (id 125; its factory reads "D:/wwise/SDK/source/SoundEngine/Plugins/Effects/
+// AkFlanger/AkFlangerFX.cpp"). The SDK places it in AkFlangerFX.cpp; the current split ends this unit with it.
+AK_IMPLEMENT_PLUGIN_FACTORY(AkFlangerFX, AkPluginTypeEffect, AKCOMPANYID_AUDIOKINETIC, 125)

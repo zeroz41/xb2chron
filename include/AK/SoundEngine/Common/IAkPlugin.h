@@ -37,6 +37,8 @@ enum AkPluginType : AkUInt8 {
     AkPluginTypeCodec = 1,
     AkPluginTypeSource = 2,
     AkPluginTypeEffect = 3,
+    AkPluginTypeSink = 7,      // the built-in sinks' registrations
+    AkPluginTypeMetadata = 9,  // the system output metadata's registration
 };
 
 // A speaker setup packed in 32 bits: 0x2D63F10C = 12 channels, standard, 7.1.4 mask; 0x3102 = stereo.
@@ -58,13 +60,17 @@ struct AkChannelConfig {
     AkUInt32 uChannelMask : 20;
 };
 
-// What GetPluginInfo fills: the type byte at 0, the SDK build at 4, the in-place flag at 8.
+// What GetPluginInfo fills: the type byte at 0, the SDK build at 4, the in-place flag at 8, then flag bytes to 0xE.
 struct AkPluginInfo {
     AkPluginType eType;
     AkUInt32 uBuildVersion;
     bool bIsInPlace;
     bool bCanChangeRate;
     bool bReserved;
+    bool bCanProcessObjects;     // 0xB: set by the parametric EQ
+    bool bIsDeviceEffect;
+    bool bCanRunOnObjectConfig;
+    bool bUsesGainAttribute;     // 0xE: set by the parametric EQ
 };
 
 // Format handed to a source's Init: sample rate at 0, channel configuration at 4, then the 16-bit word whose bits 0-5
@@ -175,7 +181,125 @@ public:
     virtual void Execute(AkAudioBuffer* io_pBuffer) = 0;
 };
 
+class IAkGlobalPluginContext;
+
 }  // namespace AK
+
+typedef AK::IAkPlugin* (*AkCreatePluginCallback)(AK::IAkPluginMemAlloc* in_pAllocator);
+typedef AK::IAkPluginParam* (*AkCreateParamCallback)(AK::IAkPluginMemAlloc* in_pAllocator);
+// Where the sound engine calls a global callback (bits of the mask a plug-in registers for).
+enum AkGlobalCallbackLocation {
+    AkGlobalCallbackLocation_Register = 1 << 0,  // the meter's callback (fn_710096EBB0) registers on 1
+    AkGlobalCallbackLocation_Term = 1 << 7,      // and unregisters on 0x80
+};
+typedef void (*AkGlobalCallbackFunc)(AK::IAkGlobalPluginContext* in_pContext, AkGlobalCallbackLocation in_eLocation,
+                                     void* in_pCookie);
+typedef AkUInt32 AkDeviceID;
+struct AkDeviceDescription;
+typedef AKRESULT (*AkGetDeviceListCallback)(AkUInt32& io_maxNumDevices, AkDeviceDescription* out_deviceDescriptions);
+
+class IAkSoftwareCodec;
+class IAkFileCodec;
+class IAkGrainCodec;
+// A codec's factories: a source decoder over a context (stream or bank source), then context-free file and grain
+// codec objects (the codecs' third and fourth entries allocate an object and take no argument).
+typedef IAkSoftwareCodec* (*AkCreateFileSourceCallback)(void* in_pCtx);
+typedef IAkSoftwareCodec* (*AkCreateBankSourceCallback)(void* in_pCtx);
+typedef IAkFileCodec* (*AkCreateFileCodecCallback)();
+typedef IAkGrainCodec* (*AkCreateGrainCodecCallback)();
+
+// A codec's four entry points, copied whole into its registration (+0x50, four pointers).
+struct AkCodecDescriptor {
+    AkCreateFileSourceCallback pFileSrcCreateFunc;
+    AkCreateBankSourceCallback pBankSrcCreateFunc;
+    AkCreateFileCodecCallback pFileCodecCreateFunc;
+    AkCreateGrainCodecCallback pGrainCodecCreateFunc;
+};
+
+namespace AK {
+
+// A statically linked plug-in's registration (0x70 bytes): each plug-in's file defines one as a global whose
+// constructor pushes it on the list g_pAKPluginList (lbl_71011CAD10) that the sound engine walks when it registers
+// its plug-ins. Layout from the _GLOBAL__sub_I functions of the effects, the silence source and the codecs: next at 0,
+// type byte at 8, company 0xC, id 0x10, create functions 0x18/0x20, the codec's legacy file/bank factories 0x28/0x30,
+// register callback and cookie 0x38/0x40 (the meter's), device list 0x48, codec descriptor 0x50.
+class PluginRegistration {
+public:
+    PluginRegistration(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                       AkCreatePluginCallback in_pCreateFunc, AkCreateParamCallback in_pCreateParamFunc,
+                       AkGlobalCallbackFunc in_pRegisterCallback = NULL, void* in_pRegisterCallbackCookie = NULL);
+    PluginRegistration(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID, const AkCodecDescriptor& in_rCodecDescriptor);
+
+    PluginRegistration* pNext;
+    AkPluginType m_eType;
+    AkUInt32 m_ulCompanyID;
+    AkUInt32 m_ulPluginID;
+    AkCreatePluginCallback m_pCreateFunc;
+    AkCreateParamCallback m_pCreateParamFunc;
+    AkCreateFileSourceCallback m_pFileCreateFunc;
+    AkCreateBankSourceCallback m_pBankCreateFunc;
+    AkGlobalCallbackFunc m_pRegisterCallback;
+    void* m_pRegisterCallbackCookie;
+    AkGetDeviceListCallback m_pGetDeviceListFunc;
+    AkCodecDescriptor m_CodecDescriptor;
+};
+
+}  // namespace AK
+
+// Head of the registration list (lbl_71011CAD10, defined with the sound engine's plug-in manager).
+extern AK::PluginRegistration* g_pAKPluginList;
+
+namespace AK {
+
+inline PluginRegistration::PluginRegistration(AkPluginType in_eType, AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                              AkCreatePluginCallback in_pCreateFunc,
+                                              AkCreateParamCallback in_pCreateParamFunc,
+                                              AkGlobalCallbackFunc in_pRegisterCallback,
+                                              void* in_pRegisterCallbackCookie)
+    : pNext(g_pAKPluginList),
+      m_eType(in_eType),
+      m_ulCompanyID(in_ulCompanyID),
+      m_ulPluginID(in_ulPluginID),
+      m_pCreateFunc(in_pCreateFunc),
+      m_pCreateParamFunc(in_pCreateParamFunc),
+      m_pFileCreateFunc(NULL),
+      m_pBankCreateFunc(NULL),
+      m_pRegisterCallback(in_pRegisterCallback),
+      m_pRegisterCallbackCookie(in_pRegisterCallbackCookie),
+      m_pGetDeviceListFunc(NULL),
+      m_CodecDescriptor() {
+    g_pAKPluginList = this;
+}
+
+inline PluginRegistration::PluginRegistration(AkUInt32 in_ulCompanyID, AkUInt32 in_ulPluginID,
+                                              const AkCodecDescriptor& in_rCodecDescriptor)
+    : pNext(g_pAKPluginList),
+      m_eType(AkPluginTypeCodec),
+      m_ulCompanyID(in_ulCompanyID),
+      m_ulPluginID(in_ulPluginID),
+      m_pCreateFunc(NULL),
+      m_pCreateParamFunc(NULL),
+      m_pFileCreateFunc(in_rCodecDescriptor.pFileSrcCreateFunc),
+      m_pBankCreateFunc(in_rCodecDescriptor.pBankSrcCreateFunc),
+      m_pRegisterCallback(NULL),
+      m_pRegisterCallbackCookie(NULL),
+      m_pGetDeviceListFunc(NULL),
+      m_CodecDescriptor(in_rCodecDescriptor) {
+    g_pAKPluginList = this;
+}
+
+}  // namespace AK
+
+// AK_IMPLEMENT_PLUGIN_FACTORY(name, type, company, id): the plug-in's registration object nameRegistration, built
+// from Createname and CreatenameParams.
+#define AK_IMPLEMENT_PLUGIN_FACTORY(_pluginName_, _plugintype_, _companyid_, _pluginid_)                              \
+    AK::IAkPlugin* Create##_pluginName_(AK::IAkPluginMemAlloc* in_pAllocator);                                       \
+    AK::IAkPluginParam* Create##_pluginName_##Params(AK::IAkPluginMemAlloc* in_pAllocator);                          \
+    AK::PluginRegistration _pluginName_##Registration(_plugintype_, _companyid_, _pluginid_, Create##_pluginName_,   \
+                                                      Create##_pluginName_##Params);
+
+// The company id every registration here carries (AkTypes.h).
+#define AKCOMPANYID_AUDIOKINETIC 0
 
 // AK_PLUGIN_NEW(allocator, T) is new (allocator, __FILE__, __LINE__) T: a non-throwing allocation, so the result is
 // tested before the constructor runs.

@@ -49,3 +49,5 @@ void CAkFXSrcSilence::Execute(AkAudioBuffer* io_pBufferOut) {
     io_pBufferOut->uValidFrames = (AkUInt16)uFrames;
     memset(io_pBufferOut->GetInterleavedData(), 0, m_uBytesPerSample * uFrames);
 }
+
+AK_IMPLEMENT_PLUGIN_FACTORY(AkFXSrcSilence, AkPluginTypeSource, AKCOMPANYID_AUDIOKINETIC, 101)
