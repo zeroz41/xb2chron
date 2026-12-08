@@ -48,8 +48,8 @@ LayerAnimeObj::~LayerAnimeObj() {
         mtl::MemManager::deallocate(m_infos, 0, false);
         m_infos = nullptr;
     }
-    m_capacity = 0;
     m_infos = nullptr;
+    m_capacity = 0;
     m_handle.m_handle = 0;
 }
 
@@ -177,6 +177,7 @@ LayerTextureObj::~LayerTextureObj() {
 void LayerTextureObj::textureRelease() {
     if (m_mem != nullptr) {
         for (int i = 0; i < m_texNum; i++) {
+            m_textures[i].delayRelease();
             m_textures[i].~CGLibTextureBuffer();
         }
         if (m_mem != nullptr) {
@@ -254,17 +255,23 @@ void LayerVertexObj::render(unsigned int index) {
 }
 
 LayerResAddTexObj::LayerResAddTexObj(const void* res, unsigned int index)
-    : m_prev(nullptr), m_next(nullptr), m_res(static_cast<const LayerResAddTexHead*>(res)), m_texObj(nullptr) {
-    m_flags = 0;
+    : m_prev(nullptr), m_next(nullptr) {
     m_index = index;
+    m_flags = 0;
+    m_reserved22 = 0;
+    m_reserved24 = 0;
+    m_res = static_cast<const LayerResAddTexHead*>(res);
+    m_texObj = nullptr;
 }
 
 LayerResAddTexObj::LayerResAddTexObj(grlib::CGLibTextureBuffer* buffer, unsigned int index)
     : m_prev(nullptr), m_next(nullptr) {
-    m_flags = FLAG_BUFFER;
     m_index = index;
+    m_reserved22 = 0;
+    m_reserved24 = 0;
     m_buffer = buffer;
     m_texObj = nullptr;
+    m_flags = FLAG_BUFFER;
 }
 
 LayerResAddTexObj::~LayerResAddTexObj() {

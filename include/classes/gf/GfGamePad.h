@@ -22,11 +22,9 @@ enum DWPAD : unsigned int;
 // table 0x7100B55158
 class GfGamePad : public ::mm::mtl::PtrSingleton< ::gf::GfGamePad>, public ::gf::IGfEvent {
 public:
-    // inline: 3.0.1's symbols have no copy (1.0.0's build inlines it too: it registers the listener, then binds the
-    // pad's actions)
-    GfGamePad(const GfSetupParam& param) : m_initialized(false), m_eventPause(false), pad_1a0(0) {
-        initialize(param);
-    }
+    // out of line on Switch 2 (0x71003146B0): the relay takes allocator 0, then it registers the listener and
+    // binds the pad's actions
+    GfGamePad(const GfSetupParam& param);
     virtual ~GfGamePad();  // slot 0
     // the player's pad data: the manager's at 0x50, else fw::PadManager::getControlPadData(0)
     static const fw::PadData& getPadPlayer();
@@ -49,6 +47,7 @@ public:
     // 1.0.0's (inline in 3.0.1)
     void finalize() {
         m_padRelay.unbind();
+        m_boundMode = -1;
         GfEvent::removeEventCallback(this);
         m_initialized = false;
     }
@@ -76,6 +75,9 @@ public:
     // setInterruptPadOnForDebug's (1.0.0; nothing adds to it in 3.0.1): the name is not the original's
     mm::mtl::FixedVector<DWPAD, 64> m_interruptPads;
     unsigned int pad_1a0;  // new in 3.0.1: the constructor zeroes it
+    // Switch 2: the action set changePadInputMode bound last (-1 none: the constructor and finalize store it;
+    // changePadInputMode rebinds only when its mode differs) (the name is not the original's)
+    int m_boundMode;
     unsigned char m_escapeCount;  // checkEmergencyEscape's frame count (the name is not the original's)
 };
 }  // namespace gf

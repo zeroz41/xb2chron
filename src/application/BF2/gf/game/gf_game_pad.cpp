@@ -27,6 +27,12 @@
 
 namespace gf {
 
+GfGamePad::GfGamePad(const GfSetupParam& param)
+    : m_initialized(false), m_eventPause(false), m_padRelay(getAllocator(ALLOCATOR(0))), pad_1a0(0), m_boundMode(-1),
+      m_escapeCount(0) {
+    initialize(param);
+}
+
 GfGamePad::~GfGamePad() {}
 
 void GfGamePad::build(const GfSetupParam& param) {
@@ -66,10 +72,10 @@ void GfGamePad::update(const fw::UpdateInfo& info) {
     pad->clearUniqParams();
     pad->changePadInputMode();
     pad->m_padRelay.update();
-    fw::PadData& data = pad->m_padData;
-    data = fw::PadManager::getControlPadData(0);
+    pad->m_padData = fw::PadManager::getControlPadData(0);
     pad->checkEmergencyEscape();
-    if (GfGameManager::isEnableBattouWithHoodHomura(true) && (data.m_btn & 0x20) == 0 && (data.m_down & 4) != 0) {
+    if (GfGameManager::isEnableBattouWithHoodHomura(true) && (pad->m_padData.m_btn & 0x20) == 0 &&
+        (pad->m_padData.m_down & 4) != 0) {
         GfPlayFactory::createHoodHomuraBattou();
     }
 }

@@ -132,7 +132,7 @@ public:
     // (source and destination; the name is not the original's)
     int m_bloomBlend[2];
     float pad_C0;
-    float pad_C4;
+    unsigned int pad_C4;  // copied as a word (DrEnvColiParameter::updateBloomParams), not a float
     // 0xC8: DrPixlPostObjBloom::calculateFlareBuff passes {[0], [1] / 3} as the "ratio" uniform (name inferred)
     float m_flareRatio[2];
     // 0xD0..0xE8: DrPixlPostObjBloom::calculateLensFlare's settings (the names are not the original's): it draws

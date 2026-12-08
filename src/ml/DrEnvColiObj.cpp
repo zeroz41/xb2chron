@@ -43,9 +43,6 @@ DrEnvColiMan::~DrEnvColiMan() { clear(); }
 void DrEnvColiMan::List::clear() {
     for (DrEnvColiObj* obj = m_head; obj;) {
         DrEnvColiObj* next = obj->m_next;
-        if (obj->m_work) {
-            mtl::MemManager::deallocate(obj->m_work, 0, false);
-        }
         delete obj;
         obj = next;
     }
@@ -61,8 +58,7 @@ void DrEnvColiMan::clear() {
 }
 
 DrEnvColiObj* DrEnvColiMan::createObj(const void* resource) {
-    DrEnvColiObj* obj = new (m_drMan->m_resHandle, nullptr, 0) DrEnvColiObj(m_drMan);
-    obj->setDataAdd(resource);
+    DrEnvColiObj* obj = new (m_drMan->m_resHandle, nullptr, 0) DrEnvColiObj(m_drMan, resource);
     m_stock[DrMan::s_nDblStockIdx].push_back(obj);
     return obj;
 }
@@ -79,11 +75,8 @@ void DrEnvColiMan::update() {
     m_stock[DrMan::s_nDblIdx].m_tail = nullptr;
     for (DrEnvColiObj* obj = m_list.m_head; obj;) {
         DrEnvColiObj* next = obj->m_next;
-        if (obj->m_flags & (1 << DrMan::s_nDblIdx)) {
+        if (obj->m_flags & (1 << DrMan::s_nTriIdx)) {
             m_list.remove(obj);
-            if (obj->m_work) {
-                mtl::MemManager::deallocate(obj->m_work, 0, false);
-            }
             delete obj;
             changed = true;
         }
@@ -240,6 +233,11 @@ bool DrEnvColiMan::testEnvColi(DrEnvColiResult* result, const mm::Vec3& pos, flo
     return hit;
 }
 
+DrEnvColiObj::DrEnvColiObj(DrMan* drMan, const void* data)
+    : m_prev(nullptr), m_next(nullptr), m_data(nullptr), m_work(nullptr), m_drMan(drMan), m_flags(0) {
+    setDataAdd(data);
+}
+
 void DrEnvColiObj::setDataAdd(const void* data) {
     if (m_work) {
         mtl::MemManager::deallocate(m_work, 0, false);
@@ -293,6 +291,13 @@ void DrEnvColiObj::setDataAdd(const void* data) {
             break;
         }
         }
+    }
+}
+
+DrEnvColiObj::~DrEnvColiObj() {
+    if (m_work) {
+        mtl::MemManager::deallocate(m_work, 0, false);
+        m_work = nullptr;
     }
 }
 
@@ -440,7 +445,8 @@ void DrGlobalIBLMan::update() {
     stock.m_tail = nullptr;
     DrGlobalIBLPack* pack = m_list.m_head;
     while (pack) {
-        if (pack->m_flags & (DrGlobalIBLPack::FLAG_RELEASE << idx)) {
+        unsigned int releaseBit = DrGlobalIBLPack::FLAG_RELEASE << DrMan::s_nTriIdx;
+        if (pack->m_flags & releaseBit) {
             DrGlobalIBLPack* next = pack->m_next;
             m_list.remove(pack);
             pack->release();
@@ -462,6 +468,6 @@ DrGlobalIBLPack* DrGlobalIBLMan::createObj(const void* resource) {
     return pack;
 }
 
-void DrGlobalIBLMan::releaseObj(DrGlobalIBLPack* pack) { pack->m_flags |= DrGlobalIBLPack::FLAG_RELEASE << DrMan::s_nDblStockIdx; }
+void DrGlobalIBLMan::releaseObj(DrGlobalIBLPack* pack) { pack->m_flags |= DrGlobalIBLPack::FLAG_RELEASE << DrMan::s_nTriStockIdx; }
 
 }  // namespace ml

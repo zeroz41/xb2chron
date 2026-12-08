@@ -18,6 +18,12 @@ namespace gf {
 // battle states pass their owner's handle and the battle command and state strings GfGameUtil::makeCommandBattle
 // and makeStateBattle made. Its body (168 bytes at 0x710029C9B4) is in this unit.
 void fn_710029C9B4(GF_OBJ_HANDLE* handle, mm::mtl::FixStr<32>& command, mm::mtl::FixStr<32>& state);
+// Placeholder names: out of line on Switch 2 (0x71002F7620, 0x71002F7D70; inlined on Switch 1). Each object
+// appended to the handle's attach 0 (GfMountManager::getAppendHandles) sets state on its GfComAsm (the driver's and
+// enemy's setWeaponBattleState and setWeaponFieldState, GfEvtModelDriver::StateEndBattle::update) or runs command
+// (the driver's and enemy's StateStartBattle and StateEndBattle enter)
+void fn_71002F7620(GF_OBJ_HANDLE* handle, const char* state);
+void fn_71002F7D70(GF_OBJ_HANDLE* handle, const char* command);
 
 // table 0x7100B53BE8; base at 0x0 a counted object (mm::mtl::ReferenceObject: the create functions add the
 // first reference, destroy releases pad_28 with reference_object.h's `m_RefCount > 0`), base at 0x10 the object

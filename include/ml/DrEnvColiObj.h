@@ -115,7 +115,12 @@ struct EnvColiWork {
 // DrEnvColiMan's lists. 0x40 bytes; the field names are not the original's.
 class DrEnvColiObj {
 public:
-    explicit DrEnvColiObj(DrMan* drMan) : m_prev(nullptr), m_next(nullptr), m_data(nullptr), m_work(nullptr), m_drMan(drMan), m_flags(0) {}
+    // out of line on Switch 2 (0x71007E0670, DrEnvColiMan::createObj calls it): it takes the resource and ends
+    // with setDataAdd
+    DrEnvColiObj(DrMan* drMan, const void* data);
+    // frees the work (out of line on Switch 2, 0x71007E08C0: DrEnvColiMan's clear and update call it before
+    // deleting an object)
+    ~DrEnvColiObj();
     void setDataAdd(const void* data);
     // marks the object for release (bit s_nDblStockIdx of m_flags)
     void release();

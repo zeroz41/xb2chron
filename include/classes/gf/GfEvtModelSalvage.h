@@ -8,8 +8,8 @@ namespace gf {
 // table 0x7100B53D28
 class GfEvtModelSalvage : public ::gf::GfEvtModelDriver {
 public:
-    // a driver model whose table is the salvage's (inline: create's code)
-    explicit GfEvtModelSalvage(GfInitParamDriver& param) : GfEvtModelDriver(param) {}
+    // a driver model whose table is the salvage's (out of line on Switch 2: 0x71002F83F0, create calls it)
+    explicit GfEvtModelSalvage(GfInitParamDriver& param);
     // a new salvage model, its first reference taken
     static GfEvtModelSalvage* create(GfInitParamDriver& param);
     // warps the object to pos, turned rotY degrees about y, when it is valid

@@ -33,9 +33,10 @@ public:
     }
     // setupForParty: 1, and its bool argument
     // Switch 2 orders the fields otherwise (GfObjSetupBlade's constructor, isAllWeapon); the comments are in the
-    // Switch 1 layout below. Which of 0x78 and 0x7c is m_weaponId, and of 0x87 and 0x88 pad_a4, is not known
-    unsigned int m_weaponId;  // 0x78
-    unsigned int pad_a0;
+    // Switch 1 layout below. m_weaponId is at 0x7c (GfEvtModelBlade::create stores the default weapon there);
+    // which of 0x87 and 0x88 is pad_a4 is not known
+    unsigned int pad_a0;  // 0x78
+    unsigned int m_weaponId;  // 0x7c
     int pad_98;  // 0x80 (-1 at first)
     bool pad_90;  // 0x84
     bool pad_91;

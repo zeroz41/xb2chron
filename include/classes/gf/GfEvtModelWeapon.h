@@ -26,6 +26,11 @@ public:
     void playAnimCS(const char* name);
     bool isPlayEndAnimCS();
     void setAnimSpeedCS(float speed);
+    // Placeholder names: out of line on Switch 2 (0x71002FA770, 0x71002FABC0; inlined on Switch 1). Each object in
+    // m_weapons runs command (setWeaponBattleCommand, setWeaponFieldCommand) or sets state (setWeaponBattleState,
+    // setWeaponFieldState) on its GfComAsm
+    void fn_71002FA770(const char* command);
+    void fn_71002FABC0(const char* state);
     static mm::mtl::RTTI m_rtti;
     // the weapon's objects: each gets the commands and states, the destructor destroys them (the name is not
     // the original's)

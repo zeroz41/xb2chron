@@ -18,7 +18,7 @@ struct LayerResAddTexHead {
 class LayerResAddTexObj {
 public:
     enum {
-        FLAG_BUFFER = 0x400,  // m_buffer, not a resource (the name is not the original's)
+        FLAG_BUFFER = 0x1,  // m_buffer, not a resource (the name is not the original's)
     };
 
     LayerResAddTexObj(const void* res, unsigned int index);
@@ -37,8 +37,12 @@ public:
         grlib::CGLibTextureBuffer* m_buffer;  // 0x10 with FLAG_BUFFER
     };
     LayerTextureObj* m_texObj;  // 0x18: the resource's, from setupResource
-    unsigned short m_index;     // 0x20
-    unsigned short m_flags;     // 0x22: FLAG_
+    // Switch 2 layout (the constructors at 0x71009237F0 and 0x7100923810 store a byte index, a byte of flags, a
+    // halfword and a byte; getTexObj and setupResource test FLAG_BUFFER, bit 0 of the flags)
+    unsigned char m_index;      // 0x20
+    unsigned char m_flags;      // 0x21: FLAG_
+    unsigned short m_reserved22;  // 0x22, zeroed by both constructors
+    unsigned char m_reserved24;   // 0x24, zeroed by both constructors
 };
 }  // namespace layer
 

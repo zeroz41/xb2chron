@@ -328,18 +328,24 @@ void GfEvtModelDriver::setWeaponBattleState() {
             anim->setState(state.m_str);
         }
     }
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(m_handle, static_cast<GFATTACH>(0))) {
+    fn_71002F7620(m_handle, weaponState.m_str);
+    if (GfDataDriver::isIra(m_objId) && GfDataDriver::isIraHideWeaponOnField(m_objId)) {
+        SCOM_OBJ_ALPHA::createWeapon(m_handle, 0.0f, 1.0f);
+    }
+}
+
+// Placeholder name (see its declaration in GfEvtModel.h): sets state on the animation of each object appended to
+// the handle's attach 0
+void fn_71002F7620(GF_OBJ_HANDLE* handle, const char* state) {
+    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(handle, static_cast<GFATTACH>(0))) {
         for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->setState(weaponState.m_str, static_cast<AnimLayer>(0));
+            GF_OBJ_HANDLE* appended = handles->getObjHandles()[i];
+            if (appended != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+                if (GfComAsm* com = GfObjUtil::getObj(appended)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+                    com->setState(state, static_cast<AnimLayer>(0));
                 }
             }
         }
-    }
-    if (GfDataDriver::isIra(m_objId) && GfDataDriver::isIraHideWeaponOnField(m_objId)) {
-        SCOM_OBJ_ALPHA::createWeapon(m_handle, 0.0f, 1.0f);
     }
 }
 
@@ -354,16 +360,7 @@ void GfEvtModelDriver::setWeaponFieldState() {
             anim->setState(state.m_str);
         }
     }
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->setState(weaponState.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7620(m_handle, weaponState.m_str);
     if (GfDataDriver::isIra(m_objId) && GfDataDriver::isIraHideWeaponOnField(m_objId)) {
         SCOM_OBJ_ALPHA::createWeapon(m_handle, 0.0f, 0.0f);
     }
@@ -426,16 +423,7 @@ void GfEvtModelDriver::StateStartBattle::enter(GfEvtModelDriver* owner, ai::Stat
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattleByBlade(state, owner->m_bladeId, true);
     fn_710029C9B4(owner->m_handle, command, state);
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(owner->m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->execCmd(weaponCommand.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
     if (GfDataDriver::isIra(owner->m_objId) && GfDataDriver::isIraHideWeaponOnField(owner->m_objId)) {
         SCOM_OBJ_ALPHA::createWeapon(owner->m_handle, 0.5f, 1.0f);
     }
@@ -449,6 +437,21 @@ void fn_710029C9B4(GF_OBJ_HANDLE* handle, mm::mtl::FixStr<32>& command, mm::mtl:
             anim->execCmd(command.m_str);
             if (strcmp(anim->getStateName() ? anim->getStateName() : "", state.m_str) != 0) {
                 anim->setState(state.m_str);
+            }
+        }
+    }
+}
+
+// Placeholder name (see its declaration in GfEvtModel.h): runs command on the animation of each object appended
+// to the handle's attach 0
+void fn_71002F7D70(GF_OBJ_HANDLE* handle, const char* command) {
+    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(handle, static_cast<GFATTACH>(0))) {
+        for (int i = 0; i < 10; i++) {
+            GF_OBJ_HANDLE* appended = handles->getObjHandles()[i];
+            if (appended != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+                if (GfComAsm* com = GfObjUtil::getObj(appended)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+                    com->execCmd(command, static_cast<AnimLayer>(0));
+                }
             }
         }
     }
@@ -477,16 +480,7 @@ void GfEvtModelDriver::StateEndBattle::enter(GfEvtModelDriver* owner, ai::State*
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattleByBlade(state, owner->m_bladeId, false);
     fn_710029C9B4(owner->m_handle, command, state);
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(owner->m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->execCmd(weaponCommand.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
     if (GfDataDriver::isIra(owner->m_objId) && GfDataDriver::isIraHideWeaponOnField(owner->m_objId)) {
         SCOM_OBJ_ALPHA::createWeapon(owner->m_handle, 0.5f, 0.0f);
     }
@@ -502,19 +496,12 @@ void GfEvtModelDriver::StateEndBattle::update(GfEvtModelDriver* owner, const fw:
         }
         mm::mtl::FixStr<32> weaponState;
         GfGameUtil::makeWeaponStateIdle(weaponState, owner->m_handle, false);
-        if (GfAppendHandles* handles = GfMountManager::getAppendHandles(owner->m_handle, static_cast<GFATTACH>(0))) {
-            for (int i = 0; i < 10; i++) {
-                GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-                if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                    if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                        com->setState(weaponState.m_str, static_cast<AnimLayer>(0));
-                    }
-                }
-            }
-        }
+        fn_71002F7620(owner->m_handle, weaponState.m_str);
         requestState(0);
     }
 }
+
+GfEvtModelSalvage::GfEvtModelSalvage(GfInitParamDriver& param) : GfEvtModelDriver(param) {}
 
 GfEvtModelSalvage* GfEvtModelSalvage::create(GfInitParamDriver& param) {
 #line 734
@@ -835,16 +822,7 @@ void GfEvtModelEnemy::setWeaponBattleState() {
             anim->setState(state.m_str);
         }
     }
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->setState(weaponState.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7620(m_handle, weaponState.m_str);
 }
 
 void GfEvtModelEnemy::setWeaponFieldState() {
@@ -858,16 +836,7 @@ void GfEvtModelEnemy::setWeaponFieldState() {
             anim->setState(state.m_str);
         }
     }
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->setState(weaponState.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7620(m_handle, weaponState.m_str);
 }
 
 void GfEvtModelEnemy::setWeaponBattleMount() {
@@ -924,16 +893,7 @@ void GfEvtModelEnemy::StateStartBattle::enter(GfEvtModelEnemy* owner, ai::State*
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattle(state, owner->m_handle, true);
     fn_710029C9B4(owner->m_handle, command, state);
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(owner->m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->execCmd(weaponCommand.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
     if (GfMountManager::getMountType(owner->m_handle, static_cast<GFATTACH>(0)) != 1) {
         owner->setWeaponBattleMount();
     }
@@ -962,16 +922,7 @@ void GfEvtModelEnemy::StateEndBattle::enter(GfEvtModelEnemy* owner, ai::State* p
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattle(state, owner->m_handle, false);
     fn_710029C9B4(owner->m_handle, command, state);
-    if (GfAppendHandles* handles = GfMountManager::getAppendHandles(owner->m_handle, static_cast<GFATTACH>(0))) {
-        for (int i = 0; i < 10; i++) {
-            GF_OBJ_HANDLE* handle = handles->getObjHandles()[i];
-            if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-                if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                    com->execCmd(weaponCommand.m_str, static_cast<AnimLayer>(0));
-                }
-            }
-        }
-    }
+    fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
 }
 
 void GfEvtModelEnemy::StateEndBattle::update(GfEvtModelEnemy* owner, const fw::UpdateInfo& info) {
@@ -1088,11 +1039,15 @@ void GfEvtModelWeapon::setAnimSpeedCS(float speed) {
 void GfEvtModelWeapon::setWeaponBattleCommand() {
     mm::mtl::FixStr<32> command;
     GfGameUtil::makeWeaponCommandBattle(command, m_weaponId, true, false);
+    fn_71002FA770(command.m_str);
+}
+
+void GfEvtModelWeapon::fn_71002FA770(const char* command) {
     for (int i = 0; i < 10; i++) {
         GF_OBJ_HANDLE* handle = m_weapons.getObjHandles()[i];
         if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                com->execCmd(command.m_str, static_cast<AnimLayer>(0));
+                com->execCmd(command, static_cast<AnimLayer>(0));
             }
         }
     }
@@ -1101,11 +1056,15 @@ void GfEvtModelWeapon::setWeaponBattleCommand() {
 void GfEvtModelWeapon::setWeaponFieldCommand() {
     mm::mtl::FixStr<32> command;
     GfGameUtil::makeWeaponCommandBattle(command, m_weaponId, false, false);
+    fn_71002FA770(command.m_str);
+}
+
+void GfEvtModelWeapon::fn_71002FABC0(const char* state) {
     for (int i = 0; i < 10; i++) {
         GF_OBJ_HANDLE* handle = m_weapons.getObjHandles()[i];
         if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                com->execCmd(command.m_str, static_cast<AnimLayer>(0));
+                com->setState(state, static_cast<AnimLayer>(0));
             }
         }
     }
@@ -1114,27 +1073,13 @@ void GfEvtModelWeapon::setWeaponFieldCommand() {
 void GfEvtModelWeapon::setWeaponBattleState() {
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeWeaponStateIdle(state, m_weaponId, true);
-    for (int i = 0; i < 10; i++) {
-        GF_OBJ_HANDLE* handle = m_weapons.getObjHandles()[i];
-        if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-            if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                com->setState(state.m_str, static_cast<AnimLayer>(0));
-            }
-        }
-    }
+    fn_71002FABC0(state.m_str);
 }
 
 void GfEvtModelWeapon::setWeaponFieldState() {
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeWeaponStateIdle(state, m_weaponId, false);
-    for (int i = 0; i < 10; i++) {
-        GF_OBJ_HANDLE* handle = m_weapons.getObjHandles()[i];
-        if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-            if (GfComAsm* com = GfObjUtil::getObj(handle)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-                com->setState(state.m_str, static_cast<AnimLayer>(0));
-            }
-        }
-    }
+    fn_71002FABC0(state.m_str);
 }
 
 void GfEvtModelSalvage::setTransform(const mm::Vec3& pos, float rotY) {
