@@ -22,11 +22,7 @@ namespace gf {
 // finalize removes. Builds and destroys the field's managers and forwards the game's events and updates to them.
 class GfFieldManager : public ::mm::mtl::PtrSingleton< ::gf::GfFieldManager>, public ::gf::IGfObjListener, public ::gf::IGfEvent {
 public:
-    // inline: 3.0.1 has no copy of it (build inlines it)
-    GfFieldManager(const GfSetupParam& param) : m_initialized(false), m_enemyBaloonRadius(0.0f) {
-        initialize(param);
-        GfObjManager::addListener(this, static_cast<IGfObjListener::OBJEVT>(0));
-    }
+    GfFieldManager(const GfSetupParam& param);  // Switch 2 has it out of line (3.0.1's build inlined it)
     void initialize(const GfSetupParam& param);
     virtual ~GfFieldManager();  // slot 0
     static void build(const GfSetupParam& param);

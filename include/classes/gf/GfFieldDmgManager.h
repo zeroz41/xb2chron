@@ -2,6 +2,7 @@
 #define CLASSES_GF_GFFIELDDMGMANAGER_H
 
 #include <string.h>
+#include "classes/gf/GfDataBdat.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/IGfEvent.h"
 #include "plugin/Bdat.h"
@@ -41,18 +42,19 @@ public:
         unsigned char pad_a[0x2];
     };
 
-    // inline here: 3.0.1 has no copy of it (build inlines it), 1.0.0 one out of line
-    GfFieldDmgManager(const GfSetupParam* param) {
-        GfEvent::addEventCallback(this);
-        create(*param);
-    }
+    GfFieldDmgManager(const GfSetupParam* param);
     virtual ~GfFieldDmgManager();  // slot 0
     virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);  // slot 2
-    void create(const GfSetupParam& param);
-    // inline here: 3.0.1 has no copy of it, 1.0.0 one out of line
+    // inline here: Switch 2 has no copy of it (the constructor inlines it), 1.0.0 one out of line
+    void create(const GfSetupParam& param) {
+        dispose();
+        int count = Bdat::getIdCount(GfDataBdat::getFP(BDAT_FLD_DMGFloor));
+        m_bdatInfos.resize(count);
+    }
+    // inline here: Switch 2 has no copy of it, 1.0.0 one out of line
     void dispose() {
-        if (m_bdatInfos.size() != 0) {
-            m_bdatInfos.destroy();
+        if (!m_bdatInfos.empty()) {
+            m_bdatInfos.clear();
         }
     }
     static void build(const GfSetupParam& param);

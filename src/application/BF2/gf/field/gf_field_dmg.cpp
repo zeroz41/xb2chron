@@ -66,7 +66,7 @@ void GfFieldDmg::update(const UpdateInfo& info) {
 }
 
 const GfFieldDmgManager::BdatInfo* GfFieldDmgManager::findBdatInfo(unsigned short id) const {
-    if (m_bdatInfos.size() != 0) {
+    if (!m_bdatInfos.empty()) {
         const BdatInfo* it = m_bdatInfos.begin();
         const BdatInfo* end = m_bdatInfos.end();
         for (; it != end; ++it) {
@@ -100,13 +100,11 @@ unsigned int GfFieldDmg::calculateDamage(unsigned int hp, unsigned char percent,
     return damage - (unsigned int)((float)damage * ratio);
 }
 
-void GfFieldDmgManager::create(const GfSetupParam& param) {
-    dispose();
-    unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_DMGFloor);
-    int count = Bdat::getIdCount(fp);
-    m_bdatInfos.setAllocator(getAllocator(ALLOCATOR(0)));
-    m_bdatInfos.reserve(count);
-    m_bdatInfos.resize(count);
+GfFieldDmgManager::GfFieldDmgManager(const GfSetupParam* param) : m_bdatInfos(getAllocator(ALLOCATOR(0))) {
+    GfEvent::addEventCallback(this);
+    if (param != nullptr) {
+        create(*param);
+    }
 }
 
 GfFieldDmgManager::~GfFieldDmgManager() {

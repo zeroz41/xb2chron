@@ -50,7 +50,7 @@ ResourceManager::~ResourceManager() {
     m_releaseList.clear();
     for (int i = 0; i < 32; i++) {
         // a resource's release takes it out of the list (its destructor's removeResource)
-        while (m_resources[i].size() != 0) {
+        while (!m_resources[i].empty()) {
             ResourceObject* resource = m_resources[i][m_resources[i].size() - 1];
             if (resource != nullptr) {
                 resource->release();

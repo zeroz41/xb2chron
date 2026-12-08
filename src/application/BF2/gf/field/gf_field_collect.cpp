@@ -17,6 +17,7 @@
 #include "classes/gf/DataParamAcc.h"
 #include "fw/UpdateInfo.h"
 #include "gf/GfDataBlade.h"
+#include "gf/GfDataUtil.h"
 #include "gf/GfDropitemEmitter.h"
 #include "gf/GfItemUtil.h"
 #include "gf/GfObjAcc.h"
@@ -29,6 +30,12 @@
 namespace gf {
 
 void GfFieldCollect::seqEnd(float) {}
+
+GfFieldCollect::GfFieldCollect(const GfSetupParam& param)
+    : m_isUIEnd(false), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_seqTime(0.0f), m_doStartTime(0.0f), m_fsId(0),
+      m_isPreciousOnly(false) {
+    create(param);
+}
 
 GfFieldCollect::~GfFieldCollect() {}
 
@@ -66,7 +73,7 @@ void GfFieldCollect::destroy() {
 }
 
 void GfFieldCollect::seqWaitUIEnd(float) {
-    if (GfMenuFieldSkill::isRunning()) {
+    if (GfMenuFieldSkill::isRunning() && GfDataUtil::isIra()) {
         return;
     }
     m_isUIEnd = true;

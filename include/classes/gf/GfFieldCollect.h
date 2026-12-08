@@ -15,11 +15,7 @@ namespace gf {
 // time, then the point's items dropped by up to four emitters
 class GfFieldCollect : public ::mm::mtl::PtrSingleton< ::gf::GfFieldCollect> {
 public:
-    GfFieldCollect(const GfSetupParam& param)  // 1.0.0's (3.0.1's build inlines it)
-        : m_isUIEnd(false), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_seqTime(0.0f), m_doStartTime(0.0f),
-          m_fsId(0), m_isPreciousOnly(false) {
-        create(param);
-    }
+    GfFieldCollect(const GfSetupParam& param);  // Switch 2 has it out of line (3.0.1's build inlined it)
     virtual ~GfFieldCollect();  // slot 0
     // 1.0.0's
     void create(const GfSetupParam&) {
@@ -83,9 +79,9 @@ public:
     // how long seqWaitDo waits before the field skill check (a bdat float; the name is not the original's)
     float m_doStartTime;
     unsigned short m_fsId;  // the point's field skill (FSID; the name is not the original's)
+    // 0x1CC: Switch 2's seqWaitDo counts the blades whose field skill rolls succeeded here (at most 3); the blades
+    // themselves are a local FixedVector<unsigned int, 3> there now, where 3.0.1 kept them in this object at 0x1D0
     unsigned char pad_1ca[0x6];
-    // the blades whose field skill rolls succeeded, each gathering once more (the name is not the original's)
-    mm::mtl::FixedVector<unsigned int, 3> m_blades;
     // every item of the point's CollectionTable row is precious or none (3.0.1's; seqWaitUIEnd then waits a second;
     // the name is not the original's)
     bool m_isPreciousOnly;

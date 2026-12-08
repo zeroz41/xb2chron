@@ -8,6 +8,7 @@
 #include "classes/gf/GfGameFlag.h"
 #include "classes/gf/GfManager.h"
 #include "classes/gf/GfMapManager.h"
+#include "classes/fw/FrameworkMemory.h"
 #include "classes/fw/ModelObject.h"
 #include "classes/fw/ColiObject.h"
 #include "classes/fw/EffectManager.h"
@@ -191,7 +192,7 @@ void GfFieldLodColiAnim::PosInfo::updatePopDepopEffect(ml::ScnObjAccPartsPos& po
     }
 }
 
-GfFieldLodColiAnim::GfFieldLodColiAnim(const CreateInfo* info) {
+GfFieldLodColiAnim::GfFieldLodColiAnim(const CreateInfo* info) : m_posInfos(getAllocator(ALLOCATOR(0))) {
     if (info != nullptr) {
         create(*info);
     }
@@ -220,12 +221,13 @@ void GfFieldLodColiAnim::update(fw::UpdateInfo const& info) {
 }
 
 int GfFieldLod::findBdatIdByLodId(unsigned short lodId) const {
-    for (size_t i = 0; i < 0x400; i++) {
+    size_t i;
+    for (i = 0; i < 0x400; i++) {
         if (m_lodIds[i] == lodId) {
-            return m_idTop + i;
+            break;
         }
     }
-    return m_idTop - 1;
+    return i < 0x400 ? m_idTop + i : m_idTop - 1;
 }
 
 bool GfFieldLodColiAnim::play(unsigned short lodId, bool reverse, bool immediate) {
@@ -260,7 +262,8 @@ bool GfFieldLodColiAnim::play(unsigned short lodId, bool reverse, bool immediate
 bool GfFieldLodColiAnim::isPlayEnd(unsigned short lodId) const {
     ml::ScnObjAccSeamPos seam(m_info.m_model);
     size_t count = m_posInfos.size();
-    for (size_t i = 0; i < count; i++) {
+    size_t i;
+    for (i = 0; i < count; i++) {
         const PosInfo& posInfo = m_posInfos[i];
         ml::ScnObjAccPartsPos pos = seam.getObj(posInfo.m_index);
         if (lodId != pos.getID() || pos.isLoop()) {
@@ -268,14 +271,14 @@ bool GfFieldLodColiAnim::isPlayEnd(unsigned short lodId) const {
         }
         if (pos.isPosAnm() && ((posInfo.m_reverse && pos.getPosFrame() <= 0.0f) ||
                                (!posInfo.m_reverse && pos.getPosMaxFrame() <= pos.getPosFrame()))) {
-            return true;
+            break;
         }
         if (pos.isNodeAnm() && ((posInfo.m_reverse && pos.getNodeFrame() <= 0.0f) ||
                                 (!posInfo.m_reverse && pos.getNodeMaxFrame() <= pos.getNodeFrame()))) {
-            return true;
+            break;
         }
     }
-    return false;
+    return i < count;
 }
 
 void GfFieldLodColiAnim::setPlaySpeed(unsigned short lodId, float speed) {
@@ -403,7 +406,8 @@ bool GfFieldLod::setAnimReverse(int bdatId, bool reverse, bool immediate) {
 }
 
 GfFieldLod::GfFieldLod(const GfSetupParam& param)
-    : m_idTop(0), m_initialized(false), m_updateIndex(0), m_updating(false), m_eventPlaying(false) {
+    : m_lodIds(), m_idTop(0), m_initialized(false), m_bdatInfos(fw::FrameworkMemory::getAllocator(5)), m_updateIndex(0),
+      m_updating(false), m_eventPlaying(false) {
     initialize(param);
 }
 
@@ -422,7 +426,7 @@ void GfFieldLod::initialize(const GfSetupParam& param) {
 GfFieldLod::~GfFieldLod() {}
 
 GfFieldLod::BdatInfo* GfFieldLod::_findBdatInfo(int bdatId) {
-    if (m_bdatInfos.size() != 0) {
+    if (!m_bdatInfos.empty()) {
         for (BdatInfo* it = m_bdatInfos.begin(); it != m_bdatInfos.end(); ++it) {
             if (it->m_bdatId == bdatId) {
                 return it;
@@ -525,20 +529,22 @@ bool GfFieldLod::findTransform(mm::Mat44& mat, int bdatId) const {
         int max = seam.getMax();
         if (max > 0) {
             unsigned short lodId = m_lodIds[bdatId - m_idTop];
-            for (int i = 0; i < max; i++) {
+            int i;
+            for (i = 0; i < max; i++) {
                 ml::ScnObjAccPartsPos parts = seam.getObj(i);
                 if (parts.isPosMatrix() && lodId == parts.getID()) {
                     parts.getMatrix(mat);
-                    return true;
+                    break;
                 }
             }
+            return i < max;
         }
     }
     return false;
 }
 
 const GfFieldLod::BdatInfo* GfFieldLod::findBdatInfo(int bdatId) const {
-    if (m_bdatInfos.size() != 0) {
+    if (!m_bdatInfos.empty()) {
         for (const BdatInfo* it = m_bdatInfos.begin(); it != m_bdatInfos.end(); ++it) {
             if (it->m_bdatId == bdatId) {
                 return it;
@@ -617,7 +623,7 @@ void GfFieldLod::disposeColiAnim() {
 }
 
 void GfFieldLod::disposeBdatInfos() {
-    m_bdatInfos.destroy();
+    m_bdatInfos.clear();
 }
 
 void GfFieldLod::build(const GfSetupParam& param) {

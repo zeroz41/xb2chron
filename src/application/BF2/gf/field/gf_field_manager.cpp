@@ -39,6 +39,11 @@
 
 namespace gf {
 
+GfFieldManager::GfFieldManager(const GfSetupParam& param) : m_initialized(false), m_enemyBaloonRadius(0.0f) {
+    initialize(param);
+    GfObjManager::addListener(this, static_cast<IGfObjListener::OBJEVT>(0));
+}
+
 void GfFieldManager::initialize(const GfSetupParam& param) {
     GfEvent::addEventCallback(this);
     GfFieldTime::build(param);

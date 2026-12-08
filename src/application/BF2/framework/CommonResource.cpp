@@ -206,9 +206,9 @@ void CommonResource::update() {
                                                                                       static_cast<eResourceType>(0));
                     }
                 }
-                if (m_loader == nullptr) {
-                    break;
-                }
+            }
+            if (m_loader == nullptr) {
+                break;
             }
             m_loader->Release();
             m_loader = nullptr;
