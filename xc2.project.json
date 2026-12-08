@@ -235,6 +235,16 @@
         ],
         "source_root": "C:/Monolithsoft/BFUG2/prog",
         "units": {
+          "Plugins/*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
+          "samples/Plugins/*": {
+            "extra_cflags": [
+              "-ffast-math"
+            ]
+          },
           "libs/mcl/mm_lib/source/*": {
             "extra_cflags": [
               "-DMM_LIB_PROJECT"

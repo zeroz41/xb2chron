@@ -29,6 +29,7 @@ double log2(double x);
 float logf(float x);
 float powf(float x, float y);
 float expf(float x);
+float exp2f(float x);
 
 // the number classes libc++'s fpclassify and isnan family name (the Switch 2 build's libc++ 19); musl's values
 #define FP_NAN 0

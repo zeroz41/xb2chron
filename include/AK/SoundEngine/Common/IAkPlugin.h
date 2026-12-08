@@ -11,9 +11,13 @@
 // __LINE__ of AK_PLUGIN_NEW), Term calls slot 3 as Free(object) (AK_PLUGIN_DELETE).
 
 typedef unsigned char AkUInt8;
+typedef short AkInt16;
 typedef unsigned short AkUInt16;
 typedef unsigned int AkUInt32;
-typedef AkUInt16 AkPluginParamID;
+typedef int AkInt32;
+typedef float AkReal32;
+// Signed in the SDK: AkParametricEQFXParams::SetParam divides the id by 5 as a signed 16-bit value (sxth).
+typedef AkInt16 AkPluginParamID;
 
 enum AKRESULT {
     AK_Success = 1,
