@@ -240,8 +240,7 @@ void Scn::term() {
         delete m_pool;
         m_pool = nullptr;
     }
-    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thRenderKillTerminate, this, nullptr, nullptr, true,
-                       static_cast<WKCPU_SYNC>(0));
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thRenderKillTerminate, this, nullptr, nullptr, true);
     if (m_camMan != nullptr) {
         delete m_camMan;
         m_camMan = nullptr;

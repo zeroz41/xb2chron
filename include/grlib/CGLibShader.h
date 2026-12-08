@@ -137,6 +137,10 @@ public:
         m_pInfo = pInfo;
     }
 
+    // returns &m_program, first setting its shaders when m_flags bit 13 is set (out of line in
+    // grlib/CGLibUniBaseUtility; CGLibCtlShader::setShader and setComputeShader bind what it returns)
+    NVNprogram* fn_71008E7640();
+
     // bit 0: m_program is initialized (CGLibDecShader::release finalizes it and clears bits 0 and 2; the name is
     // not the original's)
     unsigned int m_flags;  // 0x10

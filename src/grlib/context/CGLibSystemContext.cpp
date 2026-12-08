@@ -651,19 +651,19 @@ void CGLibCtlTexture::setUAVTexture(const CGLibTextureBuffer& texture, unsigned 
     }
 }
 
-void CGLibCtlShader::setShader(CGLibDecShader& shader, CGLibVtxFetch& fetch) {
+void CGLibCtlShader::setShader(CGLibDecShader& shader, CGLibVtxFetch& fetch, unsigned int) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     CGLibShader* current = &shader.getCurrentShader();
     ctx->m_pipeline.m_pShader = current;
-    nvnCommandBufferBindProgram(ctx->m_pipeline.m_pCmdBuf, &current->m_program, current->m_stages);
+    nvnCommandBufferBindProgram(ctx->m_pipeline.m_pCmdBuf, current->fn_71008E7640(), ctx->m_pipeline.m_pShader->m_stages);
     nvnCommandBufferBindVertexAttribState(ctx->m_pipeline.m_pCmdBuf, fetch.m_attribNum, fetch.m_pAttribs);
 }
 
-void CGLibCtlShader::setShader(CGLibDecShdExtTbl& table, CGLibVtxFetch& fetch) {
+void CGLibCtlShader::setShader(CGLibDecShdExtTbl& table, CGLibVtxFetch& fetch, unsigned int) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     CGLibShader* current = table.m_pDecShader->m_pShaders + table.m_current;
     ctx->m_pipeline.m_pShader = current;
-    nvnCommandBufferBindProgram(ctx->m_pipeline.m_pCmdBuf, &current->m_program, current->m_stages);
+    nvnCommandBufferBindProgram(ctx->m_pipeline.m_pCmdBuf, current->fn_71008E7640(), ctx->m_pipeline.m_pShader->m_stages);
     nvnCommandBufferBindVertexAttribState(ctx->m_pipeline.m_pCmdBuf, fetch.m_attribNum, fetch.m_pAttribs);
 }
 
@@ -671,7 +671,7 @@ void CGLibCtlShader::setComputeShader(CGLibDecShader& shader) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     CGLibShader* current = &shader.getCurrentShader();
     ctx->m_pipeline.m_pShader = current;
-    nvnCommandBufferBindProgram(ctx->m_pipeline.m_pCmdBuf, &current->m_program, current->m_stages);
+    nvnCommandBufferBindProgram(ctx->m_pipeline.m_pCmdBuf, current->fn_71008E7640(), ctx->m_pipeline.m_pShader->m_stages);
 }
 
 void CGLibCtlShader::setDispatchCompute(unsigned int x, unsigned int y, unsigned int z) {

@@ -405,6 +405,8 @@ void CGLibVtlMemPool::setupBuffer(void* buffer, unsigned int size) {
     }
 }
 
+void CGLibVtlMemPool::fn_71008D8D10(unsigned int, unsigned int) {}
+
 void CGLibVtlMemPool::delayRelease() {
     if (m_isOwner) {
         context::CGLibSystemContext::sys()->releaseDelayMempool(m_pPool, nullptr);

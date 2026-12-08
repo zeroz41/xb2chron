@@ -34,7 +34,7 @@ unsigned int NvmshManager::jobUpdate(void* man, void*) {
 }
 
 NvmshManager::~NvmshManager() {
-    ml::WorkCpu::sync(m_jobGroup, static_cast<ml::WKCPU_SYNC>(0), static_cast<ml::CPUID>(0));
+    ml::WorkCpu::sync(m_jobGroup, static_cast<ml::WKCPU_SYNC>(0));
     ml::WorkCpu::removeAutoExecGrp(m_jobGroup);
     ml::WorkCpu::releaseGroupHandle(m_jobGroup);
     if (m_pResMan) {

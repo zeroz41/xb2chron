@@ -1693,8 +1693,7 @@ DebDrawCmd::DebDrawCmd()
     : pad_219(false), pad_21c(mm::Col4::white), pad_230(mm::Vec3::unitY), pad_240(mm::Col4::white),
       pad_250(mm::Col4::white), pad_260(mm::Col4::white), pad_270(false), m_vtx(nullptr), m_pool(nullptr),
       m_poolMem(nullptr), pad_2d8(0), m_cur(nullptr) {
-    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false,
-                       static_cast<WKCPU_SYNC>(0));
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false);
 }
 
 unsigned int DebDrawCmd::thInitialize(void* p, void*) {
@@ -1713,8 +1712,7 @@ DebDrawCmd::~DebDrawCmd() {
     s_destroy.m_vtx = m_vtx;
     s_destroy.m_pool = m_pool;
     s_destroy.m_poolMem = m_poolMem;
-    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDestroy, &s_destroy, nullptr, nullptr, false,
-                       static_cast<WKCPU_SYNC>(0));
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDestroy, &s_destroy, nullptr, nullptr, false);
 }
 
 unsigned int DebDrawCmd::thDestroy(void* p, void*) {
@@ -1758,7 +1756,7 @@ void DebDrawCmd::end() {
         }
         unsigned int start = pad_2d8;
         if (m_ofs != start) {
-            m_vtx->unlock(start, m_ofs - start);
+            m_pool->fn_71008D8D10(start, m_ofs - start);
             pad_2d8 = m_ofs;
         }
         unsigned int mode = grlib::CGLibCtlShader::getDecShader()->getDeclarationOfs("DEBUG_MODE");
@@ -1781,7 +1779,7 @@ void DebDrawCmd::end() {
         block.setUniformBlock(mdl);
         if (m_flags & 2) {
             unsigned int loc = grlib::CGLibCtlShader::getDecShader()->getCurrentShader().getTextureLocation("tex");
-            grlib::CGLibCtlTexture::setTexture(*m_tex, *grlib::CGLibCtlShader::getSampler(grlib::GrlUtilSampler(1)), loc);
+            grlib::CGLibCtlTexture::setTexture(*m_tex, *grlib::CGLibCtlShader::getSampler(grlib::GrlUtilSampler(0)), loc);
         }
         grlib::CGLibCtlVertex::renderVertex(GrlPrimitiveType(pad_170), pad_140);
         pad_140 = 0;
@@ -2224,7 +2222,7 @@ void DevGraphNx::renderSyncSys() {
     if (get() == nullptr || ((m_flags & 1) | m_updateStop)) {
         return;
     }
-    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thSync, this, nullptr, nullptr, false, static_cast<WKCPU_SYNC>(1));
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thSync, this, nullptr, nullptr, false);
     for (;;) {
         float time;
         DevClock::getTimeNow(time, WorkCpu::getBeginClock(true));
@@ -2279,8 +2277,7 @@ bool DevGraphNx::wkStandbyLogin() {
         return false;
     }
     if (!WorkRoot::isWinDestroy()) {
-        WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false,
-                           static_cast<WKCPU_SYNC>(0));
+        WorkCpu::runThread(WorkCpu::getRenderCPUID(), thInitialize, this, nullptr, nullptr, false);
         // Switch 2's constructor queues DebDrawCmd::thInitialize itself
         new (WorkUtil::getWorkMem(), nullptr, 0) DebDrawCmd();
     }
@@ -2326,8 +2323,7 @@ bool DevGraphNx::wkStandbyLogout() {
         }
         grlib::CGLibManager* lib = mm::mtl::PtrSingleton<grlib::CGLibManager>::get();
         if (lib != nullptr && lib->isRelease()) {
-            WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDestroy, this, nullptr, nullptr, false,
-                               static_cast<WKCPU_SYNC>(0));
+            WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDestroy, this, nullptr, nullptr, false);
             return false;
         }
         return DevGraph::wkStandbyLogout();

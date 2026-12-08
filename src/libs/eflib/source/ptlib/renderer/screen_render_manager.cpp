@@ -166,6 +166,7 @@ void ScreenRenderManager::RenderCapScreen(const DrDrawWorkInfoEF*, const grlib::
     grlib::CGLibCtlTexture::setTexture(*texture1, m_samplers[0], shader->getCurrentShader().getTextureLocation("s1"));
     m_index.drawIndex();
     shader->setDeclarationIdx(shader->getDeclarationOfs("TEX_TYPE"), 1);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
 }
 
 void ScreenRenderManager::RenderScreenDebug(const DrDrawWorkInfoEF* pDrInfo, const mm::Mat44& rect, const mm::Vec3&,

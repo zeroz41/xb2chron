@@ -13,6 +13,9 @@ public:
     ~CGLibVtlMemPool();
     void release();
     void setupBuffer(void* buffer, unsigned int size);
+    // Switch 2 only, empty: ml::DebDrawCmd::end passes the frame's byte offset and size where Switch 1 flushed its
+    // vertex buffer's cache (CGLibVtxVertex::unlock)
+    void fn_71008D8D10(unsigned int offset, unsigned int size);
     // frees the pool once the GPU is done with it
     void delayRelease();
     NVNmemoryPool* m_pPool;        // 0x0: its own (a slot of the context's m_memPoolTbl) or the shared one

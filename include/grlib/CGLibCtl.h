@@ -36,8 +36,10 @@ public:
 
 class CGLibCtlShader {
 public:
-    static void setShader(CGLibDecShader& shader, CGLibVtxFetch& fetch);
-    static void setShader(CGLibDecShdExtTbl& table, CGLibVtxFetch& fetch);
+    // Switch 2 adds a third argument that neither body reads: all 42 of the original's calls pass 0 in w2 (a 32-bit
+    // or narrower value; its type and name are not known)
+    static void setShader(CGLibDecShader& shader, CGLibVtxFetch& fetch, unsigned int = 0);
+    static void setShader(CGLibDecShdExtTbl& table, CGLibVtxFetch& fetch, unsigned int = 0);
     static void setComputeShader(CGLibDecShader& shader);
     static void setDispatchCompute(unsigned int x, unsigned int y, unsigned int z);
     static void setMemoryBarrier();

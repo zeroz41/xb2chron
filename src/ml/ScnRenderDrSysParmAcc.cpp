@@ -970,8 +970,7 @@ inline ScnRenderDrSys::ScnRenderDrSys(Scn* scn) : ScnRender(scn) {
 }
 
 void ScnRenderDrSys::createDrRender(Scn* scn) {
-    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDrSysInitialize, scn, nullptr, nullptr, true,
-                       static_cast<WKCPU_SYNC>(1));
+    WorkCpu::runThread(WorkCpu::getRenderCPUID(), thDrSysInitialize, scn, nullptr, nullptr, true);
 }
 
 unsigned int ScnRenderDrSys::thDrSysInitialize(void* arg, void*) {

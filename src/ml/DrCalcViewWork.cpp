@@ -1120,7 +1120,7 @@ void DrCalcTexStreamMan::afterUpdate() {
 
 void DrCalcTexStreamMan::entryJob() { WorkCpu::wakeup(m_jobGroup); }
 
-void DrCalcTexStreamMan::jobWait() { WorkCpu::sync(m_jobGroup, static_cast<WKCPU_SYNC>(0), static_cast<CPUID>(0)); }
+void DrCalcTexStreamMan::jobWait() { WorkCpu::sync(m_jobGroup, static_cast<WKCPU_SYNC>(0)); }
 
 void DrCalcTexStreamMan::apiUpdate() {
     unsigned int num = m_stockNum[DrMan::s_nDblStockIdx];

@@ -50,7 +50,8 @@ public:
     static bool isInitialized();
     // starts a job group's threads (DrCalcTexStreamMan::entryJob) and waits for them (DrCalcTexStreamMan::jobWait)
     static void wakeup(int group);
-    static void sync(int group, WKCPU_SYNC sync, CPUID cpu);
+    // Switch 2 has no CPUID parameter (Switch 1 had one): the body never reads x2 and no call sets it
+    static void sync(int group, WKCPU_SYNC sync);
     // the undoing of a job group's entryAutoExecGrp and createGroupHandle (navi::NvmshManager's destructor)
     // false when the CPU work does not exist or the group is not entered
     static bool removeAutoExecGrp(int group);
@@ -106,9 +107,10 @@ public:
     static unsigned long getThreadId(CPUID cpu);
     static CPUID getRenderCPUID();
     // runs a function on a CPU's thread (Scn::term runs Scn::thRenderKillTerminate on the render CPU's, passing the
-    // scene, no argument, no colour, true and sync 0); the return type is not in the symbols
+    // scene, no argument, no colour and true); the return type is not in the symbols. Switch 2 has no WKCPU_SYNC
+    // parameter (Switch 1 had one): the body never reads x6 and no call sets it
     static void runThread(CPUID cpu, unsigned int (*func)(void*, void*), void*, void*, const mm::Col3* col,
-                          bool, WKCPU_SYNC sync);
+                          bool);
     static int getOdd();
     // shutting down (false before the CPU work exists)
     static bool isShutdown();

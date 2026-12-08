@@ -523,7 +523,7 @@ void WorkCpu::endUpdate() {
         return;
     }
     if (cpu->m_renderGroup != -1) {
-        sync(cpu->m_renderGroup, WKCPU_SYNC(1), CPUID(0));
+        sync(cpu->m_renderGroup, WKCPU_SYNC(0));
     }
     swapBank();
 }
@@ -591,14 +591,14 @@ void WorkCpu::endRender() {
     }
     if (!_wroot::s_bErrorStop) {
         if (cpu->m_renderGroup != -1 && !(cpu->m_flags & 2)) {
-            sync(cpu->m_renderGroup, WKCPU_SYNC(0), CPUID(0));
+            sync(cpu->m_renderGroup, WKCPU_SYNC(0));
         }
         if (!_wroot::s_bErrorStop) {
             DevGraph::cb(RCB(4));
             if (!_wroot::s_bErrorStop) {
                 for (mm::mtl::FixedList<AUTO_EXEC, 32>::iterator it = cpu->m_autoExec.begin();
                      it != cpu->m_autoExec.end(); ++it) {
-                    sync((*it).m_group, WKCPU_SYNC(0), CPUID(0));
+                    sync((*it).m_group, WKCPU_SYNC(0));
                 }
             }
         }
@@ -1257,7 +1257,7 @@ void WorkCpu::swapBank() {
     cpu->m_bank = cpu->m_bank == 0;
     if (cpu->m_swapGroup != -1) {
         wakeup(cpu->m_swapGroup);
-        sync(cpu->m_swapGroup, WKCPU_SYNC(0), CPUID(0));
+        sync(cpu->m_swapGroup, WKCPU_SYNC(0));
     }
 }
 
