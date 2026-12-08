@@ -20,9 +20,8 @@ namespace mm { namespace mtl {
 template <typename T>
 class UniquePtrDefaultDeleter {
 public:
-    // inline as declared: no unit of the original keeps a deleter out of line (ml::DevFileArchiveNx's Param, whose
-    // destructor costs 285, needs the hint's threshold)
-    inline void operator()(T* ptr) const { delete ptr; }
+    // no inline hint: Switch 2 keeps a costly deleter out of line (~ColiManager calls the one of its Impl)
+    void operator()(T* ptr) const { delete ptr; }
 };
 
 // the one owner of an object, which it deletes with its deleter

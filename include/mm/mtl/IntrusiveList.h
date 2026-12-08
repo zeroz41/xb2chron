@@ -50,6 +50,9 @@ public:
 class IntrusiveListBase {
 public:
     IntrusiveListBase();
+    // user-provided (empty): an owner's base destructor is then its own body, never an alias of its base's
+    // (gmk::GmkCtrlVolSeManager's D2 is not PtrSingleton's)
+    ~IntrusiveListBase() {}
     static void linkNode(IntrusiveListNodeBase* node, IntrusiveListNodeBase* next);
     static void unlinkNode(IntrusiveListNodeBase* node);
 

@@ -10,7 +10,8 @@ namespace gmk {
 // table 0x7100B519F8
 class GmkCtrlVolSeManager : public ::mm::mtl::PtrSingleton< ::gmk::GmkCtrlVolSeManager> {
 public:
-    virtual ~GmkCtrlVolSeManager();  // slot 0
+    // inline on Switch 2: the deleting destructor (0x71002C1890) holds its body (out of line in Switch 1)
+    virtual ~GmkCtrlVolSeManager() {}  // slot 0
     void update(float dt);
     // a list GfFieldGimmick's constructor builds (the name is not the original's)
     ::mm::mtl::IntrusiveList< ::gmk::GmkCtrlVolSe> m_list;

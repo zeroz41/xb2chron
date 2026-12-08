@@ -560,12 +560,6 @@ void GfGmkBladeTraverser::onTraverse(const gmk::AGmkBase& base) {
 
 }  // namespace gf
 
-namespace gmk {
-
-GmkCtrlVolSeManager::~GmkCtrlVolSeManager() {}
-
-}  // namespace gmk
-
 // Explicit instantiation: as a linkonce_odr copy the inliner defers ~GfGmkLocators (cost 265) out of destruct_n,
 // because destruct_n (cost 55) is still inlinable into Vector::clear, and inlines destruct_n into
 // ~GfGmkLocatorAtlas; the original keeps this out-of-line copy with ~GfGmkLocators inlined into it, which a
