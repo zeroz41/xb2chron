@@ -12,7 +12,9 @@ namespace fw {
 
 AnimResAsmResolver::AnimResAsmResolver(mm::mtl::IAllocator& allocator)
     : m_arcs(&allocator), m_pSkeleton(nullptr), m_pMirrorMapper(nullptr), m_pSimpleMapper(nullptr),
-      m_pAllocator(&allocator) {}
+      m_pAllocator(&allocator), m_importedBindings(&allocator) {
+    m_importedBindings.reserve(64);
+}
 
 AnimResAsmResolver::~AnimResAsmResolver() {
     if (m_pMirrorMapper != nullptr) {
@@ -75,10 +77,20 @@ void AnimResAsmResolver::resolvePackFiles(const anm::ResStateArray& states, unsi
         arc::CArcData& arc = pArcs[i];
         if (arc.m_data != nullptr) {
             const char* name = arc.getStr();
-            for (unsigned int j = 0; j < states.m_packNames.size(); j++) {
-                if (states.m_packNames[j] != nullptr && strcmp(states.m_packNames[j], name) == 0) {
-                    m_arcs[j] = arc;
+            // Switch 2: the pack names are sorted; a binary search finds this archive's
+            unsigned int lo = 0;
+            unsigned int hi = states.m_packNames.size();
+            while (lo < hi) {
+                unsigned int mid = (lo + hi) / 2;
+                const char* packName = states.m_packNames[mid];
+                int cmp;
+                if (packName == nullptr || (cmp = strcmp(packName, name)) < 0) {
+                    lo = mid + 1;
+                } else if (cmp == 0) {
+                    m_arcs[mid] = arc;
                     break;
+                } else {
+                    hi = mid;
                 }
             }
         }
@@ -88,7 +100,19 @@ void AnimResAsmResolver::resolvePackFiles(const anm::ResStateArray& states, unsi
 const anm::Binding* AnimResAsmResolver::importBinding(const char* name, unsigned int index) const {
     if (name != nullptr && m_arcs[index].m_data != nullptr) {
         if (void* binary = m_arcs[index].getFileAdr(name)) {
-            return anm::AnimationImporter::import(binary);
+            for (const ImportedBinding* it = m_importedBindings.begin(); it != m_importedBindings.end(); ++it) {
+                if (it->m_pBinary == binary) {
+                    return it->m_pBinding;
+                }
+            }
+            const anm::Binding* binding = anm::AnimationImporter::import(binary);
+            if (binding != nullptr) {
+                ImportedBinding imported;
+                imported.m_pBinary = binary;
+                imported.m_pBinding = binding;
+                m_importedBindings.push_back(imported);
+            }
+            return binding;
         }
     }
     return nullptr;

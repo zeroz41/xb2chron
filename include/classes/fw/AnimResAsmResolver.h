@@ -12,6 +12,7 @@ namespace fw {
 // table 0x7100B40D70; what an animation state machine resource's clips are bound with: per state machine pack,
 // its archive (resolvePackFiles), and the skeleton with its mirror and retarget mappers (bindSkeleton).
 // The field names are not the original's (the getters' and the constructor's argument tell them).
+// Switch 2 size 0x68 (constructor fn_7100159520 per the class's table and its stack use in gf::fn_7100540CC4).
 class AnimResAsmResolver : public ::anm::ResResolver {
 public:
     explicit AnimResAsmResolver(mm::mtl::IAllocator& allocator);
@@ -33,6 +34,13 @@ public:
     anm::MirrorMapper* m_pMirrorMapper;
     anm::SimpleMapper* m_pSimpleMapper;
     mm::mtl::IAllocator* m_pAllocator;
+    // Switch 2: importBinding remembers each binary it imported with its binding and hands the same binding back
+    // (0x10-byte entries, the constructor reserves 64). The names are not the original's.
+    struct ImportedBinding {
+        void* m_pBinary;
+        const anm::Binding* m_pBinding;
+    };
+    mutable mm::mtl::Vector<ImportedBinding> m_importedBindings;
 };
 }  // namespace fw
 
