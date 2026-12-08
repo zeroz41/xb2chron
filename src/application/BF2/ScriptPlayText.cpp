@@ -344,7 +344,7 @@ static int fn_7100664A1C(VMThread* pThread) {
 }
 
 // evt_setup.mdlstm
-static int fn_7100664AB4(VMThread* pThread) {
+static int fn_7100760680(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     const char* name = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     unsigned int id = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -353,7 +353,7 @@ static int fn_7100664AB4(VMThread* pThread) {
 }
 
 // evt_setup.pcstm
-static int fn_7100664B98(VMThread* pThread) {
+static int fn_7100760760(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -362,7 +362,7 @@ static int fn_7100664B98(VMThread* pThread) {
 }
 
 // evt_setup.blstm
-static int fn_7100664C80(VMThread* pThread) {
+static int fn_7100760840(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -371,7 +371,7 @@ static int fn_7100664C80(VMThread* pThread) {
 }
 
 // evt_setup.npstm
-static int fn_7100664D68(VMThread* pThread) {
+static int fn_7100760920(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -380,7 +380,7 @@ static int fn_7100664D68(VMThread* pThread) {
 }
 
 // evt_setup.enstm
-static int fn_7100664E50(VMThread* pThread) {
+static int fn_7100760A00(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -541,11 +541,11 @@ static VMPluginFunc s_evtsetupPlugin[] = {
     {"cs", fn_710066473C},
     {"evpa", fn_7100664894},
     {"motion", fn_7100664A1C},
-    {"mdlstm", fn_7100664AB4},
-    {"pcstm", fn_7100664B98},
-    {"blstm", fn_7100664C80},
-    {"npstm", fn_7100664D68},
-    {"enstm", fn_7100664E50},
+    {"mdlstm", fn_7100760680},
+    {"pcstm", fn_7100760760},
+    {"blstm", fn_7100760840},
+    {"npstm", fn_7100760920},
+    {"enstm", fn_7100760A00},
     {"cammotion", fn_7100664F38},
     {"camera", fn_7100664FD0},
     {"effmotion", fn_71006650A8},

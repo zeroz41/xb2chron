@@ -8,6 +8,11 @@ void ocThreadRegist();
 void ocBdatRegist();
 void ocMenuRegist();
 void ocAiDataRegist();
+// Switch 2: registers the script class "mpAiData" (vmOCRegist, class table lbl_7100E8A7C0); unnamed, it keeps its
+// placeholder name.
+void fn_7100751480();
+// Switch 2: registers the script class "playerData" (vmOCRegist, class table lbl_7100E8AA20); unnamed.
+void fn_7100752270();
 void pluginWaitRegist();
 void pluginDebRegist();
 void pluginSysRegist();
@@ -40,6 +45,8 @@ void pluginEvtUiRegist();
 void pluginEvtVoiceRegist();
 void pluginBtlAiRegist();
 void pluginGmkRegist();
+// Switch 2: registers the mplus_ai plugin (vmPluginRegist, table lbl_7100E8BC40, unit_7100765860.cpp); unnamed.
+void fn_7100765ED0();
 void pluginRegist();
 
 #endif

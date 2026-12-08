@@ -7,6 +7,8 @@ void pluginRegist() {
     ocBdatRegist();
     ocMenuRegist();
     ocAiDataRegist();
+    fn_7100751480();
+    fn_7100752270();
     pluginWaitRegist();
     pluginDebRegist();
     pluginSysRegist();
@@ -37,4 +39,5 @@ void pluginRegist() {
     pluginEvtVoiceRegist();
     pluginBtlAiRegist();
     pluginGmkRegist();
+    fn_7100765ED0();
 }

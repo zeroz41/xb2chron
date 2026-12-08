@@ -6,6 +6,7 @@
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
 namespace gf { class GfWaveBattleMoverCtrl; }
+namespace gf { class GfWaveBattleAiList; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for an unnamed class (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -31,6 +32,8 @@ public:
     bool fn_710054D310();
     // the mover control object at 0x98
     GfWaveBattleMoverCtrl* fn_710054D6A0();
+    // the object at +0x8 of the one at 0xA0 (the mplus_ai plugin's aiSize counts its entries)
+    GfWaveBattleAiList* fn_710054D600();
     // passes the message to the object at 0x90 (its slot 3, recieveMessage(itself, msg)); the Mercenaries Plus
     // mapjump commands send MsgGameWaveBattle through it
     void fn_710054CBC0(fw::Message& msg);

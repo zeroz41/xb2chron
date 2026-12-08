@@ -401,8 +401,7 @@ static int fn_710065DBEC(VMThread* pThread) {
     float a6 = vmArgOmitChk(pThread, 6) ? 0.0f : (float)vmArgIntGet(6, vmArgPtrGet(pThread, 6)) * 0.001f * 0.017453292f;
     float a7 = vmArgOmitChk(pThread, 7) ? 0.0f : (float)vmArgIntGet(7, vmArgPtrGet(pThread, 7)) * 0.001f * 0.017453292f;
     float a8 = vmArgOmitChk(pThread, 8) ? 0.0f : (float)vmArgIntGet(8, vmArgPtrGet(pThread, 8)) * 0.001f * 0.017453292f;
-    bool fast = mm::mtl::Singleton<event::SkipManager>::getPtr()->isSkipFast();
-    if (a1 > 3 && !fast) {
+    if (!mm::mtl::Singleton<event::SkipManager>::getPtr()->isSkipFast() && a1 - 4 >= 0) {
         event::Param param;
         param.val(0).setS32(a1 - 4);
         param.val(1).setStr(a2);

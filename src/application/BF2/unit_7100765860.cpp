@@ -1,7 +1,7 @@
 // The pt (party) script plugin: its entries, its table and pluginPartyRegist. The entries are static and nothing
 // names them: they keep placeholder fn_ names (their Switch 1 addresses).
-// Not written yet: the mplus_ai plugin this unit starts with (0x7100765860-0x7100765EE4: fifteen entries, its table
-// lbl_7100E8BC40 and the function registering it, fn_7100765ED0), which Switch 1 lacks.
+// Switch 2: the unit starts with the mplus_ai plugin (fifteen entries, its table and fn_7100765ED0 registering it),
+// which Switch 1 lacks: the wave-battle twin of btl_ai, answered by GfGameWaveBattle and unit_7100568D60.
 #include "gf/FileStaticVec3.h"   // Switch 2: this unit constructs its two constants
 #include "vm/yvm2.h"
 #include "plugin/PluginRegist.h"
@@ -19,7 +19,170 @@
 #include "gf/GfDataUtil.h"
 #include "gf/GfGameUtil.h"
 #include "gf/GfPlayFactory.h"
+#include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_710053DA00.h"
+#include "unit_7100568D60.h"
+#include "ml/MTRand.h"
+#include "classes/gf/GfDataBdat.h"
+#include "plugin/Bdat.h"
+#include <cstring>
 
+
+// The plugins' return-value setters (as in ScriptCamMotion_7100752330.cpp). Inferred: the names are not the
+// original's.
+static inline void vmRetIntSet(VMThread* pThread, int value) {
+    VMData ret;
+    ret.type = VMDATA_INT;
+    ret.v.i = value;
+    vmRetValSet(pThread, &ret);
+}
+
+static inline void vmRetFixedSet(VMThread* pThread, float value) {
+    VMData ret;
+    ret.type = VMDATA_FIXED;
+    ret.v.f = value;
+    vmRetValSet(pThread, &ret);
+}
+
+static inline void vmRetBoolSet(VMThread* pThread, bool value) {
+    VMData ret;
+    ret.type = value ? VMDATA_TRUE : VMDATA_FALSE;
+    vmRetValSet(pThread, &ret);
+}
+
+// mplus_ai.aiSize
+static int fn_7100765860(VMThread* pThread) {
+    int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
+    vmRetIntSet(pThread, mm::mtl::PtrSingleton<gf::GfGameWaveBattle>::sys()->fn_710054D600()->fn_710053E780(id));
+    return 1;
+}
+
+// mplus_ai.isValidId
+static int fn_71007658E0(VMThread* pThread) {
+    vmRetBoolSet(pThread, fn_7100568DF0(vmArgIntGet(1, vmArgPtrGet(pThread, 1))));
+    return 1;
+}
+
+// mplus_ai.getEnemyAttackType
+static int fn_7100765940(VMThread* pThread) {
+    vmRetIntSet(pThread, fn_710056AB00(vmArgIntGet(1, vmArgPtrGet(pThread, 1))));
+    return 1;
+}
+
+// mplus_ai.havePlayersWithLowHitPoint
+static int fn_71007659A0(VMThread* pThread) {
+    vmRetBoolSet(pThread, fn_710056AB80(vmArgFixedGet(1, vmArgPtrGet(pThread, 1))));
+    return 1;
+}
+
+// mplus_ai.isFeverTime
+static int fn_7100765A00(VMThread* pThread) {
+    vmRetBoolSet(pThread, fn_710056AC90());
+    return 1;
+}
+
+// mplus_ai.isTankUsingRoleArts
+static int fn_7100765A50(VMThread* pThread) {
+    vmRetBoolSet(pThread, fn_710056ACC0());
+    return 1;
+}
+
+// mplus_ai.getHpRateById
+static int fn_7100765AA0(VMThread* pThread) {
+    vmRetFixedSet(pThread, fn_7100569450(fn_7100568DA0(vmArgIntGet(1, vmArgPtrGet(pThread, 1)))));
+    return 1;
+}
+
+// mplus_ai.getLevelById
+static int fn_7100765B00(VMThread* pThread) {
+    vmRetIntSet(pThread, fn_71005694E0(fn_7100568DA0(vmArgIntGet(1, vmArgPtrGet(pThread, 1)))));
+    return 1;
+}
+
+// mplus_ai.getUsingArtsEnemyNum
+static int fn_7100765B60(VMThread* pThread) {
+    vmRetIntSet(pThread, fn_7100569780());
+    return 1;
+}
+
+// mplus_ai.getBattleEnemyNum
+static int fn_7100765BB0(VMThread* pThread) {
+    vmRetIntSet(pThread, fn_7100568F40());
+    return 1;
+}
+
+// mplus_ai.isAngryById
+static int fn_7100765C00(VMThread* pThread) {
+    vmRetBoolSet(pThread, fn_71005695F0(fn_7100568DA0(vmArgIntGet(1, vmArgPtrGet(pThread, 1)))));
+    return 1;
+}
+
+// mplus_ai.rand
+static int fn_7100765C70(VMThread* pThread) {
+    int rate = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
+    vmRetBoolSet(pThread, rate >= ml::mtRand(100));
+    return 1;
+}
+
+// mplus_ai.rand2
+static int fn_7100765CE0(VMThread* pThread) {
+    int max = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
+    vmRetIntSet(pThread, (int)ml::mtRand() % max);
+    return 1;
+}
+
+// mplus_ai.getElemComboStage
+static int fn_7100765D50(VMThread* pThread) {
+    int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
+    unsigned char* bdat = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
+    int top = Bdat::getIdTop(bdat);
+    int count = Bdat::getIdCount(bdat);
+    int value = -1;
+    if (top <= id && id < top + count) {
+        value = (unsigned char)Bdat::getValCheck(bdat, "ComboStage", id, 1);
+    }
+    vmRetIntSet(pThread, value);
+    return 1;
+}
+
+// mplus_ai.getElemComboAtr
+static int fn_7100765E10(VMThread* pThread) {
+    int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
+    unsigned char* bdat = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
+    int top = Bdat::getIdTop(bdat);
+    int count = Bdat::getIdCount(bdat);
+    int value = -1;
+    if (top <= id && id < top + count) {
+        value = (unsigned char)Bdat::getValCheck(bdat, "Atr", id, 1);
+    }
+    vmRetIntSet(pThread, value);
+    return 1;
+}
+
+// the table is lbl_7100E8BC40, a global like btl_ai (reached through the GOT); its name is inferred from btl_ai's
+VMPluginFunc mplus_ai[] = {
+    {"aiSize", fn_7100765860},
+    {"isValidId", fn_71007658E0},
+    {"getEnemyAttackType", fn_7100765940},
+    {"havePlayersWithLowHitPoint", fn_71007659A0},
+    {"isFeverTime", fn_7100765A00},
+    {"isTankUsingRoleArts", fn_7100765A50},
+    {"getHpRateById", fn_7100765AA0},
+    {"getLevelById", fn_7100765B00},
+    {"getUsingArtsEnemyNum", fn_7100765B60},
+    {"getBattleEnemyNum", fn_7100765BB0},
+    {"isAngryById", fn_7100765C00},
+    {"rand", fn_7100765C70},
+    {"rand2", fn_7100765CE0},
+    {"getElemComboStage", fn_7100765D50},
+    {"getElemComboAtr", fn_7100765E10},
+    {nullptr, nullptr},
+};
+
+// Switch 2: registers mplus_ai; pluginRegist calls it right after pluginGmkRegist. Unnamed, it keeps its placeholder.
+void fn_7100765ED0() {
+    vmPluginRegist("mplus_ai", mplus_ai);
+}
 
 // pt.setBladeEnable
 static int fn_7100669814(VMThread* pThread) {

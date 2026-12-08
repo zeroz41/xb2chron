@@ -9,6 +9,7 @@
 #include "classes/gf/GfDataBdat.h"
 #include "plugin/Bdat.h"
 #include "classes/event/Manager.h"
+#include "classes/event/SetupSceneEndWait.h"
 #include "classes/event/FrameManager.h"
 #include "classes/mm/mtl/Singleton.h"
 #include "classes/event/Param.h"
@@ -107,7 +108,41 @@ static int fn_71006586C8(VMThread* pThread) {
 }
 
 // evt.setupSceneEnd
-static int fn_710065871C(VMThread* pThread) {
+// Switch 2: a few scenes hold the end of setup for a number of frames first (the original's table: its three
+// entries are lbl_7100E4DE08, lbl_7100E4DE18 and lbl_7100E4DE28; the names are not the original's).
+static const event::SetupSceneEndWait s_setupSceneEndWait[] = {
+    {"bf11630100", 30},
+    {"bf11640100", 210},
+    {"qst200220", 30},
+};
+
+static int fn_7100753570(VMThread* pThread) {
+    switch (vmWkIdxGet(pThread)) {
+    case 0: {
+        const event::SetupSceneEndWait* wait = nullptr;
+        event::Manager* manager = mm::mtl::PtrSingleton<event::Manager>::sys();
+        for (int i = 0; i < 3; i++) {
+            if (strcmp(manager->m_eventName.m_str, s_setupSceneEndWait[i].m_eventName) == 0) {
+                wait = &s_setupSceneEndWait[i];
+                break;
+            }
+        }
+        if (wait != nullptr && wait->m_frames > 0) {
+            *reinterpret_cast<int*>(vmWkGet(pThread, 0)) = wait->m_frames;
+            vmWkIdxSet(pThread, 1);
+            vmWaitModeSet(pThread);
+            return 0;
+        }
+        break;
+    }
+    case 1:
+        if (--*reinterpret_cast<int*>(vmWkGet(pThread, 0)) > 0) {
+            vmWaitModeSet(pThread);
+            return 0;
+        }
+        break;
+    }
+    vmWkIdxSet(pThread, 2);
     if (!mm::mtl::PtrSingleton<event::Manager>::sys()->setupSceneEnd()) {
         vmWaitModeSet(pThread);
     }
@@ -197,7 +232,7 @@ static int fn_7100658BB0(VMThread* pThread) {
 static VMPluginFunc s_evtPlugin[] = {
     {"init", fn_7100658674},
     {"setupScene", fn_71006586C8},
-    {"setupSceneEnd", fn_710065871C},
+    {"setupSceneEnd", fn_7100753570},
     {"startScene", fn_7100658758},
     {"startPage", fn_71006587EC},
     {"endScene", fn_71006588B8},

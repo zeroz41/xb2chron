@@ -82,6 +82,7 @@
 #include "gf/GfDataNpc.h"
 #include "gf/GfDataUtil.h"
 #include "gf/GfBootUtil.h"
+#include "gf/FileStaticVec3.h"   // Switch 2: this unit constructs its two constants
 
 // The plugins' return-value setters. Inferred: the names are not the original's (the original may have spelled
 // these out in every function).
