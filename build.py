@@ -27,7 +27,7 @@ ROMS = ROOT / "rom"
 GAME_FILES = (".nup", ".nsp", ".xci", ".nsz", ".xcz")
 
 # The build tooling, pinned: zkit at a commit, Ninja at a release.
-ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/697ba7bc50a4228b2153ca1897de99bae74f1afd.zip"
+ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/058b6ffd55a2e8cad85cb6cb30c6593784f99901.zip"
 NINJA = "ninja==1.13.0"
 
 
@@ -69,8 +69,9 @@ def setup(spec, ghidra=False):
             shutil.rmtree(ENV, ignore_errors=True)
             fail("Could not make a Python environment. On Debian or Ubuntu, install python3-venv "
                  "(sudo apt install python3-venv) and run this again.")
+    # forced: a new pin of the same zkit version is otherwise "already satisfied" and the old code stays
     installed = subprocess.run([str(env_python()), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
-                                "--upgrade", with_extra(spec, "ghidra") if ghidra else spec, NINJA])
+                                "--upgrade", "--force-reinstall", with_extra(spec, "ghidra") if ghidra else spec, NINJA])
     if installed.returncode != 0:
         fail("Installing zkit and Ninja failed (see above). Check the internet connection and run this again.")
     stamp.write_text(wanted, encoding="utf-8")
