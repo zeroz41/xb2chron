@@ -284,7 +284,7 @@ void GfMenuObjBladeSet2::makeSetupBlade_Remove(RQ_SETUP_BLADE& setup, unsigned i
     if (acc.getBlade(slot, false) == 0x3E9 && GfDataBlade::isHikariCurrent()) {
         active = 3;
     }
-    if (blade == 0x3EA && homura) {
+    if (homura && blade == 0x3EA) {
         blade = 0x3E9;
     }
     for (int i = 0; i < 5; i++) {

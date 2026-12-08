@@ -8,8 +8,8 @@ namespace gf {
 // a GfMenuBladeList's content (0xC bytes): a blade and how the list shows it
 class MenuBladeInfo {
 public:
-    // GfMenuBladeList::create zeroes the first two words of the list's m_dummy and leaves the third
-    MenuBladeInfo() : m_blade(0), m_creator(0) {}
+    // GfMenuBladeList's ctor zeroes all three words of the list's m_dummy (str xzr [0x58], stur xzr [0x5d])
+    MenuBladeInfo() : m_blade(0), m_creator(0), m_index(0), m_skillLevel(0) {}
     unsigned int m_blade;  // GfDataBlade's blade id (GfMenuMercenariesAdapter::update_TeamStrength)
     // GfDataBlade::getCreator's for the blade (GfMenuBladeList::updateOwner stores it; the name is not the original's)
     unsigned int m_creator;

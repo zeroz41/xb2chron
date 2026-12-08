@@ -115,11 +115,11 @@ unsigned int GfMenuObjDamageBuff::myOpen(const OpenParam& param) {
     event.m_param3 = param.m_icon;
     GfMenuObject::sendEvent(root, event, 0.0f);
     DamageInfo info(screen);
-    mm::mtl::Queue<DamageInfo>* queue = GfMenuManyObjects::getQueue<DamageInfo>(1);
+    mm::mtl::Vector<DamageInfo>* queue = GfMenuManyObjects::getQueue<DamageInfo>(1);
     if (queue != nullptr) {
-        if (queue->full()) {
-            DamageInfo old;
-            queue->dequeue(old);
+        if (GfMenuManyObjects::isFull(*queue)) {
+            DamageInfo old = queue->front();
+            queue->erase(queue->begin());
             close(old.m_handle);
         }
         queue->push_back(info);
@@ -310,11 +310,11 @@ unsigned int GfMenuObjDamageBuff::openUniteCombo(const OpenUniteParam& param) {
     event.m_param3 = param.m_eventParam1;
     GfMenuObject::sendEvent(root, event, 0.0f);
     DamageInfo info(screen);
-    mm::mtl::Queue<DamageInfo>* queue = GfMenuManyObjects::getQueue<DamageInfo>(1);
+    mm::mtl::Vector<DamageInfo>* queue = GfMenuManyObjects::getQueue<DamageInfo>(1);
     if (queue != nullptr) {
-        if (queue->full()) {
-            DamageInfo old;
-            queue->dequeue(old);
+        if (GfMenuManyObjects::isFull(*queue)) {
+            DamageInfo old = queue->front();
+            queue->erase(queue->begin());
             closeUniteCombo(old.m_handle);
         }
         queue->push_back(info);

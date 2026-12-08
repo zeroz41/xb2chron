@@ -45,7 +45,7 @@ PluginInfo s_plugins[] = {
 // original's)
 GfMenuObjExpGet::ExpGetInfo* getOpenInfo(unsigned int kind, unsigned int position) {
     GfMenuManyObjects* objects = GfMenuManyObjects::get();
-    mm::mtl::Queue<GfMenuObjExpGet::ExpGetInfo>* queue = GfMenuManyObjects::getQueue<GfMenuObjExpGet::ExpGetInfo>(kind);
+    mm::mtl::Vector<GfMenuObjExpGet::ExpGetInfo>* queue = GfMenuManyObjects::getQueue<GfMenuObjExpGet::ExpGetInfo>(kind);
     if (!objects->m_hold[kind] && queue != nullptr && !queue->empty()) {
         return &(*queue)[position];
     }
@@ -223,7 +223,7 @@ void GfMenuObjExpGet::ListListener::reciveEvent(const ui::EventData& event, unsi
             if (event.m_paramShort[1] == 0) {
                 removeObject(screen);
                 if (!GfMenuManyObjects::get()->m_hold[4]) {
-                    mm::mtl::Queue<ExpGetInfo>* queue = GfMenuManyObjects::getQueue<ExpGetInfo>(4);
+                    mm::mtl::Vector<ExpGetInfo>* queue = GfMenuManyObjects::getQueue<ExpGetInfo>(4);
                     if (queue != nullptr && !queue->empty()) {
                         ExpGetInfo info = queue->front();
                         sendOpen(handle, info);
@@ -232,7 +232,7 @@ void GfMenuObjExpGet::ListListener::reciveEvent(const ui::EventData& event, unsi
             } else {
                 removeObject2(screen);
                 if (!GfMenuManyObjects::get()->m_hold[5]) {
-                    mm::mtl::Queue<ExpGetInfo>* queue = GfMenuManyObjects::getQueue<ExpGetInfo>(5);
+                    mm::mtl::Vector<ExpGetInfo>* queue = GfMenuManyObjects::getQueue<ExpGetInfo>(5);
                     if (queue != nullptr && !queue->empty()) {
                         ExpGetInfo info = queue->front();
                         sendOpen(handle, info);
@@ -321,7 +321,7 @@ void GfMenuObjExpGet::removeExpGet(ui::UIObjectAcc root, ui::UIObjectAcc screen,
         removeObject(screen);
         if (type == 2) {
             if (!GfMenuManyObjects::get()->m_hold[5]) {
-                mm::mtl::Queue<ExpGetInfo>* queue = GfMenuManyObjects::getQueue<ExpGetInfo>(5);
+                mm::mtl::Vector<ExpGetInfo>* queue = GfMenuManyObjects::getQueue<ExpGetInfo>(5);
                 if (queue != nullptr && !queue->empty()) {
                     ExpGetInfo info = queue->front();
                     sendOpen(root.m_handle, info);
@@ -456,5 +456,4 @@ void GfMenuObjExpGet::closeAll() {
 }  // namespace gf
 
 // the info queue's operations (their callers, myOpen and the list listener's, are not written yet)
-template void mm::mtl::Queue<gf::GfMenuObjExpGet::ExpGetInfo>::push_back(const gf::GfMenuObjExpGet::ExpGetInfo&);
 template void gf::GfMenuManyObjects::remove<gf::GfMenuObjExpGet::ExpGetInfo>(unsigned int, unsigned int);

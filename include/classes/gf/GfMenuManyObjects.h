@@ -2,7 +2,7 @@
 #define CLASSES_GF_GFMENUMANYOBJECTS_H
 
 #include "classes/mm/mtl/PtrSingleton.h"
-#include "mm/mtl/Queue.h"
+#include "mm/mtl/Vector.h"
 #include "fw/Allocator.h"
 
 namespace fw { class UpdateInfo; }
@@ -25,39 +25,25 @@ public:
     void finalize();
     static bool isInitialized();
     void postUpdate(const fw::UpdateInfo& info);
-    // the queue of a kind's open objects (its info T), none past the eighth or before createQueue
+    // the queue of a kind's open objects (its info T), none past the eighth or before createQueue. Switch 2's is a
+    // vector (0x20 bytes: begin, end, capacity end, allocator; its growth throws "vector"), Switch 1's was a ring queue
     template <typename T>
-    static mm::mtl::Queue<T>* getQueue(unsigned int index) {
-        return static_cast<mm::mtl::Queue<T>*>(get()->m_queues[index]);
+    static mm::mtl::Vector<T>* getQueue(unsigned int index) {
+        return static_cast<mm::mtl::Vector<T>*>(get()->m_queues[index]);
     }
-    // a kind's queue with room for capacity (its menu object's initialize makes it; the name is not the original's)
+    // a kind's queue with room for capacity (its menu object's initialize makes it; out of line on Switch 2, e.g.
+    // fn_7100460780 for GfMenuObjDamageBuff's; the name is not the original's)
     template <typename T>
-    static void createQueue(unsigned int index, unsigned long capacity) {
-        GfMenuManyObjects* objects = get();
-        mm::mtl::IAllocator* allocator;
-        if (objects->m_queues[index] == nullptr && (allocator = fw::Allocator::getProcAllocator()) != nullptr) {
-#line 105 GF_MENU_MANY_OBJECTS_PATH
-            mm::mtl::Queue<T>* queue = new (allocator, 16, __FILE__, __LINE__) mm::mtl::Queue<T>(allocator);
-            if (queue != nullptr) {
-                queue->reserve(capacity);
-                objects->m_queues[index] = queue;
-            }
-        }
+    static bool createQueue(unsigned int index, unsigned int capacity);
+    // whether a kind's queue holds as many objects as it has room for (add drops its oldest then)
+    template <typename T>
+    static bool isFull(const mm::mtl::Vector<T>& queue) {
+        return !queue.empty() && queue.size() >= queue.capacity();
     }
     // closes a kind's objects and drops its queue (its menu object's destructor; 1.0.0's and 3.0.1's
     // destroy<GfMenuObjExpGet::ExpGetInfo>(unsigned int) name it and check the index as remove does)
     template <typename T>
-    static void destroy(unsigned int index) {
-        if (index < 8) {
-            GfMenuManyObjects* objects = get();
-            mm::mtl::Queue<T>* queue = static_cast<mm::mtl::Queue<T>*>(objects->m_queues[index]);
-            if (queue != nullptr) {
-                closeAll<T>(index, nullptr);
-                delete queue;
-                objects->m_queues[index] = nullptr;
-            }
-        }
-    }
+    static void destroy(unsigned int index);
     // the object of that handle off its kind's queue (disposed)
     template <typename T>
     static void remove(unsigned int index, unsigned int handle);
@@ -85,11 +71,43 @@ public:
 };
 
 template <typename T>
+bool GfMenuManyObjects::createQueue(unsigned int index, unsigned int capacity) {
+    if (index >= 8) {
+        return false;
+    }
+    GfMenuManyObjects* objects = get();
+    if (objects->m_queues[index] != nullptr) {
+        return false;
+    }
+    mm::mtl::IAllocator* allocator = fw::Allocator::getProcAllocator();
+    if (allocator == nullptr) {
+        return false;
+    }
+    mm::mtl::Vector<T>* queue = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) mm::mtl::Vector<T>(allocator);
+    queue->reserve(capacity);
+    objects->m_queues[index] = queue;
+    return true;
+}
+
+template <typename T>
+void GfMenuManyObjects::destroy(unsigned int index) {
+    if (index < 8) {
+        GfMenuManyObjects* objects = get();
+        mm::mtl::Vector<T>* queue = static_cast<mm::mtl::Vector<T>*>(objects->m_queues[index]);
+        if (queue != nullptr) {
+            closeAll<T>(index, nullptr);
+            delete queue;
+            objects->m_queues[index] = nullptr;
+        }
+    }
+}
+
+template <typename T>
 void GfMenuManyObjects::remove(unsigned int index, unsigned int handle) {
     if (index < 8) {
-        mm::mtl::Queue<T>* queue = getQueue<T>(index);
+        mm::mtl::Vector<T>* queue = getQueue<T>(index);
         if (queue != nullptr) {
-            for (typename mm::mtl::Queue<T>::iterator it = queue->begin(); it != queue->end(); ++it) {
+            for (typename mm::mtl::Vector<T>::iterator it = queue->begin(); it != queue->end(); ++it) {
                 if ((*it).m_handle == handle) {
                     (*it).dispose();
                     it = queue->erase(it);
@@ -103,9 +121,9 @@ void GfMenuManyObjects::remove(unsigned int index, unsigned int handle) {
 template <typename T>
 void GfMenuManyObjects::closeAll(unsigned int index, void (*close)(unsigned int)) {
     if (index < 8) {
-        mm::mtl::Queue<T>* queue = getQueue<T>(index);
+        mm::mtl::Vector<T>* queue = getQueue<T>(index);
         if (queue != nullptr) {
-            typename mm::mtl::Queue<T>::iterator it = queue->begin();
+            typename mm::mtl::Vector<T>::iterator it = queue->begin();
             while (it != queue->end()) {
                 if (close != nullptr) {
                     close((*it).m_handle);
@@ -118,14 +136,13 @@ void GfMenuManyObjects::closeAll(unsigned int index, void (*close)(unsigned int)
 }
 template <typename T>
 void GfMenuManyObjects::add(unsigned int index, T info, void (*close)(unsigned int)) {
-    mm::mtl::Queue<T>* queue = getQueue<T>(index);
+    mm::mtl::Vector<T>* queue = getQueue<T>(index);
     if (queue != nullptr) {
-        if (queue->full()) {
-            T old;
-            queue->dequeue(old);
+        if (isFull(*queue)) {
+            T old = queue->front();
+            queue->erase(queue->begin());
             close(old.m_handle);
-            T& dropped = old;
-            dropped.dispose();
+            old.dispose();
         }
         queue->push_back(info);
     }
@@ -133,9 +150,9 @@ void GfMenuManyObjects::add(unsigned int index, T info, void (*close)(unsigned i
 template <typename T>
 bool GfMenuManyObjects::removeIndex(unsigned int index, unsigned int position) {
     if (index < 8) {
-        mm::mtl::Queue<T>* queue = getQueue<T>(index);
+        mm::mtl::Vector<T>* queue = getQueue<T>(index);
         if (queue != nullptr && !queue->empty()) {
-            for (typename mm::mtl::Queue<T>::iterator it = queue->begin(); it != queue->end(); ++it, --position) {
+            for (typename mm::mtl::Vector<T>::iterator it = queue->begin(); it != queue->end(); ++it, --position) {
                 if (position == 0) {
                     (*it).dispose();
                     queue->erase(it);

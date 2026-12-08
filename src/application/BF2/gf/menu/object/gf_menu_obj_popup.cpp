@@ -129,7 +129,7 @@ bool GfMenuObjPopup::seqGiftOut() {
 bool GfMenuObjPopup::seqExecContinue() {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_main"));
-    mm::mtl::Queue<PopupInfo>* queue = GfMenuManyObjects::getQueue<PopupInfo>(7);
+    mm::mtl::Vector<PopupInfo>* queue = GfMenuManyObjects::getQueue<PopupInfo>(7);
     GfMenuManyObjects::get()->m_hold[7] = false;
     if (queue != nullptr && !queue->empty()) {
         PopupInfo info = queue->front();
@@ -165,11 +165,11 @@ unsigned int GfMenuObjPopup::open(const OpenParam& param) {
     if (ui::UIObjectAcc(root).isTerm()) {
         return 0;
     }
-    mm::mtl::Queue<PopupInfo>* queue = GfMenuManyObjects::getQueue<PopupInfo>(7);
+    mm::mtl::Vector<PopupInfo>* queue = GfMenuManyObjects::getQueue<PopupInfo>(7);
     size_t count = queue->size();
     if (count != 0 && param.m_type == 9) {
         for (unsigned int i = 0; i < count; ++i) {
-            mm::mtl::Queue<PopupInfo>* popups = GfMenuManyObjects::getQueue<PopupInfo>(7);
+            mm::mtl::Vector<PopupInfo>* popups = GfMenuManyObjects::getQueue<PopupInfo>(7);
             if (popups != nullptr && !popups->empty()) {
                 const OpenParam& queued = (*popups)[i].m_param;
                 if (queued.m_type == 9 && queued.m_value0 == param.m_value0) {
@@ -235,7 +235,7 @@ void GfMenuObjPopup::continuePickup(unsigned int param) {
 
 // inlined in 3.0.1; the name is not the original's
 inline bool GfMenuObjPopup::getParam(unsigned int index, OpenParam& param) {
-    mm::mtl::Queue<PopupInfo>* queue = GfMenuManyObjects::getQueue<PopupInfo>(7);
+    mm::mtl::Vector<PopupInfo>* queue = GfMenuManyObjects::getQueue<PopupInfo>(7);
     if (queue != nullptr && !queue->empty()) {
         param = (*queue)[index].m_param;
         return true;
