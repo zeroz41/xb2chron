@@ -21,8 +21,7 @@
 
 namespace ui {
 
-// inline: 3.0.1 keeps no copy of it (create inlines it)
-inline UILayoutObject::UILayoutObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
+UILayoutObject::UILayoutObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
     : UIObject(layer, name, 3), m_list(nullptr), m_layoutData(nullptr), m_offset(0, 0) {
 #line 41
     m_list = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIObjectList();
@@ -186,6 +185,9 @@ void UILayoutObject::updateSize() {
             if (rect.y + rect.h > rangeY.y) {
                 rangeY.y = rect.y + rect.h;
             }
+            if (acc.isTerm()) {
+                acc.fn_7100789EA0();
+            }
             found = true;
         }
     }
@@ -197,9 +199,10 @@ void UILayoutObject::updateSize() {
     m_displayInfo.setPixelWidth(mm::abs(rangeX.x - rangeX.y));
     m_displayInfo.setPixelHeight(mm::abs(rangeY.x - rangeY.y));
     float w = m_displayInfo.m_pixelWidth;
+    mm::Vec2 scale = m_transform.m_scale;
     float h = m_displayInfo.m_pixelHeight;
-    float sw = w * m_transform.m_scale.x;
-    float sh = h * m_transform.m_scale.y;
+    float sw = w * scale.x;
+    float sh = h * scale.y;
     m_offset = mm::Pnt<short>((short)((w - sw) * 0.5f) + rangeX.x, (short)((h - sh) * 0.5f) + rangeY.x);
 }
 

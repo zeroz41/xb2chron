@@ -25,7 +25,7 @@ UICtrl::~UICtrl() {
 }
 
 void UICtrl::update(float step) {
-    if (step == 0.0f || m_object == nullptr) {
+    if (m_object == nullptr || step == 0.0f) {
         return;
     }
     UICtrlMethod::TimeInfo info;
@@ -51,8 +51,10 @@ void UICtrl::update(float step) {
             m_time = m_duration;
             finished = true;
         } else {
-            m_time -= m_duration;
+            // Switch 2: a remainder of 1e-6 or less wraps to the start
+            float time = m_time - m_duration;
             m_loopCount++;
+            m_time = time > 1e-6f ? time : 0.0f;
         }
     }
     for (Method* it = m_methods.begin(); it != m_methods.end(); ++it) {
@@ -100,6 +102,9 @@ void UICtrl::start(UIObject* object, float duration, const mm::mtl::FixedVector<
     m_speed = 1.0f;
     m_unused = 0.0f;
 }
+
+UICtrlCursorColor::UICtrlCursorColor(unsigned int handle)
+    : UICtrlObject(handle), m_setting(), m_list(nullptr), m_index(0), m_objHandle(0) {}
 
 UICtrlCursorColor::~UICtrlCursorColor() {
     if (m_list != nullptr) {

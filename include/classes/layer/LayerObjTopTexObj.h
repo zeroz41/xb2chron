@@ -15,7 +15,8 @@ namespace layer {
 // table 0x7100B80028
 class LayerObjTopTexObj : public ::layer::LayerObj {
 public:
-    LayerObjTopTexObj(const grlib::CGLibTextureBuffer* texture);  // LayerObjManager::createStaticTexObj
+    // LayerObjManager::createStaticTexObj (Switch 2: out of line, 0x710091F7F0; it keeps width and height at 0x490)
+    LayerObjTopTexObj(const grlib::CGLibTextureBuffer* texture, unsigned int width, unsigned int height);
     virtual ~LayerObjTopTexObj();  // slot 0
     void finalRender();
     virtual void setDrawList(layer::LayerSortMan*, bool);  // slot 7
@@ -27,6 +28,11 @@ public:
     LayerObjSortTexObj m_sortObj;  // 0x258: what setDrawList puts in the sort lists (the name is not the original's)
     const grlib::CGLibTextureBuffer* m_texture;  // 0x270: finalRender draws it (the name is not the original's)
     grlib::CGLibDblUniformBlock m_uniform;  // 0x278: the destructor releases it (the name is not the original's)
+    // Switch 2: the constructor's width and height (0x490; the names are not the original's); 0x4A0 bytes
+    // (LayerObjManager::createStaticTexObj news that much)
+    unsigned int m_width;
+    unsigned int m_height;
+    unsigned char pad_498[0x8];
 };
 }  // namespace layer
 

@@ -73,12 +73,14 @@ LayerBase* LayerAccManager::createLayoutObj() {
     return mm::mtl::PtrSingleton<LayerManager>::get()->m_objManager->createLayoutObj();
 }
 
-LayerBase* LayerAccManager::createTexObj(const grlib::CGLibTextureBuffer& texture) {
-    return mm::mtl::PtrSingleton<LayerManager>::get()->m_objManager->createTexObj(texture);
+LayerBase* LayerAccManager::createTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width,
+                                         unsigned int height) {
+    return mm::mtl::PtrSingleton<LayerManager>::get()->m_objManager->createTexObj(texture, width, height);
 }
 
-LayerBase* LayerAccManager::createMemObj(unsigned int width, unsigned int height, LayerMemType type) {
-    return mm::mtl::PtrSingleton<LayerManager>::get()->m_objManager->createMemObj(width, height, type);
+LayerBase* LayerAccManager::createMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA,
+                                         bool flagB) {
+    return mm::mtl::PtrSingleton<LayerManager>::get()->m_objManager->createMemObj(width, height, type, flagA, flagB);
 }
 
 LayerBase* LayerAccManager::createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
@@ -266,6 +268,8 @@ LayerCenterType LayerAccObjBase::getCenterType() const {
 void LayerAccObjBase::setMaskObj(const LayerBase* mask) { static_cast<LayerObj*>(m_layer)->m_maskObj = mask; }
 
 const void* LayerAccObjBase::getResData() const { return static_cast<LayerObj*>(m_layer)->m_resData; }
+
+void LayerAccObjBase::fn_710090E2B0(bool on) { static_cast<LayerObj*>(m_layer)->fn_7100915130(on); }
 
 LayerAccDefObj::LayerAccDefObj(LayerBase* layer) : LayerAccObjBase(layer) {}
 
@@ -540,16 +544,18 @@ LayerBase* LayerAccLayoutObj::createLayoutObj() {
     return obj;
 }
 
-LayerBase* LayerAccLayoutObj::createTexObj(const grlib::CGLibTextureBuffer& texture) {
+LayerBase* LayerAccLayoutObj::createTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width,
+                                           unsigned int height) {
     ml::CS cs(LayerObjManager::getCriticalSection());
-    LayerBase* obj = LayerObjManager::createStaticTexObj(texture);
+    LayerBase* obj = LayerObjManager::createStaticTexObj(texture, width, height);
     static_cast<LayerObjLayout*>(m_layer)->m_childList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
 }
 
-LayerBase* LayerAccLayoutObj::createMemObj(unsigned int width, unsigned int height, LayerMemType type) {
+LayerBase* LayerAccLayoutObj::createMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA,
+                                           bool flagB) {
     ml::CS cs(LayerObjManager::getCriticalSection());
-    LayerBase* obj = LayerObjManager::createStaticMemObj(width, height, type);
+    LayerBase* obj = LayerObjManager::createStaticMemObj(width, height, type, flagA, flagB);
     static_cast<LayerObjLayout*>(m_layer)->m_childList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
 }

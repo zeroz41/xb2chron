@@ -11,6 +11,9 @@
 
 namespace ui {
 
+UIObjectScrollBarPlugin::UIObjectScrollBarPlugin()
+    : m_listInfo(nullptr), m_track(0), m_direction(0), m_pos(0, 0), m_scaleEnable(true) {}
+
 UIObjectScrollBarPlugin::~UIObjectScrollBarPlugin() {
     ;  // the original stores the table and returns; clang drops the store for an empty body
 }
@@ -51,6 +54,9 @@ void UIObjectScrollBarPlugin::execute(UIObjectAcc& acc) {
             if (m_scaleEnable) {
                 float rate = (float)m_listInfo->getPageRowSize() / (float)m_listInfo->getRowSize();
                 acc.setScale(mm::Vec2(1.0f, m_scale.y * rate));
+                if (m_lastRate != rate) {
+                    acc.fn_7100789EA0();
+                }
                 mm::Rect<short> rect;
                 acc.getRect(rect, 2);
                 if (rect.h <= 1) {
@@ -58,6 +64,7 @@ void UIObjectScrollBarPlugin::execute(UIObjectAcc& acc) {
                     rate = 2.0f / rect.h;  // at least two pixels tall
                     acc.setScale(mm::Vec2(1.0f, m_scale.y * rate));
                 }
+                m_lastRate = rate;
             }
             short width;
             short height;

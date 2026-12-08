@@ -85,7 +85,7 @@ void MinigameUpdatableObject::myinit(ui::UIObjectAcc* acc) {
         m_screen->setTexFilterNearest();
     }
     layer::LayerAccManager manager;
-    m_layer = manager.createMemObj(320, 240, static_cast<layer::LayerMemType>(1));
+    m_layer = manager.createMemObj(320, 240, static_cast<layer::LayerMemType>(1), true, true);
     layer::LayerAccMemObj memObj(m_layer);
     memObj.setRender(false);
     grlib::CGLibTextureBuffer* texture = memObj.getTexture();

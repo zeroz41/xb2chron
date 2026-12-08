@@ -131,6 +131,9 @@ public:
     virtual void applyPartsSetup() {}  // slot 8
     virtual void applyParams(layer::LayerRenderView const*, layer::LayerResMatrix const&, layer::LayerResColor const&) {}  // slot 9
 
+    // Switch 2: sets or clears m_stateFlags bit 0x800000 (UIScreenObject::create sets it on its texture object
+    // through LayerAccObjBase::fn_710090E2B0; what reads the bit is not known)
+    void fn_7100915130(bool on);
     void setPos(float x, float y);
     // sets the position: m_initParam always, then with allCopies every copy
     // of m_work, without it only the current one (LayerActBase::actcmd_pos and

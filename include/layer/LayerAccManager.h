@@ -26,11 +26,13 @@ public:
     LayerBase* createFontStyleObj(const void* data);
     LayerBase* createFontColorMapObj(const void* data);
     LayerBase* createFontIconObj(const void* data);
-    LayerBase* createTexObj(const grlib::CGLibTextureBuffer& texture);
+    // Switch 2: a width and height (UIScreenObject::create passes its view's, UIImageObject 0, 0)
+    LayerBase* createTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width = 0, unsigned int height = 0);
     LayerBase* createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                              unsigned short indexCount, LayerPrimitiveType type);  // the object made, or null
     // a memory object of that size (fw::MovieManager::open draws its movie into one)
-    LayerBase* createMemObj(unsigned int width, unsigned int height, LayerMemType type);
+    // Switch 2: two flags the object's constructor picks a value from (MinigameUpdatableObject::myinit passes true, true; fw::MovieManager::open and UIScreenObject::createOnMemory false, false; the names are not the original's)
+    LayerBase* createMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB);
 };
 }  // namespace layer
 

@@ -171,7 +171,7 @@ void MovieManager::open(mm::mtl::IAllocator* allocator, int width, int height, u
     m_layer = layer;
     layer::LayerBase* obj;
     if (layer == 0) {
-        obj = manager.createMemObj(width, height, (layer::LayerMemType)3);
+        obj = manager.createMemObj(width, height, (layer::LayerMemType)3, false, false);
         m_pixelSize = 1;
     } else {
         ui::UIObjectAcc acc(layer);

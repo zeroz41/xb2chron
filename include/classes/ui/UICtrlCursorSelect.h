@@ -36,10 +36,7 @@ public:
         bool m_fixY;   // the cursor keeps its y
         bool m_outer;  // UIUtil::setDockPos's last parameter
     };
-    // inline: 3.0.1 has no out-of-line copy (1.0.0's is at 0x71006CBAC8, create holds its stores)
-    UICtrlCursorSelect(unsigned int handle)
-        : UICtrlObject(handle), m_setting(), m_list(nullptr), m_index(0), m_move(), m_cursor(0), m_pos(0, 0),
-          m_disp(true) {}
+    UICtrlCursorSelect(unsigned int handle);
     virtual ~UICtrlCursorSelect();  // slot 0
     virtual void update(const fw::UpdateInfo& info);  // slot 2
     // a cursor handle on the objects of list (it holds a reference to it); null without either

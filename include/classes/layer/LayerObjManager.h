@@ -24,8 +24,9 @@ public:
     LayerBase* createObj(const void* resource);
     LayerBase* createMaskObj(const void* resource);
     LayerBase* createLayoutObj();
-    LayerBase* createTexObj(const grlib::CGLibTextureBuffer& texture);
-    LayerBase* createMemObj(unsigned int width, unsigned int height, LayerMemType type);
+    // Switch 2: the width/height and the two flags as LayerAccManager's (the flag names are not the original's)
+    LayerBase* createTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width, unsigned int height);
+    LayerBase* createMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB);
     LayerBase* createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                              unsigned short indexCount, LayerPrimitiveType type);
     // the lock LayerAccLayoutObj's create functions hold (a function-local static)
@@ -35,8 +36,9 @@ public:
     static LayerBase* createStaticMaskObj(const void* resource);
     static LayerBase* createStaticFontObj();
     static LayerBase* createStaticLayoutObj();
-    static LayerBase* createStaticTexObj(const grlib::CGLibTextureBuffer& texture);
-    static LayerBase* createStaticMemObj(unsigned int width, unsigned int height, LayerMemType type);
+    static LayerBase* createStaticTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width, unsigned int height);
+    static LayerBase* createStaticMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA,
+                                         bool flagB);
     static LayerBase* createStaticPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                                           unsigned short indexCount, LayerPrimitiveType type);
 

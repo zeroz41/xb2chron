@@ -124,6 +124,9 @@ public:
     void startAnimationFromID(unsigned int id, bool loop);
     void updateLayoutSize();
     // Switch 2 placeholder: when its object is a UILayoutObject, calls UIObject::fn_7100788BA0 on it and then itself on
+    // its object's UIObject::fn_7100788BA0 (none without one). Callers: UILayoutObject::updateSize on a terminated
+    // child it measures, UIObjectScrollBarPlugin::execute
+    void fn_7100789EA0();
     // a UIObjectAcc of each child in the layout's child list (recursive). Callers: GfMenuObjBalloon::setupEvTalk on
     // the balloon before its text, GfMenuObjMinimap2, GfMenuObjBlKizunaRing::dispDetail and others
     void fn_7100789EC0();

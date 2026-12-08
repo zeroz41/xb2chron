@@ -205,6 +205,9 @@ void LayerObj::applyEnd(LayerResUpdateInfo& info, const LayerRenderView* view) {
         m_curMaskObj = info.m_maskObj;
     }
 }
+void LayerObj::fn_7100915130(bool on) {
+    m_stateFlags = (m_stateFlags & ~0x800000) | (on ? 0x800000 : 0);
+}
 void LayerObj::setPos(float x, float y) {
     LayerResParmInfo& param = m_work.m_cpu->m_param;
     param.m_pos[0] = x;
@@ -673,8 +676,10 @@ float LayerObjFont::getBorderWeight() const {
 }
 void LayerObjFont::setSlopeRot(float rot) { m_slopeRot = rot; }
 float LayerObjFont::getSlopeRot() const { return m_slopeRot; }
-LayerBase* LayerObjManager::createStaticTexObj(const grlib::CGLibTextureBuffer& texture) {
-    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopTexObj(&texture);
+LayerBase* LayerObjManager::createStaticTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width,
+                                               unsigned int height) {
+    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0)
+        LayerObjTopTexObj(&texture, width, height);
 }
 ml::CriticalSection& LayerObjManager::getCriticalSection() {
     static ml::CriticalSection s_cs;  // lbl_71015E9CC8, guard lbl_71015E9CF0; the name is not the original's
@@ -720,20 +725,24 @@ LayerBase* LayerObjManager::createStaticLayoutObj() {
     return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopLayout();
 }
 LayerBase* LayerObjManager::createStaticFontObj() { return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopFont(); }
-LayerBase* LayerObjManager::createTexObj(const grlib::CGLibTextureBuffer& texture) {
+LayerBase* LayerObjManager::createTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width,
+                                         unsigned int height) {
     ml::CS cs(getCriticalSection());
-    LayerBase* obj = createStaticTexObj(texture);
+    LayerBase* obj = createStaticTexObj(texture, width, height);
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
 }
-LayerBase* LayerObjManager::createMemObj(unsigned int width, unsigned int height, LayerMemType type) {
+LayerBase* LayerObjManager::createMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA,
+                                         bool flagB) {
     ml::CS cs(getCriticalSection());
-    LayerBase* obj = createStaticMemObj(width, height, type);
+    LayerBase* obj = createStaticMemObj(width, height, type, flagA, flagB);
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
 }
-LayerBase* LayerObjManager::createStaticMemObj(unsigned int width, unsigned int height, LayerMemType type) {
-    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopMemObj(width, height, type);
+LayerBase* LayerObjManager::createStaticMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA,
+                                               bool flagB) {
+    return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0)
+        LayerObjTopMemObj(width, height, type, flagA, flagB);
 }
 LayerBase* LayerObjManager::createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                                           unsigned short indexCount, LayerPrimitiveType type) {

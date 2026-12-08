@@ -20,8 +20,7 @@ public:
         const char* m_normalColor;  // the color of an object not selected
         const char* m_selectColor;  // the color of the selected object
     };
-    // inline: 3.0.1 has no out-of-line copy (1.0.0's is at 0x71006CB640, create holds its stores)
-    UICtrlCursorColor(unsigned int handle) : UICtrlObject(handle), m_setting(), m_list(nullptr), m_index(0), m_objHandle(0) {}
+    UICtrlCursorColor(unsigned int handle);
     virtual ~UICtrlCursorColor();  // slot 0
     virtual void update(const fw::UpdateInfo& info);  // slot 2
     // a control on the objects of list (it holds a reference to it); null without one

@@ -341,6 +341,12 @@ unsigned int UIObjectAcc::searchChild(const char* name) {
     return 0;
 }
 
+void UIObjectAcc::fn_7100789EA0() {
+    if (m_object != nullptr) {
+        m_object->fn_7100788BA0();
+    }
+}
+
 void UIObjectAcc::fn_7100789EC0() {
     // two tests: Switch 2 reloads m_object after the call and tests it again
     if (m_object != nullptr) {

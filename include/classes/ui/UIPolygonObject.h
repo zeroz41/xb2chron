@@ -33,10 +33,7 @@ public:
             };
         };
     };
-    UIPolygonObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
-        : UIObject(layer, name, 5), m_shape(nullptr), m_textureSize(0), pad_134(0) {
-        m_capture = nullptr;
-    }
+    UIPolygonObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name);
     virtual ~UIPolygonObject();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 5
     virtual void apply();  // slot 6

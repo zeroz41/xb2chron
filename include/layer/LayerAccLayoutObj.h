@@ -25,8 +25,10 @@ public:
     LayerBase* createMaskObj(const void* resource);
     LayerBase* createFontObj();
     LayerBase* createLayoutObj();
-    LayerBase* createTexObj(const grlib::CGLibTextureBuffer& texture);  // the object made, or null
-    LayerBase* createMemObj(unsigned int width, unsigned int height, LayerMemType type);  // the object made, or null
+    // the object made, or null. Switch 2: a width and height (UIScreenObject::create passes its view's, UIImageObject 0, 0)
+    LayerBase* createTexObj(const grlib::CGLibTextureBuffer& texture, unsigned int width = 0, unsigned int height = 0);
+    // the object made, or null. Switch 2: two flags the object's constructor picks a value from (MinigameUpdatableObject::myinit passes true, true; fw::MovieManager::open and UIScreenObject::createOnMemory false, false; the names are not the original's)
+    LayerBase* createMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB);
     // a polygon object of vertexCount vertices and indexCount indices under it; null when it makes none
     LayerBase* createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                              unsigned short indexCount, LayerPrimitiveType type);

@@ -21,8 +21,7 @@ public:
         unsigned char m_memType;       // the layer memory type its object is made in (layer::LayerMemType)
     };
     // 1.0.0's is out of line (0x71006E1968)
-    UIScreenObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
-        : UIObject(layer, name, 4), m_onMemory(0), m_raw(0), m_model(nullptr) {}
+    UIScreenObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name);
     virtual ~UIScreenObject();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 5
     virtual unsigned int duplicateImpl(unsigned int);  // slot 9

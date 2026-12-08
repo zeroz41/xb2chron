@@ -19,6 +19,11 @@
 
 namespace ui {
 
+UIPolygonObject::UIPolygonObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
+    : UIObject(layer, name, 5), m_shape(nullptr), m_textureSize(0), pad_134(0) {
+    m_capture = nullptr;
+}
+
 UIPolygonObject::~UIPolygonObject() {
     if (m_shape != nullptr) {
         delete m_shape;

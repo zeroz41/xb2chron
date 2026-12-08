@@ -11,6 +11,10 @@
 
 namespace ui {
 
+UICtrlCursorSelect::UICtrlCursorSelect(unsigned int handle)
+    : UICtrlObject(handle), m_setting(), m_list(nullptr), m_index(0), m_move(), m_cursor(0), m_pos(0, 0),
+      m_disp(true) {}
+
 UICtrlCursorSelect::~UICtrlCursorSelect() {
     if (m_list != nullptr) {
         m_list->release();

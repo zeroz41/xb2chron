@@ -14,8 +14,7 @@ namespace ui {
 // page and moves (or scales) it along its track, a sibling object, by the list's row offset
 class UIObjectScrollBarPlugin : public ::ui::UIObjectPlugin {
 public:
-    UIObjectScrollBarPlugin()
-        : m_listInfo(nullptr), m_track(0), m_direction(0), m_pos(0, 0), m_scaleEnable(true) {}
+    UIObjectScrollBarPlugin();
     virtual ~UIObjectScrollBarPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void execute(ui::UIObjectAcc&);  // slot 4
@@ -30,6 +29,10 @@ public:
     mm::Pnt<short> m_pos;              // the object's position at create
     mm::Vec2 m_scale;                  // the object's scale at create
     bool m_scaleEnable;                // setScaleEnable: execute scales the thumb to the page's share of the rows
+    // Switch 2: the scale rate execute last set (it calls UIObjectAcc::fn_7100789EA0 when the rate changes; the
+    // constructor leaves it unset; the name is not the original's)
+    float m_lastRate;
+    unsigned char pad_58[0x8];  // Switch 2: create news 0x60 bytes
 };
 }  // namespace ui
 

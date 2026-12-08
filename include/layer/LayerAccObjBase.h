@@ -33,6 +33,8 @@ public:
     void setFlip(LayerFlipType type, bool flip);
     void setMaskObj(const LayerBase* mask);  // the mask object that masks it
     const void* getResData() const;
+    // Switch 2: its layer object's LayerObj::fn_7100915130 (UIScreenObject::create passes true)
+    void fn_710090E2B0(bool on);
     void setPos(float x, float y);
     void setRot(float rot);
     void setScale(float x, float y);

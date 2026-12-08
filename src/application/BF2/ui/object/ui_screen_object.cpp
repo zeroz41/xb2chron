@@ -3,6 +3,7 @@
 #include "classes/fw/ModelObject.h"
 #include "layer/LayerAccLayoutObj.h"
 #include "layer/LayerAccMemObj.h"
+#include "layer/LayerAccObjBase.h"
 #include "ml/ScnRenderDrSysParmAcc.h"
 #include "ml/ScnRenderDrViewCtrl.h"
 #include "classes/ui/UIScreenObject.h"
@@ -11,6 +12,9 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 
 namespace ui {
+
+UIScreenObject::UIScreenObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
+    : UIObject(layer, name, 4), m_onMemory(0), m_raw(0), m_model(nullptr) {}
 
 UIScreenObject::~UIScreenObject() {
     if (m_onMemory == 0 && m_model != nullptr) {
@@ -35,7 +39,7 @@ UIScreenObject::~UIScreenObject() {
 UIScreenObject* UIScreenObject::create(UILayoutObject* parent, ml::ScnRenderDrViewCtrl* view, fw::ModelObject* model,
                                        const mm::mtl::FixStr<32>& name, mm::mtl::IAllocator* allocator) {
     layer::LayerAccLayoutObj layout(parent->m_layer);
-    layer::LayerBase* layer = layout.createTexObj(*view->m_texture);
+    layer::LayerBase* layer = layout.createTexObj(*view->m_texture, view->m_width, view->m_height);
     if (layer == nullptr) {
         return nullptr;
     }
@@ -48,6 +52,8 @@ UIScreenObject* UIScreenObject::create(UILayoutObject* parent, ml::ScnRenderDrVi
         if (model != nullptr) {
             model->addRef();
         }
+        layer::LayerAccObjBase acc(layer);
+        acc.fn_710090E2B0(true);
     }
     return object;
 }
@@ -56,7 +62,7 @@ UIScreenObject* UIScreenObject::createOnMemory(UILayoutObject* parent, unsigned 
                                                const mm::mtl::FixStr<32>& name, mm::mtl::IAllocator* allocator,
                                                const OnMemoryInfo& info) {
     layer::LayerAccLayoutObj layout(parent->m_layer);
-    layer::LayerBase* layer = layout.createMemObj(width, height, (layer::LayerMemType)info.m_memType);
+    layer::LayerBase* layer = layout.createMemObj(width, height, (layer::LayerMemType)info.m_memType, false, false);
     if (layer == nullptr) {
         return nullptr;
     }

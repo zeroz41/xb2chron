@@ -19,7 +19,9 @@ namespace layer {
 // table 0x7100B7FFC8
 class LayerObjTopMemObj : public ::layer::LayerObj {
 public:
-    LayerObjTopMemObj(unsigned int width, unsigned int height, LayerMemType type);  // LayerObjManager::createStaticMemObj
+    // LayerObjManager::createStaticMemObj (Switch 2: out of line, 0x710091ED90; with either flag it sets its word at
+    // 0x450 to 12, 40 or 44; the flag names are not the original's)
+    LayerObjTopMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB);
     virtual ~LayerObjTopMemObj();  // slot 0
     void* getBuffer();
     void updateBufer();
