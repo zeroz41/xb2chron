@@ -65,8 +65,8 @@ public:
             pad_70 = 0;
             m_restTimeSpeed = 2000;
             m_comboID = 0;
-            Source source = {0, 0xFF};
-            m_source = source;
+            m_source.rimBloomID = 0;
+            m_source.charaID = 0xFF;
             pad_79 = 0;
             pad_86 = 0;
             pad_88_0 = 0;
@@ -93,7 +93,8 @@ public:
         unsigned short m_restTimeSpeed;
         // non-zero while the stage runs (GetElementalComboID answers it; the name is not the original's)
         unsigned char m_comboID;
-        // its own type: Clear stores both as one 16-bit constant from a local (the names are not the original's)
+        // its own type (the names are not the original's); Clear sets the two bytes one by one, which merge into
+        // one 16-bit constant store
         struct Source {
             unsigned char rimBloomID;  // Rub hands it to BattleCharacter::SetRimBloom
             // the character the stage came from, 0xFF for none (Rub sets the other manager's m_charaID; Update hands

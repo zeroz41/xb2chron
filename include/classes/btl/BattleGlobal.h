@@ -553,7 +553,7 @@ public:
     unsigned char pad_5d3c;  // SomebodyPraise follows the direction from 3 up
     unsigned char pad_5d3d;  // StartUniteComboDirection's Bdat 0x44 row
     unsigned char pad_5d3e;  // UpdateUniteComboDirection's done steps (bits 0-2)
-    unsigned char pad_5d3f;  // see pad_5d08; StartUniteComboDirection sets it once started
+    bool pad_5d3f;  // see pad_5d08; StartUniteComboDirection sets it once started
     // a vision menu's context, released by hand as m_ocgContext is (NotifyMapChange; the name is not the original's)
     gf::GfMenuCallContext* m_visionContext;
     // IsFutureViewEnemy compares its handle with it while pad_5d54 is non-zero

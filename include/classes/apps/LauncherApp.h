@@ -54,6 +54,17 @@ public:
         }
         m_menus.clear();
     }
+    // Not the original's name: a closing FrameworkLauncher hands its applet parameters over: unless the app is
+    // stopped or already holds a pending applet, copies param to m_appletParam, marks it pending and sends event 0.
+    // 3.0.1 keeps it out of line right after ~FrameworkLauncher, its only caller (Switch 1 inlined it there)
+    void fn_71000006E0(const FrameworkLauncher::AppletCreateParam& param) {
+        bool stopped = (m_flags & 1) | m_updateStop;
+        if (!stopped && !m_appletPending) {
+            m_appletParam = param;
+            m_appletPending = true;
+            wkSetEvent(EVT(0));
+        }
+    }
     void destroyDebugDraw() {
         for (DebugDraw** it = m_debugDraws.begin(); it != m_debugDraws.end(); ++it) {
             delete *it;

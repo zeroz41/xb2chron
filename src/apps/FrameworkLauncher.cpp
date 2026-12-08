@@ -51,14 +51,7 @@ FrameworkLauncher::~FrameworkLauncher() {
     fw::Allocator::setDebMemHandle(mtl::ALLOC_HANDLE());
     fw::Allocator::setProcMemHandle(mtl::ALLOC_HANDLE());
     if (m_request & 0x40000000) {
-        const AppletCreateParam& param = m_appletParam;
-        LauncherApp* app = static_cast<LauncherApp*>(m_parent);
-        bool stopped = (app->m_flags & 1) | app->m_updateStop;
-        if (!stopped && !app->m_appletPending) {
-            app->m_appletParam = param;
-            app->m_appletPending = true;
-            app->wkSetEvent(EVT(0));
-        }
+        static_cast<LauncherApp*>(m_parent)->fn_71000006E0(m_appletParam);
     }
 }
 

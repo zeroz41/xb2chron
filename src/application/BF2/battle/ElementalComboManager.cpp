@@ -142,21 +142,20 @@ void ElementalComboManager::Rub(const ElementalComboManager& other, float rate) 
         data.pad_28 = 0;
         data.m_source.charaID = other.m_charaID;
         unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_ElementalCombo);
-        if (!m_isPlayer) {
-            unsigned int dd = static_cast<unsigned short>(Bdat::getValCheck(fp, "DD", id, 2));
-            data.pad_1c = dd * 0.01f;
-            unsigned int dot = static_cast<unsigned short>(Bdat::getValCheck(fp, "Dot", id, 2));
-            data.pad_20 = dot * 0.01f;
-        } else {
+        if (m_isPlayer) {
             union { unsigned int bits; float value; } dd, dot;
             dd.bits = Bdat::getValCheck(fp, "DDEn", id, 8);
             data.pad_1c = dd.value * 0.01f;
             dot.bits = Bdat::getValCheck(fp, "DotEn", id, 8);
             data.pad_20 = dot.value * 0.01f;
+        } else {
+            unsigned int dd = static_cast<unsigned short>(Bdat::getValCheck(fp, "DD", id, 2));
+            data.pad_1c = dd * 0.01f;
+            unsigned int dot = static_cast<unsigned short>(Bdat::getValCheck(fp, "Dot", id, 2));
+            data.pad_20 = dot * 0.01f;
         }
         memset(data.pad_7a.bits, 0, sizeof(data.pad_7a.bits));
-        unsigned char& bits = data.pad_7a.bits[m_charaID >> 3];
-        bits |= 1 << (m_charaID & 7);
+        data.pad_7a.bits[m_charaID >> 3] |= 1 << (m_charaID & 7);
         data.pad_88_0 = 0;
     }
     BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(m_charaID);

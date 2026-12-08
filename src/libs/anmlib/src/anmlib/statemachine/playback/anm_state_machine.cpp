@@ -361,7 +361,6 @@ bool StateMachine::setAdditiveStateWeight(const char* state, float weight) {
     AdditiveInfo& info = n->second;
     info.m_scale = weight;
     if (AsmState* pState = info.m_state.get()) {
-        float w = info.m_weight;
         float t = 1.0f;
         if (info.m_mode != AdditiveInfo::MODE_NONE) {
             if (info.m_mode == AdditiveInfo::MODE_IN) {
@@ -371,10 +370,10 @@ bool StateMachine::setAdditiveStateWeight(const char* state, float weight) {
             }
             t = clamp(t, 0.0f, 1.0f);
             if (info.m_curve == 1) {
-                t = t * (t * ((1.0f - t) * 3.0f)) + t * (t * t);
+                t = t * ((1.0f - t) * 3.0f) * t + t * (t * t);
             }
         }
-        pState->setWeight(w * weight * t);
+        pState->setWeight(info.m_weight * info.m_scale * t);
     }
     return true;
 }
