@@ -70,16 +70,20 @@ public:
     unsigned char pad_1C[0x4];
     grlib::CGLibTextureBuffer* m_texBuf;  // 0x20: m_texNum buffers in m_texAlloc
     grlib::CGLibVtlMemPool m_pool;     // 0x28: over the texture memory
-    DrCalcStmListObj* m_stmList;       // 0x58
-    void* m_texAlloc;                  // 0x60
-    int m_texNum;                      // 0x68
-    unsigned int m_flags;              // 0x6C: FLAG_*
-    int m_stmState;                    // 0x70: texStmUpdate: 1, 2 once the stream's textures are in
-    unsigned char pad_74[0x4];
-    unsigned short* m_stmIdx;          // 0x78: per texture, the stream's texture + 1 or 0
-    const unsigned char* m_data;       // 0x80: an MdsTexHeader
-    const unsigned char* m_mem;        // 0x88: the texture memory
-    void* pad_90;
+    DrCalcStmListObj* m_stmList;       // 0x60
+    void* m_texAlloc;                  // 0x68
+    int m_texNum;                      // 0x70
+    unsigned int m_flags;              // 0x74: FLAG_*
+    int m_stmState;                    // 0x78: texStmUpdate: 1, 2 once the stream's textures are in
+    unsigned char pad_7C[0x4];
+    // 0x80: per texture, the stream's texture + 1 or 0; Switch 2's constructors zero it and its destructor
+    // deallocates it
+    unsigned short* m_stmIdx;
+    const unsigned char* m_data;       // 0x88: an MdsTexHeader
+    // 0x90 (Switch 2): set with m_data and m_mem by the constructors and changeMemTexList, read nowhere seen (the
+    // name is not the original's)
+    const unsigned char* m_reserved90;
+    const unsigned char* m_mem;        // 0x98: the texture memory
 };
 }  // namespace ml
 

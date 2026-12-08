@@ -41,6 +41,9 @@ public:
     int m_id;                         // 0x34: MdsSeamLgtMapData::id
     short pad_38;                     // 0x38: zeroed by the constructor and setupWork
     short pad_3A;                     // 0x3A: zeroed by release too
+    // 0x3C (Switch 2): frames left before update reports the light released; update sets 5 when it releases m_envObj,
+    // counts down and sets bit 0 of pad_3A at 0 (0x71008911A0); zeroed by the constructor
+    unsigned char m_releaseWait;
 };
 }  // namespace ml
 

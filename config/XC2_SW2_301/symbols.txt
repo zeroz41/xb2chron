@@ -37181,7 +37181,7 @@ _ZN2ml22DrResMdoSeamWrkPosInst16chankReadTreeMdlEPKNS_18MdsPosReadTreeDataERKN2m
 _ZN2ml21DrResMdoSeamWrkPosMpfC1Ev = .text:0x00894500; // type:function size:0x8 scope:global
 _ZN2ml21DrResMdoSeamWrkPosMpf15setupMpfBasePosEPKh = .text:0x00894510; // type:function size:0x30 scope:global
 _ZN2ml15DrResMdoTexListC1EPKh = .text:0x00894540; // type:function size:0x130 scope:global
-fn_7100894680 = .text:0x00894680; // type:function size:0x114 scope:global
+_ZN2ml15DrResMdoTexList17createTexInfoListEv = .text:0x00894680; // type:function size:0x114 scope:global
 _ZN2ml15DrResMdoTexListC2EPKhPNS_16DrCalcStmListObjES2_PKt = .text:0x008947A0; // type:function size:0x194 scope:global
 fn_7100894940 = .text:0x00894940; // type:function size:0x1FC scope:global
 _ZN2ml15DrResMdoTexListD1Ev = .text:0x00894B40; // type:function size:0xBC scope:global

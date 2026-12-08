@@ -107,8 +107,8 @@ public:
 
     // the seam data's head: bit 2 of its first byte skips the default shadow render (the names are not the original's)
     struct SeamHeader {
-        unsigned char m_flags;
-        unsigned char pad_1[0x1B];
+        unsigned short m_flags;  // Switch 2 reads it as 16 bits (Switch 1: a byte)
+        unsigned char pad_2[0x1A];
         unsigned int m_texRefOfs;  // 0x1C: offset of the m_texRefNum TexRef
         int m_texRefNum;           // 0x20
         unsigned char pad_24[0xC];

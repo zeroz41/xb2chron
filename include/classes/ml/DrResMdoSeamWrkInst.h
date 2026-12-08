@@ -23,8 +23,8 @@ struct MdsPosRangeTreeData;
 struct MdoArgSeamInst;
 // the head of a seam instance map's data (name from setupWork's symbol; the field names are not the original's)
 struct MdsSeamInstMapHead {
-    unsigned char m_flags;  // 0x0: the shadow searches skip the map while bit 2 is set
-    unsigned char pad_1[0xB];
+    unsigned short m_flags;  // 0x0: the shadow searches skip the map while bit 2 is set (16 bits on Switch 2)
+    unsigned char pad_2[0xA];
     // 0xC..0x14: offsets of data blocks: [1], [0] and m_extOfs go to DrMdoMat::initInstMapMaterial and
     // resetInstMapMaterial, [2] (0 when there is none) is the MdsSeamInstMatBlock of the material resources
     unsigned int m_dataOfs[3];
@@ -54,8 +54,7 @@ public:
         unsigned int m_ofs;   // 0x34: where the instance map data starts (DrMdoCtlSeamRead::callInstMapStream)
         unsigned int m_size;  // 0x38
         unsigned char pad_3C[0x2];
-        unsigned char m_flags;  // 0x3E: the shadow searches skip the map while bit 0 is set
-        unsigned char pad_3F;
+        unsigned short m_flags;  // 0x3E: the shadow searches skip the map while bit 0 is set (16 bits on Switch 2)
     };
     // a model info (0x20 bytes); the name is not the original's
     struct MdlInfo {

@@ -419,6 +419,7 @@ DrResMdoMeshObj& DrResMdoMeshObj::operator=(const DrResMdoMeshObj& other) {
         dst[i].m_alpha[0] = src[i].m_alpha[0];
         dst[i].m_alpha[1] = src[i].m_alpha[1];
         dst[i].m_alpha[2] = src[i].m_alpha[2];
+        dst[i].m_alpha[3] = src[i].m_alpha[3];
         dst[i].m_flags = src[i].m_flags;
         dst[i].m_vanishNo = src[i].m_vanishNo;
     }
@@ -1063,7 +1064,7 @@ void DrResMdoSeamWrkPosMpf::setupMpfBasePos(const unsigned char* data) {
 
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(nullptr),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(data), pad_90(nullptr)
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmIdx(nullptr), m_data(data), m_reserved90(data), m_mem(data)
 {
     createTexInfoList();
     createTexList(m_data, m_mem);
@@ -1073,9 +1074,8 @@ void DrResMdoTexList::createTexInfoList() {
     releaseTexInfo();
     m_pool.release();
     m_flags = 0;
-    m_stmState = 0;
     m_texNum = calcTextureMax(m_data);
-    unsigned int size = calcTextureMax(m_data) * 0x70;
+    unsigned int size = calcTextureMax(m_data) * sizeof(grlib::CGLibTextureBuffer);
     m_texAlloc = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, size, 0x10, "no name", 0);
     m_texBuf = static_cast<grlib::CGLibTextureBuffer*>(m_texAlloc);
     for (int i = 0; i < m_texNum; i++) {
@@ -1103,7 +1103,7 @@ void DrResMdoTexList::createTexList(const unsigned char* data, const unsigned ch
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem,
                                  const MdsTexHeader* stmTex)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr)
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmIdx(nullptr), m_data(data), m_reserved90(data), m_mem(mem)
 {
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmTex), true);
     createTexList(m_data, m_mem);
@@ -1158,7 +1158,7 @@ void DrResMdoTexList::createStmTexInfoList(DrCalcStmListObj* stm, const unsigned
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem,
                                  const unsigned short* stmIdx)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmState(0), m_data(data), m_mem(mem), pad_90(nullptr)
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmIdx(nullptr), m_data(data), m_reserved90(data), m_mem(mem)
 {
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmIdx), false);
     createTexList(m_data, m_mem);
@@ -1168,6 +1168,10 @@ DrResMdoTexList::~DrResMdoTexList() {
     releaseTexInfo();
     m_pool.release();
     m_flags = 0;
+    if (m_stmIdx != nullptr) {
+        mtl::MemManager::deallocate(m_stmIdx, 0, false);
+        m_stmIdx = nullptr;
+    }
 }
 
 void DrResMdoTexList::update() {
@@ -1197,6 +1201,7 @@ grlib::CGLibTextureBuffer* DrResMdoTexList::getStmTexObj(unsigned int idx) {
 
 void DrResMdoTexList::changeMemTexList(const unsigned char* mem) {
     m_data = mem;
+    m_reserved90 = mem;
     m_mem = mem;
     const MdsTexInfo* info = getInfo();
     int base = info[0].m_ofs;
@@ -1800,9 +1805,8 @@ void DrResShdStreamOut::stmShdset_Weight() {
 void DrResShdStreamOut::stmShdset_WetVtx() {
     m_shaderSel[0] = 1;
     m_shaderSel[1] = 0;
-    DrShdDataObj* data = m_data;
     m_shaderSel[2] = 2;
-    m_wetNumOfs = data->getDeclarationOfs("WET_NUM");
+    m_wetNumOfs = m_data->getDeclarationOfs("WET_NUM");
 }
 
 void DrResShdStreamOut::stmShdset_MofSet() {
@@ -1827,7 +1831,7 @@ void DrResFetch::clearWork() {
 }
 
 void DrResFetch::setMdlVertexParam(int num, const MdsMatVertexInfo* info) {
-    grlib::CGLibVtxAttr attr[52];
+    grlib::CGLibVtxAttr attr[53];  // Switch 2 reserves 53 (0x350 bytes of stack; Switch 1: 52)
     for (int i = 0; i < num; i++, info++) {
         s_callSetVert[info->m_attr](info->m_size, i, attr[i]);
     }
@@ -4257,8 +4261,8 @@ DrResShdMpf::DrResShdMpf(DrShdDataObj* data, int type) {
 }
 
 void DrResShdMpf::setupShader(unsigned int idx) {
-    m_data->setDeclarationIdx(m_declOfs[0], 2 - (idx & 1));
-    m_data->setDeclarationIdx(m_declOfs[1], 2 - ((idx >> 1) & 1));
+    m_data->setDeclarationIdx(m_declOfs[0], (idx & 1) ? 1 : 2);
+    m_data->setDeclarationIdx(m_declOfs[1], (idx & 2) ? 1 : 2);
     m_data->setupShader((idx >> 1) & 1);
 }
 
@@ -4631,7 +4635,10 @@ mm::Mat44* DrResOccUniformObj::getMatTbl() {
     if (m_max <= m_cnt) {
         return nullptr;
     }
-    return &m_matTbl[m_cnt++];
+    // Switch 2 stores the count before it reads m_matTbl (Switch 1: &m_matTbl[m_cnt++])
+    int idx = m_cnt;
+    m_cnt++;
+    return &m_matTbl[idx];
 }
 
 DrResMdoSeamWrkInst::MdlInfo* DrResMdoSeamWrkInst::getMdlInfo() {
@@ -6091,10 +6098,8 @@ void DrResMdoSeamWrkBase::release() {
             entry.memObj = nullptr;
         }
     }
-    DrResMdoAlpTbl* instans = m_instans;
-    if (instans != nullptr) {
-        instans->m_inst.release();
-        instans->m_inst.~CGLibVtxInstans();
+    if (m_instans != nullptr) {
+        m_instans->~DrResMdoAlpTbl();  // Switch 2 calls the out-of-line destructor (Switch 1 inlined it)
         m_instans = nullptr;
     }
     m_vertexList = nullptr;
@@ -6418,7 +6423,7 @@ void DrResMdoSeamWrkInst::seachCheckStreamList(unsigned short* texNo, DrResMdoSe
 
 DrResMdoSeamWrkLight::DrResMdoSeamWrkLight()
     : m_prev(nullptr), m_next(nullptr), m_envObj(nullptr), m_memObj(nullptr), m_dataIdx(0), m_id(0), pad_38(0),
-      pad_3A(0) {}
+      pad_3A(0), m_releaseWait(0) {}
 
 DrResMdoSeamWrkLight::~DrResMdoSeamWrkLight() { release(); }
 
@@ -6458,10 +6463,8 @@ DrResMdoSeamWrkLow::DrResMdoSeamWrkLow() {
 DrResMdoSeamWrkLow::~DrResMdoSeamWrkLow() { release(); }
 
 void DrResMdoSeamWrkLow::release() {
-    DrResMdoAlpTbl* instans = m_instans;
-    if (instans != nullptr) {
-        instans->m_inst.release();
-        instans->m_inst.~CGLibVtxInstans();
+    if (m_instans != nullptr) {
+        m_instans->~DrResMdoAlpTbl();  // Switch 2 calls the out-of-line destructor (Switch 1 inlined it)
         m_instans = nullptr;
     }
     if (m_matRes != nullptr) {
