@@ -81,17 +81,17 @@ int CharacterManager::Register(gf::GF_OBJ_HANDLE* handle, bool isEnemy) {
 }
 
 void CharacterManager::Release(int index, gf::GF_OBJ_HANDLE* handle) {
-    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && m_slots[index].m_chr.m_handle != handle) {
+    BattleCharacter* chr = &m_slots[index].m_chr;
+    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && chr->m_handle != handle) {
         return;
     }
-    BattleCharacter* chr = &m_slots[index].m_chr;
     int aiChrID = chr->m_index;
     if (aiChrID >= 0) {
         chr->m_index = -1;
-        if (chr->m_isPlayer) {
-            m_aiChrTable.m_player[aiChrID] = 0xFF;
-        } else {
+        if (!chr->m_isPlayer) {
             m_aiChrTable.m_enemy[aiChrID] = 0xFF;
+        } else {
+            m_aiChrTable.m_player[aiChrID] = 0xFF;
         }
     }
     chr->Initialize(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1), -1);
@@ -166,8 +166,8 @@ BattleCharacter* CharacterManager::GetBattleEnemyCharacter(bool aliveOnly, bool 
 int CharacterManager::GetAliveBossNum() const {
     int num = 0;
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
         CharacterParameter* param = chr->GetCharacterParameterConst(true);
         if (param != nullptr && param->m_hasHateTarget && !param->IsBlade(false) && !chr->IsDead(0)) {
             num += param->IsBoss();
@@ -217,7 +217,8 @@ void CharacterManager::Update(const fw::UpdateInfo& info) {
     sys()->UpdateProc(info);
 }
 
-void CharacterManager::UpdateProc(const fw::UpdateInfo& info) {
+// Switch 2 inlines it into Update, leaving no copy of its own
+inline void CharacterManager::UpdateProc(const fw::UpdateInfo& info) {
     m_enhanceCount = 0;
     AssignAiChrID();
     int control = -1;
@@ -262,10 +263,12 @@ void CharacterManager::AssignAiChrID() {
             } else {
                 int group = param->m_groupIndex;
                 if (param->IsBlade(false)) {
-                    // a blade: 3 past five ids for each party member before its driver's
+                    // a blade: 3 past six ids for each party member before its driver's, by the set the party
+                    // slot's blade was found in
                     for (int blade = 0; blade < 5; blade++) {
-                        if (gf::GfGameParty::getHandleBlade(group, blade) == chr->m_handle) {
-                            aiChrID = group * 5 + blade + 3;
+                        int set = 0;
+                        if (gf::GfGameParty::fn_7100316D90(group, blade, set) == chr->m_handle) {
+                            aiChrID = group * 6 + set + 3;
                             break;
                         }
                     }
@@ -358,8 +361,8 @@ bool CharacterManager::IsExistSeriousBattleEnemy() const {
         return false;
     }
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
         bool found = chr->IsSeriousBattleEnemy();
         if (found) return true;
     }
@@ -368,8 +371,9 @@ bool CharacterManager::IsExistSeriousBattleEnemy() const {
 
 bool CharacterManager::IsExistAlivePlayer() const {
     for (int i = 0; i < PLAYER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr != nullptr && !chr->IsBackward() && !chr->IsDead(0)) {
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if (!chr->IsBackward() && !chr->IsDead(0)) {
             return true;
         }
     }
@@ -378,8 +382,9 @@ bool CharacterManager::IsExistAlivePlayer() const {
 
 bool CharacterManager::IsExistAliveEnemy(bool battleOnly) const {
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr != nullptr && (!battleOnly || chr->IsBattle()) && !chr->IsBackward() && !chr->IsDead(0)) {
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if ((!battleOnly || chr->IsBattle()) && !chr->IsBackward() && !chr->IsDead(0)) {
             return true;
         }
     }
@@ -389,8 +394,9 @@ bool CharacterManager::IsExistAliveEnemy(bool battleOnly) const {
 bool CharacterManager::IsExistChallengeBattleEnemy() const {
     bool locked = gf::GfGameInsideBattleLock::sys()->m_hasLock;
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr || (locked && !chr->pad_F00_4)) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if ((locked && !chr->pad_F00_4)) continue;
         CharacterParameter* param = chr->GetCharacterParameterConst(false);
         if (param != nullptr && (param->IsChallengeTarget() || chr->IsBattle()) && param->m_isNotBlade && !chr->IsDead(0)) {
             return true;
@@ -411,8 +417,9 @@ void CharacterManager::BattleEndInitialize() {
 
 bool CharacterManager::IsExistBattlePlayer() const {
     for (int i = 0; i < PLAYER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr != nullptr && chr->IsBattle() && !chr->pad_F00_3) {
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if (chr->IsBattle() && !chr->pad_F00_3) {
             return true;
         }
     }
@@ -421,8 +428,9 @@ bool CharacterManager::IsExistBattlePlayer() const {
 
 bool CharacterManager::IsExistEnArrange(unsigned int bdatID) const {
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr != nullptr && chr->m_bdatID == bdatID && chr->IsBattle() && !chr->IsDead(0)) {
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if (chr->m_bdatID == bdatID && chr->IsBattle() && !chr->IsDead(0)) {
             return true;
         }
     }
@@ -431,8 +439,8 @@ bool CharacterManager::IsExistEnArrange(unsigned int bdatID) const {
 
 bool CharacterManager::IsExistHikariSp() const {
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
         CharacterParameter* param = chr->GetCharacterParameterConst(false);
         if (param != nullptr && param->IsInvalidHikariSp() && param->m_hasHateTarget && !chr->IsDead(0)) {
             return true;
@@ -443,8 +451,8 @@ bool CharacterManager::IsExistHikariSp() const {
 
 bool CharacterManager::IsExistAlwaysKakusei() const {
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
         CharacterParameter* param = chr->GetCharacterParameterConst(false);
         if (param != nullptr && param->IsAlwaysKakusei() && param->m_hasHateTarget && !chr->IsDead(0)) {
             return true;
@@ -455,8 +463,9 @@ bool CharacterManager::IsExistAlwaysKakusei() const {
 
 bool CharacterManager::IsExistHomuri() const {
     for (int i = 0; i < PLAYER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr || !chr->IsBlade(false)) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if (!chr->IsBlade(false)) continue;
         // 1003: the bdat id the name asks for (Homura)
         bool found = chr->m_bdatID == 1003;
         if (found) return true;
@@ -467,8 +476,8 @@ bool CharacterManager::IsExistHomuri() const {
 int CharacterManager::GetBattleEnemyMaxLevel(bool addNamed) const {
     int maxLevel = 0;
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
         CharacterParameter* param = chr->GetCharacterParameterConst(false);
         if (param != nullptr && param->m_hasHateTarget && !chr->IsDead(0)) {
             int level = param->GetLevel();
@@ -483,8 +492,9 @@ int CharacterManager::GetBattleEnemyMaxLevel(bool addNamed) const {
 
 void CharacterManager::PlayEnemyWinVoice() {
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr != nullptr && chr->IsBattle() && !chr->IsBlade(false) && !chr->IsDead(0)) {
+        if (!m_slots[i].m_isUsed) continue;
+        const BattleCharacter* chr = &m_slots[i].m_chr;
+        if (chr->IsBattle() && !chr->IsBlade(false) && !chr->IsDead(0)) {
             if (mm::mtl::PtrSingleton<TalkManager>::sys()->NotifyTrigger(i, static_cast<TalkManager::TRIGGER>(23), 0, 0)) {
                 return;
             }
@@ -495,8 +505,9 @@ void CharacterManager::PlayEnemyWinVoice() {
 void CharacterManager::SetupBGM(bool battleOnly, bool includeDead) {
     bool found = false;
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr == nullptr || (battleOnly && !chr->IsBattle()) || chr->IsDead(0)) continue;
+        if (!m_slots[i].m_isUsed) continue;
+        BattleCharacter* chr = &m_slots[i].m_chr;
+        if ((battleOnly && !chr->IsBattle()) || chr->IsDead(0)) continue;
         CharacterParameter* param = chr->GetCharacterParameter(true);
         if (param == nullptr) continue;
         if (!found) {
@@ -507,8 +518,9 @@ void CharacterManager::SetupBGM(bool battleOnly, bool includeDead) {
     }
     if (!found && includeDead) {
         for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-            BattleCharacter* chr = GetCharacterConst(i);
-            if (chr == nullptr || (battleOnly && !chr->IsBattle())) continue;
+            if (!m_slots[i].m_isUsed) continue;
+            BattleCharacter* chr = &m_slots[i].m_chr;
+            if ((battleOnly && !chr->IsBattle())) continue;
             CharacterParameter* param = chr->GetCharacterParameter(true);
             if (param == nullptr) continue;
             if (!found) {
@@ -522,8 +534,9 @@ void CharacterManager::SetupBGM(bool battleOnly, bool includeDead) {
 
 void CharacterManager::NotifyChallengeNextWave() {
     for (int i = PLAYER_NUM; i < CHARACTER_NUM; i++) {
-        BattleCharacter* chr = GetCharacterConst(i);
-        if (chr != nullptr && chr->IsDead(0) && !chr->pad_F06_1) {
+        if (!m_slots[i].m_isUsed) continue;
+        BattleCharacter* chr = &m_slots[i].m_chr;
+        if (chr->IsDead(0) && !chr->pad_F06_1) {
             chr->pad_F06_1 = 1;
         }
     }
