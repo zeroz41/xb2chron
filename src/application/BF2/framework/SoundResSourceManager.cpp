@@ -24,7 +24,7 @@ const ResSoundSource* SoundResSourceImporter::importBinary(void* binary) {
     return static_cast<const ResSoundSource*>(root->m_resource);
 }
 
-SoundResSourceManager::SoundResSourceManager() : pad_48(false) {}
+SoundResSourceManager::SoundResSourceManager() : m_sources(nullptr), m_resources(nullptr), pad_18(false) {}
 
 SoundResSourceManager::~SoundResSourceManager() {
     clearAll();
@@ -35,10 +35,16 @@ void SoundResSourceManager::clearAll() {
     if (self == nullptr) {
         return;
     }
-    self->m_sources.clear();
-    self->m_sources.setAllocator(nullptr);
-    self->m_resources.clear();
-    self->m_resources.setAllocator(nullptr);
+    if (self->m_sources != nullptr) {
+        self->m_sources->clear();
+    }
+    delete self->m_sources;
+    self->m_sources = nullptr;
+    if (self->m_resources != nullptr) {
+        self->m_resources->clear();
+    }
+    delete self->m_resources;
+    self->m_resources = nullptr;
 }
 
 void SoundResSourceManager::beginPush(unsigned int count, mm::mtl::IAllocator* allocator) {
@@ -46,9 +52,10 @@ void SoundResSourceManager::beginPush(unsigned int count, mm::mtl::IAllocator* a
     if (self == nullptr) {
         return;
     }
-    self->m_sources.setAllocator(allocator);
-    self->m_resources.setAllocator(allocator);
-    self->m_resources.reserve(count);
+    self->m_sources = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE)
+        mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>(allocator);
+    self->m_resources = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) mm::mtl::Vector<const ResSoundSource*>(allocator);
+    self->m_resources->reserve(count);
 }
 
 void SoundResSourceManager::endPush() {
@@ -56,14 +63,14 @@ void SoundResSourceManager::endPush() {
     if (self == nullptr) {
         return;
     }
-    for (const ResSoundSource* resource : self->m_resources) {
+    for (const ResSoundSource* resource : *self->m_resources) {
         for (const ResSimpleSoundSource& source : resource->m_simples) {
             mm::mtl::MapPair<anm::StringPtr, const ResSoundSourceBase*> pair(source.m_name, &source);
-            self->m_sources.insert(pair);
+            self->m_sources->insert(pair);
         }
         for (const ResComplexSoundSource& source : resource->m_complexes) {
             mm::mtl::MapPair<anm::StringPtr, const ResSoundSourceBase*> pair(source.m_name, &source);
-            self->m_sources.insert(pair);
+            self->m_sources->insert(pair);
         }
     }
 }
@@ -76,7 +83,7 @@ void SoundResSourceManager::pushResource(const ResSoundSource* resource) {
     if (self == nullptr) {
         return;
     }
-    self->m_resources.push_back(resource);
+    self->m_resources->push_back(resource);
 }
 
 unsigned int findComplexIndex(const SoundVariableTable& table, const ResComplexSoundSource* source) {
@@ -111,8 +118,8 @@ SoundManager::Handle SoundResSourceManager::playSe(const char* name, float volum
     if (self == nullptr || sound == nullptr) {
         return SoundManager::kNoHandle;
     }
-    mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>::iterator it = self->m_sources.find(anm::StringPtr(name));
-    if (it == self->m_sources.end()) {
+    mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>::iterator it = self->m_sources->find(anm::StringPtr(name));
+    if (it == self->m_sources->end()) {
         return SoundManager::kNoHandle;
     }
     const ResSoundSourceBase* source = it->second;

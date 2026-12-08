@@ -45,6 +45,9 @@ public:
     void pauseAll(bool pause, float fade);
     // a member: fw::SoundSsdDriver calls it on the instance (its this unused)
     mm::mtl::IAllocator* getProcAllocator();
+    // Switch 2: hands the sound library the voice language LangUtil::setVoiceType selected (1: Japanese, 2: the
+    // others) through fn_7100728A80; called on the instance, its this unused
+    void fn_7100198980();
     // a new handle: the next of m_uniqueID's serial numbers, category in the top byte
     static unsigned int getUniqueID(SoundCategory category);
     void setListeningPoint(const mm::Mat44& mtx);

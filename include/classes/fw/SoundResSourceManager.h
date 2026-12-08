@@ -110,9 +110,11 @@ public:
     static void stopSe(unsigned long handle, float fade);
 
     // every source of the pushed resources, by name (the names are not the original's)
-    mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*> m_sources;
-    mm::mtl::Vector<const ResSoundSource*> m_resources;
-    bool pad_48;  // cleared by the constructor; nothing in this unit reads it
+    // Switch 2 allocates both from beginPush's allocator (0x20 bytes each) and clearAll deletes them; the
+    // object is 0x20 (the deleting destructor frees 0x20)
+    mm::mtl::Map<anm::StringPtr, const ResSoundSourceBase*>* m_sources;
+    mm::mtl::Vector<const ResSoundSource*>* m_resources;
+    bool pad_18;  // cleared by the constructor; nothing in this unit reads it
 };
 }  // namespace fw
 

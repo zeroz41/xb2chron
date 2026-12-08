@@ -24,3 +24,19 @@ float WriteChar::get_pos_x() const {
 float WriteChar::get_pos_y() const {
     return m_posY;
 }
+
+Color::Color() : r(0xFF), g(0xFF), b(0xFF), a(0xFF) {}
+
+Color::Color(const Color& other) {
+    r = other.r;
+    g = other.g;
+    b = other.b;
+    a = other.a;
+}
+
+Color::Color(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : r(r), g(g), b(b), a(a) {}
+
+Color::~Color() {}
+
+// copies the four bytes as one word (out of line, but the compiler's memberwise copy)
+Color& Color::operator=(const Color& other) = default;

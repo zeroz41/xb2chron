@@ -270,7 +270,8 @@ static inline uVal getVarVal(unsigned char* fp, unsigned char* ptr, unsigned cha
         val.str = reinterpret_cast<char*>(fp + *reinterpret_cast<unsigned int*>(ptr));
         break;
     case 8:
-        val.real = *reinterpret_cast<float*>(ptr);
+        // a float, copied as its bits (Switch 2: the value never passes a float register)
+        val.uint = *reinterpret_cast<unsigned int*>(ptr);
         break;
     }
     return val;
@@ -591,14 +592,12 @@ unsigned long getValCheck(unsigned char* fp, const char* column, int id, int typ
         clearVal(&val);
         return val.ulong;
     }
-    bool same = getValCheckSub(fp, member, type);
-    unsigned long ret = getVal(fp, member, id);
-    if (!same) {
-        val.ulong = ret;
-        convertType(fp, member, type, &val);
-        return val.ulong;
+    if (getValCheckSub(fp, member, type)) {
+        return getVal(fp, member, id);
     }
-    return ret;
+    val.ulong = getVal(fp, member, id);
+    convertType(fp, member, type, &val);
+    return val.ulong;
 }
 
 unsigned long getValCheck(unsigned char* fp, int member, int id, int type) {
@@ -608,14 +607,12 @@ unsigned long getValCheck(unsigned char* fp, int member, int id, int type) {
         clearVal(&val);
         return val.ulong;
     }
-    bool same = getValCheckSub(fp, var, type);
-    unsigned long ret = getVal(fp, var, id);
-    if (!same) {
-        val.ulong = ret;
-        convertType(fp, var, type, &val);
-        return val.ulong;
+    if (getValCheckSub(fp, var, type)) {
+        return getVal(fp, var, id);
     }
-    return ret;
+    val.ulong = getVal(fp, var, id);
+    convertType(fp, var, type, &val);
+    return val.ulong;
 }
 
 unsigned long getValCheck(unsigned char* fp, unsigned char* member, int id, int type) {
@@ -624,14 +621,12 @@ unsigned long getValCheck(unsigned char* fp, unsigned char* member, int id, int 
         clearVal(&val);
         return val.ulong;
     }
-    bool same = getValCheckSub(fp, member, type);
-    unsigned long ret = getVal(fp, member, id);
-    if (!same) {
-        val.ulong = ret;
-        convertType(fp, member, type, &val);
-        return val.ulong;
+    if (getValCheckSub(fp, member, type)) {
+        return getVal(fp, member, id);
     }
-    return ret;
+    val.ulong = getVal(fp, member, id);
+    convertType(fp, member, type, &val);
+    return val.ulong;
 }
 
 unsigned long getArrayValCheck(unsigned char* fp, const char* column, int id, int index, int type) {

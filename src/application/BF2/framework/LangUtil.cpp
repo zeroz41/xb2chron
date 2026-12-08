@@ -1,6 +1,7 @@
 #include "fw/LangUtil.h"
 #include "fw/LangUtil.h"
 #include "classes/ml/DevSetting.h"
+#include "classes/fw/SoundManager.h"
 
 namespace fw {
 
@@ -10,7 +11,7 @@ LangType LangUtil::m_defaultLang;
 LangType LangUtil::m_defaultVoice;
 
 // each language's folders, by LangType: [0] its texts', [1] its voices' (the name is not the original's)
-static mm::mtl::FixStr<16> s_folders[2][15] = {
+static mm::mtl::FixStr<16> s_folders[2][17] = {
     {
         mm::mtl::FixStr<16>("jp"), mm::mtl::FixStr<16>("gb"), mm::mtl::FixStr<16>("fr"), mm::mtl::FixStr<16>("ge"),
         mm::mtl::FixStr<16>("it"), mm::mtl::FixStr<16>("sp"), mm::mtl::FixStr<16>("cn"), mm::mtl::FixStr<16>("kr"),
@@ -25,8 +26,22 @@ static mm::mtl::FixStr<16> s_folders[2][15] = {
     },
 };
 
+// the language whose folders a device language uses: the two languages Switch 2 added (15, 16) have no folders of
+// their own and use those of 6 ("cn") and 11 ("tw") (inline: initialize and getLangList inline it; the name is not
+// the original's)
+static void toFolderLang(ml::LangType& lang) {
+    if (lang == 15) {
+        lang = static_cast<ml::LangType>(6);
+    }
+    if (lang == 16) {
+        lang = static_cast<ml::LangType>(11);
+    }
+}
+
 void LangUtil::initialize() {
-    LangType lang = static_cast<LangType>(ml::DevSetting::getLang());
+    ml::LangType device = ml::DevSetting::getLang();
+    toFolderLang(device);
+    LangType lang = static_cast<LangType>(device);
     m_defaultLang = m_selectLang = lang;
     // the Japanese voices (0) where the language's voice folder is "jp", the others' (1) otherwise
     m_defaultVoice = m_selectVoice = static_cast<LangType>(strcmp(s_folders[1][lang].m_str, "jp") != 0);
@@ -57,9 +72,10 @@ LangUtil::LangList& LangUtil::getLangList(LangList& list) {
     ml::DevSetting::getLangList(langs);
     list.clear();
     if (!langs.empty()) {
-        const ml::LangType* it = langs.begin();
-        const ml::LangType* end = langs.end();
+        ml::LangType* it = langs.begin();
+        ml::LangType* end = langs.end();
         do {
+            toFolderLang(*it);
             ml::LangType lang = *it;
             std::pair<LangType, mm::mtl::FixStr<16> > entry;
             entry.first = static_cast<LangType>(lang);
@@ -74,13 +90,16 @@ LangUtil::LangList& LangUtil::getLangList(LangList& list) {
 void LangUtil::setVoiceType(LangType type) {
     LangList list;
     getVoiceList(list);
-    for (LangList::iterator it = list.begin(); it != list.end(); ++it) {
-        if (it->first == type) {
-            m_selectVoice = type;
-            return;
-        }
+    LangList::iterator it = list.begin();
+    while (it != list.end() && it->first != type) {
+        ++it;
     }
-    m_selectVoice = static_cast<LangType>(strcmp(s_folders[1][m_selectLang].m_str, "jp") != 0);
+    if (it != list.end()) {
+        m_selectVoice = type;
+    } else {
+        m_selectVoice = static_cast<LangType>(strcmp(s_folders[1][m_selectLang].m_str, "jp") != 0);
+    }
+    SoundManager::get()->fn_7100198980();
 }
 
 LangUtil::LangList& LangUtil::getVoiceList(LangList& list) {

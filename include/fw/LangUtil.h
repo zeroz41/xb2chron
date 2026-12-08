@@ -15,7 +15,7 @@ enum LangType : unsigned int {};
 class LangUtil {
 public:
     // a language with its folder's name
-    typedef mm::mtl::FixedVector<std::pair<LangType, mm::mtl::FixStr<16> >, 15> LangList;
+    typedef mm::mtl::FixedVector<std::pair<LangType, mm::mtl::FixStr<16> >, 17> LangList;
 
     static void initialize();       // both from the device's language
     static int getLangType();       // the selected language (m_selectLang)

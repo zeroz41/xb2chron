@@ -22,6 +22,10 @@ public:
     static void unlinkParent(ReferenceFrame& frame);
     // frame's children taken out from under it (GfComTransform::cleanup)
     static void unlinkChild(ReferenceFrame& frame);
+    // sets m_hierarchyFlag to flag and m_hierarchyTouched on this frame and, recursively, every frame under it
+    // (Switch 2 only: addChild/removeChild pass whether the child's previous parent was another frame,
+    // unlinkParent/unlinkChild pass true)
+    void fn_7100179800(bool flag);
     void syncLocalTransform();
     void syncWorldTransform();
     // m_worldMatrix, rebuilt from the synced world transform when bit 2 of m_syncFlags is clear
@@ -108,7 +112,11 @@ public:
     // transform (syncWorldTransform sets it and clears bit 2), bit 2 the world matrix; the constructor
     // sets all three
     unsigned int m_syncFlags;
-    unsigned char pad_a4[0x4];
+    // Switch 2 only: fn_7100179800 writes both (flag, then true) down the hierarchy; the constructor clears both
+    // (the names are not the original's)
+    bool m_hierarchyFlag;
+    bool m_hierarchyTouched;
+    unsigned char pad_a6[0x2];
     // the frame it hangs under: syncLocalTransform computes m_localTransform against its world transform, without
     // one it copies (GfComPropertyPc::writeBack syncs the local transform only with one; the name is not the
     // original's)

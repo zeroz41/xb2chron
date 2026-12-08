@@ -4,7 +4,8 @@
 
 namespace fw {
 
-ReferenceFrame::ReferenceFrame() : m_syncFlags(0), m_parent(nullptr) {
+ReferenceFrame::ReferenceFrame()
+    : m_syncFlags(0), m_hierarchyFlag(false), m_hierarchyTouched(false), m_parent(nullptr) {
     m_localTransform.position = mm::Vec3::zero;
     m_localTransform.rotation = mm::Quat::identity;
     m_worldTransform.position = mm::Vec3::zero;
@@ -24,12 +25,16 @@ ReferenceFrame::~ReferenceFrame() {
 
 void ReferenceFrame::addChild(ReferenceFrame& child) {
     m_children.push_back(&child);
+    ReferenceFrame* previous = child.m_parent;
     child.m_parent = this;
+    child.fn_7100179800(previous != this);
 }
 
 void ReferenceFrame::removeChild(ReferenceFrame& child) {
     m_children.remove(&child);
+    ReferenceFrame* previous = child.m_parent;
     child.m_parent = nullptr;
+    child.fn_7100179800(previous != this);
 }
 
 void ReferenceFrame::syncLocalTransform() {
@@ -62,6 +67,8 @@ void Transform::mul(const Transform& lhs, const Transform& rhs, Transform* pOut)
 void ReferenceFrame::unlinkParent(ReferenceFrame& frame) {
     if (frame.m_parent != nullptr) {
         frame.m_parent->removeChild(frame);
+        frame.m_parent = nullptr;
+        frame.fn_7100179800(true);
     }
 }
 
@@ -75,6 +82,7 @@ void ReferenceFrame::unlinkChild(ReferenceFrame& frame) {
             local.position += world.position;
             local.rotation = world.rotation * local.rotation;
             child.m_parent = nullptr;
+            child.fn_7100179800(true);
         }
     }
     frame.m_children.clear();

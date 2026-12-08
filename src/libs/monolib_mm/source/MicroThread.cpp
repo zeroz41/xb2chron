@@ -126,7 +126,7 @@ void MicroThread::destroy() {
 }
 
 MLTHG* MicroThread::createGroup() {
-    m_cs.lock();
+    CSNC lock(m_cs);
     long index = -1;
     for (int i = 0; i < 16; i++) {
         if (m_groups[i] == nullptr) {
@@ -138,16 +138,14 @@ MLTHG* MicroThread::createGroup() {
     group->m_id = reinterpret_cast<MLTHG*>(index);
     m_groups[index] = group;
     ++m_groupNum;
-    MLTHG* id = group->m_id;
-    m_cs.unlock();
-    return id;
+    return group->m_id;
 }
 
 void MicroThread::releaseGroup(MLTHG* id) {
     if (id == reinterpret_cast<MLTHG*>(-1)) {
         return;
     }
-    m_cs.lock();
+    CSNC lock(m_cs);
     GROUP*& slot = m_groups[reinterpret_cast<unsigned long>(id)];
     GROUP* group = slot;
     for (int i = 0; i < 64; i++) {
@@ -160,14 +158,13 @@ void MicroThread::releaseGroup(MLTHG* id) {
         slot = nullptr;
     }
     --m_groupNum;
-    m_cs.unlock();
 }
 
 void MicroThread::releaseThread(MLTH* id) {
     if (id == reinterpret_cast<MLTH*>(-1)) {
         return;
     }
-    m_cs.lock();
+    CSNC lock(m_cs);
     unsigned long handle = reinterpret_cast<unsigned long>(id);
     unsigned long groupNo = handle >> 28 & 0xF;
     unsigned long threadNo = handle >> 16 & 0xFF;
@@ -196,7 +193,6 @@ void MicroThread::releaseThread(MLTH* id) {
         group->m_list.erase(group->m_list.find(thread));
         --group->m_threadNum;
     }
-    m_cs.unlock();
 }
 
 void MicroThread::sleep(unsigned int frames, bool wait) {

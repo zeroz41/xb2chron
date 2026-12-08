@@ -57,8 +57,8 @@ public:
     class GROUP {
     public:
         GROUP() {
-            memset(m_threads, 0, sizeof(m_threads));
             m_threadNum = 0;
+            memset(m_threads, 0, sizeof(m_threads));
         }
         MLTHG* m_id;                                 // 0x0: its handle
         int m_threadNum;                             // 0x8
