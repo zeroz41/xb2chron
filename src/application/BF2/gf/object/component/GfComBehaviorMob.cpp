@@ -130,7 +130,7 @@ const mm::Quat& GfComBehaviorMob::getRot() const {
 bool GfComBehaviorMob::isMove() const {
     if (m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && m_turnCmd.m_info.pad_c >= 0.0f &&
         m_turnCmd.m_info.pad_c <= 3.14159274f && m_turnCmd.m_info.pad_10 >= 0.0f &&
-        m_turnCmd.m_info.pad_10 <= 3.14159274f && m_turnCmd.m_info.pad_14 > 0.0f && !m_turnCmd.pad_6c) {
+        m_turnCmd.m_info.pad_10 <= 3.14159274f && m_turnCmd.m_info.pad_14 > 0.0f && !m_turnCmd.m_turnEnd) {
         return false;
     }
     fw::ColiMoveObject* coli = getColiObject();
@@ -434,7 +434,7 @@ void StateReaction<T>::seqTurnToPc(T& owner, const fw::UpdateInfo&) {
 
 template <typename T>
 void StateReaction<T>::seqWaitTurnToPcEnd(T& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         beginReaction(owner);
         m_seq = &StateReaction::seqUpdateMove;
     }
@@ -495,7 +495,7 @@ void StateReaction<T>::seqTurnToPrev(T& owner, const fw::UpdateInfo&) {
 
 template <typename T>
 void StateReaction<T>::seqWaitTurnToPrevEnd(T& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         requestState(0);
     }
 }
@@ -529,7 +529,7 @@ void StateBattle<T>::seqUpdateBattleMot(T&, const fw::UpdateInfo&) {
 
 template <typename T>
 void StateBattle<T>::seqWaitTurnEnd(T& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
         m_seq = &StateBattle::seqUpdateMove;
     }
@@ -578,7 +578,7 @@ void StateAreaMove<T>::seqInitGoalPos(T& owner, const fw::UpdateInfo&) {
 
 template <typename T>
 void StateAreaMove<T>::seqWaitTurnEnd(T& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
         m_seq = &StateAreaMove::seqMoveToGoal;
     }

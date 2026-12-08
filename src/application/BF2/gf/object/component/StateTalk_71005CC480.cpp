@@ -79,7 +79,7 @@ void StateIdle::applyInitStateName(GfComBehaviorNpc& owner) {
 
 void StateIdle::enter(GfComBehaviorNpc* owner, ai::State* prev) {
     m_endSchedule = isExecEndScheduleCondMatched(*owner, prev);
-    if (owner->m_turnCmd.pad_6c) {
+    if (owner->m_turnCmd.m_turnEnd) {
         applyInitStateName(*owner);
         m_seq = &StateIdle::seqCheckNextState;
     } else {
@@ -104,7 +104,7 @@ void StateIdle::seqCheckNextState(GfComBehaviorNpc& owner, const fw::UpdateInfo&
 }
 
 void StateIdle::seqWaitTurnEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         applyInitStateName(owner);
         m_seq = &StateIdle::seqCheckNextState;
     }

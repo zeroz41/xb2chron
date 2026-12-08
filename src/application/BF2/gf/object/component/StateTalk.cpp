@@ -100,7 +100,7 @@ void StateTalk::seqWaitTalkEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& in
     if (owner.m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && owner.m_turnCmd.m_info.pad_c >= 0.0f &&
         owner.m_turnCmd.m_info.pad_c <= 3.14159274f && owner.m_turnCmd.m_info.pad_10 >= 0.0f &&
         owner.m_turnCmd.m_info.pad_10 <= 3.14159274f && owner.m_turnCmd.m_info.pad_14 > 0.0f &&
-        !owner.m_turnCmd.pad_6c) {
+        !owner.m_turnCmd.m_turnEnd) {
         return;
     }
     if (owner.m_bdatInfo.isIconTalkBonus()) {
@@ -156,7 +156,7 @@ inline void StateTalk::update(GfComBehaviorNpc* owner, const fw::UpdateInfo& inf
 }
 
 void StateTalk::seqWaitTurnEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         requestState(0);
     }
 }

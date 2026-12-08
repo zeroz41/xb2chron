@@ -40,73 +40,6 @@
 
 namespace gf {
 
-void GfComBehaviorEnemy::callbackField(GfComAsm*, const CallBackCache&) {}
-
-namespace enemy {
-
-bool StateFieldAreaWalk::getGoalPosWater(mm::Vec3& pos, const GfComBehaviorEnemy& owner) const {
-    if (!getGoalPosRandom(pos, owner)) {
-        return false;
-    }
-    fw::TColiCheckResult<256> result;
-    result.clear();
-    mm::Vec3 start = pos;
-    start.y += 5.0f;
-    mm::Vec3 end = pos;
-    end.y -= 5.0f;
-    fw::ColiCheckConfig config;
-    config.m_mask = ~0u;
-    config.m_flags = 9;
-    config.m_mode = 1;
-    config.m_option = false;
-    if (!fw::ColiCheck::testLineChara(result, start, end, config)) {
-        return false;
-    }
-    // the water surface the line hit (material 1)
-    if (result.getMaterial(0).m_id != 1) {
-        return false;
-    }
-    pos = result.getPosition(0);
-    return true;
-}
-
-void StateFieldAreaWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
-    if (owner->m_field.getGmkRouteNavi() != nullptr || owner->getBindedGmkInst() == nullptr) {
-        requestState(1);
-        return;
-    }
-    if (owner->isFlyInsect()) {
-        pad_18 = 2;
-    } else if (owner->isFlyCircle()) {
-        pad_18 = 3;
-        pad_1c = ml::mtRandf1() > 0.5f;
-    } else if (owner->isWater()) {
-        pad_18 = 4;
-    } else {
-        pad_18 = 1;
-    }
-    owner->m_field.applyFieldMoveSpeed(static_cast<STATE_ID>(m_stateID), *owner);
-    m_seq = &StateFieldAreaWalk::seqInitGoalPos;
-}
-
-void StateFieldAreaWalk::leave(GfComBehaviorEnemy*, ai::State*) {}
-
-void StateFieldAreaWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& info) {
-    if (m_seq) {
-        (this->*m_seq)(*owner, info);
-    }
-}
-
-void StateFieldAreaWalk::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
-        pad_68 = 0;
-        m_seq = &StateFieldAreaWalk::seqMoveToGoal;
-    }
-}
-
-}  // namespace enemy
-
 template <typename T>
 bool TFieldExecCmd<T>::execCmd(T& com, const char* name) const {
     bool result = false;
@@ -126,31 +59,6 @@ bool TFieldExecCmd<T>::execCmd(T& com, const char* name) const {
 template bool TFieldExecCmd<GfComAsm>::execCmd(GfComAsm& com, const char* name) const;
 
 namespace enemy {
-
-void StateFieldAreaWalk::seqMoveToGoal(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info) {
-    m_execCmd.update(info.m_deltaTime);
-    if (!m_execCmd.m_done) {
-        return;
-    }
-    bool fly = owner.isFly();
-    if (!fly && !canGetMoveVec(owner.m_field.pad_40)) {
-        requestState(1);
-        return;
-    }
-    pad_68 += info.m_deltaTime;
-    if (owner.m_field.isArrivedToGoal() || pad_68 > 5.0f) {
-        if (!fly) {
-            owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(1), owner);
-            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_walkend"));
-            m_seq = &StateFieldAreaWalk::seqWaitMoveEnd;
-        } else if (pad_18 == 3) {
-            m_seq = &StateFieldAreaWalk::seqInitGoalPos;
-        } else {
-            m_seq = &StateFieldAreaWalk::seqChangeState;
-        }
-    }
-    owner.m_field.moveToGoal(info.m_deltaTime);
-}
 
 void StateFieldBlade::enter(GfComBehaviorEnemy* owner, ai::State*) {
     owner->m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), *owner);
@@ -232,7 +140,7 @@ void StateFieldHome::seqInitHomePos(GfComBehaviorEnemy& owner, const fw::UpdateI
 }
 
 void StateFieldHome::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(1), owner);
         m_seq = &StateFieldHome::seqMoveToHomePos;
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));

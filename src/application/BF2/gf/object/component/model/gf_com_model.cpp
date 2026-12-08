@@ -60,7 +60,7 @@ namespace {
 namespace mob {
 
 void StateMove::seqWaitTurnEnd(GfComBehaviorMob& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         owner.init(true);
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
         m_seq = &StateMove::seqUpdateMove;

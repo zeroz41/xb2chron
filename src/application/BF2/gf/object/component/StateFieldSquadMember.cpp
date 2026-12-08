@@ -80,7 +80,7 @@ void StateFieldSquadMember::update(GfComBehaviorEnemy* owner, const fw::UpdateIn
 }
 
 void StateFieldSquadMember::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         if (pad_60) {
             owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), owner);
         }
@@ -105,7 +105,7 @@ void StateFieldSquadMember::seqUpdateMove(GfComBehaviorEnemy& owner, const fw::U
         }
     }
     owner.execTurnCmdToGoal();
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         owner.m_field.moveToGoal(info.m_deltaTime);
     } else {
         m_seq = &StateFieldSquadMember::seqWaitTurnEnd;

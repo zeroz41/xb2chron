@@ -79,7 +79,7 @@ void StateWalk::enter(GfComBehaviorNpc* owner, ai::State* prev) {
 }
 
 void StateWalk::seqWaitTurnEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo&) {
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
         m_seq = &StateWalk::seqUpdateMove;
     }
@@ -107,7 +107,7 @@ void StateWalk::seqUpdateMove(GfComBehaviorNpc& owner, const fw::UpdateInfo& inf
         owner.init(true);
     }
     owner.execTurnCmdToGoal();
-    if (!owner.m_turnCmd.pad_6c) {
+    if (!owner.m_turnCmd.m_turnEnd) {
         m_seq = &StateWalk::seqWaitTurnEnd;
         return;
     }
@@ -157,7 +157,7 @@ void StateWalk::seqWaitMoveEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& in
 }
 
 void StateWalk::seqInterpPosRotToGoal(GfComBehaviorNpc& owner, const fw::UpdateInfo& info) {
-    if (owner.m_turnCmd.pad_6c && owner.getBindedGmkInst() != nullptr) {
+    if (owner.m_turnCmd.m_turnEnd && owner.getBindedGmkInst() != nullptr) {
         fw::Transform& transform = owner.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
         transform.position += (owner.m_goalPos - transform.position) * (info.m_deltaTime / 0.5f);
         pad_60 += info.m_deltaTime;

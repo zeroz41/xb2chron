@@ -123,8 +123,8 @@ void GfBehaviorEnemyField::dispose() {
     m_moveSpeed.dispose();
     m_sensor.dispose();
     m_squadNavi.dispose();
-    fw::NaviManager::sys()->releaseObject(pad_40);
-    pad_40 = nullptr;
+    fw::NaviManager::sys()->releaseObject(m_navObj);
+    m_navObj = nullptr;
     m_owner = nullptr;
     m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
     pad_18 = 1.0f;
@@ -231,7 +231,7 @@ void GfBehaviorEnemyField::update(float dt) {
 // GfComBehaviorEnemy::execTurnCmdToGoal (getMoveVec, else the goal minus the owner's position, then the isZero
 // tests and the estimate)
 inline void GfBehaviorEnemyField::getMoveDir(mm::Vec3& dir) const {
-    if (!getMoveVec(dir, pad_40)) {
+    if (!getMoveVec(dir, m_navObj)) {
         dir = m_goalPos - m_owner->getTransform().position;
         if (pad_20 != 3) {
             dir.y = 0.0f;
@@ -241,13 +241,13 @@ inline void GfBehaviorEnemyField::getMoveDir(mm::Vec3& dir) const {
 }
 
 void GfBehaviorEnemyField::updateNaviMeshObj(float dt) {
-    if (pad_40 != nullptr && (pad_40->m_flags & 2) && m_moveSpeed.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) &&
+    if (m_navObj != nullptr && (m_navObj->m_flags & 2) && m_moveSpeed.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) &&
         !isArrivedToGoal()) {
         const mm::Vec3& pos = m_owner->getTransform().position;
-        pad_40->setBeginPos(pos);
-        pad_40->setEndPos(m_goalPos);
+        m_navObj->setBeginPos(pos);
+        m_navObj->setEndPos(m_goalPos);
         float speed = m_moveSpeed.m_speed * 0.2777778f;
-        pad_40->setMoveSpd(speed * dt);
+        m_navObj->setMoveSpd(speed * dt);
         mm::Vec3 dir;
         getMoveDir(dir);
     }
@@ -346,7 +346,7 @@ void GfBehaviorEnemyField::applyFieldMoveSpeed(enemy::STATE_ID state, GfComBehav
 
 void GfBehaviorEnemyField::applyFieldMoveSpeed(MoveSpeed speed, GfComBehaviorEnemy& owner) {
     MoveSpeed current = MoveSpeed(0);
-    if (owner.m_turnCmd.pad_6c) {
+    if (owner.m_turnCmd.m_turnEnd) {
         current = getFieldMoveSpeedType(owner.getStateId());
     }
     applyFieldMoveSpeed(current, speed, owner);
@@ -708,7 +708,7 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY) {
     info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
     info.pad_c = m_field.pad_30;
     m_turnCmd.create(info);
-    if (!m_turnCmd.pad_6c) {
+    if (!m_turnCmd.m_turnEnd) {
         m_field.m_moveSpeed.setSpeedKmph(m_field.m_moveSpeed.m_speedMin, 0.0f);
     }
 }
@@ -721,7 +721,7 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY, float speed, float threshold, f
     info.pad_14 = speed;
     info.pad_18 = delay;
     m_turnCmd.create(info);
-    if (!m_turnCmd.pad_6c) {
+    if (!m_turnCmd.m_turnEnd) {
         m_field.m_moveSpeed.setSpeedKmph(m_field.m_moveSpeed.m_speedMin, 0.0f);
     }
 }
@@ -733,7 +733,7 @@ void GfComBehaviorEnemy::execTurnCmdAccurately(float rotY) {
     info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
     info.pad_c = 0.0f;
     m_turnCmd.create(info);
-    if (!m_turnCmd.pad_6c) {
+    if (!m_turnCmd.m_turnEnd) {
         m_field.m_moveSpeed.setSpeedKmph(m_field.m_moveSpeed.m_speedMin, 0.0f);
     }
 }

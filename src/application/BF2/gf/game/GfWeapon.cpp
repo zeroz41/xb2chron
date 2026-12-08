@@ -1985,13 +1985,13 @@ bool GfGameUtil::isTurnEnd(GF_OBJ_HANDLE* handle) {
         return false;
     }
     if (GfComBehaviorEvent* behavior = obj->getComponent<GfComBehaviorEvent>(gf::GFCOM_SLOT_BEHAVIOR)) {
-        return behavior->m_turnCmd.pad_6c;
+        return behavior->m_turnCmd.m_turnEnd;
     }
     if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR)) {
-        return behavior->m_turnCmd.pad_6c;
+        return behavior->m_turnCmd.m_turnEnd;
     }
     if (GfComBehaviorNpc* behavior = obj->getComponent<GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
-        return behavior->m_turnCmd.pad_6c;
+        return behavior->m_turnCmd.m_turnEnd;
     }
     return false;
 }

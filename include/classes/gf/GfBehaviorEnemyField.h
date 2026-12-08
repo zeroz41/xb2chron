@@ -117,7 +117,7 @@ public:
     unsigned char pad_37;
     unsigned char pad_38[0x8];
     // its navigation mesh object (StateFieldAreaWalk::seqMoveToGoal asks canGetMoveVec of it)
-    navi::NvmshAcObj* pad_40;
+    navi::NvmshAcObj* m_navObj;  // the name is not the original's
     unsigned char pad_48[0x8];
     // its place in its squad (the name is not the original's)
     gmk::GmkSquadNavi m_squadNavi;

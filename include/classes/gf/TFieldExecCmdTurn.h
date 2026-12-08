@@ -29,11 +29,11 @@ public:
         float pad_18;  // GfComBehaviorNpc::execTurnCmd stores its float fourth argument in it
     };
 
-    TFieldExecCmdTurn() : pad_58(0.0f), pad_5c(1.0f), pad_60(false), pad_64(0.0f), pad_68(0), pad_6c(false) {}
+    TFieldExecCmdTurn() : pad_58(0.0f), pad_5c(1.0f), pad_60(false), pad_64(0.0f), pad_68(0), m_turnEnd(false) {}
     ~TFieldExecCmdTurn() { clear(); }
     // forgets the turn (inline: the destructor inlines it)
     void clear() {
-        pad_6c = false;
+        m_turnEnd = false;
         pad_60 = false;
         pad_64 = 0.0f;
         m_cmd.m_executed = false;
@@ -51,7 +51,7 @@ public:
     bool pad_60;
     float pad_64;  // applyDeltaRotY divides pad_58 by it
     int pad_68;
-    bool pad_6c;
+    bool m_turnEnd;  // set once the turn is done (GfGameUtil::isTurnEnd returns it)
 };
 }  // namespace gf
 
