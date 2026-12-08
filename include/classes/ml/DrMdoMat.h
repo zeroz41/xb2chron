@@ -2,9 +2,12 @@
 #define CLASSES_ML_DRMDOMAT_H
 
 #include "classes/ml/DrMdlBase.h"
+#include "classes/ml/threadval.h"
 #include "mm/Col3.h"
 #include "mm/Mat44.h"
+#include "mm/Quat.h"
 #include "mm/Vec3.h"
+#include "mm/Vec4.h"
 
 namespace ml { class DrMan; }
 namespace ml { class DrShdMdoDecExtTbl; }
@@ -15,23 +18,85 @@ namespace ml { struct MdsMatInfoHeader; }
 namespace ml { struct MdsMatTopHeader; }
 
 namespace ml {
+// SW2: a material's node pose, one copy per thread bank (DrMdoMat::m_nodeWork): a value with a table of its own
+// (lbl_7100E51828, threadval's three VALUE slots: its copies are 0xA0 apart from the thread value's 0x20, fields
+// from 0x8, built by the thread value's constructor 0x710082D120). The arrays hold m_nodeNum entries; the blend reads
+// the nodes' translations, rotations and scales and the resource behind m_pRes. The class, the field names and the
+// slot names (threadval's VALUE's, which the template calls) are not the original's.
+class MdoNodeWork {
+public:
+    MdoNodeWork()
+        : m_pNodeMats(nullptr), m_pNodeTrans(nullptr), m_pNodeRot(nullptr), m_pNodeScale(nullptr),
+          m_pNodeState(nullptr), m_flags(0), m_nodeNum(0), m_pRes(nullptr), m_matrix(mm::Mat44::identity),
+          m_reset(false), m_reserved84(false), m_reserved88(nullptr), m_reserved90(nullptr) {}
+
+    // slot 0 (0x710083C4A0): copies the nodes' arrays, the flags and m_reset into dst
+    virtual void fn_7100BBFCE0(MdoNodeWork* dst) const {
+        if (m_nodeNum != 0) {
+            memcpy(dst->m_pNodeMats, m_pNodeMats, m_nodeNum * sizeof(mm::Mat44));
+            memcpy(dst->m_pNodeTrans, m_pNodeTrans, m_nodeNum * sizeof(mm::Vec4));
+            memcpy(dst->m_pNodeRot, m_pNodeRot, m_nodeNum * sizeof(mm::Quat));
+            memcpy(dst->m_pNodeScale, m_pNodeScale, m_nodeNum * sizeof(mm::Vec4));
+            memcpy(dst->m_pNodeState, m_pNodeState, m_nodeNum * sizeof(short));
+            dst->m_flags = m_flags;
+            dst->m_reset = m_reset;
+        }
+    }
+    // slot 1 (0x7100830660): blends the node poses (not written)
+    virtual void fn_7100BBF1B0(float ratio, MdoNodeWork* dst, const MdoNodeWork* next, unsigned long blend) const;
+    // slot 2 (0x710083C550): clears m_reset and bit 0 of m_flags
+    virtual void fn_7100147910() {
+        if (m_reset == true) {
+            m_reset = false;
+            m_flags &= ~1;
+        }
+    }
+
+    mm::Mat44* m_pNodeMats;  // 0x8: DrMdoNode::getNodeMatrix/setNodeMatrix index it (calculation copy)
+    mm::Vec4* m_pNodeTrans;  // 0x10
+    mm::Quat* m_pNodeRot;  // 0x18
+    mm::Vec4* m_pNodeScale;  // 0x20
+    short* m_pNodeState;  // 0x28: the blend takes a node only while its entry is above 0
+    unsigned int m_flags;  // 0x30: bit 0: the blend takes no ratio; slot 2 clears it with m_reset
+    unsigned int m_nodeNum;  // 0x34
+    const void* m_pRes;  // 0x38: the blend walks the node table at its 0x20 (the type is not known)
+    // 0x40: identity from the constructor (the copy slot leaves it). alignas: the copies are 0xA0 apart (the
+    // original's matrices are 16-byte aligned; mm::Mat44 does not declare it here)
+    alignas(16) mm::Mat44 m_matrix;
+    bool m_reset;  // 0x80: the copy slot copies it; slot 2 clears it and bit 0 of m_flags
+    unsigned char pad_81[0x3];
+    bool m_reserved84;  // 0x84: the constructor clears it with a byte store (the name is not the original's)
+    void* m_reserved88;  // the constructor clears it (the name is not the original's)
+    void* m_reserved90;  // the constructor clears it (the name is not the original's)
+};
+template <typename V>
+struct threadval_copy<MdoNodeWork, V> {
+    typedef MdoNodeWork type;
+};
+// mask 8: the out-of-line constructor (0x710082D120; DrMdoCtl's constructor passes no mask) stores it itself
+template <>
+inline threadval<MdoNodeWork>::threadval() {
+    initialize(8);
+}
+
 // table 0x7100B7BD30
 class DrMdoMat : public ::ml::DrMdlBase {
 public:
     // inline in DrMdoCtl's constructor (1.0.0's DrMdoNode and DrMdoCtl constructors store its table first)
     explicit DrMdoMat(int viewNum)
-        : DrMdlBase(viewNum), m_pWrkMatRes(nullptr), m_matrix(mm::Mat44::identity), m_offsetPos(0.0f, 0.0f, 0.0f),
+        : DrMdlBase(viewNum), m_matrix(mm::Mat44::identity), m_offsetPos(0.0f, 0.0f, 0.0f),
           pad_C0(0.0f, 0.0f, 0.0f), m_colorScale(1.0f), m_speed(1.0f), m_singleAlpha(1.0f), m_outLineDist(0.0f) {
         m_alpha[0] = 1.0f;
         m_alpha[1] = 1.0f;
         m_alpha[2] = 1.0f;
-        // the original zeroes 0x40..0x70 after the identity copy (the body, not the initializer list)
+        // SW2 clears 0x30 after the thread value's constructor (the body, not the initializer list), and 0x40..0x68
+        // after the identity copy
+        m_pWrkMatRes = nullptr;
         m_pAvatarColor = nullptr;
         pad_48 = nullptr;
         m_pResData = nullptr;
         m_pSmlShadowObj = nullptr;
-        m_pNodeMats[0] = nullptr;
-        m_pNodeMats[1] = nullptr;
+        m_reserved60 = nullptr;
     }
     virtual ~DrMdoMat() {}  // slot 0
 
@@ -128,13 +193,13 @@ public:
     const void* m_pResData;
     // DrMdlObj::chageShadowObject hands it to DrMdoSmlShadowMan::changeViewNum (the name is not the original's)
     DrMdoSmlShadowObj* m_pSmlShadowObj;  // 0x58
-    // 0x60, by DrMan::s_nDblStockIdx: the node matrices DrMdoNode::getNodeMatrix/setNodeMatrix index (the name is
-    // not the original's)
-    mm::Mat44* m_pNodeMats[2];
-    // SW2 adds a 0x410-byte object here with its own table (lbl_7100E50AD8), built by fn_710082D120 (it holds
-    // WorkCpu::entrySwap thread values; DrMdoNode::setNodeMatrix reads its node matrices from it): m_matrix is at 0x480
-    unsigned char pad_70[0x410];
-    mm::Mat44 m_matrix;  // 0x70, DrMdoCtl::setMatrix (the name is not the original's)
+    // 0x60: SW1's node matrices by DrMan::s_nDblStockIdx (0x60, 0x68) moved into m_nodeWork; SW2's constructor
+    // clears only this one (the name is not the original's)
+    void* m_reserved60;
+    // 0x70 (SW2, mask 8; table lbl_7100E50AD8, constructor 0x710082D120 out of line): the node pose per thread bank,
+    // DrMdoNode::getNodeMatrix/setNodeMatrix index the calculation copy's matrices (the name is not the original's)
+    threadval<MdoNodeWork> m_nodeWork;
+    mm::Mat44 m_matrix;  // 0x480 (SW1 0x70), DrMdoCtl::setMatrix (the name is not the original's)
     mm::Vec3 m_offsetPos;  // 0xB0, DrMdoCtl::setOffsetPos (the name is not the original's)
     mm::Vec3 pad_C0;  // 0xC0, zeroed by the constructor
     // 0xD0, by s_nDblStockIdx: DrMdlObj::setAlpha/getAlpha while double-buffered alpha is on (the name is not the

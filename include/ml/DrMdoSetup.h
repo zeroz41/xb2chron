@@ -21,7 +21,8 @@ class DrMdoSetup : public ::ml::DrMdoMat {
 public:
     // inline in DrMdoNode's constructor
     explicit DrMdoSetup(int viewNum)
-        : DrMdoMat(viewNum), m_scale(1.0f), m_spAlpha(), m_singleSpAlpha(false), m_gpuRender(false), m_renderPass(0), m_stateFlags(0),
+        : DrMdoMat(viewNum), m_scale(1.0f), m_spAlpha(), m_singleSpAlpha(false), m_spAlphaSet(false),
+          m_reserved508(0), m_gpuRender(false), m_renderPass(0), m_stateFlags(0),
           m_ctlFlags(0), m_ctlFlags2(0), m_aabbMax(0.5f, 0.5f, 0.5f), m_aabbMin(-0.5f, -0.5f, -0.5f),
           m_center(0.0f, 0.0f, 0.0f), m_extent(1.0f, 1.0f, 1.0f), pad_150(0.0f, 0.0f, 0.0f), m_length(0.0f), pad_164(0),
           m_mdlFlags(0), pad_16A(0), pad_16B(0), m_nodeMax(0), pad_182(0), m_rimBloomFade(0), pad_188(0) {}
@@ -148,7 +149,7 @@ public:
     // 0x504: set by the first DrMdlObj::setSpAlphaMode, which stores m_singleSpAlpha; later calls store a
     // m_spAlpha slot and its CTL2_SP_ALPHA_SLOT bit (the name is not the original's)
     bool m_spAlphaSet;
-    unsigned int pad_508;
+    unsigned int m_reserved508;  // 0x508: the constructor clears it (the name is not the original's)
     bool m_gpuRender;  // 0x50C, isGpuRender
     unsigned char pad_F1[0x1];
     // 0xF2: the technique index partsDefRender looks up in the material's technique list; every call*Render pass

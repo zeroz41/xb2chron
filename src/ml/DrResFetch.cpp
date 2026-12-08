@@ -5710,6 +5710,10 @@ void DrResMdoInstAnmObj::release() {
     memset(pad_18, 0, sizeof(pad_18));
 }
 
+DrResMdoInstAnmObj::~DrResMdoInstAnmObj() {
+    release();
+}
+
 void DrResMdoInstAnmObj::update() {
     if (m_header) {
         for (int i = 0; i < m_header->linkTopB; i++) {

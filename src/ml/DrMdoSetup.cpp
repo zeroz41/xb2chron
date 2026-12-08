@@ -1533,16 +1533,16 @@ int DrMdoNode::getNodeIdx(const char* name) const {
 
 void DrMdoNode::setNodeMatrix(int index, const mm::Mat44& mat) {
     if (m_nodeMax != 0) {
-        m_pNodeMats[DrMan::s_nDblStockIdx][index] = mat;
+        m_nodeWork.m_cpu->m_pNodeMats[index] = mat;
     }
 }
 
 const mm::Mat44& DrMdoNode::getNodeMatrix(int index) const {
-    return m_pNodeMats[DrMan::s_nDblStockIdx][index];
+    return m_nodeWork.m_cpu->m_pNodeMats[index];
 }
 
 mm::Mat44* DrMdoNode::getNodeMatrixPtr(int index) {
-    return &m_pNodeMats[DrMan::s_nDblStockIdx][index];
+    return &m_nodeWork.m_cpu->m_pNodeMats[index];
 }
 
 void (*DrMdoAnim::s_pCallAnim[10])(DrResMdoMat*, float*, float) = {

@@ -25,6 +25,14 @@ public:
     virtual int fn_71007B1F40() const = 0;
 };
 
+// the type of threadval<T0>'s copies: its VALUE (V), unless the element is a polymorphic value with VALUE's three
+// slots itself (SW2's DrMdoMat node pose, MdoNodeWork: a table of its own, fields from 0x8; the name is not the
+// original's)
+template <typename T0, typename V>
+struct threadval_copy {
+    typedef V type;
+};
+
 // a template: 6 instances in the module. A value kept twice: tvSwap copies the calculation thread's copy over
 // the render thread's and swaps the two buffers (threadval<ScnObjCam::RENDER_INFO>::tvSwap)
 // SW2 rebuilt it: every copy is a VALUE (the value behind a table that copies and blends it) and each side keeps three
@@ -48,6 +56,7 @@ public:
 
         T0 m_value;
     };
+    typedef typename threadval_copy<T0, VALUE>::type COPY;  // VALUE unless the element brings its own
 
     // mask 4 (DrMan's, ScnObjLight's): Scn's out-of-line copies (0x7100BBD1B0, 0x7100BBD7A0) take no argument and
     // store the 4 themselves
@@ -126,8 +135,8 @@ public:
     // blend while _mlwcpu::s_bNoBlend is set, the global mask lacks m_mask or bit 1 of the state is set)
     virtual void fn_71007B1E50(float time, unsigned char renderBank, unsigned char nextBank, unsigned char cpuBank) {
         m_ratio = (1.0f / 30.0f - time) / (1.0f / 30.0f);
-        VALUE* cpu = &m_buf[0][cpuBank];
-        const VALUE* next = &m_buf[0][nextBank];
+        COPY* cpu = &m_buf[0][cpuBank];
+        const COPY* next = &m_buf[0][nextBank];
         if (!_mlwcpu::s_bNoBlend && (m_mask & _mlwcpu::s_blendMask) != 0 && ((m_state.m_pendingFlags | m_state.m_flags) & 2) == 0) {
             cpu->fn_7100BBF1B0(m_ratio, &m_buf[1][renderBank], next, true);
         } else {
@@ -142,7 +151,7 @@ public:
     // constructors end with it; the name is not the original's)
     void setCopy() {
         for (int i = 0; i < 3; i++) {
-            VALUE* cpu = m_cpu;
+            COPY* cpu = m_cpu;
             cpu->fn_7100BBFCE0(&m_buf[1][i]);
             if (&m_buf[0][i] != m_cpu) {
                 cpu->fn_7100BBFCE0(&m_buf[0][i]);
@@ -154,7 +163,7 @@ public:
     // original's)
     void copyCpu() {
         for (int i = 0; i < 3; i++) {
-            VALUE* cpu = m_cpu;
+            COPY* cpu = m_cpu;
             cpu->fn_7100BBFCE0(&m_buf[1][i]);
             if (&m_buf[0][i] != m_cpu) {
                 cpu->fn_7100BBFCE0(&m_buf[0][i]);
@@ -162,9 +171,9 @@ public:
         }
     }
 
-    VALUE* m_render;  // 0x8 one of m_buf[1] (the name is not the original's)
-    VALUE* m_cpu;     // 0x10 one of m_buf[0] (the name is not the original's)
-    VALUE m_buf[2][3];  // the calculation side's three copies, then the render side's (the name is not the original's)
+    COPY* m_render;  // 0x8 one of m_buf[1] (the name is not the original's)
+    COPY* m_cpu;     // 0x10 one of m_buf[0] (the name is not the original's)
+    COPY m_buf[2][3];  // the calculation side's three copies, then the render side's (the name is not the original's)
     unsigned char m_cpuBank;  // getCpuBank/setCpuBank (the name is not the original's)
     float m_ratio;            // slot 3 stores the time's share of a 30 fps frame left; the swap clears it (name not the original's)
     int m_order;              // the constructor sets 1; slot 6 returns it (the name is not the original's)
