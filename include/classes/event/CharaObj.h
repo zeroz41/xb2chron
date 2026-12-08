@@ -37,6 +37,7 @@
 #include "mm/mtl/FixStr.h"
 #include "classes/event/CharaWalkPos.h"
 #include "classes/event/CharaMount.h"
+#include "classes/ml/threadval.h"
 #include "event/CvType.h"
 #include "mm/Vec3.h"
 
@@ -159,11 +160,17 @@ public:
     CharaFade m_fade;  // 0xb80
     // bit 5: playFade's flag (it sets or clears it); the name is not the original's
     // bit 4: set while mounted (mount sets or clears it), bit 7: setDispJiji's flag (it sets or clears it); the name is not the original's
+    // (SW2 at 0xbd8; ScriptCharaFade::doit reads bit 5 here)
     unsigned int m_flags;  // 0xca0
-    // SW2 adds a value WorkCpu swaps here (the constructor installs the tables 0x7100E1CA70 and 0x7100E1CAB8 at 0xbe0
-    // and 0xbf8.., then calls WorkCpu::entrySwap; m_state follows at 0xc80): kept as bytes, its type is not known
-    unsigned char pad_bdc[0x4];
-    unsigned char pad_be0[0xa0];
+    // 0xbe0 (SW2): the model bits SW1 kept in m_flags, now a threadval (table lbl_7100E1CA70, 0xA0 bytes, copies'
+    // table lbl_7100E1CAB8): readers (ObjectChara::isLoading, tail, update) take the render copy's (0xbe8), update and
+    // fn_71000DFE40 set bits in the calculation copy's (0xbf0). Bit 3: the model is built (isLoading is its
+    // negation), bit 8: update clears it after fn_71003436E0. The constructor sets the threadval's mask to 1 and
+    // ends with m_cpu's bits = 0 and setCopy. The struct and names are not the original's
+    struct MODEL_STATE {
+        unsigned int m_bits = 0;  // every copy starts at 0 (the constructor clears the six at 0xc00..0xc50)
+    };
+    ml::threadval<MODEL_STATE> m_modelState;
     // createGhost sets 6 (what the values mean is not known); the name is not the original's
     int m_state;  // 0xca4
     // the name the constructor takes; the name is not the original's

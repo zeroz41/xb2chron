@@ -36,13 +36,18 @@ public:
         virtual void fn_7100147910() {}  // slot 2: empty for ScnObjLight::RENDER_INFO
     };
 
-    threadval() {
-        m_cpuBank = 0;
-        pad_814 = 0;
+    // mask: m_mask (4 in DrMan's and ScnObjLight's, 1 in CharaObj's, stored before entrySwap so the owner cannot set
+    // it later; the mangled names show one template argument, so it is taken as an argument)
+    explicit threadval(unsigned int mask = 4) {
+        // the clears in ScnObjLight's constructor's order (0x7100BBD1B0: 0x810, 0x814 as a halfword, ..., 0x800)
+        m_entered = false;
+        m_reserved814 = 0;
+        m_reserved815 = 0;
         pad_818 = 0;
         pad_81c = 0;
         m_state.m_flags = 0;
         m_state.pad_2 = 0;
+        m_cpuBank = 0;
         // the copies the banks of the work's singleton pick (the first of each side without one)
         WorkCpu* cpu = WorkCpu::sys();
         if (cpu != nullptr) {
@@ -54,7 +59,7 @@ public:
         }
         pad_804 = 0.0f;
         pad_808 = 1;
-        pad_80c = 4;
+        m_mask = mask;
         WorkCpu::entrySwap(this);
         m_entered = true;
     }
@@ -83,11 +88,12 @@ public:
     unsigned char m_cpuBank;  // getCpuBank/setCpuBank (the name is not the original's)
     float pad_804;            // slot 3 stores a ratio of 1/30 s; the swap clears it
     unsigned int pad_808;     // the constructor sets 1; slot 6 returns it
-    unsigned int pad_80c;     // the constructor sets 4; slot 3 tests it against a global mask
+    unsigned int m_mask;     // the constructor's mask (4 unless given); slot 3 tests it against a global mask (name not the original's)
     bool m_entered;           // set after entrySwap, cleared by the destructor (the name is not the original's)
     unsigned char pad_811[0x3];
-    unsigned char pad_814;
-    unsigned char pad_815;
+    unsigned char m_reserved814;  // m_reserved814/815: the constructors clear both (one halfword store); no reader found yet
+                                  // (names not the original's)
+    unsigned char m_reserved815;
     int pad_818;              // the swap counts it down
     unsigned short pad_81c;   // bits the swap moves into m_state.m_flags or pad_2
     // at 0x820: the constructor clears it with one 32-bit store after pad_81c's 16-bit one
