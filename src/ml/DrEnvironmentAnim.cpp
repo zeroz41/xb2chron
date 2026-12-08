@@ -449,7 +449,7 @@ void DrFogObjGbl::update() {}
 
 // --- DrEnvironmentObj ---
 void DrEnvironmentObj::release() {
-    m_flags |= FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    m_flags |= FLAG_RELEASE << DrMan::s_nTriStockIdx;
 }
 
 float DrEnvironmentObj::getFrame() const {
@@ -1616,16 +1616,20 @@ void DrLightMan::updateAfterSpt() {
 }
 
 void DrLightMan::releaseInstantPntLight(DrLightObjPnt* light) {
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblIdx;
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    // Switch 2 marks the light released in all three stocks at once (the original sets 0x70000)
+    for (int i = 0; i < 3; i++) {
+        light->m_flags |= DrLightObj::FLAG_RELEASE << i;
+    }
     if (--m_instantPntNum < 0) {
         m_instantPntNum = 0;
     }
 }
 
 void DrLightMan::releaseInstantSptLight(DrLightObjSpt* light) {
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblIdx;
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    // Switch 2 marks the light released in all three stocks at once (the original sets 0x70000)
+    for (int i = 0; i < 3; i++) {
+        light->m_flags |= DrLightObj::FLAG_RELEASE << i;
+    }
     if (--m_instantSptNum < 0) {
         m_instantSptNum = 0;
     }
@@ -1683,9 +1687,9 @@ float DrLightMan::getSkyLuminance() const {
     const DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     float ambRate = parm->m_skyLumAmbRate;
     float colorRate = parm->m_skyLumColorRate;
-    float r = ambRate * m_ambColor.r + colorRate * m_lumColor[0];
-    float g = ambRate * m_ambColor.g + colorRate * m_lumColor[1];
-    float b = ambRate * m_ambColor.b + colorRate * m_lumColor[2];
+    float r = ambRate * m_ambColor.r + m_lumColor[0] * colorRate;
+    float g = ambRate * m_ambColor.g + m_lumColor[1] * colorRate;
+    float b = ambRate * m_ambColor.b + m_lumColor[2] * colorRate;
     return r * 0.299f + g * 0.587f + b * 0.114f;
 }
 

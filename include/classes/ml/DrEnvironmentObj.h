@@ -63,7 +63,7 @@ public:
         FLAG_BIT2 = 0x4,          // apply clears it when the light has no offset matrix
         FLAG_OFS_MATRIX = 0x8,    // m_ofsMatrix holds the light's world matrix
         FLAG_DEBUG_DISP_2D = 0x100000,  // setDeugDisp2D
-        FLAG_RELEASE = 0x40000000,
+        FLAG_RELEASE = 0x20000000,  // shifted by DrMan::s_nTriStockIdx (Switch 2 keeps three stocks: 0x20000000..)
     };
 
     // 1.0.0 has it out of line (DrEnvironmentObj(DrMan*, DrLightMan*, DrFogMan*), stores up to 0x90 only); 3.0.1
@@ -128,7 +128,7 @@ public:
     float m_frame;  // 0x80, getFrame (the name is not the original's)
     float m_frameSpd;  // 0x84, getFrameSpd / setFrameSpd (the name is not the original's)
     float m_maxFrame;  // 0x88, getMaxFrame (the name is not the original's)
-    // 0x8C, release sets FLAG_RELEASE shifted by DrMan::s_nDblStockIdx (the names are not the original's)
+    // 0x8C, release sets FLAG_RELEASE shifted by DrMan::s_nTriStockIdx (the names are not the original's)
     unsigned int m_flags;
     int m_group;  // 0x90
     unsigned char pad_94[0x4];

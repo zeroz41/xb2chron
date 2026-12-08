@@ -42,7 +42,7 @@ public:
     static DrCalcTexStmObj* splitMemObj(DrCalcTexStmObj* obj, unsigned int size);
     // the reads' sizes are rounded up to it (0x1000)
     static unsigned int MEM_4K_ALIGNMENT;
-    // while bit 0 of pad_2068 is set: the m_memCache entries not in use (bit 1 of their flags) given back
+    // while bit 0 of m_flags is set: the m_memCache entries not in use (bit 1 of their flags) given back
     void cntMemUpdate();
     // the stream lists' update steps (update calls them in this order)
     void calcUpdateList();
@@ -62,21 +62,21 @@ public:
     unsigned int m_stockNum[2];                       // 0x2058 (the name is not the original's)
     unsigned int m_memSize;   // 0x2060: setupMem's size (the name is not the original's)
     unsigned int pad_2064;    // 0x2064: setupMem's third argument
-    unsigned int pad_2068;    // 0x2068: flags (update tests bit 1, cntMemUpdate bit 0)
+    unsigned int m_flags;     // 0x2068: flags (afterUpdate tests bit 1, cntMemUpdate bit 0; the name is not the original's)
     int pad_206C;             // 0x206C: zeroed by setupMem and release
     unsigned int m_memObjNum;  // 0x2070: setupMem's num (the name is not the original's)
     DrCalcTexStmObj* m_memObjs;  // 0x2078: the m_memObjNum memory objects (the name is not the original's)
     void* m_mem;              // 0x2080: the memory the objects share (the name is not the original's)
     DrCalcTexStmObj* m_memCache[0x40];  // 0x2088: zeroed by setupMem (the name is not the original's)
     unsigned char pad_2288[0x200];
-    int pad_2488;             // 0x2488: zeroed by setupMem, counted up by cntMemUpdate
-    int pad_248C;             // 0x248C: zeroed by setupMem, the m_memCache entries cntMemUpdate tests
+    int m_memFreeFrame;       // 0x2488: zeroed by setupMem, counted up by cntMemUpdate (the name is not the original's)
+    int m_memCacheNum;        // 0x248C: zeroed by setupMem, the m_memCache entries cntMemUpdate tests (the name is not the original's)
     // 0x2490: update zeroes it; the error waits add each list's m_readSize (the name is not the original's)
     int m_errReadSize;
     short pad_2494;           // 0x2494: zeroed by the constructor
     unsigned char pad_2496[0x2];
-    int pad_2498;             // 0x2498: 3 from the constructor; the stream states lower it
-    int pad_249C;             // 0x249C: 3 from the constructor; update copies 0x2498 here
+    int m_stmLevel;           // 0x2498: 3 from the constructor; the stream states lower it (the name is not the original's)
+    int m_prevStmLevel;       // 0x249C: 3 from the constructor; update copies m_stmLevel here (the name is not the original's)
     int m_jobGroup;  // 0x24A0: WorkCpu::createGroupHandle's, set by setupMem (the name is not the original's)
 };
 }  // namespace ml
