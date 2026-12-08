@@ -2385,20 +2385,42 @@ void DevPadNx::Impl::stateFinalize(float) {
     nn::os::DestroyThread(&pad_detail::g_thread);
     nn::os::FinalizeTimerEvent(&pad_detail::g_TimerEvent);
     for (int i = 0; i < m_padCount; ++i) {
-        stopVibration(getPad(i, i < 4));
+        stopVibration(getPad(i, i < 5));
     }
-    for (VibPlayerData& player : m_players) {
-        if (player.m_data != nullptr) {
-            player.m_player.Stop();
-            if (player.m_data != nullptr) {
-                mtl::MemManager::deallocate(player.m_data, 0, false);
-                player.m_data = nullptr;
-            }
+    for (VibFile& file : m_players) {
+        if (file.m_data != nullptr) {
+            mtl::MemManager::deallocate(file.m_data, 0, false);
+            file.m_data = nullptr;
         }
-        player.m_size = 0;
-        player.m_id = -1;
+        file.m_size = 0;
+        file.m_id = -1;
     }
     m_state.m_invoker = nullptr;
+}
+
+void DevPadNx::Impl::stopVibration(PadData& pad) {
+    if (pad.m_connect && pad.m_vibOn) {
+        for (VibEntry& entry : pad.m_vibEntries) {
+            if (entry.m_player.IsPlayable() && entry.m_player.IsPlaying()) {
+                entry.m_player.Stop();
+            }
+        }
+        nn::hid::VibrationModulation off = {0.0f, 1.0f, 0.0f, 1.0f};
+        pad.m_vibConnect0.SetModulation(off);
+        pad.m_vibConnect1.SetModulation(off);
+        pad.m_vibInfo.m_pattern = 0;
+        pad.m_vibInfo.m_mode = 3;
+        pad.m_vibInfo.m_scale0 = 1.0f;
+        // the constructor's order (the stores group as its do)
+        pad.m_vibInfo.m_scale2 = 1.0f;
+        pad.m_vibInfo.m_scale1 = 1.0f;
+        pad.m_vibInfo.m_scale3 = 1.0f;
+        pad.m_vibInfo.m_rate = 1.0f;
+        pad.m_vibInfo.m_loopInterval = -1;
+        pad.m_vibValue = 0;
+        pad.m_vibOn = false;
+        pad.m_vibInit = false;
+    }
 }
 
 void DevPadNx::Impl::updateNpad() {
@@ -2587,10 +2609,72 @@ void DevPadNx::Impl::initializeVibration(unsigned int id, PadData& pad) {
     }
 }
 
+void DevPadNx::Impl::playVibration(PadData& pad, const PadVibrationInfo& info) {
+    if (!pad.m_connect || pad.m_vibDeviceCount == 0) {
+        return;
+    }
+    int id = info.m_pattern;
+    if (id < 0 || id >= 256) {
+        return;
+    }
+    VibEntry& entry = pad.m_vibEntries[id];
+    if (!entry.m_player.IsPlayable()) {
+        return;
+    }
+    if (entry.m_player.IsPlaying()) {
+        entry.m_player.Stop();
+    }
+    entry.m_player.m_rate = info.m_rate < 0.0f ? 0.0f : info.m_rate;
+    if (info.m_loopInterval < 0) {
+        entry.m_player.SetLoopInterval(0);
+        entry.m_player.SetLoop(entry.m_loop);
+    } else {
+        entry.m_player.SetLoopInterval(info.m_loopInterval);
+        entry.m_player.SetLoop(true);
+    }
+    entry.m_player.SetCurrentPosition(0);
+    entry.m_player.Play();
+    nn::hid::VibrationModulation scale;
+    scale.gainHigh = info.m_scale2;
+    scale.pitchHigh = info.m_scale3;
+    scale.gainLow = info.m_scale0;
+    scale.pitchLow = info.m_scale1;
+    entry.m_connect.SetModulation(scale);
+    nn::hid::VibrationModulation on = {1.0f, 1.0f, 1.0f, 1.0f};
+    if (pad.m_style == 5) {
+        on.gainLow = m_handheldGain;
+        on.gainHigh = m_handheldGain;
+    }
+    nn::hid::VibrationModulation off = {0.0f, 1.0f, 0.0f, 1.0f};
+    const nn::hid::VibrationModulation* right = &on;
+    if (pad.m_vibDeviceCount == 2) {
+        pad.m_vibConnect0.SetModulation((info.m_mode & 1) ? on : off);
+        right = (info.m_mode & 2) ? &on : &off;
+    } else {
+        pad.m_vibConnect0.SetModulation(on);
+    }
+    pad.m_vibConnect1.SetModulation(*right);
+    pad.m_vibInfo = info;
+    pad.m_vibValue = 0;
+    pad.m_vibOn = true;
+}
+
+void DevPadNx::Impl::fn_7100B91940(int id) {
+    if (id < 0 || id >= 256) {
+        return;
+    }
+    for (PadData& pad : m_pads) {
+        nn::hid::VibrationPlayer& player = pad.m_vibEntries[id].m_player;
+        if (player.IsPlayable() && player.IsPlaying()) {
+            player.Stop();
+        }
+    }
+}
+
 DevPadNx::~DevPadNx() {}
 
 int DevPadNx::fn_7100B92430() const {
-    return m_impl->m_userSelectController;
+    return m_impl->m_connectPadCount;
 }
 
 bool DevPadNx::isLocalConnect(int pad) const {
@@ -2629,20 +2713,18 @@ void DevPadNx::playLocalVibration(int pad, const PadVibrationInfo& info) {
     m_impl->playVibration(m_impl->getPadData(pad), info);
 }
 
-void DevPadNx::loadLocalVibration(unsigned int id, void* file, unsigned long size) {
-    Impl::VibPlayerData& player = m_impl->m_players[id];
-    if (player.m_data == nullptr) {
-        player.m_id = id;
-        player.m_data = mtl::MemManager::allocate(WorkRoot::getMemTMP(), size, 0x20, "no name", 0);
-        player.m_size = size;
-        memcpy(player.m_data, file, size);
-        player.m_player.Load(player.m_data, size);
-        player.m_player.SetLoop(false);
+void DevPadNx::loadLocalVibration(unsigned int id, void* data, unsigned long size) {
+    Impl::VibFile& file = m_impl->m_players[id];
+    if (file.m_data == nullptr) {
+        file.m_id = id;
+        file.m_data = mtl::MemManager::allocate(WorkRoot::getMemTMP(), size, 0x20, "no name", 0);
+        file.m_size = size;
+        memcpy(file.m_data, data, size);
     }
 }
 
-void DevPadNx::stopLocalVibration(int pad) {
-    m_impl->stopVibration(m_impl->getPadData(pad));
+void DevPadNx::stopLocalVibration(int id) {
+    m_impl->fn_7100B91940(id);
 }
 
 void DevPadNx::setUserSelectControllerID(unsigned int id) {

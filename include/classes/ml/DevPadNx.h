@@ -11,7 +11,7 @@
 #include "mm/mtl/UniquePtr.h"
 #include "nn/hid.h"
 
-namespace ml { class PadVibrationInfo; }
+#include "ml/PadVibrationInfo.h"
 
 namespace ml {
 // table 0x7100B76678
@@ -21,7 +21,7 @@ public:
     // the original's)
     class Impl {
     public:
-        // 0x71006AD2AC, inline (the original keeps only its base-object copy, the one DevPadNx's constructor calls)
+        // 0x7100B91D00 (DevPadNx's constructor calls it)
         Impl();
         // one vibration device of a pad (initializeVibration fills it; the names are not the original's): the SDK's
         // handle and info, a value reset to 0, the resting vibration value
@@ -31,7 +31,38 @@ public:
             int pad_c;                                // 0x0C (initializeVibration clears it)
             nn::hid::VibrationValue m_value;          // 0x10
         };
-        // one pad's state (0x180 bytes; FixedArray<PadData, 4> names it)
+        // a vibration player that runs its file at a rate (no symbol names it, so the name is not the original's; vtable
+        // lbl_7100E63740, which its inline constructor installs; slots: the SDK player's destructor,
+        // fn_7100BA2340 (deleting destructor), fn_7100BA2380 (OnNextSampleRequired); the fields' names are not the
+        // original's)
+        class RatePlayer : public nn::hid::VibrationPlayer {
+        public:
+            RatePlayer() : m_rate(1.0f), m_time(0.0f) {}
+            // fn_7100BA2380: steps the SDK player once per whole sample the rate has accumulated
+            virtual void OnNextSampleRequired(
+                nn::hid::VibrationValue* pValue,
+                nn::util::IntrusiveList<nn::hid::VibrationNodeConnection,
+                                        nn::util::IntrusiveListBaseNodeTraits<nn::hid::VibrationNodeConnection,
+                                                                              nn::hid::VibrationNodeConnection> >*
+                    pInputConnections) {
+                m_time += m_rate;
+                while (m_time >= 1.0f) {
+                    VibrationPlayer::OnNextSampleRequired(pValue, pInputConnections);
+                    m_time -= 1.0f;
+                }
+            }
+
+            float m_rate;  // 0xD0 (playVibration sets the info's rate, at least 0)
+            float m_time;  // 0xD4
+        };
+        // one vibration of a pad: a player per vibration id and the connection that scales it (the names are not the
+        // original's)
+        struct VibEntry {
+            bool m_loop;                                  // 0x00 (playVibration's loop for an info without interval)
+            RatePlayer m_player;                          // 0x08
+            nn::hid::VibrationNodeConnection m_connect;   // 0xE0
+        };
+        // one pad's state (0x119E0 bytes: FixedArray<PadData, 5> steps by it; fn_7100BA2260 is its constructor)
         struct PadData {
             unsigned int m_btn;        // 0x0 (getLocalBtn)
             float m_alx;               // 0x4 (getLocalALX)
@@ -45,34 +76,29 @@ public:
             // the original's)
             int m_vibDeviceCount;      // 0x1C
             VibDevice m_vibDevices[2];  // 0x20
-            // 0x60.. the vibration stopLocalVibration stops and resets (the names are not the original's): the
-            // player id (1..63, an index into m_players), a state (3 once stopped), four scales (1.0 once stopped),
-            // a value (0 once stopped), two flags (playing, devices set up: initializeVibration sets it once)
-            unsigned int m_vibId;      // 0x60
-            int m_vibState;            // 0x64
-            float m_vibScale0;         // 0x68
-            float m_vibScale1;         // 0x6C
-            float m_vibScale2;         // 0x70
-            float m_vibScale3;         // 0x74
-            int m_vibValue;            // 0x78
-            bool m_vibOn;              // 0x7C
-            bool m_vibInit;            // 0x7D
-            unsigned char pad_7e[2];
-            // the two vibration targets the connections link (DevPadNx's destructor destroys them; the names are
-            // not the original's)
-            nn::hid::VibrationTarget m_vibTarget0;  // 0x80
-            nn::hid::VibrationTarget m_vibTarget1;  // 0xC8
-            nn::hid::VibrationNodeConnection m_vibConnect0;  // 0x110
-            nn::hid::VibrationNodeConnection m_vibConnect1;  // 0x148
+            // the vibration playVibration last started (stopVibration resets it to PadVibrationInfo(0)), a value
+            // both set to 0, two flags (playing, devices set up: initializeVibration sets it once) (the names are not
+            // the original's)
+            PadVibrationInfo m_vibInfo;  // 0x60
+            int m_vibValue;              // 0x80
+            bool m_vibOn;                // 0x84
+            bool m_vibInit;              // 0x85
+            unsigned char pad_86[2];
+            // the vibration nodes (the constructor builds them in this order; the names are not the original's): the
+            // two targets initializeVibration gives the left and right device, a mixer, the two connections
+            // playVibration scales per side, one entry per vibration id
+            nn::hid::VibrationTarget m_vibTarget0;  // 0x88
+            nn::hid::VibrationTarget m_vibTarget1;  // 0xD8
+            nn::hid::VibrationMixer m_vibMixer;     // 0x128
+            nn::hid::VibrationNodeConnection m_vibConnect0;  // 0x170
+            nn::hid::VibrationNodeConnection m_vibConnect1;  // 0x1A8
+            mm::mtl::FixedArray<VibEntry, 256> m_vibEntries;  // 0x1E0
         };
-        // a loaded vibration file (FixedArray<VibPlayerData, 64> names the type; the fields' names are not the
-        // original's): loadLocalVibration copies the file into m_data and loads m_player from it
-        struct VibPlayerData {
+        // a loaded vibration file (loadLocalVibration copies the file into m_data; the names are not the original's)
+        struct VibFile {
             void* m_data;               // 0x00
             unsigned long m_size;       // 0x08
             unsigned int m_id;          // 0x10
-            unsigned char pad_14[4];
-            nn::hid::VibrationPlayer m_player;  // 0x18
         };
 
         // the state a getter reads for a pad: the user-selected pad's own entry for its id, pad 4 the selected
@@ -82,18 +108,31 @@ public:
                 return m_selectPad;
             }
             if (pad == 4) {
-                return getPad(m_userSelect, m_userSelect >= 0);
+                return getUserSelectPad();
             }
-            return getPad(pad, pad < 4);
+            return getPad(pad, pad < 5);
         }
         PadData& getPadData(int pad) {
             if (m_selectPadId == pad) {
                 return m_selectPad;
             }
             if (pad == 4) {
-                return getPad(m_userSelect, m_userSelect >= 0);
+                return getUserSelectPad();
             }
-            return getPad(pad, pad < 4);
+            return getPad(pad, pad < 5);
+        }
+        // the pad the user selected, the empty one without (the name is not the original's)
+        const PadData& getUserSelectPad() const {
+            if (m_userSelect >= 0) {
+                return m_pads[m_userSelect];
+            }
+            return m_emptyPad;
+        }
+        PadData& getUserSelectPad() {
+            if (m_userSelect >= 0) {
+                return m_pads[m_userSelect];
+            }
+            return m_emptyPad;
         }
         PadData& getPad(int index, bool valid) {
             return valid ? m_pads[index] : m_emptyPad;
@@ -132,40 +171,16 @@ public:
         void release();
         // named by the symbols: starts a vibration on a pad's state (playLocalVibration forwards to it)
         void playVibration(PadData&, const PadVibrationInfo&);
-        // stops a connected full-key or joy-dual pad's playing vibration and resets its state (stopLocalVibration's
-        // and stateFinalize's inline work; the name is not the original's)
-        void stopVibration(PadData& pad) {
-            if (pad.m_connect && pad.m_vibOn && (pad.m_style == 1 || pad.m_style == 3)) {
-                unsigned int id = pad.m_vibId;
-                if (id != 0) {
-                    bool valid = id - 1 < 63;
-                    nn::hid::VibrationPlayer& player = m_players[id].m_player;
-                    if (valid && player.IsLoaded()) {
-                        player.Stop();
-                        pad.m_vibConnect0.Disconnect();
-                        pad.m_vibConnect1.Disconnect();
-                        pad.m_vibId = 0;
-                        pad.m_vibState = 3;
-                        pad.m_vibScale0 = 1.0f;
-                        pad.m_vibScale2 = 1.0f;
-                        pad.m_vibScale1 = 1.0f;
-                        pad.m_vibScale3 = 1.0f;
-                        pad.m_vibValue = 0;
-                        pad.m_vibOn = false;
-                        pad.m_vibInit = false;
-                    }
-                }
-            }
-        }
+        // named by the symbols: stops a connected, vibrating pad's players and silences its connections
+        // (stateFinalize and updateNpad call it)
+        void stopVibration(PadData& pad);
+        // stops the vibration id's playing players on every pad (stopLocalVibration forwards to it; no symbol
+        // names it)
+        void fn_7100B91940(int id);
         // a connected pad whose style changed or that went away, once stopVibration ran: resets the vibration and
         // clears the input up to the connect flag (updateNpad's inline work; the name is not the original's)
         void resetPad(PadData& pad) {
-            pad.m_vibId = 0;
-            pad.m_vibState = 3;
-            pad.m_vibScale0 = 1.0f;
-            pad.m_vibScale2 = 1.0f;
-            pad.m_vibScale1 = 1.0f;
-            pad.m_vibScale3 = 1.0f;
+            pad.m_vibInfo = PadVibrationInfo(0);
             pad.m_vibValue = 0;
             pad.m_vibOn = false;
             pad.m_vibInit = false;
@@ -196,22 +211,23 @@ public:
 
         mm::mtl::Delegate<void(float)> m_state;   // 0x0 (updateDevice calls it; the name is not the original's)
         int m_stateId;                              // 0x20 (stateUpdate updates the npads in state 2)
-        unsigned int m_npadId[4];                   // 0x24 (setUserSelectControllerID matches against these)
-        unsigned char pad_34[4];
-        mm::mtl::FixedArray<VibPlayerData, 64> m_players;  // 0x38 (the name is not the original's)
-        mm::mtl::FixedArray<PadData, 4> m_pads;     // 0x3638
-        // a second set of pad states (DevPadNx's destructor destroys it with the same FixedArray<PadData, 4>
-        // destructor as m_pads; its use is not known)
-        mm::mtl::FixedArray<PadData, 4> pad_3c38;  // 0x3C38
-        PadData m_selectPad;                        // 0x4238
-        PadData m_emptyPad;                         // 0x43B8
-        unsigned char pad_4538[4];
-        int m_padCount;                             // 0x453C (stateFinalize stops the first m_padCount pads; the name is not the original's)
-        int m_userSelect;                           // 0x4540
-        int m_userSelectController;                 // 0x4544 (setUserSelectControllerID stores the matching index)
-        int m_selectPadId;                          // 0x4548
-        int m_connectPadCount;                      // 0x454C (getLocalConnectPadCount returns it; the name is not the original's)
-        unsigned char pad_4550[0x8];                // DeviceNx::createDevice allocates 0x4558 bytes
+        unsigned int m_npadId[5];                   // 0x24 (updateNpad reads pad i's id at 0x24 + 4i)
+        mm::mtl::FixedArray<VibFile, 256> m_players;  // 0x38 (the name is not the original's)
+        mm::mtl::FixedArray<PadData, 5> m_pads;     // 0x1838
+        // a second set of pad states (the constructor and release reset it like m_pads, the destructor destroys it
+        // with the same FixedArray<PadData, 5> destructor fn_7100BA3980; its use is not known)
+        mm::mtl::FixedArray<PadData, 5> pad_59998;  // 0x59998
+        PadData m_selectPad;                        // 0xB1AF8
+        PadData m_emptyPad;                         // 0xC34D8
+        int pad_d4eb8;                              // 0xD4EB8 (the constructor clears it)
+        int m_padCount;                             // 0xD4EBC (stateFinalize stops the first m_padCount pads; the name is not the original's)
+        int m_userSelect;                           // 0xD4EC0
+        int m_userSelectController;                 // 0xD4EC4 (setUserSelectControllerID stores the matching index)
+        int m_selectPadId;                          // 0xD4EC8
+        int m_connectPadCount;                      // 0xD4ECC (getLocalConnectPadCount returns it; the name is not the original's)
+        // the gain playVibration gives a handheld pad (style 5) (the constructor sets 1.0; the name is not the
+        // original's); DevPadNx's constructor allocates 0xD4ED8 bytes
+        float m_handheldGain;                       // 0xD4ED0
     };
 
     // the key function: its body is empty, the Impl (m_impl) and the bases are destroyed inline

@@ -63,6 +63,12 @@ template <int N, typename Tag>
 template <int BitIndex>
 const BitFlagSet<N, Tag> BitFlagSet<N, Tag>::Flag<BitIndex>::Mask = {{1u << BitIndex}};
 
+// the SDK's intrusive list (only named: nn::hid::VibrationPlayer::OnNextSampleRequired's import takes one)
+template <class T, class Tag>
+class IntrusiveListBaseNodeTraits;
+template <class T, class NodeTraits>
+class IntrusiveList;
+
 }}  // namespace nn::util
 
 #endif

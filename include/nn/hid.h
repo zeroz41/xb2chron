@@ -116,43 +116,83 @@ void GetVibrationDeviceInfo(VibrationDeviceInfo* pOutValue, const VibrationDevic
 
 // the SDK's touch screen setup (ml::DevTouchNx::createDevice calls it)
 void InitializeTouchScreen();
-// the SDK's vibration file player (ml::DevPadNx::loadLocalVibration loads one per id; the size is the room
-// DevPadNx::Impl's player entries leave it, its fields are not known)
-class VibrationPlayer {
-public:
-    void Load(const void* data, unsigned long size);
-    void SetLoop(bool loop);
-    bool IsLoaded() const;
-    void Stop();
-    // out of line in the SDK (FixedArray<DevPadNx::Impl::VibPlayerData, 64>'s destructor calls it per entry)
-    ~VibrationPlayer();
-    unsigned char pad_0[0xC0];
-};
-// the SDK's link between two vibration nodes (ml::DevPadNx::stopLocalVibration disconnects a pad's two; the size is
-// the room DevPadNx::Impl::PadData leaves it, its fields are not known)
-class VibrationNodeConnection {
-public:
-    void Disconnect();
-    // out of line in the SDK (DevPadNx::Impl::PadData's destructor calls it for both connections)
-    ~VibrationNodeConnection();
-    unsigned char pad_0[0x38];
-};
-// the SDK's vibration output node (DevPadNx::Impl::PadData holds two at 0x80 and 0xC8, its destructor calls this
-// destructor for both; the size is the room between them, its fields are not known)
-class VibrationTarget {
-public:
-    void SetVibrationDeviceHandle(const VibrationDeviceHandle& handle);
-    ~VibrationTarget();
-    unsigned char pad_0[0x48];
-};
 // the SDK's controller setup (ml::DevPadNx::Impl::stateInitialize calls it)
 void InitializeNpad();
+class VibrationNodeConnection;
 // the SDK's vibration node graph: Update runs it one sample on (ml::pad_detail::VibrationNodeThreadFunction calls it
-// once per DefaultVibrationSampleInterval, the period its timer event runs at)
+// once per DefaultVibrationSampleInterval, the period its timer event runs at); a node is polymorphic (the player
+// DevPadNx::Impl::PadData derives from it overrides OnNextSampleRequired, its vtable has the destructors and it)
 class VibrationNode {
 public:
     static void Update();
     static const TimeSpan DefaultVibrationSampleInterval;
+
+    virtual ~VibrationNode();
+    virtual void OnNextSampleRequired(
+        VibrationValue* pValue,
+        nn::util::IntrusiveList<VibrationNodeConnection,
+                                nn::util::IntrusiveListBaseNodeTraits<VibrationNodeConnection, VibrationNodeConnection> >*
+            pInputConnections);
+};
+// the SDK's gain and pitch a connection scales a vibration by (DevPadNx::Impl::playVibration sets the info's scales
+// as one; {0, 1, 0, 1} silences, {1, 1, 1, 1} passes it on)
+struct VibrationModulation {
+    float gainLow;
+    float pitchLow;
+    float gainHigh;
+    float pitchHigh;
+};
+// the SDK's vibration file player (DevPadNx::Impl::PadData's entries derive from it; the size is the room the
+// derived player's first field at 0xD0 leaves it, its fields are not known)
+class VibrationPlayer : public VibrationNode {
+public:
+    // out of line in the SDK (the derived player's inline constructor calls the base-object one)
+    VibrationPlayer();
+    void Load(const void* data, unsigned long size);
+    void SetLoop(bool loop);
+    void SetLoopInterval(int interval);
+    void SetCurrentPosition(int position);
+    void Play();
+    bool IsLoaded() const;
+    bool IsPlayable() const;
+    bool IsPlaying() const;
+    void Stop();
+    // out of line in the SDK (DevPadNx::Impl's destructor calls it per entry)
+    virtual ~VibrationPlayer();
+    virtual void OnNextSampleRequired(
+        VibrationValue* pValue,
+        nn::util::IntrusiveList<VibrationNodeConnection,
+                                nn::util::IntrusiveListBaseNodeTraits<VibrationNodeConnection, VibrationNodeConnection> >*
+            pInputConnections);
+    unsigned char pad_8[0xC8];
+};
+// the SDK's link between two vibration nodes (DevPadNx::Impl::PadData's constructor and destructor build and destroy
+// its; the size is the room PadData leaves it, its fields are not known)
+class VibrationNodeConnection {
+public:
+    VibrationNodeConnection();
+    void Disconnect();
+    void SetModulation(const VibrationModulation& modulation);
+    // out of line in the SDK (DevPadNx::Impl::PadData's destructor calls it for its connections)
+    ~VibrationNodeConnection();
+    unsigned char pad_0[0x38];
+};
+// the SDK's vibration output node (DevPadNx::Impl::PadData holds two at 0x88 and 0xD8, its constructor and
+// destructor build and destroy both; the size is the room between them, its fields are not known)
+class VibrationTarget {
+public:
+    VibrationTarget();
+    void SetVibrationDeviceHandle(const VibrationDeviceHandle& handle);
+    ~VibrationTarget();
+    unsigned char pad_0[0x50];
+};
+// the SDK's vibration mixer node (DevPadNx::Impl::PadData holds one at 0x128 between its targets and connections;
+// the size is the room it has there, its fields are not known)
+class VibrationMixer {
+public:
+    VibrationMixer();
+    ~VibrationMixer();
+    unsigned char pad_0[0x48];
 };
 // the SDK's mouse and keyboard setup (ml::DeviceNx::initializeSDK calls them)
 void InitializeMouse();
