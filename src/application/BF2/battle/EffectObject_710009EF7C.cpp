@@ -86,17 +86,12 @@ float GROUP_BLADE_DATA::GetCoolTimeRatio() const {
         return 1.0f;
     }
     float ratio = m_coolTime / m_coolTimeMax;
-    if (ratio < 0.0f) {
-        return 0.0f;
-    }
-    if (ratio > 1.0f) {
-        ratio = 1.0f;
-    }
-    return ratio;
+    return mm::clamp(ratio, 0.0f, 1.0f);
 }
 
 bool GROUP_BLADE_DATA::IsCoolTimeEnd() const {
-    return m_coolTime >= m_coolTimeMax;
+    float max = m_coolTimeMax;
+    return m_coolTime >= max;
 }
 
 void GROUP_DATA::SetBuddyBladeIndex(int index) {
@@ -114,7 +109,7 @@ const GROUP_BLADE_DATA* GROUP_DATA::GetBladeDataConst(int index) const {
 }
 
 const GROUP_BLADE_DATA* GROUP_DATA::GetBladeDataByBdatIDConst(unsigned int blade) const {
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
         const GROUP_BLADE_DATA& data = m_blades[i];
         if (data.m_isValid && data.m_blade == blade) {
             return &data;
@@ -135,7 +130,7 @@ void GROUP_DATA::SetNeedPermit(bool need) {
 }
 
 void GROUP_DATA::ProgressCoolTime(float time) {
-    for (unsigned int i = 0; i < 5; i++) {
+    for (unsigned int i = 0; i < 6; i++) {
         if (i != m_buddyBladeIndex && m_blades[i].m_isValid) {
             m_blades[i].ProgressCoolTime(time);
         }
@@ -177,7 +172,7 @@ void GROUP_DATA::SetTemporaryDamage(float value) {
 }
 
 void GROUP_DATA::FinishCoolTime() {
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
         if (m_blades[i].m_isValid) {
             m_blades[i].m_coolTime = m_blades[i].m_coolTimeMax;
         }
