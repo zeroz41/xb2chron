@@ -461,16 +461,26 @@ inline void TitleStateWarning::onStep(void* owner, const void* arg) {
     update(static_cast<TitleMain*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
 }
 
-// TitleStateSelectExTips and TitleStateSelectInformation: onEnter and onStep (0x710014E030/E050, 0x710014E0B0/E0D0)
-// forward the owner to fn_7100151FA0/fn_7100151FC0 and fn_7100152090/update like the states above; not written yet
 inline const char* TitleStateSelectExTips::getName() const {
     return "TitleStateSelectExTips";
 }
+inline void TitleStateSelectExTips::onEnter(void* owner, ai::State* prev) {
+    fn_7100151FA0(static_cast<TitleMain*>(owner), prev);
+}
 inline void TitleStateSelectExTips::onLeave(void* owner, ai::State* next) {}
+inline void TitleStateSelectExTips::onStep(void* owner, const void* arg) {
+    fn_7100151FC0(static_cast<TitleMain*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
+}
 
 inline const char* TitleStateSelectInformation::getName() const {
     return "TitleStateSelectInformation";
 }
+inline void TitleStateSelectInformation::onEnter(void* owner, ai::State* prev) {
+    fn_7100152090(static_cast<TitleMain*>(owner), prev);
+}
 inline void TitleStateSelectInformation::onLeave(void* owner, ai::State* next) {}
+inline void TitleStateSelectInformation::onStep(void* owner, const void* arg) {
+    update(static_cast<TitleMain*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
+}
 
 }  // namespace tl

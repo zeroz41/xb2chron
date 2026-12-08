@@ -1,6 +1,7 @@
 #include "classes/gf/GfMenuManyObjects.h"
 #include "classes/gf/GfMenuObjPartyStatus2.h"
 #include "classes/gf/GfMenuObjExpGet.h"
+#include "classes/gf/gf_menu_obj_exp_get.h"
 #include "classes/gf/GfMenuObjExpGet/ExpGetInfo.h"
 #include "classes/gf/GfMenuObjExpGet/ListListener.h"
 #include "classes/gf/GfMenuObjExpGet.h"
@@ -451,6 +452,15 @@ void GfMenuObjExpGet::closeAll() {
     GfMenuManyObjects::closeAll<ExpGetInfo>(4, &close);
     GfMenuManyObjects::closeAll<ExpGetInfo>(5, &close2);
     s_queue.clear();
+}
+
+bool fn_7100482A60(GfMenuCallContext* context) {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x9A));
+    if (acc.m_object == nullptr) {
+        return false;
+    }
+    GfMenuObject::startCallContext(context, 0x9A, acc.m_handle);
+    return true;
 }
 
 }  // namespace gf

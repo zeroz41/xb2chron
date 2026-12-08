@@ -28,6 +28,7 @@
 #include "classes/tl/TitleMenu.h"
 #include "classes/gf/GfMenuObjTitle.h"
 #include "classes/gf/GfMenuObjOption.h"
+#include "classes/gf/gf_menu_obj_exp_get.h"
 #include "classes/gf/GfMenuObjEvTheater.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuManager.h"
@@ -194,8 +195,20 @@ void TitleMenu::fadeoutEventTheater() {
     gf::GfMenuObjEvTheater::fadeout(m_context);
 }
 
+void TitleMenu::fn_710014E600() {
+    gf::g_menuExTipsMode = true;
+    gf::GfMenuManager::openFullScreen(8, false, true);
+}
+
 bool TitleMenu::fn_710014E620() const {
     return !gf::GfMenuManager::isSwitchingFullScreen();
+}
+
+void TitleMenu::fn_710014E640() {
+    if (m_context == nullptr) {
+        m_context = gf::GfMenuCallContext::create();
+    }
+    gf::fn_7100482A60(m_context);
 }
 
 bool TitleMenu::fn_710014E690() const {
@@ -209,8 +222,20 @@ void TitleMenu::fn_710014E6A0() {
     destroyMenuCallContext();
 }
 
+void TitleMenu::fn_710014E720() {
+    gf::g_menuExTipsMode = false;
+    gf::GfMenuManager::openFullScreen(8, false, true);
+}
+
 bool TitleMenu::fn_710014E740() const {
     return !gf::GfMenuManager::isSwitchingFullScreen();
+}
+
+void TitleMenu::fn_710014E760() {
+    if (m_context == nullptr) {
+        m_context = gf::GfMenuCallContext::create();
+    }
+    gf::fn_7100482A60(m_context);
 }
 
 bool TitleMenu::fn_710014E7B0() const {
