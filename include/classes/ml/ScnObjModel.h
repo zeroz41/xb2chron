@@ -55,25 +55,84 @@ public:
     bool isDisp() const;
     bool isClip() const;
     FLAGS* fn_7100BBD8E0(bool cpu);  // the calculation copy's flags (true) or the render copy's (false)
+    // the same for a const model (0x7100BBD9C0, after getTrans(bool) const: same bytes as fn_7100BBD8E0;
+    // ScnObjModelDrSys::apply reads the render copy's flags through it)
+    const FLAGS* fn_7100BBD9C0(bool cpu) const;
     // inline: subclass destructors inline its body (ScnObjModelDrSysStandard's, ScnObjModelDrSys's deleting one)
     virtual ~ScnObjModel() {}  // slot 0
     virtual void renderDebug(ml::DebDraw*);  // slot 3
     virtual void tail();  // slot 5
-    virtual const char* getName() const;  // slot 6
+    // inline on Switch 2: the first unit with a subclass's table keeps them (ScnObjModelDrSysStandard's, 0x71007B07E0..),
+    // not the unit of ScnObjModel's own table. The setters reach the calculation thread's transform through getTrans
+    // and mark it changed (bit 4)
+    virtual const char* getName() const { return m_name.m_str; }  // slot 6
     virtual void setDelete();  // slot 7
-    virtual void setPos(mm::Vec3 const&);  // slot 8
-    virtual void setPosWarp(mm::Vec3 const&);  // slot 9
-    virtual void addPos(mm::Vec3 const&);  // slot 10
-    virtual void setRot(mm::Vec3 const&);  // slot 11
-    virtual void addRot(mm::Vec3 const&);  // slot 12
-    virtual void addRot(mm::Quat const&);  // slot 13
-    virtual void setScl(mm::Vec3 const&);  // slot 14
-    virtual void addScl(mm::Vec3 const&);  // slot 15
+    virtual void setPos(mm::Vec3 const& pos) {  // slot 8
+        AttrTransform* trans = getTrans(true);
+        trans->m_pos = pos;
+        trans->m_flags |= 0x10;
+    }
+    virtual void setPosWarp(mm::Vec3 const& pos) {  // slot 9
+        AttrTransform* trans = getTrans(true);
+        trans->m_pos = pos;
+        trans->m_flags |= 0x10;
+        fn_7100BBD8E0(true)->m_warp = true;
+    }
+    virtual void addPos(mm::Vec3 const& pos) {  // slot 10
+        AttrTransform* trans = getTrans(true);
+        trans->m_pos += pos;
+        trans->m_flags |= 0x10;
+    }
+    virtual void setRot(mm::Vec3 const& rot) {  // slot 11
+        AttrTransform* trans = getTrans(true);
+        trans->m_rot = rot;
+        trans->m_flags |= 0x10;
+    }
+    virtual void addRot(mm::Vec3 const& rot) {  // slot 12
+        AttrTransform* trans = getTrans(true);
+        trans->m_rot += rot;
+        trans->m_flags |= 0x10;
+    }
+    virtual void addRot(mm::Quat const& rot) {  // slot 13
+        AttrTransform* trans = getTrans(true);
+        trans->m_quat = rot;
+        trans->m_flags |= 0x12;
+    }
+    virtual void setScl(mm::Vec3 const& scl) {  // slot 14
+        AttrTransform* trans = getTrans(true);
+        trans->m_scl = scl;
+        trans->m_flags |= 0x10;
+    }
+    // no component below 0.001: one that is lifts all three by its shortfall
+    virtual void addScl(mm::Vec3 const& scl) {  // slot 15
+        AttrTransform* trans = getTrans(true);
+        mm::Vec3& s = trans->m_scl;
+        s += scl;
+        const float min = 0.001f;
+        if (s.x < min) {
+            s += mm::Vec3(vdupq_n_f32(min - s.x));
+        }
+        if (s.y < min) {
+            s += mm::Vec3(vdupq_n_f32(min - s.y));
+        }
+        if (s.z < min) {
+            s += mm::Vec3(vdupq_n_f32(min - s.z));
+        }
+        trans->m_flags |= 0x10;
+    }
     // Switch 2's (table 0x7100E63E00 slot 16): copies the quaternion to the transform's 0x110 as addRot(mm::Quat
     // const&) does, but sets flag bits 0x14 where that sets 0x12
-    virtual void fn_71007B0B10(mm::Quat const&);  // slot 16
+    virtual void fn_71007B0B10(mm::Quat const& rot) {  // slot 16
+        AttrTransform* trans = getTrans(true);
+        trans->m_quat = rot;
+        trans->m_flags |= 0x14;
+    }
     // the slots below are one higher on Switch 2 (GfObjAcc::applyAlpha calls setAlpha at 0x90)
-    virtual void setMat(mm::Mat44 const&);  // slot 16
+    virtual void setMat(mm::Mat44 const& mat) {  // slot 17
+        AttrTransform* trans = getTrans(true);
+        trans->m_mat = mat;
+        trans->m_flags |= 0x11;
+    }
     virtual void setAlpha(float) = 0;  // slot 17
     virtual float getAlpha() const = 0;  // slot 18
     virtual void setWriteStencil(bool) = 0;  // slot 19

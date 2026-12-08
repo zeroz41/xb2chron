@@ -16,7 +16,8 @@ public:
     virtual void apply() {}  // slot 4
     virtual void tail() {}  // slot 5
     virtual const char* getName() const = 0;  // slot 6
-    virtual void setDelete();  // slot 7
+    // inline on Switch 2 (0x71007B19A0 sits with ScnObjLight's inline functions, in the first unit with its table)
+    virtual void setDelete() { m_delete = true; }  // slot 7
 
     Scn* m_scn;  // 0x8 (the name is not the original's)
     unsigned short m_type;  // 0x10 (the name is not the original's)

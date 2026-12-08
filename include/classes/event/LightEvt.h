@@ -2,7 +2,7 @@
 #define CLASSES_EVENT_LIGHTEVT_H
 
 #include "mm/mtl/FixStr.h"
-#include "classes/ml/ScnObjLight.h"
+#include "classes/ml/ScnObjLightDrSys.h"
 namespace mm { class Vec3; }
 
 namespace event {
@@ -23,12 +23,13 @@ public:
     // 1.0.0's setPos (0x71000E2CE8; 3.0.1 inlines it): the light's offset position
     void setPos(const mm::Vec3& pos) {
         if (m_lgt) {
-            m_lgt->setOffsetPos(pos);
+            // Switch 2's setOffsetPos is the draw-system light's own (ScnObjLightDrSys slot 25)
+            static_cast<ml::ScnObjLightDrSys*>(m_lgt)->setOffsetPos(pos);
         }
     }
     // play (0x71000F75E4) releases the previous light to the scene, keeps the name, then the light the scene creates
     // and the int it was created with (the names are not the original's)
-    // a light: setPos calls its setOffsetPos (ScnObjLight's slot 16)
+    // a light: setPos calls its setOffsetPos
     ml::ScnObjLight* m_lgt;  // 0x8
     mm::mtl::FixStr<128> m_name;  // 0x10
     unsigned int m_lgtParam;  // 0x94

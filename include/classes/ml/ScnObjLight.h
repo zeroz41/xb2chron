@@ -23,9 +23,10 @@ public:
     bool isDisp() const;
     bool isOfsMatrix() const;
     explicit ScnObjLight(Scn* scn);
-    // inline: ScnObjLightDrSys's destructors inline it (Scn.cpp's copy is the one its table emits)
+    // Switch 2's virtuals are all inline: its table, destructors and inline functions sit with ScnObjLightDrSys's
+    // (0x71007B1990..0x71007B1C00, the table at 0x7100E502D0), not in the unit of its constructor
     virtual ~ScnObjLight() {}  // slot 0
-    virtual const char* getName() const;  // slot 6
+    virtual const char* getName() const { return m_name.m_str; }  // slot 6
     virtual bool isEnv() const { return false; }  // slot 8
     virtual float getFrame() const = 0;  // slot 9
     virtual void setFrame(float) = 0;  // slot 10
@@ -34,13 +35,34 @@ public:
     virtual float getFrameSpd() const = 0;  // slot 13
     virtual void setGroup(int) = 0;  // slot 14
     virtual int getGroup() const = 0;  // slot 15
-    virtual void setOffsetPos(mm::Vec3 const&) = 0;  // slot 16
-    virtual const mm::Vec3& getOffsetPos() const = 0;  // slot 17
-    virtual void setPos(mm::Vec3 const&);  // slot 18
-    virtual void setRot(mm::Vec3 const&);  // slot 19
-    virtual void setScl(mm::Vec3 const&);  // slot 20
-    virtual void setMat(mm::Mat44 const&);  // slot 21
-    virtual void setDeugDisp2D(bool) {}  // slot 22
+    // Switch 2's setters reach the calculation thread's transform through getTrans and mark it changed (bit 4);
+    // setOffsetPos and getOffsetPos moved to ScnObjLightDrSys (its slots 25 and 26)
+    virtual void setPos(mm::Vec3 const& pos) {  // slot 16
+        AttrTransform* trans = getTrans(true);
+        trans->m_pos = pos;
+        trans->m_flags |= 0x10;
+    }
+    virtual void setRot(mm::Vec3 const& rot) {  // slot 17
+        AttrTransform* trans = getTrans(true);
+        trans->m_rot = rot;
+        trans->m_flags |= 0x10;
+    }
+    virtual void setScl(mm::Vec3 const& scl) {  // slot 18
+        AttrTransform* trans = getTrans(true);
+        trans->m_scl = scl;
+        trans->m_flags |= 0x10;
+    }
+    virtual void setMat(mm::Mat44 const& mat) {  // slot 19
+        AttrTransform* trans = getTrans(true);
+        trans->m_mat = mat;
+        trans->m_flags |= 0x11;
+    }
+    // Switch 2's slots 20-22 (0x71007B1B10 and 0x71007B1B30 do nothing, 0x71007B1B20 returns 0; no override is
+    // known, so the parameters and the result type are not known). setDeugDisp2D is ScnObjLightDrSys's own on
+    // Switch 2 (its slot 27)
+    virtual void fn_71007B1B10() {}  // slot 20
+    virtual bool fn_71007B1B20() { return false; }  // slot 21
+    virtual void fn_71007B1B30() {}  // slot 22
     virtual void setFromCaptureTool() = 0;  // slot 23
     virtual void setLocalIBLName(char const*) = 0;  // slot 24
 

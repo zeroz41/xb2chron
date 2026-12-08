@@ -123,20 +123,17 @@ void ScnObjModel::setDelete() {
     m_delete = true;
 }
 
-void ScnObj::setDelete() {
-    m_delete = true;
-}
-
 void ScnObjModel::setFrameSpd(float spd) {
     m_frameSpd = spd;
 }
 
+// Switch 2's read the render thread's copy (0x7100BBDA20, 0x7100BBDA30)
 bool ScnObjModel::isDisp() const {
-    return m_info.m_cpu->m_flags.m_disp;
+    return m_info.m_render->m_flags.m_disp;
 }
 
 bool ScnObjModel::isClip() const {
-    return m_info.m_cpu->m_flags.m_clip;
+    return m_info.m_render->m_flags.m_clip;
 }
 
 ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD8E0(bool cpu) {
@@ -527,10 +524,6 @@ ScnObjEnvColi::ScnObjEnvColi(Scn* scn) : ScnObj(scn, 6), m_name("envColi") {}
 
 ScnRender::ScnRender(Scn* scn) : m_scn(scn) {}
 
-const char* ScnObjModel::getName() const {
-    return m_name.m_str;
-}
-
 const char* ScnObjCam::getName() const {
     return m_name.m_str;
 }
@@ -560,10 +553,6 @@ bool ScnRender::applyLoopCnt() {
     return true;
 }
 
-const char* ScnObjLight::getName() const {
-    return m_name.m_str;
-}
-
 ScnDebugManipu* ScnDebug::getManipulator() {
     return m_manipu;
 }
@@ -590,49 +579,16 @@ void ScnDebugManipu::createRot(const mm::Mat44* mtx, const mm::Vec3* pos) {
     setDisp(m_disp);
 }
 
-void ScnObjModel::setPos(const mm::Vec3& pos) {
-    m_info.m_cpu->m_trans.m_pos = pos;
-}
-
-void ScnObjModel::setPosWarp(const mm::Vec3& pos) {
-    m_info.m_cpu->m_trans.m_pos = pos;
-    m_info.m_cpu->m_flags.m_warp = true;
-}
-
-void ScnObjModel::addPos(const mm::Vec3& pos) {
-    m_info.m_cpu->m_trans.m_pos += pos;
-}
-
-void ScnObjModel::setRot(const mm::Vec3& rot) {
-    m_info.m_cpu->m_trans.m_rot = rot;
-}
-
-void ScnObjModel::addRot(const mm::Vec3& rot) {
-    m_info.m_cpu->m_trans.m_rot += rot;
-}
-
-void ScnObjModel::addRot(const mm::Quat& rot) {
-    AttrTransform* trans = &m_info.m_cpu->m_trans;
-    trans->m_quat = rot;
-    trans->m_flags |= 2;
-}
-
-void ScnObjModel::setScl(const mm::Vec3& scl) {
-    m_info.m_cpu->m_trans.m_scl = scl;
-}
-
-void ScnObjModel::setMat(const mm::Mat44& mat) {
-    AttrTransform* trans = &m_info.m_cpu->m_trans;
-    trans->m_mat = mat;
-    trans->m_flags |= 1;
-}
-
 AttrTransform* ScnObjModel::getTrans(bool cpu) {
     return &(cpu ? m_info.m_cpu : m_info.m_render)->m_trans;
 }
 
 const AttrTransform* ScnObjModel::getTrans(bool cpu) const {
     return &(cpu ? m_info.m_cpu : m_info.m_render)->m_trans;
+}
+
+const ScnObjModel::FLAGS* ScnObjModel::fn_7100BBD9C0(bool cpu) const {
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_flags;
 }
 
 mm::Vec3& ScnObjModel::getOffsetInfo(bool cpu) {
@@ -655,24 +611,6 @@ void ScnObjModel::setClip(bool on) {
     } else {
         flags.m_clip = false;
     }
-}
-
-void ScnObjLight::setPos(const mm::Vec3& pos) {
-    m_info.m_cpu->m_trans.m_pos = pos;
-}
-
-void ScnObjLight::setRot(const mm::Vec3& rot) {
-    m_info.m_cpu->m_trans.m_rot = rot;
-}
-
-void ScnObjLight::setScl(const mm::Vec3& scl) {
-    m_info.m_cpu->m_trans.m_scl = scl;
-}
-
-void ScnObjLight::setMat(const mm::Mat44& mat) {
-    AttrTransform* trans = &m_info.m_cpu->m_trans;
-    trans->m_mat = mat;
-    trans->m_flags |= 1;
 }
 
 ScnObjLight::ScnObjLight(Scn* scn) : ScnObj(scn, 4) {
