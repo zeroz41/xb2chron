@@ -392,7 +392,8 @@ namespace gmk {
 
 // ---- GmkEnemyWaveExtension's pop settings reader
 void GmkEnemyWaveExtension::getWavePopInfo(const GmkEnemy* enemy, WavePopInfo& info) const {
-    if (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) {
+    if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+        !gf::GfGameManager::fn_7100305E50()) {
         unsigned char* fp = enemy->m_list->getBindedBdatFp();
         int row = enemy->m_createInfo.m_bdatId;
         info.m_partyFlag = Bdat::getValCheck(fp, "party_flag", row, 1);
@@ -484,7 +485,8 @@ GmkEnemyWaveList::~GmkEnemyWaveList() { dispose(); }
 static inline const char* getSheetnameByKindName(const GmkManager* manager, int id, const char* kindName);
 
 void GmkEnemyListWaveExtension::create(IGmkList::CreateInfo& info) {
-    if (!(gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra())) {
+    if (!(gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) ||
+        gf::GfGameManager::fn_7100305E50()) {
         return;
     }
     IGmkList::CreateInfo waveInfo = info;
@@ -612,7 +614,7 @@ gmk::AGmkBase* GmkSalvageLocatorList::getInst(unsigned int index) const {
 }
 
 bool GmkManager::isGmkSetsReady() const {
-    if (!isValid() || m_gmkSets.size() == 0) {
+    if (!isValid() || m_gmkSets.empty()) {
         return false;
     }
     for (GmkSet* const* it = m_gmkSets.begin(); it != m_gmkSets.end(); ++it) {
@@ -649,7 +651,7 @@ bool GmkManager::updateImmediate() {
         update(0.0f);
         return false;
     }
-    if (m_gmkSets.size() == 0) {
+    if (m_gmkSets.empty()) {
         return true;
     }
     for (GmkSet* const* it = m_gmkSets.begin(); it != m_gmkSets.end(); ++it) {
@@ -754,7 +756,7 @@ void GmkManager::seqWaitValidateResDefBdatFp(float) {
 }
 
 void GmkManager::createGmkSet(mtl::ALLOC_HANDLE handle, int bdatId, const mm::Vec3& pos, float rot) {
-    if (m_gmkSets.size() != 0) {
+    if (!m_gmkSets.empty()) {
         for (GmkSet** it = m_gmkSets.begin(); it != m_gmkSets.end(); ++it) {
             if ((*it)->m_createInfo.m_bdatId == bdatId) {
                 return;
@@ -796,7 +798,7 @@ void GmkBdat::dispose() {
 }
 
 void GmkManager::disposeGmkSet(int bdatId) {
-    if (m_gmkSets.size() == 0) {
+    if (m_gmkSets.empty()) {
         return;
     }
     for (GmkSet** it = m_gmkSets.begin(); it != m_gmkSets.end(); ++it) {

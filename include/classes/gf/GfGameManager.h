@@ -143,6 +143,11 @@ public:
     static bool isEnableOpenMainMenu();
     static gf::GF_OBJ_HANDLE* getPartyLeader();
     static gf::GF_OBJ_HANDLE* getControlMover();  // the object the player controls
+    // Switch 2 only (0x7100305E50, right after getControlMover in this unit; no Switch 1 counterpart): whether the
+    // Switch 2 object at lbl_7101070C48 exists and one of its three state tests (fn_710054D3A0, fn_710054D2E0,
+    // fn_710054D310) holds. The gimmick wave reads (GmkEnemyWaveExtension::getWavePopInfo,
+    // GmkEnemyListWaveExtension::create) skip their work when it holds.
+    static bool fn_7100305E50();
     static gf::GF_OBJ_HANDLE* getPartyLeaderDriver();
     // whether an event is playing; with sequential, a sequential play's inner event state counts too
     static bool isEvent(bool sequential);
