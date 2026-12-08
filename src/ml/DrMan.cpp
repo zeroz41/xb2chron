@@ -47,6 +47,7 @@
 #include <stdlib.h>
 #include "stdio.h"
 #include "grlib/CGLibTexture.h"
+#include "classes/grlib/context/CGLibSystemContext.h"
 #include "ml/DrIrrVolMan.h"
 #include "classes/ml/DrCalcTexStreamMan.h"
 #include "classes/cloud/CloudMan.h"
@@ -118,6 +119,7 @@ DrIniSys::DrIniSys(DrMan* drMan)
       m_dlcIniValue(0.5f) {
     memset(m_texRes, 0, sizeof(m_texRes));
     m_iblEnvPath.format("%sshader/%s.witex", "/monolib/", DUMMY_CUBEMAP_FILE);
+    m_ndsrRes = nullptr;
 }
 
 DrIniSys::~DrIniSys() { dataWorkClear(); }
@@ -152,6 +154,17 @@ void DrIniSys::dataWorkClear() {
         delete m_wetnessCsv;
         m_wetnessCsv = nullptr;
     }
+    if (m_ndsrRes != nullptr) {
+        m_ndsrRes->Release();
+        m_ndsrRes = nullptr;
+    }
+}
+
+bool DrIniSys::fn_71007CBB40(const char* name) {
+    if (strcmp("Sun", name) == 0) {
+        return false;
+    }
+    return strcmp("Camera", name) == 0;
 }
 
 FileResTh* DrIniSys::readTextureMapFile(const char* name) {
@@ -296,6 +309,20 @@ void DrIniSys::loadFilterLutTexture() {
     }
     m_filterLut = res;
     m_pDrMan->m_filterData->setFilterData(res->m_data);
+}
+
+void DrIniSys::fn_71007CC4E0() {
+    snprintf(s_pathBuf, sizeof(s_pathBuf), "/monolib/shader/ndsr.pck");
+    FileResTh* res = nullptr;
+    if (Scn* scn = mm::mtl::PtrSingleton<Scn>::sys()) {
+        res = scn->allocEntryRes(s_pathBuf);
+    }
+    if (res == nullptr) {
+        res = new (WorkUtil::getWorkMem(), nullptr, 0) FileResTh();
+        res->loadBlock(m_pDrMan->m_fileHandle, s_pathBuf, 0x1000, 0);
+    }
+    m_ndsrRes = res;
+    grlib::context::CGLibSystemContext::sys()->fn_71008EA810(res->m_data, res->m_size);
 }
 
 void DrIniSys::setupDlcIni(int mode) {
@@ -564,6 +591,7 @@ void DrMan::applyView(int view) {
     m_postParmIdx = view;
     m_drawWorkInfo[view].m_subPass = view;
     m_drawWorkInfo[view].m_viewFlag = m_viewFlag;
+    m_drawWorkInfo[view].m_viewFlag2 = m_viewFlag2;
     m_filterData->m_curFilter = view;
     m_calcMan = m_viewCalcMan[view];
     m_lightMan = m_viewLightMan[view];
@@ -596,6 +624,10 @@ void DrMan::applyView(int view) {
     for (int i = 0; i < m_callBackNum; i++) {
         m_callBack[i]->apply(&m_drawWorkInfo[m_postParmIdx]);
     }
+    m_mdlMan->fn_71007D0F60();
+    for (int i = 0; i < m_callBackNum; i++) {
+        m_callBack[i]->fn_7100174870(&m_drawWorkInfo[m_postParmIdx]);
+    }
     m_mdlMan->apply();
     m_lightMan->stockEnd();
     m_shdMan->updateCate(view);
@@ -603,7 +635,7 @@ void DrMan::applyView(int view) {
     m_calcMan->end();
 }
 
-void DrMdlMan::apply() {
+void DrMdlMan::fn_71007D0F60() {
     m_pPassReq[0] = false;
     m_pPassReq[1] = false;
     m_pPassReq[2] = false;
@@ -618,7 +650,24 @@ void DrMdlMan::apply() {
     m_pPassReq[11] = false;
     m_pPassReq[12] = false;
     m_curZSortMan->beginViewWorld();
+    // the DrMdoGrpObj models (type 5) wait for apply, after the callbacks' slot 5
     for (DrMdlBase* obj = m_pMdlList->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+        if (obj->m_mdlType == 5) {
+            continue;
+        }
+        if ((obj->m_dispFlags & 1) && (m_shadowViewMask & (1 << obj->m_groups))) {
+            obj->update();
+        } else {
+            obj->dispOffUpdate();
+        }
+    }
+}
+
+void DrMdlMan::apply() {
+    for (DrMdlBase* obj = m_pMdlList->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+        if (obj->m_mdlType != 5) {
+            continue;
+        }
         if ((obj->m_dispFlags & 1) && (m_shadowViewMask & (1 << obj->m_groups))) {
             obj->update();
         } else {
@@ -848,13 +897,8 @@ DrMdlObj* DrMdlMan::createMdl(const void* resource, const char* name, int view) 
     return obj;
 }
 
-void DrMdlObj::setDblBuffAlpha(bool enable) {
-    if (enable) {
-        m_ctlFlags2 &= ~0x40000;
-    } else {
-        m_ctlFlags2 |= 0x40000;
-    }
-}
+// Switch 2 ignores the argument: it only clears the single-alpha bit
+void DrMdlObj::setDblBuffAlpha(bool) { m_ctlFlags2 &= ~CTL2_SINGLE_ALPHA; }
 
 DrMdoGrpObj* DrMdlMan::createInstantGrp(int view, unsigned int listNum) {
     CS lock(*DrMan::getCriticalSection());
@@ -1030,10 +1074,12 @@ void DrMdlObj::getInitialVertexAABBMin(mm::Vec3& out, bool scaled) const {
 bool DrMdlObj::isGpuRender() const { return m_gpuRender; }
 
 void DrMdlObj::setSpAlphaMode(bool enable) {
-    if (enable) {
-        m_ctlFlags |= 0x4000;
+    if (!m_spAlphaSet) {
+        m_singleSpAlpha = enable;
+        m_spAlphaSet = true;
     } else {
-        m_ctlFlags &= ~0x4000;
+        m_ctlFlags2 |= CTL2_SP_ALPHA_SLOT << DrMan::s_nTriStockIdx;
+        m_spAlpha[DrMan::s_nTriStockIdx] = enable;
     }
 }
 
@@ -1102,213 +1148,45 @@ void DrMdlObj::setAceVal(int index, float value) {
 
 DrMdoGrpObj::DrMdoGrpObj(int viewNum, unsigned int listNum) : DrMdlBase(viewNum), m_sortGrp(this) {
     m_mdlType = 5;
-    int num = listNum;
-    if (num < 0) {
-        num = 1;
-    }
-    if (num > 0xFF) {
-        num = 0xFF;
-    }
-    m_listMax = num;
-    m_listNum = 0;
-    m_pListBuf = mtl::MemManager::allocate(DrMan::s_pTop->m_resHandle, m_listMax * sizeof(MdlList) + m_listMax * sizeof(MdlList*),
-                                           0x10, "no name", 0);
-    m_pLists = static_cast<MdlList*>(m_pListBuf);
-    m_ppList = reinterpret_cast<MdlList**>(m_pLists + m_listMax);
-    for (long i = 0; i < m_listMax; i++) {
-        m_pLists[i].reset();
-    }
-    m_lists[0].reset();
-    m_lists[1].reset();
-    m_lists[2].reset();
+    m_list.fn_7100871780(listNum);
 }
 
-DrMdoGrpObj::~DrMdoGrpObj() {
-    for (long i = 0; i < m_listMax; i++) {
-        m_pLists[i].deleteAll();
-    }
-    if (m_pListBuf != nullptr) {
-        mtl::MemManager::deallocate(m_pListBuf, 0, false);
-        m_pListBuf = nullptr;
-    }
-    m_lists[0].deleteAll();
-    m_lists[1].deleteAll();
-    m_lists[2].deleteAll();
-}
+DrMdoGrpObj::~DrMdoGrpObj() { m_list.fn_7100871320(); }
 
-void DrMdoGrpObj::dispOffUpdate() {
-    updateList();
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            obj->dispOffUpdate();
-        }
-    }
-}
+void DrMdoGrpObj::dispOffUpdate() { m_list.fn_7100871FA0(); }
 
-void DrMdoGrpObj::shadowRender() {
-    unsigned int mask = DrMan::s_pTop->m_mdlMan->m_shadowViewMask;
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            if ((obj->m_dispFlags & 1) && ((1 << obj->m_groups) & mask)) {
-                obj->shadowRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::shadowRender() { m_list.fn_7100872040(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
 bool DrMdoGrpObj::shadowCacheRender(DrPixlShadowCacheObj& cacheObj) {
-    unsigned int mask = DrMan::s_pTop->m_mdlMan->m_shadowViewMask;
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            if ((obj->m_dispFlags & 1) && ((1 << obj->m_groups) & mask)) {
-                if (!obj->shadowCacheRender(cacheObj)) {
-                    return false;
-                }
-            }
-        }
-    }
+    m_list.fn_7100872100(cacheObj, DrMan::s_pTop->m_mdlMan->m_shadowViewMask);
     return true;
 }
 
-void DrMdoGrpObj::shadowCacheOnlyRender() {
-    unsigned int mask = DrMan::s_pTop->m_mdlMan->m_shadowViewMask;
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            if ((1 << obj->m_groups) & mask) {
-                obj->shadowCacheOnlyRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::shadowCacheOnlyRender() { m_list.fn_71008721E0(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::occRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            if (static_cast<DrMdoCtlNom*>(obj)->m_stateFlags & 0x80) {
-                obj->occRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::occRender() { m_list.fn_7100872280(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callShadowCacheUpdate(unsigned long value) {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            obj->callShadowCacheUpdate(value);
-        }
-    }
-}
+void DrMdoGrpObj::callShadowCacheUpdate(unsigned long value) { m_list.fn_7100872340(value); }
 
-void DrMdoGrpObj::callNomSetupRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callNomSetupRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callNomSetupRender() { m_list.fn_71008723E0(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortNomZpreePassRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortNomZpreePassRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortNomZpreePassRender() { m_list.fn_7100872480(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortThicknessRenderFirst() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortThicknessRenderFirst();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortThicknessRenderFirst() { m_list.fn_7100872520(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortThicknessRenderSecond() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortThicknessRenderSecond();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortThicknessRenderSecond() { m_list.fn_71008725C0(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortNomRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortNomRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortNomRender() { m_list.fn_7100872660(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortGBuffRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortGBuffRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortGBuffRender() { m_list.fn_7100872700(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortLightPrePassRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortLightPrePassRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortLightPrePassRender() { m_list.fn_71008727A0(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortNomAlphaRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortNomAlphaRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortNomAlphaRender() { m_list.fn_7100872840(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortNomSpAlphaRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortNomSpAlphaRender();
-            }
-        }
-    }
-}
+void DrMdoGrpObj::callZSortNomSpAlphaRender() { m_list.fn_71008728E0(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 
-void DrMdoGrpObj::callZSortNomRefractionRender() {
-    for (long i = 0; i < m_listNum; i++) {
-        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
-            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
-            if (nom->m_stateFlags & 0x80) {
-                nom->callZSortNomRefractionRender();
-            }
-        }
-    }
-}
-
+void DrMdoGrpObj::callZSortNomRefractionRender() { m_list.fn_7100872980(DrMan::s_pTop->m_mdlMan->m_shadowViewMask); }
 bool DrMdlBase::shadowCacheRender(DrPixlShadowCacheObj&) { return true; }
 
 void DrMdlBase::setDisp(bool enable) {
@@ -1378,13 +1256,12 @@ bool DrMan::isTemporalUPSToGlobalIBL() const {
 }
 
 void DrMan::setTimeVal(float time) {
-    int idx = s_nDblStockIdx;
     if (time > 1.0f) {
-        m_timeVal[idx] = 1.0f;
+        m_timeVal.m_cpu->m_time = 1.0f;
     } else if (time < 0.0f) {
-        m_timeVal[idx] = 0.0f;
+        m_timeVal.m_cpu->m_time = 0.0f;
     } else {
-        m_timeVal[idx] = time;
+        m_timeVal.m_cpu->m_time = time;
     }
 }
 

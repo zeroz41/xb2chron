@@ -320,8 +320,9 @@ public:
     bool m_seamRenderOff;
     // 0x1D7E: applyView copies it to the view's IDrDrawWorkInfo::m_viewFlag (the name is not the original's)
     bool m_viewFlag;
-    // 0x1EDF (SW2 only): applyView copies it to the view's IDrDrawWorkInfo next to m_viewFlag
-    unsigned char pad_1EDF;
+    // 0x1EDF (SW2 only): applyView copies it to the view's IDrDrawWorkInfo::m_viewFlag2 (the name is not the
+    // original's)
+    bool m_viewFlag2;
     unsigned char pad_1D7F[0x5];
     // 0x1D84: DrMdlMan::shadowRender renders nothing while set (the name is not the original's)
     bool m_mdlShadowOff;
@@ -384,12 +385,14 @@ public:
     // 0x1E20: DrPixlPostObjUnbranchToDepth::render adds its quarter pass while set (the name is not the original's)
     bool m_unbranchQuater;
     unsigned char pad_1E21[0x7];
-    // 0x1FB8 (SW2): an IThreadValue (table lbl_7100E50B90, 0x88 bytes) replaces SW1's m_timeVal: setTimeVal stores
-    // through its pointer at +0x10 (0x1FC8). The type is not modelled yet: this member stands in at its start so the
-    // shared source compiles, and setTimeVal does not match on SW2
-    float m_timeVal[2];
-    unsigned char pad_1FC0[0x80];
-    unsigned char pad_2040[0x20];  // sizeof 0x2060: ScnRenderDrSys::ScnRenderDrSys news it
+    // 0x1FB8 (SW2): a threadval (table lbl_7100E50B90; the constructor sets its copies at 0x1FD0..0x2020 and m_mask
+    // at 0x203C) replaces SW1's float m_timeVal[2]: setTimeVal stores in the calculation copy. The struct and its
+    // name are not the original's
+    struct TIME_VAL {
+        float m_time;
+    };
+    threadval<TIME_VAL> m_timeVal;
+    unsigned char pad_2058[0x8];  // sizeof 0x2060: ScnRenderDrSys::ScnRenderDrSys news it
 };
 }  // namespace ml
 

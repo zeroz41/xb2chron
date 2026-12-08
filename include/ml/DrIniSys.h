@@ -40,6 +40,12 @@ public:
     void loadCameraLight();
     void loadFlagWaveTexture();
     void loadFilterLutTexture();
+    // SW2 (0x71007CC4E0): reads /monolib/shader/ndsr.pck into m_ndsrRes and hands its data to
+    // grlib::context::CGLibSystemContext (setupIni calls it)
+    void fn_71007CC4E0();
+    // SW2 (0x71007CBB40): whether name is "Camera", "Sun" answering false first; setupIni asks it (the parameter
+    // name is not the original's)
+    bool fn_71007CBB40(const char* name);
     // reads /monolib/shader/mirror_ball.wimdo and makes the scene model from it (the previous one is set to delete)
     void loadMirrorBallModel();
     // mode 1: reads lib_dlc_nx.ini's s_pAttrDlcTbl keys; else takes m_dlcIniValue (the parameter name is inferred)
@@ -79,7 +85,10 @@ public:
     // 0x1B90: the constructor sets 0.5; setupDlcIni passes it on outside DLC mode, else the DLC ini's value (the
     // name is not the original's)
     float m_dlcIniValue;
-    unsigned char pad_1B94[0xC];
+    unsigned char pad_1B94[0x4];
+    // 0x3188 (Switch 2): the /monolib/shader/ndsr.pck file fn_71007CC4E0 reads and hands to CGLibSystemContext;
+    // dataWorkClear releases it (the name is not the original's)
+    FileResTh* m_ndsrRes;
 };
 }  // namespace ml
 

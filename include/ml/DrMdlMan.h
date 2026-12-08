@@ -34,6 +34,9 @@ public:
     void addDelList(int view);
     void updateList(int view);
     void setupEnd();
+    // Switch 2 splits the old apply: DrMan::applyView calls this one (pass flags, beginViewWorld, updates of every
+    // model but the DrMdoGrpObj ones), then IDrDrawCallback slot 5, then apply (the DrMdoGrpObj updates first)
+    void fn_71007D0F60();
     void apply();
     void deleteAll();
     DrMdlObj* createMdl(const void* resource, const char* name, int arg);
@@ -48,6 +51,10 @@ public:
     void callShadowCacheUpdate(unsigned long);
     void addMpfObj();
     void delMpfObj();
+    // Switch 2: DrMdoGrpList's fn_7100871320 and fn_7100871B20 hand it the models with m_dispFlags bit 13 they take
+    // out of their lists instead of deleting them; it resets the model (0xF0 at 0x20, clears m_dispFlags bits 3-5) and
+    // appends it to the list at 0x148 that fn_71007D38C0 takes models back from
+    void fn_71007D3980(DrMdlBase* obj);
 
     // one list of models, walked from m_pTop through DrMdlBase::m_pNext; updateList appends at m_pTail
     struct MdlList {
@@ -72,6 +79,32 @@ public:
             }
             obj->m_pPrev = nullptr;
             obj->m_pNext = nullptr;
+        }
+        // unlinks obj and returns the model after it (inline: the name is not the original's). Switch 2's DrMdoGrpList
+        // loops take the next model from it. In the middle case the original reloads m_pNext before m_pPrev, so that
+        // store reads them through the local `after` (clang evaluates an assignment's right side first)
+        DrMdlBase* erase(DrMdlBase* obj) {
+            DrMdlBase* prev = obj->m_pPrev;
+            DrMdlBase* next = obj->m_pNext;
+            if (prev == nullptr) {
+                if (next == nullptr) {
+                    m_pTop = nullptr;
+                    m_pTail = nullptr;
+                } else {
+                    m_pTop = next;
+                    next->m_pPrev = nullptr;
+                }
+            } else if (next == nullptr) {
+                m_pTail = prev;
+                prev->m_pNext = nullptr;
+            } else {
+                prev->m_pNext = next;
+                DrMdlBase* after = obj->m_pNext;
+                after->m_pPrev = obj->m_pPrev;
+            }
+            obj->m_pPrev = nullptr;
+            obj->m_pNext = nullptr;
+            return next;
         }
         // deletes every model (virtual destructor) and empties the list (inline: the name is not the original's)
         void deleteAll() {

@@ -21,7 +21,7 @@ class DrMdoSetup : public ::ml::DrMdoMat {
 public:
     // inline in DrMdoNode's constructor
     explicit DrMdoSetup(int viewNum)
-        : DrMdoMat(viewNum), m_scale(1.0f), pad_EC(0), m_gpuRender(false), m_renderPass(0), m_stateFlags(0),
+        : DrMdoMat(viewNum), m_scale(1.0f), m_spAlpha(), m_singleSpAlpha(false), m_gpuRender(false), m_renderPass(0), m_stateFlags(0),
           m_ctlFlags(0), m_ctlFlags2(0), m_aabbMax(0.5f, 0.5f, 0.5f), m_aabbMin(-0.5f, -0.5f, -0.5f),
           m_center(0.0f, 0.0f, 0.0f), m_extent(1.0f, 1.0f, 1.0f), pad_150(0.0f, 0.0f, 0.0f), m_length(0.0f), pad_164(0),
           m_mdlFlags(0), pad_16A(0), pad_16B(0), m_nodeMax(0), pad_182(0), m_rimBloomFade(0), pad_188(0) {}
@@ -139,10 +139,15 @@ public:
 
     // the names are not the original's
     float m_scale;  // 0xE8: DrMdlObj::getInitialVertexAABBMax/Min scale by it on request (the name is not the original's)
-    unsigned int pad_EC;
+    // 0x500 (Switch 2): DrMdlObj::setSpAlphaMode's value per DrMan::s_nTriStockIdx buffer, then the value it
+    // stores directly before m_spAlphaSet is set (the names are not the original's)
+    bool m_spAlpha[DBL_BUF_NUM];
+    bool m_singleSpAlpha;
     // SW2 adds a byte and an int here (DrMdoCtl's constructor zeroes 0x504 and 0x508): DrMdlObj::isGpuRender
     // reads 0x50C and m_renderPass is at 0x510
-    unsigned char pad_504;
+    // 0x504: set by the first DrMdlObj::setSpAlphaMode, which stores m_singleSpAlpha; later calls store a
+    // m_spAlpha slot and its CTL2_SP_ALPHA_SLOT bit (the name is not the original's)
+    bool m_spAlphaSet;
     unsigned int pad_508;
     bool m_gpuRender;  // 0x50C, isGpuRender
     unsigned char pad_F1[0x1];
@@ -163,6 +168,8 @@ public:
         CTL2_ALPHA_SLOT = 0x10000,
         CTL2_ALPHA_SLOTS = CTL2_ALPHA_SLOT * ((1 << DBL_BUF_NUM) - 1),
         CTL2_SINGLE_ALPHA = CTL2_ALPHA_SLOT << DBL_BUF_NUM,
+        // Switch 2: a bit per m_spAlpha slot from bit 22 that DrMdlObj::setSpAlphaMode sets
+        CTL2_SP_ALPHA_SLOT = 0x400000,
     };
     mm::Vec3 m_aabbMax;  // 0x110, (0.5, 0.5, 0.5) from the constructor
     mm::Vec3 m_aabbMin;  // 0x120, (-0.5, -0.5, -0.5) from the constructor

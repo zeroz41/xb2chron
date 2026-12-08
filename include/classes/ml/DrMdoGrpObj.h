@@ -3,6 +3,7 @@
 
 #include "classes/ml/DrMdlBase.h"
 #include "classes/ml/DrResMdoSortGrp.h"
+#include "classes/ml/DrMdoGrpList.h"
 
 namespace ml { class DrPixlShadowCacheObj; }
 namespace ml { class DrMdlObj; }
@@ -26,7 +27,6 @@ public:
     // Switch 2 takes an int after the name (createMdl's second argument; handed to the new model's slot-17 setup with
     // the name)
     DrMdlObj* createInstantMdl(const void* res, const char* name, int value, unsigned int option);
-    void updateList();
     void callNomSetupRender();
     void callZSortNomZpreePassRender();
     void callZSortThicknessRenderFirst();
@@ -38,35 +38,9 @@ public:
     void callZSortNomSpAlphaRender();
     void callZSortNomRefractionRender();
 
-    // the names below are not the original's
-    // one list of objects (the constructor zeroes both words)
-    struct MdlList {
-        MdlList() : m_pTop(nullptr), m_pTail(nullptr) {}
-        // deletes every model of the list and empties it (the destructor's loops)
-        void deleteAll() {
-            DrMdlBase* obj = m_pTop;
-            while (obj != nullptr) {
-                DrMdlBase* next = obj->m_pNext;
-                delete obj;
-                obj = next;
-            }
-            reset();
-        }
-        void reset() {
-            m_pTop = nullptr;
-            m_pTail = nullptr;
-        }
-
-        DrMdlBase* m_pTop;
-        DrMdlBase* m_pTail;
-    };
-    MdlList* m_pLists;  // 0x28, m_listMax lists at the start of m_pListBuf
-    MdlList** m_ppList;  // 0x30, the constructor points it after its MdlList entries in the same allocation
-    MdlList m_lists[3];  // 0x38, emptied by the constructor, their models deleted by the destructor
-    int m_listMax;  // 0x68, the constructor's list count clamped to 255
-    int m_listNum;  // 0x6C, the count the render passes walk
-    void* m_pListBuf;  // 0x70, allocated by the constructor (m_listMax * 0x18 bytes), freed by the destructor
-    DrResMdoSortGrp m_sortGrp;  // 0x78
+    DrResMdoSortGrp m_sortGrp;  // 0x28
+    // Switch 2: the model lists and their loops moved into a member (sizeof 0xC8: the D0's operator delete size)
+    DrMdoGrpList m_list;  // 0x48
 };
 }  // namespace ml
 

@@ -10,6 +10,7 @@
 #include "classes/ml/DrResMdoSortNomFastApha.h"
 #include "classes/ml/DrResMdoSortNomCldBackApha.h"
 #include "classes/ml/DrResMdoSortGrp.h"
+#include "classes/ml/DrMdoGrpList.h"
 #include "classes/ml/DrResMdoSortSeamEnvMap.h"
 #include "classes/ml/DrResMdoSortCloud.h"
 #include "classes/ml/DrMdlBase.h"
@@ -5040,6 +5041,261 @@ grlib::CGLibTextureBuffer* DrResEtcTexList::getTextureID(unsigned int id) {
         }
     }
     return nullptr;
+}
+
+DrMdoGrpList::DrMdoGrpList()
+    : m_addLists(), m_entryList(), m_createList(), m_delList(), m_reservedList(), m_listMax(0), m_pListBuf(nullptr) {}
+
+DrMdoGrpList::~DrMdoGrpList() { fn_7100871320(); }
+
+void DrMdoGrpList::fn_7100871780(unsigned int listNum) {
+    fn_7100871320();
+    int num = listNum;
+    if (num < 0) {
+        num = 1;
+    }
+    if (num > 0xFF) {
+        num = 0xFF;
+    }
+    m_listMax = num;
+    m_listNum = 0;
+    m_pListBuf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle, m_listMax * sizeof(MdlList) + m_listMax * sizeof(MdlList*),
+                                           0x10, "no name", 0);
+    m_pLists = static_cast<MdlList*>(m_pListBuf);
+    m_ppList = reinterpret_cast<MdlList**>(m_pLists + m_listMax);
+    for (long i = 0; i < m_listMax; i++) {
+        m_pLists[i] = MdlList();
+    }
+    m_delList = MdlList();
+    m_createList = MdlList();
+    m_entryList = MdlList();
+    m_addLists[1] = MdlList();
+    m_addLists[0] = MdlList();
+}
+
+void DrMdoGrpList::fn_7100871320() {
+    for (long i = 0; i < m_listMax; i++) {
+        MdlList& list = m_pLists[i];
+        DrMdlBase* obj = list.m_pTop;
+        while (obj != nullptr) {
+            DrMdlBase* next = list.erase(obj);
+            if (obj->m_dispFlags & 0x2000) {
+                DrMan::get()->m_mdlMan->fn_71007D3980(obj);
+            } else {
+                m_delList.pushBack(obj);
+            }
+            obj = next;
+        }
+    }
+    DrMdlBase* obj = m_entryList.m_pTop;
+    while (obj != nullptr) {
+        DrMdlBase* next = m_entryList.erase(obj);
+        if (obj->m_dispFlags & 0x2000) {
+            DrMan::get()->m_mdlMan->fn_71007D3980(obj);
+        } else {
+            m_delList.pushBack(obj);
+        }
+        obj = next;
+    }
+    obj = m_createList.m_pTop;
+    while (obj != nullptr) {
+        DrMdlBase* next = m_createList.erase(obj);
+        if (obj->m_dispFlags & 0x2000) {
+            DrMan::get()->m_mdlMan->fn_71007D3980(obj);
+        } else {
+            m_delList.pushBack(obj);
+        }
+        obj = next;
+    }
+    for (long i = 0; i < m_listMax; i++) {
+        m_pLists[i].deleteAll();
+    }
+    m_entryList.deleteAll();
+    m_createList.deleteAll();
+    m_addLists[0].deleteAll();
+    m_addLists[1].deleteAll();
+    m_delList.deleteAll();
+    if (m_pListBuf != nullptr) {
+        mtl::MemManager::deallocate(m_pListBuf, 0, false);
+        m_pListBuf = nullptr;
+    }
+    m_listMax = 0;
+    m_listNum = 0;
+}
+
+void DrMdoGrpList::fn_7100871850(DrMdlBase* obj, int listIdx) {
+    obj->m_listIdx = listIdx < m_listMax ? listIdx : m_listMax - 1;
+    m_entryList.pushBack(obj);
+}
+
+void DrMdoGrpList::fn_7100871FA0() {
+    fn_7100871B20();
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            obj->dispOffUpdate();
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872040(unsigned int mask) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            if ((obj->m_dispFlags & 1) && ((1 << obj->m_groups) & mask)) {
+                obj->shadowRender();
+            }
+        }
+    }
+}
+
+bool DrMdoGrpList::fn_7100872100(DrPixlShadowCacheObj& cacheObj, unsigned int mask) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            if ((obj->m_dispFlags & 1) && ((1 << obj->m_groups) & mask)) {
+                if (!obj->shadowCacheRender(cacheObj)) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+void DrMdoGrpList::fn_71008721E0(unsigned int mask) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            if ((1 << obj->m_groups) & mask) {
+                obj->shadowCacheOnlyRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872280(unsigned int mask) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            if ((obj->m_dispFlags & 1) && ((1 << obj->m_groups) & mask)) {
+                obj->occRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872340(unsigned long value) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            obj->callShadowCacheUpdate(value);
+        }
+    }
+}
+
+void DrMdoGrpList::fn_71008723E0(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callNomSetupRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872480(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortNomZpreePassRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872520(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortThicknessRenderFirst();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_71008725C0(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortThicknessRenderSecond();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872660(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortNomRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872700(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortGBuffRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_71008727A0(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortLightPrePassRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872840(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortNomAlphaRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_71008728E0(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortNomSpAlphaRender();
+            }
+        }
+    }
+}
+
+void DrMdoGrpList::fn_7100872980(unsigned int) {
+    for (long i = 0; i < m_listNum; i++) {
+        for (DrMdlBase* obj = m_ppList[i]->m_pTop; obj != nullptr; obj = obj->m_pNext) {
+            DrMdoCtlNom* nom = static_cast<DrMdoCtlNom*>(obj);
+            if (nom->m_stateFlags & 0x80) {
+                nom->callZSortNomRefractionRender();
+            }
+        }
+    }
 }
 
 DrGpuCheckObj::~DrGpuCheckObj() {

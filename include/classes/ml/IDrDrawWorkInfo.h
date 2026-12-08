@@ -28,7 +28,7 @@ public:
     unsigned char pad_564[0x4];
     bool m_viewFlag;  // 0x568: DrMan::applyView copies DrMan::m_viewFlag here (the name is not the original's)
     unsigned char pad_569[0x10];
-    unsigned char pad_599;  // SW2 only: DrMan::applyView copies DrMan's byte 0x1EDF here
+    bool m_viewFlag2;  // SW2 only: DrMan::applyView copies DrMan::m_viewFlag2 here (the name is not the original's)
     unsigned char pad_59A[0x6];  // sizeof 0x5A0
 };
 }  // namespace ml

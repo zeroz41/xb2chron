@@ -18,7 +18,7 @@ public:
         m_groups = 0;
         m_mdlType = 0;
         pad_1D = 0;
-        pad_1E = 0;
+        m_listIdx = 0;
         pad_20 = 0;
         m_dispFlags = 3;
     }
@@ -49,7 +49,9 @@ public:
     // data at different offsets for 1 and 3 (the name is not the original's)
     unsigned char m_mdlType;  // 0x1C
     unsigned char pad_1D;
-    short pad_1E;
+    // Switch 2: the DrMdoGrpList list (DrMdoGrpObj group) the model belongs to, clamped below m_listMax (the name is
+    // not the original's)
+    unsigned short m_listIdx;
     // SW2 adds a short here (DrMdoCtl's constructor zeroes 0x20 with strh), moving m_dispFlags to 0x24
     short pad_20;
     unsigned int m_dispFlags;  // 0x24

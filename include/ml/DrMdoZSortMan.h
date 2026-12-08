@@ -66,6 +66,8 @@ public:
     unsigned char pad_4C[0x4];
     float m_sortFar;            // 0x50, 300.0f from the constructor
     float m_sortRate;           // 0x54, 0.8f from the constructor
+    // Switch 2's object is 0x60 bytes (DrMdlMan's destructor deletes 0x60); what these 8 bytes hold is not known
+    unsigned char pad_58[0x8];
 };
 }  // namespace ml
 
