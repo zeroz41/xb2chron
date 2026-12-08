@@ -12,9 +12,11 @@ struct MdsEtcParamsCallBack {
     unsigned int m_meshNo;     // 0x4: the mesh parts the callback drives
     unsigned char pad_8[0xC];
 };
-// Only release is declared so far.
+// create builds it at the start of its work buffer, its DrResEtcParams right after it.
 class DrResEtcPamObj {
 public:
+    DrResEtcPamObj();
+    ~DrResEtcPamObj();
     // what callback hands each node callback (field names are not the original's)
     struct wrkCallbackArg {
         DrResMdoMeshObj* m_mesh;           // 0x0
@@ -29,7 +31,7 @@ public:
     };
     struct MdoEtcPams {
         unsigned int m_dataOfs;  // 0x0: m_data, from the MdoEtcPams
-        unsigned int m_num;      // 0x4: 0x18 work bytes each after the 0x20-byte object
+        unsigned int m_num;      // 0x4: one DrResEtcParams of work each after the object
         unsigned int m_cbOfs;    // 0x8: m_cbNum MdsEtcParamsCallBack, from the MdoEtcPams
         int m_cbNum;             // 0xC
         unsigned int m_initOfs;  // 0x10: m_num initial float values, from the MdoEtcPams (0: none)
@@ -41,6 +43,7 @@ public:
     void callback(DrResMdoMeshObj* mesh, MdoWrkVanishEffect* vanishEffect);
     void update();
     static unsigned int calcWorkSize(const unsigned char* mdo);
+    static unsigned int create(unsigned char* work, const unsigned char* mdo);  // returns the work bytes used
     static void release(DrResEtcPamObj*& obj);
 
     // one parameter's name entry of m_data, 0x10 bytes (ScnObjAccEtcParams::getName; the names are not the original's)

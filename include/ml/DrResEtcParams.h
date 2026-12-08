@@ -2,9 +2,10 @@
 #define ML_DRRESETCPARAMS_H
 
 namespace ml {
-// Only the field getParams returns is known.
+// One etc parameter's value slots, 0x20 bytes (Switch 2).
 class DrResEtcParams {
 public:
+    DrResEtcParams();
     float getParams() const;
     void setParams(float value);
     void setPreParams(float value);
@@ -20,8 +21,8 @@ public:
     unsigned short m_flags;  // 0x00
     unsigned char pad_2[0x2];
     float m_value[STOCK_NUM];     // 0x04
-    float m_preValue[STOCK_NUM];  // 0x0C (Switch 2: 0x10)
-    float m_params;  // 0x14 (Switch 2: 0x1C), returned by getParams (the name is not the original's)
+    float m_preValue[STOCK_NUM];  // 0x10
+    float m_params;  // 0x1C, returned by getParams (the name is not the original's)
 };
 }  // namespace ml
 

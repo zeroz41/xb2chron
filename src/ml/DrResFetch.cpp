@@ -242,6 +242,12 @@ void DrResMdoLodObj::release(DrResMdoLodObj*& obj) {
     }
 }
 
+DrResEtcParams::DrResEtcParams() : m_flags(0), m_value(), m_preValue(), m_params(0.0f) {}
+
+DrResEtcPamObj::DrResEtcPamObj() : m_pams(nullptr), m_params(nullptr), m_paramNum(0), m_flags(1) {}
+
+DrResEtcPamObj::~DrResEtcPamObj() {}
+
 void DrResEtcPamObj::mdonode_etcpam_etcmesh_disp(const MdsEtcParamsCallBack* cb, DrResEtcParams* params, wrkCallbackArg& arg) {
     float value = params->getParams();
     DrResMdoMeshParts* parts = arg.m_mesh->m_parts + cb->m_meshNo;
@@ -292,11 +298,13 @@ void DrResEtcPamObj::update() {
 unsigned int DrResEtcPamObj::calcWorkSize(const unsigned char* mdo) {
     const MdoHeader* header = reinterpret_cast<const MdoHeader*>(mdo);
     const MdoEtcPams* pams = reinterpret_cast<const MdoEtcPams*>(mdo + header->m_etcPamOfs);
-    return pams->m_num * 0x18 + 0x20;
+    return sizeof(DrResEtcPamObj) + pams->m_num * sizeof(DrResEtcParams);
 }
 
 void DrResEtcPamObj::release(DrResEtcPamObj*& obj) {
-    if (obj != nullptr) {
+    DrResEtcPamObj* p = obj;
+    if (p != nullptr) {
+        p->~DrResEtcPamObj();  // Switch 2 calls the out-of-line destructor
         obj = nullptr;
     }
 }

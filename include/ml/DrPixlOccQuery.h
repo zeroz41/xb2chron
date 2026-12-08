@@ -31,8 +31,10 @@ public:
         if (next != nullptr) {
             if (prev != nullptr) {
                 prev->m_next = next;
+                next->m_prev = prev;
+            } else {
+                next->m_prev = nullptr;
             }
-            next->m_prev = prev;
         } else if (prev != nullptr) {
             prev->m_next = nullptr;
         }
