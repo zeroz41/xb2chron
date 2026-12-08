@@ -54,6 +54,8 @@ struct DrResMdlInstMdlArg {
 // original's.
 class DrResMdoInstMdlInfo {
 public:
+    // out of line on Switch 2: create builds the object in its work buffer with it
+    DrResMdoInstMdlInfo();
     // DrMdoCtlPos::setDeleteCall calls it: passes the delete call on to every entry's model
     void releaseCall();
     void update(DrResMdlInstMdlArg& arg);

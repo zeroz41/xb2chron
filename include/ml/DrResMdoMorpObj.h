@@ -41,6 +41,8 @@ public:
         unsigned char pad_C[0x10];
     };
     static unsigned int calcWorkSize(const unsigned char* mdo);
+    // out of line and empty on Switch 2: release calls it
+    ~DrResMdoMorpObj();
     static void release(DrResMdoMorpObj*& obj);
     static unsigned int create(unsigned char* work, const unsigned char* mdo);
 

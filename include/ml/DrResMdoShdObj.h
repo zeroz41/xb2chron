@@ -45,7 +45,8 @@ public:
     int getDecShdIdx(const char* name) const;
     void setDecShdParm(unsigned int idx, unsigned int parm);
 
-    DrResMdoShdObj() : m_header(nullptr), m_entries(nullptr), m_num(0) {}
+    // out of line on Switch 2: create builds the object in its work buffer with it
+    DrResMdoShdObj();
 
     const ShdHeader* m_header;  // 0x0
     Entry* m_entries;           // 0x8, m_num of them, after the object in its work buffer

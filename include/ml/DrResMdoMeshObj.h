@@ -16,7 +16,7 @@ public:
     // 0x2C: by triple buffer index (setDefAlpha); Switch 2 has four (operator= copies 0x2C-0x3B; Switch 1: three)
     float m_alpha[4];
     short m_triIdx;  // 0x3C: the shadow/pre-pass shader setters' tri uniform block index when m_flags bit 0 is set
-    unsigned char m_vanishNo;  // 0x3E: DrResEtcPamObj::mdonode_etcpam_volfadeanm's vanish-effect index (x3 + 2)
+    unsigned char m_vanishNo;  // 0x3E: DrResEtcPamObj::mdonode_etcpam_volfadeanm's vanish-effect index (x4 + 3; Switch 1: x3 + 2)
     unsigned char pad_3F;
     enum { FLAG_WORK = 0x8000000 };
 };
@@ -48,6 +48,8 @@ public:
     bool updateDisplayCheck(bool);
     DrResMdoMeshParts* m_parts;  // field names are not the original's
     int m_num;
+    // out of line and empty on Switch 2: release calls it
+    ~DrResMdoMeshObj();
     static void release(DrResMdoMeshObj*& obj);
 };
 }  // namespace ml

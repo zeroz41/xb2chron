@@ -390,6 +390,9 @@ void DrPixlMan::updateShadowDisplayList() {
 void DrPixlMan::afterUpdate(int mode) {
     m_objTbl->m_postMan->update();
     if (mode == 0) {
+        if (m_upscale != nullptr) {
+            m_upscale->fn_710083F450();
+        }
         m_objTbl->m_postMan->setDownDepth();
     }
     if (m_drMan->m_mdlMan->m_pPassReq[4]) {

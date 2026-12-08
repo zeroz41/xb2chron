@@ -251,14 +251,17 @@ DrResEtcPamObj::~DrResEtcPamObj() {}
 void DrResEtcPamObj::mdonode_etcpam_etcmesh_disp(const MdsEtcParamsCallBack* cb, DrResEtcParams* params, wrkCallbackArg& arg) {
     float value = params->getParams();
     DrResMdoMeshParts* parts = arg.m_mesh->m_parts + cb->m_meshNo;
-    float alpha = !(value <= 0.5f) ? 1.0f : 0.0f;
-    parts->m_alpha[0] = parts->m_alpha[1] = parts->m_alpha[2] = alpha;
     parts->m_flags &= ~6;
+    if (value <= 0.5f) {
+        memset(parts->m_alpha, 0, sizeof(parts->m_alpha));
+    } else {
+        parts->m_alpha[0] = parts->m_alpha[1] = parts->m_alpha[2] = parts->m_alpha[3] = 1.0f;
+    }
 }
 
 void DrResEtcPamObj::mdonode_etcpam_volfadeanm(const MdsEtcParamsCallBack* cb, DrResEtcParams* params, wrkCallbackArg& arg) {
     if (m_flags & 1) {
-        unsigned int idx = arg.m_mesh->m_parts[cb->m_meshNo].m_vanishNo * 3 + 2;
+        unsigned int idx = arg.m_mesh->m_parts[cb->m_meshNo].m_vanishNo * 4 + 3;
         float value = params->getParams();
         if (value <= 0.01f) {
             arg.m_vanishEffect[idx].m_alpha = arg.m_vanishEffect[idx].m_baseAlpha;
@@ -475,8 +478,12 @@ DrResMdoMeshObj& DrResMdoMeshObj::operator=(const DrResMdoMeshObj& other) {
     return *this;
 }
 
+DrResMdoMeshObj::~DrResMdoMeshObj() {}
+
 void DrResMdoMeshObj::release(DrResMdoMeshObj*& obj) {
-    if (obj != nullptr) {
+    DrResMdoMeshObj* p = obj;
+    if (p != nullptr) {
+        p->~DrResMdoMeshObj();  // Switch 2 calls the out-of-line destructor
         obj = nullptr;
     }
 }
@@ -547,6 +554,8 @@ unsigned int DrResMdoShdObj::calcWorkSize(const unsigned char* mdo) {
     return size + header->m_num * sizeof(Entry) + sizeof(DrResMdoShdObj);
 }
 
+DrResMdoShdObj::DrResMdoShdObj() : m_header(nullptr), m_entries(nullptr), m_num(0) {}
+
 void DrResMdoMorpObj::update(MdoWrkMatRes* wrkMatRes, DrResEtcPamObj* pamObj) {
     DrMdoMorphing morphing(wrkMatRes, this, pamObj);
     morphing.updateParms();
@@ -596,8 +605,12 @@ unsigned int DrResMdoMorpObj::create(unsigned char* work, const unsigned char* m
     return morphs->m_num * sizeof(Target) + sizeof(DrResMdoMorpObj);
 }
 
+DrResMdoMorpObj::~DrResMdoMorpObj() {}
+
 void DrResMdoMorpObj::release(DrResMdoMorpObj*& obj) {
-    if (obj != nullptr) {
+    DrResMdoMorpObj* p = obj;
+    if (p != nullptr) {
+        p->~DrResMdoMorpObj();  // Switch 2 calls the out-of-line destructor
         obj = nullptr;
     }
 }
@@ -5944,14 +5957,16 @@ unsigned int DrResMdoInstMdlInfo::calcWorkSize(const unsigned char* data) {
     return reinterpret_cast<const Data*>(data)->m_num * 0x10 + sizeof(DrResMdoInstMdlInfo);
 }
 
+DrResMdoInstMdlInfo::DrResMdoInstMdlInfo() {
+    m_deleteFlags = 0;
+    m_num = 0;
+    m_list = nullptr;
+}
+
 unsigned int DrResMdoInstMdlInfo::create(unsigned char* work, DrResMdoInstMdlInfo*& out, const unsigned char* data,
                                          const char* name) {
-    DrResMdoInstMdlInfo* info = reinterpret_cast<DrResMdoInstMdlInfo*>(work);
-    out = info;
-    info->m_name.clear();
-    info->m_deleteFlags = 0;
-    info->m_num = 0;
-    info->m_list = nullptr;
+    out = reinterpret_cast<DrResMdoInstMdlInfo*>(work);
+    new (work) DrResMdoInstMdlInfo();
     return out->setup(work + sizeof(DrResMdoInstMdlInfo), data, name);
 }
 

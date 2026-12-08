@@ -3,6 +3,7 @@
 
 #include "grlib/CGLibRenderTarget.h"
 #include "ml/DrPixlRenderTarget.h"
+#include "ml/DrPixlPostObj.h"
 
 namespace grlib { class CGLibTextureBuffer; }
 namespace ml { class DrPixlDeferred; }
@@ -16,6 +17,36 @@ namespace ml { class DrPixlShadowMan; }
 namespace grlib { class CGLibDblUniformBlock; }
 
 namespace ml {
+// Switch 2 only: DrPixlMan::m_upscale, 0x58 bytes (createColorBuffer news it, constructor fn_710083F1D0;
+// releaseColorBuffer frees it through fn_710083F410). It renders at a lower resolution and scales to
+// DrPixlMan::m_outputWidth/Height, with a Halton(2,3) sub-pixel jitter (fn_710083F660, DrCalcViewWork::begin) indexed
+// by m_jitterIdx modulo m_jitterNum. No vtable, no strings: the class and field names are not the original's.
+class DrPixlPostObjUpscale : public DrPixlPostObj {
+public:
+    // fn_710083F1D0 (createColorBuffer news 0x58 bytes and calls it)
+    DrPixlPostObjUpscale(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan);
+    // fn_710083F410: releaseColorBuffer calls it on m_upscale before operator delete(p, 0x58)
+    ~DrPixlPostObjUpscale();
+    // resizes m_target when the render or output size changed (sets m_resized); the argument is not read
+    void fn_710083F280(int);
+    // afterUpdate (mode 0): requests the upscale pass for this frame
+    void fn_710083F450();
+
+    int m_reserved18;  // 0x18, the constructor clears it (the name is not the original's)
+    int m_mode;  // 0x1C, 1..3 scale to DrPixlMan::m_outputWidth/Height (2 also passes four DrPixlMan words)
+    int m_reserved20;  // 0x20, the constructor clears it (the name is not the original's)
+    DrPixlRenderTarget* m_target;  // 0x28, new'd by the constructor (0x3F0), deleted by fn_710083F410
+    int m_srcWidth;  // 0x30, the render size m_target was last set up for
+    int m_srcHeight;  // 0x34
+    int m_dstWidth;  // 0x38, the output size m_target was last set up for
+    int m_dstHeight;  // 0x3C
+    bool m_resized;  // 0x40, fn_710083F280 sets it, the render pass (fn_710083F460) clears it
+    int m_reserved44[2];  // 0x44, cleared with m_resized (the name is not the original's)
+    int m_jitterIdx;  // 0x4C, the render pass steps it modulo m_jitterNum
+    int m_jitterNum;  // 0x50, 0x10
+    bool m_requested;  // 0x54, fn_710083F450 sets it, the render pass clears it
+};
+
 // DrPixlMan::m_objTbl: getPixlObj(i) reads entry i (two pointers per entry, the second double-buffered); the
 // entries DrMdoSetup reads by name are below. The type and field names are not the original's.
 // DrPixlMan::setupCate points m_objTbl at one of four entries 0x1F8 bytes apart from DrPixlMan+0x10.
@@ -179,10 +210,15 @@ public:
     int m_renderTarget;  // 0x858, resetRenderTarget clears it
     int m_renderTargetSub;  // 0x85C, cleared and set together with m_renderTarget (name inferred)
     int m_cateIdx;  // 0x860, setupCate stores the category (name inferred)
-    // SW2: m_cate grows to 0x880 (the constructor's memset), so the fields above sit 0xA0 later; the constructor also
-    // sets fields at 0x904..0x92C. sizeof 0x930: DrMan's constructor news it and its destructor deletes it with that
-    // size
-    unsigned char pad_904[0x2C];
+    // SW2: m_cate grows to 0x880 (the constructor's memset), so the fields above sit 0xA0 later (m_cateIdx at 0x900);
+    // the constructor also sets fields at 0x904..0x92C. sizeof 0x930: DrMan's constructor news it and its
+    // destructor deletes it with that size
+    unsigned char pad_904[0xC];
+    int m_upscaleType;  // 0x910, the upscale pass (fn_710083F7D0) passes it on and tests it for 7 (name inferred)
+    int m_outputWidth;  // 0x914, the constructor sets 3200; DrPixlPostObjUpscale scales to it (name inferred)
+    int m_outputHeight;  // 0x918, the constructor sets 1800
+    DrPixlPostObjUpscale* m_upscale;  // 0x920, SW2 only (see the class)
+    unsigned char pad_928[0x8];
 };
 }  // namespace ml
 

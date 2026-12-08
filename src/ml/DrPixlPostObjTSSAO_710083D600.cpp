@@ -95,4 +95,13 @@ void DrPixlPostObjCubeMapMultiIBL::cancelIBL(unsigned long id) {
     }
 }
 
+DrPixlPostObjUpscale::~DrPixlPostObjUpscale() {
+    if (m_target != nullptr) {
+        delete m_target;
+        m_target = nullptr;
+    }
+}
+
+void DrPixlPostObjUpscale::fn_710083F450() { m_requested = true; }
+
 }
