@@ -22,8 +22,9 @@ public:
     // which table of wrkIDCmfWork::m_vectors (and of the normal tables at 0x18, in meshLine) the record indexes
     unsigned char m_table;  // 0x5
     unsigned char pad_6[2];
-    unsigned short m_flags;  // 0x8, bit 7: it has a vector (vecotrDef/vecotrInst give zero otherwise)
-    unsigned char pad_a[2];
+    // 0x8, bit 7: it has a vector (vecotrDef/vecotrInst give zero otherwise). 32 bits: Switch 2 tests bit 7 with a
+    // narrowed ldrb + tbnz #7, which a 16-bit field does not give
+    unsigned int m_flags;
 };
 
 // one position record of a grand mesh's work (0xA0 bytes: IDColiGrandTree's inst*Hit index them so).

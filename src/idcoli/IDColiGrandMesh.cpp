@@ -249,7 +249,8 @@ void IDColiGrandMesh::vecotrDef(IDColiCallArg& arg, const IDCmfPoliData* poli) {
     }
     const unsigned short* index =
         reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(m_work->m_data) + poli->m_offset);
-    const mm::Vec3NA& vector = m_work->m_vectors[poli->m_table][index[poli->m_num * 2 + 2]];
+    unsigned short vertex = index[poli->m_num * 2 + 2];
+    const mm::Vec3NA& vector = m_work->m_vectors[poli->m_table][vertex];
     arg.m_vector.x = vector.x;
     arg.m_vector.y = vector.y;
     arg.m_vector.z = vector.z;
@@ -262,7 +263,8 @@ void IDColiGrandMesh::vecotrInst(IDColiCallArg& arg, const IDCmfPoliData* poli) 
     }
     const unsigned short* index =
         reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(m_work->m_data) + poli->m_offset);
-    const mm::Vec3NA& vector = m_work->m_vectors[poli->m_table][index[poli->m_num * 2 + 2]];
+    unsigned short vertex = index[poli->m_num * 2 + 2];
+    const mm::Vec3NA& vector = m_work->m_vectors[poli->m_table][vertex];
     float x = vector.x;
     float y = vector.y;
     float z = vector.z;

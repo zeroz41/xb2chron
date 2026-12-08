@@ -65,8 +65,8 @@ public:
         m_sweepMax[0] = 0.0f;
         m_sweepMax[1] = 0.0f;
     }
-    // the ; keeps the table store clang skips for an empty body
-    virtual ~IDColiObjBase() { ; }  // slot 0
+    // empty: Switch 2's derived destructors (IDColiObjChar) store no IDColiObjBase table at their end
+    virtual ~IDColiObjBase() {}  // slot 0
     void sweepPush(IDColiObjBase* next);
     void sweepPop();
     void sweepTreeMax(IdSweepAxisType axis, IdVectorAxisType component);

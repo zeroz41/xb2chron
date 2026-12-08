@@ -223,17 +223,17 @@ void GfFobjManager::destroyObj() {
 }
 
 void GfFobjManager::gevPlayEvent(GEV gev, unsigned int eventId) {
-    if (GfDataEvent::getEventType(eventId) == 1) {
-        if (eventId == 0x5373 || eventId == 0x5374) {
-            m_eventDisp = true;
-            for (DropitemList::iterator it = m_registList.begin(); it != m_registList.end(); ++it) {
-                (*it)->setEventDisp(m_eventDisp);
-            }
-            for (DropitemList::iterator it = m_fieldList.begin(); it != m_fieldList.end(); ++it) {
-                (*it)->setEventDisp(m_eventDisp);
-            }
+    int type = GfDataEvent::getEventType(eventId);
+    if (type == 1 && (eventId == 0x5373 || eventId == 0x5374)) {
+        m_eventDisp = true;
+        for (DropitemList::iterator it = m_registList.begin(); it != m_registList.end(); ++it) {
+            (*it)->setEventDisp(m_eventDisp);
         }
-    } else {
+        for (DropitemList::iterator it = m_fieldList.begin(); it != m_fieldList.end(); ++it) {
+            (*it)->setEventDisp(m_eventDisp);
+        }
+    }
+    if (type != 1) {
         if (gev == GEV(10)) {
             m_eventDisp = false;
         } else if (gev == GEV(11)) {

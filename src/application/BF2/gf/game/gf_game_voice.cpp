@@ -93,12 +93,13 @@ inline void VoiceInfo::addStop(CV_PRIO prio) {
     }
 }
 
-void VoiceInfo::addPlay(GAME_VOICE_HANDLE* voice, const ParamObj& obj, const GfVoiceName& name, CV_PRIO prio) {
+void VoiceInfo::addPlay(GAME_VOICE_HANDLE* voice, const ParamObj& obj, const GfVoiceName& name, CV_PRIO prio,
+                        float scale) {
     if (!m_jobs.full()) {
         m_obj = obj;
 #line 894
         m_jobs.push_back(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
-                             PJOB_PLAY(this, voice, obj, name, prio));
+                             PJOB_PLAY(this, voice, obj, name, prio, scale));
     }
 }
 
@@ -108,10 +109,7 @@ GAME_VOICE_HANDLE* GfGameVoice::playNarrationVoice(const char* name) {
     if (sound != nullptr) {
         const char* folder = fw::LangUtil::getVoiceFolder();
         mm::mtl::FixStr<16> path;
-        {
-            GfVoiceName pathName(voiceName.m_name.m_str);
-            pathName.getVoicePath(path);
-        }
+        GfVoiceName::fn_7100357990(path, voiceName.m_name.m_str);
         mm::mtl::FixStr<128> file;
         file.format("%s%s/%s%s%s", _gfgvo::s_szVoicePath, folder, path.m_str, voiceName.m_name.m_str,
                     _gfgvo::s_szVoiceExt);
@@ -138,10 +136,7 @@ GAME_VOICE_HANDLE* GfGameVoice::playVoice(const char* name) {
     if (sound != nullptr) {
         const char* folder = fw::LangUtil::getVoiceFolder();
         mm::mtl::FixStr<16> path;
-        {
-            GfVoiceName pathName(voiceName.m_name.m_str);
-            pathName.getVoicePath(path);
-        }
+        GfVoiceName::fn_7100357990(path, voiceName.m_name.m_str);
         mm::mtl::FixStr<128> file;
         file.format("%s%s/%s%s%s", _gfgvo::s_szVoicePath, folder, path.m_str, voiceName.m_name.m_str,
                     _gfgvo::s_szVoiceExt);
@@ -230,13 +225,9 @@ void GfGameVoice::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     }
 }
 
-bool GfVoiceName::getVoicePath(mm::mtl::FixStr<16>& path) const {
-    if (!isValid()) {
-        return false;
-    }
-    path = m_name.substr(0, m_number);
-    path += "/";
-    return true;
+void GfVoiceName::fn_7100357990(mm::mtl::FixStr<16>& path, const char* name) {
+    GfVoiceName pathName(name);
+    pathName.getVoicePath(path);
 }
 
 bool GfGameVoice::isPlayEnemyVoice() const {
@@ -318,14 +309,11 @@ bool VoiceInfo::PJOB_PLAY::exec() {
         fw::SoundCategory category = acc.getObjType() == 5 ? fw::SoundCategory(15) : fw::SoundCategory(2);
         const char* folder = fw::LangUtil::getVoiceFolder();
         mm::mtl::FixStr<16> path;
-        {
-            GfVoiceName name(m_name.m_name.m_str);
-            name.getVoicePath(path);
-        }
+        GfVoiceName::fn_7100357990(path, m_name.m_name.m_str);
         mm::mtl::FixStr<128> file;
         file.format("%s%s/%s%s%s", _gfgvo::s_szVoicePath, folder, path.m_str, m_name.m_name.m_str,
                     _gfgvo::s_szVoiceExt);
-        SoundHandle handle = sound->playVoice(file.m_str, 1.0f, false, category);
+        SoundHandle handle = sound->playVoice(file.m_str, m_scale, false, category);
         m_info->setPlayInfoStart(m_voice, handle, m_obj, m_prio);
     }
     return true;

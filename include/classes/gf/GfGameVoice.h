@@ -23,8 +23,20 @@ public:
     // PJOB's as in PJOB_STOP's and PJOB_WAIT_STOP's tables
     ~GfVoiceName() {}
     // the name's first m_number characters (all of it for -1) and a '/' into path; false, path untouched, without a
-    // number (the return type is not in the symbol: inferred from the body's w0)
-    bool getVoicePath(mm::mtl::FixStr<16>& path) const;
+    // number (the return type is not in the symbol: inferred from Switch 1's w0). Switch 2 has no copy of it: only
+    // fn_7100357990 inlines it
+    bool getVoicePath(mm::mtl::FixStr<16>& path) const {
+        if (!isValid()) {
+            return false;
+        }
+        path = m_name.substr(0, m_number);
+        path += "/";
+        return true;
+    }
+    // Switch 2: the voice path of name into path (a GfVoiceName of name, then getVoicePath, inlined); playVoice,
+    // playNarrationVoice and PJOB_PLAY::exec call it with the path first (x0) and the name (x1) where Switch 1 built
+    // the GfVoiceName in place. Static: no object reaches it
+    static void fn_7100357990(mm::mtl::FixStr<16>& path, const char* name);
     // the name holds a character ID (1.0.0's gf::GfVoiceName::isValid() const, 0x71003599EC; 3.0.1 inlines it)
     bool isValid() const { return m_number != 0; }
     // the number the name's first m_number digits spell (1.0.0's gf::GfVoiceName::getCharaId() const, 0x710035B8D0;
@@ -90,8 +102,8 @@ public:
     class PJOB_PLAY : public PJOB {
     public:
         PJOB_PLAY(VoiceInfo* info, GAME_VOICE_HANDLE* voice, const ParamObj& obj, const GfVoiceName& name,
-                  CV_PRIO prio)
-            : PJOB(info), m_voice(voice), m_obj(obj), m_name(name), m_prio(prio) {}
+                  CV_PRIO prio, float scale)
+            : PJOB(info), m_voice(voice), m_obj(obj), m_name(name), m_prio(prio), m_scale(scale) {}
         virtual ~PJOB_PLAY() {}  // slot 0
         virtual bool exec();  // slot 2
         virtual const GfVoiceName* getName() { return &m_name; }  // slot 3
@@ -101,6 +113,9 @@ public:
         ParamObj m_obj;
         GfVoiceName m_name;
         CV_PRIO m_prio;
+        // Switch 2: playVoice's scale (addPlay stores its s0 at 0x48, operator new and the D0 take 0x50); exec hands
+        // it to GfSound::playVoice (the name is not the original's)
+        float m_scale;
     };
     // table 0x7100B56B98
     class PJOB_STOP : public PJOB {
@@ -125,7 +140,8 @@ public:
     void clear();
     void checkInvalid(const fw::UpdateInfo& info);
     void update(const fw::UpdateInfo& info);
-    void addPlay(GAME_VOICE_HANDLE* voice, const ParamObj& obj, const GfVoiceName& name, CV_PRIO prio);
+    // Switch 2 adds playVoice's scale (s0, kept in d8 and stored in the PJOB_PLAY)
+    void addPlay(GAME_VOICE_HANDLE* voice, const ParamObj& obj, const GfVoiceName& name, CV_PRIO prio, float scale);
     void setPlayInfoStart(GAME_VOICE_HANDLE* voice, SoundHandle sound, const ParamObj& obj, CV_PRIO prio);
     void setPlayInfoStop(CV_PRIO prio);
     // queues a stop unless the queue is full or nothing plays (GfGameVoice::destroyVoiceAll; the name is not the

@@ -295,6 +295,8 @@ void GfDropitemEmitter::seqWaitEndDrop(float dt) {
 GfFobjDropitem::GfFobjDropitem(GF_OBJ_HANDLE* handle) {
     m_se[0] = 0;
     m_se[1] = 0;
+    m_se[2] = 0;
+    m_se[3] = 0;
     m_limitType = 0;
     m_rarity = 0;
     m_handle = handle;
@@ -310,7 +312,7 @@ GfFobjDropitem::GfFobjDropitem(GF_OBJ_HANDLE* handle) {
     m_jumpDistance = 0.0f;
     m_destroyRequested = false;
     m_effect = 0;
-    pad_0x58[0] = 0;
+    m_reserved14 = 0;
 }
 
 GfFobjDropitem::~GfFobjDropitem() {}

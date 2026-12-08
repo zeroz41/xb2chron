@@ -90,21 +90,20 @@ public:
     // nothing to drop)
     static float emitDropitems(const EmitInfo& info);
 
-    // the item's row of the field object table (initialize reads them by name; the names are not the original's)
-    // [0] "dropSE" (update plays it at the first bounce), [1] "getdropSE" (played when the item is taken); the
-    // constructor zeroes both as one block
-    unsigned short m_se[2];
+    // Switch 2 layout (the constructor, initialize, update; GfObjFactory::createFieldObj allocates 0x60)
+    // the item's row of the field object table (fn_71002DEA60, called by initialize on 0x8, reads them by name;
+    // the names are not the original's): [0] "dropSE" (update plays it at the first bounce), [1] "getdropSE"
+    // (played when the item is taken), [2] "dropSEPack", [3] "getdropSEPack"; the constructor zeroes them as one
+    // block
+    unsigned short m_se[4];
     unsigned char m_limitType;  // "limitType"
-    unsigned char pad_0xd[0x1];
+    unsigned char pad_0x11[0x1];
     unsigned char m_rarity;  // the item's "Rarity" (initialize reads it when the item table has the member)
-    // the item's object: GfFobjManager finds an item by it (listenerGfObj, leaveGameField) and destroys it
-    // (GfObjUtil::destroy) (the name is not the original's)
-    GF_OBJ_HANDLE* m_handle;
-    unsigned char pad_0x18[0x8];
-    // initialize sets it from the drop angles and the param's speeds; update moves the item by it, damps it each
-    // bounce (the name is not the original's)
-    float m_velocity[3];
-    unsigned char pad_0x2c[0x4];
+    // update sets it when it sends SCOM_DESTROY_GAME_OBJ for the item, once (the name is not the original's)
+    bool m_destroyRequested;
+    // initialize copies a byte of the setup (0x90) into it (the name is not the original's)
+    unsigned char m_reserved14;
+    unsigned int m_effect;  // the item's effect handle (destroy kills it, setEventDisp shows it; the name is not the original's)
     int m_bounceCount;  // update counts the bounces up to the param's limit (the name is not the original's)
     float m_time;  // update adds each frame's time step; negative while waiting (the name is not the original's)
     // update adds each frame's time step and toggles the object's display 8 when it reaches the param's blink
@@ -112,6 +111,15 @@ public:
     float m_blinkTime;
     // update adds each frame's time step once the bounces reach the param's limit (the name is not the original's)
     float m_restTime;
+    unsigned char pad_0x2c[0x4];
+    // the item's object: GfFobjManager finds an item by it (listenerGfObj, leaveGameField) and destroys it
+    // (GfObjUtil::destroy) (the name is not the original's)
+    GF_OBJ_HANDLE* m_handle;
+    unsigned char pad_0x38[0x8];
+    // initialize sets it from the drop angles and the param's speeds; update moves the item by it, damps it each
+    // bounce (the name is not the original's)
+    float m_velocity[3];
+    unsigned char pad_0x4c[0x4];
     // the item's row of GfFobjManager's GfDropitemParams (initialize picks it; the name is not the original's)
     const GfDropitemParam* m_param;
     // initialize: the param's base plus a random part of its range (0x0/0x4); the jump's initial vertical speed
@@ -120,11 +128,6 @@ public:
     // initialize: the setup's value plus the param's base and random range (0x8/0xc); the horizontal speed follows
     // from it (the name is not the original's)
     float m_jumpDistance;
-    // update sets it when it sends SCOM_DESTROY_GAME_OBJ for the item, once (the name is not the original's)
-    bool m_destroyRequested;
-    unsigned int m_effect;  // the item's effect handle (destroy kills it, setEventDisp shows it; the name is not the original's)
-    unsigned char pad_0x58[0x1];  // initialize copies a byte of the setup (0x90) into it
-    unsigned char pad_0x59[0x60 - 0x59];  // GfObjFactory::createFieldObj allocates 0x60
 };
 }  // namespace gf
 
