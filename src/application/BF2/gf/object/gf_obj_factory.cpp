@@ -89,8 +89,6 @@
 #include <math.h>
 #include <string.h>
 
-#define GF_OBJ_FACTORY_PATH "D:/Monolithsoft/BF2/prog/application/BF2/gf/object/gf_obj_factory.cpp"
-
 namespace gf {
 
 namespace {
@@ -778,7 +776,7 @@ GF_OBJ_HANDLE* GfObjFactory::createFieldObj(const GfInitParamFobj& param) {
     GfObjSetup::createSetupParam(handle, param);
     GfObjUtil::addDebugName(handle);
     if (param.m_isDropItem) {
-        GfFobjDropitem* item = new (getAllocator(ALLOCATOR(0)), GF_OBJ_FACTORY_PATH, 2705, 8) GfFobjDropitem(handle);
+        GfFobjDropitem* item = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFobjDropitem(handle);
         GfFobjManager::registFiledObj(item);
     }
     manager->callGfObjListener(IGfObjListener::OBJEVT(1), handle);
@@ -1193,7 +1191,7 @@ anm::Skeleton* fn_7100540BB4(GF_ASSET_HANDLE* asset) {
 GfExtendPacking* fn_7100540CC4(GF_ASSET_HANDLE* asset, const char* name, GfFileIdx skeletonFile,
                                const char* skeletonName, unsigned int count, const GfFileIdx* files,
                                const anm::Skeleton* srcSkeleton) {
-    GfExtendPacking* packing = new (getAllocator(ALLOCATOR(0)), GF_OBJ_FACTORY_PATH, 3331, 8) GfExtendPacking();
+    GfExtendPacking* packing = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfExtendPacking();
     GfAssetManager::setExtendResource(asset, 0, packing);
     arc::CArcData arcs[4];
     for (unsigned int i = 0; i < count; i++) {

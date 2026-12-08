@@ -3671,11 +3671,13 @@ QuestListAcc::QuestListAcc() {
 }
 
 void QuestListAcc::clear() {
-    memset(m_listIndex, 0, sizeof(m_listIndex) + sizeof(m_listCount));
+    memset(m_listIndex, 0, sizeof(m_listIndex));
+    m_listCount = 0;
     for (int i = 0; i < 6; i++) {
         m_list[i].clear();
     }
-    memset(m_taskIndex, 0, sizeof(m_taskIndex) + sizeof(m_taskCount));
+    memset(m_taskIndex, 0, sizeof(m_taskIndex));
+    m_taskCount = 0;
     for (int i = 0; i < 6; i++) {
         m_task[i].clear();
     }

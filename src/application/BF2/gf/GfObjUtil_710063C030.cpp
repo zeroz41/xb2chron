@@ -87,26 +87,22 @@ namespace gf {
 
 void bindPadResources() {
     if (fw::PadResEventManager* manager = fw::PadResEventManager::sys()) {
-        manager->setup(5, getAllocator(ALLOCATOR(0)));
+        manager->setup(6, getAllocator(ALLOCATOR(0)));
         if (fw::CommonResource* resource = GfStaticRes::search("/param/pad.pdp")) {
             arc::CArcData arc(resource->getAssetData());
-            fw::PadResEventManager::setResource(0, fw::PadEventImporter::create(arc.getFileAdr("field.pad"),
-                                                                               "T:/BF2/param/pad/data/field.pdml"));
-            fw::PadResEventManager::setResource(1, fw::PadEventImporter::create(arc.getFileAdr("battle.pad"),
-                                                                               "T:/BF2/param/pad/data/battle.pdml"));
-            fw::PadResEventManager::setResource(2, fw::PadEventImporter::create(arc.getFileAdr("camera.pad"),
-                                                                               "T:/BF2/param/pad/data/camera.pdml"));
-            fw::PadResEventManager::setResource(3, fw::PadEventImporter::create(arc.getFileAdr("target.pad"),
-                                                                               "T:/BF2/param/pad/data/target.pdml"));
-            fw::PadResEventManager::setResource(4, fw::PadEventImporter::create(arc.getFileAdr("system.pad"),
-                                                                               "T:/BF2/param/pad/data/system.pdml"));
+            fw::PadResEventManager::setResource(0, fw::PadEventImporter::create(arc.getFileAdr("field.pad"), ""));
+            fw::PadResEventManager::setResource(1, fw::PadEventImporter::create(arc.getFileAdr("battle.pad"), ""));
+            fw::PadResEventManager::setResource(2, fw::PadEventImporter::create(arc.getFileAdr("camera.pad"), ""));
+            fw::PadResEventManager::setResource(3, fw::PadEventImporter::create(arc.getFileAdr("target.pad"), ""));
+            fw::PadResEventManager::setResource(4, fw::PadEventImporter::create(arc.getFileAdr("system.pad"), ""));
+            fw::PadResEventManager::setResource(5, fw::PadEventImporter::create(arc.getFileAdr("mplus.pad"), ""));
         }
     }
 }
 
 void unbindPadResource() {
     if (fw::PadResEventManager* manager = fw::PadResEventManager::sys()) {
-        for (unsigned int i = 0; i < 5; i++) {
+        for (unsigned int i = 0; i < 6; i++) {
             fw::PadResEventManager::setResource(i, nullptr);
         }
         manager->cleanup();
