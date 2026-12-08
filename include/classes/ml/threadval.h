@@ -3,6 +3,7 @@
 
 #include <string.h>
 
+#include "classes/ml/DevGraph.h"
 #include "classes/ml/WorkCpu.h"
 
 namespace ml {
@@ -51,10 +52,10 @@ public:
     explicit threadval(unsigned int mask = 4) {
         // the clears in ScnObjLight's constructor's order (0x7100BBD1B0: 0x810, 0x814 as a halfword, ..., 0x800)
         m_entered = false;
-        m_reserved814 = 0;
-        m_reserved815 = 0;
-        pad_818 = 0;
-        pad_81c = 0;
+        m_toPending = 0;
+        m_setBits = 0;
+        m_delay = 0;
+        m_bits = 0;
         m_state.m_flags = 0;
         m_state.m_pendingFlags = 0;
         m_cpuBank = 0;
@@ -72,7 +73,48 @@ public:
         WorkCpu::removeSwap(this);
         m_entered = false;
     }
-    virtual void tvSwap(unsigned char renderBank, unsigned char cpuBank) {}  // slot 2 (its body is not modelled yet)
+    // slot 2: brings m_bits into the state once m_delay has counted down (m_toPending == 1: into m_pendingFlags; on
+    // with m_setBits, else off), copies the calculation copy everywhere while DevGraph::fn_7100B872E0 is set, then
+    // moves m_cpu to the work's calculation bank; at 30 fps the render side reads the calculation copies (m_render
+    // to the render bank's), else a copying value (state bit 0) carries over into the new calculation copy
+    virtual void tvSwap(unsigned char renderBank, unsigned char cpuBank) {
+        if (m_delay == 0) {
+            unsigned char toPending = m_toPending;
+            unsigned short bits = m_bits;
+            if (toPending == 1) {
+                if (m_setBits) {
+                    m_state.m_pendingFlags |= bits;
+                } else {
+                    m_state.m_pendingFlags &= ~bits;
+                }
+            } else {
+                if (m_setBits) {
+                    m_state.m_flags |= bits;
+                } else {
+                    m_state.m_flags &= ~bits;
+                }
+            }
+            m_bits = 0;
+        } else if (m_delay > 0) {
+            m_delay--;
+        }
+        if (DevGraph::fn_7100B872E0()) {
+            copyCpu();
+        }
+        int fps = DevGraph::fn_7100B871A0();
+        bool copy = (m_state.m_flags & 1) || (m_state.m_pendingFlags & 1);
+        if (fps == 30) {
+            if (copy) {
+                m_cpu->fn_7100BBFCE0(m_render);
+            }
+            m_render = &m_buf[0][renderBank];
+        } else if (copy) {
+            m_cpu->fn_7100BBFCE0(&m_buf[0][cpuBank]);
+        }
+        m_cpu = &m_buf[0][cpuBank];
+        m_cpu->fn_7100147910();
+        m_ratio = 0.0f;
+    }
     // slot 3: the time's share of a 30 fps frame left, and the render copy the work's banks pick takes it (0 and no
     // blend while _mlwcpu::s_bNoBlend is set, the global mask lacks m_mask or bit 1 of the state is set)
     virtual void fn_71007B1E50(float time, unsigned char renderBank, unsigned char nextBank, unsigned char cpuBank) {
@@ -122,16 +164,17 @@ public:
     unsigned int m_mask;     // the constructor's mask (4 unless given); slot 3 tests it against _mlwcpu::s_blendMask (name not the original's)
     bool m_entered;           // set after entrySwap, cleared by the destructor (the name is not the original's)
     unsigned char pad_811[0x3];
-    unsigned char m_reserved814;  // m_reserved814/815: the constructors clear both (one halfword store); no reader found yet
-                                  // (names not the original's)
-    unsigned char m_reserved815;
-    int pad_818;              // the swap counts it down
-    unsigned short pad_81c;   // bits the swap moves into m_state.m_flags or m_pendingFlags
-    // at 0x820: the constructor clears it with one 32-bit store after pad_81c's 16-bit one
+    // what the swap does with m_bits once m_delay is 0: 1 moves them into m_state.m_pendingFlags, else m_flags;
+    // m_setBits turns them on, else off; the constructors clear both (one halfword store; names not the original's)
+    unsigned char m_toPending;
+    unsigned char m_setBits;
+    int m_delay;              // the swaps left before m_bits move (the swap counts it down; name not the original's)
+    unsigned short m_bits;    // bits the swap moves into m_state.m_flags or m_pendingFlags (name not the original's)
+    // at 0x820: the constructor clears it with one 32-bit store after m_bits' 16-bit one
     struct alignas(4) STATE {
         bool isCopy() const { return m_flags & 1; }
         unsigned short m_flags;  // bit 0: setCopy's (the name is not the original's)
-        unsigned short m_pendingFlags;  // bits the swap moves in from pad_81c; slot 3 tests bit 1 of both (name not the original's)
+        unsigned short m_pendingFlags;  // bits the swap moves in from m_bits; slot 3 tests bit 1 of both (name not the original's)
     } m_state;
 };
 }  // namespace ml

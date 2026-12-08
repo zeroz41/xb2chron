@@ -46,15 +46,19 @@ void HateRingManager::Create() {
     new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) HateRingManager;
 }
 
-void HateRingManager::Destroy() {
-    HateRingManager* manager = get();
+inline void HateRingManager::Finalize() {
     int i = 0;
-    RING_DATA* ring = manager->m_rings;
+    RING_DATA* ring = m_rings;
     do {
         ring->Reset();
         ring++;
         i++;
     } while (i < 93);
+}
+
+void HateRingManager::Destroy() {
+    HateRingManager* manager = get();
+    manager->Finalize();
     delete manager;
 }
 
@@ -124,7 +128,7 @@ void HateRingManager::UpdateArrow(int index, RING_DATA& ring, float deltaTime) {
         ring.m_pos = target;
     }
     mm::Vec3 dir = target - pos;
-    mm::Vec3 arrow(rate * dir.x + pos.x, rate * dir.y + pos.y, rate * dir.z + pos.z);
+    mm::Vec3 arrow = pos + dir * rate;
     arrow.y += sinf(rate * 3.1415927f) * mm::clamp(Misc::CalcLengthXZ(dir) * 0.25f, 2.0f, 4.0f);
     fw::EffectManager::sys()->updateHateArrow(ring.m_arrowEffect, arrow, 0.0f, 1.0f, mm::Col4::white);
 }
@@ -173,16 +177,16 @@ void HateRingManager::SetData(int index, gf::GF_OBJ_HANDLE* handle, int target) 
             }
         }
         if (target >= 0) {
-            int prev = ring.m_target;
+            bool first = ring.m_target < 0;
             gf::GF_OBJ_HANDLE* driver = gf::GfGameParty::getHandleDriver(target, static_cast<gf::PTPOS>(0));
             BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(driver);
             if (chr != nullptr) {
-                chr->NotifyGetHateTarget(index, prev < 0);
+                chr->NotifyGetHateTarget(index, first);
             }
             gf::GF_OBJ_HANDLE* blade = gf::GfGameParty::getHandleBlade(target, -1);
             chr = CharacterManager::sys()->GetCharacterConst(blade);
             if (chr != nullptr) {
-                chr->NotifyGetHateTarget(index, prev < 0);
+                chr->NotifyGetHateTarget(index, first);
             }
         }
         ring.m_target = target;

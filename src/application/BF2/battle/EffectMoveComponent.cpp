@@ -48,10 +48,7 @@ void EffectMoveComponent::UpdateNormal(float dt, float frame, const mm::Vec3& po
         return;
     }
     float length = m_speed * m_speedRate * frame;
-    mm::Vec3 move;
-    move.x = m_dir.x * length;
-    move.y = m_dir.y * length;
-    move.z = m_dir.z * length;
+    mm::Vec3 move = m_dir * length;
     m_moveLength += length;
     m_moveLengthXZ += Misc::CalcLengthXZ(move);
     if (m_gravity != 0.0f) {
@@ -74,13 +71,14 @@ void EffectMoveComponent::UpdateNormal(float dt, float frame, const mm::Vec3& po
 void EffectMoveComponent::UpdateBounce(float dt, float frame, const mm::Vec3& pos) {}
 
 void EffectMoveComponent::UpdateLinkObj(float dt, float frame, const mm::Vec3& pos) {
-    mm::Vec3 target = mm::Mat44::identity.getTrans();
+    // a matrix: Switch 2 keeps identity's translation row whole and, after the bone, rebuilds it with w = 1.0
+    mm::Mat44 mtx = mm::Mat44::identity;
     gf::GfObjAcc acc(m_linkObj.m_obj);
     int bone = acc.getBoneIdx(m_linkObj.m_bone);
     if (bone >= 0) {
         fw::Transform transform;
         acc.getBoneTransform(transform, bone);
-        target = transform.position;
+        mtx.setTrans(transform.position);
     }
     float rate;
     if (m_linkObj.m_time <= frame) {
@@ -90,17 +88,16 @@ void EffectMoveComponent::UpdateLinkObj(float dt, float frame, const mm::Vec3& p
         rate = frame / m_linkObj.m_time;
         m_linkObj.m_time -= frame;
     }
-    mm::Vec3 next = (1.0f - rate) * pos + target * rate;
-    m_velocity.x = next.x - pos.x;
-    m_velocity.y = next.y - pos.y;
-    m_velocity.z = next.z - pos.z;
+    mm::Vec3 next = (1.0f - rate) * pos + mtx.getTrans() * rate;
+    m_velocity = next - pos;
     if (rate < 1.0f && m_gravity != 0.0f) {
         float speed = m_speed * frame;
         float y = m_dir.y * speed;
         float prev = m_gravityTime;
         m_gravityTime += dt;
         float time = m_gravityTime;
-        y -= m_gravity * (time * time - prev * prev);
+        float fall = m_gravity * (time * time - prev * prev);
+        y -= fall;
         m_velocity.y = m_velocity.y + fmaxf(y, 0.0f);
     }
 }
@@ -117,7 +114,7 @@ void EffectMoveComponent::UpdateUp(float dt, float frame, const mm::Vec3& pos) {
     }
     m_velocity.x = 0.0f;
     m_velocity.z = 0.0f;
-    m_velocity.y += rate * m_speed;
+    m_velocity.y += m_speed * rate;
 }
 
 void EffectMoveComponent::Update(const fw::UpdateInfo& info, const mm::Vec3& pos) {
@@ -127,7 +124,8 @@ void EffectMoveComponent::Update(const fw::UpdateInfo& info, const mm::Vec3& pos
     float dt = info.m_deltaTime;
     float frame = dt * 30.0f;
     m_time += dt;
-    (this->*m_apUpdateFuncList[m_type - 1])(dt, frame, pos);
+    // an unsigned index: the original zero-extends m_type - 1 (ubfiz)
+    (this->*m_apUpdateFuncList[m_type - 1u])(dt, frame, pos);
 }
 
 }  // namespace btl

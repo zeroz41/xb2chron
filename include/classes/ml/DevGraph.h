@@ -66,6 +66,9 @@ public:
     // changes it); placed between setVSync and setRenderState. layer::LayerObj keeps two calculation banks at 30
     // and three otherwise
     static int fn_7100B871A0();
+    // Switch 2: the bool global lbl_71011D2669 (between fn_7100B871A0 and the DevGraph statics after it in the
+    // unit); threadval's tvSwap copies the calculation copy over all six while it is set
+    static bool fn_7100B872E0();
     static int fontGetWidth(const char* text, FONT_STYLE style, float scale);
     // draws text through the object's fontDrawSys over a filled rectangle of backCol the size of the text (when
     // backCol's alpha is above 0; DevFontLayer::renderQue)

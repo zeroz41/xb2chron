@@ -38,6 +38,11 @@
 
 namespace btl {
 
+BattleManager::BattleManager(const gf::GfSetupParam& param)
+    : m_rescueWaitTime(0.0f), m_initialized(false), m_active(true), m_gameOver(false), m_winVoicePlayed(false) {
+    Initialize(param);
+}
+
 void BattleManager::Initialize(const gf::GfSetupParam& param) {
     gf::GfEvent::addEventCallback(this);
     BattleGlobal::Create();
@@ -57,7 +62,7 @@ void BattleManager::Initialize(const gf::GfSetupParam& param) {
     SirenBattleManager::Create();
     mm::mtl::Singleton<ai::AiManager>::getPtr()->init();
     m_initialized = true;
-    pad_15 = true;
+    m_active = true;
 }
 
 BattleManager::~BattleManager() {
@@ -65,10 +70,8 @@ BattleManager::~BattleManager() {
 }
 
 void BattleManager::build(const gf::GfSetupParam& param) {
-    BattleManager* manager =
 #line 112
-        new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BattleManager;
-    manager->Initialize(param);
+    new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BattleManager(param);
 }
 
 void BattleManager::destroy() {
@@ -144,26 +147,26 @@ void BattleManager::update(const fw::UpdateInfo& info) {
 }
 
 void BattleManager::Update(const fw::UpdateInfo& info) {
-    if (!pad_15) {
+    if (!m_active) {
         return;
     }
     bool gameOver = CheckGameOver(info);
     if (gameOver) {
-        if (!pad_17) {
+        if (!m_winVoicePlayed) {
             mm::mtl::PtrSingleton<CharacterManager>::sys()->PlayEnemyWinVoice();
-            pad_17 = true;
+            m_winVoicePlayed = true;
         }
-        pad_16 = true;
+        m_gameOver = true;
         if (Utility::IsEnableDeadSequence()) {
             gf::GfPlayFactory::createPlayerDead(static_cast<gf::GfPlayerDead>(1));
-            pad_16 = false;
+            m_gameOver = false;
         }
     } else {
-        pad_16 = false;
-        pad_17 = false;
+        m_gameOver = false;
+        m_winVoicePlayed = false;
     }
     BattleGlobal* global = mm::mtl::PtrSingleton<BattleGlobal>::sys();
-    float rate = pad_10 * (1.0f / 15.0f);
+    float rate = m_rescueWaitTime * (1.0f / 15.0f);
     global->m_gameOver = gameOver;
     global->pad_aa4 = rate;
     CheckBattle();
@@ -260,7 +263,7 @@ void BattleManager::gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const&) {
             manager->NotifyMapChange();
         }
     }
-    pad_15 = static_cast<int>(gev) == 7;
+    m_active = static_cast<int>(gev) == 7;
 }
 
 void BattleManager::NotifyQuestTask(unsigned int id) {

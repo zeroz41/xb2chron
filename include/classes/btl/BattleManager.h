@@ -14,7 +14,8 @@ namespace btl {
 // GfEvent::addEventCallback)
 class BattleManager : public ::mm::mtl::PtrSingleton< ::btl::BattleManager>, public gf::IGfEvent {
 public:
-    BattleManager() : pad_10(0.0f), m_initialized(false), pad_15(true), pad_16(false), pad_17(false) {}
+    // Switch 2: out of line (build tail-calls it); it calls Initialize
+    BattleManager(const gf::GfSetupParam& param);
     static void build(const gf::GfSetupParam& param);
     static void destroy();
     static void update(const fw::UpdateInfo& info);
@@ -36,11 +37,14 @@ public:
     static bool isInitialized();
     static void NotifyQuestTask(unsigned int id);
     void QuestTaskProc(unsigned int id);
-    float pad_10;  // a timer: Update loads it as a float
+    // (the field names below are not the original's)
+    // CheckGameOver: how long the downed leader has waited for a rescue (game over at 15); Update hands
+    // m_rescueWaitTime / 15 to BattleGlobal
+    float m_rescueWaitTime;
     bool m_initialized;
-    bool pad_15;
-    bool pad_16;
-    bool pad_17;
+    bool m_active;  // Update does nothing while clear; Initialize sets it, gevMapjump sets it for GEV 7 only
+    bool m_gameOver;  // Update sets it on game over (unless the dead sequence starts); CheckGameOver answers it
+    bool m_winVoicePlayed;  // Update plays CharacterManager::PlayEnemyWinVoice once per game over
 };
 }  // namespace btl
 

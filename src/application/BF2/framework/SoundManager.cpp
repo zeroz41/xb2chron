@@ -177,6 +177,10 @@ void SoundManager::setCategoryPitch(SoundCategory category, float pitch, float f
     fn_710072C480(category, pitch, fade);
 }
 
+void SoundManager::fn_7100198970(const mm::mtl::FixStr<128>& bank) {
+    fn_710072CEC0(bank);
+}
+
 void SoundManager::fn_7100198980() {
     fn_7100728A80(LangUtil::getVoiceType() == 0 ? 1 : 2);
 }

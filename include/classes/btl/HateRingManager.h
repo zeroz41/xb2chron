@@ -41,6 +41,11 @@ public:
     virtual ~HateRingManager();  // slot 0
     static void Create();
     static void Destroy();
+    // resets every ring (destroying their effects); Destroy calls it before deleting the manager. Defined inline
+    // in hate_ring_manager.cpp. Switch 2 evidence: Destroy deletes with no null check, which a member call on the
+    // manager before the delete gives (as in TalkManager's and EffectManager's Destroy); the name follows theirs
+    // and is not the original's
+    void Finalize();
     // 1.0.0's name: 3.0.1's BattleManager::update calls it between ChainAttackManager::PreUpdate and
     // EffectManager's, where 1.0.0's calls HateRingManager::PreUpdate. 2.0.0's symbols name it.
     static void PreUpdate(const fw::UpdateInfo& info);

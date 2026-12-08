@@ -10,6 +10,7 @@
 #include "classes/fw/SoundResSourceManager.h"
 #include "classes/fw/SoundReferenceObject.h"
 #include "mm/mtl/FixedVector.h"
+#include "mm/mtl/FixStr.h"
 #include "classes/fw/unit_7100728860.h"
 
 namespace fw { class UpdateInfo; }
@@ -49,6 +50,9 @@ public:
     // Switch 2: hands the sound library the voice language LangUtil::setVoiceType selected (1: Japanese, 2: the
     // others) through fn_7100728A80; called on the instance, its this unused
     void fn_7100198980();
+    // Switch 2: releases the sound bank of that name (fn_710072CEC0; GfEvtSe::destroySe passes "<file>.bnk");
+    // called on the instance, its this unused
+    void fn_7100198970(const mm::mtl::FixStr<128>& bank);
     // a new handle: the next of m_uniqueID's serial numbers, category in the top byte
     static unsigned int getUniqueID(SoundCategory category);
     void setListeningPoint(const mm::Mat44& mtx);

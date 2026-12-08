@@ -65,17 +65,21 @@ public:
         int m_actionMax;  // LayerAccAction::getActionMax
         // the action running when the object's STATE_PARTS_ACTION is set (LayerAccAction::getRunningActIdx and
         // setRunningActSec)
-        float m_runningSec;
+        float m_runningSec;  // 0x14
+        // 0x18 (SW2): the least time the next update reaches when fn_7100B86C10(0) holds: updateAction raises
+        // its step to reach it and sets it to m_runningSec + 1/30 (at most the action's m_sec); cleared with
+        // m_runningSec (the name is not the original's)
+        float m_minNextSec;
         // the running action's time step and its reciprocal: the actcmd_ interpolations move 1 / ((end -
         // m_runningSec) * m_stepRate) of the way each update, none when m_stepSec is 0
-        float m_stepSec;   // 0x18
-        float m_stepRate;  // 0x1C
-        unsigned int m_runningIdx;
+        float m_stepSec;   // 0x1C
+        float m_stepRate;  // 0x20
+        unsigned int m_runningIdx;  // 0x24
         // bit 0 (FLAG_CMD_START) is set when the running action's commands start over: LayerActDef::actcmd_animfrm
         // then takes the command's start and end frames
         enum { FLAG_CMD_START = 0x1 };
-        unsigned int m_flags;  // 0x24
-        int* m_cmdWork;  // 0x28: one int per command, cleared by setupAction (the block follows this one)
+        unsigned int m_flags;  // 0x28
+        int* m_cmdWork;  // 0x30: one int per command, cleared by setupAction (the block follows this one)
     };
     // the action data's header (setupAction; the type and field names are not the original's)
     struct ActionHeader {
@@ -89,9 +93,10 @@ public:
     // the running action's start: its commands start over and its LyrActionData flags (bits 1..6) turn STATE_HIDE,
     // STATE_DISP and STATE_ANIME_PAUSE on or off (inlined in setupAction and updateAction; the name is not the
     // original's)
-    void startAction() {
+    inline void startAction() {
         m_actionData->m_flags |= ActionWork::FLAG_CMD_START;
         m_actionData->m_runningSec = 0.0f;
+        m_actionData->m_minNextSec = 0.0f;
         const LyrActionData* action = m_actionData->m_actions + m_actionData->m_runningIdx;
         if (action->m_flags & 0x7E) {
             if (action->m_flags & 0x2) {

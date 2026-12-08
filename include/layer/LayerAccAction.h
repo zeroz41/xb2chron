@@ -2,6 +2,7 @@
 #define LAYER_LAYERACCACTION_H
 
 namespace layer { class LayerBase; }
+namespace layer { class LayerActBase; }
 
 namespace layer {
 // access to a layer object's actions (animations): UIImageObject starts, stops and reads them
@@ -18,6 +19,9 @@ public:
     bool actionID(unsigned int id);
     bool actionName(const char* name);  // starts the action of that name; false when there is none
     void actionEnd();
+    // m_layer as the action object it is (defined in LayerAccObjBase.cpp; setRunningActSec reads m_layer again for
+    // each store; the name is not the original's)
+    inline LayerActBase* getActBase() const;
 
     LayerBase* m_layer;  // the constructor's
 };

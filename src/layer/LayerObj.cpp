@@ -310,6 +310,7 @@ void LayerActBase::setupAction(unsigned char* work, const unsigned char* data) {
     m_actionData->m_actionMax = header->m_actionNum;
     m_actionData->m_actions = reinterpret_cast<const LyrActionData*>(data + header->m_actionOfs);
     m_actionData->m_runningSec = 0.0f;
+    m_actionData->m_minNextSec = 0.0f;
     m_actionData->m_runningIdx = 0;
     m_actionData->m_flags = 0;
     if (header->m_cmdWorkNum != 0) {
@@ -320,6 +321,7 @@ void LayerActBase::setupAction(unsigned char* work, const unsigned char* data) {
         m_actionData->m_runningIdx = header->m_startIdx;
         m_actionData->m_flags |= ActionWork::FLAG_CMD_START;
         m_actionData->m_runningSec = 0.0f;
+        m_actionData->m_minNextSec = 0.0f;
     }
 }
 void LayerActBase::actionIdx(unsigned int index) {
@@ -395,7 +397,7 @@ bool LayerActBase::actcmd_numrot(const unsigned char*& cmd) {
     if (data->m_stepSec != 0.0f) {
         const float* arg = reinterpret_cast<const float*>(cmd);
         wait = !(arg[2] <= data->m_runningSec);
-        float rot = fmodf(m_initParam.m_rot + data->m_stepSec * arg[1], 6.2831855f);
+        float rot = fmodf(m_initParam.m_rot + arg[1] * data->m_stepSec, 6.2831855f);
         setInitRot(rot);
     }
     cmd += 12;

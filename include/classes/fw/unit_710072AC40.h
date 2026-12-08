@@ -30,6 +30,9 @@ void fn_710072CBB0(int category, float volume, float fade);  // update: the mast
 void fn_710072E190(bool flag);  // setupGameType hands it its flag
 bool fn_710072C900(const mm::mtl::FixStr<128>& name);  // isLoop(id, pack): whether the sound of that name loops
 bool fn_710072D490(const mm::mtl::FixStr<128>& bank);  // SoundManager::fn_7100199120: the bank ("<pack>.bnk") is loaded
+// SoundManager::fn_7100198970's: releases a bank by name ("<name>.bnk": GfEvtSe::destroySe; the manager's
+// destructor and finalize call it too)
+void fn_710072CEC0(const mm::mtl::FixStr<128>& bank);
 }  // namespace fw
 
 #endif

@@ -11,6 +11,12 @@
 
 namespace gf {
 
+GfChainAttack::GfChainAttack() : m_state(0) {
+    for (int i = 0; i < 3; i++) {
+        m_drivers[i] = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    }
+}
+
 GfChainAttack::~GfChainAttack() {}
 
 void GfChainAttack::createPartyDriver() {

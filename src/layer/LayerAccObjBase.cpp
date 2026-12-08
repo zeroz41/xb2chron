@@ -121,6 +121,8 @@ void LayerAccManager::setGamma(float gamma) { mm::mtl::PtrSingleton<LayerManager
 
 LayerAccAction::LayerAccAction(LayerBase* layer) : m_layer(layer) {}
 
+inline LayerActBase* LayerAccAction::getActBase() const { return static_cast<LayerActBase*>(m_layer); }
+
 bool LayerAccAction::isActionData() const { return static_cast<LayerActBase*>(m_layer)->m_actionData != nullptr; }
 
 bool LayerAccAction::isRunning() const {
@@ -143,10 +145,9 @@ unsigned int LayerAccAction::getRunningActIdx() const {
 }
 
 void LayerAccAction::setRunningActSec(float sec) {
-    LayerActBase* act = static_cast<LayerActBase*>(m_layer);
-    if ((act->m_stateFlags & LayerObj::STATE_PARTS_ACTION) ||
-        (act->getFlags(LayerManager::s_nDebIdx) & LayerObj::FLAG_ACTION_RUNNING)) {
-        act->m_actionData->m_runningSec = sec;
+    if (isRunning()) {
+        getActBase()->m_actionData->m_runningSec = sec;
+        getActBase()->m_actionData->m_minNextSec = sec;
     }
 }
 
@@ -485,6 +486,8 @@ LayerAccFormat::LayerAccFormat(const void* data) : m_type(0), m_hasData(false), 
 
 LayerAccLayoutObj::LayerAccLayoutObj(LayerBase* layer) : m_layer(layer) {}
 
+inline LayerObjLayout* LayerAccLayoutObj::getLayoutObj() const { return static_cast<LayerObjLayout*>(m_layer); }
+
 void LayerAccLayoutObj::setViewPortMode(bool enable) {
     LayerObjLayout* obj = static_cast<LayerObjLayout*>(m_layer);
     if (enable) {
@@ -503,9 +506,8 @@ void LayerAccLayoutObj::setViewPort(float x, float y, float width, float height)
 }
 
 void LayerAccLayoutObj::createPriorityTbl(unsigned int count) {
-    LayerObjLayout* obj = static_cast<LayerObjLayout*>(m_layer);
-    obj->m_priorityTblCount[LayerManager::s_nStkIdx] = count;
-    obj->offFlag(LayerObj::FLAG_PRIORITY_TBL);
+    getLayoutObj()->m_priorityTblCount[LayerManager::s_nStkIdx] = count;
+    getLayoutObj()->offFlag(LayerObj::FLAG_PRIORITY_TBL);
 }
 
 void LayerAccLayoutObj::setAutoAnchorMode(LAYER_ANCHOR anchor) { static_cast<LayerObjLayout*>(m_layer)->m_anchorMode = anchor; }

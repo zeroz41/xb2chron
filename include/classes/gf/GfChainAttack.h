@@ -14,13 +14,7 @@ namespace gf {
 // opens
 class GfChainAttack : public ::mm::mtl::PtrSingleton< ::gf::GfChainAttack> {
 public:
-    // inline: create makes it (the symbols name no constructor)
-    // (create's code stores the handles last to first)
-    GfChainAttack() : m_state(0) {
-        for (int i = 2; i >= 0; i--) {
-            m_drivers[i] = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
-        }
-    }
+    GfChainAttack();  // Switch 2: out of line (create calls it)
     virtual ~GfChainAttack();  // slot 0
 
     // a driver model for each of the party's first three drivers

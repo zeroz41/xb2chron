@@ -2,6 +2,7 @@
 #define LAYER_LAYERACCLAYOUTOBJ_H
 
 namespace layer { class LayerBase; }
+namespace layer { class LayerObjLayout; }
 namespace grlib { class CGLibTextureBuffer; }
 
 namespace layer {
@@ -29,6 +30,9 @@ public:
     // a polygon object of vertexCount vertices and indexCount indices under it; null when it makes none
     LayerBase* createPolyObj(unsigned int width, unsigned int height, unsigned short vertexCount,
                              unsigned short indexCount, LayerPrimitiveType type);
+    // m_layer as the layout object it is (defined in LayerAccObjBase.cpp; createPriorityTbl reads m_layer again for
+    // each access; the name is not the original's)
+    inline LayerObjLayout* getLayoutObj() const;
 
     LayerBase* m_layer;  // the constructor's
     unsigned char pad_08[0x8];  // 0x10 long: its users' frames keep 0x10 for it
