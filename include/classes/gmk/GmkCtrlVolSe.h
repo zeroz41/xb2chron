@@ -40,7 +40,7 @@ public:
     void update(float dt);
     bool isPlayEnd() const;
     void create(const CreateInfo& info);
-    unsigned char pad_18[0x8];
+    // 0x18: alignment gap (GmkDoor's copy constructor skips it)
     CreateInfo m_info;          // 0x20: what create was given (dispose resets it)
     // 0x60: the playing sound (0: none; Switch 2: 64 bits, ~0 for none: isPlayEnd reads x1 there)
     fw::SoundManager::Handle m_seHandle;

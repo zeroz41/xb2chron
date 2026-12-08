@@ -224,7 +224,7 @@ public:
     void seqDoor_Shutdowned(float dt);
     void seqDoor_SpBooted(float dt);
     void disposeGmkPhantom();
-    unsigned char pad_58[0x8];
+    // 0x58: alignment gap (the copy constructor skips it)
     // 0x60, 0x1c0, 0x250, 0x2e0: the destructor destroys them in reverse (the names are not the original's)
     GmkCamera m_camera;
     GmkPhantom m_phantom;
@@ -239,7 +239,7 @@ public:
     unsigned char pad_2c4[0x4];
     // 0x2c8: the sequence step update runs (setProgress sets it; the name is not the original's)
     void (GmkDoor::*m_seq)(float dt);
-    unsigned char pad_2d8[0x8];
+    // 0x2d8: alignment gap (the copy constructor skips it)
     GmkCtrlVolSe m_ctrlVolSe;  // 0x2e0; size 0x360 from TGmkList::getInst's stride
 };
 }  // namespace gmk

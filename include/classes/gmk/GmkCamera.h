@@ -53,7 +53,7 @@ public:
     // 1 false (meaning not known)
     static void setDispOfParty(bool disp, bool);
     void create(const CreateInfo& info);
-    unsigned char pad_8[0x8];
+    // 0x8: alignment gap (GmkDoor's copy constructor skips it)
     // 0x10: the camera's CreateInfo (the constructor builds its defaults in place: FixStr, 0/1/0/false, Vec3::zero
     // copied as one 8-byte and one 4-byte load, 0). Its m_name: create() asserts the length (FixStr's m_nLen < LEN);
     // GfFieldMapGimmick::onFsSucceeded plays the camera only when it is not empty (the name is not the original's)
@@ -62,7 +62,7 @@ public:
     // original's)
     mm::mtl::IntrusivePtr<fw::Camera> m_camera;  // a gf::GimmickCamera (GimmickCamera::create returns the base type)
     void (GmkCamera::*m_seq)(float);  // the sequence step (play() sets seqWaitToPlay; the name is not the original's)
-    unsigned char pad_158[0x8];
+    // 0x158: tail padding to the 16-byte alignment (GmkDoor's copy constructor skips it)
 };
 }  // namespace gmk
 
