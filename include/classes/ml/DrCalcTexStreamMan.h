@@ -28,6 +28,10 @@ public:
     // original's)
     DrCalcStmListObj* createTexStmListObj(const char* name);
     void release();
+    // Switch 2: DrMan::fn_71007D2220 calls it (ScnRenderDrSys::fn_71007B02E0's call) where Switch 1's DrMan::tail
+    // began with jobWait: it waits while bit 1 of the atomic word at 0x1098 is set (an acquire load, sleeping between
+    // tests)
+    void fn_71007D8420();
     // the job thread's function (setupMem hands it and the manager to WorkCpu::entryJobThread)
     static unsigned int jobUpdate(void* man, void* arg);
     void update();

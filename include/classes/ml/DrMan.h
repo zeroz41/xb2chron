@@ -104,6 +104,14 @@ public:
     // Switch 2: ScnRenderDrSys::fn_71007B02E0 calls it; it hands the object at 0x5D8 to fn_71007D8420 (1.0.0's tail
     // began with m_texStream's jobWait; Switch 2's tail no longer does). The name is not known
     void fn_71007D2220();
+    // Switch 2 (0x71007D26B0, called by fn_71008442E0): stores the flag in m_shadowDirUniformOn
+    void fn_71007D26B0(bool on);
+    // Switch 2 (0x71007D2750, 0x71007D2760): return the ints at 0x1F30 and 0x1F38 (DrCalcViewWork's
+    // fn_71007DC660/fn_71007DC930/fn_71007DF2B0 and fn_71007DE660/fn_71007DF930 read them)
+    int fn_71007D2750() const;
+    int fn_71007D2760() const;
+    // Switch 2 (0x71007D2840, DrMdoCtlSeam::calcBegin and fn_71007D8AE0 call it): sets m_seamCalcReq[s_nDblIdx]
+    void fn_71007D2840();
     void setCallBack(IDrDrawCallback* callback);
     void releaseCallBack(IDrDrawCallback* callback);
     void openPixelDebugWindow(WinProc* proc);
@@ -289,7 +297,9 @@ public:
     // DrPixlMan::callShadowCacheVariance (the name is not the original's)
     unsigned char m_shadowCacheReq[2];
     // 0x1D78 (SW2): fn_71007D26B0 (called by fn_71008442E0) stores its bool argument here
-    unsigned char pad_1D78;
+    // the constructor sets it to 1; fn_71007D2180 returns the pixel manager's shadow direction uniform only while it
+    // is 1 (the name is not the original's)
+    unsigned char m_shadowDirUniformOn;
     bool m_homeMenu;                    // 0x1D79 (SW2; SW1 0x1CC2), bkgHomeMenu(true) sets it
     bool m_autoResetScene;              // 0x1D7A (SW2): setAutoResetScene stores it, getSSRWithTrans reads it
     unsigned char pad_1D7B[0x45];  // SW2: m_seamReadErrMode is at 0x1DC0 (the constructor's 5)
@@ -372,14 +382,18 @@ public:
     // 0x1F20 (SW2): DrPixlMan::getDepthObj picks the depth target by s_nDblIdx while set, else the first (the name
     // is not the original's)
     bool m_dblDepth;
-    unsigned char pad_1F21[0x1B];
+    unsigned char pad_1F21[0xF];
+    int m_viewWorkValue0;  // 0x1F30, fn_71007D2750 returns it (the name is not the original's)
+    unsigned char pad_1F34[0x4];
+    int m_viewWorkValue1;  // 0x1F38, fn_71007D2760 returns it (the name is not the original's)
     bool m_allMiddelTexStmChk[2];       // 0x1DB8, by s_nDblStockIdx
     bool m_seamMapStmOk[2];             // 0x1DBA, setSeamMapStmOk writes [s_nDblIdx]
     // 0x1DBC: setSeamMapOn (DrMdoCtlSeam::calcBegin's call) sets [s_nDblIdx], isSeamMapOn reads [s_nDblStockIdx]
     // (the name is not the original's)
     bool m_seamCalc[2];
     // SW2: the constructor clears the byte at 0x1F44 (SW1 clears m_cameraLight); m_shdLgtType is at 0x1F48
-    unsigned char pad_1F42[0x2];
+    // 0x1F42: by s_nDblIdx, fn_71007D2840 sets it like setSeamMapOn sets m_seamCalc (the name is not the original's)
+    bool m_seamCalcReq[2];
     bool m_cameraLight;
     unsigned char pad_1DBF[0x3];
     // 0x1DC0: DrShdLgtHybrid renders the tile-based lights for 0, the clustered ones for 1, none otherwise (the name

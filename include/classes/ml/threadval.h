@@ -128,7 +128,7 @@ public:
         m_ratio = (1.0f / 30.0f - time) / (1.0f / 30.0f);
         VALUE* cpu = &m_buf[0][cpuBank];
         const VALUE* next = &m_buf[0][nextBank];
-        if (!_mlwcpu::s_bNoBlend && (m_mask & _mlwcpu::s_blendMask) != 0 && ((m_state.m_flags | m_state.m_pendingFlags) & 2) == 0) {
+        if (!_mlwcpu::s_bNoBlend && (m_mask & _mlwcpu::s_blendMask) != 0 && ((m_state.m_pendingFlags | m_state.m_flags) & 2) == 0) {
             cpu->fn_7100BBF1B0(m_ratio, &m_buf[1][renderBank], next, true);
         } else {
             cpu->fn_7100BBF1B0(0.0f, &m_buf[1][renderBank], next, false);

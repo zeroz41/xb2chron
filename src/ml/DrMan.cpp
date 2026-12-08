@@ -1437,6 +1437,16 @@ void DrMan::setAllMiddelTexStmChk(bool check) { m_allMiddelTexStmChk[s_nDblIdx] 
 
 void DrMan::setSeamMapOn() { m_seamCalc[s_nDblIdx] = true; }
 
+void DrMan::fn_71007D2220() { m_texStreamMan->fn_71007D8420(); }
+
+void DrMan::fn_71007D26B0(bool on) { m_shadowDirUniformOn = on; }
+
+int DrMan::fn_71007D2750() const { return m_viewWorkValue0; }
+
+int DrMan::fn_71007D2760() const { return m_viewWorkValue1; }
+
+void DrMan::fn_71007D2840() { m_seamCalcReq[s_nDblIdx] = true; }
+
 bool DrMan::isSeamMapOn() const { return m_seamCalc[s_nDblStockIdx]; }
 
 DrCreator::DrCreator() : m_pDrMan(DrMan::s_pTop) {}
