@@ -816,38 +816,17 @@ bool DrCalcClipWorkCone::clipTest(const mm::Vec3& pos, float radius) const {
     if (-(pos.dot(m_dir) - m_dirDotPos) > radius) {
         return false;
     }
-    float len = sqrtf(lenSq);
-    mm::Vec3 n;
-    if (len <= 1e-6f) {
-        n = mm::Vec3::zero;
-    } else {
-        n = v * (1.0f / len);
-    }
+    mm::Vec3 n = v;
+    n.normalizeEst();
     if (n.dot(m_dir) - m_cosHalf > 0.0f) {
         return true;
     }
     mm::Vec3 side = v.cross(m_dir);
     mm::Vec3 out = m_dir.cross(side);
-    float outLen = out.length();
-    if (outLen <= 1e-6f) {
-        out = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / outLen;
-        out.x = out.x * scale;
-        out.y = out.y * scale;
-        out.z = out.z * scale;
-    }
+    out.normalizeEst();
     mm::Vec3 edge = m_dir + out * m_sin;
     mm::Vec3 normal = edge.cross(side);
-    float normalLen = normal.length();
-    if (normalLen <= 1e-6f) {
-        normal = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / normalLen;
-        normal.x = scale * normal.x;
-        normal.y = scale * normal.y;
-        normal.z = scale * normal.z;
-    }
+    normal.normalizeEst();
     return normal.dot(pos) - normal.dot(m_pos) <= radius;
 }
 
@@ -862,38 +841,17 @@ int DrCalcClipWorkCone::clipTypeTest(const mm::Vec3& pos, float radius) const {
     if (-(pos.dot(m_dir) - m_dirDotPos) > radius) {
         return 0;
     }
-    float len = sqrtf(lenSq);
-    mm::Vec3 n;
-    if (len <= 1e-6f) {
-        n = mm::Vec3::zero;
-    } else {
-        n = v * (1.0f / len);
-    }
+    mm::Vec3 n = v;
+    n.normalizeEst();
     if (n.dot(m_dir) - m_cosHalf > 0.0f) {
         return 1;
     }
     mm::Vec3 side = v.cross(m_dir);
     mm::Vec3 out = m_dir.cross(side);
-    float outLen = out.length();
-    if (outLen <= 1e-6f) {
-        out = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / outLen;
-        out.x = out.x * scale;
-        out.y = out.y * scale;
-        out.z = out.z * scale;
-    }
+    out.normalizeEst();
     mm::Vec3 edge = m_dir + out * m_sin;
     mm::Vec3 normal = edge.cross(side);
-    float normalLen = normal.length();
-    if (normalLen <= 1e-6f) {
-        normal = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / normalLen;
-        normal.x = scale * normal.x;
-        normal.y = scale * normal.y;
-        normal.z = scale * normal.z;
-    }
+    normal.normalizeEst();
     return normal.dot(pos) - normal.dot(m_pos) <= radius;
 }
 

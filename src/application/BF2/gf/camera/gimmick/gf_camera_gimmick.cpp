@@ -55,7 +55,7 @@ GimmickCamera::~GimmickCamera() {}
 float GimmickCamera::getPitch(const mm::Vec3& dir, const mm::Vec3& front) {
     float yaw = getYaw(dir, front);
     mm::Vec3 a = dir;
-    mm::Vec3 b = front;
+    mm::Vec3 b(front.vec());
     float half = -yaw * 0.5f;
     float s = ::sinf(half);
     float c = ::cosf(half);

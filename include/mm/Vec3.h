@@ -96,7 +96,16 @@ public:
         uint32x4_t small = vcageq_f32(vdupq_n_f32(1e-6f), vdupq_lane_f32(e, 0));
         *reinterpret_cast<float32x4_t*>(this) = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(n), small));
     }
-    Vec3 cross(const Vec3& v) const { return Vec3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x); }
+    // on all four lanes on Switch 2: (y, z, x) and (z, x, y) by ext and a lane insert, then fmul v.4s and a fused
+    // fmls v.4s, kept whole even where one lane is read (gf::GimmickCamera::getPitch's inlined getYaw)
+    Vec3 cross(const Vec3& v) const {
+        float32x4_t a = vec();
+        float32x4_t b = v.vec();
+        return Vec3(vfmsq_f32(vmulq_f32(yzx(a), zxy(b)), zxy(a), yzx(b)));
+    }
+    // the lanes rotated to (y, z, x) and (z, x, y) (the names are not the original's)
+    static float32x4_t yzx(float32x4_t a) { return vsetq_lane_f32(vgetq_lane_f32(a, 0), vextq_f32(a, a, 1), 2); }
+    static float32x4_t zxy(float32x4_t a) { return vsetq_lane_f32(vgetq_lane_f32(a, 2), vextq_f32(a, a, 3), 0); }
     float length() const { return ::sqrtf(dot(*this)); }
     // a component infinite or NaN, or the 0xCCCCCCCC of uninitialized memory (ptlib's "!outPos.isError()")
     bool isError() const { return !(isValid(x) && isValid(y) && isValid(z)); }

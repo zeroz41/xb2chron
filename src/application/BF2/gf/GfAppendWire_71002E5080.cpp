@@ -107,15 +107,7 @@ void GfAppendWire::checkAndSetupSalvagePoint() {
             mm::Vec3 front = target.getWorldTransform().position + forward;
             m_targetPos = target.getWorldTransform().position;
             mm::Vec3 dir = front - m_targetPos;
-            float length = dir.length();
-            if (length <= 1e-6f) {
-                dir = mm::Vec3::zero;
-            } else {
-                float scale = 1.0f / length;
-                dir.x *= scale;
-                dir.y *= scale;
-                dir.z *= scale;
-            }
+            dir.normalizeEst();
             mm::Vec3 step = dir * 0.1f;
             mm::Vec3 pos = m_targetPos;
             for (unsigned int i = 1; i < 21; i++) {

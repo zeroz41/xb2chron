@@ -227,6 +227,19 @@ void GfBehaviorEnemyField::update(float dt) {
     }
 }
 
+// inline: the original has no symbol for it and inlines it in updateNaviMeshObj, moveToGoal and
+// GfComBehaviorEnemy::execTurnCmdToGoal (getMoveVec, else the goal minus the owner's position, then the isZero
+// tests and the estimate)
+inline void GfBehaviorEnemyField::getMoveDir(mm::Vec3& dir) const {
+    if (!getMoveVec(dir, pad_40)) {
+        dir = m_goalPos - m_owner->getTransform().position;
+        if (pad_20 != 3) {
+            dir.y = 0.0f;
+        }
+    }
+    dir.normalize();
+}
+
 void GfBehaviorEnemyField::updateNaviMeshObj(float dt) {
     if (pad_40 != nullptr && (pad_40->m_flags & 2) && m_moveSpeed.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) &&
         !isArrivedToGoal()) {
@@ -268,9 +281,10 @@ void GfBehaviorEnemyField::moveToGoal(float) {
         mm::Vec3 dir;
         getMoveDir(dir);
         m_velocity += dir * speed * scale;
-    }
-    if (m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        m_localSteer.apply(m_velocity, m_velocity);
+        // dir lives until the steer's apply (the original keeps the normalized dir's store)
+        if (m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+            m_localSteer.apply(m_velocity, m_velocity);
+        }
     }
     if (getColiObject() != nullptr) {
         float goal = atan2f(m_velocity.x, m_velocity.z);
@@ -280,22 +294,15 @@ void GfBehaviorEnemyField::moveToGoal(float) {
             mm::Vec3 front = acc.getWorldTransform().rotation.rotate(mm::Vec3::unitZ);
             front.y = 0.0f;
             if (!front.isZero()) {
-                float length = front.length();
-                if (length <= 1e-6f) {
-                    front = mm::Vec3::zero;
-                } else {
-                    float inv = 1.0f / length;
-                    front.x = inv * front.x;
-                    front.y = inv * front.y;
-                    front.z = inv * front.z;
-                }
+                front.normalizeEst();
                 cur = atan2f(front.x, front.z);
             }
         }
         float diff = mm::normalizeRadian(goal - cur);
-        pad_b0 = diff * 0.1f;
+        float step = diff * 0.1f;
+        pad_b0 = step;
         if (pad_2c < fabsf(diff) && fabsf(diff) <= pad_30) {
-            float half = mm::normalizeRadian(cur + diff * 0.1f - goal) * 0.5f;
+            float half = mm::normalizeRadian(cur + step - goal) * 0.5f;
             mm::Quat rot(0.0f, sinf(half), 0.0f, cosf(half));
             m_velocity = rot.rotate(m_velocity);
         }

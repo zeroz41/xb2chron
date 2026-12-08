@@ -118,29 +118,13 @@ void GfMenuObjCompass::update(const fw::UpdateInfo& info) {
                 mm::Vec3 dir;
                 GfMenuObjUtil::convViewSpace(dir, data.m_pos);
                 dir.y = 0.0f;
-                float length = dir.length();
-                if (length <= 1e-6f) {
-                    dir = mm::Vec3::zero;
-                } else {
-                    float scale = 1.0f / length;
-                    dir.x = scale * dir.x;
-                    dir.y = scale * dir.y;
-                    dir.z = scale * dir.z;
-                }
+                dir.normalizeEst();
                 mm::Vec3 front = GfInfo::m_camTgt;
                 GfMenuObjUtil::convViewSpace(front, GfInfo::m_camPos + (front - GfInfo::m_camPos));
                 if (front.isZero()) {
                     continue;
                 }
-                float frontLength = front.length();
-                if (frontLength <= 1e-6f) {
-                    front = mm::Vec3::zero;
-                } else {
-                    float scale = 1.0f / frontLength;
-                    front.x = scale * front.x;
-                    front.y = scale * front.y;
-                    front.z = scale * front.z;
-                }
+                front.normalizeEst();
                 float dot = front.dot(dir);
                 if (dot < 0.0f) {
                     dot = 0.0f;
