@@ -2,6 +2,7 @@
 #define CLASSES_FW_UNIT_7100728860_H
 
 namespace fw { class UpdateInfo; }
+namespace mtl { class ALLOC_HANDLE; }
 namespace mm { class Mat44; }
 
 // Switch 2's sound system, part 1 (split unit ui/UICtrlRoll at 0x7100728860, which holds no UI code): free functions
@@ -47,6 +48,14 @@ void fn_7100728950(const UpdateInfo& info);
 void fn_7100728A80(int voiceLanguage);
 // SoundManager::setListeningPoint's (Switch 1's ISoundDriver::setListeningPoint)
 void fn_7100728B60(const mm::Mat44& mtx);
+// whether the sound system's object (lbl_71011BEFC8) exists: SoundManager::initialize sets nothing up when it does
+bool fn_71007288D0();
+// creates the sound system's object (0x139D0 bytes, operator new on the handle; lbl_71011BEFC8) in the memory of the
+// handle, which it keeps (lbl_71011BEFC4); returns 0 (SoundManager::initialize, with FrameworkMemory::getMem(7))
+int fn_7100728870(mtl::ALLOC_HANDLE handle);
+// destroys the sound system's object (fn_710072F380, then operator delete of its 0x139D0 bytes) and forgets its memory
+// handle (SoundManager::finalize and the destructor, last)
+void fn_71007288F0();
 }  // namespace fw
 
 #endif

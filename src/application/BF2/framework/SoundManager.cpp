@@ -18,9 +18,34 @@ SoundManager::UniqueID SoundManager::m_uniqueID = {0, 1, 0xFFFFFFFF};
 
 SoundManager::SoundManager(mm::mtl::IAllocator*) : m_reserved60(0), m_pauseCount(0), m_deviceEnable(false),
     m_packs(FrameworkMemory::getAllocator(5)), m_commonSe(nullptr), m_battleSystemSe(nullptr), m_battleElemSe(nullptr),
-    m_battleWeaponSe(nullptr), m_reservedE0(), m_reserved58F0(), m_dlc(false) {}
+    m_battleWeaponSe(nullptr), m_handleDebugInfo(), m_categoryDebugInfo(), m_dlc(false) {}
 
 SoundManager::~SoundManager() {
+    // Switch 2: unloads the banks first (as finalize) and destroys the sound system last
+    if (m_battleWeaponSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleWeaponSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_battleElemSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleElemSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_battleSystemSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleSystemSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_commonSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_commonSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
     if (m_commonSe != nullptr) {
         m_commonSe->release();
         m_commonSe = nullptr;
@@ -37,6 +62,7 @@ SoundManager::~SoundManager() {
         m_battleSystemSe->release();
         m_battleSystemSe = nullptr;
     }
+    fn_71007288F0();
 }
 
 mm::mtl::FixStr<128>* SoundManager::fn_7100197380(mm::mtl::FixStr<128>& name) {
@@ -52,6 +78,30 @@ mm::mtl::FixStr<128>* SoundManager::fn_7100197380(mm::mtl::FixStr<128>& name) {
         name.erase(ext);
     }
     return &name;
+}
+
+// Switch 2: the sound system is the free functions of classes/fw/unit_7100728860.h, set up once (no driver object)
+bool SoundManager::initialize() {
+    static const char* const categoryNames[] = {
+        "BGM",   "VOICE",   "SYSTEM",    "BATTLE", "FIELD", "GIMMICK",  "ENV",    "WEATHER", "EVT_CS",
+        "EVT_BGM", "EVT_VOICE", "EVT_SE", "CH_SE", "CH_SE NS", "ENE_VO", "NAREVO", "MENU_BGM",
+    };
+    if (!fn_71007288D0()) {
+        mtl::ALLOC_HANDLE mem = FrameworkMemory::getMem(7);
+        if (mem.m_handle != 0) {
+            fn_7100728870(mem);
+            fn_710072E190(m_dlc);
+            for (int i = 1; i <= 17; i++) {
+                mm::mtl::FixStr<128> name;
+                name.format("%s(%d)", categoryNames[i - 1], i);
+                fn_710072C120(i, 1.0f, name.m_str);
+            }
+            fn_710072D200();
+            loadBattleSe();
+            loadCommonSe();
+        }
+    }
+    return true;
 }
 
 // Switch 2 keeps no pool memory: an empty body
@@ -115,6 +165,31 @@ void SoundManager::loadCommonSe() {
 }
 
 bool SoundManager::finalize() {
+    // Switch 2: unloads the banks of the sounds it holds, releases them and destroys the sound system
+    if (m_battleWeaponSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleWeaponSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_battleElemSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleElemSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_battleSystemSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleSystemSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_commonSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_commonSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
     if (m_battleWeaponSe != nullptr) {
         m_battleWeaponSe->release();
         m_battleWeaponSe = nullptr;
@@ -131,18 +206,7 @@ bool SoundManager::finalize() {
         m_commonSe->release();
         m_commonSe = nullptr;
     }
-    if (m_pauseCount > 0) {
-        do {
-            pauseAll(false, 0.0f);
-        } while (m_pauseCount > 0);
-    }
-    for (int i = 0; i < m_references.size(); ++i) {
-        if (m_references[i] != nullptr) {
-            m_references[i]->release();
-            m_references[i] = nullptr;
-        }
-    }
-    m_references.clear();
+    fn_71007288F0();
     return true;
 }
 
@@ -168,8 +232,9 @@ void SoundManager::update(const UpdateInfo& info) {
     float volume = m_volume.current * m_volume2.current;
     m_volume.update(info.m_deltaTime);
     m_volume2.update(info.m_deltaTime);
-    if (mm::fabs(m_volume.current * m_volume2.current - volume) > 1e-06f) {
-        fn_710072CBB0(0, m_volume.current * m_volume2.current, 0.0f);
+    float newVolume = m_volume.current * m_volume2.current;
+    if (mm::fabs(newVolume - volume) > 1e-06f) {
+        fn_710072CBB0(0, newVolume, 0.0f);
     }
     fn_7100728950(info);
 }
@@ -267,7 +332,8 @@ bool SoundManager::startVoice(Handle handle) {
 
 void SoundManager::stopVoice(Handle handle, float fade) {
     if (isDriverEnable() && handle != kNoHandle) {
-        fn_710072A810(handle, fade, false);
+        float time = fade;
+        fn_710072A810(handle, time, false);
     }
 }
 
@@ -342,7 +408,8 @@ SoundManager::Handle SoundManager::playSe(unsigned int id, SoundPack* pack, floa
 
 void SoundManager::stopSe(Handle handle, float fade) {
     if (isDriverEnable() && handle != kNoHandle) {
-        fn_710072A810(handle, fade, false);
+        float time = fade;
+        fn_710072A810(handle, time, false);
     }
 }
 
@@ -393,9 +460,9 @@ void SoundManager::setVolume(Handle handle, float volume, float fade) {
     }
 }
 
-float SoundManager::getVolume(Handle handle, SoundVolumeType type) {
+float SoundManager::getVolume(Handle handle, SoundVolumeType) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return fn_710072BA40(handle, type);
+        return fn_710072BA40(handle);
     }
     return 0.0f;
 }

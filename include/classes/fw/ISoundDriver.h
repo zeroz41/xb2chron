@@ -3,15 +3,17 @@
 
 namespace fw { enum SoundCategory : int; }
 namespace fw {
-// the driver's debug report of one sound handle (layout only: SoundManager keeps 128 of them in 0x4000 bytes)
+// the driver's debug report of one sound handle (layout only: Switch 2's SoundManager keeps 128 of them in 0x5800
+// bytes, its destructor zeroing the count after them at 0x58E0; Switch 1's were 0x80 bytes)
 class SoundHandleDebugInfo {
 public:
-    unsigned char pad_0[0x80];
+    unsigned char pad_0[0xB0];
 };
-// the driver's debug report of one category (layout only: SoundManager keeps 18 of them in 0x360 bytes)
+// the driver's debug report of one category (layout only: Switch 2's SoundManager keeps 18 of them in 0xB40 bytes,
+// the count after them at 0x6430; Switch 1's were 0x30 bytes)
 class SoundCategoryDebugInfo {
 public:
-    unsigned char pad_0[0x30];
+    unsigned char pad_0[0xA0];
 };
 }  // namespace fw
 namespace fw { enum SoundOutputType : int; }

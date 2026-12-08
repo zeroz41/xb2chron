@@ -18,7 +18,8 @@ void fn_710072B280(bool pause, float fade);  // pauseAll's driver call
 float fn_710072B380(unsigned long handle);  // getPlayTime's time
 float fn_710072B4C0(unsigned long handle);  // getTotalTime's time
 void fn_710072B5F0(unsigned long handle, float volume, float fade);  // setVolume
-float fn_710072BA40(unsigned long handle, SoundVolumeType type);  // getVolume
+// getVolume's (Switch 2 does not pass getVolume's volume type: fn_710072BA40 reads no second argument)
+float fn_710072BA40(unsigned long handle);
 void fn_710072BB70(unsigned long handle, float pitch);  // setPitch (its fade is not passed)
 void fn_710072BDC0(unsigned long handle, const mm::Vec3& pos);  // setPos
 void fn_710072C3C0(SoundCategory category, float volume, float fade);  // setCategoryVolume
@@ -38,6 +39,12 @@ void fn_710072CEC0(const mm::mtl::FixStr<128>& bank);
 void fn_710072CC10(const mm::mtl::FixStr<128>& bank, int param);
 // stores value in the sound system's object (lbl_71011BEFC8 +0xF4) when there is one (SoundManager::fn_710019A6A0)
 void fn_710072E4D0(float value);
+// sets up a sound category of the sound system's object (lbl_71011BEFC8): looks the category up by id and copies
+// its name ("<NAME>(<id>)", strlen/strcpy) and volume in (SoundManager::initialize, ids 1..17, volume 1)
+void fn_710072C120(int category, float volume, const char* name);
+// requests the startup banks (a 14-entry table of names, fn_710072CC40 per entry) when the sound system's object
+// exists; true then, false without it (SoundManager::initialize, after the categories)
+bool fn_710072D200();
 }  // namespace fw
 
 #endif

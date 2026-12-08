@@ -150,7 +150,7 @@ public:
                 timer = time;
                 current = target;
             } else {
-                current = start + (target - start) * (timer / time);
+                current = (target - start) * (timer / time) + start;
             }
         }
         float current;
@@ -174,13 +174,12 @@ public:
     SoundResource* m_battleSystemSe;  // "/sound/se/se_btl_system.xsp"
     SoundResource* m_battleElemSe;  // "/sound/se/se_btl_elem.xsp"
     SoundResource* m_battleWeaponSe;  // 0xD0: "/sound/se/se_btl_weapon.xsp"
-    // Switch 2's debug info areas: the constructor zeroes 0x5808 bytes at 0xE0 and 0xB48 at 0x58F0 (Switch 1's
-    // FixedVector<SoundHandleDebugInfo, 128> and <SoundCategoryDebugInfo, 18> sizes with 0xB0- and 0xA0-byte
-    // elements; the types are not known, the names are not the original's)
+    // the driver's debug info (the names are not the original's; Switch 1's driver's updateDebugInfo took vectors of
+    // these types and sizes): the constructor zeroes both, the destructor zeroes their counts (0x58E0, 0x6430)
     unsigned char pad_d8[0x8];
-    unsigned char m_reservedE0[0x5808];
+    mm::mtl::FixedVector<SoundHandleDebugInfo, 128> m_handleDebugInfo;  // 0xE0
     unsigned char pad_58e8[0x8];
-    unsigned char m_reserved58F0[0xB48];
+    mm::mtl::FixedVector<SoundCategoryDebugInfo, 18> m_categoryDebugInfo;  // 0x58F0
     SoundResSourceManager m_resSourceManager;  // 0x6438
     bool m_dlc;  // 0x6458: setupGameType's flag
 };
