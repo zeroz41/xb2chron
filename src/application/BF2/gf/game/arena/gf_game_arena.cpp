@@ -165,9 +165,9 @@ unsigned int GfGameArena::getWeaponDamage(GF_OBJ_HANDLE* handle) const {
 
 void GfGameArena::createMapSound() {
     fw::SoundResource::SetupInfo info;
-    info.pad_8 = 0x80;
-    info.pad_0 = 5;
-    info.pad_4 = 0;
+    info.maxSound = 0x80;
+    info.category = 5;
+    info.priority = 0;
     mm::mtl::FixStr<128> path;
     GfDataSound::getFullPath(path, "dlc_se_btl_chbtl");
     m_soundResource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), path.m_str, info,

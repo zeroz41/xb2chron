@@ -37,6 +37,13 @@ SoundResource* SoundResource::request(mm::mtl::IAllocator* allocator, const char
     return resource;
 }
 
+SoundResource::SoundResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio)
+    : ResourceObject(5, allocator, prio, 0x1000), m_state(0), m_loader(nullptr), m_asset(nullptr), m_pack(nullptr) {
+    m_info.category = 3;
+    m_info.priority = 0;
+    m_info.maxSound = 0x80;
+}
+
 SoundResource::~SoundResource() {
     if (m_loader != nullptr) {
         m_loader->Release();
@@ -65,9 +72,9 @@ void SoundResource::update() {
             if (m_asset != nullptr) {
                 SoundPack::SetupInfo info;
                 info.name = m_asset->m_name.m_str;
-                info.category = static_cast<SoundCategory>(m_info.pad_0);
-                info.priority = static_cast<SoundPriority>(m_info.pad_4);
-                info.maxSound = m_info.pad_8;
+                info.category = static_cast<SoundCategory>(m_info.category);
+                info.priority = static_cast<SoundPriority>(m_info.priority);
+                info.maxSound = m_info.maxSound;
                 info.assetName = m_asset->m_name.m_str;
                 info.data = m_asset->m_data;
                 info.size = m_asset->m_size;
@@ -100,9 +107,9 @@ void SoundResource::update() {
                                                       m_loader->m_name.m_str, 0);
                 SoundPack::SetupInfo info;
                 info.name = m_asset->m_name.m_str;
-                info.category = static_cast<SoundCategory>(m_info.pad_0);
-                info.priority = static_cast<SoundPriority>(m_info.pad_4);
-                info.maxSound = m_info.pad_8;
+                info.category = static_cast<SoundCategory>(m_info.category);
+                info.priority = static_cast<SoundPriority>(m_info.priority);
+                info.maxSound = m_info.maxSound;
                 info.assetName = m_asset->m_name.m_str;
                 info.data = m_asset->m_data;
                 info.size = m_asset->m_size;

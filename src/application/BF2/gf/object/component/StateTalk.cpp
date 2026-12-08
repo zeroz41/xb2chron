@@ -70,7 +70,7 @@ void StateTalk::enter(GfComBehaviorNpc* owner, ai::State* prev) {
         GfSetupPfTalk talk;
         talk.m_eventId = eventId;
         talk.m_handle = handle;
-        talk.pad_10 = 0;
+        talk.m_npc = 0;
         talk.m_npcTurn = static_cast<unsigned char>(
             Bdat::getValCheck(gmk->getBindedBdatFp(), "NpcTurn", gmk->m_createInfo.m_bdatId, 1));
         if (talk.m_npcTurn == 0) {

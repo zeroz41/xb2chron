@@ -10,10 +10,7 @@ namespace gf {
 // table 0x7100B57888
 class GfPlayComAfterEventScript : public GfPlayCom {
 public:
-    explicit GfPlayComAfterEventScript(unsigned int id)
-        : GfPlayCom(8, false), pad_10(0), m_id(id), m_script(reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
-        s_activate++;
-    }
+    explicit GfPlayComAfterEventScript(unsigned int id);  // out of line on Switch 2 (create calls it)
     static GfPlayComAfterEventScript* create(unsigned int id);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComAfterEventScript();  // slot 1

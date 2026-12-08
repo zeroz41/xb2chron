@@ -9,7 +9,7 @@ namespace gf {
 // table 0x7100B57840
 class GfPlayComResetBladePlayerStop : public GfPlayCom {
 public:
-    explicit GfPlayComResetBladePlayerStop(bool stop) : GfPlayCom(6, true), m_stop(stop) {}
+    explicit GfPlayComResetBladePlayerStop(bool stop);  // out of line on Switch 2 (create calls it)
     static GfPlayComResetBladePlayerStop* create(bool stop);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3

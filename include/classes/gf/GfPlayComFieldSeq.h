@@ -11,7 +11,7 @@ namespace gf {
 // table 0x7100B57EC8
 class GfPlayComFieldSeq : public GfPlayCom, public mm::mtl::PtrSingleton<GfPlayComFieldSeq> {
 public:
-    GfPlayComFieldSeq(IFieldSeq* seq, GF_OBJ_HANDLE* handle) : GfPlayCom(28, false), m_seq(seq), m_handle(handle) {}
+    GfPlayComFieldSeq(IFieldSeq* seq, GF_OBJ_HANDLE* handle);  // out of line on Switch 2 (create calls it)
     static GfPlayComFieldSeq* create(IFieldSeq* seq, GF_OBJ_HANDLE* handle);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3

@@ -7,7 +7,8 @@ namespace gf {
 // table 0x7100B577F8
 class GfPlayComEventPlayerStop : public GfPlayCom {
 public:
-    explicit GfPlayComEventPlayerStop(bool stop) : GfPlayCom(6, true), m_stop(stop) {}
+    // out of line on Switch 2 (create calls it): a stopping command stops the player and counts the request
+    explicit GfPlayComEventPlayerStop(bool stop);
     static GfPlayComEventPlayerStop* create(bool stop);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3

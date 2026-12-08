@@ -7,7 +7,7 @@ namespace gf {
 // table 0x7100B57C48; GfSequentialPlay::addMenuZone makes it
 class GfPlayComMenuZone : public GfPlayCom {
 public:
-    explicit GfPlayComMenuZone(unsigned int id) : GfPlayCom(16, false), m_id(id) { s_activate++; }
+    explicit GfPlayComMenuZone(unsigned int id);  // out of line on Switch 2 (create calls it)
     static GfPlayComMenuZone* create(unsigned int id);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuZone();  // slot 1

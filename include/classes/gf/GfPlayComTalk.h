@@ -11,8 +11,7 @@ namespace gf {
 // and getFuncName are inline (their bodies sit in the unit's tail with the table's thunks); start is the key function
 class GfPlayComTalk : public GfPlayCom, public mm::mtl::PtrSingleton<GfPlayComTalk> {
 public:
-    explicit GfPlayComTalk(const GfSetupPfTalk& talk)
-        : GfPlayCom(0x21, false), m_setup(talk), m_npc(talk.pad_10), m_quest(), m_lastOrder(), m_newMeet(false) {}
+    explicit GfPlayComTalk(const GfSetupPfTalk& talk);  // out of line on Switch 2 (create calls it)
     static GfPlayComTalk* create(const GfSetupPfTalk& talk);
     // the NPC the running talk's quest task targets, when the task's condition is condId (else 0)
     static unsigned int getQuestTargetNpc(unsigned int condId);

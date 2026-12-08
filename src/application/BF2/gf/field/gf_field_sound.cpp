@@ -54,9 +54,9 @@ inline void GfFieldSound::SoundDlc::setupWithMicroThread(const char* name) {
     m_path += ".xsp";
     m_name = name;
     fw::SoundResource::SetupInfo info;
-    info.pad_8 = 0x80;
-    info.pad_0 = 3;
-    info.pad_4 = 0;
+    info.maxSound = 0x80;
+    info.category = 3;
+    info.priority = 0;
     m_resource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), m_path.m_str, info,
                                             static_cast<fw::LOAD_PRIO>(10));
     if (m_resource != nullptr) {
@@ -139,9 +139,9 @@ void GfFieldSound::createCommonSound(bool isDlc) {
     s_bReadSeIra = isDlc;
     const char* name = getSePackName();
     fw::SoundResource::SetupInfo info;
-    info.pad_8 = 0x80;
-    info.pad_0 = 5;
-    info.pad_4 = 0;
+    info.maxSound = 0x80;
+    info.category = 5;
+    info.priority = 0;
     mm::mtl::FixStr<128> path;
     GfDataSound::getFullPath(path, name);
     m_commonResource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), path.m_str, info,
@@ -225,9 +225,9 @@ void GfFieldSound::createMapSound() {
     destroyMapSound();
     if (const char* resourceName = GfDataMap::getMapResourceName(GfGameManager::getMapJumpID())) {
         fw::SoundResource::SetupInfo info;
-        info.pad_8 = 0x80;
-        info.pad_0 = 5;
-        info.pad_4 = 0;
+        info.maxSound = 0x80;
+        info.category = 5;
+        info.priority = 0;
         getMapSeFile(m_mapSound.m_path, resourceName);
         m_mapSound.m_name = util::getNoPathExtName(m_mapSound.m_path.m_str);
         m_mapSound.m_resource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8),

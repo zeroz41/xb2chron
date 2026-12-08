@@ -10,6 +10,7 @@ namespace gf {
 class GfPlayComHoodHomuraBattou : public GfPlayCom, public mm::mtl::PtrSingleton<GfPlayComHoodHomuraBattou> {
 public:
     GfPlayComHoodHomuraBattou();  // out of line (0x710031D58C)
+    virtual ~GfPlayComHoodHomuraBattou();  // slot 1; out of line on Switch 2 (its D0 and thunks call it)
     static GfPlayComHoodHomuraBattou* create();
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual const char* getFuncName() const {  // slot 3

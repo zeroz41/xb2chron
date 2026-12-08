@@ -7,7 +7,7 @@ namespace gf {
 // table 0x7100B57C90; GfSequentialPlay::addMenuDummyTutorial makes it
 class GfPlayComMenuDummyTutorial : public GfPlayCom {
 public:
-    explicit GfPlayComMenuDummyTutorial(unsigned int id) : GfPlayCom(17, false), m_id(id) { s_activate++; }
+    explicit GfPlayComMenuDummyTutorial(unsigned int id);  // out of line on Switch 2 (create calls it)
     static GfPlayComMenuDummyTutorial* create(unsigned int id);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuDummyTutorial();  // slot 1

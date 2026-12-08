@@ -14,21 +14,15 @@ namespace fw {
 class SoundResource : public ::fw::ResourceObject {
 public:
     // how a sound resource loads (12 bytes: request copies it into the resource at 0xD0); update hands its fields to
-    // SoundPack::SetupInfo's category, priority and maxSound; their names are not known yet
+    // SoundPack::SetupInfo's category, priority and maxSound (the names are not the original's)
     struct SetupInfo {
-        unsigned int pad_0;
-        unsigned int pad_4;
-        unsigned int pad_8;
+        unsigned int category;
+        unsigned int priority;
+        unsigned int maxSound;
     };
 
-    // inline: 3.0.1 has no out-of-line copy (request holds its stores)
-    SoundResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio)
-        : ResourceObject(5, allocator, prio, 0x1000), m_state(0), m_loader(nullptr), m_asset(nullptr),
-          m_pack(nullptr) {
-        m_info.pad_0 = 3;
-        m_info.pad_4 = 0;
-        m_info.pad_8 = 0x80;
-    }
+    // out of line on Switch 2 (0x7100192850; request calls it, then tests the new pointer)
+    SoundResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio);
     virtual ~SoundResource();  // slot 0
     virtual void update();  // slot 2
     virtual bool valid() const;  // slot 3

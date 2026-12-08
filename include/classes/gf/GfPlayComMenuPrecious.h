@@ -9,7 +9,7 @@ namespace gf {
 // table 0x7100B57CD8
 class GfPlayComMenuPrecious : public GfPlayCom {
 public:
-    explicit GfPlayComMenuPrecious(unsigned int id) : GfPlayCom(22, false), m_id(id) { s_activate++; }
+    explicit GfPlayComMenuPrecious(unsigned int id);  // out of line on Switch 2 (create calls it)
     static GfPlayComMenuPrecious* create(unsigned int id);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuPrecious();  // slot 1

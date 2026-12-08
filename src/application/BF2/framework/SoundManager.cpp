@@ -58,15 +58,15 @@ void SoundManager::loadBattleSe() {
         m_battleSystemSe = nullptr;
     }
     SoundResource::SetupInfo info;
-    info.pad_0 = 3;
-    info.pad_4 = 0;
-    info.pad_8 = 0x20;
+    info.category = 3;
+    info.priority = 0;
+    info.maxSound = 0x20;
     m_battleSystemSe = SoundResource::request(FrameworkMemory::getAllocator(6), "/sound/se/se_btl_system.xsp", info,
                                               static_cast<LOAD_PRIO>(10));
-    info.pad_8 = 8;
+    info.maxSound = 8;
     m_battleElemSe = SoundResource::request(FrameworkMemory::getAllocator(6), "/sound/se/se_btl_elem.xsp", info,
                                             static_cast<LOAD_PRIO>(10));
-    info.pad_8 = 8;
+    info.maxSound = 8;
     m_battleWeaponSe = SoundResource::request(FrameworkMemory::getAllocator(6), "/sound/se/se_btl_weapon.xsp", info,
                                               static_cast<LOAD_PRIO>(10));
 }
@@ -77,9 +77,9 @@ void SoundManager::loadCommonSe() {
         m_commonSe = nullptr;
     }
     SoundResource::SetupInfo info;
-    info.pad_0 = 3;
-    info.pad_4 = 0;
-    info.pad_8 = 0x20;
+    info.category = 3;
+    info.priority = 0;
+    info.maxSound = 0x20;
     const char* path = "/sound/se/common.xsp";
     if (mm::mtl::PtrSingleton<Framework>::get() != nullptr && m_dlc) {
         path = "/sound/se/dlc_common.xsp";

@@ -7,7 +7,7 @@ namespace gf {
 // table 0x7100B57C00; GfSequentialPlay::addMenuChapterEnd makes it
 class GfPlayComMenuChapterEnd : public GfPlayCom {
 public:
-    explicit GfPlayComMenuChapterEnd(unsigned int id) : GfPlayCom(15, false), m_id(id) { s_activate++; }
+    explicit GfPlayComMenuChapterEnd(unsigned int id);  // out of line on Switch 2 (create calls it)
     static GfPlayComMenuChapterEnd* create(unsigned int id);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuChapterEnd();  // slot 1

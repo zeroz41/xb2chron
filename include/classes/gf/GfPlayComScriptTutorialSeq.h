@@ -10,12 +10,7 @@ namespace gf {
 // table 0x7100B582D0
 class GfPlayComScriptTutorialSeq : public GfPlayCom {
 public:
-    GfPlayComScriptTutorialSeq(const char* name, int startId)
-        : GfPlayCom(30, false), m_script(reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
-        s_refCount++;
-        m_name = name;
-        m_startId = startId;
-    }
+    GfPlayComScriptTutorialSeq(const char* name, int startId);  // out of line on Switch 2 (create calls it)
     // 2.0.0's symbols name it. A static member: it allocates this class
     // (table 0x7100B582D0, kind 30). What it does: news a 0x60-byte command holding the script name and the
     // after-event start id start passes to GfGameEvent::setAfterEventStartID.

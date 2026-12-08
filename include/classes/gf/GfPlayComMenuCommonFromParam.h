@@ -11,7 +11,8 @@ namespace gf {
 // table 0x7100B57D68
 class GfPlayComMenuCommonFromParam : public GfPlayCom {
 public:
-    GfPlayComMenuCommonFromParam(const MenuCommonWindowParam& param, unsigned int handle) : GfPlayCom(24, false), m_param(param), m_handle(handle & 0xFFFFFF) {}
+    // out of line on Switch 2 (create calls it): also records the handle in s_list
+    GfPlayComMenuCommonFromParam(const MenuCommonWindowParam& param, unsigned int handle);
     static GfPlayComMenuCommonFromParam* create(const MenuCommonWindowParam& param);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuCommonFromParam();  // slot 1

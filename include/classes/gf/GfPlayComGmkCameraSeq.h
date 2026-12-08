@@ -14,13 +14,7 @@ namespace gf {
 class GfPlayComGmkCameraSeq : public GfPlayCom {
 public:
     // the field names are not the original's
-    GfPlayComGmkCameraSeq(mm::mtl::IntrusivePtr<fw::Camera> camera) : GfPlayCom(31, false), m_camera() {
-        m_camera = camera;
-        if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
-            m_pause = scene->createPlayerPause();
-        }
-        s_activate++;
-    }
+    GfPlayComGmkCameraSeq(mm::mtl::IntrusivePtr<fw::Camera> camera);  // out of line on Switch 2 (create calls it)
     static GfPlayComGmkCameraSeq* create(mm::mtl::IntrusivePtr<fw::Camera> camera);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComGmkCameraSeq();  // slot 1

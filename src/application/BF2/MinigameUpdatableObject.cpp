@@ -73,9 +73,9 @@ void MinigameUpdatableObject::myinit(ui::UIObjectAcc* acc) {
     m_resource = fw::CommonResource::request(gf::getAllocator(gf::ALLOCATOR(10)), "minigame/tora.bin", 10, false);
     {
         fw::SoundResource::SetupInfo info;
-        info.pad_8 = 0x80;
-        info.pad_0 = 5;
-        info.pad_4 = 0;
+        info.maxSound = 0x80;
+        info.category = 5;
+        info.priority = 0;
         m_sound = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), "sound/se/minigame.xsp", info,
                                              static_cast<fw::LOAD_PRIO>(10));
     }

@@ -8,10 +8,7 @@ namespace gf {
 // table 0x7100B57B28
 class GfPlayComIraCampSave : public GfPlayCom {
 public:
-    explicit GfPlayComIraCampSave(bool skip) : GfPlayCom(11, false), m_req(-1) {
-        m_skip = skip && s_refCount <= 0;  // only when no other one is active
-        s_refCount++;
-    }
+    explicit GfPlayComIraCampSave(bool skip);  // out of line on Switch 2 (both creates call it)
     // 2.0.0's symbols name them. Static members: they allocate this class (table 0x7100B57B28, kind 11). What they do:
     // the first news one that never skips the solo-party request, the second one that skips it unless no other is
     // running (s_refCount < 1).
