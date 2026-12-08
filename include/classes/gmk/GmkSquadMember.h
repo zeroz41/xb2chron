@@ -11,7 +11,8 @@ public:
     // empty: its Vector<BdatInfo>::resize is the empty-element form (no element stores)
     class BdatInfo {};
     GmkSquadMember() : pad_48(nullptr) {}  // inline: resize/extend construct in place with these stores
-    virtual ~GmkSquadMember();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~GmkSquadMember() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

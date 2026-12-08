@@ -23,7 +23,8 @@ public:
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
     GmkRoutePoint() : pad_48(nullptr) {}  // inline: resize/extend construct in place with these stores
-    virtual ~GmkRoutePoint();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~GmkRoutePoint() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

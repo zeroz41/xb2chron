@@ -31,7 +31,8 @@ public:
         // (0x12..0x18: tail padding, neither stored by resize nor copied)
     };
     GmkRoutedFootPrint() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
-    virtual ~GmkRoutedFootPrint();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~GmkRoutedFootPrint() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

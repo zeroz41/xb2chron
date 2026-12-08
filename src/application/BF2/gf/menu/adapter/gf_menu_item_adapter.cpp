@@ -579,8 +579,6 @@ void GfMenuItemAdapter::ReferenceItemConverter::getItemInfo(MenuItemInfo& item) 
     m_reference->getItem(item);
 }
 
-GfMenuItemAdapter::PouchReferenceDriverConverter::~PouchReferenceDriverConverter() {}
-
 void GfMenuItemAdapter::PouchReferenceDriverConverter::getItemInfo(MenuItemInfo& item) {
     unsigned int slot = m_pouch;
     const SDataPouch& pouch = GfPouchUtil::getPouch(GfMenuReference::getReferenceDriverID(m_reference), slot);
@@ -590,8 +588,6 @@ void GfMenuItemAdapter::PouchReferenceDriverConverter::getItemInfo(MenuItemInfo&
 }
 
 GfMenuItemAdapter::IConverter::~IConverter() {}
-
-GfMenuItemAdapter::ReferenceDriverEquipConverter::~ReferenceDriverEquipConverter() {}
 
 void GfMenuItemAdapter::ReferenceDriverEquipConverter::getItemInfo(MenuItemInfo& item) {
     DataParamAcc acc(3, GfMenuReference::getReferenceDriverID(m_reference), GimmickType(0));
@@ -614,8 +610,6 @@ void GfMenuItemAdapter::ReferenceDriverEquipConverter::getItemInfo(MenuItemInfo&
     }
     item.m_count = 1;
 }
-
-GfMenuItemAdapter::ReferenceBladeEquipConverter::~ReferenceBladeEquipConverter() {}
 
 void GfMenuItemAdapter::ReferenceBladeEquipConverter::getItemInfo(MenuItemInfo& item) {
     unsigned int blade = GfMenuReference::getReferenceBladeID(m_reference);

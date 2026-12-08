@@ -960,7 +960,6 @@ BgmBattle::~BgmBattle() {}
 const char* BgmBattle::getTrackName() const { return "BattleBGM"; }
 BgmBattleBoss::~BgmBattleBoss() {}
 const char* BgmBattleBoss::getTrackName() const { return "BossBGM"; }
-BgmEvent::~BgmEvent() {}
 const char* BgmEvent::getTrackName() const { return "EventBGM"; }
 const char* BgmField::getTrackName() const { return "FieldBGM"; }
 

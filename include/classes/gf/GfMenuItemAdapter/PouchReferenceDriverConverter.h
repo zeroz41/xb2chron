@@ -14,7 +14,8 @@ public:
         m_reference = reference;  // stored before m_pouch (the callers' register order shows it)
         m_pouch = pouch;
     }
-    virtual ~PouchReferenceDriverConverter();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~PouchReferenceDriverConverter() {}  // slot 0
     virtual void getItemInfo(gf::MenuItemInfo&);  // slot 2
     unsigned int m_pouch;      // the pouch slot (GfPouchUtil::getPouch's second argument)
     unsigned int m_reference;  // the GfMenuReference driver reference index

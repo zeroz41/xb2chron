@@ -42,7 +42,8 @@ public:
     const GmkRoutePoint* getRoutePoint(unsigned int index) const;
     // the route's position nearest to pos (GmkRoutedNpc's distance tests pass the player's position)
     bool getNearestPos(mm::Vec3& nearest, const mm::Vec3& pos) const;
-    virtual ~GmkRoute();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~GmkRoute() { dispose(); }  // slot 0
     // the position of one of its route points (LocatorBat_EnemySpeciesID::update asks a routed enemy for point 0)
     bool getRoutePointPos(mm::Vec3& pos, unsigned int index) const;
     virtual gmk::GmkType getGmkType() const;  // slot 2

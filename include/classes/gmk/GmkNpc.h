@@ -38,7 +38,8 @@ public:
         float m_invisibleXZSq = 0.0f;         // 0x28: "Invisible_XZ" (at least Visible_XZ + 1) squared
         float m_invisibleYSq = 0.0f;          // 0x2C: "Invisible_Y" (at least Visible_Y + 1) squared
     };
-    virtual ~GmkNpc();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~GmkNpc() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void debugDraw() const;  // slot 7
     virtual void onGobEvent(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*);  // slot 8

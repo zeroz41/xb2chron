@@ -17,7 +17,8 @@ public:
     // inline: GfFieldBgm's constructor builds it in place (the symbols have no out-of-line copy)
     explicit BgmEvent(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, false), m_setup(), m_playBgmName(),
                                               m_overTimeStop(false) {}
-    virtual ~BgmEvent();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~BgmEvent() {}  // slot 0
     virtual const char* getTrackName() const;  // slot 2
     virtual bool isPlaying() const;  // slot 3
     virtual void update(fw::UpdateInfo const&);  // slot 4

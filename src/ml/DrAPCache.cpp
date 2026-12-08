@@ -64,15 +64,6 @@
 
 namespace ml {
 
-ScnObjModelDrSysStandard::~ScnObjModelDrSysStandard() {
-    if (m_pMdlObj != nullptr) {
-        m_pMdlObj->setDisp(false);
-        m_pMdlObj->setDeleteCall(DrMan::s_nDblStockIdx);
-    }
-}
-
-void ScnObjModelDrSysStandard::update() { ScnObjModelDrSys::update(); }
-
 // the clamp modes the first 64 samplers combine (the name is not the original's)
 static const int s_samplerClampTbl[4] = {0, 1, 2, 6};
 

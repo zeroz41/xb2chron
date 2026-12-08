@@ -15,7 +15,8 @@ public:
         m_slot = slot;  // stored before m_reference (the callers' register order shows it)
         m_reference = reference;
     }
-    virtual ~ReferenceDriverEquipConverter();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~ReferenceDriverEquipConverter() {}  // slot 0
     virtual void getItemInfo(gf::MenuItemInfo&);  // slot 2
     unsigned int m_reference;  // the GfMenuReference driver reference index
     unsigned int m_slot;       // the accessory slot (0..2; 0 is the DLC drivers' fixed one on menu layer 3)

@@ -36,7 +36,8 @@ public:
         float m_effectDispRSq = 0.0f;         // 0x20: "effect_disp_r" squared
         float m_effectReleaseRSq = 0.0f;      // 0x24: from "effect_release_r"
     };
-    virtual ~GmkDmgGimmick();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~GmkDmgGimmick() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
     virtual void dispose();  // slot 5

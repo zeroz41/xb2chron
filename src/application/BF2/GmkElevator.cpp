@@ -3816,8 +3816,6 @@ void GmkRoutedFootPrint::dispose() {
     pad_58 = nullptr;
 }
 
-GmkRoutedFootPrint::~GmkRoutedFootPrint() { dispose(); }
-
 void GmkRoutedFootPrint::debugDraw() const {
     AGmkBase::debugDraw();
     if (isValid()) {
@@ -4207,7 +4205,6 @@ IGmkList* GmkSquadLeader::getBindedSquadMemberList() const {
     return static_cast<const GmkSet*>(m_list->getCreateInfo().m_param)->m_gmkLists[GmkSquadMember::TYPE];
 }
 void GmkSquadMember::create(const CreateInfo& info) { AGmkBase::create(info); }
-GmkRoute::~GmkRoute() { dispose(); }
 GmkRoutedNpc::~GmkRoutedNpc() { dispose(); }
 
 bool GmkRoutedMapObj::canPopGobInst() const {
@@ -4309,10 +4306,6 @@ void GmkRoutedMapObj::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HAND
 }
 
 GmkRoutedMapObj::~GmkRoutedMapObj() { dispose(); }
-GmkRoutePoint::~GmkRoutePoint() { dispose(); }
-GmkFieldVolume::~GmkFieldVolume() { dispose(); }
-GmkSquadLeader::~GmkSquadLeader() { dispose(); }
-GmkSquadMember::~GmkSquadMember() { dispose(); }
 GmkSquad::~GmkSquad() { dispose(); }
 
 void GmkSquad::seqUpdate(float) {
@@ -4367,8 +4360,7 @@ void GmkSquad::removeGmkSquadNavi(GmkSquadNavi* navi) {
         navi->m_info = GmkSquadNavi::CreateInfo();
     }
 }
-GmkElevatorLocator::~GmkElevatorLocator() { dispose(); }
-GmkTargetPoint::~GmkTargetPoint() { dispose(); }
+
 GmkRoutedEnemyPoint::~GmkRoutedEnemyPoint() { dispose(); }
 
 GmkElevator::~GmkElevator() { dispose(); }
@@ -4416,8 +4408,6 @@ void GmkDmgGimmick::debugDraw() const {
     AGmkBase::debugDraw();
     isValid();
 }
-
-GmkDmgGimmick::~GmkDmgGimmick() { dispose(); }
 
 GmkAntiBladeArea::~GmkAntiBladeArea() { dispose(); }
 
@@ -7615,9 +7605,8 @@ GmkLandmark::~GmkLandmark() { dispose(); }
 // destructors whose original D2 is AGmkBase's (the table's slot 0 holds AGmkBase::~AGmkBase: clang emits the empty
 // body as an alias of the base's)
 GmkEffectLocator::~GmkEffectLocator() {}
-GmkSeLinePoint::~GmkSeLinePoint() {}
 
-GmkNpc::~GmkNpc() { dispose(); }
+GmkSeLinePoint::~GmkSeLinePoint() {}
 
 unsigned char* GmkNpc::getBindedBdatFp() const { return m_list->getBindedBdatFp(); }
 

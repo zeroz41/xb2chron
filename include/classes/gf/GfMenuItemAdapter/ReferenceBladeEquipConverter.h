@@ -14,7 +14,8 @@ public:
         m_slot = slot;  // stored before m_reference (the callers' register order shows it)
         m_reference = reference;
     }
-    virtual ~ReferenceBladeEquipConverter();  // slot 0
+    // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
+    virtual ~ReferenceBladeEquipConverter() {}  // slot 0
     virtual void getItemInfo(gf::MenuItemInfo&);  // slot 2
     unsigned int m_reference;  // the GfMenuReference blade reference index
     unsigned int m_slot;       // the orb slot (0..2)

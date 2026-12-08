@@ -64,6 +64,26 @@
 
 namespace ml {
 
+ScnObjModelDrSysStandard::ScnObjModelDrSysStandard(ml::Scn* scn, const void* res, const char* name, int view)
+    : ScnObjModelDrSys(scn, res, name), pad_438(0) {
+    if (m_pMdlObj == nullptr) {
+        DrCreator creator;
+        m_pMdlObj = creator.createMdl(m_pRes, m_mdlName.m_str, view);
+        if (m_pMdlObj->m_mdlType == 3) {
+            fn_7100BBD8E0(true)->m_mdlType3 = 1;  // SW2's flags are the calculation copy's
+        }
+    }
+}
+
+ScnObjModelDrSysStandard::~ScnObjModelDrSysStandard() {
+    if (m_pMdlObj != nullptr) {
+        m_pMdlObj->setDisp(false);
+        m_pMdlObj->setDeleteCall(DrMan::s_nDblStockIdx);
+    }
+}
+
+void ScnObjModelDrSysStandard::update() { ScnObjModelDrSys::update(); }
+
 // the draw model takes the world matrix with the scale applied to its rows, and the offset
 void ScnObjModelDrSysStandard::apply() {
     ScnObjModelDrSys::apply();
