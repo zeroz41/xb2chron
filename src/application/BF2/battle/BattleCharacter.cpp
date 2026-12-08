@@ -434,7 +434,7 @@ bool BattleCharacter::GetReactionBlowParam(int reaction, int level, float& horiz
     return result;
 }
 
-unsigned long BattleCharacter::GetAnimSpecialProcData(ANIM_SPDATA_TYPE type) const {
+int BattleCharacter::GetAnimSpecialProcData(ANIM_SPDATA_TYPE type) const {
     if (type == 0) {
         if (m_animSpType == 2) {
             return m_animSpEnd - m_animSpStart;
@@ -547,7 +547,7 @@ void BattleCharacter::ActionCommandBladeArts(const ActionCommand* cmd, ActionCom
 
 void BattleCharacter::ActionCommandEndBladeArts() {
     if (m_actionID == ACTION_BLADE_ARTS && m_moveData.isZero() && pad_EEE != 1 && pad_EEE != 0x15) {
-        SetAnimation(static_cast<ANIM_ID>(1), true, 0, 0, true, true);
+        SetAnimation(static_cast<ANIM_ID>(1), true, 0, 0, false, true);
         pad_F04_4 = false;
         pad_F04_5 = false;
     }
@@ -667,7 +667,10 @@ bool BattleCharacter::IsEnableBackHome() const {
 }
 
 bool BattleCharacter::IsEnableRescueTarget() const {
-    return !m_isBattle || m_isBattleIgnore;
+    if (!m_isBattleIgnore && m_isBattle) {
+        return false;
+    }
+    return true;
 }
 
 const GROUP_DATA* BattleCharacter::GetGroupDataConst() const {
@@ -2211,17 +2214,16 @@ void BattleCharacter::SetExitBattle(bool exit, bool flag) {
 }
 
 void BattleCharacter::SetOneShotRimBloom(int id) {
-    if (id < 23 || id > 30) {
-        return;
-    }
-    event::CharaEffectPlayer::RimBloomMessage msg;
-    msg.m_type = id;
-    const gf::GfComProperty* prop = GetComPropertyConst();
-    gf::GfComEffectCaster* caster = GetEffectCaster();
-    if (prop != nullptr && caster != nullptr) {
-        gf::GfObj* owner = static_cast<gf::GfObj*>(prop->m_owner);
-        caster->recieveMessage(owner, msg);
-        m_oneShotRimBloom = true;
+    if (id >= 23 && id <= 30) {
+        event::CharaEffectPlayer::RimBloomMessage msg;
+        msg.m_type = id;
+        const gf::GfComProperty* prop = GetComPropertyConst();
+        gf::GfComEffectCaster* caster = GetEffectCaster();
+        if (prop != nullptr && caster != nullptr) {
+            gf::GfObj* owner = static_cast<gf::GfObj*>(prop->m_owner);
+            caster->recieveMessage(owner, msg);
+            m_oneShotRimBloom = true;
+        }
     }
 }
 
@@ -2807,7 +2809,7 @@ void BattleCharacter::FinalizeArtsEffect(bool flag) {
     param->ClearBuff(0x16, false, true);
     m_elementalCombo.pad_ab2_2 = 0;
     if (!Utility::IsThirdCharacter(m_handle)) {
-        if (pad_F09_3 || !pad_F03_4) {
+        if (!pad_F03_4 || pad_F09_3) {
             pad_F03_4 = true;
             pad_F03_5 = true;
             WriteBackChrCollisionFlag();

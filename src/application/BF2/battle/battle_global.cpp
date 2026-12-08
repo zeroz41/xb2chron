@@ -1068,10 +1068,10 @@ void BattleGlobal::StartOCG(float time, int index) {
     pad_5da2 = 0;
     pad_5da4 = 0;
     pad_5da6 = 0;
-    pad_5da8 = 90;
+    pad_5da8 = CharacterManager::CHARACTER_NUM;
     pad_5da9 = 0;
     pad_5daa = 1;
-    if (index >= 0 && index < 90) {
+    if (index >= 0 && index < CharacterManager::CHARACTER_NUM) {
         pad_5d84 = time;
         pad_5d9c = 1;
         pad_5da8 = index;
@@ -1089,7 +1089,8 @@ void BattleGlobal::ContinueOCG() {
     if (pad_5d98 != 0) {
         Bdat::uVal decrease;
         decrease.ulong = Bdat::getValCheck(fp, "AddTimeDecrease", 0, 8);
-        time.real -= decrease.real * pad_5d98;
+        float decreaseTime = decrease.real * pad_5d98;
+        time.real -= decreaseTime;
         float min = Bdat::getValCheckU16(fp, "AddTimeMin", 0);
         time.real = time.real > min ? time.real : min;
     }
@@ -1097,7 +1098,7 @@ void BattleGlobal::ContinueOCG() {
     pad_5d98++;
     BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(pad_5da8);
     if (character != nullptr) {
-        character->PlaySystemSE(static_cast<BTL_SE>(0xDF), 1, true, false);
+        character->PlaySystemSE(static_cast<BTL_SE>(0xE1), 1, true, false);
     }
     TalkManager::sys()->NotifyTrigger(pad_5da8, static_cast<TalkManager::TRIGGER>(0x3C), pad_5d98, 0);
 }
@@ -1391,7 +1392,7 @@ void BattleGlobal::ShakeCameraAxis(const SHAKE_CAMERA_AXIS_PARAM& param) {
 }
 
 inline void BattleGlobal::SLOW_PROC_DATA::Finalize() {
-    if (dynamicsChara < 90) {
+    if (dynamicsChara < CharacterManager::CHARACTER_NUM) {
         const BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(dynamicsChara);
         if (chr != nullptr) {
             gf::GfComDynamics* dynamics = chr->GetObject()->getComponent<gf::GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
@@ -1402,7 +1403,7 @@ inline void BattleGlobal::SLOW_PROC_DATA::Finalize() {
     }
     deleteDelay = 0.0f;
     pad_8 = 0.0f;
-    dynamicsChara = 90;
+    dynamicsChara = CharacterManager::CHARACTER_NUM;
 }
 
 unsigned int BattleGlobal::RegisterSlow(float rate, float time, float delay) {
@@ -1420,7 +1421,7 @@ unsigned int BattleGlobal::RegisterSlow(float rate, float time, float delay) {
         ++m_nextSlowId;
     } while (m_nextSlowId == 0);
     data.id = id;
-    data.dynamicsChara = 90;
+    data.dynamicsChara = CharacterManager::CHARACTER_NUM;
     m_slowProc.push_back(data);
     return id;
 }

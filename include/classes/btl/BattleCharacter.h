@@ -344,7 +344,8 @@ public:
     bool IsInputButtonDirect(gf::pc::InputID id) const;
     unsigned int GetIKData(float& value0, float& value1) const;
     int GetAlphaSetID(ALPHA_PROC_ID id);
-    unsigned long GetAnimSpecialProcData(ANIM_SPDATA_TYPE type) const;
+    // int: the original answers 0 with a 32-bit move and EffectObject::ReturnLinkObj converts it with scvtf w0
+    int GetAnimSpecialProcData(ANIM_SPDATA_TYPE type) const;
     void ResetAlphaRate(int id);
     void RegisterAlphaAnimation(ALPHA_PROC_ID id, float rate, float time, bool all);
     void AlphaAnimation(ALPHA_PROC_ID id);
@@ -805,7 +806,8 @@ public:
     // Utility::AI_CheckState's state 11 is whether it is above 0x98 (meaning unknown)
     unsigned char pad_EF8;
     unsigned char pad_EF9[0x5];
-    // one 16-byte bitfield run (StartBackHome loads and stores 0xEFE and 0xF06 as two 8-byte halves)
+    // one bitfield run from 0xEFE: the original's access units are 64 bits at 0xEFE (StartBackHome's load and
+    // store; IsEnableBattleFace reads m_isPlayer as bit 7 of 0xEFF) and 32 bits at 0xF06
     unsigned int pad_EFE : 5;
     // SetWeaponType keeps the "VoiceType" of its weapon type's row in BDAT 0x96 here (the name is not the original's)
     unsigned int m_voiceType : 3;
@@ -883,7 +885,10 @@ public:
     unsigned int pad_F05_4 : 1;
     // WeaponMountProc clears it, then sets it when it starts mounting (run bit 61; meaning unknown)
     unsigned int pad_F05_5 : 1;
-    unsigned int pad_F05_6 : 3;
+    unsigned int pad_F05_6 : 2;
+    // a field starts at 0xF06 bit 0, where the original's second access unit starts (a field across 0xF06 makes
+    // clang split the run at 0xF00 instead)
+    unsigned int pad_F06_0 : 1;
     // CharacterManager::NotifyChallengeNextWave sets it on every dead enemy that does not have it yet (run bit 65; meaning
     // unknown)
     unsigned int pad_F06_1 : 1;
@@ -918,9 +923,12 @@ public:
     unsigned int pad_F09_3 : 1;  // SetIraReserve's argument (meaning unknown)
     // Utility::AI_IsEnableTalentArts answers false unless it is set and pad_F09_3 is clear (meaning unknown)
     unsigned int pad_F09_4 : 1;
-    unsigned int pad_F09_5 : 19;
-    unsigned int pad_F0C : 16;
-    unsigned char pad_F0E[0x12];
+    unsigned int pad_F09_5 : 3;
+    // fields start at 0xF0A and the run goes on past 0xF0E: the original's access unit at 0xF06 is 32 bits
+    // (SetBattleFace, SetIraReserve and SetOneShotRimBloom load and store 0xF06 as a word)
+    unsigned int pad_F0A : 16;
+    unsigned int pad_F0C : 32;
+    unsigned char pad_F10[0x10];
     // the commands GetFreeCommand hands out, m_commandNum of them in use (the names are not the original's)
     ActionCommand m_commands[10];
     int m_commandNum;
