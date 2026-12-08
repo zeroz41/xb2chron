@@ -76,7 +76,10 @@ public:
     bool HomuraChangeProc(PROC_DATA& data, float delta);
     bool ForceHikariProc(PROC_DATA& data, float delta);
     void AppearBuff(int, BattleCharacter*, BattleCharacter*);
-    bool StartBladeChange(gf::GF_OBJ_HANDLE* driver, gf::GF_OBJ_HANDLE* blade, int index, int type, bool withChain);
+    // Switch 2 takes a seventh argument, a handle: CheckForceExit, NotifyBattleEnd and ActionPutAwayWeapon pass -1
+    // in x6 (the parameter's name is not the original's)
+    bool StartBladeChange(gf::GF_OBJ_HANDLE* driver, gf::GF_OBJ_HANDLE* blade, int index, int type, bool withChain,
+                          gf::GF_OBJ_HANDLE* mountBlade = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1));
     void FinishBladeChange(gf::GF_OBJ_HANDLE* handle);
     int GetChangeBladeIndex(gf::GF_OBJ_HANDLE* handle) const;
     int GetBaseBladeBdatID(gf::GF_OBJ_HANDLE* handle) const;

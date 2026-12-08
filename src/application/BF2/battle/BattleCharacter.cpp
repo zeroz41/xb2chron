@@ -1147,11 +1147,11 @@ bool BattleCharacter::CheckForceExit(ACTION_ID id) {
 }
 
 void BattleCharacter::BattleEndInitialize() {
+    pad_F00_2 = true;
     pad_F07_3 = false;
     pad_F07_4 = false;
     pad_F07_5 = false;
     pad_F07_6 = false;
-    pad_F00_2 = true;
     pad_10B6 = 0;
     pad_107C = -1.0f;
     pad_1094 = 0.0f;
