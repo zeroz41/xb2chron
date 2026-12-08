@@ -461,22 +461,11 @@ void GfComBehaviorNpc::moveToGoal(float deltaTime) {
         dir.y = 0.0f;
     }
     if (!dir.isZero()) {
-        float length = dir.length();
-        if (length <= 1e-6f) {
-            dir = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            dir.x = scale * dir.x;
-            dir.y = scale * dir.y;
-            dir.z = scale * dir.z;
-        }
+        dir.normalizeEst();
         GfObjSetup* setup = GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup;
         const GfObjSetupNpc* npc =
             setup->getRTTI()->isKindOf(&GfObjSetupNpc::m_rtti) ? static_cast<GfObjSetupNpc*>(setup) : nullptr;
-        float speed = m_moveSpeed.m_speed * 0.2777778f * npc->m_initialScale.x;
-        dir.x *= speed;
-        dir.y *= speed;
-        dir.z *= speed;
+        dir *= m_moveSpeed.m_speed * 0.2777778f * npc->m_initialScale.x;
     }
     pad_f0.x = dir.x;
     pad_f0.z = dir.z;

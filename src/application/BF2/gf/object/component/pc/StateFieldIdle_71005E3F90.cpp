@@ -154,15 +154,7 @@ void StateFieldTurn::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     m_walk = prev->m_stateID != 7;
     m_dir = property->m_inputDir.y * property->m_groundFrontDir + property->m_inputDir.x * property->m_stickSideDir;
     if (!m_dir.isZero()) {
-        float length = m_dir.length();
-        if (length <= 1e-6f) {
-            m_dir = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            m_dir.x = scale * m_dir.x;
-            m_dir.y = scale * m_dir.y;
-            m_dir.z = scale * m_dir.z;
-        }
+        m_dir.normalizeEst();
     } else {
         m_dir = property->m_moveDirInv;
     }

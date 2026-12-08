@@ -152,26 +152,15 @@ void StateUtilField::flipAutoRun(gf::GfComPropertyPc& property) {
 }
 
 void StateUtilField::setAutoRun(gf::GfComPropertyPc& property, bool on) {
-    if (on) {
-        property.m_field.m_statusFlags |= 0x100;
-    } else {
-        property.m_field.m_statusFlags &= ~0x100;
-    }
+    property.m_field.m_statusFlags =
+        on ? (property.m_field.m_statusFlags | 0x100) : (property.m_field.m_statusFlags & ~0x100);
     if (on) {
         mm::Vec3 dir =
             property.m_inputDir.x * property.m_stickSideDir + property.m_inputDir.y * property.m_groundFrontDir;
         float power = 0.0f;
         if (!dir.isZero()) {
             power = dir.length();
-            float length = dir.length();
-            if (length <= 1e-6f) {
-                dir = mm::Vec3::zero;
-            } else {
-                float scale = 1.0f / length;
-                dir.x *= scale;
-                dir.y *= scale;
-                dir.z *= scale;
-            }
+            dir.normalizeEst();
         } else {
             dir = property.m_moveDir;
         }

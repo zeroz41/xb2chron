@@ -61,28 +61,8 @@ float GimmickCamera::getPitch(const mm::Vec3& dir, const mm::Vec3& front) {
     float c = ::cosf(half);
     mm::Quat q(0.0f, s, 0.0f, c);
     mm::Vec3 r = q.rotate(a);
-    {
-        float length = r.length();
-        if (length <= 1e-6f) {
-            r = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            r.x = scale * r.x;
-            r.y = scale * r.y;
-            r.z = scale * r.z;
-        }
-    }
-    {
-        float length = b.length();
-        if (length <= 1e-6f) {
-            b = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            b.x = b.x * scale;
-            b.y = b.y * scale;
-            b.z = b.z * scale;
-        }
-    }
+    r.normalizeEst();
+    b.normalizeEst();
     float cosine = b.dot(r);
     if (cosine < -1.0f) {
         cosine = -1.0f;
@@ -99,33 +79,16 @@ float GimmickCamera::getYaw(const mm::Vec3& from, const mm::Vec3& to) {
     if (a.isZero() || b.isZero()) {
         return 0.0f;
     }
-    float length = a.length();
-    if (length <= 1e-6f) {
-        a = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / length;
-        a.x = a.x * scale;
-        a.y = a.y * scale;
-        a.z = a.z * scale;
-    }
-    length = b.length();
-    if (length <= 1e-6f) {
-        b = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / length;
-        b.x = b.x * scale;
-        b.y = b.y * scale;
-        b.z = b.z * scale;
-    }
-    // the dot of copies: reading a and b in place puts the x term after the y term
-    float cosine = mm::Vec3(b).dot(mm::Vec3(a));
+    a.normalize();
+    b.normalize();
+    float cosine = b.dot(a);
     if (cosine < -1.0f) {
         cosine = -1.0f;
     } else if (cosine > 1.0f) {
         cosine = 1.0f;
     }
     float yaw = mm::acos(cosine);
-    if (a.x * b.z - a.z * b.x < 0.0f) {
+    if (b.cross(a).y < 0.0f) {
         yaw = 6.28318548f - yaw;
     }
     return yaw;

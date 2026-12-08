@@ -358,23 +358,12 @@ void GfComBehaviorMob::moveToGoal(float) {
         dir.y = 0.0f;
     }
     if (!dir.isZero()) {
-        float length = dir.length();
-        if (length <= 1e-6f) {
-            dir = mm::Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            dir.x = scale * dir.x;
-            dir.y = scale * dir.y;
-            dir.z = scale * dir.z;
-        }
+        dir.normalizeEst();
     }
     GfObjSetup* setup = GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup;
     const GfObjSetupMob* mob =
         setup->getRTTI()->isKindOf(&GfObjSetupMob::m_rtti) ? static_cast<GfObjSetupMob*>(setup) : nullptr;
-    float speed = m_moveSpeed.m_speed * 0.2777778f * mob->m_initialScale.x;
-    dir.x *= speed;
-    dir.y *= speed;
-    dir.z *= speed;
+    dir *= m_moveSpeed.m_speed * 0.2777778f * mob->m_initialScale.x;
     pad_100.x = dir.x;
     pad_100.z = dir.z;
     if (m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
