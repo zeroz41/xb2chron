@@ -63,6 +63,7 @@
 #include "classes/ml/DrMdoCtlPos.h"
 #include "nn/os.h"
 #include "classes/grlib/CGLibManager.h"
+#include "classes/grlib/unit_71008D98D0.h"
 #include "grlib/CGLibVtxInstans.h"
 #include "grlib/CGLibVtxOneInstans.h"
 #include "grlib/CGLibVtxVertex.h"
@@ -86,6 +87,7 @@ void CGLibMemPool::setupBuffer(void* buffer, unsigned int size, unsigned int fla
     release();
     m_size = size;
     m_pBuffer = buffer;
+    fn_71008D98F0(buffer, size);
     NVNdevice* pDevice = &CGLibManager::sys()->m_device;
     NVNmemoryPoolBuilder builder;
     nvnMemoryPoolBuilderSetDefaults(&builder);
@@ -94,7 +96,11 @@ void CGLibMemPool::setupBuffer(void* buffer, unsigned int size, unsigned int fla
     nvnMemoryPoolBuilderSetStorage(&builder, buffer, size);
     CGLibBuffMemPoolTbl& tbl = context::CGLibSystemContext::sys()->m_memPoolTbl;
     m_pPool = reinterpret_cast<NVNmemoryPool*>(tbl.getBuffer(tbl.allocID()));
+    mm::threading::SpinLock& lock = context::CGLibSystemContext::sys()->m_memPoolLock;
+    lock.lock(0.0f);
     nvnMemoryPoolInitialize(m_pPool, &builder);
+    fn_71008D98D0(m_pPool, buffer, size);
+    lock.unlock();
 }
 
 void CGLibMemPoolAdder::setup() { release(); }
@@ -140,25 +146,19 @@ void CGLibMemHandle::setup(const ArgMemInfo& info) {
     release();
     unsigned int defSize = info.m_topSize + info.m_etc128Size + info.m_etc256Size + info.m_etc512Size +
                            info.m_etc768Size + info.m_etc1024Size;
-    unsigned int topSize = defSize + info.m_pxlSize + info.m_vtxSize + info.m_uniSize + info.m_memSize +
-                           info.m_fetSize + info.m_shdSize + 0x20000;
-    s_hTop = mtl::MemManager::create(ml::MlMem::getGraphicMem(), topSize, "GLIBTOP", false, mtl::AllocatorType(1),
-                                     0x10000, "no name", 0);
-    s_hCntHandle = mtl::MemManager::create(ml::MlMem::getGraphicMem(), info.m_cntSize, "GLIBCNT", true,
-                                           mtl::AllocatorType(1), 0x1000, "no name", 0);
-    s_hDefHandle = mtl::MemManager::create(s_hTop, defSize, "GLIBDEF", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
-    s_hPxlHandle =
-        mtl::MemManager::create(s_hTop, info.m_pxlSize, "GLIBPXL", true, mtl::AllocatorType(1), 0x10000, "no name", 0);
-    s_hVtxHandle =
-        mtl::MemManager::create(s_hTop, info.m_vtxSize, "GLIBVTX", false, mtl::AllocatorType(1), 0x1000, "no name", 0);
-    s_hUniHandle =
-        mtl::MemManager::create(s_hTop, info.m_uniSize, "GLIBUNI", false, mtl::AllocatorType(1), 0x1000, "no name", 0);
-    s_hMemHandle =
-        mtl::MemManager::create(s_hTop, info.m_memSize, "GLIBMEM", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
-    s_hFchHandle =
-        mtl::MemManager::create(s_hTop, info.m_fetSize, "GLIBFET", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
-    s_hShdHandle =
-        mtl::MemManager::create(s_hTop, info.m_shdSize, "GLIBSHD", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
+    unsigned int topSize = defSize + info.m_pxlSize + info.m_vtxSize + info.m_uniSize + 0x20000;
+    // SW2 passes no allocator names ("GLIBTOP", ... on Switch 1) and takes the "GLIBMEM", "GLIBFET" and "GLIBSHD"
+    // sizes as one allocator from the product memory
+    s_hTop = mtl::MemManager::create(ml::MlMem::getGraphicMem(), topSize, "", false, mtl::AllocatorType(1), 0x10000,
+                                     "no name", 0);
+    s_hCntHandle = mtl::MemManager::create(ml::MlMem::getGraphicMem(), info.m_cntSize, "", true, mtl::AllocatorType(1),
+                                           0x1000, "no name", 0);
+    s_hDefHandle = mtl::MemManager::create(s_hTop, defSize, "", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
+    s_hPxlHandle = mtl::MemManager::create(s_hTop, info.m_pxlSize, "", true, mtl::AllocatorType(1), 0x10000, "no name", 0);
+    s_hVtxHandle = mtl::MemManager::create(s_hTop, info.m_vtxSize, "", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
+    s_hUniHandle = mtl::MemManager::create(s_hTop, info.m_uniSize, "", true, mtl::AllocatorType(1), 0x1000, "no name", 0);
+    s_hMemHandle = mtl::MemManager::create(ml::MlMem::getProductMem(), info.m_memSize + info.m_fetSize + info.m_shdSize,
+                                           "", true, "no name", 0);
 }
 
 void CGLibMemHandle::release() {
@@ -182,14 +182,6 @@ void CGLibMemHandle::release() {
         mtl::MemManager::erase(s_hMemHandle);
         s_hMemHandle = mtl::ALLOC_HANDLE();
     }
-    if (s_hFchHandle.m_handle != 0) {
-        mtl::MemManager::erase(s_hFchHandle);
-        s_hFchHandle = mtl::ALLOC_HANDLE();
-    }
-    if (s_hShdHandle.m_handle != 0) {
-        mtl::MemManager::erase(s_hShdHandle);
-        s_hShdHandle = mtl::ALLOC_HANDLE();
-    }
     if (s_hCntHandle.m_handle != 0) {
         mtl::MemManager::erase(s_hCntHandle);
         s_hCntHandle = mtl::ALLOC_HANDLE();
@@ -204,8 +196,6 @@ void CGLibMemHandle::release() {
     s_hVtxHandle = mtl::ALLOC_HANDLE();
     s_hUniHandle = mtl::ALLOC_HANDLE();
     s_hMemHandle = mtl::ALLOC_HANDLE();
-    s_hFchHandle = mtl::ALLOC_HANDLE();
-    s_hShdHandle = mtl::ALLOC_HANDLE();
 }
 
 void CGLibMemHandle::setMemBuff(CGLibMemType& mem, void* buffer) {
@@ -236,9 +226,12 @@ void CGLibMemHandle::allocVertex(CGLibMemType& mem, unsigned int size) {
         mem.m_type = 4;
         CGLibBuffMinUniform& buff = context::CGLibSystemContext::sys()->m_etcBuffer[4];
         mem.m_pMem = buff.getBuffer(buff.allocID());
-    } else {
+    } else if (size >= s_uniBlockLimit) {
         mem.m_pMem = mtl::MemManager::allocate(s_hVtxHandle, size, 4, "no name", 0);
         mem.m_type = 6;
+    } else {
+        mem.m_pMem = mtl::MemManager::allocate(s_hUniHandle, size, 4, "no name", 0);
+        mem.m_type = 7;
     }
 }
 
@@ -260,9 +253,12 @@ void CGLibMemHandle::allocUniform(CGLibMemType& mem, unsigned int size) {
         mem.m_type = 4;
         CGLibBuffMinUniform& buff = context::CGLibSystemContext::sys()->m_etcBuffer[4];
         mem.m_pMem = buff.getBuffer(buff.allocID());
+    } else if (size >= s_uniBlockLimit) {
+        mem.m_pMem = mtl::MemManager::allocate(s_hVtxHandle, size, 0x100, "no name", 0);
+        mem.m_type = 6;
     } else {
         mem.m_pMem = mtl::MemManager::allocate(s_hUniHandle, size, 0x100, "no name", 0);
-        mem.m_type = 6;
+        mem.m_type = 7;
     }
 }
 
@@ -271,7 +267,7 @@ void CGLibMemHandle::free(CGLibMemType& mem) {
     if (mem.m_type == 5) {
         mem.m_pMem = nullptr;
         return;
-    } else if (mem.m_type == 6) {
+    } else if (mem.m_type == 6 || mem.m_type == 7) {
         if (mem.m_pMem != nullptr) {
             mtl::MemManager::deallocate(mem.m_pMem, 0, false);
             mem.m_pMem = nullptr;
@@ -422,19 +418,51 @@ void CGLibVtlMemPool::setupBuffer(void* buffer, unsigned int size) {
     m_offset = 0;
     CGLibMemPool* pPool = context::CGLibSystemContext::sys()->m_memPoolAdder.getMemPool(buffer);
     if (pPool == nullptr) {
-        NVNdevice* pDevice = &CGLibManager::sys()->m_device;
-        NVNmemoryPoolBuilder builder;
-        nvnMemoryPoolBuilderSetDefaults(&builder);
-        nvnMemoryPoolBuilderSetDevice(&builder, pDevice);
-        nvnMemoryPoolBuilderSetFlags(&builder, 100);
-        nvnMemoryPoolBuilderSetStorage(&builder, buffer, size);
-        CGLibBuffMemPoolTbl& tbl = context::CGLibSystemContext::sys()->m_memPoolTbl;
-        m_pPool = reinterpret_cast<NVNmemoryPool*>(tbl.getBuffer(tbl.allocID()));
-        nvnMemoryPoolInitialize(m_pPool, &builder);
+        context::CGLibSystemContext* pContext = context::CGLibSystemContext::sys();
+        CGLibBuffMemPoolTbl& tbl = pContext->m_memPoolTbl;
+        CGLibMemPoolShareTbl& share = tbl.m_shareTbl;
+        // the shared pools are found by the buffer's address
+        union {
+            void* m_pBuffer;
+            unsigned long m_address;
+        } key = {buffer};
+        unsigned int bucket = (key.m_address >> 8) & 0x7F;
+        share.m_lock.lock(0.0f);
+        CGLibMemPoolShareObj* pObj = share.m_hashList[bucket].m_pHead;
+        for (; pObj != nullptr; pObj = pObj->m_pNext) {
+            if (pObj->m_key == key.m_address) {
+                break;
+            }
+        }
+        if (pObj != nullptr) {
+            pObj->m_refCount++;
+            share.m_lock.unlock();
+            m_pShareEntry = pObj;
+            m_pPool = reinterpret_cast<NVNmemoryPool*>(tbl.getBuffer(pObj->m_poolID));
+        } else {
+            pObj = new (share.getBuffer(share.fn_71008D68C0())) CGLibMemPoolShareObj(key.m_address);
+            share.m_hashList[bucket].push_back(pObj);
+            share.m_lock.unlock();
+            m_pShareEntry = pObj;
+            fn_71008D98F0(buffer, size);
+            m_pShareEntry->m_poolID = tbl.allocID();
+            m_pPool = reinterpret_cast<NVNmemoryPool*>(tbl.getBuffer(m_pShareEntry->m_poolID));
+            NVNdevice* pDevice = &CGLibManager::sys()->m_device;
+            NVNmemoryPoolBuilder builder;
+            nvnMemoryPoolBuilderSetDefaults(&builder);
+            nvnMemoryPoolBuilderSetDevice(&builder, pDevice);
+            nvnMemoryPoolBuilderSetFlags(&builder, 100);
+            nvnMemoryPoolBuilderSetStorage(&builder, buffer, size);
+            mm::threading::SpinLock& lock = context::CGLibSystemContext::sys()->m_memPoolLock;
+            lock.lock(0.0f);
+            nvnMemoryPoolInitialize(m_pPool, &builder);
+            fn_71008D98D0(m_pPool, buffer, size);
+            lock.unlock();
+        }
         m_gpuAddress = nvnMemoryPoolGetBufferAddress(m_pPool);
         m_isOwner = true;
     } else {
-        nn::os::FlushDataCache(m_pMem, size);
+        // SW2 flushes no cache here
         m_offset = reinterpret_cast<unsigned long>(buffer) - reinterpret_cast<unsigned long>(pPool->m_pBuffer);
         m_pPool = pPool->m_pPool;
         NVNbufferAddress address = nvnMemoryPoolGetBufferAddress(pPool->m_pPool);
@@ -682,9 +710,8 @@ mtl::ALLOC_HANDLE CGLibMemHandle::s_hPxlHandle;
 mtl::ALLOC_HANDLE CGLibMemHandle::s_hVtxHandle;
 mtl::ALLOC_HANDLE CGLibMemHandle::s_hUniHandle;
 mtl::ALLOC_HANDLE CGLibMemHandle::s_hMemHandle;
-mtl::ALLOC_HANDLE CGLibMemHandle::s_hFchHandle;
-mtl::ALLOC_HANDLE CGLibMemHandle::s_hShdHandle;
 mtl::ALLOC_HANDLE CGLibMemHandle::s_hCntHandle;
+unsigned int CGLibMemHandle::s_uniBlockLimit = 0x4000;
 
 // Out of line here; Switch 2 inlines it into every caller (its statics are this file's: adrp+add, no GOT) and keeps
 // no copy
@@ -710,6 +737,13 @@ CGLibBuffFixAlloc::CGLibBuffFixAlloc() {
 }
 
 CGLibBuffFixAlloc::~CGLibBuffFixAlloc() { releaseTbl(); }
+
+unsigned int CGLibBuffFixAlloc::allocID() {
+    m_lock.lock(0.0f);
+    unsigned int id = fn_71008D68C0();
+    m_lock.unlock();
+    return id;
+}
 
 void CGLibBuffFixAlloc::releaseTbl() {
     if (m_pBuff != nullptr) {
@@ -769,7 +803,7 @@ void CGLibBuffOcclusion::release() {
 
 unsigned int CGLibBuffOcclusion_plf::getBufferSize() { return context::CGLibSystemContext::s_nvReportCounterSize * 2; }
 
-CGLibMemPoolShareObj::CGLibMemPoolShareObj(unsigned long key) : m_pPrev(nullptr), m_pNext(nullptr), m_key(key), m_refCount(1), m_reserved1C(0) {}
+CGLibMemPoolShareObj::CGLibMemPoolShareObj(unsigned long key) : m_pPrev(nullptr), m_pNext(nullptr), m_key(key), m_refCount(1), m_poolID(0) {}
 
 CGLibMemPoolShareObj::~CGLibMemPoolShareObj() {}
 
@@ -790,15 +824,24 @@ bool CGLibMemPoolShareTbl::fn_71008D82C0(CGLibMemPoolShareObj*& pObj) {
     return refCount <= 0;
 }
 
+CGLibMemPoolShareTbl::CGLibMemPoolShareTbl() {
+    for (int i = 0; i < 128; i++) {
+        m_hashList[i].clear();
+    }
+}
+
+CGLibMemPoolShareTbl::~CGLibMemPoolShareTbl() { release(); }
+
 CGLibBuffMemPoolTbl::CGLibBuffMemPoolTbl() {}
 
 CGLibBuffMemPoolTbl::~CGLibBuffMemPoolTbl() { release(); }
 
 void CGLibBuffMemPoolTbl::release() { releaseTbl(); }
 
-void CGLibBuffMemPoolTbl::createMemPoolTbl(unsigned int num) {
+void CGLibBuffMemPoolTbl::createMemPoolTbl(unsigned int num, unsigned int shareNum) {
     release();
     setupTbl(CGLibMemHandle::s_hDefHandle, CGLibMemHandle::s_hDefHandle, num, 0x100, 0x100);
+    m_shareTbl.create(shareNum);
 }
 
 // 1.0.0 still had these three out of line (3.0.1 inlines them everywhere)

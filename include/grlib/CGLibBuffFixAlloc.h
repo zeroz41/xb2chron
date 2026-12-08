@@ -5,6 +5,7 @@
 #include "grlib/CGLibMemPool.h"
 #include "mm/threading/SpinLock.h"
 #include "grlib/CGLibObjList.h"
+#include "grlib/CGLibMemHandle.h"
 
 namespace grlib {
 
@@ -23,7 +24,12 @@ public:
     // as setupTbl, the slots' memory being buffSize bytes
     void setupFixTbl(mtl::ALLOC_HANDLE hTbl, mtl::ALLOC_HANDLE hBuff, unsigned int num, unsigned int size,
                      unsigned int buffSize, unsigned int alignment);
+    // SW2: fn_71008D68C0 under m_lock (out of line at 0x71008D6880, inlined in its own unit)
     unsigned int allocID();
+    // SW2: allocID's search without the lock (Switch 1's allocID body: the next id when free, else the first free
+    // bit from m_bitsIdx on, wrapping; -1 when full). CGLibVtlMemPool::setupBuffer calls it under the share table's
+    // own lock
+    unsigned int fn_71008D68C0();
     // takes the next id (marks it used, moves on to the following one) and returns it
     int createBuff();
     int allocSub();
@@ -89,7 +95,7 @@ public:
     CGLibMemPoolShareObj* m_pNext;  // 0x08
     unsigned long m_key;            // 0x10: what it is found by; bits 8..14 pick the bucket
     int m_refCount;                 // 0x18: its users
-    int m_reserved1C;               // 0x1C: cleared by the constructor, read nowhere seen (not the original's name)
+    unsigned int m_poolID;          // 0x1C: the context's m_memPoolTbl slot of the pool (CGLibVtlMemPool::setupBuffer)
 };
 
 // SW2: the pool entries CGLibVtlMemPool shares, in slots of its own CGLibBuffFixAlloc and 128 bucket lists
@@ -103,6 +109,20 @@ public:
     // drops a reference to the entry under the lock, unlinks and frees it when none is left; clears the pointer and
     // returns whether the entry went (CGLibVtlMemPool::release finalizes the pool then)
     bool fn_71008D82C0(CGLibMemPoolShareObj*& pObj);
+    // frees the slots and empties the lists (the destructor's and createMemPoolTbl's inline part; the name is not
+    // the original's)
+    void release() {
+        releaseTbl();
+        for (int i = 0; i < 128; i++) {
+            m_hashList[i].clear();
+        }
+    }
+    // num entries of 0x20 bytes (createMemPoolTbl's inline part: its stack slots come before the caller's; the name
+    // is not the original's)
+    void create(unsigned int num) {
+        release();
+        setupTbl(CGLibMemHandle::s_hDefHandle, CGLibMemHandle::s_hDefHandle, num, 0x20, 0x100);
+    }
 
     CGLibObjList<CGLibMemPoolShareObj> m_hashList[128];  // 0x30
 };
@@ -112,7 +132,8 @@ public:
     CGLibBuffMemPoolTbl();
     ~CGLibBuffMemPoolTbl();
     void release();
-    void createMemPoolTbl(unsigned int num);
+    // SW2: also sets up the share table, shareNum entries (CGLibSystemContext::setup passes 0x2000, 0x1000)
+    void createMemPoolTbl(unsigned int num, unsigned int shareNum);
     // SW2 (0xC60 bytes, constructor 0x71008D83E0): the shared pools (the name is not the original's)
     CGLibMemPoolShareTbl m_shareTbl;
 };
