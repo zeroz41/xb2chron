@@ -123,6 +123,10 @@ public:
     void setExtType(unsigned int type);
     void startAnimationFromID(unsigned int id, bool loop);
     void updateLayoutSize();
+    // Switch 2 placeholder: when its object is a UILayoutObject, calls UIObject::fn_7100788BA0 on it and then itself on
+    // a UIObjectAcc of each child in the layout's child list (recursive). Callers: GfMenuObjBalloon::setupEvTalk on
+    // the balloon before its text, GfMenuObjMinimap2, GfMenuObjBlKizunaRing::dispDetail and others
+    void fn_7100789EC0();
     // the rectangle of its layout's entry of that name (GfMenuObjMinimap2 reads "mini_map" and "mini_map2")
     bool getLayoutRect(const char* name, mm::Rect<short>& rect);  // false when it has no such entry
     // masked by the image object of that handle (GfMenuObjMinimap2's icons by "IMG_map_mask")

@@ -23,7 +23,9 @@ public:
     virtual void occRender();  // slot 12
     // a model of the group from a model resource and its name (fw::EffectManager::createMdl hands on its resource,
     // name and last argument; the parameter names are not the original's)
-    DrMdlObj* createInstantMdl(const void* res, const char* name, unsigned int option);
+    // Switch 2 takes an int after the name (createMdl's second argument; handed to the new model's slot-17 setup with
+    // the name)
+    DrMdlObj* createInstantMdl(const void* res, const char* name, int value, unsigned int option);
     void updateList();
     void callNomSetupRender();
     void callZSortNomZpreePassRender();

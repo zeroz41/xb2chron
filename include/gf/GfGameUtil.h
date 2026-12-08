@@ -177,8 +177,13 @@ public:
     static bool collectGfObjHandleByGmkType(mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 1024>& list, gmk::GmkType type);
     // the object's wire to target (GfAppendWire, through GfGameScene::getAppendControl)
     static void startWire(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, float time);
-    static void startWireWithClose(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, float time, float, float);
+    static void startWireWithClose(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, float time, float, float,
+                                   bool closeNotify);
     static void endWire(gf::GF_OBJ_HANDLE* handle, float time);
+    // Switch 2 only, between endWire and setGameObjWait: the object's GfComModel (if its component 0x40 is one) gets
+    // its two (bool, bool) placeholders fn_71005C7660 and fn_71005C75E0; GfAppendWire passes (false, false) on
+    // startWireWithClose and (true, false) on a retract with m_closeNotify; event::CharaObj/CharaTurnRot call it too
+    static void fn_71003436E0(gf::GF_OBJ_HANDLE* handle, bool, bool);
     // stops or resumes the object's update layer (GfGameSalvage::setPartyNpcMove stops the party's members with it)
     static void changeStopLayer(gf::GF_OBJ_HANDLE* handle, bool stop);
     // the objects of an enemy arrange id: live ones plus ones still set up

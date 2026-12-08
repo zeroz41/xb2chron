@@ -145,7 +145,9 @@ public:
     // original's)
     static void* createGroup(int arg, int viewNum);
     static void destroyGroup(void* grp);
-    static void* createMdl(const void* res, const char* name, int index, const void* grp, int option);
+    // Switch 2 takes an int second (handed on to DrMdoGrpObj::createInstantMdl after the name; the particle emitters pass
+    // their field 0xA8); index is unused
+    static void* createMdl(const void* res, int, const char* name, int index, const void* grp, int option);
     static void deleteMdl(void* mdl);
     // the effect library's light hooks: an instant point (type 1) or spot (type 2) light of a view's DrLightMan while
     // there is a Framework, released, placed or turned through DrMan's light manager (the parameter names are not the

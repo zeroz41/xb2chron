@@ -427,7 +427,7 @@ void GfGameMercenaries::setMissionCompleteForce(unsigned int mission) {
     }
 }
 
-void GfGameMercenaries::fn_71003014CC(unsigned int blade, bool hana) {
+void GfGameMercenaries::fn_7100367F50(unsigned int blade, bool hana) {
     // Switch 2: blades 0x459 and 0x45A reactivate each other first, whether or not the game is cleared
     if (blade == 0x459 || blade == 0x45A) {
         GfDataBlade::setActivateReserver(0x459);
@@ -465,7 +465,7 @@ void GfGameMercenaries::clearTeamMember(unsigned int team) {
         for (int i = 0; i < 6; i++) {
             if (unsigned int blade = members[i]) {
                 GfGameUtil::execActivateReserverForBlade(blade);
-                fn_71003014CC(blade, false);
+                fn_7100367F50(blade, false);
                 members[i] = 0;
             }
         }
@@ -478,9 +478,9 @@ void GfGameMercenaries::clearTeamMemberForHana(unsigned int team) {
             if (unsigned int blade = members[i]) {
                 GfGameUtil::execActivateReserverForBlade(blade);
                 if (GfDataHana::isValid(blade)) {
-                    fn_71003014CC(blade, true);
+                    fn_7100367F50(blade, true);
                 } else {
-                    fn_71003014CC(blade, false);
+                    fn_7100367F50(blade, false);
                 }
                 members[i] = 0;
             }

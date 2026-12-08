@@ -51,7 +51,7 @@ public:
     // loadLocalVibration (+0x130..+0x140); DevPadNx overrides them. Parameters unknown; the base bodies
     // are these.
     virtual void fn_7100BA0C00() {}
-    virtual void fn_7100BA0C10() {}
+    virtual void fn_7100BA0C10(int pad) {}  // DevPad::fn_7100B88210 passes its pad
     virtual int fn_7100BA0C20() { return 0; }
     virtual int fn_7100BA0C30() { return 0; }
     virtual void loadLocalVibration(unsigned int, void*, unsigned long) {}  // slot 33
@@ -79,6 +79,9 @@ public:
     static float getARY(int pad, bool deadZone);
     static void playVibration(int pad, const PadVibrationInfo& info);
     static void stopVibration(int pad);
+    // Switch 2 only (no symbol names it): the device's slot at +0x110 (fn_7100BA0C10) for pad when there is a device,
+    // as stopVibration does with stopLocalVibration; fw::PadManager::finalize calls it for the first control pad
+    static void fn_7100B88210(int pad);
     static void loadVibration(unsigned int id, void* data, unsigned long size);
     // Switch 2 only (no symbol names it): the device's slot at +0x130 (fn_7100BA0C50) for pad when there is a device,
     // as stopVibration does with stopLocalVibration; fw::PadManager::fn_710018CF40 calls it per control pad

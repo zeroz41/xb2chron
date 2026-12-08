@@ -25,7 +25,9 @@ public:
     GfAppendWire(GF_OBJ_HANDLE* owner, GF_OBJ_HANDLE* wire);
     ~GfAppendWire();
     void startWire(GF_OBJ_HANDLE* target, float time);
-    void startWireWithClose(GF_OBJ_HANDLE* target, float time, float holdTime, float closeTime);
+    // closeNotify: the retract calls GfGameUtil::fn_71003436E0(wire, true, false) (Switch 2; GfGameSalvage passes
+    // true for climb animation type 6)
+    void startWireWithClose(GF_OBJ_HANDLE* target, float time, float holdTime, float closeTime, bool closeNotify);
     void endWire(float time);
     void checkAndSetupSalvagePoint();
     void calcTargetPosotion();
@@ -60,6 +62,8 @@ public:
     float m_holdTime;
     float m_closeTime;
     bool m_salvagePoint;  // checkAndSetupSalvagePoint placed m_targetPos on the ground below a salvage gimmick
+    // startWireWithClose's closeNotify (Switch 2; the constructor leaves it; the name is not the original's)
+    bool m_closeNotify;
 };
 
 }  // namespace gf

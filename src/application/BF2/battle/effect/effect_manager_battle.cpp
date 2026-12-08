@@ -167,10 +167,10 @@ void EffectManager::AddCircleDamageBonus(int index, int value) {
 float EffectManager::GetCircleDamageBonusRate(int index) const {
     return m_rates[index] * 0.01f;
 }
+
+EffectManager::~EffectManager() {}
 }  // namespace btl
 
-// instantiated for btl::EffectManager::~EffectManager (not written yet)
-template mm::mtl::FixedList<btl::EffectManager::REGISTER_PROC_DATA, 30>::~FixedList();
 
 namespace btl {
 

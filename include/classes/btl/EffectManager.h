@@ -108,8 +108,10 @@ public:
     mm::mtl::FixedList<REGISTER_PROC_DATA, 30> m_registerList;
     int m_nextId;  // the next effect's id: 1 first, skips -1 (the name is not the original's)
     // AddCircleDamageBonus's values by index, cleared each frame they changed (the names are not the original's)
-    unsigned short m_rates[90];
-    bool m_ratesDirty;
+    unsigned short m_rates[93];  // 0x10BE8 (Switch 2: 93; Initialize clears 0xBA bytes and the flag at 0x10CA2)
+    bool m_ratesDirty;           // 0x10CA2
+    // Switch 2: Create allocates 0x10CB0 bytes; nothing seen reads or writes these
+    unsigned char pad_10CA3[0xD];
 };
 }  // namespace btl
 

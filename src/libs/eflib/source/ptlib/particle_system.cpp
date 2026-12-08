@@ -61,7 +61,7 @@ void ParticleManager::setUserOutputString(void (*debug)(const char*), void (*war
     s_pOutputWarnStringFunc = warn;
 }
 
-void ParticleManager::setUserDrFunc(void* (*createMdl)(const void*, const char*, int, const void*, int),
+void ParticleManager::setUserDrFunc(void* (*createMdl)(const void*, int, const char*, int, const void*, int),
                                     void (*deleteMdl)(void*), void* (*createLgt)(unsigned int, int),
                                     void (*deleteLgt)(unsigned int, void*), void (*setMdlPos)(void*, void*),
                                     void (*setMdlMatrix)(void*, void*), void (*setMdlColor)(void*, void*),
@@ -151,8 +151,8 @@ void* ParticleManager::readFileBlock(const char* path, int& size) {
     return s_pReadFunc(path, size);
 }
 
-void* ParticleManager::createMdl(const void* a, const char* b, int c, const void* d, int e) {
-    return s_pDrFunc.createMdl(a, b, c, d, e);
+void* ParticleManager::createMdl(const void* a, int value, const char* b, int c, const void* d, int e) {
+    return s_pDrFunc.createMdl(a, value, b, c, d, e);
 }
 
 void ParticleManager::deleteMdl(void* pMdl) {

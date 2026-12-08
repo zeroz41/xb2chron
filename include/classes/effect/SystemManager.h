@@ -83,7 +83,7 @@ public:
                                  mtl::ALLOC_HANDLE (*handle2)());
     static void setUserFileFunc(void* (*load)(const char*, int&), void (*release)(void*));
     static void setUserOutputString(void (*print)(const char*), void (*warn)(const char*));
-    static void setUserDrFunc(void* (*a)(const void*, const char*, int, const void*, int), void (*b)(void*),
+    static void setUserDrFunc(void* (*a)(const void*, int, const char*, int, const void*, int), void (*b)(void*),
                               void* (*c)(unsigned int, int), void (*d)(unsigned int, void*), void (*e)(void*, void*),
                               void (*f)(void*, void*), void (*g)(void*, void*), void (*h)(void*, float),
                               void (*i)(void*, void*), void (*j)(unsigned int, void*, void*),

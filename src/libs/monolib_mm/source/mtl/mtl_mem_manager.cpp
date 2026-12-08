@@ -7196,9 +7196,9 @@ inline void* MemManager::reallocate_section(void* p, unsigned long size, bool fl
     return region->reallocate(p, size, flag);
 }
 
-void* MemManager::reallocate(void* p, unsigned long size, bool flag) {
+void* MemManager::reallocate(void* p, unsigned long size) {
     ml::CS cs(getAllocCS());
-    return reallocate_section(p, size, flag);
+    return reallocate_section(p, size, false);
 }
 
 inline void MemManager::Region::memoryInfo(MemoryInfo* info) {

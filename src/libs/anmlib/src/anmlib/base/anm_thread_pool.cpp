@@ -11,15 +11,17 @@
 namespace anm {
 
 ThreadPool::ThreadPool(const TreadPoolInfo& info, mm::mtl::IAllocator& allocator)
-    : m_startEvents{{false, true}, {false, true}, {false, true}}, m_state(STATE_SETUP),
-      m_doneEvents{{false, true}, {false, true}, {false, true}}, m_info(info), m_pJobQueue(nullptr) {
-    for (int i = 0; i < 3; i++) {
+    : m_startEvents{{false, true}, {false, true}, {false, true}, {false, true}, {false, true}, {false, true}},
+      m_state(STATE_SETUP),
+      m_doneEvents{{false, true}, {false, true}, {false, true}, {false, true}, {false, true}, {false, true}},
+      m_info(info), m_pJobQueue(nullptr) {
+    for (int i = 0; i < 6; i++) {
         m_threads[i] = nullptr;
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
         m_doneEvents[i].setSignal(false);
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
         m_startEvents[i].setSignal(false);
     }
     initialize(info, allocator);
@@ -46,7 +48,7 @@ void ThreadPool::initialize(const TreadPoolInfo& info, mm::mtl::IAllocator& allo
                                                      mm::threading::CPUID(3), info.m_priority);
         m_threads[2]->resume();
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
         if (m_threads[i] != nullptr) {
             m_doneEvents[i].waitSignal(0);
         }
@@ -76,7 +78,7 @@ unsigned int ThreadPool::threadFunc(void* argument) {
                 for (unsigned int i = 0; i < count; i++) {
                     if (!queue->m_jobs.empty()) {
                         jobs[i] = queue->m_jobs.front();
-                        queue->m_jobs.pop();
+                        queue->m_jobs.pop_front();
                     }
                 }
                 pool->m_lock.unlock();
@@ -93,10 +95,10 @@ unsigned int ThreadPool::threadFunc(void* argument) {
 
 void ThreadPool::finalize() {
     m_state = STATE_FINISH;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
         m_startEvents[i].setSignal(true);
     }
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 6; i++) {
         if (m_threads[i] != nullptr) {
             while (!m_threads[i]->isTerminated()) {
                 nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
@@ -120,7 +122,7 @@ void ThreadPool::processAllJob(JobQueue& queue) {
 
 void ThreadPool::waitForCompletion() {
     if (m_pJobQueue != nullptr) {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 6; i++) {
             if (m_threads[i] != nullptr) {
                 m_doneEvents[i].waitSignal(0);
             }

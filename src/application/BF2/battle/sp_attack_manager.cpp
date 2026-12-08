@@ -243,17 +243,13 @@ gf::GF_OBJ_HANDLE* SpAttackManager::GetTargetHandle(gf::GF_OBJ_HANDLE* handle) c
 }
 
 bool SpAttackManager::IsLastAttackDriver(gf::GF_OBJ_HANDLE* handle) const {
-    bool found = false;
-    bool flag;
     int count = m_procCount;
     for (int i = 0; i < count; i++) {
         if (m_procs[i].IsMember(handle)) {
-            flag = m_procs[i].m_isLastAttackDriver;
-            found = true;
-            break;
+            return m_procs[i].m_isLastAttackDriver;
         }
     }
-    return found & flag;
+    return false;
 }
 
 bool SpAttackManager::IsDispThirdChr() const {

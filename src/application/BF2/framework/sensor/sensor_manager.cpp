@@ -55,13 +55,18 @@ void SensorManager::flushBeforeGame(const UpdateInfo&, unsigned int groupMask) {
         if (((1 << i) & groupMask) != 0) {
             mm::mtl::IntrusiveList<SensorUpdater>& list = m_groups[i].m_beforeGame;
             unsigned int count = list.m_size;
+            unsigned int rest = count & 3;
+            unsigned int num = count / 4;
             mm::mtl::IntrusiveList<SensorUpdater>::iterator it = list.begin();
-            unsigned int rest = count & 1;
-            for (unsigned int k = 0; k < count / 2; k++) {
-                SensorUpdateJob job(2);
+            for (unsigned int k = 0; k < num; k++) {
+                SensorUpdateJob job(4);
                 job.m_updaters[0] = &*it;
                 ++it;
                 job.m_updaters[1] = &*it;
+                ++it;
+                job.m_updaters[2] = &*it;
+                ++it;
+                job.m_updaters[3] = &*it;
                 ++it;
                 m_jobQueue->push(job);
             }
@@ -85,13 +90,18 @@ void SensorManager::flushAfterAnimation(const UpdateInfo&, unsigned int groupMas
         if (((1 << i) & groupMask) != 0) {
             mm::mtl::IntrusiveList<SensorUpdater>& list = m_groups[i].m_afterAnimation;
             unsigned int count = list.m_size;
+            unsigned int rest = count & 3;
+            unsigned int num = count / 4;
             mm::mtl::IntrusiveList<SensorUpdater>::iterator it = list.begin();
-            unsigned int rest = count & 1;
-            for (unsigned int k = 0; k < count / 2; k++) {
-                SensorUpdateJob job(2);
+            for (unsigned int k = 0; k < num; k++) {
+                SensorUpdateJob job(4);
                 job.m_updaters[0] = &*it;
                 ++it;
                 job.m_updaters[1] = &*it;
+                ++it;
+                job.m_updaters[2] = &*it;
+                ++it;
+                job.m_updaters[3] = &*it;
                 ++it;
                 m_jobQueue->push(job);
             }

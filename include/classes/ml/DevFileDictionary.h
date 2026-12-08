@@ -213,7 +213,7 @@ void DevFileDictionary<Key, Allocator, EmptyKey, DeletedKey, Flag>::reallocArray
     if (old == nullptr) {
         p = static_cast<T*>(mtl::MemManager::allocate(m_allocator->m_handle, size, 4, "no name", 0));
     } else {
-        p = static_cast<T*>(mtl::MemManager::reallocate(old, size, false));
+        p = static_cast<T*>(mtl::MemManager::reallocate(old, size));
     }
     static const T T0 = T();
     T* q = p + sizeP;

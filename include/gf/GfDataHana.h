@@ -101,7 +101,7 @@ public:
     static bool isExistSameEffectNArtsParts(unsigned int hana, unsigned int item, unsigned int slot);
     static void setEquipPowerRank(unsigned int hana, unsigned int rank);
     // 2.0.0's symbols name them. What they do: read (0 for any other blade) / store SDataBlade::m_hanaTeamFlag of the
-    // blade's game data slot. Callers: GfGameMercenaries::addTeamMember (setter), fn_71003014CC (both).
+    // blade's game data slot. Callers: GfGameMercenaries::addTeamMember (setter), fn_7100367F50 (both).
     static unsigned char getMercenaryUnuse(unsigned int hana);
     static void setMercenaryUnuse(unsigned int hana, unsigned char flag);
     // 2.0.0's symbols name it. What it does: returns one of three blade ids (a table at 0x71009BA374) by which of three

@@ -10,15 +10,16 @@ void mytask::reset() {
     if (m_free != nullptr) {
         _sTask* task = m_free;
         for (int i = 0; i < m_count - 1; i++) {
-            task->m_next = reinterpret_cast<_sTask*>(reinterpret_cast<long>(task) + m_size);
-            task = task->m_next;
+            _sTask* next = reinterpret_cast<_sTask*>(reinterpret_cast<long>(task) + m_size);
+            task->m_next = next;
+            task = next;
         }
         task->m_next = nullptr;
     }
 }
 
 mytask::mytask(int size, int count) {
-    m_buf = gf::getAllocator(gf::ALLOCATOR(0))->allocate(size * count, 0x40);
+    m_buf = gf::getAllocator(gf::ALLOCATOR(0))->allocate(static_cast<long>(size) * count, 0x40);
     m_size = size;
     m_count = count;
     reset();
@@ -30,15 +31,15 @@ mytask::~mytask() {
 
 // takes a node off the free list and links it after the last live one
 void* mytask::entry() {
+    _sTask* prev = m_tail;
     _sTask* task = m_free;
     if (task != nullptr) {
-        _sTask* prev = m_tail;
         m_free = task->m_next;
         task->m_prev = prev;
         if (prev == nullptr) {
             task->m_next = nullptr;
-            m_head = task;
             m_tail = task;
+            m_head = task;
         } else {
             task->m_next = prev->m_next;
             if (task->m_next == nullptr) {
@@ -58,10 +59,10 @@ void mytask::remove(void* p) {
     if (task == m_cur) {
         m_cur = task->m_next;
     }
-    if (task->m_next == nullptr) {
-        m_tail = task->m_prev;
-    } else {
+    if (task->m_next != nullptr) {
         task->m_next->m_prev = task->m_prev;
+    } else {
+        m_tail = task->m_prev;
     }
     if (task->m_prev == nullptr) {
         m_head = task->m_next;

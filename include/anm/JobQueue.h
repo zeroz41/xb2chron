@@ -3,7 +3,8 @@
 
 #include "mm/MMStdBase.h"
 #include "string.h"
-#include "mm/mtl/Queue.h"
+#include <deque>
+#include "mm/mtl/StlAllocator.h"
 
 // anmlib's anm_job_queue.h, as the including file's include path named it (see anm/Array.h; skdlib's,
 // SKD_LIB_PROJECT, as skd::registerDetectSphereJobExecuter cites it)
@@ -40,10 +41,10 @@ class JobQueue {
 public:
     typedef void (*JobFunc)(Job& job);
 
-    // room for capacity jobs from the allocator, no functions (the names of the members below are not the
-    // original's)
-    JobQueue(mm::mtl::IAllocator* allocator, unsigned int capacity) : m_jobs(allocator) {
-        m_jobs.reserve(capacity);
+    // no jobs, their memory from the allocator, no functions (Switch 2's queue is a std::deque: nothing is reserved,
+    // capacity goes unused; the names of the members below are not the original's)
+    JobQueue(mm::mtl::IAllocator* allocator, unsigned int capacity)
+        : m_jobs(mm::mtl::StlAllocator<JobEntry>(allocator)) {
         memset(m_funcs, 0, sizeof(m_funcs));
     }
     // func runs the jobs whose m_funcIndex is index
@@ -67,8 +68,8 @@ public:
         m_funcs[job.m_funcIndex](job);
     }
 
-    mm::mtl::Queue<JobEntry> m_jobs;
-    JobFunc m_funcs[32];  // indexed by a job's m_funcIndex
+    std::deque<JobEntry, mm::mtl::StlAllocator<JobEntry> > m_jobs;  // 0x0 (0x40 bytes)
+    JobFunc m_funcs[32];  // 0x40, indexed by a job's m_funcIndex
 };
 }  // namespace anm
 

@@ -17,6 +17,7 @@
 #include "classes/ui/UILayoutData.h"
 #include "classes/ui/UIScreenObject.h"
 #include "classes/ui/UIPolygonObject.h"
+#include "classes/ui/UIObjectList.h"
 
 namespace ui {
 
@@ -338,6 +339,24 @@ unsigned int UIObjectAcc::searchChild(const char* name) {
         }
     }
     return 0;
+}
+
+void UIObjectAcc::fn_7100789EC0() {
+    // two tests: Switch 2 reloads m_object after the call and tests it again
+    if (m_object != nullptr) {
+        m_object->fn_7100788BA0();
+    }
+    if (m_object != nullptr) {
+        UILayoutObject* object = mm::mtl::rttiCast<UILayoutObject>(m_object);
+        if (object != nullptr) {
+            for (mm::mtl::IntrusiveList<UIObject>::iterator it = object->m_list->m_list.begin(),
+                                                            end = object->m_list->m_list.end();
+                 it != end; ++it) {
+                UIObjectAcc acc(it->m_handle);
+                acc.fn_7100789EC0();
+            }
+        }
+    }
 }
 
 unsigned int UIObjectAcc::searchDuplicatedChild(const char* name, unsigned short index) {

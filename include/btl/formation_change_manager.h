@@ -23,11 +23,12 @@ public:
     // 2.0.0's symbols name it. What it does:
     // deletes that object; btl::BattleManager::Finalize calls it between SpAttackManager::Destroy and BladeChangeManager::Destroy (the reverse of the create order).
     static void Destroy();
-    // One queued request (the struct's and the fields' names are not the original's): type 1 (RegisterFormationChange) fades
+    // One queued request (PROC_DATA: the Switch 2 symbols of FormationChangeProc/BladeChangeProc name it; the fields'
+    // names are not the original's): type 1 (RegisterFormationChange) fades
     // a pair of characters, run by FormationChangeProc; type 2 (RegisterBladeChange) changes one character's group driver, run
     // by BladeChangeProc. 0x40 bytes (the Vec3 aligns it to 16).
-    struct Request {
-        Request() { clear(); }
+    struct PROC_DATA {
+        PROC_DATA() { clear(); }
         void clear() {
             m_handle[0] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
             m_handle[1] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
@@ -76,9 +77,10 @@ public:
     // UpdateProc: runs each request by type (FormationChangeProc / BladeChangeProc, given the UpdateInfo's delta) and
     //   removes it (the last moves into its place) when the run ends or the type is unknown
     void UpdateProc(const fw::UpdateInfo& info);
-    // FormationChangeProc / BladeChangeProc: one step of a type 1 / type 2 request; true when it ended
-    bool FormationChangeProc(float delta, Request& request);
-    bool BladeChangeProc(float delta, Request& request);
+    // FormationChangeProc / BladeChangeProc: one step of a type 1 / type 2 request; true when it ended. The first float
+    // is unused in 3.0.1 (neither reads s0; UpdateProc leaves it unset); the second is the UpdateInfo's delta
+    bool FormationChangeProc(PROC_DATA& data, float, float delta);
+    bool BladeChangeProc(PROC_DATA& data, float, float delta);
     // RegisterFormationChange: queues a type 1 request for two battling characters that are not in one already (at most 10)
     bool RegisterFormationChange(gf::GF_OBJ_HANDLE* first, gf::GF_OBJ_HANDLE* second);
     // RegisterBladeChange: queues a type 2 request for a battling character that is not in one already (at most 10)
@@ -86,7 +88,7 @@ public:
     // ForceExit / SetEnableCancel: sets m_end / m_flag32 of the request the character is in
     void ForceExit(gf::GF_OBJ_HANDLE* handle);
     // GetBasePos: the request the character is in, else nullptr
-    const Request* GetBasePos(gf::GF_OBJ_HANDLE* handle) const;
+    const PROC_DATA* GetBasePos(gf::GF_OBJ_HANDLE* handle) const;
     // IsRegister: whether the character is in a request
     bool IsRegister(gf::GF_OBJ_HANDLE* handle) const;
     // IsRegisterGroup: whether a request's m_groupIndex is group
@@ -99,7 +101,7 @@ public:
     //   0x11B3 when IsForward and IsControlCharacterGroup hold; true when it is in none
     bool IsEnableCancel(gf::GF_OBJ_HANDLE* handle) const;
 
-    Request m_requests[10];
+    PROC_DATA m_requests[10];
     int m_count;            // requests in use
     unsigned int m_serial;  // counts the requests queued, from 1 (the name is not the original's)
 };

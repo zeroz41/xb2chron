@@ -96,16 +96,25 @@ void StateUtil::broadcastMainChar(GfComBehaviorPc& behavior, fw::Message& msg) {
     }
 }
 
-void StateUtil::sendMessageGfObj(GfComBehaviorPc& behavior, GF_OBJ_HANDLE* handle, fw::Message& msg) {
-    if (GfObj* obj = GfObjUtil::getObj(handle)) {
-        static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+bool StateUtil::sendMessageGfObj(GfComBehaviorPc& behavior, GF_OBJ_HANDLE* handle, fw::Message& msg) {
+    // `handled` is set only when obj exists and the result is `obj && handled`: SW2 tests obj again after the call
+    // (cmp/cset/and) and keeps the call out of tail position
+    bool handled;
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj != nullptr) {
+        handled = static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
     }
+    return obj != nullptr && handled;
 }
 
-void StateUtil::sendMessageToBuddy(GfComBehaviorPc& behavior, fw::Message& msg) {
-    if (GfObj* obj = GfObjUtil::getObj(getBuddyHandle(behavior))) {
-        static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+bool StateUtil::sendMessageToBuddy(GfComBehaviorPc& behavior, fw::Message& msg) {
+    // the sendMessageGfObj form (SW2's cmp/cset/and tail)
+    bool handled;
+    GfObj* obj = GfObjUtil::getObj(getBuddyHandle(behavior));
+    if (obj != nullptr) {
+        handled = static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
     }
+    return obj != nullptr && handled;
 }
 
 GF_OBJ_HANDLE* StateUtil::getBuddyHandle(GfComBehaviorPc& behavior) {
@@ -118,9 +127,7 @@ GF_OBJ_HANDLE* StateUtil::getBuddyHandle(GfComBehaviorPc& behavior) {
 
 bool StateUtil::sendMessageToRider(GfComBehaviorPc& behavior, fw::Message& msg) {
     if (GfGameRide::isVehicle(static_cast<GfObj*>(behavior.m_owner)->m_handle)) {
-        if (GfObj* obj = GfObjUtil::getObj(getBuddyHandle(behavior))) {
-            return static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
-        }
+        return sendMessageToBuddy(behavior, msg);
     }
     return false;
 }

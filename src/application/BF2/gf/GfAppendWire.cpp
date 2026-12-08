@@ -46,28 +46,6 @@
 
 namespace gf {
 
-void GfAppendWire::startWireWithClose(GF_OBJ_HANDLE* target, float time, float holdTime, float closeTime) {
-    endWire(0.0f);
-    if (m_state == STATE_NONE) {
-        GfObjAcc wire(m_wire);
-        wire.setAlphaNormal(1.0f);
-    }
-    m_state = STATE_EXTEND;
-    m_target = target;
-    m_time = time;
-    m_timer = 0.0f;
-    {
-        GfObjAcc acc(target);
-        m_targetBone = acc.getBoneIdx("JD_hip");
-        if (m_targetBone < 0) {
-            m_targetBone = acc.getBoneIdx("JD_hipA");
-        }
-    }
-    m_holdTime = holdTime;
-    m_closeTime = closeTime;
-    checkAndSetupSalvagePoint();
-}
-
 GfArenaBattle::~GfArenaBattle() {
     if (m_context != nullptr) {
         m_context->release();

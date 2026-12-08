@@ -773,10 +773,10 @@ void EffectManager::destroyGroup(void* grp) {
     }
 }
 
-void* EffectManager::createMdl(const void* res, const char* name, int index, const void* grp, int option) {
+void* EffectManager::createMdl(const void* res, int value, const char* name, int index, const void* grp, int option) {
     ml::DrMdlObj* mdl = nullptr;
     if (grp != nullptr && mm::mtl::PtrSingleton<Framework>::sys() != nullptr) {
-        mdl = const_cast<ml::DrMdoGrpObj*>(static_cast<const ml::DrMdoGrpObj*>(grp))->createInstantMdl(res, name, option);
+        mdl = const_cast<ml::DrMdoGrpObj*>(static_cast<const ml::DrMdoGrpObj*>(grp))->createInstantMdl(res, name, value, option);
         mdl->setMatrix(mm::Mat44::identity);
         mdl->setDisp(true);
         mdl->setOcclusionQuery(false);

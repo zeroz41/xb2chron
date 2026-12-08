@@ -407,7 +407,7 @@ void MultimediaFree(void* address, void* userPtr) {
 }
 
 void* MultimediaReallocate(void* address, unsigned long size, void* userPtr) {
-    return mtl::MemManager::reallocate(address, size, false);
+    return mtl::MemManager::reallocate(address, size);
 }
 
 int MovieDecoderPlayer::Initialize(unsigned long coreMask) {

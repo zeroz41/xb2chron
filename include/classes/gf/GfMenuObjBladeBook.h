@@ -11,9 +11,6 @@ namespace gf { class GfMenuBladeList; struct GAME_VOICE_HANDLE; }
 namespace ui { class UICtrlCursorSelect; class UIObjectAcc; class UISelectObjList; }
 
 namespace gf {
-// blades unlocked so far, for the blade book (refreshBladeList greys a blade it says true for)
-bool isUnuseBlade(unsigned int blade);
-
 // table 0x7100B5FDB8
 // The field names are not the original's (the layout is from the constructor, destructor and their users).
 class GfMenuObjBladeBook : public ::gf::GfMenuObject {

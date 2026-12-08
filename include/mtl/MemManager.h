@@ -56,8 +56,9 @@ public:
     // allocate's work, done under its critical section (Switch 2: fn_7100BD8C60, allocate's parameters, no flag)
     static void* allocate_section(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
                                   int line);
-    // p's memory resized to size (MultimediaReallocate's, flag false)
-    static void* reallocate(void* p, unsigned long size, bool flag);
+    // p's memory resized to size (MultimediaReallocate's). Switch 2 has no flag: no caller fills w2 and the region's
+    // FLAG_LOCKED alone decides the lock (what flag false did)
+    static void* reallocate(void* p, unsigned long size);
     // reallocate's work, done under its critical section (1.0.0 has it out of line; 3.0.1 inlines it)
     static void* reallocate_section(void* p, unsigned long size, bool flag);
     // the handle's allocator's figures into info; false for no region or no allocator

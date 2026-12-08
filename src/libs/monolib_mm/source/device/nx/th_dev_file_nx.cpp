@@ -4753,6 +4753,13 @@ void DevPad::stopVibration(int pad) {
     }
 }
 
+void DevPad::fn_7100B88210(int pad) {
+    DevPad* dev = get();
+    if (dev != nullptr) {
+        dev->fn_7100BA0C10(pad);
+    }
+}
+
 void DevPad::loadVibration(unsigned int id, void* data, unsigned long size) {
     DevPad* dev = get();
     if (dev != nullptr) {

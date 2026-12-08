@@ -18,9 +18,9 @@ namespace fw {
 AnimationManager::AnimationManager() : m_threadPool(nullptr), m_jobQueue(nullptr) {
     mm::mtl::IAllocator* allocator = Allocator::getProcAllocator();
     anm::TreadPoolInfo info;
-    info.m_threadMask = 3;
-    info.m_priority = 2;
-    info.m_maxJobs = 2;
+    info.m_threadMask = 0x3B;
+    info.m_priority = 1;
+    info.m_maxJobs = 1;
 #line 40
     m_threadPool = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) anm::ThreadPool(info, *allocator);
 #line 43

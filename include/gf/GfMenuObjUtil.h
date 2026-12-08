@@ -421,6 +421,10 @@ public:
     // false for mission 0
     static bool getMissionInfo(unsigned int mission, MissionInfo& info);
 };
+
+// blades not unlocked yet, for the blade book (GfMenuObjBladeBook::refreshBladeList greys a blade it says true
+// for); defined in this unit on Switch 2 (0x710052F8F0, after the class's functions)
+bool isUnuseBlade(unsigned int blade);
 }  // namespace gf
 
 #endif

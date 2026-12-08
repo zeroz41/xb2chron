@@ -54,7 +54,7 @@ bool FormationChangeManager::RegisterBladeChange(gf::GF_OBJ_HANDLE* handle, bool
     if (m_count >= 10) {
         return false;
     }
-    Request& request = m_requests[m_count];
+    PROC_DATA& request = m_requests[m_count];
     request.clear();
     request.m_pos = character->m_pos;
     request.m_handle[0] = handle;
@@ -80,7 +80,7 @@ void FormationChangeManager::ForceExit(gf::GF_OBJ_HANDLE* handle) {
     }
 }
 
-const FormationChangeManager::Request* FormationChangeManager::GetBasePos(gf::GF_OBJ_HANDLE* handle) const {
+const FormationChangeManager::PROC_DATA* FormationChangeManager::GetBasePos(gf::GF_OBJ_HANDLE* handle) const {
     for (int i = 0; i < m_count; i++) {
         if (m_requests[i].IsHandle(handle)) {
             return &m_requests[i];
@@ -139,7 +139,7 @@ void FormationChangeManager::SetEnableCancel(gf::GF_OBJ_HANDLE* handle) {
 }
 
 bool FormationChangeManager::IsEnableCancel(gf::GF_OBJ_HANDLE* handle) const {
-    const Request* request = GetBasePos(handle);
+    const PROC_DATA* request = GetBasePos(handle);
     bool flag;
     if (request != nullptr) {
         if (request->m_flag32) {

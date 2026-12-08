@@ -20,7 +20,7 @@ public:
     bool m_registered;                     // the add functions set it, the remove functions clear it
 };
 
-// a job running up to two updaters (SensorManager's flushes queue one per pair)
+// a job running up to four updaters (SensorManager's flushes queue one per four; 0x38 bytes)
 class SensorUpdateJob : public anm::Job {
 public:
     explicit SensorUpdateJob(unsigned int count);
@@ -28,8 +28,8 @@ public:
     static void exec(anm::Job& job);
     static const char* _TYPE_NAME;  // "SensorUpdateJob"
 
-    SensorUpdater* m_updaters[2];
-    unsigned int m_count;
+    SensorUpdater* m_updaters[4];  // 0x10
+    unsigned int m_count;          // 0x30
 };
 
 // table 0x7100B42CB8; the base at 0x10 is mm::mtl::PtrSingleton<fw::SensorManager> (its constructor stores that

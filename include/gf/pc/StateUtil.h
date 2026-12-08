@@ -33,8 +33,10 @@ public:
     static void broadcastBlade(gf::GfComBehaviorPc& behavior, fw::Message& msg);
     // to the formation's players that stand alone
     static void broadcastMainChar(gf::GfComBehaviorPc& behavior, fw::Message& msg);
-    static void sendMessageGfObj(gf::GfComBehaviorPc& behavior, gf::GF_OBJ_HANDLE* handle, fw::Message& msg);
-    static void sendMessageToBuddy(gf::GfComBehaviorPc& behavior, fw::Message& msg);
+    // to handle's object: whether there is one and it handled the message
+    static bool sendMessageGfObj(gf::GfComBehaviorPc& behavior, gf::GF_OBJ_HANDLE* handle, fw::Message& msg);
+    // to the buddy (getBuddyHandle): whether there is one and it handled the message
+    static bool sendMessageToBuddy(gf::GfComBehaviorPc& behavior, fw::Message& msg);
     // the player paired with the PC in the formation (index 0 with 1, 2 with 3, ...), -1 without a formation
     static gf::GF_OBJ_HANDLE* getBuddyHandle(gf::GfComBehaviorPc& behavior);
     // to the buddy while the PC is a vehicle: whether it was handled

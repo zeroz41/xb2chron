@@ -94,7 +94,32 @@ void GfAppendWire::endWire(float time) {
 GfAppendWire::~GfAppendWire() {}
 
 void GfAppendWire::startWire(GF_OBJ_HANDLE* target, float time) {
-    startWireWithClose(target, time, 0.0f, 0.0f);
+    startWireWithClose(target, time, 0.0f, 0.0f, false);
+}
+
+void GfAppendWire::startWireWithClose(GF_OBJ_HANDLE* target, float time, float holdTime, float closeTime,
+                                      bool closeNotify) {
+    endWire(0.0f);
+    if (m_state == STATE_NONE) {
+        GfObjAcc wire(m_wire);
+        wire.setAlphaNormal(1.0f);
+    }
+    m_state = STATE_EXTEND;
+    m_target = target;
+    m_time = time;
+    m_timer = 0.0f;
+    {
+        GfObjAcc acc(target);
+        m_targetBone = acc.getBoneIdx("JD_hip");
+        if (m_targetBone < 0) {
+            m_targetBone = acc.getBoneIdx("JD_hipA");
+        }
+    }
+    m_holdTime = holdTime;
+    m_closeTime = closeTime;
+    checkAndSetupSalvagePoint();
+    GfGameUtil::fn_71003436E0(m_wire, false, false);
+    m_closeNotify = closeNotify;
 }
 
 void GfAppendWire::checkAndSetupSalvagePoint() {
@@ -172,6 +197,9 @@ void GfAppendWire::updateState(const fw::UpdateInfo& info) {
         }
         break;
     case STATE_RETRACT:
+        if (m_closeNotify) {
+            GfGameUtil::fn_71003436E0(m_wire, true, false);
+        }
         m_timer -= info.m_deltaTime;
         if (m_timer <= 0.0f) {
             resetWire();

@@ -142,7 +142,7 @@ inline void efWng(const char* format, ...) {}
 // the game's drawing hooks, as setUserDrFunc stores them; ParticleManager's forwarders of the same names call
 // them (the type's name is not the original's; the members are named after 1.0.0's forwarders)
 struct DrFunc {
-    void* (*createMdl)(const void*, const char*, int, const void*, int);
+    void* (*createMdl)(const void*, int, const char*, int, const void*, int);
     void (*deleteMdl)(void*);
     void* (*createLgt)(unsigned int, int);
     void (*deleteLgt)(unsigned int, void*);
@@ -177,7 +177,7 @@ public:
 
     static void resFree(void* p);
     static void* readFileBlock(const char* path, int& size);
-    static void* createMdl(const void* a, const char* b, int c, const void* d, int e);
+    static void* createMdl(const void* a, int value, const char* b, int c, const void* d, int e);
     static void deleteMdl(void* pMdl);
     static void* createLgt(unsigned int a, int b);
     static void deleteLgt(unsigned int a, void* pLgt);
@@ -250,7 +250,7 @@ public:
                                  mtl::ALLOC_HANDLE (*handle2)());
     static void setUserFileFunc(void* (*load)(const char*, int&), void (*release)(void*));
     static void setUserOutputString(void (*print)(const char*), void (*warn)(const char*));
-    static void setUserDrFunc(void* (*a)(const void*, const char*, int, const void*, int), void (*b)(void*),
+    static void setUserDrFunc(void* (*a)(const void*, int, const char*, int, const void*, int), void (*b)(void*),
                               void* (*c)(unsigned int, int), void (*d)(unsigned int, void*), void (*e)(void*, void*),
                               void (*f)(void*, void*), void (*g)(void*, void*), void (*h)(void*, float),
                               void (*i)(void*, void*), void (*j)(unsigned int, void*, void*),
