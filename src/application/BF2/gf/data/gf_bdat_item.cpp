@@ -115,8 +115,11 @@ static unsigned char* s_memberPcWpnFlagPrivateFlag;
 static unsigned char* s_memberPcWpnFlagPrivate;
 static unsigned char* s_memberPcWpnRscR;
 static unsigned char* s_memberPcWpnRscL;
+static unsigned char* s_memberPcWpnMP_RscR;
+static unsigned char* s_memberPcWpnMP_RscL;
 static unsigned char* s_memberPcWpnTypeRange;
 static unsigned char* s_memberPcWpnWpnType;
+static unsigned char* s_memberPcWpnChipTableNumber;
 static unsigned char* s_memberPcWpnDamage;
 static unsigned char* s_memberPcWpnStability;
 static unsigned char* s_memberPcWpnPArmor;
@@ -171,6 +174,8 @@ static unsigned char* s_memberPcWpnChipCreateWpn33;
 static unsigned char* s_memberPcWpnChipCreateWpn34;
 static unsigned char* s_memberPcWpnChipCreateWpn35;
 static unsigned char* s_memberPcWpnChipCreateWpn36;
+static unsigned char* s_memberPcWpnChipCreateWpn37;
+static unsigned char* s_memberPcWpnChipCreateWpn38;
 static unsigned char* s_memberPcWpnChipPrice;
 static unsigned char* s_memberPcWpnChipPriceIra;
 static unsigned char* s_memberPcWpnChipRarity;
@@ -1559,6 +1564,32 @@ unsigned int getPcWpnRscL(const CBdatWrapper& bdat, unsigned int id) {
     return 0;
 }
 
+void initPcWpnMP_RscR(const CBdatWrapper& bdat) {
+    s_memberPcWpnMP_RscR = bdat.getMember("MP_RscR");
+}
+
+// 3.0.1's column (1.0.0 has none): the row's MP_RscR value (the name is not the original's: named after its column)
+unsigned int getPcWpnMP_RscR(const CBdatWrapper& bdat, unsigned int id) {
+    if (s_memberPcWpnMP_RscR != nullptr && bdat.getIdTop() <= id &&
+        id < bdat.getIdTop() + bdat.getIdCount()) {
+        return (unsigned short)bdat.getValCheck(s_memberPcWpnMP_RscR, id, 2);
+    }
+    return 0;
+}
+
+void initPcWpnMP_RscL(const CBdatWrapper& bdat) {
+    s_memberPcWpnMP_RscL = bdat.getMember("MP_RscL");
+}
+
+// 3.0.1's column (1.0.0 has none): the row's MP_RscL value (the name is not the original's: named after its column)
+unsigned int getPcWpnMP_RscL(const CBdatWrapper& bdat, unsigned int id) {
+    if (s_memberPcWpnMP_RscL != nullptr && bdat.getIdTop() <= id &&
+        id < bdat.getIdTop() + bdat.getIdCount()) {
+        return (unsigned short)bdat.getValCheck(s_memberPcWpnMP_RscL, id, 2);
+    }
+    return 0;
+}
+
 void initPcWpnTypeRange(const CBdatWrapper& bdat) {
     s_memberPcWpnTypeRange = bdat.getMember("TypeRange");
 }
@@ -1579,6 +1610,19 @@ unsigned int getPcWpnWpnType(const CBdatWrapper& bdat, unsigned int id) {
     if (s_memberPcWpnWpnType != nullptr && bdat.getIdTop() <= id &&
         id < bdat.getIdTop() + bdat.getIdCount()) {
         return (unsigned char)bdat.getValCheck(s_memberPcWpnWpnType, id, 1);
+    }
+    return 0;
+}
+
+void initPcWpnChipTableNumber(const CBdatWrapper& bdat) {
+    s_memberPcWpnChipTableNumber = bdat.getMember("ChipTableNumber");
+}
+
+// 3.0.1's column (1.0.0 has none): the row's ChipTableNumber value (the name is not the original's: named after its column)
+unsigned int getPcWpnChipTableNumber(const CBdatWrapper& bdat, unsigned int id) {
+    if (s_memberPcWpnChipTableNumber != nullptr && bdat.getIdTop() <= id &&
+        id < bdat.getIdTop() + bdat.getIdCount()) {
+        return (unsigned char)bdat.getValCheck(s_memberPcWpnChipTableNumber, id, 1);
     }
     return 0;
 }
@@ -2267,6 +2311,32 @@ unsigned int getPcWpnChipCreateWpn36(const CBdatWrapper& bdat, unsigned int id) 
     if (s_memberPcWpnChipCreateWpn36 != nullptr && bdat.getIdTop() <= id &&
         id < bdat.getIdTop() + bdat.getIdCount()) {
         return (unsigned short)bdat.getValCheck(s_memberPcWpnChipCreateWpn36, id, 2);
+    }
+    return 0;
+}
+
+void initPcWpnChipCreateWpn37(const CBdatWrapper& bdat) {
+    s_memberPcWpnChipCreateWpn37 = bdat.getMember("CreateWpn37");
+}
+
+// 3.0.1's column (1.0.0 has none): the row's CreateWpn37 value, slot 36 of getPcWpnChipCreateWpn's table (the name is not the original's: named after its column)
+unsigned int getPcWpnChipCreateWpn37(const CBdatWrapper& bdat, unsigned int id) {
+    if (s_memberPcWpnChipCreateWpn37 != nullptr && bdat.getIdTop() <= id &&
+        id < bdat.getIdTop() + bdat.getIdCount()) {
+        return (unsigned short)bdat.getValCheck(s_memberPcWpnChipCreateWpn37, id, 2);
+    }
+    return 0;
+}
+
+void initPcWpnChipCreateWpn38(const CBdatWrapper& bdat) {
+    s_memberPcWpnChipCreateWpn38 = bdat.getMember("CreateWpn38");
+}
+
+// 3.0.1's column (1.0.0 has none): the row's CreateWpn38 value, slot 37 of getPcWpnChipCreateWpn's table (the name is not the original's: named after its column)
+unsigned int getPcWpnChipCreateWpn38(const CBdatWrapper& bdat, unsigned int id) {
+    if (s_memberPcWpnChipCreateWpn38 != nullptr && bdat.getIdTop() <= id &&
+        id < bdat.getIdTop() + bdat.getIdCount()) {
+        return (unsigned short)bdat.getValCheck(s_memberPcWpnChipCreateWpn38, id, 2);
     }
     return 0;
 }
@@ -4418,8 +4488,11 @@ void GfBdatItem::bdatRefresh() {
     _gfbit::initPcWpnFlagPrivate(*m_fpPcWpn);
     _gfbit::initPcWpnRscR(*m_fpPcWpn);
     _gfbit::initPcWpnRscL(*m_fpPcWpn);
+    _gfbit::initPcWpnMP_RscR(*m_fpPcWpn);
+    _gfbit::initPcWpnMP_RscL(*m_fpPcWpn);
     _gfbit::initPcWpnTypeRange(*m_fpPcWpn);
     _gfbit::initPcWpnWpnType(*m_fpPcWpn);
+    _gfbit::initPcWpnChipTableNumber(*m_fpPcWpn);
     _gfbit::initPcWpnDamage(*m_fpPcWpn);
     _gfbit::initPcWpnStability(*m_fpPcWpn);
     _gfbit::initPcWpnPArmor(*m_fpPcWpn);
@@ -4474,6 +4547,8 @@ void GfBdatItem::bdatRefresh() {
     _gfbit::initPcWpnChipCreateWpn34(*m_fpPcWpnChip);
     _gfbit::initPcWpnChipCreateWpn35(*m_fpPcWpnChip);
     _gfbit::initPcWpnChipCreateWpn36(*m_fpPcWpnChip);
+    _gfbit::initPcWpnChipCreateWpn37(*m_fpPcWpnChip);
+    _gfbit::initPcWpnChipCreateWpn38(*m_fpPcWpnChip);
     _gfbit::initPcWpnChipPrice(*m_fpPcWpnChip);
     _gfbit::initPcWpnChipPriceIra(*m_fpPcWpnChip);
     _gfbit::initPcWpnChipRarity(*m_fpPcWpnChip);
@@ -5131,12 +5206,27 @@ unsigned int GfBdatItem::getPcWpnRscL(unsigned int id) const {
     return _gfbit::getPcWpnRscL(*m_fpPcWpn, id);
 }
 
+// 3.0.1's column (the name is not the original's): fn_7100578FC0 reads it
+unsigned int GfBdatItem::getPcWpnMP_RscR(unsigned int id) const {
+    return _gfbit::getPcWpnMP_RscR(*m_fpPcWpn, id);
+}
+
+// 3.0.1's column (the name is not the original's): fn_7100578FC0 reads it
+unsigned int GfBdatItem::getPcWpnMP_RscL(unsigned int id) const {
+    return _gfbit::getPcWpnMP_RscL(*m_fpPcWpn, id);
+}
+
 unsigned int GfBdatItem::getPcWpnTypeRange(unsigned int id) const {
     return _gfbit::getPcWpnTypeRange(*m_fpPcWpn, id);
 }
 
 unsigned int GfBdatItem::getPcWpnWpnType(unsigned int id) const {
     return _gfbit::getPcWpnWpnType(*m_fpPcWpn, id);
+}
+
+// 3.0.1's column (the name is not the original's): GfDataWeapon::getNewWeapon reads it
+unsigned int GfBdatItem::getPcWpnChipTableNumber(unsigned int id) const {
+    return _gfbit::getPcWpnChipTableNumber(*m_fpPcWpn, id);
 }
 
 unsigned int GfBdatItem::getPcWpnDamage(unsigned int id) const {
@@ -5313,7 +5403,7 @@ unsigned int GfBdatItem::getPcWpnChipsortJP(unsigned int id) const {
 
 unsigned int GfBdatItem::getPcWpnChipCreateWpn(unsigned int id, unsigned int slot) const {
     // the slots' getters (the name is not the original's)
-    // slots 36..48 hold getPcWpnChipCreateWpn1 again, as 3.0.1's table holds them
+    // slots 38..48 hold getPcWpnChipCreateWpn1 again, as 3.0.1's table holds them
     static unsigned int (*s_getters[])(const CBdatWrapper&, unsigned int) = {
         _gfbit::getPcWpnChipCreateWpn1,
         _gfbit::getPcWpnChipCreateWpn2,
@@ -5351,8 +5441,8 @@ unsigned int GfBdatItem::getPcWpnChipCreateWpn(unsigned int id, unsigned int slo
         _gfbit::getPcWpnChipCreateWpn34,
         _gfbit::getPcWpnChipCreateWpn35,
         _gfbit::getPcWpnChipCreateWpn36,
-        _gfbit::getPcWpnChipCreateWpn1,
-        _gfbit::getPcWpnChipCreateWpn1,
+        _gfbit::getPcWpnChipCreateWpn37,
+        _gfbit::getPcWpnChipCreateWpn38,
         _gfbit::getPcWpnChipCreateWpn1,
         _gfbit::getPcWpnChipCreateWpn1,
         _gfbit::getPcWpnChipCreateWpn1,

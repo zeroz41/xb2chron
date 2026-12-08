@@ -6067,6 +6067,21 @@ const char* GfBdatRsc::getRSC_PcWpnMotion(unsigned int id) const {
     return _gfbrs::getRSC_PcWpnMotion(*m_fpRSC_PcWpn, id);
 }
 
+// Switch 2: the first row id of RSC_PcWpn_MP (weapon ids from here on use it; GfDataWeapon::getModelName)
+unsigned int GfBdatRsc::getRSC_PcWpnMountStart() const {
+    return m_fpRSC_PcWpn_MP->getIdTop();
+}
+
+// Switch 2's table (the name is not the original's: named after its column)
+const char* GfBdatRsc::getRSC_PcWpn_MPModel(unsigned int id) const {
+    return _gfbrs::getRSC_PcWpn_MPModel(*m_fpRSC_PcWpn_MP, id);
+}
+
+// Switch 2's table (the name is not the original's: named after its column)
+const char* GfBdatRsc::getRSC_PcWpn_MPMotion(unsigned int id) const {
+    return _gfbrs::getRSC_PcWpn_MPMotion(*m_fpRSC_PcWpn_MP, id);
+}
+
 int GfBdatRsc::getRSC_PcWpnMenuImageID(unsigned int id) const {
     return _gfbrs::getRSC_PcWpnMenuImageID(*m_fpRSC_PcWpn, id);
 }

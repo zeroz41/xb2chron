@@ -128,6 +128,9 @@ public:
     const char* getRSC_MPlusEscortGmkListMotion(unsigned int id) const;
     const char* getRSC_PcWpnModel(unsigned int id) const;
     const char* getRSC_PcWpnMotion(unsigned int id) const;
+    unsigned int getRSC_PcWpnMountStart() const;
+    const char* getRSC_PcWpn_MPModel(unsigned int id) const;  // the name is not the original's
+    const char* getRSC_PcWpn_MPMotion(unsigned int id) const;  // the name is not the original's
     int getRSC_PcWpnMenuImageID(unsigned int id) const;
     const char* getRSC_PcWpnMountWpnInR(unsigned int id, unsigned int slot) const;
     const char* getRSC_PcWpnMountWpnInL(unsigned int id, unsigned int slot) const;

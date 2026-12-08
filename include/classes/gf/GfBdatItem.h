@@ -148,8 +148,12 @@ public:
     bool isPcWpnFlagPrivate(unsigned int id) const;
     unsigned int getPcWpnRscR(unsigned int id) const;
     unsigned int getPcWpnRscL(unsigned int id) const;
+    unsigned int getPcWpnMP_RscR(unsigned int id) const;  // 3.0.1's MP_RscR column (the name is not the original's)
+    unsigned int getPcWpnMP_RscL(unsigned int id) const;  // 3.0.1's MP_RscL column (the name is not the original's)
     unsigned int getPcWpnTypeRange(unsigned int id) const;
     unsigned int getPcWpnWpnType(unsigned int id) const;
+    // 3.0.1's ChipTableNumber column (the name is not the original's); GfDataWeapon::getNewWeapon
+    unsigned int getPcWpnChipTableNumber(unsigned int id) const;
     unsigned int getPcWpnDamage(unsigned int id) const;
     unsigned int getPcWpnStability(unsigned int id) const;
     unsigned int getPcWpnPArmor(unsigned int id) const;

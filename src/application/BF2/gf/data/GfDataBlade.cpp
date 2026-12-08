@@ -841,7 +841,11 @@ unsigned int GfDataMap::getWeatherPopRate(unsigned int mapId, WEATHERID weather)
 }
 
 const char* GfDataWeapon::getModelName(unsigned int weapon) {
-    return GfBdatRsc::get()->getRSC_PcWpnModel(weapon);
+    GfBdatRsc* rsc = GfBdatRsc::get();
+    if (rsc->getRSC_PcWpnMountStart() > weapon) {
+        return rsc->getRSC_PcWpnModel(weapon);
+    }
+    return rsc->getRSC_PcWpn_MPModel(weapon);
 }
 
 int GfDataWeapon::getDamage(unsigned int weapon) {
@@ -2590,6 +2594,43 @@ bool GfDataBlade::getEquipOrb(mm::mtl::FixedArray<unsigned short, 3ul>& orbs, un
     SDataGame* game = GfDataManager::getDataGame();
     SDataBlade& data = game->m_blades[index];
     orbs = data.m_equipOrbs;
+    return true;
+}
+
+unsigned short GfDataBlade::getEquipOrb(unsigned int blade, unsigned int slot) {
+    if (blade == 0) {
+        return 0;
+    }
+    SDataBlade* data = getSDataBlade(blade);
+    if (slot < getEquipOrbMax(blade)) {
+        return data->m_equipOrbs[slot];
+    }
+    return 0;
+}
+
+GfItemHandle GfDataBlade::getEquipOrbHandle(unsigned int blade, unsigned int slot) {
+    if (blade != 0) {
+        SDataBlade* data = getSDataBlade(blade);
+        if (slot < getEquipOrbMax(blade)) {
+            GfItemHandle handle;
+            handle.m_handle = data->m_equipOrbHandles[slot];
+            return handle;
+        }
+    }
+    return GfItemHandle();
+}
+
+bool GfDataBlade::isEquipOrbFull(unsigned int blade) {
+    if (blade == 0) {
+        return false;
+    }
+    SDataBlade* data = getSDataBlade(blade);
+    unsigned int max = getEquipOrbMax(blade);
+    for (unsigned int i = 0; i < max; i++) {
+        if (data->m_equipOrbs[i] == 0) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -5236,6 +5277,14 @@ unsigned int GfDataMap::getZoneIdForDevelopPoint(unsigned int point) {
         return bdat->getMaplistzone(point);
     }
     return 0;
+}
+
+// zone 12 is a different map once Arcadia is destroyed (map 14)
+unsigned int GfDataMap::getDevelopMapId(unsigned int zone) {
+    if (zone == 12) {
+        return isArcadiaDestroy() ? 14 : 12;
+    }
+    return zone;
 }
 
 const char* GfDataMap::getWeatherEffName(WEATYPE type) {
@@ -8384,9 +8433,13 @@ bool GfDataDriver::isScenarioMask(unsigned int driver) {
 unsigned int GfDataWeapon::getNewWeapon(unsigned int weapon, unsigned int chip) {
     GfBdatItem* bdat = GfBdatItem::get();
     unsigned int type = bdat->getPcWpnWpnType(weapon);
-    // the Switch 2 build takes two more weapon types (type <= 38 there, < 37 on Switch 1)
-    if (type < 39 || type - 1 < 16) {
-        return bdat->getPcWpnChipCreateWpn(chip, type - 1);
+    // Switch 2: a non-zero ChipTableNumber picks the chip table row instead of the weapon type
+    unsigned int table = bdat->getPcWpnChipTableNumber(weapon);
+    if (table == 0) {
+        table = type;
+    }
+    if (table < 39) {
+        return bdat->getPcWpnChipCreateWpn(chip, table - 1);
     }
     return 0;
 }
@@ -8576,6 +8629,21 @@ bool GfDataNpc::isHitonowaMeetsFlag(unsigned int id) {
         return false;
     }
     return GfGameFlag::getLocal(1, flag) != 0;
+}
+
+void GfDataNpc::setHitonowaMeetsFlag(unsigned int id, bool set) {
+    if (id <= 2000) {
+        return;
+    }
+    unsigned int flag = GfBdatRsc::get()->getRscNpcListNpcMeetFlag(id);
+    if (flag == 0) {
+        return;
+    }
+    bool changed = (GfGameFlag::getLocal(1, flag) == 1) != set;
+    GfGameFlag::setLocal(1, flag, set);
+    if (changed) {
+        GfDataHitonowa::setHitonowaEntry(id, 0);
+    }
 }
 
 bool GfDataNpc::isDispHitonowa(unsigned int id) {
@@ -8872,6 +8940,14 @@ bool GfDataEnemy::incEnemySuppress(unsigned int enemy) {
 
 bool GfDataItem::isValidPreciousIra(unsigned int id) {
     return id - 25501 < 499;
+}
+
+// whether the blade's driver (the DLC driver for its own blades) is in the battle party
+bool GfDataBlade::isBattleMember(unsigned int blade) {
+    if (isIra(blade)) {
+        return GfDataDriver::isActivateParty(getIraDriver(blade));
+    }
+    return GfDataDriver::isActivateParty(getSetDriver(blade));
 }
 
 bool GfDataBlade::isIra(unsigned int blade) {
