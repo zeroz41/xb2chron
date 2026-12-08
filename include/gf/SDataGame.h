@@ -156,7 +156,10 @@ public:
     unsigned char m_cameraSide;  // 0x10AE82 (named after its accessors; the name is not the original's)
     // to 0x126D80: SDataGame::SDataGame's last store (a 0x8000-byte clear at 0x11ED80); GfDataStore keeps its
     // SDataOption right after its SDataGame (0x20 + 0x126D80 = getDataOption's 0x126DA0)
-    unsigned char pad_10AE83[0x1];
+    // 0x10AE83 (Switch 2): which of the paired blades 1113/1114 is out, as m_hikariCurrent is for Pyra/Mythra
+    // (GfDataBlade::fn_710027DA90/fn_710027DAC0; GfGameUtil::isBladeInVillage keeps 1113 out of the village while it
+    // is set, 1114 while it is clear; creating blade 1113 clears it). The name is not the original's.
+    unsigned char m_pairBladeCurrent;
     // 0x10AE84: the saved events and (0x1171D4) their count (GfDataEvent::isSavedEvent searches the first count rows'
     // event ids; the names are not the original's)
     SDataGameSavedEvent m_savedEvents[500];

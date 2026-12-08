@@ -1450,6 +1450,15 @@ void GfDataBlade::setHikariCurrent(bool value) {
     game->m_hikariCurrent = value;
 }
 
+bool GfDataBlade::fn_710027DA90() {
+    return GfDataManager::getDataGame()->m_pairBladeCurrent != 0;
+}
+
+void GfDataBlade::fn_710027DAC0(bool value) {
+    SDataGame* game = GfDataManager::getDataGame();
+    game->m_pairBladeCurrent = value;
+}
+
 unsigned int GfDataUtil::getAutoEventAfterLoad() {
     return GfDataManager::getDataGame()->m_autoEventAfterLoad;
 }
@@ -2475,6 +2484,44 @@ void GfDataBlade::setSkillLineLevel(unsigned int blade, unsigned int line, unsig
     }
 }
 
+// sets a skill line slot's level (lines 0-8: the arts, skills and field skills); level 0 also clears its release level
+void GfDataBlade::setSkillLevel(unsigned int blade, unsigned int line, unsigned int level) {
+    unsigned int bladeIndex = getBladeIndex(blade);
+    SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
+    ACHIEVEMENT_TYPE type;
+    unsigned int index;
+    if (!GfDataAchievement::getAchievementType(type, index, line)) {
+        return;
+    }
+    // the cases run from the field skills down, as getSkillLineId's (the same `line > 8` test)
+    switch (type) {
+    case 2: {
+        BladeSkillSlot& skill = data.m_fieldSkills[index];
+        skill.m_level = level;
+        if (level == 0) {
+            skill.m_releaseLevel = 0;
+        }
+        break;
+    }
+    case 1: {
+        BladeSkillSlot& skill = data.m_skills[index];
+        skill.m_level = level;
+        if (level == 0) {
+            skill.m_releaseLevel = 0;
+        }
+        break;
+    }
+    case 0: {
+        BladeArtsSlot& arts = data.m_arts[index];
+        arts.m_level = level;
+        if (level == 0) {
+            arts.m_releaseLevel = 0;
+        }
+        break;
+    }
+    }
+}
+
 bool GfDataBlade::isSetBlade(unsigned int blade) {
     unsigned int index = getBladeIndex(blade);
     SDataBlade& data = GfDataManager::getDataGame()->m_blades[index];
@@ -3359,16 +3406,24 @@ unsigned int GfDataBlade::getSkillLineId(unsigned int blade, unsigned int line) 
         return 0;
     }
     unsigned short id = 0;
+    // the cases run from the field skills down: Switch 2 tests `line > 8` for the field skills' range, which only
+    // this order gives (with the arts first the build tests `line >= 9`)
     switch (type) {
-    case 0:
-        id = data.m_arts[index].m_id;
+    case 2: {
+        BladeSkillSlot& skill = data.m_fieldSkills[index];
+        id = skill.m_id;
         break;
-    case 1:
-        id = data.m_skills[index].m_id;
+    }
+    case 1: {
+        BladeSkillSlot& skill = data.m_skills[index];
+        id = skill.m_id;
         break;
-    case 2:
-        id = data.m_fieldSkills[index].m_id;
+    }
+    case 0: {
+        BladeArtsSlot& arts = data.m_arts[index];
+        id = arts.m_id;
         break;
+    }
     }
     return id;
 }
@@ -3417,8 +3472,7 @@ bool GfDataDriverArts::getEnableArts(mm::mtl::FixedArray<unsigned int, 4>& list,
     return count != 0;
 }
 
-void GfDataDriverArts::getSlotArts(mm::mtl::FixedArray<unsigned int, 3>& list, unsigned int driver,
-                                   unsigned int wpnType, PTPOS mode) {
+unsigned int* GfDataDriverArts::fn_7100296480(unsigned int driver, unsigned int wpnType, PTPOS mode) {
     unsigned int* arts;
     switch (mode) {
     case 1:
@@ -3431,40 +3485,21 @@ void GfDataDriverArts::getSlotArts(mm::mtl::FixedArray<unsigned int, 3>& list, u
         arts = GfDataDriver::getDriverWeaponType(driver, wpnType);
         break;
     }
-    memcpy(list.begin(), arts, sizeof(unsigned int) * 3);
+    return arts;
+}
+
+void GfDataDriverArts::getSlotArts(mm::mtl::FixedArray<unsigned int, 3>& list, unsigned int driver,
+                                   unsigned int wpnType, PTPOS mode) {
+    memcpy(list.begin(), fn_7100296480(driver, wpnType, mode), sizeof(unsigned int) * 3);
 }
 
 void GfDataDriverArts::setSlotArts(unsigned int driver, unsigned int wpnType,
                                    const mm::mtl::FixedArray<unsigned int, 3>& list, PTPOS mode) {
-    unsigned int* arts;
-    switch (mode) {
-    case 1:
-        arts = GfDataDriver::getDriverWeaponTypeIraBack(driver, wpnType);
-        break;
-    case 2:
-        arts = GfDataDriver::getDriverWeaponTypeIraSwitch(driver, wpnType);
-        break;
-    default:
-        arts = GfDataDriver::getDriverWeaponType(driver, wpnType);
-        break;
-    }
-    memcpy(arts, list.begin(), sizeof(unsigned int) * 3);
+    memcpy(fn_7100296480(driver, wpnType, mode), list.begin(), sizeof(unsigned int) * 3);
 }
 
 int GfDataDriverArts::getWp(unsigned int driver, unsigned int wpnType, PTPOS mode) {
-    unsigned int* arts;
-    switch (mode) {
-    case 1:
-        arts = GfDataDriver::getDriverWeaponTypeIraBack(driver, wpnType);
-        break;
-    case 2:
-        arts = GfDataDriver::getDriverWeaponTypeIraSwitch(driver, wpnType);
-        break;
-    default:
-        arts = GfDataDriver::getDriverWeaponType(driver, wpnType);
-        break;
-    }
-    return arts[3];
+    return fn_7100296480(driver, wpnType, mode)[3];
 }
 
 void GfDataDriverArts::addWp(unsigned int driver, unsigned int wpnType, int point) {
@@ -7041,6 +7076,10 @@ unsigned int GfDataParty::getFixedHandleForWeapon(unsigned int handle, int slot,
         } while (driver - 0x11 < 9);
     }
     return handle * 40 + index + slot * 8 + 18;
+}
+
+unsigned int GfDataParty::fn_7100299430(unsigned int index) {
+    return index * 9 + 0x90;
 }
 
 bool GfDataParty::isNiaByakko(unsigned int id) {

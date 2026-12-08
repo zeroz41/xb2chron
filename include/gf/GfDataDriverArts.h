@@ -46,6 +46,10 @@ public:
                               PTPOS mode);
     static void getSlotArts(mm::mtl::FixedArray<unsigned int, 3>& list, unsigned int driver, unsigned int wpnType,
                             PTPOS mode);
+    // Switch 2 placeholder (no symbol): the driver's 20-byte arts record of the weapon type for the mode (1:
+    // GfDataDriver::getDriverWeaponTypeIraBack, 2: getDriverWeaponTypeIraSwitch, else getDriverWeaponType); Switch 1's
+    // getSlotArts, setSlotArts, getWp and addWp carried this switch inline, Switch 2's call it
+    static unsigned int* fn_7100296480(unsigned int driver, unsigned int wpnType, PTPOS mode);
     static void setSlotArts(unsigned int driver, unsigned int wpnType, const mm::mtl::FixedArray<unsigned int, 3>& list,
                             PTPOS mode);
     static unsigned int getWpnType(unsigned int arts);

@@ -175,6 +175,9 @@ public:
     static bool setAchievReleaseLevel(unsigned int blade, unsigned int line, unsigned int level);  // (symbols)
     static unsigned int getAchievementID(unsigned int blade, unsigned int line, unsigned int level);  // (symbols)
     static void setSkillLineLevel(unsigned int blade, unsigned int line, unsigned int level);
+    // sets the level of a skill line's slot (lines as getAchievReleaseLevel's, 0-8); level 0 also clears its
+    // release level (symbols)
+    static void setSkillLevel(unsigned int blade, unsigned int line, unsigned int level);
     static unsigned int getBladeWpnType(unsigned int blade);
     // the voice name a blade says when it starts field skill skill, or null (SCOM_FIELD_VOICE::createFieldSkillStart)
     static const char* getFieldSkillVoice(unsigned int blade, unsigned int skill);
@@ -268,6 +271,11 @@ public:
     static unsigned int getRoleByWpnType(unsigned int wpnType);
     static bool isHikariCurrent();
     static void setHikariCurrent(bool value);
+    // Switch 2 placeholders (no symbol; between setHomuriNameHikari and makeNormalTalkByPersonality): get and set
+    // SDataGame::m_pairBladeCurrent, the paired blades 1113/1114's isHikariCurrent/setHikariCurrent
+    // (GfGameUtil::isBladeInVillage and GfMenuBladeList read it, GfMenuObjBladeCreate's CreationListener clears it)
+    static bool fn_710027DA90();
+    static void fn_710027DAC0(bool value);
     static unsigned int getStartCommonBlade();
     // 2.0.0's symbols name it (the same 1401; its one caller is TitleStatePlayEvent::enter in both builds)
     static unsigned int getStartActCommonBlade();

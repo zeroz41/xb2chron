@@ -54,6 +54,9 @@ public:
     // takes that as the slot and GfDataDriver::getIraFront(driver) as the driver; returns
     // handle * 40 + index + slot * 8 + 18. Caller: fn_710052AD9C.
     static unsigned int getFixedHandleForWeapon(unsigned int handle, int slot, unsigned int index, unsigned int driver);
+    // Switch 2 placeholder (no symbol; it sits between getFixedHandleForWeapon and isNiaByakko): index * 9 + 0x90.
+    // Its one caller, the object factory's fn_7100606F80, stores it for type-3 objects.
+    static unsigned int fn_7100299430(unsigned int index);
     static bool isPartyMember(unsigned int chara);        // fn_710024BF60(chara, 10)
     static bool isPartyBattleMember(unsigned int chara);  // fn_710024BF60(chara, 3)
     // 2.0.0's symbols name it. What it does: a driver (<= 1000) is active when its SDataDriver's m_dataType is not 0;
