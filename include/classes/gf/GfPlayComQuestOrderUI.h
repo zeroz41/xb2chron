@@ -12,7 +12,7 @@ namespace gf {
 class GfPlayComQuestOrderUI : public GfPlayCom {
 public:
     // the field names are not the original's
-    GfPlayComQuestOrderUI(QuestID id, bool flag) : GfPlayCom(34, false), m_id(id), m_flag(flag), m_context(nullptr) {}
+    GfPlayComQuestOrderUI(QuestID id, bool flag);  // out of line on Switch 2
     static GfPlayComQuestOrderUI* create(QuestID id, bool flag);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComQuestOrderUI();  // slot 1

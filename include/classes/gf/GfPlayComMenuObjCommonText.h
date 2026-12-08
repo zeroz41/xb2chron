@@ -12,11 +12,7 @@ namespace gf {
 class GfPlayComMenuObjCommonText : public GfPlayCom {
 public:
     // the field names are not the original's
-    GfPlayComMenuObjCommonText(GfMenuObjCommonText::OpenKizunaParam& param)
-        : GfPlayCom(23, false), m_context(nullptr) {
-        m_param = param;
-        s_activate++;
-    }
+    GfPlayComMenuObjCommonText(GfMenuObjCommonText::OpenKizunaParam& param);  // out of line on Switch 2
     static GfPlayComMenuObjCommonText* create(GfMenuObjCommonText::OpenKizunaParam& param);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuObjCommonText();  // slot 1

@@ -12,12 +12,7 @@ namespace gf {
 class GfPlayComResetBlade : public GfPlayCom {
 public:
     // the field names are not the original's
-    GfPlayComResetBlade(unsigned int blade, int mode)
-        : GfPlayCom(42, true), m_req(-1), m_blade(blade), m_mode(mode), m_wait(0), m_state(0) {
-        if (blade <= 2) {
-            s_execFlag.push_back(blade);
-        }
-    }
+    GfPlayComResetBlade(unsigned int blade, int mode);  // out of line on Switch 2 (fn_71003880D0)
     static GfPlayComResetBlade* create(unsigned int blade, int mode);
     // 2.0.0's symbols name it, with the same body and source line (3.0.1's symbols spelled 1.0.0's
     // GfPlayComMoverSwitch::create): a GfPlayComResetBlade(3, -1) (blade 3 is no party slot, so the constructor pushes

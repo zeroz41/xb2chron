@@ -7,10 +7,7 @@ namespace gf {
 // table 0x7100B57B70; GfSequentialPlay::addOpenMenu makes it
 class GfPlayComOpenMenu : public GfPlayCom {
 public:
-    explicit GfPlayComOpenMenu(unsigned int menu) : GfPlayCom(11, false) {
-        s_active++;
-        m_menu = menu;
-    }
+    GfPlayComOpenMenu();  // out of line on Switch 2; create() sets m_menu after it
     static GfPlayComOpenMenu* create(unsigned int menu);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComOpenMenu();  // slot 1

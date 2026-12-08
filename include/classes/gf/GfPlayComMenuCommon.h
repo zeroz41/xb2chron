@@ -10,7 +10,8 @@ namespace gf {
 // table 0x7100B57D20
 class GfPlayComMenuCommon : public GfPlayCom {
 public:
-    GfPlayComMenuCommon(unsigned int id, unsigned int handle) : GfPlayCom(23, false), m_id(id), m_handle(handle & 0xFFFFFF) {}
+    // out of line on Switch 2 (fn_7100385600); it also pushes the handle on s_list
+    GfPlayComMenuCommon(unsigned int id, unsigned int handle);
     static GfPlayComMenuCommon* create(unsigned int id);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GfPlayComMenuCommon();  // slot 1

@@ -5,6 +5,7 @@
 
 namespace fw { class UpdateInfo; }
 namespace gf { class GfSetupParam; }
+namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class MapjumpCallbackInfo; }
 namespace gf { enum GEV : int; }
 
@@ -25,6 +26,21 @@ public:
     static void fn_710054E5E0(const fw::UpdateInfo& info);
     // on GEV 1 resets the drop and fades its effect out: GfFieldTbox::gevMapjump's twin
     void fn_710054E230(GEV gev, const MapjumpCallbackInfo& info);
+    // resets the drop (fades its effect out) and binds it to the gimmick of handle, reading the gimmick's RSC_ID
+    // from bdat 0xB8 (GfPlayComMPlusFieldGimmick::start)
+    void fn_710054E2A0(GF_OBJ_HANDLE* handle);
+    // whether the initial wait is over (m_waitDone) and no step runs any more (GfPlayComMPlusFieldGimmick::update)
+    bool fn_710054E1F0();
+
+    unsigned char pad_08;  // bool: fn_710054E5E0 runs m_step while it is 1 (the constructor sets it)
+    // set once the initial wait (bdat initWaitTime) has run out and the drop step fn_710054E6E0 starts
+    // (fn_710054E630); fn_710054E2A0 clears it. The name is not the original's
+    bool m_waitDone;
+    unsigned char pad_0A[0xE];
+    // the current step, run with the frame's delta time (fn_710054E5E0); null once the drop is over. The name is
+    // not the original's
+    void (GfFieldGmkDropitem::*m_step)(float deltaTime);
+    unsigned char pad_28[0x10];
 };
 }  // namespace gf
 

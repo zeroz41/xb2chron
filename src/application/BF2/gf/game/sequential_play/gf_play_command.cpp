@@ -33,6 +33,11 @@
 #include "gf/GfObjUtil.h"
 #include "classes/gf/GfObj.h"
 #include "classes/gf/GfPlayComScriptTutorialSeq.h"
+#include "classes/gf/GfPlayComMapjumpForLeaveMercenariesPlus.h"
+#include "classes/gf/GfPlayComMapjumpForBattleMapFromMercenariesPlus.h"
+#include "classes/gf/GfPlayComStartMercenariesPlus.h"
+#include "classes/gf/unit_710054C580.h"
+#include "gf/MsgGameWaveBattle.h"
 #include "classes/gf/GfGameScene.h"
 #include "classes/gf/GfFieldWeather.h"
 #include "classes/gf/GfPlayComEventWeather.h"
@@ -120,6 +125,8 @@
 #include "classes/gf/GfPlayComFieldSeq.h"
 #include "classes/gf/GfPlayComFieldTbox.h"
 #include "classes/gf/GfPlayComCollect.h"
+#include "classes/gf/GfPlayComMPlusFieldGimmick.h"
+#include "classes/gf/unit_710054E1A0.h"
 #include "classes/gf/GfPlayComHoodHomuraBattou.h"
 #include "classes/gf/GfGameObj.h"
 #include "classes/gf/GfPlayComReturnTitle.h"
@@ -711,9 +718,13 @@ bool GfPlayComOpenMenu::update(const fw::UpdateInfo& info, bool flag) {
     return !open;
 }
 
+GfPlayComOpenMenu::GfPlayComOpenMenu() : GfPlayCom(11, false) { s_active++; }
+
 GfPlayComOpenMenu* GfPlayComOpenMenu::create(unsigned int menu) {
 #line 1064
-    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComOpenMenu(menu);
+    GfPlayComOpenMenu* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComOpenMenu();
+    com->m_menu = menu;
+    return com;
 }
 
 void GfPlayComMiniGame::start() { GfMenuManager::openFullScreen(4, true, true); }
@@ -980,15 +991,18 @@ int GfPlayComMenuCommon::getResult(unsigned int id) {
     return 0;
 }
 
-GfPlayComMenuCommon* GfPlayComMenuCommon::create(unsigned int id) {
-    unsigned int handle = s_gblHandle++;
-#line 1837
-    GfPlayComMenuCommon* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuCommon(id, handle);
+GfPlayComMenuCommon::GfPlayComMenuCommon(unsigned int id, unsigned int handle)
+    : GfPlayCom(23, false), m_id(id), m_handle(handle & 0xFFFFFF) {
     if (s_list.size() >= 32) {
         s_list.pop_front();
     }
-    s_list.push_back(com->m_handle);
-    return com;
+    s_list.push_back(m_handle);
+}
+
+GfPlayComMenuCommon* GfPlayComMenuCommon::create(unsigned int id) {
+    unsigned int handle = s_gblHandle++;
+#line 1837
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMenuCommon(id, handle);
 }
 
 void GfPlayComMenuCommonFromParam::start() {
@@ -1291,6 +1305,13 @@ bool GfPlayComResetBlade::update(const fw::UpdateInfo& info, bool flag) {
     return true;
 }
 
+GfPlayComResetBlade::GfPlayComResetBlade(unsigned int blade, int mode)
+    : GfPlayCom(42, true), m_req(-1), m_blade(blade), m_mode(mode), m_wait(0), m_state(0) {
+    if (blade <= 2) {
+        s_execFlag.push_back(blade);
+    }
+}
+
 GfPlayComResetBlade* GfPlayComResetBlade::create(unsigned int blade, int mode) {
 #line 3349
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComResetBlade(blade, mode);
@@ -1337,6 +1358,12 @@ bool GfPlayComMenuObjCommonText::update(const fw::UpdateInfo& info, bool flag) {
 
 GfPlayComMenuObjCommonText::~GfPlayComMenuObjCommonText() {
     s_activate--;
+}
+
+GfPlayComMenuObjCommonText::GfPlayComMenuObjCommonText(GfMenuObjCommonText::OpenKizunaParam& param)
+    : GfPlayCom(23, false), m_context(nullptr) {
+    m_param = param;
+    s_activate++;
 }
 
 GfPlayComMenuObjCommonText* GfPlayComMenuObjCommonText::create(GfMenuObjCommonText::OpenKizunaParam& param) {
@@ -1559,6 +1586,12 @@ bool GfPlayComArtsMovie::update(const fw::UpdateInfo& info, bool flag) {
     return true;
 }
 
+GfPlayComArtsMovie::GfPlayComArtsMovie(const char* name) : GfPlayCom(41, true) {
+    if (name != nullptr) {
+        m_name = name;
+    }
+}
+
 GfPlayComArtsMovie* GfPlayComArtsMovie::create(const char* name) {
 #line 3234
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComArtsMovie(name);
@@ -1658,13 +1691,16 @@ bool GfPlayComQuestOrderUI::update(const fw::UpdateInfo& info, bool flag) {
     return true;
 }
 
-GfPlayComQuestOrderUI* GfPlayComQuestOrderUI::create(QuestID id, bool flag) {
-#line 2905
-    GfPlayComQuestOrderUI* com = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComQuestOrderUI(id, flag);
+GfPlayComQuestOrderUI::GfPlayComQuestOrderUI(QuestID id, bool flag)
+    : GfPlayCom(34, false), m_id(id), m_flag(flag), m_context(nullptr) {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         scene->setPlayerTalkForce(true);
     }
-    return com;
+}
+
+GfPlayComQuestOrderUI* GfPlayComQuestOrderUI::create(QuestID id, bool flag) {
+#line 2905
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComQuestOrderUI(id, flag);
 }
 
 GfPlayComQuestCompleteUI::~GfPlayComQuestCompleteUI() {
@@ -1740,6 +1776,51 @@ GfPlayComCollect::GfPlayComCollect(GF_OBJ_HANDLE* handle) : GfPlayCom(26, false)
 
 GfPlayComCollect* GfPlayComCollect::create(GF_OBJ_HANDLE* handle) {
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComCollect(handle);
+}
+
+GfPlayComMPlusFieldGimmick::GfPlayComMPlusFieldGimmick(GF_OBJ_HANDLE* handle)
+    : GfPlayCom(56, false), m_handle(handle), m_state(0), m_time(0.0f) {
+    if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
+        m_pause = scene->createPlayerPause();
+    }
+}
+
+void GfPlayComMPlusFieldGimmick::start() {
+    mm::mtl::PtrSingleton<GfFieldGmkDropitem>::sys()->fn_710054E2A0(m_handle);
+}
+
+void GfPlayComMPlusFieldGimmick::end() {
+    if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
+        scene->destroyPlayerPause(m_pause);
+    }
+}
+
+bool GfPlayComMPlusFieldGimmick::update(const fw::UpdateInfo& info, bool flag) {
+    if (flag) {
+        return true;
+    }
+    switch (m_state) {
+    case 0: {
+        GfFieldGmkDropitem* drop = mm::mtl::PtrSingleton<GfFieldGmkDropitem>::sys();
+        if (drop->m_step && drop->m_waitDone) {
+            m_state = 1;
+        }
+        return false;
+    }
+    case 1:
+        if (GfFieldGmkDropitem* drop = mm::mtl::PtrSingleton<GfFieldGmkDropitem>::sys()) {
+            m_time += info.m_deltaTime;
+            if (m_time < 5.0f && !drop->fn_710054E1F0()) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return true;
+}
+
+GfPlayComMPlusFieldGimmick* GfPlayComMPlusFieldGimmick::create(GF_OBJ_HANDLE* handle) {
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMPlusFieldGimmick(handle);
 }
 // end generated: GfPlayComCollect
 
@@ -2035,6 +2116,93 @@ GfPlayComScriptTutorialSeq* GfPlayComScriptTutorialSeq::create(const char* name,
     return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComScriptTutorialSeq(name, startId);
 }
 
+void GfPlayComMapjumpForLeaveMercenariesPlus::start() {
+    m_started = true;
+    if (GfGameWaveBattle* wave = mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()) {
+        MsgGameWaveBattle msg(2);
+        wave->fn_710054CBC0(msg);
+    }
+}
+
+void GfPlayComMapjumpForLeaveMercenariesPlus::end() {
+    if (GfGameWaveBattle* wave = mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()) {
+        MsgGameWaveBattle msg(3);
+        wave->fn_710054CBC0(msg);
+    }
+}
+
+bool GfPlayComMapjumpForLeaveMercenariesPlus::update(const fw::UpdateInfo& info, bool flag) {
+    if (flag) {
+        return true;
+    }
+    if (m_req == -1) {
+        m_req = GfReqCommand::reqMapjump(m_info);
+    }
+    return !GfReqManager::isValid(m_req);
+}
+
+GfPlayComMapjumpForLeaveMercenariesPlus* GfPlayComMapjumpForLeaveMercenariesPlus::create(const GfMapjumpInfo& info) {
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMapjumpForLeaveMercenariesPlus(info);
+}
+
+void GfPlayComMapjumpForBattleMapFromMercenariesPlus::start() {
+    m_started = true;
+    m_req = GfReqCommand::reqMapjump(m_info);
+}
+
+void GfPlayComMapjumpForBattleMapFromMercenariesPlus::end() {
+    if (GfGameWaveBattle* wave = mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()) {
+        MsgGameWaveBattle msg(1);
+        wave->fn_710054CBC0(msg);
+    }
+}
+
+bool GfPlayComMapjumpForBattleMapFromMercenariesPlus::update(const fw::UpdateInfo& info, bool flag) {
+    if (flag) {
+        return true;
+    }
+    return !GfReqManager::isValid(m_req);
+}
+
+GfPlayComMapjumpForBattleMapFromMercenariesPlus* GfPlayComMapjumpForBattleMapFromMercenariesPlus::create(
+    const GfMapjumpInfo& info) {
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComMapjumpForBattleMapFromMercenariesPlus(info);
+}
+
+GfPlayComStartMercenariesPlus::GfPlayComStartMercenariesPlus(const unsigned int& param)
+    : GfPlayCom(51, false), m_param(param), m_mapjumped(false) {
+    mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()->fn_710054D5F0(true);
+}
+
+GfPlayComStartMercenariesPlus::~GfPlayComStartMercenariesPlus() {
+    mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()->fn_710054D5F0(false);
+}
+
+void GfPlayComStartMercenariesPlus::start() {
+    GfEvent::addEventCallback(this);
+    if (GfGameWaveBattle* wave = mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()) {
+        MsgGameWaveBattle msg(4);
+        // both payload words are set here, the zero after the value (the original stores it in this order)
+        msg.m_value = m_param;
+        msg.m_reserved10 = 0;
+        wave->fn_710054CBC0(msg);
+    }
+}
+
+void GfPlayComStartMercenariesPlus::end() { GfEvent::removeEventCallback(this); }
+
+bool GfPlayComStartMercenariesPlus::update(const fw::UpdateInfo& info, bool flag) { return flag || m_mapjumped; }
+
+void GfPlayComStartMercenariesPlus::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
+    if (gev == 2) {
+        m_mapjumped = true;
+    }
+}
+
+GfPlayComStartMercenariesPlus* GfPlayComStartMercenariesPlus::create(const unsigned int& param) {
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfPlayComStartMercenariesPlus(param);
+}
+
 // hand: end
 mm::mtl::RTTI GfPlayCom::m_rtti("GfPlayCom", nullptr, nullptr);
 mm::mtl::RTTI GfPlayComEventFade::m_rtti("GfPlayComEventFade", &GfPlayCom::m_rtti, nullptr);
@@ -2095,6 +2263,7 @@ unsigned int GfPlayComMenuCommonFromParam::s_gblHandle;
 mm::mtl::FixedQueue<unsigned int, 32> GfPlayComMenuCommonFromParam::s_list;
 mm::mtl::RTTI GfPlayComSalvage::m_rtti("GfPlayComSalvage", &GfPlayCom::m_rtti, nullptr);
 mm::mtl::RTTI GfPlayComCollect::m_rtti("GfPlayComCollect", &GfPlayCom::m_rtti, nullptr);
+mm::mtl::RTTI GfPlayComMPlusFieldGimmick::m_rtti("GfPlayComMPlusFieldGimmick", &GfPlayCom::m_rtti, nullptr);
 mm::mtl::RTTI GfPlayComFieldTbox::m_rtti("GfPlayComFieldTbox", &GfPlayCom::m_rtti, nullptr);
 mm::mtl::RTTI GfPlayComFieldSeq::m_rtti("GfPlayComFieldSeq", &GfPlayCom::m_rtti, nullptr);
 mm::mtl::RTTI GfPlayComWaitPlayerToStartGmkTuto::m_rtti("GfPlayComWaitPlayerToStartGmkTuto", &GfPlayCom::m_rtti, nullptr);
@@ -2139,5 +2308,7 @@ mm::mtl::RTTI GfPlayComWaitArenaStateField::m_rtti("GfPlayComWaitArenaStateField
 mm::mtl::RTTI GfPlayComStartChallengeBattle::m_rtti("GfPlayComStartChallengeBattle", &GfPlayCom::m_rtti, nullptr);
 mm::mtl::RTTI GfPlayComScriptTutorialSeq::m_rtti("GfPlayComScriptTutorialSeq", &GfPlayCom::m_rtti, nullptr);
 int GfPlayComScriptTutorialSeq::s_refCount;
+mm::mtl::RTTI GfPlayComMapjumpForLeaveMercenariesPlus::m_rtti("GfPlayComMapjumpForLeaveMercenariesPlus", &GfPlayCom::m_rtti, nullptr);
+mm::mtl::RTTI GfPlayComMapjumpForBattleMapFromMercenariesPlus::m_rtti("GfPlayComMapjumpForBattleMapFromMercenariesPlus", &GfPlayCom::m_rtti, nullptr);
 
 }  // namespace gf
