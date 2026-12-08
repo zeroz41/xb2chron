@@ -431,25 +431,4 @@ void PadBattle::update(const fw::UpdateInfo& info, GfComPropertyPc& property) {
     m_property = nullptr;
 }
 
-GfPropertyBattle::GfPropertyBattle() : m_registerId(-1), m_actionParam(0), pad_10(1.0f), m_startValue(0), pad_17(0), pad_18(0) {}
-
-void GfPropertyBattle::setup(const GfComPropertyPc& property) {
-    m_registerId = btl::CharacterManager::sys()->Register(static_cast<GfObj*>(property.m_owner)->m_handle, false);
-}
-
-void GfPropertyBattle::cleanup(const GfComPropertyPc& property) {
-    if (m_registerId >= 0) {
-        btl::CharacterManager::sys()->Release(m_registerId, static_cast<GfObj*>(property.m_owner)->m_handle);
-        m_registerId = -1;
-    }
-}
-
-void GfPropertyBattle::flush(const gf::GfComPropertyPc&) {}
-
-void GfPropertyBattle::SetStartCondition(MsgPcBattleStart& msg) {
-    m_startValue = msg.m_value;
-    m_startParam0 = msg.m_param0;
-    m_startParam1 = msg.m_param1;
-}
-
 }}  // namespace gf::pc

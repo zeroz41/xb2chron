@@ -20,6 +20,7 @@ typedef struct VMData {
         const char* str;
         unsigned short lo;
         void* obj;  // VMDATA_OC: the object
+        unsigned long id;  // VMDATA_OC: an object that is a number (a thread object holds its thread's id); the name is not the original's
     } v;
 } VMData;
 #pragma pack(pop)

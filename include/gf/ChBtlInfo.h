@@ -21,8 +21,9 @@ struct ChBtlInfo {
     // setupGame: !GfBdatBtl::isBTL_ChBtlFlagHide(id) the first time; applyChallengeStatus sets 1,
     // GfArenaUtil::setChallengeOK 2 (a state, not a bool)
     unsigned char m_flag3C;
-    bool m_isChecked;  // setupGame sets it once it has set m_flag3C
-    bool m_flag3E;
+    // bytes, not bools: Switch 2 tests both with cbnz (GfArenaUtil::setupSaveData, applyChallengeStatus, createPopupForKillEnemy)
+    unsigned char m_isChecked;  // setupGame sets it once it has set m_flag3C
+    unsigned char m_flag3E;
 };
 
 }  // namespace gf

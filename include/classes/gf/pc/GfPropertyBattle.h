@@ -30,6 +30,9 @@ public:
     unsigned char m_startParam1;
     unsigned char pad_17;  // the constructor zeroes it
     unsigned char pad_18;  // the constructor zeroes it
+    // setup sets it once it has registered the owner; cleanup releases only then and clears it (Switch 2; the name is
+    // not the original's)
+    bool m_isRegistered;
 };
 }}  // namespace gf::pc
 

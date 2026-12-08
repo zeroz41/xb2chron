@@ -15,8 +15,10 @@ namespace anm {
 // blended clips keep pace with each other and with the variable (the fields' names are not the original's)
 class SpeedLerpBlendTree : public ::anm::AsmState {
 public:
+    // pClips: room for the clips (the Switch 2 createState places them right after the state); without it the state
+    // allocates them and owns them (the default keeps the not yet rewritten Switch 1 form of createState building)
     SpeedLerpBlendTree(const ResStateData* pRes, const ResSpeedLerpTree* pTree, mm::mtl::Vector<Variable>& variables,
-                  mm::mtl::IAllocator& allocator);
+                  mm::mtl::IAllocator& allocator, AsmClip* pClips = nullptr);
     virtual ~SpeedLerpBlendTree();  // slot 0
     virtual void attach(AsmBlender* blender);  // slot 2
     virtual void dettach(AsmBlender* blender);  // slot 3
@@ -32,9 +34,10 @@ public:
     void adjustSpeesAndWeight();
 
     const ResSpeedLerpTree* m_pTree;
-    AsmClip* m_pClips;          // one per clip of the state, from the allocator
+    AsmClip* m_pClips;          // one per clip of the state, the caller's room or from the allocator
     unsigned int m_clipCount;
     const Variable* m_pVariable;
+    bool m_ownsClips;           // the clips came from the allocator: the destructor frees them
 };
 }  // namespace anm
 
