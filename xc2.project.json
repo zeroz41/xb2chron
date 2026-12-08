@@ -215,6 +215,8 @@
           "-partial-unrolling-threshold=64",
           "-mllvm",
           "-unroll-runtime-multi-exit=false",
+          "-mllvm",
+          "-aarch64-min-jump-table-entries=13",
           "-fno-strict-aliasing",
           "-ffunction-sections",
           "-fdata-sections",
