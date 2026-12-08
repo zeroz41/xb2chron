@@ -41,6 +41,7 @@
 #include "ml/DrCalcGpuCost.h"
 #include "ml/DrCalcMan.h"
 #include "ml/DrCalcViewWork.h"
+#include "ml/DrGpuCheckRender.h"
 #include "ml/DrMdlMan.h"
 #include "ml/DrMdoVertexMan.h"
 #include "ml/DrPixlMan.h"
@@ -289,6 +290,14 @@ DrCalcClipWorkPlane::~DrCalcClipWorkPlane() {}
 
 DrCalcGpuCost::~DrCalcGpuCost() {}
 
+DrCalcClipWorkViewPlane::~DrCalcClipWorkViewPlane() {}
+
+DrCalcClipWorkViewPoli::DrCalcClipWorkViewPoli() { m_type = 3; }
+
+DrCalcClipWorkViewPoli::~DrCalcClipWorkViewPoli() {}
+
+DrCalcViewWork::~DrCalcViewWork() {}
+
 DrCalcMan::DrCalcMan(DrMan* drMan, int viewIdx) {
     m_pDrMan = drMan;
     m_viewIdx = viewIdx;
@@ -304,6 +313,11 @@ DrCalcMan::~DrCalcMan() {
     if (m_pClipMan != nullptr) {
         delete m_pClipMan;
         m_pClipMan = nullptr;
+    }
+    // SW2: the GPU check renderer drops its view work with the manager
+    DrMdlMan* mdlMan = m_pDrMan->m_mdlMan;
+    if (mdlMan != nullptr && mdlMan->m_gpuCheckRender != nullptr) {
+        mdlMan->m_gpuCheckRender->m_viewWork = nullptr;
     }
 }
 
@@ -370,6 +384,11 @@ void DrCalcMan::begin() {
 }
 
 void DrCalcMan::end() { m_pViewWork->end(); }
+
+DrCalcClipMan::DrCalcClipMan(DrMan* drMan, DrCalcViewWork* viewWork)
+    : m_pDrMan(drMan), m_pViewWork(viewWork), m_clipList(), m_clipStockLists(), m_cpPlaneList(), m_cpPlaneStockLists(), m_pBitTbl(), m_bitTblSize(), m_flags() {}
+
+DrCalcClipMan::~DrCalcClipMan() { release(); }
 
 void DrCalcClipMan::release() {
     DrCalcClipObj* pObj = m_clipList.m_head;

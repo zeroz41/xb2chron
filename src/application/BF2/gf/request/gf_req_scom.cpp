@@ -1920,13 +1920,18 @@ void SCOM_ACHIEV_INC::createChainAttack(GF_OBJ_HANDLE* handle) {
         return;
     }
     GfObjAcc acc(handle);
-    if (GfDataDriver::isIraFront(acc.getDriverId())) {
-        return;
+    if (!GfDataDriver::isIraFront(acc.getDriverId())) {
+        fn_710064F000(GfDataDriver::getIraBlade(acc.getDriverId(), -1), 0x81);
     }
-    unsigned int blade = GfDataDriver::getIraBlade(acc.getDriverId(), -1);
-    addTotalCount(0x80, 1);
-    create(0x80, 1, 0);
-    create(0x81, 1, blade);
+}
+
+void SCOM_ACHIEV_INC::fn_710064F000(unsigned int blade, unsigned int type) {
+    addTotalCount(type - 1, 1);
+    create(type - 1, 1, 0);
+    if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+    }
+    create(type, 1, blade);
 }
 
 void SCOM_ACHIEV_INC::createButtonChallenge() {
@@ -1951,10 +1956,7 @@ void SCOM_ACHIEV_INC::createGuard(GF_OBJ_HANDLE* handle) {
 
 void SCOM_ACHIEV_INC::createBladeChange(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
-    unsigned int blade = acc.isValid() ? acc.getBdatId() : 0;
-    addTotalCount(0x8C, 1);
-    create(0x8C, 1, 0);
-    create(0x8D, 1, blade);
+    fn_710064F000(acc.isValid() ? acc.getBdatId() : 0, 0x8D);
 }
 
 void SCOM_ACHIEV_INC::createRecover(GF_OBJ_HANDLE* handle, unsigned int value) {

@@ -41,6 +41,9 @@ public:
     static void fn_71005645F0(GF_OBJ_HANDLE*, unsigned int);
     static void createFightComboFinish(GF_OBJ_HANDLE*);
     static void createChainAttack(GF_OBJ_HANDLE*);
+    // SW2: counts the total of type - 1 and requests type - 1 for no blade and type for the blade (mapped through
+    // TUnk_E43D70::fn_710062E580 when fn_710062DF00 says so); createChainAttack and createBladeChange call it
+    static void fn_710064F000(unsigned int blade, unsigned int type);
     static void createButtonChallenge();
     static void createHelp(GF_OBJ_HANDLE*);
     static void createPotGet();

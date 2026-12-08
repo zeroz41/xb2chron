@@ -9,6 +9,8 @@ namespace ml {
 // table 0x7100B7EAB8
 class DrCalcClipWorkViewPoli : public ::ml::DrCalcClipWork {
 public:
+    DrCalcClipWorkViewPoli();  // out of line on SW2: DrCalcViewWork's constructor calls it
+    ~DrCalcClipWorkViewPoli();  // not virtual: no table slot; DrCalcViewWork's destructor calls it
     virtual bool clipLineTest(mm::Vec3 const&, mm::Vec3 const&, float) const;  // slot 1
 
     // out = point minus its projection on the line origin + t * dir, normalized (setMatrix calls it)

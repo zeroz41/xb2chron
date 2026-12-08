@@ -20,6 +20,7 @@ public:
     typedef int (DrCalcViewWork::*StockFunc)(float*);
 
     DrCalcViewWork(DrMan* drMan);
+    ~DrCalcViewWork();
     void begin(int);
     void end();
     // the shadow pass's billboard: the light's matrix without its translation (DrCalcMan::shadowEnd restores it)

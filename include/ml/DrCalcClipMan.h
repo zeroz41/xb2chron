@@ -14,10 +14,10 @@ class DrMan;
 // the original's).
 class DrCalcClipMan {
 public:
-    // DrCalcMan's constructor builds it (inline: the symbols have no copy)
-    DrCalcClipMan(DrMan* drMan, DrCalcViewWork* viewWork)
-        : m_pDrMan(drMan), m_pViewWork(viewWork), m_clipList(), m_clipStockLists(), m_cpPlaneList(), m_cpPlaneStockLists(), m_pBitTbl(), m_bitTblSize(), m_flags() {}
-    ~DrCalcClipMan() { release(); }
+    // DrCalcMan's constructor builds it (out of line on SW2, right before the destructor)
+    DrCalcClipMan(DrMan* drMan, DrCalcViewWork* viewWork);
+    // out of line (SW2: DrCalcMan's destructor calls it; it sits right before release)
+    ~DrCalcClipMan();
     void release();
     void update();
     // (re)allocates m_pBitTbl for the largest bit count of m_clipList's objects
