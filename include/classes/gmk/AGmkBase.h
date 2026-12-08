@@ -132,6 +132,9 @@ int getBindedFsId(const AGmkBase& gmk);
 // whether a squad member's object may pop: not waiting, transform valid, not destroyed, no flag 17, and its enemy
 // behaviour not in state 13 (GmkEnemyInsts::PopInfo::update calls it)
 bool canPopSquadMember(gf::GF_OBJ_HANDLE* handle);
+// sets or clears the targetable bits (the low three) of a gimmick object's gimmick setup and of the object: Switch 2
+// keeps it out of line after GmkTbox::successToAccess, called by the gimmicks' setTargetable and createGobInst
+void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable);
 }  // namespace gmk
 
 #endif

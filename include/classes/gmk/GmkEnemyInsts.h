@@ -93,7 +93,7 @@ public:
             for (unsigned int i = 0; i < 4; i++) {
                 m_enemyInfos[i].dispose();
             }
-            pad_2 = 0;
+            m_created = false;
         }
         unsigned int getGobInstNum() const;  // how many objects pop
         // 2.0.0's symbols name it (0x7100585078); GmkEnemyWave::requestPopWaveEnemy asks it whether a popping entry is done
@@ -112,7 +112,9 @@ public:
         // create's "flag" bit "ene_priority" and "pop_act_type" (the names are not the original's)
         bool m_enePriority = false;
         unsigned char m_popActType = 0;
-        unsigned char pad_2 = 0;  // create clears it first and sets it to 1 at the end
+        // create clears it first and sets it at the end; a bool on Switch 2 (GmkEnemyWave::isPopCondMatched tests its
+        // bit 0) (the name is not the original's)
+        bool m_created = false;
         unsigned char pad_3[0x5];
         PopEnemyInfo m_enemyInfos[4];  // 0x8 (the name is not the original's)
     };

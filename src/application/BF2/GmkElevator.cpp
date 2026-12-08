@@ -1480,6 +1480,13 @@ inline void GmkNpcIdInfo::disposeGobInst() {
     }
 }
 
+// makes the gimmick the game object's user data 0. Switch 2's code is an inline function: its GfObjAcc comes
+// before the caller's locals in the frame, which blocks in the callers do not give (the name is not the original's)
+static inline void setGobUserData(gf::GF_OBJ_HANDLE* gob, AGmkBase* gmk) {
+    gf::GfObjAcc acc(gob);
+    acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(gmk));
+}
+
 // an object's setup as T when the setup and the object are of the given type, null otherwise (as gf_obj_factory's;
 // the name is not the original's: the original's code is inline in each caller)
 template <class T>
@@ -3437,27 +3444,6 @@ void GmkGrave::update(float dt) {
     }
 }
 
-// a grave object's targetable bits: the low three of its gimmick setup's flags and of the object's (inline in
-// validateTargetable and reqPopEnemy<T>; the name is not the original's)
-static inline void setGobTargetable(gf::GF_OBJ_HANDLE* gob, bool targetable) {
-    gf::GfObjAcc acc(gob);
-    if (acc.m_obj != nullptr) {
-        gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-        if (targetable) {
-            setup->pad_6c |= 7;
-        } else {
-            setup->pad_6c &= ~7;
-        }
-    }
-    if (gf::GfObj* obj = acc.getObj()) {
-        if (targetable) {
-            obj->pad_110 |= 7;
-        } else {
-            obj->pad_110 &= ~7;
-        }
-    }
-}
-
 // the gimmick as a T when it is one (its type asked before any null test; inline, the name is not the original's)
 template <class T> static inline const T* asGmkOf(const AGmkBase* gmk) {
     return gmk->getGmkType() == T::TYPE ? static_cast<const T*>(gmk) : nullptr;
@@ -3487,7 +3473,7 @@ void GmkGrave::validateTargetable() {
         return;
     }
     pad_98 = false;
-    setGobTargetable(m_gob, true);
+    fn_7100682930(m_gob, true);
 }
 
 bool GmkGrave::canPopGobInst() const {
@@ -3518,21 +3504,8 @@ void GmkGrave::createGobInst() {
     }
     CBdatWrapper bdat(m_list->getBindedBdatFp());
     m_gob = gf::GfObjFactory::createGmkMapObj(bdat, m_createInfo.m_bdatId);
-    {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c |= 7;
-        }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 |= 7;
-        }
-    }
+    setGobUserData(m_gob, this);
+    fn_7100682930(m_gob, true);
     {
         gf::GF_OBJ_HANDLE* handle = m_gob;
         // the original calls getGmkType here and drops its answer
@@ -4141,37 +4114,26 @@ void GmkSalvage::createGfObjHandle() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    bool disp;
-    if (pad_128) {
-        // the original calls getGmkType here and drops its answer
-        getGmkType();
-        disp = true;
-    } else {
-        disp = false;
-    }
-    gf::GF_OBJ_HANDLE* handle = m_gob;
-    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(handle);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), disp);
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
+        bool disp;
+        if (pad_128) {
+            // the original calls getGmkType here and drops its answer
+            getGmkType();
+            disp = true;
+        } else {
+            disp = false;
         }
-    }
-    {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c |= 7;
+        gf::GF_OBJ_HANDLE* handle = m_gob;
+        if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), disp);
+            }
         }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 |= 7;
-        }
+        fn_7100682930(m_gob, true);
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
@@ -4254,25 +4216,24 @@ void GmkRoutedMapObj::createGobInst() {
         gf::GfObjUtil::destroy(m_gobInst);
         m_gobInst = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gobInst = gf::GfObjFactory::createGmkMapObj(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gobInst);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    gf::GF_OBJ_HANDLE* handle = m_gobInst;
-    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        bool disp;
-        if (pad_58) {
-            // the original calls getGmkType here and drops its answer
-            getGmkType();
-            disp = true;
-        } else {
-            disp = false;
-        }
-        gf::GfObjAcc acc(handle);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), disp);
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gobInst = gf::GfObjFactory::createGmkMapObj(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gobInst, this);
+        gf::GF_OBJ_HANDLE* handle = m_gobInst;
+        if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            bool disp;
+            if (pad_58) {
+                // the original calls getGmkType here and drops its answer
+                getGmkType();
+                disp = true;
+            } else {
+                disp = false;
+            }
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), disp);
+            }
         }
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gobInst)->m_setup);
@@ -4445,25 +4406,8 @@ void GmkSalvageLocator::reqDisposeTboxGobInst(float wait) const {
 }
 
 void GmkSalvageLocator::setTargetable(bool targetable) const {
-    gf::GF_OBJ_HANDLE* gob = m_gob;
-    if (gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        return;
-    }
-    gf::GfObjAcc acc(gob);
-    if (acc.m_obj != nullptr) {
-        gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-        if (targetable) {
-            setup->pad_6c |= 7;
-        } else {
-            setup->pad_6c &= ~7;
-        }
-    }
-    if (gf::GfObj* obj = acc.getObj()) {
-        if (targetable) {
-            obj->pad_110 |= 7;
-        } else {
-            obj->pad_110 &= ~7;
-        }
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, targetable);
     }
 }
 
@@ -4530,10 +4474,7 @@ void GmkSalvageLocator::createTboxGobInst() {
     disposeGobInst(false);
     CBdatWrapper bdat(gf::GfDataBdat::getFP(gf::BDAT_FLD_SalvageItemSet));
     m_gob = gf::GfObjFactory::createGmkTbox(bdat, pad_e8);
-    {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
+    setGobUserData(m_gob, this);
     gf::GF_OBJ_HANDLE* handle = m_gob;
     // the original calls getGmkType here and drops its answer
     getGmkType();
@@ -4681,7 +4622,7 @@ void GmkEnemyWave::create(const CreateInfo& info) {
 bool GmkEnemyWave::isPopCondMatched() const {
     for (const Entry& entry : m_entries) {
         const GmkEnemy* enemy = entry.m_enemy;
-        if (enemy == nullptr || !enemy->isValid() || !enemy->m_insts.isValid() || !enemy->m_insts.m_popInfo.pad_2) {
+        if (enemy == nullptr || !enemy->isValid() || !enemy->m_insts.isValid() || !enemy->m_insts.m_popInfo.m_created) {
             return false;
         }
     }
@@ -4951,40 +4892,20 @@ void GmkEnemyWave::createGfObjHandle() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    {
-        gf::GF_OBJ_HANDLE* handle = m_gob;
-        // the original calls getGmkType here and drops its answer
-        getGmkType();
-        gf::GfObjAcc acc(handle);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), true);
-        }
-    }
-    {
-        bool targetable = getData()->m_accessType == 1;
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            if (targetable) {
-                setup->pad_6c |= 7;
-            } else {
-                setup->pad_6c &= ~7;
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
+        {
+            gf::GF_OBJ_HANDLE* handle = m_gob;
+            // the original calls getGmkType here and drops its answer
+            getGmkType();
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), true);
             }
         }
-        if (gf::GfObj* obj = acc.getObj()) {
-            if (targetable) {
-                obj->pad_110 |= 7;
-            } else {
-                obj->pad_110 &= ~7;
-            }
-        }
+        fn_7100682930(m_gob, getData()->m_accessType == 1);
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
@@ -5346,25 +5267,8 @@ unsigned int GmkBattleChallengeReward::getBdatId_BTL_ChBtlRewardSet() const {
 }
 
 void GmkBattleChallengeReward::setTargetable(bool targetable) const {
-    gf::GF_OBJ_HANDLE* gob = m_gob;
-    if (gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        return;
-    }
-    gf::GfObjAcc acc(gob);
-    if (acc.m_obj != nullptr) {
-        gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-        if (targetable) {
-            setup->pad_6c |= 7;
-        } else {
-            setup->pad_6c &= ~7;
-        }
-    }
-    if (gf::GfObj* obj = acc.getObj()) {
-        if (targetable) {
-            obj->pad_110 |= 7;
-        } else {
-            obj->pad_110 &= ~7;
-        }
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, targetable);
     }
 }
 
@@ -5465,10 +5369,7 @@ void GmkBattleChallengeReward::createTboxGobInst() {
     }
     CBdatWrapper bdat(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl));
     m_gob = gf::GfObjFactory::createGmkTboxBattleChallenge(bdat, m_bdatRow, getBdatId_RSC_TboxList());
-    {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
+    setGobUserData(m_gob, this);
     gf::GF_OBJ_HANDLE* handle = m_gob;
     // the original calls getGmkType here and drops its answer
     getGmkType();
@@ -5862,31 +5763,20 @@ void GmkCamp::createGfObjHandle() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    {
-        gf::GF_OBJ_HANDLE* handle = m_gob;
-        // the original calls getGmkType here and drops its answer
-        getGmkType();
-        gf::GfObjAcc acc(handle);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), true);
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
+        {
+            gf::GF_OBJ_HANDLE* handle = m_gob;
+            // the original calls getGmkType here and drops its answer
+            getGmkType();
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), true);
+            }
         }
-    }
-    {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c |= 7;
-        }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 |= 7;
-        }
+        fn_7100682930(m_gob, true);
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
@@ -6026,10 +5916,7 @@ void GmkSealedStone::createGobInst() {
     disposeGobInst(false);
     CBdatWrapper bdat(m_list->getBindedBdatFp());
     m_gob = gf::GfObjFactory::createGmkMapObj(bdat, m_createInfo.m_bdatId);
-    {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
+    setGobUserData(m_gob, this);
     gf::GF_OBJ_HANDLE* handle = m_gob;
     if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         bool disp;
@@ -6179,7 +6066,6 @@ void GmkSealedStoneList::update(float dt) {
 GmkSealedStoneList::~GmkSealedStoneList() { dispose(); }
 
 // ---- kinds holding one game object
-void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable);
 
 // Switch 2 checks the handle here and leaves the rest to an out-of-line function (Switch 1 inlines it)
 void GmkTbox::setTargetable(bool targetable) const {
@@ -6192,7 +6078,14 @@ void GmkTbox::setTargetable(bool targetable) const {
 void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable) {
     gf::GfObjAcc acc(gob);
     if (acc.m_obj != nullptr) {
-        gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
+        // Switch 2 casts only a gimmick's setup (type 8) of a gimmick object
+        gf::GfObjSetupGimmick* setup = nullptr;
+        if (gf::GFOBJ_INFO* info = gf::GfObjManager::getObjInfo(gob)) {
+            gf::GfObjSetup* base = info->m_setup;
+            if (base != nullptr && base->m_type == info->m_obj->m_type && info->m_obj->m_type == 8) {
+                setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(base);
+            }
+        }
         if (targetable) {
             setup->pad_6c |= 7;
         } else {
@@ -6325,7 +6218,7 @@ template <class T> bool GmkGrave::reqPopEnemy() const {
         return false;
     }
     pad_98 = true;
-    setGobTargetable(m_gob, false);
+    fn_7100682930(m_gob, false);
     return true;
 }
 
@@ -6387,31 +6280,20 @@ void GmkKizunaTalk::createGfObjHandle() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    {
-        gf::GF_OBJ_HANDLE* handle = m_gob;
-        // the original calls getGmkType here and drops its answer
-        getGmkType();
-        gf::GfObjAcc acc(handle);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), true);
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
+        {
+            gf::GF_OBJ_HANDLE* handle = m_gob;
+            // the original calls getGmkType here and drops its answer
+            getGmkType();
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), true);
+            }
         }
-    }
-    {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c |= 7;
-        }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 |= 7;
-        }
+        fn_7100682930(m_gob, true);
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
@@ -6827,10 +6709,7 @@ void GmkMapObj::createGobInst() {
     disposeGobInst(false);
     CBdatWrapper bdat(m_list->getBindedBdatFp());
     m_gobInst = gf::GfObjFactory::createGmkMapObj(bdat, m_createInfo.m_bdatId);
-    {
-        gf::GfObjAcc acc(m_gobInst);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
+    setGobUserData(m_gobInst, this);
     gf::GF_OBJ_HANDLE* handle = m_gobInst;
     if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         bool disp;
@@ -8041,30 +7920,19 @@ void GmkJump::createGobInst() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c |= 7;
-        }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 |= 7;
-        }
-    }
-    {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        // the original calls getGmkType here and drops its answer
-        getGmkType();
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), true);
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
+        fn_7100682930(m_gob, true);
+        {
+            gf::GF_OBJ_HANDLE* gob = m_gob;
+            // the original calls getGmkType here and drops its answer
+            getGmkType();
+            gf::GfObjAcc acc(gob);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), true);
+            }
         }
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
@@ -8965,16 +8833,8 @@ void GmkDoor::closeDoor(bool anim) {
     }
     const BdatInfo* info = getBdatInfo();
     mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->setAnimReverse(info->m_lodModel, true, anim);
-    gf::GF_OBJ_HANDLE* gob = m_gob;
-    if (gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c |= 7;
-        }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 |= 7;
-        }
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, true);
     }
     if (info->m_closeSe != 0) {
         if (anim && !isSeLoop(info->m_closeSeType, info->m_closeSe)) {
@@ -9072,11 +8932,10 @@ void GmkDoor::createGfObjHandle() {
         return;
     }
     disposeGfObjHandle();
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkEvent(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkEvent(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
@@ -9086,25 +8945,8 @@ void GmkDoor::createGfObjHandle() {
     setup->pad_30.x = xform[1].x;
     setup->pad_30.y = xform[1].y;
     setup->pad_30.z = xform[1].z;
-    unsigned short lodModel = getBdatInfo()->m_lodModel;
-    bool closed = mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->isAnimReverse(lodModel);
-    gf::GF_OBJ_HANDLE* gob = m_gob;
-    gf::GfObjAcc acc(gob);
-    if (acc.m_obj != nullptr) {
-        gf::GfObjSetupGimmick* gobSetup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-        if (closed) {
-            gobSetup->pad_6c |= 7;
-        } else {
-            gobSetup->pad_6c &= ~7;
-        }
-    }
-    if (gf::GfObj* obj = acc.getObj()) {
-        if (closed) {
-            obj->pad_110 |= 7;
-        } else {
-            obj->pad_110 &= ~7;
-        }
-    }
+    bool closed = mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->isAnimReverse(getBdatInfo()->m_lodModel);
+    fn_7100682930(m_gob, closed);
 }
 
 void GmkDoor::createGmkPhantom() {
@@ -10809,29 +10651,28 @@ void GmkCollection::createGfObjHandle() {
         gf::GfObjUtil::destroy(m_gob);
         m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     }
-    CBdatWrapper bdat(m_list->getBindedBdatFp());
-    m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
     {
-        gf::GfObjAcc acc(m_gob);
-        acc.setUserData(gf::GfObjUserData(0), reinterpret_cast<unsigned long>(this));
-    }
-    bool disp;
-    if (pad_6c) {
-        // the original calls getGmkType here and drops its answer
-        getGmkType();
-        disp = true;
-    } else {
-        disp = false;
-    }
-    gf::GF_OBJ_HANDLE* handle = m_gob;
-    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(handle);
-        if (acc.m_obj != nullptr) {
-            acc.setDisp(gf::OBJDISP(8), disp);
+        CBdatWrapper bdat(m_list->getBindedBdatFp());
+        m_gob = gf::GfObjFactory::createGmkCollection(bdat, m_createInfo.m_bdatId);
+        setGobUserData(m_gob, this);
+        bool disp;
+        if (pad_6c) {
+            // the original calls getGmkType here and drops its answer
+            getGmkType();
+            disp = true;
+        } else {
+            disp = false;
         }
-    }
-    if (m_iconEffect != 0) {
-        mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setDisp(m_iconEffect, disp);
+        gf::GF_OBJ_HANDLE* handle = m_gob;
+        if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            gf::GfObjAcc acc(handle);
+            if (acc.m_obj != nullptr) {
+                acc.setDisp(gf::OBJDISP(8), disp);
+            }
+        }
+        if (m_iconEffect != 0) {
+            mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setDisp(m_iconEffect, disp);
+        }
     }
     gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(m_gob)->m_setup);
     const mm::Vec3* xform = m_pos;
@@ -10843,26 +10684,7 @@ void GmkCollection::createGfObjHandle() {
 void GmkCollection::setTargetable(bool targetable) {
     gf::GfGameFlag::setLocal(1, m_createInfo.m_bdatId + 29020, !targetable);
     if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GF_OBJ_HANDLE* gob = m_gob;
-        {
-            gf::GfObjAcc acc(gob);
-            if (acc.m_obj != nullptr) {
-                gf::GfObjSetupGimmick* setup =
-                    mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-                if (targetable) {
-                    setup->pad_6c |= 7;
-                } else {
-                    setup->pad_6c &= ~7;
-                }
-            }
-            if (gf::GfObj* obj = acc.getObj()) {
-                if (targetable) {
-                    obj->pad_110 |= 7;
-                } else {
-                    obj->pad_110 &= ~7;
-                }
-            }
-        }
+        fn_7100682930(m_gob, targetable);
         gf::GfObjAcc acc(m_gob);
         if (gf::GfObj* obj = acc.getObj()) {
             if (gf::GfComBehaviorGmk* behavior = obj->getComponent<gf::GfComBehaviorGmk>(gf::GFCOM_SLOT_BEHAVIOR)) {
