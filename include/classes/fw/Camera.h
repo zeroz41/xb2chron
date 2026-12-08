@@ -59,7 +59,7 @@ public:
     // Switch 2's constructor clears a byte at 0xa8 (the class grows to 0xb0: gf::PlayerCamera's members move 8 up);
     // CameraLayer's fn_710015D920 copies it into the scene camera at 0x420, 0x7c0 and 0xb60 (the name is not the
     // original's)
-    bool pad_a8;
+    bool m_reserveda8;  // event::CamObj's destructor clears it on its interface
 };
 }  // namespace fw
 

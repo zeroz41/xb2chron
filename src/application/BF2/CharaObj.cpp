@@ -223,6 +223,12 @@ namespace event {
 
 CmdVariable::~CmdVariable() {}
 
+CmdVariable::CmdVariable() : m_type(0) {
+    m_value.intValue = 0;
+}
+
+CmdParam::CmdParam() {}
+
 ParamVariable::~ParamVariable() {}
 
 Param::Param() {}
@@ -3033,7 +3039,7 @@ void ObjectCamera::update() {
     const FrameInfo& info = mm::mtl::Singleton<FrameManager>::getPtr()->frameInfo();
     m_cam->update(info);
     if (pad_70 == 0 && mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(13) &&
-        (mm::mtl::Singleton<CamManager>::getPtr()->m_list.pad_14 & 2)) {
+        (mm::mtl::Singleton<CamManager>::getPtr()->m_list.m_reserved14 & 2)) {
         updateSyncFreeCam();
     }
 }
@@ -3360,6 +3366,10 @@ int CamObj::SetNearfar::update(const ICmd::Param& param) {
 }
 
 CamObj::~CamObj() {
+    CamInterface* cam = mm::mtl::Singleton<CamManager>::getPtr()->m_interfaces[pad_64];
+    if (cam != nullptr) {
+        cam->m_reserveda8 = false;
+    }
     changeActive(nullptr);
     m_cmdQueue.update();
     m_cmdQueue.update();
@@ -3381,6 +3391,8 @@ void CamObj::changeActive(CamBase* cam) {
             param.val(1).setBool(true);
             m_cmdQueue.push_back(&m_setEnable, param);
         }
+        ml::DrMan* drMan = ml::DrMan::get();
+        drMan->m_reserved = pad_64;
     }
 }
 
@@ -3410,7 +3422,7 @@ void CamObj::update(const FrameInfo& info) {
         m_rotZ = roll;
         m_near = nearClip;
         m_far = farClip;
-        if (cam != &m_field && !(mm::mtl::Singleton<CamManager>::getPtr()->m_list.pad_14 & 2)) {
+        if (cam != &m_field && !(mm::mtl::Singleton<CamManager>::getPtr()->m_list.m_reserved14 & 2)) {
             CmdParam param;
             param.val(0).setS32(pad_64);
             param.val(1).setF32(px);
@@ -3446,7 +3458,7 @@ void CamObj::tail() {
 }
 
 void CamManager::loadResource(const char* name) {
-    if (m_list.pad_10 & 1) {
+    if (m_list.m_reserved10 & 1) {
         return;
     }
     mm::mtl::Singleton<ResManager>::getPtr()->load(mm::mtl::Singleton<Extend>::getPtr()->eva(name), nullptr, false);
@@ -3455,7 +3467,7 @@ void CamManager::loadResource(const char* name) {
 // the camera of id 0 becomes the current one
 CamObj* CamManager::createCam(unsigned int id) {
     CamObj* cam = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
-        CamObj(id, (m_list.pad_10 >> 2) & 1, m_list.pad_10 & 1);
+        CamObj(id, (m_list.m_reserved10 >> 2) & 1, m_list.m_reserved10 & 1);
     m_list.m_cams.push_back(cam);
     if (id == 0) {
         m_cur = cam;
@@ -3465,9 +3477,9 @@ CamObj* CamManager::createCam(unsigned int id) {
 
 void CamManager::setFocal(bool focal) {
     if (focal) {
-        m_list.pad_10 |= 4;
+        m_list.m_reserved10 |= 4;
     } else {
-        m_list.pad_10 &= ~4;
+        m_list.m_reserved10 &= ~4;
     }
 }
 
@@ -4517,14 +4529,19 @@ void CharaEvaPlayer::playAction(int action) {
             anim->setState(stat);
         }
         gf::GfEvtModel* model = m_model;
-        if (gf::GfEvtModelDriver* driver = model->m_modelType == 0 ? static_cast<gf::GfEvtModelDriver*>(model) : nullptr) {
-            driver->setWeaponBattleState();
-        } else if (gf::GfEvtModelBlade* blade = model->m_modelType == 1 ? static_cast<gf::GfEvtModelBlade*>(model) : nullptr) {
-            blade->setWeaponBattleState();
-        } else if (gf::GfEvtModelEnemy* enemy = model->m_modelType == 5 ? static_cast<gf::GfEvtModelEnemy*>(model) : nullptr) {
-            enemy->setWeaponBattleState();
-        } else if (gf::GfEvtModelWeapon* weapon = model->m_modelType == 2 ? static_cast<gf::GfEvtModelWeapon*>(model) : nullptr) {
-            weapon->setWeaponBattleState();
+        switch (model->m_modelType) {
+        case 0:
+            static_cast<gf::GfEvtModelDriver*>(model)->setWeaponBattleState();
+            break;
+        case 1:
+            static_cast<gf::GfEvtModelBlade*>(model)->setWeaponBattleState();
+            break;
+        case 5:
+            static_cast<gf::GfEvtModelEnemy*>(model)->setWeaponBattleState();
+            break;
+        case 2:
+            static_cast<gf::GfEvtModelWeapon*>(model)->setWeaponBattleState();
+            break;
         }
     }
     m_action = action;
@@ -4627,14 +4644,19 @@ void CharaEvaPlayer::stopAction() {
             anim->setState("S_idle");
         }
         gf::GfEvtModel* model = m_model;
-        if (gf::GfEvtModelDriver* driver = model->m_modelType == 0 ? static_cast<gf::GfEvtModelDriver*>(model) : nullptr) {
-            driver->setWeaponFieldState();
-        } else if (gf::GfEvtModelBlade* blade = model->m_modelType == 1 ? static_cast<gf::GfEvtModelBlade*>(model) : nullptr) {
-            blade->setWeaponFieldState();
-        } else if (gf::GfEvtModelEnemy* enemy = model->m_modelType == 5 ? static_cast<gf::GfEvtModelEnemy*>(model) : nullptr) {
-            enemy->setWeaponFieldState();
-        } else if (gf::GfEvtModelWeapon* weapon = model->m_modelType == 2 ? static_cast<gf::GfEvtModelWeapon*>(model) : nullptr) {
-            weapon->setWeaponFieldState();
+        switch (model->m_modelType) {
+        case 0:
+            static_cast<gf::GfEvtModelDriver*>(model)->setWeaponFieldState();
+            break;
+        case 1:
+            static_cast<gf::GfEvtModelBlade*>(model)->setWeaponFieldState();
+            break;
+        case 5:
+            static_cast<gf::GfEvtModelEnemy*>(model)->setWeaponFieldState();
+            break;
+        case 2:
+            static_cast<gf::GfEvtModelWeapon*>(model)->setWeaponFieldState();
+            break;
         }
     }
     m_action = 0;
@@ -6434,10 +6456,15 @@ void MovieManager::OnEventProc(event::MSG_TYPE msg) {
 
 namespace event {
 
+CamInterface::CamInterface(fw::CAMERA_TYPE type)
+    : fw::Camera(static_cast<fw::CAMERA_PRIO>(0xf)), m_type(type), pad_ac(0), pad_b0(0), m_self(this) {
+    setLookAt(mm::Vec3(4.0f, 5.0f, 5.0f), mm::Vec3(0.0f, 1.0f, 0.0f), 0.0f);
+}
+
 CamManager::CamManager() : m_cur(nullptr), m_free(false), m_reserved(0) {}
 
 void CamManager::init() {
-    m_list.pad_10 = 0;
+    m_list.m_reserved10 = 0;
     for (unsigned long i = 0; i < 4; i++) {
         CamInterface* cam = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
             CamInterface(static_cast<fw::CAMERA_TYPE>(i));
@@ -6448,7 +6475,7 @@ void CamManager::init() {
 
 // while the free camera runs (pad_14 bit 1) its view drives the first interface
 void CamManager::update() {
-    if (m_list.pad_14 & 2) {
+    if (m_list.m_reserved14 & 2) {
         m_free.update(mm::mtl::Singleton<FrameManager>::getPtr()->frameInfo());
         mm::Vec3 pos;
         pos.x = m_free.pad_10.x;
@@ -9522,7 +9549,7 @@ void LodManager::OnEventProc(MSG_TYPE msg) {
     }
 }
 
-DebugManager::DebugManager() : m_flags(0), pad_224(0) {}
+DebugManager::DebugManager() : m_flags(0), pad_224(0), m_reserved268(false) {}
 
 // out of line: Singleton<DebugManager>::getPtr registers it with __cxa_atexit (D2 0x7100149758, a bare ret)
 

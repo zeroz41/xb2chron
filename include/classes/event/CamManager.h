@@ -32,11 +32,11 @@ public:
     // the original's.
     struct CamList {
         CamList() {
-            pad_10 = 0;
-            pad_14 = 0;
+            m_reserved10 = 0;
+            m_reserved14 = 0;
         }
-        unsigned int pad_10;  // 0x10: flags (loadResource tests bit 0, setFocal sets bit 2; init and clear zero it)
-        unsigned int pad_14;  // 0x14: flags (CamManager::update tests bit 1, clear drops it)
+        unsigned int m_reserved10;  // 0x10: flags (loadResource tests bit 0, setFocal sets bit 2; init and clear zero it)
+        unsigned int m_reserved14;  // 0x14: flags (CamManager::update tests bit 1, clear drops it)
         mm::mtl::FixedVector<CamObj*, 8> m_cams;  // 0x18 (the name is not the original's)
     };
     CamList m_list;  // 0x10

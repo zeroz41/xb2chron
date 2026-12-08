@@ -5,8 +5,8 @@ namespace event {
 // table 0x7100B3BF30
 class CmdVariable {
 public:
-    // 1.0.0 has it out of line (0x71000935D0); 3.0.1 inlines it
-    CmdVariable() : m_type(0) { m_value.intValue = 0; }
+    // out of line (1.0.0 0x71000935D0; Switch 2 0x71000BCDB0, which CmdParam's constructor calls per value)
+    CmdVariable();
     virtual ~CmdVariable();  // slot 0
     // 1.0.0 0x710009362C; 3.0.1 inlines it
     void setF32(float value) {

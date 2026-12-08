@@ -14,8 +14,8 @@ namespace event {
 class CharaEvaPlayer {
 public:
     CharaEvaPlayer()
-        : m_flags(0), m_chara(nullptr), m_model(nullptr), m_dys(nullptr), m_anm(nullptr), m_rcha(nullptr), m_time(0.0f),
-          m_pos(0.0f, 0.0f, 0.0f), pad_50(0), pad_60(0), pad_68(0), m_action(0), pad_74(0), pad_78(0), pad_7c(1),
+        : m_flags(0), m_chara(nullptr), m_model(nullptr), m_dys(nullptr), m_anm(nullptr), m_pos(0.0f, 0.0f, 0.0f),
+          m_rcha(nullptr), m_time(0.0f), m_reserved4c(0), m_reserved50(0), m_reserved58(0), m_action(0), m_reserved64(0), m_reserved68(0), m_reserved6c(1),
           m_mountWeapon(1), m_battleWeapon(1) {}
     virtual ~CharaEvaPlayer();  // slot 0
     // 1.0.0's names (setMountWeapon 0x71000CAF48, setBattleWeapon 0x71000CAFE4); the field names are not the original's
@@ -35,10 +35,10 @@ public:
                     m_wpnRight.m_mots.clear();
                     m_wpnRight.m_mots.push_back(1);
                     m_wpnRight.pad_50 = m_wpnRight.m_mots[m_wpnRight.m_mots.size() - 1];
-                    unsigned int flags = m_wpnRight.pad_8 & ~1u;
-                    flags &= ~4u;
                     m_wpnRight.m_model = m_model;
                     m_wpnRight.m_param = nullptr;
+                    unsigned int flags = m_wpnRight.pad_8 & ~1u;
+                    flags &= ~4u;
                     m_wpnRight.m_speed = 0;
                     m_wpnRight.pad_8 = flags;
                     m_battleWeapon = 1;
@@ -64,24 +64,24 @@ public:
     gf::GfEvtModel* m_model;  // 0x18
     CharaDysUpdater* m_dys;  // 0x20
     void* m_anm;  // 0x28
-    CRchaEx* m_rcha;  // 0x30: play's new CRchaEx set up from the eva data
-    float m_time;  // 0x38: play clears it
-    unsigned char pad_3c[0x4];
-    mm::Vec3 m_pos;  // 0x40: play's pos
-    unsigned char pad_50;  // SW2: 0x4c, right after m_pos (fn_71000E6270's byte store)
-    // SW2 has no hole before pad_60 (0x50; the words after it shift by 0x10, the weapons at 0x78 and 0xc8)
-    unsigned char pad_51[0x3];
-    unsigned long pad_60;
-    int pad_68;
-    unsigned char pad_6c[0x4];
-    int m_action;  // 0x70: playAction's action, stopAction clears it
-    int pad_74;
-    int pad_78;
-    int pad_7c;
-    int m_mountWeapon;  // 0x80: setMountWeapon's weapon
-    int m_battleWeapon;  // 0x84: setBattleWeapon's weapon
-    CharaWpnAsm m_wpnRight;  // 0x88 (execCmd/mount's left = false)
-    CharaWpnAsm m_wpnLeft;  // 0xe0 (left = true)
+    // Switch 2's layout (its constructor 0x71000E6270 and ~CharaEvaPlayer): m_pos before m_rcha, no holes after it;
+    // m_reserved* are written only by the constructor (the names are not the original's)
+    mm::Vec3 m_pos;  // 0x30: play's pos (0x10 bytes)
+    CRchaEx* m_rcha;  // 0x40: play's new CRchaEx set up from the eva data
+    float m_time;  // 0x48: play clears it
+    unsigned char m_reserved4c;  // the constructor's byte store
+    unsigned char pad_4d[0x3];
+    unsigned long m_reserved50;
+    int m_reserved58;
+    unsigned char pad_5c[0x4];
+    int m_action;  // 0x60: playAction's action, stopAction clears it
+    int m_reserved64;
+    int m_reserved68;
+    int m_reserved6c;
+    int m_mountWeapon;  // 0x70: setMountWeapon's weapon
+    int m_battleWeapon;  // 0x74: setBattleWeapon's weapon
+    CharaWpnAsm m_wpnRight;  // 0x78 (execCmd/mount's left = false)
+    CharaWpnAsm m_wpnLeft;  // 0xc8 (left = true)
 };
 }  // namespace event
 
