@@ -15,9 +15,9 @@ struct MdsMatInfoHeader {
     // 0x04, bit 15: the shadow and pre-pass shader setters pick the second fetch table (DrMdoShdSetShadow::
     // s_pShwFethcTbl[1], 1.0.0's s_pShwFethcMof) and pass 1 to DrResShdPrePass::setupShader (name inferred)
     unsigned int m_shdFlags;
-    unsigned char pad_8[0x1];
-    unsigned char m_flags;  // 0x09, DrMdoSetup::varStTex_DitherTex tests bit 2
-    unsigned char pad_A[0x2];
+    // 0x08, one word on Switch 2 (unimate_alphaInfo and unimate_matColor load it whole and test 0x100):
+    // DrMdoSetup::varStTex_DitherTex tests 0x400
+    unsigned int m_flags;
     float m_color[4];  // 0x0C, scaled by DrMdoMat::matCall_CalcColor
     // 0x1C, the shadow and pre-pass *T setters pass it to DrShdDataList::getAlphaTestUniform (name inferred)
     float m_alphaRef;

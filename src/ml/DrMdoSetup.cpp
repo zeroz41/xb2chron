@@ -1517,13 +1517,12 @@ const char* DrMdoNode::getNodeName(int index) const {
 }
 
 int DrMdoNode::getNodeIdx(const char* name) const {
-    long num = m_nodeMax;
-    if (num != 0) {
+    if (m_nodeMax != 0) {
         const unsigned char* mdl = reinterpret_cast<const unsigned char*>(m_pWrkMatRes->m_pMdlData);
         const MdsNodeTable* tbl = reinterpret_cast<const MdsNodeTable*>(mdl + m_pWrkMatRes->m_pMdlData->m_nodeTblOfs);
         const MdsNodeEntry* entries =
             reinterpret_cast<const MdsNodeEntry*>(reinterpret_cast<const char*>(tbl) + tbl->m_entryOfs);
-        for (long i = 0; i < m_nodeMax; i++) {
+        for (int i = 0; i < m_nodeMax; i++) {
             if (strcmp(name, reinterpret_cast<const char*>(tbl) + entries[i].m_nameOfs) == 0) {
                 return i;
             }
@@ -1755,7 +1754,7 @@ void DrMdoSetup::varStTex_ToonRimTex(const MdsMatInfoHeader* info, unsigned int 
 
 void DrMdoSetup::varStTex_DitherTex(const MdsMatInfoHeader* info, unsigned int location, unsigned int matIdx) {
     DrAPCache* ap = m_pDrMan->m_apCache;
-    if (info->m_flags & 4) {
+    if (info->m_flags & 0x400) {
         ap->beginTexSampling(0, 1);
         ap->setTexture(*m_pDrMan->m_pixlMan->getDammyWhiteTexObj(), location);
     } else {
@@ -6501,7 +6500,7 @@ int DrMdoSetup::unimate_alphaInfo(float* out, DrResMdoMat* mat, const MdsMatInfo
     out[0] = 1.0f;
     out[1] = mat->m_alphaParam;
     float alpha = mat->m_color.a;
-    if (!(info->m_flags & 1)) {
+    if (!(info->m_flags & 0x100)) {
         alpha *= m_singleAlpha;
     }
     out[2] = alpha;
@@ -6521,7 +6520,7 @@ int DrMdoSetup::unimate_matColor(float* out, DrResMdoMat* mat, const MdsMatInfoH
         out[2] = powf(mat->m_color.b, rate);
     }
     float alpha = mat->m_color.a;
-    if (!(info->m_flags & 1)) {
+    if (!(info->m_flags & 0x100)) {
         alpha *= m_singleAlpha;
     }
     out[3] = alpha;
