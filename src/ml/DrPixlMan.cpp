@@ -1603,14 +1603,14 @@ void DrPixlPostObjBloom::releaseColorBuff(bool all) {
     if (parm->m_iblColorMode == 2 && !all) {
         return;
     }
-    m_bloomBuff[0]->releaseTexture();
-    m_bloomBuff[1]->releaseTexture();
+    m_bloomBuff->releaseTexture();
+    m_subBuff[0]->releaseTexture();
     for (int i = 0; i < 5; i++) {
         m_scaleBuff[i]->releaseTexture();
         m_scaleWorkBuff[i]->releaseTexture();
     }
-    m_bloomBuff[2]->releaseTexture();
-    m_bloomBuff[3]->releaseTexture();
+    m_subBuff[1]->releaseTexture();
+    m_subBuff[2]->releaseTexture();
 }
 
 void DrPixlPostObjHistgram::render() {
@@ -1691,7 +1691,7 @@ void DrPixlPostObjBloom::calcRender() {
 
 void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
     DrAPGxType::setupBlend(0);
-    m_bloomBuff[0]->setRenderTarget();
+    m_bloomBuff->setRenderTarget();
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     DrShdDataList* list = m_drMan->m_shdMan->m_dataList;
     DrShdDataObj* obj = list->getPostShdObj(9);
@@ -1709,8 +1709,8 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
     unsigned int volumeLoc = obj->getCurrentShader().getTextureLocation("vl");
     cache->setTexture(*m_postMan->m_volume->m_volumeBuff[2]->m_pTexture, volumeLoc);
     unsigned int ofs = uniform.m_pDecShader->getCurrentShader().getUniformBlockValOfs(uniform.m_location, "gScal");
-    float width = m_bloomBuff[0]->m_width;
-    float height = m_bloomBuff[0]->m_height;
+    float width = m_bloomBuff->m_width;
+    float height = m_bloomBuff->m_height;
     float vec[4];
     vec[0] = (width - 1.0f) / width;
     vec[1] = (height - 1.0f) / height;
@@ -1724,10 +1724,10 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
     uniform.updateData();
     uniform.setUniformBlock();
     list->renderQuads();
-    m_bloomBuff[0]->setColorInvalidate();
+    m_bloomBuff->setColorInvalidate();
     if (secondPass) {
         grlib::CGLibCtlShader::setMemoryBarrierBit(2);
-        m_bloomBuff[1]->setRenderTarget();
+        m_subBuff[0]->setRenderTarget();
         DrShdDataObj* obj2 = list->getPostShdObj(0x43);
         list->bindQuadsTex();
         obj2->setupShader(0u);
@@ -1735,10 +1735,10 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
         uniform2.setUseUniformBlock("U_POST");
         unsigned int location = obj2->getCurrentShader().getTextureLocation("b");
         cache->beginTexSampling(2, 1);
-        cache->setTexture(*m_bloomBuff[0]->m_pTexture, location);
+        cache->setTexture(*m_bloomBuff->m_pTexture, location);
         ofs = uniform2.m_pDecShader->getCurrentShader().getUniformBlockValOfs(uniform2.m_location, "gScal");
-        float width2 = m_bloomBuff[1]->m_width;
-        float height2 = m_bloomBuff[1]->m_height;
+        float width2 = m_subBuff[0]->m_width;
+        float height2 = m_subBuff[0]->m_height;
         vec[0] = (width2 - 1.0f) / width2;
         vec[1] = (height2 - 1.0f) / height2;
         vec[2] = 1.0f / (width2 + width2);
@@ -1765,27 +1765,32 @@ grlib::CGLibTextureBuffer* DrPixlPostMan::getToonDarkGradTex() const {
 }
 
 DrPixlPostObjBloom::DrPixlPostObjBloom(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : DrPixlPostObj(drMan, pixlMan, postMan), m_bloomBuff(), m_scaleBuff(), m_perFrame(0), m_flags(0) {
-    m_bloomBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
-    m_bloomBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
-    m_bloomBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
-    m_bloomBuff[3] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    : DrPixlPostObj(drMan, pixlMan, postMan), m_bloomBuff(), m_subBuff(), m_scaleBuff(), m_perFrame(0), m_flags(0) {
+    m_bloomBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_dblBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_dblBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_subBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_subBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_subBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     for (int i = 0; i < 5; i++) {
         m_scaleBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
         m_scaleWorkBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     }
-    for (int i = 0; i < 2; i++) {
-        m_dblBuff[i] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
-    }
+    m_reserved0 = 2;
+    m_reserved1 = false;
     m_flags |= 1;
     m_bloomType = 0;
 }
 
 void DrPixlPostObjBloom::releaseBloomTexture() {
-    for (int i = 0; i < 4; i++) {
-        if (m_bloomBuff[i]) {
-            delete m_bloomBuff[i];
-            m_bloomBuff[i] = nullptr;
+    if (m_bloomBuff) {
+        delete m_bloomBuff;
+        m_bloomBuff = nullptr;
+    }
+    for (int i = 0; i < 3; i++) {
+        if (m_subBuff[i]) {
+            delete m_subBuff[i];
+            m_subBuff[i] = nullptr;
         }
     }
     for (int i = 0; i < 5; i++) {
@@ -1814,14 +1819,15 @@ void DrPixlPostObjBloom::calculateGaussBlur() {
         calculateLensFlare();
         DrAPGxType::setupBlend(2);
         m_scaleBuff[2]->setRenderTarget();
-        setScaleShader(m_bloomBuff[3]);
+        setScaleShader(m_subBuff[2]);
         m_scaleBuff[2]->setColorInvalidate();
         DrAPGxType::setupBlend(0);
+        grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     }
 }
 
 void DrPixlPostObjBloom::calculateFlareBuff() {
-    m_bloomBuff[2]->setRenderTarget();
+    m_subBuff[1]->setRenderTarget();
     DrShdDataList* list = m_drMan->m_shdMan->m_dataList;
     DrShdDataObj* obj = list->getPostShdObj(8);
     list->bindQuadsTex();
@@ -1832,15 +1838,16 @@ void DrPixlPostObjBloom::calculateFlareBuff() {
     unsigned int location = obj->getCurrentShader().getTextureLocation("s0");
     unsigned int scaleOfs = uniform.m_pDecShader->getCurrentShader().getUniformBlockValOfs(uniform.m_location, "gScal");
     unsigned int ratioOfs = uniform.m_pDecShader->getCurrentShader().getUniformBlockValOfs(uniform.m_location, "ratio");
-    float width = m_bloomBuff[0]->m_width;
-    float height = m_bloomBuff[0]->m_height;
+    float width = m_bloomBuff->m_width;
+    float height = m_bloomBuff->m_height;
     float vec[16];
     vec[0] = (width - 1.0f) / width;
     vec[1] = (height - 1.0f) / height;
     vec[2] = 1.0f / (width + width);
     vec[3] = 1.0f / (height + height);
     uniform.setF32SetVec4(scaleOfs, vec);
-    DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
+    // a reference: Switch 2 reloads the parameter pointer after the store to vec[0]
+    DrPixlPostParm*& parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     vec[0] = parm->m_flareRatio[0];
     vec[1] = parm->m_flareRatio[1] * 0.33333334f;
     uniform.setF32SetVec4(ratioOfs, vec);
@@ -1849,11 +1856,12 @@ void DrPixlPostObjBloom::calculateFlareBuff() {
     uniform.updateData();
     uniform.setUniformBlock();
     list->renderQuads();
-    m_bloomBuff[2]->setColorInvalidate();
+    m_subBuff[1]->setColorInvalidate();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 void DrPixlPostObjBloom::calculateLensFlare() {
-    m_bloomBuff[3]->setRenderTarget();
+    m_subBuff[2]->setRenderTarget();
     DrShdDataList* list = m_drMan->m_shdMan->m_dataList;
     DrShdDataObj* obj = list->getPostShdObj(7);
     list->bindQuadsTex();
@@ -1865,10 +1873,10 @@ void DrPixlPostObjBloom::calculateLensFlare() {
     unsigned int scaleOfs = uniform.m_pDecShader->getCurrentShader().getUniformBlockValOfs(uniform.m_location, "gScal");
     unsigned int ratioOfs = uniform.m_pDecShader->getCurrentShader().getUniformBlockValOfs(uniform.m_location, "ratio");
     cache->beginBorderBlack();
-    cache->setTexture(*m_bloomBuff[2]->m_pTexture, location);
+    cache->setTexture(*m_subBuff[1]->m_pTexture, location);
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
-    float width = m_bloomBuff[2]->m_width;
-    float height = m_bloomBuff[2]->m_height;
+    float width = m_subBuff[1]->m_width;
+    float height = m_subBuff[1]->m_height;
     float scaleX = (width - 1.0f) / width;
     float scaleY = (height - 1.0f) / height;
     float vec[4];
@@ -1919,7 +1927,8 @@ void DrPixlPostObjBloom::calculateLensFlare() {
             list->renderQuads();
         }
     }
-    m_bloomBuff[3]->setColorInvalidate();
+    m_subBuff[2]->setColorInvalidate();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 DrPixlPostObjDepthofField::DrPixlPostObjDepthofField(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)

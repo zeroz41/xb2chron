@@ -28,19 +28,26 @@ public:
     void calculateFlareBuff();
     void calculateLensFlare();
 
-    // 0x18, the constructor creates them; createBloomTexture sets them up with DrPixlFormat::s_BloomFormat.
-    // calculateGaussBlur scales [3] into m_compositeBuff
-    DrPixlRenderTarget* m_bloomBuff[4];
-    // 0x38 and 0x60: releaseColorBuff frees them pairwise; calculateGaussBlur adds m_bloomBuff[3] into
-    // m_scaleBuff[2]
+    // 0x18, the constructor creates it and m_subBuff; createBloomTexture sets them up with
+    // DrPixlFormat::s_BloomFormat. Switch 2 keeps it apart from the other three (Switch 1's m_bloomBuff[1..3]): the
+    // constructor zeroes 0x18 and 0x30..0x40 but not the double-buffered pair between, and creates all six in address
+    // order
+    DrPixlRenderTarget* m_bloomBuff;
+    // 0x20, by DrMan::s_nDblIdx: releaseColorBuff frees both when all or DrPixlPostParm::m_iblColorMode is 3
+    DrPixlRenderTarget* m_dblBuff[2];
+    // 0x30: the second pass target, then the flare targets (calculateFlareBuff renders [1], calculateLensFlare [2];
+    // calculateGaussBlur scales [2] into m_compositeBuff)
+    DrPixlRenderTarget* m_subBuff[3];
+    // 0x48 and 0x70: releaseColorBuff frees them pairwise; calculateGaussBlur adds m_subBuff[2] into m_scaleBuff[2]
     DrPixlRenderTarget* m_scaleBuff[5];
     DrPixlRenderTarget* m_scaleWorkBuff[5];
-    unsigned char pad_88[0x8];
-    unsigned int m_perFrame;  // 0x90, DrPixlPostMan::update clears it each frame (name inferred)
-    unsigned int m_flags;  // 0x94, calcRender sets bit 0 after rebuilding the buffers
-    // 0x98, by DrMan::s_nDblIdx: releaseColorBuff frees both when all or DrPixlPostParm::m_iblColorMode is 3
-    DrPixlRenderTarget* m_dblBuff[2];
-    int m_bloomType;  // 0xA8, the DrPixlPostParm::m_bloomType the buffers were made for
+    unsigned char pad_98[0x8];
+    unsigned int m_perFrame;  // 0xA0, DrPixlPostMan::update clears it each frame (name inferred)
+    // 0xA4 and 0xA8 (Switch 2): only the constructor writes them (2 and false); the names are not the original's
+    int m_reserved0;
+    bool m_reserved1;
+    unsigned int m_flags;  // 0xAC, calcRender sets bit 0 after rebuilding the buffers
+    int m_bloomType;  // 0xB0, the DrPixlPostParm::m_bloomType the buffers were made for
 };
 }  // namespace ml
 

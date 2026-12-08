@@ -32,19 +32,25 @@ public:
         unsigned int m_dofLastOfs;      // 0x168
         unsigned int m_dofCalcSampOfs;  // 0x16C
         unsigned int m_dofAutoOfs;      // 0x170
-        unsigned char pad_174[0x18];
-        // 0x18C: DrPixlPostObjSSR::resetColorBuff's targets: [i] m_reflectionBuff[i], [2] m_buffFirst, [3] m_buffLast
+        // 0x174: the two DoF targets DrPixlPostObjDepthofField::resetColorBuff sets up first, with
+        // s_DofCalcFormat (the name is not the original's)
+        unsigned int m_dofCalcExtOfs[2];
+        unsigned char pad_17C[0x18];
+        // 0x194: DrPixlPostObjSSR::resetColorBuff's targets: [i] m_reflectionBuff[i], [2] m_buffFirst, [3] m_buffLast
         unsigned int m_ssrOfs[4];
-        // 0x19C: DrPixlPostObjToneMap's m_sclDown[0..5] (name inferred, not the original's)
+        // 0x1A4: DrPixlPostObjToneMap's m_sclDown[0..5] (name inferred, not the original's)
         unsigned int m_toneMapOfs[6];
-        // 0x1B4: DrPixlPostObjTSSAO::resetColorBuff's targets: [i] m_ssaoBuff[i], [2 + i] m_historyBuff[i],
+        // 0x1BC: DrPixlPostObjTSSAO::resetColorBuff's targets: [i] m_ssaoBuff[i], [2 + i] m_historyBuff[i],
         // [4] m_workBuff, [5] m_blurBuffA, [6] m_blurBuffB, [7] m_outBuff
         unsigned int m_ssaoOfs[8];
-        unsigned char pad_1D4[0x3C];
+        unsigned char pad_1DC[0x54];  // the record is 0x230 bytes (the users' index multiplier)
     };
     unsigned char pad_8[0x8];
     ViewMem m_viewMem[2];  // 0x10
-    unsigned int m_captureOfs;  // 0x430, DrPixlMan::resetColorBuff's capture target (name inferred)
+    unsigned int m_captureOfs;  // 0x470, DrPixlMan::resetColorBuff's capture target (name inferred)
+    // 0x474 (SW2): setupMemBuff sets both words, beforUpdate reads the first (the object is 0x480 bytes: the
+    // deleting destructor's size)
+    unsigned char pad_474[0x8];
 
     // the current view's offset i of a post object's targets (m_viewMem[DrMan::getIns()->m_postParmIdx]). Inline in
     // the original: its callers load the instance, then compute i (unsigned), then call DrMan::getIns(). The names are
