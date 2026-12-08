@@ -44,6 +44,8 @@ public:
         m_name = nullptr;
         GmkPhantomManager::get()->m_phantoms.push_back(*this);
     }
+    // out of line (0x710066B9D0): the Switch 2 gimmicks that embed one construct it with none
+    explicit GmkPhantom(const CreateInfo* info);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~GmkPhantom();  // slot 1
     void create(const CreateInfo& info);

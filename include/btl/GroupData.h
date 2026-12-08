@@ -120,6 +120,9 @@ public:
     // functions. What it does: SetBuddyBladeIndex with the index of the blade whose m_blade is blade, -1 for none.
     void SetIraBuddyBladeIndex(unsigned int blade);
     const GROUP_BLADE_DATA* GetBladeDataConst(int index) const;
+    // Placeholder name (no symbol on either target). A const member: BattleCharacter::AI_BladeChange passes a group.
+    // What it does: gf::DataObjBlade(m_blade of blade `index`)'s getBlade(false, -1).
+    unsigned int fn_71000797F0(int index) const;
     void SetNeedPermit(bool need);  // 1.0.0's and 2.0.0's name
     // 2.0.0's symbols name it. A member as SetIraBuddyBladeIndex. What it does:
     // the valid blade whose m_blade is blade, else blade 0 (AI_IraFormationChange, BladeChangeProc call it).

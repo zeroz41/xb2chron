@@ -22,6 +22,9 @@ public:
     // s_eventBdats entry flags in turn), -1 when the event lies in no table or beyond its share
     static int getEventPlayFlag(unsigned int event);
     static bool isSaveScenarioEvent(unsigned int event);  // one of 213 scenario events
+    // the symbols name it. What it does: the event row's 16-bit "zoneID" (0 for none or no table) and, when set, its
+    // "zoneX"/"zoneY"/"zoneZ" in pos (StateArenaEvent::enter calls it)
+    static unsigned int getEventZone(mm::Vec3& pos, unsigned int event);
     // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A member because its callers are
     // getEventType, getEventAfterScriptStartID and getEventAfterScriptName, in this unit, and it takes their event.
     // What it does: the GfDataBdat table id of the event table whose id range holds the event (it walks GfDataBdat's

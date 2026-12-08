@@ -228,6 +228,11 @@ public:
     bool IsSuspendFightComboTimer() const;
     unsigned int GetGender() const;
     typedef ::btl::ARTS_PALETTE_DATA ARTS_PALETTE_DATA;
+    // Placeholder name (no symbol on either target). A const member: its callers (BattleCharacter::ActionSpAttack,
+    // EffectObject::HitOneShotProc) pass a CharacterParameter, and it calls this object's slot 16. What it does: the
+    // arts data of slot `slot` (flag passed on) of arts palette `palette` (GetArtsPaletteDataConst, GetSlotDataConst,
+    // ARTS_SLOT_DATA::GetArtsData). Out of line on Switch 2 only (Switch 1 inlines it into both callers).
+    void fn_7100058890(ARTS_DATA& data, int slot, bool flag, int palette) const;
     virtual void Reset();  // slot 0
     virtual void Initialize(gf::GF_OBJ_HANDLE*);  // slot 1
     virtual void InitializeArtsPalette(int);  // slot 2

@@ -1138,9 +1138,11 @@ public:
     unsigned short pad_10DC;
     // CheckRandSatisfyEnhanceCondition's buff name: its id in BDAT 0x196 (0 for none) and whether it is a buff
     // (set: GfMenuObjDamageBuff type 0) or a debuff (type 1; the names are not the original's)
-    unsigned short m_enhanceNameId : 8;
-    unsigned short m_enhanceNameBuff : 1;
-    unsigned short pad_10DF_1 : 7;
+    // A byte and a separate one-bit run: CheckRandSatisfyEnhanceCondition loads each with ldrb (SatisfyEnhanceCondition
+    // stores 0x10D8-0x10DF as one 8-byte unit)
+    unsigned char m_enhanceNameId;
+    bool m_enhanceNameBuff : 1;
+    unsigned char pad_10DF_1 : 7;
     // FinalizeArtsEffect acts only while it is set and clears it (meaning unknown)
     bool pad_10E0;
     unsigned char pad_10E1[0x3F];
@@ -1194,6 +1196,11 @@ public:
     unsigned char pad_11B4 : 8;
     unsigned char pad_11B5[0xB];
 };
+
+// Placeholder name (no symbol on either target); a free function: it takes no object (BattleCharacter::AI_Arts calls
+// it). What it does, when the second flag is set: UIManager::NotifyInput(0, value) below 3 or without the first flag;
+// at 7 with the first flag, NotifyInput(9, 0) with the last flag, else BattleGlobal::PlayErrorSE.
+void fn_710007A520(bool, bool, int value, bool);
 }  // namespace btl
 
 #endif

@@ -38,6 +38,7 @@
 #include "classes/btl/TalkManager.h"
 #include "gf/GfObjAcc.h"
 #include "gf/GfDataBlade.h"
+#include "classes/gf/DataObjBlade.h"
 #include "classes/gf/GfComEnvSensor.h"
 #include "classes/gf/GfComPropertyEnemy.h"
 #include "classes/gf/GfComCollider.h"
@@ -225,9 +226,7 @@ bool BattleCharacter::IsInvalidDead(bool flag) const {
 }
 
 void BattleCharacter::GetMoveDataPerSec(mm::Vec3& move) const {
-    move.x = m_moveData.x * 30.0f;
-    move.y = m_moveData.y * 30.0f;
-    move.z = m_moveData.z * 30.0f;
+    move.setMul(m_moveData, 30.0f);
 }
 
 bool BattleCharacter::IsInputButton(gf::pc::InputID id) const {
@@ -538,8 +537,8 @@ bool BattleCharacter::IsScout() const {
 }
 
 void BattleCharacter::ActionCommandBladeArts(const ActionCommand* cmd, ActionCommand::COMMAND_TYPE type) {
-    if ((type == ActionCommand::COMMAND_MOVE_DIR_RATE || type == ActionCommand::COMMAND_MOVE_LOCK) &&
-        m_actionID == ACTION_BLADE_ARTS) {
+    if (m_actionID == ACTION_BLADE_ARTS &&
+        (type == ActionCommand::COMMAND_MOVE_DIR_RATE || type == ActionCommand::COMMAND_MOVE_LOCK)) {
         ActionCommandRun(cmd, type);
     }
 }
@@ -1516,7 +1515,8 @@ bool BattleCharacter::CheckPermitArts(unsigned int id) {
     if (param == nullptr) {
         return false;
     }
-    const GROUP_DATA& group = *(mm::mtl::PtrSingleton<DataManager>::sys()->m_groups + param->m_groupIndex);
+    int groupIndex = param->m_groupIndex;
+    const GROUP_DATA& group = mm::mtl::PtrSingleton<DataManager>::sys()->m_groups[groupIndex];
     if (!group.m_needPermit) {
         return false;
     }
@@ -3596,6 +3596,46 @@ void BattleCharacter::DispEnhanceNameDirect(int id, bool buff) const {
     param.m_nameId = id;
     param.m_pos = pos;
     gf::GfMenuObjDamageBuff::open(param);
+}
+
+bool BattleCharacter::CheckRandSatisfyEnhanceCondition(int type, int value, float rate, void* data) {
+    float chance = SatisfyEnhanceCondition(type, value, rate, data, false);
+    if (chance <= 0.0f) {
+        return false;
+    }
+    // the roll held in a local (as the original's -g build keeps it), not tested in the condition
+    float roll = ml::mtRandf1();
+    if (roll > chance) {
+        return false;
+    }
+    if (m_enhanceNameId != 0) {
+        DispEnhanceNameDirect(m_enhanceNameId, m_enhanceNameBuff);
+    }
+    return true;
+}
+
+void CharacterParameter::fn_7100058890(ARTS_DATA& data, int slot, bool flag, int palette) const {
+    GetArtsPaletteDataConst(palette)->GetSlotDataConst(slot, flag)->GetArtsData(data);
+}
+
+unsigned int GROUP_DATA::fn_71000797F0(int index) const {
+    gf::DataObjBlade blade(GetBladeDataConst(index)->m_blade);
+    return blade.getBlade(false, -1);
+}
+
+void fn_710007A520(bool flag, bool input, int value, bool enable) {
+    if (!input) {
+        return;
+    }
+    if (value < 3 || !flag) {
+        UIManager::sys()->NotifyInput(static_cast<UIManager::INPUT_TYPE>(0), value);
+    } else if (value == 7) {
+        if (enable) {
+            UIManager::sys()->NotifyInput(static_cast<UIManager::INPUT_TYPE>(9), 0);
+        } else {
+            BattleGlobal::sys()->PlayErrorSE();
+        }
+    }
 }
 
 }  // namespace btl

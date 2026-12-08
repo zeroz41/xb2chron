@@ -978,6 +978,18 @@ unsigned int GfDataEnBook::getEnBoolId(unsigned int arrange) {
     return GfBdatChrEnArrange::get()->getChrEnArrangeBookID(arrange);
 }
 
+void GfDataUtil::refreshBdatParam() {
+    for (unsigned int i = 0; i < 422; i++) {
+        unsigned int blade = GfDataBlade::getBladeID(i);
+        if (blade != 0) {
+            GfDataBlade::setupSDataBlade(*GfDataBlade::getSDataBlade(blade), blade, true);
+        }
+    }
+    for (unsigned int driver = 1; driver <= 25; driver++) {
+        GfDataDriver::calcDriverBaseParamByLevel(GfDataDriver::getSDataDriver(driver));
+    }
+}
+
 void GfDataUtil::setScenarioFlag(unsigned short flag) {
     GfGameFlag::setLocal(16, 1, flag);
 }
@@ -4286,6 +4298,28 @@ void GfDataBlade::setUnselect(unsigned int blade, bool unselect) {
     GfEvent::callBladeUnselect(blade, unselect);
 }
 
+bool GfDataDriver::setEquipBlade(unsigned int driver, bool engage, int slot) {
+    if (slot < 0) {
+        return false;
+    }
+    // the original calls getDataGame here and drops the result
+    SDataGame* game = GfDataManager::getDataGame();
+    SDataDriver& data = getSDataDriver(driver);
+    if (!engage) {
+        if (data.m_bladeSet == slot) {
+            data.m_bladeSet = -1;
+        }
+        return true;
+    }
+    SDataBlade* blade = GfDataBlade::getSDataBlade(data.m_blades[slot]);
+    if (blade->m_setDriver != data.m_id) {
+        data.m_blades[slot] = 0;
+        return false;
+    }
+    data.m_bladeSet = slot;
+    return true;
+}
+
 SDataDriver& GfDataDriver::getSDataDriver(unsigned int driver) {
     if (driver - 0x11 < 9) {
         return GfDataManager::getDataGameIra()->m_drivers[driver - 0x11].m_driver;
@@ -4698,6 +4732,19 @@ void GfDataDriver::setEnableExtendEquipAcce(unsigned int driver, bool flag) {
 
 bool GfDataDriver::isEnableExtendEquipAcce(unsigned int driver) {
     return getSDataDriver(getSDataDriver(driver).m_id).m_equipAcceEx >> 31;
+}
+
+// inline: the Switch 2 build carries it in getEquipWpnType(types, driver) only and emits no copy of its own
+inline void GfDataDriver::getEquipWpnType(mm::mtl::FixedVector<unsigned int, 50>& types, const SDataDriver& data) {
+    types.clear();
+    for (unsigned int type = 1; type < 50; type++) {
+        const SDataDriver& driver = getSDataDriver(data.m_id);
+        GfBdatChrDr* chrDr = GfBdatChrDr::get();
+        if (chrDr->getChrDrStart() <= driver.m_id && type < 38 &&
+            chrDr->getChrDrWpnType(driver.m_id, type - 1) - 1 < 4) {
+            types.push_back(type);
+        }
+    }
 }
 
 void GfDataDriver::getEquipWpnType(mm::mtl::FixedVector<unsigned int, 50>& types, unsigned int driver) {
@@ -7501,6 +7548,25 @@ unsigned int GfDataEvent::getBladeIdByEnentId(unsigned int event) {
         }
     }
     return 0;
+}
+
+unsigned int GfDataEvent::getEventZone(mm::Vec3& pos, unsigned int event) {
+    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    if (fp == nullptr) {
+        return 0;
+    }
+    unsigned short zone = Bdat::getValCheckU16(fp, "zoneID", event);
+    if (zone == 0) {
+        return 0;
+    }
+    Bdat::uVal x, y, z;
+    x.uint = Bdat::getValCheck(fp, "zoneX", event, 8);
+    y.uint = Bdat::getValCheck(fp, "zoneY", event, 8);
+    z.uint = Bdat::getValCheck(fp, "zoneZ", event, 8);
+    pos.x = x.real;
+    pos.y = y.real;
+    pos.z = z.real;
+    return zone;
 }
 
 bool GfDataEvent::getMapJumpPosition(mm::Vec3& pos, float& angle, unsigned int event) {

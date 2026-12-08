@@ -10,7 +10,8 @@ namespace gmk {
 // table 0x7100B6BE80
 class GmkGobEventListener : public ::gf::IGfObjListener {
 public:
-    GmkGobEventListener() : m_refCount(0) {}
+    // out of line on Switch 2 (0x71006689B0): registers itself with the object manager
+    GmkGobEventListener();
     // one more gimmick list shares the listener: the first one creates and registers it (every TGmkList
     // constructor inlines it; the name is not the original's)
     static void addRef();
@@ -28,10 +29,7 @@ public:
 static GmkGobEventListener* s_gobEventListener;
 inline void GmkGobEventListener::addRef() {
     if (s_gobEventListener == nullptr) {
-#line 51 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_gob_event_listener_impl.h"
-        GmkGobEventListener* listener = new (gf::getAllocator(gf::ALLOCATOR(0)), __FILE__, __LINE__, 8) GmkGobEventListener();
-        gf::GfObjManager::addListener(listener, gf::IGfObjListener::OBJEVT(0));
-        s_gobEventListener = listener;
+        s_gobEventListener = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkGobEventListener();
     }
     s_gobEventListener->m_refCount++;
 }

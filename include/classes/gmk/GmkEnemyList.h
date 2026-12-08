@@ -7,6 +7,7 @@
 #include "classes/gmk/GmkTrigger.h"
 #include "classes/gmk/GmkEnemyWaveList.h"
 #include "classes/gmk/GmkEnemyListWaveExtension.h"
+#include "classes/gmk/GmkMplusEnemyWaveList.h"
 
 namespace gmk { class GmkEnemy; }
 namespace gmk { class GmkEnemyGob; }
@@ -49,9 +50,9 @@ public:
     TGmkList<GmkTrigger, GmkTrigger::BdatInfo, 1380405844u, 2u, GmkTriggerGob> m_triggerList;
     // 0x470: its wave list and pop effect (sizeof 0x8e0: GmkSet::createGmkLists's new; the name is not the original's)
     GmkEnemyListWaveExtension m_waveExt;
-    // Switch 2 has more after it: dispose (0x7100677A90) disposes lists at 0x8a0 and 0xac0 when fn_7100305E50
-    // holds, setUpdateGmkNumPerFrame (0x71006778B0) stores at 0xab0, and D0 (0x71006B0F40) frees 0xce0 bytes
-    unsigned char pad_8a0[0x440];
+    // 0x8a0: the mplus enemy wave list (Switch 2 only; dispose, setUpdateGmkNumPerFrame and createGmk run it when
+    // fn_7100305E50 holds; the name is not the original's)
+    GmkEnemyListMplusExtension m_mplusExt;
 };
 }  // namespace gmk
 

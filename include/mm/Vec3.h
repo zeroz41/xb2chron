@@ -79,6 +79,9 @@ public:
         return vget_lane_f32(vadd_f32(vget_low_f32(m), vget_high_f32(m)), 0);
     }
     float lengthXZ() const { return ::sqrtf(lengthSqXZ()); }
+    // this = v * s on all four lanes (ldr q, fmul v.4s, str q into the result: btl::BattleCharacter::
+    // GetMoveDataPerSec); the name is not the original's
+    void setMul(const Vec3& v, float s) { *reinterpret_cast<float32x4_t*>(this) = vmulq_n_f32(v.vec(), s); }
     // all four lanes times s (fmul v.4s by element, str q: btl::Misc::Normalize)
     Vec3& operator*=(float s) {
         *reinterpret_cast<float32x4_t*>(this) = vmulq_n_f32(vec(), s);

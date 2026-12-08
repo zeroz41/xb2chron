@@ -11,7 +11,9 @@ namespace gmk {
 // (TGmkList<GmkEnemyWave>::create on this) and keeps an effect at 0x460.
 class GmkEnemyListWaveExtension {
 public:
-    GmkEnemyListWaveExtension() : m_waveList(-1), m_popEffect(nullptr) {}
+    // out of line on Switch 2 (GmkEnemyList's constructor and destructor call them)
+    GmkEnemyListWaveExtension();
+    ~GmkEnemyListWaveExtension();
     // in the battle arena or on Ira: creates the wave list from the gimmick set row's "enemyWave_bdat" table and,
     // on Ira, finds the pop effect "ma40a_01_130_dlc" in the field's effect pack
     void create(IGmkList::CreateInfo& info);

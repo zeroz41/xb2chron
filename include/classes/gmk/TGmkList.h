@@ -70,7 +70,8 @@ public:
     explicit TGmkList(unsigned int updateGmkNumPerFrame)
         : m_resource(nullptr), m_assetData(nullptr), m_xformSection(nullptr), m_xforms(nullptr), m_infoSection(nullptr), m_infos(nullptr),
           m_gmkSection(nullptr), m_gmkData(nullptr), m_strings(nullptr), m_bdatFp(nullptr),
-          m_seq(nullptr), m_updateGmkNumPerFrame(updateGmkNumPerFrame), m_updateGmkIndex(0) {
+          m_bdatInfos(fw::FrameworkMemory::getAllocator(5)), m_gmks(fw::FrameworkMemory::getAllocator(5)), m_seq(nullptr),
+          m_updateGmkNumPerFrame(updateGmkNumPerFrame), m_updateGmkIndex(0) {
         GmkGobEventListener::addRef();
     }
     virtual ~TGmkList();  // slot 0

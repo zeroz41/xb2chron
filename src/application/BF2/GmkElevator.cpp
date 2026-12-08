@@ -479,6 +479,10 @@ void GmkEnemyListWaveExtension::createPopEffect(const mm::Vec3& pos) const {
     mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(handle, &param);
 }
 
+GmkEnemyListWaveExtension::GmkEnemyListWaveExtension() : m_waveList(-1), m_popEffect(nullptr) {}
+
+GmkEnemyListWaveExtension::~GmkEnemyListWaveExtension() {}
+
 // ---- GmkEnemyWaveList (GmkEnemyList's list at 0x470; placeholder slot symbols: see its header)
 GmkEnemyWaveList::~GmkEnemyWaveList() { dispose(); }
 
@@ -533,6 +537,54 @@ template void mm::mtl::Vector<std::pair<gf::GF_OBJ_HANDLE*, gmk::GmkRouteNavi> >
 namespace gmk {
 
 void GmkEnemyWaveList::debugDraw() const {
+    TGmkList::debugDraw();
+    m_subList.debugDraw();
+}
+
+// ---- GmkEnemyListMplusExtension, GmkMplusEnemyWaveList (Switch 2 only; GmkEnemyList's member at 0x8a0)
+GmkEnemyListMplusExtension::GmkEnemyListMplusExtension() : m_list(-1) {}
+
+GmkEnemyListMplusExtension::~GmkEnemyListMplusExtension() {}
+
+GmkMplusEnemyWaveList::~GmkMplusEnemyWaveList() { dispose(); }
+
+void GmkEnemyListMplusExtension::create(IGmkList::CreateInfo& info) {
+    if (!gf::GfGameManager::fn_7100305E50()) {
+        return;
+    }
+    IGmkList::CreateInfo listInfo = info;
+    const char* name = getSheetnameByKindName(GmkManager::sys(), static_cast<const GmkSet*>(info.m_param)->m_createInfo.m_bdatId,
+                                              "mplusEnemyWave");
+    if (name != nullptr) {
+        listInfo.m_bdatName = name;
+        m_list.create(listInfo);
+    }
+}
+
+void GmkMplusEnemyWaveList::create(const IGmkList::CreateInfo& info) { TGmkList::create(info); }
+
+void GmkMplusEnemyWaveList::dispose() {
+    m_subList.dispose();
+    const GmkSet* set = static_cast<const GmkSet*>(getCreateInfo().m_param);
+    if (set != nullptr && !set->m_createInfo.m_flag) {
+        gf::GfGameManager::setStopMainMenuOpenForGimmick(false);
+    }
+    TGmkList::dispose();
+}
+
+void GmkMplusEnemyWaveList::update(float dt) {
+    TGmkList::update(dt);
+    m_subList.update(dt);
+}
+
+bool GmkMplusEnemyWaveList::updateImmediate() { return TGmkList::updateImmediate() && m_subList.updateImmediate(); }
+
+void GmkMplusEnemyWaveList::debugUpdateMmf() {
+    TGmkList::debugUpdateMmf();
+    m_subList.debugUpdateMmf();
+}
+
+void GmkMplusEnemyWaveList::debugDraw() const {
     TGmkList::debugDraw();
     m_subList.debugDraw();
 }
@@ -1023,13 +1075,15 @@ void GmkRoutedEnemyList::debugDraw() const {
 GmkEnemyList::GmkEnemyList(unsigned int updateGmkNumPerFrame)
     : TGmkList(updateGmkNumPerFrame), m_triggerList(-1) {}
 
-// the wave list is set through an IGmkList pointer to it (the original calls its slot)
 void GmkEnemyList::setUpdateGmkNumPerFrame(unsigned int num) {
     TGmkList::setUpdateGmkNumPerFrame(num);
     m_triggerList.setUpdateGmkNumPerFrame(num);
-    IGmkList* waveList = &m_waveExt.m_waveList;
-    if (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) {
-        waveList->setUpdateGmkNumPerFrame(num);
+    if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+        !gf::GfGameManager::fn_7100305E50()) {
+        m_waveExt.m_waveList.setUpdateGmkNumPerFrame(num);
+    }
+    if (gf::GfGameManager::fn_7100305E50()) {
+        m_mplusExt.m_list.setUpdateGmkNumPerFrame(num);
     }
 }
 
@@ -1043,9 +1097,13 @@ void GmkEnemyList::create(const IGmkList::CreateInfo& info) {
 
 void GmkEnemyList::dispose() {
     m_triggerList.dispose();
-    if (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) {
+    if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+        !gf::GfGameManager::fn_7100305E50()) {
         m_waveExt.m_waveList.dispose();
         m_waveExt.m_popEffect = nullptr;
+    }
+    if (gf::GfGameManager::fn_7100305E50()) {
+        m_mplusExt.m_list.dispose();
     }
     TGmkList::dispose();
 }
@@ -1057,28 +1115,43 @@ void GmkEnemyList::createGmk(void* data) {
         info.m_bdatName.clear();
         m_triggerList.create(info);
         m_waveExt.create(info);
+        m_mplusExt.create(info);
     }
 }
 
 bool GmkEnemyList::updateImmediate() {
-    return TGmkList::updateImmediate() && m_triggerList.updateImmediate() &&
+    if (!TGmkList::updateImmediate()) {
+        return false;
+    }
+    if (gf::GfGameManager::fn_7100305E50()) {
+        return m_triggerList.updateImmediate() && gf::GfGameManager::fn_7100305E50() && m_mplusExt.m_list.updateImmediate();
+    }
+    return m_triggerList.updateImmediate() &&
            (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
-           m_waveExt.m_waveList.updateImmediate();
+           !gf::GfGameManager::fn_7100305E50() && m_waveExt.m_waveList.updateImmediate();
 }
 
 void GmkEnemyList::debugUpdateMmf() {
     TGmkList::debugUpdateMmf();
     m_triggerList.debugUpdateMmf();
-    if (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) {
+    if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+        !gf::GfGameManager::fn_7100305E50()) {
         m_waveExt.m_waveList.debugUpdateMmf();
+    }
+    if (gf::GfGameManager::fn_7100305E50()) {
+        m_mplusExt.m_list.debugUpdateMmf();
     }
 }
 
 void GmkEnemyList::debugDraw() const {
     TGmkList::debugDraw();
     m_triggerList.debugDraw();
-    if (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) {
+    if ((gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+        !gf::GfGameManager::fn_7100305E50()) {
         m_waveExt.m_waveList.debugDraw();
+    }
+    if (gf::GfGameManager::fn_7100305E50()) {
+        m_mplusExt.m_list.debugDraw();
     }
 }
 
@@ -1776,6 +1849,8 @@ void setDispByGmkTypeAndGmkIdx(int gmkSetId, GmkType type, unsigned int idx, boo
 }
 
 unsigned char* AGmkBase::getBindedBdatFp() const { return m_list->getBindedBdatFp(); }
+
+GmkGobEventListener::GmkGobEventListener() : m_refCount(0) { gf::GfObjManager::addListener(this, gf::IGfObjListener::OBJEVT(0)); }
 
 GmkGobEventListener::~GmkGobEventListener() { gf::GfObjManager::removeListener(this); }
 void GmkGobEventListener::listenerGfObj(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle, unsigned int) {
@@ -6077,6 +6152,42 @@ void GmkSealedStoneList::update(float dt) {
 }
 
 GmkSealedStoneList::~GmkSealedStoneList() { dispose(); }
+
+// ---- GmkMplus, GmkMplusEnemyWave (Switch 2 only; GmkMplusEnemyWaveList's elements)
+GmkMplus::GmkMplus() : m_phantom(nullptr), m_seq(nullptr), m_timer(0.0f), m_isAccCounted(false), m_isPaused(false), m_reserved_fa(), m_result(0) {}
+
+void GmkMplusEnemyWave::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
+    m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
+    m_questFlag = QuestFlagCond(bdat, row, gmk);
+    m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
+    m_popTime.m_time = (unsigned int)Bdat::getValCheck(bdat.m_fp, "POP_TIME", row, 3);
+    m_popWeather.m_weather = (unsigned char)Bdat::getValCheck(bdat.m_fp, "popWeather", row, 1);
+    m_instanceMax = (unsigned char)Bdat::getValCheck(bdat.m_fp, "instanceMax", row, 1);
+    m_mapGimmickId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "gimmick", row, 2);
+    m_onlyOnce = (unsigned char)Bdat::getValCheck(bdat.m_fp, "onlyOnce", row, 1);
+    m_nameRadius = (unsigned short)Bdat::getValCheck(bdat.m_fp, "nameRadius", row, 2);
+    m_waitTime = (unsigned short)Bdat::getValCheck(bdat.m_fp, "waitTime", row, 2);
+    m_bgmCondId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "bgmCndID", row, 2);
+}
+
+GmkMplusEnemyWave::GmkMplusEnemyWave()
+    : m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_accessDistSq(0.0f), m_phantom(nullptr), m_seq(nullptr), m_isAccCounted(false),
+      m_isCleared(false), m_isChallenge(false), m_isStarted(false), m_isInvincibleMarked(false), m_entries(), m_isEnabled(true) {}
+
+GmkMplusEnemyWaveList::GmkMplusEnemyWaveList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame), m_subList(-1) {}
+
+// the second list's BDAT table is the gimmick set's "mplus_bdat" column
+void GmkMplusEnemyWaveList::createGmk(void* data) {
+    TGmkList::createGmk(data);
+    IGmkList::CreateInfo info = getCreateInfo();
+    if (info.m_allocHandle.m_handle != 0 && info.m_path.length() != 0) {
+        info.m_bdatName.clear();
+        IGmkList::CreateInfo subInfo = info;
+        subInfo.m_bdatName = getSheetnameByKindName(GmkManager::sys(), static_cast<const GmkSet*>(info.m_param)->m_createInfo.m_bdatId,
+                                                    "mplus");
+        m_subList.create(subInfo);
+    }
+}
 
 // ---- kinds holding one game object
 
