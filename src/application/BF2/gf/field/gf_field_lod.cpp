@@ -130,31 +130,43 @@ void GfFieldLodColiAnim::PosInfo::updateAnim(ml::ScnObjAccPartsPos& pos, float f
     bool loop = pos.isLoop();
     float posFrame = pos.getPosFrame();
     float nodeFrame = pos.getNodeFrame();
+    // SW2: the frames tell the part whether they continue (false after a wrap or a clamp)
+    bool posCont = true;
+    bool nodeCont = true;
     if (m_reverse) {
         posFrame -= frame;
         nodeFrame -= frame;
         if (posFrame < 0.0f) {
             posFrame = loop ? pos.getPosMaxFrame() : 0.0f;
+            posCont = false;
         }
         if (nodeFrame < 0.0f) {
             nodeFrame = loop ? pos.getNodeMaxFrame() : 0.0f;
+            nodeCont = false;
         }
     } else {
         posFrame += frame;
         nodeFrame += frame;
         if (pos.getPosMaxFrame() < posFrame) {
             posFrame = loop ? 0.0f : pos.getPosMaxFrame();
+            posCont = false;
         }
         if (pos.getNodeMaxFrame() < nodeFrame) {
             nodeFrame = loop ? 0.0f : pos.getNodeMaxFrame();
+            nodeCont = false;
         }
+    }
+    // SW2: two parts never continue their node frame
+    const char* name = pos.getName();
+    if (name != nullptr && (strcmp(name, "OB0626_po18") == 0 || strcmp(name, "OB0626_po27") == 0)) {
+        nodeCont = false;
     }
     mm::Mat44 mat;
     if (pos.isPosAnm()) {
         pos.getAnmMatrix(&mat);
     }
-    pos.setPosFrame(posFrame);
-    pos.setNodeFrame(nodeFrame);
+    pos.setPosFrame(posFrame, posCont);
+    pos.setNodeFrame(nodeFrame, nodeCont);
     if (pos.isPosAnm()) {
         pos.setMatrix(mat);
         syncGfTransform(mat);
@@ -243,8 +255,9 @@ bool GfFieldLodColiAnim::play(unsigned short lodId, bool reverse, bool immediate
         posInfo.m_playing = true;
         posInfo.m_reverse = reverse;
         if (immediate) {
-            pos.setPosFrame(reverse ? 0.0f : pos.getPosMaxFrame());
-            pos.setNodeFrame(reverse ? 0.0f : pos.getNodeMaxFrame());
+            pos.setPosFrame(reverse ? 0.0f : pos.getPosMaxFrame(), false);
+            pos.fn_71007AFF50(true);
+            pos.setNodeFrame(reverse ? 0.0f : pos.getNodeMaxFrame(), false);
         }
         if (posInfo.m_effect.m_hasAsset) {
             GfFieldLodState state = reverse ? LOD_STATE_ANIM_REVERSE : LOD_STATE_ANIM;

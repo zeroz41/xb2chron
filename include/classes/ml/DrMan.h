@@ -112,8 +112,10 @@ public:
     const mm::Vec3& getGlobalWind() const;
     bool isIBLHalfRes() const;
     void setSeamMapStmOk(bool ok);
-    void setGblIdx(int index);
-    void offGblIdx(int index);
+    // SW2 takes a flag: set, the shadow cache variance is requested for the next frame (m_shadowCacheReq) instead
+    // of at once (ScnRenderDrSysParmAcc::setSelectIdDisp and DrResMdoInstPartsObj's constructor pass true)
+    void setGblIdx(int index, bool defer);
+    void offGblIdx(int index, bool defer);
     bool isAllMiddelTexStmChk() const;
     bool isSeamMapStmOk() const;
     bool isIBLSkip() const;
@@ -274,9 +276,11 @@ public:
     // [s_nDblIdx] (the name is not the original's)
     // a byte, not a bool: isWeatherFrmEnd compares it with 0
     unsigned char m_weatherFrameReq[2];
-    // SW2 (0x1D76..0x1D78): 3 more bytes before m_homeMenu; fn_71007D26B0 (called by fn_71008442E0) stores its bool
-    // argument at 0x1D78
-    unsigned char pad_1D76[0x3];
+    // 0x1D76 (SW2): setGblIdx/offGblIdx with their flag set [s_nDblStockIdx] in place of calling
+    // DrPixlMan::callShadowCacheVariance (the name is not the original's)
+    unsigned char m_shadowCacheReq[2];
+    // 0x1D78 (SW2): fn_71007D26B0 (called by fn_71008442E0) stores its bool argument here
+    unsigned char pad_1D78;
     bool m_homeMenu;                    // 0x1D79 (SW2; SW1 0x1CC2), bkgHomeMenu(true) sets it
     bool m_autoResetScene;              // 0x1D7A (SW2): setAutoResetScene stores it, getSSRWithTrans reads it
     unsigned char pad_1D7B[0x45];  // SW2: m_seamReadErrMode is at 0x1DC0 (the constructor's 5)

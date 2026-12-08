@@ -124,7 +124,47 @@
 
 namespace ml {
 
+DrResMdoInstPartsObj::DrResMdoInstPartsObj(const char* names, const Info* info) {
+    m_names = names;
+    m_info = info;
+    m_matrix = nullptr;
+    m_alpha.m_cpu->m_alpha = 1.0f;
+    m_alpha.setCopy();
+    m_flags = 0;
+    m_flags = (m_info->flags & 1) << FLAG_LOOP;
+    if ((m_info->flags & 0x200) && m_info->id != 0) {
+        DrMan::getIns()->setGblIdx(m_info->id, true);
+    }
+}
+
+DrResMdoInstPartsAnm::DrResMdoInstPartsAnm(const char* names, const Info* info)
+    : DrResMdoInstPartsObj(names, info), m_nodeFrameStock(8) {
+    m_posAnm = nullptr;
+    m_posFrame = 0.0f;
+    m_applyPosFrame = false;
+    m_nodeFrame = 0.0f;
+    m_oldNodeFrame = 0.0f;
+    m_nodeFrameStock.m_cpu->m_frame = 0.0f;
+    m_nodeFrameStock.m_cpu->m_flag = false;
+    m_nodeFrameStock.copyCpu();
+    m_frameScale = 1.0f;
+    m_nodeFrameRate = 1.0f;
+    m_nodeFrameBase = 0;
+    m_nodeFrameMax = 0;
+    m_visAnm = nullptr;
+    m_switches = nullptr;
+    m_switchID = 1;
+    m_switchMax = 0;
+    if (info->frameScale != 0) {
+        float scale = info->frameScale * (1.0f / 255.0f);
+        m_frameScale = scale + scale;
+        m_nodeFrameRate = 1.0f / m_frameScale;
+    }
+}
+
 DrResMdoInstPartsAnm::~DrResMdoInstPartsAnm() {}
+
+DrResMdoInstPartsGlbID::DrResMdoInstPartsGlbID(const char* names, const Info* info) : DrResMdoInstPartsObj(names, info) {}
 
 DrResMdoInstPartsGlbID::~DrResMdoInstPartsGlbID() {}
 
@@ -1585,17 +1625,21 @@ void DrResMdoPntAlphaMan::setAlphaReset(const void* obj, bool fadeIn) {
     }
 }
 
-void DrResMdoInstPartsAnm::setNodeFrame(float frame) {
-    m_nodeFrameStock[DrMan::s_nDblStockIdx] = frame;
-    m_stockFlags |= 1 << DrMan::s_nDblStockIdx;
+// SW2 (0x710087BB30) also writes all three calculation copies and sets bits 0-2 below 60 fps unless the flag is
+// set (the frame rate getter 0x7100B871A0 is not declared yet): not identical
+void DrResMdoInstPartsAnm::setNodeFrame(float frame, bool flag) {
+    m_nodeFrameStock.m_cpu->m_frame = frame;
+    m_nodeFrameStock.m_cpu->m_flag = flag;
+    m_flags |= 1 << DrMan::s_nTriStockIdx;
 }
 
+// SW2 (0x710087BBD0) picks the copy by the frame rate and the three-slot index: not identical
 float DrResMdoInstPartsAnm::getNodeFrame() const {
-    if (m_stockFlags & (1 << DrMan::s_nDblStockIdx)) {
-        return m_nodeFrameStock[DrMan::s_nDblStockIdx];
+    if (m_flags & (1 << DrMan::s_nTriStockIdx)) {
+        return m_nodeFrameStock.m_cpu->m_frame;
     }
-    if (m_stockFlags & (1 << DrMan::s_nDblMemIdx)) {
-        return m_nodeFrameStock[DrMan::s_nDblMemIdx];
+    if (m_flags & (1 << DrMan::s_nTriIdx)) {
+        return m_nodeFrameStock.m_render->m_frame;
     }
     return m_nodeFrame;
 }
@@ -1618,9 +1662,9 @@ void DrResMdoInstPartsAnm::updateSwitch() {
     }
     const Switch& sw = m_switches[no == -1 ? 0 : no];
     if (sw.flags & 0x2) {
-        m_stockFlags |= 0x4;
+        m_flags |= 0x8;
     } else {
-        m_stockFlags &= ~0x4;
+        m_flags &= ~0x8;
     }
     if (!(sw.flags & 0x1)) {
         return;
@@ -1630,16 +1674,16 @@ void DrResMdoInstPartsAnm::updateSwitch() {
     if (m_info->flags & 0x8) {
         m_nodeFrameBase = start;
         m_nodeFrameMax = num;
-        bool stocked = m_stockFlags & (1 << DrMan::s_nDblStockIdx);
+        bool stocked = m_flags & (1 << DrMan::s_nTriStockIdx);
         float maxFrame = getNodeMaxFrame();
         if (stocked) {
-            if (maxFrame < m_nodeFrameStock[DrMan::s_nDblStockIdx]) {
-                m_nodeFrameStock[DrMan::s_nDblStockIdx] = getNodeMaxFrame();
+            if (maxFrame < m_nodeFrameStock.m_cpu->m_frame) {
+                m_nodeFrameStock.m_cpu->m_frame = getNodeMaxFrame();
             }
-            if (m_nodeFrameStock[DrMan::s_nDblStockIdx] < 0.0f) {
-                m_nodeFrameStock[DrMan::s_nDblStockIdx] = 0.0f;
+            if (m_nodeFrameStock.m_cpu->m_frame < 0.0f) {
+                m_nodeFrameStock.m_cpu->m_frame = 0.0f;
             }
-            m_oldNodeFrame = m_nodeFrameStock[DrMan::s_nDblStockIdx];
+            m_oldNodeFrame = m_nodeFrameStock.m_cpu->m_frame;
         } else {
             if (maxFrame < m_nodeFrame) {
                 m_nodeFrame = getNodeMaxFrame();
@@ -1664,19 +1708,20 @@ unsigned char DrResMdoInstPartsAnm::getSwitchIndex(unsigned int idx) const {
     return 0;
 }
 
+// SW2 (0x710087BF40) first applies m_posFrame to the position animation when m_applyPosFrame is set and clears
+// the bit through a frame-rate check (0x7100B86C10): not identical
 void DrResMdoInstPartsAnm::update() {
     if (m_info->flags & 0x10) {
         m_posAnm->update();
     }
     if (m_info->flags & 0x8) {
         m_oldNodeFrame = m_nodeFrame;
-        if (m_stockFlags & (1 << DrMan::s_nDblMemIdx)) {
-            m_nodeFrame = m_nodeFrameStock[DrMan::s_nDblMemIdx];
-            m_stockFlags &= ~(1 << DrMan::s_nDblMemIdx);
+        if (m_flags & (1 << DrMan::s_nTriIdx)) {
+            m_nodeFrame = m_nodeFrameStock.m_render->m_frame;
             const VisAnm* anm = m_visAnm;
             if (anm != nullptr) {
                 float frame = getCalcNodeFrame();
-                const VisKey* keys = reinterpret_cast<const VisKey*>(m_data + anm->keyOffset);
+                const VisKey* keys = reinterpret_cast<const VisKey*>(m_names + anm->keyOffset);
                 const VisKey* key;
                 bool found = true;
                 if (anm->getStartFrame() >= frame) {
@@ -1695,12 +1740,12 @@ void DrResMdoInstPartsAnm::update() {
                 }
                 if (found) {
                     if (key->value <= 0.001f) {
-                        m_stockFlags &= ~8;
+                        m_flags &= ~0x10;
                     } else {
-                        m_stockFlags |= 8;
+                        m_flags |= 0x10;
                     }
                 } else {
-                    m_stockFlags &= ~8;
+                    m_flags &= ~0x10;
                 }
             }
         }

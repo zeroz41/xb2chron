@@ -24,11 +24,13 @@ public:
     bool isColiSkipData() const;
     void setAlpha(float alpha);
     bool isLoop() const;
-    void setPosFrame(float frame);
+    void setPosFrame(float frame, bool apply);  // SW2: the flag goes to the object's setPosFrame
     float getPosFrame() const;
     float getPosMaxFrame() const;
     float getPosStartFrame() const;
-    void setNodeFrame(float frame);
+    // placeholder (0x71007AFF50): calls the object's slot 6 bool setter (GfFieldLodColiAnim::play passes true)
+    void fn_71007AFF50(bool apply);
+    void setNodeFrame(float frame, bool flag);  // SW2: the flag goes to the object's setNodeFrame
     float getNodeFrame() const;
     float getNodeMaxFrame() const;
     float getNodeStartFrame() const;

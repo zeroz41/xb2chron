@@ -50,13 +50,8 @@ public:
         m_cpuBank = 0;
         // the copies the banks of the work's singleton pick (the first of each side without one)
         WorkCpu* cpu = WorkCpu::sys();
-        if (cpu != nullptr) {
-            m_render = &m_buf[1][cpu->pad_1aa];
-            m_cpu = &m_buf[0][cpu->pad_1a9];
-        } else {
-            m_render = &m_buf[1][0];
-            m_cpu = &m_buf[0][0];
-        }
+        m_render = &m_buf[1][cpu != nullptr ? cpu->pad_1aa : 0];
+        m_cpu = &m_buf[0][cpu != nullptr ? cpu->pad_1a9 : 0];
         pad_804 = 0.0f;
         pad_808 = 1;
         m_mask = mask;
@@ -74,12 +69,24 @@ public:
     // constructors end with it; the name is not the original's)
     void setCopy() {
         for (int i = 0; i < 3; i++) {
-            m_cpu->fn_7100BBFCE0(&m_buf[1][i]);
+            VALUE* cpu = m_cpu;
+            cpu->fn_7100BBFCE0(&m_buf[1][i]);
             if (&m_buf[0][i] != m_cpu) {
-                m_cpu->fn_7100BBFCE0(&m_buf[0][i]);
+                cpu->fn_7100BBFCE0(&m_buf[0][i]);
             }
         }
         m_state.m_flags |= 1;
+    }
+    // setCopy's copies without marking (DrResMdoInstPartsAnm's constructor, 0x710087B830; the name is not the
+    // original's)
+    void copyCpu() {
+        for (int i = 0; i < 3; i++) {
+            VALUE* cpu = m_cpu;
+            cpu->fn_7100BBFCE0(&m_buf[1][i]);
+            if (&m_buf[0][i] != m_cpu) {
+                cpu->fn_7100BBFCE0(&m_buf[0][i]);
+            }
+        }
     }
 
     VALUE* m_render;  // 0x8 one of m_buf[1] (the name is not the original's)

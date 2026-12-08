@@ -5,11 +5,16 @@
 #include "ml/DrResMdoPosInstAnm.h"
 
 namespace ml {
-// table 0x7100B7D8A8
-class DrResMdoInstPartsAnm {
+// table 0x7100B7D8A8. SW2's destructor (0x710087BA40) ends with DrResMdoInstPartsObj's (its table and threadval):
+// derived from it
+class DrResMdoInstPartsAnm : public DrResMdoInstPartsObj {
 public:
+    // SW2 has it out of line (0x710087B830; it calls DrResMdoInstPartsObj's 0x710087B530 first)
+    DrResMdoInstPartsAnm(const char* names, const Info* info);
     virtual ~DrResMdoInstPartsAnm();  // slot 0
-    virtual void setPosFrame(float frame) { m_posFrame = frame; }  // slot 2
+    // SW2 (0x7100897330) also stores the flag in the position animation's calculation copy (+0xA0 -> +0x200) when
+    // the part has one: DrResMdoPosInstAnm's SW2 layout is not modelled yet (not identical)
+    virtual void setPosFrame(float frame, bool) { m_posFrame = frame; }  // slot 2
     virtual float getPosFrame() const { return m_posFrame; }  // slot 3
     virtual float getPosMaxFrame() const {
         if (m_posAnm) {
@@ -23,7 +28,8 @@ public:
         }
         return 0.0f;
     }  // slot 5
-    virtual void setNodeFrame(float);  // slot 6
+    virtual void fn_7100897240(bool apply) { m_applyPosFrame = apply; }  // slot 6 (0x71008973E0)
+    virtual void setNodeFrame(float frame, bool flag);  // slot 7
     virtual float getNodeFrame() const;  // slot 7
     virtual float getCalcNodeFrame() const { return m_nodeFrameBase + m_nodeFrame * m_nodeFrameRate; }  // slot 8
     virtual float getCalcOldNodeFrame() const { return m_nodeFrameBase + m_oldNodeFrame * m_nodeFrameRate; }  // slot 9
@@ -73,27 +79,31 @@ public:
         unsigned char pad_8[0x1C];
     };
 
-    // Field names are not the original's: each follows the getter/setter that reads or writes it.
-    unsigned int m_stockFlags;          // 0x8: bit n = m_nodeFrameStock[n] set (setNodeFrame)
-    unsigned char pad_c[0x4];
-    const unsigned char* m_data;        // 0x10: update finds the visibility keys at m_data + m_visAnm->keyOffset
-    const DrResMdoInstPartsObj::Info* m_info;  // 0x18
-    const mm::Mat44* m_matrix;         // 0x20: getAnmMatrix copies it when the info has a matrix (flag 0x20)
-    unsigned char pad_28[0x8];
-    DrResMdoPosInstAnm* m_posAnm;       // 0x30: getAnmMatrix calls its getAnmMatrix
-    unsigned char pad_38[0x8];
-    float m_posFrame;                   // 0x40
-    float m_nodeFrame;                  // 0x44
-    float m_oldNodeFrame;               // 0x48 (getCalcOldNodeFrame)
-    float m_nodeFrameStock[2];          // 0x4C: per DrMan double-buffer index
-    float m_frameScale;                 // 0x54 (get*MaxFrame)
-    float m_nodeFrameRate;              // 0x58 (getCalc*NodeFrame)
-    unsigned short m_nodeFrameBase;     // 0x5C (getCalc*NodeFrame)
-    unsigned short m_nodeFrameMax;      // 0x5E (getNode*Frame)
-    const VisAnm* m_visAnm;             // 0x60: update sets m_stockFlags bit 3 from it (0 = none)
-    const Switch* m_switches;           // 0x68
-    unsigned char m_switchID;           // 0x70
-    unsigned char m_switchMax;          // 0x71
+    // the node frame setNodeFrame leaves for the calculation thread (SW2; struct and names are not the original's)
+    struct NODE_FRAME {
+        float m_frame;
+        bool m_flag;  // setNodeFrame's flag
+    };
+
+    // Field names are not the original's: each follows the getter/setter that reads or writes it. SW2 offsets
+    // (the constructor 0x710087B830; size 0x1B0, 0x710087BB00's sized delete). m_flags (0x8) holds the stock bits
+    // (bit n: a node frame set for buffer n) and m_names (0x10) the key data update reads.
+    DrResMdoPosInstAnm* m_posAnm;       // 0xC8: getAnmMatrix calls its getAnmMatrix
+    unsigned char pad_D0[0x8];
+    float m_posFrame;                   // 0xD8
+    float m_nodeFrame;                  // 0xDC
+    float m_oldNodeFrame;               // 0xE0 (getCalcOldNodeFrame)
+    threadval<NODE_FRAME> m_nodeFrameStock;  // 0xE8 (SW2, mask 8): in place of SW1's per-buffer floats
+    float m_frameScale;                 // 0x188 (get*MaxFrame)
+    float m_nodeFrameRate;              // 0x18C (getCalc*NodeFrame)
+    unsigned short m_nodeFrameBase;     // 0x190 (getCalc*NodeFrame)
+    unsigned short m_nodeFrameMax;      // 0x192 (getNode*Frame)
+    const VisAnm* m_visAnm;             // 0x198: update sets m_flags bit 4 from it (0 = none)
+    const Switch* m_switches;           // 0x1A0
+    unsigned char m_switchID;           // 0x1A8
+    unsigned char m_switchMax;          // 0x1A9
+    // 0x1AA (SW2): slot 6 sets it; update applies m_posFrame to the position animation once while it is set
+    bool m_applyPosFrame;
 };
 }  // namespace ml
 

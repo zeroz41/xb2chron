@@ -1,6 +1,7 @@
 #ifndef CLASSES_ML_DRRESMDOINSTPARTSOBJ_H
 #define CLASSES_ML_DRRESMDOINSTPARTSOBJ_H
 
+#include "classes/ml/threadval.h"
 #include "mm/Mat44.h"
 
 namespace ml {
@@ -8,16 +9,18 @@ namespace ml {
 class DrResMdoInstPartsObj {
 public:
     virtual ~DrResMdoInstPartsObj() {}  // slot 0
-    virtual void setPosFrame(float) {}  // slot 2
+    // SW2 takes a flag (ScnObjAccPartsPos::setPosFrame passes w1 on; GfFieldLodColiAnim::play passes false):
+    // DrResMdoInstPartsAnm stores it in its position animation (the name is not the original's)
+    virtual void setPosFrame(float, bool) {}  // slot 2
     virtual float getPosFrame() const { return 0.0f; }  // slot 3
     virtual float getPosMaxFrame() const { return 0.0f; }  // slot 4
     virtual float getPosStartFrame() const { return 0.0f; }  // slot 5
-    // Placeholder name: SW2 inserts an empty virtual here (both tables' slot 6, 0x7100897240) and the ones below move
-    // down a slot (ScnObjAccPartsPos's calls read slot 8 for getNodeFrame). Its arguments are not known (the body is
-    // a bare return). The SW2 symbols are one off here: 0x7100897200 (slot 2) carries the destructor's name and
-    // 0x7100897240 setPosFrame's
-    virtual void fn_7100897240() {}  // slot 6
-    virtual void setNodeFrame(float) {}  // slot 7
+    // Placeholder name: SW2 inserts a bool setter here (both tables' slot 6, 0x7100897240, a bare return;
+    // DrResMdoInstPartsAnm's 0x71008973E0 stores it at 0x1AA, which update reads to apply the position frame;
+    // GfFieldLodColiAnim::play passes true through ScnObjAccPartsPos 0x71007AFF50)
+    virtual void fn_7100897240(bool) {}  // slot 6
+    // SW2 takes a flag that DrResMdoInstPartsAnm keeps next to the frame (the name is not the original's)
+    virtual void setNodeFrame(float, bool) {}  // slot 7
     virtual float getNodeFrame() const { return 0.0f; }  // slot 7
     virtual float getCalcNodeFrame() const { return 0.0f; }  // slot 8
     virtual float getCalcOldNodeFrame() const { return 0.0f; }  // slot 9
@@ -40,7 +43,16 @@ public:
         unsigned short id;         // 0x8 (ScnObjAccPartsPos::getID)
         unsigned short flags;      // 0xA: 0x20 = has a matrix (getMatrix), 0x80 = has switches (setSwitchID)
         unsigned char startFrame;  // 0xC: start frame in 1/255 of the max frame (get*StartFrame)
+        // 0xD: DrResMdoInstPartsAnm's constructor sets its frame scale to 2/255 of it (when not 0)
+        unsigned char frameScale;
     };
+    // the per-thread copy of the alpha (SW2; the struct and its name are not the original's)
+    struct ALPHA_INFO {
+        float m_alpha;
+    };
+
+    // SW2 has it out of line (0x710087B530; DrResMdoInstPartsAnm's and DrResMdoInstPartsGlbID's constructors call it)
+    DrResMdoInstPartsObj(const char* names, const Info* info);
 
     // m_flags' bits ScnObjAccPartsPos reads (SW2's isLoop, isColiOff and isColiSkipData test bits 3, 4 and 5: one more
     // comes first; the names are not the original's)
@@ -50,7 +62,9 @@ public:
     const char* m_names;       // 0x10: the name block Info::nameOfs indexes (ScnObjAccPartsPos::getName)
     const Info* m_info;        // 0x18; the name is not the original's
     const mm::Mat44* m_matrix; // 0x20: getMatrix copies it; the name is not the original's
-    float m_alpha;             // 0x28: ScnObjAccPartsPos::setAlpha (1.0.0 also has getAlpha); the name is not the original's
+    // 0x28 (SW2): the alpha, kept per thread in place of SW1's float (the constructor sets 1 and copies it;
+    // ScnObjAccPartsPos::setAlpha writes the calculation copy); size 0xC8 (0x71008971B0's sized delete)
+    threadval<ALPHA_INFO> m_alpha;
 };
 }  // namespace ml
 

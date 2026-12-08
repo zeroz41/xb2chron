@@ -814,13 +814,14 @@ bool ScnObjAccPartsPos::isRandomStart() const { return (m_obj->m_info->flags >> 
 bool ScnObjAccPartsPos::isSwitch() const { return (m_obj->m_info->flags >> 7) & 1; }
 bool ScnObjAccPartsPos::isColiOff() const { return (m_obj->m_flags >> DrResMdoInstPartsObj::FLAG_COLI_OFF) & 1; }
 bool ScnObjAccPartsPos::isColiSkipData() const { return (m_obj->m_flags >> DrResMdoInstPartsObj::FLAG_COLI_SKIP_DATA) & 1; }
-void ScnObjAccPartsPos::setAlpha(float alpha) { m_obj->m_alpha = alpha; }
+void ScnObjAccPartsPos::setAlpha(float alpha) { m_obj->m_alpha.m_cpu->m_alpha = alpha; }
 bool ScnObjAccPartsPos::isLoop() const { return (m_obj->m_flags >> DrResMdoInstPartsObj::FLAG_LOOP) & 1; }
-void ScnObjAccPartsPos::setPosFrame(float frame) { m_obj->setPosFrame(frame); }
+void ScnObjAccPartsPos::setPosFrame(float frame, bool apply) { m_obj->setPosFrame(frame, apply); }
 float ScnObjAccPartsPos::getPosFrame() const { return m_obj->getPosFrame(); }
 float ScnObjAccPartsPos::getPosMaxFrame() const { return m_obj->getPosMaxFrame(); }
 float ScnObjAccPartsPos::getPosStartFrame() const { return m_obj->getPosStartFrame(); }
-void ScnObjAccPartsPos::setNodeFrame(float frame) { m_obj->setNodeFrame(frame); }
+void ScnObjAccPartsPos::fn_71007AFF50(bool apply) { m_obj->fn_7100897240(apply); }
+void ScnObjAccPartsPos::setNodeFrame(float frame, bool flag) { m_obj->setNodeFrame(frame, flag); }
 float ScnObjAccPartsPos::getNodeFrame() const { return m_obj->getNodeFrame(); }
 float ScnObjAccPartsPos::getNodeMaxFrame() const { return m_obj->getNodeMaxFrame(); }
 float ScnObjAccPartsPos::getNodeStartFrame() const { return m_obj->getNodeStartFrame(); }
@@ -985,9 +986,9 @@ unsigned int ScnRenderDrSys::thDrSysInitialize(void* arg, void*) {
 
 void ScnRenderDrSysParmAcc::setSelectIdDisp(int index, bool off) {
     if (off) {
-        m_drMan->offGblIdx(index);
+        m_drMan->offGblIdx(index, true);
     } else {
-        m_drMan->setGblIdx(index);
+        m_drMan->setGblIdx(index, true);
     }
 }
 
