@@ -522,24 +522,28 @@ static int fn_7100654038(VMThread* th, ai::AiData* data) {
 // aiData.moveSideTarget
 static int fn_71006540F0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
-    bool result = false;
     if (target != INVALID_HANDLE) {
         int targetId = Utility::AI_GetCharacterAIID(target);
-        result = Utility::AI_StartMoveSide(data->getHandle(), targetId, 2.0f, 10.0f);
+        if (Utility::AI_StartMoveSide(data->getHandle(), targetId, 2.0f, 10.0f)) {
+            retBool(th, true);
+            return 1;
+        }
     }
-    retBool(th, result);
+    retBool(th, false);
     return 1;
 }
 
 // aiData.moveBackTarget
 static int fn_7100654178(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
-    bool result = false;
     if (target != INVALID_HANDLE) {
         int targetId = Utility::AI_GetCharacterAIID(target);
-        result = Utility::AI_StartMoveBack(data->getHandle(), targetId, 2.0f, 10.0f);
+        if (Utility::AI_StartMoveBack(data->getHandle(), targetId, 2.0f, 10.0f)) {
+            retBool(th, true);
+            return 1;
+        }
     }
-    retBool(th, result);
+    retBool(th, false);
     return 1;
 }
 
@@ -556,18 +560,17 @@ static int fn_7100654258(VMThread* th, ai::AiData* data) {
         distance = argInt(th, 1);
     }
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
-    bool result = false;
     if (target != INVALID_HANDLE) {
         if (distance <= 0.0f) {
             distance = data->getRadius() + data->getRadiusTarget();
         }
         int targetId = Utility::AI_GetCharacterAIID(target);
-        result = Utility::AI_StartMoveTarget(data->getHandle(), targetId, distance, 10.0f);
+        if (Utility::AI_StartMoveTarget(data->getHandle(), targetId, distance, 10.0f)) {
+            retBool(th, true);
+            return 1;
+        }
     }
-    bool value = result;
-    VMData ret;
-    ret.type = value ? VMDATA_TRUE : VMDATA_FALSE;
-    vmRetValSet(th, &ret);
+    retBool(th, false);
     return 1;
 }
 
@@ -579,17 +582,16 @@ static int fn_7100654340(VMThread* th, ai::AiData* data) {
         distance = argInt(th, 2);
     }
     gf::GF_OBJ_HANDLE* target = Utility::AI_GetCharacterHandle(targetId);
-    bool result = false;
     if (target != INVALID_HANDLE) {
         if (distance <= 0.0f) {
             distance = data->getRadius() + data->getRadius(target);
         }
-        result = Utility::AI_StartMoveTarget(data->getHandle(), targetId, distance, 10.0f);
+        if (Utility::AI_StartMoveTarget(data->getHandle(), targetId, distance, 10.0f)) {
+            retBool(th, true);
+            return 1;
+        }
     }
-    bool value = result;
-    VMData ret;
-    ret.type = value ? VMDATA_TRUE : VMDATA_FALSE;
-    vmRetValSet(th, &ret);
+    retBool(th, false);
     return 1;
 }
 
@@ -713,7 +715,11 @@ static int fn_71006549CC(VMThread* th, ai::AiData* data) {
 // aiData.isFlightTarget
 static int fn_71006549EC(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
-    retBool(th, target != INVALID_HANDLE && Utility::AI_IsFly(target));
+    if (target != INVALID_HANDLE && Utility::AI_IsFly(target)) {
+        retBool(th, true);
+        return 1;
+    }
+    retBool(th, false);
     return 1;
 }
 

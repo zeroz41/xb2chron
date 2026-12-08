@@ -15,10 +15,8 @@ namespace minigame { namespace tora {
 // table 0x7100B72040
 class MinigameUpdatableObject : public ::fw::UpdatableObject {
 public:
-    // inline: 3.0.1 has no out-of-line copy (factory::create holds its stores)
-    MinigameUpdatableObject(unsigned int type, const fw::HandlePtr<fw::UpdatableObject>& handle)
-        : UpdatableObject(type, handle, 10), m_screen(nullptr), m_layer(nullptr), m_resource(nullptr),
-          m_sound(nullptr), m_minigame(nullptr), m_context(nullptr), m_results(nullptr) {}
+    // the third argument goes to UpdatableObject (factory::create passes 10)
+    MinigameUpdatableObject(unsigned int type, const fw::HandlePtr<fw::UpdatableObject>& handle, unsigned int arg);
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~MinigameUpdatableObject();  // slot 1
     virtual void update(fw::UpdateInfo const&);  // slot 4

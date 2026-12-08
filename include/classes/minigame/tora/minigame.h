@@ -84,7 +84,8 @@ public:
     // what getResult fills: the best score, then id/count pairs ended by a zero pair
     struct _sResult {
         unsigned int m_score;
-        ResultItem m_items[0x100];  // MinigameUpdatableObject::update's copy is 0x404 bytes
+        // Switch 2: MinigameUpdatableObject::update's copy is 0x400 bytes (its frame; 0x404 on Switch 1)
+        ResultItem m_items[0xFF];
     };
     // one ranking row (8 bytes)
     struct RankEntry {

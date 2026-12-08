@@ -14,6 +14,7 @@
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfFieldBgm.h"
 #include "classes/mm/mtl/IAllocator.h"
+#include "classes/ml/DevGraph.h"
 #include "classes/ml/Scn.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "layer/LayerAccManager.h"
@@ -28,6 +29,11 @@ namespace minigame {
 namespace tora {
 
 minigame::~minigame() {}
+
+MinigameUpdatableObject::MinigameUpdatableObject(unsigned int type, const fw::HandlePtr<fw::UpdatableObject>& handle,
+                                                 unsigned int arg)
+    : UpdatableObject(type, handle, arg), m_screen(nullptr), m_layer(nullptr), m_resource(nullptr), m_sound(nullptr),
+      m_minigame(nullptr), m_context(nullptr), m_results(nullptr) {}
 
 MinigameUpdatableObject::~MinigameUpdatableObject() {
     if (m_screen != nullptr) {
@@ -91,6 +97,9 @@ void MinigameUpdatableObject::myinit(ui::UIObjectAcc* acc) {
 }
 
 void MinigameUpdatableObject::update(fw::UpdateInfo const&) {
+    if (ml::DevGraph::fn_7100B86990() && !ml::DevGraph::fn_7100B869B0()) {
+        return;
+    }
     if (m_resource != nullptr && m_resource->valid() && m_minigame != nullptr && !(m_minigame->m_phase > 10)) {
         if (m_screen != nullptr && m_screen->m_object != nullptr) {
             short width;
@@ -183,7 +192,7 @@ MinigameUpdatableObject* create(ui::UIObjectAcc* acc) {
     fw::UpdatableObjectFactory* factory = mm::mtl::PtrSingleton<fw::UpdatableObjectFactory>::get();
     void* memory = factory->m_allocator->allocate(sizeof(MinigameUpdatableObject), 8);
     MinigameUpdatableObject* object =
-        new (memory) MinigameUpdatableObject(0xF, factory->m_manager->registPointer(0xF, memory));
+        new (memory) MinigameUpdatableObject(0xF, factory->m_manager->registPointer(0xF, memory), 10);
     factory->m_manager->registObject(0xF, object);
     object->initialize();
     if (object != nullptr) {

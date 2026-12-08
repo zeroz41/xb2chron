@@ -56,6 +56,10 @@ public:
     static float getFrameSyncSec();
     static void setVSync(int vsync);
     static bool isIgnore();
+    // Switch 2: the instance's bools at 0x301 and 0x302, false with no instance; the minigame skips its update
+    // while the first is set and the second is not (an update pause and a step through it?)
+    static bool fn_7100B86990();
+    static bool fn_7100B869B0();
     static int fontGetWidth(const char* text, FONT_STYLE style, float scale);
     // draws text through the object's fontDrawSys over a filled rectangle of backCol the size of the text (when
     // backCol's alpha is above 0; DevFontLayer::renderQue)

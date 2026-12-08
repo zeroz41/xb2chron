@@ -14,6 +14,92 @@
 
 namespace gf {
 
+unsigned int GfKizunaringBlade::getAchievementIcon(unsigned int blade, unsigned int line, unsigned int level) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            unsigned int id = QuestListAcc::get()->getFLD_AchievementSetAchievementID(set, level - 1);
+            if (id != 0) {
+                return QuestListAcc::get()->getFLD_AchievementListIcon(id);
+            }
+        }
+    }
+    return 0;
+}
+
+unsigned int GfKizunaringBlade::getAchievementVoiceCategory(unsigned int blade, unsigned int line, unsigned int level) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            unsigned int id = QuestListAcc::get()->getFLD_AchievementSetAchievementID(set, level - 1);
+            if (id != 0) {
+                return QuestListAcc::get()->getFLD_AchievementListVoiceCategory(id);
+            }
+        }
+    }
+    return 0;
+}
+
+unsigned int GfKizunaringBlade::getAchievementAfterVoice(unsigned int blade, unsigned int line, unsigned int level) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            unsigned int id = QuestListAcc::get()->getFLD_AchievementSetAchievementID(set, level - 1);
+            if (id != 0) {
+                return QuestListAcc::get()->getFLD_AchievementListAfterVoice(id);
+            }
+        }
+    }
+    return 0;
+}
+
+unsigned int GfKizunaringBlade::getAchievementDifficulty(unsigned int blade, unsigned int line, unsigned int level) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            unsigned int id = QuestListAcc::get()->getFLD_AchievementSetAchievementID(set, level - 1);
+            if (id != 0) {
+                return QuestListAcc::get()->getFLD_AchievementListDifficulty(id);
+            }
+        }
+    }
+    return 0;
+}
+
+unsigned int GfKizunaringBlade::getAchievementQuest(unsigned int blade, unsigned int line, unsigned int level) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            unsigned int id = QuestListAcc::get()->getFLD_AchievementSetAchievementID(set, level - 1);
+            if (id != 0) {
+                return QuestListAcc::get()->getFLD_AchievementListTask(id);
+            }
+        }
+    }
+    return 0;
+}
+
+unsigned int GfKizunaringBlade::getAchievementSetCategory(unsigned int blade, unsigned int line) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            return QuestListAcc::get()->getFLD_AchievementSetCategory(set);
+        }
+    }
+    return 0;
+}
+
+unsigned int GfKizunaringBlade::getAchievementSetAbilityLevel(unsigned int blade, unsigned int line) {
+    if (blade != 0) {
+        unsigned int set = GfDataBlade::getAchievInfo(blade, line)->m_achievementId;
+        if (set != 0) {
+            return QuestListAcc::get()->getFLD_AchievementSetAbilityLevel(set);
+        }
+    }
+    return 0;
+}
+
+
 void GfKizunaringBlade::refreshOrderQuestList() {
     mm::mtl::FixedVector<unsigned short, 422> list;
     GfDataBlade::getListForAchievement(list);
@@ -95,8 +181,10 @@ int GfKizunaringBlade::getSkillLevel(unsigned int blade, unsigned int line, unsi
     int count = 0;
     for (unsigned int i = 1; i <= level; ++i) {
         AchievQuest& quest = info->m_quests[i - 1];
-        if (!quest.m_questId.empty() || (quest.m_level == 1 && (quest.m_flags & 1))) {
+        if (!quest.m_questId.empty()) {
             ++count;
+        } else if (quest.m_level == 1) {
+            count += quest.m_flags & 1;
         }
     }
     return count;
