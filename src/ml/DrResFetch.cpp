@@ -5128,6 +5128,16 @@ void DrMdoGrpList::fn_7100871850(DrMdlBase* obj, int listIdx) {
     m_entryList.pushBack(obj);
 }
 
+DrMdlObj* DrMdoGrpList::fn_7100871890(const void* res, const char* name, int value, int listIdx) {
+    DrMdlBase* obj = DrMan::get()->m_mdlMan->fn_71007D38C0(res, name, value);
+    if (obj != nullptr) {
+        obj->m_listIdx = listIdx < m_listMax ? listIdx : m_listMax - 1;
+        obj->fn_71007D4920(nullptr, 0);
+        m_createList.pushBack(obj);
+    }
+    return static_cast<DrMdlObj*>(obj);
+}
+
 void DrMdoGrpList::fn_7100871FA0() {
     fn_7100871B20();
     for (long i = 0; i < m_listNum; i++) {

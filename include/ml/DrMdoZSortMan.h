@@ -25,6 +25,9 @@ public:
     void endViewWorld();
     void setViewCloud(DrMdoZSortObj* obj);
     void setViewWorldPos(DrMdoZSortObj* obj, const mm::Vec3& pos);
+    // Switch 2: setViewWorldPos with the far bucket 504 for 505 (DrMdoGrpObj::update sorts groups wider than 2000
+    // by it)
+    void fn_71008366C0(DrMdoZSortObj* obj, const mm::Vec3& pos);
     void setViewWorldPosLastAlpha(DrMdoZSortObj* obj, const mm::Vec3& pos);
     void setViewWorldPosFastAlpha(DrMdoZSortObj* obj, const mm::Vec3& pos);
 

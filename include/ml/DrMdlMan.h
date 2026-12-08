@@ -55,6 +55,9 @@ public:
     // out of their lists instead of deleting them; it resets the model (0xF0 at 0x20, clears m_dispFlags bits 3-5) and
     // appends it to the list at 0x148 that fn_71007D38C0 takes models back from
     void fn_71007D3980(DrMdlBase* obj);
+    // Switch 2: the first model of the reuse list whose slot 18 accepts res/name/value, unlinked (DrMdoGrpList's
+    // fn_7100871890 reuses it), else null
+    DrMdlBase* fn_71007D38C0(const void* res, const char* name, int value);
 
     // one list of models, walked from m_pTop through DrMdlBase::m_pNext; updateList appends at m_pTail
     struct MdlList {
@@ -154,9 +157,12 @@ public:
     unsigned char pad_A4[0x4];
     // 0xA8: the lists (the constructor clears them with one memset). The names are not the original's.
     MdlList m_mdlLists[4];  // 0xA8: by view (addDelList moves the view's new models here)
-    // SW2 keeps 3 stock slots: m_gpuCheckLists is at 0x158 (apply) and m_curZSortMan..pad_238 0x10 later (end)
-    MdlList m_mdlAddLists[3];
+    MdlList m_mdlAddLists[2];
     MdlList m_mdlDelLists[4];  // 0x108: by view, the models updateList found deleted; addDelList deletes them
+    // 0x148 (SW2): the models DrMdoGrpList hands back instead of deleting (fn_71007D3980 appends them,
+    // fn_71007D38C0 takes one back, deleteAll deletes them after m_mdlAddLists); it moves m_gpuCheckLists to 0x158
+    // and m_curZSortMan..pad_238 0x10 later. The name is not the original's
+    MdlList m_reuseList;
     DrResChankList<DrGpuCheckObj> m_gpuCheckLists[4];  // 0x148: by type
     DrResChankList<DrGpuCheckObj> m_gpuCheckAddLists[2];  // 0x188: by DrMan::s_nDblStockIdx (createGpuCheckObj)
     DrResChankList<DrGpuCheckObj> m_gpuCheckDelLists[4];  // 0x1A8: by type, deleted by addDelList

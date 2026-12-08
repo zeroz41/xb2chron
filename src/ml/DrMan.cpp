@@ -842,6 +842,7 @@ void DrMdlMan::deleteAll() {
     for (int i = 0; i < 2; i++) {
         m_mdlAddLists[i].deleteAll();
     }
+    m_reuseList.deleteAll();
     for (int i = 0; i < 2; i++) {
         m_gpuCheckAddLists[i].deleteAll();
     }
@@ -927,6 +928,25 @@ DrStmReadCheck* DrMdlMan::createStmLoadObj(const char* name) {
     DrStmReadCheck* obj = new (m_pDrMan->m_resHandle, nullptr, 0) DrStmReadCheck(name);
     m_stmLoadAddLists[DrMan::s_nDblStockIdx].pushBack(obj);
     return obj;
+}
+
+DrMdlBase* DrMdlMan::fn_71007D38C0(const void* res, const char* name, int value) {
+    DrMdlBase* next;
+    for (DrMdlBase* obj = m_reuseList.m_pTop; obj != nullptr; obj = next) {
+        next = obj->m_pNext;
+        if (obj->fn_71007D4940(res, name, value)) {
+            m_reuseList.erase(obj);
+            return obj;
+        }
+    }
+    return nullptr;
+}
+
+void DrMdlMan::fn_71007D3980(DrMdlBase* obj) {
+    // DrMdlBase's slot 17 body, inline
+    obj->m_deleteWait = 0xF0;
+    obj->m_dispFlags &= ~0x38;
+    m_reuseList.pushBack(obj);
 }
 
 bool DrMdlMan::shadowRender(DrPixlShadowObj* shadowObj) {

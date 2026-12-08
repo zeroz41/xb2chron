@@ -19,7 +19,7 @@ public:
         m_mdlType = 0;
         pad_1D = 0;
         m_listIdx = 0;
-        pad_20 = 0;
+        m_deleteWait = 0;
         m_dispFlags = 3;
     }
     virtual ~DrMdlBase() {}  // slot 0
@@ -38,6 +38,16 @@ public:
     virtual void chageShadowObject(ml::DrMdoSmlShadowMan*) {}  // slot 14
     virtual void setDisp(bool);  // slot 15
     virtual void setDeleteCall(int);  // slot 16
+    // slot 17 (SW2): readies a model kept in DrMdlMan's reuse list (DrMdlMan::fn_71007D3980 inlines this body;
+    // DrMdoCtlNom's override, 0x710080DCD0, starts with it, then shows the model, rewinds it and keeps the name);
+    // DrMdoGrpList::fn_7100871890 calls it with no name, DrMdoGrpObj::createInstantMdl with its name and value
+    virtual void fn_71007D4920(const char* name, int value) {
+        m_deleteWait = 0xF0;
+        m_dispFlags &= ~0x38;
+    }
+    // slot 18 (SW2): whether this pooled model can serve a request for res/name/value (DrMdlMan::fn_71007D38C0
+    // takes the first that does; the base never can)
+    virtual bool fn_71007D4940(const void* res, const char* name, int value) { return false; }
 
     // DrMdoGrpObj's constructor and DrMdoMat's chain share these fields (the names are not the original's)
     DrMdlBase* m_pPrev;  // 0x8, the previous object of DrMdlMan's list (the name is not the original's)
@@ -52,8 +62,9 @@ public:
     // Switch 2: the DrMdoGrpList list (DrMdoGrpObj group) the model belongs to, clamped below m_listMax (the name is
     // not the original's)
     unsigned short m_listIdx;
-    // SW2 adds a short here (DrMdoCtl's constructor zeroes 0x20 with strh), moving m_dispFlags to 0x24
-    short pad_20;
+    // 0x20 (SW2): frames a model waits in DrMdlMan's reuse list (slot 17 sets 240; DrMdlMan's per-frame pass,
+    // 0x71007D0600, counts it down and moves it to the delete list at 0). The name is not the original's
+    short m_deleteWait;
     unsigned int m_dispFlags;  // 0x24
 };
 }  // namespace ml
