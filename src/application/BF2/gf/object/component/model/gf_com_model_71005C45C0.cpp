@@ -93,10 +93,7 @@ void StateSquadMember::enter(GfComBehaviorMob* owner, ai::State*) {
 }
 
 void StateSquadMember::seqUpdateIdle(GfComBehaviorMob& owner, const fw::UpdateInfo&) {
-    const mm::Vec3& pos = owner.getPos();
-    float dx = owner.pad_110.x - pos.x;
-    float dz = owner.pad_110.z - pos.z;
-    float dist = sqrtf(dx * dx + dz * dz);
+    float dist = (owner.m_goalPos - owner.getPos()).lengthXZ();
     if (pad_18 <= dist) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
         m_seq = &StateSquadMember::seqUpdateMove;
@@ -109,10 +106,7 @@ void StateSquadMember::seqUpdateMove(GfComBehaviorMob& owner, const fw::UpdateIn
         !m_execCmd.m_done) {
         return;
     }
-    const mm::Vec3& pos = owner.getPos();
-    float dx = owner.pad_110.x - pos.x;
-    float dz = owner.pad_110.z - pos.z;
-    float dist = sqrtf(dx * dx + dz * dz);
+    float dist = (owner.m_goalPos - owner.getPos()).lengthXZ();
     GfFieldMoveSpeed& speed = owner.m_moveSpeed;
     float rate;
     if (dist < pad_18) {
@@ -147,7 +141,7 @@ void StateSquadMember::update(GfComBehaviorMob* owner, const fw::UpdateInfo& inf
     mm::Vec3 pos;
     float rotY;
     if (owner->m_squadNavi.getPosRotY(pos, rotY)) {
-        mm::Vec3 prev = owner->pad_110;
+        mm::Vec3 prev = owner->m_goalPos;
         owner->setGoalPos(pos);
         float dx = pos.x - prev.x;
         float dz = pos.z - prev.z;

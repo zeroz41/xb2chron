@@ -22,8 +22,7 @@ public:
     virtual ~ScriptCameraEntity();  // slot 0
     // 1.0.0 has it out of line (0x71001E5BF4); 3.0.1 only within ScriptCamera::start
     static __attribute__((always_inline)) mm::mtl::IntrusivePtr<ScriptCameraEntity> create(const mm::Vec3& pos, const mm::Vec3& rot) {
-#line 47 "D:/Monolithsoft/BF2/prog/application/BF2/gf/camera/script/gf_camera_script.cpp"
-        return new (fw::Framework::getAllocator(), 16, __FILE__, __LINE__) ScriptCameraEntity(pos, rot);
+        return new (fw::Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) ScriptCameraEntity(pos, rot);
     }
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual const char* getName() const;  // slot 3

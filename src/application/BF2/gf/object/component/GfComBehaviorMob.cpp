@@ -81,7 +81,7 @@ bool GfComBehaviorMob::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 }
 
 GfComBehaviorMob::GfComBehaviorMob()
-    : pad_a8(nullptr), pad_b0(0), pad_b8(nullptr), pad_100(mm::Vec3::zero), pad_110(mm::Vec3::zero),
+    : pad_a8(nullptr), pad_b0(0), pad_b8(nullptr), pad_100(mm::Vec3::zero), m_goalPos(mm::Vec3::zero),
       m_reactionRot(mm::Quat::identity), m_stuckMeter(nullptr), m_depopMeter(nullptr), m_moveSpeed(nullptr),
       m_lookIk(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_localSteer(nullptr), m_hfsm(fw::Allocator::getProcAllocator()),
       m_buildingFsm(true), pad_53b8(nullptr), pad_53d0(1e12f), pad_53d4(1e12f), pad_53d8(0), pad_53d9(true) {}
@@ -197,9 +197,9 @@ void GfComBehaviorMob::update(const fw::UpdateInfo& info) {
     m_turnCmd.update(info.m_deltaTime);
     m_pluginManager.update(info);
     GfFieldLocalSteer::UpdateInfo steerInfo;
-    steerInfo.pad_0 = pad_110;
+    steerInfo.pad_0 = m_goalPos;
     steerInfo.pad_10 = info.m_deltaTime;
-    m_localSteer.castRay(pad_110);
+    m_localSteer.castRay(m_goalPos);
     m_localSteer.update(steerInfo);
 }
 
@@ -252,7 +252,7 @@ void GfComBehaviorMob::updateNaviMeshObj(float deltaTime) {
     if (pad_a8 != nullptr && (pad_a8->m_flags & 2) && m_moveSpeed.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         const mm::Vec3& pos = getPos();
         pad_a8->setBeginPos(pos);
-        pad_a8->setEndPos(pad_110);
+        pad_a8->setEndPos(m_goalPos);
         GfObjSetup* setup = GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup;
         const GfObjSetupMob* mob =
             setup->getRTTI()->isKindOf(&GfObjSetupMob::m_rtti) ? static_cast<GfObjSetupMob*>(setup) : nullptr;
@@ -329,7 +329,7 @@ void GfComBehaviorMob::execTurnCmdToGoal() {
     if (getMoveVec(pos, pad_a8)) {
         pos += getPos();
     } else {
-        pos = pad_110;
+        pos = m_goalPos;
     }
     execTurnCmdToPos(pos);
 }
@@ -348,13 +348,13 @@ void GfComBehaviorMob::execTurnCmd(float rotY) {
     m_turnCmd.create(info);
 }
 
-// walks toward the goal: its navigation mesh object's move vector, or the ground-plane way to pad_110, at its
+// walks toward the goal: its navigation mesh object's move vector, or the ground-plane way to m_goalPos, at its
 // speed (km/h to m/s, by the setup's scale) into pad_100 through its steering; then turns a tenth of the way to it
 void GfComBehaviorMob::moveToGoal(float) {
     const mm::Vec3& pos = getPos();
     mm::Vec3 dir(0.0f, 0.0f, 0.0f);
     if (!getMoveVec(dir, pad_a8)) {
-        dir = pad_110 - pos;
+        dir = m_goalPos - pos;
         dir.y = 0.0f;
     }
     if (!dir.isZero()) {
@@ -404,10 +404,10 @@ bool GfComBehaviorMob::isArrivedToGoal() const {
         height = max.y - min.y;
     }
     const mm::Vec3& pos = getPos();
-    if (height < pad_110.y - pos.y) {
+    if (height < m_goalPos.y - pos.y) {
         return false;
     }
-    mm::Vec3 diff(pad_110.x - pos.x, 0.0f, pad_110.z - pos.z);
+    mm::Vec3 diff(m_goalPos.x - pos.x, 0.0f, m_goalPos.z - pos.z);
     float distSq = diff.dot(diff);
     return !(radius * radius < distSq);
 }

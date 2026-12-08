@@ -13,8 +13,7 @@ public:
     // a new one holding a reference (inline: GfMenuObjPartyStatus2::MainListener's open event inlines it, citing
     // gf_menu_adapter.h line 39; the name is not the original's)
     static GfMenuRewriteNumber* create() {
-#line 39 "D:/Monolithsoft/BF2/prog/application/BF2\\gf/menu/adapter/gf_menu_adapter.h"
-        GfMenuRewriteNumber* number = new (getAllocator(ALLOCATOR(0)), __FILE__, __LINE__, 8) GfMenuRewriteNumber;
+        GfMenuRewriteNumber* number = new (getAllocator(ALLOCATOR(0)), MM_NEW_FILE, MM_NEW_LINE, 8) GfMenuRewriteNumber;
         if (number != nullptr) {
             number->addRef();
         }

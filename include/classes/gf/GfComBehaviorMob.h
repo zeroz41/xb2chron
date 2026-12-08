@@ -70,7 +70,7 @@ public:
     // what the object factory calls before destroying it; the destructor does the same
     void cleanup();
     // (re)starts its movement; the states pass true on entering, the approach state false
-    // while its navigation mesh object moves: from its position to pad_110 at its speed (km/h to m/s, by the setup's
+    // while its navigation mesh object moves: from its position to m_goalPos at its speed (km/h to m/s, by the setup's
     // scale) over the frame's time, counting the frames in pad_b0
     void updateNaviMeshObj(float deltaTime);
     void init(bool);
@@ -91,12 +91,12 @@ public:
     // turns to the given yaw plus its steering's angle (the same body as GfComBehaviorNpc's execTurnCmd, with
     // CreateInfo's defaults; mob::StateMove's seqWaitMoveEnd calls it). Inferred name: execTurnCmd
     void execTurnCmd(float rotY);
-    // turns toward its navigation mesh object's move vector, or toward pad_110 when it has none
+    // turns toward its navigation mesh object's move vector, or toward m_goalPos when it has none
     void execTurnCmdToGoal();
-    // where it walks to: pad_110 (no copy of it exists; StateBattle's sequences store the goal in place)
-    void setGoalPos(const mm::Vec3& pos) { pad_110 = pos; }
+    // where it walks to: m_goalPos (no copy of it exists; StateBattle's sequences store the goal in place)
+    void setGoalPos(const mm::Vec3& pos) { m_goalPos = pos; }
     void moveToGoal(float);
-    // whether it reached pad_110: its steering timed out, or the goal is within its collision's height and radius
+    // whether it reached m_goalPos: its steering timed out, or the goal is within its collision's height and radius
     bool isArrivedToGoal() const;
     static mm::mtl::RTTI m_rtti;
     // the mob's row of its BDAT sheet (BdatInfo::create reads it); create reads each from the row's column of the
@@ -127,7 +127,7 @@ public:
     gmk::GmkSquadNavi m_squadNavi;  // isSquadMember reads it (the name is not the original's)
     mm::Vec3 pad_100;  // what it answers MsgObjectGetVelocity (0x1000049) with
     // mob::StateSquadMember::seqUpdateIdle starts moving once the owner is pad_18 away from it on the ground plane
-    mm::Vec3 pad_110;
+    mm::Vec3 m_goalPos;  // where it walks to (setGoalPos; the name is not the original's)
     // StateReaction<GfComBehaviorMob>::onLeave hands its saved rotation back to it (the name is not the original's)
     mm::Quat m_reactionRot;
     GfGameStuckMeter m_stuckMeter;  // the names of these four are not the original's

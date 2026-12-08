@@ -100,10 +100,10 @@ void StateMove::update(GfComBehaviorMob* owner, const fw::UpdateInfo& info) {
 void StateMove::seqInterpPosRotToGoal(GfComBehaviorMob& owner, const fw::UpdateInfo& info) {
     if (owner.m_turnCmd.m_turnEnd && owner.getBindedGmkInst() != nullptr) {
         fw::Transform& transform = owner.m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
-        transform.position += (owner.pad_110 - transform.position) * (info.m_deltaTime / 0.5f);
+        transform.position += (owner.m_goalPos - transform.position) * (info.m_deltaTime / 0.5f);
         pad_60 += info.m_deltaTime;
         if (pad_60 >= 0.5f) {
-            transform.position = owner.pad_110;
+            transform.position = owner.m_goalPos;
             requestState(0);
         }
     }

@@ -26,7 +26,7 @@ public:
         bool pad_14;
         void* pad_18;
     };
-    // what update takes (GfComBehaviorMob::update fills it on the stack: its goal pad_110 and the frame's time)
+    // what update takes (GfComBehaviorMob::update fills it on the stack: its goal m_goalPos and the frame's time)
     class UpdateInfo {
     public:
         mm::Vec3 pad_0;  // 16 bytes
