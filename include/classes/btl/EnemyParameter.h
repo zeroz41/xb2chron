@@ -92,7 +92,7 @@ public:
             pad_d = false;
         }
         void Set(int kind, float hate) {
-            if (kind <= 1 && !BattleGlobal::sys()->pad_bit17) {
+            if (kind <= 1 && !BattleGlobal::sys()->m_kakusei) {
                 m_hate[kind] = hate > 0.0f ? hate : 0.0f;
                 m_isReset = false;
             }

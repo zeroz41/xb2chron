@@ -655,7 +655,10 @@ public:
     unsigned char : 1;
     bool pad_bit15 : 1;  // NotifyMapChange clears it (meaning unknown)
     bool pad_bit16 : 1;  // IsKakuseiOrder holds while it is set
-    bool pad_bit17 : 1;  // EnemyParameter::MulHate changes no hate while it is set
+    // the awakening (Kakusei) is on: BattleCharacter::IsKakuseiEffect answers for a player character only while it is
+    // set, EnemyParameter::MulHate changes no hate (it sits between IsKakuseiOrder's pad_bit16 and
+    // IsKakuseiFinished's pad_bit18; the name is not the original's)
+    bool m_kakusei : 1;
     bool pad_bit18 : 1;  // IsKakuseiFinished returns it
     unsigned char : 1;
     bool pad_bit20 : 1;  // IsMindEyeOrder holds while it is set

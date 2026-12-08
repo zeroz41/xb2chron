@@ -167,7 +167,7 @@ public:
     }
     // removes every buff (ClearBuff(buff, false, true) for each set one of buffs 1-35), then clears the list
     void ClearAllBuff();
-    // while m_flags622_7 is set (for a player in a chain attack, or while BattleGlobal's pad_bit17 is and the
+    // while m_flags622_7 is set (for a player in a chain attack, or while BattleGlobal's m_kakusei is and the
     // character's BattleCharacter::IsKakuseiEffect gives its second flag) clears the buffs of BattleGlobal's debuff
     // mask; then counts the timed buffs down by the frame time (30 per second) and clears those that ran out
     void UpdateBuff(const fw::UpdateInfo& info);

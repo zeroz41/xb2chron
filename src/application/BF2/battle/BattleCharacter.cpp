@@ -51,6 +51,7 @@
 #include "btl/siren_battle_manager.h"
 #include "classes/btl/BladeChangeManager.h"
 #include "classes/gf/GfMountManager.h"
+#include "gf/GfGameUtil.h"
 #include "classes/gf/GfGameMount.h"
 #include "classes/gf/GfWeapon.h"
 #include "classes/btl/BladeArtsManager.h"
@@ -159,7 +160,7 @@ bool BattleCharacter::IsBattle() const {
 }
 
 bool BattleCharacter::IsMove() const {
-    return m_state == 4 || m_moveKind == 1;
+    return m_state == 4 || m_aiMove.m_kind == 1;
 }
 
 int BattleCharacter::GetWeaponType(bool asmType) const {
@@ -519,19 +520,19 @@ void BattleCharacter::SetSuperArmorTime(float time) {
 }
 
 void BattleCharacter::SetScout(bool scout) {
-    if (m_moveKind == 1) {
+    if (m_aiMove.m_kind == 1) {
         if (scout) {
-            m_isScout = true;
-            m_scoutTime += 10.0f;
+            m_aiMoveFlags.m_isScout = true;
+            m_aiMove.m_scoutTime += 10.0f;
         } else {
-            m_isScout = false;
+            m_aiMoveFlags.m_isScout = false;
         }
     }
 }
 
 bool BattleCharacter::IsScout() const {
-    if (m_moveKind == 1) {
-        return m_isScout;
+    if (m_aiMove.m_kind == 1) {
+        return m_aiMoveFlags.m_isScout;
     }
     return false;
 }
@@ -579,7 +580,7 @@ bool BattleCharacter::IsRescue() const {
     if (m_state == 0x14) {
         return true;
     }
-    if (m_state == 4 && m_moveKind == 1 && GetMoveState() == 0x14) {
+    if (m_state == 4 && m_aiMove.m_kind == 1 && GetMoveState() == 0x14) {
         return true;
     }
     return false;
@@ -624,21 +625,113 @@ void BattleCharacter::AddTrust(unsigned int point, int value) {
 }
 
 bool BattleCharacter::MoveStop(bool flag) {
-    if (m_moveKind != 1) {
+    if (m_aiMove.m_kind != 1) {
         return false;
     }
     if (GetMoveState() != 1) {
         return false;
     }
-    if (m_isScout) {
+    if (m_aiMoveFlags.m_isScout) {
         return false;
     }
     if (flag) {
-        m_moveStopReqArg = true;
+        m_aiMoveFlags.m_moveStopReqArg = true;
     } else {
-        m_moveStopReq = true;
+        m_aiMoveFlags.m_moveStopReq = true;
     }
     return true;
+}
+
+void BattleCharacter::SetAiMoveTarget(const AI_MOVE_TARGET_PARAM& param) {
+    m_aiMoveTarget = nullptr;
+    memset(&m_aiMove, 0, sizeof(m_aiMove));
+    m_aiMoveFlags = AI_MOVE_FLAGS();
+    m_aiMove.m_kind = 1;
+    m_aiMove.m_state = param.m_state;
+    m_aiMove.m_rescueTarget = param.m_index;
+    m_aiMove.m_value = param.m_value;
+    m_aiMove.m_flag = param.m_flag;
+    m_aiMove.m_distance = param.m_distance;
+    m_aiMove.m_scoutTime = param.m_time;
+    m_aiMoveTarget = param.m_target;
+    if (m_aiMoveTarget == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        m_aiMove.m_pos = param.m_pos;
+    }
+    m_aiMove.m_dir = param.m_dir;
+}
+
+void BattleCharacter::IsKakuseiEffect(bool& kakusei, bool& effect) const {
+    const BattleGlobal* global = mm::mtl::PtrSingleton<BattleGlobal>::sys();
+    if (global->m_challengeAnySuccess) {
+        kakusei = false;
+        effect = false;
+        return;
+    }
+    bool on = global->m_kakusei && m_isPlayer;
+    bool hit = false;
+    if (on) {
+        const CharacterParameter* param = GetCharacterParameterConst(false);
+        if (param != nullptr && param->IsDriver(false)) {
+            hit = m_bdatID == 1;
+        } else {
+            hit = m_bdatID == 1003;
+        }
+    }
+    kakusei = on;
+    effect = hit;
+}
+
+float BattleCharacter::GetGuardDamageRate(int type) {
+    if (SatisfyEnhanceCondition(type + 0x5C, 0, 0.0f, nullptr, true) > 0.0f) {
+        return -1.0f;
+    }
+    if (SatisfyEnhanceCondition(type + 0x65, 0, 0.0f, nullptr, true) > 0.0f) {
+        return 1.0f;
+    }
+    bool kakusei;
+    bool effect;
+    IsKakuseiEffect(kakusei, effect);
+    if (effect) {
+        return 1.0f;
+    }
+    return CheckRandSatisfyEnhanceCondition(0x5B, 0, 0.0f, nullptr) ? 0.0f : 0.5f;
+}
+
+void BattleCharacter::DeleteAnimSpecialProc() {
+    if (m_animSpType == 0) {
+        return;
+    }
+    switch (m_animSpType) {
+    case 1:
+        if (m_animSpWire == 2) {
+            gf::GfGameUtil::endWire(m_handle, 0.0f);
+        }
+        break;
+    case 2:
+        if (m_weaponMounted) {
+            ALPHA_ANIMATION& anim = m_alphaAnimations[6];
+            float rate;
+            if (anim.m_time > 0.0f) {
+                rate = anim.m_rate;
+            } else if (anim.m_rate < 0.0f) {
+                rate = Misc::GetVolumeFadeAlphaRate(m_handle);
+            } else {
+                rate = anim.m_rate;
+            }
+            float time = rate == 1.0f ? 0.001f : 0.1f;
+            anim.m_startRate = rate;
+            anim.m_rate = rate;
+            anim.m_frame = 0;
+            anim.m_time = time;
+            anim.m_targetRate = 1.0f;
+            const CharacterParameter* param = GetCharacterParameterConst(false);
+            gf::OPTMNT opt = static_cast<gf::OPTMNT>(param != nullptr && param->IsBlade(false) ? 3 : 1);
+            gf::GfMountManager::execMount(m_handle, gf::GFATTACH(), opt);
+        }
+        break;
+    }
+    m_animSpType = 0;
+    m_animSpWire = 0;
 }
 
 bool BattleCharacter::IsEnableBackHome() const {
@@ -3286,7 +3379,7 @@ void BattleCharacter::WeaponMountProc() {
             mount = type != 3;
         }
     }
-    if (!pad_F05_4 && mount) {
+    if (!m_weaponMounted && mount) {
         pad_F05_5 = true;
         float rate = -1.0f;
         if (gf::GfGameMount* gameMount =
@@ -3319,7 +3412,7 @@ void BattleCharacter::WeaponMountProc() {
             }
         }
     }
-    pad_F05_4 = mount;
+    m_weaponMounted = mount;
     if (!mount) {
         return;
     }
@@ -3461,8 +3554,8 @@ gf::GF_OBJ_HANDLE* BattleCharacter::GetRescueTarget() const {
     const int* target = nullptr;
     if (m_state == 0x14) {
         target = &m_actionParam;
-    } else if (m_state == 4 && m_moveKind == 1 && GetMoveState() == 0x14) {
-        target = &m_moveRescueTarget;
+    } else if (m_state == 4 && m_aiMove.m_kind == 1 && GetMoveState() == 0x14) {
+        target = &m_aiMove.m_rescueTarget;
     }
     if (target == nullptr || *target < 0) {
         return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
@@ -3645,7 +3738,7 @@ bool BattleCharacter::AI_HanaBusterReboot(ACTION_ID id) {
     if (id != ACTION_KIZUNA_MAX && id != ACTION_PUT_OUT_WEAPON) {
         return false;
     }
-    if (m_moveKind == 1 && m_moveState != 1) {
+    if (m_aiMove.m_kind == 1 && m_aiMove.m_state != 1) {
         return false;
     }
     const CharacterParameter* param = GetCharacterParameterConst(false);

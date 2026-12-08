@@ -222,7 +222,7 @@ public:
     float GetKizunaMoveSpeedRate() const;
     void SetScout(bool);
     void SetSuperArmorTime(float);
-    // answers for a player character while BattleGlobal's pad_bit17 is set: first true, second whether the BDAT ID
+    // answers for a player character while BattleGlobal's m_kakusei is set: first true, second whether the BDAT ID
     // is 1 (while parameter slot 64 holds) or 1003; both false while m_challengeAnySuccess is set
     void IsKakuseiEffect(bool&, bool&) const;
     bool IsInAttackRange(int, float*) const;
@@ -301,6 +301,48 @@ public:
         gf::GF_OBJ_HANDLE* m_target;  // -1 for none
     };
 
+    // what an AI move targets (AI_Move, AI_Rescue and AI_PickupHealPot fill one on the stack for SetAiMoveTarget;
+    // AI_Rescue passes state 0x14 and time 10); the field names are not the original's
+    struct AI_MOVE_TARGET_PARAM {
+        gf::GF_OBJ_HANDLE* m_target;  // -1 for none: then m_pos is the place to move to
+        mm::Vec3 m_pos;
+        mm::Vec3 m_dir;
+        float m_distance;
+        unsigned char m_state;
+        int m_index;
+        float m_time;
+        int m_value;
+        bool m_flag;
+    };
+    // the AI move's state SetAiMoveTarget fills from AI_MOVE_TARGET_PARAM, cleared as one block of 0x40 bytes (the
+    // original's eight 8-byte zero stores cover the Vec3s' fourth lanes; the constructor clears it the same way);
+    // the names are not the original's
+    struct AI_MOVE {
+        mm::Vec3 m_pos;
+        mm::Vec3 m_dir;
+        int m_state;
+        int m_rescueTarget;
+        int m_value;
+        int m_flag;
+        float m_distance;
+        // SetScout adds 10 to it when scouting starts
+        float m_scoutTime;
+        // 1 for a moving kind of character: IsMove holds, IsScout/SetScout act
+        int m_kind;
+        unsigned char pad_3C[0x4];
+    };
+    // the AI move's requests, one word SetAiMoveTarget clears whole (the names are not the original's)
+    struct AI_MOVE_FLAGS {
+        unsigned int pad_0 : 1;
+        // MoveStop's requests: bit 1 for MoveStop(false), bit 2 for MoveStop(true)
+        unsigned int m_moveStopReq : 1;
+        unsigned int m_moveStopReqArg : 1;
+        unsigned int pad_3 : 1;
+        // IsScout returns it
+        unsigned int m_isScout : 1;
+        unsigned int pad_5 : 27;
+    };
+
     void SetAction(ACTION_ID id, bool, bool, int param, float value);
     // gf::enemy::StateBattle::Enter and Leave call them as the enemy enters and leaves its battle state
     void NotifyBattleStart(bool);
@@ -312,6 +354,7 @@ public:
     bool AI_BladeChange(ACTION_ID id, int);
     bool AI_Rescue(ACTION_ID id, int index);
     bool AI_SpAttack(ACTION_ID id, bool, bool);
+    void SetAiMoveTarget(const AI_MOVE_TARGET_PARAM& param);
     bool AI_Move(ACTION_ID id, bool, const AI_MOVE_PARAM* param);
     bool AI_HanaBusterReboot(ACTION_ID id);
     void DropItem(DROP_ITEM_TYPE type, bool);
@@ -387,7 +430,7 @@ public:
     // ChainAttackManager::ModifyPositionBackward calls it with true on character 0x451's blade
     void InitializeHanaBusterAlpha(bool);
     // 2.0.0's symbols name it. Mounts the weapon (gf::GfMountManager::execMount) by pad_EE8_6 and keeps the mount
-    // state in pad_F05_4; called from PostManagerUpdate.
+    // state in m_weaponMounted; called from PostManagerUpdate.
     void WeaponMountProc();
     void DeleteAnimSpecialProc();
     // 1.0.0's name: its ResetAlphaAnimation (0x710001F77C) has the same three BladeChangeManager callers and the
@@ -529,6 +572,9 @@ public:
                     const mm::Vec3*, const mm::Vec3*, unsigned int, bool);
     // rolls SatisfyEnhanceCondition's chance; on success shows m_enhanceNameId's name above the character
     bool CheckRandSatisfyEnhanceCondition(int type, int, float, void*);
+    // CalcDamage's guard damage rate for a guard type: -1 or 1 by enhance conditions 0x5C + type and 0x65 + type,
+    // 1 while IsKakuseiEffect gives its second flag, else 0 when enhance 0x5B's roll succeeds, 0.5 when not
+    float GetGuardDamageRate(int type);
     void CreateBuffEffect(int buff, bool);
     int GetBuffEffectIndex(int buff) const;
     // as NotifyBuddyFightCombo for id 12 (the first int is not read)
@@ -802,7 +848,9 @@ public:
     unsigned char pad_DE4[0x3];
     // GetAnimSpecialProcData gives m_animSpEnd - m_animSpStart while it is 2 (the names are not the original's)
     unsigned char m_animSpType : 3;
-    unsigned char pad_DE7_3 : 5;
+    // DeleteAnimSpecialProc ends the wire (gf::GfGameUtil::endWire) of a type 1 proc while it is 2 (the name is not
+    // the original's)
+    unsigned char m_animSpWire : 5;
     unsigned int m_animSpStart;
     unsigned int m_animSpEnd;
     unsigned char pad_DF0[0x8];
@@ -957,8 +1005,9 @@ public:
     unsigned int pad_F04_6 : 5;
     // ArtsGravityProc clears it on every call with arts gravity data (run bit 59; meaning unknown)
     unsigned int pad_F05_3 : 1;
-    // DeleteAnimSpecialProc fades alpha set 6 back in and remounts only while it is set (run bit 60; meaning unknown)
-    unsigned int pad_F05_4 : 1;
+    // WeaponMountProc's mount decision, kept for the next call; DeleteAnimSpecialProc fades alpha set 6 back in and
+    // remounts only while it is set (run bit 60; the name is not the original's)
+    unsigned int m_weaponMounted : 1;
     // WeaponMountProc clears it, then sets it when it starts mounting (run bit 61; meaning unknown)
     unsigned int pad_F05_5 : 1;
     unsigned int pad_F05_6 : 2;
@@ -1154,30 +1203,20 @@ public:
     unsigned char pad_10DF_1 : 7;
     // FinalizeArtsEffect acts only while it is set and clears it (meaning unknown)
     bool pad_10E0;
-    unsigned char pad_10E1[0x3F];
-    // the moving kind's own state, 0x14 while it rescues m_moveRescueTarget (IsRescue, GetRescueTarget, MoveStop;
-    // the names are not the original's). An int: SetAiMoveTarget stores it as a word from its parameter's byte and
-    // AI_HanaBusterReboot compares the word with 1; IsRescue, MoveStop and GetRescueTarget compare its low byte
-    // (a word load, and, compare: the cost keeps their loads from being hoisted, where a plain byte read is), so
+    unsigned char pad_10E1[0xF];
+    // the AI move's target handle, SetAiMoveTarget's AI_MOVE_TARGET_PARAM::m_target (-1 for none; the name is not
+    // the original's)
+    gf::GF_OBJ_HANDLE* m_aiMoveTarget;
+    unsigned char pad_10F8[0x8];
+    // the moving kind's own state, 0x14 while it rescues m_aiMove.m_rescueTarget (IsRescue, GetRescueTarget,
+    // MoveStop; the names are not the original's). An int: SetAiMoveTarget stores it as a word from its parameter's
+    // byte and AI_HanaBusterReboot compares the word with 1; IsRescue, MoveStop and GetRescueTarget compare its low
+    // byte (a word load, and, compare: the cost keeps their loads from being hoisted, where a plain byte read is), so
     // they read it through GetMoveState (the accessor's name is not the original's). GetRescueTarget's one 8-byte
     // load is GVN widening its two loads.
-    int GetMoveState() const { return m_moveState & 0xFF; }
-    int m_moveState;
-    int m_moveRescueTarget;
-    unsigned char pad_1128[0xC];
-    // SetScout adds 10 to it when scouting starts (the name is not the original's)
-    float m_scoutTime;
-    // 1 for a moving kind of character: IsMove holds, IsScout/SetScout act (the name is not the original's)
-    int m_moveKind;
-    unsigned char pad_113C[0x4];
-    unsigned int pad_1140 : 1;
-    // MoveStop's requests: bit 1 for MoveStop(false), bit 2 for MoveStop(true) (the names are not the original's)
-    unsigned int m_moveStopReq : 1;
-    unsigned int m_moveStopReqArg : 1;
-    unsigned int pad_1140_3 : 1;
-    // IsScout returns it (the name is not the original's)
-    unsigned int m_isScout : 1;
-    unsigned int pad_1140_5 : 27;
+    int GetMoveState() const { return m_aiMove.m_state & 0xFF; }
+    AI_MOVE m_aiMove;
+    AI_MOVE_FLAGS m_aiMoveFlags;
     unsigned char pad_1144[0xC];
     // SetWarpDirect clears pad_1150, pad_1158, pad_1160 and pad_11A0 (meanings unknown)
     unsigned int pad_1150;

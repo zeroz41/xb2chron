@@ -1821,13 +1821,17 @@ unsigned long SCOM_ACHIEV_INC::createBladeArts(GF_OBJ_HANDLE* handle, unsigned i
     unsigned int blade = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
     GfGameUtilQuestArts::calcQuestArtsCount(blade, slot);
     unsigned int type = slot + 0x5D;
+    unsigned int bladeId = acc.getBlade(-1, false);
+    if (TUnk_E43D70::s_instance->fn_710062DF00(bladeId)) {
+        TUnk_E43D70::s_instance->fn_710062E580(bladeId, bladeId);
+    }
 #line 3448
     SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
-        SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x62, 1, acc.getBlade(-1, false));
+        SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x62, 1, bladeId);
     GfReqSmallCom::addRequestParallel(request);
 #line 3451
     request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
-        SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), type, 1, acc.getBlade(-1, false));
+        SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), type, 1, bladeId);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
@@ -1839,11 +1843,15 @@ unsigned long SCOM_ACHIEV_INC::createBladeArtsSp(GF_OBJ_HANDLE* handle, unsigned
     if (!acc.isValid() || (acc.getBladeArtsEx(false) != arts && acc.getBladeArtsEx2(false) != arts)) {
         return -1;
     }
+    unsigned int blade = acc.getBlade(-1, false);
+    if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+    }
 #line 3469
-    SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x62, 1, acc.getBlade(-1, false));
+    SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x62, 1, blade);
     GfReqSmallCom::addRequestParallel(request);
 #line 3472
-    request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x60, 1, acc.getBlade(-1, false));
+    request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x60, 1, blade);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
@@ -1852,8 +1860,12 @@ unsigned long SCOM_ACHIEV_INC::createBladeNArts(GF_OBJ_HANDLE* handle) {
     if (!acc.isValid()) {
         return -1;
     }
+    unsigned int blade = acc.getBlade(-1, false);
+    if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+    }
 #line 3484
-    SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x61, 1, acc.getBlade(-1, false));
+    SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), 0x61, 1, blade);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
@@ -1970,7 +1982,11 @@ void SCOM_ACHIEV_INC::createBackAttack(GF_OBJ_HANDLE* handle) {
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x96, 1, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x96, 1, blade);
         } while (++it != end);
     }
 }
@@ -1990,7 +2006,11 @@ void SCOM_ACHIEV_INC::createDamageMax(GF_OBJ_HANDLE* handle, unsigned int value)
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x93, value, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x93, value, blade);
         } while (++it != end);
     }
 }
@@ -2010,7 +2030,11 @@ void SCOM_ACHIEV_INC::createDamageAdd(GF_OBJ_HANDLE* handle, unsigned int value)
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x8F, value, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x8F, value, blade);
         } while (++it != end);
     }
 }
@@ -2024,7 +2048,11 @@ void SCOM_ACHIEV_INC::createDamageGet(GF_OBJ_HANDLE* handle, unsigned int value)
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x91, value, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x91, value, blade);
         } while (++it != end);
     }
 }
@@ -2038,7 +2066,11 @@ void SCOM_ACHIEV_INC::createCriticalHit(GF_OBJ_HANDLE* handle) {
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x73, 1, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x73, 1, blade);
         } while (++it != end);
     }
 }
@@ -2052,7 +2084,11 @@ void SCOM_ACHIEV_INC::createCriticalGet(GF_OBJ_HANDLE* handle) {
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x75, 1, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x75, 1, blade);
         } while (++it != end);
     }
 }
@@ -2066,7 +2102,11 @@ void SCOM_ACHIEV_INC::createKizuna(GF_OBJ_HANDLE* handle) {
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x77, 1, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x77, 1, blade);
         } while (++it != end);
     }
 }
@@ -2930,10 +2970,11 @@ static const char* const s_driverKizunaVoices[6][3] = {
 };
 
 GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createDriverKizuna(unsigned int id) {
-    if (id - 1 > 5) {
+    if (id == 0 || id > 6) {
         return nullptr;
     }
-    return GfGameVoice::playVoice(3, id, s_driverKizunaVoices[id - 1][ml::mtRand(3)], CV_PRIO(3));
+    const char* const* voices = s_driverKizunaVoices[id - 1];
+    return GfGameVoice::playVoice(3, id, voices[ml::mtRand(3)], CV_PRIO(3));
 }
 
 void SCOM_FIELD_VOICE::createQuestOrderIra() {
@@ -3160,22 +3201,12 @@ unsigned long SCOM_MISSION_COMPLETE::create(unsigned int a0) {
 bool SCOM_SET_FLAG::exec(fw::UpdateInfo const&) {
     switch (m_value) {
     case 1:
-        GfGameFlag::setLocal(1, m_value2, m_value3);
-        break;
     case 2:
-        GfGameFlag::setLocal(2, m_value2, m_value3);
-        break;
     case 4:
-        GfGameFlag::setLocal(4, m_value2, m_value3);
-        break;
     case 8:
-        GfGameFlag::setLocal(8, m_value2, m_value3);
-        break;
     case 0x10:
-        GfGameFlag::setLocal(0x10, m_value2, m_value3);
-        break;
     case 0x20:
-        GfGameFlag::setLocal(0x20, m_value2, m_value3);
+        GfGameFlag::setLocal(m_value, m_value2, m_value3);
         break;
     }
     return true;
@@ -3243,7 +3274,11 @@ void SCOM_ACHIEV_INC::createKillEnemy(GF_OBJ_HANDLE* handle) {
         unsigned short* it = blades.begin();
         unsigned short* end = blades.end();
         do {
-            create(0x64, 1, *it);
+            unsigned int blade = *it;
+            if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
+                TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
+            }
+            create(0x64, 1, blade);
         } while (++it != end);
     }
 }
@@ -3625,8 +3660,9 @@ void SCOM_PARTY_ADD::addDriver(unsigned int driver, unsigned int param) {
 
 void SCOM_PARTY_ADD::setToraBladeFollow() {
     for (mm::mtl::FixedQueue<Info, 16>::iterator it = s_info.begin(); it != s_info.end(); ++it) {
-        if ((*it).m_kind == 3 && (*it).m_driver == 4) {
-            (*it).m_isEnable = true;
+        Info& info = *it;
+        if (info.m_kind == 3 && info.m_driver == 4) {
+            info.m_isEnable = true;
             return;
         }
     }
