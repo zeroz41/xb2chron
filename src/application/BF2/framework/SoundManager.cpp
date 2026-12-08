@@ -39,10 +39,44 @@ SoundManager::~SoundManager() {
     }
 }
 
+mm::mtl::FixStr<128>* SoundManager::fn_7100197380(mm::mtl::FixStr<128>& name) {
+    if (name.length() == 0) {
+        return nullptr;
+    }
+    int slash = name.findLast('/');
+    if (slash != -1) {
+        name.erase(0, slash + 1);
+    }
+    int ext = name.findLast('.');
+    if (ext != -1) {
+        name.erase(ext);
+    }
+    return &name;
+}
+
 // Switch 2 keeps no pool memory: an empty body
 void SoundManager::attachPoolMemory(void*, unsigned int) {}
 
 void SoundManager::loadBattleSe() {
+    // Switch 2: each loaded battle sound unloads its bank first
+    if (m_battleWeaponSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleWeaponSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_battleElemSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleElemSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
+    if (m_battleSystemSe != nullptr) {
+        mm::mtl::FixStr<128> bank(m_battleSystemSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+    }
     if (m_battleWeaponSe != nullptr) {
         m_battleWeaponSe->release();
         m_battleWeaponSe = nullptr;
@@ -70,19 +104,14 @@ void SoundManager::loadBattleSe() {
 }
 
 void SoundManager::loadCommonSe() {
-    if (m_commonSe != nullptr) {
-        m_commonSe->release();
-        m_commonSe = nullptr;
-    }
+    // Switch 2: one common sound, its bank unloaded with it (no dlc_common.xsp)
+    destroyCommonSe();
     SoundResource::SetupInfo info;
     info.category = 3;
     info.priority = 0;
     info.maxSound = 0x20;
-    const char* path = "/sound/se/common.xsp";
-    if (mm::mtl::PtrSingleton<Framework>::get() != nullptr && m_dlc) {
-        path = "/sound/se/dlc_common.xsp";
-    }
-    m_commonSe = SoundResource::request(FrameworkMemory::getAllocator(6), path, info, static_cast<LOAD_PRIO>(10));
+    m_commonSe = SoundResource::request(FrameworkMemory::getAllocator(6), "/sound/se/common.xsp", info,
+                                        static_cast<LOAD_PRIO>(10));
 }
 
 bool SoundManager::finalize() {
@@ -177,6 +206,13 @@ void SoundManager::setCategoryPitch(SoundCategory category, float pitch, float f
     fn_710072C480(category, pitch, fade);
 }
 
+void SoundManager::fn_71001987C0(const char* name, int param) {
+    mm::mtl::FixStr<128> bank(name);
+    fn_7100197380(bank);
+    bank += ".bnk";
+    fn_710072CC10(bank, param);
+}
+
 void SoundManager::fn_7100198970(const mm::mtl::FixStr<128>& bank) {
     fn_710072CEC0(bank);
 }
@@ -259,6 +295,25 @@ SoundPack* SoundManager::findPack(const char* name, mm::mtl::IAllocator* allocat
         }
     }
     return nullptr;
+}
+
+bool SoundManager::fn_7100199120(SoundPack* pack) {
+    if (pack == nullptr) {
+        return false;
+    }
+    mm::mtl::List<SoundPack*>::iterator it = m_packs.begin();
+    for (; it != m_packs.end(); ++it) {
+        if (*it == pack) {
+            break;
+        }
+    }
+    if (it == m_packs.end()) {
+        return false;
+    }
+    mm::mtl::FixStr<128> bank(pack->m_name.m_str);
+    fn_7100197380(bank);
+    bank += ".bnk";
+    return fn_710072D490(bank);
 }
 
 SoundManager::Handle SoundManager::playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category) {
@@ -397,6 +452,14 @@ bool SoundManager::isLoop(Handle handle) {
     return false;
 }
 
+bool SoundManager::fn_7100199AD0(const char* name) {
+    if (isDriverEnable()) {
+        mm::mtl::FixStr<128> soundName(name);
+        return fn_710072C900(soundName);
+    }
+    return false;
+}
+
 bool SoundManager::isLoop(unsigned int id, SoundPack* pack) {
     if (!isDriverEnable()) {
         return false;
@@ -421,6 +484,12 @@ void SoundManager::pause(Handle handle, bool pause, float fade) {
     }
 }
 
+void SoundManager::fn_7100199D30(const char* name) {
+    if (name != nullptr) {
+        fn_710072AA00(name, 0.0f, false);
+    }
+}
+
 void SoundManager::stopBgmAll() {
     if (isDriverEnable()) {
         fn_710072AAC0(1);
@@ -440,12 +509,31 @@ void SoundManager::setupGameType(bool flag) {
 
 void SoundManager::registPack(SoundPack* pack) {
     m_packs.push_back(pack);
+    mm::mtl::FixStr<128> bank(pack->m_name.m_str);
+    fn_7100197380(bank);
+    bank += ".bnk";
+    fn_710072CC10(bank, 0);
 }
 
+void SoundManager::removePack(SoundPack* pack) {
+    m_packs.remove(pack);
+    mm::mtl::FixStr<128> bank(pack->m_name.m_str);
+    fn_7100197380(bank);
+    bank += ".bnk";
+    fn_710072CEC0(bank);
+}
+
+// Switch 2 unloads the common sound's bank ("<file>.bnk", fn_710072CEC0) before it releases it
 void SoundManager::destroyCommonSe() {
     if (m_commonSe != nullptr) {
-        m_commonSe->release();
-        m_commonSe = nullptr;
+        mm::mtl::FixStr<128> bank(m_commonSe->m_path.m_str);
+        fn_7100197380(bank);
+        bank += ".bnk";
+        fn_710072CEC0(bank);
+        if (m_commonSe != nullptr) {
+            m_commonSe->release();
+            m_commonSe = nullptr;
+        }
     }
 }
 
@@ -471,6 +559,23 @@ bool SoundManager::isBattleLoaded() const {
 
 // Switch 2 keeps no pool memory: an empty body
 void SoundManager::detachPoolMemory(void*, unsigned int) {}
+
+void SoundManager::fn_710019A6A0(int kind) {
+    if (isDriverEnable() && !m_dlc) {
+        switch (kind) {
+        case 1:
+            fn_710072E4D0(0.0f);
+            break;
+        case 7:
+        case 15:
+            fn_710072E4D0(16.0f / 60.0f);
+            break;
+        default:
+            fn_710072E4D0(8.0f / 60.0f);
+            break;
+        }
+    }
+}
 
 const char* SoundManager::getName() const {
     return "SoundManager";

@@ -100,19 +100,21 @@ public:
     // the index of the last `c`, -1 when there is none (inline: ml::PathUtil::getFsaPath inlines it; the name is
     // not the original's). The text's start minus one is formed as an integer: its users (ScriptManager::
     // makeFullPath, PathUtil::getNoExtName, LocalizeResource::makeLocalizeFilePath, getFsaPath) keep that address
-    // in a register and index it with the count (ldrb [base, count]); a pointer form (m_str - 1, m_str + i - 1, a
-    // stepped pointer) lets loop strength reduction fold the -1 into the load (ldurb [x, #-1]) instead
+    // in a register (a pointer form, m_str - 1, lets loop strength reduction fold the -1 into the load, ldurb
+    // [x, #-1]); the scan steps a pointer down from top + count to top (an indexed count leaves SoundManager's bank
+    // name helper fn_7100197380 and UIUtil's makeMenu*FileName with the loop registers in another order)
     int findLast(char c) const {
-        if (m_nLen == 0) {
+        long i = m_nLen;
+        const char* top = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(m_str) - 1);
+        if (i == 0) {
             return -1;
         }
-        const char* top = reinterpret_cast<const char*>(reinterpret_cast<unsigned long>(m_str) - 1);
-        long i = m_nLen;
+        const char* p = top + i;
         do {
-            if (top[i] == c) {
-                return &top[i] - m_str;
+            if (*p == c) {
+                return p - m_str;
             }
-        } while (--i != 0);
+        } while (--p != top);
         return -1;
     }
 
@@ -199,6 +201,20 @@ public:
             }
         }
         return -1;
+    }
+    // n characters from index removed, every one from index for -1 (inline: SoundManager's bank name helper
+    // fn_7100197380 and fn_7100199120 inline it as replace's first half; the name is not the original's)
+    void erase(int index, int n = -1) {
+        if (n == -1) {
+            if (index < m_nLen) {
+                m_str[index] = '\0';
+                m_nLen = index;
+            }
+        } else if (index < m_nLen) {
+            int end = index + n < m_nLen ? index + n : m_nLen;
+            strcpy(m_str + index, m_str + end);
+            m_nLen = strlen(m_str);
+        }
     }
     // n characters from index replaced with strNew, every one from index for -1 (fixstr.h asserts `strNew`; the
     // name is the symbol's)

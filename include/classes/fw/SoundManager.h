@@ -53,6 +53,22 @@ public:
     // Switch 2: releases the sound bank of that name (fn_710072CEC0; GfEvtSe::destroySe passes "<file>.bnk");
     // called on the instance, its this unused
     void fn_7100198970(const mm::mtl::FixStr<128>& bank);
+    // Switch 2: cuts name in place to its file name without the extension ("<dir>/<file>.<ext>" -> "<file>"): the
+    // sound bank's name before ".bnk" goes on (GfEvtSe::destroySe, fn_7100199120 and destroyCommonSe); called on the
+    // instance, its this unused. Null for an empty name, else the name
+    mm::mtl::FixStr<128>* fn_7100197380(mm::mtl::FixStr<128>& name);
+    // Switch 2: loads the sound bank of name ("<file>.bnk" from a path or a bank name; fn_710072CC10 with param):
+    // gf::GfEvtSe::createSe and GfFieldSound pass their "<file>.bnk" and 0; called on the instance, its this unused
+    void fn_71001987C0(const char* name, int param);
+    // Switch 2: whether the sound of that name loops (fn_710072C900; SoundPack::registSource), false without the
+    // sound device
+    bool fn_7100199AD0(const char* name);
+    // Switch 2: stops the sounds of that name at once (fn_710072AA00; SoundPack's destructor, per source); none
+    // for null
+    void fn_7100199D30(const char* name);
+    // Switch 2: hands the sound system 0 for kind 1, 16/60 for kinds 7 and 15, 8/60 otherwise (fn_710072E4D0),
+    // unless m_dlc is set or there is no sound device (fn_71005FF7F0 for BattleCharacter::ActionBladeArts)
+    void fn_710019A6A0(int kind);
     // a new handle: the next of m_uniqueID's serial numbers, category in the top byte
     static unsigned int getUniqueID(SoundCategory category);
     void setListeningPoint(const mm::Mat44& mtx);
@@ -99,6 +115,7 @@ public:
     void stopSeAll();
     // 2.0.0's symbols name it. What it does: stores its bool at 0x44C8
     void setupGameType(bool flag);
+    // Switch 2 also loads the pack's bank ("<file>.bnk") as it registers it, and unloads it as it removes it
     void registPack(SoundPack* pack);
     void removePack(SoundPack* pack);
     // releases m_commonSe (tl::TitleStateChangeGameType::update, when the game type changes)

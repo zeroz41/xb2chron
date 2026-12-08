@@ -33,6 +33,11 @@ bool fn_710072D490(const mm::mtl::FixStr<128>& bank);  // SoundManager::fn_71001
 // SoundManager::fn_7100198970's: releases a bank by name ("<name>.bnk": GfEvtSe::destroySe; the manager's
 // destructor and finalize call it too)
 void fn_710072CEC0(const mm::mtl::FixStr<128>& bank);
+// loads a bank by name ("<name>.bnk": SoundManager::registPack and fn_71001987C0; every caller passes 0 as the
+// second, a 32-bit value fn_710072CC40 stores with the request)
+void fn_710072CC10(const mm::mtl::FixStr<128>& bank, int param);
+// stores value in the sound system's object (lbl_71011BEFC8 +0xF4) when there is one (SoundManager::fn_710019A6A0)
+void fn_710072E4D0(float value);
 }  // namespace fw
 
 #endif

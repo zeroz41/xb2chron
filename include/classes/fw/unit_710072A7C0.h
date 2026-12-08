@@ -6,6 +6,9 @@ namespace fw {
 // stops the sound of a handle over fade (SoundManager::stopSe/stopVoice/stopBgm; the fade passed by reference,
 // the last argument false at every SoundManager call)
 void fn_710072A810(unsigned long handle, const float& fade, bool flag);
+// stops the sounds of a name over fade (milliseconds: fade * 1000, none when flag is set; SoundManager::
+// fn_7100199D30 passes 0 and false)
+void fn_710072AA00(const char* name, const float& fade, bool flag);
 }  // namespace fw
 
 #endif
