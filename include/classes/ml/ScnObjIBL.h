@@ -2,6 +2,8 @@
 #define CLASSES_ML_SCNOBJIBL_H
 
 #include "classes/ml/ScnObj.h"
+#include "classes/ml/threadval.h"
+#include "ml/AttrTransform.h"
 
 namespace ml { class WinProc; }
 namespace mm { class Vec3; }
@@ -19,8 +21,17 @@ public:
     virtual void dispDebugWindow(bool, char const*, ml::WinProc*) {}  // slot 11
     virtual void setName(char const*) = 0;  // slot 12
 
-    unsigned int m_disp : 1;  // isDisp (the name is not the original's)
-    unsigned int pad_bits : 31;  // unknown flags: isDisp loads the whole 32-bit unit
+    // Switch 2 keeps the transform per thread (the constructor, 0x7100BBDA80, builds the threadval at 0x20 with its
+    // out-of-line constructor 0x7100BBDBA0 and table lbl_7100E64348, clears the calculation copy with
+    // AttrTransform::clear and copies it; each copy is 0x140 bytes). The struct and its names are not the original's
+    struct RENDER_INFO {
+        AttrTransform m_trans;
+    };
+    threadval<RENDER_INFO> m_info;  // 0x20 (the name is not the original's)
+    unsigned int m_disp : 1;  // 0x850 isDisp (the name is not the original's)
+    // the rest of the word: the constructor clears it with m_disp (one store), isDisp loads the whole 32-bit unit;
+    // no reader found (the name is not the original's)
+    unsigned int m_reservedBits : 31;
 };
 }  // namespace ml
 

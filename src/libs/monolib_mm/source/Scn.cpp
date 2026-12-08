@@ -404,7 +404,7 @@ void ScnCamMan::update() {
     if (view != nullptr) {
         ScnObjCam* cam = getCam(-1);
         mm::Pnt<int> size = view->getClientSize(false);
-        ScnObjCam::RENDER_INFO* info = cam->m_info.m_cpu;
+        threadval<ScnObjCam::RENDER_INFO>::VALUE* info = cam->m_info.m_cpu;
         if (info->m_size != size) {
             info->m_size.x = size.x;
             info->m_size.y = size.y;
@@ -692,7 +692,7 @@ void ScnObjCam::updateFovNearFar() {
 }
 
 void ScnObjCam::setDist(const float& dist) {
-    RENDER_INFO* info = m_info.m_cpu;
+    threadval<RENDER_INFO>::VALUE* info = m_info.m_cpu;
     info->m_dist = dist;
     const mm::Mat44& rot = info->m_transform.m_worldMat;
     mm::Vec3 offset(0.0f, 0.0f, dist);
@@ -705,7 +705,7 @@ void ScnObjCam::setDist(const float& dist) {
 }
 
 void ScnObjCam::apply() {
-    RENDER_INFO* info = m_info.m_render;
+    threadval<RENDER_INFO>::VALUE* info = m_info.m_render;
     const mm::Rect<int>& viewport = DevGraph::getViewport();
     if (viewport.w != 0 && viewport.h != 0) {
         info->m_aspect = static_cast<float>(viewport.w) / static_cast<float>(viewport.h);
@@ -900,7 +900,11 @@ bool ScnDebugManipuTrans::checkMouseButtonUp(EventView*) {
     return true;
 }
 
-ScnObjIBL::ScnObjIBL(Scn* scn) : ScnObj(scn, 5), m_disp(true), pad_bits(0) {}
+ScnObjIBL::ScnObjIBL(Scn* scn) : ScnObj(scn, 5), m_disp(false), m_reservedBits(0) {
+    m_info.m_cpu->m_trans.clear();
+    m_info.setCopy();
+    m_disp = true;
+}
 
 unsigned int Scn::thRenderKillTerminate(void* scn, void*) {
     Scn* self = static_cast<Scn*>(scn);

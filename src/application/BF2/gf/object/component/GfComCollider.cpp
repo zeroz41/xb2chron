@@ -19,7 +19,8 @@
 
 namespace gf {
 
-GfComCollider::GfComCollider() : m_coliObjects(getAllocator(ALLOCATOR(0))), m_userData(nullptr) {
+GfComCollider::GfComCollider()
+    : m_coliObjects(getAllocator(ALLOCATOR(0))), m_userData(nullptr), m_poseModifier(getAllocator(ALLOCATOR(0))) {
     m_userData.m_owner = this;  // in the body: the original stores it after the pose modifier's constructor
 }
 

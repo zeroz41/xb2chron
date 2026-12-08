@@ -81,8 +81,9 @@ public:
         IScnRender* m_render;
         SCNPRIO_CB m_prio;  // thUpAfter sets it as the DebDraw priority around the call
         bool pad_c;         // addRenderCB's last argument
-        bool m_after;       // thUpAfter calls cbRenderAfter only for these
-        bool m_removed;     // removeRenderCB sets it; move skips these
+        // m_after/m_removed: thUpAfter and move test the whole byte (cbz/cbnz), not a bool's bit
+        unsigned char m_after;    // thUpAfter calls cbRenderAfter only for these
+        unsigned char m_removed;  // removeRenderCB sets it; move skips these
     };
 
     ScnPoolObj* m_pool;  // 0x20 releaseItem gives items back to it (the name is not the original's)

@@ -1706,7 +1706,7 @@ mm::Pnt<int> WinView::getClientSize(bool cpu) const {
     if (m_fullScreen) {
         return mm::Pnt<int>(DevGraph::getRootWidth(), DevGraph::getRootHeight());
     }
-    const RENDER_INFO* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
+    const threadval<RENDER_INFO>::VALUE* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
     return mm::Pnt<int>(info->m_size.x - info->m_viewOfs[0] - info->m_viewOfs[2],
                         info->m_size.y - info->m_viewOfs[1] - info->m_viewOfs[3]);
 }
@@ -1800,7 +1800,7 @@ void WinView::initializeClientScreen(bool skip) {
 }
 
 mm::Pnt<int> WinView::getFrameAbsPos(bool cpu) const {
-    const RENDER_INFO* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
+    const threadval<RENDER_INFO>::VALUE* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
     mm::Pnt<int> pos = info->m_frame.m_pos;
     WinViewRoot* root = WinViewRoot::get();
     WorkObj* parent = m_parent;
@@ -1810,7 +1810,7 @@ mm::Pnt<int> WinView::getFrameAbsPos(bool cpu) const {
             int y;
             int x;
             if (!view->m_fullScreen) {
-                const RENDER_INFO* parentInfo = cpu ? view->m_renderInfo.m_cpu : view->m_renderInfo.m_render;
+                const threadval<RENDER_INFO>::VALUE* parentInfo = cpu ? view->m_renderInfo.m_cpu : view->m_renderInfo.m_render;
                 mm::Pnt<int> ofs = parentInfo->m_frame.getClientOfs();
                 x = parentInfo->m_frame.m_pos.x + ofs.x;
                 y = parentInfo->m_frame.m_pos.y + ofs.y;
@@ -1933,7 +1933,7 @@ bool WinViewRoot::isCurrentChild(const WinView* parent, const WinView* view) {
 }
 
 bool WinView::isSplit(bool cpu) const {
-    const RENDER_INFO* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
+    const threadval<RENDER_INFO>::VALUE* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
     return WinViewRoot::getView(info->m_splitFrame.m_viewWid[0]) != nullptr &&
            WinViewRoot::getView(info->m_splitFrame.m_viewWid[1]) != nullptr;
 }
@@ -1960,13 +1960,13 @@ mm::Rect<int> WinView::getClientScissorRect(bool cpu) const {
     WinViewRoot* root = WinViewRoot::get();
     const WinView* parent = static_cast<const WinView*>(m_parent);
     if (root != m_parent && parent != nullptr && parent->isSplit(true)) {
-        const RENDER_INFO* info = cpu ? parent->m_renderInfo.m_cpu : parent->m_renderInfo.m_render;
+        const threadval<RENDER_INFO>::VALUE* info = cpu ? parent->m_renderInfo.m_cpu : parent->m_renderInfo.m_render;
         if (WinViewRoot::getView(parent->m_renderInfo.m_cpu->m_splitFrame.m_viewWid[0]) == this) {
             return info->m_splitFrame.getScissorRect1();
         }
         return info->m_splitFrame.getScissorRect2();
     }
-    const RENDER_INFO* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
+    const threadval<RENDER_INFO>::VALUE* info = cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render;
     int x;
     int y;
     int w;

@@ -11,8 +11,9 @@ extern unsigned char g_devLangMode;
 // table 0x7100B769C8
 class DevSettingNx {
 public:
-    // inline: ml::DeviceNx::createDevice builds it (the original has no out-of-line copy); it resets the language mode
-    DevSettingNx() { g_devLangMode = 0; }
+    // out of line on Switch 2 (ml::DeviceNx::createDevice calls it); unlike Switch 1's inline copy it leaves the
+    // language mode alone (it only stores the table)
+    DevSettingNx();
     virtual ~DevSettingNx();  // slot 0
     virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3

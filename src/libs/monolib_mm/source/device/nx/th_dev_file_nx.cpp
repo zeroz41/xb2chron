@@ -2060,6 +2060,8 @@ DevPerfConfig DevPerfNx::getPerfConfig(DevPerfMode mode) const {
     return m_perfConfig[mode];
 }
 
+DevSetting::DevSetting() : m_impl(nullptr) {}
+
 DevSetting::~DevSetting() {
     if (m_impl != nullptr) {
         delete m_impl;
@@ -2669,6 +2671,19 @@ void DevPadNx::Impl::fn_7100B91940(int id) {
             player.Stop();
         }
     }
+}
+
+bool DevPadNx::Impl::fn_7100B91A50(unsigned int id) {
+    if (id >= 256) {
+        return false;
+    }
+    for (PadData& pad : m_pads) {
+        nn::hid::VibrationPlayer& player = pad.m_vibEntries[id].m_player;
+        if (player.IsPlayable() && player.IsPlaying()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 DevPadNx::~DevPadNx() {}
@@ -3930,6 +3945,8 @@ bool DevTouchNx::createDevice() {
 }
 
 void DevTouchNx::releaseDevice() {}
+
+DevSettingNx::DevSettingNx() {}
 
 DevSettingNx::~DevSettingNx() {}
 

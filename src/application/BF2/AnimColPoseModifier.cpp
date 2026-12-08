@@ -12,7 +12,8 @@
 
 namespace fw {
 
-AnimColPoseModifier::AnimColPoseModifier() : m_model(nullptr), m_coli(nullptr) {}
+AnimColPoseModifier::AnimColPoseModifier(mm::mtl::IAllocator* allocator)
+    : m_model(nullptr), m_coli(nullptr), m_boneIndices(allocator) {}
 
 AnimColPoseModifier::~AnimColPoseModifier() {}
 
@@ -29,7 +30,6 @@ void AnimColPoseModifier::bind(ModelObject* model, ColiObject* coli, mm::mtl::IA
     if (!isBound()) {
         return;
     }
-    m_boneIndices.setAllocator(allocator);
     idcoli::IDColiParmsBone bones(m_coli->m_coliObj);
     ml::ScnObjAccResNode nodes(m_model->getInterface());
     unsigned int count = bones.getBoneMax();

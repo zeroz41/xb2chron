@@ -14,9 +14,11 @@ namespace fw {
 // AnimationManager as an after-modifier)
 class AnimColPoseModifier : public ::fw::AnimAfterModifierInterface {
 public:
-    AnimColPoseModifier();
+    // the bone index list allocates from `allocator` (GfComCollider passes getAllocator(0))
+    explicit AnimColPoseModifier(mm::mtl::IAllocator* allocator);
     virtual ~AnimColPoseModifier();  // slot 0
     virtual void apply();  // slot 2
+    // the allocator is unused: the constructor gave the bone index list its allocator
     void bind(fw::ModelObject* model, fw::ColiObject* coli, mm::mtl::IAllocator* allocator);
     void unbind();
     // whether bind gave it both (inline: the name is not the original's)
