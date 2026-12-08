@@ -3,6 +3,7 @@
 
 #include "mm/MMStdBase.h"
 #include "mm/mtl/Bitflag.h"
+#include <new>
 
 // mm_lib's mm_mtl/internal/fixed_object_allocator.h, as the including file's include path named it (see
 // mm/mtl/FixStr.h); only monolib_mm's citation is known so far
@@ -29,6 +30,31 @@ public:
 
     // a free slot's object, constructed (mtl::MemManager::Region's copy 0x71006E8910); not written yet
     T* allocate();
+    // the first free slot's object, constructed, and its slot in index; nullptr when every slot is in use (Switch 2's
+    // mtl::MemManager::Region copy is inlined into fn_7100BD8180, which makes the handle from the slot)
+    T* allocate(unsigned int* index) {
+        for (unsigned int i = 0; i < m_capacity; i++) {
+            if (m_allocated == N) {
+                break;
+            }
+            if (!m_used.testAt(i)) {
+                T* p = new (&m_buffer[i * static_cast<unsigned int>(sizeof(T))]) T;
+                m_used.setAt(i);
+                ++m_allocated;
+                *index = i;
+                return p;
+            }
+        }
+        return nullptr;
+    }
+    // the object in slot index while the slot is in use, else nullptr (Switch 2's MemManager looks a handle's region
+    // up with it; the name is not the original's)
+    T* get(unsigned int index) {
+        if (index < N && m_used.testAt(index)) {
+            return reinterpret_cast<T*>(reinterpret_cast<unsigned long*>(m_buffer) + index * static_cast<unsigned int>(sizeof(T) / sizeof(unsigned long)));
+        }
+        return nullptr;
+    }
     // the slot at index constructed, none when it is in use (DevFileTh::Impl::checkValidFile walks the slots from a
     // cursor with it); not written yet
     T* allocate(unsigned int index);

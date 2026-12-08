@@ -105,6 +105,9 @@ public:
     // the region whose memory holds p, searched from the handle's region (none: every region)
     static Region* getArea_section(const ALLOC_HANDLE& handle, const void* p);
 
+    // Switch 2: a region constructed in a free slot of _region, its handle its slot + 1, under the handle lock and
+    // the allocation lock's write side (create's two forms call it; the name is not known)
+    static Region* fn_7100BD8180();
     static ::mm::mtl::FixedObjectAllocator<Region, 512>* _region;  // the regions (initialize makes it)
     static ::mm::mtl::FixedVector<HandleRegion, 512> _existHandle;
 

@@ -8,13 +8,81 @@
 #include "ml/CriticalSection.h"
 #include "mtl/MemManager.h"
 #include "classes/mtl/MemHandlebaseAllocator.h"
+#include "classes/mtl/IMemAllocator.h"
+#include "nn/os.h"
+
+// Switch 2 calls into the code after this unit (0x7100BDDB40.., not split yet) that the names do not cover:
+// initialize's last step, terminate's first, and fn_7100BD7BF0's tail call (sets up a 0xF00000000-byte range)
+void fn_7100BDDB50();
+void fn_7100BDDB80();
 
 namespace mtl {
 
-class IMemAllocator;
+// Switch 2: the lock every allocation and deallocation holds to read the regions (MemManager::allocate,
+// deallocate, the operators new and delete) and that a new region holds to write them (fn_7100BD8180): readers wait
+// while a writer is in and writers while readers are, sleeping 1 ms and counting the waits. One instance,
+// lbl_71018DD7C0 (the static initializer zeroes both counts). The class's and members' names are not the original's
+class MemManagerLock {
+public:
+    MemManagerLock() {
+        __atomic_store_n(&m_writers, 0, __ATOMIC_SEQ_CST);
+        __atomic_store_n(&m_readers, 0, __ATOMIC_SEQ_CST);
+    }
+    void lockRead() {
+        while (__atomic_load_n(&m_writers, __ATOMIC_ACQUIRE) != 0) {
+            nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
+            m_waits++;
+        }
+        __atomic_fetch_add(&m_readers, 1, __ATOMIC_ACQUIRE);
+    }
+    void unlockRead() { __atomic_fetch_sub(&m_readers, 1, __ATOMIC_ACQUIRE); }
+    void lockWrite() {
+        while (__atomic_load_n(&m_readers, __ATOMIC_ACQUIRE) != 0) {
+            nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
+            m_waits++;
+        }
+        __atomic_fetch_add(&m_writers, 1, __ATOMIC_ACQUIRE);
+    }
+    void unlockWrite() { __atomic_fetch_sub(&m_writers, 1, __ATOMIC_ACQUIRE); }
 
-// an allocator and its memory as the manager keeps it (FixedObjectAllocator<Region, 512>). Member names other than
-// initialize/destroy are not the original's
+    int m_writers;  // writers in
+    int m_readers;  // readers in
+    int m_waits;  // sleeps taken waiting (both sides)
+};
+
+// Switch 2's allocator kind 3 (getType() 3): createAllocator makes it in 0x80 bytes of the manager's heap with the
+// constructor fn_7100BDDCD0 (table lbl_7100E654B8, code after this unit, not split yet). Only what MemManager reads
+// or writes is declared; the class's and members' names are not the original's
+class Kind3Allocator : public IMemAllocator {
+public:
+    unsigned char pad_8[0x44];
+    // setHaltAlloc, setWarnAlloc and setLogAlloc store whether any of the region's three switches is off
+    bool m_anySwitchOff;  // 0x4C
+};
+
+// Switch 2: what a region holds of its allocator: the allocator, its memory and figures and the region's name
+// (MemManager::Region's member at 0x30). The class name is the 2.0.0 symbols' (AllocatorWrapper::clear names the
+// function Region's destructor calls on this member, 0x7100BD7BC0); the member names are not the original's
+class AllocatorWrapper {
+public:
+    // empties every field (0x7100BD7BA0; out of line, the region's constructor calls it)
+    AllocatorWrapper();
+    // nothing to do in this build (0x7100BD7BC0, a ret, right after the constructor; the region's destructor calls
+    // it on its member. The symbols name that address AllocatorWrapper::clear; the call is a member destructor's)
+    ~AllocatorWrapper();
+
+    IMemAllocator* m_allocator;  // 0x0
+    void* m_memory;  // 0x8 (initialize's p)
+    unsigned long m_size;  // 0x10 (getTotalSize)
+    unsigned long m_allocCount;  // 0x18: allocations handed out (allocate_section counts them)
+    mm::mtl::FixStr<64> m_name;  // 0x20
+};
+
+// an allocator and its memory as the manager keeps it (FixedObjectAllocator<Region, 512>, 0x560 bytes on Switch 2:
+// FixedObjectAllocator<Region, 512>'s used flags sit at 0xAC000, MemManager::getTopAdr indexes slots by index * 0xAC
+// words). Switch 2 makes it polymorphic: table lbl_7100E652E0 (slot 0 the destructor 0x7100BDB530, slot 1 its
+// deleting form 0x7100BDB580, slots 2 and 3 empty functions), stored by its constructor inlined into
+// fn_7100BD8180. Member names other than initialize/destroy are not the original's
 class MemManager::Region {
 public:
     enum {
@@ -26,6 +94,12 @@ public:
         FLAG_LOG_ALLOC = 1 << 5,  // setLogAlloc's bit
         FLAG_OWN_MEMORY = 1 << 6,  // create(void*, ...) sets it: the memory was handed in, not taken from a parent
     };
+
+    // fn_7100BD8180 constructs one in a free slot: every handle 0, no top, alignment 1, no flags
+    Region() : m_top(nullptr), m_alignment(1), m_flags(0) {}
+    virtual ~Region() {}  // slot 0
+    virtual void fn_7100BDAAF0();  // slot 2: empty in this build (the name is not known)
+    virtual void fn_7100BDAB00();  // slot 3: empty in this build (the name is not known)
 
     // takes the allocator, the memory and its size, the name ("no name" when none) and the two flags, then has the
     // allocator create itself in the memory
@@ -51,21 +125,19 @@ public:
     // the name is inferred from the allocator's slot)
     void checkLeakMemory();
 
-    IMemAllocator* m_allocator;  // 0x0
-    void* m_memory;  // 0x8 (initialize's p)
-    unsigned long m_size;  // 0x10 (getTotalSize)
-    unsigned long m_allocCount;  // 0x18: allocations handed out (allocate_section counts them)
-    mm::mtl::FixStr<64> m_name;  // 0x20
-    unsigned char pad_64[0x4];
-    ALLOC_HANDLE m_handle;  // 0x68
-    void* m_top;  // 0x70 (getTopAdr; destroy gives it back to the parent)
-    ALLOC_HANDLE m_parent;  // 0x78 (destroy looks the parent up by it)
-    ml::CriticalSectionNC m_cs;  // 0x80
-    unsigned long m_alignment;  // 0xA8 (allocate_section rounds sizes up to it; initialize sets 1)
-    unsigned int m_flags;  // 0xB0
-    // 0xB4: the regions create(ALLOC_HANDLE, ...) made inside this one (FixedList<ALLOC_HANDLE, 128>::erase/assign
-    // are 3.0.1 symbols; 1.0.0 has Region::addChild/removeChild; FixedObjectAllocator<Region, 512>::deallocate
-    // clears it at 0xB4..0x548, sizeof(Region) 0x548). The member's name is inferred
+    ml::CriticalSectionNC m_cs;  // 0x8
+    AllocatorWrapper m_wrapper;  // 0x30: the allocator, its memory and figures, the name
+    // 0x98: the mm::mtl::IAllocator over this region's handle MemManager::getAllocator hands out (table
+    // lbl_7100E652B0; fn_7100BD8180 stores the region's handle in it as in m_handle)
+    MemHandlebaseAllocator m_handleAllocator;
+    ALLOC_HANDLE m_handle;  // 0xA8: slot index + 1
+    void* m_top;  // 0xB0 (getTopAdr; destroy gives it back to the parent)
+    ALLOC_HANDLE m_parent;  // 0xB8 (destroy looks the parent up by it)
+    unsigned long m_alignment;  // 0xC0 (allocate_section rounds sizes up to it; initialize sets 1)
+    unsigned int m_flags;  // 0xC8
+    // 0xCC: the regions create(ALLOC_HANDLE, ...) made inside this one (FixedList<ALLOC_HANDLE, 128>::erase/assign
+    // are 3.0.1 symbols; 1.0.0 has Region::addChild/removeChild; the region's destructor clears it at 0xCC..0x560).
+    // The member's name is inferred
     mm::mtl::FixedList<ALLOC_HANDLE, 128> m_children;
 };
 

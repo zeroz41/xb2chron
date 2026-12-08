@@ -84,6 +84,19 @@ public:
         m_flags[word] &= ~mask;
     }
 
+    // tests one flag in its word (FixedObjectAllocator<mtl::MemManager::Region, 512>'s allocate, inlined into
+    // mtl::MemManager::fn_7100BD8180, reads word index >> 5 with mask 1 << index; the name is not the original's)
+    bool testAt(unsigned int index) const {
+        return ((m_flags[index >> 5] >> (index & 31UL)) & 1) != 0;
+    }
+
+    // sets one flag in its word (the same allocate; the name is not the original's)
+    void setAt(unsigned int index) {
+        unsigned int word = index >> 5;
+        unsigned int mask = 1UL << (index & 31UL);
+        m_flags[word] |= mask;
+    }
+
     // sets or clears a flag in its word (GfObjUtil::setFlag; the name is not the original's)
     void change(unsigned int index, bool on) {
 #line 89 MM_MTL_BITFLAG_PATH
@@ -109,9 +122,7 @@ public:
     bool operator[](unsigned int index) const {
 #line 119 MM_MTL_BITFLAG_PATH
         MM_ASSERT(index < Size);
-        unsigned int word = index >> 5;
-        unsigned int mask = 1UL << (index & 31UL);
-        return (m_flags[word] & mask) != 0;
+        return ((m_flags[index >> 5] >> (index & 31UL)) & 1) != 0;
     }
 
     unsigned int m_flags[(Size + 31) / 32];  // a word for every 32 flags or part of 32 (GfGameScene's Bitflag<6>)

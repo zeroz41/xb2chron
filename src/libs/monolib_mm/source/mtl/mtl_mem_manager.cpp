@@ -6425,6 +6425,9 @@ void* CallStackManager::m_buffer;
 unsigned long CallStackManager::m_bufferSize;
 unsigned int CallStackManager::MAX_ALLOCATE_SIZE = 0x4000;
 
+// the allocation lock (lbl_71018DD7C0; the name is not the original's)
+static MemManagerLock s_allocLock;
+
 // the heap createAllocator makes the allocators in
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100ED26D0)
 static mm::mtl::HeapAllocator s_allocatorHeap;
@@ -6482,8 +6485,8 @@ DlAllocator::~DlAllocator() {}
 
 }  // namespace mtl
 
-void operator delete(void* p) noexcept {
-    mtl::MemManager::deallocate(p, 0, false);
+void operator delete(void* p, unsigned long) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
 }
 
 namespace mtl {
@@ -6663,16 +6666,8 @@ void DlAllocator::log(MemoryInfo* info, bool flag) const {
     }
 }
 
-void DlAllocator::log_callSTack(void* p) const {
-    if (p != nullptr && m_mspace != nullptr) {
-        unsigned long size;
-        Footer* footer = getNewInfo(p, size);
-        if (static_cast<int>(size) > 0 && footer != nullptr && footer->m_info != nullptr &&
-            footer->m_magic == FOOTER_MAGIC) {
-            footer->m_info->log();
-        }
-    }
-}
+// Switch 2 keeps no call stacks: an empty body (0x7100BD7610, the vtable's slot 11)
+void DlAllocator::log_callSTack(void* p) const {}
 
 void DlAllocator::memoryInfo(MemoryInfo* info) const {
     mstate ms = static_cast<mstate>(m_mspace);
@@ -6821,40 +6816,40 @@ int DlAllocator::getMemInfo1(MemoryInfo1* info, unsigned int num) const {
     return 0;
 }
 
+AllocatorWrapper::AllocatorWrapper() : m_allocator(nullptr), m_memory(nullptr), m_size(0), m_allocCount(0) {}
+
+AllocatorWrapper::~AllocatorWrapper() {}
+
 void MemManager::initialize() {
-    CallStackManager::m_maxAllocate = 0;
-    CallStackManager::m_nowAllocate = 0;
-    CallStackManager::m_maxAllocateSize = 0;
-    CallStackManager::m_nowAllocateSize = 0;
-    CallStackManager::m_bufferSize = 0;
-    CallStackManager::m_maxRefCount = 0;
-    unsigned long size = CallStackManager::MAX_ALLOCATE_SIZE * 0xA8UL;
-    CallStackManager::m_buffer = malloc(size);
-    if (CallStackManager::m_buffer != nullptr) {
-        CallStackManager::m_allocator.create(CallStackManager::m_buffer, size, "CallStackAllocator");
-        CallStackManager::m_bufferSize = size;
-    }
-    s_allocatorHeap.create(s_allocatorHeapBuffer, sizeof(s_allocatorHeapBuffer), "MemManagerHeap");
-    s_ptrMap.clear();
+    s_allocatorHeap.create(s_allocatorHeapBuffer, sizeof(s_allocatorHeapBuffer), "");
     _region = new (s_allocatorHeap.allocate(sizeof(::mm::mtl::FixedObjectAllocator<Region, 512>), 8))
         ::mm::mtl::FixedObjectAllocator<Region, 512>();
+    fn_7100BDDB50();
     s_bInitialize = true;
 }
 
 void MemManager::terminate() {
-    clear();
-    if (CallStackManager::m_buffer != nullptr) {
-        CallStackManager::m_allocator.destroy(false);
-        free(CallStackManager::m_buffer);
-        CallStackManager::m_buffer = nullptr;
-        CallStackManager::m_bufferSize = 0;
-    }
     s_bInitialize = false;
+    fn_7100BDDB80();
     _region->clear();
     s_allocatorHeap.deallocate(_region);
     _region = nullptr;
-    s_ptrMap.clear();
     s_allocatorHeap.destroy(true);
+}
+
+MemManager::Region* MemManager::fn_7100BD8180() {
+    ml::CS cs(getHandleCS());
+    s_allocLock.lockWrite();
+    unsigned int index;
+    Region* region = _region->allocate(&index);
+    if (region != nullptr) {
+        ALLOC_HANDLE handle;
+        handle.m_handle = index + 1;
+        region->m_handle = handle;
+        region->m_handleAllocator.m_handle = handle;
+    }
+    s_allocLock.unlockWrite();
+    return region;
 }
 
 void MemManager::clear() {
@@ -6878,20 +6873,20 @@ void MemManager::Region::destroy() {
         m_flags |= FLAG_RELEASED;
         deallocate_section(m_top);
     }
-    if (m_allocator != nullptr) {
+    if (m_wrapper.m_allocator != nullptr) {
         // the original asks the allocator its type (vtable slot 4) and destroys every type the same way
-        switch (m_allocator->getType()) {
+        switch (m_wrapper.m_allocator->getType()) {
         default:
-            if (IMemAllocator* allocator = m_allocator) {
+            if (IMemAllocator* allocator = m_wrapper.m_allocator) {
                 allocator->~IMemAllocator();
                 s_allocatorHeap.deallocate(allocator);
             }
             break;
         }
-        m_size = 0;
-        m_allocCount = 0;
-        m_allocator = nullptr;
-        m_memory = nullptr;
+        m_wrapper.m_size = 0;
+        m_wrapper.m_allocCount = 0;
+        m_wrapper.m_allocator = nullptr;
+        m_wrapper.m_memory = nullptr;
     }
 }
 
@@ -6906,11 +6901,11 @@ void MemManager::Region::initialize(IMemAllocator* allocator, void* p, unsigned 
     m_parent.m_handle = 0;
     m_handle.m_handle = 0;
     m_top = p;
-    m_allocator = allocator;
-    m_memory = p;
-    m_size = size;
-    m_allocCount = 0;
-    m_name = name != nullptr ? name : "no name";
+    m_wrapper.m_allocator = allocator;
+    m_wrapper.m_memory = p;
+    m_wrapper.m_size = size;
+    m_wrapper.m_allocCount = 0;
+    m_wrapper.m_name = name != nullptr ? name : "no name";
     if (allocator != nullptr) {
         allocator->create(p, size, name);
     }
@@ -6923,7 +6918,7 @@ ALLOC_HANDLE MemManager::create(void* p, unsigned long size, const char* name, b
     if (allocator == nullptr) {
         return handle;
     }
-    Region* region = _region->allocate();
+    Region* region = fn_7100BD8180();
     region->initialize(allocator, p, size, name, false, flag);
     region->m_flags |= Region::FLAG_OWN_MEMORY;
     {
@@ -6960,7 +6955,7 @@ ALLOC_HANDLE MemManager::create(ALLOC_HANDLE parent, unsigned long size, const c
         if (p == nullptr) {
             return ALLOC_HANDLE();
         }
-        Region* region = _region->allocate();
+        Region* region = fn_7100BD8180();
         region->initialize(allocator, p, size, name, true, flag);
         region->m_flags &= ~Region::FLAG_OWN_MEMORY;
         unsigned int id = s_ptrMap.issue();
@@ -6985,21 +6980,21 @@ inline void* MemManager::Region::allocate(unsigned long size, unsigned long alig
     }
     if ((m_flags & FLAG_LOCKED) && !flag) {
         ml::CSNC lock(m_cs);
-        if (m_allocator == nullptr) {
+        if (m_wrapper.m_allocator == nullptr) {
             return nullptr;
         }
-        void* p = m_allocator->allocate(size, alignment, file, line);
+        void* p = m_wrapper.m_allocator->allocate(size, alignment, file, line);
         if (p != nullptr) {
-            m_allocCount++;
+            m_wrapper.m_allocCount++;
         }
         return p;
     }
-    if (m_allocator == nullptr) {
+    if (m_wrapper.m_allocator == nullptr) {
         return nullptr;
     }
-    void* p = m_allocator->allocate(size, alignment, file, line);
+    void* p = m_wrapper.m_allocator->allocate(size, alignment, file, line);
     if (p != nullptr) {
-        m_allocCount++;
+        m_wrapper.m_allocCount++;
     }
     return p;
 }
@@ -7095,46 +7090,39 @@ void MemManager::erase(ALLOC_HANDLE handle) {
 }
 
 mm::mtl::IAllocator* MemManager::getAllocator(ALLOC_HANDLE handle) {
-    ml::CS cs(getHandleCS());
-    if (handle.m_handle != 0) {
-        Region* region = s_ptrMap.find(handle.m_handle);
-        if (region != nullptr) {
-            HandleRegion* it = _existHandle.begin();
-            for (; it != _existHandle.end(); ++it) {
-                if (it->m_handle.m_handle == handle.m_handle && it->m_region == region) {
-                    break;
-                }
-            }
-            if (it != _existHandle.end()) {
-                return &it->m_allocator;
-            }
-        }
+    Region* region = _region->get(handle.m_handle - 1);
+    if (region == nullptr) {
+        return nullptr;
     }
-    return nullptr;
+    return &region->m_handleAllocator;
 }
 
 void* MemManager::allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
-                           int line) {
-    ml::CS cs(getAllocCS());
-    return allocate_section(handle, size, alignment, name, line);
+                          int line) {
+    s_allocLock.lockRead();
+    void* p = allocate_section(handle, size, alignment, name, line);
+    s_allocLock.unlockRead();
+    return p;
 }
 
 void MemManager::deallocate(void* p, unsigned long, unsigned long) {
+    s_allocLock.lockRead();
     if (s_bInitialize) {
         deallocate_section(p);
     }
+    s_allocLock.unlockRead();
 }
 
 inline void MemManager::Region::deallocate(void* p, unsigned long, bool flag) {
     if ((m_flags & FLAG_LOCKED) && !flag) {
         ml::CSNC lock(m_cs);
-        if (p != nullptr && m_allocator != nullptr) {
-            m_allocator->deallocate(p, 0);
-            m_allocCount--;
+        if (p != nullptr && m_wrapper.m_allocator != nullptr) {
+            m_wrapper.m_allocator->deallocate(p, 0);
+            m_wrapper.m_allocCount--;
         }
-    } else if (p != nullptr && m_allocator != nullptr) {
-        m_allocator->deallocate(p, 0);
-        m_allocCount--;
+    } else if (p != nullptr && m_wrapper.m_allocator != nullptr) {
+        m_wrapper.m_allocator->deallocate(p, 0);
+        m_wrapper.m_allocCount--;
     }
 }
 
@@ -7177,15 +7165,15 @@ void MemManager::deallocate_section(void* p) {
 inline void* MemManager::Region::reallocate(void* p, unsigned long size, bool flag) {
     if ((m_flags & FLAG_LOCKED) && !flag) {
         ml::CSNC lock(m_cs);
-        if (m_allocator == nullptr) {
+        if (m_wrapper.m_allocator == nullptr) {
             return nullptr;
         }
-        return m_allocator->reallocate(p, size);
+        return m_wrapper.m_allocator->reallocate(p, size);
     }
-    if (m_allocator == nullptr) {
+    if (m_wrapper.m_allocator == nullptr) {
         return nullptr;
     }
-    return m_allocator->reallocate(p, size);
+    return m_wrapper.m_allocator->reallocate(p, size);
 }
 
 inline void* MemManager::reallocate_section(void* p, unsigned long size, bool flag) {
@@ -7203,8 +7191,8 @@ void* MemManager::reallocate(void* p, unsigned long size) {
 
 inline void MemManager::Region::memoryInfo(MemoryInfo* info) {
     ml::CSNC lock(m_cs);
-    if (m_allocator != nullptr) {
-        m_allocator->memoryInfo(info);
+    if (m_wrapper.m_allocator != nullptr) {
+        m_wrapper.m_allocator->memoryInfo(info);
     }
     info->m_top = m_top;
 }
@@ -7229,7 +7217,7 @@ unsigned long MemManager::maxAllocSize(ALLOC_HANDLE handle) {
 }
 
 inline bool MemManager::Region::empty() const {
-    return m_allocator == nullptr;
+    return m_wrapper.m_allocator == nullptr;
 }
 
 bool MemManager::getMemoryInfo(ALLOC_HANDLE handle, MemoryInfo* info) {
@@ -7246,14 +7234,14 @@ bool MemManager::getMemoryInfo(ALLOC_HANDLE handle, MemoryInfo* info) {
 }
 
 inline void MemManager::Region::log(MemoryInfo* info, bool flag) {
-    if (m_name.m_str[0] != '\0' && m_allocator != nullptr) {
-        m_allocator->log(info, flag);
+    if (m_wrapper.m_name.m_str[0] != '\0' && m_wrapper.m_allocator != nullptr) {
+        m_wrapper.m_allocator->log(info, flag);
     }
 }
 
 inline void MemManager::Region::checkLeakMemory() {
-    if (m_name.m_str[0] != '\0' && m_allocator != nullptr) {
-        m_allocator->checkLeakMemory();
+    if (m_wrapper.m_name.m_str[0] != '\0' && m_wrapper.m_allocator != nullptr) {
+        m_wrapper.m_allocator->checkLeakMemory();
     }
 }
 
@@ -7280,7 +7268,7 @@ inline bool MemManager::valid_section(const ALLOC_HANDLE& handle, bool flag) {
     if (region == nullptr) {
         return false;
     }
-    if (region->empty() || !region->m_allocator->valid()) {
+    if (region->empty() || !region->m_wrapper.m_allocator->valid()) {
         return false;
     }
     MemoryInfo info;
@@ -7310,12 +7298,11 @@ IMemAllocator* MemManager::createAllocator(AllocatorType type) {
 }
 
 void* MemHandlebaseAllocator::allocate(unsigned long size, unsigned long alignment) {
-#line 1906
-    return MemManager::allocate(m_handle, size, alignment, MM_NEW_FILE, MM_NEW_LINE);
+    return MemManager::allocate(m_handle, size, alignment, "no name", 0);
 }
 
 void MemHandlebaseAllocator::deallocate(void* memory) {
-    MemManager::deallocate(memory, 0, false);
+    MemManager::deallocate(memory, 0, 0);
 }
 
 template <int N>
@@ -7656,6 +7643,44 @@ void* operator new(unsigned long size, mtl::ALLOC_HANDLE handle, const char* fil
     return mtl::MemManager::allocate(handle, size, alignment, file, line);
 }
 
+void operator delete(void* p) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
+void operator delete[](void* p) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
+void operator delete[](void* p, unsigned long) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
+void* operator new(unsigned long size, std::align_val_t alignment) {
+    // Switch 2 passes the size first (both registers go to aligned_alloc unchanged)
+    return aligned_alloc(size, static_cast<unsigned long>(alignment));
+}
+
+void* operator new[](unsigned long size, std::align_val_t alignment) {
+    // Switch 2 passes the size first (both registers go to aligned_alloc unchanged)
+    return aligned_alloc(size, static_cast<unsigned long>(alignment));
+}
+
+void operator delete(void* p, unsigned long, std::align_val_t) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
+void operator delete[](void* p, unsigned long, std::align_val_t) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
+void operator delete(void* p, std::align_val_t) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
+void operator delete[](void* p, std::align_val_t) noexcept {
+    mtl::MemManager::deallocate(p, 0, 0);
+}
+
 void* operator new(unsigned long size) {
     return malloc(size);
 }
@@ -7664,9 +7689,6 @@ void* operator new[](unsigned long size) {
     return malloc(size);
 }
 
-void operator delete[](void* p) noexcept {
-    mtl::MemManager::deallocate(p, 0, false);
-}
 
 void operator delete(void* p, const std::nothrow_t&) noexcept {
     mtl::MemManager::deallocate(p, 0, false);
@@ -7685,11 +7707,10 @@ IMemAllocator::~IMemAllocator() {}
 namespace mtl {
 
 void* MemManager::getTopAdr(const ALLOC_HANDLE& handle) {
-    ml::CS cs(getAllocCS());
     if (handle.m_handle == 0) {
         return nullptr;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
+    Region* region = _region->get(handle.m_handle - 1);
     if (region == nullptr) {
         return nullptr;
     }
@@ -7697,24 +7718,29 @@ void* MemManager::getTopAdr(const ALLOC_HANDLE& handle) {
 }
 
 unsigned long MemManager::getTotalSize(ALLOC_HANDLE handle) {
-    ml::CS cs(getAllocCS());
     if (handle.m_handle == 0) {
         return 0;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
+    Region* region = _region->get(handle.m_handle - 1);
     if (region == nullptr) {
         return 0;
     }
-    return region->m_size;
+    return region->m_wrapper.m_size;
 }
 
 void MemManager::setHaltAlloc(ALLOC_HANDLE handle, bool flag) {
     if (handle.m_handle == 0) {
         return;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
-    if (region != nullptr) {
-        region->m_flags = !flag ? region->m_flags & ~Region::FLAG_HALT_ALLOC : region->m_flags | Region::FLAG_HALT_ALLOC;
+    Region* region = _region->get(handle.m_handle - 1);
+    if (region == nullptr) {
+        return;
+    }
+    region->m_flags = !flag ? region->m_flags & ~Region::FLAG_HALT_ALLOC : region->m_flags | Region::FLAG_HALT_ALLOC;
+    // the Switch 2 kind 3 allocator keeps whether any of the three switches is off
+    if (region->m_wrapper.m_allocator != nullptr && region->m_wrapper.m_allocator->getType() == 3) {
+        static_cast<Kind3Allocator*>(region->m_wrapper.m_allocator)->m_anySwitchOff =
+            (~region->m_flags & (Region::FLAG_HALT_ALLOC | Region::FLAG_WARN_ALLOC | Region::FLAG_LOG_ALLOC)) != 0;
     }
 }
 
@@ -7722,9 +7748,15 @@ void MemManager::setWarnAlloc(ALLOC_HANDLE handle, bool flag) {
     if (handle.m_handle == 0) {
         return;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
-    if (region != nullptr) {
-        region->m_flags = !flag ? region->m_flags & ~Region::FLAG_WARN_ALLOC : region->m_flags | Region::FLAG_WARN_ALLOC;
+    Region* region = _region->get(handle.m_handle - 1);
+    if (region == nullptr) {
+        return;
+    }
+    region->m_flags = !flag ? region->m_flags & ~Region::FLAG_WARN_ALLOC : region->m_flags | Region::FLAG_WARN_ALLOC;
+    // the Switch 2 kind 3 allocator keeps whether any of the three switches is off
+    if (region->m_wrapper.m_allocator != nullptr && region->m_wrapper.m_allocator->getType() == 3) {
+        static_cast<Kind3Allocator*>(region->m_wrapper.m_allocator)->m_anySwitchOff =
+            (~region->m_flags & (Region::FLAG_HALT_ALLOC | Region::FLAG_WARN_ALLOC | Region::FLAG_LOG_ALLOC)) != 0;
     }
 }
 
@@ -7732,10 +7764,20 @@ void MemManager::setLogAlloc(ALLOC_HANDLE handle, bool flag) {
     if (handle.m_handle == 0) {
         return;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
-    if (region != nullptr) {
-        region->m_flags = !flag ? region->m_flags & ~Region::FLAG_LOG_ALLOC : region->m_flags | Region::FLAG_LOG_ALLOC;
+    Region* region = _region->get(handle.m_handle - 1);
+    if (region == nullptr) {
+        return;
+    }
+    region->m_flags = !flag ? region->m_flags & ~Region::FLAG_LOG_ALLOC : region->m_flags | Region::FLAG_LOG_ALLOC;
+    // the Switch 2 kind 3 allocator keeps whether any of the three switches is off
+    if (region->m_wrapper.m_allocator != nullptr && region->m_wrapper.m_allocator->getType() == 3) {
+        static_cast<Kind3Allocator*>(region->m_wrapper.m_allocator)->m_anySwitchOff =
+            (~region->m_flags & (Region::FLAG_HALT_ALLOC | Region::FLAG_WARN_ALLOC | Region::FLAG_LOG_ALLOC)) != 0;
     }
 }
+
+void MemManager::Region::fn_7100BDAAF0() {}
+
+void MemManager::Region::fn_7100BDAB00() {}
 
 }  // namespace mtl
