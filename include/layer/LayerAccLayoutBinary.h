@@ -34,7 +34,8 @@ public:
     int getPosIdx(const char* name) const;  // -1 when the binary has no position of that name
     void setLayoutPosData(float& x, float& y, float& width, float& height, unsigned int index);
     void setLayoutPosData(float& x, float& y, float& width, float& height, const char* name);
-    void setLayoutObj(LayerObj* obj, const char* name, bool apply);
+    // SW2: allCopies goes to LayerObj::setInitPosScl / setInitPos (the name is not the original's)
+    void setLayoutObj(LayerObj* obj, const char* name, bool apply, bool allCopies);
 
     // The names after m_binary are not the original's.
     const void* m_binary;          // the constructor's

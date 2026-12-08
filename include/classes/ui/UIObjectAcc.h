@@ -97,7 +97,8 @@ public:
     void setDispPriority(unsigned short priority);
     void setLayoutViewport(mm::Rect<short> rect);
     // sets a layout of the object on another object (GfMenuObjBladeRelease::seqOpenImage: "bl_img01" on its image)
-    void setLayout(unsigned int handle, const char* name);
+    // SW2: allCopies goes down to LayerObj::setInitPos (every caller passes false; the name is not the original's)
+    void setLayout(unsigned int handle, const char* name, bool allCopies = false);
     UIObjectAcc(const UIObjectAcc& other);
     void getDisplayOffsCenter(mm::Pnt<short>& offs) const;
     bool isControl() const;

@@ -132,7 +132,7 @@ void LayerObj::release() {
     m_objType = 0;
     m_status = 0x22;
 }
-void LayerObj::setInitPos(float x, float y) {
+void LayerObj::setInitPos(float x, float y, bool allCopies) {
     m_params[1].m_pos[0] = x;
     m_params[0].m_pos[0] = x;
     m_params[2].m_pos[0] = x;
@@ -140,20 +140,20 @@ void LayerObj::setInitPos(float x, float y) {
     m_params[0].m_pos[1] = y;
     m_params[2].m_pos[1] = y;
 }
-void LayerObj::setInitPosScl(float x, float y, float width, float height) {
+void LayerObj::setInitPosScl(float x, float y, float width, float height, bool allCopies) {
     if (m_objType == 2) {
-        setInitPos(x, y);
+        setInitPos(x, y, allCopies);
         return;
     }
     if (m_stateFlags & 0x2) {
         if (mm::mtl::PtrSingleton<LayerManager>::sys()->m_coordinate != 0) {
-            setInitPos(x + width, y);
+            setInitPos(x + width, y, allCopies);
         } else {
-            setInitPos(x + static_cast<unsigned short>(m_renderInfo.m_pixelWidth) * width, y);
+            setInitPos(x + static_cast<unsigned short>(m_renderInfo.m_pixelWidth) * width, y, allCopies);
         }
         setInitScale(height, height);
     } else {
-        setInitPos(x, y);
+        setInitPos(x, y, allCopies);
         if (mm::mtl::PtrSingleton<LayerManager>::sys()->m_coordinate != 0) {
             setInitScale(width / m_renderInfo.m_width, height / m_renderInfo.m_height);
         } else {
@@ -344,7 +344,7 @@ bool LayerActBase::actcmd_pos(const unsigned char*& cmd) {
             rate = 1.0f < rate ? 1.0f : rate;
             for (int i = 0; i < 2; i++) pos[i] = m_params[2].m_pos[i] + (arg[1 + i] - m_params[2].m_pos[i]) * rate;
         }
-        setInitPos(pos[0], pos[1]);
+        setInitPos(pos[0], pos[1], true);
     }
     cmd += 16;
     return wait;
@@ -1271,7 +1271,7 @@ void LayerObjTopLayout::workLayoutCreate(const void* resource) {
             LayerObjUtil::getLayoutInfo(pos, posData, static_cast<LayerCenterType>(obj->m_renderInfo.m_centerType),
                                         static_cast<unsigned short>(obj->m_renderInfo.m_pixelWidth),
                                         static_cast<unsigned short>(obj->m_renderInfo.m_pixelHeight));
-            obj->setInitPosScl(pos[0], pos[1], pos[2], pos[3]);
+            obj->setInitPosScl(pos[0], pos[1], pos[2], pos[3], true);
             m_objList.addListNotNull(obj);
         }
     }

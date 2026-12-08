@@ -720,14 +720,14 @@ void UIObjectAcc::resetStreamImageEx() {
     }
 }
 
-void UIObjectAcc::setLayout(unsigned int handle, const char* name) {
+void UIObjectAcc::setLayout(unsigned int handle, const char* name, bool allCopies) {
     if (m_object != nullptr) {
         UILayoutObject* layout = mm::mtl::rttiCast<UILayoutObject>(m_object);
         if (layout != nullptr) {
             UILayoutData* data = layout->m_layoutData;
             UIObject* object = UIUtil::getObject(handle);
             if (data != nullptr && object != nullptr) {
-                data->attachLayout(name, object);
+                data->attachLayout(name, object, allCopies);
             }
         }
     }

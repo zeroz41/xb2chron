@@ -21,7 +21,7 @@ UILayoutData* UILayoutData::create(void* binary, mm::mtl::IAllocator* allocator,
     return data;
 }
 
-bool UILayoutData::attachLayout(const char* name, UIObject* object) const {
+bool UILayoutData::attachLayout(const char* name, UIObject* object, bool allCopies) const {
     layer::LayerAccLayoutBinary acc(m_binary);
     if (acc.getPosIdx(name) == -1) {
         if (m_parent == nullptr) {
@@ -41,7 +41,7 @@ bool UILayoutData::attachLayout(const char* name, UIObject* object) const {
                                          size[1] / object->m_displayInfo.m_pixelHeight);
         }
     } else {
-        acc.setLayoutObj(static_cast<layer::LayerObj*>(object->m_layer), name, true);
+        acc.setLayoutObj(static_cast<layer::LayerObj*>(object->m_layer), name, true, allCopies);
         UIObject::importTransform(object->m_transform, object->m_layer);
         if (object->m_displayInfo.m_center == 1) {
             mm::Pnt<short> pos = object->m_transform.m_pos;

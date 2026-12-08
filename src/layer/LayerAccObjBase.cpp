@@ -585,17 +585,19 @@ int LayerAccLayoutBinary::getPosIdx(const char* name) const {
     return -1;
 }
 
-void LayerAccLayoutBinary::setLayoutObj(LayerObj* obj, const char* name, bool apply) {
+void LayerAccLayoutBinary::setLayoutObj(LayerObj* obj, const char* name, bool apply, bool allCopies) {
     int index = getPosIdx(name);
     if (index != -1 && static_cast<unsigned int>(m_posNum) > static_cast<unsigned int>(index)) {
-        LayerAccObjBase acc(obj);
+        // SW2 reads the object's render info itself (SW1 went through a LayerAccObjBase, whose constructor is out of
+        // line on SW2)
         float pos[4];
-        LayerObjUtil::getLayoutInfo(pos, m_posData + index, acc.getCenterType(), acc.getPixelWidth(),
-                                    acc.getPixelHeight());
+        LayerObjUtil::getLayoutInfo(pos, m_posData + index, static_cast<LayerCenterType>(obj->m_renderInfo.m_centerType),
+                                    static_cast<unsigned short>(obj->m_renderInfo.m_pixelWidth),
+                                    static_cast<unsigned short>(obj->m_renderInfo.m_pixelHeight));
         if (apply) {
-            obj->setInitPosScl(pos[0], pos[1], pos[2], pos[3]);
+            obj->setInitPosScl(pos[0], pos[1], pos[2], pos[3], allCopies);
         } else {
-            obj->setInitPos(pos[0], pos[1]);
+            obj->setInitPos(pos[0], pos[1], allCopies);
         }
     }
 }

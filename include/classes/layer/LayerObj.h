@@ -119,8 +119,11 @@ public:
     virtual void applyParams(layer::LayerRenderView const*, layer::LayerResMatrix const&, layer::LayerResColor const&) {}  // slot 9
 
     void setPos(float x, float y);
-    // sets the position in all three m_params
-    void setInitPos(float x, float y);
+    // sets the position in all three m_params. SW2 (0x7100913780): m_params[2] always, then with allCopies every copy
+    // of the threadval at 0x100, without it only the calc-thread copy (not modelled yet; LayerActBase::actcmd_pos and
+    // LayerObjTopLayout::workLayoutCreate pass true, UIObjectAcc::setLayout's callers false; the name is not the
+    // original's)
+    void setInitPos(float x, float y, bool allCopies);
     // sets the scale in all three m_params (inlined in setInitPosScl and LayerActBase::actcmd_scl, no symbol of its
     // own; the name is not the original's)
     void setInitScale(float x, float y) {
@@ -132,7 +135,8 @@ public:
         m_params[2].m_scale[1] = y;
     }
     // setInitPos with the size too (LayerAccLayoutBinary::setLayoutObj passes a layout position's x, y, width, height)
-    void setInitPosScl(float, float, float, float);
+    // (SW2 0x71009137C0; allCopies as setInitPos)
+    void setInitPosScl(float x, float y, float width, float height, bool allCopies);
     void setRot(float rot);
     // recomputes the default position from m_params (apply, applyBegin, the TopDef/TopLayout updateFast)
     void updateDefPos();
