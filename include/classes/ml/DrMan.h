@@ -165,11 +165,13 @@ public:
     mtl::ALLOC_HANDLE m_fileHandle;
     // 0x20, DrPixlOccQuery's constructor allocates its query pool from it (the name is not the original's)
     mtl::ALLOC_HANDLE m_queryHandle;
-    unsigned char pad_24[0x4];
+    // 0x24: the constructor clears it with m_queryHandle (one 64-bit store); no reader known (the name is not the
+    // original's)
+    int m_reserved24;
     // 0x28: the constructor installs DrMemHandleAllocator's table in all four (0x28, 0x38, 0x48, 0x58);
     // DrShdLgtGlobalIBL's view lists take their nodes from [1] (the name is not the original's)
     DrMemHandleAllocator m_memAllocator[4];
-    unsigned char pad_68[0x8];
+    Scn* m_scn;  // 0x68: the constructor's argument (the name is not the original's)
     DrIniSys* m_iniSys;                 // the constructor makes it (0x1BA0 bytes)
     DrPixlMan* m_pixlMan;               // 0x78, DrMdoSetup::varStTex_* call DrPixlMan methods on it (the name is not the original's)
     DrShdMan* m_shdMan;                 // 0x80, DrMdoSetup::uniformBlock_Bone/Cluster* read it (the name is not the original's)
@@ -203,7 +205,9 @@ public:
     // 0x358: by s_nDblStockIdx: the view indices deleteAddRenderSystem queued (the names are not the original's)
     unsigned int m_delViewIdx[2][4];
     int m_delViewNum[2];                // 0x378
-    unsigned char pad_380[0x38];
+    unsigned char pad_380[0x30];
+    int m_reserved3B0;  // 0x3B0: the constructor clears it; no reader known (the name is not the original's)
+    unsigned char pad_3B4[0x4];
     // 0x3B8: by s_nDblStockIdx, then slot: setModelTexture/resetModelTexture write it (the name is not the original's)
     DR_MODEL_TEXTURE m_modelTexture[2][4];
     // 0x438: by s_nDblStockIdx, a bit per slot setModelTexture/resetModelTexture changed (the name is not the
@@ -264,32 +268,37 @@ public:
     IDrDrawWorkInfo m_drawWorkInfo[4];
     // 0x1C60: DrPixlTileParm::update turns tiled caching on (table 1) while it is 0, and
     // DrPixlPostParm::getTMAASharpness then reads its second table (the name is not the original's)
+    // 0x1D10: the constructor sets 1, then 0..5 from CGLibManager::fn_71008D9CD0/fn_71008D9CE0; DrPixlTileParm::update
+    // turns tiled caching on (table 1) while it is 0, and DrPixlPostParm::getTMAASharpness then reads its second table
+    // (the name is not the original's)
     int m_qualityMode;
     unsigned char pad_1C64[0xC];
     // the field names below are not the original's: each is named after the ScnRenderDrSys/ScnRenderDrSysParmAcc
-    // setter that writes it
-    mm::Vec3 m_seamMapReadPos;
-    bool m_seamMapAddPosMode;
-    unsigned char m_captureMode[2];     // by s_nDblStockIdx: 1 on, 2 off
-    // SW2 (0x1D31..): 5 more bytes; 0x1D38: apply stores m_glbSpd times the float at 0x1D48 here
-    unsigned char pad_1C83[0x5];
-    float pad_1D38;
-    float m_glbSpd;  // SW2 0x1D3C (ScnRenderDrSys::setGlbSpd)
-    float m_mpfWindRate;  // 0x1C88: apply sets m_mpfWindPower to m_glbSpd times it (the name is not the original's)
-    // 0x1C8C: DrMdoMpfMan::update scales its wind calculators' update by it (the name is not the original's)
+    // setter that writes it. The m_reserved<offset> fields are written by the constructor only, as far as is known
+    // (no reader found yet; the names are not the original's)
+    mm::Vec3 m_seamMapReadPos;          // 0x1D20
+    bool m_seamMapAddPosMode;           // 0x1D30
+    unsigned char m_captureMode[2];     // 0x1D31, by s_nDblStockIdx: 1 on, 2 off
+    unsigned char m_reserved1D33[3];
+    unsigned char pad_1D36[0x2];
+    // 0x1D38 (SW2): apply stores m_glbSpd times pad_1D48 here; the constructor sets 1 (the name is not the original's)
+    float m_scaledGlbSpd;
+    float m_glbSpd;  // 0x1D3C (ScnRenderDrSys::setGlbSpd)
+    float m_mpfWindRate;  // 0x1D40: apply sets m_mpfWindPower to m_glbSpd times it (the name is not the original's)
+    // 0x1D44: DrMdoMpfMan::update scales its wind calculators' update by it (the name is not the original's)
     float m_mpfWindPower;
     // 0x1D48 (SW2 only): apply scales m_glbSpd and m_mpfWindPower by it
     float pad_1D48;
-    float m_gamma;
-    unsigned char pad_1C94[0x4];
-    int m_postParmIdx;                  // 0x1C98, DrMdoMat::matCall_OutLineVal reads m_postParm[this] (name inferred)
-    unsigned int m_viewRenderSkip;      // a bit per view
-    unsigned char pad_1CA0[0x4];
-    // 0x1CAC, DrEnvironmentObjLgt::update copies it to its DrEnvironmentTime; a float: DrMdoAnim::calcAnim scales it
+    float m_gamma;                      // 0x1D4C, 2.2 at first
+    int m_reserved1D50;
+    int m_postParmIdx;                  // 0x1D54, DrMdoMat::matCall_OutLineVal reads m_postParm[this] (name inferred)
+    unsigned int m_viewRenderSkip;      // 0x1D58, a bit per view
+    int m_reserved1D5C;
+    // 0x1D60, DrEnvironmentObjLgt::update copies it to its DrEnvironmentTime; a float: DrMdoAnim::calcAnim scales it
     // by 240 into a frame (name inferred)
     float m_hour;
-    unsigned char pad_1CB0[0x10];
-    // 0x1CC0: weatherFrmEnd (ScnRenderDrSysParmAcc::weatherFrmEnd's call) sets [s_nDblStockIdx], isWeatherFrmEnd reads
+    float m_reserved1D64[4];
+    // 0x1D74: weatherFrmEnd (ScnRenderDrSysParmAcc::weatherFrmEnd's call) sets [s_nDblStockIdx], isWeatherFrmEnd reads
     // [s_nDblIdx] (the name is not the original's)
     // a byte, not a bool: isWeatherFrmEnd compares it with 0
     unsigned char m_weatherFrameReq[2];
@@ -302,115 +311,170 @@ public:
     unsigned char m_shadowDirUniformOn;
     bool m_homeMenu;                    // 0x1D79 (SW2; SW1 0x1CC2), bkgHomeMenu(true) sets it
     bool m_autoResetScene;              // 0x1D7A (SW2): setAutoResetScene stores it, getSSRWithTrans reads it
-    unsigned char pad_1D7B[0x45];  // SW2: m_seamReadErrMode is at 0x1DC0 (the constructor's 5)
-    // 0x1CFC: while >= 1, DrMdoCtlSeamRead::wait*Stream also set bit 10 of a seam model's flags when its stream
+    bool m_reserved1D7B;
+    int m_reserved1D7C;
+    bool m_reserved1D80;
+    bool m_reserved1D81[4];
+    unsigned char pad_1D85[0x3];
+    unsigned long m_reserved1D88;
+    float m_reserved1D90[5];
+    int m_reserved1DA4[2];
+    int m_reserved1DAC;
+    float m_reserved1DB0[2];
+    int m_reserved1DB8;
+    int m_reserved1DBC;
+    // 0x1DC0: while >= 1, DrMdoCtlSeamRead::wait*Stream also set bit 10 of a seam model's flags when its stream
     // ends without data (the name is not the original's)
     int m_seamReadErrMode;
-    // 0x1D00: the distance around a seam base map's box within which DrMdoCtlSeamBaseMap::readBaseModelCheck reads
-    // it (DrMdoCtlSeamBaseMap::SEAM_BASEMAP_READ_DEN_CHECK instead while the seam flags' bit 7 is set); 0x1D04,
-    // 0x1D08: readBaseMapCheck copies them to DrResMdoSeamWrkBase::SEAM_BASEMAP_VERTEX_CHECK and
+    // 0x1DC4: the distance around a seam base map's box within which DrMdoCtlSeamBaseMap::readBaseModelCheck reads
+    // it (DrMdoCtlSeamBaseMap::SEAM_BASEMAP_READ_DEN_CHECK instead while the seam flags' bit 7 is set); 0x1DC8,
+    // 0x1DCC: readBaseMapCheck copies them to DrResMdoSeamWrkBase::SEAM_BASEMAP_VERTEX_CHECK and
     // SEAM_BASEMAP_VERTEX_MIDDLE (the names are not the original's)
     float m_seamBaseReadRange;
     float m_seamBaseVertexCheck;
     float m_seamBaseVertexMiddle;
-    // SW2: 4 more bytes (the constructor stores 0.998 at 0x1DDC, SW1 at 0x1D10)
-    unsigned char pad_1D0C[0x10];
+    float m_reserved1DD0[3];
+    float m_reserved1DDC;               // 0.998 at first
     // 0x1DE0 (SW2): the constructor clears it, the destructor gives it back with MemManager::deallocate (the name is
     // not the original's)
     void* m_freeBuf;
     // 0x1DE8 (SW2): the display-off bits, a threadval (table lbl_7100E50B20, 0xA0 bytes; its swap 0x71007D4E00 has
     // the template's tail at 0x78..0x9C) in place of SW1's pointer: readers (DrEnvironmentObjLgt::callback_Chk_*,
     // DrMdoCtlSeamInstMap::initInstMapParts) take the render copy's (0x1DF0) bits, setGblIdx/offGblIdx
-    // (0x71007D24D0/0x71007D2530) the calculation copy's (0x1DF8). The struct and names are not the original's
+    // (0x71007D24D0/0x71007D2530) the calculation copy's (0x1DF8). The constructor gives each of the six copies 0x400
+    // zeroed bytes from m_fileHandle. The struct and names are not the original's
     struct DISP_OFF {
         unsigned int* m_bits;
     };
     threadval<DISP_OFF> m_dispOff;
-    // 0x1D28: DrPixlPostParm::updateSpec applies the post parameters of this level when it changes: 1 turns most
+    // 0x1E88: DrPixlPostParm::updateSpec applies the post parameters of this level when it changes: 1 turns most
     // effects off, 0 restores DrIniSys's, 2 and 3 adjust (name inferred)
     int m_specLv;
     unsigned char pad_1D2C[0x4];
-    mm::Vec3 m_globalWind[2];           // 0x1D30, by s_nDblNowIdx (getGlobalWind)
-    // 0x1D50: ScnRenderDrSysParmAcc::setRenderTexMode stores its flag here (fw::CommonResource passes it); what reads
+    mm::Vec3 m_globalWind[2];           // 0x1E90, by s_nDblNowIdx (getGlobalWind)
+    // 0x1EB0: ScnRenderDrSysParmAcc::setRenderTexMode stores its flag here (fw::CommonResource passes it); what reads
     // it is not known (the name is not the original's)
     int m_commonFlag;
-    // 0x1D54: 1 makes DrIniSys load the DLC toon gradients and filter LUT (the name is not the original's)
+    // 0x1EB4: 1 makes DrIniSys load the DLC toon gradients and filter LUT (the name is not the original's)
     int m_dlcShaderMode;
-    int m_renderStop;  // 0x1D58: render draws nothing while it is not 0 (the name is not the original's)
-    unsigned char pad_1D5C[0x21];
-    // 0x1D7D: DrMdoCtlSeamAll's render passes return at once while set (the name is not the original's)
+    int m_renderStop;  // 0x1EB8: render draws nothing while it is not 0 (the name is not the original's)
+    bool m_reserved1EBC[15];
+    unsigned char pad_1ECB[0x1];
+    float m_reserved1ECC;               // 64 at first
+    int m_reserved1ED0;
+    int m_reserved1ED4;
+    float m_reserved1ED8;               // 1 at first
+    bool m_reserved1EDC;
+    // 0x1EDD: DrMdoCtlSeamAll's render passes return at once while set (the name is not the original's)
     bool m_seamRenderOff;
-    // 0x1D7E: applyView copies it to the view's IDrDrawWorkInfo::m_viewFlag (the name is not the original's)
+    // 0x1EDE: applyView copies it to the view's IDrDrawWorkInfo::m_viewFlag (the name is not the original's)
     bool m_viewFlag;
     // 0x1EDF (SW2 only): applyView copies it to the view's IDrDrawWorkInfo::m_viewFlag2 (the name is not the
     // original's)
     bool m_viewFlag2;
-    unsigned char pad_1D7F[0x5];
-    // 0x1D84: DrMdlMan::shadowRender renders nothing while set (the name is not the original's)
+    bool m_reserved1EE0[5];
+    // 0x1EE5: DrMdlMan::shadowRender renders nothing while set (the name is not the original's)
     bool m_mdlShadowOff;
-    // 0x1D85: DrMdoCtlSeamBaseMap::callShadowMapRenderSeamBaseMap renders nothing while set (the name is not the
+    // 0x1EE6: DrMdoCtlSeamBaseMap::callShadowMapRenderSeamBaseMap renders nothing while set (the name is not the
     // original's)
     bool m_seamBaseShadowOff;
-    // 0x1D86: DrMdoCtlSeamAll::occRender renders nothing while set (the name is not the original's)
+    // 0x1EE7: DrMdoCtlSeamAll::occRender renders nothing while set (the name is not the original's)
     bool m_seamOccRenderOff;
-    // 0x1D87: DrMdoCtlSeamMpfMap::createMpfZPrePassDisplayList renders nothing while set (the name is not the
+    // 0x1EE8: DrMdoCtlSeamMpfMap::createMpfZPrePassDisplayList renders nothing while set (the name is not the
     // original's)
     bool m_seamMpfRenderOff;
-    // 0x1D88: DrMdoCtlSeamEnvMap's render passes draw nothing while set (the name is not the original's)
+    // 0x1EE9: DrMdoCtlSeamEnvMap's render passes draw nothing while set (the name is not the original's)
     bool m_seamEnvRenderOff;
-    unsigned char pad_1D89[0x3];
-    // 0x1D8C: DrShdLgtHybrid::render skips the clustered lights' render while set (the name is not the original's)
+    bool m_reserved1EEA[3];
+    // 0x1EED: DrShdLgtHybrid::render skips the clustered lights' render while set (the name is not the original's)
     bool m_clusteredRenderOff;
-    unsigned char pad_1D8D[0x4];
-    bool m_iblSkip;                     // 0x1D91: isIBLSkip is true, isTemporalUPSToGlobalIBL false while set (name inferred)
-    bool pad_1D92;  // 0x1D92: DrPixlPostParm::updateSpec sets it at spec 1 and clears it at spec 0
-    unsigned char pad_1D93[0x3];
-    // 0x1D96: DrMdlMan::shadowRender renders nothing while set (the name is not the original's)
+    bool m_reserved1EEE[4];
+    bool m_iblSkip;                     // 0x1EF2: isIBLSkip is true, isTemporalUPSToGlobalIBL false while set (name inferred)
+    // 0x1EF3: DrPixlPostParm::updateSpec sets it at spec 1 and clears it at spec 0; the constructor sets it (the name
+    // is not the original's)
+    bool m_specLowOn;
+    bool m_reserved1EF4[3];
+    // 0x1EF7: DrMdlMan::shadowRender renders nothing while set (the name is not the original's)
     bool m_shadowRenderOff;
     bool m_mdlDblPause;
-    // 0x1D98: DrMdoMpfMan::update skips the wind calculators while set (the name is not the original's)
+    // 0x1EF9: DrMdoMpfMan::update skips the wind calculators while set (the name is not the original's)
     bool m_mpfWindStop;
-    unsigned char pad_1D99[0xF];
-    // 0x1DA8: end copies it to the next byte (the names are not the original's)
+    bool m_reserved1EFA[10];
+    bool m_reserved1F04[3];             // set at first
+    bool m_reserved1F07[2];
+    // 0x1F09: end copies it to the next byte (the names are not the original's)
     bool m_endFlagReq;
-    bool m_endFlag;                     // 0x1DA9
-    bool pad_1DAA;  // 0x1DAA, DrEnvColiMan::update skips the collision test while set
-    // SW2: m_allMiddelTexStmChk is at 0x1F3C (0x2D more bytes than SW1 from here)
-    unsigned char pad_1DAB[0x5];
-    FILE_PRIO m_seamReadPrio;  // SW2 0x1F14: not checked against an SW2 reader yet
-    unsigned char pad_1DB4[0x8];
+    bool m_endFlag;                     // 0x1F0A
+    bool m_envColiSkip;  // 0x1F0B, DrEnvColiMan::update skips the collision test while set (the name is not the original's)
+    bool m_reserved1F0C;
+    // 0x1F0D, 0x1F14: the constructor hands them to the pixel manager's fn_710084D250 (the names are not the
+    // original's)
+    bool m_pixlSetupFlag;
+    bool m_reserved1F0E;
+    unsigned char pad_1F0F[0x1];
+    short m_reserved1F10[2];
+    unsigned short m_pixlSetupValue;
+    unsigned char pad_1F16[0x2];
+    int m_reserved1F18;
+    short m_reserved1F1C;
+    bool m_reserved1F1E[2];
     // 0x1F20 (SW2): DrPixlMan::getDepthObj picks the depth target by s_nDblIdx while set, else the first (the name
     // is not the original's)
     bool m_dblDepth;
-    unsigned char pad_1F21[0xF];
+    bool m_reserved1F21;
+    short m_reserved1F22;
+    bool m_reserved1F24;
+    unsigned char pad_1F25[0x3];
+    // 0x1F28 (SW2): DrResMdoSeamRead::read passes it as the stream's priority; the constructor sets 11
+    FILE_PRIO m_seamReadPrio;
+    int m_reserved1F2C;
     int m_viewWorkValue0;  // 0x1F30, fn_71007D2750 returns it (the name is not the original's)
-    unsigned char pad_1F34[0x4];
+    int m_reserved1F34;
     int m_viewWorkValue1;  // 0x1F38, fn_71007D2760 returns it (the name is not the original's)
-    bool m_allMiddelTexStmChk[2];       // 0x1DB8, by s_nDblStockIdx
-    bool m_seamMapStmOk[2];             // 0x1DBA, setSeamMapStmOk writes [s_nDblIdx]
-    // 0x1DBC: setSeamMapOn (DrMdoCtlSeam::calcBegin's call) sets [s_nDblIdx], isSeamMapOn reads [s_nDblStockIdx]
+    bool m_allMiddelTexStmChk[2];       // 0x1F3C, by s_nDblStockIdx
+    bool m_seamMapStmOk[2];             // 0x1F3E, setSeamMapStmOk writes [s_nDblIdx]
+    // 0x1F40: setSeamMapOn (DrMdoCtlSeam::calcBegin's call) sets [s_nDblIdx], isSeamMapOn reads [s_nDblStockIdx]
     // (the name is not the original's)
     bool m_seamCalc[2];
-    // SW2: the constructor clears the byte at 0x1F44 (SW1 clears m_cameraLight); m_shdLgtType is at 0x1F48
     // 0x1F42: by s_nDblIdx, fn_71007D2840 sets it like setSeamMapOn sets m_seamCalc (the name is not the original's)
     bool m_seamCalcReq[2];
-    bool m_cameraLight;
-    unsigned char pad_1DBF[0x3];
-    // 0x1DC0: DrShdLgtHybrid renders the tile-based lights for 0, the clustered ones for 1, none otherwise (the name
+    bool m_cameraLight;                 // 0x1F44
+    unsigned char pad_1F45[0x3];
+    // 0x1F48: DrShdLgtHybrid renders the tile-based lights for 0, the clustered ones for 1, none otherwise (the name
     // is not the original's)
     int m_shdLgtType;
-    unsigned char pad_1DC4[0x40];  // SW2: m_cloudMan is at 0x1FA0 (end)
-    // 0x1F8C (SW2): event::CamObj::end (0x71000D2F80) stores -1 after stopping its motion; written only in the
-    // source so far, the name is not the original's
+    int m_reserved1F4C;
+    short m_reserved1F50;
+    unsigned char pad_1F52[0x2];
+    int m_reserved1F54;
+    bool m_reserved1F58[15];
+    bool m_reserved1F67;
+    int m_reserved1F68[2];              // 320 and 2 at first
+    bool m_reserved1F70;
+    unsigned char pad_1F71[0x3];
+    int m_reserved1F74;
+    bool m_reserved1F78;
+    unsigned char pad_1F79[0x3];
+    int m_reserved1F7C[2];
+    int m_reserved1F84;
+    bool m_reserved1F88;
+    unsigned char pad_1F89[0x3];
+    // 0x1F8C (SW2): event::CamObj::end (0x71000D2F80) stores -1 after stopping its motion; the constructor sets -1
+    // too. The name is not the original's
     int m_reserved;
-    unsigned char pad_1F90[0x10];
-    cloud::CloudMan* m_cloudMan;        // setPlaneCloudNum hands it the cloud count
+    int m_reserved1F90;
+    bool m_reserved1F94;
+    unsigned char pad_1F95[0x3];
+    int m_reserved1F98;
+    unsigned char pad_1F9C[0x4];
+    cloud::CloudMan* m_cloudMan;        // 0x1FA0, setPlaneCloudNum hands it the cloud count
     bool m_toonDirLightScale;
     unsigned char pad_1E19[0x3];
     int m_toonAmbient;                  // 3 on, 0 off
-    // 0x1E20: DrPixlPostObjUnbranchToDepth::render adds its quarter pass while set (the name is not the original's)
+    // 0x1FB0: DrPixlPostObjUnbranchToDepth::render adds its quarter pass while set (the name is not the original's)
     bool m_unbranchQuater;
-    unsigned char pad_1E21[0x7];
+    bool m_reserved1FB1;
+    unsigned char pad_1FB2[0x6];
     // 0x1FB8 (SW2): a threadval (table lbl_7100E50B90; the constructor sets its copies at 0x1FD0..0x2020 and m_mask
     // at 0x203C) replaces SW1's float m_timeVal[2]: setTimeVal stores in the calculation copy. The struct and its
     // name are not the original's

@@ -85,7 +85,7 @@ void DrEnvColiMan::update() {
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     parm->m_ssrGpuCheckOff = parm->m_resetScene[DrMan::s_nDblIdx];
     parm->m_resetScene[DrMan::s_nDblIdx] = false;
-    if (m_drMan->pad_1DAA) {
+    if (m_drMan->m_envColiSkip) {
         DrEnvColiParameter::updateBloomParams();
         return;
     }

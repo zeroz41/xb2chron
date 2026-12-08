@@ -2498,7 +2498,7 @@ bool DrPixlPostParm::updateSpec() {
                 DrMan::getIns()->m_gpuCost->m_autoReduction = true;
                 pad_16D = ini.pad_16D;
                 m_tmaaSharpness[0] = ini.m_tmaaSharpness[0];
-                DrMan::get()->pad_1D92 = false;
+                DrMan::get()->m_specLowOn = false;
             }
             if (m_specLv == 2) {
                 DrPixlPostParm& ini = DrMan::getIns()->m_iniSys->m_postParm;
@@ -2531,7 +2531,7 @@ bool DrPixlPostParm::updateSpec() {
     m_shadowAddObjPos = false;
     m_shwRaytrace = false;
     m_rainDrop = false;
-    DrMan::get()->pad_1D92 = true;
+    DrMan::get()->m_specLowOn = true;
     return false;
 }
 
