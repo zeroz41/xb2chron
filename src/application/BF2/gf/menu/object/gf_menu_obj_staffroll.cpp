@@ -19,7 +19,7 @@ namespace gf {
 
 GfMenuObjStaffroll::GfMenuObjStaffroll(unsigned int handle)
     : GfMenuObject(handle), m_resource(nullptr), m_state(0), m_scrollLength(0), m_row(0), m_scroll(0.0f),
-      m_scrollSpeed(0.0f), m_end(false) {
+      m_scrollSpeed(0.0f), m_end(false), m_list(nullptr), m_rows(getAllocator(ALLOCATOR(0))) {
     ui::UISelectObjList::CreateParam create;
     create.m_allocator = getAllocator(ALLOCATOR(0));
     m_list = ui::UISelectObjList::create(create);
@@ -48,14 +48,12 @@ void GfMenuObjStaffroll::initialize() {
     GfMenuObject::attachExternalCall(0x85, acc.m_handle);
     mm::mtl::FixStr<128> path;
     const char* file;
+    bool japanese = fw::LangUtil::getLangType() == 0 || fw::LangUtil::getLangType() == 6 ||
+                    fw::LangUtil::getLangType() == 11;
     if (GfMenuObjUtil::isValidExpansion(3)) {
-        if (fw::LangUtil::getLangType() == 0 || fw::LangUtil::getLangType() == 6 || fw::LangUtil::getLangType() == 11) {
-            file = "dlc3_endroll.crt";
-        } else {
-            file = "dlc3_endroll_us.crt";
-        }
+        file = japanese ? "dlc3_endroll.crt" : "dlc3_endroll_us.crt";
     } else {
-        file = GfMenuManager::isRegionUS() ? "endroll_us.crt" : "endroll.crt";
+        file = japanese ? "endroll.crt" : "endroll_us.crt";
     }
     path.format("%s/credit/%s", ui::UIUtil::getRootFolder(), file);
     m_resource = fw::CommonResource::request(ui::UIUtil::getResourceAllocator(), path.m_str, 10, false);
@@ -64,7 +62,7 @@ void GfMenuObjStaffroll::initialize() {
 
 void GfMenuObjStaffroll::finalize() {
     if (m_rows.capacity() != 0) {
-        m_rows.destroy();
+        m_rows.clear();
     }
     GfMenuObject::finalize();
 }
@@ -261,9 +259,9 @@ void GfMenuObjStaffroll::start(float speed, int type) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x85));
     if (acc.m_object != nullptr) {
         ui::EventData event;
-        event.m_type = 0x21;
         event.m_param0Float = speed;
         event.m_param1 = type;
+        event.m_type = 0x21;
         GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
     }
 }

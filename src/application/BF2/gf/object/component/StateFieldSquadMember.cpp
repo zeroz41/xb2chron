@@ -72,10 +72,7 @@ void StateFieldSquadMember::update(GfComBehaviorEnemy* owner, const fw::UpdateIn
         return;
     }
     owner->m_field.m_goalPos = pos;
-    const mm::Vec3& cur = owner->getTransform().position;
-    float dx = pos.x - cur.x;
-    float dz = pos.z - cur.z;
-    pad_64 = sqrtf(dx * dx + dz * dz);
+    pad_64 = (pos - owner->getTransform().position).lengthXZ();
     if (!pad_60) {
         owner->m_field.applyFieldMoveSpeed(
             static_cast<GfBehaviorEnemyField::MoveSpeed>(pad_64 < 0.5f ? 0 : (pad_64 < 1.0f ? 1 : 2)), *owner);
@@ -116,13 +113,7 @@ void StateFieldSquadMember::seqUpdateMove(GfComBehaviorEnemy& owner, const fw::U
 }
 
 bool StateFieldSquadMember::isCondMatch(const GfComBehaviorEnemy& owner) {
-    bool result = false;
-    if (owner.m_field.m_squadNavi.isInSquad()) {
-        if (owner.m_field.m_squadNavi.m_index != 0) {
-            result = true;
-        }
-    }
-    return result;
+    return owner.m_field.m_squadNavi.isInSquad() && owner.m_field.m_squadNavi.m_index != 0;
 }
 
 StateFieldSquadMember::~StateFieldSquadMember() {}

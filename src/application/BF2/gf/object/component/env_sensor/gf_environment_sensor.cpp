@@ -201,7 +201,8 @@ template bool TFieldExecCmd<GfComEvtAnim>::execCmd(GfComEvtAnim& com, const char
 // turns the object by at most the turn's step this frame toward m_info.pad_8 (about the y axis)
 template <typename T>
 void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
-    float step = m_info.pad_14 * (pad_58 / pad_64 * dt);
+    float rate = pad_58 / pad_64 * dt;
+    float step = m_info.pad_14 * rate;
     mm::Vec3 front = transform.getRotation().rotate(mm::Vec3::unitZ);
     float cur = atan2f(front.x, front.z);
     float diff = mm::normalizeRadian(m_info.pad_8 - cur);
@@ -212,7 +213,7 @@ void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
     float c = cosf(half);
     float x = s * rot.z + c * rot.x;
     float y = s * rot.w + c * rot.y;
-    rot.z = c * rot.z - s * rot.x;
+    rot.z = -s * rot.x + c * rot.z;
     rot.w = c * rot.w - s * rot.y;
     rot.x = x;
     rot.y = y;

@@ -57,7 +57,11 @@ inline void GfComBehaviorGmk::procMsgPcFieldGetAccessType(fw::MessageObject* sen
         msg.m_salvage = true;
         break;
     case 0x20:
-        msg.m_type = *gmk->m_createInfo.m_data == 2 ? 1 : 5;
+        if (*gmk->m_createInfo.m_data == 2) {
+            msg.m_type = 1;
+        } else {
+            msg.m_type = 5;
+        }
         break;
     case 0x25:
         msg.m_type = 3;
@@ -78,14 +82,14 @@ inline void GfComBehaviorGmk::procMsgPcGetLookPoint(fw::MessageObject* sender, M
 
 bool GfComBehaviorGmk::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
     switch (msg.m_id) {
+    case MsgPcFieldNotifyAction::ID:
+        procMsgPcFieldNotifyAction(sender, static_cast<MsgPcFieldNotifyAction&>(msg));
+        return true;
     case MsgPcGetLookPoint::ID:
         procMsgPcGetLookPoint(sender, static_cast<MsgPcGetLookPoint&>(msg));
         return true;
     case MsgPcFieldGetAccessType::ID:
         procMsgPcFieldGetAccessType(sender, static_cast<MsgPcFieldGetAccessType&>(msg));
-        return true;
-    case MsgPcFieldNotifyAction::ID:
-        procMsgPcFieldNotifyAction(sender, static_cast<MsgPcFieldNotifyAction&>(msg));
         return true;
     case MsgPcFieldNotifySkillEvent::ID:
         procMsgPcFieldNotifySkillEvent(sender, static_cast<MsgPcFieldNotifySkillEvent&>(msg));
@@ -328,7 +332,7 @@ void GfComBehaviorGmk::setActivateCollison(bool activate) {
 
 fw::ColiMoveObject* GfComBehaviorGmk::getColiObject() const {
     const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
-    if (collider != nullptr && collider->m_coliObjects.size() != 0) {
+    if (collider != nullptr && !collider->m_coliObjects.empty()) {
         fw::ColiObject* coli = collider->m_coliObjects[0];
         if (coli != nullptr) {
             return coli->getRTTI()->isKindOf(&fw::ColiMoveObject::m_rtti) ? static_cast<fw::ColiMoveObject*>(coli)
