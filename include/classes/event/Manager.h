@@ -114,7 +114,11 @@ public:
     LANGUAGE_MODE m_languageMode;  // 0x2b4
     // Switch 2's constructor zeroes 8 bytes at 0x2b8 and 4 at 0x2c0 (what they hold is not known); create allocates
     // 0x2D0 bytes
-    unsigned char pad_2b8[0x2D0 - 0x2B8];
+    unsigned char pad_2b8[0x4];
+    // the frame's seconds: FrameManager::OnEventProc's message 14 passes it to FrameManager::update (the name is not
+    // the original's)
+    float m_frameSec;  // 0x2bc
+    unsigned char pad_2c0[0x2D0 - 0x2C0];
 };
 }  // namespace event
 

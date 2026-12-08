@@ -7,20 +7,28 @@ namespace event { enum MSG_TYPE : int; }
 #include <math.h>
 #include "classes/event/IManager.h"
 #include "classes/mm/mtl/Singleton.h"
+#include "classes/ml/DevGraph.h"
 
 namespace event {
 // table 0x7100B3C6A8; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::CpuManager>
 class CpuManager : public IManager, public mm::mtl::Singleton<CpuManager> {
 public:
     virtual ~CpuManager() {}  // slot 0
-    // inline: Singleton<CpuManager>::getPtr builds it in place (Manager::bkgHomeMenu)
-    CpuManager() : m_flags(0), m_frame(0.0f), m_startFrame(0.0f), m_pauseFrame(0.0f), m_cpuFrame(0.0f) {}
+    // out of line on Switch 2 (Singleton<CpuManager>::getPtr's static calls it from FrameManager::initPage, pause,
+    // Manager::bkgHomeMenu)
+    CpuManager();
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     // 1.0.0's CpuManager::init/end (0x71000AB610/0x71000AB61C), update (0x71000AB628), calcCpuFrame
     // (0x71000AB680) and tailAlways (0x71000AB6A8); 3.0.1 inlines them into OnEventProc
     void init() { m_flags = 0; m_frame = 0.0f; m_cpuFrame = 0.0f; }
     void end() { m_flags = 0; m_frame = 0.0f; m_cpuFrame = 0.0f; }
-    float calcCpuFrame() const { return (int)(m_timer.getSecLap() * 30.0f); }
+    // Switch 2 keeps the fraction while ml::DevGraph::fn_7100B86990 holds (FrameManager::initPage's inlined copy;
+    // the call comes first)
+    float calcCpuFrame() const {
+        bool exact = ml::DevGraph::fn_7100B86990();
+        float frame = m_timer.getSecLap() * 30.0f;
+        return exact ? frame : (int)frame;
+    }
     void update() {
         if ((m_flags & 7) == 1) {
             m_cpuFrame = fmaxf(calcCpuFrame() - m_startFrame, 0.0f);

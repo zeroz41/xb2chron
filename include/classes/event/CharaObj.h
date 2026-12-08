@@ -224,9 +224,7 @@ public:
     unsigned char pad_2ff0[0x40];
     // update stores its FrameInfo here; the commands read it through val(0)'s CharaObj (the name is not the
     // original's)
-    FrameInfo m_frameInfo;  // 0x3030
-    // SW2: four bytes the constructor clears before m_motionParam (0x2f84; m_motionParam at 0x2f88)
-    unsigned char pad_2f84[0x4];
+    FrameInfo m_frameInfo;  // 0x3030 (Switch 2: 0x2f70, 0x18 bytes)
     // playMotion's first float, kept when it starts the model stream (state 4 or 5); the name is not the original's
     float m_motionParam;  // 0x3044
     // setScaleWeapon's scale; the name is not the original's

@@ -1668,7 +1668,7 @@ void ScriptCharaMotionABC::undo(const event::Param&) {}
 
 void FrameManager::setSkipAbleFrame(float frame) {
     m_skipAbleFrame = frame;
-    pad_15c = pad_160 + frame;
+    m_skipEndFrame = m_skipBaseFrame + frame;
 }
 
 SkipManager::~SkipManager() {}
@@ -2523,6 +2523,26 @@ const char* MemoryManager::createTxtbuf(const char* str) {
     strcpy(buf, str);
     m_txtbufs.push_back(buf);
     return buf;
+}
+
+void MemoryManager::OnEventProc(event::MSG_TYPE msg) {
+    switch (msg) {
+    case 1:
+        login();
+        break;
+    case 2:
+        releaseTxtbufs();
+        break;
+    case 4:
+        m_reserved1048 = 0;
+        m_reserved1050 = 0;
+        break;
+    case 16:
+        render();
+        break;
+    default:
+        break;
+    }
 }
 
 PosAxis::PosAxis() : m_type(1), m_value(mm::Vec3::zero) {}
@@ -8019,19 +8039,21 @@ void TextManager::OnEventProc(event::MSG_TYPE msg) {
 namespace event {
 
 FrameManager::FrameManager()
-    : pad_18(0), pad_d0(), m_frame(0.0f), pad_15c(0.0f), pad_160(0.0f), pad_164(0.0f), pad_16c(0),
-      m_maxFrame(1000.0f), pad_184(1), m_keyFrames(), m_frameInfo() {
-    pad_10.reset();
-    pad_14 = 2;
+    : m_pauseBits(0), m_state(), m_flags(0), pad_d0(), m_pageNo(0), m_frame(0.0f), m_skipEndFrame(0.0f),
+      m_skipBaseFrame(0.0f), m_nextFrame(0.0f), m_keptFrame(0.0f), m_highFrame(0), m_maxFrame(1000.0f),
+      m_reserved170(0), m_lastFrame(0.0f), m_reserved178(0), m_skipAbleFrame(0.0f), pad_184(1), m_advance(0.0f),
+      m_keyFrames(), m_frameInfo(), m_sec(0.0f), m_secStep(0.0f), m_tailCount(0), m_reserved11b4(-1),
+      m_reserved11b8(0) {
+    m_flags = 2;
     for (int i = 0; i < 22; i++) {
-        pad_20[i] = reinterpret_cast<gf::GF_PAUSE_HANDLE*>(-1);
+        m_pauseHandles[i] = reinterpret_cast<gf::GF_PAUSE_HANDLE*>(-1);
     }
 }
 
 void FrameManager::initPage() {
     resetPage();
-    pad_160 = pad_15c;
-    pad_10.set(8);
+    m_skipBaseFrame = m_skipEndFrame;
+    m_state.set(8);
     CpuManager* cpu = mm::mtl::Singleton<CpuManager>::getPtr();
     cpu->m_frame = 0.0f;
     cpu->m_cpuFrame = 0.0f;
@@ -8040,20 +8062,82 @@ void FrameManager::initPage() {
 }
 
 void FrameManager::tail() {
-    if (pad_14 & 0x20) {
+    if (m_flags & 0x20) {
         frameInfo();
     }
-    if ((pad_14 & 2) && (pad_10.test(8) || m_frame != pad_164) && pad_d0.m_str[0] != '\0') {
+    if ((m_flags & 2) && (m_state.test(8) || m_frame != m_nextFrame) && pad_d0.m_str[0] != '\0') {
         // what it was sent is compiled out
         mm::mtl::Singleton<CopydataManager>::getPtr();
     }
-    if (pad_14 & 4) {
-        if (!mm::mtl::Singleton<SkipManager>::getPtr()->isSkip() && pad_11ac++ >= 10) {
-            pad_14 &= ~4;
+    if (m_flags & 4) {
+        if (!mm::mtl::Singleton<SkipManager>::getPtr()->isSkip() && m_tailCount++ >= 10) {
+            m_flags &= ~4;
         }
     }
-    pad_10.reset(6);
-    pad_10.reset(8);
+    m_state.reset(6);
+    m_state.reset(8);
+}
+
+void FrameManager::fn_710012F010() {
+    for (int i = 0; i < 22; i++) {
+        if (m_pauseHandles[i] != reinterpret_cast<gf::GF_PAUSE_HANDLE*>(-1)) {
+            gf::GfPause::destroyHandle(m_pauseHandles[i]);
+        }
+        m_pauseHandles[i] = reinterpret_cast<gf::GF_PAUSE_HANDLE*>(-1);
+    }
+    resetState();
+}
+
+void FrameManager::OnEventProc(event::MSG_TYPE msg) {
+    switch (msg) {
+    case 1:
+        m_skipEndFrame = 0.0f;
+        m_skipBaseFrame = 0.0f;
+        break;
+    case 4:
+        resetState();
+        pause(static_cast<PAUSE_TYPE>(0), true);
+        m_state.set(9);
+        break;
+    case 7:
+        initPage();
+        break;
+    case 8:
+        initPage();
+        pause(static_cast<PAUSE_TYPE>(0), false);
+        m_state.reset(9);
+        break;
+    case 12:
+        fn_710012F010();
+        break;
+    case 14:
+        update(Manager::get()->m_frameSec);
+        break;
+    case 16:
+        render();
+        break;
+    case 18:
+        tail();
+        break;
+    case 19:
+        if (m_state.test(10)) {
+            m_state.reset(10);
+            m_keptFrame = m_nextFrame;
+        } else {
+            if (m_state.test(11)) {
+                m_state.reset(10);
+                m_state.reset(11);
+                m_nextFrame = m_keptFrame;
+            }
+            m_frame = m_nextFrame;
+            if (m_highFrame < m_frame) {
+                m_highFrame = m_frame;
+            }
+        }
+        break;
+    default:
+        break;
+    }
 }
 
 void FrameManager::pauseClearAll() {
@@ -8085,8 +8169,6 @@ void FrameManager::addKeyFrame(float frame, bool flag) {
     }
     m_keyFrames.push_back(key);
 }
-
-FrameManager::~FrameManager() {}
 
 inline void SeObj::stop() {
     if (m_handle.isValid()) {
@@ -9127,7 +9209,7 @@ void BgmManager::changeVolume(float volume, float time) {
 inline void BgmManager::clear() {
     if (pad_10 & 0x22) {
         gf::EventBgmSetup setup;
-        float fade = mm::mtl::Singleton<FrameManager>::getPtr()->pad_18 != 0 ? 0.0f : (1.0f / 3.0f);
+        float fade = mm::mtl::Singleton<FrameManager>::getPtr()->m_pauseBits != 0 ? 0.0f : (1.0f / 3.0f);
         bool flag = pad_10 & 1;
         setup.pad_4c = fade;
         setup.pad_62 = true;
@@ -9718,10 +9800,8 @@ void DataManager::OnEventProc(event::MSG_TYPE msg) {
 
 
 MemoryManager::MemoryManager()
-    : m_flags(0), pad_14(0), m_sizeType(0), m_static(), m_handle(), pad_24(), m_motstm(), m_sizes(), m_txtbufs(), pad_1048(0),
-      pad_1050(0), m_frame(0) {}
-
-MemoryManager::~MemoryManager() {}
+    : m_flags(0), m_reserved14(0), m_sizeType(0), m_static(), m_handle(), pad_24(), m_motstm(), m_sizes(), m_txtbufs(),
+      m_reserved1048(0), m_reserved1050(0), m_frame(0) {}
 
 }  // namespace event
 
@@ -10396,10 +10476,10 @@ void RandManager::OnEventProc(event::MSG_TYPE msg) {
 
 void FrameManager::pause(PAUSE_TYPE type, bool enable) {
     unsigned int bit = 1 << type;
-    if (((pad_18 & bit) != 0) == enable) {
+    if (((m_pauseBits & bit) != 0) == enable) {
         return;
     }
-    gf::GF_PAUSE_HANDLE*& handle = pad_20[type];
+    gf::GF_PAUSE_HANDLE*& handle = m_pauseHandles[type];
     if (handle != reinterpret_cast<gf::GF_PAUSE_HANDLE*>(-1)) {
         gf::GfPause::destroyHandle(handle);
         handle = reinterpret_cast<gf::GF_PAUSE_HANDLE*>(-1);
@@ -10418,20 +10498,20 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
             break;
         case 19:
         case 20:
-            if (pad_14 & 0x10) {
+            if (m_flags & 0x10) {
                 handle = gf::GfPause::reqPause(0x8d);
             }
             break;
         default:
             break;
         }
-        pad_18 |= bit;
+        m_pauseBits |= bit;
     } else {
-        pad_18 &= ~bit;
+        m_pauseBits &= ~bit;
     }
-    mm::mtl::Singleton<CsSndManager>::getPtr()->pause((pad_18 & 0x3c1002) != 0);
+    mm::mtl::Singleton<CsSndManager>::getPtr()->pause((m_pauseBits & 0x3c1002) != 0);
     VoiceManager* voice = mm::mtl::Singleton<VoiceManager>::getPtr();
-    bool voicePause = (pad_18 & 0x3c100a) != 0;
+    bool voicePause = (m_pauseBits & 0x3c100a) != 0;
     if (voicePause) {
         voice->pad_10 |= 4;
     } else {
@@ -10449,7 +10529,7 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
         }
     }
     if (mm::mtl::Singleton<MovieManager>::getPtr()->pad_10 & 4) {
-        bool moviePause = (pad_18 & 0x38300a) != 0;
+        bool moviePause = (m_pauseBits & 0x38300a) != 0;
         gf::GfMovieManager* movie = mm::mtl::PtrSingleton<gf::GfMovieManager>::sys();
         bool paused = movie->ispause();
         if (moviePause) {
@@ -10462,7 +10542,7 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
     }
     // CpuManager's pause bit 1 follows whether any type is set; leaving it moves the start on by the paused time
     CpuManager* cpu = mm::mtl::Singleton<CpuManager>::getPtr();
-    bool on = pad_18 != 0;
+    bool on = m_pauseBits != 0;
     if (cpu->m_flags & 1) {
         bool paused = (cpu->m_flags & 6) != 0;
         cpu->m_flags = !on ? cpu->m_flags & ~2u : cpu->m_flags | 2;
@@ -10478,9 +10558,9 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
     }
     if (type == 1) {
         if (enable) {
-            pad_10.set(10);
+            m_state.set(10);
         } else {
-            pad_10.set(11);
+            m_state.set(11);
         }
     }
 }
@@ -10574,6 +10654,8 @@ void SeObj::pan(float pan, float frame, CV_TYPE type) {
 }
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
+CpuManager::CpuManager() : m_flags(0), m_frame(0.0f), m_startFrame(0.0f), m_pauseFrame(0.0f), m_cpuFrame(0.0f) {}
+
 void CpuManager::OnEventProc(event::MSG_TYPE msg) {
     switch (msg) {
     case 4:
@@ -11574,13 +11656,13 @@ bool Manager::startScene(const char* name, int no) {
 }
 
 void FrameManager::startPage(const char* name, int no, float frame) {
-    bool b = pad_10.test(4);
+    bool b = m_state.test(4);
     pad_d0 = name;
     m_pageNo = no;
     m_maxFrame = fmaxf(frame, 0.0f);
     if (b && Manager::get()->m_sceneNo <= no) {
-        pad_10.set(5);
-        pad_178 = m_maxFrame - 1.0f;
+        m_state.set(5);
+        m_lastFrame = m_maxFrame - 1.0f;
     }
 }
 
