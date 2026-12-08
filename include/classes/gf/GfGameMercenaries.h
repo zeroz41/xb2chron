@@ -56,6 +56,7 @@ public:
     // placeholder (it sits between addTeamMember and clearTeamMember; callers: clearTeamMember (false) and
     // clearTeamMemberForHana (GfDataHana::isValid(blade))): after the game is cleared, re-activates blades 0x3E9..0x3EB
     // for blades 0x3E9/0x3EA and, for a Hana blade, each Hana form 0x3ED..0x3EF marked mercenary-unuse 1..3
+    // (Switch 2: blades 0x459/0x45A first re-activate both, before the cleared-game test)
     static void fn_71003014CC(unsigned int blade, bool hana);
     static void clearTeamMember(unsigned int team);
     static void clearTeamMemberForHana(unsigned int team);  // (symbols)

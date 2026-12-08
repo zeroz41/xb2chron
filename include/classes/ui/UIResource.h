@@ -41,7 +41,8 @@ public:
         unsigned int m_hash;  // mm::mtl::hashStrCrc of the entry's name (searchCapture compares it)
     };
 
-    UIResource(const char* name);
+    // SW2: the lists take the allocator (load's resource allocator in UIObjFactory::update, loadFontSet's own)
+    UIResource(const char* name, mm::mtl::IAllocator* allocator);
     virtual ~UIResource();  // slot 0
     void releaseRenderViewList();
     void releaseResourceList();

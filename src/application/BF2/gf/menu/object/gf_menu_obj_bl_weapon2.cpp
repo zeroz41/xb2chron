@@ -74,8 +74,8 @@ void GfMenuObjBlWeapon2::initialize() {
     {
         GfMenuTypes::Param param;
         if (GfMenuObject::getFSLayerParam(m_fsLayer, param)) {
-            m_openType = param.m_menuId & 0xFFFF;
-            m_shop = param.m_menuId >> 16;
+            m_openType = param.m_halves.m_type;
+            m_shop = param.m_halves.m_param;
             GfMenuObject::removeFSLayerParam(m_fsLayer);
         } else {
             m_openType = 0;
@@ -148,9 +148,9 @@ void GfMenuObjBlWeapon2::MainListener::reciveEvent(ui::EventData const& event, u
         mm::mtl::FixStr<32> name;
         if (m_owner->m_openType == 1) {
             GfMenuBladeList::DriverSetup setup;
+            setup.pad_1E = false;  // first: Switch 2 stores the byte at 0x1E before the halfword at 0x1C
             setup.pad_1C = false;
             setup.pad_1D = false;
-            setup.pad_1E = false;
             setup.m_type = 3;
             setup.m_driver = 0;
             setup.m_param.m_pageRowSize = 5;
@@ -580,8 +580,8 @@ bool GfMenuObjBlWeapon2::seqDstResume(float deltaTime) {
 
 void GfMenuObjBlWeapon2::openForShop(unsigned int shop) {
     GfMenuTypes::Param param;
-    param.m_halves.m_param = shop;
     param.m_halves.m_type = 1;
+    param.m_halves.m_param = shop;
     GfMenuFullScreen::registLayerParam(GfMenuObject::getMenuLayerID(0x21), param);
     ui::UIManager::get()->createLayer(0x2D);
 }

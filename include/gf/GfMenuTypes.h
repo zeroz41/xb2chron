@@ -9,7 +9,7 @@ struct Param {
     Param() : m_menuId(0), m_value(0), pad_8() {}
     union {
         unsigned int m_menuId;  // the menu: GfMenuObject::getMenuLayerID's argument
-        // the same word as two halves (GfMenuObjBlWeapon2::openForShop stores each, its initialize reads the word):
+        // the same word as two halves (GfMenuObjBlWeapon2::openForShop stores each, its initialize reads each):
         // the open type and its parameter (the names are not the original's)
         struct {
             unsigned short m_type;

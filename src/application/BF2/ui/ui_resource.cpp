@@ -10,7 +10,8 @@
 
 namespace ui {
 
-UIResource::UIResource(const char* name) : m_name(name) {}
+UIResource::UIResource(const char* name, mm::mtl::IAllocator* allocator)
+    : m_name(name), m_resourceList(allocator), m_renderViewList(allocator), m_captureList(allocator) {}
 
 UIResource::~UIResource() {
     releaseRenderViewList();

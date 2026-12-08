@@ -51,23 +51,22 @@ bool GfKizunaringUtil::getCompleteKizunaringReward(GfQuestReward& reward, unsign
     // the first create config row of each crown point count (proposed name, not the original's: the symbols leave
     // it unnamed, lbl_71009BC0FC)
     static const unsigned short s_crownConfigRow[] = {0, 0x31, 0x35, 0x39, 0x3D, 0x41};
-    unsigned int id;
     if (GfDataBlade::isIra(blade)) {
         GfBdatChrDr* chrDr = GfBdatChrDr::get();
         unsigned int driver = GfDataBlade::getIraDriver(blade);
         if (driver == 0) {
             return false;
         }
-        id = chrDr->getChrIrKizunaReward1(chrDr->getChrDrIraParam(driver));
+        unsigned int id = chrDr->getChrIrKizunaReward1(chrDr->getChrDrIraParam(driver));
+        if (id == 0 || !GfQuestUtil::getReward(reward, id, false)) {
+            return false;
+        }
     } else {
         unsigned int row = s_crownConfigRow[GfDataBlade::getCrownPoint(blade)] + ml::mtRand(4);
-        id = GfBdatBlade::get()->getCreateConfigValue(row);
-    }
-    if (id == 0) {
-        return false;
-    }
-    if (!GfQuestUtil::getReward(reward, id, false)) {
-        return false;
+        unsigned int id = GfBdatBlade::get()->getCreateConfigValue(row);
+        if (id == 0 || !GfQuestUtil::getReward(reward, id, false)) {
+            return false;
+        }
     }
     reward.m_trustBlade = blade;
     return true;
@@ -323,7 +322,7 @@ void GfGameMercenaries::execMissionReward(unsigned int mission) {
     {
         GfQuestReward reward;
         idea = GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)
-                   ? reward.m_items[6].m_value & 0xFFFF
+                   ? reward.m_items[6].m_low
                    : 0;
     }
     if (idea != 0) {
@@ -331,7 +330,7 @@ void GfGameMercenaries::execMissionReward(unsigned int mission) {
         {
             GfQuestReward reward;
             category = GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)
-                           ? reward.m_items[6].m_value >> 16
+                           ? reward.m_items[6].m_high
                            : 0;
         }
         SCOM_ADD_IDEA::create(reinterpret_cast<GF_OBJ_HANDLE*>(-1), category, idea);
@@ -344,8 +343,8 @@ void GfGameMercenaries::execMissionReward(unsigned int mission) {
         GfQuestReward reward;
         if (GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)) {
             for (int i = 8; i < 12; i++) {
-                if (unsigned int item = reward.m_items[i].m_value & 0xFFFF) {
-                    SCOM_ADD_ITEM::create(item, reward.m_items[i].m_value >> 16);
+                if (unsigned int item = reward.m_items[i].m_low) {
+                    SCOM_ADD_ITEM::create(item, reward.m_items[i].m_high);
                 }
             }
         }
@@ -383,7 +382,7 @@ int GfGameMercenaries::getRewardExp(unsigned int mission, bool) {
 int GfGameMercenaries::getRewardDevelop(unsigned int mission, bool) {
     GfQuestReward reward;
     unsigned int develop = GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)
-                               ? reward.m_items[4].m_value & 0xFFFF
+                               ? reward.m_items[4].m_low
                                : 0;
     return develop + getRewardDevelopHosei(mission, false);
 }
@@ -391,7 +390,7 @@ int GfGameMercenaries::getRewardDevelop(unsigned int mission, bool) {
 int GfGameMercenaries::getRewardTrust(unsigned int mission) {
     GfQuestReward reward;
     return GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)
-               ? reward.m_items[5].m_value & 0xFFFF
+               ? reward.m_items[5].m_low
                : 0;
 }
 
@@ -400,7 +399,7 @@ int GfGameMercenaries::getRewardMercenariesPoint(unsigned int mission) {
     if (!GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)) {
         return 0;
     }
-    return reward.m_items[7].m_value & 0xFFFF;
+    return reward.m_items[7].m_low;
 }
 
 void GfGameMercenaries::execMissionAchievementForBlade(unsigned int mission) {
@@ -429,6 +428,11 @@ void GfGameMercenaries::setMissionCompleteForce(unsigned int mission) {
 }
 
 void GfGameMercenaries::fn_71003014CC(unsigned int blade, bool hana) {
+    // Switch 2: blades 0x459 and 0x45A reactivate each other first, whether or not the game is cleared
+    if (blade == 0x459 || blade == 0x45A) {
+        GfDataBlade::setActivateReserver(0x459);
+        GfDataBlade::setActivateReserver(0x45A);
+    }
     if (!GfGameManager::isClearGame()) {
         return;
     }
@@ -501,7 +505,7 @@ int GfGameMercenaries::getRewardDevelopHosei(unsigned int mission, bool) {
     GfQuestReward reward;
     float develop = 0.0f;
     if (GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)) {
-        develop = static_cast<unsigned short>(reward.m_items[4].m_value);
+        develop = reward.m_items[4].m_low;
     }
     float rate = 0.0f;
     if (unsigned int level = GfDataMercenaries::getLevel()) {
@@ -516,9 +520,8 @@ bool GfGameMercenaries::getRewardItem(unsigned int& item, unsigned int& count, u
     if (!GfQuestUtil::getReward(reward, GfDataMercenaries::getMissionRewardID(mission), false)) {
         return false;
     }
-    unsigned int value = reward.m_items[slot].m_value;
-    item = value & 0xFFFF;
-    count = value >> 16;
+    item = reward.m_items[slot].m_low;
+    count = reward.m_items[slot].m_high;
     return item != 0;
 }
 

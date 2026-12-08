@@ -16,10 +16,9 @@
 
 namespace ui {
 
-UIObjFactory::UIObjFactory() {
+UIObjFactory::UIObjFactory() : m_orders(UIUtil::getProgAllocator()) {
     UIUtil::initObjectMap(0x1fa0);
     UIObjBuildData::initialize();
-    m_orders.setAllocator(UIUtil::getProgAllocator());
     m_orders.reserve(32, 8);
 }
 
@@ -46,7 +45,7 @@ void UIObjFactory::update(const fw::UpdateInfo&) {
             it->m_info->update();
             if (it->m_info->isReady()) {
 #line 109
-                it->m_resource = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(it->m_info->getName());
+                it->m_resource = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(it->m_info->getName(), UIUtil::getResourceAllocator());
                 it->m_resource->addRef();
                 it->m_resource->load(it->m_info, UIUtil::getResourceAllocator());
                 // looked at again: it now has its resource
@@ -64,7 +63,7 @@ void UIObjFactory::update(const fw::UpdateInfo&) {
             }
             if (order->m_info->isReady()) {
 #line 170
-                order->m_resource = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(order->m_name);
+                order->m_resource = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UIResource(order->m_name, UIUtil::getResourceAllocator());
                 order->m_resource->addRef();
                 order->m_resource->load(order->m_info, UIUtil::getResourceAllocator());
             }
@@ -137,8 +136,9 @@ void UIObjFactory::clearPreloadResource() {
 }
 
 void UIObjFactory::order(const OrderParam& param) {
+    const char* name = param.m_name;
     for (OrderInfo* it = m_orders.begin(); it != m_orders.end(); ++it) {
-        if (it->m_group == param.m_group && strcmp(it->m_name, param.m_name) == 0) {
+        if (it->m_group == param.m_group && strcmp(it->m_name, name) == 0) {
             return;
         }
     }
@@ -149,7 +149,7 @@ void UIObjFactory::order(const OrderParam& param) {
     info.m_layer = param.m_layer;
     bool preloaded = false;
     for (PreloadInfo* it = m_preloads.begin(); it != m_preloads.end(); ++it) {
-        if (it->m_resource != nullptr && strcmp(it->m_resource->m_name.m_str, param.m_name) == 0) {
+        if (it->m_resource != nullptr && strcmp(it->m_resource->m_name.m_str, name) == 0) {
             info.m_name = it->m_resource->m_name.m_str;
             info.m_info = it->m_info;
             info.m_resource = it->m_resource;
