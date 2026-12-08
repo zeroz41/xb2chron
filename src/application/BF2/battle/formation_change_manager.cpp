@@ -47,7 +47,7 @@ bool FormationChangeManager::RegisterBladeChange(gf::GF_OBJ_HANDLE* handle, bool
         return false;
     }
     for (int i = 0; i < m_count; i++) {
-        if (m_requests[i].m_handle[0] == handle || m_requests[i].m_handle[1] == handle) {
+        if (m_requests[i].IsHandle(handle)) {
             return false;
         }
     }
@@ -63,14 +63,17 @@ bool FormationChangeManager::RegisterBladeChange(gf::GF_OBJ_HANDLE* handle, bool
     request.m_groupIndex = character->GetGroupIndex();
     request.m_flag29 = character->IsForward();
     request.m_flag2a = flag;
-    m_serial = m_serial == 0xFFFFFFFF ? 1 : m_serial + 1;
+    m_serial++;
+    if (m_serial == 0) {
+        m_serial = 1;
+    }
     m_count++;
     return true;
 }
 
 void FormationChangeManager::ForceExit(gf::GF_OBJ_HANDLE* handle) {
     for (int i = 0; i < m_count; i++) {
-        if (m_requests[i].m_handle[0] == handle || m_requests[i].m_handle[1] == handle) {
+        if (m_requests[i].IsHandle(handle)) {
             m_requests[i].m_end = true;
             return;
         }
@@ -79,7 +82,7 @@ void FormationChangeManager::ForceExit(gf::GF_OBJ_HANDLE* handle) {
 
 const FormationChangeManager::Request* FormationChangeManager::GetBasePos(gf::GF_OBJ_HANDLE* handle) const {
     for (int i = 0; i < m_count; i++) {
-        if (m_requests[i].m_handle[0] == handle || m_requests[i].m_handle[1] == handle) {
+        if (m_requests[i].IsHandle(handle)) {
             return &m_requests[i];
         }
     }
@@ -88,7 +91,7 @@ const FormationChangeManager::Request* FormationChangeManager::GetBasePos(gf::GF
 
 bool FormationChangeManager::IsRegister(gf::GF_OBJ_HANDLE* handle) const {
     for (int i = 0; i < m_count; i++) {
-        if (m_requests[i].m_handle[0] == handle || m_requests[i].m_handle[1] == handle) {
+        if (m_requests[i].IsHandle(handle)) {
             return true;
         }
     }
@@ -107,10 +110,7 @@ bool FormationChangeManager::IsRegisterGroup(int group) const {
 bool FormationChangeManager::IsRegisterBladeChange(gf::GF_OBJ_HANDLE* handle) const {
     for (int i = 0; i < m_count; i++) {
         if (m_requests[i].m_type == 2) {
-            if (m_requests[i].m_handle[0] == handle) {
-                return true;
-            }
-            if (m_requests[i].m_handle[1] == handle) {
+            if (m_requests[i].IsHandle(handle)) {
                 return true;
             }
         }
@@ -121,10 +121,7 @@ bool FormationChangeManager::IsRegisterBladeChange(gf::GF_OBJ_HANDLE* handle) co
 bool FormationChangeManager::IsRegisterFormationChange(gf::GF_OBJ_HANDLE* handle) const {
     for (int i = 0; i < m_count; i++) {
         if (m_requests[i].m_type == 1) {
-            if (m_requests[i].m_handle[0] == handle) {
-                return true;
-            }
-            if (m_requests[i].m_handle[1] == handle) {
+            if (m_requests[i].IsHandle(handle)) {
                 return true;
             }
         }
@@ -134,7 +131,7 @@ bool FormationChangeManager::IsRegisterFormationChange(gf::GF_OBJ_HANDLE* handle
 
 void FormationChangeManager::SetEnableCancel(gf::GF_OBJ_HANDLE* handle) {
     for (int i = 0; i < m_count; i++) {
-        if (m_requests[i].m_handle[0] == handle || m_requests[i].m_handle[1] == handle) {
+        if (m_requests[i].IsHandle(handle)) {
             m_requests[i].m_flag32 = true;
             return;
         }

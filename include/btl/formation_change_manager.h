@@ -44,6 +44,9 @@ public:
             pad_2b = 0;
             m_time = 0.0f;
         }
+        // whether the character is one of the request's (the name is not the original's). Switch 2 reads both
+        // handles at once (ldp + ccmp) in every search, which an inline member's dereferenceable `this` gives
+        bool IsHandle(gf::GF_OBJ_HANDLE* handle) const { return m_handle[0] == handle || m_handle[1] == handle; }
 
         ::mm::Vec3 m_pos;               // the first character's position when queued
         gf::GF_OBJ_HANDLE* m_handle[2];  // the characters (type 2 uses the first only)

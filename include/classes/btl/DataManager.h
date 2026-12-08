@@ -142,6 +142,9 @@ public:
     DataManager();
     virtual ~DataManager();  // slot 0
     static void PreUpdate(const fw::UpdateInfo& info);
+    // Switch 2: PreUpdate's body out of line (PreUpdate tail-calls it on the singleton when there is one): every used
+    // player and enemy CharacterParameter's PreUpdate
+    void fn_7100099020(const fw::UpdateInfo& info);
     static void Update(const fw::UpdateInfo& info);
     void UpdateProc(const fw::UpdateInfo& info);
     void InitializeComboRequestUI();
@@ -165,6 +168,9 @@ public:
     static void Create();
     static void Destroy();
     static void PostUpdate(const fw::UpdateInfo& info);
+    // Switch 2: PostUpdate's body out of line (PostUpdate tail-calls it on the singleton): every used player and
+    // enemy CharacterParameter's PostUpdate
+    void fn_710009B500(const fw::UpdateInfo& info);
     int RegisterEnemyGroup(gf::GF_OBJ_HANDLE* first, gf::GF_OBJ_HANDLE* second);
     void ReleaseEnemyGroup(gf::GF_OBJ_HANDLE* handle);
     int GetEnemyGroupIndex(gf::GF_OBJ_HANDLE* handle) const;

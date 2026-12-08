@@ -78,7 +78,7 @@ int DataManager::RegisterCharacterParameter(gf::GF_OBJ_HANDLE* handle) {
             parameter->m_registeredID = id;
             return id;
         }
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 21; i++) {
             if (m_playerParameters[i].m_handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
                 parameter = &m_playerParameters[i];
                 parameter->Initialize(handle);
@@ -161,7 +161,7 @@ CharacterParameter* DataManager::SearchCharacterParameterConst(gf::GF_OBJ_HANDLE
 
 void DataManager::RegisterUpdateAttackParam(bool players, bool enemies) {
     if (players) {
-        for (int i = 0; i < 18; i++) {
+        for (int i = 0; i < 21; i++) {
             CharacterParameter& parameter = m_playerParameters[i];
             if (parameter.m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
                 parameter.pad_f0_7 = true;
@@ -440,14 +440,18 @@ void DataManager::PreUpdate(const fw::UpdateInfo& info) {
     if (manager == nullptr) {
         return;
     }
-    for (long i = 0; i < 18; i++) {
-        CharacterParameter& parameter = manager->m_playerParameters[i];
+    manager->fn_7100099020(info);
+}
+
+void DataManager::fn_7100099020(const fw::UpdateInfo& info) {
+    for (long i = 0; i < 21; i++) {
+        CharacterParameter& parameter = m_playerParameters[i];
         if (parameter.m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             parameter.PreUpdate(info);
         }
     }
     for (int i = 0; i < 70; i++) {
-        CharacterParameter* parameter = manager->m_enemyParameters[i];
+        CharacterParameter* parameter = m_enemyParameters[i];
         if (parameter != nullptr && parameter->m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             parameter->PreUpdate(info);
         }
@@ -524,7 +528,7 @@ void DataManager::RequestPermit(int group, gf::GF_OBJ_HANDLE* handle) {
     }
     pad_15D10 = group;
     gf::DataParamAcc acc(gf::GfGameParty::getHandleDriver(group, gf::PTPOS(0)));
-    int attribute = acc.getAttribute(-1, false);
+    int attribute = acc.fn_71002A4FA0(-1);
     int id = CharacterManager::sys()->GetCharacterConst(handle)->m_elementalCombo.GetNextElementalComboID(attribute, false, flag);
     pad_15D11 = id;
     pad_15D12 = BattleGlobal::sys()->GetElementalComboStage(id);
@@ -533,15 +537,18 @@ void DataManager::RequestPermit(int group, gf::GF_OBJ_HANDLE* handle) {
 }
 
 void DataManager::PostUpdate(const fw::UpdateInfo& info) {
-    DataManager* manager = sys();
-    for (long i = 0; i < 18; i++) {
-        CharacterParameter& parameter = manager->m_playerParameters[i];
+    sys()->fn_710009B500(info);
+}
+
+void DataManager::fn_710009B500(const fw::UpdateInfo& info) {
+    for (long i = 0; i < 21; i++) {
+        CharacterParameter& parameter = m_playerParameters[i];
         if (parameter.m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             parameter.PostUpdate(info);
         }
     }
     for (int i = 0; i < 70; i++) {
-        CharacterParameter* parameter = manager->m_enemyParameters[i];
+        CharacterParameter* parameter = m_enemyParameters[i];
         if (parameter != nullptr && parameter->m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             parameter->PostUpdate(info);
         }
