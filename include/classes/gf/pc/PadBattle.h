@@ -57,6 +57,10 @@ public:
     void iraTactics03() const;
     void iraTalentArts() const;
     void ocg() const;
+    // Placeholder name: new on Switch 2. Setup binds it (non-const: bindAction<PadBattle, void (PadBattle::*)()>) to
+    // "screen_shot" and "screen_shot2" unless BattleGlobal's m_challengeAnySuccess bit is set. What it does: unless
+    // GfGameManager::isFading(-1), queues GfReqCommand::fn_7100640A90(false, 0).
+    void fn_71005CF070();
 
     // whether an action may set its input: a property is being updated, and while BattleGlobal's flag bit 3 is
     // set, only for the controlled character or during a chain attack (inline: no symbol; the name is not the

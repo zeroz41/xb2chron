@@ -375,6 +375,11 @@ public:
     // holds while GfDataUtil::isIra's flag is set, else 1..8 (5 left out while GfDataUtil::isVandammeDead holds);
     // returns whether the list holds any.
     static bool getDriverAcceList(mm::mtl::FixedVector<unsigned short, 32>& list);
+    // Placeholder name: new on Switch 2. A member because it sits after getDriverAcceList, before GfGameUtilShop's
+    // functions. What it does: whether pad 0's control data (fw::PadManager::getControlPadData(0)) has buttons 4 and 5
+    // together, one held (+4) and the other newly pressed (+0); TitleMain::update queues the screen_shot request
+    // (GfReqCommand::fn_7100640A90) on it.
+    static bool fn_710034AD70();
     // 2.0.0's symbols name it. What it does: when GfGameManager::isGameTypeIra holds, whether game condition 0xE86 does
     // not hold (GfGameCond::isGameCond); else whether GfDataUtil::getScenarioFlag() is below 5048.
     // GfMenuObjUtil::getFaceIconID and isIraSinMaskOff test it.

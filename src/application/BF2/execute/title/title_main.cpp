@@ -27,6 +27,8 @@
 #include "classes/tl/TitleStateDestroy.h"
 #include "classes/tl/TitleStateChangeGameType.h"
 #include "classes/tl/TitleStateWarning.h"
+#include "classes/tl/TitleStateSelectExTips.h"
+#include "classes/tl/TitleStateSelectInformation.h"
 #include "classes/fw/FrameworkMemory.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfManager.h"
@@ -38,6 +40,8 @@
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuManager.h"
 #include "classes/gf/GfInfo.h"
+#include "gf/GfGameUtil.h"
+#include "gf/GfReqCommand.h"
 #include "classes/gf/GfFieldLod.h"
 #include "classes/gf/GfGameManager.h"
 #include "gf/GfDataBlade.h"
@@ -74,7 +78,7 @@ TitleMain* TitleMain::create() {
 
 void TitleMain::initialize() {
     createSaveBuffer();
-    m_fsm.beginSetup(this, 12);
+    m_fsm.beginSetup(this, 14);
     m_fsm.registerState<TitleStateLoad>(0);
     m_fsm.registerState<TitleStateSaveData>(1);
     m_fsm.registerState<TitleStateMainScreen>(2);
@@ -86,6 +90,8 @@ void TitleMain::initialize() {
     m_fsm.registerState<TitleStateDestroy>(9);
     m_fsm.registerState<TitleStateChangeGameType>(10);
     m_fsm.registerState<TitleStateWarning>(11);
+    m_fsm.registerState<TitleStateSelectExTips>(12);
+    m_fsm.registerState<TitleStateSelectInformation>(13);
     m_fsm.endSetup();
     m_fsm.setState(0);
 #line 142
@@ -119,6 +125,11 @@ void TitleMain::update(const fw::UpdateInfo& info) {
         }
     }
     title->m_updater->update();
+    title = sys();
+    if (title != nullptr && title->m_fsm.m_pState->m_stateID == 2 && !gf::GfManager::isGameTypeIra() &&
+        gf::GfGameUtil::fn_710034AD70()) {
+        gf::GfReqCommand::fn_7100640A90(false, 0);
+    }
 }
 
 void TitleMain::sleep(unsigned int frames) {
@@ -449,5 +460,17 @@ inline void TitleStateWarning::onLeave(void* owner, ai::State* next) {}
 inline void TitleStateWarning::onStep(void* owner, const void* arg) {
     update(static_cast<TitleMain*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
 }
+
+// TitleStateSelectExTips and TitleStateSelectInformation: onEnter and onStep (0x710014E030/E050, 0x710014E0B0/E0D0)
+// forward the owner to fn_7100151FA0/fn_7100151FC0 and fn_7100152090/update like the states above; not written yet
+inline const char* TitleStateSelectExTips::getName() const {
+    return "TitleStateSelectExTips";
+}
+inline void TitleStateSelectExTips::onLeave(void* owner, ai::State* next) {}
+
+inline const char* TitleStateSelectInformation::getName() const {
+    return "TitleStateSelectInformation";
+}
+inline void TitleStateSelectInformation::onLeave(void* owner, ai::State* next) {}
 
 }  // namespace tl

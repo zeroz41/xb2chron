@@ -21,6 +21,8 @@
 #include "classes/tl/TitleStateDestroy.h"
 #include "classes/tl/TitleStateChangeGameType.h"
 #include "classes/tl/TitleStateWarning.h"
+#include "classes/tl/TitleStateSelectExTips.h"
+#include "classes/tl/TitleStateSelectInformation.h"
 #include "classes/fw/FrameworkMemory.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfManager.h"
@@ -518,6 +520,54 @@ void TitleStateWarning::update(TitleMain* title, const fw::UpdateInfo& info) {
     title->m_menu.m_request = 0;
     requestState(2);
     title->m_returnSlot = static_cast<gf::SAVESLOT>(-1);
+}
+
+void TitleStateSelectExTips::fn_7100151FA0(TitleMain* title, ai::State* prev) {}
+
+void TitleStateSelectExTips::fn_7100151FC0(TitleMain* title, const fw::UpdateInfo& info) {
+    title->m_menu.fn_710014E600();
+    while (!title->m_menu.fn_710014E620()) {
+        if (title->m_reqDestroy) {
+            requestState(9);
+            return;
+        }
+        TitleMain::sleep(1);
+    }
+    title->m_menu.fn_710014E640();
+    while (!title->m_menu.fn_710014E690()) {
+        TitleMain::sleep(1);
+    }
+    title->m_menu.fn_710014E6A0();
+    while (!title->m_menu.isCloseTitle()) {
+        TitleMain::sleep(1);
+    }
+    title->m_reqReturnTitle = false;
+    title->m_skipTitleEvent = true;
+    requestState(2);
+}
+
+void TitleStateSelectInformation::fn_7100152090(TitleMain* title, ai::State* prev) {}
+
+void TitleStateSelectInformation::update(TitleMain* title, const fw::UpdateInfo& info) {
+    title->m_menu.fn_710014E720();
+    while (!title->m_menu.fn_710014E740()) {
+        if (title->m_reqDestroy) {
+            requestState(9);
+            return;
+        }
+        TitleMain::sleep(1);
+    }
+    title->m_menu.fn_710014E760();
+    while (!title->m_menu.fn_710014E7B0()) {
+        TitleMain::sleep(1);
+    }
+    title->m_menu.fn_710014E7C0();
+    while (!title->m_menu.isCloseTitle()) {
+        TitleMain::sleep(1);
+    }
+    title->m_reqReturnTitle = false;
+    title->m_skipTitleEvent = true;
+    requestState(2);
 }
 
 inline const char* TitleStateMainScreen::getName() const {

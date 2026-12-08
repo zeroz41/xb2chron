@@ -194,4 +194,34 @@ void TitleMenu::fadeoutEventTheater() {
     gf::GfMenuObjEvTheater::fadeout(m_context);
 }
 
+bool TitleMenu::fn_710014E620() const {
+    return !gf::GfMenuManager::isSwitchingFullScreen();
+}
+
+bool TitleMenu::fn_710014E690() const {
+    if (m_context == nullptr) {
+        return false;
+    }
+    return m_context->isTerm();
+}
+
+void TitleMenu::fn_710014E6A0() {
+    destroyMenuCallContext();
+}
+
+bool TitleMenu::fn_710014E740() const {
+    return !gf::GfMenuManager::isSwitchingFullScreen();
+}
+
+bool TitleMenu::fn_710014E7B0() const {
+    if (m_context == nullptr) {
+        return false;
+    }
+    return m_context->isTerm();
+}
+
+void TitleMenu::fn_710014E7C0() {
+    destroyMenuCallContext();
+}
+
 }  // namespace tl

@@ -1,3 +1,4 @@
+#include "classes/fw/PadManager.h"
 #include "classes/gf/GfWeapon.h"
 #include "gf/GfGameUtil.h"
 #include "classes/gf/GfObjPropertyCharacter.h"
@@ -2705,6 +2706,20 @@ bool GfGameUtil::getDriverAcceList(mm::mtl::FixedVector<unsigned short, 32>& lis
         }
     }
     return !list.empty();
+}
+
+bool GfGameUtil::fn_710034AD70() {
+    const fw::PadData& pad = fw::PadManager::getControlPadData(0);
+    if (pad.m_down & 0x20) {
+        if (pad.m_btn & 0x10) {
+            return true;
+        }
+    } else if (pad.m_down & 0x10) {
+        if (pad.m_btn & 0x20) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool GfGameUtilShop::hasChangeItem(unsigned int task) {

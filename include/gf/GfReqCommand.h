@@ -49,6 +49,11 @@ public:
     // because execChangeBladeWithSetId tail-calls it with its request's slot and set id. What it does: changes the
     // slot's blade to the set's.
     static void fn_71005573CC(unsigned int slot, int setId);
+    // Placeholder name: new on Switch 2, between execStartScript and its own exec fn_7100640B10. A member because it
+    // queues a request like the req* above: -1 while fn_71006415A0 finds fn_7100640B10 queued, else the handle
+    // GfReqManager::addCommand returns for an 8-byte request holding (flag, value). PadBattle's "screen_shot"
+    // action passes (false, 0); TitleMain::update and ChainAttackManager call it too.
+    static unsigned int fn_7100640A90(bool flag, int value);
 
     static void execSave(const GfReqParam* param);
     static void execSaveOption(const GfReqParam* param);

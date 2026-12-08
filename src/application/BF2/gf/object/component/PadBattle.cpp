@@ -50,6 +50,8 @@
 #include "classes/gmk/AGmkBase.h"
 #include "classes/gf/GfComTransform.h"
 #include "math.h"
+#include "gf/GfReqCommand.h"
+#include "classes/gf/GfGameManager.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf { namespace npc {
@@ -108,6 +110,10 @@ void PadBattle::setup(int padNo, GfComPropertyPc& property) {
     m_relay0.bindAction("spskill", this, &PadBattle::ocg);
     m_relay0.bindAxis("move_front", this, &PadBattle::moveFront);
     m_relay0.bindAxis("move_side", this, &PadBattle::moveSide);
+    if (!btl::BattleGlobal::sys()->m_challengeAnySuccess) {
+        m_relay0.bindAction("screen_shot", this, &PadBattle::fn_71005CF070);
+        m_relay0.bindAction("screen_shot2", this, &PadBattle::fn_71005CF070);
+    }
     m_relay1.bind(padNo, 3);
     m_relay1.bindAction("select_right", this, &PadBattle::changeTargetR);
     m_relay1.bindAction("select_left", this, &PadBattle::changeTargetL);
@@ -398,6 +404,13 @@ void PadBattle::moveSide(float value) {
     if (m_property != nullptr && (m_property->m_stateFlags & 2)) {
         m_property->m_inputDir.x = value;
     }
+}
+
+void PadBattle::fn_71005CF070() {
+    if (GfGameManager::isFading(-1)) {
+        return;
+    }
+    GfReqCommand::fn_7100640A90(false, 0);
 }
 
 void PadBattle::changeTargetR() const {
