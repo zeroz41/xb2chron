@@ -1,7 +1,8 @@
 #ifndef ML_DRSHDLGTGLOBALIBL_H
 #define ML_DRSHDLGTGLOBALIBL_H
 
-#include "classes/mm/mtl/List.h"
+#include <list>
+#include "mm/mtl/StlAllocator.h"
 #include "mm/Mat44.h"
 #include "mm/mtl/FixedVector.h"
 
@@ -37,18 +38,20 @@ public:
 
         Slot() : m_state(), m_frame(0), m_obj(nullptr) {}
     };
-    // a view\x27s state, 0x2060 bytes (delViewInfo names it; the type and field names are not the original\x27s)
+    // a view\x27s state, 0x2040 bytes (delViewInfo names it; the type and field names are not the original\x27s)
     struct ViewInfo {
-        mm::mtl::List<DrLightObjGlobalIBL*> m_objList;  // 0x0, addObj/removeObj
-        Slot m_slot[32];  // 0x40
-        // 0x340, the constructor zeroes them; updateUniformBlockImpl transposes them into the uniform buffer
+        // 0x0, addObj/removeObj. Switch 2's is the C++ library's list (0x20 bytes: its end links, count and
+        // allocator); its nodes come from DrMan's m_memAllocator[1] (fn_710089CA00 takes it from DrMan::getIns())
+        std::list<DrLightObjGlobalIBL*, mm::mtl::StlAllocator<DrLightObjGlobalIBL*> > m_objList;
+        Slot m_slot[32];  // 0x20
+        // 0x320, the constructor zeroes them; updateUniformBlockImpl transposes them into the uniform buffer
         mm::Mat44 m_mtx[0x60];
-        // 0x1B40, the lights renderIndexTable gives a slot each (findSlotByPosition searches them)
+        // 0x1B20, the lights renderIndexTable gives a slot each (findSlotByPosition searches them)
         mm::mtl::FixedVector<DrLightObjGlobalIBL*, 128> m_lights;
-        int m_indexTable[64];  // 0x1F48, by m_lights index: the slot renderIndexTable picks (-1 none)
-        grlib::CGLibDblUniformBlock* m_uniformBlock;  // 0x2048, the constructor makes it
-        bool m_resetColorBuff;  // 0x2050, resetColorBuff sets it
-        unsigned char pad_2051[0xF];
+        int m_indexTable[64];  // 0x1F28, by m_lights index: the slot renderIndexTable picks (-1 none)
+        grlib::CGLibDblUniformBlock* m_uniformBlock;  // 0x2028, the constructor makes it
+        bool m_resetColorBuff;  // 0x2030, resetColorBuff sets it
+        unsigned char pad_2031[0xF];
     };
 
     DrShdLgtGlobalIBL(DrMan* drMan);

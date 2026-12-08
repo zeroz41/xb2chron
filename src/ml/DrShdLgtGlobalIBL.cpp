@@ -1,4 +1,4 @@
-#include "classes/mm/mtl/List.h"
+#include <list>
 #include "classes/ml/DrMan.h"
 #include "ml/DrLightObjGlobalIBL.h"
 #include "ml/DrPixlMan.h"
@@ -21,12 +21,12 @@ bool CompareByPriority(const DrLightObjGlobalIBL* a, const DrLightObjGlobalIBL* 
 }  // namespace _dr_shd_lgt_glb_ibl
 
 DrShdLgtGlobalIBL::~DrShdLgtGlobalIBL() {
-    for (int i = 0; i < 4; i++) {
-        if (m_view[i].m_uniformBlock != nullptr) {
-            delete m_view[i].m_uniformBlock;
-            m_view[i].m_uniformBlock = nullptr;
+    for (ViewInfo& view : m_view) {
+        if (view.m_uniformBlock != nullptr) {
+            delete view.m_uniformBlock;
+            view.m_uniformBlock = nullptr;
         }
-        m_view[i].m_objList.freeNodes();
+        view.m_objList.clear();
     }
 }
 
@@ -40,8 +40,7 @@ void DrShdLgtGlobalIBL::update(int viewIdx) {
 }
 
 void DrShdLgtGlobalIBL::addObj(DrLightObjGlobalIBL* obj, int viewIdx) {
-    ViewInfo& view = m_view[viewIdx];
-    view.m_objList.insert(view.m_objList.end(), obj);
+    m_view[viewIdx].m_objList.push_back(obj);
 }
 
 void DrShdLgtGlobalIBL::render(DrShdLgtMan* lgtMan) {
@@ -50,18 +49,21 @@ void DrShdLgtGlobalIBL::render(DrShdLgtMan* lgtMan) {
     renderLinkList(lgtMan);
     for (const Slot& slot : m_view[m_drMan->m_postParmIdx].m_slot) {
         if (slot.m_obj == nullptr || slot.m_state[(slot.m_frame + 2) % 3] == 3) continue;
+        bool loading = false;
         for (int k = 0; k < 3; k++) {
-            if (slot.m_state[k] == 2) {
-                grlib::CGLibCtlShader::setMemoryBarrierBit(2);
-                renderByLinkList(lgtMan);
-                return;
-            }
+            loading |= slot.m_state[k] == 2;
+        }
+        if (loading) {
+            grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+            renderByLinkList(lgtMan);
+            return;
         }
     }
 }
 
 bool DrShdLgtGlobalIBL::isEnable() const {
-    return m_view[m_drMan->m_postParmIdx].m_objList.m_size > 0;
+    int idx = m_drMan->m_postParmIdx;
+    return m_view[idx].m_objList.size() > 0;
 }
 
 void DrShdLgtGlobalIBL::delViewInfo(int viewIdx) {}
@@ -77,7 +79,8 @@ void DrShdLgtGlobalIBL::updateUniformBlock(int viewIdx) {
 }
 }  // namespace ml
 
-// m_objList's destructors (the List table the constructor installs holds them; the constructor is not written yet)
-template mm::mtl::List<ml::DrLightObjGlobalIBL*>::~List();
-template mm::mtl::_ReslistBase<ml::DrLightObjGlobalIBL*>::~_ReslistBase();
-// updateView's std::sort with CompareByPriority (updateView is not written yet)
+// removeObj's list removal (removeObj is not written yet: it reaches the view's DrPixlPostMan through Switch 2's
+// wkPixlManRes, which DrPixlMan.h does not lay out yet)
+template std::list<ml::DrLightObjGlobalIBL*, mm::mtl::StlAllocator<ml::DrLightObjGlobalIBL*> >::__remove_return_type
+std::list<ml::DrLightObjGlobalIBL*, mm::mtl::StlAllocator<ml::DrLightObjGlobalIBL*> >::remove(
+    ml::DrLightObjGlobalIBL* const&);

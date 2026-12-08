@@ -6,6 +6,7 @@
 #include "mm/Vec3.h"
 #include "classes/ml/IDrDrawWorkInfo.h"
 #include "classes/ml/threadval.h"
+#include "classes/ml/DrMemHandleAllocator.h"
 
 namespace cloud { class CloudMan; }
 namespace grlib { class CGLibTextureBuffer; }
@@ -148,7 +149,11 @@ public:
     mtl::ALLOC_HANDLE m_fileHandle;
     // 0x20, DrPixlOccQuery's constructor allocates its query pool from it (the name is not the original's)
     mtl::ALLOC_HANDLE m_queryHandle;
-    unsigned char pad_24[0x4C];
+    unsigned char pad_24[0x4];
+    // 0x28: the constructor installs DrMemHandleAllocator's table in all four (0x28, 0x38, 0x48, 0x58);
+    // DrShdLgtGlobalIBL's view lists take their nodes from [1] (the name is not the original's)
+    DrMemHandleAllocator m_memAllocator[4];
+    unsigned char pad_68[0x8];
     DrIniSys* m_iniSys;                 // the constructor makes it (0x1BA0 bytes)
     DrPixlMan* m_pixlMan;               // 0x78, DrMdoSetup::varStTex_* call DrPixlMan methods on it (the name is not the original's)
     DrShdMan* m_shdMan;                 // 0x80, DrMdoSetup::uniformBlock_Bone/Cluster* read it (the name is not the original's)
