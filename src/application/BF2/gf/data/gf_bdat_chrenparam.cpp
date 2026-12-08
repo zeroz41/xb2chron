@@ -1130,11 +1130,11 @@ void GfBdatChrEnParam::destroyFP() {
 
 void GfBdatChrEnParam::createFP() {
 #line 110
-    m_fpChrEnParam = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnParam));
-    m_fpChrEnParamTable = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnParamTable));
-    m_fpChrEnParamRev = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnParam_Rev));
-    m_fpChrEnRstDebuffRev = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnRstDebuff_Rev));
-    m_fpEnemyGroup = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_EnemyGroup));
+    m_fpChrEnParam = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnParam), true);
+    m_fpChrEnParamTable = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnParamTable), true);
+    m_fpChrEnParamRev = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnParam_Rev), true);
+    m_fpChrEnRstDebuffRev = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_CHR_EnRstDebuff_Rev), true);
+    m_fpEnemyGroup = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_FLD_EnemyGroup), true);
 }
 
 void GfBdatChrEnParam::bdatRefresh() {
