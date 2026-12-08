@@ -102,9 +102,9 @@ void CGLibMemPoolAdder::setup() { release(); }
 CGLibMemPool* CGLibMemPoolAdder::getMemPool(const void* p) {
     ml::CS lock(getCriticalSection());
     for (CGLibPartsMemPool* pPool = m_pHead; pPool != nullptr; pPool = pPool->m_pNext) {
-        unsigned long top = reinterpret_cast<unsigned long>(pPool->m_pool.m_pBuffer);
-        if (top <= reinterpret_cast<unsigned long>(p) && reinterpret_cast<unsigned long>(p) - top < pPool->m_pool.m_size) {
-            return &pPool->m_pool;
+        unsigned long top = reinterpret_cast<unsigned long>(pPool->m_pBuffer);
+        if (top <= reinterpret_cast<unsigned long>(p) && reinterpret_cast<unsigned long>(p) - top < pPool->m_size) {
+            return pPool;
         }
     }
     return nullptr;
@@ -379,6 +379,7 @@ CGLibVtlMemPool::CGLibVtlMemPool() {
     m_pMem = nullptr;
     m_isOwner = false;
     m_offset = 0;
+    m_pShareEntry = nullptr;
 }
 
 CGLibVtlMemPool::~CGLibVtlMemPool() { release(); }
@@ -428,7 +429,7 @@ void CGLibReleaseObj_plf::release_vertex(wrkRelease& work) { CGLibMemHandle::fre
 void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempool, release_textrue, release_sampler,
                                                                    release_vertex};
 
-CGLibCmdBuffer::CGLibCmdBuffer() : m_cmdUsed(0), m_ctrlUsed(0), m_init(false) {}
+CGLibCmdBuffer::CGLibCmdBuffer() : m_pCtrlMem(nullptr), m_cmdUsed(0), m_ctrlUsed(0), m_init(false), m_ownsCtrlMem(false) {}
 
 CGLibCmdBuffer::~CGLibCmdBuffer() { release(); }
 
@@ -436,41 +437,48 @@ void CGLibCmdBuffer::release() {
     if (m_init) {
         nvnCommandBufferFinalize(&m_cmdBuf);
         m_memPool.release();
+        m_init = false;
+    }
+    if (m_ownsCtrlMem) {
+        if (m_pCtrlMem != nullptr) {
+            mtl::MemManager::deallocate(m_pCtrlMem, 0, false);
+            m_pCtrlMem = nullptr;
+        }
+        m_ownsCtrlMem = false;
     }
 }
 
 }
 
-// Placeholder name: 1.0.0 leaves it unnamed too (fn_71007B29FC). A file static: CGLibCmdBuffer::setup installs it
+// Placeholder name (1.0.0 leaves it unnamed too, fn_71007B29FC). A file static: CGLibCmdBuffer::setup installs it
 // as the buffer's memory callback (callback data: the CGLibCmdBuffer). What it does: nothing for the two
 // out-of-memory events (0, 1), NN_UNEXPECTED_DEFAULT for any other.
-static void fn_71007084DC(NVNcommandBuffer*, NVNcommandBufferMemoryEvent event, size_t, void*) {
+static void fn_71008D9400(NVNcommandBuffer*, NVNcommandBufferMemoryEvent event, size_t, void*) {
     switch (event) {
     case 0:
     case 1:
         break;
     default:
-        nn::detail::UnexpectedDefaultImpl("", "", 0);
+        nn::detail::UnexpectedDefaultImpl();
     }
 }
 
 namespace grlib {
 
-void CGLibCmdBuffer::setup(unsigned int offset, unsigned int size, CGLibMemPool& pool, unsigned int ctrlSize) {
+void CGLibCmdBuffer::setup(unsigned int offset, unsigned int size, CGLibMemPool& pool) {
     release();
     nvnCommandBufferInitialize(&m_cmdBuf, &CGLibManager::sys()->m_device);
     m_pPool = &pool;
     m_offset = offset;
-    m_cmdSize = size - ctrlSize;
-    m_ctrlSize = ctrlSize;
-    nvnCommandBufferSetMemoryCallback(&m_cmdBuf, fn_71007084DC);
+    m_cmdSize = size;
+    nvnCommandBufferSetMemoryCallback(&m_cmdBuf, fn_71008D9400);
     nvnCommandBufferSetMemoryCallbackData(&m_cmdBuf, this);
     m_init = true;
 }
 
 void CGLibCmdBuffer::begin() {
-    nvnCommandBufferAddCommandMemory(&m_cmdBuf, m_pPool->m_pPool, m_offset + m_ctrlSize, m_cmdSize);
-    nvnCommandBufferAddControlMemory(&m_cmdBuf, static_cast<unsigned char*>(m_pPool->m_pBuffer) + m_offset, m_ctrlSize);
+    nvnCommandBufferAddCommandMemory(&m_cmdBuf, m_pPool->m_pPool, m_offset, m_cmdSize);
+    nvnCommandBufferAddControlMemory(&m_cmdBuf, m_pCtrlMem, m_ctrlSize);
     nvnCommandBufferBeginRecording(&m_cmdBuf);
     m_cmdUsed = 0;
     m_ctrlUsed = 0;
@@ -543,12 +551,12 @@ CGLibMemPoolList::CGLibMemPoolList() : m_offset(0) {}
 CGLibMemPoolList::~CGLibMemPoolList() { release(); }
 
 void CGLibMemPoolList::release() {
-    CGLibMemPool::release();
+    m_pool.release();
     m_offset = 0;
 }
 
 void CGLibMemPoolList::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags) {
-    CGLibMemPool::setupHandle(handle, size, flags);
+    m_pool.setupHandle(handle, size, flags);
 }
 
 void CGLibMemPool::setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags) {
@@ -569,9 +577,12 @@ void CGLibMemPool::release() {
     }
 }
 
-CGLibPartsMemPool::~CGLibPartsMemPool() { m_pool.release(); }
+CGLibPartsMemPool::~CGLibPartsMemPool() { release(); }
 
-void CGLibPartsMemPool::addAdder(void* buffer, unsigned int size) { m_pool.setupBuffer(buffer, size, 100); }
+// out of line on Switch 2 (0x71008D5280, release inlined: every destructor holding a pool calls it)
+CGLibMemPool::~CGLibMemPool() { release(); }
+
+void CGLibPartsMemPool::addAdder(void* buffer, unsigned int size) { setupBuffer(buffer, size, 100); }
 
 // Out of line here; Switch 2 inlines it into every caller (its statics are this file's: adrp+add, no GOT) and keeps
 // no copy
@@ -600,7 +611,7 @@ void CGLibMemPoolAdder::release() {
 void CGLibMemPoolAdder::releaseAdder(void* buffer) {
     ml::CS lock(getCriticalSection());
     for (CGLibPartsMemPool* pPool = m_pHead; pPool != nullptr; pPool = pPool->m_pNext) {
-        if (pPool->m_pool.m_pBuffer == buffer) {
+        if (pPool->m_pBuffer == buffer) {
             CGLibPartsMemPool* pPrev = pPool->m_pPrev;
             CGLibPartsMemPool* pNext = pPool->m_pNext;
             if (pPrev == nullptr) {
@@ -660,7 +671,12 @@ void CGLibBuffFixAlloc::freeBuffer(void* p) {
     m_lock.unlock();
 }
 
-CGLibBuffFixAlloc::CGLibBuffFixAlloc() : m_pBuff(nullptr), m_pBits(nullptr), m_nextID(0), m_num(0) {}
+CGLibBuffFixAlloc::CGLibBuffFixAlloc() {
+    m_pBuff = nullptr;
+    m_pBits = nullptr;
+    m_nextID = 0;
+    m_num = 0;
+}
 
 CGLibBuffFixAlloc::~CGLibBuffFixAlloc() { releaseTbl(); }
 

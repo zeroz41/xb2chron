@@ -24,6 +24,7 @@
 #include "mtl/MemManager.h"
 #include "grlib/CGLibMemPoolAdder.h"
 #include "grlib/CGLibDisplay.h"
+#include "classes/grlib/unit_71008D98D0.h"
 #include <string.h>
 
 namespace {
@@ -197,6 +198,14 @@ void CGLibSystemContext::nextGlbUniformOfs(unsigned int size) {
 
 unsigned int CGLibSystemContext::getPixelResAreaOffset(unsigned int offset) {
     return m_pixelResAreaOffset + offset;
+}
+
+void CGLibSystemContext::fn_71008EADD0(NVNmemoryPool* pool) {
+    m_memPoolLock.lock(0.0f);
+    fn_71008D98E0(pool);
+    nvnMemoryPoolFinalize(pool);
+    m_memPoolTbl.freeBuffer(pool);
+    m_memPoolLock.unlock();
 }
 
 void CGLibSystemContext::releaseDelayMempool(NVNmemoryPool* pool, void* buffer) {

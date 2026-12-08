@@ -11,9 +11,9 @@ namespace grlib {
 class CGLibMemPool {
 public:
     CGLibMemPool();
-    // in the class: Switch 2 keeps no copy of it (~CGLibPartsMemPool 0x71008D51E0 inlines it, a second release;
-    // ~CGLibMemPoolList 0x71008D4F80 ends in a jump to release)
-    ~CGLibMemPool() { release(); }
+    // out of line (0x71008D5280, its own copy of release's body): ~CGLibMemPoolList 0x71008D4F80 ends in a jump to
+    // it, and the destructors of the classes holding a pool call it
+    ~CGLibMemPool();
     void release();
     // a buffer of size bytes (rounded up to 0x1000) allocated from the handle, the pool over it
     void setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags);
@@ -24,8 +24,9 @@ public:
     void* m_pBuffer;         // 0x18: the pool's storage
 };
 
-// a memory pool parts are cut from in turn (cntOffset)
-class CGLibMemPoolList : public CGLibMemPool {
+// a memory pool parts are cut from in turn (cntOffset). It holds the pool as a member, not a base: its destructor
+// (0x71008D4F80) ends in a jump to ~CGLibMemPool, the member's complete destructor, where a base's would be inlined
+class CGLibMemPoolList {
 public:
     CGLibMemPoolList();
     ~CGLibMemPoolList();
@@ -33,6 +34,7 @@ public:
     void setupHandle(mtl::ALLOC_HANDLE handle, unsigned int size, unsigned int flags);
     // the offset of the next size bytes at the alignment (the end advances past them)
     unsigned int cntOffset(unsigned int size, unsigned int alignment);
+    CGLibMemPool m_pool;    // 0x00
     unsigned int m_offset;  // 0x20: the end of what was cut
 };
 
@@ -47,13 +49,13 @@ struct CGLibPartsMemPoolLink {
     CGLibPartsMemPool* m_pNext;  // 0x08
 };
 
-// a pool CGLibMemPoolAdder adds, in its list
-class CGLibPartsMemPool : public CGLibPartsMemPoolLink {
+// a pool CGLibMemPoolAdder adds, in its list; the pool is a base (at 0x10): ~CGLibPartsMemPool (0x71008D51E0) inlines
+// the base destructor, a second release after its own
+class CGLibPartsMemPool : public CGLibPartsMemPoolLink, public CGLibMemPool {
 public:
     CGLibPartsMemPool();
     ~CGLibPartsMemPool();
     void addAdder(void* buffer, unsigned int size);
-    CGLibMemPool m_pool;  // 0x10
 };
 
 }  // namespace grlib

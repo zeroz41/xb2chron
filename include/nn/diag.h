@@ -60,6 +60,8 @@ bool NotNullImpl(unsigned long pointer);
 namespace nn { namespace detail {
 // what NN_UNEXPECTED_DEFAULT calls (the release build passes empty texts and line 0)
 [[noreturn]] void UnexpectedDefaultImpl(const char* functionName, const char* fileName, int lineNumber);
+// the Switch 2 SDK's form, with no call site (the module imports _ZN2nn6detail21UnexpectedDefaultImplEv)
+[[noreturn]] void UnexpectedDefaultImpl();
 }}  // namespace nn::detail
 
 // the SDK's log macro: the call site's line, file and function travel with the text
