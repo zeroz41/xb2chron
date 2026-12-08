@@ -882,12 +882,12 @@ application/BF2/framework/ModelManager.cpp:
 	.data        start:0x00E1EFC8 end:0x00E1F060
 
 application/BF2/framework/movie/movie_manager.cpp:
-	.text        start:0x001867C0 end:0x001885C4
+	.text        start:0x001867C0 end:0x00188710
 	.rodata      start:0x00C15AF5 end:0x00C15B02
 	.data        start:0x00E1F060 end:0x00E1F230
 
 application/BF2/framework/navi/navi_manager.cpp:
-	.text        start:0x001885D0 end:0x00188AB4
+	.text        start:0x00188710 end:0x00188AB4
 	.data        start:0x00E1F230 end:0x00E1F2C0
 
 application/BF2/framework/NaviUtil.cpp:
@@ -7963,12 +7963,12 @@ unit_7100719F30.cpp:
 	.data        start:0x00E4BF78 end:0x00E4CB00
 
 unit_7100721A80.cpp:
-	.text        start:0x00721A80 end:0x00723024
+	.text        start:0x00721A80 end:0x00723048
 	.rodata      start:0x00C16A74 end:0x00C16A81
 	.data        start:0x00E4CB00 end:0x00E4CB38
 
 application/BF2/libs/movie/cmovie_nx_7100723030.cpp:
-	.text        start:0x00723030 end:0x00724DF8
+	.text        start:0x00723050 end:0x00724DF8
 	.rodata      start:0x00C1B02D end:0x00C1B03F
 	.data        start:0x00E4CB38 end:0x00E4CBA8
 
@@ -9170,11 +9170,11 @@ anm/SpeedLerpBlendTree.cpp:
 	.data        start:0x00E4FC28 end:0x00E4FC98
 
 libs/anmlib/src/anmlib/statemachine/playback/anm_asm_blender_71007A8B40.cpp:
-	.text        start:0x007A8B40 end:0x007AA380
+	.text        start:0x007A8B40 end:0x007AA4F8
 	.data        start:0x00E4FC98 end:0x00E4FDE8
 
 libs/anmlib/src/anmlib/statemachine/resource/anm_res_clip_data.cpp:
-	.text        start:0x007AA380 end:0x007ABD44
+	.text        start:0x007AA500 end:0x007ABD44
 	.data        start:0x00E4FDE8 end:0x00E4FE08
 
 unit_71007ABD50.cpp:
@@ -9901,12 +9901,12 @@ unit_710093F340.cpp:
 	.data        start:0x00E8FF78 end:0x00E8FF80
 
 unit_710093F5C0.cpp:
-	.text        start:0x0093F5C0 end:0x0093F840
+	.text        start:0x0093F5C0 end:0x0093F9B8
 	.rodata      start:0x00C0F5A1 end:0x00C0F5B1
 	.data        start:0x00E8FF80 end:0x00E8FF88
 
 libs/skdlib/src/skdlib/composite/skd_solver.cpp:
-	.text        start:0x0093F840 end:0x009400F4
+	.text        start:0x0093F9C0 end:0x009400F4
 	.data        start:0x00E53848 end:0x00E53878
 
 unit_7100940100.cpp:
@@ -10159,11 +10159,11 @@ unit_7100979E10.cpp:
 	.data        start:0x00E54A90 end:0x00E55BC0
 
 unit_710097EF80.cpp:
-	.text        start:0x0097EF80 end:0x009827D8
+	.text        start:0x0097EF80 end:0x009828D8
 	.data        start:0x00E55BC0 end:0x00E55D50
 
 unit_71009827E0.cpp:
-	.text        start:0x009827E0 end:0x009865F8
+	.text        start:0x009828E0 end:0x009865F8
 	.init_array  start:0x00E16F40 end:0x00E16F48
 	.data        start:0x00E55D50 end:0x00E56578
 	.bss         start:0x011CA2D8 end:0x011CA338
@@ -10743,10 +10743,10 @@ unit_7100BA5AC0.cpp:
 	.text        start:0x00BA5AC0 end:0x00BA6288
 
 unit_7100BA6290.cpp:
-	.text        start:0x00BA6290 end:0x00BA635C
+	.text        start:0x00BA6290 end:0x00BA636C
 
 libs/monolib_mm/source/ErrViewer.cpp:
-	.text        start:0x00BA6360 end:0x00BA8794
+	.text        start:0x00BA6370 end:0x00BA8794
 	.rodata      start:0x00C5A8B0 end:0x00C5AC80
 	.data        start:0x00E639F8 end:0x00E63A90
 	.bss         start:0x011D95DC end:0x011D95E8

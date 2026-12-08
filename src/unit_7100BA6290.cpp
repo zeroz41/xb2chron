@@ -40,3 +40,7 @@ Color::~Color() {}
 
 // copies the four bytes as one word (out of line, but the compiler's memberwise copy)
 Color& Color::operator=(const Color& other) = default;
+
+Color::operator unsigned int() const {
+    return (r << 24) | (g << 16) | (b << 8) | a;
+}

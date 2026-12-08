@@ -400,4 +400,35 @@ void AdditiveInfo::updateFrame(float dt, AsmListener* listener) {
     }
 }
 
+void AdditiveInfo::update(float dt, AsmBlender* blender, AsmListener* listener) {
+    AsmState* state = m_state.get();
+    if (state == nullptr || m_mode == MODE_NONE) {
+        return;
+    }
+    m_elapsed += dt;
+    float t = m_elapsed / m_time;
+    if (m_mode == MODE_IN) {
+        if (t >= 1.0f) {
+            t = 1.0f;
+            m_mode = MODE_NONE;
+        }
+        if (m_curve == 1) {
+            t = t * ((1.0f - t) * 3.0f) * t + t * (t * t);
+        }
+    } else {
+        if (t >= 1.0f) {
+            m_mode = MODE_NONE;
+            state->onLeave(listener);
+            m_state->dettach(blender);
+            m_state = nullptr;
+            return;
+        }
+        if (m_curve == 1) {
+            t = t * ((1.0f - t) * 3.0f) * t + t * (t * t);
+        }
+        t = 1.0f - t;
+    }
+    state->setWeight(t * m_weight * m_scale);
+}
+
 }  // namespace anm
