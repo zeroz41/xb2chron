@@ -76,6 +76,15 @@ public:
     void registSource(void* data, unsigned int size);
     mm::mtl::IntrusivePtr<SoundSsdSource> findSource(const char* name) const;
     mm::mtl::IntrusivePtr<SoundSsdSource> findSourceFromID(unsigned int id) const;
+    // Switch 2: one source of the pack, 0x98 bytes; the pack keeps 256 by value at 0x178 (fn_710019AE80 finds one by
+    // id, fn_710019ADA0 by name with strcmp on m_name). The names are not the original's
+    struct SourceEntry {
+        unsigned char pad_0[0x4C];
+        char m_name[0x4C];  // the source's name (SoundManager::isLoop and playSe play it by name)
+    };
+    // Switch 2: the source of an id (its index in the ids at 0x9980), null for none (SoundManager::playSe and isLoop;
+    // Switch 1's findSourceFromID returned the IntrusivePtr<SoundSsdSource> of the same index)
+    SourceEntry* fn_710019AE80(unsigned int id);
 
     // the names are not the original's
     SoundCategory m_category;

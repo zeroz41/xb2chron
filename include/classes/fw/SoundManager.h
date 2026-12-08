@@ -10,6 +10,7 @@
 #include "classes/fw/SoundResSourceManager.h"
 #include "classes/fw/SoundReferenceObject.h"
 #include "mm/mtl/FixedVector.h"
+#include "classes/fw/unit_7100728860.h"
 
 namespace fw { class UpdateInfo; }
 namespace mm { class Vec3; }
@@ -66,6 +67,9 @@ public:
     Handle playSe(const char* name, SoundPack* pack, float volume, SoundCategory category);
     // plays sound id of pack in category, at volume: the sound's handle, 0 when nothing plays
     Handle playSe(unsigned int id, SoundPack* pack, float volume, SoundCategory category);
+    // Switch 2: whether pack is registered here and its bank ("<file name>.bnk") is loaded (fn_710072D490); the play
+    // members play nothing otherwise
+    bool fn_7100199120(SoundPack* pack);
     // stops the sound of handle, fading over fade (the driver's stopSe)
     void stopSe(Handle handle, float fade);
     // whether handle's sound still plays (GfComSound::flush drops its cache entry otherwise)
@@ -99,10 +103,11 @@ public:
     bool isBattleLoaded() const;
     void detachPoolMemory(void* memory, unsigned int size);
 
-    // whether the manager's driver plays anything: the singleton exists, the driver is made and its device enabled
-    // (every driver forwarder tests these three; the name is not the original's)
+    // whether the manager's sound plays anything: the singleton exists and the sound device runs (every forwarder
+    // tests these two; the name is not the original's). Switch 2 has no driver object: the sound system's free
+    // functions (classes/fw/unit_710072AC40.h) take Switch 1's ISoundDriver calls
     bool isDriverEnable() const {
-        return mm::mtl::PtrSingleton<SoundManager>::get() != nullptr && m_driver != nullptr && m_deviceEnable;
+        return mm::mtl::PtrSingleton<SoundManager>::get() != nullptr && fn_7100728980();
     }
 
     // serial number, first and last of the handles getUniqueID hands out (1.0.0 names the object; its fields'
@@ -135,29 +140,28 @@ public:
     };
 
     // the names are not the original's
-    ISoundDriver* m_driver;  // initialize makes a SoundSsdDriver
     // what finalize releases (SoundReferenceObject::release per element)
-    mm::mtl::FixedVector<SoundReferenceObject*, 8> m_references;
-    unsigned int pad_68;
-    Fade m_volume;  // 0x6C: update hands m_volume * m_volume2 to the driver's setMasterVolume
-    Fade m_volume2;  // 0x80
-    int m_pauseCount;  // pauseAll's nesting count: the driver pauses at the first, resumes at the last
-    bool m_deviceEnable;  // the driver's isDeviceEnable after initialize
-    unsigned char pad_99[0x7];
-    mm::mtl::List<SoundPack*> m_packs;  // 0xA0
+    mm::mtl::FixedVector<SoundReferenceObject*, 8> m_references;  // 0x18
+    unsigned int m_reserved60;  // 0x60: zeroed by the constructor (the name is not the original's)
+    Fade m_volume;  // 0x64: update hands m_volume * m_volume2 to the master volume
+    Fade m_volume2;  // 0x78
+    int m_pauseCount;  // 0x8C: pauseAll's nesting count: the sound pauses at the first, resumes at the last
+    bool m_deviceEnable;  // 0x90
+    mm::mtl::List<SoundPack*> m_packs;  // 0x98: over FrameworkMemory::getAllocator(5)
     // the sound resources initialize and loadBattleSe request (the names are not the original's: from their files)
-    SoundResource* m_commonSe;  // 0xE0: "/sound/se/common.xsp" (dlc_common.xsp when m_dlc)
+    SoundResource* m_commonSe;  // 0xB8: "/sound/se/common.xsp"
     SoundResource* m_battleSystemSe;  // "/sound/se/se_btl_system.xsp"
     SoundResource* m_battleElemSe;  // "/sound/se/se_btl_elem.xsp"
-    SoundResource* m_battleWeaponSe;  // "/sound/se/se_btl_weapon.xsp"
-    // the driver's updateDebugInfo takes vectors of these sizes (an inference from the layout: 128 0x80-byte entries
-    // end at 0x4100, 18 0x30-byte ones at 0x4470)
-    mm::mtl::FixedVector<SoundHandleDebugInfo, 128> m_handleDebugInfo;  // 0x100
-    unsigned char pad_4108[0x8];
-    mm::mtl::FixedVector<SoundCategoryDebugInfo, 18> m_categoryDebugInfo;  // 0x4110
-    SoundResSourceManager m_resSourceManager;  // 0x4478
-    bool m_dlc;  // 0x44C8: getCommonPack finds "dlc_common" instead of "common" when set
-    unsigned char pad_44c9[0x7];
+    SoundResource* m_battleWeaponSe;  // 0xD0: "/sound/se/se_btl_weapon.xsp"
+    // Switch 2's debug info areas: the constructor zeroes 0x5808 bytes at 0xE0 and 0xB48 at 0x58F0 (Switch 1's
+    // FixedVector<SoundHandleDebugInfo, 128> and <SoundCategoryDebugInfo, 18> sizes with 0xB0- and 0xA0-byte
+    // elements; the types are not known, the names are not the original's)
+    unsigned char pad_d8[0x8];
+    unsigned char m_reservedE0[0x5808];
+    unsigned char pad_58e8[0x8];
+    unsigned char m_reserved58F0[0xB48];
+    SoundResSourceManager m_resSourceManager;  // 0x6438
+    bool m_dlc;  // 0x6458: setupGameType's flag
 };
 }  // namespace fw
 

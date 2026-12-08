@@ -1,0 +1,35 @@
+#ifndef CLASSES_FW_UNIT_710072AC40_H
+#define CLASSES_FW_UNIT_710072AC40_H
+
+namespace fw { enum SoundCategory : int; }
+namespace fw { enum SoundVolumeType : int; }
+namespace mm { class Vec3; }
+#include "mm/mtl/FixStr.h"
+
+// Switch 2's sound system, part 3 (split unit unit_710072AC40): see classes/fw/unit_7100728860.h. Placeholders;
+// each comment names the SoundManager member that forwards to it (Switch 1's ISoundDriver call there).
+namespace fw {
+bool fn_710072AC40(unsigned long handle);  // isValid: the handle's sound exists
+bool fn_710072AD70(unsigned long handle);  // isPrepared (isReady); isPreparing returns its negation
+void fn_710072AD90(unsigned long handle, bool pause, float fade);  // pause
+void fn_710072AAC0(int kind);  // stopBgmAll passes 1, stopSeAll 2
+bool fn_710072B0E0(unsigned long handle);  // isPause
+void fn_710072B280(bool pause, float fade);  // pauseAll's driver call
+float fn_710072B380(unsigned long handle);  // getPlayTime's time
+float fn_710072B4C0(unsigned long handle);  // getTotalTime's time
+void fn_710072B5F0(unsigned long handle, float volume, float fade);  // setVolume
+float fn_710072BA40(unsigned long handle, SoundVolumeType type);  // getVolume
+void fn_710072BB70(unsigned long handle, float pitch);  // setPitch (its fade is not passed)
+void fn_710072BDC0(unsigned long handle, const mm::Vec3& pos);  // setPos
+void fn_710072C3C0(SoundCategory category, float volume, float fade);  // setCategoryVolume
+void fn_710072C480(SoundCategory category, float pitch, float fade);  // setCategoryPitch
+void fn_710072C500(unsigned long handle, SoundCategory category);  // setCategory
+bool fn_710072C630(unsigned long handle);  // isLoop(handle)
+bool fn_710072CA10(unsigned long handle, float time);  // setPlayTime
+void fn_710072CBB0(int category, float volume, float fade);  // update: the master volume (category 0, fade 0)
+void fn_710072E190(bool flag);  // setupGameType hands it its flag
+bool fn_710072C900(const mm::mtl::FixStr<128>& name);  // isLoop(id, pack): whether the sound of that name loops
+bool fn_710072D490(const mm::mtl::FixStr<128>& bank);  // SoundManager::fn_7100199120: the bank ("<pack>.bnk") is loaded
+}  // namespace fw
+
+#endif

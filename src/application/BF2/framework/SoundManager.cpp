@@ -7,13 +7,18 @@
 #include "mm/Math.h"
 #include "classes/fw/SoundPack.h"
 #include "ml/PathUtil.h"
+#include "fw/LangUtil.h"
+#include "classes/fw/unit_7100728860.h"
+#include "classes/fw/unit_710072A7C0.h"
+#include "classes/fw/unit_710072AC40.h"
 #include <string.h>
 
 namespace fw {
 SoundManager::UniqueID SoundManager::m_uniqueID = {0, 1, 0xFFFFFFFF};
 
-SoundManager::SoundManager(mm::mtl::IAllocator*) : m_driver(nullptr), pad_68(0), m_pauseCount(0), m_deviceEnable(false),
-    m_commonSe(nullptr), m_battleSystemSe(nullptr), m_battleElemSe(nullptr), m_battleWeaponSe(nullptr), m_dlc(false) {}
+SoundManager::SoundManager(mm::mtl::IAllocator*) : m_reserved60(0), m_pauseCount(0), m_deviceEnable(false),
+    m_packs(FrameworkMemory::getAllocator(5)), m_commonSe(nullptr), m_battleSystemSe(nullptr), m_battleElemSe(nullptr),
+    m_battleWeaponSe(nullptr), m_reservedE0(), m_reserved58F0(), m_dlc(false) {}
 
 SoundManager::~SoundManager() {
     if (m_commonSe != nullptr) {
@@ -32,17 +37,10 @@ SoundManager::~SoundManager() {
         m_battleSystemSe->release();
         m_battleSystemSe = nullptr;
     }
-    if (m_driver != nullptr) {
-        delete m_driver;
-        m_driver = nullptr;
-    }
 }
 
-void SoundManager::attachPoolMemory(void* memory, unsigned int size) {
-    if (isDriverEnable()) {
-        m_driver->attachPoolMemory(memory, size);
-    }
-}
+// Switch 2 keeps no pool memory: an empty body
+void SoundManager::attachPoolMemory(void*, unsigned int) {}
 
 void SoundManager::loadBattleSe() {
     if (m_battleWeaponSe != nullptr) {
@@ -104,27 +102,18 @@ bool SoundManager::finalize() {
         m_commonSe->release();
         m_commonSe = nullptr;
     }
-    if (m_driver != nullptr) {
-        if (m_pauseCount > 0) {
-            do {
-                pauseAll(false, 0.0f);
-            } while (m_pauseCount > 0);
-        }
-        for (int i = 0; i < m_references.size(); ++i) {
-            if (m_references[i] != nullptr) {
-                m_references[i]->release();
-                m_references[i] = nullptr;
-            }
-        }
-        m_references.clear();
-        if (!m_driver->finalize()) {
-            return false;
-        }
-        if (m_driver != nullptr) {
-            delete m_driver;
-            m_driver = nullptr;
+    if (m_pauseCount > 0) {
+        do {
+            pauseAll(false, 0.0f);
+        } while (m_pauseCount > 0);
+    }
+    for (int i = 0; i < m_references.size(); ++i) {
+        if (m_references[i] != nullptr) {
+            m_references[i]->release();
+            m_references[i] = nullptr;
         }
     }
+    m_references.clear();
     return true;
 }
 
@@ -132,28 +121,28 @@ void SoundManager::pauseAll(bool pause, float fade) {
     if (isDriverEnable()) {
         if (pause) {
             if (m_pauseCount == 0) {
-                m_driver->pauseAll(true, fade);
+                fn_710072B280(true, fade);
             }
             ++m_pauseCount;
         } else if (m_pauseCount > 0) {
             if (--m_pauseCount == 0) {
-                m_driver->pauseAll(false, fade);
+                fn_710072B280(false, fade);
             }
         }
     }
 }
 
 void SoundManager::update(const UpdateInfo& info) {
-    if (isFinalized() || m_driver == nullptr) {
+    if (isFinalized() || !fn_7100728980()) {
         return;
     }
     float volume = m_volume.current * m_volume2.current;
     m_volume.update(info.m_deltaTime);
     m_volume2.update(info.m_deltaTime);
     if (mm::fabs(m_volume.current * m_volume2.current - volume) > 1e-06f) {
-        m_driver->setMasterVolume(m_volume.current * m_volume2.current);
+        fn_710072CBB0(0, m_volume.current * m_volume2.current, 0.0f);
     }
-    m_driver->update(info);
+    fn_7100728950(info);
 }
 
 void SoundManager::tail(const UpdateInfo&) {
@@ -177,75 +166,72 @@ unsigned int SoundManager::getUniqueID(SoundCategory category) {
 }
 
 void SoundManager::setListeningPoint(const mm::Mat44& mtx) {
-    if (m_driver != nullptr) {
-        m_driver->setListeningPoint(mtx);
-    }
+    fn_7100728B60(mtx);
 }
 
 void SoundManager::setCategoryVolume(SoundCategory category, float volume, float fade) {
-    if (m_driver != nullptr) {
-        m_driver->setCategoryVolume(category, volume, fade);
-    }
+    fn_710072C3C0(category, volume, fade);
 }
 
 void SoundManager::setCategoryPitch(SoundCategory category, float pitch, float fade) {
-    if (m_driver != nullptr) {
-        m_driver->setCategoryPitch(category, pitch, fade);
-    }
+    fn_710072C480(category, pitch, fade);
+}
+
+void SoundManager::fn_7100198980() {
+    fn_7100728A80(LangUtil::getVoiceType() == 0 ? 1 : 2);
 }
 
 SoundManager::Handle SoundManager::playBgm(const char* name, float volume, bool flag, int param, SoundCategory category) {
-    if (!isDriverEnable()) {
-        return kNoHandle;
-    }
-    Handle handle = m_driver->playBgm(name, volume, flag, param, category);
-    if (handle != kNoHandle && !flag && isDriverEnable() && m_pauseCount != 0) {
-        m_driver->pause(handle, true, 0.0f);
-    }
-    return handle;
+    SoundPlayParam info;
+    info.m_kind = 1;
+    info.m_volume = volume;
+    info.m_category = category;
+    info.m_param = param;
+    return fn_71007295D0(name, info, (isDriverEnable() && m_pauseCount != 0) || flag, 0);
 }
 
 bool SoundManager::startBgm(Handle handle) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->startBgm(handle);
+        if (fn_710072AC40(handle)) {
+            fn_710072AD90(handle, false, 0.0f);
+            return true;
+        }
     }
     return false;
 }
 
 void SoundManager::stopBgm(Handle handle, float fade) {
-    if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->stopBgm(handle, fade);
-    }
+    fn_710072A810(handle, fade, false);
 }
 
 SoundManager::Handle SoundManager::playVoice(const char* name, float volume, bool flag, SoundCategory category) {
     if (!isDriverEnable()) {
         return kNoHandle;
     }
-    Handle handle = m_driver->playVoice(name, volume, flag, category);
-    if (handle != kNoHandle && !flag && isDriverEnable() && m_pauseCount != 0) {
-        m_driver->pause(handle, true, 0.0f);
-    }
-    return handle;
+    SoundPlayParam info;
+    info.m_kind = 2;
+    info.m_volume = volume;
+    info.m_category = category;
+    return fn_710072A530(name, info, (isDriverEnable() && m_pauseCount != 0) || flag, 0);
 }
 
 bool SoundManager::startVoice(Handle handle) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->startVoice(handle);
+        if (fn_710072AC40(handle)) {
+            fn_710072AD90(handle, false, 0.0f);
+            return true;
+        }
     }
     return false;
 }
 
 void SoundManager::stopVoice(Handle handle, float fade) {
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->stopVoice(handle, fade);
+        fn_710072A810(handle, fade, false);
     }
 }
 
 SoundPack* SoundManager::getCommonPack() {
-    if (mm::mtl::PtrSingleton<Framework>::get() != nullptr && m_dlc) {
-        return findPack("dlc_common", nullptr);
-    }
     return findPack("common", nullptr);
 }
 
@@ -275,165 +261,177 @@ SoundManager::Handle SoundManager::playSe(unsigned int id, SoundPack* pack, floa
     if (!isDriverEnable()) {
         return kNoHandle;
     }
+    if (pack != nullptr && !fn_7100199120(pack)) {
+        return kNoHandle;
+    }
     if (pack == nullptr) {
-        pack = getCommonPack();
-    } else {
-        mm::mtl::List<SoundPack*>::iterator it = m_packs.begin();
-        for (; it != m_packs.end(); ++it) {
-            if (*it == pack) {
-                break;
-            }
-        }
-        if (it == m_packs.end()) {
-            return kNoHandle;
-        }
+        pack = findPack("common", nullptr);
     }
-    Handle handle = m_driver->playSe(id, pack, volume, category);
-    if (handle != kNoHandle && isDriverEnable() && m_pauseCount != 0) {
-        m_driver->pause(handle, true, 0.0f);
+    if (!fn_7100199120(pack)) {
+        return kNoHandle;
     }
-    return handle;
+    SoundPack::SourceEntry* source = pack->fn_710019AE80(id);
+    if (source == nullptr) {
+        return kNoHandle;
+    }
+    SoundPlayParam info;
+    info.m_kind = 3;
+    info.m_volume = volume;
+    info.m_category = category != 0 ? category : pack->m_category;
+    return fn_710072A530(source->m_name, info, isDriverEnable() && m_pauseCount != 0, 0);
 }
 
 void SoundManager::stopSe(Handle handle, float fade) {
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->stopSe(handle, fade);
+        fn_710072A810(handle, fade, false);
     }
 }
 
 bool SoundManager::isValid(Handle handle) const {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->isValid(handle);
+        return fn_710072AC40(handle);
     }
     return false;
 }
 
 bool SoundManager::isPlaying(Handle handle) const {
     if (isDriverEnable() && handle != kNoHandle) {
-        if (m_driver->isPreparing(handle) || m_driver->isReady(handle) || m_driver->isPlaying(handle)) {
-            return true;
-        }
-        return m_driver->isPause(handle);
+        return fn_710072AC40(handle);
     }
     return false;
 }
 
 bool SoundManager::isPause(Handle handle) const {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->isPause(handle);
+        return fn_710072B0E0(handle);
     }
     return false;
 }
 
 bool SoundManager::isPreparing(Handle handle) const {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->isPreparing(handle);
+        return !fn_710072AD70(handle);
     }
     return false;
 }
 
 bool SoundManager::isPrepared(Handle handle) const {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->isReady(handle);
+        return fn_710072AD70(handle);
     }
     return false;
 }
 
 void SoundManager::setCategory(Handle handle, SoundCategory category) {
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->setCategory(handle, category);
+        fn_710072C500(handle, category);
     }
 }
 
 void SoundManager::setVolume(Handle handle, float volume, float fade) {
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->setVolume(handle, volume, fade);
+        fn_710072B5F0(handle, volume, fade);
     }
 }
 
 float SoundManager::getVolume(Handle handle, SoundVolumeType type) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->getVolume(handle, type);
+        return fn_710072BA40(handle, type);
     }
     return 0.0f;
 }
 
 void SoundManager::setPitch(Handle handle, float pitch, float fade) {
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->setPitch(handle, pitch, fade);
+        fn_710072BB70(handle, pitch);
     }
 }
 
-void SoundManager::setPan(Handle handle, float pan, float fade) {
+void SoundManager::setPan(Handle handle, float, float) {
+    // Switch 2 sets no pan: only the inlined test (and its device call) is left
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->setPan(handle, pan, fade);
     }
 }
 
 void SoundManager::setPos(Handle handle, const mm::Vec3& pos) {
     if (isDriverEnable() && handle != kNoHandle) {
-        m_driver->setPos(handle, pos);
+        fn_710072BDC0(handle, pos);
     }
 }
 
 bool SoundManager::setPlayTime(Handle handle, float time) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->setPlayTime(handle, time);
+        return fn_710072CA10(handle, time);
     }
     return false;
 }
 
 bool SoundManager::getPlayTime(Handle handle, float& time) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->getPlayTime(handle, time);
+        if (fn_710072AC40(handle)) {
+            time = fn_710072B380(handle);
+            return true;
+        }
     }
     return false;
 }
 
 bool SoundManager::getTotalTime(Handle handle, float& time) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->getTotalTime(handle, time);
+        if (fn_710072AC40(handle)) {
+            time = fn_710072B4C0(handle);
+            return true;
+        }
     }
     return false;
 }
 
 bool SoundManager::isLoop(Handle handle) {
     if (isDriverEnable() && handle != kNoHandle) {
-        return m_driver->isLoop(handle);
+        return fn_710072C630(handle);
     }
     return false;
 }
 
 bool SoundManager::isLoop(unsigned int id, SoundPack* pack) {
-    if (isDriverEnable()) {
-        if (pack == nullptr) {
-            pack = getCommonPack();
-        }
-        return m_driver->isLoop(id, pack);
+    if (!isDriverEnable()) {
+        return false;
     }
-    return false;
+    if (pack == nullptr) {
+        pack = findPack("common", nullptr);
+        if (pack == nullptr) {
+            return false;
+        }
+    }
+    SoundPack::SourceEntry* source = pack->fn_710019AE80(id);
+    if (source == nullptr) {
+        return false;
+    }
+    mm::mtl::FixStr<128> name(source->m_name);
+    return fn_710072C900(name);
 }
 
 void SoundManager::pause(Handle handle, bool pause, float fade) {
     if (isDriverEnable()) {
-        m_driver->pause(handle, pause, fade);
+        fn_710072AD90(handle, pause, fade);
     }
 }
 
 void SoundManager::stopBgmAll() {
     if (isDriverEnable()) {
-        m_driver->stopBgmAll();
+        fn_710072AAC0(1);
     }
 }
 
 void SoundManager::stopSeAll() {
     if (isDriverEnable()) {
-        m_driver->stopSeAll();
+        fn_710072AAC0(2);
     }
 }
 
 void SoundManager::setupGameType(bool flag) {
     m_dlc = flag;
+    fn_710072E190(flag);
 }
 
 void SoundManager::registPack(SoundPack* pack) {
@@ -467,11 +465,8 @@ bool SoundManager::isBattleLoaded() const {
     return true;
 }
 
-void SoundManager::detachPoolMemory(void* memory, unsigned int size) {
-    if (isDriverEnable()) {
-        m_driver->detachPoolMemory(memory, size);
-    }
-}
+// Switch 2 keeps no pool memory: an empty body
+void SoundManager::detachPoolMemory(void*, unsigned int) {}
 
 const char* SoundManager::getName() const {
     return "SoundManager";
