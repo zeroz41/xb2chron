@@ -268,9 +268,12 @@ public:
     // [s_nDblIdx] (the name is not the original's)
     // a byte, not a bool: isWeatherFrmEnd compares it with 0
     unsigned char m_weatherFrameReq[2];
-    bool m_homeMenu;                    // 0x1CC2, bkgHomeMenu(true) sets it
-    bool m_autoResetScene;
-    unsigned char pad_1CC4[0x48];  // SW2: m_seamReadErrMode is at 0x1DC0 (the constructor's 5)
+    // SW2 (0x1D76..0x1D78): 3 more bytes before m_homeMenu; fn_71007D26B0 (called by fn_71008442E0) stores its bool
+    // argument at 0x1D78
+    unsigned char pad_1D76[0x3];
+    bool m_homeMenu;                    // 0x1D79 (SW2; SW1 0x1CC2), bkgHomeMenu(true) sets it
+    bool m_autoResetScene;              // 0x1D7A (SW2): setAutoResetScene stores it, getSSRWithTrans reads it
+    unsigned char pad_1D7B[0x45];  // SW2: m_seamReadErrMode is at 0x1DC0 (the constructor's 5)
     // 0x1CFC: while >= 1, DrMdoCtlSeamRead::wait*Stream also set bit 10 of a seam model's flags when its stream
     // ends without data (the name is not the original's)
     int m_seamReadErrMode;

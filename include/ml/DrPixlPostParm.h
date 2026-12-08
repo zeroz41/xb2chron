@@ -347,7 +347,11 @@ public:
     // 0x1104, getSSROn is false while set and DrCalcViewWork::m_gpuCheckAllVisible is (name inferred)
     bool m_ssrGpuCheckOff;
     bool m_resetScene[2];  // 0x1105, resetScene sets [DrMan::s_nDblStockIdx]
-    unsigned char pad_1107[0x9];
+    unsigned char pad_1107[0x1];
+    // 0x6D8 (SW2 only): getSSROn (under m_gpuCheckAllVisible) and DrPixlShadowCacheMan::shadowCacheRender treat a
+    // value above 0 like m_ssrGpuCheckOff (the name is not the original's)
+    int m_gpuCheckOffCount;
+    unsigned char pad_6DC[0x4];
     // 0x6E0 (SW2): the override blocks the setters write, a thread value (the constructor constructs it first,
     // fn_710085E130; setOverrideToneMap writes through m_cpu at 0x6F0; reset clears m_cpu's and copies it to the
     // others). sizeof 0x2670 (DrIniSys's fields after m_postParm sit 0x1560 later)

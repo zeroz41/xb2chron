@@ -81,6 +81,10 @@ public:
     void fastDeferredRender();
     void debugGBuffRender();
     static DrPixlMan* get();
+    // lbl_7100C33A98 (0x28 bytes, .rodata; the name and the owner are placeholders). External, not a file static:
+    // getPixlObj and its inlined copies load its address from the GOT (slot 0x7100E708F0); the adjacent
+    // adrp+add users (getDeactivePixlObj, createColorBuffer) are the linker's relaxation of the same GOT access.
+    static const PixlObjInfo s_pixlObjInfo[20];
     void releaseColorBuffer();
     void occRenderEnd();
     void depCheckEnd();

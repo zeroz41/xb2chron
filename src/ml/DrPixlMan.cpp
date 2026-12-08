@@ -2584,7 +2584,8 @@ bool DrPixlPostParm::getSSROn() const {
     if (DrMan::getIns()->m_pixlMan->m_objTbl->m_postMan->m_waterFog < 0.01f) {
         return false;
     }
-    if (DrMan::getIns()->m_calcMan->m_pViewWork->m_gpuCheckAllVisible && m_ssrGpuCheckOff) {
+    if (DrMan::getIns()->m_calcMan->m_pViewWork->m_gpuCheckAllVisible &&
+        (m_ssrGpuCheckOff || m_gpuCheckOffCount > 0)) {
         return false;
     }
     return m_ssr;
@@ -3115,7 +3116,7 @@ void DrPixlSkyDome::renderColorBackground(mm::Vec4 const& color) {
 
 // lbl_7100C33A98 on SW2 (0x28 bytes, .rodata; the name is a placeholder). SW1's compiler folds every lookup into
 // the bit mask 0x27200 (the entries with m_dbl set), so SW1 keeps no copy.
-static const PixlObjInfo s_pixlObjInfo[20] = {
+const PixlObjInfo DrPixlMan::s_pixlObjInfo[20] = {
     {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false}, {1, false},
     {1, true},  {1, false}, {1, false}, {1, true},  {1, true},  {1, true},  {1, false}, {1, false}, {1, true},
     {1, false}, {0, false},

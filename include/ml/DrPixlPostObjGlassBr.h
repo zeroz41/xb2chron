@@ -43,7 +43,9 @@ public:
     grlib::CGLibVtlMemPool m_memPool;  // 0x68
     grlib::CGLibRenderTarget m_target;  // 0x98
     grlib::CGLibDblUniformBlock m_uniform;  // 0x460
-    unsigned char pad_498[0x48];
+    // SW2: 8 bytes less here (setup/update/render: m_pGlassData 0x510, m_flags 0x528; update passes the address
+    // 0x4C0, SW1 0x4A0, right after m_uniform)
+    unsigned char pad_4C0[0x40];
     float m_param[4];  // 0x4E0: update hands these to the shader; the constructor clears the first three
     const GlassData* m_pGlassData;  // 0x4F0, setup: DrIniSys::getGlassBreakage
     void* m_pPieceWork;  // 0x4F8, setup allocates 0x40 bytes per piece; the destructor frees it

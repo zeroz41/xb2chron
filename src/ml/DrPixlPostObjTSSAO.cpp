@@ -318,11 +318,11 @@ void DrPixlPostObjMotionBlur2::render() {
     calcMaxVelocityPerTile();
     grlib::CGLibCtlShader::setMemoryBarrierBit(2);
     calcBlurMask();
-    grlib::CGLibCtlShader::setMemoryBarrierBit(3);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x13);
     if (m_blurOn) {
         renderCalcBlur();
     }
-    grlib::CGLibCtlShader::setMemoryBarrierBit(2);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     if (m_blurOn) {
         lastRender();
     }
@@ -711,6 +711,7 @@ void DrPixlPostObjTMAA::render() {
     if (m_flags & 1) {
         m_flags &= ~1;
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 DrPixlRenderTarget* DrPixlPostObjTMAA::getBloomTexture() { return m_bloomBuff[DrMan::s_nDblIdx]; }
