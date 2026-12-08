@@ -588,8 +588,8 @@ bool GfDataDriver::isKizunaringComplete(unsigned int driver, bool flag) {
 }
 
 bool GfDataDriver::equipDriverBladeFromReserverBlade(unsigned int driver) {
-    mm::mtl::FixedVector<unsigned short, 424> list;
-    return fn_7100241E10(driver, list);
+    mm::mtl::FixedVector<unsigned short, 422> list;
+    return fn_710028D220(driver, list);
 }
 
 const char* GfDataDriver::getModelResourceName(unsigned int driver) {
@@ -3019,9 +3019,9 @@ bool GfDataMercenaries::decTeamMissionTime(unsigned int teamId, float time) {
     unsigned int sec = second;
     team->m_secondCount = fmodf(second, 1.0f);
     ElapseTime dec;
-    dec.sec = sec;
     dec.hour = hour;
     dec.min = min;
+    dec.sec = sec;
     ElapseTime remain = team->m_missionTime;
     team->m_missionTime = team->m_missionTime - dec;
     bool end = team->m_missionTime.hour == 0 && team->m_missionTime.min == 0 && team->m_missionTime.sec == 0;
@@ -4279,9 +4279,9 @@ inline SDataDriverArtsEx* GfDataDriver::getSDataDriverArtsEx(unsigned int driver
     if (driver - 0x11 < 9) {
         return &GfDataManager::getDataGameIra()->m_driverArtsEx[driver - 0x11];
     }
-    unsigned int index = driver - 1;
+    unsigned int index = driver - 1 < 0x10 ? driver - 1 : 1;
     SDataGame* game = GfDataManager::getDataGame();
-    return &game->m_driverArtsEx[index < 0x10 ? index : 1];
+    return &game->m_driverArtsEx[index];
 }
 
 unsigned int GfDataDriver::getLevel(const SDataDriver& data) {
@@ -4667,7 +4667,7 @@ void GfDataDriver::addSkillPoint(SDataDriver& data, int point) {
     int skillPoint = data.m_skillPoint + point;
     if (skillPoint < 0) {
         skillPoint = 0;
-    } else if (skillPoint > 9999999) {
+    } else if (skillPoint > 9999999u) {  // an unsigned compare in Switch 2 (csel lo)
         skillPoint = 9999999;
     }
     data.m_skillPoint = skillPoint;
@@ -7294,7 +7294,7 @@ void GfDataEvent::setWatchedEventFlag(SDataGame& game, unsigned int event) {
     unsigned int base;
     if (event - 0x50E3 < 0x1F8 || isEventTheaterCategory2(bdat, event)) {
         base = 0xB6C2;
-    } else if (event - 0x4A39 <= 0x3C) {
+    } else if (event - 0x4A39 <= 0x3D) {
         base = 0xB78B;
     } else {
         return;
@@ -7329,7 +7329,7 @@ bool GfDataEvent::isWatchedEventFlag(const SDataGame& game, unsigned int event) 
         }
         if (category2) {
             base = 0xB6C2;
-        } else if (event - 0x4A39 <= 0x3C) {
+        } else if (event - 0x4A39 <= 0x3D) {
             base = 0xB78B;
         } else {
             return false;

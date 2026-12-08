@@ -50,14 +50,15 @@ public:
     // getIraFront(driver) and its getIraBack list and returns a driver id; GfMenuCharDataAdapter::update_IRA_BackDrFace
     // shows that driver's face icon.
     static unsigned int getIraBack(unsigned int driver);
-    // 2.0.0's symbols name it. What it does: answers fn_7100241E10(driver, list) for a local list (a 0x350-byte buffer
+    // 2.0.0's symbols name it. What it does: answers fn_710028D220(driver, list) for a local list (a 0x350-byte buffer
     // and its size, cleared afterwards); GfGameUtil::equipDriverBladeForce does nothing for a driver it holds for.
     static bool equipDriverBladeFromReserverBlade(unsigned int driver);
     // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A member because it lies in GfDataBlade's
-    // unit right after equipDriverBladeFromReserverBlade, which passes it a driver id and a FixedVector<unsigned short, 424> (0x350-byte
-    // room). What it does: fills the list with GfDataBlade::getListReserver's blades, drops those already listed and
-    // the ones GameFlag / GfDataDriver::isEnableEquipBlade reject, and answers whether one is left (0x440 bytes).
-    static bool fn_7100241E10(unsigned int driver, mm::mtl::FixedVector<unsigned short, 424>& list);
+    // unit right after equipDriverBladeFromReserverBlade, which passes it a driver id and a FixedVector<unsigned short, 422>
+    // (Switch 2 clears the caller's 844 bytes of entries, then the size at 0x350 apart). What it does: fills the list
+    // with GfDataBlade::getListReserver's blades, drops those already listed and the ones GameFlag /
+    // GfDataDriver::isEnableEquipBlade reject, and answers whether one is left (0x418 bytes).
+    static bool fn_710028D220(unsigned int driver, mm::mtl::FixedVector<unsigned short, 422>& list);
     // 2.0.0's symbols name it. What it does: the first of the driver's three blade slots (SDataDriver::m_blades)
     // holding a GfDataBlade::isDummyBlade blade, -1 for none. Caller: gf::GfGameUtil::execPartyBladeFollow.
     static int getSetIdByDummyBlade(unsigned int driver);

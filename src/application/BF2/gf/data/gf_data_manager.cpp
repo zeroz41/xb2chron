@@ -16,9 +16,9 @@ namespace gf {
 template <typename List, typename Box>
 unsigned int getLowLevelCount(List& list, Box& box, unsigned short id) {
     unsigned int count = 0;
-    for (int i = 0; i < list.size(); i++) {
-        if (list[i].getIndex() == id) {
-            count += list[i].m_count;
+    for (const GfItemInfo* it = list.begin(); it != list.end(); it++) {
+        if (it->getIndex() == id) {
+            count += it->m_count;
         }
     }
     for (const GfItemInfo* it = box.begin(); it != box.end(); it++) {
