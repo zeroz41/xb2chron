@@ -108,8 +108,58 @@ void GfMenuObjPopup::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
 }
 
-// 1.0.0's sendOpen (out of line there, inlined in 3.0.1): the open event (0x21) carrying a queued request
-inline void GfMenuObjPopup::sendOpen(unsigned int handle, const PopupInfo& info) {
+void GfMenuObjPopup::setFlagIcon(ui::UIObjectAcc& acc, unsigned int flag) {
+    if (!GfMenuObjUtil::isValidExpansion(3) && flag != 0) {
+        acc.setDisp(true);
+        acc.setAddColor(mm::Col3(0.3f, 0.3f, 0.3f));
+        acc.setImageIndex(flag - 1);
+    }
+}
+
+int GfMenuObjPopup::setFadeOut(unsigned int handle, unsigned int side) {
+    int ctrl;
+    switch (side) {
+    case 0: {
+        GfMenuObjUtil::PresetCtrlParam param;
+        param.m_preset = 6;
+        param.m_out = 1;
+        param.m_eventId = 2;
+        ctrl = GfMenuObjUtil::startPresetCtrl(handle, param);
+        break;
+    }
+    case 1: {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_lr";
+        param.m_motion = "fade_out_l_early";
+        param.m_startFlags = 10;
+        param.m_eventId = 2;
+        param.m_setDefault = true;
+        ctrl = GfMenuObjUtil::startCtrl(handle, param, nullptr);
+        break;
+    }
+    case 2: {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_lr";
+        param.m_motion = "fade_out_r_early";
+        param.m_startFlags = 10;
+        param.m_eventId = 2;
+        param.m_setDefault = true;
+        ctrl = GfMenuObjUtil::startCtrl(handle, param, nullptr);
+        break;
+    }
+    default:
+        ctrl = -1;
+        break;
+    }
+    GfMenuObject::hookCtrlEvent(handle, ctrl);
+    return ctrl;
+}
+
+// out of line in 1.0.0 and on Switch 2 (open and the listener call it), inlined in Switch 1's 3.0.1: the open event
+// (0x21) carrying a queued request
+void GfMenuObjPopup::sendOpen(unsigned int handle, const PopupInfo& info) {
     ui::EventData event;
     event.m_type = 0x21;
     event.m_params[0] = info.m_param.m_type;

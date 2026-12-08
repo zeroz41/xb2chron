@@ -6,6 +6,7 @@
 #include "mm/mtl/IntrusivePtr.h"
 #include "classes/ui/UIObjectListener.h"
 #include "classes/gf/GfMenuReferenceNumber.h"
+#include "gf/GfMenuSequence.h"
 
 namespace gf { class GfMenuItemList; }
 namespace ui { struct EventData; }
@@ -59,6 +60,44 @@ public:
     // showing at once (the name is not the original's)
     bool m_fade;
     unsigned char pad_45[3];
+};
+// table lbl_7100E3B8E0, 0x2B0 bytes (GfMenuManager's creator fn_71003D9740 news that much), attached object 0x9B. Switch 2
+// only; it sits in this unit between GfMenuObjQuestReward's code and its tables. The name is not the original's: what
+// opens it (fn_71004003D0, fn_71004C4480) first gives item 0x6273 when the amiibo read is AMB_SpecialAmiibo's 2 or 3
+// (fn_7100660380) and the option's m_soundUi.m_byte39 is still clear (fn_710052F7D0); its jobs then show common
+// windows 0x13F and 0x140 and store the answer in m_byte39 (1, or 2 for the first choice).
+class GfMenuObjSpecialAmiibo : public ::gf::GfMenuObject {
+public:
+    class MainListener;
+    GfMenuObjSpecialAmiibo(unsigned int handle);
+    virtual ~GfMenuObjSpecialAmiibo();  // slot 0
+    virtual void initialize();  // slot 2
+    virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    // starts the context on it and sends it the open event (0x21) when it is attached and not terminating (the
+    // callers above)
+    static void fn_710050B540(GfMenuCallContext* context);
+    // the jobs, in the order they queue each other: the listener's end of the fade in queues the first
+    bool fn_710050B4E0(float deltaTime);  // opens common window 0x13F
+    bool fn_710050B5F0(float deltaTime);  // waits for it to close
+    bool fn_710050B650(float deltaTime);  // opens common window 0x140
+    bool fn_710050B6B0(float deltaTime);  // waits for it, stores the answer in the option
+    bool fn_710050B750(float deltaTime);  // the first choice: GfEvent::callOrbParam(1001, 0) and (1002, 0)
+    bool fn_710050B7C0(float deltaTime);  // sends the close event (0x22)
+    GfMenuSequence<GfMenuObjSpecialAmiibo, 8> m_seq;
+};
+
+// table lbl_7100E3B928: LAY_main's listener (initialize registers it)
+class GfMenuObjSpecialAmiibo::MainListener : public ::ui::UIObjectListener {
+public:
+    MainListener(GfMenuObjSpecialAmiibo* owner) : m_fadeState(0), m_reserved10(), m_owner(owner) {}
+    virtual ~MainListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    // 1 while the open event's fade in runs, 2 while the close event's fade out runs; the animation's end event (0xC)
+    // reads and clears it (the name is not the original's)
+    int m_fadeState;
+    unsigned char m_reserved10[0xC];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjSpecialAmiibo* m_owner;
 };
 }  // namespace gf
 

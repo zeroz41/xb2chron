@@ -53,8 +53,11 @@ public:
     // answers whether it dropped one.
     static bool removeBlade(unsigned int value);
 
-    // 1.0.0's sendOpen (out of line there, inlined in 3.0.1); defined inline in gf_menu_obj_popup.cpp: the open event (0x21) carrying a queued request
+    // out of line in 1.0.0 and on Switch 2, inlined in Switch 1's 3.0.1: the open event (0x21) carrying a queued request
     static void sendOpen(unsigned int handle, const PopupInfo& info);
+    static void setFlagIcon(ui::UIObjectAcc& acc, unsigned int flag);
+    // the popup's fade out: 0 the preset fade, 1 and 2 cmn_fade_motion_lr's fade_out_l_early / fade_out_r_early
+    static int setFadeOut(unsigned int handle, unsigned int side);
     // copies the request of the queued popup `index` places after the first into param; false without a queue or
     // popups (inlined in 3.0.1; the name is not the original's)
     static bool getParam(unsigned int index, OpenParam& param);

@@ -17,6 +17,8 @@
 #include "gf/QuestID.h"
 #include "mm/mtl/FixStr.h"
 #include <string.h>
+#include "classes/gf/GfMenuManager.h"
+#include "classes/gf/GfEvent.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -218,6 +220,153 @@ void GfMenuObjQuestReward::finalize() {
 
 void GfMenuObjQuestReward::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
+}
+
+GfMenuObjSpecialAmiibo::GfMenuObjSpecialAmiibo(unsigned int handle) : GfMenuObject(handle), m_seq(this) {}
+
+GfMenuObjSpecialAmiibo::~GfMenuObjSpecialAmiibo() {}
+
+void GfMenuObjSpecialAmiibo::initialize() {
+    ui::UIObjectAcc acc(m_handle);
+    unsigned int main = acc.searchChild("LAY_main");
+    if (ui::UIObjectAcc(main).m_object != nullptr) {
+        MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
+        listener->addRef();
+        ui::UIEventManager::get()->registObjectListener(main, listener);
+        if (listener != nullptr) {
+            listener->release();
+        }
+        GfMenuObject::attachExternalCall(0x9B, main);
+    }
+    GfMenuObject::initialize();
+}
+
+void GfMenuObjSpecialAmiibo::finalize() {
+    GfMenuObject::finalize();
+}
+
+void GfMenuObjSpecialAmiibo::update(const fw::UpdateInfo& info) {
+    m_seq.update(info);
+    GfMenuObject::update(info);
+}
+
+void GfMenuObjSpecialAmiibo::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
+    ui::UIObjectAcc acc(handle);
+    switch (event.m_type) {
+    case 1:
+        acc.setDisp(false);
+        GfMenuObject::disableInput(acc.m_handle);
+        break;
+    case 2:
+        GfMenuObject::termCallContext(handle);
+        acc.setDisp(false);
+        acc.setTerm();
+        break;
+    case 3:
+        break;
+    case 0xC:
+        switch (m_fadeState) {
+        case 1: {
+            m_fadeState = 0;
+            ui::UIObjectAcc body(acc.searchChild("IMG_body"));
+            body.startAnimation("wait", false);
+            m_owner->m_seq.addJob(&GfMenuObjSpecialAmiibo::fn_710050B4E0);
+            break;
+        }
+        case 2:
+            m_fadeState = 0;
+            GfMenuObject::termCallContext(handle);
+            GfMenuObject::disableInput(acc.m_handle);
+            acc.setDisp(false);
+            break;
+        }
+        break;
+    case 0x21: {
+        acc.setDisp(true);
+        m_fadeState = 1;
+        ui::UIObjectAcc body(acc.searchChild("IMG_body"));
+        body.startAnimation("in", false);
+        GfMenuObject::hookAnimationEvent(handle, body.m_handle, 0);
+        ui::UIObjectAcc title(acc.searchChild("TXT_title"));
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_zoom_2";
+        param.m_motion = "fade_in";
+        param.m_startFlags = 8;
+        GfMenuObjUtil::startCtrl(title.m_handle, param, nullptr);
+        GfMenuObjUtil::playSE(0x3B);
+        break;
+    }
+    case 0x22: {
+        m_fadeState = 2;
+        ui::UIObjectAcc body(acc.searchChild("IMG_body"));
+        body.startAnimation("out", false);
+        GfMenuObject::hookAnimationEvent(handle, body.m_handle, 0);
+        ui::UIObjectAcc title(acc.searchChild("TXT_title"));
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_zoom_2";
+        param.m_motion = "fade_out";
+        param.m_startFlags = 8;
+        GfMenuObjUtil::startCtrl(title.m_handle, param, nullptr);
+        break;
+    }
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
+    }
+}
+
+bool GfMenuObjSpecialAmiibo::fn_710050B4E0(float deltaTime) {
+    GfMenuManager::openCommonWindow(0x13F);
+    m_seq.addJob(&GfMenuObjSpecialAmiibo::fn_710050B5F0);
+    return true;
+}
+
+void GfMenuObjSpecialAmiibo::fn_710050B540(GfMenuCallContext* context) {
+    unsigned int handle = GfMenuObject::getAttachedObject(0x9B);
+    if (ui::UIObjectAcc(handle).m_object != nullptr) {
+        if (!ui::UIObjectAcc(handle).isTerm()) {
+            GfMenuObject::startCallContext(context, 0x9B, handle);
+            ui::EventData event;
+            event.m_type = 0x21;
+            GfMenuObject::sendEvent(handle, event, 0.0f);
+        }
+    }
+}
+
+bool GfMenuObjSpecialAmiibo::fn_710050B5F0(float deltaTime) {
+    if (GfMenuManager::isOpenCommonWindow()) {
+        return false;
+    }
+    m_seq.addJob(&GfMenuObjSpecialAmiibo::fn_710050B650);
+    return true;
+}
+
+bool GfMenuObjSpecialAmiibo::fn_710050B650(float deltaTime) {
+    GfMenuManager::openCommonWindow(0x140);
+    m_seq.addJob(&GfMenuObjSpecialAmiibo::fn_710050B6B0);
+    return true;
+}
+
+bool GfMenuObjSpecialAmiibo::fn_710050B750(float deltaTime) {
+    GfEvent::callOrbParam(1001, 0);
+    GfEvent::callOrbParam(1002, 0);
+    m_seq.addJob(&GfMenuObjSpecialAmiibo::fn_710050B7C0);
+    return true;
+}
+
+bool GfMenuObjSpecialAmiibo::fn_710050B7C0(float deltaTime) {
+    unsigned int handle = GfMenuObject::getAttachedObject(0x9B);
+    if (ui::UIObjectAcc(handle).m_object != nullptr) {
+        if (!ui::UIObjectAcc(handle).isTerm()) {
+            ui::EventData event;
+            event.m_type = 0x22;
+            GfMenuObject::sendEvent(handle, event, 0.0f);
+            return true;
+        }
+    }
+    return false;
 }
 
 }  // namespace gf
