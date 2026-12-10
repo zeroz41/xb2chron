@@ -22,19 +22,12 @@ namespace ml {
 // wkPixlManRes::m_postMan. Only what DrMdoSetup reads is known; the field names are not the original's.
 class DrPixlPostMan {
 public:
-    // m_volumeWork (0x30 bytes, inline constructor and destructor; no symbol, the names are not the original's): the
-    // managers and two 16x16x16 render volumes
+    // m_volumeWork (0x38 bytes; no symbol, the names are not the original's): the managers and two 16x16x16 render
+    // volumes. Switch 2 builds the constructor and destructor out of line (0x7100855D00, 0x7100855DE0).
     class VolumeWork {
     public:
-        inline VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan);  // DrPixlMan.cpp
-        ~VolumeWork() {
-            for (int i = 0; i < 2; i++) {
-                if (m_volume[i] != nullptr) {
-                    delete m_volume[i];
-                    m_volume[i] = nullptr;
-                }
-            }
-        }
+        VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan);  // DrPixlMan.cpp
+        ~VolumeWork();  // DrPixlMan.cpp
 
         DrMan* m_drMan;  // 0x0
         DrPixlMan* m_pixlMan;  // 0x8
@@ -42,6 +35,7 @@ public:
         bool m_flag;  // 0x18, the constructor clears it
         unsigned char pad_19[0x7];
         DrPixlRenderVolume* m_volume[2];  // 0x20
+        float m_volumeSize;  // 0x30, 16.0f: width, height and depth of both volumes (name inferred)
     };
 
     DrPixlPostMan(DrMan* drMan, DrPixlMan* pixlMan, int);

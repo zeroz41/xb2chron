@@ -1114,7 +1114,15 @@ DrResQueryObj* DrPixlOccQuery::createObj() {
 }
 
 void DrPixlOccQuery::occRenderAABB(DrResQueryAcc* acc, const mm::Vec3& center, const mm::Vec3& extent) {
+    // Switch 2: a frame that is not a render tick only keeps the query alive
+    bool tick = DevGraph::fn_7100B86C10(false);
     DrResQueryObj* obj = acc->m_query;
+    if (!tick) {
+        if (obj != nullptr) {
+            obj->m_flags |= 1;
+        }
+        return;
+    }
     if (obj == nullptr) {
         obj = createObj();
         if (obj == nullptr) {
@@ -1199,14 +1207,6 @@ void DrPixlOccQuery::occRenderPosAABB(DrResQueryAcc* acc, const mm::Mat44* mtx, 
         m_shdList->renderBox();
         obj->end();
     }
-}
-
-inline DrPixlPostMan::VolumeWork::VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : m_drMan(drMan), m_pixlMan(pixlMan), m_postMan(postMan), m_flag(false) {
-    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
-    m_volume[0]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
-    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
-    m_volume[1]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
 }
 
 DrPixlPostMan::DrPixlPostMan(DrMan* drMan, DrPixlMan* pixlMan, int)
@@ -1520,6 +1520,25 @@ void DrPixlPostObj::setScaleShader(DrPixlRenderTarget* target) {
     list->renderQuads();
 }
 
+DrPixlPostMan::VolumeWork::VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
+    : m_drMan(drMan), m_pixlMan(pixlMan), m_postMan(postMan), m_flag(false), m_volumeSize(16.0f) {
+    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
+    m_volume[0]->setTextureInfo(m_volumeSize, m_volumeSize, m_volumeSize, static_cast<GrlSurfaceFormat>(0x25),
+                                  false, 0);
+    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
+    m_volume[1]->setTextureInfo(m_volumeSize, m_volumeSize, m_volumeSize, static_cast<GrlSurfaceFormat>(0x25),
+                                  false, 0);
+}
+
+DrPixlPostMan::VolumeWork::~VolumeWork() {
+    for (int i = 0; i < 2; i++) {
+        if (m_volume[i] != nullptr) {
+            delete m_volume[i];
+            m_volume[i] = nullptr;
+        }
+    }
+}
+
 void DrPixlPostObj::calc1PixlOfs(float& width, float& height) {
     int w = (int)width;
     int h = (int)height;
@@ -1700,6 +1719,23 @@ void DrPixlPostObjBloom::calcRender() {
         calculateDownScaleImpl(DownScale_Normal);
     }
     calculateGaussBlur();
+}
+
+void DrPixlPostObjVolume::volumeRender() {
+    if (m_clearBuff == true) {
+        m_volumeBuff[DrMan::s_nDblStockIdx]->clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), (GrlClaerMask)0xF);
+    }
+    m_counter = 0;
+    m_clearBuff = false;
+    DrAPGxType::setupScreenQuads(false);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_tmaa || m_drMan->m_envColiSkip == true) {
+        calculateSclDown_Temporal();
+    } else {
+        calculateSclDown_NonTemporal();
+    }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+    calculateVolume();
 }
 
 void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
@@ -2325,10 +2361,11 @@ void DrPixlPostObjToneMap::createSclDow() {
 }
 
 DrPixlPostObjVolume::DrPixlPostObjVolume(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : DrPixlPostObj(drMan, pixlMan, postMan), m_pos(0.0f, 0.0f, 0.0f) {
+    : DrPixlPostObj(drMan, pixlMan, postMan), m_pos(0.0f, 0.0f, 0.0f), m_counter(0), m_clearBuff(false) {
     m_volumeBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     m_volumeBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     m_volumeBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_execClear = true;
     calcColorBuff();
 }
 

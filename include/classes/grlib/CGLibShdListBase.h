@@ -117,12 +117,13 @@ bool CGLibShdListBase<T0>::createPacShader(const void* pac, unsigned int version
         workSize += T0::calcWorkSize(shd + entry->m_ofs, flag);
     }
     unsigned int listSize = head->m_num * sizeof(T0);
+    unsigned int allocSize = listSize + workSize;
     unsigned int bufSize = head->m_bufSize;
     unsigned int alignSize = bufSize + (-bufSize & 0xFFF);
     m_memPool.setupBuffer(const_cast<unsigned char*>(reinterpret_cast<const unsigned char*>(m_pPac)) + head->m_bufOfs, alignSize);
     m_num = head->m_num;
     m_extNum = head->m_extNum;
-    m_pMem = mtl::MemManager::allocate(CGLibMemHandle::s_hMemHandle, listSize + workSize, 0x10, "no name", 0);
+    m_pMem = mtl::MemManager::allocate(CGLibMemHandle::s_hMemHandle, allocSize, 0x10, "no name", 0);
     m_pList = static_cast<T0*>(m_pMem);
     unsigned char* work = static_cast<unsigned char*>(m_pMem) + listSize;
     const unsigned char* data = reinterpret_cast<const unsigned char*>(m_pPac);
@@ -135,7 +136,7 @@ bool CGLibShdListBase<T0>::createPacShader(const void* pac, unsigned int version
         new (&m_pList[i]) T0();
         bool ok;
         workOfs += m_pList[i].fn_71008E5200(ok, work + workOfs, shaders + entries[i].m_ofs, programs, &m_memPool, flag);
-        result &= ok;
+        result = ok && result;
     }
     return result;
 }
