@@ -39,8 +39,14 @@ public:
     virtual bool rfClose(ml::FileHandleTh*);  // slot 17
     virtual bool rfIsUsedChannel(unsigned int);  // slot 18
     virtual bool getFilesBlock(char*&, int&, mtl::ALLOC_HANDLE, char const*, char const*);  // slot 19
-    virtual bool deleteFileBlock(char const*);  // slot 20
-    virtual const char* getMediaRootPath() const;  // slot 21
+    // slot 20, 0x7100B96AE0: dir with a '/' appended unless it ends in '/' or '\', out emptied, then
+    // fn_7100B96BA0 walks it
+    virtual bool fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, char const* dir, char const* ext);
+    // 0x7100B96BA0: opens the media path of dir (nn::fs::OpenDirectory), appends every file's dir-relative path
+    // (filtered by extension when ext is given) to out and recurses into the subdirectories except . and ..
+    static bool fn_7100B96BA0(std::vector<mm::mtl::FixStr<768>>& out, char const* dir, char const* ext);
+    virtual bool deleteFileBlock(char const*);  // slot 21
+    virtual const char* getMediaRootPath() const;  // slot 22
 
     DevFileNxTh(mtl::ALLOC_HANDLE handle);
 

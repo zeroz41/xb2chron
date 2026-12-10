@@ -38,7 +38,10 @@ public:
     virtual bool rfClose(ml::FileHandleTh*);  // slot 17
     virtual bool rfIsUsedChannel(unsigned int);  // slot 18
     virtual bool getFilesBlock(char*&, int&, mtl::ALLOC_HANDLE, char const*, char const*);  // slot 19
-    virtual const char* getMediaRootPath() const;  // slot 21
+    // slot 20, 0x7100B99E20: empties out and succeeds (no directory walk in an archive); the placeholder name is
+    // DevFileAccessor's slot name (after DevFileNxTh's override)
+    virtual bool fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, char const* dir, char const* ext);
+    virtual const char* getMediaRootPath() const;  // slot 22
 
     DevFileArchiveNx(mtl::ALLOC_HANDLE handle);
 

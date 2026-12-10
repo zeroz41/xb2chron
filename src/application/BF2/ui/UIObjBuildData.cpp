@@ -28,17 +28,19 @@ UIObjBuildData::~UIObjBuildData() {
     clear();
 }
 
+// Switch 2 empties the lists and keeps their storage (2.0.0 freed it with destroy; 0x710076FB00, which
+// deserialize calls, and the destructor's inlined copy both only reset the ends)
 void UIObjBuildData::clear() {
     for (unsigned int i = 0; i < m_objects.size(); i++) {
         if (m_objects[i].m_params.capacity() != 0) {
-            m_objects[i].m_params.destroy();
+            m_objects[i].m_params.clear();
         }
     }
     if (m_objects.capacity() != 0) {
-        m_objects.destroy();
+        m_objects.clear();
     }
     if (m_strings.capacity() != 0) {
-        m_strings.destroy();
+        m_strings.clear();
     }
 }
 

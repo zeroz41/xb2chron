@@ -3010,8 +3010,9 @@ bool DevFileNxTh::finalize() {
     return pad_18 == 4;
 }
 
+// Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
 const char* DevFileNxTh::getMediaRootPath() const {
-    return s_romMountMode ? "rom:" : s_dvdRoot.m_str;
+    return "rom:";
 }
 
 const char* DevFileTh::getDvdRoot() {
@@ -3393,6 +3394,16 @@ bool DevFileNxTh::deleteFileBlock(const char* name) {
     return nn::fs::DeleteFile(path.m_str).IsSuccess();
 }
 
+bool DevFileNxTh::fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, const char* dir, const char* ext) {
+    mm::mtl::FixStr<768> path(dir);
+    char last = path[path.length() - 1];
+    if (last != '/' && last != '\\') {
+        path += "/";
+    }
+    out.clear();
+    return fn_7100B96BA0(out, path.m_str, ext);
+}
+
 bool DevFileJobValidNxTh::asyncUpdate() {
     // Switch 2 asks the media through DevFileTh::getRealName (Switch 1: getMediaPath and nn::fs::GetEntryType)
     mm::mtl::FixStr<256> path;
@@ -3563,8 +3574,14 @@ bool DevFileArchiveNx::finalize() {
     return pad_18 == 4;
 }
 
+// Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
 const char* DevFileArchiveNx::getMediaRootPath() const {
-    return s_romMountMode ? "rom:" : s_dvdRoot.m_str;
+    return "rom:";
+}
+
+bool DevFileArchiveNx::fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, const char* dir, const char* ext) {
+    out.clear();
+    return true;
 }
 
 DevFileJobTh* DevFileArchiveNx::createLoader(mtl::ALLOC_HANDLE handle) {
