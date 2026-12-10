@@ -238,11 +238,11 @@ void enemy_draw(void* task) {
         minigame::get()->draw_obj(t->m_sprt, (t->m_flags >> 2) & 1, t, 0x50);
         break;
     case 0x3D:
-        minigame::get()->draw_obj(0x3D, s_enemy3DCellTbl[t->m_step], t, 0x50);
+        minigame::get()->draw_obj(t->m_sprt, s_enemy3DCellTbl[t->m_step], t, 0x50);
         break;
     case 0x3E:
         t->m_attr = (t->m_flags >> 5) & 1;
-        minigame::get()->draw_obj(0x3E, 0, t, 0x40);
+        minigame::get()->draw_obj(t->m_sprt, 0, t, 0x40);
         break;
     case 0x40:
         break;
