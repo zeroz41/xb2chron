@@ -1215,7 +1215,7 @@ CharaObj::CharaObj(const char* name)
       m_gfHandle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_ghost(nullptr), m_attach(nullptr),
       pad_1730(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_posGoal(0.0f, 0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
       m_rotGoal(0.0f, 0.0f, 0.0f), m_frameInfo(), m_weaponScale(1.0f), m_hideWpnMask(),
-      m_modelId(mm::mtl::Singleton<CharaManager>::getPtr()->getReuseFlag()) {
+      m_modelId(mm::mtl::Singleton<CharaManager>::getPtr()->getReuseFlag()), m_fadeEndPending(0), m_fadeEndWait(-1) {
     m_modelState.m_cpu->m_value.m_bits = 0;
     m_modelState.setCopy();
 }
@@ -2458,7 +2458,9 @@ const char* Extend::replaceString(const char* str, const char* from, const char*
             str += strlen(from);
             dst += strlen(to);
         } else {
-            *dst++ = *str++;
+            *dst = *str;
+            str++;
+            dst++;
         }
     }
     return s_buf;
@@ -4207,6 +4209,8 @@ void CharaObj::playFade(bool a, float b) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
+    m_fadeEndPending = 1;
+    m_fadeEndWait = -1;
     m_cmdQueue1.erase(&m_fade);
     CmdParam param;
     param.val(0).setUserdata(this);
@@ -6542,7 +6546,7 @@ void CamManager::update() {
         tar.z = m_free.pad_20.z;
         float fov = m_free.pad_30;
         float roll = m_free.pad_34;
-        if (m_free.m_focal) {
+        if (m_free.m_focal == 1) {
             fov = atanf(25.39f / (fov + fov));
             fov = (fov + fov) * 180.0f / 3.1415f;
         }
@@ -9708,6 +9712,7 @@ inline void SeqManager::logout() {
     if (acc.isGlassBr()) {
         acc.setGlassBr(false, 0);
     }
+    acc.fn_71007B2E20(0.0f);
 }
 
 // 1.0.0's SeqManager::clear

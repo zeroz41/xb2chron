@@ -15,8 +15,9 @@ public:
     ObjectPartyList() {}
     virtual ~ObjectPartyList() {}  // slot 0
     unsigned int getLeaderDriverId() const;
-    // 0x710011E378 (ObjectManager::OnEventProc's message 4 tail-calls it)
-    void init();
+    // 0x710011E378 (ObjectManager::OnEventProc's message 4 tail-calls it). Static: it fills s_drlist and s_bllist
+    // only, and the Switch 2 caller constructs the singleton but passes no object to it
+    static void init();
     // the id-th (from 1) party driver (blade) handle, -1 for 0 or past the end (ObjectList::getDriverByBlade and
     // the ObjectList creators inline them; the names are not the original's)
     gf::GF_OBJ_HANDLE* getDriver(unsigned int id) const {

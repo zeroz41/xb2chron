@@ -233,8 +233,12 @@ public:
     unsigned int m_hideWpnMask[2];  // 0x304c
     // the id createGhost hands ModelManager::createModel; the name is not the original's
     int m_modelId;  // 0x3054
-    // SW2's object is 0x2fa0 bytes (the constructor stores the halfword 0xff00 at 0x2f9c)
-    unsigned char pad_3058[0x4];
+    // Switch 2 (0x2f9c, 0x2f9d): playFade sets 1 and -1; update, while it is 1, sets the second to 0 once the fade
+    // command has left m_cmdQueue1, and on the next frame resets both (the constructor's 0 and -1) and calls the model
+    // component's fn_71005C7660(false, false). The names are not the original's
+    unsigned char m_fadeEndPending;
+    signed char m_fadeEndWait;
+    unsigned char pad_2f9e[0x2];
 };
 }  // namespace event
 
