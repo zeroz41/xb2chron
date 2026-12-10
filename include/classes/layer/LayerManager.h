@@ -37,6 +37,9 @@ public:
     static int s_nStkIdx;
     static int s_nDebIdx;
     static int s_nTriIdx;
+    // the s_nStkIdx entry of the frame before: tail stores s_nStkIdx here before it moves it on, and
+    // LayerObjFont::getBorderWeight falls back to that entry (proposed name, unnamed in the symbols: lbl_71011C5104)
+    static int s_nPrevStkIdx;
     enum {
         FLAG_LOADING = 1 << 0,  // set until the shaders are ready: begin..finalRender skip their work
     };

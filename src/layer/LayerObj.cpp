@@ -734,13 +734,15 @@ void LayerObjFont::setColorMap(const LayerFontIconObj* colorMap, unsigned int pa
     m_colorMapPattern = pattern;
 }
 void LayerObjFont::setBorderWeight(float weight) {
-    int index = LayerManager::s_nStkIdx;
-    m_borderWeight[index] = weight;
-    m_borderWeightFlags |= 1 << index;
+    m_borderWeight[LayerManager::s_nStkIdx] = weight;
+    m_borderWeightFlags |= 1 << LayerManager::s_nStkIdx;
 }
 float LayerObjFont::getBorderWeight() const {
     if (m_borderWeightFlags & (1 << LayerManager::s_nStkIdx)) {
         return m_borderWeight[LayerManager::s_nStkIdx];
+    }
+    if (m_borderWeightFlags & (1 << LayerManager::s_nPrevStkIdx)) {
+        return m_borderWeight[LayerManager::s_nPrevStkIdx];
     }
     if (m_borderWeightFlags & (1 << LayerManager::s_nDebIdx)) {
         return m_borderWeight[LayerManager::s_nDebIdx];
@@ -1799,10 +1801,9 @@ void LayerObjResTex::setAddTexture(grlib::CGLibTextureBuffer& texture, unsigned 
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
 }
 void LayerObjTopPolyObj::setIndexInfo(unsigned short start, unsigned short count) {
-    int index = LayerManager::s_nStkIdx;
-    m_updateFlags |= UPDATE_INDEX_INFO << index;
-    m_indexStart[index] = start;
-    m_indexCount[index] = count;
+    m_updateFlags |= UPDATE_INDEX_INFO << LayerManager::s_nStkIdx;
+    m_indexStart[LayerManager::s_nStkIdx] = start;
+    m_indexCount[LayerManager::s_nStkIdx] = count;
 }
 void LayerObjTopPolyObj::releasePoly(layPolyWork& work) {
     for (int i = 0; i < 2; i++) {
