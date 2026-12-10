@@ -8,7 +8,8 @@ namespace gf {
 // table 0x7100B51BC8
 class LocatorTalk_DummyGroup : public ::gf::AFieldLocator {
 public:
-    LocatorTalk_DummyGroup() : m_gmkSetId(0), m_npcId(0), m_groupId(0) {}
+    // out of line on Switch 2 (GfFieldLocator::createByQuest calls it)
+    LocatorTalk_DummyGroup(QuestID questId, unsigned short mapId, unsigned short npcId, unsigned short groupId);
     virtual ~LocatorTalk_DummyGroup() {  // slot 0
         dispose();
     }

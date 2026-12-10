@@ -11,13 +11,8 @@ namespace gf {
 class LocatorTalk_NpcID : public ::gf::AFieldLocator {
 public:
     LocatorTalk_NpcID(QuestID questId, unsigned char* bdat, int row);
-    // 1.0.0 has it out of line (3.0.1's GfFieldLocator::createLocatorTalkPreorder inlines it with an empty quest)
-    LocatorTalk_NpcID(QuestID questId = QuestID(), unsigned short mapId = 0, unsigned short npcId = 0)
-        : m_gmkSetId(0), m_npcId(0), m_posNum(0), m_pos(mm::Vec3::zero) {
-        if (!questId.empty() && mapId != 0 && npcId != 0) {
-            create(questId, mapId, npcId);
-        }
-    }
+    // out of line on Switch 2 (GfFieldLocator::createLocatorTalkPreorder calls it with an empty quest), as on 1.0.0
+    LocatorTalk_NpcID(QuestID questId = QuestID(), unsigned short mapId = 0, unsigned short npcId = 0);
     virtual ~LocatorTalk_NpcID() {  // slot 0
         dispose();
     }

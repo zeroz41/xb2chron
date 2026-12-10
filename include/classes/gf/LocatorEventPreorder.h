@@ -12,11 +12,8 @@ namespace gf {
 class LocatorEventPreorder : public ::gf::AFieldLocator {
 public:
     // the parameter names are not the original's
-    LocatorEventPreorder(const gmk::GmkEvent* event) : m_eventId(0), m_posNum(0) {
-        if (event != nullptr) {
-            create(*event);
-        }
-    }
+    // out of line on Switch 2 (GfFieldLocator::createLocatorEventPreorder calls it)
+    LocatorEventPreorder(const gmk::GmkEvent* event);
     // 1.0.0 has it out of line (3.0.1's callers inline it)
     void create(const gmk::GmkEvent& event) {
         dispose();

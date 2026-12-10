@@ -8,6 +8,8 @@ namespace gf {
 // table 0x7100B51D98
 class LocatorGimmick : public ::gf::AFieldLocator {
 public:
+    // out of line on Switch 2 (GfFieldLocator::createByQuest calls it)
+    LocatorGimmick(QuestID questId, unsigned short id);
     virtual ~LocatorGimmick() {  // slot 0
         dispose();
     }
