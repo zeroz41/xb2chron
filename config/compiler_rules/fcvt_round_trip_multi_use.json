@@ -1,0 +1,266 @@
+{
+ "about": [
+  "build.clang_patches rule `fcvt-round-trip-multi-use`: AArch64 instruction selection keeps a float->int->float round",
+  "trip (`(float)(int)x`, `(double)(u64)x`, half too) in FP registers again when the integer result has other uses, as",
+  "LLVM 19 did: `fcvtzu w0, s0`, `fcvtzu s0, s8` and `ucvtf s0, s0` where LLVM 22 emits `fcvtzu w19, s0` and",
+  "`ucvtf s0, w19` (the second conversion reads the shared integer register).",
+  "fba17cdee183 (#156407, LLVM 22) wrapped the inner fp_to_sint/fp_to_uint of the six round-trip patterns in",
+  "AArch64InstrInfo.td in `any_fp_to_{s,u}int_oneuse` (HasOneUse). No option reaches a TableGen predicate, so the rule",
+  "is a byte patch of AArch64DAGToDAGISel's MatcherTable, whose bytes are the same on every host: in the 12 copies of",
+  "those patterns (fp_to_uint and fp_to_sint, inside the plain and the strict int_to_fp, i64 from f64, i32 from f32,",
+  "i32 from f16) the `OPC_CheckPredicate4` that tests HasOneUse becomes `OPC_CheckTypeI64` or `OPC_CheckTypeI32`, a test",
+  "of the integer type the matcher's SwitchType case has already fixed, so it always passes. Predicate 4's other users",
+  "(anyext_oneuse and the rest) and every other pattern are unchanged; the result equals LLVM 19's selection for all",
+  "twelve forms (checked on a repro with one and with several uses).",
+  "It follows `v1-fp-moves-v01` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold and v1-fp-moves-v01, in that order) made from the official release. It checks",
+  "each edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file",
+  "offsets; each `why` names the matcher-table byte (virtual address) it changes. A macOS copy's ad hoc code signature",
+  "gets the changed page's hash after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy",
+  "with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01`",
+   "sha256": "40f03989eac679b586f7db7c275413ea139db846f3fe476a32805de398cac0bd",
+   "patched_sha256": "eb19c8edc87fea125965ef67c3c0cff8fce43900bc3d59e376bda64ae102f21f",
+   "edits": [
+    {
+     "offset": "0x10ad6cf",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10ad6cf `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i64 from f64) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10ad6e7",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10ad6e7 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f32) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10ad6fc",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10ad6fc `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f16) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10add70",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10add70 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i64 from f64) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10add88",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10add88 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f32) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10add9d",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10add9d `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f16) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10b01dc",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10b01dc `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i64 from f64) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10b01f8",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10b01f8 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f32) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10b0211",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10b0211 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f16) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10b0427",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10b0427 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i64 from f64) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10b0443",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10b0443 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f32) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x10b045c",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10b045c `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f16) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01`",
+   "sha256": "d218bce2dc2735c7b922dda7a6f7877e7fbb943d29631a13d5919e53a4790844",
+   "patched_sha256": "0d3e5c5d799a5cbffa9f01fab9258f3457fa661931650a261ebc48e04c9dbeec",
+   "edits": [
+    {
+     "offset": "0x55aef9f",
+     "old": "34",
+     "new": "3d",
+     "why": "0x1455aff9f `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i64 from f64) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55aefb7",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455affb7 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f32) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55aefcc",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455affcc `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f16) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55af640",
+     "old": "34",
+     "new": "3d",
+     "why": "0x1455b0640 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i64 from f64) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55af658",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455b0658 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f32) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55af66d",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455b066d `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f16) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55b1aac",
+     "old": "34",
+     "new": "3d",
+     "why": "0x1455b2aac `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i64 from f64) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55b1ac8",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455b2ac8 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f32) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55b1ae1",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455b2ae1 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f16) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55b1cf7",
+     "old": "34",
+     "new": "3d",
+     "why": "0x1455b2cf7 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i64 from f64) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55b1d13",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455b2d13 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f32) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x55b1d2c",
+     "old": "34",
+     "new": "3c",
+     "why": "0x1455b2d2c `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f16) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01`",
+   "sha256": "5322d33625cd860613d85e60a771989d2c807ab8075307345152bca8ffd0ceb5",
+   "patched_sha256": "e54d7db29e336b8ee8d068fa28ae059bee6b90843821febea97aed9e3ba3509b",
+   "edits": [
+    {
+     "offset": "0x5579f87",
+     "old": "34",
+     "new": "3d",
+     "why": "0x105579f87 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i64 from f64) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x5579f9f",
+     "old": "34",
+     "new": "3c",
+     "why": "0x105579f9f `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f32) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x5579fb4",
+     "old": "34",
+     "new": "3c",
+     "why": "0x105579fb4 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f16) inside uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557a628",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10557a628 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i64 from f64) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557a640",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10557a640 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f32) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557a655",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10557a655 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f16) inside sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557ca94",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10557ca94 `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i64 from f64) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557cab0",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10557cab0 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f32) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557cac9",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10557cac9 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_sint (i32 from f16) inside strict_sint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557ccdf",
+     "old": "34",
+     "new": "3d",
+     "why": "0x10557ccdf `OPC_CheckTypeI64` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i64 from f64) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557ccfb",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10557ccfb `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f32) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    },
+    {
+     "offset": "0x557cd14",
+     "old": "34",
+     "new": "3c",
+     "why": "0x10557cd14 `OPC_CheckTypeI32` instead of `OPC_CheckPredicate4` (HasOneUse) on the fp_to_uint (i32 from f16) inside strict_uint_to_fp in AArch64DAGToDAGISel's MatcherTable"
+    }
+   ]
+  }
+ ]
+}

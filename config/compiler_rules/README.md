@@ -36,6 +36,8 @@ as for any other change.
 | `pow2_select_shift.json` | | a select of a power of two or zero on a compare becomes a shifted `cset` again, as LLVM 19 and 20 did (`cset w8, eq`, `lsl w8, w8, #3`, not `mov w9, #8` and `csel w8, w9, wzr, eq`); needs `select_opt_constant_selects` before it |
 | `no_and_add_not_fold.json` | | the DAG combiner keeps `(and X, (add (not Y), Z))` as written instead of rewriting it to `(and X, (not (sub Y, Z)))`, as LLVM 21 and 22 do, so the game's `add; mvn; add; sub` stays (not `add; sub; sub; mvn`) |
 | `v1_fp_moves_v01.json` | | the Neoverse V1 model issues an FP register move or zeroing (`fmov s8, s2`, `movi d0, #0`) on FP pipes 0 and 1 only, so of three float argument copies the third follows the other moves (`fmov s8, s2; fmov s9, s1; mov w19, w3; ...; fmov s10, s0`) |
+| `fcvt_round_trip_multi_use.json` | | instruction selection keeps a float->int->float round trip (`(float)(int)x`) in FP registers when the integer is also used, as LLVM 19 did (`fcvtzu w0, s0`, `fcvtzu s0, s8`, `ucvtf s0, s0`, not `ucvtf s0, w19` from the shared integer) |
+| `no_usubsat_one_lowering.json` | | `usub.sat(a, 1)` (`a ? a - 1 : 0`) lowers to `subs` and `csel wzr, lo` again, as LLVM 19 did, not `cmp; cset ne; sub` |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a
