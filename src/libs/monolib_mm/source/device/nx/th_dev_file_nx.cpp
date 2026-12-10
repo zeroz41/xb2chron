@@ -3391,10 +3391,9 @@ bool DevFileNxTh::deleteFileBlock(const char* name) {
 }
 
 bool DevFileJobValidNxTh::asyncUpdate() {
+    // Switch 2 asks the media through DevFileTh::getRealName (Switch 1: getMediaPath and nn::fs::GetEntryType)
     mm::mtl::FixStr<256> path;
-    DevFileNxTh::getMediaPath(path, m_handle->m_path);
-    nn::fs::DirectoryEntryType type;
-    if (nn::fs::GetEntryType(&type, path.m_str).IsSuccess()) {
+    if (DevFileTh::getRealName(m_handle->m_path, path) >= 0) {
         m_handle->m_state = 9;
         m_result = 2;
         return true;
@@ -4597,6 +4596,8 @@ FileResTh::FileResTh()
     : m_handle(nullptr), m_data(nullptr), m_size(-1), m_ownsData(true) {
     m_state = 0;
     m_allocator = nullptr;
+    m_fileResultExtra = 0;
+    m_fileResult = 0;
     m_timeStamp = 0;
 }
 
@@ -4853,7 +4854,8 @@ float DevPad::getALX(int pad, bool deadZone) {
     }
     float value = dev->getLocalALX(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -4866,7 +4868,8 @@ float DevPad::getALY(int pad, bool deadZone) {
     }
     float value = dev->getLocalALY(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -4879,7 +4882,8 @@ float DevPad::getARX(int pad, bool deadZone) {
     }
     float value = dev->getLocalARX(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -4892,7 +4896,8 @@ float DevPad::getARY(int pad, bool deadZone) {
     }
     float value = dev->getLocalARY(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;

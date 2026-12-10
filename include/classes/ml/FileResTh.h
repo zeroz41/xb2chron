@@ -49,10 +49,9 @@ public:
     // the handle's, set by OnFileEvent (the name is not the original's): release frees m_data through it when set
     // (slot 3), else through mtl::MemManager; to 0x100, the size DrShdLgtMan::reloadShader allocates
     mm::mtl::IAllocator* m_allocator;
-    // SW2's is 0x110 bytes (readTextureMapFile's new): the constructor zeroes 0x100 and 0x104, OnFileEvent sets
-    // 0x104 from the handle's 0x1EC (the names are not the original's)
-    unsigned int pad_100;
-    int pad_104;
+    // SW2's is 0x110 bytes (readTextureMapFile's new). The names are not the original's.
+    unsigned int m_fileResultExtra;  // zeroed by the constructor next to m_fileResult; no reader found yet
+    int m_fileResult;  // OnFileEvent copies the handle's 0x1EC (a DevFileResult) here
     unsigned char pad_108[0x8];
 };
 }  // namespace ml
