@@ -6841,8 +6841,9 @@ DrMdoZSortMan::~DrMdoZSortMan() {
 }
 
 void DrMdoZSortMan::beginViewWorld() {
-    const mm::Vec3& viewPos = m_pDrMan->m_calcMan->m_pViewWork->m_viewPos;
+    DrCalcViewWork* viewWork = m_pDrMan->m_calcMan->m_pViewWork;
     memset(m_useBits, 0, SORT_MAX / 8);
+    const mm::Vec3& viewPos = viewWork->fn_71007B4740(0);
     m_viewPos.x = viewPos.x;
     m_viewPos.y = viewPos.y;
     m_viewPos.z = viewPos.z;
@@ -6873,9 +6874,11 @@ void DrMdoZSortMan::viewSetupRender() {
     if (m_pSpecial != nullptr) {
         m_pSpecial->SetupRender();
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
     for (DrMdoZSortObj* obj = m_head; obj != nullptr; obj = obj->getNext()) {
         obj->SetupRender();
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
 }
 
 void DrMdoZSortMan::viewZPrepassRender() {
