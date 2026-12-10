@@ -320,9 +320,8 @@ public:
     float m_dbgShadowCacheLevel;
     unsigned char pad_1030[0xC];
     // 0x103C: DrPixlDeferred renders the directional shadow at m_shadowMapScale of the view size into its
-    // double-buffered targets while [0] is 1; debugRender shows them while both are set (names inferred). Not a bool:
-    // SW2 displayUpdate compares the byte with 1 (cmp #1), not a bit test
-    unsigned char m_shadowMapDbl[2];
+    // double-buffered targets while [0] is set; debugRender shows them while both are set (names inferred)
+    bool m_shadowMapDbl[2];
     bool m_shadowAddObjPos;  // 0x103E, DrPixlShadowMan::setAddObjPos forwards only when set (name inferred)
     unsigned char pad_103F[0x9];
     float m_shadowMapScale;  // 0x1048, see m_shadowMapDbl (name inferred)

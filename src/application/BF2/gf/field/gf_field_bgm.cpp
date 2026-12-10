@@ -680,9 +680,7 @@ void BgmEvent::checkStopByHandOver() {
     BgmFileInfo info;
     GfFieldBgm* fieldBgm = GfFieldBgm::sys();
     if (fieldBgm != nullptr && fieldBgm->getBgmFileInfo(info, m_conds[0].m_bgmFileName.m_str) && info.m_listed) {
-        int mapID = GfGameManager::getMapID();
-        unsigned int condID = mapID != 0 ? GfBdatMaplist::sys()->getMaplistbgm_cndID(mapID) : 0;
-        if (condID == info.m_bgmCondID) {
+        if (m_fieldBgm->getRscFieldBgmID() == info.m_bgmCondID) {
             if (BgmField* field = BgmField::sys()) {
                 field->copyPlayParam(this, info);
                 field->setCategoryApply(1);

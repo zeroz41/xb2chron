@@ -2685,7 +2685,7 @@ const char* GfAssetSetupExtra::getPath() const {
     return GfAssetPath::getMdoModel();
 }
 
-GfAssetSetupMapSeamless::GfAssetSetupMapSeamless() : pad_1fc(0) {}
+GfAssetSetupMapSeamless::GfAssetSetupMapSeamless() : pad_1fc(false) {}
 
 void GfAssetSetupMapSeamless::setup(GF_ASSET_HANDLE* handle, const GfInitParamMapSeamless& param) {
     setupParam(handle, param);
@@ -2725,7 +2725,7 @@ bool fn_71001B3400(mm::mtl::FixStr<128>& out, const char* path) {
 const char* GfAssetSetupMapSeamless::getMdlFile(GfAssetType type) {
     const char* name = getRefFile(getMdlSlot());
     if (name == nullptr) {
-        name = validName(pad_1fc == 1 ? GfDataMap::getMapResourceNameByMapID(m_objId)
+        name = validName(pad_1fc ? GfDataMap::getMapResourceNameByMapID(m_objId)
                                       : GfDataMap::getMapResourceName(m_objId));
         name = pad_200.m_nLen == 0 ? name : pad_200.m_str;
     }

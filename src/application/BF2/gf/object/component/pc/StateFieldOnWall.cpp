@@ -489,15 +489,15 @@ void StateFieldWallPrepareJump::update(GfComBehaviorPc* behavior, const fw::Upda
     if (!StateUtilField::isWallIdleMotion(*comAsm) && comAsm->isEnd(static_cast<AnimLayer>(0))) {
         StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0xC));
     }
-    if (!m_notified) {
-        if (!GfGameManager::isPlayerPause()) {
-            requestState(0x2E);
+    if (m_notified) {
+        if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
+            GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+            JumpStartMessage msg(property->m_field.getWallJumpInfo());
+            StateUtil::broadcastMainChar(*behavior, msg);
+            requestState(0x32);
         }
-    } else if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
-        GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-        JumpStartMessage msg(property->m_field.getWallJumpInfo());
-        StateUtil::broadcastMainChar(*behavior, msg);
-        requestState(0x32);
+    } else if (!GfGameManager::isPlayerPause()) {
+        requestState(0x2E);
     }
 }
 

@@ -215,7 +215,7 @@ void GfRelSmnEnemy::listenerGfObj(IGfObjListener::OBJEVT evt, GF_OBJ_HANDLE* han
         return;
     }
     for (PopInfo& info : m_popInfos) {
-        if (info.enemy.isValid() && info.popped != 1) {
+        if (info.enemy.isValid() && !info.popped) {
             return;
         }
     }

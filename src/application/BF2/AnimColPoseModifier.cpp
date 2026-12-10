@@ -108,17 +108,17 @@ void AnimVolumeFadeModifier::apply() {
     if (m_condition.isValid() && !m_condition()) {
         return;
     }
-    if (!m_useVolumeFadeAcc) {
+    if (m_useVolumeFadeAcc) {
+        ml::ScnObjAccVolumeFade fade(m_model->getInterface());
+        for (unsigned int i = 0; i < fade.getMax(); i++) {
+            fade.setRatio(m_partsAlpha[i], i);
+        }
+    } else {
         ml::ScnObjAccEtcParams params(m_model->getInterface());
         for (int i = 0; i < 6; i++) {
             if (m_paramIndices[i] >= 0) {
                 params.setParams(m_paramIndices[i], m_partsAlpha[i]);
             }
-        }
-    } else {
-        ml::ScnObjAccVolumeFade fade(m_model->getInterface());
-        for (unsigned int i = 0; i < fade.getMax(); i++) {
-            fade.setRatio(m_partsAlpha[i], i);
         }
     }
 }

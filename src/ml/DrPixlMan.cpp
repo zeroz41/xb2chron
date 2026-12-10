@@ -139,19 +139,19 @@ void DrPixlDeferred::displayUpdate() {
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     int width;
     int height;
-    if (parm->m_shadowMapDbl[0] != 1) {
-        width = m_drMan->m_curViewInfo->m_width;
-        height = m_drMan->m_curViewInfo->m_height;
-    } else {
+    if (parm->m_shadowMapDbl[0]) {
         m_pixlMan->m_objTbl->m_postMan->setDownDepth();
         float scale = parm->m_shadowMapScale;
         width = (int)(scale * m_drMan->m_curViewInfo->m_width);
         height = (int)(scale * m_drMan->m_curViewInfo->m_height);
+    } else {
+        width = m_drMan->m_curViewInfo->m_width;
+        height = m_drMan->m_curViewInfo->m_height;
     }
     if ((m_shadowWidth != 0 || m_shadowHeight != 0) && (width != m_shadowWidth || height != m_shadowHeight)) {
         m_shadowTarget->setTextureInfo(width, height, DrPixlFormat::s_DirShadowFormat, true,
                                        (DrPixlMemMan::get()->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dirShadowOfs[0]);
-        if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_shadowMapDbl[0] == 1) {
+        if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_shadowMapDbl[0]) {
             m_shadowTargetDbl[0]->setTextureInfo(width, height, DrPixlFormat::s_DirShadowFormat, true,
                                                  (DrPixlMemMan::get()->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dirShadowOfs[1]);
             m_shadowTargetDbl[1]->setTextureInfo(width, height, DrPixlFormat::s_DirShadowFormat, true,
