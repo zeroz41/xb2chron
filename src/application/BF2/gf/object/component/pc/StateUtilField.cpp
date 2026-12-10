@@ -382,13 +382,10 @@ bool StateUtilField::testCloud(gf::GfComPropertyPc& property) {
 
 bool StateUtilField::isWallIdleMotion(gf::GfComAsm& comAsm) {
     const char* name = comAsm.getStateName(AnimLayer(0));
-    if (name == nullptr) {
-        return false;
+    if (name != nullptr && (strcmp(name, "S_climbidle_base") == 0 || strcmp(name, "S_climbidle_mirror") == 0)) {
+        return true;
     }
-    if (strcmp(name, "S_climbidle_base") != 0 && strcmp(name, "S_climbidle_mirror") != 0) {
-        return false;
-    }
-    return true;
+    return false;
 }
 
 const GfPropertyField::WallInfo* StateUtilField::getWallInfoBase(gf::GfComPropertyPc& property) {
@@ -480,7 +477,8 @@ bool StateUtilField::isEnableWallPrepare(gf::GfComPropertyPc& property) {
     if (property.m_setupKind == 0) {
         return false;
     }
-    GF_OBJ_HANDLE* handle = GfGamePlayerFormation::sys()->m_players[property.m_setupKind - 2].m_handle;
+    unsigned int index = property.m_setupKind - 2;
+    GF_OBJ_HANDLE* handle = GfGamePlayerFormation::sys()->m_players[index].m_handle;
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return false;
     }

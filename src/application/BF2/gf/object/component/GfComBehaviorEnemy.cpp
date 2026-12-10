@@ -332,7 +332,7 @@ void GfBehaviorEnemyField::applyLinearVelocityAndRotY(float dt) {
             float c = ::cosf(half);
             float x = s * q.z + c * q.x;
             float y = s * q.w + c * q.y;
-            q.z = c * q.z - s * q.x;
+            q.z = -(s * q.x) + c * q.z;
             q.w = c * q.w - s * q.y;
             q.x = x;
             q.y = y;
@@ -695,7 +695,7 @@ void GfComBehaviorEnemy::rotProc(float rotY) {
     float c = ::cosf(half);
     float x = s * q.z + c * q.x;
     float y = s * q.w + c * q.y;
-    q.z = c * q.z - s * q.x;
+    q.z = -(s * q.x) + c * q.z;
     q.w = c * q.w - s * q.y;
     q.x = x;
     q.y = y;

@@ -108,7 +108,7 @@ float GfComPropertyPc::getGravity() const {
 }
 
 const EnviromentSensor* GfComPropertyPc::getEnvSensor() const {
-    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
+    GfComEnvSensor* sensor = m_owner->findComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     return &sensor->getSensor();
 }
 
