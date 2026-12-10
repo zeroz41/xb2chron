@@ -416,8 +416,12 @@ void IDColiManager::setGblId(unsigned int id, bool clear) {
 }
 
 IDColiObj::IDColiObj()
-    : m_prev(nullptr), m_next(nullptr), m_state(3), m_flags(0), m_attr(9), pad_28(0), m_materialBit(0),
-      pad_30(nullptr), pad_38(nullptr), pad_40(0), m_userData(nullptr) {}
+    : m_prev(nullptr), m_next(nullptr), m_attr(9), pad_28(0), m_materialBit(0), pad_30(nullptr), pad_38(nullptr),
+      pad_40(0), m_userData(nullptr) {
+    // assigned in the body: Switch 2 stores m_attr's 9 before the m_next/m_state pair
+    m_state = 3;
+    m_flags = 0;
+}
 
 void IDColiObj::release() {
     m_userData = nullptr;

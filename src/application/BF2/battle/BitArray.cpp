@@ -291,7 +291,12 @@ const char* const s_kizunaRankName[] = {"E",  "D",  "C",  "B",  "A",  "S",  "S1"
 void Utility::GetFluctuateKizunaData(KIZUNA_FLUCTUATE& data, int id, int rank) {
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Bl_KizunaUpDown);
     mm::mtl::FixStr<32> column;
-    data.m_value = static_cast<short>(Bdat::getValCheck(fp, column.format("Param%s", s_kizunaRankName[rank - 1]).m_str, id, 5));
+    // Switch 2 takes rank 1's name for a rank out of 1..16
+    int index = rank - 1;
+    if (index < 0 || index >= 16) {
+        index = 0;
+    }
+    data.m_value = static_cast<short>(Bdat::getValCheck(fp, column.format("Param%s", s_kizunaRankName[index]).m_str, id, 5));
     bool target = Bdat::getValCheckU8(fp, "Target", id) == 1;
     data.m_target = target;
     if (target && ((1 << id) & 0x3808) && ChainAttackManager::sys()->IsProc(true)) {
@@ -1154,7 +1159,7 @@ bool Utility::AI_StartMovePosBackward(gf::GF_OBJ_HANDLE* handle, mm::Vec3& pos, 
     }
     mm::Vec3 dest;
     if (Misc::CalcDirectionXZ(chr->m_pos, pos, dest)) {
-        dest = dest * 0.7f;
+        dest *= 0.7f;
         dest += pos;
     } else {
         dest = pos;
