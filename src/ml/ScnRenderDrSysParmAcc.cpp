@@ -299,11 +299,11 @@ void ScnObjAccVolumeFade::setRatio(float ratio, int index) {
 float ScnObjAccVolumeFade::getRatio(unsigned int index) const {
     float ratio = 0.0f;
     if (m_material != nullptr) {
-        MdoVanishEffectWrk* base = m_material->getVanishEffectWrk(index, 2);
+        MdoVanishEffectWrk* base = m_material->getVanishEffectWrk(index, 3);
         if (base != nullptr) {
-            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nDblIdx);
+            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nTriStockIdx);
             if (!(wrk->m_flags & 0x100)) {
-                wrk = m_material->getVanishEffectWrk(index, DrMan::s_nDblStockIdx);
+                wrk = m_material->getVanishEffectWrk(index, DrMan::s_nTriIdx);
                 if (!(wrk->m_flags & 0x100)) {
                     return base->m_ratio;
                 }

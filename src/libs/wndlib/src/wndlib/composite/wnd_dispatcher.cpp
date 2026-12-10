@@ -16,7 +16,7 @@
 
 namespace wnd {
 
-Dispatcher::Dispatcher(const CollisionInfo& info) : m_margin(info.margin) {
+Dispatcher::Dispatcher(const CollisionInfo& info) : m_info(info) {
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++) {
             m_agents[i][j] = nullptr;
@@ -48,7 +48,7 @@ void Dispatcher::dispatchAll(mm::mtl::IntrusiveList<WindProbe>& probes, const Up
             MM_ASSERT(pShape);
             ProcessCollisionFunc func = m_agents[pProbeShape->m_type][pShape->m_type];
             if (func != nullptr) {
-                count += func(probe, *pWind, m_margin, &caches[count]);
+                count += func(probe, *pWind, m_info.margin, &caches[count]);
             }
         }
         probe.m_hitCaches.clear();

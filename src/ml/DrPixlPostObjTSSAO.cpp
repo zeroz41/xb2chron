@@ -897,6 +897,7 @@ void DrPixlPostObjTSSAO::passBlur_Sub(BlurAxis axis, float blur, DrPixlRenderTar
     uniform.setUniformBlock();
     list->renderQuads();
     dst->setColorInvalidate();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
 }
 
 void DrPixlPostObjTSSAO::passUpScaleToMiddle() {

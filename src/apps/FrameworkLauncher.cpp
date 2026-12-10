@@ -32,7 +32,7 @@ FrameworkLauncher::FrameworkLauncher(const char* name, ml::WorkObj* parent)
       m_homeMenu(false), m_debugPauseStepOk(false), m_debugPause(false) {
     m_updateGroup = ml::MicroThread::sys()->createGroup();
     m_tailGroup = ml::MicroThread::sys()->createGroup();
-    wkSetEvent(EVT(4));
+    wkSetEvent(EVT(3));
     m_flags |= 0x800;
     ml::WorkCpu::addBackgroundListener(this);
 }

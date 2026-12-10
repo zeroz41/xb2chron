@@ -30,7 +30,9 @@ public:
 
     // by the two objects' shape types: the constructor clears them and each agent's registerAgent sets its own
     ProcessCollisionFunc m_agents[2][2];
-    float m_margin;  // the constructor's info.margin (the name is not the original's)
+    // the constructor copies the whole info (Switch 2 moves it as a 4-byte struct: ldr w, not ldr s; the name is not
+    // the original's)
+    CollisionInfo m_info;
 };
 }  // namespace wnd
 

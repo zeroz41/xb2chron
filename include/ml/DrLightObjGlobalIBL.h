@@ -85,23 +85,23 @@ public:
     mm::Vec3 pad_60;
     unsigned int m_bindIndex;  // 0x70, bindVertex's mesh (the name is not the original's)
     unsigned char pad_74[0x4];
-    grlib::CGLibTextureBuffer m_texture[7];  // 0x78, the constructor builds seven
-    unsigned char pad_388[0x8];
-    mm::Vec3 m_position;  // 0x390, DrShdLgtGlobalIBL::updateUniformBlockImpl stores it with w = 1 (name inferred)
-    mm::Vec3 m_additionalAmbient;  // 0x3A0
-    float m_skyIntensity;  // 0x3B0
-    float m_dirLightIntensity;  // 0x3B4
-    unsigned long pad_3b8;
-    unsigned int pad_3c0;
-    bool pad_3c4;
+    // 0x78, the constructor builds seven (0x78 bytes each); the Vec3 after them is 16-byte aligned (getAdditionalAmbient
+    // reads 0x3D0, so nothing sits between the last texture and m_position)
+    grlib::CGLibTextureBuffer m_texture[7];
+    mm::Vec3 m_position;  // 0x3C0, DrShdLgtGlobalIBL::updateUniformBlockImpl stores it with w = 1 (name inferred)
+    mm::Vec3 m_additionalAmbient;  // 0x3D0
+    float m_skyIntensity;  // 0x3E0
+    float m_dirLightIntensity;  // 0x3E4
+    unsigned long pad_3b8;  // 0x3E8 (pad names keep their Switch 1 offsets: the SW2 texture buffers are 0x78 bytes)
+    unsigned int pad_3c0;  // 0x3F0, update() clears it and sums the meshes' query counts into it
+    bool pad_3c4;  // 0x3F4
     unsigned char pad_3c5[0xB];
-    mm::Mat44 m_mtx;  // 0x3D0, DrShdLgtGlobalIBL::updateUniformBlockImpl transposes it per slot (name inferred)
-    // 0x410: calcSimilarity sums the absolute differences of its sixteen floats with another light's (the name is
+    mm::Mat44 m_mtx;  // 0x400, DrShdLgtGlobalIBL::updateUniformBlockImpl transposes it per slot (name inferred)
+    // 0x440: calcSimilarity sums the absolute differences of its sixteen floats with another light's (the name is
     // not the original's)
     mm::Vec4 m_similarityVec[4];
-    unsigned char pad_450[0x3F0];
-    // 0x840, by index * 4 + term (getSHMatrix): 28 = seven textures by four terms, up to the 0xF40 bytes
-    // DrGlobalIBLPack::resourceInit allocates
+    unsigned char pad_450[0x3F0];  // 0x480
+    // 0x870, by index * 4 + term (getSHMatrix): 28 = seven textures by four terms
     mm::Mat44 m_shMatrix[28];
 };
 }  // namespace ml
