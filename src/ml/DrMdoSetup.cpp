@@ -2492,6 +2492,48 @@ void DrMdoCtlMpfInst::setupInstMpf(const unsigned char* data) {
 
 DrMdoCtlMpfInst::DrMdoCtlMpfInst() {}
 
+void DrMdoCtlMpfInst::calcMpfObjTree(const MdsMpfObjTreeData* tree, DrCalcViewWork* view, float range) {
+    float radius = tree->m_radius + range;
+    mm::Vec3 d = tree->center() - view->fn_71007B4740(0);
+    if (!(radius * radius >= d.dot(d))) {
+        return;
+    }
+    if (tree->m_mdlNum != 0) {
+        fn_7100805220(tree->m_objIdx,
+                      reinterpret_cast<const unsigned int*>(m_pPosMpf->m_data + tree->m_mdlOfs), tree->m_mdlNum,
+                      view);
+        return;
+    }
+    const unsigned short* child = reinterpret_cast<const unsigned short*>(m_pPosMpf->m_data + tree->m_childOfs);
+    for (unsigned int i = tree->m_childNum; i != 0; child++, i--) {
+        const MdsMpfObjTreeData* node = reinterpret_cast<const MdsMpfObjTreeData*>(m_pPosMpf->m_info) + *child;
+        if (view->m_clipPlane.clipTest(node->center(), node->m_radius)) {
+            calcMpfObjTree(node, view, range);
+        }
+    }
+}
+
+void DrMdoCtlMpfInst::calcSeamMpfObjTree(const MdsMpfObjTreeData* tree, DrCalcViewWork* view, float range) {
+    float radius = tree->m_radius + range;
+    mm::Vec3 d = tree->center() - view->fn_71007B4740(0);
+    if (!(radius * radius >= d.dot(d))) {
+        return;
+    }
+    if (tree->m_mdlNum != 0) {
+        fn_7100805580(tree->m_objIdx,
+                      reinterpret_cast<const unsigned int*>(m_pPosMpf->m_data + tree->m_mdlOfs), tree->m_mdlNum,
+                      view);
+        return;
+    }
+    const unsigned short* child = reinterpret_cast<const unsigned short*>(m_pPosMpf->m_data + tree->m_childOfs);
+    for (unsigned int i = tree->m_childNum; i != 0; child++, i--) {
+        const MdsMpfObjTreeData* node = reinterpret_cast<const MdsMpfObjTreeData*>(m_pPosMpf->m_info) + *child;
+        if (view->m_clipPlane.clipTest(node->center(), node->m_radius)) {
+            calcSeamMpfObjTree(node, view, range);
+        }
+    }
+}
+
 int DrMdoCtlMpfAuto::calcWorkSize(const unsigned char* data) {
     const MdsMpfAutoHead* head = reinterpret_cast<const MdsMpfAutoHead*>(data);
     int size = 0;
