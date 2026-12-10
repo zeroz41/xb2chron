@@ -1553,6 +1553,8 @@ bool WinProc::wkStandbyLogout() {
     return WorkObj::wkStandbyLogout();
 }
 
+WinProcRoot::WinProcRoot(const char* name, WorkObj* parent) : WorkObj(name, parent, 32) {}
+
 WinProcRoot::~WinProcRoot() {}
 
 bool WinProcRoot::wkStandbyLogin() {
@@ -1890,7 +1892,7 @@ bool WinView::wkStandbyLogin() {
         m_copyRender = false;
         if (!m_noLoginMsg && !m_noLoginMsg2) {
             m_msg.m_queue.push_back(MsgParam<10>::Msg(7));
-            m_lastMsg = static_cast<int>(m_msg.m_queue.size()) - 1;
+            m_msg.m_last = static_cast<int>(m_msg.m_queue.size()) - 1;
         }
         return WorkObj::wkStandbyLogin();
     }

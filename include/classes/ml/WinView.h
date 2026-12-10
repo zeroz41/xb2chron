@@ -175,10 +175,6 @@ public:
     };
     };
     MsgParam<10> m_msg;  // 0x3C0 (the name is not the original's)
-    // 0x4C8 the m_msg index pushed last (attachWorkEvent sets the argument of that message; as WorkObj's m_lastEvent;
-    // the name is not the original's)
-    unsigned int m_lastMsg;
-    unsigned char pad_4cc[0x4];
     // 0x4D0 setTitle assigns it with WorkObj's m_name (the name is not the original's)
     mm::mtl::FixStr<64> m_title;
     // 0x514 the constructor copies setInitialBackCol's colour into it; tl::TitleApplet::initialize sets it black

@@ -81,8 +81,6 @@ public:
     unsigned int m_flags;  // 0xA0 0x10: no more running (the name is not the original's)
     unsigned char pad_a4[0x4];
     MsgParam<8> m_event;   // 0xA8 the queued events (the name is not the original's)
-    int m_lastEvent;     // 0x180 the queue index wkSetEvent pushed last (the name is not the original's)
-    unsigned char pad_184[0x4];
     // 0x188 a work id wkStandby hands to wkStandbyExceptionRetry and then sends event 0; -1 for none (the name is not
     // the original's)
     // 0x190 (SW2 0x188) the clock at the last login or logout (wkStandbyLogin/wkStandbyLogout: DevClock::getClockNow; the name is

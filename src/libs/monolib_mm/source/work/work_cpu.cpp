@@ -93,46 +93,49 @@ CriticalSection& getPauseCriticalSection() {
 
 namespace _mlwcpu {
 
-// the lock the listener lists are changed and walked under (inline in each user: its static and guard are unnamed
-// in the symbols; the name is not the original's)
-static const CriticalSection& getListenerCriticalSection() {
-    static CriticalSection s_cs;
-    return s_cs;
-}
-
-// the lock the swap lists are changed under (inline in each user; the name is not the original's)
-static const CriticalSection& getSwapCriticalSection() {
-    // Proposed name, not the original's: the symbols leave it and its guard unnamed (lbl_7100ECFFE0, lbl_7100ED0008)
-    static CriticalSection s_cs;
-    return s_cs;
-}
-
 // the beat endFrame stamps (getClockNow into [0]); the constructor zeroes all three
 long s_aHearBeat[3];
 // each CPU's infinite-loop flag, cleared by WorkCpu's constructor
 bool s_aInfinite[3];
 
-// The locks below are external functions inlined into every user (no out-of-line copy is left in the binary):
-// their guards form one merged block (lbl_7100ED09F0: group, job, first, auto-exec) in this definition order,
-// which eagerly emitted (non-inline, external) definitions give; the constructor reaches them in another order.
+// The locks below are external functions inlined into every user (no out-of-line copy is left in the binary).
+// Switch 2's merged block holds their guards (lbl_71011DB968..lbl_71011DB9A0) and then the locks
+// (lbl_71011DB9D0..lbl_71011DBAE8) in this definition order (after the pause lock), which eagerly emitted
+// (non-inline, external) definitions give.
+
+// the lock the swap lists are changed under (entrySwap, removeSwap; the name is not the original's)
+const CriticalSection& getSwapCriticalSection() {
+    static CriticalSection s_cs;
+    return s_cs;
+}
 
 // the lock the job groups are changed and walked under (the name is not the original's)
 CriticalSection& getGroupCriticalSection() {
-    // Proposed name, not the original's: the symbols leave it and its guard unnamed (lbl_7100ED0030, lbl_7100ED09F0)
     static CriticalSection s_cs;
     return s_cs;
 }
 
 // the lock jobs are allocated and freed under (allocJob, freeJob; the name is not the original's)
 CriticalSection& getJobCriticalSection() {
-    // Proposed name, not the original's: the symbols leave it and its guard unnamed (lbl_7100ED0058, lbl_7100ED09F8)
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+// the lock the listener lists are changed and walked under (the name is not the original's)
+const CriticalSection& getListenerCriticalSection() {
     static CriticalSection s_cs;
     return s_cs;
 }
 
 // a lock only WorkCpu's constructor reaches in this unit (the name is not the original's)
 CriticalSection& getFirstCriticalSection() {
-    // Proposed name, not the original's: unnamed in the symbols (lbl_7100ED00B0, guard lbl_7100ED0A00)
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+// a lock no code left in the binary reaches: its guard (lbl_71011DB990) and lock (lbl_71011DBA98) sit between
+// the first and the auto-exec locks with no reference (the name is not the original's)
+CriticalSection& getUnusedCriticalSection() {
     static CriticalSection s_cs;
     return s_cs;
 }
@@ -140,7 +143,13 @@ CriticalSection& getFirstCriticalSection() {
 // the lock the auto-exec groups are changed under (entryAutoExecGrp, removeAutoExecGrp; the name is not the
 // original's)
 CriticalSection& getAutoExecCriticalSection() {
-    // Proposed name, not the original's: unnamed in the symbols (lbl_7100ED00D8, guard lbl_7100ED0A08)
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+// the lock fn_7100BCF3C0 takes the job transfer under (guard lbl_71011DB9A0, lock lbl_71011DBAE8; the name is
+// not the original's)
+CriticalSection& getTransferCriticalSection() {
     static CriticalSection s_cs;
     return s_cs;
 }
@@ -182,7 +191,7 @@ bool s_bDispLogH;
 }  // namespace _wkut
 
 WorkObj::WorkObj(const char* name, WorkObj* parent, int childCapacity)
-    : m_state(0), m_wid(-1), m_parent(parent), m_flags(0), m_lastEvent(0),
+    : m_state(0), m_wid(-1), m_parent(parent), m_flags(0),
       m_clock(0), m_priority(10), m_updateStop(false), m_childOrder(nullptr) {
     m_mem = WorkRootState::getWorkMem();
     m_name = name;

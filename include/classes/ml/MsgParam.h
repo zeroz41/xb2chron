@@ -26,7 +26,13 @@ public:
         // 0x14 what the argument holds: 0 none, 4 a pointer (WinView::attachWorkEvent; the name is not the original's)
         unsigned char m_paramType;
     };
+    MsgParam() : m_last(0) {}
+
     mm::mtl::FixedQueue<Msg, T0> m_queue;
+    // the queue index pushed last (WorkObj::wkSetEvent; WinView::attachWorkEvent sets the argument of that
+    // message): Switch 2's deleting destructors free 0xE0 for MsgParam<8> and 0x110 for MsgParam<10>, the queue and
+    // this int (the name is not the original's)
+    int m_last;
 };
 }  // namespace ml
 
