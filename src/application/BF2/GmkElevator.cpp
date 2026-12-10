@@ -4983,7 +4983,8 @@ void GmkEnemyWave::seqWaitPlayerIntoPhantom(float) {
         }
         m_isInvincibleMarked = true;
     }
-    if (m_phantom.m_coliObject == nullptr || m_phantom.m_isInside) {
+    bool enter = m_phantom.m_coliObject == nullptr || m_phantom.m_isInside;
+    if (enter) {
         for (WaveInfo& entry : m_entries) {
             GmkEnemy* enemy = entry.m_enemy;
             enemy->m_insts.reqClearRepopCounter();
