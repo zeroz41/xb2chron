@@ -582,7 +582,7 @@ void WorkCpu::endFrame() {
     cpu->pad_195c++;
     cpu->m_frameCount++;
     cpu->updateMessage();
-    DevClock::getClockNow(_mlwcpu::s_aHearBeat[0]);
+    // (Switch 2 no longer stamps the heartbeat clock here)
 }
 
 void WorkCpu::endRender() {
@@ -741,7 +741,7 @@ void WorkControl::endFrame() {
     while (!_wkcnt::s_quePause.empty()) {
         if (_wkcnt::s_quePause.first().m_pause) {
             if (s_nPauseNum++ == 0) {
-                get()->wkSetEventChild(EVT(5), _wkcnt::s_quePause.first().m_name);
+                get()->wkSetEventChild(EVT(4), _wkcnt::s_quePause.first().m_name);
                 if (Scn* scn = mm::mtl::PtrSingleton<Scn>::get()) {
                     if (scn->m_renderDrSys != nullptr) {
                         scn->m_renderDrSys->setMdlDblPause(true);
@@ -755,7 +755,7 @@ void WorkControl::endFrame() {
                         scn->m_renderDrSys->setMdlDblPause(false);
                     }
                 }
-                get()->wkSetEventChild(EVT(6), _wkcnt::s_quePause.first().m_name);
+                get()->wkSetEventChild(EVT(5), _wkcnt::s_quePause.first().m_name);
             }
             s_nPauseNum--;
         }
@@ -765,19 +765,19 @@ void WorkControl::endFrame() {
         if (_wkcnt::s_quePauseS.first().m_pause) {
             if (s_nSysPauseNum++ == 0) {
                 if (WorkSystem* system = WorkSystem::get()) {
-                    system->wkSetEvent(EVT(7));
+                    system->wkSetEvent(EVT(6));
                 }
                 if (LibMain* main = LibMain::get()) {
-                    main->wkSetEvent(EVT(7));
+                    main->wkSetEvent(EVT(6));
                 }
             }
         } else {
             if (s_nSysPauseNum == 1) {
                 if (WorkSystem* system = WorkSystem::get()) {
-                    system->wkSetEvent(EVT(8));
+                    system->wkSetEvent(EVT(7));
                 }
                 if (LibMain* main = LibMain::get()) {
-                    main->wkSetEvent(EVT(8));
+                    main->wkSetEvent(EVT(7));
                 }
             }
             s_nSysPauseNum--;

@@ -1891,7 +1891,7 @@ bool WinView::wkStandbyLogin() {
     if (LibMain::isInitialized() && WinViewRoot::get() != nullptr && WinViewRoot::get()->isLoggedIn()) {
         m_copyRender = false;
         if (!m_noLoginMsg && !m_noLoginMsg2) {
-            m_msg.m_queue.push_back(MsgParam<10>::Msg(7));
+            m_msg.m_queue.push_back(MsgParam<10>::Msg(9));
             m_msg.m_last = static_cast<int>(m_msg.m_queue.size()) - 1;
         }
         return WorkObj::wkStandbyLogin();
