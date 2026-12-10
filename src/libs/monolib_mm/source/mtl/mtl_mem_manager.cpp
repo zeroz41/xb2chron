@@ -6881,7 +6881,11 @@ ALLOC_HANDLE MemManager::create(void* p, unsigned long size, const char* name, b
 }
 
 ALLOC_HANDLE MemManager::create(void* p, unsigned long size, const char* name, bool flag) {
-    return create(p, size, name, flag, static_cast<AllocatorType>(1));
+    // Switch 2: allocator type 1 over the memory given, type 3 without memory
+    if (p != nullptr) {
+        return create(p, size, name, flag, static_cast<AllocatorType>(1));
+    }
+    return create(p, size, name, flag, static_cast<AllocatorType>(3));
 }
 
 ALLOC_HANDLE MemManager::create(ALLOC_HANDLE parent, unsigned long size, const char* name, bool flag, const char* file,

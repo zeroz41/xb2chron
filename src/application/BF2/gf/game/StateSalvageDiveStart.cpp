@@ -440,7 +440,9 @@ void StateSalvageClimbStart::callback() {
         vibration = m_step == 0 ? 8 : 14;
         break;
     }
-    fw::PadManager::playVibration(ml::PadVibrationInfo(vibration));
+    ml::PadVibrationInfo vibInfo;
+    fw::PadManager::fn_710018D460(&vibInfo, static_cast<fw::VibrationID>(vibration));
+    fw::PadManager::playVibration(vibInfo);
     ++m_step;
 }
 
@@ -496,7 +498,9 @@ void StateSalvageResult::update(GfGameSalvage* salvage, const fw::UpdateInfo& in
             break;
         }
         if (vibration >= 0) {
-            fw::PadManager::playVibration(ml::PadVibrationInfo(vibration));
+            ml::PadVibrationInfo vibInfo;
+            fw::PadManager::fn_710018D460(&vibInfo, static_cast<fw::VibrationID>(vibration));
+            fw::PadManager::playVibration(vibInfo);
         }
     }
     if (salvage->isCameraCut01End()) {

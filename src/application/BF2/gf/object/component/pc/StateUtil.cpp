@@ -484,7 +484,7 @@ void StateUtil::setLipSpeed(GfComBehaviorPc& behavior, float speed) {
 void StateUtil::playVibration(GfComBehaviorPc& behavior, fw::VibrationID id) {
     GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if ((property->m_stateFlags & 0x400) && !GfGameManager::isVibrationDisable()) {
-        fw::PadManager::playVibration(ml::PadVibrationInfo(id));
+        fw::PadManager::fn_710018D580(id);
     }
 }
 

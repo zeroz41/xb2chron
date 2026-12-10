@@ -623,7 +623,7 @@ void GfGameSalvage::calcClimb() {
 
 void GfGameSalvage::playDiveVibration() {
     if (m_vibration != 0) {
-        fw::PadManager::playVibration(ml::PadVibrationInfo(m_vibration));
+        fw::PadManager::fn_710018D580(static_cast<fw::VibrationID>(m_vibration));
     }
 }
 

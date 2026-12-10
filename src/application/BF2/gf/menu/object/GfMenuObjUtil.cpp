@@ -1650,7 +1650,8 @@ bool GfMenuObjUtil::isInChallengeBattleMap() {
 }
 
 void GfMenuObjUtil::playVibration(fw::VibrationID id, float scale) {
-    ml::PadVibrationInfo info(id);
+    ml::PadVibrationInfo info;
+    fw::PadManager::fn_710018D460(&info, id);
     info.m_scale0 = scale;
     info.m_scale2 = scale;
     fw::PadManager::playVibration(info);
