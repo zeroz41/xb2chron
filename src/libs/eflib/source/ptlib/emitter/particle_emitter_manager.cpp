@@ -167,10 +167,11 @@ void ParticleObj::move01_common_keyframe(EmitterObj* pEmitter, float rate, int f
 }
 
 bool EmitterObj::isRenderCheck() const {
-    if (m_pGpuCheck == nullptr || m_pGpuCheck->isRender()) {
+    if (m_pGpuCheck == nullptr) {
         return true;
     }
-    return m_frame < 60.0f;
+    // Switch 2 tests both without a branch (the original's orr of the call's result and the compare)
+    return m_pGpuCheck->isRender() | (m_frame < 60.0f);
 }
 
 void* EmitterObj::lockStream(const DrDrawWorkInfoEF* pDrInfo) {
@@ -223,7 +224,7 @@ void EmitterManager::init() {
 #line 44 "D:/Monolithsoft/BF2/prog/libs/eflib/proj/windows/../../../eflib/source\\ptlib/emitter/particle_emitter_manager.cpp"
     MM_ASSERT(!getPtr());
 #line 59 "D:/Monolithsoft/BF2/prog/libs/eflib/proj/windows/../../../eflib/source\\ptlib/emitter/particle_emitter_manager.cpp"
-    StaticAllocObj* alloc = StaticAllocObj::create(0xC9CA50, PT_ALLOC_FILE, PT_ALLOC_LINE);
+    StaticAllocObj* alloc = StaticAllocObj::create(0xD91DB0, PT_ALLOC_FILE, PT_ALLOC_LINE);
     getPtr() = static_cast<EmitterManager*>(alloc->sysAlloc(sizeof(EmitterManager), 16, nullptr, 0));
     if (getPtr() != nullptr) {
         new (getPtr()) EmitterManager();
@@ -259,9 +260,7 @@ void ComputeManager::term() {
 }
 
 void EmitterManager::clear() {
-    if (pad_1788 != nullptr) {
-        pad_1788 = nullptr;
-    }
+    m_countSources.clear();
     m_flip = 0;
     pad_1748 = 0;
     for (IntrusiveList<EmitterObj>::iterator it = m_emitterActiveList.begin(); it != m_emitterActiveList.end();) {
@@ -273,6 +272,9 @@ void EmitterManager::clear() {
     m_emitterSetList.clear();
     m_emitterSetFreeList.clear();
     pad_1798 = 0;
+    m_keptName = nullptr;
+    m_keptFlagA = false;
+    m_keptFlagB = false;
     for (int i = 4; i >= 0; i--) {
         m_pDrawTop[i] = nullptr;
     }
@@ -418,7 +420,7 @@ void EmitterManager::emitter_set_link(FxHeader* pHeader) {
         EmitterSetNode* pNode = it.get();
         m_emitterSetFreeList.erase(it);
         pNode->m_pHeader = pHeader;
-        m_emitterSetList.push_back(*pNode);
+        m_emitterSetList.push_back(pNode);
     }
 }
 
@@ -1055,6 +1057,8 @@ void ParticleObj::move_type1_fit(ParticleObj* pHead, ParticleObj* pParticle, Emi
 ComputeManager*& ComputeManager::getPtr() {
     return s_pComputeManager;
 }
+
+ComputeManager::ComputeManager() {}
 
 ComputeManager::~ComputeManager() {}
 

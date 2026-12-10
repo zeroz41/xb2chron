@@ -25,8 +25,8 @@ public:
 // named by the type init creates it with.
 class ComputeManager {
 public:
-    // 1.0.0 has it out of line; 3.0.1's init inlines it
-    ComputeManager() {}
+    // 1.0.0 has it out of line; Switch 1 3.0.1's init inlines it, Switch 2's calls it (0x71008BE820)
+    ComputeManager();
     virtual ~ComputeManager();  // slot 0
     static ComputeManager*& getPtr();
     static void init();

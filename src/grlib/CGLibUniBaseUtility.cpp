@@ -1954,9 +1954,7 @@ unsigned int CGLibDecShader::calcWorkSize(const void* data, bool flag) {
     }
     unsigned int size = pData->m_shaderNum * sizeof(CGLibShader);
     if (flag) {
-        unsigned int declNum = pData->m_declNum;
-        unsigned int pad = (declNum & 3) ? 4 - (declNum & 3) : 0;
-        size = declNum + size + pad;
+        size += (pData->m_declNum + 3) & ~3u;
     }
     return size;
 }

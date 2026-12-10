@@ -97,7 +97,8 @@ public:
     // the size of the uniform block bound at a location, 0 for none (inline: no copy of its own; the name is not
     // the original's)
     unsigned int getUniformBlockSize(unsigned int location) const {
-        const CGLibShaderResourceTbl& tbl = m_pInfo->m_uniformBlocks;
+        // Switch 2 reads the reflection data from the binary's start, as getUniformBlockOfs does
+        const CGLibShaderResourceTbl& tbl = dataInfo()->m_uniformBlocks;
         if (location <= tbl.m_locationNum) {
             unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
             if (idx != 0xFF) {

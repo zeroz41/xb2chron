@@ -83,7 +83,9 @@ public:
         MM_ASSERT(!empty());
 #line 247 PTLIB_INTRUSIVE_LIST_PATH
         MM_ASSERT(it != end());
-        iterator next(static_cast<T*>(static_cast<IntrusiveListNode*>(it.m_node)->m_next));
+        // Switch 2 reads the link through the element and converts it to its node only to unlink it (the
+        // conversion's null check stays: EmitterManager::clear, emitter_set_link)
+        iterator next(static_cast<T*>(it.m_node->m_next));
         unlinkCount(it.m_node);
         return next;
     }
@@ -111,6 +113,12 @@ public:
     // links an element in last (the name is not the original's; EmitterManager::emitter_set_link)
     void push_back(T& elem) {
         linkNode(&elem, &m_root);
+        m_size++;
+    }
+    // links ptr in last (the name is not the original's; Switch 2's EmitterManager::emitter_set_link converts the
+    // element to its node with a null check, as push_front(T*) does, and links the node it unlinked)
+    void push_back(T* ptr) {
+        linkNode(ptr, &m_root);
         m_size++;
     }
 };
