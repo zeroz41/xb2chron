@@ -1081,6 +1081,8 @@ void convertSHMatrix(mm::Mat44& mtx, const float* sh) {
 
 // --- irrvol::MemHandlebaseAllocator ---
 namespace irrvol {
+MemHandlebaseAllocator::MemHandlebaseAllocator(mtl::ALLOC_HANDLE handle) : m_handle(handle) {}
+
 void* MemHandlebaseAllocator::allocate(unsigned long size, unsigned long alignment) {
     return mtl::MemManager::allocate(m_handle, size, alignment, "no name", 0);
 }
@@ -1687,9 +1689,9 @@ float DrLightMan::getSkyLuminance() const {
     const DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     float ambRate = parm->m_skyLumAmbRate;
     float colorRate = parm->m_skyLumColorRate;
-    float r = ambRate * m_ambColor.r + m_lumColor[0] * colorRate;
-    float g = ambRate * m_ambColor.g + m_lumColor[1] * colorRate;
-    float b = ambRate * m_ambColor.b + m_lumColor[2] * colorRate;
+    float r = m_ambColor.r * ambRate + m_lumColor[0] * colorRate;
+    float g = m_ambColor.g * ambRate + m_lumColor[1] * colorRate;
+    float b = m_ambColor.b * ambRate + m_lumColor[2] * colorRate;
     return r * 0.299f + g * 0.587f + b * 0.114f;
 }
 

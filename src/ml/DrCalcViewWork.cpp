@@ -67,15 +67,14 @@ bool (DrCalcClipObj::*DrCalcClipObj::s_pColiCheck[5])(const unsigned char*, cons
 
 void DrCalcClipWorkCone::debugDraw() {}
 
-// lbl_7100B7EAF8: the 2x2 Bayer matrix GenerateBayerDitherMatrix grows from (the name is not the original's)
-__attribute__((used)) static unsigned int s_ditherBase[4] = {0, 3, 2, 1};
-
 void DrCalcViewWork::GenerateBayerDitherMatrix(unsigned int* pDst, unsigned int size) {
+    // the 2x2 Bayer matrix it grows from (Switch 2 stores the values as constants; the name is not the original's)
+    const unsigned int base[4] = {0, 3, 2, 1};
     double level = log2(size);
-    pDst[0] = s_ditherBase[0];
-    pDst[1] = s_ditherBase[1];
-    pDst[size] = s_ditherBase[2];
-    pDst[size + 1] = s_ditherBase[3];
+    pDst[0] = base[0];
+    pDst[1] = base[1];
+    pDst[size] = base[2];
+    pDst[size + 1] = base[3];
     unsigned int n = 2;
     for (unsigned int i = 1; i < (unsigned int)level; i++) {
         for (unsigned int y = 0; y < n; y++) {
