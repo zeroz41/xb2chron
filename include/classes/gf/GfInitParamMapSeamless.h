@@ -18,12 +18,12 @@ public:
         pad_98 = nullptr;
     }
 
-    // createSetupParam stores the object id in the setup's pad_70 when it is set, in its pad_6c otherwise
-    bool pad_90;
-    unsigned char pad_91[0x98 - 0x91];
+    // Switch 2 puts the file name before the flag (createSetupParam reads the name at 0x78, the flag at 0x80)
     // createSetupParam sets the setup's pad_74 when it is not null; a file name: GfAssetSetupMapSeamless::setup
     // keeps it without its extension in its pad_200
     const char* pad_98;
+    // createSetupParam stores the object id in the setup's pad_70 when it is set, in its pad_6c otherwise
+    bool pad_90;
 };
 }  // namespace gf
 

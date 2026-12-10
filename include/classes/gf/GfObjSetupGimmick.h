@@ -24,6 +24,9 @@ public:
     void* pad_98;
     bool pad_a0;
     bool pad_a1;
+    // Switch 2 only: whether the parameter's m_gimmickType is 2 or 3 (createSetupParam sets it, the constructor
+    // clears it; the name is not the original's)
+    bool m_isGimmickType2Or3;
 };
 }  // namespace gf
 
