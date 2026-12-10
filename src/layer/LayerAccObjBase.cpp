@@ -634,6 +634,12 @@ int LayerManager::s_nDebIdx;
 
 int LayerManager::s_nTriIdx;
 
+// lbl_71011C510C: toggled 0/1 by tail(); selects the double buffer.
+int LayerManager::s_nDblIdx;
+
+// lbl_7100E8F90C (.data, initial value 1): tail() saves s_nDblIdx here before toggling it.
+int LayerManager::s_nPrevDblIdx = 1;
+
 void* LayerMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
     return mtl::MemManager::allocate(m_memHandle, size, alignment, "no name", 0);
 }

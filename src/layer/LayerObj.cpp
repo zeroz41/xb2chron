@@ -1504,54 +1504,62 @@ void LayerObjTopTexObj::finalRender() {
     shdManager->setupTexture(*m_texture, static_cast<LayerSamplerType>(m_texFilterType), 0);
     shdManager->renderQuadsIndex();
 }
-// the render size and the buffers' size of memSize (inline in createWorkBuffer; the name is not the original's)
-static inline unsigned int calcWorkSize(LayerObjTopMemObj* obj, LayerObjTopMemObj::MemSize memSize) {
+// the render size and the buffers' size of the object's memory size (inline in createWorkBuffer; the name is not the
+// original's; SW2 reads the width and height one by one)
+static inline unsigned int calcWorkSize(LayerObjTopMemObj* obj) {
     obj->m_renderInfo.m_width = 1.0f;
-    obj->m_renderInfo.m_height = static_cast<float>(obj->m_memSize.m_height) / static_cast<float>(memSize.m_width);
-    if (memSize.m_width > memSize.m_height) {
+    obj->m_renderInfo.m_height =
+        static_cast<float>(obj->m_memSize.m_height) / static_cast<float>(obj->m_memSize.m_width);
+    if (obj->m_memSize.m_width > obj->m_memSize.m_height) {
         obj->m_renderInfo.m_scale[0] = 1.0f;
-        obj->m_renderInfo.m_scale[1] = static_cast<float>(memSize.m_height) / static_cast<float>(memSize.m_width);
+        obj->m_renderInfo.m_scale[1] =
+            static_cast<float>(obj->m_memSize.m_height) / static_cast<float>(obj->m_memSize.m_width);
     } else {
-        obj->m_renderInfo.m_scale[0] = static_cast<float>(memSize.m_width) / static_cast<float>(memSize.m_height);
+        obj->m_renderInfo.m_scale[0] =
+            static_cast<float>(obj->m_memSize.m_width) / static_cast<float>(obj->m_memSize.m_height);
         obj->m_renderInfo.m_scale[1] = 1.0f;
     }
     obj->m_renderInfo.m_pixelX = 0;
     obj->m_renderInfo.m_pixelY = 0;
-    obj->m_renderInfo.m_pixelWidth = memSize.m_width;
-    obj->m_renderInfo.m_pixelHeight = memSize.m_height;
-    unsigned int size;
-    if (obj->m_memType == 2) {
-        size = memSize.m_width * 2 * memSize.m_height;
-    } else {
-        size = memSize.m_width * memSize.m_height;
-        if (obj->m_memType == 3) {
-            size += -size & 0xFF;
-            obj->m_planeOfs = size;
-            unsigned int chromaSize = (memSize.m_width & ~1) * (memSize.m_height >> 1);
-            chromaSize += -chromaSize & 0xF;
-            obj->m_planeSize = chromaSize;
-            size = chromaSize + size;
-        } else {
-            size *= 3;
-        }
+    obj->m_renderInfo.m_pixelWidth = obj->m_memSize.m_width;
+    obj->m_renderInfo.m_pixelHeight = obj->m_memSize.m_height;
+    unsigned int width = obj->m_memSize.m_width;
+    unsigned int height = obj->m_memSize.m_height;
+    unsigned int size = width * height;
+    switch (obj->m_memType) {
+    case 2:
+        size *= 2;
+        break;
+    case 3: {
+        size += -size & 0xFF;
+        obj->m_planeOfs = size;
+        unsigned int chromaSize = (width >> 1) * (height & ~1);
+        chromaSize += -chromaSize & 0xF;
+        obj->m_planeSize = chromaSize;
+        size = chromaSize + size;
+        break;
+    }
+    default:
+        size *= 3;
+        break;
     }
     size += -size & 0xF;
     return size;
 }
 void LayerObjTopMemObj::createWorkBuffer() {
     m_uniform.setup(0x80);
-    unsigned int size = calcWorkSize(this, m_memSize);
-    m_buffers[0].setup(size);
-    m_buffers[1].setup(size);
+    unsigned int size = calcWorkSize(this);
+    for (int i = 0; i < 3; i++) {
+        m_buffers[i].setup(size);
+    }
     m_oneUniform.setup(0x10);
-    m_clearBuffers[0].setup(0x10);
-    unsigned long* clear = reinterpret_cast<unsigned long*>(m_clearBuffers[0].m_pBuff);
-    clear[0] = 0;
-    clear[1] = 0;
-    m_clearBuffers[1].setup(0x10);
-    clear = reinterpret_cast<unsigned long*>(m_clearBuffers[1].m_pBuff);
-    clear[0] = 0;
-    clear[1] = 0;
+    for (int i = 0; i < 3; i++) {
+        m_clearBuffers[i].setup(0x10);
+        unsigned long* clear = reinterpret_cast<unsigned long*>(m_clearBuffers[i].m_pBuff);
+        clear[0] = 0;
+        clear[1] = 0;
+        m_bufferUpdated[i] = 0;
+    }
 }
 LayerObjTopMemObj::LayerObjTopMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB)
     : m_sortObj(this) {
@@ -1563,7 +1571,7 @@ LayerObjTopMemObj::LayerObjTopMemObj(unsigned int width, unsigned int height, La
     m_objType = 5;
     m_stateFlags |= STATE_DISP;
     m_renderFlags = RENDER_ON;
-    m_renderInit = true;
+    m_renderInit = 1;
     if (flagA) m_renderFlags |= RENDER_FLAG_A;
     if (flagB) m_renderFlags |= RENDER_FLAG_B;
     m_viewData = nullptr;
@@ -1575,28 +1583,36 @@ LayerObjTopMemObj::~LayerObjTopMemObj() {
     m_renderTarget.release();
     m_uniform.release();
     m_oneUniform.release();
-    m_buffers[0].release();
-    m_buffers[1].release();
-    m_clearBuffers[0].release();
-    m_clearBuffers[1].release();
+    for (int i = 0; i < 3; i++) {
+        m_buffers[i].release();
+    }
+    for (int i = 0; i < 3; i++) {
+        m_clearBuffers[i].release();
+        m_bufferUpdated[i] = 0;
+    }
 }
 void* LayerObjTopMemObj::getBuffer() {
-    unsigned int index = LayerManager::s_nDebIdx;
+    unsigned int index = (m_renderFlags & RENDER_FLAG_A) ? LayerManager::s_nDblIdx : LayerManager::s_nTriIdx;
     return m_buffers[index].m_pBuff;
 }
 void LayerObjTopMemObj::updateBufer() {
-    unsigned int index = LayerManager::s_nDebIdx;
+    unsigned int index = (m_renderFlags & RENDER_FLAG_A) ? LayerManager::s_nDblIdx : LayerManager::s_nTriIdx;
     unsigned long* clear = reinterpret_cast<unsigned long*>(m_clearBuffers[index].m_pBuff);
     clear[0] = 0;
     clear[1] = 0;
     m_clearBuffers[index].updateData();
     m_buffers[index].updateData();
+    m_bufferUpdated[index] |= 1;
 }
 void LayerObjTopMemObj::resourceInit() {
-    if (m_renderFlags & RENDER_INIT) {
-        m_renderFlags &= ~RENDER_INIT;
+    if (m_renderInit != 0) {
+        m_renderInit = 0;
         m_renderTarget.setTextureInfo(m_memSize.m_width, m_memSize.m_height, static_cast<GrlSurfaceFormat>(37), false, 0);
-        m_renderTarget.clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), static_cast<GrlClaerMask>(15));
+        if (!(m_renderFlags & RENDER_FLAG_B)) {
+            m_renderFlags |= RENDER_CLEAR;
+        } else {
+            m_renderTarget.clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), static_cast<GrlClaerMask>(15));
+        }
         unsigned int* size = reinterpret_cast<unsigned int*>(m_oneUniform.m_pBuff);
         size[0] = m_memSize.m_width;
         size[1] = m_memSize.m_height;
@@ -1637,8 +1653,15 @@ void LayerObjTopMemObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     }
 }
 void LayerObjTopMemObj::setupRender() {
-    unsigned int index = LayerManager::s_nDebIdx;
-    m_renderFlags &= ~(1 << index);
+    unsigned int index = (m_renderFlags & RENDER_FLAG_A) ? LayerManager::s_nPrevDblIdx : LayerManager::s_nTriIdx;
+    if (m_renderFlags & RENDER_CLEAR) {
+        m_renderTarget.clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), static_cast<GrlClaerMask>(15));
+        m_renderFlags &= ~RENDER_CLEAR;
+    }
+    if (!(m_bufferUpdated[index] & 1) && (m_renderFlags & RENDER_FLAG_A)) {
+        m_bufferUpdated[index] = 0;
+        return;
+    }
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
     shdManager->m_select.m_shaderType = 9;
     shdManager->m_select.m_option = m_memType;
@@ -1659,6 +1682,7 @@ void LayerObjTopMemObj::setupRender() {
     grlib::CGLibCtlVertex::renderVertex(static_cast<GrlPrimitiveType>(0), 1);
     grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
     shdManager->getDefRenderTarget()->setRenderTarget();
+    m_bufferUpdated[index] = 0;
 }
 void LayerObjTopMemObj::lastRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;

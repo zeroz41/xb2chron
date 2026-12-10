@@ -45,8 +45,8 @@ static inline void setupQuery(Query& query, ColiCheckCallback& callback, const C
     }
     query.pad_1 = (config.m_flags & 1) != 0;
     query.pad_2 = (config.m_flags & 8) != 0;
-    query.pad_0 = (config.m_flags & 2) != 0;
     query.m_radiusSq = config.m_radius * config.m_radius;
+    query.pad_0 = (config.m_flags & 2) != 0;
     query.m_result.m_ignoreMaterial = ~config.m_mask;
     query.m_result.m_calcVector = callback.m_param;
     query.m_callback = &callback;

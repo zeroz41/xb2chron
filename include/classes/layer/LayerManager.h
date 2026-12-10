@@ -40,6 +40,11 @@ public:
     // the s_nStkIdx entry of the frame before: tail stores s_nStkIdx here before it moves it on, and
     // LayerObjFont::getBorderWeight falls back to that entry (proposed name, unnamed in the symbols: lbl_71011C5104)
     static int s_nPrevStkIdx;
+    // SW2: a second, double-buffered pair beside s_nTriIdx: tail stores this in s_nPrevDblIdx, then flips it
+    // between 0 and 1 (the constructor sets 0 and 1); LayerObjTopMemObj with RENDER_FLAG_A writes the buffer it names
+    // and renders the s_nPrevDblIdx one (proposed names, unnamed in the symbols: lbl_71011C510C, lbl_7100E8F90C)
+    static int s_nDblIdx;
+    static int s_nPrevDblIdx;
     enum {
         FLAG_LOADING = 1 << 0,  // set until the shaders are ready: begin..finalRender skip their work
     };

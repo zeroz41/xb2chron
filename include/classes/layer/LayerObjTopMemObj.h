@@ -37,6 +37,9 @@ public:
     // SW2: the constructor adds them for its flagA and flagB (what reads them is not known; the names are not the
     // original's)
     enum { RENDER_FLAG_A = 0x4, RENDER_FLAG_B = 0x20 };
+    // SW2: resourceInit sets it instead of clearing the texture when RENDER_FLAG_B is clear; setupRender clears the
+    // texture and the flag (the name is not the original's)
+    enum { RENDER_CLEAR = 0x10 };
 
     // The field names follow LayerAccMemObj's accessors that read them (not the original's).
     // The field names follow the functions that use them (not the original's).
@@ -52,11 +55,13 @@ public:
     grlib::CGLibOneUniformBlock m_oneUniform;  // 0x678: the destructor releases it first of the five
     grlib::CGLibOneUniformBlock m_buffers[3];  // 0x8A0 (SW2): createWorkBuffer sets up three
     grlib::CGLibOneUniformBlock m_clearBuffers[3];  // 0x918 (SW2)
-    // 0x990 (SW2): the destructor clears byte i after releasing m_clearBuffers[i]; readers unknown
-    bool pad_990[3];
+    // 0x990 (SW2): bit 0 is set by updateBufer for the buffer it flushes; setupRender renders while it is set (or
+    // without RENDER_FLAG_A) and clears it; createWorkBuffer and the destructor clear byte i with m_clearBuffers[i]
+    // (the name is not the original's)
+    unsigned char m_bufferUpdated[3];
     // 0x993 (SW2): the constructor sets it; resourceInit tests and clears it where SW1 tests RENDER_INIT
     // (resourceInit's SW2 source is not written, so RENDER_INIT stays the SW1 flag; the name is not the original's)
-    bool m_renderInit;
+    unsigned char m_renderInit;  // a byte, not a bool: resourceInit tests it with cbz (a bool test is cmp #1)
     // the buffer's size (the type and names are not the original's; createWorkBuffer reads both as one 8-byte copy)
     struct MemSize {
         unsigned int m_width;  // LayerAccMemObj::getMemWidth
