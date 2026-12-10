@@ -7,7 +7,9 @@
 
 namespace fw { class Camera; class UpdateInfo; }
 namespace mm { namespace mtl { class IAllocator; } }
-namespace gf { class GfObj; class GfComAsm; class LipSyncPlugin; }
+namespace gf { class GfObj; class GfComAsm; class LipSyncPlugin; class GfWaveBattleObjWatcher; }
+namespace gf { class GfWaveBattleMenuContexts; class GfWaveBattleObjListener; }
+namespace fw { class Camera; }
 
 namespace gf {
 
@@ -76,6 +78,53 @@ public:
 
     IGfWaveBattlePadListener* m_listener;  // fn_71005460E0's (the name is not the original's)
 };
+
+class GfWaveBattleGameSpeed;
+class GfWaveBattleEffectCtrl;
+
+// Switch 2 only (Mercenaries Plus): 0x58 bytes, no table. GfWaveBattleParty's constructor (fn_7100556420) news it at
+// its 0x30 with the party's 0x20 and 0x28 objects and three of its arguments; its destructor deletes it. Plays a
+// member's arts scene: the "S_brow_arts"/"S_eye_arts" additive states, lip-sync speed and a GimmickCamera pushed on
+// the camera manager's first layer. No symbol, RTTI or donor names it (the class and field names are not the
+// original's).
+class GfWaveBattleArtsScene {
+public:
+    GfWaveBattleArtsScene(GfWaveBattleGameSpeed* gameSpeed, GfWaveBattleObjWatcher* watcher,
+                          GfWaveBattleEffectCtrl* effectCtrl, GfWaveBattleMenuContexts* menuContexts,
+                          GfWaveBattleObjListener* listener);
+    // pops the camera if one is up
+    ~GfWaveBattleArtsScene();
+    // ends the scene: switches back on what fn_71005467C0 switched off, pops the camera and eases the additive
+    // states out; keepMenu skips GfWaveBattleMenuContexts::fn_710055F730
+    void fn_7100546B60(bool keepMenu);
+    // once per scene: plays the additive states and lip sync at 1 / the update speed
+    void fn_7100546D20(const fw::UpdateInfo& info);
+    // takes obj as the next scene's object unless a menu is up or one is already waiting
+    bool fn_7100546E80(GfObj* obj);
+    // drops the waiting object; whether there was one
+    bool fn_7100546EE0();
+    // whether the scene's camera is up
+    bool fn_7100546F00() const;
+
+    GfWaveBattleGameSpeed* m_gameSpeed;
+    GfWaveBattleObjWatcher* m_watcher;
+    GfWaveBattleEffectCtrl* m_effectCtrl;
+    GfWaveBattleMenuContexts* m_menuContexts;
+    GfWaveBattleObjListener* m_listener;
+    GfObj* m_obj;
+    GfComAsm* m_comAsm;
+    LipSyncPlugin* m_lipSync;
+    mm::mtl::IntrusivePtr<fw::Camera> m_camera;
+    float m_browWeight;  // "S_brow_arts" weight (layer 5)
+    float m_eyeWeight;   // "S_eye_arts" weight (layer 3)
+    bool m_speedApplied;
+    bool m_active;
+    bool m_withMenu;
+};
+
+// the additive state names GfWaveBattleArtsScene plays (lbl_7100E89748, lbl_7100E89750; names proposed)
+extern const char* g_waveBattleBrowArts;
+extern const char* g_waveBattleEyeArts;
 
 // Switch 2 only (Mercenaries Plus): a formation slot's blade offset (MP_Formation "OffsetBladePosX"/"OffsetBladePosZ",
 // y 0) of a formation id; untouched for an id outside the table

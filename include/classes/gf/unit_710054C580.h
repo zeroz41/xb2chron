@@ -90,6 +90,14 @@ public:
     GfWaveBattleObjWatcher();
     virtual ~GfWaveBattleObjWatcher();  // slot 1
     virtual void listenerGfObj(OBJEVT evt, GF_OBJ_HANDLE* handle, unsigned int arg);
+    // switches GfWaveBattleArtsScene turns off while it plays (false) and back on after (true); in its range
+    void fn_71005583A0(bool on);
+    void fn_7100558440(bool on);
+    void fn_71005585F0(bool on);
+    void fn_7100558760(bool on);
+    void fn_71005587F0(bool on);
+    void fn_7100558820(bool on);
+    void fn_71005589D0(bool on);
 
     unsigned char pad_8[0x38];
     GfWaveBattleWork* m_work;  // GfWaveBattleWork's constructor sets it (the name is not the original's)
@@ -120,6 +128,8 @@ public:
     GfWaveBattleObjListener();
     virtual ~GfWaveBattleObjListener();  // slot 1
     virtual void listenerGfObj(OBJEVT evt, GF_OBJ_HANDLE* handle, unsigned int arg);
+    // GfWaveBattleArtsScene turns it off while it plays (false) and back on after (true); in its range
+    void fn_710055AF00(bool on);
 
     unsigned char pad_8[0xF0];
 };
@@ -205,8 +215,34 @@ public:
     ~GfWaveBattleMenuContexts();
     // GfWaveBattleWork's constructor calls it with the party's m_menuTarget
     void fn_710055F620(void* target);
+    // whether a menu is up: GfWaveBattleArtsScene::fn_7100546E80 takes no request while it is
+    bool fn_710055F8B0();
+    // GfWaveBattleArtsScene's end calls it when its scene ran with the menu (its 0x52 byte)
+    void fn_710055F8A0();
+    // GfWaveBattleArtsScene's end calls it unless its argument is set
+    void fn_710055F730();
 
     unsigned char pad_0[0x68];
+};
+
+// 0x10 bytes (constructor fn_710055F200): GfGameSpeed requests by bit, two speeds and the play speed it started at.
+// fn_710055F290(speed, slot) sets the slot's bit and speed, fn_710055F250(slot) clears them; both then set
+// GfGameSpeed's 0x20 speed to the first set slot's (1 when none). The name is not the original's.
+class GfWaveBattleGameSpeed {
+public:
+    void fn_710055F250(unsigned int slot);
+    void fn_710055F290(float speed, unsigned int slot);
+
+    unsigned char pad_0[0x10];
+};
+
+// 0x460 bytes (constructor fn_710055C960); fn_710055D340(on) switches its effects (its 0x454 byte). The name is not
+// the original's.
+class GfWaveBattleEffectCtrl {
+public:
+    void fn_710055D340(bool on);
+
+    unsigned char pad_0[0x460];
 };
 
 // the wave battle's party members (0xA0 bytes, at GfWaveBattleWork's 0x78; constructor fn_7100556420): fn_7100556F50

@@ -35,6 +35,9 @@ public:
     void update(float deltaTime);
     struct CreateEffectInfo;
     void createEffect(const CreateEffectInfo& info);
+    // Switch 2: EffectManager::setDisp(m_handle, disp) on every effect in m_effects (GfWaveBattleArtsScene's start
+    // passes false, its end true)
+    void fn_71002DACE0(bool disp);
 
     CreateInfo m_info;  // create's copy (the name is not the original's)
     // EffectManager::search's results for cmn_200_030, cmn_200_031 and cmn_200_032 (createEffect picks one by its
