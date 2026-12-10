@@ -3838,6 +3838,10 @@ bool GfGameUtilDiff::isEnableSpecialBgm() {
     return getActiveOptionData()->m_soundUi.m_flagF == 0;
 }
 
+bool GfGameUtilDiff::fn_7100354C60() {
+    return getActiveOptionData()->m_soundUi.m_byte39 == 2;
+}
+
 bool GfGameUtilDiff::isEnableAutoBattle() {
     return getActiveOptionData()->m_soundUi.m_flagA != 0;
 }

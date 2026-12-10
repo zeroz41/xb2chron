@@ -148,7 +148,14 @@ void GfMenuItemList::setupFromHanaParts(const HanaPartsSetup& setup) {
     if (!isValid()) {
         return;
     }
-    if (setup.m_type < 16 || setup.m_type > 20) {
+    switch (setup.m_type) {  // a switch: the original tests type - 16 > 4, a compare pair folds to type - 21
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+        break;
+    default:
         return;
     }
     unsigned char* fp = GfDataBdat::getFP(setup.m_type + 0x40);
