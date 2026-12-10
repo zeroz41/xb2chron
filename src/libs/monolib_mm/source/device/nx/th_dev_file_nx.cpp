@@ -1205,13 +1205,11 @@ void Device::initializeSDK(const InitParam& param) {
 void DeviceNx::initializeSDK(const Device::InitParam& param) {
     if (!m_onceInitialize) {
         nn::oe::Initialize();
-        unsigned long size = param.m_fileMemSize;
-        unsigned long align = param.m_fileMemAlign;
-        unsigned long mem = reinterpret_cast<unsigned long>(malloc(size + align));
-        device_detail::hMemFile =
-            mtl::MemManager::create(reinterpret_cast<void*>((mem + align - 1) & -align), size, "sdkFileMem", true);
+        // Switch 2 takes the file memory from aligned_alloc and passes "" (lbl_7100C0A041) for 2.0.0's "sdkFileMem"
+        void* mem = aligned_alloc(param.m_fileMemAlign, param.m_fileMemSize);
+        device_detail::hMemFile = mtl::MemManager::create(mem, param.m_fileMemSize, "", true);
         nn::fs::SetAllocator(device_detail::allocateFile, device_detail::deallocateFile);
-        DevFileNxTh::initializeSDK(param);
+        DevFileNxTh::initializeSDK();
         nn::account::Initialize();
         nn::time::Initialize();
         nn::hid::InitializeMouse();
@@ -1301,7 +1299,7 @@ FontLayer::FontLayer() {
     DevFont* font = mm::mtl::PtrSingleton<DevFont>::get();
     DevFontLayer* layer;
     if (font != nullptr) {
-        layer = WorkUtil::createWork<DevFontLayer>("DevFontLayer", font, false);
+        layer = WorkUtil::createWork<DevFontLayer>("", font, false);  // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "DevFontLayer"
         layer->m_layer = this;
     } else {
         layer = nullptr;
@@ -1318,7 +1316,8 @@ inline void DevFontLayer::resetQue() {
     }
 }
 
-inline DevFontLayer::DevFontLayer(const char* name, WorkObj* parent)
+// Switch 2 keeps it out of line (FontLayer::FontLayer, DevFont::wkStandbyLogin and createWork<DevFontNx> call it)
+DevFontLayer::DevFontLayer(const char* name, WorkObj* parent)
     : WorkObj(name, parent, 0), m_que(nullptr), m_scaleX(1.0f), m_scaleY(1.0f), m_style(static_cast<FONT_STYLE>(0)),
       m_layer(nullptr), m_shadow(false), m_done(false), m_queMax(0x400), m_cmd4Value(0) {
     resetQue();
@@ -1429,7 +1428,7 @@ inline DevFontLayer* DevFont::createFontLayer(const FontLayer* layer) {
     if (font == nullptr) {
         return nullptr;
     }
-    DevFontLayer* fontLayer = WorkUtil::createWork<DevFontLayer>("DevFontLayer", font, false);
+    DevFontLayer* fontLayer = WorkUtil::createWork<DevFontLayer>("", font, false);
     fontLayer->m_layer = layer;
     return fontLayer;
 }
@@ -1993,6 +1992,9 @@ bool DevClock::wkStandbyLogout() {
     }
     return false;
 }
+
+DevClockNx::DevClockNx(const char* name, WorkObj* parent)
+    : DevClock(name, parent), m_powerOnClock(nn::os::GetSystemTick().GetInt64Value()) {}
 
 float DevClockNx::getPowerOnTimeSys() const {
     return getClock2SecSys(nn::os::GetSystemTick().GetInt64Value() - m_powerOnClock);
@@ -2779,6 +2781,9 @@ DevPadNx::~DevPadNx() {}
 int DevPadNx::fn_7100B92430() const {
     return m_impl->m_connectPadCount;
 }
+
+DevPadNx::DevPadNx(const char* name, WorkObj* parent)
+    : DevPad(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8) Impl()) {}
 
 bool DevPadNx::isLocalConnect(int pad) const {
     return m_impl->getPadData(pad).m_connect;
@@ -4081,6 +4086,9 @@ namespace ml {
 
 void DevPerfNx::resumeApplication() {}
 
+DevTouchNx::DevTouchNx(const char* name, WorkObj* parent)
+    : DevTouch(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8) Impl) {}
+
 void DevTouchNx::updateDevice() {
     m_impl->update(this);
 }
@@ -4213,23 +4221,24 @@ void DeviceNx::createDevice() {
     mtl::ALLOC_HANDLE mem = WorkRootState::getWorkMem();
     createDevPerf(this, mem);
     createDevSetting(mem);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the work names ("DevClock", "DevFile", ...)
     if (mm::mtl::PtrSingleton<DevClock>::get() == nullptr) {
-        WorkUtil::createWork<DevClockNx>("DevClock", this, false);
+        WorkUtil::createWork<DevClockNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevFileTh>::get() == nullptr) {
-        WorkUtil::createWork<DevFileTh>("DevFile", this, false);
+        WorkUtil::createWork<DevFileTh>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevGraph>::get() == nullptr && !dg::s_bIgnore) {
-        WorkUtil::createWork<DevGraphNx>("DevGraphNx", this, false);
+        WorkUtil::createWork<DevGraphNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevFont>::get() == nullptr) {
-        WorkUtil::createWork<DevFontNx>("DevFontNx", this, false);
+        WorkUtil::createWork<DevFontNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevPad>::get() == nullptr) {
-        WorkUtil::createWork<DevPadNx>("DevPadNx", this, false);
+        WorkUtil::createWork<DevPadNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevTouch>::get() == nullptr) {
-        WorkUtil::createWork<DevTouchNx>("DevTouchNx", this, false);
+        WorkUtil::createWork<DevTouchNx>("", this, false);
     }
 }
 

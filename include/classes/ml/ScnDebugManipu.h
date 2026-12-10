@@ -16,8 +16,8 @@ namespace ml {
 // table 0x7100B77C48
 class ScnDebugManipu : public ::ml::IWorkEvent {
 public:
-    // Scn::init news one for the scene's ScnDebug (no out-of-line copy in 1.0.0 or 3.0.1)
-    explicit ScnDebugManipu(Scn* scn) : m_scn(scn), m_obj(nullptr), m_disp(true) {}
+    // ScnDebug's constructor news one for the scene (Switch 2 keeps it out of line, Scn.cpp)
+    explicit ScnDebugManipu(Scn* scn);
     void createTrans(const mm::Mat44* mtx, const mm::Vec3* pos);
     void createRot(const mm::Mat44* mtx, const mm::Vec3* pos);
     virtual ~ScnDebugManipu();  // slot 0

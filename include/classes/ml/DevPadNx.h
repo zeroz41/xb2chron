@@ -237,9 +237,8 @@ public:
     };
 
     // the key function: its body is empty, the Impl (m_impl) and the bases are destroyed inline
-    // inline: ml::DeviceNx::createDevice builds it (the original has no out-of-line copy)
-    DevPadNx(const char* name, WorkObj* parent)
-        : DevPad(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8) Impl()) {}
+    // ml::DeviceNx::createDevice builds it (Switch 2 keeps it out of line, th_dev_file_nx.cpp)
+    DevPadNx(const char* name, WorkObj* parent);
     virtual ~DevPadNx();  // slot 0
     virtual int fn_7100B92430() const;
     virtual bool isLocalConnect(int) const;  // slot 17

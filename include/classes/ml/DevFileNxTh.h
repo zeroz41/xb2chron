@@ -65,7 +65,8 @@ public:
     int pad_18;
     mm::mtl::UniquePtr<Impl> m_impl;
     // named by the symbols: DeviceNx::initializeSDK calls them (the SDK's file setup, then the save data's)
-    static void initializeSDK(const Device::InitParam& param);
+    // Switch 2's takes no parameter: it never reads x0 and DeviceNx::initializeSDK passes none
+    static void initializeSDK();
     static void initializeSave();
     // named by the symbols: releases what initializeSDK and initializeSave mounted and opened
     static void finalizeSDK();

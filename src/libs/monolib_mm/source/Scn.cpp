@@ -91,34 +91,6 @@ ScnObjClip::~ScnObjClip() {}
 
 ScnObjEnvColi::~ScnObjEnvColi() {}
 
-// SW2 (0x7100BBD400): the flags are the calculation copy's; it sets bit 8 first, clears them with the transform
-// and ends with bits 0, 1, 4 and 6
-ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSpd(1.0f), m_unkValue(1.0f) {
-    m_info.m_cpu->m_value.m_flags.pad_bit8 = true;
-    if (name != nullptr) {
-        m_mdlName = name;
-        int dot = m_mdlName.findLast('.');
-        if (dot != -1 && m_mdlName.m_nLen > dot) {
-            m_mdlName.m_str[dot] = '\0';
-            m_mdlName.m_nLen = dot;
-        }
-        m_mdlName += ".wismt";
-    }
-    m_info.m_cpu->m_value.m_trans.clear();
-    m_info.m_cpu->m_value.m_flags = FLAGS();
-    m_info.setCopy();
-    mm::Vec3& ofs = m_offsetInfo.m_cpu->m_value.m_ofs;
-    ofs.x = 0.0f;
-    ofs.y = 0.0f;
-    ofs.z = 0.0f;
-    m_offsetInfo.setCopy();
-    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
-    flags.m_disp = true;
-    flags.m_clip = true;
-    flags.m_warp = true;
-    flags.m_unkFlag6 = true;
-}
-
 void ScnObjModel::setDelete() {
     m_delete = true;
 }
@@ -189,7 +161,8 @@ Scn::Scn(const ScnSetup* setup)
     if (name.length() >= 32) {
         name = "Scn";
     }
-    m_allocHandle = mtl::MemManager::create(parent, setup->pad_8, name.m_str, true, "no name", 0);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the heap name built above
+    m_allocHandle = mtl::MemManager::create(parent, setup->pad_8, "", true, "no name", 0);
     m_cs = new (m_allocHandle, nullptr, 0) CriticalSection;
     m_entryResCs = new (m_allocHandle, nullptr, 0) CriticalSection;
     m_setup = *setup;
@@ -201,6 +174,36 @@ Scn::Scn(const ScnSetup* setup)
     WorkCpu::entryJobThread(m_grpHandle, thUpAfter, 0xF, this, nullptr, static_cast<CPUID>(1), true, false);
     WorkCpu::entryAutoExecGrp(m_grpHandle, static_cast<CPUID>(1), 0xF);
     init();
+}
+
+// defined after Scn::Scn: the original's string section for this unit starts with "Scn(%s)" (Scn::Scn loads it
+// with nop; adr), which needs Scn::Scn to emit its strings before this constructor's ".wismt"
+// SW2 (0x7100BBD400): the flags are the calculation copy's; it sets bit 8 first, clears them with the transform
+// and ends with bits 0, 1, 4 and 6
+ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSpd(1.0f), m_unkValue(1.0f) {
+    m_info.m_cpu->m_value.m_flags.pad_bit8 = true;
+    if (name != nullptr) {
+        m_mdlName = name;
+        int dot = m_mdlName.findLast('.');
+        if (dot != -1 && m_mdlName.m_nLen > dot) {
+            m_mdlName.m_str[dot] = '\0';
+            m_mdlName.m_nLen = dot;
+        }
+        m_mdlName += ".wismt";
+    }
+    m_info.m_cpu->m_value.m_trans.clear();
+    m_info.m_cpu->m_value.m_flags = FLAGS();
+    m_info.setCopy();
+    mm::Vec3& ofs = m_offsetInfo.m_cpu->m_value.m_ofs;
+    ofs.x = 0.0f;
+    ofs.y = 0.0f;
+    ofs.z = 0.0f;
+    m_offsetInfo.setCopy();
+    FLAGS& flags = m_info.m_cpu->m_value.m_flags;
+    flags.m_disp = true;
+    flags.m_clip = true;
+    flags.m_warp = true;
+    flags.m_unkFlag6 = true;
 }
 
 unsigned int Scn::thUpAfter(void* scn, void*) {
@@ -552,6 +555,12 @@ ScnObj* ScnRender::createLgt(Scn*, const void*, int) {
 bool ScnRender::applyLoopCnt() {
     return true;
 }
+
+ScnDebug::ScnDebug(Scn* scn, mtl::ALLOC_HANDLE mem) : m_scn(scn), m_manipu(nullptr), pad_20(-1), pad_28(0), pad_30(true) {
+    m_manipu = new (mem, nullptr, 0) ScnDebugManipu(scn);
+}
+
+ScnDebugManipu::ScnDebugManipu(Scn* scn) : m_scn(scn), m_obj(nullptr), m_disp(true) {}
 
 ScnDebugManipu* ScnDebug::getManipulator() {
     return m_manipu;

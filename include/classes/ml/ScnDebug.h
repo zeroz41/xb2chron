@@ -18,11 +18,8 @@ namespace ml {
 // table 0x7100B77BA8
 class ScnDebug : public ::ml::IWorkEvent, public ::ml::IScnRender {
 public:
-    // Scn::init news one; it news its manipulator from the same allocator (no out-of-line copy in 1.0.0 or 3.0.1;
-    // inlined: the manipulator's allocation temporary sits above init's own)
-    ScnDebug(Scn* scn, mtl::ALLOC_HANDLE mem) : m_scn(scn), m_manipu(nullptr), pad_20(-1), pad_28(0), pad_30(true) {
-        m_manipu = new (mem, nullptr, 0) ScnDebugManipu(scn);
-    }
+    // Scn::init news one; it news its manipulator from the same allocator (Switch 2 keeps it out of line, Scn.cpp)
+    ScnDebug(Scn* scn, mtl::ALLOC_HANDLE mem);
     virtual ~ScnDebug();  // slot 0
     virtual void cbRenderAfter(ml::Scn*, ml::SCNPRIO_CB);  // slot 8
     ScnDebugManipu* getManipulator();
