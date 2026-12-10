@@ -5,8 +5,8 @@
 # write pull request comments.
 #
 # It never checks out or runs pull request code: configure.py and xc2.project.json come from master, so the zkit
-# that renders the comment is master's pinned one, and it treats the artifact as untrusted data. The pull request number
-# comes from the triggering run's head branch and commit, not from the artifact.
+# that renders the comment is the one master's configure.py installs, and it treats the artifact as untrusted
+# data. The pull request number comes from the triggering run's head branch and commit, not from the artifact.
 #
 # workflow_run only fires for workflow files on the default branch, so changes to this file take effect once they
 # are merged.

@@ -85,8 +85,8 @@ jobs:
           git checkout --detach "$merge"
 
       - name: Build
-        # configure.py also installs the zkit this commit pins (the baseline build may have installed the base
-        # commit's). The gate runs the build again, which does nothing when this one passed and otherwise records
+        # configure.py also installs zkit's newest commit again (the baseline build may have installed the base
+        # commit's zkit). The gate runs the build again, which does nothing when this one passed and otherwise records
         # the end of its output.
         continue-on-error: true
         run: |
