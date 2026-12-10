@@ -37,7 +37,7 @@ bool s_bStopBGM;
 
 // the step a fade check returns: towards silence (negative) while fadeOut, else towards full volume, over time
 // (1.0.0's out-of-line symbol; 3.0.1 inlines it everywhere)
-float bgmvolControlFade(const fw::UpdateInfo& info, float time, bool fadeOut) {
+static float bgmvolControlFade(const fw::UpdateInfo& info, float time, bool fadeOut) {
     if (time < 1e-6f) {
         return fadeOut ? -1.0f : 1.0f;
     }
@@ -45,26 +45,26 @@ float bgmvolControlFade(const fw::UpdateInfo& info, float time, bool fadeOut) {
     return fadeOut ? -step : step;
 }
 
-float bgmvolIsBattleDead(ExecFadeParam& param) {
+static float bgmvolIsBattleDead(ExecFadeParam& param) {
     bool fadeOut = GfGameManager::getDeadType() == 1;
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolAdvertize(ExecFadeParam& param) {
+static float bgmvolAdvertize(ExecFadeParam& param) {
     return bgmvolControlFade(*param.m_updateInfo,
                              GfManager::isExecModeAdvertize() ? param.m_fade->m_fadeOutTime
                                                               : param.m_fade->m_fadeInTime,
                              GfManager::isExecModeAdvertize());
 }
 
-float bgmvolStop(ExecFadeParam& param) {
+static float bgmvolStop(ExecFadeParam& param) {
     return bgmvolControlFade(*param.m_updateInfo,
                              s_bStopBGM ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, s_bStopBGM);
 }
 
 
-float bgmvolCondition(ExecFadeParam& param) {
+static float bgmvolCondition(ExecFadeParam& param) {
     bool fadeOut = !GfGameCond::isGameCond(
         param.m_track->getBgmConditionConditionID(param.m_track->m_bgmCondID, param.m_cond->m_conditionNo));
     return bgmvolControlFade(*param.m_updateInfo,
@@ -73,7 +73,8 @@ float bgmvolCondition(ExecFadeParam& param) {
 
 }  // namespace _gffsn
 
-unsigned int BgmTrack::getBgmConditionConditionID(unsigned int id, unsigned int index) const {
+// Switch 2 has no out-of-line copy (bgmvolCondition and bgmvolBossCondition inline it)
+inline unsigned int BgmTrack::getBgmConditionConditionID(unsigned int id, unsigned int index) const {
     GfBdatBgm* bdat = GfBdatBgm::sys();
     unsigned int count = 0;
     for (unsigned int i = 0; i < 4; i++) {
@@ -91,7 +92,7 @@ unsigned int BgmTrack::getBgmConditionConditionID(unsigned int id, unsigned int 
 
 namespace _gffsn {
 
-float bgmvolBossCondition(ExecFadeParam& param) {
+static float bgmvolBossCondition(ExecFadeParam& param) {
     bool fadeOut = !(GfGameCond::isGameCond(param.m_track->getBgmConditionConditionID(
                          param.m_track->m_bgmCondID, param.m_cond->m_conditionNo)) ||
                      GfGameManager::isForceBossBattleBgm());
@@ -99,25 +100,25 @@ float bgmvolBossCondition(ExecFadeParam& param) {
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolMapMatch(ExecFadeParam& param) {
+static float bgmvolMapMatch(ExecFadeParam& param) {
     bool fadeOut = param.m_track->m_fieldBgm->getRscFieldBgmID() != param.m_track->getBgmCondID();
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolGimmickMatch(ExecFadeParam& param) {
+static float bgmvolGimmickMatch(ExecFadeParam& param) {
     bool fadeOut = param.m_track->m_fieldBgm->getRscGimmickBgmID() != param.m_track->getBgmCondID();
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeGimmick(ExecFadeParam& param) {
+static float bgmvolFadeGimmick(ExecFadeParam& param) {
     bool fadeOut = param.m_track->m_fieldBgm->getRscGimmickBgmID() != 0;
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolBattleBoss(ExecFadeParam& param) {
+static float bgmvolBattleBoss(ExecFadeParam& param) {
     bool fadeOut = param.m_track->m_fieldBgm->getRscBossBattleBgmID() != 0 || GfGameManager::isForceBossBattleBgm();
     if (param.m_track->m_fieldBgm->m_battleBgmOverride) {
         fadeOut = param.m_track->m_fieldBgm->m_battleBgmOverrideBoss != 0;
@@ -126,7 +127,7 @@ float bgmvolBattleBoss(ExecFadeParam& param) {
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolNotBattleBoss(ExecFadeParam& param) {
+static float bgmvolNotBattleBoss(ExecFadeParam& param) {
     bool fadeOut = !(param.m_track->m_fieldBgm->getRscBossBattleBgmID() != 0 || GfGameManager::isForceBossBattleBgm());
     if (param.m_track->m_fieldBgm->m_battleBgmOverride) {
         fadeOut = param.m_track->m_fieldBgm->m_battleBgmOverrideBoss == 0;
@@ -135,49 +136,79 @@ float bgmvolNotBattleBoss(ExecFadeParam& param) {
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeOCG(ExecFadeParam& param) {
+static float bgmvolFadeOCG(ExecFadeParam& param) {
     bool fadeOut = BgmBattleBoss::get()->getBgmCondID() == 0x55 && param.m_track->m_fieldBgm->getRscBossBattleBgmID() != 0x55;
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeBattleEvent(ExecFadeParam& param) {
+static float bgmvolFadeBattleEvent(ExecFadeParam& param) {
     bool fadeOut = GfGameScene::get()->m_battleEventBgm;
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeBattle(ExecFadeParam& param) {
+// likely Switch 1's bgmvolFadeBattle (BgmField and BgmGimmick install it in that slot; Switch 2 adds the override
+// check); placeholder name until a body compiles identically
+static float fn_71002BBFB0(ExecFadeParam& param) {
     bool fadeOut = GfGameManager::isBattle() || GfGameManager::isForceBossBattleBgm();
+    GfFieldBgm* fieldBgm = param.m_track->m_fieldBgm;
+    if (fieldBgm->m_battleBgmOverride && fieldBgm->m_battleBgmOverrideID == 0) {
+        fadeOut = fieldBgm->m_battleBgmOverrideBoss != 0;
+    }
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeNotBattle(ExecFadeParam& param) {
-    bool fadeOut = !(GfGameManager::isBattle() || GfGameManager::isForceBossBattleBgm());
+// likely Switch 1's bgmvolFadeNotBattle (BgmBattleBoss installs it in that slot; Switch 2 adds the override check);
+// placeholder name until a body compiles identically
+static float fn_71002BA350(ExecFadeParam& param) {
+    bool battle = GfGameManager::isBattle() || GfGameManager::isForceBossBattleBgm();
+    GfFieldBgm* fieldBgm = param.m_track->m_fieldBgm;
+    if (fieldBgm->m_battleBgmOverride && fieldBgm->m_battleBgmOverrideID == 0) {
+        battle = fieldBgm->m_battleBgmOverrideBoss != 0;
+    }
+    bool fadeOut = !battle;
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeLeaveGame(ExecFadeParam& param) {
+// Switch 2's BgmBattle constructor installs it where Switch 1 had bgmvolFadeNotBattle: bgmvolFadeNotBattle that also
+// fades out while an override plays another BGM condition than the track's
+static float fn_71002B93A0(ExecFadeParam& param) {
+    bool battle = GfGameManager::isBattle() || GfGameManager::isForceBossBattleBgm();
+    GfFieldBgm* fieldBgm = param.m_track->m_fieldBgm;
+    if (fieldBgm->m_battleBgmOverride) {
+        if (fieldBgm->m_battleBgmOverrideID != param.m_track->m_bgmCondID) {
+            battle = false;
+        } else if (fieldBgm->m_battleBgmOverrideID == 0) {
+            battle = fieldBgm->m_battleBgmOverrideBoss != 0;
+        }
+    }
+    bool fadeOut = !battle;
+    return bgmvolControlFade(*param.m_updateInfo,
+                             fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
+}
+
+static float bgmvolFadeLeaveGame(ExecFadeParam& param) {
     bool fadeOut = GfGameManager::isLeaveGameForDebug();
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeDeadSequence(ExecFadeParam& param) {
+static float bgmvolFadeDeadSequence(ExecFadeParam& param) {
     bool fadeOut = param.m_track->m_fieldBgm->m_deadSequence;
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeEnableEventBgm(ExecFadeParam& param) {
+static float bgmvolFadeEnableEventBgm(ExecFadeParam& param) {
     bool fadeOut = GfEvtBgm::get()->isEnableEventBgm() || GfGameManager::isForceEventBgm();
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
-float bgmvolFadeDisableEventBgm(ExecFadeParam& param) {
+static float bgmvolFadeDisableEventBgm(ExecFadeParam& param) {
     bool fadeOut = !(GfEvtBgm::get()->isEnableEventBgm() || GfGameManager::isForceEventBgm());
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
@@ -185,7 +216,7 @@ float bgmvolFadeDisableEventBgm(ExecFadeParam& param) {
 
 // 2.0.0's symbols name it. What it does: a volume fade check like the others: fades out while the game data's local
 // flag (GfDataUtil::getScenarioFlag) is 11091 or 11116 and GfPlayComEventFade::s_activate is set, else fades in.
-float bgmvolFadeEnableEvent1763(ExecFadeParam& param) {
+static float bgmvolFadeEnableEvent1763(ExecFadeParam& param) {
     bool fadeOut = (GfDataUtil::getScenarioFlag() == 11091 || GfDataUtil::getScenarioFlag() == 11116) &&
                    GfPlayComEventFade::s_activate != 0;
     return bgmvolControlFade(*param.m_updateInfo,
@@ -196,7 +227,8 @@ float bgmvolFadeEnableEvent1763(ExecFadeParam& param) {
 
 GfFieldBgm::GfFieldBgm()
     : m_rscBossBattleBgmID(0), m_bossBattleBgmWait(0), m_rscBattleBgmID(0), m_rscGimmickBgmID(0),
-      m_gimmickBgmID(0xFFFFFFFF), m_gimmickBgmClearWait(0), m_disableFieldBgmChange(false), m_deadSequence(false) {
+      m_gimmickBgmID(0xFFFFFFFF), m_gimmickBgmClearWait(0), m_battleBgmOverrideID(0), m_battleBgmOverrideBoss(0),
+      m_battleBgmOverride(false), m_disableFieldBgmChange(false), m_deadSequence(false) {
 #line 349
     m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmField(this));
     m_tracks.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) BgmBattle(this));
@@ -465,12 +497,13 @@ BgmBattle::BgmBattle(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, true) {
     addVolumeFade(_gffsn::bgmvolStop, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolCondition, 4.0f, 4.0f, true);
     addVolumeFade(_gffsn::bgmvolBattleBoss, 2.0f, 8.0f, false);
-    addVolumeFade(_gffsn::bgmvolFadeNotBattle, 2.0f, 2.0f, true);
+    addVolumeFade(_gffsn::fn_71002B93A0, 2.0f, 2.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeLeaveGame, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeDeadSequence, 2.0f, 99.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeEnableEventBgm, 2.0f, 2.0f, true);
     m_keepBgmCondID = true;
-    play(m_fieldBgm->getRscBattleBgmID());
+    // Switch 2 reads the resource id itself here (no override check)
+    play(m_fieldBgm->m_rscBattleBgmID);
 }
 
 BGMCOND::BGMCOND() : m_volume(0.0f), m_playNo(0), m_playing(false), m_requested(false), m_conditionNo(0) {}
@@ -510,7 +543,7 @@ BgmBattleBoss::BgmBattleBoss(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, true) {
     addVolumeFade(_gffsn::bgmvolBossCondition, 4.0f, 4.0f, true);
     addVolumeFade(_gffsn::bgmvolNotBattleBoss, 8.0f, 2.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeOCG, 2.0f, 2.0f, true);
-    addVolumeFade(_gffsn::bgmvolFadeNotBattle, 2.0f, 2.0f, true);
+    addVolumeFade(_gffsn::fn_71002BA350, 2.0f, 2.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeLeaveGame, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeDeadSequence, 2.0f, 99.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeEnableEventBgm, 2.0f, 2.0f, true);
@@ -528,6 +561,9 @@ void BgmTrack::stopBGM(float time) {
     }
     m_conds[0].m_bgmFileName = "";
 }
+
+BgmEvent::BgmEvent(GfFieldBgm* fieldBgm)
+    : BgmTrack(fieldBgm, false), m_setup(), m_playBgmName(), m_overTimeStop(false) {}
 
 void BgmEvent::updatePlaying(const fw::UpdateInfo& info) {
     GfEvtBgm* evtBgm = GfEvtBgm::sys();
@@ -825,7 +861,7 @@ BgmField::BgmField(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, false) {
     addVolumeFade(_gffsn::bgmvolStop, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolCondition, 4.0f, 4.0f, true);
     addVolumeFade(_gffsn::bgmvolMapMatch, 4.0f, 4.0f, true);
-    addVolumeFade(_gffsn::bgmvolFadeBattle, 2.0f, 2.0f, false);
+    addVolumeFade(_gffsn::fn_71002BBFB0, 2.0f, 2.0f, false);
     addVolumeFade(_gffsn::bgmvolFadeLeaveGame, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeGimmick, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeEnableEventBgm, 2.0f, 2.0f, true);
@@ -851,7 +887,7 @@ BgmGimmick::BgmGimmick(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, false) {
     addVolumeFade(_gffsn::bgmvolStop, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolCondition, 4.0f, 4.0f, true);
     addVolumeFade(_gffsn::bgmvolGimmickMatch, 4.0f, 4.0f, true);
-    addVolumeFade(_gffsn::bgmvolFadeBattle, 2.0f, 2.0f, false);
+    addVolumeFade(_gffsn::fn_71002BBFB0, 2.0f, 2.0f, false);
     addVolumeFade(_gffsn::bgmvolFadeLeaveGame, 1.0f, 1.0f, true);
     addVolumeFade(_gffsn::bgmvolFadeEnableEventBgm, 2.0f, 2.0f, true);
     addVolumeFade(_gffsn::bgmvolIsBattleDead, 2.0f, 2.0f, true);

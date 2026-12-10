@@ -734,9 +734,28 @@ LayerManager::~LayerManager() {
 }
 
 void LayerManager::tail() {
-    s_nDebIdx = s_nDebIdx == 0 ? 1 : 0;
-    s_nStkIdx = s_nDebIdx == 0 ? 1 : 0;
+    unsigned int frameRate = ml::DevGraph::fn_7100B871A0();
+    m_frameRate.x = frameRate;
+    m_frameRate.y = 1.0f / m_frameRate.x;
+    s_nPrevStkIdx = s_nStkIdx;
+    // two banks at 30 fps, three otherwise (as layer::LayerObj counts them)
+    if (ml::DevGraph::fn_7100B871A0() == 30) {
+        if (s_nDebIdx == 0) {
+            s_nDebIdx = 1;
+            s_nStkIdx = 0;
+        } else {
+            s_nDebIdx = 0;
+            s_nStkIdx = 1;
+        }
+    } else {
+        s_nDebIdx = (s_nDebIdx + 1) % 3;
+        // the bank two after s_nDebIdx, wrapped
+        int stk = s_nDebIdx + 2;
+        s_nStkIdx = static_cast<unsigned int>(stk) < 3 ? stk : stk - 3;
+    }
     s_nTriIdx = s_nTriIdx > 1 ? 0 : s_nTriIdx + 1;
+    s_nPrevDblIdx = s_nDblIdx;
+    s_nDblIdx = s_nDblIdx == 0 ? 1 : 0;
 }
 
 float LayerManager::getScreenDivWidth() const { return m_shdManager->m_screenDivWidth; }
