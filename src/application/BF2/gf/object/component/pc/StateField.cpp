@@ -231,7 +231,9 @@ void StateField::enter(GfComBehaviorPc* behavior, ai::State* prev) {
 
 void StateField::leave(GfComBehaviorPc* behavior, ai::State* next) {
     GfObjUtil::setEnableEyeBlink(static_cast<GfObj*>(behavior->m_owner)->m_handle, false);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     StateUtilField::setAutoRun(*property, false);
     StateUtilField::setLookAtFlag(*behavior, false);
     StateUtil::setEnableAgentField(*behavior, false);
@@ -517,7 +519,9 @@ void StateFieldPrepareBigJump::procMsgPcFieldNotifyBigJump(GfComBehaviorPc* beha
 
 void StateFieldBigJump::leave(GfComBehaviorPc* behavior, ai::State* next) {
     StateUtilField::notifySkillAct(*behavior, false);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     if (const MsgPcFieldNotifyBigJump* info = property->m_field.getBigJumpInfo()) {
         if (property->m_stateFlags & 0x400) {
             SCOM_QUEST_GIMMICK::createJump(info->m_gmkId, 0.0f);

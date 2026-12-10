@@ -503,7 +503,10 @@ const gf::EnviromentSensor* BattleCharacter::GetEnviromentSensor() const {
         return obj->getComponent<gf::GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     }
     gf::GfComPropertyEnemy* enemy = obj->findComponent<gf::GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
-    return &enemy->m_owner->getComponent<gf::GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->getSensor();
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = enemy->m_owner->m_components[gf::GFCOM_SLOT_ENV_SENSOR];
+    gf::GfComEnvSensor* sensor = component != nullptr ? mm::mtl::rttiCast<gf::GfComEnvSensor>(component) : nullptr;
+    return &sensor->getSensor();
 }
 
 void BattleCharacter::NotifyHateElse() {

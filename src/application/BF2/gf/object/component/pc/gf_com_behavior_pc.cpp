@@ -218,7 +218,9 @@ void GfComBehaviorPc::cleanup() {
 }
 
 void GfComBehaviorPc::resetHeadColPosition(const fw::Transform& transform) {
-    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // the null test is written here, not through getComponent: the original keeps this check (see the getComponent note)
+    fw::ComponentObject* component = m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     if (property->m_headColiHeight > 1.1920929e-07f) {
         mm::Vec3 pos;
         calcHeadColiPos(property->m_headColiHeight, transform, &pos);
