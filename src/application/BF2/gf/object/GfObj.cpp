@@ -37,7 +37,8 @@ void GfObj::onEvent(const fw::ObjectEvent& event) {
 }
 
 bool GfObj::recieveMessage(fw::MessageObject* sender, fw::Message& msg) {
-    for (unsigned long i = 0; i < 12; i++) {
+    // Switch 2: every slot, the environment sensor (12) too
+    for (unsigned long i = 0; i < 13; i++) {
         if (msg.m_category & (1 << i)) {
             if (GfComponent* component = getComponent<GfComponent>(i)) {
                 return component->recieveMessage(sender, msg);

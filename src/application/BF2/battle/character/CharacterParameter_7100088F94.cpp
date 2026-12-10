@@ -69,8 +69,10 @@ int CharacterParameter::ApplyStatusEnhanceAndDifficulty(int value, int rateId, i
     if (rateId != 0 && GetAdditionalEnhanceEffect(data, rateId, nullptr)) {
         value += static_cast<int>(value * data.m_value);
     }
-    if (addId != 0 && GetAdditionalEnhanceEffect(data, addId, nullptr)) {
-        value += static_cast<int>(data.m_value);
+    if (addId != 0) {
+        // Switch 2 loads the value before it tests the result (a select), as this form compiles
+        bool found = GetAdditionalEnhanceEffect(data, addId, nullptr);
+        value += found ? static_cast<int>(data.m_value) : 0;
     }
     return value;
 }

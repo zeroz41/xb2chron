@@ -9,6 +9,8 @@
 #include <atomic>
 #include "mm/Mat44.h"
 #include "mm/Vec3.h"
+#include "mm/Vec4.h"
+#include "mm/Quat.h"
 #include "mm/mtl/Delegate.h"
 #include "mm/mtl/FixStr.h"
 #include "mm/mtl/IntrusivePtr.h"
@@ -88,7 +90,16 @@ public:
     // EffectCasterBase::changeLayer sets it to the caster's new layer (the name is not the original's)
     unsigned int m_layer;
     mm::mtl::Vector<Param> m_params;           // 0x10 the csvb's rows
-    mm::mtl::Vector<mm::Mat44> m_transforms;   // 0x38 one per point (getPointTransform's)
+    // Switch 2: one point's calculated transform: calcPoint's matrix and the translation, rotation and scale it stores
+    // after it (w 1); the constructor pushes the offset matrix with the rest zeroed, the vector's growth copies
+    // field by field (0x71001781E0). The struct and the names are not the original's
+    struct PointTransform {
+        mm::Mat44 mtx;           // getPointTransform's
+        mm::Vec4 translation;    // 0x40
+        mm::Quat rotation;       // 0x50
+        mm::Vec4 scale;          // 0x60
+    };
+    mm::mtl::Vector<PointTransform> m_transforms;   // 0x30 one per point (0x70 each on Switch 2)
     ModelObject* m_model;                      // 0x60 EfpInitData's
     mm::mtl::Delegate<mm::mtl::IntrusivePtr<ReferenceFrame>(const char*)> m_createFrame;  // 0x68 EfpInitData's
     mm::mtl::Delegate<void(const char*)> m_releaseFrame;                                  // 0x88 EfpInitData's

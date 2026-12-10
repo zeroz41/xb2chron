@@ -1,4 +1,5 @@
 #include "classes/ml/Thread.h"
+#include "classes/ml/WorkCpu.h"
 #include "classes/ml/DevFileTh.h"
 #include "classes/gf/GfFileSizePool.h"
 #include "gf/GfUtil.h"
@@ -10,7 +11,7 @@
 namespace gf {
 
 inline void GfFileSizePool::initialize(const GfSetupParam& param) {
-    m_thread = ml::Thread::create("FileSizeJob", false, fnThread, this, 0x10000, ml::CPUID(2), 0);
+    m_thread = ml::Thread::create("FileSizeJob", false, fnThread, this, 0x10000, ml::WorkCpu::getSubWorkCPUID(), 0);
     if (m_thread != nullptr) {
         m_thread->resume();
     }

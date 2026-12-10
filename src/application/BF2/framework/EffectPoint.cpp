@@ -63,7 +63,9 @@ EffectPoint::EffectPoint(const EfpInitData& init) : m_RefCount(0), m_model(nullp
                 param.boneIndex = -1;
             }
             m_params.push_back(param);
-            m_transforms.push_back(param.offset);
+            PointTransform transform = PointTransform();
+            transform.mtx = param.offset;
+            m_transforms.push_back(transform);
         }
     }
 }
@@ -80,7 +82,7 @@ void EffectPoint::update(const fw::UpdateInfo&) {
     for (unsigned int i = 0; i < m_params.size(); i++) {
         Param& param = m_params[i];
         if (param.dirty) {
-            calcPoint(param, m_transforms[i]);
+            calcPoint(param, m_transforms[i].mtx);
             param.dirty = true;
         }
     }
@@ -107,7 +109,7 @@ const char* EffectPoint::getPointName(int index) const {
 
 const mm::Mat44& EffectPoint::getPointTransform(int index) const {
     if (index >= 0 && index < getPointCount()) {
-        return m_transforms[index];
+        return m_transforms[index].mtx;
     }
     return mm::Mat44::identity;
 }

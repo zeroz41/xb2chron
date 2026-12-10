@@ -133,7 +133,7 @@ void GfComModel::cleanup() {
             fw::ReferenceFrame::unlinkParent(*frame);
             fw::ReferenceFrame::unlinkChild(*frame);
         }
-        m_boneFrames.destroy();
+        m_boneFrames.clear();
     }
     if (m_poseModifier.isBound()) {
         m_poseModifier.unbind();

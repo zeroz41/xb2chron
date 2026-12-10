@@ -422,7 +422,8 @@ unsigned int GfObjUtil::getLayerSection(unsigned int layer) {
 
 void GfObjUtil::changeLayer(GfObj* obj, unsigned int layer) {
     unsigned int old = obj->m_updateBit;
-    for (unsigned int i = 0; i < 12; i++) {
+    // Switch 2: every slot, the environment sensor (12) too
+    for (unsigned int i = 0; i < 13; i++) {
         if (GfComponent* component = obj->getComponent<GfComponent>(i)) {
             component->changeLayer(old, layer);
         }
