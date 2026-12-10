@@ -23,6 +23,8 @@ public:
     ScnRenderDrSysParmAcc();  // DrMan::get()'s, view 0
     ScnRenderDrSysParmAcc(ScnRenderDrSys* render, int view);
     void setDOFOverride(bool enable);
+    void setGlbSpd(float speed);  // SW2: DrMan::m_glbSpd
+    void setMdlSpd(float speed);  // SW2: DrMan::m_mdlSpd
     void setToneMap(bool enable);
     void setOverrideToneMap(float value);
     void setMotBlurOverride(bool enable);

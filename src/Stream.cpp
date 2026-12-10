@@ -1,4 +1,10 @@
 #include "ml/font/Stream.h"
+#include "ml/font/File.h"
+
+// Switch 2 places it here, ahead of the stream's members
+bool File::is_eof() {
+    return m_pos >= m_size;
+}
 
 Stream::Stream(File* file) : m_file(file), m_bits(0), m_bitsLeft(0) {}
 

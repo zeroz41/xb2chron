@@ -10,10 +10,10 @@ namespace gf {
 static mm::Vec3 s_defaultEye(0.0f, 2.0f, 10.0f);
 static mm::Vec3 s_defaultTarget(0.0f, 0.5f, 0.0f);
 
-mm::mtl::RTTI SubViewCamera::m_rtti("SubViewCamera", &fw::Camera::m_rtti, nullptr);
+mm::mtl::RTTI SubViewCamera::m_rtti("", &fw::Camera::m_rtti, nullptr);
 
-inline SubViewCamera::SubViewCamera()
-    : Camera(::fw::CAMERA_PRIO(55)), m_eye(s_defaultEye), m_target(s_defaultTarget) {}
+SubViewCamera::SubViewCamera()
+    : Camera(::fw::CAMERA_PRIO(55)), m_viewCam(VIEWCAM(1)), m_eye(s_defaultEye), m_target(s_defaultTarget) {}
 
 SubViewCamera::~SubViewCamera() {}
 

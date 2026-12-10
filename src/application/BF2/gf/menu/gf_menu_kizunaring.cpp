@@ -18,6 +18,8 @@
 #include "mm/mtl/FixedVector.h"
 #include "plugin/Bdat.h"
 #include "ui/UIStr.h"
+#include "classes/gf/GfMenuItemList.h"
+#include "classes/ui/UIListInfo.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -341,3 +343,6 @@ bool GfMenuItemUtil::convShopIcon(unsigned int icon, ItemType::Type& type, unsig
 }
 
 }  // namespace gf
+
+// Switch 2 keeps this unit's copy of the item list's add (fn_71003CB280 calls it)
+template void ui::UIListInfo<gf::MenuItemInfo>::addContents(const gf::MenuItemInfo&);

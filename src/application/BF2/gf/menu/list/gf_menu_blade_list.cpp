@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"   // Switch 2: this unit constructs its two constants
 #include "classes/gf/GfMenuBladeList.h"
 #include "gf/GfMenuBdat.h"
 #include "classes/gf/GfAllocator.h"
