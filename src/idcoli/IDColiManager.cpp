@@ -340,6 +340,32 @@ void IDColiManager::consistentUpdate() {
     m_phantomTree->end();
 }
 
+void IDColiManager::updateConsistentList(ColiLinkList<IDColiObj>& list) {
+    for (int i = 0; i < 4; i++) {
+        bool moved = false;
+        for (IDColiObj* obj = list.m_head; obj != nullptr; obj = obj->m_next) {
+            moved |= obj->SweepAndPruneUpdate();
+        }
+        if (!moved) {
+            break;
+        }
+    }
+    // the first object still in the sweep lists; refresh each axis's running maxima from its list's far end
+    IDColiObjBase* top = static_cast<IDColiObjBase*>(getSweepTop(list));
+    for (int axis = 0; axis < 2; axis++) {
+        IDColiObjBase* obj = top;
+        while (obj != nullptr && obj->m_sweepNext[axis] != nullptr) {
+            obj = obj->m_sweepNext[axis];
+        }
+        for (; obj != nullptr; obj = obj->m_sweepPrev[axis]) {
+            obj->sweepTreeMax(static_cast<IdSweepAxisType>(axis), static_cast<IdVectorAxisType>(axis));
+        }
+    }
+    for (IDColiObj* o = list.m_head; o != nullptr; o = o->m_next) {
+        o->consistentUpdate();
+    }
+}
+
 void IDColiManager::tail() {
     int debIdx = s_nDebIdx;
     s_nDebIdx = debIdx == 0;

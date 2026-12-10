@@ -49,6 +49,11 @@ public:
     // double-buffer indices: tail flips both, the constructor sets 0 and 1
     static int s_nDblDfIdx;
     static int s_nDblStIdx;
+    // Switch 2's frame indices into CloudCalcParams::m_frame: the setters write [s_nTriDfIdx], the objects read
+    // [s_nTriStIdx]; the constructor sets 0 and 1, tail steps both mod 3. Proposed names, not the original's
+    // (lbl_71011C3E64 in .bss beside s_nDblDfIdx, lbl_7100E8C54C = 1 in .data beside s_nDblStIdx)
+    static int s_nTriDfIdx;
+    static int s_nTriStIdx;
 
     mtl::ALLOC_HANDLE m_hTop;           // 0x8, "CloudTop": the constructor's size + 0x1000
     mtl::ALLOC_HANDLE m_hData;          // 0xC, "CloudData" in m_hTop (0x380000)
@@ -67,6 +72,11 @@ public:
     ml::DrResMdoSortCloud* m_pSortObj;  // 0x58, apply stocks it in DrMdoZSortMan's cloud bucket
     float m_frame;                      // 0x60, begin's argument (1.0f from the constructor)
     float m_rate;                       // 0x64, 1.0f from the constructor (its use is not known)
+    // Switch 2: setCldNum's request, which tail applies once m_cldNumWait frames have passed (names not the
+    // original's)
+    unsigned int m_cldNumReq;           // 0x68
+    int m_cldNumWait;                   // 0x6C, setCldNum sets 1, tail counts it down
+    bool m_isCldNumReq;                 // 0x70, set by setCldNum, cleared by tail when it applies the request
 };
 }  // namespace cloud
 

@@ -346,6 +346,15 @@ HeapAllocator::~HeapAllocator() {
     m_name.clear();
 }
 
+HeapAllocator::HeapAllocator() {
+    m_buffer = nullptr;
+    m_control = nullptr;
+    m_allocated = 0;
+    m_bufferSize = 0;
+    m_nameHash = 0;
+    m_name.clear();
+}
+
 const char* HeapAllocator::getName() const {
     return m_name.m_str;
 }

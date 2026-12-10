@@ -21,11 +21,15 @@ namespace cloud {
 
 int CloudMan::s_nDblStIdx = 1;
 int CloudMan::s_nDblDfIdx;
+int CloudMan::s_nTriDfIdx;
+int CloudMan::s_nTriStIdx = 1;
 
 CloudMan::CloudMan(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int size)
     : m_pScn(scn), m_pReserved(nullptr) {
     s_nDblDfIdx = 0;
     s_nDblStIdx = 1;
+    s_nTriDfIdx = 0;
+    s_nTriStIdx = 1;
     m_hTop = mtl::ALLOC_HANDLE();
     m_hData = mtl::ALLOC_HANDLE();
     m_hWork = mtl::ALLOC_HANDLE();
@@ -40,6 +44,9 @@ CloudMan::CloudMan(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int size)
     m_pVertexMan = nullptr;
     m_frame = 1.0f;
     m_rate = 1.0f;
+    m_cldNumReq = 0;
+    m_cldNumWait = 0;
+    m_isCldNumReq = false;
     m_pDataMan = new (m_hWork, nullptr, 0) CloudDataMan();
     m_pObjMan = new (m_hWork, nullptr, 0) CloudObjMan();
     m_pSortObj = new (m_hWork, nullptr, 0) ml::DrResMdoSortCloud(this);
@@ -92,19 +99,32 @@ void CloudMan::skyOn(bool on) { m_pObjMan->m_skyOn = on; }
 
 void CloudMan::mdlOn(bool on) { m_pObjMan->m_mdlOn = on; }
 
-void CloudMan::setHeight(float height) { m_pObjMan->m_pCalcParams->m_height = height; }
+void CloudMan::setHeight(float height) {
+    for (int i = 0; i < 3; i++) {
+        m_pObjMan->m_pCalcParams->m_frame[i].m_height = height;
+    }
+}
 
-float CloudMan::getHeight() const { return m_pObjMan->m_pCalcParams->m_height; }
+float CloudMan::getHeight() const { return m_pObjMan->m_pCalcParams->getFrame(s_nTriStIdx).m_height; }
 
 bool CloudMan::isHole() const { return m_pObjMan->m_isHole; }
 
 void CloudMan::setCldNum(unsigned int num) {
-    if (num <= 1) {
-        m_pObjMan->m_pCalcParams->m_cldNum = num;
+    if (num > 1) {
+        return;
     }
+    if (m_isCldNumReq && m_cldNumReq == num) {
+        return;
+    }
+    if (!m_isCldNumReq && m_pObjMan->m_pCalcParams->getFrame(s_nTriDfIdx).m_cldNum == num) {
+        return;
+    }
+    m_cldNumReq = num;
+    m_cldNumWait = 1;
+    m_isCldNumReq = true;
 }
 
-unsigned int CloudMan::getCldNum() const { return m_pObjMan->m_pCalcParams->m_cldNum; }
+unsigned int CloudMan::getCldNum() const { return m_pObjMan->m_pCalcParams->getFrame(s_nTriStIdx).m_cldNum; }
 
 void CloudMan::beginSetup() {
     if (m_pDataMan->isReadOk()) {
@@ -147,8 +167,22 @@ void CloudMan::finalRender(const ml::IDrDrawWorkInfo* info) {
 }
 
 void CloudMan::tail() {
+    if (m_isCldNumReq) {
+        if (m_cldNumWait > 0) {
+            m_cldNumWait--;
+        } else {
+            if (m_cldNumReq <= 1) {
+                m_pObjMan->m_pCalcParams->getFrame(s_nTriDfIdx).m_cldNum = m_cldNumReq;
+            }
+            m_isCldNumReq = false;
+        }
+    }
+    CloudCalcParams* calc = m_pObjMan->m_pCalcParams;
+    calc->getFrame((s_nTriDfIdx + 1) % 3) = calc->getFrame(s_nTriDfIdx);
     s_nDblDfIdx = 1 - s_nDblDfIdx;
     s_nDblStIdx = 1 - s_nDblStIdx;
+    s_nTriStIdx = (s_nTriStIdx + 1) % 3;
+    s_nTriDfIdx = (s_nTriDfIdx + 1) % 3;
 }
 
 unsigned int CloudMan::getPixelMem(unsigned int& mem, unsigned int width, unsigned int height) {
