@@ -15,6 +15,8 @@ public:
         float m_frame;          // 0xc update passes it in seconds (* 1/30)
     };
 
+    // out of line on Switch 2 (0x7100114670 stores the table and zeroes m_entries; 2.0.0's VolumePlayer::VolumePlayer())
+    VolumePlayer();
     virtual ~VolumePlayer() {}  // slot 0 (weak: the D2 resets m_entries)
     void update();  // out of line
     mm::mtl::FixedVector<Entry, 40> m_entries;  // 0x8 (count at 0x288; the name is not the original's)

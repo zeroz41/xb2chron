@@ -4,6 +4,7 @@
 #include "classes/event/CmdQueue.h"
 #include "classes/event/ShakerRes.h"
 #include "classes/event/ShakerUpdater.h"
+#include "mm/mtl/FixedArray.h"
 
 namespace event {
 // table 0x7100B3D4D8
@@ -11,8 +12,9 @@ class Shaker {
 public:
     // inline: D2/D0 sit in CharaObj's tail; the table is weak
     virtual ~Shaker() {}  // slot 0
-    // inline: ShakeManager's constructor builds it in place
-    Shaker() : m_flags(0), m_resNum(1), m_cur(nullptr) {}
+    // out of line on Switch 2 (0x7100106350, which ShakeManager's constructor calls: the table, m_res zeroed
+    // before each ShakerRes is built, the play state zeroed, then ShakerUpdater's constructor)
+    Shaker();
     // 1.0.0 has both out of line (0x71000ED8F8, 0x71000ED95C); 3.0.1 inlines them into ShakeManager::OnEventProc
     void stop();
     void tail();
@@ -55,7 +57,10 @@ public:
     // SW2 packs m_resNum into the hole after m_flags and drops pad_314: m_cur at 0x310, m_time 0x320, m_fadeOut
     // 0x328, m_cmdQueue 0x338 (ShakeManager::play, setIdleShake, OnEventProc)
     unsigned int m_resNum;
-    ShakerRes m_res[8];  // @0x10, 0x60 each (the destructor tears them down); the name is not the original's
+    // @0x10, 0x60 each (the destructor tears them down); the name is not the original's. mm_lib's FixedArray, not a
+    // plain array: Switch 2's constructor zeroes all 0x300 bytes before building each, the value-initialisation of a
+    // class whose constructor is implicit
+    mm::mtl::FixedArray<ShakerRes, 8> m_res;
     // 0x310: the resources in use; m_res[0] stays empty (the constructor sets 1, destroy keeps it); the name is not
     // the original's
     ShakerRes* m_cur;  // 0x318: play's resource; the name is not the original's
@@ -65,8 +70,7 @@ public:
     float m_fadeIn;  // 0x32c; the name is not the original's
     float m_fadeOut;  // 0x330; the name is not the original's
     unsigned int pad_334;
-    ShakerUpdater::Update m_update;  // 0x338 (the name is not the original's)
-    CmdQueue<8, 0> m_cmdQueue;  // @0x340 (1.0.0's tail()); the name is not the original's
+    ShakerUpdater m_updater;  // 0x330 (Switch 2's Shaker constructor calls ShakerUpdater's); the name is not the original's
 };
 }  // namespace event
 

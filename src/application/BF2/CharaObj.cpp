@@ -2262,6 +2262,8 @@ void LipsyncRes::OnResEvent(const IResEvent::PARAM& param) {
     m_flags &= ~1;
 }
 
+LipsyncManager::LipsyncManager() : pad_10(0), m_curRes(nullptr), m_csv(nullptr) {}
+
 void LipsyncManager::load(const char* name) {
     LipsyncRes* found = nullptr;
     for (unsigned long i = 0; i < m_res.size(); i++) {
@@ -6758,6 +6760,8 @@ ShakerRes::~ShakerRes() {
     destroy();
 }
 
+ShakerUpdater::ShakerUpdater() {}
+
 ShakerRes::ShakerRes() : m_res(nullptr), m_rcha(nullptr) {}
 
 void ShakerRes::create(const char* name) {
@@ -6774,12 +6778,16 @@ void ShakerRes::update() {
     }
 }
 
+Shaker::Shaker()
+    : m_flags(0), m_resNum(1), m_res(), m_cur(nullptr), m_frame(0.0f), m_fadeInFrame(0.0f), m_time(0.0f), m_fadeIn(0.0f),
+      m_fadeOut(0.0f) {}
+
 void Shaker::destroy() {
     while (m_resNum > 1) {
         m_resNum--;
         m_res[m_resNum].destroy();
     }
-    m_cmdQueue.clear();
+    m_updater.m_queue.clear();
     m_flags = 0;
     m_cur = nullptr;
 }
@@ -6789,7 +6797,7 @@ void Shaker::stop() {
 }
 
 void Shaker::tail() {
-    m_cmdQueue.update();
+    m_updater.m_queue.update();
 }
 
 void ShakeManager::clear() {
@@ -6797,7 +6805,7 @@ void ShakeManager::clear() {
     m_flags = 0;
 }
 
-ShakeManager::ShakeManager() : m_flags(0) {}
+ShakeManager::ShakeManager() : m_flags(0), m_idleResId(0), m_resIds() {}
 
 void ShakeManager::update() {
     if ((m_flags & 2) && !(m_shaker.m_flags & 1)) {
@@ -10057,6 +10065,10 @@ inline void ManiManager::clearManipulate() {
 }
 
 // each target draws itself, then the key help: the current manipulator kind's key in red
+ManiManager::ManiManager()
+    : m_flags(), m_debugFlags(), m_type(static_cast<MANI_TYPE>(1)),
+      m_mats{mm::Mat44::identity, mm::Mat44::identity, mm::Mat44::identity, mm::Mat44::identity, mm::Mat44::identity} {}
+
 void ManiManager::render() {
     if (!m_flags.test(0) || !m_debugFlags.test(0)) {
         return;
@@ -11374,6 +11386,8 @@ void VolumePlayer::update() {
 }
 
 // Switch 2 stores both words before the volumes (clear() stores the volumes between them)
+VolumePlayer::VolumePlayer() {}
+
 VolumeSkip::VolumeSkip() : pad_8(0), pad_44(0) {
     m_volumes.assign(1.0f);
 }

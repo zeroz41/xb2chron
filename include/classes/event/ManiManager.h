@@ -27,15 +27,9 @@ public:
         IManiCallback* m_callback;  // 0x0
         mm::Mat44 m_mats[4];  // 0x10
     };
-    // 1.0.0's out-of-line ManiManager() (0x7100106464 there); inline in 3.0.1 (Singleton<ManiManager>::getPtr's
-    // static in ObjectChara/ObjectEffect::OnBouRectSelect holds its stores)
-    ManiManager() : m_flags(), m_debugFlags(), m_type(static_cast<MANI_TYPE>(1)) {
-        m_mats[0] = mm::Mat44::identity;
-        m_mats[1] = mm::Mat44::identity;
-        m_mats[2] = mm::Mat44::identity;
-        m_mats[3] = mm::Mat44::identity;
-        m_mats[4] = mm::Mat44::identity;
-    }
+    // out of line on Switch 2 (0x7100119C50, which Singleton<ManiManager>::getPtr's static calls; 2.0.0's
+    // ManiManager::ManiManager())
+    ManiManager();
     // inline: its D1/D0 and thunks sit in the unit's tail (0x710014BCFC); only m_items' clear is left of it
     virtual ~ManiManager() {}  // slot 0
     // the first new virtual is the key function (0x710011C390, defined before OnKeyDown and OnEventProc)
