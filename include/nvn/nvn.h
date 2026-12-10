@@ -87,7 +87,9 @@ typedef struct __attribute__((aligned(8))) NVNsampler { char reserved[64]; } NVN
 typedef struct NVNsamplerBuilder { char reserved[64]; } NVNsamplerBuilder;
 typedef struct NVNsamplerPool { char reserved[32]; } NVNsamplerPool;
 typedef struct NVNsync { char reserved[64]; } NVNsync;
-typedef struct NVNtexture { char reserved[192]; } NVNtexture;
+// Switch 2's NVN texture is 0x80 bytes (SW1 0xC0): the grlib texture setups index CGLibSystemContext::m_textureAlloc's
+// textures with `add x8, x8, x9, lsl #7` (setupTextureBuff, createTextureImagePtrs, setupVolumeTextureBuff)
+typedef struct NVNtexture { char reserved[128]; } NVNtexture;
 typedef struct NVNtextureBuilder { char reserved[128]; } NVNtextureBuilder;
 typedef struct NVNtexturePool { char reserved[32]; } NVNtexturePool;
 typedef struct NVNwindow { char reserved[384]; } NVNwindow;

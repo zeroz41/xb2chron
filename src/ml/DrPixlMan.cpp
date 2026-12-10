@@ -1744,8 +1744,8 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
     uniform.setUniformBlock();
     list->renderQuads();
     m_bloomBuff->setColorInvalidate();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     if (secondPass) {
-        grlib::CGLibCtlShader::setMemoryBarrierBit(2);
         m_subBuff[0]->setRenderTarget();
         DrShdDataObj* obj2 = list->getPostShdObj(0x43);
         list->bindQuadsTex();
@@ -1772,6 +1772,7 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
         uniform2.updateData();
         uniform2.setUniformBlock();
         list->renderQuads();
+        grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     }
 }
 

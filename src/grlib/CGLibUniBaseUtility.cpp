@@ -1376,6 +1376,7 @@ void CGLibTexture_plf::setupCubemapTextureBuff(CGLibTextureBuffer& buffer, unsig
     buffer.m_depth = 0;
     buffer.m_arrayNum = 0;
     buffer.m_mipmap = mip;
+    buffer.m_option = 0;  // SW2 clears the byte after the mipmap count
     buffer.m_format = format;
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;
@@ -1404,6 +1405,7 @@ void CGLibTexture_plf::setupVolumeTextureBuff(CGLibTextureBuffer& buffer, unsign
     buffer.m_depth = depth;
     buffer.m_arrayNum = 0;
     buffer.m_mipmap = 0;
+    buffer.m_option = 0;  // SW2 clears the byte after the mipmap count
     buffer.m_format = format;
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;
@@ -1432,6 +1434,7 @@ void CGLibTexture_plf::setupCubeMapTextureArrayBuff(CGLibTextureBuffer& buffer, 
     buffer.m_depth = 0;
     buffer.m_arrayNum = arrayNum;
     buffer.m_mipmap = mip;
+    buffer.m_option = 0;  // SW2 clears the byte after the mipmap count
     buffer.m_format = format;
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;

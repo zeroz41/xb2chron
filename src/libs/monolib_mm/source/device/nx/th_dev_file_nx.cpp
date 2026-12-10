@@ -2402,12 +2402,11 @@ bool DevGraphNx::initGL() {
 bool DevGraphNx::wkStandbyLogout() {
     if (m_child.size() == 0 && mm::mtl::PtrSingleton<WinProcRoot>::get() == nullptr &&
         mm::mtl::PtrSingleton<WinViewRoot>::get() == nullptr) {
+        // SW2: the font is destroyed unconditionally
+        m_font.destroy();
         if (m_fontData != nullptr) {
-            m_font.destroy();
-            if (m_fontData != nullptr) {
-                mtl::MemManager::deallocate(m_fontData, 0, false);
-                m_fontData = nullptr;
-            }
+            mtl::MemManager::deallocate(m_fontData, 0, false);
+            m_fontData = nullptr;
         }
         if (s_debDraw != nullptr) {
             delete s_debDraw;
@@ -4294,6 +4293,7 @@ bool DevFileTh::icbError(ml::CERR_STRUCT*) {
 }
 
 void DevFileTh::registArchive(MEDIA media, const char* path, const char* name, const char* root) {
+    int size;
     if (mm::mtl::PtrSingleton<DevFileTh>::get() == nullptr) {
         dvfl_detail::ReserveArchiveParam param;
         param.m_media = media;
@@ -4307,11 +4307,12 @@ void DevFileTh::registArchive(MEDIA media, const char* path, const char* name, c
     param.m_hMem = WorkRoot::getMemTMP();
     param.m_path = path;
     param.m_align = 0x10;
-    int size = 0;
-    void* data = readFileBlock(param, &size, nullptr);
+    size = 0;
+    // SW2 frees it with a sized delete of size 1 (_ZdlPvm): the block is a byte buffer
+    unsigned char* data = static_cast<unsigned char*>(readFileBlock(param, &size, nullptr));
     if (data != nullptr && size > 0) {
         mm::mtl::PtrSingleton<DevFileArchiver>::get()->addArchive(media, data, size, root, name);
-        operator delete(data);
+        delete data;
     }
 }
 

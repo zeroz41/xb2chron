@@ -451,6 +451,7 @@ void DrPixlPostObjMotionBlur2::lastRender() {
     grlib::CGLibCtlVertex::setVertex(*m_vertex[m_vertexIdx]);
     grlib::CGLibCtlVertex::renderVertex((GrlPrimitiveType)0, m_vertex[m_vertexIdx]->m_num);
     DrAPGxType::setupBlend(0);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 void DrPixlPostObjMotionBlur2::calcVelocityBlur() {
