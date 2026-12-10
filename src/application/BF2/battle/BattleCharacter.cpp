@@ -566,7 +566,7 @@ void BattleCharacter::ActionCommandBladeArts(const ActionCommand* cmd, ActionCom
 }
 
 void BattleCharacter::ActionCommandEndBladeArts() {
-    if (m_actionID == ACTION_BLADE_ARTS && m_moveData.isZero() && pad_EEE != 1 && pad_EEE != 0x15) {
+    if (m_actionID == ACTION_BLADE_ARTS && m_moveData.isZero() && m_animID != 1 && m_animID != 0x15) {
         SetAnimation(static_cast<ANIM_ID>(1), true, 0, 0, false, true);
         pad_F04_4 = false;
         pad_F04_5 = false;
@@ -1841,7 +1841,7 @@ void BattleCharacter::WarpMirrorCoppy() {
         gf::GF_OBJ_HANDLE* handle = GetCharacterParameterConst(false)->m_driverHandle;
         BattleCharacter* driver = CharacterManager::sys()->GetCharacterConst(handle);
         driver->pad_105D = true;
-        if (pad_EEE == driver->pad_105C) {
+        if (m_animID == driver->pad_105C) {
             if (pad_CD4 == driver->pad_1058) {
                 float frame = GetAnimationFrame();
                 float rest = driver->pad_1050 - frame;
@@ -2804,7 +2804,7 @@ bool BattleCharacter::IsSlide(bool flag) const {
         if (IsBlade(false)) {
             return false;
         }
-        if (m_state == 10) {
+        if (GetState() == 10) {
             return false;
         }
     }
@@ -2812,7 +2812,7 @@ bool BattleCharacter::IsSlide(bool flag) const {
         if (IsBlade(false)) {
             return false;
         }
-        if (pad_EEE != 6) {
+        if (GetAnimID() != 6) {
             return false;
         }
     }

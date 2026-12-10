@@ -4465,7 +4465,7 @@ void GmkSquad::seqUpdate(float) {
 GmkSquadLeader* GmkSquad::getBindedGmkSquadLeader() const {
     if (m_acc.isValid()) {
         IGmkList* members = static_cast<GmkSquadLeader*>(m_acc.m_gmk)->getBindedSquadMemberList();
-        if (members != nullptr && members->getInstNum() != 0 && pad_70 != 0) {
+        if (members != nullptr && members->getInstNum() != 0 && m_memberNum != 0) {
             return static_cast<GmkSquadLeader*>(m_acc.m_gmk);
         }
     }
@@ -4473,7 +4473,7 @@ GmkSquadLeader* GmkSquad::getBindedGmkSquadLeader() const {
 }
 
 bool GmkSquadNavi::getPosRotY(mm::Vec3& pos, float& rotY) const {
-    if (isInSquad() && m_info.m_squad->isValid()) {
+    if (isInSquad() && GmkSquad::isValid(m_info.m_squad)) {
         m_info.m_squad->getPosRotY(pos, rotY, m_index);
         pos += pad_30;
         return true;
@@ -5993,13 +5993,13 @@ void GmkCamp::update(float) {
         const mm::Vec3* pos = m_pos;
         float distSq = m_popDistSq;
         if (DistCond::isMatch(distSq, *pos)) {
-            if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            if (!hasGob()) {
                 createGfObjHandle();
             }
             return;
         }
     }
-    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+    if (hasGob()) {
         gf::GfObjAcc acc(m_gob);
         if (acc.m_obj != nullptr) {
             acc.setUserData(gf::GfObjUserData(0), 0);
@@ -6876,13 +6876,13 @@ void GmkKizunaTalk::update(float) {
         const mm::Vec3* pos = m_pos;
         float distSq = m_popDistSq;
         if (DistCond::isMatch(distSq, *pos)) {
-            if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            if (!hasGob()) {
                 createGfObjHandle();
             }
             return;
         }
     }
-    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+    if (hasGob()) {
         gf::GfObjAcc acc(m_gob);
         if (acc.m_obj != nullptr) {
             acc.setUserData(gf::GfObjUserData(0), 0);
@@ -7698,7 +7698,7 @@ void GmkMobInsts::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& g
 bool GmkMob::PopXformFinder::findPosRot(mm::Vec3& pos, mm::Vec3& rot) const {
     GmkSquad* squad = m_gmk->m_insts.m_squad;
     unsigned int num;
-    if (squad != nullptr && (num = m_gmk->getGobInstNum()) != 0 && num < squad->pad_70) {
+    if (squad != nullptr && (num = m_gmk->getGobInstNum()) != 0 && num < squad->m_memberNum) {
         gf::GfObjAcc acc(m_gmk->getGobInst(0));
         if (!acc.isValidTransform()) {
             return false;
@@ -10030,27 +10030,27 @@ void GmkSquad::seqInit(float) {
     }
     const GmkSquadLeader::Data* data = leader->getData();
     if (data->m_memberDefType == 1) {
-        pad_70 = data->m_lastMember + 1 - data->m_firstMember;
+        m_memberNum = data->m_lastMember + 1 - data->m_firstMember;
     } else if (data->m_memberDefType == 2) {
-        pad_70 = m_info.pad_8;
+        m_memberNum = m_info.pad_8;
     }
     m_vec3s.destroy();
     m_vec3s.setAllocator(fw::FrameworkMemory::getAllocator(5));
-    m_vec3s.reserve(pad_70);
-    for (unsigned int i = 0; i < pad_70; ++i) {
+    m_vec3s.reserve(m_memberNum);
+    for (unsigned int i = 0; i < m_memberNum; ++i) {
         m_vec3s.push_back(mm::Vec3::zero);
     }
     m_floats.destroy();
     m_floats.setAllocator(fw::FrameworkMemory::getAllocator(5));
-    m_floats.reserve(pad_70);
-    for (unsigned int i = 0; i < pad_70; ++i) {
+    m_floats.reserve(m_memberNum);
+    for (unsigned int i = 0; i < m_memberNum; ++i) {
         m_floats.push_back(0.0f);
     }
     updatePosRotY(false);
     m_bools.destroy();
     m_bools.setAllocator(fw::FrameworkMemory::getAllocator(5));
-    m_bools.reserve(pad_70);
-    for (unsigned int i = 0; i < pad_70; ++i) {
+    m_bools.reserve(m_memberNum);
+    for (unsigned int i = 0; i < m_memberNum; ++i) {
         m_bools.push_back(false);
     }
     m_seq = &GmkSquad::seqUpdate;

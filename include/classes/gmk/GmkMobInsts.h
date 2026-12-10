@@ -135,7 +135,7 @@ public:
     // row names one (the name is not the original's)
     bool isValid() const {
         return m_gobInsts != nullptr &&
-               (m_bdatInfo.m_squadId == 0 || (m_squad != nullptr && m_squad->isValid()));
+               (m_bdatInfo.m_squadId == 0 || GmkSquad::isValid(m_squad));
     }
     // dispose clears these three; create sets them: the gimmick, its list's BDAT table and its row (the names are
     // not the original's)

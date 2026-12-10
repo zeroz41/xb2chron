@@ -49,6 +49,9 @@ public:
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(0x3e);
     gf::GF_OBJ_HANDLE* m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);  // 0x48: dispose destroys it unless it is -1 (the name is not the original's)
+    // whether it has its object; update tests it through this after DistCond::isMatch, where a plain read of m_gob
+    // is speculated and merged with the distance test (the name is not the original's)
+    bool hasGob() const { return m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1); }
     // fields: size from the stride 0x60: Vector<GmkCamp>::resize resize
     // 0x50: create squares the float of BDAT table 0x7B's member 0 at row 0x58; update keeps the game object only while
     // the interest point is that close (squared distance; the name is not the original's)

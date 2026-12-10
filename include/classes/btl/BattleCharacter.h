@@ -902,7 +902,8 @@ public:
     unsigned int pad_EE8_26 : 6;
     // SetRimBloom's: bit 0 for RIMBLOOM_ID 0, one of bits 1-8 for the ids 1-8 (the name is not the original's)
     unsigned short m_rimBloomFlags;
-    unsigned char pad_EEE;
+    // the ANIM_ID SetAnimationCallback last set (it stores its id here; the name is not the original's)
+    unsigned char m_animID;
     // the index TalkManager's PlayVoice and GetPlayVoiceID take for the character (Utility::AI_PlayVoice; the name
     // is not the original's)
     signed char m_voiceIndex;
@@ -1092,7 +1093,7 @@ public:
     unsigned char pad_102F;
     float pad_1030;
     unsigned char pad_1034[0xC];
-    // a blade's WarpMirrorCoppy warps to its driver's pad_1040 when its pad_EEE and pad_CD4 match the driver's
+    // a blade's WarpMirrorCoppy warps to its driver's pad_1040 when its m_animID and pad_CD4 match the driver's
     // pad_105C and pad_1058, and sets the driver's pad_105D (meanings unknown)
     mm::Vec3 pad_1040;
     float pad_1050;
@@ -1215,6 +1216,11 @@ public:
     // they read it through GetMoveState (the accessor's name is not the original's). GetRescueTarget's one 8-byte
     // load is GVN widening its two loads.
     int GetMoveState() const { return m_aiMove.m_state & 0xFF; }
+    // IsSlide reads m_state and m_animID after its IsBlade calls through accessors: a direct read is a plain load
+    // that SimplifyCFG speculates before inlining and merges with IsBlade into one test, where the original tests
+    // them in branches of their own (the names are not the original's)
+    unsigned char GetState() const { return m_state; }
+    unsigned char GetAnimID() const { return m_animID; }
     AI_MOVE m_aiMove;
     AI_MOVE_FLAGS m_aiMoveFlags;
     unsigned char pad_1144[0xC];

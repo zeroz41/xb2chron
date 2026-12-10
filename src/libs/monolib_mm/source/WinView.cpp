@@ -1547,10 +1547,7 @@ WinProc::~WinProc() {}
 
 bool WinProc::wkStandbyLogout() {
     pssDetachView();
-    WinViewRoot* views = mm::mtl::PtrSingleton<WinViewRoot>::get();
-    if (views != nullptr) {
-        views->invalidProc(this);
-    }
+    WinViewRoot::invalidProc(this);
     return WorkObj::wkStandbyLogout();
 }
 

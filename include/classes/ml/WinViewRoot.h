@@ -17,11 +17,14 @@ public:
     static WinViewRoot* create(WorkObj* parent);
     // 1.0.0 only (3.0.1 dropped it): sets the flag WinViewRoot::renderView reads (the parameter name is not the original's)
     static void cutOff(bool off);
-    // forgets proc as the current process (inline: WinProc::wkStandbyLogout; the name is not the original's)
-    void invalidProc(const WorkObj* proc) {
-        if (m_currentProc == proc || m_currentWork == proc) {
-            m_currentWork = nullptr;
-            m_currentProc = nullptr;
+    // forgets proc as the current process (inline: WinProc::wkStandbyLogout; the name is not the original's). Static
+    // like invalidCurrent, on the instance pointer: the original tests the two fields in branches of their own, which
+    // a member (this is dereferenceable) merges into one test
+    static void invalidProc(const WorkObj* proc) {
+        WinViewRoot* root = get();
+        if (root != nullptr && (root->m_currentProc == proc || root->m_currentWork == proc)) {
+            root->m_currentWork = nullptr;
+            root->m_currentProc = nullptr;
         }
     }
     // the view the work id wid names, if the root holds it (the parameter name is not the original's)
