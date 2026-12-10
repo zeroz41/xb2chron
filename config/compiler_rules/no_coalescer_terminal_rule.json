@@ -1,0 +1,65 @@
+{
+ "about": [
+  "build.clang_patches rule `no-coalescer-terminal-rule`: the register coalescer works without the terminal rule again,",
+  "as LLVM 19 did. In a loop whose pointer steps down (`p -= 40` then `p != end`), LLVM 22 joins the incoming copy and",
+  "emits `stur xzr, [x9, #-8]`, `sub x9, x9, #40`, `cmp x9, x8`; LLVM 19 joins the latch copy and keeps the new value",
+  "in its own register: `sub x10, x9, #40`, `stur xzr, [x9, #-8]`, `mov x9, x10`, `cmp x10, x8`, as the game does.",
+  "RegisterCoalescer.cpp's hidden option `terminal-rule` (RegisterCoalescer::applyTerminalRule) was cl::init(false) in",
+  "LLVM 19 to 21; e95f6fa123de (#161621) and dfdada1b78ae (#165962, LLVM 22) turned it on for every target. The rule",
+  "is a byte patch in that file's static initializer: the bool behind cl::init() is stored as false, so the option",
+  "starts false exactly as `-mllvm -terminal-rule=false` would set it (a cflag would also reach the LLVM 19 optimiser,",
+  "which has the same option off already).",
+  "It follows `no-usubsat-one-lowering` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use and no-usubsat-one-lowering, in",
+  "that order) made from the official release. It checks each edit's `old` bytes first and the result against",
+  "`patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the instruction (virtual address)",
+  "it changes. A macOS copy's ad hoc code signature gets the changed page's hash after the edits",
+  "(build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering`",
+   "sha256": "438d1d28eae0b10341d5effe1d856baceea8da076a7ca3653c5a00316918cbcd",
+   "patched_sha256": "a5e45eeae2f1843b695a9c9c1ea227904c3b8ba76455fc48cfad5bf5b547e70c",
+   "edits": [
+    {
+     "offset": "0xc0ed7cf",
+     "old": "b001",
+     "new": "b000",
+     "why": "0xc0ed7cf `mov al, 0` instead of `mov al, 1` in RegisterCoalescer.cpp's static initializer, the bool behind cl::init() of the `terminal-rule` option (UseTerminalRule), so the option starts false as in LLVM 19"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering`",
+   "sha256": "a39672cea37dda87689d4493b6cbf70104fad476682c7a0239045240f925ef04",
+   "patched_sha256": "4ed8ab51823fd57c2dca95e0e7d9b64fbb36ab78b68d7bf55db7824f1acfe38a",
+   "edits": [
+    {
+     "offset": "0x10c61ef",
+     "old": "44883b",
+     "new": "c60300",
+     "why": "0x1410c6def `mov byte ptr [rbx], 0` instead of `mov byte ptr [rbx], r15b` in RegisterCoalescer.cpp's static initializer, the bool behind cl::init() of the `terminal-rule` option (UseTerminalRule), so the option starts false as in LLVM 19"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering`",
+   "sha256": "55eb48715611680de6680e126c50b5b2db33f92c56036bdc364143c6c28ac5cf",
+   "patched_sha256": "167341a53eb255c80ce061240e3b860e438648c663b0c151dc4aa374f33a2293",
+   "edits": [
+    {
+     "offset": "0x1a795d0",
+     "old": "f6330039",
+     "new": "ff330039",
+     "why": "0x101a795d0 `strb wzr, [sp, #0xc]` instead of `strb w22, [sp, #0xc]` in RegisterCoalescer.cpp's static initializer, the bool behind cl::init() of the `terminal-rule` option (UseTerminalRule), so the option starts false as in LLVM 19"
+    }
+   ]
+  }
+ ]
+}
