@@ -2326,7 +2326,7 @@ void GmkCamera::create(const CreateInfo& info) {
     } else {
         m_camera = gf::GimmickCamera::create(info.m_name.m_str);
     }
-    static_cast<gf::GimmickCamera*>(m_camera.get())->setAuto(info.pad_105);
+    static_cast<gf::GimmickCamera*>(m_camera.get())->setAuto(info.m_isAuto);
     m_seq = &GmkCamera::seqWaitToLoaded;
     gf::GfGameManager::setStopMainMenuOpenForGimmick(true);
 }
@@ -2340,14 +2340,14 @@ bool GmkCamera::isEnd() const {
     return static_cast<gf::GimmickCamera*>(m_camera.get())->isPlayEnd();
 }
 
-// once the camera is loaded: an auto camera is pushed (after GfPlayFactory::createGmkCamera when pad_106 is set);
+// once the camera is loaded: an auto camera is pushed (after GfPlayFactory::createGmkCamera when m_usePlayFactory is set);
 // then waits for its end
 void GmkCamera::seqWaitToLoaded(float) {
     if (!isLoaded()) {
         return;
     }
-    if (m_info.pad_105) {
-        if (m_info.pad_106 && !gf::GfPlayFactory::createGmkCamera(m_camera)) {
+    if (m_info.m_isAuto) {
+        if (m_info.m_usePlayFactory && !gf::GfPlayFactory::createGmkCamera(m_camera)) {
             return;
         }
         fw::CameraManager::sys()->m_layers[0].push(m_camera, 0.0f);
@@ -2371,9 +2371,9 @@ void GmkCamera::update(float dt) {
 
 void GmkCamera::play() { m_seq = &GmkCamera::seqWaitToPlay; }
 
-// pushes the camera (after GfPlayFactory::createGmkCamera when pad_106 is set) and plays it, then waits for its end
+// pushes the camera (after GfPlayFactory::createGmkCamera when m_usePlayFactory is set) and plays it, then waits for its end
 void GmkCamera::seqWaitToPlay(float) {
-    if (m_info.pad_106 && !gf::GfPlayFactory::createGmkCamera(m_camera)) {
+    if (m_info.m_usePlayFactory && !gf::GfPlayFactory::createGmkCamera(m_camera)) {
         return;
     }
     fw::CameraManager::sys()->m_layers[0].push(m_camera, 0.0f);
@@ -3402,7 +3402,7 @@ void GmkRoutedNpc::validateDisp() const {
         return;
     }
     bool disp;
-    if (pad_79) {
+    if (m_isDisp) {
         // the original calls getGmkType here and drops its answer
         getGmkType();
         disp = true;
@@ -4231,8 +4231,8 @@ void GmkSalvage::dispose() {
 void GmkSalvage::update(float dt) {
     AGmkBase::update(dt);
     if (isValid()) {
-        if (pad_129) {
-            pad_129 = 0;
+        if (m_isTboxDepopPending) {
+            m_isTboxDepopPending = false;
             const mm::mtl::FixedVector<GmkSalvageLocator*, 3>& tboxes = m_tboxLocators;
             for (unsigned int i = 0, n = tboxes.size(); i < n; i++) {
                 GmkSalvageLocator* locator = tboxes[i];
@@ -4634,7 +4634,7 @@ void GmkSalvageLocator::update(float dt) {
 
 void GmkSalvageLocator::syncDepopTboxes() {
     if (m_createInfo.m_data[0] == 4 && !m_enemyDead && !m_enemyHomeToPlayerAccess && m_salvage != nullptr) {
-        m_salvage->pad_129 = 1;
+        m_salvage->m_isTboxDepopPending = true;
     }
 }
 
@@ -5070,7 +5070,7 @@ void GmkEnemyWave::seqWaitPlayerIntoPhantom(float) {
         }
         m_seq = &GmkEnemyWave::seqUpdate;
         if (gf::GfGameManager::isGameTypeIra() && m_sealedStone != nullptr) {
-            m_sealedStone->pad_6c = 1;
+            m_sealedStone->m_isWaveActive = true;
         }
         gf::GfGameManager::setStopMainMenuOpenForGimmick(true);
     }
@@ -5225,14 +5225,14 @@ void GmkEnemyWave::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
     }
     m_seq = &GmkEnemyWave::seqUpdate;
     if (gf::GfGameManager::isGameTypeIra() && m_sealedStone != nullptr) {
-        m_sealedStone->pad_6c = 1;
+        m_sealedStone->m_isWaveActive = true;
     }
     gf::GfGameManager::setStopMainMenuOpenForGimmick(true);
 }
 
 void GmkEnemyWave::seqAbort(float) {
     if (gf::GfGameManager::isGameTypeIra() && m_sealedStone != nullptr) {
-        m_sealedStone->pad_6c = 0;
+        m_sealedStone->m_isWaveActive = false;
     }
     if (gf::GfGameManager::isGameTypeIra()) {
         for (WaveInfo& entry : m_entries) {
@@ -6209,7 +6209,7 @@ void GmkSealedStoneList::postDelayedUpdateProgress(GmkSealedStone* stone, float 
 
 // a new progress while it runs: the finishing sound and effect at 1 (and it stops), the feedback ones in between
 void GmkSealedStone::updateProgress(float progress) {
-    if (m_seq != &GmkSealedStone::seqUpdate || !pad_6c) {
+    if (m_seq != &GmkSealedStone::seqUpdate || !m_isWaveActive) {
         return;
     }
     float prev = pad_68;
@@ -7842,7 +7842,7 @@ void GmkMobInsts::disposeGobInsts(bool fade) {
             m_seq = &GmkMobInsts::seqWaitToFadeOutOfGobInst;
             return;
         }
-        m_gobInsts->destroy();
+        m_gobInsts->clear();
         m_popInfo.m_popNum = 0;
         m_popInfo.m_mobIds.clear();
     }
@@ -7860,7 +7860,7 @@ void GmkMobInsts::createGobInsts() {
 // back to popping once every object has faded out
 void GmkMobInsts::seqWaitToFadeOutOfGobInst(const UpdateInfo& info) {
     if (getGobInstNum() == 0) {
-        m_gobInsts->destroy();
+        m_gobInsts->clear();
         m_popInfo.m_popNum = 0;
         m_popInfo.m_mobIds.clear();
         m_seq = &GmkMobInsts::seqUpdatePopDepop;
@@ -9641,7 +9641,7 @@ bool GmkDoor::createGmkCamera(const char* name, unsigned char attr, bool play) {
     GmkCamera::CreateInfo info;
     info.m_name = name;
     info.m_attr = attr;
-    info.pad_106 = play;
+    info.m_usePlayFactory = play;
     const BdatInfo* bdatInfo = getBdatInfo();
     if (bdatInfo->m_gmkCamPos) {
         info.validateTransform(bdatInfo->m_lodModel);
@@ -10420,10 +10420,9 @@ bool GmkMapGimmick::validateEffectWithoutLodControl(int lodId, bool flag) const 
         }
     }
     gf::GfFieldLod* fieldLod = gf::GfFieldLod::sys();
-    ml::ScnObjModel* model = fieldLod->m_coliAnim.m_info.m_model;
-    if (model != nullptr && fieldLod->m_coliAnim.m_info.m_lod != nullptr) {
+    if (fieldLod->isColiAnimCreated()) {
         unsigned short id = fieldLod->m_lodIds[lodId - fieldLod->m_idTop];
-        ml::ScnObjAccSeamPos seam(model);
+        ml::ScnObjAccSeamPos seam(fieldLod->m_coliAnim.m_info.m_model);
         int max = seam.getMax();
         for (int i = 0; i < max; i++) {
             ml::ScnObjAccPartsPos parts = seam.getObj(i);

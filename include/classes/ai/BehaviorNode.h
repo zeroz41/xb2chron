@@ -21,7 +21,7 @@ public:
         if (m_active != active) {
             m_active = active;
             if (m_flags & 1) {
-                Event event;
+                ActivateEvent event;
                 event.m_type = 1;
                 event.m_active = active;
                 onEvent(blackBoard, event);

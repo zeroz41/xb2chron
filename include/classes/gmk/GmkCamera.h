@@ -17,16 +17,18 @@ public:
     // what create() builds the camera from (GfFieldMapGimmick::create fills one; the names are not the original's)
     class CreateInfo {
     public:
-        CreateInfo() : m_attr(0), pad_105(true), pad_106(0), m_hasTransform(false), m_pos(mm::Vec3::zero), m_rotY(0.0f) {}
+        CreateInfo() : m_attr(0), m_isAuto(true), m_usePlayFactory(false), m_hasTransform(false), m_pos(mm::Vec3::zero), m_rotY(0.0f) {}
         // the transform of the LOD object with that id (GfFieldLod::findTransform); sets m_hasTransform
         bool validateTransform(unsigned short lodId);
         // the object's world transform (GfObjAcc::getWorldTransformNoSync); sets m_hasTransform
         bool validateTransform(gf::GF_OBJ_HANDLE* handle);
         mm::mtl::FixStr<256> m_name;  // the row's gmkCamName
         unsigned char m_attr;         // the row's camGim_ATR when nonzero
-        bool pad_105;                 // 1 by default; GfFieldMapGimmick::create stores 0 to it; create() passes it to
+        bool m_isAuto;                // 1 by default; GfFieldMapGimmick::create stores 0 to it; create() passes it to
                                       // GimmickCamera::setAuto
-        unsigned char pad_106;
+        // set: the wait sequences build the camera with GfPlayFactory::createGmkCamera first (GmkDoor::createGmkCamera
+        // stores its play flag; tested as a bool); the name is not the original's
+        bool m_usePlayFactory;
         bool m_hasTransform;  // set by validateTransform
         // 0x108: alignment gap (create copies the info member-wise and skips these 8 bytes)
         mm::Vec3 m_pos;  // set by validateTransform

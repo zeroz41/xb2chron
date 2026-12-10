@@ -419,11 +419,8 @@ void WorkUtil::setDispLogH(bool dispLogH) {
 }
 }  // namespace ml
 
-template ml::reslist<ml::IThreadValue*>::~reslist();
 
-template ml::reslist<ml::TJOB*>::~reslist();
 
-template ml::_reslist_base<ml::TJOB*>::~_reslist_base();
 
 namespace ml {
 

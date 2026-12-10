@@ -25,17 +25,11 @@ public:
         d = -this->normal.dot(pos);
     }
 
-    // facing normal (made length 1; one too short becomes zero) at distance d (BlackBoardField's wall plane)
+    // facing normal (made length 1 by the estimate; one too short becomes zero) at distance d (BlackBoardField's
+    // wall plane). Switch 2 normalizes with the NEON estimate (frsqrte/frsqrts, facge/bic) where Switch 1 divided
+    // by the length: AIAgentField::setup's inlined BlackBoardField constructor
     Plane(const Vec3& normal, float d) : normal(normal) {
-        float length = this->normal.length();
-        if (length <= 1e-6f) {
-            this->normal = Vec3::zero;
-        } else {
-            float scale = 1.0f / length;
-            this->normal.x = scale * this->normal.x;
-            this->normal.y = scale * this->normal.y;
-            this->normal.z = scale * this->normal.z;
-        }
+        this->normal.normalizeEst();
         this->d = d;
     }
 

@@ -5591,11 +5591,8 @@ DevGraphCB::DevGraphCB() {
 
 }  // namespace ml
 
-template ml::reslist<ml::IDevFontInfo*>::~reslist();
 
-template ml::reslist<ml::DevGraphCB*>::~reslist();
 
-template ml::reslist<ml::GraphQue*>::~reslist();
 
 namespace ml {
 
@@ -5615,7 +5612,15 @@ DevGraphCB::~DevGraphCB() {
 }
 }  // namespace ml
 
-template ml::_reslist_base<ml::GraphQue*>::~_reslist_base();
+namespace ml {
+// out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
+// release inlined; 2.0.0 names it)
+DevGraphQue::~DevGraphQue() {}
+}  // namespace ml
+
+// the list's table and deleting destructor come from DevGraphQue's constructor, not written yet; until then an
+// explicit instantiation emits them (which keeps the destructor it calls out of line)
+template ml::reslist<ml::GraphQue*>::~reslist();
 
 namespace ml {
 }  // namespace ml
