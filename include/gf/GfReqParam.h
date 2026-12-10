@@ -97,11 +97,11 @@ public:
 class GfMapjumpInfo {
 public:
     // inline (no symbol; SeqManager::start_areajump/end_areajump build one on the stack). The original's stores fix
-    // the body's order: the positions, m_kind, then m_flags reset as one (a 7-byte memset) and m_startChapter
+    // the body's order: the positions, m_kind, then m_flags reset as one (one 8-byte word) and m_startChapter
     // and pad_162 set true afterwards
     explicit GfMapjumpInfo(unsigned int map) : m_map(map), pad_4(0), pad_8(-1), pad_C(1.0f) {
-        m_kind = 0;
         m_flags = Flags();
+        m_kind = 0;
         m_flags.m_startChapter = true;
         m_flags.pad_162 = true;
     }
@@ -109,8 +109,8 @@ public:
     // positions are reset from a temporary: the original loads Vec3::zero's three floats before the first store
     GfMapjumpInfo() : m_map(0), pad_4(0), pad_8(-1), pad_C(1.0f) {
         m_posInfo = GfPartyPosInfo();
-        m_kind = 0;
         m_flags = Flags();
+        m_kind = 0;
     }
 
     // for a game loaded from save data (GfManager::startGame: the saved map, position and rotation in radians,
@@ -127,7 +127,7 @@ public:
     // GfGameParty::setupPartyPositionByPartyPosition and createPos assigns one; GfMapjumpInfo's copy copies each
     // position's Vec3, then the float and the bool). The name is not the original's
     GfPartyPosInfo m_posInfo;
-    // seven bytes the constructor value-initializes as one (a 7-byte memset); the names are not the original's
+    // eight bytes the constructor value-initializes as one; the names are not the original's
     struct Flags {
         bool m_fromSaveData;
         bool m_startChapter;
@@ -138,9 +138,11 @@ public:
         bool m_stopPlayer;
         unsigned char pad_165;
         unsigned char pad_166;
+        // Switch 2: the eighth byte is part of the block (its constructors zero and its copies move 0x160 as one
+        // 8-byte word, Switch 1 a 7-byte memset)
+        unsigned char pad_167;
     };
     Flags m_flags;  // 0x160
-    unsigned char pad_167;
     unsigned int m_kind;  // setupForSaveData's 1
 };
 
