@@ -26,7 +26,8 @@ public:
     ~StateMachine();
     void setup(const ResASM& res, unsigned int count, mm::mtl::IAllocator& allocator);
     AsmState* createState(const ResStateData& res);
-    void cleanup();
+    // detach: the states detach from the blender first (Switch 2: ASMControl's destructor passes false)
+    void cleanup(bool detach);
     void update(float dt);
     // Switch 2: drops the state's reference, first keeping it in m_stateList when m_states does not hold it under its
     // name (update, doTrans and setState call it for the state blended out)

@@ -3,7 +3,7 @@
 
 #include "layer/LayerAccObjBase.h"
 
-namespace layer { class LayerBase; }
+namespace layer { class LayerBase; class LayerObjTopDef; class LayerObjTopMaskObj; }
 
 namespace layer {
 // how a default object is drawn as a gauge (0: not one; UIImageObject's setExtType maps its types 1-4 to 3, 1, 4, 2)
@@ -19,6 +19,11 @@ public:
     unsigned short getIconMax() const;  // the last icon number (one less than the count)
     void setGauge(LAYER_GAUGE gauge);
     LAYER_GAUGE getGauge() const;
+
+private:
+    // the object seen as each of the two kinds that carry icons (type 1 and type 7)
+    LayerObjTopDef* topDef() const;
+    LayerObjTopMaskObj* topMaskObj() const;
 };
 }  // namespace layer
 

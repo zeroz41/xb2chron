@@ -33,6 +33,10 @@ public:
     LayerTextureObj* m_texture;  // resourceInit sets it up; getTexture returns its first (the name is not the original's)
     unsigned short m_iconNum;  // setIconNum / getIconNum
     unsigned short m_iconMax;  // getIconMax
+    // 0x4B4 (SW2): an icon number per LayerManager stack index, -1 when none waits (the constructor sets all three):
+    // setIconNum stores it in the s_nStkIdx entry off 30 fps (as LayerObjTopDef's m_iconNumReq; the name is not the
+    // original's)
+    short m_iconNumReq[3];
 };
 }  // namespace layer
 

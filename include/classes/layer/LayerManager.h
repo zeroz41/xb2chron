@@ -74,6 +74,11 @@ public:
     float m_pixelScale;  // 0x98: 0.003125 = 1/320 (the name is not the original's)
     LayerCoordinate m_coordinate;  // LayerAccManager::set/getCoordinate
     LayerMemHandleAllocator m_allocator;  // 0xA0: over m_workHandle
+    // 0xB0 (SW2): the constructor clears it; what uses it is not known (the name is not the original's)
+    void* m_reservedB0;
+    // 0xB8 (SW2): the job group the constructor takes from WorkCpu::createGroupHandle (and enters fn_710090F650 in
+    // with entryJobThread); finalRender syncs it before it draws (the name is not the original's)
+    int m_jobGroup;
     virtual void begin();  // slot 2
     virtual void end();  // slot 3
     virtual void apply(ml::IDrDrawWorkInfo const*);  // slot 4

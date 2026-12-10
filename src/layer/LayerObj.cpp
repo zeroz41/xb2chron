@@ -1664,10 +1664,25 @@ void LayerObjTopMemObj::setRender(bool render) {
 }
 void LayerObjTopMemObj::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     m_viewData = view->m_viewData;
+    // Switch 2: a rendered object takes the LayerShdManager's base size as its pixel size, else its memory size
+    if (m_renderFlags & RENDER_ON) {
+        LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+        m_renderInfo.m_pixelWidth = static_cast<int>(shdManager->m_baseWidth);
+        m_renderInfo.m_pixelHeight = static_cast<int>(shdManager->m_baseHeight);
+    } else {
+        m_renderInfo.m_pixelWidth = m_memSize.m_width;
+        m_renderInfo.m_pixelHeight = m_memSize.m_height;
+    }
     m_dispInfo.m_minX = m_dispInfo.m_minY = -100000.0f;
     m_dispInfo.m_maxX = m_dispInfo.m_maxY = 100000.0f;
     LayerObjUtil::calcDispInfo(m_dispInfo, matrix, m_renderInfo);
-    if (!(m_stateFlags & STATE_NO_DRAW)) updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+    if (!(m_stateFlags & STATE_NO_DRAW)) {
+        updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+        // Switch 2: an opaque cover object lets the next frame skip what is drawn before it
+        if ((m_stateFlags & STATE_COVER) && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopMemObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;

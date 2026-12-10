@@ -75,18 +75,22 @@ AsmState* StateMachine::createState(const ResStateData& res) {
     }
 }
 
-void StateMachine::cleanup() {
-    if (m_pState) {
-        m_pState->dettach(m_pBlender);
-        m_pState = nullptr;
+void StateMachine::cleanup(bool detach) {
+    // Switch 2: the detaching is optional, the states are let go either way (the rest of the Switch 2 body, which
+    // also clears m_stateList and frees setup's block, is not written)
+    if (detach) {
+        if (m_pState) {
+            m_pState->dettach(m_pBlender);
+        }
+        if (m_pPrevState) {
+            m_pPrevState->dettach(m_pBlender);
+        }
+        for (AdditiveMap::iterator n = m_additives.begin(); n != m_additives.end(); ++n) {
+            n->second.m_state->dettach(m_pBlender);
+        }
     }
-    if (m_pPrevState) {
-        m_pPrevState->dettach(m_pBlender);
-        m_pPrevState = nullptr;
-    }
-    for (AdditiveMap::iterator n = m_additives.begin(); n != m_additives.end(); ++n) {
-        n->second.m_state->dettach(m_pBlender);
-    }
+    m_pState = nullptr;
+    m_pPrevState = nullptr;
     m_additives.clear();
     m_states.clear();
 }

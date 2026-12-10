@@ -275,19 +275,43 @@ void LayerAccObjBase::fn_710090E2B0(bool on) { static_cast<LayerObj*>(m_layer)->
 
 LayerAccDefObj::LayerAccDefObj(LayerBase* layer) : LayerAccObjBase(layer) {}
 
+inline LayerObjTopDef* LayerAccDefObj::topDef() const {
+    return static_cast<LayerObjTopDef*>(m_layer);
+}
+
+inline LayerObjTopMaskObj* LayerAccDefObj::topMaskObj() const {
+    return static_cast<LayerObjTopMaskObj*>(m_layer);
+}
+
 void LayerAccDefObj::setParm(float param) {
     if (m_layer->m_objType == 1) {
-        static_cast<LayerObjTopDef*>(m_layer)->m_param = param;
+        topDef()->m_param = param;
     }
 }
 
 void LayerAccDefObj::setIconNum(unsigned short num) {
+    // Switch 2: at 30 fps the number is set at once; otherwise it waits in the s_nStkIdx entry, and a new number
+    // stops the copies blending into it
+    if (ml::DevGraph::fn_7100B871A0() == 30) {
+        switch (m_layer->m_objType) {
+        case 1:
+            topDef()->m_iconNum = num;
+            break;
+        case 7:
+            topMaskObj()->m_iconNum = num;
+            break;
+        }
+        return;
+    }
+    if (topDef()->m_iconNum != num) {
+        static_cast<LayerObj*>(m_layer)->m_work.m_cpu->m_value.m_blend = false;
+    }
     switch (m_layer->m_objType) {
     case 1:
-        static_cast<LayerObjTopDef*>(m_layer)->m_iconNum = num;
+        topDef()->m_iconNumReq[LayerManager::s_nStkIdx] = num;
         break;
     case 7:
-        static_cast<LayerObjTopMaskObj*>(m_layer)->m_iconNum = num;
+        topMaskObj()->m_iconNumReq[LayerManager::s_nStkIdx] = num;
         break;
     }
 }
@@ -295,9 +319,9 @@ void LayerAccDefObj::setIconNum(unsigned short num) {
 unsigned short LayerAccDefObj::getIconNum() const {
     switch (m_layer->m_objType) {
     case 1:
-        return static_cast<LayerObjTopDef*>(m_layer)->m_iconNum;
+        return topDef()->m_iconNum;
     case 7:
-        return static_cast<LayerObjTopMaskObj*>(m_layer)->m_iconNum;
+        return topMaskObj()->m_iconNum;
     }
     return 0;
 }
@@ -305,22 +329,22 @@ unsigned short LayerAccDefObj::getIconNum() const {
 unsigned short LayerAccDefObj::getIconMax() const {
     switch (m_layer->m_objType) {
     case 1:
-        return static_cast<LayerObjTopDef*>(m_layer)->m_iconMax;
+        return topDef()->m_iconMax;
     case 7:
-        return static_cast<LayerObjTopMaskObj*>(m_layer)->m_iconMax;
+        return topMaskObj()->m_iconMax;
     }
     return 0;
 }
 
 void LayerAccDefObj::setGauge(LAYER_GAUGE gauge) {
     if (m_layer->m_objType == 1) {
-        static_cast<LayerObjTopDef*>(m_layer)->m_gauge = gauge;
+        topDef()->m_gauge = gauge;
     }
 }
 
 LAYER_GAUGE LayerAccDefObj::getGauge() const {
     if (m_layer->m_objType == 1) {
-        return static_cast<LAYER_GAUGE>(static_cast<LayerObjTopDef*>(m_layer)->m_gauge);
+        return static_cast<LAYER_GAUGE>(topDef()->m_gauge);
     }
     return static_cast<LAYER_GAUGE>(0);
 }
@@ -786,6 +810,8 @@ void LayerManager::apply(const ml::IDrDrawWorkInfo* info) {
 
 void LayerManager::finalRender(const ml::IDrDrawWorkInfo* info) {
     if (!(m_flags & FLAG_LOADING) && info->m_subPass == 0) {
+        // Switch 2: waits for the layer's jobs first
+        ml::WorkCpu::sync(m_jobGroup, static_cast<ml::WKCPU_SYNC>(0));
         m_shdManager->beginShader(info);
         m_objManager->finalRender(info);
         m_shdManager->endShader(info);

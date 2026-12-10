@@ -100,10 +100,11 @@ ASMControl::ASMControl(const ResASM& res, mm::mtl::IAllocator& allocator)
 }
 
 ASMControl::~ASMControl() {
-    for (unsigned int i = 0; i < 7; ++i) {
-        m_stateMachines[i].cleanup();
-    }
+    // Switch 2: the blender first, then the machines without detaching from it
     m_blender.cleanup();
+    for (unsigned int i = 0; i < 7; ++i) {
+        m_stateMachines[i].cleanup(false);
+    }
 }
 
 void ASMControl::setListener(AsmListener* listener) {
