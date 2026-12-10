@@ -18,7 +18,8 @@ public:
         const char* m_name;  // 0x8
     };
 
-    CharaPartUpdater() : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_10(0) {}
+    // out of line on Switch 2 (0x71000D8B20; CharaObj's constructor calls it; 2.0.0's CharaPartUpdater::CharaPartUpdater)
+    CharaPartUpdater();
     virtual ~CharaPartUpdater() {}  // slot 0
     void setExtDisp(const char* name, bool disp);
     void setExtDispWeapon(const char* name, bool disp);

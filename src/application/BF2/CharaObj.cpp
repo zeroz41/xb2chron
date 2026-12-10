@@ -903,6 +903,11 @@ void CharaPlayMotion::term() {
     }
 }
 
+CharaPlayMotionABC::CharaPlayMotionABC()
+    : m_flags(0), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_ik(nullptr), m_dys(nullptr), m_phase(0),
+      m_time(0.0f), m_lastTime(0.0f), m_weightSlots(), m_names(), m_speedScale(0.0f), m_speed(0.0f), m_blendIndex(0),
+      m_blendRate(0.0f), m_weights(), m_fromWeights() {}
+
 // inline on Switch 2: term (0x71000EF5D0) carries its body and no copy of its own is left
 inline void CharaPlayMotionABC::stopMotion(gf::GfObj* obj) {
     if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
@@ -2184,6 +2189,8 @@ void Manager::failureSkip() {
     mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("failure skip!! [%s.sb]", m_eventName.m_str);
 }
 
+MstxtManager::MstxtManager() : m_bdatRes(nullptr) {}
+
 void MstxtManager::clear() {
     if (m_bdatRes != nullptr) {
         MstxtRes* res = m_bdatRes;
@@ -2593,6 +2600,8 @@ PosAxis::PosAxis() : m_type(1), m_value(mm::Vec3::zero) {}
 RotAxis::RotAxis() : m_type(1), m_value(mm::Vec3::zero) {}
 
 TarAxis::TarAxis() : m_type(1), m_value(mm::Vec3::zero) {}
+
+TarAxis::TarAxis(unsigned int type, float x, float y, float z) : m_type(type), m_value(x, y, z) {}
 
 void ParamVariable::setS32(int value) {
     m_type = 1;
@@ -4405,6 +4414,15 @@ CharaEffectPlayer::~CharaEffectPlayer() {}
 CharaTarPlayerMot::~CharaTarPlayerMot() {}
 
 CharaTarPlayer::~CharaTarPlayer() {}
+
+// Switch 2 zeroes the list's slots too (value-initialised)
+CharaWeightPlayer::CharaWeightPlayer() : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_10(0), m_items() {}
+
+CharaPartUpdater::CharaPartUpdater() : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_10(0), m_requests() {}
+
+CharaTarPlayer::CharaTarPlayer()
+    : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_ik(nullptr), m_flags(0), m_items(), m_target(mm::Vec3::zero),
+      m_from(mm::Vec3::zero), m_to(mm::Vec3::zero) {}
 
 CharaWeightItem::~CharaWeightItem() {}
 
@@ -6682,6 +6700,13 @@ void ResManager::OnEventProc(event::MSG_TYPE msg) {
 #include "classes/event/AlphaObj.h"
 
 namespace event {
+
+AlphaObj::AlphaObj(gf::GF_OBJ_HANDLE* handle) : m_flags(1), m_time(0.0f), m_handle(handle), m_alpha(1.0f), m_alpha2(1.0f) {
+    for (int i = 0; i < 4; i++) {
+        m_alphas[i] = 1.0f;
+        m_alphas2[i] = 1.0f;
+    }
+}
 
 AlphaManager::AlphaManager() : m_flags(0), m_debugFlags(0) {}
 

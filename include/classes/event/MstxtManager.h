@@ -14,7 +14,8 @@ class MstxtRes;
 class MstxtManager : public IManager, public mm::mtl::Singleton<MstxtManager> {
 public:
     // inline: Singleton<MstxtManager>::getPtr's guarded init (in SeqManager::isSetupSceneEnd) zeroes m_bdatRes
-    MstxtManager() : m_bdatRes(nullptr) {}
+    // out of line on Switch 2 (0x71000C9CD0; 2.0.0's MstxtManager::MstxtManager)
+    MstxtManager();
     virtual ~MstxtManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     void clear();

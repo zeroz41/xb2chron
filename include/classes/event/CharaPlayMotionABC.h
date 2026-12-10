@@ -13,9 +13,9 @@ class CharaDysUpdater;
 // table 0x7100B3CCA0
 class CharaPlayMotionABC : public ::event::ICmd {
 public:
-    CharaPlayMotionABC()
-        : m_flags(0), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_ik(nullptr), m_dys(nullptr), m_phase(0),
-          pad_58(), m_blendIndex(0), m_blendRate(0.0f), m_weights(), m_fromWeights() {}
+    // out of line on Switch 2 (0x71000EE950; CharaObj's constructor calls it; 2.0.0's
+    // CharaPlayMotionABC::CharaPlayMotionABC)
+    CharaPlayMotionABC();
     virtual ~CharaPlayMotionABC();  // slot 0
     virtual int update(event::ICmd::Param const&);  // slot 3
     virtual void term();  // slot 4
@@ -35,12 +35,16 @@ public:
     int m_phase;  // 0x28
     // the time left render prints as "life"; the name is not the original's
     float m_time;  // 0x2c
-    unsigned char pad_30[0x4];
+    // the time the third motion has left (Switch 2's update counts it down in phase 3); the name is not the original's
+    float m_lastTime;  // 0x30
     // each motion's weight slot updateBlend writes (negative: none); the name is not the original's
     int m_weightSlots[3];  // 0x34
     // the three motions' paths; the name is not the original's
     const char* m_names[3];  // 0x40
-    unsigned char pad_58[0x8];
+    // the speed scale and the speed update hands GfComEvtAnim::setSpeed (it stores the scale times its own rate
+    // before each step); the names are not the original's
+    float m_speedScale;  // 0x58
+    float m_speed;  // 0x5c
     // the motion updateBlend fades in (0-2); the name is not the original's
     int m_blendIndex;  // 0x60
     // how far the fade has gone (0-1); the name is not the original's
