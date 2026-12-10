@@ -99,7 +99,7 @@ int AudioHandler::fn_710071A790() {
 }
 
 int AudioHandler::fn_710071A7C0() {
-    nn::os::LockMutex(&m_waitMutex);
+    m_waitMutex.Lock();
     m_ackCommand6 = false;
     nn::os::SendMessageQueue(&m_queue, 6);
     int timeout = m_waitTimeoutMs;
@@ -114,12 +114,12 @@ int AudioHandler::fn_710071A7C0() {
         }
     }
     int result = m_ackCommand6 ? 0 : 0x12;
-    nn::os::UnlockMutex(&m_waitMutex);
+    m_waitMutex.Unlock();
     return result;
 }
 
 int AudioHandler::fn_710071A8C0() {
-    nn::os::LockMutex(&m_waitMutex);
+    m_waitMutex.Lock();
     m_ackCommand7 = false;
     nn::os::SendMessageQueue(&m_queue, 7);
     int timeout = m_waitTimeoutMs;
@@ -134,7 +134,7 @@ int AudioHandler::fn_710071A8C0() {
         }
     }
     int result = m_ackCommand7 ? 0 : 0x12;
-    nn::os::UnlockMutex(&m_waitMutex);
+    m_waitMutex.Unlock();
     return result;
 }
 
@@ -143,7 +143,7 @@ int AudioHandler::fn_710071A9B0() {
 }
 
 int AudioHandler::fn_710071A9C0() {
-    nn::os::LockMutex(&m_waitMutex);
+    m_waitMutex.Lock();
     m_ackCommand11 = false;
     nn::os::SendMessageQueue(&m_queue, 11);
     int timeout = m_waitTimeoutMs;
@@ -158,11 +158,51 @@ int AudioHandler::fn_710071A9C0() {
         }
     }
     int result = m_ackCommand11 ? 0 : 0x12;
-    nn::os::UnlockMutex(&m_waitMutex);
+    m_waitMutex.Unlock();
     return result;
 }
 
 int AudioHandler::fn_710071AAB0(void** out) {
     *out = m_outputValue;
     return 0;
+}
+
+AudioHandler::~AudioHandler() {
+    fn_710071A120();
+}
+
+void AudioHandler::fn_710071A120() {
+    if (m_finalized) {
+        return;
+    }
+    if (m_threadCreated) {
+        if (m_threadRunning) {
+            nn::os::SendMessageQueue(&m_queue, 10);
+            nn::os::WaitThread(&m_thread);
+        }
+        nn::os::DestroyThread(&m_thread);
+    }
+    m_eventSlots.remove(&m_ownEvent);
+    m_eventSlots.remove(&m_callbackEvent);
+    if (m_threadStack != nullptr) {
+        m_allocator->deallocate(m_threadStack);
+        m_threadStack = nullptr;
+    }
+    nn::os::FinalizeMessageQueue(&m_queue);
+    if (m_queueBuffer != nullptr) {
+        m_allocator->deallocate(m_queueBuffer);
+        m_queueBuffer = nullptr;
+    }
+    if (m_buffer != nullptr) {
+        void* base = nullptr;
+        unsigned long size = 0;
+        unsigned long capacity = 0;
+        m_buffer->GetBuffer(&base, &capacity, &size);
+        if (base != nullptr) {
+            m_allocator->deallocate(base);
+        }
+        m_allocator->deallocate(m_buffer);
+        m_buffer = nullptr;
+    }
+    m_finalized = true;
 }

@@ -3,8 +3,12 @@
 
 #include <atomic>
 #include <functional>
+#include <vector>
 #include "nn/os.h"
 #include "classes/mm/mtl/IAllocator.h"
+#include "nn/movie.h"
+
+namespace movie { class AudioFrame; }
 
 // The object behind fn_7100723FC0 (unit cmovie_nx_7100723030): it keeps (event, callback) pairs in a vector at
 // 0x240 and allocates them from the allocator at 0x298. Role name; the name is not the original's.
@@ -20,9 +24,9 @@ template <int N>
 struct MovieEventSlots {
     // 0x16 when all N slots are taken
     int add(nn::os::EventType* event) {
-        nn::os::LockMutex(&m_mutex);
+        m_mutex.Lock();
         if (m_count == N) {
-            nn::os::UnlockMutex(&m_mutex);
+            m_mutex.Unlock();
             return 0x16;
         }
         nn::os::InitializeEvent(event, false, nn::os::EventClearMode_AutoClear);
@@ -33,11 +37,27 @@ struct MovieEventSlots {
                 break;
             }
         }
-        nn::os::UnlockMutex(&m_mutex);
+        m_mutex.Unlock();
         return 0;
     }
+    // 0x17 when the event is not in a slot
+    int remove(nn::os::EventType* event) {
+        m_mutex.Lock();
+        int result = 0x17;
+        for (int i = 0; i < N; i++) {
+            if (m_events[i] == event) {
+                nn::os::FinalizeEvent(event);
+                m_events[i] = nullptr;
+                m_count--;
+                result = 0;
+                break;
+            }
+        }
+        m_mutex.Unlock();
+        return result;
+    }
 
-    nn::os::MutexType m_mutex;
+    nn::os::Mutex m_mutex;
     nn::os::EventType* m_events[N];
     int m_count;
 };
@@ -49,6 +69,8 @@ class AudioHandler {
 public:
     // the thread entry: runs fn_710071AAC0 on the handler passed as its argument
     static void fn_710071A5B0(void* arg);
+    ~AudioHandler();  // fn_710071A0A0
+    void fn_710071A120();  // Finalize: stops the thread, frees what Initialize allocated
     // posts a command to the handler thread's queue (the command values are the thread's own switch cases)
     int fn_710071A320(mm::mtl::IAllocator* allocator, void* valueA, void* audioDecoder, int index, void* valueB,
                       void* valueC, MovieEventCallbacks* callbacks, int frameLimit);  // Initialize
@@ -73,14 +95,15 @@ public:
     int m_waitStepMs;                       // 0xC: the waits' sleep step
     int m_waitTimeoutMs;                    // 0x10
     int m_mode;                        // 0x14
-    unsigned char m_reserved18[0x8];        // 0x18
+    bool m_endOfStream;                     // 0x18: fn_710071B180 passes it to AudioFrame::GetEndOfStreamState
+    unsigned char m_reserved19[0x7];        // 0x19
     nn::os::ThreadType m_thread;            // 0x20
     unsigned char m_reserved1E0[0x8];       // 0x1E0
     nn::os::EventType m_ownEvent;           // 0x1E8
     nn::os::EventType m_callbackEvent;           // 0x210
     unsigned long* m_queueBuffer;           // 0x238
     nn::os::MessageQueueType m_queue;       // 0x240
-    nn::os::MutexType m_waitMutex;          // 0x288
+    nn::os::Mutex m_waitMutex;              // 0x288
     MovieEventSlots<4> m_eventSlots;        // 0x2A8
     void* m_audioDecoder;                       // 0x2F0: fn_710071B180 calls movie::AudioDecoder::AcquireAudioFrame on it
     void* m_initValueB;                       // 0x2F8
@@ -91,7 +114,9 @@ public:
     unsigned char m_reserved31C[0xC];       // 0x31C
     mm::mtl::IAllocator* m_allocator;       // 0x328
     void* m_userData;                       // 0x330
-    unsigned char m_reserved338[0x48];      // 0x338
+    std::vector<movie::AudioFrame*> m_frames;  // 0x338: fn_710071B180 appends the frames it acquires
+    std::vector<movie::AudioFrame*> m_vector350;  // 0x350: element type not seen (8 bytes; freed like 0x338)
+    std::vector<movie::AudioFrame*> m_vector368;  // 0x368: element type not seen (8 bytes; freed like 0x338)
     int m_frameLimit;                         // 0x380
     unsigned char m_reserved384[0x4];       // 0x384
     void* m_outputValue;                       // 0x388
@@ -100,11 +125,15 @@ public:
     unsigned char m_reserved3A3;            // 0x3A3
     std::atomic<bool> m_ackCommand6;        // 0x3A4
     std::atomic<bool> m_ackCommand7;        // 0x3A5
-    unsigned char m_reserved3A6[0x12];      // 0x3A6
+    unsigned char m_reserved3A6[0x3];       // 0x3A6
+    bool m_finalized;                       // 0x3A9: Finalize sets it and does nothing once it is set
+    unsigned char m_reserved3AA[0xE];       // 0x3AA
     int m_frameCount;                         // 0x3B8
     unsigned char m_reserved3BC[0xC];       // 0x3BC
     int m_frameLimitMax;                         // 0x3C8
-    unsigned char m_reserved3CC[0x14];      // 0x3CC
+    unsigned char m_reserved3CC[0x4];       // 0x3CC
+    nn::movie::Buffer* m_buffer;            // 0x3D0: Finalize frees its storage, then it, through m_allocator
+    unsigned char m_reserved3D8[0x8];       // 0x3D8
     int m_state;                         // 0x3E0
     unsigned char m_reserved3E4[0x4];       // 0x3E4
 };

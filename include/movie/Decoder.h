@@ -138,6 +138,16 @@ void SetAllocator(void* (*allocate)(unsigned long size, unsigned long alignment,
                   void* (*reallocate)(void* address, unsigned long size, void* userPtr), void* userPtr);
 void SetCoreMask(unsigned long coreMask);
 
+// the Switch 2 SDK's decoders (only Finalize is reached: the movie player's Finalize calls them)
+class VideoDecoder {
+public:
+    void Finalize();
+};
+class AudioDecoder {
+public:
+    void Finalize();
+};
+
 }  // namespace movie
 
 #endif

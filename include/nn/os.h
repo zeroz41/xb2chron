@@ -178,6 +178,22 @@ void InitializeMutex(MutexType* mutex, bool recursive, int lockLevel);
 void FinalizeMutex(MutexType* mutex);
 void LockMutex(MutexType* mutex);
 void UnlockMutex(MutexType* mutex);
+
+// the SDK's C++ wrapper over MutexType (inline: constructed with InitializeMutex, destroyed with FinalizeMutex)
+class Mutex {
+public:
+    Mutex(bool recursive, int lockLevel) { InitializeMutex(&m_Mutex, recursive, lockLevel); }
+    explicit Mutex(bool recursive) { InitializeMutex(&m_Mutex, recursive, 0); }
+    ~Mutex() { FinalizeMutex(&m_Mutex); }
+    void Lock() { LockMutex(&m_Mutex); }
+    void Unlock() { UnlockMutex(&m_Mutex); }
+    void lock() { Lock(); }
+    void unlock() { Unlock(); }
+    MutexType* GetBase() { return &m_Mutex; }
+
+private:
+    MutexType m_Mutex;
+};
 bool IsMutexLockedByCurrentThread(const MutexType* mutex);
 
 void SendMessageQueue(MessageQueueType* queue, unsigned long data);
