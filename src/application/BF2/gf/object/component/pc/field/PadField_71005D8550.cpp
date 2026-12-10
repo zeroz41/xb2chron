@@ -90,7 +90,7 @@ template float funcFollowInput<FollowBuddyPcParam, PARAM_ID_FIELD_AI(2), PARAM_I
 mm::Vec2 AgentUtilField::calcFollowWallInput(const mm::Vec3& pos, GfComPropertyPc& property) {
     mm::Vec2 input = mm::Vec2::zero;
     mm::Vec3 diff = pos - property.m_pos;
-    float front = diff.dot(property.m_frontDir);
+    float front = property.m_frontDir.dot(diff);
     if (front >= 0.0f) {
         input.y = front >= property.m_field.m_climbUpTime ? 1.0f : 0.0f;
     } else {

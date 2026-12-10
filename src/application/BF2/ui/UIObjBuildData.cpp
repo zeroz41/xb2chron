@@ -22,12 +22,7 @@ static const char* s_paramNames[] = {
 };
 static unsigned int s_paramHashes[sizeof(s_paramNames) / sizeof(s_paramNames[0])];  // initialize's
 
-UIObjBuildData::UIObjBuildData(mm::mtl::IAllocator* allocator) : m_objects(), m_strings(), m_allocator(allocator) {
-    if (m_allocator != nullptr) {
-        m_objects.setAllocator(m_allocator);
-        m_strings.setAllocator(m_allocator);
-    }
-}
+UIObjBuildData::UIObjBuildData(mm::mtl::IAllocator* allocator) : m_allocator(allocator), m_objects(allocator), m_strings(allocator) {}
 
 UIObjBuildData::~UIObjBuildData() {
     clear();

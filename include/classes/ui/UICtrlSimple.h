@@ -55,7 +55,7 @@ public:
             }
             float rate = m_curve != nullptr ? m_curve->calc(m_time, 0.0f, 1.0f, m_duration) : m_time / m_duration;
             for (int i = 0; i < N; i++) {
-                m_value[i] = m_range[i].m_start + rate * (m_range[i].m_end - m_range[i].m_start);
+                m_value[i] = rate * (m_range[i].m_end - m_range[i].m_start) + m_range[i].m_start;
             }
         }
     }

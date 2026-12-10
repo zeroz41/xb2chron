@@ -71,7 +71,7 @@ bool GfMenuZoneMapAdapter::update_ZonePointName() {
         ui::UIStr text(message, m_param);
         setText(text);
     } else {
-        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), 0x67C);
+        ui::UIStr text(GfDataBdat::getFP(BDAT_menu_ms), 0x67E);
         setText(text);
     }
     return true;

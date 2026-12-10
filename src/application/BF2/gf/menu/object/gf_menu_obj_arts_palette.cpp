@@ -529,7 +529,7 @@ void GfMenuObjArtsPalette::ReverseListener::reciveEvent(const ui::EventData& eve
             param.m_methods = 0x40040000;
             param.m_bright = 1.0f;
             param.m_time = 0.15f;
-            param.m_scale = 0.1f;
+            param.m_scale = 0.05f;
             param.m_setDefault = true;
             param.m_curve = 4;
             GfMenuObjUtil::startCtrl(icon.m_handle, param, nullptr);

@@ -56,7 +56,7 @@ void GfMenuObjNpcTelop::open(GfMenuCallContext* context, const OpenParam& param)
             s_OpenParam = param;
             ui::UIObjectAcc dummy(acc.searchSibiling("LAY_dummy"));
             GfMenuObject::sendOpenEvent(dummy.m_handle, 0, 0.0f);
-            GfMenuObject::startCallContext(context, 0x8C, dummy.m_handle);
+            GfMenuObject::startCallContext(context, 0xA2, dummy.m_handle);
         }
     }
 }

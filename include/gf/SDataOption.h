@@ -26,8 +26,8 @@ struct SSoundUiOption {
     // 0..255: GfMenuManager::applyOptionData divides it by 255 for applyGammaCorrectValue (the name is not the original's)
     unsigned short m_gamma;
     // the event subtitles' option: GfMenuObjEventSubtitle shows a first line that is not vertical only when it is
-    // set (the name is not the original's)
-    bool m_eventSubtitle;
+    // set (the name is not the original's). A byte, not a bool: GfMenuObjEventSubtitle's test is a cbz of the whole byte
+    unsigned char m_eventSubtitle;
     // fw::LangUtil::getLangType's language as a byte: GfGameUtilSaveData::setupOptionSaveData stores it (the name is
     // not the original's)
     unsigned char m_langType;
