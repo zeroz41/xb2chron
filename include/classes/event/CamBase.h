@@ -26,7 +26,9 @@ public:
         m_far = 40000.0f;
     }
     virtual ~CamBase() {}  // slot 0
-    virtual void update(event::FrameInfo const&) = 0;  // slot 2
+    // 2.0.0 has a real, empty CamBase::update in CamBase's table (slot 2); Switch 2 folds it with the
+    // empty destructor CamField's table starts with
+    virtual void update(event::FrameInfo const&);  // slot 2
     virtual void render(mm::Col4 const&) {}  // slot 3
     virtual void tail() {}  // slot 4
     // 0x8: CamFree's constructor stores its bool (CamManager's passes false): while it is set CamManager::update

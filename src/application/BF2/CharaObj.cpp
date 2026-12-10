@@ -642,6 +642,8 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
     return false;
 }
 
+void CamBase::update(const event::FrameInfo&) {}
+
 void CamField::update(const event::FrameInfo&) {}
 
 void CharaWalkPos::term() {
@@ -1299,6 +1301,8 @@ BlurManager::BlurManager() : pad_10(0) {}
 
 void BlurManager::OnEventProc(event::MSG_TYPE) {}
 
+EffectEvaPlayer::EffectEvaPlayer() : m_ctrl(nullptr), m_rcha(nullptr), m_frame(0.0f), m_generated(false) {}
+
 EffectEvaPlayer::~EffectEvaPlayer() {
     stop();
 }
@@ -1308,7 +1312,7 @@ void EffectEvaPlayer::play(EffectCtrl* ctrl, void* data) {
     m_ctrl = ctrl;
     m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) RchaEff();
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
-    pad_18 = 0;
+    m_frame = 0.0f;
 }
 
 int EffectPlayEff::update(const ICmd::Param& param) {
@@ -1678,6 +1682,8 @@ FormManager::FormManager() {}
 
 void FormManager::OnEventProc(event::MSG_TYPE) {}
 
+MercenariesManager::MercenariesManager() {}
+
 void MercenariesManager::OnEventProc(event::MSG_TYPE) {}
 
 BouRect::~BouRect() {}
@@ -1775,6 +1781,8 @@ Param TodoManager::s_zero;
 mm::mtl::FixedVector<gf::GF_OBJ_HANDLE*, 3> ObjectPartyList::s_drlist;
 mm::mtl::FixedVector<gf::GF_OBJ_HANDLE*, 3> ObjectPartyList::s_bllist;
 
+
+OffscrManager::OffscrManager() : m_views() {}
 
 void OffscrManager::clear() {
     for (int i = 1; i < 4; i++) {
@@ -2325,6 +2333,10 @@ void LipsyncManager::OnEventProc(event::MSG_TYPE msg) {
 }
 
 const char* EvtxtManager::EVTXT_PATH = "C:/MonolithSoft/BF2/evtxt";
+
+EvtxtManager::EvtxtManager() : m_flags() {}
+
+void EvtxtManager::write() {}
 
 void EvtxtManager::render() {
     if (!m_flags.test(0)) {
@@ -10465,11 +10477,13 @@ CamEvaPlayerEff::~CamEvaPlayerEff() {
     }
 }
 
+CamEvaPlayerEff::CamEvaPlayerEff() : m_rcha(nullptr), m_frame(0.0f) {}
+
 void CamEvaPlayerEff::play(void* data) {
     stop();
     m_rcha = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) RchaCamEff();
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
-    pad_10 = 0;
+    m_frame = 0.0f;
 }
 
 void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4, float p5, int frame, bool flag,
@@ -12157,6 +12171,10 @@ int SeqManager::end_eff::update(const ICmd::Param& param) {
     return !busy;
 }
 
+SeqInfo::SeqInfo(int id) {
+    setup(id);
+}
+
 void SeqInfo::setup(const char* name) {
     unsigned char* list = Bdat::getFP("EVT_listList");
     int top = Bdat::getIdTop(list);
@@ -12435,6 +12453,22 @@ bool StmPackMemory::isFailure() const {
 
 namespace event {
 
+ScheduleItem::ScheduleItem(gf::GF_OBJ_HANDLE* handle) : m_handle(handle), m_func(), m_alpha(1.0f) {}
+
+Scheduler::Scheduler(gf::GF_OBJ_HANDLE* handle, unsigned int type)
+    : m_state(0), m_flags(0), m_handle(handle), m_bdatId(gf::GfObjAcc(handle).getBdatId()), m_type(type),
+      m_aimType(static_cast<EVT_aimtype>(0)), m_item(handle), m_turnFunc(&Scheduler::func_stanby),
+      m_lookFunc(&Scheduler::func_stanby), m_actFunc(&Scheduler::func_stanby) {
+    setup();
+}
+
+Scheduler::Scheduler(const Scheduler* other, unsigned int type)
+    : m_state(0), m_flags(other->m_flags), m_handle(other->m_handle), m_bdatId(other->m_bdatId), m_type(type),
+      m_aimType(static_cast<EVT_aimtype>(0)), m_item(other->m_handle), m_turnFunc(&Scheduler::func_stanby),
+      m_lookFunc(&Scheduler::func_stanby), m_actFunc(&Scheduler::func_stanby) {
+    setup();
+}
+
 void ScheduleItem::clear() {
     if (m_func) {
         if (gf::GfObjUtil::getObj(m_handle) != nullptr) {
@@ -12650,8 +12684,7 @@ void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
     for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
         if ((*it)->m_handle == handle) {
             Scheduler* scheduler = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
-                Scheduler(**it, type);
-            scheduler->setup();
+                Scheduler(*it, type);
             m_schedulers.push_back(scheduler);
             if (*it) {
                 delete *it;
@@ -12663,7 +12696,6 @@ void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
     }
     Scheduler* scheduler =
         new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Scheduler(handle, type);
-    scheduler->setup();
     m_schedulers.push_back(scheduler);
 }
 

@@ -11,6 +11,8 @@ namespace event {
 // setup(const CBdatWrapper&, const char*, int), or reset it when no seat has it. The field meanings are not known
 // yet (the constructor, SeqManager's inline copy, sets each of them)
 struct SeqInfo {
+    // SeqManager::startScene's and end's: only the name is built, then setup(id) fills the rest (0x7100130A00)
+    explicit SeqInfo(int id);
     SeqInfo()
         : pad_0(0), pad_48(0), pad_4c(0), pad_50(0), pad_54(0), pad_58(""), pad_60(0), pad_64(0), pad_68(""),
           pad_70(0), pad_74(0), pad_78(0), pad_7c(0), pad_80(0), pad_84(0), pad_88(0), pad_90(0), pad_98(0),
