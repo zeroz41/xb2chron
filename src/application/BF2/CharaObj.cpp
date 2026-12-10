@@ -1215,6 +1215,10 @@ CharaObj::CharaObj(const char* name)
     m_modelState.setCopy();
 }
 
+// Switch 2 zeroes m_count and leaves no name (Switch 1 inlined it with "")
+CharaWinkPlayer::CharaWinkPlayer()
+    : m_flags(0), m_count(0), m_weightPlayer(nullptr), m_state(nullptr), m_stateName(nullptr) {}
+
 void CharaWinkPlayer::idle_start() {
     m_count = ml::mtRand(60) + 90;
     m_state = &CharaWinkPlayer::idle_waiting;
@@ -1442,6 +1446,10 @@ void AnmVec::update(float step) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
+
+AnmF32::AnmF32() { clear(); }
+
+AnmVec::AnmVec() { clear(); }
 
 void AnmF32::update(float step) {
     AnmBase::update(step);
@@ -1975,6 +1983,8 @@ void MdlstmObj::OnResEvent(const IResEvent::PARAM& param) {
         m_flags.reset(2);
     }
 }
+
+MdlstmManager::MdlstmManager() : pad_10(0), pad_14(0), pad_3c018(0) {}
 
 void MdlstmManager::clear() {
     mm::mtl::Singleton<MdlstmData>::getPtr()->clear();
@@ -9528,6 +9538,8 @@ void HideManager::OnEventProc(MSG_TYPE msg) {
 #include "classes/event/LodManager.h"
 
 namespace event {
+
+LodManager::LodManager() {}
 
 LodManager::~LodManager() {}
 

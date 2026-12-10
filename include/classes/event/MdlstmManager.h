@@ -13,8 +13,9 @@ namespace event {
 class MdlstmManager : public IManager, public mm::mtl::Singleton<MdlstmManager> {
 public:
     // inline: D2/D0 sit in CharaObj's tail, so OnEventProc is the key function
-    // inline: Singleton<MdlstmManager>::getPtr constructs the instance (ModelManager::createModel)
-    MdlstmManager() : pad_10(0), pad_14(0), pad_3c018(0) {}
+    // out of line on Switch 2 (0x71000C8BC0, after MdlstmObj::OnResEvent; every inlined
+    // Singleton<MdlstmManager>::getPtr calls it, as 2.0.0's MdlstmManager::MdlstmManager 0x71000D2970)
+    MdlstmManager();
     virtual ~MdlstmManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     void update();
