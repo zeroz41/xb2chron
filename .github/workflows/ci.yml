@@ -2,16 +2,20 @@
 # executable identical to the original; nothing that matched or linked in the base commit lost; no decompiler
 # leftovers in the added lines (`zkit check`); no files that must not be committed (`zkit hygiene`).
 #
-# Runs on the maintainer's self-hosted runner (x86_64 Linux), labelled `xc2`. The runner is a container with no
-# Docker of its own: jobs must NOT use `container:`.
+# Runs on the maintainer's self-hosted runner (x86_64 Linux, the systemd service `xc2-actions`), labelled `xc2`.
+# Jobs must NOT use `container:`: the runner has no Docker.
 #
-# The game's executable (`main` of the Switch 2 version 3.0.1) is the only game file on the runner: read-only at
-# /opt/xc2-ci/orig/XC2_SW2_301/main, checked against its SHA-1 below, never uploaded anywhere.
+# The game stays on the runner: its package (the Switch 2 version 3.0.1's .nup) sits in a read-only folder,
+# XC2_ROM. The build takes the executable out of it the way it does for anyone (`configure.py --rom`), picked and
+# checked by its SHA-1. Neither is ever uploaded anywhere.
+#
+# Every Ninja here is build/env's, the one configure.py installs (the runner has none of its own): a base commit's
+# build and the pull request's then share one Ninja log, so the second builds only what changed.
 #
 # Security note for maintainers: this runs pull request code on the self-hosted runner, including the zkit that
-# the pull request's build.py pins. Keep Settings → Actions → General → "Approval for running fork pull request
+# the pull request's configure.py pins. Keep Settings → Actions → General → "Approval for running fork pull request
 # workflows from contributors" at "Require approval for all external contributors", and read a pull request
-# (build.py and .github/ above all) before approving its run. The job has no secrets and a read-only token. It
+# (configure.py and .github/ above all) before approving its run. The job has no secrets and a read-only token. It
 # uploads the gate's results as the `ci-result` artifact; ci-comment.yml, which runs from master and never runs
 # pull request code, turns them into the pull request comment.
 
@@ -41,8 +45,7 @@ jobs:
     runs-on: [self-hosted, xc2]
     timeout-minutes: 120
     env:
-      EXECUTABLE_SHA1: 4df9903acbad9ff6fc7070b51bad6a38aaf62e16
-      ORIG: /opt/xc2-ci/orig
+      XC2_ROM: /srv/xc2-actions/rom
       GITHUB_TOKEN: ${{ github.token }}
 
     steps:
@@ -52,13 +55,8 @@ jobs:
           # full history: the baseline step may build the base commit
           fetch-depth: 0
 
-      - name: Game executable (verified, read-only, never uploaded)
-        run: |
-          # A copy, not a link: zkit refuses links that lead out of the repository. orig/ is ignored by git, and
-          # the next run's clean checkout deletes it.
-          test -f "$ORIG/XC2_SW2_301/main" || { echo "::error::the game's executable is missing at $ORIG/XC2_SW2_301/main"; exit 1; }
-          install -D -m 0444 "$ORIG/XC2_SW2_301/main" orig/XC2_SW2_301/main
-          echo "$EXECUTABLE_SHA1  orig/XC2_SW2_301/main" | sha1sum -c -
+      - name: zkit and Ninja
+        run: python3 configure.py --tools-only
 
       - name: Baseline from the base commit
         if: github.event_name == 'pull_request'
@@ -67,21 +65,29 @@ jobs:
         run: |
           # master's report for the base commit is the baseline: this workflow or progress.yml kept it when that
           # commit landed. Only build the base commit when there is none.
-          if python3 build.py zkit ci report --sha "$BASE_SHA" --out "$RUNNER_TEMP/baseline.json"; then
+          if build/zkit ci report --sha "$BASE_SHA" --out "$RUNNER_TEMP/baseline.json"; then
             exit 0
           fi
           merge=$(git rev-parse HEAD)
           git checkout --detach "$BASE_SHA"
-          python3 build.py
+          if [ -f configure.py ]; then
+            python3 configure.py --rom "$XC2_ROM"
+            build/env/bin/ninja
+          else
+            # a base from before configure.py
+            python3 build.py --rom "$XC2_ROM"
+          fi
           cp build/XC2_SW2_301/report.json "$RUNNER_TEMP/baseline.json"
           git checkout --detach "$merge"
 
       - name: Build
-        # The full build.py also installs the zkit this commit pins (the baseline build may have installed the base
+        # configure.py also installs the zkit this commit pins (the baseline build may have installed the base
         # commit's). The gate runs the build again, which does nothing when this one passed and otherwise records
         # the end of its output.
         continue-on-error: true
-        run: python3 build.py
+        run: |
+          python3 configure.py --rom "$XC2_ROM"
+          build/env/bin/ninja
 
       - name: Gate (build, executable identical, no regressions, clean additions and files)
         env:
@@ -92,8 +98,7 @@ jobs:
             cp build/XC2_SW2_301/report.json "$RUNNER_TEMP/baseline.json"
             BASE_SHA=$(git rev-parse HEAD)
           fi
-          python3 build.py zkit ci check --baseline "$RUNNER_TEMP/baseline.json" --base "$BASE_SHA" \
-            --out ci-result/result.json
+          build/zkit ci check --baseline "$RUNNER_TEMP/baseline.json" --base "$BASE_SHA" --out ci-result/result.json
 
       - name: Summary
         if: always()
@@ -101,7 +106,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python3 build.py zkit ci comment ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" \
+          build/zkit ci comment ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Once the pull request merges with master unchanged, this build is master's build too: keep its report under
