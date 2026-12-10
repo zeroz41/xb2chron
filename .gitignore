@@ -3,6 +3,7 @@ rom/*
 !rom/.gitkeep
 orig/
 build/
+/build.ninja
 objdiff.json
 __pycache__/
 *.nup

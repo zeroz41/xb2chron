@@ -4,8 +4,8 @@
 # the `ci-result` artifact; this workflow runs after it in the base repository's context, where the token may
 # write pull request comments.
 #
-# It never checks out or runs pull request code: build.py and xc2.project.json come from master, so the zkit that
-# renders the comment is master's pinned one, and it treats the artifact as untrusted data. The pull request number
+# It never checks out or runs pull request code: configure.py and xc2.project.json come from master, so the zkit
+# that renders the comment is master's pinned one, and it treats the artifact as untrusted data. The pull request number
 # comes from the triggering run's head branch and commit, not from the artifact.
 #
 # workflow_run only fires for workflow files on the default branch, so changes to this file take effect once they
@@ -47,9 +47,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            build.py
+            configure.py
             xc2.project.json
           sparse-checkout-cone-mode: false
+
+      - name: zkit
+        run: python3 configure.py --tools-only
 
       - name: Download results
         continue-on-error: true
@@ -75,7 +78,7 @@ jobs:
         env:
           PR: ${{ steps.pr.outputs.number }}
         run: |
-          python3 build.py zkit ci comment ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" > comment.md
+          build/zkit ci comment ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" > comment.md
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
           marker=$(head -n 1 comment.md)
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \

@@ -49,17 +49,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: zkit
+        run: python3 configure.py --tools-only
+
       - name: Fetch the pull request's report for this commit
         id: fetch
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 build.py zkit ci report --sha "$GITHUB_SHA" --out build/XC2_SW2_301/report.json
+        run: build/zkit ci report --sha "$GITHUB_SHA" --out build/XC2_SW2_301/report.json
 
       - name: Progress page and badges
         if: steps.fetch.outcome == 'success'
         run: |
-          python3 build.py zkit report --targets xc2_sw2_301 --out site --badges site/badges
+          build/zkit report --targets xc2_sw2_301 --out site --badges site/badges
           echo "$GITHUB_SHA" > site/commit.txt
 
       - if: steps.fetch.outcome == 'success'
@@ -84,27 +87,20 @@ jobs:
     runs-on: [self-hosted, xc2]
     timeout-minutes: 120
     env:
-      EXECUTABLE_SHA1: 4df9903acbad9ff6fc7070b51bad6a38aaf62e16
-      ORIG: /opt/xc2-ci/orig
+      XC2_ROM: /srv/xc2-actions/rom   # the game's package on the runner, read-only, never uploaded (see ci.yml)
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Game executable (verified, read-only, never uploaded)
-        run: |
-          # A copy, not a link: zkit refuses links that lead out of the repository. orig/ is ignored by git, and
-          # the next run's clean checkout deletes it.
-          test -f "$ORIG/XC2_SW2_301/main" || { echo "::error::the game's executable is missing at $ORIG/XC2_SW2_301/main"; exit 1; }
-          install -D -m 0444 "$ORIG/XC2_SW2_301/main" orig/XC2_SW2_301/main
-          echo "$EXECUTABLE_SHA1  orig/XC2_SW2_301/main" | sha1sum -c -
-
       - name: Build
-        run: python3 build.py
+        run: |
+          python3 configure.py --rom "$XC2_ROM"
+          build/env/bin/ninja
 
       - name: Progress page and badges
         id: site
         run: |
-          python3 build.py zkit report --targets xc2_sw2_301 --out site --badges site/badges
+          build/zkit report --targets xc2_sw2_301 --out site --badges site/badges
           git rev-parse HEAD > site/commit.txt
           mkdir -p progress-report
           cp build/XC2_SW2_301/report.json progress-report/
