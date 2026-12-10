@@ -36,9 +36,8 @@ public:
         bool (GfMenuGfObjAdapter::*func)(GF_OBJ_HANDLE*);
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuGfObjAdapter(ui::UIObjectPlugin* plugin, bool managerFlag, bool changed)
-        : GfMenuAdapter(plugin, managerFlag, changed), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_update(),
-          m_index(0), m_converter(nullptr) {}
+    // out of line on Switch 2 (create calls it), taking the base's two flags in the other order
+    GfMenuGfObjAdapter(ui::UIObjectPlugin* plugin, bool changed, bool managerFlag);
     virtual ~GfMenuGfObjAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     virtual void changeGfObj(gf::GF_OBJ_HANDLE*);  // slot 3

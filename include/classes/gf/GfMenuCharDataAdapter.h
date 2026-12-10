@@ -48,14 +48,8 @@ public:
         bool (GfMenuCharDataAdapter::*func)(const DataParamAcc&);
         GfMenuAdapter::PluginSetup plugin;
     };
-    // 1.0.0 has it out of line; 3.0.1's create has it inline
-    GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_objType(0), m_virtualMode(0), m_objId(0),
-          m_index(0), m_slotList(nullptr)
-          ,
-          pad_90(false), pad_91(false)
-    {
-    }
+    // out of line in 1.0.0 and on Switch 2 (3.0.1 Switch 1's create has it inline)
+    GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuCharDataAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     virtual void changeCharData(unsigned char objType, unsigned int objId);  // slot 3
@@ -252,6 +246,9 @@ public:
     bool update_IRA_NpcFaceIcon(const DataParamAcc& acc);  // placeholder: new in 3.0.1 (1.0.0's type table has no slot for it), the type table's slot 108
     bool update_IRA_TeamName(const DataParamAcc& acc);  // placeholder: new in 3.0.1 (1.0.0's type table has no slot for it), the type table's slot 109
     bool update_IRA_TalentIcon(const DataParamAcc& acc);  // placeholder: new in 3.0.1 (1.0.0's type table has no slot for it), the type table's slot 110
+    // Switch 2 only, the type table's slot 111 (a text): the MessageID of the first MP_Bl_LinkSkill_List row whose
+    // Blade1ID is the object's BDAT id, when that row's Blade2ID is set
+    bool fn_71003A9D80(const DataParamAcc& acc);
 
     mm::mtl::Delegate<bool(const DataParamAcc&)> m_update;  // its type's update_*; update shows what it returns
     IConverter* m_converter;  // update takes the object from it; owned

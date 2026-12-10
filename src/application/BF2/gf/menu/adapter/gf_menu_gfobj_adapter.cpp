@@ -82,17 +82,10 @@ static GfMenuGfObjAdapter::TypeSetup s_typeSetups[] = {
 };
 
 namespace {
-// inline (the name is not the original's): the object's enemy property when the object is an enemy
-inline GfObjPropertyEnemy* getEnemyProperty(GF_OBJ_HANDLE* handle) {
+// inline (the name is not the original's): whether the object is an enemy (type 5)
+inline bool isEnemyObject(GF_OBJ_HANDLE* handle) {
     GfObjAcc acc(handle);
-    if (acc.getType() != 5) {
-        return nullptr;
-    }
-    GfObjProperty* property = GfObjUtil::getProperty(handle);
-    if (property == nullptr) {
-        return nullptr;
-    }
-    return property->getEnemy();
+    return acc.getType() == 5;
 }
 // inline (the name is not the original's): the object's property as an enemy's, without checking its type
 inline GfObjPropertyEnemy* getEnemy(GF_OBJ_HANDLE* handle) {
@@ -112,6 +105,10 @@ inline GfObjPropertyBlade* getBlade(GF_OBJ_HANDLE* handle) {
 }
 }  // namespace
 
+GfMenuGfObjAdapter::GfMenuGfObjAdapter(ui::UIObjectPlugin* plugin, bool changed, bool managerFlag)
+    : GfMenuAdapter(plugin, managerFlag, changed), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_update(),
+      m_index(0), m_converter(nullptr) {}
+
 GfMenuGfObjAdapter::~GfMenuGfObjAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;
@@ -129,7 +126,7 @@ GfMenuGfObjAdapter* GfMenuGfObjAdapter::create(unsigned int handle, unsigned int
     bool managerFlag = !(type == 2 || type == 3);
 #line 266
     GfMenuGfObjAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
-        GfMenuGfObjAdapter(plugin, managerFlag, changed);
+        GfMenuGfObjAdapter(plugin, changed, managerFlag);
     if (adapter == nullptr) {
         return nullptr;
     }
@@ -299,7 +296,10 @@ bool GfMenuGfObjAdapter::update_EN_Link(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_Arts(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -335,7 +335,10 @@ bool GfMenuGfObjAdapter::update_EN_FightComboTime(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_FightComboSuspend(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -343,7 +346,10 @@ bool GfMenuGfObjAdapter::update_EN_FightComboSuspend(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboLv(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr || enemy->m_elementComboId == 0 || enemy->m_elementComboLv == 0) {
         return false;
     }
@@ -352,7 +358,10 @@ bool GfMenuGfObjAdapter::update_EN_ElemComboLv(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboTime(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr || enemy->m_elementComboId == 0 || enemy->m_elementComboLv == 3) {
         return false;
     }
@@ -361,7 +370,10 @@ bool GfMenuGfObjAdapter::update_EN_ElemComboTime(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboState(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -369,7 +381,10 @@ bool GfMenuGfObjAdapter::update_EN_ElemComboState(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboAttrIcon(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr || enemy->m_elementComboId == 0) {
         return false;
     }
@@ -382,7 +397,10 @@ bool GfMenuGfObjAdapter::update_EN_ElemComboAttrIcon(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboAttrCol(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr || enemy->m_elementComboId == 0) {
         return false;
     }
@@ -393,7 +411,10 @@ bool GfMenuGfObjAdapter::update_EN_ElemComboAttrCol(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboAttrPtn(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr || enemy->m_elementComboId == 0) {
         return false;
     }
@@ -404,7 +425,10 @@ bool GfMenuGfObjAdapter::update_EN_ElemComboAttrPtn(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemComboSuspend(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -428,7 +452,10 @@ inline unsigned int getWeakAttr(unsigned int flags) {
 }  // namespace
 
 bool GfMenuGfObjAdapter::update_EN_WeakAttrIcon(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -438,7 +465,10 @@ bool GfMenuGfObjAdapter::update_EN_WeakAttrIcon(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_WeakAttrColor(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -450,7 +480,10 @@ bool GfMenuGfObjAdapter::update_EN_WeakAttrColor(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ResAttrOn(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -464,7 +497,10 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrOn(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ResAttrTarget(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -481,7 +517,10 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrTarget(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ResAttrBurst(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -495,7 +534,10 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrBurst(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ResAttrHP(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -512,7 +554,10 @@ bool GfMenuGfObjAdapter::update_EN_ResAttrHP(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_ElemEffID(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -536,7 +581,10 @@ bool GfMenuGfObjAdapter::update_EN_TypeIcon(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_Scout(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr || !enemy->m_scout) {
         return false;
     }
@@ -545,7 +593,10 @@ bool GfMenuGfObjAdapter::update_EN_Scout(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfMenuGfObjAdapter::update_EN_Angry(GF_OBJ_HANDLE* handle) {
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }
@@ -556,7 +607,10 @@ bool GfMenuGfObjAdapter::update_EN_Awake(GF_OBJ_HANDLE* handle) {
     if (!GfMenuObjUtil::isValidExpansion(1) && !GfMenuObjUtil::isValidExpansion(3)) {
         return false;
     }
-    GfObjPropertyEnemy* enemy = getEnemyProperty(handle);
+    if (!isEnemyObject(handle)) {
+        return false;
+    }
+    GfObjPropertyEnemy* enemy = getEnemy(handle);
     if (enemy == nullptr) {
         return false;
     }

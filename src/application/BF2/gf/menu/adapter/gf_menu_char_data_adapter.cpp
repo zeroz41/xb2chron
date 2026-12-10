@@ -193,7 +193,12 @@ static GfMenuCharDataAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuCharDataAdapter::update_IRA_NpcFaceIcon, {1, 0, 0}},
     {&GfMenuCharDataAdapter::update_IRA_TeamName, {2, 0, 0}},
     {&GfMenuCharDataAdapter::update_IRA_TalentIcon, {1, 0, 0}},
+    {&GfMenuCharDataAdapter::fn_71003A9D80, {2, 0, 0}},
 };
+
+GfMenuCharDataAdapter::GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_objType(0), m_virtualMode(0), m_objId(0),
+      m_index(0), m_slotList(nullptr), pad_90(false), pad_91(false) {}
 
 GfMenuCharDataAdapter::~GfMenuCharDataAdapter() {
     if (m_converter != nullptr) {
@@ -901,6 +906,31 @@ bool GfMenuCharDataAdapter::update_IRA_TalentIcon(const DataParamAcc& acc) {
     }
     setNumber(GfMenuBdat::getIconImageIndex(icon));
     return true;
+}
+
+bool GfMenuCharDataAdapter::fn_71003A9D80(const DataParamAcc& acc) {
+    unsigned char* skills = GfDataBdat::getFP(BDAT_MP_Bl_LinkSkill_List);
+    if (skills == nullptr) {
+        return false;
+    }
+    int top = Bdat::getIdTop(skills);
+    int end = Bdat::getIdEnd(skills);
+    for (int id = top; id <= end; id++) {
+        unsigned short blade = Bdat::getVal(skills, "Blade1ID", id);
+        if (blade != (acc.isValid() ? acc.getBdatId() : 0)) {
+            continue;
+        }
+        if (static_cast<unsigned short>(Bdat::getVal(skills, "Blade2ID", id)) == 0) {
+            break;
+        }
+        unsigned short message = Bdat::getVal(skills, "MessageID", id);
+        unsigned char* texts = GfDataBdat::getFP(BDAT_menu_mercenaries_plus_ms);
+        ui::UIStr text;
+        text.setupMstxt(texts, message);
+        setText(text);
+        return true;
+    }
+    return false;
 }
 
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::createFromCoverter(unsigned int handle, unsigned int kind,

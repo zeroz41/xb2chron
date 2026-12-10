@@ -37,6 +37,7 @@
 #include "classes/gf/GfDataBdat.h"
 #include "classes/gf/GfGameParty.h"
 #include "classes/gf/GfMenuManager.h"
+#include "classes/gf/TUnk_E43D70.h"
 #include "classes/gf/GfMenuReference.h"
 #include "gf/GfReqCommand.h"
 #include "gf/GfReqParam.h"
@@ -1005,6 +1006,7 @@ unsigned int GfMenuObjUtil::getBladeIDFromPartySlot(unsigned int driver, int slo
     unsigned int blade = 0;
     if (set != -1) {
         blade = acc.getBlade(set, false);
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
     }
     return blade;
 }
@@ -1224,8 +1226,16 @@ bool GfMenuObjUtil::isBladeLastOne(unsigned int blade, const GfMenuBladeList* li
     unsigned int count = 0;
     for (unsigned int i = 0; i < blades.size(); i++) {
         unsigned short other = blades[i];
-        if (other != 1008 && GfDataBlade::isReleaseLock(other)) {
-            continue;
+        switch (other) {
+        case 1008:
+        case 1113: // Switch 2: blades 1113 and 1114 always count, like 1008
+        case 1114:
+            break;
+        default:
+            if (GfDataBlade::isReleaseLock(other)) {
+                continue;
+            }
+            break;
         }
         if (list != nullptr) {
             bool found = false;
@@ -1406,6 +1416,10 @@ void GfMenuObjUtil::setBladeFavorite(unsigned int blade, bool flag) {
         GfDataBlade::setBladeLock(1005, flag);
         GfDataBlade::setBladeLock(1006, flag);
         GfDataBlade::setBladeLock(1007, flag);
+    } else if (blade - 1113 < 2) {
+        // Switch 2 only: blades 1113 and 1114 lock together too
+        GfDataBlade::setBladeLock(1113, flag);
+        GfDataBlade::setBladeLock(1114, flag);
     }
 }
 
