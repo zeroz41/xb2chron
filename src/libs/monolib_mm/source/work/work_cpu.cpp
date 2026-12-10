@@ -854,7 +854,8 @@ bool WorkSystem::wkStandbyLogin() {
             return false;
         }
     }
-    m_systemMem = mtl::MemManager::create(MlMem::getProductMem(), 0xFE0, m_name.m_str, false, "no name", 0);
+    // Switch 2 names the heap "" (lbl_7100C0A041), where 2.0.0 passed the work's name
+    m_systemMem = mtl::MemManager::create(MlMem::getProductMem(), 0xFE0, "", false, "no name", 0);
     WinProcRoot::create(this);
     WinViewRoot::create(this);
     return WorkObj::wkStandbyLogin();
@@ -1181,9 +1182,10 @@ int WorkCpu::createGroupHandle(unsigned int count) {
 bool WorkCpu::wkStandbyLogin() {
     unsigned int cpuNum = ThreadUtil::getCpuNum();
     m_cpuNum = cpuNum > 3 ? 3 : cpuNum;
-    m_memWork = mtl::MemManager::create(MlMem::getProductMem(), m_cpuNum * 0x14000, "WorkCpu", false, "no name", 0);
+    // Switch 2 names both heaps "" (lbl_7100C0A041), where 2.0.0 passed "WorkCpu" and "WorkCpuStack"
+    m_memWork = mtl::MemManager::create(MlMem::getProductMem(), m_cpuNum * 0x14000, "", false, "no name", 0);
     mtl::MemManager::log(MlMem::getProductMem(), true, nullptr);
-    m_memStack = mtl::MemManager::create(MlMem::getProductMem(), 0x3C0000, "WorkCpuStack", false, "no name", 0);
+    m_memStack = mtl::MemManager::create(MlMem::getProductMem(), 0x3C0000, "", false, "no name", 0);
     m_jobAlloc.create(_mlwcpu::getMemWork(), 0x400);
     for (unsigned int i = 0; i < m_cpuNum; i++) {
         m_swap[i].create(0x54C, _mlwcpu::getMemWork());

@@ -12,10 +12,12 @@ public:
     // the allocator work objects are made from
     static mtl::ALLOC_HANDLE getWorkMem();
     static void setDispLogH(bool dispLogH);
-    // makes a work of type T under parent and enters it (instances: tl::TitleApp)
+    // makes a work of type T under parent and enters it (instances: tl::TitleApp). Switch 2 names every work ""
+    // (WorkRootState::initialize, Device::create and DeviceNx::createDevice pass lbl_7100C0A041, an empty string,
+    // where 2.0.0 passed "WorkRoot", "DeviceNx", ...), so the name is not passed on
     template <typename T>
     static T* createWork(const char* name, WorkObj* parent, bool flag) {
-        T* work = new (getWorkMem(), nullptr, 0) T(name, parent);
+        T* work = new (getWorkMem(), nullptr, 0) T("", parent);
         WorkRootState::entryWork(work, parent, flag);
         return work;
     }

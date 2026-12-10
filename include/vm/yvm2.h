@@ -127,10 +127,10 @@ void vmArgErr(void);
 
 // The VM's own steps (yvm2.c): one thread's run until it waits or ends (3 when it ended); the size bytes (1, 2 or 4,
 // big-endian) of the running code at pc; a call of a script function (thread, function, link, ?) (unnamed in the
-// symbols).
+// symbols; Switch 1 had it at 0x71006EE9A0).
 int vmCodeExecSub(VMThread* pThread);
 unsigned int vmDataGet(VMThread* pThread, int pc, unsigned int size);
-void fn_71006EE9A0(VMThread* pThread, int funcNo, unsigned short linkNo, int);
+void fn_7100BE0DE0(VMThread* pThread, int funcNo, unsigned short linkNo, int);
 
 // The VM's assertion report (defined in WriteStr.cpp): message, file, line.
 void vmMlAssert(const char* message, const char* file, int line);

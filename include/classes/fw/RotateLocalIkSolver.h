@@ -15,7 +15,8 @@ namespace fw {
 // table 0x7100B41AF8
 class RotateLocalIkSolver : public ::fw::IkFadeSolver {
 public:
-    RotateLocalIkSolver() : m_rotation(mm::Vec3::zero), m_bone(0) {}
+    // out of line (0x710017FF80, after setup): create calls it
+    RotateLocalIkSolver();
     virtual ~RotateLocalIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcIK(fw::UpdateInfo const&);  // slot 7

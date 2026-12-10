@@ -301,7 +301,7 @@ DrEnvColiObj::~DrEnvColiObj() {
     }
 }
 
-void DrEnvColiObj::release() { m_flags |= 1 << DrMan::s_nDblStockIdx; }
+void DrEnvColiObj::release() { m_flags |= 1 << DrMan::s_nTriStockIdx; }
 
 bool DrEnvColiObj::envcoli_box(const unsigned char* data, const mm::Vec3& pos, float range, const mm::Vec3* work) {
     const float* d = reinterpret_cast<const float*>(data);

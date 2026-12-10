@@ -282,14 +282,14 @@ void ScnObjAccVolumeFade::setRatio(float ratio, int index) {
         return;
     }
     if (index >= 0) {
-        MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nDblIdx);
+        MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_ratio = ratio;
             wrk->m_flags |= 0x100;
         }
     } else {
         for (unsigned int i = 0; i < m_material->getVanishEffectMax(); i++) {
-            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(i, DrMan::s_nDblIdx);
+            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(i, DrMan::s_nTriStockIdx);
             wrk->m_ratio = ratio;
             wrk->m_flags |= 0x100;
         }
@@ -320,7 +320,7 @@ ScnObjAccRimBloom::~ScnObjAccRimBloom() {}
 
 void ScnObjAccRimBloom::setRimColor(const mm::Col3& color) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_color = color;
             wrk->m_flags |= 1;
@@ -330,7 +330,7 @@ void ScnObjAccRimBloom::setRimColor(const mm::Col3& color) {
 
 void ScnObjAccRimBloom::setRimEmissive(float emissive) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_emissive = emissive;
             wrk->m_flags |= 8;
@@ -340,7 +340,7 @@ void ScnObjAccRimBloom::setRimEmissive(float emissive) {
 
 void ScnObjAccRimBloom::setRimPower(float power) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_power = power;
             wrk->m_flags |= 2;
@@ -350,7 +350,7 @@ void ScnObjAccRimBloom::setRimPower(float power) {
 
 void ScnObjAccRimBloom::setBlackRatio(float ratio) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_blackRatio = ratio;
             wrk->m_flags |= 4;

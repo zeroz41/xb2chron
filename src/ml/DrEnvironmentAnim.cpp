@@ -1639,7 +1639,7 @@ void DrLightMan::releaseInstantSptLight(DrLightObjSpt* light) {
 
 void DrLightMan::releaseAmbLight(DrLightObjAmb* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_ambNum < 0) {
         m_ambNum = 0;
     }
@@ -1647,7 +1647,7 @@ void DrLightMan::releaseAmbLight(DrLightObjAmb* light) {
 
 void DrLightMan::releaseDirLight(DrLightObjDir* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_dirNum < 0) {
         m_dirNum = 0;
     }
@@ -1655,7 +1655,7 @@ void DrLightMan::releaseDirLight(DrLightObjDir* light) {
 
 void DrLightMan::releasePntLight(DrLightObjPnt* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_instantPntNum < 0) {
         m_instantPntNum = 0;
     }
@@ -1663,7 +1663,7 @@ void DrLightMan::releasePntLight(DrLightObjPnt* light) {
 
 void DrLightMan::releaseSptLight(DrLightObjSpt* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_instantSptNum < 0) {
         m_instantSptNum = 0;
     }

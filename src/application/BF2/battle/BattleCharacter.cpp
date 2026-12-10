@@ -2567,20 +2567,16 @@ void BattleCharacter::NotifyChangeAttr(gf::GF_OBJ_HANDLE* handle, unsigned int a
 }
 
 int BattleCharacter::GetBuffEffectIndex(int buff) const {
-    auto isNotBlade = [&]() -> bool {
-        const CharacterParameter* param = GetCharacterParameterConst(false);
-        return param != nullptr && param->m_isNotBlade;
-    };
     auto isEnable = [&]() -> bool {
         if (Utility::IsBladeArtsBuff(buff)) {
-            return isNotBlade();
+            return IsForward();
         }
         if (BattleGlobal::sys()->m_challengeAnySuccess) {
             switch (buff) {
             case 11:
-                return isNotBlade();
+                return IsForward();
             case 12:
-                return isNotBlade();
+                return IsForward();
             case 13: {
                 const CharacterParameter* param = GetCharacterParameterConst(false);
                 return param != nullptr && param->IsDriver(false);
@@ -2590,33 +2586,33 @@ int BattleCharacter::GetBuffEffectIndex(int buff) const {
                 return param != nullptr && param->IsBlade(false);
             }
             case 15:
-                return isNotBlade();
+                return IsForward();
             case 16:
-                return isNotBlade();
+                return IsForward();
             case 17:
-                return isNotBlade();
+                return IsForward();
             case 30:
-                return !m_isPlayer && isNotBlade();
+                return !m_isPlayer && IsForward();
             }
             return false;
         }
         switch (buff) {
         case 11:
-            return isNotBlade();
+            return IsForward();
         case 12:
-            return isNotBlade();
+            return IsForward();
         case 13:
-            return isNotBlade();
+            return IsForward();
         case 14: {
             const CharacterParameter* param = GetCharacterParameterConst(false);
             return param != nullptr && !param->m_isNotBlade;
         }
         case 15:
-            return isNotBlade();
+            return IsForward();
         case 16:
-            return isNotBlade();
+            return IsForward();
         case 17:
-            return isNotBlade();
+            return IsForward();
         }
         return false;
     };
