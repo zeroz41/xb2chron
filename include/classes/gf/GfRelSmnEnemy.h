@@ -26,7 +26,7 @@ public:
     // one of the summon row's enemies (field names are not the original's)
     struct EnemyInfo {
         EnemyInfo() : posType(0), enemyId(0) {}
-        bool isValid() const { return enemyId != 0 && posType < 3; }
+        bool isValid() const { return posType < 3 && enemyId != 0; }
         unsigned char posType;   // which of the row's PosA/PosB/PosC (its EnemyID column)
         unsigned short enemyId;  // the row's EnemyID
     };
@@ -51,8 +51,8 @@ public:
     // 1.0.0's out-of-line dispose (3.0.1 inlines it everywhere)
     void dispose() {
         disposeEnemies(false);
-        if (m_popInfos.size() != 0) {
-            m_popInfos.destroy();
+        if (!m_popInfos.empty()) {
+            m_popInfos.clear();
         }
         m_info = CreateInfo();
     }

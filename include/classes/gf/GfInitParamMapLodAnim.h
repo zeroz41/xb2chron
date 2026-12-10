@@ -11,8 +11,9 @@ public:
     // not of GfInitParam: the copy assignments copy it with the kind's own fields, apart from the base's
     // (GfInitParamDriver::operator=, GfObjSetupBlade's constructor)
     GfAssetSetup* m_assetSetup;
-    // inline: no copy of it exists (GfObjFactory::createMapLodAnim builds it on the stack)
-    GfInitParamMapLodAnim() : GfInitParam(1) {
+    // inline: no copy of it exists (GfObjFactory::createMapLodAnim builds it on the stack; Switch 2 stores its 0 for
+    // the base's pad_40 with the constructor's other zeroes)
+    GfInitParamMapLodAnim() : GfInitParam(1, 0) {
         m_assetSetup = nullptr;
         pad_90[0] = 0;
         pad_110 = 0;

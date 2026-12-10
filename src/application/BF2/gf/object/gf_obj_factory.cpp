@@ -489,7 +489,6 @@ GF_OBJ_HANDLE* GfObjFactory::createMapLodAnim() {
         return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
     }
     GfInitParamMapLodAnim param;
-    param.pad_40 = 0;
     GF_OBJ_HANDLE* handle = manager->createGfObj(2, param);
     GfObjSetup::createSetupParam(handle, param);
     manager->addHandle(handle);
