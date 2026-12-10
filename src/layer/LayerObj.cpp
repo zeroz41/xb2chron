@@ -1990,8 +1990,9 @@ void LayerObjUtil::calcMdlPos_Center_Down(float* pos, float* out, const float* s
 void LayerObjUtil::calcMdlPos_Center_Center(float* pos, float* out, const float* size, const LayerBasePos& base) {
     out[0] = (base.m_alignX + 0.5f) * size[0];
     out[1] = (base.m_alignY + 0.5f) * size[1];
-    pos[0] -= size[0] * 0.5f;
-    pos[1] -= size[1] * 0.5f;
+    // halved with a division: Switch 2 keeps the multiply and the subtract apart (no fmsub)
+    pos[0] -= size[0] / 2.0f;
+    pos[1] -= size[1] / 2.0f;
 }
 void LayerObjUtil::calcPos_Pixel_Up(float* pos, const LayerBasePos& base) {
     pos[0] = base.m_posX * mm::mtl::PtrSingleton<LayerManager>::sys()->getScreenCalcPosWidth();

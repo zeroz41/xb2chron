@@ -383,20 +383,38 @@ unsigned int BattleCharacter::GetIKData(float& value0, float& value1) const {
     return 0;
 }
 
-// the blow size names (S, M, L, LL). Proposed name, not the original's: the symbols leave it unnamed
-// (lbl_7100B3B260)
-static const char* const s_blowSizeNames[4] = {"S", "M", "L", "LL"};
 
 bool BattleCharacter::GetReactionBlowParam(int reaction, int level, float& horizontal, float& vertical) const {
-    if (m_param == nullptr) {
-        m_param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
     }
-    unsigned int size = m_param->pad_5e2_8;
+    unsigned int size = param->pad_5e2_8;
     if (size > 2) {
         size = 3;
     }
+    // the blow size names come from a switch: Switch 2 reads them through a relative table (lbl_7100C2ED24,
+    // offsets to the strings) as clang builds for a switch, not a pointer array
+    const char* sizeName;
+    switch (size) {
+    case 0:
+        sizeName = "S";
+        break;
+    case 1:
+        sizeName = "M";
+        break;
+    case 2:
+        sizeName = "L";
+        break;
+    default:
+        sizeName = "LL";
+        break;
+    }
     mm::mtl::FixStr<32> name;
-    name.format("PowLv%d_%s", level, s_blowSizeNames[size]);
+    name.format("PowLv%d_%s", level, sizeName);
     unsigned short value = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Reaction), name.m_str, reaction);
     float rate = value != 0 ? value * 0.01f : 1.0f;
     bool result = false;
@@ -1070,10 +1088,15 @@ void BattleCharacter::ElementalComboDirectionFinalize() {
     mm::mtl::PtrSingleton<BattleGlobal>::sys()->DeleteElementalComboCamera();
     pad_EF5_1 = false;
     mm::mtl::PtrSingleton<BattleGlobal>::sys()->pad_bit12 = false;
-    if (m_param == nullptr) {
-        m_param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
     }
-    (mm::mtl::PtrSingleton<DataManager>::sys()->m_groups + m_param->m_groupIndex)->pad_bit9 = false;
+    int groupIndex = param->m_groupIndex;
+    mm::mtl::PtrSingleton<DataManager>::sys()->m_groups[groupIndex].pad_bit9 = false;
     if (m_effects[4] != 0) {
         if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_removeEffect) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->remove(m_effects[4]);
@@ -3077,19 +3100,23 @@ void BattleCharacter::UpdateBladeGuardEffect(const mm::Vec3* pos) {
     Misc::GetNodePosition(m_handle, reinterpret_cast<const char*>(pad_C50), nodePos);
     nodePos.x = m_pos.x;
     nodePos.z = m_pos.z;
-    float s = GetCharacterParameterConst(false)->m_distanceScale;
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
+    }
+    float s = param->m_distanceScale;
     mm::Vec3 scale(s, s, s);
     float rotY;
     if (pos != nullptr) {
-        mm::Vec3 dir;
-        dir.x = pos->x - m_pos.x;
-        dir.y = pos->y - m_pos.y;
-        dir.z = pos->z - m_pos.z;
+        mm::Vec3 dir = *pos - m_pos;
         Misc::NormalizeXZ(dir);
         rotY = Misc::CalcRotY(dir);
-        pad_1088 = rotY;
+        m_bladeGuardRotY = rotY;
     } else {
-        rotY = pad_1088;
+        rotY = m_bladeGuardRotY;
     }
     mm::Vec3 rot(0.0f, rotY, 0.0f);
     effect->setParam(m_effects[3], nodePos, rot, scale);

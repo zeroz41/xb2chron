@@ -1135,8 +1135,8 @@ public:
     float pad_107C;
     unsigned char pad_1080[0x8];
     // the Y rotation UpdateBladeGuardEffect turns the blade guard effect to (Misc::CalcRotY of the XZ direction to
-    // its position; meaning unknown)
-    float pad_1088;
+    // its position, kept for calls without one; the name is not the original's)
+    float m_bladeGuardRotY;
     float pad_108C;
     // SetSuperArmorTime keeps the longer time (the name is not the original's)
     float m_superArmorTime;

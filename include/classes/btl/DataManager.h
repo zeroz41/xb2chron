@@ -96,7 +96,10 @@ struct ARTS_DATA {
     // pad_2D_8 (meaning unknown)
     bool pad_2D_7 : 1;
     bool pad_2D_8 : 1;
-    unsigned int pad_2D_9 : 15;
+    // Switch 2: no field crosses into 0x2F (StartAngryArts reads pad_2D_0 with one ldurh at 0x2D, so 0x2D-0x2E form one
+    // access unit apart from 0x2F)
+    unsigned int pad_2D_9 : 7;
+    unsigned int pad_2F : 8;
     // one hit's share (GetHitWeightRate; the names are not the original's)
     struct HIT {
         unsigned char pad_0[0x2];
