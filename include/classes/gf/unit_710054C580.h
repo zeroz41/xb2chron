@@ -2,44 +2,595 @@
 #define CLASSES_GF_UNIT_710054C580_H
 
 #include "classes/mm/mtl/PtrSingleton.h"
+#include "classes/ai/State.h"
+#include "classes/gf/IGfEvent.h"
+#include "classes/gf/IGfObjListener.h"
+#include "classes/fw/MessageObject.h"
+#include "classes/fw/Camera.h"
+#include "ai/Fsm.h"
+#include "fw/UpdateInfo.h"
+#include "mm/mtl/IntrusivePtr.h"
+#include "MicroUpdater.h"
+#include <new>
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
+namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; }
 namespace gf { class GfWaveBattleAiList; }
 
 namespace gf {
-// Switch 2 only: two functions of unit_710054C580 for an unnamed class (table 0x7100E3C988, 0xB0 bytes, instance at
-// lbl_7101070C48) that runs an ai::Fsm with states StateWaitFadeIn, StateStartWave, StateExecBattle, StateResultWin,
-// StateResultLose and StateDestroy. No symbol, RTTI or donor names the class, so these stay free placeholders.
-// fn_710054C580 builds the instance (operator new(0xB0), constructor fn_710054C5F0) like the other GfGame* builds;
-// fn_710054C5D0 destroys it through its virtual destructor.
+// Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
+// lbl_7101070C48), the build/destroy pair GfGameManager::initialize/finalize call like the other GfGame* modes'.
+// fn_710054C580 builds the instance (operator new(0xB0), the constructor); fn_710054C5D0 deletes it through its
+// virtual destructor when it exists.
 void fn_710054C580(const GfSetupParam& param);
 void fn_710054C5D0();
+
+class GfGameWaveBattle;
+class GfWaveBattleWork;
+class GfWaveBattleObjWatcher;
+class GfWaveBattleValueTable;
+class GfWaveBattleObjListener;
+class GfWaveBattleSoundCtrl;
+class GfWaveBattleSePlayer;
+class GfWaveBattleMenuContexts;
+
+// table lbl_7100E3CE08 (fw::MessageObject's slots; 0x20 bytes): the object GfGameWaveBattle keeps at 0x90 and passes
+// its messages to (MsgGameWaveBattle from the Mercenaries Plus play commands). Its constructor (fn_710055E030) and
+// slots are in unit_710055E030's range. No symbol, RTTI or donor names it (the name is not the original's).
+class GfWaveBattleMsgObj : public ::fw::MessageObject {
+public:
+    explicit GfWaveBattleMsgObj(GfGameWaveBattle* owner);
+    virtual ~GfWaveBattleMsgObj();
+    virtual bool recieveMessage(::fw::MessageObject* sender, ::fw::Message& msg);
+
+    GfGameWaveBattle* m_owner;  // the constructor's argument (the name is not the original's)
+};
+
+// 0x10 bytes that several wave-battle states keep at 0x18 (constructor fn_710055F2D0 clears its 12 bytes, the
+// destructor fn_710055F2E0 is empty; both out of line). No symbol names it (the name is not the original's).
+class GfWaveBattleStateData {
+public:
+    GfWaveBattleStateData();
+    ~GfWaveBattleStateData();
+
+    unsigned char pad_0[0x10];
+};
+
+// table lbl_7100E3C778 (fw::Camera's slots, 0xC0 bytes): the camera GfWaveBattleWork pushes on the camera manager's
+// first layer (fn_710054D1B0) and pops (fn_710054D120 / its destructor). Its constructor is fn_710053EF00 (camera
+// priority 0x37; it takes the allocator and the work's 0x10/0x18 objects). The name is not the original's.
+class GfWaveBattleCameraWork;
+
+class GfWaveBattleCamera : public ::fw::Camera {
+public:
+    GfWaveBattleCamera(GfAllocator* allocator, GfWaveBattleValueTable* values, GfWaveBattleObjWatcher* watcher);
+
+    // the 0x10-byte object its constructor news (a flag and the 0x170-byte object fn_710053F1C0 builds from
+    // the constructor's arguments) (the name is not the original's)
+    GfWaveBattleCameraWork* m_work;
+};
+
+// The objects GfWaveBattleWork owns (0x10..0x70), in the order its constructor makes them. Their code is in the
+// units after this one; no symbol, RTTI or donor names any of them (the names are not the original's).
+
+// 0xBC bytes: the GfBdatMP "Value" columns, read by its constructor (fn_710053FFD0; destructor fn_7100540610)
+class GfWaveBattleValueTable {
+public:
+    GfWaveBattleValueTable();
+    ~GfWaveBattleValueTable();
+
+    unsigned char pad_0[0xBC];
+};
+
+// table lbl_7100E3CD28 (0x840 bytes): a GfObjManager listener (constructor fn_7100556D40, slot 0 fn_7100559920)
+class GfWaveBattleObjWatcher : public ::gf::IGfObjListener {
+public:
+    GfWaveBattleObjWatcher();
+    virtual ~GfWaveBattleObjWatcher();  // slot 1
+    virtual void listenerGfObj(OBJEVT evt, GF_OBJ_HANDLE* handle, unsigned int arg);
+
+    unsigned char pad_8[0x38];
+    GfWaveBattleWork* m_work;  // GfWaveBattleWork's constructor sets it (the name is not the original's)
+    unsigned char pad_48[0x7F8];
+};
+
+// 0xA8 bytes (constructor fn_7100547F50 takes the allocator; destructor fn_71005481C0)
+class GfWaveBattleHashTable {
+public:
+    explicit GfWaveBattleHashTable(GfAllocator* allocator);
+    ~GfWaveBattleHashTable();
+
+    unsigned char pad_0[0xA8];
+};
+
+// 8 bytes tying the watcher to the hash table (constructor fn_71005491C0; destructor fn_71005495B0)
+class GfWaveBattleObjLink {
+public:
+    GfWaveBattleObjLink(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleHashTable* table);
+    ~GfWaveBattleObjLink();
+
+    void* m_impl;  // (the name is not the original's)
+};
+
+// table lbl_7100E3CD50 (0xF8 bytes): a second GfObjManager listener (constructor fn_710055AD50)
+class GfWaveBattleObjListener : public ::gf::IGfObjListener {
+public:
+    GfWaveBattleObjListener();
+    virtual ~GfWaveBattleObjListener();  // slot 1
+    virtual void listenerGfObj(OBJEVT evt, GF_OBJ_HANDLE* handle, unsigned int arg);
+
+    unsigned char pad_8[0xF0];
+};
+
+// 0xE0 bytes with an ai::Fsm of its own (constructor fn_710055B430; destructor fn_710055B700)
+class GfWaveBattleFsmCtrl {
+public:
+    GfWaveBattleFsmCtrl();
+    ~GfWaveBattleFsmCtrl();
+    // GfWaveBattleWork's slot 2 calls it
+    void fn_710055B980();
+
+    unsigned char pad_0[0xE0];
+};
+
+// 0x28 bytes: a SoundHandle and a GfSound category handle (constructor fn_710055D980; destructor fn_710055D9D0)
+class GfWaveBattleSoundCategory {
+public:
+    GfWaveBattleSoundCategory();
+    ~GfWaveBattleSoundCategory();
+
+    unsigned char pad_0[0x28];
+};
+
+// 0x140 bytes (constructor fn_710055DC10 takes the GfGameWaveBattle; destructor fn_710055DC30)
+class GfWaveBattleOwnerData {
+public:
+    explicit GfWaveBattleOwnerData(GfGameWaveBattle* owner);
+    ~GfWaveBattleOwnerData();
+
+    unsigned char pad_0[0x140];
+};
+
+// 0x3000 bytes (constructor fn_710055E0B0; destructor fn_710055EC20)
+class GfWaveBattleStorage {
+public:
+    GfWaveBattleStorage();
+    ~GfWaveBattleStorage();
+
+    unsigned char pad_0[0x3000];
+};
+
+// 0xD0 bytes with a SoundHandle (constructor fn_710056F4C0 takes the allocator and the watcher; destructor
+// fn_710056F760)
+class GfWaveBattleSoundCtrl {
+public:
+    GfWaveBattleSoundCtrl(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher);
+    ~GfWaveBattleSoundCtrl();
+    // GfGameWaveBattle::fn_710054D0E0 calls it second
+    void fn_710056F860();
+
+    unsigned char pad_0[0xD0];
+};
+
+// 0x38 bytes: plays sound effects (bdat "volume"; constructor fn_71005710E0 takes the GfGameWaveBattle; destructor
+// fn_7100571240)
+class GfWaveBattleSePlayer {
+public:
+    explicit GfWaveBattleSePlayer(GfGameWaveBattle* owner);
+    ~GfWaveBattleSePlayer();
+    // GfWaveBattleWork's slot 2 calls it with 9
+    void fn_71005717E0(int id);
+
+    unsigned char pad_0[0x38];
+};
+
+// 0x270 bytes: the GfBdatMP "Group" rows (constructor fn_7100571AE0 takes the allocator; destructor fn_7100571C60)
+class GfWaveBattleGroupTable {
+public:
+    explicit GfWaveBattleGroupTable(GfAllocator* allocator);
+    ~GfWaveBattleGroupTable();
+    // GfGameWaveBattle::fn_710054D0E0 calls it last
+    void fn_7100572180();
+
+    unsigned char pad_0[0x270];
+};
+
+// 0x68 bytes: ten GfMenuCallContext::create results (constructor fn_710055F3C0 takes the GfGameWaveBattle;
+// destructor fn_710055F440)
+class GfWaveBattleMenuContexts {
+public:
+    explicit GfWaveBattleMenuContexts(GfGameWaveBattle* owner);
+    ~GfWaveBattleMenuContexts();
+    // GfWaveBattleWork's constructor calls it with the party's m_menuTarget
+    void fn_710055F620(void* target);
+
+    unsigned char pad_0[0x68];
+};
+
+// the wave battle's party members (0xA0 bytes, at GfWaveBattleWork's 0x78; constructor fn_7100556420): fn_7100556F50
+// picks the member whose first field is a mover handle. The name is not the original's.
+class GfWaveBattleParty {
+public:
+    // the owner and four of GfWaveBattleWork's objects (its 0x18, 0x30, 0x58, 0x60 and 0x70)
+    GfWaveBattleParty(GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher, GfWaveBattleObjListener* listener,
+                      GfWaveBattleSoundCtrl* soundCtrl, GfWaveBattleSePlayer* sePlayer,
+                      GfWaveBattleMenuContexts* menuContexts);
+    ~GfWaveBattleParty();
+    // take GfGameWaveBattle's wave index (its 0xA8 word) by address; their code is in unit_7100556420's range
+    void fn_7100556A60(unsigned int& waveId);
+    void fn_7100556B20(unsigned int& waveId);
+    void fn_7100556B50(unsigned int& waveId);
+    // GfGameWaveBattle::fn_710054D0E0 calls it first
+    void fn_7100556CD0();
+
+    unsigned char pad_0[0x18];
+    GfWaveBattleObjWatcher* m_watcher;  // the constructor's watcher (the name is not the original's)
+    unsigned char pad_20[0x68];
+    // what GfWaveBattleWork's constructor hands to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
+    // original's)
+    void* m_menuTarget;
+    unsigned char pad_90[0x10];
+};
+
+// table lbl_7100E3C9A8 (0x88 bytes): what GfGameWaveBattle makes at 0xA0 (fn_710054CCE0) and deletes (fn_710054D0A0):
+// fourteen owned objects (the first, at 0x8, is GfWaveBattleAiList) and the battle camera at 0x80. No symbol, RTTI or
+// donor names it (the name is not the original's).
+class GfWaveBattleWork {
+public:
+    explicit GfWaveBattleWork(GfGameWaveBattle* owner);
+    virtual ~GfWaveBattleWork();  // slot 0
+    // steps the 0x38 object, then has the sound-effect player play 9
+    virtual void fn_710054D9B0();  // slot 2
+    // makes the battle camera and pushes it on the camera manager's first layer
+    void fn_710054D1B0();
+
+    // (the field names are not the original's)
+    GfWaveBattleAiList* m_aiList;
+    GfWaveBattleValueTable* m_values;
+    GfWaveBattleObjWatcher* m_objWatcher;
+    GfWaveBattleHashTable* m_hashTable;
+    GfWaveBattleObjLink* m_objLink;
+    GfWaveBattleObjListener* m_objListener;
+    GfWaveBattleFsmCtrl* m_fsmCtrl;
+    GfWaveBattleSoundCategory* m_soundCategory;
+    GfWaveBattleOwnerData* m_ownerData;
+    GfWaveBattleStorage* m_storage;
+    GfWaveBattleSoundCtrl* m_soundCtrl;
+    GfWaveBattleSePlayer* m_sePlayer;
+    GfWaveBattleGroupTable* m_groupTable;
+    GfWaveBattleMenuContexts* m_menuContexts;
+    GfWaveBattleParty* m_party;
+    ::mm::mtl::IntrusivePtr< ::fw::Camera> m_camera;  // the battle camera while pushed (the name is not the original's)
+};
 
 // The class itself (vtable lbl_7100E3C988, 0xB0 bytes, its ai::Fsm at 0x8, instance in PtrSingleton::sys()'s
 // s_instance at lbl_7101070C48). GfGameManager's getControlMover family hands the control to its mover while one of
 // its three state tests holds. The name is not the original's (the states start, run and end waves of a battle).
 class GfGameWaveBattle : public ::mm::mtl::PtrSingleton< ::gf::GfGameWaveBattle> {
 public:
-    virtual ~GfGameWaveBattle();  // slot 0: fn_710054CA70
-    // whether the fsm's current state id (+0x8 of the state at fsm+0x8) is not 0
-    bool fn_710054D360();
-    // whether the fsm's current state id is in [4, 14)
-    bool fn_710054D3A0();
-    // bit 2 / bit 4 of the flag byte at 0x78
-    bool fn_710054D2E0();
-    bool fn_710054D310();
-    // the mover control object at 0x98
-    GfWaveBattleMoverCtrl* fn_710054D6A0();
-    // the object at +0x8 of the one at 0xA0 (the mplus_ai plugin's aiSize counts its entries)
-    GfWaveBattleAiList* fn_710054D600();
+    explicit GfGameWaveBattle(const GfSetupParam& param);  // (the parameter is not used)
+    virtual ~GfGameWaveBattle();  // slot 0
+    // registers the fifteen states (IDs 0..14) and starts the state machine at 0
+    void fn_710054C760();
+    // the MicroUpdater thread's function: steps the state machine with m_updateInfo, tells the menu manager the
+    // battle state 9 (flag bit 3), sleeps a frame, forever
+    static void fn_710054CA20(GfGameWaveBattle* self);
+    // GfGameManager::setupGame calls it on the instance (empty)
+    void fn_710054CBB0();
     // passes the message to the object at 0x90 (its slot 3, recieveMessage(itself, msg)); the Mercenaries Plus
     // mapjump commands send MsgGameWaveBattle through it
     void fn_710054CBC0(fw::Message& msg);
+    // sleeps the calling micro thread for the given frames
+    void fn_710054CBE0(unsigned int frames);
+    // keeps the frame's update info, raises flag bit 1 while destroying in state 8, runs the updater
+    void fn_710054CC00(const ::fw::UpdateInfo& info);
+    void fn_710054CCC0();
+    // makes / deletes the GfWaveBattleWork at 0xA0
+    void fn_710054CCE0();
+    void fn_710054D0A0();
+    // the party's, the sound control's and the group table's per-wave calls
+    void fn_710054D0E0();
+    void fn_710054D120();
+    void fn_710054D1A0();
+    bool fn_710054D270();
+    unsigned int fn_710054D280();
+    // flag bits of the word at 0x78
+    bool fn_710054D290();
+    void fn_710054D2A0();
+    void fn_710054D2C0(unsigned int id);
+    void fn_710054D2D0();
+    bool fn_710054D2E0();
+    void fn_710054D2F0();
+    void fn_710054D300();
+    bool fn_710054D310();
+    void fn_710054D320();
+    void fn_710054D330();
+    void fn_710054D340();
+    unsigned int fn_710054D350();
+    // state ID tests: != 0, [4, 11), [4, 14), [11, 15), 5, 7, 8, 10, 1
+    bool fn_710054D360();
+    bool fn_710054D380();
+    bool fn_710054D3A0();
+    bool fn_710054D3C0();
+    bool fn_710054D3E0();
+    bool fn_710054D400();
+    bool fn_710054D420();
+    bool fn_710054D440();
+    bool fn_710054D460();
+    void fn_710054D480(bool flag);
+    // the local flag 0xE043
+    bool fn_710054D4A0();
+    void fn_710054D4D0();
+    // the wave's byte in SDataGame's wave table: 1 -> 2, 0 -> 1
+    void fn_710054D4E0();
+    void fn_710054D520();
+    void fn_710054D570();
+    GfWaveBattleParty* fn_710054D590();
+    void fn_710054D5A0();
+    void fn_710054D5C0();
+    bool fn_710054D5E0();
     // stores the flag byte at 0xAC; GfPlayComStartMercenariesPlus sets it while it lives
     void fn_710054D5F0(bool flag);
+    // the object at +0x8 of the one at 0xA0 (the mplus_ai plugin's aiSize counts its entries)
+    GfWaveBattleAiList* fn_710054D600();
+    // the GfWaveBattleWork's objects
+    ::fw::Camera* fn_710054D610();
+    GfWaveBattleValueTable* fn_710054D620();
+    GfWaveBattleObjWatcher* fn_710054D630();
+    GfWaveBattleHashTable* fn_710054D640();
+    GfWaveBattleObjLink* fn_710054D650();
+    GfWaveBattleFsmCtrl* fn_710054D660();
+    GfWaveBattleSoundCategory* fn_710054D670();
+    GfWaveBattleOwnerData* fn_710054D680();
+    GfWaveBattleStorage* fn_710054D690();
+    // the mover control object at 0x98
+    GfWaveBattleMoverCtrl* fn_710054D6A0();
+    GfWaveBattleSoundCtrl* fn_710054D6B0();
+    GfWaveBattleSePlayer* fn_710054D6C0();
+    GfWaveBattleGroupTable* fn_710054D6D0();
+    GfWaveBattleMenuContexts* fn_710054D6E0();
+
+    ::ai::Fsm m_fsm;  // the wave-battle states (IDs 0..14)
+    // bits 0..4 (the name is not the original's)
+    unsigned int m_flags;
+    // fn_710054CC00 keeps it; each step passes it to the states (the name is not the original's)
+    ::fw::UpdateInfo m_updateInfo;
+    MicroUpdater<GfGameWaveBattle>* m_updater;  // runs fn_710054CA20
+    GfWaveBattleMsgObj* m_msgObj;               // (the name is not the original's)
+    GfWaveBattleMoverCtrl* m_moverCtrl;         // (the name is not the original's)
+    GfWaveBattleWork* m_work;                   // (the name is not the original's)
+    unsigned int m_waveId;  // indexes SDataGame's wave table (the name is not the original's)
+    bool m_isActive;        // fn_710054D5F0 sets it (the name is not the original's)
 };
+
+// The wave battle's states (getName answers the class name, as the arena states' do). Their onEnter/onLeave/onStep
+// slots tail-call members whose code is in unit_7100577560's, unit_71005767D0's and unit_7100576BE0's ranges.
+// table lbl_7100E3C9F0: state 0
+class StateWait : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateWait; }
+    virtual const char* getName() const { return "StateWait"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100578060(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100578070(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_7100578080(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100578060(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100578070(GfGameWaveBattle* battle, ai::State* next);
+    void fn_7100578080(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3D058 (its slots and key function in unit_7100576BE0's range): state 1
+class StateLeave : public ::ai::State, public ::gf::IGfEvent {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateLeave; }
+    virtual ~StateLeave();
+    virtual const char* getName() const;
+    virtual void onEnter(void* owner, ai::State* prev);
+    virtual void onLeave(void* owner, ai::State* next);
+    virtual void onStep(void* owner, void const* arg);
+    // primary slot 7: its IGfEvent table's slot 43 is the this-adjusting thunk to it
+    virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);
+};
+
+// table lbl_7100E3CA38: state 2
+class StateDestroy : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateDestroy; }
+    virtual const char* getName() const { return "StateDestroy"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100575EA0(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100575EB0(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_7100575EC0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100575EA0(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100575EB0(GfGameWaveBattle* battle, ai::State* next);
+    void fn_7100575EC0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3D348 (its slots and key function in unit_7100577560's range): state 3
+class StateRetry : public ::ai::State, public ::gf::IGfEvent {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateRetry; }
+    virtual ~StateRetry();
+    virtual const char* getName() const;
+    virtual void onEnter(void* owner, ai::State* prev);
+    virtual void onLeave(void* owner, ai::State* next);
+    virtual void onStep(void* owner, void const* arg);
+    // primary slot 7: its IGfEvent table's slot 43 is the this-adjusting thunk to it
+    virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);
+};
+
+// table lbl_7100E3D5A8 (its slots and key function in unit_7100577560's range): state 4
+class StateSetupBattle : public ::ai::State, public ::gf::IGfEvent {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateSetupBattle; }
+    virtual ~StateSetupBattle();
+    virtual const char* getName() const;
+    virtual void onEnter(void* owner, ai::State* prev);
+    virtual void onLeave(void* owner, ai::State* next);
+    virtual void onStep(void* owner, void const* arg);
+    // primary slot 7: its IGfEvent table's slot 43 is the this-adjusting thunk to it
+    virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);
+};
+
+// table lbl_7100E3CA80: state 5
+class StateWaitFadeIn : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateWaitFadeIn; }
+    virtual const char* getName() const { return "StateWaitFadeIn"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100578090(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_71005780A0(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_71005780C0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100578090(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_71005780A0(GfGameWaveBattle* battle, ai::State* next);
+    void fn_71005780C0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3CAC8: state 6
+class StateStartBattle : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateStartBattle; }
+    virtual const char* getName() const { return "StateStartBattle"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100577BD0(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100577C20(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_7100577C80(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100577BD0(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100577C20(GfGameWaveBattle* battle, ai::State* next);
+    void fn_7100577C80(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3CB10: state 7
+class StateStartWave : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateStartWave; }
+    virtual const char* getName() const { return "StateStartWave"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100577D30(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100577D80(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_7100577DE0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100577D30(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100577D80(GfGameWaveBattle* battle, ai::State* next);
+    void fn_7100577DE0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3CB58: state 8
+class StateExecBattle : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateExecBattle; }
+    virtual const char* getName() const { return "StateExecBattle"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100576900(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100576950(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_71005769C0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100576900(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100576950(GfGameWaveBattle* battle, ai::State* next);
+    void fn_71005769C0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3CBA0: state 9
+class StateEndWave : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateEndWave; }
+    virtual ~StateEndWave() {}
+    virtual const char* getName() const { return "StateEndWave"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100576060(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_71005767D0(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_71005767E0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100576060(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_71005767D0(GfGameWaveBattle* battle, ai::State* next);
+    void fn_71005767E0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+
+    GfWaveBattleStateData m_data;  // (the name is not the original's)
+};
+
+// table lbl_7100E3CBE8: state 10
+class StateEndBattle : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateEndBattle; }
+    virtual const char* getName() const { return "StateEndBattle"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100575ED0(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100575F90(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_7100575FB0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100575ED0(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100575F90(GfGameWaveBattle* battle, ai::State* next);
+    void fn_7100575FB0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+};
+
+// table lbl_7100E3CC30: state 11
+class StateResultLose : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateResultLose; }
+    virtual ~StateResultLose() {}
+    virtual const char* getName() const { return "StateResultLose"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100576E20(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_7100576EB0(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_7100576EC0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100576E20(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_7100576EB0(GfGameWaveBattle* battle, ai::State* next);
+    void fn_7100576EC0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+
+    GfWaveBattleStateData m_data;  // (the name is not the original's)
+};
+
+// table lbl_7100E3CC78: state 12
+class StateResultWin : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateResultWin; }
+    virtual ~StateResultWin() {}
+    virtual const char* getName() const { return "StateResultWin"; }
+    virtual void onEnter(void* owner, ai::State* prev) { fn_7100577560(static_cast<GfGameWaveBattle*>(owner), prev); }
+    virtual void onLeave(void* owner, ai::State* next) { fn_71005776D0(static_cast<GfGameWaveBattle*>(owner), next); }
+    virtual void onStep(void* owner, void const* arg) {
+        fn_71005776E0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    void fn_7100577560(GfGameWaveBattle* battle, ai::State* prev);
+    void fn_71005776D0(GfGameWaveBattle* battle, ai::State* next);
+    void fn_71005776E0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
+
+    GfWaveBattleStateData m_data;  // (the name is not the original's)
+};
+
+// table lbl_7100E3D300 (0x30 bytes; its constructor fn_7100577220 and slots in unit_7100576BE0's range): state 13
+class StateResultReward : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateResultReward; }
+    StateResultReward();
+    virtual ~StateResultReward();
+    virtual const char* getName() const;
+    virtual void onEnter(void* owner, ai::State* prev);
+    virtual void onLeave(void* owner, ai::State* next);
+    virtual void onStep(void* owner, void const* arg);
+
+    GfWaveBattleStateData m_data;  // (the name is not the original's)
+    void* m_reserved28;            // its constructor makes it (the name is not the original's)
+};
+
+// table lbl_7100E3D2B8 (0x18 bytes; its constructor fn_7100576F00 and slots in unit_7100576BE0's range): state 14
+class StateResultRetrySetup : public ::ai::State {
+public:
+    static ai::State* create(void* buffer) { return new (buffer) StateResultRetrySetup; }
+    StateResultRetrySetup();
+    virtual const char* getName() const;
+    virtual void onEnter(void* owner, ai::State* prev);
+    virtual void onLeave(void* owner, ai::State* next);
+    virtual void onStep(void* owner, void const* arg);
+};
+
 }  // namespace gf
 
 #endif

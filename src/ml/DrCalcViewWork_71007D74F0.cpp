@@ -100,7 +100,7 @@ static CriticalSection& getReadCriticalSection() {
 }
 
 DrCalcTexStreamMan::DrCalcTexStreamMan()
-    : m_memList(), m_spareList(), m_stmList(), m_stmSubLists(), m_stmLevelLists(), m_reqLimitMax(0), m_reqLimit(0),
+    : m_memList(), m_spareList(), m_stmList(), m_stmSubLists(), m_shareLists(), m_reqLimitMax(0), m_reqLimit(0),
       m_flags(0), m_memObjNum(0), m_memObjs(nullptr), m_mem(nullptr), m_errReadSize(0), m_reserved1014(0),
       m_event(false, true) {
     m_reserved3f4 = 0;
@@ -115,8 +115,8 @@ DrCalcTexStreamMan::DrCalcTexStreamMan()
         m_stmSubLists[i].m_tail = nullptr;
     }
     for (int i = 0; i < 16; i++) {
-        m_stmLevelLists[i].m_head = nullptr;
-        m_stmLevelLists[i].m_tail = nullptr;
+        m_shareLists[i].m_head = nullptr;
+        m_shareLists[i].m_tail = nullptr;
     }
     m_stmLevel = 3;
     m_prevStmLevel = 3;
@@ -175,7 +175,7 @@ void DrCalcTexStreamMan::release() {
         m_stmList.deleteAll();
         m_reserved3f4 = 0;
         for (int i = 0; i < 16; i++) {
-            m_stmLevelLists[i].deleteAll();
+            m_shareLists[i].deleteAll();
         }
         for (unsigned int i = 0; i < m_memObjNum; i++) {
             m_memObjs[i].~DrCalcTexStmObj();
@@ -438,6 +438,96 @@ void DrCalcStmListObj::release() {
 
 DrCalcTexStmObj::DrCalcTexStmObj() : m_pMem(), m_size(), m_flags(), m_reserved28() {}
 
-DrCalcTexStmObj::~DrCalcTexStmObj() {}
+DrCalcStmWork::DrCalcStmWork() : m_num(), m_pTex(), m_ready() {}
+
+DrCalcStmWork::~DrCalcStmWork() { fn_71007DBAC0(); }
+
+void DrCalcStmWork::fn_71007DBAC0() {
+    for (int i = 0; i < m_num; i++) {
+        m_pTex[i].release();
+    }
+    m_num = 0;
+    m_ready = false;
+}
+
+int DrCalcStmWork::fn_71007DBA30(unsigned int num) { return num * sizeof(grlib::CGLibTextureBuffer); }
+
+int DrCalcStmWork::createWork(unsigned char* buf, unsigned int num) {
+    m_num = num;
+    m_pTex = reinterpret_cast<grlib::CGLibTextureBuffer*>(buf);
+    for (int i = 0; i < m_num; i++) {
+        new (&m_pTex[i]) grlib::CGLibTextureBuffer();
+    }
+    return fn_71007DBA30(num);
+}
+
+void DrCalcStmWork::fn_71007DBB40() {
+    for (int i = 0; i < m_num; i++) {
+        m_pTex[i].release();
+    }
+    m_ready = false;
+}
+
+grlib::CGLibTextureBuffer* DrCalcStmWork::fn_71007DBBA0(unsigned int idx) {
+    return m_ready ? &m_pTex[idx] : nullptr;
+}
+
+void DrCalcStmWork::fn_71007DBBC0() { m_ready = true; }
+
+DrCalcStmShareWork::DrCalcStmShareWork() : m_flags() {}
+
+DrCalcStmShareWork::~DrCalcStmShareWork() { fn_71007DBAC0(); }
+
+int DrCalcStmShareWork::fn_71007DEF70(unsigned int num) { return num * sizeof(DrCalcStmShareTex*); }
+
+int DrCalcStmShareWork::createWork(unsigned char* buf, unsigned int num) {
+    m_num = num;
+    m_flags = 0;
+    m_ppTex = reinterpret_cast<DrCalcStmShareTex**>(buf);
+    for (int i = 0; i < m_num; i++) {
+        m_ppTex[i] = nullptr;
+    }
+    return fn_71007DEF70(num);
+}
+
+grlib::CGLibTextureBuffer* DrCalcStmShareWork::fn_71007DBBA0(unsigned int idx) {
+    DrCalcStmShareTex* tex = m_ppTex[idx];
+    return tex->m_ready ? &tex->m_tex : nullptr;
+}
+
+void DrCalcStmShareWork::fn_71007DEFE0(DrCalcStmShareTex* tex, unsigned int idx) { m_ppTex[idx] = tex; }
+
+void DrCalcStmShareWork::fn_71007DBAC0() {
+    fn_71007DBB40();
+    m_ppTex = nullptr;
+    m_num = 0;
+    m_flags = 0;
+}
+
+void DrCalcStmShareWork::fn_71007DBB40() {
+    if (m_flags & 2) {
+        for (int i = 0; i < m_num; i++) {
+            DrCalcStmShareTex* tex = m_ppTex[i];
+            if (tex != nullptr) {
+                if (--tex->m_useCount < 0) {
+                    tex->m_useCount = 0;
+                }
+                m_ppTex[i] = nullptr;
+            }
+        }
+    }
+    m_flags = 0;
+}
+
+void DrCalcStmShareWork::fn_71007DF200() {
+    for (int i = 0; i < m_num; i++) {
+        DrCalcStmShareTex* tex = m_ppTex[i];
+        if (tex != nullptr) {
+            tex->m_marked = true;
+        }
+    }
+}
+
+void DrCalcStmShareWork::fn_71007DBBC0() { m_flags |= 2; }
 
 }

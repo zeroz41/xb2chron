@@ -18,6 +18,11 @@ void SetOperationModeChangedNotificationEnabled(bool enabled);
 void SetPerformanceModeChangedNotificationEnabled(bool enabled);
 void SetResumeNotificationEnabled(bool enabled);
 void EnterExitRequestHandlingSection();
+// Switch 2: the graphics scale and its change notification (ml::DevPerfNx's constructor reads it and turns it on;
+// it keeps 1 and 2, anything else as 0)
+enum GraphicsScale {};
+GraphicsScale GetCurrentGraphicsScale();
+void SetGraphicsScaleChangedNotificationEnabled(bool enabled);
 
 // the SDK's application environment setup (ml::DeviceNx::initializeSDK calls it first)
 void Initialize();

@@ -798,9 +798,8 @@ void DebDraw::renderCircle(const mm::Mat44& mtx, float radius, int div) {
         return;
     }
     begin(3, div + 1);
-    float step = 6.2831855f / div;
     for (int i = 0; i <= div; i++) {
-        float angle = step * i;
+        float angle = 6.2831855f / div * i;
         add(mulPos(mtx, mm::Vec3(sinf(angle) * radius, 0.0f, cosf(angle) * radius)));
     }
     end();
@@ -885,8 +884,7 @@ void CacheDraw::DRCONE::flush(DebDraw* draw) {
 }
 
 void DebDraw::renderCone(float radius, float height, unsigned int div) {
-    // the original asks the cache for a filled cone here
-    if (m_cache->renderConeFill(radius, height, div)) {
+    if (m_cache->renderCone(radius, height, div)) {
         return;
     }
     mm::Vec3 top(0.0f, radius, 0.0f);
@@ -2017,6 +2015,8 @@ float DevClockNx::getClock2SecSys(const long& clock) const {
     return static_cast<float>(nn::os::ConvertToTimeSpan(nn::os::Tick(clock)).GetNanoSeconds()) / 1000000000.0f;
 }
 
+DevPerf::DevPerf(const char* name, WorkObj* parent) : WorkObj(name, parent, 0), m_impl(nullptr) {}
+
 DevPerf::~DevPerf() {
     if (m_impl != nullptr) {
         delete m_impl;
@@ -2047,11 +2047,43 @@ DevPerfOperationMode DevPerf::getOperationMode() {
     return DevPerfOperationMode(1);
 }
 
+DevPerfMode DevPerf::fn_7100B897F0() {
+    DevPerf* dev = get();
+    if (dev != nullptr) {
+        return dev->m_impl->getPerformanceMode();
+    }
+    return DevPerfMode(2);
+}
+
+int DevPerf::fn_7100B89820() {
+    DevPerf* dev = get();
+    if (dev != nullptr) {
+        return dev->m_impl->fn_7100B93480();
+    }
+    return 0;
+}
+
 void DevPerf::setPerfConfig(DevPerfMode mode, DevPerfConfig config) {
     DevPerf* dev = get();
     if (dev != nullptr) {
         dev->m_impl->setPerfConfig(mode, config);
     }
+}
+
+DevPerfNx::DevPerfNx() {
+    m_operationMode = DevPerfOperationMode(nn::oe::GetOperationMode() != 0);
+    m_performanceMode = DevPerfMode(nn::oe::GetPerformanceMode() == 1 ? 2 : 1);
+    nn::oe::GraphicsScale scale = nn::oe::GetCurrentGraphicsScale();
+    m_perfConfig[0] = DevPerfConfig(0);
+    m_perfConfig[1] = DevPerfConfig(0);
+    m_graphicsScale = scale == 2 ? 2 : (scale == 1 ? 1 : 0);
+    m_perfConfig[2] = DevPerfConfig(2);
+    WorkCpu::addSystemInfoListener(this);
+    nn::oe::SetOperationModeChangedNotificationEnabled(true);
+    nn::oe::SetPerformanceModeChangedNotificationEnabled(true);
+    nn::oe::SetResumeNotificationEnabled(true);
+    nn::oe::SetGraphicsScaleChangedNotificationEnabled(true);
+    nn::oe::EnterExitRequestHandlingSection();
 }
 
 DevPerfNx::~DevPerfNx() {
@@ -2087,15 +2119,16 @@ int DevPerfNx::getFocusState() const {
     return m_focusState;
 }
 
+int DevPerfNx::fn_7100B93480() const {
+    return m_graphicsScale;
+}
+
+void DevPerfNx::fn_7100B93410(int scale) {
+    m_graphicsScale = scale;
+}
+
+// Switch 2: the SDK call takes 0 for the configuration (the Switch 1 build mapped config to 0x10001/0x20004/0x20003)
 void DevPerfNx::setPerfConfig(DevPerfMode mode, DevPerfConfig config) {
-    int nnConfig;
-    if (config == 2) {
-        nnConfig = 0x10001;
-    } else if (config == 1) {
-        nnConfig = 0x20004;
-    } else {
-        nnConfig = 0x20003;
-    }
     int nnMode;
     if (mode == 1) {
         nnMode = 0;
@@ -2104,7 +2137,7 @@ void DevPerfNx::setPerfConfig(DevPerfMode mode, DevPerfConfig config) {
     } else {
         nnMode = -1;
     }
-    nn::oe::SetPerformanceConfiguration(nn::oe::PerformanceMode(nnMode), nnConfig);
+    nn::oe::SetPerformanceConfiguration(nn::oe::PerformanceMode(nnMode), 0);
     m_perfConfig[mode] = config;
 }
 
@@ -2158,10 +2191,12 @@ void DevKeyboard::clearKey() {
     DevKeyboard* dev = mm::mtl::PtrSingleton<DevKeyboard>::get();
     if (dev != nullptr) {
         dev->m_vkHold = 0;
-        dev->pad_1c8 = 0;
-        dev->pad_1b8 = 0;
-        dev->pad_258 = 0;
-        dev->pad_250 = 0;
+        dev->m_reserved1C0 = 0;
+        dev->m_reserved1B0 = 0;
+        dev->m_reserved24C[0] = 0;
+        dev->m_reserved24C[1] = 0;
+        dev->m_reserved24C[2] = 0;
+        dev->m_reserved24C[3] = 0;
     }
 }
 

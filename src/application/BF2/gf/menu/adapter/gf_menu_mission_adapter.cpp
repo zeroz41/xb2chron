@@ -75,7 +75,7 @@ static GfMenuMissionAdapter::TypeSetup s_typeSetups[] = {
 GfMenuMissionAdapter::GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed)
     : GfMenuAdapter(plugin, false, changed), m_update(), m_converter(nullptr), m_missionId(0), m_missionRow(0),
       m_stat(0), m_member(0), m_condType(0), m_bladeList(nullptr), m_slot(0), m_useMissionList(false), m_texts(),
-      m_reservedEC(false), m_reservedF0(0) {}
+      m_textFlip(false), m_reservedF0(0) {}
 
 GfMenuMissionAdapter::~GfMenuMissionAdapter() {
     if (m_converter != nullptr) {
