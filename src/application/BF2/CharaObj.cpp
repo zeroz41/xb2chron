@@ -229,6 +229,10 @@ CmdVariable::CmdVariable() : m_type(0) {
 
 CmdParam::CmdParam() {}
 
+ParamVariable::ParamVariable() : m_type(0) {
+    m_value.intValue = 0;
+}
+
 ParamVariable::~ParamVariable() {}
 
 Param::Param() {}
@@ -1155,6 +1159,9 @@ void CharaPartUpdater::setExtParam(const char* name, float value) {
     updateRequest();
 }
 
+CharaDysUpdater::CharaDysUpdater()
+    : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_flags(0), m_dynamics(0), m_movement(0), m_blendWeight(0.0f) {}
+
 void CharaDysUpdater::update(float) {
     if (m_flags & 1) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
@@ -1270,6 +1277,8 @@ int CharaFade::update(const ICmd::Param& param) {
     return 1;
 }
 
+BlurManager::BlurManager() : pad_10(0) {}
+
 void BlurManager::OnEventProc(event::MSG_TYPE) {}
 
 EffectEvaPlayer::~EffectEvaPlayer() {
@@ -1288,7 +1297,7 @@ int EffectPlayEff::update(const ICmd::Param& param) {
     if (m_ctrl == nullptr) {
         return 1;
     }
-    float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->pad_fbc;
+    float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_playEffStep;
     if (param.m_frame <= 0) {
         float time = param.m_param.val(1).getF32();
         float a = param.m_param.val(2).getF32();
@@ -1421,11 +1430,7 @@ void AnmBase::getIndex_Alpha(unsigned long& index, float& blend, float time, uns
 void AnmVec::update(float step) {
     AnmBase::update(step);
     if (pad_8 & 2) {
-        mm::Vec3& value = m_value;
-        mm::Vec3 result = calcEvalute(pad_68, pad_70);
-        if (&value != &result) {
-            value = result;
-        }
+        m_value = calcEvalute(pad_68, pad_70);
     }
 }
 
@@ -1647,6 +1652,8 @@ int EffectLinearPos::update(const ICmd::Param& param) {
     return 1;
 }
 
+FormManager::FormManager() {}
+
 void FormManager::OnEventProc(event::MSG_TYPE) {}
 
 void MercenariesManager::OnEventProc(event::MSG_TYPE) {}
@@ -1656,6 +1663,9 @@ BouRect::~BouRect() {}
 void ObjectCamera::start() {}
 
 void ObjectEffect::start() {}
+
+CopydataManager::CopydataManager()
+    : pad_10(0), m_name("evtEditor"), pad_58(0), pad_60(0), pad_68(0), pad_70(0), pad_78(0) {}
 
 void CopydataManager::OnEventProc(event::MSG_TYPE) {}
 
@@ -1798,6 +1808,10 @@ StmManager::~StmManager() {
 }
 
 // the table store stays: the body is not empty
+MdlstmObj::MdlstmObj()
+    : m_flags(), m_state(0), m_frame(0), m_name(), m_type(), pad_9c(0), m_option(), m_id(0), pad_b0(0), pad_b8(0),
+      pad_c0(0), pad_c8(0), m_reader(nullptr), m_model(nullptr), m_buildModel(nullptr) {}
+
 MdlstmObj::~MdlstmObj() {
     ;
 }
@@ -1838,7 +1852,7 @@ void MdlstmObj::finishFree() {
 
 // 1.0.0's ModelObj::isBusy: pad_8's bits 2-3, a running wait, or the game model still loading
 inline bool ModelObj::isBusy() const {
-    if (pad_8 & 0xc) {
+    if (m_flags & 0xc) {
         return true;
     }
     if (m_busyWait >= 0) {
@@ -2657,6 +2671,8 @@ LightEvt::~LightEvt() {
     m_lgtParam = 0;
 }
 
+LightEvt::LightEvt() : m_lgt(nullptr), m_name(), m_lgtParam(0) {}
+
 void LightEvt::render(int x, int y) {
     fw::debug::drawSquare2D(mm::Rect<int>(x, y, 230, 45), mm::Col4(0.0f, 0.0f, 0.0f, 0.25f));
     fw::debug::drawLineSquare2D(mm::Rect<int>(x, y, 230, 45), mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
@@ -2682,6 +2698,10 @@ void LightEvt::play(void* res, const char* name, unsigned int param) {
     m_lgt = static_cast<ml::ScnObjLight*>(mm::mtl::PtrSingleton<Manager>::sys()->m_scn->createLgt(res, param));
     m_lgtParam = param;
 }
+
+LightObj::LightObj(int id)
+    : m_state(0), m_lgt(nullptr), m_id(id), m_name(), m_stmData(nullptr), m_life(0.0f), m_pos(mm::Vec3::zero),
+      m_rot(mm::Vec3::zero) {}
 
 void LightObj::clear() {
     if (m_lgt) {
@@ -2998,12 +3018,8 @@ ObjectCamera::ObjectCamera(const char* name, unsigned int id)
     : Object(static_cast<OBJTYPE>(3), name), m_cam(nullptr), pad_70(id), pad_4e0(0), pad_4e4(0) {
     CamObj* cam = mm::mtl::Singleton<CamManager>::getPtr()->createCam(id);
     m_cam = cam;
-    mm::Vec3 pos = cam->m_pos;
-    m_pos.m_type = 1;
-    m_pos.m_value = pos;
-    mm::Vec3 tar = cam->m_tar;
-    m_tar.m_type = 1;
-    m_tar.m_value = tar;
+    m_pos = PosAxis(1, m_cam->m_pos);
+    m_tar = TarAxis(1, m_cam->m_tar);
 }
 
 // the camera is removed from CamManager's list (the current one cleared while its pad_64 is 0) and deleted
@@ -4426,6 +4442,8 @@ void CharaObj::setScaleWeapon(float scale) {
 
 CharaWpnAsm::~CharaWpnAsm() {}
 
+CharaWpnAsm::CharaWpnAsm() : pad_8(0), m_model(nullptr), m_param(nullptr), m_speed(0.0f), pad_50(1) {}
+
 inline void CharaWpnAsm::clear() {
     m_mots.clear();
     m_model = nullptr;
@@ -4670,6 +4688,8 @@ CharaEvaPlayerEff::~CharaEvaPlayerEff() {
     m_model = nullptr;
     m_player = nullptr;
 }
+
+CharaEvaPlayerEff::CharaEvaPlayerEff() : m_model(nullptr), m_player(nullptr), m_rcha(nullptr), pad_20(0) {}
 
 void CharaEvaPlayerEff::stop() {
     if (m_rcha) {
@@ -5809,6 +5829,8 @@ void CharaManager::OnEventProc(event::MSG_TYPE msg) {
 
 namespace event {
 
+QuestManager::QuestManager() : m_flags(0) {}
+
 void QuestManager::clear() {
     m_flags = 0;
 }
@@ -6526,6 +6548,8 @@ void CamManager::OnEventProc(event::MSG_TYPE msg) {
 
 namespace event {
 
+ResPack::ResPack() : m_event(nullptr), m_func(nullptr), m_res(nullptr) {}
+
 ResPack::~ResPack() {
     clear();
 }
@@ -6644,6 +6668,8 @@ void ResManager::OnEventProc(event::MSG_TYPE msg) {
 
 namespace event {
 
+AlphaManager::AlphaManager() : m_flags(0), m_debugFlags(0) {}
+
 void AlphaManager::render() {
     if ((m_debugFlags & 1) && (m_flags & 1)) {
         int h = m_objs.size() * 20 + 50;
@@ -6691,6 +6717,8 @@ namespace event {
 ShakerRes::~ShakerRes() {
     destroy();
 }
+
+ShakerRes::ShakerRes() : m_res(nullptr), m_rcha(nullptr) {}
 
 void ShakerRes::create(const char* name) {
     destroy();
@@ -7357,6 +7385,12 @@ PosAxis::PosAxis(unsigned int type, float x, float y, float z) : m_type(type), m
 
 RotAxis::RotAxis(unsigned int type, float x, float y, float z) : m_type(type), m_value(x, y, z) {}
 
+PosAxis::PosAxis(unsigned int type, const mm::Vec3& value) : m_type(type), m_value(value) {}
+
+RotAxis::RotAxis(unsigned int type, const mm::Vec3& value) : m_type(type), m_value(value) {}
+
+TarAxis::TarAxis(unsigned int type, const mm::Vec3& value) : m_type(type), m_value(value) {}
+
 }  // namespace event
 
 #include "classes/event/ObjectCamera.h"
@@ -7975,6 +8009,8 @@ void TextWindow::render() {
         fw::debug::drawFont(265, height - 175, m_text.m_str);
     }
 }
+
+TextCaption::TextCaption() : m_flags(0) {}
 
 void TextCaption::render() {
     if (m_flags & 1) {
@@ -8690,21 +8726,27 @@ void UIManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
-// a model made from a name: loads its mdo (pad_8 bit 2) and arc (bit 3) files, which OnResEvent receives, and
+// a model made from a name: loads its mdo (m_flags bit 2) and arc (bit 3) files, which OnResEvent receives, and
 // opens its stream
+ModelObj::ModelObj()
+    : m_kind(3), m_type(), m_id(0), pad_5c(0), m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
+      m_model(nullptr), m_busyWait(-1), m_reserve(0) {
+    m_flags = 2;
+}
+
 ModelObj::ModelObj(const char* name, bool flag, unsigned int arg)
-    : pad_8(0), m_kind(0), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), pad_5c(arg),
+    : m_flags(0), m_kind(0), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), pad_5c(arg),
       m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1),
       m_reserve(0) {
     if (flag) {
-        pad_8 |= 1;
+        m_flags |= 1;
     } else {
-        pad_8 &= ~1;
+        m_flags &= ~1;
     }
     mm::mtl::Singleton<ResManager>::getPtr()->load(mm::mtl::Singleton<Extend>::getPtr()->mdo(name), this, false);
-    pad_8 |= 4;
+    m_flags |= 4;
     mm::mtl::Singleton<ResManager>::getPtr()->load(mm::mtl::Singleton<Extend>::getPtr()->arc(name), this, false);
-    pad_8 |= 8;
+    m_flags |= 8;
     m_stmReader = ml::ScnObjAccStmReadObj::create(name);
     // the same object: DrStmReadObj::m_readType (0x18) is DrStmReadCheck::m_mode, and the original's constructor
     // takes a DrStmReadObj*. The tree does not model DrStmReadCheck's DrStmReadObj base yet.
@@ -8715,14 +8757,14 @@ ModelObj::ModelObj(const char* name, bool flag, unsigned int arg)
 
 // a model made from two files already in memory
 ModelObj::ModelObj(const char* name, const DESC& desc, bool flag, unsigned int arg)
-    : pad_8(0), m_kind(1), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), pad_5c(arg),
+    : m_flags(0), m_kind(1), m_type(static_cast<MODEL_TYPE>(0)), m_id(0), m_name(name), pad_5c(arg),
       m_stmReader(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1),
       m_reserve(0) {
     m_desc = desc;
     if (flag) {
-        pad_8 |= 1;
+        m_flags |= 1;
     } else {
-        pad_8 &= ~1;
+        m_flags &= ~1;
     }
     setupModel(m_desc);
 }
@@ -8763,14 +8805,14 @@ void ModelObj::OnResEvent(const IResEvent::PARAM& param) {
             m_desc.mdo.data = param.m_data;
             m_desc.mdo.size = param.m_size;
         }
-        pad_8 &= ~4;
+        m_flags &= ~4;
     } else if (strcmp(param.m_name, mm::mtl::Singleton<Extend>::getPtr()->arc(m_name.m_str)) == 0) {
         m_desc.arc.name = mm::mtl::Singleton<Extend>::getPtr()->arc(m_name.m_str);
         m_desc.arc.data = param.m_data;
         m_desc.arc.size = param.m_size;
-        pad_8 &= ~8;
+        m_flags &= ~8;
     }
-    if (!(pad_8 & 0xc) && m_desc.mdo.data != nullptr) {
+    if (!(m_flags & 0xc) && m_desc.mdo.data != nullptr) {
         setupModel(m_desc);
     }
 }
@@ -12143,6 +12185,8 @@ int CharaStopHead::update(const ICmd::Param& param) {
     return true;
 }
 
+StmPackHeader::StmPackHeader() : m_res(nullptr) {}
+
 StmPackHeader::~StmPackHeader() {
     if (m_res) {
         m_res->release();
@@ -12157,6 +12201,8 @@ void StmPackHeader::create(mtl::ALLOC_HANDLE, const char* name) {
     }
     m_res = fw::RenderResource::request(mm::mtl::Singleton<MemoryManager>::getPtr()->pad_24, name, 0);
 }
+
+StmPackData::StmPackData() : pad_8(0), pad_90(nullptr) {}
 
 StmPackData::~StmPackData() {
     clear();

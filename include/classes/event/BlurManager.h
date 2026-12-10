@@ -11,7 +11,7 @@ class BlurManager : public IManager, public mm::mtl::Singleton<BlurManager> {
 public:
     // Switch 2's constructor (0x71000F64B0, out of line; Manager's constructor calls it) zeroes 8 bytes at 0x10;
     // the D0 deletes 0x18 bytes
-    BlurManager() : pad_10(0) {}
+    BlurManager();
     virtual ~BlurManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     unsigned long pad_10;

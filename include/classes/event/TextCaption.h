@@ -8,7 +8,7 @@ namespace event {
 class TextCaption {
 public:
     // built in place by TextManager's constructor (inlined into every Singleton<TextManager>::getPtr); size 0x110
-    TextCaption() : m_flags(0) {}
+    TextCaption();  // out of line (0x710010D540)
     virtual ~TextCaption() {}  // slot 0
     void render();
     // bit 0: a caption is shown (TextManager::write sets it, render draws only then); the name is not the original's

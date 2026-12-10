@@ -12,7 +12,7 @@ class CopydataManager : public IManager, public mm::mtl::Singleton<CopydataManag
 public:
     // inline: Singleton<CopydataManager>::getPtr's static constructs it in place (Manager::Manager,
     // FrameManager::tail)
-    CopydataManager() : pad_10(0), m_name("evtEditor"), pad_58(0), pad_60(0), pad_68(0), pad_70(0), pad_78(0) {}
+    CopydataManager();  // out of line (0x71001280C0)
     virtual ~CopydataManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
 

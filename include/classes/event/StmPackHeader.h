@@ -8,8 +8,8 @@ namespace event {
 // table 0x7100B3C400
 class StmPackHeader {
 public:
-    // inline (StmPackMemory::loadStream builds one in each pack)
-    StmPackHeader() : m_res(nullptr) {}
+    // out of line (0x71000C6120; StmPackMemory::loadStream builds one in each pack)
+    StmPackHeader();
     virtual ~StmPackHeader();  // slot 0
     // the handle is unused: the header is requested from MemoryManager's
     void create(mtl::ALLOC_HANDLE handle, const char* name);

@@ -51,13 +51,9 @@ public:
         bool bladeFlag;
     };
 
-    // 1.0.0's ModelObj::ModelObj() (0x710009B13C, kind 3 with bit 1 of pad_8); 3.0.1 inlines it into
-    // ModelManager::createModel(int)
-    ModelObj()
-        : m_kind(3), m_type(), m_id(0), pad_5c(0), m_stmReader(nullptr),
-          m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1), m_reserve(0) {
-        pad_8 = 2;
-    }
+    // kind 3 with bit 1 of m_flags; out of line (0x71000C2670; ModelManager::createModel(int) calls it), as
+    // 1.0.0's 0x710009B13C
+    ModelObj();
     ModelObj(const char* name, bool flag, unsigned int arg);
     ModelObj(const char* name, const DESC& desc, bool flag, unsigned int arg);
     // 1.0.0's ModelObj::setReserve, isReserve and isSame overloads (0x710009C838-0x710009CA70); 3.0.1 inlines them
@@ -81,7 +77,7 @@ public:
         if (strcmp(m_name.m_str, name) != 0) {
             return false;
         }
-        if ((pad_8 & 1) != flag) {
+        if ((m_flags & 1) != flag) {
             return false;
         }
         return pad_5c == arg;
@@ -105,7 +101,7 @@ public:
         if (m_desc.arc.data != desc.arc.data || m_desc.arc.size != desc.arc.size) {
             return false;
         }
-        if ((pad_8 & 1) != flag) {
+        if ((m_flags & 1) != flag) {
             return false;
         }
         return pad_5c == arg;
@@ -121,21 +117,21 @@ public:
             m_option.bladeFlag != option.bladeFlag) {
             return false;
         }
-        if ((pad_8 & 1) != flag) {
+        if ((m_flags & 1) != flag) {
             return false;
         }
         return pad_5c == arg;
     }
-    // m_kind 3 with bit 1 of pad_8 (what createModel(int) makes)
+    // m_kind 3 with bit 1 of m_flags (what createModel(int) makes)
     bool isSame() {
-        return m_kind == 3 && (pad_8 & 2);
+        return m_kind == 3 && (m_flags & 2);
     }
 
     void setupModel(const DESC& desc);
     void setupModel(MODEL_TYPE type, unsigned int id, const OPTION& option);
 
     // bit 0: the init parameters get creation type 3 instead of 2 (what it means is not known yet)
-    unsigned int pad_8;
+    unsigned int m_flags;
     // what the model is made from, as ModelManager's searchModel overloads compare it: 0 a name, 1 a DESC, 2 a
     // MODEL_TYPE with an id and OPTION, 3 createModel(int)'s ghost (the name is not the original's)
     int m_kind;  // 0xc

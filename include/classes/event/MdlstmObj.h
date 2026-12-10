@@ -18,9 +18,7 @@ class MdlstmObj : public IResEvent {
 public:
     // inline: MdlstmManager's constructor (Singleton<MdlstmManager>::getPtr) zeroes these ranges of each object
     // (0x8-0x14, 0x94-0xA5, 0xA8, 0xB0-0xE7)
-    MdlstmObj()
-        : m_flags(), m_state(0), m_frame(0), m_name(), m_type(), pad_9c(0), m_option(),
-          m_id(0), pad_b0(0), pad_b8(0), pad_c0(0), pad_c8(0), m_reader(nullptr), m_model(nullptr), m_buildModel(nullptr) {}
+    MdlstmObj();  // out of line (0x71000C79C0)
     virtual ~MdlstmObj();  // slot 1
     virtual void OnResEvent(event::IResEvent::PARAM const&);  // slot 0
 

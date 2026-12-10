@@ -9,7 +9,8 @@ namespace event {
 // table 0x7100B3CAD8
 class CharaDysUpdater {
 public:
-    CharaDysUpdater() : m_flags(0), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_blendWeight(0.0f) {}
+    // out of line (0x71000D8E00; CharaObj's constructor calls it): -1 at 0x8, 0x10-0x1f zeroed
+    CharaDysUpdater();
     virtual ~CharaDysUpdater() {}  // slot 0
     // CharaObj::tail runs it last
     void update(float);
@@ -41,10 +42,10 @@ public:
     // constructor stores -1 at 0x8; sized delete 0x20)
     gf::GF_OBJ_HANDLE* m_handle;  // 0x8
     unsigned int m_flags;  // 0x10
-    int m_dynamics;  // 0x18 1.0.0's resetDynamics(int) stores its value (the name is not the original's)
-    int m_movement;  // 0x1c 1.0.0's resetMovement(int) stores its value (the name is not the original's)
+    int m_dynamics;  // 0x14 1.0.0's resetDynamics(int) stores its value (the name is not the original's)
+    int m_movement;  // 0x18 1.0.0's resetMovement(int) stores its value (the name is not the original's)
     // the blend weight update sets on every dynamics solver (the name is not the original's)
-    float m_blendWeight;  // 0x20
+    float m_blendWeight;  // 0x1c
 };
 }  // namespace event
 

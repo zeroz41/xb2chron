@@ -12,8 +12,8 @@ namespace event {
 // table 0x7100B3C420
 class StmPackData : public ::ml::IWorkEvent {
 public:
-    // inline (StmPackMemory::loadStream builds one in each pack)
-    StmPackData() : pad_8(0), pad_90(nullptr) {}
+    // out of line (0x71000C61E0; StmPackMemory::loadStream builds one in each pack)
+    StmPackData();
     virtual ~StmPackData();  // slot 0
     virtual bool OnFileEvent(ml::EventFileTh*);  // slot 7
     // closes what it held, then keeps the name
