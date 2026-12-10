@@ -69,6 +69,9 @@ public:
     unsigned int m_exitHandle;  // 0x334: seqExit sends it event 0x100 and clears it
     GfMenuCallContext* m_callContext2;  // 0x338: the constructor creates it, the destructor releases it first
     bool m_canClose;            // 0x340: the constructor sets it; MainListener fades out on 2/0x22 only while set
+    // 0x339: set when the Mission listener opens the form sub layer (0x35); the Zone listener's close then keeps
+    // the background and the close key (Switch 2; the name is not the original's)
+    bool m_formOpened;
 };
 }  // namespace gf
 

@@ -3,6 +3,7 @@
 #include "classes/gf/GfMenuObjMercenaryTop/MissionListener.h"
 #include "classes/gf/GfMenuObjMercenaryTop/ZoneListener.h"
 #include "classes/gf/GfMenuObjMainMenu2.h"
+#include "classes/ui/UIManager.h"
 #include "classes/gf/GfMenuObjMercenaryRoot.h"
 #include "classes/gf/GfMenuObjOperationInfo.h"
 #include "classes/gf/GfMenuObjQuestReward.h"
@@ -41,7 +42,7 @@ GfMenuObjMercenaryTop::GfMenuObjMercenaryTop(unsigned int handle)
     : GfMenuObject(handle), m_zoneList(nullptr), m_missionList(nullptr), m_zoneSelect(nullptr), m_zoneRevolve(nullptr),
       m_revolveStep(1.0f), m_flagIcons(nullptr), m_noticeIcons(nullptr), m_missionSelect(nullptr), m_zoneNumber(),
       m_rewardNumber(), m_quest(), m_callContext(nullptr), m_seq(this), m_jobStarted(false), m_exitHandle(0),
-      m_callContext2(nullptr), m_canClose(true) {
+      m_callContext2(nullptr), m_canClose(true), m_formOpened(false) {
     m_zoneNumber = GfMenuReferenceNumber::create();
     m_rewardNumber = GfMenuReferenceNumber::create();
     m_quest = GfMenuReferenceQuest::create();
@@ -340,7 +341,9 @@ void GfMenuObjMercenaryTop::initialize() {
         }
         m_zoneNumber->setValue(m_zoneList->getContents(m_zoneList->getIndex(false)).m_id);
         m_rewardNumber->setValue(m_missionList->getContents(m_missionList->getIndex(false)).m_id);
-        m_quest->m_quest = GfDataMercenaries::getMissionQuestID(mission);
+        // the quest holder is read before the call (Switch 2 order)
+        GfMenuReferenceQuest* quest = m_quest.get();
+        quest->m_quest = GfDataMercenaries::getMissionQuestID(mission);
         GfMenuReference::setReferenceZoneID(m_zoneList->getContents(m_zoneList->getIndex(false)).m_id);
         GfMenuReference::setReferenceMissionID(m_missionList->getContents(m_missionList->getIndex(false)).m_id);
         target = "LAY_mis_sel";
@@ -377,7 +380,7 @@ void GfMenuObjMercenaryTop::updateMissionList() {
         }
     }
     ui::UIObjectAcc notice(m_handle, "LAY_zone_notice");
-    notice.setDisp(onlyOne || other);
+    notice.setDisp(other || onlyOne);
     if (notice.isDisp()) {
         notice.setDispChild(other, "IMG_zone_notice_icon@01");
         if (other) {
@@ -526,15 +529,15 @@ void GfMenuObjMercenaryTop::MainListener::reciveEvent(ui::EventData const& event
     }
     case 2:
     case 0x22: {
-        if (!m_owner->m_canClose) {
+        if (m_owner->m_canClose) {
+            GfMenuObjUtil::PresetCtrlParam param;
+            param.m_out = 1;
+            param.m_preset = 6;
+            param.m_startFlag1 = true;
+            GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
+        } else {
             acc.setTerm();
-            break;
         }
-        GfMenuObjUtil::PresetCtrlParam param;
-        param.m_out = 1;
-        param.m_preset = 6;
-        param.m_startFlag1 = true;
-        GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
         break;
     }
     case 0x24: {
@@ -574,10 +577,13 @@ void GfMenuObjMercenaryTop::ZoneListener::reciveEvent(ui::EventData const& event
         }
         GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
         acc.setTerm();
+        if (!m_owner->m_formOpened) {
+            GfMenuObjMainMenu2::setCloseKeyEnable(false);
+            GfMenuObjMercenaryRoot::closeBg();
+        }
         break;
     case 3:
         if (event.m_param0 == 1) {
-            GfMenuObjMainMenu2::setSystemKeyEnable(true);
             GfMenuObjMainMenu2::setCloseKeyEnable(true);
             GfMenuObject::enableFSInput(0);
             GfMenuObjOperationInfo::add(acc.m_handle, 0, 0, 0);
@@ -604,7 +610,7 @@ void GfMenuObjMercenaryTop::ZoneListener::reciveEvent(ui::EventData const& event
             unsigned int zone = m_owner->m_zoneList->getContents(m_owner->m_zoneList->getIndex(false)).m_id;
             name.format("IMG_zone_sel_flag@%02d", zone);
             GfMenuObjUtil::CtrlParam param;
-            param.m_scale = 1.0f;
+            param.m_scale = 0.5f;
             param.m_methods = 0x4080000;
             param.m_color = GfMenuObjUtil::getPresetColor("mer_flag_sel");
             param.m_startFlags = 4;
@@ -614,7 +620,7 @@ void GfMenuObjMercenaryTop::ZoneListener::reciveEvent(ui::EventData const& event
             GfMenuObjUtil::setChildDisp(m_owner->m_zoneSelect->getSelectObject(), name.m_str, false);
             m_owner->m_zoneNumber->setValue(m_owner->m_zoneList->getContents(m_owner->m_zoneList->getIndex(false)).m_id);
             m_owner->updateMissionList();
-            if (index != prev && hasPrev) {
+            if (hasPrev && index != prev) {
                 GfMenuObjUtil::playSECommonTab();
             }
         }
@@ -636,8 +642,12 @@ void GfMenuObjMercenaryTop::ZoneListener::reciveEvent(ui::EventData const& event
             m_owner->updateMissionList();
             GfMenuReference::setReferenceZoneID(
                 m_owner->m_zoneList->getContents(m_owner->m_zoneList->getIndex(false)).m_id);
-            GfMenuObjMainMenu2::setSystemKeyEnable(false);
             GfMenuObjUtil::playSECommonDecide();
+        } else if (event.m_param1 == 2) {
+            GfMenuObjUtil::playSECommonCancel();
+            ui::EventData close;
+            close.m_type = 2;
+            ui::UIManager::get()->requestObjectEvent(handle, close, 0.0f);
         }
         break;
     case 0xB:
@@ -717,6 +727,7 @@ void GfMenuObjMercenaryTop::ZoneListener::reciveEvent(ui::EventData const& event
         }
         GfMenuObjOperationInfo::setGuideText(7, 0);
         GfMenuObjOperationInfo::setGuideDisp(true);
+        GfMenuObjMainMenu2::setSubIndexText(0x10);
         break;
     }
     default:
@@ -755,7 +766,9 @@ void GfMenuObjMercenaryTop::MissionListener::reciveEvent(ui::EventData const& ev
             unsigned int row = m_owner->m_missionSelect->getIndex(false);
             unsigned int mission = m_owner->m_missionList->getContents(m_owner->m_missionList->getIndex(false)).m_id;
             m_owner->m_rewardNumber->m_value = mission;
-            m_owner->m_quest->m_quest = GfDataMercenaries::getMissionQuestID(mission);
+            // the quest holder is read before the call (Switch 2 order)
+            GfMenuReferenceQuest* quest = m_owner->m_quest.get();
+            quest->m_quest = GfDataMercenaries::getMissionQuestID(mission);
             GfMenuObjQuestReward::open(m_owner->m_callContext, false);
             GfMenuReference::setReferenceMissionID(mission);
             if (prev != -1) {
@@ -794,6 +807,7 @@ void GfMenuObjMercenaryTop::MissionListener::reciveEvent(ui::EventData const& ev
                     param.m_menuId = reference;
                     GfMenuFullScreen::registLayerParam(0x34, param);
                     GfMenuObject::changeFSSubLayer(acc.m_handle, 2, 0x35, true);
+                    m_owner->m_formOpened = true;
                     GfMenuObjUtil::playSECommonDecide();
                 } else {
                     GfMenuManager::openCommonWindow(0xAA);

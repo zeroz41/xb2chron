@@ -71,12 +71,10 @@ const unsigned int sSelectMapsNormal[15] = {3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 1
 GfMenuObjWorldMap::GfMenuObjWorldMap(unsigned int handle)
     : GfMenuObject(handle), m_mapList(nullptr), m_mapSelectList(nullptr), pad_38(true), m_zoneList(nullptr),
       m_zoneSelectList(nullptr), m_seq(this), m_frame(nullptr), m_mapScale(1.0f), m_pointList(nullptr),
-      m_pointSelectList(nullptr), pad_318(0), m_zoneMapList1(nullptr), m_zoneMapList2(nullptr), m_fieldSkillList(nullptr), m_floorLoaded(false),
+      m_pointSelectList(nullptr), m_jumpInfos(getAllocator(ALLOCATOR(0))), pad_318(0), m_zoneMapList1(nullptr), m_zoneMapList2(nullptr), m_zoneMapList3(nullptr), m_fieldSkillList(nullptr), m_floorLoaded(false),
       m_floorImage(), m_iconSelectList(nullptr), m_iconTables(), pad_2F18(0), pad_2F60(false),
       pad_2F61(false), m_context(nullptr), pad_2F70(false), m_gmkBdat(nullptr), m_floor(0), m_iconFilter(0),
-      m_iconFilterList(nullptr), m_iconFilterCursor(nullptr), pad_2FD0(0), pad_2FD4(false) {
-    m_jumpInfos.setAllocator(getAllocator(ALLOCATOR(0)));
-}
+      m_iconFilterList(nullptr), m_iconFilterCursor(nullptr), pad_2FD0(0), pad_2FD4(false), m_pendingHandle(0) {}
 
 GfMenuObjWorldMap::~GfMenuObjWorldMap() {
     if (m_mapList != nullptr) {
@@ -667,7 +665,7 @@ bool GfMenuObjWorldMap::isEnableJump(const MenuZoneMapInfo& info) {
     unsigned int mapId = GfMenuReference::getReferenceWorldMapID();
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_maplist);
     unsigned int allOff = static_cast<unsigned short>(Bdat::getVal(fp, "st_allOFF_cndID", mapId));
-    unsigned short off = Bdat::getVal(fp, "st_OFF_cndID", mapId);
+    unsigned int off = static_cast<unsigned short>(Bdat::getVal(fp, "st_OFF_cndID", mapId));
     if (allOff != 0 && GfGameCond::isGameCondWithMap(allOff, mapId)) {
         return false;
     }
@@ -739,7 +737,7 @@ void GfMenuObjWorldMap::IconFilterListener::reciveEvent(ui::EventData const& eve
     }
     case 8: {
         int index = event.m_param0;
-        if (index != -1 && event.m_param1 == 0xB) {
+        if (event.m_param1 == 0xB && index != -1) {
             unsigned int flags = m_owner->m_iconFilter;
             if (flags & (1 << index)) {
                 flags &= ~(1 << index);
@@ -1028,6 +1026,7 @@ unsigned int GfMenuObjWorldMap::setupIconTableSub(ui::UIObjectAcc& acc, mm::mtl:
         icon.setDisp(true);
         icon.setPosCenter(pos);
         icon.setImageIndex(imageIndex[type]);
+        icon.setScale(mm::Vec2(0.5f, 0.5f));
         icons.push_back(handle);
     }
     return handle;

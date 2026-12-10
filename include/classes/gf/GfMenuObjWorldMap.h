@@ -197,6 +197,10 @@ public:
     GfGmkLocatorAtlas::CreateInfo m_atlasInfo;  // 0x2FA0: finalize recreates the field's atlas from it
     unsigned int pad_2FD0;
     bool pad_2FD4;
+    // Switch 2: PointSelectListener's event 0x101 keeps the sender's handle and param while a point animation
+    // runs; when it ends (event 0xC) the event is sent again to that handle (the names are not the original's)
+    unsigned int m_pendingHandle;
+    unsigned int m_pendingParam;
 };
 }  // namespace gf
 
