@@ -152,6 +152,14 @@
 #include "classes/gf/GfMenuObjCharSelect.h"
 #include "classes/gf/GfMenuObjCharSelectIra.h"
 #include "classes/gf/GfMenuObjCmnStatus.h"
+#include "classes/gf/unit_71003FF6F0.h"
+#include "classes/gf/unit_71004B01E0.h"
+#include "classes/gf/unit_71004B47C0.h"
+#include "classes/gf/unit_71004BDBA0.h"
+#include "classes/gf/unit_71004C2FC0.h"
+#include "classes/gf/unit_71004C47B0.h"
+#include "classes/gf/unit_71004CAAB0.h"
+#include "classes/gf/unit_71004CE780.h"
 #include "classes/gf/GfMenuObjComboRouteSimple.h"
 #include "classes/gf/GfMenuObjCylinderSelect.h"
 #include "classes/gf/GfMenuObjDrArtsSet2.h"
@@ -513,32 +521,69 @@ static MenuObjCreatorMap s_menuObjCreators = {
     {"mnu108_btl_time", [](unsigned int handle) -> GfMenuObject* {
          return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjBtlTime(handle);
      }},
-    // "mnu300_bonus": an unnamed class (0x8F8 bytes, constructor fn_71004B01E0) is not written yet
-    // "mnu302_time": an unnamed class (0x28 bytes, constructor fn_71004CCC00) is not written yet
-    // "mnu303_fever": an unnamed class (0xF0 bytes, constructor fn_71004B4920) is not written yet
-    // "mnu304_pcstatus": an unnamed class (0x28 bytes, constructor fn_71004C0D60) is not written yet
-    // "mnu305_enemystatus": an unnamed class (0x2B8 bytes, constructor fn_71004B25B0) is not written yet
-    // "mnu306_mission_details": an unnamed class (0xE8 bytes, constructor fn_71004BE9B0) is not written yet
-    // "mnu307_telop": an unnamed class (0x828 bytes, constructor fn_71004CAC00) is not written yet
-    // "mnu308_mercenary_plus_root": an unnamed class (0x188 bytes, constructor fn_71004C47B0) is not written yet
-    // "mnu308_mercenary_plus_top": an unnamed class (0x350 bytes, constructor fn_71004CE780) is not written yet
-    // "mnu308_mercenary_plus_form": an unnamed class (0x9F8 bytes, constructor fn_71004B5550) is not written yet
-    // "mnu308_mercenary_plus_rpt": an unnamed class (0x378 bytes, constructor fn_71004C1660) is not written yet
-    // "mnu308_mercenary_plus_stats": an unnamed class (0x40 bytes, constructor fn_71004C4FD0, table lbl_7100E3A480)
-    // whose constructor's code equals GfMenuObjCmnStatus's but installs its own table; not written yet
-    // "mnu311_result": an unnamed class (0x320 bytes, constructor fn_71004C2FC0) is not written yet
-    // "mnu312_pctarget": an unnamed class (0x28 bytes, constructor fn_71004C13C0) is not written yet
-    // "mnu313_fieldgimmick": an unnamed class (0x28 bytes, constructor fn_71004BDE40) is not written yet
-    // "mnu314_pcgauge": an unnamed class (0x18B8 bytes, constructor fn_71004BF380) is not written yet
-    // "mnu320_amiibo": an unnamed class (0x318 bytes, constructor fn_71003FF6F0) is not written yet
+    {"mnu300_bonus", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu300Bonus(handle);
+     }},
+    {"mnu302_time", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu302Time(handle);
+     }},
+    {"mnu303_fever", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu303Fever(handle);
+     }},
+    {"mnu304_pcstatus", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu304PcStatus(handle);
+     }},
+    {"mnu305_enemystatus", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu305EnemyStatus(handle);
+     }},
+    {"mnu306_mission_details", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu306MissionDetails(handle);
+     }},
+    {"mnu307_telop", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu307Telop(handle);
+     }},
+    {"mnu308_mercenary_plus_root", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu308MercenaryPlusRoot(handle);
+     }},
+    {"mnu308_mercenary_plus_top", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu308MercenaryPlusTop(handle);
+     }},
+    {"mnu308_mercenary_plus_form", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu308MercenaryPlusForm(handle);
+     }},
+    {"mnu308_mercenary_plus_rpt", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu308MercenaryPlusRpt(handle);
+     }},
+    {"mnu308_mercenary_plus_stats", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu308MercenaryPlusStats(handle);
+     }},
+    {"mnu311_result", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu311Result(handle);
+     }},
+    {"mnu312_pctarget", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu312PcTarget(handle);
+     }},
+    {"mnu313_fieldgimmick", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu313FieldGimmick(handle);
+     }},
+    {"mnu314_pcgauge", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu314PcGauge(handle);
+     }},
+    {"mnu320_amiibo", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu320Amiibo(handle);
+     }},
     {"mnu321_extips", [](unsigned int handle) -> GfMenuObject* {
          return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjExTips(handle);
      }},
     {"mnu322_reiwa_costume_get", [](unsigned int handle) -> GfMenuObject* {
          return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjSpecialAmiibo(handle);
      }},
-    // "mnu323_tips": an unnamed class (0x48 bytes, constructor fn_71004CD340) is not written yet
-    // "mnu324_help_hud": an unnamed class (0x188 bytes, constructor fn_71004BE1E0) is not written yet
+    {"mnu323_tips", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu323Tips(handle);
+     }},
+    {"mnu324_help_hud", [](unsigned int handle) -> GfMenuObject* {
+         return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuObjMnu324HelpHud(handle);
+     }},
 };
 
 static MenuObjCreatorMap s_menuObjCreatorsExp1 = {
@@ -593,7 +638,7 @@ GfMenuManager::GfMenuManager(const GfSetupParam& param)
       m_layer72Open(false), m_layer300Open(false), m_region(0), m_optionFlag(false), m_onlyIra(false),
       m_baseGameFlag(false), pad_4113(1), m_bladeBookFlag(), pad_4118(0), pad_4120(), m_latestCommonWinID(0),
       m_mapjumpAtlasInfo(), m_titleValue(0), m_titleCount(0), m_npcMeetIds(), m_npcEntryCreated(false)
-      , m_dispSynced(false), m_dispShown(true), pad_4158(0), pad_4398()
+      , m_dispSynced(false), m_dispShown(true), pad_4158(0), m_pendingIds()
 {
     bool jp = ml::DevFileTh::checkValidFileBlock("bdat/jp.bin");
     m_region = !jp;
@@ -1899,6 +1944,35 @@ void GfMenuManager::setupGame() {
     GfMenuReference::resetReferenceParam();
 }
 
+void GfMenuManager::fn_71003D1760() {
+    GfMenuManager* mgr = get();
+    if (mgr != nullptr) {
+        for (int i = 0; i < 6; i++) {
+            mgr->m_pendingIds[i] = 0;
+        }
+    }
+}
+
+void GfMenuManager::fn_71003D1790(unsigned short id) {
+    GfMenuManager* mgr = get();
+    if (mgr != nullptr) {
+        for (unsigned short& entry : mgr->m_pendingIds) {
+            if (entry == 0) {
+                entry = id;
+                return;
+            }
+        }
+    }
+}
+
+unsigned short* GfMenuManager::fn_71003D1810() {
+    GfMenuManager* mgr = get();
+    if (mgr == nullptr) {
+        return nullptr;
+    }
+    return mgr->m_pendingIds;
+}
+
 bool GfMenuManager::isOpenBtlchOrder() {
     GfMenuManager* mgr = get();
     if (mgr == nullptr) {
@@ -2103,6 +2177,31 @@ void GfMenuManager::gevPlayerControl(gf::GEV gev) {
         }
         break;
     }
+}
+
+void GfMenuManager::gevChangeScenarioFlag(unsigned int flag, unsigned int value) {
+    bool exp3 = GfMenuObjUtil::isValidExpansion(3);
+    if (flag <= 11113 && (flag < 11086 || flag >= 11090) && exp3) {
+        GfMenuObjCampMenu::setCampTalkNew();
+        if (flag == 11064) {
+            GfMenuObjTips::setTipsNoView(146);
+            GfMenuObjTips::setTipsNoView(147);
+        }
+    }
+}
+
+bool GfMenuManager::isLoadedBchUI() {
+    bool loaded = true;
+    if (GfMenuObjUtil::isValidExpansion(1)) {
+        loaded = true;
+    }
+    return loaded & !ui::UIManager::get()->isLoading();
+}
+
+void GfMenuManager::fn_71003D32E0() {
+    GfMenuObjMainMenu2::OpenParam param;
+    param.m_page = 9;
+    GfMenuObjMainMenu2::registOpenParam(param);
 }
 
 }  // namespace gf
