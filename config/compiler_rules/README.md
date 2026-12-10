@@ -40,6 +40,9 @@ as for any other change.
 | `no_usubsat_one_lowering.json` | | `usub.sat(a, 1)` (`a ? a - 1 : 0`) lowers to `subs` and `csel wzr, lo` again, as LLVM 19 did, not `cmp; cset ne; sub` |
 | `no_coalescer_terminal_rule.json` | | the register coalescer runs without its terminal rule, as LLVM 19 did (the option `terminal-rule` starts false): a loop's latch copy stays its own register (`sub x10, x9, #40`, `mov x9, x10`) |
 | `shift_pair_mask_for_loads.json` | | `(x >> 5) << 2` before a 4-byte load folds to `lsr #3; and #0x1ffc` again, as LLVM 19 did, not `lsr #5` and a scaled `ldr [.., lsl #2]` |
+| `no_rev16_any_extend.json` | | a byte-swapped 16-bit value under an any-extend lowers to `rev w8, w8; lsr w8, w8, #16` again, as LLVM 19 did, not `rev16 w8, w8` |
+| `no_csel_one_csinc.json` | | early if-conversion keeps the constant 1 of a select in a register and a `csel` (`mov w8, #1`, `csel w0, w9, w8, ne`), as LLVM 19 did, not `csinc w0, w9, wzr, ne` |
+| `pow2_switch_unreachable_default.json` | | a switch over powers of two whose default is reachable stays a switch on the value, as LLVM 19 left it, not a switch on `cttz(x)` behind a `ctpop(x) == 1` guard |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a
