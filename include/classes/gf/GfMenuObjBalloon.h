@@ -131,13 +131,14 @@ public:
     ui::UISelectObjList* m_selectList;       // 0x30: EvSelectListener's, on "LAY_ev_select_msg"
     ui::UISelectObjList* m_itemList;         // 0x38: initialize's, on "LAY_sel_item"
     ui::UISelectObjList* m_moneyList;        // 0x40: initialize's, on "LAY_sel_money_item"
-    mm::mtl::FixedVector<unsigned int, 4> m_values;  // 0x48
+    // three values: the constructor zeroes 12 bytes of room (0x48, 0x50) and its count at 0x58 apart
+    mm::mtl::FixedVector<unsigned int, 3> m_values;  // 0x48
     mm::mtl::FixedArray<mm::mtl::IntrusivePtr<GfMenuReferenceItem>, 3> m_getItems;  // 0x60: the get-item rows' items
     GfMenuSequence<GfMenuObjBalloon, 4> m_seq;  // 0x78
-    bool pad_1D8;
-    unsigned int m_money;      // 0x1DC: the money selection's
-    unsigned int m_moneyType;  // 0x1E0
-    unsigned int m_saveRequest;  // 0x1E4: seqSave's request (GfReqManager), -1 without one
+    bool m_reserved;           // 0x1D0: the constructor clears it and no function of the class reads it
+    unsigned int m_money;      // 0x1D4: the money selection's
+    unsigned int m_moneyType;  // 0x1D8
+    unsigned int m_saveRequest;  // 0x1DC: seqSave's request (GfReqManager), -1 without one
 };
 
 // table 0x7100B5FBF8: initialize registers it (0x28 bytes; initialize zeroes 0xC-0x1B)

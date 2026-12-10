@@ -1225,6 +1225,10 @@ void LayerObjTopDef::setDrawList(LayerSortMan* sortMan, bool use3D) {
         set2DSpace(sortMan, &m_sortObj);
     }
 }
+LayerObjTopFont::LayerObjTopFont() {
+    m_objType = 2;
+    m_stateFlags |= STATE_DISP;
+}
 LayerObjTopFont::~LayerObjTopFont() {
     baseRelease();
     workRelease();
