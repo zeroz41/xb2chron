@@ -26,12 +26,14 @@ static int getReceiveLimit(int kind) {
     return -1;
 }
 
+BladeChangeManager::BladeChangeManager() : m_procNum(0), m_serial(0) {}
+
 BladeChangeManager::~BladeChangeManager() {}
 
 void BladeChangeManager::Create() {
 #line 87
     BladeChangeManager* manager = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) BladeChangeManager;
-    manager->NotifyMapChange();
+    manager->Initialize();
 }
 
 void BladeChangeManager::Destroy() {
@@ -40,12 +42,16 @@ void BladeChangeManager::Destroy() {
     delete manager;
 }
 
-void BladeChangeManager::NotifyMapChange() {
+void BladeChangeManager::Initialize() {
     m_serial = 1;
     for (int i = 0; i < 10; i++) {
         m_procs[i].clear();
     }
     m_procNum = 0;
+}
+
+void BladeChangeManager::NotifyMapChange() {
+    Initialize();
 }
 
 void BladeChangeManager::PreUpdate(const fw::UpdateInfo& info) {}

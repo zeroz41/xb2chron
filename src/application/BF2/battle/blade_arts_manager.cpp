@@ -111,19 +111,21 @@ bool BladeArtsManager::NotifyProgress(gf::GF_OBJ_HANDLE* handle, PROGRESS_ID id)
 }
 
 unsigned int BladeArtsManager::GetButtonChallengeID(gf::GF_OBJ_HANDLE* handle) const {
-    const PROC_DATA* data = find(handle);
-    if (data == nullptr) {
-        return 0;
+    for (int i = 0; i < m_procNum; i++) {
+        if (m_procs[i].m_driver == handle || m_procs[i].m_blade == handle) {
+            return m_procs[i].m_challengeId;
+        }
     }
-    return data->m_challengeId;
+    return 0;
 }
 
 gf::GF_OBJ_HANDLE* BladeArtsManager::GetTargetHandle(gf::GF_OBJ_HANDLE* handle) const {
-    const PROC_DATA* data = find(handle);
-    if (data == nullptr) {
-        return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    for (int i = 0; i < m_procNum; i++) {
+        if (m_procs[i].m_driver == handle || m_procs[i].m_blade == handle) {
+            return m_procs[i].m_target;
+        }
     }
-    return data->m_target;
+    return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
 }
 
 bool BladeArtsManager::IsRegister(gf::GF_OBJ_HANDLE* handle) const {

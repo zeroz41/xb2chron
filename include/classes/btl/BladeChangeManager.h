@@ -18,9 +18,10 @@ public:
         void clear() {
             m_driver = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
             m_blade = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+            m_newBlade = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+            m_mountBlade = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
             m_effect = 0;
             m_enhance = 0;
-            m_newBlade = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
             m_changeBladeIndex = -1;
             m_baseBladeBdatId = 0;
             m_wait = 0;
@@ -39,6 +40,9 @@ public:
         gf::GF_OBJ_HANDLE* m_driver;    // StartBladeChange's first handle
         gf::GF_OBJ_HANDLE* m_blade;     // its second
         gf::GF_OBJ_HANDLE* m_newBlade;  // the third handle IsRegister asks (-1 until set)
+        // Switch 2: StartBladeChange's seventh argument (stored at +0x18; the constructor clears it to -1, PROC_DATA
+        // is 0x48 bytes); the name is not the original's
+        gf::GF_OBJ_HANDLE* m_mountBlade;
         unsigned int m_effect;          // an effect handle UpdateProc keeps at the blade's position (0 for none)
         int m_enhance;                  // BattleCharacter::SatisfyEnhanceCondition(0x167) at the start
         int m_changeBladeIndex;         // StartBladeChange's first int (GetChangeBladeIndex)
@@ -64,6 +68,9 @@ public:
     // (as in TalkManager's Destroy); nothing of it is left in the code. The name follows TalkManager's and is
     // not the original's
     void Finalize() {}
+    // 2.0.0's symbols name it: Create calls it after the constructor; the same body as NotifyMapChange (Switch 2
+    // keeps it out of line at fn_7100017620 and NotifyMapChange is a branch to it)
+    void Initialize();
     // 1.0.0's name: 3.0.1's BattleManager::gevMapjump calls it where 1.0.0's calls BladeChangeManager::NotifyMapChange
     // (the same code). 2.0.0's symbols name it.
     void NotifyMapChange();

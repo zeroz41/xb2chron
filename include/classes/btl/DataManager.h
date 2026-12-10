@@ -24,12 +24,11 @@ namespace btl {
 // GetArtsData's assignment copies 0xE8 bytes
 struct ARTS_DATA {
     enum DATA_TYPE : int;
-    // clears the bit fields (the first 0x20 bytes) only
+    // Switch 2: clears the first 64-bit run of bit fields (the first 8 bytes) only: AppearBuff and
+    // update_ArtsFightComboIcon store one zero doubleword where Switch 1 cleared 0x20 bytes
     ARTS_DATA()
         : pad_0_0(0), pad_0_11(0), pad_0_22(0), m_kind(0), m_subKind(0), pad_0_32(0), m_hitWeightTotal(0),
-          m_initialRecast(0), pad_8_0(0), m_category(0), m_hitCount(0), m_range(0), m_attr(0), pad_8_23(0), pad_8_28(0),
-          m_fightCombo(0), pad_C_3(0), m_hitRow(0), pad_10_12(0), pad_10_23(0), pad_10_28(0), pad_14(0), pad_18(0),
-          m_distance(0), pad_1C_12(0), m_iconType(0) {}
+          m_initialRecast(0) {}
     // the share of the hits' damage that hit takes (the hits' weights, divided by the two counts and the BDAT
     // table 0x12 row's "AddAtkNum" + 1)
     float GetHitWeightRate(int hit) const;
