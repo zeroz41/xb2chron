@@ -28,6 +28,7 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "gf/GfMenuObjUtil.h"
 #include "classes/gf/GfGameArena.h"
+#include "classes/gf/unit_710054C580.h"
 #include "gf/GfDataEvent.h"
 #include "gf/MapJumpForBattleStart.h"
 #include "gf/MapJumpForReturnBattle.h"
@@ -116,6 +117,12 @@ bool GfPlayFactory::createStartTutorial(unsigned int id, GfSequentialPlaySignal*
     }
     if (GfGameArena* arena = mm::mtl::PtrSingleton<GfGameArena>::sys()) {
         if (arena->isInvalidTutorial()) {
+            return true;
+        }
+    }
+    // Switch 2: none while the wave battle is in its state 1
+    if (GfGameWaveBattle* wave = mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()) {
+        if (wave->fn_710054D460()) {
             return true;
         }
     }
@@ -333,6 +340,10 @@ bool GfPlayFactory::createPlayerDead(GfPlayerDead type) {
             MsgGameBtlArena msg(2);
             static_cast<fw::MessageObject*>(arena)->recieveMessage(arena, msg);
         }
+        return false;
+    }
+    // Switch 2 adds this test (GfGameManager::fn_7100305E50)
+    if (GfGameManager::fn_7100305E50()) {
         return false;
     }
     if (GfPlayComPlayerDead::replaceDeadType(type)) {

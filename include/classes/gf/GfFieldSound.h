@@ -20,8 +20,9 @@ public:
     class SoundDlc {
     public:
         SoundDlc() : m_resource(nullptr), m_pack(nullptr) {}
-        // releases the resource and empties the strings (1.0.0's destroyMapSound did this for the map's)
-        inline void destroy();
+        // releases the resource and empties the strings (1.0.0's destroyMapSound did this for the map's); 2.0.0's
+        // symbols name it, out of line (Switch 2 too)
+        void destroy();
         // 2.0.0's symbols name it. A member because createMapSound calls
         // it on the SoundDlc at +0x108 (x0) and it fills that object's fields; inline (3.0.1 emits it after
         // createMapSound's other callees and its "sound/se/" literal last). What it does: destroy, then requests
