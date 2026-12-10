@@ -48,6 +48,9 @@ static GfMenuGameAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuGameAdapter::update_BoxCapMax, {0, 0, 999}},
 };
 
+GfMenuGameAdapter::GfMenuGameAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed) {}
+
 // the body stores the table (an empty one would not): a statement the build compiles away
 GfMenuGameAdapter::~GfMenuGameAdapter() {
     ;

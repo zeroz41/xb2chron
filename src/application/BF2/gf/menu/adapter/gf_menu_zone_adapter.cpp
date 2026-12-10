@@ -31,6 +31,9 @@ static GfMenuZoneAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuZoneAdapter::update_ZoneNotice, {2, 0, 0}},
 };
 
+GfMenuZoneAdapter::GfMenuZoneAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_zoneId(0), m_teamId(0) {}
+
 GfMenuZoneAdapter::~GfMenuZoneAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

@@ -49,6 +49,10 @@ static GfMenuWeaponTypeAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuWeaponTypeAdapter::update_ArtsReleseLv, {0, 0, 99}},
 };
 
+GfMenuWeaponTypeAdapter::GfMenuWeaponTypeAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_driverId(0), m_wpnType(0), m_artsIndex(0),
+      m_param(0) {}
+
 GfMenuWeaponTypeAdapter::~GfMenuWeaponTypeAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

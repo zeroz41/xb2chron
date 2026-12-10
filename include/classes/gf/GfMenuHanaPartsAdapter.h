@@ -31,10 +31,7 @@ public:
         unsigned int m_partsId;  // GfDataBdat 0x17C's row; 0 shows nothing
     };
     // inline: 1.0.0 has it out of line (it leaves the part unset), 3.0.1 none
-    GfMenuHanaPartsAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr) {
-        m_parts.m_hanaId = 0;
-    }
+    GfMenuHanaPartsAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuHanaPartsAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuHanaPartsAdapter* create(unsigned int handle, unsigned int type, unsigned int partsId, bool changed);

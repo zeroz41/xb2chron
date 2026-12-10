@@ -34,6 +34,9 @@ static GfMenuWeaponAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuWeaponAdapter::update_Image, {1, 0, 0}},
 };
 
+GfMenuWeaponAdapter::GfMenuWeaponAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_weaponId(0), pad_5C() {}
+
 GfMenuWeaponAdapter::~GfMenuWeaponAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

@@ -13,9 +13,7 @@ namespace gf {
 class GfMenuFieldPosAdapter : public ::gf::GfMenuAdapter {
 public:
     // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuFieldPosAdapter(ui::UIObjectPlugin* plugin)
-        : GfMenuAdapter(plugin, false, true), m_offScreen(false), m_handle(0), m_first(true), m_keepAdjusted(false),
-          m_adjusted(false) {}
+    GfMenuFieldPosAdapter(ui::UIObjectPlugin* plugin);
     virtual ~GfMenuFieldPosAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     // 3.0.1 added the flag (the two-parameter create below passes false to it)

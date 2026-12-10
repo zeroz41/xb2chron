@@ -268,7 +268,9 @@ void GfMenuObjMinimap2::createIconTable(ui::UIObjectAcc& acc, mm::mtl::FixedVect
             icon.setDisp(false);
             icon.setSuspend(true);
             icon.setIgnoreSize(true);
+            icon.setScale(mm::Vec2(0.5f, 0.5f));
             icon.setMaskObject(mask.m_handle);
+            icon.fn_7100789700(2, true, true);
             table.push_back(handle);
         }
     }
@@ -285,7 +287,9 @@ void GfMenuObjMinimap2::createIconTable2(ui::UIObjectAcc& acc, mm::mtl::FixedVec
                 icon.setDisp(false);
                 icon.setSuspend(true);
                 icon.setIgnoreSize(true);
+                icon.setScale(mm::Vec2(0.5f, 0.5f));
                 icon.setMaskObject(mask.m_handle);
+                icon.fn_7100789700(2, true, true);
                 table.push_back(handle);
             }
         }

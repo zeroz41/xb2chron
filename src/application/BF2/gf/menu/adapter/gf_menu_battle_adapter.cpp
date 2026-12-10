@@ -68,6 +68,9 @@ static GfMenuBattleAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuBattleAdapter::update_OCGBonus, {0, 0, 999}},
 };
 
+GfMenuBattleAdapter::GfMenuBattleAdapter(ui::UIObjectPlugin* plugin)
+    : GfMenuAdapter(plugin, true, true), m_index(0), m_update(), m_converter(nullptr) {}
+
 GfMenuBattleAdapter::~GfMenuBattleAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

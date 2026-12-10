@@ -17,8 +17,7 @@ public:
         bool (GfMenuBattleAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuBattleAdapter(ui::UIObjectPlugin* plugin)
-        : GfMenuAdapter(plugin, true, true), m_index(0), m_update(), m_converter(nullptr) {}
+    GfMenuBattleAdapter(ui::UIObjectPlugin* plugin);
     virtual ~GfMenuBattleAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     // a plugin of that type (an entry of its 0x20-byte table) on the handle, and an adapter for it (null without one)

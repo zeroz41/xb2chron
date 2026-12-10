@@ -23,6 +23,9 @@ static GfMenuExcTaskAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuExcTaskAdapter::update_Name, {2, 0, 0}},
 };
 
+GfMenuExcTaskAdapter::GfMenuExcTaskAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_taskId(0), m_converter(nullptr) {}
+
 GfMenuExcTaskAdapter::~GfMenuExcTaskAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

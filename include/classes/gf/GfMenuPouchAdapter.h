@@ -18,8 +18,7 @@ public:
         bool (GfMenuPouchAdapter::*func)();
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuPouchAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), pad_58(), m_remainTime(0.0f), m_pouch(0) {}
+    GfMenuPouchAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuPouchAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuPouchAdapter* create(unsigned int handle, unsigned int type, unsigned short pouch,

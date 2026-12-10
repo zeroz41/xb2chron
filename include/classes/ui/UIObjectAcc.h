@@ -130,6 +130,10 @@ public:
     // Switch 2 placeholder: LayerAccObjBase::fn_710090E2A0 on its object's layer (none without an object). Caller:
     // fw::MovieManager's fn_7100187870 before it sizes the object
     void fn_7100789620();
+    // Switch 2 placeholder: its object's UIObject::fn_7100788B90 (layer flag bits; none without an object). Callers:
+    // GfMenuDiffAdapter::create (bits 2, on, for its type 1), GfMenuObjMinimap2::createIconTable/createIconTable2,
+    // GfMenuObjOperationInfo::createIconTable, GfMenuObjOption::ItemListListener
+    void fn_7100789700(unsigned short bits, bool on, bool both);
     // a UIObjectAcc of each child in the layout's child list (recursive). Callers: GfMenuObjBalloon::setupEvTalk on
     // the balloon before its text, GfMenuObjMinimap2, GfMenuObjBlKizunaRing::dispDetail and others
     void fn_7100789EC0();

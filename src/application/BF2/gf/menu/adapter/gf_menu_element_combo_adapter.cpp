@@ -29,6 +29,9 @@ static GfMenuElementComboAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuElementComboAdapter::update_ComboRouteCurrentDisp, {3, 0, 0}},
 };
 
+GfMenuElementComboAdapter::GfMenuElementComboAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, true, changed), m_comboId(0), m_routeNo(7), m_converter(nullptr) {}
+
 GfMenuElementComboAdapter::~GfMenuElementComboAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

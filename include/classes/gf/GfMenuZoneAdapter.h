@@ -22,8 +22,7 @@ public:
         GfMenuAdapter::PluginSetup plugin;
     };
     // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuZoneAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_zoneId(0), m_teamId(0) {}
+    GfMenuZoneAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuZoneAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuZoneAdapter* create(unsigned int handle, unsigned int type, unsigned short zoneId, bool changed);

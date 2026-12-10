@@ -20,6 +20,10 @@ static GfMenuZoneMapAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuZoneMapAdapter::update_ZonePointName, {2, 0, 0}},
 };
 
+GfMenuZoneMapAdapter::GfMenuZoneMapAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_mapId(0), m_param(0), pad_60(0),
+      m_groupMode(false) {}
+
 GfMenuZoneMapAdapter::~GfMenuZoneMapAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

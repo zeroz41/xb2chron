@@ -13,8 +13,7 @@ namespace gf {
 class GfMenuReferenceAdapter : public ::gf::GfMenuAdapter {
 public:
     // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuReferenceAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_reference(), m_number(0), m_max(0), m_min(0), m_offset(0) {}
+    GfMenuReferenceAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuReferenceAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuReferenceAdapter* create(unsigned int handle, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference,

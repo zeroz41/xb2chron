@@ -44,6 +44,8 @@ public:
     void resetDirty();  // clears its transform's and display information's changed flags
     // Switch 2: m_layerAcc.fn_710090E190() (UIUtil::setDispChild calls it on the layout when it hides a child)
     void fn_7100788BA0();
+    // Switch 2: m_layerAcc.fn_710090E150(bits, on, both) (UIObjectAcc::fn_7100789700 calls it)
+    void fn_7100788B90(unsigned short bits, bool on, bool both);
     // its layer object's position, scale and rotation from its transform (the parameter is not read)
     void applyTransform(const UIObjectParam::AdditionalParam& param);
     unsigned int duplicate(unsigned int parent);  // a copy under the parent's handle (its handle; 0 when it fails)

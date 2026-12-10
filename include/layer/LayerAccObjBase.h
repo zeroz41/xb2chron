@@ -53,6 +53,9 @@ public:
     // Switch 2: its layer object's LayerObj::fn_7100921B40 (slot 10). Callers: UIObjectAcc::fn_7100789620 and
     // fw::MovieManager's fn_7100187870 after it updates its memory buffer
     void fn_710090E2A0();
+    // Switch 2: sets (on) or clears the given bits of a 16-bit flag word of its layer object (+0x2E8); with on and
+    // both also sets them in the word after it (+0x2EA). Body not written. Caller: UIObject::fn_7100788B90
+    void fn_710090E150(unsigned short bits, bool on, bool both);
 
     LayerBase* m_layer;  // the constructor's
 };

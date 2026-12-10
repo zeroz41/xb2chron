@@ -26,6 +26,9 @@ static GfMenuFieldSkillAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuFieldSkillAdapter::update_Lv, {0, 0, 99}},
 };
 
+GfMenuFieldSkillAdapter::GfMenuFieldSkillAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_skill() {}
+
 GfMenuFieldSkillAdapter::~GfMenuFieldSkillAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;
