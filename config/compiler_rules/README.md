@@ -35,6 +35,7 @@ as for any other change.
 | `select_opt_constant_selects.json` | | the select optimizer treats a select of two constants like any other select, grouping it with the selects on its condition, as LLVM 19 did (map-find loops keep `mov w11, #8` and `csel`) |
 | `pow2_select_shift.json` | | a select of a power of two or zero on a compare becomes a shifted `cset` again, as LLVM 19 and 20 did (`cset w8, eq`, `lsl w8, w8, #3`, not `mov w9, #8` and `csel w8, w9, wzr, eq`); needs `select_opt_constant_selects` before it |
 | `no_and_add_not_fold.json` | | the DAG combiner keeps `(and X, (add (not Y), Z))` as written instead of rewriting it to `(and X, (not (sub Y, Z)))`, as LLVM 21 and 22 do, so the game's `add; mvn; add; sub` stays (not `add; sub; sub; mvn`) |
+| `v1_fp_moves_v01.json` | | the Neoverse V1 model issues an FP register move or zeroing (`fmov s8, s2`, `movi d0, #0`) on FP pipes 0 and 1 only, so of three float argument copies the third follows the other moves (`fmov s8, s2; fmov s9, s1; mov w19, w3; ...; fmov s10, s0`) |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a
