@@ -9,6 +9,8 @@ GfAllocatorManager::GfAllocatorManager() : m_initialized(false) {}
 
 GfAllocatorManager::~GfAllocatorManager() {}
 
+GfAllocator::GfAllocator() {}
+
 void GfAllocatorManager::initialize(const GfSetupParam&) {
     m_initialized = true;
 }

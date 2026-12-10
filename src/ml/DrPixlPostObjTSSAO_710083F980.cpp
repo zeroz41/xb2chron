@@ -41,6 +41,8 @@
 #include "ml/DrPixlMan.h"
 #include "ml/DrPixlPostMan.h"
 #include "ml/DrPixlPostParm.h"
+#include "ml/DrPixlPostObjRainDrop.h"
+#include "ml/DrPixlRenderTarget.h"
 #include "ml/DrPixlPostObjCapture.h"
 #include "ml/DrPixlPostObjCubeMapMultiIBL.h"
 #include "ml/DrPixlPostObjExpStencil.h"
@@ -62,6 +64,29 @@
 #include "navi/NvmshAcMan.h"
 
 namespace ml {
+
+// the rain drop pass is built in this unit on Switch 2 (its functions sit at 0x710083F980..0x7100840A9C)
+DrPixlPostObjRainDrop::DrPixlPostObjRainDrop(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
+    : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0), m_param0(0.0f), m_param1(0.1f), m_param2(0.2f) {
+    m_target = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+}
+
+DrPixlPostObjRainDrop::~DrPixlPostObjRainDrop() {
+    if (m_target != nullptr) {
+        delete m_target;
+        m_target = nullptr;
+    }
+}
+
+void DrPixlPostObjRainDrop::resetColorBuff() {}
+
+void DrPixlPostObjRainDrop::update() {
+    m_drMan->m_postParm[m_drMan->m_postParmIdx]->getRainDropOn();
+}
+
+void DrPixlPostObjRainDrop::requestUseLoadedDepth() {
+    m_flags &= ~4u;
+}
 
 unsigned int DrRequetIBL::getTextureNum() const { return m_pIBL->m_textureNum; }
 

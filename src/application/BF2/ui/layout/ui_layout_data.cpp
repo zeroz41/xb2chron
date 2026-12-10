@@ -11,13 +11,17 @@
 
 namespace ui {
 
+UILayoutData::UILayoutData(void* binary) : m_binary(binary), m_parent(nullptr) {}
+
 UILayoutData::~UILayoutData() {
     ;  // the original stores the table and returns; clang drops the store for an empty body
 }
 
 UILayoutData* UILayoutData::create(void* binary, mm::mtl::IAllocator* allocator, const UILayoutData* parent) {
 #line 47
-    UILayoutData* data = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UILayoutData(binary, parent);
+    UILayoutData* data = new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) UILayoutData(binary);
+    data->addRef();  // the caller holds this reference
+    data->m_parent = parent;
     return data;
 }
 

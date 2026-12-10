@@ -20,8 +20,8 @@ public:
         bool m_enable;      // setEnable's (1.0.0's isRollEnable and isPitchEnable read them)
     };
 
-    // out of line in 1.0.0, inline in setEnable in 3.0.1
-    ShipRollPlugin() : m_roll(0.0f), m_pitch(0.0f) {}
+    // out of line in 1.0.0 and on Switch 2, inline in setEnable in 3.0.1
+    ShipRollPlugin();
     virtual ~ShipRollPlugin();  // slot 0
     virtual void update(fw::Camera*);  // slot 2
     static void setEnable(bool roll, bool pitch);

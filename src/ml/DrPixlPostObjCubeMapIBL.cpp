@@ -68,26 +68,4 @@ void DrPixlPostObjCubeMapIBL::setUniformBlock(unsigned int location) const {
     m_uniformBlock->setUniformBlock(location);
 }
 
-DrPixlPostObjRainDrop::DrPixlPostObjRainDrop(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : DrPixlPostObj(drMan, pixlMan, postMan), m_flags(0), m_param0(0.0f), m_param1(0.1f), m_param2(0.2f) {
-    m_target = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
-}
-
-DrPixlPostObjRainDrop::~DrPixlPostObjRainDrop() {
-    if (m_target != nullptr) {
-        delete m_target;
-        m_target = nullptr;
-    }
-}
-
-void DrPixlPostObjRainDrop::resetColorBuff() {}
-
-void DrPixlPostObjRainDrop::update() {
-    m_drMan->m_postParm[m_drMan->m_postParmIdx]->getRainDropOn();
-}
-
-void DrPixlPostObjRainDrop::requestUseLoadedDepth() {
-    m_flags &= ~4u;
-}
-
 }  // namespace ml

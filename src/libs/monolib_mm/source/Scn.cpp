@@ -713,6 +713,7 @@ void ScnObjCam::setDist(const float& dist) {
                  offset.x * rot.m[0][1] + offset.y * rot.m[1][1] + offset.z * rot.m[2][1],
                  offset.x * rot.m[0][2] + offset.y * rot.m[1][2] + offset.z * rot.m[2][2]) +
         info->m_target;
+    info->m_transform.m_flags |= 0x10;  // Switch 2 marks the moved position (the bit setDefault sets with 0x8)
     updateViewMatrix(true);
 }
 
