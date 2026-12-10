@@ -100,6 +100,8 @@ void GfMenuObjMercenaryReport::initialize() {
     }
     GfMenuObjMainMenu2::setSystemKeyEnable(false);
     GfMenuObjMainMenu2::setCloseKeyEnable(false);
+    GfMenuObjMainMenu2::setGuideText(0);
+    GfMenuObjMainMenu2::setSubIndexText(0x10);
     GfMenuObject::initialize();
 }
 
