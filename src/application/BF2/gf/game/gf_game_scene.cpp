@@ -1471,17 +1471,18 @@ void GfGameScene::updateHikariLv4Room(const fw::UpdateInfo&) {
     if (party == static_cast<unsigned int>(-1)) {
         return;
     }
-    unsigned int blade = 0;
     {
         DataParamAcc acc(GfGameParty::getHandleBlade(party, -1));
-        if (acc.isValid()) {
-            blade = acc.getBdatId();
+        if (!acc.isValid() || acc.getBdatId() != 1002) {
+            return;
         }
     }
-    if (blade == 1002 && !GfGameManager::isRoom()) {
+    if (!GfGameManager::isRoom()) {
         GfObjAcc acc(GfGameParty::getHandleDriver(0, static_cast<PTPOS>(0)));
         mm::Vec3 hit;
-        mm::Vec3 from = acc.getWorldTransform().position + mm::Vec3(0.0f, 1.0f, 0.0f);
+        // declared, then assigned: the sum's x, y and z are copied (str d + st1 lane 2), not stored as four lanes
+        mm::Vec3 from;
+        from = acc.getWorldTransform().position + mm::Vec3(0.0f, 1.0f, 0.0f);
         if (!util::getUpperHitCollision(hit, from, 100.0f)) {
             m_enableRoomForHikariLv4 = true;
         }
@@ -1489,7 +1490,7 @@ void GfGameScene::updateHikariLv4Room(const fw::UpdateInfo&) {
 }
 
 void GfGameScene::updateControlFreeEvent(const fw::UpdateInfo&) {
-    if (GfManager::isExecModeThater()) {
+    if (GfManager::isDestroyNow() || GfManager::isExecModeThater()) {
         return;
     }
     // whether the player has free control (written as a lambda: the original's early returns are threaded into the
@@ -1569,6 +1570,15 @@ void GfGameScene::updateBladeChangeInField(const fw::UpdateInfo& info) {
 // a valid object whose info has a priority (its m_attachIndex) and whose collision object is not at it: while it is
 // down (not in party state 2) and dead in a dead pose, its collision gets priority 900 and loses state 1; once it is
 // alive again, it gets its priority back (and collision state 1)
+// whether the anim layer 0 state is S_dead or S_downpose (Switch 2 keeps it out of line)
+static bool fn_710032F770(GfComAsm* com) {
+    const char* name = com->getStateName(AnimLayer(0));
+    if (name == nullptr) {
+        return false;
+    }
+    return strcmp(name, "S_dead") == 0 || strcmp(name, "S_downpose") == 0;
+}
+
 static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
     if (!acc.isValid()) {
         return;
@@ -1600,11 +1610,7 @@ static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
             if (!com->isEnd(AnimLayer(0)) && !com->isLoop(AnimLayer(0))) {
                 return;
             }
-            name = com->getStateName(AnimLayer(0));
-            if (name == nullptr) {
-                return;
-            }
-            if (strcmp(name, "S_dead") != 0 && strcmp(name, "S_downpose") != 0) {
+            if (!fn_710032F770(com)) {
                 return;
             }
         }

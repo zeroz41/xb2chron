@@ -587,17 +587,15 @@ unsigned int Framework::getFrameCount() {
     return ml::WorkCpu::getFrameCount();
 }
 
-// the pause triggers' search (the original's find over the vector, as its loop shows)
+// the pause triggers' search (Switch 2 keeps this hand loop's form, not std::find's)
 static inline IPauseTrigger** findPauseTrigger(mm::mtl::FixedVector<IPauseTrigger*, 32>& triggers,
                                                IPauseTrigger* trigger) {
-    IPauseTrigger** it = triggers.begin();
-    IPauseTrigger** end = triggers.end();
-    for (; it != end; ++it) {
+    for (IPauseTrigger** it = triggers.begin(); it != triggers.end(); ++it) {
         if (*it == trigger) {
-            break;
+            return it;
         }
     }
-    return it;
+    return triggers.end();
 }
 
 void Framework::addPauseCallback(IPauseTrigger* trigger) {
