@@ -735,6 +735,9 @@ void LayerManager::beginFastSetup() {
 }
 
 LayerManager::~LayerManager() {
+    // Switch 2: waits for the layer's jobs and gives the group back first
+    ml::WorkCpu::sync(m_jobGroup, static_cast<ml::WKCPU_SYNC>(0));
+    ml::WorkCpu::releaseGroupHandle(m_jobGroup);
     ml::ScnRenderDrSys* renderDrSys = m_scn->m_renderDrSys;
     if (renderDrSys != nullptr) {
         renderDrSys->releaseCallBack(this);

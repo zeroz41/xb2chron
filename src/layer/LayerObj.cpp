@@ -2018,6 +2018,35 @@ void LayerObjTopPolyObj::finalRender() {
     }
     m_polyWork.m_index[m_indexBufIdx]->drawIndex(m_drawIndexCount, m_drawIndexStart * 2);
 }
+LayerObjTopMaskObj::LayerObjTopMaskObj(const void* resource) {
+    const LayerResMaskObjHead* head = static_cast<const LayerResMaskObjHead*>(resource);
+    m_reserved = nullptr;
+    m_defUniform = nullptr;
+    m_resData = resource;
+    m_objType = 7;
+    m_stateFlags |= STATE_DISP;
+    if (head->m_textureOffset != 0) {
+        m_texture = mm::mtl::PtrSingleton<LayerManager>::get()->m_shdManager->m_textureMan->createTextureObj(
+            static_cast<const unsigned char*>(resource) + head->m_textureOffset);
+    }
+    const unsigned char* data = static_cast<const unsigned char*>(m_resData);
+    m_iconMax = (head->m_flags & 2) ? *reinterpret_cast<const unsigned int*>(data + head->m_iconMaxOffset) : 0;
+    m_iconNum = 0;
+    for (int i = 0; i < 3; i++) {
+        m_iconNumReq[i] = -1;
+    }
+    m_uniform.setup(0x50);
+    const LayerResMaskObjInfo* info =
+        reinterpret_cast<const LayerResMaskObjInfo*>(static_cast<const unsigned char*>(m_resData) + head->m_infoOffset);
+    m_renderInfo.m_scale[0] = info->m_scale[0];
+    m_renderInfo.m_scale[1] = info->m_scale[1];
+    m_renderInfo.m_width = 1.0f;
+    m_renderInfo.m_height = static_cast<float>(info->m_height) / static_cast<float>(info->m_width);
+    m_renderInfo.m_pixelX = 0;
+    m_renderInfo.m_pixelY = 0;
+    m_renderInfo.m_pixelWidth = info->m_width;
+    m_renderInfo.m_pixelHeight = info->m_height;
+}
 void LayerObjTopMaskObj::resourceInit() {
     if (m_texture != nullptr) {
         m_texture->setupResource();
