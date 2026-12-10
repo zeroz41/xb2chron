@@ -102,6 +102,7 @@
 #include "ml/MdoWrkMatRes.h"
 #include <string.h>
 #include "ml/DrResMdoInstAnmObj.h"
+#include "ml/MdsPosKeepData.h"
 #include "ml/DrPixlToonGrad.h"
 #include "ml/DrPixlRenderTarget.h"
 #include "ml/DrResWrkClipList.h"
@@ -5714,13 +5715,33 @@ DrResMdoPos* DrResMdoPosAddList::createAdd() {
     return &m_buff[m_cnt++];
 }
 
-DrResMdoInstAnmObj::DrResMdoInstAnmObj() : m_header(0), m_parts(0), m_partsAnm(0), pad_18() {}
+DrResMdoInstAnmObj::DrResMdoInstAnmObj() : m_partsAnmNum(0), m_keepNum(0), m_glbIDNumA(0), m_glbIDNumB(0) {
+    release();
+}
 
 void DrResMdoInstAnmObj::release() {
     m_header = nullptr;
     m_parts = nullptr;
+    for (int i = 0; i < m_partsAnmNum; i++) {
+        m_partsAnm[i].~DrResMdoInstPartsAnm();
+    }
+    m_partsAnmNum = 0;
     m_partsAnm = nullptr;
-    memset(pad_18, 0, sizeof(pad_18));
+    for (int i = 0; i < m_glbIDNumA; i++) {
+        m_glbID[i].~DrResMdoInstPartsGlbID();
+    }
+    for (int i = m_glbIDNumA; i < m_glbIDNumA + m_glbIDNumB; i++) {
+        m_glbID[i].~DrResMdoInstPartsGlbID();
+    }
+    m_glbIDNumA = 0;
+    m_glbIDNumB = 0;
+    m_glbID = nullptr;
+    m_pos = nullptr;
+    for (int i = 0; i < m_keepNum; i++) {
+        m_keep[i].~MdsPosKeepData();
+    }
+    m_keepNum = 0;
+    m_keep = nullptr;
 }
 
 DrResMdoInstAnmObj::~DrResMdoInstAnmObj() {
@@ -5739,10 +5760,10 @@ unsigned int DrResMdoInstAnmObj::getWorkSize(const unsigned char* data) {
     const Header* header = reinterpret_cast<const Header*>(data);
     unsigned int size = header->partsMax * sizeof(DrResMdoInstPartsObj*);
     size += header->linkTopB * sizeof(DrResMdoInstPartsAnm);
-    size += (header->linkNumB + header->num34) * 0x30;
+    size += (header->linkNumB + header->num34) * 0xC8;  // SW2: 0xC8-byte objects (0x30 on Switch 1), as release steps them
     size += header->linkTopA * 0x28;
     size += (0x10 - size % 0x10) % 0x10;
-    size += header->linkTopA * 0x160;
+    size += header->linkTopA * 0xD90;  // SW2: 0xD90-byte objects (0x160 on Switch 1), as release steps them
     return size;
 }
 

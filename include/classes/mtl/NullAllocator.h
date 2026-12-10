@@ -27,13 +27,15 @@ public:
     virtual const char* getName() const { return m_name.m_str; }  // slot 13
     virtual bool hasMemory(const void* p) const { return false; }  // slot 14
     virtual unsigned long getAllocSize(const void* p) const { return 0; }  // slot 15
-    virtual void memoryInfo(MemoryInfo* info) const {}  // slot 16
-    virtual void getMemImage(MEMIMAGE_HEAD* head) const {}  // slot 17
-    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const { return 0; }  // slot 18
-    virtual bool empty() const { return m_name.m_str[0] == '\0'; }  // slot 19
-    virtual bool valid() const { return m_name.m_str[0] != '\0'; }  // slot 20
-    virtual bool dummy() const { return m_name.m_str[0] != '\0'; }  // slot 21
-    virtual unsigned int getMemSize(const void* p) const { return 0; }  // slot 22
+    virtual unsigned long fn_7100BD7A30(const void* p) const { return 0; }  // slot 16
+    virtual void memoryInfo(MemoryInfo* info) const {}  // slot 17
+    virtual void getMemImage(MEMIMAGE_HEAD* head) const {}  // slot 18
+    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const { return 0; }  // slot 19
+    virtual bool empty() const { return m_name.m_str[0] == '\0'; }  // slot 20
+    virtual bool valid() const { return m_name.m_str[0] != '\0'; }  // slot 21
+    virtual bool dummy() const { return m_name.m_str[0] != '\0'; }  // slot 22
+    virtual void fn_7100BDB6A0(MemManager::Region* region) {}  // slot 23: keeps no region
+    virtual unsigned int getMemSize(const void* p) const { return 0; }  // slot 24
 
     mm::mtl::FixStr<32> m_name;  // create's name (FixStr's asserts cite line 219/221)
 };

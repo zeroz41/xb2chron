@@ -147,6 +147,15 @@ public:
     static void setMainmenuOpenHitonowa();  // with GfMenuObjUtil::isValidExpansion(3): GfMenuObjMainMenu2::registOpenParam({3})
     static void setMainmenuOpenMap();
     static void setMainmenuOpenSystem();
+    // Switch 2 only: GfMenuObjMainMenu2::registOpenParam({9}); GfPlayComOpenMenu2::update's main menu page 5 calls it
+    static void fn_71003D32E0();
+    // the symbols name it. What it does: !ui::UIManager::isLoading() (it asks GfMenuObjUtil::isValidExpansion(1) first)
+    static bool isLoadedBchUI();
+    // Switch 2 only (no caller found): fn_71003D1760 clears m_pendingIds, fn_71003D1790 stores the id in its first
+    // empty (0) entry, fn_71003D1810 returns it (nullptr without a manager)
+    static void fn_71003D1760();
+    static void fn_71003D1790(unsigned short id);
+    static unsigned short* fn_71003D1810();
     static bool isBattleState(unsigned int);
     static void setBattleState(unsigned int state, bool on);
     static void applyOptionData(const SDataOption& option);
@@ -282,9 +291,9 @@ public:
     unsigned char pad_415C[0x4];
     GfGmkLocatorAtlas::CreateInfo m_mapjumpAtlasInfo;  // 0x4160 updateLocatorAtlasCinfo, gevMapjump
     mm::mtl::FixedVector<unsigned short, 256> m_npcMeetIds;  // 0x4190 requestNpcEntry, hasNpcEntry
-    // 0x4398 Switch 2 only: six ushorts; fn_71003D1760 clears them, fn_71003D1790 reads each, fn_71003D1810 reads the
-    // first; the constructor zeroes them
-    unsigned short pad_4398[6];
+    // 0x4398 Switch 2 only: six ushorts; fn_71003D1760 clears them, fn_71003D1790 fills the first empty one,
+    // fn_71003D1810 returns them; the constructor zeroes them (the name is not the original's)
+    unsigned short m_pendingIds[6];
     unsigned char pad_43A4[0xC];
 };
 }  // namespace gf

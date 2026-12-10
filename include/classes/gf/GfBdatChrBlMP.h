@@ -1,0 +1,167 @@
+#ifndef CLASSES_GF_GFBDATCHRBLMP_H
+#define CLASSES_GF_GFBDATCHRBLMP_H
+
+#include "classes/gf/IDataBdat.h"
+#include "classes/mm/mtl/PtrSingleton.h"
+
+class CBdatWrapper;
+namespace gf { class GfBdatChrBlMP; }
+
+namespace gf {
+// GfBdatChrBlMP's column getters, out of line (placeholders; the column each reads in its comment)
+unsigned int fn_71001EFB80(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Blade_ID"
+unsigned int fn_71001EFC90(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "VoiceID"
+unsigned int fn_71001EFDA0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "CameraSize"
+unsigned int fn_71001EFEB0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "ColliderShape"
+unsigned int fn_71001EFFC0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "ColliderID"
+float fn_71001F00D0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "ColliderOffsetX"
+float fn_71001F01D0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "ColliderOffsetZ"
+float fn_71001F02D0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "ColliderOffsetY"
+float fn_71001F03D0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "KnockBackResistivity"
+const char* fn_71001F04D0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Model"
+const char* fn_71001F0600(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Motion"
+unsigned int fn_71001F0730(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "WpnR"
+unsigned int fn_71001F0840(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "WpnL"
+unsigned int fn_71001F0950(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "MPAiID"
+unsigned int fn_71001F0A60(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "OffsetID"
+const char* fn_71001F0B70(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Com_Eff"
+unsigned int fn_71001F0CA0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "RoleType"
+unsigned int fn_71001F0DB0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "AttributeType"
+unsigned int fn_71001F0EC0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "MoveSpeedMaxRev"
+unsigned int fn_71001F0FD0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "RoleSkillRecastRev"
+unsigned int fn_71001F10E0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SpecialSkillRecastRev"
+unsigned int fn_71001F11F0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "InvalidLookAt"
+unsigned int fn_71001F1300(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill00LookAt"
+unsigned int fn_71001F1410(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill01LookAt"
+unsigned int fn_71001F1520(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill02LookAt"
+unsigned int fn_71001F1630(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill00IDStart"
+unsigned int fn_71001F1740(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill00IDEnd"
+unsigned int fn_71001F1850(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill01IDStart"
+unsigned int fn_71001F1960(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill01IDEnd"
+unsigned int fn_71001F1A70(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill02IDStart"
+unsigned int fn_71001F1B80(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Skill02IDEnd"
+unsigned int fn_71001F1C90(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SP_SkillIDStart"
+unsigned int fn_71001F1DA0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SP_SkillIDEnd"
+const char* fn_71001F1EB0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SP_Camera"
+unsigned int fn_71001F1FE0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "ElementalCombo_ID"
+unsigned int fn_71001F20F0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SP_SkillEffS"
+unsigned int fn_71001F2200(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SP_SkillEffE"
+unsigned int fn_71001F2310(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "FT_EffS"
+unsigned int fn_71001F2420(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "FT_EffE"
+unsigned int fn_71001F2530(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HpMin"
+unsigned int fn_71001F2640(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HpMax"
+unsigned int fn_71001F2750(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "Strength"
+unsigned int fn_71001F2860(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "PowEther"
+unsigned int fn_71001F2970(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HateInitial"
+unsigned int fn_71001F2A80(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HateMin"
+unsigned int fn_71001F2B90(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HateMax"
+float fn_71001F2CA0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HateSpeed"
+unsigned int fn_71001F2DA0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "RoleHateDuration"
+unsigned int fn_71001F2EB0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "RoleHateValue"
+unsigned int fn_71001F2FC0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "RoleSkillMax"
+unsigned int fn_71001F30D0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SPSkillMax"
+float fn_71001F31E0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SPSkillBrowAdditiveStateWeight"
+float fn_71001F32E0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SPSkillEyeAdditiveStateWeight"
+float fn_71001F33E0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "LowHitPointRatio"
+float fn_71001F34E0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchRadius"
+unsigned int fn_71001F35E0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchColliderShape"
+unsigned int fn_71001F36F0(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchColliderID"
+float fn_71001F3800(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchColliderOffsetX"
+float fn_71001F3900(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchColliderOffsetZ"
+float fn_71001F3A00(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchColliderOffsetY"
+float fn_71001F3B00(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "SearchAttackRadius"
+unsigned int fn_71001F3C00(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "GuardEffectRootID"
+float fn_71001F3D10(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "GuardEffectOffsetX"
+float fn_71001F3E10(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "GuardEffectOffsetY"
+float fn_71001F3F10(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "GuardEffectOffsetZ"
+unsigned int fn_71001F4010(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HitCountDropCount"
+unsigned int fn_71001F4120(const CBdatWrapper& bdat, unsigned int id);  // CHR_Bl_MP "HitCountDropCountFever"
+
+// the Switch 2 accessor of the CHR_Bl_MP table (the class name is not the original's; vtable lbl_7100E23200,
+// size 0x18, instance lbl_7100F29FA0; GfBdatChrBl-like: the MP blades' parameters)
+// IDataBdat at 0x8 (GfDataBdat::initialize keeps it in its list)
+class GfBdatChrBlMP : public ::mm::mtl::PtrSingleton< ::gf::GfBdatChrBlMP>, public ::gf::IDataBdat {
+public:
+    GfBdatChrBlMP();
+    virtual ~GfBdatChrBlMP();  // slot 0
+    virtual void bdatRefresh();  // slot 2
+    // delete / open the table's wrapper (inline: no copy of either is left; the names are not the original's)
+    void destroyFP();
+    void createFP();
+    // the last CHR_Bl_MP row whose Blade_ID column (fn_71001EFB80) is fn_71001F4BD0(blade), -1 if none
+    int fn_71001F4B20(unsigned int blade) const;
+    // a common blade's CHR_Bl_MP id (by weapon type and CHR_Bl motion), else the blade itself
+    unsigned int fn_71001F4BD0(unsigned int blade) const;
+    unsigned int fn_71001F4CC0(unsigned int id) const;  // CHR_Bl_MP "AttributeType"
+    unsigned int fn_71001F4CD0(unsigned int id) const;  // CHR_Bl_MP "VoiceID"
+    unsigned int fn_71001F4CE0(unsigned int id) const;  // CHR_Bl_MP "CameraSize"
+    unsigned int fn_71001F4CF0(unsigned int id) const;  // CHR_Bl_MP "ColliderShape"
+    unsigned int fn_71001F4D00(unsigned int id) const;  // CHR_Bl_MP "ColliderID"
+    float fn_71001F4D10(unsigned int id) const;  // CHR_Bl_MP "ColliderOffsetX"
+    float fn_71001F4D20(unsigned int id) const;  // CHR_Bl_MP "ColliderOffsetZ"
+    float fn_71001F4D30(unsigned int id) const;  // CHR_Bl_MP "ColliderOffsetY"
+    float fn_71001F4D40(unsigned int id) const;  // CHR_Bl_MP "KnockBackResistivity"
+    const char* fn_71001F4D50(unsigned int id) const;  // CHR_Bl_MP "Model"
+    const char* fn_71001F4D60(unsigned int id) const;  // CHR_Bl_MP "Motion"
+    unsigned int fn_71001F4D70(unsigned int id) const;  // CHR_Bl_MP "WpnR"
+    unsigned int fn_71001F4D80(unsigned int id) const;  // CHR_Bl_MP "WpnL"
+    unsigned int fn_71001F4D90(unsigned int id) const;  // CHR_Bl_MP "MPAiID"
+    unsigned int fn_71001F4DA0(unsigned int id) const;  // CHR_Bl_MP "OffsetID"
+    const char* fn_71001F4DB0(unsigned int id) const;  // CHR_Bl_MP "Com_Eff"
+    unsigned int fn_71001F4DC0(unsigned int id) const;  // CHR_Bl_MP "RoleType"
+    unsigned int fn_71001F4DD0(unsigned int id) const;  // CHR_Bl_MP "MoveSpeedMaxRev"
+    unsigned int fn_71001F4DE0(unsigned int id) const;  // CHR_Bl_MP "RoleSkillRecastRev"
+    unsigned int fn_71001F4DF0(unsigned int id) const;  // CHR_Bl_MP "SpecialSkillRecastRev"
+    unsigned int fn_71001F4E00(unsigned int id) const;  // CHR_Bl_MP "InvalidLookAt"
+    unsigned int fn_71001F4E10(unsigned int id) const;  // CHR_Bl_MP "Skill00LookAt"
+    unsigned int fn_71001F4E20(unsigned int id) const;  // CHR_Bl_MP "Skill01LookAt"
+    unsigned int fn_71001F4E30(unsigned int id) const;  // CHR_Bl_MP "Skill02LookAt"
+    unsigned int fn_71001F4E40(unsigned int id) const;  // CHR_Bl_MP "Skill00IDStart"
+    unsigned int fn_71001F4E50(unsigned int id) const;  // CHR_Bl_MP "Skill00IDEnd"
+    unsigned int fn_71001F4E60(unsigned int id) const;  // CHR_Bl_MP "Skill01IDStart"
+    unsigned int fn_71001F4E70(unsigned int id) const;  // CHR_Bl_MP "Skill01IDEnd"
+    unsigned int fn_71001F4E80(unsigned int id) const;  // CHR_Bl_MP "Skill02IDStart"
+    unsigned int fn_71001F4E90(unsigned int id) const;  // CHR_Bl_MP "Skill02IDEnd"
+    unsigned int fn_71001F4EA0(unsigned int id) const;  // CHR_Bl_MP "SP_SkillIDStart"
+    unsigned int fn_71001F4EB0(unsigned int id) const;  // CHR_Bl_MP "SP_SkillIDEnd"
+    const char* fn_71001F4EC0(unsigned int id) const;  // CHR_Bl_MP "SP_Camera"
+    unsigned int fn_71001F4ED0(unsigned int id) const;  // CHR_Bl_MP "ElementalCombo_ID"
+    unsigned int fn_71001F4EE0(unsigned int id) const;  // CHR_Bl_MP "SP_SkillEffS"
+    unsigned int fn_71001F4EF0(unsigned int id) const;  // CHR_Bl_MP "SP_SkillEffE"
+    unsigned int fn_71001F4F00(unsigned int id) const;  // CHR_Bl_MP "FT_EffS"
+    unsigned int fn_71001F4F10(unsigned int id) const;  // CHR_Bl_MP "FT_EffE"
+    unsigned int fn_71001F4F20(unsigned int id) const;  // CHR_Bl_MP "HpMin"
+    unsigned int fn_71001F4F30(unsigned int id) const;  // CHR_Bl_MP "HpMax"
+    unsigned int fn_71001F4F40(unsigned int id) const;  // CHR_Bl_MP "Strength"
+    unsigned int fn_71001F4F50(unsigned int id) const;  // CHR_Bl_MP "PowEther"
+    unsigned int fn_71001F4F60(unsigned int id) const;  // CHR_Bl_MP "HateInitial"
+    unsigned int fn_71001F4F70(unsigned int id) const;  // CHR_Bl_MP "HateMin"
+    unsigned int fn_71001F4F80(unsigned int id) const;  // CHR_Bl_MP "HateMax"
+    float fn_71001F4F90(unsigned int id) const;  // CHR_Bl_MP "HateSpeed"
+    unsigned int fn_71001F4FA0(unsigned int id) const;  // CHR_Bl_MP "RoleHateDuration"
+    unsigned int fn_71001F4FB0(unsigned int id) const;  // CHR_Bl_MP "RoleHateValue"
+    unsigned int fn_71001F4FC0(unsigned int id) const;  // CHR_Bl_MP "RoleSkillMax"
+    unsigned int fn_71001F4FD0(unsigned int id) const;  // CHR_Bl_MP "SPSkillMax"
+    float fn_71001F4FE0(unsigned int id) const;  // CHR_Bl_MP "SPSkillBrowAdditiveStateWeight"
+    float fn_71001F4FF0(unsigned int id) const;  // CHR_Bl_MP "SPSkillEyeAdditiveStateWeight"
+    float fn_71001F5000(unsigned int id) const;  // CHR_Bl_MP "LowHitPointRatio"
+    float fn_71001F5010(unsigned int id) const;  // CHR_Bl_MP "SearchRadius"
+    unsigned int fn_71001F5020(unsigned int id) const;  // CHR_Bl_MP "SearchColliderShape"
+    unsigned int fn_71001F5030(unsigned int id) const;  // CHR_Bl_MP "SearchColliderID"
+    float fn_71001F5040(unsigned int id) const;  // CHR_Bl_MP "SearchColliderOffsetX"
+    float fn_71001F5050(unsigned int id) const;  // CHR_Bl_MP "SearchColliderOffsetZ"
+    float fn_71001F5060(unsigned int id) const;  // CHR_Bl_MP "SearchColliderOffsetY"
+    float fn_71001F5070(unsigned int id) const;  // CHR_Bl_MP "SearchAttackRadius"
+    unsigned int fn_71001F5080(unsigned int id) const;  // CHR_Bl_MP "GuardEffectRootID"
+    float fn_71001F5090(unsigned int id) const;  // CHR_Bl_MP "GuardEffectOffsetX"
+    float fn_71001F50A0(unsigned int id) const;  // CHR_Bl_MP "GuardEffectOffsetY"
+    float fn_71001F50B0(unsigned int id) const;  // CHR_Bl_MP "GuardEffectOffsetZ"
+    unsigned int fn_71001F50C0(unsigned int id) const;  // CHR_Bl_MP "HitCountDropCount"
+    unsigned int fn_71001F50D0(unsigned int id) const;  // CHR_Bl_MP "HitCountDropCountFever"
+
+    CBdatWrapper* m_fpChrBlMP;  // 0x10, CHR_Bl_MP
+};
+static_assert(sizeof(GfBdatChrBlMP) == 0x18, "D0 deletes 0x18 bytes");
+}  // namespace gf
+
+#endif

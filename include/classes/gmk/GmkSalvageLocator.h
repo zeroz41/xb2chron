@@ -41,7 +41,7 @@ public:
     // the stores Vector<GmkSalvageLocator>::resize makes in each element
     GmkSalvageLocator()
         : m_seq(nullptr), pad_58(0), m_dropitemEmitter(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_isAccessed(false),
-          m_salvage(nullptr), m_popWait(0.0f), m_popTimer(0.0f), m_disposeWait(0.0f), m_disposeTimer(0.0f), pad_e8(-1), pad_ec(0), pad_f0(0), pad_f1(0), pad_f2(0) {}
+          m_salvage(nullptr), m_popWait(0.0f), m_popTimer(0.0f), m_disposeWait(0.0f), m_disposeTimer(0.0f), pad_e8(-1), pad_ec(0), pad_f0(0), m_enemyDead(false), m_enemyHomeToPlayerAccess(false) {}
     // its current step (seqWaitPop stores &seqPop; the name is not the original's)
     void (GmkSalvageLocator::*m_seq)(float dt);
     unsigned char pad_58;  // dispose clears it
@@ -61,8 +61,9 @@ public:
     int pad_e8;    // dispose sets it to -1
     int pad_ec;    // dispose clears it
     unsigned char pad_f0;  // dispose clears it
-    unsigned char pad_f1;  // dispose tests it; onEnemyDead sets it
-    unsigned char pad_f2;  // dispose tests it; onEnemyHomeToPlayerAccess sets it
+    // syncDepopTboxes tests each as a bool (tbnz bit 0); the names are not the original's
+    bool m_enemyDead;  // 0xf1: onEnemyDead sets it
+    bool m_enemyHomeToPlayerAccess;  // 0xf2: onEnemyHomeToPlayerAccess sets it
     // 0xf3..0x100: tail padding (expand copies up to 0xf3); size from TGmkList::getInst's stride (0x100)
 };
 }  // namespace gmk

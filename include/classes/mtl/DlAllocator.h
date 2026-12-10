@@ -26,7 +26,7 @@ public:
     // 1.0.0: the footer at the end of allocation p and the offset it is at (null and 0 when p has no room for one)
     static Footer* getNewInfo(const void* p, unsigned long& size);
 
-    DlAllocator() : m_mspace(nullptr), m_base(nullptr), m_size(0) {}
+    DlAllocator();  // out of line on Switch 2 (0x7100BD70B0)
     virtual ~DlAllocator();  // slot 0
     virtual void create(void* p, unsigned long size, const char* pszName);  // slot 2
     virtual void destroy();  // slot 3
@@ -41,18 +41,22 @@ public:
     virtual const char* getName() const;  // slot 13
     virtual bool hasMemory(const void* p) const;  // slot 14
     virtual unsigned long getAllocSize(const void* p) const;  // slot 15
-    virtual void memoryInfo(MemoryInfo* info) const;  // slot 16
-    virtual void getMemImage(MEMIMAGE_HEAD* head) const;  // slot 17
-    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const;  // slot 18
-    virtual bool empty() const { return m_name.m_str[0] == '\0'; }  // slot 19
-    virtual bool valid() const { return m_name.m_str[0] != '\0'; }  // slot 20
-    virtual bool dummy() const { return m_name.m_str[0] != '\0' && m_mspace == nullptr; }  // slot 21
+    virtual unsigned long fn_7100BD7A30(const void* p) const;  // slot 16
+    virtual void memoryInfo(MemoryInfo* info) const;  // slot 17
+    virtual void getMemImage(MEMIMAGE_HEAD* head) const;  // slot 18
+    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const;  // slot 19
+    virtual bool empty() const { return m_name.m_str[0] == '\0'; }  // slot 20
+    virtual bool valid() const { return m_name.m_str[0] != '\0'; }  // slot 21
+    virtual bool dummy() const { return m_name.m_str[0] != '\0' && m_mspace == nullptr; }  // slot 22
+    virtual void fn_7100BDB6A0(MemManager::Region* region) { m_region = region; }  // slot 23
 
     mm::mtl::FixStr<32> m_name;  // create's name
     void* m_mspace;  // the dlmalloc mspace create made in m_base (destroy forgets it)
     void* m_base;  // the memory create was handed
     unsigned long m_size;  // its size
-    CallStackManager m_callStack;  // +0x48: the footers' call stack records
+    // +0x48 (Switch 2; Switch 1 kept a CallStackManager here): the owning region, told of every allocation and
+    // release (its slots 2 and 3)
+    MemManager::Region* m_region;
 };
 
 }  // namespace mtl
