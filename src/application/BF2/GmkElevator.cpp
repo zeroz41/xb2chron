@@ -7725,12 +7725,10 @@ bool GmkMob::PopXformFinder::findPosRot(mm::Vec3& pos, mm::Vec3& rot) const {
     return true;
 }
 
-inline void GmkMobInsts::create(AGmkBase* gmk, unsigned char* bdatFp, int bdatId) {
+void GmkMobInsts::create(const CreateInfo& info) {
     dispose();
-    m_gmk = gmk;
-    m_bdatFp = bdatFp;
-    m_bdatId = bdatId;
-    m_bdatInfo.create(bdatFp, bdatId, *gmk);
+    m_createInfo = info;
+    m_bdatInfo.create(m_createInfo.m_bdat, m_createInfo.m_bdatId, *m_createInfo.m_gmk);
 #line 513 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
     m_gobInsts = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::Vector<gf::GF_OBJ_HANDLE*>();
     createSquad(m_bdatInfo.m_squadId);
@@ -7741,8 +7739,11 @@ inline void GmkMobInsts::create(AGmkBase* gmk, unsigned char* bdatFp, int bdatId
 void GmkMob::create(const AGmkBase::CreateInfo& info) {
     if (info.m_bdatInfo != nullptr) {
         AGmkBase::create(info);
-        unsigned char* bdatFp = m_list->getBindedBdatFp();
-        m_insts.create(this, bdatFp, info.m_bdatId);
+        GmkMobInsts::CreateInfo insts;
+        insts.m_gmk = this;
+        insts.m_bdat = CBdatWrapper(m_list->getBindedBdatFp());
+        insts.m_bdatId = info.m_bdatId;
+        m_insts.create(insts);
     }
 }
 
@@ -7802,9 +7803,7 @@ void GmkMobInsts::dispose() {
         delete m_gobInsts;
         m_gobInsts = nullptr;
     }
-    m_gmk = nullptr;
-    m_bdatFp = nullptr;
-    m_bdatId = -1;
+    m_createInfo = CreateInfo();
 }
 
 // a squad for the row's squadId (its gimmick set's row and the id less one)
@@ -7815,7 +7814,7 @@ void GmkMobInsts::createSquad(unsigned short squadId) {
     }
     if (squadId != 0) {
         GmkSquad::CreateInfo info;
-        info.m_gmkSetId = static_cast<const GmkSet*>(m_gmk->m_list->getCreateInfo().m_param)->m_createInfo.m_bdatId;
+        info.m_gmkSetId = static_cast<const GmkSet*>(m_createInfo.m_gmk->m_list->getCreateInfo().m_param)->m_createInfo.m_bdatId;
         info.pad_4 = squadId - 1;
 #line 716 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_mob/gmk_mob_impl.h"
         GmkSquad* squad = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkSquad;
@@ -7878,7 +7877,7 @@ void GmkMobInsts::disposeGobInsts(bool fade) {
 // the pop row read again and the list made room for its count
 void GmkMobInsts::createGobInsts() {
     disposeGobInsts(false);
-    m_popInfo.create(m_bdatFp, m_bdatId);
+    m_popInfo.create(m_createInfo.m_bdat, m_createInfo.m_bdatId);
     m_gobInsts->destroy();
     m_gobInsts->setAllocator(gf::getAllocator(gf::ALLOCATOR(0)));
     m_gobInsts->reserve(static_cast<unsigned int>(m_popInfo.m_popNum));
@@ -7946,8 +7945,11 @@ void GmkRoutedMob::bindRouteNavi(gf::GF_OBJ_HANDLE* handle, GmkRouteNavi& navi) 
 void GmkRoutedMob::create(const AGmkBase::CreateInfo& info) {
     if (info.m_bdatInfo != nullptr) {
         GmkRoute::create(info);
-        unsigned char* bdatFp = m_list->getBindedBdatFp();
-        m_insts.create(this, bdatFp, info.m_bdatId);
+        GmkMobInsts::CreateInfo insts;
+        insts.m_gmk = this;
+        insts.m_bdat = CBdatWrapper(m_list->getBindedBdatFp());
+        insts.m_bdatId = info.m_bdatId;
+        m_insts.create(insts);
     }
 }
 

@@ -198,8 +198,11 @@ public:
     static const char* getName(const SDataBlade& data, unsigned int kind);
     // a common blade's debug name when one is set (else getName(blade, 0)); other blades' CHR_Bl DebugName
     static const char* getDebugName(unsigned int blade);
-    // the message table and row of the blade's name
+    // the message table and row of the blade's name (Switch 2: clears id and hands the rest to fn_710027E010)
     static bool getName(unsigned char*& bdat, unsigned int& id, unsigned int blade);
+    // Placeholder name: getName's body after it clears id (Switch 2 calls it out of line from getName and the
+    // inlined getName in GfDataNpc::getName): false for blade 0, else getNameWithMsgID of the blade's game data slot
+    static bool fn_710027E010(unsigned char*& bdat, unsigned int& id, unsigned int blade);
     // the message table and row of a blade data's name (getName passes the blade's game data slot)
     static bool getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const SDataBlade& data);
     static unsigned int getQuestRace(unsigned int blade);

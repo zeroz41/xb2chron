@@ -44,7 +44,7 @@ struct ARTS_DATA {
     unsigned long long m_subKind : 3;
     unsigned long long pad_0_32 : 13;
     unsigned long long m_hitWeightTotal : 12;  // the hits' weights' total (GetHitWeightRate; the name is not the original's)
-    unsigned long long m_initialRecast : 7;  // percent (ARTS_SLOT_DATA::ResetRecast; the name is not the original's)
+    unsigned int m_initialRecast : 7;  // percent (ARTS_SLOT_DATA::ResetRecast; the name is not the original's)
     unsigned int pad_8_0 : 5;
     // unknown: GetArtsAttackDistance adds enhance 195's value for 12 (the name is not the original's)
     unsigned int m_category : 6;

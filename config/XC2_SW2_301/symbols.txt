@@ -10263,7 +10263,7 @@ _ZN2gf11GfDataBlade7getNameEjj = .text:0x0027DE50; // type:function size:0x128 s
 _ZN2gf11GfDataBlade5isIraEj = .text:0x0027DF80; // type:function size:0x10 scope:global
 _ZN2gf12GfDataDriver7getNameEj = .text:0x0027DF90; // type:function size:0x54 scope:global
 _ZN2gf11GfDataBlade12getIraDriverEj = .text:0x0027DFF0; // type:function size:0x14 scope:global
-fn_710027E010 = .text:0x0027E010; // type:function size:0x110 scope:global
+_ZN2gf11GfDataBlade13fn_710027E010ERPhRjj = .text:0x0027E010; // type:function size:0x110 scope:global
 _ZN2gf11GfDataBlade16getNameWithMsgIDERPhRjRKNS_10SDataBladeE = .text:0x0027E120; // type:function size:0x9C scope:global
 _ZN2gf11GfDataBlade7getNameERPhRjj = .text:0x0027E1C0; // type:function size:0x8 scope:global
 _ZN2gf11GfDataBlade18getCommonBladeNameEj = .text:0x0027E1D0; // type:function size:0x5C scope:global
@@ -28943,7 +28943,7 @@ _ZN3gmk11GmkMobInsts7PopInfo6updateERS0_RN2mm3mtl6VectorIPN2gf13GF_OBJ_HANDLEEEE
 _ZNK3gmk11GmkMobInsts12validateDispEPN2gf13GF_OBJ_HANDLEE = .text:0x006872D0; // type:function size:0xB4 scope:global
 _ZN3gmk11GmkMobInstsC1Ev = .text:0x00687390; // type:function size:0x8C scope:global
 _ZN3gmk11GmkMobInsts11createSquadEt = .text:0x00687420; // type:function size:0x1F4 scope:global
-fn_7100687620 = .text:0x00687620; // type:function size:0x140 scope:global
+_ZN3gmk11GmkMobInsts7disposeEv = .text:0x00687620; // type:function size:0x140 scope:global
 _ZN3gmk11GmkMobInsts17seqUpdatePopDepopERKNS0_10UpdateInfoE = .text:0x00687760; // type:function size:0x190 scope:global
 _ZN3gmk11GmkMobInsts15disposeGobInstsEb = .text:0x00687900; // type:function size:0x184 scope:global
 _ZN3gmk11GmkMobInsts14createGobInstsEv = .text:0x00687AA0; // type:function size:0x140 scope:global

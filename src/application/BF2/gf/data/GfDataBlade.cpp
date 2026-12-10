@@ -2310,13 +2310,17 @@ const char* GfDataBlade::getName(unsigned int blade, unsigned int kind) {
     return name == nullptr ? "" : name;
 }
 
-bool GfDataBlade::getName(unsigned char*& bdat, unsigned int& id, unsigned int blade) {
-    id = 0;
+bool GfDataBlade::fn_710027E010(unsigned char*& bdat, unsigned int& id, unsigned int blade) {
     if (blade == 0) {
         return false;
     }
     unsigned int index = getBladeIndex(blade);
     return getNameWithMsgID(bdat, id, GfDataManager::getDataGame()->m_blades[index]);
+}
+
+bool GfDataBlade::getName(unsigned char*& bdat, unsigned int& id, unsigned int blade) {
+    id = 0;
+    return fn_710027E010(bdat, id, blade);
 }
 
 bool GfDataBlade::isAttachedParty(unsigned int blade) {
@@ -3906,8 +3910,6 @@ bool GfDataNpc::getName(unsigned char*& bdat, unsigned int& id, unsigned int npc
         bdat = GfDataBdat::getFP(BDAT_chr_dr_ms);
     } else if (n < static_cast<int>(GfBdatChrBl::get()->getChrBlEnd())) {
         bdat = GfDataBdat::getFP(BDAT_chr_bl_ms);
-    } else if (npc - 1197 < 226) {
-        bdat = GfDataBdat::getFP(BDAT_bld_bladename);
     } else {
         bdat = GfDataBdat::getFP(BDAT_fld_npcname);
     }
