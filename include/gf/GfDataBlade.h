@@ -109,6 +109,11 @@ public:
     // (1.0.0's symbols: its GfGameUtil::execAddCommonBlade calls addCommonBlade(data) where 3.0.1's execAddCommonBlade
     // calls this function, followed by the same code; 2.0.0's symbols name it) the new blade, 0 for none
     static unsigned int addCommonBlade(const SDataBlade& data);
+    // Switch 2 placeholder (no symbol; between addRareBlade and addCommonBlade, which call it with the blade's creator
+    // and the blade, as do GfDataDriver::setBlade and setActivateParty): the Switch 1 build's inline DataParamAcc /
+    // setActivateWeaponType / fn_7100244A44 step, run for each blade of a list TUnk_E43D70's fn_710062E2E0 fills for
+    // the blade (for the blade alone when there is no TUnk_E43D70)
+    static void fn_7100286FC0(int driver, unsigned int blade);
     static bool isActivateReserver(unsigned int blade);
     static bool setActivateReserver(unsigned int blade);
     // (1.0.0's symbols: its GfGameUtil::execEquipMercenariesBlade calls setActivateDriver(blade, -1, driver, 0) where
@@ -241,7 +246,7 @@ public:
     static unsigned int getArtsEnhance(unsigned int blade, unsigned int index);
     static unsigned int getBladeWeaponRank(unsigned int blade);  // its weapon's rank, 0 for none
     // its personality (Switch 2: GfDataField::getFieldSkillVoice passes it to GfBdatBtl; Switch 1 has no such function)
-    static unsigned char getPersonality(unsigned int blade);
+    static unsigned int getPersonality(unsigned int blade);
     static unsigned int getVoiceID(unsigned int blade);  // its personality's voice id, 0 for none
     // the normal-talk message for a personality's voice id (0 when the id is outside the table)
     static unsigned int makeNormalTalkByPersonality(unsigned int personality);
