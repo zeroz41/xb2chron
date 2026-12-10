@@ -121,8 +121,8 @@ public:
     // names are not the original's)
     bool m_unknownFlag1;  // 0xFE58
     // Switch 2 adds a byte here: the constructor clears it, the update writes m_enableOpenMainMenu at 0xFE5A and
-    // build allocates 0xFE60 (which of the two cleared bytes is the new one is not known; the name is not the
-    // original's)
+    // build allocates 0xFE60. gevMapjump sets it at GEV 1 when the info's m_skipAtlasRestore is 1 and clears it
+    // with m_unknownFlag1 at GEV 7 (one halfword store); the name is not the original's
     bool m_reserved0;  // 0xFE59
     // GfGameManager::isEnableOpenMainMenu answers false while it is clear; update sets it to whether the player's
     // position is savable (GfGameUtil::isPointSavable; the name is not the original's)

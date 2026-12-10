@@ -83,6 +83,12 @@ public:
     static int m_AocListupBuffer[16];
     static void* m_mountAoc[16];
 };
+
+// the open preselected user's id: zero until a user is open, then nn::account::TryOpenPreselectedUser opens one
+// into a handle of its own unit (0x71011DA010) and GetUserId fills the cached id (0x71011DA000). Out of line after
+// MicroThread's code; DevFileNxTh::initializeSave and LoadIraSaveData::loadData call it (Switch 1 read
+// DevFileNxTh::m_appuser in their place).
+nn::account::Uid fn_7100BC2350();
 }  // namespace ml
 
 #endif

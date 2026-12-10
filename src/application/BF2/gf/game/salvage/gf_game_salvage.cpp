@@ -129,6 +129,11 @@ template <unsigned long N>
 inline const char* getName(const char* (&table)[N], int index) {
     return table[index];
 }
+// the same through a pointer: Switch 2 reads s_buttonChallengeColumns as a table of pointers (indexed as an array,
+// clang turns a constant table read in one place into a relative lookup table of offsets)
+inline const char* getNameAt(const char** table, int index) {
+    return table[index];
+}
 }  // namespace _gfgs
 
 // the gimmick cameras' file entries by AnimationType (the name is not the original's)
@@ -251,10 +256,8 @@ bool GfGameSalvage::isTboxExist() const {
     bool exist = false;
     auto check = [&](const gmk::AGmkBase& gmk) {
         const gmk::GmkSalvage& salvage = static_cast<const gmk::GmkSalvage&>(gmk);
-        float dx = salvage.m_pos->x - pos->x;
-        float dy = salvage.m_pos->y - pos->y;
-        float dz = salvage.m_pos->z - pos->z;
-        if (dx * dx + dy * dy + dz * dz > 1.0f) {
+        mm::Vec3 d = *salvage.m_pos - *pos;
+        if (d.dot(d) > 1.0f) {
             return;
         }
         unsigned int num = salvage.m_tboxLocators.size();
@@ -330,10 +333,8 @@ void GfGameSalvage::execRaffle(const RaffleInfo& info) {
     const mm::Vec3* pos = salvage->m_pos;
     auto dispose = [&](const gmk::AGmkBase& gmk) {
         const gmk::GmkSalvage& other = static_cast<const gmk::GmkSalvage&>(gmk);
-        float dx = other.m_pos->x - pos->x;
-        float dy = other.m_pos->y - pos->y;
-        float dz = other.m_pos->z - pos->z;
-        if (dx * dx + dy * dy + dz * dz > 1.0f) {
+        mm::Vec3 d = *other.m_pos - *pos;
+        if (d.dot(d) > 1.0f) {
             return;
         }
         unsigned int num = other.m_tboxLocators.size();
@@ -471,7 +472,7 @@ static const char* s_buttonChallengeColumns[3] = {"BtnChallenge0", "BtnChallenge
 int GfGameSalvage::getButtonChallengeId(int index) {
     unsigned char* fp = getBindedBdatFp();
     unsigned int id = getBindedBdatId();
-    return Bdat::getValCheckU16(fp, _gfgs::getName(s_buttonChallengeColumns, index), id);
+    return Bdat::getValCheckU16(fp, _gfgs::getNameAt(s_buttonChallengeColumns, index), id);
 }
 
 void GfGameSalvage::setPartyDisp(bool disp) {
