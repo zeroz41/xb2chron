@@ -53,7 +53,9 @@ void AgentUtilField::setIdleInput(GfComPropertyPc& property) {
 
 // the formation's standalone players follow by the main PC's parameters, the others by the buddies'
 float AgentUtilField::setFollowInput(float distance, navi::NvmshAcObj* nvmshAcObj, GfComPropertyPc& property) {
-    if (GfGamePlayerFormation::get()->m_players[property.m_setupKind].m_standalone) {
+    GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
+    unsigned int kind = property.m_setupKind;
+    if (formation->m_players[kind].m_standalone) {
         return funcFollowInput<FollowMainPcParam, PARAM_ID_FIELD_AI(0), PARAM_ID_FIELD_AI(1)>(distance, nvmshAcObj,
                                                                                             property);
     }

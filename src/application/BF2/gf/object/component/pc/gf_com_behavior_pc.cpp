@@ -538,10 +538,12 @@ void GfComBehaviorPc::procMsgObjectNotifyDead(fw::MessageObject* sender, MsgObje
         pc::StateUtil::sendMessageToBuddy(*this, msg);
     } else {
         GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-        if ((property->m_stateFlags & 0x200) != 0) {
+        // one reference for both tests: two reads of property->m_stateFlags let clang drop the null path the original keeps
+        const unsigned int& flags = property->m_stateFlags;
+        if ((flags & 0x200) != 0) {
             pc::StateUtilField::requestGetOffRider(*this);
         }
-        if ((property->m_stateFlags & 0x800) == 0 || msg.m_deadType == 4) {
+        if ((flags & 0x800) == 0 || msg.m_deadType == 4) {
             GfStateBase::MessageEvent event = {sender, &msg};
             m_hfsm.execEvent(&event);
         }

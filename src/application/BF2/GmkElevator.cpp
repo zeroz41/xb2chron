@@ -5282,8 +5282,10 @@ void GmkBattleChallenge::create(const CreateInfo& info) {
     fn_71006A5E60();
     for (unsigned int i = 0; i < getWaveNum(); i++) {
         GmkEnemyWave* wave = getWave(i);
+        // the phantom taken first: getWave's null result stays a path (a store-first order lets clang drop it)
+        GmkPhantom& phantom = wave->m_phantom;
         wave->m_isChallenge = true;
-        wave->m_phantom.dispose();
+        phantom.dispose();
     }
     m_seq = &GmkBattleChallenge::seqCheckCondition;
 }
@@ -6284,8 +6286,10 @@ void GmkMplus::create(const CreateInfo& info) {
     fn_71006ABA20();
     for (unsigned int i = 0; i < getWaveNum(); i++) {
         GmkMplusEnemyWave* wave = getWave(i);
+        // the phantom taken first: getWave's null result stays a path (a store-first order lets clang drop it)
+        GmkPhantom& phantom = wave->m_phantom;
         wave->m_isChallenge = true;
-        wave->m_phantom.dispose();
+        phantom.dispose();
     }
     m_seq = &GmkMplus::fn_71006ABB10;
 }

@@ -373,7 +373,8 @@ void GfMenuModelView::popCamera(float time) {
 
 void GfMenuModelView::resetCamera(unsigned int index, float time) {
     if (fw::CameraManager* manager = fw::CameraManager::sys()) {
-        fw::CameraLayer& layer = manager->m_layers[m_renderIndex + 1];
+        unsigned int view = m_renderIndex + 1;
+        fw::CameraLayer& layer = manager->m_layers[view];
         for (unsigned int i = 0; i < m_cameras.size(); i++) {
             if (m_cameras[i]->m_pushed) {
                 layer.pop(m_cameras[i], 0.0f);
@@ -435,7 +436,8 @@ bool GfMenuModelView::playCameraMotion(const char* name, const mm::Vec3& pos, fl
         gimmick->play();
     }
     if (fw::CameraManager::sys() != nullptr) {
-        fw::CameraManager::sys()->m_layers[m_renderIndex + 1].push(camera, 0.5f);
+        unsigned int view = m_renderIndex + 1;
+        fw::CameraManager::sys()->m_layers[view].push(camera, 0.5f);
         m_motionCamera = camera;
     }
     return true;
@@ -444,7 +446,8 @@ bool GfMenuModelView::playCameraMotion(const char* name, const mm::Vec3& pos, fl
 void GfMenuModelView::stopCameraMotion() {
     if (m_motionCamera.get() != nullptr) {
         if (mm::mtl::rttiCast<GimmickCamera>(m_motionCamera.get()) != nullptr && fw::CameraManager::sys() != nullptr) {
-            fw::CameraManager::sys()->m_layers[m_renderIndex + 1].pop(m_motionCamera, 0.5f);
+            unsigned int view = m_renderIndex + 1;
+            fw::CameraManager::sys()->m_layers[view].pop(m_motionCamera, 0.5f);
             m_motionCamera = nullptr;
         }
     }

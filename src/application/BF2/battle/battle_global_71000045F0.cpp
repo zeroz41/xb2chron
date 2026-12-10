@@ -207,7 +207,8 @@ const ARTS_SLOT_DATA* ARTS_PALETTE_DATA::GetSlotDataConst(int slot, bool alterna
     if (slot == 15) {
         return &m_talentSlot;
     }
-    return &m_slots[alternate ? slot + 16 : slot];
+    int index = alternate ? slot + 16 : slot;
+    return &m_slots[index];
 }
 
 const ARTS_SLOT_DATA* ARTS_PALETTE_DATA::GetSupportSlotDataConst(int slot) const {

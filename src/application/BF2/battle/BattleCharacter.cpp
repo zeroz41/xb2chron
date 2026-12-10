@@ -1456,7 +1456,13 @@ void BattleCharacter::SuccessChain(int param, bool full) {
 void BattleCharacter::StartFullBurst(int value) {
     pad_102C = 0xFFFF;
     pad_1030 = 0.0f;
-    const CharacterParameter* param = GetCharacterParameterConst(false);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
+    }
     if (!param->m_flags622_6) {
         const BattleCharacter* driver =
             mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(param->m_driverHandle);
@@ -1554,7 +1560,13 @@ void BattleCharacter::AddBladeArtsRecast(int id, float value) {
     if (mm::mtl::PtrSingleton<ChainAttackManager>::sys()->IsProc(true)) {
         return;
     }
-    const CharacterParameter* param = GetCharacterParameterConst(false);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
+    }
     if (param->IsDriver(false)) {
         BattleCharacter* blade = mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(param->m_driverHandle);
         if (blade != nullptr) {

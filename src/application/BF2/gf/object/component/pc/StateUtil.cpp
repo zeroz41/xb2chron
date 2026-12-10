@@ -121,8 +121,8 @@ GF_OBJ_HANDLE* StateUtil::getBuddyHandle(GfComBehaviorPc& behavior) {
     GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     GfGamePlayerFormation* formation = GfGamePlayerFormation::get();
     unsigned int index = property->m_setupKind;
-    return formation != nullptr ? formation->m_players[(index & 1) ? index - 1 : index + 1].m_handle
-                                : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    unsigned int buddy = (index & 1) ? index - 1 : index + 1;
+    return formation != nullptr ? formation->m_players[buddy].m_handle : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
 bool StateUtil::sendMessageToRider(GfComBehaviorPc& behavior, fw::Message& msg) {

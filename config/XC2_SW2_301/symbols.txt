@@ -29361,7 +29361,7 @@ _ZNK3gmk8TGmkListINS_18GmkBattleChallengeENS1_8BdatInfoELj1279480898ELj2ENS_21Gm
 _ZN3gmk18GmkBattleChallengeC2Ev = .text:0x006A5C60; // type:function size:0x64 scope:global
 _ZN3gmk18GmkBattleChallenge6createERKNS_8AGmkBase10CreateInfoE = .text:0x006A5CE0; // type:function size:0x17C scope:global
 _ZN3gmk18GmkBattleChallenge13fn_71006A5E60Ev = .text:0x006A5E60; // type:function size:0xF0 scope:global
-fn_71006A5F50 = .text:0x006A5F50; // type:function size:0x178 scope:global
+_ZN3gmk18GmkBattleChallenge17seqCheckConditionEf = .text:0x006A5F50; // type:function size:0x178 scope:global
 _ZN3gmk18GmkBattleChallenge7disposeEv = .text:0x006A60D0; // type:function size:0xE4 scope:global
 _ZN3gmk18GmkBattleChallenge9terminateEv = .text:0x006A61C0; // type:function size:0x30 scope:global
 _ZN3gmk18GmkBattleChallenge6updateEf = .text:0x006A61F0; // type:function size:0x78 scope:global
