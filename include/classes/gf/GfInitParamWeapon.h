@@ -21,7 +21,7 @@ public:
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
     GfInitParamWeapon()
         : GfInitParam(10, 6), m_assetSetup(nullptr), pad_98(), pad_130(), pad_120(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
-          pad_1e4(0), pad_94(-1), pad_128(0), pad_12c(0), pad_90(false), pad_91(false), pad_1e0(false),
+          pad_1e4(0), pad_94(-1), pad_128(0), m_bladeId(0), pad_90(false), pad_91(false), pad_1e0(false),
           pad_1e1(false), pad_1e8(false) {}
 
     // Switch 2 orders the fields otherwise (GfObjFactory::createUiWeapon's stack stores, setupForEventBlade,
@@ -33,7 +33,7 @@ public:
     unsigned int pad_1e4;  // 0x1b8
     int pad_94;  // 0x1bc
     unsigned int pad_128;  // 0x1c0
-    unsigned int pad_12c;  // 0x1c4
+    unsigned int m_bladeId;  // 0x1c4: the blade (setup and the factory store a blade ID; the name is not the original's)
     bool pad_90;  // 0x1c8
     bool pad_91;
     bool pad_1e0;  // 0x1ca

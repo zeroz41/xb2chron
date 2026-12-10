@@ -464,7 +464,7 @@ void GfInitParamWeapon::setupForEvent(unsigned int driverId, unsigned int bladeI
     pad_40 = 9;
     pad_128 = driverId;
     pad_81 = false;
-    pad_12c = bladeId;
+    m_bladeId = bladeId;
 }
 
 void GfInitParamWeapon::setupForEventBlade(unsigned int weaponId, GF_OBJ_HANDLE* handle) {

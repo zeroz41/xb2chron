@@ -77,9 +77,9 @@ public:
         float m_moveSpeed;
         // ReactionRange squared: StateReaction keeps reacting while the player is within it
         float m_reactionRangeSq;
-        // one 32-bit unit: StateReaction<T>::seqUpdateMove loads both halves at once
-        unsigned int m_reactionPercent : 16;
-        unsigned int m_reactionMot : 16;  // the FLD_NpcMobMotionId row StateReaction::beginReaction runs
+        // Switch 2: StateReaction<T>::seqUpdateMove loads the two separately (Switch 1 loaded them as one 32-bit unit)
+        unsigned short m_reactionPercent;
+        unsigned short m_reactionMot;  // the FLD_NpcMobMotionId row StateReaction::beginReaction runs
         unsigned short m_battleReaction;
         unsigned short m_battleMot;  // the FLD_NpcMobMotionId row StateBattle::seqApplyBattleMot runs
         // the talk StateTalk::enter starts with GfPlayFactory::createTalk ("EventID", or GfDataBlade's normal talk)

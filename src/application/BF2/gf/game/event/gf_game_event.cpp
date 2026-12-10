@@ -693,7 +693,7 @@ GfEvtModelEnemy* GfGameEvent::createEnemy(GfInitParamEnemy& param) {
 }
 
 GfEvtModelWeapon* GfGameEvent::createWeapon(GfInitParamWeapon& param) {
-    if (param.pad_12c == 1011 && get() != nullptr && get()->m_playEventId == 10345) {
+    if (param.m_bladeId == 1011 && get() != nullptr && get()->m_playEventId == 10345) {
         param.m_objId = GfBdatChrBl::get()->getChrBlDefWeapon(1011);
     }
     return GfEvtModelWeapon::create(param);

@@ -31,6 +31,8 @@
 #include "classes/gf/GfInitParamMob.h"
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/DataParamAcc.h"
+#include "classes/gf/DataObjBlade.h"
+#include "classes/gf/TUnk_E43D70.h"
 #include "classes/gf/GfObjSetupEnemy.h"
 #include "gf/SDataEnemy.h"
 #include "classes/gf/GfInitParamMapSeamless.h"
@@ -281,17 +283,25 @@ void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon) {
 
 void fn_7100526BD8(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
-    unsigned int weapon = acc.getEquipWeapon(-1, false);
-    if (acc.getBlade(-1, false) != 0) {
+    unsigned int blade = acc.getBlade(-1, false);
+    if (blade != 0) {
         GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
         if (GfObjUtil::getMountHandle(handle, GFATTACH(0)) == reinterpret_cast<GF_MOUNT_HANDLE*>(-1)) {
             GfMountManager::addMountHandle(GfMountManager::createMount(handle, handle, GFATTACH(0), OPTMNT(1)), handle);
+        }
+        // Switch 2: the weapon of the blade TUnk_E43D70 maps the blade to, when it does
+        unsigned int weapon;
+        if (TUnk_E43D70::s_instance->fn_710062E580(blade, blade)) {
+            weapon = DataObjBlade(blade).getEquipWeapon(false, -1);
+        } else {
+            weapon = acc.getEquipWeapon(-1, false);
         }
         GfInitParamWeapon param;
         unsigned int value = setup->pad_18;
         param.m_createType = GF_CREATE_TYPE_CHAIN_ATTACK;
         param.m_objId = weapon;
         param.pad_120 = handle;
+        param.m_bladeId = blade;
         param.pad_24 = value;
         param.pad_90 = false;
         param.pad_40 = 12;
@@ -380,9 +390,9 @@ void fn_7100527120(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
         param.pad_90 = false;
         param.pad_40 = 9;
         param.pad_120 = handle;
-        param.pad_12c = blade;
         param.pad_30 = handle;
         param.pad_38 = handle;
+        param.m_bladeId = blade;
         if (driver.pad_83) {
             param.pad_83 = true;
         }
@@ -588,12 +598,9 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkNpc(const CBdatWrapper& bdat, int row) {
             setup->m_stateName[0] = 'S';
         }
     }
-    unsigned short group = Bdat::getValCheck(bdat.m_fp, "Group", row, 2);
-    if (group != 0) {
-        unsigned char num = Bdat::getValCheck(Bdat::getFP("FLD_NpcGroupId"), "memberNum", group, 1);
-        if (num) {
-            unsigned int count = num;
-            GfObjManager::sys()->setMultiBind(handle, group, count, false);
+    if (unsigned short group = Bdat::getValCheck(bdat.m_fp, "Group", row, 2)) {
+        if (unsigned char num = Bdat::getValCheck(Bdat::getFP("FLD_NpcGroupId"), "memberNum", group, 1)) {
+            GfObjManager::sys()->setMultiBind(handle, group, num, false);
         }
     }
     return handle;
@@ -655,6 +662,9 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkEnemy(int id, signed char a, unsigned shor
         lv = lv < lv2 ? lv : lv2;
         unsigned int lv3 = GfDataDriver::getLevel(0x13);
         param.pad_ac = lv < lv3 ? lv : lv3;
+    }
+    if (GfGameManager::fn_7100305E50()) {
+        param.m_createType = GF_CREATE_TYPE_SW2_7;
     }
     GF_OBJ_HANDLE* handle = createEnemy(param);
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
@@ -810,7 +820,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
         appendInfo = GfObjUtil::getAppendInfo(param.pad_38, GFATTACH(param.pad_1e4));
     } else if (param.pad_120 != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
-        unsigned int blade = param.pad_12c;
+        unsigned int blade = param.m_bladeId;
         if (blade == 0) {
             blade = acc.getBlade(param.pad_94, false);
         }
@@ -819,7 +829,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
         appendInfo = GfObjUtil::getAppendInfo(param.pad_38, GFATTACH(param.pad_1e4));
     } else if (param.pad_30 == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         DataParamAcc driverAcc(3, param.pad_128, GimmickType(0));
-        unsigned int blade = param.pad_12c;
+        unsigned int blade = param.m_bladeId;
         if (blade == 0) {
             blade = driverAcc.getBlade(param.pad_94, false);
         }
@@ -828,7 +838,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
         appendInfo = &info;
     } else {
         DataParamAcc driverAcc(param.pad_30);
-        unsigned int blade = param.pad_12c;
+        unsigned int blade = param.m_bladeId;
         if (blade == 0) {
             blade = driverAcc.getBlade(param.pad_94, false);
         }
@@ -865,7 +875,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
 GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, unsigned int id, GF_OBJ_HANDLE* owner,
                                                       GF_OBJ_HANDLE* blade) {
     if (param.pad_1e8) {
-        GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH(param.pad_1e4), param.pad_38, param.pad_12c, blade);
+        GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH(param.pad_1e4), param.pad_38, param.m_bladeId, blade);
     } else {
         GfAppendUtil::setupEnemyBlade(GFATTACH(param.pad_1e4), param.pad_38, id, owner, blade);
     }
