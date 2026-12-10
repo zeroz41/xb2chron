@@ -193,28 +193,45 @@ bool ColiCheck::testCapsuleChara(TColiCheckResult<256>& result, const mm::Vec3& 
     return result.m_hit = def.testCapsule(start, end, radius);
 }
 
+// testObjectChara's collision test, out of line on Switch 2 (its only caller is testObjectChara)
+bool ColiCheck::fn_7100160030(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config) {
+    idcoli::IDColiDef def;
+    ColiCheckCallback callback(&result);
+    mm::Vec3 positions[256];
+    mm::Vec3 normals[256];
+    setupQuery(def, callback, config, positions, normals);
+    return result.m_hit = def.testCharColiObj(object->m_coliObj, config.pad_c);
+}
+
+// testObjectPhantom's test, out of line on Switch 2 (its only caller is testObjectPhantom)
+bool ColiCheck::fn_7100160150(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config) {
+    idcoli::IDColiPhantom phantom;
+    ColiCheckCallback callback(&result);
+    mm::Vec3 positions[256];
+    mm::Vec3 normals[256];
+    setupQuery(phantom, callback, config, positions, normals);
+    return result.m_hit = phantom.testCharColiObj(object->m_coliObj, config.pad_c);
+}
+
 bool ColiCheck::testObjectChara(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config) {
     if (object == nullptr || object->m_coliObj == nullptr) {
         return false;
     }
     result.clear();
-    bool hit;
     if (object->m_coliObj->m_type == 1) {
-        idcoli::IDColiDef def;
-        ColiCheckCallback callback(&result);
-        mm::Vec3 positions[256];
-        mm::Vec3 normals[256];
-        setupQuery(def, callback, config, positions, normals);
-        hit = def.testCharColiObj(object->m_coliObj, config.pad_c);
-    } else {
-        idcoli::IDColiPhantom phantom;
-        ColiCheckCallback callback(&result);
-        mm::Vec3 positions[256];
-        mm::Vec3 normals[256];
-        setupQuery(phantom, callback, config, positions, normals);
-        hit = phantom.testPhantomColiObj(object->m_coliObj, config.pad_c);
+        return fn_7100160030(result, object, config);
     }
-    return result.m_hit = hit;
+    return fn_71001602B0(result, object, config);
+}
+
+// testObjectChara's phantom test, out of line on Switch 2 (its only caller is testObjectChara)
+bool ColiCheck::fn_71001602B0(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config) {
+    idcoli::IDColiPhantom phantom;
+    ColiCheckCallback callback(&result);
+    mm::Vec3 positions[256];
+    mm::Vec3 normals[256];
+    setupQuery(phantom, callback, config, positions, normals);
+    return result.m_hit = phantom.testPhantomColiObj(object->m_coliObj, config.pad_c);
 }
 
 bool ColiCheck::testObjectPhantom(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config) {
@@ -222,12 +239,7 @@ bool ColiCheck::testObjectPhantom(TColiCheckResult<256>& result, ColiObject* obj
         return false;
     }
     result.clear();
-    idcoli::IDColiPhantom phantom;
-    ColiCheckCallback callback(&result);
-    mm::Vec3 positions[256];
-    mm::Vec3 normals[256];
-    setupQuery(phantom, callback, config, positions, normals);
-    return result.m_hit = phantom.testCharColiObj(object->m_coliObj, config.pad_c);
+    return fn_7100160150(result, object, config);
 }
 
 }  // namespace fw

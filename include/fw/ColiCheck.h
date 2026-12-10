@@ -137,6 +137,11 @@ public:
                                  float radius, const ColiCheckConfig& config);
     static bool testObjectChara(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config);
     static bool testObjectPhantom(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config);
+    // testObjectChara's and testObjectPhantom's query bodies, out of line on Switch 2 (each one's only caller is
+    // the test after it; 2.0.0 and Switch 1 have them inside the tests, so no name)
+    static bool fn_7100160030(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config);
+    static bool fn_7100160150(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config);
+    static bool fn_71001602B0(TColiCheckResult<256>& result, ColiObject* object, const ColiCheckConfig& config);
     // the ground below from (pos gets the hit when it returns true; FormManager::replace passes 6.0 and ~0)
     static bool getSnapPos(mm::Vec3& pos, const mm::Vec3& from, float, unsigned int);
 };

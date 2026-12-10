@@ -4131,11 +4131,11 @@ _ZN2fw9ColiCheck17testSpherePhantomERNS_16TColiCheckResultILj256EEERKN2mm4Vec3Ef
 _ZN2fw9ColiCheck14testSphereColiERNS_16TColiCheckResultILj256EEEPKN6idcoli9IDColiObjERKN2mm4Vec3EfRKNS_15ColiCheckConfigE = .text:0x0015FB40; // type:function size:0x148 scope:global
 _ZN2fw9ColiCheck11testCapsuleERNS_16TColiCheckResultILj256EEERKN2mm4Vec3ES7_fRKNS_15ColiCheckConfigE = .text:0x0015FC90; // type:function size:0x244 scope:global
 _ZN2fw9ColiCheck16testCapsuleCharaERNS_16TColiCheckResultILj256EEERKN2mm4Vec3ES7_fRKNS_15ColiCheckConfigE = .text:0x0015FEE0; // type:function size:0x148 scope:global
-fn_7100160030 = .text:0x00160030; // type:function size:0x11C scope:global
-_ZN2fw9ColiCheck17testObjectPhantomERNS_16TColiCheckResultILj256EEEPNS_10ColiObjectERKNS_15ColiCheckConfigE = .text:0x00160150; // type:function size:0x11C scope:global
-fn_7100160270 = .text:0x00160270; // type:function size:0x3C scope:global
-fn_71001602B0 = .text:0x001602B0; // type:function size:0x11C scope:global
-fn_71001603D0 = .text:0x001603D0; // type:function size:0x28 scope:global
+_ZN2fw9ColiCheck13fn_7100160030ERNS_16TColiCheckResultILj256EEEPNS_10ColiObjectERKNS_15ColiCheckConfigE = .text:0x00160030; // type:function size:0x11C scope:global
+_ZN2fw9ColiCheck13fn_7100160150ERNS_16TColiCheckResultILj256EEEPNS_10ColiObjectERKNS_15ColiCheckConfigE = .text:0x00160150; // type:function size:0x11C scope:global
+_ZN2fw9ColiCheck15testObjectCharaERNS_16TColiCheckResultILj256EEEPNS_10ColiObjectERKNS_15ColiCheckConfigE = .text:0x00160270; // type:function size:0x3C scope:global
+_ZN2fw9ColiCheck13fn_71001602B0ERNS_16TColiCheckResultILj256EEEPNS_10ColiObjectERKNS_15ColiCheckConfigE = .text:0x001602B0; // type:function size:0x11C scope:global
+_ZN2fw9ColiCheck17testObjectPhantomERNS_16TColiCheckResultILj256EEEPNS_10ColiObjectERKNS_15ColiCheckConfigE = .text:0x001603D0; // type:function size:0x28 scope:global
 _ZN2fw9ColiCheck10getSnapPosERN2mm4Vec3ERKS2_fj = .text:0x00160400; // type:function size:0x120 scope:global
 _ZN2fw11ColiManager4ImplC2EPN2mm3mtl10IAllocatorEj = .text:0x00160520; // type:function size:0x280 scope:global
 _ZN2fw11ColiManager4Impl13updateContactEv = .text:0x001607A0; // type:function size:0x1E4 scope:global

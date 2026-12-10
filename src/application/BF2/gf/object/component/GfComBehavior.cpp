@@ -54,17 +54,21 @@ void GfComBehavior::callbackAnim(GfComAsm* com, const CallBackCache& cache) {
     } else if (strcmp(name, "ikEvent") == 0) {
         const char* text = cache.m_event->m_text;
         if (strcmp(text, "syncDownOn") == 0) {
-            if (FootIkControllerPlugin* plugin = m_pluginManager.getPlugin<FootIkControllerPlugin>()) {
+            if (FootIkControllerPlugin* plugin = fn_710057F560()) {
                 plugin->m_syncDown = true;
             }
         } else if (strcmp(text, "syncDownOff") == 0) {
-            if (FootIkControllerPlugin* plugin = m_pluginManager.getPlugin<FootIkControllerPlugin>()) {
+            if (FootIkControllerPlugin* plugin = fn_710057F560()) {
                 plugin->m_syncDown = false;
             }
         }
     } else {
         procAnimCallback(com, cache);
     }
+}
+
+FootIkControllerPlugin* GfComBehavior::fn_710057F560() const {
+    return m_pluginManager.getPlugin<FootIkControllerPlugin>();
 }
 
 bool GfComBehavior::procAsmCallbackCommon(const CallBackCache& cache) {
