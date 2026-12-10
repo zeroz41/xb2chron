@@ -31,6 +31,7 @@ as for any other change.
 | `no_trunc_branch_fold.json` | | the pre-isel CFG tidy does not merge a branch on a `trunc` to i1 into its predecessor, as before LLVM 21 (`ldrb w8`, `cmp w8, #1`, `b.ne`) |
 | `no_lsr_increment_hoist.json` | | loop strength reduction moves a pointer increment up to a post-indexable access only for an integer access in the loop header, as LLVM 19 and 20 did (`ldr x0, [x20]` ... `add x20, x20, #0x10`, not `ldr x0, [x20], #0x10`) |
 | `wzr_lane_zero_insert.json` | | instruction selection writes a +0.0 vector lane from the zero register for every CPU, as LLVM 19 to 21 did (`mov v0.s[1], wzr`, not `movi d1, #0` and `mov v0.s[1], v1.s[0]`) |
+| `no_mul_udiv_fold.json` | | scalar evolution keeps `(C1*D)/u C2` as written instead of folding it to `C1/C2*D`, as LLVM 19 to 21 did, so an erase count stays `neg; and ~7; add 8` (not a biased `neg`) |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a

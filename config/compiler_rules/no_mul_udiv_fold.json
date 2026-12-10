@@ -1,0 +1,67 @@
+{
+ "about": [
+  "build.clang_patches rule `no-mul-udiv-fold`: scalar evolution (llvm/lib/Analysis/ScalarEvolution.cpp,",
+  "ScalarEvolution::getMulExpr) not folding a constant times an unsigned division by a constant, `(C1 * D) /u C2`, to",
+  "`C1/C2 * D` or `D /u (C2/C1)` when both are powers of two and D is a multiple of C2, as before LLVM 22. So",
+  "`(x & -8) + 8`, which SCEV reads as `((x /u 8) * 8) + 8`, stays a mask of the loop's pointer difference: an erase that",
+  "shifts its tail with memmove computes the byte count as `neg; and #~7; add #8` from a loop counter biased by 16, as the",
+  "game does (fw::Framework::removePauseCallback, btl::BattleGlobal::DeleteSpecialEffect), not LLVM 22's `neg` of a",
+  "counter biased by 8, which loop strength reduction can only choose once the size is a plain affine value of the",
+  "induction variable. The fold came in 74ec38fad0a1 (\"[SCEV] Fold (C * A /u C) -> A, if A is a multiple of C and C a",
+  "pow-of-2\", #156730), generalised by a1afe66f328d (#157159), 6580c9102f26 (#157555) and f78150d2d477 (#158328), all in",
+  "LLVM 22 and none in 21.1.8. No option reaches it, so the rule is a byte patch: on the path where both of the block's",
+  "`C1V.isPowerOf2()` tests join, the match of `Ops[1]` as a SCEVUDivExpr fails (x86-64: the load of Ops[1] becomes a",
+  "zero, which the null test after it sends on as a non-match; Arm64: the branch into the fold becomes a `nop`), and",
+  "getMulExpr goes on as LLVM 21 did.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist and",
+  "wzr-lane-zero-insert, in that order) made from the official release. It checks each edit's",
+  "`old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why`",
+  "names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed pages'",
+  "hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert`",
+   "sha256": "ca5e60f650c0299b325d9b6699965aef49cae912bb3110b44555bcb18b68fc5c",
+   "patched_sha256": "2a79d16e4f5124bdb410791ce488de2531d70983adec81e59fd45eeb37ca1f94",
+   "edits": [
+    {
+     "offset": "0xbe3e964",
+     "old": "488b4908",
+     "new": "31c99090",
+     "why": "0xbe3e964 `xor ecx, ecx; nop; nop` instead of `mov rcx, [rcx+8]` (Ops[1]), so the `test rcx, rcx; je 0xbe3cf38` after it skips the (C1 * D /u C2) fold as when Ops[1] is not a SCEVUDivExpr; both C1V.isPowerOf2() paths (`ja` at 0xbe3cf2f and the >64-bit popcount at 0xbe3e94d) reach it through 0xbe3e961"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert`",
+   "sha256": "36b95cb675b3604453ddb5e1a08a760f6ffbe33c65bd9c56603979983d05ca5f",
+   "patched_sha256": "e6e9b07ba574f5b2f4f97e400bb10793587238ef173214c0af5d540f68cddea2",
+   "edits": [
+    {
+     "offset": "0x2e448fa",
+     "old": "488b4008",
+     "new": "31c09090",
+     "why": "0x142e454fa `xor eax, eax; nop; nop` instead of `mov rax, [rax+8]` (Ops[1]), so the `test rax, rax; je` after it skips the (C1 * D /u C2) fold as when Ops[1] is not a SCEVUDivExpr; both C1V.isPowerOf2() paths (0x142e44294 and the >64-bit popcount's 0x142e453e0) reach it from before"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert`",
+   "sha256": "cac718789498e44cf71052bfd15558f91774d5b180ab17519b1a99e39496c723",
+   "patched_sha256": "96eff5b233cfb919620166186f1ae61a03775cb8eb234435ba1553fbcd7a1155",
+   "edits": [
+    {
+     "offset": "0x34c0c0",
+     "old": "60000054",
+     "new": "1f2003d5",
+     "why": "0x10034c0c0 `nop` instead of `b.eq 0x10034c0cc` (Ops[1] is a SCEVUDivExpr), so getMulExpr goes on at `mov w19, #1; b 0x10034aa5c` without the (C1 * D /u C2) fold; both C1V.isPowerOf2() paths (`b.hi` at 0x10034aa58 and the >64-bit popcount at 0x10034c0a0) reach it through 0x10034c0ac"
+    }
+   ]
+  }
+ ]
+}
