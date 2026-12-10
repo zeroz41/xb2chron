@@ -17,8 +17,8 @@ public:
     struct SetupInfo {
         unsigned int layer;  // create copies it to the object's layer
     };
-    // inline: 3.0.1 has no copy (1.0.0's is out of line beside create)
-    VisibleObject() : m_layer(0), m_gpuCheck(nullptr), m_offset(0.0f, 0.5f, 0.0f) {}
+    // out of line beside create (Switch 2 has the copy create calls, 0x7100186F50)
+    VisibleObject();
     static VisibleObject* create(const SetupInfo& info, mm::mtl::IAllocator* allocator);
     virtual ~VisibleObject();  // slot 0
     virtual void update();  // slot 2

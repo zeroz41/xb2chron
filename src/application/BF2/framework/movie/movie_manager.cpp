@@ -26,6 +26,11 @@
 
 namespace fw {
 
+// Switch 2's leaves m_scn for create to set (its copy stores nothing at 0x28)
+ModelObject::ModelObject()
+    : m_allocator(nullptr), m_model(nullptr), m_layer(0), m_active(true), m_addOffsetEnabled(false),
+      m_addOffsetPos(0.0f, 0.0f, 0.0f), m_scale(1.0f), m_nodeShown(false) {}
+
 ModelObject::~ModelObject() {
     if (m_scn != nullptr) {
         if (m_model != nullptr) {
@@ -84,6 +89,8 @@ VisibleObject* VisibleObject::create(const SetupInfo& info, mm::mtl::IAllocator*
     ModelManager::get()->m_groups[obj->m_layer].add(obj);
     return obj;
 }
+
+VisibleObject::VisibleObject() : m_layer(0), m_gpuCheck(nullptr), m_offset(0.0f, 0.5f, 0.0f) {}
 
 VisibleObject::~VisibleObject() {
     ModelManager::get()->m_groups[m_layer].remove(this);

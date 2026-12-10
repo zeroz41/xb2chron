@@ -32,10 +32,8 @@ public:
         unsigned int layer;
         float scale;
     };
-    // inline: 3.0.1 has no copy (1.0.0's is out of line beside create)
-    ModelObject()
-        : m_allocator(nullptr), m_scn(nullptr), m_model(nullptr), m_layer(0), m_active(true),
-          m_addOffsetEnabled(false), m_addOffsetPos(0.0f, 0.0f, 0.0f), m_scale(1.0f) {}
+    // out of line beside create (Switch 2 has the copy create calls, 0x7100186920)
+    ModelObject();
     static ModelObject* create(mm::mtl::IAllocator* allocator, const ModelSetup& setup);
     virtual ~ModelObject();  // slot 0
     virtual void update();  // slot 2
@@ -58,7 +56,10 @@ public:
     unsigned char pad_48[0x8];
     mm::Vec3 m_addOffsetPos;  // 1.0.0's setAddOffsetPos sets it
     float m_scale;  // setScale's
-    unsigned char pad_64[0xc];
+    // Switch 2: update sets it when it shows the model's nodes for the frame and clears it when it hides them (the
+    // name is not the original's)
+    bool m_nodeShown;
+    unsigned char pad_65[0xb];
 };
 }  // namespace fw
 

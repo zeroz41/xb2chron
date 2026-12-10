@@ -32,7 +32,9 @@ public:
         m_homeMenu = false;
         m_homeMenuPaused = false;
     }
-    virtual ~MovieManager();  // slot 0
+    // slot 0. inline (defined in movie_manager.cpp): Switch 2's deleting destructor and its four base thunks
+    // inline the whole body, and the table stays with initialize, the first virtual not inline
+    inline virtual ~MovieManager();
     virtual bool initialize();  // slot 2 (Switch 2): makes the movie
     virtual bool finalize();  // slot 3 (Switch 2): closes and deletes the movie
     virtual const char* getName() const;  // slot 5

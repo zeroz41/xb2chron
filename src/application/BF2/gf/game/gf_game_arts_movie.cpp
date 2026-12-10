@@ -8,6 +8,8 @@
 
 namespace gf {
 
+GfArtsMovie::GfArtsMovie() : m_waitCount(0), m_state(0) {}
+
 GfArtsMovie::~GfArtsMovie() {}
 
 void GfArtsMovie::startSetup(const char* name) {
