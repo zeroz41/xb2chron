@@ -2958,7 +2958,8 @@ bool DevFileNxTh::initialize() {
     if (pad_18 == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
             m_impl->m_params[i].m_owner = this;
-            Thread* thread = Thread::create("rfLoadThread", false, thFileLoader, &m_impl->m_params[i], 0x10000,
+            // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
+            Thread* thread = Thread::create("", false, thFileLoader, &m_impl->m_params[i], 0x10000,
                                             WorkCpu::getSubWorkCPUID(), -3);
             if (thread != nullptr) {
                 m_impl->m_params[i].m_thread = thread;
@@ -3509,7 +3510,8 @@ DevFileArchiveNx::~DevFileArchiveNx() {
 bool DevFileArchiveNx::initialize() {
     if (pad_18 == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
-            Thread* thread = Thread::create("rfLoadThread", false, thFileLoader, &m_impl->m_params[i], 0x10000,
+            // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
+            Thread* thread = Thread::create("", false, thFileLoader, &m_impl->m_params[i], 0x10000,
                                             WorkCpu::getSubWorkCPUID(), -3);
             if (thread != nullptr) {
                 m_impl->m_params[i].m_owner = this;

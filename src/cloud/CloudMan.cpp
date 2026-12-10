@@ -33,10 +33,11 @@ CloudMan::CloudMan(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int size)
     m_hTop = mtl::ALLOC_HANDLE();
     m_hData = mtl::ALLOC_HANDLE();
     m_hWork = mtl::ALLOC_HANDLE();
-    m_hTop = mtl::MemManager::create(handle, size + 0x1000, "CloudTop", false, "no name", 0);
-    m_hData = mtl::MemManager::create(m_hTop, 0x380000, "CloudData", false, "no name", 0);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "CloudTop", "CloudData" and "CloudWork"
+    m_hTop = mtl::MemManager::create(handle, size + 0x1000, "", false, "no name", 0);
+    m_hData = mtl::MemManager::create(m_hTop, 0x380000, "", false, "no name", 0);
     unsigned int workSize = size - 0x380000;
-    m_hWork = mtl::MemManager::create(m_hTop, workSize, "CloudWork", false, "no name", 0);
+    m_hWork = mtl::MemManager::create(m_hTop, workSize, "", false, "no name", 0);
     m_isSetupWait = true;
     m_pSortObj = nullptr;
     m_pTextureMan = nullptr;

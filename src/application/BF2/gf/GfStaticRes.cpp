@@ -26,7 +26,8 @@ mtl::ALLOC_HANDLE GfStaticRes::s_hMem;
 ::mm::mtl::FixedList<GfStaticRes::ResourceInfo, 64> GfStaticRes::s_aResource;
 
 void GfStaticRes::initialize(const GfSetupParam& param) {
-    s_hMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x200000, "GfStatic", false, "no name", 0);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "GfStatic"
+    s_hMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x200000, "", false, "no name", 0);
     loadRequest(param.m_dlcCameraParam);
     while (!::mm::mtl::PtrSingleton<fw::ResourceManager>::get()->isLoaded()) {
         GfSleep(1);

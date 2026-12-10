@@ -53,7 +53,8 @@ namespace gf {
 
 void GfGameEvent::initialize(const GfSetupParam& param) {
     // SW2 makes it with allocator type 3 (`mov w4, #0x3`), SW1 with 1
-    m_eventMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x2300000, "GfTalk", false, mtl::AllocatorType(3),
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "GfTalk"
+    m_eventMem = mtl::MemManager::create(ml::MlMem::getProductMem(), 0x2300000, "", false, mtl::AllocatorType(3),
                                          0x10, "no name", 0);
     if (event::Manager::get() == nullptr) {
         event::Manager::create(param.m_scn);
