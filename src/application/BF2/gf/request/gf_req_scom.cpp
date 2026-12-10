@@ -647,10 +647,9 @@ GF_SCOM_HANDLE* SCOM_DEAD_PARTICLE::create(GF_OBJ_HANDLE* obj, unsigned int part
 bool SCOM_BC_PARTICLE::exec(fw::UpdateInfo const& info) {
     GfObjAcc acc(m_obj);
     if (acc.getObj()) {
-        unsigned int particle = m_particle;
         if (m_step == 0) {
             m_step = 1;
-            GfObjUtil::setDeadParticle(m_obj, true, particle, acc.getAlpha());
+            GfObjUtil::setDeadParticle(m_obj, true, m_particle, acc.getAlpha());
             return false;
         } else if (m_step == 1) {
             if (m_time > 0.0f) {
@@ -661,7 +660,7 @@ bool SCOM_BC_PARTICLE::exec(fw::UpdateInfo const& info) {
                     m_time = 0.0f;
                 }
                 float ratio = m_time / m_totalTime;
-                GfObjUtil::setDeadParticle(m_obj, ratio > 0.0f, particle, ratio);
+                GfObjUtil::setDeadParticle(m_obj, ratio > 0.0f, m_particle, ratio);
                 return m_time <= 0.0f;
             }
         }

@@ -48,7 +48,7 @@ void ChainAttackManager::Update(const fw::UpdateInfo& info) {
 
 void ChainAttackManager::RecoveryKizuna(int group) {
     GROUP_DATA& data = DataManager::sys()->m_groups[group];
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
         if (data.GetBladeDataConst(i)->m_isValid) {
             GROUP_BLADE_DATA* blade = const_cast<GROUP_BLADE_DATA*>(data.GetBladeDataConst(i));
             if (blade->m_gauge < 300.0f) {

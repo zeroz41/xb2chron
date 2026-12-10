@@ -44,19 +44,6 @@ CharacterParameter* CharacterParameter::GetBuddyCharacterParameterConst() const 
     return chr->GetCharacterParameterConst(true);
 }
 
-void CharacterParameter::TailInitialize(gf::GF_OBJ_HANDLE* handle) {
-    if (BattleGlobal::sys()->m_challengeAnySuccess) {
-        m_flags622_11 = false;
-        return;
-    }
-    if (IsBlade(false)) {
-        m_flags622_11 = gf::GfDataBlade::isDummyBlade(m_enArrangeID);
-    } else {
-        gf::DataParamAcc acc(handle);
-        m_flags622_11 = acc.isScenarioMask();
-    }
-}
-
 int CharacterParameter::GetLevel() const {
     gf::DataParamAcc acc(IsBlade(true) ? m_driverHandle : m_handle);
     return acc.getLevel(false);
