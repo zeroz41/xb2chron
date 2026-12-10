@@ -510,8 +510,8 @@ unsigned int GfDataDriver::getIraFront(unsigned int driver) {
 }
 
 unsigned int GfDataDriver::getIraFromPos(unsigned int driver, PTPOS pos) {
-    mm::mtl::FixedVector<unsigned short, 32> list;
     unsigned int front = getIraFront(driver);
+    mm::mtl::FixedVector<unsigned short, 32> list;
     list.push_back(front);
     getIraBack(list, front);
     for (unsigned short& id : list) {
@@ -672,8 +672,7 @@ unsigned int GfDataDriverArts::getNameID(unsigned int arts) {
 unsigned int GfDataDriverArts::getCaptionID(unsigned int arts) {
     unsigned int caption = GfBdatBtl::get()->getArtsDrCaption(arts);
     unsigned int param = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_BTL_Condition), "Param01", 0, 2));
-    btl::BattleManager* battle = btl::BattleManager::get();
-    if (param == arts && battle != nullptr && btl::Utility::IsSatisfyCondition(0)) {
+    if (param == arts && btl::BattleManager::get() != nullptr && btl::Utility::IsSatisfyCondition(0)) {
         caption++;
     }
     return caption;
@@ -1478,11 +1477,17 @@ void GfDataUtil::setCameraSide(unsigned char value) {
     GfDataManager::getDataGame()->m_cameraSide = value;
 }
 
+// a table's entry (the name is not the original's). Switch 2 reads s_attributeFileNames as a table of pointers:
+// indexed as an array, clang turns the constant table read in one place into a relative lookup table (offsets)
+inline const char* getFileNameEntry(const char** table, unsigned int index) {
+    return table[index];
+}
+
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B50BE8)
 static const char* s_attributeFileNames[] = {"none", "fire", "water", "wind", "earth", "volt", "ice", "light", "dark"};
 
 const char* GfDataUtil::getAttributeFileName(unsigned int attribute) {
-    return s_attributeFileNames[attribute];
+    return getFileNameEntry(s_attributeFileNames, attribute);
 }
 
 unsigned int GfDataBlade::getStartCommonBlade() {
@@ -4512,8 +4517,8 @@ const BladeArtsSlot* GfDataBlade::getArts(unsigned int blade, unsigned int index
 unsigned int GfDataBlade::getArtsEnhance(unsigned int blade, unsigned int index) {
     if (GfDataHana::isValid(blade)) {
         unsigned int bladeIndex = getBladeIndex(blade);
-        SDataGame* game = GfDataManager::getDataGame();
-        return GfBdatItem::get()->getITM_HanaArtsEnhEnhance(game->m_blades[bladeIndex].m_equipHana.m_artsParts[index].m_item);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
+        return GfBdatItem::get()->getITM_HanaArtsEnhEnhance(data.m_equipHana.m_artsParts[index].m_item);
     }
     return 0;
 }
@@ -5187,10 +5192,7 @@ unsigned int GfDataDriver::getFavorite(unsigned int driver, FAVORITE favorite) {
 }
 
 void GfDataDriver::setPouchData(unsigned int driver, unsigned int pouch, const SDataPouch& data) {
-    SDataPouch* dst = getSDataDriver(driver).m_pouches + pouch;
-    dst->m_open = data.m_open;
-    dst->itemId = data.itemId;
-    dst->remainTime = data.remainTime;
+    getSDataDriver(driver).m_pouches[pouch] = data;
 }
 
 bool GfDataDriver::isUsedFavorite(unsigned int driver, FAVORITE favorite) {
@@ -5653,11 +5655,10 @@ const char* GfDataMap::getWeatherSndBeginName(WEATYPE type) {
 }
 
 int GfDataMap::getWeatherType(unsigned int mapId, WEATHERID id) {
-    unsigned int index = id - 1;
-    if (index > 3) {
+    if (id < 1 || id > 4) {
         return 0x15;
     }
-    return GfBdatMaplist::get()->getMaplistw_type(mapId, index);
+    return GfBdatMaplist::get()->getMaplistw_type(mapId, id - 1);
 }
 
 unsigned int GfDataMap::getWeatherIdByWeaType(unsigned int mapId, WEATYPE type) {
