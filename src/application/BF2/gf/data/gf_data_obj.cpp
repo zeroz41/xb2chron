@@ -58,6 +58,8 @@
 #include "classes/gf/GfComProperty.h"
 #include "classes/gf/GfBdatChrDr.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "classes/gf/GfGameManager.h"
+#include "classes/gf/GfBdatChrBlMP.h"
 
 namespace gf {
 
@@ -1169,14 +1171,29 @@ inline void DataObjBlade::setupVirtualParam() {
 }
 
 const char* DataObjBlade::getModelResourceName() const {
+    // Switch 2: MP blades take the name from their CHR_Bl_MP row
+    if (GfGameManager::fn_7100309760(m_handle)) {
+        const GfBdatChrBlMP* mp = mm::mtl::PtrSingleton<GfBdatChrBlMP>::sys();
+        return mp->fn_71001F4D50(mp->fn_71001F4B20(GfDataBlade::getSDataBlade(getBdatId())->m_bladeId));
+    }
     return GfDataBlade::getSDataBlade(getBdatId())->m_modelName;
 }
 
 const char* DataObjBlade::getMotionResourceName() const {
+    // Switch 2: MP blades take the name from their CHR_Bl_MP row
+    if (GfGameManager::fn_7100309760(m_handle)) {
+        const GfBdatChrBlMP* mp = mm::mtl::PtrSingleton<GfBdatChrBlMP>::sys();
+        return mp->fn_71001F4D60(mp->fn_71001F4B20(GfDataBlade::getSDataBlade(getBdatId())->m_bladeId));
+    }
     return GfDataBlade::getSDataBlade(getBdatId())->m_motionName;
 }
 
 const char* DataObjBlade::getEffectResourceName() const {
+    // Switch 2: MP blades take the name from their CHR_Bl_MP row
+    if (GfGameManager::fn_7100309760(m_handle)) {
+        const GfBdatChrBlMP* mp = mm::mtl::PtrSingleton<GfBdatChrBlMP>::sys();
+        return mp->fn_71001F4DB0(mp->fn_71001F4B20(GfDataBlade::getSDataBlade(getBdatId())->m_bladeId));
+    }
     return GfDataBlade::getSDataBlade(getBdatId())->m_effectName;
 }
 

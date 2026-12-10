@@ -213,6 +213,7 @@
 #include "gf/GfObjFactory.h"
 #include "classes/gf/GfInitParamDriver.h"
 #include "ml/MTRand.h"
+#include "classes/gf/GfBdatChrBlMP.h"
 
 namespace gf {
 
@@ -2625,6 +2626,15 @@ bool GfGameUtil::enterPlayerBattle(bool flag, GF_OBJ_HANDLE* handle, bool flag2)
 }
 
 const char* GfGameUtil::getBladeModel(unsigned int blade, bool flag) {
+    if (GfGameManager::fn_7100305E50()) {  // Switch 2: the CHR_Bl_MP row's model
+        const char* name = fn_71002DEFBC(blade);
+        const GfBdatChrBlMP* mp = mm::mtl::PtrSingleton<GfBdatChrBlMP>::sys();
+        int row = mp->fn_71001F4B20(blade);
+        if (name == nullptr) {
+            name = mp->fn_71001F4D50(row);
+        }
+        return name;
+    }
     SDataBlade* data = GfDataBlade::getSDataBlade(blade);
     const char* name = fn_71002DEFBC(blade);
     if (name == nullptr) {
@@ -2641,9 +2651,13 @@ const char* GfGameUtil::getAcceBladeModel(unsigned int blade) {
 }
 
 const char* GfGameUtil::getBladeMotion(unsigned int blade, bool flag) {
+    if (GfGameManager::fn_7100305E50()) {  // Switch 2: the CHR_Bl_MP row's motion
+        const GfBdatChrBlMP* mp = mm::mtl::PtrSingleton<GfBdatChrBlMP>::sys();
+        return mp->fn_71001F4D60(mp->fn_71001F4B20(blade));
+    }
     SDataBlade* data = GfDataBlade::getSDataBlade(blade);
-    if (data->m_hasCondMotion != 0 && !flag && isCondBladeModel(blade)) {
-        return data->m_condMotionName;
+    if (data->m_hasCondMotion != 0 && !flag) {
+        return isCondBladeModel(blade) ? data->m_condMotionName : data->m_motionName;
     }
     return data->m_motionName;
 }

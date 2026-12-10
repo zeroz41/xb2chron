@@ -7,15 +7,20 @@
 #include "classes/gf/GfBdatMaplist.h"
 #include "classes/gf/GfBdatChrDr.h"
 #include "classes/gf/GfBdatChrBl.h"
+#include "classes/gf/GfBdatChrBlMP.h"
 #include "classes/gf/GfBdatBgm.h"
+#include "classes/gf/GfBdatChrEnMP.h"
 #include "classes/gf/GfBdatChrEnArrange.h"
+#include "classes/gf/GfBdatChrEnArrangeMP.h"
 #include "classes/gf/GfBdatChrEnParam.h"
+#include "classes/gf/TUnk_E23600.h"
 #include "classes/gf/GfBdatRsc.h"
 #include "classes/gf/GfBdatBtl.h"
 #include "classes/gf/GfBdatMsg.h"
 #include "classes/gf/GfBdatLookAt.h"
 #include "classes/gf/GfBdatShop.h"
 #include "classes/gf/GfBdatUniqueMotion.h"
+#include "classes/gf/GfBdatMP.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfInfo.h"
@@ -576,15 +581,20 @@ void GfDataBdat::initialize(const GfSetupParam& param) {
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatMaplist());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrDr());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrBl());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrBlMP());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatBgm());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrEnMP());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrEnArrange());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrEnArrangeMP());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatChrEnParam());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) TUnk_E23600());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatRsc());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatBtl());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatMsg());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatLookAt());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatShop());
     m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatUniqueMotion());
+    m_bdats.push_back(new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBdatMP());
     m_initialized = true;
 }
 
