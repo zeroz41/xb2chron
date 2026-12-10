@@ -73,9 +73,10 @@ typedef struct NVNdepthStencilState { char reserved[8]; } NVNdepthStencilState;
 typedef struct NVNmemoryPool { char reserved[256]; } NVNmemoryPool;
 typedef struct NVNmemoryPoolBuilder { char reserved[64]; } NVNmemoryPoolBuilder;
 typedef struct NVNpolygonState { char reserved[4]; } NVNpolygonState;
-// 168 bytes in the Switch 2 SDK: grlib::CGLibShader is 0xC0 there (CGLibDecShader::release and calcWorkSize step 0xC0
-// per shader, and its releaseProgram at 0x71008E70A0 finalizes the program at 0x18)
-typedef struct NVNprogram { char reserved[168]; } NVNprogram;
+// 160 bytes in the Switch 2 SDK: grlib::CGLibShader is 0xC0 there (CGLibDecShader::release and calcWorkSize step 0xC0
+// per shader, its fn_71008E70A0 finalizes the program at 0x18) and keeps its code address after the program at 0xB8
+// (CGLibShader::setupProgram stores it, fn_71008E7090 clears it)
+typedef struct NVNprogram { char reserved[160]; } NVNprogram;
 typedef struct NVNshaderData { NVNbufferAddress data; const void* control; } NVNshaderData;
 // 12288 bytes in the Switch 2 SDK: grlib::CGLibDeviceObj::init (0x71008D9D40) keeps the queue at 0x3000 and the
 // video interface after it at 0x6000

@@ -9,7 +9,9 @@ namespace ml {
 // access to one instanced part (ScnObjAccSeamPos::getObj returns it by value, through memory: not trivially copyable)
 class ScnObjAccPartsPos {
 public:
-    explicit ScnObjAccPartsPos(DrResMdoInstPartsObj* obj) : m_obj(obj) {}
+    // out of line after ScnObjAccSeamPos::getObj (ScnRenderDrSysParmAcc): getObj tail-calls it through the C1 alias,
+    // which clang does not inline
+    explicit ScnObjAccPartsPos(DrResMdoInstPartsObj* obj);
     ~ScnObjAccPartsPos() {}
     void setMatrix(const mm::Mat44& mat);
     void getMatrix(mm::Mat44& mat);

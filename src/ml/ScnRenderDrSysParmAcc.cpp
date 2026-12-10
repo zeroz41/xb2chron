@@ -434,6 +434,8 @@ ScnObjAccPartsPos ScnObjAccSeamPos::getObj(unsigned int index) {
     return ScnObjAccPartsPos(obj);
 }
 
+ScnObjAccPartsPos::ScnObjAccPartsPos(DrResMdoInstPartsObj* obj) : m_obj(obj) {}
+
 void ScnObjAccPartsPos::setMatrix(const mm::Mat44& mat) { m_obj->setMatrix(mat); }
 void ScnObjAccPartsPos::getMatrix(mm::Mat44& mat) { m_obj->getMatrix(mat); }
 const char* ScnObjAccPartsPos::getName() const { return m_obj->m_names + m_obj->m_info->nameOfs; }
