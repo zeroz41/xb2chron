@@ -705,8 +705,7 @@ bool GmkSet::isGmkListsCreated() const {
     if (&GmkSet::seqUpdate != m_seq) {
         return false;
     }
-    for (unsigned int i = 0; i < GMK_LIST_NUM; ++i) {
-        const IGmkList* list = m_gmkLists[i];
+    for (const IGmkList* list : m_gmkLists) {
         if (list == nullptr) {
             continue;
         }
@@ -2190,11 +2189,12 @@ void GmkAccManager::invalidateAccs(const IGmkList& list) {
         }
     }
     list.getGmkType();
-    for (::mm::mtl::IntrusiveList<GmkAcc>::iterator it = sys()->m_list1.begin(); it != sys()->m_list1.end();) {
+    ::mm::mtl::IntrusiveList<GmkAcc>& accs = sys()->m_list1;
+    for (::mm::mtl::IntrusiveList<GmkAcc>::iterator it = accs.begin(); it != accs.end();) {
         if (it->m_gmk->m_list == &list) {
             it->m_gmk = nullptr;
             GmkAcc* acc = it.operator->();
-            it = sys()->m_list1.erase(it);
+            it = accs.erase(it);
             sys()->m_list0.push_back(*acc);
         } else {
             ++it;
@@ -9307,6 +9307,23 @@ void GmkDoor::seqDoor_SpBooted(float dt) {
     }
 }
 
+void GmkDoor::validateLocSwitchState() {
+    LodSwitch lodSwitch = LodSwitch(0);
+    switch (getProgress()) {
+    case 0:
+    case 2:
+        lodSwitch = isLocked() ? LodSwitch(0) : LodSwitch(2);
+        break;
+    case 1:
+        lodSwitch = isSpLocked() ? LodSwitch(1) : LodSwitch(2);
+        break;
+    case 3:
+        lodSwitch = LodSwitch(2);
+        break;
+    }
+    setLodSwitch(lodSwitch);
+}
+
 void GmkDoor::setLodSwitch(LodSwitch lodSwitch) {
     const GmkSet* set = static_cast<const GmkSet*>(m_list->getCreateInfo().m_param);
     if (set == nullptr || !set->m_createInfo.m_flag) {
@@ -9326,11 +9343,14 @@ void GmkDoor::setLodSwitch(LodSwitch lodSwitch) {
             break;
         }
         gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
-        if (lod->m_coliAnim.m_info.m_model == nullptr || lod->m_coliAnim.m_info.m_lod == nullptr) {
+        // both read before the test (Switch 2 tests them with one ccmp)
+        ml::ScnObjModel* model = lod->m_coliAnim.m_info.m_model;
+        const gf::GfFieldLod* owner = lod->m_coliAnim.m_info.m_lod;
+        if (model == nullptr || owner == nullptr) {
             return;
         }
         unsigned short lodId = lod->m_lodIds[getBdatInfo()->m_lodModel - lod->m_idTop];
-        ml::ScnObjAccSeamPos seam(lod->m_coliAnim.m_info.m_model);
+        ml::ScnObjAccSeamPos seam(model);
         int max = seam.getMax();
         for (int i = 0; i < max; i++) {
             ml::ScnObjAccPartsPos parts = seam.getObj(i);
@@ -9348,16 +9368,8 @@ void GmkDoor::openDoor(bool anim) {
     }
     const BdatInfo* info = getBdatInfo();
     mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->setAnimReverse(info->m_lodModel, false, anim);
-    gf::GF_OBJ_HANDLE* gob = m_gob;
-    if (gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        gf::GfObjAcc acc(gob);
-        if (acc.m_obj != nullptr) {
-            gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-            setup->pad_6c &= ~7;
-        }
-        if (gf::GfObj* obj = acc.getObj()) {
-            obj->pad_110 &= ~7;
-        }
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        fn_7100682930(m_gob, false);
     }
     if (info->m_openSe != 0) {
         if (anim && !isSeLoop(info->m_openSeType, info->m_openSe)) {
@@ -9416,9 +9428,26 @@ void GmkDoor::bootGmk(bool anim, bool camera) {
     }
     createGmkCamera(info->m_openCamGimId, info->m_openCamGimAtr, camera);
     if (!info->m_bootedGmk3.isSet()) {
-        m_doorWait = anim ? info->m_doorNextwait : 0.0f;
+        float wait = info->m_doorNextwait;
+        m_doorWait = anim ? wait : 0.0f;
     }
     setProgress(Progress(1));
+}
+
+void GmkDoor::spBootGmk(bool anim, bool camera) {
+    if (getProgress() == 3) {
+        return;
+    }
+    const BdatInfo* info = getBdatInfo();
+    if (!info->m_openLodAnime) {
+        closeDoor(anim);
+    } else {
+        openDoor(anim);
+    }
+    createGmkCamera(info->m_spCloseCamGimId, info->m_spCloseCamGimAtr, camera);
+    float wait = info->m_doorNextwait;
+    m_doorWait = anim ? wait : 0.0f;
+    setProgress(Progress(3));
 }
 
 void GmkDoor::dispose() {
@@ -9476,6 +9505,20 @@ void GmkDoor::update(float dt) {
     if (m_seq) {
         (this->*m_seq)(dt);
     }
+}
+
+void GmkDoor::shutdownGmk(bool anim, bool camera) {
+    if (getProgress() == 2) {
+        return;
+    }
+    const BdatInfo* info = getBdatInfo();
+    if (info->m_closeLodAnime) {
+        closeDoor(anim);
+    } else {
+        openDoor(anim);
+    }
+    createGmkCamera(info->m_closeCamGimId, info->m_closeCamGimAtr, camera);
+    setProgress(Progress(2));
 }
 
 void GmkDoor::createGfObjHandle() {
