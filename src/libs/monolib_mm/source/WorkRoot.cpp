@@ -70,7 +70,7 @@ void WorkRootState::initialize() {
             s_apBitWID[i] = nullptr;
         }
     }
-    WorkUtil::createWork<_wrootst::WorkRoot>("WorkRoot", nullptr, false);
+    WorkUtil::createWork<_wrootst::WorkRoot>("", nullptr, false);
     entryWork();
     WorkCpu::create(s_pWorkRoot);
     WorkControl::create(s_pWorkRoot);

@@ -103,7 +103,7 @@ bool FrameworkLauncher::createBuildThread(ml::WinProc* proc, SceneBuildInfo& inf
                                           void (*onBuilt)(), void (*onTerminated)()) {
     FrameworkLauncher* launcher = sys();
     if (launcher == nullptr) {
-        launcher = ml::WorkUtil::createWork<FrameworkLauncher>("FrameworkLauncher", proc, false);
+        launcher = ml::WorkUtil::createWork<FrameworkLauncher>("", proc, false);
         launcher->m_procWid = proc->m_wid;
         launcher->m_config = config;
         launcher->m_buildInfo = info;

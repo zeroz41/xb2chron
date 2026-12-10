@@ -724,7 +724,7 @@ bool WorkSystem::isOff() {
 
 bool WorkControl::setFlowSetup() {
     if (WorkFlowSetup::get() == nullptr) {
-        WorkUtil::createWork<WorkFlowSetup>("WorkFlowSetup", get(), false);
+        WorkUtil::createWork<WorkFlowSetup>("", get(), false);
     }
     return true;
 }
@@ -823,7 +823,7 @@ bool WorkControl::wkStandbyLogout() {
 }
 
 WorkControl* WorkControl::create(WorkObj* parent) {
-    return WorkUtil::createWork<WorkControl>("WorkControl", parent, false);
+    return WorkUtil::createWork<WorkControl>("", parent, false);
 }
 
 bool WorkFlowSetup::wkStandbyLogin() {
@@ -870,7 +870,7 @@ bool WorkSystem::wkStandbyLogout() {
 }
 
 WorkSystem* WorkSystem::create() {
-    return WorkUtil::createWork<WorkSystem>("WorkSystem", WorkControl::get(), false);
+    return WorkUtil::createWork<WorkSystem>("", WorkControl::get(), false);
 }
 
 WorkCpuThread::WorkCpuThread(const char* name, WorkObj* parent)
@@ -993,7 +993,8 @@ CPUID WorkCpu::getCurrentCPUID() {
 bool WorkCpuThread::create(WorkCpuThread** thread, CPUID cpu, WorkObj* parent) {
     mm::mtl::FixStr<16> name;
     name.format("CPU(%d)", cpu);
-    WorkCpuThread* work = WorkUtil::createWork<WorkCpuThread>(name.m_str, parent, false);
+    // Switch 2 still formats the name but names the work "" (lbl_7100C0A041), like every work
+    WorkCpuThread* work = WorkUtil::createWork<WorkCpuThread>("", parent, false);
     *thread = work;
     work->m_cpu = cpu;
     if (cpu == CPUID(1)) {
@@ -1210,7 +1211,7 @@ bool WorkCpu::wkStandbyLogin() {
 }
 
 WorkCpu* WorkCpu::create(WorkObj* parent) {
-    return WorkUtil::createWork<WorkCpu>("WorkCpu", parent, false);
+    return WorkUtil::createWork<WorkCpu>("", parent, false);
 }
 
 unsigned int WorkCpuThread::threadFunc(void* arg) {

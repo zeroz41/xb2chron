@@ -50,7 +50,9 @@ public:
     // (slot 3), else through mtl::MemManager; to 0x100, the size DrShdLgtMan::reloadShader allocates
     mm::mtl::IAllocator* m_allocator;
     // SW2's is 0x110 bytes (readTextureMapFile's new). The names are not the original's.
-    unsigned int m_fileResultExtra;  // zeroed by the constructor next to m_fileResult; no reader found yet
+    // where the file's reads start: zeroed by the constructor, passed as the DevFileParamTh's m_offset by
+    // loadBlock and load (all four)
+    unsigned int m_readOffset;
     int m_fileResult;  // OnFileEvent copies the handle's 0x1EC (a DevFileResult) here
     unsigned char pad_108[0x8];
 };

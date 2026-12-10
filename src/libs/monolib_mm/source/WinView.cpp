@@ -1402,7 +1402,8 @@ void ProcDesktop::wkRenderAfter() {}
 WinView* WinProc::pssCreateView(const char* name, WorkObj* parent, short childCapacity) {
     mm::mtl::FixStr<64> viewName("WinView");
     viewName += name;
-    WinView* view = WorkUtil::createWork<WinView>(viewName.m_str, parent, false);
+    // Switch 2 still builds the name but names the view "" (lbl_7100C0A041), like every work
+    WinView* view = WorkUtil::createWork<WinView>("", parent, false);
     view->wkReplaceHasChild(childCapacity);
     view->attachRenderWork(this);
     unsigned int wid = view->m_wid;

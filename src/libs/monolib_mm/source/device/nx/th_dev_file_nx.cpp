@@ -41,6 +41,8 @@
 #include "classes/ml/LibMain.h"
 #include "classes/ml/WorkSystem.h"
 #include "classes/ml/Thread.h"
+#include "classes/ml/Scn.h"
+#include "classes/ml/ScnRenderDrSys.h"
 #include "nn/hid.h"
 #include "nn/oe.h"
 #include "nn/settings.h"
@@ -1261,7 +1263,7 @@ bool Device::wkStandbyLogin() {
     }
     m_langInfo = new (MlMem::getProductMem(), nullptr, 0) LanguageInfo();
     LanguageInfo::initialize(MlMem::getProductMem());
-    WorkUtil::createWork<TUnk_B777B8>("DeviceException", this, false);
+    WorkUtil::createWork<TUnk_B777B8>("", this, false);
     createDevice();
     wkSetEvent(EVT(9));
     m_groupHandle = WorkCpu::createGroupHandle(1);
@@ -1292,7 +1294,7 @@ bool Device::wkStandbyLogout() {
 }
 
 Device* Device::create() {
-    return WorkUtil::createWork<DeviceNx>("DeviceNx", mm::mtl::PtrSingleton<WorkControl>::get(), false);
+    return WorkUtil::createWork<DeviceNx>("", mm::mtl::PtrSingleton<WorkControl>::get(), false);
 }
 
 FontLayer::FontLayer() {
@@ -2459,7 +2461,8 @@ void DevPadNx::Impl::stateInitialize(float) {
     pad_detail::g_IsQuitRequired = false;
     nn::os::InitializeTimerEvent(&pad_detail::g_TimerEvent, nn::os::EventClearMode_AutoClear);
     nn::os::CreateThread(&pad_detail::g_thread, pad_detail::VibrationNodeThreadFunction, nullptr,
-                         pad_detail::g_ThreadStack1, sizeof(pad_detail::g_ThreadStack1), 16);
+                         pad_detail::g_ThreadStack1, sizeof(pad_detail::g_ThreadStack1), 16,
+                         WorkCpu::getSubWorkCPUID() - 1);
     nn::os::StartThread(&pad_detail::g_thread);
     nn::os::StartPeriodicTimerEvent(&pad_detail::g_TimerEvent, nn::hid::VibrationNode::DefaultVibrationSampleInterval,
                                     nn::hid::VibrationNode::DefaultVibrationSampleInterval);
@@ -3277,28 +3280,23 @@ void DevFileNxTh::thUpdate(void* arg) {
         void* buffer;
         unsigned int offset;
         unsigned int size;
-        bool canceled;
         {
             mm::threading::ReadLockGuard lock(channelLock);
             offset = param->m_param.m_offset;
             buffer = param->m_param.m_buffer;
             size = param->m_param.m_readSize;
-            if (param->m_busy) {
-                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE);
-            } else {
-                canceled = true;
+            if (!param->m_busy || __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE)) {
+                continue;
             }
-        }
-        if (canceled) {
-            continue;
         }
         FileReadResult result;
         param->m_reading = true;
         if (DevFileUtilNx::readFile(request, param->m_handle, size, offset, buffer, size, result)) {
             mm::threading::WriteLockGuard lock(channelLock);
             if (FileHandleTh* handle = request) {
+                bool whole = result.m_whole;
                 int length = result.m_size;
-                if (result.m_whole) {
+                if (whole) {
                     handle->m_size = length;
                     handle->m_readSize = length;
                 } else {
@@ -3842,29 +3840,24 @@ void DevFileArchiveNx::thUpdate(void* arg) {
         unsigned int offset;
         unsigned int size;
         unsigned long base;
-        bool canceled;
         {
             mm::threading::ReadLockGuard lock(channelLock);
             offset = param->m_param.m_offset;
             buffer = param->m_param.m_buffer;
             size = param->m_param.m_readSize;
             base = param->m_archiveOffset;
-            if (param->m_busy) {
-                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE);
-            } else {
-                canceled = true;
+            if (!param->m_busy || __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE)) {
+                continue;
             }
-        }
-        if (canceled) {
-            continue;
         }
         FileReadResult result;
         param->m_reading = true;
         if (DevFileUtilNx::readFile(request, param->m_handle, size, base + offset, buffer, size, result)) {
             mm::threading::WriteLockGuard lock(channelLock);
             if (FileHandleTh* handle = request) {
+                bool whole = result.m_whole;
                 int length = result.m_size;
-                if (result.m_whole) {
+                if (whole) {
                     handle->m_size = length;
                     handle->m_readSize = length;
                 } else {
@@ -4204,7 +4197,7 @@ DeviceNx::~DeviceNx() {
 // caller's slot once per step). The names are not the original's.
 static inline void createDevPerf(WorkObj* parent, mtl::ALLOC_HANDLE mem) {
     if (mm::mtl::PtrSingleton<DevPerf>::get() == nullptr) {
-        DevPerf* perf = WorkUtil::createWork<DevPerf>("DevPerfNx", parent, false);
+        DevPerf* perf = WorkUtil::createWork<DevPerf>("", parent, false);
         perf->m_impl = new (mem, nullptr, 0, 8) DevPerfNx();
     }
 }
@@ -4629,7 +4622,7 @@ FileResTh::FileResTh()
     : m_handle(nullptr), m_data(nullptr), m_size(-1), m_ownsData(true) {
     m_state = 0;
     m_allocator = nullptr;
-    m_fileResultExtra = 0;
+    m_readOffset = 0;
     m_fileResult = 0;
     m_timeStamp = 0;
 }
@@ -4645,6 +4638,7 @@ bool FileResTh::loadBlock(mtl::ALLOC_HANDLE handle, const char* path, unsigned i
     param.m_path = path;
     param.m_align = align;
     param.pad_5c = arg;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_data = DevFileTh::readFileBlock(param, &m_size, reinterpret_cast<mm::VAL64*>(&m_timeStamp));
     if (m_data != nullptr) {
@@ -4662,6 +4656,7 @@ bool FileResTh::loadBlock(mm::mtl::IAllocator* allocator, const char* path, unsi
     param.pad_10 = allocator;
     param.m_path = path;
     param.m_align = align;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_data = DevFileTh::readFileBlock(param, &m_size, reinterpret_cast<mm::VAL64*>(&m_timeStamp));
     if (m_data != nullptr) {
@@ -4682,6 +4677,7 @@ bool FileResTh::load(mtl::ALLOC_HANDLE handle, const char* path, unsigned int al
     param.m_align = align;
     param.m_prio = prio;
     param.pad_6d = true;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_handle = DevFileTh::readFile(param);
     if (m_handle != nullptr) {
@@ -4702,6 +4698,7 @@ bool FileResTh::load(mm::mtl::IAllocator* allocator, const char* path, unsigned 
     param.m_align = align;
     param.m_prio = prio;
     param.pad_6d = true;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_handle = DevFileTh::readFile(param);
     if (m_handle != nullptr) {
@@ -5173,6 +5170,10 @@ void DevGraph::renderEnd() {
             }
         }
         dev->renderEndSys();
+        Scn* scn = mm::mtl::PtrSingleton<Scn>::get();
+        if (scn != nullptr && scn->m_renderDrSys != nullptr) {
+            scn->m_renderDrSys->fn_71007B02E0();
+        }
         grlib::CGLibManager* lib = mm::mtl::PtrSingleton<grlib::CGLibManager>::get();
         if (lib != nullptr) {
             lib->end();
