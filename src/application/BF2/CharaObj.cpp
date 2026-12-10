@@ -2664,6 +2664,7 @@ void Param::createString(mm::mtl::FixStr<256>& str) {
 #include "classes/event/ObjectCamera.h"
 #include "classes/ml/DrMan.h"
 #include "classes/gf/GfComAsm.h"
+#include "fw/RenderParam.h"
 
 namespace event {
 
@@ -3330,6 +3331,8 @@ void CamMotion::stop() {
     pad_48 = nullptr;
     pad_50 = nullptr;
     pad_40 &= ~6;
+    fw::RenderParam::fn_710018FFB0(false);
+    fw::RenderParam::fn_7100190010(0.0f);
 }
 
 void CamMotion::update(const FrameInfo& info) {
@@ -6140,7 +6143,13 @@ void DofManager::playSimple(int type, int id) {
     pad_50 = name;
 }
 
-FadeCtrl::~FadeCtrl() {}
+FadeUpdater::FadeUpdater() : pad_0(0), pad_4(false), pad_c(false) {}
+
+FadeCtrl::FadeCtrl() : pad_68(0) {
+    pad_8[0].pad_0 = 0;
+    pad_8[1].pad_0 = 1;
+    pad_8[2].pad_0 = 2;
+}
 
 void FadeCtrl::clear() {
     for (int i = 0; i < 3; i++) {
@@ -6328,31 +6337,12 @@ void FadePlanner::play(TYPE type) {
     Entry& entry = pad_c[type];
     unsigned int frame = entry.pad_4;
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkip()) frame = 0;
-    // odd types fade every layer in, even ones fade entry's layer out (inferred from the stores)
-    bool in = type & 1;
-    FadeCtrl* ctrl = mm::mtl::Singleton<FadeCtrl>::getPtr();
-    if (!in) {
-        FadeCtrl::Layer& layer = ctrl->pad_8[entry.pad_c];
-        layer.pad_4 = true;
-        layer.pad_5 = true;
-        layer.pad_8 = frame;
-        layer.pad_c = true;
-        layer.pad_10 = entry.pad_10;
+    // odd types fade every layer in, even ones fade entry's layer out (inferred from the stores); each branch
+    // gets the FadeCtrl on its own
+    if (!(type & 1)) {
+        mm::mtl::Singleton<FadeCtrl>::getPtr()->fadeout(frame, static_cast<FadeCtrl::PRIO>(entry.pad_c), &entry.pad_10);
     } else {
-        ctrl->pad_8[0].pad_4 = true;
-        ctrl->pad_8[0].pad_5 = false;
-        ctrl->pad_8[0].pad_8 = frame;
-        ctrl->pad_8[0].pad_c = false;
-        ctrl->pad_8[1].pad_4 = true;
-        ctrl->pad_8[1].pad_5 = false;
-        ctrl->pad_8[1].pad_8 = frame;
-        ctrl->pad_8[1].pad_c = false;
-        if (!(ctrl->pad_68 & 1)) {
-            ctrl->pad_8[2].pad_4 = true;
-            ctrl->pad_8[2].pad_5 = false;
-            ctrl->pad_8[2].pad_8 = frame;
-            ctrl->pad_8[2].pad_c = false;
-        }
+        mm::mtl::Singleton<FadeCtrl>::getPtr()->fadein(frame);
     }
 }
 
@@ -6927,8 +6917,6 @@ void CaptureManager::OnEventProc(event::MSG_TYPE msg) {
 #include "classes/event/ScheManager.h"
 
 namespace event {
-
-ScheManager::~ScheManager() {}
 
 CaptureManager::~CaptureManager() {}
 
@@ -8832,6 +8820,8 @@ void ModelObj::OnResEvent(const IResEvent::PARAM& param) {
     }
 }
 
+ModelManager::ModelManager() {}
+
 ModelObj* ModelManager::createModel(const char* name, bool flag, unsigned int arg, int user) {
     ModelObj* obj;
     if ((mm::mtl::Singleton<MdlstmManager>::getPtr()->pad_14 & 1) &&
@@ -8951,8 +8941,6 @@ void ModelManager::OnEventProc(event::MSG_TYPE msg) {
         update();
     }
 }
-
-ModelManager::~ModelManager() {}
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 void DebugManager::OnEventProc(event::MSG_TYPE msg) {
@@ -11853,11 +11841,7 @@ void EnvManager::setClockStop(bool stop) {
         if (gf::GfFieldTime* time = mm::mtl::PtrSingleton<gf::GfFieldTime>::sys()) {
             time->setTimeStop(stop);
         }
-        if (stop) {
-            m_flags |= 1;
-        } else {
-            m_flags &= ~1;
-        }
+        m_flags = (m_flags & ~1u) | (stop ? 1 : 0);
     }
 }
 
@@ -12602,6 +12586,8 @@ void Scheduler::func_item_loop(gf::GfObj* obj) {
     }
     m_actFunc = nullptr;
 }
+
+ScheManager::ScheManager() : pad_10(0) {}
 
 // a scheduler for handle's object: a running one is replaced by a new one that keeps its flags and ids
 void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {

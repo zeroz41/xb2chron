@@ -11,10 +11,13 @@ namespace event {
 // table 0x7100B3D580; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::ScheManager>
 class ScheManager : public IManager, public mm::mtl::Singleton<ScheManager> {
 public:
-    virtual ~ScheManager();  // slot 0
+    // inline on Switch 2: its copy (0x7100145CA0) sits among the unit's inline functions and the deleting
+    // destructor (0x7100145CC0) folds it away
+    virtual ~ScheManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
-    // the inlined getPtr's constructor zeroes only the word at 0x10
-    ScheManager() : pad_10(0) {}
+    // out of line on Switch 2 (0x7100107EF0, before push; every inlined Singleton<ScheManager>::getPtr calls it):
+    // zeroes the word at 0x10 and the scheduler list
+    ScheManager();
     // deletes every scheduler and empties the list (Manager's destructor inlines it; the name is not the original's)
     void clear() {
         for (unsigned long i = 0; i < m_schedulers.size(); i++) {
