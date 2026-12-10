@@ -718,19 +718,19 @@ unsigned int GfEquipUtil::getEquipOrbResult(unsigned int blade, unsigned int orb
 }
 
 unsigned int GfEquipUtil::execWpUpItem(unsigned int driver, unsigned int item, unsigned int wpnType) {
-    if (item - 0x633D < 3) {
-        if (GfItemBox::get()->countItem(item) == 0) {
-            return 6;
-        }
-        GfBdatItem* bdat = GfBdatItem::get();
-        GfDataDriverArts::addWp(driver, wpnType,
-                                GfDataItem::isValidPreciousIra(item) ? bdat->getPreciousIraType(item) : bdat->getPreciousType(item));
-        if (GfItemBox::decItem(item, 1)) {
-            GfEvent::callItemAdd(item, -1);
-        }
-        return 0;
+    if (item < 0x633D || item > 0x633F) {
+        return 1;
     }
-    return 1;
+    if (GfItemBox::get()->countItem(item) == 0) {
+        return 6;
+    }
+    GfBdatItem* bdat = GfBdatItem::get();
+    GfDataDriverArts::addWp(driver, wpnType,
+                            GfDataItem::isValidPreciousIra(item) ? bdat->getPreciousIraType(item) : bdat->getPreciousType(item));
+    if (GfItemBox::decItem(item, 1)) {
+        GfEvent::callItemAdd(item, -1);
+    }
+    return 0;
 }
 
 unsigned int GfEquipUtil::getEquipIraWpnAcce(unsigned int driver) {
