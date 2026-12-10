@@ -22138,7 +22138,7 @@ _ZN2mm3mtl8DelegateIFbfEE17memberFuncInvokerIN2gf18GfMenuObjSaveLoad2EEEbPKS3_f 
 _GLOBAL__sub_I_gf_menu_obj_save_load2.cpp = .text:0x0050FC20; // type:function size:0x40 scope:local
 _ZN2gf13GfMenuObjShopC1Ej = .text:0x0050FC60; // type:function size:0x1A4 scope:global
 _ZN2gf13GfMenuObjShopD1Ev = .text:0x0050FE20; // type:function size:0x504 scope:global
-fn_7100510330 = .text:0x00510330; // type:function size:0x43C scope:global
+_ZN2mm3mtl10FixedArrayINS0_12IntrusivePtrIN2gf21GfMenuReferenceNumberEEELm26EED2Ev = .text:0x00510330; // type:function size:0x43C scope:global
 _ZN2gf13GfMenuObjShopD0Ev = .text:0x00510770; // type:function size:0x30 scope:global
 _ZN2gf13GfMenuObjShop10initializeEv = .text:0x005107A0; // type:function size:0x27D8 scope:global
 _ZN2gf13GfMenuObjShop12refreshStockEv = .text:0x00512F80; // type:function size:0xDC scope:global

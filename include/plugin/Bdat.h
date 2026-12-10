@@ -19,6 +19,13 @@ union uVal {
     unsigned long ulong;  // all 8 bytes, as the getters return them
     float real;
 };
+// a BDAT file: its table count, its size and each table's offset from the file's start (the field names are not
+// the original's)
+struct BdatFile {
+    unsigned int tableCount;
+    unsigned int size;
+    unsigned int tableOfs[1];  // tableCount entries
+};
 // the registered BDAT files, one per slot (regist stores, unregist clears, getFP searches them all)
 extern unsigned char* m_pBin[16];
 // the BDAT file in a slot (fw::BdatManager's layers 0-15): its data registered, its tables' count and names, and the

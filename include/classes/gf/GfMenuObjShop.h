@@ -3,6 +3,7 @@
 
 #include "classes/gf/GfMenuObject.h"
 #include "gf/GfMenuSequence.h"
+#include "mm/mtl/FixedArray.h"
 #include "mm/mtl/FixedVector.h"
 #include "mm/mtl/IntrusivePtr.h"
 #include "classes/gf/GfMenuReferenceNumber.h"
@@ -198,7 +199,8 @@ public:
     // the items seqItemGet shows as got (the name is not the original's)
     GfMenuItemList* m_itemList;  // 0x160
     // initialize creates them, finalize releases them (the name is not the original's)
-    mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_numbers[26];  // 0x168
+    // the destructor calls its out-of-line destructor (fn_7100510330: 26 releases, last to first)
+    mm::mtl::FixedArray<mm::mtl::IntrusivePtr<GfMenuReferenceNumber>, 26> m_numbers;  // 0x170
     mm::mtl::IntrusivePtr<GfMenuReferenceItem> pad_238;  // initialize's
     // seqStartLevelUp switches the inn's cloud sea (raised when it is 0) once and clears it (the name is not the
     // original's)

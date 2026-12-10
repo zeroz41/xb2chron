@@ -63,7 +63,10 @@ inline BdatHeader* getHeader(unsigned char* fp) {
     return reinterpret_cast<BdatHeader*>(fp);
 }
 inline unsigned char* getTable(unsigned char* bin, int idx) {
-    return bin + *reinterpret_cast<unsigned int*>(bin + (idx << 2) + 8);
+    // the original scales idx as a 32-bit byte count before widening it (lsl w9, w1, #2; add x9, x8, w9, sxtw), so
+    // the entry is reached through a byte offset, not by indexing tableOfs with idx
+    const Bdat::BdatFile* entry = reinterpret_cast<const Bdat::BdatFile*>(bin + idx * 4);
+    return bin + entry->tableOfs[0];
 }
 }  // namespace
 

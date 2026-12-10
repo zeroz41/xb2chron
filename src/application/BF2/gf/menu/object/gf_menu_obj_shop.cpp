@@ -1257,7 +1257,7 @@ void GfMenuObjShop::InnActListener::reciveEvent(const ui::EventData& event, unsi
                 GfMenuObjUtil::playSECommonDecide();
             } else {
                 unsigned int money = GfDataUtil::getMoney();
-                if (money < (*(m_owner->m_numbers + (index + 3)))->m_value) {
+                if (money < m_owner->m_numbers[index + 3]->m_value) {
                     GfMenuObjUtil::playSECommon(2);
                     break;
                 }

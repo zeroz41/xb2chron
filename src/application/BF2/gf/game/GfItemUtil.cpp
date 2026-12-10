@@ -1037,7 +1037,8 @@ void GfPouchUtil::updatePouch(unsigned int driver, unsigned int pouch, const SDa
 }
 
 bool GfPouchUtil::fn_71002FDB88(unsigned int driver, unsigned int pouch, SDataPouch& data) {
-    if (GfItemBox::get()->countItem(data.itemId) == 0) {
+    unsigned int item = data.itemId;
+    if (GfItemBox::get()->countItem(item) == 0) {
         SCOM_POPUP::createPouch(driver, data.itemId, 0);
         data.itemId = 0;
         data.remainTime = 0.0f;
@@ -1066,6 +1067,12 @@ bool GfPouchUtil::fn_71002FDB88(unsigned int driver, unsigned int pouch, SDataPo
                 unsigned int blade = GfDataDriver::getBlade(driver, i);
                 if (blade != 0) {
                     SCOM_ADD_TRUST::create(blade, trust);
+                    // Switch 2: blades 1113 and 1114 share the trust gain
+                    if (blade == 1113) {
+                        SCOM_ADD_TRUST::create(1114, trust);
+                    } else if (blade == 1114) {
+                        SCOM_ADD_TRUST::create(1113, trust);
+                    }
                 }
             }
         }
