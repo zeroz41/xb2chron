@@ -50,7 +50,8 @@ public:
     // an NPC id, its table and its gimmick list set (GmkNpcManager::update and addGmkNpc test these three; the name is
     // not the original's)
     bool isValid() const {
-        return m_createInfo.m_npcId != 0 && m_createInfo.m_bdat.m_fp != nullptr && m_gmks != nullptr;
+        // the three tests as one: Switch 2 tests them with one branch (cmp, ccmp, ccmp), which `&&` does not give
+        return (m_createInfo.m_npcId != 0) & (m_createInfo.m_bdat.m_fp != nullptr) & (m_gmks != nullptr);
     }
     CreateInfo m_createInfo;  // 0x0 (the name is not the original's)
     // 0x48: the gimmicks of this NPC id, by BDAT row (create allocates it; the name is not the original's)

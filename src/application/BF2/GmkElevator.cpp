@@ -1473,7 +1473,7 @@ IGmkList* GmkSet::getGmkList(GmkType type) { return m_gmkLists[static_cast<unsig
 void GmkNpcManager::update(float dt) {
     if (gf::GfGameManager::isFadeout()) {
         unsigned int size = m_npcIdInfos.size();
-        for (unsigned int i = 0; i < size; ++i) {
+        for (unsigned long i = 0; i < size; ++i) {
             GmkNpcIdInfo& info = m_npcIdInfos[i];
             if (info.isValid()) {
                 info.update(dt, m_flag);
@@ -1691,6 +1691,34 @@ void GmkNpcManager::dispose() {
     }
     // Switch 2 empties the vector and keeps its storage (the destructor frees it)
     m_npcIdInfos.clear();
+}
+
+void GmkNpcManager::addGmkNpc(AGmkNpc* npc) {
+    unsigned char* fp = npc->getBindedBdatFp();
+    int row = npc->getBindedBdatId();
+    if (row < Bdat::getIdTop(fp)) {
+        return;
+    }
+    unsigned short npcId = Bdat::getValCheck(fp, "NpcID", row, 2);
+    GmkNpcIdInfo& info = m_npcIdInfos[getNpcIdInfoIdxFromNpcId(npcId)];
+    if (!info.isValid()) {
+        const CBdatWrapper bdat(fp);
+        GmkNpcIdInfo::CreateInfo createInfo;
+        createInfo.m_npcId = npcId;
+        createInfo.m_bdat = bdat;
+        info.create(createInfo);
+    }
+    // kept in BDAT row order: before the first gimmick of a row at or past this one's
+    for (mm::mtl::IntrusiveList<AGmkNpc>::iterator it = info.m_gmks->begin(); it != info.m_gmks->end(); ++it) {
+        if (it->getBindedBdatId() >= npc->getBindedBdatId()) {
+            info.m_gmks->insert_before(it, npc);
+            break;
+        }
+    }
+    if (!npc->intoNode()) {
+        info.m_gmks->push_back(npc);
+    }
+    npc->m_npcIdInfo = &info;
 }
 
 void GmkNpcManager::removeGmkNpc(AGmkNpc* npc) {
