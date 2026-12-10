@@ -2103,10 +2103,12 @@ void DevPerfNx::update() {
 
 void DevPerfNx::changeOperationMode(DevPerfOperationMode mode) {
     m_operationMode = mode;
+    grlib::CGLibState::fn_71008EB570();
 }
 
 void DevPerfNx::changePerformanceMode(DevPerfMode mode) {
     m_performanceMode = mode;
+    grlib::CGLibState::fn_71008EB570();
 }
 
 DevPerfOperationMode DevPerfNx::getOperationMode() const {

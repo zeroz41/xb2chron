@@ -27,7 +27,7 @@ float fxMath_rsqrt(float x) {
     bits.f = x;
     bits.u = 0x5F3759DF - (bits.u >> 1);
     float y = bits.f;
-    return y * (y * (half * y) + 1.5f);
+    return y * (half * y * y + 1.5f);
 }
 
 unsigned int fxMath_RandI() {

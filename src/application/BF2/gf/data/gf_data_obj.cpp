@@ -2201,6 +2201,13 @@ SDataEnemy::SDataEnemy(unsigned int arrange, unsigned int arg)
     GfDataEnemy::setupSDataEnemy(*this, arrange, arg);
 }
 
+SDataEnemy::SDataEnemy()
+    : m_named(false), m_boss(false), m_flags4(0), m_linkGenus(false), m_guardFront(false), m_guardLeft(false),
+      m_guardRight(false), m_guardBack(false), m_fieldDamage(false), m_flags5bit2(false), m_noCameraFade(false),
+      m_weaponDrawDisp(false), m_flags5(0), pad_6(0) {
+    clear();
+}
+
 DataObjNpc::DataObjNpc(GF_OBJ_HANDLE* handle) : m_handle(handle), m_bdatId(0) {
     m_bdatId = mm::mtl::rttiCast<GfObjSetupNpc>(GfObjManager::getObjInfo(handle)->m_setup)->m_bdatId;
 }

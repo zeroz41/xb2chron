@@ -330,6 +330,10 @@ void CGLibState::setPixelResidentArea(bool enable, unsigned int size) {
     }
 }
 
+void CGLibState::fn_71008EB570() {
+    CGLibSystemContext::get()->m_clearFrames = 5;
+}
+
 void CGLibColorCtl::setBlendControl(GrlBlendFunc src, GrlBlendFunc dst, GrlBlendCombine combine, GrlLogicType logic) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     nvnColorStateSetLogicOp(&ctx->m_pipeline.m_blendOnColorState, (NVNlogicOp)logic);

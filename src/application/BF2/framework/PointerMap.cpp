@@ -157,7 +157,7 @@ bool PrimCapsule::isCollide(const PrimSphere& sphere) const {
 namespace mm {
 
 float Line2::getNearestLength(const Line2& line, const Vec3& point) {
-    float t = (point - line.m_start).dot(line.m_dir);
+    float t = line.m_dir.dot(point - line.m_start);
     Vec3 nearest = line.m_start + line.m_dir * t;
     // inside the segment when its ends lie on either side of the point's foot
     if ((line.m_start - nearest).dot(line.m_end - nearest) < 0.0f) {

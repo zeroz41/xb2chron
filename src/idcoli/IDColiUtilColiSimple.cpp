@@ -95,7 +95,7 @@ bool IDColiUtilColiSimple::isSphereCapsule(IDColiResult& result, const IDColiInp
     if (sphere->m_radius + capsule->m_max.y < sphere->m_center.y) return false;
     if (capsule->m_min.y - sphere->m_radius > sphere->m_center.y) return false;
     mm::Vec3 dir = sphere->m_center - capsule->m_pos;
-    float t = dir.dot(capsule->m_offset) * capsule->m_invLengthSq;
+    float t = capsule->m_offset.dot(dir) * capsule->m_invLengthSq;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
     dir -= capsule->m_offset * t;
