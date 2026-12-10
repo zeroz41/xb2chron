@@ -3118,15 +3118,13 @@ static inline bool isInsideVisibleDist(const mm::Vec3& pos, const T* info) {
     if (!isInterestPosExist()) {
         return false;
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dy = interest.y - pos.y;
-    if (info->m_visibleYSq < dy * dy) {
+    mm::Vec3 d = getInterestPos() - pos;
+    float vSq = d.y * d.y;
+    float hSq = d.x * d.x + d.z * d.z;
+    if (info->m_visibleYSq < vSq) {
         return false;
     }
-    float dx = interest.x - pos.x;
-    float dz = interest.z - pos.z;
-    float xzSq = dx * dx + dz * dz;
-    return !(info->m_visibleXZSq < xzSq);
+    return !(info->m_visibleXZSq < hSq);
 }
 
 // whether the interest position lies beyond the row's Invisible_XZ / Invisible_Y distances of pos (the name is not the original's)
@@ -3135,15 +3133,13 @@ static inline bool isOutsideInvisibleDist(const mm::Vec3& pos, const T* info) {
     if (!isInterestPosExist()) {
         return true;
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dy = interest.y - pos.y;
-    if (info->m_invisibleYSq < dy * dy) {
+    mm::Vec3 d = getInterestPos() - pos;
+    float vSq = d.y * d.y;
+    float hSq = d.x * d.x + d.z * d.z;
+    if (info->m_invisibleYSq < vSq) {
         return true;
     }
-    float dx = interest.x - pos.x;
-    float dz = interest.z - pos.z;
-    float xzSq = dx * dx + dz * dz;
-    return info->m_invisibleXZSq < xzSq;
+    return info->m_invisibleXZSq < hSq;
 }
 
 bool GmkNpc::isPopDistCondMatched() const {
@@ -3677,6 +3673,14 @@ const mm::Vec3& getInterestPos() {
 }
 
 const mm::Vec3& getPlayerPos() {
+    if (gf::GfGameManager::fn_7100305E50()) {
+        gf::GfObj* obj = gf::GfObjUtil::getObj(gf::GfGameManager::getControlMoverForGimmick());
+        gf::GfComTransform* transform = obj->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+        if (transform == nullptr) {
+            return mm::Vec3::zero;
+        }
+        return transform->getPosition();
+    }
     if (gf::GfGameManager::isGameTypeIra()) {
         return gf::GfGameManager::getControlMoverPosition();
     }
@@ -3798,6 +3802,9 @@ bool GmkMapObj::BdatInfo::isPopCondMatched(const mm::Vec3& pos) const {
     if (m_condition != 0 && !gf::GfGameCond::isGameCond(m_condition)) {
         return false;
     }
+    if (gf::GfGameManager::fn_7100305E50() && m_missionId != 0 && GmkMplus::sm_targetGmkBdatId != m_missionId) {
+        return false;
+    }
     return true;
 }
 
@@ -3846,13 +3853,11 @@ void GmkRoutedFootPrintPoint::updateConcrete(void* effect, float) {
     bool created = m_effectHandle != 0;
     bool inside = false;
     if (isInterestPosExist()) {
-        const mm::Vec3& interest = getInterestPos();
-        float dy = interest.y - pos.y;
-        if (!(pad_4c < dy * dy)) {
-            float dx = interest.x - pos.x;
-            float dz = interest.z - pos.z;
-            float distSq = dx * dx + dz * dz;
-            inside = !(pad_48 < distSq);
+        mm::Vec3 d = getInterestPos() - pos;
+        float vSq = d.y * d.y;
+        float hSq = d.x * d.x + d.z * d.z;
+        if (!(pad_4c < vSq)) {
+            inside = !(pad_48 < hSq);
         }
     }
     if (created) {
@@ -7225,13 +7230,29 @@ void GmkMapObj::update(float dt) {
     if (!isValid() || !isInterestPosExist()) {
         return;
     }
-    if (m_gobInst == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
-        static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->isPopCondMatched(*m_pos) && (!pad_51 || pad_52)) {
+    if (canPopGobInst()) {
         createGobInst();
-    } else if (m_gobInst != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
-               (static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->isDepopCondMatched(*m_pos) || (pad_51 && !pad_52))) {
+    } else if (canDepopGobInst()) {
         disposeGobInst(true);
     }
+}
+
+bool GmkMapObj::canPopGobInst() const {
+    return m_gobInst == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+           static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->isPopCondMatched(*m_pos) && (!m_gimmickLinked || m_gimmickUnsolved);
+}
+
+bool GmkMapObj::canDepopGobInst() const {
+    if (m_gobInst == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    if (static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->isDepopCondMatched(*m_pos)) {
+        return true;
+    }
+    if (m_gimmickLinked && !m_gimmickUnsolved) {
+        return true;
+    }
+    return false;
 }
 
 void GmkMapObj::createGobInst() {
@@ -7787,11 +7808,8 @@ bool GmkMobInsts::BdatInfo::isPopDistCondMatched(const mm::Vec3& pos) const {
     if (!isInterestPosExist()) {
         return false;
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dx = interest.x - pos.x;
-    float dy = interest.y - pos.y;
-    float dz = interest.z - pos.z;
-    float distSq = dx * dx + dy * dy + dz * dz;
+    mm::Vec3 d = getInterestPos() - pos;
+    float distSq = d.dot(d);
     gf::GfFieldGimmick* fieldGimmick = mm::mtl::PtrSingleton<gf::GfFieldGimmick>::sys();
     float limit = fieldGimmick != nullptr ? fieldGimmick->m_mobSlotMgr.m_popDistSqLimit : 1.0e12f;
     return !(limit < distSq);
@@ -10048,15 +10066,13 @@ bool GmkBlade::BdatInfo::isPopCondMatched(const mm::Vec3& pos) const {
     if (!isInterestPosExist()) {
         return false;
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dy = interest.y - pos.y;
-    if (m_visibleYSq < dy * dy) {
+    mm::Vec3 d = getInterestPos() - pos;
+    float vSq = d.y * d.y;
+    float hSq = d.x * d.x + d.z * d.z;
+    if (m_visibleYSq < vSq) {
         return false;
     }
-    float dx = interest.x - pos.x;
-    float dz = interest.z - pos.z;
-    float distXZSq = dx * dx + dz * dz;
-    if (m_visibleXZSq < distXZSq) {
+    if (m_visibleXZSq < hSq) {
         return false;
     }
     if (gf::GfGameManager::isBattle() && m_battleReaction == 0) {
@@ -10198,7 +10214,7 @@ void GmkMapGimmick::create(const CreateInfo& info) {
     }
 }
 
-// links the map objects and the effect its row names (the GmkMapObj fields 0x51/0x52, the GmkEffect fields
+// links the map objects and the effect its row names (the GmkMapObj link fields, the GmkEffect fields
 // 0xb1/0xb2: set, and whether the gimmick is still unsolved), puts the LOD models in their state, then updates
 void GmkMapGimmick::seqInit(float) {
     const BdatInfo* info = getBdatInfo();
@@ -10213,8 +10229,8 @@ void GmkMapGimmick::seqInit(float) {
         // the original writes the GmkMapObj fields for a GmkRoutedMapObj too
         GmkMapObj* mapObj = static_cast<GmkMapObj*>(gmk);
         bool notSolved = isNotSolved();
-        mapObj->pad_51 = 1;
-        mapObj->pad_52 = notSolved;
+        mapObj->m_gimmickLinked = true;
+        mapObj->m_gimmickUnsolved = notSolved;
     }
     if (gf::GfGameManager::isGameTypeIra() && info->m_effectId != 0) {
         GmkEffect* effect =
@@ -10333,6 +10349,9 @@ void GmkMapObj::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk
     if (Bdat::getMember(bdat.m_fp, "Priority") != nullptr) {
         m_priority = (unsigned char)Bdat::getValCheck(bdat.m_fp, "Priority", row, 1);
     }
+    if (gf::GfGameManager::fn_7100305E50() && Bdat::getMember(bdat.m_fp, "MissionID") != nullptr) {
+        m_missionId = (unsigned short)Bdat::getValCheck(bdat.m_fp, "MissionID", row, 2);
+    }
 }
 
 void GmkSe::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
@@ -10420,15 +10439,13 @@ bool DistHvCond::isMatch(const mm::Vec3& pos) const {
     if (!isInterestPosExist()) {
         return false;
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dy = interest.y - pos.y;
-    if (m_verticalSq < dy * dy) {
+    mm::Vec3 d = getInterestPos() - pos;
+    float vSq = d.y * d.y;
+    float hSq = d.x * d.x + d.z * d.z;
+    if (m_verticalSq < vSq) {
         return false;
     }
-    float dx = interest.x - pos.x;
-    float dz = interest.z - pos.z;
-    float xzSq = dx * dx + dz * dz;
-    return !(m_horizontalSq < xzSq);
+    return !(m_horizontalSq < hSq);
 }
 
 bool DistCond::isMatch(float distSq, const mm::Vec3& pos) {
@@ -10446,11 +10463,8 @@ bool DistCond::isMatch(float distSq, const mm::Vec3& pos) {
             return false;
         }
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dx = interest.x - pos.x;
-    float dy = interest.y - pos.y;
-    float dz = interest.z - pos.z;
-    return !(dx * dx + dy * dy + dz * dz > distSq);
+    mm::Vec3 d = getInterestPos() - pos;
+    return !(d.dot(d) > distSq);
 }
 
 ScenarioFlagCond::ScenarioFlagCond(const CBdatWrapper& bdat, int row, const AGmkBase& gmk) {
@@ -11344,11 +11358,8 @@ bool GmkPrecious::isPopCondMatched() const {
             return false;
         }
     }
-    const mm::Vec3& interest = getInterestPos();
-    float dx = interest.x - pos->x;
-    float dy = interest.y - pos->y;
-    float dz = interest.z - pos->z;
-    return !(dx * dx + dy * dy + dz * dz > distSq);
+    mm::Vec3 d = getInterestPos() - *pos;
+    return !(d.dot(d) > distSq);
 }
 
 // the player takes the item when it stands within the item_get param's heights and radius of it
