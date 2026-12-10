@@ -1188,6 +1188,9 @@ void GfGameManager::setupGame(GAME_TYPE type) {
     if (GfGameParty* party = GfGameParty::get()) {
         party->setupGame();
     }
+    if (GfGameWaveBattle* battle = GfGameWaveBattle::get()) {
+        battle->fn_710054CBB0();
+    }
     GfGameFlag::setLocal(1, 0xD861, GfDataManager::getDataGame()->m_gameClearCount != 0);
 }
 
