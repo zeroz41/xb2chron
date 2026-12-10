@@ -3,8 +3,10 @@
 
 namespace ml {
 class DrResMdoInstPartsAnm;
+class DrResMdoInstPartsGlbID;
 class DrResMdoInstPartsObj;
 class DrResMdoPos;
+struct MdsPosKeepData;
 // A model's instanced parts (0x30: release clears six words). Field names are not the original's.
 class DrResMdoInstAnmObj {
 public:
@@ -28,8 +30,8 @@ public:
     ~DrResMdoInstAnmObj();
     void release();
     void setupLink(DrResMdoPos* pos) const;
-    // the work bytes the header's objects take, rounded up to 0x10 (getWorkSize multiplies linkTopB by 0x78 and
-    // linkTopA by 0x28 + 0x160, so those two are counts too)
+    // the work bytes the header's objects take, rounded up to 0x10 (SW2: linkTopB DrResMdoInstPartsAnm, linkNumB +
+    // num34 DrResMdoInstPartsGlbID (0xC8), linkTopA DrResMdoPos (0x28) and MdsPosKeepData (0xD90), so those are counts)
     static unsigned int getWorkSize(const unsigned char* data);
     // updates every animated part (DrMdoCtlPos::createMdlList, DrMdoCtlSeam::calcFastUpdate)
     void update();
@@ -38,14 +40,16 @@ public:
     DrResMdoInstPartsObj** m_parts;   // 0x8: partsMax objects
     // 0x10: linkTopB animated parts (setup builds them after the m_parts table; update updates each)
     DrResMdoInstPartsAnm* m_partsAnm;
-    unsigned char pad_18[0x18];
-    // SW2's object is 0x40 (its constructor at 0x710087C450 zeroes 0x30-0x3F; DrMdoCtlPos and DrMdoCtlSeam place
-    // their next member 0x10 later). Its release (0x710087C460) destroys pad_30 of m_partsAnm (0x1B0 each),
-    // pad_38 + pad_3C 0xC8-byte objects at 0x18 and pad_34 0xD90-byte ones at 0x28: counts, names unknown.
-    int pad_30;
-    int pad_34;
-    int pad_38;
-    int pad_3C;
+    // SW2's object is 0x40 (DrMdoCtlPos and DrMdoCtlSeam place their next member 0x10 later). The setup
+    // (0x710087C6C0) builds the arrays below in its work and stores their counts; release destroys them (the names
+    // are not the original's)
+    DrResMdoInstPartsGlbID* m_glbID;  // 0x18: m_glbIDNumA + m_glbIDNumB of them (0xC8 each)
+    DrResMdoPos* m_pos;               // 0x20: m_keepNum positions, each on its m_keep entry
+    MdsPosKeepData* m_keep;           // 0x28: m_keepNum of them (0xD90 each)
+    int m_partsAnmNum;                // 0x30: m_partsAnm's count (the header's linkTopB)
+    int m_keepNum;                    // 0x34: the header's linkTopA
+    int m_glbIDNumA;                  // 0x38: the header's linkNumB
+    int m_glbIDNumB;                  // 0x3C: the header's num34
 };
 }  // namespace ml
 

@@ -4182,7 +4182,7 @@ void GmkSalvage::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* h
         const mm::mtl::FixedVector<GmkSalvageLocator*, 3>& enemies = m_enemyLocators;
         for (unsigned int i = 0, n = enemies.size(); i < n; i++) {
             GmkSalvageLocator* locator = enemies[i];
-            if (locator != nullptr && locator->isValid() && !locator->pad_f1) {
+            if (locator != nullptr && locator->isValid() && !locator->m_enemyDead) {
                 isEnemy |= locator->m_gob == handle;
                 if (locator->m_gob == handle) {
                     break;
@@ -4559,7 +4559,7 @@ void GmkSalvageLocator::update(float dt) {
 }
 
 void GmkSalvageLocator::syncDepopTboxes() {
-    if (m_createInfo.m_data[0] == 4 && !pad_f1 && !pad_f2 && m_salvage != nullptr) {
+    if (m_createInfo.m_data[0] == 4 && !m_enemyDead && !m_enemyHomeToPlayerAccess && m_salvage != nullptr) {
         m_salvage->pad_129 = 1;
     }
 }
@@ -4639,9 +4639,9 @@ void GmkSalvageLocator::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HA
     }
 }
 
-void GmkSalvageLocator::onEnemyDead(gf::GF_OBJ_HANDLE*) { pad_f1 = 1; }
+void GmkSalvageLocator::onEnemyDead(gf::GF_OBJ_HANDLE*) { m_enemyDead = true; }
 
-void GmkSalvageLocator::onEnemyHomeToPlayerAccess(gf::GF_OBJ_HANDLE*) { pad_f2 = 1; }
+void GmkSalvageLocator::onEnemyHomeToPlayerAccess(gf::GF_OBJ_HANDLE*) { m_enemyHomeToPlayerAccess = true; }
 
 // ---- GmkEnemyWave (GmkEnemyList's wave; placeholder slot symbols: see its header)
 GmkEnemyWave::ProgressInfo GmkEnemyWave::sm_progressInfo;

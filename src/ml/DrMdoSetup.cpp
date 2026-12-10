@@ -3060,8 +3060,8 @@ void DrMdoCtlMpfWork::mpf_alpha_changeSet(_wkMpfAlphaObjBuff* buff, const MdsMpf
         next->m_list.m_pos[0] = pos;
         next->m_list.m_alpha[0] = alpha * 255.0f;
         next->m_head.m_num = 1;
-        next->m_head.m_pNext = 0;
         next->m_head.m_pPosSet = &DrMdoCtlMpfWork::mpf_alpha_countSet;
+        next->m_head.m_pNext = 0;
         m_pObjWork[idx].m_pLastAlphaBuff = &next->m_head;
         buff->m_pNext = &next->m_head;
     } else {
