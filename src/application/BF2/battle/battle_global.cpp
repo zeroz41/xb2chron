@@ -777,21 +777,19 @@ void BattleGlobal::InitializeIraTalentArtsID() {
     }
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Arts_Dr);
     int top = Bdat::getIdTop(fp);
-    int id = Bdat::getIdCount(fp) + top;
+    int count = Bdat::getIdCount(fp);
     unsigned int found = 0;
-    while (id > top) {
-        id--;
+    for (int id = top + count - 1; id >= top; id--) {
         if (Bdat::getValCheckU8(fp, "IrType", id) != 3) {
             continue;
         }
-        int driver = Bdat::getValCheckU8(fp, "Driver", id) - 17;
-        if (static_cast<unsigned int>(driver) > 8) {
-            continue;
-        }
-        pad_8374[driver] = id;
-        found |= 1 << driver;
-        if (found == 0x1FF) {
-            break;
+        int driver = Bdat::getValCheckU8(fp, "Driver", id);
+        if (driver - 17 >= 0 && driver - 17 < 9) {
+            pad_8374[driver - 17] = id;
+            found |= 1 << (driver - 17);
+            if (found == 0x1FF) {
+                break;
+            }
         }
     }
 }
@@ -961,13 +959,8 @@ const BattleGlobal::MapRev* BattleGlobal::GetMapDriverRevData(const BattleCharac
 
 const BattleGlobal::MapRev* BattleGlobal::GetMapDriverRevDataByBdatID(int chara, bool apply) const {
     static const MapRev s_default;  // the name is not the original's
-    if (!apply) {
-        return &s_default;
-    }
-    if (chara >= 1 && chara <= 12) {
-        return &m_mapRev[chara - 1];
-    }
-    return nullptr;
+    const MapRev* rev = chara >= 1 && chara <= 12 ? &m_mapRev[chara - 1] : nullptr;
+    return apply ? rev : &s_default;
 }
 
 bool BattleGlobal::IsKakuseiFinished() const {
@@ -1160,10 +1153,7 @@ void BattleGlobal::AddOCGTime(OCG_TIME_TYPE type) {
 }
 
 void BattleGlobal::AddOCGDamage(int index, unsigned int add) {
-    if (m_challengeAnySuccess) {
-        return;
-    }
-    if (pad_5d9c != 0 && index >= 0 && index < 3) {
+    if (IsOCG() && index >= 0 && index < 3) {
         unsigned int value = pad_5d78[index] + add;
         pad_5d78[index] = value < 99999999 ? value : 99999999;
     }
