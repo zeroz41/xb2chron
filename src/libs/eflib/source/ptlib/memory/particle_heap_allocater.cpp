@@ -83,7 +83,7 @@ float KeyFrameIP::get_ip1(int index) {
     float value0 = randKey1(m_key0 + index, m_seed0);
     float value1 = randKey1(m_key1 + index, m_seed1);
     float rate = m_rate;
-    return rate * value1 + (1.0f - rate) * value0;
+    return value1 * rate + value0 * (1.0f - rate);
 }
 
 void KeyFrameIP::get_ip2(vec2f* out, int index) {
