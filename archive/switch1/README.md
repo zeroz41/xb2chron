@@ -19,13 +19,13 @@ A unit keeps its path: `archive/switch1/src/<unit>` is the Switch 1 version of `
 
 The project's `xc2_301` target reads this archive, so zkit answers questions about Switch 1 as before:
 
-    python3 build.py zkit --target xc2_sw2_301 progress --carry xc2_301
-    python3 build.py zkit --target xc2_301 lookup <name or address>
+    build/zkit --target xc2_sw2_301 progress --carry xc2_301
+    build/zkit --target xc2_301 lookup <name or address>
 
 `progress --carry` lists where each function Switch 1 matched stands in Switch 2: exact, compiled but not exact
 yet, no source file, or absent. `lookup` gives a function's Switch 1 address, unit and callers. Commands that read
 the Switch 1 executable, such as `asm`, need it extracted first:
-`python3 build.py zkit --target xc2_301 extract rom/switch1`.
+`build/zkit --target xc2_301 extract rom/switch1`.
 
 Copy what you need into the main tree and change it there; the archive does not change.
 

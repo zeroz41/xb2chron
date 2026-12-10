@@ -7,19 +7,19 @@ objdiff's report decides what matches. Use whatever tools you like and send a cl
 ## Setup
 
 1. Build the project once: follow [Building](README.md#building) in the README.
-2. The commands in this guide are [zkit](https://github.com/zeroz41/zkit-gcnx)'s, which the build installed. Run
-   them through the build script: `zkit lookup 0x710067A41C` is `python3 build.py zkit lookup 0x710067A41C`
-   (`py build.py zkit ...` on Windows). `zkit doctor` checks your setup.
+2. The commands in this guide are [zkit](https://github.com/zeroz41/zkit-gcnx)'s, which `configure.py`
+   installed. Run them through `build/zkit`: `zkit lookup 0x710067A41C` is `build/zkit lookup 0x710067A41C`
+   (`build\zkit ...` on Windows). `zkit doctor` checks your setup.
 3. Get [objdiff](https://github.com/encounter/objdiff/releases) and open the repository folder in it. It shows
    each function next to the original and rebuilds the file when you save.
 
 **Optional: Ghidra.** `zkit decompile <function>` shows Ghidra's decompilation of an original function. It needs
 [Ghidra](https://github.com/NationalSecurityAgency/ghidra/releases) 11.3 or newer (with JDK 21), and one run of
-the build with `--ghidra` (`python3 build.py --ghidra`, or `py build.py --ghidra` on Windows). Set
+`configure.py` with `--ghidra` (`python3 configure.py --ghidra`, or `py configure.py --ghidra` on Windows). Set
 `GHIDRA_INSTALL_DIR` to the Ghidra folder unless it is on your `PATH` or in `/opt/ghidra`.
 
-Never commit the game or anything made from it. `rom/`, `orig/`, `build/` and `objdiff.json` are ignored by git
-for that reason.
+Never commit the game or anything made from it. `rom/`, `orig/`, `build/`, `build.ninja` and `objdiff.json` are
+ignored by git for that reason.
 
 [docs/architecture.md](docs/architecture.md) explains how the repository is organised: units, names, classes,
 and the compiler.
@@ -70,7 +70,7 @@ Things the original's source did that yours has to do too:
 
 Before you start, build and save the result as your baseline:
 
-    python3 build.py
+    ninja
     zkit progress --save
 
 Then make your change and run the same check CI runs on every pull request:

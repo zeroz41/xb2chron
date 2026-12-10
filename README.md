@@ -47,13 +47,17 @@ update), on Linux (x86-64), Windows (x86-64) or macOS (Apple silicon).
 1. Put the `.nup` in `rom/`.
 2. Run:
 
-       python3 build.py
+       python3 configure.py
+       ninja
 
-   On Windows, `py build.py`.
+   On Windows, `py configure.py`. Without Ninja installed, run the one `configure.py` installs: it prints its
+   path.
 
-The first build downloads [zkit](https://github.com/zeroz41/zkit-gcnx), Ninja and the compilers into `build/`.
-The build finds the executable in your files by its SHA-1, whatever they are named. If they are somewhere else,
-pass `--rom <folder>`.
+`configure.py` installs [zkit](https://github.com/zeroz41/zkit-gcnx) and Ninja in `build/env`, takes the
+executable out of the `.nup` and downloads the compilers into `build/`. It finds the executable in your files by
+its SHA-1, whatever they are named. If they are somewhere else, pass `--rom <path>`. After that, `ninja` is the
+build: it runs `configure.py` again by itself when it or the project's settings change. `build/zkit`
+(`build\zkit` on Windows) runs the build's zkit.
 
 The build rebuilds `main` as `build/XC2_SW2_301/link/main.nso` and checks it against the original's SHA-1. Code that
 is not decompiled yet still comes from the original, so a passing build does not mean the decompilation is complete.
@@ -68,11 +72,11 @@ is not decompiled yet still comes from the original, so a passing build does not
 
 ## Working on it
 
-- **Check for regressions.** Run `python3 build.py zkit progress --save` before a change and
-  `python3 build.py zkit ci check --base master` after it, the same check CI runs on every pull request. It
+- **Check for regressions.** Run `build/zkit progress --save` before a change and
+  `build/zkit ci check --base master` after it, the same check CI runs on every pull request. It
   rebuilds, compares the reports by original address, so renaming or moving functions never hides a lost match,
   and checks the added lines and files.
-- **Start from the Switch 1 code.** `python3 build.py zkit progress --carry xc2_301` lists every function the
+- **Start from the Switch 1 code.** `build/zkit progress --carry xc2_301` lists every function the
   Switch 1 decompilation matched and where it stands on Switch 2: exact, compiled but not exact yet, no source
   file, or not found. `archive/switch1/src/<unit>` is the Switch 1 version of `src/<unit>`.
 

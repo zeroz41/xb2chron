@@ -37,7 +37,7 @@ names nothing: the names come from the Switch 1 versions of the game (see [Names
 | `config/XC2_100/` | the same for the Switch 1 version 1.0.0, where most names come from: its [symbols](../config/XC2_100/symbols.txt) and [splits](../config/XC2_100/splits.txt). A reference only; 1.0.0 is not built | no |
 | `archive/switch1/` | the decompilation of the Switch 1 version 3.0.1, kept as donor code ([Switch 1](#switch-1)) | no |
 | `xc2.project.json` | the build's settings: the original's SHA-1, the compilers and their flags, the progress categories, and the archived Switch 1 target | rarely |
-| `build.py` | the build | rarely |
+| `configure.py` | sets up the build (zkit, Ninja, the executable, the compilers) and writes `build.ninja` | rarely |
 | `third_party/` | notices of the open-source code the game links (zlib, libc++, ...) | when adding such code |
 | `rom/`, `orig/`, `build/` | your game files, the executable the build takes out of them, and the build's output | never committed |
 
