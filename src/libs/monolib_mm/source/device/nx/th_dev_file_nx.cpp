@@ -1967,6 +1967,16 @@ bool DevClock::getClockNow(long& clock) {
     return false;
 }
 
+bool DevClock::getTimeNow(long& time, const long& clock) {
+    DevClock* dev = get();
+    if (dev != nullptr && dev->isLoggedIn()) {
+        dev->getClockNowSys(time);
+        time -= clock;
+        return true;
+    }
+    return false;
+}
+
 bool DevClock::getTimeNow(float& time, const long& clock) {
     DevClock* dev = get();
     if (dev != nullptr && dev->isLoggedIn()) {

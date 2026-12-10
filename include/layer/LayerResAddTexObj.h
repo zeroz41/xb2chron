@@ -27,6 +27,11 @@ public:
     void release();
     void setupResource();
     grlib::CGLibTextureBuffer* getTexObj(unsigned int index);
+    // Switch 2: sets bit 0 of m_stackFlags[LayerManager::s_nStkIdx] (LayerObjResTex::resetAddTexutre marks the
+    // objects of the index it resets with it)
+    void fn_71009239A0();
+    // Switch 2: bit 0 of m_stackFlags[LayerManager::s_nDebIdx] (LayerObjResTex::updateTexutre tests it)
+    bool fn_71009239C0();
 
     // LayerObjResTex's lists link the objects through these (LayerObjResTex::clear walks m_next; both constructors
     // zero them; the names are not the original's)
@@ -37,12 +42,13 @@ public:
         grlib::CGLibTextureBuffer* m_buffer;  // 0x10 with FLAG_BUFFER
     };
     LayerTextureObj* m_texObj;  // 0x18: the resource's, from setupResource
-    // Switch 2 layout (the constructors at 0x71009237F0 and 0x7100923810 store a byte index, a byte of flags, a
-    // halfword and a byte; getTexObj and setupResource test FLAG_BUFFER, bit 0 of the flags)
+    // Switch 2 layout (the constructors at 0x71009237F0 and 0x7100923810 store a byte index, a byte of flags and
+    // zero the three bytes after them; getTexObj and setupResource test FLAG_BUFFER, bit 0 of the flags)
     unsigned char m_index;      // 0x20
     unsigned char m_flags;      // 0x21: FLAG_
-    unsigned short m_reserved22;  // 0x22, zeroed by both constructors
-    unsigned char m_reserved24;   // 0x24, zeroed by both constructors
+    // 0x22: a byte for each LayerManager stack index, bit 0 set by fn_71009239A0 and read by fn_71009239C0 (the
+    // name is not the original's; 2.0.0 kept these bits in one halfword)
+    unsigned char m_stackFlags[3];
 };
 }  // namespace layer
 

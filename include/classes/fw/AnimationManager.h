@@ -48,7 +48,8 @@ public:
     explicit AnimAfterModifyJob(unsigned int count);
     static const char* _TYPE_NAME;  // "AnimAfterModifyJob"
     static void exec(anm::Job& job);
-    AnimAfterModifierInterface* m_modifiers[4];
+    // Switch 2 batches three per job (the constructor's size 0x30, m_count at 0x28; Switch 1 four)
+    AnimAfterModifierInterface* m_modifiers[3];
     unsigned int m_count;
 };
 class AnimIkResolveJob : public anm::Job {
@@ -56,7 +57,8 @@ public:
     explicit AnimIkResolveJob(unsigned int count);
     static const char* _TYPE_NAME;  // "AnimIkResolveJob"
     static void exec(anm::Job& job);
-    IkResolver* m_resolvers[1];
+    // Switch 2 batches three per job (the constructor's size 0x38, m_count at 0x28; Switch 1 one)
+    IkResolver* m_resolvers[3];
     unsigned int m_count;
     const UpdateInfo* m_info;  // solveIK's
 };

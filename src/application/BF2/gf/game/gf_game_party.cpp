@@ -706,22 +706,12 @@ void GfGameParty::entryHandle(GF_OBJ_HANDLE* handle, unsigned int type) {
 // the slot lookups' results go unused (3.0.1 keeps only their calls)
 void GfGameParty::destroyedObject(GF_OBJ_HANDLE* handle) {
     switch (GfObjUtil::getObjType(handle)) {
-    case 3: {
-        GfObjSetupDriver* setup =
-            mm::mtl::rttiCast<GfObjSetupDriver>(GfObjManager::getObjInfo(handle)->m_setup);
-        if (setup->m_partyId != static_cast<unsigned int>(-1)) {
-            GfObjUtil::getPartyPos(handle);
-        }
+    case 3:
+        destroyObjDriver(handle);
         break;
-    }
-    case 4: {
-        GfObjSetupBlade* setup = mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup);
-        if (setup->m_partyId != static_cast<unsigned int>(-1)) {
-            getBladeSetId(setup->m_partyId, setup->pad_6c);
-            GfObjUtil::isTrinityBlade(handle);
-        }
+    case 4:
+        destroyObjBlade(handle);
         break;
-    }
     }
     if (m_leader == handle) {
         m_leader = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
@@ -843,6 +833,43 @@ void GfGameParty::buildObjBlade(GF_OBJ_HANDLE* handle) {
         }
     } else if (member.m_handles[3 + set] == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         member.m_handles[3 + set] = handle;
+    }
+}
+
+void GfGameParty::destroyObjDriver(GF_OBJ_HANDLE* handle) {
+    GfObjSetupDriver* setup = nullptr;
+    if (GFOBJ_INFO* info = GfObjManager::getObjInfo(handle)) {
+        if (GfObjSetup* objSetup = info->m_setup) {
+            if (objSetup->m_type == info->m_obj->m_type && info->m_obj->m_type == 3 &&
+                objSetup->getRTTI()->isKindOf(&GfObjSetupDriver::m_rtti)) {
+                setup = static_cast<GfObjSetupDriver*>(objSetup);
+            }
+        }
+    }
+    if (setup->m_createType == 3) {
+        return;
+    }
+    if (setup->m_partyId != static_cast<unsigned int>(-1)) {
+        GfObjUtil::getPartyPos(handle);
+    }
+}
+
+void GfGameParty::destroyObjBlade(GF_OBJ_HANDLE* handle) {
+    GfObjSetupBlade* setup = nullptr;
+    if (GFOBJ_INFO* info = GfObjManager::getObjInfo(handle)) {
+        if (GfObjSetup* objSetup = info->m_setup) {
+            if (objSetup->m_type == info->m_obj->m_type && info->m_obj->m_type == 4 &&
+                objSetup->getRTTI()->isKindOf(&GfObjSetupBlade::m_rtti)) {
+                setup = static_cast<GfObjSetupBlade*>(objSetup);
+            }
+        }
+    }
+    if (setup->m_createType == 2 || setup->m_createType == 3) {
+        return;
+    }
+    if (setup->m_partyId != static_cast<unsigned int>(-1)) {
+        getBladeSetId(setup->m_partyId, setup->pad_6c);
+        GfObjUtil::isTrinityBlade(handle);
     }
 }
 

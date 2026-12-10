@@ -52,6 +52,7 @@
 #include "mm/mtl/FixedVector.h"
 #include "plugin/Bdat.h"
 #include "math.h"
+#include "nn/os.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -191,6 +192,12 @@ void StateSalvageSetupFadeIn::update(GfGameSalvage* salvage, const fw::UpdateInf
     }
     if (GfManager::isDestroyNow()) {
         requestState(SALVAGE_STATE_DESTROY);
+    }
+    // Switch 2: waits 30 ms more while less than 5,000,000 clocks have passed
+    long clock = 0;
+    ml::DevClock::getTimeNow(clock, m_clock);
+    if (clock < 5000000) {
+        nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(30));
     }
 }
 

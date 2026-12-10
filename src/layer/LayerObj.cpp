@@ -1868,20 +1868,29 @@ void LayerObjTopPolyObj::UnlockIndex() {
 void LayerObjTopPolyObj::setTexutre(const void* texture) { m_resTex.setAddTexture(texture, 0); }
 void LayerObjTopPolyObj::setTexutre(grlib::CGLibTextureBuffer& texture) { m_resTex.setAddTexture(texture, 0); }
 void LayerObjResTex::setAddTexture(const void* res, unsigned int index) {
-    for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
-        if (obj->m_index == index) obj->m_flags |= 1 << LayerManager::s_nStkIdx;
-    }
+    resetAddTexutre(index);
+    ml::CS cs(LayerObjManager::getCriticalSection());
     LayerResAddTexObj* obj =
         new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerResAddTexObj(res, index);
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
+    m_stackFlags[LayerManager::s_nStkIdx] |= 2;
 }
 void LayerObjResTex::setAddTexture(grlib::CGLibTextureBuffer& texture, unsigned int index) {
-    for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
-        if (obj->m_index == index) obj->m_flags |= 1 << LayerManager::s_nStkIdx;
-    }
+    resetAddTexutre(index);
+    ml::CS cs(LayerObjManager::getCriticalSection());
     LayerResAddTexObj* obj = new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0)
         LayerResAddTexObj(&texture, index);
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
+    m_stackFlags[LayerManager::s_nStkIdx] |= 2;
+}
+void LayerObjResTex::resetAddTexutre(unsigned int index) {
+    ml::CS cs(LayerObjManager::getCriticalSection());
+    for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
+        if (obj->m_index == index) {
+            obj->fn_71009239A0();
+            m_stackFlags[LayerManager::s_nStkIdx] |= 1;
+        }
+    }
 }
 void LayerObjTopPolyObj::setIndexInfo(unsigned short start, unsigned short count) {
     m_updateFlags |= UPDATE_INDEX_INFO << LayerManager::s_nStkIdx;
@@ -1907,8 +1916,9 @@ void LayerObjResTex::clear() {
     m_addLists[0].deleteAll();
     m_addLists[1].deleteAll();
     m_addLists[2].deleteAll();
-    pad_60 = 0;
-    pad_62 = 0;
+    m_stackFlags[0] = 0;
+    m_stackFlags[1] = 0;
+    m_stackFlags[2] = 0;
 }
 void LayerObjTopPolyObj::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     m_viewData = view->m_viewData;

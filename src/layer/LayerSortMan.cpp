@@ -296,8 +296,7 @@ LayerResAddTexObj::LayerResAddTexObj(const void* res, unsigned int index)
     : m_prev(nullptr), m_next(nullptr) {
     m_index = index;
     m_flags = 0;
-    m_reserved22 = 0;
-    m_reserved24 = 0;
+    memset(m_stackFlags, 0, sizeof(m_stackFlags));
     m_res = static_cast<const LayerResAddTexHead*>(res);
     m_texObj = nullptr;
 }
@@ -305,8 +304,7 @@ LayerResAddTexObj::LayerResAddTexObj(const void* res, unsigned int index)
 LayerResAddTexObj::LayerResAddTexObj(grlib::CGLibTextureBuffer* buffer, unsigned int index)
     : m_prev(nullptr), m_next(nullptr) {
     m_index = index;
-    m_reserved22 = 0;
-    m_reserved24 = 0;
+    memset(m_stackFlags, 0, sizeof(m_stackFlags));
     m_buffer = buffer;
     m_texObj = nullptr;
     m_flags = FLAG_BUFFER;
@@ -329,6 +327,10 @@ grlib::CGLibTextureBuffer* LayerResAddTexObj::getTexObj(unsigned int index) {
     }
     return m_texObj->getTexture(index);
 }
+
+void LayerResAddTexObj::fn_71009239A0() { m_stackFlags[LayerManager::s_nStkIdx] |= 1; }
+
+bool LayerResAddTexObj::fn_71009239C0() { return m_stackFlags[LayerManager::s_nDebIdx] & 1; }
 
 LayerResSecTexture::~LayerResSecTexture() {
     if (m_texObj != nullptr) {

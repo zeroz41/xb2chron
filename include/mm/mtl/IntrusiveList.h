@@ -86,7 +86,7 @@ public:
         // unchecked (fw::ReflectionValueStruct::writeDefault calls each value's through it)
         T* operator->() const { return m_node; }
         iterator& operator++() {
-            m_node = static_cast<T*>(static_cast<IntrusiveListNodeBase*>(m_node)->m_next);
+            m_node = static_cast<T*>(m_node->m_next);
             return *this;
         }
         iterator& operator--() {
