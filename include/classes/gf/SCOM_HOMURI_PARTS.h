@@ -13,7 +13,7 @@ public:
     // the destructor is implicit: its D0 sits in the unit's inline tail and exec is the key function
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // GfGameScene::setHomuriWeaponExtraMesh passes the party id of Homura's blade, its flag and its float
-    static unsigned long create(unsigned int party, bool, float);  // the request's ID
+    static GF_SCOM_HANDLE* create(unsigned int party, bool, float);  // the request's ID
 
     // the names are not the original's: what create stores and exec reads
     unsigned int m_party;

@@ -6,22 +6,22 @@
 namespace fw { class UpdateInfo; }
 namespace gf { class GF_OBJ_HANDLE; }
 
+namespace gf { class GF_SCOM_HANDLE; }
+
 namespace gf {
 // table 0x7100B6A950
 class SCOM_OBJ_ALPHA : public ::gf::SCOM {
 public:
-    // 1.0.0 has it out of line as SCOM_OBJ_ALPHA(GF_SCOM_HANDLE*, GF_OBJ_HANDLE*, float, float); 3.0.1 inlines it
-    SCOM_OBJ_ALPHA(unsigned long handle, GF_OBJ_HANDLE* obj, float time, float alpha)
-        : SCOM(SCOM_TYPE(40), handle), m_obj(obj), m_time(time), m_elapsed(0.0f), m_alpha(alpha), m_startAlpha(-1.0f),
-          m_isPauseStop(false) {}
+    // out of line on Switch 2 (0x7100646F60), as in 2.0.0's symbols
+    SCOM_OBJ_ALPHA(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, float time, float alpha);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // requests an alpha change of the object behind handle over time to alpha
-    static unsigned long create(gf::GF_OBJ_HANDLE* handle, float time, float alpha);
+    static GF_SCOM_HANDLE* create(gf::GF_OBJ_HANDLE* handle, float time, float alpha);
     // the same for each object mounted on handle (GfMountManager::getAppendHandles, attach 0)
     static void createWeapon(gf::GF_OBJ_HANDLE* handle, float time, float alpha);
     // 2.0.0's symbols name it. What it does: create's request with m_isPauseStop set (the request waits while
     // GfPause::isPause(0x80)).
-    static unsigned long createEventPause(gf::GF_OBJ_HANDLE* handle, float time, float alpha);
+    static GF_SCOM_HANDLE* createEventPause(gf::GF_OBJ_HANDLE* handle, float time, float alpha);
 
     // the names below are not the original's
     GF_OBJ_HANDLE* m_obj;

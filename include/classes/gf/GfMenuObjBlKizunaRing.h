@@ -9,7 +9,7 @@
 #include "classes/ui/UIManager.h"
 #include "ui/EventData.h"
 
-namespace gf { class GAME_VOICE_HANDLE; class GfMenuItemList; }
+namespace gf { class GAME_VOICE_HANDLE; class GfMenuItemList; class GF_SCOM_HANDLE; }
 namespace ui { class UIObjectAcc; class UISelectObjList; class UICtrlFrame; }
 
 namespace gf {
@@ -96,7 +96,7 @@ public:
     unsigned int m_achieveFlags;               // getAchievementList's flags
     GAME_VOICE_HANDLE* m_voice;
     unsigned int m_voiceBlade;
-    long m_voiceRequest;                       // GfReqSmallCom request (-1: none)
+    GF_SCOM_HANDLE* m_voiceRequest;                      // GfReqSmallCom request (-1: none)
 };
 }  // namespace gf
 

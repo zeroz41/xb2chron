@@ -14,12 +14,12 @@ public:
     // out of line (fn_710064D4E0, the one constructor all 21 of Switch 2's create functions call): the request
     // handle passed in and the blade it counts for (0: none); each type-0x22 request counts once more.
     // createBladeArts, createBladeArtsSp and createBladeNArts call newHandle, then DataParamAcc::getBlade
-    SCOM_ACHIEV_INC(unsigned long handle, unsigned int type, int value, unsigned int blade);
+    SCOM_ACHIEV_INC(GF_SCOM_HANDLE* handle, unsigned int type, int value, unsigned int blade);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // queues a request that adds value to achievement counter type (type 0x22 also counts salvage-shop requests)
-    static unsigned long create(unsigned int type, int value, unsigned int);
+    static GF_SCOM_HANDLE* create(unsigned int type, int value, unsigned int);
     // the same for every blade in the party (GfDataBlade::getListPartyAll)
-    static unsigned long createParty(unsigned int type, int value);
+    static GF_SCOM_HANDLE* createParty(unsigned int type, int value);
     // queues one request (type, value) for every blade fn_710064DB00 lists for the handle (its third argument false)
     static void createCurrentBlade(GF_OBJ_HANDLE* handle, unsigned int type, int value);
     static void addTotalCount(unsigned int type, unsigned int value);
@@ -31,9 +31,9 @@ public:
     // placeholders (callers: one dispatch at 0x710000FDEC): fn_7100564360 counts type-1 once, then type for every
     // blade fn_710064DB00 lists for the handle; the wrappers pass a fixed type and value 1
     static void fn_710064DB00(mm::mtl::FixedVector<unsigned short, 422>&, GF_OBJ_HANDLE*, bool);
-    static unsigned long createBladeArts(GF_OBJ_HANDLE*, unsigned int);
-    static unsigned long createBladeArtsSp(GF_OBJ_HANDLE*, unsigned int);
-    static unsigned long createBladeNArts(GF_OBJ_HANDLE*);
+    static GF_SCOM_HANDLE* createBladeArts(GF_OBJ_HANDLE*, unsigned int);
+    static GF_SCOM_HANDLE* createBladeArtsSp(GF_OBJ_HANDLE*, unsigned int);
+    static GF_SCOM_HANDLE* createBladeNArts(GF_OBJ_HANDLE*);
     static void createElementalCombo(GF_OBJ_HANDLE*);
     static void fn_7100564360(GF_OBJ_HANDLE*, unsigned int, unsigned int);
     static void createElementalComboFinish(GF_OBJ_HANDLE*);

@@ -14,7 +14,7 @@ public:
     explicit SCOM_RELOAD_TEXT(SCOM_TYPE type) : SCOM(type, GfReqSmallCom::sys()->newHandle(), 2) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // selects the language and queues the request that reloads the BDAT tables and texts; -1 when it is selected
-    static unsigned long create(fw::LangType lang);
+    static GF_SCOM_HANDLE* create(fw::LangType lang);
 };
 }  // namespace gf
 

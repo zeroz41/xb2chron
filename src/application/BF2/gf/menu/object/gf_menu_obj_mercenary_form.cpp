@@ -50,7 +50,7 @@ GfMenuObjMercenaryForm::GfMenuObjMercenaryForm(unsigned int handle)
     : GfMenuObject(handle), m_teamId(0), m_unitBlades(nullptr), m_listBlades(nullptr), m_unitSelect(nullptr),
       m_unitCursor(nullptr), m_listSelect(nullptr), m_listCursor(nullptr), m_presetSelect(nullptr),
       m_presetCursor(nullptr), m_context(nullptr), m_numbers(), pad_100(0), m_waitFrames(0), m_seq(this),
-      m_seqStep(false), m_subSeq(this), m_bladeIds(), pad_8F0(false), m_voice(nullptr), m_leaveVoice(-1),
+      m_seqStep(false), m_subSeq(this), m_bladeIds(), pad_8F0(false), m_voice(nullptr), m_leaveVoice(reinterpret_cast<GF_SCOM_HANDLE*>(-1)),
       m_leaveRequest(false), m_voiceStopped(false) {
     for (int i = 0; i < 8; i++) {
         m_numbers[i] = GfMenuReferenceNumber::create();
@@ -455,9 +455,9 @@ void GfMenuObjMercenaryForm::update(const fw::UpdateInfo& info) {
             m_seqStep = false;
             m_seq.clear();
             m_seq.addJob(&GfMenuObjMercenaryForm::seqLeaveBlade);
-            if (m_leaveVoice != -1) {
-                GfGameVoice::playStop(reinterpret_cast<GF_SCOM_HANDLE*>(m_leaveVoice));
-                m_leaveVoice = -1;
+            if (m_leaveVoice != reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
+                GfGameVoice::playStop(m_leaveVoice);
+                m_leaveVoice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
             }
             m_leaveRequest = false;
         }
@@ -498,9 +498,9 @@ bool GfMenuObjMercenaryForm::seqLeaveBlade(float deltaTime) {
         m_seqStep = true;
         m_leaveRequest = false;
     } else {
-        if (m_leaveVoice != -1 && GfMenuObjUtil::isVoiceSkip()) {
-            GfGameVoice::playStop(reinterpret_cast<GF_SCOM_HANDLE*>(m_leaveVoice));
-            m_leaveVoice = -1;
+        if (m_leaveVoice != reinterpret_cast<GF_SCOM_HANDLE*>(-1) && GfMenuObjUtil::isVoiceSkip()) {
+            GfGameVoice::playStop(m_leaveVoice);
+            m_leaveVoice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
         }
         if (!GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle))) {
             m_seq.addJob(&GfMenuObjMercenaryForm::seqDepartureEnd);

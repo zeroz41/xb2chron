@@ -11,7 +11,7 @@ class SCOM_CREATE_GMK_SET : public ::gf::SCOM {
 public:
     explicit SCOM_CREATE_GMK_SET(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(unsigned int);
+    static GF_SCOM_HANDLE* create(unsigned int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     unsigned int m_value;

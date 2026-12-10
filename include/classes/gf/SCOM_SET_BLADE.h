@@ -15,7 +15,7 @@ public:
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // queues a type-81 request with the driver's blades (none for driver 0, which returns -1); once the game is
     // cleared, blade slots 3 and 4 become 1002 and 1003 when a slot holds 1001, else none
-    static unsigned long create(const RQ_SETUP_BLADE& setup);
+    static GF_SCOM_HANDLE* create(const RQ_SETUP_BLADE& setup);
 
     RQ_SETUP_BLADE m_setup;  // the name is not the original's
 };

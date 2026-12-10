@@ -8,6 +8,7 @@
 namespace gf { class GfMenuBladeList; }
 namespace gf { class GfMenuCallContext; }
 namespace gf { class GfMenuReferenceNumber; }
+namespace gf { class GF_SCOM_HANDLE; }
 
 namespace gf {
 // table 0x7100B63500
@@ -40,7 +41,7 @@ public:
     mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_number;  // the reference adapters' number (the name is not the original's)
     GfMenuCallContext* m_rewardContext;  // GfMenuObjQuestReward's (the name is not the original's)
     GfMenuCallContext* m_kizunaContext;  // GfMenuObjBlKizunaRing's (the name is not the original's)
-    long m_voice;  // the voice update stops, -1 for none (the name is not the original's)
+    GF_SCOM_HANDLE* m_voice;  // the voice update stops, -1 for none (the name is not the original's)
 };
 }  // namespace gf
 

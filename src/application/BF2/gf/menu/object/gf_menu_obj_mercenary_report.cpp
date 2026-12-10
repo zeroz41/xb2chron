@@ -35,7 +35,7 @@ namespace gf {
 GfMenuObjMercenaryReport::GfMenuObjMercenaryReport(unsigned int handle)
     : GfMenuObject(handle), m_teamId(0), m_bladeList(nullptr), m_seq(this), m_rewardShown(false),
       m_rewardClosed(false), m_waitVoice(false), m_number(), m_rewardContext(nullptr), m_kizunaContext(nullptr),
-      m_voice(-1) {
+      m_voice(reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
     m_number = GfMenuReferenceNumber::create();
     m_rewardContext = GfMenuCallContext::create();
     m_kizunaContext = GfMenuCallContext::create();
@@ -114,9 +114,9 @@ void GfMenuObjMercenaryReport::update(const fw::UpdateInfo& info) {
             m_seq.clear();
             m_seq.addJob(&GfMenuObjMercenaryReport::seqDispReward);
             m_waitVoice = false;
-            if (m_voice != -1) {
-                GfGameVoice::playStop(reinterpret_cast<GF_SCOM_HANDLE*>(m_voice));
-                m_voice = -1;
+            if (m_voice != reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
+                GfGameVoice::playStop(m_voice);
+                m_voice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
             }
         }
         m_seq.update(info);
