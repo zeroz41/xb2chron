@@ -269,6 +269,8 @@ void LayerAccObjBase::setMaskObj(const LayerBase* mask) { static_cast<LayerObj*>
 
 const void* LayerAccObjBase::getResData() const { return static_cast<LayerObj*>(m_layer)->m_resData; }
 
+void LayerAccObjBase::fn_710090E2A0() { static_cast<LayerObj*>(m_layer)->fn_7100921B40(); }
+
 void LayerAccObjBase::fn_710090E2B0(bool on) { static_cast<LayerObj*>(m_layer)->fn_7100915130(on); }
 
 LayerAccDefObj::LayerAccDefObj(LayerBase* layer) : LayerAccObjBase(layer) {}
@@ -327,7 +329,7 @@ LayerAccDefTexture::LayerAccDefTexture(LayerBase* layer) : m_layer(layer) {}
 
 void LayerAccDefTexture::setTexutre(const void* texture) { static_cast<LayerObjWork*>(m_layer)->setAddTexture(texture, 0); }
 
-LayerAccMemObj::LayerAccMemObj(LayerBase* layer) : m_layer(layer), m_memObj(static_cast<LayerObjTopMemObj*>(layer)) {}
+LayerAccMemObj::LayerAccMemObj(LayerBase* layer) : LayerAccObjBase(layer), m_memObj(static_cast<LayerObjTopMemObj*>(layer)) {}
 
 void* LayerAccMemObj::getMemBufer() { return m_memObj->getBuffer(); }
 

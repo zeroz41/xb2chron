@@ -50,6 +50,9 @@ public:
     void setDisp(bool disp);  // the resource it was made from (a polygon object's texture)
     // Switch 2: clears a byte (+0x46) of the object its layer object holds at +0x110 (UIObject::fn_7100788BA0's)
     void fn_710090E190();
+    // Switch 2: its layer object's LayerObj::fn_7100921B40 (slot 10). Callers: UIObjectAcc::fn_7100789620 and
+    // fw::MovieManager's fn_7100187870 after it updates its memory buffer
+    void fn_710090E2A0();
 
     LayerBase* m_layer;  // the constructor's
 };

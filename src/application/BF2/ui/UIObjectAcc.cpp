@@ -341,6 +341,13 @@ unsigned int UIObjectAcc::searchChild(const char* name) {
     return 0;
 }
 
+void UIObjectAcc::fn_7100789620() {
+    if (m_object != nullptr) {
+        layer::LayerAccObjBase acc(m_object->m_layer);
+        acc.fn_710090E2A0();
+    }
+}
+
 void UIObjectAcc::fn_7100789EA0() {
     if (m_object != nullptr) {
         m_object->fn_7100788BA0();

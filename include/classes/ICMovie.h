@@ -14,7 +14,7 @@ public:
     virtual void finalize() = 0;  // slot 3
     // slot 4: the buffer, its width and height, pixel size; Switch 2 adds a flag (fw::MovieManager's update passes
     // true while it shows the movie)
-    virtual void update(unsigned char*, int, int, int, bool) = 0;
+    virtual bool update(unsigned char*, int, int, int, bool) = 0;
     virtual void fn_7100719C80() = 0;  // slot 5 (Switch 2): CMovieNX::CMovie's waits for its decode job
     virtual int set_file(char const*) = 0;  // slot 6 (5 on Switch 1): 0 when it succeeds (MovieManager::set_file's)
     // slots 7-10 (Switch 2): CMovieNX::CMovie's 7 resolves a file name and returns 0, 8 returns null, 9 is 8's result
