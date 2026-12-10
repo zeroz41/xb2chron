@@ -17,6 +17,51 @@ namespace grlib {
 
 using context::CGLibSystemContext;
 
+mm::Vec3 sgFace2DMapping[6][3] = {
+    // +x face
+    {mm::Vec3(0.0f, 0.0f, -1.0f), mm::Vec3(0.0f, -1.0f, 0.0f), mm::Vec3(1.0f, 0.0f, 0.0f)},
+    // -x face
+    {mm::Vec3(0.0f, 0.0f, 1.0f), mm::Vec3(0.0f, -1.0f, 0.0f), mm::Vec3(-1.0f, 0.0f, 0.0f)},
+    // +y face
+    {mm::Vec3(1.0f, 0.0f, 0.0f), mm::Vec3(0.0f, 0.0f, 1.0f), mm::Vec3(0.0f, 1.0f, 0.0f)},
+    // -y face
+    {mm::Vec3(1.0f, 0.0f, 0.0f), mm::Vec3(0.0f, 0.0f, -1.0f), mm::Vec3(0.0f, -1.0f, 0.0f)},
+    // +z face
+    {mm::Vec3(1.0f, 0.0f, 0.0f), mm::Vec3(0.0f, -1.0f, 0.0f), mm::Vec3(0.0f, 0.0f, 1.0f)},
+    // -z face
+    {mm::Vec3(-1.0f, 0.0f, 0.0f), mm::Vec3(0.0f, -1.0f, 0.0f), mm::Vec3(0.0f, 0.0f, -1.0f)},
+};
+
+void CGLibUtilSH::TexelCoordToVect(mm::Vec3& vect, int face, float u, float v, int size) {
+    // from [0, size - 1] to [-(1 - 1 / size), 1 - 1 / size], + 0.5 for the texel centre
+    float nvcU = 2.0f * (u + 0.5f) / (float)size - 1.0f;
+    float nvcV = 2.0f * (v + 0.5f) / (float)size - 1.0f;
+
+    // u contribution
+    vect.x = nvcU * sgFace2DMapping[face][0].x;
+    vect.y = nvcU * sgFace2DMapping[face][0].y;
+    vect.z = nvcU * sgFace2DMapping[face][0].z;
+    // v contribution
+    mm::Vec3 temp = nvcV * sgFace2DMapping[face][1];
+    vect.x = temp.x + vect.x;
+    vect.y = temp.y + vect.y;
+    vect.z = temp.z + vect.z;
+    // the face axis
+    vect.x = sgFace2DMapping[face][2].x + vect.x;
+    vect.y = sgFace2DMapping[face][2].y + vect.y;
+    vect.z = sgFace2DMapping[face][2].z + vect.z;
+
+    float length = vect.length();
+    if (length <= 1e-6f) {
+        vect = mm::Vec3::zero;
+    } else {
+        float scale = 1.0f / length;
+        vect.x = scale * vect.x;
+        vect.y = scale * vect.y;
+        vect.z = scale * vect.z;
+    }
+}
+
 float CGLibUtilPixel::convF16toF32(unsigned short value) {
     unsigned int exponent = (value >> 10) & 0x1F;
     unsigned int bits;
@@ -28,7 +73,34 @@ float CGLibUtilPixel::convF16toF32(unsigned short value) {
         bits = (exponent + 112) << 23;
     }
     bits = ((value & 0x8000) << 16) | ((value & 0x3FF) << 13) | bits;
-    return *reinterpret_cast<float*>(&bits);
+    return __builtin_bit_cast(float, bits);
+}
+
+unsigned short CGLibUtilPixel::convF32toF16(float value) {
+    unsigned int bits = __builtin_bit_cast(unsigned int, value);
+    // Switch 2 clamps the exponent into the half's normal range (no NaN, zero or denormal cases)
+    unsigned int exponent = (bits >> 23) & 0xFF;
+    if (exponent > 0x8E) {
+        exponent = 0x8E;
+    }
+    if (exponent < 0x71) {
+        exponent = 0x71;
+    }
+    unsigned int half = (exponent - 112) << 10;
+    return ((bits >> 16) & 0x8000) | ((bits >> 13) & 0x3FF) | half;
+}
+
+CGLibGpuTimeStamp::CGLibGpuTimeStamp() {
+    m_time = 0;
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 2; j++) {
+            m_reports[i][j].clear();
+        }
+    }
+}
+
+CGLibGpuTimeStamp::~CGLibGpuTimeStamp() {
+    release();
 }
 
 void CGLibGpuTimeStamp::release() {

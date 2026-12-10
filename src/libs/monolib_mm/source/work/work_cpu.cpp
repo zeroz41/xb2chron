@@ -291,6 +291,14 @@ WorkCpu::~WorkCpu() {
     }
 }
 
+float WorkCpu::getAllCostSec() {
+    WorkCpu* cpu = get();
+    if (cpu == nullptr) {
+        return 0.0f;
+    }
+    return cpu->m_allCostSec;
+}
+
 mtl::ALLOC_HANDLE WorkCpu::getMemStack() {
     if (WorkCpu* cpu = get()) {
         return cpu->m_memStack;
@@ -578,7 +586,7 @@ void WorkCpu::endFrame() {
     DevClock::getClockNow(cpu->m_beginClock[3]);
     DevGraph::cb(RCB(3));
     WorkControl::endFrame();
-    DevClock::getTimeNow(cpu->pad_2034, cpu->m_beginClock[0]);
+    DevClock::getTimeNow(cpu->m_allCostSec, cpu->m_beginClock[0]);
     cpu->m_beginClock[4] = cpu->m_beginClock[0];
     cpu->m_beginClock[5] = cpu->m_beginClock[1];
     cpu->m_beginClock[6] = cpu->m_beginClock[2];
@@ -1050,7 +1058,7 @@ void WorkCpu::resumeThread() {
 
 WorkCpu::WorkCpu(const char* name, WorkObj* parent)
     : WorkObj(name, parent, 16), m_flags(0), m_cpuNum(0), pad_1738(1), pad_173c(1), m_renderGroup(-1), m_swapGroup(-1),
-      m_rendering(false), m_bank(0), m_lastJob(nullptr), pad_1958(0), pad_195c(0), m_mainThreadId(0), m_renderTime(0), pad_2034(0),
+      m_rendering(false), m_bank(0), m_lastJob(nullptr), pad_1958(0), pad_195c(0), m_mainThreadId(0), m_renderTime(0), m_allCostSec(0),
       pad_2038(0), pad_203c(0), pad_2040(false), pad_2088(0), m_frameCount(0), pad_2098(0) {
     m_bankCount[0] = m_bankCount[1] = 0;
     for (int i = 0; i < 3; i++) {
