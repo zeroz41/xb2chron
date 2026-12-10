@@ -7,6 +7,10 @@
 
 namespace gf {
 
+GfFieldZone::GfFieldZone(const GfSetupParam& param) : m_initialized(false) {
+    initialize(param);
+}
+
 GfFieldZone::~GfFieldZone() {}
 
 void GfFieldZone::initialize(const GfSetupParam& param) {

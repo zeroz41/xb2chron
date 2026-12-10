@@ -26,11 +26,8 @@ public:
         float limitAngleRight;
     };
 
-    // 1.0.0 has it out of line; 3.0.1's create inlines it
-    LookAtIkSolver()
-        : m_target(mm::Vec3::zero), m_localTarget(mm::Vec3::zero), m_bone(0xFFFF), m_targetUpRatio(1.0f),
-          m_targetDownRatio(1.0f), m_targetFade(false), m_targetFadeRotation(mm::Quat::identity),
-          m_targetFadeElapsed(0.0f), m_targetFadeTime(0.0f) {}
+    // out of line in 1.0.0 and Switch 2 (create calls it); Switch 1 3.0.1's create inlines it
+    LookAtIkSolver();
     virtual ~LookAtIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void onDisable();  // slot 6

@@ -84,12 +84,17 @@ void GfGameSalvage::initialize(const GfSetupParam& param) {
     m_initialized = true;
 }
 
+GfGameSalvage::GfGameSalvage(const GfSetupParam& param)
+    : m_fsm(getAllocator(ALLOCATOR(0))), m_initialized(false), m_challengePoint(0), m_skillLevel(0),
+      m_pModel(nullptr), m_pVoice(nullptr), m_climbAnimType(AnimationType(5)), m_climbResult(0), m_vibration(0) {
+    initialize(param);
+}
+
 GfGameSalvage::~GfGameSalvage() {}
 
 void GfGameSalvage::build(const GfSetupParam& param) {
 #line 160
-    GfGameSalvage* salvage = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameSalvage();
-    salvage->initialize(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameSalvage(param);
 }
 
 void GfGameSalvage::destroy() {

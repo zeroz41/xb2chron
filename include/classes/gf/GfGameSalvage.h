@@ -45,10 +45,9 @@ public:
         bool m_powerfulEnemy;    // GmkSalvage::RaffleResult::isPowerfullEnemyExist
     };
 
-    // inline (1.0.0's is out of line at 0x710037A5CC; 3.0.1's build has it inline)
-    GfGameSalvage()
-        : m_fsm(getAllocator(ALLOCATOR(0))), m_initialized(false), m_challengePoint(0), m_skillLevel(0),
-          m_pModel(nullptr), m_pVoice(nullptr), m_climbAnimType(AnimationType(5)), m_climbResult(0), m_vibration(0) {}
+    // out of line in 1.0.0 and Switch 2 (build tail-calls it; 2.0.0 names GfGameSalvage(GfSetupParam const&)),
+    // inline in Switch 1 3.0.1's build
+    GfGameSalvage(const GfSetupParam& param);
     virtual ~GfGameSalvage();  // slot 0
     // makes the game (the singleton) and sets it up
     static void build(const GfSetupParam& param);

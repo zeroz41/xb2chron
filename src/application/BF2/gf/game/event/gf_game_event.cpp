@@ -72,6 +72,16 @@ void GfGameEvent::initialize(const GfSetupParam& param) {
     m_initialized = true;
 }
 
+GfGameEvent::GfGameEvent(const GfSetupParam& param)
+    : m_flags(0), m_initialized(false), m_eventMem(), m_eventMem2(), m_afterEventStartID(0), m_mapjumped(0),
+      m_layerPause(reinterpret_cast<GF_LP_HANDLE*>(-1)), m_disp(), m_colorFilter(CFILTER_HANDLE(0)), m_cloudSea(CLOUD_SEA_HANDLE(0)),
+      m_tempWeather(WEATHER_HANDLE(0)), m_tempWeatherMapId(0), m_weaType(WEATYPE(0)), m_weaTypeWeather(WEATHERID(5)), pad_1908(0), m_playEventId(0),
+      m_playBladeId(0), pad_1914(0), m_eventPhase(0), m_categoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
+      m_csCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)), m_csEventMute(false), m_stop(false),
+      m_fadeInWaitSec(0.0f), m_fadeInSec(0.0f) {
+    initialize(param);
+}
+
 void GfGameEvent::build(const GfSetupParam& param) {
 #line 110
     new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameEvent(param);

@@ -35,14 +35,8 @@ public:
         mm::mtl::FixStr<64> m_name;
     };
 
-    // 1.0.0's GfFieldSound(const GfSetupParam&) (3.0.1's build inlines it)
-    GfFieldSound(const GfSetupParam& param)
-        : m_isInitialized(false), m_bgm(nullptr), m_mapSe(nullptr), m_commonResource(nullptr),
-          m_commonPack(nullptr), m_categoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
-          m_mapjumpCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
-          m_eventCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)) {
-        initialize(param);
-    }
+    // out of line in 1.0.0 and Switch 2 (build tail-calls it); Switch 1 3.0.1's build inlined it
+    GfFieldSound(const GfSetupParam& param);
     virtual ~GfFieldSound();  // slot 0
     void initialize(const GfSetupParam& param);
     void finalize();

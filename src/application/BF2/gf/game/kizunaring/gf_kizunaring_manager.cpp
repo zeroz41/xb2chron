@@ -18,6 +18,10 @@
 
 namespace gf {
 
+GfKizunaringManager::GfKizunaringManager(const GfSetupParam& param) {
+    initialize(param);
+}
+
 GfKizunaringManager::~GfKizunaringManager() {}
 
 void GfKizunaringManager::build(const GfSetupParam& param) {

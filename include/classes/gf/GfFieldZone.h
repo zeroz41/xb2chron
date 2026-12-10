@@ -15,9 +15,7 @@ namespace gf {
 // table 0x7100B527B0
 class GfFieldZone : public ::mm::mtl::PtrSingleton< ::gf::GfFieldZone> {
 public:
-    GfFieldZone(const GfSetupParam& param) : m_initialized(false) {
-        initialize(param);
-    }
+    GfFieldZone(const GfSetupParam& param);  // out of line on Switch 2: build tail-calls it
     virtual ~GfFieldZone();  // slot 0
     void initialize(const GfSetupParam& param);
     static void build(const GfSetupParam& param);

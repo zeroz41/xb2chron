@@ -15,12 +15,7 @@ namespace gf {
 // table 0x7100B525F8; opening a field treasure box: a sequence of steps (m_seq), each run with the frame's time
 class GfFieldTbox : public ::mm::mtl::PtrSingleton< ::gf::GfFieldTbox> {
 public:
-    GfFieldTbox(const GfSetupParam& param)  // 1.0.0's (3.0.1's build inlines it)
-        : m_fsStartTime(0.0f), m_openStartTime(0.0f), m_isCreate(false), m_isUIEnd(false), m_isFsOK(false),
-          m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_rscId(-1), m_isExcavation(false), m_seq(nullptr),
-          m_seqTime(0.0f), m_emitter(nullptr) {
-        create(param);
-    }
+    GfFieldTbox(const GfSetupParam& param);  // out of line in 1.0.0 and Switch 2 (build tail-calls it)
     virtual ~GfFieldTbox();  // slot 0
     void create(const GfSetupParam&) { m_isCreate = true; }  // 1.0.0's
     bool isDropitemsEmitted() const;

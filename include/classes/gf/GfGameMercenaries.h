@@ -18,11 +18,9 @@ namespace gf {
 // table 0x7100B56D30
 class GfGameMercenaries : public ::mm::mtl::PtrSingleton< ::gf::GfGameMercenaries> {
 public:
-    // the constructor, initialize, finalize, getTeam and applyCompleteMission are inline: 3.0.1's symbols name no
-    // copy of them (1.0.0's do)
-    GfGameMercenaries(const GfSetupParam& param) : m_initialized(false), m_stopMissionTime(false) {
-        initialize(param);
-    }
+    // initialize, finalize, getTeam and applyCompleteMission are inline: 3.0.1's symbols name no copy of them
+    // (1.0.0's do); the constructor is out of line on Switch 2 (build tail-calls it)
+    GfGameMercenaries(const GfSetupParam& param);
     void initialize(const GfSetupParam&) {
         rebuildAutoStartList();
         m_initialized = true;

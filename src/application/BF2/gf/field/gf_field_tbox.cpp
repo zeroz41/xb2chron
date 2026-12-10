@@ -74,6 +74,13 @@ void GfFieldTbox::seqWaitCheckFs(float dt) {
     m_seq = &GfFieldTbox::seqCheckFs;
 }
 
+GfFieldTbox::GfFieldTbox(const GfSetupParam& param)
+    : m_fsStartTime(0.0f), m_openStartTime(0.0f), m_isCreate(false), m_isUIEnd(false), m_isFsOK(false),
+      m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_rscId(-1), m_isExcavation(false), m_seq(nullptr),
+      m_seqTime(0.0f), m_emitter(nullptr) {
+    create(param);
+}
+
 void GfFieldTbox::build(const GfSetupParam& param) {
 #line 224
     new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldTbox(param);

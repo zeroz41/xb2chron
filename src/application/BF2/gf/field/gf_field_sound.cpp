@@ -84,6 +84,15 @@ void GfFieldSound::initialize(const GfSetupParam& param) {
     m_isInitialized = true;
 }
 
+GfFieldSound::GfFieldSound(const GfSetupParam& param)
+    : m_isInitialized(false), m_bgm(nullptr), m_mapSe(nullptr), m_commonResource(nullptr),
+      m_commonPack(nullptr), m_commonBaseResource(nullptr), m_commonBasePack(nullptr),
+      m_categoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
+      m_mapjumpCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
+      m_eventCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)) {
+    initialize(param);
+}
+
 GfFieldSound::~GfFieldSound() {}
 
 void GfFieldSound::build(const GfSetupParam& param) {

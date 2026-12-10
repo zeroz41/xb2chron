@@ -38,12 +38,15 @@ void GfGameVoice::initialize(const GfSetupParam& param) {
     m_isInitialized = true;
 }
 
+GfGameVoice::GfGameVoice(const GfSetupParam& param) : m_isInitialized(false), m_voiceCount(0) {
+    initialize(param);
+}
+
 GfGameVoice::~GfGameVoice() {}
 
 void GfGameVoice::build(const GfSetupParam& param) {
 #line 122
-    GfGameVoice* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameVoice;
-    self->initialize(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameVoice(param);
 }
 
 void GfGameVoice::destroy() {

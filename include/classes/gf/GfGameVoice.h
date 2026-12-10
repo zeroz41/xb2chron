@@ -195,7 +195,8 @@ public:
         CV_RESULT m_result;
     };
 
-    GfGameVoice() : m_isInitialized(false), m_voiceCount(0) {}
+    // out of line on Switch 2: build tail-calls it (2.0.0 names GfGameVoice(GfSetupParam const&))
+    GfGameVoice(const GfSetupParam& param);
     virtual ~GfGameVoice();  // slot 0
 
     static void build(const GfSetupParam& param);

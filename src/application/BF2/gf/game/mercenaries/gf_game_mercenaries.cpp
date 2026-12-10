@@ -84,6 +84,10 @@ bool GfKizunaringUtil::getCompleteKizunaringRewardForDriver(GfQuestReward& rewar
     return GfQuestUtil::getReward(reward, 0x3A3, false);
 }
 
+GfGameMercenaries::GfGameMercenaries(const GfSetupParam& param) : m_initialized(false), m_stopMissionTime(false) {
+    initialize(param);
+}
+
 GfGameMercenaries::~GfGameMercenaries() {}
 
 void GfGameMercenaries::build(const GfSetupParam& param) {

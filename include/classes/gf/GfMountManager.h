@@ -31,10 +31,9 @@ public:
     };
     typedef mm::mtl::FixedList<MINFO, 256> MountList;  // the typedef's name is not the original's
 
-    // build's (out of line in 1.0.0, as are initialize, finalize and createHandle; 3.0.1 keeps no copy)
-    GfMountManager(const GfSetupParam& param) : m_nextHandle(nullptr), m_active(false) {
-        initialize(param);
-    }
+    // out of line in 1.0.0 and Switch 2 (build tail-calls it); Switch 1 3.0.1 kept no copy. initialize, finalize
+    // and createHandle stay inline
+    GfMountManager(const GfSetupParam& param);
     void initialize(const GfSetupParam& param) {
         GfObjManager::addListener(this, static_cast<IGfObjListener::OBJEVT>(0));
         m_nextHandle = nullptr;

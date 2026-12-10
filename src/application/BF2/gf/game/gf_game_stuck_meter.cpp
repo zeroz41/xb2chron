@@ -546,6 +546,9 @@ void GfGameDepopMeter::update(float) {
     pad_30 = pos;
 }
 
+GfGameDepopMeterManager::GfGameDepopMeterManager(unsigned int updateCount)
+    : m_updateCount(updateCount), m_cursor(m_meters.end()) {}
+
 void GfGameDepopMeterManager::create(unsigned int updateCount) {
     dispose();
 #line 1598

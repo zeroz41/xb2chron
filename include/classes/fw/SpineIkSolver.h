@@ -28,11 +28,8 @@ public:
         float limitAngle1;
     };
 
-    // 1.0.0 has it out of line; 3.0.1's create inlines it
-    SpineIkSolver()
-        : m_target(mm::Vec3::zero), m_localTarget(mm::Vec3::zero), m_frontMS(mm::Vec3::unitZ), m_targetFade(false),
-          m_targetFadeRotation0(mm::Quat::identity), m_targetFadeRotation1(mm::Quat::identity),
-          m_targetFadeElapsed(0.0f), m_targetFadeTime(0.0f), m_solveValues() {}
+    // out of line in 1.0.0 and Switch 2 (create calls it); Switch 1 3.0.1's create inlines it
+    SpineIkSolver();
     virtual ~SpineIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void onDisable();  // slot 6

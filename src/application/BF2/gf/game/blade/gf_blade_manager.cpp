@@ -9,6 +9,11 @@
 
 namespace gf {
 
+GfBladeManager::GfBladeManager(const GfSetupParam& param) {
+    _gfdbm::s_outofname = 1;
+    m_initialized = true;
+}
+
 GfBladeManager::~GfBladeManager() {}
 
 namespace _gfdbm {
@@ -17,7 +22,7 @@ int s_outofname = 1;
 
 void GfBladeManager::build(const GfSetupParam& param) {
 #line 149
-    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBladeManager;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfBladeManager(param);
 }
 
 void GfBladeManager::destroy() {

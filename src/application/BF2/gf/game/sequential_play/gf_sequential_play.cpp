@@ -67,6 +67,10 @@
 
 namespace gf {
 
+GfSequentialPlay::GfSequentialPlay(const GfSetupParam& param) : m_flag(false), m_type(TYPE()) {
+    initialize(param);
+}
+
 GfSequentialPlay::~GfSequentialPlay() {}
 
 void GfSequentialPlay::build(const GfSetupParam& param) {

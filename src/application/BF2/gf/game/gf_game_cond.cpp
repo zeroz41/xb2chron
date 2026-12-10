@@ -14,7 +14,8 @@ namespace gf {
 // (GfBdatCond's object), kept by initialize and cleared by finalize.
 static GfBdatCond* s_bdatCond;
 
-inline GfGameCond::GfGameCond(const GfSetupParam& param) {
+// out of line on Switch 2 (build tail-calls it); Switch 1 3.0.1 inlined it
+GfGameCond::GfGameCond(const GfSetupParam& param) {
     initialize(param);
 }
 
