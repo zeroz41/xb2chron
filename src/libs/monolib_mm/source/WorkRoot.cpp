@@ -206,9 +206,13 @@ bool WorkRootState::isThreadRender() {
 
 void WorkRootState::entryWork(WorkObj* work, WorkObj* parent, bool flag) {
     CSNC lock(s_lockEntry);
-    s_aEntry[s_nEntry].m_flag = flag;
-    s_aEntry[s_nEntry].m_work = work->m_wid;
-    s_aEntry[s_nEntry++].m_parent = parent != nullptr ? parent->m_wid : 0xFFFFFFFF;
+    ENTRY* entry = &s_aEntry[s_nEntry];
+    entry->m_flag = flag;
+    entry->m_work = work->m_wid;
+    // the count goes up before the parent store: initialize's inlined copy stores it first
+    unsigned int parentWid = parent != nullptr ? parent->m_wid : 0xFFFFFFFF;
+    s_nEntry++;
+    entry->m_parent = parentWid;
 }
 
 bool WorkRootState::isEntryWork(unsigned int wid, const WorkObj* parent) {
