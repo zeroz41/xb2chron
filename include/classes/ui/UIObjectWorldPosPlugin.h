@@ -11,7 +11,7 @@ namespace ui {
 // table 0x7100B75360
 class UIObjectWorldPosPlugin : public ::ui::UIObjectPosPlugin {
 public:
-    UIObjectWorldPosPlugin() : m_worldPos(0.0f, 0.0f, 0.0f) {}
+    UIObjectWorldPosPlugin();  // out of line on Switch 2: create calls it
     virtual ~UIObjectWorldPosPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void execute(ui::UIObjectAcc&);  // slot 4

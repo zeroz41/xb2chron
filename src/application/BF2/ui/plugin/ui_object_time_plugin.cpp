@@ -10,6 +10,8 @@
 
 namespace ui {
 
+UIObjectTimePlugin::UIObjectTimePlugin() : m_time(), m_type(TYPE_NONE), m_elapseHour(0) {}  // m_format is left as it is
+
 UIObjectTimePlugin::~UIObjectTimePlugin() {
     ;  // the original stores the table before the base's destructor; clang drops the store for an empty body
 }

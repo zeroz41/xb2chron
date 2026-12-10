@@ -16,14 +16,7 @@ class UIObjectDockPlugin : public ::ui::UIObjectPlugin {
 public:
     // 1.0.0's is out of line (0x71006E6694); 3.0.1 has it only inside create. It asks UIUtil::isValid about the
     // target and drops the answer.
-    UIObjectDockPlugin(unsigned int target)
-        : m_target(target), m_offset(0, 0), m_side(0), m_align(0), m_inside(0) {
-        m_area.x = 0;
-        m_area.y = 0;
-        m_area.w = 0;
-        m_area.h = 0;
-        UIUtil::isValid(target);
-    }
+    UIObjectDockPlugin(unsigned int target);  // out of line on Switch 2: create calls it
     virtual ~UIObjectDockPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void execute(ui::UIObjectAcc&);  // slot 4

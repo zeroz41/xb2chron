@@ -11,7 +11,7 @@ namespace ui {
 // table 0x7100B752E0; create constructs and destroys it as a UIObjectDispPlugin
 class UIObjectTextPlugin : public ::ui::UIObjectDispPlugin {
 public:
-    UIObjectTextPlugin() {}
+    UIObjectTextPlugin();  // out of line on Switch 2: create calls it
     virtual ~UIObjectTextPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void execute(ui::UIObjectAcc&);  // slot 4

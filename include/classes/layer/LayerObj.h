@@ -137,8 +137,8 @@ public:
     virtual void fn_7100921B40() {}  // slot 10
     virtual bool fn_7100921B50() { return false; }  // slot 11
 
-    // Switch 2: sets or clears m_stateFlags bit 0x800000 (UIScreenObject::create sets it on its texture object
-    // through LayerAccObjBase::fn_710090E2B0; what reads the bit is not known)
+    // Switch 2: sets or clears STATE_COVER (UIScreenObject::create sets it on its texture object through
+    // LayerAccObjBase::fn_710090E2B0)
     void fn_7100915130(bool on);
     void setPos(float x, float y);
     // sets the position: m_initParam always, then with allCopies every copy
@@ -228,6 +228,10 @@ public:
         // LayerObjTopDef::updateFast sets it while the object's alpha is 0 (part of STATE_NO_DRAW; the name is not
         // the original's)
         STATE_ALPHA_ZERO = 0x80000,
+        // Switch 2: fn_7100915130 sets it (UIScreenObject::create on its texture object); an opaque, drawn object
+        // with it sets LayerShdManager::m_coverSeen, and the next frame's finalRender functions skip what is drawn
+        // before it (the name is not the original's)
+        STATE_COVER = 0x800000,
     };
     // a uv transform (offset, scale, rotation), one per m_flags entry; updateDefPos copies the FLAG_UV one into
     // m_uvOfs/m_uvScl/m_uvRot (the type and names are not the original's)

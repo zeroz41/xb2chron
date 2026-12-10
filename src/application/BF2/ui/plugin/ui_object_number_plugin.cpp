@@ -13,6 +13,10 @@
 
 namespace ui {
 
+UIObjectNumberPlugin::UIObjectNumberPlugin()
+    : m_number(0), m_min(0), m_max(9999), m_type(TYPE_NONE), m_reverse(false), m_interpolate(false),
+      m_format(nullptr), m_interpolateTime(0.0f) {}
+
 UIObjectNumberPlugin::~UIObjectNumberPlugin() {
     if (m_numberUpdater.m_ctrl != nullptr) {
         UICtrlManager::get()->delUpdater(m_numberUpdater);
@@ -33,7 +37,11 @@ UIObjectNumberPlugin* UIObjectNumberPlugin::create(unsigned int handle) {
             if (text == nullptr || !UIUtil::checkNumberTextFormat(text, 1)) {
                 plugin->m_format = "e%d";
             }
-            plugin->m_type = strstr(text, "%s") != nullptr ? TYPE_TEXT_MONEY : TYPE_TEXT;
+            if (strstr(text, "%s") != nullptr) {
+                plugin->m_type = TYPE_TEXT_MONEY;
+            } else {
+                plugin->m_type = TYPE_TEXT;
+            }
             max = 9999;
         } else if (acc.isImage()) {
             max = acc.getImageMax();

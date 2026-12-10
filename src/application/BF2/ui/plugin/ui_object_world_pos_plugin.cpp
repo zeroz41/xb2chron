@@ -10,6 +10,8 @@
 
 namespace ui {
 
+UIObjectWorldPosPlugin::UIObjectWorldPosPlugin() : m_worldPos(0.0f, 0.0f, 0.0f) {}
+
 UIObjectWorldPosPlugin::~UIObjectWorldPosPlugin() {
     ;  // the original stores the table before the base's destructor; clang drops the store for an empty body
 }

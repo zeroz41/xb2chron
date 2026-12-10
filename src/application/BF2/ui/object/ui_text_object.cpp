@@ -26,8 +26,8 @@
 
 namespace ui {
 
-// inline: 3.0.1 keeps no copy of it (create inlines it)
-inline UITextObject::UITextObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
+// out of line on Switch 2 (create and duplicateImpl call it)
+UITextObject::UITextObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
     : UIObject(layer, name, 1) {
     m_style = 0xFFFF;
     m_facePattern = -1;

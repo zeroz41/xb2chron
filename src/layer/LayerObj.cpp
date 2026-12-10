@@ -1256,13 +1256,31 @@ void LayerObjTopFont::setDrawList(LayerSortMan* sortMan, bool use3D) {
 }
 void LayerObjTopFont::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     updateShaderParms(view, matrix, color);
+    // Switch 2: an opaque, drawn cover object lets the next frame skip what is drawn before it
+    if (m_stateFlags & STATE_COVER) {
+        bool drawn = !(m_stateFlags & STATE_NO_DRAW);  // SW2: read before the alpha test (one tbz, then and/fccmp)
+        if (drawn && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopFont::finalRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1471,10 +1489,21 @@ void LayerObjUtil::getLayoutInfo(float* pos, const LyrLayoutPosData* data, Layer
 }
 void LayerObjTopTexObj::finalRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1686,10 +1715,21 @@ void LayerObjTopMemObj::setupRender() {
 }
 void LayerObjTopMemObj::lastRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1857,6 +1897,13 @@ void LayerObjTopPolyObj::applyParams(const LayerRenderView* view, const LayerRes
     m_dispInfo.m_maxX = m_dispInfo.m_maxY = 100000.0f;
     LayerObjUtil::calcDispInfo(m_dispInfo, matrix, m_renderInfo);
     if (!(m_stateFlags & STATE_NO_DRAW)) updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+    // Switch 2: an opaque, drawn cover object lets the next frame skip what is drawn before it
+    if (m_stateFlags & STATE_COVER) {
+        bool drawn = !(m_stateFlags & STATE_NO_DRAW);  // SW2: read before the alpha test (one tbz, then and/fccmp)
+        if (drawn && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopPolyObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;
@@ -1906,10 +1953,21 @@ bool LayerObjResTex::updateTexutre(grlib::CGLibTextureBuffer** textures, LayerTe
 void LayerObjTopPolyObj::applyPartsSetup() { updateVertexBuffer(); }
 void LayerObjTopPolyObj::finalRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);

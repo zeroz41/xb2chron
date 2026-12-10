@@ -208,9 +208,15 @@ public:
     float m_clipSclY;
     float m_viewPortDivY;  // 0x574, LayerObjUtil::calcLayerRenderView divides the y offset by it (the name is not the original's)
     float m_gamma;  // LayerAccManager::setGamma
-    // Switch 2 has 0x18 bytes here (the constructor zeroes the halfword at 0x5F9; LayerObjTopTexObj::finalRender
-    // reads and clears its first byte)
-    unsigned char pad_5E8[0x18];
+    // Switch 2 has 0x18 bytes here
+    unsigned char pad_5E8[0x11];
+    // 0x5F9: fn_7100924CD0 copies m_coverSeen into it; while it is set the finalRender functions skip every object
+    // until one with LayerObj::STATE_COVER, which clears it (the name is not the original's)
+    bool m_skipUntilCover;
+    // 0x5FA: the applyParams functions set it for an opaque, drawn object with LayerObj::STATE_COVER (the name is not
+    // the original's)
+    bool m_coverSeen;
+    unsigned char pad_5FB[0x5];
 };
 }  // namespace layer
 
