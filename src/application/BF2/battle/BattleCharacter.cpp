@@ -1076,7 +1076,7 @@ void BattleCharacter::ResetRequestPermit() {
     DataManager* manager = mm::mtl::PtrSingleton<DataManager>::sys();
     manager->m_groups[group].m_requestPermit = 0;
     if (manager->pad_15D10 == group) {
-        manager->m_specialEffects[3] = true;
+        mm::mtl::PtrSingleton<DataManager>::sys()->m_specialEffects[3] = true;
     }
 }
 
@@ -2339,6 +2339,11 @@ void BattleCharacter::SetOneShotRimBloom(int id) {
 }
 
 void BattleCharacter::SetCollisionPriority(int priority) {
+    priority += 0x50;
+    const CharacterParameter* param = GetCharacterParameterConst(false);
+    if (param != nullptr && param->m_groupIndex >= 0) {
+        priority -= param->m_groupIndex * 2 + (param->m_isNotBlade ? 0 : 1);
+    }
     if (priority < 0) {
         return;
     }
@@ -3049,7 +3054,7 @@ void BattleCharacter::AddKizuna(float value) {
 
 void BattleCharacter::AddKizunaStage(int add) {
     int stage = GetKizunaStage(nullptr) + add;
-    stage = stage < 0 ? 0 : stage > 6 ? 6 : stage;
+    stage = mm::clamp(stage, 0, 6);
     const CharacterParameter* param = GetCharacterParameterConst(false);
     if (param == nullptr) {
         return;

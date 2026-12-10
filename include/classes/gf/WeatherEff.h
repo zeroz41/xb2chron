@@ -7,7 +7,7 @@ namespace gf {
 // table 0x7100B52700; its destructor is the implicit one (the table's slot 0 is WeatherObj's)
 class WeatherEff : public ::gf::WeatherObj {
 public:
-    WeatherEff() : m_isWait(false), m_alpha(1.0f), m_handle(0) {}  // 1.0.0's (WeatherInfo's constructor inlines it)
+    WeatherEff();  // 1.0.0's; out of line on Switch 2 (0x71002D8680; WeatherInfo's constructor calls it)
     virtual void create(gf::WEATYPE type);  // slot 2
     virtual void destroy();  // slot 3
     virtual void fadeout(float time);  // slot 4

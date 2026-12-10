@@ -13,11 +13,9 @@ namespace fw {
 // mm::mtl::ReferenceObject and releases it with reference_object.h's assertion)
 class AssetData : public ::mm::mtl::ReferenceObject {
 public:
-    // inline (no symbol): AssignFromMemory and Clone build it in place and register it with the AssetManager, as the
-    // destructor removes it
-    AssetData() : m_allocator(nullptr), m_hash(0), m_size(0), m_data(nullptr), m_timeStamp(0) {
-        AssetManager::sys()->addAsset(this);
-    }
+    // out of line on Switch 2 (0x710015A960; AssignFromMemory and Clone call it): registers the asset with the
+    // AssetManager, as the destructor removes it
+    AssetData();
     virtual ~AssetData();  // slot 0
     // the cached asset of a path, none
     static AssetData* CreateFromCache(mtl::ALLOC_HANDLE handle, const char* path);

@@ -19,6 +19,8 @@
 
 namespace gf {
 
+WeatherEff::WeatherEff() : m_isWait(false), m_alpha(1.0f), m_handle(0) {}
+
 bool WeatherEff::isPlay() const {
     return m_handle != 0;
 }
@@ -131,6 +133,8 @@ inline void WeatherEff::applySpeed(const WeatherUpdate& info) {
 void WeatherEff::setForceName(const char*) {}
 
 void WeatherEff::setPause(bool) {}
+
+WeatherSnd::WeatherSnd() : m_type(), m_isNoSound(false), m_volume(1.0f) {}
 
 bool WeatherSnd::isPlay() const {
     return m_handle.isValid();
