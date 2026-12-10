@@ -65,6 +65,10 @@ bool TwoCharaGroundSolver::createImpl(const Description& desc, mm::mtl::Intrusiv
     return m_subRoot != 0xFFFF;
 }
 
+TwoCharaGroundSolver::TwoCharaGroundSolver()
+    : m_syncDown(0), m_mainOffset(0.0f), m_subOffset(0.0f), m_mainRoot(0xFFFF), m_subRoot(0xFFFF),
+      m_enablePlacement(false), m_enableDown(false), m_enableMain(true), m_enableSub(true), m_ground(nullptr) {}
+
 TwoCharaGroundSolver::~TwoCharaGroundSolver() {}
 
 FootPlacementIKSolver* TwoCharaGroundSolver::createFootPlacementIKMain(IKFootIndex index, ParamAdapter param,

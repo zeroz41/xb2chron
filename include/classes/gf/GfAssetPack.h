@@ -81,15 +81,8 @@ public:
         bool m_isWimdo;  // the path ends in ".wimdo"
     };
 
-    // the files are the pack's (GfAssetPack's destructor deletes them)
-    ~GfAssetFiles() {
-        for (AssetFile** it = m_files.begin(); it != m_files.end(); ++it) {
-            if (*it != nullptr) {
-                delete *it;
-                *it = nullptr;
-            }
-        }
-    }
+    // the files are the pack's (GfAssetPack's destructor deletes them; out of line: GfAssetPack's destructor calls it)
+    ~GfAssetFiles();
     bool isExistSameAsset(const GfAssetFiles& other) const;
     // the type and name from info, the files deleted and the lists emptied (1.0.0's symbols name it)
     void setInitializeParam(const GfAssetFilesInfo& info);
