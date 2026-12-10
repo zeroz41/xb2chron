@@ -12,6 +12,9 @@ namespace fw {
 // holds one at 0x20.
 class TransformUpdater : public ::mm::mtl::IntrusiveListNodeBase {
 public:
+    // Switch 2 builds it out of line (fn_710017A080, ReferenceFrame's unit; GfComTransform's constructor calls it
+    // with gf::getAllocator(0)): both lists take the allocator
+    explicit TransformUpdater(mm::mtl::IAllocator* allocator);
     void resolveWorldTrasform();
 
     // the frames resolveWorldTrasform walks first (GfComTransform::addReferenceFrame adds one; the name is not the

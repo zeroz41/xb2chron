@@ -4,6 +4,7 @@
 
 #include "classes/fw/CommonResource.h"
 #include "classes/ml/Scn.h"
+#include "grlib/CGLibTextureBuffer.h"
 #include "ml/ScnRenderDrSysParmAcc.h"
 #include "ml/ScnRenderDrViewCtrl.h"
 #include "mm/mtl/Hash.h"
@@ -16,6 +17,8 @@ UIResource::UIResource(const char* name, mm::mtl::IAllocator* allocator)
 UIResource::~UIResource() {
     releaseRenderViewList();
     releaseResourceList();
+    // Switch 2 also releases the captures here (2.0.0 left them to the list's destructor)
+    releaseCaptureList();
 }
 
 void UIResource::releaseRenderViewList() {
@@ -42,7 +45,20 @@ void UIResource::releaseResourceList() {
                 it->m_resource = nullptr;
             }
         }
-        m_resourceList.destroy();
+        // Switch 2 empties the list and keeps its storage (2.0.0 freed it: the destructor's list destructor does)
+        m_resourceList.clear();
+    }
+}
+
+void UIResource::releaseCaptureList() {
+    if (m_captureList.capacity() != 0) {
+        for (CaptureInfo* it = m_captureList.begin(); it != m_captureList.end(); ++it) {
+            if (it->m_texture != nullptr) {
+                delete it->m_texture;
+                it->m_texture = nullptr;
+            }
+        }
+        m_captureList.clear();
     }
 }
 

@@ -14,8 +14,8 @@ public:
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // 2.0.0's symbols name it. A member: it builds this class (type 4, its table) with
     // no object (m_value3 -1); its caller is btl::CharacterManager::AddExpWpSp.
-    static unsigned long createBattleExp(unsigned int, unsigned int);
-    static unsigned long createInnExp(unsigned int);
+    static GF_SCOM_HANDLE* createBattleExp(unsigned int, unsigned int);
+    static GF_SCOM_HANDLE* createInnExp(unsigned int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     unsigned int m_value;

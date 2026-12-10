@@ -357,19 +357,19 @@ bool GfQuestManager::setOrder(QuestID id) {
     if (GfDataQuest::getListNextQuestA(id).empty()) {
         return false;
     }
+    orderQuest(id);
+    return true;
+}
+
+void GfQuestManager::orderQuest(QuestID id) {
     if (s_pThis != nullptr) {
-        // the original keeps this part's QuestID in the frame slot an inlined callee's local gets (above the
-        // condition's temporary): a helper whose name is unknown, written as a local lambda
-        [&] {
-            s_pThis->acceptOrder(id);
-            QuestID next = GfDataQuest::getListNextQuestA(id);
-            if (!next.empty()) {
-                s_pThis->acceptOrder(next);
-            }
-        }();
+        s_pThis->acceptOrder(id);
+        QuestID next = GfDataQuest::getListNextQuestA(id);
+        if (!next.empty()) {
+            s_pThis->acceptOrder(next);
+        }
         eventOrderQuest(id);
     }
-    return true;
 }
 
 void GfQuestManager::eventOrderQuest(QuestID id) {

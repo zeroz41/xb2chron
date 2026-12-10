@@ -3,6 +3,11 @@
 
 #include "classes/gf/GfStateBase.h"
 #include "classes/gf/TFieldExecCmd.h"
+#include "classes/gf/GfGameManager.h"
+#include "classes/gf/GfObj.h"
+#include "classes/gmk/AGmkBase.h"
+#include "fw/Transform.h"
+#include "gf/GfObjAcc.h"
 
 #include "fw/UpdateInfo.h"
 #include "mm/Vec3.h"
@@ -46,6 +51,23 @@ public:
     Seq m_seq;
     float pad_60;  // the time seqUpdateMove has moved for (it destroys the object after 2)
 };
+
+// in battle, the player within 25 units, unless a battle reaction has no motion to run (Switch 1 keeps it out of
+// line, Mob 0x71004D4624 / Npc 0x71004DD154; Switch 2 inlines it into update and isStateCondMatch)
+template <typename T>
+bool StateBattle<T>::isCondMatch(const T& owner) {
+    if (!GfGameManager::isBattle() || !gmk::isPlayerExist()) {
+        return false;
+    }
+    if (owner.m_bdatInfo.m_battleReaction != 0 && owner.m_bdatInfo.m_battleMot == 0) {
+        return false;
+    }
+    GfObjAcc acc(static_cast<GfObj*>(owner.m_owner)->m_handle);
+    const mm::Vec3& pos = acc.getWorldTransform().position;
+    mm::Vec3 diff = gmk::getPlayerPos() - pos;
+    // why !(>): the original's `cset le` is true for unordered (NaN) too; `<=` gives `ls`
+    return !(diff.dot(diff) > 625.0f);
+}
 }}  // namespace gf::npc
 
 #endif

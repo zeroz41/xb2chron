@@ -32,7 +32,7 @@ FrameworkLauncher::FrameworkLauncher(const char* name, ml::WorkObj* parent)
       m_homeMenu(false), m_debugPauseStepOk(false), m_debugPause(false) {
     m_updateGroup = ml::MicroThread::sys()->createGroup();
     m_tailGroup = ml::MicroThread::sys()->createGroup();
-    wkSetEvent(EVT(4));
+    wkSetEvent(EVT(3));
     m_flags |= 0x800;
     ml::WorkCpu::addBackgroundListener(this);
 }
@@ -103,7 +103,7 @@ bool FrameworkLauncher::createBuildThread(ml::WinProc* proc, SceneBuildInfo& inf
                                           void (*onBuilt)(), void (*onTerminated)()) {
     FrameworkLauncher* launcher = sys();
     if (launcher == nullptr) {
-        launcher = ml::WorkUtil::createWork<FrameworkLauncher>("FrameworkLauncher", proc, false);
+        launcher = ml::WorkUtil::createWork<FrameworkLauncher>("", proc, false);
         launcher->m_procWid = proc->m_wid;
         launcher->m_config = config;
         launcher->m_buildInfo = info;

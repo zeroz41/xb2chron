@@ -139,14 +139,14 @@ void DrPixlDeferred::displayUpdate() {
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     int width;
     int height;
-    if (!parm->m_shadowMapDbl[0]) {
-        width = m_drMan->m_curViewInfo->m_width;
-        height = m_drMan->m_curViewInfo->m_height;
-    } else {
+    if (parm->m_shadowMapDbl[0]) {
         m_pixlMan->m_objTbl->m_postMan->setDownDepth();
         float scale = parm->m_shadowMapScale;
         width = (int)(scale * m_drMan->m_curViewInfo->m_width);
         height = (int)(scale * m_drMan->m_curViewInfo->m_height);
+    } else {
+        width = m_drMan->m_curViewInfo->m_width;
+        height = m_drMan->m_curViewInfo->m_height;
     }
     if ((m_shadowWidth != 0 || m_shadowHeight != 0) && (width != m_shadowWidth || height != m_shadowHeight)) {
         m_shadowTarget->setTextureInfo(width, height, DrPixlFormat::s_DirShadowFormat, true,
@@ -167,13 +167,7 @@ void DrPixlDeferred::lastDeferredRender() {
     if (m_pixlMan->m_drMan->m_postParm[m_pixlMan->m_drMan->m_postParmIdx]->m_toneMap) {
         m_pixlMan->m_objTbl->m_obj[6][0]->setColorInvalidate();
     }
-    DrPixlPostMan* postMan = m_pixlMan->m_objTbl->m_postMan;
-    if (postMan->m_toneMap != nullptr) {
-        postMan->m_toneMap->fastRender();
-    }
-    if (postMan->m_histgram != nullptr) {
-        postMan->m_histgram->render();
-    }
+    m_pixlMan->m_objTbl->m_postMan->fn_7100841560();
     DrAPGxType::setupBlend(0);
     m_pixlMan->setMainViewPort();
     m_pixlMan->m_renderTarget = 0;
@@ -271,6 +265,7 @@ void DrPixlMan::toneMapRender(bool depth) {
         uniform.setUniformBlock();
         list->renderQuads();
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 bool DrPixlDeferred::shadowTexRender(int mode) {
@@ -870,6 +865,7 @@ void DrPixlMan::gammaRender(bool depth) {
         uniform.setUniformBlock();
         list->renderQuads();
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 void DrPixlMan::offScreenAlphaRender() {
@@ -1118,7 +1114,15 @@ DrResQueryObj* DrPixlOccQuery::createObj() {
 }
 
 void DrPixlOccQuery::occRenderAABB(DrResQueryAcc* acc, const mm::Vec3& center, const mm::Vec3& extent) {
+    // Switch 2: a frame that is not a render tick only keeps the query alive
+    bool tick = DevGraph::fn_7100B86C10(false);
     DrResQueryObj* obj = acc->m_query;
+    if (!tick) {
+        if (obj != nullptr) {
+            obj->m_flags |= 1;
+        }
+        return;
+    }
     if (obj == nullptr) {
         obj = createObj();
         if (obj == nullptr) {
@@ -1203,14 +1207,6 @@ void DrPixlOccQuery::occRenderPosAABB(DrResQueryAcc* acc, const mm::Mat44* mtx, 
         m_shdList->renderBox();
         obj->end();
     }
-}
-
-inline DrPixlPostMan::VolumeWork::VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : m_drMan(drMan), m_pixlMan(pixlMan), m_postMan(postMan), m_flag(false) {
-    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
-    m_volume[0]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
-    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
-    m_volume[1]->setTextureInfo(16.0f, 16.0f, 16.0f, static_cast<GrlSurfaceFormat>(0x25), false, 0);
 }
 
 DrPixlPostMan::DrPixlPostMan(DrMan* drMan, DrPixlMan* pixlMan, int)
@@ -1524,6 +1520,25 @@ void DrPixlPostObj::setScaleShader(DrPixlRenderTarget* target) {
     list->renderQuads();
 }
 
+DrPixlPostMan::VolumeWork::VolumeWork(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
+    : m_drMan(drMan), m_pixlMan(pixlMan), m_postMan(postMan), m_flag(false), m_volumeSize(16.0f) {
+    m_volume[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
+    m_volume[0]->setTextureInfo(m_volumeSize, m_volumeSize, m_volumeSize, static_cast<GrlSurfaceFormat>(0x25),
+                                  false, 0);
+    m_volume[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderVolume(m_drMan);
+    m_volume[1]->setTextureInfo(m_volumeSize, m_volumeSize, m_volumeSize, static_cast<GrlSurfaceFormat>(0x25),
+                                  false, 0);
+}
+
+DrPixlPostMan::VolumeWork::~VolumeWork() {
+    for (int i = 0; i < 2; i++) {
+        if (m_volume[i] != nullptr) {
+            delete m_volume[i];
+            m_volume[i] = nullptr;
+        }
+    }
+}
+
 void DrPixlPostObj::calc1PixlOfs(float& width, float& height) {
     int w = (int)width;
     int h = (int)height;
@@ -1572,14 +1587,11 @@ void DrPixlPostObjDepthofField::resetColorBuff() {
     DrMan::ViewInfo* view = m_drMan->m_curViewInfo;
     float scale;
     switch (m_pixlLv) {
-    case 1:
-        scale = 0.5f;
-        break;
     case 2:
         scale = 1.0f;
         break;
     default:
-        scale = 0.25f;
+        scale = 0.5f;
         break;
     }
     float w = (float)view->m_width;
@@ -1593,10 +1605,17 @@ void DrPixlPostObjDepthofField::resetColorBuff() {
     w = width;
     h = height;
     DrPixlMemMan* mem = DrPixlMemMan::get();
-    for (int i = 0; i < 3; i++) {
-        m_calcBuff[i]->setTextureInfo(w, h, DrPixlFormat::s_DofCalcFormat, true,
-                                      (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofCalcOfs[i]);
-    }
+    m_buffReset = true;
+    m_calcBuff[1]->setTextureInfo(w, h, DrPixlFormat::s_DofCalcFormat, true,
+                                  (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofCalcExtOfs[0]);
+    m_calcBuff[2]->setTextureInfo(w, h, DrPixlFormat::s_DofCalcFormat, true,
+                                  (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofCalcExtOfs[1]);
+    m_calcBuff[0]->setTextureInfo(w, h, DrPixlFormat::s_DofCalcFormat, true,
+                                  (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofCalcOfs[0]);
+    m_calcBuff[3]->setTextureInfo(w, h, DrPixlFormat::s_DofCalcFormat, true,
+                                  (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofCalcOfs[1]);
+    m_calcBuff[4]->setTextureInfo(w, h, DrPixlFormat::s_DofCalcFormat, true,
+                                  (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofCalcOfs[2]);
     m_lastBuff->setTextureInfo(w, h, DrPixlFormat::s_DofLastFormat, true,
                                (mem->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_dofLastOfs);
     m_calcSampBuff->setTextureInfo(1.0f, 1.0f, DrPixlFormat::s_DofCalcSampFormat, true,
@@ -1702,6 +1721,23 @@ void DrPixlPostObjBloom::calcRender() {
     calculateGaussBlur();
 }
 
+void DrPixlPostObjVolume::volumeRender() {
+    if (m_clearBuff == true) {
+        m_volumeBuff[DrMan::s_nDblStockIdx]->clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), (GrlClaerMask)0xF);
+    }
+    m_counter = 0;
+    m_clearBuff = false;
+    DrAPGxType::setupScreenQuads(false);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_tmaa || m_drMan->m_envColiSkip == true) {
+        calculateSclDown_Temporal();
+    } else {
+        calculateSclDown_NonTemporal();
+    }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+    calculateVolume();
+}
+
 void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
     DrAPGxType::setupBlend(0);
     m_bloomBuff->setRenderTarget();
@@ -1738,8 +1774,8 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
     uniform.setUniformBlock();
     list->renderQuads();
     m_bloomBuff->setColorInvalidate();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     if (secondPass) {
-        grlib::CGLibCtlShader::setMemoryBarrierBit(2);
         m_subBuff[0]->setRenderTarget();
         DrShdDataObj* obj2 = list->getPostShdObj(0x43);
         list->bindQuadsTex();
@@ -1766,6 +1802,7 @@ void DrPixlPostObjBloom::calcCollectRender(bool withVolume) {
         uniform2.updateData();
         uniform2.setUniformBlock();
         list->renderQuads();
+        grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     }
 }
 
@@ -1951,10 +1988,14 @@ DrPixlPostObjDepthofField::DrPixlPostObjDepthofField(DrMan* drMan, DrPixlMan* pi
     m_calcBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_calcBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_calcBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_calcBuff[3] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_calcBuff[4] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_lastBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_autoBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_float2Buff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_calcSampBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
+    m_buffReset = true;
+    m_useDblCalcBuff = false;
     resetColorBuff();
     m_float2Buff->setTextureInfo(1.0f, 1.0f, static_cast<GrlSurfaceFormat>(DrAPCache::TEXTYPE_FLOAT_X2), false, 0);
     m_samplePos[0][0] = 0.5f;
@@ -1986,7 +2027,7 @@ DrPixlPostObjDepthofField::DrPixlPostObjDepthofField(DrMan* drMan, DrPixlMan* pi
 }
 
 DrPixlPostObjDepthofField::~DrPixlPostObjDepthofField() {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 5; i++) {
         if (m_calcBuff[i] != nullptr) {
             delete m_calcBuff[i];
             m_calcBuff[i] = nullptr;
@@ -2320,10 +2361,11 @@ void DrPixlPostObjToneMap::createSclDow() {
 }
 
 DrPixlPostObjVolume::DrPixlPostObjVolume(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : DrPixlPostObj(drMan, pixlMan, postMan), m_pos(0.0f, 0.0f, 0.0f) {
+    : DrPixlPostObj(drMan, pixlMan, postMan), m_pos(0.0f, 0.0f, 0.0f), m_counter(0), m_clearBuff(false) {
     m_volumeBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     m_volumeBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
     m_volumeBuff[2] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(drMan);
+    m_execClear = true;
     calcColorBuff();
 }
 
@@ -2546,8 +2588,8 @@ void DrPixlPostParm::calcReductionBuffer(int& width, int& height) {
     if (m_reduction) {
         width = (int)(width * m_reductionScale[0]);
         height = (int)(height * m_reductionScale[1]);
-        width += -width & 7;
-        height += -height & 7;
+        width += width & 1;
+        height += height & 1;
     }
 }
 

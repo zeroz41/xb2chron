@@ -78,7 +78,7 @@ ScnObjModelDrSysStandard::ScnObjModelDrSysStandard(ml::Scn* scn, const void* res
 ScnObjModelDrSysStandard::~ScnObjModelDrSysStandard() {
     if (m_pMdlObj != nullptr) {
         m_pMdlObj->setDisp(false);
-        m_pMdlObj->setDeleteCall(DrMan::s_nDblStockIdx);
+        m_pMdlObj->setDeleteCall(DrMan::s_nTriStockIdx);
     }
 }
 

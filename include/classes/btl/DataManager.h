@@ -24,12 +24,11 @@ namespace btl {
 // GetArtsData's assignment copies 0xE8 bytes
 struct ARTS_DATA {
     enum DATA_TYPE : int;
-    // clears the bit fields (the first 0x20 bytes) only
+    // Switch 2: clears the first 64-bit run of bit fields (the first 8 bytes) only: AppearBuff and
+    // update_ArtsFightComboIcon store one zero doubleword where Switch 1 cleared 0x20 bytes
     ARTS_DATA()
         : pad_0_0(0), pad_0_11(0), pad_0_22(0), m_kind(0), m_subKind(0), pad_0_32(0), m_hitWeightTotal(0),
-          m_initialRecast(0), pad_8_0(0), m_category(0), m_hitCount(0), m_range(0), m_attr(0), pad_8_23(0), pad_8_28(0),
-          m_fightCombo(0), pad_C_3(0), m_hitRow(0), pad_10_12(0), pad_10_23(0), pad_10_28(0), pad_14(0), pad_18(0),
-          m_distance(0), pad_1C_12(0), m_iconType(0) {}
+          m_initialRecast(0) {}
     // the share of the hits' damage that hit takes (the hits' weights, divided by the two counts and the BDAT
     // table 0x12 row's "AddAtkNum" + 1)
     float GetHitWeightRate(int hit) const;
@@ -45,7 +44,7 @@ struct ARTS_DATA {
     unsigned long long m_subKind : 3;
     unsigned long long pad_0_32 : 13;
     unsigned long long m_hitWeightTotal : 12;  // the hits' weights' total (GetHitWeightRate; the name is not the original's)
-    unsigned long long m_initialRecast : 7;  // percent (ARTS_SLOT_DATA::ResetRecast; the name is not the original's)
+    unsigned int m_initialRecast : 7;  // percent (ARTS_SLOT_DATA::ResetRecast; the name is not the original's)
     unsigned int pad_8_0 : 5;
     // unknown: GetArtsAttackDistance adds enhance 195's value for 12 (the name is not the original's)
     unsigned int m_category : 6;
@@ -97,7 +96,10 @@ struct ARTS_DATA {
     // pad_2D_8 (meaning unknown)
     bool pad_2D_7 : 1;
     bool pad_2D_8 : 1;
-    unsigned int pad_2D_9 : 15;
+    // Switch 2: no field crosses into 0x2F (StartAngryArts reads pad_2D_0 with one ldurh at 0x2D, so 0x2D-0x2E form one
+    // access unit apart from 0x2F)
+    unsigned int pad_2D_9 : 7;
+    unsigned int pad_2F : 8;
     // one hit's share (GetHitWeightRate; the names are not the original's)
     struct HIT {
         unsigned char pad_0[0x2];

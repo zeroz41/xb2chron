@@ -7,9 +7,7 @@ namespace event {
 // table 0x7100B3C018
 class ParamVariable {
 public:
-    ParamVariable() : m_type(0) {
-        m_value.intValue = 0;
-    }
+    ParamVariable();  // out of line (0x71000BF3D0; Param's constructor calls it)
     virtual ~ParamVariable();  // slot 0
 
     void setS32(int value);

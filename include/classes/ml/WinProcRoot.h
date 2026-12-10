@@ -9,8 +9,9 @@ namespace ml {
 // get()==0 at singleton.h line 82 and stores the new root as its instance; the destructors clear it)
 class WinProcRoot : public ::ml::WorkObj, public mm::mtl::PtrSingleton<WinProcRoot> {
 public:
-    // inline: create builds it in place (32 children; the parameter names are not the original's)
-    WinProcRoot(const char* name, WorkObj* parent) : WorkObj(name, parent, 32) {}
+    // 32 children; out of line on Switch 2 (0x7100BC5DE0, create calls it; the parameter names are not the
+    // original's)
+    WinProcRoot(const char* name, WorkObj* parent);
     // the root of the processes, entered under parent
     static WinProcRoot* create(WorkObj* parent);
     virtual ~WinProcRoot();  // slot 0

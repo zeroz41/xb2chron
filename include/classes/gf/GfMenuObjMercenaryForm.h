@@ -10,6 +10,7 @@ namespace gf { class GfMenuBladeList; }
 namespace gf { class GfMenuCallContext; }
 namespace gf { class GfMenuIDList; }
 namespace gf { class GfMenuReferenceNumber; }
+namespace gf { class GF_SCOM_HANDLE; }
 namespace gf { class GAME_VOICE_HANDLE; }
 namespace mm { namespace mtl { class ReferenceObject; } }
 namespace ui { class UICtrlCursorSelect; }
@@ -109,7 +110,7 @@ public:
     mm::mtl::FixedVector<unsigned short, 422> m_bladeIds;
     bool pad_8F0;
     GAME_VOICE_HANDLE* m_voice;               // 0x8F8: seqApperBlade stops it
-    long m_leaveVoice;                        // 0x900: -1 for none; update and seqLeaveBlade stop it
+    GF_SCOM_HANDLE* m_leaveVoice;                       // 0x900: -1 for none; update and seqLeaveBlade stop it
     bool m_leaveRequest;                      // 0x908: update queues seqLeaveBlade with it
     bool m_voiceStopped;                      // 0x909: seqApperBlade sets it as it stops m_voice
 };

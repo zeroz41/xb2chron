@@ -1015,25 +1015,37 @@ void GfGameUtil::setKosmosArts3EnableBothWeapon(GF_OBJ_HANDLE* handle, bool enab
 }
 
 GF_OBJ_HANDLE* GfGameUtil::getDriverWeaponRight(GF_OBJ_HANDLE* handle) {
-    if (GfWeapon* weapon = GfMountManager::getGfWeapon(handle, static_cast<GFATTACH>(0))) {
-        GF_OBJ_HANDLE* obj = weapon->getObjHandles()[0];
-        if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) return obj;
-    }
-    if (GfWeapon* weapon = GfMountManager::getGfWeapon(handle, static_cast<GFATTACH>(3))) {
-        GF_OBJ_HANDLE* obj = weapon->getObjHandles()[0];
-        if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) return obj;
+    // the mounts searched in order and the weapon handle each gives: a loop (Switch 2 keeps the second -1 test,
+    // as the unrolled loop does, where two ifs fold it)
+    const struct {
+        GFATTACH attach;
+        int slot;
+    } mounts[] = {{static_cast<GFATTACH>(0), 0}, {static_cast<GFATTACH>(3), 0}};
+    for (const auto& mount : mounts) {
+        if (GfWeapon* weapon = GfMountManager::getGfWeapon(handle, mount.attach)) {
+            GF_OBJ_HANDLE* obj = weapon->getObjHandles()[mount.slot];
+            if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+                return obj;
+            }
+        }
     }
     return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
 GF_OBJ_HANDLE* GfGameUtil::getDriverWeaponLeft(GF_OBJ_HANDLE* handle) {
-    if (GfWeapon* weapon = GfMountManager::getGfWeapon(handle, static_cast<GFATTACH>(0))) {
-        GF_OBJ_HANDLE* obj = weapon->getObjHandles()[1];
-        if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) return obj;
-    }
-    if (GfWeapon* weapon = GfMountManager::getGfWeapon(handle, static_cast<GFATTACH>(3))) {
-        GF_OBJ_HANDLE* obj = weapon->getObjHandles()[0];
-        if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) return obj;
+    // the mounts searched in order and the weapon handle each gives: a loop (Switch 2 keeps the second -1 test,
+    // as the unrolled loop does, where two ifs fold it)
+    const struct {
+        GFATTACH attach;
+        int slot;
+    } mounts[] = {{static_cast<GFATTACH>(0), 1}, {static_cast<GFATTACH>(3), 0}};
+    for (const auto& mount : mounts) {
+        if (GfWeapon* weapon = GfMountManager::getGfWeapon(handle, mount.attach)) {
+            GF_OBJ_HANDLE* obj = weapon->getObjHandles()[mount.slot];
+            if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+                return obj;
+            }
+        }
     }
     return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
@@ -1807,7 +1819,7 @@ void GfGameUtil::addExpInn(unsigned int exp) {
         }
     }
     for (unsigned short id : drivers) {
-        fn_71002DA8FC(id, exp);
+        fn_710033CBB0(id, exp);
     }
 }
 
@@ -3594,26 +3606,19 @@ unsigned int GfGameUtil::getClearNamedTime(unsigned int enemy, GFDIFF mode) {
     if (row == 0) {
         return -1;
     }
-    SDataGame* game = GfDataManager::getDataGame();
-    unsigned long index = row;
-    unsigned int time = -1;
+    SDataGame::NamedRecord& record = GfDataManager::getDataGame()->m_namedRecords[row];
     switch (mode) {
     case 0:
-        time = game->m_namedRecords[index].m_time[0];
-        break;
+        return record.m_time[0];
     case 1:
-        time = game->m_namedRecords[index].m_time[1];
-        break;
+        return record.m_time[1];
     case 2:
-        time = game->m_namedRecords[index].m_time[2];
-        break;
+        return record.m_time[2];
     case 4:
-        time = game->m_namedRecords[index].m_time[3];
-        break;
+        return record.m_time[3];
     default:
-        break;
+        return -1;
     }
-    return time;
 }
 
 unsigned int GfGameUtil::getClearNamedTime(unsigned int enemy) {
@@ -3641,25 +3646,24 @@ void GfGameUtil::setClearNamedTime(unsigned int enemy, unsigned int time, GFDIFF
             GfGameFlag::setLocal(8, 0xFAF, count + 1);
         }
     }
-    SDataGame* game = GfDataManager::getDataGame();
-    unsigned long index = row;
+    SDataGame::NamedRecord& record = GfDataManager::getDataGame()->m_namedRecords[row];
     switch (mode) {
     case 0:
-        game->m_namedRecords[index].m_time[0] = time;
+        record.m_time[0] = time;
         break;
     case 1:
-        game->m_namedRecords[index].m_time[1] = time;
+        record.m_time[1] = time;
         break;
     case 2:
-        game->m_namedRecords[index].m_time[2] = time;
+        record.m_time[2] = time;
         break;
     case 4:
-        game->m_namedRecords[index].m_time[3] = time;
+        record.m_time[3] = time;
         break;
     default:
         break;
     }
-    game->m_namedRecords[index].m_flags |= 1 << mode;
+    record.m_flags |= 1 << mode;
 }
 
 void GfGameUtil::setIraBoneMountR(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* target, bool flag) {
@@ -3836,6 +3840,10 @@ void GfGameUtilDiff::setOptionGameDifficult(GFDIFF type) {
 
 bool GfGameUtilDiff::isEnableSpecialBgm() {
     return getActiveOptionData()->m_soundUi.m_flagF == 0;
+}
+
+bool GfGameUtilDiff::fn_7100354C60() {
+    return getActiveOptionData()->m_soundUi.m_byte39 == 2;
 }
 
 bool GfGameUtilDiff::isEnableAutoBattle() {

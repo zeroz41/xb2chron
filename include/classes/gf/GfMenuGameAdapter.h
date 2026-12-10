@@ -18,7 +18,7 @@ public:
         GfMenuAdapter::PluginSetup plugin;
     };
     // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuGameAdapter(ui::UIObjectPlugin* plugin, bool changed) : GfMenuAdapter(plugin, false, changed) {}
+    GfMenuGameAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuGameAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     // the adapter it makes for a UI object (by its handle), of a type (an index into its plugin setups)

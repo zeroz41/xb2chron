@@ -36,10 +36,15 @@ public:
     static mm::mtl::RTTI m_rtti;
 
     // the constructor clears these; what they hold is not known yet
-    unsigned char pad_1fc;
+    bool pad_1fc;  // setup copies GfInitParamMapSeamless::pad_90 (a bool)
     mm::mtl::FixStr<128> pad_200;
     mm::mtl::FixStr<128> pad_284;
 };
+
+// function in this unit's namespace: it takes no object, only GfAssetSetupMapSeamless::setup calls it. What it
+// does: copies path into out, then cuts out at its last '.'; returns false (out left whole) when there is no '.'
+// or it is the first character.
+bool fn_71001B3400(mm::mtl::FixStr<128>& out, const char* path);
 }  // namespace gf
 
 #endif

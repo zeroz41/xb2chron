@@ -28,10 +28,7 @@ public:
         const char* subRootBone;   // and the sub's
     };
 
-    // inline: 3.0.1 has no out-of-line copy (create holds its stores)
-    TwoCharaGroundSolver()
-        : m_syncDown(0), m_mainOffset(0.0f), m_subOffset(0.0f), m_mainRoot(0xFFFF), m_subRoot(0xFFFF),
-          m_enablePlacement(false), m_enableDown(false), m_enableMain(true), m_enableSub(true), m_ground(nullptr) {}
+    TwoCharaGroundSolver();  // out of line (create calls it)
     virtual ~TwoCharaGroundSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void solve(fw::UpdateInfo const&);  // slot 3

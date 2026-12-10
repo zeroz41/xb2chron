@@ -69,9 +69,7 @@ public:
     static mm::mtl::RTTI m_rtti;
 
     // the names of the fields below m_desc are not the original's
-    FootPlacementIKSolver()
-        : m_footIk(nullptr), m_footBone(0xFFFF), m_footPos(mm::Vec3::zero), m_flags(0),
-          m_groundAngle(mm::Quat::identity), m_groundRotation(mm::Quat::identity), m_ground(nullptr) {}
+    FootPlacementIKSolver();  // out of line on Switch 2 (create calls it)
 
     anm::FootPlacementIKSolver* m_footIk;  // createImpl's; the destructor releases it
     Description m_desc;  // createImpl's copy

@@ -20,13 +20,7 @@ public:
         GfMenuAdapter::PluginSetup plugin;
     };
     // inline: 3.0.1 has none (1.0.0 neither)
-    GfMenuZoneMapAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed),
-          m_converter(nullptr),
-          m_mapId(0),
-          m_param(0),
-          pad_60(0),
-          m_groupMode(false) {}
+    GfMenuZoneMapAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuZoneMapAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuZoneMapAdapter* create(unsigned int handle, unsigned int type, unsigned int mapId,

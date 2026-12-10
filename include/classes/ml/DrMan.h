@@ -281,14 +281,14 @@ public:
     unsigned char m_captureMode[2];     // 0x1D31, by s_nDblStockIdx: 1 on, 2 off
     unsigned char m_reserved1D33[3];
     unsigned char pad_1D36[0x2];
-    // 0x1D38 (SW2): apply stores m_glbSpd times pad_1D48 here; the constructor sets 1 (the name is not the original's)
+    // 0x1D38 (SW2): apply stores m_glbSpd times m_mdlSpd here; the constructor sets 1 (the name is not the original's)
     float m_scaledGlbSpd;
     float m_glbSpd;  // 0x1D3C (ScnRenderDrSys::setGlbSpd)
     float m_mpfWindRate;  // 0x1D40: apply sets m_mpfWindPower to m_glbSpd times it (the name is not the original's)
     // 0x1D44: DrMdoMpfMan::update scales its wind calculators' update by it (the name is not the original's)
     float m_mpfWindPower;
-    // 0x1D48 (SW2 only): apply scales m_glbSpd and m_mpfWindPower by it
-    float pad_1D48;
+    // 0x1D48 (SW2 only): apply scales m_glbSpd and m_mpfWindPower by it; ScnRenderDrSysParmAcc::setMdlSpd sets it
+    float m_mdlSpd;
     float m_gamma;                      // 0x1D4C, 2.2 at first
     int m_reserved1D50;
     int m_postParmIdx;                  // 0x1D54, DrMdoMat::matCall_OutLineVal reads m_postParm[this] (name inferred)
@@ -416,7 +416,9 @@ public:
     unsigned short m_pixlSetupValue;
     unsigned char pad_1F16[0x2];
     int m_reserved1F18;
-    short m_reserved1F1C;
+    // 0x1F1C (SW2): two flags; DrMdoCtlSeamAll's destructor clears both and the constructor zeroes them with one
+    // halfword store (the name is not the original's)
+    bool m_seamAllFlag[2];
     bool m_reserved1F1E[2];
     // 0x1F20 (SW2): DrPixlMan::getDepthObj picks the depth target by s_nDblIdx while set, else the first (the name
     // is not the original's)

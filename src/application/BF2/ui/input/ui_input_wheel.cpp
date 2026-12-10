@@ -27,8 +27,7 @@ static inline bool isObject(unsigned int handle) {
     return acc.m_object != nullptr;
 }
 
-UIInputSwitcher::UIInputSwitcher(unsigned int num) : m_objects(), m_active(-1) {
-    m_objects.setAllocator(UIUtil::getProgAllocator());
+UIInputSwitcher::UIInputSwitcher(unsigned int num) : m_objects(UIUtil::getProgAllocator()), m_active(-1) {
     m_objects.reserve(num);
 }
 
@@ -44,8 +43,18 @@ void UIInputSwitcher::clearInputObject() {
     }
 }
 
-// setInputObject (0x710067B43C): not identical yet (the closest candidate tests the handle before
-// the index)
+bool UIInputSwitcher::setInputObject(unsigned int index, unsigned int handle) {
+    if (UIInputManager::get() == nullptr || index >= m_objects.size() || !isObject(handle)) {
+        return false;
+    }
+    unsigned int input = UIInputManager::get()->searchInputHandle(handle);
+    if (input == 0) {
+        return false;
+    }
+    UIInputManager::get()->disableInput(input);
+    m_objects[index] = handle;
+    return true;
+}
 
 unsigned int UIInputSwitcher::getInputObject(unsigned int index) {
     if (UIInputManager::get() == nullptr || index >= m_objects.size()) {
@@ -92,6 +101,10 @@ void UIInputSwitcher::enable(unsigned int index) {
         }
     }
 }
+
+UIInputWheel::UIInputWheel(unsigned int id, unsigned int handle, const WheelSetup& setup)
+    : UIInputLayer(id, handle, setup), m_startAngle(setup.m_startAngle), m_angleRange(setup.m_angleRange),
+      m_selectDir(0) {}
 
 UIInputWheel::~UIInputWheel() {
     ;  // stores the table (a statement the build compiles away)

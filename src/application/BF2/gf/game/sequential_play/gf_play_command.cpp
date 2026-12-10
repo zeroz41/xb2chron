@@ -44,6 +44,7 @@
 #include "classes/fw/Framework.h"
 #include "classes/ml/Scn.h"
 #include "ml/ScnRenderDrSysParmAcc.h"
+#include "fw/RenderParam.h"
 #include "classes/gf/GfPlayComIraCampSave.h"
 #include "gf/GfReqParam.h"
 #include "gf/GfReqCommand.h"
@@ -550,12 +551,13 @@ bool GfPlayComEventFade::update(const fw::UpdateInfo& info, bool flag) {
     }
     m_time += info.m_deltaTime;
     if (m_time < 5.0f) {
-        ml::ScnRenderDrSysParmAcc acc;
-        if (acc.isSeamMapRead()) {
+        // Switch 2 sets DrMan's word at 0x1DC0 to 4 first and asks fw::RenderParam
+        fw::RenderParam::fn_710018FA70(4);
+        if (fw::RenderParam::isSeamMapRead()) {
             return false;
         }
     }
-    unsigned int frames = m_fadeTime / GfInfo::m_fSecPerFrame;
+    unsigned int frames = m_fadeTime / GfInfo::fn_7100397F70();
     SCOM_FADE::create(0, frames, mm::Col4::zero);
     SCOM_FADE::create(1, frames, mm::Col4::zero);
     SCOM_FADE::create(2, frames, mm::Col4::zero);

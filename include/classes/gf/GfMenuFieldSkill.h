@@ -91,10 +91,7 @@ public:
         GfMenuCallContext* m_context;
     };
 
-    GfMenuFieldSkill() : m_fsm(getAllocator(ALLOCATOR(0))), m_context(nullptr), m_resultContext(nullptr),
-                         m_totalContext(nullptr), m_waitFrames(0), m_nextState(0), m_skipped(false) {
-        m_context = GfMenuCallContext::create();
-    }
+    GfMenuFieldSkill(const GfSetupParam& param);  // build's (Switch 2 builds it out of line; param not read)
     virtual ~GfMenuFieldSkill();  // slot 0
 
     static void build(const GfSetupParam& param);

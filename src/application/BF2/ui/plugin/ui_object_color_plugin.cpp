@@ -10,6 +10,8 @@
 
 namespace ui {
 
+UIObjectColorPlugin::UIObjectColorPlugin() : m_color(1.0f, 1.0f, 1.0f), m_colorMode(0) {}
+
 UIObjectColorPlugin::~UIObjectColorPlugin() {
     ;  // the original stores the table before the base's destructor; clang drops the store for an empty body
 }

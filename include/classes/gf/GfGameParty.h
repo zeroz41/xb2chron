@@ -74,6 +74,11 @@ public:
     // blade's ninth handle is only checked), the weapon into its driver's GfWeapon list by its mount index
     void buildObjBlade(gf::GF_OBJ_HANDLE* handle);
     void buildObjWeapon(gf::GF_OBJ_HANDLE* handle);
+    // destroyedObject's driver and blade cases (2.0.0 names both; Switch 2 inlines the driver one and calls the blade
+    // one without a this): skipped for setups made with create type 3 (a blade's also 2); the slot lookups' results
+    // go unused
+    void destroyObjDriver(gf::GF_OBJ_HANDLE* handle);
+    void destroyObjBlade(gf::GF_OBJ_HANDLE* handle);
     // gives the member at an index a new status property with the hit points given (the second argument is unused)
     static void createPartyStatusProperty(unsigned int index, unsigned int, unsigned int hp);
     // the driver slot's blade set to start battles with: its driver's current one

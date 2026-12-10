@@ -21,6 +21,10 @@
 
 namespace gf {
 
+GfMountManager::GfMountManager(const GfSetupParam& param) : m_nextHandle(nullptr), m_active(false) {
+    initialize(param);
+}
+
 GfMountManager::~GfMountManager() {}
 
 void GfMountManager::build(const GfSetupParam& param) {

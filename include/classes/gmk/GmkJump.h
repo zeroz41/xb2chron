@@ -94,7 +94,9 @@ public:
     // create's squared distance from BDAT 0x7B member 1 (update shows the icon within it of the data's start
     // position, DistCond::isMatch; the name is not the original's)
     float m_iconDistSq = 0.0f;
-    unsigned char pad_78 = 0;  // reqRecreateIcon clears it and makes the icon again when it was set
+    // reqRecreateIcon clears it and makes the icon again when it was set; a bool on Switch 2 (reqRecreateIcon
+    // tests it with cmp #1)
+    bool pad_78 = false;
     // the icon effect's SendParam::m_flagB (validateIconPos); the data ends here: Vector<T>::expand's implicit copy
     // copies up to it; the rest is alignment
     unsigned char pad_79 = 1;

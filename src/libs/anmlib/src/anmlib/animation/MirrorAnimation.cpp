@@ -62,4 +62,30 @@ int MirrorAnimation::getImplType() const {
     return m_pOriginal->m_pAnimation->getImplType();
 }
 
+Binding* MirrorAnimation::createBinding() {
+    unsigned int count = m_pOriginal->m_indexTable.size();
+    mm::mtl::IAllocator* pAllocator = m_pAllocator;
+    // the index table follows the binding in one allocation
+    unsigned int size = sizeof(Binding) + count * sizeof(short);
+    Binding* pBinding = new (pAllocator->allocate(size, 8)) Binding(pAllocator);
+    pBinding->m_pAnimation = this;
+    addRef();
+    pBinding->m_indexTable.m_pElements = reinterpret_cast<short*>(pBinding + 1);
+    pBinding->m_indexTable.m_size = count;
+    for (unsigned short i = 0; i < count; i++) {
+        short index = m_pMapper->m_pairs[i];
+        if (index < 0) {
+            index = m_pOriginal->m_indexTable[i];
+        }
+        pBinding->m_indexTable[i] = index;
+    }
+    unsigned int extraCount = m_pOriginal->m_extraBindings.size();
+    if (extraCount != 0) {
+        pBinding->m_extraBindings.m_pElements = m_pOriginal->m_extraBindings.m_pElements;
+        pBinding->m_extraBindings.m_size = extraCount;
+    }
+    pBinding->addRef();
+    return pBinding;
+}
+
 }  // namespace anm

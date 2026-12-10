@@ -10,6 +10,15 @@
 
 namespace ui {
 
+UIObjectDockPlugin::UIObjectDockPlugin(unsigned int target)
+    : m_target(target), m_offset(0, 0), m_side(0), m_align(0), m_inside(0) {
+    m_area.x = 0;
+    m_area.y = 0;
+    m_area.w = 0;
+    m_area.h = 0;
+    UIUtil::isValid(target);
+}
+
 UIObjectDockPlugin::~UIObjectDockPlugin() {
     ;  // the original stores the table and returns; clang drops the store for an empty body
 }

@@ -98,6 +98,21 @@ inline ENHANCE_EFFECT_DATA* FindEnhanceEffect(
 }
 }  // namespace
 
+// Switch 2 has no out-of-line copy: both Initialize functions carry its code (Switch 1's stood in
+// CharacterParameter.cpp)
+inline void CharacterParameter::TailInitialize(gf::GF_OBJ_HANDLE* handle) {
+    if (BattleGlobal::sys()->m_challengeAnySuccess) {
+        m_flags622_11 = false;
+        return;
+    }
+    if (IsBlade(false)) {
+        m_flags622_11 = gf::GfDataBlade::isDummyBlade(m_enArrangeID);
+    } else {
+        gf::DataParamAcc acc(handle);
+        m_flags622_11 = acc.isScenarioMask();
+    }
+}
+
 PlayerParameter::PlayerParameter()
     : m_artsPaletteData(nullptr), pad_630(-1), pad_634(0.0f), pad_638(0.0f), pad_63c(0), m_artsPaletteNum(0),
       m_bladeChangeType(0), m_isMindEye(false), pad_643(true) {}

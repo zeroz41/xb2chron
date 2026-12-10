@@ -501,7 +501,9 @@ public:
     // ResetEnhance clears it (one memset of 0x36; meaning unknown)
     // bit (effect & 7) of byte effect >> 3 set for each effect in m_enhances (mutable: InitializeEnhance is const)
     mutable unsigned char pad_5ec[0x36];
-    unsigned short m_flags622_0 : 1;  // unknown
+    // unknown; bool: the original tests it and m_hasHateTarget with one tbz each, an unsigned short folds the
+    // two into one mask compare
+    bool m_flags622_0 : 1;
     // GetHateTarget answers -1 while it is clear (the name is not the original's)
     bool m_hasHateTarget : 1;
     // slot 65 (IsBlade) returns it (unknown)

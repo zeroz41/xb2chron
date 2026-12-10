@@ -6086,244 +6086,252 @@ int GfBdatRsc::getRSC_PcWpnMenuImageID(unsigned int id) const {
     return _gfbrs::getRSC_PcWpnMenuImageID(*m_fpRSC_PcWpn, id);
 }
 
+// the slots' getters of getRSC_PcWpnMountWpnInR (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*rscPcWpnMountWpnInRGetters[])(const CBdatWrapper&, unsigned int) = {
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn01rIn,
+    _gfbrs::getRSC_PcWpnMountWpn02rIn,
+    _gfbrs::getRSC_PcWpnMountWpn03rIn,
+    _gfbrs::getRSC_PcWpnMountWpn04rIn,
+    _gfbrs::getRSC_PcWpnMountWpn05rIn,
+    _gfbrs::getRSC_PcWpnMountWpn06rIn,
+    _gfbrs::getRSC_PcWpnMountWpn07rIn,
+    _gfbrs::getRSC_PcWpnMountWpn08rIn,
+    _gfbrs::getRSC_PcWpnMountWpn09rIn,
+    _gfbrs::getRSC_PcWpnMountWpn10rIn,
+    _gfbrs::getRSC_PcWpnMountWpn11rIn,
+    _gfbrs::getRSC_PcWpnMountWpn12rIn,
+    _gfbrs::getRSC_PcWpnMountWpn13rIn,
+    _gfbrs::getRSC_PcWpnMountWpn14rIn,
+    _gfbrs::getRSC_PcWpnMountWpn15rIn,
+    _gfbrs::getRSC_PcWpnMountWpn16rIn,
+    _gfbrs::getRSC_PcWpnMountWpn17rIn,
+    _gfbrs::getRSC_PcWpnMountWpn18rIn,
+    _gfbrs::getRSC_PcWpnMountWpn19rIn,
+    _gfbrs::getRSC_PcWpnMountWpn20rIn,
+    _gfbrs::getRSC_PcWpnMountWpn21rIn,
+    _gfbrs::getRSC_PcWpnMountWpn22rIn,
+    _gfbrs::getRSC_PcWpnMountWpn23rIn,
+    _gfbrs::getRSC_PcWpnMountWpn24rIn,
+    _gfbrs::getRSC_PcWpnMountWpn25rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn28rIn,
+    _gfbrs::getRSC_PcWpnMountWpn29rIn,
+    _gfbrs::getRSC_PcWpnMountWpn30rIn,
+    _gfbrs::getRSC_PcWpnMountWpn31rIn,
+    _gfbrs::getRSC_PcWpnMountWpn32rIn,
+    _gfbrs::getRSC_PcWpnMountWpn33rIn,
+    _gfbrs::getRSC_PcWpnMountWpn34rIn,
+    _gfbrs::getRSC_PcWpnMountWpn35rIn,
+    _gfbrs::getRSC_PcWpnMountWpn36rIn,
+    _gfbrs::getRSC_PcWpnMountWpn37rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+    _gfbrs::getRSC_PcWpnMountWpn26rIn,
+};
+
 const char* GfBdatRsc::getRSC_PcWpnMountWpnInR(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn01rIn,
-        _gfbrs::getRSC_PcWpnMountWpn02rIn,
-        _gfbrs::getRSC_PcWpnMountWpn03rIn,
-        _gfbrs::getRSC_PcWpnMountWpn04rIn,
-        _gfbrs::getRSC_PcWpnMountWpn05rIn,
-        _gfbrs::getRSC_PcWpnMountWpn06rIn,
-        _gfbrs::getRSC_PcWpnMountWpn07rIn,
-        _gfbrs::getRSC_PcWpnMountWpn08rIn,
-        _gfbrs::getRSC_PcWpnMountWpn09rIn,
-        _gfbrs::getRSC_PcWpnMountWpn10rIn,
-        _gfbrs::getRSC_PcWpnMountWpn11rIn,
-        _gfbrs::getRSC_PcWpnMountWpn12rIn,
-        _gfbrs::getRSC_PcWpnMountWpn13rIn,
-        _gfbrs::getRSC_PcWpnMountWpn14rIn,
-        _gfbrs::getRSC_PcWpnMountWpn15rIn,
-        _gfbrs::getRSC_PcWpnMountWpn16rIn,
-        _gfbrs::getRSC_PcWpnMountWpn17rIn,
-        _gfbrs::getRSC_PcWpnMountWpn18rIn,
-        _gfbrs::getRSC_PcWpnMountWpn19rIn,
-        _gfbrs::getRSC_PcWpnMountWpn20rIn,
-        _gfbrs::getRSC_PcWpnMountWpn21rIn,
-        _gfbrs::getRSC_PcWpnMountWpn22rIn,
-        _gfbrs::getRSC_PcWpnMountWpn23rIn,
-        _gfbrs::getRSC_PcWpnMountWpn24rIn,
-        _gfbrs::getRSC_PcWpnMountWpn25rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn28rIn,
-        _gfbrs::getRSC_PcWpnMountWpn29rIn,
-        _gfbrs::getRSC_PcWpnMountWpn30rIn,
-        _gfbrs::getRSC_PcWpnMountWpn31rIn,
-        _gfbrs::getRSC_PcWpnMountWpn32rIn,
-        _gfbrs::getRSC_PcWpnMountWpn33rIn,
-        _gfbrs::getRSC_PcWpnMountWpn34rIn,
-        _gfbrs::getRSC_PcWpnMountWpn35rIn,
-        _gfbrs::getRSC_PcWpnMountWpn36rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-        _gfbrs::getRSC_PcWpnMountWpn26rIn,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = rscPcWpnMountWpnInRGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpRSC_PcWpnMount, id);
     }
     return "";
 }
+
+// the slots' getters of getRSC_PcWpnMountWpnInL (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*rscPcWpnMountWpnInLGetters[])(const CBdatWrapper&, unsigned int) = {
+    nullptr,
+    nullptr,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn03lIn,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn05lIn,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn07lIn,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn09lIn,
+    _gfbrs::getRSC_PcWpnMountWpn10lIn,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn12lIn,
+    nullptr,
+    nullptr,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn16lIn,
+    nullptr,
+    nullptr,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn20lIn,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn22lIn,
+    _gfbrs::getRSC_PcWpnMountWpn23lIn,
+    _gfbrs::getRSC_PcWpnMountWpn24lIn,
+    _gfbrs::getRSC_PcWpnMountWpn25lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn28lIn,
+    _gfbrs::getRSC_PcWpnMountWpn29lIn,
+    _gfbrs::getRSC_PcWpnMountWpn30lIn,
+    _gfbrs::getRSC_PcWpnMountWpn31lIn,
+    _gfbrs::getRSC_PcWpnMountWpn32lIn,
+    _gfbrs::getRSC_PcWpnMountWpn33lIn,
+    _gfbrs::getRSC_PcWpnMountWpn34lIn,
+    _gfbrs::getRSC_PcWpnMountWpn35lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+    _gfbrs::getRSC_PcWpnMountWpn26lIn,
+};
 
 const char* GfBdatRsc::getRSC_PcWpnMountWpnInL(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        nullptr,
-        nullptr,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn03lIn,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn05lIn,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn07lIn,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn09lIn,
-        _gfbrs::getRSC_PcWpnMountWpn10lIn,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn12lIn,
-        nullptr,
-        nullptr,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn16lIn,
-        nullptr,
-        nullptr,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn20lIn,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn22lIn,
-        _gfbrs::getRSC_PcWpnMountWpn23lIn,
-        _gfbrs::getRSC_PcWpnMountWpn24lIn,
-        _gfbrs::getRSC_PcWpnMountWpn25lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn28lIn,
-        _gfbrs::getRSC_PcWpnMountWpn29lIn,
-        _gfbrs::getRSC_PcWpnMountWpn30lIn,
-        _gfbrs::getRSC_PcWpnMountWpn31lIn,
-        _gfbrs::getRSC_PcWpnMountWpn32lIn,
-        _gfbrs::getRSC_PcWpnMountWpn33lIn,
-        _gfbrs::getRSC_PcWpnMountWpn34lIn,
-        _gfbrs::getRSC_PcWpnMountWpn35lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-        _gfbrs::getRSC_PcWpnMountWpn26lIn,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = rscPcWpnMountWpnInLGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpRSC_PcWpnMount, id);
     }
     return "";
 }
+
+// the slots' getters of getRSC_PcWpnMountWpnOutR (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*rscPcWpnMountWpnOutRGetters[])(const CBdatWrapper&, unsigned int) = {
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn01rOut,
+    _gfbrs::getRSC_PcWpnMountWpn02rOut,
+    _gfbrs::getRSC_PcWpnMountWpn03rOut,
+    _gfbrs::getRSC_PcWpnMountWpn04rOut,
+    _gfbrs::getRSC_PcWpnMountWpn05rOut,
+    _gfbrs::getRSC_PcWpnMountWpn06rOut,
+    _gfbrs::getRSC_PcWpnMountWpn07rOut,
+    _gfbrs::getRSC_PcWpnMountWpn08rOut,
+    _gfbrs::getRSC_PcWpnMountWpn09rOut,
+    _gfbrs::getRSC_PcWpnMountWpn10rOut,
+    _gfbrs::getRSC_PcWpnMountWpn11rOut,
+    _gfbrs::getRSC_PcWpnMountWpn12rOut,
+    _gfbrs::getRSC_PcWpnMountWpn13rOut,
+    _gfbrs::getRSC_PcWpnMountWpn14rOut,
+    _gfbrs::getRSC_PcWpnMountWpn15rOut,
+    _gfbrs::getRSC_PcWpnMountWpn16rOut,
+    _gfbrs::getRSC_PcWpnMountWpn17rOut,
+    _gfbrs::getRSC_PcWpnMountWpn18rOut,
+    _gfbrs::getRSC_PcWpnMountWpn19rOut,
+    _gfbrs::getRSC_PcWpnMountWpn20rOut,
+    _gfbrs::getRSC_PcWpnMountWpn21rOut,
+    _gfbrs::getRSC_PcWpnMountWpn22rOut,
+    _gfbrs::getRSC_PcWpnMountWpn23rOut,
+    _gfbrs::getRSC_PcWpnMountWpn24rOut,
+    _gfbrs::getRSC_PcWpnMountWpn25rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn28rOut,
+    _gfbrs::getRSC_PcWpnMountWpn29rOut,
+    _gfbrs::getRSC_PcWpnMountWpn30rOut,
+    _gfbrs::getRSC_PcWpnMountWpn31rOut,
+    _gfbrs::getRSC_PcWpnMountWpn32rOut,
+    _gfbrs::getRSC_PcWpnMountWpn33rOut,
+    _gfbrs::getRSC_PcWpnMountWpn34rOut,
+    _gfbrs::getRSC_PcWpnMountWpn35rOut,
+    _gfbrs::getRSC_PcWpnMountWpn36rOut,
+    _gfbrs::getRSC_PcWpnMountWpn37rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+    _gfbrs::getRSC_PcWpnMountWpn26rOut,
+};
 
 const char* GfBdatRsc::getRSC_PcWpnMountWpnOutR(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn01rOut,
-        _gfbrs::getRSC_PcWpnMountWpn02rOut,
-        _gfbrs::getRSC_PcWpnMountWpn03rOut,
-        _gfbrs::getRSC_PcWpnMountWpn04rOut,
-        _gfbrs::getRSC_PcWpnMountWpn05rOut,
-        _gfbrs::getRSC_PcWpnMountWpn06rOut,
-        _gfbrs::getRSC_PcWpnMountWpn07rOut,
-        _gfbrs::getRSC_PcWpnMountWpn08rOut,
-        _gfbrs::getRSC_PcWpnMountWpn09rOut,
-        _gfbrs::getRSC_PcWpnMountWpn10rOut,
-        _gfbrs::getRSC_PcWpnMountWpn11rOut,
-        _gfbrs::getRSC_PcWpnMountWpn12rOut,
-        _gfbrs::getRSC_PcWpnMountWpn13rOut,
-        _gfbrs::getRSC_PcWpnMountWpn14rOut,
-        _gfbrs::getRSC_PcWpnMountWpn15rOut,
-        _gfbrs::getRSC_PcWpnMountWpn16rOut,
-        _gfbrs::getRSC_PcWpnMountWpn17rOut,
-        _gfbrs::getRSC_PcWpnMountWpn18rOut,
-        _gfbrs::getRSC_PcWpnMountWpn19rOut,
-        _gfbrs::getRSC_PcWpnMountWpn20rOut,
-        _gfbrs::getRSC_PcWpnMountWpn21rOut,
-        _gfbrs::getRSC_PcWpnMountWpn22rOut,
-        _gfbrs::getRSC_PcWpnMountWpn23rOut,
-        _gfbrs::getRSC_PcWpnMountWpn24rOut,
-        _gfbrs::getRSC_PcWpnMountWpn25rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn28rOut,
-        _gfbrs::getRSC_PcWpnMountWpn29rOut,
-        _gfbrs::getRSC_PcWpnMountWpn30rOut,
-        _gfbrs::getRSC_PcWpnMountWpn31rOut,
-        _gfbrs::getRSC_PcWpnMountWpn32rOut,
-        _gfbrs::getRSC_PcWpnMountWpn33rOut,
-        _gfbrs::getRSC_PcWpnMountWpn34rOut,
-        _gfbrs::getRSC_PcWpnMountWpn35rOut,
-        _gfbrs::getRSC_PcWpnMountWpn36rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-        _gfbrs::getRSC_PcWpnMountWpn26rOut,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = rscPcWpnMountWpnOutRGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpRSC_PcWpnMount, id);
     }
     return "";
 }
 
+// the slots' getters of getRSC_PcWpnMountWpnOutL (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*rscPcWpnMountWpnOutLGetters[])(const CBdatWrapper&, unsigned int) = {
+    nullptr,
+    nullptr,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn03lOut,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn05lOut,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn07lOut,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn09lOut,
+    _gfbrs::getRSC_PcWpnMountWpn10lOut,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn12lOut,
+    nullptr,
+    nullptr,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn16lOut,
+    nullptr,
+    nullptr,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn20lOut,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn22lOut,
+    _gfbrs::getRSC_PcWpnMountWpn23lOut,
+    _gfbrs::getRSC_PcWpnMountWpn24lOut,
+    _gfbrs::getRSC_PcWpnMountWpn25lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    nullptr,
+    _gfbrs::getRSC_PcWpnMountWpn28lOut,
+    _gfbrs::getRSC_PcWpnMountWpn29lOut,
+    _gfbrs::getRSC_PcWpnMountWpn30lOut,
+    _gfbrs::getRSC_PcWpnMountWpn31lOut,
+    _gfbrs::getRSC_PcWpnMountWpn32lOut,
+    _gfbrs::getRSC_PcWpnMountWpn33lOut,
+    _gfbrs::getRSC_PcWpnMountWpn34lOut,
+    _gfbrs::getRSC_PcWpnMountWpn35lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+    _gfbrs::getRSC_PcWpnMountWpn26lOut,
+};
+
 const char* GfBdatRsc::getRSC_PcWpnMountWpnOutL(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        nullptr,
-        nullptr,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn03lOut,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn05lOut,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn07lOut,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn09lOut,
-        _gfbrs::getRSC_PcWpnMountWpn10lOut,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn12lOut,
-        nullptr,
-        nullptr,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn16lOut,
-        nullptr,
-        nullptr,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn20lOut,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn22lOut,
-        _gfbrs::getRSC_PcWpnMountWpn23lOut,
-        _gfbrs::getRSC_PcWpnMountWpn24lOut,
-        _gfbrs::getRSC_PcWpnMountWpn25lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        nullptr,
-        _gfbrs::getRSC_PcWpnMountWpn28lOut,
-        _gfbrs::getRSC_PcWpnMountWpn29lOut,
-        _gfbrs::getRSC_PcWpnMountWpn30lOut,
-        _gfbrs::getRSC_PcWpnMountWpn31lOut,
-        _gfbrs::getRSC_PcWpnMountWpn32lOut,
-        _gfbrs::getRSC_PcWpnMountWpn33lOut,
-        _gfbrs::getRSC_PcWpnMountWpn34lOut,
-        _gfbrs::getRSC_PcWpnMountWpn35lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-        _gfbrs::getRSC_PcWpnMountWpn26lOut,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = rscPcWpnMountWpnOutLGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpRSC_PcWpnMount, id);
     }
@@ -6386,159 +6394,171 @@ unsigned int GfBdatRsc::getDriverParamExtMountCond(unsigned int id) const {
     return _gfbrs::getDriverParamExtMountCond(*m_fpDriverParam, id);
 }
 
+// the slots' getters of getVoiceTableDriver (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*voiceTableDriverGetters[])(const CBdatWrapper&, unsigned int) = {
+    _gfbrs::getVoiceTableDriver1,
+    _gfbrs::getVoiceTableDriver2,
+    _gfbrs::getVoiceTableDriver3,
+    _gfbrs::getVoiceTableDriver4,
+    _gfbrs::getVoiceTableDriver5,
+    _gfbrs::getVoiceTableDriver6,
+};
+
 const char* GfBdatRsc::getVoiceTableDriver(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        _gfbrs::getVoiceTableDriver1,
-        _gfbrs::getVoiceTableDriver2,
-        _gfbrs::getVoiceTableDriver3,
-        _gfbrs::getVoiceTableDriver4,
-        _gfbrs::getVoiceTableDriver5,
-        _gfbrs::getVoiceTableDriver6,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = voiceTableDriverGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpVoiceTable, id);
     }
     return "";
 }
+
+// the slots' getters of getVoiceTableIra (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*voiceTableIraGetters[])(const CBdatWrapper&, unsigned int) = {
+    _gfbrs::getVoiceTableIra1,
+    _gfbrs::getVoiceTableIra2,
+    _gfbrs::getVoiceTableIra3,
+    _gfbrs::getVoiceTableIra4,
+    _gfbrs::getVoiceTableIra5,
+    _gfbrs::getVoiceTableIra6,
+    _gfbrs::getVoiceTableIra7,
+    _gfbrs::getVoiceTableIra8,
+    _gfbrs::getVoiceTableIra9,
+};
 
 const char* GfBdatRsc::getVoiceTableIra(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        _gfbrs::getVoiceTableIra1,
-        _gfbrs::getVoiceTableIra2,
-        _gfbrs::getVoiceTableIra3,
-        _gfbrs::getVoiceTableIra4,
-        _gfbrs::getVoiceTableIra5,
-        _gfbrs::getVoiceTableIra6,
-        _gfbrs::getVoiceTableIra7,
-        _gfbrs::getVoiceTableIra8,
-        _gfbrs::getVoiceTableIra9,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = voiceTableIraGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpVoiceTable, id);
     }
     return "";
 }
 
+// the slots' getters of getVoiceTableBladeBlade (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*voiceTableBladeBladeGetters[])(const CBdatWrapper&, unsigned int) = {
+    _gfbrs::getVoiceTableBladeBlade1,
+    _gfbrs::getVoiceTableBladeBlade2,
+    _gfbrs::getVoiceTableBladeBlade3,
+    _gfbrs::getVoiceTableBladeBlade4,
+    _gfbrs::getVoiceTableBladeBlade5,
+    _gfbrs::getVoiceTableBladeBlade6,
+    _gfbrs::getVoiceTableBladeBlade7,
+    _gfbrs::getVoiceTableBladeBlade8,
+    _gfbrs::getVoiceTableBladeBlade9,
+    _gfbrs::getVoiceTableBladeBlade10,
+    _gfbrs::getVoiceTableBladeBlade11,
+};
+
 const char* GfBdatRsc::getVoiceTableBladeBlade(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        _gfbrs::getVoiceTableBladeBlade1,
-        _gfbrs::getVoiceTableBladeBlade2,
-        _gfbrs::getVoiceTableBladeBlade3,
-        _gfbrs::getVoiceTableBladeBlade4,
-        _gfbrs::getVoiceTableBladeBlade5,
-        _gfbrs::getVoiceTableBladeBlade6,
-        _gfbrs::getVoiceTableBladeBlade7,
-        _gfbrs::getVoiceTableBladeBlade8,
-        _gfbrs::getVoiceTableBladeBlade9,
-        _gfbrs::getVoiceTableBladeBlade10,
-        _gfbrs::getVoiceTableBladeBlade11,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = voiceTableBladeBladeGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpVoiceTableBlade, id);
     }
     return "";
 }
 
+// the slots' getters of getVoiceTableRareBlade (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*voiceTableRareBladeGetters[])(const CBdatWrapper&, unsigned int) = {
+    _gfbrs::getVoiceTableRareRareBlade1,
+    _gfbrs::getVoiceTableRareRareBlade2,
+    _gfbrs::getVoiceTableRareRareBlade3,
+    _gfbrs::getVoiceTableRareRareBlade4,
+    _gfbrs::getVoiceTableRareRareBlade5,
+    _gfbrs::getVoiceTableRareRareBlade6,
+    _gfbrs::getVoiceTableRareRareBlade7,
+    _gfbrs::getVoiceTableRareRareBlade8,
+    _gfbrs::getVoiceTableRareRareBlade9,
+    _gfbrs::getVoiceTableRareRareBlade10,
+    _gfbrs::getVoiceTableRareRareBlade11,
+    _gfbrs::getVoiceTableRareRareBlade12,
+    _gfbrs::getVoiceTableRareRareBlade13,
+    _gfbrs::getVoiceTableRareRareBlade14,
+    _gfbrs::getVoiceTableRareRareBlade15,
+    _gfbrs::getVoiceTableRareRareBlade16,
+    _gfbrs::getVoiceTableRareRareBlade17,
+    _gfbrs::getVoiceTableRareRareBlade18,
+    _gfbrs::getVoiceTableRareRareBlade19,
+    _gfbrs::getVoiceTableRareRareBlade20,
+    _gfbrs::getVoiceTableRareRareBlade21,
+    _gfbrs::getVoiceTableRareRareBlade22,
+    _gfbrs::getVoiceTableRareRareBlade23,
+    _gfbrs::getVoiceTableRareRareBlade24,
+    _gfbrs::getVoiceTableRareRareBlade25,
+    _gfbrs::getVoiceTableRareRareBlade26,
+    _gfbrs::getVoiceTableRareRareBlade27,
+    _gfbrs::getVoiceTableRareRareBlade28,
+    _gfbrs::getVoiceTableRareRareBlade29,
+    _gfbrs::getVoiceTableRareRareBlade30,
+    _gfbrs::getVoiceTableRareRareBlade31,
+    _gfbrs::getVoiceTableRareRareBlade32,
+    _gfbrs::getVoiceTableRareRareBlade33,
+    _gfbrs::getVoiceTableRareRareBlade34,
+    _gfbrs::getVoiceTableRareRareBlade35,
+    _gfbrs::getVoiceTableRareRareBlade36,
+    _gfbrs::getVoiceTableRareRareBlade37,
+    _gfbrs::getVoiceTableRareRareBlade38,
+    _gfbrs::getVoiceTableRareRareBlade39,
+    _gfbrs::getVoiceTableRareRareBlade40,
+    _gfbrs::getVoiceTableRareRareBlade41,
+    _gfbrs::getVoiceTableRareRareBlade42,
+    _gfbrs::getVoiceTableRareRareBlade43,
+    _gfbrs::getVoiceTableRareRareBlade44,
+    _gfbrs::getVoiceTableRareRareBlade45,
+    _gfbrs::getVoiceTableRareRareBlade46,
+};
+
 const char* GfBdatRsc::getVoiceTableRareBlade(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        _gfbrs::getVoiceTableRareRareBlade1,
-        _gfbrs::getVoiceTableRareRareBlade2,
-        _gfbrs::getVoiceTableRareRareBlade3,
-        _gfbrs::getVoiceTableRareRareBlade4,
-        _gfbrs::getVoiceTableRareRareBlade5,
-        _gfbrs::getVoiceTableRareRareBlade6,
-        _gfbrs::getVoiceTableRareRareBlade7,
-        _gfbrs::getVoiceTableRareRareBlade8,
-        _gfbrs::getVoiceTableRareRareBlade9,
-        _gfbrs::getVoiceTableRareRareBlade10,
-        _gfbrs::getVoiceTableRareRareBlade11,
-        _gfbrs::getVoiceTableRareRareBlade12,
-        _gfbrs::getVoiceTableRareRareBlade13,
-        _gfbrs::getVoiceTableRareRareBlade14,
-        _gfbrs::getVoiceTableRareRareBlade15,
-        _gfbrs::getVoiceTableRareRareBlade16,
-        _gfbrs::getVoiceTableRareRareBlade17,
-        _gfbrs::getVoiceTableRareRareBlade18,
-        _gfbrs::getVoiceTableRareRareBlade19,
-        _gfbrs::getVoiceTableRareRareBlade20,
-        _gfbrs::getVoiceTableRareRareBlade21,
-        _gfbrs::getVoiceTableRareRareBlade22,
-        _gfbrs::getVoiceTableRareRareBlade23,
-        _gfbrs::getVoiceTableRareRareBlade24,
-        _gfbrs::getVoiceTableRareRareBlade25,
-        _gfbrs::getVoiceTableRareRareBlade26,
-        _gfbrs::getVoiceTableRareRareBlade27,
-        _gfbrs::getVoiceTableRareRareBlade28,
-        _gfbrs::getVoiceTableRareRareBlade29,
-        _gfbrs::getVoiceTableRareRareBlade30,
-        _gfbrs::getVoiceTableRareRareBlade31,
-        _gfbrs::getVoiceTableRareRareBlade32,
-        _gfbrs::getVoiceTableRareRareBlade33,
-        _gfbrs::getVoiceTableRareRareBlade34,
-        _gfbrs::getVoiceTableRareRareBlade35,
-        _gfbrs::getVoiceTableRareRareBlade36,
-        _gfbrs::getVoiceTableRareRareBlade37,
-        _gfbrs::getVoiceTableRareRareBlade38,
-        _gfbrs::getVoiceTableRareRareBlade39,
-        _gfbrs::getVoiceTableRareRareBlade40,
-        _gfbrs::getVoiceTableRareRareBlade41,
-        _gfbrs::getVoiceTableRareRareBlade42,
-        _gfbrs::getVoiceTableRareRareBlade43,
-        _gfbrs::getVoiceTableRareRareBlade44,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = voiceTableRareBladeGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpVoiceTableRare, id);
     }
     return "";
 }
 
+// the slots' getters of getVoiceTableCommonCommonBlade (the name is not the original's). Not static: the original keeps the null
+// check below (cbz, "" fallback), which clang folds away for an internal table it can prove constant.
+const char* (*voiceTableCommonCommonBladeGetters[])(const CBdatWrapper&, unsigned int) = {
+    _gfbrs::getVoiceTableCommonCommonBlade1,
+    _gfbrs::getVoiceTableCommonCommonBlade2,
+    _gfbrs::getVoiceTableCommonCommonBlade3,
+    _gfbrs::getVoiceTableCommonCommonBlade4,
+    _gfbrs::getVoiceTableCommonCommonBlade5,
+    _gfbrs::getVoiceTableCommonCommonBlade6,
+    _gfbrs::getVoiceTableCommonCommonBlade7,
+    _gfbrs::getVoiceTableCommonCommonBlade8,
+    _gfbrs::getVoiceTableCommonCommonBlade9,
+    _gfbrs::getVoiceTableCommonCommonBlade10,
+    _gfbrs::getVoiceTableCommonCommonBlade11,
+    _gfbrs::getVoiceTableCommonCommonBlade12,
+    _gfbrs::getVoiceTableCommonCommonBlade13,
+    _gfbrs::getVoiceTableCommonCommonBlade14,
+    _gfbrs::getVoiceTableCommonCommonBlade15,
+    _gfbrs::getVoiceTableCommonCommonBlade16,
+    _gfbrs::getVoiceTableCommonCommonBlade17,
+    _gfbrs::getVoiceTableCommonCommonBlade18,
+    _gfbrs::getVoiceTableCommonCommonBlade19,
+    _gfbrs::getVoiceTableCommonCommonBlade20,
+    _gfbrs::getVoiceTableCommonCommonBlade21,
+    _gfbrs::getVoiceTableCommonCommonBlade22,
+    _gfbrs::getVoiceTableCommonCommonBlade23,
+    _gfbrs::getVoiceTableCommonCommonBlade24,
+    _gfbrs::getVoiceTableCommonCommonBlade25,
+    _gfbrs::getVoiceTableCommonCommonBlade26,
+    _gfbrs::getVoiceTableCommonCommonBlade27,
+    _gfbrs::getVoiceTableCommonCommonBlade28,
+    _gfbrs::getVoiceTableCommonCommonBlade29,
+    _gfbrs::getVoiceTableCommonCommonBlade30,
+    _gfbrs::getVoiceTableCommonCommonBlade31,
+    _gfbrs::getVoiceTableCommonCommonBlade32,
+    nullptr,
+    nullptr,
+};
+
 const char* GfBdatRsc::getVoiceTableCommonCommonBlade(unsigned int id, unsigned int slot) const {
-    // the slots' getters (the name is not the original's)
-    static const char* (*s_getters[])(const CBdatWrapper&, unsigned int) = {
-        _gfbrs::getVoiceTableCommonCommonBlade1,
-        _gfbrs::getVoiceTableCommonCommonBlade2,
-        _gfbrs::getVoiceTableCommonCommonBlade3,
-        _gfbrs::getVoiceTableCommonCommonBlade4,
-        _gfbrs::getVoiceTableCommonCommonBlade5,
-        _gfbrs::getVoiceTableCommonCommonBlade6,
-        _gfbrs::getVoiceTableCommonCommonBlade7,
-        _gfbrs::getVoiceTableCommonCommonBlade8,
-        _gfbrs::getVoiceTableCommonCommonBlade9,
-        _gfbrs::getVoiceTableCommonCommonBlade10,
-        _gfbrs::getVoiceTableCommonCommonBlade11,
-        _gfbrs::getVoiceTableCommonCommonBlade12,
-        _gfbrs::getVoiceTableCommonCommonBlade13,
-        _gfbrs::getVoiceTableCommonCommonBlade14,
-        _gfbrs::getVoiceTableCommonCommonBlade15,
-        _gfbrs::getVoiceTableCommonCommonBlade16,
-        _gfbrs::getVoiceTableCommonCommonBlade17,
-        _gfbrs::getVoiceTableCommonCommonBlade18,
-        _gfbrs::getVoiceTableCommonCommonBlade19,
-        _gfbrs::getVoiceTableCommonCommonBlade20,
-        _gfbrs::getVoiceTableCommonCommonBlade21,
-        _gfbrs::getVoiceTableCommonCommonBlade22,
-        _gfbrs::getVoiceTableCommonCommonBlade23,
-        _gfbrs::getVoiceTableCommonCommonBlade24,
-        _gfbrs::getVoiceTableCommonCommonBlade25,
-        _gfbrs::getVoiceTableCommonCommonBlade26,
-        _gfbrs::getVoiceTableCommonCommonBlade27,
-        _gfbrs::getVoiceTableCommonCommonBlade28,
-        _gfbrs::getVoiceTableCommonCommonBlade29,
-        _gfbrs::getVoiceTableCommonCommonBlade30,
-        _gfbrs::getVoiceTableCommonCommonBlade31,
-        _gfbrs::getVoiceTableCommonCommonBlade32,
-        nullptr,
-        nullptr,
-    };
-    const char* (*getter)(const CBdatWrapper&, unsigned int) = _gfbrs::getSlot(s_getters, slot);
+    const char* (*getter)(const CBdatWrapper&, unsigned int) = voiceTableCommonCommonBladeGetters[slot];
     if (getter != nullptr) {
         return getter(*m_fpVoiceTableCommon, id);
     }

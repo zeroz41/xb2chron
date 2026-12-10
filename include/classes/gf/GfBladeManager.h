@@ -14,10 +14,9 @@ extern int s_outofname;
 // table 0x7100B53A90; 0x10 bytes (build allocates so many)
 class GfBladeManager : public ::mm::mtl::PtrSingleton< ::gf::GfBladeManager> {
 public:
-    GfBladeManager() {
-        _gfdbm::s_outofname = 1;
-        m_initialized = true;
-    }
+    // out of line on Switch 2: build passes it the setup param and tail-calls it (2.0.0 names
+    // GfBladeManager(GfSetupParam const&))
+    GfBladeManager(const GfSetupParam& param);
     virtual ~GfBladeManager();  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();

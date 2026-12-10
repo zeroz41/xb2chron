@@ -269,23 +269,49 @@ void LayerAccObjBase::setMaskObj(const LayerBase* mask) { static_cast<LayerObj*>
 
 const void* LayerAccObjBase::getResData() const { return static_cast<LayerObj*>(m_layer)->m_resData; }
 
+void LayerAccObjBase::fn_710090E2A0() { static_cast<LayerObj*>(m_layer)->fn_7100921B40(); }
+
 void LayerAccObjBase::fn_710090E2B0(bool on) { static_cast<LayerObj*>(m_layer)->fn_7100915130(on); }
 
 LayerAccDefObj::LayerAccDefObj(LayerBase* layer) : LayerAccObjBase(layer) {}
 
+inline LayerObjTopDef* LayerAccDefObj::topDef() const {
+    return static_cast<LayerObjTopDef*>(m_layer);
+}
+
+inline LayerObjTopMaskObj* LayerAccDefObj::topMaskObj() const {
+    return static_cast<LayerObjTopMaskObj*>(m_layer);
+}
+
 void LayerAccDefObj::setParm(float param) {
     if (m_layer->m_objType == 1) {
-        static_cast<LayerObjTopDef*>(m_layer)->m_param = param;
+        topDef()->m_param = param;
     }
 }
 
 void LayerAccDefObj::setIconNum(unsigned short num) {
+    // Switch 2: at 30 fps the number is set at once; otherwise it waits in the s_nStkIdx entry, and a new number
+    // stops the copies blending into it
+    if (ml::DevGraph::fn_7100B871A0() == 30) {
+        switch (m_layer->m_objType) {
+        case 1:
+            topDef()->m_iconNum = num;
+            break;
+        case 7:
+            topMaskObj()->m_iconNum = num;
+            break;
+        }
+        return;
+    }
+    if (topDef()->m_iconNum != num) {
+        static_cast<LayerObj*>(m_layer)->m_work.m_cpu->m_value.m_blend = false;
+    }
     switch (m_layer->m_objType) {
     case 1:
-        static_cast<LayerObjTopDef*>(m_layer)->m_iconNum = num;
+        topDef()->m_iconNumReq[LayerManager::s_nStkIdx] = num;
         break;
     case 7:
-        static_cast<LayerObjTopMaskObj*>(m_layer)->m_iconNum = num;
+        topMaskObj()->m_iconNumReq[LayerManager::s_nStkIdx] = num;
         break;
     }
 }
@@ -293,9 +319,9 @@ void LayerAccDefObj::setIconNum(unsigned short num) {
 unsigned short LayerAccDefObj::getIconNum() const {
     switch (m_layer->m_objType) {
     case 1:
-        return static_cast<LayerObjTopDef*>(m_layer)->m_iconNum;
+        return topDef()->m_iconNum;
     case 7:
-        return static_cast<LayerObjTopMaskObj*>(m_layer)->m_iconNum;
+        return topMaskObj()->m_iconNum;
     }
     return 0;
 }
@@ -303,22 +329,22 @@ unsigned short LayerAccDefObj::getIconNum() const {
 unsigned short LayerAccDefObj::getIconMax() const {
     switch (m_layer->m_objType) {
     case 1:
-        return static_cast<LayerObjTopDef*>(m_layer)->m_iconMax;
+        return topDef()->m_iconMax;
     case 7:
-        return static_cast<LayerObjTopMaskObj*>(m_layer)->m_iconMax;
+        return topMaskObj()->m_iconMax;
     }
     return 0;
 }
 
 void LayerAccDefObj::setGauge(LAYER_GAUGE gauge) {
     if (m_layer->m_objType == 1) {
-        static_cast<LayerObjTopDef*>(m_layer)->m_gauge = gauge;
+        topDef()->m_gauge = gauge;
     }
 }
 
 LAYER_GAUGE LayerAccDefObj::getGauge() const {
     if (m_layer->m_objType == 1) {
-        return static_cast<LAYER_GAUGE>(static_cast<LayerObjTopDef*>(m_layer)->m_gauge);
+        return static_cast<LAYER_GAUGE>(topDef()->m_gauge);
     }
     return static_cast<LAYER_GAUGE>(0);
 }
@@ -327,7 +353,7 @@ LayerAccDefTexture::LayerAccDefTexture(LayerBase* layer) : m_layer(layer) {}
 
 void LayerAccDefTexture::setTexutre(const void* texture) { static_cast<LayerObjWork*>(m_layer)->setAddTexture(texture, 0); }
 
-LayerAccMemObj::LayerAccMemObj(LayerBase* layer) : m_layer(layer), m_memObj(static_cast<LayerObjTopMemObj*>(layer)) {}
+LayerAccMemObj::LayerAccMemObj(LayerBase* layer) : LayerAccObjBase(layer), m_memObj(static_cast<LayerObjTopMemObj*>(layer)) {}
 
 void* LayerAccMemObj::getMemBufer() { return m_memObj->getBuffer(); }
 
@@ -634,6 +660,12 @@ int LayerManager::s_nDebIdx;
 
 int LayerManager::s_nTriIdx;
 
+// lbl_71011C510C: toggled 0/1 by tail(); selects the double buffer.
+int LayerManager::s_nDblIdx;
+
+// lbl_7100E8F90C (.data, initial value 1): tail() saves s_nDblIdx here before toggling it.
+int LayerManager::s_nPrevDblIdx = 1;
+
 void* LayerMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
     return mtl::MemManager::allocate(m_memHandle, size, alignment, "no name", 0);
 }
@@ -644,16 +676,18 @@ void LayerMemHandleAllocator::deallocate(void* memory) {
     }
 }
 
+LayerMemHandleAllocator::LayerMemHandleAllocator() : m_memHandle() {}
+
 LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int size) : m_scn(scn) {
     static const FloatPair frameRate = {30.0f, 1.0f / 30.0f};
     static const FloatPair one = {1.0f, 1.0f};
+    m_setupFunc = &LayerManager::beginFastSetup;
     m_topHandle = mtl::ALLOC_HANDLE();
     m_dataHandle = mtl::ALLOC_HANDLE();
     m_workHandle = mtl::ALLOC_HANDLE();
     m_gxHandle = mtl::ALLOC_HANDLE();
-    m_setupFunc = &LayerManager::beginFastSetup;
-    m_topHandle = mtl::MemManager::create(handle, size + 0x1000, "LayerTop", false, "no name", 0);
-    m_dataHandle = mtl::MemManager::create(m_topHandle, 0x190000, "LayerData", false, "no name", 0);
+    m_topHandle = mtl::MemManager::create(handle, size + 0x1000, "", false, "no name", 0);
+    m_dataHandle = mtl::MemManager::create(m_topHandle, 0x190000, "", false, "no name", 0);
     m_frameRate = frameRate;
     m_baseColor[0] = one;
     m_baseColor[1] = one;
@@ -662,8 +696,8 @@ LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int 
     unsigned int gxSize = restSize / 5;
     gxSize += (0x100 - (gxSize & 0xFF)) & 0xFF;
     unsigned int workSize = restSize - gxSize;
-    m_workHandle = mtl::MemManager::create(m_topHandle, workSize, "LayerWork", true, "no name", 0);
-    m_gxHandle = mtl::MemManager::create(m_topHandle, gxSize, "LayerGx", true, "no name", 0);
+    m_workHandle = mtl::MemManager::create(m_topHandle, workSize, "", true, "no name", 0);
+    m_gxHandle = mtl::MemManager::create(m_topHandle, gxSize, "", true, "no name", 0);
     m_workAllocator.setMemHandle(m_workHandle);
     m_gxAllocator.setMemHandle(m_gxHandle);
     m_allocator.m_memHandle = m_workHandle;
@@ -678,8 +712,20 @@ LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int 
     s_nDebIdx = 0;
     s_nStkIdx = 1;
     s_nTriIdx = 0;
+    s_nDblIdx = 0;
+    s_nPrevDblIdx = 1;
     m_coordinate = static_cast<LayerCoordinate>(0);
+    m_jobInfo = nullptr;
     m_timeScale = 1.0f;
+    // Switch 2: the objects' apply runs as a job (finalRender syncs the group)
+    m_jobGroup = ml::WorkCpu::createGroupHandle(1);
+    ml::WorkCpu::entryJobThread(m_jobGroup, fn_710090F650, 5, this, nullptr, static_cast<ml::CPUID>(4), true, false);
+}
+
+unsigned int LayerManager::fn_710090F650(void* manager, void*) {
+    LayerManager* layerManager = static_cast<LayerManager*>(manager);
+    layerManager->m_objManager->apply(layerManager->m_jobInfo);
+    return 0;
 }
 
 void LayerManager::beginFastSetup() {
@@ -689,6 +735,9 @@ void LayerManager::beginFastSetup() {
 }
 
 LayerManager::~LayerManager() {
+    // Switch 2: waits for the layer's jobs and gives the group back first
+    ml::WorkCpu::sync(m_jobGroup, static_cast<ml::WKCPU_SYNC>(0));
+    ml::WorkCpu::releaseGroupHandle(m_jobGroup);
     ml::ScnRenderDrSys* renderDrSys = m_scn->m_renderDrSys;
     if (renderDrSys != nullptr) {
         renderDrSys->releaseCallBack(this);
@@ -728,9 +777,28 @@ LayerManager::~LayerManager() {
 }
 
 void LayerManager::tail() {
-    s_nDebIdx = s_nDebIdx == 0 ? 1 : 0;
-    s_nStkIdx = s_nDebIdx == 0 ? 1 : 0;
+    unsigned int frameRate = ml::DevGraph::fn_7100B871A0();
+    m_frameRate.x = frameRate;
+    m_frameRate.y = 1.0f / m_frameRate.x;
+    s_nPrevStkIdx = s_nStkIdx;
+    // two banks at 30 fps, three otherwise (as layer::LayerObj counts them)
+    if (ml::DevGraph::fn_7100B871A0() == 30) {
+        if (s_nDebIdx == 0) {
+            s_nDebIdx = 1;
+            s_nStkIdx = 0;
+        } else {
+            s_nDebIdx = 0;
+            s_nStkIdx = 1;
+        }
+    } else {
+        s_nDebIdx = (s_nDebIdx + 1) % 3;
+        // the bank two after s_nDebIdx, wrapped
+        int stk = s_nDebIdx + 2;
+        s_nStkIdx = static_cast<unsigned int>(stk) < 3 ? stk : stk - 3;
+    }
     s_nTriIdx = s_nTriIdx > 1 ? 0 : s_nTriIdx + 1;
+    s_nPrevDblIdx = s_nDblIdx;
+    s_nDblIdx = s_nDblIdx == 0 ? 1 : 0;
 }
 
 float LayerManager::getScreenDivWidth() const { return m_shdManager->m_screenDivWidth; }
@@ -759,6 +827,8 @@ void LayerManager::apply(const ml::IDrDrawWorkInfo* info) {
 
 void LayerManager::finalRender(const ml::IDrDrawWorkInfo* info) {
     if (!(m_flags & FLAG_LOADING) && info->m_subPass == 0) {
+        // Switch 2: waits for the layer's jobs first
+        ml::WorkCpu::sync(m_jobGroup, static_cast<ml::WKCPU_SYNC>(0));
         m_shdManager->beginShader(info);
         m_objManager->finalRender(info);
         m_shdManager->endShader(info);

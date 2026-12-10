@@ -489,15 +489,15 @@ void StateFieldWallPrepareJump::update(GfComBehaviorPc* behavior, const fw::Upda
     if (!StateUtilField::isWallIdleMotion(*comAsm) && comAsm->isEnd(static_cast<AnimLayer>(0))) {
         StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0xC));
     }
-    if (!m_notified) {
-        if (!GfGameManager::isPlayerPause()) {
-            requestState(0x2E);
+    if (m_notified) {
+        if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
+            GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+            JumpStartMessage msg(property->m_field.getWallJumpInfo());
+            StateUtil::broadcastMainChar(*behavior, msg);
+            requestState(0x32);
         }
-    } else if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
-        GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-        JumpStartMessage msg(property->m_field.getWallJumpInfo());
-        StateUtil::broadcastMainChar(*behavior, msg);
-        requestState(0x32);
+    } else if (!GfGameManager::isPlayerPause()) {
+        requestState(0x2E);
     }
 }
 
@@ -534,7 +534,9 @@ void StateFieldWallJump::enter(GfComBehaviorPc* behavior, ai::State*) {
 void StateFieldWallJump::leave(GfComBehaviorPc* behavior, ai::State*) {
     StateUtilField::setSpecialActStatus(*behavior, false);
     StateUtilField::notifySkillAct(*behavior, false);
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     if (const MsgPcFieldNotifyWallJump* info = property->m_field.getWallJumpInfo()) {
         if (property->m_stateFlags & 0x400) {
             SCOM_QUEST_GIMMICK::createJump(info->m_gmkId, 0.0f);
@@ -559,7 +561,9 @@ void StateFieldWallJumpStart::update(GfComBehaviorPc* behavior, const fw::Update
 
 void StateFieldWallJumpMove::enter(GfComBehaviorPc* behavior, ai::State*) {
     m_time = 0.0f;
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     m_start = property->m_pos;
     float height = property->m_field.m_climbJumpHeight;
     m_target = property->m_field.getWallJumpInfo()->m_pos;

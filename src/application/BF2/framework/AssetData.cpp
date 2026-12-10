@@ -208,6 +208,10 @@ AssetData* AssetData::Clone(mm::mtl::IAllocator* allocator) const {
     return asset;
 }
 
+AssetData::AssetData() : m_allocator(nullptr), m_hash(0), m_size(0), m_data(nullptr), m_timeStamp(0) {
+    AssetManager::sys()->addAsset(this);
+}
+
 AssetData::~AssetData() {
     if (m_data != nullptr) {
         if (m_allocator != nullptr) {

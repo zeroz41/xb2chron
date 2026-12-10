@@ -148,7 +148,9 @@ void StateFieldSlideMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo
 }
 
 void StateFieldSlideLandBrake::enter(GfComBehaviorPc* behavior, ai::State*) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     StateUtilField::setAsmSpeedSlideBrake(*property);
     property->m_moveVec2.x = 0.0f;
 }

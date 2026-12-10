@@ -38,10 +38,6 @@ unsigned long File::pos(unsigned long pos) {
     return 0;
 }
 
-bool File::is_eof() {
-    return m_pos >= m_size;
-}
-
 // ---- grlib/CGLibManager.cpp (the split puts it in this unit) ----
 
 namespace grlib {

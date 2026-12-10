@@ -330,6 +330,10 @@ void CGLibState::setPixelResidentArea(bool enable, unsigned int size) {
     }
 }
 
+void CGLibState::fn_71008EB570() {
+    CGLibSystemContext::get()->m_clearFrames = 5;
+}
+
 void CGLibColorCtl::setBlendControl(GrlBlendFunc src, GrlBlendFunc dst, GrlBlendCombine combine, GrlLogicType logic) {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     nvnColorStateSetLogicOp(&ctx->m_pipeline.m_blendOnColorState, (NVNlogicOp)logic);
@@ -552,7 +556,8 @@ void CGLibCtlVertex::setVertex(CGLibVtxVertex& vertex, unsigned int offset) {
     nvnVertexStreamStateSetDivisor(&ctx->m_pipeline.m_vertexStreams[0], 0);
     ctx->m_pipeline.m_lastVertexStream = 0;
     ctx->m_pipeline.m_vertexStreamDirty = true;
-    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, 0, vertex.m_gpuAddress + offset, vertex.m_size);
+    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, 0,
+                                    vertex.m_gpuAddress + offset, vertex.m_size - offset);
 }
 
 void CGLibCtlVertex::setAddVertex(CGLibVtxVertex& vertex, int offset, int slot, unsigned int divisor) {
@@ -562,7 +567,8 @@ void CGLibCtlVertex::setAddVertex(CGLibVtxVertex& vertex, int offset, int slot, 
     nvnVertexStreamStateSetDivisor(stream, divisor);
     ctx->m_pipeline.m_lastVertexStream = slot;
     ctx->m_pipeline.m_vertexStreamDirty = true;
-    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot, vertex.m_gpuAddress + offset, vertex.m_size);
+    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot,
+                                    vertex.m_gpuAddress + offset, vertex.m_size - offset);
 }
 
 void CGLibCtlVertex::setUniformVertex(CGLibOneUniformBlock& block, int stride, int offset, int slot,
@@ -573,7 +579,8 @@ void CGLibCtlVertex::setUniformVertex(CGLibOneUniformBlock& block, int stride, i
     nvnVertexStreamStateSetDivisor(stream, divisor);
     ctx->m_pipeline.m_lastVertexStream = slot;
     ctx->m_pipeline.m_vertexStreamDirty = true;
-    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot, block.m_gpuAddress + offset, block.m_size);
+    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot,
+                                    block.m_gpuAddress + offset, block.m_size - offset);
 }
 
 void CGLibCtlVertex::setUniformVertex(CGLibDblUniformBlock& block, int stride, int offset, int slot,
@@ -584,7 +591,8 @@ void CGLibCtlVertex::setUniformVertex(CGLibDblUniformBlock& block, int stride, i
     nvnVertexStreamStateSetDivisor(stream, divisor);
     ctx->m_pipeline.m_lastVertexStream = slot;
     ctx->m_pipeline.m_vertexStreamDirty = true;
-    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot, block.getGPUAdress() + offset, block.m_size);
+    nvnCommandBufferBindVertexBuffer(ctx->m_pipeline.m_pCmdBuf, slot,
+                                    block.getGPUAdress() + offset, block.m_size - offset);
 }
 
 void CGLibCtlVertex::setInstanceVertex(CGLibVtxInstans& vertex, int stride, int offset, int slot,

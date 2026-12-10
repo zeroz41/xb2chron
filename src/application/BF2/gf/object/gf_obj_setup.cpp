@@ -43,28 +43,6 @@
 
 namespace gf {
 
-namespace {
-// name = the file name of path, without its folder and extension: the text after the last '/' (else '\\') with
-// everything from the last '.' cut off (inline: no copy of its own in the original; the name is not the
-// original's). The cut leaves the length as it was, so the slash search reads the old length. The slash searches
-// sit under their own empty test: the original tests the length once for both (findLast's own tests fold into it)
-inline void setArcName(mm::mtl::FixStr<128>& name, const char* path) {
-    name = path;
-    int dot = name.findLast('.');
-    if (dot != -1) {
-        name.m_str[dot] = '\0';
-    }
-    if (name.m_nLen != 0) {
-        int slash = name.findLast('/');
-        if (slash == -1) {
-            slash = name.findLast('\\');
-        }
-        if (slash != -1) {
-            name = &name.m_str[slash + 1];
-        }
-    }
-}
-}  // namespace
 
 mm::mtl::RTTI GfObjSetup::m_rtti("GfObjSetup", nullptr, nullptr);
 
@@ -222,7 +200,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupMap::GfObjSetupMap(const GfInitParam& param)
+inline GfObjSetupMap::GfObjSetupMap(const GfInitParam& param)
     : GfObjSetup(1, param), pad_6c(0), pad_70(0), pad_74(false), pad_75(false) {}
 
 #line 200
@@ -234,7 +212,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupMapLodAnim::GfObjSetupMapLodAnim(const GfInitParamMapLodAnim& param)
+inline GfObjSetupMapLodAnim::GfObjSetupMapLodAnim(const GfInitParamMapLodAnim& param)
     : GfObjSetup(2, param), m_lodId(0) {}
 
 #line 214
@@ -271,7 +249,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupNpc::GfObjSetupNpc(const GfInitParamNpc& param)
+inline GfObjSetupNpc::GfObjSetupNpc(const GfInitParamNpc& param)
     : GfObjSetup(6, param), m_stateName("S_idle"), pad_90(nullptr) {}
 
 #line 260
@@ -296,19 +274,21 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupMob::GfObjSetupMob(const GfInitParamMob& param) : GfObjSetup(7, param), m_stateName("S_idle"), pad_90(100) {}
+inline GfObjSetupMob::GfObjSetupMob(const GfInitParamMob& param) : GfObjSetup(7, param), m_stateName("S_idle"), pad_90(100) {}
 
 #line 292
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamGimmick& param) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupGimmick* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupGimmick(param);
     info->m_setup = setup;
+    setup->m_isGimmickType2Or3 = param.m_gimmickType == 2 || param.m_gimmickType == 3;
     setup->pad_98 = param.pad_90;
     return setup;
 }
 
 GfObjSetupGimmick::GfObjSetupGimmick(const GfInitParamGimmick& param)
-    : GfObjSetup(8, param), pad_6c(0), m_stateName("S_idle"), pad_98(nullptr), pad_a0(true), pad_a1(true) {}
+    : GfObjSetup(8, param), pad_6c(0), m_stateName("S_idle"), pad_98(nullptr), pad_a0(true), pad_a1(true),
+      m_isGimmickType2Or3(false) {}
 
 #line 320
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamFobj& param) {
@@ -325,7 +305,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupFieldObj::GfObjSetupFieldObj(const GfInitParamFobj& param)
+inline GfObjSetupFieldObj::GfObjSetupFieldObj(const GfInitParamFobj& param)
     : GfObjSetup(9, param), pad_6c(-1), m_dropDistance(0.0f), m_appearDelay(0.0f), m_itemBdat(0), m_itemId(0), m_gold(0),
       m_amount(0), m_fobjId(0), pad_8c(), pad_90(false) {}
 
@@ -354,7 +334,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupEnWeapon::GfObjSetupEnWeapon(const GfInitParamEnWeapon& param) : GfObjSetup(12, param), m_mountIndex(-1) {}
+inline GfObjSetupEnWeapon::GfObjSetupEnWeapon(const GfInitParamEnWeapon& param) : GfObjSetup(12, param), m_mountIndex(-1) {}
 
 #line 373
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamBelonging& param) {
@@ -366,7 +346,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupBelonging::GfObjSetupBelonging(const GfInitParamBelonging& param)
+inline GfObjSetupBelonging::GfObjSetupBelonging(const GfInitParamBelonging& param)
     : GfObjSetup(13, param), m_mountIndex(-1) {}
 
 #line 389
@@ -378,7 +358,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     return setup;
 }
 
-GfObjSetupExtra::GfObjSetupExtra(const GfInitParamExtra& param) : GfObjSetup(14, param), m_mountIndex(-1) {}
+inline GfObjSetupExtra::GfObjSetupExtra(const GfInitParamExtra& param) : GfObjSetup(14, param), m_mountIndex(-1) {}
 
 #line 404
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamEventObj& param) {
@@ -387,12 +367,33 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     info->m_setup = setup;
     GfAssetSetup* asset = param.m_assetSetup;
     if (asset != nullptr && asset->getArcFile(asset->getAssetType()) != nullptr) {
-        setArcName(setup->m_arcName, param.m_assetSetup->getArcFile(param.m_assetSetup->getAssetType()));
+        // the arc name = the file name of the path, without its folder and extension: the text after the last
+        // '/' (else '\\') with everything from the last '.' cut off. Written out here and in the UiObj version: the
+        // original inlines it in both, a shared helper stays out of line. The cut leaves the length as it was, so
+        // the slash search reads the old length; the slash searches sit under their own empty test (findLast's
+        // own tests fold into it)
+        {
+            mm::mtl::FixStr<128>& name = setup->m_arcName;
+            name = param.m_assetSetup->getArcFile(param.m_assetSetup->getAssetType());
+            int dot = name.findLast('.');
+            if (dot != -1) {
+                name.m_str[dot] = '\0';
+            }
+            if (name.m_nLen != 0) {
+                int slash = name.findLast('/');
+                if (slash == -1) {
+                    slash = name.findLast('\\');
+                }
+                if (slash != -1) {
+                    name = &name.m_str[slash + 1];
+                }
+            }
+        }
     }
     return setup;
 }
 
-GfObjSetupEventObj::GfObjSetupEventObj(const GfInitParamEventObj& param) : GfObjSetup(11, param) {}
+inline GfObjSetupEventObj::GfObjSetupEventObj(const GfInitParamEventObj& param) : GfObjSetup(11, param) {}
 
 #line 447
 GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitParamUiObj& param) {
@@ -406,7 +407,24 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     if (param.m_assetSetup != nullptr) {
         asset = param.m_assetSetup;
     }
-    setArcName(setup->m_arcName, asset->getArcFile(asset->getAssetType()));
+    {
+        const char* path = asset->getArcFile(asset->getAssetType());
+        mm::mtl::FixStr<128>& name = setup->m_arcName;
+        name = path;
+        int dot = name.findLast('.');
+        if (dot != -1) {
+            name.m_str[dot] = '\0';
+        }
+        if (name.m_nLen != 0) {
+            int slash = name.findLast('/');
+            if (slash == -1) {
+                slash = name.findLast('\\');
+            }
+            if (slash != -1) {
+                name = &name.m_str[slash + 1];
+            }
+        }
+    }
     setup->m_stateName.format("S_idle");
     return setup;
 }
@@ -446,7 +464,7 @@ void GfInitParamWeapon::setupForEvent(unsigned int driverId, unsigned int bladeI
     pad_40 = 9;
     pad_128 = driverId;
     pad_81 = false;
-    pad_12c = bladeId;
+    m_bladeId = bladeId;
 }
 
 void GfInitParamWeapon::setupForEventBlade(unsigned int weaponId, GF_OBJ_HANDLE* handle) {
@@ -478,7 +496,7 @@ void GfInitParamWeapon::setupBladeForEventLeftCS(unsigned int bladeId) {
 }
 
 GfObjSetupEnemy::GfObjSetupEnemy(const GfInitParamEnemy& param)
-    : GfObjSetup(5, param), pad_6c(param.m_arrangeId), m_enArrangeId(param.m_paramId), pad_sw2_74(param.pad_sw2_88),
+    : GfObjSetup(5, param), pad_6c(param.m_arrangeId), m_enArrangeId(param.m_paramId), pad_sw2_74(param.m_popId),
       pad_sw2_78(0), m_stateName(), pad_98(false), m_sdata(nullptr), m_actMoveId(0), pad_ac(0), pad_b0(0),
       pad_b1(false), pad_b2(0), pad_sw2_bb(param.pad_sw2_a0), pad_b4(0), m_bladeId(param.m_bladeId), pad_c0(nullptr) {
     m_stateName = "S_idle";

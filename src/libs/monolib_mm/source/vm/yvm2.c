@@ -678,7 +678,7 @@ void vmThreadStart(VMThread* pThread, s32 id) {
     memcpy(&pNew->stack[pNew->reg.sp], &pThread->stack[pThread->reg.sp - num], num * sizeof(VMData));
     pNew->reg.sp += num;
     pNew->stack[pNew->reg.sp - 1].v.i = argc;
-    fn_71006EE9A0(pNew, pNew->funcNo, pNew->linkNo2, 0);
+    fn_7100BE0DE0(pNew, pNew->funcNo, pNew->linkNo2, 0);
     pNew->flags &= 0x7FFFFFFF;
 #line 799
     assert(pNew->reg.sp < pNew->stackSize && pNew->reg.sp >= 0);

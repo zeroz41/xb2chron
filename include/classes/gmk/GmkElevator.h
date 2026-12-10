@@ -48,9 +48,8 @@ public:
         unsigned short m_liftStopSe = 0;
         unsigned char m_liftMinVolDist = 0;
         unsigned char m_liftMaxVolDist = 0;
-        // flag "lift_reverse"; a byte, not a bool: seqWaitToValidate_GfFieldLod tests it with cmp #0 (a bool would be
-        // cmp #1)
-        unsigned char m_liftReverse = 0;
+        // flag "lift_reverse"; a bool on Switch 2: seqWaitToValidate_GfFieldLod negates it with eor #1
+        bool m_liftReverse = false;
         unsigned char pad_1d[0x3];
         float m_callLiftspeed = 2.0f;
         unsigned short m_missMsgId = 0;
@@ -100,6 +99,12 @@ public:
     void clearGobInsts();
     // makes m_gobs[type] targetable or not (its LOD switch follows on 0 and 2)
     void setTargetableByItemType(ItemType type, bool targetable);
+    // Switch 2 groups the four setTargetableByItemType calls of each state change (names unknown): none
+    // targetable (seqDownIdle, seqUpIdle), the down idle state (0x710069CF60) and the up idle state (0x710069D110),
+    // the last two also clearing the access flags and setting m_seq to seqDownIdle / seqUpIdle
+    void fn_710069D2C0();
+    void fn_710069CF60();
+    void fn_710069D110();
     void seqInit(float dt);
     void seqWaitToValidate_GfFieldLod(float dt);
     void seqDownIdle(float dt);

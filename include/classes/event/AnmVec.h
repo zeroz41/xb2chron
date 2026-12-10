@@ -13,7 +13,8 @@ namespace event {
 class AnmVec : public AnmBase {
 public:
     // inline: D2/D0 sit in CharaObj's tail; the table is weak
-    AnmVec() { clear(); }
+    // out of line on Switch 2 (0x71000BC5C0, before AnmVec::calcEvalute; 2.0.0's AnmVec::AnmVec)
+    AnmVec();
     virtual ~AnmVec() {}  // slot 0
     mm::mtl::FixedVector<mm::Vec3, 16> m_values;  // @0x80, count @0x180 (one value per key, append's Vec3)
     mm::mtl::FixedVector<CV_TYPE, 16> m_types;  // @0x190, count @0x1D0 (one curve type per key)

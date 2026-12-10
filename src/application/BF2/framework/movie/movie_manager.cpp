@@ -13,6 +13,7 @@
 #include "layer/LayerAccManager.h"
 #include "layer/LayerAccMemObj.h"
 #include "layer/LayerBase.h"
+#include "classes/layer/LayerManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "classes/fw/Framework.h"
 #include "classes/fw/FrameworkMemory.h"
@@ -24,6 +25,11 @@
 #include "ui/UIUtil.h"
 
 namespace fw {
+
+// Switch 2's leaves m_scn for create to set (its copy stores nothing at 0x28)
+ModelObject::ModelObject()
+    : m_allocator(nullptr), m_model(nullptr), m_layer(0), m_active(true), m_addOffsetEnabled(false),
+      m_addOffsetPos(0.0f, 0.0f, 0.0f), m_scale(1.0f), m_nodeShown(false) {}
 
 ModelObject::~ModelObject() {
     if (m_scn != nullptr) {
@@ -84,6 +90,8 @@ VisibleObject* VisibleObject::create(const SetupInfo& info, mm::mtl::IAllocator*
     return obj;
 }
 
+VisibleObject::VisibleObject() : m_layer(0), m_gpuCheck(nullptr), m_offset(0.0f, 0.5f, 0.0f) {}
+
 VisibleObject::~VisibleObject() {
     ModelManager::get()->m_groups[m_layer].remove(this);
     if (m_gpuCheck != nullptr) {
@@ -116,32 +124,130 @@ bool VisibleObject::isRender() const {
     return ml::ScnObjAccGpuCheck(m_gpuCheck).isRender();
 }
 
-void MovieManager::open(mm::mtl::IAllocator* allocator, unsigned int layer) {
+bool MovieManager::initialize() {
+    m_movie = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) CMovie();
+    m_tailCount = 0;
+    m_idleFrames = 0;
+    m_stopped = false;
+    m_playing = false;
+    m_openMode = 0;
+    m_openWidth = 0;
+    m_openHeight = 0;
+    m_openLayer = 0;
+    m_openAllocator = nullptr;
+    m_movieWidth = 0;
+    m_movieHeight = 0;
+    m_hasFile = false;
+    m_movieLayerMade = false;
+    m_playPending = false;
+    return true;
+}
+
+bool MovieManager::finalize() {
+    close();
+    ml::CS lock(m_cs);
     if (m_movie != nullptr) {
-        close();
+        delete m_movie;
+        m_movie = nullptr;
     }
-    m_layer = layer;
-#line 33
-    m_movie = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) CMovie;
+    return true;
+}
+
+void MovieManager::open(mm::mtl::IAllocator* allocator, const CreateLayerFunc& createLayer) {
+    if (m_movie != nullptr && !(m_openMode == 1 && m_openLayer == 0 && m_openAllocator == allocator)) {
+        close();
+        m_openAllocator = allocator;
+        m_openWidth = 0;
+        m_openHeight = 0;
+        m_openLayer = 0;
+        m_openMode = 1;
+        m_movie->initialize(FrameworkMemory::getAllocator(9));
+        m_layer = 0;
+    }
+    if (m_hasCreateLayer) {
+        m_createLayer = createLayer;
+    } else {
+        new (&m_createLayer) CreateLayerFunc(createLayer);
+        m_hasCreateLayer = true;
+    }
+}
+
+void MovieManager::open(mm::mtl::IAllocator* allocator, int width, int height, unsigned int layer) {
+    if (m_openMode == 2 && m_openWidth == width && m_openHeight == height && m_openLayer == layer &&
+        m_openAllocator == allocator) {
+        return;
+    }
+    m_openLayer = layer;
+    m_openAllocator = allocator;
+    m_openWidth = width;
+    m_openHeight = height;
+    m_openMode = 2;
+    close();
     m_movie->initialize(FrameworkMemory::getAllocator(9));
-    if (m_layer != 0) {
-        ui::UIObjectAcc acc(m_layer);
-        if (acc.m_object != nullptr) {
-            m_pixelSize = acc.getOnMemoryPixelSize();
-            acc.setDisp(false);
+    layer::LayerAccManager manager;
+    m_layer = layer;
+    layer::LayerBase* obj;
+    if (layer == 0) {
+        obj = manager.createMemObj(width, height, (layer::LayerMemType)3, false, false);
+        m_pixelSize = 1;
+    } else {
+        ui::UIObjectAcc acc(layer);
+        m_pixelSize = 1;
+        obj = ui::UIUtil::getObject(acc.m_handle)->m_layer;
+    }
+    m_layerObj = obj;
+    layer::LayerAccMemObj memObj(obj);
+    if (layer == 0) {
+        memObj.setRender(false);
+    }
+    grlib::CGLibTextureBuffer* texture = memObj.getTexture();
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<ml::Scn>::get()->m_renderDrSys, 0);
+    ml::ScnRenderDrMdlTexture modelTexture = {texture, 0, true};
+    acc.setModelTexture(modelTexture);
+}
+
+void MovieManager::update() {
+    ml::CS lock(m_cs);
+    if (mm::mtl::PtrSingleton<layer::LayerManager>::get() != nullptr) {
+        if (m_playPending && m_movie->isstandby()) {
+            m_movie->play();
+            if (m_movie->isplaying()) {
+                m_playing = true;
+            }
+            m_stopped = false;
+            m_playPending = false;
         }
+        fn_7100187870();
+    }
+}
+
+void MovieManager::fn_7100187B40() {
+    ml::CS lock(m_cs);
+    ++m_tailCount;
+    if (m_movie != nullptr) {
+        m_movie->fn_7100719C80();
     }
 }
 
 void MovieManager::close() {
-    stop();
-    if (m_movie != nullptr) {
-        m_movie->finalize();
+    {
+        ml::CS lock(m_cs);
         if (m_movie != nullptr) {
-            delete m_movie;
+            m_movie->stop();
+            m_movie->finalize();
         }
-        m_movie = nullptr;
     }
+    m_hasFile = false;
+    m_movieLayerMade = false;
+    m_idleFrames = 0;
+    m_playPending = false;
+    m_stopped = false;
+    m_playing = false;
+    m_openMode = 0;
+    m_openWidth = 0;
+    m_openHeight = 0;
+    m_openLayer = 0;
+    m_openAllocator = nullptr;
     if (m_layerObj != nullptr) {
         ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<ml::Scn>::get()->m_renderDrSys, 0);
         acc.resetModelTexture(0);
@@ -154,6 +260,10 @@ void MovieManager::close() {
         }
         m_layerObj = nullptr;
     }
+    if (m_movieLayerObj != nullptr) {
+        m_movieLayerObj->release();
+        m_movieLayerObj = nullptr;
+    }
     if (m_layer != 0) {
         ui::UIObjectAcc acc(m_layer);
         if (acc.m_object != nullptr) {
@@ -161,77 +271,40 @@ void MovieManager::close() {
         }
         m_layer = 0;
     }
-}
-
-void MovieManager::open(mm::mtl::IAllocator* allocator, int width, int height, unsigned int layer) {
-    if (m_movie != nullptr) {
-        close();
+    if (m_hasCreateLayer) {
+        m_createLayer.~CreateLayerFunc();
+        m_hasCreateLayer = false;
     }
-    layer::LayerAccManager manager;
-    m_layer = layer;
-    layer::LayerBase* obj;
-    if (layer == 0) {
-        obj = manager.createMemObj(width, height, (layer::LayerMemType)3, false, false);
-        m_pixelSize = 1;
-    } else {
-        ui::UIObjectAcc acc(layer);
-        m_pixelSize = acc.getOnMemoryPixelSize();
-        obj = ui::UIUtil::getObject(acc.m_handle)->m_layer;
-    }
-    m_layerObj = obj;
-    layer::LayerAccMemObj memObj(obj);
-    if (layer == 0) {
-        memObj.setRender(false);
-    }
-    grlib::CGLibTextureBuffer* texture = memObj.getTexture();
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<ml::Scn>::get()->m_renderDrSys, 0);
-    ml::ScnRenderDrMdlTexture modelTexture = {texture, 0, true};
-    acc.setModelTexture(modelTexture);
-#line 104
-    m_movie = new (FrameworkMemory::getAllocator(5), 16, MM_NEW_FILE, MM_NEW_LINE) CMovie;
-    m_movie->initialize(FrameworkMemory::getAllocator(9));
 }
 
 void MovieManager::stop() {
+    ml::CS lock(m_cs);
     if (m_movie != nullptr) {
         m_movie->stop();
     }
-    m_playing = false;
-}
-
-void MovieManager::update() {
-    ++m_frame;
-    if (m_movie == nullptr) {
-        return;
-    }
-    if (m_layerObj != nullptr) {
-        layer::LayerAccMemObj memObj(m_layerObj);
-        void* buffer = memObj.getMemBufer();
-        unsigned int width = memObj.getMemWidth();
-        unsigned int height = memObj.getMemHeight();
-        m_movie->update(static_cast<unsigned char*>(buffer), width, height, m_pixelSize);
-        memObj.updateMemBufer();
-    } else if (m_layer != 0) {
-        ui::UIObjectAcc acc(m_layer);
-        if (acc.m_object != nullptr) {
-            acc.setDisp(m_playing);
-            short width;
-            short height;
-            acc.getSize(false, width, height);
-            void* buffer = acc.getOnMemoryBuffer();
-            m_movie->update(static_cast<unsigned char*>(buffer), width, height, m_pixelSize);
-            acc.swapOnMemoryBuffer();
-        }
-    }
+    m_playPending = false;
+    m_stopped = true;
 }
 
 bool MovieManager::set_file(const char* file) {
-    if (m_movie != nullptr) {
-        if (m_movie->set_file(file) == 0) {
-            return true;
-        }
+    if (m_movie == nullptr) {
+        return false;
     }
-    return false;
+    bool result = m_movie->set_file(file) == 0;
+    if (!result || m_layer != 0 || !m_hasCreateLayer) {
+        return result;
+    }
+    m_hasFile = true;
+    m_movieWidth = m_movie->fn_7100719CD0();
+    m_movieHeight = m_movie->fn_7100719CE0();
+    m_movieLayerMade = false;
+    if (m_movieHeight != 0 || m_movieWidth != 0) {
+        m_movieLayerMade = true;
+        layer::LayerAccManager manager;
+        m_movieLayerObj = manager.createMemObj(m_movieWidth, m_movieHeight, (layer::LayerMemType)3, false, false);
+        m_pixelSize = 1;
+    }
+    return true;
 }
 
 float MovieManager::get_length() {
@@ -242,15 +315,22 @@ float MovieManager::get_length() {
 }
 
 void MovieManager::play() {
+    ml::CS lock(m_cs);
     if (m_movie != nullptr) {
-        m_movie->play();
-        if (m_movie->isplaying()) {
-            m_playing = true;
+        if (m_movie->isstandby()) {
+            m_movie->play();
+            if (m_movie->isplaying()) {
+                m_playing = true;
+            }
+        } else {
+            m_playPending = true;
+            m_playing = false;
         }
     }
 }
 
 void MovieManager::pause() {
+    ml::CS lock(m_cs);
     if (m_movie != nullptr) {
         m_movie->pause();
     }
@@ -278,12 +358,25 @@ bool MovieManager::isplaying() {
 }
 
 void MovieManager::bkgHomeMenu(bool enter) {
-    if (m_movie != nullptr) {
-        m_movie->doHomeMenu(true);
-        if (!enter) {
-            m_movie->doHomeMenu(false);
-        }
+    if (m_movie == nullptr) {
+        return;
     }
+    if (enter) {
+        m_homeMenu = true;
+        m_homeMenuPaused = m_movie->ispause();
+        m_movie->doHomeMenu(true);
+        return;
+    }
+    if (m_homeMenu) {
+        m_movie->doHomeMenu(false);
+        if (m_homeMenuPaused) {
+            m_movie->pause();
+        }
+    } else if (!m_movie->ispause()) {
+        m_movie->doHomeMenu(true);
+        m_movie->doHomeMenu(false);
+    }
+    m_homeMenu = false;
 }
 
 MovieManager::~MovieManager() {
@@ -291,6 +384,9 @@ MovieManager::~MovieManager() {
         close();
     }
     ml::WorkCpu::removeBackgroundListener(this);
+    if (m_hasCreateLayer) {
+        m_createLayer.~CreateLayerFunc();
+    }
 }
 
 const char* MovieManager::getName() const {

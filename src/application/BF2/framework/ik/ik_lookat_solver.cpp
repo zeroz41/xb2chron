@@ -19,6 +19,11 @@
 
 namespace fw {
 
+LookAtIkSolver::LookAtIkSolver()
+    : m_target(mm::Vec3::zero), m_localTarget(mm::Vec3::zero), m_bone(0xFFFF), m_targetUpRatio(1.0f),
+      m_targetDownRatio(1.0f), m_targetFade(false), m_targetFadeRotation(mm::Quat::identity),
+      m_targetFadeElapsed(0.0f), m_targetFadeTime(0.0f) {}
+
 LookAtIkSolver* LookAtIkSolver::create(const ParamAdapter& param, const char* bone,
                                        mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose) {
 #line 42

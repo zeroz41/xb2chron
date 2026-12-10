@@ -147,16 +147,8 @@ public:
     static void clear();
     void gevPlayEvent(gf::GEV gev, unsigned int id);
 
-    // build constructs it (no constructor of its own in the symbols)
-    GfGameEvent(const GfSetupParam& param)
-        : m_flags(0), m_initialized(false), m_eventMem(), m_eventMem2(), m_afterEventStartID(0), m_mapjumped(0),
-          m_layerPause(reinterpret_cast<GF_LP_HANDLE*>(-1)), m_colorFilter(CFILTER_HANDLE(0)), m_cloudSea(CLOUD_SEA_HANDLE(0)),
-          m_tempWeather(WEATHER_HANDLE(0)), m_tempWeatherMapId(0), m_weaType(WEATYPE(0)), m_weaTypeWeather(WEATHERID(5)), pad_1908(0), m_playEventId(0),
-          m_playBladeId(0), pad_1914(0), m_eventPhase(0), m_categoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
-          m_csCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)), m_csEventMute(false), m_stop(false),
-          m_fadeInWaitSec(0.0f), m_fadeInSec(0.0f) {
-        initialize(param);
-    }
+    // out of line on Switch 2 (build tail-calls it); Switch 1 3.0.1's build inlined it
+    GfGameEvent(const GfSetupParam& param);
 
     // the names are not the original's unless a function above says so
     unsigned int m_flags;  // bit 0: setCancelFlag's

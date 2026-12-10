@@ -13,9 +13,9 @@ namespace event {
 class MotstmManager : public IManager, public mm::mtl::Singleton<MotstmManager> {
 public:
     virtual ~MotstmManager() {}  // slot 0
-    // inline: no constructor symbol; Singleton<MotstmManager>::getPtr's inlined copy zeroes 0x10..0x17 and builds
-    // the StmManager with this name
-    MotstmManager() : m_flags(), m_dispFlags(0), m_stmManager("streaming 1(eva lgt hkt)") {}
+    // out of line on Switch 2 (0x71000C9320: every inlined Singleton<MotstmManager>::getPtr calls it; zeroes
+    // 0x10..0x17 and builds the StmManager with "streaming 1(eva lgt hkt)"; Switch 1 inlined it)
+    MotstmManager();
     // 1.0.0's MotstmManager::adr and free (0x71000A85CC, 0x71000A85E4; 3.0.1 inlines them)
     void* adr(const char* name, unsigned long* size) { return m_stmManager.adr(name, size); }
     void free(void* p) { m_stmManager.free(p, 0); }

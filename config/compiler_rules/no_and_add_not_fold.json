@@ -1,0 +1,65 @@
+{
+ "about": [
+  "build.clang_patches rule `no-and-add-not-fold`: the DAG combiner (llvm/lib/CodeGen/SelectionDAG/DAGCombiner.cpp,",
+  "DAGCombiner::visitAND) not rewriting `(and X, (add (not Y), Z))` to `(and X, (not (sub Y, Z)))` on a target with an",
+  "and-not instruction, as before LLVM 21. So a mask of an `~a + b` keeps the game's `add; mvn; add; sub` order",
+  "(gf::GfGameEnv::destroyColorFilter, destroyCloudSea, destroyTempWeather), not LLVM 22's `add; sub; sub; mvn`, which",
+  "computes `~(Y - Z)` instead. The fold is foldBitwiseOpWithNeg from 7c25db3fbfc6",
+  "(\"[DAG] Fold (and X, (add (not Y), Z)) -> (and X, (not (sub Y, Z))).\", #141476), in LLVM 21",
+  "and 22 and not in 20.1.8; visitAND is its only caller. No option reaches it, so the rule is a byte patch:",
+  "the inlined match's AND arm, which tests the",
+  "commutative `m_Add(m_Not(Y), Z)` on both operand orders, is jumped over (x86-64: its `jne` becomes a `jmp`; Arm64: the",
+  "`b.eq` into it becomes a `nop`), and the match goes on to its OR and XOR arms, never true for an AND node, then to the",
+  "function's second match, `(and X, (sub (not Y), Z))`, which the rule leaves in place.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert,",
+  "no-mul-udiv-fold, select-opt-constant-selects and pow2-select-shift, in that order) made from the official release. It checks each edit's",
+  "`old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why`",
+  "names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed pages'",
+  "hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift`",
+   "sha256": "de14aedd6c3ba0efe1285ca4b07be7a55807963796aae4fa38cf9cac9a252a9d",
+   "patched_sha256": "90cf4f35b67f4e4eb1fdb459314b0d7c516aba42bb459aa20a414a4676d0a60e",
+   "edits": [
+    {
+     "offset": "0xb8be258",
+     "old": "756b",
+     "new": "eb6b",
+     "why": "0xb8be258 `jmp 0xb8be2c5` instead of `jne 0xb8be2c5` after `cmp r14d, 0xbf` (ISD::AND), so foldBitwiseOpWithNeg's (and X, (add (not Y), Z)) match (calls at 0xb8be285 and 0xb8be2b2, fold in visitAND.cold at 0xcaee6da) is skipped and the (sub (not Y), Z) match at 0xb8be2db runs as before"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift`",
+   "sha256": "9b233373a7227f1bf279679ccb7d0df53d29fb535fe06d614c3d1bd5e0bd46d5",
+   "patched_sha256": "f37ac50903b0554b8dbc949da1fca50ae54b865b15a09c8850a6f6140cc1cb80",
+   "edits": [
+    {
+     "offset": "0x165b07f",
+     "old": "757d",
+     "new": "eb7d",
+     "why": "0x14165bc7f `jmp` instead of `jne` after `cmp r9d, 0xbf` (ISD::AND), so foldBitwiseOpWithNeg's (and X, (add (not Y), Z)) match (the two calls of the commutative m_Add(m_Not) matcher after it) is skipped; the jump target goes on with the OR/XOR arms and the (sub (not Y), Z) match as before"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift`",
+   "sha256": "a0634e7c197f4b3748bba55f75e4791d779c7f1b84b70c577dce08d00482fb14",
+   "patched_sha256": "3caeece5c64b2f71dd9e6215debbdfeb2fc63404221362bd6284cc9c43f99733",
+   "edits": [
+    {
+     "offset": "0x131add8",
+     "old": "801c0054",
+     "new": "1f2003d5",
+     "why": "0x10131add8 `nop` instead of `b.eq 0x10131b168` after `cmp w24, #0xbf` (ISD::AND), so foldBitwiseOpWithNeg's (and X, (add (not Y), Z)) match (calls at 0x10131b180 and 0x10131b1a0, fold at 0x10131d2d8) is skipped; the fall-through reaches the (sub (not Y), Z) match through `cmp w8, #0xbf; b.eq 0x10131b240` as before"
+    }
+   ]
+  }
+ ]
+}

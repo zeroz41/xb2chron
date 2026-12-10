@@ -8,7 +8,8 @@ namespace ml { namespace irrvol {
 // table 0x7100B7B5F8
 class MemHandlebaseAllocator : public ::mm::mtl::IAllocator {
 public:
-    MemHandlebaseAllocator(mtl::ALLOC_HANDLE handle) : m_handle(handle) {}
+    // out of line on Switch 2 (0x71007F3E30, before allocate; DrIrrVolMan's constructor calls it)
+    MemHandlebaseAllocator(mtl::ALLOC_HANDLE handle);
     // inline: the table's complete-destructor slot holds IAllocator's
     virtual ~MemHandlebaseAllocator() {}  // slot 0
     virtual void* allocate(unsigned long, unsigned long);  // slot 2

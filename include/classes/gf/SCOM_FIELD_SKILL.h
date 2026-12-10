@@ -5,14 +5,17 @@
 
 namespace fw { class UpdateInfo; }
 
+namespace gf { class GF_SCOM_HANDLE; }
+
 namespace gf {
 // table 0x7100B6AA90
 class SCOM_FIELD_SKILL : public ::gf::SCOM {
 public:
-    explicit SCOM_FIELD_SKILL(SCOM_TYPE type) : SCOM(type) {}
+    // out of line on Switch 2 (0x7100652320)
+    SCOM_FIELD_SKILL(GF_SCOM_HANDLE* handle, unsigned int value, unsigned int value2);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(unsigned int);
-    static unsigned long createWithBlade(unsigned int, unsigned int);
+    static GF_SCOM_HANDLE* create(unsigned int);
+    static GF_SCOM_HANDLE* createWithBlade(unsigned int, unsigned int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     unsigned int m_value;

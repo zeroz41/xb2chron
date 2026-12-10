@@ -18,10 +18,11 @@ public:
         float m_interval;
         unsigned int m_maxSe;  // create reserves room for this many playing sounds
     };
-    // a playing sound (Vector<SeInfo>::erase, by its symbols; update asks SoundManager::isPlaying for the word at 4)
+    // a playing sound (Vector<SeInfo>::erase, by its symbols). Switch 2: 0x10 bytes; createSe stores its se at 0
+    // (strh) and SoundManager::playSe's handle at 8, which update asks SoundManager::isPlaying about
     struct SeInfo {
-        unsigned int pad_0x0;
-        unsigned int m_soundId;  // the name is not the original's
+        unsigned short m_se;     // createSe's argument (the name is not the original's)
+        unsigned long m_soundId;  // the name is not the original's
     };
 
     GfFobjSeManager(const CreateInfo* info);

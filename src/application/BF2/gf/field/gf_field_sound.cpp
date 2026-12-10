@@ -37,16 +37,6 @@ const char* s_szCommonNameDlc = "dlc_fld_allmap";
 // createMapSound pick the DLC pack names by it.
 bool GfFieldSound::s_bReadSeIra;
 
-inline void GfFieldSound::SoundDlc::destroy() {
-    m_pack = nullptr;
-    if (m_resource != nullptr) {
-        m_resource->release();
-        m_resource = nullptr;
-    }
-    m_path.clear();
-    m_name.clear();
-}
-
 inline void GfFieldSound::SoundDlc::setupWithMicroThread(const char* name) {
     destroy();
     m_path = "sound/se/";
@@ -94,6 +84,15 @@ void GfFieldSound::initialize(const GfSetupParam& param) {
     m_isInitialized = true;
 }
 
+GfFieldSound::GfFieldSound(const GfSetupParam& param)
+    : m_isInitialized(false), m_bgm(nullptr), m_mapSe(nullptr), m_commonResource(nullptr),
+      m_commonPack(nullptr), m_commonBaseResource(nullptr), m_commonBasePack(nullptr),
+      m_categoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
+      m_mapjumpCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
+      m_eventCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)) {
+    initialize(param);
+}
+
 GfFieldSound::~GfFieldSound() {}
 
 void GfFieldSound::build(const GfSetupParam& param) {
@@ -118,6 +117,7 @@ void GfFieldSound::finalize() {
     }
     m_dlcSound.destroy();
     m_commonPack = nullptr;
+    m_commonBasePack = nullptr;  // Switch 2's second common pack
     m_mapSound.m_pack = nullptr;
     if (m_commonResource != nullptr) {
         m_commonResource->release();
@@ -126,6 +126,10 @@ void GfFieldSound::finalize() {
     if (m_mapSound.m_resource != nullptr) {
         m_mapSound.m_resource->release();
         m_mapSound.m_resource = nullptr;
+    }
+    if (m_commonBaseResource != nullptr) {
+        m_commonBaseResource->release();
+        m_commonBaseResource = nullptr;
     }
     if (GfSound* sound = GfSound::get()) {
         sound->releaseCategoryHandle(m_categoryHandle);
@@ -154,6 +158,24 @@ void GfFieldSound::createCommonSound(bool isDlc) {
 
 const char* GfFieldSound::getSePackName() {
     return s_bReadSeIra ? _gffsn::s_szCommonNameDlc : _gffsn::s_szCommonName;
+}
+
+// out of line on Switch 2 (2.0.0 has it out of line too), which first unloads the resource's sound bank
+// ("<file>.bnk") like fw::SoundManager::destroyCommonSe
+void GfFieldSound::SoundDlc::destroy() {
+    m_pack = nullptr;
+    if (m_resource != nullptr) {
+        mm::mtl::FixStr<128> bank(m_resource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_7100198970(bank);
+        if (m_resource != nullptr) {
+            m_resource->release();
+            m_resource = nullptr;
+        }
+    }
+    m_path.clear();
+    m_name.clear();
 }
 
 void GfFieldSound::destroyCommonSound() {

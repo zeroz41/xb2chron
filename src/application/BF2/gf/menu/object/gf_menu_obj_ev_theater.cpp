@@ -34,6 +34,7 @@
 #include "classes/ui/UIInputManager.h"
 #include "ui/UIUtil.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "gf/GfGameUtilDiff.h"
 
 namespace gf {
 
@@ -193,7 +194,8 @@ bool GfMenuObjEvTheater::updateWeather(unsigned int index) {
 
 bool GfMenuObjEvTheater::updateHomuraHikari(unsigned int value) {
     ui::UIObjectAcc acc(m_handle, "IMG_select_set_ev_face");
-    acc.setImageIndex(GfMenuBdat::getIconImageIndex(value != 0 ? 0xD0 : 0xCF));
+    int icon = GfGameUtilDiff::fn_7100354C60() ? (value != 0 ? 0x121 : 0x120) : (value != 0 ? 0xD0 : 0xCF);
+    acc.setImageIndex(GfMenuBdat::getIconImageIndex(icon));
     return true;
 }
 

@@ -1,0 +1,64 @@
+{
+ "about": [
+  "build.clang_patches rule `no-usubsat-one-lowering`: SelectionDAG lowers `usub.sat(a, 1)` (`a ? a - 1 : 0`) again",
+  "as LLVM 19 did when UMAX is not legal (AArch64 scalars without CSSC): `subs w8, w0, #1` and `csel w1, wzr, w8, lo`",
+  "where LLVM 22 emits `cmp w0, #0`, `cset w8, ne` and `sub w1, w0, w8`.",
+  "4e675a0c459c (#170076, LLVM 22) added `usub.sat(a, 1) -> sub(a, zext(a != 0))` to TargetLowering::expandAddSubSat,",
+  "after the `umax(a, b) - b` form and before the overflow-select expansion. No option reaches it, so the rule is a",
+  "byte patch: the branch after that block's `isOneOrOneSplat(RHS)` test is never taken, so usub.sat by one falls",
+  "through to the LLVM 19 expansion (usubo, then select 0 on overflow). Every other saturating add or subtract, and the",
+  "UMAX form, are unchanged.",
+  "It follows `fcvt-round-trip-multi-use` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01 and fcvt-round-trip-multi-use, in that order) made from the official release. It checks",
+  "each edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file",
+  "offsets; each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature",
+  "gets the changed page's hash after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy",
+  "with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use`",
+   "sha256": "eb19c8edc87fea125965ef67c3c0cff8fce43900bc3d59e376bda64ae102f21f",
+   "patched_sha256": "438d1d28eae0b10341d5effe1d856baceea8da076a7ca3653c5a00316918cbcd",
+   "edits": [
+    {
+     "offset": "0xc35c663",
+     "old": "84c0",
+     "new": "30c0",
+     "why": "0xc35c663 `xor al, al` instead of `test al, al` in TargetLowering::expandAddSubSat after the isOneOrOneSplat(RHS) call, so the branch to the usub.sat(a, 1) -> sub(a, zext(a != 0)) block is never taken"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use`",
+   "sha256": "0d3e5c5d799a5cbffa9f01fab9258f3457fa661931650a261ebc48e04c9dbeec",
+   "patched_sha256": "a39672cea37dda87689d4493b6cbf70104fad476682c7a0239045240f925ef04",
+   "edits": [
+    {
+     "offset": "0x9eacc1",
+     "old": "84c0",
+     "new": "30c0",
+     "why": "0x1409eb8c1 `xor al, al` instead of `test al, al` in TargetLowering::expandAddSubSat after the isOneOrOneSplat(RHS) call, so the branch to the usub.sat(a, 1) -> sub(a, zext(a != 0)) block is never taken"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use`",
+   "sha256": "e54d7db29e336b8ee8d068fa28ae059bee6b90843821febea97aed9e3ba3509b",
+   "patched_sha256": "55eb48715611680de6680e126c50b5b2db33f92c56036bdc364143c6c28ac5cf",
+   "edits": [
+    {
+     "offset": "0x18c7b4c",
+     "old": "200d0035",
+     "new": "1f2003d5",
+     "why": "0x1018c7b4c `nop` instead of `cbnz w0` in TargetLowering::expandAddSubSat after the isOneOrOneSplat(RHS) call, so the branch to the usub.sat(a, 1) -> sub(a, zext(a != 0)) block is never taken"
+    }
+   ]
+  }
+ ]
+}

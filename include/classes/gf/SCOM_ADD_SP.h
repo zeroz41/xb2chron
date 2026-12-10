@@ -12,8 +12,8 @@ class SCOM_ADD_SP : public ::gf::SCOM {
 public:
     explicit SCOM_ADD_SP(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(GF_OBJ_HANDLE*, int);
-    static unsigned long create(unsigned int, int);
+    static GF_SCOM_HANDLE* create(GF_OBJ_HANDLE*, int);
+    static GF_SCOM_HANDLE* create(unsigned int, int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     int m_value;

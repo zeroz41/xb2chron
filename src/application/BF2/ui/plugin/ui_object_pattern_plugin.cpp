@@ -9,6 +9,8 @@
 
 namespace ui {
 
+UIObjectPatternPlugin::UIObjectPatternPlugin() : m_facePattern(0) {}
+
 UIObjectPatternPlugin::~UIObjectPatternPlugin() {
     ;  // the original stores the table before the base's destructor; clang drops the store for an empty body
 }

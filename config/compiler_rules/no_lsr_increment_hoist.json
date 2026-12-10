@@ -1,0 +1,88 @@
+{
+ "about": [
+  "build.clang_patches rule `no-lsr-increment-hoist`: loop strength reduction",
+  "(llvm/lib/Transforms/Scalar/LoopStrengthReduce.cpp, LSRInstance::ImplementSolution) moving a rewritten pointer or",
+  "index increment up from the latch to the block of a load or store that can take a post-indexed form only as LLVM 19",
+  "and 20 did: only when that block is the loop header and only for an integer-typed access. So a loop whose pointer",
+  "load is not of an integer type, or does not sit in the header, keeps a plain load and a separate add in the latch",
+  "(`ldr x0, [x20]` ... `add x20, x20, #0x10`, as the game does), not LLVM 22's `ldr x0, [x20], #0x10`.",
+  "LLVM 19 and 20 had canHoistIVInc: hoist to the header's terminator when the use is an address, the default position",
+  "is not in the header, every user of the replaced operand is in the header and the access is integer-typed with a legal",
+  "post-index form. a54712c8ec25 (#143707, LLVM 21) dropped the integer test; 2ad71745cd2b (\"[LSR] Insert the",
+  "transformed IV increment in the user block\", #169515, LLVM 22) replaced the function with getFixupInsertPos, which",
+  "hoists to the end of the user's own block whenever DT.dominates(I, IVIncBlock). No option reaches it, so the rule is",
+  "a byte patch: on the path where getFixupInsertPos (inlined into the LSRInstance constructor on all three platforms)",
+  "has found the post-index form legal, a branch to a short check in unused bytes of the same executable segment",
+  "requires `I->getType()->getTypeID() == IntegerTyID` and `I->getParent() == L->getHeader()` (L->Blocks[0]) before it",
+  "goes on to LLVM 22's dominance test, and returns the default position otherwise. With the user in the header,",
+  "that test is true exactly when the default position is not in the header, LLVM 19's second condition. The check",
+  "on users of the replaced operand is not restored (the whole-tree gate loses nothing without it).",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def",
+  "and no-trunc-branch-fold, in that order) made from the official release. It checks each edit's `old` bytes first and",
+  "the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the",
+  "instructions (virtual addresses) it changes or adds. A macOS copy's ad hoc code signature gets the changed pages'",
+  "hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold`",
+   "sha256": "328ff2ba6cbe6df002fd7e4bc5dcc7146abcc37593bd467caf1c2c4f5e32005b",
+   "patched_sha256": "b42ce5287eb4c147d274b99c5925ea86c81dbc784dbe9ee5fb68c986332b00e8",
+   "edits": [
+    {
+     "offset": "0xc375089",
+     "old": "498b5c2428",
+     "new": "e9889c1900",
+     "why": "0xc375089 jmp to the check at 0xc50ed16 instead of `mov rbx, [r12+0x28]` (HoistBlock = I->getParent()), which it does first"
+    },
+    {
+     "offset": "0xc50ed16",
+     "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "new": "498b5c242841807d080c7517488b442428488b4038488b4020483b187505e95563e6ff31c0e95f63e6ff",
+     "why": "0xc50ed16 the check, in the zero gap before .text.cold: mov rbx, [r12+0x28]; cmp byte [r13+8], 0xc (Ty is an IntegerTyID); jne default; mov rax, [rsp+0x28] (this); mov rax, [rax+0x38] (L); mov rax, [rax+0x20] (L->Blocks); cmp rbx, [rax] (HoistBlock == header); jne default; jmp 0xc37508e (DT.dominates(I, IVIncBlock), now true only when IVIncBlock is not the header); default: xor eax, eax; jmp 0xc37509f (`test al, al; je` to `return IVIncInsertPos`)"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold`",
+   "sha256": "511ba5558ce6f889554d9f151655afea74d463156aeb3d6354637a16d6d2734e",
+   "patched_sha256": "63e1028e9cb22f2dea4ee913c3ef97feafd7a03a0ef60b680ce7ccef08ae8b02",
+   "edits": [
+    {
+     "offset": "0xc6f4d8",
+     "old": "4d8b7e284c8b4728",
+     "new": "e9e379ce03909090",
+     "why": "0x140c700d8 jmp to the check at 0x144957ac0 instead of `mov r15, [r14+0x28]; mov r8, [rdi+0x28]` (HoistBlock, IVIncBlock), which it does"
+    },
+    {
+     "offset": "0x4956ec0",
+     "old": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "new": "4d8b7e2841807c24080c0f85508631fc488b4538488b40204c3b380f853f8631fc4c8b4728e9f68531fc",
+     "why": "0x144957ac0 the check, in the int3 padding at the end of .text: mov r15, [r14+0x28]; cmp byte [r12+8], 0xc (Ty is an IntegerTyID); jne 0x140c70120 (return IVIncInsertPos); mov rax, [rbp+0x38] (L); mov rax, [rax+0x20] (L->Blocks); cmp r15, [rax] (HoistBlock == header); jne 0x140c70120; mov r8, [rdi+0x28]; jmp 0x140c700e0 (DT.dominates(I, IVIncBlock), now true only when IVIncBlock is not the header)"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold`",
+   "sha256": "5d7e1661fb714fd85c3330f3f2a0b573c637c73bda0ef882d4799814b2be62f4",
+   "patched_sha256": "6486404b7f4f1502f6c43c884e5781bd6fa33b46f124caa957abc1f741fb2010",
+   "edits": [
+    {
+     "offset": "0x175dbdc",
+     "old": "951640f9",
+     "new": "098ea217",
+     "why": "0x10175dbdc b to the check at 0x100001400 instead of `ldr x21, [x20, #0x28]` (HoistBlock), which it does"
+    },
+    {
+     "offset": "0x1400",
+     "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "new": "082340391f31007121010054951640f9e85b40f9081d40f9081140f9080140f9bf0208eb41000054ee715d1403725d14",
+     "why": "0x100001400 the check, in the zero padding of __TEXT between the load commands and __text: ldrb w8, [x24, #8]; cmp w8, #12 (Ty is an IntegerTyID); b.ne default; ldr x21, [x20, #0x28]; ldr x8, [sp, #0xb0] (this); ldr x8, [x8, #0x38] (L); ldr x8, [x8, #0x20] (L->Blocks); ldr x8, [x8]; cmp x21, x8 (HoistBlock == header); b.ne default; b 0x10175dbe0 (DT.dominates(I, IVIncBlock), now true only when IVIncBlock is not the header); default: b 0x10175dc38 (return IVIncInsertPos)"
+    }
+   ]
+  }
+ ]
+}

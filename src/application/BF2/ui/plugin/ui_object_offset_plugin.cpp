@@ -11,6 +11,13 @@
 
 namespace ui {
 
+UIObjectOffsetPlugin::UIObjectOffsetPlugin() {
+    m_target.x = 0;
+    m_target.y = 0;
+    m_limit.x = 0xFFFF;
+    m_limit.y = 0xFFFF;
+}
+
 UIObjectOffsetPlugin::~UIObjectOffsetPlugin() {
     ;  // the original stores the table before the base's destructor; clang drops the store for an empty body
 }

@@ -11,6 +11,7 @@ namespace gf {
 // table 0x7100B654C8: the game's side of fw::MovieManager, which plays a movie into a movie layer it makes
 class GfMovieManager : public ::mm::mtl::PtrSingleton< ::gf::GfMovieManager> {
 public:
+    GfMovieManager();  // out of line on Switch 2 (build tail-calls it; 2.0.0 names GfMovieManager())
     virtual ~GfMovieManager() {}  // slot 0: inline (its table's slot is the singleton's destructor)
     static void build(const GfSetupParam& param);
     static void destroy();

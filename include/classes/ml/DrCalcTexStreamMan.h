@@ -11,6 +11,7 @@
 
 namespace ml { class DrCalcTexStreamMan; }
 namespace ml { class DrCalcStmListObj; }
+namespace ml { class DrCalcStmShareTex; }
 namespace ml { class CriticalSection; }
 namespace ml { class EventFileTh; }
 namespace ml { class FileHandleTh; }
@@ -95,6 +96,10 @@ public:
     // obj given back unless bit 11 of its flags is set, then cleared (the stream lists' memory objects; Switch 1's
     // callers did the null test and the clear around clearMemObj themselves)
     void fn_71007DA420(DrCalcTexStmObj*& obj);
+    // tex taken out of the manager's lists (DrCalcStmShareTex's destructor calls both before it gives its memory
+    // back)
+    void fn_71007DB280(DrCalcStmShareTex* tex);
+    void fn_71007DB5A0(DrCalcStmShareTex* tex);
     // a free memory object of size bytes: searched from the back when bit 0 or 11 of m_flags is set
     // (fn_71007DA120, below limit when one is given), else from the front (fn_71007DA2A0)
     DrCalcTexStmObj* fn_71007DA0F0(unsigned int size);
@@ -120,7 +125,8 @@ public:
     // 0x40 twice)
     DrResChankList<DrCalcStmListObj> m_stmList;
     DrResChankList<DrCalcStmListObj> m_stmSubLists[2];
-    DrResChankList<DrCalcStmListObj> m_stmLevelLists[16];
+    // 0x60: the shared textures by key & 0xF (fn_71007DA6C0 finds or adds one; the name is not the original's)
+    DrResChankList<DrCalcStmShareTex> m_shareLists[16];
     // 0x160, 0x268, 0x370: the pending reads (OnFileEvent; the first list's targets are stream lists)
     ::mm::mtl::FixedVector<FileRead, 16> m_listReads;
     ::mm::mtl::FixedVector<FileRead, 16> m_texReads;

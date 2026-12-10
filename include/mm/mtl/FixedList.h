@@ -159,10 +159,14 @@ public:
     iterator find(const U& value) {
         iterator it = begin();
         iterator last = end();
-        for (; it != last; ++it) {
-            if (*it == value) {
-                return it;
-            }
+        // guarded do-while: Switch 2's walk tests the first node before the loop (WorkCpu::unregistErrorCB)
+        if (it != last) {
+            do {
+                if (*it == value) {
+                    return it;
+                }
+                ++it;
+            } while (it != last);
         }
         return last;
     }

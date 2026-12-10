@@ -32,13 +32,7 @@ public:
         DistHvCond m_eneDisp = {0.0f, 0.0f};
         DistHvCond m_eneRelease = {0.0f, 0.0f};
     };
-    GmkWarp() {
-        m_firstHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-        m_secondHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-        for (unsigned int i = 0; i < 2; i++) {
-            m_iconEffects[i] = 0;
-        }
-    }  // inline: Vector<T>::resize/extend construct in place
+    GmkWarp();  // out of line on Switch 2 (0x7100697280, Vector<T>::resize calls it)
     virtual ~GmkWarp() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2

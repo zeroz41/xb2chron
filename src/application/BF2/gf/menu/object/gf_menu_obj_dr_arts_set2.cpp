@@ -855,7 +855,8 @@ void GfMenuObjDrArtsSet2::updateArtsSwapSelectIra(int index, bool close) {
         count = 3;
     }
     if (close) {
-        if (pad_2B4 != 0 || pad_2B9) {
+        bool swap = pad_2B4 != 0 || pad_2B9;
+        if (swap) {
             GfMenuObject::setupInputSelection(acc.m_handle, index, count - 1);
         }
         GfMenuObjMainMenu2::closeCharChange();

@@ -13,6 +13,11 @@
 
 namespace fw {
 
+SpineIkSolver::SpineIkSolver()
+    : m_target(mm::Vec3::zero), m_localTarget(mm::Vec3::zero), m_frontMS(mm::Vec3::unitZ), m_targetFade(false),
+      m_targetFadeRotation0(mm::Quat::identity), m_targetFadeRotation1(mm::Quat::identity),
+      m_targetFadeElapsed(0.0f), m_targetFadeTime(0.0f), m_solveValues() {}
+
 SpineIkSolver* SpineIkSolver::create(const ParamAdapter& param, const char* firstBone, const char* secondBone,
                                      mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose) {
 #line 42

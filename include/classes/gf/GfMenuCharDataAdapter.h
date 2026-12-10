@@ -48,14 +48,8 @@ public:
         bool (GfMenuCharDataAdapter::*func)(const DataParamAcc&);
         GfMenuAdapter::PluginSetup plugin;
     };
-    // 1.0.0 has it out of line; 3.0.1's create has it inline
-    GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_objType(0), m_virtualMode(0), m_objId(0),
-          m_index(0), m_slotList(nullptr)
-          ,
-          pad_90(false), pad_91(false)
-    {
-    }
+    // out of line in 1.0.0 and on Switch 2 (3.0.1 Switch 1's create has it inline)
+    GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuCharDataAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     virtual void changeCharData(unsigned char objType, unsigned int objId);  // slot 3
@@ -63,6 +57,9 @@ public:
     virtual void changePartyDriver(unsigned char);  // slot 5
     virtual void changePartyBlade(unsigned char, unsigned char);  // slot 6
     void setSlotList(GfMenuBladeList* list);
+    // Switch 2 only (placeholder; GfMenuObjMainMenu2::initChrChangeBl calls it): stores watch at 0x90 and
+    // GfGameUtilDiff::fn_7100354C60's result at 0x91
+    void fn_71003A4AD0(bool watch);
     static GfMenuCharDataAdapter* create(unsigned int handle, unsigned int type, unsigned char objType,
                                          unsigned int objId, bool changed);
     // an adapter on the handle for the object the converter names; the adapter owns the converter (1.0.0 has it
@@ -252,6 +249,9 @@ public:
     bool update_IRA_NpcFaceIcon(const DataParamAcc& acc);  // placeholder: new in 3.0.1 (1.0.0's type table has no slot for it), the type table's slot 108
     bool update_IRA_TeamName(const DataParamAcc& acc);  // placeholder: new in 3.0.1 (1.0.0's type table has no slot for it), the type table's slot 109
     bool update_IRA_TalentIcon(const DataParamAcc& acc);  // placeholder: new in 3.0.1 (1.0.0's type table has no slot for it), the type table's slot 110
+    // Switch 2 only, the type table's slot 111 (a text): the MessageID of the first MP_Bl_LinkSkill_List row whose
+    // Blade1ID is the object's BDAT id, when that row's Blade2ID is set
+    bool fn_71003A9D80(const DataParamAcc& acc);
 
     mm::mtl::Delegate<bool(const DataParamAcc&)> m_update;  // its type's update_*; update shows what it returns
     IConverter* m_converter;  // update takes the object from it; owned
@@ -264,9 +264,11 @@ public:
     unsigned char pad_84[4];
     GfMenuBladeList* m_slotList;  // setSlotList's, referenced; the destructor releases it
     // Switch 2 only: the constructor clears both; fn_71003A4AD0 (GfMenuObjMainMenu2::initChrChangeBl's) sets 0x90 to
-    // its argument and 0x91 to fn_7100354C60's result (the deleting destructor frees 0x98 bytes)
-    bool pad_90;
-    bool pad_91;
+    // its argument and 0x91 to fn_7100354C60's result (the deleting destructor frees 0x98 bytes). update: while 0x90
+    // is set and the object is blade 0x3E9/0x3EA, a change of fn_7100354C60's result is stored in 0x91 and setChange
+    // follows (the names are not the original's)
+    unsigned char m_watchFaceOption;
+    bool m_faceOption;
 };
 }  // namespace gf
 

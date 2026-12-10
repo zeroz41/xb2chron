@@ -9,15 +9,9 @@ namespace ptlib {
 // buffer it is given, counting its blocks
 class HeapAllocator : public ::mm::mtl::IAllocator {
 public:
-    // as destroy leaves it (1.0.0 has it out of line; 3.0.1 only inlines it into HeapAllocaterManager::init)
-    HeapAllocator() {
-        m_buffer = nullptr;
-        m_control = nullptr;
-        m_allocated = 0;
-        m_bufferSize = 0;
-        m_nameHash = 0;
-        m_name.clear();
-    }
+    // as destroy leaves it (1.0.0 and Switch 2 have it out of line, 0x71008C27A0, called by
+    // HeapAllocaterManager::init; Switch 1's 3.0.1 only inlines it)
+    HeapAllocator();
     virtual ~HeapAllocator();  // slot 0
     void create(void* buffer, unsigned long bufferSize, const char* name);
     virtual void* allocate(unsigned long size, unsigned long alignment);  // slot 2

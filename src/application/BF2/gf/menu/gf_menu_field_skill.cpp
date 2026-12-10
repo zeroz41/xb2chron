@@ -43,9 +43,15 @@ GfMenuFieldSkill::~GfMenuFieldSkill() {
     releaseContext(m_context);
 }
 
+GfMenuFieldSkill::GfMenuFieldSkill(const GfSetupParam& param)
+    : m_fsm(getAllocator(ALLOCATOR(0))), m_context(nullptr), m_resultContext(nullptr), m_totalContext(nullptr),
+      m_waitFrames(0), m_nextState(0), m_skipped(false) {
+    m_context = GfMenuCallContext::create();
+}
+
 void GfMenuFieldSkill::build(const GfSetupParam& param) {
 #line 70
-    GfMenuFieldSkill* menu = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuFieldSkill();
+    GfMenuFieldSkill* menu = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuFieldSkill(param);
     menu->m_fsm.beginSetup(menu, 9);
     menu->m_fsm.registerState<StateIdle>(0);
     menu->m_fsm.registerState<StateStart>(1);

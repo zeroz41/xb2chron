@@ -308,7 +308,7 @@ void GfMenuObjEnBook::finalize() {
 void GfMenuObjEnBook::update(const fw::UpdateInfo& info) {
     m_seq.update(info);
     if (m_modelView != nullptr) {
-        m_modelView->update();
+        m_modelView->update(info.m_deltaTime);
     }
     GfMenuObject::update(info);
 }

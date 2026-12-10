@@ -48,9 +48,9 @@ public:
     // 0x71006D3CD4, 3.0.1's getObjectParam holds it)
     short getParamType(const char* name) const;
 
+    mm::mtl::IAllocator* m_allocator;        // the vectors' (Switch 2's constructor stores it at 0x8)
     mm::mtl::Vector<ObjData> m_objects;
     mm::mtl::Vector<const char*> m_strings;  // the file's strings
-    mm::mtl::IAllocator* m_allocator;        // the vectors'
 };
 }  // namespace ui
 

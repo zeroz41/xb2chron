@@ -768,6 +768,16 @@ void CGLibShader_plf::setImageHandle(unsigned int location, NVNcommandBuffer* pC
     }
 }
 
+CGLibShader::CGLibShader() {
+    m_flags = 0;
+    m_pData = nullptr;
+    m_codeAddress = 0;
+}
+
+CGLibShader::~CGLibShader() {
+    releaseProgram();
+}
+
 unsigned int CGLibShader::getTextureLocation(const char* name) const {
     int num = dataInfo()->m_textures.m_num;
     const CGLibShaderTextureInfo* pInfo =
@@ -1046,8 +1056,9 @@ namespace grlib {
 namespace {
 
 // the border colour of each GrlTexBorderType. Proposed name, not the original's: the symbols leave it unnamed
-// (lbl_71009CEE0C)
-const mm::Col4 s_borderColorTbl[3] = {
+// (lbl_71009CEE0C). Not const: the original's table is folded into .rodata from its constructors, which a const
+// table's dynamic initialisation stops on Switch 2 (it would sit in .bss)
+mm::Col4 s_borderColorTbl[3] = {
     mm::Col4(0.0f, 0.0f, 0.0f, 0.0f),
     mm::Col4(0.0f, 0.0f, 0.0f, 1.0f),
     mm::Col4(1.0f, 1.0f, 1.0f, 1.0f),
@@ -1376,6 +1387,7 @@ void CGLibTexture_plf::setupCubemapTextureBuff(CGLibTextureBuffer& buffer, unsig
     buffer.m_depth = 0;
     buffer.m_arrayNum = 0;
     buffer.m_mipmap = mip;
+    buffer.m_option = 0;  // SW2 clears the byte after the mipmap count
     buffer.m_format = format;
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;
@@ -1404,6 +1416,7 @@ void CGLibTexture_plf::setupVolumeTextureBuff(CGLibTextureBuffer& buffer, unsign
     buffer.m_depth = depth;
     buffer.m_arrayNum = 0;
     buffer.m_mipmap = 0;
+    buffer.m_option = 0;  // SW2 clears the byte after the mipmap count
     buffer.m_format = format;
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;
@@ -1432,6 +1445,7 @@ void CGLibTexture_plf::setupCubeMapTextureArrayBuff(CGLibTextureBuffer& buffer, 
     buffer.m_depth = 0;
     buffer.m_arrayNum = arrayNum;
     buffer.m_mipmap = mip;
+    buffer.m_option = 0;  // SW2 clears the byte after the mipmap count
     buffer.m_format = format;
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;
@@ -1924,12 +1938,7 @@ CGLibDecShader::~CGLibDecShader() {
 
 void CGLibDecShader::release() {
     for (int i = 0; i < m_shaderNum; i++) {
-        CGLibShader& shader = m_pShaders[i];
-        if (shader.m_flags & 1) {
-            shader.m_pData = nullptr;
-            nvnProgramFinalize(&shader.m_program);
-            shader.m_flags &= ~5;
-        }
+        m_pShaders[i].~CGLibShader();
     }
     m_pShaders = nullptr;
     m_shaderNum = 0;
@@ -1954,9 +1963,7 @@ unsigned int CGLibDecShader::calcWorkSize(const void* data, bool flag) {
     }
     unsigned int size = pData->m_shaderNum * sizeof(CGLibShader);
     if (flag) {
-        unsigned int declNum = pData->m_declNum;
-        unsigned int pad = (declNum & 3) ? 4 - (declNum & 3) : 0;
-        size = declNum + size + pad;
+        size += (pData->m_declNum + 3) & ~3u;
     }
     return size;
 }
@@ -1982,66 +1989,67 @@ unsigned int CGLibDecShader::createCopyShader(mtl::ALLOC_HANDLE handle, const vo
     return size;
 }
 
-unsigned int CGLibDecShader::createMemPoolShader(void* work, const unsigned char* data, const unsigned char* programs,
-                                                 CGLibVtlMemPool* pool, bool flag) {
+unsigned int CGLibDecShader::fn_71008E5200(bool& ok, void* work, const unsigned char* data,
+                                           const unsigned char* programs, CGLibVtlMemPool* pool, bool flag) {
     unsigned int size = calcWorkSize(data, flag);
     release();
-    setupMemPoolShader(data, programs, pool, static_cast<unsigned char*>(work), flag);
+    setupWork(reinterpret_cast<const CGLibDecShaderData*>(data), work, flag);
+    ok = fn_71008E5A20(programs, pool);
     return size;
 }
 
-void CGLibDecShader::setupMemPoolShader(const unsigned char* data, const unsigned char* programs, CGLibVtlMemPool* pool,
-                                        unsigned char* work, bool flag) {
-    setupWork(reinterpret_cast<const CGLibDecShaderData*>(data), work, flag);
+bool CGLibDecShader::fn_71008E5A20(const unsigned char* programs, CGLibVtlMemPool* pool) {
     const CGLibDecShaderData* pData = m_pData;
     const unsigned char* pControl = programs + pData->m_controlOfs;
     const unsigned int* pInfo = reinterpret_cast<const unsigned int*>(reinterpret_cast<const unsigned char*>(pData) +
                                                                       pData->m_shaderInfoTblOfs);
     const CGLibDecShaderCode* pCode = reinterpret_cast<const CGLibDecShaderCode*>(
         reinterpret_cast<const unsigned char*>(pData) + pData->m_codeTblOfs);
-    // the original passes createShader no set type: the call leaves the register as it is (createShader does not
-    // read it)
-    CGLibShderType type;
     for (int i = 0; i < m_shaderNum; i++, pInfo += 2, pCode++) {
-        m_pShaders[i].createShader(reinterpret_cast<const unsigned char*>(m_pData) + *pInfo,
-                                   pData->m_codeOfs + pCode->m_codeOfs, pControl + pCode->m_controlOfs, pool, type);
+        if (!m_pShaders[i].setupProgram(reinterpret_cast<const unsigned char*>(m_pData) + *pInfo,
+                                        pData->m_codeOfs + pCode->m_codeOfs, pControl + pCode->m_controlOfs, pool)) {
+            return false;
+        }
     }
+    return true;
 }
 
-void CGLibDecShader::setupDataShader(bool flag) {
+bool CGLibDecShader::setupDataShader(bool flag) {
     const CGLibDecShaderData* pData = m_pData;
     const unsigned int* pInfo = reinterpret_cast<const unsigned int*>(reinterpret_cast<const unsigned char*>(pData) +
                                                                       pData->m_shaderInfoTblOfs);
-    // the original passes createShader no set type (see setupMemPoolShader)
-    CGLibShderType type;
     if (pData->m_version == 0x1002) {
+        // the original builds these with no pool: their code address is read from a null pool
         for (int i = 0; i < m_shaderNum; i++, pInfo += 2) {
             const unsigned char* pShader = reinterpret_cast<const unsigned char*>(m_pData) + *pInfo;
-            m_pShaders[i].createShader(pShader, 0, pShader, nullptr, type);
+            if (!m_pShaders[i].setupProgram(pShader, 0, pShader, nullptr)) {
+                return false;
+            }
         }
-        return;
+        return true;
     }
     const unsigned char* pCodeData = reinterpret_cast<const unsigned char*>(pData) + pData->m_codeOfs;
     if (flag) {
-        unsigned int size = pData->m_codeSize + 4;
+        unsigned int size = pData->m_codeSize + 0x800;
         size = size + (0x1000 - size % 0x1000) % 0x1000;
-        m_pAllocBuff = mtl::MemManager::allocate(CGLibMemHandle::s_hShdHandle, size, 0x1000, "no name", 0);
+        m_pAllocBuff = mtl::MemManager::allocate(CGLibMemHandle::s_hMemHandle, size, 0x1000, "no name", 0);
         memcpy(m_pAllocBuff, pCodeData, pData->m_codeSize);
-        nn::os::FlushDataCache(m_pAllocBuff, pData->m_codeSize);
         m_memPool.setupBuffer(m_pAllocBuff, size);
     } else {
         unsigned int size = pData->m_codeSize;
         size = size + (0x1000 - size % 0x1000) % 0x1000;
         m_memPool.setupBuffer(const_cast<unsigned char*>(pCodeData), size);
     }
-    unsigned int controlOfs = pData->m_controlOfs;
-    const unsigned char* pControl = reinterpret_cast<const unsigned char*>(m_pData) + controlOfs;
+    const unsigned char* pControl = reinterpret_cast<const unsigned char*>(m_pData) + pData->m_controlOfs;
     const CGLibDecShaderCode* pCode = reinterpret_cast<const CGLibDecShaderCode*>(
         reinterpret_cast<const unsigned char*>(m_pData) + pData->m_codeTblOfs);
     for (int i = 0; i < m_shaderNum; i++, pInfo += 2, pCode++) {
-        m_pShaders[i].createShader(reinterpret_cast<const unsigned char*>(m_pData) + *pInfo, pCode->m_codeOfs,
-                                   pControl + pCode->m_controlOfs, &m_memPool, type);
+        if (!m_pShaders[i].setupProgram(reinterpret_cast<const unsigned char*>(m_pData) + *pInfo, pCode->m_codeOfs,
+                                        pControl + pCode->m_controlOfs, &m_memPool)) {
+            return false;
+        }
     }
+    return true;
 }
 
 void CGLibShader::createShader(const unsigned char* data, unsigned int codeOfs, const unsigned char* control,

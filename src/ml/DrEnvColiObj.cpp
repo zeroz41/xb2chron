@@ -147,20 +147,26 @@ void DrEnvColiMan::update() {
         pad_88 = 1.0f;
     }
     m_weather = weather;
-    DrEnvColiParameter param;
-    param.m_result = &result;
-    param.m_hitObj = hit;
-    param.m_drMan = m_drMan;
-    param.m_man = this;
-    param.m_postData = reinterpret_cast<const EnvColiPostHeader*>(
-        hit->m_data + reinterpret_cast<const EnvColiDataHeader*>(hit->m_data)->m_postOfs);
-    param.pad_28 = reinterpret_cast<const EnvColiDataHeader*>(hit->m_data)->pad_4;
+    DrEnvColiParameter param(hit, &result, m_drMan, this);
     const EnvColiPostGroup* group = reinterpret_cast<const EnvColiPostGroup*>(
         reinterpret_cast<const unsigned char*>(param.m_postData) + param.m_postData->m_groupOfs) + result.m_group;
     param.calcParams(group->m_first, group->m_num, prevWeather != weather);
     m_hitObj = hit;
     m_hitGroup = result.m_group;
 }
+
+DrEnvColiParameter::DrEnvColiParameter(DrEnvColiObj* hit, DrEnvColiResult* result, DrMan* drMan, DrEnvColiMan* man)
+ {
+    m_result = result;
+    m_hitObj = hit;
+    m_drMan = drMan;
+    m_man = man;
+    m_postData = reinterpret_cast<const EnvColiPostHeader*>(
+        hit->m_data + reinterpret_cast<const EnvColiDataHeader*>(hit->m_data)->m_postOfs);
+    pad_28 = reinterpret_cast<const EnvColiDataHeader*>(hit->m_data)->pad_4;
+}
+
+DrEnvColiParameter::~DrEnvColiParameter() {}
 
 void DrEnvColiParameter::updateBloomParams() {
     DrMan* drMan = DrMan::getIns();
@@ -301,7 +307,7 @@ DrEnvColiObj::~DrEnvColiObj() {
     }
 }
 
-void DrEnvColiObj::release() { m_flags |= 1 << DrMan::s_nDblStockIdx; }
+void DrEnvColiObj::release() { m_flags |= 1 << DrMan::s_nTriStockIdx; }
 
 bool DrEnvColiObj::envcoli_box(const unsigned char* data, const mm::Vec3& pos, float range, const mm::Vec3* work) {
     const float* d = reinterpret_cast<const float*>(data);

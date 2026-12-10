@@ -15,6 +15,9 @@ public:
     virtual bool isAllWeapon() const { return false; }  // slot 0
     virtual unsigned int getBladeID() const { return m_objId; }  // slot 1 (GfEvtModelBlade's constructor compares it with 0x451)
     virtual unsigned int getEnArrangeID() const { return 0; }  // slot 2
+    // Switch 2 adds slot 3 (0x7100147020: return 0, in all 15 GfInitParam* tables; the Switch 1 and 2.0.0 tables have
+    // three slots). GfInitParamEnemy's override (0x7100147070) returns the id it keeps after the arrange id
+    virtual unsigned int fn_7100147020() const { return 0; }  // slot 3
 
     // inline: no copy of it exists. GfObjFactory's createGmk* and createMapLodAnim build their parameters on the
     // stack with these values (kind is pad_c's); m_assetSetup is the derived class's

@@ -57,7 +57,7 @@ GF_OBJ_HANDLE* GfRelSmnEnemy::getEnemy(unsigned int index) const {
 
 void GfRelSmnEnemy::disposeEnemies(bool fade) {
     disposeWaitEnemies();
-    if (m_enemies.size() != 0) {
+    if (!m_enemies.empty()) {
         for (GF_OBJ_HANDLE* enemy : m_enemies) {
             if (enemy != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 if (fade) {
@@ -67,7 +67,7 @@ void GfRelSmnEnemy::disposeEnemies(bool fade) {
                 }
             }
         }
-        m_enemies.destroy();
+        m_enemies.clear();
     }
 }
 
@@ -86,13 +86,13 @@ void GfRelSmnEnemy::update(float dt) {
 }
 
 void GfRelSmnEnemy::disposeWaitEnemies() {
-    if (m_waitEnemies.size() != 0) {
+    if (!m_waitEnemies.empty()) {
         for (std::pair<PopInfo*, GF_OBJ_HANDLE*>& wait : m_waitEnemies) {
             if (wait.second != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjUtil::destroy(wait.second);
             }
         }
-        m_waitEnemies.destroy();
+        m_waitEnemies.clear();
     }
 }
 
@@ -110,14 +110,15 @@ inline GfObjSetupEnemy* getEnemySetup(GF_OBJ_HANDLE* handle) {
 }  // namespace
 
 void GfRelSmnEnemy::updateDepopEnemy() {
-    if (m_enemies.size() == 0) {
+    if (m_enemies.empty()) {
         return;
     }
-    for (GF_OBJ_HANDLE*& handle : m_enemies) {
+    for (GF_OBJ_HANDLE** it = m_enemies.begin(); it != m_enemies.end(); ++it) {
+        GF_OBJ_HANDLE* handle = *it;
         GfObjSetupEnemy* setup = getEnemySetup(handle);
         if (m_depopCond.m_horizontalSq > 0.0f && m_depopCond.m_verticalSq > 0.0f &&
             !m_depopCond.isMatch(setup->m_initialPos)) {
-            m_enemies.erase(&handle);
+            m_enemies.erase(it);
             SCOM_DESTROY_GAME_OBJ::create(handle, 0.5f, 0);
             return;
         }
@@ -125,7 +126,7 @@ void GfRelSmnEnemy::updateDepopEnemy() {
 }
 
 void GfRelSmnEnemy::validatePopPos() {
-    if (m_enemies.size() != 0) {
+    if (!m_enemies.empty()) {
         for (GF_OBJ_HANDLE* enemy : m_enemies) {
             if (!GfGameObj::isValidGameObj(enemy, true, nullptr)) {
                 return;
@@ -135,7 +136,7 @@ void GfRelSmnEnemy::validatePopPos() {
             }
         }
     }
-    if (m_waitEnemies.size() == 0) {
+    if (m_waitEnemies.empty()) {
         return;
     }
     size_t index = static_cast<size_t>(m_waitEnemies.size() * ml::mtRandf2());
@@ -165,22 +166,26 @@ void GfRelSmnEnemy::validatePopPos() {
     }
     fw::Transform transform;
     transform.position = pos;
-    mm::Vec3 half = mm::Vec3(setup->pad_30) * 0.5f;
-    float sx = ::sinf(half.x);
-    float cx = ::cosf(half.x);
-    float sy = ::sinf(half.y);
-    float cy = ::cosf(half.y);
-    float sz = ::sinf(half.z);
-    float cz = ::cosf(half.z);
-    transform.rotation.x = sx * cy * cz - cx * sy * sz;
+    // the half angles one by one (Vec3's operator* would compute them as a vector)
+    const mm::Vec3& rotation = setup->pad_30;
+    float hx = rotation.x * 0.5f;
+    float hy = rotation.y * 0.5f;
+    float hz = rotation.z * 0.5f;
+    float sx = ::sinf(hx);
+    float cx = ::cosf(hx);
+    float sy = ::sinf(hy);
+    float cy = ::cosf(hy);
+    float sz = ::sinf(hz);
+    float cz = ::cosf(hz);
+    transform.rotation.x = sx * cy * cz + -cx * sy * sz;
     transform.rotation.y = cx * sy * cz + sx * cy * sz;
-    transform.rotation.z = cx * cy * sz - sx * sy * cz;
+    transform.rotation.z = cx * cy * sz + -sx * sy * cz;
     transform.rotation.w = cx * cy * cz + sx * sy * sz;
     setup->setInitialTransform(transform);
 }
 
 void GfRelSmnEnemy::removeEnemy(GF_OBJ_HANDLE* handle) {
-    if (m_waitEnemies.size() != 0) {
+    if (!m_waitEnemies.empty()) {
         for (std::pair<PopInfo*, GF_OBJ_HANDLE*>& wait : m_waitEnemies) {
             if (wait.second == handle) {
                 m_waitEnemies.erase(&wait);
@@ -188,8 +193,13 @@ void GfRelSmnEnemy::removeEnemy(GF_OBJ_HANDLE* handle) {
             }
         }
     }
-    if (m_enemies.size() != 0) {
-        GF_OBJ_HANDLE** it = std::find(m_enemies.begin(), m_enemies.end(), handle);
+    if (!m_enemies.empty()) {
+        GF_OBJ_HANDLE** it = m_enemies.begin();
+        for (; it != m_enemies.end(); ++it) {
+            if (*it == handle) {
+                break;
+            }
+        }
         if (it != m_enemies.end()) {
             m_enemies.erase(it);
         }
@@ -204,36 +214,30 @@ void GfRelSmnEnemy::listenerGfObj(IGfObjListener::OBJEVT evt, GF_OBJ_HANDLE* han
     if (!isValid()) {
         return;
     }
-    bool popped = true;
     for (PopInfo& info : m_popInfos) {
-        EnemyInfo enemy = info.enemy;
-        if (enemy.isValid()) {
-            popped &= info.popped != 0;
-            if (!info.popped) {
-                break;
-            }
+        if (info.enemy.isValid() && !info.popped) {
+            return;
         }
     }
-    if (popped && m_waitEnemies.size() == 0 && m_enemies.size() == 0) {
+    if (m_waitEnemies.empty() && m_enemies.empty()) {
         dispose();
     }
 }
 
-GfSmnEnemyManager::GfSmnEnemyManager() {
-    m_relSmnEnemies.setAllocator(getAllocator(ALLOCATOR(0)));
+GfSmnEnemyManager::GfSmnEnemyManager() : m_relSmnEnemies(getAllocator(ALLOCATOR(0))) {
     m_relSmnEnemies.reserve(40);
 }
 
 GfSmnEnemyManager::~GfSmnEnemyManager() {
     clearSmnEnemies();
-    get()->m_relSmnEnemies.destroy();
+    get()->m_relSmnEnemies.clear();
 }
 
 void GfSmnEnemyManager::clearSmnEnemies() {
     if (get() == nullptr) {
         return;
     }
-    if (get()->m_relSmnEnemies.size() != 0) {
+    if (!get()->m_relSmnEnemies.empty()) {
         for (GfRelSmnEnemy* rel : get()->m_relSmnEnemies) {
             delete rel;
         }
@@ -268,13 +272,15 @@ void GfSmnEnemyManager::update(float dt) {
     if (get() == nullptr) {
         return;
     }
-    for (GfRelSmnEnemy** it = get()->m_relSmnEnemies.begin(); it != get()->m_relSmnEnemies.end(); ++it) {
+    mm::mtl::Vector<GfRelSmnEnemy*>& rels = get()->m_relSmnEnemies;
+    for (GfRelSmnEnemy** it = rels.begin(); it != rels.end();) {
         GfRelSmnEnemy* rel = *it;
         rel->update(dt);
         if (!rel->isValid()) {
             delete rel;
-            it = get()->m_relSmnEnemies.erase(it);
-            --it;
+            it = rels.erase(it);
+        } else {
+            ++it;
         }
     }
 }

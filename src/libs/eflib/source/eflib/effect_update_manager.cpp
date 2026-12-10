@@ -512,6 +512,22 @@ void SystemManager::setCategorySpd(unsigned int category, float speed) {
     ptlib::emitter::EmitterManager::getPtr()->m_categorySpeed[category] = speed;
 }
 
+void SystemManager::fn_71008AEEF0(const char* name) {
+    ptlib::emitter::EmitterManager::get()->m_keptName = name;
+}
+
+void SystemManager::fn_71008AEF20() {
+    ptlib::emitter::EmitterManager::get()->m_keptName = nullptr;
+}
+
+void SystemManager::fn_71008AEF40(bool flag) {
+    ptlib::emitter::EmitterManager::get()->m_keptFlagA = flag;
+}
+
+void SystemManager::fn_71008AEF70(bool flag) {
+    ptlib::emitter::EmitterManager::get()->m_keptFlagB = flag;
+}
+
 void SystemManager::begin() {
     ptlib::renderer::EffStateManager::get()->begin();
 }

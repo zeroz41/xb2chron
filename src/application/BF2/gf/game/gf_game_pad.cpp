@@ -23,6 +23,7 @@
 #include "gf/MsgObjectDead.h"
 #include "mm/Vec3.h"
 #include "gf/GfDataUtil.h"
+#include "classes/gf/unit_710054C580.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -102,8 +103,13 @@ void GfGamePad::checkEmergencyEscape() {
         GfFieldManager::setLandmarkPoint(39, mm::Vec3(-10.431001f, 0.998f, 0.000453f), 0.0f);
     }
     GfObj* obj = GfObjUtil::getObj(GfGameManager::getPartyLeader());
-    MsgObjectDead msg(4);
-    static_cast<fw::MessageObject*>(obj)->recieveMessage(&static_cast<fw::MessageObject&>(*obj), msg);
+    if (obj != nullptr) {
+        MsgObjectDead msg(4);
+        static_cast<fw::MessageObject*>(obj)->recieveMessage(&static_cast<fw::MessageObject&>(*obj), msg);
+    } else if (GfGameWaveBattle* wave = mm::mtl::PtrSingleton<GfGameWaveBattle>::sys()) {
+        // Switch 2: with no party leader the wave battle gets its flag 1 instead
+        wave->fn_710054D340();
+    }
 }
 
 const fw::PadData& GfGamePad::getPadPlayer() {

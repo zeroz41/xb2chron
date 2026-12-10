@@ -124,7 +124,16 @@ void GfMenuFullScreen::switchLayerStart() {
 
 // open is not here yet (the closest candidate is a few words off)
 
-// isOpen is not here yet (the closest candidate is a few words off)
+bool GfMenuFullScreen::isOpen() {
+    GfMenuFullScreen* screen = get();
+    if (screen == nullptr || !screen->m_initialized) {
+        return false;
+    }
+    if (screen->m_nextLayer != 0) {
+        return true;
+    }
+    return screen->m_screen != 0;
+}
 
 bool GfMenuFullScreen::isSwitching() {
     GfMenuFullScreen* screen = get();

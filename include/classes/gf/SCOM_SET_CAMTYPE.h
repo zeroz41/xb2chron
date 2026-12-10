@@ -11,7 +11,7 @@ class SCOM_SET_CAMTYPE : public ::gf::SCOM {
 public:
     explicit SCOM_SET_CAMTYPE(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(int);
+    static GF_SCOM_HANDLE* create(int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     int m_cameraType;

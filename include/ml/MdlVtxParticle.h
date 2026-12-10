@@ -5,10 +5,12 @@ namespace ml {
 // a model's vertex particle parameters: ScnObjAccMdlParticle::setParams copies them to the model's vertex mesh
 // (0x100-0x130). The field names are not the original's.
 struct MdlVtxParticle {
-    // two floats setParams copies as one 8-byte block (the name is not the original's)
-    struct Pair {
+    // three floats setParams copies as one 12-byte block (SW2 copies it with an 8-byte and a 4-byte integer move;
+    // the name is not the original's)
+    struct Triple {
         float m_first;
         float m_second;
+        float m_third;
     };
 
     // the particle's parameters (GfObjUtil::setDeadParticle copies them from EffectManager's table)
@@ -17,8 +19,7 @@ struct MdlVtxParticle {
     float m_val8;
     float m_valC;
     int m_val10;
-    Pair m_val14;
-    float m_val1C;
+    Triple m_val14;
     float m_val20;
     float m_val24;  // clamped to 0..1 by setParams
     float m_val28;  // clamped to 0..1 by setParams

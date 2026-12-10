@@ -27,27 +27,33 @@ public:
     mm::Mat44 m_skyMat[2];       // 0x90, CloudObjSky::updateUniform sends [0], then [1] twice
     mm::Mat44 m_invMat;          // 0x110, apply inverts a matrix into it (CloudObjReduction::update sends it)
     mm::Vec3 m_skyPos;           // 0x150, CloudObjSky::updateUniform sends it with m_far * 0.9
-    // SW2 adds 0x10 here: Switch 2's CloudObjFlow::update reads m_flowBlend at 0x180, the uv scales at 0x190 and 0x198,
-    // m_height and m_flowParam at 0x1A4 and 0x1A8 (the sky uniform still reads m_skyPos at 0x150)
+    // Switch 2 adds 0x10 here (the sky uniform still reads m_skyPos at 0x150)
     unsigned char pad_160[0x20];
-    float m_flowBlend;           // 0x170, CloudObjFlow::update sends it and 1 - it
-    unsigned char pad_174[0xC];
-    float m_uvScale0;            // 0x180, CloudObjFlow and the sky uniform send it (with m_uvScale1)
-    unsigned char pad_184[0x4];
-    float m_uvScale1;            // 0x188
-    unsigned char pad_18C[0x4];
-    float m_skySpeed;            // 0x190, CloudObjSky::updateParams scales both scrolls by it
-    float m_height;              // 0x194, CloudMan::setHeight/getHeight
-    float m_flowParam;           // 0x198, CloudObjFlow::update sends it twice
-    unsigned int m_cldNum;       // 0x19C, CloudMan::setCldNum (0 or 1)/getCldNum
-    unsigned char pad_1A0[0x4];
-    // CloudUniform::createBlurUniform's tap step is 1 / (this * the reduction target's width / height)
-    float m_blurScaleX;          // 0x1A4
-    float m_blurScaleY;          // 0x1A8
-    // SW2 keeps three of the 0x30-byte block m_uvScale0 starts: its constructor sets the uv scales, m_skySpeed..m_cldNum,
-    // a flag and the blur scales alike at 0x190, 0x1C0 and 0x1F0; CloudMan::getPlaneCol reads m_planeCol at 0x224
-    unsigned char pad_1AC[0x68];
-    mm::Col3 m_planeCol[2];      // 0x1B8, CloudMan::getPlaneCol (0 picks the first)
+    float m_flowBlend;           // 0x180, CloudObjFlow::update sends it and 1 - it
+    unsigned char pad_184[0xC];
+    // what CloudMan's setters change, one copy a frame: Switch 2 keeps three (the constructor sets 0x190, 0x1C0
+    // and 0x1F0 alike). The setters write [CloudMan::s_nTriDfIdx], the objects read [CloudMan::s_nTriStIdx] and
+    // CloudMan::tail copies the written one into the next before both step (mod 3). The 0x30 stride and tail's
+    // copy, which skips 0xC, make the first member a Vec3 (16-aligned, its operator= copies x, y, z). The struct's
+    // name is not the original's
+    struct FrameParams {
+        mm::Vec3 m_uvScale;      // 0x0, x and z: CloudObjFlow and the sky uniform send both
+        float m_skySpeed;        // 0x10, CloudObjSky::updateParams scales both scrolls by it
+        float m_height;          // 0x14, CloudMan::setHeight (all three)/getHeight
+        float m_flowParam;       // 0x18, CloudObjFlow::update sends it twice
+        unsigned int m_cldNum;   // 0x1C, CloudMan::setCldNum (0 or 1)/getCldNum
+        unsigned char pad_20[0x4];
+        // CloudUniform::createBlurUniform's tap step is 1 / (this * the reduction target's width / height)
+        float m_blurScaleX;      // 0x24
+        float m_blurScaleY;      // 0x28
+    };
+    // every use indexes the copies by an unsigned index (umaddl) though the indices are stepped as ints (a signed
+    // mod 3): an accessor taking unsigned int. The name is not the original's
+    FrameParams& getFrame(unsigned int idx) { return m_frame[idx]; }
+
+    FrameParams m_frame[3];      // 0x190
+    unsigned char pad_220[0x4];
+    mm::Col3 m_planeCol[2];      // 0x224, CloudMan::getPlaneCol (0 picks the first)
     unsigned char pad_1D0[0x12C];
     float m_skyCol0[3];          // 0x2FC, the sky uniform sends both with alpha 1
     float m_skyCol1[3];          // 0x308

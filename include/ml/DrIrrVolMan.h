@@ -35,8 +35,8 @@ public:
     mm::Vec3 m_prevPos;  // 0x1A0
     float m_rate;  // 0x1B0
     float m_prevRate;  // 0x1B4
-    int m_state;  // 0x1B8
-    int m_prevState;  // 0x1BC
+    float m_state;  // 0x1B8, a float: Switch 2's tail copies it through a float register with m_rate
+    float m_prevState;  // 0x1BC
     unsigned int m_cascadeIdx;  // 0x1C0
     unsigned int m_prevCascadeIdx;  // 0x1C4, 1.0.0 update compares it with m_globalInfo->m_cascadeNum
     bool m_enable;  // 0x1C8, the constructor sets it

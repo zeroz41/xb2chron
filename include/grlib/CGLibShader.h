@@ -55,6 +55,11 @@ struct CGLibShaderInfo {
     unsigned char pad_50[0xC];
     // the uniform blocks' member values (CGLibShaderValInfo, getUniformBlockValOfs; the name is not the original's)
     unsigned int m_valTblOfs;  // 0x5C, from the binary's start
+    unsigned char pad_60[0x10];
+    // Switch 2: setupProgram builds no program from a binary without this mark and version (the names are not the
+    // original's)
+    unsigned int m_magic;  // 0x70: 0x4453564E, "NVSD"
+    unsigned int m_magicVersion;  // 0x74: 10001
 };
 struct CGLibShaderValInfo {  // a uniform block member (0x8 bytes)
     unsigned int m_nameOfs;  // 0x0, from the binary's start
@@ -82,7 +87,7 @@ public:
 // CGLibDecShader::setupMemPoolShader passes its bool flag)
 enum CGLibShderType {};
 
-// one shader program (0xD8 bytes): where its textures and uniform blocks are bound
+// one shader program (0xC0 bytes in Switch 2): where its textures and uniform blocks are bound
 class CGLibShader : public CGLibShader_plf {
 public:
     unsigned int getTextureLocation(const char* name) const;
@@ -97,7 +102,8 @@ public:
     // the size of the uniform block bound at a location, 0 for none (inline: no copy of its own; the name is not
     // the original's)
     unsigned int getUniformBlockSize(unsigned int location) const {
-        const CGLibShaderResourceTbl& tbl = m_pInfo->m_uniformBlocks;
+        // Switch 2 reads the reflection data from the binary's start, as getUniformBlockOfs does
+        const CGLibShaderResourceTbl& tbl = dataInfo()->m_uniformBlocks;
         if (location <= tbl.m_locationNum) {
             unsigned int idx = (m_pData + tbl.m_locationTblOfs)[location];
             if (idx != 0xFF) {
@@ -117,29 +123,41 @@ public:
         }
     }
 
-    // initializes m_program from the reflection data, its code at codeOfs in pool and the control sections
-    // (inline: createShader and CGLibDecShader::changeMemPoolSetMem inline it; the name is not the original's)
-    void setupProgram(const unsigned char* data, unsigned int codeOfs, const unsigned char* control,
+    // initializes m_program from the reflection data, its code at codeOfs in pool and the control sections; false
+    // when the data is no Switch 2 shader binary or NVN refuses its shaders (inline: CGLibDecShader::setupDataShader
+    // and fn_71008E5A20 inline it; the name is not the original's)
+    bool setupProgram(const unsigned char* data, unsigned int codeOfs, const unsigned char* control,
                       CGLibVtlMemPool* pool) {
         releaseProgram();
+        const CGLibShaderInfo* pInfo = reinterpret_cast<const CGLibShaderInfo*>(data);
+        if (pInfo->m_magic != 0x4453564E || pInfo->m_magicVersion != 10001) {
+            return false;
+        }
         nvnProgramInitialize(&m_program, &CGLibManager::sys()->m_device);
         m_stages = 0;
-        const CGLibShaderInfo* pInfo = reinterpret_cast<const CGLibShaderInfo*>(data);
         const CGLibShaderStageInfo* pStage = reinterpret_cast<const CGLibShaderStageInfo*>(data + pInfo->m_stageOfs);
-        NVNbufferAddress poolAddress = pool->m_gpuAddress;
-        m_stages = (pStage->m_stage == 5) ? 0x20 : 0x1F;
+        NVNbufferAddress codeAddress = pool->m_gpuAddress + codeOfs;
+        m_stages = (pStage->m_stage == 5) ? 0x20 : 0xDF;
         NVNshaderData stageData[6];
         unsigned int num = pInfo->m_stageNum;
-        long i;
-        for (i = 0; i < num; i++, pStage++) {
+        for (unsigned int i = 0; i < num; i++, pStage++) {
             stageData[i].control = control + pStage->m_controlOfs;
-            stageData[i].data = poolAddress + codeOfs + pStage->m_codeOfs;
+            stageData[i].data = codeAddress + pStage->m_codeOfs;
         }
-        nvnProgramSetShaders(&m_program, i, stageData);
-        m_flags |= 1;
+        if (!nvnProgramSetShaders(&m_program, num, stageData)) {
+            nvnProgramFinalize(&m_program);
+            return false;
+        }
         m_pData = const_cast<unsigned char*>(data);
-        m_pInfo = pInfo;
+        m_flags |= 1;
+        m_codeAddress = codeAddress;
+        return true;
     }
+    // Switch 2: out of line in grlib/CGLibUniBaseUtility (fn_71008E7090 and fn_71008E70A0; CGLibDecShader constructs
+    // and destroys each program in place with them, calls clang does not inline: they go to the C1/D1 aliases). The
+    // bodies are 2.0.0's CGLibShader() and ~CGLibShader(), the constructor also clearing m_codeAddress.
+    CGLibShader();
+    ~CGLibShader();
 
     // returns &m_program, first setting its shaders when m_flags bit 13 is set (out of line in
     // grlib/CGLibUniBaseUtility; CGLibCtlShader::setShader and setComputeShader bind what it returns)
@@ -152,6 +170,8 @@ public:
     // original's)
     unsigned int m_stages;  // 0x14
     NVNprogram m_program;  // 0x18
+    // 0xB8: the GPU address of the program's code setupProgram set it up from (the name is not the original's)
+    NVNbufferAddress m_codeAddress;
 };
 
 }  // namespace grlib

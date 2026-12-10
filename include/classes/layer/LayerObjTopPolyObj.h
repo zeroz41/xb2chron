@@ -56,7 +56,7 @@ public:
     enum {
         UPDATE_VERTEX = 0x4,  // UnlockVertex
         UPDATE_INDEX = 0x20,  // UnlockIndex (SW2: three UPDATE_VERTEX bits below it)
-        UPDATE_INDEX_INFO = 0x40,  // setIndexInfo
+        UPDATE_INDEX_INFO = 0x100,  // setIndexInfo (SW2: three UPDATE_INDEX bits below it)
         // updateVertexBuffer sets them when it switched m_vertexBufIdx/m_indexBufIdx (the names are not the original's)
         UPDATE_VERTEX_BUF = 0x1,
         UPDATE_INDEX_BUF = 0x2,
@@ -74,15 +74,15 @@ public:
     LayerObjResTex m_resTex;  // 0x2B8: setTexutre adds to it, the destructor clears it (the name is not the original's)
     layPolyWork m_polyWork;  // 0x300: the destructor releases it (the name is not the original's)
     unsigned char pad_340[0x4];
-    unsigned short m_indexStart[2];  // setIndexInfo
-    unsigned short m_indexCount[2];  // setIndexInfo
+    // SW2: three of each (setIndexInfo stores the count 6 bytes after the start)
+    unsigned short m_indexStart[3];  // setIndexInfo
+    unsigned short m_indexCount[3];  // setIndexInfo
     // what updateVertexBuffer took over from the UPDATE_* entries: the index range finalRender draws and which
     // m_polyWork buffer of each kind holds the data (the names are not the original's)
     unsigned short m_drawIndexStart;  // 0x34C
     unsigned short m_drawIndexCount;  // 0x34E
     unsigned short m_vertexBufIdx;  // 0x350
-    unsigned short m_indexBufIdx;  // 0x352
-    unsigned char pad_354[0x4];
+    unsigned short m_indexBufIdx;  // 0x352 (SW2 0x576: the third index entries took the 4 bytes after it)
     void* m_locked;  // the buffer Lock* returned to setVertex/setIndex, cleared by Unlock*
     unsigned char pad_360[0x8];
     void* m_polyBuffer;  // 0x368: the destructor deallocates it (createPolyObj allocates 0x370; the name is not the original's)

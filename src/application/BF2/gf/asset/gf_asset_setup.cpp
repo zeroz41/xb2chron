@@ -2685,7 +2685,7 @@ const char* GfAssetSetupExtra::getPath() const {
     return GfAssetPath::getMdoModel();
 }
 
-GfAssetSetupMapSeamless::GfAssetSetupMapSeamless() : pad_1fc(0) {}
+GfAssetSetupMapSeamless::GfAssetSetupMapSeamless() : pad_1fc(false) {}
 
 void GfAssetSetupMapSeamless::setup(GF_ASSET_HANDLE* handle, const GfInitParamMapSeamless& param) {
     setupParam(handle, param);
@@ -2693,15 +2693,7 @@ void GfAssetSetupMapSeamless::setup(GF_ASSET_HANDLE* handle, const GfInitParamMa
     if (param.pad_98 != nullptr) {
         // the name without its extension
         mm::mtl::FixStr<128> noExt;
-        [&] {
-            noExt = param.pad_98;
-            int dot = noExt.findLast('.');
-            if (dot == -1 || dot == 0) {
-                return false;
-            }
-            noExt = noExt.substr(0, dot);
-            return true;
-        }();
+        fn_71001B3400(noExt, param.pad_98);
         pad_200 = noExt;
     }
     if (getMdlFile(getAssetType()) == nullptr || *getMdlFile(getAssetType()) == '\0') {
@@ -2720,14 +2712,22 @@ void GfAssetSetupMapSeamless::setup(GF_ASSET_HANDLE* handle, const GfInitParamMa
     requestCoreResource(core, handle, info.m_type);
 }
 
+bool fn_71001B3400(mm::mtl::FixStr<128>& out, const char* path) {
+    out = path;
+    int dot = out.findLast('.');
+    if (dot == -1 || dot == 0) {
+        return false;
+    }
+    out = out.substr(0, dot);
+    return true;
+}
+
 const char* GfAssetSetupMapSeamless::getMdlFile(GfAssetType type) {
     const char* name = getRefFile(getMdlSlot());
     if (name == nullptr) {
-        name = validName(pad_1fc != 0 ? GfDataMap::getMapResourceNameByMapID(m_objId)
+        name = validName(pad_1fc ? GfDataMap::getMapResourceNameByMapID(m_objId)
                                       : GfDataMap::getMapResourceName(m_objId));
-        if (pad_200.m_nLen != 0) {
-            name = pad_200.m_str;
-        }
+        name = pad_200.m_nLen == 0 ? name : pad_200.m_str;
     }
     return name;
 }

@@ -4,6 +4,7 @@
 #include "ptlib/IntrusiveList.h"
 #include "classes/effect/SystemManager.h"
 #include "mm/mtl/FixedArray.h"
+#include "mm/mtl/FixedVector.h"
 #include "classes/ml/threadval.h"
 #include <string.h>
 
@@ -51,7 +52,7 @@ public:
     };
 
     // init builds the manager in place and empties its lists
-    EmitterManager() : pad_1788(nullptr) { clear(); }
+    EmitterManager() : m_debugName("bl302009_attack_00_00") { clear(); }
 
     static EmitterManager* get();
     static EmitterManager*& getPtr();
@@ -128,8 +129,10 @@ public:
     // (emitter types 0, 1, 9, 12), [1] (4, 5) and [2] (2) and clears [3]; clear zeroes all five (the name is not
     // the original's)
     EmitterObj* m_pDrawTop[5];
-    unsigned char pad_1778[0x10];
-    void* pad_1788;  // clear zeroes it when set
+    // 0x1778 (Switch 2 0x4628): two entries, SystemManager::getNum reads entry !(m_flip & 1) behind Switch 1's
+    // "index < size()" assertion (the pointee, with counts at 0x4000, 0x13A28 and 0xEA7B0, is not identified; the
+    // name is not the original's). Switch 2's constructor zeroes the room and the size, clear empties it
+    mm::mtl::FixedVector<void*, 2> m_countSources;
     // ParticleManager::tail flips it between 0 and 1 after moveAfter each frame (the name is not the original's)
     unsigned int m_flip;
     unsigned char pad_1794[0x4];
@@ -145,10 +148,15 @@ public:
     // the emitter sets' nodes not in use (emitter_set_link takes them; the name is not the original's)
     IntrusiveList<EmitterSetNode> m_emitterSetFreeList;
     // SW2's 0x46F0 bytes end with three more: clear zeroes 0x46D0 and 0x46D8, init sets 0x46E0 to
-    // "bl302009_attack_00_00" (the names are not the original's)
-    unsigned long pad_46d0;
-    unsigned short pad_46d8;
-    const char* pad_46e0;
+    // "bl302009_attack_00_00". SystemManager::fn_71008AEEF0 keeps a name in m_keptName (fn_71008AEF20 drops it),
+    // fn_71008AEF40 and fn_71008AEF70 store their flags in the two bytes (fw::EffectManager's fn_7100174460,
+    // fn_7100174490 and fn_71001744B0 call them; no reader found; the names are not the original's)
+    const char* m_keptName;
+    bool m_keptFlagA;
+    bool m_keptFlagB;
+    // an effect file's name, "bl302009_attack_00_00" from the constructor on (the debug name the
+    // fn_71008AEEF0 one at 0x46D0 is compared with, presumably; no reader found; the name is not the original's)
+    const char* m_debugName;
 };
 }}  // namespace ptlib::emitter
 

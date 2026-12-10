@@ -43,6 +43,7 @@
 #include "classes/fw/SensorManager.h"
 #include "classes/fw/WindManager.h"
 #include "classes/ml/DevClock.h"
+#include "classes/ml/DevGraph.h"
 #include "classes/ml/DevSetting.h"
 #include "fw/LangUtil.h"
 #include "fw/ObjectEvent.h"
@@ -326,7 +327,10 @@ void Framework::beginFrame(const UpdateState& state) {
 void Framework::endFrame(const UpdateState& state) {}
 
 void Framework::preUpdate() {
-    if (m_state - 2u < 3 && m_applet != nullptr) {
+    if (m_state - 2u >= 3) {
+        return;
+    }
+    if (ml::DevGraph::fn_7100B86C10(false) && m_applet != nullptr) {
         m_applet->preUpdate(m_updateInfo);
     }
 }
@@ -455,12 +459,21 @@ void Framework::postUpdate() {
     if (m_state - 2u >= 3) {
         return;
     }
-    if (m_applet != nullptr) {
-        m_applet->postUpdate(m_updateInfo);
-    }
-    if (!m_postUpdateThread.m_threadFlag) {
-        if (ColiManager* coli = mm::mtl::PtrSingleton<ColiManager>::get()) {
-            coli->postUpdate();
+    if (ml::DevGraph::fn_7100B86C10(false)) {
+        if (m_applet != nullptr) {
+            m_applet->postUpdate(m_updateInfo);
+        }
+        if (!m_postUpdateThread.m_threadFlag) {
+            if (ColiManager* coli = mm::mtl::PtrSingleton<ColiManager>::get()) {
+                coli->postUpdate();
+            }
+        }
+    } else {
+        if (m_state - 2u >= 3) {
+            return;
+        }
+        if (m_applet != nullptr) {
+            m_applet->fn_71001492B0(m_updateInfo);
         }
     }
     PadManager::get()->debugDraw(0x80, 0x80);
@@ -587,17 +600,15 @@ unsigned int Framework::getFrameCount() {
     return ml::WorkCpu::getFrameCount();
 }
 
-// the pause triggers' search (the original's find over the vector, as its loop shows)
+// the pause triggers' search (Switch 2 keeps this hand loop's form, not std::find's)
 static inline IPauseTrigger** findPauseTrigger(mm::mtl::FixedVector<IPauseTrigger*, 32>& triggers,
                                                IPauseTrigger* trigger) {
-    IPauseTrigger** it = triggers.begin();
-    IPauseTrigger** end = triggers.end();
-    for (; it != end; ++it) {
+    for (IPauseTrigger** it = triggers.begin(); it != triggers.end(); ++it) {
         if (*it == trigger) {
-            break;
+            return it;
         }
     }
-    return it;
+    return triggers.end();
 }
 
 void Framework::addPauseCallback(IPauseTrigger* trigger) {

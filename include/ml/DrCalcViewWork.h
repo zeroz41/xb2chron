@@ -28,6 +28,9 @@ public:
     // m_ditherMatrix from an 8x8 Bayer matrix (the constructor and begin call it)
     void updateDitherMatrix();
     static void GenerateBayerDitherMatrix(unsigned int* pDst, unsigned int size);
+    // fn_71007B4740 (SW2 only): m_viewPos while the argument is 0, else a position from the camera Scn::getCam
+    // returns for this view (0x3A0-byte entries at 0x90 picked from the argument and the frame); 57 callers
+    const mm::Vec3& fn_71007B4740(short frame);
 
     int unistatic_view(float* pDst, bool bJitter);
     int unistatic_proj(float* pDst, bool bJitter);

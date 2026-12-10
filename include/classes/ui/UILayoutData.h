@@ -11,11 +11,8 @@ namespace ui {
 // table 0x7100B74CB0; a layout binary's positions, looked up by name (in its parent's when it has none of that name)
 class UILayoutData : public ::mm::mtl::ReferenceObject {
 public:
-    UILayoutData(void* binary, const UILayoutData* parent) {
-        addRef();  // create's caller holds this reference
-        m_binary = binary;
-        m_parent = parent;
-    }
+    // out of line on Switch 2, without the parent (create counts the reference and sets the parent)
+    explicit UILayoutData(void* binary);
     virtual ~UILayoutData();  // slot 0
     static UILayoutData* create(void* binary, mm::mtl::IAllocator* allocator, const UILayoutData* parent);
     // SW2: allCopies goes to LayerAccLayoutBinary::setLayoutObj; the parent lookup and UIObjFactory pass false (the

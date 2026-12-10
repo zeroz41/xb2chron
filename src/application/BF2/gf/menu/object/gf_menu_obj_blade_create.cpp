@@ -152,7 +152,8 @@ void GfMenuObjBladeCreate::changePage(unsigned int handle, PageContext* context,
         if (page == 0) {
             context->m_modelView->resetCamera(pad_1198, 0.0f);
         } else {
-            context->m_modelView->pushCamera(s_pageCameras[page] + pad_11A0, 0.5f);
+            unsigned int camera = s_pageCameras[page] + pad_11A0;
+            context->m_modelView->pushCamera(camera, 0.5f);
         }
     }
 }
@@ -259,7 +260,7 @@ bool GfMenuObjBladeCreate::seqEnd() {
 void GfMenuObjBladeCreate::update(const fw::UpdateInfo& info) {
     m_seq.update(info);
     if (m_pageContext.m_modelView != nullptr) {
-        m_pageContext.m_modelView->update();
+        m_pageContext.m_modelView->update(info.m_deltaTime);
     }
     GfMenuObject::update(info);
 }
@@ -289,7 +290,7 @@ void GfMenuObjBladeCreate::MainListener::reciveEvent(const ui::EventData& event,
             m_owner->m_bgm = SoundHandle::kNone;
             GfMenuObjBladeCreate* owner = m_owner;
             for (int i = 0; i < 3; i++) {
-                if (owner->m_se[i] != 0) {
+                if (owner->m_se[i] != SoundHandle::kNone) {
                     GfMenuObjUtil::stopSE(owner->m_se[i], 0.0f);
                 }
             }
@@ -497,9 +498,9 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
                 GfMenuModelView* view = m_context->m_modelView;
                 view->delGfObj(0xF, view->getMapObjID(2));
             }
-            if (m_owner->m_se[1] != 0) {
+            if (m_owner->m_se[1] != SoundHandle::kNone) {
                 GfMenuObjUtil::stopSE(m_owner->m_se[1], 0.0f);
-                m_owner->m_se[1] = 0;
+                m_owner->m_se[1] = SoundHandle::kNone;
             }
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
             m_owner->returnPage(acc.m_handle, m_context, true);
@@ -746,11 +747,10 @@ void GfMenuObjBladeCreate::ConfirmListener::reciveEvent(const ui::EventData& eve
         int id = event.m_param0;
         if (m_context->m_callContext->m_id == id) {
             // the text's answer: m_param3 1 with m_param2 1 for a yes, m_param3 0 on a decision (m_param2 0: next)
-            unsigned long answer = event.m_param23;
-            int choice = static_cast<int>(answer);
-            switch (static_cast<int>(answer >> 32)) {
+            int choice = event.m_param2;
+            switch (event.m_param3) {
             case 0:
-                if ((answer & 0xFFFFFFFF) == 0) {
+                if (choice == 0) {
                     ui::EventData send;
                     send.m_type = 0x22;
                     GfMenuObject::sendEvent(acc.searchSibiling("LAY_dr_idea"), send, 0.0f);
@@ -893,9 +893,9 @@ bool GfMenuObjBladeCreate::seqCreateSkip() {
         GfMenuModelView* view = m_pageContext.m_modelView;
         view->delGfObj(0xF, view->getMapObjID(2));
     }
-    if (m_se[1] != 0) {
+    if (m_se[1] != SoundHandle::kNone) {
         GfMenuObjUtil::stopSE(m_se[1], 0.0f);
-        m_se[1] = 0;
+        m_se[1] = SoundHandle::kNone;
     }
     GfMenuFade::setFade(2, 30, mm::Col4(0.0f, 0.0f, 0.0f, 0.0f));
     pad_1128.clear();
@@ -1094,9 +1094,9 @@ bool GfMenuObjBladeCreate::seqCreateStartDriver(float deltaTime) {
 }
 
 bool GfMenuObjBladeCreate::seqCreateStartSE(float deltaTime) {
-    if (m_se[1] != 0) {
+    if (m_se[1] != SoundHandle::kNone) {
         GfMenuObjUtil::stopSE(m_se[1], 0.0f);
-        m_se[1] = 0;
+        m_se[1] = SoundHandle::kNone;
     }
     m_se[2] = GfMenuObjUtil::playSE("se_fld_allmap_715");
     return true;
@@ -1239,9 +1239,9 @@ bool GfMenuObjBladeCreate::seqCreateStartEvent(float deltaTime) {
     m_pageContext.m_modelView->stopEffect(7);
     m_pageContext.m_modelView->stopEffect(0);
     m_pageContext.m_modelView->stopEffect(pad_1148 + 1);
-    if (m_se[2] != 0) {
+    if (m_se[2] != SoundHandle::kNone) {
         GfMenuObjUtil::stopSE(m_se[2], 0.0f);
-        m_se[2] = 0;
+        m_se[2] = SoundHandle::kNone;
     }
     return true;
 }

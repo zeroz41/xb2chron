@@ -8,18 +8,20 @@ builds it. Needs Python 3.11 or newer.
     python configure.py --ghidra        also install what `zkit decompile` needs (Ghidra itself is separate)
     python configure.py --tools-only    only install zkit and Ninja, for build/zkit (no game needed)
 
-It installs zkit and Ninja in a Python environment (build/env) and writes build/zkit (build\\zkit.cmd on Windows),
-which runs that zkit: `build/zkit progress`. zkit then takes the game's executable out of its package (orig/),
+It installs zkit (its newest commit on GitHub, again whenever that moves) and Ninja in a Python environment (build/env)
+and writes build/zkit (build\\zkit.cmd on Windows), which runs that zkit: `build/zkit progress`. zkit then takes the game's executable out of its package (orig/),
 downloads the compilers and tools the project pins (build/) and writes the build (build/build.ninja), and this
 writes build.ninja around it. Ninja runs this again by itself when it changes. Delete build/ to start over.
 """
 import argparse
 import os
 import platform
+import re
 import shlex
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -33,8 +35,9 @@ GAME_FILES = (".nup", ".nsp", ".xci", ".nsz", ".xcz")
 MANIFEST = ROOT / "build.ninja"     # this script's: runs it again, and includes zkit's
 BUILD_MANIFEST = BUILD / "build.ninja"  # zkit's: the build itself, which zkit writes again when its inputs change
 
-# The build tooling, pinned: zkit at a commit, Ninja at a release.
-ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/64a066ae49905d398658aaa34f68694114826660.zip"
+# The build tooling: zkit's newest commit on this branch, Ninja at a release.
+ZKIT_REPO = "zeroz41/zkit-gcnx"
+ZKIT_BRANCH = "master"
 NINJA = "ninja==1.13.0"
 
 
@@ -60,12 +63,33 @@ def with_extra(spec, extra):
     return f"{spec}[{extra}]"  # a local checkout
 
 
-def setup(spec, ghidra=False):
-    """Make build/env with zkit and Ninja, once (again when the pins change); whether it installed anything. With
+def zkit_archive(ref):
+    return f"zkit @ https://github.com/{ZKIT_REPO}/archive/{ref}.zip"
+
+
+def newest_zkit():
+    """The pip requirement for zkit's newest commit on ZKIT_BRANCH, or None when GitHub does not answer."""
+    request = urllib.request.Request(f"https://api.github.com/repos/{ZKIT_REPO}/commits/{ZKIT_BRANCH}",
+                                     headers={"Accept": "application/vnd.github.sha", "User-Agent": "configure.py"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            sha = response.read().decode("ascii", "replace").strip()
+    except OSError:
+        return None
+    return zkit_archive(sha) if re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+
+def setup(spec, ghidra=False, refresh=True):
+    """Make build/env with zkit and Ninja, once (again when zkit or Ninja changes); whether it installed anything.
+    Without spec, zkit is its newest commit: looked up again with refresh, the installed one kept without. With
     ghidra, and on every run after that, also zkit's `decompile` dependencies."""
     stamp = ENV / "installed.txt"
     before = stamp.read_text(encoding="utf-8") if stamp.is_file() else ""
     ghidra = ghidra or "ghidra" in before.splitlines()
+    if spec is None:
+        kept = before.splitlines()[0] if before and env_python().is_file() else None
+        # GitHub out of reach: the installed zkit, or the branch's archive (looked up again on the next run)
+        spec = (None if kept and not refresh else newest_zkit()) or kept or zkit_archive(f"refs/heads/{ZKIT_BRANCH}")
     wanted = "\n".join([spec, NINJA, *(["ghidra"] if ghidra else [])]) + "\n"
     if env_python().is_file() and before == wanted:
         return False
@@ -76,7 +100,7 @@ def setup(spec, ghidra=False):
             shutil.rmtree(ENV, ignore_errors=True)
             fail("Could not make a Python environment. On Debian or Ubuntu, install python3-venv "
                  "(sudo apt install python3-venv) and run this again.")
-    # forced: a new pin of the same zkit version is otherwise "already satisfied" and the old code stays
+    # forced: a newer commit of the same zkit version is otherwise "already satisfied" and the old code stays
     installed = subprocess.run([str(env_python()), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
                                 "--upgrade", "--force-reinstall", with_extra(spec, "ghidra") if ghidra else spec, NINJA])
     if installed.returncode != 0:
@@ -126,7 +150,7 @@ def command(argv):
 
 def write_manifest(again):
     """build.ninja: zkit's build, and an edge that runs this again (with `again`) when this script or zkit's
-    build changes, so a new pin installs itself before the build goes on."""
+    build changes, so a change to it takes effect before the build goes on."""
     MANIFEST.write_text(
         "# Written by configure.py, which Ninja runs again when it changes. Never edit or commit it.\n"
         "ninja_required_version = 1.10\n"
@@ -170,22 +194,22 @@ def main():
     parser.add_argument("--rom", type=Path, action="append", metavar="PATH",
                         help="the game's package, or a folder holding it (searched with its subfolders)")
     parser.add_argument("--keys", type=Path, metavar="FILE", help="prod.keys, if no emulator here has it")
-    parser.add_argument("--zkit", default=ZKIT, metavar="SPEC",
-                        help="install this zkit instead of the pinned one (a pip requirement or a local checkout)")
+    parser.add_argument("--zkit", metavar="SPEC",
+                        help="install this zkit instead of the newest one (a pip requirement or a local checkout)")
     parser.add_argument("--ghidra", action="store_true",
                         help="also install pyghidra for `zkit decompile`, from now on (Ghidra 11.3+ is separate)")
     parser.add_argument("--tools-only", action="store_true",
                         help="only install zkit and Ninja and write build/zkit: no game needed, nothing built")
     parser.add_argument("--regenerate", action="store_true", help=argparse.SUPPRESS)  # Ninja's, from build.ninja
     args = parser.parse_args()
-    spec = local(args.zkit)
+    spec = local(args.zkit) if args.zkit else None
 
     if not (args.regenerate or args.tools_only or args.rom or has_game()):
         fail("The game is missing. Put your copy of Xenoblade Chronicles 2 for Nintendo Switch 2, version 3.0.1\n"
              "(its .nup), in the rom/ folder. Or point the build at the file or the folder it is in:\n"
              "  python configure.py --rom <path>")
     BUILD.mkdir(exist_ok=True)
-    installed = setup(spec, args.ghidra)
+    installed = setup(spec, args.ghidra, refresh=not args.regenerate)
     write_launcher()
     launcher = "build\\zkit" if os.name == "nt" else "build/zkit"
     if args.tools_only:
@@ -203,7 +227,7 @@ def main():
         configured = zkit("--target", TARGET, "configure", "--download-build-tools")
         if configured != 0:
             return configured
-    write_manifest(["--zkit", spec] if spec != ZKIT else [])
+    write_manifest(["--zkit", spec] if spec else [])
     if not args.regenerate:
         print(f"\nReady. Build with: {ninja_hint()}\n{launcher} ARGS runs the build's zkit, e.g. `{launcher} progress`.")
     return 0

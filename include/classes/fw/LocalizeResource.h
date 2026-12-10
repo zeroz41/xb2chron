@@ -12,9 +12,8 @@ namespace fw {
 // checked before it loads
 class LocalizeResource : public ::fw::CommonResource, public ::ml::IWorkEvent {
 public:
-    // inline: 3.0.1 has no out-of-line copy (request holds its stores)
-    LocalizeResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio)
-        : CommonResource(allocator, prio, 0, 0), m_state(0) {}
+    // out of line on Switch 2 (0x7100190970; request calls it)
+    LocalizeResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio);
     virtual ~LocalizeResource();  // slot 0
     virtual void update();  // slot 2
     virtual const char* getAssetName() const;  // slot 4: the localized path, none before

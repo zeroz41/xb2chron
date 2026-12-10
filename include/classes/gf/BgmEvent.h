@@ -14,9 +14,8 @@ namespace gf {
 // object less 0x630 in its s_instance)
 class BgmEvent : public BgmTrack, public ::mm::mtl::PtrSingleton< ::gf::BgmEvent> {
 public:
-    // inline: GfFieldBgm's constructor builds it in place (the symbols have no out-of-line copy)
-    explicit BgmEvent(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, false), m_setup(), m_playBgmName(),
-                                              m_overTimeStop(false) {}
+    // Switch 2's GfFieldBgm constructor calls it out of line (fn_71002BA620, after BgmBattleBoss::update)
+    explicit BgmEvent(GfFieldBgm* fieldBgm);
     // inline: its deleting destructor inlines it (an out-of-line one is called through its D1 alias)
     virtual ~BgmEvent() {}  // slot 0
     virtual const char* getTrackName() const;  // slot 2

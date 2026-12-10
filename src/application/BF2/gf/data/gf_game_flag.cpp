@@ -6,6 +6,10 @@
 
 namespace gf {
 
+GfGameFlag::GfGameFlag(const GfSetupParam& param) {
+    initialize(param);
+}
+
 GfGameFlag::~GfGameFlag() {}
 
 void GfGameFlag::build(const GfSetupParam& param) {

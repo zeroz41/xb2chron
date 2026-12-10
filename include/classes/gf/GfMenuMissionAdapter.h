@@ -46,6 +46,18 @@ public:
                                                      bool changed);
     static GfMenuMissionAdapter* createFromReferenceMission(unsigned int handle, unsigned int type, unsigned int slot,
                                                             bool changed);
+    // Switch 2: createFromList, createFromReference and createFromReferenceMission that have create find the
+    // MP_MissionList row (create's last argument true), and a ReferenceMission one that keeps a blade list
+    static GfMenuMissionAdapter* fn_71003BCCB0(unsigned int handle, unsigned int type, GfMenuIDList* list,
+                                               unsigned int index, GfMenuBladeList* bladeList, bool changed);
+    static GfMenuMissionAdapter* fn_71003BCE90(unsigned int handle, unsigned int type,
+                                               mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference, bool changed);
+    static GfMenuMissionAdapter* fn_71003BD030(unsigned int handle, unsigned int type, unsigned int slot,
+                                               bool changed);
+    static GfMenuMissionAdapter* fn_71003BD0D0(unsigned int handle, unsigned int type, GfMenuBladeList* bladeList,
+                                               bool changed);
+    // Switch 2: sets m_reservedF0, asks for an update and clears a number plugin's update bit 1
+    void fn_71003BD180(unsigned int value);
     // inline: 1.0.0 has it out of line (0x71003AE890, then complete was 2), 3.0.1 none. Where the mission stands:
     // 0 open, 1 a team (or with party, the party) is on it, 2 its team is back with the reward, 3 complete
     int getStat(unsigned int mission, bool party) {
@@ -103,6 +115,32 @@ public:
     bool update_MissionFieldSkillLevelCount();
     bool update_MissionFieldSkillBladeCount();
     bool update_MissionFieldSkillBladeMax();
+    // Switch 2's display callbacks after update_MissionFieldSkillBladeMax (no symbols name them):
+    // the MP_MissionList row's kind: menu_ms 0x76B with a "CollectionMissionID", 0x76A with a "DefenseMissionID",
+    // else 0x769
+    bool fn_71003BC160();
+    // update_MissionSummary2 with the MP_MissionList row's "Summary" (menu_mercenaries_plus_ms) first
+    bool fn_71003BC230();
+    // 2 complete (isMissionCompleteFlag), 0 new, 1 a team is on it; nothing otherwise
+    bool fn_71003BC350();
+    // the MP_MissionList row's difficulty (fn_7100562200) as 2n-1, for the blades of m_bladeList
+    bool fn_71003BC3D0();
+    // three numbers of the MP_MissionList row (fn_710056E590, fn_710056E6A0, fn_710056E930)
+    bool fn_71003BC480();
+    bool fn_71003BC4C0();
+    bool fn_71003BC500();
+    // the same numbers with a second (fn_710056EA10, fn_710056EB60, fn_710056ECB0) formatted by m_texts[0] into
+    // m_texts[1] or [2], the two taking turns (m_textFlip)
+    bool fn_71003BC540();
+    bool fn_71003BC600();
+    bool fn_71003BC6C0();
+    bool fn_71003BC780();  // shows m_reservedF0
+    bool fn_71003BC7A0();  // m_reservedF0 / 10 as "n.d" by m_texts[0] (a comma for some languages)
+    // fn_71005633C0's rate for the row and m_bladeList: scaled by fn_7100563C00() / 150, its message below 100, its
+    // message from 100 on
+    bool fn_71003BCA20();
+    bool fn_71003BCA90();
+    bool fn_71003BCB30();
     // Switch 2: m_missionRow = the MP_MissionList row whose "MerMissionID" is m_missionId (create and update inline
     // it; the name is not the original's)
     void findMissionRow();
@@ -136,8 +174,10 @@ public:
     // Switch 2: texts create copies from the object (the first: the object's text, for types 48-50 and 52); the
     // name is not the original's
     mm::mtl::FixStr<32> m_texts[3];
-    bool m_reservedEC;  // the constructor clears it (not the original's name)
-    int m_reservedF0;   // the constructor clears it; a Switch 2 callback (0x71003BC780) shows it (not the original's name)
+    // which of m_texts[1] and [2] the formatting callbacks fill next (they flip it); the name is not the original's
+    bool m_textFlip;
+    // the constructor clears it, fn_71003BD180 sets it, fn_71003BC780 and fn_71003BC7A0 show it (not the original's name)
+    unsigned int m_reservedF0;
 };
 }  // namespace gf
 

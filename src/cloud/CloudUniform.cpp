@@ -60,9 +60,10 @@ CloudObjFlow::~CloudObjFlow() {}
 
 void CloudObjFlow::update() {
     calcSamplingPos();
-    float height = CloudMan::sys()->m_pObjMan->m_pCalcParams->m_height;
+    float height = CloudMan::sys()->m_pObjMan->m_pCalcParams->getFrame(CloudMan::s_nTriStIdx).m_height;
     float* buf = (float*)m_flowUniform.getBuff();
     CloudCalcParams* calc = CloudMan::sys()->m_pObjMan->m_pCalcParams;
+    CloudCalcParams::FrameParams& frame = calc->getFrame(CloudMan::s_nTriStIdx);
     grlib::ShdMat44TransposeMat44(buf, calc->m_flowMat);
     grlib::ShdMat44TransposeMat44(buf + 0x10, calc->m_pInfo->m_flowMat[0]);
     grlib::ShdMat44TransposeMat44(buf + 0x20, calc->m_pInfo->m_flowMat[1]);
@@ -71,13 +72,13 @@ void CloudObjFlow::update() {
     buf[0x41] = 0.0f;
     buf[0x42] = 0.0f;
     buf[0x43] = height;
-    buf[0x44] = calc->m_flowParam;
+    buf[0x44] = frame.m_flowParam;
     buf[0x45] = 1.0f;
-    buf[0x46] = calc->m_flowParam;
+    buf[0x46] = frame.m_flowParam;
     buf[0x47] = 0.0f;
-    buf[0x48] = calc->m_uvScale0;
+    buf[0x48] = frame.m_uvScale.x;
     buf[0x49] = 0.0f;
-    buf[0x4A] = calc->m_uvScale1;
+    buf[0x4A] = frame.m_uvScale.z;
     buf[0x4B] = 0.0f;
     m_flowUniform.updateData();
     buf = (float*)m_flowUniform2.getBuff();
@@ -168,7 +169,7 @@ bool CloudObjMan::update(const ml::IDrDrawWorkInfo* info) {
     const float* planes = calc->m_pInfo->m_planes;
     float* buf = (float*)uniform.getBuff();
     grlib::ShdF32SetF32Array(buf, planes, 24);
-    buf[0x18] = calc->m_height;
+    buf[0x18] = calc->getFrame(CloudMan::s_nTriStIdx).m_height;
     buf[0x19] = 1.0f / calc->m_heightRange;
     buf[0x1A] = calc->m_heightParam;
     buf[0x1B] = 0.0f;
@@ -235,16 +236,18 @@ CloudObjMdl::~CloudObjMdl() {
 void CloudObjMdl::update() {
     CloudMan* man = CloudMan::sys();
     CloudCalcParams* calc = man->m_pObjMan->m_pCalcParams;
+    CloudCalcParams::FrameParams& frame = calc->getFrame(CloudMan::s_nTriStIdx);
     float time = man->m_frame * man->m_rate;
-    float moveH = time * (calc->m_mdlRateH * calc->m_skySpeed);
-    float moveV = time * (calc->m_skySpeed * calc->m_mdlRateV);
+    float moveH = time * (calc->m_mdlRateH * frame.m_skySpeed);
+    float moveV = time * (frame.m_skySpeed * calc->m_mdlRateV);
     m_scroll.x = 1.0f;
     m_scroll.y = 1.0f;
     m_scroll.z = 1.0f;
     m_scroll.normalize();
-    m_scroll.x = moveH * m_scroll.x * 0.1f;
-    m_scroll.y = moveV * m_scroll.y * 0.1f;
-    m_scroll.z = moveH * m_scroll.z * 0.1f;
+    m_scroll.x = moveH * m_scroll.x;
+    m_scroll.y = moveV * m_scroll.y;
+    m_scroll.z = moveH * m_scroll.z;
+    m_scroll *= 0.1f;
     m_partsList.update();
     m_partsList.calcZSort();
     updateUniform();
@@ -576,28 +579,18 @@ void CloudObjSky::update() {
 void CloudObjSky::updateParams() {
     CloudMan* sys = CloudMan::sys();
     CloudCalcParams* calc = sys->m_pObjMan->m_pCalcParams;
-    float frame = sys->m_frame;
-    float rate = sys->m_rate;
-    float rateH = calc->m_skyRateH;
-    float speed0 = calc->m_skySpeed;
-    float rateV = calc->m_skyRateV;
+    CloudCalcParams::FrameParams& frame = calc->getFrame(CloudMan::s_nTriDfIdx);
+    float time = sys->m_frame * sys->m_rate;
+    float moveH = time * (calc->m_skyRateH * frame.m_skySpeed);
+    float moveV = time * (frame.m_skySpeed * calc->m_skyRateV);
     const float sq2 = sqrtf(2.0f);
-    float time = frame * rate;
-    float speedH = rateH * speed0;
-    float speedV = speed0 * rateV;
     mm::Vec3 dir(cosf(calc->m_skyWindAngle * 0.017453292f) * sq2, 1.0f,
                  sinf(calc->m_skyWindAngle * 0.017453292f) * sq2);
-    float len = dir.length();
-    float moveH = time * speedH;
-    float moveV = time * speedV;
-    if (len <= 1e-6f) {
-        dir = mm::Vec3::zero;
-    } else {
-        float scale = 1.0f / len;
-        dir = mm::Vec3(dir.x * scale, scale, dir.z * scale);
-    }
-    m_scroll += mm::Vec3(moveH * dir.x, moveV * dir.y, moveH * dir.z) * (calc->m_skyScale * calc->m_skyScale);
-    float speed = calc->m_skySpeed * 0.5f;
+    dir.normalize();
+    mm::Vec3 scroll(moveH * dir.x, moveV * dir.y, moveH * dir.z);
+    scroll *= calc->m_skyScale * calc->m_skyScale;
+    m_scroll += scroll;
+    float speed = frame.m_skySpeed * 0.5f;
     float move = time * speed * 0.01f;
     m_detailScroll.x += calc->m_detailDir[0] * move;
     m_detailScroll.y += calc->m_detailDir[1] * move;
@@ -677,9 +670,9 @@ void CloudUniform::createSkyUniform(const mm::Vec3& scroll) {
     buf[0xD] = scale;
     buf[0xE] = calc->m_skyParam2[0];
     buf[0xF] = calc->m_skyParam2[1];
-    buf[0x10] = calc->m_uvScale0;
+    buf[0x10] = calc->getFrame(CloudMan::s_nTriStIdx).m_uvScale.x;
     buf[0x11] = 0.0f;
-    buf[0x12] = calc->m_uvScale1;
+    buf[0x12] = calc->getFrame(CloudMan::s_nTriStIdx).m_uvScale.z;
     buf[0x13] = 0.0f;
     buf[0x14] = scroll.x;
     buf[0x15] = scroll.y;

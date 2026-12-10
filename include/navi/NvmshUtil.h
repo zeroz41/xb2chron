@@ -62,9 +62,10 @@ public:
     unsigned char pad_74[0x18];
     float m_radiusSq;  // the query radius squared (seachNaviMesh's setup); copied to _NaviTempColiResl::m_radiusSq
     unsigned char pad_90[0xC];
-    // seachNaviMesh's setup sets m_isHit when the radius is not 0 and clears m_isWayPoint (read as one halfword)
-    unsigned short m_isHit : 8;
-    unsigned short m_isWayPoint : 8;
+    // seachNaviMesh's setup sets m_isHit when the radius is not 0 and clears m_isWayPoint; bools on Switch 2:
+    // NvmshAcObjBase::seachNaviMesh tests each as a byte equal to 1
+    bool m_isHit;
+    bool m_isWayPoint;
     unsigned char pad_9E[0x2];
     _NaviCalcResTbl* m_tbl;  // the layer's resources (NvmshAcObjBase::seachNaviMesh's _NaviCalcResTbl*)
     _NaviCalcResInfo* m_info;  // the read bank's work (its _NaviCalcResInfo*)

@@ -10,7 +10,7 @@ namespace gf {
 class GfKizunaringManager : public ::mm::mtl::PtrSingleton<GfKizunaringManager> {
 public:
     // the constructor, initialize and finalize are inline: the symbols name no copy of them
-    GfKizunaringManager(const GfSetupParam& param) { initialize(param); }
+    GfKizunaringManager(const GfSetupParam& param);  // out of line on Switch 2: build tail-calls it
     virtual ~GfKizunaringManager();  // slot 0
     void initialize(const GfSetupParam&) { m_initialized = true; }
     static void build(const GfSetupParam& param);

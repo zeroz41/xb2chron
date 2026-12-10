@@ -18,7 +18,9 @@ namespace gf {
 // table 0x7100B591E8
 class GfEvent : public ::mm::mtl::PtrSingleton< ::gf::GfEvent> {
 public:
-    GfEvent() : m_initialized(true) {}
+    // out of line on Switch 2: build passes it the setup param and tail-calls it (2.0.0 names
+    // GfEvent(GfSetupParam const&))
+    GfEvent(const GfSetupParam& param);
     // the event for a driver changing its engaged blade from one slot to another
     static void callBladeChange(GF_OBJ_HANDLE* handle, int from, int to);
     static void callHikariCurrent(bool hikari);

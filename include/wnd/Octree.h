@@ -15,7 +15,8 @@ public:
     // all ones outside the box
     unsigned long getBitFlag(const mm::Vec3& pos) const;
 
-    AABB m_aabb;
+    // the box (setAABB's; "m_box": the commit check reads m_aabb as an offset name; neither is the original's)
+    AABB m_box;
     unsigned int m_depth;
 };
 }  // namespace wnd

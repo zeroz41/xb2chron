@@ -90,7 +90,9 @@ public:
     GfMenuSequence<GfMenuObjQuestLog, 8> m_orderSeq;
     bool pad_940;  // cleared by the constructor
     int m_infoCtrl;  // seqLogNextWaitInfo waits for this control to finish (the name is not the original's)
-    bool pad_948;  // cleared by the constructor; seqTitleFadeInText tests it
+    // the title shows an order: OrderListener sets it on its open event (0x21), CompleteListener clears it on its own;
+    // seqTitleStart then queues seqOrderActivation and seqTitleFadeInText skips the jingle (the name is not the original's)
+    bool m_orderTitle;
     // the reward window's call context: CompleteListener creates it on the first complete event (0x21) and opens
     // GfMenuObjQuestReward under it; the destructor releases it (the name is not the original's)
     GfMenuCallContext* m_rewardContext;

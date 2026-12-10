@@ -14,13 +14,14 @@ public:
     GfAssetSetup* m_assetSetup;
     virtual unsigned int getBladeID() const { return m_bladeId; }  // slot 1
     virtual unsigned int getEnArrangeID() const { return m_arrangeId; }  // slot 2
+    virtual unsigned int fn_7100147020() const { return m_popId; }  // slot 3 (0x7100147070)
     void setupForEvent(unsigned int arrangeId);
     void setupBlade(const GfInitParamEnemy& param);
     void setupForUi(unsigned int arrangeId, VIEWCAM camera);
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
     GfInitParamEnemy()
-        : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), pad_sw2_88(0), m_bladeId(0), pad_a4(0),
+        : GfInitParam(5), pad_90(), m_paramId(0), m_arrangeId(0), m_popId(0), m_bladeId(0), pad_a4(0),
           pad_sw2_a0(0) {
         m_assetSetup = nullptr;
         pad_a8 = 0;
@@ -37,7 +38,9 @@ public:
     unsigned char pad_90[0x80 - 0x78];
     unsigned int m_paramId;  // 0x80
     unsigned int m_arrangeId;  // 0x84
-    unsigned int pad_sw2_88;  // Switch 2 only (zeroed)
+    // Switch 2 only: the second id of a gmk::GmkEnemyInsts pop entry, which fn_7100609980 stores after the arrange
+    // id; slot 3 returns it and GfObjSetupEnemy's constructor copies it (the name is not the original's)
+    unsigned int m_popId;
     unsigned int m_bladeId;  // 0x8c
     unsigned int pad_a4;  // 0x90
     unsigned int pad_a8;  // 0x94 (setupBlade sets it)

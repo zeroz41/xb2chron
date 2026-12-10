@@ -85,11 +85,15 @@ public:
     // whether a multi-bind id is still valid for the handle (GfObjAcc::isMultiBindWaiting)
     bool isValidMultiBind(GF_OBJ_HANDLE* handle, unsigned int id) const;
     void setStateDestroy(GF_OBJ_HANDLE* handle);
-    // the handle's info (its pool slot, without the in-use test) set to state (setStateLoading 1, setStateUpdate
-    // 2, setStateDestroy 3 inline it) (the name is not the original's)
+    // the handle's info (its pool slot when in use, without getObjInfo's null tests) set to state (setStateLoading
+    // 1, setStateUpdate 2, setStateDestroy 3 inline it; Switch 2's tests the slot's in-use bit) (the name is not
+    // the original's)
     static void setObjState(GF_OBJ_HANDLE* handle, unsigned short state) {
-        GFOBJ_INFO* info = &s_pThis->m_objInfo.m_pData[reinterpret_cast<unsigned long>(handle) & 0xFFF];
-        info = info->m_handle == handle ? info : nullptr;
+        unsigned int slot = static_cast<unsigned int>(reinterpret_cast<unsigned long>(handle)) & 0xFFF;
+        GFOBJ_INFO* slotInfo = &s_pThis->m_objInfo[slot];
+        // two selects: written as an if, the null path (a store through null) is dropped with the in-use test
+        GFOBJ_INFO* info = slotInfo->m_handle == handle ? slotInfo : nullptr;
+        info = s_pThis->m_objInfo.isUsed(slot) ? info : nullptr;
         info->m_state = state;
     }
     void setStateUpdate(GF_OBJ_HANDLE* handle);

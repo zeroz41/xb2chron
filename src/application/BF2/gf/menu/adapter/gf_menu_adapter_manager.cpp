@@ -210,10 +210,10 @@ void GfMenuAdapterManager::cleanup() {
 void GfMenuAdapterManager::addAdapter(GfMenuAdapter* adapter, bool uncategorized) {
     if (m_category == 0 && uncategorized) {
         m_list.push_back(adapter);
-    } else if (!m_addAfter) {
-        m_categoryLists[m_category].push_back(adapter);
-    } else {
+    } else if (m_addAfter) {
         m_afterList.push_back(adapter);
+    } else {
+        m_categoryLists[m_category].push_back(adapter);
     }
 }
 

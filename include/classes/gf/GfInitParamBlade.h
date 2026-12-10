@@ -20,12 +20,12 @@ public:
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
     GfInitParamBlade() : GfInitParam(4) {
         m_assetSetup = nullptr;
-        pad_90 = false;
-        pad_91 = true;
+        pad_a0 = 0;
         m_weaponId = 0;
         pad_98 = -1;
+        pad_90 = false;
+        pad_91 = true;
         m_isAllWeapon = false;
-        pad_a0 = 0;
         pad_a4 = false;
         pad_a5 = false;
         pad_84 = 1;

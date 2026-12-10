@@ -54,7 +54,9 @@ void GfComPropertyPc::cleanup() {
 }
 
 void GfComPropertyPc::writeBack() {
-    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = m_owner->m_components[gf::GFCOM_SLOT_TRANSFORM];
+    GfComTransform* transform = component != nullptr ? mm::mtl::rttiCast<GfComTransform>(component) : nullptr;
     fw::Transform& world = transform->m_frame->getWorldTransformForWrite();
     world.position = m_pos;
     world.rotation = m_rot;
@@ -108,7 +110,7 @@ float GfComPropertyPc::getGravity() const {
 }
 
 const EnviromentSensor* GfComPropertyPc::getEnvSensor() const {
-    GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
+    GfComEnvSensor* sensor = m_owner->findComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     return &sensor->getSensor();
 }
 

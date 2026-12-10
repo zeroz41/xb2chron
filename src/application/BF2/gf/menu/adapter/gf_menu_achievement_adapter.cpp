@@ -294,7 +294,8 @@ bool GfMenuAchievementAdapter::update_QuestNum() {
     AchievInfo* info = GfDataBlade::getAchievInfo(m_bladeId, m_kizunaLine);
     unsigned int count;
     unsigned int max;
-    if (GfQuestUtil::getDispCount(count, max, info->m_quests[m_kizunaLevel - 1])) {
+    unsigned int index = m_kizunaLevel - 1;
+    if (GfQuestUtil::getDispCount(count, max, info->m_quests[index])) {
         setNumber(count);
         return true;
     }
@@ -305,7 +306,8 @@ bool GfMenuAchievementAdapter::update_QuestMax() {
     AchievInfo* info = GfDataBlade::getAchievInfo(m_bladeId, m_kizunaLine);
     unsigned int count;
     unsigned int max;
-    if (GfQuestUtil::getDispCount(count, max, info->m_quests[m_kizunaLevel - 1])) {
+    unsigned int index = m_kizunaLevel - 1;
+    if (GfQuestUtil::getDispCount(count, max, info->m_quests[index])) {
         setNumber(max);
         return true;
     }

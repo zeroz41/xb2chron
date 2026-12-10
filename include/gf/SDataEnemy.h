@@ -7,13 +7,10 @@ namespace gf {
 // clear() and setupSDataEnemy touch) the bdat column setupSDataEnemy stores there.
 class SDataEnemy {
 public:
-    // 1.0.0 has SDataEnemy() and clear() as symbols; clear() leaves the flags alone and has no symbol in 3.0.1
-    SDataEnemy()
-        : m_named(false), m_boss(false), m_flags4(0), m_linkGenus(false), m_guardFront(false), m_guardLeft(false),
-          m_guardRight(false), m_guardBack(false), m_fieldDamage(false), m_flags5bit2(false), m_noCameraFade(false),
-          m_weaponDrawDisp(false), m_flags5(0), pad_6(0) {
-        clear();
-    }
+    // 1.0.0 has SDataEnemy() and clear() as symbols; clear() leaves the flags alone and has no symbol in 3.0.1.
+    // Out of line on Switch 2 (0x7100270390, right after SDataEnemy(unsigned int, unsigned int)): the
+    // DataObjEnemy and DataObjEnemyBlade constructors call it
+    SDataEnemy();
     SDataEnemy(unsigned int, unsigned int);
     void clear();
 

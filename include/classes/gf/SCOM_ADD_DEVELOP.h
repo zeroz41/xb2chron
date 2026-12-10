@@ -12,8 +12,8 @@ public:
     explicit SCOM_ADD_DEVELOP(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
 
-    static unsigned long create(unsigned int, unsigned int);
-    static unsigned long createGmk(unsigned int, unsigned int);
+    static GF_SCOM_HANDLE* create(unsigned int, unsigned int);
+    static GF_SCOM_HANDLE* createGmk(unsigned int, unsigned int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     unsigned int m_value;

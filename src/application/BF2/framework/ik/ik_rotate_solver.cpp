@@ -67,6 +67,8 @@ bool RotateLocalIkSolver::setup(const char* boneName, mm::mtl::IntrusivePtr<Refe
     return true;
 }
 
+RotateLocalIkSolver::RotateLocalIkSolver() : m_rotation(mm::Vec3::zero), m_bone(0) {}
+
 RotateLocalIkSolver::~RotateLocalIkSolver() {}
 
 // calcIK (0x7100189048) and RotateLocalIkSolver::calcIK (0x710018955C) are not here yet: written as

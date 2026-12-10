@@ -6,19 +6,22 @@
 namespace fw { class UpdateInfo; }
 #include "mm/Col4.h"
 
+namespace gf { class GF_SCOM_HANDLE; }
+
 namespace gf {
 // table 0x7100B6A920
 class SCOM_FADE : public ::gf::SCOM {
 public:
-    explicit SCOM_FADE(SCOM_TYPE type) : SCOM(type) {}
+    // out of line on Switch 2 (0x7100646560)
+    explicit SCOM_FADE(GF_SCOM_HANDLE* handle);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // fades the screen in slot (its s_fades entry) to color over frames frames; one request applies every slot's
     // pending fade (its handle stays in s_hCreatedReq until it runs), returns that handle
-    static unsigned long create(unsigned int slot, unsigned int frames, const mm::Col4& color);
+    static GF_SCOM_HANDLE* create(unsigned int slot, unsigned int frames, const mm::Col4& color);
     // 2.0.0's symbols name it. What it does: -1 (no request) for an instant (frames 0) fade to a colour of alpha 0
     // while event 10657 plays (GfGameEvent::getPlayEventId), else create(slot, frames, color). Callers:
     // event::FadeCtrl::clear and update.
-    static unsigned long createEvent(unsigned int slot, unsigned int frames, const mm::Col4& color);
+    static GF_SCOM_HANDLE* createEvent(unsigned int slot, unsigned int frames, const mm::Col4& color);
 
     // a slot's pending fade: create fills it, exec passes it to GfMenuFade::setFade and clears m_slot to -1
     // (the names are not the original's; the static initializer sets m_slot to -1 only)
@@ -29,7 +32,7 @@ public:
         mm::Col4 m_color;
     };
     static Fade s_fades[3];
-    static unsigned long s_hCreatedReq;  // the queued request's handle, -1 for none
+    static GF_SCOM_HANDLE* s_hCreatedReq;  // the queued request's handle, -1 for none
 };
 }  // namespace gf
 

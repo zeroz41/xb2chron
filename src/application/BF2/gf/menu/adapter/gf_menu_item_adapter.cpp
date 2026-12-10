@@ -140,11 +140,8 @@ bool GfMenuItemAdapter::update_IconAll(const MenuItemInfo& item) {
 }
 
 bool GfMenuItemAdapter::update_Count(const MenuItemInfo& item) {
-    if (m_item.m_id == 0 || m_item.m_type == 0) {
-        setNumber(0);
-    } else {
-        setNumber(static_cast<short>(item.m_count));
-    }
+    bool valid = m_item.m_id != 0 && m_item.m_type != 0;
+    setNumber(valid ? static_cast<short>(item.m_count) : 0);
     return true;
 }
 
@@ -203,22 +200,18 @@ bool GfMenuItemAdapter::update_RareIcon(const MenuItemInfo& item) {
 }
 
 bool GfMenuItemAdapter::update_EquipableColor(const MenuItemInfo& item) {
-    if (m_item.m_id == 0 || m_item.m_type == 0) {
-        return false;
-    }
-    switch (m_item.m_type) {
-    case 2:
-        if (GfMenuItemUtil::canEquipAcc(item.m_id, 0, 0) != 0) {
-            setMulColor("unuse");
-        } else {
+    bool valid = m_item.m_id != 0 && m_item.m_type != 0;
+    if (valid) {
+        switch (m_item.m_type) {
+        case 2:
+            setMulColor(GfMenuItemUtil::canEquipAcc(item.m_id, 0, 0) != 0 ? "unuse" : "white");
+            break;
+        case 3:
             setMulColor("white");
+            break;
         }
-        break;
-    case 3:
-        setMulColor("white");
-        break;
     }
-    return true;
+    return valid;
 }
 
 bool GfMenuItemAdapter::update_CategoryIcon(const MenuItemInfo& item) {
@@ -552,21 +545,16 @@ void GfMenuItemAdapter::update(const fw::UpdateInfo& info) {
 }
 
 void GfMenuItemAdapter::ListConverter::getItemInfo(MenuItemInfo& item) {
-    GfMenuItemList* list;
-    unsigned int index;
     if (m_index == -1) {
-        list = m_list;
-        index = list->getIndex(false);
-    } else {
-        if (m_index >= m_list->getSize()) {
-            item.m_type = 0;
-            item.m_id = 0;
-            return;
-        }
-        list = m_list;
-        index = list->getPageIndex(m_index);
+        item = m_list->getContents(m_list->getIndex(false));
+        return;
     }
-    item = list->getContents(index);
+    if (m_index >= m_list->getSize()) {
+        item.m_type = 0;
+        item.m_id = 0;
+        return;
+    }
+    item = m_list->getContents(m_list->getPageIndex(m_index));
 }
 
 GfMenuItemAdapter::ListConverter* GfMenuItemAdapter::ListConverter::fromList() {

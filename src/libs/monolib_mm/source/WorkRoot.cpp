@@ -16,6 +16,7 @@
 #include "ml/WorkUtil.h"
 #include "nn/os.h"
 #include <string.h>
+#include <math.h>
 #include "mm/mtl/FixedList.h"
 #include "mtl/MemManager.h"
 
@@ -69,7 +70,7 @@ void WorkRootState::initialize() {
             s_apBitWID[i] = nullptr;
         }
     }
-    WorkUtil::createWork<_wrootst::WorkRoot>("WorkRoot", nullptr, false);
+    WorkUtil::createWork<_wrootst::WorkRoot>("", nullptr, false);
     entryWork();
     WorkCpu::create(s_pWorkRoot);
     WorkControl::create(s_pWorkRoot);
@@ -206,9 +207,13 @@ bool WorkRootState::isThreadRender() {
 
 void WorkRootState::entryWork(WorkObj* work, WorkObj* parent, bool flag) {
     CSNC lock(s_lockEntry);
-    s_aEntry[s_nEntry].m_flag = flag;
-    s_aEntry[s_nEntry].m_work = work->m_wid;
-    s_aEntry[s_nEntry++].m_parent = parent != nullptr ? parent->m_wid : 0xFFFFFFFF;
+    ENTRY* entry = &s_aEntry[s_nEntry];
+    entry->m_flag = flag;
+    entry->m_work = work->m_wid;
+    // the count goes up before the parent store: initialize's inlined copy stores it first
+    unsigned int parentWid = parent != nullptr ? parent->m_wid : 0xFFFFFFFF;
+    s_nEntry++;
+    entry->m_parent = parentWid;
 }
 
 bool WorkRootState::isEntryWork(unsigned int wid, const WorkObj* parent) {
@@ -315,9 +320,9 @@ void WorkRootState::renderWork() {
 bool WorkRootState::runSingle() {
     while (ml::WorkRoot::isErrorStop()) {
         WorkCpu::resumeThread();
-        WorkCpu::backgroundProcess();
         nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
     }
+    DevGraph::fn_7100B87200(fminf(WorkCpu::getAllCostSec(), 1.0f / 30.0f));
     WorkCpu::beginFrame();
     entryWork();
     s_pWorkRoot->procParent();

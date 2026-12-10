@@ -56,7 +56,8 @@ public:
             prev->m_pNext = nullptr;
         } else {
             prev->m_pNext = next;
-            obj->m_pNext->m_pPrev = obj->m_pPrev;
+            DrShdFetchObj* after = obj->m_pNext;
+            after->m_pPrev = obj->m_pPrev;
         }
         obj->m_pPrev = nullptr;
         obj->m_pNext = nullptr;

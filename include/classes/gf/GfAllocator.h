@@ -9,6 +9,8 @@ namespace gf {
 // table 0x7100B59810; an mm::mtl::IAllocator (GfComTransform::setup gives a vector getAllocator's result)
 class GfAllocator : public mm::mtl::IAllocator {
 public:
+    // out of line on Switch 2: GfAllocatorManager's constructor calls it for each of its 12 allocators
+    GfAllocator();
     // inline: GfAllocatorManager's destructor destroys its 12 allocators without a call
     virtual ~GfAllocator() {}  // slot 0
     virtual void* allocate(unsigned long, unsigned long);  // slot 2

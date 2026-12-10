@@ -25,7 +25,7 @@ public:
         TYPE_NUM,
     };
     // inline: 3.0.1 has no out-of-line copy (1.0.0's is 0x71006E8D0C; create holds its stores)
-    UIObjectTimePlugin() : m_time(), m_type(TYPE_NONE), m_elapseHour(0) {}  // m_format is left as it is
+    UIObjectTimePlugin();  // out of line on Switch 2: create calls it
     virtual ~UIObjectTimePlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void reload(ui::UIObjectAcc&);  // slot 3

@@ -27,7 +27,8 @@ Control::Control(const Binding* pBinding, mm::mtl::IAllocator* pAllocator, float
         }
     }
     const Animation* animation = m_pBinding->m_pAnimation;
-    m_length = animation->m_interval * (animation->m_frameCount - 1);
+    float frames = animation->m_frameCount - 1;
+    m_length = animation->m_interval * frames;
 }
 
 Control::~Control() {

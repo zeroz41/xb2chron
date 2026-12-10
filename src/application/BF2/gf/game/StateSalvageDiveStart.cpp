@@ -52,6 +52,7 @@
 #include "mm/mtl/FixedVector.h"
 #include "plugin/Bdat.h"
 #include "math.h"
+#include "nn/os.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -191,6 +192,12 @@ void StateSalvageSetupFadeIn::update(GfGameSalvage* salvage, const fw::UpdateInf
     }
     if (GfManager::isDestroyNow()) {
         requestState(SALVAGE_STATE_DESTROY);
+    }
+    // Switch 2: waits 30 ms more while less than 5,000,000 clocks have passed
+    long clock = 0;
+    ml::DevClock::getTimeNow(clock, m_clock);
+    if (clock < 5000000) {
+        nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(30));
     }
 }
 
@@ -440,7 +447,9 @@ void StateSalvageClimbStart::callback() {
         vibration = m_step == 0 ? 8 : 14;
         break;
     }
-    fw::PadManager::playVibration(ml::PadVibrationInfo(vibration));
+    ml::PadVibrationInfo vibInfo;
+    fw::PadManager::fn_710018D460(&vibInfo, static_cast<fw::VibrationID>(vibration));
+    fw::PadManager::playVibration(vibInfo);
     ++m_step;
 }
 
@@ -496,7 +505,9 @@ void StateSalvageResult::update(GfGameSalvage* salvage, const fw::UpdateInfo& in
             break;
         }
         if (vibration >= 0) {
-            fw::PadManager::playVibration(ml::PadVibrationInfo(vibration));
+            ml::PadVibrationInfo vibInfo;
+            fw::PadManager::fn_710018D460(&vibInfo, static_cast<fw::VibrationID>(vibration));
+            fw::PadManager::playVibration(vibInfo);
         }
     }
     if (salvage->isCameraCut01End()) {

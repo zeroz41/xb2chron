@@ -12,8 +12,8 @@ public:
     explicit SCOM_ADD_ITEM(SCOM_TYPE type) : SCOM(type) {}
     // the destructor is implicit: its D0 sits in the unit's inline tail and exec is the key function
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(unsigned int, int);
-    static unsigned long createForBattle(unsigned int, int);
+    static GF_SCOM_HANDLE* create(unsigned int, int);
+    static GF_SCOM_HANDLE* createForBattle(unsigned int, int);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     unsigned int m_item;

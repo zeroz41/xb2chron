@@ -552,7 +552,7 @@ void DrShdMdoDecShdObj::update() {
 
 DrShdMdoDecShdObj::DrShdMdoDecShdObj(const unsigned char* shdData, const unsigned char* tblData, const MdsMatTechnique* tech)
     : m_pPrev(nullptr), m_pNext(nullptr), m_pShdData(shdData), m_refCount(1), m_pStmObj(nullptr) {
-    m_shdList.createPacShader(shdData, 0, true);
+    m_pacFailed = !m_shdList.createPacShader(shdData, 0, true);
     DrShdFetchMan* fetchMan = DrMan::getIns()->m_shdMan->m_fetchMan;
     for (int i = 0; i < m_shdList.m_num; i++) {
         m_shdList.get(i).setVertexParam(fetchMan, tech[i].m_vtxInfoNum,

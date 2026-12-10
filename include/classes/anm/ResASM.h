@@ -293,7 +293,10 @@ public:
     const ResStateArray* m_pStates;  // the constructor's
     Array<ResStateData> m_states;
     ResStateData* m_pStateBuffer;  // the allocator's memory m_states lies in (the name is not the original's)
-    // Factory::createASMResource allocates 0x40 bytes
+    // Switch 2: the constructor allocates one buffer of 0xC0-byte entries (fn_71007AB510 builds each) for the
+    // states' clips and keeps it here, null without any; the destructor frees it (the name is not the original's)
+    void* m_pClipEntryBuffer;
+    // Factory::createASMResource allocates 0x48 bytes
 };
 }  // namespace anm
 

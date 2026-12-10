@@ -67,15 +67,14 @@ bool (DrCalcClipObj::*DrCalcClipObj::s_pColiCheck[5])(const unsigned char*, cons
 
 void DrCalcClipWorkCone::debugDraw() {}
 
-// lbl_7100B7EAF8: the 2x2 Bayer matrix GenerateBayerDitherMatrix grows from (the name is not the original's)
-__attribute__((used)) static unsigned int s_ditherBase[4] = {0, 3, 2, 1};
-
 void DrCalcViewWork::GenerateBayerDitherMatrix(unsigned int* pDst, unsigned int size) {
+    // the 2x2 Bayer matrix it grows from (Switch 2 stores the values as constants; the name is not the original's)
+    const unsigned int base[4] = {0, 3, 2, 1};
     double level = log2(size);
-    pDst[0] = s_ditherBase[0];
-    pDst[1] = s_ditherBase[1];
-    pDst[size] = s_ditherBase[2];
-    pDst[size + 1] = s_ditherBase[3];
+    pDst[0] = base[0];
+    pDst[1] = base[1];
+    pDst[size] = base[2];
+    pDst[size + 1] = base[3];
     unsigned int n = 2;
     for (unsigned int i = 1; i < (unsigned int)level; i++) {
         for (unsigned int y = 0; y < n; y++) {
@@ -571,7 +570,7 @@ bool DrCalcClipObj::testObjectClip(const mm::Vec3& pos, float radius, unsigned i
     m_hitNum = 0;
     const ResHeader* pRes = m_pRes;
     seachCheckTree(getTree(pRes->checkTreeOfs), pos, radius);
-    seachOffTree(getTree(pRes->offTreeOfs), pos, radius);
+    seachOffTree(reinterpret_cast<const MdsClipListTreeData*>(getResData(m_pRes, pRes->offTreeOfs)), pos, radius);
     bool clip = false;
     for (int i = 0; i < m_hitNum; i++) {
         unsigned short bit = m_hits[i];
@@ -662,19 +661,19 @@ void DrCalcClipObj::seachCheckTree(const MdsClipListTreeData* pTree, const mm::V
     }
     int childNum = pTree->childNum;
     if (childNum != 0) {
-        const unsigned short* pChildren = reinterpret_cast<const unsigned short*>(getResData(pTree->childOfs));
-        for (int i = 0; i < childNum; i++) {
-            seachCheckTree(m_pTree + pChildren[i], pos, radius);
+        const unsigned short* pChildren = reinterpret_cast<const unsigned short*>(getResData(m_pRes, pTree->childOfs));
+        for (int i = 0; i < childNum; i++, pChildren++) {
+            seachCheckTree(m_pTree + *pChildren, pos, radius);
         }
     }
     int leafNum = pTree->leafNum;
     if (leafNum != 0) {
-        const unsigned short* pLeaves = reinterpret_cast<const unsigned short*>(getResData(pTree->leafOfs));
-        for (int i = 0; i < leafNum; i++) {
-            const ShapeEntry* pShape = m_pShapeData + pLeaves[i];
+        const unsigned short* pLeaves = reinterpret_cast<const unsigned short*>(getResData(m_pRes, pTree->leafOfs));
+        for (int i = 0; i < leafNum; i++, pLeaves++) {
+            const ShapeEntry* pShape = m_pShapeData + *pLeaves;
             const BitInfo* pBit = m_pBitData + pShape->bit;
             if (!(pBit->flags & 2) && (m_pBitTbl[pShape->bit >> 5] & (1 << (pShape->bit & 31)))) {
-                const CheckEntry* pCheck = m_pCheckData + pLeaves[i];
+                const CheckEntry* pCheck = m_pCheckData + *pLeaves;
                 if ((pCheck->dispBit == 0 ||
                      !(DrMan::getIns()->m_dispOff.m_render->m_value.m_bits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) &&
                     !(pBit->range < radius) && pBit->priority >= m_hitPriority &&
@@ -702,14 +701,14 @@ void DrCalcClipObj::seachOffTree(const MdsClipListTreeData* pTree, const mm::Vec
     }
     int childNum = pTree->childNum;
     if (childNum != 0) {
-        const unsigned short* pChildren = reinterpret_cast<const unsigned short*>(getResData(pTree->childOfs));
-        for (int i = 0; i < childNum; i++) {
-            seachOffTree(m_pTree + pChildren[i], pos, radius);
+        const unsigned short* pChildren = reinterpret_cast<const unsigned short*>(getResData(m_pRes, pTree->childOfs));
+        for (int i = 0; i < childNum; i++, pChildren++) {
+            seachOffTree(m_pTree + *pChildren, pos, radius);
         }
     }
     int leafNum = pTree->leafNum;
     if (leafNum != 0) {
-        const unsigned short* pLeaves = reinterpret_cast<const unsigned short*>(getResData(pTree->leafOfs));
+        const unsigned short* pLeaves = reinterpret_cast<const unsigned short*>(getResData(m_pRes, pTree->leafOfs));
         for (int i = 0; i < leafNum; i++, pLeaves++) {
             const ShapeEntry* pShape = m_pShapeData + *pLeaves;
             if (m_pBitWork[pShape->bit >> 5] & (1 << (pShape->bit & 31))) {

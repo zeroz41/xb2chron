@@ -25,15 +25,16 @@ public:
     bool isValid(GF_SCOM_HANDLE* handle);  // the request is still queued or running
 
     // inline: the create functions queue their request in place, then return its handle
-    static unsigned long addRequest(SCOM* request);
-    static unsigned long addRequestParallel(SCOM* request);
+    static GF_SCOM_HANDLE* addRequest(SCOM* request);
+    static GF_SCOM_HANDLE* addRequestParallel(SCOM* request);
     // a new request's handle: the next count, never -1 (the name is not the original's)
-    unsigned long newHandle() {
+    // a handle is the counter's value, not an address
+    GF_SCOM_HANDLE* newHandle() {
         unsigned long handle = m_handleCount++;
         if (handle == static_cast<unsigned long>(-1)) {
             handle = m_handleCount++;
         }
-        return handle;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(handle);
     }
 
     // the names below are not the original's: addRequest queues to m_list, addRequestParallel to m_parallelList

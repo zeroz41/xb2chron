@@ -9,6 +9,8 @@
 
 namespace ui {
 
+UIObjectTextPlugin::UIObjectTextPlugin() {}
+
 UIObjectTextPlugin::~UIObjectTextPlugin() {}
 
 UIObjectTextPlugin* UIObjectTextPlugin::create(unsigned int handle) {

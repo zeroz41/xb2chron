@@ -11,7 +11,7 @@ namespace gf {
 class GfGameFlag : public ::mm::mtl::PtrSingleton<GfGameFlag> {
 public:
     // inline: the module has no copy of it, nor of initialize, finalize and isInitialized
-    GfGameFlag(const GfSetupParam& param) { initialize(param); }
+    GfGameFlag(const GfSetupParam& param);  // out of line on Switch 2: build tail-calls it
     virtual ~GfGameFlag();  // slot 0
     void initialize(const GfSetupParam& param) { m_initialized = true; }
     static void build(const GfSetupParam& param);

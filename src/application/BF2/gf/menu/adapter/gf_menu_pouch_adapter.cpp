@@ -18,6 +18,9 @@ static GfMenuPouchAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuPouchAdapter::update_PouchRemainTime, {7, 3, 0}},
 };
 
+GfMenuPouchAdapter::GfMenuPouchAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), pad_58(), m_remainTime(0.0f), m_pouch(0) {}
+
 GfMenuPouchAdapter::~GfMenuPouchAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

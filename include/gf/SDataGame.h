@@ -201,7 +201,9 @@ public:
     // 0x11D27C: GfDataItem::getItemBoxExtend returns it; GfItemBox::initialize keeps it at +0x310 and clears its 0x1B04
     // bytes (named after its accessor; the type and name are not the original's)
     ItemBoxEx m_itemBoxExtend;
-    unsigned char pad_11ED80[0x8000];
+    // 0x11ED80 (Switch 2): a byte per wave battle that GfGameWaveBattle (unit_710054C580) moves 0 -> 1 -> 2
+    // (fn_710054D520, fn_710054D4E0) for its wave index; the name is not the original's
+    unsigned char m_waveBattleState[0x8000];
 };
 }  // namespace gf
 

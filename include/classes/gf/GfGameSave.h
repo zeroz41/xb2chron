@@ -21,6 +21,9 @@ public:
     static SDataSaveIra* getGameSaveData();
     static SDataSaveIra* getIraGameSaveData();  // 2.0.0's symbols name it; returns the save data, as getGameSaveData
     static void makeNewGameSaveData();
+    // allocates a save (0x137B10 bytes, allocator 0) and builds it with SDataSaveIra()'s code inline; createGameSaveData
+    // and GfGameLoad's two microthread loads call it (not written: SDataSaveIra()'s inline code is not)
+    static SDataSaveIra* fn_7100322EA0();
 
     // 1.0.0's took the slot only; 3.0.1's adds three flags (stored at 0x30-0x32, each masked to a bool)
     GfGameSave(SAVESLOT slot, bool, bool, bool);

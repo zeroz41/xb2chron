@@ -11,7 +11,7 @@
 #include "mm/mtl/Bitflag.h"
 #include "mm/mtl/FixedArray.h"
 
-namespace fw { class UpdateInfo; }
+namespace fw { class UpdateInfo; enum VibrationID : int; }
 
 namespace fw {
 // table 0x7100B42678; its base at 0x10 is its singleton (the destructor stores PtrSingleton<fw::PadManager>'s table
@@ -59,6 +59,14 @@ public:
     // Switch 2 only (no symbol names it): ml::DevPad::fn_7100B88270 for each control pad slot's pad that is not -1
     // (m_controlPadNos[0..11]); initVibData calls it after loading the vibrations, updateControlPadNo too
     void fn_710018CF40();
+    // Switch 2 only (no symbol names them): info reset to the defaults and, when SYS_Vibration is loaded, filled from
+    // its row id (null info: nothing). The salvage states and gf::GfMenuObjUtil::playVibration call it, then
+    // playVibration
+    static void fn_710018D460(ml::PadVibrationInfo* info, VibrationID id);
+    // fn_710018D460's info for id played (gf::pc::StateUtil::playVibration and GfGameSalvage::playDiveVibration pass
+    // their VibrationID on)
+    static void fn_710018D580(VibrationID id);
+    // the control pad's vibration (2.0.0's playVibration, 0x71001C89A8, has the same body)
     static void playVibration(const ml::PadVibrationInfo& info);
     // the control pad's data of pad padNo for this frame (m_nullPad's without a manager)
     static const PadData& getControlPadData(int padNo);

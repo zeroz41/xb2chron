@@ -1402,7 +1402,8 @@ void ProcDesktop::wkRenderAfter() {}
 WinView* WinProc::pssCreateView(const char* name, WorkObj* parent, short childCapacity) {
     mm::mtl::FixStr<64> viewName("WinView");
     viewName += name;
-    WinView* view = WorkUtil::createWork<WinView>(viewName.m_str, parent, false);
+    // Switch 2 still builds the name but names the view "" (lbl_7100C0A041), like every work
+    WinView* view = WorkUtil::createWork<WinView>("", parent, false);
     view->wkReplaceHasChild(childCapacity);
     view->attachRenderWork(this);
     unsigned int wid = view->m_wid;
@@ -1546,12 +1547,11 @@ WinProc::~WinProc() {}
 
 bool WinProc::wkStandbyLogout() {
     pssDetachView();
-    WinViewRoot* views = mm::mtl::PtrSingleton<WinViewRoot>::get();
-    if (views != nullptr) {
-        views->invalidProc(this);
-    }
+    WinViewRoot::invalidProc(this);
     return WorkObj::wkStandbyLogout();
 }
+
+WinProcRoot::WinProcRoot(const char* name, WorkObj* parent) : WorkObj(name, parent, 32) {}
 
 WinProcRoot::~WinProcRoot() {}
 
@@ -1566,7 +1566,8 @@ bool WinProcRoot::wkStandbyLogin() {
     if (views == nullptr || !views->isLoggedIn()) {
         return false;
     }
-    ProcDesktop* desktop = new (WorkUtil::getWorkMem(), nullptr, 0) ProcDesktop("ProcDesktop", this);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "ProcDesktop"
+    ProcDesktop* desktop = new (WorkUtil::getWorkMem(), nullptr, 0) ProcDesktop("", this);
     WorkRootState::entryWork(desktop, this, false);
     return WorkObj::wkStandbyLogin();
 }
@@ -1579,7 +1580,8 @@ bool WinProcRoot::wkStandbyLogout() {
 }
 
 WinProcRoot* WinProcRoot::create(WorkObj* parent) {
-    WinProcRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0) WinProcRoot("WinProcRoot", parent);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "WinProcRoot"
+    WinProcRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0) WinProcRoot("", parent);
     WorkRootState::entryWork(root, parent, false);
     return root;
 }
@@ -1636,7 +1638,8 @@ bool WinViewRoot::wkStandbyLogout() {
 }
 
 WinViewRoot* WinViewRoot::create(WorkObj* parent) {
-    WinViewRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0) WinViewRoot("WinViewRoot", parent);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "WinViewRoot"
+    WinViewRoot* root = new (WorkUtil::getWorkMem(), nullptr, 0) WinViewRoot("", parent);
     WorkRootState::entryWork(root, parent, false);
     return root;
 }
@@ -1889,8 +1892,8 @@ bool WinView::wkStandbyLogin() {
     if (LibMain::isInitialized() && WinViewRoot::get() != nullptr && WinViewRoot::get()->isLoggedIn()) {
         m_copyRender = false;
         if (!m_noLoginMsg && !m_noLoginMsg2) {
-            m_msg.m_queue.push_back(MsgParam<10>::Msg(7));
-            m_lastMsg = static_cast<int>(m_msg.m_queue.size()) - 1;
+            m_msg.m_queue.push_back(MsgParam<10>::Msg(9));
+            m_msg.m_last = static_cast<int>(m_msg.m_queue.size()) - 1;
         }
         return WorkObj::wkStandbyLogin();
     }

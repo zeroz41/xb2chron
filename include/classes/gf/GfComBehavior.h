@@ -10,6 +10,7 @@ namespace fw { class UpdateInfo; }
 namespace gf { class CallBackCache; }
 namespace gf { class GfComAsm; }
 namespace gf { class GfComEvtAnim; }
+namespace gf { class FootIkControllerPlugin; }
 
 namespace gf {
 // table 0x7100B65EE0
@@ -39,6 +40,9 @@ public:
         }
         return nullptr;
     }
+    // its FootIkControllerPlugin, none when there is none or it is another kind: Switch 2 has it out of line
+    // (callbackAnim's "ikEvent" calls it with the behavior; 2.0.0 and Switch 1 inline it there, so no name)
+    FootIkControllerPlugin* fn_710057F560() const;
     static mm::mtl::RTTI m_rtti;
     PluginManager m_pluginManager;  // destroyed by the destructor
 };

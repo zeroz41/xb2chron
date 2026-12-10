@@ -95,7 +95,7 @@ bool IDColiUtilColiSimple::isSphereCapsule(IDColiResult& result, const IDColiInp
     if (sphere->m_radius + capsule->m_max.y < sphere->m_center.y) return false;
     if (capsule->m_min.y - sphere->m_radius > sphere->m_center.y) return false;
     mm::Vec3 dir = sphere->m_center - capsule->m_pos;
-    float t = dir.dot(capsule->m_offset) * capsule->m_invLengthSq;
+    float t = capsule->m_offset.dot(dir) * capsule->m_invLengthSq;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
     dir -= capsule->m_offset * t;
@@ -130,7 +130,7 @@ bool IDColiUtilColiSimple::isSphereInCapsule(IDColiResult& result, const IDColiI
     mm::Vec3 diff = sphere->m_center - pos;
     float distSq = diff.dot(diff);
     float radiusSq = sphere->m_radius * sphere->m_radius;
-    if (distSq <= 1e-6f || distSq > radiusSq) return false;
+    if (distSq > radiusSq || distSq <= 1e-6f) return false;
     if (result.m_callback) result.m_callback->coli_callback(result.m_obj);
     return true;
 }
@@ -147,7 +147,7 @@ bool IDColiUtilColiSimple::isCapsuleSphere(IDColiResult& result, const IDColiInp
     if (sphere->m_radius + capsule->m_max.y < sphere->m_center.y) return false;
     if (capsule->m_min.y - sphere->m_radius > sphere->m_center.y) return false;
     mm::Vec3 dir = sphere->m_center - capsule->m_pos;
-    float t = dir.dot(capsule->m_offset) * capsule->m_invLengthSq;
+    float t = capsule->m_offset.dot(dir) * capsule->m_invLengthSq;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
     dir -= capsule->m_offset * t;
@@ -189,7 +189,9 @@ bool IDColiUtilColiSimple::isCapsuleInCapsule(IDColiResult& result, const IDColi
     const CLCapsuleWork* capsule = static_cast<const CLCapsuleWork*>(input.getShape());
     const CLCapsuleWork* other = static_cast<const CLCapsuleWork*>(pOther);
     // the lower end of the capsule
-    const mm::Vec3& center = capsule->m_pos.y > capsule->m_end.y ? capsule->m_end : capsule->m_pos;
+    const mm::Vec3* lower = &capsule->m_pos;
+    if (capsule->m_pos.y > capsule->m_end.y) lower = &capsule->m_end;
+    const mm::Vec3& center = *lower;
     if (other->m_max.x + capsule->m_radius < center.x) return false;
     if (other->m_min.x - capsule->m_radius > center.x) return false;
     if (capsule->m_radius + other->m_max.z < center.z) return false;
@@ -197,7 +199,7 @@ bool IDColiUtilColiSimple::isCapsuleInCapsule(IDColiResult& result, const IDColi
     if (capsule->m_radius + other->m_max.y < center.y) return false;
     if (other->m_min.y - capsule->m_radius > center.y) return false;
     mm::Vec3 dir = center - other->m_pos;
-    float t = dir.dot(other->m_offset) * other->m_invLengthSq;
+    float t = other->m_offset.dot(dir) * other->m_invLengthSq;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
     mm::Vec3 offset = other->m_offset * t;
@@ -212,7 +214,7 @@ bool IDColiUtilColiSimple::isCapsuleInCapsule(IDColiResult& result, const IDColi
     mm::Vec3 diff = center - pos;
     float distSq = diff.dot(diff);
     float radiusSq = capsule->m_radius * capsule->m_radius;
-    if (distSq <= 1e-6f || distSq > radiusSq) return false;
+    if (distSq > radiusSq || distSq <= 1e-6f) return false;
     if (result.m_callback) result.m_callback->coli_callback(result.m_obj);
     return true;
 }
@@ -725,7 +727,7 @@ void IDColiPrimitive::createBaPosCapsule(mm::Vec3& pos, mm::Vec3& offset, bool& 
     const CLCapsuleWork* capsule = static_cast<const CLCapsuleWork*>(shape);
     pos = capsule->m_pos;
     radius = capsule->m_radius;
-    height = ::sqrtf(capsule->m_lengthSq) + (radius + radius);
+    height = ::sqrtf(capsule->m_lengthSq) + radius * 2.0f;
     flag = true;
     offset = capsule->m_offset;
 }

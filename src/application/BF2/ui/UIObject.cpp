@@ -146,6 +146,10 @@ void UIObject::resetDirty() {
     m_displayInfo.m_changed = false;
 }
 
+void UIObject::fn_7100788B90(unsigned short bits, bool on, bool both) {
+    m_layerAcc.fn_710090E150(bits, on, both);
+}
+
 void UIObject::fn_7100788BA0() {
     m_layerAcc.fn_710090E190();
 }

@@ -27,7 +27,7 @@ float fxMath_rsqrt(float x) {
     bits.f = x;
     bits.u = 0x5F3759DF - (bits.u >> 1);
     float y = bits.f;
-    return y * (y * (half * y) + 1.5f);
+    return y * (half * y * y + 1.5f);
 }
 
 unsigned int fxMath_RandI() {
@@ -83,7 +83,7 @@ float KeyFrameIP::get_ip1(int index) {
     float value0 = randKey1(m_key0 + index, m_seed0);
     float value1 = randKey1(m_key1 + index, m_seed1);
     float rate = m_rate;
-    return rate * value1 + (1.0f - rate) * value0;
+    return value1 * rate + value0 * (1.0f - rate);
 }
 
 void KeyFrameIP::get_ip2(vec2f* out, int index) {
@@ -338,6 +338,15 @@ HeapAllocator::~HeapAllocator() {
 #line 170
         MM_ASSERT(m_allocated == 0);
     }
+    m_buffer = nullptr;
+    m_control = nullptr;
+    m_allocated = 0;
+    m_bufferSize = 0;
+    m_nameHash = 0;
+    m_name.clear();
+}
+
+HeapAllocator::HeapAllocator() {
     m_buffer = nullptr;
     m_control = nullptr;
     m_allocated = 0;

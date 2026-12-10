@@ -72,7 +72,9 @@ public:
 
     GfMenuModelView(unsigned int uiObjHandle, unsigned int bdatId);
     virtual ~GfMenuModelView();  // slot 0
-    void update();
+    // Switch 2 passes the frame's time step (GfMenuObjBladeCreate/GfMenuObjEnBook::update: info.m_deltaTime in s0);
+    // the placeholder fn_71003FB7C0 follows the destructors where 2.0.0 has update()
+    void update(float dt);
     bool isLoading() const;  // its models still load (GfMenuObjBladeCreate::seqWaitLoading waits for false)
     // each creates the object of that id (the map object: the row's "obj_model%02d" column) placed at transform
     // in the view and keeps it (up to 16)

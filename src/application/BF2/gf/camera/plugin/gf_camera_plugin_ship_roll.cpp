@@ -49,6 +49,8 @@ const GimmickCameraParams::Param* GimmickCameraParams::getParam(int index) const
     return &s_empty;
 }
 
+ShipRollPlugin::ShipRollPlugin() : m_roll(0.0f), m_pitch(0.0f) {}
+
 ShipRollPlugin::~ShipRollPlugin() {}
 
 void ShipRollPlugin::update(fw::Camera* camera) {

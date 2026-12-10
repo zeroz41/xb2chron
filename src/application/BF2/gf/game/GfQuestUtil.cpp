@@ -653,9 +653,9 @@ bool GfQuestUtil::getResultIdea(unsigned int& idea, unsigned int& count, unsigne
     if (info->m_achievementId != 0) {
         GfQuestReward reward;
         if (GfQuestManager::getRewardItem(reward, info->m_quests[level - 1].m_questId, true)) {
-            count = reward.m_items[6].m_value & 0xFFFF;
+            count = reward.m_items[6].m_low;
             if (count != 0) {
-                idea = reward.m_items[6].m_value >> 16;
+                idea = reward.m_items[6].m_high;
                 result = true;
             }
         }
@@ -742,15 +742,15 @@ void GfQuestUtil::applyNeedFollowQuestState() {
     }
 }
 
-bool fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned int& met) {
+void fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned int& met) {
     QuestListAcc* acc = QuestListAcc::get();
     if (param.m_taskType != 10) {
-        return false;
+        return;
     }
     GfBdatCond* cond = mm::mtl::PtrSingleton<GfBdatCond>::get();
     unsigned int id = acc->getConditionConditionID(param.m_taskId);
     if (id == 0 || cond->getConditionListPremise(id) != 0) {
-        return false;
+        return;
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (cond->getConditionListConditionType(id, i) != 4) {
@@ -765,30 +765,28 @@ bool fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned in
             met++;
         }
     }
-    return true;
 }
 
-bool fn_71003135E4(const QuestTaskParam& param, unsigned int& min, unsigned int& value) {
+void fn_71003135E4(const QuestTaskParam& param, unsigned int& min, unsigned int& value) {
     QuestListAcc* acc = QuestListAcc::get();
     if (param.m_taskType != 10) {
-        return false;
+        return;
     }
     GfBdatCond* cond = mm::mtl::PtrSingleton<GfBdatCond>::get();
     unsigned int id = acc->getConditionConditionID(param.m_taskId);
     if (id == 0) {
-        return false;
+        return;
     }
     if (cond->getConditionListConditionType(id, 0) != 4) {
-        return false;
+        return;
     }
     unsigned int flag = cond->getConditionListCondition(id, 0);
     if (flag == 0) {
-        return false;
+        return;
     }
     min = cond->getConditionFlagFlagMin(flag);
     value = GfGameFlag::getLocal(8, cond->getConditionFlagFlagID(flag));
     value = value > min ? min : value;
-    return true;
 }
 
 }  // namespace gf

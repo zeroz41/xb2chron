@@ -734,13 +734,15 @@ void LayerObjFont::setColorMap(const LayerFontIconObj* colorMap, unsigned int pa
     m_colorMapPattern = pattern;
 }
 void LayerObjFont::setBorderWeight(float weight) {
-    int index = LayerManager::s_nStkIdx;
-    m_borderWeight[index] = weight;
-    m_borderWeightFlags |= 1 << index;
+    m_borderWeight[LayerManager::s_nStkIdx] = weight;
+    m_borderWeightFlags |= 1 << LayerManager::s_nStkIdx;
 }
 float LayerObjFont::getBorderWeight() const {
     if (m_borderWeightFlags & (1 << LayerManager::s_nStkIdx)) {
         return m_borderWeight[LayerManager::s_nStkIdx];
+    }
+    if (m_borderWeightFlags & (1 << LayerManager::s_nPrevStkIdx)) {
+        return m_borderWeight[LayerManager::s_nPrevStkIdx];
     }
     if (m_borderWeightFlags & (1 << LayerManager::s_nDebIdx)) {
         return m_borderWeight[LayerManager::s_nDebIdx];
@@ -1223,6 +1225,10 @@ void LayerObjTopDef::setDrawList(LayerSortMan* sortMan, bool use3D) {
         set2DSpace(sortMan, &m_sortObj);
     }
 }
+LayerObjTopFont::LayerObjTopFont() {
+    m_objType = 2;
+    m_stateFlags |= STATE_DISP;
+}
 LayerObjTopFont::~LayerObjTopFont() {
     baseRelease();
     workRelease();
@@ -1254,13 +1260,31 @@ void LayerObjTopFont::setDrawList(LayerSortMan* sortMan, bool use3D) {
 }
 void LayerObjTopFont::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     updateShaderParms(view, matrix, color);
+    // Switch 2: an opaque, drawn cover object lets the next frame skip what is drawn before it
+    if (m_stateFlags & STATE_COVER) {
+        bool drawn = !(m_stateFlags & STATE_NO_DRAW);  // SW2: read before the alpha test (one tbz, then and/fccmp)
+        if (drawn && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopFont::finalRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1469,10 +1493,21 @@ void LayerObjUtil::getLayoutInfo(float* pos, const LyrLayoutPosData* data, Layer
 }
 void LayerObjTopTexObj::finalRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1502,54 +1537,62 @@ void LayerObjTopTexObj::finalRender() {
     shdManager->setupTexture(*m_texture, static_cast<LayerSamplerType>(m_texFilterType), 0);
     shdManager->renderQuadsIndex();
 }
-// the render size and the buffers' size of memSize (inline in createWorkBuffer; the name is not the original's)
-static inline unsigned int calcWorkSize(LayerObjTopMemObj* obj, LayerObjTopMemObj::MemSize memSize) {
+// the render size and the buffers' size of the object's memory size (inline in createWorkBuffer; the name is not the
+// original's; SW2 reads the width and height one by one)
+static inline unsigned int calcWorkSize(LayerObjTopMemObj* obj) {
     obj->m_renderInfo.m_width = 1.0f;
-    obj->m_renderInfo.m_height = static_cast<float>(obj->m_memSize.m_height) / static_cast<float>(memSize.m_width);
-    if (memSize.m_width > memSize.m_height) {
+    obj->m_renderInfo.m_height =
+        static_cast<float>(obj->m_memSize.m_height) / static_cast<float>(obj->m_memSize.m_width);
+    if (obj->m_memSize.m_width > obj->m_memSize.m_height) {
         obj->m_renderInfo.m_scale[0] = 1.0f;
-        obj->m_renderInfo.m_scale[1] = static_cast<float>(memSize.m_height) / static_cast<float>(memSize.m_width);
+        obj->m_renderInfo.m_scale[1] =
+            static_cast<float>(obj->m_memSize.m_height) / static_cast<float>(obj->m_memSize.m_width);
     } else {
-        obj->m_renderInfo.m_scale[0] = static_cast<float>(memSize.m_width) / static_cast<float>(memSize.m_height);
+        obj->m_renderInfo.m_scale[0] =
+            static_cast<float>(obj->m_memSize.m_width) / static_cast<float>(obj->m_memSize.m_height);
         obj->m_renderInfo.m_scale[1] = 1.0f;
     }
     obj->m_renderInfo.m_pixelX = 0;
     obj->m_renderInfo.m_pixelY = 0;
-    obj->m_renderInfo.m_pixelWidth = memSize.m_width;
-    obj->m_renderInfo.m_pixelHeight = memSize.m_height;
-    unsigned int size;
-    if (obj->m_memType == 2) {
-        size = memSize.m_width * 2 * memSize.m_height;
-    } else {
-        size = memSize.m_width * memSize.m_height;
-        if (obj->m_memType == 3) {
-            size += -size & 0xFF;
-            obj->m_planeOfs = size;
-            unsigned int chromaSize = (memSize.m_width & ~1) * (memSize.m_height >> 1);
-            chromaSize += -chromaSize & 0xF;
-            obj->m_planeSize = chromaSize;
-            size = chromaSize + size;
-        } else {
-            size *= 3;
-        }
+    obj->m_renderInfo.m_pixelWidth = obj->m_memSize.m_width;
+    obj->m_renderInfo.m_pixelHeight = obj->m_memSize.m_height;
+    unsigned int width = obj->m_memSize.m_width;
+    unsigned int height = obj->m_memSize.m_height;
+    unsigned int size = width * height;
+    switch (obj->m_memType) {
+    case 2:
+        size *= 2;
+        break;
+    case 3: {
+        size += -size & 0xFF;
+        obj->m_planeOfs = size;
+        unsigned int chromaSize = (width >> 1) * (height & ~1);
+        chromaSize += -chromaSize & 0xF;
+        obj->m_planeSize = chromaSize;
+        size = chromaSize + size;
+        break;
+    }
+    default:
+        size *= 3;
+        break;
     }
     size += -size & 0xF;
     return size;
 }
 void LayerObjTopMemObj::createWorkBuffer() {
     m_uniform.setup(0x80);
-    unsigned int size = calcWorkSize(this, m_memSize);
-    m_buffers[0].setup(size);
-    m_buffers[1].setup(size);
+    unsigned int size = calcWorkSize(this);
+    for (int i = 0; i < 3; i++) {
+        m_buffers[i].setup(size);
+    }
     m_oneUniform.setup(0x10);
-    m_clearBuffers[0].setup(0x10);
-    unsigned long* clear = reinterpret_cast<unsigned long*>(m_clearBuffers[0].m_pBuff);
-    clear[0] = 0;
-    clear[1] = 0;
-    m_clearBuffers[1].setup(0x10);
-    clear = reinterpret_cast<unsigned long*>(m_clearBuffers[1].m_pBuff);
-    clear[0] = 0;
-    clear[1] = 0;
+    for (int i = 0; i < 3; i++) {
+        m_clearBuffers[i].setup(0x10);
+        unsigned long* clear = reinterpret_cast<unsigned long*>(m_clearBuffers[i].m_pBuff);
+        clear[0] = 0;
+        clear[1] = 0;
+        m_bufferUpdated[i] = 0;
+    }
 }
 LayerObjTopMemObj::LayerObjTopMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB)
     : m_sortObj(this) {
@@ -1561,7 +1604,7 @@ LayerObjTopMemObj::LayerObjTopMemObj(unsigned int width, unsigned int height, La
     m_objType = 5;
     m_stateFlags |= STATE_DISP;
     m_renderFlags = RENDER_ON;
-    m_renderInit = true;
+    m_renderInit = 1;
     if (flagA) m_renderFlags |= RENDER_FLAG_A;
     if (flagB) m_renderFlags |= RENDER_FLAG_B;
     m_viewData = nullptr;
@@ -1573,28 +1616,36 @@ LayerObjTopMemObj::~LayerObjTopMemObj() {
     m_renderTarget.release();
     m_uniform.release();
     m_oneUniform.release();
-    m_buffers[0].release();
-    m_buffers[1].release();
-    m_clearBuffers[0].release();
-    m_clearBuffers[1].release();
+    for (int i = 0; i < 3; i++) {
+        m_buffers[i].release();
+    }
+    for (int i = 0; i < 3; i++) {
+        m_clearBuffers[i].release();
+        m_bufferUpdated[i] = 0;
+    }
 }
 void* LayerObjTopMemObj::getBuffer() {
-    unsigned int index = LayerManager::s_nDebIdx;
+    unsigned int index = (m_renderFlags & RENDER_FLAG_A) ? LayerManager::s_nDblIdx : LayerManager::s_nTriIdx;
     return m_buffers[index].m_pBuff;
 }
 void LayerObjTopMemObj::updateBufer() {
-    unsigned int index = LayerManager::s_nDebIdx;
+    unsigned int index = (m_renderFlags & RENDER_FLAG_A) ? LayerManager::s_nDblIdx : LayerManager::s_nTriIdx;
     unsigned long* clear = reinterpret_cast<unsigned long*>(m_clearBuffers[index].m_pBuff);
     clear[0] = 0;
     clear[1] = 0;
     m_clearBuffers[index].updateData();
     m_buffers[index].updateData();
+    m_bufferUpdated[index] |= 1;
 }
 void LayerObjTopMemObj::resourceInit() {
-    if (m_renderFlags & RENDER_INIT) {
-        m_renderFlags &= ~RENDER_INIT;
+    if (m_renderInit != 0) {
+        m_renderInit = 0;
         m_renderTarget.setTextureInfo(m_memSize.m_width, m_memSize.m_height, static_cast<GrlSurfaceFormat>(37), false, 0);
-        m_renderTarget.clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), static_cast<GrlClaerMask>(15));
+        if (!(m_renderFlags & RENDER_FLAG_B)) {
+            m_renderFlags |= RENDER_CLEAR;
+        } else {
+            m_renderTarget.clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), static_cast<GrlClaerMask>(15));
+        }
         unsigned int* size = reinterpret_cast<unsigned int*>(m_oneUniform.m_pBuff);
         size[0] = m_memSize.m_width;
         size[1] = m_memSize.m_height;
@@ -1617,10 +1668,25 @@ void LayerObjTopMemObj::setRender(bool render) {
 }
 void LayerObjTopMemObj::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     m_viewData = view->m_viewData;
+    // Switch 2: a rendered object takes the LayerShdManager's base size as its pixel size, else its memory size
+    if (m_renderFlags & RENDER_ON) {
+        LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+        m_renderInfo.m_pixelWidth = static_cast<int>(shdManager->m_baseWidth);
+        m_renderInfo.m_pixelHeight = static_cast<int>(shdManager->m_baseHeight);
+    } else {
+        m_renderInfo.m_pixelWidth = m_memSize.m_width;
+        m_renderInfo.m_pixelHeight = m_memSize.m_height;
+    }
     m_dispInfo.m_minX = m_dispInfo.m_minY = -100000.0f;
     m_dispInfo.m_maxX = m_dispInfo.m_maxY = 100000.0f;
     LayerObjUtil::calcDispInfo(m_dispInfo, matrix, m_renderInfo);
-    if (!(m_stateFlags & STATE_NO_DRAW)) updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+    if (!(m_stateFlags & STATE_NO_DRAW)) {
+        updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+        // Switch 2: an opaque cover object lets the next frame skip what is drawn before it
+        if ((m_stateFlags & STATE_COVER) && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopMemObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;
@@ -1635,8 +1701,15 @@ void LayerObjTopMemObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     }
 }
 void LayerObjTopMemObj::setupRender() {
-    unsigned int index = LayerManager::s_nDebIdx;
-    m_renderFlags &= ~(1 << index);
+    unsigned int index = (m_renderFlags & RENDER_FLAG_A) ? LayerManager::s_nPrevDblIdx : LayerManager::s_nTriIdx;
+    if (m_renderFlags & RENDER_CLEAR) {
+        m_renderTarget.clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), static_cast<GrlClaerMask>(15));
+        m_renderFlags &= ~RENDER_CLEAR;
+    }
+    if (!(m_bufferUpdated[index] & 1) && (m_renderFlags & RENDER_FLAG_A)) {
+        m_bufferUpdated[index] = 0;
+        return;
+    }
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
     shdManager->m_select.m_shaderType = 9;
     shdManager->m_select.m_option = m_memType;
@@ -1657,13 +1730,25 @@ void LayerObjTopMemObj::setupRender() {
     grlib::CGLibCtlVertex::renderVertex(static_cast<GrlPrimitiveType>(0), 1);
     grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
     shdManager->getDefRenderTarget()->setRenderTarget();
+    m_bufferUpdated[index] = 0;
 }
 void LayerObjTopMemObj::lastRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1783,26 +1868,34 @@ void LayerObjTopPolyObj::UnlockIndex() {
 void LayerObjTopPolyObj::setTexutre(const void* texture) { m_resTex.setAddTexture(texture, 0); }
 void LayerObjTopPolyObj::setTexutre(grlib::CGLibTextureBuffer& texture) { m_resTex.setAddTexture(texture, 0); }
 void LayerObjResTex::setAddTexture(const void* res, unsigned int index) {
-    for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
-        if (obj->m_index == index) obj->m_flags |= 1 << LayerManager::s_nStkIdx;
-    }
+    resetAddTexutre(index);
+    ml::CS cs(LayerObjManager::getCriticalSection());
     LayerResAddTexObj* obj =
         new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerResAddTexObj(res, index);
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
+    m_stackFlags[LayerManager::s_nStkIdx] |= 2;
 }
 void LayerObjResTex::setAddTexture(grlib::CGLibTextureBuffer& texture, unsigned int index) {
-    for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
-        if (obj->m_index == index) obj->m_flags |= 1 << LayerManager::s_nStkIdx;
-    }
+    resetAddTexutre(index);
+    ml::CS cs(LayerObjManager::getCriticalSection());
     LayerResAddTexObj* obj = new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0)
         LayerResAddTexObj(&texture, index);
     m_addLists[LayerManager::s_nStkIdx].addListNotNull(obj);
+    m_stackFlags[LayerManager::s_nStkIdx] |= 2;
+}
+void LayerObjResTex::resetAddTexutre(unsigned int index) {
+    ml::CS cs(LayerObjManager::getCriticalSection());
+    for (LayerResAddTexObj* obj = m_list.m_head; obj != nullptr; obj = obj->m_next) {
+        if (obj->m_index == index) {
+            obj->fn_71009239A0();
+            m_stackFlags[LayerManager::s_nStkIdx] |= 1;
+        }
+    }
 }
 void LayerObjTopPolyObj::setIndexInfo(unsigned short start, unsigned short count) {
-    int index = LayerManager::s_nStkIdx;
-    m_updateFlags |= UPDATE_INDEX_INFO << index;
-    m_indexStart[index] = start;
-    m_indexCount[index] = count;
+    m_updateFlags |= UPDATE_INDEX_INFO << LayerManager::s_nStkIdx;
+    m_indexStart[LayerManager::s_nStkIdx] = start;
+    m_indexCount[LayerManager::s_nStkIdx] = count;
 }
 void LayerObjTopPolyObj::releasePoly(layPolyWork& work) {
     for (int i = 0; i < 2; i++) {
@@ -1823,8 +1916,9 @@ void LayerObjResTex::clear() {
     m_addLists[0].deleteAll();
     m_addLists[1].deleteAll();
     m_addLists[2].deleteAll();
-    pad_60 = 0;
-    pad_62 = 0;
+    m_stackFlags[0] = 0;
+    m_stackFlags[1] = 0;
+    m_stackFlags[2] = 0;
 }
 void LayerObjTopPolyObj::applyParams(const LayerRenderView* view, const LayerResMatrix& matrix, const LayerResColor& color) {
     m_viewData = view->m_viewData;
@@ -1832,6 +1926,13 @@ void LayerObjTopPolyObj::applyParams(const LayerRenderView* view, const LayerRes
     m_dispInfo.m_maxX = m_dispInfo.m_maxY = 100000.0f;
     LayerObjUtil::calcDispInfo(m_dispInfo, matrix, m_renderInfo);
     if (!(m_stateFlags & STATE_NO_DRAW)) updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+    // Switch 2: an opaque, drawn cover object lets the next frame skip what is drawn before it
+    if (m_stateFlags & STATE_COVER) {
+        bool drawn = !(m_stateFlags & STATE_NO_DRAW);  // SW2: read before the alpha test (one tbz, then and/fccmp)
+        if (drawn && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopPolyObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;
@@ -1881,10 +1982,21 @@ bool LayerObjResTex::updateTexutre(grlib::CGLibTextureBuffer** textures, LayerTe
 void LayerObjTopPolyObj::applyPartsSetup() { updateVertexBuffer(); }
 void LayerObjTopPolyObj::finalRender() {
     LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager->m_skipUntilCover) {
+        if (!(m_stateFlags & STATE_COVER)) {
+            return;
+        }
+        shdManager->m_skipUntilCover = false;
+    }
     const LayerObjTopMaskObj* maskObj = static_cast<const LayerObjTopMaskObj*>(m_curMaskObj);
     if (maskObj != nullptr && !(maskObj->m_stateFlags & STATE_NO_DRAW)) {
-        if (maskObj->m_dispInfo.m_minX <= 0.0f || maskObj->m_dispInfo.m_minY <= 0.0f ||
-            maskObj->m_dispInfo.m_maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
+        if (maskObj->m_dispInfo.m_minX <= 0.0f) {
+            return;
+        }
+        // SW2 loads min y and max x together (one fccmp)
+        float minY = maskObj->m_dispInfo.m_minY;
+        float maxX = maskObj->m_dispInfo.m_maxX;
+        if (minY <= 0.0f || maxX >= 1.0f || maskObj->m_dispInfo.m_maxY >= 1.0f) {
             return;
         }
         shdManager->setShaderMaskMode(maskObj);
@@ -1919,6 +2031,35 @@ void LayerObjTopPolyObj::finalRender() {
         shdManager->setupTexture(*m_texture, static_cast<LayerSamplerType>(m_texFilterType), 0);
     }
     m_polyWork.m_index[m_indexBufIdx]->drawIndex(m_drawIndexCount, m_drawIndexStart * 2);
+}
+LayerObjTopMaskObj::LayerObjTopMaskObj(const void* resource) {
+    const LayerResMaskObjHead* head = static_cast<const LayerResMaskObjHead*>(resource);
+    m_reserved = nullptr;
+    m_defUniform = nullptr;
+    m_resData = resource;
+    m_objType = 7;
+    m_stateFlags |= STATE_DISP;
+    if (head->m_textureOffset != 0) {
+        m_texture = mm::mtl::PtrSingleton<LayerManager>::get()->m_shdManager->m_textureMan->createTextureObj(
+            static_cast<const unsigned char*>(resource) + head->m_textureOffset);
+    }
+    const unsigned char* data = static_cast<const unsigned char*>(m_resData);
+    m_iconMax = (head->m_flags & 2) ? *reinterpret_cast<const unsigned int*>(data + head->m_iconMaxOffset) : 0;
+    m_iconNum = 0;
+    for (int i = 0; i < 3; i++) {
+        m_iconNumReq[i] = -1;
+    }
+    m_uniform.setup(0x50);
+    const LayerResMaskObjInfo* info =
+        reinterpret_cast<const LayerResMaskObjInfo*>(static_cast<const unsigned char*>(m_resData) + head->m_infoOffset);
+    m_renderInfo.m_scale[0] = info->m_scale[0];
+    m_renderInfo.m_scale[1] = info->m_scale[1];
+    m_renderInfo.m_width = 1.0f;
+    m_renderInfo.m_height = static_cast<float>(info->m_height) / static_cast<float>(info->m_width);
+    m_renderInfo.m_pixelX = 0;
+    m_renderInfo.m_pixelY = 0;
+    m_renderInfo.m_pixelWidth = info->m_width;
+    m_renderInfo.m_pixelHeight = info->m_height;
 }
 void LayerObjTopMaskObj::resourceInit() {
     if (m_texture != nullptr) {
@@ -1965,8 +2106,9 @@ void LayerObjUtil::calcMdlPos_Center_Down(float* pos, float* out, const float* s
 void LayerObjUtil::calcMdlPos_Center_Center(float* pos, float* out, const float* size, const LayerBasePos& base) {
     out[0] = (base.m_alignX + 0.5f) * size[0];
     out[1] = (base.m_alignY + 0.5f) * size[1];
-    pos[0] -= size[0] * 0.5f;
-    pos[1] -= size[1] * 0.5f;
+    // halved with a division: Switch 2 keeps the multiply and the subtract apart (no fmsub)
+    pos[0] -= size[0] / 2.0f;
+    pos[1] -= size[1] / 2.0f;
 }
 void LayerObjUtil::calcPos_Pixel_Up(float* pos, const LayerBasePos& base) {
     pos[0] = base.m_posX * mm::mtl::PtrSingleton<LayerManager>::sys()->getScreenCalcPosWidth();

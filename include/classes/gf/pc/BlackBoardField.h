@@ -16,7 +16,12 @@ namespace gf { namespace pc {
 // table 0x7100B67908
 class BlackBoardField : public ::ai::BlackBoard {
 public:
-    BlackBoardField();
+    // inline: Switch 2 has no out-of-line constructor (AIAgentField::setup builds it in place after the base's)
+    BlackBoardField()
+        : m_property(nullptr), m_nvmshAcObj(nullptr), m_updateInfo(nullptr), m_targetPos(mm::Vec3::zero),
+          m_targetDist(0.0f), m_followPos(mm::Vec3::zero), m_followDist(0.0f), m_wallPos(mm::Vec3::zero),
+          m_wallPlane(mm::Vec3::unitY, 0.0f), m_wallEndPos(mm::Vec3::zero), m_retreatPos(mm::Vec3::zero), m_flags(),
+          m_noticeTimer(0.0f) {}
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~BlackBoardField();  // slot 1
     static mm::mtl::RTTI m_rtti;

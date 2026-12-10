@@ -223,8 +223,6 @@ void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
 // TFieldExecCmdTurn<GfComEvtAnim>::update's (not written yet)
 template void TFieldExecCmdTurn<GfComEvtAnim>::applyDeltaRotY(GfComTransform& transform, float dt);
 
-mm::mtl::RTTI GfComBehaviorEvent::m_rtti("GfComBehaviorEvent", &GfComBehavior::m_rtti, nullptr);
-
 }  // namespace gf
 
 // searchVertical's std::sort (not written yet) instantiates the libc++ sort core for the hits.

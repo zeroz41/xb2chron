@@ -24,8 +24,8 @@ public:
         Entry m_entries[1];  // 0x10, m_count of them (0x90 bytes each)
     };
 
-    // inline: ResPackManager::load builds it
-    ResPack() : m_event(nullptr), m_func(nullptr), m_res(nullptr) {}
+    // out of line (0x71000BFA00; ResPackManager::load calls it)
+    ResPack();
     // out of line, the key function: D2/D0 sit before draw (0x71000B87A0)
     virtual ~ResPack();  // slot 0
     void draw();

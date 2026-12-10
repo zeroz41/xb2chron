@@ -4,6 +4,7 @@
 #include "classes/ml/IWorkEvent.h"
 #include "mm/mtl/FixStr.h"
 #include "ml/DrResMdoSeamMemMan.h"
+#include "grlib/CGLibTextureBuffer.h"
 
 namespace ml { class EventFileTh; }
 namespace ml { class FileHandleTh; }
@@ -23,13 +24,95 @@ struct DrStmListAfterArg {
 // a stream's textures (Switch 2): 0x20 bytes, table lbl_7100E50D28 (constructor 0x71007DB960; the symbols name its
 // slot 2 createWork). setupInfo news it, or the second form with table lbl_7100E50D90 (constructor 0x71007DEE90),
 // by bit 0x400 of the stream's flags, and keeps it at DrCalcStmListObj 0xB8
-class DrCalcStmWork {
+// The interface both forms share (abstract: its constructor and destructor are inline and only store a table the
+// derived ones overwrite, so no symbol carries its name; the name is not the original's). The slots are named by
+// DrCalcStmWork's functions; DrCalcStmShareWork overrides each.
+class DrCalcStmWorkBase {
 public:
+    virtual ~DrCalcStmWorkBase() {}
+    // slot 2: takes num entries in buf and returns the bytes they take
+    virtual int createWork(unsigned char* buf, unsigned int num) = 0;
+    // slot 3: texture idx, null until the work is ready
+    virtual grlib::CGLibTextureBuffer* fn_71007DBBA0(unsigned int idx) = 0;
+    // slot 4: everything given back and the work emptied (the destructors call it)
+    virtual void fn_71007DBAC0() = 0;
+    // slot 5: the textures given back, the entries kept
+    virtual void fn_71007DBB40() = 0;
+    // slot 6: the work marked ready (fn_71007DC820 calls it once the entries are set)
+    virtual void fn_71007DBBC0() = 0;
+};
+
+// a stream's own textures
+class DrCalcStmWork : public DrCalcStmWorkBase {
+public:
+    // out of line on Switch 2 (0x71007DB960, setupInfo's call)
+    DrCalcStmWork();
     virtual ~DrCalcStmWork();
     // constructs num textures in buf (0x78 bytes each) and returns the bytes they take
     virtual int createWork(unsigned char* buf, unsigned int num);
-    // texture idx, null until the work is ready (the form at lbl_7100E50D90 overrides it with 0x71007DEFC0)
     virtual grlib::CGLibTextureBuffer* fn_71007DBBA0(unsigned int idx);
+    virtual void fn_71007DBAC0();
+    virtual void fn_71007DBB40();
+    virtual void fn_71007DBBC0();
+    // the bytes num textures take (setupInfo sizes the stream's memory with it before the work is made)
+    static int fn_71007DBA30(unsigned int num);
+
+    // (field names are not the original's)
+    int m_num;                         // 0x8: the textures in m_pTex
+    grlib::CGLibTextureBuffer* m_pTex;  // 0x10: createWork's buffer
+    bool m_ready;                      // 0x18: fn_71007DBBA0 hands textures out once it is set
+};
+
+// one texture several streams share: 0xD8 bytes, table lbl_7100E50DD8 (constructor fn_71007DF250, destructor
+// fn_71007DF440); DrCalcTexStreamMan::fn_71007DA6C0 finds or makes it by key and counts its users (the name is
+// not the original's)
+class DrCalcStmShareTex : public DrResChankList<DrCalcStmShareTex>::Node {
+public:
+    DrCalcStmShareTex();
+    virtual ~DrCalcStmShareTex();
+
+    // a state of the texture (the constructor starts it at fn_71007DF2B0)
+    typedef bool (DrCalcStmShareTex::*Func)();
+
+    // (field names are not the original's)
+    Func m_func;                          // 0x18
+    DrCalcTexStmObj* m_pMemObjs[2];       // 0x28: given back by the destructor (DrCalcTexStreamMan::fn_71007DA420)
+    unsigned int m_key;  // 0x38: what fn_71007DA6C0 finds it by (bucket key & 0xF)
+    unsigned char pad_3c[0x8];
+    unsigned int m_marked : 1;  // 0x44 bit 0: set by DrCalcStmShareWork::fn_71007DF200
+    unsigned int : 5;
+    unsigned int m_ready : 1;   // 0x44 bit 6: the texture is usable (DrCalcStmShareWork::fn_71007DBBA0)
+    unsigned int : 1;
+    unsigned int m_dropped : 1;  // 0x44 bit 8: fn_71007DA6C0 passes over it
+    unsigned int : 23;
+    short m_useCount;            // 0x48: the works holding it (fn_71007DA6C0 counts up, fn_71007DBB40 down)
+    unsigned char pad_4a[0x16];
+    grlib::CGLibTextureBuffer m_tex;  // 0x60
+};
+
+// the second form (table lbl_7100E50D90, constructor 0x71007DEE90): the entries point to shared textures, each
+// counted once per user (the name is not the original's)
+class DrCalcStmShareWork : public DrCalcStmWorkBase {
+public:
+    DrCalcStmShareWork();
+    virtual ~DrCalcStmShareWork();
+    virtual int createWork(unsigned char* buf, unsigned int num);  // 0x71007DEF80
+    virtual grlib::CGLibTextureBuffer* fn_71007DBBA0(unsigned int idx);  // 0x71007DEFC0
+    virtual void fn_71007DBAC0();  // 0x71007DEFF0
+    virtual void fn_71007DBB40();  // 0x71007DF040
+    virtual void fn_71007DBBC0();  // 0x71007DFE00
+    // the bytes num entries take (setupInfo's call)
+    static int fn_71007DEF70(unsigned int num);
+    // entry idx set (fn_71007DC820, from DrCalcTexStreamMan::fn_71007DA6C0)
+    void fn_71007DEFE0(DrCalcStmShareTex* tex, unsigned int idx);
+    // bit 0 of every entry's flags set (fn_71007DECF0's call)
+    void fn_71007DF200();
+
+    // (field names are not the original's)
+    int m_num;                   // 0x8: the entries
+    DrCalcStmShareTex** m_ppTex;  // 0x10: createWork's buffer
+    // 0x18: bit 1 = the work is ready (fn_71007DBBC0; the entries are counted)
+    unsigned short m_flags;
 };
 
 // table lbl_7100E50D70 (Switch 2: the destructors only, no IWorkEvent slots; the read goes through the manager)

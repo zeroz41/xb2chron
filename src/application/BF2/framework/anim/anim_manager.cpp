@@ -159,18 +159,16 @@ void AnimationManager::applyAfterModifyPose(unsigned int layerMask) {
         if (((1 << i) & layerMask) != 0) {
             mm::mtl::IntrusiveList<AnimAfterModifierInterface>& list = m_groups[i].m_afterModifiers;
             unsigned int count = list.m_size;
-            unsigned int rest = count & 3;
-            unsigned int num = count / 4;
+            unsigned int num = count / 3;
+            unsigned int rest = count % 3;
             mm::mtl::IntrusiveList<AnimAfterModifierInterface>::iterator it = list.begin();
             for (unsigned int k = 0; k < num; k++) {
-                AnimAfterModifyJob job(4);
+                AnimAfterModifyJob job(3);
                 job.m_modifiers[0] = &*it;
                 ++it;
                 job.m_modifiers[1] = &*it;
                 ++it;
                 job.m_modifiers[2] = &*it;
-                ++it;
-                job.m_modifiers[3] = &*it;
                 ++it;
                 m_jobQueue->push(job);
             }
@@ -201,15 +199,28 @@ void AnimationManager::solveIK(const UpdateInfo& info, unsigned int layerMask) {
         if (((1 << i) & layerMask) != 0) {
             mm::mtl::IntrusiveList<IkResolver>& list = m_groups[i].m_ikResolvers;
             unsigned int count = list.m_size;
-            if (count != 0) {
-                mm::mtl::IntrusiveList<IkResolver>::iterator it = list.begin();
-                do {
-                    AnimIkResolveJob job(1);
-                    job.m_info = &info;
-                    job.m_resolvers[0] = &*it;
+            unsigned int num = count / 3;
+            unsigned int rest = count % 3;
+            mm::mtl::IntrusiveList<IkResolver>::iterator it = list.begin();
+            for (unsigned int k = 0; k < num; k++) {
+                AnimIkResolveJob job(3);
+                job.m_info = &info;
+                job.m_resolvers[0] = &*it;
+                ++it;
+                job.m_resolvers[1] = &*it;
+                ++it;
+                job.m_resolvers[2] = &*it;
+                ++it;
+                m_jobQueue->push(job);
+            }
+            if (rest != 0) {
+                AnimIkResolveJob job(rest);
+                job.m_info = &info;
+                for (unsigned int j = 0; j < rest; j++) {
+                    job.m_resolvers[j] = &*it;
                     ++it;
-                    m_jobQueue->push(job);
-                } while (--count != 0);
+                }
+                m_jobQueue->push(job);
             }
         }
     }

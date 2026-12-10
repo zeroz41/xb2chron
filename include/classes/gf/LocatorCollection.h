@@ -11,6 +11,8 @@ namespace gf {
 // name would be "LocatorCollection", not the original's
 class LocatorCollection : public ::gf::AFieldLocator {
 public:
+    // out of line on Switch 2 (GfFieldLocator::createByQuest calls it)
+    LocatorCollection(QuestID questId, unsigned short id);
     virtual ~LocatorCollection() {  // slot 0
         dispose();
     }

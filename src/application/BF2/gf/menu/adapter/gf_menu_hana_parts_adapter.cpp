@@ -25,6 +25,11 @@ static GfMenuHanaPartsAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuHanaPartsAdapter::update_needEther, {0, 0, 999999999}},
 };
 
+GfMenuHanaPartsAdapter::GfMenuHanaPartsAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_converter(nullptr) {
+    m_parts.m_hanaId = 0;
+}
+
 GfMenuHanaPartsAdapter::~GfMenuHanaPartsAdapter() {
     if (m_converter != nullptr) {
         delete m_converter;

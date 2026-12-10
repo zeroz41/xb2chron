@@ -9,6 +9,8 @@
 
 namespace ui {
 
+UIObjectSyncPlugin::UIObjectSyncPlugin() : m_targetObject(0), m_targetFlag(0) {}
+
 UIObjectSyncPlugin::~UIObjectSyncPlugin() {
     ;  // the original stores the table; clang drops the store for an empty body
 }

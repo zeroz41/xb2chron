@@ -112,12 +112,13 @@ public:
     static void applyNeedFollowQuestState();
 };
 
-// a condition task's flag conditions: adds how many there are to total and how many hold to met; false when the task
-// is no condition task or its condition has a premise (GfQuestUtil::getMsgQuestTaskLog)
-bool fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned int& met);
-// a condition task's first flag condition: its minimum and the flag's value capped at it; false when its first
-// condition is no flag (GfQuestUtil::getMsgQuestTaskLog)
-bool fn_71003135E4(const QuestTaskParam& param, unsigned int& min, unsigned int& value);
+// a condition task's flag conditions: adds how many there are to total and how many hold to met; nothing when the
+// task is no condition task or its condition has a premise (GfQuestUtil::getMsgQuestTaskLog). Switch 2 returns no
+// value from it (Switch 1 returned whether it counted)
+void fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned int& met);
+// a condition task's first flag condition: its minimum and the flag's value capped at it; nothing when its first
+// condition is no flag (GfQuestUtil::getMsgQuestTaskLog). Switch 2 returns no value from it
+void fn_71003135E4(const QuestTaskParam& param, unsigned int& min, unsigned int& value);
 }  // namespace gf
 
 #endif

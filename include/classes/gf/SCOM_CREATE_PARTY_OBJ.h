@@ -15,13 +15,13 @@ public:
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
     // each queues a type-22 request creating the party's objects and returns its handle. The map is the current map
     // jump's; the float goes to m_info.pad_C (GfGameUnit::createParty's PartyLeaderInfo::pad_0)
-    static unsigned long create(float value);
+    static GF_SCOM_HANDLE* create(float value);
     // the members at their saved positions (m_info.m_flags.m_fromSaveData)
-    static unsigned long createSavePos(float value);
+    static GF_SCOM_HANDLE* createSavePos(float value);
     // the members at posInfo's positions
-    static unsigned long createPos(const GfPartyPosInfo& posInfo, float value);
+    static GF_SCOM_HANDLE* createPos(const GfPartyPosInfo& posInfo, float value);
     // for a map jump (a copy of info)
-    static unsigned long create(const GfMapjumpInfo& info);
+    static GF_SCOM_HANDLE* create(const GfMapjumpInfo& info);
 
     // the name is not the original's
     GfMapjumpInfo m_info;

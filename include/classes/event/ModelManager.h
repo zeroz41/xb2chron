@@ -13,8 +13,13 @@ namespace event {
 // table 0x7100B3C1D8; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::ModelManager>
 class ModelManager : public IManager, public mm::mtl::Singleton<ModelManager> {
 public:
-    virtual ~ModelManager();  // slot 0
+    // inline on Switch 2: its copy (0x71001436D0) sits among the unit's inline functions and the deleting
+    // destructor (0x71001436F0) folds it away
+    virtual ~ModelManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
+    // out of line on Switch 2 (0x71000C2D10, after ModelObj::OnResEvent; every inlined
+    // Singleton<ModelManager>::getPtr calls it): zeroes the model list
+    ModelManager();
     // 1.0.0's ModelManager::update (0x710009CD78); 3.0.1 inlines it into OnEventProc
     void update() {
         for (unsigned int i = 0; i < m_objs.size(); i++) {

@@ -93,46 +93,49 @@ CriticalSection& getPauseCriticalSection() {
 
 namespace _mlwcpu {
 
-// the lock the listener lists are changed and walked under (inline in each user: its static and guard are unnamed
-// in the symbols; the name is not the original's)
-static const CriticalSection& getListenerCriticalSection() {
-    static CriticalSection s_cs;
-    return s_cs;
-}
-
-// the lock the swap lists are changed under (inline in each user; the name is not the original's)
-static const CriticalSection& getSwapCriticalSection() {
-    // Proposed name, not the original's: the symbols leave it and its guard unnamed (lbl_7100ECFFE0, lbl_7100ED0008)
-    static CriticalSection s_cs;
-    return s_cs;
-}
-
 // the beat endFrame stamps (getClockNow into [0]); the constructor zeroes all three
 long s_aHearBeat[3];
 // each CPU's infinite-loop flag, cleared by WorkCpu's constructor
 bool s_aInfinite[3];
 
-// The locks below are external functions inlined into every user (no out-of-line copy is left in the binary):
-// their guards form one merged block (lbl_7100ED09F0: group, job, first, auto-exec) in this definition order,
-// which eagerly emitted (non-inline, external) definitions give; the constructor reaches them in another order.
+// The locks below are external functions inlined into every user (no out-of-line copy is left in the binary).
+// Switch 2's merged block holds their guards (lbl_71011DB968..lbl_71011DB9A0) and then the locks
+// (lbl_71011DB9D0..lbl_71011DBAE8) in this definition order (after the pause lock), which eagerly emitted
+// (non-inline, external) definitions give.
+
+// the lock the swap lists are changed under (entrySwap, removeSwap; the name is not the original's)
+const CriticalSection& getSwapCriticalSection() {
+    static CriticalSection s_cs;
+    return s_cs;
+}
 
 // the lock the job groups are changed and walked under (the name is not the original's)
 CriticalSection& getGroupCriticalSection() {
-    // Proposed name, not the original's: the symbols leave it and its guard unnamed (lbl_7100ED0030, lbl_7100ED09F0)
     static CriticalSection s_cs;
     return s_cs;
 }
 
 // the lock jobs are allocated and freed under (allocJob, freeJob; the name is not the original's)
 CriticalSection& getJobCriticalSection() {
-    // Proposed name, not the original's: the symbols leave it and its guard unnamed (lbl_7100ED0058, lbl_7100ED09F8)
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+// the lock the listener lists are changed and walked under (the name is not the original's)
+const CriticalSection& getListenerCriticalSection() {
     static CriticalSection s_cs;
     return s_cs;
 }
 
 // a lock only WorkCpu's constructor reaches in this unit (the name is not the original's)
 CriticalSection& getFirstCriticalSection() {
-    // Proposed name, not the original's: unnamed in the symbols (lbl_7100ED00B0, guard lbl_7100ED0A00)
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+// a lock no code left in the binary reaches: its guard (lbl_71011DB990) and lock (lbl_71011DBA98) sit between
+// the first and the auto-exec locks with no reference (the name is not the original's)
+CriticalSection& getUnusedCriticalSection() {
     static CriticalSection s_cs;
     return s_cs;
 }
@@ -140,7 +143,13 @@ CriticalSection& getFirstCriticalSection() {
 // the lock the auto-exec groups are changed under (entryAutoExecGrp, removeAutoExecGrp; the name is not the
 // original's)
 CriticalSection& getAutoExecCriticalSection() {
-    // Proposed name, not the original's: unnamed in the symbols (lbl_7100ED00D8, guard lbl_7100ED0A08)
+    static CriticalSection s_cs;
+    return s_cs;
+}
+
+// the lock fn_7100BCF3C0 takes the job transfer under (guard lbl_71011DB9A0, lock lbl_71011DBAE8; the name is
+// not the original's)
+CriticalSection& getTransferCriticalSection() {
     static CriticalSection s_cs;
     return s_cs;
 }
@@ -182,7 +191,7 @@ bool s_bDispLogH;
 }  // namespace _wkut
 
 WorkObj::WorkObj(const char* name, WorkObj* parent, int childCapacity)
-    : m_state(0), m_wid(-1), m_parent(parent), m_flags(0), m_lastEvent(0),
+    : m_state(0), m_wid(-1), m_parent(parent), m_flags(0),
       m_clock(0), m_priority(10), m_updateStop(false), m_childOrder(nullptr) {
     m_mem = WorkRootState::getWorkMem();
     m_name = name;
@@ -260,7 +269,14 @@ bool WorkObj::wkStandbyLogout() {
 
 WorkControl::~WorkControl() {}
 
+WorkSystem::WorkSystem(const char* name, WorkObj* parent)
+    : WorkObj(name, parent, 32), m_systemMem(), m_offRequest(false), m_off(false), pad_1b6(0) {}
+
 WorkSystem::~WorkSystem() {}
+
+WorkFlowSetup::WorkFlowSetup(const char* name, WorkObj* parent) : WorkObj(name, parent, 0) {
+    m_reserved = 0;
+}
 
 WorkFlowSetup::~WorkFlowSetup() {}
 
@@ -273,6 +289,14 @@ WorkCpu::~WorkCpu() {
         mtl::MemManager::erase(m_memStack);
         m_memStack.m_handle = 0;
     }
+}
+
+float WorkCpu::getAllCostSec() {
+    WorkCpu* cpu = get();
+    if (cpu == nullptr) {
+        return 0.0f;
+    }
+    return cpu->m_allCostSec;
 }
 
 mtl::ALLOC_HANDLE WorkCpu::getMemStack() {
@@ -403,11 +427,8 @@ void WorkUtil::setDispLogH(bool dispLogH) {
 }
 }  // namespace ml
 
-template ml::reslist<ml::IThreadValue*>::~reslist();
 
-template ml::reslist<ml::TJOB*>::~reslist();
 
-template ml::_reslist_base<ml::TJOB*>::~_reslist_base();
 
 namespace ml {
 
@@ -565,7 +586,7 @@ void WorkCpu::endFrame() {
     DevClock::getClockNow(cpu->m_beginClock[3]);
     DevGraph::cb(RCB(3));
     WorkControl::endFrame();
-    DevClock::getTimeNow(cpu->pad_2034, cpu->m_beginClock[0]);
+    DevClock::getTimeNow(cpu->m_allCostSec, cpu->m_beginClock[0]);
     cpu->m_beginClock[4] = cpu->m_beginClock[0];
     cpu->m_beginClock[5] = cpu->m_beginClock[1];
     cpu->m_beginClock[6] = cpu->m_beginClock[2];
@@ -573,7 +594,7 @@ void WorkCpu::endFrame() {
     cpu->pad_195c++;
     cpu->m_frameCount++;
     cpu->updateMessage();
-    DevClock::getClockNow(_mlwcpu::s_aHearBeat[0]);
+    // (Switch 2 no longer stamps the heartbeat clock here)
 }
 
 void WorkCpu::endRender() {
@@ -711,7 +732,7 @@ bool WorkSystem::isOff() {
 
 bool WorkControl::setFlowSetup() {
     if (WorkFlowSetup::get() == nullptr) {
-        WorkUtil::createWork<WorkFlowSetup>("WorkFlowSetup", get(), false);
+        WorkUtil::createWork<WorkFlowSetup>("", get(), false);
     }
     return true;
 }
@@ -732,7 +753,7 @@ void WorkControl::endFrame() {
     while (!_wkcnt::s_quePause.empty()) {
         if (_wkcnt::s_quePause.first().m_pause) {
             if (s_nPauseNum++ == 0) {
-                get()->wkSetEventChild(EVT(5), _wkcnt::s_quePause.first().m_name);
+                get()->wkSetEventChild(EVT(4), _wkcnt::s_quePause.first().m_name);
                 if (Scn* scn = mm::mtl::PtrSingleton<Scn>::get()) {
                     if (scn->m_renderDrSys != nullptr) {
                         scn->m_renderDrSys->setMdlDblPause(true);
@@ -746,7 +767,7 @@ void WorkControl::endFrame() {
                         scn->m_renderDrSys->setMdlDblPause(false);
                     }
                 }
-                get()->wkSetEventChild(EVT(6), _wkcnt::s_quePause.first().m_name);
+                get()->wkSetEventChild(EVT(5), _wkcnt::s_quePause.first().m_name);
             }
             s_nPauseNum--;
         }
@@ -756,19 +777,19 @@ void WorkControl::endFrame() {
         if (_wkcnt::s_quePauseS.first().m_pause) {
             if (s_nSysPauseNum++ == 0) {
                 if (WorkSystem* system = WorkSystem::get()) {
-                    system->wkSetEvent(EVT(7));
+                    system->wkSetEvent(EVT(6));
                 }
                 if (LibMain* main = LibMain::get()) {
-                    main->wkSetEvent(EVT(7));
+                    main->wkSetEvent(EVT(6));
                 }
             }
         } else {
             if (s_nSysPauseNum == 1) {
                 if (WorkSystem* system = WorkSystem::get()) {
-                    system->wkSetEvent(EVT(8));
+                    system->wkSetEvent(EVT(7));
                 }
                 if (LibMain* main = LibMain::get()) {
-                    main->wkSetEvent(EVT(8));
+                    main->wkSetEvent(EVT(7));
                 }
             }
             s_nSysPauseNum--;
@@ -810,7 +831,7 @@ bool WorkControl::wkStandbyLogout() {
 }
 
 WorkControl* WorkControl::create(WorkObj* parent) {
-    return WorkUtil::createWork<WorkControl>("WorkControl", parent, false);
+    return WorkUtil::createWork<WorkControl>("", parent, false);
 }
 
 bool WorkFlowSetup::wkStandbyLogin() {
@@ -838,7 +859,8 @@ bool WorkSystem::wkStandbyLogin() {
             return false;
         }
     }
-    m_systemMem = mtl::MemManager::create(MlMem::getProductMem(), 0xFE0, m_name.m_str, false, "no name", 0);
+    // Switch 2 names the heap "" (lbl_7100C0A041), where 2.0.0 passed the work's name
+    m_systemMem = mtl::MemManager::create(MlMem::getProductMem(), 0xFE0, "", false, "no name", 0);
     WinProcRoot::create(this);
     WinViewRoot::create(this);
     return WorkObj::wkStandbyLogin();
@@ -856,7 +878,7 @@ bool WorkSystem::wkStandbyLogout() {
 }
 
 WorkSystem* WorkSystem::create() {
-    return WorkUtil::createWork<WorkSystem>("WorkSystem", WorkControl::get(), false);
+    return WorkUtil::createWork<WorkSystem>("", WorkControl::get(), false);
 }
 
 WorkCpuThread::WorkCpuThread(const char* name, WorkObj* parent)
@@ -979,7 +1001,8 @@ CPUID WorkCpu::getCurrentCPUID() {
 bool WorkCpuThread::create(WorkCpuThread** thread, CPUID cpu, WorkObj* parent) {
     mm::mtl::FixStr<16> name;
     name.format("CPU(%d)", cpu);
-    WorkCpuThread* work = WorkUtil::createWork<WorkCpuThread>(name.m_str, parent, false);
+    // Switch 2 still formats the name but names the work "" (lbl_7100C0A041), like every work
+    WorkCpuThread* work = WorkUtil::createWork<WorkCpuThread>("", parent, false);
     *thread = work;
     work->m_cpu = cpu;
     if (cpu == CPUID(1)) {
@@ -1035,7 +1058,7 @@ void WorkCpu::resumeThread() {
 
 WorkCpu::WorkCpu(const char* name, WorkObj* parent)
     : WorkObj(name, parent, 16), m_flags(0), m_cpuNum(0), pad_1738(1), pad_173c(1), m_renderGroup(-1), m_swapGroup(-1),
-      m_rendering(false), m_bank(0), m_lastJob(nullptr), pad_1958(0), pad_195c(0), m_mainThreadId(0), m_renderTime(0), pad_2034(0),
+      m_rendering(false), m_bank(0), m_lastJob(nullptr), pad_1958(0), pad_195c(0), m_mainThreadId(0), m_renderTime(0), m_allCostSec(0),
       pad_2038(0), pad_203c(0), pad_2040(false), pad_2088(0), m_frameCount(0), pad_2098(0) {
     m_bankCount[0] = m_bankCount[1] = 0;
     for (int i = 0; i < 3; i++) {
@@ -1165,9 +1188,10 @@ int WorkCpu::createGroupHandle(unsigned int count) {
 bool WorkCpu::wkStandbyLogin() {
     unsigned int cpuNum = ThreadUtil::getCpuNum();
     m_cpuNum = cpuNum > 3 ? 3 : cpuNum;
-    m_memWork = mtl::MemManager::create(MlMem::getProductMem(), m_cpuNum * 0x14000, "WorkCpu", false, "no name", 0);
+    // Switch 2 names both heaps "" (lbl_7100C0A041), where 2.0.0 passed "WorkCpu" and "WorkCpuStack"
+    m_memWork = mtl::MemManager::create(MlMem::getProductMem(), m_cpuNum * 0x14000, "", false, "no name", 0);
     mtl::MemManager::log(MlMem::getProductMem(), true, nullptr);
-    m_memStack = mtl::MemManager::create(MlMem::getProductMem(), 0x3C0000, "WorkCpuStack", false, "no name", 0);
+    m_memStack = mtl::MemManager::create(MlMem::getProductMem(), 0x3C0000, "", false, "no name", 0);
     m_jobAlloc.create(_mlwcpu::getMemWork(), 0x400);
     for (unsigned int i = 0; i < m_cpuNum; i++) {
         m_swap[i].create(0x54C, _mlwcpu::getMemWork());
@@ -1195,7 +1219,7 @@ bool WorkCpu::wkStandbyLogin() {
 }
 
 WorkCpu* WorkCpu::create(WorkObj* parent) {
-    return WorkUtil::createWork<WorkCpu>("WorkCpu", parent, false);
+    return WorkUtil::createWork<WorkCpu>("", parent, false);
 }
 
 unsigned int WorkCpuThread::threadFunc(void* arg) {

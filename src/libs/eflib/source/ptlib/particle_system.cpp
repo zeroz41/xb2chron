@@ -657,7 +657,8 @@ void FfManager::update(float frame) {
 
 void FfManager::addForce(const AddForceParam& param) {
 #line 306 PTLIB_FORCE_FIELD_PATH
-    Force* pForce = new (ParticleManager::sysAlloc(sizeof(Force), 16, PT_ALLOC_FILE, PT_ALLOC_LINE)) Force;
+    // SW2 tests the allocation itself (no placement new: its result is assumed non-null)
+    Force* pForce = static_cast<Force*>(ParticleManager::sysAlloc(sizeof(Force), 16, PT_ALLOC_FILE, PT_ALLOC_LINE));
     if (pForce != nullptr) {
         pForce->m_param = param;
         if (pForce->m_param.m_life != -1) {

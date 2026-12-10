@@ -132,6 +132,9 @@ public:
     static void flushEventParam(const QuestParam* param);
     // a member whose body never uses this (openOrder calls it with whatever x0 holds); whether the quest is ordered
     bool setOrder(QuestID id);
+    // setOrder's part after its checks (2.0.0 names it; Switch 2 keeps it out of line, its callers pass no this):
+    // accepts the quest and its next one, then queues the order event
+    void orderQuest(QuestID id);
     // addEntryQuest's ordering of the entries (the queue's insert position) against the quest it holds
     class compEntryQuest {
     public:

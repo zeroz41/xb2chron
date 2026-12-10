@@ -34,6 +34,9 @@ public:
     // GfFobjDropitem::emitDropitem stores its float argument (the value of the drop list entry) here
     float pad_8c;
     bool pad_90;
+    // Switch 2 only: a flag the constructor clears together with pad_90 (one 16-bit store at 0x90); nothing seen
+    // reads it yet (the name is not the original's)
+    bool m_extraFlag = false;
 };
 }  // namespace gf
 

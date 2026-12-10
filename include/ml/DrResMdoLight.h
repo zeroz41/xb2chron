@@ -52,11 +52,15 @@ public:
         FLAG_DISP = 1 << 1,     // setDisp
     };
 
-    DrResMdoLight() : m_lights(nullptr), m_num(0), m_flags(FLAG_DISP) {}
+    DrResMdoLight();  // out of line on Switch 2 (0x71008770D0, create calls it)
+    ~DrResMdoLight();  // 2.0.0 0x710098D980: release() inlined
     static unsigned int calcWorkSize(const unsigned char* mdo);
     // builds the object at work; returns the bytes it takes (calcWorkSize)
     static unsigned int create(unsigned char* work, const unsigned char* mdo, const unsigned char* etc);
+    // releases obj's lights (release()) and clears obj
     static void release(DrResMdoLight*& obj);
+    // hands the lights back to DrMan's DrLightMan (2.0.0 has it out of line, 0x710098DA0C)
+    void release();
     void setDisp(bool disp);
     // makes the lights of the etc data's light resource with DrMan's DrLightMan, once
     void lgtCreate();

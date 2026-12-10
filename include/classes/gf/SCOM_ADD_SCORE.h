@@ -14,7 +14,7 @@ public:
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
 
     // 0x20-byte request; nothing for 0. Callers: btl::ChallengeBattleManager (AddEtherCube, AddScore)
-    static unsigned long create(unsigned int value);
+    static GF_SCOM_HANDLE* create(unsigned int value);
 
     int m_value;  // the name is not the original's: the create function's argument
 };

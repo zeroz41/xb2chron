@@ -121,61 +121,17 @@ public:
     Progress getProgress() const { return Progress(gf::GfGameFlag::getLocal(2, getGameFlagId())); }
     bool isLocked() const {
         const BdatInfo* info = getBdatInfo();
-        // the original tests the condition's fields off the row, not through BootedGmkCond::isSet
-        return info->m_responseType == 5 || (info->m_bootedGmk2.m_gimmickType != 0 &&
-                                             info->m_bootedGmk2.m_gimmickId != 0 && !info->m_bootedGmk2.isMatch());
+        // Switch 2 tests the condition through BootedGmkCond::isSet (both fields read off the condition)
+        return info->m_responseType == 5 || (info->m_bootedGmk2.isSet() && !info->m_bootedGmk2.isMatch());
     }
     bool isSpLocked() const {
         const BdatInfo* info = getBdatInfo();
-        return info->m_bootedGmk3.m_gimmickType != 0 && info->m_bootedGmk3.m_gimmickId != 0 &&
-               !info->m_bootedGmk3.isMatch();
+        return info->m_bootedGmk3.isSet() && !info->m_bootedGmk3.isMatch();
     }
-    void validateLocSwitchState() {
-        LodSwitch lodSwitch;
-        switch (getProgress()) {
-        case 0:
-        case 2:
-            lodSwitch = isLocked() ? LodSwitch(0) : LodSwitch(2);
-            break;
-        case 1:
-            lodSwitch = isSpLocked() ? LodSwitch(1) : LodSwitch(2);
-            break;
-        case 3:
-            lodSwitch = LodSwitch(2);
-            break;
-        default:
-            lodSwitch = LodSwitch(0);
-            break;
-        }
-        setLodSwitch(lodSwitch);
-    }
-    void spBootGmk(bool anim, bool camera) {
-        if (getProgress() == 3) {
-            return;
-        }
-        const BdatInfo* info = getBdatInfo();
-        if (info->m_openLodAnime) {
-            openDoor(anim);
-        } else {
-            closeDoor(anim);
-        }
-        createGmkCamera(info->m_spCloseCamGimId, info->m_spCloseCamGimAtr, camera);
-        m_doorWait = anim ? info->m_doorNextwait : 0.0f;
-        setProgress(Progress(3));
-    }
-    void shutdownGmk(bool anim, bool camera) {
-        if (getProgress() == 2) {
-            return;
-        }
-        const BdatInfo* info = getBdatInfo();
-        if (info->m_closeLodAnime) {
-            closeDoor(anim);
-        } else {
-            openDoor(anim);
-        }
-        createGmkCamera(info->m_closeCamGimId, info->m_closeCamGimAtr, camera);
-        setProgress(Progress(2));
-    }
+    // Switch 2 keeps these three out of line (their own symbols; bootGmk tail-calls validateLocSwitchState)
+    void validateLocSwitchState();
+    void spBootGmk(bool anim, bool camera);
+    void shutdownGmk(bool anim, bool camera);
     void disposeGmkCamera() { m_camera.dispose(); }
     void disposeGfObjHandle() {
         if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
@@ -188,7 +144,8 @@ public:
         }
     }
     void pollBootGmk() {
-        if (!pad_2b1 && !m_phantom.m_isInside) {
+        bool boot = pad_2b1 || m_phantom.m_isInside;
+        if (!boot) {
             return;
         }
         switch (getBdatInfo()->m_responseType) {
@@ -207,7 +164,25 @@ public:
     }
     // defined inline in the unit (it reads GfFieldSound and SoundManager)
     inline bool isSeLoop(bool mapPack, unsigned short se) const;
-    void setProgress(Progress progress);
+    // Switch 2 has no symbol of it: bootGmk inlines it (1.0.0 and Switch 1 have it out of line)
+    void setProgress(Progress progress) {
+        gf::GfGameFlag::setLocal(2, getGameFlagId(), progress);
+        switch (progress) {
+        case 0:
+            m_seq = &GmkDoor::seqDoor_BeforeBoot;
+            break;
+        case 1:
+            m_seq = &GmkDoor::seqDoor_Booted;
+            break;
+        case 2:
+            m_seq = &GmkDoor::seqDoor_Shutdowned;
+            break;
+        case 3:
+            m_seq = &GmkDoor::seqDoor_SpBooted;
+            break;
+        }
+        validateLocSwitchState();
+    }
     void seqDoor_BeforeBoot(float dt);
     void setLodSwitch(LodSwitch lodSwitch);
     void openDoor(bool anim);

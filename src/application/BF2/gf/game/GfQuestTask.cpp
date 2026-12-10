@@ -83,7 +83,7 @@ bool GfQuestTask::setCompleteFlag(const QuestTaskParam& param, bool complete) {
         quest->setCountComplete();
     }
     GfQuestManager::eventChangeTaskState(param);
-    return complete && !wasComplete;
+    return !wasComplete && complete;
 }
 
 bool GfQuestTask::isCompleteFlag(const QuestTaskParam& param) {
@@ -116,10 +116,8 @@ void AchievQuest::setCountComplete() {
     unsigned int count = m_count;
     if (count < m_countMax) {
         m_count = m_countMax;
-    } else if (m_countMax != 0) {
-        return;
     }
-    if (GfAchievManager::get() != nullptr) {
+    if ((m_countMax == 0 || count < m_count) && GfAchievManager::get() != nullptr) {
         GfAchievManager::get()->incleaseAchievCount(m_questId, count, m_count - count);
     }
 }
@@ -143,13 +141,13 @@ void GfQuestTask::clearTask(QuestID id) {
         case 1:
             GfQuestInfo::resetSuppressCount(param);
             break;
+        case 3:
+            GfQuestInfo::resetCollectUseCount(param);
+            break;
         case 4:
             if (GfGameManager::isGameTypeIra()) {
                 GfQuestInfo::resetCollectUseCount(param);
             }
-            break;
-        case 3:
-            GfQuestInfo::resetCollectUseCount(param);
             break;
         }
         if (isCompleteFlag(param)) {
@@ -227,6 +225,16 @@ void GfQuestTask::completeItemUseTask(unsigned int item, unsigned int driver) {
         }
     } else {
         GfDataDriver::getListBlade(blades, driver);
+        // Switch 2: blades 1113 and 1114 count as each other (either one in the list adds the other)
+        bool has1113 = std::find(blades.begin(), blades.end(), 1113) != blades.end();
+        bool has1114 = std::find(blades.begin(), blades.end(), 1114) != blades.end();
+        if (has1113 != has1114) {
+            if (has1113) {
+                blades.push_back(1114);
+            } else if (has1114) {
+                blades.push_back(1113);
+            }
+        }
     }
     for (QuestData& quest : *GfQuestManager::getOrderAchievementQuest()) {
         fn_710030DC54(quest.m_id, item, category, blades);
@@ -296,7 +304,7 @@ void GfQuestTask::refreshTaskParam(QuestID id) {
                 }
                 have = GfItemUtil::getCountByItemCategory(category);
             }
-            for (unsigned int i = 0; i != have && i < limit; ++i) {
+            for (unsigned int i = 0; i < limit && i != have; ++i) {
                 GfQuestInfo::incCollectUseCount(param, item);
             }
             break;
@@ -568,7 +576,7 @@ unsigned int GfQuestTask::getReduceHpObj(QuestID id, GF_OBJ_HANDLE* handle) {
         unsigned int enemy = obj.getEnArrangeId();
         QuestListAcc* acc = QuestListAcc::get();
         for (unsigned int task = 0; task < 4; ++task) {
-            QuestTaskParam param(id, task, purposeId, TASK_STATE(0));
+            QuestTaskParam param(id, task, purposeId, TASK_STATE(1));
             if (param.m_taskType != 1) {
                 continue;
             }
@@ -588,7 +596,7 @@ unsigned int GfQuestTask::getReduceHpObj(QuestID id, GF_OBJ_HANDLE* handle) {
     } else if (GfGameManager::getPartyLeaderDriver() == handle) {
         QuestListAcc* acc = QuestListAcc::get();
         for (unsigned int task = 0; task < 4; ++task) {
-            QuestTaskParam param(id, task, purposeId, TASK_STATE(0));
+            QuestTaskParam param(id, task, purposeId, TASK_STATE(1));
             if (param.m_taskType != 1) {
                 continue;
             }

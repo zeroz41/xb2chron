@@ -39,8 +39,14 @@ public:
     virtual bool rfClose(ml::FileHandleTh*);  // slot 17
     virtual bool rfIsUsedChannel(unsigned int);  // slot 18
     virtual bool getFilesBlock(char*&, int&, mtl::ALLOC_HANDLE, char const*, char const*);  // slot 19
-    virtual bool deleteFileBlock(char const*);  // slot 20
-    virtual const char* getMediaRootPath() const;  // slot 21
+    // slot 20, 0x7100B96AE0: dir with a '/' appended unless it ends in '/' or '\', out emptied, then
+    // fn_7100B96BA0 walks it
+    virtual bool fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, char const* dir, char const* ext);
+    // 0x7100B96BA0: opens the media path of dir (nn::fs::OpenDirectory), appends every file's dir-relative path
+    // (filtered by extension when ext is given) to out and recurses into the subdirectories except . and ..
+    static bool fn_7100B96BA0(std::vector<mm::mtl::FixStr<768>>& out, char const* dir, char const* ext);
+    virtual bool deleteFileBlock(char const*);  // slot 21
+    virtual const char* getMediaRootPath() const;  // slot 22
 
     DevFileNxTh(mtl::ALLOC_HANDLE handle);
 
@@ -59,7 +65,8 @@ public:
     int pad_18;
     mm::mtl::UniquePtr<Impl> m_impl;
     // named by the symbols: DeviceNx::initializeSDK calls them (the SDK's file setup, then the save data's)
-    static void initializeSDK(const Device::InitParam& param);
+    // Switch 2's takes no parameter: it never reads x0 and DeviceNx::initializeSDK passes none
+    static void initializeSDK();
     static void initializeSave();
     // named by the symbols: releases what initializeSDK and initializeSave mounted and opened
     static void finalizeSDK();
@@ -83,6 +90,12 @@ public:
     static int m_AocListupBuffer[16];
     static void* m_mountAoc[16];
 };
+
+// the open preselected user's id: zero until a user is open, then nn::account::TryOpenPreselectedUser opens one
+// into a handle of its own unit (0x71011DA010) and GetUserId fills the cached id (0x71011DA000). Out of line after
+// MicroThread's code; DevFileNxTh::initializeSave and LoadIraSaveData::loadData call it (Switch 1 read
+// DevFileNxTh::m_appuser in their place).
+nn::account::Uid fn_7100BC2350();
 }  // namespace ml
 
 #endif

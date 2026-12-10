@@ -52,7 +52,7 @@ public:
 };
 inline bool GmkSquadNavi::isInSquad() const {
     return m_info.m_squad != nullptr && m_info.m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && m_index >= 0 &&
-           static_cast<unsigned int>(m_index) < m_info.m_squad->pad_70;
+           static_cast<unsigned int>(m_index) < m_info.m_squad->m_memberNum;
 }
 }  // namespace gmk
 

@@ -15,9 +15,8 @@ namespace gf {
 // (field names are not the original's except m_stateReserve, after get/setStateReserve)
 class GfGameState : public ::mm::mtl::PtrSingleton< ::gf::GfGameState> {
 public:
-    GfGameState()
-        : m_fsm(getAllocator(ALLOCATOR(0))), m_stateFlags(0), m_stateReserve(static_cast<GF_STATE>(3)),
-          m_reserveFrame(0), m_stateTime(0.0f) {}
+    // out of line on Switch 2 (0x7100331910, which build calls after operator new; 2.0.0's GfGameState::GfGameState())
+    GfGameState();
     virtual ~GfGameState();  // slot 0
     static void build(const GfSetupParam& param);
     static void destroy();

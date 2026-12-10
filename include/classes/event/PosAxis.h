@@ -11,6 +11,7 @@ public:
     // out of line (the script commands' exec construct their member with it)
     PosAxis();
     PosAxis(unsigned int type, float x, float y, float z);
+    PosAxis(unsigned int type, const mm::Vec3& value);  // out of line (0x71000BCF00; ObjectCamera's constructor)
     virtual ~PosAxis() {}  // slot 0
     // the inverse of the matrix of the origin m_type names (the OnManiSetPos slots map the manipulator's
     // position through it into m_value)

@@ -158,6 +158,12 @@ void LayerTextureMan::releaseTextureObj(LayerTextureObj* obj) {
     }
 }
 
+LayerTextureObj::LayerTextureObj(const unsigned char* res, LayerManager* manager, LayerTextureMan* owner)
+    : m_prev(nullptr), m_next(nullptr), m_key(res), m_refCount(1), m_needSetup(true), m_mem(nullptr), m_owner(owner) {
+    m_texNum = 0;
+    setupTexture(res, manager);
+}
+
 void LayerTextureObj::setupTexture(const unsigned char* res, LayerManager* manager) {
     textureRelease();
     m_res = reinterpret_cast<const LayerResTextureHead*>(res);
@@ -192,6 +198,18 @@ void LayerTextureObj::release() {
     m_owner->releaseTextureObj(this);
 }
 
+void LayerTextureObj::setupResource() {
+    if (m_needSetup == true) {
+        const LayerResTextureInfo* info = reinterpret_cast<const LayerResTextureInfo*>(
+            reinterpret_cast<const unsigned char*>(m_res) + m_res->m_infoOfs);
+        for (int i = 0; i < m_texNum; i++, info++) {
+            grlib::CGLibTexture::createTextureImagePtrs(m_textures[i], reinterpret_cast<const unsigned char*>(m_res) + info->m_dataOfs,
+                                                        info->m_dataSize, false, nullptr, true);
+        }
+        m_needSetup = false;
+    }
+}
+
 const grlib::CGLibTextureBuffer* LayerTextureObj::getTexture(int index) const {
     return &m_textures[index];
 }
@@ -215,6 +233,26 @@ LayerVertexMan::~LayerVertexMan() {
     m_num = 0;
     m_head = nullptr;
     m_tail = nullptr;
+}
+
+LayerVertexObj* LayerVertexMan::createVertexObj(const unsigned char* res) {
+    for (LayerVertexObj* obj = m_head; obj != nullptr; obj = obj->m_next) {
+        if (obj->m_key == res) {
+            obj->m_refCount++;
+            return obj;
+        }
+    }
+    LayerVertexObj* obj = new (m_manager->m_workHandle, nullptr, 0) LayerVertexObj(res, m_manager, this);
+    addList(obj);
+    return obj;
+}
+
+LayerVertexObj::LayerVertexObj(const unsigned char* res, LayerManager* manager, LayerVertexMan* owner)
+    : m_prev(nullptr), m_next(nullptr), m_key(res), m_refCount(1), m_curVertex(-1), m_owner(owner) {
+    m_mem = nullptr;
+    m_vertexNum = 0;
+    m_indexNum = 0;
+    setupVertex(res, manager);
 }
 
 void LayerVertexObj::vertexRelease() {
@@ -258,8 +296,7 @@ LayerResAddTexObj::LayerResAddTexObj(const void* res, unsigned int index)
     : m_prev(nullptr), m_next(nullptr) {
     m_index = index;
     m_flags = 0;
-    m_reserved22 = 0;
-    m_reserved24 = 0;
+    memset(m_stackFlags, 0, sizeof(m_stackFlags));
     m_res = static_cast<const LayerResAddTexHead*>(res);
     m_texObj = nullptr;
 }
@@ -267,8 +304,7 @@ LayerResAddTexObj::LayerResAddTexObj(const void* res, unsigned int index)
 LayerResAddTexObj::LayerResAddTexObj(grlib::CGLibTextureBuffer* buffer, unsigned int index)
     : m_prev(nullptr), m_next(nullptr) {
     m_index = index;
-    m_reserved22 = 0;
-    m_reserved24 = 0;
+    memset(m_stackFlags, 0, sizeof(m_stackFlags));
     m_buffer = buffer;
     m_texObj = nullptr;
     m_flags = FLAG_BUFFER;
@@ -291,6 +327,10 @@ grlib::CGLibTextureBuffer* LayerResAddTexObj::getTexObj(unsigned int index) {
     }
     return m_texObj->getTexture(index);
 }
+
+void LayerResAddTexObj::fn_71009239A0() { m_stackFlags[LayerManager::s_nStkIdx] |= 1; }
+
+bool LayerResAddTexObj::fn_71009239C0() { return m_stackFlags[LayerManager::s_nDebIdx] & 1; }
 
 LayerResSecTexture::~LayerResSecTexture() {
     if (m_texObj != nullptr) {
@@ -331,6 +371,18 @@ void LayerResSecTexture::update() {
 
 grlib::CGLibTextureBuffer* LayerResSecTexture::getTexture() {
     return m_texObj->getTexture(0);
+}
+
+void LayerResAddTexObj::setupResource() {
+    if (m_texObj != nullptr) {
+        m_texObj->release();
+        m_texObj = nullptr;
+    }
+    if (!(m_flags & FLAG_BUFFER) && m_res->m_textureOfs != 0) {
+        m_texObj = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_textureMan->createTextureObj(
+            reinterpret_cast<const unsigned char*>(m_res) + m_res->m_textureOfs);
+        m_texObj->setupResource();
+    }
 }
 
 }  // namespace layer

@@ -126,6 +126,7 @@ AssetPackInfo::~AssetPackInfo() {
             pack->release();
         }
     }
+    m_packs.clear();
 }
 
 GfAssetPack* AssetPackInfo::getAssetPack(GfFileIdx file) const {
@@ -399,10 +400,7 @@ bool GfAssetPack::isCached() const {
     if (GfAssetManager::getSlotMapping()->isRequest(this)) {
         return false;
     }
-    if (m_useCount != 0) {
-        return false;
-    }
-    return m_cacheCount > 3;
+    return m_useCount == 0 && m_cacheCount > 3;
 }
 
 void AssetPackInfo::setExtendResource(unsigned int index, GfExtendResource* resource) {
@@ -618,6 +616,15 @@ void GfAssetPack::setResource(GfFileIdx file, GfAssetResource* resource) {
 
 bool GfAssetPack::isExistSameAsset(const GfAssetPack& other) const {
     return m_files.isExistSameAsset(other.m_files);
+}
+
+GfAssetFiles::~GfAssetFiles() {
+    for (AssetFile** it = m_files.begin(); it != m_files.end(); ++it) {
+        if (*it != nullptr) {
+            delete *it;
+            *it = nullptr;
+        }
+    }
 }
 
 bool GfAssetFiles::addResource(GfFileIdx idx, const char* path) {

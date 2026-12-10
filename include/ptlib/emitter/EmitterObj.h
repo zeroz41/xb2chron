@@ -280,7 +280,9 @@ public:
     unsigned char pad_105[0x3];
     // 0x108: draw_common_uparam's flags: 4 a constant, 0x10 and 0x20 its flag bits (the name is not the original's)
     unsigned char m_drawFlags;
-    bool m_externalColor;  // 0x109: ParticleObj::calcExternalColor tints by the emitter (the name is not the original's)
+    // 0x109: ParticleObj::calcExternalColor tints by the emitter when set; a byte, not a bool (SW2 tests it with cbz
+    // where a bool gives cmp #1) (the name is not the original's)
+    unsigned char m_externalColor;
     unsigned char pad_10a[0x12];
     // 0x11C..0x138: draw_common_uconst's and draw_common_uparam's values (the names are not the original's)
     float m_drawDist;    // 0x11C: 1000 when negative or without a draw type

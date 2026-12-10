@@ -10,6 +10,9 @@
 
 namespace gf {
 
+GfMenuReferenceAdapter::GfMenuReferenceAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed), m_reference(), m_number(0), m_max(0), m_min(0), m_offset(0) {}
+
 GfMenuReferenceAdapter::~GfMenuReferenceAdapter() {
     m_reference = nullptr;
 }

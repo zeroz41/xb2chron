@@ -16,7 +16,7 @@ public:
         bool (GfMenuDiffAdapter::*func)(int result);
         GfMenuAdapter::PluginSetup plugin;
     };
-    GfMenuDiffAdapter(ui::UIObjectPlugin* plugin, bool changed) : GfMenuAdapter(plugin, false, changed) {}
+    GfMenuDiffAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuDiffAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuDiffAdapter* create(unsigned int handle, GfMenuAdapter* lhs, GfMenuAdapter* rhs, unsigned int type,

@@ -23,6 +23,8 @@ public:
     ScnRenderDrSysParmAcc();  // DrMan::get()'s, view 0
     ScnRenderDrSysParmAcc(ScnRenderDrSys* render, int view);
     void setDOFOverride(bool enable);
+    void setGlbSpd(float speed);  // SW2: DrMan::m_glbSpd
+    void setMdlSpd(float speed);  // SW2: DrMan::m_mdlSpd
     void setToneMap(bool enable);
     void setOverrideToneMap(float value);
     void setMotBlurOverride(bool enable);
@@ -89,6 +91,9 @@ public:
     // 2.0.0's symbols name it. What it does: stores the flag as a word at 0x1D50 of DrMan::get()'s DrMan (not through
     // the accessor's own m_drMan).
     void setRenderTexMode(bool flag);
+    // Switch 2 only (0x71007B2E20, in this run of setters after setRenderTexMode): stores its float at 0x1F98 of
+    // DrMan::get()'s DrMan; SeqManager's logout passes 0 after the glass break check. No name yet
+    void fn_71007B2E20(float value);
     // 2.0.0's symbols name it. A member: its code is in this unit and reads the accessor's m_drMan. What it does:
     // returns DrMan::isSeamMapOn's answer on m_drMan; GfMapManager::isExistObj asks it (on a just-constructed
     // accessor) when no map object exists.

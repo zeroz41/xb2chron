@@ -11,7 +11,7 @@ class SCOM_DESTROY_FIELD_OBJ : public ::gf::SCOM {
 public:
     explicit SCOM_DESTROY_FIELD_OBJ(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create();
+    static GF_SCOM_HANDLE* create();
 };
 }  // namespace gf
 

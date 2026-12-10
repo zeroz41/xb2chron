@@ -6,11 +6,27 @@
 #include "anm/StringPtr.h"
 #include "mm/mtl/Map.h"
 #include "mm/mtl/Vector.h"
+#include "classes/mm/mtl/IAllocator.h"
 
 namespace anm { class ResASM; struct ResStateData; struct TransInfo; struct InterpolateInfo; class AsmListener; class Variable; }
 namespace mm { namespace mtl { class IAllocator; } }
 
 namespace anm {
+
+// Switch 2: an allocator over one block (table 0x7100E4FB18): allocate hands out from m_cur on up to m_end, else
+// from m_parent; deallocate gives back to m_parent what is not in the block (StateMachine keeps one over setup's
+// block; the type and names are not the original's)
+class TUnk_E4FB18 : public mm::mtl::IAllocator {
+public:
+    TUnk_E4FB18();  // out of line (0x71007A6E90: the StateMachine constructor calls it)
+    virtual void* allocate(unsigned long size, unsigned long alignment);  // slot 2
+    virtual void deallocate(void* memory);  // slot 3
+    mm::mtl::IAllocator* m_parent;  // what does not fit (or lies outside the block) goes to it
+    unsigned long m_begin;  // the block
+    unsigned long m_end;
+    unsigned long m_cur;  // the next free byte
+    unsigned long m_start;  // setup sets it with m_cur (what reads it is not known)
+};
 
 // where setState starts the new state (no value has a name yet; gf::GfComAsm passes 0 and its setup info's byte)
 enum StartFrameType : int {};
@@ -26,7 +42,8 @@ public:
     ~StateMachine();
     void setup(const ResASM& res, unsigned int count, mm::mtl::IAllocator& allocator);
     AsmState* createState(const ResStateData& res);
-    void cleanup();
+    // detach: the states detach from the blender first (Switch 2: ASMControl's destructor passes false)
+    void cleanup(bool detach);
     void update(float dt);
     // Switch 2: drops the state's reference, first keeping it in m_stateList when m_states does not hold it under its
     // name (update, doTrans and setState call it for the state blended out)
@@ -67,10 +84,12 @@ public:
     AsmBlender* m_pBlender;
     mm::mtl::Vector<Variable>* m_pVariables;  // the blend trees read them
     mm::mtl::IAllocator* m_pAllocator;  // setup's: the states come from it
-    // Switch 2: 0xA0 the block setup sizes for the layer's states and frees again (through m_pAllocator's slot 3),
-    // 0xB0 an IAllocator over it (0x30, table 0x7100E4FB18: the constructor fn_71007A43C0 builds it with
-    // fn_71007A6E90); the machine is 0xE0 (ASMControl's constructor 0x71007A3A40 keeps seven from 0x68, 0xE0 apart)
-    unsigned char pad_a0[0x40];
+    // Switch 2: 0xA0 the block setup sizes for the layer's states (from m_pAllocator) and cleanup frees again, and
+    // an allocator over it; the machine is 0xE0 (ASMControl's constructor 0x71007A3A40 keeps seven from 0x68, 0xE0
+    // apart)
+    void* m_block;
+    unsigned long m_blockSize;
+    TUnk_E4FB18 m_blockAllocator;
 };
 // a random number in [0, 1) from the state machines' own Mersenne Twister, seeded by the system tick
 float rand();

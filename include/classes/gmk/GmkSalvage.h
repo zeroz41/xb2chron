@@ -78,7 +78,7 @@ public:
     // the stores Vector<GmkSalvage>::resize (construct_n) makes in each element
     GmkSalvage()
         : m_seq(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_popDistSq(0.0f), pad_64(0.0f), m_eventLocator(nullptr),
-          pad_d0(false), pad_d1(false), pad_128(1), pad_129(0) {}
+          pad_d0(false), pad_d1(false), pad_128(1), m_isTboxDepopPending(false) {}
     virtual ~GmkSalvage() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2
@@ -133,8 +133,8 @@ public:
     RaffleResult m_raffleResult;  // 0xD8
     unsigned char pad_128;  // 1 when constructed
     // GmkSalvageLocator::syncDepopTboxes sets it to 1, its dispose sets it too; update then disposes the objects of
-    // m_tboxLocators and clears it
-    unsigned char pad_129;
+    // m_tboxLocators and clears it (tested as a bool; the name is not the original's)
+    bool m_isTboxDepopPending;
     // 0x12A..0x130: tail padding (the copy constructor copies up to 0x12A); size 0x130: TGmkList<GmkSalvage>::getInst's
     // stride
 };

@@ -12,11 +12,8 @@ namespace gf {
 class LocatorPreciousPreorder : public ::gf::AFieldLocator {
 public:
     // the parameter names are not the original's
-    LocatorPreciousPreorder(const gmk::GmkPrecious* precious) : m_preciousId(0), m_posNum(0) {
-        if (precious != nullptr) {
-            create(*precious);
-        }
-    }
+    // out of line on Switch 2 (GfFieldLocator::createLocatorPreciousPreorder calls it)
+    LocatorPreciousPreorder(const gmk::GmkPrecious* precious);
     // 1.0.0 has it out of line (3.0.1's callers inline it)
     void create(const gmk::GmkPrecious& precious) {
         dispose();

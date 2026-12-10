@@ -18,15 +18,17 @@
 
 namespace ui {
 
+UITextFile::UITextFile(unsigned char* data) : m_data(data) {
+    m_name = Bdat::getSheetName(data);
+}
+
 UITextFile::~UITextFile() {
     ;  // stores the table (a statement the build compiles away)
 }
 
 UITextFile* UITextFile::create(unsigned char* data) {
 #line 42
-    UITextFile* file = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITextFile(data);
-    file->m_name = Bdat::getSheetName(data);
-    return file;
+    return new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UITextFile(data);
 }
 
 void UITextFile::reload() {

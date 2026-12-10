@@ -47,11 +47,9 @@ public:
     typedef ::mm::mtl::FixedList<GfPlayCom*, 256> CommandList;
     typedef ::mm::mtl::FixedList<GfPlayCom*, 128> AddList;
 
-    // inline in 3.0.1 (1.0.0's GfSequentialPlay(GfSetupParam const&), initialize and finalize: build and destroy
-    // carry them)
-    GfSequentialPlay(const GfSetupParam& param) : m_flag(false), m_type(TYPE()) {
-        initialize(param);
-    }
+    // out of line in 1.0.0 and Switch 2 (build tail-calls it), inline in Switch 1 3.0.1; initialize and finalize
+    // stay inline (destroy carries finalize)
+    GfSequentialPlay(const GfSetupParam& param);
     void initialize(const GfSetupParam& param) { m_initialized = true; }
     void finalize() {
         while (isPlay()) {

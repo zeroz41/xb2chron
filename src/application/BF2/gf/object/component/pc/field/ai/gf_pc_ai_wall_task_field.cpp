@@ -110,7 +110,7 @@ void TaskFieldWallFall::onEvent(ai::BlackBoard& bb, const ai::Event& event) {
     MM_ASSERT(pBB);
     switch (event.m_type) {
     case 1:
-        if (!event.m_active) {
+        if (!static_cast<const ai::ActivateEvent&>(event).m_active) {
             m_time = 0.0f;
         }
         break;

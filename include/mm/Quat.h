@@ -38,9 +38,10 @@ public:
         float ty = (z * v.x - x * v.z) + w * v.y;
         float tz = (x * v.y - y * v.x) + w * v.z;
         float tw = -x * v.x - y * v.y - z * v.z;
-        // the second product's terms in the original's order (GfComPropertyEvent::procMsgObjectGetVelocity)
-        return Vec3((-(z * ty) + y * tz - x * tw) + w * tx, (-(x * tz) + z * tx - y * tw) + w * ty,
-                    (-(y * tx) + x * ty - z * tw) + w * tz);
+        // the second product's terms in the original's order (GfComPropertyEvent::procMsgObjectGetVelocity), each
+        // product's factors t-first (Switch 2: GfComBehaviorNpc::moveToGoal's fmsub/fmadd operand order)
+        return Vec3((-(ty * z) + tz * y - tw * x) + tx * w, (-(tz * x) + tx * z - tw * y) + ty * w,
+                    (-(tx * y) + ty * x - tw * z) + tz * w);
     }
 
     // rotate(v) written into out a component at a time: fw::WindForceCalculator::calcForce's node positions store

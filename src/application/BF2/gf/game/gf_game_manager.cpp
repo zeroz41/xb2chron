@@ -959,7 +959,8 @@ bool GfGameManager::isEnableOpenMainMenuSequence() {
             return false;
         }
     }
-    return true;
+    // Switch 2 adds the wave battle test; the original reads the instance without a null check
+    return !GfGameWaveBattle::sys()->fn_710054D360();
 }
 
 bool GfGameManager::isEnableOpenMainMenu() {
@@ -1188,6 +1189,9 @@ void GfGameManager::setupGame(GAME_TYPE type) {
     if (GfGameParty* party = GfGameParty::get()) {
         party->setupGame();
     }
+    if (GfGameWaveBattle* battle = GfGameWaveBattle::get()) {
+        battle->fn_710054CBB0();
+    }
     GfGameFlag::setLocal(1, 0xD861, GfDataManager::getDataGame()->m_gameClearCount != 0);
 }
 
@@ -1394,6 +1398,9 @@ void GfGameManager::update(const fw::UpdateInfo& info) {
         GfGameSalvage::update(info);
         if (GfGameArena* arena = GfGameArena::get()) {
             arena->update(info);
+        }
+        if (GfGameWaveBattle* battle = GfGameWaveBattle::get()) {
+            battle->fn_710054CC00(info);
         }
         GfAutoTalkManager::update(info);
         if (GfGamePlayerFormation::get() != nullptr) {
@@ -1887,6 +1894,10 @@ bool GfGameManager::isPlayerFinishBattleState() {
         return true;
     }
     return false;
+}
+
+unsigned int DataParamAcc::fn_71003081B0() const {
+    return isValid() && getObjType() == 3 ? getBdatId() : 0;
 }
 
 namespace {

@@ -19,6 +19,8 @@ public:
 // table 0x7100B51CA0; base at 0x18 unknown (TUnk_B51CF0)
 class LocatorPrecious : public ::gf::AFieldLocator, public TUnk_B51CF0 {
 public:
+    // out of line on Switch 2 (GfFieldLocator::createByQuest calls it)
+    LocatorPrecious(QuestID questId, unsigned short id);
     virtual ~LocatorPrecious() {  // slot 0
         dispose();
     }

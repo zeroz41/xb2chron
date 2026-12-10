@@ -207,13 +207,9 @@ void GfEvtModel::listenerGfObj(IGfObjListener::OBJEVT event, GF_OBJ_HANDLE* hand
 }
 
 unsigned int GfEvtModel::changeLayerUI(unsigned int layer) {
-    switch (layer) {
-    case 7:
-        return 10;
-    case 8:
-        return 11;
-    case 9:
-        return 12;
+    // layers 7 to 9 move to their UI layers 10 to 12
+    if (layer - 7 < 3) {
+        return layer + 3;
     }
     return layer;
 }

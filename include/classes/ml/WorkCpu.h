@@ -89,6 +89,9 @@ public:
     static unsigned int thRender(void* cpu, void* param);
     static void beginUpdate();
     static void beginFrame();
+    // the CPU works' cost of the last frame in seconds (WorkRootState::runSingle hands it, at most 1/30, to the
+    // frame timer)
+    static float getAllCostSec();
     static void resumeThread();
     static WorkCpu* create(WorkObj* parent);
     static CPUID getCurrentCPUID();
@@ -200,7 +203,8 @@ public:
     int m_bankCount[2];                // 0x2028 beginFrame zeroes the current bank's (the name is not the original's)
     float m_renderTime;                // 0x2030 thRender's time of WorkRootState::renderWork (the name is not the original's)
     // 0x2034 to 0x203C times endFrame takes (DevClock::getTimeNow) from the frame's clocks
-    float pad_2034;
+    // the first: the frame's time from its begin clock, which getAllCostSec returns (the name is not the original's)
+    float m_allCostSec;
     float pad_2038;
     float pad_203c;
     bool pad_2040;                     // 0x2040 updateMessage sets it and clears it once DevFileTh is not saving

@@ -1,0 +1,64 @@
+{
+ "about": [
+  "build.clang_patches rule `wzr-lane-zero-insert`: instruction selection writing a +0.0 into one lane of a vector",
+  "from the zero register, as LLVM 19 to 21 did: `mov v0.s[1], wzr` (INSvi32gpr from WZR; INSvi16gpr/INSvi64gpr for",
+  "f16/f64 lanes), as the game does for `v.y = 0.0f`, not LLVM 22's `movi d1, #0` and `mov v0.s[1], v1.s[0]`.",
+  "e333d6019daf (\"[AArch64] Replace expensive move from wzr by two moves via floating point immediate\", #146538,",
+  "LLVM 22) put the five `vector_insert (..., fpimm0, idx)` patterns of AArch64InstrInfo.td under",
+  "`let Predicates = [UseWzrToVecMove]`, a tuning feature only the Cortex-A53/A55/A510/A520/A520AE/A320 and C1-Nano",
+  "tunes set; the game's functions carry tune-cpu cortex-x1 from the optimizer, which a backend flag does not override.",
+  "No option reaches it, so the rule is a byte patch: the TableGen-generated",
+  "AArch64DAGToDAGISel::CheckPatternPredicate tests that predicate as case 92 of its switch (a load of the subtarget's",
+  "UseWzrToVecMove byte); the patch makes that case return true, so the patterns hold for every CPU again as in LLVM 21.",
+  "The predicate guards nothing else.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold and no-lsr-increment-hoist, in that order) made from the official release. It checks each",
+  "edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets;",
+  "each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed",
+  "page's hash after the edit (build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist`",
+   "sha256": "b42ce5287eb4c147d274b99c5925ea86c81dbc784dbe9ee5fb68c986332b00e8",
+   "patched_sha256": "ca5e60f650c0299b325d9b6699965aef49cae912bb3110b44555bcb18b68fc5c",
+   "edits": [
+    {
+     "offset": "0x740ab25",
+     "old": "8a8030020000",
+     "new": "b00190909090",
+     "why": "0x740bb25 `mov al, 1; nop x4` instead of `mov al, byte ptr [rax+0x230]` (Subtarget->useWzrToVecMove()), case 92 of AArch64DAGToDAGISel::CheckPatternPredicate"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist`",
+   "sha256": "63e1028e9cb22f2dea4ee913c3ef97feafd7a03a0ef60b680ce7ccef08ae8b02",
+   "patched_sha256": "36b95cb675b3604453ddb5e1a08a760f6ffbe33c65bd9c56603979983d05ca5f",
+   "edits": [
+    {
+     "offset": "0xddbf4a",
+     "old": "8a8030020000",
+     "new": "b00190909090",
+     "why": "0x140ddcb4a `mov al, 1; nop x4` instead of `mov al, byte ptr [rax+0x230]` (Subtarget->useWzrToVecMove()), case 92 of AArch64DAGToDAGISel::CheckPatternPredicate"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist`",
+   "sha256": "6486404b7f4f1502f6c43c884e5781bd6fa33b46f124caa957abc1f741fb2010",
+   "patched_sha256": "cac718789498e44cf71052bfd15558f91774d5b180ab17519b1a99e39496c723",
+   "edits": [
+    {
+     "offset": "0x1ca9010",
+     "old": "08414839",
+     "new": "28008052",
+     "why": "0x101ca9010 `mov w8, #1` instead of `ldrb w8, [x8, #0x210]` (Subtarget->useWzrToVecMove()), case 92 of AArch64DAGToDAGISel::CheckPatternPredicate"
+    }
+   ]
+  }
+ ]
+}

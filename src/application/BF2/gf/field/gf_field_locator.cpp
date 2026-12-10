@@ -99,6 +99,11 @@ void LocatorTbox::update() {
     }
     m_posNum = 1;
 }
+LocatorPreciousPreorder::LocatorPreciousPreorder(const gmk::GmkPrecious* precious) : m_preciousId(0), m_posNum(0) {
+    if (precious != nullptr) {
+        create(*precious);
+    }
+}
 void LocatorPreciousPreorder::update() {
     if (m_preciousId == 0) {
         return;
@@ -127,6 +132,11 @@ void LocatorPreciousPreorder::update() {
     }
     m_posNum = 1;
 }
+LocatorEventPreorder::LocatorEventPreorder(const gmk::GmkEvent* event) : m_eventId(0), m_posNum(0) {
+    if (event != nullptr) {
+        create(*event);
+    }
+}
 void LocatorEventPreorder::update() {
     if (m_eventId == 0) {
         return;
@@ -150,6 +160,11 @@ void LocatorEventPreorder::update() {
         m_pos = *m_acc.m_gmk->m_pos;
     }
     m_posNum = 1;
+}
+LocatorPrecious::LocatorPrecious(QuestID questId, unsigned short id) : m_preciousId(0) {
+    if (!questId.empty() && id != 0) {
+        create(questId, id);
+    }
 }
 void LocatorPrecious::create(QuestID questId, unsigned short preciousId) {
     dispose();
@@ -234,7 +249,9 @@ void LocatorPrecious::onTraverse(const gmk::AGmkBase& gmk) {
     m_posList.push_back(*gmk.m_pos);
 }
 void LocatorBat_EnemyID::update() {
-    if (m_enemyId == 0 || m_gmkSetId <= 0) {
+    // tested as a value: Switch 2 loads both fields before the prologue (ccmp)
+    bool valid = m_enemyId != 0 && m_gmkSetId > 0;
+    if (!valid) {
         return;
     }
     m_type0Accs.clear();
@@ -333,6 +350,12 @@ void LocatorBat_EnemyID::update() {
         if (enemy->getRoutePointPos(pos, 0)) {
             m_posList.push_back(pos);
         }
+    }
+}
+LocatorBat_EnemyGroupID::LocatorBat_EnemyGroupID(QuestID questId, unsigned short groupId)
+    : m_groupId(0), m_gmkSetId(0) {
+    if (!questId.empty() && groupId != 0) {
+        create(questId, groupId);
     }
 }
 void LocatorBat_EnemyGroupID::create(QuestID questId, unsigned short groupId) {
@@ -455,7 +478,9 @@ static void addEnemyPos(LocatorBat_EnemyGroupID* locator, const gmk::GmkSet* set
     }
 }
 void LocatorBat_EnemyGroupID::update() {
-    if (m_groupId == 0 || m_gmkSetId <= 0) {
+    // tested as a value: Switch 2 loads both fields before the prologue (ccmp)
+    bool valid = m_groupId != 0 && m_gmkSetId > 0;
+    if (!valid) {
         return;
     }
     m_posList.clear();
@@ -470,6 +495,13 @@ LocatorBat_EnemySpeciesID::LocatorBat_EnemySpeciesID(QuestID questId, unsigned c
     : m_speciesId(0), m_gmkSetId(-1) {
     if (!questId.empty() && speciesId != 0) {
         create(questId, speciesId);
+    }
+}
+LocatorTalk_DummyGroup::LocatorTalk_DummyGroup(QuestID questId, unsigned short mapId, unsigned short npcId,
+                                               unsigned short groupId)
+    : m_gmkSetId(0), m_npcId(0), m_groupId(0) {
+    if (!questId.empty() && groupId != 0) {
+        create(questId, mapId, npcId, groupId);
     }
 }
 void LocatorTalk_DummyGroup::create(QuestID questId, unsigned short mapId, unsigned short npcId, unsigned short groupId) {
@@ -552,6 +584,12 @@ LocatorTbox::LocatorTbox(QuestID questId, unsigned short tboxId) : m_tboxId(0), 
     }
 }
 
+LocatorTalk_NpcID::LocatorTalk_NpcID(QuestID questId, unsigned short mapId, unsigned short npcId)
+    : m_gmkSetId(0), m_npcId(0), m_posNum(0), m_pos(mm::Vec3::zero) {
+    if (!questId.empty() && mapId != 0 && npcId != 0) {
+        create(questId, mapId, npcId);
+    }
+}
 LocatorTalk_NpcID::LocatorTalk_NpcID(QuestID questId, unsigned char* bdat, int row)
     : m_gmkSetId(0), m_npcId(0), m_posNum(0), m_pos(mm::Vec3::zero) {
     unsigned short mapId = static_cast<unsigned short>(Bdat::getValCheck(bdat, "MapID", row, 2));
@@ -615,7 +653,9 @@ static void addEnemyPos(LocatorBat_EnemySpeciesID* locator, const gmk::GmkSet* s
     }
 }
 void LocatorBat_EnemySpeciesID::update() {
-    if (m_speciesId == 0 || m_gmkSetId <= 0) {
+    // tested as a value: Switch 2 loads both fields before the prologue (ccmp)
+    bool valid = m_speciesId != 0 && m_gmkSetId > 0;
+    if (!valid) {
         return;
     }
     m_posList.clear();
@@ -627,7 +667,9 @@ void LocatorBat_EnemySpeciesID::update() {
     addEnemyPos<gmk::GmkRoutedEnemy>(this, set);
 }
 void LocatorTalk_NpcID::update() {
-    if (m_gmkSetId <= 0 || m_npcId == 0) {
+    // tested as a value: Switch 2 loads both fields before the prologue (ccmp)
+    bool valid = m_gmkSetId > 0 && m_npcId != 0;
+    if (!valid) {
         return;
     }
     m_posNum = 0;
@@ -676,6 +718,12 @@ void LocatorReach::update() {
     }
 }
 // 1.0.0's and 2.0.0's symbols name it (1.0.0's 0x71002DDBCC: same stores and columns, called by createByQuest)
+LocatorGimmick::LocatorGimmick(QuestID questId, unsigned short id)
+    : m_gmkType(gmk::GMK_TYPE_NUM + 1), m_gmkId(0), m_posNum(0), m_pos(mm::Vec3::zero) {
+    if (!questId.empty() && id != 0) {
+        create(questId, id);
+    }
+}
 void LocatorGimmick::create(QuestID questId, unsigned short row) {
     dispose();
     m_questId = questId;
@@ -723,9 +771,16 @@ void LocatorGimmick::create(QuestID questId, unsigned short row) {
         m_gmkId = collectionId;
     }
 }
+// whether a map gimmick is unsolved and its row's pop conditions hold (LocatorGimmick::update's GmkMapGimmick case;
+// Switch 2 keeps it out of line, Switch 1 inlined it)
+static bool fn_71002C4F50(const gmk::GmkMapGimmick* gimmick) {
+    return gimmick->isNotSolved() && gimmick->getBdatInfo()->isPopCondMatched();
+}
 void LocatorGimmick::update() {
     m_posNum = 0;
-    if (m_gmkType == 0x41 || m_gmkId == 0) {
+    // tested as a value: Switch 2 loads both fields before the prologue (ccmp)
+    bool valid = m_gmkType != gmk::GMK_TYPE_NUM + 1 && m_gmkId != 0;
+    if (!valid) {
         return;
     }
     int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestInfo::isScenarioQuest(m_questId) ? 1 : 3);
@@ -780,7 +835,7 @@ void LocatorGimmick::update() {
         break;
     case gmk::GmkMapGimmick::TYPE: {
         const gmk::GmkMapGimmick* mapGimmick = static_cast<const gmk::GmkMapGimmick*>(gmk);
-        if (!mapGimmick->isNotSolved() || !mapGimmick->getBdatInfo()->isPopCondMatched()) {
+        if (!fn_71002C4F50(mapGimmick)) {
             return;
         }
         m_pos = *gmk->m_pos;
@@ -852,6 +907,11 @@ void LocatorGimmickEnemyWave::update() {
     }
     if (m_posList.size() == 0) {
         m_posList.push_back(*gmk->m_pos);
+    }
+}
+LocatorCollection::LocatorCollection(QuestID questId, unsigned short id) : m_gmkSetId(0), m_collectionId(0) {
+    if (!questId.empty() && id != 0) {
+        create(questId, id);
     }
 }
 void LocatorCollection::create(QuestID questId, unsigned short collectionId) {
@@ -997,8 +1057,10 @@ bool GfGmkLocator::isShop(const gmk::AGmkBase& gmk) {
     if (shopId == 0) {
         return false;
     }
-    unsigned short icon = Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_MNU_ShopList), "ShopIcon", shopId);
-    return icon != 0x1A3 && icon != 0x1A4;
+    // narrowed at the call: Switch 2 compares the icon in 64 bits (and x8, x0, #0xfffe)
+    unsigned short icon = (unsigned short)Bdat::getValCheck(GfDataBdat::getFP(BDAT_MNU_ShopList), "ShopIcon", shopId, 2);
+    // Switch 2 shifted the two icons it leaves out by one (Switch 1: 0x1A3 and 0x1A4)
+    return icon != 0x1A4 && icon != 0x1A5;
 }
 // Switch 2's vectors take allocator 0 (gf::getAllocator(0) before each, 0x71002C6740)
 GfGmkLocatorAtlas::GfGmkLocatorAtlas(const CreateInfo* info)

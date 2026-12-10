@@ -13,8 +13,8 @@ enum ALPHA_ATTR : int {};
 // table 0x7100B3C120; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::AlphaManager>
 class AlphaManager : public IManager, public mm::mtl::Singleton<AlphaManager> {
 public:
-    // inline: getPtr's static is built in its callers (CharaFade::update)
-    AlphaManager() : m_flags(0), m_debugFlags(0) {}
+    // out of line (0x71000C1280): getPtr's static is built through it in its callers (CharaFade::update)
+    AlphaManager();
     // out of line (0x71000BA2B8); CharaFade::update sets a character's alpha with attribute 1
     void setAlpha(gf::GF_OBJ_HANDLE* handle, ALPHA_ATTR attr, float alpha, float time);
     // deletes every object (1.0.0 symbol; 3.0.1 keeps only OnEventProc's inlined copy)

@@ -1,0 +1,66 @@
+{
+ "about": [
+  "build.clang_patches rule `select-opt-constant-selects`: the SelectOptimize pass groups a select of two constants",
+  "(`select i1 %c, i64 8, i64 0`) with the other selects on the same condition, as LLVM 19 did, so its loop",
+  "critical-path test sees them all; when it turns a group into branches, early if-conversion later rebuilds the",
+  "constant as `mov w11, #8` and a `csel`, the form the game's map-find loops have, not LLVM 22's grouping of the",
+  "pointer select alone, which reports no critical-path reduction and keeps the loop's selects.",
+  "1789534ac1ac (\"[SelectOpt] Don't convert constant selects to branches\", #110858, LLVM 20) made",
+  "TargetTransformInfoImplBase::shouldTreatInstructionLikeSelect return false for",
+  "`m_Select(m_Value(), m_Constant(), m_Constant())`; AArch64TTIImpl's override (the or-like form, off by default)",
+  "falls through to it. No option reaches it, so the rule is a byte patch: the result of that match is made false, so",
+  "the function is LLVM 19's again (`isa<SelectInst>(I)` and not a logical and/or). The function has no other caller",
+  "than SelectOptimize in an AArch64 compile.",
+  "`pow2-select-shift`, the next rule in build.clang_patches, depends on it: without this rule SelectOptimize leaves",
+  "such a loop's constant select alone and the shift fold rewrites it into code LLVM 19 does not emit.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert and no-mul-udiv-fold, in that order) made from the official release. It checks each",
+  "edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets;",
+  "each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed",
+  "page's hash after the edit (build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold`",
+   "sha256": "2a79d16e4f5124bdb410791ce488de2531d70983adec81e59fd45eeb37ca1f94",
+   "patched_sha256": "aa1a8a75353ec0ac89b5b3333258fefd3d2575cc977d407c3208524ff66281d9",
+   "edits": [
+    {
+     "offset": "0x743de82",
+     "old": "84c0",
+     "new": "30c0",
+     "why": "0x743ee82 `xor al, al` instead of `test al, al` after the m_Select(m_Value(), m_Constant(), m_Constant()) match in TargetTransformInfoImplBase::shouldTreatInstructionLikeSelect, so the `jne` to `return false` is never taken"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold`",
+   "sha256": "e6e9b07ba574f5b2f4f97e400bb10793587238ef173214c0af5d540f68cddea2",
+   "patched_sha256": "f409867d3513995ede9b07c17048474b8ef4bd5b2be9282964f5374581112091",
+   "edits": [
+    {
+     "offset": "0x32b4ed1",
+     "old": "84c0",
+     "new": "30c0",
+     "why": "0x1432b5ad1 `xor al, al` instead of `test al, al` after the m_Select(m_Value(), m_Constant(), m_Constant()) match in TargetTransformInfoImplBase::shouldTreatInstructionLikeSelect, so the `jne` to `return false` is never taken"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold`",
+   "sha256": "96eff5b233cfb919620166186f1ae61a03775cb8eb234435ba1553fbcd7a1155",
+   "patched_sha256": "f58fc460dcab7eeaaf71b16d5199c516278e363419051d7f265f38149cf9e59e",
+   "edits": [
+    {
+     "offset": "0x1cc23f8",
+     "old": "80000037",
+     "new": "1f2003d5",
+     "why": "0x101cc23f8 `nop` instead of `tbnz w0, #0` (to `return false`) after the m_Select(m_Value(), m_Constant(), m_Constant()) match in TargetTransformInfoImplBase::shouldTreatInstructionLikeSelect"
+    }
+   ]
+  }
+ ]
+}

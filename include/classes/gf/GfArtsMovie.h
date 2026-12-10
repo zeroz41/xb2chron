@@ -12,8 +12,8 @@ namespace gf {
 // table 0x7100B54488
 class GfArtsMovie : public ::mm::mtl::PtrSingleton< ::gf::GfArtsMovie>, public ::gf::IGfEvent {
 public:
-    // inline: createSiren builds it in place (1.0.0 had it out of line)
-    GfArtsMovie() : m_waitCount(0), m_state(0) {}
+    // out of line (Switch 2 has the copy createSiren calls, 0x71002FE220, as 1.0.0 did)
+    GfArtsMovie();
     virtual ~GfArtsMovie();  // slot 0
     // makes the arts movie's player (GfPlayFactory::createArtsMovie) and the singleton
     static GfArtsMovie* createSiren();

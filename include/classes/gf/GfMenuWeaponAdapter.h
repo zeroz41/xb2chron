@@ -28,8 +28,7 @@ public:
         GfMenuAdapter::PluginSetup plugin;
     };
     // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuWeaponAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_weaponId(0), pad_5C() {}
+    GfMenuWeaponAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuWeaponAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuWeaponAdapter* create(unsigned int handle, unsigned int type, unsigned int weaponId, bool changed);

@@ -24,6 +24,25 @@ as for any other change.
 | `no_fpr_int_stores.json` | | a float converted to an integer only to be stored converts in a general register (`fcvtzs w8`, `strh w8`) |
 | `ge_zero_for_gt_minus_one.json` | | `x > -1` compares with 0 and `ge`, not `cmn #1` and `gt` |
 | `v1_ldp_second_result_latency.json` | | in the V1 model, the second register of an `ldp` of S or D registers gets the load's latency |
+| `sticky_exit_cluster.json` | | the scheduler keeps a loop's fused compare and branch cluster at the bottom, as LLVM 20 did, so the counter copy stays (`add x8, x20, #1` ... `mov x20, x8`) |
+| `and_only_imm_split.json` | | an `orr`, `eor` or `ands` constant no logical immediate encodes stays in a register (`mov`/`movk`), not split in two |
+| `no_add_trunc_shift_fold.json` | | adding the low half of a shifted 64-bit value stays `lsr x8` + 32-bit `add`, not `add x0, x1, x0, lsr #n` |
+| `copy_source_from_def.json` | | the peephole pass looks for a copy's better source from its destination, as LLVM 20 did (`ldxrb w8`, `mov w0, w8`) |
+| `no_trunc_branch_fold.json` | | the pre-isel CFG tidy does not merge a branch on a `trunc` to i1 into its predecessor, as before LLVM 21 (`ldrb w8`, `cmp w8, #1`, `b.ne`) |
+| `no_lsr_increment_hoist.json` | | loop strength reduction moves a pointer increment up to a post-indexable access only for an integer access in the loop header, as LLVM 19 and 20 did (`ldr x0, [x20]` ... `add x20, x20, #0x10`, not `ldr x0, [x20], #0x10`) |
+| `wzr_lane_zero_insert.json` | | instruction selection writes a +0.0 vector lane from the zero register for every CPU, as LLVM 19 to 21 did (`mov v0.s[1], wzr`, not `movi d1, #0` and `mov v0.s[1], v1.s[0]`) |
+| `no_mul_udiv_fold.json` | | scalar evolution keeps `(C1*D)/u C2` as written instead of folding it to `C1/C2*D`, as LLVM 19 to 21 did, so an erase count stays `neg; and ~7; add 8` (not a biased `neg`) |
+| `select_opt_constant_selects.json` | | the select optimizer treats a select of two constants like any other select, grouping it with the selects on its condition, as LLVM 19 did (map-find loops keep `mov w11, #8` and `csel`) |
+| `pow2_select_shift.json` | | a select of a power of two or zero on a compare becomes a shifted `cset` again, as LLVM 19 and 20 did (`cset w8, eq`, `lsl w8, w8, #3`, not `mov w9, #8` and `csel w8, w9, wzr, eq`); needs `select_opt_constant_selects` before it |
+| `no_and_add_not_fold.json` | | the DAG combiner keeps `(and X, (add (not Y), Z))` as written instead of rewriting it to `(and X, (not (sub Y, Z)))`, as LLVM 21 and 22 do, so the game's `add; mvn; add; sub` stays (not `add; sub; sub; mvn`) |
+| `v1_fp_moves_v01.json` | | the Neoverse V1 model issues an FP register move or zeroing (`fmov s8, s2`, `movi d0, #0`) on FP pipes 0 and 1 only, so of three float argument copies the third follows the other moves (`fmov s8, s2; fmov s9, s1; mov w19, w3; ...; fmov s10, s0`) |
+| `fcvt_round_trip_multi_use.json` | | instruction selection keeps a float->int->float round trip (`(float)(int)x`) in FP registers when the integer is also used, as LLVM 19 did (`fcvtzu w0, s0`, `fcvtzu s0, s8`, `ucvtf s0, s0`, not `ucvtf s0, w19` from the shared integer) |
+| `no_usubsat_one_lowering.json` | | `usub.sat(a, 1)` (`a ? a - 1 : 0`) lowers to `subs` and `csel wzr, lo` again, as LLVM 19 did, not `cmp; cset ne; sub` |
+| `no_coalescer_terminal_rule.json` | | the register coalescer runs without its terminal rule, as LLVM 19 did (the option `terminal-rule` starts false): a loop's latch copy stays its own register (`sub x10, x9, #40`, `mov x9, x10`) |
+| `shift_pair_mask_for_loads.json` | | `(x >> 5) << 2` before a 4-byte load folds to `lsr #3; and #0x1ffc` again, as LLVM 19 did, not `lsr #5` and a scaled `ldr [.., lsl #2]` |
+| `no_rev16_any_extend.json` | | a byte-swapped 16-bit value under an any-extend lowers to `rev w8, w8; lsr w8, w8, #16` again, as LLVM 19 did, not `rev16 w8, w8` |
+| `no_csel_one_csinc.json` | | early if-conversion keeps the constant 1 of a select in a register and a `csel` (`mov w8, #1`, `csel w0, w9, w8, ne`), as LLVM 19 did, not `csinc w0, w9, wzr, ne` |
+| `pow2_switch_unreachable_default.json` | | a switch over powers of two whose default is reachable stays a switch on the value, as LLVM 19 left it, not a switch on `cttz(x)` behind a `ctpop(x) == 1` guard |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a

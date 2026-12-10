@@ -105,6 +105,10 @@ ScnRenderDrSysParmAcc::ScnRenderDrSysParmAcc(ScnRenderDrSys* render, int view)
 
 void ScnRenderDrSysParmAcc::setDOFOverride(bool enable) { m_postParm->setOverrideDOF(enable); }
 
+void ScnRenderDrSysParmAcc::setGlbSpd(float speed) { m_drMan->m_glbSpd = speed; }
+
+void ScnRenderDrSysParmAcc::setMdlSpd(float speed) { m_drMan->m_mdlSpd = speed; }
+
 void ScnRenderDrSysParmAcc::setToneMap(bool enable) { m_postParm->m_toneMap = enable; }
 
 void ScnRenderDrSysParmAcc::setOverrideToneMap(float value) { m_postParm->setOverrideToneMap(value); }
@@ -208,6 +212,14 @@ void ScnRenderDrSysParmAcc::setSeamMapAddPosMode(bool enable) { m_drMan->m_seamM
 
 void ScnRenderDrSysParmAcc::setSeamMapReadPos(const mm::Vec3& pos) {
     m_drMan->m_seamMapReadPos = pos;
+}
+
+void ScnRenderDrSysParmAcc::setSelectIdDisp(int index, bool off) {
+    if (off) {
+        m_drMan->offGblIdx(index, true);
+    } else {
+        m_drMan->setGblIdx(index, true);
+    }
 }
 
 bool ScnRenderDrSysParmAcc::isMdlAllMiddleTexStm() const { return m_drMan->isAllMiddelTexStmChk(); }

@@ -15,7 +15,8 @@ enum VIEWCAM {};
 // table 0x7100B45E08
 class SubViewCamera : public ::fw::Camera {
 public:
-    SubViewCamera();  // inline in gf_camera_subview.cpp: it starts from the file's default eye and target
+    // out of line on Switch 2 (create calls it): view 1, from the file's default eye and target
+    SubViewCamera();
     virtual ~SubViewCamera();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual const char* getName() const;  // slot 3

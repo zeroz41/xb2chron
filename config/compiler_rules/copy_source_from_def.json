@@ -1,0 +1,133 @@
+{
+ "about": [
+  "build.clang_patches rule `copy-source-from-def`: the machine peephole optimizer",
+  "(llvm/lib/CodeGen/PeepholeOptimizer.cpp) looking for a better source of a coalescable copy from the copy's own",
+  "destination, as LLVM 20 and earlier did, so a copy whose source already shares a register class with its destination",
+  "is left as it is (`ldxrb w8, [x0]`, `stxrb w9, w1, [x0]`, `mov w0, w8` for an 8-bit atomic exchange). LLVM 21's",
+  "optimizeCoalescableCopyImpl (\"PeepholeOpt: Fix looking for def of current copy to coalesce\") starts the search at the",
+  "copy's source instead and so takes one more step up the chain of copies: it rewrites `%2 = COPY %1` with `%1 = COPY",
+  "%0` to `%2 = COPY %0`, which lengthens %0's live range and changes the register allocation (`mov x8, x0`, `ldxrb w0,",
+  "[x8]`, `stxrb w9, w1, [x8]`; a loop's exit copy of an induction variable keeps it alive in a second register). No",
+  "option restores it (-disable-adv-copy-opt leaves a plain COPY to this search), so the rule is a byte patch:",
+  "findNextSource is given the destination (the copy's def) instead of the source, and a new source equal to the copy's",
+  "own source is skipped, as LLVM 20's `Src.Reg == NewSrc.Reg` test did. On Windows the new test runs in int3 padding",
+  "between functions; on macOS, where PeepholeOptimizer::run holds a second, inlined copy of the code, that copy's test",
+  "runs in the zero padding after the Mach-O load commands. zkit applies a patch to a copy of the binary whose SHA-256 is",
+  "the patch's `sha256`: the copy the rules before it in build.clang_patches (no-large-offset-merge, licm-cheap-copies,",
+  "no-successor-update-merge, no-ubfm-narrowing, no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat,",
+  "no-fpr-int-stores, ge-zero-for-gt-minus-one, v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split and",
+  "no-add-trunc-shift-fold, in that order) made from the official release. It checks each edit's `old` bytes first and",
+  "the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the instruction",
+  "(virtual address) it changes."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold`",
+   "sha256": "250685e95aa5eb5fd69536b0df2ec2fbebebf4cc620452890c61196ec344a997",
+   "patched_sha256": "cbe3ec79992c4f229726554c58df5e5b5697813909b9ed15c1d67f6a713d0249",
+   "function": "PeepholeOptimizer::optimizeCoalescableCopyImpl at 0xb86b600, and a second copy of its code in older text (under the symbol llvm::RegAllocBase::init, which does not fit it): the call of findNextSource(DefRC, Dst.SubReg, TrackPair, RewriteMap) passes TrackPair (the copy's source, 0x20(%rsp)) in %rcx (0xb86b6bb, 0x62fbba6); getNewSource's result (NewSrc, register in the low half, subregister index in the high half) is tested for none (0xb86b7a0, 0x62fbcc9) and its subregister index for zero (0xb86b7a9, 0x62fbcd2)",
+   "edits": [
+    {
+     "offset": "0x62fabaa",
+     "old": "20",
+     "new": "28",
+     "why": "0x62fbbaa mov 0x20(%rsp),%rcx -> mov 0x28(%rsp),%rcx: findNextSource starts at the copy's destination (Dst, 0x28(%rsp)) instead of its source (0x20(%rsp)), as through LLVM 20, in the second copy"
+    },
+    {
+     "offset": "0x62facc6",
+     "old": "4989c74585ff0f84ecfeffff4c89fa48c1ea20",
+     "new": "4989c785c0746e39442420746848c1e8204892",
+     "why": "0x62fbcc6..0x62fbcd9 (mov %rax,%r15; test; je 0x62fbbbe; mov %r15,%rdx; shr $0x20,%rdx) -> mov %rax,%r15; test %eax,%eax; je 0x62fbd3b; cmp %eax,0x20(%rsp); je 0x62fbd3b; shr $0x20,%rax; xchg %rax,%rdx: a new source that is none or the copy's own source goes to the next source (0x62fbd3b is a `je 0x62fbbbe` reached with the zero flag set), the subregister index is in %rdx for the unchanged `je 0x62fbdd6` as before, in the second copy"
+    },
+    {
+     "offset": "0xb86b6bf",
+     "old": "20",
+     "new": "28",
+     "why": "0xb86b6bb mov 0x20(%rsp),%rcx -> mov 0x28(%rsp),%rcx: findNextSource starts at the copy's destination (Dst, 0x28(%rsp)) instead of its source (0x20(%rsp)), as through LLVM 20"
+    },
+    {
+     "offset": "0xb86b79d",
+     "old": "4989c74585ff0f842affffff4c89fa48c1ea20",
+     "new": "4989c785c0746e39442420746848c1e8204892",
+     "why": "0xb86b79d..0xb86b7b0 (mov %rax,%r15; test; je 0xb86b6d3; mov %r15,%rdx; shr $0x20,%rdx) -> mov %rax,%r15; test %eax,%eax; je 0xb86b812; cmp %eax,0x20(%rsp); je 0xb86b812; shr $0x20,%rax; xchg %rax,%rdx: a new source that is none or the copy's own source goes to the next source (0xb86b812 is a `je 0xb86b6d3` reached with the zero flag set), the subregister index is in %rdx for the unchanged `je 0xb86b927` as before"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold`",
+   "sha256": "d5e1c368789b6d03070deb577947dc88c84f2bbc0263f4600c125c83b8eba850",
+   "patched_sha256": "46c0801e06ea8760b38660b6aa6b66a82d1d03a9a7efc01fd08efdddaa9bde19",
+   "function": "PeepholeOptimizer::optimizeCoalescableCopyImpl at 0x140e4c6b0 (the only copy; the other callers of findNextSource and getNewSource, 0x140e47e86 and 0x140e47f40, are optimizeUncoalescableCopy's): the call of findNextSource(DefRC, Dst.SubReg, TrackPair, RewriteMap) passes TrackPair (the copy's source, 0x38(%rsp)) in %r9 (0x140e4c764); getNewSource's result (NewSrc, register at 0x30(%rsp)) is tested for none at 0x140e4c7a4. The new test runs in two runs of int3 padding between functions (0x1431cedcb, 21 bytes, and 0x1431cf51c), which no code or table refers to",
+   "edits": [
+    {
+     "offset": "0xe4bb64",
+     "old": "4c8b4c2438",
+     "new": "4c8b4c2440",
+     "why": "0x140e4c764 mov 0x38(%rsp),%r9 -> mov 0x40(%rsp),%r9: findNextSource starts at the copy's destination (Dst, 0x40(%rsp)) instead of its source (0x38(%rsp)), as through LLVM 20"
+    },
+    {
+     "offset": "0xe4bba4",
+     "old": "448b6c24304d85ed7479",
+     "new": "e9222638020f1f440000",
+     "why": "0x140e4c7a4..0x140e4c7ad (mov 0x30(%rsp),%r13d; test %r13,%r13; je 0x140e4c827) -> jmp 0x1431cedcb; nop: the test of the new source moves to the padding"
+    },
+    {
+     "offset": "0x31ce1cb",
+     "old": "cccccccccccccccccccccccccccccccccccccccccc",
+     "new": "448b6c24308b4424384585ed410f44c5e93c070000",
+     "why": "0x1431cedcb int3 padding -> mov 0x30(%rsp),%r13d; mov 0x38(%rsp),%eax; test %r13d,%r13d; cmove %r13d,%eax; jmp 0x1431cf51c: %eax is the copy's source register, or the new one when that is none"
+    },
+    {
+     "offset": "0x31ce91c",
+     "old": "cccccccccccccccccccccccccccc",
+     "new": "4139c50f8402d3c7fde984d2c7fd",
+     "why": "0x1431cf51c int3 padding -> cmp %eax,%r13d; je 0x140e4c827; jmp 0x140e4c7ae: a new source that is none or the copy's own source goes to the next source (the old je's target, reached with the zero flag set as before), any other continues after the old test with %r13d as before; %eax is not read again before it is written"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold`",
+   "sha256": "974ee4695b9b0edd612c64d152ac513926b755234e73753b0af77bda6ef44cd5",
+   "patched_sha256": "34945423042f7a010376d92c68c62902ce8cfe69255e425879a4705b876ed56f",
+   "function": "PeepholeOptimizer::optimizeCoalescableCopyImpl at 0x1002782ac, and a second copy of its code inlined in PeepholeOptimizer::run (0x100274a60): the call of findNextSource(DefRC, Dst.SubReg, TrackPair, RewriteMap) passes TrackPair (the copy's source, [sp,#0x38] and [sp,#0x198]) in x3 (0x10027835c, 0x100274ffc); getNewSource's result (NewSrc, register in the low half, subregister index in the high half, in x23 and x21) is tested for none (0x10027846c, 0x100275ae8). The run copy's new test runs in the zero padding after the Mach-O load commands (0x100001000, inside the executable __TEXT segment; the code signature is refreshed)",
+   "edits": [
+    {
+     "offset": "0x27835c",
+     "old": "e31f40f9",
+     "new": "e32340f9",
+     "why": "0x10027835c ldr x3,[sp,#0x38] -> ldr x3,[sp,#0x40]: findNextSource starts at the copy's destination (Dst, [sp,#0x40]) instead of its source ([sp,#0x38]), as through LLVM 20"
+    },
+    {
+     "offset": "0x278468",
+     "old": "e803172a48f8ffb4e803172ae81b00f9",
+     "new": "e93b40b9ff02096be41a407a00f8ff54",
+     "why": "0x100278468..0x100278477 (mov w8,w23; cbz x8,0x100278374; mov w8,w23; str x8,[sp,#0x30]) -> ldr w9,[sp,#0x38]; cmp w23,w9; ccmp w23,#0,#4,ne; b.eq 0x100278374: a new source that is none or the copy's own source goes to the next source; the register no longer needs its spill slot, see 0x100278508"
+    },
+    {
+     "offset": "0x278508",
+     "old": "ea1b40f9",
+     "new": "ea03172a",
+     "why": "0x100278508 ldr x10,[sp,#0x30] -> mov w10,w23: the slot's only reader takes the new source register from w23, which holds it on every path here (the dropped store at 0x100278474 was its copy)"
+    },
+    {
+     "offset": "0x274ffc",
+     "old": "e3cf40f9",
+     "new": "e3eb40f9",
+     "why": "0x100274ffc ldr x3,[sp,#0x198] -> ldr x3,[sp,#0x1d0]: findNextSource starts at the copy's destination (Dst, [sp,#0x1d0]) instead of its source ([sp,#0x198]), in the copy inlined in run"
+    },
+    {
+     "offset": "0x275ae4",
+     "old": "fa03152a",
+     "new": "472df617",
+     "why": "0x100275ae4 mov w26,w21 -> b 0x100001000: the test of the new source moves to the header padding, in the copy inlined in run (the following cbz x26 is no longer reached)"
+    },
+    {
+     "offset": "0x1000",
+     "old": "00000000000000000000000000000000000000000000000000000000",
+     "new": "fa03152ae99b41b9bf02096ba41a407a4100005400d00914b5d20914",
+     "why": "0x100001000 zero padding -> mov w26,w21; ldr w9,[sp,#0x198]; cmp w21,w9; ccmp w21,#0,#4,ne; b.ne 0x100001018; b 0x100275014; b 0x100275aec: as the old cbz x26, a new source that is none, or now the copy's own source, goes to the next source and any other continues at 0x100275aec; w9 and the flags are written again before they are read"
+    }
+   ]
+  }
+ ]
+}

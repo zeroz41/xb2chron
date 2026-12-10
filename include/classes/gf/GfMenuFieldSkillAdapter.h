@@ -23,8 +23,7 @@ public:
         GfMenuAdapter::PluginSetup plugin;
     };
     // inline: 1.0.0 has it out of line, 3.0.1 none
-    GfMenuFieldSkillAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_skill() {}
+    GfMenuFieldSkillAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuFieldSkillAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuFieldSkillAdapter* create(unsigned int handle, unsigned int type, const MenuFieldSkill& skill);

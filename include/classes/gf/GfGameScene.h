@@ -350,7 +350,8 @@ public:
     // there (the names are not the original's)
     struct SavePos {
         mm::Vec3 m_pos;
-        bool m_enable;
+        // a byte, not a bool: getEnableSavePos tests the whole byte (cbz, not tbz on bit 0)
+        unsigned char m_enable;
     };
     // updateEnableSavePos shifts them down; getEnableSavePos returns the position after the first enabled
     // one; applyMapjumpForStart clears them

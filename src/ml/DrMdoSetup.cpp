@@ -692,7 +692,7 @@ void DrMdoCtlSeamEnvMap::readEnvMapCheck() {
     bool readAll = (m_seamFlags & 0x1000) || m_releaseVertexAll;
     DrResMdoSeamWrkEnv* wrk = m_envPool.m_list;
     while (wrk != nullptr) {
-        bool release = wrk->update(view->m_viewPos, readAll);
+        bool release = wrk->update(view->fn_71007B4740(0), readAll);
         if (!release) {
             if (wrk->m_flags & DrResMdoSeamWrkEnv::FLAG_READ) {
                 MdoWrkMatRes* matRes = wrk->m_matRes;
@@ -2492,6 +2492,48 @@ void DrMdoCtlMpfInst::setupInstMpf(const unsigned char* data) {
 
 DrMdoCtlMpfInst::DrMdoCtlMpfInst() {}
 
+void DrMdoCtlMpfInst::calcMpfObjTree(const MdsMpfObjTreeData* tree, DrCalcViewWork* view, float range) {
+    float radius = tree->m_radius + range;
+    mm::Vec3 d = tree->center() - view->fn_71007B4740(0);
+    if (!(radius * radius >= d.dot(d))) {
+        return;
+    }
+    if (tree->m_mdlNum != 0) {
+        fn_7100805220(tree->m_objIdx,
+                      reinterpret_cast<const unsigned int*>(m_pPosMpf->m_data + tree->m_mdlOfs), tree->m_mdlNum,
+                      view);
+        return;
+    }
+    const unsigned short* child = reinterpret_cast<const unsigned short*>(m_pPosMpf->m_data + tree->m_childOfs);
+    for (unsigned int i = tree->m_childNum; i != 0; child++, i--) {
+        const MdsMpfObjTreeData* node = reinterpret_cast<const MdsMpfObjTreeData*>(m_pPosMpf->m_info) + *child;
+        if (view->m_clipPlane.clipTest(node->center(), node->m_radius)) {
+            calcMpfObjTree(node, view, range);
+        }
+    }
+}
+
+void DrMdoCtlMpfInst::calcSeamMpfObjTree(const MdsMpfObjTreeData* tree, DrCalcViewWork* view, float range) {
+    float radius = tree->m_radius + range;
+    mm::Vec3 d = tree->center() - view->fn_71007B4740(0);
+    if (!(radius * radius >= d.dot(d))) {
+        return;
+    }
+    if (tree->m_mdlNum != 0) {
+        fn_7100805580(tree->m_objIdx,
+                      reinterpret_cast<const unsigned int*>(m_pPosMpf->m_data + tree->m_mdlOfs), tree->m_mdlNum,
+                      view);
+        return;
+    }
+    const unsigned short* child = reinterpret_cast<const unsigned short*>(m_pPosMpf->m_data + tree->m_childOfs);
+    for (unsigned int i = tree->m_childNum; i != 0; child++, i--) {
+        const MdsMpfObjTreeData* node = reinterpret_cast<const MdsMpfObjTreeData*>(m_pPosMpf->m_info) + *child;
+        if (view->m_clipPlane.clipTest(node->center(), node->m_radius)) {
+            calcSeamMpfObjTree(node, view, range);
+        }
+    }
+}
+
 int DrMdoCtlMpfAuto::calcWorkSize(const unsigned char* data) {
     const MdsMpfAutoHead* head = reinterpret_cast<const MdsMpfAutoHead*>(data);
     int size = 0;
@@ -3677,7 +3719,7 @@ void DrMdoCtlPos::dispOffUpdate() {
     if (m_instMdlInfo != nullptr) {
         m_pViewWork = m_pDrMan->m_calcMan->m_pViewWork;
         DrResMdlInstMdlArg arg;
-        arg.m_viewPos = &m_pViewWork->m_viewPos;
+        arg.m_viewPos = &m_pViewWork->fn_71007B4740(0);
         arg.m_gpuCheckAllVisible = m_pViewWork->m_gpuCheckAllVisible;
         arg.m_disp = false;
         arg.m_viewNum = m_viewNum;
@@ -3719,22 +3761,19 @@ void DrMdoCtlPos::callShadowCacheUpdate(unsigned long bits) {
 }
 
 bool DrMdoCtlPos::chankRenderMdl(const MdsPosRangeTreeData* tree, MdoArgInst& arg) {
-    const DrCalcViewWork* view = m_pViewWork;
-    float dx = view->m_viewPos.x - tree->m_center[0];
-    float dy = view->m_viewPos.y - tree->m_center[1];
-    float dz = view->m_viewPos.z - tree->m_center[2];
-    if (dx * dx + dy * dy + dz * dz > tree->m_distSq) {
+    mm::Vec3 d = m_pViewWork->fn_71007B4740(0) - tree->center();
+    if (d.dot(d) > tree->m_distSq) {
         return false;
     }
-    if (!view->m_clipPlane.clipTest(tree->center(), tree->m_radius)) {
+    if (!m_pViewWork->m_clipPlane.clipTest(tree->center(), tree->m_radius)) {
         return false;
     }
     bool rendered = false;
-    int childNum = tree->m_childNum;
+    unsigned int childNum = tree->m_childNum;
     if (childNum != 0) {
         const unsigned short* child = tree->childTbl(m_pPosHead);
-        for (int i = 0; i < childNum; i++) {
-            rendered |= chankRenderMdl(m_pRangeTree + child[i], arg);
+        for (unsigned int i = childNum; i != 0; i--) {
+            rendered |= chankRenderMdl(m_pRangeTree + *child++, arg);
         }
     }
     if (tree->m_mdlNum != 0) {
@@ -3760,21 +3799,18 @@ void DrMdoCtlPos::chankShadowRenderMdl(const MdsPosRangeTreeData* tree, DrPixlSh
 }
 
 void DrMdoCtlPos::nomTreeShadowRenderMdl(const MdsPosRangeTreeData* tree, DrPixlShadowObj* shadow) {
-    const DrCalcViewWork* view = m_pViewWork;
-    float dx = view->m_viewPos.x - tree->m_center[0];
-    float dy = view->m_viewPos.y - tree->m_center[1];
-    float dz = view->m_viewPos.z - tree->m_center[2];
-    if (dx * dx + dy * dy + dz * dz > tree->m_distSq) {
+    mm::Vec3 d = m_pViewWork->fn_71007B4740(0) - tree->center();
+    if (d.dot(d) > tree->m_distSq) {
         return;
     }
     if (!shadow->clipTypeChk(tree->center(), tree->m_radius)) {
         return;
     }
-    int childNum = tree->m_childNum;
+    unsigned int childNum = tree->m_childNum;
     if (childNum != 0) {
         const unsigned short* child = tree->childTbl(m_pPosHead);
-        for (int i = 0; i < childNum; i++) {
-            nomTreeShadowRenderMdl(m_pRangeTree + child[i], shadow);
+        for (unsigned int i = childNum; i != 0; i--) {
+            nomTreeShadowRenderMdl(m_pRangeTree + *child++, shadow);
         }
     }
     if (tree->m_mdlNum != 0) {
@@ -4310,6 +4346,8 @@ void DrMdoCtlSeam::releaseFreeSeamTexture(DrResMdoSeamTexture* tex, bool keepMem
 
 DrMdoCtlSeamAll::~DrMdoCtlSeamAll() {
     releaseSeamAll();
+    m_pDrMan->m_seamAllFlag[0] = false;
+    m_pDrMan->m_seamAllFlag[1] = false;
 }
 
 void DrMdoCtlSeam::releaseFreeSeamMemObj(DrResMdoSeamMemObj* obj) {
@@ -6841,8 +6879,9 @@ DrMdoZSortMan::~DrMdoZSortMan() {
 }
 
 void DrMdoZSortMan::beginViewWorld() {
-    const mm::Vec3& viewPos = m_pDrMan->m_calcMan->m_pViewWork->m_viewPos;
+    DrCalcViewWork* viewWork = m_pDrMan->m_calcMan->m_pViewWork;
     memset(m_useBits, 0, SORT_MAX / 8);
+    const mm::Vec3& viewPos = viewWork->fn_71007B4740(0);
     m_viewPos.x = viewPos.x;
     m_viewPos.y = viewPos.y;
     m_viewPos.z = viewPos.z;
@@ -6873,9 +6912,11 @@ void DrMdoZSortMan::viewSetupRender() {
     if (m_pSpecial != nullptr) {
         m_pSpecial->SetupRender();
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
     for (DrMdoZSortObj* obj = m_head; obj != nullptr; obj = obj->getNext()) {
         obj->SetupRender();
     }
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
 }
 
 void DrMdoZSortMan::viewZPrepassRender() {

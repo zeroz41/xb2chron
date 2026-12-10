@@ -13,11 +13,11 @@ class SCOM_BATTLE_ARENA : public ::gf::SCOM {
 public:
     explicit SCOM_BATTLE_ARENA(unsigned int type) : SCOM(SCOM_TYPE(0x56)), m_type(type), m_param(0) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long createWin();
-    static unsigned long createLose();
-    static unsigned long createRetry();
-    static unsigned long createGiveUp();
-    static unsigned long createLoseStart();
+    static GF_SCOM_HANDLE* createWin();
+    static GF_SCOM_HANDLE* createLose();
+    static GF_SCOM_HANDLE* createRetry();
+    static GF_SCOM_HANDLE* createGiveUp();
+    static GF_SCOM_HANDLE* createLoseStart();
     // 2.0.0's symbols name the next three. When the arena exists, sends it MsgGameBtlArena type 0x12 with a and b
     // in pad_34/pad_38 and id in pad_3C. Caller: btl::ChallengeBattleManager::UpdateProc
     static void createPlayJingle(unsigned int id, float a, float b);

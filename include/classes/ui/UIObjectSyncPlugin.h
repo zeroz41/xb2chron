@@ -20,7 +20,7 @@ public:
         SYNC_DISP = 1 << 5,
         SYNC_DISP_INVERSE = 1 << 6,
     };
-    UIObjectSyncPlugin() : m_targetObject(0), m_targetFlag(0) {}
+    UIObjectSyncPlugin();  // out of line on Switch 2: create calls it
     virtual ~UIObjectSyncPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void execute(ui::UIObjectAcc&);  // slot 4

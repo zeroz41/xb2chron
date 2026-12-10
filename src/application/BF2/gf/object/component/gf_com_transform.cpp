@@ -14,7 +14,8 @@ bool GfComTransform::recieveMessage(fw::MessageObject* sender, fw::Message& msg)
     return msg.m_id == MsgDebugActivateComponentWindow::ID;
 }
 
-GfComTransform::GfComTransform() : m_pViewer(nullptr), m_listener(this) {}
+GfComTransform::GfComTransform()
+    : m_updater(getAllocator(ALLOCATOR(0))), m_pViewer(nullptr), m_listener(this) {}
 
 GfComTransform::~GfComTransform() {}
 

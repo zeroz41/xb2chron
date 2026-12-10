@@ -140,10 +140,10 @@ AiData::~AiData() {}
 
 void AiData::init() {}
 
-void AiData::update(const fw::UpdateInfo&) {
+void AiData::update(const fw::UpdateInfo& info) {
     if (m_frameCount > 0.0f && m_handle != INVALID_HANDLE &&
         !btl::Utility::AI_CheckState(m_handle, static_cast<btl::Utility::CHECK_STATE>(1), 0)) {
-        m_frameCount = m_frameCount - 1.0f;
+        m_frameCount -= info.m_deltaTime * 30.0f;
     }
 }
 

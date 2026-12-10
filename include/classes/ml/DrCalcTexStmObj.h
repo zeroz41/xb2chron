@@ -9,9 +9,9 @@ class DrCalcTexStmObj : public DrResChankList<DrCalcTexStmObj>::Node {
 public:
     // Switch 2 has it out of line (0x71007DB940, setupMem's only call)
     DrCalcTexStmObj();
-    // slot 0; out of line (0x71007DBBD0 sits in the table, the constructor takes the table with adrp/add: it is
-    // the key function)
-    virtual ~DrCalcTexStmObj();
+    // slot 0; inline: the D0 (0x71007DBBD0) is emitted in place with the D2 folded in. C1/D1 are aliases the
+    // pipeline never inlines, so an out-of-line body leaves the D0 calling the D1, unlike the original
+    virtual ~DrCalcTexStmObj() {}
 
     // (field names are not the original's; DrCalcTexStreamMan::setupMem builds 0x30-byte objects and links them
     // into its DrResChankLists through the Node links at 0x08/0x10)

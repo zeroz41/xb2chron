@@ -11,7 +11,7 @@ class SCOM_NIA_BLADE : public ::gf::SCOM {
 public:
     explicit SCOM_NIA_BLADE(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(bool);
+    static GF_SCOM_HANDLE* create(bool);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     bool m_value;

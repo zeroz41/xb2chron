@@ -40,6 +40,13 @@ static TimeRange s_timeRanges[9] __attribute__((used)) = {
     {5, 0, 6, 59},  {7, 0, 18, 59},  {19, 0, 6, 59},  {0, 0, 23, 59},
 };
 
+GfFieldTime::GfFieldTime(const GfSetupParam& param)
+    : m_initialized(false), m_flags(), m_startPlayTime(), m_playTime(), m_realTime(), m_startRealTime(), m_gameTime(),
+      m_stop(false) {
+    clear();
+    m_initialized = true;
+}
+
 GfFieldTime::~GfFieldTime() {}
 
 void GfFieldTime::clear() {
@@ -145,9 +152,7 @@ void GfFieldTime::gevReloadBdat(RELOAD_BDAT type, unsigned int id) {}
 
 void GfFieldTime::build(const GfSetupParam& param) {
 #line 108
-    GfFieldTime* time = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldTime();
-    time->clear();
-    time->m_initialized = true;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfFieldTime(param);
 }
 
 void GfFieldTime::destroy() {

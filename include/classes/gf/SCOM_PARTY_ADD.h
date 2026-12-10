@@ -34,7 +34,7 @@ public:
     // exec's path when GfGameManager::isGameTypeIra()
     bool execForIra(fw::UpdateInfo const&);
 
-    static unsigned long create();
+    static GF_SCOM_HANDLE* create();
     static void addBlade(unsigned int blade, unsigned int driver, int param);
     // the third argument is 3.0.1's: the symbols keep 1.0.0's (unsigned int, bool) spelling
     // (every caller passes true for it; checked only once the game is cleared)

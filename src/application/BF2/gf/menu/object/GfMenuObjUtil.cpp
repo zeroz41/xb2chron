@@ -1,3 +1,4 @@
+#include "gf/GfGameUtilDiff.h"
 #include "gf/GfMenuObjUtil.h"
 #include "gf/GfDataBlade.h"
 #include "gf/GfDataDriver.h"
@@ -37,6 +38,7 @@
 #include "classes/gf/GfDataBdat.h"
 #include "classes/gf/GfGameParty.h"
 #include "classes/gf/GfMenuManager.h"
+#include "classes/gf/TUnk_E43D70.h"
 #include "classes/gf/GfMenuReference.h"
 #include "gf/GfReqCommand.h"
 #include "gf/GfReqParam.h"
@@ -1005,6 +1007,7 @@ unsigned int GfMenuObjUtil::getBladeIDFromPartySlot(unsigned int driver, int slo
     unsigned int blade = 0;
     if (set != -1) {
         blade = acc.getBlade(set, false);
+        TUnk_E43D70::s_instance->fn_710062E580(blade, blade);
     }
     return blade;
 }
@@ -1075,7 +1078,8 @@ unsigned short GfMenuObjUtil::getBladeRareIconID(unsigned int blade) {
 }
 
 bool GfMenuObjUtil::isIraDummyBlade(unsigned int blade) {
-    return blade - 1124 < 9;
+    // Switch 2 tests 1124..1127, 1128..1131 and 1132 apart ((blade & ~3) compares, then 1132)
+    return (blade >= 1124 && blade <= 1127) || (blade >= 1128 && blade <= 1131) || blade == 1132;
 }
 
 unsigned short GfMenuObjUtil::getBladeAttributeID(unsigned int blade) {
@@ -1224,8 +1228,16 @@ bool GfMenuObjUtil::isBladeLastOne(unsigned int blade, const GfMenuBladeList* li
     unsigned int count = 0;
     for (unsigned int i = 0; i < blades.size(); i++) {
         unsigned short other = blades[i];
-        if (other != 1008 && GfDataBlade::isReleaseLock(other)) {
-            continue;
+        switch (other) {
+        case 1008:
+        case 1113: // Switch 2: blades 1113 and 1114 always count, like 1008
+        case 1114:
+            break;
+        default:
+            if (GfDataBlade::isReleaseLock(other)) {
+                continue;
+            }
+            break;
         }
         if (list != nullptr) {
             bool found = false;
@@ -1343,7 +1355,7 @@ ui::UIStr GfMenuObjUtil::getName(const DataParamAcc& acc) {
         break;
     case 4:
         if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra() &&
-            (acc.isValid() ? acc.getBdatId() : 0) - 1124 < 9) {
+            isIraDummyBlade(acc.isValid() ? acc.getBdatId() : 0)) {
             if (GfDataDriver::getName(bdat, id, GfDataBlade::getIraDriver(acc.isValid() ? acc.getBdatId() : 0))) {
                 name.setupMstxt(bdat, id);
             }
@@ -1406,6 +1418,10 @@ void GfMenuObjUtil::setBladeFavorite(unsigned int blade, bool flag) {
         GfDataBlade::setBladeLock(1005, flag);
         GfDataBlade::setBladeLock(1006, flag);
         GfDataBlade::setBladeLock(1007, flag);
+    } else if (blade - 1113 < 2) {
+        // Switch 2 only: blades 1113 and 1114 lock together too
+        GfDataBlade::setBladeLock(1113, flag);
+        GfDataBlade::setBladeLock(1114, flag);
     }
 }
 
@@ -1470,7 +1486,7 @@ bool GfMenuObjUtil::getArtsIconInfo(unsigned int arts, unsigned int level, ArtsI
         }
     }
     info.m_react = 0;
-    for (unsigned long i = 0; i < data.m_hitCount; i++) {
+    for (unsigned int i = 0; i < data.m_hitCount; i++) {
         switch (data.m_hits[i].reaction) {
         case 0:
             continue;
@@ -1634,7 +1650,8 @@ bool GfMenuObjUtil::isInChallengeBattleMap() {
 }
 
 void GfMenuObjUtil::playVibration(fw::VibrationID id, float scale) {
-    ml::PadVibrationInfo info(id);
+    ml::PadVibrationInfo info;
+    fw::PadManager::fn_710018D460(&info, id);
     info.m_scale0 = scale;
     info.m_scale2 = scale;
     fw::PadManager::playVibration(info);
@@ -1759,9 +1776,12 @@ unsigned int GfMenuObjUtil::convMenuDriverID(unsigned int driver) {
     if (acc.isValid()) {
         int top = Bdat::getIdTop(fp);
         int face = getFaceIconID(acc);
-        for (int i = 0; i < Bdat::getIdCount(fp); i++) {
-            if (face == static_cast<unsigned short>(Bdat::getVal(fp, "icon_id", top + i))) {
-                id = i + 1;
+        int i = 0;
+        while (i < Bdat::getIdCount(fp)) {
+            unsigned short icon = Bdat::getVal(fp, "icon_id", top + i);
+            i++;
+            if (face == icon) {
+                id = i;
                 break;
             }
         }
@@ -1769,12 +1789,14 @@ unsigned int GfMenuObjUtil::convMenuDriverID(unsigned int driver) {
     return id;
 }
 
+// the common blades' face icons by icon data, both getFaceIconID's (one table: their lookups share one pointer
+// table, 0x7100E3C200, into lbl_7100C2EFF8; the names are not the original's)
+static const struct {
+    int m_icon;
+    int m_face;
+} s_commonFaces[4] = {{0xF8, 0x10A}, {0xFA, 0x10E}, {0xFC, 0x112}, {0xFD, 0x116}};
+
 int GfMenuObjUtil::getFaceIconID(const DataParamAcc& acc) {
-    // the common blades' face icons by icon data (the names are not the original's)
-    static const struct {
-        int m_icon;
-        int m_face;
-    } s_commonFaces[4] = {{0xF8, 0x10A}, {0xFA, 0x10E}, {0xFC, 0x112}, {0xFD, 0x116}};
     int icon = acc.getIconData();
     int face = icon;
     if (acc.getObjType() == 3) {
@@ -1796,19 +1818,33 @@ int GfMenuObjUtil::getFaceIconID(const DataParamAcc& acc) {
             for (unsigned int part = 0; part < 4; part++) {
                 if (acc.isDispInitExtraParts(part)) {
                     if (face == 0x10E) {
-                        part = part + 1 > 3 ? 0 : part + 1;
+                        face += part + 1 > 3 ? 0 : part + 1;
+                    } else {
+                        face += part;
                     }
-                    face += part;
                     break;
                 }
             }
-        } else if ((acc.isValid() ? acc.getBdatId() : 0) == 0x3F2 && GfDataUtil::getScenarioFlag() > 7024) {
-            face = 0x105;
+        } else if ((acc.isValid() ? acc.getBdatId() : 0) == 0x3F2) {
+            if (GfDataUtil::getScenarioFlag() > 7024) {
+                face = 0x105;
+            }
+        } else if ((acc.isValid() ? acc.getBdatId() : 0) == 0x3E9) {
+            if (GfGameUtilDiff::fn_7100354C60()) {
+                face = 0x120;
+            }
+        } else if ((acc.isValid() ? acc.getBdatId() : 0) == 0x3EA) {
+            if (GfGameUtilDiff::fn_7100354C60()) {
+                face = 0x121;
+                if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra()) {
+                    face = icon;
+                }
+            }
         }
     }
-    if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra() && face == 0x143) {
+    if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra() && face == 0x144) {
         if (isIraSinMaskOff()) {
-            face = 0x149;
+            face = 0x14A;
         }
     }
     return face;
@@ -1867,11 +1903,6 @@ copy:
 }
 
 unsigned int GfMenuObjUtil::getFaceIconID(const SDataGame& game, unsigned int type, unsigned int id) {
-    // the common blades' face icons by icon data (the names are not the original's)
-    static const struct {
-        unsigned int m_icon;
-        unsigned int m_face;
-    } s_commonFaces[4] = {{0xF8, 0x10A}, {0xFA, 0x10E}, {0xFC, 0x112}, {0xFD, 0x116}};
     unsigned short scenario = GfGameFlag::getLocal(game.m_gameFlag, 0x10, 1);
     unsigned int face;
     if (type != 4) {
@@ -1888,11 +1919,11 @@ unsigned int GfMenuObjUtil::getFaceIconID(const SDataGame& game, unsigned int ty
         }
     } else {
         unsigned int index = GfDataBlade::getBladeRelativeID(id);
-        const unsigned short& iconData = game.m_blades[index].m_iconData;
+        unsigned short iconData = game.m_blades[index].m_iconData;
         face = iconData;
         if (GfDataBlade::isCommonBlade(id)) {
             for (int i = 0; i < 4; i++) {
-                if (iconData == s_commonFaces[i].m_icon) {
+                if (game.m_blades[index].m_iconData == s_commonFaces[i].m_icon) {
                     face = s_commonFaces[i].m_face;
                     break;
                 }
@@ -1900,19 +1931,39 @@ unsigned int GfMenuObjUtil::getFaceIconID(const SDataGame& game, unsigned int ty
             for (unsigned int part = 0; part < 4; part++) {
                 if (game.m_blades[index].m_extraParts[part]) {
                     if (face == 0x10E) {
-                        part = part + 1 > 3 ? 0 : part + 1;
+                        face += part + 1 > 3 ? 0 : part + 1;
+                    } else {
+                        face += part;
                     }
-                    face += part;
                     break;
                 }
             }
-        } else if (scenario > 7024 && id == 0x3F2) {
-            face = 0x105;
+        } else {
+            switch (id) {
+            case 0x3F2:
+                if (scenario > 7024) {
+                    face = 0x105;
+                }
+                break;
+            case 0x3E9:
+                if (GfGameUtilDiff::fn_7100354C60()) {
+                    face = 0x120;
+                }
+                break;
+            case 0x3EA:
+                if (GfGameUtilDiff::fn_7100354C60()) {
+                    face = 0x121;
+                    if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra()) {
+                        face = iconData;
+                    }
+                }
+                break;
+            }
         }
     }
-    if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra() && face == 0x143) {
+    if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra() && face == 0x144) {
         if (isIraSinMaskOff()) {
-            face = 0x149;
+            face = 0x14A;
         }
     }
     return face;

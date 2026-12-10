@@ -266,6 +266,9 @@ void GfFieldGimmick::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
         if (info.m_withSaveData) {
             m_unknownFlag1 = true;
         }
+        if (info.m_skipAtlasRestore == 1) {
+            m_reserved0 = true;
+        }
         break;
     case 2:
         // the effects are created again from what they were created with
@@ -318,6 +321,7 @@ void GfFieldGimmick::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     }
     case 7:
         m_unknownFlag1 = false;
+        m_reserved0 = false;
         break;
     }
 }
@@ -379,11 +383,14 @@ inline void GmkCtrlVolSeManager::update(float dt) {
     for (GmkCtrlVolSe& se : get()->m_list) {
         se.update(dt);
     }
-    get()->m_updating = false;
-    for (mm::mtl::IntrusiveList<GmkCtrlVolSe>::iterator it = get()->m_list.begin(); it != get()->m_list.end(); ++it) {
+    // Switch 2 reads the singleton once for the clean-up loop
+    GmkCtrlVolSeManager* mgr = get();
+    mgr->m_updating = false;
+    for (mm::mtl::IntrusiveList<GmkCtrlVolSe>::iterator it = mgr->m_list.begin(); it != mgr->m_list.end();) {
         if (it->isPlayEnd()) {
-            it = get()->m_list.erase(it);
-            --it;
+            it = mgr->m_list.erase(it);
+        } else {
+            ++it;
         }
     }
 }
@@ -450,10 +457,11 @@ int GfFieldGimmick::getBdatIdOfActiveGmkAntiBladeArea() {
 
 GfUnpopBladeIds::GfUnpopBladeIds() {
     GfDataBlade::getListReserver(m_ids);
-    for (unsigned short* it = m_ids.begin(); it != m_ids.end(); ++it) {
+    for (unsigned short* it = m_ids.begin(); it != m_ids.end();) {
         if (!GfGameUtil::isBladeInVillage(*it)) {
             it = m_ids.erase(it);
-            --it;
+        } else {
+            ++it;
         }
     }
     gmk::GmkManager::get()->traverseGmkInst(gmk::GmkBlade::TYPE, *this);

@@ -133,14 +133,14 @@ bool GfMenuShopAdapter::update_CategoryIcon(unsigned int shopId) {
     }
     unsigned short icon = (unsigned short)Bdat::getVal(shop, "ShopIcon", shopId);
     unsigned short shopType = (unsigned short)Bdat::getVal(shop, "ShopType", shopId);
-    // the image index per ShopType (0 shows only the 0x1A4 icon's, 3 nothing; the name is not the original's)
+    // the image index per ShopType (0 shows only the 0x1A5 icon's, 3 nothing; the name is not the original's)
     static const int s_numbers[] = {0, 2, 3, 1};
     if (shopType >= sizeof(s_numbers) / sizeof(s_numbers[0])) {
         return false;
     }
     int number = s_numbers[shopType];
     if (number == 0) {
-        if (icon != 0x1A4) {
+        if (icon != 0x1A5) {
             return false;
         }
         number = 5;
@@ -159,11 +159,11 @@ bool GfMenuShopAdapter::update_CategoryIcon(unsigned int shopId) {
             number = 4;
         } else {
             unsigned short shopIcon = (unsigned short)Bdat::getVal(shop, "ShopIcon", shopId);
-            if (shopIcon == 0x1AA) {
+            if (shopIcon == 0x1AB) {
                 number = 6;
-            } else if (shopIcon == 0x1AB) {
+            } else if (shopIcon == 0x1AC) {
                 number = 7;
-            } else if (shopIcon == 0x1A4) {
+            } else if (shopIcon == 0x1A5) {
                 number = 5;
             }
         }

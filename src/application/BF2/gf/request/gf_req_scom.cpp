@@ -196,9 +196,9 @@ bool SCOM_ADD_ECUBE::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ADD_ECUBE::create(unsigned int value) {
+GF_SCOM_HANDLE* SCOM_ADD_ECUBE::create(unsigned int value) {
     if (value == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 147
     SCOM_ADD_ECUBE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_ECUBE(value);
@@ -210,9 +210,9 @@ bool SCOM_ADD_SCORE::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ADD_SCORE::create(unsigned int value) {
+GF_SCOM_HANDLE* SCOM_ADD_SCORE::create(unsigned int value) {
     if (value == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 164
     SCOM_ADD_SCORE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_SCORE(value);
@@ -264,7 +264,7 @@ bool SCOM_OBJ_WARP_POS::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_OBJ_WARP_POS::create(GF_OBJ_HANDLE* handle, const mm::Vec3& pos, const mm::Vec3& rot, bool arg) {
+GF_SCOM_HANDLE* SCOM_OBJ_WARP_POS::create(GF_OBJ_HANDLE* handle, const mm::Vec3& pos, const mm::Vec3& rot, bool arg) {
     fw::Transform transform;
     transform.position = pos;
     float x = rot.x;
@@ -287,7 +287,7 @@ unsigned long SCOM_OBJ_WARP_POS::create(GF_OBJ_HANDLE* handle, const mm::Vec3& p
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_OBJ_WARP_POS::create(GF_OBJ_HANDLE* handle, const fw::Transform& transform, bool arg) {
+GF_SCOM_HANDLE* SCOM_OBJ_WARP_POS::create(GF_OBJ_HANDLE* handle, const fw::Transform& transform, bool arg) {
 #line 782
     SCOM_OBJ_WARP_POS* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_WARP_POS(SCOM_TYPE(17));
     request->m_value = handle;
@@ -301,7 +301,7 @@ bool SCOM_DESTROY_GAME_OBJ::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_DESTROY_GAME_OBJ::create(GF_OBJ_HANDLE* handle, float time, unsigned int attribute) {
+GF_SCOM_HANDLE* SCOM_DESTROY_GAME_OBJ::create(GF_OBJ_HANDLE* handle, float time, unsigned int attribute) {
     GfObjAcc acc(handle);
     acc.setFlag(17, true);
     acc.setAttribute(acc.getAttribute() & ~4u);
@@ -411,7 +411,7 @@ bool SCOM_CREATE_PARTY_OBJ::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_CREATE_PARTY_OBJ::create(float value) {
+GF_SCOM_HANDLE* SCOM_CREATE_PARTY_OBJ::create(float value) {
 #line 965
     SCOM_CREATE_PARTY_OBJ* request =
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CREATE_PARTY_OBJ(SCOM_TYPE(22));
@@ -420,7 +420,7 @@ unsigned long SCOM_CREATE_PARTY_OBJ::create(float value) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_CREATE_PARTY_OBJ::createSavePos(float value) {
+GF_SCOM_HANDLE* SCOM_CREATE_PARTY_OBJ::createSavePos(float value) {
 #line 974
     SCOM_CREATE_PARTY_OBJ* request =
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CREATE_PARTY_OBJ(SCOM_TYPE(22));
@@ -430,7 +430,7 @@ unsigned long SCOM_CREATE_PARTY_OBJ::createSavePos(float value) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_CREATE_PARTY_OBJ::createPos(const GfPartyPosInfo& posInfo, float value) {
+GF_SCOM_HANDLE* SCOM_CREATE_PARTY_OBJ::createPos(const GfPartyPosInfo& posInfo, float value) {
 #line 983
     SCOM_CREATE_PARTY_OBJ* request =
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CREATE_PARTY_OBJ(SCOM_TYPE(22));
@@ -454,7 +454,7 @@ bool SCOM_DESTROY_PARTY_OBJ::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_DESTROY_PARTY_OBJ::create(const RQ_SETUP_PARTY& party) {
+GF_SCOM_HANDLE* SCOM_DESTROY_PARTY_OBJ::create(const RQ_SETUP_PARTY& party) {
 #line 1022
     SCOM_DESTROY_PARTY_OBJ* request =
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_DESTROY_PARTY_OBJ(SCOM_TYPE(23), party);
@@ -489,9 +489,9 @@ bool SCOM_RELOAD_TEXT::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_RELOAD_TEXT::create(fw::LangType lang) {
+GF_SCOM_HANDLE* SCOM_RELOAD_TEXT::create(fw::LangType lang) {
     if (fw::LangUtil::getLangType() == lang) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     fw::LangUtil::setLangType(lang);
 #line 1278
@@ -504,7 +504,7 @@ bool SCOM_EXEC_MOUNT::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_EXEC_MOUNT::create(GF_OBJ_HANDLE* obj, OPTMNT mount) {
+GF_SCOM_HANDLE* SCOM_EXEC_MOUNT::create(GF_OBJ_HANDLE* obj, OPTMNT mount) {
 #line 1323
     SCOM_EXEC_MOUNT* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_EXEC_MOUNT(SCOM_TYPE(35));
     request->m_value = obj;
@@ -526,7 +526,7 @@ bool SCOM_BATTLE_BGM::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_BATTLE_BGM::create(unsigned int id) {
+GF_SCOM_HANDLE* SCOM_BATTLE_BGM::create(unsigned int id) {
     GfFieldBgm::sys()->setRscBattleBgmID(id);
 #line 4357
     SCOM_BATTLE_BGM* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_BGM(SCOM_TYPE(63));
@@ -582,7 +582,7 @@ bool SCOM_HOMURI_PARTS::exec(fw::UpdateInfo const& info) {
     return m_time >= m_duration;
 }
 
-unsigned long SCOM_HOMURI_PARTS::create(unsigned int party, bool toMax, float duration) {
+GF_SCOM_HANDLE* SCOM_HOMURI_PARTS::create(unsigned int party, bool toMax, float duration) {
 #line 5826
     SCOM_HOMURI_PARTS* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_HOMURI_PARTS(SCOM_TYPE(77));
     request->m_party = party;
@@ -632,21 +632,24 @@ bool SCOM_DEAD_PARTICLE::exec(fw::UpdateInfo const& info) {
     return true;
 }
 
-unsigned long SCOM_DEAD_PARTICLE::create(GF_OBJ_HANDLE* obj, unsigned int particle, float time) {
+SCOM_DEAD_PARTICLE::SCOM_DEAD_PARTICLE(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, unsigned int particle, float time)
+    : SCOM(SCOM_TYPE(78), handle), m_obj(obj), m_step(0), m_particle(particle), m_time(time),
+      m_totalTime(time) {}
+
+GF_SCOM_HANDLE* SCOM_DEAD_PARTICLE::create(GF_OBJ_HANDLE* obj, unsigned int particle, float time) {
     if (time < 1e-6f) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 5899
-    return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_DEAD_PARTICLE(SCOM_TYPE(78), GfReqSmallCom::sys()->newHandle(), obj, particle, time));
+    return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_DEAD_PARTICLE(GfReqSmallCom::sys()->newHandle(), obj, particle, time));
 }
 
 bool SCOM_BC_PARTICLE::exec(fw::UpdateInfo const& info) {
     GfObjAcc acc(m_obj);
     if (acc.getObj()) {
-        unsigned int particle = m_particle;
         if (m_step == 0) {
             m_step = 1;
-            GfObjUtil::setDeadParticle(m_obj, true, particle, acc.getAlpha());
+            GfObjUtil::setDeadParticle(m_obj, true, m_particle, acc.getAlpha());
             return false;
         } else if (m_step == 1) {
             if (m_time > 0.0f) {
@@ -657,7 +660,7 @@ bool SCOM_BC_PARTICLE::exec(fw::UpdateInfo const& info) {
                     m_time = 0.0f;
                 }
                 float ratio = m_time / m_totalTime;
-                GfObjUtil::setDeadParticle(m_obj, ratio > 0.0f, particle, ratio);
+                GfObjUtil::setDeadParticle(m_obj, ratio > 0.0f, m_particle, ratio);
                 return m_time <= 0.0f;
             }
         }
@@ -665,8 +668,8 @@ bool SCOM_BC_PARTICLE::exec(fw::UpdateInfo const& info) {
     return true;
 }
 
-inline SCOM_BC_PARTICLE::SCOM_BC_PARTICLE(GF_OBJ_HANDLE* obj, float time)
-    : SCOM(SCOM_TYPE(78)), m_obj(obj), m_step(0), m_time(time), m_totalTime(time), m_isStop(false) {
+SCOM_BC_PARTICLE::SCOM_BC_PARTICLE(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, float time)
+    : SCOM(SCOM_TYPE(78), handle), m_obj(obj), m_step(0), m_time(time), m_totalTime(time), m_isStop(false) {
     DataParamAcc acc(obj);
     m_particle = acc.getAttribute(-1, false);
     if (GfDataUtil::isEffectKagutsuchi(acc)) {
@@ -674,31 +677,31 @@ inline SCOM_BC_PARTICLE::SCOM_BC_PARTICLE(GF_OBJ_HANDLE* obj, float time)
     }
 }
 
-unsigned long SCOM_BC_PARTICLE::create(GF_OBJ_HANDLE* obj, float time) {
+GF_SCOM_HANDLE* SCOM_BC_PARTICLE::create(GF_OBJ_HANDLE* obj, float time) {
     if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || time < 1e-6f) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 5963
-    SCOM_BC_PARTICLE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BC_PARTICLE(obj, time);
+    SCOM_BC_PARTICLE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BC_PARTICLE(GfReqSmallCom::sys()->newHandle(), obj, time);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BC_PARTICLE::createPortal(GF_OBJ_HANDLE* obj, float time) {
+GF_SCOM_HANDLE* SCOM_BC_PARTICLE::createPortal(GF_OBJ_HANDLE* obj, float time) {
     if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || time < 1e-6f) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 5971
-    SCOM_BC_PARTICLE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BC_PARTICLE(obj, time);
+    SCOM_BC_PARTICLE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BC_PARTICLE(GfReqSmallCom::sys()->newHandle(), obj, time);
     request->m_particle = 10;
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BC_PARTICLE::createPortalEvt(GF_OBJ_HANDLE* obj, float time) {
+GF_SCOM_HANDLE* SCOM_BC_PARTICLE::createPortalEvt(GF_OBJ_HANDLE* obj, float time) {
     if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || time < 1e-6f) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 5982
-    SCOM_BC_PARTICLE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BC_PARTICLE(obj, time);
+    SCOM_BC_PARTICLE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BC_PARTICLE(GfReqSmallCom::sys()->newHandle(), obj, time);
     request->m_particle = 10;
     request->m_isStop = true;
     return GfReqSmallCom::addRequestParallel(request);
@@ -720,9 +723,9 @@ bool SCOM_BATTLE_TASK_RESET::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ADD_MONEY::create(int a0) {
+GF_SCOM_HANDLE* SCOM_ADD_MONEY::create(int a0) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 131
     SCOM_ADD_MONEY* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_MONEY(SCOM_TYPE(1));
@@ -730,9 +733,9 @@ unsigned long SCOM_ADD_MONEY::create(int a0) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_ADD_COIN::create(int a0) {
+GF_SCOM_HANDLE* SCOM_ADD_COIN::create(int a0) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 187
     SCOM_ADD_COIN* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_COIN(SCOM_TYPE(2));
@@ -757,16 +760,16 @@ bool SCOM_MAXIMUM_HEAL::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_MAXIMUM_HEAL::create(GF_OBJ_HANDLE* a0) {
+GF_SCOM_HANDLE* SCOM_MAXIMUM_HEAL::create(GF_OBJ_HANDLE* a0) {
 #line 217
     SCOM_MAXIMUM_HEAL* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_MAXIMUM_HEAL(SCOM_TYPE(8));
     request->m_value = a0;
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ADD_EXP::createBattleExp(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_EXP::createBattleExp(unsigned int a0, unsigned int a1) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 264
     SCOM_ADD_EXP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_EXP(SCOM_TYPE(4));
@@ -777,9 +780,9 @@ unsigned long SCOM_ADD_EXP::createBattleExp(unsigned int a0, unsigned int a1) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ADD_EXP::createInnExp(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_ADD_EXP::createInnExp(unsigned int a0) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 269
     SCOM_ADD_EXP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_EXP(SCOM_TYPE(4));
@@ -790,9 +793,9 @@ unsigned long SCOM_ADD_EXP::createInnExp(unsigned int a0) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ADD_SP::create(GF_OBJ_HANDLE* a0, int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_SP::create(GF_OBJ_HANDLE* a0, int a1) {
     if (!a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 403
     SCOM_ADD_SP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_SP(SCOM_TYPE(8));
@@ -802,9 +805,9 @@ unsigned long SCOM_ADD_SP::create(GF_OBJ_HANDLE* a0, int a1) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ADD_SP::create(unsigned int a0, int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_SP::create(unsigned int a0, int a1) {
     if (!a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 408
     SCOM_ADD_SP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_SP(SCOM_TYPE(8));
@@ -814,9 +817,9 @@ unsigned long SCOM_ADD_SP::create(unsigned int a0, int a1) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ADD_IDEA::create(GF_OBJ_HANDLE* a0, unsigned int a1, int a2) {
+GF_SCOM_HANDLE* SCOM_ADD_IDEA::create(GF_OBJ_HANDLE* a0, unsigned int a1, int a2) {
     if (!a2) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 430
     SCOM_ADD_IDEA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_IDEA(SCOM_TYPE(9));
@@ -827,9 +830,9 @@ unsigned long SCOM_ADD_IDEA::create(GF_OBJ_HANDLE* a0, unsigned int a1, int a2) 
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_ADD_IDEA::create(unsigned int a0, unsigned int a1, int a2) {
+GF_SCOM_HANDLE* SCOM_ADD_IDEA::create(unsigned int a0, unsigned int a1, int a2) {
     if (!a2) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 435
     SCOM_ADD_IDEA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_IDEA(SCOM_TYPE(9));
@@ -840,15 +843,15 @@ unsigned long SCOM_ADD_IDEA::create(unsigned int a0, unsigned int a1, int a2) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_LEVELUP_DEVELOP::create() {
+GF_SCOM_HANDLE* SCOM_LEVELUP_DEVELOP::create() {
 #line 486
     SCOM_LEVELUP_DEVELOP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_LEVELUP_DEVELOP(SCOM_TYPE(12));
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ADD_MERCENARIES_POINT::create(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_ADD_MERCENARIES_POINT::create(unsigned int a0) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 501
     SCOM_ADD_MERCENARIES_POINT* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_MERCENARIES_POINT(SCOM_TYPE(60));
@@ -856,7 +859,7 @@ unsigned long SCOM_ADD_MERCENARIES_POINT::create(unsigned int a0) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_SET_MERCENARIES_LEVEL::create(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_SET_MERCENARIES_LEVEL::create(unsigned int a0) {
 #line 515
     SCOM_SET_MERCENARIES_LEVEL* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_SET_MERCENARIES_LEVEL(SCOM_TYPE(61));
     request->m_level = a0;
@@ -891,9 +894,9 @@ bool SCOM_ADD_TRUST::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ADD_TRUST::create(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_TRUST::create(unsigned int a0, unsigned int a1) {
     if (!a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 614
     SCOM_ADD_TRUST* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_TRUST(SCOM_TYPE(65));
@@ -933,9 +936,9 @@ bool SCOM_ADD_ITEM::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ADD_ITEM::create(unsigned int a0, int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_ITEM::create(unsigned int a0, int a1) {
     if (!a0 || !a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 739
     SCOM_ADD_ITEM* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_ITEM(SCOM_TYPE(13));
@@ -945,9 +948,9 @@ unsigned long SCOM_ADD_ITEM::create(unsigned int a0, int a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_ADD_ITEM::createForBattle(unsigned int a0, int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_ITEM::createForBattle(unsigned int a0, int a1) {
     if (!a0 || !a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 746
     SCOM_ADD_ITEM* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_ITEM(SCOM_TYPE(13));
@@ -957,13 +960,13 @@ unsigned long SCOM_ADD_ITEM::createForBattle(unsigned int a0, int a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_DESTROY_FIELD_OBJ::create() {
+GF_SCOM_HANDLE* SCOM_DESTROY_FIELD_OBJ::create() {
 #line 1039
     SCOM_DESTROY_FIELD_OBJ* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_DESTROY_FIELD_OBJ(SCOM_TYPE(24));
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_DESTROY_MAP_OBJ::create() {
+GF_SCOM_HANDLE* SCOM_DESTROY_MAP_OBJ::create() {
 #line 1055
     SCOM_DESTROY_MAP_OBJ* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_DESTROY_MAP_OBJ(SCOM_TYPE(25));
     return GfReqSmallCom::addRequest(request);
@@ -985,7 +988,7 @@ bool SCOM_CREATE_MAP_OBJ::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_CREATE_MAP_OBJ::create(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_CREATE_MAP_OBJ::create(unsigned int a0, unsigned int a1) {
 #line 1080
     SCOM_CREATE_MAP_OBJ* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CREATE_MAP_OBJ(SCOM_TYPE(26));
     request->m_value = a0;
@@ -993,7 +996,7 @@ unsigned long SCOM_CREATE_MAP_OBJ::create(unsigned int a0, unsigned int a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_LOADING::create(unsigned int a0, bool a1) {
+GF_SCOM_HANDLE* SCOM_LOADING::create(unsigned int a0, bool a1) {
 #line 1149
     SCOM_LOADING* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_LOADING(SCOM_TYPE(28));
     request->m_value = a0;
@@ -1001,14 +1004,14 @@ unsigned long SCOM_LOADING::create(unsigned int a0, bool a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_DESTROY_GMK_SET::create(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_DESTROY_GMK_SET::create(unsigned int a0) {
 #line 1368
     SCOM_DESTROY_GMK_SET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_DESTROY_GMK_SET(SCOM_TYPE(38));
     request->m_value = a0;
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_CREATE_GMK_SET::create(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_CREATE_GMK_SET::create(unsigned int a0) {
 #line 1384
     SCOM_CREATE_GMK_SET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CREATE_GMK_SET(SCOM_TYPE(39));
     request->m_value = a0;
@@ -1043,17 +1046,21 @@ bool SCOM_OBJ_ALPHA::exec(fw::UpdateInfo const& info) {
     return false;
 }
 
-unsigned long SCOM_OBJ_ALPHA::create(GF_OBJ_HANDLE* handle, float time, float alpha) {
+SCOM_OBJ_ALPHA::SCOM_OBJ_ALPHA(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, float time, float alpha)
+    : SCOM(SCOM_TYPE(40), handle), m_obj(obj), m_time(time), m_elapsed(0.0f), m_alpha(alpha),
+      m_startAlpha(-1.0f), m_isPauseStop(false) {}
+
+GF_SCOM_HANDLE* SCOM_OBJ_ALPHA::create(GF_OBJ_HANDLE* handle, float time, float alpha) {
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 1434
     return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_ALPHA(GfReqSmallCom::sys()->newHandle(), handle, time, alpha));
 }
 
-unsigned long SCOM_OBJ_ALPHA::createEventPause(GF_OBJ_HANDLE* handle, float time, float alpha) {
+GF_SCOM_HANDLE* SCOM_OBJ_ALPHA::createEventPause(GF_OBJ_HANDLE* handle, float time, float alpha) {
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 1442
     SCOM_OBJ_ALPHA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_ALPHA(GfReqSmallCom::sys()->newHandle(), handle, time, alpha);
@@ -1080,7 +1087,7 @@ void SCOM_OBJ_ALPHA::createWeapon(GF_OBJ_HANDLE* handle, float time, float alpha
 
 SCOM_OBJ_VFADE::SCOM_OBJ_VFADE(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts,
                                VFACC acc, VFEFF effect, bool useKeyFrame, bool isOtherPartsOff)
-    : SCOM(SCOM_TYPE(68), reinterpret_cast<unsigned long>(handle)), m_obj(obj), m_time(time), m_elapsed(0.0f),
+    : SCOM(SCOM_TYPE(68), handle), m_obj(obj), m_time(time), m_elapsed(0.0f),
       m_ratio(ratio), m_startRatio(-1.0f), m_parts(parts), m_acc(acc), m_effect(effect), m_keys(),
       m_isOtherPartsOff(isOtherPartsOff), pad_71(false) {
     if (useKeyFrame) {
@@ -1193,33 +1200,33 @@ static inline bool checkVFadeEffect(GF_OBJ_HANDLE* obj, unsigned int& effect) {
     return true;
 }
 
-inline unsigned long SCOM_OBJ_VFADE::create(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc,
+inline GF_SCOM_HANDLE* SCOM_OBJ_VFADE::create(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc,
                                             VFEFF effect) {
 #line 1691
     SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE(
-        reinterpret_cast<GF_SCOM_HANDLE*>(GfReqSmallCom::sys()->newHandle()), obj, time, ratio, parts, acc, effect, false, false);
+        GfReqSmallCom::sys()->newHandle(), obj, time, ratio, parts, acc, effect, false, false);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_OBJ_VFADE::createParts(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc) {
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createParts(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc) {
     DataParamAcc param(obj);
     unsigned int type = param.getAttribute(-1, false);
     if (!checkVFadeEffect(obj, type)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     return create(obj, time, ratio, parts, acc, VFEFF(type));
 }
 
-unsigned long SCOM_OBJ_VFADE::createPartsWithSingle(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts,
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createPartsWithSingle(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts,
                                                     VFACC acc) {
     DataParamAcc param(obj);
     unsigned int type = param.getAttribute(-1, false);
     if (!checkVFadeEffect(obj, type)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 1746
     SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE(
-        reinterpret_cast<GF_SCOM_HANDLE*>(GfReqSmallCom::sys()->newHandle()), obj, time, ratio, parts, acc, VFEFF(type), false, true);
+        GfReqSmallCom::sys()->newHandle(), obj, time, ratio, parts, acc, VFEFF(type), false, true);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
@@ -1231,7 +1238,7 @@ float SCOM_OBJ_VFADE::createDead(GF_OBJ_HANDLE* obj, unsigned int effect) {
     if (GfObjUtil::getVolumeFade(obj) != nullptr) {
 #line 1711
         SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE(
-            reinterpret_cast<GF_SCOM_HANDLE*>(GfReqSmallCom::sys()->newHandle()), obj, 1.0f, 1.0f, VFPARTS(-1), VFACC(0), VFEFF(effect), true, false);
+            GfReqSmallCom::sys()->newHandle(), obj, 1.0f, 1.0f, VFPARTS(-1), VFACC(0), VFEFF(effect), true, false);
         GfReqSmallCom::addRequestParallel(request);
         if (request != nullptr) {
             request->pad_71 = true;
@@ -1241,12 +1248,12 @@ float SCOM_OBJ_VFADE::createDead(GF_OBJ_HANDLE* obj, unsigned int effect) {
     return time;
 }
 
-unsigned long SCOM_OBJ_VFADE::createBattle(GF_OBJ_HANDLE* obj, float ratio, unsigned int effect) {
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createBattle(GF_OBJ_HANDLE* obj, float ratio, unsigned int effect) {
     if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (!checkVFadeEffect(obj, effect)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     return create(obj, 0.0f, ratio, VFPARTS(-1), VFACC(4), VFEFF(effect));
 }
@@ -1260,7 +1267,7 @@ void SCOM_OBJ_VFADE::fn_710055E1A4(GF_OBJ_HANDLE* obj, float ratio, unsigned int
     }
 #line 1792
     SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE(
-        reinterpret_cast<GF_SCOM_HANDLE*>(GfReqSmallCom::sys()->newHandle()), obj, 0.0f, ratio, VFPARTS(-1), VFACC(4), VFEFF(effect), false, false);
+        GfReqSmallCom::sys()->newHandle(), obj, 0.0f, ratio, VFPARTS(-1), VFACC(4), VFEFF(effect), false, false);
     if (request != nullptr) {
         fw::UpdateInfo info;
         info.m_speed = 1.0f;
@@ -1270,10 +1277,10 @@ void SCOM_OBJ_VFADE::fn_710055E1A4(GF_OBJ_HANDLE* obj, float ratio, unsigned int
     }
 }
 
-unsigned long SCOM_OBJ_VFADE::createBattleParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int,
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createBattleParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int,
                                                 VFPARTS parts) {
     if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfObjAcc acc(obj);
     switch (acc.getType()) {
@@ -1292,7 +1299,7 @@ unsigned long SCOM_OBJ_VFADE::createBattleParts(GF_OBJ_HANDLE* obj, float time, 
     return createPartsWithSingle(obj, time, ratio, parts, VFACC(4));
 }
 
-unsigned long SCOM_QUEST_REACH::createDiscoverLandmark(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_QUEST_REACH::createDiscoverLandmark(unsigned int a0) {
 #line 1944
     SCOM_QUEST_REACH* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_REACH(SCOM_TYPE(42));
     request->m_value = 1;
@@ -1301,7 +1308,7 @@ unsigned long SCOM_QUEST_REACH::createDiscoverLandmark(unsigned int a0) {
     return createArriveLandmark(a0);
 }
 
-unsigned long SCOM_QUEST_REACH::createArriveLandmark(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_QUEST_REACH::createArriveLandmark(unsigned int a0) {
 #line 1951
     SCOM_QUEST_REACH* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_REACH(SCOM_TYPE(42));
     request->m_value = 2;
@@ -1309,7 +1316,7 @@ unsigned long SCOM_QUEST_REACH::createArriveLandmark(unsigned int a0) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_QUEST_REACH::createArrivePlace(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_QUEST_REACH::createArrivePlace(unsigned int a0) {
 #line 1957
     SCOM_QUEST_REACH* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_REACH(SCOM_TYPE(42));
     request->m_value = 3;
@@ -1317,7 +1324,7 @@ unsigned long SCOM_QUEST_REACH::createArrivePlace(unsigned int a0) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ITEM_USE::create(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_ITEM_USE::create(unsigned int a0, unsigned int a1) {
 #line 1972
     SCOM_ITEM_USE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ITEM_USE(SCOM_TYPE(69));
     request->m_item = a0;
@@ -1325,21 +1332,21 @@ unsigned long SCOM_ITEM_USE::create(unsigned int a0, unsigned int a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_ACCESS_TARGET::create(GF_OBJ_HANDLE* a0) {
+GF_SCOM_HANDLE* SCOM_ACCESS_TARGET::create(GF_OBJ_HANDLE* a0) {
 #line 2202
     SCOM_ACCESS_TARGET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACCESS_TARGET(SCOM_TYPE(46));
     request->m_target = a0;
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_TARGET_UI::create(GF_OBJ_HANDLE* a0) {
+GF_SCOM_HANDLE* SCOM_TARGET_UI::create(GF_OBJ_HANDLE* a0) {
 #line 2219
     SCOM_TARGET_UI* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_TARGET_UI(SCOM_TYPE(48));
     request->m_target = a0;
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_SET_FLAG::create(unsigned int a0, unsigned int a1, unsigned int a2) {
+GF_SCOM_HANDLE* SCOM_SET_FLAG::create(unsigned int a0, unsigned int a1, unsigned int a2) {
 #line 2259
     SCOM_SET_FLAG* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_SET_FLAG(SCOM_TYPE(49));
     request->m_value = a0;
@@ -1348,87 +1355,92 @@ unsigned long SCOM_SET_FLAG::create(unsigned int a0, unsigned int a1, unsigned i
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_SET_CAMTYPE::create(int a0) {
+GF_SCOM_HANDLE* SCOM_SET_CAMTYPE::create(int a0) {
 #line 2273
     SCOM_SET_CAMTYPE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_SET_CAMTYPE(SCOM_TYPE(50));
     request->m_cameraType = a0;
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_EXEC_CURRENT_BLADE::create(unsigned int a0) {
+SCOM_EXEC_CURRENT_BLADE::SCOM_EXEC_CURRENT_BLADE(GF_SCOM_HANDLE* handle, unsigned int value)
+    : SCOM(SCOM_TYPE(79), handle), m_value(value) {}
+
+GF_SCOM_HANDLE* SCOM_EXEC_CURRENT_BLADE::create(unsigned int a0) {
 #line 6375
-    SCOM_EXEC_CURRENT_BLADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_EXEC_CURRENT_BLADE(SCOM_TYPE(79));
-    request->m_value = a0;
+    SCOM_EXEC_CURRENT_BLADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_EXEC_CURRENT_BLADE(GfReqSmallCom::sys()->newHandle(), a0);
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_NIA_BLADE::create(bool a0) {
+GF_SCOM_HANDLE* SCOM_NIA_BLADE::create(bool a0) {
 #line 3291
     SCOM_NIA_BLADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_NIA_BLADE(SCOM_TYPE(83));
     request->m_value = a0;
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_FIELD_SKILL::create(unsigned int a0) {
+SCOM_FIELD_SKILL::SCOM_FIELD_SKILL(GF_SCOM_HANDLE* handle, unsigned int value, unsigned int value2)
+    : SCOM(SCOM_TYPE(56), handle), m_value(value), m_value2(value2) {}
+
+GF_SCOM_HANDLE* SCOM_FIELD_SKILL::create(unsigned int a0) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 4208
-    SCOM_FIELD_SKILL* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_SKILL(SCOM_TYPE(56));
-    request->m_value = a0;
-    request->m_value2 = 0;
+    SCOM_FIELD_SKILL* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_SKILL(GfReqSmallCom::sys()->newHandle(), a0, 0);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_SKILL::createWithBlade(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_FIELD_SKILL::createWithBlade(unsigned int a0, unsigned int a1) {
     if (!a0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 4215
-    SCOM_FIELD_SKILL* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_SKILL(SCOM_TYPE(56));
-    request->m_value = a0;
-    request->m_value2 = a1;
+    SCOM_FIELD_SKILL* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_SKILL(GfReqSmallCom::sys()->newHandle(), a0, a1);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ZONE::create(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_ZONE::create(unsigned int a0) {
 #line 5449
     SCOM_ZONE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ZONE(SCOM_TYPE(67));
     request->m_value = a0;
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_SOLO_REX::create(bool a0) {
+SCOM_SOLO_REX::SCOM_SOLO_REX(GF_SCOM_HANDLE* handle, bool value)
+    : SCOM(SCOM_TYPE(79), handle), m_value(value) {}
+
+GF_SCOM_HANDLE* SCOM_SOLO_REX::create(bool a0) {
 #line 6191
-    SCOM_SOLO_REX* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_SOLO_REX(SCOM_TYPE(79));
-    request->m_value = a0;
+    SCOM_SOLO_REX* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_SOLO_REX(GfReqSmallCom::sys()->newHandle(), a0);
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_REFRESH_COMPASS::create() {
+SCOM_REFRESH_COMPASS::SCOM_REFRESH_COMPASS(GF_SCOM_HANDLE* handle) : SCOM(SCOM_TYPE(79), handle), m_wait(3) {}
+
+GF_SCOM_HANDLE* SCOM_REFRESH_COMPASS::create() {
     if (get()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 6121
-    SCOM_REFRESH_COMPASS* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_REFRESH_COMPASS(SCOM_TYPE(79));
-    request->m_wait = 3;
+    SCOM_REFRESH_COMPASS* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_REFRESH_COMPASS(GfReqSmallCom::sys()->newHandle());
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BATTLE_TASK_RESET::create() {
+SCOM_BATTLE_TASK_RESET::SCOM_BATTLE_TASK_RESET(GF_SCOM_HANDLE* handle) : SCOM(SCOM_TYPE(79), handle), m_wait(3) {}
+
+GF_SCOM_HANDLE* SCOM_BATTLE_TASK_RESET::create() {
     if (get()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 6145
-    SCOM_BATTLE_TASK_RESET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_TASK_RESET(SCOM_TYPE(79));
-    request->m_wait = 3;
+    SCOM_BATTLE_TASK_RESET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_TASK_RESET(GfReqSmallCom::sys()->newHandle());
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createDoor(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createDoor(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(41), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2001
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1438,10 +1450,10 @@ unsigned long SCOM_QUEST_GIMMICK::createDoor(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createElevator(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createElevator(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(42), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2020
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1451,10 +1463,10 @@ unsigned long SCOM_QUEST_GIMMICK::createElevator(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createJump(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createJump(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(37), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2039
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1464,10 +1476,10 @@ unsigned long SCOM_QUEST_GIMMICK::createJump(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createMapGimmick(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createMapGimmick(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(33), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2058
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1477,10 +1489,10 @@ unsigned long SCOM_QUEST_GIMMICK::createMapGimmick(unsigned int id, float time) 
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createWarp(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createWarp(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(38), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2076
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1490,10 +1502,10 @@ unsigned long SCOM_QUEST_GIMMICK::createWarp(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createSalvage(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createSalvage(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(31), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2095
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1503,10 +1515,10 @@ unsigned long SCOM_QUEST_GIMMICK::createSalvage(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createTresure(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createTresure(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(9), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2114
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1516,10 +1528,10 @@ unsigned long SCOM_QUEST_GIMMICK::createTresure(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createEnemyWave(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createEnemyWave(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(58), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2133
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1529,10 +1541,10 @@ unsigned long SCOM_QUEST_GIMMICK::createEnemyWave(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createCamp(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createCamp(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(62), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2152
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1542,10 +1554,10 @@ unsigned long SCOM_QUEST_GIMMICK::createCamp(unsigned int id, float time) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_QUEST_GIMMICK::createCollection(unsigned int id, float time) {
+GF_SCOM_HANDLE* SCOM_QUEST_GIMMICK::createCollection(unsigned int id, float time) {
     if (time > 0.0f) {
         GfPlayFactory::createGimmickTaskComplete(gmk::GmkType(28), id, time);
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2171
     SCOM_QUEST_GIMMICK* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_QUEST_GIMMICK(SCOM_TYPE(43));
@@ -1555,19 +1567,19 @@ unsigned long SCOM_QUEST_GIMMICK::createCollection(unsigned int id, float time) 
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_ENBOOK_IN_BATTLE::create(GF_OBJ_HANDLE* handle) {
+GF_SCOM_HANDLE* SCOM_ENBOOK_IN_BATTLE::create(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
 #line 5464
     return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ENBOOK_IN_BATTLE(SCOM_TYPE(70), GfReqSmallCom::sys()->newHandle(), acc.isValid() ? acc.getBdatId() : 0));
 }
 
-unsigned long SCOM_ENBOOK_DEFEAT_ENEMY::create(GF_OBJ_HANDLE* handle) {
+GF_SCOM_HANDLE* SCOM_ENBOOK_DEFEAT_ENEMY::create(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
 #line 5495
     return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ENBOOK_DEFEAT_ENEMY(SCOM_TYPE(73), GfReqSmallCom::sys()->newHandle(), acc.isValid() ? acc.getBdatId() : 0));
 }
 
-unsigned long SCOM_ENBOOK_DEAD_PLAYER::create(GF_OBJ_HANDLE* handle) {
+GF_SCOM_HANDLE* SCOM_ENBOOK_DEAD_PLAYER::create(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
 #line 5510
     return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ENBOOK_DEAD_PLAYER(SCOM_TYPE(74), GfReqSmallCom::sys()->newHandle(), acc.isValid() ? acc.getBdatId() : 0));
@@ -1578,7 +1590,7 @@ bool SCOM_ENBOOK_BOSS_TIME::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ENBOOK_BOSS_TIME::create(GF_OBJ_HANDLE* handle, unsigned int time) {
+GF_SCOM_HANDLE* SCOM_ENBOOK_BOSS_TIME::create(GF_OBJ_HANDLE* handle, unsigned int time) {
     DataParamAcc acc(handle);
 #line 5480
     return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ENBOOK_BOSS_TIME(SCOM_TYPE(72), GfReqSmallCom::sys()->newHandle(), acc.isValid() ? acc.getBdatId() : 0, time));
@@ -1595,12 +1607,12 @@ bool SCOM_POPUP::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-SCOM_POPUP::SCOM_POPUP(unsigned long handle, const GfMenuObjPopup::OpenParam& param)
+SCOM_POPUP::SCOM_POPUP(GF_SCOM_HANDLE* handle, const GfMenuObjPopup::OpenParam& param)
     : SCOM(SCOM_TYPE(76), handle), m_param(param), m_wait(20) {}
 
-unsigned long SCOM_POPUP::createAffinity(unsigned int a0, unsigned int a1, unsigned int a2) {
+GF_SCOM_HANDLE* SCOM_POPUP::createAffinity(unsigned int a0, unsigned int a1, unsigned int a2) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {5, a0, a1, a2};
 #line 5674
@@ -1608,9 +1620,9 @@ unsigned long SCOM_POPUP::createAffinity(unsigned int a0, unsigned int a1, unsig
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createIdea(unsigned int a0, unsigned int a1, unsigned int a2) {
+GF_SCOM_HANDLE* SCOM_POPUP::createIdea(unsigned int a0, unsigned int a1, unsigned int a2) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {3, a0, a1, a2};
 #line 5705
@@ -1618,9 +1630,9 @@ unsigned long SCOM_POPUP::createIdea(unsigned int a0, unsigned int a1, unsigned 
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createPouch(unsigned int a0, unsigned int a1, unsigned int a2) {
+GF_SCOM_HANDLE* SCOM_POPUP::createPouch(unsigned int a0, unsigned int a1, unsigned int a2) {
     if (GfGameManager::isStartGame() || a0 == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {2, a0, a1, a2};
 #line 5719
@@ -1628,9 +1640,9 @@ unsigned long SCOM_POPUP::createPouch(unsigned int a0, unsigned int a1, unsigned
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createDevelop(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_POPUP::createDevelop(unsigned int a0, unsigned int a1) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {6, a0, a1, 0};
 #line 5661
@@ -1638,9 +1650,9 @@ unsigned long SCOM_POPUP::createDevelop(unsigned int a0, unsigned int a1) {
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createCrystalOK(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_POPUP::createCrystalOK(unsigned int a0) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {10, a0, 0, 0};
 #line 5745
@@ -1648,21 +1660,21 @@ unsigned long SCOM_POPUP::createCrystalOK(unsigned int a0) {
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createQuest(QuestID id) {
+GF_SCOM_HANDLE* SCOM_POPUP::createQuest(QuestID id) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (!QuestListAcc::get()->getListVisible(id)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {9, id.m_id, 0, 0};
 #line 5607
     return GfReqSmallCom::addRequestParallel(
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
-unsigned long SCOM_POPUP::createMercenaryReturn(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_POPUP::createMercenaryReturn(unsigned int a0, unsigned int a1) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {8, a0, a1, GfDataMercenaries::getTeamLeader(a1)};
 #line 5620
@@ -1679,9 +1691,9 @@ void SCOM_POPUP::cancelMercenaryReturn(unsigned int mapId, unsigned int teamId) 
     GfMenuObjPopup::remove(param);
 }
 
-unsigned long SCOM_POPUP::createMercenaryAdd(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_POPUP::createMercenaryAdd(unsigned int a0) {
     if (a0 == 0 || GfGameManager::isStartGame() || !GfGameCond::isGameCond(2097)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     unsigned int mapId = GfDataMercenaries::getMissionMapID(a0);
     GfMenuObjPopup::OpenParam param = {7, mapId, 0, 0};
@@ -1690,15 +1702,15 @@ unsigned long SCOM_POPUP::createMercenaryAdd(unsigned int a0) {
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createAchievement(unsigned int blade, unsigned int line, unsigned int level) {
+GF_SCOM_HANDLE* SCOM_POPUP::createAchievement(unsigned int blade, unsigned int line, unsigned int level) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (!GfGameManager::isGameTypeIra() && !GfMenuObjUtil::getMenuCondition(15)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (GfGameUtil::setupSaveAchievementPopup(blade, line, level)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {4, blade, line, level};
 #line 5692
@@ -1706,9 +1718,9 @@ unsigned long SCOM_POPUP::createAchievement(unsigned int blade, unsigned int lin
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createArts(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_POPUP::createArts(unsigned int a0, unsigned int a1) {
     if (GfGameManager::isStartGame()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {1, a0, GfBdatBtl::get()->getArtsDrWpnType(a1), a1};
 #line 5732
@@ -1716,10 +1728,10 @@ unsigned long SCOM_POPUP::createArts(unsigned int a0, unsigned int a1) {
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createChBtlNewChallenge(unsigned int) {
+GF_SCOM_HANDLE* SCOM_POPUP::createChBtlNewChallenge(unsigned int) {
     if (GfGameManager::isStartGame() || !GfGameManager::isInstalledBattleArenaContents() || GfItemUtil::getItemBoxCount(25443) == 0 ||
         GfGameFlag::getLocal(1, 35337) == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {10, 47, 0, 0};
 #line 5765
@@ -1727,9 +1739,9 @@ unsigned long SCOM_POPUP::createChBtlNewChallenge(unsigned int) {
         new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_POPUP(GfReqSmallCom::sys()->newHandle(), param));
 }
 
-unsigned long SCOM_POPUP::createCraft(unsigned int driver, unsigned int a1, unsigned int a2) {
+GF_SCOM_HANDLE* SCOM_POPUP::createCraft(unsigned int driver, unsigned int a1, unsigned int a2) {
     if (GfGameManager::isStartGame() || GfDataDriver::isActivateUnuse(driver)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObjPopup::OpenParam param = {11, driver, a1, a2};
 #line 5782
@@ -1765,7 +1777,7 @@ bool SCOM_ACHIEV_INC::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-SCOM_ACHIEV_INC::SCOM_ACHIEV_INC(unsigned long handle, unsigned int type, int value, unsigned int blade)
+SCOM_ACHIEV_INC::SCOM_ACHIEV_INC(GF_SCOM_HANDLE* handle, unsigned int type, int value, unsigned int blade)
     : SCOM(SCOM_TYPE(0x38), handle), m_value(type), m_value2(value) {
     if (type == 0x22) {
         ++s_countSalvageShop;
@@ -1775,14 +1787,14 @@ SCOM_ACHIEV_INC::SCOM_ACHIEV_INC(unsigned long handle, unsigned int type, int va
     }
 }
 
-unsigned long SCOM_ACHIEV_INC::create(unsigned int type, int value, unsigned int blade) {
+GF_SCOM_HANDLE* SCOM_ACHIEV_INC::create(unsigned int type, int value, unsigned int blade) {
 #line 3345
     SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), type, value, blade);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ACHIEV_INC::createParty(unsigned int type, int value) {
+GF_SCOM_HANDLE* SCOM_ACHIEV_INC::createParty(unsigned int type, int value) {
 #line 3351
     SCOM_ACHIEV_INC* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         SCOM_ACHIEV_INC(GfReqSmallCom::sys()->newHandle(), type, value, 0);
@@ -1804,10 +1816,10 @@ void SCOM_ACHIEV_INC::addTotalCount(unsigned int type, unsigned int value) {
     GfDataAchievement::addTotalCount(type, value);
 }
 
-unsigned long SCOM_ACHIEV_INC::createBladeArts(GF_OBJ_HANDLE* handle, unsigned int arts) {
+GF_SCOM_HANDLE* SCOM_ACHIEV_INC::createBladeArts(GF_OBJ_HANDLE* handle, unsigned int arts) {
     DataParamAcc acc(handle);
     if (!acc.isValid()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     unsigned int slot = 0;
     for (; slot < 3; slot++) {
@@ -1816,7 +1828,7 @@ unsigned long SCOM_ACHIEV_INC::createBladeArts(GF_OBJ_HANDLE* handle, unsigned i
         }
     }
     if (slot >= 3) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     unsigned int blade = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
     GfGameUtilQuestArts::calcQuestArtsCount(blade, slot);
@@ -1835,13 +1847,13 @@ unsigned long SCOM_ACHIEV_INC::createBladeArts(GF_OBJ_HANDLE* handle, unsigned i
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ACHIEV_INC::createBladeArtsSp(GF_OBJ_HANDLE* handle, unsigned int arts) {
+GF_SCOM_HANDLE* SCOM_ACHIEV_INC::createBladeArtsSp(GF_OBJ_HANDLE* handle, unsigned int arts) {
     if (arts == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     DataParamAcc acc(handle);
     if (!acc.isValid() || (acc.getBladeArtsEx(false) != arts && acc.getBladeArtsEx2(false) != arts)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     unsigned int blade = acc.getBlade(-1, false);
     if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
@@ -1855,10 +1867,10 @@ unsigned long SCOM_ACHIEV_INC::createBladeArtsSp(GF_OBJ_HANDLE* handle, unsigned
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_ACHIEV_INC::createBladeNArts(GF_OBJ_HANDLE* handle) {
+GF_SCOM_HANDLE* SCOM_ACHIEV_INC::createBladeNArts(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
     if (!acc.isValid()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     unsigned int blade = acc.getBlade(-1, false);
     if (TUnk_E43D70::s_instance->fn_710062DF00(blade)) {
@@ -2483,7 +2495,7 @@ GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createMercenariesLeader(unsigned int id) {
 }
 
 // the queued or running request with that handle, or nullptr (the name is not the original's)
-static SCOM* findRequest(unsigned long handle) {
+static SCOM* findRequest(GF_SCOM_HANDLE* handle) {
     GfReqSmallCom* com = GfReqSmallCom::sys();
     if (com == nullptr) {
         return nullptr;
@@ -2502,7 +2514,7 @@ static SCOM* findRequest(unsigned long handle) {
 }
 
 void SCOM_FIELD_VOICE::playStop(GF_SCOM_HANDLE* handle) {
-    if (SCOM_FIELD_VOICE* request = static_cast<SCOM_FIELD_VOICE*>(findRequest(reinterpret_cast<unsigned long>(handle)))) {
+    if (SCOM_FIELD_VOICE* request = static_cast<SCOM_FIELD_VOICE*>(findRequest(handle))) {
         request->m_flagD3 = true;
     }
 }
@@ -2519,16 +2531,16 @@ GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createJump(const ParamObj& obj) {
     return create(obj, CV_FIELD(0), CV_PRIO(1));
 }
 
-unsigned long SCOM_FIELD_VOICE::createLandmark() {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createLandmark() {
     if (GfGameManager::isBattle()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (GfGameScene::sys() != nullptr && GfGameScene::sys()->m_value634 < 60) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     int party = fn_71005680B0();
     if (party == -1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     bool torna = GfGameManager::isGameTypeIra();
     GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2544,28 +2556,28 @@ unsigned long SCOM_FIELD_VOICE::createLandmark() {
         hp = acc.getHp();
     }
     if (hp == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 4611
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE(true);
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(driver), CV_FIELD(5), CV_PRIO(1));
     request->add(ParamObj(partner), CV_FIELD(5), CV_PRIO(3));
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_VOICE::createUnexplored() {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createUnexplored() {
     if (GfGameManager::isBattle()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (GfGameScene::sys() != nullptr && GfGameScene::sys()->m_value634 < 60) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     int party = fn_71005680B0();
     if (party == -1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     bool torna = GfGameManager::isGameTypeIra();
     GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2581,19 +2593,19 @@ unsigned long SCOM_FIELD_VOICE::createUnexplored() {
         hp = acc.getHp();
     }
     if (hp == 0 || !GfGameObj::isValidGameObj(driver, true, nullptr)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 4649
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE(true);
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(driver), CV_FIELD(6), CV_PRIO(1));
     request->add(ParamObj(partner), CV_FIELD(6), CV_PRIO(3));
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_VOICE::createLevelup(const ParamObj& obj) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createLevelup(const ParamObj& obj) {
     unsigned int party = GfObjUtil::getPartyID(obj.m_handle);
     if (party != static_cast<unsigned int>(-1)) {
         GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2604,7 +2616,7 @@ unsigned long SCOM_FIELD_VOICE::createLevelup(const ParamObj& obj) {
                 hp = acc.getHp();
             }
             if (hp == 0) {
-                return -1;
+                return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
             }
         }
     }
@@ -2612,24 +2624,24 @@ unsigned long SCOM_FIELD_VOICE::createLevelup(const ParamObj& obj) {
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         SCOM_FIELD_VOICE(GfReqSmallCom::sys()->newHandle(), !GfGameManager::isTalking());
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(obj, CV_FIELD(8), CV_PRIO(3));
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_VOICE::createLevelupForCamp(const ParamObj& obj) {
-    unsigned long handle = createLevelup(obj);
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createLevelupForCamp(const ParamObj& obj) {
+    GF_SCOM_HANDLE* handle = createLevelup(obj);
     if (SCOM_FIELD_VOICE* request = static_cast<SCOM_FIELD_VOICE*>(findRequest(handle))) {
         request->m_stopOnEvent = false;
     }
     return handle;
 }
 
-unsigned long SCOM_FIELD_VOICE::createExitInn() {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createExitInn() {
     int party = fn_71005680B0();
     if (party == -1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     bool torna = GfGameManager::isGameTypeIra();
     GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2645,12 +2657,12 @@ unsigned long SCOM_FIELD_VOICE::createExitInn() {
         hp = acc.getHp();
     }
     if (hp == 0 || !GfGameObj::isValidGameObj(partner, true, nullptr)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 4715
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE();
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(partner), CV_FIELD(9), CV_PRIO(1));
     request->add(ParamObj(driver), CV_FIELD(9), CV_PRIO(1));
@@ -2658,12 +2670,12 @@ unsigned long SCOM_FIELD_VOICE::createExitInn() {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_VOICE::createMercenariesStart(unsigned int id) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createMercenariesStart(unsigned int id) {
     unsigned int blade = fn_7100567A44();
 #line 4793
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE();
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(4, id), CV_FIELD(15), CV_PRIO(1));
     if (blade != 0) {
@@ -2686,12 +2698,12 @@ unsigned int SCOM_FIELD_VOICE::fn_7100567A44() {
     return drivers[ml::mtRand(drivers.size())];
 }
 
-unsigned long SCOM_FIELD_VOICE::createMercenariesEnd(unsigned int id) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createMercenariesEnd(unsigned int id) {
     unsigned int blade = fn_7100567A44();
 #line 4810
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE();
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(4, id), CV_FIELD(16), CV_PRIO(1));
     if (blade != 0) {
@@ -2700,12 +2712,12 @@ unsigned long SCOM_FIELD_VOICE::createMercenariesEnd(unsigned int id) {
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_VOICE::createMercenariesResult(unsigned int id) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createMercenariesResult(unsigned int id) {
     unsigned int blade = fn_7100567A44();
 #line 4827
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE();
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(4, id), CV_FIELD(17), CV_PRIO(1));
     if (blade != 0) {
@@ -2726,7 +2738,7 @@ GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createAchievement(unsigned int id, unsigned
     return GfFieldVoice::playVoice(obj, CV_FIELD(25), level / 3, level % 3, CV_PRIO(1));
 }
 
-unsigned long SCOM_FIELD_VOICE::createSkipTravel(bool start) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createSkipTravel(bool start) {
     CV_FIELD field = start ? CV_FIELD(19) : CV_FIELD(20);
     int party = fn_71005680B0();
     if (party != -1) {
@@ -2742,13 +2754,13 @@ unsigned long SCOM_FIELD_VOICE::createSkipTravel(bool start) {
             GfReqSmallCom::addRequestParallel(request);
         }
     }
-    return -1;
+    return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
 }
 
-unsigned long SCOM_FIELD_VOICE::createRestart(CV_FIELD field) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createRestart(CV_FIELD field) {
     int party = fn_71005680B0();
     if (party == -1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     bool torna = GfGameManager::isGameTypeIra();
     GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2764,12 +2776,12 @@ unsigned long SCOM_FIELD_VOICE::createRestart(CV_FIELD field) {
         hp = acc.getHp();
     }
     if (hp == 0 || !GfGameObj::isValidGameObj(driver, true, nullptr)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 4886
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE(true);
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(driver), field, CV_PRIO(1), 0.5f);
     request->add(ParamObj(partner), field, CV_PRIO(1), 0.5f);
@@ -2797,7 +2809,7 @@ int SCOM_FIELD_VOICE::fn_71005680B0() {
     return parties[ml::mtRand(parties.size())];
 }
 
-unsigned long SCOM_FIELD_VOICE::createAchievementAll(unsigned int id) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createAchievementAll(unsigned int id) {
     unsigned int driver = GfDataBlade::getSetDriver(id);
     if (driver == 0) {
         driver = GfDataBlade::getCreator(id);
@@ -2805,7 +2817,7 @@ unsigned long SCOM_FIELD_VOICE::createAchievementAll(unsigned int id) {
 #line 4931
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE();
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(4, id), CV_FIELD(27), CV_PRIO(1));
     if (driver != 0) {
@@ -2818,16 +2830,16 @@ GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createEngage(unsigned int id) {
     return GfFieldVoice::playVoice(ParamObj(4, id), CV_FIELD(36), 0, 0, CV_PRIO(1));
 }
 
-unsigned long SCOM_FIELD_VOICE::createBadWeather() {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createBadWeather() {
     if (GfGameManager::isBattle()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     if (GfGameManager::isGameTypeIra()) {
         return createChangeWeatherIra();
     }
     int party = fn_71005680B0();
     if (party == -1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     bool torna = GfGameManager::isGameTypeIra();
     GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2843,25 +2855,25 @@ unsigned long SCOM_FIELD_VOICE::createBadWeather() {
         hp = acc.getHp();
     }
     if (hp == 0 || !GfGameObj::isValidGameObj(partner, true, nullptr)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 5061
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE(true);
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(partner), CV_FIELD(30), CV_PRIO(1));
     request->add(ParamObj(driver), CV_FIELD(30), CV_PRIO(1));
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_FIELD_VOICE::createTime(CV_FIELD field) {
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createTime(CV_FIELD field) {
     if (GfGameManager::isBattle()) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     int party = fn_71005680B0();
     if (party == -1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     bool torna = GfGameManager::isGameTypeIra();
     GF_OBJ_HANDLE* driver = GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0));
@@ -2877,12 +2889,12 @@ unsigned long SCOM_FIELD_VOICE::createTime(CV_FIELD field) {
         hp = acc.getHp();
     }
     if (hp == 0 || !GfGameObj::isValidGameObj(driver, true, nullptr)) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 5142
     SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE(true);
     if (request == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     request->add(ParamObj(driver), field, CV_PRIO(1));
     request->add(ParamObj(partner), field, CV_PRIO(1));
@@ -3070,14 +3082,14 @@ GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createSkillGetIra(unsigned int blade) {
     return createDriverForIra(blade, names);
 }
 
-unsigned long SCOM_ADD_ETHER::create(int a0) {
+GF_SCOM_HANDLE* SCOM_ADD_ETHER::create(int a0) {
     GfGameUtil::addEther(a0);
-    return -1;
+    return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
 }
 
-unsigned long SCOM_ADD_DEVELOP::create(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_DEVELOP::create(unsigned int a0, unsigned int a1) {
     if (!a0 || !a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 464
     SCOM_ADD_DEVELOP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_DEVELOP(SCOM_TYPE(11));
@@ -3086,7 +3098,7 @@ unsigned long SCOM_ADD_DEVELOP::create(unsigned int a0, unsigned int a1) {
     return GfReqSmallCom::addRequest(request);
 }
 
-unsigned long SCOM_ADD_DEVELOP::createGmk(unsigned int a0, unsigned int a1) {
+GF_SCOM_HANDLE* SCOM_ADD_DEVELOP::createGmk(unsigned int a0, unsigned int a1) {
     return create(GfDataMap::getFieldZoneId(a0), a1);
 }
 
@@ -3157,9 +3169,9 @@ bool SCOM_ADD_WP::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_ADD_WP::createForBdatid(int driver, int a1, unsigned int a2) {
+GF_SCOM_HANDLE* SCOM_ADD_WP::createForBdatid(int driver, int a1, unsigned int a2) {
     if (!a1) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 382
     SCOM_ADD_WP* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ADD_WP(SCOM_TYPE(7));
@@ -3187,7 +3199,7 @@ bool SCOM_MISSION_COMPLETE::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_MISSION_COMPLETE::create(unsigned int a0) {
+GF_SCOM_HANDLE* SCOM_MISSION_COMPLETE::create(unsigned int a0) {
     int flag = GfGameMercenaries::getMissionFlag(a0);
     if (flag == 2 || flag == 3) {
 #line 560
@@ -3195,7 +3207,7 @@ unsigned long SCOM_MISSION_COMPLETE::create(unsigned int a0) {
         request->m_mission = a0;
         return GfReqSmallCom::addRequest(request);
     }
-    return -1;
+    return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
 }
 
 bool SCOM_SET_FLAG::exec(fw::UpdateInfo const&) {
@@ -3230,13 +3242,19 @@ bool SCOM_CHAR_DEAD::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_CHAR_DEAD::create(GF_OBJ_HANDLE* handle, const MsgObjectNotifyDead& msg) {
+SCOM_CHAR_DEAD::SCOM_CHAR_DEAD(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, const MsgObjectNotifyDead& msg)
+    : SCOM(SCOM_TYPE(51), handle), m_handle(obj), m_msg(1) {
+    m_msg = msg;
+    m_msg.m_cause = nullptr;
+}
+
+GF_SCOM_HANDLE* SCOM_CHAR_DEAD::create(GF_OBJ_HANDLE* handle, const MsgObjectNotifyDead& msg) {
     GfObjAcc acc(handle);
     if (acc.getType() == 5) {
         if (msg.m_deadType == 4) {
             DataParamAcc param(handle);
             if (param.getHp() == 0) {
-                return -1;
+                return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
             }
             SCOM_DESTROY_GAME_OBJ::create(handle, 0.5f, 0);
         }
@@ -3258,10 +3276,7 @@ unsigned long SCOM_CHAR_DEAD::create(GF_OBJ_HANDLE* handle, const MsgObjectNotif
     }
     GfGameObj::addCharDeadMessage(handle, msg);
 #line 2441
-    SCOM_CHAR_DEAD* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CHAR_DEAD(SCOM_TYPE(51));
-    request->m_handle = handle;
-    request->m_msg = msg;
-    request->m_msg.m_cause = nullptr;
+    SCOM_CHAR_DEAD* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CHAR_DEAD(GfReqSmallCom::sys()->newHandle(), handle, msg);
     return GfReqSmallCom::addRequest(request);
 }
 
@@ -3345,11 +3360,13 @@ bool SCOM_CURRENT_BLADE::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_CURRENT_BLADE::create(unsigned int blade) {
+SCOM_CURRENT_BLADE::SCOM_CURRENT_BLADE(GF_SCOM_HANDLE* handle, unsigned int blade)
+    : SCOM(SCOM_TYPE(79), handle), m_value(blade) {}
+
+GF_SCOM_HANDLE* SCOM_CURRENT_BLADE::create(unsigned int blade) {
     SCOM_PARTY_ADD::setCurrentBlade(blade);
 #line 6017
-    SCOM_CURRENT_BLADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CURRENT_BLADE(SCOM_TYPE(79));
-    request->m_value = blade;
+    SCOM_CURRENT_BLADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CURRENT_BLADE(GfReqSmallCom::sys()->newHandle(), blade);
     return GfReqSmallCom::addRequest(request);
 }
 
@@ -3411,31 +3428,31 @@ bool SCOM_BATTLE_ARENA::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-unsigned long SCOM_BATTLE_ARENA::createWin() {
+GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createWin() {
 #line 6217
     SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x4);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BATTLE_ARENA::createLose() {
+GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createLose() {
 #line 6225
     SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x3);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BATTLE_ARENA::createRetry() {
+GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createRetry() {
 #line 6233
     SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x6);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BATTLE_ARENA::createGiveUp() {
+GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createGiveUp() {
 #line 6241
     SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x5);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-unsigned long SCOM_BATTLE_ARENA::createLoseStart() {
+GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createLoseStart() {
 #line 6249
     SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x14);
     return GfReqSmallCom::addRequestParallel(request);
@@ -3525,7 +3542,7 @@ bool SCOM_EXEC_CURRENT_BLADE::exec(fw::UpdateInfo const&) {
 }
 
 SCOM_FADE::Fade SCOM_FADE::s_fades[3];
-unsigned long SCOM_FADE::s_hCreatedReq = -1;
+GF_SCOM_HANDLE* SCOM_FADE::s_hCreatedReq = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
 
 bool SCOM_FADE::exec(fw::UpdateInfo const&) {
     if (!GfMenuFade::isInitialized()) {
@@ -3537,25 +3554,27 @@ bool SCOM_FADE::exec(fw::UpdateInfo const&) {
             s_fades[i].m_slot = -1;
         }
     }
-    s_hCreatedReq = -1;
+    s_hCreatedReq = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     return true;
 }
 
-unsigned long SCOM_FADE::create(unsigned int slot, unsigned int frames, const mm::Col4& color) {
+SCOM_FADE::SCOM_FADE(GF_SCOM_HANDLE* handle) : SCOM(SCOM_TYPE(27), handle) {}
+
+GF_SCOM_HANDLE* SCOM_FADE::create(unsigned int slot, unsigned int frames, const mm::Col4& color) {
     s_fades[slot].m_slot = slot;
     s_fades[slot].m_frames = frames;
     s_fades[slot].m_color = color;
-    if (s_hCreatedReq == static_cast<unsigned long>(-1)) {
+    if (s_hCreatedReq == reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
 #line 1114
-        SCOM_FADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FADE(SCOM_TYPE(27));
+        SCOM_FADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FADE(GfReqSmallCom::sys()->newHandle());
         s_hCreatedReq = GfReqSmallCom::addRequest(request);
     }
     return s_hCreatedReq;
 }
 
-unsigned long SCOM_FADE::createEvent(unsigned int slot, unsigned int frames, const mm::Col4& color) {
+GF_SCOM_HANDLE* SCOM_FADE::createEvent(unsigned int slot, unsigned int frames, const mm::Col4& color) {
     if (frames == 0 && color.a == 0.0f && GfGameEvent::getPlayEventId() == 10657) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     return create(slot, frames, color);
 }
@@ -3579,13 +3598,13 @@ void SCOM_PARTY_ADD::addBlade(unsigned int blade, unsigned int driver, int param
 // Switch 2 keeps no copy of create: its callers build the request in place (removeBlade(unsigned int, bool, bool)
 // at 0x710064BA40), where 3.0.1 Switch 1 calls it (0x710056173C)
 inline
-unsigned long SCOM_PARTY_ADD::create() {
+GF_SCOM_HANDLE* SCOM_PARTY_ADD::create() {
     if (sys() != nullptr) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 2992
     SCOM_PARTY_ADD* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
-        SCOM_PARTY_ADD(reinterpret_cast<GF_SCOM_HANDLE*>(GfReqSmallCom::sys()->newHandle()));
+        SCOM_PARTY_ADD(GfReqSmallCom::sys()->newHandle());
     return GfReqSmallCom::addRequest(request);
 }
 
@@ -3676,9 +3695,9 @@ void SCOM_PARTY_ADD::setIraParty(unsigned int party) {
     create();
 }
 
-unsigned long SCOM_SET_BLADE::create(const RQ_SETUP_BLADE& info) {
+GF_SCOM_HANDLE* SCOM_SET_BLADE::create(const RQ_SETUP_BLADE& info) {
     if (info.m_driver == 0) {
-        return -1;
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     RQ_SETUP_BLADE setup = info;
     if (GfGameManager::isClearGame()) {
@@ -3738,7 +3757,7 @@ GF_SCOM_HANDLE* SCOM_SCRIPT::create(unsigned int id, const char* name, bool flag
     }
 #line 1205
     SCOM_SCRIPT* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_SCRIPT(SCOM_TYPE(29), id, script, flag);
-    return reinterpret_cast<GF_SCOM_HANDLE*>(GfReqSmallCom::addRequestParallel(request));
+    return GfReqSmallCom::addRequestParallel(request);
 }
 
 mm::Vec3 SCOM_PARTY_LEADER::s_pos = mm::Vec3::zero;
@@ -3757,12 +3776,12 @@ bool GfReqSmallCom::isValid(GF_SCOM_HANDLE* handle) {
         return false;
     }
     for (RequestList::iterator it = m_list.begin(); it != m_list.end(); ++it) {
-        if ((*it)->m_handle == reinterpret_cast<unsigned long>(handle)) {
+        if ((*it)->m_handle == handle) {
             return true;
         }
     }
     for (RequestList::iterator it = m_parallelList.begin(); it != m_parallelList.end(); ++it) {
-        if ((*it)->m_handle == reinterpret_cast<unsigned long>(handle)) {
+        if ((*it)->m_handle == handle) {
             return true;
         }
     }

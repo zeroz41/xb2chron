@@ -14,7 +14,7 @@ struct WeatherParam {
         m_resource[0] = '\0';
     }
     char m_resource[8];  // GfBdatMaplist::getMaplistresource's name (GfFieldWeather::setupGame copies it in)
-    WEATYPE m_type;  // the map's weather, its id, time and length (GfFieldWeather's fn_7100280F84 saves them)
+    WEATYPE m_type;  // the map's weather, its id, time and length (GfFieldWeather's fn_71002D7E60 saves them)
     WEATHERID m_id;
     float m_time;
     float m_timeMax;

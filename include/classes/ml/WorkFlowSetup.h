@@ -13,13 +13,13 @@ public:
     virtual bool wkStandbyLogin();  // slot 14
     virtual bool wkStandbyLogout();  // slot 15
 
-    // inline: WorkControl::setFlowSetup builds it in place through WorkUtil::createWork<WorkFlowSetup> (no children;
-    // the parameter names are not the original's)
-    WorkFlowSetup(const char* name, WorkObj* parent) : WorkObj(name, parent, 0) {
-        pad_1b0 = 0;
-    }
+    // out of line on Switch 2 (0x7100BD3C30, which WorkControl::setFlowSetup's WorkUtil::createWork<WorkFlowSetup>
+    // calls; 2.0.0's WorkFlowSetup::WorkFlowSetup(char const*, ml::WorkObj*); no children; the parameter names are
+    // not the original's)
+    WorkFlowSetup(const char* name, WorkObj* parent);
 
-    int pad_1b0;  // 0x1B0 the constructor clears it
+    // 0x1A8 on Switch 2; the constructor clears it and no member of the class reads it (the name is not the original's)
+    int m_reserved;
 };
 }  // namespace ml
 

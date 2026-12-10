@@ -11,7 +11,7 @@ class SCOM_MISSION_COMPLETE : public ::gf::SCOM {
 public:
     explicit SCOM_MISSION_COMPLETE(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(unsigned int);
+    static GF_SCOM_HANDLE* create(unsigned int);
 
     unsigned int m_mission;  // the name is not the original's: the mission create takes
 };

@@ -429,9 +429,15 @@ const char* GfDataField::getFieldSkillVoice(unsigned int driver, unsigned int ca
         case 0x457:
             voice = rsc->getVoiceTableRareBlade(category, 43);
             break;
+        case 0x459:  // Switch 2 adds Hikari (1113) and Pyra (1114)
+            voice = rsc->getVoiceTableRareBlade(category, 44);
+            break;
+        case 0x45A:
+            voice = rsc->getVoiceTableRareBlade(category, 45);
+            break;
         default:
             if (driver - 0x4AD < 200) {
-                unsigned int personality = GfDataBlade::getSDataBlade(driver)->m_personality;
+                unsigned int personality = GfDataBlade::getPersonality(driver);
                 unsigned int id = GfBdatBtl::get()->getBTL_Bl_PersonalityVoiceID(personality);
                 if (id - 0x3D < 0x20) {
                     voice = rsc->getVoiceTableCommonCommonBlade(category, id - 0x3D);
@@ -510,8 +516,8 @@ unsigned int GfDataDriver::getIraFront(unsigned int driver) {
 }
 
 unsigned int GfDataDriver::getIraFromPos(unsigned int driver, PTPOS pos) {
-    mm::mtl::FixedVector<unsigned short, 32> list;
     unsigned int front = getIraFront(driver);
+    mm::mtl::FixedVector<unsigned short, 32> list;
     list.push_back(front);
     getIraBack(list, front);
     for (unsigned short& id : list) {
@@ -523,19 +529,18 @@ unsigned int GfDataDriver::getIraFromPos(unsigned int driver, PTPOS pos) {
 }
 
 unsigned int GfDataDriver::getIraBack(unsigned int driver) {
-    if (driver == 0 || driver - 0x11 >= 9) {
-        return 0;
-    }
-    unsigned int front = getIraFront(driver);
-    mm::mtl::FixedVector<unsigned short, 32> list;
-    getIraBack(list, front);
-    list.push_back(front);
-    for (unsigned short& id : list) {
-        if (!isActivateParty(id)) {
-            continue;
-        }
-        if (getPartyPos(id) == 1) {
-            return id;
+    if (driver - 0x11 < 9) {
+        unsigned int front = getIraFront(driver);
+        mm::mtl::FixedVector<unsigned short, 32> list;
+        getIraBack(list, front);
+        list.push_back(front);
+        for (unsigned short& id : list) {
+            if (!isActivateParty(id)) {
+                continue;
+            }
+            if (getPartyPos(id) == 1) {
+                return id;
+            }
         }
     }
     return 0;
@@ -672,8 +677,7 @@ unsigned int GfDataDriverArts::getNameID(unsigned int arts) {
 unsigned int GfDataDriverArts::getCaptionID(unsigned int arts) {
     unsigned int caption = GfBdatBtl::get()->getArtsDrCaption(arts);
     unsigned int param = static_cast<unsigned short>(Bdat::getValCheck(GfDataBdat::getFP(BDAT_BTL_Condition), "Param01", 0, 2));
-    btl::BattleManager* battle = btl::BattleManager::get();
-    if (param == arts && battle != nullptr && btl::Utility::IsSatisfyCondition(0)) {
+    if (param == arts && btl::BattleManager::get() != nullptr && btl::Utility::IsSatisfyCondition(0)) {
         caption++;
     }
     return caption;
@@ -1478,11 +1482,17 @@ void GfDataUtil::setCameraSide(unsigned char value) {
     GfDataManager::getDataGame()->m_cameraSide = value;
 }
 
+// a table's entry (the name is not the original's). Switch 2 reads s_attributeFileNames as a table of pointers:
+// indexed as an array, clang turns the constant table read in one place into a relative lookup table (offsets)
+inline const char* getFileNameEntry(const char** table, unsigned int index) {
+    return table[index];
+}
+
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B50BE8)
 static const char* s_attributeFileNames[] = {"none", "fire", "water", "wind", "earth", "volt", "ice", "light", "dark"};
 
 const char* GfDataUtil::getAttributeFileName(unsigned int attribute) {
-    return s_attributeFileNames[attribute];
+    return getFileNameEntry(s_attributeFileNames, attribute);
 }
 
 unsigned int GfDataBlade::getStartCommonBlade() {
@@ -1820,8 +1830,8 @@ bool GfDataDriver::isEnableEquipBlade(unsigned int driver, unsigned int blade) {
     if (driver != 4 && blade >= 1005 && blade < 1008) {
         return false;
     }
-    unsigned int creator = GfDataBlade::getCreator(blade);
     if (driver == 1) {
+        unsigned int creator = GfDataBlade::getCreator(blade);
         if (creator == 0) {
             return false;
         }
@@ -1830,6 +1840,7 @@ bool GfDataDriver::isEnableEquipBlade(unsigned int driver, unsigned int blade) {
         }
         return GfGameManager::isRexAwakening();
     }
+    unsigned int creator = GfDataBlade::getCreator(blade);
     return creator != 0 && creator == driver;
 }
 
@@ -1924,14 +1935,16 @@ bool GfDataEvent::isBladeQuestEvent(unsigned int event) {
     GfBdatShop* shop = GfBdatShop::get();
     unsigned int row = shop->getMNU_EventTheaterStart();
     unsigned int end = shop->getMNU_EventTheaterEnd();
+    bool found = false;
+    bool isQuest;
     for (; row < end; row++) {
         if (shop->getMNU_EventTheaterevent_id(row) == event) {
-            goto found;
+            found = true;
+            isQuest = shop->getMNU_EventTheatercategory(row) == 2;
+            break;
         }
     }
-    return false;
-found:
-    return shop->getMNU_EventTheatercategory(row) == 2;
+    return found && isQuest;
 }
 
 unsigned int GfDataMercenaries::getLevelMax() {
@@ -2283,12 +2296,11 @@ const char* GfDataBlade::getName(unsigned int blade, unsigned int kind) {
                 } else {
                     fp = GfDataBdat::getFP(BDAT_bld_bladename);
                 }
-            } else if (game->m_blades[index].m_nameMsg != 0) {
-                msg = game->m_blades[index].m_nameMsg;
-                fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
             } else {
-                msg = game->m_blades[index].m_nameMsgAlt;
-                fp = GfDataBdat::getFP(BDAT_bld_bladename);
+                unsigned int nameMsg = game->m_blades[index].m_nameMsg;
+                unsigned int altMsg = game->m_blades[index].m_nameMsgAlt;
+                msg = nameMsg != 0 ? nameMsg : altMsg;
+                fp = GfDataBdat::getFP(nameMsg != 0 ? BDAT_chr_bl_ms : BDAT_bld_bladename);
             }
             if (msg != 0) {
                 name = Bdat::getMSText(fp, msg);
@@ -2298,13 +2310,17 @@ const char* GfDataBlade::getName(unsigned int blade, unsigned int kind) {
     return name == nullptr ? "" : name;
 }
 
-bool GfDataBlade::getName(unsigned char*& bdat, unsigned int& id, unsigned int blade) {
-    id = 0;
+bool GfDataBlade::fn_710027E010(unsigned char*& bdat, unsigned int& id, unsigned int blade) {
     if (blade == 0) {
         return false;
     }
     unsigned int index = getBladeIndex(blade);
     return getNameWithMsgID(bdat, id, GfDataManager::getDataGame()->m_blades[index]);
+}
+
+bool GfDataBlade::getName(unsigned char*& bdat, unsigned int& id, unsigned int blade) {
+    id = 0;
+    return fn_710027E010(bdat, id, blade);
 }
 
 bool GfDataBlade::isAttachedParty(unsigned int blade) {
@@ -2440,13 +2456,7 @@ unsigned int GfDataBlade::addRareBlade(const SDataBlade& data) {
         setupSDataBladeAchievement(GfDataManager::getDataGame()->m_blades[index], false);
     }
     setActivateReserver(data.m_bladeId);
-    {
-        int driver = getCreator(data.m_bladeId);
-        unsigned int blade = data.m_bladeId;
-        DataParamAcc acc(4, blade, GimmickType(0));
-        GfDataDriver::setActivateWeaponType(driver, acc.getWeaponType(-1, false));
-        GfDataDriver::fn_7100244A44(driver, blade, false);
-    }
+    fn_7100286FC0(getCreator(data.m_bladeId), data.m_bladeId);
     int rank = getTrustRank(data.m_bladeId);
     unsigned int level = getKeyReleaseLevel(data.m_bladeId);
     if (rank > 5 && level < 5) {
@@ -3900,8 +3910,6 @@ bool GfDataNpc::getName(unsigned char*& bdat, unsigned int& id, unsigned int npc
         bdat = GfDataBdat::getFP(BDAT_chr_dr_ms);
     } else if (n < static_cast<int>(GfBdatChrBl::get()->getChrBlEnd())) {
         bdat = GfDataBdat::getFP(BDAT_chr_bl_ms);
-    } else if (npc - 1197 < 226) {
-        bdat = GfDataBdat::getFP(BDAT_bld_bladename);
     } else {
         bdat = GfDataBdat::getFP(BDAT_fld_npcname);
     }
@@ -4512,8 +4520,8 @@ const BladeArtsSlot* GfDataBlade::getArts(unsigned int blade, unsigned int index
 unsigned int GfDataBlade::getArtsEnhance(unsigned int blade, unsigned int index) {
     if (GfDataHana::isValid(blade)) {
         unsigned int bladeIndex = getBladeIndex(blade);
-        SDataGame* game = GfDataManager::getDataGame();
-        return GfBdatItem::get()->getITM_HanaArtsEnhEnhance(game->m_blades[bladeIndex].m_equipHana.m_artsParts[index].m_item);
+        SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
+        return GfBdatItem::get()->getITM_HanaArtsEnhEnhance(data.m_equipHana.m_artsParts[index].m_item);
     }
     return 0;
 }
@@ -5010,11 +5018,11 @@ void GfDataDriver::setEquipAcceHandle(unsigned int driver, unsigned int slot, Gf
 }
 
 void GfDataDriver::setEnableExtendEquipAcce(unsigned int driver, bool flag) {
-    SDataDriver* data = &getSDataDriver(getSDataDriver(driver).m_id);
+    unsigned int id = getSDataDriver(driver).m_id;
     if (flag) {
-        data->m_equipAcceEx |= 0x80000000;
+        getSDataDriver(id).m_equipAcceEx |= 0x80000000;
     } else {
-        data->m_equipAcceEx &= 0x7FFFFFFF;
+        getSDataDriver(id).m_equipAcceEx &= 0x7FFFFFFF;
     }
 }
 
@@ -5187,10 +5195,7 @@ unsigned int GfDataDriver::getFavorite(unsigned int driver, FAVORITE favorite) {
 }
 
 void GfDataDriver::setPouchData(unsigned int driver, unsigned int pouch, const SDataPouch& data) {
-    SDataPouch* dst = getSDataDriver(driver).m_pouches + pouch;
-    dst->m_open = data.m_open;
-    dst->itemId = data.itemId;
-    dst->remainTime = data.remainTime;
+    getSDataDriver(driver).m_pouches[pouch] = data;
 }
 
 bool GfDataDriver::isUsedFavorite(unsigned int driver, FAVORITE favorite) {
@@ -5653,11 +5658,10 @@ const char* GfDataMap::getWeatherSndBeginName(WEATYPE type) {
 }
 
 int GfDataMap::getWeatherType(unsigned int mapId, WEATHERID id) {
-    unsigned int index = id - 1;
-    if (index > 3) {
+    if (id < 1 || id > 4) {
         return 0x15;
     }
-    return GfBdatMaplist::get()->getMaplistw_type(mapId, index);
+    return GfBdatMaplist::get()->getMaplistw_type(mapId, id - 1);
 }
 
 unsigned int GfDataMap::getWeatherIdByWeaType(unsigned int mapId, WEATYPE type) {
@@ -6906,13 +6910,12 @@ unsigned int GfDataBlade::addCommonBlade(const SDataBlade& data) {
         }
         unsigned int index = getBladeIndex(blade);
         GfDataManager::getDataGame()->m_blades[index] = data;
-        GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_bladeId = blade;
-        setupSDataBladeAchievement(GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)], false);
+        index = getBladeIndex(blade);
+        GfDataManager::getDataGame()->m_blades[index].m_bladeId = blade;
+        index = getBladeIndex(blade);
+        setupSDataBladeAchievement(GfDataManager::getDataGame()->m_blades[index], false);
         setActivateReserver(blade);
-        unsigned int creator = getCreator(blade);
-        DataParamAcc acc(4, blade, GimmickType(0));
-        GfDataDriver::setActivateWeaponType(creator, acc.getWeaponType(-1, false));
-        GfDataDriver::fn_7100244A44(creator, blade, false);
+        fn_7100286FC0(getCreator(blade), blade);
         return blade;
     }
     return 0;
@@ -7704,23 +7707,12 @@ bool GfDataEvent::isWatchedEventFlag(unsigned int event) {
 bool GfDataEvent::isWatchedEventFlag(const SDataGame& game, unsigned int event) {
     GfBdatShop* bdat = GfBdatShop::get();
     unsigned int base;
-    if (event - 0x50E3 < 0x1F8) {
+    if (isBladeQuestEvent(event)) {
         base = 0xB6C2;
+    } else if (event - 0x4A39 <= 0x3D) {
+        base = 0xB78B;
     } else {
-        bool category2 = false;
-        for (unsigned int i = bdat->getMNU_EventTheaterStart(), end = bdat->getMNU_EventTheaterEnd(); i < end; i++) {
-            if (bdat->getMNU_EventTheaterevent_id(i) == event) {
-                category2 = bdat->getMNU_EventTheatercategory(i) == 2;
-                break;
-            }
-        }
-        if (category2) {
-            base = 0xB6C2;
-        } else if (event - 0x4A39 <= 0x3D) {
-            base = 0xB78B;
-        } else {
-            return false;
-        }
+        return false;
     }
     unsigned int row = findEventTheaterRow(event);
     if (row == 0) {
@@ -7750,82 +7742,84 @@ unsigned int GfDataEvent::getBladeQuestBlade(unsigned int event) {
     GfBdatShop* shop = GfBdatShop::get();
     unsigned int row = shop->getMNU_EventTheaterStart();
     unsigned int end = shop->getMNU_EventTheaterEnd();
+    unsigned int blade = 0;
     for (; row < end; row++) {
-        if (shop->getMNU_EventTheaterevent_id(row) != event) {
-            continue;
-        }
-        unsigned int blade = shop->getMNU_EventTheaterblade_id(row);
-        if (blade > 1000) {
-            return blade;
-        }
-        switch (shop->getMNU_EventTheatermaincast(row)) {
-        case 1:
-            return 1007;
-        case 2:
-            return 1015;
-        case 3:
-            return 1016;
-        case 4:
-            return 1017;
-        case 5:
-            return 1020;
-        case 6:
-            return 1022;
-        case 7:
-            return 1021;
-        case 8:
-            return 1038;
-        case 9:
-            return 1023;
-        case 11:
-            return 1024;
-        case 12:
-            return 1025;
-        case 13:
-            return 1026;
-        case 14:
-            return 1027;
-        case 15:
-            return 1028;
-        case 16:
-            return 1029;
-        case 17:
-            return 1030;
-        case 18:
-            return 1031;
-        case 19:
-            return 1032;
-        case 20:
-            return 1033;
-        case 21:
-            return 1034;
-        case 22:
-            return 1035;
-        case 23:
-            return 1036;
-        case 24:
-            return 1037;
-        case 25:
-            return 1039;
-        case 26:
-            return 1040;
-        case 27:
-            return 1018;
-        case 28:
-            return 1019;
-        case 29:
-            return 1041;
-        case 30:
-            return 1104;
-        case 34:
-            return 1108;
-        case 35:
-            return 1109;
-        default:
-            return 0;
+        if (shop->getMNU_EventTheaterevent_id(row) == event) {
+            blade = shop->getMNU_EventTheaterblade_id(row);
+            if (blade <= 1000) {
+                switch (shop->getMNU_EventTheatermaincast(row)) {
+                case 1:
+                    return 1007;
+                case 2:
+                    return 1015;
+                case 3:
+                    return 1016;
+                case 4:
+                    return 1017;
+                case 5:
+                    return 1020;
+                case 6:
+                    return 1022;
+                case 7:
+                    return 1021;
+                case 8:
+                    return 1038;
+                case 9:
+                    return 1023;
+                case 11:
+                    return 1024;
+                case 12:
+                    return 1025;
+                case 13:
+                    return 1026;
+                case 14:
+                    return 1027;
+                case 15:
+                    return 1028;
+                case 16:
+                    return 1029;
+                case 17:
+                    return 1030;
+                case 18:
+                    return 1031;
+                case 19:
+                    return 1032;
+                case 20:
+                    return 1033;
+                case 21:
+                    return 1034;
+                case 22:
+                    return 1035;
+                case 23:
+                    return 1036;
+                case 24:
+                    return 1037;
+                case 25:
+                    return 1039;
+                case 26:
+                    return 1040;
+                case 27:
+                    return 1018;
+                case 28:
+                    return 1019;
+                case 29:
+                    return 1041;
+                case 30:
+                    return 1104;
+                case 34:
+                    return 1108;
+                case 35:
+                    return 1109;
+                case 37:  // Switch 2 adds Hikari (1113)
+                    return 1113;
+                default:
+                    return 0;
+                }
+            }
+            break;
         }
     }
-    return 0;
+    return blade;
 }
 
 unsigned int GfDataEvent::getBladeIdByEnentId(unsigned int event) {
@@ -8045,7 +8039,8 @@ int GfDataBlade::getCreator(const SDataGame& game, unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    return game.m_blades[getBladeIndex(blade)].m_creator;
+    unsigned int index = getBladeIndex(blade);
+    return game.m_blades[index].m_creator;
 }
 
 
@@ -8294,7 +8289,7 @@ bool GfDataBlade::getMercenaryName(unsigned char*& bdat, unsigned int& id, unsig
     return id != 0;
 }
 
-unsigned char GfDataBlade::getPersonality(unsigned int blade) {
+unsigned int GfDataBlade::getPersonality(unsigned int blade) {
     return getSDataBlade(blade)->m_personality;
 }
 
@@ -8347,49 +8342,40 @@ bool GfDataMercenaries::getRequestCondition(GfRequestBladeData& data, unsigned i
     if (value != 0) {
         data.m_type = 1;
         data.m_param = value;
-        return true;
-    }
-    value = acc->getRequestBladeRequestAtr(id);
-    if (value != 0) {
+    } else if ((value = acc->getRequestBladeRequestAtr(id)) != 0) {
         data.m_type = 7;
         data.m_param = value;
-        return true;
-    }
-    value = acc->getRequestBladeRequestPerformance(id);
-    if (value != 0) {
+    } else if ((value = acc->getRequestBladeRequestPerformance(id)) != 0) {
         data.m_type = 2;
         data.m_level = value;
-        return true;
-    }
-    value = acc->getRequestBladeRequestRace(id);
-    if (value != 0) {
-        data.m_param = value > 2 ? 1 : value;
+    } else if ((value = acc->getRequestBladeRequestRace(id)) != 0) {
+        if (value > 2) {
+            value = 1;
+        }
         data.m_type = 3;
-        return true;
-    }
-    value = acc->getRequestBladeRequestGender(id);
-    if (value != 0) {
+        data.m_param = value;
+    } else if ((value = acc->getRequestBladeRequestGender(id)) != 0) {
         data.m_type = 4;
         data.m_param = value;
-        return true;
+    } else {
+        value = acc->getRequestBladeRequestArts(id);
+        int level = acc->getRequestBladeRequestArtsLevel(id);
+        if (value != 0) {
+            data.m_type = 5;
+            data.m_param = value;
+            data.m_level = level;
+        } else {
+            value = acc->getRequestBladeRequestFSkill(id);
+            level = acc->getRequestBladeRequestFSLevel(id);
+            if (value == 0) {
+                return false;
+            }
+            data.m_type = 6;
+            data.m_param = value;
+            data.m_level = level;
+        }
     }
-    value = acc->getRequestBladeRequestArts(id);
-    int level = acc->getRequestBladeRequestArtsLevel(id);
-    if (value != 0) {
-        data.m_type = 5;
-        data.m_param = value;
-        data.m_level = level;
-        return true;
-    }
-    value = acc->getRequestBladeRequestFSkill(id);
-    level = acc->getRequestBladeRequestFSLevel(id);
-    if (value != 0) {
-        data.m_type = 6;
-        data.m_param = value;
-        data.m_level = level;
-        return true;
-    }
-    return false;
+    return true;
 }
 
 unsigned int GfDataMercenaries::getBladeWithLeader(unsigned int mission) {
@@ -8437,9 +8423,17 @@ void GfDataBlade::setCreator(unsigned int blade, unsigned int creator) {
         return;
     }
     getSDataBlade(blade)->m_creator = creator;
-    // blade 1050 shares its creator with blade 1022
-    if (blade == 1050) {
+    // blade 1050 shares its creator with blade 1022, blades 1113 and 1114 share theirs
+    switch (blade) {
+    case 1050:
         getSDataBlade(1022)->m_creator = creator;
+        break;
+    case 1113:
+        getSDataBlade(1114)->m_creator = creator;
+        break;
+    case 1114:
+        getSDataBlade(1113)->m_creator = creator;
+        break;
     }
 }
 

@@ -14,6 +14,9 @@
 
 namespace fw {
 
+LocalizeResource::LocalizeResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio)
+    : CommonResource(allocator, prio, 0, 0), m_state(0) {}
+
 // the body stores the tables (an empty one would not): a statement the build compiles away
 LocalizeResource::~LocalizeResource() {
     ;
@@ -126,6 +129,15 @@ RenderResource* RenderResource::request(mm::mtl::IAllocator* allocator, const ch
         resource->update();
     }
     return resource;
+}
+
+RenderResource::RenderResource(mtl::ALLOC_HANDLE handle, LOAD_PRIO prio) : CommonResource(handle, prio, 1, 0x1000) {
+    m_isRender = true;
+}
+
+RenderResource::RenderResource(mm::mtl::IAllocator* allocator, LOAD_PRIO prio)
+    : CommonResource(allocator, prio, 1, 0x1000) {
+    m_isRender = true;
 }
 
 RenderResource::~RenderResource() {}

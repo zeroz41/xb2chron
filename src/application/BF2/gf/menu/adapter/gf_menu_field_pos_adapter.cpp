@@ -14,6 +14,10 @@
 
 namespace gf {
 
+GfMenuFieldPosAdapter::GfMenuFieldPosAdapter(ui::UIObjectPlugin* plugin)
+    : GfMenuAdapter(plugin, false, true), m_offScreen(false), m_handle(0), m_first(true), m_keepAdjusted(false),
+      m_adjusted(false) {}
+
 GfMenuFieldPosAdapter::~GfMenuFieldPosAdapter() {
     ;  // the original's body compiled away; clang skips the table store for an empty one
 }

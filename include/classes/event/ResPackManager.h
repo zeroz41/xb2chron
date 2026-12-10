@@ -11,6 +11,8 @@ class ResPackManager {
 public:
     // inline: CharaObj's ResManager destructor carries it (0x710014C364, 0x710014C384)
     virtual ~ResPackManager() {}  // slot 0
+    // out of line on Switch 2 (0x71000BFE30: ResManager's constructor calls it)
+    ResPackManager();
 
     // the packs: 1.0.0's draw() (0x7100098290) calls ResPack::draw on each of the m_size @0x88 entries @0x8
     // 1.0.0's clear, update and isLoading (0x71000980DC, 0x71000981C8, 0x7100098440; 3.0.1 inlines them:

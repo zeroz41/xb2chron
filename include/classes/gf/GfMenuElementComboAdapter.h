@@ -25,8 +25,7 @@ public:
         GfMenuAdapter::PluginSetup plugin;
     };
     // inline: 3.0.1 has no copy (create builds it in place)
-    GfMenuElementComboAdapter(ui::UIObjectPlugin* plugin, bool changed)
-        : GfMenuAdapter(plugin, true, changed), m_comboId(0), m_routeNo(7), m_converter(nullptr) {}
+    GfMenuElementComboAdapter(ui::UIObjectPlugin* plugin, bool changed);
     virtual ~GfMenuElementComboAdapter();  // slot 0
     virtual void update(fw::UpdateInfo const&);  // slot 2
     static GfMenuElementComboAdapter* create(unsigned int handle, unsigned int type, unsigned int comboId,

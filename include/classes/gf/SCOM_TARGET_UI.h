@@ -12,7 +12,7 @@ class SCOM_TARGET_UI : public ::gf::SCOM {
 public:
     explicit SCOM_TARGET_UI(SCOM_TYPE type) : SCOM(type) {}
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
-    static unsigned long create(GF_OBJ_HANDLE*);
+    static GF_SCOM_HANDLE* create(GF_OBJ_HANDLE*);
 
     // the names are not the original's: what the create functions store (their arguments, in order)
     unsigned char pad_1c[0x4];

@@ -12,7 +12,8 @@ namespace gf {
 // field names are not the original's
 class GfGameDepopMeterManager : public ::mm::mtl::PtrSingleton< ::gf::GfGameDepopMeterManager> {
 public:
-    explicit GfGameDepopMeterManager(unsigned int updateCount) : m_updateCount(updateCount), m_cursor(m_meters.end()) {}
+    // out of line on Switch 2 (create tail-calls it)
+    explicit GfGameDepopMeterManager(unsigned int updateCount);
     virtual ~GfGameDepopMeterManager();  // slot 0
 
     // replaces the instance with one updating `updateCount` meters a frame

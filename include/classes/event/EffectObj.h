@@ -34,19 +34,19 @@ public:
         m_ctrl.kill();
     }
     CmdQueue<6, 0> m_cmdQueue;  // 0x260; erased by end (CmdQueue<6,0>::erase); the name is not the original's
-    unsigned char pad_960[0x70];  // the EffectPlayEff (0x960) and EffectPlayEva (0x988) commands
+    unsigned char pad_960[0x60];  // the EffectPlayEff (0x960) and EffectPlayEva (0x980) commands (destructor)
     // the commands moveTo/turnTo/colorTo queue (the constructor builds them); the names are not the original's
-    EffectLinearPos m_linearPos;  // 0x9d0
-    EffectLinearRot m_linearRot;  // 0xbd0
-    EffectLinearCol m_linearCol;  // 0xdd0
-    unsigned int pad_fb8;
+    EffectLinearPos m_linearPos;  // 0x9c0
+    EffectLinearRot m_linearRot;  // 0xbb0
+    EffectLinearCol m_linearCol;  // 0xda0
+    unsigned int pad_f80;
     // EffectPlayEff::update counts its time down by it (the EffectObj is the command's userdata, as for
     // EffectPlayEva and m_step)
-    float pad_fbc;
-    unsigned int pad_fc0;
+    float m_playEffStep;  // the name is not the original's
+    unsigned int pad_f88;
     // the step the linear commands advance their curves by each update; the name is not the original's
-    float m_step;  // 0xfc4
-    unsigned int pad_fc8;
+    float m_step;  // 0xf8c
+    unsigned int pad_f90;
 };
 }  // namespace event
 

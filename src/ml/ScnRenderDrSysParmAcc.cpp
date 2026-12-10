@@ -282,14 +282,14 @@ void ScnObjAccVolumeFade::setRatio(float ratio, int index) {
         return;
     }
     if (index >= 0) {
-        MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nDblIdx);
+        MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_ratio = ratio;
             wrk->m_flags |= 0x100;
         }
     } else {
         for (unsigned int i = 0; i < m_material->getVanishEffectMax(); i++) {
-            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(i, DrMan::s_nDblIdx);
+            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(i, DrMan::s_nTriStockIdx);
             wrk->m_ratio = ratio;
             wrk->m_flags |= 0x100;
         }
@@ -299,11 +299,11 @@ void ScnObjAccVolumeFade::setRatio(float ratio, int index) {
 float ScnObjAccVolumeFade::getRatio(unsigned int index) const {
     float ratio = 0.0f;
     if (m_material != nullptr) {
-        MdoVanishEffectWrk* base = m_material->getVanishEffectWrk(index, 2);
+        MdoVanishEffectWrk* base = m_material->getVanishEffectWrk(index, 3);
         if (base != nullptr) {
-            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nDblIdx);
+            MdoVanishEffectWrk* wrk = m_material->getVanishEffectWrk(index, DrMan::s_nTriStockIdx);
             if (!(wrk->m_flags & 0x100)) {
-                wrk = m_material->getVanishEffectWrk(index, DrMan::s_nDblStockIdx);
+                wrk = m_material->getVanishEffectWrk(index, DrMan::s_nTriIdx);
                 if (!(wrk->m_flags & 0x100)) {
                     return base->m_ratio;
                 }
@@ -320,7 +320,7 @@ ScnObjAccRimBloom::~ScnObjAccRimBloom() {}
 
 void ScnObjAccRimBloom::setRimColor(const mm::Col3& color) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_color = color;
             wrk->m_flags |= 1;
@@ -330,7 +330,7 @@ void ScnObjAccRimBloom::setRimColor(const mm::Col3& color) {
 
 void ScnObjAccRimBloom::setRimEmissive(float emissive) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_emissive = emissive;
             wrk->m_flags |= 8;
@@ -340,7 +340,7 @@ void ScnObjAccRimBloom::setRimEmissive(float emissive) {
 
 void ScnObjAccRimBloom::setRimPower(float power) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_power = power;
             wrk->m_flags |= 2;
@@ -350,7 +350,7 @@ void ScnObjAccRimBloom::setRimPower(float power) {
 
 void ScnObjAccRimBloom::setBlackRatio(float ratio) {
     if (m_drMdl != nullptr) {
-        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nDblIdx);
+        MdoRimBloomWrk* wrk = m_drMdl->getRimBloomWrk(DrMan::s_nTriStockIdx);
         if (wrk != nullptr) {
             wrk->m_blackRatio = ratio;
             wrk->m_flags |= 4;
@@ -381,7 +381,6 @@ void ScnObjAccMdlParticle::setParams(const MdlVtxParticle& params) {
         mesh->m_val108 = params.m_val8;
         mesh->m_val10C = params.m_valC;
         mesh->m_val110 = params.m_val10;
-        mesh->m_val11C = params.m_val1C;
         mesh->m_val114 = params.m_val14;
         mesh->m_val120 = params.m_val20;
         mesh->m_val124 = params.m_val24;
@@ -434,6 +433,8 @@ ScnObjAccPartsPos ScnObjAccSeamPos::getObj(unsigned int index) {
     }
     return ScnObjAccPartsPos(obj);
 }
+
+ScnObjAccPartsPos::ScnObjAccPartsPos(DrResMdoInstPartsObj* obj) : m_obj(obj) {}
 
 void ScnObjAccPartsPos::setMatrix(const mm::Mat44& mat) { m_obj->setMatrix(mat); }
 void ScnObjAccPartsPos::getMatrix(mm::Mat44& mat) { m_obj->getMatrix(mat); }

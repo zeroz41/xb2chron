@@ -88,4 +88,7 @@ void ReferenceFrame::unlinkChild(ReferenceFrame& frame) {
     frame.m_children.clear();
 }
 
+TransformUpdater::TransformUpdater(mm::mtl::IAllocator* allocator)
+    : m_referenceFrames(allocator), m_afterReferenceFrames(allocator) {}
+
 }  // namespace fw

@@ -1081,6 +1081,8 @@ void convertSHMatrix(mm::Mat44& mtx, const float* sh) {
 
 // --- irrvol::MemHandlebaseAllocator ---
 namespace irrvol {
+MemHandlebaseAllocator::MemHandlebaseAllocator(mtl::ALLOC_HANDLE handle) : m_handle(handle) {}
+
 void* MemHandlebaseAllocator::allocate(unsigned long size, unsigned long alignment) {
     return mtl::MemManager::allocate(m_handle, size, alignment, "no name", 0);
 }
@@ -1353,40 +1355,9 @@ DrLightObjGlobalIBL::DrLightObjGlobalIBL()
     }
 }
 
-float DrLightObjGlobalIBL::calcSimilarity(const DrLightObjGlobalIBL& other) const {
-    float sum = 0.0f;
-    for (int i = 0; i < 4; i++) {
-        sum += fabsf(m_similarityVec[i].x - other.m_similarityVec[i].x);
-        sum += fabsf(m_similarityVec[i].y - other.m_similarityVec[i].y);
-        sum += fabsf(m_similarityVec[i].z - other.m_similarityVec[i].z);
-        sum += fabsf(m_similarityVec[i].w - other.m_similarityVec[i].w);
-    }
-    return sum;
-}
-
 DrLightObjGlobalIBL::MeshData::MeshData(const MeshData& other) = default;
 
-void DrLightObjGlobalIBL::bindVertex(unsigned int index) {
-    m_bindIndex = index;
-    grlib::CGLibCtlVertex::setVertex(m_meshes[index].m_vertex);
-}
-
-void DrLightObjGlobalIBL::drawVertex() {
-    m_meshes[m_bindIndex].m_index.drawIndex();
-}
-
-unsigned int DrLightObjGlobalIBL::getPriority() const {
-    return m_priority;
-}
-
-void DrLightObjGlobalIBL::beginOccQuery() {
-    DrPixlOccQuery* occ = DrMan::getIns()->m_pixlMan->m_occQuery;
-    m_meshes[m_bindIndex].m_query->begin(occ);
-}
-
-void DrLightObjGlobalIBL::endOccQuery() {
-    m_meshes[m_bindIndex].m_query->end();
-}
+// bindVertex, drawVertex, getPriority, begin/endOccQuery and calcSimilarity: DrLightObjGlobalIBL.cpp on Switch 2
 
 }  // namespace ml
 
@@ -1637,7 +1608,7 @@ void DrLightMan::releaseInstantSptLight(DrLightObjSpt* light) {
 
 void DrLightMan::releaseAmbLight(DrLightObjAmb* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_ambNum < 0) {
         m_ambNum = 0;
     }
@@ -1645,7 +1616,7 @@ void DrLightMan::releaseAmbLight(DrLightObjAmb* light) {
 
 void DrLightMan::releaseDirLight(DrLightObjDir* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_dirNum < 0) {
         m_dirNum = 0;
     }
@@ -1653,7 +1624,7 @@ void DrLightMan::releaseDirLight(DrLightObjDir* light) {
 
 void DrLightMan::releasePntLight(DrLightObjPnt* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_instantPntNum < 0) {
         m_instantPntNum = 0;
     }
@@ -1661,7 +1632,7 @@ void DrLightMan::releasePntLight(DrLightObjPnt* light) {
 
 void DrLightMan::releaseSptLight(DrLightObjSpt* light) {
     CS lock(*DrMan::getCriticalSection());
-    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nDblStockIdx;
+    light->m_flags |= DrLightObj::FLAG_RELEASE << DrMan::s_nTriStockIdx;
     if (--m_instantSptNum < 0) {
         m_instantSptNum = 0;
     }
@@ -1687,9 +1658,9 @@ float DrLightMan::getSkyLuminance() const {
     const DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     float ambRate = parm->m_skyLumAmbRate;
     float colorRate = parm->m_skyLumColorRate;
-    float r = ambRate * m_ambColor.r + m_lumColor[0] * colorRate;
-    float g = ambRate * m_ambColor.g + m_lumColor[1] * colorRate;
-    float b = ambRate * m_ambColor.b + m_lumColor[2] * colorRate;
+    float r = m_ambColor.r * ambRate + m_lumColor[0] * colorRate;
+    float g = m_ambColor.g * ambRate + m_lumColor[1] * colorRate;
+    float b = m_ambColor.b * ambRate + m_lumColor[2] * colorRate;
     return r * 0.299f + g * 0.587f + b * 0.114f;
 }
 

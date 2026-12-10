@@ -18,9 +18,7 @@ public:
         unsigned char m_selectDir;    // "select_dir" (the constructor does not copy it)
     };
 
-    UIInputWheel(unsigned int id, unsigned int handle, const WheelSetup& setup)
-        : UIInputLayer(id, handle, setup), m_startAngle(setup.m_startAngle), m_angleRange(setup.m_angleRange),
-          m_selectDir(0) {}
+    UIInputWheel(unsigned int id, unsigned int handle, const WheelSetup& setup);  // out of line on Switch 2
     virtual ~UIInputWheel();  // slot 0
     virtual EventData* getInputEventExt();  // slot 2
     virtual UIInputWheel* castUIInputWheel();  // slot 7

@@ -14,6 +14,9 @@ static GfMenuDiffAdapter::TypeSetup s_typeSetups[] = {
     {&GfMenuDiffAdapter::update_DispSameOff, {3, 0, 0}},
 };
 
+GfMenuDiffAdapter::GfMenuDiffAdapter(ui::UIObjectPlugin* plugin, bool changed)
+    : GfMenuAdapter(plugin, false, changed) {}
+
 GfMenuDiffAdapter::~GfMenuDiffAdapter() {
     ;  // the original body has a statement the build compiles away; an empty one would drop the table store
 }
@@ -33,6 +36,9 @@ GfMenuDiffAdapter* GfMenuDiffAdapter::create(unsigned int handle, GfMenuAdapter*
     GfMenuDiffAdapter* adapter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
         GfMenuDiffAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
+    if (type == 1) {
+        acc.fn_7100789700(2, true, false);
+    }
     adapter->m_lhs = lhs;
     adapter->m_rhs = rhs;
     plugin->release();

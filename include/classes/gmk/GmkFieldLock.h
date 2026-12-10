@@ -26,7 +26,7 @@ public:
         QuestFlagCond m_questFlag;        // the row's QuestFlag/Min/Max
     };
     // user-provided: Vector<GmkFieldLock>::resize stores the defaults below only (no zero fill of the element first)
-    GmkFieldLock() {}
+    GmkFieldLock();  // out of line on Switch 2 (0x7100684080, Vector<GmkFieldLock>::resize calls it)
     virtual ~GmkFieldLock() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

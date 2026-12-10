@@ -4,11 +4,13 @@
 
 namespace gf {
 
+GfEvent::GfEvent(const GfSetupParam& param) : m_listeners(), m_initialized(true) {}
+
 GfEvent::~GfEvent() {}
 
 void GfEvent::build(const GfSetupParam& param) {
 #line 40
-    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvent;
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfEvent(param);
 }
 
 void GfEvent::destroy() {

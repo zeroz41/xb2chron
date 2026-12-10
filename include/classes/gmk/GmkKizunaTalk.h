@@ -41,6 +41,9 @@ public:
     static const gmk::GmkType TYPE = gmk::GmkType(36);
     // its game object (dispose clears its user data, destroys it and stores -1; the name is not the original's)
     gf::GF_OBJ_HANDLE* m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    // whether it has its object; update tests it through this after DistCond::isMatch, where a plain read of m_gob
+    // is speculated and merged with the distance test (the name is not the original's)
+    bool hasGob() const { return m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1); }
     float m_popDistSq = 0.0f;  // create squares BDAT 0x7B's row 0 member 0x1E into it; update reads it (the name is not the original's)
     unsigned char pad_54 = 1;          // meaning not known
 };

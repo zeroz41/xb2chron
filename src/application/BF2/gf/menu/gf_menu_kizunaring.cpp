@@ -18,6 +18,8 @@
 #include "mm/mtl/FixedVector.h"
 #include "plugin/Bdat.h"
 #include "ui/UIStr.h"
+#include "classes/gf/GfMenuItemList.h"
+#include "classes/ui/UIListInfo.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -320,15 +322,15 @@ bool GfMenuItemUtil::convShopIcon(unsigned int icon, ItemType::Type& type, unsig
         unsigned int m_id;
     };
     static const ShopIcon s_shopIcons[] = {
-        {428, static_cast<ItemType::Type>(5), 0},   {429, static_cast<ItemType::Type>(14), 0},
-        {430, static_cast<ItemType::Type>(1), 0},   {432, static_cast<ItemType::Type>(3), 0},
-        {434, static_cast<ItemType::Type>(10), 12}, {435, static_cast<ItemType::Type>(10), 13},
-        {436, static_cast<ItemType::Type>(10), 14}, {437, static_cast<ItemType::Type>(10), 15},
-        {438, static_cast<ItemType::Type>(10), 16}, {439, static_cast<ItemType::Type>(10), 17},
-        {440, static_cast<ItemType::Type>(10), 18}, {441, static_cast<ItemType::Type>(10), 19},
-        {442, static_cast<ItemType::Type>(10), 20}, {443, static_cast<ItemType::Type>(10), 21},
-        {444, static_cast<ItemType::Type>(10), 22}, {445, static_cast<ItemType::Type>(10), 23},
-        {446, static_cast<ItemType::Type>(2), 0},
+        {429, static_cast<ItemType::Type>(5), 0},   {430, static_cast<ItemType::Type>(14), 0},
+        {431, static_cast<ItemType::Type>(1), 0},   {433, static_cast<ItemType::Type>(3), 0},
+        {435, static_cast<ItemType::Type>(10), 12}, {436, static_cast<ItemType::Type>(10), 13},
+        {437, static_cast<ItemType::Type>(10), 14}, {438, static_cast<ItemType::Type>(10), 15},
+        {439, static_cast<ItemType::Type>(10), 16}, {440, static_cast<ItemType::Type>(10), 17},
+        {441, static_cast<ItemType::Type>(10), 18}, {442, static_cast<ItemType::Type>(10), 19},
+        {443, static_cast<ItemType::Type>(10), 20}, {444, static_cast<ItemType::Type>(10), 21},
+        {445, static_cast<ItemType::Type>(10), 22}, {446, static_cast<ItemType::Type>(10), 23},
+        {447, static_cast<ItemType::Type>(2), 0},
     };
     for (unsigned int i = 0; i < sizeof(s_shopIcons) / sizeof(s_shopIcons[0]); i++) {
         if (s_shopIcons[i].m_icon == icon) {
@@ -341,3 +343,6 @@ bool GfMenuItemUtil::convShopIcon(unsigned int icon, ItemType::Type& type, unsig
 }
 
 }  // namespace gf
+
+// Switch 2 keeps this unit's copy of the item list's add (fn_71003CB280 calls it)
+template void ui::UIListInfo<gf::MenuItemInfo>::addContents(const gf::MenuItemInfo&);

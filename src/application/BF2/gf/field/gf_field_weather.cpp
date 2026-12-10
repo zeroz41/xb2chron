@@ -102,6 +102,24 @@ inline void requestCloudSea(CLOUD_SEA cloudSea) {
     }
 }
 
+// the weather getCurrentMapWeatherID and its kin read: the list's newest (its second while a fade runs), the one
+// before it for prev; none while the list is empty or prev asks before the only one (inline: the name is not the
+// original's)
+inline WeatherInfo* getCurrentInfo(bool prev) {
+    if (s_list.size() == 0) {
+        return nullptr;
+    }
+    mm::mtl::FixedList<WeatherInfo*, 16>::iterator it = s_list.begin();
+    if (s_list.size() == 1) {
+        if (prev) {
+            return nullptr;
+        }
+    } else if (!prev) {
+        ++it;
+    }
+    return *it;
+}
+
 }  // namespace _gffwt
 
 GfFieldWeather::GfFieldWeather(const GfSetupParam&)
@@ -173,6 +191,35 @@ CLOUD_SEA GfFieldWeather::getCloudSea(unsigned int map) {
         return CLOUD_SEA(GfDataMap::getWeatherParam(map)->m_cloudSea != 0);
     }
     return GfGameEnv::getCurrentCloudSea();
+}
+
+WEATHERID GfFieldWeather::getCurrentMapWeatherID(bool prev) {
+    WeatherInfo* info = _gffwt::getCurrentInfo(prev);
+    if (info == nullptr) {
+        return WEATHERID(5);
+    }
+    return info->m_id;
+}
+
+unsigned int GfFieldWeather::getCurrentWtrType(bool prev) {
+    WeatherInfo* info = _gffwt::getCurrentInfo(prev);
+    if (info == nullptr) {
+        return 21;
+    }
+    return info->m_type;
+}
+
+unsigned int GfFieldWeather::getCurrentMapWeatherBit(bool prev) {
+    return 1 << (getCurrentMapWeatherID(prev) - 1);
+}
+
+void GfFieldWeather::applyNowMapWeatherForMapModel(unsigned int map, float fadeTime) {
+    if (GfGameManager::getMapID() != map) {
+        return;
+    }
+    if (strcmp(GfDataMap::getWeatherName(WEATYPE(getCurrentWtrType(false))), "Unknown") != 0) {
+        GfMapManager::setEnvWeather(getCurrentWtrType(false), fadeTime);
+    }
 }
 
 void GfFieldWeather::applyNowMapWeather(unsigned int prevMap, unsigned int map) {

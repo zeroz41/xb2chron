@@ -147,25 +147,9 @@ bool Factory::createASMResource(const ResStateArray& states, const ResResolver& 
                                 mm::mtl::IAllocator& allocator, ResASM** ppAsm) {
     ResASM* res = new (allocator.allocate(sizeof(ResASM), 8)) ResASM(states, resolver, allocator);
     res->addRef();
-    bool result = true;
-    const Skeleton* skeleton = res->m_pSkeleton;
-    if (skeleton != nullptr) {
-        // read-only: the const index operator's assertions (anm_array-inl.h lines 231 and 232)
-        const Array<ResStateData>& stateData = res->m_states;
-        for (unsigned int i = 0; i < stateData.size(); i++) {
-            const ResStateData& state = stateData[i];
-            for (unsigned int j = 0; j < state.m_clips.size(); j++) {
-                const Binding* binding = state.m_clips[j].m_pBinding;
-                if (binding != nullptr && skeleton->m_bones.size() != binding->m_indexTable.size()) {
-                    mm::MMStdBase::mmPrint("モーションと骨の数が不一致[skl:%s/anm:%s]\n", skeleton->m_name,
-                                           binding->m_pAnimation->m_name);
-                    result = false;
-                }
-            }
-        }
-    }
+    // Switch 2 dropped the skeleton/binding bone-count check (and its print) that Switch 1 ran here
     *ppAsm = res;
-    return result;
+    return true;
 }
 
 ASMControl* Factory::createASMControl(const ResASM& res, mm::mtl::IAllocator& allocator) {

@@ -14,6 +14,12 @@ namespace layer {
 // its fields follow LayerObj's. The field names follow LayerAccFontObj's accessors (not the original's).
 class LayerObjFont : public ::layer::LayerObj {
 public:
+    // LayerObjTopFont's constructor (out of line on Switch 2, 0x710091C780) inlines it: every field zero
+    LayerObjFont()
+        : m_work(nullptr), m_newWork(), m_oldWork(nullptr), m_viewData(nullptr), m_font(nullptr), m_style(nullptr),
+          m_icon(nullptr), m_colorMap(nullptr), m_styleIndex(0), m_colorMapPattern(0), m_fontPixelX(0), m_fontPixelY(0),
+          m_fontPixelWidth(0), m_fontPixelHeight(0), m_horizontal(), m_vertical(), m_displayArea(), m_dispSetting(),
+          m_slopeRot(0.0f), m_borderWeightFlags(0), m_borderWeightDef(0.0f), m_borderWeight{0.0f, 0.0f} {}
     void setMsg(const unsigned char* text, const LayerFontResObj* font, const LayerFontStyleObj* style,
                 const LayerFontIconObj* icon, unsigned int styleIndex);
     void setColorMap(const LayerFontIconObj* colorMap, unsigned int pattern);

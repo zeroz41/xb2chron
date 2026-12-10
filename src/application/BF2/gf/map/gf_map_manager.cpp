@@ -131,7 +131,8 @@ void GfMapManager::destroyMapData(GF_OBJ_HANDLE* handle) {
     if (fw::EffectManager* effect = fw::EffectManager::get()) {
         effect->setDisableCollision(true);
         ml::TimeCount time;
-        while (time.getSecLap() < GfInfo::m_fSecPerFrame) {
+        // Switch 2 asks GfInfo::fn_7100397F70 (getFrameSyncSec) for the frame time
+        while (time.getSecLap() < GfInfo::fn_7100397F70()) {
         }
     }
     m_coli.destroy();

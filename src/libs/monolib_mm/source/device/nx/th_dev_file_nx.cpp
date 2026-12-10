@@ -41,6 +41,8 @@
 #include "classes/ml/LibMain.h"
 #include "classes/ml/WorkSystem.h"
 #include "classes/ml/Thread.h"
+#include "classes/ml/Scn.h"
+#include "classes/ml/ScnRenderDrSys.h"
 #include "nn/hid.h"
 #include "nn/oe.h"
 #include "nn/settings.h"
@@ -798,9 +800,8 @@ void DebDraw::renderCircle(const mm::Mat44& mtx, float radius, int div) {
         return;
     }
     begin(3, div + 1);
-    float step = 6.2831855f / div;
     for (int i = 0; i <= div; i++) {
-        float angle = step * i;
+        float angle = 6.2831855f / div * i;
         add(mulPos(mtx, mm::Vec3(sinf(angle) * radius, 0.0f, cosf(angle) * radius)));
     }
     end();
@@ -885,8 +886,7 @@ void CacheDraw::DRCONE::flush(DebDraw* draw) {
 }
 
 void DebDraw::renderCone(float radius, float height, unsigned int div) {
-    // the original asks the cache for a filled cone here
-    if (m_cache->renderConeFill(radius, height, div)) {
+    if (m_cache->renderCone(radius, height, div)) {
         return;
     }
     mm::Vec3 top(0.0f, radius, 0.0f);
@@ -1207,13 +1207,11 @@ void Device::initializeSDK(const InitParam& param) {
 void DeviceNx::initializeSDK(const Device::InitParam& param) {
     if (!m_onceInitialize) {
         nn::oe::Initialize();
-        unsigned long size = param.m_fileMemSize;
-        unsigned long align = param.m_fileMemAlign;
-        unsigned long mem = reinterpret_cast<unsigned long>(malloc(size + align));
-        device_detail::hMemFile =
-            mtl::MemManager::create(reinterpret_cast<void*>((mem + align - 1) & -align), size, "sdkFileMem", true);
+        // Switch 2 takes the file memory from aligned_alloc and passes "" (lbl_7100C0A041) for 2.0.0's "sdkFileMem"
+        void* mem = aligned_alloc(param.m_fileMemAlign, param.m_fileMemSize);
+        device_detail::hMemFile = mtl::MemManager::create(mem, param.m_fileMemSize, "", true);
         nn::fs::SetAllocator(device_detail::allocateFile, device_detail::deallocateFile);
-        DevFileNxTh::initializeSDK(param);
+        DevFileNxTh::initializeSDK();
         nn::account::Initialize();
         nn::time::Initialize();
         nn::hid::InitializeMouse();
@@ -1265,7 +1263,7 @@ bool Device::wkStandbyLogin() {
     }
     m_langInfo = new (MlMem::getProductMem(), nullptr, 0) LanguageInfo();
     LanguageInfo::initialize(MlMem::getProductMem());
-    WorkUtil::createWork<TUnk_B777B8>("DeviceException", this, false);
+    WorkUtil::createWork<TUnk_B777B8>("", this, false);
     createDevice();
     wkSetEvent(EVT(9));
     m_groupHandle = WorkCpu::createGroupHandle(1);
@@ -1296,14 +1294,14 @@ bool Device::wkStandbyLogout() {
 }
 
 Device* Device::create() {
-    return WorkUtil::createWork<DeviceNx>("DeviceNx", mm::mtl::PtrSingleton<WorkControl>::get(), false);
+    return WorkUtil::createWork<DeviceNx>("", mm::mtl::PtrSingleton<WorkControl>::get(), false);
 }
 
 FontLayer::FontLayer() {
     DevFont* font = mm::mtl::PtrSingleton<DevFont>::get();
     DevFontLayer* layer;
     if (font != nullptr) {
-        layer = WorkUtil::createWork<DevFontLayer>("DevFontLayer", font, false);
+        layer = WorkUtil::createWork<DevFontLayer>("", font, false);  // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed "DevFontLayer"
         layer->m_layer = this;
     } else {
         layer = nullptr;
@@ -1320,7 +1318,8 @@ inline void DevFontLayer::resetQue() {
     }
 }
 
-inline DevFontLayer::DevFontLayer(const char* name, WorkObj* parent)
+// Switch 2 keeps it out of line (FontLayer::FontLayer, DevFont::wkStandbyLogin and createWork<DevFontNx> call it)
+DevFontLayer::DevFontLayer(const char* name, WorkObj* parent)
     : WorkObj(name, parent, 0), m_que(nullptr), m_scaleX(1.0f), m_scaleY(1.0f), m_style(static_cast<FONT_STYLE>(0)),
       m_layer(nullptr), m_shadow(false), m_done(false), m_queMax(0x400), m_cmd4Value(0) {
     resetQue();
@@ -1431,7 +1430,7 @@ inline DevFontLayer* DevFont::createFontLayer(const FontLayer* layer) {
     if (font == nullptr) {
         return nullptr;
     }
-    DevFontLayer* fontLayer = WorkUtil::createWork<DevFontLayer>("DevFontLayer", font, false);
+    DevFontLayer* fontLayer = WorkUtil::createWork<DevFontLayer>("", font, false);
     fontLayer->m_layer = layer;
     return fontLayer;
 }
@@ -1968,6 +1967,16 @@ bool DevClock::getClockNow(long& clock) {
     return false;
 }
 
+bool DevClock::getTimeNow(long& time, const long& clock) {
+    DevClock* dev = get();
+    if (dev != nullptr && dev->isLoggedIn()) {
+        dev->getClockNowSys(time);
+        time -= clock;
+        return true;
+    }
+    return false;
+}
+
 bool DevClock::getTimeNow(float& time, const long& clock) {
     DevClock* dev = get();
     if (dev != nullptr && dev->isLoggedIn()) {
@@ -1996,6 +2005,9 @@ bool DevClock::wkStandbyLogout() {
     return false;
 }
 
+DevClockNx::DevClockNx(const char* name, WorkObj* parent)
+    : DevClock(name, parent), m_powerOnClock(nn::os::GetSystemTick().GetInt64Value()) {}
+
 float DevClockNx::getPowerOnTimeSys() const {
     return getClock2SecSys(nn::os::GetSystemTick().GetInt64Value() - m_powerOnClock);
 }
@@ -2016,6 +2028,8 @@ float DevClockNx::getSecNowSys(const long& clock) const {
 float DevClockNx::getClock2SecSys(const long& clock) const {
     return static_cast<float>(nn::os::ConvertToTimeSpan(nn::os::Tick(clock)).GetNanoSeconds()) / 1000000000.0f;
 }
+
+DevPerf::DevPerf(const char* name, WorkObj* parent) : WorkObj(name, parent, 0), m_impl(nullptr) {}
 
 DevPerf::~DevPerf() {
     if (m_impl != nullptr) {
@@ -2047,11 +2061,43 @@ DevPerfOperationMode DevPerf::getOperationMode() {
     return DevPerfOperationMode(1);
 }
 
+DevPerfMode DevPerf::fn_7100B897F0() {
+    DevPerf* dev = get();
+    if (dev != nullptr) {
+        return dev->m_impl->getPerformanceMode();
+    }
+    return DevPerfMode(2);
+}
+
+int DevPerf::fn_7100B89820() {
+    DevPerf* dev = get();
+    if (dev != nullptr) {
+        return dev->m_impl->fn_7100B93480();
+    }
+    return 0;
+}
+
 void DevPerf::setPerfConfig(DevPerfMode mode, DevPerfConfig config) {
     DevPerf* dev = get();
     if (dev != nullptr) {
         dev->m_impl->setPerfConfig(mode, config);
     }
+}
+
+DevPerfNx::DevPerfNx() {
+    m_operationMode = DevPerfOperationMode(nn::oe::GetOperationMode() != 0);
+    m_performanceMode = DevPerfMode(nn::oe::GetPerformanceMode() == 1 ? 2 : 1);
+    nn::oe::GraphicsScale scale = nn::oe::GetCurrentGraphicsScale();
+    m_perfConfig[0] = DevPerfConfig(0);
+    m_perfConfig[1] = DevPerfConfig(0);
+    m_graphicsScale = scale == 2 ? 2 : (scale == 1 ? 1 : 0);
+    m_perfConfig[2] = DevPerfConfig(2);
+    WorkCpu::addSystemInfoListener(this);
+    nn::oe::SetOperationModeChangedNotificationEnabled(true);
+    nn::oe::SetPerformanceModeChangedNotificationEnabled(true);
+    nn::oe::SetResumeNotificationEnabled(true);
+    nn::oe::SetGraphicsScaleChangedNotificationEnabled(true);
+    nn::oe::EnterExitRequestHandlingSection();
 }
 
 DevPerfNx::~DevPerfNx() {
@@ -2069,10 +2115,12 @@ void DevPerfNx::update() {
 
 void DevPerfNx::changeOperationMode(DevPerfOperationMode mode) {
     m_operationMode = mode;
+    grlib::CGLibState::fn_71008EB570();
 }
 
 void DevPerfNx::changePerformanceMode(DevPerfMode mode) {
     m_performanceMode = mode;
+    grlib::CGLibState::fn_71008EB570();
 }
 
 DevPerfOperationMode DevPerfNx::getOperationMode() const {
@@ -2087,15 +2135,16 @@ int DevPerfNx::getFocusState() const {
     return m_focusState;
 }
 
+int DevPerfNx::fn_7100B93480() const {
+    return m_graphicsScale;
+}
+
+void DevPerfNx::fn_7100B93410(int scale) {
+    m_graphicsScale = scale;
+}
+
+// Switch 2: the SDK call takes 0 for the configuration (the Switch 1 build mapped config to 0x10001/0x20004/0x20003)
 void DevPerfNx::setPerfConfig(DevPerfMode mode, DevPerfConfig config) {
-    int nnConfig;
-    if (config == 2) {
-        nnConfig = 0x10001;
-    } else if (config == 1) {
-        nnConfig = 0x20004;
-    } else {
-        nnConfig = 0x20003;
-    }
     int nnMode;
     if (mode == 1) {
         nnMode = 0;
@@ -2104,7 +2153,7 @@ void DevPerfNx::setPerfConfig(DevPerfMode mode, DevPerfConfig config) {
     } else {
         nnMode = -1;
     }
-    nn::oe::SetPerformanceConfiguration(nn::oe::PerformanceMode(nnMode), nnConfig);
+    nn::oe::SetPerformanceConfiguration(nn::oe::PerformanceMode(nnMode), 0);
     m_perfConfig[mode] = config;
 }
 
@@ -2158,10 +2207,12 @@ void DevKeyboard::clearKey() {
     DevKeyboard* dev = mm::mtl::PtrSingleton<DevKeyboard>::get();
     if (dev != nullptr) {
         dev->m_vkHold = 0;
-        dev->pad_1c8 = 0;
-        dev->pad_1b8 = 0;
-        dev->pad_258 = 0;
-        dev->pad_250 = 0;
+        dev->m_reserved1C0 = 0;
+        dev->m_reserved1B0 = 0;
+        dev->m_reserved24C[0] = 0;
+        dev->m_reserved24C[1] = 0;
+        dev->m_reserved24C[2] = 0;
+        dev->m_reserved24C[3] = 0;
     }
 }
 
@@ -2322,6 +2373,8 @@ void DevGraphNx::fontDrawSys(short x, short y, float scaleH, float scaleV, const
     str.print(text, false);
 }
 
+DevGraphNx::DevGraphNx(const char* name, WorkObj* parent) : DevGraph(name, parent), pad_370(0), m_fontData(nullptr) {}
+
 void DevGraphNx::wkUpdate() {}
 
 void DevGraphNx::wkRender() {}
@@ -2365,12 +2418,11 @@ bool DevGraphNx::initGL() {
 bool DevGraphNx::wkStandbyLogout() {
     if (m_child.size() == 0 && mm::mtl::PtrSingleton<WinProcRoot>::get() == nullptr &&
         mm::mtl::PtrSingleton<WinViewRoot>::get() == nullptr) {
+        // SW2: the font is destroyed unconditionally
+        m_font.destroy();
         if (m_fontData != nullptr) {
-            m_font.destroy();
-            if (m_fontData != nullptr) {
-                mtl::MemManager::deallocate(m_fontData, 0, false);
-                m_fontData = nullptr;
-            }
+            mtl::MemManager::deallocate(m_fontData, 0, false);
+            m_fontData = nullptr;
         }
         if (s_debDraw != nullptr) {
             delete s_debDraw;
@@ -2419,7 +2471,8 @@ void DevPadNx::Impl::stateInitialize(float) {
     pad_detail::g_IsQuitRequired = false;
     nn::os::InitializeTimerEvent(&pad_detail::g_TimerEvent, nn::os::EventClearMode_AutoClear);
     nn::os::CreateThread(&pad_detail::g_thread, pad_detail::VibrationNodeThreadFunction, nullptr,
-                         pad_detail::g_ThreadStack1, sizeof(pad_detail::g_ThreadStack1), 16);
+                         pad_detail::g_ThreadStack1, sizeof(pad_detail::g_ThreadStack1), 16,
+                         WorkCpu::getSubWorkCPUID() - 1);
     nn::os::StartThread(&pad_detail::g_thread);
     nn::os::StartPeriodicTimerEvent(&pad_detail::g_TimerEvent, nn::hid::VibrationNode::DefaultVibrationSampleInterval,
                                     nn::hid::VibrationNode::DefaultVibrationSampleInterval);
@@ -2744,6 +2797,9 @@ int DevPadNx::fn_7100B92430() const {
     return m_impl->m_connectPadCount;
 }
 
+DevPadNx::DevPadNx(const char* name, WorkObj* parent)
+    : DevPad(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8) Impl()) {}
+
 bool DevPadNx::isLocalConnect(int pad) const {
     return m_impl->getPadData(pad).m_connect;
 }
@@ -2921,7 +2977,8 @@ bool DevFileNxTh::initialize() {
     if (pad_18 == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
             m_impl->m_params[i].m_owner = this;
-            Thread* thread = Thread::create("rfLoadThread", false, thFileLoader, &m_impl->m_params[i], 0x10000,
+            // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
+            Thread* thread = Thread::create("", false, thFileLoader, &m_impl->m_params[i], 0x10000,
                                             WorkCpu::getSubWorkCPUID(), -3);
             if (thread != nullptr) {
                 m_impl->m_params[i].m_thread = thread;
@@ -2972,8 +3029,9 @@ bool DevFileNxTh::finalize() {
     return pad_18 == 4;
 }
 
+// Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
 const char* DevFileNxTh::getMediaRootPath() const {
-    return s_romMountMode ? "rom:" : s_dvdRoot.m_str;
+    return "rom:";
 }
 
 const char* DevFileTh::getDvdRoot() {
@@ -3232,28 +3290,23 @@ void DevFileNxTh::thUpdate(void* arg) {
         void* buffer;
         unsigned int offset;
         unsigned int size;
-        bool canceled;
         {
             mm::threading::ReadLockGuard lock(channelLock);
             offset = param->m_param.m_offset;
             buffer = param->m_param.m_buffer;
             size = param->m_param.m_readSize;
-            if (param->m_busy) {
-                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE);
-            } else {
-                canceled = true;
+            if (!param->m_busy || __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE)) {
+                continue;
             }
-        }
-        if (canceled) {
-            continue;
         }
         FileReadResult result;
         param->m_reading = true;
         if (DevFileUtilNx::readFile(request, param->m_handle, size, offset, buffer, size, result)) {
             mm::threading::WriteLockGuard lock(channelLock);
             if (FileHandleTh* handle = request) {
+                bool whole = result.m_whole;
                 int length = result.m_size;
-                if (result.m_whole) {
+                if (whole) {
                     handle->m_size = length;
                     handle->m_readSize = length;
                 } else {
@@ -3355,11 +3408,20 @@ bool DevFileNxTh::deleteFileBlock(const char* name) {
     return nn::fs::DeleteFile(path.m_str).IsSuccess();
 }
 
+bool DevFileNxTh::fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, const char* dir, const char* ext) {
+    mm::mtl::FixStr<768> path(dir);
+    char last = path[path.length() - 1];
+    if (last != '/' && last != '\\') {
+        path += "/";
+    }
+    out.clear();
+    return fn_7100B96BA0(out, path.m_str, ext);
+}
+
 bool DevFileJobValidNxTh::asyncUpdate() {
+    // Switch 2 asks the media through DevFileTh::getRealName (Switch 1: getMediaPath and nn::fs::GetEntryType)
     mm::mtl::FixStr<256> path;
-    DevFileNxTh::getMediaPath(path, m_handle->m_path);
-    nn::fs::DirectoryEntryType type;
-    if (nn::fs::GetEntryType(&type, path.m_str).IsSuccess()) {
+    if (DevFileTh::getRealName(m_handle->m_path, path) >= 0) {
         m_handle->m_state = 9;
         m_result = 2;
         return true;
@@ -3473,7 +3535,8 @@ DevFileArchiveNx::~DevFileArchiveNx() {
 bool DevFileArchiveNx::initialize() {
     if (pad_18 == 0) {
         for (unsigned long i = 1; i < m_impl->m_params.size(); i++) {
-            Thread* thread = Thread::create("rfLoadThread", false, thFileLoader, &m_impl->m_params[i], 0x10000,
+            // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the thread name "rfLoadThread"
+            Thread* thread = Thread::create("", false, thFileLoader, &m_impl->m_params[i], 0x10000,
                                             WorkCpu::getSubWorkCPUID(), -3);
             if (thread != nullptr) {
                 m_impl->m_params[i].m_owner = this;
@@ -3525,8 +3588,14 @@ bool DevFileArchiveNx::finalize() {
     return pad_18 == 4;
 }
 
+// Switch 2: always the rom mount (0x7100B95920 / 0x7100B99960 return "rom:" only)
 const char* DevFileArchiveNx::getMediaRootPath() const {
-    return s_romMountMode ? "rom:" : s_dvdRoot.m_str;
+    return "rom:";
+}
+
+bool DevFileArchiveNx::fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, const char* dir, const char* ext) {
+    out.clear();
+    return true;
 }
 
 DevFileJobTh* DevFileArchiveNx::createLoader(mtl::ALLOC_HANDLE handle) {
@@ -3781,29 +3850,24 @@ void DevFileArchiveNx::thUpdate(void* arg) {
         unsigned int offset;
         unsigned int size;
         unsigned long base;
-        bool canceled;
         {
             mm::threading::ReadLockGuard lock(channelLock);
             offset = param->m_param.m_offset;
             buffer = param->m_param.m_buffer;
             size = param->m_param.m_readSize;
             base = param->m_archiveOffset;
-            if (param->m_busy) {
-                canceled = __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE);
-            } else {
-                canceled = true;
+            if (!param->m_busy || __atomic_load_n(&request->m_canceled, __ATOMIC_ACQUIRE)) {
+                continue;
             }
-        }
-        if (canceled) {
-            continue;
         }
         FileReadResult result;
         param->m_reading = true;
         if (DevFileUtilNx::readFile(request, param->m_handle, size, base + offset, buffer, size, result)) {
             mm::threading::WriteLockGuard lock(channelLock);
             if (FileHandleTh* handle = request) {
+                bool whole = result.m_whole;
                 int length = result.m_size;
-                if (result.m_whole) {
+                if (whole) {
                     handle->m_size = length;
                     handle->m_readSize = length;
                 } else {
@@ -4027,6 +4091,9 @@ namespace ml {
 
 void DevPerfNx::resumeApplication() {}
 
+DevTouchNx::DevTouchNx(const char* name, WorkObj* parent)
+    : DevTouch(name, parent), m_impl(new (WorkUtil::getWorkMem(), nullptr, 0, 8) Impl) {}
+
 void DevTouchNx::updateDevice() {
     m_impl->update(this);
 }
@@ -4140,7 +4207,7 @@ DeviceNx::~DeviceNx() {
 // caller's slot once per step). The names are not the original's.
 static inline void createDevPerf(WorkObj* parent, mtl::ALLOC_HANDLE mem) {
     if (mm::mtl::PtrSingleton<DevPerf>::get() == nullptr) {
-        DevPerf* perf = WorkUtil::createWork<DevPerf>("DevPerfNx", parent, false);
+        DevPerf* perf = WorkUtil::createWork<DevPerf>("", parent, false);
         perf->m_impl = new (mem, nullptr, 0, 8) DevPerfNx();
     }
 }
@@ -4159,23 +4226,24 @@ void DeviceNx::createDevice() {
     mtl::ALLOC_HANDLE mem = WorkRootState::getWorkMem();
     createDevPerf(this, mem);
     createDevSetting(mem);
+    // Switch 2 passes "" (lbl_7100C0A041) where 2.0.0 passed the work names ("DevClock", "DevFile", ...)
     if (mm::mtl::PtrSingleton<DevClock>::get() == nullptr) {
-        WorkUtil::createWork<DevClockNx>("DevClock", this, false);
+        WorkUtil::createWork<DevClockNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevFileTh>::get() == nullptr) {
-        WorkUtil::createWork<DevFileTh>("DevFile", this, false);
+        WorkUtil::createWork<DevFileTh>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevGraph>::get() == nullptr && !dg::s_bIgnore) {
-        WorkUtil::createWork<DevGraphNx>("DevGraphNx", this, false);
+        WorkUtil::createWork<DevGraphNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevFont>::get() == nullptr) {
-        WorkUtil::createWork<DevFontNx>("DevFontNx", this, false);
+        WorkUtil::createWork<DevFontNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevPad>::get() == nullptr) {
-        WorkUtil::createWork<DevPadNx>("DevPadNx", this, false);
+        WorkUtil::createWork<DevPadNx>("", this, false);
     }
     if (mm::mtl::PtrSingleton<DevTouch>::get() == nullptr) {
-        WorkUtil::createWork<DevTouchNx>("DevTouchNx", this, false);
+        WorkUtil::createWork<DevTouchNx>("", this, false);
     }
 }
 
@@ -4239,6 +4307,7 @@ bool DevFileTh::icbError(ml::CERR_STRUCT*) {
 }
 
 void DevFileTh::registArchive(MEDIA media, const char* path, const char* name, const char* root) {
+    int size;
     if (mm::mtl::PtrSingleton<DevFileTh>::get() == nullptr) {
         dvfl_detail::ReserveArchiveParam param;
         param.m_media = media;
@@ -4252,11 +4321,12 @@ void DevFileTh::registArchive(MEDIA media, const char* path, const char* name, c
     param.m_hMem = WorkRoot::getMemTMP();
     param.m_path = path;
     param.m_align = 0x10;
-    int size = 0;
-    void* data = readFileBlock(param, &size, nullptr);
+    size = 0;
+    // SW2 frees it with a sized delete of size 1 (_ZdlPvm): the block is a byte buffer
+    unsigned char* data = static_cast<unsigned char*>(readFileBlock(param, &size, nullptr));
     if (data != nullptr && size > 0) {
         mm::mtl::PtrSingleton<DevFileArchiver>::get()->addArchive(media, data, size, root, name);
-        operator delete(data);
+        delete data;
     }
 }
 
@@ -4562,6 +4632,8 @@ FileResTh::FileResTh()
     : m_handle(nullptr), m_data(nullptr), m_size(-1), m_ownsData(true) {
     m_state = 0;
     m_allocator = nullptr;
+    m_readOffset = 0;
+    m_fileResult = 0;
     m_timeStamp = 0;
 }
 
@@ -4576,6 +4648,7 @@ bool FileResTh::loadBlock(mtl::ALLOC_HANDLE handle, const char* path, unsigned i
     param.m_path = path;
     param.m_align = align;
     param.pad_5c = arg;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_data = DevFileTh::readFileBlock(param, &m_size, reinterpret_cast<mm::VAL64*>(&m_timeStamp));
     if (m_data != nullptr) {
@@ -4593,6 +4666,7 @@ bool FileResTh::loadBlock(mm::mtl::IAllocator* allocator, const char* path, unsi
     param.pad_10 = allocator;
     param.m_path = path;
     param.m_align = align;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_data = DevFileTh::readFileBlock(param, &m_size, reinterpret_cast<mm::VAL64*>(&m_timeStamp));
     if (m_data != nullptr) {
@@ -4613,6 +4687,7 @@ bool FileResTh::load(mtl::ALLOC_HANDLE handle, const char* path, unsigned int al
     param.m_align = align;
     param.m_prio = prio;
     param.pad_6d = true;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_handle = DevFileTh::readFile(param);
     if (m_handle != nullptr) {
@@ -4633,6 +4708,7 @@ bool FileResTh::load(mm::mtl::IAllocator* allocator, const char* path, unsigned 
     param.m_align = align;
     param.m_prio = prio;
     param.pad_6d = true;
+    param.m_offset = m_readOffset;
     SetName(PathUtil::getFilePtrFromPath(path));
     m_handle = DevFileTh::readFile(param);
     if (m_handle != nullptr) {
@@ -4818,7 +4894,8 @@ float DevPad::getALX(int pad, bool deadZone) {
     }
     float value = dev->getLocalALX(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -4831,7 +4908,8 @@ float DevPad::getALY(int pad, bool deadZone) {
     }
     float value = dev->getLocalALY(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -4844,7 +4922,8 @@ float DevPad::getARX(int pad, bool deadZone) {
     }
     float value = dev->getLocalARX(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -4857,7 +4936,8 @@ float DevPad::getARY(int pad, bool deadZone) {
     }
     float value = dev->getLocalARY(pad);
     float zone = get() != nullptr ? get()->m_deadZone : 0.0f;
-    if (deadZone && value < zone && value > -zone) {
+    // bitwise: Switch 2 tests all three without branching (cset and and, not fccmp)
+    if (deadZone & (value < zone) & (value > -zone)) {
         return 0.0f;
     }
     return value;
@@ -5100,6 +5180,10 @@ void DevGraph::renderEnd() {
             }
         }
         dev->renderEndSys();
+        Scn* scn = mm::mtl::PtrSingleton<Scn>::get();
+        if (scn != nullptr && scn->m_renderDrSys != nullptr) {
+            scn->m_renderDrSys->fn_71007B02E0();
+        }
         grlib::CGLibManager* lib = mm::mtl::PtrSingleton<grlib::CGLibManager>::get();
         if (lib != nullptr) {
             lib->end();
@@ -5499,6 +5583,8 @@ DevGraph::DevGraph(const char* name, WorkObj* parent) : DevBase(name, parent, 8)
     for (int i = 0; i < 4; i++) {
         m_outerRender[i] = nullptr;
     }
+    m_halfRate = false;
+    m_halfRateOdd = false;
 }
 
 DevGraph::~DevGraph() {}
@@ -5518,11 +5604,8 @@ DevGraphCB::DevGraphCB() {
 
 }  // namespace ml
 
-template ml::reslist<ml::IDevFontInfo*>::~reslist();
 
-template ml::reslist<ml::DevGraphCB*>::~reslist();
 
-template ml::reslist<ml::GraphQue*>::~reslist();
 
 namespace ml {
 
@@ -5542,7 +5625,15 @@ DevGraphCB::~DevGraphCB() {
 }
 }  // namespace ml
 
-template ml::_reslist_base<ml::GraphQue*>::~_reslist_base();
+namespace ml {
+// out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
+// release inlined; 2.0.0 names it)
+DevGraphQue::~DevGraphQue() {}
+}  // namespace ml
+
+// the list's table and deleting destructor come from DevGraphQue's constructor, not written yet; until then an
+// explicit instantiation emits them (which keeps the destructor it calls out of line)
+template ml::reslist<ml::GraphQue*>::~reslist();
 
 namespace ml {
 }  // namespace ml

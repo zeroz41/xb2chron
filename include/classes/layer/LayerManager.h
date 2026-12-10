@@ -27,6 +27,8 @@ public:
     void loadWait();  // waits for the shaders, then sets up every frame with defSetup
     void defSetup();  // the setup a frame does once loading is done
     void tail();  // the end of a frame
+    // Switch 2: the job the constructor enters in m_jobGroup (the WorkCpu job signature; manager is the LayerManager)
+    static unsigned int fn_710090F650(void* manager, void*);
     float getScreenDivWidth() const;
     float getScreenCalcSclWidth() const;
     float getScreenCalcSclHeight() const;
@@ -37,6 +39,14 @@ public:
     static int s_nStkIdx;
     static int s_nDebIdx;
     static int s_nTriIdx;
+    // the s_nStkIdx entry of the frame before: tail stores s_nStkIdx here before it moves it on, and
+    // LayerObjFont::getBorderWeight falls back to that entry (proposed name, unnamed in the symbols: lbl_71011C5104)
+    static int s_nPrevStkIdx;
+    // SW2: a second, double-buffered pair beside s_nTriIdx: tail stores this in s_nPrevDblIdx, then flips it
+    // between 0 and 1 (the constructor sets 0 and 1); LayerObjTopMemObj with RENDER_FLAG_A writes the buffer it names
+    // and renders the s_nPrevDblIdx one (proposed names, unnamed in the symbols: lbl_71011C510C, lbl_7100E8F90C)
+    static int s_nDblIdx;
+    static int s_nPrevDblIdx;
     enum {
         FLAG_LOADING = 1 << 0,  // set until the shaders are ready: begin..finalRender skip their work
     };
@@ -66,6 +76,12 @@ public:
     float m_pixelScale;  // 0x98: 0.003125 = 1/320 (the name is not the original's)
     LayerCoordinate m_coordinate;  // LayerAccManager::set/getCoordinate
     LayerMemHandleAllocator m_allocator;  // 0xA0: over m_workHandle
+    // 0xB0 (SW2): the constructor clears it; the job fn_710090F650 hands it to LayerObjManager::apply (the name is not
+    // the original's)
+    const ml::IDrDrawWorkInfo* m_jobInfo;
+    // 0xB8 (SW2): the job group the constructor takes from WorkCpu::createGroupHandle (and enters fn_710090F650 in
+    // with entryJobThread); finalRender syncs it before it draws (the name is not the original's)
+    int m_jobGroup;
     virtual void begin();  // slot 2
     virtual void end();  // slot 3
     virtual void apply(ml::IDrDrawWorkInfo const*);  // slot 4

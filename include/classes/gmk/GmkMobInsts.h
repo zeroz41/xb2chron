@@ -8,8 +8,8 @@
 #include "classes/gmk/TimeCond.h"
 #include "classes/gmk/DistHvCond.h"
 #include "classes/gmk/GmkSquad.h"
+#include "plugin/Bdat.h"
 
-class CBdatWrapper;
 namespace gf { class GF_OBJ_HANDLE; }
 namespace mm { class Vec3; }
 namespace gmk {
@@ -94,9 +94,17 @@ public:
     // shows or hides one of its objects by pad_a0 (display bit 8) when the object is bound to a gimmick
     void validateDisp(gf::GF_OBJ_HANDLE* handle) const;
     void disposeGobInsts(bool);
-    // inline (no symbol; GmkMob::create and GmkRoutedMob::create): the row's conditions, an empty object list
-    // (allocated at gmk_mob_impl.h line 513), the squad and the first sequence step (the name is not the original's)
-    void create(AGmkBase* gmk, unsigned char* bdatFp, int bdatId);
+    // 2.0.0's symbols name it (create takes one). The gimmick, its list's BDAT table and its row; Switch 2 holds the
+    // table as a CBdatWrapper (0x8..0x48: GmkMob::create builds one on the stack from getBindedBdatFp, dispose
+    // move-assigns a default one; the field names are not the original's)
+    struct CreateInfo {
+        AGmkBase* m_gmk = nullptr;
+        CBdatWrapper m_bdat{nullptr};
+        int m_bdatId = -1;
+    };
+    // 2.0.0's symbols name it (GmkMobInsts::create(CreateInfo const&)): disposed first, then the info kept, the row's
+    // conditions, an empty object list (allocated at gmk_mob_impl.h line 513), the squad and the first sequence step
+    void create(const CreateInfo& info);
     // inline (no symbol; GmkMob::onGobEvent and GmkRoutedMob::onGobEvent): drops a destroyed object from the list
     // (the name is not the original's)
     void removeGobInst(gf::GF_OBJ_HANDLE* handle) {
@@ -135,17 +143,11 @@ public:
     // row names one (the name is not the original's)
     bool isValid() const {
         return m_gobInsts != nullptr &&
-               (m_bdatInfo.m_squadId == 0 || (m_squad != nullptr && m_squad->isValid()));
+               (m_bdatInfo.m_squadId == 0 || GmkSquad::isValid(m_squad));
     }
-    // dispose clears these three; create sets them: the gimmick, its list's BDAT table and its row (the names are
-    // not the original's)
-    AGmkBase* m_gmk = nullptr;
-    unsigned char* m_bdatFp = nullptr;
-    // SW2 has 0x38 more bytes after the table (validateDisp reads pad_a0 at 0xd8)
-    unsigned char pad_sw2_10[0x38];
-    int m_bdatId = -1;
-    unsigned char pad_14[0x4];  // not set by the constructor; the copy copies it with pad_0..pad_10
-    BdatInfo m_bdatInfo;  // 0x18 (the name is not the original's)
+    // 0x0: dispose resets it; create sets it (the name is not the original's)
+    CreateInfo m_createInfo;
+    BdatInfo m_bdatInfo;  // 0x50 (the name is not the original's)
     PopInfo m_popInfo;    // 0x58 (the name is not the original's)
     bool pad_a0 = true;  // validateDisp(handle) shows the objects while it is set
     // 0xa8: GmkMob's game objects (the name is not the original's)

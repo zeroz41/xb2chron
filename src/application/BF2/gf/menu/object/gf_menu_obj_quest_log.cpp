@@ -48,7 +48,7 @@ namespace gf {
 
 GfMenuObjQuestLog::GfMenuObjQuestLog(unsigned int handle)
     : GfMenuObject(handle), m_refs(), m_logShown(), m_logOpened(), pad_5A(), m_listVisible(), m_titleSeq(this), m_logSeq(this), m_orderSeq(this), pad_940(false),
-      pad_948(false), m_rewardContext(nullptr), m_taskCount(0), pad_95C() {}
+      m_orderTitle(false), m_rewardContext(nullptr), m_taskCount(0), pad_95C() {}
 
 GfMenuObjQuestLog::~GfMenuObjQuestLog() {
     for (int i = 0; i < 6; ++i) {
@@ -423,7 +423,7 @@ bool GfMenuObjQuestLog::seqTitleStart(float deltaTime) {
     getRef<GfMenuReferenceQuest>(0)->getQuest(id);
     int category = QuestListAcc::get()->getListQuestCategory(id);
     bool layer3 = GfMenuObjUtil::isValidExpansion(3);
-    if (!layer3 || pad_948) {
+    if (!layer3 || m_orderTitle) {
         if (category == 1) {
             acc.startAnimation("start_scenario", false);
             m_titleSeq.addWait(0x14);
@@ -461,7 +461,7 @@ bool GfMenuObjQuestLog::seqTitleStart(float deltaTime) {
         }
     }
     m_titleSeq.addJob(&GfMenuObjQuestLog::seqTitleEndWait);
-    if (pad_948) {
+    if (m_orderTitle) {
         m_titleSeq.addJob(&GfMenuObjQuestLog::seqOrderActivation);
     }
     acc.setDisp(true);
@@ -702,7 +702,7 @@ bool GfMenuObjQuestLog::seqTitleFadeInText(float deltaTime) {
     param.m_time = 0.2f;
     param.m_methods = 1;
     GfMenuObjUtil::startCtrl(m_handle, param, "TXT_title");
-    if (!pad_948 && !GfMenuObjUtil::isValidExpansion(3)) {
+    if (!m_orderTitle && !GfMenuObjUtil::isValidExpansion(3)) {
         GfMenuObjUtil::playJingle(7);
     }
     return true;
@@ -792,12 +792,13 @@ void GfMenuObjQuestLog::OrderListener::reciveEvent(ui::EventData const& event, u
         acc.setDisp(false);
         GfMenuObject::disableInput(acc.m_handle);
     } else if (event.m_type == 0x21) {
-        m_owner->pad_948 = true;
+        m_owner->m_orderTitle = true;
         ui::EventData open;
         open.m_type = 0x21;
         open.m_param0 = event.m_param0;
         GfMenuObject::sendEvent(acc.searchSibiling("LAY_title"), open, 0.0f);
-        m_owner->getRef<GfMenuReferenceQuest>(2)->m_quest = QuestID(event.m_param0);
+        GfMenuReferenceQuest* quest = m_owner->getRef<GfMenuReferenceQuest>(2);
+        quest->m_quest = QuestID(event.m_param0);
         bool layer3 = GfMenuObjUtil::isValidExpansion(3);
         m_owner->m_orderSeq.clear();
         if (!layer3) {
@@ -876,12 +877,13 @@ void GfMenuObjQuestLog::CompleteListener::reciveEvent(ui::EventData const& event
             param.m_handle = acc.searchChild("LAY_comp_ret_reward");
             GfMenuObjQuestReward::create(m_owner->m_rewardContext, param, false);
         }
-        m_owner->pad_948 = false;
+        m_owner->m_orderTitle = false;
         ui::EventData open;
         open.m_type = 0x21;
         open.m_param0 = event.m_param0;
         GfMenuObject::sendEvent(acc.searchSibiling("LAY_title"), open, 0.0f);
-        m_owner->getRef<GfMenuReferenceQuest>(2)->m_quest = QuestID(event.m_param0);
+        GfMenuReferenceQuest* quest = m_owner->getRef<GfMenuReferenceQuest>(2);
+        quest->m_quest = QuestID(event.m_param0);
         m_owner->m_orderSeq.clear();
         m_owner->m_orderSeq.addWait(0x4B);
         m_owner->m_orderSeq.addJob(&GfMenuObjQuestLog::seqCompleteStart);

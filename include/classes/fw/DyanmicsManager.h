@@ -21,7 +21,9 @@ public:
     static void exec(anm::Job& job);
     static const char* _TYPE_NAME;  // "DynamicsColUpdateJob"
 
-    DynamicsColObjUpdaterInterface* m_updaters[1];
+    // Switch 2 batches three updaters a job (the constructor, 0x7100167A90, stores the count at 0x28 and the size
+    // 0x30; updateColObjects fills three)
+    DynamicsColObjUpdaterInterface* m_updaters[3];
     unsigned int m_count;
 };
 
@@ -34,7 +36,8 @@ public:
     static void exec(anm::Job& job);
     static const char* _TYPE_NAME;  // "DynamicsUpdateJob"
 
-    DynamicsUpdaterInterface* m_updaters[1];
+    // three a job, as DynamicsColUpdateJob's (the constructor, 0x7100167B20: the count at 0x28, m_info at 0x30)
+    DynamicsUpdaterInterface* m_updaters[3];
     unsigned int m_count;
     const UpdateInfo* m_info;  // the constructor clears it
 };

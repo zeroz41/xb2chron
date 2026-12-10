@@ -19,6 +19,9 @@ struct EnvColiPostParameterVer {
 // DrPixlPostParm (the field names are not the original's)
 class DrEnvColiParameter {
 public:
+    // out of line on Switch 2 (DrEnvColiMan::update calls both): the hit object's data and the managers
+    DrEnvColiParameter(DrEnvColiObj* hit, DrEnvColiResult* result, DrMan* drMan, DrEnvColiMan* man);
+    ~DrEnvColiParameter();
     void calcParams(unsigned int, int, bool);
     void updateCloudParams(float, bool, const EnvColiPostData*, const EnvColiPostData*);
     // blends the two sets' tone map parameters (rate of the first) into the view's DrPixlPostParm

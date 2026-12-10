@@ -21,6 +21,10 @@
 
 namespace fw {
 
+FootPlacementIKSolver::FootPlacementIKSolver()
+    : m_footIk(nullptr), m_footBone(0xFFFF), m_footPos(mm::Vec3::zero), m_flags(0),
+      m_groundAngle(mm::Quat::identity), m_groundRotation(mm::Quat::identity), m_ground(nullptr) {}
+
 FootPlacementIKSolver* FootPlacementIKSolver::create(const Description& desc,
                                                      mm::mtl::IntrusivePtr<ReferenceFrame>& frame, anm::Pose& pose,
                                                      IKFootGroundInterface* ground) {

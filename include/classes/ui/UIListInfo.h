@@ -35,11 +35,10 @@ public:
     }
     // the same on a const list (GfMenuObjCommonText::openGetItem copies a const list's contents)
     const T0& getContents(unsigned int index) const {
-        const T0* contents = &m_dummy;
-        if (index < m_list.size()) {
-            contents = &m_list[index];
+        if (index >= m_list.size()) {
+            return m_dummy;
         }
-        return *contents;
+        return m_list[index];
     }
     mm::mtl::Vector<T0> m_list;
     // what a read past the end gets (GfMenuCharDataAdapter::createFromEnemyList); the name is not the original's
@@ -96,7 +95,7 @@ void UIListInfo<T0>::swapContents(unsigned int a, unsigned int b) {
 
 template <typename T0>
 void UIListInfo<T0>::sort(std::function<bool(const T0&, const T0&)> compare) {
-    if (m_list.size() == 0) {
+    if (m_list.empty()) {
         return;
     }
     std::sort(m_list.begin(), m_list.end(), compare);

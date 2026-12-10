@@ -366,7 +366,9 @@ bool StateFieldWaterPrepareWarp::recieveMessage(void* owner, fw::MessageObject* 
 
 void StateFieldWaterPrepareWarp::procMsgPcFieldNotifyWarp(GfComBehaviorPc* behavior, fw::MessageObject* sender,
                                                           MsgPcFieldNotifyWarp& msg) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     property->m_field.setWarpInfo(&msg);
     if (sender != nullptr) {
         GfObj* obj = sender->getRTTI()->isKindOf(&GfObj::m_rtti) ? static_cast<GfObj*>(sender) : nullptr;
@@ -629,7 +631,9 @@ void StateFieldWaterSwimSink::update(GfComBehaviorPc* behavior, const fw::Update
 }
 
 void StateFieldWaterRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     MoveUtilField::updateMoveWaterRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
     if (StateUtilField::getChildFrameHeight(*behavior) + move >= 0.0f) {
@@ -737,7 +741,9 @@ void StateFieldWaterWarpRiseBuddy::enter(GfComBehaviorPc* behavior, ai::State*) 
 void StateFieldWaterWarpRiseBuddy::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterWarpRiseBuddy::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     MoveUtilField::updateMoveWaterHoleRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
     if (StateUtilField::getChildFrameHeight(*behavior) + move >= 0.0f) {
@@ -794,7 +800,9 @@ void StateFieldWaterDeadRise::enter(GfComBehaviorPc* behavior, ai::State*) {
 void StateFieldWaterDeadRise::leave(GfComBehaviorPc*, ai::State*) {}
 
 void StateFieldWaterDeadRise::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
-    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     MoveUtilField::updateMoveWaterRise(info, *property);
     float move = info.m_deltaTime * property->m_moveVec2.x;
     if (StateUtilField::getChildFrameHeight(*behavior) + move >= 0.0f) {

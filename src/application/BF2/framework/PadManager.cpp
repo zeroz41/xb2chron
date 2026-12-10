@@ -11,6 +11,8 @@
 #include "mm/mtl/FixStr.h"
 #include "ctype.h"
 #include "fw/UpdateInfo.h"
+#include "plugin/Bdat.h"
+#include <new>
 
 namespace fw {
 
@@ -42,9 +44,12 @@ static const char* const s_vibNames[114] = {
 PadManager::~PadManager() {}
 
 bool PadManager::finalize() {
-    PadManager* manager = get();
-    if (manager != nullptr && manager->m_controlPads[0].m_isConnect && manager->m_controlPads[0].m_padNo != -1) {
-        ml::DevPad::stopVibration(manager->m_controlPads[0].m_padNo);
+    if (PadManager* manager = get()) {
+        // Switch 2 reads the pad number before the connect flag, as playVibration does
+        int padNo = manager->m_controlPads[0].m_padNo;
+        if (manager->m_controlPads[0].m_isConnect && padNo != -1) {
+            ml::DevPad::fn_7100B88210(padNo);
+        }
     }
     return true;
 }
@@ -126,10 +131,46 @@ const PadData& PadManager::getControlPadData(int padNo) {
     return manager->m_controlPads[padNo];
 }
 
+void PadManager::fn_710018D460(ml::PadVibrationInfo* info, VibrationID id) {
+    if (info == nullptr) {
+        return;
+    }
+    // the defaults constructed in place (an assignment from a temporary copies it, merging the stores differently)
+    new (info) ml::PadVibrationInfo();
+    unsigned char* bdat = Bdat::getFP("SYS_Vibration");
+    if (bdat == nullptr) {
+        return;
+    }
+    info->m_pattern = static_cast<short>(Bdat::getVal(bdat, "type", id));
+    Bdat::uVal val;
+    val.uint = Bdat::getVal(bdat, "gainLow", id);
+    info->m_scale0 = val.real;
+    val.uint = Bdat::getVal(bdat, "gainHigh", id);
+    info->m_scale2 = val.real;
+    val.uint = Bdat::getVal(bdat, "pitchLow", id);
+    info->m_scale1 = val.real;
+    val.uint = Bdat::getVal(bdat, "pitchHigh", id);
+    info->m_scale3 = val.real;
+    val.uint = Bdat::getVal(bdat, "speed", id);
+    info->m_rate = val.real;
+    info->m_loopInterval = static_cast<short>(Bdat::getVal(bdat, "loopInterval", id));
+}
+
+void PadManager::fn_710018D580(VibrationID id) {
+    ml::PadVibrationInfo info;
+    fn_710018D460(&info, id);
+    playVibration(info);
+}
+
 void PadManager::playVibration(const ml::PadVibrationInfo& info) {
     PadManager* manager = get();
-    if (manager != nullptr && manager->m_controlPads[0].m_isConnect && manager->m_controlPads[0].m_padNo != -1) {
-        ml::DevPad::playVibration(manager->m_controlPads[0].m_padNo, info);
+    if (manager == nullptr) {
+        return;
+    }
+    // Switch 2 reads the pad number before the connect flag (ldr before ldrb, joined by a ccmn)
+    int padNo = manager->m_controlPads[0].m_padNo;
+    if (manager->m_controlPads[0].m_isConnect && padNo != -1) {
+        ml::DevPad::playVibration(padNo, info);
     }
 }
 

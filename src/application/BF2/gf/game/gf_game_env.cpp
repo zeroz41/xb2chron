@@ -91,26 +91,26 @@ void GfLayerPause::destroyLayerPause(GF_LP_HANDLE*& handle) {
     if (handle == reinterpret_cast<GF_LP_HANDLE*>(-1)) {
         return;
     }
+    GfLayerPause* instance = get();
     unsigned long value = reinterpret_cast<unsigned long>(handle);
     unsigned int bit = static_cast<unsigned int>(value) >> 8;
     unsigned int layer = value & 0xFF;
-    GfLayerPause* self = get();
     unsigned int* pauses = nullptr;
     switch (layer) {
     case 0:
-        pauses = &self->m_layer0Pauses;
+        pauses = &instance->m_layer0Pauses;
         break;
     case 1:
-        pauses = &self->m_layer1Pauses;
+        pauses = &instance->m_layer1Pauses;
         break;
     case 4:
-        pauses = &self->m_layer4Pauses;
+        pauses = &instance->m_layer4Pauses;
         break;
     case 7:
-        pauses = &self->m_layer7Pauses;
+        pauses = &instance->m_layer7Pauses;
         break;
     case 10:
-        pauses = &self->m_layer10Pauses;
+        pauses = &instance->m_layer10Pauses;
         break;
     }
     *pauses &= ~(1 << bit);

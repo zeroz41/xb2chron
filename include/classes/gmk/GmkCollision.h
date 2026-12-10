@@ -60,7 +60,8 @@ public:
         float m_size[3];    // 0x34
     };
     // user-provided: Vector<GmkFieldLock/GmkBattleLock>::resize store these defaults only (no zero fill)
-    GmkCollision() : m_name(nullptr), m_coliObject(nullptr), m_leaderEntered(false), m_leaderLeft(false), m_leaderInside(false) {}
+    // out of line on Switch 2 (0x710066B020): GmkBattleLock's and GmkFieldLock's constructors call it with none
+    explicit GmkCollision(const CreateInfo* info = nullptr);
     void create(const CreateInfo& info);
     static mm::mtl::RTTI m_rtti;
     CreateInfo m_info;  // 0x10: create keeps a copy (the name is not the original's)

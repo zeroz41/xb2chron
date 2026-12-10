@@ -22,6 +22,8 @@ public:
     // false while the device is not logged in
     static bool getClockNow(long& clock);
     static bool getTimeNow(float& time, const long& clock);
+    // the clocks from a clock to now (2.0.0 names this overload; Switch 2's salvage fade-in reads it)
+    static bool getTimeNow(long& time, const long& clock);
     static float getClock2Sec(const long& clock);
 };
 }  // namespace ml

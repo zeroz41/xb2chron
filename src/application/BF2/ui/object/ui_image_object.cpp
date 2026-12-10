@@ -24,12 +24,13 @@
 
 namespace ui {
 
-// inline: 3.0.1 keeps no copy of it (the creates inline it)
-inline UIImageObject::UIImageObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
+// out of line on Switch 2 (the creates and duplicateImpl call it)
+UIImageObject::UIImageObject(layer::LayerBase* layer, const mm::mtl::FixStr<32>& name)
     : UIObject(layer, name, 2) {
     m_contents = 0;
     m_index = 0;
     m_capture = nullptr;
+    m_loop = false;
 }
 
 // inline: 3.0.1 keeps no copy of it

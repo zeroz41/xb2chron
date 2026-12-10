@@ -23,6 +23,10 @@ public:
     // SSoundUiOption GfGameUtilDiff::getUseSoundUiOption returns (GfArenaBattle::execBattleSequence calls it).
     static void setOptionGameDifficult(GFDIFF type);
     static bool isEnableSpecialBgm();
+    // Switch 2: whether option byte 0x85 (m_soundUi.m_byte39) is 2 (it sits between isEnableSpecialBgm and
+    // isEnableAutoBattle and reads the option the same way); GfMenuObjEvTheater::updateHomuraHikari and both
+    // GfMenuObjUtil::getFaceIconID then pick other Homura/Hikari face icons
+    static bool fn_7100354C60();
     static bool isEnableAutoBattle();
     static bool isEnableAutoButtonChallenge();
     static bool isEnableEnemyAgg();

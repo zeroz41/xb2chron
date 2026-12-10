@@ -22,28 +22,25 @@ static const char* s_paramNames[] = {
 };
 static unsigned int s_paramHashes[sizeof(s_paramNames) / sizeof(s_paramNames[0])];  // initialize's
 
-UIObjBuildData::UIObjBuildData(mm::mtl::IAllocator* allocator) : m_objects(), m_strings(), m_allocator(allocator) {
-    if (m_allocator != nullptr) {
-        m_objects.setAllocator(m_allocator);
-        m_strings.setAllocator(m_allocator);
-    }
-}
+UIObjBuildData::UIObjBuildData(mm::mtl::IAllocator* allocator) : m_allocator(allocator), m_objects(allocator), m_strings(allocator) {}
 
 UIObjBuildData::~UIObjBuildData() {
     clear();
 }
 
+// Switch 2 empties the lists and keeps their storage (2.0.0 freed it with destroy; 0x710076FB00, which
+// deserialize calls, and the destructor's inlined copy both only reset the ends)
 void UIObjBuildData::clear() {
     for (unsigned int i = 0; i < m_objects.size(); i++) {
         if (m_objects[i].m_params.capacity() != 0) {
-            m_objects[i].m_params.destroy();
+            m_objects[i].m_params.clear();
         }
     }
     if (m_objects.capacity() != 0) {
-        m_objects.destroy();
+        m_objects.clear();
     }
     if (m_strings.capacity() != 0) {
-        m_strings.destroy();
+        m_strings.clear();
     }
 }
 

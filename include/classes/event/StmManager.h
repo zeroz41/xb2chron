@@ -16,9 +16,9 @@ public:
     // loads the handle after the memory manager's and before the allocation, as by-value parameters of an inlined
     // call; defined in CharaObj.cpp; the names are not the original's)
     inline void create(mtl::ALLOC_HANDLE mem, mtl::ALLOC_HANDLE handle);
-    // 1.0.0's StmManager(const char*) (0x71000A4F7C, out of line there; 3.0.1 inlines it into
-    // Singleton<MotstmManager>::getPtr)
-    explicit StmManager(const char* name) : pad_8(0), pad_c(name), m_stm(nullptr) {}
+    // 1.0.0's StmManager(const char*) (0x71000A4F7C); out of line on Switch 2 too (0x71000C7370: the
+    // MotstmManager constructor tail-calls it; Switch 1 3.0.1 inlined it)
+    explicit StmManager(const char* name);
     // 1.0.0's StmManager::adr and free (0x71000A52A4, 0x71000A52BC; 3.0.1 inlines them)
     void* adr(const char* name, unsigned long* size) {
         if (m_stm == nullptr) {

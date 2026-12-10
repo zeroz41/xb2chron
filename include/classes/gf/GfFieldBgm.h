@@ -61,7 +61,10 @@ public:
     // data) and fn_71006ACFE0 clears, and a flag fn_7100577BD0 sets to 1
     // the battle BGM id getRscBattleBgmID returns while m_battleBgmOverride is set (the names are not the original's)
     unsigned int m_battleBgmOverrideID;
-    unsigned char pad_ac[0x4];
+    // whether the override plays a boss battle BGM: while m_battleBgmOverride is set, bgmvolBattleBoss and
+    // bgmvolNotBattleBoss fade by it alone and bgmvolFadeNotBattle takes it for the battle when the override id is 0
+    // (the name is not the original's)
+    unsigned int m_battleBgmOverrideBoss;
     bool m_battleBgmOverride;
     bool m_disableFieldBgmChange;  // 1.0.0's isDisableFieldBgmChange reads it
     // bgmvolFadeDeadSequence fades out while it is set (the name is not the original's)

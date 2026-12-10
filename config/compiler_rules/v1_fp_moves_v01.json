@@ -1,0 +1,87 @@
+{
+ "about": [
+  "build.clang_patches rule `v1-fp-moves-v01`: the AArch64 machine scheduler's model for Neoverse V1 (NeoverseV1Model,",
+  "which -mcpu or -mtune neoverse-v1, neoverse-512tvb, cortex-x1 and cortex-x1c pick) issues a move between FP registers",
+  "(FMOVSr, FMOVDr: `fmov s8, s2`) and the zeroing of one (FMOVS0, FMOVD0: `movi d0, #0000000000000000`) on FP/ASIMD",
+  "pipes 0 and 1 (V1UnitV01), not on any of the four (V1UnitV). With two such moves the post-RA scheduler's zone is then",
+  "limited by that resource, so a third waits behind the other ready instructions: a function that saves three float",
+  "arguments copies two first, then its general register arguments and a guard variable's GOT load, then the third",
+  "(`fmov s8, s2; fmov s9, s1; mov w19, w3; ...; ldr x8, [x8]; fmov s10, s0`), not all three first. Every LLVM release",
+  "with the model (17 to 22) maps both classes to V1Write_2c_1V (AArch64SchedNeoverseV1.td), and PostGenericScheduler",
+  "and the DAG builder's live-out edges are the same in 19 and 22, so the rule is empirical, like v1-width12-store-uops:",
+  "with it a whole C++ code base built with -mtune=cortex-x1 matched more functions and lost none (moving the FP",
+  "immediate moves FMOVSi/FMOVDi too lost some). It is data, not code, and no option sets it: each class's",
+  "WriteProcResIdx in NeoverseV1ModelSchedClasses goes from 56 to 1592 in AArch64WriteProcResTable, which every AArch64",
+  "model shares: entry 56 is {12, 1, 0} (V1UnitV for one cycle in V1's resource numbering) and entry 1592 is {17, 1, 0}",
+  "(V1UnitV01 for one cycle), each read as a single entry, so no other class changes.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift and no-and-add-not-fold, in that order) made from the official release. It checks each edit's `old`",
+  "bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names",
+  "the class it changes (its index and its instructions in an LLVM 22.1.8 build with names). A macOS copy's ad hoc code",
+  "signature gets the changed pages' hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of",
+  "the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold`",
+   "sha256": "90cf4f35b67f4e4eb1fdb459314b0d7c516aba42bb459aa20a414a4676d0a60e",
+   "patched_sha256": "40f03989eac679b586f7db7c275413ea139db846f3fe476a32805de398cac0bd",
+   "edits": [
+    {
+     "offset": "0x13294a0",
+     "old": "3800",
+     "new": "3806",
+     "why": "NeoverseV1ModelSchedClasses[961] (FMOVDr_FMOVSr) WriteProcResIdx 56 -> 1592: its one entry V1UnitV01 for 1 cycle, not V1UnitV"
+    },
+    {
+     "offset": "0x13294ca",
+     "old": "3800",
+     "new": "3806",
+     "why": "NeoverseV1ModelSchedClasses[964] (FMOVD0_FMOVS0) WriteProcResIdx 56 -> 1592: its one entry V1UnitV01 for 1 cycle, not V1UnitV"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold`",
+   "sha256": "f37ac50903b0554b8dbc949da1fca50ae54b865b15a09c8850a6f6140cc1cb80",
+   "patched_sha256": "d218bce2dc2735c7b922dda7a6f7877e7fbb943d29631a13d5919e53a4790844",
+   "edits": [
+    {
+     "offset": "0x4b63810",
+     "old": "3800",
+     "new": "3806",
+     "why": "NeoverseV1ModelSchedClasses[961] (FMOVDr_FMOVSr) WriteProcResIdx 56 -> 1592: its one entry V1UnitV01 for 1 cycle, not V1UnitV"
+    },
+    {
+     "offset": "0x4b6383a",
+     "old": "3800",
+     "new": "3806",
+     "why": "NeoverseV1ModelSchedClasses[964] (FMOVD0_FMOVS0) WriteProcResIdx 56 -> 1592: its one entry V1UnitV01 for 1 cycle, not V1UnitV"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold`",
+   "sha256": "3caeece5c64b2f71dd9e6215debbdfeb2fc63404221362bd6284cc9c43f99733",
+   "patched_sha256": "5322d33625cd860613d85e60a771989d2c807ab8075307345152bca8ffd0ceb5",
+   "edits": [
+    {
+     "offset": "0x5809b20",
+     "old": "3800",
+     "new": "3806",
+     "why": "NeoverseV1ModelSchedClasses[961] (FMOVDr_FMOVSr) WriteProcResIdx 56 -> 1592: its one entry V1UnitV01 for 1 cycle, not V1UnitV"
+    },
+    {
+     "offset": "0x5809b4a",
+     "old": "3800",
+     "new": "3806",
+     "why": "NeoverseV1ModelSchedClasses[964] (FMOVD0_FMOVS0) WriteProcResIdx 56 -> 1592: its one entry V1UnitV01 for 1 cycle, not V1UnitV"
+    }
+   ]
+  }
+ ]
+}

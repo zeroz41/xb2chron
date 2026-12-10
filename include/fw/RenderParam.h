@@ -38,6 +38,17 @@ public:
     // it does: builds an ml::ScnRenderDrSysParmAcc for view 0 of the Framework's scene renderer and hands the flag
     // to its setRenderTexMode (DrMan's word at 0x1D50). Called by gf::GfManager::initialize and resetGameType.
     static void setRenderTypeDlc(bool flag);
+    // new on Switch 2 (after setRenderTypeDlc in CommonResource.cpp's split): builds an ml::ScnRenderDrSysParmAcc
+    // for view 0 of the Framework's scene renderer and hands the flag to fn_71007B2DC0 (DrMan's byte at 0x1D84).
+    // event::CamMotion::play and stop call it.
+    static void fn_710018FFB0(bool flag);
+    // new on Switch 2, the float partner of fn_710018FFB0: hands value to fn_71007B2DF0 (DrMan's float at 0x1D88).
+    // event::CamMotion::play and stop call it (stop with 0).
+    static void fn_7100190010(float value);
+    // new on Switch 2 (in PointerMap's split, before setWeather): builds an ml::ScnRenderDrSysParmAcc for view 0
+    // of the Framework's scene renderer and hands value to fn_71007B2AB0, which clamps it to 0..5 and stores it in
+    // DrMan's word at 0x1DC0. gf::GfPlayComEventFade::update calls it with 4 before isSeamMapRead.
+    static void fn_710018FA70(int value);
 };
 }  // namespace fw
 

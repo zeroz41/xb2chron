@@ -700,7 +700,7 @@ template <typename T>
 void StateReaction<T>::seqUpdateMove(T& owner, const fw::UpdateInfo&) {
     if (m_execCmd.m_done) {
         if (gmk::isPlayerExist() && owner.m_bdatInfo.m_reactionRangeSq > 0.0f &&
-            owner.m_bdatInfo.m_reactionMot != 0 && owner.m_bdatInfo.m_reactionPercent != 0 &&
+            owner.m_bdatInfo.m_reactionPercent != 0 && owner.m_bdatInfo.m_reactionMot != 0 &&
             !(owner.m_bdatInfo.m_reactionRangeSq < owner.m_playerDistSq) && !(owner.m_playerDistYSq > 4.0f)) {
             return;
         }

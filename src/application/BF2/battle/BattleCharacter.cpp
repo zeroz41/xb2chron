@@ -383,20 +383,38 @@ unsigned int BattleCharacter::GetIKData(float& value0, float& value1) const {
     return 0;
 }
 
-// the blow size names (S, M, L, LL). Proposed name, not the original's: the symbols leave it unnamed
-// (lbl_7100B3B260)
-static const char* const s_blowSizeNames[4] = {"S", "M", "L", "LL"};
 
 bool BattleCharacter::GetReactionBlowParam(int reaction, int level, float& horizontal, float& vertical) const {
-    if (m_param == nullptr) {
-        m_param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
     }
-    unsigned int size = m_param->pad_5e2_8;
+    unsigned int size = param->pad_5e2_8;
     if (size > 2) {
         size = 3;
     }
+    // the blow size names come from a switch: Switch 2 reads them through a relative table (lbl_7100C2ED24,
+    // offsets to the strings) as clang builds for a switch, not a pointer array
+    const char* sizeName;
+    switch (size) {
+    case 0:
+        sizeName = "S";
+        break;
+    case 1:
+        sizeName = "M";
+        break;
+    case 2:
+        sizeName = "L";
+        break;
+    default:
+        sizeName = "LL";
+        break;
+    }
     mm::mtl::FixStr<32> name;
-    name.format("PowLv%d_%s", level, s_blowSizeNames[size]);
+    name.format("PowLv%d_%s", level, sizeName);
     unsigned short value = Bdat::getValCheckU16(gf::GfDataBdat::getFP(gf::BDAT_BTL_Reaction), name.m_str, reaction);
     float rate = value != 0 ? value * 0.01f : 1.0f;
     bool result = false;
@@ -503,7 +521,10 @@ const gf::EnviromentSensor* BattleCharacter::GetEnviromentSensor() const {
         return obj->getComponent<gf::GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY)->getEnvSensor();
     }
     gf::GfComPropertyEnemy* enemy = obj->findComponent<gf::GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
-    return &enemy->m_owner->getComponent<gf::GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR)->getSensor();
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = enemy->m_owner->m_components[gf::GFCOM_SLOT_ENV_SENSOR];
+    gf::GfComEnvSensor* sensor = component != nullptr ? mm::mtl::rttiCast<gf::GfComEnvSensor>(component) : nullptr;
+    return &sensor->getSensor();
 }
 
 void BattleCharacter::NotifyHateElse() {
@@ -545,7 +566,7 @@ void BattleCharacter::ActionCommandBladeArts(const ActionCommand* cmd, ActionCom
 }
 
 void BattleCharacter::ActionCommandEndBladeArts() {
-    if (m_actionID == ACTION_BLADE_ARTS && m_moveData.isZero() && pad_EEE != 1 && pad_EEE != 0x15) {
+    if (m_actionID == ACTION_BLADE_ARTS && m_moveData.isZero() && m_animID != 1 && m_animID != 0x15) {
         SetAnimation(static_cast<ANIM_ID>(1), true, 0, 0, false, true);
         pad_F04_4 = false;
         pad_F04_5 = false;
@@ -1055,7 +1076,7 @@ void BattleCharacter::ResetRequestPermit() {
     DataManager* manager = mm::mtl::PtrSingleton<DataManager>::sys();
     manager->m_groups[group].m_requestPermit = 0;
     if (manager->pad_15D10 == group) {
-        manager->m_specialEffects[3] = true;
+        mm::mtl::PtrSingleton<DataManager>::sys()->m_specialEffects[3] = true;
     }
 }
 
@@ -1067,10 +1088,15 @@ void BattleCharacter::ElementalComboDirectionFinalize() {
     mm::mtl::PtrSingleton<BattleGlobal>::sys()->DeleteElementalComboCamera();
     pad_EF5_1 = false;
     mm::mtl::PtrSingleton<BattleGlobal>::sys()->pad_bit12 = false;
-    if (m_param == nullptr) {
-        m_param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
     }
-    (mm::mtl::PtrSingleton<DataManager>::sys()->m_groups + m_param->m_groupIndex)->pad_bit9 = false;
+    int groupIndex = param->m_groupIndex;
+    mm::mtl::PtrSingleton<DataManager>::sys()->m_groups[groupIndex].pad_bit9 = false;
     if (m_effects[4] != 0) {
         if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_removeEffect) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->remove(m_effects[4]);
@@ -1453,7 +1479,13 @@ void BattleCharacter::SuccessChain(int param, bool full) {
 void BattleCharacter::StartFullBurst(int value) {
     pad_102C = 0xFFFF;
     pad_1030 = 0.0f;
-    const CharacterParameter* param = GetCharacterParameterConst(false);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
+    }
     if (!param->m_flags622_6) {
         const BattleCharacter* driver =
             mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(param->m_driverHandle);
@@ -1551,7 +1583,13 @@ void BattleCharacter::AddBladeArtsRecast(int id, float value) {
     if (mm::mtl::PtrSingleton<ChainAttackManager>::sys()->IsProc(true)) {
         return;
     }
-    const CharacterParameter* param = GetCharacterParameterConst(false);
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
+    }
     if (param->IsDriver(false)) {
         BattleCharacter* blade = mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(param->m_driverHandle);
         if (blade != nullptr) {
@@ -1803,7 +1841,7 @@ void BattleCharacter::WarpMirrorCoppy() {
         gf::GF_OBJ_HANDLE* handle = GetCharacterParameterConst(false)->m_driverHandle;
         BattleCharacter* driver = CharacterManager::sys()->GetCharacterConst(handle);
         driver->pad_105D = true;
-        if (pad_EEE == driver->pad_105C) {
+        if (m_animID == driver->pad_105C) {
             if (pad_CD4 == driver->pad_1058) {
                 float frame = GetAnimationFrame();
                 float rest = driver->pad_1050 - frame;
@@ -2083,7 +2121,7 @@ void BattleCharacter::HealFriendHpRate(float rate, int type, BattleCharacter* at
 }
 
 void BattleCharacter::NotifySufferDamage(const gf::MsgObjectNotifyDamage& msg) {
-    if (msg.m_damage->pad_2c[2]) {
+    if (msg.m_damage->pad_2c[2] == 1) {
         m_isDamaged = true;
     } else if (m_isBattle) {
         pad_F08_1 = true;
@@ -2301,6 +2339,11 @@ void BattleCharacter::SetOneShotRimBloom(int id) {
 }
 
 void BattleCharacter::SetCollisionPriority(int priority) {
+    priority += 0x50;
+    const CharacterParameter* param = GetCharacterParameterConst(false);
+    if (param != nullptr && param->m_groupIndex >= 0) {
+        priority -= param->m_groupIndex * 2 + (param->m_isNotBlade ? 0 : 1);
+    }
     if (priority < 0) {
         return;
     }
@@ -2501,8 +2544,11 @@ bool BattleCharacter::NotifyBuddyAvoid(int value) {
 void BattleCharacter::NotifyBuffStart(int buff, bool playSe) {
     if (buff == 0x1E) {
         SetReaction(1, 1, nullptr, false, nullptr, nullptr, false);
+        // the original creates the effect in each branch (the constant 30 here)
+        CreateBuffEffect(0x1E, true);
+    } else {
+        CreateBuffEffect(buff, true);
     }
-    CreateBuffEffect(buff, true);
     if (!playSe || GetBuffEffectIndex(buff) < 0) {
         return;
     }
@@ -2526,20 +2572,16 @@ void BattleCharacter::NotifyChangeAttr(gf::GF_OBJ_HANDLE* handle, unsigned int a
 }
 
 int BattleCharacter::GetBuffEffectIndex(int buff) const {
-    auto isNotBlade = [&]() -> bool {
-        const CharacterParameter* param = GetCharacterParameterConst(false);
-        return param != nullptr && param->m_isNotBlade;
-    };
     auto isEnable = [&]() -> bool {
         if (Utility::IsBladeArtsBuff(buff)) {
-            return isNotBlade();
+            return IsForward();
         }
         if (BattleGlobal::sys()->m_challengeAnySuccess) {
             switch (buff) {
             case 11:
-                return isNotBlade();
+                return IsForward();
             case 12:
-                return isNotBlade();
+                return IsForward();
             case 13: {
                 const CharacterParameter* param = GetCharacterParameterConst(false);
                 return param != nullptr && param->IsDriver(false);
@@ -2549,33 +2591,33 @@ int BattleCharacter::GetBuffEffectIndex(int buff) const {
                 return param != nullptr && param->IsBlade(false);
             }
             case 15:
-                return isNotBlade();
+                return IsForward();
             case 16:
-                return isNotBlade();
+                return IsForward();
             case 17:
-                return isNotBlade();
+                return IsForward();
             case 30:
-                return !m_isPlayer && isNotBlade();
+                return !m_isPlayer && IsForward();
             }
             return false;
         }
         switch (buff) {
         case 11:
-            return isNotBlade();
+            return IsForward();
         case 12:
-            return isNotBlade();
+            return IsForward();
         case 13:
-            return isNotBlade();
+            return IsForward();
         case 14: {
             const CharacterParameter* param = GetCharacterParameterConst(false);
             return param != nullptr && !param->m_isNotBlade;
         }
         case 15:
-            return isNotBlade();
+            return IsForward();
         case 16:
-            return isNotBlade();
+            return IsForward();
         case 17:
-            return isNotBlade();
+            return IsForward();
         }
         return false;
     };
@@ -2762,7 +2804,7 @@ bool BattleCharacter::IsSlide(bool flag) const {
         if (IsBlade(false)) {
             return false;
         }
-        if (m_state == 10) {
+        if (GetState() == 10) {
             return false;
         }
     }
@@ -2770,7 +2812,7 @@ bool BattleCharacter::IsSlide(bool flag) const {
         if (IsBlade(false)) {
             return false;
         }
-        if (pad_EEE != 6) {
+        if (GetAnimID() != 6) {
             return false;
         }
     }
@@ -2906,11 +2948,12 @@ void BattleCharacter::NotifyMindEyeEnd(bool blow) {
     if (blow && CheckResistReaction(2, nullptr, true) == 0) {
         float horizontal;
         float vertical;
-        GetReactionBlowParam(2, 1, horizontal, vertical);
-        mm::Vec3 dir = pad_60;
-        dir.x = -dir.x;
-        dir.z = -dir.z;
-        SetBlow(dir, horizontal, vertical, -1.0f);
+        if (GetReactionBlowParam(2, 1, horizontal, vertical)) {
+            mm::Vec3 dir = pad_60;
+            dir.x = -dir.x;
+            dir.z = -dir.z;
+            SetBlow(dir, horizontal, vertical, -1.0f);
+        }
         SetAction(static_cast<ACTION_ID>(0x10), true, false, 0x20001, 0.0f);
         mm::mtl::PtrSingleton<TalkManager>::sys()->NotifyTrigger(m_voiceIndex, static_cast<TalkManager::TRIGGER>(0x31),
                                                                   0, 0);
@@ -3011,7 +3054,7 @@ void BattleCharacter::AddKizuna(float value) {
 
 void BattleCharacter::AddKizunaStage(int add) {
     int stage = GetKizunaStage(nullptr) + add;
-    stage = stage < 0 ? 0 : stage > 6 ? 6 : stage;
+    stage = mm::clamp(stage, 0, 6);
     const CharacterParameter* param = GetCharacterParameterConst(false);
     if (param == nullptr) {
         return;
@@ -3062,19 +3105,23 @@ void BattleCharacter::UpdateBladeGuardEffect(const mm::Vec3* pos) {
     Misc::GetNodePosition(m_handle, reinterpret_cast<const char*>(pad_C50), nodePos);
     nodePos.x = m_pos.x;
     nodePos.z = m_pos.z;
-    float s = GetCharacterParameterConst(false)->m_distanceScale;
+    // the cache test written here, not via GetCharacterParameterConst: through the inlined getter clang drops the
+    // null path the original keeps
+    CharacterParameter* param = m_param;
+    if (param == nullptr && m_chrID >= 0) {
+        param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+        m_param = param;
+    }
+    float s = param->m_distanceScale;
     mm::Vec3 scale(s, s, s);
     float rotY;
     if (pos != nullptr) {
-        mm::Vec3 dir;
-        dir.x = pos->x - m_pos.x;
-        dir.y = pos->y - m_pos.y;
-        dir.z = pos->z - m_pos.z;
+        mm::Vec3 dir = *pos - m_pos;
         Misc::NormalizeXZ(dir);
         rotY = Misc::CalcRotY(dir);
-        pad_1088 = rotY;
+        m_bladeGuardRotY = rotY;
     } else {
-        rotY = pad_1088;
+        rotY = m_bladeGuardRotY;
     }
     mm::Vec3 rot(0.0f, rotY, 0.0f);
     effect->setParam(m_effects[3], nodePos, rot, scale);

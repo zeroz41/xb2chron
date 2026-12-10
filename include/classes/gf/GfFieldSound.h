@@ -20,8 +20,9 @@ public:
     class SoundDlc {
     public:
         SoundDlc() : m_resource(nullptr), m_pack(nullptr) {}
-        // releases the resource and empties the strings (1.0.0's destroyMapSound did this for the map's)
-        inline void destroy();
+        // releases the resource and empties the strings (1.0.0's destroyMapSound did this for the map's); 2.0.0's
+        // symbols name it, out of line (Switch 2 too)
+        void destroy();
         // 2.0.0's symbols name it. A member because createMapSound calls
         // it on the SoundDlc at +0x108 (x0) and it fills that object's fields; inline (3.0.1 emits it after
         // createMapSound's other callees and its "sound/se/" literal last). What it does: destroy, then requests
@@ -34,14 +35,8 @@ public:
         mm::mtl::FixStr<64> m_name;
     };
 
-    // 1.0.0's GfFieldSound(const GfSetupParam&) (3.0.1's build inlines it)
-    GfFieldSound(const GfSetupParam& param)
-        : m_isInitialized(false), m_bgm(nullptr), m_mapSe(nullptr), m_commonResource(nullptr),
-          m_commonPack(nullptr), m_categoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
-          m_mapjumpCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)),
-          m_eventCategoryHandle(reinterpret_cast<GF_SE_CATEGORY_HANDLE*>(-1)) {
-        initialize(param);
-    }
+    // out of line in 1.0.0 and Switch 2 (build tail-calls it); Switch 1 3.0.1's build inlined it
+    GfFieldSound(const GfSetupParam& param);
     virtual ~GfFieldSound();  // slot 0
     void initialize(const GfSetupParam& param);
     void finalize();

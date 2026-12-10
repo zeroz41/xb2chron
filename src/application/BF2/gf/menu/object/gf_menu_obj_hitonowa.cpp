@@ -933,10 +933,11 @@ bool GfMenuObjHitonowa::seqImageVoiceD(float deltaTime) {
 
 bool GfMenuObjHitonowa::seqVoiceWait(float deltaTime) {
     if (m_voice != nullptr) {
-        if (GfGameVoice::getResult(m_voice) < 3) {
+        if (GfGameVoice::getResult(m_voice) >= 3) {
+            m_voice = nullptr;
+        } else {
             return false;
         }
-        m_voice = nullptr;
     }
     return true;
 }

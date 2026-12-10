@@ -8,8 +8,8 @@ namespace ml {
 // table 0x7100B763E0
 class DevClockNx : public ::ml::DevClock {
 public:
-    DevClockNx(const char* name, WorkObj* parent)
-        : DevClock(name, parent), m_powerOnClock(nn::os::GetSystemTick().GetInt64Value()) {}
+    // DeviceNx::createDevice news one (Switch 2 keeps it out of line, th_dev_file_nx.cpp)
+    DevClockNx(const char* name, WorkObj* parent);
     virtual ~DevClockNx() {}  // slot 0
     virtual float getPowerOnTimeSys() const;  // slot 17
     virtual void getClockNowSys(long& clock) const;  // slot 18

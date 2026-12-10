@@ -52,7 +52,8 @@ bool GfFieldLocalSteer::TIsTargetNotSameSquad<T>::operator()(const GfFieldLocalS
     if (squad != targetSquad) {
         return true;
     }
-    gmk::GmkSquadLeader* leader = squad->getBindedGmkSquadLeader();
+    // asked of the target's squad (the same one here): the original passes the register it loaded last
+    gmk::GmkSquadLeader* leader = targetSquad->getBindedGmkSquadLeader();
     if (leader != nullptr && *reinterpret_cast<const unsigned int*>(leader->m_createInfo.m_data) == 1) {
         return false;
     }

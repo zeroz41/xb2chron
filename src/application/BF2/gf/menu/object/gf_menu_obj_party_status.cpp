@@ -27,9 +27,9 @@ namespace gf {
 
 GfMenuObjPartyStatus::GfMenuObjPartyStatus(unsigned int handle) : GfMenuObject(handle) {
     m_locked = false;
-    m_effectCtrl[2] = -1;
-    m_effectCtrl[0] = -1;
-    m_effectCtrl[1] = -1;
+    for (int i = 0; i < 3; i++) {
+        m_effectCtrl[i] = -1;
+    }
 }
 
 GfMenuObjPartyStatus::~GfMenuObjPartyStatus() {

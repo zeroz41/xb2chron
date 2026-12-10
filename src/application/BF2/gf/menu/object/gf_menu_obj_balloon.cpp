@@ -30,6 +30,12 @@
 
 namespace gf {
 
+GfMenuObjBalloon::GfMenuObjBalloon(unsigned int handle)
+    : GfMenuObject(handle), m_selectCursor(nullptr), m_selectList(nullptr), m_itemList(nullptr), m_moneyList(nullptr),
+      m_seq(this), m_reserved(false), m_money(0), m_moneyType(0), m_saveRequest(-1) {
+    m_getItems.assign(mm::mtl::IntrusivePtr<GfMenuReferenceItem>());
+}
+
 GfMenuObjBalloon::~GfMenuObjBalloon() {
     m_getItems.assign(mm::mtl::IntrusivePtr<GfMenuReferenceItem>());
     m_values.clear();

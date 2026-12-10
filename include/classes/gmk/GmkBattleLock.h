@@ -15,7 +15,7 @@ public:
     // empty: its Vector<BdatInfo>::resize is the empty-element form (no element stores)
     class BdatInfo {};
     // user-provided: Vector<GmkBattleLock>::resize stores the defaults below only (no zero fill of the element first)
-    GmkBattleLock() {}
+    GmkBattleLock();  // out of line on Switch 2 (0x7100683950, Vector<GmkBattleLock>::resize calls it)
     virtual ~GmkBattleLock() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3

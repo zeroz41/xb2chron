@@ -12,6 +12,7 @@ namespace ml {
 class DevGraphQue {
 public:
     DevGraphQue();
+    ~DevGraphQue();
     // makes a queue of size bytes per half and keeps it (DevGraph::wkStandbyLogin)
     GraphQue* createQue(unsigned int size);
     // frees que and drops it from the queues (DevGraph::wkStandbyLogout on Switch 2)

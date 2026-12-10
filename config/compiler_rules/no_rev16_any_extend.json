@@ -1,0 +1,62 @@
+{
+ "about": [
+  "build.clang_patches rule `no-rev16-any-extend`: a byte-swapped 16-bit value whose upper bits are unused (an i16",
+  "bswap under any_extend) lowers to `rev w8, w8; lsr w8, w8, #16` again, as LLVM 19 did, not `rev16 w8, w8`.",
+  "23595d1b9621 (#105375, LLVM 20) added `(any_extend (bswap i16 x)) -> (AArch64ISD::REV16 (any_extend x))` to",
+  "AArch64's performExtendCombine. The rule is a byte patch: the `N->getOpcode() == ISD::ANY_EXTEND` test that enters",
+  "that block always fails, so the combine returns SDValue() there, as in LLVM 19. The vector extend combines before it",
+  "are unchanged.",
+  "It follows `shift-pair-mask-for-loads` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule and shift-pair-mask-for-loads, in that order) made from the official release. It checks",
+  "each edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets;",
+  "each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed",
+  "page's hash after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads`",
+   "sha256": "6726cf2d84beab1372bb563be1cc8338dc35137aa8e550ec40047ed8adf74fc5",
+   "patched_sha256": "98f2706c00144cff2c53eda242963662fa7d4b62e1e8b2271bc8538bc3b38670",
+   "edits": [
+    {
+     "offset": "0x72baf35",
+     "old": "0f85",
+     "new": "90e9",
+     "why": "0x72bbf35 `nop; jmp` instead of `jne` in AArch64TargetLowering::PerformDAGCombine (performExtendCombine inlined), at the `N->getOpcode() == ISD::ANY_EXTEND` (0xe0) test that enters the (any_extend (bswap i16)) -> REV16 block, so the combine returns SDValue() as in LLVM 19"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads`",
+   "sha256": "99167bde1f0a7d390a4453ee64c22f8e046d8f9994ab4c260317df7203224b6c",
+   "patched_sha256": "11373ba5e793350c2b52bc9b88f73a1027aef5c7d1956a6103391dc20810aa79",
+   "edits": [
+    {
+     "offset": "0x1599785",
+     "old": "0f85",
+     "new": "90e9",
+     "why": "0x14159a385 `nop; jmp` instead of `jne` in AArch64TargetLowering::PerformDAGCombine (performExtendCombine inlined), at the `N->getOpcode() == ISD::ANY_EXTEND` (0xe0) test that enters the (any_extend (bswap i16)) -> REV16 block, so the combine returns SDValue() as in LLVM 19"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads`",
+   "sha256": "42a66acc9cd31b120709b6c1c77c0dc47f422e3dfad658d463804f20d47649a3",
+   "patched_sha256": "84c2b124706d15f28bc21f29adddd7bf4d88c2012893f0defff2678895418774",
+   "edits": [
+    {
+     "offset": "0x19d8478",
+     "old": "c1bfff54",
+     "new": "fefdff17",
+     "why": "0x1019d8478 `b` instead of `b.ne` in AArch64TargetLowering::PerformDAGCombine (performExtendCombine inlined), at the `N->getOpcode() == ISD::ANY_EXTEND` (0xe0) test that enters the (any_extend (bswap i16)) -> REV16 block, so the combine returns SDValue() as in LLVM 19"
+    }
+   ]
+  }
+ ]
+}

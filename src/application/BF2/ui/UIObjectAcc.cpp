@@ -106,6 +106,12 @@ void UIObjectAcc::setDispChild(bool disp, const char* child) {
     }
 }
 
+void UIObjectAcc::fn_7100789700(unsigned short bits, bool on, bool both) {
+    if (m_object != nullptr) {
+        m_object->fn_7100788B90(bits, on, both);
+    }
+}
+
 bool UIObjectAcc::isDisp() const {
     return m_object != nullptr && m_object->m_displayInfo.m_disp != 0;
 }
@@ -339,6 +345,13 @@ unsigned int UIObjectAcc::searchChild(const char* name) {
         }
     }
     return 0;
+}
+
+void UIObjectAcc::fn_7100789620() {
+    if (m_object != nullptr) {
+        layer::LayerAccObjBase acc(m_object->m_layer);
+        acc.fn_710090E2A0();
+    }
 }
 
 void UIObjectAcc::fn_7100789EA0() {

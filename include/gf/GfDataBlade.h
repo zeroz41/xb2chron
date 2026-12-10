@@ -109,6 +109,11 @@ public:
     // (1.0.0's symbols: its GfGameUtil::execAddCommonBlade calls addCommonBlade(data) where 3.0.1's execAddCommonBlade
     // calls this function, followed by the same code; 2.0.0's symbols name it) the new blade, 0 for none
     static unsigned int addCommonBlade(const SDataBlade& data);
+    // Switch 2 placeholder (no symbol; between addRareBlade and addCommonBlade, which call it with the blade's creator
+    // and the blade, as do GfDataDriver::setBlade and setActivateParty): the Switch 1 build's inline DataParamAcc /
+    // setActivateWeaponType / fn_7100244A44 step, run for each blade of a list TUnk_E43D70's fn_710062E2E0 fills for
+    // the blade (for the blade alone when there is no TUnk_E43D70)
+    static void fn_7100286FC0(int driver, unsigned int blade);
     static bool isActivateReserver(unsigned int blade);
     static bool setActivateReserver(unsigned int blade);
     // (1.0.0's symbols: its GfGameUtil::execEquipMercenariesBlade calls setActivateDriver(blade, -1, driver, 0) where
@@ -193,8 +198,11 @@ public:
     static const char* getName(const SDataBlade& data, unsigned int kind);
     // a common blade's debug name when one is set (else getName(blade, 0)); other blades' CHR_Bl DebugName
     static const char* getDebugName(unsigned int blade);
-    // the message table and row of the blade's name
+    // the message table and row of the blade's name (Switch 2: clears id and hands the rest to fn_710027E010)
     static bool getName(unsigned char*& bdat, unsigned int& id, unsigned int blade);
+    // Placeholder name: getName's body after it clears id (Switch 2 calls it out of line from getName and the
+    // inlined getName in GfDataNpc::getName): false for blade 0, else getNameWithMsgID of the blade's game data slot
+    static bool fn_710027E010(unsigned char*& bdat, unsigned int& id, unsigned int blade);
     // the message table and row of a blade data's name (getName passes the blade's game data slot)
     static bool getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const SDataBlade& data);
     static unsigned int getQuestRace(unsigned int blade);
@@ -241,7 +249,7 @@ public:
     static unsigned int getArtsEnhance(unsigned int blade, unsigned int index);
     static unsigned int getBladeWeaponRank(unsigned int blade);  // its weapon's rank, 0 for none
     // its personality (Switch 2: GfDataField::getFieldSkillVoice passes it to GfBdatBtl; Switch 1 has no such function)
-    static unsigned char getPersonality(unsigned int blade);
+    static unsigned int getPersonality(unsigned int blade);
     static unsigned int getVoiceID(unsigned int blade);  // its personality's voice id, 0 for none
     // the normal-talk message for a personality's voice id (0 when the id is outside the table)
     static unsigned int makeNormalTalkByPersonality(unsigned int personality);

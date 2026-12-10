@@ -62,8 +62,8 @@ inline void requestEvent(unsigned int handle, unsigned short type, int param) {
 // as GfMenuObjOpeningTelop::ctrlFadeIn's does; the name is not the original's)
 inline int startFadeIn(unsigned int handle, int eventId) {
     GfMenuObjUtil::CtrlParam param;
-    param.m_methods = 1;
     param.m_time = GfMenuObjUtil::getPresetCtrlTime(6);
+    param.m_methods = 1;
     param.m_curve = 1;
     param.m_eventId = eventId;
     return GfMenuObjUtil::startCtrl(handle, param, nullptr);
@@ -107,10 +107,10 @@ GfMenuObjCharSelect::GfMenuObjCharSelect(unsigned int handle)
     : GfMenuObject(handle), m_driverList(nullptr), m_unusedList(nullptr), m_driverNum(0), m_driverNum2(0), pad_428(0),
       m_seq(this), pad_6C0(false), pad_6D8(0), pad_6E8(-1), pad_740(true), pad_741(false), pad_742(0), pad_744(0),
       pad_748(0xFF), pad_768(false), m_itemList(nullptr), m_subContext(nullptr), m_voice(nullptr) {
-    m_subMenuPos.assign(-1);
     for (int i = 0; i < 3; i++) {
         m_bladeLists[i] = nullptr;
     }
+    m_subMenuPos.assign(-1);
     m_context = GfMenuCallContext::create();
     pad_760 = -1;
     pad_758.m_first = -1;
@@ -684,9 +684,9 @@ bool GfMenuObjCharSelect::seqReturn(float deltaTime) {
 bool GfMenuObjCharSelect::seqSpUpdateParty(float deltaTime) {
     unsigned int driver = m_driverList->getContents(m_driverList->getIndex(false)).m_driver;
     GfMenuDriverList::PartySetup setup;
-    setup.m_skipUnused = false;
-    setup.m_convertDriver = false;
     setup.m_selectFlag = false;
+    setup.m_convertDriver = false;
+    setup.m_skipUnused = false;
     setup.m_type = 2;
     m_driverList->setupFromParty(setup);
     m_driverList->setIndex(0);

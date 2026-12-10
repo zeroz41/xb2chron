@@ -100,10 +100,6 @@ public:
         m_capacity = 0;
     }
     void pop_front() { erase(begin()); }
-    // unlinks every node (a free node has no next); the end's next is stored through the node the walk stops on,
-    // as mm_lib's list.h clear() does
-    // unlinks every node (a free node has no next) and empties the list; the walk ends on the end node, whose next
-    // is stored through it (inlined in every _reslist_base destructor, e.g. 0x71006BE514)
     // unlinks the node it names and frees it (WorkObj::wkRemoveChild, WorkCpu::removeSwap)
     void erase(iterator it) {
         Node* node = it.m_node;
@@ -114,6 +110,9 @@ public:
         node->m_next = nullptr;
         m_size--;
     }
+    // unlinks every node (a free node has no next) and empties the list (inlined in every _reslist_base destructor,
+    // e.g. ~reslist<ScnObj*> 0x7100BC0460); Switch 2 stores the end's links through m_pEnd: storing the end's next
+    // through the node the walk stops on (Switch 1's form) loads m_pEnd and the first node into swapped registers
     void clear() {
         Node* node = static_cast<Node*>(m_pEnd->m_next);
         while (node != m_pEnd) {
@@ -121,7 +120,7 @@ public:
             node->m_next = nullptr;
             node = next;
         }
-        node->m_next = node;
+        m_pEnd->m_next = m_pEnd;
         m_pEnd->m_prev = m_pEnd;
         m_size = 0;
     }

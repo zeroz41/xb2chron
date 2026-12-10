@@ -31,8 +31,9 @@ struct BGMCOND {
     // which of the BGM condition row's set conditions plays (the bgmvol checks hand it to
     // BgmTrack::getBgmConditionConditionID as the index; the name is not the original's)
     unsigned int m_conditionNo;
-    // BgmTrack's constructor builds one on the stack and inlines this into its four entries
-    BGMCOND() : m_volume(0.0f), m_playNo(0), m_playing(false), m_requested(false), m_conditionNo(0) {}
+    // BgmTrack's constructor builds one on the stack and copies it into its four entries (out of line on Switch 2:
+    // the constructors that inline BgmTrack's call it)
+    BGMCOND();
 
     // 1.0.0's out-of-line BGMCOND::isSilentPlay (3.0.1 inlines it): the entry plays the silent BGM
     bool isSilentPlay() const { return strcmp(m_bgmFileName.m_str, "SilentBgm") == 0; }

@@ -12,7 +12,7 @@ namespace ui {
 class UIObjectColorPlugin : public ::ui::UIObjectDispPlugin {
 public:
     // inline: 3.0.1 has no out-of-line copy (create holds its stores)
-    UIObjectColorPlugin() : m_color(1.0f, 1.0f, 1.0f), m_colorMode(0) {}
+    UIObjectColorPlugin();  // out of line on Switch 2: create calls it
     virtual ~UIObjectColorPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void execute(ui::UIObjectAcc&);  // slot 4

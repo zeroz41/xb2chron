@@ -9,7 +9,8 @@ namespace mm { namespace mtl { template <typename, unsigned long> class FixedVec
 namespace gf {
 // a quest's state (GfQuestInfo::getState's flag: 0 not ordered, 1 in progress, 2 and above finished); no value has a
 // name yet
-enum QSTATE {};
+// Switch 2 compares it unsigned (GfQuestTask::setupOrderTask's state >= 2 is b.lo)
+enum QSTATE : unsigned int {};
 
 // a quest's state, by its ID
 class GfQuestInfo {

@@ -21,9 +21,7 @@ public:
         TYPE_EXT,         // an image of an extended type: execute gives it the number's share of its range
     };
     // inline: 3.0.1 has no out-of-line copy (1.0.0's is 0x71006E6EE0; create holds its stores)
-    UIObjectNumberPlugin()
-        : m_number(0), m_min(0), m_max(9999), m_type(TYPE_NONE), m_reverse(false), m_interpolate(false),
-          m_format(nullptr), m_interpolateTime(0.0f) {}
+    UIObjectNumberPlugin();  // out of line on Switch 2: create calls it
     virtual ~UIObjectNumberPlugin();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void reload(ui::UIObjectAcc&);  // slot 3

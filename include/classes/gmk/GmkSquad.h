@@ -26,6 +26,8 @@ public:
         int pad_4;       // the leader's row (GmkAcc::CreateInfo's pad_8)
         unsigned int pad_8;
     };
+    // out of line on Switch 2 (0x7100698510): the default create info, then create when given one
+    explicit GmkSquad(const CreateInfo* info = nullptr);
     virtual ~GmkSquad();  // slot 0
     void create(const CreateInfo& info);
     void dispose();
@@ -35,18 +37,22 @@ public:
     void updatePosRotY(bool);
     // its leader, when the access reaches a valid one with members and the squad has members; none otherwise
     GmkSquadLeader* getBindedGmkSquadLeader() const;
-    // whether the access reaches a valid leader with members and the squad has members: getBindedGmkSquadLeader's test
-    // as a bool (inline in GmkSquadNavi::getPosRotY, which goes on without reading the leader again; the name is not
-    // the original's)
-    bool isValid() const {
-        if (m_acc.isValid()) {
-            IGmkList* members = static_cast<GmkSquadLeader*>(m_acc.m_gmk)->getBindedSquadMemberList();
-            if (members != nullptr && members->getInstNum() != 0 && pad_70 != 0) {
+    // whether squad is set and its access reaches a valid leader with members and it has members:
+    // getBindedGmkSquadLeader's test as a bool (inline in GmkSquadNavi::getPosRotY, which goes on without reading the
+    // leader again, and GmkMobInsts::isValid; the name is not the original's). Static, on a pointer: its callers test
+    // m_memberNum in a branch of its own after getInstNum; in a member (this is dereferenceable) the read is
+    // speculated and merged with that test
+    static bool isValid(const GmkSquad* squad) {
+        if (squad != nullptr && squad->m_acc.isValid()) {
+            IGmkList* members = static_cast<GmkSquadLeader*>(squad->m_acc.m_gmk)->getBindedSquadMemberList();
+            if (members != nullptr && members->getInstNum() != 0 && squad->m_memberNum != 0) {
                 return true;
             }
         }
         return false;
     }
+    // seqUpdate's test (the name is not the original's)
+    bool isValid() const { return isValid(this); }
     // the position and y rotation of member index (out of line, 0x7100580618; the mob pop finders call it)
     void getPosRotY(::mm::Vec3& pos, float& rotY, unsigned int index) const;
     // 1.0.0's names: GmkSquadNavi::create joins its squad through addGmkSquadNavi, dispose leaves through
@@ -60,7 +66,9 @@ public:
     // 0x30: the destructor ends this access after dispose (GmkAcc's table and GmkAccManager::removeGmkAcc); the name
     // is not the original's
     GmkAcc m_acc;
-    unsigned int pad_70 = 0;  // how many members it has (GmkSquadNavi::getMemberDefType, GfComBehaviorMob::isSquadMember)
+    // how many members it has (GmkSquadNavi::getMemberDefType, GfComBehaviorMob::isSquadMember; the name is not the
+    // original's)
+    unsigned int m_memberNum = 0;
     unsigned char pad_74[0x4];
     void (GmkSquad::*m_seq)(float) = nullptr;  // 0x78: the step to run (seqUpdate sets seqInit; the name is not the
     // original's)

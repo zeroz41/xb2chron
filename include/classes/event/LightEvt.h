@@ -9,8 +9,8 @@ namespace event {
 // table 0x7100B3D1C0
 class LightEvt {
 public:
-    // 1.0.0's LightEvt() (0x71000E29A8; 3.0.1 inlines it: playOffScrLight)
-    LightEvt() : m_lgt(nullptr), m_name(), m_lgtParam(0) {}
+    // out of line (0x71000FD480), as 1.0.0's 0x71000E29A8
+    LightEvt();
     virtual ~LightEvt();  // slot 0
     // out of line (LightManager::render calls it): the light's debug panel at x, y
     void render(int x, int y);

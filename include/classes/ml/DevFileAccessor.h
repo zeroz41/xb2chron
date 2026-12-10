@@ -8,6 +8,8 @@ namespace ml { class DevFileJobTh; }
 namespace ml { class DevFileReaderTh; }
 namespace ml { class DevFileWriterTh; }
 namespace mm { class VAL64; }
+namespace mm { namespace mtl { template <int LEN> class FixStr; } }
+#include <vector>
 #include "mtl/AllocHandle.h"
 
 namespace ml {
@@ -38,8 +40,12 @@ public:
     virtual bool rfClose(ml::FileHandleTh*) { return false; }  // slot 17
     virtual bool rfIsUsedChannel(unsigned int) { return false; }  // slot 18
     virtual bool getFilesBlock(char*&, int&, mtl::ALLOC_HANDLE, char const*, char const*) { return false; }  // slot 19
-    virtual bool deleteFileBlock(char const*) { return false; }  // slot 20
-    virtual const char* getMediaRootPath() const { return ""; }  // slot 21
+    // slot 20 (new on Switch 2, absent from 2.0.0): the paths of the files under a directory (recursively; only
+    // those whose extension is ext when ext is given) into out. Both derived classes override it, so no base body
+    // is emitted anywhere (pure here for that reason). Placeholder name after DevFileNxTh's override 0x7100B96AE0.
+    virtual bool fn_7100B96AE0(std::vector<mm::mtl::FixStr<768>>& out, char const* dir, char const* ext) = 0;
+    virtual bool deleteFileBlock(char const*) { return false; }  // slot 21
+    virtual const char* getMediaRootPath() const { return ""; }  // slot 22
 };
 }  // namespace ml
 

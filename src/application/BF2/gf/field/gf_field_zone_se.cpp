@@ -6,6 +6,10 @@
 
 namespace gf {
 
+GfFieldZoneSe::GfFieldZoneSe(const GfSetupParam& param) {
+    initialize(param);
+}
+
 GfFieldZoneSe::~GfFieldZoneSe() {
     ;  // the original body has a statement the build compiles away; an empty one would drop the table store
 }

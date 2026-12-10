@@ -54,7 +54,7 @@ GfMenuObjBlKizunaRing::GfMenuObjBlKizunaRing(unsigned int handle)
       m_referenceNumber(0), m_selected(-1), m_subContext(nullptr), m_achieveKind(0), m_context(nullptr),
       m_achievements(), m_achieveIndex(0), m_seq(this), m_achieveStep(0), m_completeStep(0), m_mode(0), m_mercenary(0),
       m_callContext(nullptr), m_itemList(nullptr), pad_450(0), m_achieveFlags(0), m_voice(nullptr), m_voiceBlade(0),
-      m_voiceRequest(-1) {
+      m_voiceRequest(reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
     m_context = GfMenuCallContext::create();
 }
 
@@ -171,17 +171,17 @@ void GfMenuObjBlKizunaRing::finalize() {
         GfGameVoice::playStop(m_voice);
         m_voice = nullptr;
     }
-    if (m_voiceRequest != -1) {
-        GfGameVoice::playStop(reinterpret_cast<GF_SCOM_HANDLE*>(m_voiceRequest));
-        m_voiceRequest = -1;
+    if (m_voiceRequest != reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
+        GfGameVoice::playStop(m_voiceRequest);
+        m_voiceRequest = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObject::finalize();
 }
 
 void GfMenuObjBlKizunaRing::update(const fw::UpdateInfo& info) {
     m_seq.update(info);
-    if (m_voiceRequest != -1 && !GfReqSmallCom::get()->isValid(reinterpret_cast<GF_SCOM_HANDLE*>(m_voiceRequest))) {
-        m_voiceRequest = -1;
+    if (m_voiceRequest != reinterpret_cast<GF_SCOM_HANDLE*>(-1) && !GfReqSmallCom::get()->isValid(m_voiceRequest)) {
+        m_voiceRequest = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
     GfMenuObject::update(info);
 }
@@ -631,9 +631,9 @@ void GfMenuObjBlKizunaRing::RingListener::reciveEvent(ui::EventData const& event
             GfGameVoice::playStop(m_owner->m_voice);
             m_owner->m_voice = nullptr;
         }
-        if (m_owner->m_voiceRequest != -1) {
-            GfGameVoice::playStop(reinterpret_cast<GF_SCOM_HANDLE*>(m_owner->m_voiceRequest));
-            m_owner->m_voiceRequest = -1;
+        if (m_owner->m_voiceRequest != reinterpret_cast<GF_SCOM_HANDLE*>(-1)) {
+            GfGameVoice::playStop(m_owner->m_voiceRequest);
+            m_owner->m_voiceRequest = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
         }
         if (procAchieve(owner.searchChild("LAY_main"), m_owner) && m_owner->m_mode == 0) {
             GfMenuObjOperationInfo::remove(acc.searchChild("LAY_kizunaring_base"), handle, 0, 0);
