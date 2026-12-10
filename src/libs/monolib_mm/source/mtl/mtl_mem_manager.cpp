@@ -6355,8 +6355,8 @@ void mspace_set_stats(mspace msp, const char* name) {
 }
 
 // not in stock dlmalloc: the figures DlAllocator::log and memoryInfo give for an mspace (the symbols leave it
-// unnamed; detail is set by log only)
-static void fn_71006EB61C(mstate m, mtl::MemoryInfo* info, bool log, bool detail) {
+// unnamed; Switch 1's log and detail flags are gone with the call stack records)
+static void fn_7100BDBD40(mstate m, mtl::MemoryInfo* info) {
   ensure_initialization();
   if (is_initialized(m)) {
     size_t total = m->max_footprint;
@@ -6367,7 +6367,6 @@ static void fn_71006EB61C(mstate m, mtl::MemoryInfo* info, bool log, bool detail
     int nchunks = 0;
     int nfooters = 0;
     size_t nfree = 0;
-    int nlogged = 0;
     for (msegmentptr s = &m->seg; s != 0; s = s->next) {
       mchunkptr q = align_as_chunk(s->base);
       while (segment_holds(s, q) && q != m->top && q->head != FENCEPOST_HEAD) {
@@ -6387,10 +6386,6 @@ static void fn_71006EB61C(mstate m, mtl::MemoryInfo* info, bool log, bool detail
           if (nchunks > 0 && offset == footer->m_offset) {
             ++nfooters;
           }
-          // the release build drops the call stacks log printed; their count stays (the two loop copies)
-          if (log && detail && footer->m_info != nullptr) {
-            ++nlogged;
-          }
         }
         q = next_chunk(q);
         ++nchunks;
@@ -6407,6 +6402,7 @@ static void fn_71006EB61C(mstate m, mtl::MemoryInfo* info, bool log, bool detail
       info->m_usedRate = (float)used * 100.0f / (float)total;
       info->m_chunkUsedRate = (float)(nchunks - nfree) * 100.0f / (float)nchunks;
       info->m_footerCount = nfooters;
+      info->m_type = static_cast<mtl::AllocatorType>(1);  // DlAllocator's getType
     }
   }
 }
@@ -6481,6 +6477,8 @@ MemManager::RegionMap MemManager::s_ptrMap;
 bool MemManager::s_bInitialize;
 ::mm::mtl::FixedObjectAllocator<MemManager::Region, 512>* MemManager::_region;
 
+DlAllocator::DlAllocator() : m_mspace(nullptr), m_base(nullptr), m_size(0), m_region(nullptr) {}
+
 DlAllocator::~DlAllocator() {}
 
 }  // namespace mtl
@@ -6525,26 +6523,8 @@ DlAllocator::Footer* DlAllocator::getNewInfo(const void* p, unsigned long& size)
 void DlAllocator::checkLeakMemory() {
     mstate ms = static_cast<mstate>(m_mspace);
     if (ms != nullptr) {
+        // Switch 2's footers carry no call stack record: the walk that logged them is gone
         ensure_initialization();
-        if (is_initialized(ms)) {
-            int nchunks = 0;
-            for (msegmentptr s = &ms->seg; s != 0; s = s->next) {
-                mchunkptr q = align_as_chunk(s->base);
-                while (segment_holds(s, q) && q != ms->top && q->head != FENCEPOST_HEAD) {
-                    // the first chunk holds the mstate itself
-                    if (nchunks > 0 && is_inuse(q)) {
-                        void* mem = chunk2mem(q);
-                        unsigned long offset = mspace_usable_size(mem) - sizeof(Footer);
-                        Footer* footer = reinterpret_cast<Footer*>(static_cast<char*>(mem) + offset);
-                        if (footer->m_info != nullptr) {
-                            footer->m_info->log();
-                        }
-                    }
-                    q = next_chunk(q);
-                    ++nchunks;
-                }
-            }
-        }
     }
 }
 
@@ -6554,10 +6534,7 @@ void* DlAllocator::allocate(unsigned long size, unsigned long alignment, const c
     if (m_mspace == nullptr) {
         return nullptr;
     }
-    unsigned long allocSize = size + sizeof(Footer);
-    if ((allocSize & 0xF) != 0) {
-        allocSize = allocSize + 0x10 - (allocSize & 0xF);
-    }
+    unsigned long allocSize = (size + sizeof(Footer) + 0xF) & ~0xFUL;
     void* p = mspace_memalign(m_mspace, alignment, allocSize);
     if (p != nullptr) {
         if (allocSize < 0x10) {
@@ -6568,22 +6545,11 @@ void* DlAllocator::allocate(unsigned long size, unsigned long alignment, const c
         unsigned long offset = mspace_usable_size(p) - sizeof(Footer);
         Footer* footer = reinterpret_cast<Footer*>(static_cast<char*>(p) + offset);
         if (footer != nullptr) {
-            int pos = -1;
-            if (file != nullptr) {
-                int len = strlen(file);
-                for (int i = 0; i < len; ++i) {
-                    if (file[i] == '\\' || file[i] == '/') {
-                        pos = i;
-                    }
-                }
-            }
             footer->m_magic = FOOTER_MAGIC;
             footer->m_offset = static_cast<int>(offset);
-            if (MemManager::m_collectCallstack) {
-                footer->m_info = m_callStack.regist(4, pos < 0 ? file : file + (pos + 1), line);
-            } else {
-                footer->m_info = nullptr;
-            }
+        }
+        if (m_region != nullptr) {
+            m_region->fn_7100BDAAF0(this, p, allocSize, 0);
         }
     }
     return p;
@@ -6604,11 +6570,12 @@ void CallStackManager::remove(CallStackInfo* info) {
 
 void DlAllocator::deallocate(void* p, unsigned long size) {
     if (p != nullptr && m_mspace != nullptr) {
-        unsigned long offset;
-        Footer* footer = getNewInfo(p, offset);
-        if (footer != nullptr && static_cast<int>(offset) > 0 && footer->m_info != nullptr) {
-            m_callStack.remove(footer->m_info);
-            footer->m_info = nullptr;
+        if (m_region != nullptr) {
+            unsigned long offset;
+            getNewInfo(p, offset);
+            unsigned long used = static_cast<int>(offset) > 0 ? offset : 0;
+            unsigned long allocSize = (used + sizeof(Footer) + 0xF) & ~0xFUL;
+            m_region->fn_7100BDAB00(this, p, allocSize, 0);
         }
         mspace_free(m_mspace, p);
     }
@@ -6618,42 +6585,14 @@ void* DlAllocator::reallocate(void* p, unsigned long size) {
     if (p == nullptr || m_mspace == nullptr) {
         return nullptr;
     }
-    unsigned long oldOffset = mspace_usable_size(p) - sizeof(Footer);
-    const Footer* oldFooter = reinterpret_cast<const Footer*>(static_cast<char*>(p) + oldOffset);
-    const char* file;
-    int line;
-    if (oldFooter->m_info == nullptr) {
-        line = 0;
-        file = "noname";
-    } else {
-        file = oldFooter->m_info->m_file;
-        line = oldFooter->m_info->m_line;
-    }
-    unsigned long allocSize = size + sizeof(Footer);
-    if ((allocSize & 0xF) != 0) {
-        allocSize = allocSize + 0x10 - (allocSize & 0xF);
-    }
+    unsigned long allocSize = (size + sizeof(Footer) + 0xF) & ~0xFUL;
     void* q = mspace_realloc(m_mspace, p, allocSize);
     if (q != nullptr) {
         unsigned long offset = mspace_usable_size(q) - sizeof(Footer);
         Footer* footer = reinterpret_cast<Footer*>(static_cast<char*>(q) + offset);
         if (footer != nullptr) {
-            int pos = -1;
-            if (file != nullptr) {
-                int len = strlen(file);
-                for (int i = 0; i < len; ++i) {
-                    if (file[i] == '\\' || file[i] == '/') {
-                        pos = i;
-                    }
-                }
-            }
             footer->m_magic = FOOTER_MAGIC;
             footer->m_offset = static_cast<int>(offset);
-            if (MemManager::m_collectCallstack) {
-                footer->m_info = m_callStack.regist(4, pos < 0 ? file : file + (pos + 1), line);
-            } else {
-                footer->m_info = nullptr;
-            }
         }
     }
     return q;
@@ -6662,7 +6601,7 @@ void* DlAllocator::reallocate(void* p, unsigned long size) {
 void DlAllocator::log(MemoryInfo* info, bool flag) const {
     mstate ms = static_cast<mstate>(m_mspace);
     if (ms != nullptr && ok_magic(ms)) {
-        fn_71006EB61C(ms, info, true, flag);
+        fn_7100BDBD40(ms, info);
     }
 }
 
@@ -6673,7 +6612,7 @@ void DlAllocator::memoryInfo(MemoryInfo* info) const {
     mstate ms = static_cast<mstate>(m_mspace);
     if (ms != nullptr) {
         if (ok_magic(ms)) {
-            fn_71006EB61C(ms, info, false, false);
+            fn_7100BDBD40(ms, info);
         }
         if (info != nullptr) {
             info->m_name = getName();
@@ -6781,6 +6720,14 @@ unsigned long DlAllocator::getAllocSize(const void* p) const {
         }
     }
     return result;
+}
+
+unsigned long DlAllocator::fn_7100BD7A30(const void* p) const {
+    unsigned long size = 0;
+    if (p != nullptr) {
+        size = mspace_usable_size(p);
+    }
+    return size - sizeof(Footer);
 }
 
 int DlAllocator::getMemInfo1(MemoryInfo1* info, unsigned int num) const {
@@ -7497,6 +7444,11 @@ bool AssetAllocator<N>::hasMemory(const void* p) const {
 
 template <int N>
 unsigned long AssetAllocator<N>::getAllocSize(const void* p) const {
+    return fn_7100BD7A30(p);
+}
+
+template <int N>
+unsigned long AssetAllocator<N>::fn_7100BD7A30(const void* p) const {
     for (typename ChunkList::const_iterator it = m_usedList.begin(); it != m_usedList.end(); ++it) {
         unsigned int block = it->m_block;
         if (m_top + block * m_blockSize == p) {
@@ -7574,6 +7526,11 @@ int AssetAllocator<N>::getMemInfo1(MemoryInfo1* info, unsigned int num) const {
         }
     }
     return count != 0;
+}
+
+template <int N>
+void AssetAllocator<N>::fn_7100BDB6A0(MemManager::Region* region) {
+    m_region = region;
 }
 
 template <int N>
@@ -7776,8 +7733,8 @@ void MemManager::setLogAlloc(ALLOC_HANDLE handle, bool flag) {
     }
 }
 
-void MemManager::Region::fn_7100BDAAF0() {}
+void MemManager::Region::fn_7100BDAAF0(IMemAllocator* allocator, void* p, unsigned long size, unsigned long extra) {}
 
-void MemManager::Region::fn_7100BDAB00() {}
+void MemManager::Region::fn_7100BDAB00(IMemAllocator* allocator, void* p, unsigned long size, unsigned long extra) {}
 
 }  // namespace mtl

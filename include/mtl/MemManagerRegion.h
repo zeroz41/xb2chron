@@ -98,8 +98,11 @@ public:
     // fn_7100BD8180 constructs one in a free slot: every handle 0, no top, alignment 1, no flags
     Region() : m_top(nullptr), m_alignment(1), m_flags(0) {}
     virtual ~Region() {}  // slot 0
-    virtual void fn_7100BDAAF0();  // slot 2: empty in this build (the name is not known)
-    virtual void fn_7100BDAB00();  // slot 3: empty in this build (the name is not known)
+    // slot 2: an allocator of this region's handed out p, size bytes with the footer (DlAllocator's allocate; the
+    // last argument is 0 there). Empty in this build (the name is not known)
+    virtual void fn_7100BDAAF0(IMemAllocator* allocator, void* p, unsigned long size, unsigned long extra);
+    // slot 3: the allocator takes p back (DlAllocator's deallocate). Empty in this build (the name is not known)
+    virtual void fn_7100BDAB00(IMemAllocator* allocator, void* p, unsigned long size, unsigned long extra);
 
     // takes the allocator, the memory and its size, the name ("no name" when none) and the two flags, then has the
     // allocator create itself in the memory

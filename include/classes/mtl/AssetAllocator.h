@@ -48,12 +48,14 @@ public:
     virtual const char* getName() const { return m_name.m_str; }  // slot 13
     virtual bool hasMemory(const void* p) const;  // slot 14
     virtual unsigned long getAllocSize(const void* p) const;  // slot 15
-    virtual void memoryInfo(MemoryInfo* info) const;  // slot 16
-    virtual void getMemImage(MEMIMAGE_HEAD* head) const;  // slot 17
-    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const;  // slot 18
-    virtual bool empty() const { return m_name.m_str[0] == '\0'; }  // slot 19
-    virtual bool valid() const { return m_name.m_str[0] != '\0'; }  // slot 20
-    virtual bool dummy() const { return m_name.m_str[0] != '\0'; }  // slot 21
+    virtual unsigned long fn_7100BD7A30(const void* p) const;  // slot 16
+    virtual void memoryInfo(MemoryInfo* info) const;  // slot 17
+    virtual void getMemImage(MEMIMAGE_HEAD* head) const;  // slot 18
+    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const;  // slot 19
+    virtual bool empty() const { return m_name.m_str[0] == '\0'; }  // slot 20
+    virtual bool valid() const { return m_name.m_str[0] != '\0'; }  // slot 21
+    virtual bool dummy() const { return m_name.m_str[0] != '\0'; }  // slot 22
+    virtual void fn_7100BDB6A0(MemManager::Region* region);  // slot 23
 
     typedef mm::mtl::FixedList<SMemChunk, N> ChunkList;
 
@@ -69,6 +71,7 @@ public:
     unsigned long m_size;  // its size, whole blocks
     unsigned long m_blockSize;  // bytes per block (create sets 16)
     unsigned long m_totalBlocks;  // blocks in the memory
+    MemManager::Region* m_region;  // +0x110B0: the owning region (slot 23 sets it; the name is not the original's)
 };
 
 }  // namespace mtl

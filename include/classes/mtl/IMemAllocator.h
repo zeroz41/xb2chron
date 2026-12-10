@@ -2,6 +2,7 @@
 #define CLASSES_MTL_IMEMALLOCATOR_H
 
 #include "mm/mtl/FixStr.h"
+#include "mtl/MemManager.h"
 
 namespace mtl {
 
@@ -35,12 +36,19 @@ public:
     virtual const char* getName() const = 0;  // slot 13
     virtual bool hasMemory(const void* p) const = 0;  // slot 14
     virtual unsigned long getAllocSize(const void* p) const = 0;  // slot 15
-    virtual void memoryInfo(MemoryInfo* info) const = 0;  // slot 16
-    virtual void getMemImage(MEMIMAGE_HEAD* head) const = 0;  // slot 17
-    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const = 0;  // slot 18
-    virtual bool empty() const = 0;  // slot 19
-    virtual bool valid() const = 0;  // slot 20
-    virtual bool dummy() const = 0;  // slot 21
+    // Switch 2's new slot 16: the room an allocation has (DlAllocator: its usable size less the footer;
+    // AssetAllocator: its blocks, getAllocSize forwards to it; NullAllocator 0). Which of slots 15 and 16 keeps
+    // the name getAllocSize is inferred (DlAllocator's slot 15 is the Switch 1 getAllocSize body); the name is not known
+    virtual unsigned long fn_7100BD7A30(const void* p) const = 0;  // slot 16
+    virtual void memoryInfo(MemoryInfo* info) const = 0;  // slot 17
+    virtual void getMemImage(MEMIMAGE_HEAD* head) const = 0;  // slot 18
+    virtual int getMemInfo1(MemoryInfo1* info, unsigned int flags) const = 0;  // slot 19
+    virtual bool empty() const = 0;  // slot 20
+    virtual bool valid() const = 0;  // slot 21
+    virtual bool dummy() const = 0;  // slot 22
+    // Switch 2's new slot 23: the region that owns the allocator (MemManager's create stores it after the allocator's
+    // create, erase stores null); the allocator tells it of every allocation and release. The name is not known
+    virtual void fn_7100BDB6A0(MemManager::Region* region) = 0;  // slot 23
 };
 
 }  // namespace mtl
