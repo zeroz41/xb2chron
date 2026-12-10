@@ -16,6 +16,7 @@
 #include "ml/WorkUtil.h"
 #include "nn/os.h"
 #include <string.h>
+#include <math.h>
 #include "mm/mtl/FixedList.h"
 #include "mtl/MemManager.h"
 
@@ -319,9 +320,9 @@ void WorkRootState::renderWork() {
 bool WorkRootState::runSingle() {
     while (ml::WorkRoot::isErrorStop()) {
         WorkCpu::resumeThread();
-        WorkCpu::backgroundProcess();
         nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
     }
+    DevGraph::fn_7100B87200(fminf(WorkCpu::getAllCostSec(), 1.0f / 30.0f));
     WorkCpu::beginFrame();
     entryWork();
     s_pWorkRoot->procParent();

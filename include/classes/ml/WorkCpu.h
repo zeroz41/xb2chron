@@ -89,6 +89,9 @@ public:
     static unsigned int thRender(void* cpu, void* param);
     static void beginUpdate();
     static void beginFrame();
+    // the CPU works' cost of the last frame in seconds (WorkRootState::runSingle hands it, at most 1/30, to the
+    // frame timer)
+    static float getAllCostSec();
     static void resumeThread();
     static WorkCpu* create(WorkObj* parent);
     static CPUID getCurrentCPUID();

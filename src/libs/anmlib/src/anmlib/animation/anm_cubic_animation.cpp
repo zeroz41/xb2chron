@@ -16,7 +16,7 @@
 
 namespace anm {
 
-Binding::Binding(mm::mtl::IAllocator* pAllocator) : ReferenceObject(pAllocator) {
+Binding::Binding(mm::mtl::IAllocator* pAllocator) : ReferenceObject(pAllocator), m_pAnimation(nullptr) {
     m_indexTable.m_pElements = nullptr;
     m_indexTable.m_size = 0;
     m_extraBindings.m_pElements = nullptr;

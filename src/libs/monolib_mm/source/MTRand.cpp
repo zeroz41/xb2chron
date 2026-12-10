@@ -50,9 +50,10 @@ float mtRandf1(float max) {
 }
 
 float mtRandf1(float min, float max) {
-    float range = max - min;
-    if (range > 0.0f) {
-        min += range * mtRandf1();
+    // Switch 2 takes the range in double precision
+    double range = static_cast<double>(max) - min;
+    if (range > 0.0) {
+        min += mtRandf1() * range;
     }
     return min;
 }
