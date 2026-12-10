@@ -95,7 +95,7 @@ void UIListInfo<T0>::swapContents(unsigned int a, unsigned int b) {
 
 template <typename T0>
 void UIListInfo<T0>::sort(std::function<bool(const T0&, const T0&)> compare) {
-    if (m_list.size() == 0) {
+    if (m_list.empty()) {
         return;
     }
     std::sort(m_list.begin(), m_list.end(), compare);

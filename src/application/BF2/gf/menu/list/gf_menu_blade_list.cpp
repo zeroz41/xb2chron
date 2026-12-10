@@ -113,8 +113,8 @@ bool GfMenuBladeList::sortNameDescending(const MenuBladeInfo& a, const MenuBlade
     unsigned char* fpA = GfMenuBdat::getBladeDataFP(a.m_blade, idA);
     unsigned char* fpB = GfMenuBdat::getBladeDataFP(b.m_blade, idB);
     const char* key = GfMenuBdat::getSortKeyName();
-    unsigned int keyA;
     unsigned int keyB;
+    unsigned int keyA;
     if (idA != 0 && idB != 0 && fpB != nullptr && fpA != nullptr && key != nullptr) {
         keyA = (unsigned int)Bdat::getVal(fpA, key, idA);
         keyB = (unsigned int)Bdat::getVal(fpB, key, idB);
@@ -134,8 +134,8 @@ bool GfMenuBladeList::sortNameAscending(const MenuBladeInfo& a, const MenuBladeI
     unsigned char* fpA = GfMenuBdat::getBladeDataFP(a.m_blade, idA);
     unsigned char* fpB = GfMenuBdat::getBladeDataFP(b.m_blade, idB);
     const char* key = GfMenuBdat::getSortKeyName();
-    unsigned int keyA;
     unsigned int keyB;
+    unsigned int keyA;
     if (idA != 0 && idB != 0 && fpB != nullptr && fpA != nullptr && key != nullptr) {
         keyA = (unsigned int)Bdat::getVal(fpA, key, idA);
         keyB = (unsigned int)Bdat::getVal(fpB, key, idB);
@@ -178,8 +178,8 @@ bool GfMenuBladeList::sortRarityDescending(const MenuBladeInfo& a, const MenuBla
 }
 
 bool GfMenuBladeList::sortWeaponAscending(const MenuBladeInfo& a, const MenuBladeInfo& b) {
-    unsigned char keyA = GfDataBlade::getSDataBlade(a.m_blade)->m_weaponType;
-    unsigned char keyB = GfDataBlade::getSDataBlade(b.m_blade)->m_weaponType;
+    unsigned int keyA = GfMenuObjUtil::fn_7100528A90(GfDataBlade::getSDataBlade(a.m_blade)->m_weaponType);
+    unsigned int keyB = GfMenuObjUtil::fn_7100528A90(GfDataBlade::getSDataBlade(b.m_blade)->m_weaponType);
     if (keyA == keyB) {
         return a.m_blade < b.m_blade;
     }
@@ -187,8 +187,8 @@ bool GfMenuBladeList::sortWeaponAscending(const MenuBladeInfo& a, const MenuBlad
 }
 
 bool GfMenuBladeList::sortWeaponDescending(const MenuBladeInfo& a, const MenuBladeInfo& b) {
-    unsigned char keyA = GfDataBlade::getSDataBlade(a.m_blade)->m_weaponType;
-    unsigned char keyB = GfDataBlade::getSDataBlade(b.m_blade)->m_weaponType;
+    unsigned int keyA = GfMenuObjUtil::fn_7100528A90(GfDataBlade::getSDataBlade(a.m_blade)->m_weaponType);
+    unsigned int keyB = GfMenuObjUtil::fn_7100528A90(GfDataBlade::getSDataBlade(b.m_blade)->m_weaponType);
     if (keyA == keyB) {
         return a.m_blade < b.m_blade;
     }
