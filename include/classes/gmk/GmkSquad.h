@@ -26,6 +26,8 @@ public:
         int pad_4;       // the leader's row (GmkAcc::CreateInfo's pad_8)
         unsigned int pad_8;
     };
+    // out of line on Switch 2 (0x7100698510): the default create info, then create when given one
+    explicit GmkSquad(const CreateInfo* info = nullptr);
     virtual ~GmkSquad();  // slot 0
     void create(const CreateInfo& info);
     void dispose();

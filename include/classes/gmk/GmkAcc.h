@@ -42,6 +42,8 @@ public:
     };
     GmkAcc();
     GmkAcc(const CreateInfo& info);
+    // out of line on Switch 2 (0x7100668D40; BootedGmkCond::isMatch builds its accessor with it)
+    GmkAcc(const CreateInfoByBdatId& info);
     GmkAcc(const GmkAcc& other);
     // inline: the locators' destructors (gf_field_locator) store this table and call dispose() in place; the
     // out-of-line copies gf_field_gimmick holds are the weak ones its table needs

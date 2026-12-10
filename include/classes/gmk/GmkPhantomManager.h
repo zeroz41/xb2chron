@@ -13,6 +13,7 @@ namespace gmk {
 // table 0x7100B6BF90
 class GmkPhantomManager : public ::mm::mtl::PtrSingleton< ::gmk::GmkPhantomManager> {
 public:
+    GmkPhantomManager();  // out of line on Switch 2 (0x710066C240)
     virtual ~GmkPhantomManager();  // slot 0
     // GmkManager::seqUpdate calls it first
     void update(float dt);

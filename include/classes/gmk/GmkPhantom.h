@@ -39,7 +39,7 @@ public:
     // 1.0.0 has it out of line (GmkPhantom(CreateInfo const*): these stores, create when given one, then the link);
     // 3.0.1 inlines it into the gimmicks that embed one (construct_n<GmkSe>)
     GmkPhantom() {
-        pad_80 = 0;
+        m_stateWord = 0;
         m_coliObject = nullptr;
         m_name = nullptr;
         GmkPhantomManager::get()->m_phantoms.push_back(*this);
@@ -84,7 +84,7 @@ public:
     // this frame's test result, sets 0x81 on entering and 0x82 on leaving (telling the listener), and sets 0x83 on
     // entering and clears it on leaving: m_isInside (the name is not the original's)
     union {
-        int pad_80;
+        int m_stateWord;  // the four bytes as one word (the name is not the original's)
         struct {
             unsigned char pad_80_0[3];
             bool m_isInside;

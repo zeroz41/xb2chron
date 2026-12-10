@@ -28,7 +28,8 @@ public:
         mm::Vec3 m_rot;       // 0x20: create's rotation angles (sin/cos of each)
         float m_size[3];      // 0x30: the shape's sizes
     };
-    GmkPhantomSimple() : m_coliObject(nullptr) {}
+    // out of line on Switch 2 (0x710066B6C0): the holders' constructors call it with none
+    explicit GmkPhantomSimple(const CreateInfo* info = nullptr);
     virtual ~GmkPhantomSimple() { dispose(); }  // slot 0
     // 1.0.0 has it out of line (gmk::GmkPhantomSimple::dispose()); 3.0.1 inlines it (the destructor,
     // GmkDmgPhantom::dispose): the collision object released, the parameters reset

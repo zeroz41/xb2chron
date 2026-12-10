@@ -2144,6 +2144,8 @@ void GmkAcc::create(const CreateInfo& info) {
 }
 
 // the same, from a type and row
+GmkAcc::GmkAcc(const CreateInfoByBdatId& info) : m_gmk(nullptr) { create(info); }
+
 void GmkAcc::create(const CreateInfoByBdatId& info) {
     dispose();
     m_infoByBdatId = info;
@@ -2600,6 +2602,12 @@ void GmkPhantomSimple::CreateInfo::validateByAGmkBase(const AGmkBase& gmk) {
     }
 }
 
+GmkPhantomSimple::GmkPhantomSimple(const CreateInfo* info) : m_coliObject(nullptr) {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 void GmkPhantomSimple::create(const CreateInfo& info) {
     dispose();
     m_info = info;
@@ -2630,6 +2638,16 @@ void GmkPhantomSimple::create(const CreateInfo& info) {
     mat.setRotXYZ(info.m_rot);
     mat.addTrans(info.m_pos);
     m_coliObject->setMatrix(mat);
+}
+
+GmkPhantom::GmkPhantom(const CreateInfo* info) {
+    m_stateWord = 0;
+    m_coliObject = nullptr;
+    m_name = nullptr;
+    if (info != nullptr) {
+        create(*info);
+    }
+    GmkPhantomManager::get()->m_phantoms.push_back(*this);
 }
 
 void GmkPhantom::create(const CreateInfo& info) {
@@ -3438,6 +3456,8 @@ IGmkList* GmkRoute::getBindedRoutePointList() const {
 }
 
 void GmkEvent::create(const CreateInfo& info) { AGmkBase::create(info); }
+GmkBattleLock::GmkBattleLock() {}
+GmkFieldLock::GmkFieldLock() {}
 void GmkBattleLock::create(const CreateInfo& info) { AGmkBase::create(info); }
 void GmkFieldLock::create(const CreateInfo& info) { AGmkBase::create(info); }
 
@@ -7353,6 +7373,13 @@ void GmkMapObj::createGobInst() {
     setup->setInitialScale(m_pos[2].x);
 }
 
+GmkCollision::GmkCollision(const CreateInfo* info)
+    : m_name(nullptr), m_coliObject(nullptr), m_leaderEntered(false), m_leaderLeft(false), m_leaderInside(false) {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 void GmkCollision::create(const CreateInfo& info) {
     dispose();
     m_info = info;
@@ -8184,6 +8211,8 @@ GmkPhantom::~GmkPhantom() {
 GmkManager::~GmkManager() {
     dispose();
 }
+
+GmkPhantomManager::GmkPhantomManager() {}
 
 GmkPhantomManager::~GmkPhantomManager() {}
 
@@ -9869,6 +9898,14 @@ bool GmkWarp::BdatInfo::isDepopCondMatched(const mm::Vec3& pos) const {
     return false;
 }
 
+GmkWarp::GmkWarp() {
+    m_firstHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    m_secondHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    for (unsigned int i = 0; i < 2; i++) {
+        m_iconEffects[i] = 0;
+    }
+}
+
 void GmkWarp::create(const CreateInfo& info) {
     AGmkBase::create(info);
     Bdat::uVal popDist;
@@ -9949,6 +9986,15 @@ void GmkWarp::validateDisp() const {
         if (m_iconEffects[i] != 0) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setDisp(m_iconEffects[i], disp);
         }
+    }
+}
+
+GmkSquad::GmkSquad(const CreateInfo* info)
+    : m_vec3s(fw::FrameworkMemory::getAllocator(5)),
+      m_floats(fw::FrameworkMemory::getAllocator(5)),
+      m_bools(fw::FrameworkMemory::getAllocator(5)) {
+    if (info != nullptr) {
+        create(*info);
     }
 }
 
@@ -10715,8 +10761,7 @@ bool BootedGmkCond::isMatch() const {
         return false;
     }
     info.m_bdatId = m_gimmickId;
-    GmkAcc acc;
-    acc.create(info);
+    GmkAcc acc(info);
     bool result = false;
     if (acc.isValid()) {
         switch (m_gimmickType) {
