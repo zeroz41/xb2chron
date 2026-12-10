@@ -3942,7 +3942,7 @@ bool GmkLandmark::isFound() const { return gf::GfGameFlag::getLocal(1, m_createI
 
 void GmkJump::reqDeadIcon() {
     if (!pad_78) {
-        pad_78 = 1;
+        pad_78 = true;
         if (m_effectHandle != 0) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->dead(m_effectHandle);
             m_effectHandle = 0;
@@ -3952,7 +3952,7 @@ void GmkJump::reqDeadIcon() {
 
 void GmkJump::reqRecreateIcon() {
     if (pad_78) {
-        pad_78 = 0;
+        pad_78 = false;
         if (m_effectHandle == 0) {
             createIcon();
         }
@@ -8742,10 +8742,7 @@ void GmkElevator::seqDownIdle(float) {
     if (m_accessed1) {
         m_accessed1 = false;
     }
-    setTargetableByItemType(ItemType(0), false);
-    setTargetableByItemType(ItemType(1), false);
-    setTargetableByItemType(ItemType(2), false);
-    setTargetableByItemType(ItemType(3), false);
+    fn_710069D2C0();
     if (info->m_shtALod == 0) {
         mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->setAnimReverse(info->m_liftLod, false, false);
         m_seq = &GmkElevator::seqWaitToArriveUpFloor;
@@ -8785,10 +8782,7 @@ void GmkElevator::seqUpIdle(float) {
     if (m_accessed3) {
         m_accessed3 = false;
     }
-    setTargetableByItemType(ItemType(0), false);
-    setTargetableByItemType(ItemType(1), false);
-    setTargetableByItemType(ItemType(2), false);
-    setTargetableByItemType(ItemType(3), false);
+    fn_710069D2C0();
     if (info->m_shtBLod == 0) {
         mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->setAnimReverse(info->m_liftLod, true, false);
         m_seq = &GmkElevator::seqWaitToArriveDownFloor;
@@ -8815,7 +8809,7 @@ void GmkElevator::seqUpIdle(float) {
 
 void GmkElevator::seqWaitToArriveDownFloor(float) {
     gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
-    if (lod->m_coliAnim.m_info.m_model == nullptr || lod->m_coliAnim.m_info.m_lod == nullptr) {
+    if (!lod->isColiAnimCreated()) {
         return;
     }
     const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
@@ -8843,15 +8837,7 @@ void GmkElevator::seqWaitToArriveDownFloor(float) {
             createSe(SeType(1), pos);
         }
     }
-    setTargetableByItemType(ItemType(0), false);
-    setTargetableByItemType(ItemType(1), true);
-    setTargetableByItemType(ItemType(2), true);
-    setTargetableByItemType(ItemType(3), false);
-    m_accessed0 = false;
-    m_accessed2 = false;
-    m_accessed3 = false;
-    m_accessed1 = false;
-    m_seq = &GmkElevator::seqDownIdle;
+    fn_710069CF60();
     if (info->m_liftBMapJumpId == 0) {
         unsigned int id = m_createInfo.m_bdatId;
         float wait = gf::GfQuestUtil::getGimmickTaskEndCheck(TYPE, id) == 1
@@ -8863,7 +8849,7 @@ void GmkElevator::seqWaitToArriveDownFloor(float) {
 
 void GmkElevator::seqWaitToArriveUpFloor(float) {
     gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
-    if (lod->m_coliAnim.m_info.m_model == nullptr || lod->m_coliAnim.m_info.m_lod == nullptr) {
+    if (!lod->isColiAnimCreated()) {
         return;
     }
     const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
@@ -8891,15 +8877,7 @@ void GmkElevator::seqWaitToArriveUpFloor(float) {
             createSe(SeType(1), pos);
         }
     }
-    setTargetableByItemType(ItemType(0), true);
-    setTargetableByItemType(ItemType(1), false);
-    setTargetableByItemType(ItemType(2), false);
-    setTargetableByItemType(ItemType(3), true);
-    m_accessed0 = false;
-    m_accessed2 = false;
-    m_accessed3 = false;
-    m_accessed1 = false;
-    m_seq = &GmkElevator::seqUpIdle;
+    fn_710069D110();
     if (info->m_liftBMapJumpId == 0) {
         unsigned int id = m_createInfo.m_bdatId;
         float wait = gf::GfQuestUtil::getGimmickTaskEndCheck(TYPE, id) == 1
@@ -8922,8 +8900,7 @@ bool GmkElevator::isLiftSwitch(gf::GF_OBJ_HANDLE* gob) const {
 
 void GmkElevator::seqWaitToValidate_GfFieldLod(float) {
     gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
-    if (lod == nullptr || !lod->m_initialized || lod->m_coliAnim.m_info.m_model == nullptr ||
-        lod->m_coliAnim.m_info.m_lod == nullptr) {
+    if (lod == nullptr || !lod->m_initialized || !lod->isColiAnimCreated()) {
         return;
     }
     const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
@@ -8941,13 +8918,15 @@ void GmkElevator::seqWaitToValidate_GfFieldLod(float) {
     bool reverse;
     const BdatInfo* bdatInfo = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
     gf::GfFieldGimmick* gimmick = mm::mtl::PtrSingleton<gf::GfFieldGimmick>::get();
-    if (gimmick != nullptr && gimmick->m_unknownFlag1) {
+    if (gimmick != nullptr && (gimmick->m_unknownFlag1 || gimmick->m_reserved0)) {
         reverse = mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->isAnimReverse(bdatInfo->m_liftLod);
     } else {
         reverse = !bdatInfo->m_liftReverse;
     }
     if (gf::GfDataUtil::getScenarioFlag() == 8030 && m_info->m_name != nullptr) {
-        reverse |= strcmp("ma18a_elv_01", m_info->m_name) == 0;
+        if (strcmp("ma18a_elv_01", m_info->m_name) == 0) {
+            reverse = true;
+        }
     }
     mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->setAnimReverse(info->m_liftLod, reverse, true);
     mm::mtl::PtrSingleton<gf::GfFieldLod>::get()->setPlaySpeed(info->m_liftLod, 1.0f);
@@ -8975,7 +8954,7 @@ void GmkElevator::dispose() {
     gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
     if (lod != nullptr && valid) {
         gf::GfFieldGimmick* gimmick = mm::mtl::PtrSingleton<gf::GfFieldGimmick>::get();
-        if (gimmick == nullptr || !gimmick->m_unknownFlag1) {
+        if (gimmick == nullptr || (!gimmick->m_unknownFlag1 && !gimmick->m_reserved0)) {
             const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
             if (info->m_liftAMapJumpId != 0) {
                 lod->setAnimReverse(info->m_liftLod, true, true);
@@ -9007,7 +8986,8 @@ void GmkElevator::update(float dt) {
     }
 }
 
-void GmkElevator::setTargetableByItemType(ItemType type, bool targetable) {
+// inline on Switch 2: no out-of-line copy, the three state helpers below inline it four times each
+inline void GmkElevator::setTargetableByItemType(ItemType type, bool targetable) {
     if (m_gobs[type] == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return;
     }
@@ -9034,28 +9014,46 @@ void GmkElevator::setTargetableByItemType(ItemType type, bool targetable) {
             break;
         }
     }
-    gf::GF_OBJ_HANDLE* gob = m_gobs[type];
-    gf::GfObjAcc acc(gob);
-    if (acc.m_obj != nullptr) {
-        gf::GfObjSetupGimmick* setup = mm::mtl::rttiCast<gf::GfObjSetupGimmick>(gf::GfObjManager::getObjInfo(gob)->m_setup);
-        if (targetable) {
-            setup->pad_6c |= 7;
-        } else {
-            setup->pad_6c &= ~7;
-        }
-    }
-    if (gf::GfObj* obj = acc.getObj()) {
-        if (targetable) {
-            obj->pad_110 |= 7;
-        } else {
-            obj->pad_110 &= ~7;
-        }
-    }
+    fn_7100682930(m_gobs[type], targetable);
+}
+
+// makes no item targetable (seqDownIdle and seqUpIdle call it before the lift moves; name unknown)
+void GmkElevator::fn_710069D2C0() {
+    setTargetableByItemType(ItemType(0), false);
+    setTargetableByItemType(ItemType(1), false);
+    setTargetableByItemType(ItemType(2), false);
+    setTargetableByItemType(ItemType(3), false);
+}
+
+// enters the down idle state (seqWaitToArriveDownFloor and seqInit; name unknown)
+void GmkElevator::fn_710069CF60() {
+    setTargetableByItemType(ItemType(0), false);
+    setTargetableByItemType(ItemType(1), true);
+    setTargetableByItemType(ItemType(2), true);
+    setTargetableByItemType(ItemType(3), false);
+    m_accessed0 = false;
+    m_accessed2 = false;
+    m_accessed3 = false;
+    m_accessed1 = false;
+    m_seq = &GmkElevator::seqDownIdle;
+}
+
+// enters the up idle state (seqWaitToArriveUpFloor and seqInit; name unknown)
+void GmkElevator::fn_710069D110() {
+    setTargetableByItemType(ItemType(0), true);
+    setTargetableByItemType(ItemType(1), false);
+    setTargetableByItemType(ItemType(2), false);
+    setTargetableByItemType(ItemType(3), true);
+    m_accessed0 = false;
+    m_accessed2 = false;
+    m_accessed3 = false;
+    m_accessed1 = false;
+    m_seq = &GmkElevator::seqUpIdle;
 }
 
 void GmkElevator::seqWaitToCloseDownShutter(float) {
     gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
-    if (lod->m_coliAnim.m_info.m_model == nullptr || lod->m_coliAnim.m_info.m_lod == nullptr) {
+    if (!lod->isColiAnimCreated()) {
         return;
     }
     const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
@@ -9076,7 +9074,7 @@ void GmkElevator::seqWaitToCloseDownShutter(float) {
 
 void GmkElevator::seqWaitToCloseUpShutter(float) {
     gf::GfFieldLod* lod = mm::mtl::PtrSingleton<gf::GfFieldLod>::get();
-    if (lod->m_coliAnim.m_info.m_model == nullptr || lod->m_coliAnim.m_info.m_lod == nullptr) {
+    if (!lod->isColiAnimCreated()) {
         return;
     }
     const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
@@ -9098,11 +9096,11 @@ void GmkElevator::seqWaitToCloseUpShutter(float) {
 void GmkElevator::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
     AGmkBase::onGobEvent(evt, handle);
     if (evt == gf::IGfObjListener::OBJEVT(3)) {
-        switch (getGobIndex(handle)) {
-        case 0: m_gobs[0] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1); break;
-        case 1: m_gobs[1] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1); break;
-        case 2: m_gobs[2] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1); break;
-        case 3: m_gobs[3] = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1); break;
+        for (gf::GF_OBJ_HANDLE** it = m_gobs; it != m_gobs + 4; ++it) {
+            if (*it == handle) {
+                *it = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+                break;
+            }
         }
     }
 }

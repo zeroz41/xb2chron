@@ -56,6 +56,11 @@ public:
     GfFieldLod(const GfSetupParam& param);
     virtual ~GfFieldLod();  // slot 0
     bool isPlayAnimEnd(int anim) const;
+    // the collision animation has its model and owner (inline, no symbol: Switch 2's gimmicks test both loads at
+    // once, as its own members do; the name is not the original's)
+    bool isColiAnimCreated() const {
+        return m_coliAnim.m_info.m_model != nullptr && m_coliAnim.m_info.m_lod != nullptr;
+    }
     float getAnimEndTime(int bdatId) const;
     // GfFieldManager's forwards (its initialize, finalize, clear, update and gev* functions call them)
     static void build(const GfSetupParam& param);
