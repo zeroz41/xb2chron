@@ -57,7 +57,9 @@ inline float getValFloat(unsigned char* fp, const char* column, int id) {
 }
 }  // namespace
 
-GfFobjSeManager::GfFobjSeManager(const CreateInfo* info) : m_pack(nullptr) {
+// Switch 2's constructor gives the vector and the map their allocator; create no longer sets them
+GfFobjSeManager::GfFobjSeManager(const CreateInfo* info)
+    : m_info(), m_pack(nullptr), m_seInfos(getAllocator(ALLOCATOR(0))), m_seTimes(getAllocator(ALLOCATOR(0))) {
     if (info != nullptr) {
         create(*info);
     }
@@ -72,19 +74,18 @@ void GfFobjSeManager::create(const CreateInfo& info) {
         dispose();
         return;
     }
-    m_seInfos.setAllocator(getAllocator(ALLOCATOR(0)));
     m_seInfos.reserve(info.m_maxSe);
-    m_seTimes.setAllocator(getAllocator(ALLOCATOR(0)));
 }
 
 void GfFobjSeManager::dispose() {
-    if (m_seInfos.size() != 0) {
+    if (!m_seInfos.empty()) {
         if (fw::SoundManager::sys() != nullptr) {
             for (SeInfo& se : m_seInfos) {
                 fw::SoundManager::sys()->stopSe(se.m_soundId, 0.5f);
             }
         }
-        m_seInfos.destroy();
+        // Switch 2 empties the vector and keeps its storage (end = begin)
+        m_seInfos.clear();
     }
     m_info = CreateInfo();
 }

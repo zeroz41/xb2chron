@@ -2167,13 +2167,14 @@ GmkAccManager::~GmkAccManager() {
 
 // the accesses that reach a valid gimmick again move to m_list1
 void GmkAccManager::update() {
-    for (::mm::mtl::IntrusiveList<GmkAcc>::iterator it = m_list0.begin(); it != m_list0.end(); ++it) {
+    for (::mm::mtl::IntrusiveList<GmkAcc>::iterator it = m_list0.begin(); it != m_list0.end();) {
         it->update();
         if (it->isValid()) {
             GmkAcc* acc = it.operator->();
             it = m_list0.erase(it);
-            --it;
             m_list1.push_back(*acc);
+        } else {
+            ++it;
         }
     }
 }
@@ -2189,13 +2190,14 @@ void GmkAccManager::invalidateAccs(const IGmkList& list) {
         }
     }
     list.getGmkType();
-    for (::mm::mtl::IntrusiveList<GmkAcc>::iterator it = sys()->m_list1.begin(); it != sys()->m_list1.end(); ++it) {
+    for (::mm::mtl::IntrusiveList<GmkAcc>::iterator it = sys()->m_list1.begin(); it != sys()->m_list1.end();) {
         if (it->m_gmk->m_list == &list) {
             it->m_gmk = nullptr;
             GmkAcc* acc = it.operator->();
             it = sys()->m_list1.erase(it);
-            --it;
             sys()->m_list0.push_back(*acc);
+        } else {
+            ++it;
         }
     }
 }

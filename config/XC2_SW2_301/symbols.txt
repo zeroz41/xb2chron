@@ -37965,8 +37965,8 @@ _ZN5ptlib8renderer11RenderGrObj21draw_common_atr_stripEPfPNS_7emitter11ParticleO
 _ZN5ptlib8renderer11RenderGrObj18draw_common_uconstEPfPNS_7emitter10EmitterObjE = .text:0x008CA960; // type:function size:0x98 scope:global
 _ZN5ptlib8renderer11RenderGrObj18draw_common_uparamEPfPjPNS_7emitter10EmitterObjE = .text:0x008CAA00; // type:function size:0x16C scope:global
 _ZN5ptlib8renderer9calcFrameERKNS0_7SwtDataEfRN2mm4Vec3ES6_s = .text:0x008CAB80; // type:function size:0x1CC scope:global
-fn_71008CAD60 = .text:0x008CAD60; // type:function size:0x39C scope:global
-fn_71008CB100 = .text:0x008CB100; // type:function size:0x33C scope:global
+_ZNSt3__113__stable_sortINS_17_ClassicAlgPolicyERN5ptlib8renderer4sort7CompareEPNS4_11EmitterSortEEEvT1_S9_T0_NS_15iterator_traitsIS9_E15difference_typeEPNSC_10value_typeEl = .text:0x008CAD60; // type:function size:0x39C scope:global
+_ZNSt3__118__stable_sort_moveINS_17_ClassicAlgPolicyERN5ptlib8renderer4sort7CompareEPNS4_11EmitterSortEEEvT1_S9_T0_NS_15iterator_traitsIS9_E15difference_typeEPNSC_10value_typeE = .text:0x008CB100; // type:function size:0x33C scope:global
 fn_71008CB440 = .text:0x008CB440; // type:function size:0x934 scope:global
 _ZN5ptlib8renderer15EffStateManager3getEv = .text:0x008CBD80; // type:function size:0xC scope:global
 _ZN5ptlib8renderer15EffStateManagerC1Ev = .text:0x008CBD90; // type:function size:0x1EC scope:global
