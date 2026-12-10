@@ -269,7 +269,14 @@ bool WorkObj::wkStandbyLogout() {
 
 WorkControl::~WorkControl() {}
 
+WorkSystem::WorkSystem(const char* name, WorkObj* parent)
+    : WorkObj(name, parent, 32), m_systemMem(), m_offRequest(false), m_off(false), pad_1b6(0) {}
+
 WorkSystem::~WorkSystem() {}
+
+WorkFlowSetup::WorkFlowSetup(const char* name, WorkObj* parent) : WorkObj(name, parent, 0) {
+    m_reserved = 0;
+}
 
 WorkFlowSetup::~WorkFlowSetup() {}
 

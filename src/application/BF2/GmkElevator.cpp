@@ -8259,6 +8259,8 @@ inserted:
     sys()->m_currentLandmark = sys()->m_list.front();
 }
 
+GmkLandmarkManager::GmkLandmarkManager() : m_currentLandmark(nullptr) {}
+
 void GmkLandmarkManager::dispose() {
     m_currentLandmark = nullptr;
     m_list.clear();

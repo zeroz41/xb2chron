@@ -20,8 +20,8 @@ public:
         const char* m_name;
         unsigned int m_id;
     };
-    // 3.0.1 has no out-of-line copy: build inlines it
-    GfMenuHUD() : m_initialized(false), m_sceneId(0), m_nextSceneId(0), m_layerType(0) {}
+    // the symbols' GfMenuHUD(GfSetupParam const&) (0x71003C9650): build's object initialized with the parameter
+    GfMenuHUD(const GfSetupParam& param);
     virtual ~GfMenuHUD();  // slot 0
     // starts the system sequence and creates the menu layers of m_layerType (and type 1's expansion layers)
     void initialize(const GfSetupParam& param);
@@ -57,7 +57,9 @@ public:
     mm::mtl::Delegate<void()> m_scene;   // the scene sequence's step (1.0.0's sceneChangeStart and the rest)
     unsigned int m_layerType;  // the menu layers initialize creates (3 for one game mode); the name is not the original's
     unsigned char pad_84[4];
-    mm::mtl::FixedVector<WaitObject, 64> m_waitObjects;  // the name is not the original's
+    // 128: Switch 2's destructor and systemSwitchExpLayer find the count at 0x888, 0x10-byte entries from 0x88 (the
+    // name is not the original's)
+    mm::mtl::FixedVector<WaitObject, 128> m_waitObjects;
 };
 }  // namespace gf
 

@@ -37,6 +37,10 @@
 
 namespace gf {
 
+GfGameState::GfGameState()
+    : m_fsm(getAllocator(ALLOCATOR(0))), m_stateFlags(0), m_stateReserve(static_cast<GF_STATE>(3)), m_reserveFrame(0),
+      m_stateTime(0.0f) {}
+
 GfGameState::~GfGameState() {}
 
 void GfGameState::build(const GfSetupParam& param) {

@@ -8,6 +8,10 @@
 
 namespace gf {
 
+GfMenuHUD::GfMenuHUD(const GfSetupParam& param) : m_initialized(false), m_sceneId(0), m_nextSceneId(0), m_layerType(0) {
+    initialize(param);
+}
+
 void GfMenuHUD::initialize(const GfSetupParam& param) {
     m_initialized = true;
     finalize();
@@ -34,8 +38,7 @@ GfMenuHUD::~GfMenuHUD() {}
 
 void GfMenuHUD::build(const GfSetupParam& param) {
 #line 75
-    GfMenuHUD* hud = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuHUD;
-    hud->initialize(param);
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuHUD(param);
 }
 
 void GfMenuHUD::destroy() {

@@ -2357,6 +2357,8 @@ void DevGraphNx::fontDrawSys(short x, short y, float scaleH, float scaleV, const
     str.print(text, false);
 }
 
+DevGraphNx::DevGraphNx(const char* name, WorkObj* parent) : DevGraph(name, parent), pad_370(0), m_fontData(nullptr) {}
+
 void DevGraphNx::wkUpdate() {}
 
 void DevGraphNx::wkRender() {}
@@ -5539,6 +5541,8 @@ DevGraph::DevGraph(const char* name, WorkObj* parent) : DevBase(name, parent, 8)
     for (int i = 0; i < 4; i++) {
         m_outerRender[i] = nullptr;
     }
+    m_halfRate = false;
+    m_halfRateOdd = false;
 }
 
 DevGraph::~DevGraph() {}

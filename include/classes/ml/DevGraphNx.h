@@ -16,9 +16,9 @@ namespace ml {
 // table 0x7100B764C0
 class DevGraphNx : public ::ml::DevGraph {
 public:
-    // inline: its copies sit with the class's weak slots (wkUpdate is the key function)
-    // inline: ml::DeviceNx::createDevice builds it (the original has no out-of-line copy)
-    DevGraphNx(const char* name, WorkObj* parent) : DevGraph(name, parent), pad_370(0), m_fontData(nullptr) {}
+    // out of line on Switch 2 (0x7100B8E330, which ml::DeviceNx::createDevice calls; 2.0.0's
+    // DevGraphNx::DevGraphNx(char const*, ml::WorkObj*))
+    DevGraphNx(const char* name, WorkObj* parent);
     virtual ~DevGraphNx() {}  // slot 0
     virtual void wkUpdate();  // slot 9
     virtual void wkRender();  // slot 10
