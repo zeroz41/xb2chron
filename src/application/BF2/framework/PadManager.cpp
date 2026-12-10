@@ -48,7 +48,7 @@ bool PadManager::finalize() {
         // Switch 2 reads the pad number before the connect flag, as playVibration does
         int padNo = manager->m_controlPads[0].m_padNo;
         if (manager->m_controlPads[0].m_isConnect && padNo != -1) {
-            ml::DevPad::stopVibration(padNo);
+            ml::DevPad::fn_7100B88210(padNo);
         }
     }
     return true;

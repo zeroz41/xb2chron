@@ -112,8 +112,9 @@ void UITimerManager::releaseTimer(unsigned int handle) {
             }
             TimerNode* node = it.operator->();
             m_list.erase(it);
-            // freed without the null check a delete expression makes (its destructor does nothing)
-            operator delete(node);
+            // freed without the null check a delete expression makes (its destructor does nothing); Switch 2 passes
+            // the size (_ZdlPvm)
+            operator delete(node, sizeof(TimerNode));
             return;
         }
     }
