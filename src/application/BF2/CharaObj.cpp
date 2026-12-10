@@ -683,6 +683,10 @@ void CharaTurnRot::term() {
         }
         m_flags &= ~1;
     }
+    if (!(m_flags & 2)) {
+        gf::GfGameUtil::fn_71003436E0(m_handle, false, false);
+    }
+    m_flags &= ~2;
 }
 
 int CharaLinerPos::update(const ICmd::Param& param) {
@@ -875,6 +879,10 @@ void CharaPlayMotion::stop(gf::GfObj* obj) {
         if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
             anim->stop();
             anim->setSpeed(1.0f, static_cast<gf::AnimLayer>(0));
+            if (gf::GfComModel* model = obj->getComponent<gf::GfComModel>(gf::GFCOM_SLOT_MODEL)) {
+                model->fn_71005C75E0(true, true);
+                model->fn_71005C7660(true, true);
+            }
         }
         m_dys->resetDynamics(0);
         m_flags &= ~4;
@@ -895,7 +903,8 @@ void CharaPlayMotion::term() {
     }
 }
 
-void CharaPlayMotionABC::stopMotion(gf::GfObj* obj) {
+// inline on Switch 2: term (0x71000EF5D0) carries its body and no copy of its own is left
+inline void CharaPlayMotionABC::stopMotion(gf::GfObj* obj) {
     if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
         anim->stopMulti();
         anim->setSpeed(1.0f, static_cast<gf::AnimLayer>(0));
@@ -1800,6 +1809,8 @@ void ModelUtil::setupRenderState(gf::GF_OBJ_HANDLE* handle) {
 
 namespace event {
 
+StmManager::StmManager(const char* name) : pad_8(0), pad_c(name), m_stm(nullptr) {}
+
 StmManager::~StmManager() {
     if (m_stm != nullptr) {
         delete m_stm;
@@ -2060,6 +2071,8 @@ inline void StmManager::destroy() {
     }
     pad_8 = 0;
 }
+
+MotstmManager::MotstmManager() : m_flags(), m_dispFlags(0), m_stmManager("streaming 1(eva lgt hkt)") {}
 
 // 1.0.0's MotstmManager::clear
 inline void MotstmManager::clear() {
@@ -6592,6 +6605,8 @@ void ResPackManager::load(mtl::ALLOC_HANDLE handle, const char* name, IResPackEv
 
 // inline here: the original's out-of-line copy (0x71000B8D70, called from another unit) stores in an order no source
 // form gives yet, while the copies Singleton<ResManager>::getPtr inlines (EffectPlayEva::update) match this one
+ResPackManager::ResPackManager() {}
+
 ResManager::ResManager() : pad_0x18(0), pad_0x10b8(0), pad_0x10bc(0) {}
 
 void ResManager::update() {
@@ -9261,7 +9276,7 @@ void SeamlessManager::OnEventProc(event::MSG_TYPE msg) {
 
 SkipManager::SkipManager() : m_flags(0), pad_14(0), m_endFrame(-1.0f) {}
 
-BgmManager::BgmManager() : pad_10(0), pad_14(0), pad_7c(0) {}
+BgmManager::BgmManager() : pad_10(0), pad_14(0), m_volume(0), pad_60(), pad_7c(0), pad_80() {}
 
 void BgmManager::changeVolume(float volume, float time) {
     if (pad_10 & 2) {
@@ -10142,6 +10157,10 @@ void EnvTransfer::load() {
     }
 }
 
+EnvTransferEvent::EnvTransferEvent() : pad_18(0), pad_1c(0) {}
+
+EnvTransferField::EnvTransferField() {}
+
 EnvManager::EnvManager()
     : m_flags(0), m_debugFlags(0), m_hour(-1), m_min(-1), m_cloudSea(0), m_colorFilter(0), m_filterNum(-1),
       m_filterFarNum(-1), m_filterTime(0.0f), m_filterCount(0), m_effect(0) {}
@@ -10470,6 +10489,8 @@ void DofManager::stop() {
         acc.setDofHLvMode(pad_48);
     }
 }
+
+SelectWindow::SelectWindow() : pad_8(0), pad_c(0), m_context(nullptr) {}
 
 void SelectWindow::update() {
     gf::GfMenuCallContext::GfMenuResult result;
@@ -11327,13 +11348,13 @@ void VolumePlayer::update() {
     m_entries.clear();
 }
 
-VolumeSkip::VolumeSkip() {
-    clear();
+// Switch 2 stores both words before the volumes (clear() stores the volumes between them)
+VolumeSkip::VolumeSkip() : pad_8(0), pad_44(0) {
+    m_volumes.assign(1.0f);
 }
 
-VolumeSeamless::VolumeSeamless() : m_flags(0), m_reserved0(0), m_reserved1(0) {
+VolumeSeamless::VolumeSeamless() : m_flags(0), m_reserved0(0), m_reserved1(0), m_reserved2(0) {
     m_volumes.assign(1.0f);
-    m_reserved2 = 0;
 }
 
 VolumeManager::VolumeManager() : pad_10(0), pad_14(0) {}
