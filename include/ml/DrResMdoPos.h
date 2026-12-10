@@ -19,8 +19,8 @@ struct DrResMdoPosOwner {
 // original's.
 class DrResMdoPos {
 public:
-    // 1.0.0 has this out of line (0x710087260C); 3.0.1 only inlines it (DrResMdoPosAddList::setupBuff).
-    DrResMdoPos() : m_owner(0), m_data(0), m_frame(0), m_alphaCnt(0), m_alphaMax(0xFF) {}
+    // out of line in 1.0.0 (0x710087260C) and Switch 2 (0x7100879FF0, DrResMdoPosAddList::setupBuff calls it)
+    DrResMdoPos();
     DrResMdoPos(const MdsPosKeepData* data);
     ~DrResMdoPos();
 

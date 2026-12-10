@@ -4798,11 +4798,11 @@ mm::Mat44* DrResOccUniformObj::getMatTbl(int idx) {
 
 DrResEtcUniformObj::DrResEtcUniformObj(DrMan* man, int entryMax, int size, int matMax)
     : m_entryMax(entryMax), m_entryCnt(0), m_used(0), m_matMax(matMax), m_buf(nullptr) {
-    int allocSize = m_entryMax * 8 + m_matMax * 0x40;
+    int allocSize = (m_entryMax << 3) + (m_matMax << 6);
     void* buf = mtl::MemManager::allocate(man->m_allocHandle, allocSize, 0x10, "no name", 0);
     m_buf = buf;
-    m_matTbl = reinterpret_cast<mm::Mat44*>(static_cast<unsigned char*>(buf) + (m_entryMax << 3));
     m_entry = static_cast<Entry*>(buf);
+    m_matTbl = reinterpret_cast<mm::Mat44*>(static_cast<unsigned char*>(buf) + (m_entryMax << 3));
     m_size = size;
     m_block.setup(size);
 }
@@ -4858,7 +4858,7 @@ DrResClip::~DrResClip() {
 
 bool DrResClip::clipChk(DrCalcViewWork* view, const mm::Vec3& pos, const mm::Vec3& size, float radius, bool noOcc) {
     m_flags &= ~(FLAG_IN_FRUSTUM | FLAG_OUT_FRUSTUM);
-    mm::Vec3 d(view->m_viewPos.x - pos.x, view->m_viewPos.y - pos.y, view->m_viewPos.z - pos.z);
+    mm::Vec3 d = view->fn_71007B4740(0) - pos;
     float margin = view->m_near + 0.2f;
     if (size.x + margin >= mm::fabs(d.x) && margin + size.y >= mm::fabs(d.y) && margin + size.z >= mm::fabs(d.z)) {
         m_flags = (m_flags & ~(FLAG_INIT0 | FLAG_INIT1)) | FLAG_SKIP0 | FLAG_SKIP1 | FLAG_SKIP2 | FLAG_VISIBLE |
@@ -4905,7 +4905,7 @@ bool DrResClip::clipChk(DrCalcViewWork* view, const mm::Vec3& pos, const mm::Vec
         m_pixel = 0;
         return false;
     }
-    if (m_query != nullptr && (m_query->m_flags & (4 << DrMan::s_nDblNowIdx))) {
+    if (m_query != nullptr && (m_query->m_flags & (4 << DrMan::s_nTriIdx))) {
         m_pixel = m_query->m_query.getQueryPixel();
     } else {
         m_pixel = 0;
@@ -4929,10 +4929,8 @@ bool DrResClip::clipChk(DrCalcViewWork* view, const mm::Vec3& pos, const mm::Vec
 bool DrResClip::clipChkOccOff(DrCalcViewWork* view, const mm::Vec3& pos, float radius) {
     m_flags &= ~(FLAG_IN_FRUSTUM | FLAG_INIT0 | FLAG_INIT1 | FLAG_OUT_FRUSTUM);
     m_pixel = 0;
-    float dx = view->m_viewPos.x - pos.x;
-    float dy = view->m_viewPos.y - pos.y;
-    float dz = view->m_viewPos.z - pos.z;
-    if (dx * dx + dy * dy + dz * dz <= radius * radius) {
+    mm::Vec3 d = view->fn_71007B4740(0) - pos;
+    if (d.dot(d) <= radius * radius) {
         m_flags = (m_flags & ~FLAG_VISIBLE) | FLAG_SKIP0 | FLAG_SKIP1 | FLAG_SKIP2;
         return false;
     }
@@ -5552,6 +5550,10 @@ bool DrStmReadCheck::update() {
 }
 
 
+DrResMdoLight::DrResMdoLight() : m_lights(nullptr), m_num(0), m_flags(FLAG_DISP) {}
+
+DrResMdoLight::~DrResMdoLight() { release(); }
+
 void DrResMdoLight::lgtCreate() {
     if (m_flags & FLAG_CREATED) {
         return;
@@ -5625,28 +5627,32 @@ unsigned int DrResMdoLight::calcWorkSize(const unsigned char* mdo) {
     return lights->m_num * sizeof(DrLightObj*) + sizeof(DrResMdoLight);
 }
 
-void DrResMdoLight::release(DrResMdoLight*& obj) {
-    DrResMdoLight* light = obj;
-    if (light == nullptr) {
-        return;
-    }
-    if (light->m_lights != nullptr) {
+
+void DrResMdoLight::release() {
+    if (m_lights != nullptr) {
         DrLightMan* man = DrMan::getIns()->m_lightMan;
-        for (int i = 0; i < light->m_num; i++) {
-            if (light->m_lights[i] != nullptr) {
-                if (light->m_lights[i]->isPnt()) {
-                    man->releasePntLight(static_cast<DrLightObjPnt*>(light->m_lights[i]));
+        for (int i = 0; i < m_num; i++) {
+            if (m_lights[i] != nullptr) {
+                if (m_lights[i]->isPnt()) {
+                    man->releasePntLight(static_cast<DrLightObjPnt*>(m_lights[i]));
                 } else {
-                    man->releaseSptLight(static_cast<DrLightObjSpt*>(light->m_lights[i]));
+                    man->releaseSptLight(static_cast<DrLightObjSpt*>(m_lights[i]));
                 }
             }
         }
-        light->m_num = 0;
-        light->m_lights = nullptr;
+        m_num = 0;
+        m_lights = nullptr;
     }
-    obj = nullptr;
 }
 
+void DrResMdoLight::release(DrResMdoLight*& obj) {
+    if (obj != nullptr) {
+        obj->~DrResMdoLight();
+        obj = nullptr;
+    }
+}
+
+DrResMdoPos::DrResMdoPos() : m_owner(0), m_data(0), m_frame(0), m_alphaCnt(0), m_alphaMax(0xFF) {}
 
 DrResMdoPos::DrResMdoPos(const MdsPosKeepData* data) : m_owner(0), m_data(data), m_frame(0), m_alphaCnt(0), m_alphaMax(0xFF) {}
 
@@ -5661,10 +5667,8 @@ void DrResMdoPos::copy(DrResMdoPos* src) {
 }
 
 bool DrResMdoPos::clipTest(DrCalcViewWork* view, const mm::Vec3& pos, float radius) {
-    float dx = view->m_viewPos.x - pos.x;
-    float dy = view->m_viewPos.y - pos.y;
-    float dz = view->m_viewPos.z - pos.z;
-    if (dx * dx + dy * dy + dz * dz > radius * radius && !view->m_clipPlane.clipTest(pos, radius)) {
+    mm::Vec3 d = view->fn_71007B4740(0) - pos;
+    if (d.dot(d) > radius * radius && !view->m_clipPlane.clipTest(pos, radius)) {
         return false;
     }
     return true;
@@ -5702,7 +5706,7 @@ int DrResMdoPosAddList::setupBuff(unsigned char* buff) {
 
 void DrResMdoPosAddList::release() {
     for (int i = 0; i < ADD_MAX; i++) {
-        m_buff[i].release();
+        m_buff[i].~DrResMdoPos();
     }
 }
 
