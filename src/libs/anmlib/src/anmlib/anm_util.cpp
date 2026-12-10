@@ -86,7 +86,7 @@ float Util::getPlayBackTime(const Binding& binding) {
     const Animation* pAnimation = binding.m_pAnimation;
 #line 216
     MM_ASSERT(pAnimation);
-    return pAnimation->m_interval * (pAnimation->m_frameCount - 1);
+    return (pAnimation->m_frameCount - 1) * pAnimation->m_interval;
 }
 
 float Util::getInvFps(const Binding& binding) {

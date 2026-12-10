@@ -4738,7 +4738,7 @@ bool DrResMdoSeamWrkInst::seachShadowInstMapRender(DrPixlShadowCacheObj& cache, 
         m_shadowRange = DrPixlShadowCacheMan::SHADOW_CHECK_RANGE_TBL[static_cast<unsigned int>(cache.m_level)];
         bool hit = false;
         if (cache.m_level != 0 && (cache.m_flags & 8)) {
-            m_shadowRange = 15.0f;
+            m_shadowRange = 2.0f;
             hit = true;
         }
         m_curPosInst = m_posInstList[0];
@@ -7103,8 +7103,7 @@ bool DrResMdoSeamWrkBase::seachShadowBaseMapRender(DrPixlShadowCacheObj& cache, 
         return false;
     }
     if (!(m_header->m_flags & 4)) {
-        unsigned int idx = cache.m_cacheIdx;
-        m_curShadowCacheBuf = m_shadowCacheBuf[idx];
+        m_curShadowCacheBuf = m_shadowCacheBuf[static_cast<unsigned int>(cache.m_cacheIdx)];
         beginRender();
         bool hit = seachShadowBaseMapRenderChild(cache, ctl, m_baseMapTree);
         endRender();

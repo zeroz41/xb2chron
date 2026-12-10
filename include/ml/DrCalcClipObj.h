@@ -97,6 +97,9 @@ public:
     const MdsClipListTreeData* getTree(unsigned int ofs) const {
         return reinterpret_cast<const MdsClipListTreeData*>(getResData(ofs));
     }
+    static const unsigned char* getResData(const ResHeader* pRes, unsigned int ofs) {
+        return reinterpret_cast<const unsigned char*>(pRes) + ofs;
+    }
     bool clipcoli_box(const unsigned char* pData, const mm::Vec3& pos);
     bool clipcoli_sphere(const unsigned char* pData, const mm::Vec3& pos);
     bool clipcoli_cylinder(const unsigned char* pData, const mm::Vec3& pos);

@@ -167,13 +167,7 @@ void DrPixlDeferred::lastDeferredRender() {
     if (m_pixlMan->m_drMan->m_postParm[m_pixlMan->m_drMan->m_postParmIdx]->m_toneMap) {
         m_pixlMan->m_objTbl->m_obj[6][0]->setColorInvalidate();
     }
-    DrPixlPostMan* postMan = m_pixlMan->m_objTbl->m_postMan;
-    if (postMan->m_toneMap != nullptr) {
-        postMan->m_toneMap->fastRender();
-    }
-    if (postMan->m_histgram != nullptr) {
-        postMan->m_histgram->render();
-    }
+    m_pixlMan->m_objTbl->m_postMan->fn_7100841560();
     DrAPGxType::setupBlend(0);
     m_pixlMan->setMainViewPort();
     m_pixlMan->m_renderTarget = 0;
@@ -2557,8 +2551,8 @@ void DrPixlPostParm::calcReductionBuffer(int& width, int& height) {
     if (m_reduction) {
         width = (int)(width * m_reductionScale[0]);
         height = (int)(height * m_reductionScale[1]);
-        width += -width & 7;
-        height += -height & 7;
+        width += width & 1;
+        height += height & 1;
     }
 }
 

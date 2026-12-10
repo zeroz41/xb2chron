@@ -65,6 +65,9 @@ public:
     void resetColorBuff();
     void setupDepthBuff();
     void update();
+    // SW2: DrPixlDeferred::lastDeferredRender calls it: the tone map's fastRender (inlined) when m_toneMap is set,
+    // then m_histgram->render() when set
+    void fn_7100841560();
 
     DrMan* m_drMan;  // 0x0 (name inferred)
     DrPixlMan* m_pixlMan;  // 0x8 (name inferred)

@@ -381,7 +381,6 @@ void ScnObjAccMdlParticle::setParams(const MdlVtxParticle& params) {
         mesh->m_val108 = params.m_val8;
         mesh->m_val10C = params.m_valC;
         mesh->m_val110 = params.m_val10;
-        mesh->m_val11C = params.m_val1C;
         mesh->m_val114 = params.m_val14;
         mesh->m_val120 = params.m_val20;
         mesh->m_val124 = params.m_val24;

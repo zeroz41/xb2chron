@@ -25,7 +25,7 @@ public:
         m_val10C = -0.05f;
         m_val114.m_first = 0.18f;
         m_val114.m_second = 0.12f;
-        m_val11C = 0.09f;
+        m_val114.m_third = 0.09f;
         m_val120 = 0.998f;
         m_val124 = 0.3f;
         m_valE0 = 0.0f;
@@ -96,8 +96,7 @@ public:
     float m_val108;                            // 0x108
     float m_val10C;                            // 0x10C
     int m_val110;                              // 0x110
-    MdlVtxParticle::Pair m_val114;             // 0x114
-    float m_val11C;                            // 0x11C
+    MdlVtxParticle::Triple m_val114;           // 0x114
     float m_val120;                            // 0x120
     float m_val124;                            // 0x124
     float m_val128;                            // 0x128
