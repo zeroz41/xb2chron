@@ -5015,11 +5015,11 @@ void GfDataDriver::setEquipAcceHandle(unsigned int driver, unsigned int slot, Gf
 }
 
 void GfDataDriver::setEnableExtendEquipAcce(unsigned int driver, bool flag) {
-    SDataDriver* data = &getSDataDriver(getSDataDriver(driver).m_id);
+    unsigned int id = getSDataDriver(driver).m_id;
     if (flag) {
-        data->m_equipAcceEx |= 0x80000000;
+        getSDataDriver(id).m_equipAcceEx |= 0x80000000;
     } else {
-        data->m_equipAcceEx &= 0x7FFFFFFF;
+        getSDataDriver(id).m_equipAcceEx &= 0x7FFFFFFF;
     }
 }
 
@@ -8046,7 +8046,8 @@ int GfDataBlade::getCreator(const SDataGame& game, unsigned int blade) {
     if (blade == 0) {
         return 0;
     }
-    return game.m_blades[getBladeIndex(blade)].m_creator;
+    unsigned int index = getBladeIndex(blade);
+    return game.m_blades[index].m_creator;
 }
 
 
@@ -8438,9 +8439,17 @@ void GfDataBlade::setCreator(unsigned int blade, unsigned int creator) {
         return;
     }
     getSDataBlade(blade)->m_creator = creator;
-    // blade 1050 shares its creator with blade 1022
-    if (blade == 1050) {
+    // blade 1050 shares its creator with blade 1022, blades 1113 and 1114 share theirs
+    switch (blade) {
+    case 1050:
         getSDataBlade(1022)->m_creator = creator;
+        break;
+    case 1113:
+        getSDataBlade(1114)->m_creator = creator;
+        break;
+    case 1114:
+        getSDataBlade(1113)->m_creator = creator;
+        break;
     }
 }
 

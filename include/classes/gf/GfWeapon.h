@@ -65,9 +65,10 @@ bool fn_71002EE5E0(QuestID quest, unsigned int task);
 // (GfDataDriver::setLevel, SCOM_FIELD_VOICE::createLevelup, SCOM_MAXIMUM_HEAL, GfEvent::callDriverLevel).
 void fn_710033CFE0(unsigned int driver, unsigned int exp);
 // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A free function because its address is in
-// GfWeapon's unit among free placeholders (no this). What it does: GfGameUtil::addExpInn's per-driver step (also
-// called by fn_710033CFE0 and itself): adds experience through DataParamAcc and GfDataDriver.
-void fn_71002DA8FC(unsigned int driver, unsigned int exp);
+// GfWeapon's unit among free placeholders (no this). What it does: GfGameUtil::addExpInn's per-driver step (the
+// Switch 2 copy at 0x710033CBB0 of Switch 1's fn_71002DA8FC; also called by fn_710033CC60 and fn_7100355160): adds
+// experience through DataParamAcc and GfDataDriver.
+void fn_710033CBB0(unsigned int driver, unsigned int exp);
 }  // namespace gf
 
 #endif
