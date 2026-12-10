@@ -998,7 +998,8 @@ void BattleGlobal::AddPartyPerfectAvoidNum(bool side, int add) {
 }
 
 bool BattleGlobal::UsePartyPerfectAvoid(bool side) const {
-    unsigned char& count = pad_83c0[!side];
+    int index = !side;
+    unsigned char& count = pad_83c0[index];
     if (count == 0) {
         return false;
     }
@@ -1460,7 +1461,7 @@ void BattleGlobal::NotifyMapChange() {
     FinalizeJingle();
     m_nextAttackId = 1;
     m_attackData.clear();
-    if (pad_5d6e) {
+    if (pad_5d6e == 1) {  // the original compares against 1 (cmp #1), not zero
         gf::GfMenuObjVision::close(3, nullptr);
         pad_5d6e = 0;
     }
