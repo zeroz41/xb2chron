@@ -25,7 +25,7 @@
 namespace anm {
 
 StateMachine::StateMachine() : m_interpolate(nullptr), m_elapsed(0.0f), m_pListener(nullptr), m_pBlender(nullptr), m_pVariables(nullptr),
-      m_pAllocator(nullptr) {}
+      m_pAllocator(nullptr), m_block(nullptr), m_blockSize(0) {}
 
 StateMachine::~StateMachine() {}
 
@@ -76,8 +76,8 @@ AsmState* StateMachine::createState(const ResStateData& res) {
 }
 
 void StateMachine::cleanup(bool detach) {
-    // Switch 2: the detaching is optional, the states are let go either way (the rest of the Switch 2 body, which
-    // also clears m_stateList and frees setup's block, is not written)
+    // Switch 2: the detaching is optional, the states are let go either way; m_stateList is cleared too and setup's
+    // block goes back to m_pAllocator
     if (detach) {
         if (m_pState) {
             m_pState->dettach(m_pBlender);
@@ -92,7 +92,52 @@ void StateMachine::cleanup(bool detach) {
     m_pState = nullptr;
     m_pPrevState = nullptr;
     m_additives.clear();
+    m_stateList.clear();
     m_states.clear();
+    if (m_block != nullptr) {
+        if (m_pAllocator != nullptr) {
+            m_pAllocator->deallocate(m_block);
+        }
+        m_blockAllocator.m_parent = nullptr;
+        m_blockAllocator.m_begin = 0;
+        m_blockAllocator.m_end = 0;
+        m_blockAllocator.m_cur = 0;
+        m_blockAllocator.m_start = 0;
+        m_block = nullptr;
+        m_blockSize = 0;
+    }
+}
+
+TUnk_E4FB18::TUnk_E4FB18() : m_parent(nullptr), m_begin(0), m_end(0), m_cur(0), m_start(0) {}
+
+void* TUnk_E4FB18::allocate(unsigned long size, unsigned long alignment) {
+    if (size == 0) {
+        return nullptr;
+    }
+    if (m_cur != 0 && m_end != 0) {
+        unsigned long memory = (m_cur + alignment - 1) & -alignment;
+        if (memory + size <= m_end) {
+            m_cur = memory + size;
+            return reinterpret_cast<void*>(memory);
+        }
+    }
+    return m_parent->allocate(size, alignment);
+}
+
+void TUnk_E4FB18::deallocate(void* memory) {
+    if (memory == nullptr) {
+        return;
+    }
+    // (m_end > memory, not memory < m_end: clang then keeps the m_end test)
+    // the block is held as integers (allocate rounds them); the test is made on pointers
+    const unsigned char* address = static_cast<const unsigned char*>(memory);
+    if (m_begin != 0 && m_end != 0 && reinterpret_cast<const unsigned char*>(m_begin) <= address &&
+        reinterpret_cast<const unsigned char*>(m_end) > address) {
+        return;
+    }
+    if (m_parent != nullptr) {
+        m_parent->deallocate(memory);
+    }
 }
 
 void StateMachine::update(float dt) {

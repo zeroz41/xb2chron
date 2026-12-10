@@ -27,6 +27,8 @@ public:
     void loadWait();  // waits for the shaders, then sets up every frame with defSetup
     void defSetup();  // the setup a frame does once loading is done
     void tail();  // the end of a frame
+    // Switch 2: the job the constructor enters in m_jobGroup (the WorkCpu job signature; manager is the LayerManager)
+    static unsigned int fn_710090F650(void* manager, void*);
     float getScreenDivWidth() const;
     float getScreenCalcSclWidth() const;
     float getScreenCalcSclHeight() const;
@@ -74,8 +76,9 @@ public:
     float m_pixelScale;  // 0x98: 0.003125 = 1/320 (the name is not the original's)
     LayerCoordinate m_coordinate;  // LayerAccManager::set/getCoordinate
     LayerMemHandleAllocator m_allocator;  // 0xA0: over m_workHandle
-    // 0xB0 (SW2): the constructor clears it; what uses it is not known (the name is not the original's)
-    void* m_reservedB0;
+    // 0xB0 (SW2): the constructor clears it; the job fn_710090F650 hands it to LayerObjManager::apply (the name is not
+    // the original's)
+    const ml::IDrDrawWorkInfo* m_jobInfo;
     // 0xB8 (SW2): the job group the constructor takes from WorkCpu::createGroupHandle (and enters fn_710090F650 in
     // with entryJobThread); finalRender syncs it before it draws (the name is not the original's)
     int m_jobGroup;

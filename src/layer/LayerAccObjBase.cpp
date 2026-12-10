@@ -676,16 +676,18 @@ void LayerMemHandleAllocator::deallocate(void* memory) {
     }
 }
 
+LayerMemHandleAllocator::LayerMemHandleAllocator() : m_memHandle() {}
+
 LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int size) : m_scn(scn) {
     static const FloatPair frameRate = {30.0f, 1.0f / 30.0f};
     static const FloatPair one = {1.0f, 1.0f};
+    m_setupFunc = &LayerManager::beginFastSetup;
     m_topHandle = mtl::ALLOC_HANDLE();
     m_dataHandle = mtl::ALLOC_HANDLE();
     m_workHandle = mtl::ALLOC_HANDLE();
     m_gxHandle = mtl::ALLOC_HANDLE();
-    m_setupFunc = &LayerManager::beginFastSetup;
-    m_topHandle = mtl::MemManager::create(handle, size + 0x1000, "LayerTop", false, "no name", 0);
-    m_dataHandle = mtl::MemManager::create(m_topHandle, 0x190000, "LayerData", false, "no name", 0);
+    m_topHandle = mtl::MemManager::create(handle, size + 0x1000, "", false, "no name", 0);
+    m_dataHandle = mtl::MemManager::create(m_topHandle, 0x190000, "", false, "no name", 0);
     m_frameRate = frameRate;
     m_baseColor[0] = one;
     m_baseColor[1] = one;
@@ -694,8 +696,8 @@ LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int 
     unsigned int gxSize = restSize / 5;
     gxSize += (0x100 - (gxSize & 0xFF)) & 0xFF;
     unsigned int workSize = restSize - gxSize;
-    m_workHandle = mtl::MemManager::create(m_topHandle, workSize, "LayerWork", true, "no name", 0);
-    m_gxHandle = mtl::MemManager::create(m_topHandle, gxSize, "LayerGx", true, "no name", 0);
+    m_workHandle = mtl::MemManager::create(m_topHandle, workSize, "", true, "no name", 0);
+    m_gxHandle = mtl::MemManager::create(m_topHandle, gxSize, "", true, "no name", 0);
     m_workAllocator.setMemHandle(m_workHandle);
     m_gxAllocator.setMemHandle(m_gxHandle);
     m_allocator.m_memHandle = m_workHandle;
@@ -710,8 +712,20 @@ LayerManager::LayerManager(ml::Scn* scn, mtl::ALLOC_HANDLE handle, unsigned int 
     s_nDebIdx = 0;
     s_nStkIdx = 1;
     s_nTriIdx = 0;
+    s_nDblIdx = 0;
+    s_nPrevDblIdx = 1;
     m_coordinate = static_cast<LayerCoordinate>(0);
+    m_jobInfo = nullptr;
     m_timeScale = 1.0f;
+    // Switch 2: the objects' apply runs as a job (finalRender syncs the group)
+    m_jobGroup = ml::WorkCpu::createGroupHandle(1);
+    ml::WorkCpu::entryJobThread(m_jobGroup, fn_710090F650, 5, this, nullptr, static_cast<ml::CPUID>(4), true, false);
+}
+
+unsigned int LayerManager::fn_710090F650(void* manager, void*) {
+    LayerManager* layerManager = static_cast<LayerManager*>(manager);
+    layerManager->m_objManager->apply(layerManager->m_jobInfo);
+    return 0;
 }
 
 void LayerManager::beginFastSetup() {
