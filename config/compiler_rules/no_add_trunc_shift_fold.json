@@ -1,0 +1,65 @@
+{
+ "about": [
+  "build.clang_patches rule `no-add-trunc-shift-fold`: AArch64 instruction selection adding or subtracting a 32-bit value",
+  "and the low half of a shifted 64-bit one with a shift and a 32-bit `add` or `sub` (`lsr x8, x0, #40`, `add w0, w1,",
+  "w8`), as LLVM 19 does, where LLVM 20 and later fold the shift into a 64-bit `add` or `sub` whose low half is the",
+  "result (`add x0, x1, x0, lsr #40`; also in the sign fix of a division by a constant, `add x0, x9, x8, lsr #63`): the",
+  "patterns for (add X, trunc(shift Y)) and (sub X, trunc(shift Y)) in llvm/lib/Target/AArch64/AArch64InstrInfo.td, whose",
+  "predicate trunc_isWorthFoldingALU calls isWorthFoldingALU (true for one use or when optimizing for size). No option",
+  "turns them off, so the rule is a byte patch: the predicate's case in the instruction selector's CheckNodePredicate",
+  "returns false at once, so neither pattern matches and the truncation and the 32-bit operation are selected as before;",
+  "isWorthFoldingALU's other callers (the shifted-register operands of 64-bit and 32-bit operations) are as before. zkit",
+  "applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster and and-only-imm-split, in that order) made from the official",
+  "release. It checks each edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang).",
+  "Offsets are file offsets; each `why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code",
+  "signature gets the changed pages' hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of",
+  "the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split`",
+   "sha256": "28f30f0ffd0884918b7163d620937ff1f782eee26a6ed1cba4ca69b18a972ee1",
+   "patched_sha256": "250685e95aa5eb5fd69536b0df2ec2fbebebf4cc620452890c61196ec344a997",
+   "function": "AArch64DAGToDAGISel::CheckNodePredicate (the DAG instruction selector's generated predicate switch, AArch64GenDAGISel.inc), whose case for trunc_isWorthFoldingALU (llvm/lib/Target/AArch64/AArch64InstrInfo.td; predicate 138 of its jump table, the only entry that reaches the case) inlines isWorthFoldingALU: it calls SelectionDAG::shouldOptForSize (returning true when it says yes), then returns true when the node's use list has one use and false when it is empty; CheckNodePredicate at 0x740cad0, its jump table at 0x103877c (entry 138 -> 0x740daa6), the case's `je 0x740ddd2` taken for an empty use list",
+   "edits": [
+    {
+     "offset": "0x740caa6",
+     "old": "4889f3488b7f48",
+     "new": "e9270300006690",
+     "why": "0x740daa6 mov %rsi,%rbx; mov 0x48(%rdi),%rdi -> jmp 0x740ddd2; nop: the case's first instruction goes to its `false` return (xor %eax,%eax; jmp to the epilogue), where an empty use list goes"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split`",
+   "sha256": "99fc4c3938596c034fc4cc0ac82cb407d1dbb68452346d03d62fde2c881c5f7a",
+   "patched_sha256": "d5e1c368789b6d03070deb577947dc88c84f2bbc0263f4600c125c83b8eba850",
+   "function": "AArch64DAGToDAGISel::CheckNodePredicate (the DAG instruction selector's generated predicate switch, AArch64GenDAGISel.inc), whose case for trunc_isWorthFoldingALU (llvm/lib/Target/AArch64/AArch64InstrInfo.td; predicate 138 of its jump table, the only entry that reaches the case) inlines isWorthFoldingALU: it calls SelectionDAG::shouldOptForSize (returning true when it says yes), then returns true when the node's use list has one use and false when it is empty; no symbols; the one function whose jump table (at 0x1455cd5d0, read at 0x140ddda41, 217 entries) groups its entries as the Linux release's CheckNodePredicate table does (174 of 217 in the same order of first use), at 0x140ddda20; entry 138 (no other) -> 0x140dde9ae, `mov 0x48(%rcx),%rcx; call` (shouldOptForSize, 0x142de9790), `jne 0x140ddf64b` (true), the use list at node+0x40 and its `je 0x140ddf649` (false) as in the Linux case",
+   "edits": [
+    {
+     "offset": "0xddddae",
+     "old": "488b4948e8d9ad0002",
+     "new": "e9960c00000f1f4000",
+     "why": "0x140dde9ae mov 0x48(%rcx),%rcx; call 0x142de9790 -> jmp 0x140ddf649; nop: the case's first instruction goes to its `false` return (xor %eax,%eax, then the epilogue), where an empty use list goes"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split`",
+   "sha256": "960f6d012ecc0829e2d26bfca71eb80c86695dcd2be7616e14a6f0cccee29a88",
+   "patched_sha256": "974ee4695b9b0edd612c64d152ac513926b755234e73753b0af77bda6ef44cd5",
+   "function": "AArch64DAGToDAGISel::CheckNodePredicate (the DAG instruction selector's generated predicate switch, AArch64GenDAGISel.inc), whose case for trunc_isWorthFoldingALU (llvm/lib/Target/AArch64/AArch64InstrInfo.td; predicate 138 of its jump table, the only entry that reaches the case) inlines isWorthFoldingALU: it calls SelectionDAG::shouldOptForSize (returning true when it says yes), then returns true when the node's use list has one use and false when it is empty; CheckNodePredicate at 0x101694924, its jump table of halfwords at 0x1055053ca (entry 138 -> 0x101694db0, no other)",
+   "edits": [
+    {
+     "offset": "0x1694db0",
+     "old": "f30301aa",
+     "new": "38ffff17",
+     "why": "0x101694db0 mov x19, x1 -> b 0x101694a90: the case's first instruction goes to its `false` return (mov w0, #0; b to the epilogue), where an empty use list goes (cbz at 0x101694dc4)"
+    }
+   ]
+  }
+ ]
+}

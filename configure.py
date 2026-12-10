@@ -34,7 +34,7 @@ MANIFEST = ROOT / "build.ninja"     # this script's: runs it again, and includes
 BUILD_MANIFEST = BUILD / "build.ninja"  # zkit's: the build itself, which zkit writes again when its inputs change
 
 # The build tooling, pinned: zkit at a commit, Ninja at a release.
-ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/64a066ae49905d398658aaa34f68694114826660.zip"
+ZKIT = "zkit @ https://github.com/zeroz41/zkit-gcnx/archive/b36d69621b90ca867f2568d0c4b186be1f5b4e35.zip"
 NINJA = "ninja==1.13.0"
 
 

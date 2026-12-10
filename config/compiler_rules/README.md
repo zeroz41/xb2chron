@@ -24,6 +24,10 @@ as for any other change.
 | `no_fpr_int_stores.json` | | a float converted to an integer only to be stored converts in a general register (`fcvtzs w8`, `strh w8`) |
 | `ge_zero_for_gt_minus_one.json` | | `x > -1` compares with 0 and `ge`, not `cmn #1` and `gt` |
 | `v1_ldp_second_result_latency.json` | | in the V1 model, the second register of an `ldp` of S or D registers gets the load's latency |
+| `sticky_exit_cluster.json` | | the scheduler keeps a loop's fused compare and branch cluster at the bottom, as LLVM 20 did, so the counter copy stays (`add x8, x20, #1` ... `mov x20, x8`) |
+| `and_only_imm_split.json` | | an `orr`, `eor` or `ands` constant no logical immediate encodes stays in a register (`mov`/`movk`), not split in two |
+| `no_add_trunc_shift_fold.json` | | adding the low half of a shifted 64-bit value stays `lsr x8` + 32-bit `add`, not `add x0, x1, x0, lsr #n` |
+| `copy_source_from_def.json` | | the peephole pass looks for a copy's better source from its destination, as LLVM 20 did (`ldxrb w8`, `mov w0, w8`) |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a

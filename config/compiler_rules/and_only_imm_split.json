@@ -1,0 +1,153 @@
+{
+ "about": [
+  "build.clang_patches rule `and-only-imm-split`: AArch64 code generation keeping the constant operand of an OR, an",
+  "exclusive OR or a flag-setting AND that no logical immediate encodes in a register built for it (`mov w8, #0x400`,",
+  "`movk w8, #0x1, lsl #16`, `orr w0, w0, w8`; also `eor`, and `tst`/`ands`), as LLVM 19 does, where LLVM 22's MI",
+  "peephole (trySplitLogicalImm in llvm/lib/Target/AArch64/AArch64MIPeepholeOpt.cpp) splits a constant of two such parts",
+  "into two instructions with logical immediates (`orr w8, w0, #0x400`, `orr w0, w8, #0x10000`; for a flag-setting AND,",
+  "`and` then `tst`). LLVM 19 splits only a plain AND's constant (`and` then `and`), and that split stays. No option",
+  "turns the split off, so the rule is a byte patch: the pass's switch sends ORRWrr, ORRXrr, EORWrr, EORXrr, ANDSWrr and",
+  "ANDSXrr to its `break`, so their constants stay as they were built; ANDWrr, ANDXrr and every other case are as before.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency and sticky-exit-cluster, in that order) made from the official release. It checks each",
+  "edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each",
+  "`why` names the instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed pages'",
+  "hashes after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster`",
+   "sha256": "5414af418cdcb6e6e8b50b032e183981cc632cfaf224e2f35f0ccf7390344f36",
+   "patched_sha256": "28f30f0ffd0884918b7163d620937ff1f782eee26a6ed1cba4ca69b18a972ee1",
+   "function": "AArch64MIPeepholeOpt::runOnMachineFunction (llvm/lib/Target/AArch64/AArch64MIPeepholeOpt.cpp), whose switch on the opcode sends ANDWrr/ANDXrr (0x165/0x166), ANDSWrr/ANDSXrr (0x163/0x164), EORWrr/EORXrr (0x211/0x212) and ORRWrr/ORRXrr (0x472/0x473) to trySplitLogicalImm; runOnMachineFunction at 0x73ca450, its `break` (the loop's next instruction) at 0x73caffe; ANDS cases by the jump table at 0x10331c0 (opcode - 0x163), the others by compares",
+   "edits": [
+    {
+     "offset": "0x73ca06a",
+     "old": "488b7c2408",
+     "new": "e98fffffff",
+     "why": "0x73cb06a mov 0x8(%rsp),%rdi -> jmp 0x73caffe: the ORRWrr case (its first instruction, which only that case reaches) goes to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0x73ca1ce",
+     "old": "488b7c2408",
+     "new": "e92bfeffff",
+     "why": "0x73cb1ce mov 0x8(%rsp),%rdi -> jmp 0x73caffe: the EORXrr case (its first instruction, which only that case reaches) goes to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0x73ca1ed",
+     "old": "488b7c2408",
+     "new": "e90cfeffff",
+     "why": "0x73cb1ed mov 0x8(%rsp),%rdi -> jmp 0x73caffe: the EORWrr case (its first instruction, which only that case reaches) goes to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0x73ca453",
+     "old": "488b7c2408",
+     "new": "e9a6fbffff",
+     "why": "0x73cb453 mov 0x8(%rsp),%rdi -> jmp 0x73caffe: the ORRXrr case (its first instruction, which only that case reaches) goes to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0x73ca48a",
+     "old": "488b7c2408",
+     "new": "e96ffbffff",
+     "why": "0x73cb48a mov 0x8(%rsp),%rdi -> jmp 0x73caffe: the ANDSWrr case (its first instruction, which only that case reaches) goes to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0x73ca4a4",
+     "old": "488b7c2408",
+     "new": "e955fbffff",
+     "why": "0x73cb4a4 mov 0x8(%rsp),%rdi -> jmp 0x73caffe: the ANDSXrr case (its first instruction, which only that case reaches) goes to the switch's `break`, unsplit"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster`",
+   "sha256": "96f20dc9b6fa8bfd07b5ba449910e72fc67ec7af3c3667ddadf16f2352f13c64",
+   "patched_sha256": "99fc4c3938596c034fc4cc0ac82cb407d1dbb68452346d03d62fde2c881c5f7a",
+   "function": "AArch64MIPeepholeOpt::runOnMachineFunction (llvm/lib/Target/AArch64/AArch64MIPeepholeOpt.cpp), whose switch on the opcode sends ANDWrr/ANDXrr (0x165/0x166), ANDSWrr/ANDSXrr (0x163/0x164), EORWrr/EORXrr (0x211/0x212) and ORRWrr/ORRXrr (0x472/0x473) to trySplitLogicalImm; no symbols; the one function comparing the opcode with 0x211, 0x212, 0x472 and 0x473 and storing the immediates 0xa83/0xa85/0x15cc/0x15ce (EORWri/EORXri/ORRWri/ORRXri) and 0x720/0x717 (ANDWri, ANDSWri): its `break` at 0x140d95898, the ANDS cases by the jump table at 0x145534e48 (opcode - 0x163)",
+   "edits": [
+    {
+     "offset": "0xd9327e",
+     "old": "488d056b0d7a04",
+     "new": "e9151a00006690",
+     "why": "0x140d93e7e lea -> jmp 0x140d95898: the ANDSWrr case (jump table 0x145534e48 entry 0, its only way in) goes to the switch's `break` (the `ja` past the table), unsplit"
+    },
+    {
+     "offset": "0xd9344a",
+     "old": "0f843f0d0000",
+     "new": "660f1f440000",
+     "why": "0x140d9404a je 0x140d94d8f -> nop: EORWrr goes on to the compares after it and to the `break`, unsplit"
+    },
+    {
+     "offset": "0xd93455",
+     "old": "0f853d180000",
+     "new": "e93e18000090",
+     "why": "0x140d94055 jne 0x140d95898 -> jmp 0x140d95898: EORXrr (what fell through to its case) goes to the `break`, unsplit"
+    },
+    {
+     "offset": "0xd93d96",
+     "old": "0f8432040000",
+     "new": "660f1f440000",
+     "why": "0x140d94996 je 0x140d94dce -> nop: ORRWrr goes on to the compare after it and to the `break`, unsplit"
+    },
+    {
+     "offset": "0xd93da1",
+     "old": "0f85f10e0000",
+     "new": "e9f20e000090",
+     "why": "0x140d949a1 jne 0x140d95898 -> jmp 0x140d95898: ORRXrr (what fell through to its case) goes to the `break`, unsplit"
+    },
+    {
+     "offset": "0xd942eb",
+     "old": "488d055efd7904",
+     "new": "e9a80900006690",
+     "why": "0x140d94eeb lea -> jmp 0x140d95898: the ANDSXrr case (jump table entry 1, its only way in) goes to the `break`, unsplit"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster`",
+   "sha256": "409cad490d2674b82b950e470d9fc1ffa3c9cb89617e058f35bc3c354918a4f4",
+   "patched_sha256": "960f6d012ecc0829e2d26bfca71eb80c86695dcd2be7616e14a6f0cccee29a88",
+   "function": "AArch64MIPeepholeOpt::runOnMachineFunction (llvm/lib/Target/AArch64/AArch64MIPeepholeOpt.cpp), whose switch on the opcode sends ANDWrr/ANDXrr (0x165/0x166), ANDSWrr/ANDSXrr (0x163/0x164), EORWrr/EORXrr (0x211/0x212) and ORRWrr/ORRXrr (0x472/0x473) to trySplitLogicalImm; runOnMachineFunction at 0x100fe6a58 (a compare tree; each case's `b.eq` falls through to the next compare and to `b 0x100fe6bb4`, the `break`)",
+   "edits": [
+    {
+     "offset": "0xfe6c28",
+     "old": "80480054",
+     "new": "1f2003d5",
+     "why": "0x100fe6c28 b.eq (to the ORRXrr (0x473) case) -> nop: that opcode goes on to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0xfe6ca8",
+     "old": "402c0054",
+     "new": "1f2003d5",
+     "why": "0x100fe6ca8 b.eq (to the EORWrr (0x211) case) -> nop: that opcode goes on to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0xfe6cb0",
+     "old": "c03c0054",
+     "new": "1f2003d5",
+     "why": "0x100fe6cb0 b.eq (to the ORRWrr (0x472) case) -> nop: that opcode goes on to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0xfe6d2c",
+     "old": "803f0054",
+     "new": "1f2003d5",
+     "why": "0x100fe6d2c b.eq (to the EORXrr (0x212) case) -> nop: that opcode goes on to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0xfe6df0",
+     "old": "a0450054",
+     "new": "1f2003d5",
+     "why": "0x100fe6df0 b.eq (to the ANDSXrr (0x164) case) -> nop: that opcode goes on to the switch's `break`, unsplit"
+    },
+    {
+     "offset": "0xfe6df8",
+     "old": "00620054",
+     "new": "1f2003d5",
+     "why": "0x100fe6df8 b.eq (to the ANDSWrr (0x163) case) -> nop: that opcode goes on to the switch's `break`, unsplit"
+    }
+   ]
+  }
+ ]
+}

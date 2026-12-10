@@ -1,0 +1,147 @@
+{
+ "about": [
+  "build.clang_patches rule `sticky-exit-cluster`: the pre-RA machine scheduler (GenericScheduler, bottom-up) keeps the",
+  "cluster of the last bottom node that had one, and starts with the exit node's, as LLVM 20 and earlier did through",
+  "NextClusterPred, which releasing the exit node's predecessors set (to the compare that macro-fuses with the loop's",
+  "branch) and which other nodes left alone. LLVM 21 replaced it with TopClusterID/BotClusterID",
+  "(llvm/lib/CodeGen/MachineScheduler.cpp): both start as InvalidClusterId and every scheduled node overwrites them, so",
+  "the Cluster heuristic, ranked above Weak, no longer picks the fused compare and branch first at a loop's end; a copy",
+  "of the loop counter then wins on Weak, lands below the compare, and the coalescer merges it, where LLVM 20 kept it",
+  "(`add x8, x20, #1`, ..., `mov x20, x8`, `cmp x8, #32`, `b.ne` became `add x20, x20, #1`, ..., `cmp x20, #32`).",
+  "GenericScheduler::initialize now sets BotClusterID to the exit node's ParentClusterIdx (TopClusterID stays",
+  "InvalidClusterId) and schedNode replaces BotClusterID only with a valid id; the top zone is left as it is. It changes",
+  "only targets with clustering (AArch64 cmp+b.cc fusion, such as -mtune=cortex-x1). No option restores it, so the rule",
+  "is a byte patch: each function's store jumps to a cave and back (Linux: the dead old copies BOLT left; Windows: the",
+  "int3 padding at the end of .text, which the edit to its VirtualSize maps; macOS: room made in initialize by reading a",
+  "value it already holds in a register and by merging two equal blocks). zkit applies a patch to a copy of the binary",
+  "whose SHA-256 is the patch's `sha256`: the copy the rules before it in build.clang_patches (no-large-offset-merge,",
+  "licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing, no-mi-pl-conditions, v1-width12-store-uops,",
+  "no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one and v1-ldp-second-result-latency, in that order) made",
+  "from the official release. It checks each edit's `old` bytes first and the result against `patched_sha256`",
+  "(build.patched_clang). Offsets are file offsets; each `why` names the instruction (virtual address) it changes. A",
+  "macOS copy's ad hoc code signature gets the changed pages' hashes after the edits (build.refresh_code_signature), so",
+  "its `patched_sha256` is of the copy with them."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency`",
+   "sha256": "89b6fae4018463f27c408ea68b9762dac89946c667a52e746f18971c961f629a",
+   "patched_sha256": "5414af418cdcb6e6e8b50b032e183981cc632cfaf224e2f35f0ccf7390344f36",
+   "function": "GenericScheduler::initialize (0xb467354, BOLT's copy; its old copy at 0x55cb5a0) and GenericScheduler::schedNode (0xb46a556; old copy 0x5f86700). The old copies in .bolt.org.text are dead (no pointer or rel32 anywhere targets them; BOLT ran without -use-old-text), so their first bytes hold the caves. Layout: this->DAG +0x98, TopClusterID +0x630, BotClusterID +0x634; SUnit::ParentClusterIdx +0xf0; ScheduleDAG::ExitSU +0x150 (EntrySU +0x48, sizeof(SUnit) 0x108)",
+   "edits": [
+    {
+     "offset": "0x55ca5a0",
+     "old": "55415741564155415453504889fb4889b7980000004c8da6680200004c8967104889",
+     "new": "c78330060000ffffffff488b83980000008b8040020000898334060000e9c7bfe905",
+     "why": "0x55cb5a0 (the old copy's entry, dead) -> movl $-1,0x630(%rbx); mov 0x98(%rbx),%rax; mov 0x240(%rax),%eax; mov %eax,0x634(%rbx); jmp 0xb467589: TopClusterID = -1 and BotClusterID = DAG->ExitSU.ParentClusterIdx (DAG + 0x240), where LLVM 22 sets both to InvalidClusterId"
+    },
+    {
+     "offset": "0x5f85700",
+     "old": "554157415641554154534881ecc80000",
+     "new": "83faff7406899334060000e9893e4e05",
+     "why": "0x5f86700 (the old copy's entry, dead) -> cmp $-1,%edx; je; mov %edx,0x634(%rbx); jmp 0xb46a599: only a valid cluster id (not InvalidClusterId, -1) replaces BotClusterID"
+    },
+    {
+     "offset": "0xb46757e",
+     "old": "48c78330060000ffffffff",
+     "new": "e91d4016fa660f1f440000",
+     "why": "0xb46757e movq $-1,0x630(%rbx) -> jmp 0x55cb5a0; nop: initialize's last store goes to the cave"
+    },
+    {
+     "offset": "0xb46a593",
+     "old": "899334060000",
+     "new": "e968c1b1fa90",
+     "why": "0xb46a593 mov %edx,0x634(%rbx) -> jmp 0x5f86700; nop: schedNode's store of the bottom node's cluster id goes to the cave"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency`",
+   "sha256": "73eb685f569161e4f0143f3a962cacf2612a56a4b1b530275e7b21fd38258db8",
+   "patched_sha256": "96f20dc9b6fa8bfd07b5ba449910e72fc67ec7af3c3667ddadf16f2352f13c64",
+   "function": "no symbols: GenericScheduler::schedNode at 0x14347f550 (the target ScheduleDAGMILive::schedule tests its vtable slot against before its inlined copy), GenericScheduler::initialize ending at 0x14347d97e and their copies inlined into ScheduleDAGMILive::schedule; found as the only code that loads SUnit::ParentClusterIdx (+0xf0) and stores it at this+0x5f4, and the only stores of -1 to this+0x5f0. Layout (MSVC): this->DAG +0x98, TopClusterID +0x5f0, BotClusterID +0x5f4; ScheduleDAG::ExitSU +0x150 (initQueues: EntrySU +0x48, ExitSU.BotReadyCycle +0x23c)",
+   "edits": [
+    {
+     "offset": "0x188",
+     "old": "1c6a9504",
+     "new": "006c9504",
+     "why": "0x140000188 .text's VirtualSize 0x4956a1c -> 0x4956c00 (its SizeOfRawData): the loader maps the int3 padding after the code (0x144957a1c up to 0x144957c00) that holds the caves"
+    },
+    {
+     "offset": "0x2d598a1",
+     "old": "48c787f0050000ffffffff",
+     "new": "e9aad5bf01660f1f440000",
+     "why": "0x142d5a4a1 mov qword [rdi+0x5f0], -1 -> jmp 0x144957a50; nop: the same in its copy inlined into ScheduleDAGMILive::schedule"
+    },
+    {
+     "offset": "0x2d59c84",
+     "old": "418995f4050000",
+     "new": "e917d2bf016690",
+     "why": "0x142d5a884 mov [r13+0x5f4], edx -> jmp 0x144957aa0; nop: the same in its copy inlined into ScheduleDAGMILive::schedule"
+    },
+    {
+     "offset": "0x347cd63",
+     "old": "48c786f0050000ffffffff",
+     "new": "e9b8a04d01660f1f440000",
+     "why": "0x14347d963 mov qword [rsi+0x5f0], -1 -> jmp 0x144957a20; nop: initialize's last store goes to the cave"
+    },
+    {
+     "offset": "0x347e9ba",
+     "old": "8996f4050000",
+     "new": "e9c1844d0190",
+     "why": "0x14347f5ba mov [rsi+0x5f4], edx -> jmp 0x144957a80; nop: schedNode's store of the bottom node's cluster id goes to the cave"
+    },
+    {
+     "offset": "0x4956e20",
+     "old": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "new": "c786f0050000ffffffff488b86980000008b80400200008986f4050000e92c5fb2fe",
+     "why": "0x144957a20 (int3 padding) -> mov dword [rsi+0x5f0], -1; mov rax, [rsi+0x98]; mov eax, [rax+0x240]; mov [rsi+0x5f4], eax; jmp 0x14347d96e: TopClusterID = -1 and BotClusterID = DAG->ExitSU.ParentClusterIdx (DAG + 0x240), where LLVM 22 sets both to InvalidClusterId"
+    },
+    {
+     "offset": "0x4956e50",
+     "old": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "new": "c787f0050000ffffffff488b87980000008b80400200008987f4050000e93a2a40fe",
+     "why": "0x144957a50 (int3 padding) -> the same with rdi, jmp 0x142d5a4ac"
+    },
+    {
+     "offset": "0x4956e80",
+     "old": "cccccccccccccccccccccccccccccccc",
+     "new": "83faff74068996f4050000e9307bb2fe",
+     "why": "0x144957a80 (int3 padding) -> cmp edx, -1; je; mov [rsi+0x5f4], edx; jmp 0x14347f5c0: only a valid cluster id (not InvalidClusterId, -1) replaces BotClusterID"
+    },
+    {
+     "offset": "0x4956ea0",
+     "old": "cccccccccccccccccccccccccccccccccc",
+     "new": "83faff7407418995f4050000e9da2d40fe",
+     "why": "0x144957aa0 (int3 padding) -> cmp edx, -1; je; mov [r13+0x5f4], edx; jmp 0x142d5a88b: only a valid cluster id (not InvalidClusterId, -1) replaces BotClusterID"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency`",
+   "sha256": "a53c448366b7abec1d3f8d3d50fd702322c77c18015282219d4a4c4d27aaf12a",
+   "patched_sha256": "409cad490d2674b82b950e470d9fc1ffa3c9cb89617e058f35bc3c354918a4f4",
+   "function": "GenericScheduler::initialize at 0x1002d47b4 and GenericScheduler::schedNode at 0x1006dc404. Layout: TopClusterID +0x5e0, BotClusterID +0x5e4; SUnit::ParentClusterIdx +0xf0; ScheduleDAG::ExitSU +0x150",
+   "edits": [
+    {
+     "offset": "0x2d498c",
+     "old": "680a40f909a544390a5d40f95f0100f1ea079f1a084101913f010a6a14119f9a689640f9e80200b468e641f9a80300b47ffe02f97f1603f90800809268f202f9",
+     "new": "a9a64439aa5e40f95f0100f1ea079f1aa84201913f010a6a14119f9a689640f9080300b468e641f9e80300b47ffe02f97f1603f9a8425df8087d40b268f202f9",
+     "why": "0x1002d498c..0x1002d49cb: the itineraries test takes this->SchedModel from x21 (loaded again before), one instruction earlier; the tail stores `ldur x8, [x21, #-0x2c]; orr x8, x8, #0xffffffff; str x8, [x19, #0x5e0]` instead of -1 to both: TopClusterID = -1 and BotClusterID = DAG->ExitSU.ParentClusterIdx (DAG + 0x240), where LLVM 22 sets both to InvalidClusterId (x21 = DAG + 0x268)"
+    },
+    {
+     "offset": "0x2d4a0c",
+     "old": "624e40f9400840f9080040f908f941f9e10314aa00013fd6609600f9e3ffff17624e40f9400840f9080040f908f941f9e10314aa00013fd660e601f9",
+     "new": "162580d2624e40f9400840f9080040f908f941f9e10314aa00013fd6606a36f8e1ffff17167980d2f7ffff175f050031400000546ae605b9851e1014",
+     "why": "0x1002d4a0c..0x1002d4a47: the two equal blocks that make the top and bottom hazard recognizers become one with the field's offset in x22 (free there, restored by the epilogue); 0x1002d4a38: `cmn w10, #1; b.eq; str w10, [x19, #0x5e4]; b 0x1006dc458`, schedNode's cave: only a valid cluster id (not InvalidClusterId, -1) replaces BotClusterID"
+    },
+    {
+     "offset": "0x6dc454",
+     "old": "6ae605b9",
+     "new": "79e1ef17",
+     "why": "0x1006dc454 str w10, [x19, #0x5e4] -> b 0x1002d4a38: schedNode's store of the bottom node's cluster id goes to the cave"
+    }
+   ]
+  }
+ ]
+}
