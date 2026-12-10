@@ -2121,7 +2121,7 @@ void BattleCharacter::HealFriendHpRate(float rate, int type, BattleCharacter* at
 }
 
 void BattleCharacter::NotifySufferDamage(const gf::MsgObjectNotifyDamage& msg) {
-    if (msg.m_damage->pad_2c[2]) {
+    if (msg.m_damage->pad_2c[2] == 1) {
         m_isDamaged = true;
     } else if (m_isBattle) {
         pad_F08_1 = true;
@@ -2539,8 +2539,11 @@ bool BattleCharacter::NotifyBuddyAvoid(int value) {
 void BattleCharacter::NotifyBuffStart(int buff, bool playSe) {
     if (buff == 0x1E) {
         SetReaction(1, 1, nullptr, false, nullptr, nullptr, false);
+        // the original creates the effect in each branch (the constant 30 here)
+        CreateBuffEffect(0x1E, true);
+    } else {
+        CreateBuffEffect(buff, true);
     }
-    CreateBuffEffect(buff, true);
     if (!playSe || GetBuffEffectIndex(buff) < 0) {
         return;
     }
@@ -2944,11 +2947,12 @@ void BattleCharacter::NotifyMindEyeEnd(bool blow) {
     if (blow && CheckResistReaction(2, nullptr, true) == 0) {
         float horizontal;
         float vertical;
-        GetReactionBlowParam(2, 1, horizontal, vertical);
-        mm::Vec3 dir = pad_60;
-        dir.x = -dir.x;
-        dir.z = -dir.z;
-        SetBlow(dir, horizontal, vertical, -1.0f);
+        if (GetReactionBlowParam(2, 1, horizontal, vertical)) {
+            mm::Vec3 dir = pad_60;
+            dir.x = -dir.x;
+            dir.z = -dir.z;
+            SetBlow(dir, horizontal, vertical, -1.0f);
+        }
         SetAction(static_cast<ACTION_ID>(0x10), true, false, 0x20001, 0.0f);
         mm::mtl::PtrSingleton<TalkManager>::sys()->NotifyTrigger(m_voiceIndex, static_cast<TalkManager::TRIGGER>(0x31),
                                                                   0, 0);

@@ -335,8 +335,8 @@ void GfComBehaviorMob::execTurnCmdToGoal() {
 }
 
 void GfComBehaviorMob::execTurnCmdToPos(const mm::Vec3& pos) {
-    const mm::Vec3& cur = getPos();
-    float angle = atan2f(pos.x - cur.x, pos.z - cur.z);
+    mm::Vec3 dir = pos - getPos();
+    float angle = atan2f(dir.x, dir.z);
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info(static_cast<GfObj*>(m_owner)->m_handle, angle + steer);
     m_turnCmd.create(info);
@@ -450,7 +450,7 @@ void StateReaction<T>::beginReaction(const T& owner) {
 template <typename T>
 void StateReaction<T>::seqUpdateMove(T& owner, const fw::UpdateInfo&) {
     if (m_execCmd.m_done) {
-        if (gmk::isPlayerExist() && owner.m_bdatInfo.m_reactionRangeSq > 0.0f && owner.m_bdatInfo.m_reactionMot != 0 && owner.m_bdatInfo.m_reactionPercent != 0 &&
+        if (gmk::isPlayerExist() && owner.m_bdatInfo.m_reactionRangeSq > 0.0f && owner.m_bdatInfo.m_reactionPercent != 0 && owner.m_bdatInfo.m_reactionMot != 0 &&
             !(owner.m_bdatInfo.m_reactionRangeSq < owner.pad_53d0) && !(owner.pad_53d4 > 4.0f)) {
             return;
         }
