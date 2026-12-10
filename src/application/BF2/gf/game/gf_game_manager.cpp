@@ -1889,6 +1889,10 @@ bool GfGameManager::isPlayerFinishBattleState() {
     return false;
 }
 
+unsigned int DataParamAcc::fn_71003081B0() const {
+    return isValid() && getObjType() == 3 ? getBdatId() : 0;
+}
+
 namespace {
 // a create type a blade's creation event shows (the UI, chain attack and 12 ones) (the name is not the original's)
 bool isBladeCreateType(int type) {

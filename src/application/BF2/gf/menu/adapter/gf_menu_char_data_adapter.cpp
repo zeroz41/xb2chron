@@ -1,5 +1,6 @@
 #include "classes/gf/GfMenuCharDataAdapter.h"
 #include "gf/GfMenuObjUtil.h"
+#include "gf/GfGameUtilDiff.h"
 #include "classes/gf/GfMenuCharDataAdapter/IConverter.h"
 #include "classes/gf/GfMenuCharDataAdapter/GfObjConverter.h"
 #include "classes/gf/GfMenuCharDataAdapter/PartyDriverConverter.h"
@@ -198,7 +199,7 @@ static GfMenuCharDataAdapter::TypeSetup s_typeSetups[] = {
 
 GfMenuCharDataAdapter::GfMenuCharDataAdapter(ui::UIObjectPlugin* plugin, bool changed)
     : GfMenuAdapter(plugin, false, changed), m_converter(nullptr), m_objType(0), m_virtualMode(0), m_objId(0),
-      m_index(0), m_slotList(nullptr), pad_90(false), pad_91(false) {}
+      m_index(0), m_slotList(nullptr), m_watchFaceOption(false), m_faceOption(false) {}
 
 GfMenuCharDataAdapter::~GfMenuCharDataAdapter() {
     if (m_converter != nullptr) {
@@ -218,6 +219,11 @@ void GfMenuCharDataAdapter::setSlotList(GfMenuBladeList* list) {
     }
     m_slotList = list;
     m_slotList->addRef();
+}
+
+void GfMenuCharDataAdapter::fn_71003A4AD0(bool watch) {
+    m_watchFaceOption = watch;
+    m_faceOption = GfGameUtilDiff::fn_7100354C60();
 }
 
 GfMenuCharDataAdapter* GfMenuCharDataAdapter::create(unsigned int handle, unsigned int type, unsigned char objType,

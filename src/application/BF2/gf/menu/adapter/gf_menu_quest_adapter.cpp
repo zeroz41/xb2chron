@@ -6,6 +6,8 @@
 #include "gf/GfDataQuest.h"
 #include "gf/GfDataUtil.h"
 #include "gf/GfMenuObjUtil.h"
+#include "gf/GfGameUtilDiff.h"
+#include "classes/gf/GfMenuManager.h"
 #include "gf/GfQuestInfo.h"
 #include "gf/GfQuestTask.h"
 #include "gf/GfQuestUtil.h"
@@ -276,6 +278,12 @@ bool GfMenuQuestAdapter::getParamIcon(QuestID id, unsigned int type, unsigned in
     case 57: {
         int listIcon = QuestListAcc::get()->getListQuestIcon(id);
         if (listIcon != 0) {
+            // Switch 2: while GfGameUtilDiff::fn_7100354C60 holds, the icon is 400 on (not with expansion 3 or
+            // Ira only)
+            if (!GfMenuObjUtil::isValidExpansion(3) && !GfMenuManager::isOnlyIra() &&
+                GfGameUtilDiff::fn_7100354C60()) {
+                listIcon += 400;
+            }
             icon = listIcon;
         }
         return true;

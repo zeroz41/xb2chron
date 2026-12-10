@@ -199,6 +199,7 @@ void GfMenuObjMainMenu2::initChrChangeBl(ui::UIObjectAcc& acc, GfMenuBladeList* 
         if (adapter != nullptr) {
             name.format("LAY_chr_change_bl@%02d", i + 1);
             adapter->m_rowHandle = change.searchChild(name.m_str);
+            adapter->fn_71003A4AD0(true);  // Switch 2
         }
     }
 }

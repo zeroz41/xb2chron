@@ -1078,7 +1078,8 @@ unsigned short GfMenuObjUtil::getBladeRareIconID(unsigned int blade) {
 }
 
 bool GfMenuObjUtil::isIraDummyBlade(unsigned int blade) {
-    return blade - 1124 < 9;
+    // Switch 2 tests 1124..1127, 1128..1131 and 1132 apart ((blade & ~3) compares, then 1132)
+    return (blade >= 1124 && blade <= 1127) || (blade >= 1128 && blade <= 1131) || blade == 1132;
 }
 
 unsigned short GfMenuObjUtil::getBladeAttributeID(unsigned int blade) {
@@ -1354,7 +1355,7 @@ ui::UIStr GfMenuObjUtil::getName(const DataParamAcc& acc) {
         break;
     case 4:
         if (ui::UIUtil::isEnableExpType(3) && GfGameManager::isGameTypeIra() &&
-            (acc.isValid() ? acc.getBdatId() : 0) - 1124 < 9) {
+            isIraDummyBlade(acc.isValid() ? acc.getBdatId() : 0)) {
             if (GfDataDriver::getName(bdat, id, GfDataBlade::getIraDriver(acc.isValid() ? acc.getBdatId() : 0))) {
                 name.setupMstxt(bdat, id);
             }
@@ -1485,7 +1486,7 @@ bool GfMenuObjUtil::getArtsIconInfo(unsigned int arts, unsigned int level, ArtsI
         }
     }
     info.m_react = 0;
-    for (unsigned long i = 0; i < data.m_hitCount; i++) {
+    for (unsigned int i = 0; i < data.m_hitCount; i++) {
         switch (data.m_hits[i].reaction) {
         case 0:
             continue;
@@ -1774,9 +1775,12 @@ unsigned int GfMenuObjUtil::convMenuDriverID(unsigned int driver) {
     if (acc.isValid()) {
         int top = Bdat::getIdTop(fp);
         int face = getFaceIconID(acc);
-        for (int i = 0; i < Bdat::getIdCount(fp); i++) {
-            if (face == static_cast<unsigned short>(Bdat::getVal(fp, "icon_id", top + i))) {
-                id = i + 1;
+        int i = 0;
+        while (i < Bdat::getIdCount(fp)) {
+            unsigned short icon = Bdat::getVal(fp, "icon_id", top + i);
+            i++;
+            if (face == icon) {
+                id = i;
                 break;
             }
         }

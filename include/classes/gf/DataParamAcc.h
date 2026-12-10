@@ -39,8 +39,9 @@ public:
     unsigned int getBdatId() const;  // the SCOM_ENBOOK_* creates store it (0 for an invalid object)
     // the driver's bdat id: getBdatId of a valid object of type 3 (a driver), else 0. Switch 2 emits it out of line
     // in gf_game_manager (GfGameManager::isEnableFieldAccess, GfMenuCharDataAdapter::update, GfObjUtil::
-    // createVolumeFade call it); Switch 1 inlines it everywhere. The name is a placeholder.
-    unsigned int fn_71003081B0() const { return isValid() && getObjType() == 3 ? getBdatId() : 0; }
+    // createVolumeFade call it); Switch 1 inlines it everywhere. Defined in gf_game_manager.cpp: an inline body
+    // here gets inlined into GfMenuCharDataAdapter::update, which the original calls. The name is a placeholder.
+    unsigned int fn_71003081B0() const;
     unsigned int getHp() const;
     unsigned int getLevel(bool flag) const;
     unsigned int getExp() const;
