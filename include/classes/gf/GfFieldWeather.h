@@ -51,12 +51,16 @@ public:
     // a weather forced by type (setWeatherForEvent passes 4.0 as the fade time and its effect name)
     void createWeatherForce(WEATYPE type, float fadeTime, const char* name);
     void applyNowMapWeather(unsigned int prevMap, unsigned int map);
-    // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A member because it lives in this class's
-    // unit between setCloudSea and setMapWeatherID and only setMapWeatherID calls it (no this: its map in w0).
+    // 2.0.0's symbols name it. What it does: for the current map, hands the current weather's type to
+    // GfMapManager::setEnvWeather with fadeTime unless GfDataMap::getWeatherName calls it "Unknown" (createWeather
+    // and createWeatherForce call it; it reads no member)
+    void applyNowMapWeatherForMapModel(unsigned int map, float fadeTime);
+    // Placeholder name (0x71002D7E60): new in 3.0.1, nothing in 1.0.0's place names it. A member because it lives in
+    // this class's unit before setMapWeatherID and only setMapWeatherID calls it (no this: its map in w0).
     // What it does: saves the newest weather on the list (its type, id, time and length) into the map's record
     // (GfDataMap::getWeatherParam), with a new length (10800 for weather id 5, else GfDataMap::getWeatherTimeEnd
     // times 300, plus up to as much again by ml::mtRandf1).
-    static void fn_7100280F84(unsigned int map);
+    static void fn_71002D7E60(unsigned int map);
     // 2.0.0's symbols name it. It lives in this class's unit among its functions and applyNowMapWeather hands it
     // this. What it does: brings the weather list to the map's record (0x6E0 bytes, not written yet). Caller:
     // applyNowMapWeather with the new map's record.

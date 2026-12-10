@@ -13,8 +13,8 @@ namespace fw {
 // table 0x7100B411E8; a fw::ForceCalculator (its m_rtti's base) that pushes with the wind a probe feels
 class WindForceCalculator : public ForceCalculator {
 public:
-    // inline: the symbols name no constructor (create inlines it)
-    WindForceCalculator() : m_probe(nullptr), m_scale(1.0f) {}
+    // out of line on Switch 2 (0x7100167C30, between create and the destructor; create calls it)
+    WindForceCalculator();
     virtual ~WindForceCalculator();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcForce(float, skd::DynamicsSolver const&, mm::mtl::Vector<mm::Vec3>*);  // slot 3
