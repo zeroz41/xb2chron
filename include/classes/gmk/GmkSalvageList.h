@@ -3,7 +3,7 @@
 
 #include "classes/gmk/GmkSalvage.h"
 #include "classes/gmk/TGmkList.h"
-#include "classes/gmk/GmkSet.h"
+#include "classes/gmk/GmkSetOfSalvageChildren.h"
 
 namespace gmk { class GmkSalvage; }
 namespace gmk { class GmkSalvageGobCustom; }
@@ -20,10 +20,9 @@ public:
     virtual void createGmk(void*);  // slot 16
     virtual void disposeGmk();  // slot 17
 
-    unsigned char pad_228[0x8];
-    // 0x230: the ctor stores GmkSet's table there, the dtor calls ~GmkSet (the name is not the original's); it ends
-    // at 0x600, the size of GmkSet::createGmkLists's new
-    GmkSet m_gmkSet;
+    // 0x220: the set of its salvage points' gimmicks (Switch 2's constructor, out of line, builds a GmkSet there and
+    // then stores GmkSetOfSalvageChildren's table; the name is not the original's)
+    GmkSetOfSalvageChildren m_gmkSet;
 };
 }  // namespace gmk
 

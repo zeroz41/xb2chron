@@ -43,6 +43,9 @@ public:
 // table 0x7100B6C210
 class GmkNpcManager {
 public:
+    // Switch 2: out of line (0x710067D9A0, GmkSet's constructor passes -1); takes memory 5's allocator for its
+    // entries, then runs create
+    explicit GmkNpcManager(unsigned int updateNumPerFrame);
     virtual ~GmkNpcManager();  // slot 0
     void dispose();
     // one entry per row of BDAT tables 0xA8, 0x88 and 0x8A

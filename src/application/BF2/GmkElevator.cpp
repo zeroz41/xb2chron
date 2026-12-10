@@ -1199,6 +1199,9 @@ void GmkCollectionList::create(const IGmkList::CreateInfo& info) {
     }
 }
 
+// Switch 2: out of line (0x710068EBD0, GmkSet::createGmkLists's only call)
+GmkSalvageList::GmkSalvageList(unsigned int updateGmkNumPerFrame) : TGmkList(updateGmkNumPerFrame) {}
+
 void GmkSalvageList::update(float dt) {
     TGmkList::update(dt);
     m_gmkSet.update(dt);
@@ -1264,8 +1267,6 @@ AGmkBase* GmkMapGimmickList::getInst(unsigned int index) const {
     return const_cast<GmkMapGimmick*>(&m_gmks[index]);
 }
 
-
-GmkSetOfSalvageChildren::~GmkSetOfSalvageChildren() {}
 
 void GmkSetOfSalvageChildren::createGmkLists(int id) {
     for (int i = 0; i < GMK_LIST_NUM; ++i) {
@@ -1629,8 +1630,13 @@ void GmkNpcIdInfo::removeGmkNpc(AGmkNpc* npc) {
     m_gmks->remove(npc);
 }
 
+GmkNpcManager::GmkNpcManager(unsigned int updateNumPerFrame)
+    : m_npcIdInfos(fw::FrameworkMemory::getAllocator(5)), m_npcIdTop(0), m_updateNumPerFrame(updateNumPerFrame),
+      m_updateIdx(0), m_flag(true) {
+    create();
+}
+
 void GmkNpcManager::create() {
-    m_npcIdInfos.setAllocator(fw::FrameworkMemory::getAllocator(5));
     unsigned char* fpA8 = gf::GfDataBdat::getFP(gf::BDAT_RSC_NpcList);
     unsigned char* fp88 = gf::GfDataBdat::getFP(gf::BDAT_CHR_Dr);
     unsigned char* fp8a = gf::GfDataBdat::getFP(gf::BDAT_CHR_Bl);
@@ -1683,6 +1689,18 @@ void GmkNpcManager::removeGmkNpc(AGmkNpc* npc) {
     m_npcIdInfos[getNpcIdInfoIdxFromNpcId(npcId)].removeGmkNpc(npc);
 }
 
+GmkBdat::GmkBdat(const CreateInfo* info) : m_resource(nullptr), m_assetData(nullptr), m_seq(nullptr) {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
+GmkSet::GmkSet(const CreateInfo* info) : m_bdat(nullptr), m_npcManager(-1), m_gmkLists(), m_seq() {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 void GmkSet::create(const CreateInfo& info) {
     dispose();
     m_createInfo = info;
@@ -1708,6 +1726,10 @@ void GmkSet::dispose() {
 }
 
 GmkSet::~GmkSet() { dispose(); }
+
+// after ~GmkSet: Switch 2 emits it as an alias of ~GmkSet (its table's slot 0 is ~GmkSet's), which clang only does
+// once the base destructor is defined
+GmkSetOfSalvageChildren::~GmkSetOfSalvageChildren() {}
 
 void GmkSet::seqWaitToValidate_GfGameManager_m_mapID(float) {
     if (gf::GfGameManager::getMapID() != 0) {
@@ -8083,7 +8105,7 @@ GmkRoutedNpcList::~GmkRoutedNpcList() {
     dispose();
 }
 
-GmkManager::GmkManager() : m_bdatFp(nullptr), pad_198(0), m_seq(nullptr) {}
+GmkManager::GmkManager() : m_bdat(nullptr), m_bdatFp(nullptr), pad_198(0), m_seq(nullptr) {}
 
 void GmkCollision::enter(const fw::IColiEventListener::EnterInfo& info) {
     fw::ColiUserData* userData = info.m_other->m_userData;
@@ -9677,20 +9699,20 @@ void GmkDoor::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* hand
     }
 }
 
-GmkDoorPhantomManager::GmkDoorPhantomManager() {
+// Switch 2 takes the allocator in the member's constructor; create only empties the vector before reserving
+GmkDoorPhantomManager::GmkDoorPhantomManager() : m_targets(gf::getAllocator(gf::ALLOCATOR(0))) {
     gf::GfObjManager::addListener(this, gf::IGfObjListener::OBJEVT(0));
     create();
 }
 
 void GmkDoorPhantomManager::create() {
-    m_targets.destroy();
-    m_targets.setAllocator(gf::getAllocator(gf::ALLOCATOR(0)));
+    m_targets.clear();
     int capacity = gf::GfObjManager::getGfObjCapacity(5);
     m_targets.reserve(capacity > 0 ? static_cast<unsigned int>(capacity + 3) : 3u);
 }
 
 GmkDoorPhantomManager::~GmkDoorPhantomManager() {
-    m_targets.destroy();
+    m_targets.clear();
     gf::GfObjManager::removeListener(this);
 }
 
@@ -9721,7 +9743,7 @@ void GmkDoorPhantomManager::listenerGfObj(gf::IGfObjListener::OBJEVT evt, gf::GF
     }
     switch (evt) {
     case gf::IGfObjListener::OBJEVT(2):
-        if (m_targets.size() != m_targets.capacity()) {
+        if (m_targets.capacity() > m_targets.size()) {
             m_targets.push_back(GmkDoorPhantomTargetInfo(handle));
         }
         break;

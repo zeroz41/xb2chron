@@ -19,8 +19,9 @@ public:
         int m_param;
     };
 
-    // inline: GmkManager's constructor inlines it (no symbol)
-    GmkBdat() : m_resource(nullptr), m_assetData(nullptr), m_seq(nullptr) {}
+    // Switch 2: out of line (0x7100669500; GmkManager's and GmkSet's constructors pass none); creates at once when
+    // given a create info
+    explicit GmkBdat(const CreateInfo* info);
     virtual ~GmkBdat() {
         dispose();
     }  // slot 0
