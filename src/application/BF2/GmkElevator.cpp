@@ -1468,7 +1468,7 @@ const IGmkList* GmkSet::getGmkList(GmkType type) const { return m_gmkLists[stati
 
 IGmkList* GmkSet::getGmkList(GmkType type) { return m_gmkLists[static_cast<unsigned int>(type)]; }
 
-GmkNpcManager::~GmkNpcManager() { dispose(); }
+
 
 void GmkNpcManager::update(float dt) {
     if (gf::GfGameManager::isFadeout()) {
@@ -1499,6 +1499,23 @@ void GmkNpcManager::update(float dt) {
 }
 
 
+GmkNpcIdInfo::BdatInfo::BdatInfo()
+    : m_questId(0), m_reserved2(0), m_shopId(0), m_mountPoint(0), m_mountObject(0), m_mountPoint2(0),
+      m_mountObject2(0) {}
+
+inline void GmkNpcIdInfo::create(const CreateInfo& info) {
+    dispose();
+    m_createInfo = info;
+    m_gmks = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) mm::mtl::IntrusiveList<AGmkNpc>;
+}
+
+GmkNpcIdInfo::GmkNpcIdInfo(const CreateInfo* info)
+    : m_gmks(nullptr), m_gmk(nullptr), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 void GmkNpcIdInfo::dispose() {
     if (m_handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         m_gmk->unbindToGameObj(m_handle);
@@ -1517,8 +1534,7 @@ void GmkNpcIdInfo::dispose() {
         delete m_gmks;
         m_gmks = nullptr;
     }
-    m_npcId = 0;
-    m_bdatFp = nullptr;
+    m_createInfo = CreateInfo();
 }
 
 void GmkNpcIdInfo::update(float, bool flag) {
@@ -1673,7 +1689,8 @@ void GmkNpcManager::dispose() {
             it->dispose();
         }
     }
-    m_npcIdInfos.destroy();
+    // Switch 2 empties the vector and keeps its storage (the destructor frees it)
+    m_npcIdInfos.clear();
 }
 
 void GmkNpcManager::removeGmkNpc(AGmkNpc* npc) {

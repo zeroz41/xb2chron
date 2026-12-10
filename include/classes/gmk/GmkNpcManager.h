@@ -3,17 +3,41 @@
 
 #include "mm/mtl/Vector.h"
 #include "mm/mtl/IntrusiveList.h"
+#include "plugin/Bdat.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gmk { class AGmkNpc; }
 
 namespace gmk {
-// what the manager keeps per NPC id: an element of its vector (0x38 bytes; getNpcIdInfoByNpcId indexes it by
+// what the manager keeps per NPC id: an element of its vector (Switch 2: 0x70 bytes; getNpcIdInfoByNpcId indexes it by
 // getNpcIdInfoIdxFromNpcId(npcId)). The class name is the symbols' (gmk::GmkNpcIdInfo::dispose)
 class GmkNpcIdInfo {
 public:
+    // what create copies in: the NPC id and its gimmick's table (2.0.0's symbols: GmkNpcIdInfo(const CreateInfo*),
+    // create(const CreateInfo&)); the default is what dispose resets the entry to (the field names are not the
+    // original's)
+    struct CreateInfo {
+        CreateInfo() : m_npcId(0), m_bdat(nullptr) {}
+        unsigned short m_npcId;  // the row's NpcID (addGmkNpc)
+        CBdatWrapper m_bdat;  // 0x8: the first gimmick's BDAT table (addGmkNpc)
+    };
+    // the NPC row's quest, shop and mount columns (2.0.0's symbols: BdatInfo(), create(CBdatWrapper, int), whose
+    // column names give the field names; Switch 2 keeps only the constructor out of line, 0x710067CC80)
+    struct BdatInfo {
+        BdatInfo();
+        unsigned short m_questId;  // "QuestID"
+        unsigned short m_reserved2;  // 2.0.0's create stores 0 (the name is not the original's)
+        unsigned short m_shopId;  // "ShopID"
+        unsigned short m_mountPoint;  // "MountPoint"
+        unsigned short m_mountObject;  // "MountObject"
+        unsigned short m_mountPoint2;  // "MountPoint2"
+        unsigned short m_mountObject2;  // "MountObject2"
+    };
+    // the vector's resize constructs each entry with no info (0x710067CC90); create is inline on Switch 2
+    explicit GmkNpcIdInfo(const CreateInfo* info = nullptr);
     // inline: ~GmkNpcManager's vector destructor calls dispose() per element in place
     ~GmkNpcIdInfo() { dispose(); }
+    void create(const CreateInfo& info);
     void dispose();
     void update(float dt, bool flag);
     // out of line: GmkNpcManager::removeGmkNpc tail-calls it
@@ -25,19 +49,15 @@ public:
     void disposeGobInst();
     // an NPC id, its table and its gimmick list set (GmkNpcManager::update and addGmkNpc test these three; the name is
     // not the original's)
-    bool isValid() const { return m_npcId != 0 && m_bdatFp != nullptr && m_gmks != nullptr; }
-    // 0x0: the row's NpcID (addGmkNpc stores it; the name is not the original's)
-    unsigned short m_npcId;
-    unsigned char pad_2[0x6];
-    unsigned char* m_bdatFp;  // 0x8: the first gimmick's BDAT table (addGmkNpc; the name is not the original's)
-    // SW2 has 0x38 more bytes after the table (addGmkNpc's entry: a byte at 0x10, words at 0x14 and 0x18, a part at
-    // 0x20 with a float 1.0 at 0x40 set up by fn_71006C8560; getNpcIdInfoByNpcId's stride is 0x70)
-    unsigned char pad_sw2_10[0x38];
-    // 0x10: the gimmicks of this NPC id, by BDAT row (addGmkNpc allocates it; the name is not the original's)
+    bool isValid() const {
+        return m_createInfo.m_npcId != 0 && m_createInfo.m_bdat.m_fp != nullptr && m_gmks != nullptr;
+    }
+    CreateInfo m_createInfo;  // 0x0 (the name is not the original's)
+    // 0x48: the gimmicks of this NPC id, by BDAT row (create allocates it; the name is not the original's)
     ::mm::mtl::IntrusiveList<AGmkNpc>* m_gmks;
-    AGmkNpc* m_gmk;  // 0x18: the NPC's gimmick (LocatorTalk_NpcID::update asks it for its pop position)
-    unsigned char pad_20[0x10];
-    gf::GF_OBJ_HANDLE* m_handle;  // 0x30: the NPC's game object (LocatorTalk_NpcID::update reads its position)
+    AGmkNpc* m_gmk;  // 0x50: the NPC's gimmick (LocatorTalk_NpcID::update asks it for its pop position)
+    BdatInfo m_bdatInfo;  // 0x58 (the name is not the original's)
+    gf::GF_OBJ_HANDLE* m_handle;  // 0x68: the NPC's game object (LocatorTalk_NpcID::update reads its position)
 };
 
 // table 0x7100B6C210
@@ -46,7 +66,8 @@ public:
     // Switch 2: out of line (0x710067D9A0, GmkSet's constructor passes -1); takes memory 5's allocator for its
     // entries, then runs create
     explicit GmkNpcManager(unsigned int updateNumPerFrame);
-    virtual ~GmkNpcManager();  // slot 0
+    // inline on Switch 2: its deleting destructor (slot 1) inlines this one and GmkSet's destructor inlines both calls
+    virtual ~GmkNpcManager() { dispose(); }  // slot 0
     void dispose();
     // one entry per row of BDAT tables 0xA8, 0x88 and 0x8A
     void create();
