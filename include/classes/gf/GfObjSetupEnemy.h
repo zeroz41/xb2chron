@@ -23,7 +23,7 @@ public:
     // m_actMoveId at 0xb0); the comments are in the Switch 1 layout below
     unsigned int pad_6c;
     unsigned int m_enArrangeId;  // 0x70
-    unsigned int pad_sw2_74;  // Switch 2 only: the init param's pad_sw2_88
+    unsigned int pad_sw2_74;  // Switch 2 only: the init param's m_popId
     unsigned int pad_sw2_78;  // Switch 2 only (zeroed)
     mm::mtl::FixStr<32> m_stateName;  // 0x7c
     bool pad_98;  // 0xa0

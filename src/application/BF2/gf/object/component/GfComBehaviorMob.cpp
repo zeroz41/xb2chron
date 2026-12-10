@@ -84,7 +84,7 @@ GfComBehaviorMob::GfComBehaviorMob()
     : pad_a8(nullptr), pad_b0(0), pad_b8(nullptr), pad_100(mm::Vec3::zero), m_goalPos(mm::Vec3::zero),
       m_reactionRot(mm::Quat::identity), m_stuckMeter(nullptr), m_depopMeter(nullptr), m_moveSpeed(nullptr),
       m_lookIk(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_localSteer(nullptr), m_hfsm(fw::Allocator::getProcAllocator()),
-      m_buildingFsm(true), pad_53b8(nullptr), pad_53d0(1e12f), pad_53d4(1e12f), pad_53d8(0), pad_53d9(true) {}
+      m_buildingFsm(true), pad_53b8(nullptr), pad_53d0(1e12f), pad_53d4(1e12f), m_reactionRolled(false), pad_53d9(true) {}
 
 GfComBehaviorMob::~GfComBehaviorMob() {
     cleanup();
@@ -225,15 +225,15 @@ bool GfComBehaviorMob::isStateCondMatch(mob::STATE_ID state) {
     case 4:
         // StateReaction's test: the player within ReactionRange, then one roll of ReactionPercent while it stays
     {
-        bool inRange = gmk::isPlayerExist() && m_bdatInfo.m_reactionRangeSq > 0.0f && m_bdatInfo.m_reactionMot != 0 &&
-            m_bdatInfo.m_reactionPercent != 0 && !(m_bdatInfo.m_reactionRangeSq < pad_53d0) && !(pad_53d4 > 4.0f);
+        bool inRange = gmk::isPlayerExist() && m_bdatInfo.m_reactionRangeSq > 0.0f &&
+            m_bdatInfo.m_reactionPercent != 0 && m_bdatInfo.m_reactionMot != 0 && !(m_bdatInfo.m_reactionRangeSq < pad_53d0) && !(pad_53d4 > 4.0f);
         if (inRange) {
-            if (!pad_53d8) {
-                pad_53d8 = true;
+            if (!m_reactionRolled) {
+                m_reactionRolled = true;
                 return ml::mtRandf1() < static_cast<unsigned int>(m_bdatInfo.m_reactionPercent) * 0.01f;
             }
         } else {
-            pad_53d8 = false;
+            m_reactionRolled = false;
         }
         break;
     }

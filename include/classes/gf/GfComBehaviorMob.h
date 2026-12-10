@@ -110,9 +110,9 @@ public:
         void create(const CBdatWrapper& bdat, int row);
         // ReactionRange squared: StateReaction keeps reacting while the player is within it
         float m_reactionRangeSq;
-        // one 32-bit unit: StateReaction<T>::seqUpdateMove loads both halves at once
-        unsigned int m_reactionPercent : 16;
-        unsigned int m_reactionMot : 16;  // the FLD_NpcMobMotionId row StateReaction::beginReaction runs
+        // Switch 2: StateReaction<T>::seqUpdateMove loads the two separately (Switch 1 loaded them as one 32-bit unit)
+        unsigned short m_reactionPercent;
+        unsigned short m_reactionMot;  // the FLD_NpcMobMotionId row StateReaction::beginReaction runs
         // plain halves: StateBattle<T>::isCondMatch's one 32-bit load of both is GVN widening its second load
         unsigned short m_battleReaction;
         unsigned short m_battleMot;  // the FLD_NpcMobMotionId row StateBattle::seqApplyBattleMot runs
@@ -148,7 +148,9 @@ public:
     Listener m_listener;  // (the name is not the original's)
     float pad_53d0;
     float pad_53d4;  // mob::StateApproachPc's isCondMatch needs it at most 4
-    unsigned char pad_53d8;
+    // set when isStateCondMatch rolls ReactionPercent with the player in range, cleared once the player leaves it
+    // (one roll per approach; tested as a bool: tbnz) (the name is not the original's)
+    bool m_reactionRolled;
     bool pad_53d9;  // mob::StateApproachPc sets it on entering
 };
 }  // namespace gf
