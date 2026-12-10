@@ -25,8 +25,8 @@ public:
     virtual ~StateReaction() {}  // slot 0: inline (emitted with the table by the registering unit)
     virtual const char* getName() const { return "StateReaction"; }  // slot 2
     virtual void onEnter(void* owner, ai::State* prev) {
-        pad_70 = 0;
         m_seq = &StateReaction::seqTurnToPc;
+        pad_70 = 0;
     }  // slot 3
     virtual void onLeave(void* owner, ai::State* next) { static_cast<T*>(owner)->m_reactionRot = pad_60; }  // slot 4
     virtual void onStep(void* owner, const void* arg) {  // slot 5

@@ -119,12 +119,18 @@ float bgmvolFadeGimmick(ExecFadeParam& param) {
 
 float bgmvolBattleBoss(ExecFadeParam& param) {
     bool fadeOut = param.m_track->m_fieldBgm->getRscBossBattleBgmID() != 0 || GfGameManager::isForceBossBattleBgm();
+    if (param.m_track->m_fieldBgm->m_battleBgmOverride) {
+        fadeOut = param.m_track->m_fieldBgm->m_battleBgmOverrideBoss != 0;
+    }
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
 
 float bgmvolNotBattleBoss(ExecFadeParam& param) {
     bool fadeOut = !(param.m_track->m_fieldBgm->getRscBossBattleBgmID() != 0 || GfGameManager::isForceBossBattleBgm());
+    if (param.m_track->m_fieldBgm->m_battleBgmOverride) {
+        fadeOut = param.m_track->m_fieldBgm->m_battleBgmOverrideBoss == 0;
+    }
     return bgmvolControlFade(*param.m_updateInfo,
                              fadeOut ? param.m_fade->m_fadeOutTime : param.m_fade->m_fadeInTime, fadeOut);
 }
@@ -467,9 +473,12 @@ BgmBattle::BgmBattle(GfFieldBgm* fieldBgm) : BgmTrack(fieldBgm, true) {
     play(m_fieldBgm->getRscBattleBgmID());
 }
 
+BGMCOND::BGMCOND() : m_volume(0.0f), m_playNo(0), m_playing(false), m_requested(false), m_conditionNo(0) {}
+
 BgmTrack::BgmTrack(GfFieldBgm* fieldBgm, bool battle)
-    : m_bgmCondID(0), m_battle(battle), m_keepBgmCondID(false), m_baseVolume(1.0f), m_fadeVolume(1.0f),
-      m_fadeScale(1.0f), m_playTime(0.0f), m_fieldBgm(fieldBgm), m_copied(false), m_category(1) {
+    : m_conds(), m_bgmCondID(0), m_battle(battle), m_playing(false), m_keepBgmCondID(false), m_baseVolume(1.0f),
+      m_fadeVolume(1.0f), m_fadeScale(1.0f), m_playTime(0.0f), m_fieldBgm(fieldBgm), m_pause(false), m_copied(false),
+      m_category(1) {
     m_conds.assign(BGMCOND());
     for (unsigned int i = 0; i < 4; i++) {
         m_conds[i].m_conditionNo = i;

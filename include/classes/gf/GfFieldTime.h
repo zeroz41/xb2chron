@@ -78,10 +78,10 @@ public:
     bool isTimeStop() const;  // stopped by setTimeStop or the fld script plugin
 
 private:
-    // GfFieldTime::build's object: setupGame and clear set it all (the names are not the original's unless noted)
-    GfFieldTime()
-        : m_initialized(false), m_flags(), m_startPlayTime(), m_playTime(), m_realTime(), m_startRealTime(),
-          m_gameTime(), m_stop(false) {}
+    // GfFieldTime::build's object (out of line: build tail-calls it with its param after operator new; it installs
+    // the class's table and clears it): setupGame and clear set it all (the field names are not the original's unless
+    // noted)
+    explicit GfFieldTime(const GfSetupParam& param);
     // 1.0.0's GfFieldTime::finalize (destroy inlines it)
     void finalize() { m_initialized = false; }
     // 1.0.0's GfFieldTime::saveRealTime (the console's date and time now; every caller inlines it)
