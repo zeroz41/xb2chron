@@ -377,7 +377,9 @@ bool StateUtilField::isSwimFromAir(gf::GfComPropertyPc& property) {
 
 bool StateUtilField::testCloud(gf::GfComPropertyPc& property) {
     const EnviromentSensor* sensor = property.getEnvSensor();
-    return (sensor->m_flags & 2) && sensor->m_vertical.m_water.m_kind == 11;
+    bool inWater = sensor->m_flags & 2;
+    bool cloud = sensor->m_vertical.m_water.m_kind == 11;
+    return inWater && cloud;
 }
 
 bool StateUtilField::isWallIdleMotion(gf::GfComAsm& comAsm) {
