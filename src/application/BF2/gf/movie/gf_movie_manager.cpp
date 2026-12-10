@@ -133,7 +133,7 @@ void GfVolumeFade::setupKeyFrame(mm::mtl::FixedVector<VFKEYDATA, 4>& keys, VFEFF
     const float* fade = src->m_keyFades;
     for (int i = count; i != 0; frame++, fade++, i--) {
         VFKEYDATA key;
-        key.m_time = *frame * GfInfo::m_fSecPerFrame;
+        key.m_time = *frame * GfInfo::fn_7100397F70();
         key.m_ratio = 1.0f - *fade;
         keys.push_back(key);
     }
@@ -155,13 +155,13 @@ void GfMovieManager::close() {
 }
 
 void GfMovieManager::open(mm::mtl::IAllocator* allocator) {
-    ui::UIScreenObject::OnMemoryInfo info;
-    info.m_modelTexture = 0;
-    info.m_memType = 3;
-    unsigned int layer = GfMenuObjMovieLayer::createMovieLayer(1280, 720, info);
-    if (layer != 0) {
-        fw::MovieManager::get()->open(allocator, layer);
-    }
+    // Switch 2: the movie layer is made once set_file knows the movie's size
+    fw::MovieManager::get()->open(allocator, [](unsigned int width, unsigned int height) {
+        ui::UIScreenObject::OnMemoryInfo info;
+        info.m_modelTexture = 0;
+        info.m_memType = 3;
+        return GfMenuObjMovieLayer::createMovieLayer(width, height, info);
+    });
 }
 
 void GfMovieManager::open(mm::mtl::IAllocator* allocator, int width, int height) {
