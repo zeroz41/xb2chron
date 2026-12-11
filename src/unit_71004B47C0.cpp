@@ -383,7 +383,7 @@ void GfMenuObjMnu308MercenaryPlusForm::FormListener::reciveEvent(const ui::Event
         m_openState[0] = 0;
         m_openState[1] = 0;
         GfMenuObjOperationInfo::setGuideText(0x4D, 0);
-        GfMenuObjMnu308MercenaryPlusStats::fn_71004C5140(0, -1);
+        GfMenuObjMnu308MercenaryPlusStats::openBlStatus(0, -1);
         break;
     case 3:
         if (event.m_param0 == 0) {
@@ -400,7 +400,7 @@ void GfMenuObjMnu308MercenaryPlusForm::FormListener::reciveEvent(const ui::Event
         param.m_out = 1;
         param.m_eventId = 2;
         GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
-        GfMenuObjMnu308MercenaryPlusStats::fn_71004C51D0();
+        GfMenuObjMnu308MercenaryPlusStats::closeBlStatus();
         break;
     }
     case 0x103: {
@@ -411,7 +411,7 @@ void GfMenuObjMnu308MercenaryPlusForm::FormListener::reciveEvent(const ui::Event
         GfMenuObjUtil::startPresetCtrl(acc.m_handle, param);
         m_owner->sendOpenEvent(acc.searchChild("LAY_form_list_bl"), 1, 0.0f);
         GfMenuObjOperationInfo::setGuideText(0x4D, 0);
-        GfMenuObjMnu308MercenaryPlusStats::fn_71004C5140(0, -1);
+        GfMenuObjMnu308MercenaryPlusStats::openBlStatus(0, -1);
         break;
     }
     default:
