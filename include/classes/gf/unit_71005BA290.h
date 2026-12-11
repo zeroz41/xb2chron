@@ -79,6 +79,11 @@ public:
     // the pad slot's pad number and whether it is enabled
     int fn_71005BB7A0() const;
     bool fn_71005BB7B0() const;
+    // the chara data's 0x7C (m_chrData; the wave player behavior looks its CHR_Bl_MP row up by it)
+    unsigned int fn_71005BB1B0() const;
+    // drops the object's watch entry and menu context (the handle at 0x18 set to none first; the wave player's
+    // PlayerStateDead calls it on leave while bit 0 of m_state is set and the pad slot is enabled)
+    void fn_71005BBA70();
     // the z axis of the object's world matrix
     void fn_71005BB2F0(mm::Vec3& out);
     // the object's world matrix
