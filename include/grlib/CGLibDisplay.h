@@ -23,6 +23,7 @@ public:
             nvnSyncFinalize(&m_sync2);
             m_renderTargets[0].releaseTexture();
             m_renderTargets[1].releaseTexture();
+            m_depthTarget.releaseTexture();
             nvnWindowFinalize(&m_window);
             m_windowInit = false;
         }

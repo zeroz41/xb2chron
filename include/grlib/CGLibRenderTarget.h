@@ -49,7 +49,9 @@ public:
     unsigned short m_height;  // 0x06
     // SW2: the flags are a halfword at 0xA (CGLibDepthTarget::releaseWork 0x71008DF490 ldrh/strh 0x1A, the
     // constructor 0x71008E1A10 strh 0xA)
-    unsigned char pad_8[0x2];
+    // 0x08: setupDepthBuff zeroes it with the flags (one word store); CGLibTextureBuffer keeps its depth at the same
+    // offset (the name is not the original's)
+    unsigned short m_depth;
     unsigned short m_flags;   // 0x0A: 1 = texture initialized, 2 = owns m_pData
     unsigned char pad_C[0x4];
     NVNtexture* m_pNvnTexture;  // 0x10: from CGLibSystemContext::m_textureAlloc
@@ -104,6 +106,9 @@ public:
     void releaseWork();
     void release();
     void releaseTexture();
+    // Switch 2 only (0x71008DD180; CGLibSystemContext::fn_71008EA540 calls it on its two render targets): sets the
+    // target's and its colour buffer's size without touching the textures (placeholder name)
+    void fn_71008DD180(unsigned int width, unsigned int height);
     // the texture's size and format, its pixels at offset in the pool (the parameter names are not the original's)
     void setTextureInfo(float width, float height, GrlSurfaceFormat format, bool flag, unsigned int offset);
     // setTextureInfo's body, with a sample count: setTextureInfo passes 0; nonzero builds a 2D multisample
@@ -196,6 +201,12 @@ public:
     ~CGLibDepthTarget();
     void releaseWork();
     void release();
+    // releaseWork and forgets the size (2.0.0 names it; CGLibDisplay's destructor and CGLibSystemContext::cleanup
+    // call it)
+    void releaseTexture();
+    // Switch 2 only (0x71008E07D0; CGLibSystemContext::fn_71008EA540 calls it on its depth target): sets the
+    // target's and its depth buffer's size without touching the textures (placeholder name)
+    void fn_71008E07D0(unsigned int width, unsigned int height);
     // the depth buffer's size and format; flag: kept in the pool-resident cache at offset (the parameter names are
     // not the original's)
     void setTextureInfo(float width, float height, GrlDepthFormat format, bool flag, unsigned int offset);

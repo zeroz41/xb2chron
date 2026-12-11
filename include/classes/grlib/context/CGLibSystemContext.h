@@ -135,8 +135,10 @@ public:
     CGLibMemPool m_pixelPool;  // 0x2478: the pool pixel memory comes from
     CGLibMemPool m_extraPool0;  // 0x2498 (the name is not the original's)
     CGLibMemPool m_extraPool1;  // 0x24B8 (the name is not the original's)
-    // SW2: a fifth pool, the one setPixelResidentArea (0x71008EB4B0) sets up over the area it allocates
-    CGLibMemPool pad_5CC8;
+    // SW2 0x5CC8: a fifth pool, the one setPixelResidentArea (0x71008EB4B0) sets up over the area it allocates; the
+    // createDepthBuff overload with a resident-area offset (0x71008E29A0) builds its texture in it (the name is not
+    // the original's)
+    CGLibMemPool m_pixelResPool;
     CGLibGpuTimeStamp m_gpuTimeStamp;  // 0x24D8: end() ends it, CGLibManager::getGpuTimeStamp reads it
     bool m_isSetup;  // 0x2540: cleared as made; cleanup releases everything only while it holds, then clears it (the name is not the original's)
     // SW2: CGLibState::setRegisterRenderTarget (0x71008EB2C0) sets m_registerFlag when the buffer's byte 9 is set,
