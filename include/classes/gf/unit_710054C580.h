@@ -33,6 +33,7 @@ namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
 namespace gf { class GfWaveBattleAiList; }
 namespace gf { class GfWaveBattleResult; }
+namespace gf { class GfWaveBattleProjectileList; class GfComSound; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
 namespace gf { class GF_SEARCH_OBJ; class GfSearchInfo; }
 namespace mm { class Vec3; }
@@ -560,6 +561,12 @@ public:
     ~GfWaveBattleSePlayer();
     // GfWaveBattleWork's slot 2 calls it with 9
     void fn_71005717E0(int id);
+    // plays the battle sound of the "tag" row (pack, slot) with sound at offset, its attribute variable set to
+    // attribute meanwhile; volumeKind 1 takes MP_Common row 0x1C's "Value" %, 2 the row's "volume", others 0.8.
+    // A key other than -1 plays it once per (pack, slot, key). False when nothing played (slot 0 or no row). The
+    // wave projectile (unit_7100639270) plays its muzzle and impact sounds so.
+    bool fn_71005713E0(GfComSound* sound, unsigned int pack, unsigned int slot, int attribute,
+                       unsigned char volumeKind, const mm::Vec3& offset, int key, bool withoutSlow);
 
     unsigned char pad_0[0x38];
 };
@@ -1052,7 +1059,10 @@ public:
     GfWaveBattlePartyHp* m_partyHp;
     // 0x60: the constructor news it (fn_710056C9E0, with the owner) (the name is not the original's)
     GfWaveBattleMenuCaller* m_menuCaller;
-    unsigned char pad_68[0x10];
+    // 0x68: the wave projectiles (unit_710056CEA0's list; the constructor news it with fn_710056CEA0): each
+    // projectile adds itself (fn_710056D440) and removes itself (fn_710056D590) (the name is not the original's)
+    GfWaveBattleProjectileList* m_projectiles;
+    unsigned char pad_70[0x8];
     // 0x78: the constructor news it (fn_710056AE10); 0x80: none until a wave sets it (the names are not the original's)
     GfWaveBattleClock* m_clock;
     GfWaveBattleObjective* m_objective;
