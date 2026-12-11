@@ -2,6 +2,8 @@
 #define CLASSES_GF_TUNK_E43D70_H
 
 #include "mm/mtl/Vector.h"
+#include "mm/mtl/StlAllocator.h"
+#include <vector>
 
 namespace gf { class GfAllocator; }
 
@@ -15,6 +17,8 @@ class GF_OBJ_HANDLE;
 template <typename T>
 class GfInstanceHolder {
 public:
+    // the derived constructor's first store (fn_710062D8A0 sets s_instance before its members)
+    GfInstanceHolder() { T::s_instance = static_cast<T*>(this); }
     virtual ~GfInstanceHolder() { T::s_instance = nullptr; }
 };
 
@@ -27,22 +31,41 @@ public:
     // one of a group's 0x18-byte members (the destructor destroys the object of each member with m_created; the
     // names are not the original's)
     struct Member {
-        unsigned int m_id;  // 0x0: what fn_710062DF00 / fn_710062E580 look up
+        // a blade not yet placed: no set, no object (the constructor's two members are built field by field on one
+        // stack slot, not copied from a constant)
+        explicit Member(unsigned int id)
+            : m_id(id), m_set(-1), m_created(false), m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {}
+        const unsigned int m_id;  // 0x0: what fn_710062DF00 / fn_710062E580 look up
         int m_set;  // 0x4: what fn_710062E360 / fn_710062EA20 look up
         bool m_created;  // 0x8: the destructor destroys m_handle's object (GfObjFactory::destroyObj) when set
         GF_OBJ_HANDLE* m_handle;  // 0x10
     };
     // one of its 0x50-byte groups (destructor fn_710062D120; the names are not the original's)
     struct Group {
+        // fn_710062CF80 (unit_710062CF80; not written): no current, selected or third member, the members on
+        // allocator, a copy of sets, room for one member more than sets holds
+        Group(mm::mtl::IAllocator* allocator, const mm::mtl::Vector<int>& sets);
         ~Group();
+        // Placeholder name (unit_710062D1A0, not written; the constructor adds blades 1113 and 1114 with it). What it
+        // does: appends member to m_members
+        void fn_710062D1A0(const Member& member);
+        // Placeholder name (fn_710062DD80 runs it on the group that lists id; not written). What it does: creates the
+        // group's blade objects for handle (GfGameParty::getHandleBlade(index, set), GfObjFactory::createBlade /
+        // createDriverWeapon, GfMountManager::createMount) and stores set in the member that lists id
+        void fn_710062D300(unsigned int index, int set, unsigned int id, GF_OBJ_HANDLE* handle, bool flag);
+        // Placeholder name (fn_710062E2E0 runs it on each group until one answers true; not written). What it does:
+        // fills list with the group's blade ids when the group lists blade
+        bool fn_710062D620(unsigned int blade, std::vector<unsigned int, mm::mtl::StlAllocator<unsigned int> >& list);
         int m_current;  // 0x0: an index into m_members, -1 for none (fn_710062EA20)
         int m_selected;  // 0x4: an index into m_members, -1 for none (fn_710062E580 / fn_710062E600)
         int m_third;  // 0x8: an index into m_members, -1 for none (fn_710062E780)
         mm::mtl::Vector<Member> m_members;  // 0x10
-        unsigned char pad_30[0x20];
+        // 0x30: the sets the group's blades take (the constructor fn_710062CF80 copies a vector<int> here and reserves
+        // one member more than it holds; TUnk_E43D70's constructor passes {5}; the name is not the original's)
+        mm::mtl::Vector<int> m_sets;
     };
 
-    // fn_710062D8A0 (not written): sets s_instance, keeps the allocator and builds the groups
+    // fn_710062D8A0: sets s_instance, keeps the allocator and builds the one group (blades 1113 and 1114, set 5)
     explicit TUnk_E43D70(GfAllocator* allocator);
     // fn_710062DB20: destroys the objects the groups created, then the groups
     ~TUnk_E43D70() override;
@@ -77,12 +100,47 @@ public:
     // GfManager::finalize calls fn_710062D880 right after GfSound::destroy). What they do: fn_710062D820 constructs
     // the instance (0x30 bytes from allocator 1, handed allocator 0); fn_710062D880 deletes it when there is one.
     static void fn_710062D820();
+    // Placeholder names, lookups over the groups (callers: btl::BattleCharacter, btl::BladeChangeManager, btl::UIManager,
+    // btl::PlayerParameter, GfGameParty, GfGameUnit::destroyParty). What they do: an id lookup answers false for
+    // id 0 and a handle lookup for handle -1.
+    // the member count of the first group that lists id / handle, 0 for none
+    int fn_710062DC80(unsigned int id);
+    int fn_710062DD00(GF_OBJ_HANDLE* handle);
+    // runs Group::fn_710062D300 on the first group that lists id (true), false for none
+    bool fn_710062DD80(unsigned int index, int set, unsigned int id, GF_OBJ_HANDLE* handle, bool flag);
+    // the first group that lists handle destroys the objects its members created and clears its current and selected
+    // members (true); false for none
+    bool fn_710062DE20(GF_OBJ_HANDLE* handle);
+    // the first group that lists handle makes that member its selected one (fn_710062DF80) or its third one
+    // (fn_710062E040), true; false for none
+    bool fn_710062DF80(GF_OBJ_HANDLE* handle);
+    bool fn_710062E040(GF_OBJ_HANDLE* handle);
+    // the first group that lists handle makes its current member the selected and the third one when it has one (true)
+    bool fn_710062E100(GF_OBJ_HANDLE* handle);
+    // the first member with id writes its handle and set (true)
+    bool fn_710062E180(unsigned int id, GF_OBJ_HANDLE*& handle, int& set);
+    // true when the first member with id has a set above 4
+    bool fn_710062E1E0(unsigned int id);
+    // the first group that lists id writes the id of its member of the set (true)
+    bool fn_710062E240(unsigned int id, int set, unsigned int& out);
+    // runs Group::fn_710062D620 on each group until one answers true
+    bool fn_710062E2E0(unsigned int blade, std::vector<unsigned int, mm::mtl::StlAllocator<unsigned int> >& list);
+    // the first group that lists id / handle writes its member at index (id; id and set; handle and set)
+    bool fn_710062E400(unsigned int id, int index, unsigned int& out);
+    bool fn_710062E480(unsigned int id, int index, unsigned int& out, int& outSet);
+    bool fn_710062E500(GF_OBJ_HANDLE* handle, int index, GF_OBJ_HANDLE*& out, int& outSet);
+    // like fn_710062E580 / fn_710062E600 with the group's current member (+0x0)
+    bool fn_710062E800(unsigned int id, unsigned int& out);
+    bool fn_710062E880(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE*& out);
+    // like fn_710062EA20, writing the current member's set (fn_710062E900) or id and set (fn_710062E980)
+    bool fn_710062E900(int set, int& outSet);
+    bool fn_710062E980(int set, unsigned int& out, int& outSet);
     static void fn_710062D880();
 
     // proposed name (lbl_7100E9A2E0): the one instance, set by the constructor
     static TUnk_E43D70* s_instance;
 
-    void* m_allocator;  // 0x8: the constructor's allocator (the name is not the original's)
+    GfAllocator* m_allocator;  // 0x8: the constructor's allocator (the name is not the original's)
     mm::mtl::Vector<Group> m_groups;  // 0x10 (its allocator at 0x28 is the constructor's; the name is not the original's)
 };
 
