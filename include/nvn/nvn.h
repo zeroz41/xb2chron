@@ -102,6 +102,10 @@ typedef struct NVNwindowBuilder { char reserved[128]; } NVNwindowBuilder;
 typedef void* NVNnativeWindow;
 // CGLibRenderTarget::setTextureInfo sets up the colour buffer's view at 0x90 and stores its texture at 0xA0
 typedef struct NVNtextureView { char reserved[16]; } NVNtextureView;
+// Switch 2's DLSS objects (the nvnDlssNetwork* procs nvnLoadCProcs loads). The builder's size is the stack slot
+// grlib's DLSS wrapper builds it in; the network's is the room its wrapper gives it (0x30 to 0x930)
+typedef struct NVNdlssNetworkBuilder { char reserved[256]; } NVNdlssNetworkBuilder;
+typedef struct __attribute__((aligned(8))) NVNdlssNetwork { char reserved[2304]; } NVNdlssNetwork;
 typedef struct NVNvertexAttribState { char reserved[4]; } NVNvertexAttribState;
 typedef struct NVNvertexStreamState { char reserved[8]; } NVNvertexStreamState;
 
