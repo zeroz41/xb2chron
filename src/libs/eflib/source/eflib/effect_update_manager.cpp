@@ -570,6 +570,12 @@ void SystemManager::blurRender(const ptlib::DrDrawWorkInfoEF* info) {
     }
 }
 
+void SystemManager::fn_71008AF390(bool flag) {
+    if (!flag && !ptlib::ParticleManager::getPtr()->getFxParam()->m_paused) {
+        m_secondBuffer = (m_secondBuffer + 1) % 2;
+    }
+}
+
 void SystemManager::moveMain() {
     // the original passes nothing it sets: the call goes out with whatever s0 holds
     float delta;

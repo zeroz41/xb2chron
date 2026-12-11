@@ -429,7 +429,7 @@ bool EffectManager::containsCamAxis(void* data) const {
 }
 
 void EffectManager::efSystemStart(const ml::IDrDrawWorkInfo* info) {
-    if (pad_2fda != 0 || effect::SystemManager::getPtr() != nullptr) {
+    if (m_destroySystem != 0 || effect::SystemManager::getPtr() != nullptr) {
         return;
     }
     effect::SystemManager::setUserAllocFunc(effectAllocSys, effectFreeSys, effectAllocRes, effectFreeRes,
@@ -1000,7 +1000,7 @@ void EffectManager::setDisableCollision(bool flag) {
 void EffectManager::requestDestroy() {
     pad_2fdb = 1;
     pad_2fd7 = 1;
-    pad_2fda = 0;
+    m_destroySystem = 0;
 }
 
 bool EffectManager::isDestryed() {
@@ -1078,7 +1078,7 @@ void EffectManager::updateLayerPost(const UpdateInfo& info, unsigned int layers)
 }
 
 void EffectManager::tail(const UpdateInfo& info, bool flag) {
-    if (pad_2fda && effect::SystemManager::getPtr() != nullptr) {
+    if (m_destroySystem && effect::SystemManager::getPtr() != nullptr) {
         effect::SystemManager::destroy();
         effect::SystemManager::setUserFuncClear();
     }
@@ -1089,6 +1089,20 @@ void EffectManager::tail(const UpdateInfo& info, bool flag) {
         effect::SystemManager::getPtr()->tail(flag);
     }
 }
+
+// Switch 2: Framework::tail's call on frames the DevGraph gate skips: tail's destruction of a pending effect system,
+// then the system's buffer flip
+void EffectManager::fn_7100170860(const UpdateInfo& info, bool pause) {
+    if (m_destroySystem && effect::SystemManager::getPtr() != nullptr) {
+        effect::SystemManager::destroy();
+        effect::SystemManager::setUserFuncClear();
+    }
+    if (effect::SystemManager::getPtr() != nullptr) {
+        effect::SystemManager::getPtr()->fn_71008AF390(pause);
+    }
+}
+
+void EffectManager::setPerfLoggingCsv(bool enable) {}
 
 void EffectManager::fn_7100174300(bool flag) {
     for (unsigned int i = 1; i < 8; ++i) {
