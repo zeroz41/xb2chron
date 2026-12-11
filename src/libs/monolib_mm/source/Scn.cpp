@@ -848,6 +848,9 @@ ScnDebugManipu::~ScnDebugManipu() {
     clear();
 }
 
+ScnDebugManipuRot::ScnDebugManipuRot(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)
+    : ScnDebugManipuObj(SCNMANIPU_ROT, scn, mtx, pos), pad_970(0), m_radius(70.0f), m_radiusOuter(80.0f) {}
+
 ScnDebug::~ScnDebug() {
     if (m_manipu != nullptr) {
         delete m_manipu;
@@ -895,6 +898,9 @@ void ScnDebugManipuRot::setRadius(float radius) {
         m_radiusOuter = 80.0f;
     }
 }
+
+ScnDebugManipuTrans::ScnDebugManipuTrans(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)
+    : ScnDebugManipuObj(SCNMANIPU_TRANS, scn, mtx, pos), m_pickOfs(0, 0), m_axis(7) {}
 
 // not an alias of ScnDebugManipuObj's: the original has its own copy (an empty statement keeps it)
 ScnDebugManipuTrans::~ScnDebugManipuTrans() {
