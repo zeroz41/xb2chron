@@ -66,4 +66,6 @@ mtl::ALLOC_HANDLE MlMem::getGraphicMem() {
     return s_graphicMem;
 }
 
+void MlMem::setMemoryPermission(void*, unsigned long, AccessMode) {}
+
 }  // namespace ml

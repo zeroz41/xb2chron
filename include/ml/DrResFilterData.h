@@ -10,18 +10,23 @@ class DrResFilterData {
 public:
     // One per view (the constructor sets four). Field names are not the original's.
     struct Filter {
-        Filter() {
+        // the reset the constructor and setFilterData give every filter (the constructor's stores come after its
+        // own fields, so Filter has no constructor of its own; the name is not the original's)
+        void reset() {
             m_far = 1000.0f;
             m_angle = 60.0f;
-            pad_20 = 0;
+            m_nextNum = 0;
+            m_nextFarNum = 0;
             m_num = 0;
             m_farNum = 0;
             m_rate = 1.0f;
         }
         // 0x0: setFilterData points them all at its first texture (the name is not the original's)
         grlib::CGLibTextureBuffer* m_tex[4];
-        // 0x20-0x28: the constructor clears them (one 8-byte store)
-        unsigned int pad_20;
+        // 0x20/0x22: the filter numbers update takes from DrPixlPostParm (m_num/m_farNum follow them); the
+        // constructor clears 0x20-0x28 in one 8-byte store (names inferred, not the original's)
+        unsigned short m_nextNum;
+        unsigned short m_nextFarNum;
         // 0x24/0x26: the filter numbers DrPixlPostObjDepthofField::update compares with DrPixlPostParm's
         // m_colorFilterNum/m_colorFilterFarNum (names inferred)
         unsigned short m_num;

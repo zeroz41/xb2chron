@@ -15,6 +15,29 @@
 
 namespace anm {
 
+MirrorAnimation::MirrorAnimation(const Binding* pBinding, const MirrorMapper* pMapper, mm::mtl::IAllocator* pAllocator)
+    : Animation(pAllocator), m_pMapper(pMapper), m_pOriginal(pBinding) {
+    m_pMapper->addRef();
+    m_pOriginal->addRef();
+    m_nameBuf = m_pOriginal->m_pAnimation->m_name;
+    m_nameBuf += "_mirror";
+    const Animation* pAnimation = pBinding->m_pAnimation;
+    m_name = m_nameBuf.m_str;
+    m_noMirror = pAnimation->m_noMirror;
+    m_kind = 0xFF;
+    m_clampTime = pAnimation->m_clampTime;
+    m_blendHint = pAnimation->m_blendHint;
+    m_frameRate = pAnimation->m_frameRate;
+    m_interval = pAnimation->m_interval;
+    m_frameCount = pAnimation->m_frameCount;
+    // shares the original's events: the pointer and the count, both read before either is written (not the
+    // array's padded 16 bytes)
+    Event* pEvents = pAnimation->m_events.m_pElements;
+    unsigned int eventNum = pAnimation->m_events.m_size;
+    m_events.m_pElements = pEvents;
+    m_events.m_size = eventNum;
+}
+
 MirrorAnimation::~MirrorAnimation() {
     if (m_pMapper != nullptr) {
         m_pMapper->release();

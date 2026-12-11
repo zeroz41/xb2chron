@@ -32,6 +32,10 @@ GfDeadCamera::~GfDeadCamera() {
     }
 }
 
+GfGameFallDeadCamera::GfGameFallDeadCamera() : fw::Camera(fw::CAMERA_PRIO(55)) {
+    m_offset = mm::Vec3::zero;
+}
+
 GfGameFallDeadCamera::~GfGameFallDeadCamera() {}
 
 void GfGameFallDeadCamera::onActivate() {

@@ -17,32 +17,10 @@ class DrResMdoVertex;
 // are not the original's; the layout comes from create/release/setActive/isRender/resourceInit.
 class DrResMdoVtxMeshObj {
 public:
-    DrResMdoVtxMeshObj()
-        : m_buf(nullptr), m_vtxNum(0), m_countMax(0), m_count0(0), m_count1(0), m_count2(0), m_count3(0) {
-        m_val104 = 60.0f;
-        m_val110 = 30;
-        m_val108 = 1.2f;
-        m_val10C = -0.05f;
-        m_val114.m_first = 0.18f;
-        m_val114.m_second = 0.12f;
-        m_val114.m_third = 0.09f;
-        m_val120 = 0.998f;
-        m_val124 = 0.3f;
-        m_valE0 = 0.0f;
-        m_valE4 = 1.0f;
-        m_valF0 = 0.0f;
-        m_valF4 = 1.0f;
-        m_val100 = 1.0f;
-        m_val12C = 1.0f;
-        m_val130 = 1.0f;
-        m_time = 0;
-        m_valE8 = 0.0f;
-        m_valF8 = 0.0f;
-        m_val128 = 0.6f;
-        m_flags = 0;
-        m_active = false;
-        m_countMax = 40000;
-    }
+    // out of line on Switch 2: create (0x71008833A0) calls it
+    DrResMdoVtxMeshObj();
+    // out of line on Switch 2: release (0x71008833C0) calls it; it releases the uniform blocks and the buffer
+    ~DrResMdoVtxMeshObj();
     static unsigned int create(unsigned char* work, const unsigned char* data);
     static void release(DrResMdoVtxMeshObj*& obj);
     void resourceInit(DrResMdoVertex* vertex);
