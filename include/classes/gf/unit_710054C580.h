@@ -4,6 +4,8 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "classes/ai/State.h"
 #include "classes/gf/IGfEvent.h"
+#include "classes/gf/GfEvent.h"
+#include "classes/fw/EffectManager.h"
 #include "classes/gf/IGfObjListener.h"
 #include "classes/fw/MessageObject.h"
 #include "classes/fw/Camera.h"
@@ -18,6 +20,7 @@ namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; }
 namespace gf { class GfWaveBattleAiList; }
+namespace gf { class GfWaveBattlePadSlotList; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -113,9 +116,11 @@ public:
     void fn_7100558820(bool on);
     void fn_71005589D0(bool on);
 
-    unsigned char pad_8[0x38];
-    GfWaveBattleWork* m_work;  // GfWaveBattleWork's constructor sets it (the name is not the original's)
-    unsigned char pad_48[0x7F8];
+    unsigned char pad_8[0x830];
+    // fn_7100558530 changes nothing while it is clear; StateStartBattle's onLeave sets it (the name is not the
+    // original's)
+    bool m_active;  // 0x838
+    unsigned char pad_839[0x7];
 };
 
 // 0xA8 bytes (constructor fn_7100547F50 takes the allocator; destructor fn_71005481C0)
@@ -235,6 +240,8 @@ public:
     void fn_710055F8A0();
     // GfWaveBattleArtsScene's end calls it unless its argument is set
     void fn_710055F730();
+    // creates SCOM_TARGET_UI with no target (-1); StateRetry's gevMapjump calls it (code in unit_710055F200)
+    void fn_710055FDF0();
 
     unsigned char pad_0[0x68];
 };
@@ -274,9 +281,17 @@ public:
     void fn_7100556B50(unsigned int& waveId);
     // GfGameWaveBattle::fn_710054D0E0 calls it first
     void fn_7100556CD0();
+    // clears the battle time (0x94, GfMenuReference::setBattleTime(0), GfMenuObjBtlTime::reset), 0x90 and 0x98;
+    // StateStartBattle's onEnter calls it (code in unit_7100556340)
+    void fn_7100556B70();
+    // tells the sound category to stop, stops the battle BGM, creates SCOM_BATTLE_BGM(0); the retry state's
+    // gevMapjump calls it (code in unit_7100556340)
+    void fn_7100556C90();
 
     unsigned char pad_0[0x18];
-    GfWaveBattleObjWatcher* m_watcher;  // the constructor's watcher (the name is not the original's)
+    // what the constructor news at 0x18 (GfWaveBattlePadSlotList's constructor); GfWaveBattleWork's constructor makes
+    // itself its switch listener (the name is not the original's)
+    GfWaveBattlePadSlotList* m_padSlots;
     unsigned char pad_20[0x68];
     // what GfWaveBattleWork's constructor hands to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
     // original's)
@@ -460,30 +475,51 @@ public:
     void fn_7100575EC0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
 };
 
-// table lbl_7100E3D348 (its slots and key function in unit_7100577560's range): state 3
+// table lbl_7100E3D348 (0x20 bytes; its slots and key function gevMapjump in unit_7100577560's range): state 3. Its
+// table's order (the update member, gevMapjump and its thunk, then the inline slots) is the arena states' form:
+// gevMapjump is the key function, the slots are inline (StateArenaReturnBattle's).
 class StateRetry : public ::ai::State, public ::gf::IGfEvent {
 public:
     static ai::State* create(void* buffer) { return new (buffer) StateRetry; }
-    virtual ~StateRetry();
-    virtual const char* getName() const;
-    virtual void onEnter(void* owner, ai::State* prev);
-    virtual void onLeave(void* owner, ai::State* next);
-    virtual void onStep(void* owner, void const* arg);
-    // primary slot 7: its IGfEvent table's slot 43 is the this-adjusting thunk to it
+    virtual ~StateRetry() {}  // slot 0
+    virtual const char* getName() const { return "StateRetry"; }  // slot 2
+    virtual void onEnter(void*, ai::State*) { GfEvent::addEventCallback(this); }  // slot 3
+    virtual void onLeave(void* owner, ai::State*) {  // slot 4
+        GfEvent::removeEventCallback(this);
+        static_cast<GfGameWaveBattle*>(owner)->fn_710054D0E0();
+    }
+    virtual void onStep(void* owner, void const* arg) {  // slot 5
+        fn_7100577760(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    // primary slot 7 (the key function): its IGfEvent table's slot 43 is the this-adjusting copy of it
     virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);
+    // what onStep runs: resets the battle's objects and asks for state 5
+    void fn_7100577760(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
 };
 
-// table lbl_7100E3D5A8 (its slots and key function in unit_7100577560's range): state 4
+// table lbl_7100E3D5A8 (0x20 bytes; its slots and key function gevMapjump in unit_7100577560's range): state 4 (the
+// arena states' form, as StateRetry)
 class StateSetupBattle : public ::ai::State, public ::gf::IGfEvent {
 public:
     static ai::State* create(void* buffer) { return new (buffer) StateSetupBattle; }
-    virtual ~StateSetupBattle();
-    virtual const char* getName() const;
-    virtual void onEnter(void* owner, ai::State* prev);
-    virtual void onLeave(void* owner, ai::State* next);
-    virtual void onStep(void* owner, void const* arg);
-    // primary slot 7: its IGfEvent table's slot 43 is the this-adjusting thunk to it
+    virtual ~StateSetupBattle() {}  // slot 0
+    virtual const char* getName() const { return "StateSetupBattle"; }  // slot 2
+    virtual void onEnter(void* owner, ai::State*) {  // slot 3
+        GfEvent::addEventCallback(this);
+        static_cast<GfGameWaveBattle*>(owner)->fn_710054D5C0();
+        mm::mtl::PtrSingleton< ::fw::EffectManager>::sys()->fn_71001744B0(true);
+    }
+    virtual void onLeave(void* owner, ai::State*) {  // slot 4
+        GfEvent::removeEventCallback(this);
+        static_cast<GfGameWaveBattle*>(owner)->fn_710054D320();
+    }
+    virtual void onStep(void* owner, void const* arg) {  // slot 5
+        fn_71005779C0(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    // primary slot 7 (the key function): its IGfEvent table's slot 43 is the this-adjusting copy of it
     virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);
+    // what onStep runs: sets the battle's objects up and asks for state 5
+    void fn_71005779C0(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
 };
 
 // table lbl_7100E3CA80: state 5

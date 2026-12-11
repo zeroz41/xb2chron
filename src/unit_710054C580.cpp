@@ -3,6 +3,7 @@
 
 #include "gf/FileStaticVec3.h"
 #include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71005455F0.h"
 #include "classes/gf/unit_710056B020.h"
 #include "classes/gf/unit_710053DA00.h"
 #include "classes/gf/GfAllocator.h"
@@ -143,7 +144,7 @@ GfWaveBattleWork::GfWaveBattleWork(GfGameWaveBattle* owner)
                   GfWaveBattleParty(owner, m_objWatcher, m_objListener, m_soundCtrl, m_sePlayer, m_menuContexts)),
       m_camera() {
     m_menuContexts->fn_710055F620(m_party->m_menuTarget);
-    m_party->m_watcher->m_work = this;
+    m_party->m_padSlots->m_switchListener = this;
 }
 
 void GfGameWaveBattle::fn_710054D0A0() {
