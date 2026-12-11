@@ -5,6 +5,12 @@
 #include "mm/mtl/Vector.h"
 
 namespace gf {
+// Switch 2 only: the 0x18-byte block of six base values the effect work's constructor copies into m_base
+// (GfWaveBattleEffectWorks::fn_71005533C0 takes it; the name is not the original's)
+struct WaveEffectParam {
+    int m_base[6];
+};
+
 // Switch 2 only (Mercenaries Plus): 0x100 bytes, no table: what fn_71005533E0 (unit_7100551F90, through
 // fn_71005533C0) news on its allocator and keeps by id (constructor fn_7100550C00, unit_710054ECC0: the allocator,
 // six base values copied from a parameter block, seven vectors on that allocator with room for eight each). A wave

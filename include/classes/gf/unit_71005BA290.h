@@ -94,6 +94,13 @@ public:
     void fn_71005BB3A0(mm::Vec3& out);
     // counts m_count up to 2 while on, back to 0 when off
     void fn_71005BC1A0(bool on);
+    // leaving the battle (fn_7100620110 calls it): bits 0 and 12 of m_state cleared, the pad slot handed back, the
+    // effect work, the shared HP entry and the group id (m_params[2]) dropped, the navi object released
+    void fn_71005BB1D0();
+    // joining the battle (GfObjFactory's object builder fn_7100614BE0 calls it): makes m_effectWork from the chara
+    // data's base values with the effect listener, and enters the party's shared HP (not identical yet: lane p51's
+    // wip)
+    void fn_71005BB270();
     // the pad listener's change_character_l/_r (0/1); not written yet
     void fn_71005BB7C0(bool right);
     // runs m_stepTimer for at least duration unless bit 8 of m_state (s0 passes through to fn_71005C0080)
@@ -134,8 +141,12 @@ public:
     int fn_71005BC990() const;
     // shows or hides the object (GfObjAcc::setDisp, OBJDISP 0x10)
     void fn_71005BCBC0(bool disp);
-    // makes the first of m_subEffects (the wave player's guard state's entry; not written)
+    // makes the first of m_subEffects, "cmn_000_008" at the object's world matrix moved to m_vecs[2], once (bit 5 of
+    // m_state; the wave player's guard state's entry)
     void fn_71005BCC10();
+    // makes the second of m_subEffects, "cmn_000_007" on the chara data's bone at its scale, once (bit 7 of m_state;
+    // not identical yet: lane p51's wip)
+    void fn_71005BCAB0();
     // the chara data's id, element, role and hit cut rate (m_chrData); the role arts state runs the arts of the
     // role's kind (1..3)
     int fn_71005BB1C0() const;
@@ -230,9 +241,10 @@ public:
     mm::Vec3 m_markOffset;  // 0x330: fn_71005BC4B0 clears it with m_mark
     mm::Vec3 m_lastVec;  // 0x340
 };
-// The property's three listeners, emitted where its constructor (fn_71005BA290, not written: see the p11 notes)
-// installs their tables. The constructor addresses their tables directly (adrp+add), as TU-local classes; they
-// stay here until it is written.
+// The property's three listeners. The constructor (fn_71005BA290, not written: see the p31 notes) installs their
+// tables. Their virtuals are defined out of line in src/unit_71005BA290.cpp (the first one is each table's key
+// function) so that the unit emits them without the constructor; the original emits them after the constructor
+// (inline, TU-local, adrp+add table loads), so they move back into the class once the constructor is written.
 // table lbl_7100E3FD88 (0x10 bytes): what the property hands fn_71005B6750 for its two 0x168/0x180 objects; its slot
 // 2 asks the battle's sound control for request 26 (kind 1), or 25 (kind 0, while the pad slot is enabled). No
 // symbol or donor names it or the interface its table implements.
@@ -240,19 +252,7 @@ class TUnk_E3FD88 : public IWaveSoundListener {
 public:
     explicit TUnk_E3FD88(TUnk_E3FD40* owner) : m_owner(owner) {}
     virtual ~TUnk_E3FD88() {}
-    virtual bool fn_71005BCDE0(unsigned char kind) {
-        GfWaveBattleSoundCtrl* sound = GfGameWaveBattle::sys()->fn_710054D6B0();
-        switch (kind) {
-        case 0:
-            if (m_owner->m_padSlot->m_enabled) {
-                return sound->fn_710056F260(25);
-            }
-            break;
-        case 1:
-            return sound->fn_710056F260(26);
-        }
-        return false;
-    }
+    virtual bool fn_71005BCDE0(unsigned char kind);
 
     TUnk_E3FD40* m_owner;
 };
@@ -264,165 +264,40 @@ class TUnk_E3FDB0 : public IWaveEffectListener {
 public:
     explicit TUnk_E3FDB0(TUnk_E3FD40* owner) : m_owner(owner) {}
     virtual ~TUnk_E3FDB0() {}
-    virtual mm::Vec3* fn_71005BCE90() { return &m_owner->m_effectPos; }
-    virtual void fn_71005BCEA0() {
-        TUnk_E3FD40* owner = m_owner;
-        if (owner->m_effect != 0) {
-            return;
-        }
-        owner->m_effect = fw::EffectManager::sys()->create("cmn_000_011", nullptr, true);
-        owner->getObj()->findComponent<GfComEffectCaster>(GFCOM_SLOT_EFFECT_CASTER)->setCaster(owner->m_effect);
-    }
-    virtual void fn_71005BCF30() {
-        TUnk_E3FD40* owner = m_owner;
-        if (owner->m_effect != 0) {
-            fw::EffectManager::sys()->dead(owner->m_effect);
-            owner->m_effect = 0;
-        }
-    }
+    virtual mm::Vec3* fn_71005BCE90();
+    virtual void fn_71005BCEA0();
+    virtual void fn_71005BCF30();
 
     TUnk_E3FD40* m_owner;
 };
 
 // table lbl_7100E3FDE8 (0x10 bytes): the property's pad listener. Each action is taken only while its bit of the
-// owner's m_padEnable is set. No symbol or donor names it.
+// owner's m_padEnable is set. No symbol or donor names it. Its destructor stays inline: the table's slot 0 is
+// IGfWaveBattlePadListener's (the empty destructor folds into the base's).
 class TUnk_E3FDE8 : public ::gf::IGfWaveBattlePadListener {
 public:
     explicit TUnk_E3FDE8(TUnk_E3FD40* owner) : m_owner(owner) {}
     virtual ~TUnk_E3FDE8() {}
-    virtual void onAttack() {
-        if (m_owner->m_padEnable & 0x4) {
-            m_owner->m_padActions |= 0x1;
-        }
-    }
-    virtual void onGuard() {
-        if (m_owner->m_padEnable & 0x8) {
-            m_owner->m_padActions |= 0x20;
-        }
-    }
-    virtual void onRoleArts() {
-        if (m_owner->m_padEnable & 0x40) {
-            m_owner->m_padActions |= 0x80;
-        }
-    }
-    virtual void onSpecialArts() {
-        if (m_owner->m_padEnable & 0x80) {
-            m_owner->m_padActions |= 0x100;
-        }
-    }
-    virtual void onFieldGimmick() {
-        if (m_owner->m_padEnable & 0x20) {
-            m_owner->m_padActions |= 0x10;
-        }
-    }
-    virtual void onFeverTime() {
-        if (m_owner->m_padEnable & 0x10) {
-            m_owner->m_padActions |= 0x8;
-        }
-    }
-    virtual void onPause() {
-        if (m_owner->m_padEnable & 0x1) {
-            GfWaveBattleMenuCaller* menu = GfGameWaveBattle::sys()->fn_710054D590()->m_menuCaller;
-            if (!menu->fn_710056CD00()) {
-                menu->fn_710056CD20(2);
-            }
-        }
-    }
-    virtual void onChangeCharacterL() {
-        TUnk_E3FD40* owner = m_owner;
-        if (owner->m_padEnable & 0x200) {
-            GfWaveBattleParty* party = GfGameWaveBattle::sys()->fn_710054D590();
-            if (!party->m_artsScene->fn_7100546F00()) {
-                party->m_padSlots->fn_7100545A90(owner->m_padSlot, 0);
-            }
-        }
-    }
-    virtual void onChangeCharacterR() {
-        TUnk_E3FD40* owner = m_owner;
-        if (owner->m_padEnable & 0x200) {
-            GfWaveBattleParty* party = GfGameWaveBattle::sys()->fn_710054D590();
-            if (!party->m_artsScene->fn_7100546F00()) {
-                party->m_padSlots->fn_7100545A90(owner->m_padSlot, 1);
-            }
-        }
-    }
-    virtual void onChangeTargetL() {
-        if (m_owner->m_padEnable & 0x400) {
-            m_owner->fn_71005BB7C0(false);
-        }
-    }
-    virtual void onChangeTargetR() {
-        if (m_owner->m_padEnable & 0x400) {
-            m_owner->fn_71005BB7C0(true);
-        }
-    }
-    virtual void onResetCamera() {
-        if ((m_owner->m_padEnable & 0x800) && m_owner->m_padSlot->m_padNo == 0) {
-            static_cast<GfWaveBattleCamera*>(GfGameWaveBattle::sys()->fn_710054D610())->fn_710053F080();
-        }
-    }
-    virtual void onResetTarget() {
-        if (!(m_owner->m_padEnable & 0x1000)) {
-            return;
-        }
-        m_owner->m_padActions |= 0x40;
-        if (GfTargetProperty* target = m_owner->m_target.get()) {
-            target->m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
-        }
-        GfGameWaveBattle* battle = GfGameWaveBattle::sys();
-        GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
-        GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
-        watcher->fn_7100558C20(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
-        menus->fn_710055FE00(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
-    }
-    virtual void onHelp() {
-        if (m_owner->m_padEnable & 0x2) {
-            GfWaveBattleMenuCaller* menu = GfGameWaveBattle::sys()->fn_710054D590()->m_menuCaller;
-            if (!menu->fn_710056CD00()) {
-                menu->fn_710056CD20(1);
-            }
-        }
-    }
-    virtual void onMoveFront(float value) {
-        if (m_owner->m_padEnable & 0x100) {
-            m_owner->m_move.y = value;
-        }
-    }
-    virtual void onMoveRight(float value) {
-        if (m_owner->m_padEnable & 0x100) {
-            m_owner->m_move.x = value;
-        }
-    }
-    virtual void onCameraFront(float value) {
-        if ((m_owner->m_padEnable & 0x2000) && m_owner->m_padSlot->m_padNo == 0) {
-            static_cast<GfWaveBattleCamera*>(GfGameWaveBattle::sys()->fn_710054D610())->fn_710053F0A0(value);
-        }
-    }
-    virtual void onCameraRight(float value) {
-        if ((m_owner->m_padEnable & 0x2000) && m_owner->m_padSlot->m_padNo == 0) {
-            static_cast<GfWaveBattleCamera*>(GfGameWaveBattle::sys()->fn_710054D610())->fn_710053F0C0(value);
-        }
-    }
-    virtual void onPadEnable() {
-        if (!(m_owner->m_state & 0x1)) {
-            return;
-        }
-        GfTargetProperty* target = m_owner->m_target.get();
-        GfGameWaveBattle* battle = GfGameWaveBattle::sys();
-        GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
-        GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
-        watcher->fn_7100558C20(target->m_target);
-        menus->fn_710055FE00(target->m_target);
-        TUnk_E3FD40* owner = m_owner;  // one load, after the watcher calls, serves both the test and the call
-        if (owner->m_state & 0x1) {
-            GfGameWaveBattle::sys()->fn_710054D6D0()->fn_7100573F80(owner, 8);
-        }
-    }
-    virtual void onPadDisable() {
-        if (m_owner->m_state & 0x1) {
-            m_owner->m_slowTimer.fn_71005C0370();
-        }
-    }
+    virtual void onAttack();
+    virtual void onGuard();
+    virtual void onRoleArts();
+    virtual void onSpecialArts();
+    virtual void onFieldGimmick();
+    virtual void onFeverTime();
+    virtual void onPause();
+    virtual void onChangeCharacterL();
+    virtual void onChangeCharacterR();
+    virtual void onChangeTargetL();
+    virtual void onChangeTargetR();
+    virtual void onResetCamera();
+    virtual void onResetTarget();
+    virtual void onHelp();
+    virtual void onMoveFront(float value);
+    virtual void onMoveRight(float value);
+    virtual void onCameraFront(float value);
+    virtual void onCameraRight(float value);
+    virtual void onPadEnable();
+    virtual void onPadDisable();
 
     TUnk_E3FD40* m_owner;
 };

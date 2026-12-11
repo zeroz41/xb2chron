@@ -31,6 +31,7 @@ namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
 namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
 namespace gf { class TUnk_E3FD40; }
+namespace gf { class WaveEffectWork; struct WaveEffectParam; class IWaveEffectListener; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -350,15 +351,22 @@ public:
 // (TUnk_E3FD40, unit_71005BA290) keeps it. No symbol, RTTI or donor names it or its fields (the names are not the
 // original's).
 struct WavePartyChrData {
-    // (0xC: the name of the bone fn_71005BA6E0 makes the property's bone frame from; its length is not known)
-    unsigned char pad_0[0x25];
+    unsigned char pad_0[0xC];
+    // 0xC: the name of the bone fn_71005BA6E0 makes the property's bone frame from, and the bone the property's
+    // fn_71005BCAB0 starts its effect on (its length is not known: up to m_element)
+    char m_boneName[0x19];
     // 0x25: the member's element (GfComBehaviorWavePlayer::procAnimCallback hands it to
     // GfComSound::setAttributeVariable; fn_7100557540 takes bit element-1 of a mask)
     unsigned char m_element;
-    unsigned char pad_26[0xA];
+    unsigned char pad_26[0x2];
+    float m_effectScale;  // 0x28: the scale the property's fn_71005BCAB0 starts its "cmn_000_007" effect at
+    unsigned char pad_2c[0x4];
     // 0x30: the member's height: GfWaveBattleEffectCtrl's hate arrows end 0.82 of it above the ring (fn_710055D060)
     float m_height;
-    unsigned char pad_34[0x1C];
+    unsigned char pad_34[0x4];
+    // 0x38: six values the property's fn_71005BB270 hands its effect work as base values (WaveEffectParam, in the
+    // order 0, 1, 2, 4, 5, 3); the first is the member's share of the party's HP
+    int m_baseValues[6];
     // 0x50: a rate GfComBehaviorWavePlayer::fn_71005A8D00 scales the hit by (one minus it)
     float m_hitCutRate;
     unsigned char pad_54[0x20];
@@ -428,6 +436,9 @@ public:
     void fn_7100573C00(const ::fw::UpdateInfo& info);
     // StateResultReward calls it when it leaves the reward (in its range, unit_7100571C60)
     void fn_7100573F20();
+    // removes id from its list of ids at 0x250 (when there; code in unit_7100571C60); the wave property's
+    // fn_71005BB1D0 passes its third bdat value (TUnk_E3FD40::m_params[2])
+    void fn_7100573820(unsigned int id);
 
     unsigned char pad_0[0x190];
     // 0x190: the battle's result: StateResultWin sets 2, StateResultLose 4 (the name is not the original's)
@@ -754,6 +765,9 @@ public:
     // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
     // fn_71005BB1D0 its chara data's id)
     void fn_71005538C0(unsigned short id);
+    // makes the effect work of id with the base values and the listener (the wave property's fn_71005BB270; code in
+    // unit_7100551F90)
+    WaveEffectWork* fn_71005533C0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
     // the per-frame step the running battle states call (code in unit_7100551F90)
     void fn_7100552B60();
 };

@@ -6,6 +6,7 @@
 #include "classes/gf/GfComTransform.h"
 #include "classes/fw/EffectManager.h"
 #include "classes/fw/ReferenceFrame.h"
+#include "classes/fw/NaviManager.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/navi/NvmshAcObj.h"
 #include "gf/GfObjAcc.h"
@@ -125,6 +126,21 @@ void TUnk_E3FD40::fn_71005BCBC0(bool disp) {
     acc.setDisp(OBJDISP(0x10), disp);
 }
 
+void TUnk_E3FD40::fn_71005BCC10() {
+    if (m_state & 0x20) {
+        return;
+    }
+    m_state |= 0x20;
+    fw::EffectManager* effects = fw::EffectManager::sys();
+    if (m_subEffects[0] != 0 && effects->isExist(m_subEffects[0])) {
+        effects->remove(m_subEffects[0]);
+    }
+    mm::Mat44 mtx = fn_71005BB340();
+    mtx.setTransRow(m_vecs[2]);
+    m_subEffects[0] = effects->create("cmn_000_008", nullptr, true);
+    effects->setParam(m_subEffects[0], mtx, mm::Vec3::unit, 0);
+}
+
 void TUnk_E3FD40::fn_71005BCCF0() {
     if (m_subEffects[0] != 0) {
         fw::EffectManager::sys()->remove(m_subEffects[0]);
@@ -206,6 +222,18 @@ void TUnk_E3FD40::fn_71005BC1A0(bool on) {
     }
 }
 
+void TUnk_E3FD40::fn_71005BB1D0() {
+    m_state &= ~0x1001;
+    GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+    GfWaveBattleParty* party = battle->fn_710054D590();
+    party->m_padSlots->fn_7100545B80(m_padSlot);
+    party->m_effectWorks->fn_71005538C0(m_chrData->m_objId);
+    party->m_partyHp->fn_710056B140(this);
+    battle->fn_710054D6D0()->fn_7100573820(m_params[2]);
+    fw::NaviManager::sys()->releaseObject(m_navi);
+    m_navi = nullptr;
+}
+
 unsigned int TUnk_E3FD40::fn_71005BB1B0() const { return m_chrData->m_chrBlMpId; }
 
 int TUnk_E3FD40::fn_71005BB1C0() const { return m_chrData->m_objId; }
@@ -252,7 +280,194 @@ bool TUnk_E3FD40::fn_71005BC0F0() { return GfGameWaveBattle::sys()->fn_710054D59
 
 void TUnk_E3FD40::fn_71005BC130(int hp) {
     GfGameWaveBattle::sys()->fn_710054D590()->m_partyHp->fn_710056B2E0(hp);
-    m_padSlot->m_isAvailable = fn_71005BC0F0();
+    GfWaveBattlePadSlot* padSlot = m_padSlot;
+    padSlot->m_isAvailable = fn_71005BC0F0();
+}
+
+bool TUnk_E3FD88::fn_71005BCDE0(unsigned char kind) {
+    GfWaveBattleSoundCtrl* sound = GfGameWaveBattle::sys()->fn_710054D6B0();
+    switch (kind) {
+    case 0:
+        if (m_owner->m_padSlot->m_enabled) {
+            return sound->fn_710056F260(25);
+        }
+        break;
+    case 1:
+        return sound->fn_710056F260(26);
+    }
+    return false;
+}
+
+mm::Vec3* TUnk_E3FDB0::fn_71005BCE90() { return &m_owner->m_effectPos; }
+
+void TUnk_E3FDB0::fn_71005BCEA0() {
+    TUnk_E3FD40* owner = m_owner;
+    if (owner->m_effect != 0) {
+        return;
+    }
+    owner->m_effect = fw::EffectManager::sys()->create("cmn_000_011", nullptr, true);
+    owner->getObj()->findComponent<GfComEffectCaster>(GFCOM_SLOT_EFFECT_CASTER)->setCaster(owner->m_effect);
+}
+
+void TUnk_E3FDB0::fn_71005BCF30() {
+    TUnk_E3FD40* owner = m_owner;
+    if (owner->m_effect != 0) {
+        fw::EffectManager::sys()->dead(owner->m_effect);
+        owner->m_effect = 0;
+    }
+}
+
+void TUnk_E3FDE8::onAttack() {
+    if (m_owner->m_padEnable & 0x4) {
+        m_owner->m_padActions |= 0x1;
+    }
+}
+
+void TUnk_E3FDE8::onGuard() {
+    if (m_owner->m_padEnable & 0x8) {
+        m_owner->m_padActions |= 0x20;
+    }
+}
+
+void TUnk_E3FDE8::onRoleArts() {
+    if (m_owner->m_padEnable & 0x40) {
+        m_owner->m_padActions |= 0x80;
+    }
+}
+
+void TUnk_E3FDE8::onSpecialArts() {
+    if (m_owner->m_padEnable & 0x80) {
+        m_owner->m_padActions |= 0x100;
+    }
+}
+
+void TUnk_E3FDE8::onFieldGimmick() {
+    if (m_owner->m_padEnable & 0x20) {
+        m_owner->m_padActions |= 0x10;
+    }
+}
+
+void TUnk_E3FDE8::onFeverTime() {
+    if (m_owner->m_padEnable & 0x10) {
+        m_owner->m_padActions |= 0x8;
+    }
+}
+
+void TUnk_E3FDE8::onPause() {
+    if (m_owner->m_padEnable & 0x1) {
+        GfWaveBattleMenuCaller* menu = GfGameWaveBattle::sys()->fn_710054D590()->m_menuCaller;
+        if (!menu->fn_710056CD00()) {
+            menu->fn_710056CD20(2);
+        }
+    }
+}
+
+void TUnk_E3FDE8::onChangeCharacterL() {
+    TUnk_E3FD40* owner = m_owner;
+    if (owner->m_padEnable & 0x200) {
+        GfWaveBattleParty* party = GfGameWaveBattle::sys()->fn_710054D590();
+        if (!party->m_artsScene->fn_7100546F00()) {
+            party->m_padSlots->fn_7100545A90(owner->m_padSlot, 0);
+        }
+    }
+}
+
+void TUnk_E3FDE8::onChangeCharacterR() {
+    TUnk_E3FD40* owner = m_owner;
+    if (owner->m_padEnable & 0x200) {
+        GfWaveBattleParty* party = GfGameWaveBattle::sys()->fn_710054D590();
+        if (!party->m_artsScene->fn_7100546F00()) {
+            party->m_padSlots->fn_7100545A90(owner->m_padSlot, 1);
+        }
+    }
+}
+
+void TUnk_E3FDE8::onChangeTargetL() {
+    if (m_owner->m_padEnable & 0x400) {
+        m_owner->fn_71005BB7C0(false);
+    }
+}
+
+void TUnk_E3FDE8::onChangeTargetR() {
+    if (m_owner->m_padEnable & 0x400) {
+        m_owner->fn_71005BB7C0(true);
+    }
+}
+
+void TUnk_E3FDE8::onResetCamera() {
+    if ((m_owner->m_padEnable & 0x800) && m_owner->m_padSlot->m_padNo == 0) {
+        static_cast<GfWaveBattleCamera*>(GfGameWaveBattle::sys()->fn_710054D610())->fn_710053F080();
+    }
+}
+
+void TUnk_E3FDE8::onResetTarget() {
+    if (!(m_owner->m_padEnable & 0x1000)) {
+        return;
+    }
+    m_owner->m_padActions |= 0x40;
+    if (GfTargetProperty* target = m_owner->m_target.get()) {
+        target->m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    }
+    GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+    GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
+    GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
+    watcher->fn_7100558C20(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+    menus->fn_710055FE00(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+}
+
+void TUnk_E3FDE8::onHelp() {
+    if (m_owner->m_padEnable & 0x2) {
+        GfWaveBattleMenuCaller* menu = GfGameWaveBattle::sys()->fn_710054D590()->m_menuCaller;
+        if (!menu->fn_710056CD00()) {
+            menu->fn_710056CD20(1);
+        }
+    }
+}
+
+void TUnk_E3FDE8::onMoveFront(float value) {
+    if (m_owner->m_padEnable & 0x100) {
+        m_owner->m_move.y = value;
+    }
+}
+
+void TUnk_E3FDE8::onMoveRight(float value) {
+    if (m_owner->m_padEnable & 0x100) {
+        m_owner->m_move.x = value;
+    }
+}
+
+void TUnk_E3FDE8::onCameraFront(float value) {
+    if ((m_owner->m_padEnable & 0x2000) && m_owner->m_padSlot->m_padNo == 0) {
+        static_cast<GfWaveBattleCamera*>(GfGameWaveBattle::sys()->fn_710054D610())->fn_710053F0A0(value);
+    }
+}
+
+void TUnk_E3FDE8::onCameraRight(float value) {
+    if ((m_owner->m_padEnable & 0x2000) && m_owner->m_padSlot->m_padNo == 0) {
+        static_cast<GfWaveBattleCamera*>(GfGameWaveBattle::sys()->fn_710054D610())->fn_710053F0C0(value);
+    }
+}
+
+void TUnk_E3FDE8::onPadEnable() {
+    if (!(m_owner->m_state & 0x1)) {
+        return;
+    }
+    GfTargetProperty* target = m_owner->m_target.get();
+    GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+    GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
+    GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
+    watcher->fn_7100558C20(target->m_target);
+    menus->fn_710055FE00(target->m_target);
+    TUnk_E3FD40* owner = m_owner;  // one load, after the watcher calls, serves both the test and the call
+    if (owner->m_state & 0x1) {
+        GfGameWaveBattle::sys()->fn_710054D6D0()->fn_7100573F80(owner, 8);
+    }
+}
+
+void TUnk_E3FDE8::onPadDisable() {
+    if (m_owner->m_state & 0x1) {
+        m_owner->m_slowTimer.fn_71005C0370();
+    }
 }
 
 mm::mtl::RTTI TUnk_E3FD40::m_rtti("", &GfComProperty::m_rtti, nullptr);
