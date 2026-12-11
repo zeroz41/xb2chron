@@ -72,6 +72,20 @@ void IDColiObjBase::sweepTreeMax(IdSweepAxisType axis, IdVectorAxisType componen
     }
 }
 
+// unlinks m_treeObj from its cell of m_tree (when that cell is in use) and forgets the cell
+void IDColiObjBase::releaseDefTree() {
+    // the cell is sign-extended once at its load (ldrsw) and the word index shifted as an int (asr w)
+    long index = m_treeIndex;
+    if (index == -1) {
+        return;
+    }
+    ColiLinkList<IDColiTreeObj>& list = m_tree->m_objList[index];
+    if ((m_tree->m_cellUsed[(int)index >> 6] >> index) & 1) {
+        list.remove(&m_treeObj);
+    }
+    m_treeIndex = -1;
+}
+
 
 IDColiObjCharCheck::IDColiObjCharCheck(IDColiTreeTop* tree) : IDColiObjChar(tree) {}
 
