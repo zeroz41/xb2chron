@@ -1,0 +1,68 @@
+{
+ "about": [
+  "build.clang_patches rule `no-ctpop-pow2-unfold`: CodeGenPrepare leaves a power-of-two test on `ctpop` as it is, as",
+  "LLVM 19 and 20 did. 5080a0251fe3 (\"[CodeGenPrepare] Unfold slow ctpop when used in power-of-two test\", #102731,",
+  "LLVM 21) added unfoldPowerOf2Test (llvm/lib/CodeGen/CodeGenPrepare.cpp, inlined into CodeGenPrepare::optimizeCmp):",
+  "on a target where ctpop is not fast it rewrites `icmp ult (ctpop x), 2` into `(x & (x - 1)) == 0` (and `ctpop(x) ==",
+  "1` into `(x ^ (x - 1)) u> (x - 1)`). The optimizer turns libc++'s `!(__bc & (__bc - 1))` (__constrain_hash) into one",
+  "ctpop shared by a hash table's bucket tests; with the rewrite each test becomes `sub; tst; b.ne`, without it the",
+  "ctpop stays and, under -mno-implicit-float, expands to the scalar sequence the game has (`and #0x5555...` ... `mul`",
+  "by 0x0101..., `lsr #56`, then `cmp #1; b.hi` and `cmp #2; b.hs`). The rule is a byte patch: each edit makes the test",
+  "that the compare's first operand calls llvm.ctpop (the callee's intrinsic ID at Function+0x24 against 0x49) always",
+  "fail, so the inlined unfoldPowerOf2Test returns false as in LLVM 20 and optimizeCmp goes on to",
+  "foldICmpWithDominatingICmp. The rest of the function's match is reached only through that test on each platform.",
+  "It follows `pow2-switch-unreachable-default` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule, shift-pair-mask-for-loads, no-rev16-any-extend, no-csel-one-csinc and",
+  "pow2-switch-unreachable-default, in that order) made from the official release. It checks each edit's `old` bytes",
+  "first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets; each `why` names the",
+  "instruction (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed page's hash after the",
+  "edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default`",
+   "sha256": "2c8d7d87898cbb2db13b1de065aa087e5b7b0f776f10105623d2881fc7a4bfe7",
+   "patched_sha256": "332a58619869ad79d01fca6962be0cf900cd98f53b227d4b7a5c62667d3cc7c3",
+   "edits": [
+    {
+     "offset": "0xb96f5c8",
+     "old": "0f85",
+     "new": "90e9",
+     "why": "0xb96f5c8 `nop; jmp` instead of `jne` in CodeGenPrepare::optimizeCmp (unfoldPowerOf2Test inlined), at the test that the compare's first operand calls llvm.ctpop (`cmp dword [callee+0x24], 0x49`): the match always fails, so unfoldPowerOf2Test returns false and optimizeCmp goes on to foldICmpWithDominatingICmp, as in LLVM 20 (no unfold)"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default`",
+   "sha256": "55ce8fa4bde4a900514cc4ed9733a59f5a62c566358e017607a999801c3de8fe",
+   "patched_sha256": "1d2b567fd8e98119555eda01043f894dbe74a669f0aadcedd97b773cf86409b8",
+   "edits": [
+    {
+     "offset": "0xc07166",
+     "old": "0f85",
+     "new": "90e9",
+     "why": "0x140c07d66 `nop; jmp` instead of `jne` in CodeGenPrepare::optimizeCmp (unfoldPowerOf2Test inlined), at the test that the compare's first operand calls llvm.ctpop (`cmp dword [callee+0x24], 0x49`): the match always fails, so unfoldPowerOf2Test returns false and optimizeCmp goes on to foldICmpWithDominatingICmp, as in LLVM 20 (no unfold)"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default`",
+   "sha256": "9cc3525aeb930119fe72696bdaa3a1bfb2c6109f75a2d7b3170aa2445e9589fd",
+   "patched_sha256": "1544a7635b81d9bbacc0e9ac42227583ae77f95f15d58a4c0aed9d8def6ab173",
+   "edits": [
+    {
+     "offset": "0xedc498",
+     "old": "e1f7ff54",
+     "new": "bfffff17",
+     "why": "0x100edc498 `b` instead of `b.ne` in CodeGenPrepare::optimizeCmp (unfoldPowerOf2Test inlined), at the test that the compare's first operand calls llvm.ctpop (`cmp dword [callee+0x24], 0x49`): the match always fails, so unfoldPowerOf2Test returns false and optimizeCmp goes on to foldICmpWithDominatingICmp, as in LLVM 20 (no unfold)"
+    }
+   ]
+  }
+ ]
+}
