@@ -154,6 +154,108 @@ void* EffectCasterSend::getMdl() {
     return m_mdl;
 }
 
+// a counted object the destructor lets go of: released, the pointer cleared
+template <typename T>
+static inline void releaseObject(T*& object) {
+    if (object != nullptr) {
+        object->release();
+        object = nullptr;
+    }
+}
+
+EffectManager::~EffectManager() {
+    m_updateJobInfo = nullptr;
+    if (m_updateJobRunning == 1) {
+        ml::WorkCpu::sync(m_updateJobGroup, static_cast<ml::WKCPU_SYNC>(0));
+        m_updateJobRunning = 0;
+    }
+    ml::WorkCpu::releaseGroupHandle(m_updateJobGroup);
+    m_updateJobRunning = 0;
+    m_updateJobGroup = -1;
+
+    for (unsigned long i = 0; i < m_textureBuffers.size(); ++i) {
+        delete m_textureBuffers[i];
+    }
+    m_textureBuffers.clear();
+    for (unsigned int i = 0; i < m_commonPacks.size(); ++i) {
+        releaseObject(m_commonPacks[i].m_pack);
+        releaseObject(m_commonPacks[i].m_resource);
+    }
+    m_commonPacks.clear();
+    for (unsigned int i = 0; i < m_kizunaLinkResources.size(); ++i) {
+        releaseObject(m_kizunaLinkResources[i].m_object);
+        releaseObject(m_kizunaLinkResources[i].m_resource);
+    }
+    m_kizunaLinkResources.clear();
+    for (unsigned int i = 0; i < m_rimBloomResources.size(); ++i) {
+        releaseObject(m_rimBloomResources[i].m_object);
+        releaseObject(m_rimBloomResources[i].m_resource);
+    }
+    m_rimBloomResources.clear();
+    for (unsigned int i = 0; i < m_volumeFadeResources.size(); ++i) {
+        releaseObject(m_volumeFadeResources[i].m_object);
+        releaseObject(m_volumeFadeResources[i].m_resource);
+    }
+    m_volumeFadeResources.clear();
+    for (unsigned int i = 0; i < m_vtxParticleResources.size(); ++i) {
+        releaseObject(m_vtxParticleResources[i].m_object);
+        releaseObject(m_vtxParticleResources[i].m_resource);
+    }
+    m_vtxParticleResources.clear();
+
+    if (m_packMap != nullptr) {
+        delete m_packMap;
+        m_packMap = nullptr;
+    }
+    if (m_dataMap != nullptr) {
+        delete m_dataMap;
+        m_dataMap = nullptr;
+    }
+    delete EffectLodManager::get();
+
+    m_scn->m_renderDrSys->releaseCallBack(this);
+    if (m_resHandle.m_handle != 0) {
+        ml::DevGraph::releaseMemPoolMemHandle(m_resHandle);
+        if (m_resHandle.m_handle != 0) {
+            mtl::MemManager::erase(m_resHandle);
+            m_resHandle = mtl::ALLOC_HANDLE();
+        }
+    }
+    if (m_sysHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_sysHandle);
+        m_sysHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_heapHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_heapHandle);
+        m_heapHandle = mtl::ALLOC_HANDLE();
+    }
+    ml::Scn::removeRenderCB(this);
+
+    for (unsigned int i = 0; i < 8; ++i) {
+        KizunaWork& work = m_kizunaWorks[i];
+        work.m_inUse = false;
+        work.m_start = mm::Vec3::zero;
+        work.m_end = mm::Vec3::zero;
+        work.term();
+    }
+    for (unsigned int i = 0; i < 32; ++i) {
+        m_volumeFadeParams[i] = nullptr;
+    }
+    EffectCasterBase::fn_7100168520();
+
+    if (m_threadPool != nullptr) {
+        m_threadPool->waitForCompletion();
+        if (m_jobQueue != nullptr) {
+            delete m_jobQueue;
+            m_jobQueue = nullptr;
+        }
+        if (m_threadPool != nullptr) {
+            delete m_threadPool;
+            m_threadPool = nullptr;
+        }
+    }
+}
+
 bool EffectManager::initialize() {
     return true;
 }
@@ -1206,7 +1308,6 @@ void EffectManager::fn_7100174870(ml::IDrDrawWorkInfo const* info) {
 }
 }  // namespace fw
 
-template mm::mtl::PtrSingleton<fw::EffectManager>::~PtrSingleton();
 
 namespace fw {
 
