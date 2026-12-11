@@ -52,14 +52,12 @@ void AnimPoseModifier::unbind() {
     m_extraTruckIDs.clear();
 }
 
-void AnimPoseModifier::bind(anm::Pose* pose, ModelObject* model, anm::ExtraTruckBuffer* extra,
-                            mm::mtl::IAllocator* allocator) {
+void AnimPoseModifier::bind(anm::Pose* pose, ModelObject* model, anm::ExtraTruckBuffer* extra) {
     unbind();
     m_pose = pose;
     pose->addRef();
     m_model = model;
     model->addRef();
-    m_boneIndices.setAllocator(allocator);
     ml::ScnObjAccResNode resNode(m_model->getInterface());
     int boneMax = resNode.getBoneMax();
     m_boneIndices.resize(boneMax);
@@ -75,7 +73,6 @@ void AnimPoseModifier::bind(anm::Pose* pose, ModelObject* model, anm::ExtraTruck
     if (extra != nullptr) {
         m_extra = extra;
         extra->addRef();
-        m_extraTruckIDs.setAllocator(allocator);
         ml::ScnObjAccEtcParams etcParams(m_model->getInterface());
         unsigned int max = etcParams.getMax();
         m_extraTruckIDs.resize(max, -1);

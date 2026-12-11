@@ -105,7 +105,7 @@ void GfComModel::setup(const SetupInfo& info) {
         pose->syncLocalSpace();
         pose->syncModelSpace();
         m_extraTruckBuffer = anm::Factory::createExtraTruckBuffer(m_skeleton, "EX_extraControl", getAllocator(ALLOCATOR(0)));
-        m_poseModifier.bind(m_pose, m_model, m_extraTruckBuffer, getAllocator(ALLOCATOR(0)));
+        m_poseModifier.bind(m_pose, m_model, m_extraTruckBuffer);
         mm::mtl::PtrSingleton<fw::AnimationManager>::sys()->addPoseModifier(getLayer(), m_poseModifier);
         if (!info.pad_20) {
             m_volumeFade.bind(m_model);
@@ -114,10 +114,8 @@ void GfComModel::setup(const SetupInfo& info) {
         }
     }
     if (info.m_boneFrameCount != 0) {
-        m_boneFrames.setAllocator(getAllocator(ALLOCATOR(0)));
         m_boneFrames.reserve(info.m_boneFrameCount);
-        pad_1168.setAllocator(getAllocator(ALLOCATOR(0)));
-        pad_1168.reserve(info.m_boneFrameCount);
+        m_mountFrames.reserve(info.m_boneFrameCount);
     }
 }
 
@@ -176,7 +174,8 @@ bool GfComModel::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 
 GfComModel::GfComModel()
     : pad_10(reinterpret_cast<GF_ASSET_HANDLE*>(-1)), m_model(nullptr), m_skeleton(nullptr), m_pose(nullptr), m_extraTruckBuffer(nullptr),
-      m_poseModifier(getAllocator(ALLOCATOR(0))), m_scale(1.0f), m_pViewer(nullptr) {
+      m_poseModifier(getAllocator(ALLOCATOR(0))), m_boneFrames(getAllocator(ALLOCATOR(0))), m_mountFrames(getAllocator(ALLOCATOR(0))),
+      m_scale(1.0f), m_pViewer(nullptr) {
     m_viewerListener.m_pOwner = this;
 }
 
@@ -232,8 +231,8 @@ inline GfComModel::BoneFrameInfo* findBoneFrame(GfComModel& model, unsigned shor
 
 // the first of model's mount frames made on mount, the end when none is (the name is not the original's)
 inline GfComModel::BoneFrameInfo* findMountFrame(GfComModel& model, unsigned short mount) {
-    GfComModel::BoneFrameInfo* it = model.pad_1168.begin();
-    GfComModel::BoneFrameInfo* end = model.pad_1168.end();
+    GfComModel::BoneFrameInfo* it = model.m_mountFrames.begin();
+    GfComModel::BoneFrameInfo* end = model.m_mountFrames.end();
     for (; it != end; ++it) {
         if (it->bone == mount) {
             break;
@@ -296,7 +295,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrame(c
         }
     }
     BoneFrameInfo* it = findMountFrame(*this, index);
-    if (it != pad_1168.end()) {
+    if (it != m_mountFrames.end()) {
         it->count++;
         frame = it->frame;
     } else {
@@ -305,7 +304,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::createBoneReferenceFrame(c
         info.bone = index;
         info.frame = frame;
         info.count = 1;
-        pad_1168.push_back(info);
+        m_mountFrames.push_back(info);
     }
     if (parentFrame) {
         parentFrame->addChild(*frame);
@@ -360,7 +359,7 @@ mm::mtl::IntrusivePtr<fw::ReferenceFrame> GfComModel::getBoneReferenceFrame(cons
     index = getMountIndex(m_skeleton, bone);
     if (index != 0xFFFF) {
         BoneFrameInfo* it = findMountFrame(*this, index);
-        if (it == pad_1168.end()) {
+        if (it == m_mountFrames.end()) {
             return nullptr;
         }
         return it->frame;

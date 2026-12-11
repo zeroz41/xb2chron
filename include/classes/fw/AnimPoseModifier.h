@@ -32,8 +32,9 @@ public:
     explicit AnimPoseModifier(mm::mtl::IAllocator* allocator);
     virtual ~AnimPoseModifier();  // slot 0
     virtual void apply();  // slot 2
-    // binds the pose, the model and the extra truck buffer, the bone and truck maps from allocator (GfComModel::setup)
-    void bind(anm::Pose* pose, ModelObject* model, anm::ExtraTruckBuffer* extra, mm::mtl::IAllocator* allocator);
+    // binds the pose, the model and the extra truck buffer (GfComModel::setup); Switch 2 takes no allocator (its
+    // maps have the constructor's), 0x7100157D20 reads x1-x3 only
+    void bind(anm::Pose* pose, ModelObject* model, anm::ExtraTruckBuffer* extra);
     // undoes bind (GfComModel::cleanup)
     void unbind();
     // whether bind gave it a pose and a model (GfComModel::cleanup; the name is not the original's)

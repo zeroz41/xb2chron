@@ -33,7 +33,7 @@ public:
     struct BoneFrameInfo {
         BoneFrameInfo() : count(0) {}
         mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame;
-        // the bone's index (the skeleton's bone, or its mount for pad_1168's; getBoneReferenceFrame searches by it)
+        // the bone's index (the skeleton's bone, or its mount for m_mountFrames'; getBoneReferenceFrame searches by it)
         short bone;
         // how many createBoneReferenceFrame calls share the frame (the name is not the original's)
         int count;
@@ -114,7 +114,8 @@ public:
     fw::AnimVolumeFadeModifier m_volumeFade;
     // the frames createBoneReferenceFrame made, searched by name (the name is not the original's)
     mm::mtl::Vector<BoneFrameInfo> m_boneFrames;
-    mm::mtl::Vector<BoneFrameInfo> pad_1168;
+    // the frames createBoneReferenceFrame made on mount points (the name is not the original's)
+    mm::mtl::Vector<BoneFrameInfo> m_mountFrames;
     float m_scale;  // setModelScale stores it (the name is not the original's)
     ViewerListener m_viewerListener;
     void* m_pViewer;  // the viewer listener's onWkStandbyLogout clears it
