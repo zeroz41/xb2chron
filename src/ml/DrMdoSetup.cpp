@@ -5672,6 +5672,35 @@ void DrMdoCtlSeamAll::shadowCacheAddRender(int idx) {
     }
 }
 
+void DrMdoCtlSeamAll::shadowRender() {
+    if (m_seamFlags & SEAM_FLAG_DELETE) {
+        return;
+    }
+    m_renderTech = 0;
+    m_renderPass = 6;
+    m_curShaderIdx = -1;
+    m_curBindIdx = -1;
+    m_bindFlags[0] = 0x10;
+    m_bindFlags[1] = 0;
+    DrPixlShadowObj* shadow = m_pDrMan->m_pixlMan->m_shadowObj;
+    if (shadow->m_lightObj->isInstMapShadow() && !m_pDrMan->m_seamOccRenderOff) {
+        DrResMdoSeamWrkInst* wrk = m_instPool.m_list;
+        m_curShaderIdx = -1;
+        m_curBindIdx = -1;
+        m_bindFlags[1] = 0;
+        m_bindFlags[0] |= 0x10;
+        for (; wrk != nullptr; wrk = wrk->m_pLink) {
+            m_pWrkMatRes = wrk->m_pWrkMatRes;
+            if (m_pWrkMatRes != nullptr && (wrk->m_cacheFlags & 0x10)) {
+                wrk->seachDefShadowInstMapRender(shadow, this);
+            }
+        }
+    }
+    if (shadow->m_lightObj->isBaseMapShadow()) {
+        callShadowMapRenderSeamBaseMap(shadow);
+    }
+}
+
 void DrMdoCtlSeamBaseMap::callShadowMapRenderSeamBaseMap(DrPixlShadowObj* shadow) {
     if (m_pDrMan->m_seamBaseShadowOff) {
         return;
@@ -6089,6 +6118,126 @@ void DrMdoCtlSeamRead::callBaseVertexStream(_wkSeamReadWait* wait) {
     m_seamFlags |= 0x200000;
 }
 
+void DrMdoCtlSeamRead::callVertexStream(_wkSeamReadWait* wait) {
+    const MapHead::ResSize* tbl = reinterpret_cast<const MapHead::ResSize*>(
+        reinterpret_cast<const unsigned char*>(m_pMapHead) + m_pMapHead->m_vertexTblOfs);
+    const MapHead::ResSize* entry = &tbl[wait->m_idx];
+    unsigned int rest = entry->m_size & 0xFFF;
+    DrResMdoSeamMemObj* memObj = m_memMan.createFreeObj((rest == 0 ? 0 : 0x1000 - rest) + entry->m_size);
+    if (memObj != nullptr) {
+        DrResMdoSeamVertex* vtx = m_vertexPool.m_freeHead;
+        if (vtx != nullptr) {
+            DrResMdoSeamVertex* next = vtx->m_prev;
+            if (next == nullptr) {
+                m_vertexPool.m_freeHead = nullptr;
+                m_vertexPool.m_freeTail = nullptr;
+            } else {
+                m_vertexPool.m_freeHead = next;
+                next->m_next = nullptr;
+            }
+            if (m_vertexPool.m_usedTail != nullptr) {
+                m_vertexPool.m_usedTail->m_prev = vtx;
+            }
+            if (m_vertexPool.m_list == nullptr) {
+                m_vertexPool.m_list = vtx;
+            }
+            vtx->m_next = m_vertexPool.m_usedTail;
+            vtx->m_prev = nullptr;
+            m_vertexPool.m_freeNum--;
+            m_vertexPool.m_usedNum++;
+            m_vertexPool.m_usedTail = vtx;
+            int readIdx;
+            if (m_seamRead.read(readIdx, entry->m_ofs, entry->m_size, memObj)) {
+                vtx->m_dataIdx = wait->m_idx;
+                vtx->m_cnt = 0;
+                vtx->m_memObj = memObj;
+                memObj->m_flags |= 4;
+                int num = m_readCallNum++;
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
+                    m_seamFlags |= 0x80000;
+                }
+                _wkSeamReadCall* call = &m_readCall[num];
+                call->m_pMemObj = memObj;
+                call->m_pVertex = vtx;
+                call->m_cacheParam = entry->m_size;
+                call->m_type = 6;
+                call->m_readIdx = readIdx;
+                call->m_cacheIdx = wait->m_idx;
+                call->m_attr = wait->m_attr;
+                m_seamFlags |= 0x10000;
+                return;
+            }
+            releaseFreeSeamVertex(vtx, true);
+        }
+        m_memMan.releaseFreeObj(memObj);
+    }
+    unsigned int size = entry->m_size;
+    m_readErrType[m_readErrIdx] = 6;
+    m_readErrSize[m_readErrIdx] = size;
+    m_readErrIdx = static_cast<short>(m_readErrIdx + 1) >= 4 ? 0 : m_readErrIdx + 1;
+    m_seamFlags |= 0x200000;
+}
+
+void DrMdoCtlSeamRead::callTexutreStream(_wkSeamReadWait* wait) {
+    const MapHead::TexSize* tbl = reinterpret_cast<const MapHead::TexSize*>(
+        reinterpret_cast<const unsigned char*>(m_pMapHead) + m_pMapHead->m_textureTblOfs);
+    const MapHead::TexSize* entry = &tbl[wait->m_idx];
+    unsigned int rest = entry->m_size & 0xFFF;
+    DrResMdoSeamMemObj* memObj = m_memMan.createFreeObj((rest == 0 ? 0 : 0x1000 - rest) + entry->m_size);
+    if (memObj != nullptr) {
+        DrResMdoSeamTexture* tex = m_texturePool.m_freeHead;
+        if (tex != nullptr) {
+            DrResMdoSeamTexture* next = tex->m_prev;
+            if (next == nullptr) {
+                m_texturePool.m_freeHead = nullptr;
+                m_texturePool.m_freeTail = nullptr;
+            } else {
+                m_texturePool.m_freeHead = next;
+                next->m_next = nullptr;
+            }
+            if (m_texturePool.m_usedTail != nullptr) {
+                m_texturePool.m_usedTail->m_prev = tex;
+            }
+            if (m_texturePool.m_list == nullptr) {
+                m_texturePool.m_list = tex;
+            }
+            tex->m_next = m_texturePool.m_usedTail;
+            tex->m_prev = nullptr;
+            m_texturePool.m_freeNum--;
+            m_texturePool.m_usedNum++;
+            m_texturePool.m_usedTail = tex;
+            int readIdx;
+            if (m_seamRead.read(readIdx, entry->m_ofs, entry->m_size, memObj)) {
+                tex->m_dataIdx = wait->m_idx;
+                tex->m_cnt = 0;
+                tex->m_memObj = memObj;
+                memObj->m_flags |= 4;
+                int num = m_readCallNum++;
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
+                    m_seamFlags |= 0x80000;
+                }
+                _wkSeamReadCall* call = &m_readCall[num];
+                call->m_pMemObj = memObj;
+                call->m_pTexture = tex;
+                call->m_cacheParam = entry->m_size;
+                call->m_type = 7;
+                call->m_readIdx = readIdx;
+                call->m_cacheIdx = wait->m_idx;
+                call->m_attr = wait->m_attr;
+                m_seamFlags |= 0x10000;
+                return;
+            }
+            releaseFreeSeamTexture(tex, true);
+        }
+        m_memMan.releaseFreeObj(memObj);
+    }
+    unsigned int size = entry->m_size;
+    m_readErrType[m_readErrIdx] = 7;
+    m_readErrSize[m_readErrIdx] = size;
+    m_readErrIdx = static_cast<short>(m_readErrIdx + 1) >= 4 ? 0 : m_readErrIdx + 1;
+    m_seamFlags |= 0x200000;
+}
+
 void DrMdoCtlSeamRead::callHeightTexutreStream(_wkSeamReadWait* wait) {
     unsigned int idx = wait->m_idx;
     if (m_pTextureNo[idx] == 0) {
@@ -6138,6 +6287,66 @@ void DrMdoCtlSeamRead::callHeightTexutreStream(_wkSeamReadWait* wait) {
     m_readErrType[m_readErrIdx] = 8;
     m_readErrSize[m_readErrIdx] = errSize;
     m_readErrIdx = static_cast<short>(m_readErrIdx + 1) >= 4 ? 0 : m_readErrIdx + 1;
+}
+
+void DrMdoCtlSeamRead::callTexListStream(_wkSeamReadWait* wait) {
+    const MapHead::ResSize* tbl = reinterpret_cast<const MapHead::ResSize*>(
+        reinterpret_cast<const unsigned char*>(m_pMapHead) + m_pMapHead->m_texListTblOfs);
+    const MapHead::ResSize* entry = &tbl[wait->m_idx];
+    unsigned int rest = entry->m_size & 0xFFF;
+    DrResMdoSeamMemObj* memObj = m_memMan.createFreeObj((rest == 0 ? 0 : 0x1000 - rest) + entry->m_size);
+    if (memObj != nullptr) {
+        DrResMdoSeamTexList* list = m_texListPool.m_freeHead;
+        if (list != nullptr) {
+            DrResMdoSeamTexList* next = list->m_prev;
+            if (next == nullptr) {
+                m_texListPool.m_freeHead = nullptr;
+                m_texListPool.m_freeTail = nullptr;
+            } else {
+                m_texListPool.m_freeHead = next;
+                next->m_next = nullptr;
+            }
+            if (m_texListPool.m_usedTail != nullptr) {
+                m_texListPool.m_usedTail->m_prev = list;
+            }
+            if (m_texListPool.m_list == nullptr) {
+                m_texListPool.m_list = list;
+            }
+            list->m_next = m_texListPool.m_usedTail;
+            list->m_prev = nullptr;
+            m_texListPool.m_freeNum--;
+            m_texListPool.m_usedNum++;
+            m_texListPool.m_usedTail = list;
+            int readIdx;
+            if (m_seamRead.read(readIdx, entry->m_ofs, entry->m_size, memObj)) {
+                list->m_dataIdx = wait->m_idx;
+                list->m_cnt = 0;
+                list->m_memObj = memObj;
+                memObj->m_flags |= 4;
+                int num = m_readCallNum++;
+                if (num >= DrResMdoSeamRead::READ_NUM - 1) {
+                    m_seamFlags |= 0x80000;
+                }
+                _wkSeamReadCall* call = &m_readCall[num];
+                call->m_pMemObj = memObj;
+                call->m_pTexList = list;
+                call->m_cacheParam = entry->m_size;
+                call->m_type = 9;
+                call->m_readIdx = readIdx;
+                call->m_cacheIdx = wait->m_idx;
+                call->m_attr = wait->m_attr;
+                m_seamFlags |= 0x10000;
+                return;
+            }
+            releaseFreeSeamTexList(list, true);
+        }
+        m_memMan.releaseFreeObj(memObj);
+    }
+    unsigned int size = entry->m_size;
+    m_readErrType[m_readErrIdx] = 9;
+    m_readErrSize[m_readErrIdx] = size;
+    m_readErrIdx = static_cast<short>(m_readErrIdx + 1) >= 4 ? 0 : m_readErrIdx + 1;
+    m_seamFlags |= 0x200000;
 }
 
 void DrMdoCtlSeamRead::callInstPosStream(_wkSeamReadWait* wait) {
