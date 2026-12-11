@@ -940,14 +940,17 @@ void EffectManager::addCaster(EffectCasterBase* caster) {
     }
 }
 
-void EffectManager::removeCaster(EffectCasterBase* caster) {
+void EffectManager::removeCaster(EffectCasterBase* caster, bool destroy) {
     CasterGroup& group = m_casterGroups[caster->m_layer];
     for (CasterGroup::iterator it = group.begin(); it != group.end(); ++it) {
         if (it->m_caster == caster) {
-            remove(caster);
-            EffectCasterSend* send = it.operator->();  // unchecked (operator* asserts m_node: the original does not)
-            group.erase(it);
-            delete send;
+            if (destroy) {
+                EffectCasterSend* send = it.operator->();  // unchecked (operator* asserts m_node: the original does not)
+                group.erase(it);
+                delete send;
+            } else {
+                remove(caster);
+            }
             return;
         }
     }

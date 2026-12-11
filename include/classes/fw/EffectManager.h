@@ -217,7 +217,9 @@ public:
     void remove(unsigned int handle);
     // EffectCasterBase's destructor drops the caster with these
     void remove(EffectCasterBase* caster);
-    void removeCaster(EffectCasterBase* caster);
+    // Switch 2 adds the flag: true (the destructor) erases and deletes the caster's EffectCasterSend, false (tail)
+    // only removes it from the effect system (the parameter's name is not the original's)
+    void removeCaster(EffectCasterBase* caster, bool destroy);
     void dead(unsigned int handle);
     // copies the volume fade parameters of type into params; false when there are none
     bool getVolumeFadeParam(unsigned int type, ml::VolumeFadeParams& params);

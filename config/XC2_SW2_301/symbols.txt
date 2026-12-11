@@ -4367,7 +4367,7 @@ _ZN2fw13EffectManager7addDataEPNS_10EffectDataE = .text:0x00170C00; // type:func
 _ZN2fw13EffectManager10removeDataEPNS_10EffectDataE = .text:0x00170D00; // type:function size:0x140 scope:global
 _ZN2fw13EffectManager14setMasterPauseEb = .text:0x00170E40; // type:function size:0x6C scope:global
 _ZN2fw13EffectManager9addCasterEPNS_16EffectCasterBaseE = .text:0x00170EC0; // type:function size:0x108 scope:global
-_ZN2fw13EffectManager12removeCasterEPNS_16EffectCasterBaseE = .text:0x00170FE0; // type:function size:0x20C scope:global
+_ZN2fw13EffectManager12removeCasterEPNS_16EffectCasterBaseEb = .text:0x00170FE0; // type:function size:0x20C scope:global
 _ZN2fw13EffectManager6removeEPNS_16EffectCasterBaseE = .text:0x00171200; // type:function size:0xD0 scope:global
 _ZN2fw13EffectManager17changeLayerCasterEPNS_16EffectCasterBaseEjj = .text:0x001712E0; // type:function size:0xBC scope:global
 _ZN2fw13EffectManager10sendCasterEPNS_16EffectCasterBaseERN2mm5Mat44EPKci = .text:0x001713A0; // type:function size:0x14C scope:global
@@ -39803,7 +39803,7 @@ _ZN3skd8DynamicsC2ERNS_15CollisionObjectERKN3anm5ArrayINS_9ResSolverEEERNS3_4Pos
 _ZN3skd8Dynamics12createSolverEv = .text:0x0093E1C0; // type:function size:0xD4 scope:global
 _ZN3skd8DynamicsD2Ev = .text:0x0093E2A0; // type:function size:0x114 scope:global
 _ZN3skd8DynamicsD0Ev = .text:0x0093E3C0; // type:function size:0x30 scope:global
-fn_710093E400 = .text:0x0093E400; // type:function size:0x88 scope:global
+_ZN3skd8Dynamics6updateEf = .text:0x0093E400; // type:function size:0x88 scope:global
 _ZN3skd8Dynamics14notifyMovementERKN2mm4Vec3ERKNS1_4QuatES4_S7_ = .text:0x0093E4A0; // type:function size:0x45C scope:global
 _ZN3skd8Dynamics13resetDynamicsEv = .text:0x0093E900; // type:function size:0x58 scope:global
 _ZN3skd8Dynamics20setSolverBlendWeightEjf = .text:0x0093E960; // type:function size:0x1C scope:global
