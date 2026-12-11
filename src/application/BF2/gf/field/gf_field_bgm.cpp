@@ -358,13 +358,6 @@ void GfFieldBgm::gevPlayEvent(GEV gev, unsigned int param) {
     }
 }
 
-// the BGM condition ids getBgmFileInfo marks in BgmFileInfo::m_listed (lbl_71009BA7C8; the name is not the original's)
-static const unsigned short s_listedBgmCondIDs[] = {
-    0x02, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D,
-    0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x2F,
-    0x30, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D,
-};
-
 bool GfFieldBgm::getBgmFileInfo(BgmFileInfo& info, const char* fileName) const {
     mm::mtl::FixStr<64> name = util::getNoPathExtName(fileName);
     GfBdatBgm* bdat = GfBdatBgm::sys();
@@ -377,12 +370,19 @@ bool GfFieldBgm::getBgmFileInfo(BgmFileInfo& info, const char* fileName) const {
             if (bgmID != 0 && strcmp(name.m_str, util::getNoPathExtName(bdat->getBgmListfilename(bgmID)).m_str) == 0) {
                 info.m_bgmCondID = id;
                 info.m_condNo = no;
-                bool listed = false;
-                for (unsigned long i = 0; i < 41; ++i) {
-                    if (s_listedBgmCondIDs[i] == id) {
-                        listed = true;
-                        break;
-                    }
+                // the BGM condition ids BgmFileInfo::m_listed marks (Switch 2 tests them as a switch: no id table)
+                bool listed;
+                switch (id) {
+                case 0x02: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17: case 0x18:
+                case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21:
+                case 0x22: case 0x23: case 0x24: case 0x25: case 0x26: case 0x27: case 0x28: case 0x2D: case 0x2E:
+                case 0x2F: case 0x30: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38:
+                case 0x39: case 0x3A: case 0x3B: case 0x3C: case 0x3D:
+                    listed = true;
+                    break;
+                default:
+                    listed = false;
+                    break;
                 }
                 info.m_listed = listed;
                 info.m_bgmID = bgmID;

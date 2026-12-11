@@ -129,15 +129,13 @@ inline unsigned int getFilterKind(unsigned int index) {
     return GfMenuObjUtil::isValidExpansion(3) ? s_filterExpansionKinds[index] : index;
 }
 
-// Proposed names, not the original's: the symbols leave them unnamed (lbl_7100B641E8, lbl_7100B64208). procFavFlag's
-// images of each FAVORITE: the flash effect and the heart animation (read through getFavImage so they stay in .data).
-__attribute__((used)) const char* s_favEffectImages[4] = {"IMG_chr_fvicon01eff@%02d", "IMG_chr_fvicon02eff@%02d",
-                                                         "IMG_chr_fviconit01eff@%02d", "IMG_chr_fviconit02eff@%02d"};
-__attribute__((used)) const char* s_favAnimImages[4] = {"IMG_chr_fvicon01anm@%02d", "IMG_chr_fvicon02anm@%02d",
-                                                       "IMG_chr_fviconit01anm@%02d", "IMG_chr_fviconit02anm@%02d"};
-inline const char* getFavImage(const char** table, unsigned int favorite) {
-    return table[favorite];
-}
+// Proposed names, not the original's: the symbols leave them unnamed (lbl_7100C31ED8, lbl_7100C31EE8). procFavFlag's
+// images of each FAVORITE: the flash effect and the heart animation (constant tables: Switch 2 keeps them in .rodata as
+// relative offsets).
+const char* const s_favEffectImages[4] = {"IMG_chr_fvicon01eff@%02d", "IMG_chr_fvicon02eff@%02d",
+                                          "IMG_chr_fviconit01eff@%02d", "IMG_chr_fviconit02eff@%02d"};
+const char* const s_favAnimImages[4] = {"IMG_chr_fvicon01anm@%02d", "IMG_chr_fvicon02anm@%02d",
+                                        "IMG_chr_fviconit01anm@%02d", "IMG_chr_fviconit02anm@%02d"};
 }  // namespace
 
 GfMenuObjPouch2::GfMenuObjPouch2(unsigned int handle)
@@ -1260,10 +1258,10 @@ void GfMenuObjPouch2::setupPartyInfo(ui::UIObjectAcc& acc) {
 GAME_VOICE_HANDLE* GfMenuObjPouch2::procFavFlag(ui::UIObjectAcc& acc, FavoriteFlag& flag, unsigned int index,
                                                 unsigned int favorite) {
     mm::mtl::FixStr<32> name;
-    name.format(getFavImage(s_favEffectImages, favorite), index + 1);
+    name.format(s_favEffectImages[favorite], index + 1);
     ui::UIObjectAcc effect(acc.searchChild(name.m_str));
     effect.startAnimation("flash", false);
-    name.format(getFavImage(s_favAnimImages, favorite), index + 1);
+    name.format(s_favAnimImages[favorite], index + 1);
     ui::UIObjectAcc anim(acc.searchChild(name.m_str));
     GfMenuObjUtil::CtrlParam param;
     param.m_methods = 0x10000000;
