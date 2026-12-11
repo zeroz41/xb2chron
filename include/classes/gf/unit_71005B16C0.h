@@ -28,7 +28,9 @@ public:
     virtual void onEnter(void* owner, ai::State* prev);  // slot 3
     virtual void onLeave(void* owner, ai::State* next);  // slot 4
     virtual void onStep(void* owner, const void* arg);   // slot 5: fn_71005B1740
-    // the step: follows the property's target and asks for state 1 or 17 (not written)
+    // the step: shows its hate ring at the start position (GfWaveBattleEffectCtrl::fn_710055CD00), then asks for
+    // state 17 once the party's shared HP is gone, or for state 1 when the battle's outcome (party fn_7100556C80) is
+    // 1 or 2
     void fn_71005B1740(GfComBehaviorWavePlayer* owner, const fw::UpdateInfo& info);
     TUnk_E3FD40* m_property;  // 0x18: the object's wave property while the state runs
 };

@@ -19,6 +19,7 @@
 #include "mm/mtl/StlAllocator.h"
 #include "mm/mtl/FixedVector.h"
 #include "classes/gf/GfSequentialPlay.h"  // StateResultReward deletes its signal
+#include "mm/Vec3.h"
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
@@ -280,6 +281,9 @@ class GfWaveBattleSoundCategory {
 public:
     GfWaveBattleSoundCategory();
     ~GfWaveBattleSoundCategory();
+    // puts its category volume back (1, 1), stops its BGM and clears the handle; GfWaveBattleParty::fn_7100556C90 calls
+    // it (code in unit_710055D980)
+    void fn_710055DAE0();
 
     unsigned char pad_0[0x28];
 };
@@ -307,7 +311,10 @@ struct WavePartyChrData {
     // 0x25: the member's element (GfComBehaviorWavePlayer::procAnimCallback hands it to
     // GfComSound::setAttributeVariable; fn_7100557540 takes bit element-1 of a mask)
     unsigned char m_element;
-    unsigned char pad_26[0x2A];
+    unsigned char pad_26[0xA];
+    // 0x30: the member's height: GfWaveBattleEffectCtrl's hate arrows end 0.82 of it above the ring (fn_710055D060)
+    float m_height;
+    unsigned char pad_34[0x1C];
     // 0x50: a rate GfComBehaviorWavePlayer::fn_71005A8D00 scales the hit by (one minus it)
     float m_hitCutRate;
     unsigned char pad_54[0x20];
@@ -482,13 +489,78 @@ public:
     float m_playSpeed;     // 0xC: GfGameSpeed's play speed at the constructor
 };
 
-// 0x460 bytes (constructor fn_710055C960); fn_710055D340(on) switches its effects (its 0x454 byte). The name is not
-// the original's.
+// 0x460 bytes (constructor fn_710055C960, code in unit_710055C1C0) at GfWaveBattleParty's 0x28: the wave battle's
+// hate rings, a Switch 2 rework of btl::HateRingManager (same RING_DATA reset, UpdateArrow, UpdateRing and SetData
+// bodies, without the singleton and the handle): a ring per enemy slot 6..35 of GfWaveBattleObjWatcher, aimed at a
+// party slot 0..5 or at 0x42 (the gimmick the party defends, kept in party index 6). No symbol, RTTI or donor names
+// it (the class, member and field names are not the original's; the RING_DATA and field names follow 3.0.1 Switch
+// 1's HateRingManager).
 class GfWaveBattleEffectCtrl {
 public:
-    void fn_710055D340(bool on);
+    // one enemy's ring and arrow (HateRingManager::RING_DATA without its handle: the watcher's slot has it)
+    struct RING_DATA {
+        RING_DATA() : m_target(-1), m_arrowTime(0.0f), m_ringEffect(0), m_arrowEffect(0) { m_pos = mm::Vec3::zero; }
+        // HateRingManager's RING_DATA::Reset
+        void Reset() {
+            m_target = -1;
+            m_arrowTime = 0.0f;
+            fw::EffectManager* effect = fw::EffectManager::sys();
+            if (m_ringEffect != 0) {
+                effect->destroyHateRingVec(m_ringEffect);
+            }
+            if (m_arrowEffect != 0) {
+                effect->destroyHateArrow(m_arrowEffect);
+            }
+            m_ringEffect = 0;
+            m_arrowEffect = 0;
+            m_pos = mm::Vec3::zero;
+        }
 
-    unsigned char pad_0[0x460];
+        mm::Vec3 m_pos;  // where the arrow ends (the target's ring position, raised) once taken
+        int m_target;  // the party slot it points at (0..5, 0x42), -1 for none
+        float m_arrowTime;  // the arrow's animation time in 30ths of a second: grows to 15, then -1 (done)
+        unsigned int m_ringEffect;  // EffectManager::createHateRingVec's handle
+        unsigned int m_arrowEffect;  // EffectManager::createHateArrow's handle
+    };
+
+    // whether target is a party slot a ring can point at (0..5 or the gimmick 0x42)
+    static bool isPartyTarget(int target) { return (target >= 0 && target < 6) || target == 0x42; }
+    // the party index of target: the gimmick 0x42 keeps index 6
+    static int getPartyIndex(int target) { return target == 0x42 ? 6 : target; }
+
+    // sets m_enabled and runs fn_710055CAA0 (inline in it)
+    GfWaveBattleEffectCtrl();
+    // runs fn_710055CB40
+    ~GfWaveBattleEffectCtrl();
+    // clears the party rings and counts and starts it (StateRetry's and StateSetupBattle's steps)
+    void fn_710055CAA0();
+    // destroys every ring and arrow and stops it (the destructor, StateEndBattle's onEnter)
+    void fn_710055CB40();
+    // HateRingManager::UpdateProc: counts the enemies per party slot, drops the rings nobody aims at, moves the
+    // arrows (StateExecBattle's step)
+    void fn_710055CC90(const fw::UpdateInfo& info);
+    // HateRingManager::UpdateRing: the party slot's ring at pos turned by dir (PlayerStateBattle's step)
+    void fn_710055CD00(int target, const mm::Vec3& pos, const mm::Vec3& dir);
+    // HateRingManager::SetData: enemy slot index aims at the party slot target
+    void fn_710055CE00(int index, int target);
+    // HateRingManager::UpdateArrow
+    void fn_710055D060(int index, RING_DATA& ring, float deltaTime);
+    // switches the enemy rings on (true) or off (false: resets them all)
+    void fn_710055D340(bool on);
+    // counts the enemies aiming at each party slot; resets the ring of an enemy whose property fails
+    // GfComPropertyWaveEnemy::fn_71005B8800
+    void fn_710055D420();
+    // destroys the ring of each party slot no enemy aims at
+    void fn_710055D590();
+    // moves the 30 arrows
+    void fn_710055D6C0(const fw::UpdateInfo& info);
+
+    RING_DATA m_rings[30];  // by enemy slot - 6
+    mm::Vec3 m_partyPos[7];  // 0x3C0: where each party slot's ring is (fn_710055CD00 stores it)
+    unsigned int m_ringEffects[7];  // 0x430: each party slot's EffectManager::createHateRing handle
+    unsigned char m_hateEnemyNum[7];  // 0x44C: how many enemies aim at each party slot
+    bool m_active;  // 0x453: set by fn_710055CAA0, cleared by fn_710055CB40
+    bool m_enabled;  // 0x454: fn_710055D340's switch
 };
 
 // the wave battle's party members (0xA0 bytes, at GfWaveBattleWork's 0x78; constructor fn_7100556420): fn_7100556F50
@@ -647,8 +719,10 @@ public:
     // the battle's outcome kind: StateResultLose opens the result telop by it (3 and 4); the end-wave, end-battle,
     // exec-battle states and PlayerStateBattle read it too (code in unit_7100556340)
     int fn_7100556C80();
+    // clears it alone (StateStartWave's onEnter calls it)
+    void fn_7100556BB0();
 
-    unsigned char pad_0[0x8];
+    GfGameWaveBattle* m_owner;  // 0x0: the constructor's owner (the name is not the original's)
     // 0x8: the constructor news it (fn_7100540860) (the name is not the original's)
     GfWaveBattleCountList* m_countList;
     // 0x10: its hit shapes (GfWaveBattleHitWorld's header: the party holds them); the wave hit components
@@ -659,7 +733,8 @@ public:
     GfWaveBattlePadSlotList* m_padSlots;
     // 0x20: unit_71005BF9A0's WaveSlowTimer sets its speed and puts it back (the name is not the original's)
     GfWaveBattleGameSpeed* m_gameSpeed;
-    unsigned char pad_28[0x8];
+    // 0x28: the constructor news it (fn_710055C960) (the name is not the original's)
+    GfWaveBattleEffectCtrl* m_effectCtrl;
     GfWaveBattleArtsScene* m_artsScene;  // 0x30: the constructor news it (GfWaveBattleArtsScene's constructor)
     // 0x38 and 0x40: the constructor news them (fn_7100559D50, fn_710055A730) (the names are not the original's)
     GfWaveBattleBonus* m_bonus;
@@ -677,7 +752,10 @@ public:
     // what GfWaveBattleWork's constructor hands to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
     // original's)
     void* m_menuTarget;
-    unsigned char pad_90[0x10];
+    // 0x90: fn_7100556BC0 sets it (1..4), fn_7100556B70 clears it, fn_7100556C80 returns it (the name is not the
+    // original's)
+    int m_outcome;
+    unsigned char pad_94[0xC];
 };
 
 // table lbl_7100E3C9A8 (0x88 bytes): what GfGameWaveBattle makes at 0xA0 (fn_710054CCE0) and deletes (fn_710054D0A0):

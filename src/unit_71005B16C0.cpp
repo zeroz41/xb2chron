@@ -39,6 +39,44 @@ void PlayerStateBattle::onStep(void* owner, const void* arg) {
     fn_71005B1740(static_cast<GfComBehaviorWavePlayer*>(owner), *static_cast<const fw::UpdateInfo*>(arg));
 }
 
+void PlayerStateBattle::fn_71005B1740(GfComBehaviorWavePlayer* owner, const fw::UpdateInfo& info) {
+    GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+    int target = battle->fn_710054D630()->fn_7100556E20(m_property->getObj()->m_handle);
+    mm::Vec3 pos = m_property->m_startTransform.position;
+    pos.y += m_property->m_height;
+    mm::Vec3 dir;
+    m_property->fn_71005BB2F0(dir);
+    battle->fn_710054D590()->m_effectCtrl->fn_710055CD00(target, pos, dir);
+    if (!m_property->fn_71005BC0F0()) {
+        switch (owner->fn_71005A8080()) {
+        case 17:
+        case 18:
+            break;
+        default:
+            fn_71005B16B0(17);
+            break;
+        }
+    } else {
+        if ((m_property->m_state & 0x4) != 0) {
+            return;
+        }
+        if (m_property->m_stepTimer.fn_71005C0010()) {
+            return;
+        }
+        if ((m_property->m_state & 0x400) != 0) {
+            return;
+        }
+        GfGameWaveBattle* game = GfGameWaveBattle::sys();
+        if (!game->fn_710054D3C0()) {
+            return;
+        }
+        int outcome = game->fn_710054D590()->fn_7100556C80();
+        if (outcome == 1 || outcome == 2) {
+            fn_71005B16B0(1);
+        }
+    }
+}
+
 PlayerStateBlowAway::PlayerStateBlowAway()
     : m_asm(nullptr), m_property(nullptr), m_timer(), m_velocity(mm::Vec3::zero), m_gravity(mm::Vec3::zero) {}
 

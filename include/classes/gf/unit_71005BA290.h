@@ -156,7 +156,7 @@ public:
     static int fn_71005BC030();
     static float fn_71005BC060();
     static float fn_71005BC0B0();
-    static bool fn_71005BC0F0();
+    bool fn_71005BC0F0();
     // sets the party's shared HP, and makes the pad slot available while there is any left
     void fn_71005BC130(int hp);
     static mm::mtl::RTTI m_rtti;
