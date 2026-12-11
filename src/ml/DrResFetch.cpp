@@ -209,7 +209,7 @@ unsigned int DrResMdoAlpTbl::calcWorkSize(const unsigned char* data) {
     int num = alp->m_num;
     int pad = (4 - num % 4) % 4;
     int bitNum = num / 32 + (num % 32 != 0 ? 1 : 0);
-    return sizeof(DrResMdoAlpTbl) + (num + bitNum + pad) * 4;
+    return sizeof(DrResMdoAlpTbl) + (pad + num + bitNum) * 4;
 }
 
 unsigned int DrResMdoAlpTbl::create(unsigned char* work, const unsigned char* data) {
@@ -2091,17 +2091,17 @@ void DrResShdPrePass::preshdset_InstT_Bill_Al() {
 
 void DrResShdPrePass::preshdset_Fw() {
     m_shaderSel[5] = 2;
-    m_shaderSel[3] = 3;
     m_shaderSel[10] = 3;
+    m_shaderSel[3] = 3;
     m_shaderSel[4] = 4;
 }
 
 void DrResShdPrePass::preshdset_FwT() {
     m_shaderSel[5] = 2;
     m_shaderSel[8] = 1;
-    m_shaderSel[3] = 3;
     m_shaderSel[0] = 0;
     m_shaderSel[10] = 3;
+    m_shaderSel[3] = 3;
     m_shaderSel[4] = 4;
 }
 
@@ -2126,9 +2126,9 @@ void DrResShdPrePass::preshdset_Fw_Al() {
     m_shaderSel[6] = 0;
     m_shaderSel[9] = 4;
     m_shaderSel[8] = 1;
-    m_shaderSel[3] = 3;
-    m_shaderSel[1] = 1;
     m_shaderSel[10] = 3;
+    m_shaderSel[1] = 1;
+    m_shaderSel[3] = 3;
     m_shaderSel[4] = 4;
 }
 
@@ -2502,7 +2502,7 @@ void DrResFetch::setupShadowMotInstTex() {
 }
 
 void DrResFetch::setupMpf_Stm_Bill() {
-    grlib::CGLibVtxAttr attrs[2];
+    grlib::CGLibVtxAttr attrs[3];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2511,11 +2511,15 @@ void DrResFetch::setupMpf_Stm_Bill() {
     attrs[1].location = 1;
     attrs[1].offset = 0;
     attrs[1].stream = 1;
-    createFetchObj(attrs, 2);
+    attrs[2].format = 12;
+    attrs[2].location = 2;
+    attrs[2].offset = 0;
+    attrs[2].stream = 2;
+    createFetchObj(attrs, 3);
 }
 
 void DrResFetch::setupMpf_Stm_Bill_Wind() {
-    grlib::CGLibVtxAttr attrs[4];
+    grlib::CGLibVtxAttr attrs[5];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2528,15 +2532,19 @@ void DrResFetch::setupMpf_Stm_Bill_Wind() {
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    attrs[3].format = 11;
+    attrs[3].format = 12;
     attrs[3].location = 3;
     attrs[3].offset = 8;
     attrs[3].stream = 1;
-    createFetchObj(attrs, 4);
+    attrs[4].format = 12;
+    attrs[4].location = 4;
+    attrs[4].offset = 0;
+    attrs[4].stream = 2;
+    createFetchObj(attrs, 5);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_Wind() {
-    grlib::CGLibVtxAttr attrs[3];
+    grlib::CGLibVtxAttr attrs[4];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2545,15 +2553,19 @@ void DrResFetch::setupMpf_Stm_Mdl_Wind() {
     attrs[1].location = 1;
     attrs[1].offset = 36;
     attrs[1].stream = 0;
-    attrs[2].format = 11;
+    attrs[2].format = 12;
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    createFetchObj(attrs, 3);
+    attrs[3].format = 12;
+    attrs[3].location = 3;
+    attrs[3].offset = 0;
+    attrs[3].stream = 2;
+    createFetchObj(attrs, 4);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_Wind_NoNom() {
-    grlib::CGLibVtxAttr attrs[3];
+    grlib::CGLibVtxAttr attrs[4];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2562,15 +2574,19 @@ void DrResFetch::setupMpf_Stm_Mdl_Wind_NoNom() {
     attrs[1].location = 1;
     attrs[1].offset = 24;
     attrs[1].stream = 0;
-    attrs[2].format = 11;
+    attrs[2].format = 12;
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    createFetchObj(attrs, 3);
+    attrs[3].format = 12;
+    attrs[3].location = 3;
+    attrs[3].offset = 0;
+    attrs[3].stream = 2;
+    createFetchObj(attrs, 4);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind() {
-    grlib::CGLibVtxAttr attrs[3];
+    grlib::CGLibVtxAttr attrs[4];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2579,15 +2595,19 @@ void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind() {
     attrs[1].location = 1;
     attrs[1].offset = 44;
     attrs[1].stream = 0;
-    attrs[2].format = 11;
+    attrs[2].format = 12;
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    createFetchObj(attrs, 3);
+    attrs[3].format = 12;
+    attrs[3].location = 3;
+    attrs[3].offset = 0;
+    attrs[3].stream = 2;
+    createFetchObj(attrs, 4);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind_VNom() {
-    grlib::CGLibVtxAttr attrs[5];
+    grlib::CGLibVtxAttr attrs[6];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2604,11 +2624,15 @@ void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind_VNom() {
     attrs[3].location = 3;
     attrs[3].offset = 44;
     attrs[3].stream = 0;
-    attrs[4].format = 11;
+    attrs[4].format = 12;
     attrs[4].location = 4;
     attrs[4].offset = 0;
     attrs[4].stream = 1;
-    createFetchObj(attrs, 5);
+    attrs[5].format = 12;
+    attrs[5].location = 5;
+    attrs[5].offset = 0;
+    attrs[5].stream = 2;
+    createFetchObj(attrs, 6);
 }
 
 void DrResFetch::setupMpf_Pre_Bill() {
@@ -4626,9 +4650,11 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
     const Data* head = reinterpret_cast<const Data*>(data);
     const Entry* entry = reinterpret_cast<const Entry*>(data + head->m_ofs);
     m_samplerNum = head->m_num;
-    void* buf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle, m_samplerNum * sizeof(grlib::CGLibSampler), 4, "no name", 0);
+    void* buf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle,
+                                          m_samplerNum * (sizeof(grlib::CGLibSampler) + sizeof(float)), 4, "no name", 0);
     m_samplerBuf = buf;
     m_samplers = static_cast<grlib::CGLibSampler*>(buf);
+    m_lods = reinterpret_cast<float*>(m_samplers + m_samplerNum);
     for (int i = 0; i < m_samplerNum; i++, entry++) {
         new (&m_samplers[i]) grlib::CGLibSampler();
         unsigned int flags = entry->m_flags;
@@ -4657,6 +4683,7 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
                 clampT = static_cast<GrlTexClamp>(2);
             }
             m_samplers[i].setClamp(clampS, clampT, static_cast<GrlTexClamp>(2));
+            m_lods[i] = entry->m_lod;
             if (entry->m_flags & 0x40) {
                 if (entry->m_flags & 0x10) {
                     m_samplers[i].setFilter(static_cast<GrlTexMagFilterType>(0), static_cast<GrlTexMinFilterType>(0),
@@ -4674,8 +4701,10 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
                                             static_cast<GrlTexMinFilterType>(s_mdlMinFilter[mdl->m_cur.m_value1]),
                                             static_cast<GrlTexTexAnisoRatio>(mdl->m_cur.m_value0));
                 }
-                if (mdl->m_cur.m_flag) {
-                    int lod = entry->m_lod * 2.001f;
+                if (m_lodBias != 0.0f) {
+                    m_samplers[i].setLOD(m_lodBias);
+                } else if (mdl->m_cur.m_flag) {
+                    int lod = m_lods[i] * 2.001f;
                     m_samplers[i].setLOD(lod * 0.5f);
                 }
             }
@@ -4717,6 +4746,10 @@ void DrResMdoSampler::setup() {
             m_samplers[i].updateData();
         }
     }
+}
+
+float DrResMdoSampler::fn_7100895C50() const {
+    return m_lodBias;
 }
 
 DrResOccUniformObj::DrResOccUniformObj(DrMan* man, int max) : m_max(max), m_cnt(0), m_buf(nullptr) {
