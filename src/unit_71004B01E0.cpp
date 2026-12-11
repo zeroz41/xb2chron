@@ -1,5 +1,5 @@
 #include "classes/gf/unit_71004B01E0.h"
-#include "classes/gf/unit_71003B63E0.h"
+#include "classes/gf/GfMenuWaveBattleAdapter.h"
 #include "classes/gf/unit_710054C580.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/ui/UIEventManager.h"
@@ -47,7 +47,7 @@ void GfMenuObjMnu300Bonus::initialize() {
         GfMenuObject::attachExternalCall(0x87, m_main);
         static const char* const numNames[3] = {"TXT_power_num", "TXT_armor_num", "TXT_haste_num"};
         for (int i = 0; i < 3; i++) {
-            fn_71003B6480(main.searchChild(numNames[i]), i, true, nullptr);
+            GfMenuWaveBattleAdapter::create(main.searchChild(numNames[i]), i, true, nullptr);
         }
         if (unsigned int text = main.searchChild("TXT_power_num")) {
             m_powerTexts.push_back(text);
@@ -96,32 +96,32 @@ void GfMenuObjMnu300Bonus::initialize() {
                 m_subGauges[i][level - 1].setup(main.searchChild(name.m_str), level);
             }
         }
-        fn_71003B6480(powerGauge, 3, true, [this](int value) {
+        GfMenuWaveBattleAdapter::create(powerGauge, 3, true, [this](int value) {
             for (int level = 0; level < 3; level++) {
                 m_subGauges[0][level].setValue(value);
             }
         });
-        fn_71003B6480(armorGauge, 4, true, [this](int value) {
+        GfMenuWaveBattleAdapter::create(armorGauge, 4, true, [this](int value) {
             for (int level = 0; level < 3; level++) {
                 m_subGauges[1][level].setValue(value);
             }
         });
-        fn_71003B6480(hasteGauge, 5, true, [this](int value) {
+        GfMenuWaveBattleAdapter::create(hasteGauge, 5, true, [this](int value) {
             for (int level = 0; level < 3; level++) {
                 m_subGauges[2][level].setValue(value);
             }
         });
-        fn_71003B6480(main.searchChild("LAY_power"), 6, true, [this](int) {
+        GfMenuWaveBattleAdapter::create(main.searchChild("LAY_power"), 6, true, [this](int) {
             for (unsigned int text : m_powerTexts) {
                 GfMenuObjUtil::startCtrl(text, m_textFade, nullptr);
             }
         });
-        fn_71003B6480(main.searchChild("LAY_armor"), 7, true, [this](int) {
+        GfMenuWaveBattleAdapter::create(main.searchChild("LAY_armor"), 7, true, [this](int) {
             for (unsigned int text : m_armorTexts) {
                 GfMenuObjUtil::startCtrl(text, m_textFade, nullptr);
             }
         });
-        fn_71003B6480(main.searchChild("LAY_haste"), 8, true, [this](int) {
+        GfMenuWaveBattleAdapter::create(main.searchChild("LAY_haste"), 8, true, [this](int) {
             for (unsigned int text : m_hasteTexts) {
                 GfMenuObjUtil::startCtrl(text, m_textFade, nullptr);
             }

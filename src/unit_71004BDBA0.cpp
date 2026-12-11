@@ -1,7 +1,7 @@
 #include "classes/gf/unit_71004BDBA0.h"
 #include "classes/gf/unit_71003B8920.h"
 #include "classes/gf/unit_71003B8BF0.h"
-#include "classes/gf/unit_71003B63E0.h"
+#include "classes/gf/GfMenuWaveBattleAdapter.h"
 #include "classes/gf/unit_71003B7AA0.h"
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuCallContext.h"

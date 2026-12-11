@@ -3,7 +3,7 @@
 #include "classes/ui/UIObjectAcc.h"
 #include "ui/EventData.h"
 #include "gf/GfMenuObjUtil.h"
-#include "classes/gf/unit_71003B63E0.h"
+#include "classes/gf/GfMenuWaveBattleAdapter.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/ui/UIEventManager.h"
 #include "classes/gf/GfGameMercenaries.h"
@@ -91,8 +91,8 @@ void GfMenuObjMnu303Fever::initialize() {
         listener->release();
     }
     unsigned int gauge = acc.searchChild("IMG_gauge");
-    fn_71003B6480(gauge, 9, true, [this](int state) { fn_71004B4FF0(state); });
-    fn_71003B6480(gauge, 10, true, [this](int) {
+    GfMenuWaveBattleAdapter::create(gauge, 9, true, [this](int state) { fn_71004B4FF0(state); });
+    GfMenuWaveBattleAdapter::create(gauge, 10, true, [this](int) {
         {
             ui::UIObjectAcc bg(m_handle, "IMG_bg");
             bg.startAnimation("out", false);

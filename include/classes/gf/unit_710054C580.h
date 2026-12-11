@@ -15,6 +15,7 @@
 #include "MicroUpdater.h"
 #include <new>
 #include <unordered_set>
+#include <vector>
 #include "mm/mtl/StlAllocator.h"
 
 namespace fw { class Message; }
@@ -429,6 +430,70 @@ public:
     unsigned char pad_0[0x40];
 };
 
+// what GfWaveBattleParty's constructor news at 0x8 (constructor fn_7100540860): a list of {id, count} pairs
+// (pointers, from its 0x8). The wave objective's count (GfMenuWaveBattleAdapter) asks it for its enemy's. No symbol,
+// RTTI or donor names it (the class name is not the original's).
+class GfWaveBattleCountList {
+public:
+    // the count kept for id, -1 when it has none
+    int fn_7100540C80(unsigned short id) const;
+};
+
+// Switch 2 only (Mercenaries Plus): 0x70 bytes (constructor fn_7100559D50) at GfWaveBattleParty's 0x38: the party's
+// three bonus levels (Mnu300's power, armor and haste values and gauges, through GfMenuWaveBattleAdapter). No symbol,
+// RTTI or donor names it (the class name is not the original's).
+class GfWaveBattleBonus {
+public:
+    // the three values (their 0x14 by 0x20 over 0x8, ...)
+    int fn_710055A5E0() const;
+    int fn_710055A600() const;
+    int fn_710055A620() const;
+    // the same three as gauges: the value, and whether it reached its top (always true)
+    bool fn_710055A6A0(int& value, bool& top) const;
+    bool fn_710055A6D0(int& value, bool& top) const;
+    bool fn_710055A700(int& value, bool& top) const;
+};
+
+// Switch 2 only (Mercenaries Plus): 0x68 bytes (constructor fn_710055A730) at GfWaveBattleParty's 0x40: the fever
+// gauge Mnu303 shows (through GfMenuWaveBattleAdapter). No symbol, RTTI or donor names it (the class and field names
+// are not the original's).
+class GfWaveBattleFever {
+public:
+    // the gauge in percent: its 0x34 over its 0x30, 0 when empty, 100 when full
+    int fn_710055AAB0() const;
+
+    unsigned char pad_0[0x64];
+    bool m_running;  // 0x64: the gauge's adapter tells its listener 0 when the full gauge runs while this is set
+};
+
+// Switch 2 only (Mercenaries Plus): 0x28 bytes (constructor fn_710056AE10 clears it and reads the MP_Common "Value"
+// row 51 into its 0x14) at GfWaveBattleParty's 0x78: the battle clock Mnu302 shows (through
+// GfMenuWaveBattleAdapter). No symbol, RTTI or donor names it (the class and field names are not the original's).
+class GfWaveBattleClock {
+public:
+    unsigned char pad_0[0xC];
+    float m_seconds;  // 0xC: the time Mnu302 shows (minutes and seconds)
+};
+
+// Switch 2 only (Mercenaries Plus): the wave's objective GfWaveBattleParty keeps at 0x80 (its constructor clears it).
+// No symbol, RTTI or donor names it (the class and field names are not the original's).
+class GfWaveBattleObjective {
+public:
+    // one condition: how many of which enemy, and its text (GfMenuWaveBattleAdapter shows the first)
+    struct Condition {
+        unsigned short m_count;
+        unsigned short m_enemyId;  // GfWaveBattleCountList's id
+        unsigned char pad_4[0x4];
+        const char* m_text;
+    };
+
+    unsigned char pad_0[0xA];
+    unsigned short m_messageId;  // 0xA: its menu_mercenaries_plus_ms row; 0 hides the objective text
+    unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
+    unsigned char pad_d[0x3];
+    std::vector<Condition*, mm::mtl::StlAllocator<Condition*> > m_conditions;  // 0x10
+};
+
 class GfWaveBattleParty {
 public:
     // the owner and four of GfWaveBattleWork's objects (its 0x18, 0x30, 0x58, 0x60 and 0x70)
@@ -449,7 +514,9 @@ public:
     // gevMapjump calls it (code in unit_7100556340)
     void fn_7100556C90();
 
-    unsigned char pad_0[0x10];
+    unsigned char pad_0[0x8];
+    // 0x8: the constructor news it (fn_7100540860) (the name is not the original's)
+    GfWaveBattleCountList* m_countList;
     // 0x10: its hit shapes (GfWaveBattleHitWorld's header: the party holds them); the wave hit components
     // (unit_71005B5DC0) make and let go of their shapes through it (the name is not the original's)
     GfWaveBattleHitWorld* m_hitWorld;
@@ -460,10 +527,16 @@ public:
     GfWaveBattleGameSpeed* m_gameSpeed;
     unsigned char pad_28[0x8];
     GfWaveBattleArtsScene* m_artsScene;  // 0x30: the constructor news it (GfWaveBattleArtsScene's constructor)
-    unsigned char pad_38[0x28];
+    // 0x38 and 0x40: the constructor news them (fn_7100559D50, fn_710055A730) (the names are not the original's)
+    GfWaveBattleBonus* m_bonus;
+    GfWaveBattleFever* m_fever;
+    unsigned char pad_48[0x18];
     // 0x60: the constructor news it (fn_710056C9E0, with the owner) (the name is not the original's)
     GfWaveBattleMenuCaller* m_menuCaller;
-    unsigned char pad_68[0x20];
+    unsigned char pad_68[0x10];
+    // 0x78: the constructor news it (fn_710056AE10); 0x80: none until a wave sets it (the names are not the original's)
+    GfWaveBattleClock* m_clock;
+    GfWaveBattleObjective* m_objective;
     // what GfWaveBattleWork's constructor hands to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
     // original's)
     void* m_menuTarget;

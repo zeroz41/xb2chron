@@ -1,6 +1,6 @@
 #include "classes/gf/unit_71004CAAB0.h"
 #include "classes/gf/unit_710054C580.h"
-#include "classes/gf/unit_71003B63E0.h"
+#include "classes/gf/GfMenuWaveBattleAdapter.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfMenuAdapterManager.h"
 #include "classes/gf/GfMenuReferenceAdapter.h"
@@ -580,8 +580,8 @@ void GfMenuObjMnu302Time::initialize() {
                 listener->release();
             }
         }
-        fn_71003B6480(time.searchChild("TXT_time"), 0x12, true, nullptr);
-        fn_71003B6480(time.searchChild("TXT_time_shadow"), 0x12, true, nullptr);
+        GfMenuWaveBattleAdapter::create(time.searchChild("TXT_time"), 0x12, true, nullptr);
+        GfMenuWaveBattleAdapter::create(time.searchChild("TXT_time_shadow"), 0x12, true, nullptr);
     }
     GfMenuObject::initialize();
     fn_71004CCE20();
