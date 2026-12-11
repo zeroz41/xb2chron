@@ -25,6 +25,15 @@ bool getUpperHitCollision(mm::Vec3& hit, const mm::Vec3& from, float height);
 // a collision hit below `from` (down to `depth`), written to `hit`; false when nothing is hit
 bool getUnderHitCollision(mm::Vec3& hit, const mm::Vec3& from, float depth);
 
+// Switch 2's amiibo helpers (between getHitCollision and debugUTF8ToSJIS, so gf::util's; placeholder names): each one
+// forwards to fw::TUnk_E1D820's singleton when it exists
+// fn_71006602A0: starts reading (TUnk_E1D820::fn_7100154B00); true
+bool fn_71006602A0();
+// fn_71006602D0: the reading's state: 0 none (or no reader), 1 failed (fn_7100154A90), 2 a figure read (byte 0x309)
+int fn_71006602D0();
+// fn_7100660340: stops reading (TUnk_E1D820::fn_7100154C60); true
+bool fn_7100660340();
+
 }}  // namespace gf::util
 
 #endif
