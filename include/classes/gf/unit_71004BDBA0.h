@@ -5,6 +5,7 @@
 #include "classes/ui/UIObjectListener.h"
 #include "gf/MenuOffset.h"
 #include "gf/GfMenuSequence.h"
+#include "gf/GfMenuObjUtil.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfMenuCallContext; }
@@ -39,9 +40,29 @@ public:
     virtual ~GfMenuObjMnu306MissionDetails();  // slot 0
     // static calls on the menu attached under 0x8E, the id its initialize (fn_71004BEA70) attaches it under:
     // GfWaveBattleMenuContexts calls them (the names are placeholders)
+    class MainListener;
+    virtual void initialize();  // slot 2
+    virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    // starts context on the attached menu and shows it (event 0x21) unless it is missing or terminated
     static void fn_71004BF060(GfMenuCallContext* context);
+    // hides it (event 0x22) unless it is missing or terminated
     static void fn_71004BF0F0();
-    unsigned char pad_28[0xC0];  // its fields are not written yet
+    // (the field names below are not the original's)
+    unsigned int m_main;  // LAY_main, which initialize attaches under 0x8E
+    GfMenuObjUtil::CtrlParam m_fadeIn;   // the listener's show (event 0x21): cmn_fade_motion_lr fade_in_r_early
+    GfMenuObjUtil::CtrlParam m_fadeOut;  // the listener's hide (event 0x22): fade_out_r_early, start flags 10
+};
+
+// table lbl_7100E3A168: LAY_main's listener (the name is not the original's)
+class GfMenuObjMnu306MissionDetails::MainListener : public ::ui::UIObjectListener {
+public:
+    MainListener(GfMenuObjMnu306MissionDetails* owner) : m_shown(0), m_reserved10(), m_owner(owner) {}
+    virtual ~MainListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    int m_shown;  // 1 from the show (0x21) until a hide (0x22) or event 1: events 3 and 0xC then hide LAY_main
+    unsigned char m_reserved10[0xC];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjMnu306MissionDetails* m_owner;
 };
 
 // table lbl_7100E3A2E0, 0x378 bytes, layout "mnu308_mercenary_plus_rpt", constructor fn_71004C1660

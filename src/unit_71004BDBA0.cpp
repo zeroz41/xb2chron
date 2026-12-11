@@ -1,6 +1,7 @@
 #include "classes/gf/unit_71004BDBA0.h"
 #include "classes/gf/unit_71003B8920.h"
 #include "classes/gf/unit_71003B8BF0.h"
+#include "classes/gf/unit_71003B63E0.h"
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuPosAdapter.h"
@@ -229,6 +230,37 @@ bool GfMenuObjMnu324HelpHud::fn_71004BE920(float deltaTime) {
     GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
     return true;
 }
+
+void GfMenuObjMnu306MissionDetails::finalize() {
+    GfMenuObject::finalize();
+}
+
+void GfMenuObjMnu306MissionDetails::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
+}
+
+void GfMenuObjMnu306MissionDetails::fn_71004BF060(GfMenuCallContext* context) {
+    unsigned int handle = GfMenuObject::getAttachedObject(0x8E);
+    ui::UIObjectAcc acc(handle);
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        GfMenuObject::startCallContext(context, 0x8E, handle);
+        ui::EventData event;
+        event.m_type = 0x21;
+        GfMenuObject::sendEvent(handle, event, 0.0f);
+    }
+}
+
+void GfMenuObjMnu306MissionDetails::fn_71004BF0F0() {
+    unsigned int handle = GfMenuObject::getAttachedObject(0x8E);
+    ui::UIObjectAcc acc(handle);
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        ui::EventData event;
+        event.m_type = 0x22;
+        GfMenuObject::sendEvent(handle, event, 0.0f);
+    }
+}
+
+GfMenuObjMnu306MissionDetails::~GfMenuObjMnu306MissionDetails() {}
 
 bool GfMenuObjMnu304PcStatus::fn_71004C0C70(GfMenuCallContext* context) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8B));
