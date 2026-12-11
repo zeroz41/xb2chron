@@ -87,7 +87,7 @@ public:
     void releaseData() {
         if (m_allocType == 1) {
             if (m_data != nullptr && m_outData == nullptr) {
-                if (mtl::MemManager::fn_7100BDA6E0(m_allocHandle, true)) {
+                if (mtl::MemManager::valid(m_allocHandle, true)) {
                     if (m_data != nullptr) {
                         mtl::MemManager::deallocate(m_data, 0, false);
                         m_data = nullptr;

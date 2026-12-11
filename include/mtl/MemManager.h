@@ -66,12 +66,11 @@ public:
     // the handle's allocator's log (log_section's work under the critical section)
     static void log(ALLOC_HANDLE handle, bool flag, MemoryInfo* info);
     static void log_section(ALLOC_HANDLE handle, bool flag, MemoryInfo* info);
-    // whether the handle names a region whose allocator is valid (valid_section's work under the critical section)
-    static bool valid(const ALLOC_HANDLE& handle, bool flag);
+    // whether the handle names a region whose allocator is valid. Switch 2 (0x7100BDA6E0): valid_section's checks on
+    // the handle's slot of _region with no lock around them, the handle taken by value (its callers copy it to the
+    // stack; ml::FileHandleTh::releaseData calls it where Switch 1 called valid)
+    static bool valid(ALLOC_HANDLE handle, bool flag);
     static bool valid_section(const ALLOC_HANDLE& handle, bool flag);
-    // Switch 2's validity test (0x7100BDA6E0): valid_section's checks with no lock around them, the handle taken by
-    // value (its callers copy it to the stack). ml::FileHandleTh::releaseData calls it where Switch 1 called valid
-    static bool fn_7100BDA6E0(ALLOC_HANDLE handle, bool flag);
     // a new allocator of size bytes in the memory at p (the type's default, 1: a DlAllocator)
     static ALLOC_HANDLE create(void* p, unsigned long size, const char* name, bool flag, AllocatorType type);
     static ALLOC_HANDLE create(void* p, unsigned long size, const char* name, bool flag);
@@ -105,8 +104,13 @@ public:
     // Switch 2 takes the handle by value: a caller passing a handle it holds copies it first (ml::DrIBLColiAcc's
     // constructor its parameter, StlAllocator's default its product memory handle)
     static ::mm::mtl::IAllocator* getAllocator(ALLOC_HANDLE handle);
-    // the region whose memory holds p, searched from the handle's region (none: every region)
-    static Region* getArea_section(const ALLOC_HANDLE& handle, const void* p);
+    // the region whose memory holds p, searched from the handle's region (none: every region). Switch 2
+    // (0x7100BD98A0) adds flag: set, a region whose allocator is kind 3 does not count (deallocate_section passes
+    // true, reallocate false; the parameter's name is not the original's)
+    static Region* getArea_section(const ALLOC_HANDLE& handle, const void* p, bool flag);
+    // Switch 2: the handle's region (its slot of _region while in use), else nullptr; no test of handle 0 (the
+    // callers in 0x710072FBB0.. read a region's allocated sizes with it; the name is not known)
+    static Region* fn_7100BD9F10(ALLOC_HANDLE handle);
 
     // Switch 2: a region constructed in a free slot of _region, its handle its slot + 1, under the handle lock and
     // the allocation lock's write side (create's two forms call it; the name is not known)
