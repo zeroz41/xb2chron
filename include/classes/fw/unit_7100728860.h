@@ -1,6 +1,10 @@
 #ifndef CLASSES_FW_UNIT_7100728860_H
 #define CLASSES_FW_UNIT_7100728860_H
 
+#include <unordered_map>
+#include "ml/StlCustomAllocator.h"
+#include "mm/threading/SpinLock.h"
+
 namespace fw { class UpdateInfo; }
 namespace mtl { class ALLOC_HANDLE; }
 namespace mm { class Mat44; }
@@ -32,6 +36,48 @@ struct SoundPlayParam {
     SoundCategory m_category;  // 0x108
     int m_param;  // 0x10C: playBgm's int parameter, -1 otherwise
 };
+// a sound the library plays, by its handle (the value of SoundLibrary::m_instances: 0x1B0 bytes, 16-byte aligned;
+// the emplace copies it whole). Only the fields the handle queries read are named; the type's and fields' names are
+// not the original's
+struct alignas(16) SoundInstance {
+    int m_state;  // nonzero while the sound exists (fn_710072AC40, SoundManager::isValid's)
+    unsigned char pad_4[0x54];
+    float m_volume;  // 0x58: fn_710072BA40 (SoundManager::getVolume's), 0 without the sound
+    unsigned char pad_5c[0x4];
+    float m_playTime;  // 0x60: fn_710072B380 (getPlayTime's), 0 without the sound
+    unsigned char pad_64[0x8];
+    SoundCategory m_category;  // 0x6C: fn_710072C500 (SoundManager::setCategory's) stores it
+    unsigned char pad_70[0x8];
+    bool m_categoryChanged;  // 0x78: fn_710072C500 sets it with the category
+    unsigned char pad_79[0x3];
+    float m_totalTime;  // 0x7C: fn_710072B4C0 (getTotalTime's), -1 without the sound
+    unsigned char pad_80[0x120];
+    // 0x1A0: state bits. 0x20 and 0x40 are pause states: fn_710072B100 (isPause) is true when either is set,
+    // fn_710072AE60 (pause / pauseAll) tests and clears 0x20 when it resumes
+    unsigned int m_flags;
+    unsigned char pad_1a4[0xC];
+};
+// the sound system's object (0x139D0 bytes; fn_7100728870 makes it, its constructor is fn_710072E4F0). Only the
+// sound table is named; the type's and fields' names are not the original's
+class SoundLibrary {
+public:
+    typedef std::unordered_map<unsigned long, SoundInstance, std::hash<unsigned long>, std::equal_to<unsigned long>,
+                               ml::StlCustomAllocator<std::pair<const unsigned long, SoundInstance>>>
+        InstanceMap;
+    unsigned char pad_0[0xF8];
+    // 0xF8: the playing sounds by handle (the constructor gives its allocators the library's memory handle,
+    // lbl_71011BEFC4, and a load factor of 1)
+    InstanceMap m_instances;
+    unsigned char pad_130[0xA350];
+    // 0xA480: taken around the sound table's queries and changes (fn_710072B100, fn_710072AE60)
+    mm::threading::SpinLock m_instanceLock;
+    unsigned char pad_a484[0x954C];
+
+    // whether the sound of that handle is paused (fn_710072B0E0's, SoundManager::isPause)
+    bool fn_710072B100(unsigned long handle);
+};
+// the sound system's object, null until fn_7100728870 makes it (lbl_71011BEFC8; the name is not the original's)
+extern SoundLibrary* s_soundLibrary;
 // plays a stream ("stream/" names under "/bgm/", "/event/", "/blade/" or "/voice/"): SoundManager::playBgm's; the
 // handle, ~0 for none. paused: SoundManager::playBgm's flag, or the manager paused; the last argument is 0 at every
 // call and not read

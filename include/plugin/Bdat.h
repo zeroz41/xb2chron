@@ -43,6 +43,19 @@ int getIdTop(unsigned char* fp);
 int getIdEnd(unsigned char* fp);
 int getIdCount(unsigned char* fp);
 unsigned short getMemberSize(unsigned char* fp);  // the table's number of columns
+// Switch 2's by-index member calls, out of line (placeholder names; bdat's unit holds them; CBdatWrapper::
+// fn_71001E71A0 reads every column through them):
+// the member at that index (Switch 1's static getMember(fp, int): the member table entry, 6 bytes each)
+unsigned char* fn_710074CDF0(unsigned char* fp, int member);
+// an array member's element count by index, 0 for other kinds (Switch 1's static getArrayCount on that member)
+int fn_710074D940(unsigned char* fp, int member);
+// getArrayVal by member index (row id range, array kind and element index checked like getArrayVal's)
+unsigned long fn_710074D680(unsigned char* fp, int member, int id, int index);
+// a member's kind, the first byte of its info (1 scalar, 2 array, 3 flag): the member table entry starts with the
+// info's offset in the table. fn_71001E71A0 reads it inline (the name is not the original's)
+inline unsigned char getMemberKind(unsigned char* fp, const void* member) {
+    return fp[*static_cast<const unsigned short*>(member)];
+}
 // the named member (column) of a table; null when the table has none
 unsigned char* getMember(unsigned char* fp, const char* name);
 // a row's value of the named column, in 64 bits: a string column's text address, a number column's value (0 when
