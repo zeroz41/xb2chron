@@ -241,7 +241,7 @@ float GetBladeCoolTime(int blade);
 // 2.0.0's symbols name it. A free function of the Utility namespace: it
 // sits in Utility's unit among its functions (no this). What it does: maps an id through the tables at
 // 0x71009B5BD0 (ids 17-23) and 0x71009B5BF0 (ids 20-25) to a blade id; GROUP_BLADE_DATA::GetTrustRank passes its
-// blade's id when BattleGlobal::pad_bit35 is set and asks the trust rank of the result.
+// blade's id when BattleGlobal::m_buttonChallengeAutoSuccess is set and asks the trust rank of the result.
 unsigned int GetIraDummyBladeID(unsigned int blade);
 }}  // namespace btl::Utility
 

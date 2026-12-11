@@ -468,7 +468,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
                 goto bgm_done;
             }
             CharacterManager::get()->SetupBGM(false, false);
-            id = BattleGlobal::get()->pad_83b2;
+            id = BattleGlobal::get()->m_bgmID;
             m_bgmId = id;
             current = id;
         }
