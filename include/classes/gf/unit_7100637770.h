@@ -8,14 +8,50 @@ namespace mm { class Quat; class Vec3; }
 
 namespace gf {
 
+class GF_OBJ_HANDLE;
 class GfWaveBattleHitShape;
 
 // Switch 2 only (Mercenaries Plus): what an attack is made from (fn_7100638130 makes a GfWaveBattleAttackRepeat for
 // kind 1, a GfWaveBattleAttackOnce for kind 0; the wave projectile of unit_7100639270 hands it its parameters). No
 // symbol, RTTI or donor names it (the names are not the original's).
+// The fields up to 0x6B become the attack's hit record (fn_7100637890 copies them); fn_7100638230 (enemy, MP_En_Skill)
+// and fn_71006389A0 (player, MP_Bl_Skill) fill them from the columns named below.
 struct GfWaveBattleAttackParam {
-    // 0x0: what becomes the attack's hit record (fn_7100637890 copies it; not written yet)
-    unsigned char pad_0[0x6C];
+    // fn_71006391E0: zero up to 0x6F, m_owner 1, m_shapeKind 0 (the shape's parameters are left as they are)
+    GfWaveBattleAttackParam();
+
+    mm::Vec3 m_cameraShake;           // 0x0: "CameraShakeMagunitudeX/Y/Z"
+    GF_OBJ_HANDLE* m_attacker;        // 0x10: the attacker's handle (its object's m_handle)
+    unsigned int m_hitEffect;         // 0x18: "HitEff"
+    unsigned int m_skillId;           // 0x1C: the MP skill row
+    unsigned int m_arts;              // 0x20: enemy only: its CHR_EnParam "ArtsNum<n>" for the arts in use
+    int m_attackPower;                // 0x24: "AttackPower" + "AttackRatio" x the attacker's power
+    int m_downPower;                  // 0x28: player only: "DownPower" + "DownRatio" x power
+    unsigned int m_feverGaugeValue;   // 0x2C: player only: "FeverGaugeValue"
+    int m_hatePower;                  // 0x30: player only: "HatePower" + "HateRatio" x power
+    unsigned int m_roleSkillValue;    // 0x34: player only: "RoleSkillValue"
+    unsigned int m_spSkillValue;      // 0x38: player only: "SPSkillValue"
+    unsigned int m_spSkillValueFever; // 0x3C: player only: "SPSkillValueByFeverTime"
+    float m_effectRate;               // 0x40: player only: its effect work's sixth sum / 100, clamped to 0..1
+    float m_hitStopDuration;          // 0x44: "HitStopDuration"
+    float m_knockBackDistance;        // 0x48: "KnockBackDistance"
+    float m_knockBackDuration;        // 0x4C: "KnockBackDuration"
+    float m_blowAwayDuration;         // 0x50: enemy: "BlowAwayDuration" (player: 0)
+    float m_cameraShakeDuration;      // 0x54: "CameraShakeDuration"
+    float m_cameraShakeInterval;      // 0x58: "CameraShakeInterval"
+    float m_falloff;                  // 0x5C: fn_7100560600 of the attacker's rate
+    unsigned char m_side;             // 0x60: 0 enemy; player 1, 2 with its pad slot enabled
+    unsigned char m_attr;             // 0x61: the attack's element
+    unsigned char m_hitType;          // 0x62: player only: "HitType"
+    unsigned char m_role;             // 0x63: player only: its chara data's role
+    unsigned char m_hitKind;          // 0x64: what the caller passes
+    unsigned char m_artsKind;         // 0x65: player only: 4 SP skill, 5 its final blow, else by the caller
+    bool m_fromBullet;                // 0x66: what the caller passes (true for a projectile's attack)
+    bool m_attachElementalBall;       // 0x67: player only: flag AttachElementalBall
+    bool m_finalBlow;                 // 0x68: player only: flag FinalBlowOfSPSkill
+    bool m_hasBullet;                 // 0x69: "BulletID" is not 0
+    bool m_spSkill;                   // 0x6A: player only: flag SPSkill
+    bool m_useStrengthPower;          // 0x6B: flag UseStrengthPower
     int m_kind;           // 0x6C: 0 once, 1 repeated
     float m_duration;     // 0x70: GfWaveBattleAttackRepeat: how long it lasts
     float m_interval;     // 0x74: GfWaveBattleAttackRepeat: how often it hits again
