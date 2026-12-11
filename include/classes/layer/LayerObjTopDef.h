@@ -13,6 +13,10 @@ namespace layer {
 // table 0x7100B7FE98
 class LayerObjTopDef : public ::layer::LayerObjMesh {
 public:
+    // an object of a "LAHD" resource: m_objType 1, displayed, then workIconCreate last (Switch 2: out of line,
+    // 0x710091ACE0; LayerObjManager::createStaticObj calls it; not written: the LayerObjWork table it installs
+    // before its m_resTex-like member at 0x4B0 is built is not placed yet)
+    explicit LayerObjTopDef(const void* resource);
     virtual ~LayerObjTopDef();  // slot 0
     void finalRender();
     virtual void resourceInit();  // slot 3

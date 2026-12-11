@@ -824,6 +824,16 @@ LayerBase* LayerObjManager::createObj(const void* resource) {
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
 }
+LayerBase* LayerObjManager::createStaticObj(const void* resource) {
+    const LyrFormatHeader* header = static_cast<const LyrFormatHeader*>(resource);
+    if (header->m_magic == 'DHAL' && header->m_version == 10001) {
+        return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopDef(resource);
+    }
+    if (header->m_magic == 'SPAL' && header->m_version == 10001) {
+        return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopLayout(resource);
+    }
+    return nullptr;
+}
 LayerBase* LayerObjManager::createMaskObj(const void* resource) {
     ml::CS cs(getCriticalSection());
     LayerBase* obj = createStaticMaskObj(resource);
@@ -1057,8 +1067,8 @@ void LayerObjPlace::placeReset_Srt(LayerResNode* node) {
     node->m_scl.x = node->m_scl.y = 1.0f;
 }
 void LayerObjPlace::placeReset_Pos_Srt(LayerResNode* node) {
-    node->m_pos = LayerResNode::Pair(0.0f, 0.0f);
-    node->m_scl = LayerResNode::Pair(1.0f, 1.0f);
+    node->m_pos.x = node->m_pos.y = 0.0f;
+    node->m_scl.x = node->m_scl.y = 1.0f;
     node->m_rot = LayerResNode::Pair(0.0f, 0.0f);
 }
 void LayerObjPlace::placeReset_Col(LayerResNode* node) {
@@ -1394,6 +1404,15 @@ void LayerObjTopFont::finalRender() {
         shdManager->setupTexture(*icon->getTexture(0), static_cast<LayerSamplerType>(m_texFilterType), 0);
         shdManager->renderInstaceQuadsIndex(m_work->m_iconNum);
     }
+}
+LayerObjTopLayout::LayerObjTopLayout(const void* resource) : m_sortObj(this) {
+    m_objType = 3;
+    m_stateFlags |= STATE_DISP;
+    workLayoutCreate(resource);
+}
+LayerObjTopLayout::LayerObjTopLayout() : m_sortObj(this) {
+    m_objType = 3;
+    m_stateFlags |= STATE_DISP;
 }
 LayerObjTopLayout::~LayerObjTopLayout() {
     baseRelease();
