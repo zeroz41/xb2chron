@@ -2379,9 +2379,9 @@ unsigned int DevGraphNx::thDestroy(void*, void*) {
 }
 
 bool DevGraphNx::initGL() {
+    int size;  // declared first: its slot is the one nearest the frame pointer
     bool result = mm::mtl::PtrSingleton<grlib::CGLibManager>::get()->deviceInit();
     DevFileParamTh param;
-    int size;
     param.m_hMem = MlMem::getProductMem();
     param.m_path = s_sasakiFontName.m_str;
     void* data = DevFileTh::readFileBlock(param, &size, nullptr);
@@ -2389,6 +2389,12 @@ bool DevGraphNx::initGL() {
     dev->m_fontData = data;
     if (data != nullptr) {
         dev->m_font.construct(data, size);
+        // Switch 2: the font keeps its own copy, the file's data is freed at once
+        dev = static_cast<DevGraphNx*>(get());
+        if (dev->m_fontData != nullptr) {
+            mtl::MemManager::deallocate(dev->m_fontData, 0, false);
+            static_cast<DevGraphNx*>(get())->m_fontData = nullptr;
+        }
     }
     return result;
 }
