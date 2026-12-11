@@ -84,6 +84,15 @@ public:
         m_flags[word] &= ~mask;
     }
 
+    // tests one flag in its word, word index and mask first as resetAt has them (FixedObjectAllocator<, 40>'s
+    // destructor in ml::DevFileArchiveNx::Param's, 0x7100BA3D20: lsr, lsl, ldr, tst with the mask kept for the bic;
+    // the name is not the original's)
+    bool testWord(unsigned int index) const {
+        unsigned int word = index >> 5;
+        unsigned int mask = 1UL << (index & 31UL);
+        return (m_flags[word] & mask) != 0;
+    }
+
     // tests one flag in its word (FixedObjectAllocator<mtl::MemManager::Region, 512>'s allocate, inlined into
     // mtl::MemManager::fn_7100BD8180, reads word index >> 5 with mask 1 << index; the name is not the original's)
     bool testAt(unsigned int index) const {

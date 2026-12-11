@@ -3578,7 +3578,7 @@ bool DevFileJobValidArcNxTh::asyncUpdate() {
 }
 
 void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
-    for (long i = 0; i < name.m_nLen; i++) {
+    for (int i = 0; i < name.m_nLen; i++) {
         if (name.m_str[i] == '\\') {
             name.m_str[i] = '/';
         }
@@ -3592,7 +3592,7 @@ void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
     }
     int start = pos == -1 ? 0 : pos;
     if (start < name.m_nLen) {
-        for (long i = start; i < name.m_nLen; i++) {
+        for (int i = start; i < name.m_nLen; i++) {
             if (static_cast<unsigned char>(name.m_str[i]) > 0x80) {
                 return;
             }
@@ -3911,10 +3911,13 @@ void DevFileTh::Impl::tail() {
 
 void DevFileTh::Impl::appendRequest(DevFileJobTh* job) {
     CS lock(m_jobCs);
+    if (job->m_handle->m_lookUpPath) {
+        PathUtil::getFilePtrFromPath(job->m_handle->m_path);
+    }
     bool inserted = false;
     for (mm::mtl::FixedList<DevFileJobTh*, 640>::iterator it = m_jobs[0].begin(); it != m_jobs[0].end(); ++it) {
         FileHandleTh* queued = (*it)->m_handle;
-        if (job->m_handle < queued) {
+        if (job->m_handle->m_prio < queued->m_prio) {
             m_jobs[0].insert(it, job);
             inserted = true;
             break;
@@ -5495,7 +5498,34 @@ DevGraph::~DevGraph() {}
 }  // namespace ml
 
 namespace mm {
-Sphere::~Sphere() {}
+// the box of m_size placed by m_rot and m_pos. Switch 1 multiplies the rotation into a matrix it never initialized
+// (its rows come out of 0 * 0); Switch 2's compiler folds those products to NaN and stores only m_pos as defined.
+void Sphere::getOBB(mm::Obb& obb) const {
+    float x2 = m_rot.x + m_rot.x;
+    float y2 = m_rot.y + m_rot.y;
+    float z2 = m_rot.z + m_rot.z;
+    Mat44 rot;
+    rot.m[0][0] = 1.0f - (m_rot.y * y2 + m_rot.z * z2);
+    rot.m[0][1] = m_rot.x * y2 + m_rot.w * z2;
+    rot.m[0][2] = m_rot.x * z2 - m_rot.w * y2;
+    rot.m[0][3] = 0.0f;
+    rot.m[1][0] = m_rot.x * y2 - m_rot.w * z2;
+    rot.m[1][1] = 1.0f - (m_rot.x * x2 + m_rot.z * z2);
+    rot.m[1][2] = m_rot.y * z2 + m_rot.w * x2;
+    rot.m[1][3] = 0.0f;
+    rot.m[2][0] = m_rot.x * z2 + m_rot.w * y2;
+    rot.m[2][1] = m_rot.y * z2 - m_rot.w * x2;
+    rot.m[2][2] = 1.0f - (m_rot.x * x2 + m_rot.y * y2);
+    rot.m[2][3] = 0.0f;
+    rot.m[3][0] = 0.0f;
+    rot.m[3][1] = 0.0f;
+    rot.m[3][2] = 0.0f;
+    rot.m[3][3] = 1.0f;
+    Mat44 mat;
+    mat = mat * rot;
+    mat.setTransRow(m_pos);
+    obb.setMat(mat, m_size);
+}
 }  // namespace mm
 
 namespace ml {

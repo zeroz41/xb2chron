@@ -9,6 +9,7 @@
 namespace mm { namespace mtl { class IAllocator; } }
 namespace ml { class IWorkEvent; }
 namespace ml { class DevFileParamTh; }
+namespace ml { enum FILE_PRIO : int; }
 
 namespace ml {
 // a file request of the file thread (DevFileTh::readFile returns one). Only the fields FileResTh::OnFileEvent reads
@@ -132,7 +133,11 @@ public:
     // original's)
     void** m_outData;
     int* m_outSize;
-    unsigned char pad_80[0x14];
+    // 0x80: the request's priority, setup copies DevFileParamTh's m_prio (10 when it has no parameter's);
+    // DevFileTh::Impl::appendRequest queues a request before the first one with a greater value (the name is not
+    // the original's)
+    FILE_PRIO m_prio;
+    unsigned char pad_84[0x10];
     // 0x94: the file's path (DevFileReaderTh::asyncUpdate passes it to PathUtil::getFilePtrFromPath); its length is
     // not known: it runs to the next known field
     char m_path[0x12C];
@@ -153,7 +158,9 @@ public:
     int m_writeResult;
     unsigned char pad_1f0[0x8];
     bool pad_1f4;  // cleared by DevFileTh::Impl::rfClose
-    bool pad_1f9_sw2;  // Switch 2 only, at 0x1F9 (setup clears it after pad_1f4)
+    // Switch 2 only, at 0x1F9 (setup clears it after pad_1f4): when set, DevFileTh::Impl::appendRequest looks the
+    // path up with PathUtil::getFilePtrFromPath before queueing the request (the name is not the original's)
+    bool m_lookUpPath;
     bool pad_1f5;  // stored atomically by DevFileTh::Impl::writeFile when pad_14 or m_size is positive
     unsigned char pad_1f6[0x3];
     bool pad_1f9;  // stored atomically by DevFileTh::Impl::writeFile when its last argument is negative

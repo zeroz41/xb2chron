@@ -15,7 +15,8 @@ namespace mm {
 // th_dev_file_nx, so the destructor is defined there.
 class Sphere : public ::mm::PrimBase {
 public:
-    virtual ~Sphere();  // slot 0
+    // inline: its D2 becomes PrimBase's (table slot 0 is PrimBase::~PrimBase) and the D0 inlines it to a sized delete
+    virtual ~Sphere() {}  // slot 0
     virtual void getOBB(mm::Obb&) const;  // slot 2
     // the box from getPos() - radius to getPos() + radius: Switch 2 adds and subtracts on all four lanes, the
     // radius splat into each (ld1r, fadd/fsub v.4s), and reads the radius again after the second getPos()

@@ -14,15 +14,16 @@ namespace mm { namespace mtl {
 
 // N objects of T in place, a flag per slot (mm_mtl/internal/fixed_object_allocator.h; its assertions name the count
 // `m_allocated` and test `valid_pointer(p)`). The class's name follows the file's; it and the other members' names
-// are not the original's. Layout per ml::DevFileArchiveNx::Param (T of 0x118 bytes, N 16).
+// are not the original's. Layout per ml::DevFileArchiveNx::Param (T of 0x118 bytes, N 40 on Switch 2).
 template <typename T, unsigned long N>
 class FixedObjectAllocator {
 public:
     FixedObjectAllocator() : m_allocated(0), m_capacity(N) { m_used.reset(); }
+    // each flag in its word: ml::DevFileArchiveNx::Param's destructor (N 40, 0x7100BA3D20) indexes the word by i >> 5
     ~FixedObjectAllocator() {
         for (unsigned int i = 0; i < m_capacity; i++) {
-            if (m_used.test(i)) {
-                m_used.reset(i);
+            if (m_used.testWord(i)) {
+                m_used.resetAt(i);
             }
         }
         m_allocated = 0;
