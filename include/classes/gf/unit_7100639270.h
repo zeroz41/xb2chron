@@ -31,6 +31,14 @@ public:
     // slot 2: one step (reads the info's m_deltaTime)
     virtual void update(const fw::UpdateInfo& info) = 0;
 
+    // deletes it when it lives (inline: the projectile list's clear and remove call slot 1 with no null check, as
+    // `delete this` does; the name is not the original's)
+    void release() {
+        if (m_flags & 1) {
+            delete this;
+        }
+    }
+
     // 0x8: bit 0 set while it lives (the list deletes the live ones when the party is cleaned up)
     unsigned int m_flags;
 };
