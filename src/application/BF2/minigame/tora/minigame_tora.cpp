@@ -6,6 +6,8 @@
 #include "classes/gf/GfDataManager.h"
 #include "classes/gf/GfAllocator.h"
 #include "csvb/CsvbData.h"
+#include "mm/mtl/FixStr.h"
+#include "classes/fw/SoundResource.h"
 #include <string.h>
 #include <math.h>
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
@@ -142,6 +144,24 @@ void effect_move(void* task) {
     t->m_y += t->m_vy - m->m_scrollSpd / 256;
     if (t->m_y < 0 || (t->m_life != 0 && --t->m_life == 0)) {
         m->m_task->remove(t);
+    }
+}
+
+void minigame::playbgm(int no) {
+    if (m_bgm != static_cast<fw::SoundManager::Handle>(-1)) {
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopBgm(m_bgm, 0.0f);
+    }
+    mm::mtl::FixStr<64> name;
+    name.format("stream/bgm/m102%c.wav", 'a' + no);
+    m_bgm = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playBgm(name.m_str, 1.0f, false, -1,
+                                                                     static_cast<fw::SoundCategory>(17));
+    mm::mtl::PtrSingleton<fw::SoundManager>::sys()->setPitch(m_bgm, 1.0f, 0.0f);
+}
+
+void minigame::playse(int id) {
+    if (id != 0 && m_sound != nullptr) {
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playSe(id, m_sound->getSoundPack(), 1.0f,
+                                                               static_cast<fw::SoundCategory>(3));
     }
 }
 

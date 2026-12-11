@@ -832,6 +832,27 @@ void BattleCharacter::PlaySystemSE(BTL_SE se, int no, bool flag0, bool flag1) {
     }
 }
 
+// 60000-60004 stand for a sound type looked up on the character: 1, 2, its weapon's, the attribute's, its own
+// m_seType; any other type is its own answer
+int BattleCharacter::GetSeType(int type, int attr) const {
+    switch (type) {
+    case 60000:
+        type = 1;
+        break;
+    case 60001:
+        type = 2;
+        break;
+    case 60002:
+        return Utility::GetWeaponSeType(m_weaponType);
+    case 60003:
+        return Utility::GetAttrSeType(attr);
+    case 60004:
+        type = m_seType;
+        break;
+    }
+    return type;
+}
+
 bool BattleCharacter::PlaySE(BTL_SE se, int no, const mm::Vec3* pos, bool follow) {
     int attr = m_seAttribute;
     if (attr < 9) {

@@ -267,6 +267,8 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
     return true;
 }
 
+IDColiMemHandleAllocator::IDColiMemHandleAllocator() {}
+
 void* IDColiMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
     return mtl::MemManager::allocate(m_allocHandle, size, alignment, "no name", 0);
 }

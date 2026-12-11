@@ -518,6 +518,16 @@ GfObjSetupEnemy::~GfObjSetupEnemy() {
     }
 }
 
+unsigned int GfObjSetupEnemy::getFootStep() const {
+    DataObjEnemy data(getEnArrangeID());
+    return data.getFootStep();
+}
+
+unsigned int GfObjSetupEnemy::getFootStepEffect() const {
+    DataObjEnemy data(getEnArrangeID());
+    return data.getFootStepEffect();
+}
+
 void GfObjSetupEnemy::validateBy_pop_act_type(unsigned char type) {
     switch (type) {
     case 0:

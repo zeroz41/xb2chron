@@ -280,4 +280,12 @@ template mm::mtl::Vector<gf::MenuDriverInfo>::iterator mm::mtl::Vector<gf::MenuD
 
 namespace gf {
 
+void GfMenuObjPartyForm3::setFrameImage(ui::UIObjectAcc& acc, unsigned int index) {
+    if (GfMenuObjUtil::isValidExpansion(3)) {
+        acc.setAlpha(index == 1 ? 1.0f : 0.0f);
+    } else {
+        acc.setImageIndex(index);
+    }
+}
+
 }  // namespace gf

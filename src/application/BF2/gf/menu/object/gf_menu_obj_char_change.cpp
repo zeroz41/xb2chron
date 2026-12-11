@@ -277,6 +277,12 @@ void GfMenuObjCharChange::startBladeChange() {
     }
 }
 
+void GfMenuObjCharChange::dispTalentArts(bool disp) {
+    ui::UIObjectAcc acc(m_handle, "LAY_main");
+    acc.setDispChild(disp, "LAY_recast@01");
+    acc.setDispChild(disp, "LAY_talent_info");
+}
+
 void GfMenuObjCharChange::dispInfoLocal(bool disp) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     acc.setDispChild(disp, "LAY_info");

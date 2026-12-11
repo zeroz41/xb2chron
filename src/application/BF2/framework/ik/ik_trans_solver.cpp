@@ -29,6 +29,8 @@ TransLocalIkSolver* TransLocalIkSolver::create(const char* boneName, mm::mtl::In
     return solver;
 }
 
+TransLocalIkSolver::TransLocalIkSolver() : m_trans(mm::Vec3::zero), m_bone(0xFFFF) {}
+
 bool TransLocalIkSolver::setup(const char* boneName, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                anm::Pose& pose) {
     bind(frame, pose);

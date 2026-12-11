@@ -8,6 +8,7 @@ namespace idcoli {
 // table 0x7100B7F030
 class IDColiMemHandleAllocator : public ::mm::mtl::IAllocator {
 public:
+    IDColiMemHandleAllocator();  // Switch 2: out of line (0x71008F94C0; IDColiManager's constructor calls it)
     virtual ~IDColiMemHandleAllocator() {}  // slot 0
     virtual void* allocate(unsigned long, unsigned long);  // slot 2
     virtual void deallocate(void*);  // slot 3

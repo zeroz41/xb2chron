@@ -148,6 +148,10 @@ public:
     unsigned int decode_4bpp_sprt(unsigned int no, const unsigned char* data);
 
     void update_pad();
+    // plays stream/bgm/m102<'a' + no>.wav, stopping the one before (pitch 1.0, category 17)
+    void playbgm(int no);
+    // plays sound effect id of the game's sound pack (m_sound), none for id 0
+    void playse(int id);
     void draw_obj(int sprt, int cell, const _sTask* task, unsigned char prio);
 
     unsigned char pad_8[0x4];
@@ -167,7 +171,9 @@ public:
     unsigned char m_pal[16][0x30];  // 0x65C: 16 palettes of 16 RGB colours (decode_4bpp_sprt's argument >> 12)
     unsigned char pad_95C[0x904];
     const MapData* m_map;     // 0x1260: none, check_map hits nothing
-    unsigned char pad_1268[0x420];
+    unsigned char pad_1268[0x8];
+    unsigned long m_bgm;      // 0x1270: playbgm's fw::SoundManager handle, -1 for none (the name is not the original's)
+    unsigned char pad_1278[0x410];
     TBox m_tbox[16];          // 0x1688: a treasure box item task picks one (item_draw)
     unsigned char pad_1928[0x1AB8];
     unsigned char m_resultSub;    // 0x33E0: getResult reports it (| 0x100) with id 0xFFFE when m_resultFlag is set
