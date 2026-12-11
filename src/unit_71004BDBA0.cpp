@@ -12,6 +12,12 @@
 #include "gf/GfMenuObjUtil.h"
 #include "classes/gf/GfGameFlag.h"
 #include "ui/EventData.h"
+#include "gf/GfObjUtil.h"
+#include "classes/gf/GfObj.h"
+#include "classes/gf/GfComProperty.h"
+#include "classes/gf/GfComSlot.h"
+#include "classes/gf/unit_71005BA290.h"
+#include "mm/mtl/FixStr.h"
 
 namespace gf {
 
@@ -262,6 +268,228 @@ void GfMenuObjMnu306MissionDetails::fn_71004BF0F0() {
 }
 
 GfMenuObjMnu306MissionDetails::~GfMenuObjMnu306MissionDetails() {}
+
+bool GfMenuObjMnu314PcGauge::fn_71004BF1B0(GfMenuCallContext* context) {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x97));
+    ui::EventData event;
+    event.m_type = 0x21;
+    GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+    GfMenuObject::startCallContext(context, 0x97, acc.m_handle);
+    return true;
+}
+
+void GfMenuObjMnu314PcGauge::fn_71004BF230() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x97));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        ui::EventData event;
+        event.m_type = 0x22;
+        GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+    }
+}
+
+void GfMenuObjMnu314PcGauge::fn_71004BF2A0() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x97));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        ui::EventData event;
+        event.m_type = 0x100;
+        GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+    }
+}
+
+void GfMenuObjMnu314PcGauge::fn_71004BF310() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x97));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        ui::EventData event;
+        event.m_type = 0x101;
+        GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+    }
+}
+
+GfMenuObjMnu314PcGauge::GfMenuObjMnu314PcGauge(unsigned int handle)
+    : GfMenuObject(handle), m_adapters(), m_pcs() {
+    ui::UIObjectAcc(m_handle).setDispChild(false, "LAY_main");
+    for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < 7; j++) {
+            m_adapters[i][j] = nullptr;
+        }
+    }
+}
+
+GfMenuObjMnu314PcGauge::~GfMenuObjMnu314PcGauge() {}
+
+void GfMenuObjMnu314PcGauge::initialize() {
+    ui::UIObjectAcc acc(m_handle, "LAY_main");
+    unsigned int main = acc.m_handle;
+    GfMenuObject::attachExternalCall(0x97, main);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
+    listener->addRef();
+    ui::UIEventManager::get()->registObjectListener(main, listener);
+    if (listener != nullptr) {
+        listener->release();
+    }
+    for (int i = 0; i < 6; i++) {
+        GF_OBJ_HANDLE* none = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        PcParts& parts = m_pcs[i];
+        GfMenuAdapter** adapters = m_adapters[i];
+        int no = i + 1;
+        mm::mtl::FixStr<32> name;
+        int count = 0;
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(acc.searchChild(name.format("LAY_empty@%02d", no).m_str), 1, none, true)) {
+            adapters[count++] = adapter;
+        }
+        unsigned int pcHandle = acc.searchChild(name.format("LAY_pc@%02d", no).m_str);
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(pcHandle, 0, none, true)) {
+            adapters[count++] = adapter;
+        }
+        ui::UIObjectAcc pc(pcHandle);
+        parts.m_roleButton.setup(pc.searchChild(name.format("LAY_role_btn@%02d", no).m_str), false, false,
+                                 [](GF_OBJ_HANDLE* obj) -> bool {
+            if (GfObj* object = GfObjUtil::getObj(obj)) {
+                if (TUnk_E3FD40* member = object->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY)) {
+                    if (member->m_soundTriggers[0].m_ready == true) {
+                        return member->fn_71005BB7B0();
+                    }
+                }
+            }
+            return false;
+        });
+        parts.m_special.setup(pc.searchChild(name.format("LAY_special@%02d", no).m_str), false, false,
+                              [](GF_OBJ_HANDLE* obj) -> bool {
+            if (GfObj* object = GfObjUtil::getObj(obj)) {
+                if (TUnk_E3FD40* member = object->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY)) {
+                    if (member->m_soundTriggers[1].m_ready == true) {
+                        return !member->fn_71005BB7B0();
+                    }
+                }
+            }
+            return false;
+        });
+        parts.m_specialButton.setup(pc.searchChild(name.format("LAY_special_btn@%02d", no).m_str), false, false,
+                                    [](GF_OBJ_HANDLE* obj) -> bool {
+            if (GfObj* object = GfObjUtil::getObj(obj)) {
+                if (TUnk_E3FD40* member = object->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY)) {
+                    if (member->m_soundTriggers[1].m_ready == true) {
+                        return member->fn_71005BB7B0();
+                    }
+                }
+            }
+            return false;
+        });
+        unsigned int statusHandle = pc.searchChild(name.format("LAY_status@%02d", no).m_str);
+        parts.m_status.setup(statusHandle, true, true, [](GF_OBJ_HANDLE* obj) -> bool {
+            if (GfObj* object = GfObjUtil::getObj(obj)) {
+                if (TUnk_E3FD40* member = object->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY)) {
+                    return member->fn_71005BB7B0();
+                }
+            }
+            return false;
+        });
+        ui::UIObjectAcc status(statusHandle);
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_face_icon@%02d", no).m_str), 4, none, true)) {
+            adapters[count++] = adapter;
+        }
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_elem_icon@%02d", no).m_str), 3, none, true)) {
+            adapters[count++] = adapter;
+        }
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(status.searchChild(name.format("IMG_role_icon@%02d", no).m_str), 5, none, true)) {
+            adapters[count++] = adapter;
+        }
+        unsigned int gauge = status.searchChild(name.format("IMG_role_gauge@%02d", no).m_str);
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(gauge, 6, none, true)) {
+            ui::UIObjectAcc anim(gauge);
+            anim.startAnimation("progress_ctrl", true);
+            adapters[count++] = adapter;
+        }
+        gauge = status.searchChild(name.format("IMG_special_gauge@%02d", no).m_str);
+        if (GfMenuAdapter* adapter = fn_71003B8DB0(gauge, 7, none, true)) {
+            ui::UIObjectAcc anim(gauge);
+            anim.startAnimation("progress_ctrl", true);
+            adapters[count++] = adapter;
+        }
+    }
+    GfMenuObject::initialize();
+}
+
+void GfMenuObjMnu314PcGauge::finalize() {
+    GfMenuObject::finalize();
+}
+
+// GfMenuObjMnu314PcGauge::update (fn_71004BFD40) is not written: its closest candidate (the four parts' update in a
+// loop over m_pcs) differs only in where the last part's erase of its first job is placed (the original stores the
+// size 0 at the loop latch). DispItem's jobs fn_71004C09B0 and fn_71004C0A90 are not written either (the 0.1 s time
+// is stored after the 0x80000 methods in the original). fn_71004C0380 and fn_71004C0570 call slot 3 of an adapter
+// class (table lbl_7100E31EA8) that no header declares yet.
+void GfMenuObjMnu314PcGauge::reloadParam() {
+    GfMenuObject::reloadParam();
+}
+
+void GfMenuObjMnu314PcGauge::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
+    ui::UIObjectAcc acc(handle);
+    switch (event.m_type) {
+    case 0x21: {
+        acc.setDisp(true);
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_up_down"; param.m_motion = "fade_in_down";
+        param.m_setDefault = true;
+        param.m_startFlags = 8;
+        GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+        break;
+    }
+    case 0x22: {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_up_down"; param.m_motion = "fade_out_down";
+        param.m_setDefault = true;
+        param.m_startFlags = 10;
+        GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+        GfMenuObject::termCallContext(acc.m_handle);
+        break;
+    }
+    case 0x100:
+        m_owner->fn_71004C0380();
+        break;
+    case 0x101:
+        m_owner->fn_71004C0570();
+        break;
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
+    }
+}
+
+GfMenuObjMnu314PcGauge::DispItem::DispItem() : m_seq(this) {}
+
+GfMenuObjMnu314PcGauge::DispItem::~DispItem() {}
+
+bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C0A40(float deltaTime) {
+    if (m_ctrl != -1) {
+        if (GfMenuObjUtil::isBusyCtrl(m_ctrl)) {
+            return false;
+        }
+        m_ctrl = -1;
+    }
+    return true;
+}
+
+bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C0B10(float deltaTime) {
+    GfMenuObjUtil::CtrlParam param;
+    param.m_methods = 0x10000000;
+    param.m_motionLib = "cmn_fade_motion_up_down"; param.m_motion = "fade_in_down";
+    param.m_setDefault = true;
+    m_ctrl = GfMenuObjUtil::startCtrl(m_handle, param, nullptr);
+    return true;
+}
+
+bool GfMenuObjMnu314PcGauge::DispItem::fn_71004C0BA0(float deltaTime) {
+    GfMenuObjUtil::CtrlParam param;
+    param.m_methods = 0x10000000;
+    param.m_motionLib = "cmn_fade_motion_up_down"; param.m_motion = "fade_out_down";
+    param.m_setDefault = true;
+    param.m_startFlags = 10;
+    m_ctrl = GfMenuObjUtil::startCtrl(m_handle, param, nullptr);
+    return true;
+}
 
 bool GfMenuObjMnu304PcStatus::fn_71004C0C70(GfMenuCallContext* context) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x8B));

@@ -9,6 +9,7 @@
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfMenuCallContext; }
+namespace gf { class GfMenuAdapter; }
 namespace ui { struct EventData; }
 
 namespace gf {
@@ -160,15 +161,100 @@ public:
 // table lbl_7100E3A190, 0x18B8 bytes, layout "mnu314_pcgauge", constructor fn_71004BF380
 class GfMenuObjMnu314PcGauge : public ::gf::GfMenuObject {
 public:
+    class MainListener;
+
+    // one of a party member's four parts (0xF8 bytes, constructor fn_71004BF380's out-of-line fn_71004C0940,
+    // destructor fn_71004C09A0): a layout shown while m_check holds for the member's object, faded or scaled in and
+    // out by m_seq when that changes (the names are not the original's)
+    struct DispItem {
+        typedef mm::mtl::Delegate<bool(GF_OBJ_HANDLE*)> Check;
+
+        DispItem();
+        ~DispItem();
+
+        // initialize's set-up of the part on handle
+        void setup(unsigned int handle, bool disp, bool scale, bool (*check)(GF_OBJ_HANDLE*)) {
+            m_handle = handle;
+            m_disp = disp;
+            m_scale = scale;
+            m_check.set(check);
+            ui::UIObjectAcc(m_handle).setDisp(m_disp);
+        }
+        // the menu's update: on a change of m_check's answer it queues the scale (m_scale) or fade in or out and the
+        // wait for it, then runs m_seq
+        void update(float deltaTime) {
+            bool disp = m_check(m_obj);
+            if (m_disp != disp) {
+                m_disp = disp;
+                m_seq.clear();
+                if (m_scale) {
+                    m_seq.addJob(disp ? &DispItem::fn_71004C09B0 : &DispItem::fn_71004C0A90);
+                } else {
+                    m_seq.addJob(disp ? &DispItem::fn_71004C0B10 : &DispItem::fn_71004C0BA0);
+                }
+                m_seq.addJob(&DispItem::fn_71004C0A40);
+            }
+            m_seq.update(deltaTime);
+        }
+        // m_seq's jobs: scale up to 1.3 (fn_71004C09B0) or back to 1.0 (fn_71004C0A90) in 0.1 s, the common fade in
+        // (fn_71004C0B10) or out (fn_71004C0BA0), each keeping its control in m_ctrl; fn_71004C0A40 waits for it
+        bool fn_71004C09B0(float deltaTime);
+        bool fn_71004C0A40(float deltaTime);
+        bool fn_71004C0A90(float deltaTime);
+        bool fn_71004C0B10(float deltaTime);
+        bool fn_71004C0BA0(float deltaTime);
+
+        GF_OBJ_HANDLE* m_obj = reinterpret_cast<GF_OBJ_HANDLE*>(-1);  // 0x0: the member's object (-1: none)
+        unsigned int m_handle = 0;  // 0x8: the layout
+        bool m_disp = false;        // 0xC: shown
+        bool m_scale = false;       // 0xD: scaled instead of faded (the status part)
+        int m_ctrl = -1;            // 0x10: the control the last job started (-1: none)
+        Check m_check;              // 0x18
+        GfMenuSequence<DispItem, 2> m_seq;  // 0x38
+    };
+    // a party member's parts: LAY_status@NN (scaled, shown at first), LAY_role_btn@NN, LAY_special@NN and
+    // LAY_special_btn@NN (the names are not the original's)
+    struct PcParts {
+        DispItem m_status;
+        DispItem m_roleButton;
+        DispItem m_special;
+        DispItem m_specialButton;
+    };
+
     GfMenuObjMnu314PcGauge(unsigned int handle);
     virtual ~GfMenuObjMnu314PcGauge();  // slot 0
+    virtual void initialize();  // slot 2
+    virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    virtual void reloadParam();  // slot 5
     // static calls on the menu attached under 0x97, the id its initialize (fn_71004BF640) attaches it under:
-    // GfWaveBattleMenuContexts calls them (the names are placeholders)
-    static void fn_71004BF1B0(GfMenuCallContext* context);
+    // GfWaveBattleMenuContexts calls them (the names are placeholders). fn_71004BF1B0 opens it (event 0x21) and
+    // starts context on it; the others send the close (0x22), bind (0x100) and unbind (0x101) events when it exists
+    // and is not terminated.
+    static bool fn_71004BF1B0(GfMenuCallContext* context);
     static void fn_71004BF230();
     static void fn_71004BF2A0();
     static void fn_71004BF310();
-    unsigned char pad_28[0x1890];  // its fields are not written yet
+    // the listener's events 0x100 and 0x101 (not written: they call slot 3 of fn_71003B8DB0's adapter class, which
+    // is not declared yet): bind the battle watcher's party members to their parts' adapters and objects through
+    // the layout table lbl_7100C31D20, or unbind all (-1)
+    void fn_71004C0380();
+    void fn_71004C0570();
+
+    // (the names are not the original's)
+    GfMenuAdapter* m_adapters[6][7];  // 0x28: per member, the adapters initialize made (fn_71003B8DB0), in order
+    PcParts m_pcs[6];                 // 0x178
+};
+
+// table lbl_7100E3A1D8: LAY_main's listener (the name is not the original's): fades LAY_main in (0x21) and out
+// (0x22), and binds (0x100) or unbinds (0x101) the party members
+class GfMenuObjMnu314PcGauge::MainListener : public ::ui::UIObjectListener {
+public:
+    MainListener(GfMenuObjMnu314PcGauge* owner) : m_reserved0C(), m_owner(owner) {}
+    virtual ~MainListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    unsigned char m_reserved0C[0x10];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjMnu314PcGauge* m_owner;
 };
 
 // table lbl_7100E3A0B0, 0x188 bytes, layout "mnu324_help_hud", constructor fn_71004BE1E0

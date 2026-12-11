@@ -21,7 +21,13 @@ public:
     // fn_71005B6750's last argument (a pointer: the property's sound triggers sit 8-aligned after its 0x14-byte
     // WaveSlowTimer)
     IWaveSoundListener* m_listener;
-    unsigned char pad_8[0x10];
+    // what fn_71005B6750 sets from its arguments (the names are not the original's)
+    unsigned char m_kind;  // 0x8: the kind it asks the listener for
+    bool m_counting;       // 0x9: its count is positive
+    bool m_ready;          // 0xA: its count is not positive (GfMenuObjMnu314PcGauge's role and special parts show
+                           // their buttons while it is set)
+    int m_elapsed;         // 0xC: 0 at set-up
+    int m_count;           // 0x10
 };
 }  // namespace gf
 
