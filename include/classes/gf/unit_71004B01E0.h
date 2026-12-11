@@ -3,9 +3,12 @@
 
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuGfObjAdapter.h"
+#include "classes/ui/UIObjectListener.h"
+#include "gf/GfMenuObjUtil.h"
 #include "gf/GfMenuSequence.h"
 #include "mm/Pnt.h"
 #include "mm/mtl/FixedVector.h"
+#include "mm/mtl/Vector.h"
 
 namespace fw { class UpdateInfo; }
 namespace gf { class GF_OBJ_HANDLE; class GfMenuCallContext; }
@@ -16,17 +19,99 @@ namespace gf {
 // The class names are not the original's: they spell the layout's name.
 
 // table lbl_7100E39AC0, 0x8F8 bytes, layout "mnu300_bonus", constructor fn_71004B01E0
+// LAY_main shows the wave battle's power, armor and haste bonus: a gauge and a number of each, and three sub gauges
+// per bonus that open as its level reaches theirs (initialize's adapters of types 3-8 call the lambdas)
 class GfMenuObjMnu300Bonus : public ::gf::GfMenuObject {
 public:
+    class MainListener;
+    // one sub gauge, IMG_<bonus>_gauge_sub<level> (0xD0 bytes, constructor fn_71004B1860 and destructor fn_71004B18B0
+    // out of line; the names are not the original's): opened when the bonus rises to its level, closed when it
+    // falls from it, by m_seq
+    struct SubGauge {
+        SubGauge();
+        ~SubGauge();
+
+        // the gauge's lambda: on a change of the bonus level while no job is queued, queues the open (fn_71004B18C0)
+        // or close (fn_71004B19C0) and the wait for it (fn_71004B1970) when the change crosses m_level
+        void setValue(int value) {
+            if (m_value != value && m_seq.m_jobs.empty()) {
+                if (m_value < value && m_level == value) {
+                    m_seq.addJob(&SubGauge::fn_71004B18C0);
+                    m_seq.addJob(&SubGauge::fn_71004B1970);
+                } else if (value < m_value && m_level == m_value) {
+                    m_seq.addJob(&SubGauge::fn_71004B19C0);
+                    m_seq.addJob(&SubGauge::fn_71004B1970);
+                }
+                m_value = value;
+            }
+        }
+        // initialize's set-up of the gauge on handle, hidden
+        void setup(unsigned int handle, int level) {
+            m_handle = handle;
+            m_level = level;
+            ui::UIObjectAcc acc(m_handle);
+            if (acc.m_object != nullptr) {
+                acc.setDisp(false);
+            }
+        }
+        // the listener's reset (event 0x100): level 0, hidden
+        void reset() {
+            m_value = 0;
+            ui::UIObjectAcc acc(m_handle);
+            if (acc.m_object != nullptr) {
+                acc.setDisp(false);
+            }
+        }
+        // m_seq's jobs: the open (the sound of levels 1-3, then cmn_fade_motion_zoom_2 fade_in), the wait for the
+        // control, the close (fade_out), each keeping its control in m_ctrl
+        bool fn_71004B18C0(float deltaTime);
+        bool fn_71004B1970(float deltaTime);
+        bool fn_71004B19C0(float deltaTime);
+
+        unsigned int m_handle;  // 0x0: IMG_<bonus>_gauge_sub<level>
+        int m_level;            // 0x4: 1-3
+        int m_value;            // 0x8: the bonus level last set
+        int m_ctrl;             // 0xC: the control the last job started (-1: none)
+        GfMenuSequence<SubGauge, 2> m_seq;  // 0x10
+    };
+
     GfMenuObjMnu300Bonus(unsigned int handle);
-    virtual ~GfMenuObjMnu300Bonus();  // slot 0
+    virtual ~GfMenuObjMnu300Bonus() {}  // slot 0
+    virtual void initialize();  // slot 2
     virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // static calls on the menu attached under 0x87, the id its initialize (fn_71004B0370) attaches it under:
-    // GfWaveBattleMenuContexts calls them (the names are placeholders)
+    // GfWaveBattleMenuContexts calls them (the names are placeholders). fn_71004B16D0 starts context on it and opens
+    // it (event 0x21), fn_71004B1760 closes it (0x22), fn_71004B17E0 resets the sub gauges (0x100); none does
+    // anything when it is missing or terminated.
     static void fn_71004B16D0(GfMenuCallContext* context);
     static void fn_71004B1760();
     static void fn_71004B17E0();
-    unsigned char pad_28[0x8D0];  // its fields are not written yet
+    // the listener's event 0x100 (the name is a placeholder): every sub gauge back to level 0, hidden
+    void fn_71004B1510();
+
+    // (the field names below are not the original's)
+    unsigned int m_main;  // 0x24: LAY_main, which initialize attaches under 0x87
+    // TXT_<bonus>_num and TXT_<bonus>_unit, faded by m_textFade when the bonus's number changes (the lambdas of
+    // adapter types 6-8)
+    mm::mtl::Vector<unsigned int> m_powerTexts;  // 0x28
+    mm::mtl::Vector<unsigned int> m_armorTexts;  // 0x48
+    mm::mtl::Vector<unsigned int> m_hasteTexts;  // 0x68
+    GfMenuObjUtil::CtrlParam m_textFade;  // 0x88: cmn_fade_emotion fade_in_select, start flags 8
+    GfMenuObjUtil::CtrlParam m_fadeIn;    // 0xE8: the listener's open (0x21): cmn_fade_motion_lr fade_in_l
+    GfMenuObjUtil::CtrlParam m_fadeOut;   // 0x148: the listener's close (0x22): fade_out_l, start flags 10
+    SubGauge m_subGauges[3][3];           // 0x1A8: power, armor, haste; levels 1-3
+};
+
+// table lbl_7100E39B08: LAY_main's listener (the name is not the original's)
+class GfMenuObjMnu300Bonus::MainListener : public ::ui::UIObjectListener {
+public:
+    MainListener(GfMenuObjMnu300Bonus* owner) : m_open(0), m_reserved(), m_owner(owner) {}
+    virtual ~MainListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    int m_open;  // 1 from the open (0x21) until a close (0x22) or event 1: events 3 and 0xC then hide LAY_main
+    unsigned char m_reserved[0xC];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjMnu300Bonus* m_owner;
 };
 
 // table lbl_7100E39CE0, 0x2B8 bytes, layout "mnu305_enemystatus", constructor fn_71004B25B0

@@ -1,5 +1,6 @@
 #include "classes/gf/unit_71004CAAB0.h"
 #include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71003B63E0.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfMenuAdapterManager.h"
 #include "classes/gf/GfMenuReferenceAdapter.h"
@@ -559,6 +560,162 @@ bool GfMenuObjMnu307Telop::Channel::fn_71004CC950(float deltaTime) {
 bool GfMenuObjMnu307Telop::Channel::fn_71004CCB80(float deltaTime) {
     ui::UIObjectAcc(m_handle, "LAY_fevertime").setDisp(false);
     return true;
+}
+
+GfMenuObjMnu302Time::GfMenuObjMnu302Time(unsigned int handle) : GfMenuObject(handle) {
+    ui::UIObjectAcc acc(m_handle);
+    acc.setDispChild(false, "LAY_time");
+}
+
+void GfMenuObjMnu302Time::initialize() {
+    ui::UIObjectAcc main(m_handle, "LAY_main");
+    GfMenuObject::attachExternalCall(0x89, main.m_handle);
+    {
+        ui::UIObjectAcc time(m_handle, "LAY_time");
+        {
+            TimeListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) TimeListener(this);
+            listener->addRef();
+            ui::UIEventManager::get()->registObjectListener(time.m_handle, listener);
+            if (listener != nullptr) {
+                listener->release();
+            }
+        }
+        fn_71003B6480(time.searchChild("TXT_time"), 0x12, true, nullptr);
+        fn_71003B6480(time.searchChild("TXT_time_shadow"), 0x12, true, nullptr);
+    }
+    GfMenuObject::initialize();
+    fn_71004CCE20();
+}
+
+void GfMenuObjMnu302Time::fn_71004CCE20() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x89));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        if (unsigned int time = acc.searchChild("LAY_time")) {
+            ui::EventData event;
+            event.m_type = 0x102;
+            GfMenuObject::sendEvent(time, event, 0.0f);
+        }
+    }
+}
+
+void GfMenuObjMnu302Time::finalize() {
+    GfMenuObject::finalize();
+}
+
+void GfMenuObjMnu302Time::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
+}
+
+void GfMenuObjMnu302Time::fn_71004CCEC0() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x89));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        if (unsigned int time = acc.searchChild("LAY_time")) {
+            ui::EventData event;
+            event.m_type = 0x21;
+            GfMenuObject::sendEvent(time, event, 0.0f);
+        }
+    }
+}
+
+void GfMenuObjMnu302Time::fn_71004CCF40() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x89));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        if (unsigned int time = acc.searchChild("LAY_time")) {
+            ui::EventData event;
+            event.m_type = 0x22;
+            GfMenuObject::sendEvent(time, event, 0.0f);
+        }
+    }
+}
+
+void GfMenuObjMnu302Time::fn_71004CCFC0() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x89));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        if (unsigned int time = acc.searchChild("LAY_time")) {
+            ui::EventData event;
+            event.m_type = 0x101;
+            GfMenuObject::sendEvent(time, event, 0.0f);
+        }
+    }
+}
+
+void GfMenuObjMnu302Time::TimeListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
+    ui::UIObjectAcc acc(handle);
+    switch (event.m_type) {
+    case 1:
+        acc.setDisp(false);
+        acc.setSuspend(true);
+        m_open = 0;
+        m_ctrl = -1;
+        m_closePending = 0;
+        m_first = 1;
+        break;
+    case 3:
+        if (event.m_param0 == 2 && m_open == 0) {
+            acc.setSuspend(true);
+        }
+        break;
+    case 0x21:
+        if (m_open != 1) {
+            GfMenuObjUtil::CtrlParam param;
+            param.m_methods = 0x10000000;
+            param.m_motionLib = "cmn_fade_motion_lr";
+            param.m_motion = "fade_in_l";
+            param.m_setDefault = true;
+            param.m_startFlags = 4;
+            param.m_slot = m_ctrl;
+            param.m_eventId = 1;
+            int ctrl = GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+            if (ctrl != -1) {
+                m_open = 1;
+                m_ctrl = ctrl;
+            }
+            m_closePending = 0;
+            acc.setSuspend(false);
+            m_first = 0;
+        } else if (m_closePending != 0) {
+            m_closePending = 0;
+        }
+        break;
+    case 0x22:
+        if (m_open != 0) {
+            GfMenuObjUtil::CtrlParam param;
+            param.m_methods = 0x10000000;
+            param.m_motionLib = "cmn_fade_motion_lr";
+            param.m_motion = "fade_out_l";
+            param.m_setDefault = true;
+            param.m_startFlags = 0xE;
+            param.m_slot = m_ctrl;
+            param.m_eventId = 2;
+            int ctrl = GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+            if (ctrl != -1) {
+                m_open = 0;
+                m_ctrl = ctrl;
+            }
+            m_closePending = 0;
+        }
+        break;
+    case 0x101: {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x2000000;
+        param.m_color = GfMenuObjUtil::getPresetColor("tgt_cursor_lv01");
+        param.m_reserve = true;
+        param.m_curve = 3;
+        param.m_startFlags = 8;
+        param.m_time = 1.0f;
+        GfMenuObjUtil::startCtrl(acc.searchChild("LAY_time_info"), param, nullptr);
+        break;
+    }
+    case 0x102: {
+        ui::UIObjectAcc info(acc.m_handle, "LAY_time_info");
+        GfMenuObjUtil::stopCtrl(GfMenuObjUtil::getCtrlID(info.m_handle));
+        m_first = 1;
+        break;
+    }
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
+    }
 }
 
 }  // namespace gf

@@ -17,16 +17,38 @@ namespace gf {
 // The class names are not the original's: they spell the layout's name.
 
 // table lbl_7100E3A588, 0x28 bytes, layout "mnu302_time", constructor fn_71004CCC00
+// LAY_time shows the wave battle's time: Switch 2's counterpart of GfMenuObjBtlTime's LAY_time (the same TimeListener
+// events, TXT_time/TXT_time_shadow adapters and LAY_time_info cursor control), without its new record and ether box
 class GfMenuObjMnu302Time : public ::gf::GfMenuObject {
 public:
+    class TimeListener;
     GfMenuObjMnu302Time(unsigned int handle);
-    virtual ~GfMenuObjMnu302Time();  // slot 0
+    // the table's complete destructor is GfMenuObject's: nothing of its own to destroy
+    virtual ~GfMenuObjMnu302Time() {}  // slot 0
+    virtual void initialize();  // slot 2
+    virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
     // static calls on the menu attached under 0x89, the id its initialize (fn_71004CCC70) attaches it under (each
     // finds its "LAY_time"): GfWaveBattleMenuContexts calls them (the names are placeholders)
     static void fn_71004CCE20();
     static void fn_71004CCEC0();
     static void fn_71004CCF40();
     static void fn_71004CCFC0();
+};
+
+// table lbl_7100E3A5D0: the listener initialize registers on LAY_time (0x28 bytes; the name is not the original's:
+// it has the fields and events of GfMenuObjBtlTime::TimeListener, the open and close by startCtrl)
+class GfMenuObjMnu302Time::TimeListener : public ::ui::UIObjectListener {
+public:
+    TimeListener(GfMenuObjMnu302Time* owner) : m_open(0), m_ctrl(0), m_closePending(0), m_first(0), m_owner(owner) {}
+    virtual ~TimeListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    // (the names below are GfMenuObjBtlTime::TimeListener's, not the original's)
+    int m_open;          // 0xC: 1 while open (0x21) until closed (0x22)
+    int m_ctrl;          // 0x10: the slot of its open/close control, -1 after event 1
+    int m_closePending;  // 0x14: cleared by the open and close; set by none of this listener's code
+    int m_first;         // 0x18: 1 after event 1 and 0x102, 0 after the open
+    GfMenuObjMnu302Time* m_owner;  // 0x20
 };
 
 // table lbl_7100E3A518, 0x828 bytes, layout "mnu307_telop", constructor fn_71004CAC00. Switch 2's counterpart of
