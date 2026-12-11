@@ -256,6 +256,8 @@ AssetLoader* AssetLoader::Create(mm::mtl::IAllocator* allocator, const char* pat
     return loader;
 }
 
+AssetLoader::AssetLoader() : m_allocator(nullptr), m_hash(0) { AssetManager::sys()->addLoader(this); }
+
 AssetLoader::~AssetLoader() { AssetManager::sys()->removeLoader(this); }
 
 }  // namespace fw

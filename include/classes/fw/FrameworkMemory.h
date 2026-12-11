@@ -3,7 +3,7 @@
 
 #include "classes/fw/MemHandlebaseAllocator.h"
 #include "classes/mm/mtl/Singleton.h"
-#include "mm/mtl/Array.h"
+#include "mm/mtl/Vector.h"
 #include "mm/mtl/FixStr.h"
 #include "mtl/AllocHandle.h"
 #include "mtl/MemManager.h"
@@ -59,7 +59,9 @@ public:
     static mm::mtl::IAllocator* getAllocator(unsigned int kind);
     static mtl::ALLOC_HANDLE getMem(unsigned int kind);  // the handle of a kind of memory
 
-    mm::mtl::Array<SectionRegistInfo> m_sections;  // one per kind; the names are not the original's
+    // one per kind (the names are not the original's): on Switch 2 a vector initialize makes in m_allocator's
+    // memory (0x20 bytes, 16-aligned) and finalize deletes
+    mm::mtl::Vector<SectionRegistInfo>* m_sections;
     bool m_isInitialized;  // initialize sets it, finalize clears it
     MemHandlebaseAllocator m_allocator;  // the sections' array comes from it
 };
