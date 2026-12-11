@@ -415,6 +415,14 @@ public:
     static bool fn_710052F8A0();
     // the list's blades meet every blade condition of the mission
     static bool checkMissionCond(unsigned int mission, const GfMenuBladeList* list);
+    // Switch 2 only (0x7100528BC0, after checkMissionCond in this class's unit): checkMissionCond's place in
+    // GfMenuObjMnu308MercenaryPlusTop::refreshMissionList: true once the mission has a GfGameMercenaries::getMissionFlag
+    // (the list is passed and not read)
+    static bool fn_7100528BC0(unsigned int mission, const GfMenuBladeList* list);
+    // Switch 2 only (0x710052F800, this class's unit): the GfBdatMP mission row (fn_71002389B0 up to fn_71002389C0)
+    // whose fn_7100238A00 is the mission, 1 when none is; the mercenary reward lists pass it to
+    // GfMenuItemList::fn_71003CB280
+    static unsigned int fn_710052F800(unsigned int mission);
     // a mercenary mission's data as GfMenuObjMercenaryTop::updateMissionList shows it (getMissionInfo fills it from
     // GfDataMercenaries; the names are not the original's)
     struct MissionInfo {

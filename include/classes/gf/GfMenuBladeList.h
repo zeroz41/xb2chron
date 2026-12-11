@@ -56,6 +56,10 @@ public:
         bool m_keepEmpty;  // type 0: an empty member slot is added too (as blade 0)
     };
     void setupFromTeam(const TeamSetup& setup);
+    // Switch 2 only (0x71003EAD00, this class's unit): fills the list (3 rows x 5 columns per page) from
+    // GfDataBlade::getListParty and getListLeave, reading each blade's GfMenuObjUtil::getBladeRarity;
+    // GfMenuObjMnu308MercenaryPlusTop's mission list refills its blade list with it
+    void fn_71003EAD00();
     // setupFromDriver's parameter (the symbol names the type; its field names are not the original's): setupFromDriver
     // reads 0x14 (GfMenuObjBlWeapon2's MainListener passes 3), 0x18 (a driver id), the bytes 0x1C and 0x1E
     class DriverSetup {

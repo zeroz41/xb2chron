@@ -97,6 +97,10 @@ public:
     void setupFromBox(const ItemBoxSetup& setup);
     void setupFromQuestReward(const QuestRewardSetup& setup);
     void setupFromMissionReward(const MissionRewardSetup& setup);
+    // Switch 2 only (0x71003CB280, in gf_menu_kizunaring's unit): adds GfBdatMP row's item (fn_7100238A80, its
+    // GfDataItem::getItemType) with count fn_7100238A90 when the row is in range, the item set and the count positive;
+    // the row comes from GfMenuObjUtil::fn_710052F800
+    void fn_71003CB280(unsigned int row);
     void addListFromBox(const ItemBoxSetup& setup);  // setupFromBox's items added to the list
     void filterRarity(const FiltertInfo& filter);
     void filterRarityMore(const FiltertInfo& filter);
