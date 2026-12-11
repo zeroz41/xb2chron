@@ -133,7 +133,7 @@ public:
         // setupEfp hands it to the effect point's EfpInitData (its first field); setup makes it m_layer
         unsigned int pad_10;
         unsigned int m_viewnum;  // setup's m_viewnum (the name is not the original's)
-        float pad_18;  // setup's pad_117b8
+        float pad_18;  // setup's m_effectScale
     };
 
     GfComEffectCaster();
@@ -231,6 +231,9 @@ public:
     mm::mtl::FixedVector<PackEntry, 100> m_packs;  // (the name is not the original's)
     EffectCaster* m_caster;  // setupCaster's (the name is not the original's)
     fw::EffectPoint* m_pPoint;  // getEffectPoint's (the name is not the original's)
+    // Switch 2 only (0x6A8, cleared by the constructor): callbackImpl starts an annotation's effect only when it is
+    // null or strcmp-equal to the annotation's name (the name is not the original's)
+    const char* m_onlyEffectName;
     // 16-aligned (its elements hold Vec3s): at 0x6B0, ends at 0xC6C0 (the name is not the original's)
     mm::mtl::FixedVector<Param, 256> m_params;
     // 16-aligned (its elements hold a Vec3): ends at 0x116D0 (the name is not the original's)
@@ -247,8 +250,11 @@ public:
     unsigned int pad_117ac;  // a kind 0..8: setupEfp picks the effect point file index by it
     float m_motionFrame;  // EffectCaster::postUpdate hands it to setMotionFrame (the name is not the original's)
     unsigned int pad_117b4;  // 1 after the constructor
-    float pad_117b8;
+    // the scale procMsgFxBuff, procMsgFxWeapon and setup multiply an annotation's scale by (setup's SetupInfo::pad_18,
+    // 1.0 after the Switch 2 constructor; the name is not the original's)
+    float m_effectScale;
     unsigned int m_tailId;  // the tail number setupEfTail loaded last (the name is not the original's)
+    // cleared by the Switch 2 constructor; what it holds is unknown
     unsigned char pad_117c0[0x4];
     unsigned char pad_117c4;  // cleared by the constructor
     // FootStepPlugin::update copies its m_running here (cleared by the constructor; the name is not the original's)

@@ -787,21 +787,18 @@ unsigned int GfMenuObjUtil::getDriverClassBuffRatio(unsigned int driverClass, un
     if (fp == nullptr) {
         return 0;
     }
+    // Switch 2 unrolls the column loop whole
     unsigned int count = 0;
-    unsigned int column = 0;
-    unsigned int found;
-    int value;
-    do {
-        do {
-            if (column >= 5) {
-                return 0;
+    for (unsigned int column = 0; column < 5; column++) {
+        int value = getClassBuffValue(fp, s_classBuffColumns, column, driverClass);
+        if (value != 0) {
+            if (count == index) {
+                return value < 0 ? 0 : value;
             }
-            found = column;
-            value = getClassBuffValue(fp, s_classBuffColumns, column, driverClass);
-            column++;
-        } while (value == 0);
-    } while (count++ != index);
-    return value < 0 ? 0 : value;
+            count++;
+        }
+    }
+    return 0;
 }
 
 unsigned int GfMenuObjUtil::getDriverClassBuffLv(unsigned int driverClass, unsigned int index) {

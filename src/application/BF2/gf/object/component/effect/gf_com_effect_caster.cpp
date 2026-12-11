@@ -74,7 +74,7 @@ void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
                 EffectSetUp setup;
                 setup.m_name = it->pad_54.m_str;
                 setup.pad_44 = it->pad_108;
-                setup.m_scale = pad_117b8 * it->pad_c4;
+                setup.m_scale = m_effectScale * it->pad_c4;
                 setup.pad_48 = it->pad_f5;
                 setup.pad_49 = it->pad_f4;
                 setup.pad_20 = msg.pad_10;
@@ -102,7 +102,7 @@ void GfComEffectCaster::procMsgFxWeapon(fw::MessageObject*, MsgFxWeapon& msg) {
                     EffectSetUp setup;
                     setup.m_name = it->pad_54.m_str;
                     setup.pad_44 = it->pad_108;
-                    setup.m_scale = pad_117b8 * it->pad_c4;
+                    setup.m_scale = m_effectScale * it->pad_c4;
                     setup.pad_48 = it->pad_f5;
                     setup.pad_49 = it->pad_f4;
                     setup.pad_4a = 1;
@@ -198,7 +198,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
     GfAssetResource* efb = GfObjUtil::getResourceEfb(getObj()->m_handle);
     pad_48 = efb ? fw::EffectPack::createFromMemory(efb->getAssetData(), efb->getAssetSize(), efb->getAssetName(), false)
                  : nullptr;
-    pad_117b8 = info.pad_18;
+    m_effectScale = info.pad_18;
     mm::mtl::FixedVector<const char*, 128> names;
     GfAssetManager::getFileNameByExt(names, info.m_asset, ".wiefb");
     for (const char*& name : names) {
@@ -246,7 +246,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
                     } else {
                         setup.m_caster = nullptr;
                     }
-                    setup.m_scale = pad_117b8 * it->pad_c4;
+                    setup.m_scale = m_effectScale * it->pad_c4;
                     setup.pad_48 = it->pad_f5;
                     setup.pad_49 = it->pad_f4;
                     setup.m_pos = it->m_position;
