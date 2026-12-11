@@ -30,6 +30,10 @@ enum IDColiBaseType {
 // an object's link in a cell list of its IDColiTreeTop (the names are not the original's)
 class IDColiTreeObj {
 public:
+    // empty but user-provided: Switch 2's IDColiObjBase table holds IDColiObjBase's own empty complete destructor
+    // (0x7100904A60), which clang emits only when a member's destructor is non-trivial; otherwise it points the
+    // table at IDColiObj's. Which member had it is inferred.
+    ~IDColiTreeObj() {}
     IDColiTreeObj* m_prev;  // 0x0
     IDColiTreeObj* m_next;  // 0x8
     // the object it stands for (a grand object's tree holds IDColiGrdMoveObj: IDColiGrandObj::coliCallCheck reads

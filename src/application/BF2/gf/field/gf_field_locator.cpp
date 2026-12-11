@@ -1039,13 +1039,22 @@ void GfFieldNpcLocator::update() {
     }
 }
 
+GfGmkLocator::GfGmkLocator(const CreateInfo* info) {
+    if (info != nullptr) {
+        dispose();
+        m_info = *info;
+        gmk::GmkAcc::CreateInfo accInfo;
+        accInfo.validate(*info->m_gmk);
+        m_acc.create(accInfo);
+    }
+}
 const gmk::AGmkBase* GfGmkLocator::getBindedGmk() const {
-    return m_isAcc ? m_acc.m_gmk : m_gmk;
+    return m_info.m_isAcc ? m_acc.m_gmk : m_info.m_gmk;
 }
 void GfGmkLocator::dispose() {
     m_acc.dispose();
-    m_gmk = nullptr;
-    m_isAcc = false;
+    m_info.m_gmk = nullptr;
+    m_info.m_isAcc = false;
 }
 
 bool GfGmkLocator::isShop(const gmk::AGmkBase& gmk) {

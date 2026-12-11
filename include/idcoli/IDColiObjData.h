@@ -86,6 +86,8 @@ public:
     void primset_base(void* base, IDColiBaseType& type, const CHCLBaseData* data, const CHCLBaseInfo* info);
     void primset_poli(void* base, IDColiBaseType& type, const CHCLBaseData* data, const CHCLBaseInfo* info);
     void primset_subbase(void* base, IDColiBaseType& type, const CHCLBaseData* data, const CHCLBaseInfo* info);
+    // IDColiObjChar::sizeUpdate's update when the binary gave primitives (m_primNum)
+    void primUpdate();
     const char* getBoneName(int index) const;
     void setBoneMatrix(int index, const mm::Mat44& matrix);
     // releases m_subObj when flag 0x200 is set (release, createBinary and the destructors; inferred name)
