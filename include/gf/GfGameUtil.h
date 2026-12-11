@@ -5,7 +5,7 @@ namespace gf { class GF_OBJ_HANDLE; struct OwnerBonus; struct GfItem; }
 namespace mm { namespace mtl { template <typename T, unsigned long N> class FixedVector; } }
 namespace mm { class Vec3; namespace mtl { template <int LEN> class FixStr; template <typename T, unsigned long N> class FixedList; } }
 namespace gmk { enum GmkType : int; }
-namespace gf { class GfFieldLocator; }
+namespace gf { class GfFieldLocator; class GfObjSetupGimmick; }
 namespace gf { class SDataBlade; enum GFDIFF : int; }
 namespace gf { class SDataGame; class SDataGameIra; }
 namespace mm { namespace mtl { template <typename T> class Vector; } }
@@ -150,6 +150,9 @@ public:
     // the sum of the field skill levels of fieldSkill over the blades with field skills (GfDataBlade::getListForFieldSkill);
     // blade 0x41A counts 5 for field skill 0x21 (evalSumFs compares it with the FSID row's levels)
     static unsigned int getFsLevelSum(unsigned int fieldSkill);
+    // the gimmick setup of the object behind handle when it is a gimmick (setup and object type 8, the setup a
+    // GfObjSetupGimmick), else none; getNameMsId and getUiOffsetId call it
+    static GfObjSetupGimmick* isUiGfObjHandleValid(gf::GF_OBJ_HANDLE* handle);
     // the name message id of the object behind handle, into out; whether it has one (GfComBehaviorGmk::createMenuObj
     // tests the answer)
     static bool getNameMsId(unsigned int& out, gf::GF_OBJ_HANDLE* handle);

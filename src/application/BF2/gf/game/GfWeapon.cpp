@@ -15,6 +15,7 @@
 #include "classes/gf/GfObjPropertyCharacter.h"
 #include "classes/gf/GfObjProperty.h"
 #include "classes/gf/GfObj.h"
+#include "classes/gf/GfComModel.h"
 #include "classes/gf/GfComProperty.h"
 #include "classes/gmk/GmkMapObj.h"
 #include "classes/gmk/GmkRoutedMapObj.h"
@@ -395,6 +396,18 @@ unsigned int GfGameUtil::getFsLevelSum(unsigned int fieldSkill) {
     return total;
 }
 
+GfObjSetupGimmick* GfGameUtil::isUiGfObjHandleValid(GF_OBJ_HANDLE* handle) {
+    GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+    if (info == nullptr || info->m_setup == nullptr) {
+        return nullptr;
+    }
+    GfObjSetup* setup = info->m_setup;
+    if (setup->m_type != info->m_obj->m_type || info->m_obj->m_type != 8) {
+        return nullptr;
+    }
+    return mm::mtl::rttiCast<GfObjSetupGimmick>(setup);
+}
+
 bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
     gmk::AGmkBase* gmk = gmk::getBindedGmkInst(handle);
     if (gmk == nullptr) {
@@ -407,15 +420,7 @@ bool GfGameUtil::getNameMsId(unsigned int& out, GF_OBJ_HANDLE* handle) {
         if (tbox->getBdatInfo()->m_dig && tbox->getProgress() == 0) {
             id = Bdat::getValCheck(GfDataBdat::getFP(BDAT_FLD_wildcardData), 1, 0x2B, 2);
         } else {
-            GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
-            if (info == nullptr || info->m_setup == nullptr) {
-                return false;
-            }
-            GfObjSetup* setup = info->m_setup;
-            if (setup->m_type != info->m_obj->m_type || info->m_obj->m_type != 8) {
-                return false;
-            }
-            GfObjSetupGimmick* gimmick = mm::mtl::rttiCast<GfObjSetupGimmick>(setup);
+            GfObjSetupGimmick* gimmick = isUiGfObjHandleValid(handle);
             if (gimmick == nullptr) {
                 return false;
             }
@@ -762,6 +767,15 @@ bool GfGameUtil::getNowHpForUi(GF_OBJ_HANDLE* handle, unsigned int* hp) {
     }
     *hp = property->m_character->m_uiHp;
     return true;
+}
+
+void GfGameUtil::fn_71003436E0(GF_OBJ_HANDLE* handle, bool flag1, bool flag2) {
+    if (GfObj* obj = GfObjUtil::getObj(handle)) {
+        if (GfComModel* model = obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
+            model->fn_71005C7660(flag1, flag2);
+            model->fn_71005C75E0(flag1, flag2);
+        }
+    }
 }
 
 void GfGameUtil::setGameObjWait(GF_OBJ_HANDLE* handle, bool wait) {
@@ -1356,19 +1370,21 @@ void GfGameUtil::execLevelDown(unsigned int driver, unsigned int level) {
 void GfGameUtil::execDriverArtsLevelUp(unsigned int driver, unsigned int arts, unsigned int level) {
     GfBdatBtl* bdat = mm::mtl::PtrSingleton<GfBdatBtl>::sys();
     DataParamAcc acc(3, driver, GimmickType(0));
-    if (!acc.isScenarioMask()) {
-        unsigned int type = bdat->getArtsDrWpnType(arts);
-        unsigned int current = acc.getDriverArtsLevel(arts);
-        while (current < level && current < 5) {
-            unsigned int point = acc.getWeaponPoint(type);
-            unsigned int need = bdat->getArtsDrNeedWP(arts, current + 1);
-            if (point < need) {
-                break;
-            }
-            acc.setDriverArtsLevel(arts, current + 1);
-            acc.addWeaponPoint(type, -need);
-            current = acc.getDriverArtsLevel(arts);
+    if (acc.isScenarioMask()) {
+        return;
+    }
+    unsigned int type = bdat->getArtsDrWpnType(arts);
+    for (unsigned int current = acc.getDriverArtsLevel(arts); current < level; current = acc.getDriverArtsLevel(arts)) {
+        if (current >= 5) {
+            break;
         }
+        unsigned int point = acc.getWeaponPoint(type);
+        unsigned int need = bdat->getArtsDrNeedWP(arts, current + 1);
+        if (point < need) {
+            break;
+        }
+        acc.setDriverArtsLevel(arts, current + 1);
+        acc.addWeaponPoint(type, -need);
     }
 }
 
@@ -1624,6 +1640,38 @@ void GfGameUtil::execDevelopLevelUp() {
     GfQuestManager::eventCheckTaskAll();
 }
 
+int GfGameUtil::getTrustRank(unsigned int blade) {
+    if (blade == 0) {
+        return 1;
+    }
+    if (GfGameManager::isGameTypeIra()) {
+        unsigned int party = GfDataParty::getDriverPartyID(GfDataBlade::getIraDriver(blade));
+        unsigned int front = GfGameParty::getDriverBdatId(party, static_cast<PTPOS>(0));
+        unsigned int back = GfGameParty::getDriverBdatId(party, static_cast<PTPOS>(1));
+        if (front == 0) {
+            return 1;
+        }
+        int rank = 1;
+        if (back != 0) {
+            GfDataDriver::isIraFront(back);
+            rank = GfDataBlade::getTrustRank(blade);
+            if (rank >= 7 && rank <= 15) {
+                rank = 6;
+            }
+        }
+        return rank;
+    }
+    int rank = GfDataBlade::getTrustRank(blade);
+    unsigned int creator = GfDataBlade::getCreator(blade);
+    unsigned int driver = GfDataBlade::getSetDriver(blade);
+    if (rank >= 7 && rank <= 15) {
+        rank = 6;
+    }
+    // a blade not engaged to its creator (or without one) is one rank lower
+    bool other = (driver != 0 && driver != creator) || creator == 0;
+    return other && rank > 1 ? rank - 1 : rank;
+}
+
 void GfGameUtil::addTrustPoint(unsigned int blade, unsigned int point) {
     unsigned int trust = GfDataBlade::getTrustPoint(blade) + point;
     if (GfGameManager::isGameTypeIra()) {
@@ -1816,6 +1864,34 @@ void GfGameUtil::addExpInn(unsigned int exp) {
                 seen |= bit;
                 ++it;
             }
+        }
+    }
+    for (unsigned short id : drivers) {
+        fn_710033CBB0(id, exp);
+    }
+}
+
+void fn_710033CBB0(unsigned int driver, unsigned int exp) {
+    if (driver == 0) {
+        return;
+    }
+    DataParamAcc acc(3, driver, static_cast<GimmickType>(0));
+    int value = acc.getExp() + exp;
+    value = value < 0 ? 0 : (value > 999999999u ? 999999999 : value);  // unsigned upper bound (csel lo)
+    GfDataDriver::setExp(driver, value);
+    if (GfDataDriver::isIra(driver)) {
+        GfDataDriver::getIraFront(driver);
+    }
+    if (driver == 1) {
+        fn_7100355160(exp);
+    }
+}
+
+void fn_7100355160(unsigned int exp) {
+    mm::mtl::FixedVector<unsigned short, 32> drivers;
+    for (unsigned int driver = 2; driver <= 6; driver++) {
+        if (GfDataDriver::isAttachedParty(driver) && GfDataDriver::isActivateUnuse(driver) && driver != 5) {
+            drivers.push_back(driver);
         }
     }
     for (unsigned short id : drivers) {

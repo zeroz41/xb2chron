@@ -69,6 +69,11 @@ void fn_710033CFE0(unsigned int driver, unsigned int exp);
 // Switch 2 copy at 0x710033CBB0 of Switch 1's fn_71002DA8FC; also called by fn_710033CC60 and fn_7100355160): adds
 // experience through DataParamAcc and GfDataDriver.
 void fn_710033CBB0(unsigned int driver, unsigned int exp);
+// Placeholder name: the symbols leave it unnamed (1.0.0 inlines it into fn_71002DA8FC). A free function because its
+// address is in GfWeapon's unit among free placeholders (no this). What it does: fn_710033CBB0's driver-1 step: the
+// same experience for each of drivers 2, 3, 4 and 6 that is in the party (GfDataDriver::isAttachedParty) and
+// GfDataDriver::isActivateUnuse (driver 5 is tested but never added).
+void fn_7100355160(unsigned int exp);
 }  // namespace gf
 
 #endif
