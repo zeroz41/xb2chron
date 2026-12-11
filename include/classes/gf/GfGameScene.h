@@ -312,7 +312,9 @@ public:
     // enterBattle sets it when a battle starts with blade 1003 (Homura) in party slot 3 (the name is not the
     // original's)
     bool m_homuraBattle;
-    unsigned char pad_1DC[0x4];
+    // updateBattleMomuri's GfReqCommand::reqChangeBladeWithSetId request, -1 once GfReqManager::isValid drops it (the
+    // name is not the original's)
+    unsigned int m_momuriRequest;
     bool m_stopMainMenuOpenForGimmick;
     unsigned char pad_1E1[0x7];
     // setPlayerStopFlag's requests: a PLSTOP, with 0x80 when it stops

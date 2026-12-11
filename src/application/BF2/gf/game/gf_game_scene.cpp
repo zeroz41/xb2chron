@@ -91,6 +91,7 @@
 #include "gf/MsgUnk_100003A.h"
 #include "gf/MsgUnk_100005A.h"
 #include "gf/GfReqCommand.h"
+#include "classes/gf/GfReqManager.h"
 #include "gf/GfReqParam.h"
 #include "gf/GfPlayFactory.h"
 #include "classes/gf/GfMountManager.h"
@@ -330,6 +331,26 @@ bool GfGameScene::requestFieldBladeChange() {
             unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
             GfPlayFactory::createResetBladeForBladeSwitch(partyId, GfDataDriver::getSetIdByBlade(driver, blade));
             return true;
+        }
+    }
+    return false;
+}
+
+// whether party driver index stands out of battle with a battle start blade set other than its current one
+// (GfGameManager::isEnableFieldAccess and update ask)
+bool GfGameScene::isNeedFieldBladeChange(unsigned int index) const {
+    if ((GfGameInsideBattleLock::get() != nullptr && GfGameInsideBattleLock::get()->m_hasLock) || GfManager::isDestroyNow() ||
+        (GfGameManager::isEvent(false) && GfPlayComWaitBattleEnd::s_activate <= 0)) {
+        return false;
+    }
+    GfObjAcc acc(GfGameParty::getHandleDriver(index, static_cast<PTPOS>(0)));
+    if (!acc.isBattle()) {
+        int setId = GfSelectBlade::getStartBattleSetId(index);
+        if (setId >= 0) {
+            DataParamAcc driver(GfGameParty::getHandleDriver(index, static_cast<PTPOS>(0)));
+            if (setId != driver.getBladeSet(false)) {
+                return true;
+            }
         }
     }
     return false;
@@ -1457,6 +1478,42 @@ void GfGameScene::updatePartyBattle(const fw::UpdateInfo&) {
             m_partyBattleStartCount[i]++;
             GfGameParty::setupBattleStart(i);
             GfObjUtil::setDisableAutoHeal(acc.getHandle(), false);
+        }
+    }
+}
+
+// once per game: when a battle enemy carries the arrangement's Homuri flag while blade 1003 (Homura) is not party
+// slot 3's blade but stands set to driver 1, requests the change to blade set 4 (only under free control)
+void GfGameScene::updateBattleMomuri(const fw::UpdateInfo&) {
+    if (GfGameManager::isGameTypeIra()) {
+        return;
+    }
+    if (m_momuriRequest != 0xFFFFFFFF && !GfReqManager::isValid(m_momuriRequest)) {
+        m_momuriRequest = 0xFFFFFFFF;
+    }
+    if (m_homuraBattle || GfGameManager::isMapjump()) {
+        return;
+    }
+    unsigned int party = GfGameParty::getPartyId(3, 1);
+    if (party == 0xFFFFFFFF) {
+        return;
+    }
+    {
+        DataParamAcc acc(GfGameParty::getHandleBlade(party, -1));
+        if ((acc.isValid() && acc.getBdatId() == 1003) || GfDataBlade::getSetDriver(1003) != 1) {
+            return;
+        }
+    }
+    GfBdatChrEnArrange* arrange = GfBdatChrEnArrange::get();
+    mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024>* list = GfGameObj::getList(5);
+    for (mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024>::iterator it = list->begin(); it != list->end(); ++it) {
+        GfObjAcc acc(*it);
+        if (acc.isBattle() && arrange->isChrEnArrangeFlagHomuri(acc.getEnArrangeId())) {
+            if (GfGameManager::isControlFree()) {
+                m_homuraBattle = true;
+                m_momuriRequest = GfReqCommand::reqChangeBladeWithSetId(GfGameParty::getPartyId(3, 1), 4, false);
+            }
+            return;
         }
     }
 }

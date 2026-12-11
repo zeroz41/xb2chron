@@ -5,6 +5,7 @@
 #include "classes/fw/ColiObject.h"
 #include "classes/gmk/GmkAcc.h"
 #include "mm/Mat44.h"
+#include "mm/Quat.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class IGfBehFieldOwner; }
@@ -21,7 +22,7 @@ public:
     // releases its collision objects and clears what they found (inline in GfBehaviorEnemyField::dispose and the
     // destructor; the name is not the original's)
     void dispose() {
-        pad_f0 = false;
+        m_insideGmk = false;
         m_coli2Hit = false;
         m_radiusSq = 0.0f;
         if (m_coli2 != nullptr) {
@@ -29,7 +30,7 @@ public:
             m_coli2 = nullptr;
         }
         m_coliHit = false;
-        pad_99 = false;
+        m_inAngle = false;
         m_rangeSq = 0.0f;
         m_cosHalfAngle = 0.0f;
         if (m_coli != nullptr) {
@@ -48,6 +49,8 @@ public:
         int m_lockId;
         int m_lockIndex;
     };
+    // its members cleared, then created from info when given (GfBehaviorEnemyField's constructor passes none)
+    explicit GfFieldEnemySensor(const CreateInfo* info);
     // disposes, keeps info and reads its rows
     void create(const CreateInfo& info);
     // GfBehaviorEnemyField::update runs it each frame with its object and owner
@@ -56,14 +59,23 @@ public:
     // m_rangeSq, m_cosHalfAngle and m_radiusSq (BDAT 0x8b; the field names are not the original's)
     void createBy_CHR_EnArrange();
 
-    unsigned char pad_8[0x4c];
-    unsigned int pad_54;  // its CHR_EnArrange row (createBy_CHR_EnArrange)
-    // its CreateInfo's m_lockId and m_lockIndex (both 0 or more: the enemy is in a battle lock; updateInvincible)
-    int pad_58;
-    int pad_5c;
-    unsigned char pad_60;  // bit 0: it searches by range and angle, bit 1: by radius (createBy_CHR_EnArrange)
-    unsigned char pad_61[0x1f];
-    bool pad_80;  // one of the flags GfComBehaviorEnemy::canChangeBattleWithoutDelay counts as a find
+    unsigned char pad_8[0x8];
+    // create's copy of its CreateInfo: m_enArrangeId is its CHR_EnArrange row (createBy_CHR_EnArrange); m_lockId and
+    // m_lockIndex both 0 or more: the enemy is in a battle lock (updateInvincible). The name is not the original's.
+    CreateInfo m_info;
+    // its CHR_EnArrange row's "Detects" (create): bit 0: it searches by range and angle, bit 1: by radius
+    // (createBy_CHR_EnArrange); update tests the battle lock shape only while not 0. The name is not the original's.
+    unsigned char m_detects;
+    // its CHR_EnArrange "Flag" row's "UseSearchBone" (create): update measures from IGfBehFieldOwner's slot 1
+    // transform instead of the object's world transform (the name is not the original's)
+    bool m_useSearchBone;
+    unsigned char pad_62[0xe];
+    // create's rotation from the row's SearchBoneRX/RY/RZ (degrees); update turns the facing by it for the angle test
+    // (the name is not the original's)
+    mm::Quat m_searchBoneRot;
+    // update: GfGameObjEnemy::isGenusLink of its object; one of the flags GfComBehaviorEnemy::canChangeBattleWithoutDelay
+    // counts as a find (the name is not the original's)
+    bool m_genusLink;
     unsigned char pad_81[0x7];
     // the collision objects whose events it watches; enter sets, leave clears the flag that follows each
     // (create releases both; the names are not the original's)
@@ -71,7 +83,8 @@ public:
     float m_rangeSq;       // SearchRange squared
     float m_cosHalfAngle;  // the cosine of half SearchAngle (degrees)
     bool m_coliHit;
-    bool pad_99;
+    // update: the player lies within the cosine of half SearchAngle of the facing (the name is not the original's)
+    bool m_inAngle;
     unsigned char pad_9a[0x6];
     fw::ColiObject* m_coli2;
     float m_radiusSq;  // SearchRadius squared
@@ -80,7 +93,9 @@ public:
     // the battle lock gimmick (type 11) the enemy is counted in (create makes it from its CreateInfo's row; the
     // name is not the original's)
     gmk::GmkAcc m_gmkAcc;
-    bool pad_f0;
+    // update: the player is inside the battle lock gimmick's shape (AGmkBase::isInsideShape; the name is not the
+    // original's)
+    bool m_insideGmk;
     unsigned char pad_f1[0xF];
 };
 }  // namespace gf

@@ -114,7 +114,7 @@ inline void CharacterParameter::TailInitialize(gf::GF_OBJ_HANDLE* handle) {
 }
 
 PlayerParameter::PlayerParameter()
-    : m_artsPaletteData(nullptr), pad_630(-1), pad_634(0.0f), pad_638(0.0f), pad_63c(0), m_artsPaletteNum(0),
+    : m_artsPaletteData(nullptr), pad_630(-1), m_mindEyeTimer(0.0f), m_hanaBusterRebootTimer(0.0f), pad_63c(0), m_artsPaletteNum(0),
       m_bladeChangeType(0), m_isMindEye(false), pad_643(true) {}
 
 PlayerParameter::~PlayerParameter() {
@@ -154,9 +154,9 @@ void PlayerParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
 #line 3595
     m_artsPaletteData = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ARTS_PALETTE_DATA[num];
     m_artsPaletteNum = num;
-    pad_634 = 0.0f;
+    m_mindEyeTimer = 0.0f;
     m_isMindEye = false;
-    pad_638 = 0.0f;
+    m_hanaBusterRebootTimer = 0.0f;
     pad_643 = (challenge || objType != 4) ? true : !gf::GfDataBlade::isNoMapRev(m_enArrangeID);
     pad_630 = -1;
     TailInitialize(handle);
@@ -282,6 +282,26 @@ void PlayerParameter::BattleEndInitialize() {
     pad_630 = -1;
 }
 
+void PlayerParameter::PreUpdate(const fw::UpdateInfo& info) {
+    if (!m_flags622_0) {
+        return;
+    }
+    CharacterParameter::PreUpdate(info);
+    if (m_isMindEye == true) {
+        if (!m_hasHateTarget) {
+            EndMindEye(false);
+        } else {
+            m_mindEyeTimer -= info.m_deltaTime;
+            if (m_mindEyeTimer <= 0.0f) {
+                EndMindEye(true);
+            }
+        }
+    }
+    if (m_hanaBusterRebootTimer > 0.0f) {
+        m_hanaBusterRebootTimer -= info.m_deltaTime;
+    }
+}
+
 void PlayerParameter::Update(const fw::UpdateInfo& info, bool) {
     if (!m_flags622_0) {
         return;
@@ -366,13 +386,13 @@ int PlayerParameter::GetIdeaLevel(int idea) const {
 void PlayerParameter::StartMindEye() {
     if (BattleGlobal::sys()->IsEnableBattle()) {
         m_isMindEye = true;
-        pad_634 = BtlSystemBalanceAccess::sys()->pad_10c;
+        m_mindEyeTimer = BtlSystemBalanceAccess::sys()->pad_10c;
     }
 }
 
 void PlayerParameter::EndMindEye(bool flag) {
     bool running = m_isMindEye;
-    pad_634 = 0.0f;
+    m_mindEyeTimer = 0.0f;
     m_isMindEye = false;
     if (running) {
         CharacterManager::sys()->GetCharacterConst(m_charaIndex)->NotifyMindEyeEnd(flag);
@@ -449,10 +469,10 @@ float CharacterParameter::GetMindEyeHateRate() const {
 }
 
 float PlayerParameter::GetMindEyeRestRate() const {
-    if (pad_634 <= 0.0f) {
+    if (m_mindEyeTimer <= 0.0f) {
         return 0.0f;
     }
-    return pad_634 / BtlSystemBalanceAccess::sys()->pad_10c;
+    return m_mindEyeTimer / BtlSystemBalanceAccess::sys()->pad_10c;
 }
 
 bool PlayerParameter::IsMindEye() const {
@@ -475,11 +495,11 @@ bool CharacterParameter::IsMindEye() const {
 }
 
 void PlayerParameter::SetHanaBusterRebootTimer() {
-    pad_638 = BtlSystemBalanceAccess::sys()->pad_f4 * (1.0f / 30.0f);
+    m_hanaBusterRebootTimer = BtlSystemBalanceAccess::sys()->pad_f4 * (1.0f / 30.0f);
 }
 
 bool PlayerParameter::IsHanaBusterReboot() const {
-    return pad_638 <= 0.0f;
+    return m_hanaBusterRebootTimer <= 0.0f;
 }
 
 bool PlayerParameter::IsDriver(bool flag) const {

@@ -30,6 +30,8 @@
 #include "classes/gf/GfMenuCallContext.h"
 #include "gf/GfObjInfo.h"
 #include "plugin/Bdat.h"
+#include "classes/gf/FootStepPlugin.h"
+#include "classes/gf/GfAllocator.h"
 #include "classes/gmk/GmkBattleLock.h"
 #include "classes/gmk/GmkRoutedEnemy.h"
 #include "classes/gf/GfStateBase.h"
@@ -76,8 +78,8 @@ mm::mtl::RTTI GfComBehaviorEnemy::m_rtti("GfComBehaviorEnemy", &GfComBehavior::m
 
 void GfFieldEnemySensor::createBy_CHR_EnArrange() {
     unsigned char* fp = GfDataBdat::getFP(BDAT_CHR_EnArrange);
-    int id = pad_54;
-    if (pad_60 & 1) {
+    int id = m_info.m_enArrangeId;
+    if (m_detects & 1) {
         int range = Bdat::getValCheckU16(fp, "SearchRange", id);
         if (range != 0) {
             m_rangeSq = range * range;
@@ -85,7 +87,7 @@ void GfFieldEnemySensor::createBy_CHR_EnArrange() {
             m_cosHalfAngle = cosf(angle * 0.5f);
         }
     }
-    if (pad_60 & 2) {
+    if (m_detects & 2) {
         int radius = Bdat::getValCheckU8(fp, "SearchRadius", id);
         if (radius != 0) {
             m_radiusSq = radius * radius;
@@ -823,8 +825,8 @@ void GfComBehaviorEnemy::updateInvincible() {
                 }
                 switch (gmk->getGmkType()) {
                 case gmk::GmkEnemy::TYPE: {
-                    int lockId = m_field.m_sensor.pad_58;
-                    int lockIndex = m_field.m_sensor.pad_5c;
+                    int lockId = m_field.m_sensor.m_info.m_lockId;
+                    int lockIndex = m_field.m_sensor.m_info.m_lockIndex;
                     if (lockId >= 0 && lockIndex >= 0 && !pad_550c) {
                         target = true;
                         invincible = true;
@@ -1046,6 +1048,10 @@ void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
 
 // TFieldExecCmdTurn<GfComAsm>::update's (not written yet)
 template void TFieldExecCmdTurn<GfComAsm>::applyDeltaRotY(GfComTransform& transform, float dt);
+
+Plugin* FootStepPlugin::create() {
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FootStepPlugin;
+}
 
 }  // namespace gf
 
