@@ -36,8 +36,8 @@ public:
         unsigned int m_ofs1;  // 0x4
         // 0x8: DrMdoMorphing::updateParms sets a type 7 target's weight from DrResEtcPamObj::m_params[m_paramNo]
         // (the names are not the original's)
-        unsigned int m_type : 16;
-        unsigned int m_paramNo : 16;
+        unsigned short m_type;     // 0x8
+        unsigned short m_paramNo;  // 0xA
         unsigned char pad_C[0x10];
     };
     static unsigned int calcWorkSize(const unsigned char* mdo);
@@ -49,7 +49,7 @@ public:
     void update(MdoWrkMatRes* wrkMatRes, DrResEtcPamObj* pamObj);
 
     // Names are not the original's.
-    unsigned char m_flag0;     // 0x0: zeroed by create
+    bool m_flag0;              // 0x0: zeroed by create; set: updateParms leaves the weights alone
     bool m_blended;            // 0x1: update blended the vertices last time
     bool m_oldPos;             // 0x2: MdoMorphs::m_flags bit 0: update restores the old positions after a blend
     unsigned char pad_3[0x5];

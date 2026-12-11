@@ -4341,22 +4341,20 @@ void DrMdoCtlSeam::calcEnd() {
 }
 
 void DrMdoCtlSeam::updateTexutreSeam() {
+    // Switch 2: seam flag bit 23 doubles the per-frame stream counts (the name is not the original's)
+    int cntShift = (m_seamFlags >> 23) & 1;
     if (m_releaseVertexAll) {
-        DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 3;
-        DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 10;
-        DrResMdoSeamTexList::setListCnt(10);
+        DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 3 << cntShift;
+        DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 10 << cntShift;
+        DrResMdoSeamTexList::setListCnt(DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX);
     } else {
-        if (m_parmRead.m_posCnt == 0) {
-            DrResMdoSeamTexList::setListCnt(60);
-            DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 120;
-        } else {
-            DrResMdoSeamTexList::setListCnt(10);
-            DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 10;
-        }
+        int listCnt = 90 << cntShift;
+        DrResMdoSeamTexList::setListCnt(listCnt);
+        DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 600 << cntShift;
         if (m_seamFlags & 0x20) {
-            DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 3;
+            DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 3 << cntShift;
         } else {
-            DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 60;
+            DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = listCnt;
         }
     }
     DrResMdoSeamTexture* tex = m_texturePool.m_list;
@@ -4394,16 +4392,20 @@ void DrMdoCtlSeam::updateTexutreSeam() {
                 } else if (tex->m_heightReady == 1 && tex->updateHeight()) {
                     const MapHead::TexSize* tbl = reinterpret_cast<const MapHead::TexSize*>(
                         reinterpret_cast<const unsigned char*>(m_pMapHead) + m_pMapHead->m_textureTblOfs);
-                    tex->m_heightReady = 0;
                     const MapHead::TexSize* entry = &tbl[tex->m_dataIdx];
                     unsigned int heightSize = entry->m_heightSize;
                     unsigned int rest = heightSize & 0xFFF;
-                    unsigned int allocSize = (rest == 0 ? 0 : 0x1000 - rest) + heightSize;
-                    m_textureMemSize -= heightSize;
                     DrResMdoSeamMemObj* memObj = tex->m_memObj;
-                    tex->m_memObj = m_memMan.createParentFreeObj(memObj, allocSize);
-                    tex->resetTexture(entry->m_size);
-                    releaseFreeSeamMemObj(memObj);
+                    // Switch 2: the texture keeps its height memory until the smaller block is there
+                    DrResMdoSeamMemObj* newObj =
+                        m_memMan.createParentFreeObj(memObj, (rest == 0 ? 0 : 0x1000 - rest) + heightSize);
+                    if (newObj != nullptr) {
+                        tex->m_heightReady = 0;
+                        m_textureMemSize -= entry->m_heightSize;
+                        tex->m_memObj = newObj;
+                        tex->resetTexture(entry->m_size);
+                        releaseFreeSeamMemObj(memObj);
+                    }
                 }
                 tex = tex->m_prev;
             }
@@ -4552,8 +4554,14 @@ void DrMdoCtlSeam::releaseFreeSeamTexList(DrResMdoSeamTexList* list, bool keepMe
 }
 
 void DrMdoCtlSeam::updateVertexSeam() {
+    // Switch 2: seam flag bit 23 doubles the per-frame stream counts (the name is not the original's)
+    int cntShift = (m_seamFlags >> 23) & 1;
     if (m_releaseVertexAll) {
-        DrResMdoSeamVertex::SEAMRES_CNTMAX = 10;
+        DrResMdoSeamVertex::SEAMRES_CNTMAX = 10 << cntShift;
+    } else {
+        DrResMdoSeamVertex::SEAMRES_CNTMAX = 600 << cntShift;
+    }
+    if (m_releaseVertexAll) {
         DrResMdoSeamVertex* vtx = m_vertexPool.m_list;
         while (vtx != nullptr) {
             DrResMdoSeamVertex* next = vtx->m_prev;
@@ -4562,7 +4570,6 @@ void DrMdoCtlSeam::updateVertexSeam() {
         }
         m_vertexMemSize = 0;
     } else {
-        DrResMdoSeamVertex::SEAMRES_CNTMAX = m_parmRead.m_posCnt == 0 ? 60 : 10;
         DrResMdoSeamVertex* vtx = m_vertexPool.m_list;
         while (vtx != nullptr) {
             if (vtx->update()) {
@@ -4770,7 +4777,7 @@ void DrMdoCtlSeamRead::updateReadCall() {
         m_readSkip = 0;
         return;
     }
-    _wkSeamReadWait waits[8];
+    _wkSeamReadWait waits[24];
     bool errOn;
     bool failed;
     int num = m_parmRead.calcReadParms(waits, errOn, failed, m_pDrMan->m_seamReadErrMode, m_readCall, m_readCallNum);
@@ -4785,9 +4792,10 @@ void DrMdoCtlSeamRead::updateReadCall() {
         if (max >= num) {
             max = num;
         }
-        for (int i = 0; i < max; i++) {
-            (this->*s_pSeamReadCall[waits[i].m_type])(&waits[i]);
-            m_readTypeBits |= 1 << waits[i].m_type;
+        _wkSeamReadWait* wait = waits;
+        for (int i = 0; i < max; i++, wait++) {
+            (this->*s_pSeamReadCall[wait->m_type])(wait);
+            m_readTypeBits |= 1 << wait->m_type;
         }
     }
 }
@@ -6442,6 +6450,8 @@ void DrMdoCtlSeamRead::waitHeightTexutreStream(_wkSeamReadCall* call, bool ok) {
         tex->m_heightReady = 1;
         m_textureMemSize += entry->m_heightSize;
         m_seamRead.m_readWaitBits &= ~(1 << call->m_readIdx);
+    } else if (m_pDrMan->m_seamReadErrMode >= 5) {
+        m_seamFlags |= 0x400;
     }
 }
 
@@ -6895,8 +6905,7 @@ DrMdoTexSimpleMan::~DrMdoTexSimpleMan() {
 
 void DrMdoTexSimpleMan::update() {
     m_list2.deleteAll();
-    int idx = DrMan::s_nDblIdx;
-    DrMdoResList<DrResMdoTexSimple>& stock = m_list[idx];
+    DrMdoResList<DrResMdoTexSimple>& stock = m_list[DrMan::s_nDblIdx];
     DrResMdoTexSimple* tex = stock.m_pHead;
     while (tex != nullptr) {
         tex->createTex();
@@ -6908,7 +6917,9 @@ void DrMdoTexSimpleMan::update() {
     stock.m_pTail = nullptr;
     tex = m_list3.m_pHead;
     while (tex != nullptr) {
-        if (tex->m_flags & (4 << idx)) {
+        // Switch 2: the in-use flags are triple-buffered (by s_nTriIdx)
+        int triIdx = DrMan::s_nTriIdx;
+        if ((tex->m_flags >> triIdx) & 4) {
             DrResMdoTexSimple* next = tex->m_pNext;
             m_list3.remove(tex);
             m_list2.pushBack(tex);
@@ -7197,10 +7208,7 @@ int DrMdoMorphing::isBlendCheck() const {
                 }
             }
         } else {
-            if (fixed == 2) {
-                return 2;
-            }
-            if (target.m_weight != 0.0f) {
+            if (target.m_weight != 0.0f || fixed == 2) {
                 return 2;
             }
             ret = 1;
@@ -7217,7 +7225,7 @@ void DrMdoMorphing::parmsUpdate() {
 }
 
 void DrMdoMorphing::updateParms() {
-    if (m_pMorpObj->m_flag0 == 0) {
+    if (!m_pMorpObj->m_flag0) {
         m_parmsState = -1;
         for (unsigned int i = 0; i < m_pMorpObj->m_targetNum; i++) {
             DrResMdoMorpObj::Target& target = m_pMorpObj->m_pTarget[i];
@@ -7246,14 +7254,14 @@ void DrMdoMorphing::resetDefVertex() {
             stmOut->setupStreamShader(0);
             decl = idx;
         }
-        unsigned int no = entry->uniformNo;
-        grlib::CGLibCtlVertex::setUniformVertex(m_pWrkMatRes->m_pMofBlendArray->m_pArray[no + 1], 0x20, 0, 0, 0);
+        unsigned int no = entry->uniformNo + 1;
+        grlib::CGLibCtlVertex::setUniformVertex(m_pWrkMatRes->m_pMofBlendArray->m_pArray[no], 0x20, 0, 0, 0);
         grlib::CGLibOneUniformArray* array = m_pWrkMatRes->m_pMofBlendArray;
         array->m_pArray[entry->uniformNo].setStorageBuffer(0);
-        grlib::CGLibCtlVertex::renderVertex(static_cast<GrlPrimitiveType>(0), buffer[no + 1].vertexNum);
+        grlib::CGLibCtlVertex::renderVertex(static_cast<GrlPrimitiveType>(0), buffer[no].vertexNum);
     }
     grlib::CGLibPolygon::setRasterizer(0);
-    grlib::CGLibCtlShader::setMemoryBarrierBit(1);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
 }
 
 void DrMdoMorphing::oldPosVertex() {
@@ -7267,14 +7275,14 @@ void DrMdoMorphing::oldPosVertex() {
     grlib::CGLibPolygon::setRasterizer(1);
     list->getStmOutObj(8)->setupStreamShader(0);
     for (int i = 0; i < head->entryNum; i++, entry++) {
-        unsigned int no = entry->uniformNo;
-        grlib::CGLibCtlVertex::setUniformVertex(m_pWrkMatRes->m_pMofBlendArray->m_pArray[no + 1], 0x20, 0, 0, 0);
+        unsigned int no = entry->uniformNo + 1;
+        grlib::CGLibCtlVertex::setUniformVertex(m_pWrkMatRes->m_pMofBlendArray->m_pArray[no], 0x20, 0, 0, 0);
         grlib::CGLibOneUniformArray* array = m_pWrkMatRes->m_pMofBlendArray;
         array->m_pArray[entry->uniformNo].setStorageBuffer(0);
-        grlib::CGLibCtlVertex::renderVertex(static_cast<GrlPrimitiveType>(0), buffer[no + 1].vertexNum);
+        grlib::CGLibCtlVertex::renderVertex(static_cast<GrlPrimitiveType>(0), buffer[no].vertexNum);
     }
     grlib::CGLibPolygon::setRasterizer(0);
-    grlib::CGLibCtlShader::setMemoryBarrierBit(1);
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x21);
 }
 
 const unsigned char DrMdoShdSetShadow::s_pShwUseShdader[30] = {0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4,
