@@ -551,8 +551,11 @@ void LayerActDef::updatePartsAction(const LyrActionData* action) {
     const unsigned char* cmd = m_actionData->m_data + action->m_cmdOfs;
     int i = 0;
     bool wait = false;
-    for (; i < action->m_cmdNum; i++) {
-        wait |= (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+    // the count steps before the result is merged (the original's order)
+    while (i < action->m_cmdNum) {
+        bool cmdWait = (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+        i++;
+        wait |= cmdWait;
     }
     ActionWork* work = m_actionData;
     if (work->m_stepSec != 0.0f) {
@@ -560,6 +563,7 @@ void LayerActDef::updatePartsAction(const LyrActionData* action) {
         if ((this->*s_pCallActEnd[running->m_endType])(running, wait)) {
             if (running->m_flags & LyrActionData::FLAG_LOOP) {
                 m_actionData->m_runningSec = 0.0f;
+                m_actionData->m_minNextSec = 0.0f;
                 m_actionData->m_runningIdx = running->m_nextIdx;
             } else {
                 m_stateFlags &= ~STATE_PARTS_ACTION;
@@ -613,8 +617,11 @@ void LayerActLayout::updatePartsAction(const LyrActionData* action) {
     const unsigned char* cmd = m_actionData->m_data + action->m_cmdOfs;
     int i = 0;
     bool wait = false;
-    for (; i < action->m_cmdNum; i++) {
-        wait |= (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+    // the count steps before the result is merged (the original's order)
+    while (i < action->m_cmdNum) {
+        bool cmdWait = (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+        i++;
+        wait |= cmdWait;
     }
     ActionWork* work = m_actionData;
     if (work->m_stepSec != 0.0f) {
@@ -622,6 +629,7 @@ void LayerActLayout::updatePartsAction(const LyrActionData* action) {
         if ((this->*s_pCallActEnd[running->m_endType])(running, wait)) {
             if (running->m_flags & LyrActionData::FLAG_LOOP) {
                 m_actionData->m_runningSec = 0.0f;
+                m_actionData->m_minNextSec = 0.0f;
                 m_actionData->m_runningIdx = running->m_nextIdx;
             } else {
                 m_stateFlags &= ~STATE_PARTS_ACTION;
@@ -1420,6 +1428,7 @@ LayerObjTopLayout::~LayerObjTopLayout() {
     m_objList.deleteAll();
     m_childList[0].deleteAll();
     m_childList[1].deleteAll();
+    m_childList[2].deleteAll();
 }
 void LayerObjTopLayout::workLayoutCreate(const void* resource) {
     m_resData = resource;
@@ -1891,7 +1900,13 @@ void LayerObjTopTexObj::applyParams(const LayerRenderView* view, const LayerResM
     m_dispInfo.m_minX = m_dispInfo.m_minY = -100000.0f;
     m_dispInfo.m_maxX = m_dispInfo.m_maxY = 100000.0f;
     LayerObjUtil::calcDispInfo(m_dispInfo, matrix, m_renderInfo);
-    if (!(m_stateFlags & STATE_NO_DRAW)) updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+    if (!(m_stateFlags & STATE_NO_DRAW)) {
+        updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+        // Switch 2: an opaque cover object lets the next frame skip what is drawn before it
+        if ((m_stateFlags & STATE_COVER) && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopTexObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;
@@ -1964,13 +1979,12 @@ void LayerObjTopPolyObj::setIndexInfo(unsigned short start, unsigned short count
     m_indexCount[LayerManager::s_nStkIdx] = count;
 }
 void LayerObjTopPolyObj::releasePoly(layPolyWork& work) {
-    for (int i = 0; i < 2; i++) {
+    // Switch 2: three buffers of each, released in pairs
+    for (int i = 0; i < 3; i++) {
         if (work.m_vertex[i] != nullptr) {
             delete work.m_vertex[i];
             work.m_vertex[i] = nullptr;
         }
-    }
-    for (int i = 0; i < 2; i++) {
         if (work.m_index[i] != nullptr) {
             delete work.m_index[i];
             work.m_index[i] = nullptr;
