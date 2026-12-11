@@ -318,7 +318,7 @@ public:
     void fn_710055FD00();  // the fever menu's fn_71004B48B0, then the telop menu's fn_71004CABF0 on m_telopContextB
     // the telop menu's calls on m_telopContextC
     void fn_710055FD30();
-    void fn_710055FD40();
+    void fn_710055FD40(unsigned int wave);  // StateStartWave (0x7100577DE0) passes the wave in w1
     void fn_710055FD50();
     void fn_710055FD60();
     void fn_710055FD70();

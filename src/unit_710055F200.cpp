@@ -273,8 +273,8 @@ void GfWaveBattleMenuContexts::fn_710055FD30() {
     GfMenuObjMnu307Telop::fn_71004CAAB0(m_telopContextC);
 }
 
-void GfWaveBattleMenuContexts::fn_710055FD40() {
-    GfMenuObjMnu307Telop::fn_71004CABA0(m_telopContextC);
+void GfWaveBattleMenuContexts::fn_710055FD40(unsigned int wave) {
+    GfMenuObjMnu307Telop::fn_71004CABA0(m_telopContextC, wave);
 }
 
 void GfWaveBattleMenuContexts::fn_710055FD50() {
