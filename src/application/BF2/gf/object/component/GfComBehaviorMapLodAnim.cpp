@@ -9,7 +9,7 @@
 namespace gf {
 
 void GfComBehaviorMapLodAnim::update(fw::UpdateInfo const& info) {
-    GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+    GfObjAcc acc(getObj()->m_handle);
     if (acc.m_obj == nullptr || acc.isDestroy() || acc.testFlag(17) || acc.getObj() == nullptr) {
         return;
     }

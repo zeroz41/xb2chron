@@ -31,26 +31,26 @@ GfMenuLocation::~GfMenuLocation() {}
 
 void GfMenuLocation::build(const GfSetupParam& param) {
 #line 76
-    GfMenuLocation* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuLocation(param);
+    GfMenuLocation* location = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuLocation(param);
     for (long i = 0; i < 5; i++) {
-        LocatorList& list = self->m_lists[i];
+        LocatorList& list = location->m_lists[i];
         list.m_dataNum = 0;
         list.m_locators.setAllocator(getAllocator(ALLOCATOR(0)));
         list.m_locators.reserve(s_reserveNum[i]);
         list.m_addedNum = 0;
     }
-    self->m_initialized = true;
-    self->pad_1560 = 0;
+    location->m_initialized = true;
+    location->pad_1560 = 0;
 }
 
 void GfMenuLocation::destroy() {
-    GfMenuLocation* self = get();
+    GfMenuLocation* location = get();
     for (long i = 0; i < 5; i++) {
-        if (self->m_lists[i].m_locators.capacity() != 0) {
-            self->m_lists[i].m_locators.destroy();
+        if (location->m_lists[i].m_locators.capacity() != 0) {
+            location->m_lists[i].m_locators.destroy();
         }
     }
-    delete self;
+    delete location;
 }
 
 bool GfMenuLocation::isInitialized() {
@@ -61,19 +61,19 @@ bool GfMenuLocation::isInitialized() {
 }
 
 void GfMenuLocation::updateLocator() {
-    GfMenuLocation* self = get();
-    if (self == nullptr) {
+    GfMenuLocation* location = get();
+    if (location == nullptr) {
         return;
     }
     if (GfMenuObjUtil::isValidExpansion(3)) {
-        self->m_locator.update();
+        location->m_locator.update();
     }
     for (unsigned long kind = 0; kind < 5; kind++) {
-        for (unsigned long i = 0; i < self->m_lists[kind].m_locators.size(); i++) {
-            self->m_lists[kind].m_locators[i].update();
+        for (unsigned long i = 0; i < location->m_lists[kind].m_locators.size(); i++) {
+            location->m_lists[kind].m_locators[i].update();
         }
-        self->updateDataNum(kind);
-        LocatorList& list = self->m_lists[kind];
+        location->updateDataNum(kind);
+        LocatorList& list = location->m_lists[kind];
         if (list.m_addedNum < list.m_dataNum) {
             int num = list.m_dataNum - list.m_addedNum;
             int i;
@@ -90,25 +90,25 @@ void GfMenuLocation::updateLocator() {
 }
 
 void GfMenuLocation::refreshLocator(unsigned int kind) {
-    GfMenuLocation* self = get();
-    if (self == nullptr) {
+    GfMenuLocation* location = get();
+    if (location == nullptr) {
         return;
     }
-    LocatorList& list = self->m_lists[kind];
+    LocatorList& list = location->m_lists[kind];
     list.m_locators.clear();
     list.m_dataNum = 0;
     switch (kind) {
     case 0:
-        self->refreshLocatorFromQuest(0, 0);
+        location->refreshLocatorFromQuest(0, 0);
         break;
     case 1:
-        self->refreshLocatorFromQuest(1, 1);
+        location->refreshLocatorFromQuest(1, 1);
         break;
     case 3:
         GfGameUtil::collectOrderableLocators(list.m_locators);
         break;
     }
-    self->updateDataNum(kind);
+    location->updateDataNum(kind);
 }
 
 void GfMenuLocation::refreshLocatorFromQuest(unsigned int kind, unsigned int type) {
@@ -152,12 +152,12 @@ unsigned int GfMenuLocation::getNpcNavigateID() {
 }
 
 void GfMenuLocation::reset() {
-    GfMenuLocation* self = get();
-    if (self == nullptr) {
+    GfMenuLocation* location = get();
+    if (location == nullptr) {
         return;
     }
     for (long i = 0; i < 5; i++) {
-        LocatorList& list = self->m_lists[i];
+        LocatorList& list = location->m_lists[i];
         list.m_locators.clear();
         list.m_orders.clear();
         list.m_dataNum = 0;

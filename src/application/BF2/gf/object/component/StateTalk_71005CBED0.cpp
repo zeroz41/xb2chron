@@ -69,7 +69,7 @@ void StateApproachPc::update(GfComBehaviorNpc* owner, const fw::UpdateInfo& info
 
 void StateApproachPc::seqWaitTurnEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateApproachPc::seqApproachPc;
     }
 }
@@ -95,7 +95,7 @@ void StateApproachPc::seqApproachPc(GfComBehaviorNpc& owner, const fw::UpdateInf
     }
     bool far;
     {
-        GfObjAcc acc(static_cast<GfObj*>(owner.m_owner));
+        GfObjAcc acc(owner.getObj());
         const mm::Vec3& pos = acc.getWorldTransform().position;
         const mm::Vec3& playerPos = gmk::getPlayerPos();
         mm::Vec3 toPlayer = playerPos - pos;
@@ -103,7 +103,7 @@ void StateApproachPc::seqApproachPc(GfComBehaviorNpc& owner, const fw::UpdateInf
         far = !(playerPos.y - pos.y < 1.0f && toPlayer.dot(toPlayer) < 1.0f);
     }
     if (far) {
-        GfObjAcc acc(static_cast<GfObj*>(owner.m_owner));
+        GfObjAcc acc(owner.getObj());
         const mm::Vec3& npcPos = acc.getWorldTransform().position;
         mm::Vec3 gmkPos = *gmk->m_pos;
         mm::Vec3 toGmk = npcPos - gmkPos;
@@ -117,7 +117,7 @@ void StateApproachPc::seqApproachPc(GfComBehaviorNpc& owner, const fw::UpdateInf
         }
     }
     TFieldExecCmd<GfComAsm>::CreateInfo idle;
-    idle.handle = static_cast<GfObj*>(owner.m_owner)->m_handle;
+    idle.handle = owner.getObj()->m_handle;
     idle.cmdName = "C_idle";
     idle.timeout = 5.0f;
     m_execCmd.create(idle);

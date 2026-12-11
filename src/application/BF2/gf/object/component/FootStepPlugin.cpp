@@ -51,7 +51,7 @@ void FootStepPlugin::update(gf::GfComBehavior& behavior, fw::UpdateInfo const&) 
     }
     float runSpeed = param->pad_0 / 3.6f;
     MsgObjectGetVelocity msg;
-    GfObj* owner = static_cast<GfObj*>(behavior.m_owner);
+    GfObj* owner = behavior.getObj();
     owner->sendMessage(owner, msg);  // asks itself
     msg.m_velocity.y = 0.0f;
     m_running = msg.m_velocity.length() >= runSpeed;
@@ -106,7 +106,7 @@ void FootStepPlugin::notifyStep(gf::GfComBehavior& behavior, const char* name) {
     if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         MsgFxFootPrint msg(ground);
         msg.m_alternate = m_running;
-        GfObj* owner = static_cast<GfObj*>(behavior.m_owner);
+        GfObj* owner = behavior.getObj();
         caster->recieveMessage(owner, msg);
     }
     playSe(behavior, ground);
@@ -163,7 +163,7 @@ __attribute__((used)) static const char* s_footStepSeR[21] = {
 };
 
 void FootStepPlugin::playSe(gf::GfComBehavior& behavior, GfEnvProperty::GROUND_INDEX ground) {
-    GF_OBJ_HANDLE* handle = static_cast<GfObj*>(behavior.m_owner)->m_handle;
+    GF_OBJ_HANDLE* handle = behavior.getObj()->m_handle;
     GfObjSetup* setup = GfObjUtil::getObjSetup(handle);
     if (setup == nullptr) {
         return;
@@ -181,7 +181,7 @@ void FootStepPlugin::playSe(gf::GfComBehavior& behavior, GfEnvProperty::GROUND_I
             name = isLeft() ? "fld_footstep_l_NORMAL" : "fld_footstep_r_NORMAL";
         }
     } else if (kind == 0x11) {
-            if (GfObjUtil::isGhost(static_cast<GfObj*>(behavior.m_owner)->m_handle)) {
+            if (GfObjUtil::isGhost(behavior.getObj()->m_handle)) {
                 return;
             }
             GfSound* gfSound = GfSound::get();
@@ -189,7 +189,7 @@ void FootStepPlugin::playSe(gf::GfComBehavior& behavior, GfEnvProperty::GROUND_I
                 return;
             }
             name = isLeft() ? "dlc_fld_hanabuster_01_wl" : "dlc_fld_hanabuster_01_wr";
-            gfSound->playSe(name, fw::SoundCategory(GfObjUtil::getSoundCategoryNormal(static_cast<GfObj*>(behavior.m_owner)->m_handle)));
+            gfSound->playSe(name, fw::SoundCategory(GfObjUtil::getSoundCategoryNormal(behavior.getObj()->m_handle)));
             return;
     } else {
         const char*& entry = isLeft() ? s_footStepSeL[kind] : s_footStepSeR[kind];

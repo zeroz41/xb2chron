@@ -12,7 +12,7 @@ GfPropertyBattle::GfPropertyBattle()
     : m_registerId(-1), m_actionParam(0), pad_10(1.0f), m_startValue(0), pad_17(0), pad_18(0), m_isRegistered(false) {}
 
 void GfPropertyBattle::setup(const GfComPropertyPc& property) {
-    GF_OBJ_HANDLE* handle = static_cast<GfObj*>(property.m_owner)->m_handle;
+    GF_OBJ_HANDLE* handle = property.getObj()->m_handle;
     m_registerId = btl::CharacterManager::sys()->Register(handle, false);
     m_isRegistered = true;
 }
@@ -20,7 +20,7 @@ void GfPropertyBattle::setup(const GfComPropertyPc& property) {
 void GfPropertyBattle::cleanup(const GfComPropertyPc& property) {
     if (m_isRegistered) {
         if (m_registerId >= 0) {
-            btl::CharacterManager::sys()->Release(m_registerId, static_cast<GfObj*>(property.m_owner)->m_handle);
+            btl::CharacterManager::sys()->Release(m_registerId, property.getObj()->m_handle);
             m_registerId = -1;
         }
         m_isRegistered = false;

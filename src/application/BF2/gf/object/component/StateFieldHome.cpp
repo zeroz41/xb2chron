@@ -62,28 +62,28 @@ namespace enemy {
 
 void StateFieldBlade::enter(GfComBehaviorEnemy* owner, ai::State*) {
     owner->m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), *owner);
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner->m_owner)->m_handle, "C_idle"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, "C_idle"));
     m_seq = &StateFieldBlade::seqWaitIdle;
 }
 
 StateFieldHome::StateFieldHome() : m_seq(nullptr), pad_60(false), pad_64(0) {}
 
 void StateFieldHome::enter(GfComBehaviorEnemy* owner, ai::State*) {
-    GfObjAcc acc(static_cast<GfObj*>(owner->m_owner)->m_handle);
+    GfObjAcc acc(owner->getObj()->m_handle);
     if (acc.isEnemyBlade()) {
         requestState(15);
         return;
     }
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(owner->m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(owner->getObj()->m_handle);
     if (gmk != nullptr && gmk->getGmkType() == gmk::GmkSalvageLocator::TYPE) {
         gmk::GmkSalvageLocator* locator = static_cast<gmk::GmkSalvageLocator*>(gmk);
         if (GfGameManager::isEnemyChangeBattleOK()) {
             locator->syncDepopTboxes();
         } else {
-            locator->onEnemyHomeToPlayerAccess(static_cast<GfObj*>(owner->m_owner)->m_handle);
+            locator->onEnemyHomeToPlayerAccess(owner->getObj()->m_handle);
         }
     }
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner->m_owner)->m_handle, "C_idle"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, "C_idle"));
     m_seq = &StateFieldHome::seqWaitIdle;
     pad_60 = false;
     pad_64 = 0;
@@ -101,12 +101,12 @@ void StateFieldHome::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         pad_64 += info.m_deltaTime;
         if (pad_64 > 10.0f) {
             pad_60 = true;
-            SCOM_DESTROY_GAME_OBJ::create(static_cast<GfObj*>(owner->m_owner)->m_handle, 1.0f, 0);
+            SCOM_DESTROY_GAME_OBJ::create(owner->getObj()->m_handle, 1.0f, 0);
         }
     }
     if (owner->isStateCondMatch(static_cast<STATE_ID>(1)) && owner->m_field.isArrivedToGoal() && !pad_60) {
         pad_60 = true;
-        SCOM_DESTROY_GAME_OBJ::create(static_cast<GfObj*>(owner->m_owner)->m_handle, 1.0f, 0);
+        SCOM_DESTROY_GAME_OBJ::create(owner->getObj()->m_handle, 1.0f, 0);
     }
     if (m_seq) {
         (this->*m_seq)(*owner, info);
@@ -131,7 +131,7 @@ void StateFieldHome::seqInitHomePos(GfComBehaviorEnemy& owner, const fw::UpdateI
         home = navi->pad_90;
     } else {
         GfObjSetupEnemy* setup =
-            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(owner.m_owner)->m_handle)->m_setup);
+            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner.getObj()->m_handle)->m_setup);
         home = setup->m_initialPos;
     }
     owner.m_field.m_goalPos = home;
@@ -143,7 +143,7 @@ void StateFieldHome::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::UpdateI
     if (owner.m_turnCmd.m_turnEnd) {
         owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(1), owner);
         m_seq = &StateFieldHome::seqMoveToHomePos;
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
     }
 }
 

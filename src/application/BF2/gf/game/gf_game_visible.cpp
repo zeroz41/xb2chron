@@ -11,9 +11,9 @@ namespace gf {
 
 void GfGameVisible::build(const GfSetupParam& param) {
 #line 40
-    GfGameVisible* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameVisible();
-    if (self != nullptr) {
-        self->setup();
+    GfGameVisible* gameVisible = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameVisible();
+    if (gameVisible != nullptr) {
+        gameVisible->setup();
     }
 }
 
@@ -63,9 +63,9 @@ bool GfGameVisible::isVisible(GF_OBJ_HANDLE* handle) {
     // (the original combines the two with an and, reading visible even when nothing was found)
     bool visible;
     bool found = false;
-    if (GfGameVisible* self = get()) {
-        InfoMap::iterator it = self->m_map.find(handle);
-        if (it != self->m_map.end()) {
+    if (GfGameVisible* gameVisible = get()) {
+        InfoMap::iterator it = gameVisible->m_map.find(handle);
+        if (it != gameVisible->m_map.end()) {
             if (Info* info = it->second) {
                 visible = info->m_visible;
                 found = true;

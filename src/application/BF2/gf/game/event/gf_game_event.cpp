@@ -88,10 +88,10 @@ void GfGameEvent::build(const GfSetupParam& param) {
 }
 
 void GfGameEvent::destroy() {
-    GfGameEvent* self = get();
-    if (self != nullptr) {
-        self->finalize();
-        delete self;
+    GfGameEvent* eventMgr = get();
+    if (eventMgr != nullptr) {
+        eventMgr->finalize();
+        delete eventMgr;
     }
 }
 
@@ -121,15 +121,15 @@ void GfGameEvent::finalize() {
 }
 
 void GfGameEvent::clear() {
-    GfGameEvent* self = get();
-    if (self != nullptr) {
-        self->m_afterEventStartID = 0;
-        self->m_mapjumped = 0;
-        GfLayerPause::destroyLayerPause(self->m_layerPause);
+    GfGameEvent* eventMgr = get();
+    if (eventMgr != nullptr) {
+        eventMgr->m_afterEventStartID = 0;
+        eventMgr->m_mapjumped = 0;
+        GfLayerPause::destroyLayerPause(eventMgr->m_layerPause);
         for (int i = 0; i < 27; i++) {
-            self->m_disp[i] = true;
+            eventMgr->m_disp[i] = true;
         }
-        self->m_dispObjects.clear();
+        eventMgr->m_dispObjects.clear();
     }
 }
 
@@ -156,12 +156,12 @@ void GfGameEvent::update(const fw::UpdateInfo& info) {
 }
 
 void GfGameEvent::play(unsigned int id, unsigned int mode, unsigned int bladeId, const mm::Vec3& pos, float time) {
-    GfGameEvent* self = get();
+    GfGameEvent* eventMgr = get();
     event::Manager* manager = event::Manager::get();
-    if (self == nullptr || manager == nullptr) {
+    if (eventMgr == nullptr || manager == nullptr) {
         return;
     }
-    self->m_stop = false;
+    eventMgr->m_stop = false;
     unsigned char* list = Bdat::getFP("EVT_listList");
     unsigned int top = Bdat::getIdTop(list);
     unsigned int end = top + Bdat::getIdCount(list);
@@ -178,8 +178,8 @@ void GfGameEvent::play(unsigned int id, unsigned int mode, unsigned int bladeId,
                 name += "_link";
             }
             Bdat::getVal(fp, "category", id);
-            self->m_playEventId = id;
-            self->m_playBladeId = bladeId;
+            eventMgr->m_playEventId = id;
+            eventMgr->m_playBladeId = bladeId;
             manager->play(name.m_str, reinterpret_cast<GF_OBJ_HANDLE*>(-1), 0, 0, mode, bladeId, pos, time);
             return;
         }
@@ -187,8 +187,8 @@ void GfGameEvent::play(unsigned int id, unsigned int mode, unsigned int bladeId,
 }
 
 void GfGameEvent::postUpdate(const fw::UpdateInfo& info) {
-    GfGameEvent* self = get();
-    if (self != nullptr && self->m_initialized) {
+    GfGameEvent* eventMgr = get();
+    if (eventMgr != nullptr && eventMgr->m_initialized) {
         event::Manager* manager = event::Manager::get();
         if (manager != nullptr) {
             manager->post();
@@ -528,13 +528,13 @@ bool GfGameEvent::isLoadedSe() {
 }
 
 void GfGameEvent::setCloudSea(bool on, bool type) {
-    GfGameEvent* self = get();
-    if (self->m_cloudSea != 0) {
-        GfGameEnv::destroyCloudSea(self->m_cloudSea);
-        self->m_cloudSea = CLOUD_SEA_HANDLE(0);
+    GfGameEvent* eventMgr = get();
+    if (eventMgr->m_cloudSea != 0) {
+        GfGameEnv::destroyCloudSea(eventMgr->m_cloudSea);
+        eventMgr->m_cloudSea = CLOUD_SEA_HANDLE(0);
     }
     if (on) {
-        self->m_cloudSea = GfGameEnv::createCloudSea(CLOUD_SEA(type), CLOUD_SEA_PRIO(2));
+        eventMgr->m_cloudSea = GfGameEnv::createCloudSea(CLOUD_SEA(type), CLOUD_SEA_PRIO(2));
     }
 }
 
@@ -615,26 +615,26 @@ float GfGameEvent::getPlayBgmTotalTime() {
 }
 
 void GfGameEvent::setMapWeather(WEATHERID weather) {
-    GfGameEvent* self = get();
-    if (self->m_tempWeather != 0) {
+    GfGameEvent* eventMgr = get();
+    if (eventMgr->m_tempWeather != 0) {
         WEATHERID current = GfGameEnv::getTempWeather();
-        int mapId = self->m_tempWeatherMapId;
-        GfGameEnv::destroyTempWeather(self->m_tempWeather);
-        self->m_tempWeather = WEATHER_HANDLE(0);
-        self->m_tempWeatherMapId = 0;
+        int mapId = eventMgr->m_tempWeatherMapId;
+        GfGameEnv::destroyTempWeather(eventMgr->m_tempWeather);
+        eventMgr->m_tempWeather = WEATHER_HANDLE(0);
+        eventMgr->m_tempWeatherMapId = 0;
         if (mapId == GfGameManager::getMapID()) {
             GfFieldWeather::setMapWeatherID(current);
         }
     }
-    self->m_tempWeather = GfGameEnv::createTempWeather(weather, WEATHER_PRIO(1));
-    self->m_tempWeatherMapId = GfGameManager::getMapID();
+    eventMgr->m_tempWeather = GfGameEnv::createTempWeather(weather, WEATHER_PRIO(1));
+    eventMgr->m_tempWeatherMapId = GfGameManager::getMapID();
 }
 
 void GfGameEvent::setWeaType(WEATYPE type) {
-    GfGameEvent* self = get();
-    if (self != nullptr) {
-        self->m_weaType = type;
-        self->m_weaTypeWeather = GfFieldWeather::getCurrentMapWeatherID(false);
+    GfGameEvent* eventMgr = get();
+    if (eventMgr != nullptr) {
+        eventMgr->m_weaType = type;
+        eventMgr->m_weaTypeWeather = GfFieldWeather::getCurrentMapWeatherID(false);
         if (type != 0) {
             GfFieldWeather::setWeatherForEvent(type, nullptr);
         }
@@ -642,18 +642,18 @@ void GfGameEvent::setWeaType(WEATYPE type) {
 }
 
 void GfGameEvent::resetWeaType() {
-    GfGameEvent* self = get();
-    if (self != nullptr && self->m_weaType != 0) {
-        self->m_weaType = WEATYPE(0);
-        GfFieldWeather::setMapWeatherID(self->m_weaTypeWeather);
+    GfGameEvent* eventMgr = get();
+    if (eventMgr != nullptr && eventMgr->m_weaType != 0) {
+        eventMgr->m_weaType = WEATYPE(0);
+        GfFieldWeather::setMapWeatherID(eventMgr->m_weaTypeWeather);
     }
 }
 
 void GfGameEvent::setColorFilter(bool on, int num, int farNum, float time) {
-    GfGameEvent* self = get();
-    if (self->m_colorFilter != 0) {
-        GfGameEnv::destroyColorFilter(self->m_colorFilter);
-        self->m_colorFilter = CFILTER_HANDLE(0);
+    GfGameEvent* eventMgr = get();
+    if (eventMgr->m_colorFilter != 0) {
+        GfGameEnv::destroyColorFilter(eventMgr->m_colorFilter);
+        eventMgr->m_colorFilter = CFILTER_HANDLE(0);
     }
     if (on) {
         ColorFilter filter = {};
@@ -661,7 +661,7 @@ void GfGameEvent::setColorFilter(bool on, int num, int farNum, float time) {
         filter.m_farNum = farNum;
         filter.m_time = time;
         filter.m_prio = 2;
-        self->m_colorFilter = GfGameEnv::createColorFilter(filter);
+        eventMgr->m_colorFilter = GfGameEnv::createColorFilter(filter);
     }
 }
 
@@ -718,10 +718,10 @@ GfEvtModelEvent* GfGameEvent::createEventObj(GfInitParamEventObj& param) {
 }
 
 void GfGameEvent::destroyEvtModel(GfEvtModel* model) {
-    GfGameEvent* self = get();
-    mm::mtl::FixedList<GfEvtModel*, 128>::iterator it = self->m_models.find(model);
-    if (it != self->m_models.end()) {
-        self->m_models.erase(it);
+    GfGameEvent* eventMgr = get();
+    mm::mtl::FixedList<GfEvtModel*, 128>::iterator it = eventMgr->m_models.find(model);
+    if (it != eventMgr->m_models.end()) {
+        eventMgr->m_models.erase(it);
     }
 }
 

@@ -86,9 +86,9 @@ void GfSound::build(const GfSetupParam& param) {
 }
 
 void GfSound::destroy() {
-    GfSound* self = get();
-    self->finalize();
-    delete self;
+    GfSound* gfSound = get();
+    gfSound->finalize();
+    delete gfSound;
 }
 
 void GfSound::finalize() {

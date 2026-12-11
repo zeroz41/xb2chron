@@ -38,7 +38,7 @@ GfComProperty::GfComProperty() {}
 GfComProperty::~GfComProperty() {}
 
 void GfComProperty::flush() {
-    GfObjPropertyCharacter* character = GfObjUtil::getProperty(static_cast<GfObj*>(m_owner)->m_handle)->m_character;
+    GfObjPropertyCharacter* character = GfObjUtil::getProperty(getObj()->m_handle)->m_character;
     if (character != nullptr) {
         if (GfStatusProperty* status = m_status.get()) {
             character->m_uiMaxHp = status->m_maxHp;
@@ -49,7 +49,7 @@ void GfComProperty::flush() {
         }
     }
     MsgObjectFlushProperty msg;
-    recieveMessage(static_cast<GfObj*>(m_owner), msg);
+    recieveMessage(getObj(), msg);
 }
 
 // onDead, recieveMessage, procMsgObjectDamage and procMsgObjectHealHp sit here (not matched yet)

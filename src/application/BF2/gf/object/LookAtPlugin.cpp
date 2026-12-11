@@ -73,7 +73,7 @@ void LookAtPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo& i
         GfObj* target = GfObjUtil::getObj(m_current->m_handle);
         if (target != nullptr) {
             MsgPcGetLookPoint msg;
-            if (static_cast<GfObj*>(behavior.m_owner)->sendMessage(target, msg)) {
+            if (behavior.getObj()->sendMessage(target, msg)) {
                 m_solver->setTarget(msg.m_point);
             }
         }

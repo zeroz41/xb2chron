@@ -16,9 +16,9 @@ void GfGameSearchObj::build(const GfSetupParam& param) {
 }
 
 void GfGameSearchObj::destroy() {
-    GfGameSearchObj* self = get();
-    self->finalize();
-    delete self;
+    GfGameSearchObj* searchObj = get();
+    searchObj->finalize();
+    delete searchObj;
 }
 
 void GfGameSearchObj::finalize() {
@@ -49,38 +49,38 @@ GfGameSearchObj::InfoList* GfGameSearchObj::getObj(GF_SEARCH_OBJ* obj) {
 }
 
 GF_SEARCH_OBJ* GfGameSearchObj::createObj(const GfSearchParam& param) {
-    GfGameSearchObj* self = get();
+    GfGameSearchObj* searchObj = get();
     GF_SEARCH_OBJ* handle = reinterpret_cast<GF_SEARCH_OBJ*>(-1);
-    if (self != nullptr) {
+    if (searchObj != nullptr) {
         unsigned int index;
-        GFSEARCH_INFO* info = new (self->m_infos.allocate(index)) GFSEARCH_INFO();
-        unsigned int serial = self->m_serial++;
+        GFSEARCH_INFO* info = new (searchObj->m_infos.allocate(index)) GFSEARCH_INFO();
+        unsigned int serial = searchObj->m_serial++;
         if (serial >= 0x3FFFFFF) {
-            serial = self->m_serial++;
+            serial = searchObj->m_serial++;
         }
         handle = reinterpret_cast<GF_SEARCH_OBJ*>(static_cast<unsigned long>((index & 0x3F) | (serial << 6)));
         info->m_handle = handle;
         info->m_param = param;
 #line 160
         info->m_list = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) InfoList();
-        self->m_objs.push_back(handle);
+        searchObj->m_objs.push_back(handle);
     }
     return handle;
 }
 void GfGameSearchObj::destroyObj(GF_SEARCH_OBJ* obj) {
-    GfGameSearchObj* self = get();
-    if (self != nullptr) {
-        GFSEARCH_INFO& info = self->m_infos[reinterpret_cast<unsigned long>(obj) & 0x3F];
-        self->destroyList(info.m_list);
+    GfGameSearchObj* searchObj = get();
+    if (searchObj != nullptr) {
+        GFSEARCH_INFO& info = searchObj->m_infos[reinterpret_cast<unsigned long>(obj) & 0x3F];
+        searchObj->destroyList(info.m_list);
         if (info.m_list != nullptr) {
             delete info.m_list;
             info.m_list = nullptr;
         }
         info.~GFSEARCH_INFO();
-        self->m_infos.free(reinterpret_cast<unsigned long>(obj) & 0x3F);
-        ObjList::iterator it = self->m_objs.find(obj);
-        if (it != self->m_objs.end()) {
-            self->m_objs.erase(it);
+        searchObj->m_infos.free(reinterpret_cast<unsigned long>(obj) & 0x3F);
+        ObjList::iterator it = searchObj->m_objs.find(obj);
+        if (it != searchObj->m_objs.end()) {
+            searchObj->m_objs.erase(it);
         }
     }
 }
@@ -99,12 +99,12 @@ void GfGameSearchObj::setEnable(GF_SEARCH_OBJ* obj, bool enable) {
 }
 
 void GfGameSearchObj::update(const fw::UpdateInfo& info) {
-    GfGameSearchObj* self = get();
+    GfGameSearchObj* searchObj = get();
     for (int i = 0; i < GfSearchCache::TYPE_NUM; ++i) {
-        self->m_cache.m_count[i] = -1;
+        searchObj->m_cache.m_count[i] = -1;
     }
-    for (ObjList::iterator it = self->m_objs.begin(); it != self->m_objs.end(); ++it) {
-        self->updateObj(*it);
+    for (ObjList::iterator it = searchObj->m_objs.begin(); it != searchObj->m_objs.end(); ++it) {
+        searchObj->updateObj(*it);
     }
 }
 

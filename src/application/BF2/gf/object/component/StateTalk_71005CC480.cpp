@@ -44,7 +44,7 @@ void StateIdle::applyInitStateName(GfComBehaviorNpc& owner) {
     GfComAsm* com = owner.getComAsm();
     const char* stateName = com != nullptr ? com->getStateName(static_cast<AnimLayer>(0)) : nullptr;
     GfObjSetupNpc* setup = nullptr;
-    if (GFOBJ_INFO* info = GfObjManager::getObjInfo(static_cast<GfObj*>(owner.m_owner)->m_handle)) {
+    if (GFOBJ_INFO* info = GfObjManager::getObjInfo(owner.getObj()->m_handle)) {
         setup = static_cast<GfObjSetupNpc*>(info->m_setup);
         if (setup != nullptr) {
             if (setup->m_type == info->m_obj->m_type && info->m_obj->m_type == 6) {
@@ -73,7 +73,7 @@ void StateIdle::applyInitStateName(GfComBehaviorNpc& owner) {
     if (stateName == nullptr || strcmp(setup->m_stateName.m_str, stateName) != 0) {
         mm::mtl::FixStr<32> cmd(setup->m_stateName);
         cmd[0] = 'C';
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, cmd.m_str));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, cmd.m_str));
     }
 }
 

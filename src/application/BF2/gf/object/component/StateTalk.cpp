@@ -66,7 +66,7 @@ void StateTalk::enter(GfComBehaviorNpc* owner, ai::State* prev) {
     }
     if (gmk::AGmkBase* gmk = owner->getBindedGmkInst()) {
         int eventId = owner->m_bdatInfo.m_talkEventId;
-        GF_OBJ_HANDLE* handle = static_cast<GfObj*>(owner->m_owner)->m_handle;
+        GF_OBJ_HANDLE* handle = owner->getObj()->m_handle;
         GfSetupPfTalk talk;
         talk.m_eventId = eventId;
         talk.m_handle = handle;

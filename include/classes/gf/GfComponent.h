@@ -7,6 +7,7 @@ namespace fw { class Message; }
 namespace fw { class MessageObject; }
 
 namespace gf {
+class GfObj;
 // table none (its derived classes')
 class GfComponent : public ::fw::ComponentObject {
 public:
@@ -15,6 +16,8 @@ public:
     virtual void changeLayer(unsigned int, unsigned int) = 0;  // slot 3
     // slot 4: inline (gf_movie_manager.cpp holds the copy the linker kept, from GfComAnimation's table)
     virtual bool recieveMessage(fw::MessageObject*, fw::Message&) { return false; }
+    // the object holding it: m_owner as the GfObj it is (inline, defined in GfObj.h; the name is not the original's)
+    GfObj* getObj() const;
     static mm::mtl::RTTI m_rtti;  // the base every component's m_rtti names (defined by GfObjAlpha's unit)
 };
 }  // namespace gf

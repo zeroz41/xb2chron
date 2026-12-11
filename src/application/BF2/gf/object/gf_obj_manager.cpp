@@ -54,8 +54,8 @@ void GfObjManager::build(const GfSetupParam& param) {
 }
 
 void GfObjManager::destroy() {
-    GfObjManager* self = s_pThis;
-    self->finalize();
+    GfObjManager* objMgr = s_pThis;
+    objMgr->finalize();
     if (s_pThis != nullptr) {
         delete s_pThis;
         s_pThis = nullptr;
@@ -264,8 +264,7 @@ bool GfObjManager::hasReloadObjForDebug() {
 }
 
 bool GfObjManager::getWaitingMultiBindObj(ResultList& list, unsigned int id) const {
-    GfObjManager* self = const_cast<GfObjManager*>(this);
-    for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::iterator it = self->m_multiBind.begin(); it != self->m_multiBind.end(); ++it) {
+    for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::const_iterator it = m_multiBind.begin(); it != m_multiBind.end(); ++it) {
         GfAssetMultiBind* bind = *it;
         if (bind->m_id == id) {
             for (mm::mtl::FixedList<GF_OBJ_HANDLE*, 32>::iterator obj = bind->m_bindObj.begin(); obj != bind->m_bindObj.end(); ++obj) {
@@ -354,8 +353,7 @@ bool GfObjManager::isValidMultiBind(GF_OBJ_HANDLE*, unsigned int id) const {
     if (id == 0) {
         return true;
     }
-    GfObjManager* self = const_cast<GfObjManager*>(this);
-    for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::iterator it = self->m_multiBind.begin(); it != self->m_multiBind.end(); ++it) {
+    for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::const_iterator it = m_multiBind.begin(); it != m_multiBind.end(); ++it) {
         if ((*it)->m_id == id) {
             return (*it)->isValid();
         }
@@ -395,8 +393,7 @@ void GfObjManager::destroyLayerObj(unsigned int layer) {
 }
 
 GfAssetMultiBind* GfObjManager::getAssetMultiBind(unsigned int id) const {
-    GfObjManager* self = const_cast<GfObjManager*>(this);
-    for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::iterator it = self->m_multiBind.begin(); it != self->m_multiBind.end(); ++it) {
+    for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::const_iterator it = m_multiBind.begin(); it != m_multiBind.end(); ++it) {
         if ((*it)->m_id == id) {
             return *it;
         }
@@ -420,8 +417,7 @@ void GfObjManager::setMultiBind(GF_OBJ_HANDLE* handle, unsigned int id, unsigned
 const mm::mtl::FixedList<GF_OBJ_HANDLE*, 32>* GfObjManager::getMultiBindList(GF_OBJ_HANDLE* handle) const {
     GFOBJ_INFO* info = getObjInfo(handle);
     if (info->m_multiBindUniqId != 0) {
-        GfObjManager* self = const_cast<GfObjManager*>(this);
-        for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::iterator it = self->m_multiBind.begin(); it != self->m_multiBind.end(); ++it) {
+        for (mm::mtl::FixedList<GfAssetMultiBind*, 64>::const_iterator it = m_multiBind.begin(); it != m_multiBind.end(); ++it) {
             GfAssetMultiBind* bind = *it;
             if (bind->m_id == info->m_multiBindUniqId) {
                 return bind->m_flag ? nullptr : &bind->m_bindObj;
@@ -502,18 +498,17 @@ template mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 2048>::iterator mm::mtl::FixedLi
 namespace gf {
 
 bool GfObjManager::isExistLayerObj(unsigned int layer) const {
-    GfObjManager* self = const_cast<GfObjManager*>(this);
-    for (HandleList::iterator it = self->m_loadingObj.begin(); it != self->m_loadingObj.end(); ++it) {
+    for (HandleList::const_iterator it = m_loadingObj.begin(); it != m_loadingObj.end(); ++it) {
         if (GfObjUtil::getObjLayer(*it) == layer) {
             return true;
         }
     }
-    for (HandleList2048::iterator it = self->m_updateObj.begin(); it != self->m_updateObj.end(); ++it) {
+    for (HandleList2048::const_iterator it = m_updateObj.begin(); it != m_updateObj.end(); ++it) {
         if (GfObjUtil::getObjLayer(*it) == layer) {
             return true;
         }
     }
-    for (HandleList::iterator it = self->m_destroyObj.begin(); it != self->m_destroyObj.end(); ++it) {
+    for (HandleList::const_iterator it = m_destroyObj.begin(); it != m_destroyObj.end(); ++it) {
         if (GfObjUtil::getObjLayer(*it) == layer) {
             return true;
         }
@@ -525,20 +520,19 @@ bool GfObjManager::isExistGfObj(bool flag) const {
     if (!flag) {
         return !m_destroyObj.empty() || !m_loadingObj.empty() || !m_updateObj.empty();
     }
-    GfObjManager* self = const_cast<GfObjManager*>(this);
-    for (HandleList::iterator it = self->m_loadingObj.begin(); it != self->m_loadingObj.end(); ++it) {
+    for (HandleList::const_iterator it = m_loadingObj.begin(); it != m_loadingObj.end(); ++it) {
         GfObjAcc acc(*it);
         if (acc.getType() != 1) {
             return true;
         }
     }
-    for (HandleList2048::iterator it = self->m_updateObj.begin(); it != self->m_updateObj.end(); ++it) {
+    for (HandleList2048::const_iterator it = m_updateObj.begin(); it != m_updateObj.end(); ++it) {
         GfObjAcc acc(*it);
         if (acc.getType() != 1) {
             return true;
         }
     }
-    for (HandleList::iterator it = self->m_destroyObj.begin(); it != self->m_destroyObj.end(); ++it) {
+    for (HandleList::const_iterator it = m_destroyObj.begin(); it != m_destroyObj.end(); ++it) {
         GfObjAcc acc(*it);
         if (acc.getType() != 1) {
             return true;

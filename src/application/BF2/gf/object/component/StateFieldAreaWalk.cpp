@@ -95,7 +95,7 @@ void StateFieldAreaWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&
 
 void StateFieldAreaWalk::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_moveTime = 0;
         m_seq = &StateFieldAreaWalk::seqMoveToGoal;
     }
@@ -115,7 +115,7 @@ void StateFieldAreaWalk::seqMoveToGoal(GfComBehaviorEnemy& owner, const fw::Upda
     if (owner.m_field.isArrivedToGoal() || m_moveTime > 5.0f) {
         if (!fly) {
             owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(1), owner);
-            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_walkend"));
+            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_walkend"));
             m_seq = &StateFieldAreaWalk::seqWaitMoveEnd;
         } else if (m_walkKind == 3) {
             m_seq = &StateFieldAreaWalk::seqInitGoalPos;

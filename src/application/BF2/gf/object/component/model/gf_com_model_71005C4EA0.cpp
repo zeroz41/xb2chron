@@ -56,7 +56,7 @@ namespace mob {
 void StateMove::enter(GfComBehaviorMob* owner, ai::State*) {
     execEndSchedule(*owner);
     owner->init(true);
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner->m_owner)->m_handle, "C_move"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, "C_move"));
     m_seq = &StateMove::seqUpdateMove;
 }
 

@@ -5,6 +5,7 @@
 #include "classes/fw/MessageObject.h"
 #include "classes/fw/UpdatableObject.h"
 #include "classes/gf/GfComSlot.h"
+#include "classes/gf/GfComponent.h"
 
 namespace fw { class Message; }
 namespace fw { class MessageObject; }
@@ -61,6 +62,9 @@ public:
     static void cleanup();
     static Info s_info[32];
 };
+inline GfObj* GfComponent::getObj() const {
+    return static_cast<GfObj*>(m_owner);
+}
 }  // namespace gf
 
 #endif

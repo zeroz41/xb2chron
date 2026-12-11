@@ -48,9 +48,9 @@ void GfComBehaviorWeapon::procMsgObjectNotifyAsmCallback(fw::MessageObject* send
             asmCom->getClipInvFps(asmCom->getStateName(AnimLayer(0)), 0, &invFps);
             float time = info.m_frames * invFps;
             if (info.m_type == 0) {
-                SCOM_OBJ_ALPHA::create(static_cast<GfObj*>(m_owner)->m_handle, time, 1.0f);
+                SCOM_OBJ_ALPHA::create(getObj()->m_handle, time, 1.0f);
             } else if (info.m_type == 1) {
-                SCOM_OBJ_ALPHA::create(static_cast<GfObj*>(m_owner)->m_handle, time, 0.0f);
+                SCOM_OBJ_ALPHA::create(getObj()->m_handle, time, 0.0f);
             }
         }
     }

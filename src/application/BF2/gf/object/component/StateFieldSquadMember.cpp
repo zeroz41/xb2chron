@@ -84,7 +84,7 @@ void StateFieldSquadMember::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::
         if (pad_60) {
             owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), owner);
         }
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle,
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle,
                                                              pad_60 ? "C_idle" : "C_move"));
         m_seq = pad_60 ? &StateFieldSquadMember::seqUpdateIdle : &StateFieldSquadMember::seqUpdateMove;
     }

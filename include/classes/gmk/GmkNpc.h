@@ -54,6 +54,8 @@ public:
     virtual void unbindToGameObj(gf::GF_OBJ_HANDLE*) const;  // slot 19
     virtual void validateDisp() const;  // slot 20
     virtual void debugUpdate(float) {}  // slot 21
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(3);
     gf::GF_OBJ_HANDLE* getGobInst() const;  // its game object (-1: none)

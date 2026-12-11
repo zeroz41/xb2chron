@@ -93,7 +93,7 @@ void GfComCollider::enter(const fw::IColiEventListener::EnterInfo& info) {
         MsgUnk_100003F msg;
         msg.m_other = static_cast<GfObj*>(static_cast<UserData*>(userData)->m_owner->m_owner)->m_handle;
         msg.m_info = &info;
-        GfObj* obj = static_cast<GfObj*>(m_owner);
+        GfObj* obj = getObj();
         obj->sendMessage(obj, msg);
     }
 }
@@ -104,7 +104,7 @@ void GfComCollider::leave(const fw::IColiEventListener::LeaveInfo& info) {
         MsgUnk_1000040 msg;
         msg.m_other = static_cast<GfObj*>(static_cast<UserData*>(userData)->m_owner->m_owner)->m_handle;
         msg.m_info = &info;
-        GfObj* obj = static_cast<GfObj*>(m_owner);
+        GfObj* obj = getObj();
         obj->sendMessage(obj, msg);
     }
 }
@@ -115,7 +115,7 @@ void GfComCollider::contact(const fw::IColiEventListener::EnterInfo& info) {
         MsgUnk_1000041 msg;
         msg.m_other = static_cast<GfObj*>(static_cast<UserData*>(userData)->m_owner->m_owner)->m_handle;
         msg.m_info = &info;
-        GfObj* obj = static_cast<GfObj*>(m_owner);
+        GfObj* obj = getObj();
         obj->sendMessage(obj, msg);
     }
 }

@@ -99,11 +99,11 @@ void TitleMain::initialize() {
     m_updater->start(this, &fnUpdate);
 }
 
-void TitleMain::fnUpdate(TitleMain* self) {
-    self->m_fsm.update(&self->m_updateInfo);
-    while (self->m_fsm.m_pState->m_stateID != 9) {
+void TitleMain::fnUpdate(TitleMain* titleMain) {
+    titleMain->m_fsm.update(&titleMain->m_updateInfo);
+    while (titleMain->m_fsm.m_pState->m_stateID != 9) {
         ml::MicroThread::sys()->sleep(1, true);
-        self->m_fsm.update(&self->m_updateInfo);
+        titleMain->m_fsm.update(&titleMain->m_updateInfo);
     }
 }
 

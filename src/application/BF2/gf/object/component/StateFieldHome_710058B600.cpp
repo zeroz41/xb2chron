@@ -66,7 +66,7 @@ void StateFieldBlade::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& in
 // the position of the driver the blade is mounted to; false while it has no valid transform (inline, no symbol;
 // the name is not the original's)
 static inline bool getDriverPos(const GfComBehaviorEnemy& owner, mm::Vec3& pos) {
-    GfObjAcc driver(GfMountManager::getHandle(static_cast<GfObj*>(owner.m_owner)->m_handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(2)));
+    GfObjAcc driver(GfMountManager::getHandle(owner.getObj()->m_handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(2)));
     if (!driver.isValidTransform()) {
         return false;
     }
@@ -77,7 +77,7 @@ static inline bool getDriverPos(const GfComBehaviorEnemy& owner, mm::Vec3& pos) 
 void StateFieldBlade::seqIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
     mm::Vec3 driverPos;
     {
-        GfObjAcc driver(GfMountManager::getHandle(static_cast<GfObj*>(owner.m_owner)->m_handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(2)));
+        GfObjAcc driver(GfMountManager::getHandle(owner.getObj()->m_handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(2)));
         if (!driver.isValidTransform()) {
             return;
         }
@@ -87,7 +87,7 @@ void StateFieldBlade::seqIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) 
     float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
     float radius;
     {
-        DataParamAcc acc(static_cast<GfObj*>(owner.m_owner)->m_handle);
+        DataParamAcc acc(owner.getObj()->m_handle);
         const SDataEnemy* data = acc.getSDataEnemy();
         radius = mm::mtl::PtrSingleton<GfBdatRsc>::sys()->getRscEnEnRadius(data->m_rscId);
     }
@@ -97,7 +97,7 @@ void StateFieldBlade::seqIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) 
     }
     owner.m_field.m_goalPos = driverPos;
     owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(1), owner);
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
     m_seq = &StateFieldBlade::seqMoveToDriver;
 }
 
@@ -115,7 +115,7 @@ void StateFieldBlade::seqMoveToDriver(GfComBehaviorEnemy& owner, const fw::Updat
         float distSq = diff.x * diff.x + diff.y * diff.y + diff.z * diff.z;
         float radius;
         {
-            DataParamAcc acc(static_cast<GfObj*>(owner.m_owner)->m_handle);
+            DataParamAcc acc(owner.getObj()->m_handle);
             const SDataEnemy* data = acc.getSDataEnemy();
             radius = mm::mtl::PtrSingleton<GfBdatRsc>::sys()->getRscEnEnRadius(data->m_rscId);
         }
@@ -125,7 +125,7 @@ void StateFieldBlade::seqMoveToDriver(GfComBehaviorEnemy& owner, const fw::Updat
         }
     }
     owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), owner);
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_walkend"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_walkend"));
     m_seq = &StateFieldBlade::seqWaitIdle;
 }
 

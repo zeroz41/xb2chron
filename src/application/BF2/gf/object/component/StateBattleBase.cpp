@@ -81,7 +81,7 @@ bool StateBattle::Enter(GfComBehaviorEnemy* behavior, ai::State*) {
         property->m_battleProperty.pad_0 = pos;
     }
     {
-        DataParamAcc acc(static_cast<GfObj*>(behavior->m_owner)->m_handle);
+        DataParamAcc acc(behavior->getObj()->m_handle);
         const SDataEnemy* data = acc.getSDataEnemy();
         unsigned short id = data->m_id;
         GfBdatChrEnArrange* arrange = GfBdatChrEnArrange::sys();
@@ -100,9 +100,9 @@ bool StateBattle::Enter(GfComBehaviorEnemy* behavior, ai::State*) {
         }
         property->m_battleProperty.m_actType = GfBdatRsc::sys()->getRscEnActType(data->m_rscId);
     }
-    GfObjAcc objAcc(static_cast<GfObj*>(behavior->m_owner)->m_handle);
+    GfObjAcc objAcc(behavior->getObj()->m_handle);
     if (objAcc.getBdatId() == 0xC0) {
-        static_cast<GfObj*>(behavior->m_owner)->pad_110 &= ~4u;
+        behavior->getObj()->pad_110 &= ~4u;
     }
     m_messageTimer = 0.0f;
     return true;
@@ -114,7 +114,7 @@ void StateBattle::Leave(GfComBehaviorEnemy* behavior, ai::State*) {
     int index = enemy->m_battleProperty.m_characterIndex;
     btl::BattleCharacter* chara = btl::CharacterManager::sys()->GetCharacterConst(index);
     chara->NotifyBattleEnd();
-    GfObjAcc acc(static_cast<GfObj*>(behavior->m_owner));
+    GfObjAcc acc(behavior->getObj());
     acc.setFlag(0x17, true);
 }
 

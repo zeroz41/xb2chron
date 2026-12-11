@@ -124,7 +124,7 @@ inline bool PadBattle::isInputEnable() const {
         return false;
     }
     if (btl::BattleGlobal::sys()->m_challengeAnySuccess && !btl::ChainAttackManager::sys()->IsProc(true) &&
-        btl::BattleGlobal::sys()->m_controlHandle != static_cast<GfObj*>(m_property->m_owner)->m_handle) {
+        btl::BattleGlobal::sys()->m_controlHandle != m_property->getObj()->m_handle) {
         return false;
     }
     return true;

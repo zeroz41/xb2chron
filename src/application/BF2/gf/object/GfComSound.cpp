@@ -43,7 +43,7 @@ void GfComSound::setup() {
     }
     m_soundUpdater.m_delegate.set(this, &GfComSound::flush);
     m_variables.setVariable(getSoundVariableName(SoundVariable(0)), 0);
-    int attribute = GfGameUtil::getObjAttribute(static_cast<GfObj*>(m_owner)->m_handle);
+    int attribute = GfGameUtil::getObjAttribute(getObj()->m_handle);
     m_variables.setVariable(getSoundVariableName(SoundVariable(1)), attribute);
     m_variables.setVariable(SND_VAR_WATER_THRESOULD_NAME, 10);
     m_variables.setVariable(getSoundVariableName(SoundVariable(4)), 0);
@@ -104,12 +104,12 @@ unsigned int GfComSound::flush() {
 }
 
 bool GfComSound::playSe(const char* name, float volume, const mm::Vec3& offset, bool withoutSlow) {
-    if (!m_isSetup || GfObjUtil::isGhost(static_cast<GfObj*>(m_owner)->m_handle)) {
+    if (!m_isSetup || GfObjUtil::isGhost(getObj()->m_handle)) {
         return false;
     }
     fw::SoundCategory category = fw::SoundCategory(
-        withoutSlow ? GfObjUtil::getSoundCategoryWithoutSlow(static_cast<GfObj*>(m_owner)->m_handle)
-                    : GfObjUtil::getSoundCategoryNormal(static_cast<GfObj*>(m_owner)->m_handle));
+        withoutSlow ? GfObjUtil::getSoundCategoryWithoutSlow(getObj()->m_handle)
+                    : GfObjUtil::getSoundCategoryNormal(getObj()->m_handle));
     fw::SoundManager::Handle handle = fw::SoundResSourceManager::playSe(name, volume, m_variables, category, m_customInfoCallback);
     if (handle == fw::SoundManager::kNoHandle) {
         return false;
@@ -132,12 +132,12 @@ bool GfComSound::playSe(const char* name, float volume, const mm::Vec3& offset, 
 }
 
 bool GfComSound::playSeBone(const char* name, const char* bone, float volume, const mm::Vec3& offset, bool withoutSlow) {
-    if (!m_isSetup || GfObjUtil::isGhost(static_cast<GfObj*>(m_owner)->m_handle)) {
+    if (!m_isSetup || GfObjUtil::isGhost(getObj()->m_handle)) {
         return false;
     }
     fw::SoundCategory category = fw::SoundCategory(
-        withoutSlow ? GfObjUtil::getSoundCategoryWithoutSlow(static_cast<GfObj*>(m_owner)->m_handle)
-                    : GfObjUtil::getSoundCategoryNormal(static_cast<GfObj*>(m_owner)->m_handle));
+        withoutSlow ? GfObjUtil::getSoundCategoryWithoutSlow(getObj()->m_handle)
+                    : GfObjUtil::getSoundCategoryNormal(getObj()->m_handle));
     fw::SoundManager::Handle handle = fw::SoundResSourceManager::playSe(name, volume, m_variables, category, m_customInfoCallback);
     if (handle == fw::SoundManager::kNoHandle) {
         return false;
@@ -162,10 +162,10 @@ bool GfComSound::playSeBone(const char* name, const char* bone, float volume, co
 
 bool GfComSound::playSe2D(const char* name, float volume, bool withoutSlow, bool keep) {
     bool played = false;
-    if (m_isSetup && !GfObjUtil::isGhost(static_cast<GfObj*>(m_owner)->m_handle)) {
+    if (m_isSetup && !GfObjUtil::isGhost(getObj()->m_handle)) {
         fw::SoundCategory category = fw::SoundCategory(
-            withoutSlow ? GfObjUtil::getSoundCategoryWithoutSlow(static_cast<GfObj*>(m_owner)->m_handle)
-                        : GfObjUtil::getSoundCategoryNormal(static_cast<GfObj*>(m_owner)->m_handle));
+            withoutSlow ? GfObjUtil::getSoundCategoryWithoutSlow(getObj()->m_handle)
+                        : GfObjUtil::getSoundCategoryNormal(getObj()->m_handle));
         fw::SoundManager::Handle handle = fw::SoundManager::kNoHandle;
         if (const char* dlcName = GfGameUtil::getDlcSeName(name)) {
             fw::SoundPack* pack = GfGameUtil::getDlcSePack(dlcName);

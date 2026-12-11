@@ -75,7 +75,7 @@ void TargetIKPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&
         return;
     }
     MsgPcGetLookPoint msg;
-    bool taken = static_cast<GfObj*>(behavior.m_owner)->sendMessage(target, msg);
+    bool taken = behavior.getObj()->sendMessage(target, msg);
     if (!msg.m_found || !taken) {
         return;
     }

@@ -53,7 +53,7 @@ void GFOBJ_INFO::createVolumeFade(GfComModel* model) {
     }
 #line 91
     m_volumeFade = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
-        GfVolumeFade(static_cast<GfObj*>(model->m_owner)->m_handle, model->m_model->getInterface());
+        GfVolumeFade(model->getObj()->m_handle, model->m_model->getInterface());
 }
 
 }

@@ -42,7 +42,7 @@ namespace gf {
 
 // 1.0.0 had these two out of line; 3.0.1 has them only inlined into recieveMessage
 inline void GfComBehaviorGmk::procMsgPcFieldGetAccessType(fw::MessageObject* sender, MsgPcFieldGetAccessType& msg) {
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr) {
         return;
     }
@@ -102,13 +102,13 @@ bool GfComBehaviorGmk::recieveMessage(fw::MessageObject* sender, fw::Message& ms
 }
 
 void GfComBehaviorGmk::procMsgPcFieldNotifyAction(fw::MessageObject* sender, MsgPcFieldNotifyAction& msg) {
-    if (msg.m_action != 0 || !(static_cast<GfObj*>(m_owner)->pad_110 & 1)) {
+    if (msg.m_action != 0 || !(getObj()->pad_110 & 1)) {
         return;
     }
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr) {
         // only the calls of a stripped debug report are left
-        GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+        GfObjAcc acc(getObj()->m_handle);
         acc.isDestroy();
         acc.testFlag(0xe);
         return;
@@ -118,25 +118,25 @@ void GfComBehaviorGmk::procMsgPcFieldNotifyAction(fw::MessageObject* sender, Msg
     case 9:
     case 0x20:
     case 0x3c:
-        access = GfPlayFactory::createFieldTbox(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createFieldTbox(getObj()->m_handle);
         break;
     case 0x1c:
-        access = GfPlayFactory::createCollect(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createCollect(getObj()->m_handle);
         break;
     case 0x1f:
-        access = GfPlayFactory::createSalvage(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createSalvage(getObj()->m_handle);
         break;
     case 0x21:
-        access = GfPlayFactory::createMapGimmick(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createMapGimmick(getObj()->m_handle);
         break;
     case 0x23:
-        access = GfPlayFactory::createGrave(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createGrave(getObj()->m_handle);
         break;
     case 0x25:
-        access = GfPlayFactory::createJump(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createJump(getObj()->m_handle);
         break;
     case 0x26:
-        access = GfPlayFactory::createWarp(static_cast<GfObj*>(m_owner)->m_handle);
+        access = GfPlayFactory::createWarp(getObj()->m_handle);
         break;
     case 0x29:
     case 0x2a:
@@ -152,12 +152,12 @@ void GfComBehaviorGmk::procMsgPcFieldNotifyAction(fw::MessageObject* sender, Msg
         return;
     }
     if (access) {
-        gmk->onPlayerAccessed(static_cast<GfObj*>(m_owner)->m_handle);
+        gmk->onPlayerAccessed(getObj()->m_handle);
     }
 }
 
 void GfComBehaviorGmk::procMsgPcFieldNotifySkillEvent(fw::MessageObject* sender, MsgPcFieldNotifySkillEvent& msg) {
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr) {
         return;
     }
@@ -185,7 +185,7 @@ void GfComBehaviorGmk::procMsgPcFieldNotifySkillEvent(fw::MessageObject* sender,
 
 void GfComBehaviorGmk::procMsgPcGetElvLift(fw::MessageObject* sender, MsgPcGetElvLift& msg) {
     msg.m_lifts.clear();
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr || gmk->getGmkType() != gmk::GmkElevator::TYPE) {
         return;
     }
@@ -208,7 +208,7 @@ void GfComBehaviorGmk::procMsgPcGetElvLift(fw::MessageObject* sender, MsgPcGetEl
             }
         }
     }
-    msg.m_isLiftSwitch = static_cast<gmk::GmkElevator*>(gmk)->isLiftSwitch(static_cast<GfObj*>(m_owner)->m_handle);
+    msg.m_isLiftSwitch = static_cast<gmk::GmkElevator*>(gmk)->isLiftSwitch(getObj()->m_handle);
 }
 
 GfComBehaviorGmk::GfComBehaviorGmk()
@@ -224,17 +224,17 @@ GfComBehaviorGmk::~GfComBehaviorGmk() {
 void GfComBehaviorGmk::createMenuObj() {
     disposeMenuObj();
     GfObjSetupGimmick* setup =
-        mm::mtl::rttiCast<GfObjSetupGimmick>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
+        mm::mtl::rttiCast<GfObjSetupGimmick>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
     if (!setup->pad_a1) {
         return;
     }
     GfMenuObjTargetInfo::OpenOtherParam param;
-    param.m_obj = static_cast<GfObj*>(m_owner)->m_handle;
+    param.m_obj = getObj()->m_handle;
     param.m_nameBdat = GfDataBdat::getFP(BDAT_fld_gmkname);
-    if (!GfGameUtil::getNameMsId(param.m_nameId, static_cast<GfObj*>(m_owner)->m_handle)) {
+    if (!GfGameUtil::getNameMsId(param.m_nameId, getObj()->m_handle)) {
         return;
     }
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr || !gmk->isValid()) {
         return;
     }

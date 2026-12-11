@@ -157,7 +157,7 @@ void TaskFieldWallJumpWait::update(BlackBoardField& bb) {
     const MsgPcFieldNotifyWallJump* info = property->m_field.getWallJumpInfo();
     if (!AgentUtilField::existNearChimbPlayer(*property, info->m_pos) && !AgentUtilField::isWallJumpAnyPlayer()) {
         MsgPcFieldWallJump msg;
-        GfObj* obj = static_cast<GfObj*>(property->m_owner);
+        GfObj* obj = property->getObj();
         obj->sendMessage(obj, msg);
         if (msg.m_accepted) {
             bb.m_flags &= ~0x100;

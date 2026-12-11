@@ -104,7 +104,7 @@ void GfComEnvSensor::flushEnv(const fw::Transform& transform) {
         }
     }
     if (m_enemySensor) {
-        m_enemySensor->update(static_cast<GfObj*>(m_owner)->m_handle);
+        m_enemySensor->update(getObj()->m_handle);
     }
 }
 

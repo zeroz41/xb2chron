@@ -43,7 +43,7 @@ void TerrainDamagePlugin::update(gf::GfComBehaviorPc& behavior, const fw::Update
                 if (!m_inDamageArea) {
                     m_inDamageArea = true;
                     MsgUnk_1000046 msg(true);
-                    GfObj* obj = static_cast<GfObj*>(behavior.m_owner);
+                    GfObj* obj = behavior.getObj();
                     obj->sendMessage(obj, msg);
                 }
                 m_damageTime += info.m_deltaTime;
@@ -57,7 +57,7 @@ void TerrainDamagePlugin::update(gf::GfComBehaviorPc& behavior, const fw::Update
     }
     if (wasInDamageArea) {
         MsgUnk_1000046 msg(false);
-        GfObj* obj = static_cast<GfObj*>(behavior.m_owner);
+        GfObj* obj = behavior.getObj();
         obj->sendMessage(obj, msg);
         m_damageTime = 0.0f;
         m_inDamageArea = false;

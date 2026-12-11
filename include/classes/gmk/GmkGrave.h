@@ -51,6 +51,8 @@ public:
     // 2.0.0's symbols name them; update calls them (pop: m_gob unset, pad_48 set, the interest position inside the
     // row's ene_disp_r/h; depop: m_gob set and pad_48 clear or outside ene_release_r/h)
     virtual void onPlayerAccessed(gf::GF_OBJ_HANDLE*) {}  // slot 9
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(35);
     unsigned char pad_48 = 0;  // (0x49..0x4f: a hole, not stored or copied)

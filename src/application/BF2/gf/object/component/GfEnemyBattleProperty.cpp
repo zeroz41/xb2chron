@@ -16,7 +16,7 @@ namespace enemy {
 GfEnemyBattleProperty::GfEnemyBattleProperty() : m_characterIndex(-1), pad_1e(false), pad_1f(false) {}
 
 void GfEnemyBattleProperty::Initialize(const GfComPropertyEnemy& property) {
-    m_characterIndex = btl::CharacterManager::sys()->Register(static_cast<GfObj*>(property.m_owner)->m_handle, true);
+    m_characterIndex = btl::CharacterManager::sys()->Register(property.getObj()->m_handle, true);
     pad_0 = mm::Vec3::zero;
     m_returnHomeDistance = -1.0f;
     m_returnHomeCharacterDistance = -1.0f;
@@ -28,7 +28,7 @@ void GfEnemyBattleProperty::Initialize(const GfComPropertyEnemy& property) {
 
 void GfEnemyBattleProperty::Finalize(const GfComPropertyEnemy& property) {
     if (m_characterIndex >= 0) {
-        btl::CharacterManager::sys()->Release(m_characterIndex, static_cast<GfObj*>(property.m_owner)->m_handle);
+        btl::CharacterManager::sys()->Release(m_characterIndex, property.getObj()->m_handle);
         m_characterIndex = -1;
     }
 }

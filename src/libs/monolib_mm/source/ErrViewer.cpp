@@ -41,21 +41,21 @@ ErrViewer::~ErrViewer() {
 void ErrViewer::upErrViewer() {}
 
 void ErrViewer::standby() {
-    ErrViewer* self = get();
-    if (self == nullptr) {
+    ErrViewer* viewer = get();
+    if (viewer == nullptr) {
         return;
     }
-    switch (self->m_state) {
+    switch (viewer->m_state) {
     case 0:
-        self->setup();
-        self->m_active = true;
+        viewer->setup();
+        viewer->m_active = true;
         DevGraph::addOuterRender(fnRender);
-        self->m_state++;
+        viewer->m_state++;
     case 1:
-        self->upErrViewer();
-        if (self->m_destroyRequest) {
-            CS lock(*self->m_cs);
-            for (mm::mtl::FixedList<ERRINFO*, 32>::iterator it = self->m_errList.begin(); it != self->m_errList.end();
+        viewer->upErrViewer();
+        if (viewer->m_destroyRequest) {
+            CS lock(*viewer->m_cs);
+            for (mm::mtl::FixedList<ERRINFO*, 32>::iterator it = viewer->m_errList.begin(); it != viewer->m_errList.end();
                  ++it) {
                 ERRINFO*& info = *it;
                 if (info->m_mem != nullptr) {
@@ -67,25 +67,25 @@ void ErrViewer::standby() {
                     info = nullptr;
                 }
             }
-            self->m_errList.clear();
-            self->m_state++;
+            viewer->m_errList.clear();
+            viewer->m_state++;
         }
         break;
     case 2:
         DevGraph::removeOuterRender(fnRender);
-        self->m_active = false;
-        self->term();
-        self->m_terminated = true;
-        self->m_state++;
+        viewer->m_active = false;
+        viewer->term();
+        viewer->m_terminated = true;
+        viewer->m_state++;
         break;
     }
-    self->callbackError(ERR_CALL_STANDBY);
+    viewer->callbackError(ERR_CALL_STANDBY);
 }
 
 void ErrViewer::fnRender() {
-    ErrViewer* self = get();
-    if (self != nullptr && ((self->m_active && !self->m_destroyRequest) || self->m_homeMenuDenied)) {
-        self->callbackError(ERR_CALL_RENDER);
+    ErrViewer* viewer = get();
+    if (viewer != nullptr && ((viewer->m_active && !viewer->m_destroyRequest) || viewer->m_homeMenuDenied)) {
+        viewer->callbackError(ERR_CALL_RENDER);
     }
 }
 
@@ -102,47 +102,47 @@ void ErrViewer::callbackError(ERR_CALL call) {
 }
 
 void ErrViewer::tail() {
-    ErrViewer* self = get();
-    if (self == nullptr) {
+    ErrViewer* viewer = get();
+    if (viewer == nullptr) {
         return;
     }
-    self->callbackError(ERR_CALL_TAIL);
-    if (self->m_homeMenuDenied) {
+    viewer->callbackError(ERR_CALL_TAIL);
+    if (viewer->m_homeMenuDenied) {
         float time;
-        DevClock::getTimeNow(time, self->m_deniedClock);
+        DevClock::getTimeNow(time, viewer->m_deniedClock);
         if (time >= 3.0f) {
-            self->m_homeMenuDenied = false;
+            viewer->m_homeMenuDenied = false;
         }
     }
 }
 
 void ErrViewer::update() {
-    ErrViewer* self = get();
-    if (self != nullptr) {
-        self->callbackError(ERR_CALL_UPDATE);
+    ErrViewer* viewer = get();
+    if (viewer != nullptr) {
+        viewer->callbackError(ERR_CALL_UPDATE);
     }
 }
 
 ErrViewer* ErrViewer::create() {
-    ErrViewer* self = get();
-    if (self == nullptr) {
-        self = new (MlMem::getProductMem(), nullptr, 0) ErrViewer();
+    ErrViewer* viewer = get();
+    if (viewer == nullptr) {
+        viewer = new (MlMem::getProductMem(), nullptr, 0) ErrViewer();
     }
-    return self;
+    return viewer;
 }
 
 bool ErrViewer::destroy() {
-    ErrViewer* self = get();
-    if (self == nullptr) {
+    ErrViewer* viewer = get();
+    if (viewer == nullptr) {
         return true;
     }
-    if (!self->m_destroyRequest) {
-        self->m_destroyRequest = true;
+    if (!viewer->m_destroyRequest) {
+        viewer->m_destroyRequest = true;
     }
-    if (!self->m_terminated) {
+    if (!viewer->m_terminated) {
         return false;
     }
-    delete self;
+    delete viewer;
     return true;
 }
 

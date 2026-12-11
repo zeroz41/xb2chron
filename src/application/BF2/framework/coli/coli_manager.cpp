@@ -106,7 +106,7 @@ void ColiManager::Impl::sendContactEvent() {
     for (mm::mtl::FixedList<ListParam, 512>::iterator param = m_contactTable.begin(); param != m_contactTable.end();
          ++param) {
         mm::mtl::List<ContactParam>* contacts = param->m_contacts;
-        ColiObject* self = static_cast<ColiObject*>(m_handles.getPtr(param->m_handle));
+        ColiObject* coliObj = static_cast<ColiObject*>(m_handles.getPtr(param->m_handle));
         for (mm::mtl::List<ContactParam>::iterator it = contacts->begin(); it != contacts->end();) {
             ContactParam& contact = *it;
             ColiObject* other = static_cast<ColiObject*>(m_handles.getPtr(contact.m_other));
@@ -115,21 +115,21 @@ void ColiManager::Impl::sendContactEvent() {
                 continue;
             }
             IColiEventListener::EnterInfo enter;
-            enter.m_self = self;
+            enter.m_self = coliObj;
             enter.m_other = other;
             enter.m_pos = contact.m_pos;
             enter.m_normal = contact.m_normal;
             IColiEventListener::EnterInfo otherEnter;
             otherEnter.m_self = other;
-            otherEnter.m_other = self;
+            otherEnter.m_other = coliObj;
             otherEnter.m_pos = contact.m_pos;
             otherEnter.m_normal = contact.m_normal;
             IColiEventListener::LeaveInfo leave;
-            leave.m_self = self;
+            leave.m_self = coliObj;
             leave.m_other = other;
             IColiEventListener::LeaveInfo otherLeave;
             otherLeave.m_self = other;
-            otherLeave.m_other = self;
+            otherLeave.m_other = coliObj;
             if ((contact.m_flags & 5) == 1) {
                 contact.m_flags |= 0x10;
             }
@@ -137,19 +137,19 @@ void ColiManager::Impl::sendContactEvent() {
                 contact.m_flags |= 4;
             }
             if (contact.m_flags & 1) {
-                self->enter(enter);
+                coliObj->enter(enter);
                 if (!other->isChar()) {
                     other->enter(otherEnter);
                 }
             }
             if (contact.m_flags & 2) {
-                self->contact(enter);
+                coliObj->contact(enter);
                 if (!other->isChar()) {
                     other->contact(otherEnter);
                 }
             }
             if (contact.m_flags & 4) {
-                self->leave(leave);
+                coliObj->leave(leave);
                 if (!other->isChar()) {
                     other->leave(otherLeave);
                 }

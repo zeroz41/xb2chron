@@ -207,12 +207,12 @@ ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSp
 }
 
 unsigned int Scn::thUpAfter(void* scn, void*) {
-    Scn* self = static_cast<Scn*>(scn);
-    for (int i = 0; i < self->m_renderCBNum; i++) {
-        RENDER_CB& cb = self->m_renderCB[i];
+    Scn* pScn = static_cast<Scn*>(scn);
+    for (int i = 0; i < pScn->m_renderCBNum; i++) {
+        RENDER_CB& cb = pScn->m_renderCB[i];
         if (cb.m_after) {
             DebDraw::setCurrentPrio(cb.m_prio);
-            cb.m_render->cbRenderAfter(self, cb.m_prio);
+            cb.m_render->cbRenderAfter(pScn, cb.m_prio);
             DebDraw::setCurrentPrio(-1);
         }
     }
@@ -920,10 +920,10 @@ ScnObjIBL::ScnObjIBL(Scn* scn) : ScnObj(scn, 5), m_disp(false), m_reservedBits(0
 }
 
 unsigned int Scn::thRenderKillTerminate(void* scn, void*) {
-    Scn* self = static_cast<Scn*>(scn);
-    if (self->m_renderDrSys != nullptr) {
-        delete self->m_renderDrSys;
-        self->m_renderDrSys = nullptr;
+    Scn* pScn = static_cast<Scn*>(scn);
+    if (pScn->m_renderDrSys != nullptr) {
+        delete pScn->m_renderDrSys;
+        pScn->m_renderDrSys = nullptr;
     }
     return 0;
 }

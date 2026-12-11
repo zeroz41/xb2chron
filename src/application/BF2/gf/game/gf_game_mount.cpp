@@ -33,14 +33,14 @@ void GfMountManager::build(const GfSetupParam& param) {
 }
 
 void GfMountManager::destroy() {
-    GfMountManager* self = get();
-    self->finalize();
-    delete self;
+    GfMountManager* mountMgr = get();
+    mountMgr->finalize();
+    delete mountMgr;
 }
 
 GF_MOUNT_HANDLE* GfMountManager::createMount(GF_OBJ_HANDLE* owner, GF_OBJ_HANDLE* blade, GFATTACH attach,
                                              OPTMNT option) {
-    GfMountManager* self = get();
+    GfMountManager* mountMgr = get();
 #line 107
     GfWeapon* weapon = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWeapon;
     GfGameMount* mount;
@@ -52,11 +52,11 @@ GF_MOUNT_HANDLE* GfMountManager::createMount(GF_OBJ_HANDLE* owner, GF_OBJ_HANDLE
         mount = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfGameMountBlade(owner, weapon, option, attach, blade);
     }
-    GF_MOUNT_HANDLE* handle = self->createHandle();
+    GF_MOUNT_HANDLE* handle = mountMgr->createHandle();
     MINFO info;
     info.m_mount = mount;
     info.m_handle = handle;
-    self->m_mounts.push_back(info);
+    mountMgr->m_mounts.push_back(info);
     return handle;
 }
 

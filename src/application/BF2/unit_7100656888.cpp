@@ -174,19 +174,19 @@ static int fn_7100656CD4(VMThread* th, unsigned char* fp) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B72988).
 static VMOCMethod s_bdatMethods[] = {
-    {"getVal", reinterpret_cast<void*>(&fn_71006568F4), 0},
-    {"getArrayVal", reinterpret_cast<void*>(&fn_7100656A04), 0},
-    {"getArrayCount", reinterpret_cast<void*>(&fn_7100656B34), 0},
-    {"getVarType", reinterpret_cast<void*>(&fn_7100656B98), 0},
-    {"getIdCount", reinterpret_cast<void*>(&fn_7100656BFC), 0},
-    {"getIdTop", reinterpret_cast<void*>(&fn_7100656C44), 0},
-    {"getIdEnd", reinterpret_cast<void*>(&fn_7100656C8C), 0},
-    {"getFlagVal", reinterpret_cast<void*>(&fn_7100656CD4), 0},
+    {"getVal", reinterpret_cast<VMOCMethodFunc>(&fn_71006568F4), 0},
+    {"getArrayVal", reinterpret_cast<VMOCMethodFunc>(&fn_7100656A04), 0},
+    {"getArrayCount", reinterpret_cast<VMOCMethodFunc>(&fn_7100656B34), 0},
+    {"getVarType", reinterpret_cast<VMOCMethodFunc>(&fn_7100656B98), 0},
+    {"getIdCount", reinterpret_cast<VMOCMethodFunc>(&fn_7100656BFC), 0},
+    {"getIdTop", reinterpret_cast<VMOCMethodFunc>(&fn_7100656C44), 0},
+    {"getIdEnd", reinterpret_cast<VMOCMethodFunc>(&fn_7100656C8C), 0},
+    {"getFlagVal", reinterpret_cast<VMOCMethodFunc>(&fn_7100656CD4), 0},
     {nullptr, nullptr, 0},
 };
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B72968).
-static VMOC s_bdat = {"bdat", reinterpret_cast<void*>(&fn_7100656894), nullptr, s_bdatMethods};
+static VMOC s_bdat = {"bdat", &fn_7100656894, nullptr, s_bdatMethods};
 
 void ocBdatRegist() {
     vmOCRegist(&s_bdat);
@@ -369,23 +369,23 @@ static int fn_7100657570(VMThread* th, unsigned long handle) {
 }
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B72B00).
 static VMOCMethod s_ocMenuMethods[] = {
-    {"checkEvent", reinterpret_cast<void*>(&fn_7100656F38), 0},
-    {"getEventID", reinterpret_cast<void*>(&fn_7100656F84), 0},
-    {"getEventData", reinterpret_cast<void*>(&fn_7100656FF4), 0},
-    {"setDisp", reinterpret_cast<void*>(&fn_710065709C), 0},
-    {"setText", reinterpret_cast<void*>(&fn_7100657100), 0},
-    {"setImageIndex", reinterpret_cast<void*>(&fn_7100657190), 0},
-    {"fadeIn", reinterpret_cast<void*>(&fn_7100657260), 0},
-    {"fadeOut", reinterpret_cast<void*>(&fn_71006572E8), 0},
-    {"startCtrl", reinterpret_cast<void*>(&fn_7100657350), 0},
-    {"undoCtrl", reinterpret_cast<void*>(&fn_7100657404), 0},
-    {"addCtrlScale", reinterpret_cast<void*>(&fn_710065749C), 0},
-    {"addCtrlPosition", reinterpret_cast<void*>(&fn_7100657570), 0},
+    {"checkEvent", reinterpret_cast<VMOCMethodFunc>(&fn_7100656F38), 0},
+    {"getEventID", reinterpret_cast<VMOCMethodFunc>(&fn_7100656F84), 0},
+    {"getEventData", reinterpret_cast<VMOCMethodFunc>(&fn_7100656FF4), 0},
+    {"setDisp", reinterpret_cast<VMOCMethodFunc>(&fn_710065709C), 0},
+    {"setText", reinterpret_cast<VMOCMethodFunc>(&fn_7100657100), 0},
+    {"setImageIndex", reinterpret_cast<VMOCMethodFunc>(&fn_7100657190), 0},
+    {"fadeIn", reinterpret_cast<VMOCMethodFunc>(&fn_7100657260), 0},
+    {"fadeOut", reinterpret_cast<VMOCMethodFunc>(&fn_71006572E8), 0},
+    {"startCtrl", reinterpret_cast<VMOCMethodFunc>(&fn_7100657350), 0},
+    {"undoCtrl", reinterpret_cast<VMOCMethodFunc>(&fn_7100657404), 0},
+    {"addCtrlScale", reinterpret_cast<VMOCMethodFunc>(&fn_710065749C), 0},
+    {"addCtrlPosition", reinterpret_cast<VMOCMethodFunc>(&fn_7100657570), 0},
     {nullptr, nullptr, 0},
 };
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B72AE0).
-static VMOC s_ocMenu = {"ocMenu", reinterpret_cast<void*>(&fn_7100656ED4), nullptr, s_ocMenuMethods};
+static VMOC s_ocMenu = {"ocMenu", &fn_7100656ED4, nullptr, s_ocMenuMethods};
 
 void ocMenuRegist() {
     vmOCRegist(&s_ocMenu);

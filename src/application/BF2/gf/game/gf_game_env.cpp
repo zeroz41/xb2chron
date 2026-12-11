@@ -61,22 +61,22 @@ void GfLayerPause::destroy() {
 }
 
 void GfLayerPause::gevPause(unsigned int prev, unsigned int next) {
-    GfLayerPause* self = get();
+    GfLayerPause* layerPause = get();
     if (prev & 1) {
-        destroyLayerPause(self->m_eventPause4);
-        destroyLayerPause(self->m_eventPause0);
-        destroyLayerPause(self->m_eventPause1);
-        destroyLayerPause(self->m_eventPause7);
+        destroyLayerPause(layerPause->m_eventPause4);
+        destroyLayerPause(layerPause->m_eventPause0);
+        destroyLayerPause(layerPause->m_eventPause1);
+        destroyLayerPause(layerPause->m_eventPause7);
     } else if (next & 1) {
-        self->m_eventPause4 = setLayerPause(4);
-        self->m_eventPause0 = setLayerPause(0);
-        self->m_eventPause1 = setLayerPause(1);
-        self->m_eventPause7 = setLayerPause(7);
+        layerPause->m_eventPause4 = setLayerPause(4);
+        layerPause->m_eventPause0 = setLayerPause(0);
+        layerPause->m_eventPause1 = setLayerPause(1);
+        layerPause->m_eventPause7 = setLayerPause(7);
     }
     if (prev & 0x200) {
-        destroyLayerPause(self->m_eventPause10);
+        destroyLayerPause(layerPause->m_eventPause10);
     } else if (next & 0x200) {
-        self->m_eventPause10 = setLayerPause(10);
+        layerPause->m_eventPause10 = setLayerPause(10);
     }
 }
 
@@ -133,23 +133,23 @@ void GfLayerPause::destroyLayerPause(GF_LP_HANDLE*& handle) {
 }
 
 GF_LP_HANDLE* GfLayerPause::setLayerPause(unsigned int layer) {
-    GfLayerPause* self = get();
+    GfLayerPause* layerPause = get();
     unsigned int* pauses = nullptr;
     switch (layer) {
     case 0:
-        pauses = &self->m_layer0Pauses;
+        pauses = &layerPause->m_layer0Pauses;
         break;
     case 1:
-        pauses = &self->m_layer1Pauses;
+        pauses = &layerPause->m_layer1Pauses;
         break;
     case 4:
-        pauses = &self->m_layer4Pauses;
+        pauses = &layerPause->m_layer4Pauses;
         break;
     case 7:
-        pauses = &self->m_layer7Pauses;
+        pauses = &layerPause->m_layer7Pauses;
         break;
     case 10:
-        pauses = &self->m_layer10Pauses;
+        pauses = &layerPause->m_layer10Pauses;
         break;
     }
     auto pause = [](unsigned int index) {
@@ -180,12 +180,12 @@ bool GfLayerPause::isLayerPause(unsigned int layer) {
 }
 
 void GfLayerPause::destroyLayerPause() {
-    GfLayerPause* self = get();
-    destroyLayerPause(self->m_eventPause4);
-    destroyLayerPause(self->m_eventPause0);
-    destroyLayerPause(self->m_eventPause1);
-    destroyLayerPause(self->m_eventPause7);
-    destroyLayerPause(self->m_eventPause10);
+    GfLayerPause* layerPause = get();
+    destroyLayerPause(layerPause->m_eventPause4);
+    destroyLayerPause(layerPause->m_eventPause0);
+    destroyLayerPause(layerPause->m_eventPause1);
+    destroyLayerPause(layerPause->m_eventPause7);
+    destroyLayerPause(layerPause->m_eventPause10);
 }
 
 GfGameSpeed::GfGameSpeed(const GfSetupParam& param) : m_timedSpeed(1.0f), m_timer(0.0f) {
@@ -304,44 +304,44 @@ void GfGameSpeed::clear() {
 }
 
 void GfGameSpeed::setLayerSpeed(unsigned int layer, float speed) {
-    GfGameSpeed* self = get();
+    GfGameSpeed* gameSpeed = get();
     switch (layer) {  // case order as the original's block layout: 4, 1, 10, 7, then 0 ending at the shared return
     case 4:
-        self->m_speeds[SPEED_LAYER4].set(speed);
+        gameSpeed->m_speeds[SPEED_LAYER4].set(speed);
         break;
     case 1:
-        self->m_speeds[SPEED_LAYER1].set(speed);
+        gameSpeed->m_speeds[SPEED_LAYER1].set(speed);
         break;
     case 10:
-        self->m_speeds[SPEED_LAYER10].set(speed);
+        gameSpeed->m_speeds[SPEED_LAYER10].set(speed);
         break;
     case 7:
-        self->m_speeds[SPEED_LAYER7].set(speed);
+        gameSpeed->m_speeds[SPEED_LAYER7].set(speed);
         break;
     case 0:
-        self->m_speeds[SPEED_LAYER0].set(speed);
+        gameSpeed->m_speeds[SPEED_LAYER0].set(speed);
         break;
     }
 }
 
 float GfGameSpeed::getLayerSpeed(unsigned int layer) {
     float speed = 1.0f;
-    GfGameSpeed* self = get();
+    GfGameSpeed* gameSpeed = get();
     switch (layer) {  // the same case order as setLayerSpeed: the table's unused entries hold layer 4's offset
     case 4:
-        speed = self->m_speeds[SPEED_LAYER4].m_applied;
+        speed = gameSpeed->m_speeds[SPEED_LAYER4].m_applied;
         break;
     case 1:
-        speed = self->m_speeds[SPEED_LAYER1].m_applied;
+        speed = gameSpeed->m_speeds[SPEED_LAYER1].m_applied;
         break;
     case 10:
-        speed = self->m_speeds[SPEED_LAYER10].m_applied;
+        speed = gameSpeed->m_speeds[SPEED_LAYER10].m_applied;
         break;
     case 7:
-        speed = self->m_speeds[SPEED_LAYER7].m_applied;
+        speed = gameSpeed->m_speeds[SPEED_LAYER7].m_applied;
         break;
     case 0:
-        speed = self->m_speeds[SPEED_LAYER0].m_applied;
+        speed = gameSpeed->m_speeds[SPEED_LAYER0].m_applied;
         break;
     }
     return speed;
@@ -359,17 +359,17 @@ float GfGameSpeed::getPlaySpeed() {
 }
 
 void GfGameSpeed::setSalvageSpeed(float speed) {
-    GfGameSpeed* self = get();
-    self->m_speeds[SPEED_SALVAGE].m_speed = speed;
-    self->m_speeds[SPEED_LAYER4].m_dirty = true;
-    self->m_speeds[SPEED_SALVAGE_CHARA].m_speed = speed;
-    self->m_speeds[SPEED_LAYER7].m_dirty = true;
+    GfGameSpeed* gameSpeed = get();
+    gameSpeed->m_speeds[SPEED_SALVAGE].m_speed = speed;
+    gameSpeed->m_speeds[SPEED_LAYER4].m_dirty = true;
+    gameSpeed->m_speeds[SPEED_SALVAGE_CHARA].m_speed = speed;
+    gameSpeed->m_speeds[SPEED_LAYER7].m_dirty = true;
 }
 
 void GfGameSpeed::setSalvageCharacterSpeed(float speed) {
-    GfGameSpeed* self = get();
-    self->m_speeds[SPEED_SALVAGE_CHARA].m_speed = speed;
-    self->m_speeds[SPEED_LAYER7].m_dirty = true;
+    GfGameSpeed* gameSpeed = get();
+    gameSpeed->m_speeds[SPEED_SALVAGE_CHARA].m_speed = speed;
+    gameSpeed->m_speeds[SPEED_LAYER7].m_dirty = true;
 }
 
 void GfGameEnv::clear() {

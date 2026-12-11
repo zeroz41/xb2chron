@@ -2050,8 +2050,8 @@ int BattleCharacter::CreateElementalComboEffect(int id) {
         gf::GfObj* owner = static_cast<gf::GfObj*>(prop->m_owner);
         caster->recieveMessage(owner, msg);
         BattleGlobal* global = mm::mtl::PtrSingleton<BattleGlobal>::sys();
-        gf::GF_OBJ_HANDLE* self = m_handle;
-        bool own = global->m_elementalCombo.pad_0 == self;
+        gf::GF_OBJ_HANDLE* ownHandle = m_handle;
+        bool own = global->m_elementalCombo.pad_0 == ownHandle;
         if (msg.m_handle != 0) {
             if (own) {
                 global->RegisterElementalComboInvalidSlowEffect(1, msg.m_handle, caster);
@@ -3154,8 +3154,8 @@ void BattleCharacter::UpdateBuffEffect() {
             buff = i;
             break;
         case 13: {
-            const CharacterParameter* self = GetCharacterParameterConst(false);
-            buff = self != nullptr && self->IsBlade(false) ? 14 : 13;
+            const CharacterParameter* charaParam = GetCharacterParameterConst(false);
+            buff = charaParam != nullptr && charaParam->IsBlade(false) ? 14 : 13;
             break;
         }
         case 14:

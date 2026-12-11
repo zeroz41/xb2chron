@@ -36,7 +36,7 @@ void AttachPlugin::onActivate() {}
 
 inline void AttachPlugin::dettachObj() {
     if (m_attachObj != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        GfObjUtil::dettachGfObject(m_attachObj, static_cast<GfObj*>(m_behavior->m_owner)->m_handle);
+        GfObjUtil::dettachGfObject(m_attachObj, m_behavior->getObj()->m_handle);
         m_attachObj = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
         GfComDynamics* dynamics = m_behavior->m_owner->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
         if (dynamics != nullptr) {
@@ -59,7 +59,7 @@ void AttachPlugin::onDeactivate() {
 // flags' bit 4 on a word load (ldr, not ldrb) and checks the ground info for none before the ground's object
 
 void AttachPlugin::attachObj(gf::GF_OBJ_HANDLE* obj) {
-    GfObjUtil::attachGfObj(obj, static_cast<GfObj*>(m_behavior->m_owner)->m_handle);
+    GfObjUtil::attachGfObj(obj, m_behavior->getObj()->m_handle);
     m_attachObj = obj;
     GfObj* attached = GfObjUtil::getObj(obj);
     if (attached != nullptr) {
@@ -89,7 +89,7 @@ void AttachPlugin::attachObj(gf::GF_OBJ_HANDLE* obj) {
 
 void AttachPlugin::notifyExcludeMovementRider(const fw::Transform& movement) {
     if (GfGameRide::get() == nullptr ||
-        !GfGameRide::isVehicle(static_cast<GfObj*>(m_behavior->m_owner)->m_handle)) {
+        !GfGameRide::isVehicle(m_behavior->getObj()->m_handle)) {
         return;
     }
     GfObj* buddy = GfObjUtil::getObj(StateUtil::getBuddyHandle(*m_behavior));

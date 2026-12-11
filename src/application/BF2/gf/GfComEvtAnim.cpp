@@ -183,7 +183,7 @@ bool GfComEvtAnim::Mot::easeIn(const char* name, AnimLayer) {
         return false;
     }
     if (m_res == nullptr) {
-        GfObjAcc acc(static_cast<GfObj*>(m_model->m_owner)->m_handle);
+        GfObjAcc acc(m_model->getObj()->m_handle);
         return false;
     }
     for (const mm::mtl::FixStr<32>& easeName : m_easeNames) {

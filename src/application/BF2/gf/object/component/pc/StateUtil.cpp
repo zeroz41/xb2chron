@@ -58,10 +58,10 @@ void StateUtil::broadcastDriver(GfComBehaviorPc& behavior, fw::Message& msg) {
     behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     for (unsigned int i = 0; i < 3; i++) {
         GF_OBJ_HANDLE* handle = GfGameParty::getHandleDriver(i, static_cast<PTPOS>(0));
-        GfObj* self = static_cast<GfObj*>(behavior.m_owner);
-        if (handle != self->m_handle) {
+        GfObj* ownerObj = behavior.getObj();
+        if (handle != ownerObj->m_handle) {
             if (GfObj* obj = GfObjUtil::getObj(handle)) {
-                static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+                behavior.getObj()->sendMessage(obj, msg);
             }
         }
     }
@@ -71,10 +71,10 @@ void StateUtil::broadcastBlade(GfComBehaviorPc& behavior, fw::Message& msg) {
     behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     for (unsigned int i = 0; i < 3; i++) {
         GF_OBJ_HANDLE* handle = GfGameParty::getHandleBlade(i, -1);
-        GfObj* self = static_cast<GfObj*>(behavior.m_owner);
-        if (handle != self->m_handle) {
+        GfObj* ownerObj = behavior.getObj();
+        if (handle != ownerObj->m_handle) {
             if (GfObj* obj = GfObjUtil::getObj(handle)) {
-                static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+                behavior.getObj()->sendMessage(obj, msg);
             }
         }
     }
@@ -86,10 +86,10 @@ void StateUtil::broadcastMainChar(GfComBehaviorPc& behavior, fw::Message& msg) {
     for (unsigned int i = 0; i < 6; i++) {
         if (formation->m_players[i].m_standalone) {
             GF_OBJ_HANDLE* handle = formation->m_players[i].m_handle;
-            GfObj* self = static_cast<GfObj*>(behavior.m_owner);
-            if (handle != self->m_handle) {
+            GfObj* ownerObj = behavior.getObj();
+            if (handle != ownerObj->m_handle) {
                 if (GfObj* obj = GfObjUtil::getObj(handle)) {
-                    static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+                    behavior.getObj()->sendMessage(obj, msg);
                 }
             }
         }
@@ -102,7 +102,7 @@ bool StateUtil::sendMessageGfObj(GfComBehaviorPc& behavior, GF_OBJ_HANDLE* handl
     bool handled;
     GfObj* obj = GfObjUtil::getObj(handle);
     if (obj != nullptr) {
-        handled = static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+        handled = behavior.getObj()->sendMessage(obj, msg);
     }
     return obj != nullptr && handled;
 }
@@ -112,7 +112,7 @@ bool StateUtil::sendMessageToBuddy(GfComBehaviorPc& behavior, fw::Message& msg) 
     bool handled;
     GfObj* obj = GfObjUtil::getObj(getBuddyHandle(behavior));
     if (obj != nullptr) {
-        handled = static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+        handled = behavior.getObj()->sendMessage(obj, msg);
     }
     return obj != nullptr && handled;
 }
@@ -126,7 +126,7 @@ GF_OBJ_HANDLE* StateUtil::getBuddyHandle(GfComBehaviorPc& behavior) {
 }
 
 bool StateUtil::sendMessageToRider(GfComBehaviorPc& behavior, fw::Message& msg) {
-    if (GfGameRide::isVehicle(static_cast<GfObj*>(behavior.m_owner)->m_handle)) {
+    if (GfGameRide::isVehicle(behavior.getObj()->m_handle)) {
         return sendMessageToBuddy(behavior, msg);
     }
     return false;
@@ -146,15 +146,15 @@ bool StateUtil::setTarget(GfComBehaviorPc& behavior, GF_OBJ_HANDLE* target) {
         property->m_target->m_target = target;
     }
     if (property->m_setupKind != 0) {
-        GfObj* self = static_cast<GfObj*>(behavior.m_owner);
+        GfObj* ownerObj = behavior.getObj();
         MsgGameChangeTarget msg(target);
-        self->sendMessage(self, msg);
+        ownerObj->sendMessage(ownerObj, msg);
         return false;
     }
     GfGameTarget* gameTarget = GfGameTarget::get();
     MsgGameChangeTarget msg(target);
     fw::MessageObject* to = gameTarget;
-    return static_cast<GfObj*>(behavior.m_owner)->sendMessage(to, msg);
+    return behavior.getObj()->sendMessage(to, msg);
 }
 
 void StateUtil::setTargetLock(bool lock) {
@@ -399,7 +399,7 @@ void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, boo
         cut = 0.8f;
     }
     {
-        GfObjAcc acc(static_cast<GfObj*>(behavior.m_owner)->m_handle);
+        GfObjAcc acc(behavior.getObj()->m_handle);
         unsigned int driver = 0;
         if (acc.getType() == 3) {
             driver = acc.getDriverId();
@@ -427,8 +427,8 @@ void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, boo
     }
     if (damage != 0) {
         MsgObjectDamage msg(damage, flag ? 2 : 3);
-        GfObj* self = static_cast<GfObj*>(behavior.m_owner);
-        self->sendMessage(self, msg);
+        GfObj* ownerObj = behavior.getObj();
+        ownerObj->sendMessage(ownerObj, msg);
     }
 }
 

@@ -53,10 +53,14 @@ typedef struct VMPluginFunc {
 // 1 when the plugin is registered (or already was), 0 when every slot is taken
 int vmPluginRegist(const char* name, VMPluginFunc* pPlugin);
 
+// A script-class method: (thread, the object a VMDATA_OC value holds), returns 1 when it set a return value. Each
+// class's methods take their own object type, so its table casts them to this. The name is not the original's.
+typedef int (*VMOCMethodFunc)(VMThread* pThread, void* pObj);
+
 // A method of a script class: the VM looks it up by name (vmOCRegist fills nameLen).
 typedef struct VMOCMethod {
     const char* name;
-    void* func;
+    VMOCMethodFunc func;
     int nameLen;
     unsigned char pad_14[4];
 } VMOCMethod;
@@ -73,7 +77,7 @@ typedef struct VMOCProperty {
 typedef struct VMOC {
     const char* name;
     // makes the object a script asks for: (thread, ?, id), returns 1 after pushing a VMDATA_OC value
-    void* ctor;
+    int (*ctor)(VMThread* pThread, void* unused, unsigned long ocId);
     VMOCProperty* properties;
     VMOCMethod* methods;
 } VMOC;

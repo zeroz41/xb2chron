@@ -67,7 +67,7 @@ void GfComEffectCaster::procMsgFxForceCancel(fw::MessageObject*, MsgFxForceCance
 void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
     GfComAsm* com = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (m_resData != nullptr && com != nullptr) {
-        GfObjAcc acc(static_cast<GfObj*>(m_owner));
+        GfObjAcc acc(getObj());
         for (fw::EffectAnnotationData* it = m_resData->m_annotations.begin(); it != m_resData->m_annotations.end();
              ++it) {
             if (it->m_type == 9 && strstr(it->m_stateName.m_str, com->getStateName(AnimLayer(0))) != nullptr) {
@@ -195,7 +195,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
     m_viewnum = info.m_viewnum;
     m_layer = info.pad_10;
     pad_117ac = info.m_kind;
-    GfAssetResource* efb = GfObjUtil::getResourceEfb(static_cast<GfObj*>(m_owner)->m_handle);
+    GfAssetResource* efb = GfObjUtil::getResourceEfb(getObj()->m_handle);
     pad_48 = efb ? fw::EffectPack::createFromMemory(efb->getAssetData(), efb->getAssetSize(), efb->getAssetName(), false)
                  : nullptr;
     pad_117b8 = info.pad_18;
@@ -235,7 +235,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
         GfExtendPacking* packing = static_cast<GfExtendPacking*>(extend);
         if (packing->m_pEffectResData) {
             m_resData = packing->m_pEffectResData;
-            GfObjAcc acc(static_cast<GfObj*>(m_owner));
+            GfObjAcc acc(getObj());
             for (fw::EffectAnnotationData* it = packing->m_pEffectResData->m_annotations.begin();
                  it != packing->m_pEffectResData->m_annotations.end(); ++it) {
                 if (it->m_type == 0) {
@@ -265,7 +265,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
 }
 
 void GfComEffectCaster::setupEfp(const SetupInfo& info) {
-    GfObjAcc acc(static_cast<GfObj*>(m_owner));
+    GfObjAcc acc(getObj());
     fw::UpdatableObject* owner = m_owner;
     GfAssetResource* resource;
     switch (pad_117ac) {
@@ -312,7 +312,7 @@ void GfComEffectCaster::setupEfTail(unsigned int id) {
     if (pad_117ac != 0) {
         if (m_tailId != id) {
             mm::mtl::FixedVector<const char*, 128> names;
-            GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(static_cast<GfObj*>(m_owner)->m_handle);
+            GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(getObj()->m_handle);
             if (GfAssetManager::getFileNameByExt(names, asset, ".wiswt")) {
                 if (GfAssetResource* resource = GfAssetManager::getResource(asset, names[0])) {
                     EffectCaster* caster = m_caster;
@@ -326,7 +326,7 @@ void GfComEffectCaster::setupEfTail(unsigned int id) {
         }
     } else if (m_caster && m_tailId != id) {
         mm::mtl::FixedVector<const char*, 128> names;
-        GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(static_cast<GfObj*>(m_owner)->m_handle);
+        GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(getObj()->m_handle);
         GfAssetManager::getFileNameByExt(names, asset, ".wiswt");
         for (const char* name : names) {
             if (GfAssetResource* resource = GfAssetManager::getResource(asset, name)) {
@@ -357,7 +357,7 @@ void GfComEffectCaster::setupCaster(const fw::EffectPoint* point) {
     if (m_caster) {
         m_caster->pad_8 = frame;
         m_caster->m_pOwner = this;
-        if (!s_leaderCasterSet && static_cast<GfObj*>(m_owner)->m_handle == GfGameManager::getPartyLeader()) {
+        if (!s_leaderCasterSet && getObj()->m_handle == GfGameManager::getPartyLeader()) {
             s_leaderCasterSet = true;
             m_caster->m_isLeader = true;
         }
@@ -470,7 +470,7 @@ int GfComEffectCaster::calcFollowAnnotetionTag(Param* param, effect::SendParam& 
         if (!(env->m_flags & 2) || env == nullptr) {
             return 0;
         }
-        GfObjAcc acc(static_cast<GfObj*>(m_owner));
+        GfObjAcc acc(getObj());
         return acc.getWorldTransform().position.y - env->m_grounds[0].m_position.y > 3.0f ? 0 : 2;
     }
     }
@@ -490,7 +490,7 @@ fw::EffectPack* GfComEffectCaster::getWeaponEffectPack(const char* name) {
     if (strncmp(name, "cmn", 3) != 0) {
         unsigned int type;
         {
-            DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+            DataParamAcc acc(getObj()->m_handle);
             type = GfDataWeapon::getEffWeaponType(GfDataBlade::fn_71002A50B0(acc, -1));
         }
         fw::EffectPack* found = nullptr;
@@ -507,10 +507,10 @@ fw::EffectPack* GfComEffectCaster::getWeaponEffectPack(const char* name) {
         }
         fw::EffectPack* pack = pad_48;
         if (pad_117ac == 3 || pad_117ac == 4) {
-            GF_OBJ_HANDLE* parent = GfObjUtil::getParentHandle(static_cast<GfObj*>(m_owner)->m_handle);
+            GF_OBJ_HANDLE* parent = GfObjUtil::getParentHandle(getObj()->m_handle);
             if (parent != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjUtil::getAssetHandle(parent);
-                GfAssetResource* resource = GfObjUtil::getResourceEfb(static_cast<GfObj*>(m_owner)->m_handle);
+                GfAssetResource* resource = GfObjUtil::getResourceEfb(getObj()->m_handle);
                 if (resource) {
                     pack = fw::EffectPack::createFromMemory(resource->getAssetData(), resource->getAssetSize(),
                                                             resource->getAssetName(), false);

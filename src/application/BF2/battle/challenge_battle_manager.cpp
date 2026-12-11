@@ -118,22 +118,22 @@ void ChallengeBattleManager::Retry() {
 }
 
 void ChallengeBattleManager::PreUpdate(const fw::UpdateInfo&) {
-    ChallengeBattleManager* self = get();
-    if (self->pad_26 == 0) {
+    ChallengeBattleManager* challengeMgr = get();
+    if (challengeMgr->pad_26 == 0) {
         return;
     }
-    int prev = self->pad_22;
-    self->pad_20 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
-    self->pad_22 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
-    if (self->pad_22 > prev) {
-        if (self->pad_22 >= 2) {
+    int prev = challengeMgr->pad_22;
+    challengeMgr->pad_20 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
+    challengeMgr->pad_22 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
+    if (challengeMgr->pad_22 > prev) {
+        if (challengeMgr->pad_22 >= 2) {
             BattleGlobal::get()->Tutorial(BTL_TUTORIAL_COND(0x12), 0, nullptr);
         }
         CharacterManager::get()->NotifyChallengeNextWave();
     }
     gf::ArenaMenuInfo* info = gf::GfGameManager::getBattleArenaMenuInfo();
-    self->pad_29 = info->m_kind;
-    self->pad_2a = info->m_id;
+    challengeMgr->pad_29 = info->m_kind;
+    challengeMgr->pad_2a = info->m_id;
 }
 
 void ChallengeBattleManager::Update(const fw::UpdateInfo& info) {

@@ -46,6 +46,8 @@ public:
         float m_invisibleXZSq = 0.0f;           // 0x28: canDepopGobInst's XZ limit
         float m_invisibleYSq = 0.0f;            // 0x2C: canDepopGobInst's Y limit
     };
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(0x3d);
     // 2.0.0's symbols name it (its address is in GmkElevator's unit). What it does: walks PtrSingleton<GmkManager>'s

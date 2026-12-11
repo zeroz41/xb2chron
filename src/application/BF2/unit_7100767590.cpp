@@ -101,17 +101,17 @@ static int fn_710066AD04(VMThread* th, unsigned long id) {
 
 // The thread class's methods. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8C180).
 static VMOCMethod s_threadMethods[] = {
-    {"start", reinterpret_cast<void*>(&fn_710066AC34), 0},
-    {"end", reinterpret_cast<void*>(&fn_710066AC4C), 0},
-    {"isAlive", reinterpret_cast<void*>(&fn_710066AC68), 0},
-    {"join", reinterpret_cast<void*>(&fn_710066ACB4), 0},
-    {"sleep", reinterpret_cast<void*>(&fn_710066ACE8), 0},
-    {"wakeup", reinterpret_cast<void*>(&fn_710066AD04), 0},
+    {"start", reinterpret_cast<VMOCMethodFunc>(&fn_710066AC34), 0},
+    {"end", reinterpret_cast<VMOCMethodFunc>(&fn_710066AC4C), 0},
+    {"isAlive", reinterpret_cast<VMOCMethodFunc>(&fn_710066AC68), 0},
+    {"join", reinterpret_cast<VMOCMethodFunc>(&fn_710066ACB4), 0},
+    {"sleep", reinterpret_cast<VMOCMethodFunc>(&fn_710066ACE8), 0},
+    {"wakeup", reinterpret_cast<VMOCMethodFunc>(&fn_710066AD04), 0},
     {nullptr, nullptr, 0},
 };
 
 // The thread script class. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8C160).
-static VMOC s_threadOC = {"thread", reinterpret_cast<void*>(&fn_710066ABB0), nullptr, s_threadMethods};
+static VMOC s_threadOC = {"thread", &fn_710066ABB0, nullptr, s_threadMethods};
 
 void ocThreadRegist() {
     vmOCRegist(&s_threadOC);

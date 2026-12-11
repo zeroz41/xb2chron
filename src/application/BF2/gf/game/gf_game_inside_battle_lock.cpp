@@ -26,8 +26,8 @@ namespace gf {
 
 void GfGameInsideBattleLock::build(const GfSetupParam& param) {
 #line 35
-    GfGameInsideBattleLock* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameInsideBattleLock();
-    self->m_infos.setAllocator(fw::FrameworkMemory::getAllocator(5));
+    GfGameInsideBattleLock* battleLock = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameInsideBattleLock();
+    battleLock->m_infos.setAllocator(fw::FrameworkMemory::getAllocator(5));
 }
 
 void GfGameInsideBattleLock::destroy() {
@@ -35,16 +35,16 @@ void GfGameInsideBattleLock::destroy() {
 }
 
 void GfGameInsideBattleLock::update(const fw::UpdateInfo& info) {
-    GfGameInsideBattleLock* self = get();
-    if (self == nullptr || gmk::GmkManager::get() == nullptr) {
+    GfGameInsideBattleLock* battleLock = get();
+    if (battleLock == nullptr || gmk::GmkManager::get() == nullptr) {
         return;
     }
-    self->updateInfos();
-    self->m_hasLock = false;
-    auto f = [self](const gmk::AGmkBase& gmk) {
+    battleLock->updateInfos();
+    battleLock->m_hasLock = false;
+    auto f = [battleLock](const gmk::AGmkBase& gmk) {
         const gmk::GmkBattleLock& lock = static_cast<const gmk::GmkBattleLock&>(gmk);
         if (lock.m_collision.m_coliObject != nullptr) {
-            self->m_hasLock = true;
+            battleLock->m_hasLock = true;
         }
     };
     gmk::GmkManager::get()->traverseGmkInst(gmk::GmkBattleLock::TYPE, f);

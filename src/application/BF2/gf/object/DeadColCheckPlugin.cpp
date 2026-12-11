@@ -27,7 +27,7 @@ void DeadColCheckPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateI
         return;
     }
     GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    GfObj* obj = static_cast<GfObj*>(property->m_owner);
+    GfObj* obj = property->getObj();
     unsigned int hp = property->m_status.get()->m_hp;
     if (property->m_stateFlags & 0x400) {
         // a dead plane that kills outright

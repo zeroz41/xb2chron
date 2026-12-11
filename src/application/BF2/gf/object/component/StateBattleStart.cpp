@@ -68,11 +68,11 @@ namespace pc {
 
 bool StateBattleStart::Enter(GfComBehaviorPc* behavior, ai::State* prev) {
     StateUtil::setFallDamageDisable(*behavior, false);
-    GfObjUtil::setEnableEyeBlink(static_cast<GfObj*>(behavior->m_owner)->m_handle, false);
+    GfObjUtil::setEnableEyeBlink(behavior->getObj()->m_handle, false);
     if (!StateBattleActionBase::Enter(behavior, prev)) {
         return false;
     }
-    DataParamAcc acc(static_cast<GfObj*>(behavior->m_owner)->m_handle);
+    DataParamAcc acc(behavior->getObj()->m_handle);
     int weaponType = acc.getWeaponType(-1, false);
     GetBattleCharacter()->SetWeaponType(weaponType);
     return true;

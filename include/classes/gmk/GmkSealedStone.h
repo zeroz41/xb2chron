@@ -43,6 +43,8 @@ public:
         float m_invisibleXZSq = 0.0f;                // 0x38: "Invisible_XZ" (at least Visible_XZ + 1) squared
         float m_invisibleYSq = 0.0f;                 // 0x3C: "Invisible_Y" (at least Visible_Y + 1) squared
     };
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(0x3f);
     // 2.0.0's symbols name it. What it does: reads the game object handle at 0x48 (nothing when it is -1) and, branches

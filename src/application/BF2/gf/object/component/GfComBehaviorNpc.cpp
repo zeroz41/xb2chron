@@ -124,7 +124,7 @@ bool GfComBehaviorNpc::LocalSteerIsTargetNotPlayer::operator()(const GfFieldLoca
 }
 
 gmk::AGmkBase* GfComBehaviorNpc::getBindedGmkInst() const {
-    return gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    return gmk::getBindedGmkInst(getObj()->m_handle);
 }
 
 bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg) {
@@ -347,7 +347,7 @@ void GfComBehaviorNpc::update(const fw::UpdateInfo& info) {
         pad_f0.y = 0.0f;
     }
     if (gmk::isPlayerExist()) {
-        GfObjAcc acc(static_cast<GfObj*>(m_owner));
+        GfObjAcc acc(getObj());
         const mm::Vec3& pos = acc.getWorldTransform().position;
         mm::Vec3 diff = gmk::getPlayerPos() - pos;
         m_playerDistYSq = diff.y * diff.y;
@@ -360,9 +360,9 @@ void GfComBehaviorNpc::update(const fw::UpdateInfo& info) {
         validateLocalSteer(static_cast<npc::STATE_ID>(5));
     }
     if (GfGameManager::isBattle() && m_bdatInfo.m_battleReaction == 1) {
-        GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+        GfObjAcc acc(getObj()->m_handle);
         if (!acc.testFlag(0x11)) {
-            SCOM_DESTROY_GAME_OBJ::create(static_cast<GfObj*>(m_owner)->m_handle, 1.0f, 0);
+            SCOM_DESTROY_GAME_OBJ::create(getObj()->m_handle, 1.0f, 0);
         }
     }
     m_hfsm.update(&info);
@@ -398,11 +398,11 @@ void GfComBehaviorNpc::setup() {
     }
     gmk::AGmkBase* gmk = getBindedGmkInst();
     if (gmk != nullptr && gmk::hasEyeBlink(*gmk)) {
-        GfObjUtil::setEnableEyeBlink(static_cast<GfObj*>(m_owner)->m_handle, true);
+        GfObjUtil::setEnableEyeBlink(getObj()->m_handle, true);
     }
     init(false);
     createFsm();
-    m_moveSpeed.create({static_cast<GfObj*>(m_owner)->m_handle});
+    m_moveSpeed.create({getObj()->m_handle});
     validateBindedGmkInstInfo(false);
     if (fw::ColiMoveObject* coli = getColiObject()) {
         GfGameStuckMeter::CreateInfo stuckInfo;
@@ -413,7 +413,7 @@ void GfComBehaviorNpc::setup() {
     }
     GfGameDepopMeter::CreateInfo depopInfo;
     depopInfo.pad_8 = true;
-    depopInfo.m_handle = static_cast<GfObj*>(m_owner)->m_handle;
+    depopInfo.m_handle = getObj()->m_handle;
     m_depopMeter.create(depopInfo);
 }
 
@@ -444,7 +444,7 @@ void GfComBehaviorNpc::init(bool moving) {
 
 void GfComBehaviorNpc::validateLocalSteer(npc::STATE_ID state) {
     GfFieldLocalSteer::CreateInfo info;
-    info.m_handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.m_handle = getObj()->m_handle;
     info.pad_18 = state == 3 ? &m_steerFilter : nullptr;
     m_localSteer.create(info);
 }
@@ -462,7 +462,7 @@ void GfComBehaviorNpc::moveToGoal(float deltaTime) {
     }
     if (!dir.isZero()) {
         dir.normalizeEst();
-        GfObjSetup* setup = GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup;
+        GfObjSetup* setup = GfObjManager::getObjInfo(getObj()->m_handle)->m_setup;
         const GfObjSetupNpc* npc =
             setup->getRTTI()->isKindOf(&GfObjSetupNpc::m_rtti) ? static_cast<GfObjSetupNpc*>(setup) : nullptr;
         dir *= m_moveSpeed.m_speed * 0.2777778f * npc->m_initialScale.x;
@@ -515,13 +515,13 @@ const mm::Vec3& GfComBehaviorNpc::getPos() const {
 
 void GfComBehaviorNpc::execTurnCmd(float rotY) {
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
-    TFieldExecCmdTurn<GfComAsm>::CreateInfo info(static_cast<GfObj*>(m_owner)->m_handle, steer + rotY);
+    TFieldExecCmdTurn<GfComAsm>::CreateInfo info(getObj()->m_handle, steer + rotY);
     m_turnCmd.create(info);
 }
 
 void GfComBehaviorNpc::execTurnCmd(float rotY, float speed, float threshold, float delay) {
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
-    info.handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.handle = getObj()->m_handle;
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
     info.pad_8 = steer + rotY;
     info.pad_c = threshold;
@@ -534,7 +534,7 @@ void GfComBehaviorNpc::execTurnCmdToPos(const mm::Vec3& pos) {
     mm::Vec3 dir = pos - getPos();
     float angle = atan2f(dir.x, dir.z);
     float steer = m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) ? m_localSteer.getCurAngle() : 0.0f;
-    TFieldExecCmdTurn<GfComAsm>::CreateInfo info(static_cast<GfObj*>(m_owner)->m_handle, angle + steer);
+    TFieldExecCmdTurn<GfComAsm>::CreateInfo info(getObj()->m_handle, angle + steer);
     m_turnCmd.create(info);
 }
 
@@ -630,7 +630,7 @@ void StateAreaMove<T>::seqInitGoalPos(T& owner, const fw::UpdateInfo&) {
 template <typename T>
 void StateAreaMove<T>::seqWaitTurnEnd(T& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateAreaMove::seqMoveToGoal;
     }
 }
@@ -646,7 +646,7 @@ void StateAreaMove<T>::seqMoveToGoal(T& owner, const fw::UpdateInfo& info) {
         if (owner.isArrivedToGoal()) {
             owner.m_moveSpeed.setSpeedKmph(owner.m_moveSpeed.m_speedMin, 0.5f);
             m_execCmd.create(
-                TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_walkend"));
+                TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_walkend"));
             m_seq = &StateAreaMove::seqWaitMoveEnd;
         }
         owner.moveToGoal(info.m_deltaTime);
@@ -693,7 +693,7 @@ template <typename T>
 void StateReaction<T>::beginReaction(const T& owner) {
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(
         Bdat::getFP("FLD_NpcMobMotionId"), "cmdName", owner.m_bdatInfo.m_reactionMot, 7));
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, name));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, name));
 }
 
 template <typename T>
@@ -715,7 +715,7 @@ void StateReaction<T>::endReaction(const T& owner) {
     mm::mtl::FixStr<32> name(reinterpret_cast<const char*>(Bdat::getValCheck(
         Bdat::getFP("FLD_NpcMobMotionId"), "cmdName", owner.m_bdatInfo.m_reactionMot, 7)));
     name.m_str[name.length() - 1] = '2';
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, name.m_str));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, name.m_str));
 }
 
 // turns back to the bound gimmick's facing: a point one unit ahead of it along its rotation (m_pos[1] is the
@@ -766,7 +766,7 @@ template <typename T>
 void StateBattle<T>::seqApplyBattleMot(T& owner, const fw::UpdateInfo&) {
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(
         Bdat::getFP("FLD_NpcMobMotionId"), "cmdName", owner.m_bdatInfo.m_battleMot, 7));
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, name));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, name));
     m_seq = &StateBattle::seqUpdateBattleMot;
 }
 
@@ -792,7 +792,7 @@ void StateBattle<T>::seqUpdateBattleMot(T&, const fw::UpdateInfo&) {
 template <typename T>
 void StateBattle<T>::seqWaitTurnEnd(T& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateBattle::seqUpdateMove;
     }
 }
@@ -817,7 +817,7 @@ void StateBattle<T>::seqUpdateMove(T& owner, const fw::UpdateInfo& info) {
             owner.moveToGoal(info.m_deltaTime);
             pad_60 += info.m_deltaTime;
             if (pad_60 > 2.0f) {
-                SCOM_DESTROY_GAME_OBJ::create(static_cast<GfObj*>(owner.m_owner)->m_handle, 1.0f, 0);
+                SCOM_DESTROY_GAME_OBJ::create(owner.getObj()->m_handle, 1.0f, 0);
             }
         }
     }

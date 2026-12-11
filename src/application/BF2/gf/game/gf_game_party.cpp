@@ -100,8 +100,8 @@ GF_OBJ_HANDLE* GfGameParty::getHandleMover(unsigned int id) {
 }
 
 GF_OBJ_HANDLE* GfGameParty::getHandleDriver(unsigned int index, PTPOS party) {
-    GfGameParty* self = get();
-    return index != static_cast<unsigned int>(-1) && self != nullptr ? self->m_members[index].m_handles[party]
+    GfGameParty* gameParty = get();
+    return index != static_cast<unsigned int>(-1) && gameParty != nullptr ? gameParty->m_members[index].m_handles[party]
                                                                      : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
@@ -152,10 +152,10 @@ unsigned int GfGameParty::getBladeBdatId(unsigned int index, int slot) {
 }
 
 unsigned int GfGameParty::getHierarchyMax() {
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     unsigned int max = 0;
     for (unsigned int i = 0; i < 3; ++i) {
-        for (unsigned int& party : self->m_hierarchy) {
+        for (unsigned int& party : gameParty->m_hierarchy) {
             GfDataParty::PartyMember* member = GfDataParty::getPartyMember(i, static_cast<PTPOS>(party));
             max = std::max<unsigned int>(max, member->m_hierarchyDriver);
             max = std::max<unsigned int>(max, member->m_hierarchyBlade);
@@ -165,10 +165,10 @@ unsigned int GfGameParty::getHierarchyMax() {
 }
 
 bool GfGameParty::isExistObj() {
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     for (unsigned int i = 0; i < 3; ++i) {
-        GfMemberInfo& member = self->m_members[i];
-        for (unsigned int& party : self->m_hierarchy) {
+        GfMemberInfo& member = gameParty->m_members[i];
+        for (unsigned int& party : gameParty->m_hierarchy) {
             GF_OBJ_HANDLE* handle = member.m_handles[party];
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc acc(handle);
@@ -180,7 +180,7 @@ bool GfGameParty::isExistObj() {
         int set = getBladeSetId(i, -1);
         if (set >= 0) {
             // the blades from m_handles[3] indexed by set, as getHandleBlade reads them
-            GF_OBJ_HANDLE* handle = (&self->m_members[i].m_handles[3])[set];
+            GF_OBJ_HANDLE* handle = (&gameParty->m_members[i].m_handles[3])[set];
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc acc(handle);
                 if (acc.isDestroy()) {
@@ -193,9 +193,9 @@ bool GfGameParty::isExistObj() {
 }
 
 GF_OBJ_HANDLE* GfGameParty::getHandleDriverByBdatID(unsigned int driver) {
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     for (unsigned int i = 0; i < 3; ++i) {
-        for (unsigned int& party : self->m_hierarchy) {
+        for (unsigned int& party : gameParty->m_hierarchy) {
             if (GfDataParty::getPartyMember(i, static_cast<PTPOS>(party))->m_driver == driver) {
                 return getHandleDriver(i, static_cast<PTPOS>(party));
             }
@@ -206,10 +206,10 @@ GF_OBJ_HANDLE* GfGameParty::getHandleDriverByBdatID(unsigned int driver) {
 
 int GfGameParty::getPartyMemberNum() {
     GfDataManager::getDataGame();
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     int count = 0;
     for (unsigned int i = 0; i < 3; ++i) {
-        for (unsigned int& party : self->m_hierarchy) {
+        for (unsigned int& party : gameParty->m_hierarchy) {
             if (GfDataParty::getPartyMember(i, static_cast<PTPOS>(party))->m_driver == 0) {
                 continue;
             }
@@ -583,8 +583,8 @@ void GfSelectBlade::resetDefaultBladeForDebug(GF_OBJ_HANDLE* handle) {
     if (id == static_cast<unsigned int>(-1)) {
         return;
     }
-    GfSelectBlade* self = s_pThis;
-    BladeOrder& order = self->m_bladeOrder[id];
+    GfSelectBlade* selectBlade = s_pThis;
+    BladeOrder& order = selectBlade->m_bladeOrder[id];
     int set = GfDataDriver::getBladeSet(GfDataParty::getPartyMember(id, static_cast<PTPOS>(0))->m_driver);
     if (set < 0) {
         return;
@@ -959,13 +959,13 @@ void GfGameParty::buildObjWeapon(GF_OBJ_HANDLE* handle) {
 }
 
 void GfGameParty::getCurrentPartyInfo(RQ_SETUP_PARTY& info) {
-    GfGameParty* self = get();
-    if (self == nullptr) {
+    GfGameParty* gameParty = get();
+    if (gameParty == nullptr) {
         return;
     }
     if (GfGameManager::isGameTypeIra()) {
         for (unsigned int i = 0; i < 10; ++i) {
-            for (unsigned int& party : self->m_hierarchy) {
+            for (unsigned int& party : gameParty->m_hierarchy) {
                 info.m_iraDrivers[i][party] = GfDataParty::getPartyMember(i, static_cast<PTPOS>(party))->m_driver;
             }
         }

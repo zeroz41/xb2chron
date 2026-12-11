@@ -62,7 +62,7 @@ namespace mob {
 void StateMove::seqWaitTurnEnd(GfComBehaviorMob& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
         owner.init(true);
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateMove::seqUpdateMove;
     }
 }
@@ -180,7 +180,7 @@ GfComModel::GfComModel()
     m_viewerListener.m_pOwner = this;
 }
 
-bool GfComModel::isVolumeFadeForUser() const { return GfObjUtil::isVolumeFadeForUser(static_cast<GfObj*>(m_owner)->m_handle); }
+bool GfComModel::isVolumeFadeForUser() const { return GfObjUtil::isVolumeFadeForUser(getObj()->m_handle); }
 
 bool GfComModel::isRender() const {
     if (m_model != nullptr) {

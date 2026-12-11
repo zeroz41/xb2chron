@@ -73,7 +73,7 @@ void StateFieldIdle::enter(GfComBehaviorEnemy* owner, ai::State* prev) {
         cmdName = "C_idle";
     }
     GfObjSetupEnemy* setup = nullptr;
-    GFOBJ_INFO* info = GfObjManager::getObjInfo(static_cast<GfObj*>(owner->m_owner)->m_handle);
+    GFOBJ_INFO* info = GfObjManager::getObjInfo(owner->getObj()->m_handle);
     if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
         info->m_obj->m_type == 5) {
         setup = mm::mtl::rttiCast<GfObjSetupEnemy>(info->m_setup);
@@ -94,7 +94,7 @@ void StateFieldIdle::enter(GfComBehaviorEnemy* owner, ai::State* prev) {
         pad_5c = 0.0f;
     }
     if (cmdName.length() != 0) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner->m_owner)->m_handle, cmdName.m_str));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, cmdName.m_str));
     }
     owner->m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0), *owner);
     pad_58 = 0.0f;
@@ -107,7 +107,7 @@ void StateFieldIdle::seqFlyInsectIdle(GfComBehaviorEnemy& owner, const fw::Updat
     if (m_execCmd.m_executed) {
         mm::Vec3 goal = owner.getTransform().position;
         GfObjSetupEnemy* setup =
-            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(owner.m_owner)->m_handle)->m_setup);
+            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner.getObj()->m_handle)->m_setup);
         goal.y = setup->m_initialPos.y + ml::mtRandf1(-1.0f, 1.0f) * 3.0f;
         owner.m_field.m_goalPos = goal;
     }
@@ -160,7 +160,7 @@ void StateFieldIdle::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
             requestState(14);
         } else {
             GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(
-                GfObjManager::getObjInfo(static_cast<GfObj*>(owner->m_owner)->m_handle)->m_setup);
+                GfObjManager::getObjInfo(owner->getObj()->m_handle)->m_setup);
             if (!setup->pad_b2) {
                 STATE_ID next = owner->getNextFieldStateId();
                 if (owner->isStateCondMatch(next)) {
@@ -186,7 +186,7 @@ void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
         }
     }
     if (btl::SirenBattleManager::sys()->pad_1cb &&
-        mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(owner->m_owner)->m_handle)->m_setup)
+        mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner->getObj()->m_handle)->m_setup)
             ->pad_b1) {
         const char* name;
         float time;
@@ -208,7 +208,7 @@ void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
             time = 3.40282347e+38f;
             name = nullptr;
         }
-        GfObjAcc acc(static_cast<GfObj*>(owner->m_owner)->m_handle);
+        GfObjAcc acc(owner->getObj()->m_handle);
         unsigned int bdatId = acc.getBdatId();
         btl::SirenBattleManager::sys()->NotifySpawnAnimation(bdatId, time, name);
         return;

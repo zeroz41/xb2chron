@@ -43,7 +43,7 @@ void StateUtilField::notifySkillAct(gf::GfComBehaviorPc& behavior, bool act) {
     }
     if (GfObj* obj = GfObjUtil::getObj(property->m_field.m_noticeSender)) {
         MsgPcFieldNotifySkillEvent msg(!act);
-        fw::MessageObject* sender = &static_cast<fw::MessageObject&>(*static_cast<GfObj*>(behavior.m_owner));
+        fw::MessageObject* sender = &static_cast<fw::MessageObject&>(*behavior.getObj());
         static_cast<fw::MessageObject*>(obj)->recieveMessage(sender, msg);
         if (!act) {
             property->m_field.m_noticeSender = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
@@ -61,10 +61,10 @@ bool StateUtilField::requestBattleStart(gf::GfComPropertyPc& property) {
     }
     if (GfGameRide::testRideOn()) {
         GfGameRide* ride = GfGameRide::sys();
-        static_cast<GfObj*>(property.m_owner)->postMessage(ride, MsgGameRideEvent(1), 0.0f);
+        property.getObj()->postMessage(ride, MsgGameRideEvent(1), 0.0f);
     } else {
         GfGameMoverSwitcher* switcher = GfGameMoverSwitcher::sys();
-        static_cast<GfObj*>(property.m_owner)->postMessage(switcher, MsgUnk_1000032(1), 0.0f);
+        property.getObj()->postMessage(switcher, MsgUnk_1000032(1), 0.0f);
     }
     return true;
 }
@@ -77,13 +77,13 @@ void StateUtilField::notifyRiderEvent(gf::GfComBehaviorPc& behavior, VehicleEven
 void StateUtilField::requestGetOffRider(gf::GfComBehaviorPc& behavior) {
     if (GfGameRide* ride = GfGameRide::sys()) {
         MsgGameRideEvent msg(2);
-        fw::MessageObject* sender = &static_cast<fw::MessageObject&>(*static_cast<GfObj*>(behavior.m_owner));
+        fw::MessageObject* sender = &static_cast<fw::MessageObject&>(*behavior.getObj());
         static_cast<fw::MessageObject*>(ride)->recieveMessage(sender, msg);
     }
 }
 
 bool StateUtilField::testVechile(gf::GfComBehaviorPc& behavior) {
-    return GfGameRide::isVehicle(static_cast<GfObj*>(behavior.m_owner)->m_handle);
+    return GfGameRide::isVehicle(behavior.getObj()->m_handle);
 }
 
 void StateUtilField::setEnableFallIntoColi(gf::GfComBehaviorPc& behavior, bool enable) {
@@ -300,9 +300,9 @@ bool StateUtilField::isBigLandDistance(gf::GfComBehaviorPc& behavior) {
 }
 
 void StateUtilField::notifyJumpEnd(gf::GfComBehaviorPc& behavior) {
-    if (GfAppendHandles* handles = GfObjUtil::getExtraMountObject(static_cast<GfObj*>(behavior.m_owner)->m_handle)) {
+    if (GfAppendHandles* handles = GfObjUtil::getExtraMountObject(behavior.getObj()->m_handle)) {
         MsgUnk_1000022 msg;
-        handles->sendMessage(static_cast<GfObj*>(behavior.m_owner), msg);
+        handles->sendMessage(behavior.getObj(), msg);
     }
 }
 

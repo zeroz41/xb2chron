@@ -44,7 +44,7 @@ namespace pc {
 
 void StateBattle::Update(btl::BattleCharacter* chr, GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
     GF_OBJ_HANDLE* leader = btl::Utility::GetLeader();
-    if (static_cast<GfObj*>(behavior->m_owner)->m_handle != leader) {
+    if (behavior->getObj()->m_handle != leader) {
         return;
     }
     if (chr->pad_F00_3) {

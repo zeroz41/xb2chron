@@ -184,7 +184,7 @@ inline void StateFieldTalk::onLeave(void* owner, ai::State* next) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);
     if (GfObj* obj = GfObjUtil::getObj(m_target)) {
         MsgPcFieldNotifyAction action(1);
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(obj, action);
+        behavior->getObj()->sendMessage(obj, action);
     }
     StateUtilField::setSpecialActStatus(*behavior, false);
     MsgUnk_100001A end;
@@ -210,7 +210,7 @@ inline void StateFieldPrepareBigJump::onStep(void* owner, const void* arg) {
 
 
 void StateField::enter(GfComBehaviorPc* behavior, ai::State* prev) {
-    GfObjUtil::setEnableEyeBlink(static_cast<GfObj*>(behavior->m_owner)->m_handle, true);
+    GfObjUtil::setEnableEyeBlink(behavior->getObj()->m_handle, true);
     StateUtilField::setLookAtFlag(*behavior, true);
     StateUtil::setEnableLookIK(*behavior, true);
     StateUtil::setEnableAgentField(*behavior, true);
@@ -230,7 +230,7 @@ void StateField::enter(GfComBehaviorPc* behavior, ai::State* prev) {
 }
 
 void StateField::leave(GfComBehaviorPc* behavior, ai::State* next) {
-    GfObjUtil::setEnableEyeBlink(static_cast<GfObj*>(behavior->m_owner)->m_handle, false);
+    GfObjUtil::setEnableEyeBlink(behavior->getObj()->m_handle, false);
     // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
     fw::ComponentObject* component = behavior->m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
     GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
@@ -247,7 +247,7 @@ void StateField::leave(GfComBehaviorPc* behavior, ai::State* next) {
 }
 
 void StateField::onDead(GfComBehaviorPc* behavior, MsgObjectNotifyDead& msg) {
-    if (!btl::BladeChangeManager::sys()->IsEnableFieldDead(static_cast<GfObj*>(behavior->m_owner)->m_handle)) {
+    if (!btl::BladeChangeManager::sys()->IsEnableFieldDead(behavior->getObj()->m_handle)) {
         return;
     }
     StateUtil::notifyDead(*behavior, msg, true);
@@ -371,7 +371,7 @@ void StateFieldAccess::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     if (GfObj* target = StateUtilField::getAccessTarget(*behavior)) {
         if (property->m_stateFlags & 0x400) {
             MsgPcGetElvLift lift;
-            static_cast<fw::MessageObject*>(target)->recieveMessage(&static_cast<fw::MessageObject&>(*static_cast<GfObj*>(behavior->m_owner)), lift);
+            static_cast<fw::MessageObject*>(target)->recieveMessage(&static_cast<fw::MessageObject&>(*behavior->getObj()), lift);
             if (lift.m_isLiftSwitch) {
                 MsgPcFieldElvWarp warp(&lift, target->m_handle);
                 StateUtil::broadcastPlayer(*behavior, warp);
@@ -379,14 +379,14 @@ void StateFieldAccess::enter(GfComBehaviorPc* behavior, ai::State* prev) {
         }
         m_target = target->m_handle;
         MsgPcFieldNotifyAction action(0);
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, action);
+        behavior->getObj()->sendMessage(target, action);
     }
     StateUtilField::setAccessFlag(*behavior, false);
     StateUtilField::setSpecialActStatus(*behavior, true);
     property->m_velocity = mm::Vec3::zero;
     property->m_moveVec2.y = 0.0f;
     StateUtil::setEnableDownIK(*behavior, true);
-    GfObjUtil::setInvincible(static_cast<GfObj*>(behavior->m_owner)->m_handle, true, false);
+    GfObjUtil::setInvincible(behavior->getObj()->m_handle, true, false);
 }
 
 void StateFieldAccess::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
@@ -450,7 +450,7 @@ void StateFieldTalk::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     if (GfObj* target = StateUtilField::getAccessTarget(*behavior)) {
         m_target = target->m_handle;
         MsgPcFieldNotifyAction action(0);
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, action);
+        behavior->getObj()->sendMessage(target, action);
     }
     StateUtilField::setAccessFlag(*behavior, false);
     GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
@@ -476,7 +476,7 @@ void StateFieldTalk::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& inf
 void StateFieldPrepareBigJump::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     if (GfObj* target = StateUtilField::getAccessTarget(*behavior)) {
         MsgPcFieldNotifyAction action(0);
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, action);
+        behavior->getObj()->sendMessage(target, action);
     }
     StateUtilField::execAsmCmd(*behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM), ASM_CMD_ID_FIELD_IDLE);
     StateUtilField::setAccessFlag(*behavior, false);
@@ -548,7 +548,7 @@ void StateFieldLure::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& inf
     if (com->isEnd(AnimLayer(0)) && StateUtilField::execAsmCmd(*com, ASM_CMD_ID_FIELD_IDLE)) {
         if (GfObj* obj = GfObjUtil::getObj(m_target)) {
             MsgUnk_1000044 msg;
-            static_cast<GfObj*>(behavior->m_owner)->sendMessage(obj, msg);
+            behavior->getObj()->sendMessage(obj, msg);
         }
         requestState(3);
     }

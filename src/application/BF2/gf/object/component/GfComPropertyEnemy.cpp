@@ -53,7 +53,7 @@ void GfComPropertyEnemy::writeBack() {
 bool GfComPropertyEnemy::getWaterHeight(float& height) const {
     GfComEnvSensor* sensor = m_owner->getComponent<GfComEnvSensor>(gf::GFCOM_SLOT_ENV_SENSOR);
     if (sensor->getSensor().m_flags & 2) {
-        GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+        GfObjAcc acc(getObj()->m_handle);
         if (acc.getObj() != nullptr) {
             height = sensor->getSensor().m_vertical.m_water.m_height - acc.getWorldTransformNoSync().position.y;
             return true;
@@ -64,9 +64,9 @@ bool GfComPropertyEnemy::getWaterHeight(float& height) const {
 
 // the enemy's chest height (its data's, in centimetres) at the object's scale
 float GfComPropertyEnemy::getChestHeight() const {
-    DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+    DataParamAcc acc(getObj()->m_handle);
     float height = acc.getChestHeight() * 0.01f;
-    GfObjSetup* setup = GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup;
+    GfObjSetup* setup = GfObjManager::getObjInfo(getObj()->m_handle)->m_setup;
     GfObjSetupEnemy* enemySetup =
         setup->getRTTI()->isKindOf(&GfObjSetupEnemy::m_rtti) ? static_cast<GfObjSetupEnemy*>(setup) : nullptr;
     return height * enemySetup->m_initialScale.x;
@@ -110,7 +110,7 @@ bool GfComPropertyEnemy::isFieldDeadCondMatched() const {
     if (getWaterHeight(depth)) {
         float chestHeight = getChestHeight();
         float rate;
-        drowns = getWaterDeadRate(static_cast<GfObj*>(m_owner)->m_handle, rate);
+        drowns = getWaterDeadRate(getObj()->m_handle, rate);
         if (!drowns || chestHeight * rate <= depth) {
             deep = true;
         }

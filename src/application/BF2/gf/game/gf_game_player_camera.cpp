@@ -42,20 +42,20 @@ void GfGamePlayerCamera::cleanup() {
 }
 
 void GfGamePlayerCamera::resetCameraForSceneJump() {
-    GfGamePlayerCamera* self = get();
-    if (self == nullptr) {
+    GfGamePlayerCamera* playerCamera = get();
+    if (playerCamera == nullptr) {
         return;
     }
     fw::CameraManager* manager = fw::CameraManager::get();
     if (manager == nullptr) {
         return;
     }
-    if (self->m_camera) {
-        manager->m_layers[0].pop(self->m_camera, 0.0f);
-        self->m_camera = nullptr;
+    if (playerCamera->m_camera) {
+        manager->m_layers[0].pop(playerCamera->m_camera, 0.0f);
+        playerCamera->m_camera = nullptr;
     }
-    self->m_camera = PlayerCamera::create();
-    manager->m_layers[0].push(self->m_camera, 0.0f);
+    playerCamera->m_camera = PlayerCamera::create();
+    manager->m_layers[0].push(playerCamera->m_camera, 0.0f);
 }
 
 void GfGamePlayerCamera::resetCamera() {
@@ -65,12 +65,12 @@ void GfGamePlayerCamera::resetCamera() {
 }
 
 void GfGamePlayerCamera::requestResetCamera() {
-    GfGamePlayerCamera* self = get();
-    if (self == nullptr) {
+    GfGamePlayerCamera* playerCamera = get();
+    if (playerCamera == nullptr) {
         return;
     }
-    if (self->m_target) {
-        self->m_target->requestResetCamera();
+    if (playerCamera->m_target) {
+        playerCamera->m_target->requestResetCamera();
     }
 }
 

@@ -46,6 +46,8 @@ public:
     bool canDepopGobInst() const;
     void reqDisposeGob(float wait, unsigned int arg) const;
     virtual void onGobEvent(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*);  // slot 8
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(6);
     // its game object (GmkManager::collectGameObjs<GmkMapObj> reads it inline: none is -1; the names are not the

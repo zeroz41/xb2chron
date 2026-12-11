@@ -6,6 +6,7 @@ namespace mm { class Vec3; }
 namespace mm { class Mat44; }
 namespace fw { struct ColiCheckConfig; }
 #include "classes/gf/IGfObjListener.h"
+#include "classes/gmk/IGmkList.h"
 
 namespace gmk {
 // a gimmick's kind (getGmkType's: 9 a treasure box, 0x20 a salvage locator, 0x3C an elevator; GfQuestUtil takes it)
@@ -19,6 +20,7 @@ const GmkType GMK_TYPE_NUM = GmkType(0x44);
 namespace gmk {
 class IGmkList;
 class LvlbInfo;
+class GmkSet;
 // table 0x7100B6BE18
 class AGmkBase {
 public:
@@ -58,6 +60,9 @@ public:
     // whether pos snapped onto the ground (out of line, 0x710057A4FC; StateAreaMove<GfComBehaviorMob>::seqInitGoalPos
     // passes the same vector twice and true)
     bool getPositionAppliedYSnap(mm::Vec3& out, const mm::Vec3& from, bool) const;
+    // the gimmick set that made its list (GmkSet::createGmkLists passes the set as the list's CreateInfo::m_param;
+    // the name is not the original's)
+    const GmkSet* getSet() const { return static_cast<const GmkSet*>(m_list->getCreateInfo().m_param); }
     // the list holding it (TGmkList::createGmk stores the list there; isValid tests it, the destructor clears it;
     // the name is not the original's)
     IGmkList* m_list;

@@ -80,9 +80,9 @@ void GfGameArena::build(const GfSetupParam& param) {
 }
 
 void GfGameArena::destroy() {
-    GfGameArena* self = sys();
-    self->finalize();
-    delete self;
+    GfGameArena* gameArena = sys();
+    gameArena->finalize();
+    delete gameArena;
 }
 
 void GfGameArena::finalize() {
@@ -114,9 +114,9 @@ void GfGameArena::finalize() {
     m_isSetUp = false;
 }
 
-void GfGameArena::fnUpdate(GfGameArena* self) {
+void GfGameArena::fnUpdate(GfGameArena* gameArena) {
     for (;;) {
-        self->m_fsm.update(&self->m_updateInfo);
+        gameArena->m_fsm.update(&gameArena->m_updateInfo);
         ml::MicroThread::sys()->sleep(0, true);
     }
 }

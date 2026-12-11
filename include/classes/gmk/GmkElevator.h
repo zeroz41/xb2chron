@@ -113,6 +113,8 @@ public:
     void seqWaitToArriveUpFloor(float dt);
     void seqWaitToCloseDownShutter(float dt);
     void seqWaitToCloseUpShutter(float dt);
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(42);
     // 0x50..0x288: four phantoms, 0x2b0: four sound controls; the destructor destroys them in reverse

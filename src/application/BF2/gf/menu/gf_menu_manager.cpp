@@ -684,9 +684,9 @@ void GfMenuManager::build(const GfSetupParam& param) {
 GfMenuManager::~GfMenuManager() {}
 
 void GfMenuManager::destroy() {
-    GfMenuManager* self = get();
-    self->finalize();
-    delete self;
+    GfMenuManager* menuMgr = get();
+    menuMgr->finalize();
+    delete menuMgr;
 }
 
 bool GfMenuManager::isInitialized() {
