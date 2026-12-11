@@ -5,7 +5,7 @@
 namespace fw {
 
 ReferenceFrame::ReferenceFrame()
-    : m_syncFlags(0), m_hierarchyFlag(false), m_hierarchyTouched(false), m_parent(nullptr) {
+    : m_syncFlags(0), m_hierarchy(), m_parent(nullptr) {
     m_localTransform.position = mm::Vec3::zero;
     m_localTransform.rotation = mm::Quat::identity;
     m_worldTransform.position = mm::Vec3::zero;
@@ -21,6 +21,14 @@ ReferenceFrame::ReferenceFrame()
 // the body stores the table (an empty one would not): a statement the build compiles away
 ReferenceFrame::~ReferenceFrame() {
     ;
+}
+
+void ReferenceFrame::fn_7100179800(bool flag) {
+    HierarchyState state = {flag, true};
+    setHierarchyState(state);
+    for (mm::mtl::IntrusiveList<ReferenceFrame>::iterator it = m_children.begin(); it != m_children.end(); ++it) {
+        it->fn_7100179800(flag);
+    }
 }
 
 void ReferenceFrame::addChild(ReferenceFrame& child) {

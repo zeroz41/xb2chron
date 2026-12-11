@@ -43,6 +43,9 @@ public:
     void changeLayer(unsigned int layer);
     bool isRender() const;
     void setScale(float scale);
+    // Switch 2: passes the flag to its model's resource info (ml::ScnObjAccResMdlInfo::fn_71007AF2F0) and the model
+    // (ml::ScnObjModel::fn_7100BBDA00), as update does when it shows or hides the nodes; gf::GfComModel calls it
+    void fn_7100186DD0(bool on);
     mm::mtl::IAllocator* m_allocator;  // create's
     ml::Scn* m_scn;  // the setup's scene: the destructor gives m_model back to it
     ml::ScnObjModel* m_model;  // getInterface returns it

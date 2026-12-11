@@ -513,7 +513,9 @@ bool StateFieldWallPrepareJump::recieveMessage(void* owner, fw::MessageObject* f
 
 void StateFieldWallPrepareJump::procMsgPcFieldNotifyWallJump(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                                              MsgPcFieldNotifyWallJump& msg) {
-    GfComPropertyPc* property = behavior->getObj()->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->getObj()->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     property->m_field.setWallJump(&msg);
     if (from != nullptr) {
         GfObj* obj = from->getRTTI()->isKindOf(&GfObj::m_rtti) ? static_cast<GfObj*>(from) : nullptr;

@@ -151,28 +151,6 @@ bool ControllerApplet::showApplet() {
     return result.IsSuccess();
 }
 
-bool ShopAddOnContentApplet::showApplet(int flag) {
-    nn::ApplicationId id;
-    if (flag != 0) {
-        id.value = 0x0100E95004038000ul;
-    } else {
-        id.value = 0x0100F3400332C000ul;
-    }
-    nn::ec::ShowShopAddOnContentList(id);
-    return true;
-}
-
-bool ShopApplicationApplet::showApplet(int flag) {
-    nn::ApplicationId id;
-    if (flag != 0) {
-        id.value = 0x0100E95004038000ul;
-    } else {
-        id.value = 0x0100F3400332C000ul;
-    }
-    nn::ec::ShowShopApplicationInformation(id);
-    return true;
-}
-
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EC7360). The debug draw the statics
 // work on; every user (ml/CacheDraw's code too) reaches it without the GOT, so it is file-static
 static DebDraw* s_debDraw;

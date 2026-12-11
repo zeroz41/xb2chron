@@ -62,6 +62,9 @@ public:
     // the same for a const model (0x7100BBD9C0, after getTrans(bool) const: same bytes as fn_7100BBD8E0;
     // ScnObjModelDrSys::apply reads the render copy's flags through it)
     const FLAGS* fn_7100BBD9C0(bool cpu) const;
+    // Switch 2: sets (true) or clears bit 1 of the 16-bit flags at 0x8a0; fw::ModelObject::update passes whether it
+    // shows its model's nodes (0x7100BBDA00)
+    void fn_7100BBDA00(bool on);
     // inline: subclass destructors inline its body (ScnObjModelDrSysStandard's, ScnObjModelDrSys's deleting one)
     virtual ~ScnObjModel() {}  // slot 0
     virtual void renderDebug(ml::DebDraw*);  // slot 3
