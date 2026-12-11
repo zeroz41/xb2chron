@@ -2,6 +2,13 @@
 // not the original's). Its setup, update, hit and cleanup are not written yet.
 #include "gf/FileStaticVec3.h"  // Switch 2: this unit constructs its two constants (its static initializer)
 #include "classes/gf/unit_71005A7230.h"
+#include "classes/gf/unit_71005B0B00.h"
+#include "classes/gf/unit_71005B16C0.h"
+#include "classes/gf/unit_71005B1FF0.h"
+#include "classes/gf/unit_71005B2AE0.h"
+#include "classes/gf/unit_71005B3750.h"
+#include "classes/gf/unit_71005B4260.h"
+#include "classes/gf/unit_71005B5620.h"
 #include "classes/gf/unit_71005BA290.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfBdatChrBlMP.h"
@@ -44,6 +51,30 @@ void GfComBehaviorWavePlayer::fn_71005A7730() {
     if (WavePlayerAccessPlugin* access = getPlugin<WavePlayerAccessPlugin>(5)) {
         access->setActivate(true);
     }
+}
+
+void GfComBehaviorWavePlayer::fn_71005A7900() {
+    m_hfsm.beginSetup(this, 19, 3);
+    m_hfsm.registerState<PlayerStateField>(0, -1);
+    m_hfsm.registerState<PlayerStatePutAwayWeapon>(1, 0);
+    m_hfsm.registerState<PlayerStateBattle>(2, -1);
+    m_hfsm.registerState<PlayerStateReadyWeapon>(3, 2);
+    m_hfsm.registerState<PlayerStateIdle>(4, 2);
+    m_hfsm.registerState<PlayerStateMove>(5, 2);
+    m_hfsm.registerState<PlayerStateAttack>(6, 2);
+    m_hfsm.registerState<PlayerStateGuard>(7, 2);
+    m_hfsm.registerState<PlayerStateFeverTimeDirection>(8, 2);
+    m_hfsm.registerState<PlayerStateFieldGimmick>(9, 2);
+    m_hfsm.registerState<PlayerStateRoleArts>(10, 2);
+    m_hfsm.registerState<PlayerStateSpecialArts>(11, 2);
+    m_hfsm.registerState<PlayerStateSpecialArtsDirection>(12, 11);
+    m_hfsm.registerState<PlayerStateSpecialArtsAttack>(13, 11);
+    m_hfsm.registerState<PlayerStateBlowAway>(14, 2);
+    m_hfsm.registerState<PlayerStateDown>(15, 2);
+    m_hfsm.registerState<PlayerStateWakeUp>(16, 2);
+    m_hfsm.registerState<PlayerStateDead>(17, 2);
+    m_hfsm.registerState<PlayerStateDeadEnd>(18, 2);
+    m_hfsm.endSetup();
 }
 
 void GfComBehaviorWavePlayer::fn_71005A7D00() {
