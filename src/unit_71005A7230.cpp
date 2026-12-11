@@ -8,6 +8,12 @@
 #include "classes/gf/GfComDynamics.h"
 #include "classes/gf/GfComSound.h"
 #include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71005AA300.h"
+#include "classes/gf/unit_71005AB250.h"
+#include "classes/gf/EyeBlinkPlugin.h"
+#include "classes/gf/FootIkControllerPlugin.h"
+#include "classes/gf/FootStepPlugin.h"
+#include "classes/gf/LipSyncPlugin.h"
 #include "classes/gf/GfObj.h"
 #include "mm/mtl/FixStr.h"
 
@@ -19,6 +25,26 @@ GfComBehaviorWavePlayer::GfComBehaviorWavePlayer()
       m_paramC(0.0f), m_offset(mm::Vec3::zero), m_hfsm(getAllocator(ALLOCATOR(0))) {}
 
 GfComBehaviorWavePlayer::~GfComBehaviorWavePlayer() {}
+
+void GfComBehaviorWavePlayer::fn_71005A7730() {
+    m_pluginManager.beginSetup(*this, 6);
+    m_pluginManager.setCreator(0, &FootStepPlugin::create, true);
+    m_pluginManager.setCreator(1, &EyeBlinkPlugin::create, true);
+    m_pluginManager.setCreator(2, &LipSyncPlugin::create, true);
+    m_pluginManager.setCreator(3, &FootIkControllerPlugin::create, true);
+    m_pluginManager.setCreator(4, &WavePlayerTargetIKPlugin::create, true);
+    m_pluginManager.setCreator(5, &WavePlayerAccessPlugin::create, true);
+    m_pluginManager.endSetup();
+    if (LipSyncPlugin* lipSync = getPlugin<LipSyncPlugin>(2)) {
+        lipSync->setActivate(true);
+    }
+    if (WavePlayerTargetIKPlugin* targetIK = getPlugin<WavePlayerTargetIKPlugin>(4)) {
+        targetIK->setActivate(true);
+    }
+    if (WavePlayerAccessPlugin* access = getPlugin<WavePlayerAccessPlugin>(5)) {
+        access->setActivate(true);
+    }
+}
 
 void GfComBehaviorWavePlayer::fn_71005A7D00() {
     m_hfsm.cleanup();
