@@ -498,7 +498,7 @@ bool GfFieldLookIk::findPos(mm::Vec3& pos) const {
 }
 
 GfGameDepopMeter::GfGameDepopMeter(const CreateInfo* info)
-    : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), pad_18(true), pad_20(true), pad_30(mm::Vec3::zero), pad_40(false) {
+    : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_destroyOnHit(true), m_enabled(true), m_lastPos(mm::Vec3::zero), m_hit(false) {
     if (info) {
         create(*info);
     }
@@ -518,12 +518,12 @@ void GfGameDepopMeter::dispose() {
         }
     }
     m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
-    pad_40 = false;
-    pad_18 = true;
+    m_hit = false;
+    m_destroyOnHit = true;
 }
 
 void GfGameDepopMeter::update(float) {
-    if (m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || !pad_20) {
+    if (m_handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1) || !m_enabled) {
         return;
     }
     GfObjAcc acc(m_handle);
@@ -532,18 +532,22 @@ void GfGameDepopMeter::update(float) {
     }
     const mm::Vec3& pos = acc.getWorldTransform().position;
     fw::ColiCheckConfig config;
-    config.m_mode = 2;
+    // Switch 2 sets the mode between the flags and the mask (the stores pair up as the original's: the mask with
+    // the radius, the zero with the mode)
     config.m_flags = 9;
+    config.m_mode = 2;
     config.m_mask = 7;
     fw::TColiCheckResult<256> result;
     result.clear();
-    fw::ColiCheck::testLineChara(result, pad_30, pos, config);
-    pad_40 = result.m_hit;
-    if (pad_40 && pad_18) {
+    fw::ColiCheck::testLineChara(result, m_lastPos, pos, config);
+    // Switch 2 reads both flags before it tests them (no short circuit)
+    bool hit = result.m_hit;
+    m_hit = hit;
+    if (hit & m_destroyOnHit) {
         SCOM_DESTROY_GAME_OBJ::create(m_handle, 1.0f, 0);
         dispose();
     }
-    pad_30 = pos;
+    m_lastPos = pos;
 }
 
 GfGameDepopMeterManager::GfGameDepopMeterManager(unsigned int updateCount)

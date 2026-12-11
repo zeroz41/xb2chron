@@ -16,6 +16,9 @@ public:
     // 0x18-byte members from +0x10 to +0x18 start with an id), writes the selected member's id to out and answers
     // true; false for id 0 or no such group. gf::DataObjDriver's blade getters run the driver's blade through it.
     bool fn_710062E580(unsigned int id, unsigned int& out);
+    // Placeholder name (unit_710062D300, 0x80 bytes; DataParamAcc::fn_71002A5040 calls it). What it does: like
+    // fn_710062E580, also writing the selected member's set (its +0x4) to outSet
+    bool fn_710062E680(unsigned int id, unsigned int& out, int& outSet);
     // Placeholder name (unit_710062D300, 0x64 bytes). What it does: true when any group lists id (one of its 0x18-byte
     // members from +0x10 to +0x18 starts with it); false for id 0 or no groups. SCOM_ACHIEV_INC::fn_7100564360 asks it
     // before fn_710062E580 for each blade it counts.

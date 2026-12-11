@@ -561,7 +561,9 @@ void GfGameScene::createDriverAppendModelControl(GF_OBJ_HANDLE* handle) {
 }
 
 GfAppendWire* GfGameScene::getAppendControl(GF_OBJ_HANDLE* handle) {
-    mm::mtl::FixedList<GfAppendWire*, 8>::iterator it = m_appendWires.find_if(
+    // Switch 2 walks with std::find_if (the found path compares the iterator to end() again and reloads *it)
+    mm::mtl::FixedList<GfAppendWire*, 8>::iterator it = std::find_if(
+        m_appendWires.begin(), m_appendWires.end(),
         [handle](GfAppendWire* wire) { return wire->m_wire == handle || wire->m_owner == handle; });
     if (it == m_appendWires.end()) {
         return nullptr;

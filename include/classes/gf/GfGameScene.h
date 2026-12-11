@@ -399,13 +399,16 @@ public:
     unsigned char pad_6A2[0x6];
     // setIraBoneMount's (handle, target, kind) records (the names are not the original's)
     struct AppendRecord {
+        // user-provided: makes the record non-POD, so its copy assignment moves only its 0x1C-byte data size
+        // (Switch 2's erase copies 8, 8, 8 and 4 bytes per record instead of a memmove); no pad_1C member for
+        // that reason
+        AppendRecord() {}
         GF_OBJ_HANDLE* m_handle;
         GF_OBJ_HANDLE* m_target;
         unsigned int m_kind;
         bool m_flag;
         unsigned char pad_15[0x3];
         int m_value18;
-        unsigned char pad_1C[0x4];
     };
     mm::mtl::FixedVector<AppendRecord, 16> m_appendRecords;  // 0x6A8
     unsigned char pad_8B0[0x8];

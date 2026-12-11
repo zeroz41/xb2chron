@@ -9483,6 +9483,16 @@ unsigned int DataParamAcc::fn_71002A4FA0(int index) const {
     return getAttribute(index, false);
 }
 
+// Switch 2: the blade set of the blade TUnk_E43D70 maps the object's blade to, else the object's own
+int DataParamAcc::fn_71002A5040() const {
+    unsigned int blade = getBlade(-1, false);
+    int set;
+    if (TUnk_E43D70::s_instance->fn_710062E680(blade, blade, set)) {
+        return set;
+    }
+    return getBladeSet(false);
+}
+
 // Switch 2: the weapon type of the blade TUnk_E43D70 maps the object's blade to, else the object's own
 unsigned int GfDataBlade::fn_71002A50B0(const DataParamAcc& acc, int index) {
     unsigned int blade = acc.getBlade(index, false);

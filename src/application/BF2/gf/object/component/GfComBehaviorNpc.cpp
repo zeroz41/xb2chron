@@ -151,7 +151,7 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
             if (!pad_100 && GfGameManager::isTalkOK() &&
                 (m_hfsm.m_pState == nullptr || m_hfsm.m_pState->m_stateID != 6)) {
                 pad_100 = true;
-                m_depopMeter.pad_20 = false;
+                m_depopMeter.m_enabled = false;
                 if (m_hfsm.m_pState == nullptr || m_hfsm.m_pState->m_stateID != 6) {
                     m_hfsm.setState(6);
                     validateLocalSteer(static_cast<npc::STATE_ID>(6));
@@ -161,7 +161,7 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
         case 1:
             if (pad_100) {
                 pad_100 = false;
-                m_depopMeter.pad_20 = true;
+                m_depopMeter.m_enabled = true;
             }
             break;
         }
