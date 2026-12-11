@@ -42,6 +42,22 @@ public:
     unsigned char pad_1c[0x4];
 };
 
+// a view's sizes, scroll and offsets, kept first in each bank of WinView's RENDER_INFO (2.0.0 names the class and its
+// setSize, setWorkSize and addScroll; the field names are not the original's)
+class WinViewPort {
+public:
+    // both sizes the root's, no scroll and no offsets (out of line in WinView.cpp, 0x7100BCA940)
+    WinViewPort();
+    mm::Pnt<int> m_size;  // 0x00 2.0.0's setSize stores it
+    // 0x08 2.0.0's setWorkSize stores it; the size WinSplitFrame splits (apply from the calculation bank,
+    // getScissorRect1/2 from the render bank)
+    mm::Pnt<int> m_workSize;
+    mm::Pnt<int> m_scroll;  // 0x10 2.0.0's addScroll adds to it and clamps it to the sizes and offsets
+    // 0x18 the view's offsets: getClientSize takes [0] and [2] from the width, [1] and [3] from the height;
+    // applyRect stores getViewOfs's w, x, h, y into [0], [1], [2], [3]
+    int m_viewOfs[4];
+};
+
 // the frame drawn around a view, kept in each bank of WinView's RENDER_INFO at 0x48 (WinViewFrame::renderTitle reads
 // its view's render bank and the frame width at 0x60 = RENDER_INFO 0xA8)
 class WinViewFrame {
@@ -92,13 +108,7 @@ public:
     struct RENDER_INFO {
         // both sizes the root's, no offsets (WinView.cpp)
         RENDER_INFO();
-        mm::Pnt<int> m_size;      // 0x00 the constructor sets the root's width and height
-        // 0x08 the size WinSplitFrame splits (apply from the calculation bank, getScissorRect1/2 from the render bank)
-        mm::Pnt<int> m_viewSize;
-        unsigned char pad_10[0x8];
-        // 0x18 the view's offsets: getClientSize takes [0] and [2] from the width, [1] and [3] from the height;
-        // applyRect stores getViewOfs's w, x, h, y into [0], [1], [2], [3]
-        int m_viewOfs[4];
+        WinViewPort m_viewPort;  // 0x00 (the name is not the original's)
         WinSplitFrame m_splitFrame;  // 0x28 applyRect applies it
         WinViewFrame m_frame;  // 0x48 the frame renderView draws (WinViewFrame::render's this)
     };

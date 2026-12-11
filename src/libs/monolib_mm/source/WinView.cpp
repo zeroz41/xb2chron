@@ -1487,8 +1487,8 @@ mm::Rect<int> WinProc::pssMakeClientRect() const {
         w = DevGraph::getRootWidth();
         h = DevGraph::getRootHeight();
     } else {
-        w = info->m_size.x;
-        h = info->m_size.y;
+        w = info->m_viewPort.m_size.x;
+        h = info->m_viewPort.m_size.y;
     }
     int shift = children * 20;
     int dw = ((int)(w * 0.6f) - w) / 2;
@@ -1616,6 +1616,15 @@ void WinViewRoot::cutOff(bool off) {
     s_cutOff = off;
 }
 
+WinViewPort::WinViewPort()
+    : m_size(DevGraph::getRootWidth(), DevGraph::getRootHeight()),
+      m_workSize(DevGraph::getRootWidth(), DevGraph::getRootHeight()), m_scroll(0, 0) {
+    m_viewOfs[0] = 0;
+    m_viewOfs[1] = 0;
+    m_viewOfs[2] = 0;
+    m_viewOfs[3] = 0;
+}
+
 void WinViewRoot::renderView() {
     WinViewRoot* root = get();
     if (root == nullptr || s_cutOff || ((root->m_flags & 1) | root->m_updateStop) ||
@@ -1725,8 +1734,8 @@ mm::Pnt<int> WinView::getClientSize(bool cpu) const {
         return mm::Pnt<int>(DevGraph::getRootWidth(), DevGraph::getRootHeight());
     }
     const RENDER_INFO* info = &(cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render)->m_value;
-    return mm::Pnt<int>(info->m_size.x - info->m_viewOfs[0] - info->m_viewOfs[2],
-                        info->m_size.y - info->m_viewOfs[1] - info->m_viewOfs[3]);
+    return mm::Pnt<int>(info->m_viewPort.m_size.x - info->m_viewPort.m_viewOfs[0] - info->m_viewPort.m_viewOfs[2],
+                        info->m_viewPort.m_size.y - info->m_viewPort.m_viewOfs[1] - info->m_viewPort.m_viewOfs[3]);
 }
 
 bool WinView::detachRenderWork(const WorkObj* work) {
@@ -1795,7 +1804,7 @@ static inline mm::Rect<int> getClientRect(const WinView* view) {
         w = DevGraph::getRootWidth();
         h = DevGraph::getRootHeight();
     } else {
-        mm::Pnt<int> size = info->m_size;
+        mm::Pnt<int> size = info->m_viewPort.m_size;
         w = size.x;
         h = size.y;
     }
@@ -1991,13 +2000,13 @@ mm::Rect<int> WinView::getClientScissorRect(bool cpu) const {
     int h;
     if (!m_fullScreen) {
         mm::Pnt<int> ofs = info->m_frame.getClientOfs();
-        x = info->m_frame.m_pos.x + ofs.x + info->m_viewOfs[0];
-        y = info->m_frame.m_pos.y + ofs.y + info->m_viewOfs[1];
-        w = info->m_size.x - info->m_viewOfs[0] - info->m_viewOfs[2];
-        h = info->m_size.y - info->m_viewOfs[1] - info->m_viewOfs[3];
+        x = info->m_frame.m_pos.x + ofs.x + info->m_viewPort.m_viewOfs[0];
+        y = info->m_frame.m_pos.y + ofs.y + info->m_viewPort.m_viewOfs[1];
+        w = info->m_viewPort.m_size.x - info->m_viewPort.m_viewOfs[0] - info->m_viewPort.m_viewOfs[2];
+        h = info->m_viewPort.m_size.y - info->m_viewPort.m_viewOfs[1] - info->m_viewPort.m_viewOfs[3];
     } else {
-        x = info->m_viewOfs[0];
-        y = info->m_viewOfs[1];
+        x = info->m_viewPort.m_viewOfs[0];
+        y = info->m_viewPort.m_viewOfs[1];
         w = DevGraph::getRootWidth();
         h = DevGraph::getRootHeight();
     }
@@ -2078,7 +2087,7 @@ void WinView::setFullScreen() {
         const RENDER_INFO* info = &m_renderInfo.m_render->m_value;
         mm::Pnt<int> ofs = info->m_frame.getClientOfs();
         mm::Pnt<int> pos = info->m_frame.m_pos;
-        mm::Pnt<int> size = info->m_size;
+        mm::Pnt<int> size = info->m_viewPort.m_size;
         m_windowRect.x = pos.x + ofs.x;
         m_windowRect.y = pos.y + ofs.y;
         m_windowRect.w = size.x;
