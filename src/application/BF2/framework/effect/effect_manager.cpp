@@ -916,7 +916,7 @@ void EffectManager::setLgtParam(unsigned int type, void* lgt, void* param) {
         }
         spt->m_angle = src->m_angle;
         spt->m_lightParam2 = src->m_lightParam2;
-        spt->pad_e0 = src->m_param18;
+        spt->m_penumbraRate = src->m_param18;
         break;
     }
     default:

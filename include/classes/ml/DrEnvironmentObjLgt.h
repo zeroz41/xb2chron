@@ -20,24 +20,9 @@ namespace ml {
 // table 0x7100B7B270
 class DrEnvironmentObjLgt : public ::ml::DrEnvironmentObj {
 public:
-    // 1.0.0 has it out of line; 3.0.1 inlines it into DrEnvironmentMan::createObj
-    DrEnvironmentObjLgt(const void* resource, DrMan* drMan, DrLightMan* lightMan, DrFogMan* fogMan, int lgtArg)
-        : DrEnvironmentObj(drMan, lightMan, fogMan) {
-        m_lgtArg = lgtArg;
-        m_work2 = nullptr;
-        m_captureMode = 0;
-        m_ambLgt = nullptr;
-        m_work3 = nullptr;
-        m_work4 = nullptr;
-        m_fogData = nullptr;
-        m_posTree = nullptr;
-        m_resource = resource;
-        m_weatherNum = 0;
-        m_lgtData = nullptr;
-        memset(&m_dirLgt, 0, 0x20);
-        memset(m_lgtArrayNum, 0, 0x20);
-        m_updateReq = 1;
-    }
+    // out of line (0x71007ECAA0; 1.0.0 has it out of line too, Switch 1 3.0.1 inlined it into
+    // DrEnvironmentMan::createObj)
+    DrEnvironmentObjLgt(const void* resource, DrMan* drMan, DrLightMan* lightMan, DrFogMan* fogMan, int lgtArg);
     virtual ~DrEnvironmentObjLgt();  // slot 0
     virtual void resourceInit();  // slot 2
     virtual void update();  // slot 3

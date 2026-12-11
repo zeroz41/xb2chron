@@ -5651,7 +5651,7 @@ void DrResMdoLight::lgtCreate() {
             }
             spt->m_lightParam2 = lgt->m_param2;
             spt->m_spotParam = lgt->m_rate;
-            spt->pad_e0 = lgt->m_spotPadE0;
+            spt->m_penumbraRate = lgt->m_spotPadE0;
             spt->m_angle = lgt->m_angle;
             spt->setMat(*reinterpret_cast<const mm::Mat44*>(reinterpret_cast<const unsigned char*>(res) + matOfs));
             light = spt;

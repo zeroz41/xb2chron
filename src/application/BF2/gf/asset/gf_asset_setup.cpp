@@ -964,9 +964,9 @@ unsigned int GfAssetSetupEnemy::getEnemyAttribute(const GfInitParamEnemy& param)
     if (GfDataBlade::getCommonBladeName(getMdlFile(getAssetType())) ||
         GfBdatChrEnArrange::sys()->getChrEnArrangeDriverLev(param.getEnArrangeID()) != 0) {
         attr = GfDataBlade::getAttribute(blade);
-        if (attr != 0) {
-            return attr;
-        }
+    }
+    if (attr != 0) {
+        return attr;
     }
     if (!GfDataHana::isValid(param.getBladeID())) {
         return 0;

@@ -597,7 +597,7 @@ void DrEnvironmentObjLgt::setupSpot(DrEnvironmentLgtList* list, DrLightObjSpt* l
         light->m_flags |= DrLightObj::FLAG_SUBTRACT;
     }
     light->m_lightParam2 = param->m_lightParam2;
-    light->pad_e0 = param->m_speIntensity;
+    light->m_penumbraRate = param->m_speIntensity;
     light->m_spotParam = param->m_spotParam;
     list->m_light = light;
 }
@@ -1024,6 +1024,10 @@ DrLightObjDir::~DrLightObjDir() {
     releaseDir();
 }
 
+DrLightObjPnt::DrLightObjPnt(DrPixlMan* pixlMan) : DrLightObj(pixlMan) {
+    initPnt();
+}
+
 void DrLightObjPnt::deletePntShadow() {
     if (m_shadowObj != nullptr) {
         DrPixlShadowMan* shadowMan = m_pixlMan->m_objTbl->m_shadowMan;
@@ -1214,6 +1218,25 @@ void DrLightMan::releaseFastLight() {
         releaseDirLight(static_cast<DrLightObjDir*>(m_dirLight));
         m_dirLight = nullptr;
     }
+}
+
+DrEnvironmentObjLgt::DrEnvironmentObjLgt(const void* resource, DrMan* drMan, DrLightMan* lightMan, DrFogMan* fogMan,
+                                         int lgtArg)
+    : DrEnvironmentObj(drMan, lightMan, fogMan) {
+    m_lgtArg = lgtArg;
+    m_work2 = nullptr;
+    m_captureMode = 0;
+    m_ambLgt = nullptr;
+    m_work3 = nullptr;
+    m_work4 = nullptr;
+    m_fogData = nullptr;
+    m_posTree = nullptr;
+    m_resource = resource;
+    m_weatherNum = 0;
+    m_lgtData = nullptr;
+    memset(&m_dirLgt, 0, 0x20);
+    memset(m_lgtArrayNum, 0, 0x20);
+    m_updateReq = 1;
 }
 
 void DrEnvironmentObjLgt::callback_Ren_Point(DrLightObj* light, DrShdLgtMan* shdLgtMan) {

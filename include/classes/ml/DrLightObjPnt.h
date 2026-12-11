@@ -14,6 +14,22 @@ public:
     explicit DrLightObjPnt(DrPixlMan* pixlMan);
     virtual ~DrLightObjPnt();  // slot 0
 
+    // the constructor's defaults (2.0.0 has it out of line; Switch 2 has no symbol)
+    void initPnt() {
+        m_pos = mm::Vec3(0.0f, 0.0f, 0.0f);
+        m_color = mm::Col3(1.0f, 1.0f, 1.0f);
+        m_size = 5.0f;
+        m_bLightFlag = true;
+        m_lightParam = 1.0f;
+        m_lightScale = 1.0f;
+        m_paramC = 0.1f;
+        m_speIntensity = 1.0f;
+        m_type = TYPE_PNT;
+        // a copy-constructed temporary: Switch 2 copies the rows in q registers (the defaulted assignment uses x pairs)
+        m_mat = mm::Mat44(mm::Mat44::identity);
+        m_lightParam2 = 0.0f;
+        m_lightRate = 0.0f;
+    }
 
     // 1.0.0 has both out of line; 3.0.1 only inlines them into the destructor
     void releasePnt();
@@ -42,7 +58,9 @@ public:
     bool m_bLightFlag;  // 0xA0, packed into bit 31 of the entry's word 10
     unsigned char pad_a1[0x3];
     float m_lightParam;  // 0xA4, the entry's last word
-    unsigned char pad_a8[0x4];
+    // 0xA8: the constructor's 1.0f is its only known write; the light lists' stockPntList skip it (the name is not
+    // the original's; DrLightObjSpt has the same field at 0xCC)
+    float m_lightScale;
     float m_paramC;  // 0xAC, DrEnvironmentObjLgt::setupPoint copies the light's parameter record's +0xC (name inferred)
     float m_speIntensity;  // 0xB0, set by DrEnvironmentAnim::envlgt_pnt_spe_Intensity (the name is not the original's)
     float m_lightParam2;  // 0xB4, the entry's word 3
