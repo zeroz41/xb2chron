@@ -579,4 +579,6 @@ void IDColiTreeTop::begin() {
     m_flags &= ~1;
 }
 
+IDColiObjPhantom::~IDColiObjPhantom() {}
+
 }  // namespace idcoli

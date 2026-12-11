@@ -166,6 +166,12 @@ void NvmshResMan::update() {
     }
 }
 
+void NvmshResMan::tail() {
+    bool written = m_writeBank != 0;
+    m_writeBank = !written;
+    m_readBank = written;
+}
+
 void NvmshResMan::updateMemMove(const mm::Vec3& pos, bool flag, const mm::Vec3& target, int worldId) {
     if (m_flags & 0x10) {
         if (!(m_flags & 0xf0000)) {
@@ -373,6 +379,36 @@ NvmshAccUtil::NvmshAccUtil() : m_manager(mm::mtl::PtrSingleton<NvmshManager>::sy
 
 bool NvmshAccUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float param0, float param1, int param2) {
     return testNaviColiRange(out, pos, 0.01f, param0, param1, param2);
+}
+
+NvmshResObj::~NvmshResObj() {}
+
+NvmshUtilColi::NvmshUtilColi() {
+    m_useParam = false;
+    m_useVec = false;
+    m_useOldMesh = false;
+    m_useWayPoint = false;
+    m_radius = 3.0f;
+    m_meshIdx = -1;
+    m_meshSub = -1;
+    m_attr = 0x80;
+    m_hitNum = 0;
+}
+
+void NvmshUtilColi::setupGrpInfo() {
+    if (m_hitNum != 0) {
+        setConect(m_result->m_tbl, m_obj);
+    }
+}
+
+int NvmshUtil::getConectPriIdx(int a, int b, int num, const unsigned char* table) {
+    int idx;
+    if (a > b) {
+        idx = b * num - ((b * b + b) >> 1) + (a - b - 1);
+    } else {
+        idx = a * num - ((a * a + a) >> 1) + (b - a - 1);
+    }
+    return table[idx] + 1;
 }
 
 void NvmshUtilColi::setAttr(bool clear, unsigned int attr) {

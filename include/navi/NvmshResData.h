@@ -146,9 +146,9 @@ public:
     // the offsets of a resource's blocks (the name is not the original's)
     struct Head {
         unsigned char pad_0[0x8];
-        // the resource's grid cell (read as one word by NvmshResMan::calcNaviObjUpdate)
-        unsigned int m_cellX : 16;
-        unsigned int m_cellY : 16;
+        // the resource's grid cell (NvmshUtilColi::setupGrpInfo reads them as two halfwords)
+        unsigned short m_cellX;
+        unsigned short m_cellY;
         unsigned char pad_C[0x18];
         float m_treeScale;  // _NvMhMeshTree's bounds' unit (the name is not the original's)
         unsigned int m_blockOfs0;
@@ -188,6 +188,7 @@ public:
             m_blocks[i] = nullptr;
         }
     }
+    ~NvmshResObj();  // out of line and empty: the original keeps a bare ret for it
     void clear() {
         m_valid = 0;
         m_res = nullptr;

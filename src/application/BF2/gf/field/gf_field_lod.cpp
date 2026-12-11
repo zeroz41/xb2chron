@@ -370,6 +370,13 @@ void GfFieldLod::BdatInfo::dirtyCache() {
     }
 }
 
+GfFieldLod::BdatInfo::BdatInfo(unsigned short bdatId)
+    : m_lodId(0), m_fadeInTime(0.0f), m_fadeOutTime(0.0f), m_bdatId(0) {
+    if (bdatId != 0) {
+        create(bdatId);
+    }
+}
+
 void GfFieldLod::BdatInfo::create(unsigned short bdatId) {
     m_bdatId = bdatId;
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_LODList);

@@ -29,12 +29,11 @@ mm::mtl::IntrusivePtr<ParamList> ParamBuilder::importBinary(void* binary, Reflec
     return list;
 }
 
-// destroy (0x7100198514) is not here yet: written as
-//     ParamManager* manager = ParamManager::get();
-//     if (manager->m_paramLists[index]) {
-//         manager->m_paramLists[index] = nullptr;
-//     }
-// it differs only in the slot's address: the original recomputes manager + index * 8 for the store (its own
-// address computation in the store's block, from a zero-extended copy of index), where this reuses the load's
+void ParamBuilder::destroy(unsigned int index) {
+    ParamManager* manager = ParamManager::get();
+    if (manager->m_paramLists[index]) {
+        manager->m_paramLists[index] = nullptr;
+    }
+}
 
 }  // namespace fw

@@ -11,6 +11,9 @@ namespace idcoli {
 // IDColiParmsGrand/IDColiPartsMoveGrand use are declared; the field names are not the original's.
 class IDColiGrdMoveObj {
 public:
+    // out of line (IDColiObjGrand::createMemBinary builds them in its block): no user data, no request, each tree
+    // entry unlinked and owned by this
+    IDColiGrdMoveObj();
     void setMat(const mm::Mat44& matrix);
     void update();
 

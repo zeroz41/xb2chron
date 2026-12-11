@@ -23,6 +23,8 @@ namespace gf {
 // bytes, the quest (getOrderQuest(unsigned) returns it)
 class QuestData {
 public:
+    // out of line (removeOrder, resetQuest and addEntryQuest call it)
+    QuestData(QuestID id);
     // setupAchievementTaskCheck finds the quest in a queue before it pushes it
     bool operator==(const QuestData& other) const {
         return m_id == other.m_id;

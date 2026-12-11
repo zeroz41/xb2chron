@@ -102,6 +102,12 @@ void GfQuestManager::destroyEvent() {
     }
 }
 
+void GfQuestManager::addEvent(IQuestEvent* event) {
+    if (GfQuestManager* questMgr = get()) {
+        questMgr->m_events.push_back(event);
+    }
+}
+
 void GfQuestManager::removeEvent(IQuestEvent* event) {
     if (GfQuestManager* questMgr = get()) {
         questMgr->m_events.erase(::mm::mtl::find(questMgr->m_events.begin(), questMgr->m_events.end(), event));
@@ -659,5 +665,7 @@ void GfQuestManager::setCurrentQuest(QuestID id) {
         s_pThis->setCurrentQuestSelect(id);
     }
 }
+
+QuestData::QuestData(QuestID id) : m_id(id) {}
 
 }  // namespace gf

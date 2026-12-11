@@ -191,6 +191,13 @@ void UIObjectAcc::setSuspend(bool suspend) {
     }
 }
 
+bool UIObjectAcc::isSuspend() const {
+    if (m_object != nullptr) {
+        return m_object->m_flags.test(15);
+    }
+    return false;
+}
+
 unsigned short UIObjectAcc::getDuplicateIndex() const {
     return m_object != nullptr ? m_object->m_duplicateIndex : 0;
 }

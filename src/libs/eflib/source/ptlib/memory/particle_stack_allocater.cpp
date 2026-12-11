@@ -39,4 +39,6 @@ void* StaticAllocObj::sysAlloc(unsigned int size, unsigned int align, const char
     return p;
 }
 
+void StaticAllocObj::sysFree(void* p) {}
+
 }  // namespace ptlib

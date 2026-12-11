@@ -9,8 +9,9 @@ namespace idcoli {
 class IDColiObjPhantom : public ::idcoli::IDColiObjBase {
 public:
     IDColiObjPhantom(IDColiTreeTop* tree) : IDColiObjBase(tree) { m_type = 2; }
-    // the ; keeps its own D1 (the original's IDColiObjPhantomCheck table points at it, not at the base's)
-    virtual ~IDColiObjPhantom() { ; }  // slot 0
+    // out of line and empty: its own D2 is a bare ret (the original's IDColiObjPhantomCheck table points at it, not
+    // at the base's)
+    virtual ~IDColiObjPhantom();  // slot 0
     virtual void sizeUpdate();  // slot 3
     virtual void update();  // slot 4
     virtual bool SweepAndPruneUpdate();  // slot 5

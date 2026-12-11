@@ -21,7 +21,27 @@ UIStr::UIStr(const UIStr& other) {
     copy(other);
 }
 
-// copy (0x7100694F68) is not here yet: identical once isValid is (it inlines it)
+void UIStr::copy(const UIStr& other) {
+    if (!other.isValid()) {
+        return;
+    }
+    if (m_type != other.m_type) {
+        release();
+    }
+    switch (other.m_type) {
+    case TYPE_MSTXT:
+        setupMstxt(UITextManager::sys()->getTextFile(other.m_mstxt.m_file), other.m_mstxt.m_msgId);
+        break;
+    case TYPE_REFERENCE:
+        setupReference(other.m_text);
+        break;
+    case TYPE_ALLOCATED:
+        allocate(other.m_text);
+        break;
+    }
+    m_type = other.m_type;
+    m_ownerId = other.m_ownerId;
+}
 
 UIStr::UIStr(unsigned char* bdat, unsigned int id) {
     m_bufferSize = 0;
@@ -87,14 +107,69 @@ const char* UIStr::c_str() const {
     return nullptr;
 }
 
-// isValid (0x7100695434) is not here yet: 1 instruction apart (its TYPE_MSTXT answer goes through w8)
+bool UIStr::isValid() const {
+    switch (m_type) {
+    case TYPE_MSTXT:
+        return isValidMstxt(m_mstxt);
+    case TYPE_REFERENCE:
+        return m_text != nullptr;
+    case TYPE_ALLOCATED:
+        return m_text != nullptr && m_bufferSize != 0;
+    }
+    return false;
+}
 
-// size (0x710069549C) is not here yet: identical once isValid is (it inlines it)
+unsigned int UIStr::size() const {
+    if (isValid() && c_str() != nullptr) {
+        return strlen(c_str());
+    }
+    return 0;
+}
 
-// allocate (0x71006955B8) is not here yet: 4 words apart (release's stores are scheduled differently);
-// deepcopy (0x71006956B0), identical when allocate and isValid are in this file to inline, waits for them
+void UIStr::allocate(const char* text) {
+    unsigned int length = strlen(text);
+    if (text == nullptr || length == 0) {
+        return;
+    }
+    if (m_type != TYPE_ALLOCATED || m_text == nullptr || m_bufferSize < length + 1) {
+        release();
+        unsigned int bufferSize = 0x40;
+        if (length + 1 > 0x40) {
+            bufferSize = (length + 1) / 0x40 * 0x40 + 0x40;
+        }
+        char* buffer = static_cast<char*>(UIUtil::getProgAllocator()->allocate(bufferSize, 4));
+        if (buffer == nullptr) {
+            return;
+        }
+        m_text = buffer;
+        m_bufferSize = bufferSize;
+    }
+    strcpy(const_cast<char*>(m_text), text);
+    m_type = TYPE_ALLOCATED;
+}
 
-// compare (0x7100695760) is not here yet: identical once isValid is (it inlines it)
+void UIStr::deepcopy(const UIStr& other) {
+    if (other.isValid()) {
+        allocate(other.c_str());
+    }
+}
+
+bool UIStr::compare(const UIStr& other) {
+    if (!isValid() || !other.isValid()) {
+        return false;
+    }
+    if (m_type == other.m_type) {
+        if (m_type == TYPE_REFERENCE) {
+            return strcmp(m_text, other.m_text) == 0;
+        }
+        if (m_type == TYPE_ALLOCATED) {
+            return strcmp(m_text, other.m_text) == 0;
+        }
+        return m_mstxt.m_file == other.m_mstxt.m_file && m_mstxt.m_msgId == other.m_mstxt.m_msgId &&
+               m_ownerId == other.m_ownerId;
+    }
+    return strcmp(c_str(), other.c_str()) == 0;
+}
 
 unsigned short UIStr::getStyle() const {
     if (m_type == TYPE_MSTXT && isValidMstxt(m_mstxt)) {
