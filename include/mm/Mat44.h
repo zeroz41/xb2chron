@@ -224,52 +224,31 @@ public:
         m[3][1] += y;
         m[3][2] += z;
     }
-    // this times mb, every element a full four-term sum (the 0 and 1 terms are not folded away in its users)
+    // this times mb: Switch 2 multiplies in vector registers, each row of the product the rows of mb scaled by
+    // the elements of that row of ma (fmul + three fmla by lane; getMtpMatGlobal, getEfpMatrix), every row of
+    // both loaded before the first store, so the product may be stored over either operand
     friend __attribute__((always_inline)) Mat44 operator*(const Mat44& ma, const Mat44& mb) {
+        const float32x4_t* a = reinterpret_cast<const float32x4_t*>(&ma);
+        const float32x4_t* b = reinterpret_cast<const float32x4_t*>(&mb);
+        float32x4_t a0 = a[0];
+        float32x4_t a1 = a[1];
+        float32x4_t a2 = a[2];
+        float32x4_t a3 = a[3];
+        float32x4_t b0 = b[0];
+        float32x4_t b1 = b[1];
+        float32x4_t b2 = b[2];
+        float32x4_t b3 = b[3];
         Mat44 r;
-        r.m[0][0] = ma.m[0][0] * mb.m[0][0] + ma.m[0][1] * mb.m[1][0] + ma.m[0][2] * mb.m[2][0] + ma.m[0][3] * mb.m[3][0];
-        r.m[0][1] = ma.m[0][0] * mb.m[0][1] + ma.m[0][1] * mb.m[1][1] + ma.m[0][2] * mb.m[2][1] + ma.m[0][3] * mb.m[3][1];
-        r.m[0][2] = ma.m[0][0] * mb.m[0][2] + ma.m[0][1] * mb.m[1][2] + ma.m[0][2] * mb.m[2][2] + ma.m[0][3] * mb.m[3][2];
-        r.m[0][3] = ma.m[0][0] * mb.m[0][3] + ma.m[0][1] * mb.m[1][3] + ma.m[0][2] * mb.m[2][3] + ma.m[0][3] * mb.m[3][3];
-        r.m[1][0] = ma.m[1][0] * mb.m[0][0] + ma.m[1][1] * mb.m[1][0] + ma.m[1][2] * mb.m[2][0] + ma.m[1][3] * mb.m[3][0];
-        r.m[1][1] = ma.m[1][0] * mb.m[0][1] + ma.m[1][1] * mb.m[1][1] + ma.m[1][2] * mb.m[2][1] + ma.m[1][3] * mb.m[3][1];
-        r.m[1][2] = ma.m[1][0] * mb.m[0][2] + ma.m[1][1] * mb.m[1][2] + ma.m[1][2] * mb.m[2][2] + ma.m[1][3] * mb.m[3][2];
-        r.m[1][3] = ma.m[1][0] * mb.m[0][3] + ma.m[1][1] * mb.m[1][3] + ma.m[1][2] * mb.m[2][3] + ma.m[1][3] * mb.m[3][3];
-        r.m[2][0] = ma.m[2][0] * mb.m[0][0] + ma.m[2][1] * mb.m[1][0] + ma.m[2][2] * mb.m[2][0] + ma.m[2][3] * mb.m[3][0];
-        r.m[2][1] = ma.m[2][0] * mb.m[0][1] + ma.m[2][1] * mb.m[1][1] + ma.m[2][2] * mb.m[2][1] + ma.m[2][3] * mb.m[3][1];
-        r.m[2][2] = ma.m[2][0] * mb.m[0][2] + ma.m[2][1] * mb.m[1][2] + ma.m[2][2] * mb.m[2][2] + ma.m[2][3] * mb.m[3][2];
-        r.m[2][3] = ma.m[2][0] * mb.m[0][3] + ma.m[2][1] * mb.m[1][3] + ma.m[2][2] * mb.m[2][3] + ma.m[2][3] * mb.m[3][3];
-        r.m[3][0] = ma.m[3][0] * mb.m[0][0] + ma.m[3][1] * mb.m[1][0] + ma.m[3][2] * mb.m[2][0] + ma.m[3][3] * mb.m[3][0];
-        r.m[3][1] = ma.m[3][0] * mb.m[0][1] + ma.m[3][1] * mb.m[1][1] + ma.m[3][2] * mb.m[2][1] + ma.m[3][3] * mb.m[3][1];
-        r.m[3][2] = ma.m[3][0] * mb.m[0][2] + ma.m[3][1] * mb.m[1][2] + ma.m[3][2] * mb.m[2][2] + ma.m[3][3] * mb.m[3][2];
-        r.m[3][3] = ma.m[3][0] * mb.m[0][3] + ma.m[3][1] * mb.m[1][3] + ma.m[3][2] * mb.m[2][3] + ma.m[3][3] * mb.m[3][3];
+        float32x4_t* d = reinterpret_cast<float32x4_t*>(&r);
+        d[0] = vfmaq_laneq_f32(vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(b0, a0, 0), b1, a0, 1), b2, a0, 2), b3, a0, 3);
+        d[1] = vfmaq_laneq_f32(vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(b0, a1, 0), b1, a1, 1), b2, a1, 2), b3, a1, 3);
+        d[2] = vfmaq_laneq_f32(vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(b0, a2, 0), b1, a2, 1), b2, a2, 2), b3, a2, 3);
+        d[3] = vfmaq_laneq_f32(vfmaq_laneq_f32(vfmaq_laneq_f32(vmulq_laneq_f32(b0, a3, 0), b1, a3, 1), b2, a3, 2), b3, a3, 3);
         return r;
     }
-    // this = ma * mb; when this is one of them the product is built in a copy first (the name is not the
-    // original's; the tests compare the operand with this, `&ma == this`, as DrMdoMat::matCall_MatxView's cmp shows)
-    __attribute__((always_inline)) void mulSafe(const Mat44& ma, const Mat44& mb) {
-        if (&ma == this || &mb == this) {
-            Mat44 t = ma * mb;
-            *this = t;
-        } else {
-            m[0][0] = ma.m[0][0] * mb.m[0][0] + ma.m[0][1] * mb.m[1][0] + ma.m[0][2] * mb.m[2][0] + ma.m[0][3] * mb.m[3][0];
-            m[0][1] = ma.m[0][0] * mb.m[0][1] + ma.m[0][1] * mb.m[1][1] + ma.m[0][2] * mb.m[2][1] + ma.m[0][3] * mb.m[3][1];
-            m[0][2] = ma.m[0][0] * mb.m[0][2] + ma.m[0][1] * mb.m[1][2] + ma.m[0][2] * mb.m[2][2] + ma.m[0][3] * mb.m[3][2];
-            m[0][3] = ma.m[0][0] * mb.m[0][3] + ma.m[0][1] * mb.m[1][3] + ma.m[0][2] * mb.m[2][3] + ma.m[0][3] * mb.m[3][3];
-            m[1][0] = ma.m[1][0] * mb.m[0][0] + ma.m[1][1] * mb.m[1][0] + ma.m[1][2] * mb.m[2][0] + ma.m[1][3] * mb.m[3][0];
-            m[1][1] = ma.m[1][0] * mb.m[0][1] + ma.m[1][1] * mb.m[1][1] + ma.m[1][2] * mb.m[2][1] + ma.m[1][3] * mb.m[3][1];
-            m[1][2] = ma.m[1][0] * mb.m[0][2] + ma.m[1][1] * mb.m[1][2] + ma.m[1][2] * mb.m[2][2] + ma.m[1][3] * mb.m[3][2];
-            m[1][3] = ma.m[1][0] * mb.m[0][3] + ma.m[1][1] * mb.m[1][3] + ma.m[1][2] * mb.m[2][3] + ma.m[1][3] * mb.m[3][3];
-            m[2][0] = ma.m[2][0] * mb.m[0][0] + ma.m[2][1] * mb.m[1][0] + ma.m[2][2] * mb.m[2][0] + ma.m[2][3] * mb.m[3][0];
-            m[2][1] = ma.m[2][0] * mb.m[0][1] + ma.m[2][1] * mb.m[1][1] + ma.m[2][2] * mb.m[2][1] + ma.m[2][3] * mb.m[3][1];
-            m[2][2] = ma.m[2][0] * mb.m[0][2] + ma.m[2][1] * mb.m[1][2] + ma.m[2][2] * mb.m[2][2] + ma.m[2][3] * mb.m[3][2];
-            m[2][3] = ma.m[2][0] * mb.m[0][3] + ma.m[2][1] * mb.m[1][3] + ma.m[2][2] * mb.m[2][3] + ma.m[2][3] * mb.m[3][3];
-            m[3][0] = ma.m[3][0] * mb.m[0][0] + ma.m[3][1] * mb.m[1][0] + ma.m[3][2] * mb.m[2][0] + ma.m[3][3] * mb.m[3][0];
-            m[3][1] = ma.m[3][0] * mb.m[0][1] + ma.m[3][1] * mb.m[1][1] + ma.m[3][2] * mb.m[2][1] + ma.m[3][3] * mb.m[3][1];
-            m[3][2] = ma.m[3][0] * mb.m[0][2] + ma.m[3][1] * mb.m[1][2] + ma.m[3][2] * mb.m[2][2] + ma.m[3][3] * mb.m[3][2];
-            m[3][3] = ma.m[3][0] * mb.m[0][3] + ma.m[3][1] * mb.m[1][3] + ma.m[3][2] * mb.m[2][3] + ma.m[3][3] * mb.m[3][3];
-        }
-    }
+    // this = ma * mb (the name is not the original's); Switch 2 tests no aliasing: the vector product reads both
+    // operands whole before it stores (GfComEffectCaster::getEfpMatrix)
+    __attribute__((always_inline)) void mulSafe(const Mat44& ma, const Mat44& mb) { *this = ma * mb; }
     // ma * mb as a new matrix, built by mulSafe (the name is not the original's)
     static __attribute__((always_inline)) Mat44 product(const Mat44& ma, const Mat44& mb) {
         Mat44 r;
