@@ -118,47 +118,6 @@ void ColiObject::resetCharacter(float height, float radius) {
     }
 }
 
-const mm::Mat44& ReferenceFrame::getSyncedWorldMatrix() {
-    if ((m_syncFlags & 4) == 0) {
-        syncWorldTransform();
-        const mm::Quat& q = m_worldTransform.rotation;
-        const float x2 = q.x + q.x;
-        const float y2 = q.y + q.y;
-        const float z2 = q.z + q.z;
-        const float xx = q.x * x2;
-        const float xz = q.x * z2;
-        const float yy = q.y * y2;
-        const float xy = q.x * y2;
-        const float wx = x2 * q.w;
-        const float wy = y2 * q.w;
-        const float wz = q.w * z2;
-        const float zz = q.z * z2;
-        const float yz = q.y * z2;
-        m_worldMatrix.m[0][0] = 1.0f - (yy + zz);
-        m_worldMatrix.m[0][1] = xy + wz;
-        m_worldMatrix.m[0][2] = xz - wy;
-        m_worldMatrix.m[0][3] = 0.0f;
-        m_worldMatrix.m[1][0] = xy - wz;
-        m_worldMatrix.m[1][1] = 1.0f - (xx + zz);
-        m_worldMatrix.m[1][2] = yz + wx;
-        m_worldMatrix.m[1][3] = 0.0f;
-        m_worldMatrix.m[2][0] = xz + wy;
-        m_worldMatrix.m[2][1] = yz - wx;
-        m_worldMatrix.m[2][2] = 1.0f - (xx + yy);
-        m_worldMatrix.m[2][3] = 0.0f;
-        m_worldMatrix.m[3][0] = 0.0f;
-        m_worldMatrix.m[3][1] = 0.0f;
-        m_worldMatrix.m[3][2] = 0.0f;
-        m_worldMatrix.m[3][3] = 1.0f;
-        const mm::Vec3 pos = m_worldTransform.position;
-        m_worldMatrix.m[3][0] = pos.x;
-        m_worldMatrix.m[3][1] = pos.y;
-        m_worldMatrix.m[3][2] = pos.z;
-        m_syncFlags |= 4;
-    }
-    return m_worldMatrix;
-}
-
 ColiObject::ColiObject()
     : m_coliObj(nullptr), m_flags(0), pad_38(0), pad_40(nullptr), m_eventMask(0), m_listener(nullptr),
       m_userData(nullptr), m_scale(1.0f) {
@@ -344,9 +303,14 @@ void ColiObject::contact(IColiEventListener::EnterInfo const& info) {
 void ColiObject::update() {}
 
 void ColiObject::postUpdate() {
-    if ((m_followType != 0 || (m_flags & 1)) && m_frame.get() != nullptr && m_coliObj != nullptr) {
-        m_flags &= ~1;
-        setMatrix(m_frame->getSyncedWorldMatrix());
+    if (m_followType != 0 || (m_flags & 1)) {
+        ReferenceFrame* frame = m_frame.get();
+        if (frame != nullptr && m_coliObj != nullptr) {
+            m_flags &= ~1;
+            // Switch 2 calls the frame's out-of-line syncWorldMatrix, then reads its matrix
+            frame->syncWorldMatrix();
+            setMatrix(frame->m_worldMatrix);
+        }
     }
 }
 

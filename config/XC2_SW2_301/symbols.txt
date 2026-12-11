@@ -25526,7 +25526,7 @@ _ZN2gf3npc11StateBattleINS_16GfComBehaviorNpcEE17seqApplyBattleMotERS2_RKN2fw10U
 _ZN2gf3npc11StateBattleINS_16GfComBehaviorNpcEE9seqTurnPcERS2_RKN2fw10UpdateInfoE = .text:0x005CBA40; // type:function size:0x138 scope:weak
 _ZN2gf3npc11StateBattleINS_16GfComBehaviorNpcEE18seqUpdateBattleMotERS2_RKN2fw10UpdateInfoE = .text:0x005CBB80; // type:function size:0x2C scope:global
 _ZN2gf3npc11StateBattleINS_16GfComBehaviorNpcEE14seqWaitTurnEndERS2_RKN2fw10UpdateInfoE = .text:0x005CBBB0; // type:function size:0xC8 scope:global
-fn_71005CBC80 = .text:0x005CBC80; // type:function size:0x1BC scope:global
+_ZN2gf3npc11StateBattleINS_16GfComBehaviorNpcEE13seqUpdateMoveERS2_RKN2fw10UpdateInfoE = .text:0x005CBC80; // type:function size:0x1BC scope:global
 _ZN2gf3npc9StateTalk6createEPv = .text:0x005CBE40; // type:function size:0x28 scope:weak
 _GLOBAL__sub_I_GfComBehaviorNpc.cpp = .text:0x005CBE70; // type:function size:0x60 scope:local
 _ZN2gf3npc15StateApproachPc5enterEPNS_16GfComBehaviorNpcEPN2ai5StateE = .text:0x005CBED0; // type:function size:0x3C scope:global
@@ -63623,7 +63623,7 @@ _ZTVN2fw14ColiMoveObjectE = .data:0x00E1DEC8; // type:object size:0x40 scope:glo
 _ZN2fw10ColiObject6m_rttiE = .data:0x00E1DF08; // type:object size:0x18 scope:global
 _ZN2fw15ColiObjUserData6m_rttiE = .data:0x00E1DF20; // type:object size:0x18 scope:global
 _ZTVN2fw10ColiObjectE = .data:0x00E1DF38; // type:object size:0x40 scope:global
-lbl_7100E1DF78 = .data:0x00E1DF78; // type:object size:0x18 scope:global
+_ZTVN2fw15ColiObjUserDataE = .data:0x00E1DF78; // type:object size:0x18 scope:global
 _ZN2fw12ColiUserData6m_rttiE = .data:0x00E1DF90; // type:object size:0x18 scope:global
 lbl_7100E1DFA8 = .data:0x00E1DFA8; // type:object size:0x18 scope:global
 _ZTVN2fw15DyanmicsManagerE = .data:0x00E1DFC0; // type:object size:0x78 scope:global

@@ -40,8 +40,6 @@ public:
     void fn_7100179800(bool flag);
     void syncLocalTransform();
     void syncWorldTransform();
-    // m_worldMatrix, rebuilt from the synced world transform when bit 2 of m_syncFlags is clear
-    const mm::Mat44& getSyncedWorldMatrix();
     // m_worldMatrix rebuilt from the synced world transform when bit 2 of m_syncFlags is clear (1.0.0's name;
     // inline: TransformUpdater::resolveWorldTrasform inlines it, gf_com_effect_caster emits a copy; no `inline`
     // keyword: its hint (threshold 325, cost 300) inlines it into gf::EffectCaster::update, which calls it)

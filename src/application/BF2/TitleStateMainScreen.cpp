@@ -6,6 +6,7 @@
 #include "classes/gf/GfMenuObjEvTheater.h"
 #include "classes/tl/TitleMain.h"
 #include "classes/gf/GfSound.h"
+#include "classes/fw/unit_710072AC40.h"
 #include "classes/ai/State.h"
 #include "mm/mtl/Delegate.h"
 #include "classes/ml/MicroThread.h"
@@ -67,7 +68,6 @@
 #include "gf/GfDataBtlDif.h"
 #include "classes/fw/EffectManager.h"
 #include "classes/fw/SoundManager.h"
-#include "classes/fw/SoundSsdDriver.h"
 #include "classes/gf/GfBdatQuest.h"
 #include "classes/gf/GfFieldManager.h"
 #include "classes/gf/GfFieldSound.h"
@@ -401,7 +401,9 @@ void TitleStatePlayEvent::update(TitleMain* title, const fw::UpdateInfo& info) {
             gf::GfGameManager::setDisablePlayerCameraPauseForTitle(false);
         }
         if (title->m_reqReturnTitle) {
-            break;
+            title->m_reqReturnTitle = false;
+            requestState(8);
+            return;
         }
         if (title->m_reqDestroy) {
             requestState(9);
@@ -409,8 +411,6 @@ void TitleStatePlayEvent::update(TitleMain* title, const fw::UpdateInfo& info) {
         }
         TitleMain::sleep(1);
     }
-    title->m_reqReturnTitle = false;
-    requestState(8);
 }
 
 namespace {
@@ -491,7 +491,7 @@ void TitleStateChangeGameType::update(TitleMain* title, const fw::UpdateInfo& in
             TitleMain::sleep(1);
         }
     }
-    fw::SoundSsdDriver::get()->reloadBgmVolume(ira);
+    fw::fn_710072E450(ira);
     if (fw::SoundManager* sound = fw::SoundManager::get()) {
         sound->loadCommonSe();
         while (!sound->isCommonLoaded()) {
@@ -595,15 +595,18 @@ inline void TitleStatePlayGame::onLeave(void* owner, ai::State* next) {
 }
 inline void TitleStatePlayGame::onStep(void* owner, const void* arg) {
     TitleMain* title = static_cast<TitleMain*>(owner);
-    while (!title->m_reqReturnTitle) {
+    for (;;) {
+        if (title->m_reqReturnTitle) {
+            title->m_reqReturnTitle = false;
+            requestState(8);
+            return;
+        }
         if (title->m_reqDestroy) {
             requestState(9);
             return;
         }
         TitleMain::sleep(1);
     }
-    title->m_reqReturnTitle = false;
-    requestState(8);
 }
 
 inline const char* TitleStatePlayEvent::getName() const {

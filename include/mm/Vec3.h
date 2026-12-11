@@ -103,6 +103,20 @@ public:
         uint32x4_t small = vcageq_f32(vdupq_n_f32(1e-6f), vdupq_lane_f32(e, 0));
         *reinterpret_cast<float32x4_t*>(this) = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(n), small));
     }
+    // to length 1, or zero where it is at most 1e-6 long: Switch 1 divides by the length or takes Vec3::zero
+    // (2.0.0 gf::npc::StateBattle<gf::GfComBehaviorNpc>::findGoalPos, 0x7100625CC0); Switch 2 tests the estimate
+    // before the two Newton steps, so the facge follows the frsqrte (normalizeEst's callers test it after them:
+    // btl::Misc::Normalize). The name is not the original's
+    __attribute__((always_inline)) void normalizeOrZero() {
+        float32x4_t a = vec();
+        float32x2_t d = dot2(a, a);
+        float32x2_t e = vrsqrte_f32(d);
+        uint32x4_t small = vcageq_f32(vdupq_n_f32(1e-6f), vdupq_lane_f32(e, 0));
+        float32x2_t r = vmul_f32(e, vrsqrts_f32(e, vmul_f32(d, e)));
+        r = vmul_f32(r, vrsqrts_f32(r, vmul_f32(d, r)));
+        float32x4_t n = vmulq_lane_f32(a, r, 0);
+        *reinterpret_cast<float32x4_t*>(this) = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(n), small));
+    }
     // on all four lanes on Switch 2: (y, z, x) and (z, x, y) by ext and a lane insert, then fmul v.4s and a fused
     // fmls v.4s, kept whole even where one lane is read (gf::GimmickCamera::getPitch's inlined getYaw). The four
     // ext come first, then the four lane inserts (ml::DrCalcClipWorkCone::clipTest's two products)

@@ -770,6 +770,20 @@ void StateBattle<T>::seqApplyBattleMot(T& owner, const fw::UpdateInfo&) {
     m_seq = &StateBattle::seqUpdateBattleMot;
 }
 
+// 100 units on from the owner, straight away from the player (2.0.0 keeps it out of line at 0x7100625CC0;
+// Switch 2 inlines it into seqTurnPc and seqUpdateMove)
+template <typename T>
+bool StateBattle<T>::findGoalPos(mm::Vec3& pos, const T& owner) {
+    if (!gmk::isPlayerExist()) {
+        return false;
+    }
+    const mm::Vec3& ownerPos = owner.getPos();
+    mm::Vec3 dir = ownerPos - gmk::getPlayerPos();
+    dir.normalizeOrZero();
+    pos = ownerPos + dir * 100.0f;
+    return true;
+}
+
 template <typename T>
 void StateBattle<T>::seqTurnPc(T& owner, const fw::UpdateInfo&) {
     if (gmk::isPlayerExist()) {

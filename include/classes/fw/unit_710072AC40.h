@@ -45,6 +45,10 @@ void fn_710072C120(int category, float volume, const char* name);
 // requests the startup banks (a 14-entry table of names, fn_710072CC40 per entry) when the sound system's object
 // exists; true then, false without it (SoundManager::initialize, after the categories)
 bool fn_710072D200();
+// Switch 2's SoundSsdDriver::reloadBgmVolume: when the sound system's object (lbl_71011BEFC8) exists, loads
+// "sound/ira_vol.csvb" (dlc != 0) or "sound/bgm_vol.csvb" into its volume table (+0xA238); a negative dlc reads
+// SoundManager's (TitleStateChangeGameType::update passes the Ira flag)
+void fn_710072E450(int dlc);
 }  // namespace fw
 
 #endif
