@@ -24,6 +24,9 @@ public:
     // whether GfFieldTbox's open sequence is over: no step left, or the field skill menu is gone and the controlled
     // mover's first animation layer is back in "S_idle" (the name is from the symbols)
     bool isOpenFinish() const;
+    // Switch 2: update's step 0 out of line (isOpenFinish inlined in it): once the box is open, ends the command
+    // when the box failed its field skill check, else picks step 1 or 2 from m_quest; true ends the command
+    bool fn_71003861F0();
     static mm::mtl::RTTI m_rtti;
 
     unsigned int m_pause;  // from GfGameScene::createPlayerPause

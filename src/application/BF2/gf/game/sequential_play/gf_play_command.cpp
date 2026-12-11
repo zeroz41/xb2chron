@@ -1128,13 +1128,17 @@ inline void GfPlayComPlayerDead::setDeadType(GfPlayerDead dead) {
 bool GfPlayComPlayerDead::replaceDeadType(GfPlayerDead dead) {
     if (dead == GfPlayerDead(4)) {
         GfPlayComPlayerDead* com = mm::mtl::PtrSingleton<GfPlayComPlayerDead>::sys();
-        if (com && com->m_deadType != GfPlayerDead(4)) {
-            if (com->m_mapjumpReq) {
-                return false;
+        // set only when the command exists: Switch 2 ands the null test into the result
+        bool replaced;
+        if (com) {
+            if (com->m_deadType == GfPlayerDead(4) || com->m_mapjumpReq) {
+                replaced = false;
+            } else {
+                com->setDeadType(GfPlayerDead(4));
+                replaced = true;
             }
-            com->setDeadType(GfPlayerDead(4));
-            return true;
         }
+        return com && replaced;
     }
     return false;
 }
@@ -1853,7 +1857,8 @@ void GfPlayComFieldTbox::end() {
     }
 }
 
-bool GfPlayComFieldTbox::isOpenFinish() const {
+// Switch 2 keeps no copy of its own: only fn_71003861F0 calls it
+inline bool GfPlayComFieldTbox::isOpenFinish() const {
     GfFieldTbox* tbox = GfFieldTbox::get();
     if (!tbox->m_seq) {
         return true;
@@ -1869,22 +1874,29 @@ bool GfPlayComFieldTbox::isOpenFinish() const {
     return strcmp(com->getStateName(AnimLayer(0)), "S_idle") == 0;
 }
 
+bool GfPlayComFieldTbox::fn_71003861F0() {
+    if (!isOpenFinish()) {
+        return false;
+    }
+    if (GfFieldTbox* tbox = GfFieldTbox::get()) {
+        if (!tbox->m_isFsOK) {
+            return true;
+        }
+    }
+    m_step = m_quest.empty() ? 2 : 1;
+    return false;
+}
+
 bool GfPlayComFieldTbox::update(const fw::UpdateInfo& info, bool flag) {
     if (flag) {
         return true;
     }
     switch (m_step) {
     case 0:
-        if (!isOpenFinish()) {
+        if (!fn_71003861F0()) {
             return false;
         }
-        if (GfFieldTbox* tbox = GfFieldTbox::get()) {
-            if (!tbox->m_isFsOK) {
-                return true;
-            }
-        }
-        m_step = m_quest.empty() ? 2 : 1;
-        return false;
+        break;
     case 1:
         m_time += info.m_deltaTime;
         if (m_time < 15.0f) {
@@ -2312,5 +2324,6 @@ mm::mtl::RTTI GfPlayComScriptTutorialSeq::m_rtti("GfPlayComScriptTutorialSeq", &
 int GfPlayComScriptTutorialSeq::s_refCount;
 mm::mtl::RTTI GfPlayComMapjumpForLeaveMercenariesPlus::m_rtti("GfPlayComMapjumpForLeaveMercenariesPlus", &GfPlayCom::m_rtti, nullptr);
 mm::mtl::RTTI GfPlayComMapjumpForBattleMapFromMercenariesPlus::m_rtti("GfPlayComMapjumpForBattleMapFromMercenariesPlus", &GfPlayCom::m_rtti, nullptr);
+mm::mtl::RTTI GfPlayComStartMercenariesPlus::m_rtti("GfPlayComStartMercenariesPlus", &GfPlayCom::m_rtti, nullptr);
 
 }  // namespace gf

@@ -158,6 +158,15 @@ void GfMenuObjBladeCreate::changePage(unsigned int handle, PageContext* context,
     }
 }
 
+unsigned short GfMenuObjBladeCreate::fn_710041A9D0(unsigned int crystal) {
+    GfMenuDriverList* drivers = m_pageContext.m_driverList;
+    unsigned int driver = drivers->getContents(drivers->getIndex(false)).m_driver;
+    if (crystal == 0xAFCD && driver != 6) {
+        return 0xD4;
+    }
+    return GfItemUtil::isValidCrystal(crystal) ? 0 : 0xA9;
+}
+
 void GfMenuObjBladeCreate::updateIdea(bool keep) {
     int levels[4] = {0, 0, 0, 0};
     GfMenuReference::resetDriverAddIdeaLv();
@@ -459,12 +468,8 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
             GfMenuDriverList* drivers = m_owner->m_pageContext.m_driverList;
             unsigned int driver = drivers->getContents(drivers->getIndex(false)).m_driver;
             if (!GfItemUtil::isValidCrystal(crystal) || (crystal == 0xAFCD && driver != 6)) {
-                drivers = m_owner->m_pageContext.m_driverList;
-                driver = drivers->getContents(drivers->getIndex(false)).m_driver;
-                if (crystal == 0xAFCD && driver != 6) {
-                    GfMenuManager::openCommonWindow(0xD4);
-                } else if (!GfItemUtil::isValidCrystal(crystal)) {
-                    GfMenuManager::openCommonWindow(0xA9);
+                if (unsigned short window = m_owner->fn_710041A9D0(crystal)) {
+                    GfMenuManager::openCommonWindow(window);
                 } else {
                     GfMenuObjUtil::playSECommon(2);
                 }

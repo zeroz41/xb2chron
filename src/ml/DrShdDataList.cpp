@@ -534,7 +534,8 @@ void DrShdMdoMan::releaseShaderObj(DrShdMdoDecShdObj* obj) {
         prev->m_pNext = nullptr;
     } else {
         prev->m_pNext = next;
-        obj->m_pNext->m_pPrev = obj->m_pPrev;
+        DrShdMdoDecShdObj* after = obj->m_pNext;
+        after->m_pPrev = obj->m_pPrev;
     }
     obj->m_pPrev = nullptr;
     obj->m_pNext = nullptr;
@@ -762,5 +763,3 @@ grlib::CGLibOneUniformBlock* DrShdDataList::getAlphaTestUniform(float alpha) {
 
 }  // namespace ml
 
-// DrShdDataList::createWork's list (not written yet)
-template class grlib::CGLibShdListBase<ml::DrShdDataObj>;

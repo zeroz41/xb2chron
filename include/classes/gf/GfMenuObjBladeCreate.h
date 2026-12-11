@@ -154,6 +154,9 @@ public:
     bool seqSetupDriverObj();
     bool seqSetupCrystal(float deltaTime);
     void refreshCrystalList();
+    // Switch 2 only (CrystalSelectListener::reciveEvent's refusal, out of line): the common window refusing a crystal,
+    // 0xD4 for crystal 0xAFCD when the selected driver is not 6, 0xA9 for a crystal not valid, else 0
+    unsigned short fn_710041A9D0(unsigned int crystal);
     bool seqCreateStart();
     bool seqCreateSetup(float deltaTime);
     // 2.0.0's symbols name it (not in 1.0.0; between seqCreateSetup and seqCreateStartDriver): once no fade runs, steps
