@@ -15,7 +15,7 @@ public:
     CharaTarPlayerMot()
         : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_weightPlayer(nullptr), pad_18(0), pad_20(0), pad_24(0),
           pad_280() {}
-    virtual ~CharaTarPlayerMot();  // slot 0
+    virtual ~CharaTarPlayerMot() {}  // slot 0
     // 0x71000D2ECC: keeps the object and its weight player, clears the vectors and resets both curves to 0..1
     void create(gf::GF_OBJ_HANDLE*, CharaWeightPlayer*);
     void update(float);

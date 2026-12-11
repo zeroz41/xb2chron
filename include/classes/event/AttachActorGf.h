@@ -12,6 +12,8 @@ namespace event {
 // table 0x7100B3C360
 class AttachActorGf : public ::event::AttachActorBase {
 public:
+    // out of line on Switch 2 (0x71000C5420; 2.0.0's AttachActorGf::AttachActorGf(char const*, gf::GF_OBJ_HANDLE*))
+    AttachActorGf(const char* name, gf::GF_OBJ_HANDLE* handle);
     virtual ~AttachActorGf();  // slot 0
     virtual void setEffectCaster(bool, unsigned int);  // slot 3
     virtual void setEffectMount(bool, unsigned int, char const*, mm::Vec3 const&, bool, EVT_attachtype);  // slot 4

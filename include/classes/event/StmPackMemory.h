@@ -24,10 +24,9 @@ public:
         StmPackData m_data;  // 0x98
     };
 
-    // inline: no constructor symbol (MotstmManager::create's inlined copy clears every field)
-    explicit StmPackMemory(const mtl::ALLOC_HANDLE& handle)
-        : m_flags(0), m_handle(handle), m_buffer(nullptr), m_pageNum(0), m_usedPage(0), m_freePage(0), m_entry(0),
-          m_prio(0), m_entrySize(0), m_room(0), m_readCount(0), m_readPack(0), m_curPack(0) {}
+    // out of line on Switch 2 (0x71000C6310, SeqManager::setupScene calls it; 2.0.0's
+    // StmPackMemory::StmPackMemory(mtl::ALLOC_HANDLE))
+    explicit StmPackMemory(mtl::ALLOC_HANDLE handle);
     virtual ~StmPackMemory();  // slot 0
     virtual void update();  // slot 2
     virtual void render(mm::Rect<int> const&, float);  // slot 3

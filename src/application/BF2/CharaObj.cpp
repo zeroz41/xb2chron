@@ -350,6 +350,8 @@ bool AttachActorCS::getMtpMat(mm::Mat44& mat, const char*) const {
     return false;
 }
 
+AttachActorGf::AttachActorGf(const char* name, gf::GF_OBJ_HANDLE* handle) : AttachActorBase(name, handle), m_handle(handle) {}
+
 AttachActorGf::~AttachActorGf() {}
 
 void AttachActorGf::setEffectCaster(bool on, unsigned int effect) {
@@ -658,6 +660,8 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
 }
 
 void CamBase::update(const event::FrameInfo&) {}
+
+CamField::CamField(bool focal) : CamBase(focal) {}
 
 void CamField::update(const event::FrameInfo&) {}
 
@@ -3214,6 +3218,8 @@ Object::~Object() {
     }
 }
 
+ObjectTree::ObjectTree(const char* name) : Object(static_cast<OBJTYPE>(1), name) {}
+
 ObjectTree::~ObjectTree() {}
 
 Object* Object::searchByPath(const char* path) {
@@ -4519,12 +4525,6 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     m_afterImageParams[2] = param2;
     m_flags |= 8;
 }
-
-CharaEffectPlayer::~CharaEffectPlayer() {}
-
-CharaTarPlayerMot::~CharaTarPlayerMot() {}
-
-CharaTarPlayer::~CharaTarPlayer() {}
 
 void CharaWeightItem::create(gf::GfObj* obj, gf::AnimLayer layer, const char*, const char* name) {
     gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
@@ -10892,6 +10892,8 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
     }
 }
 
+SeObj::SeObj() : m_flags(0), m_time(0.0f), m_wait(0.0f), m_fadeOutWait(0.0f), m_fadeIn(0.0f), m_fadeOut(0.0f), m_volume(0.0f), m_pan(0.0f) {}
+
 SeObj::~SeObj() {
     if (m_handle.isValid()) {
         gf::GfSound::sys()->stopSe(m_handle, 0.0f);
@@ -12489,6 +12491,11 @@ bool StmPackData::OnFileEvent(ml::EventFileTh* event) {
     }
     return false;
 }
+
+// Switch 2 value-initialises both lists (the cuts' slots are cleared with one memset, the packs' one by one)
+StmPackMemory::StmPackMemory(mtl::ALLOC_HANDLE handle)
+    : m_flags(0), m_handle(handle), m_buffer(nullptr), m_pageNum(0), m_usedPage(0), m_freePage(0), m_cuts(), m_entry(0),
+      m_prio(0), m_entrySize(0), m_room(0), m_readCount(0), m_packs(), m_readPack(0), m_curPack(0) {}
 
 void StmPackMemory::loadStream(const char* name, const char* header, const char* data) {
     Pack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Pack(name);

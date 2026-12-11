@@ -16,6 +16,9 @@ public:
     // before its own table
     AttachActorBase(const char* name)
         : m_name(name), m_actor(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_mat(mm::Mat44::identity) {}
+    // inline: AttachActorGf's constructor (0x71000C5420) stores its handle as the actor before the identity matrix
+    AttachActorBase(const char* name, gf::GF_OBJ_HANDLE* actor)
+        : m_name(name), m_actor(actor), m_mat(mm::Mat44::identity) {}
     virtual ~AttachActorBase() {}  // slot 0
     virtual const char* getName() const;  // slot 2: returns m_name
     virtual void setEffectCaster(bool, unsigned int) = 0;  // slot 3

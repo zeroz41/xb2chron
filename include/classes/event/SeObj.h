@@ -14,8 +14,9 @@ namespace event {
 // field names are not the original's.
 class SeObj {
 public:
-    // inline: SeManager's constructor builds the 32 slots in place
-    SeObj() : m_flags(0) {}
+    // out of line on Switch 2 (0x7100103930, SeManager's constructor calls it for each slot; 2.0.0's SeObj::SeObj);
+    // Switch 2's also clears the name's length and the times, fades, volume and pan
+    SeObj();
     virtual ~SeObj();  // slot 0
     void exec(const FrameInfo& info);
     void draw(int, int, int);
