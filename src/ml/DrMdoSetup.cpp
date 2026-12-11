@@ -173,16 +173,16 @@ void DrMdoSetup::setShader(DrResMdoMat*, const MdsMatInfoHeader* info, const Mds
         if (tech->m_staticTexNum != 0) {
             const unsigned short* texIds =
                 reinterpret_cast<const unsigned short*>(m_pWrkMatRes->m_pTechData + tech->m_staticTexOfs);
-            for (int i = 0; i < tech->m_staticTexNum; i++) {
+            for (unsigned int i = 0; i < tech->m_staticTexNum; i++) {
                 unsigned int location = m_pDecExtTbl->getValGlobalParam(paramIdx + i);
                 (this->*s_pStaticTexture[texIds[i]])(info, location, texIdx);
             }
         }
-        paramIdx = tech->m_staticTexNum + tech->m_uniBkNum;
+        paramIdx = tech->m_uniBkNum + tech->m_staticTexNum;
         if (tech->m_staticImgNum != 0) {
             const unsigned short* imgIds =
                 reinterpret_cast<const unsigned short*>(m_pWrkMatRes->m_pTechData + tech->m_staticImgOfs);
-            for (int i = 0; i < tech->m_staticImgNum; i++) {
+            for (unsigned int i = 0; i < tech->m_staticImgNum; i++) {
                 unsigned int location = m_pDecExtTbl->getValGlobalParam(paramIdx + i);
                 (this->*s_pStaticImage[imgIds[i]])(info, location, 0);
             }
@@ -312,8 +312,8 @@ void DrMdoCtl::partsShadowBaseRender(const MdsMdlTopHeader* top) {
     const MdsMdlInfoHeader* info = reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
     for (int i = 0; i < num; i++, info++) {
         if ((info->m_shadowFlags & 0x40) && !(info->m_flags & 0x20000)) {
-            if (!((m_pWrkMatRes->m_pMatInfo + info->m_matIdx)->m_shdFlags & 0x4)) {
-                const MdsMatInfoHeader* mat = &m_pWrkMatRes->m_pMatInfo[info->m_matIdx];
+            const MdsMatInfoHeader* mat = &m_pWrkMatRes->m_pMatInfo[info->m_matIdx];
+            if (!(mat->m_shdFlags & 0x4)) {
                 m_pWrkMatRes->m_pVertex->setVertexBind(info->m_vtxBindIdx);
                 int matIdx = info->m_matIdx;
                 DrMdoShdSetShadow shd;
@@ -2202,12 +2202,12 @@ void DrMdoCtlMpf::setupMpf(const unsigned char* data) {
     m_pWorkBuf = static_cast<unsigned char*>(
         mtl::MemManager::allocate(m_pDrMan->m_allocHandle, size, 0x20, "no name", 0));
     m_pMpfWork = reinterpret_cast<DrMdoCtlMpfWork*>(m_pWorkBuf);
-    m_pMpfAuto = reinterpret_cast<DrMdoCtlMpfAuto*>(m_pWorkBuf + 0x48);
     new (m_pMpfWork) DrMdoCtlMpfWork();
+    m_pMpfAuto = reinterpret_cast<DrMdoCtlMpfAuto*>(m_pWorkBuf + 0x48);
     new (m_pMpfAuto) DrMdoCtlMpfAuto();
     m_pMpfInst = reinterpret_cast<DrMdoCtlMpfInst*>(m_pWorkBuf + 0x1B8);
-    m_pPosMpf = reinterpret_cast<DrResMdoSeamWrkPosMpf*>(m_pWorkBuf + 0x1D0);
     new (m_pMpfInst) DrMdoCtlMpfInst();
+    m_pPosMpf = reinterpret_cast<DrResMdoSeamWrkPosMpf*>(m_pWorkBuf + 0x1D0);
     m_pMpfInst->setupInstMpf(data);
     m_pPosMpf->setupMpfBasePos(data);
     DrMdoMpfMan* mpfMan = m_pDrMan->m_mdlMan->m_mpfMan;
@@ -2217,7 +2217,7 @@ void DrMdoCtlMpf::setupMpf(const unsigned char* data) {
     m_pRenderEntry = reinterpret_cast<RenderEntry*>(m_pWorkBuf + (used + 0x220));
     m_pRenderList = reinterpret_cast<RenderEntry**>(m_pRenderEntry + m_pWrkMatRes->m_pMdlData->m_infoTotal);
     if (mpf->m_autoOfs != 0) {
-        int ofs = used + 0x220 + m_pWrkMatRes->m_pMdlData->m_infoTotal * 4 + m_pWrkMatRes->m_mdlTopNum * 0x40;
+        int ofs = used + 0x220 + m_pWrkMatRes->m_mdlTopNum * 0x40 + m_pWrkMatRes->m_pMdlData->m_infoTotal * 4;
         ofs += (0x10 - ofs % 0x10) % 0x10;
         m_pMpfAuto->setupAutoMpf(data, data + mpf->m_autoOfs, m_pWorkBuf + ofs);
     }
@@ -2363,17 +2363,13 @@ void DrMdoSetup::updateMpfMatUniformBlock() {
         for (int i = 0; i < head->m_mpfParamNum; i++, param++) {
             grlib::CGLibDblUniformBlock* block = &m_pWrkMatRes->m_pMatUniformArray->m_pArray[static_cast<unsigned int>(i)];
             float* dst = reinterpret_cast<float*>(block->getBuff());
-            struct {
-                unsigned int m_val[6];
-                float m_zero[2];
-                float m_fade[4];
-            } buf;
+            MdsMatDataHeader::MpfMatUniform buf;
             buf.m_val[0] = param->m_val[0];
             buf.m_val[1] = param->m_val[1];
             buf.m_val[2] = param->m_val[2];
-            buf.m_val[3] = param->m_val[3] | param->m_shift << 4;
-            buf.m_val[4] = param->m_val[4];
-            buf.m_val[5] = param->m_val[5];
+            buf.m_bits = param->m_bits | param->m_shift << 4;
+            buf.m_val2[0] = param->m_val2[0];
+            buf.m_val2[1] = param->m_val2[1];
             buf.m_zero[0] = 0.0f;
             buf.m_zero[1] = 0.0f;
             float fadeNear = param->m_fadeNear;
@@ -2449,13 +2445,10 @@ void DrMdoCtlMpf::defMpfrender() {
         }
         const MdsMdlTopHeader* top = &m_pWrkMatRes->m_pMdlTop[i];
         const MdsMdlInfoHeader* infos = reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
-        for (;;) {
-            mpfDrawRender(i, &infos[entry->m_infoIdx], m_pMpfWork, inst);
-            unsigned int next = entry->m_next;
-            if (next == 0) {
-                break;
-            }
+        mpfDrawRender(i, &infos[entry->m_infoIdx], m_pMpfWork, inst);
+        for (unsigned int next = entry->m_next; next != 0; next = entry->m_next) {
             entry = &m_pRenderEntry[next - 1];
+            mpfDrawRender(i, &infos[entry->m_infoIdx], m_pMpfWork, inst);
         }
     }
     cache->setupAlphaBlend(0);
@@ -2482,13 +2475,10 @@ void DrMdoCtlMpf::defMpfZPreRender() {
         }
         const MdsMdlTopHeader* top = &m_pWrkMatRes->m_pMdlTop[i];
         const MdsMdlInfoHeader* infos = reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
-        for (;;) {
-            mpfZPrePassRender(i, &infos[entry->m_infoIdx], m_pMpfWork, inst);
-            unsigned int next = entry->m_next;
-            if (next == 0) {
-                break;
-            }
+        mpfZPrePassRender(i, &infos[entry->m_infoIdx], m_pMpfWork, inst);
+        for (unsigned int next = entry->m_next; next != 0; next = entry->m_next) {
             entry = &m_pRenderEntry[next - 1];
+            mpfZPrePassRender(i, &infos[entry->m_infoIdx], m_pMpfWork, inst);
         }
     }
 }
@@ -2679,12 +2669,12 @@ void DrMdoMpfMan::freeMemWork(_MPFWorkAutoInf* inf) {
     }
     if (link) {
         inf->m_flags = 0;
-        if (m_pFreeTail == nullptr) {
-            m_pFreeHead = inf;
-            inf->m_pPrev = nullptr;
-        } else {
+        if (m_pFreeTail != nullptr) {
             inf->m_pPrev = m_pFreeTail;
             m_pFreeTail->m_pNext = inf;
+        } else {
+            m_pFreeHead = inf;
+            inf->m_pPrev = nullptr;
         }
         inf->m_pNext = nullptr;
         m_pFreeTail = inf;
@@ -3333,7 +3323,7 @@ void DrMdoCtlNom::callShadowCacheUpdate(unsigned long bits) {
 }
 
 void DrMdoCtlNom::updateRimBloomCalcUniformBlock() {
-    MdoRimBloomWrk* wrk = getRimBloomWrk(2);
+    MdoRimBloomWrk* wrk = getRimBloomWrk(3);
     if (wrk == nullptr) {
         return;
     }
@@ -3346,10 +3336,10 @@ void DrMdoCtlNom::updateRimBloomCalcUniformBlock() {
         rate = rate > 1.0f ? 1.0f : rate;
         float inv = 1.0f - rate;
         if (on) {
-            buf[0] = mm::Vec4(rate * 0.1f + inv * wrk->m_color.r, rate * 0.1f + inv * wrk->m_color.g,
-                              rate * 0.1f + inv * wrk->m_color.b, 0.0f);
-            buf[1] = mm::Vec4(rate * 2.0f + inv * wrk->m_power, rate * 1.0f + inv * wrk->m_blackRatio,
-                              rate * 1.0f + inv * wrk->m_emissive, 0.0f);
+            buf[0] = mm::Vec4(wrk->m_color.r * inv + rate * 0.1f, wrk->m_color.g * inv + rate * 0.1f,
+                              wrk->m_color.b * inv + rate * 0.1f, 0.0f);
+            buf[1] = mm::Vec4(wrk->m_power * inv + rate * 2.0f, wrk->m_blackRatio * inv + rate * 1.0f,
+                              wrk->m_emissive * inv + rate * 1.0f, 0.0f);
         } else {
             buf[0] = mm::Vec4(inv * 0.0f + rate * 0.1f, inv * 0.0f + rate * 0.1f, inv * 0.0f + rate * 0.1f, 0.0f);
             buf[1] = mm::Vec4(inv * 1.0f + rate * 2.0f, inv * 0.0f + rate * 1.0f, inv * 0.0f + rate * 1.0f, 0.0f);
@@ -4016,20 +4006,21 @@ void DrMdoCtlPos::createThicknessRenderDisplayListSub(bool first) {
             continue;
         }
         const MdsMdlTopHeader* top = m_pWrkMatRes->m_pMdlTop + m_instList[i].m_topIdx;
-        arg.m_bill = false;
-        if (m_instList[i].m_flags & 1) {
-            arg.m_bill = true;
-        }
+        int billNum = m_instList[i].m_billNum;
         arg.m_count = m_instList[i].m_count + m_instList[i].m_start * 0x34;
-        arg.m_instances = num - m_instList[i].m_billNum;
-        arg.m_billNum = m_instList[i].m_billNum;
+        arg.m_bill = m_instList[i].m_flags & 1;
+        arg.m_instances = num - billNum;
+        arg.m_billNum = billNum;
         arg.m_billArg = m_instList[i].m_billArg;
         int partNum = top->m_infoNum;
-        arg.m_info = reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
-        for (int j = 0; j < partNum; j++, arg.m_info++) {
-            if ((arg.m_info->m_drawFlags & 0x8000) && (arg.m_info->m_flags & 0x24000) == 0x4000) {
+        const MdsMdlInfoHeader* part =
+            reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
+        arg.m_info = part;
+        for (int j = 0; j < partNum; j++) {
+            if ((part->m_drawFlags & 0x8000) && (part->m_flags & 0x24000) == 0x4000) {
                 partsInstanceThicknessRender(arg);
             }
+            arg.m_info = ++part;
         }
     }
 }
@@ -4899,16 +4890,19 @@ void DrMdoCtlSeamInstMap::createInstThicknessPassDisplayList(bool first) {
             m_pWrkMatRes->m_pVertex->beginVertexSetup();
             const MdsMdlTopHeader* top = &m_pWrkMatRes->m_pMdlTop[info->m_topIdx];
             int partNum = top->m_infoNum;
-            arg.m_info = reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
+            const MdsMdlInfoHeader* part =
+                reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
+            arg.m_info = part;
             arg.m_count = info->m_count;
             arg.m_instances = num;
             arg.m_billNum = 0;
             arg.m_billArg = 0;
-            for (int i = 0; i < partNum; i++, arg.m_info++) {
-                if ((m_pWrkMatRes->m_pResMat + arg.m_info->m_matIdx)->m_color.a > 0.0f &&
-                    (arg.m_info->m_drawFlags & 0x8000) && (arg.m_info->m_flags & 0x24000) == 0x4000) {
+            for (int i = 0; i < partNum; i++) {
+                if ((m_pWrkMatRes->m_pResMat + part->m_matIdx)->m_color.a > 0.0f && (part->m_drawFlags & 0x8000) &&
+                    (part->m_flags & 0x24000) == 0x4000) {
                     partsInstanceThicknessRender(arg);
                 }
+                arg.m_info = ++part;
             }
         }
     }

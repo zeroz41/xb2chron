@@ -188,12 +188,24 @@ struct MdsMatDataHeader {
     // One MPF material's parameters (0x34 bytes): DrMdoSetup::updateMpfMatUniformBlock writes them into the
     // material's uniform block. The type and field names are not the original's.
     struct MpfMatParam {
-        unsigned int m_val[6];  // 0x0: copied as they are; m_val[3] takes m_shift << 4 in
+        float m_val[3];  // 0x0: copied as they are (Switch 2 loads them as floats)
+        unsigned int m_bits;  // 0xC: copied with m_shift << 4 or'ed in
+        float m_val2[2];  // 0x10: copied as they are
         float m_fadeNear;  // 0x18: 7000 when the three floats are 0
         float m_fadeFar;  // 0x1C: 8000 when the three floats are 0
         float m_fadeScale;  // 0x20: 1 when the three floats are 0
         unsigned short m_shift;  // 0x24
         unsigned char pad_26[0xE];
+    };
+
+    // What updateMpfMatUniformBlock writes into an MPF material's uniform block (12 floats). The type and field
+    // names are not the original's.
+    struct MpfMatUniform {
+        float m_val[3];  // 0x0: MpfMatParam::m_val
+        unsigned int m_bits;  // 0xC: MpfMatParam::m_bits | m_shift << 4
+        float m_val2[2];  // 0x10: MpfMatParam::m_val2
+        float m_zero[2];  // 0x18
+        float m_fade[4];  // 0x20: near, 1 / (far - near + 1e-6), scale, 0
     };
 
     // 0x0: from the header's start, MdoWrkMatRes::m_pMatInfo (DrMdoCtlSeamMpfMap::readMpfMapCheck; the name is not
