@@ -10,13 +10,30 @@ class WaveChrData {
 public:
     unsigned char pad_0[0x20];
     int m_level;  // 0x20: GfComPropertyWaveEnemy::fn_71005B8770 returns it
-    unsigned char pad_24[0x14];
+    unsigned char pad_24[0x1];
+    unsigned char m_attr;  // 0x25: the element GfComPropertyWaveEnemy::fn_71005B8790 falls back to
+    unsigned char pad_26[0x2];
+    // 0x28: times m_effectRate / 100, the scale GfComPropertyWaveEnemy::fn_71005B9540 places its effect with
+    float m_effectScale;
+    unsigned char pad_2C[0xC];
     int m_hpMax;  // 0x38: GfComPropertyWaveEnemy::fn_71005B8780 returns it
-    unsigned char pad_3C[0x57];
+    unsigned char pad_3C[0xC];
+    // 0x48, 0x4C: what GfComPropertyWaveEnemy::fn_71005B87C0 / fn_71005B87D0 hand out; the damage code
+    // (fn_71005A5B70) picks one by the attack's kind (1: the first)
+    int m_defenseA;
+    int m_defenseB;
+    float m_resist;  // 0x50: GfComPropertyWaveEnemy::fn_71005B87E0's; the damage code scales by 1 - it
+    unsigned char pad_54[0x28];
+    unsigned int m_arrangeId;  // 0x7C: the CHR_EnArrange_MP row GfComPropertyWaveEnemy::fn_71005B9600 asks about
+    unsigned char pad_80[0x10];
+    unsigned short m_effectRate;  // 0x90: percent (see m_effectScale)
+    unsigned char pad_92[0x1];
     unsigned char m_icon;  // 0x93: the icon GfMenuWaveEnemyAdapter's type 5 shows
     bool m_altIcon;        // 0x94: shows icon 2 instead of m_icon
-    unsigned char m_kind;  // 0x95: 1 for one whose master's property answers GfComPropertyWaveEnemy::fn_71005B8800
-    unsigned char pad_96[0xA];
+    bool m_kind;  // 0x95: set for one whose master's property answers GfComPropertyWaveEnemy::fn_71005B8800
+    // 0x96: 1 for one that wears the "cmn_000_011" effect like a kind-1 one (GfComPropertyWaveEnemy::fn_71005B7D40)
+    unsigned char m_effectKind;
+    unsigned char pad_97[0x9];
 };
 }  // namespace gf
 

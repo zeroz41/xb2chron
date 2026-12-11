@@ -37,7 +37,7 @@ public:
     // takes damage off m_last while not broken; at 0 it breaks (fn_71005A5B70)
     void fn_71005B6900(int damage);
 
-    unsigned int m_max;  // 0x0: the enemy's "BodyTrunk"
+    int m_max;  // 0x0: the enemy's "BodyTrunk" (signed: GfComPropertyWaveEnemy::fn_71005B88F0 converts it with scvtf)
     int m_last;          // 0x4: what is left of m_max (signed: fn_71005B6900 tests it <= 0)
     float m_value;       // 0x8: the time broken (fn_71005B68B0 adds time steps); 1 - m_value / m_rate is the
                          // property's kind-1 gauge
@@ -89,10 +89,10 @@ struct WaveActParamTable {
     WaveActParam m_entries[15];
 };
 
-// Switch 2 only: one of the wave-battle enemy property's three countdowns at 0x490, with a flag in the countdown's tail
-// padding (stride 0xC; the property's code tests and clears it) (the name is not the original's).
+// Switch 2 only: one of the wave-battle enemy property's three countdowns at 0x490, with an element in the countdown's
+// tail padding (stride 0xC; the property's code tests and clears it) (the name is not the original's).
 struct WaveFlaggedCountdown : public GfWaveBattleStateData {
-    bool m_flag = false;  // 0xB
+    unsigned char m_attr = 0;  // 0xB: the element fn_71005B9200 starts it for
 };
 
 // Switch 2 only: a tableless 0x40-byte member of the wave-battle enemy property (0x510): 16 arts and their "ActNo"
@@ -104,9 +104,15 @@ public:
     ~WaveEnemyArts();  // fn_71005BF0B0 (does nothing)
 
     struct Entry {
+        // hands itself back (an empty function its callers keep the result of)
+        Entry& fn_71005BF3C0();
+
         unsigned short m_id;     // 0x0
         unsigned char m_actNo;   // 0x2: "ActNo" of the arts row
     };
+    // entry index (no bounds check)
+    Entry& fn_71005BF3B0(int index);
+
     Entry m_entries[16];
 };
 
@@ -174,6 +180,63 @@ public:
     int fn_71005B88F0() const;
     // the gauge of m_gaugeKind in percent (0..100)
     int fn_71005B8930() const;
+    // the chara data's two defenses (the damage code, fn_71005A5B70, picks one by the attack's kind) and resistance
+    int fn_71005B87C0() const;
+    int fn_71005B87D0() const;
+    float fn_71005B87E0() const;
+    // starts the attribute change for time (WaveAttrChange::fn_71005BF560)
+    bool fn_71005B8830(float time);
+    // the attribute change's state and whether an arts spent a use of it
+    unsigned char fn_71005B8840() const;
+    unsigned char fn_71005B8850() const;
+    // one step of the attribute change
+    void fn_71005B8860(const fw::UpdateInfo& info);
+    // the combo balls' fn_71005BD940, fn_71005BDE00 (adds a ball of attr), step and display
+    unsigned int fn_71005B88B0();
+    int fn_71005B88D0(unsigned char attr, unsigned char* out);
+    void fn_71005B88E0(const fw::UpdateInfo& info);
+    void fn_71005B9590(bool show);
+    // clears m_flags bits 0x1 and 0x80000, deletes the combo balls and the attribute change, releases the navi object
+    void fn_71005B7CC0();
+    // adds id to m_ids
+    void fn_71005B8E80(unsigned int id);
+    // where the object's enemy property shows element attr (its index in GfObjPropertyEnemy::m_resAttrList; 0 when
+    // it does not), and whether it shows any
+    unsigned int fn_71005B8EC0(unsigned char attr) const;
+    bool fn_71005B8F30() const;
+    // moves the kizuna line's ends to the two properties' m_linkPosition, and removes it
+    void fn_71005B9440();
+    void fn_71005B9470();
+    // creates the "cmn_000_024" effect (m_subEffect) unless there is one
+    void fn_71005B94B0();
+    // the chara data's CHR_EnArrange_MP "DropEtherID"
+    unsigned int fn_71005B9600() const;
+    // takes arts entry index of m_arts (its ActNo picks m_actIndex), drops the nav goal
+    void fn_71005B9940(int index);
+    // the navi object loses its move vector; then m_flags bit 0x20000, the nav goal dropped, or the nav goal set
+    void fn_71005B99C0();
+    void fn_71005B99F0();
+    void fn_71005B9A10(const mm::Vec3& position);
+    // creates the "cmn_000_011" effect (m_effect) for a kind-1 chara data or one with m_effectKind 1, unless there
+    // is one, and hands it to the object's effect caster
+    void fn_71005B7D40();
+    // where to move: the navi object's move vector while it has one, else the nav goal; returns whether there is one
+    bool fn_71005B8060(mm::Vec3& out) const;
+    // whether that (the navi move vector, else the nav goal) is off zero in x or z
+    bool fn_71005B8110() const;
+    // creates the kizuna line to the master's property for a kind-1 chara data unless there is one
+    void fn_71005B93C0();
+    // the position of m_followTarget's frame plus m_followOffset; whether there is that object
+    bool fn_71005B8530(mm::Vec3& out) const;
+    // the unit direction from this enemy to the followed position (fn_71005B8530's), zero where they meet
+    bool fn_71005B8430(mm::Vec3& out) const;
+    // takes element attr off the object's enemy property's shown elements
+    void fn_71005B8CA0(unsigned char attr);
+    // sets element attr's resistance flags (6) on the object's enemy property and starts the first idle countdown
+    // for it (m_valueA)
+    void fn_71005B9200(unsigned char attr);
+    // tells the effect caster the combo balls' element (its rim bloom message, 0x1000058) or none (0x1000059)
+    void fn_71005B92C0();
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)
