@@ -88,7 +88,7 @@ static inline void vmRetBoolSet(VMThread* pThread, bool value) {
 }
 
 // evt_eff.play
-static int fn_710065F768(VMThread* pThread) {
+static int fn_710075AED0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     float a3 = vmArgOmitChk(pThread, 3) ? 0.0f : (float)vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -133,7 +133,7 @@ static int fn_710065F768(VMThread* pThread) {
 }
 
 // evt_eff.kill
-static int fn_710065FE84(VMThread* pThread) {
+static int fn_710075B680(VMThread* pThread) {
     event::Param param;
     param.val(0).setBool(1);
     mm::mtl::Singleton<event::TodoManager>::getPtr()->add(&event::ScriptEffectKill::exec, param);
@@ -141,7 +141,7 @@ static int fn_710065FE84(VMThread* pThread) {
 }
 
 // evt_eff.playAnm
-static int fn_710065FFA0(VMThread* pThread) {
+static int fn_710075B7A0(VMThread* pThread) {
     const char* a1 = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     event::Param param;
@@ -152,7 +152,7 @@ static int fn_710065FFA0(VMThread* pThread) {
 }
 
 // evt_eff.moveTo
-static int fn_7100660108(VMThread* pThread) {
+static int fn_710075B910(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -171,7 +171,7 @@ static int fn_7100660108(VMThread* pThread) {
 }
 
 // evt_eff.turnTo
-static int fn_7100660390(VMThread* pThread) {
+static int fn_710075BBB0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -190,7 +190,7 @@ static int fn_7100660390(VMThread* pThread) {
 }
 
 // evt_eff.scale
-static int fn_710066062C(VMThread* pThread) {
+static int fn_710075BE60(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setF32(a1 * 0.01f);
@@ -199,7 +199,7 @@ static int fn_710066062C(VMThread* pThread) {
 }
 
 // evt_eff.colorTo
-static int fn_710066076C(VMThread* pThread) {
+static int fn_710075BFB0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -219,13 +219,13 @@ static int fn_710066076C(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B732E8).
 static VMPluginFunc s_evteffPlugin[] = {
-    {"play", fn_710065F768},
-    {"kill", fn_710065FE84},
-    {"playAnm", fn_710065FFA0},
-    {"moveTo", fn_7100660108},
-    {"turnTo", fn_7100660390},
-    {"scale", fn_710066062C},
-    {"colorTo", fn_710066076C},
+    {"play", fn_710075AED0},
+    {"kill", fn_710075B680},
+    {"playAnm", fn_710075B7A0},
+    {"moveTo", fn_710075B910},
+    {"turnTo", fn_710075BBB0},
+    {"scale", fn_710075BE60},
+    {"colorTo", fn_710075BFB0},
     {nullptr, nullptr},
 };
 

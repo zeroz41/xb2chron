@@ -613,7 +613,7 @@ void GmkMplusEnemyWaveList::debugDraw() const {
     m_subList.debugDraw();
 }
 
-unsigned char GmkEnemyInsts::BdatInfo::fn_710058356C(CBdatWrapper bdat, int row) {
+unsigned char GmkEnemyInsts::BdatInfo::fn_71006732C0(CBdatWrapper bdat, int row) {
     unsigned char groups = Bdat::getFlagVal(bdat.m_fp, "flag", row, "pop_smn") != 0;
     if (Bdat::getMember(bdat.m_fp, "pop_smn2") != nullptr && Bdat::getFlagVal(bdat.m_fp, "flag", row, "pop_smn2") != 0) {
         groups |= 2;
@@ -1936,7 +1936,7 @@ void setDispByGmkTypeAndGmkIdx(int gmkSetId, GmkType type, unsigned int idx, boo
         return;
     }
     if (AGmkBase* inst = list->getInst(idx)) {
-        fn_71005D3C54(*inst, false, disp);
+        fn_71006C5640(*inst, false, disp);
     }
 }
 
@@ -11128,7 +11128,7 @@ void GmkRoutedEnemy::dispose() {
 
 void GmkEnemy::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_targetPointName = static_cast<unsigned short>(Bdat::getValCheck(bdat.m_fp, "tagetpoint_name", row, 2));
-    m_smnGroups = GmkEnemyInsts::BdatInfo::fn_710058356C(bdat, row);
+    m_smnGroups = GmkEnemyInsts::BdatInfo::fn_71006732C0(bdat, row);
     m_dispR = Bdat::getVarType(bdat.m_fp, "ene_disp_r") == 2
                   ? static_cast<unsigned short>(Bdat::getValCheck(bdat.m_fp, "ene_disp_r", row, 2))
                   : static_cast<unsigned char>(Bdat::getValCheck(bdat.m_fp, "ene_disp_r", row, 1));

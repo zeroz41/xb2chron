@@ -1360,12 +1360,12 @@ int EnemyParameter::GetBGMID() const {
         if (pad_8ae != 0) {
             return pad_8ae;
         }
-        int bgm = fn_7100087A34(0);
+        int bgm = fn_7100089290(0);
         if (bgm < 0) {
             int count = 0;
             int rows[2];
             for (unsigned int party = 1; party < 3; party++) {
-                int row = fn_7100087A34(party);
+                int row = fn_7100089290(party);
                 if (row >= 0) {
                     rows[count++] = row;
                 }
@@ -1388,7 +1388,7 @@ int EnemyParameter::GetBGMID() const {
 }  // namespace btl
 
 namespace btl {
-int fn_7100087A34(unsigned int party) {
+int fn_7100089290(unsigned int party) {
     // the BDAT 0xB0 row each of the blades 0x452..0x457 brings, -1 for none. Proposed name, not the original's:
     // the symbols leave it unnamed (lbl_71009B7530)
     static const int s_bgmRows[6] = {0x52, 0x52, -1, -1, -1, 0x54};

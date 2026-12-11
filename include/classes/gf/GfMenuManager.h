@@ -110,7 +110,7 @@ public:
     // table's first id, createStartTutorial); 3.0.1 also reads the tutorial table 0x100 when
     // GfMenuObjUtil::isValidExpansion(3) holds and keeps its start_id in m_titleValue
     static bool startTutorial(unsigned int id);
-    static int getTutotialStartID();  // m_titleValue, 0 without a manager (one caller, fn_710066AA7C)
+    static int getTutotialStartID();  // m_titleValue, 0 without a manager (one caller, fn_71007674B0)
     // 2.0.0's symbols name it. What it does: false without a manager; else opens the given menu id
     // (GfMenuObjTips::start / registStartTutorialID when GfMenuObjUtil::isValidExpansion(3) holds, else
     // GfMenuObjBtlchTutorial::start / registStartTutorialID, creating UI layers 0x12E or 0x67/0x66 when

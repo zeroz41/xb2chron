@@ -1297,7 +1297,7 @@ bool GfGameManager::isSepiaFilter() {
     return false;
 }
 
-bool GfGameManager::fn_71002AC77C(unsigned int party) {
+bool GfGameManager::fn_7100309260(unsigned int party) {
     GfGameAoc* aoc = GfGameAoc::get();
     if (aoc && aoc->m_mode == 1) {
         GfObjAcc driver0(GfGameParty::getHandleDriver(party, static_cast<PTPOS>(0)));

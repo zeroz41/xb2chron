@@ -12,7 +12,7 @@ namespace fw {
 // table 0x7100B40D70; what an animation state machine resource's clips are bound with: per state machine pack,
 // its archive (resolvePackFiles), and the skeleton with its mirror and retarget mappers (bindSkeleton).
 // The field names are not the original's (the getters' and the constructor's argument tell them).
-// Switch 2 size 0x68 (constructor fn_7100159520 per the class's table and its stack use in gf::fn_7100540CC4).
+// Switch 2 size 0x68 (constructor fn_7100159520 per the class's table and its stack use in gf::fn_7100622B60).
 class AnimResAsmResolver : public ::anm::ResResolver {
 public:
     explicit AnimResAsmResolver(mm::mtl::IAllocator& allocator);

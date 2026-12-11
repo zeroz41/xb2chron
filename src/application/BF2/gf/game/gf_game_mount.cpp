@@ -367,11 +367,11 @@ void GfGameMount::attach(OPTMNT option, GF_OBJ_HANDLE* handle) {
         info->m_list = !first;
         m_weapon->m_useSecond = !first;
         GfMountManager::setAlphaMount(handle, m_attach, 0.0f);
-        m_weapon->fn_71002AE854();
+        m_weapon->fn_710030BD20();
         info->m_list = first;
         m_weapon->m_useSecond = first;
         GfMountManager::setAlphaMount(handle, m_attach, 1.0f);
-        m_weapon->fn_71002AE854();
+        m_weapon->fn_710030BD20();
     }
     for (int i = 0; i < 10; i++) {
         GfObjAcc acc(m_weapon->getObjHandles()[i]);
@@ -446,7 +446,7 @@ void GfGameMount::setWeaponOwner(GF_OBJ_HANDLE* owner) {
     }
 }
 
-void GfWeapon::fn_71002AE854() {
+void GfWeapon::fn_710030BD20() {
     for (int i = 0; i < 10; i++) {
         GfObj* obj = GfObjUtil::getObj(getObjHandles()[i]);
         if (obj == nullptr) {

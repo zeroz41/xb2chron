@@ -126,7 +126,7 @@ void GfMenuLocation::refreshLocatorFromQuest(unsigned int kind, unsigned int typ
                 break;
             }
             if (!GfQuestInfo::isCompleteTask(param) && GfQuestTask::isEnableTaskCondition(param) &&
-                !fn_71002EE5E0(*it, task)) {
+                !fn_7100354780(*it, task)) {
                 GfFieldLocator::CreateInfoByQuest createInfo;
                 createInfo.m_questId = *it;
                 createInfo.m_id = param.m_taskId;

@@ -14,7 +14,7 @@ namespace gf {
 enum GfCreateType : int {
     GF_CREATE_TYPE_0 = 0,
     GF_CREATE_TYPE_PARTY = 1,
-    // Switch 2 only: fn_71006328B0, the setup after setupForParty, stores it; isFollowObjNotReady and fn_71005260B8
+    // Switch 2 only: fn_71006328B0, the setup after setupForParty, stores it; isFollowObjNotReady and fn_71006051C0
     // test it with GF_CREATE_TYPE_PARTY
     GF_CREATE_TYPE_SW2_2 = 2,
     // Switch 2 only: fn_7100632900 stores it; GfGameParty::gevGameObjEnter/gevGameObjLeave return early for it and 7
@@ -38,7 +38,7 @@ enum GfCreateType : int {
 };
 
 // a party member's create types (the name is not the original's; Switch 2 adds GF_CREATE_TYPE_SW2_2:
-// isFollowObjNotReady tests 1..2, fn_71005260B8 the bits 0x806)
+// isFollowObjNotReady tests 1..2, fn_71006051C0 the bits 0x806)
 inline bool isPartyCreateType(int type) {
     return type == GF_CREATE_TYPE_PARTY || type == GF_CREATE_TYPE_SW2_2;
 }

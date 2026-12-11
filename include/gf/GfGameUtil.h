@@ -101,7 +101,7 @@ public:
     // (GfDataHana::isValid), the model name a GfBdatItem row of one of the blade's equipped orbs gives
     // (GfDataBlade::getEquipOrb by slot, getEquipOrbModel the name, getEquipOrbBlade the blade it is for, which must be
     // this blade); nullptr for none. getBladeModel falls back to SDataBlade::m_modelName.
-    static const char* fn_71002DEFBC(unsigned int blade);
+    static const char* fn_7100341B50(unsigned int blade);
     static const char* getSalvageDriverModel(unsigned int driver);  // the salvage setup passes its object id
     // the player party enters a battle (GfPlayComBattleStart retries it up to 3 seconds); handle -1 for none
     static bool enterPlayerBattle(bool flag, GF_OBJ_HANDLE* handle, bool flag2);
@@ -121,7 +121,7 @@ public:
     static void addExpInn(unsigned int exp);
     static void addExpBattle(unsigned int driver, unsigned int exp);
     // 2.0.0's symbols name it; SCOM_ADD_SP::exec calls it with (driver, value). What it does: addSp unless
-    // GfGameManager::isGameTypeIra holds; then fn_71002DBB58 on the ChrDr getChrIrGroupID value of the driver (of each
+    // GfGameManager::isGameTypeIra holds; then fn_710033E120 on the ChrDr getChrIrGroupID value of the driver (of each
     // of the ten party drivers for driver 0)
     static void addSpForObject(unsigned int driver, int sp);
     // Placeholder name: new in 3.0.1 (1.0.0's setFormationParam, 0x20C bytes, holds this loop itself), nothing names
@@ -129,14 +129,14 @@ public:
     // What it does: -1 for a trinity blade; else the index (0-8) of the first GfGamePlayerFormation player whose object
     // setup has the handle's party id (GfGameParty::getPartyId) and whose GfObjUtil::getObjType and getPartyPos equal
     // the handle's; -1 when none does.
-    static int fn_71002DE83C(GF_OBJ_HANDLE* handle);
+    static int fn_7100341150(GF_OBJ_HANDLE* handle);
     // 2.0.0's symbols name it. What it does: for a driver whose DataParamAcc is not scenario-masked, adds sp to its
     // skill points (GfDataDriver::addSkillPoint).
     static void addSp(unsigned int driver, int sp);
     // 2.0.0's symbols name it. A member because addSpForObject (its unit, right
     // before it) tail-calls it with its sp. What it does: for the DLC driver rows 0x11 to 0x19 whose GfBdatChrDr
     // getChrIrGroupID (of getChrDrIraParam) equals id and that are not GfDataDriver::isActivateUnuse, adds sp.
-    static void fn_71002DBB58(unsigned int id, int sp);
+    static void fn_710033E120(unsigned int id, int sp);
     // SCOM_ADD_IDEA::exec: (driver, its third value, value)
     static void addIdeaPoint(unsigned int driver, unsigned int type, int point);
     // SCOM_ADD_WP::exec, by its mode: 0 addWp, 1 and 3 addWpForObject (driver, its second value, value), 2 addWpForReserve (value)
@@ -299,7 +299,7 @@ public:
     // getMaxHpForUi. What it does: for a valid driver object whose driver row GfDataDriver::isIra accepts,
     // collects GfDataDriver::getIraFront(driver) and GfDataDriver::getIraBack's list of driver ids and replaces
     // the handle with the first one GfGameParty::getHandleDriverByBdatID gives a valid object for.
-    static void fn_71002DF8B0(gf::GF_OBJ_HANDLE*& handle);
+    static void fn_7100342520(gf::GF_OBJ_HANDLE*& handle);
     // whether the object is near enough for its name / info icon to show
     // how far from the interest position an object's name is shown (0 or less: never; isUiNameDistMatch squares it)
     static float getUiNameDist(gf::GF_OBJ_HANDLE* handle);
@@ -345,16 +345,16 @@ public:
     // getChrIrGroupID and GfBdatBtl::getBTL_IrGroupRevGroupRev; GfMenuCharDataAdapter::update_DR_ClassBuffLv uses it
     // for the add-on (isValidExpansion(3)) driver class.
     static unsigned int getGroupClass(unsigned int driver);
-    // 2.0.0's symbols name it. What it does: returns GfGameUtil::fn_71002DEFBC(blade) (a tail call);
+    // 2.0.0's symbols name it. What it does: returns GfGameUtil::fn_7100341B50(blade) (a tail call);
     // GfAssetSetup::setRefResource calls it.
     static const char* getAcceBladeModel(unsigned int blade);
     // 2.0.0's symbols name it. What it does: the model name of driver id from GfBdatChrDr (getChrDrModel2,
     // getChrDrCondition with GfGameCond::isGameCond, then BDAT columns by the driver's id), first trying
-    // fn_71002DF4C4(id, third argument); for driver 6 with the second argument set it also ORs in
+    // fn_71003420D0(id, third argument); for driver 6 with the second argument set it also ORs in
     // isInvalidMelefRetarget's result. GfAssetSetupDriver's getMdlFile/getArcFile pass (id, create type in {2, 3, 11},
     // create type == 3), GfAssetSetupNpc::getMdlFile (id, false, create type == 3) for ids below 26.
     static const char* getDriverModel(unsigned int driverId, bool createTypeIn2311, bool createType3);
-    // 2.0.0's symbols name it. What it does: fn_71002DF4C4(id, flag), where for driver 6 with the second argument set
+    // 2.0.0's symbols name it. What it does: fn_71003420D0(id, flag), where for driver 6 with the second argument set
     // flag also takes GfDataEvent::isInvalidMelefRetarget of GfGameEvent::getStartEventId() (as
     // GfGameUtil::getDriverModel does). GfAssetSetup::setRefResource calls it.
     static const char* getAcceDriverModel(unsigned int driverId, bool check, bool flag);
@@ -369,7 +369,7 @@ public:
     // GfGameScene::gevChangeScenarioFlag calls it.
     static void execClearMercenariesInHomuraHikari();
     // 2.0.0's symbols name it. What it does: for a handle other than -1, sets the alpha of its "medal" extra mesh
-    // (GfObjAcc::getExtMeshIdx, setExtMeshAlpha) to 1 when show is set, else 0; fn_7100543F98 calls it.
+    // (GfObjAcc::getExtMeshIdx, setExtMeshAlpha) to 1 when show is set, else 0; fn_7100626B40 calls it.
     static void dispLauraMedal(GF_OBJ_HANDLE* handle, bool show);
     // 2.0.0's symbols name it. What it does: appends driver ids to the list: 17..25 for which GfDataDriver::isIraFront
     // holds while GfDataUtil::isIra's flag is set, else 1..8 (5 left out while GfDataUtil::isVandammeDead holds);
@@ -388,7 +388,7 @@ public:
     // getOptionBuffer when GfManager::isExecModeAdvertize or isExecModeThater holds and TitleMain exists, else
     // GfDataManager::getDataOption(). GfArenaBattle::mapjumpForReturnFieldForObjCleanup / execBattleSequence copy 0x3C bytes
     // into it. 2.0.0's symbols name them (not in 1.0.0). What they do: GfGameUtil::isDispLauraMedal: whether
-    // GfDataUtil::getScenarioFlag() lies in 11100..11130 (caller fn_7100543F98).
+    // GfDataUtil::getScenarioFlag() lies in 11100..11130 (caller fn_7100626B40).
     // GfGameUtil::isNeedRetargetDriverResource / GfGameUtil::getNeedRetargetDriverId: whether a model name contains
     // "pc110601" (true / 6, else false / 0; GfAssetSetupEnemy::setup and GfAssetSetupNpc::setup call both).
     // GfGameUtil::playSeForPartySwitch: plays menu sound effect 0x2E (GfMenuObjUtil::playSE;
@@ -469,7 +469,7 @@ public:
     static bool isNeedRetargetDriverResource(const char* name);
     static int getNeedRetargetDriverId(const char* name);
     // 2.0.0's symbols name it. What it does: the twin of isAdvancedDifficulity (same code with item 25495 for 25496).
-    // Callers: TitleStateMainScreen::loadSaveDataForTitle, fn_7100154638 and GfMenuObjOption::initialize.
+    // Callers: TitleStateMainScreen::loadSaveDataForTitle, fn_710014FF80 and GfMenuObjOption::initialize.
     static bool isAdvancedGameOption();
     // 2.0.0's symbols name it. What it does: takes GfDataManager::getDataGame (TitleMain's save buffer + 0x10 in the
     // theater or advertise mode), and calls ItemCountLowLevel::getCount on its 0xE98D8 and 0x11D27C areas with 0x6398; GfMenuObjOption's

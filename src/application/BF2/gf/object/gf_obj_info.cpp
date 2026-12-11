@@ -44,7 +44,7 @@ void fn_7100544354(GfObj* obj, const mm::Vec3& pos, const mm::Vec3& rot) {
     transform->setup(info);
 }
 
-void fn_71005444A0(GfObj* obj, const char* name, mm::mtl::IntrusivePtr<fw::ForceCalculator> force) {
+void fn_7100626F70(GfObj* obj, const char* name, mm::mtl::IntrusivePtr<fw::ForceCalculator> force) {
     GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(obj->m_handle);
     GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
     GfComDynamics::SetupInfo info;
@@ -64,7 +64,7 @@ void fn_71005444A0(GfObj* obj, const char* name, mm::mtl::IntrusivePtr<fw::Force
     dynamics->setup(info);
 }
 
-void fn_710054473C(GfObj* obj) {
+void fn_71006270C0(GfObj* obj) {
     if (obj->findComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)->m_pose != nullptr) {
         GfComIK* ik = obj->getComponent<GfComIK>(gf::GFCOM_SLOT_IK);
         DataParamAcc acc(obj->m_handle);

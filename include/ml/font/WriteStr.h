@@ -29,6 +29,6 @@ public:
 // in the file's one 0x104-byte static buffer (a length, then the text) and points *out at the text; a three-byte
 // character goes through mlUTF16toSJIS, a byte below 0xE0 outside 0x81-0x98 is copied as it is, any other byte
 // with the one after it. print and calc_string_height convert their string with it.
-void fn_71006F4790(const char* str, const char** out);
+void fn_7100BA54A0(const char* str, const char** out);
 
 #endif

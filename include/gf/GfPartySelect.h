@@ -13,7 +13,7 @@ public:
     static void getDriverList(mm::mtl::FixedVector<unsigned short, 32>& list, LIST_TYPE type, unsigned int);
     // no symbol: adds the drivers of the party's members 0-2 that are set and not dummies (getDriverList calls it;
     // whether it is a member is not proven)
-    static void fn_71002BD018(mm::mtl::FixedVector<unsigned short, 32>& list);
+    static void fn_710031E160(mm::mtl::FixedVector<unsigned short, 32>& list);
 };
 }  // namespace gf
 

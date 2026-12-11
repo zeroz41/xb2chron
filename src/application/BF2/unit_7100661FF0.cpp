@@ -31,7 +31,7 @@ static const char* s_payText;
 static const char* s_payCancel;
 
 // evt_pay.begin
-static int fn_7100662004(VMThread* pThread) {
+static int fn_710075D940(VMThread* pThread) {
     s_payText = nullptr;
     s_payMoney.clear();
     s_paySelect.clear();
@@ -40,33 +40,33 @@ static int fn_7100662004(VMThread* pThread) {
 }
 
 // evt_pay.setText
-static int fn_7100662034(VMThread* pThread) {
+static int fn_710075D960(VMThread* pThread) {
     s_payText = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt_pay.setMoney
-static int fn_7100662064(VMThread* pThread) {
+static int fn_710075D9A0(VMThread* pThread) {
     unsigned int money = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     s_payMoney.push_back(money);
     return 0;
 }
 
 // evt_pay.setSelect
-static int fn_71006620E4(VMThread* pThread) {
+static int fn_710075D9F0(VMThread* pThread) {
     const char* select = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     s_paySelect.push_back(select);
     return 0;
 }
 
 // evt_pay.setCancel
-static int fn_7100662164(VMThread* pThread) {
+static int fn_710075DA40(VMThread* pThread) {
     s_payCancel = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt_pay.play
-static int fn_7100662198(VMThread* pThread) {
+static int fn_710075DA80(VMThread* pThread) {
     if (!mm::mtl::Singleton<event::UIManager>::getPtr()->openPayoffUI(s_payText, s_payMoney, s_paySelect,
                                                                        s_payCancel)) {
         vmWaitModeSet(pThread);
@@ -75,20 +75,20 @@ static int fn_7100662198(VMThread* pThread) {
 }
 
 // evt_pay.getResult
-static int fn_7100662238(VMThread* pThread) {
+static int fn_710075DB30(VMThread* pThread) {
     vmRetIntSet(pThread, mm::mtl::Singleton<event::UIManager>::getPtr()->getPayoffUI());
     return 1;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B734F8).
 static VMPluginFunc s_evtpayPlugin[] = {
-    {"begin", fn_7100662004},
-    {"setText", fn_7100662034},
-    {"setMoney", fn_7100662064},
-    {"setSelect", fn_71006620E4},
-    {"setCancel", fn_7100662164},
-    {"play", fn_7100662198},
-    {"getResult", fn_7100662238},
+    {"begin", fn_710075D940},
+    {"setText", fn_710075D960},
+    {"setMoney", fn_710075D9A0},
+    {"setSelect", fn_710075D9F0},
+    {"setCancel", fn_710075DA40},
+    {"play", fn_710075DA80},
+    {"getResult", fn_710075DB30},
     {nullptr, nullptr},
 };
 

@@ -65,7 +65,7 @@ public:
 // GfGameUtil::getDriverModel(driver, false, createType3); else when it is an attached party blade's CHR_Bl model it returns
 // GfGameUtil::getBladeModel(blade, false); else the name itself.
 // Callers pass m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS.
-const char* fn_71001BD044(const char* name, bool createType3);
+const char* fn_71001AD200(const char* name, bool createType3);
 }  // namespace gf
 
 #endif

@@ -17,7 +17,7 @@ namespace gf {
 // empty; when dbPath is set and the text holds "wp/", it drops the first three characters and inserts "db/" at
 // the start (FixStr<128>::insert). Callers pass a static FixStr<128>, their RefResource's name (an empty one when
 // none), GfAppend::getModelName/getMotionName and GfInitParam::pad_83.
-void fn_71001C0EE0(mm::mtl::FixStr<128>& out, const mm::mtl::FixStr<128>& file, const char* name, bool dbPath);
+void fn_71001B1C40(mm::mtl::FixStr<128>& out, const mm::mtl::FixStr<128>& file, const char* name, bool dbPath);
 
 // table 0x7100B442E8
 class GfAssetSetupWeapon : public ::gf::GfAssetSetup {

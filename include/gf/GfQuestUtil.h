@@ -34,7 +34,7 @@ struct GfQuestTaskLogResult {
 // the quests' helpers (functions, by their symbols)
 class GfQuestUtil {
 public:
-    // logs the task's item (fn_710030EB68 after a collect count changes, for a visible quest)
+    // logs the task's item (fn_71003772D0 after a collect count changes, for a visible quest)
     static void sendItemLog(const QuestTaskParam& param);
     static QuestID getLastOrderCategoryQuest(QTYPE type);
     // the last parent quest taken whose category (GfDataQuest::getQuestCategory) is not the type
@@ -91,7 +91,7 @@ public:
     // fills the reward with the rewards of that reward id (GfMenuObjShop's exchange tasks pass a QUEST_EXCHANGE row's
     // "Reward" and false); true when it has any
     static bool getReward(GfQuestReward& reward, unsigned int id, bool);
-    // gives the party the reward (gf::fn_71002EE640 passes an affinity chart reward)
+    // gives the party the reward (gf::fn_71003547F0 passes an affinity chart reward)
     static void execReward(const GfQuestReward& reward);
     // whether the enemy is one of the enemy group's 12 (GfBdatChrEnParam::getEnemyGroupEnemyID); false for no group
     static bool isEnemyGroup(unsigned int group, unsigned int enemy);
@@ -115,10 +115,10 @@ public:
 // a condition task's flag conditions: adds how many there are to total and how many hold to met; nothing when the
 // task is no condition task or its condition has a premise (GfQuestUtil::getMsgQuestTaskLog). Switch 2 returns no
 // value from it (Switch 1 returned whether it counted)
-void fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned int& met);
+void fn_710037DA10(const QuestTaskParam& param, unsigned int& total, unsigned int& met);
 // a condition task's first flag condition: its minimum and the flag's value capped at it; nothing when its first
 // condition is no flag (GfQuestUtil::getMsgQuestTaskLog). Switch 2 returns no value from it
-void fn_71003135E4(const QuestTaskParam& param, unsigned int& min, unsigned int& value);
+void fn_710037DD70(const QuestTaskParam& param, unsigned int& min, unsigned int& value);
 }  // namespace gf
 
 #endif

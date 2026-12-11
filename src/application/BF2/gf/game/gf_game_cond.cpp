@@ -127,24 +127,24 @@ bool GfGameCond::isFlag(unsigned int condition, bool* overMin, bool* underMax) {
 bool GfGameCond::isGameCondWithoutEnv(unsigned int condition) {
     CondQuery query(condition);
     query.m_withoutEnv = true;
-    return fn_71002A48D4(query);
+    return fn_71003004A0(query);
 }
 
 bool GfGameCond::isGameCond(unsigned int condition) {
     CondQuery query(condition);
-    return fn_71002A48D4(query);
+    return fn_71003004A0(query);
 }
 
 bool GfGameCond::isGameCondWithMap(unsigned int condition, unsigned int map) {
     CondQuery query(condition);
     query.m_map = map;
-    return fn_71002A48D4(query);
+    return fn_71003004A0(query);
 }
 
 bool GfGameCond::isGameCondWithBlade(unsigned int condition, unsigned int blade) {
     CondQuery query(condition);
     query.m_blade = blade;
-    return fn_71002A48D4(query);
+    return fn_71003004A0(query);
 }
 
 }  // namespace gf

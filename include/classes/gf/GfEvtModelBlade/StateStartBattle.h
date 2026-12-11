@@ -27,7 +27,7 @@ public:
         GfGameUtil::makeCommandBattle(command, true);
         mm::mtl::FixStr<32> state;
         GfGameUtil::makeStateBattle(state, owner->m_handle, true);
-        fn_710029C9B4(owner->m_handle, command, state);
+        fn_71002F7CB0(owner->m_handle, command, state);
         if (GfMountManager::getMountType(owner->m_handle, static_cast<GFATTACH>(0)) != 1) {
             GfMountManager::execMount(owner->m_handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(1));
         }

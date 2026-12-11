@@ -77,7 +77,7 @@ public:
     // fills list with the common blades 1197 to 1396 that are in use or unselectable
     static bool getListCommon(mm::mtl::FixedVector<unsigned short, 422>& list);
     // 2.0.0's symbols name it. What it does: walks the blade rows (local game flag 0xD860 picks the walk) adding blades
-    // to the list; returns a bool. Callers: SCOM_ACHIEV_INC::fn_71005645F0 (when GfDataUtil::isIra is false),
+    // to the list; returns a bool. Callers: SCOM_ACHIEV_INC::fn_710064E8A0 (when GfDataUtil::isIra is false),
     // GfMenuBladeList::setupFromDriver/setupFromReleasble/setupFromTeam, GfMenuObjUtil.
     static bool getListParty(mm::mtl::FixedVector<unsigned short, 422>& list);
     // 2.0.0's symbols name it. What it does: for the blades 0x464-0x46C returns blade - 0x453 (the DLC drivers
@@ -111,7 +111,7 @@ public:
     static unsigned int addCommonBlade(const SDataBlade& data);
     // Switch 2 placeholder (no symbol; between addRareBlade and addCommonBlade, which call it with the blade's creator
     // and the blade, as do GfDataDriver::setBlade and setActivateParty): the Switch 1 build's inline DataParamAcc /
-    // setActivateWeaponType / fn_7100244A44 step, run for each blade of a list TUnk_E43D70's fn_710062E2E0 fills for
+    // setActivateWeaponType / fn_710028FF80 step, run for each blade of a list TUnk_E43D70's fn_710062E2E0 fills for
     // the blade (for the blade alone when there is no TUnk_E43D70)
     static void fn_7100286FC0(int driver, unsigned int blade);
     static bool isActivateReserver(unsigned int blade);
@@ -123,7 +123,7 @@ public:
     // no symbol in any build: setActivateDriver and setActivateReserver end with it (a blade's data is set to type 1,
     // the blade is placed in the game's blade list). A member because it lives in GfDataBlade's unit among its
     // functions and only GfDataBlade's activate functions call it.
-    static bool fn_710023AEA4(unsigned int blade);
+    static bool fn_7100284F80(unsigned int blade);
     // 2.0.0's symbols name it. A member because it lives in GfDataBlade's unit among its functions (before
     // GfDataParty::isExistBlade) and takes a blade. What it does: false unless blades 1001 and 1002 are both or neither
     // in the party (GfDataParty::isExistBlade); then for 1001 whether isHikariCurrent, for 1002 whether not, false for
@@ -165,7 +165,7 @@ public:
     static bool getListForAchievement(mm::mtl::FixedVector<unsigned short, 422>& list);  // whether the list is not empty
     static unsigned int getKeyReleaseLevel(unsigned int blade);
     // 2.0.0's symbols name it. What it does: 0 for blade 0, else the blade's SDataBlade::m_gender (game data slot via
-    // getBladeIndex); fn_710028AF64 calls it.
+    // getBladeIndex); fn_71002E4B60 calls it.
     static unsigned int getGender(unsigned int blade);
     // GfBdatChrBl::isChrBlFlagFreeEngage(blade) for a blade row below getChrBlEnd, else false (GfMenuBladeList, the blade
     // set and release menus ask it)
@@ -213,14 +213,14 @@ public:
     // GfBdatBtl enhance effect has the condition flag (isBTL_EnhanceEffFlagCondition) unless keep is set.
     // GfDataEnemy::getValidEnhance carries it inline with keep set; GfDataDriver::getValidEnhance and the weapon
     // and skill enhance helpers call it.
-    static void fn_710024121C(mm::mtl::FixedVector<unsigned short, 64>& enhances, bool keep);
+    static void fn_710028C7C0(mm::mtl::FixedVector<unsigned short, 64>& enhances, bool keep);
     // no symbol in any build (between GfDataEnemy::getValidEnhance and setupSDataBladeAchievement): appends the
-    // GfBdatItem enhance of the blade's equipped weapon (weapon 0 for blade 0), filtered by fn_710024121C(keep).
+    // GfBdatItem enhance of the blade's equipped weapon (weapon 0 for blade 0), filtered by fn_710028C7C0(keep).
     // Callers: GfDataEnemy::getValidEnhance, GfDataDriver::getValidEnhance.
     static void fn_7100234FF8(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep);
     // no symbol in any build (follows fn_7100234FF8): appends the BTL skill enhances of the blade's three skills at
-    // their levels, filtered by fn_710024121C(keep). Callers: the three getValidEnhance functions.
-    static void fn_710023510C(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep);
+    // their levels, filtered by fn_710028C7C0(keep). Callers: the three getValidEnhance functions.
+    static void fn_710027C320(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep);
     // the blade's physical and ether defense bonus (Hana's from her role part); 0 for no blade
     static unsigned int getParmor(unsigned int blade);
     static unsigned int getEarmor(unsigned int blade);

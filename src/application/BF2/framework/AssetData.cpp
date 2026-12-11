@@ -131,7 +131,7 @@ AssetData* AssetData::AssignFromMemory(mm::mtl::IAllocator* allocator, const voi
 // Placeholder name: no symbol (a file-local function). A free function: it takes only the path and reads no object.
 // What it does: whether path contains ".arc", ".mot", ".pcefb", ".wiefb", ".stp", ".ssp" or "effect", tested in that
 // order; CreateFromCache keeps no asset of such a path as the one to clone.
-static bool fn_710015DEE0(const char* path) {
+static bool fn_710015A5D0(const char* path) {
     return strstr(path, ".arc") != nullptr || strstr(path, ".mot") != nullptr || strstr(path, ".pcefb") != nullptr ||
            strstr(path, ".wiefb") != nullptr || strstr(path, ".stp") != nullptr || strstr(path, ".ssp") != nullptr ||
            strstr(path, "effect") != nullptr;
@@ -145,7 +145,7 @@ AssetData* AssetData::CreateFromCache(mtl::ALLOC_HANDLE handle, const char* path
             asset->addRef();
             return asset;
         }
-        if (!fn_710015DEE0(path)) {
+        if (!fn_710015A5D0(path)) {
             source = asset;
         }
         asset = AssetManager::sys()->searchAsset(path, asset);
@@ -181,7 +181,7 @@ AssetData* AssetData::CreateFromCache(mm::mtl::IAllocator* allocator, const char
             asset->addRef();
             return asset;
         }
-        if (!fn_710015DEE0(path)) {
+        if (!fn_710015A5D0(path)) {
             source = asset;
         }
     }

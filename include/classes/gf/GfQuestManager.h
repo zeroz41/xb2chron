@@ -120,7 +120,7 @@ public:
     static void eventCheckTask(gf::QuestID id);
     // GfQuestTask::setupOrderTask passes an affinity chart quest and updateQuestTask's state (2 or more) when its
     // level is complete
-    // fn_710030EB68 passes a collect task whose count changed
+    // fn_71003772D0 passes a collect task whose count changed
     static void eventChangeTaskState(const QuestTaskParam& param);
     static void checkQuestComplete(gf::QuestID id, gf::QSTATE state);
     // the event* functions queue their parameters (kinds of QuestParam) for flushEventParam

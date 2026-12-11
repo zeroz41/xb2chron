@@ -452,7 +452,7 @@ const char* GfDataField::getFieldSkillVoice(unsigned int driver, unsigned int ca
     return voice;
 }
 
-void GfDataBlade::fn_710024121C(mm::mtl::FixedVector<unsigned short, 64>& enhances, bool keep) {
+void GfDataBlade::fn_710028C7C0(mm::mtl::FixedVector<unsigned short, 64>& enhances, bool keep) {
     GfBdatBtl* btl = GfBdatBtl::get();
     for (unsigned short* it = enhances.begin(); it != enhances.end();) {
         if (btl->isBTL_EnhanceEffFlagCondition(btl->getBTL_EnhanceEnhanceEffect(*it)) && !keep) {
@@ -2429,7 +2429,7 @@ bool GfDataBlade::setActivateReserver(unsigned int blade) {
             data.m_altBlades[0] = 0;
         }
     }
-    return fn_710023AEA4(blade);
+    return fn_7100284F80(blade);
 }
 
 bool GfDataBlade::isActivateReserver(unsigned int blade) {
@@ -5326,7 +5326,7 @@ const char* GfDataSound::getSeFileByWeaponType(unsigned int type) {
     return s_weaponTypeSeFiles[type];
 }
 
-// the event tables fn_710024EBD8 and getEventID walk: a GfDataBdat table id each, with a second value (100 in each;
+// the event tables fn_710029CB70 and getEventID walk: a GfDataBdat table id each, with a second value (100 in each;
 // nothing seen here reads it). The type and its names are not the original's (its constructor is not constexpr:
 // the static initialiser stores the pairs).
 struct EventBdat {
@@ -5371,7 +5371,7 @@ WeatherParam* GfDataMap::getWeatherParam(unsigned int map) {
     return &s_param;
 }
 
-unsigned int GfDataEvent::fn_710024EBD8(unsigned int event) {
+unsigned int GfDataEvent::fn_710029CB70(unsigned int event) {
     for (int i = 0; i < 5; i++) {
         unsigned char* fp = GfDataBdat::getFP(s_eventBdats[i].m_bdat);
         unsigned int top = Bdat::getIdTop(fp);
@@ -6374,19 +6374,19 @@ bool GfDataHana::isEquipCondenserParts(unsigned int hana, unsigned int item) {
 // one of the three condenser parts other than slot (3: none skipped) has the same enhance effect
 // (GfBdatBtl::getBTL_EnhanceEnhanceEffect of GfBdatItem::getITM_HanaAssistEnhance) as item; its one caller,
 // isExistSameEffectCondenserParts, passes a copy of the regular or the extend condenser parts.
-static bool fn_7100253AD4(const unsigned short* parts, unsigned int item, unsigned int slot);
+static bool fn_71002A3170(const unsigned short* parts, unsigned int item, unsigned int slot);
 
 bool GfDataHana::isExistSameEffectCondenserParts(unsigned int hana, unsigned int item, unsigned int slot, bool extend) {
     unsigned short parts[3];
     memcpy(parts, getEquipParts(hana)->m_condenserParts, sizeof(parts));
-    if (fn_7100253AD4(parts, item, extend ? 3 : slot)) {
+    if (fn_71002A3170(parts, item, extend ? 3 : slot)) {
         return true;
     }
     memcpy(parts, getEquipParts(hana)->m_extendCondenserParts, sizeof(parts));
-    return fn_7100253AD4(parts, item, extend ? slot : 3);
+    return fn_71002A3170(parts, item, extend ? slot : 3);
 }
 
-static bool fn_7100253AD4(const unsigned short* parts, unsigned int item, unsigned int slot) {
+static bool fn_71002A3170(const unsigned short* parts, unsigned int item, unsigned int slot) {
     GfBdatItem* bdat = GfBdatItem::get();
     GfBdatBtl* btl = GfBdatBtl::get();
     unsigned int effect = btl->getBTL_EnhanceEnhanceEffect(bdat->getITM_HanaAssistEnhance(item));
@@ -6613,7 +6613,7 @@ int GfDataEvent::getEventType(unsigned int eventId) {
     if (eventId == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(eventId));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(eventId));
     if (fp == nullptr) {
         return 0;
     }
@@ -6621,7 +6621,7 @@ int GfDataEvent::getEventType(unsigned int eventId) {
 }
 
 int GfDataEvent::getEventAfterScriptStartID(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -6629,7 +6629,7 @@ int GfDataEvent::getEventAfterScriptStartID(unsigned int event) {
 }
 
 const char* GfDataEvent::getEventAfterScriptName(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return nullptr;
     }
@@ -6690,7 +6690,7 @@ unsigned int GfDataEvent::getMapjumpID(unsigned int event) {
     if (event == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -7120,11 +7120,11 @@ void GfDataIdea::getIdeaAttribute(mm::mtl::FixedVector<unsigned int, 2>& attribu
 }
 
 bool GfDataParty::isPartyMember(unsigned int chara) {
-    return fn_710024BF60(chara, 10);
+    return fn_7100299580(chara, 10);
 }
 
 bool GfDataParty::isPartyBattleMember(unsigned int chara) {
-    return fn_710024BF60(chara, 3);
+    return fn_7100299580(chara, 3);
 }
 
 bool GfDataParty::isActivateMember(unsigned int chara) {
@@ -7159,7 +7159,7 @@ void GfDataParty::getIraParty(RQ_SETUP_PARTY& party, unsigned int id) {
     }
 }
 
-void GfDataDriver::fn_71002443AC(SDataDriver& data) {
+void GfDataDriver::fn_710028F560(SDataDriver& data) {
     unsigned int blade = getBlade(data, -1);
     if (blade == 0x3E9) {
         if (GfDataBlade::isHikariCurrent()) {
@@ -7183,7 +7183,7 @@ void GfDataDriver::fn_71002443AC(SDataDriver& data) {
 }
 
 void GfDataDriver::openDriverArtsForLevelup(unsigned int driver) {
-    fn_7100244A44(driver, 0, true);
+    fn_710028FF80(driver, 0, true);
 }
 
 unsigned int GfDataDriver::getBlade(const SDataDriver& data, int slot) {
@@ -7206,7 +7206,7 @@ unsigned int GfDataParty::getFixedHandleForBlade(unsigned int driver, int index)
 unsigned int GfDataParty::getFixedHandleForWeapon(unsigned int handle, int slot, unsigned int index, unsigned int driver) {
     if (driver >= 0x11 && driver <= 0x19) {
         do {
-            unsigned int type = fn_710024BCEC(driver);
+            unsigned int type = fn_71002992C0(driver);
             if (type == 1) {
                 driver = GfDataDriver::getIraFront(driver);
                 slot = 1;
@@ -7836,7 +7836,7 @@ unsigned int GfDataEvent::getBladeIdByEnentId(unsigned int event) {
 }
 
 unsigned int GfDataEvent::getEventZone(mm::Vec3& pos, unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -7855,7 +7855,7 @@ unsigned int GfDataEvent::getEventZone(mm::Vec3& pos, unsigned int event) {
 }
 
 bool GfDataEvent::getMapJumpPosition(mm::Vec3& pos, float& angle, unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return false;
     }
@@ -7872,7 +7872,7 @@ bool GfDataEvent::getMapJumpPosition(mm::Vec3& pos, float& angle, unsigned int e
 }
 
 bool GfDataEvent::isInvalidMelefRetarget(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return false;
     }
@@ -8583,7 +8583,7 @@ bool GfDataParty::empty() {
 
 unsigned int GfDataParty::getFixedHandleForDriver(unsigned int handle, unsigned int driver) {
     if (driver - 0x11 < 9) {
-        switch (fn_710024BCEC(driver)) {
+        switch (fn_71002992C0(driver)) {
         case 1:
             return getFixedHandleForBlade(handle, 0);
         case 2:
@@ -8593,7 +8593,7 @@ unsigned int GfDataParty::getFixedHandleForDriver(unsigned int handle, unsigned 
     return handle;
 }
 
-unsigned int GfDataParty::fn_710024BCEC(unsigned int driver) {
+unsigned int GfDataParty::fn_71002992C0(unsigned int driver) {
     GfBdatChrDr* bdat = GfBdatChrDr::get();
     unsigned int ira = bdat->getChrDrIraParam(driver);
     if (ira != 0) {
@@ -9048,7 +9048,7 @@ unsigned int GfDataMap::getErasedEthCloudNum() {
 }
 
 unsigned int GfDataEvent::getEventScenario(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -9405,14 +9405,14 @@ void GfDataBlade::fn_7100234FF8(mm::mtl::FixedVector<unsigned short, 64>& enhanc
     if (enhance != 0) {
         mm::mtl::FixedVector<unsigned short, 64> list;
         list.push_back(enhance);
-        fn_710024121C(list, keep);
+        fn_710028C7C0(list, keep);
         for (unsigned short* it = list.begin(); it != list.end(); ++it) {
             enhances.push_back(*it);
         }
     }
 }
 
-void GfDataBlade::fn_710023510C(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep) {
+void GfDataBlade::fn_710027C320(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep) {
     GfBdatBtl* btl = GfBdatBtl::get();
     mm::mtl::FixedVector<unsigned short, 64> list;
     for (int i = 0; i < 3; i++) {
@@ -9426,7 +9426,7 @@ void GfDataBlade::fn_710023510C(mm::mtl::FixedVector<unsigned short, 64>& enhanc
             }
         }
     }
-    fn_710024121C(list, keep);
+    fn_710028C7C0(list, keep);
     for (unsigned short* it = list.begin(); it != list.end(); ++it) {
         enhances.push_back(*it);
     }

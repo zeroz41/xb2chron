@@ -61,7 +61,7 @@ public:
     // What it does (step): adds dt to m_timer; past m_waitTime it pops the game object (createTboxGobInst) when there is
     // none and goes to seqWait.
     void seqWaitPop(float);
-    // What it does (caller gmk::fn_71005D3C54): applies m_isDispOn to the game object's display flag 8 and to its
+    // What it does (caller gmk::fn_71006C5640): applies m_isDispOn to the game object's display flag 8 and to its
     // GfComBehaviorGmk collision.
     void validateDisp() const;
     // What it does: creates the game object (BDAT columns, setDisp, GfObjSetupGimmick); called by seqWaitPop.

@@ -611,7 +611,7 @@ void GfSelectBlade::resetDefaultBladeForDebug(GF_OBJ_HANDLE* handle) {
     order.m_current[2] = order.m_default[2];
 }
 
-void GfPartySelect::fn_71002BD018(mm::mtl::FixedVector<unsigned short, 32>& list) {
+void GfPartySelect::fn_710031E160(mm::mtl::FixedVector<unsigned short, 32>& list) {
     for (unsigned int i = 0; i < 3; ++i) {
         unsigned int driver = GfDataParty::getDriver(i, static_cast<PTPOS>(0));
         if (driver != 0 && !GfDataDriver::isDummyDriver(driver)) {
@@ -1236,7 +1236,7 @@ void GfGameParty::setupPartyPositionByPartyPosition(const GfPartyPosInfo& info) 
                 setup->m_initialPos = pos.m_pos;
                 setup->pad_30 = mm::Vec3(0.0f, rotY, 0.0f);
             } else {
-                fn_71002BBEA8(handle, info);
+                fn_710031CC20(handle, info);
             }
         }
         ++hierarchy;

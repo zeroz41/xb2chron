@@ -180,7 +180,7 @@ public:
     // positive count of an item GfDataItem::isNoMultiple marks; adds (GfItemBox::addItem) or removes
     // (GfItemBox::decItem) the count, or with a non-zero handle sets that entry (decItem); marks a gained
     // item with GfDataItem::setNoMultiple; unless silent, calls GfEvent::callItemAdd.
-    static bool fn_71002FA968(unsigned int item, int count, bool silent, GfItemHandle handle);
+    static bool fn_710035E990(unsigned int item, int count, bool silent, GfItemHandle handle);
     // count of the item into the party's box without the event call
     static bool addItemBoxWithSilent(unsigned int item, int count);
     static int getItemBoxCountWithoutEquip(unsigned int item);

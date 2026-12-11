@@ -25,7 +25,7 @@ static inline void vmRetIntSet(VMThread* pThread, int value) {
 }
 
 // evt_rand.play
-static int fn_7100662B40(VMThread* pThread) {
+static int fn_710075E550(VMThread* pThread) {
     int no = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     if (!mm::mtl::Singleton<event::RandManager>::getPtr()->play(no)) {
         vmWaitModeSet(pThread);
@@ -35,7 +35,7 @@ static int fn_7100662B40(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B735D8).
 static VMPluginFunc s_evtrandPlugin[] = {
-    {"play", fn_7100662B40},
+    {"play", fn_710075E550},
     {nullptr, nullptr},
 };
 
@@ -44,7 +44,7 @@ void pluginEvtRandRegist() {
 }
 
 // evt_se.play
-static int fn_7100662C04(VMThread* pThread) {
+static int fn_710075E630(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     const char* name = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     float p0 = vmArgOmitChk(pThread, 3) ? 0.0f : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -56,7 +56,7 @@ static int fn_7100662C04(VMThread* pThread) {
 }
 
 // evt_se.changeVolume
-static int fn_7100662DBC(VMThread* pThread) {
+static int fn_710075E850(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int volume = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int frame = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -65,7 +65,7 @@ static int fn_7100662DBC(VMThread* pThread) {
 }
 
 // evt_se.pan
-static int fn_7100662EAC(VMThread* pThread) {
+static int fn_710075E960(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int pan = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     float frame = vmArgOmitChk(pThread, 3) ? 0.0f : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -76,9 +76,9 @@ static int fn_7100662EAC(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B735F8).
 static VMPluginFunc s_evtsePlugin[] = {
-    {"play", fn_7100662C04},
-    {"changeVolume", fn_7100662DBC},
-    {"pan", fn_7100662EAC},
+    {"play", fn_710075E630},
+    {"changeVolume", fn_710075E850},
+    {"pan", fn_710075E960},
     {nullptr, nullptr},
 };
 
@@ -93,7 +93,7 @@ static int s_selType;
 static const char* s_selText;
 
 // evt_sel.begin
-static int fn_7100663008(VMThread* pThread) {
+static int fn_710075EB00(VMThread* pThread) {
     s_selType = vmArgOmitChk(pThread, 1) ? 0 : vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     s_selText = nullptr;
     s_selItem.clear();
@@ -101,20 +101,20 @@ static int fn_7100663008(VMThread* pThread) {
 }
 
 // evt_sel.setText
-static int fn_7100663070(VMThread* pThread) {
+static int fn_710075EB70(VMThread* pThread) {
     s_selText = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt_sel.setItem
-static int fn_71006630A4(VMThread* pThread) {
+static int fn_710075EBB0(VMThread* pThread) {
     const char* item = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     s_selItem.push_back(item);
     return 0;
 }
 
 // evt_sel.play
-static int fn_7100663124(VMThread* pThread) {
+static int fn_710075EC00(VMThread* pThread) {
     event::ObjectChara* obj =
         static_cast<event::ObjectChara*>(mm::mtl::Singleton<event::ObjectManager>::getPtr()->getActive(2));
     event::CharaObj* chara = obj != nullptr ? obj->m_chara : nullptr;
@@ -126,18 +126,18 @@ static int fn_7100663124(VMThread* pThread) {
 }
 
 // evt_sel.getResult
-static int fn_7100663254(VMThread* pThread) {
+static int fn_710075ED30(VMThread* pThread) {
     vmRetIntSet(pThread, mm::mtl::Singleton<event::SelectManager>::getPtr()->getResult());
     return 1;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73638).
 static VMPluginFunc s_evtselPlugin[] = {
-    {"begin", fn_7100663008},
-    {"setText", fn_7100663070},
-    {"setItem", fn_71006630A4},
-    {"play", fn_7100663124},
-    {"getResult", fn_7100663254},
+    {"begin", fn_710075EB00},
+    {"setText", fn_710075EB70},
+    {"setItem", fn_710075EBB0},
+    {"play", fn_710075EC00},
+    {"getResult", fn_710075ED30},
     {nullptr, nullptr},
 };
 

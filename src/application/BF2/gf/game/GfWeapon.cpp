@@ -607,7 +607,7 @@ int GfGameUtilCloudSea::getCloudSea() {
     return GfFieldWeather::getCurrentCloudSea();
 }
 
-void fn_71002E8CD4(unsigned int item) {
+void fn_710034D800(unsigned int item) {
     unsigned int begin;
     unsigned int end;
     if (item != 0 &&
@@ -677,7 +677,7 @@ const char* GfGameUtil::getAcceDriverModel(unsigned int driverId, bool check, bo
     if (check && driverId == 6) {
         flag = flag | GfDataEvent::isInvalidMelefRetarget(GfGameEvent::getStartEventId());
     }
-    return fn_71002DF4C4(driverId, flag);
+    return fn_71003420D0(driverId, flag);
 }
 
 const char* GfGameUtil::getSalvageDriverModel(unsigned int driver) {
@@ -689,7 +689,7 @@ const char* GfGameUtil::getSalvageDriverModel(unsigned int driver) {
 }
 
 unsigned int GfGameUtil::getNowHp(GF_OBJ_HANDLE* handle, unsigned int type, unsigned int id) {
-    fn_71002DF8B0(handle);
+    fn_7100342520(handle);
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
         if (GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfStatusProperty* status = property->m_status.get()) {
@@ -724,7 +724,7 @@ void GfGameUtil::changeStopLayer(GF_OBJ_HANDLE* handle, bool stop) {
     }
 }
 
-void GfGameUtil::fn_71002DF8B0(GF_OBJ_HANDLE*& handle) {
+void GfGameUtil::fn_7100342520(GF_OBJ_HANDLE*& handle) {
     DataParamAcc acc(handle);
     if (GfObjUtil::isValid(handle) && acc.getObjType() == 3 &&
         GfDataDriver::isIra(acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0)) {
@@ -742,7 +742,7 @@ void GfGameUtil::fn_71002DF8B0(GF_OBJ_HANDLE*& handle) {
 }
 
 unsigned int GfGameUtil::getMaxHp(GF_OBJ_HANDLE* handle, unsigned int type, unsigned int id) {
-    fn_71002DF8B0(handle);
+    fn_7100342520(handle);
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
         if (GfComProperty* property = obj->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY)) {
             if (GfStatusProperty* status = property->m_status.get()) {
@@ -755,7 +755,7 @@ unsigned int GfGameUtil::getMaxHp(GF_OBJ_HANDLE* handle, unsigned int type, unsi
 }
 
 bool GfGameUtil::getNowHpForUi(GF_OBJ_HANDLE* handle, unsigned int* hp) {
-    fn_71002DF8B0(handle);
+    fn_7100342520(handle);
     GfObjProperty* property = GfObjUtil::getProperty(handle);
     if (property == nullptr || property->m_character == nullptr) {
         return false;
@@ -811,7 +811,7 @@ void GfGameUtil::levelupForEnemy(GF_OBJ_HANDLE* handle, unsigned int add) {
 
 
 bool GfGameUtil::getMaxHpForUi(GF_OBJ_HANDLE* handle, unsigned int* hp) {
-    fn_71002DF8B0(handle);
+    fn_7100342520(handle);
     GfObjProperty* property = GfObjUtil::getProperty(handle);
     if (property == nullptr || property->m_character == nullptr) {
         return false;
@@ -863,10 +863,10 @@ void GfGameUtil::changeHikariCurrent(bool hikari) {
 
 void GfGameUtil::addTrusuPointByLastKizunaTalk() {
     mm::mtl::FixedVector<unsigned short, 422> list;
-    fn_71002E2CE4(list, 1);
-    fn_71002E2CE4(list, 2);
-    fn_71002E2CE4(list, 6);
-    fn_71002E2CE4(list, 3);
+    fn_7100345840(list, 1);
+    fn_7100345840(list, 2);
+    fn_7100345840(list, 6);
+    fn_7100345840(list, 3);
     if (std::find(list.begin(), list.end(), 1001) == list.end()) {
         list.push_back(1001);
     }
@@ -890,7 +890,7 @@ void GfGameUtil::addTrusuPointByLastKizunaTalk() {
     }
 }
 
-void fn_71002E2CE4(mm::mtl::FixedVector<unsigned short, 422>& list, unsigned int driver) {
+void fn_7100345840(mm::mtl::FixedVector<unsigned short, 422>& list, unsigned int driver) {
     for (int slot = 0; slot < 3; slot++) {
         unsigned int blade = GfDataDriver::getBlade(driver, slot);
         if (blade != 0 && !GfDataBlade::isDummyBlade(blade)) {
@@ -1516,18 +1516,18 @@ void GfGameUtil::addSpForObject(unsigned int driver, int sp) {
     }
     if (driver != 0) {
         GfBdatChrDr* bdat = mm::mtl::PtrSingleton<GfBdatChrDr>::sys();
-        fn_71002DBB58(bdat->getChrIrGroupID(bdat->getChrDrIraParam(driver)), sp);
+        fn_710033E120(bdat->getChrIrGroupID(bdat->getChrDrIraParam(driver)), sp);
         return;
     }
     for (unsigned int i = 0; i < 10; i++) {
         if (unsigned int id = GfGameParty::getDriverBdatId(i, static_cast<PTPOS>(0))) {
             GfBdatChrDr* bdat = mm::mtl::PtrSingleton<GfBdatChrDr>::sys();
-            fn_71002DBB58(bdat->getChrIrGroupID(bdat->getChrDrIraParam(id)), sp);
+            fn_710033E120(bdat->getChrIrGroupID(bdat->getChrDrIraParam(id)), sp);
         }
     }
 }
 
-void GfGameUtil::fn_71002DBB58(unsigned int id, int sp) {
+void GfGameUtil::fn_710033E120(unsigned int id, int sp) {
     GfBdatChrDr* bdat = mm::mtl::PtrSingleton<GfBdatChrDr>::sys();
     bool found = false;
     for (unsigned int driver = 0x11; driver < 0x1A; driver++) {
@@ -2015,7 +2015,7 @@ bool GfGameUtil::isTurnEnd(GF_OBJ_HANDLE* handle) {
     return false;
 }
 
-int GfGameUtil::fn_71002DE83C(GF_OBJ_HANDLE* handle) {
+int GfGameUtil::fn_7100341150(GF_OBJ_HANDLE* handle) {
     if (GfObjUtil::isTrinityBlade(handle)) {
         return -1;
     }
@@ -2639,7 +2639,7 @@ bool GfGameUtil::enterPlayerBattle(bool flag, GF_OBJ_HANDLE* handle, bool flag2)
 
 const char* GfGameUtil::getBladeModel(unsigned int blade, bool flag) {
     if (GfGameManager::fn_7100305E50()) {  // Switch 2: the CHR_Bl_MP row's model
-        const char* name = fn_71002DEFBC(blade);
+        const char* name = fn_7100341B50(blade);
         const GfBdatChrBlMP* mp = mm::mtl::PtrSingleton<GfBdatChrBlMP>::sys();
         int row = mp->fn_71001F4B20(blade);
         if (name == nullptr) {
@@ -2648,7 +2648,7 @@ const char* GfGameUtil::getBladeModel(unsigned int blade, bool flag) {
         return name;
     }
     SDataBlade* data = GfDataBlade::getSDataBlade(blade);
-    const char* name = fn_71002DEFBC(blade);
+    const char* name = fn_7100341B50(blade);
     if (name == nullptr) {
         name = data->m_modelName;
     }
@@ -2659,7 +2659,7 @@ const char* GfGameUtil::getBladeModel(unsigned int blade, bool flag) {
 }
 
 const char* GfGameUtil::getAcceBladeModel(unsigned int blade) {
-    return GfGameUtil::fn_71002DEFBC(blade);
+    return GfGameUtil::fn_7100341B50(blade);
 }
 
 const char* GfGameUtil::getBladeMotion(unsigned int blade, bool flag) {
@@ -2679,7 +2679,7 @@ const char* GfGameUtil::getDriverModel(unsigned int driverId, bool createTypeIn2
     if (createTypeIn2311 && driverId == 6) {
         createType3 = createType3 | GfDataEvent::isInvalidMelefRetarget(GfGameEvent::getStartEventId());
     }
-    const char* name = fn_71002DF4C4(driverId, createType3);
+    const char* name = fn_71003420D0(driverId, createType3);
     if (name != nullptr) {
         return name;
     }
@@ -2697,7 +2697,7 @@ const char* GfGameUtil::getDriverModel(unsigned int driverId, bool createTypeIn2
     return bdat->getChrDrModel(driverId);
 }
 
-const char* fn_71002DF4C4(unsigned int driverId, bool flag) {
+const char* fn_71003420D0(unsigned int driverId, bool flag) {
     GfBdatItem* bdat = mm::mtl::PtrSingleton<GfBdatItem>::sys();
     for (unsigned int slot = 0; slot < 3; slot++) {
         unsigned int acce = GfDataDriver::getEquipAcce(driverId, slot);
@@ -3186,25 +3186,25 @@ void GfGameUtilHana::setupDefaultParts(unsigned int blade) {
     if (!GfDataHana::isValid(blade)) return;
     if (GfDataBlade::getSDataBlade(blade)->m_equipHana.m_roleParts != 0) return;
     if (unsigned int item = GfDataHana::getDefaultRoleParts(blade)) {
-        fn_71002E8CD4(item);
+        fn_710034D800(item);
         GfItemUtil::addItemBox(item, 1);
         execEquipRoleParts(blade, item, GfItemUtil::getNoEquipItemHandle(item));
     }
     if (unsigned int item = GfDataHana::getDefaultAttributeParts(blade)) {
-        fn_71002E8CD4(item);
+        fn_710034D800(item);
         GfItemUtil::addItemBox(item, 1);
         execEquipAttributeParts(blade, item, GfItemUtil::getNoEquipItemHandle(item));
     }
     for (unsigned int i = 0; i < GfDataHana::getNartsNum(blade); i++) {
         if (unsigned int item = GfDataHana::getDefaultNArtsParts(blade, i)) {
-            fn_71002E8CD4(item);
+            fn_710034D800(item);
             GfItemUtil::addItemBox(item, 1);
             execEquipNArtsParts(blade, item, GfItemUtil::getNoEquipItemHandle(item), i);
         }
     }
     for (unsigned int i = 0; i < GfDataHana::getCondenserNum(blade); i++) {
         if (unsigned int item = GfDataHana::getDefaultCondenserParts(blade, i)) {
-            fn_71002E8CD4(item);
+            fn_710034D800(item);
             GfItemUtil::addItemBox(item, 1);
             execEquipCondenserParts(blade, item, GfItemUtil::getNoEquipItemHandle(item), i);
         }
@@ -3268,7 +3268,7 @@ static inline SDataOption* getActiveOptionData() {
     return GfDataManager::getDataOption();
 }
 
-bool fn_71002EE5E0(QuestID quest, unsigned int task) {
+bool fn_7100354780(QuestID quest, unsigned int task) {
     if (quest.m_id == 0x8FD) {
         return true;
     }
@@ -3276,7 +3276,7 @@ bool fn_71002EE5E0(QuestID quest, unsigned int task) {
     return quest.m_id == 0x80B && task == 1;
 }
 
-void fn_71002EE640(unsigned int blade) {
+void fn_71003547F0(unsigned int blade) {
     if (!GfGameManager::isGameTypeIra() || GfDataBlade::getTrustRank(blade) != 5) {
         return;
     }
@@ -3291,7 +3291,7 @@ void fn_71002EE640(unsigned int blade) {
     }
 }
 
-bool fn_71002EE72C(unsigned int blade) {
+bool fn_7100354910(unsigned int blade) {
     if (!GfGameManager::isGameTypeIra() || GfDataBlade::getTrustRank(blade) != 5) {
         return false;
     }
@@ -3346,7 +3346,7 @@ void GfGameUtilSaveData::getSaveDataMenuInfo(SaveMenuInfo& info) {
     } else {
         save = GfGameSave::getIraGameSaveData();
     }
-    fn_71002EAF78(info, save);
+    fn_71003504E0(info, save);
 }
 
 bool GfGameUtil::isDispSinMask() {

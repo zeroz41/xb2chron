@@ -97,7 +97,7 @@ static inline void vmRetBoolSet(VMThread* pThread, bool value) {
 static event::Object* s_createdObj;
 
 // evt_setup.talk
-static int fn_710066332C(VMThread* pThread) {
+static int fn_710075EE20(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     if (s_createdObj == nullptr) {
         s_createdObj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->createGfObjTalk(name);
@@ -107,7 +107,7 @@ static int fn_710066332C(VMThread* pThread) {
 }
 
 // evt_setup.walk
-static int fn_71006633E0(VMThread* pThread) {
+static int fn_710075EED0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -119,7 +119,7 @@ static int fn_71006633E0(VMThread* pThread) {
 }
 
 // evt_setup.pc
-static int fn_71006634F8(VMThread* pThread) {
+static int fn_710075EFF0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -132,7 +132,7 @@ static int fn_71006634F8(VMThread* pThread) {
 }
 
 // evt_setup.blade
-static int fn_710066364C(VMThread* pThread) {
+static int fn_710075F160(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -144,7 +144,7 @@ static int fn_710066364C(VMThread* pThread) {
 }
 
 // evt_setup.npc
-static int fn_710066376C(VMThread* pThread) {
+static int fn_710075F290(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -156,7 +156,7 @@ static int fn_710066376C(VMThread* pThread) {
 }
 
 // evt_setup.en
-static int fn_710066388C(VMThread* pThread) {
+static int fn_710075F3C0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -168,7 +168,7 @@ static int fn_710066388C(VMThread* pThread) {
 }
 
 // evt_setup.model
-static int fn_71006639AC(VMThread* pThread) {
+static int fn_710075F4F0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     const char* model = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -180,7 +180,7 @@ static int fn_71006639AC(VMThread* pThread) {
 }
 
 // evt_setup.pcByWalk
-static int fn_7100663AC8(VMThread* pThread) {
+static int fn_710075F610(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -192,7 +192,7 @@ static int fn_7100663AC8(VMThread* pThread) {
 }
 
 // evt_setup.pcByBlade
-static int fn_7100663BE0(VMThread* pThread) {
+static int fn_710075F730(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -204,7 +204,7 @@ static int fn_7100663BE0(VMThread* pThread) {
 }
 
 // evt_setup.bladeByWalk
-static int fn_7100663CF8(VMThread* pThread) {
+static int fn_710075F850(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -216,7 +216,7 @@ static int fn_7100663CF8(VMThread* pThread) {
 }
 
 // evt_setup.bladeByPc
-static int fn_7100663E10(VMThread* pThread) {
+static int fn_710075F970(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -228,7 +228,7 @@ static int fn_7100663E10(VMThread* pThread) {
 }
 
 // evt_setup.pcPartyIn
-static int fn_7100663F28(VMThread* pThread) {
+static int fn_710075FA90(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -241,7 +241,7 @@ static int fn_7100663F28(VMThread* pThread) {
 }
 
 // evt_setup.bladePartyIn
-static int fn_710066407C(VMThread* pThread) {
+static int fn_710075FC00(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -253,7 +253,7 @@ static int fn_710066407C(VMThread* pThread) {
 }
 
 // evt_setup.npcPartyIn
-static int fn_710066419C(VMThread* pThread) {
+static int fn_710075FD30(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -265,7 +265,7 @@ static int fn_710066419C(VMThread* pThread) {
 }
 
 // evt_setup.pcsev
-static int fn_71006642BC(VMThread* pThread) {
+static int fn_710075FE60(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -277,7 +277,7 @@ static int fn_71006642BC(VMThread* pThread) {
 }
 
 // evt_setup.blsev
-static int fn_71006643DC(VMThread* pThread) {
+static int fn_710075FF90(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -289,7 +289,7 @@ static int fn_71006643DC(VMThread* pThread) {
 }
 
 // evt_setup.npsev
-static int fn_71006644FC(VMThread* pThread) {
+static int fn_71007600C0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -301,7 +301,7 @@ static int fn_71006644FC(VMThread* pThread) {
 }
 
 // evt_setup.ensev
-static int fn_710066461C(VMThread* pThread) {
+static int fn_71007601F0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -313,7 +313,7 @@ static int fn_710066461C(VMThread* pThread) {
 }
 
 // evt_setup.cs
-static int fn_710066473C(VMThread* pThread) {
+static int fn_7100760320(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     const char* model = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     unsigned int option = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -328,7 +328,7 @@ static int fn_710066473C(VMThread* pThread) {
 }
 
 // evt_setup.evpa
-static int fn_7100664894(VMThread* pThread) {
+static int fn_7100760490(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::FixStr<64> path("event/evpa/jp/");
     path += mm::mtl::Singleton<event::Extend>::getPtr()->filename(name);
@@ -337,7 +337,7 @@ static int fn_7100664894(VMThread* pThread) {
 }
 
 // evt_setup.motion
-static int fn_7100664A1C(VMThread* pThread) {
+static int fn_71007605F0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::CharaManager>::getPtr()->loadResource(name);
     return 0;
@@ -389,14 +389,14 @@ static int fn_7100760A00(VMThread* pThread) {
 }
 
 // evt_setup.cammotion
-static int fn_7100664F38(VMThread* pThread) {
+static int fn_7100760AE0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::CamManager>::getPtr()->loadResource(name);
     return 0;
 }
 
 // evt_setup.camera
-static int fn_7100664FD0(VMThread* pThread) {
+static int fn_7100760B90(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     if (s_createdObj == nullptr) {
@@ -407,14 +407,14 @@ static int fn_7100664FD0(VMThread* pThread) {
 }
 
 // evt_setup.effmotion
-static int fn_71006650A8(VMThread* pThread) {
+static int fn_7100760C70(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::EffectManager>::getPtr()->loadResource(name);
     return 0;
 }
 
 // evt_setup.effect
-static int fn_7100665140(VMThread* pThread) {
+static int fn_7100760D20(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     if (s_createdObj == nullptr) {
         s_createdObj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->createEffect(name);
@@ -424,14 +424,14 @@ static int fn_7100665140(VMThread* pThread) {
 }
 
 // evt_setup.lgtmotion
-static int fn_71006651F4(VMThread* pThread) {
+static int fn_7100760DD0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::LightManager>::getPtr()->loadResource(name);
     return 0;
 }
 
 // evt_setup.light
-static int fn_710066528C(VMThread* pThread) {
+static int fn_7100760E60(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     if (s_createdObj == nullptr) {
@@ -442,21 +442,21 @@ static int fn_710066528C(VMThread* pThread) {
 }
 
 // evt_setup.se
-static int fn_7100665364(VMThread* pThread) {
+static int fn_7100760F40(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::SeManager>::getPtr()->load(name);
     return 0;
 }
 
 // evt_setup.focal
-static int fn_71006653FC(VMThread* pThread) {
+static int fn_7100760FF0(VMThread* pThread) {
     int focal = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::CamManager>::getPtr()->setFocal(focal != 0);
     return 0;
 }
 
 // evt_setup.offsetSrc
-static int fn_7100665498(VMThread* pThread) {
+static int fn_71007610B0(VMThread* pThread) {
     int x = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int y = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int z = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -469,7 +469,7 @@ static int fn_7100665498(VMThread* pThread) {
 }
 
 // evt_setup.offsetDes
-static int fn_710066561C(VMThread* pThread) {
+static int fn_7100761260(VMThread* pThread) {
     int x = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int y = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int z = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -482,21 +482,21 @@ static int fn_710066561C(VMThread* pThread) {
 }
 
 // evt_setup.keyframe
-static int fn_71006657A0(VMThread* pThread) {
+static int fn_7100761410(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::FrameManager>::getPtr()->addKeyFrame(static_cast<float>(frame), false);
     return 0;
 }
 
 // evt_setup.camframe
-static int fn_710066583C(VMThread* pThread) {
+static int fn_71007614D0(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::FrameManager>::getPtr()->addKeyFrame(static_cast<float>(frame), true);
     return 0;
 }
 
 // evt_setup.setSeamlessReadPos
-static int fn_71006658D8(VMThread* pThread) {
+static int fn_7100761590(VMThread* pThread) {
     int x = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int y = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int z = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -507,7 +507,7 @@ static int fn_71006658D8(VMThread* pThread) {
 }
 
 // evt_setup.setSeamlessReadAxis
-static int fn_71006659F4(VMThread* pThread) {
+static int fn_71007616C0(VMThread* pThread) {
     unsigned int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int x = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int y = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -520,46 +520,46 @@ static int fn_71006659F4(VMThread* pThread) {
 
 // The evt_setup plugin's table. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73698).
 static VMPluginFunc s_evtsetupPlugin[] = {
-    {"talk", fn_710066332C},
-    {"walk", fn_71006633E0},
-    {"pc", fn_71006634F8},
-    {"blade", fn_710066364C},
-    {"npc", fn_710066376C},
-    {"en", fn_710066388C},
-    {"model", fn_71006639AC},
-    {"pcByWalk", fn_7100663AC8},
-    {"pcByBlade", fn_7100663BE0},
-    {"bladeByWalk", fn_7100663CF8},
-    {"bladeByPc", fn_7100663E10},
-    {"pcPartyIn", fn_7100663F28},
-    {"bladePartyIn", fn_710066407C},
-    {"npcPartyIn", fn_710066419C},
-    {"pcsev", fn_71006642BC},
-    {"blsev", fn_71006643DC},
-    {"npsev", fn_71006644FC},
-    {"ensev", fn_710066461C},
-    {"cs", fn_710066473C},
-    {"evpa", fn_7100664894},
-    {"motion", fn_7100664A1C},
+    {"talk", fn_710075EE20},
+    {"walk", fn_710075EED0},
+    {"pc", fn_710075EFF0},
+    {"blade", fn_710075F160},
+    {"npc", fn_710075F290},
+    {"en", fn_710075F3C0},
+    {"model", fn_710075F4F0},
+    {"pcByWalk", fn_710075F610},
+    {"pcByBlade", fn_710075F730},
+    {"bladeByWalk", fn_710075F850},
+    {"bladeByPc", fn_710075F970},
+    {"pcPartyIn", fn_710075FA90},
+    {"bladePartyIn", fn_710075FC00},
+    {"npcPartyIn", fn_710075FD30},
+    {"pcsev", fn_710075FE60},
+    {"blsev", fn_710075FF90},
+    {"npsev", fn_71007600C0},
+    {"ensev", fn_71007601F0},
+    {"cs", fn_7100760320},
+    {"evpa", fn_7100760490},
+    {"motion", fn_71007605F0},
     {"mdlstm", fn_7100760680},
     {"pcstm", fn_7100760760},
     {"blstm", fn_7100760840},
     {"npstm", fn_7100760920},
     {"enstm", fn_7100760A00},
-    {"cammotion", fn_7100664F38},
-    {"camera", fn_7100664FD0},
-    {"effmotion", fn_71006650A8},
-    {"effect", fn_7100665140},
-    {"lgtmotion", fn_71006651F4},
-    {"light", fn_710066528C},
-    {"se", fn_7100665364},
-    {"focal", fn_71006653FC},
-    {"offsetSrc", fn_7100665498},
-    {"offsetDes", fn_710066561C},
-    {"keyframe", fn_71006657A0},
-    {"camframe", fn_710066583C},
-    {"setSeamlessReadPos", fn_71006658D8},
-    {"setSeamlessReadAxis", fn_71006659F4},
+    {"cammotion", fn_7100760AE0},
+    {"camera", fn_7100760B90},
+    {"effmotion", fn_7100760C70},
+    {"effect", fn_7100760D20},
+    {"lgtmotion", fn_7100760DD0},
+    {"light", fn_7100760E60},
+    {"se", fn_7100760F40},
+    {"focal", fn_7100760FF0},
+    {"offsetSrc", fn_71007610B0},
+    {"offsetDes", fn_7100761260},
+    {"keyframe", fn_7100761410},
+    {"camframe", fn_71007614D0},
+    {"setSeamlessReadPos", fn_7100761590},
+    {"setSeamlessReadAxis", fn_71007616C0},
     {nullptr, nullptr},
 };
 
@@ -568,7 +568,7 @@ void pluginEvtSetupRegist() {
 }
 
 // evt_status.judge
-static int fn_7100665B40(VMThread* pThread) {
+static int fn_7100761830(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int param1 = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int param2 = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -584,7 +584,7 @@ static int fn_7100665B40(VMThread* pThread) {
 }
 
 // evt_status.change
-static int fn_7100665D10(VMThread* pThread) {
+static int fn_7100761A40(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int param1 = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int param2 = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -601,7 +601,7 @@ static int fn_7100665D10(VMThread* pThread) {
 }
 
 // evt_status.getLeader
-static int fn_7100665EF8(VMThread* pThread) {
+static int fn_7100761C80(VMThread* pThread) {
     unsigned int id = mm::mtl::Singleton<event::ObjectPartyList>::getPtr()->getLeaderDriverId();
     if (gf::GfGameManager::isGameTypeIra()) {
         // drivers 17-25 are the script's 1-9; the rest count as 1
@@ -626,7 +626,7 @@ static int fn_7100665EF8(VMThread* pThread) {
 }
 
 // evt_status.getPartner
-static int fn_7100665FD8(VMThread* pThread) {
+static int fn_7100761D70(VMThread* pThread) {
     unsigned int bladeId = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int id = mm::mtl::Singleton<event::StatusManager>::getPtr()->getDriverByBladeId(bladeId);
     if (gf::GfGameManager::isGameTypeIra()) {
@@ -646,10 +646,10 @@ static int fn_7100665FD8(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73928).
 static VMPluginFunc s_evtstatusPlugin[] = {
-    {"judge", fn_7100665B40},
-    {"change", fn_7100665D10},
-    {"getLeader", fn_7100665EF8},
-    {"getPartner", fn_7100665FD8},
+    {"judge", fn_7100761830},
+    {"change", fn_7100761A40},
+    {"getLeader", fn_7100761C80},
+    {"getPartner", fn_7100761D70},
     {nullptr, nullptr},
 };
 
@@ -659,7 +659,7 @@ void pluginEvtStatusRegist() {
 
 
 // evt_text.seamVoice
-static int fn_71006660E8(VMThread* pThread) {
+static int fn_7100761EA0(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     const char* name = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     const char* voice = vmArgOmitChk(pThread, 3) ? "" : vmArgStringGet(3, vmArgPtrGet(pThread, 3));
@@ -674,7 +674,7 @@ static int fn_71006660E8(VMThread* pThread) {
 }
 
 // evt_text.play
-static int fn_7100666274(VMThread* pThread) {
+static int fn_7100762070(VMThread* pThread) {
     // slotN: the value for the command Param's slot N (what each means is not known; the names are not the original's)
     const char* text = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int slot1 = vmArgOmitChk(pThread, 2) ? -1 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
@@ -697,8 +697,8 @@ static int fn_7100666274(VMThread* pThread) {
 
 // The evt_text plugin's table. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73978).
 static VMPluginFunc s_evttextPlugin[] = {
-    {"seamVoice", fn_71006660E8},
-    {"play", fn_7100666274},
+    {"seamVoice", fn_7100761EA0},
+    {"play", fn_7100762070},
     {nullptr, nullptr},
 };
 

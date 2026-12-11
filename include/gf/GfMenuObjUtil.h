@@ -291,7 +291,7 @@ public:
     // (GfMenuObjBlWeapon2::ItemSelectListener::reciveEvent).
     static bool isBladeNoBuildWeapon(unsigned int blade);
     // 2.0.0's symbols name it. What it does: the same body as getBladeSlotMax() (1, 2 once local flag 0x89FF is 1, 3
-    // once 0x8A00 is 1; the game data is not read); callers GfMenuObjSaveLoad2::refreshSave and fn_71002EAF78.
+    // once 0x8A00 is 1; the game data is not read); callers GfMenuObjSaveLoad2::refreshSave and fn_71003504E0.
     static unsigned int getBladeSlotMax(const SDataGame&);
     // 2.0.0's symbols name it. What it does: 0 unless GfGameManager::isClearGame; then the first of blades 1005, 1006,
     // 1007 that GfDataBlade::isActivateMercenaryTeam holds for, else 0 (GfMenuObjBladeSet2::BladeListListener::reciveEvent).

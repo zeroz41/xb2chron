@@ -164,7 +164,7 @@ public:
 // object: only GetBGMID (slot 57, 0x7100087900) calls it, with the party indices 0, 1 and 2. What it does: when the
 // party has a driver, maps each of its five blades' BDAT ids (0x452/0x453 -> 0x52, 0x457 -> 0x54) to a row of BDAT
 // table 0xB0 whose "filename" is not empty, and answers one of those rows at random (ml::mtRand), else -1.
-int fn_7100087A34(unsigned int party);
+int fn_7100089290(unsigned int party);
 }  // namespace btl
 
 #endif

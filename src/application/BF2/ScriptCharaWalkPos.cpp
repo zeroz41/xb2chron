@@ -88,7 +88,7 @@ static inline void vmRetBoolSet(VMThread* pThread, bool value) {
 }
 
 // evt_chara.setPos
-static int fn_710065B23C(VMThread* pThread) {
+static int fn_7100756410(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int x = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int y = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -104,7 +104,7 @@ static int fn_710065B23C(VMThread* pThread) {
 }
 
 // evt_chara.walkPos
-static int fn_710065B3A4(VMThread* pThread) {
+static int fn_71007565A0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -123,7 +123,7 @@ static int fn_710065B3A4(VMThread* pThread) {
 }
 
 // evt_chara.linerPos
-static int fn_710065B630(VMThread* pThread) {
+static int fn_7100756840(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -144,7 +144,7 @@ static int fn_710065B630(VMThread* pThread) {
 }
 
 // evt_chara.setRot
-static int fn_710065B90C(VMThread* pThread) {
+static int fn_7100756B40(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int x = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int y = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -160,7 +160,7 @@ static int fn_710065B90C(VMThread* pThread) {
 }
 
 // evt_chara.turnRot
-static int fn_710065BA88(VMThread* pThread) {
+static int fn_7100756CE0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -179,7 +179,7 @@ static int fn_710065BA88(VMThread* pThread) {
 }
 
 // evt_chara.linerRot
-static int fn_710065BD38(VMThread* pThread) {
+static int fn_7100756FB0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -198,7 +198,7 @@ static int fn_710065BD38(VMThread* pThread) {
 }
 
 // evt_chara.setTar
-static int fn_710065BFD4(VMThread* pThread) {
+static int fn_7100757260(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -230,7 +230,7 @@ static int fn_710065BFD4(VMThread* pThread) {
 }
 
 // evt_chara.setIdle
-static int fn_710065C420(VMThread* pThread) {
+static int fn_7100757700(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setS32(a1);
@@ -239,7 +239,7 @@ static int fn_710065C420(VMThread* pThread) {
 }
 
 // evt_chara.playAction
-static int fn_710065C554(VMThread* pThread) {
+static int fn_7100757840(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 1 : vmArgBoolGet(3, vmArgPtrGet(pThread, 3));
@@ -254,7 +254,7 @@ static int fn_710065C554(VMThread* pThread) {
 }
 
 // evt_chara.playMotion
-static int fn_710065C758(VMThread* pThread) {
+static int fn_7100757A60(VMThread* pThread) {
     const char* a1 = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -269,7 +269,7 @@ static int fn_710065C758(VMThread* pThread) {
 }
 
 // evt_chara.playMotionABC
-static int fn_710065C954(VMThread* pThread) {
+static int fn_7100757C60(VMThread* pThread) {
     const char* a1 = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     const char* a2 = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     const char* a3 = vmArgStringGet(3, vmArgPtrGet(pThread, 3));
@@ -295,7 +295,7 @@ static int fn_710065C954(VMThread* pThread) {
 }
 
 // evt_chara.playHead
-static int fn_710065CCCC(VMThread* pThread) {
+static int fn_7100758010(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 1 : vmArgBoolGet(3, vmArgPtrGet(pThread, 3));
@@ -315,7 +315,7 @@ static int fn_710065CCCC(VMThread* pThread) {
 }
 
 // evt_chara.playFacial
-static int fn_710065CFCC(VMThread* pThread) {
+static int fn_7100758350(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 0 : vmArgBoolGet(3, vmArgPtrGet(pThread, 3));
@@ -346,7 +346,7 @@ static int fn_710065CFCC(VMThread* pThread) {
 }
 
 // evt_chara.playTalk
-static int fn_710065D4C4(VMThread* pThread) {
+static int fn_71007588F0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgOmitChk(pThread, 2) ? 0 : vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 1 : vmArgBoolGet(3, vmArgPtrGet(pThread, 3));
@@ -369,7 +369,7 @@ static int fn_710065D4C4(VMThread* pThread) {
 }
 
 // evt_chara.playWink
-static int fn_710065D890(VMThread* pThread) {
+static int fn_7100758D20(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 0 : vmArgBoolGet(3, vmArgPtrGet(pThread, 3));
@@ -392,7 +392,7 @@ static int fn_710065D890(VMThread* pThread) {
 }
 
 // evt_chara.mount
-static int fn_710065DBEC(VMThread* pThread) {
+static int fn_71007590D0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     const char* a2 = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     float a3 = vmArgOmitChk(pThread, 3) ? 0.0f : (float)vmArgIntGet(3, vmArgPtrGet(pThread, 3)) * 0.001f;
@@ -417,7 +417,7 @@ static int fn_710065DBEC(VMThread* pThread) {
 }
 
 // evt_chara.playFade
-static int fn_710065DFE8(VMThread* pThread) {
+static int fn_7100759560(VMThread* pThread) {
     int a1 = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     event::Param param;
@@ -428,7 +428,7 @@ static int fn_710065DFE8(VMThread* pThread) {
 }
 
 // evt_chara.playVolumeFade
-static int fn_710065E154(VMThread* pThread) {
+static int fn_71007596D0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgOmitChk(pThread, 2) ? 1 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     float a3 = vmArgOmitChk(pThread, 3) ? 1.0f : vmArgFixedGet(3, vmArgPtrGet(pThread, 3));
@@ -450,7 +450,7 @@ static int fn_710065E154(VMThread* pThread) {
 }
 
 // evt_chara.playVolumeFadeAnim
-static int fn_710065E49C(VMThread* pThread) {
+static int fn_7100759AD0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     float time = vmArgOmitChk(pThread, 2) ? 0.5f : vmArgFixedGet(2, vmArgPtrGet(pThread, 2));
     float delay = vmArgOmitChk(pThread, 3) ? 0.0f : vmArgFixedGet(3, vmArgPtrGet(pThread, 3));
@@ -462,7 +462,7 @@ static int fn_710065E49C(VMThread* pThread) {
 }
 
 // evt_chara.stopVolumeFade
-static int fn_710065E5CC(VMThread* pThread) {
+static int fn_7100759C30(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
     if (obj != nullptr && obj->m_type == 2) {
@@ -472,7 +472,7 @@ static int fn_710065E5CC(VMThread* pThread) {
 }
 
 // evt_chara.playRimBloom
-static int fn_710065E680(VMThread* pThread) {
+static int fn_7100759D00(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int type = vmArgOmitChk(pThread, 2) ? 1 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
@@ -483,7 +483,7 @@ static int fn_710065E680(VMThread* pThread) {
 }
 
 // evt_chara.stopRimBloom
-static int fn_710065E770(VMThread* pThread) {
+static int fn_7100759E00(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
     if (obj != nullptr && obj->m_type == 2) {
@@ -493,7 +493,7 @@ static int fn_710065E770(VMThread* pThread) {
 }
 
 // evt_chara.setPartsDisp
-static int fn_710065E820(VMThread* pThread) {
+static int fn_7100759EC0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     const char* part = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     int disp = vmArgBoolGet(3, vmArgPtrGet(pThread, 3));
@@ -505,7 +505,7 @@ static int fn_710065E820(VMThread* pThread) {
 }
 
 // evt_chara.setExtParam
-static int fn_710065E920(VMThread* pThread) {
+static int fn_7100759FD0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     const char* part = vmArgStringGet(2, vmArgPtrGet(pThread, 2));
     float value = vmArgFixedGet(3, vmArgPtrGet(pThread, 3));
@@ -517,7 +517,7 @@ static int fn_710065E920(VMThread* pThread) {
 }
 
 // evt_chara.setWeaponDisp
-static int fn_710065EA24(VMThread* pThread) {
+static int fn_710075A0E0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int disp = vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
@@ -529,7 +529,7 @@ static int fn_710065EA24(VMThread* pThread) {
 }
 
 // evt_chara.setWeaponDispByBladeID
-static int fn_710065EB28(VMThread* pThread) {
+static int fn_710075A1F0(VMThread* pThread) {
     int blade = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int disp = vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     int creator = gf::GfDataBlade::getCreator(blade);
@@ -544,7 +544,7 @@ static int fn_710065EB28(VMThread* pThread) {
 }
 
 // evt_chara.setCharaDisp
-static int fn_710065EC44(VMThread* pThread) {
+static int fn_710075A320(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int disp = vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->searchByName(name);
@@ -560,33 +560,33 @@ static int fn_710065EC44(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73128).
 static VMPluginFunc s_evtcharaPlugin[] = {
-    {"setPos", fn_710065B23C},
-    {"walkPos", fn_710065B3A4},
-    {"linerPos", fn_710065B630},
-    {"setRot", fn_710065B90C},
-    {"turnRot", fn_710065BA88},
-    {"linerRot", fn_710065BD38},
-    {"setTar", fn_710065BFD4},
-    {"setIdle", fn_710065C420},
-    {"playAction", fn_710065C554},
-    {"playMotion", fn_710065C758},
-    {"playMotionABC", fn_710065C954},
-    {"playHead", fn_710065CCCC},
-    {"playFacial", fn_710065CFCC},
-    {"playTalk", fn_710065D4C4},
-    {"playWink", fn_710065D890},
-    {"mount", fn_710065DBEC},
-    {"playFade", fn_710065DFE8},
-    {"playVolumeFade", fn_710065E154},
-    {"playVolumeFadeAnim", fn_710065E49C},
-    {"stopVolumeFade", fn_710065E5CC},
-    {"playRimBloom", fn_710065E680},
-    {"stopRimBloom", fn_710065E770},
-    {"setPartsDisp", fn_710065E820},
-    {"setExtParam", fn_710065E920},
-    {"setWeaponDisp", fn_710065EA24},
-    {"setWeaponDispByBladeID", fn_710065EB28},
-    {"setCharaDisp", fn_710065EC44},
+    {"setPos", fn_7100756410},
+    {"walkPos", fn_71007565A0},
+    {"linerPos", fn_7100756840},
+    {"setRot", fn_7100756B40},
+    {"turnRot", fn_7100756CE0},
+    {"linerRot", fn_7100756FB0},
+    {"setTar", fn_7100757260},
+    {"setIdle", fn_7100757700},
+    {"playAction", fn_7100757840},
+    {"playMotion", fn_7100757A60},
+    {"playMotionABC", fn_7100757C60},
+    {"playHead", fn_7100758010},
+    {"playFacial", fn_7100758350},
+    {"playTalk", fn_71007588F0},
+    {"playWink", fn_7100758D20},
+    {"mount", fn_71007590D0},
+    {"playFade", fn_7100759560},
+    {"playVolumeFade", fn_71007596D0},
+    {"playVolumeFadeAnim", fn_7100759AD0},
+    {"stopVolumeFade", fn_7100759C30},
+    {"playRimBloom", fn_7100759D00},
+    {"stopRimBloom", fn_7100759E00},
+    {"setPartsDisp", fn_7100759EC0},
+    {"setExtParam", fn_7100759FD0},
+    {"setWeaponDisp", fn_710075A0E0},
+    {"setWeaponDispByBladeID", fn_710075A1F0},
+    {"setCharaDisp", fn_710075A320},
     {nullptr, nullptr},
 };
 

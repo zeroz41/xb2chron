@@ -17,13 +17,13 @@ static inline void vmRetIntSet(VMThread* pThread, int value) {
 }
 
 // gmk.getStartId
-static int fn_710066978C(VMThread* pThread) {
+static int fn_7100765790(VMThread* pThread) {
     vmRetIntSet(pThread, mm::mtl::PtrSingleton<gf::GfFieldGmkTutorial>::sys()->m_arg);
     return 1;
 }
 
 // gmk.openPortal
-static int fn_71006697CC(VMThread* pThread) {
+static int fn_71007657E0(VMThread* pThread) {
     gf::GfEvent::callOpenPortal();
     if (!gmk::GmkBattleChallengePortal::openPortal()) {
         vmWaitModeSet(pThread);
@@ -33,8 +33,8 @@ static int fn_71006697CC(VMThread* pThread) {
 
 // The gmk plugin's table. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8BC10).
 static VMPluginFunc s_gmkPlugin[] = {
-    {"getStartId", fn_710066978C},
-    {"openPortal", fn_71006697CC},
+    {"getStartId", fn_7100765790},
+    {"openPortal", fn_71007657E0},
     {nullptr, nullptr},
 };
 

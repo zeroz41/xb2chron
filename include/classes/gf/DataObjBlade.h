@@ -23,7 +23,7 @@ public:
     // flag passed on) whose EnhanceEffect is addEffect, then scales value by the sum of the Param1 percents of effect
     // rateEffect. DataObjBlade's getPArmor/getEArmor/getCriticalRate/getGuardRate and DataObjDriver's
     // getCriticalRate/getGuardRate call it.
-    static void fn_7100228AA4(unsigned int& value, SDataBlade& data, unsigned int rateEffect, unsigned int addEffect,
+    static void fn_710026D540(unsigned int& value, SDataBlade& data, unsigned int rateEffect, unsigned int addEffect,
                               bool flag);
     virtual ~DataObjBlade();  // slot 0
     virtual void setMenuParam() { m_menuParam = true; }  // slot 2

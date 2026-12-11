@@ -174,7 +174,7 @@ public:
         MM_ASSERT(nIdx < m_nLen);
         return m_str[nIdx];
     }
-    // the index of the first `s`, -1 when there is none (gf::fn_71001C0EE0 inlines it; the name is not the
+    // the index of the first `s`, -1 when there is none (gf::fn_71001B1C40 inlines it; the name is not the
     // original's; fw::ResourceManager::isDelayReleaseExtention keeps s's length as an int)
     int find(const char* s) const {
         int len = strlen(s);
@@ -185,7 +185,7 @@ public:
         }
         return -1;
     }
-    // the first n characters dropped, at most all of them (gf::fn_71001C0EE0 inlines it; the name is not the
+    // the first n characters dropped, at most all of them (gf::fn_71001B1C40 inlines it; the name is not the
     // original's)
     void cutFront(int n) {
         n = n < m_nLen ? n : m_nLen;

@@ -823,11 +823,11 @@ void GfGameScene::gevChangeParty() {
 }
 
 void GfGameScene::gevHanaCondenser(unsigned int value, bool, unsigned int) {
-    fn_71002C5208(value);
+    fn_7100327570(value);
 }
 
 void GfGameScene::gevOrbParam(unsigned int value, unsigned int) {
-    fn_71002C5208(value);
+    fn_7100327570(value);
 }
 
 void GfGameScene::gevAcceParam(unsigned int driver, unsigned int) {
@@ -1581,7 +1581,7 @@ static bool fn_710032F770(GfComAsm* com) {
     return strcmp(name, "S_dead") == 0 || strcmp(name, "S_downpose") == 0;
 }
 
-static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
+static void fn_710032C610(const DataParamAcc& acc, bool dead, bool keep) {
     if (!acc.isValid()) {
         return;
     }
@@ -1628,13 +1628,13 @@ static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
 void GfGameScene::updateColiPrio(const fw::UpdateInfo&) {
     for (unsigned int i = 0; i < 3; i++) {
         DataParamAcc driver(GfGameParty::getHandleDriver(i, static_cast<PTPOS>(0)));
-        fn_71002CA4AC(driver, driver.getHp() == 0, m_partyStates[i].m_state == 2);
+        fn_710032C610(driver, driver.getHp() == 0, m_partyStates[i].m_state == 2);
         if (GfGameManager::isGameTypeIra()) {
             DataParamAcc partner(GfGameParty::getHandleDriver(i, static_cast<PTPOS>(1)));
-            fn_71002CA4AC(partner, partner.getHp() == 0, m_partyStates[i].m_state == 2);
+            fn_710032C610(partner, partner.getHp() == 0, m_partyStates[i].m_state == 2);
         } else {
             DataParamAcc blade(GfGameParty::getHandleBlade(i, -1));
-            fn_71002CA4AC(blade, driver.getHp() == 0, m_partyStates[i].m_state == 2);
+            fn_710032C610(blade, driver.getHp() == 0, m_partyStates[i].m_state == 2);
         }
     }
 }
@@ -1977,7 +1977,7 @@ void GfGameScene::updateAfterLayer(const fw::UpdateInfo& info) {
     updaterAfterLayerIraWeaponAttach(info);
 }
 
-void GfGameScene::fn_71002CC890(unsigned int driver, const fw::UpdateInfo& info) {
+void GfGameScene::fn_710032F7E0(unsigned int driver, const fw::UpdateInfo& info) {
     if (GfGameManager::isEvent(false) || GfGameManager::isTalking() || GfGameManager::isMapjump() ||
         GfGameManager::isStartGame()) {
         return;

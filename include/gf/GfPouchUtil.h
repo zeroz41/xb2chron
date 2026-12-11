@@ -14,7 +14,7 @@ public:
     // unnamed (no symbol names it); updatePouch and setPouch call it. Takes one of the pouch's item from the box,
     // restarts its time, adds the item's favorite trust to the driver's blades and stores the pouch; with no item
     // left it empties the pouch and returns false
-    static bool fn_71002FDB88(unsigned int driver, unsigned int pouch, SDataPouch& data);
+    static bool fn_7100362B60(unsigned int driver, unsigned int pouch, SDataPouch& data);
     static void setPouch(unsigned int driver, unsigned int pouch, const SDataPouch& data);
     // whether the driver's pouch is open and no other pouch holds the item
     static bool isEnableSetItem(unsigned int driver, unsigned int pouch, unsigned int item);

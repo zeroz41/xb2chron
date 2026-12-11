@@ -380,8 +380,8 @@ void GfMenuObjBlKizunaRing::BladeSkillInfoListener::reciveEvent(ui::EventData co
 
 bool GfMenuObjBlKizunaRing::procAchieve(unsigned int handle, GfMenuObjBlKizunaRing* ring) {
     unsigned int blade = GfMenuReference::getReferenceBladeID(0);
-    if (fn_71002EE72C(blade)) {
-        fn_71002EE640(blade);
+    if (fn_7100354910(blade)) {
+        fn_71003547F0(blade);
         ring->m_achieveKind = 0;
         ring->m_achieveFlags = 0;
     } else {

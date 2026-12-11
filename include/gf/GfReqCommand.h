@@ -39,16 +39,16 @@ public:
     static unsigned int reqChangeParty(const RQ_SETUP_PARTY_DRIVER& party);
     // Placeholder name: new in 3.0.1. A member because it sits between reqChangeParty and reqChangeBladeWithSetId
     // and queues execChangeParty. What it does: queues a party change built from GfGameParty::getCurrentPartyInfo,
-    // passed through fn_710055509C first.
-    static unsigned int fn_710055570C();
+    // passed through fn_710063DFA0 first.
+    static unsigned int fn_710063E640();
     // Placeholder name: a member because it sits between reqChangeParty and execChangeParty, which hand it their
     // party. What it does: moves the party's drivers (an Ira game: each party's members) forward over empty slots.
-    static void fn_710055509C(RQ_SETUP_PARTY& party);
+    static void fn_710063DFA0(RQ_SETUP_PARTY& party);
 
     // Placeholder name: 1.0.0 has the same function after execMapjump, unnamed too (fn_71005BE790). A member
     // because execChangeBladeWithSetId tail-calls it with its request's slot and set id. What it does: changes the
     // slot's blade to the set's.
-    static void fn_71005573CC(unsigned int slot, int setId);
+    static void fn_710063FFA0(unsigned int slot, int setId);
     // Placeholder name: new on Switch 2, between execStartScript and its own exec fn_7100640B10. A member because it
     // queues a request like the req* above: -1 while fn_71006415A0 finds fn_7100640B10 queued, else the handle
     // GfReqManager::addCommand returns for an 8-byte request holding (flag, value). PadBattle's "screen_shot"

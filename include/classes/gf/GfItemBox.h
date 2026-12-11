@@ -131,7 +131,7 @@ public:
     static bool decItem(unsigned int item, unsigned int count);
     static bool decItemForNewGame(unsigned int item, unsigned int count);
     // 2.0.0's symbols name it. What it does: passes the item and a copy of the handle to the singleton's GfItemBoxBase
-    // decItem and returns its bool; GfItemUtil::fn_71002FA968 calls it when its handle is non-zero.
+    // decItem and returns its bool; GfItemUtil::fn_710035E990 calls it when its handle is non-zero.
     static bool decItem(unsigned int item, GfItemHandle handle);
     // 2.0.0's symbols name it. GfItemManager's finalize (inlined in destroy) calls it on GfItemBox::get(); its body
     // reaches the object through get() again.

@@ -67,12 +67,12 @@
 #include "classes/event/EnvManager.h"
 
 // deb.put
-static int fn_7100658618(VMThread* pThread) {
+static int fn_7100753430(VMThread* pThread) {
     return 0;
 }
 
 // deb.dummy
-static int fn_7100658620(VMThread* pThread) {
+static int fn_7100753440(VMThread* pThread) {
     float value = vmArgFixedGet(1, vmArgPtrGet(pThread, 1));
     int sign, integer, frac;
     splitFixed(value, &sign, &integer, &frac);
@@ -80,8 +80,8 @@ static int fn_7100658620(VMThread* pThread) {
 }
 
 static VMPluginFunc s_debPlugin[] = {
-    {"put", fn_7100658618},
-    {"dummy", fn_7100658620},
+    {"put", fn_7100753430},
+    {"dummy", fn_7100753440},
     {nullptr, nullptr},
 };
 
@@ -90,7 +90,7 @@ void pluginDebRegist() {
 }
 
 // evt.init
-static int fn_7100658674(VMThread* pThread) {
+static int fn_71007534B0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     if (!mm::mtl::PtrSingleton<event::Manager>::sys()->init(name)) {
         vmWaitModeSet(pThread);
@@ -99,7 +99,7 @@ static int fn_7100658674(VMThread* pThread) {
 }
 
 // evt.setupScene
-static int fn_71006586C8(VMThread* pThread) {
+static int fn_7100753510(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     if (!mm::mtl::PtrSingleton<event::Manager>::sys()->setupScene(name)) {
         vmWaitModeSet(pThread);
@@ -150,7 +150,7 @@ static int fn_7100753570(VMThread* pThread) {
 }
 
 // evt.startScene
-static int fn_7100658758(VMThread* pThread) {
+static int fn_71007536A0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int no = vmArgOmitChk(pThread, 2) ? 1 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     if (!mm::mtl::PtrSingleton<event::Manager>::sys()->startScene(name, no)) {
@@ -160,7 +160,7 @@ static int fn_7100658758(VMThread* pThread) {
 }
 
 // evt.startPage
-static int fn_71006587EC(VMThread* pThread) {
+static int fn_7100753740(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     float frame = vmArgOmitChk(pThread, 2) ? 0.0f : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int no = vmArgOmitChk(pThread, 3) ? 1 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -171,7 +171,7 @@ static int fn_71006587EC(VMThread* pThread) {
 }
 
 // evt.endScene
-static int fn_71006588B8(VMThread* pThread) {
+static int fn_7100753820(VMThread* pThread) {
     if (!mm::mtl::PtrSingleton<event::Manager>::sys()->endScene()) {
         vmWaitModeSet(pThread);
     }
@@ -179,7 +179,7 @@ static int fn_71006588B8(VMThread* pThread) {
 }
 
 // evt.end
-static int fn_71006588F4(VMThread* pThread) {
+static int fn_7100753860(VMThread* pThread) {
     if (!mm::mtl::PtrSingleton<event::Manager>::sys()->end()) {
         vmWaitModeSet(pThread);
     }
@@ -187,7 +187,7 @@ static int fn_71006588F4(VMThread* pThread) {
 }
 
 // evt.wait
-static int fn_7100658930(VMThread* pThread) {
+static int fn_71007538A0(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::FrameManager>::getPtr()->setSkipAbleFrame(frame);
     if (mm::mtl::Singleton<event::FrameManager>::getPtr()->getFrame() < frame) {
@@ -199,50 +199,50 @@ static int fn_7100658930(VMThread* pThread) {
 }
 
 // evt.print
-static int fn_7100658B04(VMThread* pThread) {
+static int fn_7100753AB0(VMThread* pThread) {
     vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt.beginJP
-static int fn_7100658B2C(VMThread* pThread) {
+static int fn_7100753AE0(VMThread* pThread) {
     mm::mtl::PtrSingleton<event::Manager>::sys()->setLanguageMode(true, event::Manager::LANGUAGE_MODE_JP);
     return 0;
 }
 
 // evt.endJP
-static int fn_7100658B58(VMThread* pThread) {
+static int fn_7100753B10(VMThread* pThread) {
     mm::mtl::PtrSingleton<event::Manager>::sys()->setLanguageMode(false, event::Manager::LANGUAGE_MODE_NONE);
     return 0;
 }
 
 // evt.beginUS
-static int fn_7100658B84(VMThread* pThread) {
+static int fn_7100753B40(VMThread* pThread) {
     mm::mtl::PtrSingleton<event::Manager>::sys()->setLanguageMode(true, event::Manager::LANGUAGE_MODE_US);
     return 0;
 }
 
 // evt.endUS
-static int fn_7100658BB0(VMThread* pThread) {
+static int fn_7100753B70(VMThread* pThread) {
     mm::mtl::PtrSingleton<event::Manager>::sys()->setLanguageMode(false, event::Manager::LANGUAGE_MODE_NONE);
     return 0;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B72F18).
 static VMPluginFunc s_evtPlugin[] = {
-    {"init", fn_7100658674},
-    {"setupScene", fn_71006586C8},
+    {"init", fn_71007534B0},
+    {"setupScene", fn_7100753510},
     {"setupSceneEnd", fn_7100753570},
-    {"startScene", fn_7100658758},
-    {"startPage", fn_71006587EC},
-    {"endScene", fn_71006588B8},
-    {"end", fn_71006588F4},
-    {"wait", fn_7100658930},
-    {"print", fn_7100658B04},
-    {"beginJP", fn_7100658B2C},
-    {"endJP", fn_7100658B58},
-    {"beginUS", fn_7100658B84},
-    {"endUS", fn_7100658BB0},
+    {"startScene", fn_71007536A0},
+    {"startPage", fn_7100753740},
+    {"endScene", fn_7100753820},
+    {"end", fn_7100753860},
+    {"wait", fn_71007538A0},
+    {"print", fn_7100753AB0},
+    {"beginJP", fn_7100753AE0},
+    {"endJP", fn_7100753B10},
+    {"beginUS", fn_7100753B40},
+    {"endUS", fn_7100753B70},
     {nullptr, nullptr},
 };
 
@@ -251,7 +251,7 @@ void pluginEvtRegist() {
 }
 
 // evt_bgm.play
-static int fn_7100658BF0(VMThread* pThread) {
+static int fn_7100753BC0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     float a3 = vmArgOmitChk(pThread, 3) ? 1.0f : (float)vmArgIntGet(3, vmArgPtrGet(pThread, 3)) * 0.01f;
@@ -267,7 +267,7 @@ static int fn_7100658BF0(VMThread* pThread) {
 }
 
 // evt_bgm.changeVolume
-static int fn_7100658EA4(VMThread* pThread) {
+static int fn_7100753EE0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     mm::mtl::Singleton<event::BgmManager>::getPtr()->changeVolume(a1 * 0.01f, a2);
@@ -276,8 +276,8 @@ static int fn_7100658EA4(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B72FF8).
 static VMPluginFunc s_evtbgmPlugin[] = {
-    {"play", fn_7100658BF0},
-    {"changeVolume", fn_7100658EA4},
+    {"play", fn_7100753BC0},
+    {"changeVolume", fn_7100753EE0},
     {nullptr, nullptr},
 };
 
@@ -286,7 +286,7 @@ void pluginEvtBgmRegist() {
 }
 
 // evt_cam.playMotion
-static int fn_7100658F88(VMThread* pThread) {
+static int fn_7100753FD0(VMThread* pThread) {
     const char* a1 = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     float a2 = vmArgOmitChk(pThread, 2) ? 0.0f : vmArgIntGet(2, vmArgPtrGet(pThread, 2)) * 0.001f;
     float a3 = vmArgOmitChk(pThread, 3) ? 0.0f : vmArgIntGet(3, vmArgPtrGet(pThread, 3)) * 0.001f;
@@ -301,7 +301,7 @@ static int fn_7100658F88(VMThread* pThread) {
 }
 
 // evt_cam.setPos
-static int fn_71006591C0(VMThread* pThread) {
+static int fn_7100754240(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -317,7 +317,7 @@ static int fn_71006591C0(VMThread* pThread) {
 }
 
 // evt_cam.movePos
-static int fn_71006593C0(VMThread* pThread) {
+static int fn_7100754450(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -336,7 +336,7 @@ static int fn_71006593C0(VMThread* pThread) {
 }
 
 // evt_cam.setTar
-static int fn_710065962C(VMThread* pThread) {
+static int fn_71007546C0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -358,7 +358,7 @@ static int fn_710065962C(VMThread* pThread) {
 }
 
 // evt_cam.moveTar
-static int fn_71006598E0(VMThread* pThread) {
+static int fn_71007549A0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -383,7 +383,7 @@ static int fn_71006598E0(VMThread* pThread) {
 }
 
 // evt_cam.setFov
-static int fn_7100659C00(VMThread* pThread) {
+static int fn_7100754CE0(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setF32(a1 * 0.001f);
@@ -393,7 +393,7 @@ static int fn_7100659C00(VMThread* pThread) {
 }
 
 // evt_cam.moveFov
-static int fn_7100659D54(VMThread* pThread) {
+static int fn_7100754E40(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 1 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -406,7 +406,7 @@ static int fn_7100659D54(VMThread* pThread) {
 }
 
 // evt_cam.setRotZ
-static int fn_7100659F14(VMThread* pThread) {
+static int fn_7100755010(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setF32(a1 * 0.001f);
@@ -416,7 +416,7 @@ static int fn_7100659F14(VMThread* pThread) {
 }
 
 // evt_cam.moveRotZ
-static int fn_710065A068(VMThread* pThread) {
+static int fn_7100755170(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a2 = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int a3 = vmArgOmitChk(pThread, 3) ? 1 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -429,7 +429,7 @@ static int fn_710065A068(VMThread* pThread) {
 }
 
 // evt_cam.setNearfar
-static int fn_710065A228(VMThread* pThread) {
+static int fn_7100755340(VMThread* pThread) {
     int a1 = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setS32(a1);
@@ -438,7 +438,7 @@ static int fn_710065A228(VMThread* pThread) {
 }
 
 // evt_cam.setCut
-static int fn_710065A35C(VMThread* pThread) {
+static int fn_7100755480(VMThread* pThread) {
     const char* a1 = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setStr(a1);
@@ -447,7 +447,7 @@ static int fn_710065A35C(VMThread* pThread) {
 }
 
 // evt_cam.followPos
-static int fn_710065A490(VMThread* pThread) {
+static int fn_71007555C0(VMThread* pThread) {
     int a1 = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setBool(a1 != 0);
@@ -456,7 +456,7 @@ static int fn_710065A490(VMThread* pThread) {
 }
 
 // evt_cam.followTar
-static int fn_710065A5C8(VMThread* pThread) {
+static int fn_7100755700(VMThread* pThread) {
     int a1 = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
     event::Param param;
     param.val(0).setBool(a1 != 0);
@@ -465,7 +465,7 @@ static int fn_710065A5C8(VMThread* pThread) {
 }
 
 // evt_cam.setSeamlessReadPos
-static int fn_710065A700(VMThread* pThread) {
+static int fn_7100755840(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int x = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int y = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -476,7 +476,7 @@ static int fn_710065A700(VMThread* pThread) {
 }
 
 // evt_cam.setSeamlessReadAxis
-static int fn_710065A82C(VMThread* pThread) {
+static int fn_7100755980(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int type = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int x = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -489,21 +489,21 @@ static int fn_710065A82C(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73028).
 static VMPluginFunc s_evtcamPlugin[] = {
-    {"playMotion", fn_7100658F88},
-    {"setPos", fn_71006591C0},
-    {"movePos", fn_71006593C0},
-    {"setTar", fn_710065962C},
-    {"moveTar", fn_71006598E0},
-    {"setFov", fn_7100659C00},
-    {"moveFov", fn_7100659D54},
-    {"setRotZ", fn_7100659F14},
-    {"moveRotZ", fn_710065A068},
-    {"setNearfar", fn_710065A228},
-    {"setCut", fn_710065A35C},
-    {"followPos", fn_710065A490},
-    {"followTar", fn_710065A5C8},
-    {"setSeamlessReadPos", fn_710065A700},
-    {"setSeamlessReadAxis", fn_710065A82C},
+    {"playMotion", fn_7100753FD0},
+    {"setPos", fn_7100754240},
+    {"movePos", fn_7100754450},
+    {"setTar", fn_71007546C0},
+    {"moveTar", fn_71007549A0},
+    {"setFov", fn_7100754CE0},
+    {"moveFov", fn_7100754E40},
+    {"setRotZ", fn_7100755010},
+    {"moveRotZ", fn_7100755170},
+    {"setNearfar", fn_7100755340},
+    {"setCut", fn_7100755480},
+    {"followPos", fn_71007555C0},
+    {"followTar", fn_7100755700},
+    {"setSeamlessReadPos", fn_7100755840},
+    {"setSeamlessReadAxis", fn_7100755980},
     {nullptr, nullptr},
 };
 

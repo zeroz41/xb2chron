@@ -124,8 +124,8 @@ void KeyFrameIP::get_ip3(mm::Vec3* out, int index) {
 void KeyFrameIP::get_ip3_col(mm::Vec3* out, int index) {
     mm::Vec3 color0;
     mm::Vec3 color1;
-    fn_7100853550(&color0, m_key0 + index, m_seed0);
-    fn_7100853550(&color1, m_key1 + index, m_seed1);
+    fn_71008C1DB0(&color0, m_key0 + index, m_seed0);
+    fn_71008C1DB0(&color1, m_key1 + index, m_seed1);
     float rate = m_rate;
     float inv = 1.0f - rate;
     out->x = inv * color0.x + rate * color1.x;
@@ -133,7 +133,7 @@ void KeyFrameIP::get_ip3_col(mm::Vec3* out, int index) {
     out->z = inv * color0.z + rate * color1.z;
 }
 
-// a value drawn between a and b from seed (fn_7100853550's; the name is not the original's)
+// a value drawn between a and b from seed (fn_71008C1DB0's; the name is not the original's)
 inline float randRange(float a, float b, unsigned int& seed) {
     return a + fabsf(randf2(seed)) * (b - a);
 }
@@ -142,7 +142,7 @@ inline float randRange(float a, float b, unsigned int& seed) {
 // does: a hue, saturation and value each drawn between the key's two values (key[0..2] and key[3..5]; the hues
 // the shorter way round the circle) from seed, converted to red, green and blue in out.
 // A sector of 6 (a hue of exactly 1) is sector 0 again; past that (NaN) the color is black.
-void fn_7100853550(mm::Vec3* out, const float* key, unsigned int& seed) {
+void fn_71008C1DB0(mm::Vec3* out, const float* key, unsigned int& seed) {
     float h1, h0;
     h0 = key[0];
     h1 = key[3];

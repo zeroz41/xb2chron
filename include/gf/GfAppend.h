@@ -18,7 +18,7 @@ public:
 
     GfAppend();
     // out of line on Switch 2 (Switch 1 3.0.1 inlined it into setupExtraModel, setupBelongingForDriver and
-    // fn_71004A2030)
+    // fn_71005796B0)
     GfAppend(const char* modelName, const char* motionName, unsigned short mountIndex, unsigned short rscID, float scale,
              bool secondList);
     // the name of the bone the mount is on, "" when none is

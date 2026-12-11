@@ -79,24 +79,24 @@ void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempo
 
 // The graphics driver's allocator callbacks (CGLibDeviceObj::init hands them over): the C library's heap.
 // Placeholder names: static functions, the symbols leave them unnamed.
-static void* fn_7100708CBC(size_t size, size_t alignment, void*) { return aligned_alloc(alignment, size); }
+static void* fn_71008D9F90(size_t size, size_t alignment, void*) { return aligned_alloc(alignment, size); }
 
-static void fn_7100708CCC(void* addr, void*) { free(addr); }
+static void fn_71008D9FA0(void* addr, void*) { free(addr); }
 
-static void* fn_7100708CD0(void* addr, size_t newSize, void*) { return realloc(addr, newSize); }
+static void* fn_71008D9FB0(void* addr, size_t newSize, void*) { return realloc(addr, newSize); }
 
 // the same three for the driver's developer tools
-static void* fn_7100708CD4(size_t size, size_t alignment, void*) { return aligned_alloc(alignment, size); }
+static void* fn_71008D9FC0(size_t size, size_t alignment, void*) { return aligned_alloc(alignment, size); }
 
-static void fn_7100708CE4(void* addr, void*) { free(addr); }
+static void fn_71008D9FD0(void* addr, void*) { free(addr); }
 
-static void* fn_7100708CE8(void* addr, size_t newSize, void*) { return realloc(addr, newSize); }
+static void* fn_71008D9FE0(void* addr, size_t newSize, void*) { return realloc(addr, newSize); }
 
 namespace grlib {
 
 bool CGLibDeviceObj::init() {
-    nv::SetGraphicsAllocator(fn_7100708CBC, fn_7100708CCC, fn_7100708CD0, nullptr);
-    nv::SetGraphicsDevtoolsAllocator(fn_7100708CD4, fn_7100708CE4, fn_7100708CE8, nullptr);
+    nv::SetGraphicsAllocator(fn_71008D9F90, fn_71008D9FA0, fn_71008D9FB0, nullptr);
+    nv::SetGraphicsDevtoolsAllocator(fn_71008D9FC0, fn_71008D9FD0, fn_71008D9FE0, nullptr);
     nv::InitializeGraphics(malloc(0x800000), 0x800000);
     m_vi.init();
     PFNNVNDEVICEGETPROCADDRESSPROC getProcAddress =

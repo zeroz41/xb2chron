@@ -259,7 +259,7 @@ void TitleStateToTitle::update(TitleMain* title, const fw::UpdateInfo& info) {
     }
 }
 
-void fn_7100154638() {
+void fn_710014FF80() {
     gf::SDataOption* option = gf::GfDataManager::getDataOption();
     gf::SDataOption* titleOption = &TitleMain::sys()->getOptionBuffer();
     if (!gf::GfGameManager::isGameTypeIra() && !gf::GfGameUtil::isAdvancedGameOption()) {

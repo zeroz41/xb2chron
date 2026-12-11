@@ -35,62 +35,62 @@ static inline void vmRetBoolSet(VMThread* pThread, bool value) {
 }
 
 // ui.dispCommonUI
-static int fn_710066A1DC(VMThread* pThread) {
+static int fn_7100766AC0(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     vmRetIntSet(pThread, gf::GfPlayFactory::createCommonMessage(id));
     return 1;
 }
 
 // ui.isDispCommonUI
-static int fn_710066A234(VMThread* pThread) {
+static int fn_7100766B20(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     vmRetBoolSet(pThread, gf::GfPlayFactory::isDispCommonMessage(id));
     return 1;
 }
 
 // ui.getDispCommonUI
-static int fn_710066A290(VMThread* pThread) {
+static int fn_7100766B80(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     vmRetIntSet(pThread, gf::GfPlayFactory::getDispCommonMessage(id));
     return 1;
 }
 
 // ui.openChapterSave
-static int fn_710066A2E8(VMThread* pThread) {
+static int fn_7100766BE0(VMThread* pThread) {
     int id = vmArgOmitChk(pThread, 1) ? 0 : vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfPlayFactory::createOpenChapterSave(id);
     return 0;
 }
 
 // ui.isCloseChapterSave
-static int fn_710066A338(VMThread* pThread) {
+static int fn_7100766C50(VMThread* pThread) {
     vmRetBoolSet(pThread, !gf::GfPlayFactory::isDispChapterSave());
     return 1;
 }
 
 // ui.openChapter
-static int fn_710066A380(VMThread* pThread) {
+static int fn_7100766CA0(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfPlayFactory::createOpenChapterUI(id);
     return 0;
 }
 
 // ui.openChapterEnd
-static int fn_710066A3AC(VMThread* pThread) {
+static int fn_7100766CD0(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfPlayFactory::createOpenChapterEndUI(id);
     return 0;
 }
 
 // ui.openZone
-static int fn_710066A3D8(VMThread* pThread) {
+static int fn_7100766D00(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfPlayFactory::createOpenZoneUI(id);
     return 0;
 }
 
 // ui.settingPartyFormBeforeBattle
-static int fn_710066A404(VMThread* pThread) {
+static int fn_7100766D30(VMThread* pThread) {
     gf::GfMenuObjPartyForm3::OpenParam param;
     param.m_value = 1;
     gf::GfMenuObjPartyForm3::registOpenParam(param);
@@ -98,13 +98,13 @@ static int fn_710066A404(VMThread* pThread) {
 }
 
 // ui.openPartyForm
-static int fn_710066A430(VMThread* pThread) {
+static int fn_7100766D60(VMThread* pThread) {
     gf::GfPlayFactory::createOpenMenu(0x24, nullptr);
     return 0;
 }
 
 // ui.isOpenPartyForm
-static int fn_710066A450(VMThread* pThread) {
+static int fn_7100766D90(VMThread* pThread) {
     gf::GfSequentialPlay* play = mm::mtl::PtrSingleton<gf::GfSequentialPlay>::sys();
     if (play != nullptr && play->isOpenMenu2(0x24, static_cast<gf::MAINMENU>(0))) {
         vmRetBoolSet(pThread, true);
@@ -115,7 +115,7 @@ static int fn_710066A450(VMThread* pThread) {
 }
 
 // ui.openBladeCreate
-static int fn_710066A4B8(VMThread* pThread) {
+static int fn_7100766E00(VMThread* pThread) {
     gf::GfMenuObjBladeCreate::OpenParam param;
     param.m_value = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuObjBladeCreate::registOpenParam(param);
@@ -124,12 +124,12 @@ static int fn_710066A4B8(VMThread* pThread) {
 }
 
 // ui.openOrbMenu
-static int fn_710066A500(VMThread* pThread) {
+static int fn_7100766E50(VMThread* pThread) {
     return 0;
 }
 
 // ui.openTutorial
-static int fn_710066A508(VMThread* pThread) {
+static int fn_7100766E60(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     if (!gf::GfManager::isExecModeThater()) {
         if (vmWkIdxGet(pThread) == 0) {
@@ -144,7 +144,7 @@ static int fn_710066A508(VMThread* pThread) {
 }
 
 // ui.waitCloseFullScreen
-static int fn_710066A57C(VMThread* pThread) {
+static int fn_7100766EF0(VMThread* pThread) {
     if (gf::GfMenuObjUtil::isValidExpansion(3)) {
         gf::GfSequentialPlay* play = mm::mtl::PtrSingleton<gf::GfSequentialPlay>::sys();
         if (play != nullptr && play->isOpenMenu2(0x24, static_cast<gf::MAINMENU>(0))) {
@@ -158,25 +158,25 @@ static int fn_710066A57C(VMThread* pThread) {
 }
 
 // ui.enableEnvironmentInfo
-static int fn_710066A5E0(VMThread* pThread) {
+static int fn_7100766F60(VMThread* pThread) {
     gf::GfMenuObjEnvironmentInfo::enable();
     return 0;
 }
 
 // ui.disableEnvironmentInfo
-static int fn_710066A5F8(VMThread* pThread) {
+static int fn_7100766F80(VMThread* pThread) {
     gf::GfMenuObjEnvironmentInfo::disable();
     return 0;
 }
 
 // ui.openMiniGame
-static int fn_710066A610(VMThread* pThread) {
+static int fn_7100766FA0(VMThread* pThread) {
     gf::GfPlayFactory::createMiniGame();
     return 0;
 }
 
 // ui.openTutorialText
-static int fn_710066A628(VMThread* pThread) {
+static int fn_7100766FC0(VMThread* pThread) {
     int index = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int text = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     if (!gf::GfManager::isExecModeThater()) {
@@ -194,7 +194,7 @@ static int fn_710066A628(VMThread* pThread) {
 }
 
 // ui.closeTutorialText
-static int fn_710066A6C8(VMThread* pThread) {
+static int fn_7100767080(VMThread* pThread) {
     int index = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     if (!gf::GfManager::isExecModeThater()) {
         gf::GfMenuObjTutorial::closeText(index);
@@ -203,7 +203,7 @@ static int fn_710066A6C8(VMThread* pThread) {
 }
 
 // ui.nextTutorialText
-static int fn_710066A70C(VMThread* pThread) {
+static int fn_71007670D0(VMThread* pThread) {
     int index = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int text = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     if (!gf::GfManager::isExecModeThater()) {
@@ -221,7 +221,7 @@ static int fn_710066A70C(VMThread* pThread) {
 }
 
 // ui.openTutorialArrow
-static int fn_710066A7AC(VMThread* pThread) {
+static int fn_7100767190(VMThread* pThread) {
     int index = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int b = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -237,14 +237,14 @@ static int fn_710066A7AC(VMThread* pThread) {
 }
 
 // ui.closeTutorialArrow
-static int fn_710066A868(VMThread* pThread) {
+static int fn_7100767250(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuObjTutorial::closeFocus(id);
     return 0;
 }
 
 // ui.openTutorialIcon
-static int fn_710066A894(VMThread* pThread) {
+static int fn_7100767280(VMThread* pThread) {
     int index = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int a = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int b = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -258,20 +258,20 @@ static int fn_710066A894(VMThread* pThread) {
 }
 
 // ui.closeTutorialIcon
-static int fn_710066A928(VMThread* pThread) {
+static int fn_7100767320(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuObjTutorial::closeIcon(id);
     return 0;
 }
 
 // ui.closeTutorial
-static int fn_710066A954(VMThread* pThread) {
+static int fn_7100767350(VMThread* pThread) {
     gf::GfMenuObjTutorial::closeAll();
     return 0;
 }
 
 // ui.openPopup
-static int fn_710066A96C(VMThread* pThread) {
+static int fn_7100767370(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuObjPopup::OpenParam param = {10, static_cast<unsigned int>(id), 0, 0};
     gf::GfMenuObjPopup::open(param);
@@ -279,7 +279,7 @@ static int fn_710066A96C(VMThread* pThread) {
 }
 
 // ui.startTutorial
-static int fn_710066A9B0(VMThread* pThread) {
+static int fn_71007673C0(VMThread* pThread) {
     if (!gf::GfManager::isExecModeThater()) {
         if (vmWkIdxGet(pThread) == 0) {
             gf::GfMenuObjTutorial::start();
@@ -296,85 +296,85 @@ static int fn_710066A9B0(VMThread* pThread) {
 }
 
 // ui.enableMinimap
-static int fn_710066AA1C(VMThread* pThread) {
+static int fn_7100767430(VMThread* pThread) {
     gf::GfMenuObjMinimap2::enable();
     return 0;
 }
 
 // ui.disableMinimap
-static int fn_710066AA34(VMThread* pThread) {
+static int fn_7100767450(VMThread* pThread) {
     gf::GfMenuObjMinimap2::disable();
     return 0;
 }
 
 // ui.lockQuestLogOpen
-static int fn_710066AA4C(VMThread* pThread) {
+static int fn_7100767470(VMThread* pThread) {
     gf::GfMenuObjQuestLog::lockLogOpen();
     return 0;
 }
 
 // ui.unlockQuestLogOpen
-static int fn_710066AA64(VMThread* pThread) {
+static int fn_7100767490(VMThread* pThread) {
     gf::GfMenuObjQuestLog::unlockLogOpen();
     return 0;
 }
 
 // ui.getTutorialStartID
-static int fn_710066AA7C(VMThread* pThread) {
+static int fn_71007674B0(VMThread* pThread) {
     vmRetIntSet(pThread, gf::GfMenuManager::getTutotialStartID());
     return 1;
 }
 
 // ui.unlockTips
-static int fn_710066AAC0(VMThread* pThread) {
+static int fn_7100767500(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuObjTips::unlockTips(id);
     return 0;
 }
 
 // ui.setCampTalkNew
-static int fn_710066AAEC(VMThread* pThread) {
+static int fn_7100767530(VMThread* pThread) {
     gf::GfMenuObjCampMenu::setCampTalkNew();
     return 0;
 }
 
 // The ui plugin's table. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8BF00).
 static VMPluginFunc s_uiPlugin[] = {
-    {"dispCommonUI", fn_710066A1DC},
-    {"isDispCommonUI", fn_710066A234},
-    {"getDispCommonUI", fn_710066A290},
-    {"openChapterSave", fn_710066A2E8},
-    {"isCloseChapterSave", fn_710066A338},
-    {"openChapter", fn_710066A380},
-    {"openChapterEnd", fn_710066A3AC},
-    {"openZone", fn_710066A3D8},
-    {"settingPartyFormBeforeBattle", fn_710066A404},
-    {"openPartyForm", fn_710066A430},
-    {"isOpenPartyForm", fn_710066A450},
-    {"openBladeCreate", fn_710066A4B8},
-    {"openOrbMenu", fn_710066A500},
-    {"openTutorial", fn_710066A508},
-    {"waitCloseFullScreen", fn_710066A57C},
-    {"enableEnvironmentInfo", fn_710066A5E0},
-    {"disableEnvironmentInfo", fn_710066A5F8},
-    {"openMiniGame", fn_710066A610},
-    {"openTutorialText", fn_710066A628},
-    {"closeTutorialText", fn_710066A6C8},
-    {"nextTutorialText", fn_710066A70C},
-    {"openTutorialArrow", fn_710066A7AC},
-    {"closeTutorialArrow", fn_710066A868},
-    {"openTutorialIcon", fn_710066A894},
-    {"closeTutorialIcon", fn_710066A928},
-    {"closeTutorial", fn_710066A954},
-    {"openPopup", fn_710066A96C},
-    {"startTutorial", fn_710066A9B0},
-    {"enableMinimap", fn_710066AA1C},
-    {"disableMinimap", fn_710066AA34},
-    {"lockQuestLogOpen", fn_710066AA4C},
-    {"unlockQuestLogOpen", fn_710066AA64},
-    {"getTutorialStartID", fn_710066AA7C},
-    {"unlockTips", fn_710066AAC0},
-    {"setCampTalkNew", fn_710066AAEC},
+    {"dispCommonUI", fn_7100766AC0},
+    {"isDispCommonUI", fn_7100766B20},
+    {"getDispCommonUI", fn_7100766B80},
+    {"openChapterSave", fn_7100766BE0},
+    {"isCloseChapterSave", fn_7100766C50},
+    {"openChapter", fn_7100766CA0},
+    {"openChapterEnd", fn_7100766CD0},
+    {"openZone", fn_7100766D00},
+    {"settingPartyFormBeforeBattle", fn_7100766D30},
+    {"openPartyForm", fn_7100766D60},
+    {"isOpenPartyForm", fn_7100766D90},
+    {"openBladeCreate", fn_7100766E00},
+    {"openOrbMenu", fn_7100766E50},
+    {"openTutorial", fn_7100766E60},
+    {"waitCloseFullScreen", fn_7100766EF0},
+    {"enableEnvironmentInfo", fn_7100766F60},
+    {"disableEnvironmentInfo", fn_7100766F80},
+    {"openMiniGame", fn_7100766FA0},
+    {"openTutorialText", fn_7100766FC0},
+    {"closeTutorialText", fn_7100767080},
+    {"nextTutorialText", fn_71007670D0},
+    {"openTutorialArrow", fn_7100767190},
+    {"closeTutorialArrow", fn_7100767250},
+    {"openTutorialIcon", fn_7100767280},
+    {"closeTutorialIcon", fn_7100767320},
+    {"closeTutorial", fn_7100767350},
+    {"openPopup", fn_7100767370},
+    {"startTutorial", fn_71007673C0},
+    {"enableMinimap", fn_7100767430},
+    {"disableMinimap", fn_7100767450},
+    {"lockQuestLogOpen", fn_7100767470},
+    {"unlockQuestLogOpen", fn_7100767490},
+    {"getTutorialStartID", fn_71007674B0},
+    {"unlockTips", fn_7100767500},
+    {"setCampTalkNew", fn_7100767530},
     {nullptr, nullptr},
 };
 

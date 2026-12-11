@@ -38,13 +38,13 @@
 namespace gf {
 
 // Placeholder name (no symbol): counts the finished quests down the quest's next-quest chain (getClearChildQuest).
-static void fn_7100312CB4(int& count, QuestID id);
+static void fn_710037CB50(int& count, QuestID id);
 // Placeholder name (no symbol): how many of the enemy the quest's battle task still needs (getEnemyPopRemainNumber).
-static int fn_7100312E00(QuestID id, unsigned int enemy);
+static int fn_710037CD20(QuestID id, unsigned int enemy);
 // Placeholder name (no symbol): resets the type's parent quests but the kept ones (setupNewGameParam).
-static void fn_7100312FBC(QTYPE type);
+static void fn_710037CFC0(QTYPE type);
 
-// The parent quests a new game keeps (fn_7100312FBC; lbl_71009BC46C, and lbl_71009BC470 in the mode
+// The parent quests a new game keeps (fn_710037CFC0; lbl_71009BC46C, and lbl_71009BC470 in the mode
 // GfGameManager::isGameTypeIra tests). The names are not the original's.
 static const unsigned short s_newGameKeepQuests[] = {0xA4B, 0xA60};
 static const unsigned short s_newGameKeepQuestsMode[] = {0x8E1, 0x8E3, 0x8E5, 0x8E7, 0x8E9, 0x8EB};
@@ -531,20 +531,20 @@ int GfQuestUtil::getClearChildQuest(QuestID id) {
         return 0;
     }
     int count = 0;
-    fn_7100312CB4(count, GfDataQuest::getListNextQuestA(id));
+    fn_710037CB50(count, GfDataQuest::getListNextQuestA(id));
     return count;
 }
 
-static void fn_7100312CB4(int& count, QuestID id) {
+static void fn_710037CB50(int& count, QuestID id) {
     if (GfQuestInfo::getState(id) > 1) {
         count++;
         QuestID next = GfDataQuest::getListNextQuestA(id);
         if (!next.empty()) {
-            fn_7100312CB4(count, next);
+            fn_710037CB50(count, next);
         }
         QuestID other = GfDataQuest::getListNextQuestB(id);
         if (!other.empty()) {
-            fn_7100312CB4(count, other);
+            fn_710037CB50(count, other);
         }
     }
 }
@@ -553,7 +553,7 @@ int GfQuestUtil::getEnemyPopRemainNumber(unsigned int enemy) {
     bool wanted = false;
     QuestID id = GfQuestManager::getProgressCurrentQuest(QTYPE(0));
     if (!id.empty()) {
-        int remain = fn_7100312E00(id, enemy);
+        int remain = fn_710037CD20(id, enemy);
         wanted = remain >= 0;
         if (remain > 0) {
             return remain;
@@ -562,7 +562,7 @@ int GfQuestUtil::getEnemyPopRemainNumber(unsigned int enemy) {
     unsigned int max = GfQuestManager::getOrderQuestMax();
     for (unsigned int i = 0; i < max; i++) {
         id = GfQuestManager::getOrderQuest(i);
-        int remain = fn_7100312E00(id, enemy);
+        int remain = fn_710037CD20(id, enemy);
         if (remain > 0) {
             return remain;
         }
@@ -573,7 +573,7 @@ int GfQuestUtil::getEnemyPopRemainNumber(unsigned int enemy) {
     return wanted ? 0 : -1;
 }
 
-static int fn_7100312E00(QuestID id, unsigned int enemy) {
+static int fn_710037CD20(QuestID id, unsigned int enemy) {
     QuestListAcc* acc = QuestListAcc::get();
     if (acc->getListAutoStart(GfQuestInfo::getParentQuest(id)) != 0) {
         return -1;
@@ -612,12 +612,12 @@ static int fn_7100312E00(QuestID id, unsigned int enemy) {
 }
 
 void GfQuestUtil::setupNewGameParam() {
-    fn_7100312FBC(QTYPE(1));
-    fn_7100312FBC(QTYPE(3));
-    fn_7100312FBC(QTYPE(2));
+    fn_710037CFC0(QTYPE(1));
+    fn_710037CFC0(QTYPE(3));
+    fn_710037CFC0(QTYPE(2));
 }
 
-static void fn_7100312FBC(QTYPE type) {
+static void fn_710037CFC0(QTYPE type) {
     QuestListAcc* acc = QuestListAcc::get();
     for (qlist_iterator it = acc->begin(type); it != acc->end(type); ++it) {
         if (!GfQuestInfo::isParent(it.getQuestID())) {
@@ -742,7 +742,7 @@ void GfQuestUtil::applyNeedFollowQuestState() {
     }
 }
 
-void fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned int& met) {
+void fn_710037DA10(const QuestTaskParam& param, unsigned int& total, unsigned int& met) {
     QuestListAcc* acc = QuestListAcc::get();
     if (param.m_taskType != 10) {
         return;
@@ -767,7 +767,7 @@ void fn_71003134FC(const QuestTaskParam& param, unsigned int& total, unsigned in
     }
 }
 
-void fn_71003135E4(const QuestTaskParam& param, unsigned int& min, unsigned int& value) {
+void fn_710037DD70(const QuestTaskParam& param, unsigned int& min, unsigned int& value) {
     QuestListAcc* acc = QuestListAcc::get();
     if (param.m_taskType != 10) {
         return;

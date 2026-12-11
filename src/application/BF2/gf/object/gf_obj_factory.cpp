@@ -125,7 +125,7 @@ inline T* getSetupOf(GFOBJ_INFO* info, int type) {
     return nullptr;
 }
 
-// the event create types, whose drivers get their extra model in fn_71005260B8 (the name is not the original's)
+// the event create types, whose drivers get their extra model in fn_71006051C0 (the name is not the original's)
 inline bool isExtraModelCreateType(int type) {
     switch (type) {
     case GF_CREATE_TYPE_EVENT:
@@ -183,7 +183,7 @@ bool checkSoundTriggerPlayer(GfComSound* sound, const fw::ResSoundTriggerInfo& i
     return true;
 }
 
-void fn_71005260B8(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
+void fn_71006051C0(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
     if (GfGameManager::isGameTypeIra()) {
         DataParamAcc acc(handle);
         unsigned int weapon = acc.getEquipWeapon(-1, false);
@@ -236,7 +236,7 @@ void fn_71005260B8(GfInitParamDriver& param, GF_OBJ_HANDLE* handle) {
     }
 }
 
-void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon) {
+void fn_7100605B00(GF_OBJ_HANDLE* handle, unsigned int weapon) {
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupDriver* setup = nullptr;
     if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
@@ -281,7 +281,7 @@ void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon) {
     GfObjFactory::createDriverWeapon(param);
 }
 
-void fn_7100526BD8(GF_OBJ_HANDLE* handle) {
+void fn_7100605D90(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
     unsigned int blade = acc.getBlade(-1, false);
     if (blade != 0) {
@@ -336,7 +336,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
     param.m_objId = driver;
     param.pad_90 = weapon;
     param.m_isAllWeapon = true;
-    fn_71005260B8(param, handle);
+    fn_71006051C0(param, handle);
     if (id != 0) {
         GfObjSetup* driverSetup = GfObjUtil::getObjSetup(handle);
         driverSetup->m_allWeaponBlade = id;
@@ -370,7 +370,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
     return true;
 }
 
-void fn_7100527120(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
+void fn_7100606320(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
     unsigned int blade = driver.m_bladeId;
     if (blade == 0) {
         blade = GfDataDriver::getBlade(driver.m_objId, -1);
@@ -400,7 +400,7 @@ void fn_7100527120(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
     }
 }
 
-void fn_7100528684(GF_OBJ_HANDLE* handle, unsigned int a, unsigned int b, unsigned int c, unsigned int d) {
+void fn_7100608300(GF_OBJ_HANDLE* handle, unsigned int a, unsigned int b, unsigned int c, unsigned int d) {
     if (b == 0) {
         return;
     }
@@ -449,7 +449,7 @@ GF_OBJ_HANDLE* GfObjFactory::createNpc(const GfInitParamNpc& param) {
     }
     setup->pad_68 = getRaceType(GfDataNpc::getRace(param.m_objId));
     GfObjUtil::addDebugName(handle);
-    fn_7100528684(handle, param.pad_a0[0], param.pad_a0[1], param.pad_a0[2], param.pad_a0[3]);
+    fn_7100608300(handle, param.pad_a0[0], param.pad_a0[1], param.pad_a0[2], param.pad_a0[3]);
     manager->callGfObjListener(IGfObjListener::OBJEVT(1), handle);
     return handle;
 }
@@ -469,7 +469,7 @@ GF_OBJ_HANDLE* GfObjFactory::createMob(const GfInitParamMob& param) {
     GfObjSetup* setup = GfObjSetup::createSetupParam(handle, param);
     setup->pad_68 = getRaceType(GfDataMob::getRace(param.m_objId));
     GfObjUtil::addDebugName(handle);
-    fn_7100528684(handle, param.pad_90[0], param.pad_90[1], param.pad_90[2], param.pad_90[3]);
+    fn_7100608300(handle, param.pad_90[0], param.pad_90[1], param.pad_90[2], param.pad_90[3]);
     manager->callGfObjListener(IGfObjListener::OBJEVT(1), handle);
     return handle;
 }
@@ -792,22 +792,22 @@ GF_OBJ_HANDLE* GfObjFactory::createFieldObj(const GfInitParamFobj& param) {
     return handle;
 }
 
-void fn_710052A760(GfAppendHandles& handles, GfInitParamWeapon& param, GfAppendInfo& info) {
+void fn_710060ACC0(GfAppendHandles& handles, GfInitParamWeapon& param, GfAppendInfo& info) {
     if (param.pad_1e0) {
         if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) != 0) {
             param.pad_98 = *info.m_appends[info.m_list][0];
-            GF_OBJ_HANDLE* handle = fn_710052AD9C(param, param.pad_120, param.pad_30);
+            GF_OBJ_HANDLE* handle = fn_710060B460(param, param.pad_120, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[0] = handle;
         }
     } else if (!param.pad_1e1) {
         for (unsigned int i = 0; i < static_cast<unsigned int>(info.m_appends[info.m_list].size()); i++) {
             param.pad_98 = *info.m_appends[info.m_list][i];
-            GF_OBJ_HANDLE* handle = fn_710052AD9C(param, param.pad_120, param.pad_30);
+            GF_OBJ_HANDLE* handle = fn_710060B460(param, param.pad_120, param.pad_30);
             (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[i] = handle;
         }
     } else if (static_cast<unsigned int>(info.m_appends[info.m_list].size()) > 1) {
         param.pad_98 = *info.m_appends[info.m_list][1];
-        GF_OBJ_HANDLE* handle = fn_710052AD9C(param, param.pad_120, param.pad_30);
+        GF_OBJ_HANDLE* handle = fn_710060B460(param, param.pad_120, param.pad_30);
         (handles.m_useSecond ? handles.m_secondHandles : handles.m_handles)[1] = handle;
     }
 }
@@ -863,10 +863,10 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
     bool second = appendInfo->m_list != 0;
     appendInfo->m_list = 1;
     handles->m_useSecond = true;
-    fn_710052A760(*handles, param, *appendInfo);
+    fn_710060ACC0(*handles, param, *appendInfo);
     appendInfo->m_list = 0;
     handles->m_useSecond = false;
-    fn_710052A760(*handles, param, *appendInfo);
+    fn_710060ACC0(*handles, param, *appendInfo);
     appendInfo->m_list = second;
     handles->m_useSecond = second;
     return handles;
@@ -895,7 +895,7 @@ GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, 
     }
     for (unsigned int i = 0; i < static_cast<unsigned int>(appendInfo->m_appends[appendInfo->m_list].size()); i++) {
         param.pad_98 = *appendInfo->m_appends[appendInfo->m_list][i];
-        GF_OBJ_HANDLE* handle = fn_710052AD9C(param, owner, blade);
+        GF_OBJ_HANDLE* handle = fn_710060B460(param, owner, blade);
         if (handles != nullptr) {
             (handles->m_useSecond ? handles->m_secondHandles : handles->m_handles)[i] = handle;
         }
@@ -1097,7 +1097,7 @@ void GfObjFactory::rebuildAssetHandle(GF_OBJ_HANDLE* handle) {
     switch (GfObjUtil::getObjType(handle)) {
     case 3: {
         GfObjSetupDriver* setup = getSetupOf<GfObjSetupDriver>(GfObjManager::getObjInfo(handle), 3);
-        fn_7100525A2C(setup->m_param);
+        fn_7100604C60(setup->m_param);
         GF_ASSET_HANDLE* asset = GfAssetFactory::createAssetPackDriver(setup->m_param);
         setupObjInfo(handle, asset, setup->m_param);
         break;
@@ -1139,7 +1139,7 @@ unsigned int GfInitParamEnWeapon::getEnArrangeID() const {
     return m_enArrangeId;
 }
 
-void fn_710054056C(GF_OBJ_HANDLE* handle) {
+void fn_7100621EB0(GF_OBJ_HANDLE* handle) {
     GfObj* obj = GfObjUtil::getObj(handle);
     if (obj == nullptr) {
         return;
@@ -1184,7 +1184,7 @@ void fn_710054056C(GF_OBJ_HANDLE* handle) {
     }
 }
 
-anm::Skeleton* fn_7100540BB4(GF_ASSET_HANDLE* asset) {
+anm::Skeleton* fn_7100622A80(GF_ASSET_HANDLE* asset) {
     GfAssetResource* resource = GfAssetManager::getResource(asset, static_cast<GfFileIdx>(0x44), static_cast<GfAssetType>(0));
     if (resource == nullptr) {
         return nullptr;
@@ -1197,7 +1197,7 @@ anm::Skeleton* fn_7100540BB4(GF_ASSET_HANDLE* asset) {
     return anm::SkeletonImporter::import(arc.getFileAdr((name + ".skl").m_str));
 }
 
-GfExtendPacking* fn_7100540CC4(GF_ASSET_HANDLE* asset, const char* name, GfFileIdx skeletonFile,
+GfExtendPacking* fn_7100622B60(GF_ASSET_HANDLE* asset, const char* name, GfFileIdx skeletonFile,
                                const char* skeletonName, unsigned int count, const GfFileIdx* files,
                                const anm::Skeleton* srcSkeleton) {
     GfExtendPacking* packing = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfExtendPacking();
@@ -1208,7 +1208,7 @@ GfExtendPacking* fn_7100540CC4(GF_ASSET_HANDLE* asset, const char* name, GfFileI
             arcs[i] = arc::CArcData(resource->getAssetData());
         }
     }
-    anm::Skeleton* skeleton = fn_710054113C(asset, skeletonFile, skeletonName);
+    anm::Skeleton* skeleton = fn_7100623040(asset, skeletonFile, skeletonName);
     if (skeleton != nullptr && arcs[0].m_data != nullptr) {
         if (anm::ResStateArray* states = anm::AsmImporter::import(arcs[0].getFileAdr(name))) {
             fw::AnimResAsmResolver resolver(*getAllocator(ALLOCATOR(0)));
@@ -1221,7 +1221,7 @@ GfExtendPacking* fn_7100540CC4(GF_ASSET_HANDLE* asset, const char* name, GfFileI
     return nullptr;
 }
 
-void fn_7100540E78(GF_OBJ_HANDLE* handle, GfExtendPacking* packing) {
+void fn_7100622D20(GF_OBJ_HANDLE* handle, GfExtendPacking* packing) {
     if (packing == nullptr) {
         return;
     }
@@ -1267,7 +1267,7 @@ void fn_7100540E78(GF_OBJ_HANDLE* handle, GfExtendPacking* packing) {
     }
 }
 
-anm::Skeleton* fn_710054113C(GF_ASSET_HANDLE* asset, GfFileIdx file, const char* name) {
+anm::Skeleton* fn_7100623040(GF_ASSET_HANDLE* asset, GfFileIdx file, const char* name) {
     GfAssetResource* resource = GfAssetManager::getResource(asset, file, static_cast<GfAssetType>(0));
     if (resource == nullptr) {
         return nullptr;
@@ -1283,7 +1283,7 @@ anm::Skeleton* fn_710054113C(GF_ASSET_HANDLE* asset, GfFileIdx file, const char*
     return anm::SkeletonImporter::import(resource->getAssetData());
 }
 
-anm::Skeleton* fn_7100541780(GF_ASSET_HANDLE* asset, GfFileIdx file) {
+anm::Skeleton* fn_71006234B0(GF_ASSET_HANDLE* asset, GfFileIdx file) {
     GfAssetResource* resource = GfAssetManager::getResource(asset, file, static_cast<GfAssetType>(0));
     if (resource == nullptr) {
         return nullptr;
@@ -1293,13 +1293,13 @@ anm::Skeleton* fn_7100541780(GF_ASSET_HANDLE* asset, GfFileIdx file) {
     return anm::SkeletonImporter::import(arc.getFileAdr((mm::mtl::FixStr<32>(pack->pad_258) + ".skl").m_str));
 }
 
-void fn_71005418C4(GF_OBJ_HANDLE* handle, GfFileIdx file, GfFileIdx skeletonFile, const char* name, float scale,
+void fn_7100623590(GF_OBJ_HANDLE* handle, GfFileIdx file, GfFileIdx skeletonFile, const char* name, float scale,
                    bool flag) {
     GfObjAcc acc(handle);
     GfComModel* model = acc.getObj()->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
     GfComModel::SetupInfo info;
     info.m_file = file;
-    info.m_skeleton = skeletonFile >= 0 ? fn_710054113C(acc.getAssetHandle(), skeletonFile, name) : nullptr;
+    info.m_skeleton = skeletonFile >= 0 ? fn_7100623040(acc.getAssetHandle(), skeletonFile, name) : nullptr;
     info.m_handle = acc.getAssetHandle();
     info.m_arg = acc.getView();
     info.m_scale = scale;
@@ -1333,7 +1333,7 @@ void fn_7100541A00(GfObj* obj, const mm::Vec3& pos, const mm::Vec3& rot) {
     transform->setup(info);
 }
 
-void fn_7100543DC8(GfObj* obj, unsigned int kind, float value) {
+void fn_7100626980(GfObj* obj, unsigned int kind, float value) {
     GfObjAcc acc(obj->m_handle);
     if (GfComEffectCaster* caster = obj->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         GfComEffectCaster::SetupInfo info;
@@ -1346,7 +1346,7 @@ void fn_7100543DC8(GfObj* obj, unsigned int kind, float value) {
     }
 }
 
-void fn_7100543E68(GfObj* obj, GfFileIdx file, const char* name, bool high) {
+void fn_7100626A30(GfObj* obj, GfFileIdx file, const char* name, bool high) {
     GF_ASSET_HANDLE* asset = GfObjUtil::getAssetHandle(obj->m_handle);
     GfComDynamics* dynamics = obj->getComponent<GfComDynamics>(gf::GFCOM_SLOT_DYNAMICS);
     GfComDynamics::SetupInfo info;
@@ -1367,7 +1367,7 @@ void fn_7100543E68(GfObj* obj, GfFileIdx file, const char* name, bool high) {
     dynamics->setup(info);
 }
 
-void fn_7100543F98(GF_OBJ_HANDLE* handle) {
+void fn_7100626B40(GF_OBJ_HANDLE* handle) {
     DataParamAcc acc(handle);
     if (acc.isValid() && acc.getObjType() == 3) {
         switch (acc.getBdatId()) {
@@ -1381,13 +1381,13 @@ void fn_7100543F98(GF_OBJ_HANDLE* handle) {
             GfGameUtil::dispLauraMedal(handle, GfGameUtil::isDispLauraMedal());
             break;
         case 0x14:
-            fn_71005442A4(handle);
+            fn_7100626DE0(handle);
             break;
         }
     }
 }
 
-void fn_71005442A4(GF_OBJ_HANDLE* handle) {
+void fn_7100626DE0(GF_OBJ_HANDLE* handle) {
     GfObjAcc acc(handle);
     acc.setupExtraParts();
     if (strstr(GfObjUtil::getModelBaseName(handle), "np100201") != nullptr) {

@@ -33,7 +33,7 @@ public:
 // through TitleMain::sys(); TitleStatePlayGame::enter calls it for menu result 5. What it does: clears the sound UI
 // option flags A..C of the game's and the title's options unless isGameTypeIra or GfGameUtil::isAdvancedGameOption
 // holds, and resets their m_keyD above 1 to 0 unless the game is cleared (isClearGame / GfGameUtil::isAdvancedDifficulity).
-void fn_7100154638();
+void fn_710014FF80();
 }  // namespace tl
 
 #endif

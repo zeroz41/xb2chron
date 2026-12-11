@@ -16,7 +16,7 @@ public:
     // the script GfPlayComAfterEventScript runs after the event, and the start id it sets first
     static int getEventAfterScriptStartID(unsigned int event);
     static const char* getEventAfterScriptName(unsigned int event);
-    // the event whose "evtName" is name, searching the event tables fn_710024EBD8 walks (0 for none)
+    // the event whose "evtName" is name, searching the event tables fn_710029CB70 walks (0 for none)
     static unsigned int getEventID(const char* name);
     // the event's played flag: a flag number from 35423 on (each event table holding the second value of its
     // s_eventBdats entry flags in turn), -1 when the event lies in no table or beyond its share
@@ -29,7 +29,7 @@ public:
     // getEventType, getEventAfterScriptStartID and getEventAfterScriptName, in this unit, and it takes their event.
     // What it does: the GfDataBdat table id of the event table whose id range holds the event (it walks GfDataBdat's
     // table ids from 0x7100C33A40 on, testing Bdat::getIdTop/getIdCount of each).
-    static unsigned int fn_710024EBD8(unsigned int event);
+    static unsigned int fn_710029CB70(unsigned int event);
     // 2.0.0's symbols name it. What it does: the event row's 16-bit "scenarioFlag" (tl::TitleStatePlayEvent::enter
     // calls it).
     static unsigned int getEventScenario(unsigned int event);

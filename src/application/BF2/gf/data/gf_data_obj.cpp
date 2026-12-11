@@ -223,8 +223,8 @@ const SDataIdea* DataObjDriver::getIdea() const {
 }
 
 // GEN-HPMAX-BEGIN
-void fn_71002255EC(unsigned int& value, const SDataDriver& data, unsigned int rateEffect, unsigned int addEffect);
-void fn_710022571C(unsigned int& value, const SDataIra& data, unsigned int rateEffect, unsigned int addEffect);
+void fn_7100269620(unsigned int& value, const SDataDriver& data, unsigned int rateEffect, unsigned int addEffect);
+void fn_7100269760(unsigned int& value, const SDataIra& data, unsigned int rateEffect, unsigned int addEffect);
 
 unsigned int DataObjDriver::getHp() const {
     if (GfDataDriver::isIra(getBdatId())) {
@@ -261,9 +261,9 @@ unsigned int DataObjDriver::getHpMax(bool virtualParam) const {
     }
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
     unsigned int value = data->m_hpMax;
-    fn_71002255EC(value, *data, 1, 11);
+    fn_7100269620(value, *data, 1, 11);
     if (m_dlc != nullptr) {
-        fn_710022571C(value, *m_dlc, 1, 11);
+        fn_7100269760(value, *m_dlc, 1, 11);
     }
     float rate = GfDataDriver::getHpMaxRev(*data) * 0.01f;
     value += static_cast<unsigned int>(value * rate);
@@ -272,7 +272,7 @@ unsigned int DataObjDriver::getHpMax(bool virtualParam) const {
 }
 
 // GEN-HPMAX-END
-void fn_71002255EC(unsigned int& value, const SDataDriver& data, unsigned int rateEffect, unsigned int addEffect) {
+void fn_7100269620(unsigned int& value, const SDataDriver& data, unsigned int rateEffect, unsigned int addEffect) {
     mm::mtl::FixedVector<unsigned short, 64> enhances;
     GfDataDriver::getValidEnhance(enhances, data);
     float base = value;
@@ -290,7 +290,7 @@ void fn_71002255EC(unsigned int& value, const SDataDriver& data, unsigned int ra
     }
     value = base + base * rate;
 }
-void fn_710022571C(unsigned int& value, const SDataIra& data, unsigned int rateEffect, unsigned int addEffect) {
+void fn_7100269760(unsigned int& value, const SDataIra& data, unsigned int rateEffect, unsigned int addEffect) {
     mm::mtl::FixedVector<unsigned short, 64> enhances;
     GfDataDriver::getValidEnhance(enhances, data);
     float base = value;
@@ -560,9 +560,9 @@ unsigned int DataObjDriver::getStrength(bool virtualParam) const {
     }
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
     unsigned int value = (virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId()))->m_strength;
-    fn_71002255EC(value, *data, 2, 12);
+    fn_7100269620(value, *data, 2, 12);
     if (m_dlc != nullptr) {
-        fn_710022571C(value, *m_dlc, 2, 12);
+        fn_7100269760(value, *m_dlc, 2, 12);
     }
     float rate = GfDataDriver::getStrengthRev(*data) * 0.01f;
     value += static_cast<unsigned int>(value * rate);
@@ -577,9 +577,9 @@ unsigned int DataObjDriver::getPowerEther(bool virtualParam) const {
     }
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
     unsigned int value = (virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId()))->m_powEther;
-    fn_71002255EC(value, *data, 3, 13);
+    fn_7100269620(value, *data, 3, 13);
     if (m_dlc != nullptr) {
-        fn_710022571C(value, *m_dlc, 3, 13);
+        fn_7100269760(value, *m_dlc, 3, 13);
     }
     float rate = GfDataDriver::getPowEtherRev(*data) * 0.01f;
     value += static_cast<unsigned int>(value * rate);
@@ -594,9 +594,9 @@ unsigned int DataObjDriver::getDex(bool virtualParam) const {
     }
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
     unsigned int value = (virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId()))->m_dex;
-    fn_71002255EC(value, *data, 4, 14);
+    fn_7100269620(value, *data, 4, 14);
     if (m_dlc != nullptr) {
-        fn_710022571C(value, *m_dlc, 4, 14);
+        fn_7100269760(value, *m_dlc, 4, 14);
     }
     float rate = GfDataDriver::getDexRev(*data) * 0.01f;
     value += static_cast<unsigned int>(value * rate);
@@ -611,9 +611,9 @@ unsigned int DataObjDriver::getAgility(bool virtualParam) const {
     }
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
     unsigned int value = (virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId()))->m_agility;
-    fn_71002255EC(value, *data, 5, 15);
+    fn_7100269620(value, *data, 5, 15);
     if (m_dlc != nullptr) {
-        fn_710022571C(value, *m_dlc, 5, 15);
+        fn_7100269760(value, *m_dlc, 5, 15);
     }
     float rate = GfDataDriver::getAgilityRev(*data) * 0.01f;
     value += static_cast<unsigned int>(value * rate);
@@ -628,9 +628,9 @@ unsigned int DataObjDriver::getLuck(bool virtualParam) const {
     }
     const SDataDriver* data = virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId());
     unsigned int value = (virtualParam ? m_sdata : &GfDataDriver::getSDataDriver(getBdatId()))->m_luck;
-    fn_71002255EC(value, *data, 6, 16);
+    fn_7100269620(value, *data, 6, 16);
     if (m_dlc != nullptr) {
-        fn_710022571C(value, *m_dlc, 6, 16);
+        fn_7100269760(value, *m_dlc, 6, 16);
     }
     float rate = GfDataDriver::getLuckRev(*data) * 0.01f;
     value += static_cast<unsigned int>(value * rate);
@@ -679,9 +679,9 @@ unsigned int DataObjBlade::getPArmor(bool virtualParam) const {
     if (weapon != 0) {
         value += item->getPcWpnPArmor(weapon);
     }
-    fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 8, 18,
+    fn_710026D540(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 8, 18,
                   isVirtualSetting() || m_menuParam);
-    fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 0, 146,
+    fn_710026D540(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 0, 146,
                   isVirtualSetting() || m_menuParam);
     return value;
 }
@@ -710,9 +710,9 @@ unsigned int DataObjBlade::getEArmor(bool virtualParam) const {
     if (weapon != 0) {
         value += item->getPcWpnEArmor(weapon);
     }
-    fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 9, 19,
+    fn_710026D540(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 9, 19,
                   isVirtualSetting() || m_menuParam);
-    fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 0, 146,
+    fn_710026D540(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 0, 146,
                   isVirtualSetting() || m_menuParam);
     return value;
 }
@@ -727,7 +727,7 @@ unsigned int DataObjDriver::getCriticalRate(bool virtualParam) const {
         }
         value += GfDataWeapon::getCriticalRatioForIra(GfDataDriver::getIraFront(getBdatId()));
         if (m_dlc != nullptr) {
-            fn_710022571C(value, *m_dlc, 7, 17);
+            fn_7100269760(value, *m_dlc, 7, 17);
         }
     } else {
         unsigned int bladeId = getBlade(virtualParam, -1);
@@ -755,7 +755,7 @@ unsigned int DataObjBlade::getCriticalRate(bool virtualParam) const {
     if (weapon != 0) {
         value = item->getPcWpnCriRate(weapon);
     }
-    fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 7, 17,
+    fn_710026D540(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 7, 17,
                   isVirtualSetting() || m_menuParam);
     return value;
 }
@@ -770,7 +770,7 @@ unsigned int DataObjDriver::getGuardRate(bool virtualParam) const {
         }
         value += GfDataWeapon::getGuardRatioForIra(GfDataDriver::getIraFront(getBdatId()));
         if (m_dlc != nullptr) {
-            fn_710022571C(value, *m_dlc, 10, 20);
+            fn_7100269760(value, *m_dlc, 10, 20);
         }
     } else {
         unsigned int bladeId = getBlade(virtualParam, -1);
@@ -798,7 +798,7 @@ unsigned int DataObjBlade::getGuardRate(bool virtualParam) const {
     if (weapon != 0) {
         value = item->getPcWpnGuardRate(weapon);
     }
-    fn_7100228AA4(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 10, 20,
+    fn_710026D540(value, *(virtualParam ? m_sdata : GfDataBlade::getSDataBlade(getBdatId())), 10, 20,
                   isVirtualSetting() || m_menuParam);
     return value;
 }
@@ -1245,7 +1245,7 @@ unsigned int DataObjBlade::getLuck(bool) const {
     return GfDataBlade::getLuckRev(getBdatId());
 }
 
-void DataObjBlade::fn_7100228AA4(unsigned int& value, SDataBlade& data, unsigned int rateEffect,
+void DataObjBlade::fn_710026D540(unsigned int& value, SDataBlade& data, unsigned int rateEffect,
                                  unsigned int addEffect, bool flag) {
     mm::mtl::FixedVector<unsigned short, 64> enhances;
     GfDataBlade::getValidEnhance(enhances, data, flag);
@@ -1628,7 +1628,7 @@ unsigned int DataObjEnemy::getLevel(bool) const {
 
 unsigned int DataObjEnemy::getHpMax(bool) const {
     float value = m_sdata->m_hpMax;
-    if (fn_7100229CEC(value, getBdatIdEnArrange(), 1, 11)) {
+    if (fn_710026EB40(value, getBdatIdEnArrange(), 1, 11)) {
         float rate = GfDataBlade::getHpMaxRev(GfDataEnemy::getEquipBlade(getBdatIdEnArrange())) * 0.01f;
         value += value * rate;
     }
@@ -1644,7 +1644,7 @@ unsigned int DataObjEnemy::getHpMax(bool) const {
     return value;
 }
 
-bool DataObjEnemy::fn_7100229CEC(float& value, unsigned int arrange, unsigned int rateEffect, unsigned int addEffect) {
+bool DataObjEnemy::fn_710026EB40(float& value, unsigned int arrange, unsigned int rateEffect, unsigned int addEffect) {
     if (GfDataEnemy::getEquipBlade(arrange) == 0) {
         return false;
     }
@@ -1676,7 +1676,7 @@ unsigned int DataObjEnemy::getHp() const {
 
 unsigned int DataObjEnemy::getStrength(bool) const {
     float value = m_sdata->m_strength;
-    if (fn_7100229CEC(value, getBdatIdEnArrange(), 2, 12)) {
+    if (fn_710026EB40(value, getBdatIdEnArrange(), 2, 12)) {
         float rate = GfDataBlade::getStrengthRev(GfDataEnemy::getEquipBlade(getBdatIdEnArrange())) * 0.01f;
         value += value * rate;
     }
@@ -1694,7 +1694,7 @@ unsigned int DataObjEnemy::getStrength(bool) const {
 
 unsigned int DataObjEnemy::getPowerEther(bool) const {
     float value = m_sdata->m_powerEther;
-    if (fn_7100229CEC(value, getBdatIdEnArrange(), 3, 13)) {
+    if (fn_710026EB40(value, getBdatIdEnArrange(), 3, 13)) {
         float rate = GfDataBlade::getPowerEtherRev(GfDataEnemy::getEquipBlade(getBdatIdEnArrange())) * 0.01f;
         value += value * rate;
     }
@@ -1712,7 +1712,7 @@ unsigned int DataObjEnemy::getPowerEther(bool) const {
 
 unsigned int DataObjEnemy::getDex(bool) const {
     float value = m_sdata->m_dex;
-    if (fn_7100229CEC(value, getBdatIdEnArrange(), 4, 14)) {
+    if (fn_710026EB40(value, getBdatIdEnArrange(), 4, 14)) {
         float rate = GfDataBlade::getDexRev(GfDataEnemy::getEquipBlade(getBdatIdEnArrange())) * 0.01f;
         value += value * rate;
     }
@@ -1730,7 +1730,7 @@ unsigned int DataObjEnemy::getDex(bool) const {
 
 unsigned int DataObjEnemy::getAgility(bool) const {
     float value = m_sdata->m_agility;
-    if (fn_7100229CEC(value, getBdatIdEnArrange(), 5, 15)) {
+    if (fn_710026EB40(value, getBdatIdEnArrange(), 5, 15)) {
         float rate = GfDataBlade::getAgilityRev(GfDataEnemy::getEquipBlade(getBdatIdEnArrange())) * 0.01f;
         value += value * rate;
     }
@@ -1748,7 +1748,7 @@ unsigned int DataObjEnemy::getAgility(bool) const {
 
 unsigned int DataObjEnemy::getLuck(bool) const {
     float value = m_sdata->m_luck;
-    if (fn_7100229CEC(value, getBdatIdEnArrange(), 6, 16)) {
+    if (fn_710026EB40(value, getBdatIdEnArrange(), 6, 16)) {
         float rate = GfDataBlade::getLuckRev(GfDataEnemy::getEquipBlade(getBdatIdEnArrange())) * 0.01f;
         value += value * rate;
     }
@@ -1767,7 +1767,7 @@ unsigned int DataObjEnemy::getLuck(bool) const {
 unsigned int DataObjEnemy::getPArmor(bool) const {
     float value = m_sdata->m_pArmor;
     if (GfDataEnemy::getEquipBlade(getBdatIdEnArrange()) != 0) {
-        fn_7100229CEC(value, getBdatIdEnArrange(), 8, 18);
+        fn_710026EB40(value, getBdatIdEnArrange(), 8, 18);
     }
     if (value > 100.0f) {
         value = 100.0f;
@@ -1778,7 +1778,7 @@ unsigned int DataObjEnemy::getPArmor(bool) const {
 unsigned int DataObjEnemy::getEArmor(bool) const {
     float value = m_sdata->m_eArmor;
     if (GfDataEnemy::getEquipBlade(getBdatIdEnArrange()) != 0) {
-        fn_7100229CEC(value, getBdatIdEnArrange(), 9, 19);
+        fn_710026EB40(value, getBdatIdEnArrange(), 9, 19);
     }
     if (value > 100.0f) {
         value = 100.0f;
@@ -1789,7 +1789,7 @@ unsigned int DataObjEnemy::getEArmor(bool) const {
 unsigned int DataObjEnemy::getCriticalRate(bool) const {
     float value = m_sdata->m_criticalRate;
     if (GfDataEnemy::getEquipBlade(getBdatIdEnArrange()) != 0) {
-        fn_7100229CEC(value, getBdatIdEnArrange(), 7, 17);
+        fn_710026EB40(value, getBdatIdEnArrange(), 7, 17);
     }
     if (value > 100.0f) {
         value = 100.0f;
@@ -1800,7 +1800,7 @@ unsigned int DataObjEnemy::getCriticalRate(bool) const {
 unsigned int DataObjEnemy::getGuardRate(bool) const {
     float value = m_sdata->m_guardRate;
     if (GfDataEnemy::getEquipBlade(getBdatIdEnArrange()) != 0) {
-        fn_7100229CEC(value, getBdatIdEnArrange(), 10, 20);
+        fn_710026EB40(value, getBdatIdEnArrange(), 10, 20);
     }
     if (value > 100.0f) {
         value = 100.0f;
