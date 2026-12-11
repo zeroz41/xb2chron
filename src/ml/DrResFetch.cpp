@@ -1591,6 +1591,54 @@ DrResFetch::SetVertFunc DrResFetch::s_callSetVert[52] = {
     nullptr,
 };
 
+DrResMdoPosInstAnm::DrResMdoPosInstAnm(const MdsInstAnmObj* obj, const unsigned char* names,
+                                       const MdsPosKeepData* res)
+    : m_value(8) {
+    m_obj = obj;
+    m_names = names;
+    m_res = res;
+    for (int i = 0; i < 3; i++) {
+        m_value.m_buf[0][i].m_value.m_res = *res;
+    }
+    m_setMatrixFlags = 0;
+    m_frameStart = 0;
+    m_frameMax = obj->frameMax;
+}
+
+// SW2: three calculation copies; a set matrix is read from the copy that set it (the newest at 30/60 frames a
+// second checks the stock bit, then the one or two before), else from the render copy
+void DrResMdoPosInstAnm::getMatrix(mm::Mat44& mtx) const {
+    if (DevGraph::fn_7100B871A0() >= 60) {
+        int idx = DrMan::s_nTriStockIdx;
+        if (m_setMatrixFlags & (1 << idx)) {
+            mtx = getCpuBefore(0).m_setPos.matrix;
+            return;
+        }
+        if (m_setMatrixFlags & (1 << (idx + 2) % 3)) {
+            mtx = getCpuBefore(1).m_setPos.matrix;
+            return;
+        }
+        if (m_setMatrixFlags & (1 << (idx + 1) % 3)) {
+            mtx = getCpuBefore(2).m_setPos.matrix;
+            return;
+        }
+    } else {
+        if (m_setMatrixFlags & (1 << DrMan::s_nTriStockIdx)) {
+            mtx = getCpuBefore(0).m_setPos.matrix;
+            return;
+        }
+        if (m_setMatrixFlags & (1 << DrMan::s_nTriIdx)) {
+            mtx = getCpuBefore(1).m_setPos.matrix;
+            return;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            mtx.m[i][j] = m_value.m_render->m_value.m_data.matrix.m[i][j];
+        }
+    }
+}
+
 void DrResMdoInstPartsObj::getMatrix(mm::Mat44& m) const {
     if (m_info->flags & 0x20) {
         for (int i = 0; i < 4; i++) {
@@ -1840,18 +1888,7 @@ void DrResMdoInstPartsAnm::update() {
 
 void DrResMdoInstPartsAnm::getMatrix(mm::Mat44& mtx) const {
     if (m_info->flags & 0x10) {
-        DrResMdoPosInstAnm* anm = m_posAnm;
-        if (anm->m_setMatrixFlags & (1 << DrMan::s_nDblStockIdx)) {
-            mtx = anm->m_setMatrix[DrMan::s_nDblStockIdx];
-        } else if (anm->m_setMatrixFlags & (1 << DrMan::s_nDblMemIdx)) {
-            mtx = anm->m_setMatrix[DrMan::s_nDblMemIdx];
-        } else {
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 4; j++) {
-                    mtx.m[i][j] = anm->m_data.matrix.m[i][j];
-                }
-            }
-        }
+        m_posAnm->getMatrix(mtx);
     } else if (m_info->flags & 0x20) {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
@@ -1870,15 +1907,6 @@ void DrResMdoInstPartsAnm::getAnmMatrix(mm::Mat44& mtx) const {
                 mtx.m[i][j] = m_matrix->m[i][j];
             }
         }
-    }
-}
-
-void DrResMdoInstPartsAnm::setMatrix(const mm::Mat44& mtx) {
-    if (m_info->flags & 0x10) {
-        DrResMdoPosInstAnm* anm = m_posAnm;
-        int idx = DrMan::s_nDblStockIdx;
-        anm->m_setMatrix[idx] = mtx;
-        anm->m_setMatrixFlags |= 1 << idx;
     }
 }
 
@@ -5824,7 +5852,7 @@ DrResMdoPos* DrResMdoPosAddList::createAdd() {
     return &m_buff[m_cnt++];
 }
 
-DrResMdoInstAnmObj::DrResMdoInstAnmObj() : m_partsAnmNum(0), m_keepNum(0), m_glbIDNumA(0), m_glbIDNumB(0) {
+DrResMdoInstAnmObj::DrResMdoInstAnmObj() : m_partsAnmNum(0), m_posAnmNum(0), m_glbIDNumA(0), m_glbIDNumB(0) {
     release();
 }
 
@@ -5846,11 +5874,11 @@ void DrResMdoInstAnmObj::release() {
     m_glbIDNumB = 0;
     m_glbID = nullptr;
     m_pos = nullptr;
-    for (int i = 0; i < m_keepNum; i++) {
-        m_keep[i].~MdsPosKeepData();
+    for (int i = 0; i < m_posAnmNum; i++) {
+        m_posAnm[i].~DrResMdoPosInstAnm();
     }
-    m_keepNum = 0;
-    m_keep = nullptr;
+    m_posAnmNum = 0;
+    m_posAnm = nullptr;
 }
 
 DrResMdoInstAnmObj::~DrResMdoInstAnmObj() {

@@ -12,9 +12,13 @@ public:
     // SW2 has it out of line (0x710087B830; it calls DrResMdoInstPartsObj's 0x710087B530 first)
     DrResMdoInstPartsAnm(const char* names, const Info* info);
     virtual ~DrResMdoInstPartsAnm();  // slot 0
-    // SW2 (0x7100897330) also stores the flag in the position animation's calculation copy (+0xA0 -> +0x200) when
-    // the part has one: DrResMdoPosInstAnm's SW2 layout is not modelled yet (not identical)
-    virtual void setPosFrame(float frame, bool) { m_posFrame = frame; }  // slot 2
+    // SW2 (0x7100897330) also stores the flag in the position animation's calculation copy when the part has one
+    virtual void setPosFrame(float frame, bool apply) {
+        if (m_info->flags & 0x10) {
+            m_posAnm->m_value.m_cpu->m_value.m_apply = apply;
+        }
+        m_posFrame = frame;
+    }  // slot 2
     virtual float getPosFrame() const { return m_posFrame; }  // slot 3
     virtual float getPosMaxFrame() const {
         if (m_posAnm) {
@@ -45,9 +49,13 @@ public:
     virtual unsigned char getSwitchMax() const { return m_switchMax; }  // slot 14
     virtual unsigned char getSwitchIndex(unsigned int) const;  // slot 15
     virtual void update();  // slot 16
-    virtual void getMatrix(mm::Mat44&) const;  // slot 17
-    virtual void getAnmMatrix(mm::Mat44&) const;  // slot 18
-    virtual void setMatrix(mm::Mat44 const&);  // slot 19
+    // slot 18 (SW2: 0x710087C0B0, the base table's getMatrix slot)
+    virtual void getMatrix(mm::Mat44&) const;
+    virtual void getAnmMatrix(mm::Mat44&) const;  // slot 19
+    // SW2 overrides slots 20 (0x710087C280: sets bit DrMan::s_nTriStockIdx of the position animation's
+    // m_setMatrixFlags and its calculation copy's m_setPos.matrix from a Mat44) and 21 (0x710087C2E0: the same with
+    // a whole DrResMdoPosInstAnm::AnmPos); the base declares slot 20 as fn_7100897310() and 21 as setMatrix(Mat44):
+    // not written (ScnObjAccPartsPos's wrappers, 0x71007AFDD0 and 0x71007AFDE0, call slots 20 and 21)
 
     void updateSwitch();
 
