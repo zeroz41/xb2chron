@@ -589,6 +589,31 @@ unsigned int DrResMdoShdObj::calcWorkSize(const unsigned char* mdo) {
     return size + header->m_num * sizeof(Entry) + sizeof(DrResMdoShdObj);
 }
 
+unsigned int DrResMdoShdObj::create(unsigned char* work, const unsigned char* mdo) {
+    DrResMdoShdObj* obj = new (work) DrResMdoShdObj();
+    const ShdHeader* header =
+        reinterpret_cast<const ShdHeader*>(mdo + reinterpret_cast<const MdoHeader*>(mdo)->m_shdOfs);
+    Entry* entries = reinterpret_cast<Entry*>(work + sizeof(DrResMdoShdObj));
+    obj->m_header = header;
+    const ShdData* data =
+        reinterpret_cast<const ShdData*>(reinterpret_cast<const unsigned char*>(header) + header->m_dataOfs);
+    obj->m_entries = entries;
+    obj->m_num = header->m_num;
+    unsigned char* shdWork = reinterpret_cast<unsigned char*>(obj->m_entries + header->m_num);
+    unsigned int size = 0;
+    for (int i = 0; i < header->m_num; i++, data++) {
+        new (&obj->m_entries[i]) Entry();
+        Entry& entry = obj->m_entries[i];
+        entry.m_data = data;
+        entry.m_work = shdWork + size;
+        entry.m_decShdParm = 1;
+        entry.m_curDecShdParm = 1;
+        size += data->m_workNum;
+    }
+    size += -size & 3;
+    return size + header->m_num * sizeof(Entry) + sizeof(DrResMdoShdObj);
+}
+
 DrResMdoShdObj::DrResMdoShdObj() : m_header(nullptr), m_entries(nullptr), m_num(0) {}
 
 void DrResMdoMorpObj::update(MdoWrkMatRes* wrkMatRes, DrResEtcPamObj* pamObj) {
