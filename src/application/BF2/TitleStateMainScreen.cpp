@@ -159,7 +159,7 @@ void TitleStateMainScreen::playTitleEvent(TitleMain* title) {
         TitleMain::sleep(1);
     }
     fw::RenderParam::resetScene();
-    ml::ScnRenderDrSysParmAcc acc(fw::Framework::sys()->m_scn->m_renderDrSys, 0);
+    ml::ScnRenderDrSysParmAcc acc(fw::Framework::sys()->m_env.m_scn->m_renderDrSys, 0);
     acc.weatherFrmEnd();
     gf::SCOM_FADE::create(0, 15, mm::Col4::zero);
     gf::SCOM_FADE::create(1, 15, mm::Col4::zero);

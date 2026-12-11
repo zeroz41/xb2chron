@@ -13,7 +13,7 @@ namespace fw {
 inline void ColiManager::Impl::initialize() {
     if (m_coli == nullptr) {
         m_coli = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE_SW1(248))
-            idcoli::IDColiManager(mm::mtl::PtrSingleton<Framework>::get()->m_scn, FrameworkMemory::getMem(5), 0x80000);
+            idcoli::IDColiManager(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn, FrameworkMemory::getMem(5), 0x80000);
     }
 }
 

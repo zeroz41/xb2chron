@@ -20,7 +20,7 @@ bool NaviManager::initialize() {
     if (m_nvmsh == nullptr) {
 #line 30
         m_nvmsh = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
-            navi::NvmshManager(mm::mtl::PtrSingleton<Framework>::get()->m_scn, FrameworkMemory::getMem(1));
+            navi::NvmshManager(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn, FrameworkMemory::getMem(1));
     }
     return true;
 }
@@ -64,7 +64,7 @@ void NaviManager::releaseObject(navi::NvmshAcObj* object) {
 
 void NaviManager::update() {
     if (!isFinalized() && m_nvmsh != nullptr && m_resource != nullptr) {
-        ml::ScnObjCam* cam = mm::mtl::PtrSingleton<Framework>::get()->m_scn->getCam(-1);
+        ml::ScnObjCam* cam = mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->getCam(-1);
         if (cam != nullptr) {
             m_nvmsh->setPos(cam->m_info.m_render->m_value.m_transform.m_posGbl);
         }

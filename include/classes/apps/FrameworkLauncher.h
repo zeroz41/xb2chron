@@ -163,14 +163,10 @@ bool FrameworkLauncher::create(ml::WinProc* proc, SceneBuildInfo& info, const fw
     if (!(launcher->m_request & 0x200)) {
         launcher->m_request |= 0x200;
         fw::Framework* framework = fw::Framework::get();
-#line 175 "D:/Monolithsoft/BF2/prog/application/BF2\\framework/framework.h"
-        T* applet = new (fw::Framework::getAllocator(), 8, __FILE__, __LINE__) T();
+        // Switch 1: framework.h line 175
+        T* applet = new (fw::Framework::getAllocator(), 8, MM_NEW_FILE, MM_NEW_LINE_SW1(175)) T();
         framework->m_applet = applet;
-        applet->m_env.m_view = framework->m_view;
-        applet->m_env.m_scn = framework->m_scn;
-        applet->m_env.pad_0 = framework->pad_50;
-        applet->m_env.m_memHandle = framework->m_memHandle;
-        applet->m_env.pad_20 = framework->pad_70;
+        applet->m_env = framework->m_env;
         return false;
     }
     if (launcher->m_request & 0x800) {

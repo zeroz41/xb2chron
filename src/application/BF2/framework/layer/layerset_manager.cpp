@@ -16,7 +16,7 @@ bool LayerSetManager::initialize() {
     if (m_layerManager == nullptr) {
 #line 31
         m_layerManager = new (Framework::getAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE)
-            layer::LayerManager(Framework::get()->m_scn, FrameworkMemory::getMem(1), 0xE00000);
+            layer::LayerManager(Framework::get()->m_env.m_scn, FrameworkMemory::getMem(1), 0xE00000);
     }
     return true;
 }

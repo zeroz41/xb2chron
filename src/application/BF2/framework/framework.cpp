@@ -60,7 +60,7 @@
 namespace fw {
 
 Framework::Framework()
-    : m_applet(nullptr), pad_50(0), m_scn(nullptr), m_view(nullptr), m_memHandle(), pad_70(0), m_state(0), pad_88(false),
+    : m_applet(nullptr), m_env(), m_state(0), pad_88(false),
       pad_89(false), m_updated(false), m_updateSpeed(1.0f) {}
 
 Framework::~Framework() {
@@ -77,11 +77,7 @@ Framework::~Framework() {
 
 void Framework::initialize(const FrameworkConfig& config, const FrameworkEnv& env) {
     m_config = config;
-    m_view = env.m_view;
-    m_scn = env.m_scn;
-    pad_50 = env.pad_0;
-    m_memHandle = env.m_memHandle;
-    pad_70 = env.pad_20;
+    m_env = env;
     float frameTime = 1.0f / m_config.m_frameRate;
     m_updateInfo.m_frameTime = frameTime;
     m_updateInfo.m_deltaTime = frameTime;
@@ -91,7 +87,7 @@ void Framework::initialize(const FrameworkConfig& config, const FrameworkEnv& en
     if (ml::DevClock::getClockNow(clock)) {
         ml::mtInit(clock);
     }
-    m_allocator.setMemHandle(m_memHandle);
+    m_allocator.setMemHandle(m_env.m_memHandle);
     createMemorySection();
     createManager();
     if (config.m_flag) {
@@ -160,7 +156,7 @@ void Framework::createManager() {
     new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) AssetManager(allocator, m_config.pad_20);
     if (m_config.pad_0 & 0x20) {
 #line 281
-        new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) CameraManager(m_scn);
+        new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) CameraManager(m_env.m_scn);
     }
 #line 285
     new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ModelManager();
@@ -197,7 +193,7 @@ void Framework::createManager() {
         SoundManager::get()->setupGameType(m_config.m_flag);
     }
 #line 342
-    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) EffectManager(allocator, m_config.pad_28, m_scn);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) EffectManager(allocator, m_config.pad_28, m_env.m_scn);
     if (EffectManager::get() != nullptr) {
         EffectManager::get()->setIra(m_config.m_flag);
     }
@@ -241,7 +237,7 @@ void Framework::destroyManager() {
     delete SoundManager::get();
     RenderParam::finalize();
     delete ManagerRegister::get();
-    get()->m_scn->renderStop();
+    get()->m_env.m_scn->renderStop();
 }
 
 // inline: Switch 2 builds it into createManager and keeps no copy
@@ -582,10 +578,10 @@ mtl::ALLOC_HANDLE Framework::getMemHandle() {
     if (framework == nullptr) {
         return mtl::ALLOC_HANDLE();
     }
-    if (framework->m_memHandle.m_handle == 0) {
+    if (framework->m_env.m_memHandle.m_handle == 0) {
         return FrameworkMemory::getMem(5);
     }
-    return framework->m_memHandle;
+    return framework->m_env.m_memHandle;
 }
 
 void Framework::setUpdateSpeed(float speed) {

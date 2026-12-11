@@ -182,12 +182,12 @@ void RenderParam::initialize() {}
 void RenderParam::finalize() {}
 
 bool RenderParam::isSeamMapRead() {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, 0);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
     return acc.isSeamMapRead();
 }
 
 void RenderParam::setPlayerPosition(const mm::Vec3& pos, CAMERA_TYPE type) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, type);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setPlayerPos(pos);
 }
 
@@ -200,17 +200,17 @@ bool RenderParam::isRoom(const mm::Vec3& pos, CAMERA_TYPE type) {
 }
 
 void RenderParam::setMotionBlur(bool enable, CAMERA_TYPE type) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, type);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setMotBlurDefault(enable);
 }
 
 void RenderParam::setTime(unsigned int hour, unsigned int minute, CAMERA_TYPE type) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, type);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setTimeVal(static_cast<float>(hour * 60 + minute) / 1440.0f);
 }
 
 void RenderParam::setWeather(unsigned int weather, float sec, CAMERA_TYPE type) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, type);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setWeather(weather);
     acc.setWeatherFrame(sec / ml::DevGraph::getFrameSyncSec());
 }
@@ -221,12 +221,12 @@ int RenderParam::getWindIndex(CAMERA_TYPE type) {
 }
 
 void RenderParam::setGlobalWindPower(const mm::Vec3& power, CAMERA_TYPE type) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, type);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setGlobalWind(power);
 }
 
 void RenderParam::setColorFilter(int num, int farNum, float time, CAMERA_TYPE type) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, type);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setColorFilterOverride(true);
     acc.setColorFilterNum(num);
     acc.setColorFilterFarNum(farNum);
@@ -237,7 +237,7 @@ void RenderParam::resetColorFilter(float time, CAMERA_TYPE type) {}
 
 void RenderParam::setCloudSea(unsigned int num) {
     {
-        ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, 0);
+        ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
         acc.setPlaneCloudNum(num);
     }
     {
@@ -247,12 +247,12 @@ void RenderParam::setCloudSea(unsigned int num) {
 }
 
 void RenderParam::resetScene() {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, 0);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
     acc.resetScene();
 }
 
 void RenderParam::setRenderTypeDlc(bool flag) {
-    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_scn->m_renderDrSys, 0);
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
     acc.setRenderTexMode(flag);
 }
 

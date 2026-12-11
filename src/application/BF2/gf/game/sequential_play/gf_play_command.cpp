@@ -577,7 +577,7 @@ void GfPlayComEventWeather::start() {
         GfFieldWeather::setWeatherForEvent(m_weather, nullptr);
     }
     if (m_frmEnd) {
-        ml::ScnRenderDrSysParmAcc acc(fw::Framework::sys()->m_scn->m_renderDrSys, 0);
+        ml::ScnRenderDrSysParmAcc acc(fw::Framework::sys()->m_env.m_scn->m_renderDrSys, 0);
         acc.weatherFrmEnd();
     }
 }
