@@ -5031,7 +5031,7 @@ bool DevGraph::isIgnore() {
 void DevGraph::fontDraw(short x, short y, float scaleH, float scaleV, const char* text, const mm::Col4* col,
                         const mm::Col4* backCol, bool flag) {
     DevGraph* dev = get();
-    if (dev == nullptr || dev->pad_228.h == 0 || dev->pad_228.w == 0) {
+    if (dev == nullptr || dev->m_renderRect.h == 0 || dev->m_renderRect.w == 0) {
         return;
     }
     if (backCol != nullptr && backCol->a > 0.0f) {
@@ -5188,7 +5188,7 @@ void DevGraph::setRenderState(RSTAT state) {
 
 void DevGraph::wkTail() {
     cmdTermDisplayListSys();
-    m_que->flip();
+    m_que->swap();
     cmdSetupDisplayListSys();
     if (dg::s_nVSync != dg::s_nVSyncOld) {
         dg::s_nVSyncOld = dg::s_nVSync;
@@ -5211,22 +5211,11 @@ bool DevGraph::wkStandbyLogin() {
     }
     pad_1f8 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
     m_viewport = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
-    pad_218 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
-    pad_228 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
-    pad_238 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
+    m_renderPort = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
+    m_renderRect = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
+    m_frustumPort = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
     ErrViewer::create();
     return WorkObj::wkStandbyLogin();
-}
-
-bool DevGraphQue::removeQue(GraphQue* que) {
-    for (reslist<GraphQue*>::iterator it = m_ques.begin(); it != m_ques.end(); ++it) {
-        if (*it == que) {
-            delete que;
-            m_ques.erase(it);
-            break;
-        }
-    }
-    return true;
 }
 
 GraphQue* DevGraphQue::createQue(unsigned int size) {
@@ -5241,15 +5230,7 @@ bool DevGraph::wkStandbyLogout() {
         if (!ErrViewer::destroy()) {
             return false;
         }
-        reslist<GraphQue*>& ques = m_que->m_ques;
-        GraphQue* que = m_work.m_que;
-        for (reslist<GraphQue*>::iterator it = ques.begin(); it != ques.end(); ++it) {
-            if (*it == que) {
-                delete *it;
-                ques.erase(it);
-                break;
-            }
-        }
+        m_que->removeQue(m_work.m_que);
         memset(&m_work, 0, sizeof(m_work));
         if (m_que != nullptr) {
             delete m_que;
@@ -5258,9 +5239,21 @@ bool DevGraph::wkStandbyLogout() {
         if (!grlib::CGLibManager::isReleaseOk()) {
             return true;
         }
+        delete mm::mtl::PtrSingleton<grlib::CGLibManager>::get();
         return WorkObj::wkStandbyLogout();
     }
     return false;
+}
+
+bool DevGraphQue::removeQue(GraphQue* que) {
+    for (reslist<GraphQue*>::iterator it = m_ques.begin(); it != m_ques.end(); ++it) {
+        if (*it == que) {
+            delete que;
+            m_ques.erase(it);
+            break;
+        }
+    }
+    return true;
 }
 
 void DevGraph::renderSync() {
@@ -5438,8 +5431,8 @@ bool DebDraw::getScreenPos(mm::Vec3& out, const mm::Vec3& pos) {
     x /= w;
     y /= w;
     z /= w;
-    out.x = (x + 1.0f) * (DevGraph::get()->pad_228.w * 0.5f);
-    out.y = (1.0f - y) * (DevGraph::get()->pad_228.h * 0.5f);
+    out.x = (x + 1.0f) * (DevGraph::get()->m_renderRect.w * 0.5f);
+    out.y = (1.0f - y) * (DevGraph::get()->m_renderRect.h * 0.5f);
     out.z = z;
     return true;
 }
@@ -5613,11 +5606,4 @@ namespace ml {
 // out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
 // release inlined; 2.0.0 names it)
 DevGraphQue::~DevGraphQue() {}
-}  // namespace ml
-
-// the list's table and deleting destructor come from DevGraphQue's constructor, not written yet; until then an
-// explicit instantiation emits them (which keeps the destructor it calls out of line)
-template ml::reslist<ml::GraphQue*>::~reslist();
-
-namespace ml {
 }  // namespace ml
