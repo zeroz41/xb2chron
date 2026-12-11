@@ -1,0 +1,206 @@
+#ifndef CLASSES_GF_UNIT_71005B6980_H
+#define CLASSES_GF_UNIT_71005B6980_H
+
+#include "mm/Vec3.h"
+#include "mm/Quat.h"
+#include "mm/Mat44.h"
+#include "mm/mtl/RTTI.h"
+#include "mm/mtl/IntrusivePtr.h"
+#include "mm/mtl/StlAllocator.h"
+#include <unordered_set>
+#include "classes/gf/GfComProperty.h"
+#include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71005BF9A0.h"
+#include "classes/gf/unit_71005BA290.h"
+
+namespace fw { class ReferenceFrame; }
+namespace gf { class GfComTransform; }
+namespace navi { class NvmshAcObj; }
+// (the names below are not the original's) the chara data fn_710055ED80/fn_710055EE80 (unit_710055DF00) find for
+// the object's handle; the attribute-change work (polymorphic: the property deletes it through slot 1; its code is
+// unit_71005BF090's: "ChangeAtr", "cmn_000_025") and the combo-ball work (0x30 bytes, destructor fn_71005BD740;
+// EffectManager::destroyComboBall) the property keeps by pointer. No symbol or donor names them.
+namespace gf { class WaveChrData; class WaveAttrChange; class WaveComboBalls; }
+
+namespace gf {
+// Switch 2 only: a tableless 0x14-byte member of the wave-battle enemy property (0xC4); its code is unit_71005B5DC0's
+// (constructor fn_71005B6810 zeroes it, destructor fn_71005B6820 does nothing, fn_71005B6830 sets it from the
+// enemy's "BodyTrunk" and MP "Value" row 20). No symbol or donor names it (the names are not the original's).
+class WaveTrunkGauge {
+public:
+    WaveTrunkGauge();   // fn_71005B6810
+    ~WaveTrunkGauge();  // fn_71005B6820 (does nothing)
+
+    unsigned int m_max;   // 0x0: the enemy's "BodyTrunk"
+    unsigned int m_last;  // 0x4: m_max before fn_71005B6830, then m_max
+    unsigned int m_value;  // 0x8: 0 from fn_71005B6830; 1 - m_value / m_rate is the property's kind-1 gauge
+    float m_rate;          // 0xC: MP "Value" row 20
+    bool m_broken;         // 0x10: cleared by fn_71005B6830
+};
+
+// Switch 2 only: a tableless member of the wave-battle enemy property (0xE0): a vertical hop under gravity. Its
+// constructor (fn_71005B6930, unit_71005B5DC0) zeroes it with a gravity of -9.81; its destructor (fn_71005B6970)
+// does nothing. No symbol or donor names it (the names are not the original's).
+class WaveHop {
+public:
+    WaveHop();   // fn_71005B6930
+    ~WaveHop();  // fn_71005B6970 (does nothing)
+    // one step of dt: the height under gravity; on reaching the ground it bounces back at -0.38 of its speed, and it
+    // stops once the time to the next top is under dt; m_offset.y is the height over the ground
+    void fn_71005B6980(float dt);
+    // starts a hop at speed from the ground
+    void fn_71005B6A30(float speed);
+    // the ground moves to ground; a hop in progress is carried up with it
+    void fn_71005B6A60(float ground);
+
+    mm::Vec3 m_offset;   // 0x0: y is the height over the ground
+    float m_height;      // 0x10
+    float m_speed;       // 0x14
+    float m_gravity;     // 0x18: -9.81 from the constructor
+    float m_time;        // 0x1C: since the hop started
+    float m_topTime;     // 0x20: the time to the top from the last start or bounce
+    float m_ground;      // 0x24
+    bool m_pastTop;      // 0x28: m_topTime <= m_time
+    bool m_landed;       // 0x29: the height reached the ground
+    bool m_paused;       // 0x2A: the enemy property sets it while bit 0x20 or 0x40 of its m_flags is set
+    bool m_active;       // 0x2B
+};
+
+// Switch 2 only: one of the wave-battle enemy property's 15 per-act entries (0x30 bytes; m_actIndex picks one) (the
+// names are not the original's).
+struct WaveActParam {
+    unsigned int m_id = 0;        // 0x0
+    float m_value = 0.0f;         // 0x4: what fn_71005B89C0 hands out
+    mm::Vec3 m_offsetA = mm::Vec3::zero;  // 0x10: what fn_71005B89E0 hands out
+    mm::Vec3 m_offsetB = mm::Vec3::zero;  // 0x20: what fn_71005B8A00 hands out
+};
+
+// Switch 2 only: the wave-battle enemy property's 15 per-act entries (0x2D0 bytes, 0x1C0). Its constructor is implicit:
+// the property value-initializes it (a zero fill, then fn_71005B6C00, out of line, a call the property's constructor
+// makes: a bare array member would be built in place) (the name is not the original's).
+struct WaveActParamTable {
+    WaveActParam m_entries[15];
+};
+
+// Switch 2 only: one of the wave-battle enemy property's three countdowns at 0x490, with a flag in the countdown's tail
+// padding (stride 0xC; the property's code tests and clears it) (the name is not the original's).
+struct WaveFlaggedCountdown : public GfWaveBattleStateData {
+    bool m_flag = false;  // 0xB
+};
+
+// Switch 2 only: a tableless 0x40-byte member of the wave-battle enemy property (0x510): 16 arts and their "ActNo"
+// (bdat 6). Its code is unit_71005BF090's (constructor fn_71005BF090 zeroes it, destructor fn_71005BF0B0 does
+// nothing, fn_71005BF0C0 fills it from 16 arts ids). No symbol or donor names it (the names are not the original's).
+class WaveEnemyArts {
+public:
+    WaveEnemyArts();   // fn_71005BF090
+    ~WaveEnemyArts();  // fn_71005BF0B0 (does nothing)
+
+    struct Entry {
+        unsigned short m_id;     // 0x0
+        unsigned char m_actNo;   // 0x2: "ActNo" of the arts row
+    };
+    Entry m_entries[16];
+};
+
+// Switch 2 only: a property component (0x550 bytes, table lbl_7100E3FCD0, m_rtti lbl_71011B2A30 naming
+// GfComProperty's as its base) that GfObjFactory's enemy builders (fn_7100616700, fn_7100617E70: GfObjSetupEnemy)
+// register in the property slot of every wave-battle enemy: it keeps the enemy's chara data (MP bdat), hit points,
+// hop, trunk gauge, arts and effects. Switch 2 keeps no class names (its m_rtti names ""), and no symbol or donor names
+// it (the name is not the original's).
+class GfComPropertyWaveEnemy : public ::gf::GfComProperty {
+public:
+    GfComPropertyWaveEnemy();
+    virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
+    virtual ~GfComPropertyWaveEnemy();  // slot 1
+    // shows or hides the object (GfObjAcc::setDisp, OBJDISP 0x10)
+    void fn_71005B7C70(bool on);
+    // the world position of the object's frame
+    const mm::Vec3& fn_71005B7DE0();
+    const mm::Vec3& fn_71005B7E10();
+    // sets the world position of the object's frame
+    void fn_71005B7E40(const mm::Vec3& position);
+    // the world rotation of the object's frame
+    const mm::Quat& fn_71005B7E80();
+    // sets the world rotation of the object's frame
+    void fn_71005B7EB0(const mm::Quat& rotation);
+    // the z axis of the object's world matrix
+    void fn_71005B7EE0(mm::Vec3& out);
+    // the object's world matrix
+    const mm::Mat44& fn_71005B7F30();
+    // the frame that places the object (GfComTransform::getFrame)
+    mm::mtl::IntrusivePtr<fw::ReferenceFrame>& fn_71005B7F60();
+    // the world positions of the two bone frames
+    const mm::Vec3& fn_71005B7F80();
+    const mm::Vec3& fn_71005B7FB0();
+    // steps the hop (paused while bit 0x20 or 0x40 of m_flags)
+    void fn_71005B89A0(float dt);
+    // the entry of m_actParams in use (m_actIndex): its value and offsets
+    float fn_71005B89C0() const;
+    const mm::Vec3& fn_71005B89E0() const;
+    const mm::Vec3& fn_71005B8A00() const;
+    // removes the "cmn_000_011" effect (m_effect)
+    void fn_71005B9380();
+    // removes the "cmn_000_024" effect (m_subEffect)
+    void fn_71005B9500();
+    // shows or hides the two effects
+    void fn_71005B95A0(bool disp);
+    void fn_71005B95D0(bool disp);
+    void fn_71005B9930(int hp);  // sets m_hp
+    static mm::mtl::RTTI m_rtti;
+
+    // (the names below are not the original's)
+    // bits: 0x10 set when an arts entry is taken (fn_71005B9940), 0x20000 by fn_71005B99C0, 0x20/0x40 pause the hop,
+    // 0x200/0x400 set at setup when the chara data's 0x98 float is positive; fn_71005B7CC0 clears 0x1 and 0x80000
+    unsigned int m_flags;  // 0x38
+    unsigned char m_reservedA;  // 0x3C: the constructor clears it; nothing in this unit reads it
+    unsigned char m_reservedB;  // 0x3D: the constructor clears it; nothing in this unit reads it
+    unsigned char m_gaugeKind;  // 0x3E: what fn_71005B8930 reports (1 trunk, 2 m_gaugeA, 3 m_gaugeB)
+    unsigned char m_reservedD;  // 0x3F: the constructor leaves it; nothing in this unit reads it
+    unsigned char m_actIndex;   // 0x40: the taken arts entry's ActNo - 1, the m_actParams entry in use
+    unsigned short m_artsId;    // 0x42: the taken arts entry's id
+    unsigned int m_reservedC;   // 0x44: the constructor clears it; nothing in this unit reads it
+    float m_valueA;   // 0x48: MP "Value" row 41 at setup
+    float m_rateB;    // 0x4C: the enemy's GfBdatChrEnMP value (1 when not positive) at setup
+    float m_rateA;    // 0x50: MP "Value" row 24 / 100 at setup
+    float m_gaugeA;   // 0x54
+    float m_gaugeB;   // 0x58
+    unsigned int m_effect;      // 0x5C: the "cmn_000_011" effect
+    unsigned int m_kizunaLine;  // 0x60: the kizuna line to the master's property (EffectManager::createKizunaLine)
+    unsigned int m_subEffect;   // 0x64: the "cmn_000_024" effect
+    mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_boneFrame;  // 0x68
+    mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_subBoneFrame;  // 0x70
+    WaveChrData* m_chrData;  // 0x78: setup finds it for the object's handle
+    WaveAttrChange* m_attrChange;  // 0x80
+    WaveComboBalls* m_comboBalls;  // 0x88
+    GfComPropertyWaveEnemy* m_master;  // 0x90: the master's property, for an enemy blade
+    navi::NvmshAcObj* m_navi;  // 0x98: setup makes it (NaviManager::createObject)
+    GfComTransform* m_transform;  // 0xA0
+    int m_hp;   // 0xA8: the chara data's 0x38 (the maximum) at setup
+    int m_statA;  // 0xAC: the chara data's 0x3C at setup
+    int m_statB;  // 0xB0: the chara data's 0x40 at setup
+    int m_statC;  // 0xB4: the chara data's 0x44 at setup
+    WaveStepTimer m_stepTimer;  // 0xB8
+    WaveTrunkGauge m_trunk;     // 0xC4
+    WaveHop m_hop;              // 0xE0
+    WaveVecTimer m_vecTimer;    // 0x110
+    // 0x160: made on the allocator of ALLOCATOR(0) (libc++ __hash_table, max load factor 1.0f); the element type is
+    // a guess from its trivially destroyed nodes
+    std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
+                       mm::mtl::StlAllocator<unsigned int> > m_ids;
+    mm::Vec3 m_linkPosition;  // 0x1A0: the kizuna line's end (the frame's position raised by the chara data's 0x2C)
+    mm::Vec3 m_linkPositionB;  // 0x1B0
+    WaveActParamTable m_actParams;  // 0x1C0
+    WaveFlaggedCountdown m_countdowns[3];  // 0x490
+    // 0x4C0: a position and whether it is set (fn_71005B9A10 sets it, fn_71005B99F0 clears it; fn_71005B8060 hands it
+    // out while the navi object has none); 16-aligned as one member: m_counts follow at 0x4E0
+    WaveMark m_navGoal;
+    unsigned int m_count;  // 0x4E0: fn_71005B81E0 switches on 1..3
+    unsigned int m_counts[2];  // 0x4E4
+    GF_OBJ_HANDLE* m_followTarget;  // 0x4F0: -1 from the constructor; fn_71005B8530 follows its frame
+    mm::Vec3 m_followOffset;  // 0x500: added to m_followTarget's position
+    WaveEnemyArts m_arts;  // 0x510
+};
+}  // namespace gf
+
+#endif
