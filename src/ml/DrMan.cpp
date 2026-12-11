@@ -110,6 +110,18 @@ const char* DrIniSys::s_pAttrDlcTbl[1] = {"toonShadowAlphaDLC"};
 // its file names into.
 static char s_pathBuf[0x200];
 
+// the unit's .bss after s_pathBuf, in the original's address order (0x71011C4090-0x71011C40B4)
+DrMan* DrMan::s_pTop;
+bool DrMan::s_bSRGBMode;
+bool DrMan::s_bFogSRGB;
+int DrMan::s_nDblIdx;
+int DrMan::s_nDblMemIdx;
+int DrMan::s_nDblNowIdx;
+int DrMan::s_nTriNowIdx;
+int DrMan::s_nTriStockIdx;
+int DrMan::s_nTriIdx;
+// s_nDblStockIdx (.data 0x7100E8CE08, starts at 1) belongs here too, but the splits end the unit's .data just before it
+
 DrIniSys::DrIniSys(DrMan* drMan)
     : m_pDrMan(drMan),
       m_mirrorBallRes(nullptr),
@@ -610,15 +622,17 @@ void DrMan::createAddRenderSystem(DR_VIEW_PARAM* param) {
 
 void DrMan::setModelTexture(DR_MODEL_TEXTURE* texture, unsigned int slot) {
     CS lock(*getCriticalSection());
-    m_modelTexture[s_nDblStockIdx][slot] = *texture;
-    m_modelTextureReq[s_nDblStockIdx] |= 1 << slot;
+    int idx = s_nDblStockIdx;
+    m_modelTexture[idx][slot] = *texture;
+    m_modelTextureReq[idx] |= 1 << slot;
 }
 
 void DrMan::resetModelTexture(unsigned int slot) {
     CS lock(*getCriticalSection());
-    m_modelTexture[s_nDblStockIdx][slot].m_texture = nullptr;
-    m_modelTexture[s_nDblStockIdx][slot].m_enable = false;
-    m_modelTextureReq[s_nDblStockIdx] |= 1 << slot;
+    int idx = s_nDblStockIdx;
+    m_modelTexture[idx][slot].m_texture = nullptr;
+    m_modelTexture[idx][slot].m_enable = false;
+    m_modelTextureReq[idx] |= 1 << slot;
 }
 
 void DrMan::deleteAddRenderSystem(unsigned int index) {
@@ -1209,6 +1223,8 @@ mm::Mat44* DrMdlObj::getResBoneMatPtr(int index) { return getNodeMatrixPtr(index
 
 MdoNodeWork* DrMdlObj::fn_71007D3DF0(int index) { return fn_7100832B30(index); }
 
+void DrMdlObj::setFrame(float frame) { setMatAnmFrme(frame); }
+
 void DrMdlObj::setMatrix(const mm::Mat44& matrix) { DrMdoCtl::setMatrix(matrix); }
 
 void DrMdlObj::setOffsetPos(const mm::Vec3& pos) { DrMdoCtl::setOffsetPos(pos); }
@@ -1416,6 +1432,17 @@ CriticalSection* DrMan::getCriticalSection() {
     // the name is not the original's: the symbols leave it unnamed (lbl_71015E95B8)
     static CriticalSection s_criticalSection;
     return &s_criticalSection;
+}
+
+// 2.0.0 names it (0x71008E6F28). Nothing calls it on Switch 2, so the link drops its code, but its guarded static
+// stays in the unit's merged .bss between getCriticalSection's guard and section (lbl_71011C40C8 + 0x8..0x1C)
+const mm::Col3& DrMdlObj::getAceColor(int index) const {
+    if (m_pWrkMatRes->m_pAce != nullptr) {
+        return m_pWrkMatRes->m_pAce->m_color[index];
+    }
+    // the name is not the original's
+    static mm::Col3 s_noColor(0.0f, 0.0f, 0.0f);
+    return s_noColor;
 }
 
 void DrMan::setAlphaRenderTarget() {

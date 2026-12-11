@@ -29,6 +29,8 @@ public:
     void getInitialVertexAABBMax(mm::Vec3& out, bool scaled) const;
     void getInitialVertexAABBMin(mm::Vec3& out, bool scaled) const;
     void setAceColor(int index, const mm::Col3& color);
+    // 2.0.0 names it; Switch 2 keeps only its static (no caller)
+    const mm::Col3& getAceColor(int index) const;
     void setAlwaysTexStm(bool enable);
     void setDblBuffAlpha(bool enable);
     void setAlwaysMiddleTexStm(bool enable);
