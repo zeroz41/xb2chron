@@ -8,6 +8,12 @@
 
 namespace gf {
 
+void fn_71005439D0(const GfWaveBattleHitSphereParam& sphere, mm::Aabb& bounds) {
+    mm::Vec3 radius(vdupq_n_f32(sphere.m_radius));
+    bounds.m_max = sphere.m_center + radius;
+    bounds.m_min = sphere.m_center - radius;
+}
+
 GfWaveBattleHitWorld::GfWaveBattleHitWorld(mm::mtl::IAllocator* allocator)
     : m_allocator(allocator),
       m_firstSet(new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) GfWaveBattleHitShapeSet(allocator)),
@@ -156,6 +162,151 @@ bool GfWaveBattleHitWorld::fn_71005442A0(GfWaveBattleHitSphere*& shape) {
         return true;
     }
     return false;
+}
+
+bool GfWaveBattleHitWorld::fn_71005443A0(GfWaveBattleHitShape* shape, mm::mtl::Vector<const GfWaveBattleHitShape*>& hits) {
+    shape->fn_7100540CF0();
+    // over a copy of the second set
+    for (GfWaveBattleHitShape* const& other : GfWaveBattleHitShapeSet::ShapeSet(m_secondSet->m_shapes)) {
+        // hits never grows: what does not fit is left out
+        if (shape->m_owner != other->m_owner && fn_7100544940(shape, other, false) &&
+            hits.size() + 1 <= hits.capacity()) {
+            hits.push_back(other);
+        }
+    }
+    return hits.size() != 0;
+}
+
+bool GfWaveBattleHitWorld::fn_7100544560(const GfWaveBattleHitCapsuleParam& param, int owner,
+                                         mm::mtl::Vector<const GfWaveBattleHitShape*>& hits) {
+    GfWaveBattleHitCapsule capsule;
+    capsule.m_owner = owner;
+    capsule.fn_71005412C0(param);
+    return fn_71005443A0(&capsule, hits);
+}
+
+bool GfWaveBattleHitWorld::fn_71005445F0(const GfWaveBattleHitSphereParam& param, int owner,
+                                         mm::mtl::Vector<const GfWaveBattleHitShape*>& hits) {
+    GfWaveBattleHitSphere sphere;
+    sphere.m_owner = owner;
+    sphere.fn_71005412D0(param);
+    return fn_71005443A0(&sphere, hits);
+}
+
+void GfWaveBattleHitWorld::fn_7100544680() {
+    m_firstSet->fn_7100544800();
+    m_secondSet->fn_7100544800();
+    if (m_flag) {
+        GfWaveBattleHitShapeSet::ShapeSet firsts(m_firstSet->m_shapes);
+        for (GfWaveBattleHitShape* const& first : firsts) {
+            GfWaveBattleHitShapeSet::ShapeSet seconds(m_secondSet->m_shapes);
+            for (GfWaveBattleHitShape* const& second : seconds) {
+                if (first->m_owner != second->m_owner && fn_7100544940(first, second, true)) {
+                    first->fn_7100540D40(first, second);
+                    second->fn_7100540D40(second, first);
+                }
+            }
+        }
+    }
+}
+
+void GfWaveBattleHitShapeSet::fn_7100544800() {
+    m_flags |= 2;
+    for (GfWaveBattleHitShape* shape : m_shapes) {
+        shape->fn_7100540CF0();
+    }
+    m_flags &= ~2;
+    if (m_pendingRemoves.size() != 0) {
+        for (GfWaveBattleHitShape*& shape : m_pendingRemoves) {
+            ShapeSet::iterator it = m_shapes.find(shape);
+            if (it != m_shapes.end()) {
+                m_shapes.erase(it);
+            }
+            shape->release();
+        }
+        m_pendingRemoves.clear();
+    }
+    if (m_pendingAdds.size() != 0) {
+        for (GfWaveBattleHitShape*& shape : m_pendingAdds) {
+            m_shapes.insert(shape);
+        }
+        m_pendingAdds.clear();
+    }
+}
+
+bool GfWaveBattleHitWorld::fn_7100544940(GfWaveBattleHitShape* a, GfWaveBattleHitShape* b, bool mark) {
+    if (!fn_7100542230(a->m_bounds, b->m_bounds)) {
+        return false;
+    }
+    if (mark) {
+        a->m_near = true;
+        b->m_near = true;
+    }
+    // the kind picks the derived shape; each view is read only under its kind
+    GfWaveBattleHitBox* bBox = static_cast<GfWaveBattleHitBox*>(b);
+    GfWaveBattleHitCapsule* bCapsule = static_cast<GfWaveBattleHitCapsule*>(b);
+    GfWaveBattleHitSphere* bSphere = static_cast<GfWaveBattleHitSphere*>(b);
+    bool hit;
+    switch (a->fn_7100541230()) {
+    case 0: {
+        const GfWaveBattleHitObb& box = static_cast<GfWaveBattleHitBox*>(a)->m_obb;
+        switch (b->fn_7100541230()) {
+        case 0:
+            hit = fn_71005422D0(box, bBox->m_obb);
+            break;
+        case 1:
+            hit = fn_7100542790(box, bCapsule->m_segment);
+            break;
+        case 2:
+            hit = fn_71005430D0(box, bSphere->m_param);
+            break;
+        default:
+            return false;
+        }
+        break;
+    }
+    case 1: {
+        const GfWaveBattleHitSegment& capsule = static_cast<GfWaveBattleHitCapsule*>(a)->m_segment;
+        switch (b->fn_7100541230()) {
+        case 0:
+            hit = fn_71005431A0(capsule, bBox->m_obb);
+            break;
+        case 1:
+            hit = fn_71005431B0(capsule, bCapsule->m_segment);
+            break;
+        case 2:
+            hit = fn_7100543370(capsule, bSphere->m_param);
+            break;
+        default:
+            return false;
+        }
+        break;
+    }
+    case 2: {
+        const GfWaveBattleHitSphereParam& sphere = static_cast<GfWaveBattleHitSphere*>(a)->m_param;
+        switch (b->fn_7100541230()) {
+        case 0:
+            hit = fn_7100543410(sphere, bBox->m_obb);
+            break;
+        case 1:
+            hit = fn_71005434E0(sphere, bCapsule->m_segment);
+            break;
+        case 2:
+            hit = fn_7100543580(sphere, bSphere->m_param);
+            break;
+        default:
+            return false;
+        }
+        break;
+    }
+    default:
+        return false;
+    }
+    if (hit && mark) {
+        a->m_hit = true;
+        b->m_hit = true;
+    }
+    return hit;
 }
 
 void GfWaveBattleHitShapeSet::fn_71005455F0(GfWaveBattleHitShape* shape) {
