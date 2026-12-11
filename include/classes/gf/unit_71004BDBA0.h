@@ -6,10 +6,14 @@
 #include "gf/MenuOffset.h"
 #include "gf/GfMenuSequence.h"
 #include "gf/GfMenuObjUtil.h"
+#include "mm/mtl/IntrusivePtr.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfMenuCallContext; }
 namespace gf { class GfMenuAdapter; }
+namespace gf { class GfMenuBladeList; }
+namespace gf { class GfMenuReferenceNumber; }
+namespace gf { class GF_SCOM_HANDLE; }
 namespace ui { struct EventData; }
 
 namespace gf {
@@ -80,11 +84,60 @@ public:
 };
 
 // table lbl_7100E3A2E0, 0x378 bytes, layout "mnu308_mercenary_plus_rpt", constructor fn_71004C1660
+// GfMenuObjMercenaryReport's twin: every function has the twin's code word for word (same fields and size), except
+// that initialize sets sub index text 0x22 (the twin 0x10), seqStart opens GfMenuObjMnu308MercenaryPlusRoot's
+// background and seqEnd changes to sub layer 0x4C (the twin 0x34). The member, listener and field names are the
+// twin's (they are not the original's).
 class GfMenuObjMnu308MercenaryPlusRpt : public ::gf::GfMenuObject {
 public:
+    class MainListener;
+    class RewardListener;
     GfMenuObjMnu308MercenaryPlusRpt(unsigned int handle);
     virtual ~GfMenuObjMnu308MercenaryPlusRpt();  // slot 0
-    unsigned char pad_28[0x350];  // its fields are not written yet
+    virtual void initialize();  // slot 2
+    virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    // its sequence's jobs (the twin's names)
+    bool seqDispReward(float deltaTime);
+    bool seqStart(float deltaTime);
+    bool seqEnd(float deltaTime);
+    bool seqDispBlade(float deltaTime);
+    bool seqDispInfo(float deltaTime);
+    bool seqClose(float deltaTime);
+    bool seqCheckAchive(float deltaTime);
+    bool seqWaitLoadKizuna(float deltaTime);
+    bool seqWaitEndKizuna(float deltaTime);
+    unsigned int m_teamId;           // GfMenuReference::setReferenceTeamID's
+    GfMenuBladeList* m_bladeList;    // the team's blades for the adapters
+    GfMenuSequence<GfMenuObjMnu308MercenaryPlusRpt, 10> m_seq;
+    // seqDispReward's steps: the reward shown, then closed
+    bool m_rewardShown;
+    bool m_rewardClosed;
+    bool m_waitVoice;  // update waits for the voice, then shows the reward
+    mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_number;  // the reference adapters' number
+    GfMenuCallContext* m_rewardContext;  // GfMenuObjQuestReward's
+    GfMenuCallContext* m_kizunaContext;  // GfMenuObjBlKizunaRing's
+    GF_SCOM_HANDLE* m_voice;  // the voice update stops, -1 for none
+};
+
+// table lbl_7100E3A328: LAY_main's listener (the twin's MainListener; the name is not the original's)
+class GfMenuObjMnu308MercenaryPlusRpt::MainListener : public ::ui::UIObjectListener {
+public:
+    MainListener(GfMenuObjMnu308MercenaryPlusRpt* owner) : m_reserved0C(), m_owner(owner) {}
+    virtual ~MainListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    unsigned char m_reserved0C[0x10];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjMnu308MercenaryPlusRpt* m_owner;
+};
+
+// table lbl_7100E3A350: LAY_reward's listener (the twin's RewardListener; the name is not the original's)
+class GfMenuObjMnu308MercenaryPlusRpt::RewardListener : public ::ui::UIObjectListener {
+public:
+    RewardListener(GfMenuObjMnu308MercenaryPlusRpt* owner) : m_reserved0C(), m_owner(owner) {}
+    virtual ~RewardListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    unsigned char m_reserved0C[0x10];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjMnu308MercenaryPlusRpt* m_owner;
 };
 
 // table lbl_7100E3A270, 0x28 bytes, layout "mnu312_pctarget", constructor fn_71004C13C0

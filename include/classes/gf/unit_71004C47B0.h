@@ -13,6 +13,10 @@ class GfMenuObjMnu308MercenaryPlusRoot : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu308MercenaryPlusRoot(unsigned int handle);
     virtual ~GfMenuObjMnu308MercenaryPlusRoot();  // slot 0
+    // fn_71004C4810: GfMenuObjMercenaryRoot::openBg's twin (the same code, attached object 0x92 for the twin's
+    // 0x4D): sends event 0x21 with the image to the background; GfMenuObjMnu308MercenaryPlusRpt::seqStart calls it
+    // where the twin's report calls GfMenuObjMercenaryRoot::openBg (the name is the twin's, not the original's)
+    static void openBg(int image);
     unsigned char pad_28[0x160];  // its fields are not written yet
 };
 

@@ -80,9 +80,9 @@ void GfMenuObjQuestReward::RewardListener::reciveEvent(const ui::EventData& even
             m_items = GfMenuItemList::create();
             m_quest = param->m_quest;
             m_number = param->m_number;
-            m_kind = param->pad_C;
+            m_kind = param->m_kind;
             m_fade = false;
-            if (param->pad_C == 1) {
+            if (param->m_kind == 1) {
                 GfMenuMissionAdapter::createFromReference(
                     acc.searchChild("TXT_reward_point_l3_num@01"), 9,
                     param->m_number, false);
