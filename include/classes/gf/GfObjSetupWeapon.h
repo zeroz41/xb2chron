@@ -14,8 +14,9 @@ public:
     GfObjSetupWeapon(const GfInitParamWeapon& param);
     static mm::mtl::RTTI m_rtti;
 
-    // the parameter's pad_94 (createSetupParam copies it)
-    int pad_6c;
+    // the blade set of the blade the weapon belongs to, -1 for its driver's current one: the parameter's pad_94
+    // (createSetupParam copies it; GfGameParty::getBladeSetId takes it with m_partyId; the name is not the original's)
+    int m_bladeSet;
     unsigned char pad_70;
     // the parameter's append's mount index (createSetupParam copies it; the name is not the original's)
     int m_mountIndex;

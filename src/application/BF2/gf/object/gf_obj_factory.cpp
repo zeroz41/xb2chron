@@ -101,8 +101,8 @@ inline void setupObjInfo(GF_OBJ_HANDLE* handle, GF_ASSET_HANDLE* asset, const Gf
     if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && (info = GfObjManager::getObjInfo(handle)) != nullptr) {
         info->m_view = param.pad_24;
         info->m_assetHandle = asset;
-        info->m_subHandle = param.pad_38;
-        if (GfObjManager::sys() != nullptr && param.pad_38 != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        info->m_subHandle = param.m_parentHandle;
+        if (GfObjManager::sys() != nullptr && param.m_parentHandle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             GfObjManager::sys()->addFollowObj(handle);
         }
         if (AssetPackInfo* pack = GfAssetManager::getAssetPackInfo(asset)) {
@@ -277,7 +277,7 @@ void fn_710052691C(GF_OBJ_HANDLE* handle, unsigned int weapon) {
     param.m_objId = weapon;
     param.pad_90 = false;
     param.pad_30 = handle;
-    param.pad_38 = handle;
+    param.m_parentHandle = handle;
     GfObjFactory::createDriverWeapon(param);
 }
 
@@ -307,7 +307,7 @@ void fn_7100526BD8(GF_OBJ_HANDLE* handle) {
         param.pad_40 = 12;
         param.pad_81 = false;
         param.pad_30 = handle;
-        param.pad_38 = handle;
+        param.m_parentHandle = handle;
         GfObjFactory::createDriverWeapon(param);
     }
 }
@@ -352,7 +352,7 @@ bool GfObjFactory::createUiWeapon(GF_OBJ_HANDLE* handle, unsigned int id) {
             unsigned int value = driverSetup->pad_18;
             weaponParam.m_createType = GF_CREATE_TYPE_UI;
             weaponParam.m_objId = equip;
-            weaponParam.pad_38 = handle;
+            weaponParam.m_parentHandle = handle;
             weaponParam.pad_30 = handle;
             weaponParam.pad_24 = value;
             weaponParam.pad_90 = false;
@@ -391,7 +391,7 @@ void fn_7100527120(GfInitParamDriver& driver, GF_OBJ_HANDLE* handle) {
         param.pad_40 = 9;
         param.pad_120 = handle;
         param.pad_30 = handle;
-        param.pad_38 = handle;
+        param.m_parentHandle = handle;
         param.m_bladeId = blade;
         if (driver.pad_83) {
             param.pad_83 = true;
@@ -413,7 +413,7 @@ void fn_7100528684(GF_OBJ_HANDLE* handle, unsigned int a, unsigned int b, unsign
     GfMountManager::addMountHandle(mount, handle);
     GfAppendHandles* handles = GfMountManager::getAppendHandles(handle, GFATTACH(2));
     GfInitParamBelonging param;
-    param.pad_38 = handle;
+    param.m_parentHandle = handle;
     param.m_belongingValues[0] = a;
     param.m_belongingValues[1] = b;
     param.m_belongingValues[2] = c;
@@ -817,7 +817,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
     DataParamAcc acc(param.pad_120);
     GfAppendInfo* appendInfo;
     if (GfDataDriver::isIra(acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0)) {
-        appendInfo = GfObjUtil::getAppendInfo(param.pad_38, GFATTACH(param.pad_1e4));
+        appendInfo = GfObjUtil::getAppendInfo(param.m_parentHandle, GFATTACH(param.pad_1e4));
     } else if (param.pad_120 != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         unsigned int driver = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
         unsigned int blade = param.m_bladeId;
@@ -825,8 +825,8 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
             blade = acc.getBlade(param.pad_94, false);
         }
         param.pad_128 = acc.isValid() && acc.getObjType() == 3 ? acc.getBdatId() : 0;
-        GfAppendUtil::setupPartyBlade(GFATTACH(param.pad_1e4), param.pad_38, param.m_objId, driver, blade);
-        appendInfo = GfObjUtil::getAppendInfo(param.pad_38, GFATTACH(param.pad_1e4));
+        GfAppendUtil::setupPartyBlade(GFATTACH(param.pad_1e4), param.m_parentHandle, param.m_objId, driver, blade);
+        appendInfo = GfObjUtil::getAppendInfo(param.m_parentHandle, GFATTACH(param.pad_1e4));
     } else if (param.pad_30 == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         DataParamAcc driverAcc(3, param.pad_128, GimmickType(0));
         unsigned int blade = param.m_bladeId;
@@ -849,7 +849,7 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
                                   isEventActCreateType(param.m_createType));
         appendInfo = &info;
     }
-    GfAppendHandles* handles = GfMountManager::getAppendHandles(param.pad_38, GFATTACH(param.pad_1e4));
+    GfAppendHandles* handles = GfMountManager::getAppendHandles(param.m_parentHandle, GFATTACH(param.pad_1e4));
     if (handles == nullptr) {
         handles = &param.pad_130;
     } else {
@@ -875,14 +875,14 @@ GfAppendHandles* GfObjFactory::createDriverWeapon(GfInitParamWeapon& param) {
 GfAppendHandles* GfObjFactory::createEnemyBladeWeapon(GfInitParamWeapon& param, unsigned int id, GF_OBJ_HANDLE* owner,
                                                       GF_OBJ_HANDLE* blade) {
     if (param.pad_1e8) {
-        GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH(param.pad_1e4), param.pad_38, param.m_bladeId, blade);
+        GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH(param.pad_1e4), param.m_parentHandle, param.m_bladeId, blade);
     } else {
-        GfAppendUtil::setupEnemyBlade(GFATTACH(param.pad_1e4), param.pad_38, id, owner, blade);
+        GfAppendUtil::setupEnemyBlade(GFATTACH(param.pad_1e4), param.m_parentHandle, id, owner, blade);
     }
-    GfAppendInfo* found = GfObjUtil::getAppendInfo(param.pad_38, GFATTACH(param.pad_1e4));
+    GfAppendInfo* found = GfObjUtil::getAppendInfo(param.m_parentHandle, GFATTACH(param.pad_1e4));
     GfAppendInfo info;
     GfAppendInfo* appendInfo = found == nullptr ? &info : found;
-    GfAppendHandles* handles = GfMountManager::getAppendHandles(param.pad_38, GFATTACH(param.pad_1e4));
+    GfAppendHandles* handles = GfMountManager::getAppendHandles(param.m_parentHandle, GFATTACH(param.pad_1e4));
     if (handles == nullptr) {
         handles = &param.pad_130;
     } else {
@@ -975,7 +975,7 @@ GF_OBJ_HANDLE* GfObjFactory::createExtraModel(GfInitParamExtra& param) {
     }
     manager->addHandle(handle);
     GfObjSetup::createSetupParam(handle, param);
-    GfAppendUtil::setupExtraModel(handle, param.pad_38);
+    GfAppendUtil::setupExtraModel(handle, param.m_parentHandle);
     GfObjUtil::addDebugName(handle);
     manager->callGfObjListener(IGfObjListener::OBJEVT(1), handle);
     return handle;

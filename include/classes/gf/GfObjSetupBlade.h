@@ -17,8 +17,9 @@ public:
     GfObjSetupBlade(const GfInitParamBlade& param);
     static mm::mtl::RTTI m_rtti;
 
-    // the parameter's pad_98 (createSetupParam copies it)
-    int pad_6c;
+    // the blade set the blade belongs to, -1 for its driver's current one: the parameter's pad_98 (createSetupParam
+    // copies it; GfGameParty::getBladeSetId takes it with m_partyId; the name is not the original's)
+    int m_bladeSet;
     unsigned char pad_70;
     // GfGameUtil::isCondBladeModel of the blade (the constructor sets it; the name is not the original's)
     bool m_isCondBladeModel;
