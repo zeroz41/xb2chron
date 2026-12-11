@@ -100,7 +100,13 @@ public:
     unsigned char pad_3C0[0x40];
     // SW2 has 0x130 more bytes here (its constructor fills matrices at 0x400, 0x440, 0x4A0, 0x4E0) and 0x10 more
     // after m_viewPos (a vector at 0x560): m_viewPos is at 0x530, m_depthParm..m_pDrMan at +0x140
-    unsigned char pad_400[0x130];
+    // 0x400, 0x440: the previous frame's projection with and without jitter; unistatic_preProjMat takes one by its
+    // bJitter as unistatic_proj takes m_proj or m_projNonJitter (the names are not the original's)
+    mm::Mat44 m_oldProj;
+    mm::Mat44 m_oldProjNonJitter;
+    unsigned char pad_480[0xA0];
+    int m_camIdx;  // 0x520: the camera fn_71007B4740 asks Scn::getCam for (the name is not the original's)
+    unsigned char pad_524[0xC];
     mm::Vec3 m_viewPos;             // 0x530
     unsigned char pad_410[0x30];
     mm::Vec3 m_depthParm;           // 0x430

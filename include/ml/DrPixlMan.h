@@ -73,7 +73,11 @@ struct wkPixlManRes {
     DrPixlPostMan* m_postMan;  // 0x180
     // 0x188, DrPixlPostObjToneMap::updateByCompute stores the three; the constructor sets [1] = 1 (name inferred)
     float m_toneMapVal[3];
-    unsigned char pad_194[0x3C];
+    unsigned char pad_194[0x8];
+    // 0x18C (SW2), DrPixlPostObjToneMap::updateByCompute derives it from m_toneMapVal[0] and the post parameter's
+    // limits; DrCalcViewWork::unistatic_etcParm sends it to the shader (the name is not the original's)
+    float m_toneMapAdapt;
+    unsigned char pad_190[0x30];
     // 0x1A0, getDepthObj: by DrMan::s_nDblIdx; selectZprepassRenderTarget registers its depth buffer (+0x120)
     grlib::CGLibDepthTarget* m_depth[2];
     // 0x1B0, depCheckBegin(false) makes it the render target (name inferred)

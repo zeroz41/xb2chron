@@ -29,6 +29,9 @@
 #include "classes/ml/DrCalcTexStreamMan.h"
 #include "classes/ml/DrMan.h"
 #include "classes/ml/WorkCpu.h"
+#include "classes/ml/ScnObjCam.h"
+#include "classes/ml/Scn.h"
+#include "classes/ml/DevGraph.h"
 #include "ml/DrLightMan.h"
 #include "ml/DrCalcClipObj.h"
 #include "ml/DrCalcCpPlaneObj.h"
@@ -131,6 +134,18 @@ int DrCalcViewWork::unistatic_billborad_YVec(float* pDst, bool) {
     return DrResMdoUniformBlock::s_nVarSizeTbl[46];
 }
 
+int DrCalcViewWork::unistatic_etcParm(float* pDst, bool) {
+    const wkPixlManRes* res = m_pDrMan->m_pixlMan->m_objTbl;
+    const DrPixlPostParm* parm = m_pDrMan->m_postParm[m_pDrMan->m_postParmIdx];
+    float scale = parm->m_etcParmScale * -0.001f;
+    float adapt = res->m_toneMapAdapt;
+    pDst[0] = adapt;
+    pDst[1] = scale;
+    pDst[2] = m_viewPos.y;
+    pDst[3] = 1.0f / m_pDrMan->m_pixlMan->m_objTbl->m_toneMapVal[0];
+    return DrResMdoUniformBlock::s_nVarSizeTbl[7];
+}
+
 int DrCalcViewWork::unistatic_viewYvec(float* pDst, bool) {
     pDst[0] = m_viewYVec.x;
     pDst[1] = m_viewYVec.y;
@@ -159,6 +174,14 @@ int DrCalcViewWork::unistatic_proj_non_jitter(float* pDst, bool) {
 int DrCalcViewWork::unistatic_diff_pre_orijmat(float* pDst, bool) {
     grlib::ShdMat44TransposeMat44(pDst, m_diffPreOrijMat);
     return DrResMdoUniformBlock::s_nVarSizeTbl[120];
+}
+
+int DrCalcViewWork::unitoon_rim_lgt(float* pDst) {
+    const DrPixlPostParm* parm = m_pDrMan->m_postParm[m_pDrMan->m_postParmIdx];
+    mm::Vec4 col(parm->m_toonRimColor.x, parm->m_toonRimColor.y, parm->m_toonRimColor.z, 0.0f);
+    col *= parm->m_toonRimColor.w * (parm->m_toonRimOn ? 1.0f : 0.0f);
+    grlib::ShdF32SetVec4(pDst, &col.x);
+    return DrResMdoUniformBlock::s_nVarSizeTbl[65];
 }
 
 int DrCalcViewWork::unitoon_rim_mat(float* pDst) {
@@ -665,6 +688,28 @@ void DrCalcClipObj::seachTree(const MdsClipListTreeData* pTree, const mm::Vec3& 
             }
         }
     }
+}
+
+// SW2 only: the view position `frame` calculation banks away (the camera's global position in that bank of its
+// threadval), m_viewPos for frame 0 or no camera
+const mm::Vec3& DrCalcViewWork::fn_71007B4740(short frame) {
+    if (frame) {
+        ScnObjCam* cam = DrMan::getIns()->m_scn->getCam(m_camIdx);
+        if (cam != nullptr) {
+            // the original calls it twice and drops the first result (the frame-rate query has no side effect we
+            // know of; the call stays for the bytes)
+            DevGraph::fn_7100B871A0();
+            int ofs = frame;
+            const threadval<ScnObjCam::RENDER_INFO>::COPY* buf = cam->m_info.m_buf[0];
+            int fps = DevGraph::fn_7100B871A0();
+            WorkCpu* cpu = WorkCpu::sys();
+            unsigned char bank = cpu != nullptr ? cpu->m_cpuBank : 0;
+            int count = fps == 30 ? 2 : 3;
+            int index = (ofs + bank + count) % count;
+            return buf[index].m_value.m_transform.m_posGbl;
+        }
+    }
+    return m_viewPos;
 }
 
 void DrCalcClipObj::seachCheckTree(const MdsClipListTreeData* pTree, const mm::Vec3& pos, float radius) {
