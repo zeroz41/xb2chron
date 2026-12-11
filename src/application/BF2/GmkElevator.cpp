@@ -3804,6 +3804,9 @@ const mm::Vec3& getPlayerPos() {
 int getBdatIdOfQuestTargetIcon(unsigned int iconType) {
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
     switch (iconType) {
+    // case 6 first: the lookup table's hole for 5 holds the first case's row, and the original's holds 0x13
+    case 6:
+        return (unsigned short)Bdat::getValCheck(fp, 1, 0x13, 2);
     case 1:
         return (unsigned short)Bdat::getValCheck(fp, 1, 0xf, 2);
     case 2:
@@ -3812,8 +3815,6 @@ int getBdatIdOfQuestTargetIcon(unsigned int iconType) {
         return (unsigned short)Bdat::getValCheck(fp, 1, 0x11, 2);
     case 4:
         return (unsigned short)Bdat::getValCheck(fp, 1, 0x12, 2);
-    case 6:
-        return (unsigned short)Bdat::getValCheck(fp, 1, 0x13, 2);
     default:
         return -1;
     }

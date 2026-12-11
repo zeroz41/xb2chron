@@ -219,7 +219,7 @@ void GfManager::setupNewGame(const SDataSystem&, const SDataGame& game, const SD
 void GfManager::setupPowerNewGame(const SDataSystem&, const SDataGame& game, const SDataOption&,
                                   const SDataGameIra& ira) {
     GfGameUtil::setupPoweredNewGameParam(game, ira);
-    GfDataStore::fn_710022D55C();
+    GfDataStore::fn_7100273150();
     GfMenuManager::setupGame();
     GfGameManager::setupGame(GAME_TYPE(GfGameManager::isGameTypeIra()));
     GfFieldManager::setupGame();
