@@ -5,6 +5,8 @@
 #include "mm/mtl/StlAllocator.h"
 #include "classes/gf/unit_710054C580.h"
 
+namespace fw { class Transform; }
+
 namespace gf {
 // Switch 2 only: table lbl_7100E3FF08 (a virtual destructor only; 0x50 bytes), the object unit_71005B9C90's property
 // (TUnk_E3FD08) makes for an object bound to a gimmick of kind 0x41. Its constructor (fn_71005BF9A0) makes an empty
@@ -70,6 +72,9 @@ public:
     ~WaveMoveWork();  // fn_71005BFDF0
     // sets the intervals and the limits and clears the counts
     void fn_71005BFE00(int interval, int interval2, int dropMax, int dropMax2);
+    // counts a call of kind second; every m_interval[second] calls, while under m_dropMax[second], drops ether cubes
+    // at from's position (the EtherCube rows for role and kind); the property's fn_71005BC1D0 calls it
+    void fn_71005BFE10(const fw::Transform& from, unsigned char role, bool second);
     // (the names below are not the original's)
     int m_dropCount;    // 0x0: the drops so far
     int m_tick;         // 0x4: the calls since the last drop

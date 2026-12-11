@@ -17,11 +17,12 @@
 #include <unordered_set>
 #include <vector>
 #include "mm/mtl/StlAllocator.h"
+#include "mm/mtl/FixedVector.h"
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
-namespace gf { class GfWaveBattleMoverCtrl; }
+namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
 namespace gf { class GfWaveBattleAiList; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
 namespace mm { class Vec3; }
@@ -273,13 +274,43 @@ public:
     unsigned char pad_0[0x140];
 };
 
+// Switch 2 only (Mercenaries Plus): 0x1C0 bytes, no table: a wave party member's chara data, one of the six
+// GfWaveBattleStorage keeps first (fn_710055EC90 picks the one whose m_objId is the object's). The member's property
+// (TUnk_E3FD40, unit_71005BA290) keeps it. No symbol, RTTI or donor names it or its fields (the names are not the
+// original's).
+struct WavePartyChrData {
+    // (0xC: the name of the bone fn_71005BA6E0 makes the property's bone frame from; its length is not known)
+    unsigned char pad_0[0x25];
+    // 0x25: the member's element (GfComBehaviorWavePlayer::procAnimCallback hands it to
+    // GfComSound::setAttributeVariable; fn_7100557540 takes bit element-1 of a mask)
+    unsigned char m_element;
+    unsigned char pad_26[0x2A];
+    // 0x50: a rate GfComBehaviorWavePlayer::fn_71005A8D00 scales the hit by (one minus it)
+    float m_hitCutRate;
+    unsigned char pad_54[0x20];
+    int m_objId;  // 0x74: what fn_710055EC90 compares with the object's GfObjSetupBlade (its 0x10)
+    unsigned char pad_78[0x4];
+    unsigned int m_chrBlMpId;  // 0x7C: its CHR_Bl_MP row (GfBdatChrBlMP)
+    // 0x80: GfBdatMP rows fn_71005BA6E0 takes the largest of eight values of
+    mm::mtl::FixedVector<unsigned int, 16> m_mpIds;
+    unsigned char pad_C8[0xDC];
+    // 0x1A4: 1, 2 or 3 (fn_71005BC1D0 picks the "EtherCube" rows of the GfDataBdat sheet by it)
+    unsigned char m_role;
+    unsigned char pad_1A5[0x1B];
+};
+
 // 0x3000 bytes (constructor fn_710055E0B0; destructor fn_710055EC20)
 class GfWaveBattleStorage {
 public:
     GfWaveBattleStorage();
     ~GfWaveBattleStorage();
+    // the party member's chara data whose m_objId is the id of the handle's object setup (a GfObjSetupBlade's 0x10);
+    // nullptr for none and for the -1 handle (code in unit_710055DF00)
+    WavePartyChrData* fn_710055EC90(GF_OBJ_HANDLE* handle);
 
-    unsigned char pad_0[0x3000];
+    // 0x0: the six party members' chara data (the name is not the original's)
+    WavePartyChrData m_partyChrData[6];
+    unsigned char pad_A80[0x2580];
 };
 
 // 0xD0 bytes with a SoundHandle (constructor fn_710056F4C0 takes the allocator and the watcher; destructor
@@ -560,7 +591,8 @@ public:
     GfWaveBattleFever* m_fever;
     unsigned char pad_48[0x8];
     GfWaveBattleEffectWorks* m_effectWorks;  // 0x50 (the name is not the original's)
-    unsigned char pad_58[0x8];
+    // 0x58: the constructor news it (fn_710056B020): the party's shared HP (the name is not the original's)
+    GfWaveBattlePartyHp* m_partyHp;
     // 0x60: the constructor news it (fn_710056C9E0, with the owner) (the name is not the original's)
     GfWaveBattleMenuCaller* m_menuCaller;
     unsigned char pad_68[0x10];

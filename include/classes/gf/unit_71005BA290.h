@@ -24,9 +24,9 @@
 namespace fw { class ReferenceFrame; }
 namespace gf { class GfComTransform; class GfWaveBattlePadSlot; }
 namespace navi { class NvmshAcObj; }
-// (the names below are not the original's) what fn_71005533C0 (unit_7100551F90) makes for the effect listener, and
-// the chara data fn_710055EC90 (unit_710055DF00) finds for the object's handle; no symbol or donor names them
-namespace gf { class WaveEffectWork; class WaveChrData; }
+// (the name is not the original's) what fn_71005533C0 (unit_7100551F90) makes for the effect listener (its header:
+// unit_71005519A0.h)
+namespace gf { class WaveEffectWork; }
 
 namespace gf {
 // (the name is not the original's) the interface of what fn_71005533C0 (unit_7100551F90) takes, by its one
@@ -128,8 +128,33 @@ public:
     void fn_71005BCBC0(bool disp);
     // makes the first of m_subEffects (the wave player's guard state's entry; not written)
     void fn_71005BCC10();
-    // m_chrData's 0x1A4: the role arts state runs the arts of this kind (1..3) (not written)
+    // the chara data's id, element, role and hit cut rate (m_chrData); the role arts state runs the arts of the
+    // role's kind (1..3)
+    int fn_71005BB1C0() const;
+    unsigned char fn_71005BBFA0() const;
     unsigned char fn_71005BBFB0() const;
+    float fn_71005BBFC0() const;
+    // the chara data's CHR_Bl_MP "LowHitPointRatio" and "SearchRadius"
+    float fn_71005BC3B0() const;
+    float fn_71005BC3D0() const;
+    // m_moveWork's ether cube drop (kind second) at m_startTransform, for the chara data's role
+    void fn_71005BC1D0(bool second);
+    // m_effectWork's six sums (WaveEffectWork::fn_71005519A0..fn_7100551B80); the party's shared HP adds up the
+    // first one
+    int fn_71005BBFD0() const;
+    int fn_71005BBFE0() const;
+    int fn_71005BBFF0() const;
+    int fn_71005BC000() const;
+    int fn_71005BC010() const;
+    int fn_71005BC020() const;
+    // the party's shared HP (GfWaveBattlePartyHp): its HP, its HP in percent of the maximum, its rate, whether
+    // there is any left
+    static int fn_71005BC030();
+    static float fn_71005BC060();
+    static float fn_71005BC0B0();
+    static bool fn_71005BC0F0();
+    // sets the party's shared HP, and makes the pad slot available while there is any left
+    void fn_71005BC130(int hp);
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)
@@ -166,7 +191,7 @@ public:
     fw::Transform m_startTransform;  // 0x1A0: fn_71005BA6E0 sets it; fn_71005BC1D0 hands it to m_moveWork
     GfWaveBattleStateData m_countdown;  // 0x1C0
     WaveEffectWork* m_effectWork;  // 0x1D0: fn_71005BB270 sets it (fn_71005533C0 with the effect listener)
-    WaveChrData* m_chrData;  // 0x1D8: fn_71005BA6E0 sets it (fn_710055EC90)
+    WavePartyChrData* m_chrData;  // 0x1D8: fn_71005BA6E0 sets it (GfWaveBattleStorage::fn_710055EC90)
     IWaveSoundListener* m_soundListener;   // 0x1E0
     IWaveEffectListener* m_effectListener;  // 0x1E8
     navi::NvmshAcObj* m_navi;  // 0x1F0

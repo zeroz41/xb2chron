@@ -11,6 +11,9 @@
 #include "gf/GfObjAcc.h"
 #include "gf/GfObjUtil.h"
 #include "mm/Math.h"
+#include "classes/gf/GfBdatChrBlMP.h"
+#include "classes/gf/unit_71005519A0.h"
+#include "classes/gf/unit_710056B020.h"
 
 namespace gf {
 
@@ -201,6 +204,55 @@ void TUnk_E3FD40::fn_71005BC1A0(bool on) {
     } else {
         m_count = 0;
     }
+}
+
+unsigned int TUnk_E3FD40::fn_71005BB1B0() const { return m_chrData->m_chrBlMpId; }
+
+int TUnk_E3FD40::fn_71005BB1C0() const { return m_chrData->m_objId; }
+
+unsigned char TUnk_E3FD40::fn_71005BBFA0() const { return m_chrData->m_element; }
+
+unsigned char TUnk_E3FD40::fn_71005BBFB0() const { return m_chrData->m_role; }
+
+float TUnk_E3FD40::fn_71005BBFC0() const { return m_chrData->m_hitCutRate; }
+
+float TUnk_E3FD40::fn_71005BC3B0() const { return GfBdatChrBlMP::sys()->fn_71001F5000(m_chrData->m_chrBlMpId); }
+
+float TUnk_E3FD40::fn_71005BC3D0() const { return GfBdatChrBlMP::sys()->fn_71001F5010(m_chrData->m_chrBlMpId); }
+
+void TUnk_E3FD40::fn_71005BC1D0(bool second) {
+    m_moveWork.fn_71005BFE10(m_startTransform, m_chrData->m_role, second);
+}
+
+int TUnk_E3FD40::fn_71005BBFD0() const { return m_effectWork->fn_71005519A0(); }
+
+int TUnk_E3FD40::fn_71005BBFE0() const { return m_effectWork->fn_7100551A00(); }
+
+int TUnk_E3FD40::fn_71005BBFF0() const { return m_effectWork->fn_7100551A60(); }
+
+int TUnk_E3FD40::fn_71005BC000() const { return m_effectWork->fn_7100551AC0(); }
+
+int TUnk_E3FD40::fn_71005BC010() const { return m_effectWork->fn_7100551B20(); }
+
+int TUnk_E3FD40::fn_71005BC020() const { return m_effectWork->fn_7100551B80(); }
+
+int TUnk_E3FD40::fn_71005BC030() { return GfGameWaveBattle::sys()->fn_710054D590()->m_partyHp->m_hp; }
+
+float TUnk_E3FD40::fn_71005BC060() {
+    GfWaveBattlePartyHp* partyHp = GfGameWaveBattle::sys()->fn_710054D590()->m_partyHp;
+    return static_cast<float>(partyHp->m_hp) / static_cast<float>(partyHp->m_hpMax) * 100.0f;
+}
+
+float TUnk_E3FD40::fn_71005BC0B0() {
+    GfWaveBattlePartyHp* partyHp = GfGameWaveBattle::sys()->fn_710054D590()->m_partyHp;
+    return static_cast<float>(partyHp->m_hp) / static_cast<float>(partyHp->m_hpMax);
+}
+
+bool TUnk_E3FD40::fn_71005BC0F0() { return GfGameWaveBattle::sys()->fn_710054D590()->m_partyHp->m_hp > 0; }
+
+void TUnk_E3FD40::fn_71005BC130(int hp) {
+    GfGameWaveBattle::sys()->fn_710054D590()->m_partyHp->fn_710056B2E0(hp);
+    m_padSlot->m_isAvailable = fn_71005BC0F0();
 }
 
 mm::mtl::RTTI TUnk_E3FD40::m_rtti("", &GfComProperty::m_rtti, nullptr);

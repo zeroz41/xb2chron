@@ -2,8 +2,9 @@
 #define CLASSES_GF_UNIT_710056B020_H
 
 namespace gf { class GF_OBJ_HANDLE; }
-namespace gf { class GfGameWaveBattle; }
+namespace gf { class GfGameWaveBattle; class TUnk_E3FD40; }
 #include "mm/mtl/Vector.h"
+#include "mm/mtl/FixedVector.h"
 
 namespace gf {
 // Switch 2 only: an object of unit_710056B020 that GfGameWaveBattle holds at 0x98 (fn_710054D6A0 returns it). Its
@@ -24,6 +25,34 @@ public:
 
     GfGameWaveBattle* m_owner;  // the constructor's argument (the name is not the original's)
     unsigned char pad_8[0x38];
+};
+
+// Switch 2 only (Mercenaries Plus): 0x48 bytes, no table: the party's shared HP, at GfWaveBattleParty's 0x58 (its
+// constructor news it; constructor fn_710056B020 zeroes it). It keeps the party members' properties; the maximum is
+// the sum of their WaveEffectWork first values (TUnk_E3FD40::fn_71005BBFD0), and a member joining or leaving keeps
+// the current HP's rate (at least 1). The member properties ask it through TUnk_E3FD40::fn_71005BC030..fn_71005BC130.
+// No symbol, RTTI or donor names it or its fields (the names are not the original's).
+class GfWaveBattlePartyHp {
+public:
+    GfWaveBattlePartyHp();
+    // drops every member
+    void fn_710056B040();
+    // adds a member / removes one, then sets the maximum and the HP at the old rate
+    void fn_710056B060(TUnk_E3FD40* member);
+    void fn_710056B140(TUnk_E3FD40* member);
+    // when the rate fell to 0.2 or below since the last call, a random member says voice 5 (fn_71005BC810)
+    void fn_710056B260();
+    // sets the HP (0..m_hpMax)
+    void fn_710056B2E0(int hp);
+
+    // after a member joined or left: the HP rate (1 at no maximum), the maximum summed again over the members, and
+    // the HP at that rate of it (1..m_hpMax); both 0 without members (the name is not the original's)
+    void resetMax();  // inline: fn_710056B060's and fn_710056B140's code
+
+    mm::mtl::FixedVector<TUnk_E3FD40*, 6> m_members;
+    int m_hp;          // 0x38
+    int m_hpMax;       // 0x3C
+    float m_lastRate;  // 0x40: the rate fn_710056B260 saw last
 };
 }  // namespace gf
 
