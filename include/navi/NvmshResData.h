@@ -397,8 +397,9 @@ struct _NaviStMeshId {
     union {
         struct {
             unsigned short m_mesh;
-            unsigned short m_cellX : 8;
-            unsigned short m_cellY : 8;
+            // bytes on Switch 2 (createPosRootReadInfo loads each with ldrb; Switch 1 read a halfword's bit fields)
+            unsigned char m_cellX;
+            unsigned char m_cellY;
         };
         // the three as one word (NvmshAcObjBase::findPosRoot compares two ids as one word; the name is not the
         // original's)

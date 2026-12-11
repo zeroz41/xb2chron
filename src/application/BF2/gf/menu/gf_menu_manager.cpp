@@ -636,7 +636,7 @@ GfMenuManager::GfMenuManager(const GfSetupParam& param)
       m_dispHudPrev(), pad_40F0(0), m_updateDT(0.0f), m_comboRouteOpen(), m_openBtlModelView(false), m_openNameSelect(false),
       m_openOpeningTelop(false), m_hideAll(false), m_enableQuestOpen(false), m_evTheaterFlag(false), m_layer101Open(false),
       m_layer72Open(false), m_layer300Open(false), m_region(0), m_optionFlag(false), m_onlyIra(false),
-      m_baseGameFlag(false), pad_4113(1), m_bladeBookFlag(), pad_4118(0), pad_4120(), m_latestCommonWinID(0),
+      m_baseGameFlag(false), m_preloadIra(1), m_bladeBookFlag(), pad_4118(0), pad_4120(), m_latestCommonWinID(0),
       m_mapjumpAtlasInfo(), m_titleValue(0), m_titleCount(0), m_npcMeetIds(), m_npcEntryCreated(false)
       , m_dispSynced(false), m_dispShown(true), pad_4158(0), m_pendingIds()
 {
@@ -650,7 +650,7 @@ GfMenuManager::GfMenuManager(const GfSetupParam& param)
         ui::UIUtil::registEnableExpType(3);
         if (GfGameManager::isGameTypeIra()) {
             ui::UIUtil::setResourceReplaceID(1);
-            pad_4113 = 0;
+            m_preloadIra = 0;
         }
         m_onlyIra = true;
     }
@@ -1934,12 +1934,14 @@ void GfMenuManager::setupGame() {
             ui::UIManager::get()->createLayer(104);
         }
     }
-    if (mgr->pad_4113 != ira) {
+    if (mgr->m_preloadIra != ira) {
+        ui::UIManager::get()->fn_71007880A0();
+        ui::UIManager::get()->fn_7100787F90(ira ? "MNU_PreloadImageIra" : "MNU_PreloadImage");
         ui::UIManager::get()->clearPreload();
         ui::UIManager::get()->preloadLayer(15);
         GfMenuMapInfo::setupMapInfo();
         GfMenuLocation::reset();
-        mgr->pad_4113 = ira;
+        mgr->m_preloadIra = ira;
     }
     GfMenuReference::resetReferenceParam();
 }

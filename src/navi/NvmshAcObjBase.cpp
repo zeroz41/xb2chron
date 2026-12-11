@@ -347,8 +347,7 @@ void NvmshAcObjBase::createPosRootReadInfo(const _NaviCalcResTbl* tbl) {
     unsigned int bits = 0;
     const _NaviStMeshId* id = &m_workCur[m_route52];
     for (int i = m_route52; i < m_route50; i++, id++) {
-        NaviCalcGrid::Cell base = info->getBase();
-        bits |= 1 << ((id->m_cellX - base.x) + (id->m_cellY - base.y) * 5);
+        bits |= 1 << ((id->m_cellX - info->m_base.x) + (id->m_cellY - info->m_base.y) * 5);
     }
     int num = 0;
     for (int y = 0; y < 5; y++) {

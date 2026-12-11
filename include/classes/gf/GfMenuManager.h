@@ -280,7 +280,9 @@ public:
     bool m_optionFlag;                    // 0x40FC isEnableVoiceChange
     bool m_onlyIra;                       // 0x40FD getGameVersionString
     bool m_baseGameFlag;                  // 0x40FE isEnableExpBlade3
-    unsigned char pad_4113;               // 0x40FF the constructor makes it 1, 0 when GfGameManager::isGameTypeIra()
+    // 0x40FF whether the menu preloads were last made for Torna (setupGame remakes them when the mode differs; the
+    // constructor starts it at the other mode: 1, 0 when GfGameManager::isGameTypeIra()); the name is not the original's
+    unsigned char m_preloadIra;
     mm::mtl::Bitflag<32> m_bladeBookFlag; // 0x4100 the constructor sets flag 0 from menu/image/fim_bl_142.wilay
     unsigned int pad_4118;                // 0x4104 the constructor clears it
     unsigned char pad_4120[0x44];         // 0x4108 the constructor clears it

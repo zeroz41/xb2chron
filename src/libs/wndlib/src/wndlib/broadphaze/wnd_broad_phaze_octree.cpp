@@ -20,7 +20,8 @@ namespace wnd {
 
 BroadPhazeOctree::BroadPhazeOctree(const ResWind& res, mm::mtl::IAllocator* allocator) : m_pAllocator(allocator) {
     const AABB& aabb = res.aabb;
-    mm::Vec3 center = (aabb.max + aabb.min) * 0.5f;
+    mm::Vec3 center = aabb.max + aabb.min;
+    center *= 0.5f;
     mm::Vec3 extent = aabb.max - aabb.min;
     float size = extent.x / 100.0f;
     float sizeY = extent.y / 100.0f;
@@ -33,8 +34,8 @@ BroadPhazeOctree::BroadPhazeOctree(const ResWind& res, mm::mtl::IAllocator* allo
     }
     float half = static_cast<float>(1 << depth) * 100.0f;
     AABB box;
-    box.min = mm::Vec3(center.x - half, center.y - half, center.z - half);
-    box.max = mm::Vec3(center.x + half, center.y + half, center.z + half);
+    box.min = center - mm::Vec3(half, half, half);
+    box.max = center + mm::Vec3(half, half, half);
     m_octree.setAABB(box, depth);
     m_root.m_aabb = box;
     m_areaPool.setAllocator(allocator);

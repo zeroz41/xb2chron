@@ -74,6 +74,12 @@ public:
     bool isLoading() const;  // 1.0.0's symbol at the same place, same body (UIObjFactory::isLoading)
     void reloadText();
     bool isTerminated() const;
+    // Switch 2 only: m_resource released (an atomic count dropped, deleted at zero) and cleared; the name is not
+    // the original's
+    void fn_71007880A0();
+    // Switch 2 only: m_resource made for the named layout and loaded (GfMenuManager::setupGame passes
+    // "MNU_PreloadImage", or "MNU_PreloadImageIra" in Torna); the name is not the original's
+    void fn_7100787F90(const char* name);
 
     mm::mtl::FixedArray<UIGroup, 8> m_groups;
     mm::mtl::FixedVector<LayerInfo, 64> m_layers;
