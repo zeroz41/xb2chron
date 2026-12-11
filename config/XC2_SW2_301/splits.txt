@@ -865,13 +865,17 @@ application/BF2/framework/ManagerRegister.cpp:
 	.data        start:0x00E1ED68 end:0x00E1EDA8
 
 application/BF2/framework/MemHandlebaseAllocator.cpp:
-	.text        start:0x00184BA0 end:0x00185888
+	.text        start:0x00184BA0 end:0x00184DAC
 	.rodata      start:0x00C0016B end:0x00C0017F
 	.rodata      start:0x00C0CBB3 end:0x00C0CBC8
 	.rodata      start:0x00C0E3C2 end:0x00C0E3D8
 	.rodata      start:0x00C14283 end:0x00C14297
-	.data        start:0x00E1EDA8 end:0x00E1EEE0
+	.data        start:0x00E1EDA8 end:0x00E1EEC0
 	.data        start:0x00E80190 end:0x00E802D0
+
+application/BF2/framework/FrameworkMemory.cpp:
+	.text        start:0x00184DB0 end:0x00185888
+	.data        start:0x00E1EEC0 end:0x00E1EEE0
 
 application/BF2/framework/message/message_manager.cpp:
 	.text        start:0x001858A0 end:0x0018655C
@@ -974,15 +978,13 @@ application/BF2/framework/ResourceObject.cpp:
 	.data        start:0x00E1F7D8 end:0x00E1F808
 
 application/BF2/framework/ScriptInfo.cpp:
-	.text        start:0x00192730 end:0x00193EB8
-	.data        start:0x00E1F808 end:0x00E1F970
-
-unit_7100193EC0.cpp:
-	.text        start:0x00193EC0 end:0x00193ED8
+	.text        start:0x00192730 end:0x00193104
+	.data        start:0x00E1F808 end:0x00E1F888
 
 application/BF2/framework/ScriptManager.cpp:
-	.text        start:0x00193EE0 end:0x00193F10
+	.text        start:0x00193110 end:0x00193F10
 	.rodata      start:0x00C018B1 end:0x00C018BD
+	.data        start:0x00E1F888 end:0x00E1F970
 	.init_array  start:0x00E16158 end:0x00E16160
 	.bss         start:0x00F276F4 end:0x00F277F8
 
@@ -9038,8 +9040,12 @@ ui/UIUtil.cpp:
 	.bss         start:0x011C2D20 end:0x011C2E70
 
 libs/aiLib/src/ailib/behavior/ai_behavior_tree.cpp:
-	.text        start:0x00790380 end:0x00790D98
-	.data        start:0x00E4F508 end:0x00E4F5A8
+	.text        start:0x00790380 end:0x00790CB8
+	.data        start:0x00E4F508 end:0x00E4F548
+
+libs/aiLib/src/ailib/behavior/node/BehaviorNode.cpp:
+	.text        start:0x00790CC0 end:0x00790D98
+	.data        start:0x00E4F548 end:0x00E4F5A8
 
 libs/aiLib/src/ailib/behavior/node/ai_behavior_root_node.cpp:
 	.text        start:0x00790DA0 end:0x00790FA4
@@ -9993,12 +9999,16 @@ libs/wndlib/src/wndlib/collision/wnd_sphere_box_agent.cpp:
 	.text        start:0x00946190 end:0x009463E8
 
 libs/wndlib/src/wndlib/composite/wnd_global_wind_manager.cpp:
-	.text        start:0x009463F0 end:0x00946A68
-	.data        start:0x00E539A0 end:0x00E539C8
+	.text        start:0x009463F0 end:0x00946C74
+	.data        start:0x00E539A0 end:0x00E539F0
+
+libs/wndlib/src/wndlib/wind/wnd_area_wind.cpp:
+	.text        start:0x00946C80 end:0x00947130
+	.data        start:0x00E539F0 end:0x00E53A10
 
 libs/wndlib/src/wndlib/wind/wnd_blender.cpp:
-	.text        start:0x00946A80 end:0x009477D8
-	.data        start:0x00E539C8 end:0x00E53A80
+	.text        start:0x00947130 end:0x009477D8
+	.data        start:0x00E53A10 end:0x00E53A80
 
 libs/wndlib/src/wndlib/wind/wnd_local_wind.cpp:
 	.text        start:0x009477E0 end:0x00947908
