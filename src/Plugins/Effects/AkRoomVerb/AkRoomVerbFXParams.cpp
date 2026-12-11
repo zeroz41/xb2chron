@@ -86,5 +86,4 @@ AKRESULT CAkRoomVerbFXParams::SetParamsBlock(const void* in_pParamsBlock, AkUInt
     return AK_Success;
 }
 
-// Init (0x71009BE1F0) and SetParam (0x71009BE580) are not written yet. Init, Term, SetParamsBlock and SetParam lie in
-// AkRoomVerbFX.cpp's range by the splits (the unit should end with SetParam).
+// Init (0x71009BE1F0) and SetParam (0x71009BE580, the unit's last function) are not written yet.

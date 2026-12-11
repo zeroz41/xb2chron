@@ -999,16 +999,13 @@ application/BF2/framework/SensorUpdateJob.cpp:
 	.data        start:0x00E80318 end:0x00E80320
 
 application/BF2/framework/sensor/sensor_manager.cpp:
-	.text        start:0x00193FA0 end:0x0019571C
+	.text        start:0x00193FA0 end:0x00195768
 	.rodata      start:0x00C08AFA end:0x00C08B01
 	.rodata      start:0x00C0A19D end:0x00C0A1A4
 	.rodata      start:0x00C18B16 end:0x00C18B2A
 	.rodata      start:0x00C1FB4C end:0x00C1FB50
-	.data        start:0x00E1F970 end:0x00E1FA78
-
-unit_7100195720.cpp:
-	.text        start:0x00195720 end:0x00195768
 	.init_array  start:0x00E16160 end:0x00E16168
+	.data        start:0x00E1F970 end:0x00E1FA78
 	.bss         start:0x00F277F8 end:0x00F27828
 
 unit_7100195770.cpp:
@@ -7544,6 +7541,7 @@ application/BF2/gf/object/component/pc/GfComPropertyPc.cpp:
 
 application/BF2/gf/object/component/pc/Agent.cpp:
 	.text        start:0x005F5040 end:0x005F5098
+	.data        start:0x00E42EA0 end:0x00E42EB8
 
 application/BF2/gf/object/component/pc/AIAgent.cpp:
 	.text        start:0x005F50A0 end:0x005F54E0
@@ -9651,16 +9649,12 @@ libs/eflib/source/ptlib/memory/particle_stack_allocater.cpp:
 	.text        start:0x008C2880 end:0x008C29B4
 
 libs/eflib/source/ptlib/particle_system.cpp:
-	.text        start:0x008C29C0 end:0x008C65A8
+	.text        start:0x008C29C0 end:0x008C6E28
 	.rodata      start:0x00C16D65 end:0x00C16D8C
 	.rodata      start:0x00C22079 end:0x00C220A0
 	.rodata      start:0x00C3403C end:0x00C3443C
-	.bss         start:0x011C44A8 end:0x011C46A4
-
-unit_71008C65C0.cpp:
-	.text        start:0x008C65C0 end:0x008C6E28
 	.init_array  start:0x00E16EC0 end:0x00E16EC8
-	.bss         start:0x011C46A4 end:0x011C4EA8
+	.bss         start:0x011C44A8 end:0x011C4EA8
 
 libs/eflib/source/ptlib/renderer/particle_renderer_manager.cpp:
 	.text        start:0x008C6E30 end:0x008C6FE0
@@ -10325,12 +10319,13 @@ Plugins/Effects/AkPeakLimiter/AkPeakLimiterFX.cpp:
 	.bss         start:0x011CA518 end:0x011CA588
 
 Plugins/Effects/AkRoomVerb/AkRoomVerbFXParams.cpp:
-	.text        start:0x009BE010 end:0x009BE1E4
+	.text        start:0x009BE010 end:0x009BEBCC
 	.rodata      start:0x00C1E005 end:0x00C1E057
+	.rodata      start:0x00C3E05E end:0x00C3E168
 	.data        start:0x00E57460 end:0x00E574A8
 
 Plugins/Effects/AkRoomVerb/AkRoomVerbFX.cpp:
-	.text        start:0x009BE1F0 end:0x009C67D4
+	.text        start:0x009BEBD0 end:0x009C67D4
 	.rodata      start:0x00C0579B end:0x00C057A3
 	.rodata      start:0x00C07072 end:0x00C07098
 	.rodata      start:0x00C085AF end:0x00C085BF
@@ -10350,7 +10345,7 @@ Plugins/Effects/AkRoomVerb/AkRoomVerbFX.cpp:
 	.rodata      start:0x00C29114 end:0x00C2913C
 	.rodata      start:0x00C2A999 end:0x00C2A9A3
 	.rodata      start:0x00C2D738 end:0x00C2D750
-	.rodata      start:0x00C3E05E end:0x00C44790
+	.rodata      start:0x00C3E168 end:0x00C44790
 	.data        start:0x00E574A8 end:0x00E57A08
 	.bss         start:0x011CA588 end:0x011CA598
 
@@ -10758,28 +10753,13 @@ libs/monolib_mm/source/device/nx/th_dev_file_nx.cpp:
 	.bss         start:0x011D0A50 end:0x011D94D8
 
 libs/monolib_mm/source/device/font/font.cpp:
-	.text        start:0x00BA4880 end:0x00BA4F4C
+	.text        start:0x00BA4880 end:0x00BA5098
 
-File_7100BA4F60.cpp:
-	.text        start:0x00BA4F60 end:0x00BA50C0
-
-unit_7100BA50C0.cpp:
-	.text        start:0x00BA50C0 end:0x00BA50EC
-
-unit_7100BA50F0.cpp:
-	.text        start:0x00BA50F0 end:0x00BA510C
-
-unit_7100BA5110.cpp:
-	.text        start:0x00BA5110 end:0x00BA512C
-
-unit_7100BA5130.cpp:
-	.text        start:0x00BA5130 end:0x00BA5138
-
-unit_7100BA5140.cpp:
-	.text        start:0x00BA5140 end:0x00BA514C
+File_7100BA50A0.cpp:
+	.text        start:0x00BA50A0 end:0x00BA5160
 
 Stream.cpp:
-	.text        start:0x00BA5150 end:0x00BA51CC
+	.text        start:0x00BA5160 end:0x00BA51CC
 
 unit_7100BA51D0.cpp:
 	.text        start:0x00BA51D0 end:0x00BA5A24

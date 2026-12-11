@@ -187,9 +187,6 @@ void CGLibVtxVertex::lock(void** ppBuffer, unsigned int* pSize) {
     *pSize = m_size;
 }
 
-void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempool, release_textrue, release_sampler,
-                                                                   release_vertex};
-
 // Switch 2 writes no data cache back here (nor in CGLibVtxVertex::unlock): only the bookkeeping is left
 void CGLibVtxInstans::updateInstansBuff() {
     if (m_offset != m_flushed) {

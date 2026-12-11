@@ -70,13 +70,6 @@
 #include <string.h>
 #include <new>
 
-namespace grlib {
-
-void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempool, release_textrue, release_sampler,
-                                                                   release_vertex};
-
-}
-
 namespace ml {
 
 ScnRenderDrEnvColi::ScnRenderDrEnvColi(int view) { m_envColi = DrMan::getIns()->m_envMan[view]->m_envColiMan; }

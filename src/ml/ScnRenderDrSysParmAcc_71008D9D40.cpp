@@ -70,13 +70,6 @@
 #include <string.h>
 #include <new>
 
-namespace grlib {
-
-void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempool, release_textrue, release_sampler,
-                                                                   release_vertex};
-
-}
-
 // The graphics driver's allocator callbacks (CGLibDeviceObj::init hands them over): the C library's heap.
 // Placeholder names: static functions, the symbols leave them unnamed.
 static void* fn_71008D9F90(size_t size, size_t alignment, void*) { return aligned_alloc(alignment, size); }
