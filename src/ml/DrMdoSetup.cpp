@@ -6743,9 +6743,8 @@ void DrMdoSmlShadowMan::updateList() {
     if (obj == nullptr) {
         return;
     }
-    unsigned int mask = 0x4000 << DrMan::s_nDblIdx;
     while (obj != nullptr) {
-        if (obj->m_flags & mask) {
+        if ((0x4000 << DrMan::s_nTriIdx) & obj->m_flags) {
             DrMdoSmlShadowObj* next = obj->m_pNext;
             m_viewList[m_viewIdx].remove(obj);
             m_delList.pushBack(obj);

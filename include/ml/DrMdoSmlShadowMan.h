@@ -32,7 +32,7 @@ public:
     void* m_pBuff;                 // 0x18: allocated by the constructor
     void* m_pCur;                  // 0x20: m_pBuff at construction
     // 0x28: bit 0 = checkDisp's display bit; bit 14 + DrMan::s_nDblStockIdx = released (1.0.0 releaseObj),
-    // updateList moves those to m_delList
+    // updateList moves those to m_delList (Switch 2's updateList tests bit 14 + DrMan::s_nTriIdx)
     unsigned short m_flags;
     short m_viewNum;  // 0x2A: the view list the object is in (the constructor's int)
 };

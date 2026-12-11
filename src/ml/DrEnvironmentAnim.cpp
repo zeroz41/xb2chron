@@ -529,8 +529,8 @@ void DrEnvironmentObjLgt::resourceInit() {
 void DrEnvironmentObjLgt::setupPoint(DrEnvironmentLgtList* list, DrLightObjPnt* light, const LgtObjData* data,
                                      const LgtPosData* pos) {
     mm::Col3 col(data->m_color[0], data->m_color[1], data->m_color[2]);
-    float g = col.g * data->m_intensity;
     float r = col.r * data->m_intensity;
+    float g = col.g * data->m_intensity;
     float b = col.b * data->m_intensity;
     const LgtParamData* param =
         reinterpret_cast<const LgtParamData*>(static_cast<const char*>(m_resource) + data->m_paramOfs);

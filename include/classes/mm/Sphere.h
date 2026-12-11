@@ -59,7 +59,7 @@ public:
         MM_ASSERT(prim.getType()==PRIM_SPHERE);
         const Sphere& sphere = static_cast<const Sphere&>(prim);
         Vec3 d = getPos() - sphere.getPos();
-        float distSq = d.x * d.x + d.y * d.y + d.z * d.z;
+        float distSq = d.dot(d);
         float r = getRadius() + sphere.getRadius();
         return distSq < r * r;
     }

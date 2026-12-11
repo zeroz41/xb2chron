@@ -100,6 +100,8 @@ int TitleMenu::getResult() const {
     case 2: return 3;
     case 3: return 4;
     case 4: return 5;
+    case 5: return 6;
+    case 7: return 8;
     default: return 0;
     }
 }
