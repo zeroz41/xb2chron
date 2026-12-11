@@ -87,6 +87,12 @@
 #include "ml/DrMdoCtlMpfWork.h"
 #include "ml/DrMdoSetup.h"
 #include "ml/DrMdoSmlShadowMan.h"
+#include "ml/DrResClip.h"
+#include "ml/DrResMdoAlpTbl.h"
+#include "classes/ml/DrResMdoSortNom.h"
+#include "classes/ml/DrResMdoSortNomLastApha.h"
+#include "classes/ml/DrResMdoSortNomFastApha.h"
+#include "classes/ml/DrResMdoSortNomCldBackApha.h"
 #include "ml/DrMdoMpfMan.h"
 #include "ml/DrLightMan.h"
 #include "ml/DrMdlMan.h"
@@ -1440,6 +1446,10 @@ void DrMdoAnim::anmNodeParm_SclZ(mm::Vec3* srt, float value) {
     srt[2].z = value;
 }
 
+DrMdoNomClone::DrMdoNomClone() {}
+
+DrMdoNomClone::~DrMdoNomClone() {}
+
 DrMdoNomAfterImage::DrMdoNomAfterImage() {
     m_list = nullptr;
     m_num = 0;
@@ -1447,10 +1457,24 @@ DrMdoNomAfterImage::DrMdoNomAfterImage() {
     m_flags = 0;
 }
 
+DrMdoNomAfterImage::~DrMdoNomAfterImage() {
+    if (m_num != 0) {
+        for (int i = 0; i < m_num; i++) {
+            m_list[i].m_mdl->setDeleteCall(DrMan::s_nTriStockIdx);
+        }
+        m_num = 0;
+        if (m_list != nullptr) {
+            mtl::MemManager::deallocate(m_list, 0, false);
+            m_list = nullptr;
+        }
+    }
+}
+
 void DrMdoNomAfterImage::captureObj(const DrMdoCtlNom* nom) {
     wrkObjList* wrk = &m_list[m_cur];
     DrMdlObj* mdl = wrk->m_mdl;
-    cloneMdlObj(static_cast<DrMdoCtlNom*>(mdl), nom);
+    DrMdoNomClone clone;
+    clone.cloneMdlObj(static_cast<DrMdoCtlNom*>(mdl), nom);
     wrk->m_time = 0.0f;
     wrk->m_pos = mdl->m_matrix.getTrans();
     mdl->setDisp(false);
@@ -1458,8 +1482,8 @@ void DrMdoNomAfterImage::captureObj(const DrMdoCtlNom* nom) {
     if (m_num <= m_cur) {
         m_cur = 0;
     }
-    if (mdl->getRimBloomWrk(2) != nullptr) {
-        MdoRimBloomWrk* rim = mdl->getRimBloomWrk(2);
+    if (mdl->getRimBloomWrk(3) != nullptr) {
+        MdoRimBloomWrk* rim = mdl->getRimBloomWrk(3);
         rim->m_color = m_rimColorStart;
         rim->m_emissive = m_rimEmissiveStart;
         rim->m_power = m_rimPowerStart;
@@ -3172,6 +3196,60 @@ void DrMdoCtlMpfWork::auto_alpha_changeSet(_wkMpfAlphaObjBuff* buff, const _MPFW
 
 // m_stateFlags bits 0..5 select the passes an object draws in (bit 3 light pre-pass, bit 1 GBuff, bit 2
 // refraction, bit 5 special alpha, bit 6 thickness, bit 20 z pre-pass, bits 25..27 last/fast/cloud-back alpha).
+void DrMdoCtlNom::releaseNom() {
+    if (m_afterImage != nullptr) {
+        delete m_afterImage;
+        m_afterImage = nullptr;
+    }
+    for (int i = 0; i < 2; i++) {
+        if (m_afterImageStock[i] != nullptr) {
+            delete m_afterImageStock[i];
+            m_afterImageStock[i] = nullptr;
+        }
+    }
+    if (m_pSmlShadowObj != nullptr) {
+        m_pSmlShadowObj->m_flags |= 0x4000 << DrMan::s_nTriStockIdx;
+        m_pSmlShadowObj = nullptr;
+    }
+    if (m_cldMdlData != nullptr) {
+        m_cldMdlData->release();
+        m_cldMdlData = nullptr;
+    }
+    DrResMdoLight::release(m_light);
+    DrResMdoVtxMeshObj::release(m_vtxMesh);
+    DrResMdoAlpTbl::release(m_alpTbl);
+    DrResMdoMorpObj::release(m_morpObj);
+    DrResMdoMeshObj::release(m_mesh);
+    DrResMdoLodObj::release(m_lodObj);
+    DrResEtcPamObj::release(m_etcParams);
+    if (m_clip != nullptr) {
+        m_clip->~DrResClip();
+        m_clip = nullptr;
+    }
+    m_sortNom->~DrResMdoSortNom();
+    if (m_alphaSort != nullptr) {
+        if (m_alphaSort->m_last != nullptr) {
+            m_alphaSort->m_last->~DrResMdoSortNomLastApha();
+        }
+        if (m_alphaSort->m_fast != nullptr) {
+            m_alphaSort->m_fast->~DrResMdoSortNomFastApha();
+        }
+        if (m_alphaSort->m_cldBack != nullptr) {
+            m_alphaSort->m_cldBack->~DrResMdoSortNomCldBackApha();
+        }
+        m_alphaSort = nullptr;
+    }
+    releaseMat();
+    if (m_stmList != nullptr) {
+        m_stmList->release();
+        m_stmList = nullptr;
+    }
+    if (m_workBuf != nullptr) {
+        mtl::MemManager::deallocate(m_workBuf, 0, false);
+        m_workBuf = nullptr;
+    }
+}
+
 DrMdoCtlNom::~DrMdoCtlNom() {
     if ((m_ctlFlags & 0x100) && m_viewNum == 0) {
         m_pDrMan->m_pixlMan->m_shadowCacheMan->delShadowCacheUpdate();
@@ -3198,6 +3276,23 @@ void DrMdoCtlNom::setDisp(bool disp) {
     if (m_light != nullptr) {
         m_light->setDisp(disp);
     }
+}
+
+void DrMdoCtlNom::fn_71007D4920(const char* name, int value) {
+    DrMdlObj::fn_71007D4920(name, value);
+    setDisp(true);
+    setFrame(0.0f);
+    if (name != nullptr) {
+        m_reuseName = name;
+        m_reuseValue = value;
+    }
+}
+
+bool DrMdoCtlNom::fn_71007D4940(const void* res, const char* name, int value) {
+    if (m_pResData == res && m_reuseValue == value && strcmp(m_reuseName.m_str, name) == 0) {
+        return true;
+    }
+    return false;
 }
 
 void DrMdoCtlNom::update() {
@@ -3649,7 +3744,7 @@ void DrMdoCtlNom::callCldBackAlphaNomRender() {
 
 void DrMdoCtlNom::occRender() {
     if (m_mdlFlags & 0x2) {
-        m_pDrMan->m_pixlMan->m_occQuery->occRenderAABB(m_queryAcc, m_center, m_extent);
+        m_pDrMan->m_pixlMan->m_occQuery->occRenderAABB(m_clip, m_center, m_extent);
     }
     if (m_mdlFlags & 0x4) {
         MdoWrkMatRes::InstOcc* occ = m_pWrkMatRes->m_pInstOcc;
@@ -3658,9 +3753,10 @@ void DrMdoCtlNom::occRender() {
 }
 
 bool DrMdoCtlNom::cloneMdlObj(DrMdlObj* obj) {
-    bool cloned = DrMdoNomClone::cloneMdlObj(static_cast<DrMdoCtlNom*>(obj), this);
+    DrMdoNomClone clone;
+    bool cloned = clone.cloneMdlObj(static_cast<DrMdoCtlNom*>(obj), this);
     if (cloned) {
-        m_dispFlags &= ~0x60;
+        m_dispFlags &= ~0x1C0;
     }
     return cloned;
 }

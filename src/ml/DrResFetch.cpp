@@ -4860,7 +4860,7 @@ unsigned char* DrResEtcUniformObj::createUniformBuff(int size) {
 // the pixel count m_pixel is forced to while the camera is inside the box (the name is not the original's)
 static const unsigned int c_fullPixel = 800000;
 
-DrResClip::DrResClip() : m_query(nullptr), m_flags(FLAG_INIT0 | FLAG_INIT1), m_holdCnt(0), m_pixel(0) {}
+DrResClip::DrResClip() : m_flags(FLAG_INIT0 | FLAG_INIT1), m_holdCnt(0), m_pixel(0) {}
 
 DrResClip::~DrResClip() {
     if (m_query != nullptr) {

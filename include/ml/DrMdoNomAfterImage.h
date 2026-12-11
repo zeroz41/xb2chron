@@ -15,7 +15,7 @@ class DrMdoCtlNom;
 // A normal model's after image: create clones the model m_num times (DrCreator::createMdl) into m_list;
 // DrMdoCtlNom::createAfterImage news one (0xD8 bytes) into DrMdoCtlNom::m_afterImageStock[DrMan::s_nDblStockIdx].
 // Field names are not the original's.
-class DrMdoNomAfterImage : public DrMdoNomClone {
+class DrMdoNomAfterImage {
 public:
     // one clone (0x20 bytes)
     struct wrkObjList {
@@ -29,19 +29,9 @@ public:
 
     // out of line on Switch 2 (0x7100831FB0, called by DrMdoCtlNom::createAfterImage)
     DrMdoNomAfterImage();
-    // the clones get setDeleteCall for the stock buffer, then the list is freed (create starts with the same)
-    ~DrMdoNomAfterImage() {
-        if (m_num != 0) {
-            for (int i = 0; i < m_num; i++) {
-                m_list[i].m_mdl->setDeleteCall(DrMan::s_nDblStockIdx);
-            }
-            m_num = 0;
-            if (m_list != nullptr) {
-                mtl::MemManager::deallocate(m_list, 0, false);
-                m_list = nullptr;
-            }
-        }
-    }
+    // the clones get setDeleteCall for the stock buffer, then the list is freed (create starts with the same); out
+    // of line on Switch 2 (0x7100831FE0, called by DrMdoCtlNom::releaseAfterImage before its operator delete)
+    ~DrMdoNomAfterImage();
 
     void create(const DrMdoCtlNom*, float, float, float, const mm::Col3&, float, float, float, const mm::Col3&, float,
                 float, float);

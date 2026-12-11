@@ -12,6 +12,7 @@
 namespace ml { class DrMan; }
 namespace ml { class DrShdMdoDecExtTbl; }
 namespace ml { class DrMdoSmlShadowObj; }
+namespace ml { class DrCalcStmListObj; }
 namespace ml { struct MdoWrkMatRes; }
 namespace ml { struct MdoVanishEffectWrk; }
 namespace ml { struct MdsMatInfoHeader; }
@@ -96,7 +97,7 @@ public:
         pad_48 = nullptr;
         m_pResData = nullptr;
         m_pSmlShadowObj = nullptr;
-        m_reserved60 = nullptr;
+        m_stmList = nullptr;
     }
     virtual ~DrMdoMat() {}  // slot 0
 
@@ -193,9 +194,10 @@ public:
     const void* m_pResData;
     // DrMdlObj::chageShadowObject hands it to DrMdoSmlShadowMan::changeViewNum (the name is not the original's)
     DrMdoSmlShadowObj* m_pSmlShadowObj;  // 0x58
-    // 0x60: SW1's node matrices by DrMan::s_nDblStockIdx (0x60, 0x68) moved into m_nodeWork; SW2's constructor
-    // clears only this one (the name is not the original's)
-    void* m_reserved60;
+    // 0x60: SW1's node matrices by DrMan::s_nDblStockIdx (0x60, 0x68) moved into m_nodeWork. SW2: the texture
+    // stream list DrMdoCtlNom's constructor creates (fn_71007D9840) and releaseNom releases (the name is not the
+    // original's)
+    DrCalcStmListObj* m_stmList;
     // 0x70 (SW2, mask 8; table lbl_7100E50AD8, constructor 0x710082D120 out of line): the node pose per thread bank,
     // DrMdoNode::getNodeMatrix/setNodeMatrix index the calculation copy's matrices (the name is not the original's)
     threadval<MdoNodeWork> m_nodeWork;

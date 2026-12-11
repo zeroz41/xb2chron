@@ -19,6 +19,8 @@ public:
     virtual void chageShadowObject(ml::DrMdoSmlShadowMan*);  // slot 14
     void setMatrix(const mm::Mat44& matrix);
     void setOffsetPos(const mm::Vec3& pos);
+    // 2.0.0 names it; there it tail-calls DrMdoAnim::setMatAnmFrme
+    void setFrame(float frame);
     int getNodeMax() const;
     void setAceVal(int index, float value);
     void setAlpha(float alpha);

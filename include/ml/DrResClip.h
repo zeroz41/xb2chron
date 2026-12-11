@@ -1,16 +1,19 @@
 #ifndef ML_DRRESCLIP_H
 #define ML_DRRESCLIP_H
 
+#include "ml/DrResQueryObj.h"
+
 namespace mm { class Vec3; }
 
 namespace ml {
 class DrCalcViewWork;
-class DrResQueryObj;
 
 // A model's per-frame visibility: clipChk tests the bounding box against the view (inside the box near the camera,
 // then the frustum) and then against the occlusion query m_query's last result, holding a result for a few frames.
 // clipChk returns true when the model is culled. Field names are not the original's: they say what clipChk does.
-class DrResClip {
+// A DrResQueryAcc: DrMdoCtlNom::occRender hands its clip to DrPixlOccQuery::occRenderAABB as one, and the
+// destructor clears the query as DrResQueryAcc::releaseQuery does (2.0.0 interleaves their constructors).
+class DrResClip : public DrResQueryAcc {
 public:
     DrResClip();
     ~DrResClip();
@@ -29,7 +32,6 @@ public:
         FLAG_FULL_PIXEL = 1 << 8, // m_pixel is forced to the full count
     };
 
-    DrResQueryObj* m_query;               // 0x00
     unsigned int m_flags;                 // 0x08
     int m_holdCnt;                        // 0x0C: frames FLAG_VISIBLE is kept without pixels
     unsigned int m_pixel;                 // 0x10: the query's pixel count
