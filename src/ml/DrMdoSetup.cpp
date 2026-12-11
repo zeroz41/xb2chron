@@ -4960,11 +4960,11 @@ void DrMdoCtlSeamInstMap::releaseFreeSeamInst(DrResMdoSeamWrkInst* wrk) {
         if (before != nullptr) {
             before->m_pLink = nullptr;
         }
-    } else {
-        if (before != nullptr) {
-            before->m_pLink = after;
-        }
+    } else if (before != nullptr) {
+        before->m_pLink = after;
         after->m_pBackLink = before;
+    } else {
+        after->m_pBackLink = nullptr;
     }
     if (m_instPool.m_usedTail == wrk) {
         m_instPool.m_usedTail = before;

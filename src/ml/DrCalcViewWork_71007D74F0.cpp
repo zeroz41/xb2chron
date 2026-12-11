@@ -198,8 +198,45 @@ void DrCalcTexStreamMan::release() {
     m_flags = 0;
 }
 
-unsigned int DrCalcTexStreamMan::fn_71007D80C0(DrCalcTexStreamMan* man) {
-    man->fn_71007D80E0();
+void DrCalcTexStreamMan::setupMem(int num, unsigned int size, unsigned int reqLimit) {
+    m_mem = mtl::MemManager::allocate(MlMem::getProductMem(), size, 0x1000, "no name", 0);
+    m_memObjNum = num;
+    unsigned int objSize = sizeof(DrCalcTexStmObj) * num;
+    DrCalcTexStmObj* objs = static_cast<DrCalcTexStmObj*>(
+        mtl::MemManager::allocate(DrMan::getIns()->m_subHandle, objSize, 0x10, "no name", 0));
+    m_memObjs = objs;
+    m_memSize = size;
+    m_reqLimitMax = reqLimit;
+    m_reqLimit = reqLimit;
+    m_reqSize = 0;
+    m_copyOffset = 0;
+    m_waitSize = 0;
+    for (int i = 0; i < num; i++) {
+        new (&objs[i]) DrCalcTexStmObj();
+    }
+    objs[0].m_pMem = m_mem;
+    objs[0].m_size = size;
+    m_memList.pushBack(&objs[0]);
+    for (int i = 1; i < num; i++) {
+        m_spareList.pushBack(&objs[i]);
+    }
+    memset(m_reservedC08, 0, sizeof(m_reservedC08));
+    m_reserved1008 = 0;
+    m_reqSize = 0;
+    m_reserved1016 = 0;
+    m_reserved3f4 = 0;
+    DevGraph::setMemPoolBuffer(m_mem, size);
+    // the thread's function gets the manager as Thread::create's void* argument
+    m_thread = ::mm::threading::Thread::create(&DrMan::getIns()->m_memAllocator[0], "testure stream",
+                                               &fn_71007D80C0, this,
+                                               0x20000, static_cast<::mm::threading::CPUID>(WorkCpu::getSubWorkCPUID()), 0);
+    m_thread->resume();
+    m_event.setSignal(false);
+    __atomic_store_n(&m_threadFlags, 0, __ATOMIC_SEQ_CST);
+}
+
+unsigned int DrCalcTexStreamMan::fn_71007D80C0(void* arg) {
+    static_cast<DrCalcTexStreamMan*>(arg)->fn_71007D80E0();
     return 0;
 }
 
@@ -438,7 +475,11 @@ void DrCalcStmListObj::release() {
 
 DrCalcTexStmObj::DrCalcTexStmObj() : m_pMem(), m_size(), m_flags(), m_reserved28() {}
 
-DrCalcStmWork::DrCalcStmWork() : m_num(), m_pTex(), m_ready() {}
+DrCalcStmWork::DrCalcStmWork() {
+    m_pTex = nullptr;
+    m_ready = false;
+    m_num = 0;
+}
 
 DrCalcStmWork::~DrCalcStmWork() { fn_71007DBAC0(); }
 
