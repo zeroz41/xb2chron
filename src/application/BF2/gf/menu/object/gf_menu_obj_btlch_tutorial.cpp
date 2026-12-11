@@ -110,12 +110,14 @@ void GfMenuObjBtlchTutorial::initialize() {
             m_fromLayer = true;
         }
     }
-    if (m_fromLayer) {
-        ui::UIObjectAcc tutorial(main.m_handle, "LAY_tutorial");
-        GfMenuObject::sendOpenEvent(tutorial.m_handle, index, 0.0f);
-    } else {
+    // tested negated, the list first: with `if (m_fromLayer)` this build compares the reloaded flag with 1 instead
+    // of testing its bit
+    if (!m_fromLayer) {
         ui::UIObjectAcc list(main.m_handle, "LAY_list");
         GfMenuObject::sendOpenEvent(list.m_handle, index, 0.0f);
+    } else {
+        ui::UIObjectAcc tutorial(main.m_handle, "LAY_tutorial");
+        GfMenuObject::sendOpenEvent(tutorial.m_handle, index, 0.0f);
     }
     GfMenuObject::initialize();
 }
@@ -332,8 +334,10 @@ void GfMenuObjBtlchTutorial::TutorialListener::reciveEvent(const ui::EventData& 
                 y = Bdat::getVal(fp, member.m_str, id);
             }
             member.format("message%d", i + 1);
-            unsigned short text =
-                Bdat::getMember(fp, member.m_str) != nullptr ? Bdat::getVal(fp, member.m_str, id) : 0;
+            unsigned short text = 0;
+            if (Bdat::getMember(fp, member.m_str) != nullptr) {
+                text = Bdat::getVal(fp, member.m_str, id);
+            }
             bool disp = false;
             if (y != 0 && GfMenuBdat::isValidBdatID(message, text)) {
                 name.format("TXT_text@%02d", i + 1);
@@ -373,8 +377,9 @@ void GfMenuObjBtlchTutorial::TutorialListener::reciveEvent(const ui::EventData& 
             unsigned int index = m_owner->m_idList->getIndex(false);
             GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 1, false);
             unsigned int last = m_owner->m_idList->getSize() - 1;
-            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, index < last && !m_owner->m_fromLayer);
-            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, index != 0 && !m_owner->m_fromLayer);
+            // `== false`: `!m_fromLayer` here is an xor of the bit, the original compares the byte with 0
+            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, index < last && m_owner->m_fromLayer == false);
+            GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, index != 0 && m_owner->m_fromLayer == false);
             break;
         }
         case 2: {

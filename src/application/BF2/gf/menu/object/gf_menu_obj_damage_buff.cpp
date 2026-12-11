@@ -228,7 +228,8 @@ void GfMenuObjDamageBuff::ListListener::reciveEvent(const ui::EventData& event, 
                 param.m_time = 0.25f;
                 param.m_distance = 15;
                 param.m_methods = (id & 0xff) == 0 ? 0x22 : 0x42;
-                param.m_eventId = (id & 0xff) | (index << 16) | (unite << 12) | 0x200;
+                // the same end with the control 2 (masked: or-ing the parts back keeps the root (unite) live)
+                param.m_eventId = (id & ~0xf00) | 0x200;
                 int ctrl = GfMenuObjUtil::startCtrl(screen.m_handle, param, nullptr);
                 if (ctrl == -1) {
                     removeObject(screen);
