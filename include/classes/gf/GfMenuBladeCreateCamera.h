@@ -22,9 +22,11 @@ public:
     // by 2 pi toward the direction (0 or 1)
     void setRotY(float y, unsigned int dir, float time) {
         float rotY = m_rotY;
-        if (dir == 0 && y - rotY > 0.0f) {
+        // one difference for both directions (SW2 computes it before the direction test: fsub, then fcmp #0.0)
+        float diff = y - rotY;
+        if (dir == 0 && diff > 0.0f) {
             y -= 6.2831855f;
-        } else if (dir == 1 && y - rotY < 0.0f) {
+        } else if (dir == 1 && diff < 0.0f) {
             if (rotY + y < 6.2831855f) {
                 y = 6.2831855f - y;
             } else {
