@@ -1,9 +1,16 @@
 #ifndef CLASSES_GF_UNIT_71005B5DC0_H
 #define CLASSES_GF_UNIT_71005B5DC0_H
 
-namespace gf { class TUnk_E3FD88; }
-
 namespace gf {
+// (the name is not the original's) the interface of what WaveSoundTrigger's set-up (fn_71005B6750) takes, by its one
+// implementation, unit_71005BA290's property's sound listener (TUnk_E3FD88, TU-local there)
+class IWaveSoundListener {
+public:
+    virtual ~IWaveSoundListener() {}  // slots 0-1
+    // asks the sound for kind (0 or 1); true once made
+    virtual bool fn_71005BCDE0(unsigned char kind) = 0;
+};
+
 // Switch 2 only: a tableless 0x18-byte member of unit_71005BA290's property (TUnk_E3FD40), two of them (0x168 and
 // 0x180); its constructor zeroes 0x0-0xA, stores 0 at 0xC and 1 at 0x10. Its code is unit_71005B5DC0's. No symbol,
 // RTTI or donor names it: it is named after its member in the property, m_soundTriggers (the name is not the original's).

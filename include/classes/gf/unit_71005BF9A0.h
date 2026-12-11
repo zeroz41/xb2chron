@@ -54,6 +54,8 @@ class WaveStepTimer {
 public:
     WaveStepTimer();   // fn_71005BFFF0
     ~WaveStepTimer();  // fn_71005C0000
+    // steps it (in its range, unit_71005BF9A0); the property's fn_71005BBF80 calls it
+    void fn_71005C0080();
     GfWaveBattleStateData m_countdown;
     unsigned char pad_10[0x8];
 };

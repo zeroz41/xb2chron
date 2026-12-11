@@ -6,8 +6,35 @@
 #include "classes/gf/GfComTransform.h"
 #include "classes/fw/EffectManager.h"
 #include "classes/fw/ReferenceFrame.h"
+#include "classes/gf/GfAllocator.h"
 
 namespace gf {
+
+void TUnk_E3FD40::fn_71005BBF80() {
+    if (!(m_state & 0x100)) {
+        m_stepTimer.fn_71005C0080();
+    }
+}
+
+float TUnk_E3FD40::fn_71005BC350() const { return m_levels[m_count].m_value; }
+
+const mm::Vec3& TUnk_E3FD40::fn_71005BC370() const { return m_levels[m_count].m_pos; }
+
+const mm::Vec3& TUnk_E3FD40::fn_71005BC390() const { return m_levels[m_count].m_pos2; }
+
+void TUnk_E3FD40::fn_71005BCCF0() {
+    if (m_subEffects[0] != 0) {
+        fw::EffectManager::sys()->remove(m_subEffects[0]);
+        m_subEffects[0] = 0;
+    }
+}
+
+void TUnk_E3FD40::fn_71005BCD30() {
+    if (m_subEffects[1] != 0) {
+        fw::EffectManager::sys()->remove(m_subEffects[1]);
+        m_subEffects[1] = 0;
+    }
+}
 
 TUnk_E3FD40::~TUnk_E3FD40() {
     if (m_padListener != nullptr) {

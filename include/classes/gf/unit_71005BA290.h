@@ -23,7 +23,42 @@
 
 namespace fw { class ReferenceFrame; }
 namespace gf { class GfComTransform; class GfWaveBattlePadSlot; }
-namespace gf { class TUnk_E3FD88; class TUnk_E3FDB0; class TUnk_E3FDE8; }
+namespace navi { class NvmshAcObj; }
+// (the names below are not the original's) what fn_71005533C0 (unit_7100551F90) makes for the effect listener, and
+// the chara data fn_710055EC90 (unit_710055DF00) finds for the object's handle; no symbol or donor names them
+namespace gf { class WaveEffectWork; class WaveChrData; }
+
+namespace gf {
+// (the name is not the original's) the interface of what fn_71005533C0 (unit_7100551F90) takes, by its one
+// implementation, the property's effect listener (TUnk_E3FDB0, TU-local to the property's unit)
+class IWaveEffectListener {
+public:
+    virtual ~IWaveEffectListener() {}  // slots 0-1
+    virtual mm::Vec3* fn_71005BCE90() = 0;  // where the effect goes
+    virtual void fn_71005BCEA0() = 0;  // makes the effect
+    virtual void fn_71005BCF30() = 0;  // kills the effect
+};
+
+// 0x20 bytes, no table: a position and whether it is set (the property's slow timer follows it at 0x150, so the
+// pair is one 16-byte-aligned member) (the names are not the original's)
+struct WaveMark {
+    WaveMark() : m_pos(mm::Vec3::zero), m_set(false) {}
+
+    mm::Vec3 m_pos;
+    bool m_set;
+};
+
+// 0x30 bytes, no table: one of the property's three m_levels (by m_count); the constructor value-initializes the
+// array (zero fill, then these defaults); fn_71005BA6E0 sets the floats and positions (the names are not the
+// original's)
+struct WaveLevelParam {
+    bool m_enabled = true;
+    float m_value;
+    float m_value2 = 0.0f;
+    mm::Vec3 m_pos = mm::Vec3::zero;
+    mm::Vec3 m_pos2 = mm::Vec3::zero;
+};
+}  // namespace gf
 
 namespace gf {
 // Switch 2 only (Mercenaries Plus): a property component (0x350 bytes, table lbl_7100E3FD40, m_rtti lbl_71011B2AB0
@@ -33,6 +68,7 @@ namespace gf {
 // no symbol or donor names it.
 class TUnk_E3FD40 : public ::gf::GfComProperty {
 public:
+    TUnk_E3FD40();
     // deletes the three listeners (pad, effect, sound)
     virtual ~TUnk_E3FD40();  // slot 1
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
@@ -55,6 +91,15 @@ public:
     void fn_71005BC1A0(bool on);
     // the pad listener's change_character_l/_r (0/1); not written yet
     void fn_71005BB7C0(bool right);
+    // steps m_stepTimer unless bit 8 of m_state
+    void fn_71005BBF80();
+    // the m_levels entry in use (m_count): its value and its two positions
+    float fn_71005BC350() const;
+    const mm::Vec3& fn_71005BC370() const;
+    const mm::Vec3& fn_71005BC390() const;
+    // remove the two m_subEffects
+    void fn_71005BCCF0();
+    void fn_71005BCD30();
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)
@@ -64,11 +109,16 @@ public:
     // which pad actions the listener takes (bit per action, in IGfWaveBattlePadListener slot order from attack)
     unsigned int m_padEnable;  // 0x3C
     unsigned int m_state;  // 0x40
-    unsigned char pad_44[0x8];
+    // 0x44, 0x48: effects fn_71005BCC10 and fn_71005BCAB0 make, fn_71005BCCF0 and fn_71005BCD30 remove
+    unsigned int m_subEffects[2];
     unsigned int m_effect;  // 0x4C: the "cmn_000_011" effect TUnk_E3FDB0 makes
-    unsigned int pad_50;
-    int m_count;  // 0x54
-    unsigned char pad_58[0x28];
+    int m_slot;  // 0x50: fn_71005BA6E0's first parameter
+    int m_count;  // 0x54: 0..2, the m_levels entry in use
+    unsigned int m_params[3];  // 0x58: fn_71005BA6E0 reads them from the bdat
+    unsigned int m_reserved[3];  // 0x64: the constructor clears them; nothing in this unit reads them
+    float m_initValue;  // 0x70: fn_71005BA6E0 sets it
+    bool m_initFlag;  // 0x74: the constructor clears it; nothing in this unit reads it
+    GF_OBJ_HANDLE* m_handle;  // 0x78: -1 (none) until fn_71005BC860 sets it
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_boneFrame;  // 0x80: the bone the chara data names
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_neckFrame;  // 0x88: "JU_neck" (the bone frame without one)
     // (the members below are the constructor's; their roles are read from their callers)
@@ -76,33 +126,40 @@ public:
     WaveMoveWork m_moveWork;   // 0xB0: fn_71005BC1D0 hands it the start transform (fn_71005BFE10)
     WaveStepTimer m_stepTimer;  // 0xC8: fn_71005BBF80 steps it (fn_71005C0080) unless bit 8 of m_state
     WaveVecTimer m_vecTimer;   // 0xE0
-    unsigned char pad_130[0x20];
+    WaveMark m_mark;  // 0x130: fn_71005BC4F0 sets it, fn_71005BC4B0 clears it
     WaveSlowTimer m_slowTimer;  // 0x150: the pad listener's pad disable steps it and resets the game speed
     // 0x168, 0x180: fn_71005BA6E0 sets them up as kinds 0 and 1 with the sound listener (fn_71005B6750)
     WaveSoundTrigger m_soundTriggers[2];
-    unsigned char pad_198[0x28];
+    unsigned int m_clearedValue;  // 0x198: the constructor clears it; nothing in this unit reads it
+    fw::Transform m_startTransform;  // 0x1A0: fn_71005BA6E0 sets it; fn_71005BC1D0 hands it to m_moveWork
     GfWaveBattleStateData m_countdown;  // 0x1C0
-    unsigned char pad_1d0[0x10];
-    TUnk_E3FD88* m_soundListener;   // 0x1E0
-    TUnk_E3FDB0* m_effectListener;  // 0x1E8
-    unsigned char pad_1f0[0x8];
+    WaveEffectWork* m_effectWork;  // 0x1D0: fn_71005BB270 sets it (fn_71005533C0 with the effect listener)
+    WaveChrData* m_chrData;  // 0x1D8: fn_71005BA6E0 sets it (fn_710055EC90)
+    IWaveSoundListener* m_soundListener;   // 0x1E0
+    IWaveEffectListener* m_effectListener;  // 0x1E8
+    navi::NvmshAcObj* m_navi;  // 0x1F0
     GfWaveBattlePadSlot* m_padSlot;  // 0x1F8
-    TUnk_E3FDE8* m_padListener;  // 0x200
+    IGfWaveBattlePadListener* m_padListener;  // 0x200
     GfComTransform* m_transform;  // 0x208
-    unsigned char pad_210[0x8];
+    bool m_active;  // 0x210: the constructor clears it; nothing in this unit reads it
+    unsigned int m_activeValue;  // 0x214: the constructor clears it; nothing in this unit reads it
     // 0x218: the constructor makes it on the allocator of ALLOCATOR(0) (libc++ __hash_table, max load factor 1.0f)
     std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
                        mm::mtl::StlAllocator<unsigned int> > m_ids;
-    unsigned char pad_250[0x90];
+    WaveLevelParam m_levels[3];  // 0x250: indexed by m_count
     mm::Vec2 m_move;  // 0x2E0: the pad's move_right (x) and move_front (y) axes
-    unsigned char pad_2f0[0x30];
+    mm::Vec3 m_vecs[3];  // 0x2F0
     mm::Vec3 m_effectPos;  // 0x320: what TUnk_E3FDB0's slot 2 hands out, beside its effect slots
-    unsigned char pad_330[0x20];  // to 0x350, the size the deleting destructor frees
+    mm::Vec3 m_markOffset;  // 0x330: fn_71005BC4B0 clears it with m_mark
+    mm::Vec3 m_lastVec;  // 0x340
 };
+// The property's three listeners, emitted where its constructor (fn_71005BA290, not written: see the p11 notes)
+// installs their tables. The constructor addresses their tables directly (adrp+add), as TU-local classes; they
+// stay here until it is written.
 // table lbl_7100E3FD88 (0x10 bytes): what the property hands fn_71005B6750 for its two 0x168/0x180 objects; its slot
 // 2 asks the battle's sound control for request 26 (kind 1), or 25 (kind 0, while the pad slot is enabled). No
 // symbol or donor names it or the interface its table implements.
-class TUnk_E3FD88 {
+class TUnk_E3FD88 : public IWaveSoundListener {
 public:
     explicit TUnk_E3FD88(TUnk_E3FD40* owner) : m_owner(owner) {}
     virtual ~TUnk_E3FD88() {}
@@ -126,7 +183,7 @@ public:
 // table lbl_7100E3FDB0 (0x10 bytes): what the property hands fn_71005533C0; slot 2 hands out the owner's m_effectPos,
 // slots 3 and 4 make and kill the owner's "cmn_000_011" effect. No symbol or donor names it or the interface its
 // table implements.
-class TUnk_E3FDB0 {
+class TUnk_E3FDB0 : public IWaveEffectListener {
 public:
     explicit TUnk_E3FDB0(TUnk_E3FD40* owner) : m_owner(owner) {}
     virtual ~TUnk_E3FDB0() {}
