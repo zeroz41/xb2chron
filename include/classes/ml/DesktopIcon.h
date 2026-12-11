@@ -11,11 +11,14 @@ namespace ml {
 class DesktopIcon {
 public:
     // an icon named name that runs func, 0x70 bytes from mem (the parameter names are not the original's)
-    static DesktopIcon* create(mtl::ALLOC_HANDLE mem, const char* name, void (*func)());
-    // inline: create inlines it (the parameter names are not the original's)
-    DesktopIcon(const char* name, void (*func)()) : m_name(name), m_func(func), m_select(false) {
-        m_rect = mm::Rect<int>(0, 0, DevGraph::fontGetWidth(name, FONT_STYLE(0), 1.0f), 25);
+    // Switch 2: inline (ProcDesktop::debugEntryIcon inlines it, no symbol of its own)
+    static DesktopIcon* create(mtl::ALLOC_HANDLE mem, const char* name, void (*func)()) {
+        mm::mtl::FixStr<64> tag("(ICON)");
+        tag += name;
+        return new (mem, nullptr, 0) DesktopIcon(name, func);
     }
+    // Switch 2: out of line in WinView.cpp (0x7100BC5860; the parameter names are not the original's)
+    DesktopIcon(const char* name, void (*func)());
     virtual ~DesktopIcon() {}  // slot 0
     // the field names are not the original's
     mm::mtl::FixStr<64> m_name;  // 0x08

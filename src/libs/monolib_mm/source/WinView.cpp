@@ -1397,7 +1397,11 @@ void ProcDesktop::wkTail() {
 
 void ProcDesktop::wkRender() {}
 
-void ProcDesktop::wkRenderAfter() {}
+void ProcDesktop::wkRenderAfter() {
+    if (_dsk::s_flg & 0x40) {
+        fn_7100BC53D0();
+    }
+}
 
 WinView* WinProc::pssCreateView(const char* name, WorkObj* parent, short childCapacity) {
     mm::mtl::FixStr<64> viewName("WinView");
@@ -1497,10 +1501,19 @@ mm::Rect<int> WinProc::pssMakeClientRect() const {
     return rect;
 }
 
-DesktopIcon* DesktopIcon::create(mtl::ALLOC_HANDLE mem, const char* name, void (*func)()) {
-    mm::mtl::FixStr<64> tag("(ICON)");
-    tag += name;
-    return new (mem, nullptr, 0) DesktopIcon(name, func);
+DesktopIcon::DesktopIcon(const char* name, void (*func)()) : m_name(name), m_func(func), m_select(false) {
+    m_rect = mm::Rect<int>(0, 0, DevGraph::fontGetWidth(name, FONT_STYLE(0), 1.0f), 25);
+}
+
+void ProcDesktop::debugEntryIcon() {
+    DESKTOP_ICON_DEF* def = _dsk::s_pIconTable;
+    if (def == nullptr) {
+        return;
+    }
+    for (; def->m_name != nullptr; def++) {
+        DesktopIcon* icon = DesktopIcon::create(WorkUtil::getWorkMem(), def->m_name, def->m_func);
+        m_icons.m_items[m_icons.m_count++] = icon;
+    }
 }
 
 ProcDesktop::~ProcDesktop() {}
@@ -1521,6 +1534,9 @@ void ProcDesktop::executeSelectApp() {
         }
     }
 }
+
+// empty; CGLibSystemContext::fn_71008EA540 tail-calls it (Switch 2 only, no donor name)
+void fn_7100BC5820() {}
 
 void ProcDesktop::setStartNotify(void (*initialize)(), void (*update)(), void (*finalize)()) {
     _dsk::s_initializeNotify = initialize;
@@ -1646,10 +1662,6 @@ WinViewRoot* WinViewRoot::create(WorkObj* parent) {
 
 namespace _dsk {
 
-ProcDesktopBackGround::ProcDesktopBackGround(const char* name, WorkObj* parent) : WinProc(name, parent, 8) {}
-
-ProcDesktopBackGround::~ProcDesktopBackGround() {}
-
 bool ProcDesktopBackGround::wkStandbyLogout() {
     if (m_child.size() != 0) {
         return false;
@@ -1671,6 +1683,9 @@ bool ProcDesktopException::wkStandbyLogout() {
 }  // namespace ml
 
 template ml::reslist<ml::IWorkEvent*>::~reslist();
+// ProcDesktop::wkStandbyLogin makes the background through it (0x7100BC4F00)
+template ml::_dsk::ProcDesktopBackGround* ml::WorkUtil::createWork<ml::_dsk::ProcDesktopBackGround>(
+    const char* name, ml::WorkObj* parent, bool flag);
 
 namespace ml {
 namespace _dsk {

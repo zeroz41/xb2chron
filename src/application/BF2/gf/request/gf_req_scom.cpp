@@ -3426,6 +3426,9 @@ bool SCOM_SOLO_REX::exec(fw::UpdateInfo const&) {
     return true;
 }
 
+SCOM_BATTLE_ARENA::SCOM_BATTLE_ARENA(GF_SCOM_HANDLE* handle, CHBTLMSG type, unsigned int param)
+    : SCOM(SCOM_TYPE(0x56), handle), m_type(type), m_param(param) {}
+
 bool SCOM_BATTLE_ARENA::exec(fw::UpdateInfo const&) {
     if (GfGameArena* arena = mm::mtl::PtrSingleton<GfGameArena>::sys()) {
         unsigned int value = m_param;
@@ -3436,34 +3439,34 @@ bool SCOM_BATTLE_ARENA::exec(fw::UpdateInfo const&) {
     return true;
 }
 
-GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createWin() {
+void SCOM_BATTLE_ARENA::createWin() {
 #line 6217
-    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x4);
-    return GfReqSmallCom::addRequestParallel(request);
+    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(GfReqSmallCom::sys()->newHandle(), CHBTLMSG(0x4), 0);
+    GfReqSmallCom::addRequestParallel(request);
 }
 
-GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createLose() {
+void SCOM_BATTLE_ARENA::createLose() {
 #line 6225
-    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x3);
-    return GfReqSmallCom::addRequestParallel(request);
+    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(GfReqSmallCom::sys()->newHandle(), CHBTLMSG(0x3), 0);
+    GfReqSmallCom::addRequestParallel(request);
 }
 
-GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createRetry() {
+void SCOM_BATTLE_ARENA::createRetry() {
 #line 6233
-    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x6);
-    return GfReqSmallCom::addRequestParallel(request);
+    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(GfReqSmallCom::sys()->newHandle(), CHBTLMSG(0x6), 0);
+    GfReqSmallCom::addRequestParallel(request);
 }
 
-GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createGiveUp() {
+void SCOM_BATTLE_ARENA::createGiveUp() {
 #line 6241
-    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x5);
-    return GfReqSmallCom::addRequestParallel(request);
+    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(GfReqSmallCom::sys()->newHandle(), CHBTLMSG(0x5), 0);
+    GfReqSmallCom::addRequestParallel(request);
 }
 
-GF_SCOM_HANDLE* SCOM_BATTLE_ARENA::createLoseStart() {
+void SCOM_BATTLE_ARENA::createLoseStart() {
 #line 6249
-    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(0x14);
-    return GfReqSmallCom::addRequestParallel(request);
+    SCOM_BATTLE_ARENA* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_BATTLE_ARENA(GfReqSmallCom::sys()->newHandle(), CHBTLMSG(0x14), 0);
+    GfReqSmallCom::addRequestParallel(request);
 }
 
 void SCOM_BATTLE_ARENA::createPlayJingle(unsigned int id, float a, float b) {
