@@ -530,16 +530,10 @@ unsigned int GfObjAcc::getNpcRscId() const { return getBdatId(); }
 unsigned int GfObjAcc::getDriverId() const { return getBdatId(); }
 
 unsigned int GfObjAcc::getBladeId() const {
-    GfObjSetup* setup = GfObjUtil::getObjSetup(getHandle());
-    if (setup == nullptr) {
-        return getBdatId();
+    if (isEnemyBlade()) {
+        return GfDataEnemy::getBladeID(getBdatId());
     }
-    int type = setup->m_createType;
-    unsigned int id = getBdatId();
-    if (isEnemyBladeCreateType(type)) {
-        return GfDataEnemy::getBladeID(id);
-    }
-    return id;
+    return getBdatId();
 }
 
 bool GfObjAcc::isEnemyBlade() const {
