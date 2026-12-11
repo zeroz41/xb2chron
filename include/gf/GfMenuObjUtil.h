@@ -423,6 +423,10 @@ public:
     // whose fn_7100238A00 is the mission, 1 when none is; the mercenary reward lists pass it to
     // GfMenuItemList::fn_71003CB280
     static unsigned int fn_710052F800(unsigned int mission);
+    // Switch 2 only (0x710052F7D0, this class's unit): the valid option data's m_soundUi.m_byte39 is set
+    // (GfMenuObjSpecialAmiibo stores its answer there); false without option data. The amiibo bonus's openers
+    // (GfMenuObjMnu311Result::fn_71004C4480, fn_71004003D0) skip the special amiibo window once it is
+    static bool fn_710052F7D0();
     // a mercenary mission's data as GfMenuObjMercenaryTop::updateMissionList shows it (getMissionInfo fills it from
     // GfDataMercenaries; the names are not the original's)
     struct MissionInfo {
