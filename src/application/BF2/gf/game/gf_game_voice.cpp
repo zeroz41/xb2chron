@@ -19,6 +19,8 @@
 #include "gf/GfSalvageVoice.h"
 #include "ml/MTRand.h"
 #include "mm/mtl/FixedArray.h"
+#include <algorithm>
+#include <functional>
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -214,11 +216,22 @@ void GfGameVoice::playStop(GF_SCOM_HANDLE* voice) {
 }
 
 void GfGameVoice::gevLayerPause(unsigned int layer, bool pause) {
-    GfGameVoice* gameVoice = sys();
-    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = gameVoice->m_playList.begin(); it != gameVoice->m_playList.end();
-         ++it) {
-        if (GfObjUtil::getObjLayer((*it)->m_obj.m_handle) == layer) {
-        }
+    VoiceInfoPause info = {layer, pause};
+    mm::mtl::FixedList<VoiceInfo*, 6>& list = sys()->m_playList;
+    std::for_each(list.begin(), list.end(),
+                  std::bind(std::mem_fn(&VoiceInfo::applyPause), std::placeholders::_1, info));
+}
+
+void VoiceInfo::applyPause(const GfGameVoice::VoiceInfoPause& pause) {
+    if (GfObjUtil::getObjLayer(m_obj.m_handle) == pause.m_layer) {
+    }
+}
+
+// Switch 2 inlines it into gevMapjump, its one caller (Switch 1 kept it out of line)
+inline void GfGameVoice::destroyVoiceAll() {
+    mm::mtl::FixedList<VoiceInfo*, 6>& list = sys()->m_playList;
+    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = list.begin(); it != list.end(); ++it) {
+        (*it)->addStop(CV_PRIO(0));
     }
 }
 
@@ -316,6 +329,21 @@ bool VoiceInfo::PJOB_PLAY::exec() {
         m_info->setPlayInfoStart(m_voice, handle, m_obj, m_prio);
     }
     return true;
+}
+
+// Switch 2 inlines it into PJOB_STOP::exec, its one caller (Switch 1 kept it out of line)
+inline void VoiceInfo::setPlayInfoStop(CV_PRIO prio) {
+    if (m_prio == prio) {
+        GfGameVoice::addResult(m_obj, m_voice, CV_RESULT(5));
+    } else if (m_prio < prio) {
+        GfGameVoice::addResult(m_obj, m_voice, CV_RESULT(4));
+    } else {
+        GfGameVoice::addResult(m_obj, m_voice, CV_RESULT(3));
+    }
+    m_sound.clear();
+    m_voice = nullptr;
+    m_prio = CV_PRIO(0);
+    m_isFree = false;
 }
 
 bool VoiceInfo::PJOB_STOP::exec() {

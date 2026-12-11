@@ -64,6 +64,9 @@ public:
     static void postUpdate(const fw::UpdateInfo& info);
     void updateObjectProperty();
     static void bdatReload();
+    // an entering or leaving enemy reloads its SDataEnemy from the tables (2.0.0 names it; Switch 2's bdatReload
+    // calls it for both lists, Switch 1 wrote the loop body in place)
+    static void refreshBdatInOut(INOUT& inout);
     virtual ~GfGameObj();  // slot 0
     static bool isEmpty();
     virtual void listenerGfObj(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*, unsigned int);  // slot 2

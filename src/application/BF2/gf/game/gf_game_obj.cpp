@@ -577,24 +577,10 @@ void GfGameObj::bdatReload() {
         return;
     }
     for (mm::mtl::FixedList<INOUT, 1024>::iterator it = gameObj->m_inList.begin(); it != gameObj->m_inList.end(); ++it) {
-        GfObjAcc acc((*it).m_handle);
-        if (acc.getType() == 5) {
-            GfObjSetupEnemy* setup = _gfgob::getEnemySetup((*it).m_handle);
-            if (setup != nullptr) {
-                SDataEnemy* data = setup->m_sdata;
-                GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
-            }
-        }
+        refreshBdatInOut(*it);
     }
     for (mm::mtl::FixedList<INOUT, 1024>::iterator it = gameObj->m_outList.begin(); it != gameObj->m_outList.end(); ++it) {
-        GfObjAcc acc((*it).m_handle);
-        if (acc.getType() == 5) {
-            GfObjSetupEnemy* setup = _gfgob::getEnemySetup((*it).m_handle);
-            if (setup != nullptr) {
-                SDataEnemy* data = setup->m_sdata;
-                GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
-            }
-        }
+        refreshBdatInOut(*it);
     }
     for (ObjList::iterator it = gameObj->m_listEnemy.begin(); it != gameObj->m_listEnemy.end(); ++it) {
         GfObjSetupEnemy* setup = _gfgob::getEnemySetup(*it);
@@ -605,6 +591,17 @@ void GfGameObj::bdatReload() {
     }
     for (ObjList::iterator it = gameObj->m_listEnemyBlade.begin(); it != gameObj->m_listEnemyBlade.end(); ++it) {
         GfObjSetupEnemy* setup = _gfgob::getEnemySetup(*it);
+        if (setup != nullptr) {
+            SDataEnemy* data = setup->m_sdata;
+            GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
+        }
+    }
+}
+
+void GfGameObj::refreshBdatInOut(INOUT& inout) {
+    GfObjAcc acc(inout.m_handle);
+    if (acc.getType() == 5) {
+        GfObjSetupEnemy* setup = _gfgob::getEnemySetup(inout.m_handle);
         if (setup != nullptr) {
             SDataEnemy* data = setup->m_sdata;
             GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
