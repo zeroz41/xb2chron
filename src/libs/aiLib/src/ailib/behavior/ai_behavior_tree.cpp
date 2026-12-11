@@ -5,7 +5,8 @@
 
 namespace ai {
 
-BehaviorTree::BehaviorTree() : m_pAllocator(nullptr), m_setup(false) {}
+BehaviorTree::BehaviorTree(mm::mtl::IAllocator* allocator)
+    : m_pNodes(allocator), m_pAllocator(nullptr), m_setup(false) {}
 
 BehaviorTree::~BehaviorTree() {}
 

@@ -27,7 +27,8 @@ short ExtraTruckSlot::getTruckID(const char* name) const {
 
 namespace fw {
 
-AnimPoseModifier::AnimPoseModifier() : m_pose(nullptr), m_model(nullptr), m_extra(nullptr) {}
+AnimPoseModifier::AnimPoseModifier(mm::mtl::IAllocator* allocator)
+    : m_pose(nullptr), m_model(nullptr), m_boneIndices(allocator), m_extra(nullptr), m_extraTruckIDs(allocator) {}
 
 AnimPoseModifier::~AnimPoseModifier() {
     unbind();

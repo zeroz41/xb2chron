@@ -28,7 +28,8 @@ public:
     void bindReferenceFrameToBone(unsigned short bone, mm::mtl::IntrusivePtr<ReferenceFrame>& frame);
     // frame unbound from its bone (GfComModel::destroyBoneReferenceFrameImpl)
     void unbindReferenceFrame(mm::mtl::IntrusivePtr<ReferenceFrame>& frame);
-    AnimPoseModifier();
+    // Switch 2: the owner passes the allocator of both tables (GfComModel passes gf allocator 0)
+    explicit AnimPoseModifier(mm::mtl::IAllocator* allocator);
     virtual ~AnimPoseModifier();  // slot 0
     virtual void apply();  // slot 2
     // binds the pose, the model and the extra truck buffer, the bone and truck maps from allocator (GfComModel::setup)

@@ -175,8 +175,8 @@ bool GfComModel::recieveMessage(fw::MessageObject*, fw::Message& msg) {
 }
 
 GfComModel::GfComModel()
-    : pad_10(reinterpret_cast<GF_ASSET_HANDLE*>(-1)), m_model(nullptr), m_skeleton(nullptr), m_pose(nullptr), m_extraTruckBuffer(nullptr), m_scale(1.0f),
-      m_pViewer(nullptr) {
+    : pad_10(reinterpret_cast<GF_ASSET_HANDLE*>(-1)), m_model(nullptr), m_skeleton(nullptr), m_pose(nullptr), m_extraTruckBuffer(nullptr),
+      m_poseModifier(getAllocator(ALLOCATOR(0))), m_scale(1.0f), m_pViewer(nullptr) {
     m_viewerListener.m_pOwner = this;
 }
 

@@ -80,7 +80,7 @@ namespace gf { namespace pc {
 namespace {
 }  // namespace
 
-AIAgentField::AIAgentField() : m_nvmshAcObj(nullptr) {}
+AIAgentField::AIAgentField() : m_nvmshAcObj(nullptr), m_tree(fw::Allocator::getProcAllocator()) {}
 
 AIAgentField::~AIAgentField() {}
 
