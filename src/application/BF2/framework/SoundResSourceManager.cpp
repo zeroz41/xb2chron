@@ -37,14 +37,14 @@ void SoundResSourceManager::clearAll() {
     }
     if (resMgr->m_sources != nullptr) {
         resMgr->m_sources->clear();
+        delete resMgr->m_sources;
+        resMgr->m_sources = nullptr;
     }
-    delete resMgr->m_sources;
-    resMgr->m_sources = nullptr;
     if (resMgr->m_resources != nullptr) {
         resMgr->m_resources->clear();
+        delete resMgr->m_resources;
+        resMgr->m_resources = nullptr;
     }
-    delete resMgr->m_resources;
-    resMgr->m_resources = nullptr;
 }
 
 void SoundResSourceManager::beginPush(unsigned int count, mm::mtl::IAllocator* allocator) {

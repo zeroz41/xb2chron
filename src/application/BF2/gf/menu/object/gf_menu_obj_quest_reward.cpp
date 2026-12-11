@@ -35,7 +35,6 @@ void GfMenuObjQuestReward::open(GfMenuCallContext* context, bool flag) {
         ui::EventData event;
         event.m_type = 0x21;
         event.m_param0 = flag;
-        event.m_param1 = 0;
         GfMenuObject::sendEvent(context->m_handle, event, 0.0f);
     }
 }
