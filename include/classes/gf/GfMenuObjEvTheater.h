@@ -109,6 +109,9 @@ public:
     // 2.0.0's symbols name it (its only caller is this class's listener). What it does (not written yet): shows
     // m_levels row by row.
     void refreshLevel(unsigned int);
+    // 2.0.0's symbols name it (GfMenuObjOption has its own dispItemBase). What it does: shows (1.0) or hides (0.0) the base
+    // image IMG_snd_item_base@NN of list row index; category is unused (the event theater only has the "snd" rows).
+    void dispItemBase(unsigned int category, unsigned int index, bool disp);
     // 2.0.0's symbols name it. What it does: copies m_option into m_appliedOption, its volumes 1, 2, 5, 7, 8, 10 and 11
     // blended toward 255 (m_volumeBase above m_volumeLevel) or toward 0 (below) by the two, then sets volumes 0 and 3
     // to 7/8 of volume 1 and copies 2, 5, 8, 11 into 4, 6, 9, 12.
