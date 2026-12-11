@@ -171,6 +171,34 @@ bool DrIniSys::fn_71007CBB40(const char* name) {
     return strcmp("Camera", name) == 0;
 }
 
+// reads up to three comma-separated numbers of an ini value into color; a missing one stays 0.5 (s_pathBuf holds the
+// number being read)
+void DrIniSys::getdrColor3Work(mm::Col3& color, const char* text) {
+    float value[3] = {0.5f, 0.5f, 0.5f};
+    int len = 0;
+    int count = 0;
+    for (int i = 0; i < 0x400; i++) {
+        char c = text[i];
+        if (c == ',') {
+            s_pathBuf[len] = '\0';
+            value[count] = atof(s_pathBuf);
+            len = 0;
+            if (++count > 2) {
+                break;
+            }
+        } else if (c == '\0') {
+            break;
+        } else {
+            s_pathBuf[len++] = c;
+        }
+    }
+    if (len >= 2 && count <= 2) {
+        s_pathBuf[len] = '\0';
+        value[count] = atof(s_pathBuf);
+    }
+    color = mm::Col3(value[0], value[1], value[2]);
+}
+
 FileResTh* DrIniSys::readTextureMapFile(const char* name) {
     snprintf(s_pathBuf, sizeof(s_pathBuf), "/monolib/shader/%s.witex", name);
     FileResTh* res = nullptr;
@@ -327,6 +355,19 @@ void DrIniSys::fn_71007CC4E0() {
     }
     m_ndsrRes = res;
     grlib::context::CGLibSystemContext::sys()->fn_71008EA810(res->m_data, res->m_size);
+}
+
+// 0x71007CC920: the symbols call it loadTextureImpl(unsigned int, const char*), but it reads no argument; its bytes are
+// 2.0.0's loadToonRimTexture (0x71008DEB98); DrMan::debugUpdate calls it, and 2.0.0's reloadUpdate inlines it between
+// loadToonGradTexture and the volume load
+void DrIniSys::loadToonRimTexture() {
+    if (m_texRes[6] != nullptr) {
+        m_texRes[6]->Release();
+        m_texRes[6] = nullptr;
+    }
+    FileResTh* res = readTextureMapFile(TOON_RIM_FILE);
+    m_texRes[6] = res;
+    grlib::CGLibTexture::createTextureImagePtrs(m_texture[6], res->m_data, res->m_size, false, nullptr, true);
 }
 
 void DrIniSys::setupDlcIni(int mode) {
