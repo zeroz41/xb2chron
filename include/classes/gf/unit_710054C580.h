@@ -14,6 +14,8 @@
 #include "mm/mtl/IntrusivePtr.h"
 #include "MicroUpdater.h"
 #include <new>
+#include <unordered_set>
+#include "mm/mtl/StlAllocator.h"
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
@@ -167,13 +169,39 @@ public:
     unsigned char pad_839[0x7];
 };
 
-// 0xA8 bytes (constructor fn_7100547F50 takes the allocator; destructor fn_71005481C0)
+// 0xA8 bytes (constructor fn_7100547F50 takes the allocator; destructor fn_71005481C0): three
+// std::unordered_set<GF_OBJ_HANDLE*> on that allocator (libc++'s __hash_table, 0x38 bytes each: the cityhash of the
+// pointer, nodes {next, hash, handle}), each reserved for 256 by the constructor. GfFobjDropitem adds its items
+// (fn_71002E1340: kinds 0-2 to the first, kind 3 to the second; fn_71002E1560 to the third) and its destroy removes
+// them from all three. No symbol, RTTI or donor names it (the class, member and field names are not the original's).
 class GfWaveBattleHashTable {
 public:
+    typedef std::unordered_set<GF_OBJ_HANDLE*, std::hash<GF_OBJ_HANDLE*>, std::equal_to<GF_OBJ_HANDLE*>,
+                               ::mm::mtl::StlAllocator<GF_OBJ_HANDLE*> >
+        HandleSet;
+
     explicit GfWaveBattleHashTable(GfAllocator* allocator);
     ~GfWaveBattleHashTable();
+    // add handle to the first / second / third set
+    void fn_7100548470(GF_OBJ_HANDLE* handle);
+    void fn_71005484A0(GF_OBJ_HANDLE* handle);
+    void fn_71005484D0(GF_OBJ_HANDLE* handle);
+    // remove handle from the first / second / third set
+    void fn_7100548500(GF_OBJ_HANDLE* handle);
+    void fn_7100548570(GF_OBJ_HANDLE* handle);
+    void fn_71005485E0(GF_OBJ_HANDLE* handle);
+    // the first / second / third set (StateEndWave::fn_7100576060 reads them)
+    HandleSet& fn_7100548650();
+    HandleSet& fn_7100548660();
+    HandleSet& fn_7100548670();
+    // the handle of the first / second set's object with a transform nearest to pos and its squared distance;
+    // false (handle -1) when there is none (fn_71005BC860 asks)
+    bool fn_7100548680(const ::mm::Vec3& pos, GF_OBJ_HANDLE*& handle, float& distanceSq);
+    bool fn_7100548780(const ::mm::Vec3& pos, GF_OBJ_HANDLE*& handle, float& distanceSq);
 
-    unsigned char pad_0[0xA8];
+    HandleSet m_dropItems;       // 0x0: kinds 0-2
+    HandleSet m_kind3DropItems;  // 0x38: kind 3
+    HandleSet m_otherDropItems;  // 0x70: fn_71002E1560's
 };
 
 // 8 bytes tying the watcher to the hash table (constructor fn_71005491C0; destructor fn_71005495B0)
