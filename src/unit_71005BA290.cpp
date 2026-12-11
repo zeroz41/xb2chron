@@ -15,8 +15,13 @@
 #include "classes/gf/GfBdatChrBlMP.h"
 #include "classes/gf/unit_71005519A0.h"
 #include "classes/gf/unit_710056B020.h"
+#include "classes/gf/unit_71005B6980.h"
+#include <cfloat>
+#include "ml/MTRand.h"
 
 namespace gf {
+
+static GF_OBJ_HANDLE* const INVALID_HANDLE = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 
 void TUnk_E3FD40::fn_71005BBF80(float duration) {
     if (!(m_state & 0x100)) {
@@ -26,13 +31,13 @@ void TUnk_E3FD40::fn_71005BBF80(float duration) {
 
 void TUnk_E3FD40::fn_71005BBA70() {
     if (GfTargetProperty* target = m_target.get()) {
-        target->m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        target->m_target = INVALID_HANDLE;
     }
     GfGameWaveBattle* battle = GfGameWaveBattle::sys();
     GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
     GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
-    watcher->fn_7100558C20(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
-    menus->fn_710055FE00(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+    watcher->fn_7100558C20(INVALID_HANDLE);
+    menus->fn_710055FE00(INVALID_HANDLE);
 }
 
 const fw::Transform* TUnk_E3FD40::fn_71005BBF10() {
@@ -42,6 +47,8 @@ const fw::Transform* TUnk_E3FD40::fn_71005BBF10() {
     }
     return &obj->findComponent<GfComTransform>(GFCOM_SLOT_TRANSFORM)->m_frame->getWorldTransform();
 }
+
+bool TUnk_E3FD40::fn_71005BC200(unsigned int id) const { return m_ids.find(id) != m_ids.end(); }
 
 void TUnk_E3FD40::fn_71005BC320(unsigned int id) { m_ids.insert(id); }
 
@@ -104,6 +111,190 @@ void TUnk_E3FD40::fn_71005BC6A0() {
     }
 }
 
+void TUnk_E3FD40::fn_71005BB7C0(bool right) {
+    GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+    if (battle->fn_710054D590()->m_artsScene->fn_7100546F00()) {
+        return;
+    }
+    GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
+    std::vector<GfWaveBattleObjWatcher::Slot*, mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> > slots(
+        getAllocator(ALLOCATOR(0)));
+    slots.reserve(30);
+    watcher->fn_7100557260(slots);
+    int index = 0;
+    bool found = false;
+    if (m_target->m_target != INVALID_HANDLE) {
+        if (GfWaveBattleObjWatcher::Slot* current = watcher->fn_7100556EE0(m_target->m_target)) {
+            for (size_t i = 0; i < slots.size(); ++i) {
+                if (slots[i] == current) {
+                    index = i;
+                    found = true;
+                    break;
+                }
+            }
+        }
+    }
+    GfWaveBattleObjWatcher::Slot* next = nullptr;
+    if (!found) {
+        float nearestSq = FLT_MAX;
+        for (GfWaveBattleObjWatcher::Slot*& slot : slots) {
+            GfComPropertyWaveEnemy* enemy = static_cast<GfComPropertyWaveEnemy*>(slot->m_property);
+            if (slot->isUsed() && enemy->fn_71005B8800()) {
+                mm::Vec3 offset = enemy->fn_71005B7DE0() - m_startTransform.position;
+                float distanceSq = offset.dot(offset);
+                if (distanceSq <= nearestSq) {
+                    next = slot;
+                    nearestSq = distanceSq;
+                }
+            }
+        }
+    } else {
+        int count = slots.size();
+        for (int i = 0; i < count; ++i) {
+            if (right) {
+                index = index + 1 < slots.size() ? index + 1 : 0;
+            } else {
+                index = (index != 0 ? index : static_cast<int>(slots.size())) - 1;
+            }
+            GfWaveBattleObjWatcher::Slot* candidate = slots[index];
+            GfComPropertyWaveEnemy* enemy = static_cast<GfComPropertyWaveEnemy*>(candidate->m_property);
+            if (candidate->isUsed() && enemy->fn_71005B8800()) {
+                next = slots[index];
+                break;
+            }
+        }
+    }
+    if (next != nullptr) {
+        GF_OBJ_HANDLE* handle = next->m_handle;
+        if (GfTargetProperty* target = m_target.get()) {
+            target->m_target = handle;
+        }
+        GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+        GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
+        GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
+        watcher->fn_7100558C20(handle);
+        menus->fn_710055FE00(handle);
+    }
+}
+
+void TUnk_E3FD40::fn_71005BBAE0() {
+    if (!m_padSlot->m_enabled || m_target->m_target == INVALID_HANDLE) {
+        return;
+    }
+    GfObj* obj = GfObjUtil::getObj(m_target->m_target);
+    if (obj == nullptr) {
+        return;
+    }
+    if (!obj->findComponent<GfComPropertyWaveEnemy>(GFCOM_SLOT_PROPERTY)->fn_71005B8800()) {
+        fn_71005BBA70();
+    }
+}
+
+void TUnk_E3FD40::fn_71005BBBC0() {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    GfWaveBattleObjWatcher* watcher = GfGameWaveBattle::sys()->fn_710054D630();
+    GF_OBJ_HANDLE* nearest = INVALID_HANDLE;
+    bool keep = false;
+    if (m_chrData->m_role != 1) {
+        if (GfWaveBattleObjWatcher::Slot* current = watcher->fn_7100558C10()) {
+            GfComPropertyWaveEnemy* enemy = static_cast<GfComPropertyWaveEnemy*>(current->m_property);
+            if (enemy != nullptr && (enemy->m_flags & 0x1) && enemy->fn_71005B8800() && (enemy->m_flags & 0x4000) &&
+                current->m_handle != INVALID_HANDLE) {
+                nearest = current->m_handle;
+                keep = true;
+            } else {
+                watcher->fn_7100558C20(INVALID_HANDLE);
+            }
+        }
+    }
+    if (!keep) {
+        std::vector<GfWaveBattleObjWatcher::Slot*, mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> > slots(
+            getAllocator(ALLOCATOR(0)));
+        watcher->fn_7100557260(slots);
+        float nearestSq = FLT_MAX;
+        for (GfWaveBattleObjWatcher::Slot*& slot : slots) {
+            GfComPropertyWaveEnemy* enemy = static_cast<GfComPropertyWaveEnemy*>(slot->m_property);
+            if (slot->isUsed() && (enemy->m_flags & 0x1) && enemy->fn_71005B8800() && (enemy->m_flags & 0x4000)) {
+                mm::Vec3 offset = enemy->fn_71005B7DE0() - m_startTransform.position;
+                float distanceSq = offset.dot(offset);
+                if (distanceSq < nearestSq) {
+                    nearest = slot->m_handle;
+                    nearestSq = distanceSq;
+                }
+            }
+        }
+    }
+    if (GfTargetProperty* target = m_target.get()) {
+        target->m_target = nearest;
+    }
+}
+
+void TUnk_E3FD40::fn_71005BC550() {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    if (m_navi != nullptr) {
+        GfWaveBattleObjLink* link = GfGameWaveBattle::sys()->fn_710054D650();
+        bool following = false;
+        if (link->fn_710054A660(m_slot)) {
+            const mm::Vec3& goal = link->fn_710054A650(m_slot);
+            mm::Vec3 offset = goal - m_startTransform.position;
+            float lengthSq = offset.dot(offset);
+            if (lengthSq > 0.1f * 0.1f) {
+                m_navi->setBeginPos(m_startTransform.position);
+                m_navi->setEndPos(goal);
+                m_navi->m_flags |= 2;
+                m_markOffset = offset * (1.0f / ::sqrtf(lengthSq));
+                following = true;
+            }
+        }
+        if (!following) {
+            m_navi->m_flags &= ~2;
+            m_markOffset = mm::Vec3::zero;
+        }
+    }
+    m_mark.m_set = false;
+}
+
+void TUnk_E3FD40::fn_71005BC700() {
+    if (!m_padSlot->m_enabled || m_padSlot->m_padNo != 0 || m_countdown.m_running) {
+        return;
+    }
+    std::vector<GfWaveBattleObjWatcher::Slot*, mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> > slots(
+        getAllocator(ALLOCATOR(0)));
+    slots.reserve(6);
+    GfGameWaveBattle::sys()->fn_710054D630()->fn_7100557120(slots);
+    GfWaveBattleObjWatcher::Slot* slot = slots[ml::mtRand(slots.size())];
+    if (slot->isUsed()) {
+        static_cast<TUnk_E3FD40*>(slot->m_property)->fn_71005BC810(4);
+        m_countdown.fn_710055F310(1.0f);
+    }
+}
+
+bool TUnk_E3FD40::fn_71005BC860(unsigned char kind, float radius) {
+    GF_OBJ_HANDLE* handle;
+    float distanceSq;
+    switch (kind) {
+    case 1:
+        if (GfGameWaveBattle::sys()->fn_710054D640()->fn_7100548680(m_startTransform.position, handle, distanceSq) &&
+            (radius > 0.0f ? distanceSq < radius * radius : true)) {
+            m_handle = handle;
+            return true;
+        }
+        break;
+    case 2:
+        if (GfGameWaveBattle::sys()->fn_710054D640()->fn_7100548780(m_startTransform.position, handle, distanceSq) &&
+            (radius > 0.0f ? distanceSq < radius * radius : true)) {
+            m_handle = handle;
+            return true;
+        }
+        break;
+    }
+    return false;
+}
+
 GAME_VOICE_HANDLE* TUnk_E3FD40::fn_71005BC810(int kind) {
     if (!(m_state & 0x1)) {
         return nullptr;
@@ -119,6 +310,17 @@ int TUnk_E3FD40::fn_71005BC950() const {
 int TUnk_E3FD40::fn_71005BC990() const {
     float percent = static_cast<float>(m_soundTriggers[1].m_elapsed) / static_cast<float>(m_soundTriggers[1].m_count) * 100.0f;
     return static_cast<int>(mm::clamp(percent, 0.0f, 100.0f));
+}
+
+void TUnk_E3FD40::fn_71005BC9D0(float rate) {
+    if (!fn_71005BC0F0()) {
+        return;
+    }
+    int amount = static_cast<int>(static_cast<float>(fn_71005BBFD0()) * rate);
+    fn_71005BC130(fn_71005BC030() + amount);
+    if (!GfGameWaveBattle::sys()->fn_710054D590()->m_artsScene->fn_7100546F00()) {
+        fn_71005BCAB0();
+    }
 }
 
 void TUnk_E3FD40::fn_71005BCBC0(bool disp) {
@@ -406,13 +608,13 @@ void TUnk_E3FDE8::onResetTarget() {
     }
     m_owner->m_padActions |= 0x40;
     if (GfTargetProperty* target = m_owner->m_target.get()) {
-        target->m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+        target->m_target = INVALID_HANDLE;
     }
     GfGameWaveBattle* battle = GfGameWaveBattle::sys();
     GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
     GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
-    watcher->fn_7100558C20(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
-    menus->fn_710055FE00(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+    watcher->fn_7100558C20(INVALID_HANDLE);
+    menus->fn_710055FE00(INVALID_HANDLE);
 }
 
 void TUnk_E3FDE8::onHelp() {

@@ -230,6 +230,10 @@ public:
     bool fn_7100557F50();
     // the current target's slot (fn_7100558C20 sets it)
     Slot* fn_7100558C10();
+    // the slots holding a handle into out: the six party ones (fn_7100557120), the 30 enemy ones from the seventh
+    // (fn_7100557260); the party property's target searches (fn_71005BBBC0, fn_71005BBD80, fn_71005BC700) ask them
+    void fn_7100557120(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
+    void fn_7100557260(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
 
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)
@@ -298,6 +302,10 @@ class GfWaveBattleObjLink {
 public:
     GfWaveBattleObjLink(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleHashTable* table);
     ~GfWaveBattleObjLink();
+    // m_impl's per-slot goal position and whether it is set (in unit_710054A650; the party property's
+    // fn_71005BB610 / fn_71005BC550 ask them for its m_slot)
+    const ::mm::Vec3& fn_710054A650(int slot);
+    bool fn_710054A660(int slot);
 
     void* m_impl;  // (the name is not the original's)
 };

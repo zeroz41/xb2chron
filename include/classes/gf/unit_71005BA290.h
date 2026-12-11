@@ -84,6 +84,9 @@ public:
     // drops the object's watch entry and menu context (the handle at 0x18 set to none first; the wave player's
     // PlayerStateDead calls it on leave while bit 0 of m_state is set and the pad slot is enabled)
     void fn_71005BBA70();
+    // with a pad slot enabled: drops the target (fn_71005BBA70) once its enemy is no longer alive (the wave player's
+    // update calls it)
+    void fn_71005BBAE0();
     // the z axis of the object's world matrix
     void fn_71005BB2F0(mm::Vec3& out);
     // the object's world matrix
@@ -101,7 +104,7 @@ public:
     // data's base values with the effect listener, and enters the party's shared HP (not identical yet: lane p51's
     // wip)
     void fn_71005BB270();
-    // the pad listener's change_character_l/_r (0/1); not written yet
+    // the pad listener's change_character_l/_r (0/1): the next live enemy slot left or right becomes the target
     void fn_71005BB7C0(bool right);
     // runs m_stepTimer for at least duration unless bit 8 of m_state (s0 passes through to fn_71005C0080)
     void fn_71005BBF80(float duration);
@@ -116,6 +119,8 @@ public:
     const fw::Transform* fn_71005BBF10();
     // adds id to m_ids
     void fn_71005BC320(unsigned int id);
+    // whether id is in m_ids (the wave player's hit handling, fn_71005A8D00, and fn_71005A5B70 ask)
+    bool fn_71005BC200(unsigned int id) const;
     // stops following (unless the pad slot is enabled): the navi object's bit 1 cleared, m_mark unset and
     // m_markOffset cleared
     void fn_71005BC4B0();
@@ -134,8 +139,14 @@ public:
     bool fn_71005BC860(unsigned char kind, float radius);
     // the playerData script's updateTargetEnemy (fn_7100752160)
     void fn_71005BBBC0();
+    // with a pad slot enabled and no target: the nearest live enemy (the watcher's enemy slots) becomes the target,
+    // the watcher's and the menu contexts' too (the watcher's fn_7100558C90 calls it); not identical yet (lane p59 wip)
+    void fn_71005BBD80();
     // the group table's voice of kind for this property, while bit 0 of m_state
     GAME_VOICE_HANDLE* fn_71005BC810(int kind);
+    // with the first pad's slot enabled and m_countdown not running: a random party member (the watcher's party
+    // slots) says voice 4 and m_countdown runs for a second (the watcher's fn_7100559470 calls it)
+    void fn_71005BC700();
     // the two sound triggers' progress (m_elapsed of m_count) in percent, 0..100
     int fn_71005BC950() const;
     int fn_71005BC990() const;
@@ -180,6 +191,9 @@ public:
     bool fn_71005BC0F0();
     // sets the party's shared HP, and makes the pad slot available while there is any left
     void fn_71005BC130(int hp);
+    // while the party's shared HP is left: adds rate of m_effectWork's first sum to it, then (unless the arts scene
+    // plays) makes the "cmn_000_007" effect (fn_71005BCAB0) (the watcher's fn_710055A140 calls it)
+    void fn_71005BC9D0(float rate);
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)
