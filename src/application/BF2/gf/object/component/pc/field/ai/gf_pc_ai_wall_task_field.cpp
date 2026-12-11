@@ -42,7 +42,9 @@ void TaskFieldWallPrepare::onEvent(ai::BlackBoard& bb, const ai::Event& event) {
 }
 
 inline void TaskFieldWallPrepare::onChangeActivate(BlackBoardField& bb, const ai::ActivateEvent& event) {
-    if (!event.m_active) {
+    // compared with false: the Switch 2 layout keeps the deactivation body out of line (the zero-compare branch
+    // weight), which `!event.m_active` does not give
+    if (event.m_active == false) {
         m_context.m_blackBoard = &bb;
         m_fsm->setState(0);
         m_context.m_blackBoard = nullptr;
@@ -110,7 +112,8 @@ void TaskFieldWallFall::onEvent(ai::BlackBoard& bb, const ai::Event& event) {
     MM_ASSERT(pBB);
     switch (event.m_type) {
     case 1:
-        if (!static_cast<const ai::ActivateEvent&>(event).m_active) {
+        // compared with false, as in TaskFieldWallPrepare::onChangeActivate (the Switch 2 block layout)
+        if (static_cast<const ai::ActivateEvent&>(event).m_active == false) {
             m_time = 0.0f;
         }
         break;
@@ -155,14 +158,19 @@ bool TaskFieldWallJumpWait::testCondition(const BlackBoardField& bb) {
 void TaskFieldWallJumpWait::update(BlackBoardField& bb) {
     GfComPropertyPc* property = bb.m_property;
     const MsgPcFieldNotifyWallJump* info = property->m_field.getWallJumpInfo();
-    if (!AgentUtilField::existNearChimbPlayer(*property, info->m_pos) && !AgentUtilField::isWallJumpAnyPlayer()) {
+    // Switch 2: no wall jump info left drops the wait flag at once
+    if (info) {
+        if (AgentUtilField::existNearChimbPlayer(*property, info->m_pos) || AgentUtilField::isWallJumpAnyPlayer()) {
+            return;
+        }
         MsgPcFieldWallJump msg;
         GfObj* obj = property->getObj();
         obj->sendMessage(obj, msg);
-        if (msg.m_accepted) {
-            bb.m_flags &= ~0x100;
+        if (!msg.m_accepted) {
+            return;
         }
     }
+    bb.m_flags &= ~0x100;
 }
 
 // the wall AI states' slots: inline (their tables have no key function; TaskFieldWallPrepare's registrations make

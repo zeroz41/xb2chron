@@ -189,12 +189,18 @@ void GfComBehaviorPc::setup(const SetupInfo& info) {
     }
 }
 
+inline bool isAttenuationPack(const char* packName) {
+    return strcmp(packName, "se_mov_pc_default") == 0 || strcmp(packName, "se_fld_move_nopon") == 0 ||
+           strcmp(packName, "se_fld_move_large") == 0 || strcmp(packName, "se_fld_move_hana") == 0 ||
+           strcmp(packName, "se_fld_move_beast") == 0 || strcmp(packName, "se_fld_move_float") == 0 ||
+           strcmp(packName, "se_fld_allmap") == 0;
+}
+
 void GfComBehaviorPc::callbackSound(const fw::ResSoundData& data, fw::SoundResSourceManager::CustomInfo* info) {
     GfComPropertyPc* property = m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     unsigned int kind = property->m_setupKind - 1;
     if (kind < 5 && isAttenuationPack(data.m_packName)) {
-        info->m_volume =
-            static_cast<const float*>(fw::ParamManager::get()->m_paramLists[18].get()->m_entries->m_data)[kind];
+        info->m_volume = fw::ParamManager::get()->m_paramLists[18]->getAdapter(0).get<float>()[kind];
     }
 }
 
@@ -595,13 +601,6 @@ void GfComBehaviorPc::procMsgPcFieldReqFallDeadMotion(fw::MessageObject*, MsgPcF
         comAsm->setState("S_fall", AnimLayer(0));
     }
     comAsm->execCmd("C_falldead", AnimLayer(0));
-}
-
-bool isAttenuationPack(const char* packName) {
-    return strcmp(packName, "se_mov_pc_default") == 0 || strcmp(packName, "se_fld_move_nopon") == 0 ||
-           strcmp(packName, "se_fld_move_large") == 0 || strcmp(packName, "se_fld_move_hana") == 0 ||
-           strcmp(packName, "se_fld_move_beast") == 0 || strcmp(packName, "se_fld_move_float") == 0 ||
-           strcmp(packName, "se_fld_allmap") == 0;
 }
 
 void GfComBehaviorPc::setEnableAgentField(bool enable) {

@@ -132,8 +132,9 @@ inline void GfComBehaviorPc::Listener::onWkStandbyLogout() {
     m_owner->pad_130 = nullptr;
 }
 
-// whether a sound pack is one of the PC movement packs callbackSound attenuates
-bool isAttenuationPack(const char* packName);
+// whether a sound pack is one of the PC movement packs callbackSound attenuates (inline: Switch 2 has no
+// out-of-line copy, callbackSound inlines its strcmp chain)
+inline bool isAttenuationPack(const char* packName);
 }  // namespace gf
 
 #endif
