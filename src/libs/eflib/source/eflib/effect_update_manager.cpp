@@ -474,6 +474,33 @@ void SystemManager::es_remove_cas(void* cas) {
     }
 }
 
+// true while a command of types 2 to 5, 20 or 21 (es_create's 2 and 3, es_regist's 20, es_pack_regist's 21) for the
+// handle waits in the queue, or the hash manager knows the handle
+int SystemManager::es_isalive(unsigned int handle) {
+    if (handle == 0) {
+        return 0;
+    }
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
+    for (unsigned long i = 0; i < commands.size(); i++) {
+        switch (commands[i].m_type) {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 20:
+        case 21:
+            if (commands[i].m_handle == handle) {
+                return 1;
+            }
+            break;
+        }
+    }
+    if (ptlib::HashManager::getPtr() != nullptr && ptlib::HashManager::getPtr()->check(handle)) {
+        return 1;
+    }
+    return 0;
+}
+
 int SystemManager::es_getDeadFlag(unsigned int handle) {
     if (ptlib::HashManager::getPtr() == nullptr) {
         return -1;
