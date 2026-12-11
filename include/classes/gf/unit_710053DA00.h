@@ -85,6 +85,10 @@ struct GfWaveBattleCameraShake {
 // the view the controller gives its camera each frame: the camera looks from m_eye at m_target and takes the clip
 // distances and the field of view
 struct GfWaveBattleCameraView {
+    // the controller's start: from above, at the origin, 0.4 to 80000, 45 degrees
+    GfWaveBattleCameraView()
+        : m_eye(mm::Vec3::unitZ), m_target(mm::Vec3::zero), m_nearClip(0.4f), m_farClip(80000.0f), m_fov(45.0f) {}
+
     mm::Vec3 m_eye;
     mm::Vec3 m_target;
     float m_nearClip;
@@ -112,6 +116,10 @@ public:
     struct Shake {
         // slot 4 (fn_710053FEE0) clears the offset, takes the amplitude, picks each sign at random, clears the
         // time and takes the duration and interval (wip: 2 words of scheduling off)
+        Shake()
+            : m_offset(mm::Vec3::zero), m_amplitude(mm::Vec3::zero), m_sign(mm::Vec3::unit), m_time(0.0f),
+              m_duration(0.0f), m_interval(0.0f), m_turnTime(0.0f) {}
+
         mm::Vec3 m_offset;  // added to the view while the shake runs
         mm::Vec3 m_amplitude;
         mm::Vec3 m_sign;  // each axis +1 or -1 at random; turned round at each interval
@@ -121,16 +129,34 @@ public:
         float m_turnTime;  // the last multiple of the interval the shake turned round at
     };
 
-    unsigned char pad_8[0x4];
-    float m_inputRight;  // camera_right adds to it; the step turns the view by it
-    float m_inputFront;  // camera_front adds to it
-    unsigned char pad_14[0x4];
+    int m_targetId;  // the followed member's property id (its +0x50), -1 while none is followed
+    float m_inputRight;  // camera_right adds to it; the step turns the yaw by it and clears it
+    float m_inputFront;  // camera_front adds to it; the step turns the pitch by it and clears it
+    float m_pitch;  // the step adds the front input and keeps it between two of the value table's limits
     GfWaveBattleValueTable* m_values;  // the constructor's
     GfWaveBattleObjWatcher* m_watcher;  // the constructor's
     GF_OBJ_HANDLE* m_target;  // -1 from the constructor and while no party member is followed
     GfWaveBattleCameraView m_view;
     Shake m_shake;
-    unsigned char pad_a0[0xA0];
+    // what the step works with (the names are not the original's)
+    mm::Vec3 m_eye;  // the eye before the shake
+    mm::Vec3 m_lookAt;  // the target before the shake
+    mm::Vec3 m_followFrom;  // where the follow blend starts
+    mm::Vec3 m_follow;  // the blended point the view follows
+    mm::Vec3 m_lastPosition;  // the followed member's position at the last step
+    mm::Vec3 m_direction;  // eased towards m_targetDirection
+    mm::Vec3 m_targetDirection;  // the followed member's facing
+    float m_yaw;  // degrees, 0 to 360
+    float m_yawGoal;  // the facing's yaw a new target turns to
+    float m_yawFrom;  // the yaw the turn starts from (within 180 of the goal)
+    float m_followTime;  // the time the follow blend has run
+    float m_turnBlend;  // 1 when another member is followed; runs down to 0, turning the yaw to the goal
+    float m_aimTurnBlend;  // 1 when the member aims at another point or the camera is reset; runs down first
+    float m_followRate;  // the follow blend's share of the new point
+    float m_distance;  // eased half way to the value table's distance each step
+    int m_distanceType;  // the followed member's property +0x58, the value table's index for the distance
+    bool m_blocked;  // fn_7100560CC0's answer at the last step: the distance is kept while it is set
+    unsigned char pad_138[0x8];  // the constructor leaves it; the step does not read it
     mm::mtl::Vector<GfWaveBattleObjWatcher::Slot*> m_slots;  // reserves 6
     bool m_reset;  // reset_camera sets it; the step clears it
 };

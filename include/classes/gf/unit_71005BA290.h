@@ -91,8 +91,8 @@ public:
     void fn_71005BC1A0(bool on);
     // the pad listener's change_character_l/_r (0/1); not written yet
     void fn_71005BB7C0(bool right);
-    // steps m_stepTimer unless bit 8 of m_state
-    void fn_71005BBF80();
+    // runs m_stepTimer for at least duration unless bit 8 of m_state (s0 passes through to fn_71005C0080)
+    void fn_71005BBF80(float duration);
     // the m_levels entry in use (m_count): its value and its two positions
     float fn_71005BC350() const;
     const mm::Vec3& fn_71005BC370() const;

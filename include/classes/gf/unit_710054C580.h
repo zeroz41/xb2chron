@@ -55,7 +55,7 @@ public:
     GfGameWaveBattle* m_owner;  // the constructor's argument (the name is not the original's)
 };
 
-// 0x10 bytes that several wave-battle states keep at 0x18 (constructor fn_710055F2D0 clears its 12 bytes, the
+// 0xC bytes that several wave-battle states keep at 0x18 (constructor fn_710055F2D0 clears its 11 bytes, the
 // destructor fn_710055F2E0 is empty; both out of line). No symbol names it (the name is not the original's).
 // It is a countdown: fn_710055F310 starts it for a duration, fn_710055F370 advances it (the field names are not the
 // original's).
@@ -80,7 +80,8 @@ public:
     bool m_finished;   // 0x8
     bool m_first;      // 0x9
     bool m_running;    // 0xA
-    unsigned char pad_b[0x5];
+    // 0xC bytes: unit_71005BF9A0's WaveChrParams keeps a float at 0xC, WaveStepTimer is 0xC (the property's next
+    // member, 16-aligned, follows at 0xE0 from 0xC8) and unit_71005B6980's object keeps three at a stride of 0xC
 };
 
 // table lbl_7100E3C778 (fw::Camera's slots, 0xC0 bytes): the camera GfWaveBattleWork pushes on the camera manager's
@@ -419,7 +420,9 @@ public:
     // what the constructor news at 0x18 (GfWaveBattlePadSlotList's constructor); GfWaveBattleWork's constructor makes
     // itself its switch listener (the name is not the original's)
     GfWaveBattlePadSlotList* m_padSlots;
-    unsigned char pad_20[0x10];
+    // 0x20: unit_71005BF9A0's WaveSlowTimer sets its speed and puts it back (the name is not the original's)
+    GfWaveBattleGameSpeed* m_gameSpeed;
+    unsigned char pad_28[0x8];
     GfWaveBattleArtsScene* m_artsScene;  // 0x30: the constructor news it (GfWaveBattleArtsScene's constructor)
     unsigned char pad_38[0x28];
     // 0x60: the constructor news it (fn_710056C9E0, with the owner) (the name is not the original's)

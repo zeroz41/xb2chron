@@ -34,49 +34,104 @@ public:
 // Switch 2 only: five tableless members of unit_71005BA290's property (TUnk_E3FD40), each built on a
 // GfWaveBattleStateData; their constructors and destructors are this unit's. No symbol, RTTI or donor names them:
 // each is named after its member in the property (the names are not the original's).
-// at the property's 0x90 (0x20 bytes): the constructor sets 1.0f at 0xC and 0x10 and zeroes 0x14-0x1F
+// at the property's 0x90 (0x20 bytes): a value that falls by m_rate a second between m_min and m_max, with a bonus
+// while its countdown runs (fn_71005BA6E0 sets it up from six GfBdatChrBlMP values)
 class WaveChrParams {
 public:
     WaveChrParams();   // fn_71005BFC50
     ~WaveChrParams();  // fn_71005BFC90
+    // sets it up: the value, its bounds, its fall a second, the bonus and the countdown's duration
+    void fn_71005BFCA0(float value, float min, float max, float rate, float bonus, float duration);
+    // the value falls by the rate over dt (kept within the bounds); the countdown steps and stops once finished
+    void fn_71005BFCC0(float dt);
+    // adds count to the value (kept within the bounds)
+    void fn_71005BFD30(int count);
+    // the value, with the bonus while the countdown runs or has finished, kept within the bounds, as an int
+    int fn_71005BFD60() const;
+    // whether the countdown runs or has finished
+    bool fn_71005BFDA0() const;
+    // restarts the countdown when it has a duration
+    void fn_71005BFDC0();
+
     GfWaveBattleStateData m_countdown;
-    unsigned char pad_10[0x10];
+    // (the names below are not the original's)
+    float m_rate;   // 0xC: 1 from the constructor
+    float m_max;    // 0x10: 1 from the constructor
+    float m_min;    // 0x14
+    float m_bonus;  // 0x18
+    float m_value;  // 0x1C
 };
-// at the property's 0xB0 (0x18 bytes, zeroed by the constructor; the destructor does nothing)
+// at the property's 0xB0 (0x18 bytes, zeroed by the constructor; the destructor does nothing): fn_71005BFE10 drops
+// the battle's ether cubes (GfBdatMP 0x1FC's EtherCube1/2 ID, Min and Max columns) every m_interval[i] calls, at most
+// m_dropMax[i] times; i is fn_71005BFE10's bool
 class WaveMoveWork {
 public:
     WaveMoveWork();   // fn_71005BFDE0
     ~WaveMoveWork();  // fn_71005BFDF0
-    unsigned char pad_0[0x18];
+    // sets the intervals and the limits and clears the counts
+    void fn_71005BFE00(int interval, int interval2, int dropMax, int dropMax2);
+    // (the names below are not the original's)
+    int m_dropCount;    // 0x0: the drops so far
+    int m_tick;         // 0x4: the calls since the last drop
+    int m_interval[2];  // 0x8
+    int m_dropMax[2];   // 0x10
 };
-// at the property's 0xC8 (0x18 bytes)
+// at the property's 0xC8 (0xC bytes: the countdown only)
 class WaveStepTimer {
 public:
     WaveStepTimer();   // fn_71005BFFF0
     ~WaveStepTimer();  // fn_71005C0000
-    // steps it (in its range, unit_71005BF9A0); the property's fn_71005BBF80 calls it
-    void fn_71005C0080();
+    // whether the countdown runs or has finished
+    bool fn_71005C0010() const;
+    // the countdown steps and stops once finished
+    void fn_71005C0030(float dt);
+    // restarts the countdown for duration when less than that is left (it compares s0, a float argument); the
+    // property's fn_71005BBF80 calls it
+    void fn_71005C0080(float duration);
+    // stops the countdown
+    void fn_71005C00A0();
     GfWaveBattleStateData m_countdown;
-    unsigned char pad_10[0x8];
 };
-// at the property's 0xE0 (0x50 bytes): the constructor sets four Vec3::zero at 0x10-0x4C
+// at the property's 0xE0 (0x50 bytes): a move over the countdown's duration from a start speed, slowing evenly to
+// a stop
 class WaveVecTimer {
 public:
     WaveVecTimer();   // fn_71005C00B0
     ~WaveVecTimer();  // fn_71005C0110
+    // whether the countdown runs or has finished
+    bool fn_71005C0120() const;
+    // moves by dt while the countdown runs or has finished (m_step the move, zero otherwise); stops once finished
+    void fn_71005C0140(float dt);
+    // starts a move of distance along direction over time (nothing without a time)
+    void fn_71005C0220(const mm::Vec3& direction, float distance, float time);
+    // clears the step and stops the countdown
+    void fn_71005C02A0();
+
     GfWaveBattleStateData m_countdown;
-    unsigned char pad_10[0x40];
+    // (the names below are not the original's)
+    mm::Vec3 m_step;          // 0x10: the move of the last fn_71005C0140
+    mm::Vec3 m_position;      // 0x20
+    mm::Vec3 m_velocity;      // 0x30
+    mm::Vec3 m_acceleration;  // 0x40
 };
-// at the property's 0x150 (0x18 bytes): the constructor zeroes 0xC-0x13
+// at the property's 0x150 (0x14 bytes): a slowdown of the party's game speed for a while
 class WaveSlowTimer {
 public:
     WaveSlowTimer();   // fn_71005C02C0
     ~WaveSlowTimer();  // fn_71005C02F0
+    // sets the speed and the duration
+    void fn_71005C0300(float speed, float duration);
+    // the countdown steps; once finished it stops and the party's game speed goes back to 1
+    void fn_71005C0310(float dt);
     // steps its countdown (GfWaveBattleStateData::fn_710055F360), then sets the party's game speed to 1
     // (GfWaveBattleGameSpeed::fn_710055F250); the property's pad listener calls it on pad disable
     void fn_71005C0370();
+    // sets the party's game speed to m_speed (GfWaveBattleGameSpeed::fn_710055F290) and starts the countdown
+    void fn_71005C03B0();
     GfWaveBattleStateData m_countdown;
-    unsigned char pad_10[0x8];
+    // (the names below are not the original's)
+    float m_speed;     // 0xC
+    float m_duration;  // 0x10
 };
 }  // namespace gf
 

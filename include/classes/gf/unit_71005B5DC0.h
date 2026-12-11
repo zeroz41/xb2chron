@@ -18,7 +18,10 @@ class WaveSoundTrigger {
 public:
     WaveSoundTrigger();   // fn_71005B6720
     ~WaveSoundTrigger();  // fn_71005B6740 (does nothing)
-    unsigned char pad_0[0x18];
+    // fn_71005B6750's last argument (a pointer: the property's sound triggers sit 8-aligned after its 0x14-byte
+    // WaveSlowTimer)
+    IWaveSoundListener* m_listener;
+    unsigned char pad_8[0x10];
 };
 }  // namespace gf
 

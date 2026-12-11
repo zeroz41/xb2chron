@@ -10,9 +10,9 @@
 
 namespace gf {
 
-void TUnk_E3FD40::fn_71005BBF80() {
+void TUnk_E3FD40::fn_71005BBF80(float duration) {
     if (!(m_state & 0x100)) {
-        m_stepTimer.fn_71005C0080();
+        m_stepTimer.fn_71005C0080(duration);
     }
 }
 
