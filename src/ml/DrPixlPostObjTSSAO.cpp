@@ -813,11 +813,12 @@ void DrPixlPostObjTSSAO::update() { m_postMan->setDownDepth(); }
 void DrPixlPostObjTSSAO::render_beforeTemporal() {
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     if (parm->m_ssao) {
-        if (parm->m_ssaoQuaterNormal) {
+        // Switch 2 sets the barrier first and drops the one after passSSAO; the parameters are read again after it
+        grlib::CGLibCtlShader::setMemoryBarrierBit(0x12);
+        if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_ssaoQuaterNormal) {
             passQuaterNormal();
         }
         passSSAO();
-        grlib::CGLibCtlShader::setMemoryBarrierBit(2);
         float blur = m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_ssaoBlur;
         passBlur_Sub(BLUR_AXIS_1, blur, m_workBuff, m_blurBuffA, false);
         grlib::CGLibCtlShader::setMemoryBarrierBit(2);
