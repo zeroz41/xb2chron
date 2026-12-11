@@ -14,7 +14,7 @@ namespace fw {
 // table 0x7100B41918
 class BlowRotateIkSolver : public ::fw::IkFadeSolver {
 public:
-    BlowRotateIkSolver() : m_rotation(mm::Quat::identity), m_bone(1) {}
+    BlowRotateIkSolver();  // out of line (0x710017D560, create's)
     virtual ~BlowRotateIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcIK(fw::UpdateInfo const&);  // slot 7

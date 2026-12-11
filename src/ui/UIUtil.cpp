@@ -351,6 +351,34 @@ mm::mtl::IAllocator* getResourceAllocator() {
     return &s_ResAllocator;
 }
 
+// the UI pad buttons are 1-26 (the UI's own numbering), in fw::PadData bits; with the flag the four buttons 0x1000,
+// 0x2000, 0x4000 and 0x8000 also set their second bit
+unsigned int convUIPadToFWPad(int pad, bool flag) {
+    // the fw::PadData bits of the UI pad buttons 1-26 (lbl_7100C33448, 27 entries; the name is not the original's)
+    static const unsigned int UI_PAD_KEY[] = {
+        0x0,       0x4,       0x2,        0x4,        0x2,        0x8,        0x1,        0x1000,    0x4000,
+        0x2000,    0x8000,    0x10,       0x40,       0x400,      0x20,       0x80,       0x800,     0x200,
+        0x100,     0x1000000, 0x4000000,  0x2000000,  0x8000000,  0x10000000, 0x40000000, 0x20000000, 0x80000000,
+    };
+    if (pad <= 0 || pad >= 27) {
+        return 0;
+    }
+    unsigned int key = UI_PAD_KEY[pad];
+    if (flag) {
+        switch (key) {
+        case 0x4000:
+            return key | 0x4000000;
+        case 0x1000:
+            return key | 0x1000000;
+        case 0x2000:
+            return key | 0x2000000;
+        case 0x8000:
+            return key | 0x8000000;
+        }
+    }
+    return key;
+}
+
 unsigned int getGroupPriority(unsigned int group) {
     return (group << 5) | 1;
 }
@@ -492,6 +520,15 @@ void setDockPos(unsigned int handle, unsigned int target, unsigned char side, bo
         }
         acc.setPosCenter(pos);
     }
+}
+
+char getMoneySeparetor(fw::LangType lang) {
+    // the separators of languages 1-14 (lbl_7100C334B4; the name is not the original's)
+    static const char MONEY_SEPARATOR[] = {',', ' ', '.', '.', ' ', ',', ',', 0, 0, 0, ',', ',', ' ', ' '};
+    if (lang - 1 < sizeof(MONEY_SEPARATOR)) {
+        return MONEY_SEPARATOR[lang - 1];
+    }
+    return 0;
 }
 
 }}  // namespace ui::UIUtil

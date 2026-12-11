@@ -153,6 +153,8 @@ bool GfGamePlayerCamera::isSaveFreeMode() {
     return hasCamera && freeMode;
 }
 
+GfGamePlayerCamera::GfGamePlayerCamera() {}
+
 GfGamePlayerCamera::~GfGamePlayerCamera() {}
 
 void GfGamePlayerCamera::gevPartyMemberOK(bool ok) {

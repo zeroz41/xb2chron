@@ -107,8 +107,44 @@ void MicroThreadNx::setupThread(MTHREAD* thread, nn::os::FiberType* (*func)(void
     thread->m_fiber = &fiber->m_fiber;
 }
 
+void MicroThreadNx::destroyThread(MTHREAD* thread) {
+    FIBER* fiber = nullptr;
+    for (FIBER* it = m_fibers; it != m_fibers + 6; ++it) {
+        if (&it->m_fiber == thread->m_fiber) {
+            fiber = it;
+            break;
+        }
+    }
+    if (fiber != nullptr && fiber->m_useNum > 0) {
+        if (--fiber->m_useNum == 0) {
+            nn::os::FinalizeFiber(&fiber->m_fiber);
+            thread->m_fiber = nullptr;
+        }
+    }
+}
+
 void MicroThreadNx::switchThreadMain(MTHREAD*) {
     nn::os::SwitchToFiber(nullptr);
+}
+
+void MicroThreadNx::switchThread(MTHREAD* current, MTHREAD* next) {
+    nn::os::FiberType* target = next->m_fiber;
+    if (target == nullptr) {
+        return;
+    }
+    FIBER* fiber = nullptr;
+    for (FIBER* it = m_fibers; it != m_fibers + 6; ++it) {
+        if (&it->m_fiber == target) {
+            fiber = it;
+            break;
+        }
+    }
+    if (fiber == nullptr || fiber->m_useNum < 1) {
+        return;
+    }
+    if (target != nn::os::GetCurrentFiber()) {
+        nn::os::SwitchToFiber(target);
+    }
 }
 
 MicroThread* MicroThread::create() {

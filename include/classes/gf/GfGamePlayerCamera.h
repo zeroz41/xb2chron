@@ -22,8 +22,8 @@ namespace gf {
 // table 0x7100B55430: the player camera and the target it follows, created once the party is ready
 class GfGamePlayerCamera : public ::mm::mtl::PtrSingleton< ::gf::GfGamePlayerCamera>, public ::gf::IGfEvent, public ::fw::MessageObject {
 public:
-    // out of line in 1.0.0; inline in 3.0.1
-    GfGamePlayerCamera() {}
+    // out of line (0x710031EC80, build's)
+    GfGamePlayerCamera();
     virtual ~GfGamePlayerCamera();  // slot 0
     virtual bool recieveMessage(fw::MessageObject*, fw::Message&);  // slot 2
     virtual void gevPartyMemberOK(bool);  // slot 3

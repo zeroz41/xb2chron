@@ -233,6 +233,19 @@ mm::Vec3 GimmickCamera::calcAxisRotatePosition(const mm::Vec3& from, const mm::V
     return axis + dir * radius;
 }
 
+// eases in and out along tan over 0.7 pi .. 1.3 pi (about -1.38 .. 1.38), scaled back to 0 .. 1
+void GimmickCamera::calcSpeedTypeFastInFastOut(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot,
+                                               float& fov) {
+    float t = (::tanf(m_keyTime / a.m_duration * 1.88495564f + 2.19911480f) + 1.38f) / 2.76f;
+    mm::Vec3 posA = a.m_pos;
+    mm::Vec3 posB = b.m_pos;
+    pos = posA + (posB - posA) * t;
+    mm::Vec3 rotA = a.m_rot;
+    mm::Vec3 rotB = b.m_rot;
+    rot = rotA + (rotB - rotA) * t;
+    fov = a.m_fov + (b.m_fov - a.m_fov) * t;
+}
+
 void GimmickCamera::onActivate() {}
 
 mm::mtl::RTTI GimmickCamera::m_rtti("GimmickCamera", &::fw::Camera::m_rtti, nullptr);

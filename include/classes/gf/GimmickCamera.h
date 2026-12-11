@@ -86,6 +86,7 @@ public:
     void calcSpeedTypeFastInFastOutAxisRotate(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
     void calcSpeedTypeSlowInSlowOutAxisRotate(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
     void calcSpeedTypeSlowInSlowOut(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
+    void calcSpeedTypeFastInFastOut(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
     // from and to turned about the y axis: the radius (distance from the axis) and the point move by
     // offset + scale * t of the way (the parameter names are not the original's)
     mm::Vec3 calcAxisRotatePosition(const mm::Vec3& from, const mm::Vec3& to, float t, float scale, float offset);

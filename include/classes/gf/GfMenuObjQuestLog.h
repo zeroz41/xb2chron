@@ -34,6 +34,9 @@ public:
     virtual void finalize();  // slot 3
     virtual void update(const fw::UpdateInfo& info);  // slot 4
     bool seqLogTaskComplete(float deltaTime);
+    // 2.0.0's symbols name it. What it does: the first task after index the log shows (GfQuestInfo::getTaskHide is 0),
+    // below m_taskCount, else index. Caller: LogListener::reciveEvent.
+    unsigned int nextTaskIndex(unsigned int index);
     // 2.0.0's symbols name it. What it does: GfMenuObjUtil::playJingle(6), returns true.
     bool seqOrderJingle(float deltaTime);
     // 2.0.0's symbols name it. What it does: GfMenuObjUtil::playJingle(7), returns true.

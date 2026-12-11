@@ -6,6 +6,11 @@
 
 namespace gf {
 
+GfMenuCallManager::GfMenuCallManager(const GfSetupParam& param)
+    : m_handles(), m_strLinker(getAllocator(ALLOCATOR(0))) {
+    reset();
+}
+
 GfMenuCallManager::~GfMenuCallManager() {
     for (CallInfo* it = m_calls.begin(); it != m_calls.end(); ++it) {
         if (it->m_context != nullptr) {

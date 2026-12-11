@@ -334,6 +334,18 @@ void GfMenuObjQuestLog::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
 }
 
+unsigned int GfMenuObjQuestLog::nextTaskIndex(unsigned int index) {
+    QuestID id;
+    getRef<GfMenuReferenceQuest>(1)->getQuest(id);
+    for (unsigned int i = index + 1; i < m_taskCount; ++i) {
+        QuestTaskParam param(id, i, TASK_STATE(0));
+        if (GfQuestInfo::getTaskHide(param) == 0) {
+            return i;
+        }
+    }
+    return index;
+}
+
 void GfMenuObjQuestLog::setupLog() {
     QuestID id;
     getRef<GfMenuReferenceQuest>(1)->getQuest(id);

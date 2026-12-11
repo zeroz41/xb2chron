@@ -11,8 +11,7 @@ namespace ml {
 // table 0x7100B7E638
 class ScnObjClipDySys : public ::ml::ScnObjClip {
 public:
-    // inline: create's copy is the only one (no symbol of its own); defined in ScnObjClipDySys.cpp
-    inline ScnObjClipDySys(ml::Scn* scn, const void* res, int view);
+    ScnObjClipDySys(ml::Scn* scn, const void* res, int view);  // out of line (0x71007B1F50, create's)
     static ScnObjClipDySys* create(ml::Scn* scn, const void* res, int view);  // ScnRenderDrSys::create* forward to it
     virtual ~ScnObjClipDySys();  // slot 0
     virtual const char* getName() const;  // slot 6
