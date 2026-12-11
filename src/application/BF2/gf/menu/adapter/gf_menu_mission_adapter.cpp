@@ -22,55 +22,13 @@
 #include "classes/gf/GfAllocator.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "classes/ui/UIObjectPlugin.h"
+#include "classes/ui/UIObjectNumberPlugin.h"
+#include "unit_710055FFC0.h"
+#include "unit_710056D720.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
 
-// Display callback and plugin settings for each adapter type, in create's index order.
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B5D228).
-static GfMenuMissionAdapter::TypeSetup s_typeSetups[] = {
-    {&GfMenuMissionAdapter::update_MissionName, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionSummary, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionSummary2, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionCategoryIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionTime, {7, 3, 0}},
-    {&GfMenuMissionAdapter::update_MissionTimeRemain, {7, 3, 0}},
-    {&GfMenuMissionAdapter::update_MissionStatusIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionStatus, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionStatusColor, {8, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionRewardGold, {0, 0, 999999999}},
-    {&GfMenuMissionAdapter::update_MissionRewardGoldBonus, {0, 0, 999999999}},
-    {&GfMenuMissionAdapter::update_MissionRewardExp, {0, 0, 999999999}},
-    {&GfMenuMissionAdapter::update_MissionRewardZone, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionRewardZonePoint, {0, 0, 99999}},
-    {&GfMenuMissionAdapter::update_MissionRewardZonePointBonus, {0, 0, 99999}},
-    {&GfMenuMissionAdapter::update_MissionRewardIdeaPoint, {0, 0, 9999}},
-    {&GfMenuMissionAdapter::update_MissionRewardMerPoint, {0, 0, 99999}},
-    {&GfMenuMissionAdapter::update_MissionFieldSkill, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionCond, {2, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionCondIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionCondParam, {0, 0, 99}},
-    {&GfMenuMissionAdapter::update_MissionCondLv, {0, 0, 9}},
-    {&GfMenuMissionAdapter::update_MissionCondParamIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionCondBladeMax, {0, 0, 6}},
-    {&GfMenuMissionAdapter::update_MissionCondBladeCount, {0, 0, 144}},
-    {&GfMenuMissionAdapter::update_MissionCondCheckIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionCondCheckDisp, {3, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionTeamIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionPartyIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionStateIcon, {1, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionNewDisp, {3, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionProgressDisp, {3, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionFieldSkillDisp, {3, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionFieldSkillColor, {8, 0, 0}},
-    {&GfMenuMissionAdapter::update_MemberFieldSkillLv, {0, 0, 0}},
-    {&GfMenuMissionAdapter::update_MemberFieldSkillColor, {8, 0, 0}},
-    {&GfMenuMissionAdapter::update_MissionTimeOriginal, {7, 3, 0}},
-    {&GfMenuMissionAdapter::update_MissionTimeAdjust, {7, 3, 0}},
-    {&GfMenuMissionAdapter::update_MissionFieldSkillLevelCount, {0, 0, 594}},
-    {&GfMenuMissionAdapter::update_MissionFieldSkillBladeCount, {0, 0, 6}},
-    {&GfMenuMissionAdapter::update_MissionFieldSkillBladeMax, {0, 0, 6}},
-};
 
 GfMenuMissionAdapter::GfMenuMissionAdapter(ui::UIObjectPlugin* plugin, bool changed)
     : GfMenuAdapter(plugin, false, changed), m_update(), m_converter(nullptr), m_missionId(0), m_missionRow(0),
@@ -98,9 +56,68 @@ inline void GfMenuMissionAdapter::findMissionRow() {
     }
 }
 
-// Switch 2: the body is still Switch 1's (no row search, no flag, the type table not yet a local static)
 GfMenuMissionAdapter* GfMenuMissionAdapter::create(unsigned int handle, unsigned int type, unsigned int mission,
                                                    bool changed, bool findRow) {
+    // Display callback and plugin settings for each adapter type, in create's index order. Switch 2 makes it a
+    // local static (its fn_71003BCA20 entry's maximum is computed); the name is not the original's.
+    static TypeSetup s_typeSetups[] = {
+        {&GfMenuMissionAdapter::update_MissionName, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionSummary, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionSummary2, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionCategoryIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionTime, {7, 3, 0}},
+        {&GfMenuMissionAdapter::update_MissionTimeRemain, {7, 3, 0}},
+        {&GfMenuMissionAdapter::update_MissionStatusIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionStatus, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionStatusColor, {8, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionRewardGold, {0, 0, 999999999}},
+        {&GfMenuMissionAdapter::update_MissionRewardGoldBonus, {0, 0, 999999999}},
+        {&GfMenuMissionAdapter::update_MissionRewardExp, {0, 0, 999999999}},
+        {&GfMenuMissionAdapter::update_MissionRewardZone, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionRewardZonePoint, {0, 0, 99999}},
+        {&GfMenuMissionAdapter::update_MissionRewardZonePointBonus, {0, 0, 99999}},
+        {&GfMenuMissionAdapter::update_MissionRewardIdeaPoint, {0, 0, 9999}},
+        {&GfMenuMissionAdapter::update_MissionRewardMerPoint, {0, 0, 99999}},
+        {&GfMenuMissionAdapter::update_MissionFieldSkill, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionCond, {2, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionCondIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionCondParam, {0, 0, 99}},
+        {&GfMenuMissionAdapter::update_MissionCondLv, {0, 0, 9}},
+        {&GfMenuMissionAdapter::update_MissionCondParamIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionCondBladeMax, {0, 0, 6}},
+        {&GfMenuMissionAdapter::update_MissionCondBladeCount, {0, 0, 144}},
+        {&GfMenuMissionAdapter::update_MissionCondCheckIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionCondCheckDisp, {3, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionTeamIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionPartyIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionStateIcon, {1, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionNewDisp, {3, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionProgressDisp, {3, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionFieldSkillDisp, {3, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionFieldSkillColor, {8, 0, 0}},
+        {&GfMenuMissionAdapter::update_MemberFieldSkillLv, {0, 0, 0}},
+        {&GfMenuMissionAdapter::update_MemberFieldSkillColor, {8, 0, 0}},
+        {&GfMenuMissionAdapter::update_MissionTimeOriginal, {7, 3, 0}},
+        {&GfMenuMissionAdapter::update_MissionTimeAdjust, {7, 3, 0}},
+        {&GfMenuMissionAdapter::update_MissionFieldSkillLevelCount, {0, 0, 594}},
+        {&GfMenuMissionAdapter::update_MissionFieldSkillBladeCount, {0, 0, 6}},
+        {&GfMenuMissionAdapter::update_MissionFieldSkillBladeMax, {0, 0, 6}},
+        {&GfMenuMissionAdapter::fn_71003BC160, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BC230, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BC350, {1, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BC3D0, {0, 1, 9}},
+        {&GfMenuMissionAdapter::fn_71003BC480, {0, 0, 999999999}},
+        {&GfMenuMissionAdapter::fn_71003BC4C0, {0, 0, 999999999}},
+        {&GfMenuMissionAdapter::fn_71003BC500, {0, 0, 99999}},
+        {&GfMenuMissionAdapter::fn_71003BC540, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BC600, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BC6C0, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BC780, {0, 0, 999999999}},
+        {&GfMenuMissionAdapter::fn_71003BC7A0, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BCA20, {0, 0, static_cast<int>(fn_7100563C00())}},
+        {&GfMenuMissionAdapter::fn_71003BCA90, {2, 0, 0}},
+        {&GfMenuMissionAdapter::fn_71003BCB30, {2, 0, 0}},
+    };
     ui::UIObjectAcc acc(handle);
     if (acc.m_object == nullptr) {
         return nullptr;
@@ -115,6 +132,16 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::create(unsigned int handle, unsigned
         GfMenuMissionAdapter(plugin, changed);
     adapter->m_update.set(adapter, setup.func);
     adapter->m_missionId = mission;
+    adapter->m_useMissionList = findRow;
+    if (findRow) {
+        adapter->findMissionRow();
+        // the types that format with the object's own text (fn_71003BC540, fn_71003BC600, fn_71003BC6C0, fn_71003BC7A0)
+        if (type == 48 || type == 49 || type == 50 || type == 52) {
+            if (const char* text = acc.getTextPtr()) {
+                adapter->m_texts[0] = text;
+            }
+        }
+    }
     plugin->release();
     return adapter;
 }
@@ -717,12 +744,148 @@ bool GfMenuMissionAdapter::update_MissionFieldSkillBladeMax() {
     return true;
 }
 
+bool GfMenuMissionAdapter::fn_71003BC160() {
+    if (m_missionRow == 0) {
+        return false;
+    }
+    GfBdatMP* mp = GfBdatMP::get();
+    if (mp == nullptr) {
+        return false;
+    }
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_menu_ms);
+    unsigned int collection = mp->fn_7100238A30(m_missionRow);
+    unsigned int defense = mp->fn_7100238A40(m_missionRow);
+    if (bdat == nullptr) {
+        return false;
+    }
+    unsigned int id;
+    if (collection != 0) {
+        id = 0x76B;
+    } else if (defense != 0) {
+        id = 0x76A;
+    } else {
+        id = 0x769;
+    }
+    ui::UIStr text(bdat, id);
+    setText(text);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC350() {
+    int state;
+    if (GfDataMercenaries::isMissionCompleteFlag(m_missionId)) {
+        state = 2;
+    } else if (GfDataMercenaries::isNewMission(m_missionId)) {
+        state = 0;
+    } else if (GfDataMercenaries::isMissionOrderTeam(m_missionId)) {
+        state = 1;
+    } else {
+        return false;
+    }
+    setNumber(state);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC3D0() {
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MP_MissionList);
+    int top = Bdat::getIdTop(fp);
+    int end = Bdat::getIdCount(fp) + top;
+    if (m_missionRow < top || end <= m_missionRow || m_bladeList == nullptr) {
+        return false;
+    }
+    unsigned int difficulty = 1;
+    if (!fn_7100562200(m_missionRow, m_bladeList, &difficulty)) {
+        difficulty = 1;
+    }
+    if (difficulty == 0) {
+        return false;
+    }
+    setNumber(difficulty * 2 - 1);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC480() {
+    setNumber(fn_710056E590(m_missionRow));
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC4C0() {
+    setNumber(fn_710056E6A0(m_missionRow));
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC500() {
+    setNumber(fn_710056E930(m_missionRow));
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC780() {
+    setNumber(m_reservedF0);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BCA20() {
+    float rate = 0.0f;
+    unsigned int message = 0;
+    fn_71005633C0(m_missionRow, m_bladeList, &rate, &message);
+    rate *= fn_7100563C00() / 150.0f;
+    setNumber(rate);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BCA90() {
+    float rate = 0.0f;
+    unsigned int message = 0;
+    fn_71005633C0(m_missionRow, m_bladeList, &rate, &message);
+    if (rate >= 100.0f) {
+        return false;
+    }
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_menu_mercenaries_plus_ms);
+    if (bdat == nullptr || message == 0) {
+        return false;
+    }
+    ui::UIStr text(bdat, message);
+    setText(text);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BCB30() {
+    float rate = 0.0f;
+    unsigned int message = 0;
+    fn_71005633C0(m_missionRow, m_bladeList, &rate, &message);
+    if (rate < 100.0f) {
+        return false;
+    }
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_menu_mercenaries_plus_ms);
+    if (bdat == nullptr || message == 0) {
+        return false;
+    }
+    ui::UIStr text(bdat, message);
+    setText(text);
+    return true;
+}
+
 GfMenuMissionAdapter* GfMenuMissionAdapter::createFromList(unsigned int handle, unsigned int type, GfMenuIDList* list,
                                                            unsigned int index, GfMenuBladeList* bladeList,
                                                            bool changed) {
 #line 262
     IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
     GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, false);
+    if (adapter != nullptr) {
+        adapter->m_converter = converter;
+        if (bladeList != nullptr) {
+            adapter->m_bladeList = bladeList;
+            bladeList->addRef();
+        }
+    }
+    return adapter;
+}
+
+GfMenuMissionAdapter* GfMenuMissionAdapter::fn_71003BCCB0(unsigned int handle, unsigned int type, GfMenuIDList* list,
+                                                          unsigned int index, GfMenuBladeList* bladeList,
+                                                          bool changed) {
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListConverter(list, index);
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, true);
     if (adapter != nullptr) {
         adapter->m_converter = converter;
         if (bladeList != nullptr) {
@@ -745,6 +908,17 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReference(unsigned int han
     return adapter;
 }
 
+GfMenuMissionAdapter* GfMenuMissionAdapter::fn_71003BCE90(unsigned int handle, unsigned int type,
+                                                          mm::mtl::IntrusivePtr<GfMenuReferenceNumber> reference,
+                                                          bool changed) {
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceConverter(reference);
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, true);
+    if (adapter != nullptr) {
+        adapter->m_converter = converter;
+    }
+    return adapter;
+}
+
 GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReferenceMission(unsigned int handle, unsigned int type,
                                                                        unsigned int slot, bool changed) {
 #line 297
@@ -755,6 +929,37 @@ GfMenuMissionAdapter* GfMenuMissionAdapter::createFromReferenceMission(unsigned 
         adapter->m_slot = slot;
     }
     return adapter;
+}
+
+GfMenuMissionAdapter* GfMenuMissionAdapter::fn_71003BD030(unsigned int handle, unsigned int type, unsigned int slot,
+                                                          bool changed) {
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceMissionConverter();
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, true);
+    if (adapter != nullptr) {
+        adapter->m_converter = converter;
+        adapter->m_slot = slot;
+    }
+    return adapter;
+}
+
+GfMenuMissionAdapter* GfMenuMissionAdapter::fn_71003BD0D0(unsigned int handle, unsigned int type,
+                                                          GfMenuBladeList* bladeList, bool changed) {
+    IConverter* converter = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReferenceMissionConverter();
+    GfMenuMissionAdapter* adapter = create(handle, type, converter->getMissionId(), changed, true);
+    if (adapter != nullptr) {
+        adapter->m_converter = converter;
+        adapter->m_bladeList = bladeList;
+        bladeList->addRef();
+    }
+    return adapter;
+}
+
+void GfMenuMissionAdapter::fn_71003BD180(unsigned int value) {
+    m_reservedF0 = value;
+    setChange();
+    if (ui::UIObjectNumberPlugin* number = getPlugin<ui::UIObjectNumberPlugin>()) {
+        number->m_updateFlags &= ~2;
+    }
 }
 
 void GfMenuMissionAdapter::update(const fw::UpdateInfo& info) {
@@ -788,10 +993,6 @@ unsigned int GfMenuMissionAdapter::ListConverter::getMissionId() {
 }
 
 GfMenuMissionAdapter::IConverter::~IConverter() {}
-
-GfMenuMissionAdapter::ReferenceConverter::~ReferenceConverter() {
-    m_reference = nullptr;
-}
 
 unsigned int GfMenuMissionAdapter::ReferenceConverter::getMissionId() {
     return m_reference->m_value;
