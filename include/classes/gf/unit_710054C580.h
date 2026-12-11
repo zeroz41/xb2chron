@@ -20,6 +20,8 @@ namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; }
 namespace gf { class GfWaveBattleAiList; }
+namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; }
+namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
 
 namespace gf {
@@ -63,6 +65,10 @@ public:
     void fn_710055F2F0();
     // starts it for duration (the time cleared, not finished, the first step next, running)
     void fn_710055F310(float duration);
+    // restarts it when it has a duration
+    void fn_710055F330();
+    // stops it, not finished
+    void fn_710055F360();
     // while running: the first step only clears m_first; later ones add dt to the time, and once it reaches the
     // duration it stops and is finished
     void fn_710055F370(float dt);
@@ -227,23 +233,80 @@ public:
 };
 
 // 0x68 bytes: ten GfMenuCallContext::create results (constructor fn_710055F3C0 takes the GfGameWaveBattle;
-// destructor fn_710055F440)
+// destructor fn_710055F440), the call contexts of the wave battle's HUD menus (Switch 2's mnu3xx layouts), and the
+// calls that open, show and close those menus. No symbol names it (the class, field and role names are not the
+// original's; the menus are named by the attach id their own initialize uses).
 class GfWaveBattleMenuContexts {
 public:
     explicit GfWaveBattleMenuContexts(GfGameWaveBattle* owner);
     ~GfWaveBattleMenuContexts();
     // GfWaveBattleWork's constructor calls it with the party's m_menuTarget
     void fn_710055F620(void* target);
-    // whether a menu is up: GfWaveBattleArtsScene::fn_7100546E80 takes no request while it is
-    bool fn_710055F8B0();
+    void fn_710055F630();  // GfMenuManager::loadBchUI
+    void fn_710055F640();  // GfMenuManager::unloadBchUI
+    // waits (GfGameWaveBattle::fn_710054CBE0(0) per try) until GfMenuManager::isLoadedBchUI
+    void fn_710055F660();
+    // the HUD on: the gauge and bonus menus shown
+    void fn_710055F6A0();
+    // the HUD off and the target menus shown
+    void fn_710055F6D0();
+    void fn_710055F720();  // the time menu's fn_71004CCE20
+    // opens the HUD menus on their contexts (once: m_hudOpen) and shows the target menus; the enemy status comes
+    // back when fn_710055F7E0 hid it. GfWaveBattleArtsScene's end calls it unless its argument is set
+    void fn_710055F730();
+    // closes what fn_710055F730 opened and hides the target menus; enemyStatus keeps the enemy status to show again
+    void fn_710055F7E0(bool enemyStatus);
+    // starts the element effect menu for combo
+    void fn_710055F870(int combo);
     // GfWaveBattleArtsScene's end calls it when its scene ran with the menu (its 0x52 byte)
     void fn_710055F8A0();
-    // GfWaveBattleArtsScene's end calls it unless its argument is set
-    void fn_710055F730();
-    // creates SCOM_TARGET_UI with no target (-1); StateRetry's gevMapjump calls it (code in unit_710055F200)
-    void fn_710055FDF0();
+    // whether a menu is up: GfWaveBattleArtsScene::fn_7100546E80 takes no request while it is
+    bool fn_710055F8B0();
+    // closes a target-info menu and releases its context
+    void fn_710055F930(GfMenuCallContext*& context);
+    // close a field-gimmick menu of kind 0, 1 and 2 and release its context
+    void fn_710055FB00(GfMenuCallContext*& context);
+    void fn_710055FB60(GfMenuCallContext*& context);
+    void fn_710055FBC0(GfMenuCallContext*& context);
+    // closes a PC-target menu and releases its context
+    void fn_710055FC90(GfMenuCallContext*& context);
+    void fn_710055FCF0();  // the telop menu's fn_71004CABE0 on m_telopContextA
+    void fn_710055FD00();  // the fever menu's fn_71004B48B0, then the telop menu's fn_71004CABF0 on m_telopContextB
+    // the telop menu's calls on m_telopContextC
+    void fn_710055FD30();
+    void fn_710055FD40();
+    void fn_710055FD50();
+    void fn_710055FD60();
+    void fn_710055FD70();
+    bool fn_710055FD80();  // whether m_telopContextC is set and ended
+    bool fn_710055FDE0();  // whether the result menu's context is active
+    void fn_710055FDF0();  // SCOM_TARGET_UI::create with no object
+    // SCOM_TARGET_UI::create for handle while the HUD is on
+    void fn_710055FE00(GF_OBJ_HANDLE* handle);
+    // passes value to the enemy status menu when handle is GfMenuManager's target
+    void fn_710055FE20(GF_OBJ_HANDLE* handle, unsigned int value);
+    // opens a damage value at pos (level 2 when strong is set)
+    void fn_710055FE70(int value, unsigned char target, const mm::Vec3& pos, bool strong, bool large, bool flag1,
+                       bool special);
+    // opens a damage buff at pos named by BDAT 0x11's row 10 ("Name", "Icon"), text in BDAT 0x19E
+    void fn_710055FED0(const mm::Vec3& pos);
+    void fn_710055FF70();  // the time menu's fn_71004CCFC0
 
-    unsigned char pad_0[0x68];
+    GfGameWaveBattle* m_owner;               // 0x0
+    void* m_target;                          // 0x8: fn_710055F620's
+    GfMenuCallContext* m_elementEffContext;  // 0x10
+    GfMenuCallContext* m_bonusContext;       // 0x18
+    GfMenuCallContext* m_telopContextA;      // 0x20
+    GfMenuCallContext* m_feverContext;       // 0x28
+    GfMenuCallContext* m_telopContextB;      // 0x30
+    GfMenuCallContext* m_missionContext;     // 0x38
+    GfMenuCallContext* m_pcGaugeContext;     // 0x40
+    GfMenuCallContext* m_pcStatusContext;    // 0x48
+    GfMenuCallContext* m_telopContextC;      // 0x50
+    GfMenuCallContext* m_resultContext;      // 0x58
+    bool m_hudOn;                            // 0x60
+    bool m_enemyStatus;                      // 0x61: fn_710055F7E0's argument
+    bool m_hudOpen;                          // 0x62
 };
 
 // 0x10 bytes (constructor fn_710055F200): GfGameSpeed requests by bit, two speeds and the play speed it started at.
@@ -251,10 +314,17 @@ public:
 // GfGameSpeed's 0x20 speed to the first set slot's (1 when none). The name is not the original's.
 class GfWaveBattleGameSpeed {
 public:
+    // keeps GfGameSpeed's play speed, no slot set
+    GfWaveBattleGameSpeed();
+    // puts GfGameSpeed's play speed back
+    ~GfWaveBattleGameSpeed();
     void fn_710055F250(unsigned int slot);
     void fn_710055F290(float speed, unsigned int slot);
 
-    unsigned char pad_0[0x10];
+    // (the field names are not the original's)
+    unsigned int m_slots;  // 0x0: bit n set while m_speeds[n] applies
+    float m_speeds[2];     // 0x4
+    float m_playSpeed;     // 0xC: GfGameSpeed's play speed at the constructor
 };
 
 // 0x460 bytes (constructor fn_710055C960); fn_710055D340(on) switches its effects (its 0x454 byte). The name is not

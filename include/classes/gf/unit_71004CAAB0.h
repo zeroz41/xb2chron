@@ -13,6 +13,12 @@ class GfMenuObjMnu302Time : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu302Time(unsigned int handle);
     virtual ~GfMenuObjMnu302Time();  // slot 0
+    // static calls on the menu attached under 0x89, the id its initialize (fn_71004CCC70) attaches it under (each
+    // finds its "LAY_time"): GfWaveBattleMenuContexts calls them (the names are placeholders)
+    static void fn_71004CCE20();
+    static void fn_71004CCEC0();
+    static void fn_71004CCF40();
+    static void fn_71004CCFC0();
 };
 
 // table lbl_7100E3A518, 0x828 bytes, layout "mnu307_telop", constructor fn_71004CAC00
@@ -20,6 +26,16 @@ class GfMenuObjMnu307Telop : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu307Telop(unsigned int handle);
     virtual ~GfMenuObjMnu307Telop();  // slot 0
+    // static calls on a context: each passes fn_71004CAAC0 its kind (0-2: the menu attached under 0x8F, 0x90, 0x91,
+    // the ids its initialize (fn_71004CAEB0) attaches it under) and two more values; GfWaveBattleMenuContexts calls
+    // them (the names are placeholders)
+    static void fn_71004CAAB0(GfMenuCallContext* context);
+    static void fn_71004CABA0(GfMenuCallContext* context);
+    static void fn_71004CABB0(GfMenuCallContext* context);
+    static void fn_71004CABC0(GfMenuCallContext* context);
+    static void fn_71004CABD0(GfMenuCallContext* context);
+    static void fn_71004CABE0(GfMenuCallContext* context);
+    static void fn_71004CABF0(GfMenuCallContext* context);
     unsigned char pad_28[0x800];  // its fields are not written yet
 };
 

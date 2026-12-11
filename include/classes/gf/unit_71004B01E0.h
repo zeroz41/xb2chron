@@ -13,6 +13,11 @@ class GfMenuObjMnu300Bonus : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu300Bonus(unsigned int handle);
     virtual ~GfMenuObjMnu300Bonus();  // slot 0
+    // static calls on the menu attached under 0x87, the id its initialize (fn_71004B0370) attaches it under:
+    // GfWaveBattleMenuContexts calls them (the names are placeholders)
+    static void fn_71004B16D0(GfMenuCallContext* context);
+    static void fn_71004B1760();
+    static void fn_71004B17E0();
     unsigned char pad_28[0x8D0];  // its fields are not written yet
 };
 
@@ -21,6 +26,10 @@ class GfMenuObjMnu305EnemyStatus : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu305EnemyStatus(unsigned int handle);
     virtual ~GfMenuObjMnu305EnemyStatus();  // slot 0
+    // static calls on the menus attached under 0x8C and 0x8D, the ids its initialize (fn_71004B32B0) attaches it
+    // under: GfWaveBattleMenuContexts calls them (the names are placeholders)
+    static void fn_71004B27B0(bool disp);  // 0x8D
+    static void fn_71004B2820(unsigned int value);  // 0x8C
     unsigned char pad_28[0x290];  // its fields are not written yet
 };
 }  // namespace gf

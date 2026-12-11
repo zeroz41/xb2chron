@@ -13,6 +13,11 @@ class GfMenuObjMnu303Fever : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu303Fever(unsigned int handle);
     virtual ~GfMenuObjMnu303Fever();  // slot 0
+    // static calls on the menu attached under 0x8A, the id its initialize (fn_71004B4A20) attaches it under:
+    // GfWaveBattleMenuContexts calls them (the names are placeholders)
+    static void fn_71004B47C0(GfMenuCallContext* context);
+    static void fn_71004B4840();
+    static void fn_71004B48B0();
     unsigned char pad_28[0xC8];  // its fields are not written yet
 };
 
