@@ -181,6 +181,13 @@ public:
     // the constructor clears it, fn_71003BD180 sets it, fn_71003BC780 and fn_71003BC7A0 show it (not the original's name)
     unsigned int m_reservedF0;
 };
+
+// Switch 2, placeholder name (no symbol; free or a static member of the adapter class fn_71003B94B0 makes, table
+// lbl_7100E31EA8, which no header declares yet): makes that adapter on handle for type (flag passed on) and gives it
+// two converters of table lbl_7100E31F18 over the references (its 0x80 and 0x88). GfMenuObjMnu323Tips::initialize
+// calls it for TXT_title, TXT_mes, TXT_page and IMG_thumb with the tips id and page references.
+void fn_71003B9850(unsigned int handle, unsigned int type, mm::mtl::IntrusivePtr<GfMenuReferenceNumber> first,
+                   mm::mtl::IntrusivePtr<GfMenuReferenceNumber> second, bool flag);
 }  // namespace gf
 
 #endif

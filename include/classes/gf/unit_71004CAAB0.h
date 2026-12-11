@@ -9,6 +9,7 @@
 namespace fw { class UpdateInfo; }
 namespace gf { class GfMenuCallContext; }
 namespace gf { class GfMenuReferenceNumber; }
+namespace gf { class GfMenuIDList; }
 namespace ui { struct EventData; }
 
 namespace gf {
@@ -156,12 +157,62 @@ public:
     GfMenuObjMnu307Telop* m_owner;  // 0x20
 };
 
-// table lbl_7100E3A5F8, 0x48 bytes, layout "mnu323_tips", constructor fn_71004CD340
+// table lbl_7100E3A5F8, 0x48 bytes, layout "mnu323_tips", constructor fn_71004CD340. Switch 2's counterpart of
+// GfMenuObjTips (gf_menu_obj_tips.cpp: the same LAY_list id list, scroll bar, list items and open/close events) for
+// the wave battle's tips (BDAT 0x206 rows, their text in 0x207, seen flags in local game flag 1 from 0xE045 + id):
+// LAY_list lists the seen tips, LAY_sub shows one tip's pages
 class GfMenuObjMnu323Tips : public ::gf::GfMenuObject {
 public:
+    class SubListener;
+    class ListListener;
     GfMenuObjMnu323Tips(unsigned int handle);
     virtual ~GfMenuObjMnu323Tips();  // slot 0
-    unsigned char pad_28[0x20];  // its fields are not written yet
+    virtual void initialize();  // slot 2
+    virtual void finalize();  // slot 3
+    virtual void update(const fw::UpdateInfo& info);  // slot 4
+    // Placeholder names (no symbol). fn_71004CE5A0: for a tips id 1..29 not seen yet (local game flag 1, 0xE045 +
+    // id), marks it seen and, when the menu attached under 0x9C lives, starts the context on it and sends LAY_sub
+    // the open event (0x21) with the id; fn_71004CE680 starts the context and sends LAY_list the open event
+    // (fn_710056CB50 calls both)
+    static void fn_71004CE5A0(GfMenuCallContext* context, unsigned int id);
+    static void fn_71004CE680(GfMenuCallContext* context);
+    // Placeholder names (no symbol). fn_71004CDED0: the shown tip's page count (its "text1".."text4" up to the
+    // first empty one) into m_page's maximum, page 0 shown; fn_71004CE2C0 refills m_idList with the seen tips of
+    // BDAT 0x206, the first selected; fn_71004CE3A0 shows LAY_list's items (GfMenuObjTips::refreshList's twin)
+    void fn_71004CDED0();
+    void fn_71004CE2C0();
+    void fn_71004CE3A0();
+
+    // (the names below are not the original's)
+    mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_tipsId;  // 0x28: the tips id LAY_sub shows (its open event's)
+    // 0x30: the page LAY_sub shows (value) and the tip's page count (maximum)
+    mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_page;
+    GfMenuIDList* m_idList;  // 0x38: the constructor's create, the destructor releases it
+    bool m_fromList;  // 0x40: LAY_sub was opened from LAY_list (set by the list's open, cleared by its close)
+};
+
+// table lbl_7100E3A640: LAY_sub's listener (initialize news it; the name is not the original's, it rests on the
+// layout it is registered on)
+class GfMenuObjMnu323Tips::SubListener : public ::ui::UIObjectListener {
+public:
+    SubListener(GfMenuObjMnu323Tips* owner) : m_fade(0), m_reserved(), m_owner(owner) {}
+    virtual ~SubListener() {}  // slot 0: its D1 slot is the base's destructor
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    // (the names below are not the original's)
+    int m_fade;  // 0xC: 1 while the open fade (0x21) runs, 2 while the close fade (0x22) runs, 0 after event 3
+    unsigned int m_reserved[3];  // 0x10: the constructor clears them; nothing reads them
+    GfMenuObjMnu323Tips* m_owner;  // 0x20
+};
+
+// table lbl_7100E3A668: LAY_list's listener (initialize news it; the name is GfMenuObjTips::ListListener's, whose
+// events it has)
+class GfMenuObjMnu323Tips::ListListener : public ::ui::UIObjectListener {
+public:
+    ListListener(GfMenuObjMnu323Tips* owner) : m_reserved(), m_owner(owner) {}
+    virtual ~ListListener() {}  // slot 0: its D1 slot is the base's destructor
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    unsigned int m_reserved[4];  // 0xC: the constructor clears them; nothing reads them (the name is not the original's)
+    GfMenuObjMnu323Tips* m_owner;  // 0x20
 };
 }  // namespace gf
 

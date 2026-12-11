@@ -11,6 +11,7 @@
 #include "classes/gf/SCOM_DESTROY_GAME_OBJ.h"
 #include "classes/gf/unit_710054C580.h"
 #include "gf/GfObjAcc.h"
+#include "gf/GfObjUtil.h"
 #include "fw/UpdateInfo.h"
 
 namespace gf {
@@ -47,6 +48,19 @@ const char* PlayerStateBlowAway::getName() const {
     return "PlayerStateBlowAway";
 }
 
+void PlayerStateBlowAway::onEnter(void* owner, ai::State* prev) {
+    GfComBehaviorWavePlayer* behavior = static_cast<GfComBehaviorWavePlayer*>(owner);
+    m_property = behavior->getObj()->findComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    m_property->m_state |= 0x8u;
+    m_asm = behavior->getObj()->findComponent<GfComAsm>(GFCOM_SLOT_ANIM);
+    m_asm->execCmd("C_knockback_00_00", static_cast<AnimLayer>(0));
+    float time = m_property->m_blowAwayTime;
+    m_velocity = mm::Vec3::unitY * (time * 4.905f);
+    m_gravity = mm::Vec3(0.0f, -9.81f, 0.0f);
+    m_property->m_vecs[0] = m_velocity;
+    m_timer.fn_710055F310(time);
+}
+
 void PlayerStateBlowAway::onLeave(void* owner, ai::State* next) {
     m_property->m_state &= ~0x8u;
     m_velocity = mm::Vec3::zero;
@@ -65,6 +79,25 @@ const char* PlayerStateDead::getName() const {
 
 void PlayerStateDead::onEnter(void* owner, ai::State* prev) {
     fn_71005B1C90(static_cast<GfComBehaviorWavePlayer*>(owner), prev);
+}
+
+void PlayerStateDead::fn_71005B1C90(GfComBehaviorWavePlayer* owner, ai::State* prev) {
+    owner->fn_71005A7DB0();
+    m_property = owner->getObj()->getComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    if (m_property->fn_71005BB7B0()) {
+        m_property->fn_71005BC810(7);
+    }
+    m_property->m_state &= ~0x1000u;
+    m_asm = owner->getObj()->getComponent<GfComAsm>(GFCOM_SLOT_ANIM);
+    m_asm->execCmd("C_dead", static_cast<AnimLayer>(0));
+    if (m_property->fn_71005BB1C0() == 0x405) {
+        GF_OBJ_HANDLE* handle = m_property->getObj()->m_handle;
+        if (!GfObjUtil::isVolumeFadeForUser(handle)) {
+            GfObjUtil::setVolumeFadeUserFlag(handle, true);
+            GfObjAcc acc(handle);
+            acc.setExtMeshAlpha(1, 0.0f);
+        }
+    }
 }
 
 void PlayerStateDead::onLeave(void* owner, ai::State* next) {

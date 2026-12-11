@@ -172,7 +172,11 @@ public:
     unsigned int m_params[3];  // 0x58: fn_71005BA6E0 reads them from the bdat
     // 0x64: the move state's blend (the wave player's move step keeps it; its leave clears it)
     float m_moveBlend;
-    unsigned int m_reserved[2];  // 0x68: the constructor clears them; nothing in this unit reads them
+    // 0x68 and 0x6C: the constructor clears them; nothing in this unit sets them (the names are not the original's;
+    // they rest on their readers: PlayerStateBlowAway::onEnter's knockback lasts m_blowAwayTime and starts upward at
+    // m_blowAwayTime * 4.905, PlayerStateBattle::fn_71005B1740 adds m_height to m_startTransform's y)
+    float m_blowAwayTime;
+    float m_height;
     float m_initValue;  // 0x70: fn_71005BA6E0 sets it
     bool m_initFlag;  // 0x74: the constructor clears it; nothing in this unit reads it
     GF_OBJ_HANDLE* m_handle;  // 0x78: -1 (none) until fn_71005BC860 sets it

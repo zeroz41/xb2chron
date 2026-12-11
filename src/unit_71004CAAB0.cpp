@@ -5,6 +5,12 @@
 #include "classes/gf/GfMenuAdapterManager.h"
 #include "classes/gf/GfMenuReferenceAdapter.h"
 #include "classes/gf/GfMenuReferenceNumber.h"
+#include "classes/gf/GfMenuMissionAdapter.h"
+#include "classes/gf/GfMenuIDList.h"
+#include "classes/gf/GfDataBdat.h"
+#include "classes/gf/GfGameFlag.h"
+#include "gf/GfBdatId.h"
+#include "plugin/Bdat.h"
 #include "classes/ui/UIEventManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "gf/GfMenuObjUtil.h"
@@ -715,6 +721,98 @@ void GfMenuObjMnu302Time::TimeListener::reciveEvent(const ui::EventData& event, 
     default:
         UIObjectListener::reciveEvent(event, handle);
         break;
+    }
+}
+
+GfMenuObjMnu323Tips::GfMenuObjMnu323Tips(unsigned int handle)
+    : GfMenuObject(handle), m_tipsId(), m_page(), m_idList(nullptr), m_fromList(false) {
+    m_tipsId = GfMenuReferenceNumber::create();
+    m_page = GfMenuReferenceNumber::create();
+    m_idList = GfMenuIDList::create();
+}
+
+GfMenuObjMnu323Tips::~GfMenuObjMnu323Tips() {
+    if (m_idList != nullptr) {
+        m_idList->release();
+        m_idList = nullptr;
+    }
+    m_tipsId = nullptr;
+    m_page = nullptr;
+}
+
+void GfMenuObjMnu323Tips::initialize() {
+    ui::UIObjectAcc acc(m_handle);
+    unsigned int mainHandle = acc.searchChild("LAY_main");
+    ui::UIObjectAcc main(mainHandle);
+    main.setSuspend(true);
+    GfMenuObject::attachExternalCall(GF_MENU_ID(0x9C), mainHandle);
+    if (ui::UIObjectAcc(mainHandle).m_object != nullptr) {
+        {
+            SubListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SubListener(this);
+            listener->addRef();
+            ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_sub"), listener);
+            if (listener != nullptr) {
+                listener->release();
+            }
+        }
+        {
+            ListListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ListListener(this);
+            listener->addRef();
+            ui::UIEventManager::get()->registObjectListener(main.searchChild("LAY_list"), listener);
+            if (listener != nullptr) {
+                listener->release();
+            }
+        }
+    }
+    fn_71003B9850(main.searchChild("TXT_title"), 0, m_tipsId, m_page, false);
+    fn_71003B9850(main.searchChild("TXT_mes"), 1, m_tipsId, m_page, false);
+    fn_71003B9850(main.searchChild("TXT_page"), 2, m_tipsId, m_page, false);
+    fn_71003B9850(main.searchChild("IMG_thumb"), 3, m_tipsId, m_page, true);
+    ui::UIObjectAcc list(main.searchChild("LAY_list"));
+    ui::UIListInfoBase::SetupParam setup;
+    setup.m_pageRowSize = list.countChild("LAY_list_item@%02d", 1);
+    setup.m_pageScroll = true;
+    m_idList->setup(getAllocator(ALLOCATOR(0)), setup);
+    GfMenuObjUtil::createVScrollBarPlugin(list.searchChild("IMG_list_scroll_bar"), m_idList, "IMG_list_scroll_base",
+                                          true);
+    GfMenuObject::initialize();
+}
+
+void GfMenuObjMnu323Tips::finalize() {
+    GfMenuObject::finalize();
+}
+
+void GfMenuObjMnu323Tips::update(const fw::UpdateInfo& info) {
+    GfMenuObject::update(info);
+}
+
+void GfMenuObjMnu323Tips::fn_71004CE5A0(GfMenuCallContext* context, unsigned int id) {
+    if (id < 1 || id >= 30) {
+        return;
+    }
+    if (GfGameFlag::getLocal(1, id + 0xE045) != 0) {
+        return;
+    }
+    GfGameFlag::setLocal(1, id + 0xE045, 1);
+    unsigned int handle = GfMenuObject::getAttachedObject(GF_MENU_ID(0x9C));
+    ui::UIObjectAcc acc(handle);
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        GfMenuObject::startCallContext(context, GF_MENU_ID(0x9C), handle);
+        ui::EventData event;
+        event.m_type = 0x21;
+        event.m_param0 = id;
+        GfMenuObject::sendEvent(acc.searchChild("LAY_sub"), event, 0.0f);
+    }
+}
+
+void GfMenuObjMnu323Tips::fn_71004CE680(GfMenuCallContext* context) {
+    unsigned int handle = GfMenuObject::getAttachedObject(GF_MENU_ID(0x9C));
+    ui::UIObjectAcc acc(handle);
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        GfMenuObject::startCallContext(context, GF_MENU_ID(0x9C), handle);
+        ui::EventData event;
+        event.m_type = 0x21;
+        GfMenuObject::sendEvent(acc.searchChild("LAY_list"), event, 0.0f);
     }
 }
 
