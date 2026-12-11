@@ -3230,15 +3230,12 @@ int BattleCharacter::GetArtsSlotIndex(int artsID) const {
         return -1;
     }
     const ARTS_PALETTE_DATA* palette = param->GetArtsPaletteDataConst(-1);
-    int index = -1;
-    unsigned char found = false;
-    for (int i = 0; i < 3 && !found; i++) {
+    for (int i = 0; i < 3; i++) {
         if (palette->GetSlotDataConst(i, false)->m_artsID == artsID) {
-            index = i;
-            found = true;
+            return i;
         }
     }
-    return index;
+    return -1;
 }
 void BattleCharacter::ActionCommandIdle(const ActionCommand* cmd, ActionCommand::COMMAND_TYPE type) {
     switch (type) {

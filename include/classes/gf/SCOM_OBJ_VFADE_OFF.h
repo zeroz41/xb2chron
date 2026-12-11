@@ -10,7 +10,11 @@ namespace gf {
 // table 0x7100B6A980
 class SCOM_OBJ_VFADE_OFF : public ::gf::SCOM {
 public:
-    explicit SCOM_OBJ_VFADE_OFF(SCOM_TYPE type) : SCOM(type) {}
+    // out of line on Switch 2 (create calls it; its symbol is in the original's): type 68, the object to turn off
+    SCOM_OBJ_VFADE_OFF(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj);
+    // 2.0.0's symbols name it: queues a request that turns obj's volume fade off (none for no object);
+    // SCOM_OBJ_VFADE::exec calls it when its fade ends
+    static GF_SCOM_HANDLE* create(GF_OBJ_HANDLE* obj);
     virtual bool exec(fw::UpdateInfo const&);  // slot 2
 
     // the names are not the original's: what the create functions store (their arguments, in order)

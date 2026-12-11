@@ -27,10 +27,16 @@ public:
     // queues a fade of obj to ratio over time. 1.0.0 has it out of line,
     // 3.0.1 has no copy (createBattle and createParts inline it)
     static GF_SCOM_HANDLE* create(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc, VFEFF effect);
-    // the same with obj's attribute (DataParamAcc::getAttribute) as the effect type
-    static GF_SCOM_HANDLE* createParts(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc);
+    // the same with the effect type the caller gives (Switch 2: createBattleParts passes its effect; Switch 1 took
+    // obj's attribute, DataParamAcc::getAttribute)
+    static GF_SCOM_HANDLE* createParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int effect, VFPARTS parts,
+                                  VFACC acc);
     // the same, setting the other parts' ratios to 0
-    static GF_SCOM_HANDLE* createPartsWithSingle(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc);
+    static GF_SCOM_HANDLE* createPartsWithSingle(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int effect, VFPARTS parts,
+                                  VFACC acc);
+    // 2.0.0's symbols name it: a key-frame fade request for obj (time and ratio 1) when obj has a volume fade,
+    // else none; out of line on Switch 2 (createDead calls it)
+    static SCOM_OBJ_VFADE* createKeyFrame(GF_OBJ_HANDLE* obj, VFPARTS parts, VFACC acc, VFEFF effect);
     // the key-frame fade for a dead object (when it has a volume fade): returns its length
     static float createDead(GF_OBJ_HANDLE* obj, unsigned int effect);
     static GF_SCOM_HANDLE* createBattle(GF_OBJ_HANDLE* obj, float ratio, unsigned int effect);
@@ -40,7 +46,8 @@ public:
     // deletes it. Caller: GfGameParty::setDispIraParty.
     static void fn_710055E1A4(GF_OBJ_HANDLE* obj, float ratio, unsigned int effect);
     // createParts (acc 4) for an enemy blade or blade 0x451, else createPartsWithSingle (part 0 for other blades)
-    static GF_SCOM_HANDLE* createBattleParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int, VFPARTS parts);
+    static GF_SCOM_HANDLE* createBattleParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int effect,
+                                             VFPARTS parts);
 
     // the names below are not the original's
     GF_OBJ_HANDLE* m_obj;

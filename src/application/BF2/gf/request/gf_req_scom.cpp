@@ -1085,6 +1085,18 @@ void SCOM_OBJ_ALPHA::createWeapon(GF_OBJ_HANDLE* handle, float time, float alpha
     }
 }
 
+SCOM_OBJ_VFADE_OFF::SCOM_OBJ_VFADE_OFF(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj)
+    : SCOM(SCOM_TYPE(68), handle), m_value(obj) {}
+
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE_OFF::create(GF_OBJ_HANDLE* obj) {
+    if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+    }
+#line 1483
+    return GfReqSmallCom::addRequestParallel(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                                                 SCOM_OBJ_VFADE_OFF(GfReqSmallCom::sys()->newHandle(), obj));
+}
+
 SCOM_OBJ_VFADE::SCOM_OBJ_VFADE(GF_SCOM_HANDLE* handle, GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts,
                                VFACC acc, VFEFF effect, bool useKeyFrame, bool isOtherPartsOff)
     : SCOM(SCOM_TYPE(68), handle), m_obj(obj), m_time(time), m_elapsed(0.0f),
@@ -1163,17 +1175,22 @@ bool SCOM_OBJ_VFADE::updateFade(const fw::UpdateInfo& info) {
 }
 
 bool SCOM_OBJ_VFADE::exec(fw::UpdateInfo const& info) {
-    if (!updateFade(info)) {
-        return false;
+    bool done = updateFade(info);
+    if (done) {
+        SCOM_OBJ_VFADE_OFF::create(m_obj);
     }
-    GF_OBJ_HANDLE* obj = m_obj;
-    if (obj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-#line 1483
-        SCOM_OBJ_VFADE_OFF* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE_OFF(SCOM_TYPE(68));
-        request->m_value = obj;
-        GfReqSmallCom::addRequestParallel(request);
+    return done;
+}
+
+SCOM_OBJ_VFADE* SCOM_OBJ_VFADE::createKeyFrame(GF_OBJ_HANDLE* obj, VFPARTS parts, VFACC acc, VFEFF effect) {
+    if (GfObjUtil::getVolumeFade(obj) == nullptr) {
+        return nullptr;
     }
-    return true;
+#line 1711
+    SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+        SCOM_OBJ_VFADE(GfReqSmallCom::sys()->newHandle(), obj, 1.0f, 1.0f, parts, acc, effect, true, false);
+    GfReqSmallCom::addRequestParallel(request);
+    return request;
 }
 
 // the name is not the original's (inlined everywhere): the effect types a fade takes: 2..8 and 16 as they are, 1
@@ -1208,25 +1225,22 @@ inline GF_SCOM_HANDLE* SCOM_OBJ_VFADE::create(GF_OBJ_HANDLE* obj, float time, fl
     return GfReqSmallCom::addRequestParallel(request);
 }
 
-GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createParts(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts, VFACC acc) {
-    DataParamAcc param(obj);
-    unsigned int type = param.getAttribute(-1, false);
-    if (!checkVFadeEffect(obj, type)) {
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int effect,
+                                          VFPARTS parts, VFACC acc) {
+    if (!checkVFadeEffect(obj, effect)) {
         return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
-    return create(obj, time, ratio, parts, acc, VFEFF(type));
+    return create(obj, time, ratio, parts, acc, VFEFF(effect));
 }
 
-GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createPartsWithSingle(GF_OBJ_HANDLE* obj, float time, float ratio, VFPARTS parts,
-                                                    VFACC acc) {
-    DataParamAcc param(obj);
-    unsigned int type = param.getAttribute(-1, false);
-    if (!checkVFadeEffect(obj, type)) {
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createPartsWithSingle(GF_OBJ_HANDLE* obj, float time, float ratio,
+                                                    unsigned int effect, VFPARTS parts, VFACC acc) {
+    if (!checkVFadeEffect(obj, effect)) {
         return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
     }
 #line 1746
     SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE(
-        GfReqSmallCom::sys()->newHandle(), obj, time, ratio, parts, acc, VFEFF(type), false, true);
+        GfReqSmallCom::sys()->newHandle(), obj, time, ratio, parts, acc, VFEFF(effect), false, true);
     return GfReqSmallCom::addRequestParallel(request);
 }
 
@@ -1235,15 +1249,9 @@ float SCOM_OBJ_VFADE::createDead(GF_OBJ_HANDLE* obj, unsigned int effect) {
     if (!checkVFadeEffect(obj, effect)) {
         return time;
     }
-    if (GfObjUtil::getVolumeFade(obj) != nullptr) {
-#line 1711
-        SCOM_OBJ_VFADE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_OBJ_VFADE(
-            GfReqSmallCom::sys()->newHandle(), obj, 1.0f, 1.0f, VFPARTS(-1), VFACC(0), VFEFF(effect), true, false);
-        GfReqSmallCom::addRequestParallel(request);
-        if (request != nullptr) {
-            request->pad_71 = true;
-            time = request->getKeyFrameSec();
-        }
+    if (SCOM_OBJ_VFADE* request = createKeyFrame(obj, VFPARTS(-1), VFACC(0), VFEFF(effect))) {
+        request->pad_71 = true;
+        time = request->getKeyFrameSec();
     }
     return time;
 }
@@ -1277,7 +1285,7 @@ void SCOM_OBJ_VFADE::fn_710055E1A4(GF_OBJ_HANDLE* obj, float ratio, unsigned int
     }
 }
 
-GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createBattleParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int,
+GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createBattleParts(GF_OBJ_HANDLE* obj, float time, float ratio, unsigned int effect,
                                                 VFPARTS parts) {
     if (obj == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
@@ -1286,17 +1294,17 @@ GF_SCOM_HANDLE* SCOM_OBJ_VFADE::createBattleParts(GF_OBJ_HANDLE* obj, float time
     switch (acc.getType()) {
     case 4:
         if (acc.getBladeId() == 1105) {
-            return createParts(obj, time, ratio, parts, VFACC(4));
+            return createParts(obj, time, ratio, effect, parts, VFACC(4));
         }
         parts = VFPARTS(0);
         break;
     case 5:
         if (acc.isEnemyBlade()) {
-            return createParts(obj, time, ratio, parts, VFACC(4));
+            return createParts(obj, time, ratio, effect, parts, VFACC(4));
         }
         break;
     }
-    return createPartsWithSingle(obj, time, ratio, parts, VFACC(4));
+    return createPartsWithSingle(obj, time, ratio, effect, parts, VFACC(4));
 }
 
 GF_SCOM_HANDLE* SCOM_QUEST_REACH::createDiscoverLandmark(unsigned int a0) {
