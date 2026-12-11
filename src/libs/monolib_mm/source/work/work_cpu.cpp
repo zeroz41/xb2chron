@@ -602,17 +602,16 @@ void WorkCpu::endRender() {
     if (cpu == nullptr) {
         return;
     }
+    // Switch 2 tests the error stop again after the render sync (sequential ifs, not nested)
+    if (!_wroot::s_bErrorStop && cpu->m_renderGroup != -1 && !(cpu->m_flags & 2)) {
+        sync(cpu->m_renderGroup, WKCPU_SYNC(0));
+    }
     if (!_wroot::s_bErrorStop) {
-        if (cpu->m_renderGroup != -1 && !(cpu->m_flags & 2)) {
-            sync(cpu->m_renderGroup, WKCPU_SYNC(0));
-        }
+        DevGraph::cb(RCB(4));
         if (!_wroot::s_bErrorStop) {
-            DevGraph::cb(RCB(4));
-            if (!_wroot::s_bErrorStop) {
-                for (mm::mtl::FixedList<AUTO_EXEC, 32>::iterator it = cpu->m_autoExec.begin();
-                     it != cpu->m_autoExec.end(); ++it) {
-                    sync((*it).m_group, WKCPU_SYNC(0));
-                }
+            for (mm::mtl::FixedList<AUTO_EXEC, 32>::iterator it = cpu->m_autoExec.begin();
+                 it != cpu->m_autoExec.end(); ++it) {
+                sync((*it).m_group, WKCPU_SYNC(0));
             }
         }
     }
@@ -1291,7 +1290,8 @@ void WorkCpu::beginFrame() {
         return;
     }
     cpu->m_bankCount[static_cast<unsigned int>(cpu->m_bank)] = 0;
-    if (cpu->m_flags & 2 ? _mlwcpu::s_bBackGround && !_mlwcpu::s_bStallRender : !_mlwcpu::s_bStallRender) {
+    // Switch 2 asks isShutdown() (a second get()) where Switch 1 tested cpu->m_flags
+    if ((!isShutdown() || _mlwcpu::s_bBackGround) && !_mlwcpu::s_bStallRender) {
         DevGraph::cmdExecDisplayList();
     }
     DevClock::getClockNow(cpu->m_beginClock[0]);
