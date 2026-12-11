@@ -541,12 +541,17 @@ application/BF2/CharaObj.cpp:
 	.data        start:0x00E80004 end:0x00E80144
 	.bss         start:0x00E9A800 end:0x00F269D0
 
-application/BF2/TitleApplet.cpp:
-	.text        start:0x001483A0 end:0x001493B0
+application/BF2/TitleApp.cpp:
+	.text        start:0x001483A0 end:0x00149054
 	.rodata      start:0x00C1A0C5 end:0x00C1A0D1
+	.data        start:0x00E1CB40 end:0x00E1CC70
+	.bss         start:0x00F269D0 end:0x00F269F0
+
+application/BF2/TitleApplet.cpp:
+	.text        start:0x00149060 end:0x001493B0
 	.init_array  start:0x00E16118 end:0x00E16120
-	.data        start:0x00E1CB40 end:0x00E1CD90
-	.bss         start:0x00F269D0 end:0x00F26A20
+	.data        start:0x00E1CC70 end:0x00E1CD90
+	.bss         start:0x00F269F0 end:0x00F26A20
 
 application/BF2/execute/title/title_main.cpp:
 	.text        start:0x001493B0 end:0x0014E190
@@ -663,11 +668,11 @@ application/BF2/framework/Camera.cpp:
 	.data        start:0x00E1DD58 end:0x00E1DDD0
 
 application/BF2/framework/CameraLayer.cpp:
-	.text        start:0x0015D750 end:0x0015EA08
+	.text        start:0x0015D750 end:0x0015EDFC
 	.data        start:0x00E1DDD0 end:0x00E1DDE8
 
 application/BF2/framework/ColiCharactorProxy.cpp:
-	.text        start:0x0015EA10 end:0x00160520
+	.text        start:0x0015EE00 end:0x00160520
 	.data        start:0x00E1DE00 end:0x00E1DE20
 	.bss         start:0x00F26B00 end:0x00F26B38
 
