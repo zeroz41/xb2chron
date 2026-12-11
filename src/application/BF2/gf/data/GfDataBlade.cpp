@@ -106,6 +106,7 @@
 #include "ml/MTRand.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfBdatMsg.h"
+#include "classes/gf/GfBdatMP.h"
 #include "gf/QuestListAcc.h"
 #include "gf/QuestTaskParam.h"
 #include "classes/gf/GfDataAoc.h"
@@ -1907,6 +1908,25 @@ unsigned int GfDataDriver::getWeaponAnmFileIdx(int index) {
     return (index < 0 ? 0 : index) + 74;
 }
 
+// GfAssetSetupDriver::setup's attribute-resource check for the driver's blade (death blow)
+bool GfDataDriver::isNeedAttributeResourceDeathBlow(unsigned int driver, unsigned int blade) {
+    if (blade != 0) {
+        unsigned int index = GfDataBlade::getBladeIndex(blade);
+        unsigned char weaponType = GfDataManager::getDataGame()->m_blades[index].m_weaponType;
+        if (weaponType == 7) {
+            return false;
+        }
+        if (weaponType >= 10 && weaponType < 17) {
+            return true;
+        }
+        if ((driver == 3 || driver == 6) && weaponType == 3) {
+            return true;
+        }
+    }
+    bool otherDriverBlade = driver != 0 && blade >= 1043 && blade < 1050;
+    return blade > 1081 || (blade >= 1051 && blade < 1073) || otherDriverBlade || (blade >= 1005 && blade < 1008);
+}
+
 bool GfDataItem::isFavoriteCategoryFood(unsigned int category) {
     return category >= 12 && category < 18;
 }
@@ -3267,6 +3287,54 @@ bool GfDataMercenaries::getFieldSkillInfo(unsigned char*& bdat, unsigned int& id
         }
         break;
     default:
+        return false;
+    }
+    id = QuestListAcc::get()->getFLD_FieldSkillListName(skill);
+    bdat = GfBdatMsg::getFpFieldSkill();
+    return id != 0;
+}
+
+unsigned int GfDataMercenaries::fn_71002A0FD0(unsigned int mission, unsigned int row, unsigned int slot) {
+    if (row != 0) {
+        GfBdatMP* mp = GfBdatMP::get();
+        if (mp != nullptr) {
+            unsigned int skill;
+            switch (slot) {
+            case 0:
+                skill = mp->fn_7100238AB0(row);
+                break;
+            case 1:
+                skill = mp->fn_7100238AC0(row);
+                break;
+            case 2:
+                skill = mp->fn_7100238AD0(row);
+                break;
+            default:
+                return 0;
+            }
+            if (skill != 0) {
+                return skill;
+            }
+        }
+    }
+    switch (slot) {
+    case 0:
+        return getFieldSkill1(mission);
+    case 1:
+        return getFieldSkill2(mission);
+    case 2:
+        return getFieldSkill3(mission);
+    }
+    return 0;
+}
+
+bool GfDataMercenaries::fn_71002A11D0(unsigned char*& bdat, unsigned int& id, unsigned int mission, unsigned int row,
+                                      unsigned int slot) {
+    if (row == 0) {
+        return false;
+    }
+    unsigned int skill = fn_71002A0FD0(mission, row, slot);
+    if (skill == 0) {
         return false;
     }
     id = QuestListAcc::get()->getFLD_FieldSkillListName(skill);
@@ -5699,6 +5767,18 @@ bool GfDataBlade::isNeedAttributeResource(unsigned int blade) {
     return blade >= 1005 && blade < 1008;
 }
 
+bool GfDataItem::isYuohCookItem(unsigned int item) {
+    switch (item) {
+    case 40108:
+    case 40109:
+    case 40110:
+    case 40278:
+    case 40281:
+        return true;
+    }
+    return false;
+}
+
 bool GfDataItem::isMusubiCookItem(unsigned int item) {
     switch (item) {
     case 40269:
@@ -7073,6 +7153,16 @@ bool GfDataQuest::getTitle(unsigned char*& fp, unsigned int& id, QuestID quest) 
     return true;
 }
 
+// inline: no Switch 2 copy (every caller inlines it)
+inline bool GfDataQuest::getSummary(unsigned char*& fp, unsigned int& id, QuestID quest) {
+    id = QuestListAcc::get()->getListSummary(quest);
+    if (id == 0) {
+        return false;
+    }
+    fp = GfBdatMsg::getFpQuest(quest);
+    return true;
+}
+
 bool GfDataQuest::getResult(unsigned char*& bdat, unsigned int& id, QuestID quest) {
     QuestListAcc* acc = QuestListAcc::get();
     id = acc->getListResultA(quest);
@@ -8315,13 +8405,7 @@ bool GfDataMercenaries::getMsgSummaryName(unsigned char*& bdat, unsigned int& id
     if (mission == 0) {
         return false;
     }
-    QuestID quest = getMissionQuestID(mission);
-    id = QuestListAcc::get()->getListSummary(quest);
-    if (id == 0) {
-        return false;
-    }
-    bdat = GfBdatMsg::getFpQuest(quest);
-    return true;
+    return GfDataQuest::getSummary(bdat, id, getMissionQuestID(mission));
 }
 
 bool GfDataMercenaries::getRequestCondition(GfRequestBladeData& data, unsigned int mission, unsigned int slot) {

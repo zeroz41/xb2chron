@@ -72,6 +72,9 @@ public:
     static bool getFieldSkillInfo(unsigned char*& bdat, unsigned int& id, unsigned int mission, unsigned int slot);
     // Switch 2: getFieldSkillInfo for a mission's MP_MissionList row (it follows getFieldSkillInfo; the mission
     // adapter's callbacks call it with the row when the adapter has one, see GfMenuMissionAdapter::m_missionRow)
+    // Switch 2: the field skill of a mission's slot (0-2): its MP_MissionList row's "FSkillID1-3" when the row has
+    // one, else getFieldSkill1-3 of the mission; 0 for another slot. fn_71002A11D0 and two menu callers call it
+    static unsigned int fn_71002A0FD0(unsigned int mission, unsigned int row, unsigned int slot);
     static bool fn_71002A11D0(unsigned char*& bdat, unsigned int& id, unsigned int mission, unsigned int row,
                               unsigned int slot);
     static unsigned int getFieldSkill(unsigned int mission, unsigned int slot);
