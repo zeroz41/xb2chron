@@ -49,6 +49,7 @@ class GfWaveBattleObjListener;
 class GfWaveBattleSoundCtrl;
 class GfWaveBattleSePlayer;
 class GfWaveBattleMenuContexts;
+class GfWaveBattleObjective;
 
 // table lbl_7100E3CE08 (fw::MessageObject's slots; 0x20 bytes): the object GfGameWaveBattle keeps at 0x90 and passes
 // its messages to (MsgGameWaveBattle from the Mercenaries Plus play commands). Its constructor (fn_710055E030) and
@@ -137,7 +138,49 @@ public:
     GfWaveBattleValueTable();
     ~GfWaveBattleValueTable();
 
-    unsigned char pad_0[0xBC];
+    // three values blended by a factor in [-1, 1]: low at -1, mid at 0, high at 1 (the name is not the original's)
+    struct Curve {
+        float m_low;
+        float m_mid;
+        float m_high;
+    };
+
+    // the camera's values (GfWaveBattleCameraCtrl reads them through these getters); the getters keep their
+    // placeholders, the field names come from the camera step's uses (fn_710053F3E0) and are not the original's
+    float fn_7100540740(float t) const;  // m_pitchOffset at t (not written: see the lane's wip)
+    float fn_7100540780() const;  // m_followRadius
+    float fn_7100540790() const;  // m_followHeight
+    float fn_71005407A0() const;  // m_followAngle
+    float fn_71005407B0() const;  // m_directionRate
+    float fn_71005407C0() const;  // m_followDelay
+    float fn_71005407D0() const;  // m_followBlendTime
+    float fn_71005407E0() const;  // m_followLead
+    float fn_71005407F0() const;  // m_pitchMax
+    float fn_7100540800() const;  // m_pitchMin
+    float fn_7100540810() const;  // m_pitchSpeed
+    float fn_7100540820() const;  // m_yawSpeed
+    float fn_7100540830() const;  // m_turnBlendRate
+    float fn_7100540840() const;  // m_aimTurnBlendRate
+    float fn_7100540850() const;  // m_wallOffset
+
+    float m_followRadius;      // 0x0: Value row 0
+    float m_followHeight;      // 0x4
+    float m_followAngle;       // 0x8: the camera compares its cosine
+    float m_directionRate;     // 0xC
+    float m_followDelay;       // 0x10
+    float m_followBlendTime;   // 0x14
+    float m_followLead;        // 0x18
+    Curve m_distance[2];       // 0x1C: by distance kind (fn_7100540620, unit_710053DA00)
+    Curve m_height[2];         // 0x34: by distance kind (fn_71005406B0, unit_710053DA00)
+    Curve m_pitchOffset;       // 0x4C: added to the pitch
+    float m_pitchMax;          // 0x58
+    float m_pitchMin;          // 0x5C
+    float m_pitchSpeed;        // 0x60
+    float m_yawSpeed;          // 0x64
+    float m_turnBlendRate;     // 0x68
+    float m_aimTurnBlendRate;  // 0x6C
+    float m_wallOffset;        // 0x70: the wall test's (fn_7100560CC0)
+    float m_values[18];        // 0x74: the other Value rows, read elsewhere
 };
 
 // table lbl_7100E3CD28 (0x840 bytes): a GfObjManager listener (constructor fn_7100556D40, slot 0 fn_7100559920)
@@ -584,8 +627,26 @@ public:
 // RTTI or donor names it (the class name is not the original's).
 class GfWaveBattleCountList {
 public:
+    // one counted enemy: its id, the count so far and the count the objective asks for (the names are not the
+    // original's)
+    struct Entry {
+        Entry(int id, int target) : m_id(id), m_count(0), m_target(target) {}
+        int m_id;
+        int m_count;
+        int m_target;
+    };
+
+    GfWaveBattleCountList(mm::mtl::IAllocator* allocator);
+    ~GfWaveBattleCountList();
+    // one entry per condition of the objective (its enemy and count), all or any of them needed as it says
+    // (GfWaveBattleParty::fn_7100556A60)
+    void fn_71005408A0(const GfWaveBattleObjective& objective);
     // the count kept for id, -1 when it has none
     int fn_7100540C80(unsigned short id) const;
+
+    mm::mtl::IAllocator* m_allocator;
+    std::vector<Entry*, mm::mtl::StlAllocator<Entry*> > m_entries;
+    bool m_needAll;  // the objective's m_needAll: every entry must reach its target, not just one
 };
 
 // Switch 2 only (Mercenaries Plus): 0x70 bytes (constructor fn_7100559D50) at GfWaveBattleParty's 0x38: the party's
@@ -678,7 +739,8 @@ public:
     unsigned char pad_0[0xA];
     unsigned short m_messageId;  // 0xA: its menu_mercenaries_plus_ms row; 0 hides the objective text
     unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
-    unsigned char pad_d[0x3];
+    // 0xD: whether all conditions are needed, not just one (GfWaveBattleCountList's; the name is not the original's)
+    bool m_needAll;
     std::vector<Condition*, mm::mtl::StlAllocator<Condition*> > m_conditions;  // 0x10
 };
 
