@@ -629,7 +629,7 @@ application/BF2/framework/AnimResAsmResolver.cpp:
 	.data       start:0x00E1DB00 end:0x00E1DB38
 
 application/BF2/framework/AssetData.cpp:
-	.text        start:0x0015A0B0 end:0x0015A960
+	.text        start:0x0015A0B0 end:0x0015AEE0
 	.rodata      start:0x00C0B822 end:0x00C0B834
 	.rodata      start:0x00C0CB9F end:0x00C0CBA6
 	.rodata      start:0x00C0E3AF end:0x00C0E3B4
@@ -639,16 +639,9 @@ application/BF2/framework/AssetData.cpp:
 	.rodata      start:0x00C1E530 end:0x00C1E543
 	.rodata      start:0x00C1FB09 end:0x00C1FB0E
 	.rodata      start:0x00C20F76 end:0x00C20F7D
+	.data        start:0x00E1DB38 end:0x00E1DC28
 	.data        start:0x00E80148 end:0x00E80168
 	.bss         start:0x00F26AF0 end:0x00F26AF8
-
-unit_710015A960.cpp:
-	.text        start:0x0015A960 end:0x0015AA50
-	.data        start:0x00E1DB38 end:0x00E1DB58
-
-ml/BaseObjectM.cpp:
-	.text        start:0x0015AA50 end:0x0015AEE0
-	.data        start:0x00E1DB58 end:0x00E1DC28
 
 application/BF2/framework/AssetManager.cpp:
 	.text        start:0x0015AEE0 end:0x0015B948
@@ -7991,18 +7984,22 @@ application/BF2/libs/movie/cmovie_nx.cpp:
 	.bss         start:0x011BEFB0 end:0x011BEFB8
 
 unit_7100719F30.cpp:
-	.text        start:0x00719F30 end:0x00721A74
+	.text        start:0x00719F30 end:0x0071B818
+	.rodata      start:0x00C0828A end:0x00C08297
+	.rodata      start:0x00C1997E end:0x00C1998D
+	.rodata      start:0x00C32A64 end:0x00C32A80
+	.data        start:0x00E4BF78 end:0x00E4BFB0
+
+TUnk_71B820.cpp:
+	.text        start:0x0071B820 end:0x00721A74
 	.rodata      start:0x00C02709 end:0x00C02727
 	.rodata      start:0x00C06C3D end:0x00C06C50
-	.rodata      start:0x00C0828A end:0x00C08297
 	.rodata      start:0x00C0D9DF end:0x00C0D9EE
 	.rodata      start:0x00C18246 end:0x00C18256
-	.rodata      start:0x00C1997E end:0x00C1998D
 	.rodata      start:0x00C1F3CF end:0x00C1F3D5
 	.rodata      start:0x00C28D48 end:0x00C28D54
 	.rodata      start:0x00C2A612 end:0x00C2A624
-	.rodata      start:0x00C32A64 end:0x00C32A80
-	.data        start:0x00E4BF78 end:0x00E4CB00
+	.data        start:0x00E4BFB0 end:0x00E4CB00
 
 unit_7100721A80.cpp:
 	.text        start:0x00721A80 end:0x00723048
@@ -9041,13 +9038,17 @@ ui/UIUtil.cpp:
 	.bss         start:0x011C2D20 end:0x011C2E70
 
 libs/aiLib/src/ailib/behavior/ai_behavior_tree.cpp:
-	.text        start:0x00790380 end:0x0079075C
-	.data        start:0x00E4F508 end:0x00E4F548
+	.text        start:0x00790380 end:0x00790D98
+	.data        start:0x00E4F508 end:0x00E4F5A8
 
 libs/aiLib/src/ailib/behavior/node/ai_behavior_root_node.cpp:
-	.text        start:0x00790760 end:0x00791368
+	.text        start:0x00790DA0 end:0x00790FA4
 	.rodata      start:0x00C19B21 end:0x00C19B2A
-	.data        start:0x00E4F548 end:0x00E4F668
+	.data        start:0x00E4F5A8 end:0x00E4F608
+
+libs/aiLib/src/ailib/behavior/node/composite/ai_behavior_composite_node.cpp:
+	.text        start:0x00790FB0 end:0x00791368
+	.data        start:0x00E4F608 end:0x00E4F668
 
 libs/aiLib/src/ailib/ParallelNode.cpp:
 	.text        start:0x00791370 end:0x007914D8
@@ -9072,11 +9073,11 @@ libs/aiLib/src/ailib/state/ai_state_hfsm.cpp:
 	.text        start:0x00791DD0 end:0x00792B68
 
 libs/anmlib/src/anmlib/anm_factory.cpp:
-	.text        start:0x00792B70 end:0x00793134
+	.text        start:0x00792B70 end:0x0079323C
 	.bss         start:0x011C2E70 end:0x011C2E90
 
 libs/anmlib/src/anmlib/animation/MirrorAnimation.cpp:
-	.text        start:0x00793140 end:0x00793B88
+	.text        start:0x00793240 end:0x00793B88
 	.data        start:0x00E4F7E8 end:0x00E4F828
 
 libs/anmlib/src/anmlib/animation/anm_cubic_animation.cpp:
@@ -9242,8 +9243,12 @@ unit_71007B0410.cpp:
 	.text        start:0x007B0410 end:0x007B04A4
 
 ml/DrAPCache_71007B04B0.cpp:
-	.text        start:0x007B04B0 end:0x007B15B0
-	.data        start:0x00E4FF10 end:0x00E501E0
+	.text        start:0x007B04B0 end:0x007B12C8
+	.data        start:0x00E4FF10 end:0x00E500C0
+
+ml/ScnObjModelDrSys.cpp:
+	.text        start:0x007B12D0 end:0x007B15B0
+	.data        start:0x00E500C0 end:0x00E501E0
 
 ml/ScnObjLightDrSys.cpp:
 	.text        start:0x007B15B0 end:0x007B1F48

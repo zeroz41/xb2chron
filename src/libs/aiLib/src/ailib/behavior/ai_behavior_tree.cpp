@@ -75,4 +75,12 @@ void BehaviorTree::execute() {
     m_root.BehaviorNode::setActiveNotiryChildren(*pBB, result);
 }
 
+BehaviorNode::BehaviorNode(const char* name, unsigned int flags) : m_active(false), m_flags(flags) {
+    m_name = name;
+}
+
+BehaviorNode::~BehaviorNode() {}
+
+mm::mtl::RTTI BehaviorNode::m_rtti("BehaviorNode", nullptr, nullptr);
+
 }  // namespace ai
