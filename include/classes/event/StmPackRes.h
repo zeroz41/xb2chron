@@ -9,33 +9,35 @@ class StmPackRes {
 public:
     StmPackRes(void* adr, unsigned long size, unsigned long dataOfs, unsigned long first, unsigned long last,
                unsigned long pageStart, unsigned long pageEnd, int prio, int id, unsigned long pack)
-        : pad_0(0), pad_4(1), pad_8(2), pad_10(reinterpret_cast<unsigned long>(adr)), pad_18(size), pad_20(dataOfs),
-          pad_28(first), pad_30(last), pad_38(pageStart), pad_40(pageEnd), pad_48(prio), pad_4c(id), pad_50(pack) {}
+        : m_refCount(0), m_flags(1), m_wait(2), m_adr(reinterpret_cast<unsigned long>(adr)), m_size(size),
+          m_dataOfs(dataOfs), m_first(first), m_last(last), m_pageStart(pageStart), m_pageEnd(pageEnd), m_prio(prio),
+          m_id(id), m_pack(pack) {}
     // a user copy (the original's FixedVector::erase moves the cuts one by one, not in one memcpy)
     StmPackRes(const StmPackRes& other)
-        : pad_0(other.pad_0), pad_4(other.pad_4), pad_8(other.pad_8), pad_10(other.pad_10), pad_18(other.pad_18),
-          pad_20(other.pad_20), pad_28(other.pad_28), pad_30(other.pad_30), pad_38(other.pad_38), pad_40(other.pad_40),
-          pad_48(other.pad_48), pad_4c(other.pad_4c), pad_50(other.pad_50) {}
+        : m_refCount(other.m_refCount), m_flags(other.m_flags), m_wait(other.m_wait), m_adr(other.m_adr),
+          m_size(other.m_size), m_dataOfs(other.m_dataOfs), m_first(other.m_first), m_last(other.m_last),
+          m_pageStart(other.m_pageStart), m_pageEnd(other.m_pageEnd), m_prio(other.m_prio), m_id(other.m_id),
+          m_pack(other.m_pack) {}
     StmPackRes& operator=(const StmPackRes&) = default;
-    bool isLoading() const { return pad_4 & 1; }
-    void loadCompleate() { pad_4 &= ~1u; }
+    bool isLoading() const { return m_flags & 1; }
+    void loadCompleate() { m_flags &= ~1u; }
     // where the data at file offset ofs sits in the buffer
-    void* getFileAdr(unsigned long ofs) const { return reinterpret_cast<void*>(ofs - pad_20 + pad_10); }
+    void* getFileAdr(unsigned long ofs) const { return reinterpret_cast<void*>(ofs - m_dataOfs + m_adr); }
 
-    int pad_0;  // adr counts it up, free down
-    unsigned int pad_4;  // bit 0: still reading (loadCompleate clears it); bit 1: set by free
-    int pad_8;  // 2 from the constructor; StmPackMemory::update counts it down before dropping the cut
+    int m_refCount;  // adr counts it up, free down
+    unsigned int m_flags;  // bit 0: still reading (loadCompleate clears it); bit 1: set by free
+    int m_wait;  // 2 from the constructor; StmPackMemory::update counts it down before dropping the cut
     unsigned char pad_c[4];
-    unsigned long pad_10;  // address of the region (free's range start)
-    unsigned long pad_18;  // size of the region
-    unsigned long pad_20;  // file offset of its first entry's data
-    unsigned long pad_28;  // first entry index
-    unsigned long pad_30;  // last entry index
-    unsigned long pad_38;  // first page of the buffer it uses
-    unsigned long pad_40;  // the page after its last
-    int pad_48;  // its entries' priority (StmPackHeader::getPrio)
-    int pad_4c;  // StmPackMemory's read counter at its read
-    unsigned long pad_50;  // pack index adr compares with StmPackMemory's current pack
+    unsigned long m_adr;  // address of the region (free's range start)
+    unsigned long m_size;  // size of the region
+    unsigned long m_dataOfs;  // file offset of its first entry's data
+    unsigned long m_first;  // first entry index
+    unsigned long m_last;  // last entry index
+    unsigned long m_pageStart;  // first page of the buffer it uses
+    unsigned long m_pageEnd;  // the page after its last
+    int m_prio;  // its entries' priority (StmPackHeader::getPrio)
+    int m_id;  // StmPackMemory's read counter at its read
+    unsigned long m_pack;  // pack index adr compares with StmPackMemory's current pack
 };
 }  // namespace event
 

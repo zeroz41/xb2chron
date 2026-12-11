@@ -1397,12 +1397,12 @@ void AnmBase::update(float step) {
         return;
     }
     unsigned long index = pad_68;
-    pad_8 &= ~4;
-    if (pad_8 & 1) {
+    m_flags &= ~4;
+    if (m_flags & 1) {
         if (step != 0.0f) {
-            pad_8 &= ~1;
+            m_flags &= ~1;
         }
-        pad_8 |= 4;
+        m_flags |= 4;
     }
     if (step != 0.0f && m_keys.size() != 0) {
         pad_5c += step;
@@ -1416,7 +1416,7 @@ void AnmBase::update(float step) {
         }
     }
     if (index < pad_68) {
-        pad_8 |= 4;
+        m_flags |= 4;
     }
 }
 
@@ -1451,7 +1451,7 @@ void AnmBase::getIndex_Alpha(unsigned long& index, float& blend, float time, uns
 
 void AnmVec::update(float step) {
     AnmBase::update(step);
-    if (pad_8 & 2) {
+    if (m_flags & 2) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
@@ -1462,14 +1462,14 @@ AnmVec::AnmVec() { clear(); }
 
 void AnmF32::update(float step) {
     AnmBase::update(step);
-    if (pad_8 & 2) {
+    if (m_flags & 2) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
 
 void AnmCol::update(float step) {
     AnmBase::update(step);
-    if (pad_8 & 2) {
+    if (m_flags & 2) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
@@ -1479,7 +1479,7 @@ void AnmF32::append(float time, float value, CV_TYPE type) {
     if (!m_keys.empty() && time < m_keys.back()) {
         time = m_keys.back();
     }
-    pad_8 |= 2;
+    m_flags |= 2;
     m_keys.push_back(time);
     pad_60 = time;
     m_values.push_back(value);
@@ -1491,7 +1491,7 @@ void AnmVec::append(float time, const mm::Vec3& value, CV_TYPE type) {
     if (!m_keys.empty() && time < m_keys.back()) {
         time = m_keys.back();
     }
-    pad_8 |= 2;
+    m_flags |= 2;
     m_keys.push_back(time);
     pad_60 = time;
     m_values.push_back(value);
@@ -1503,7 +1503,7 @@ void AnmCol::append(float time, const mm::Col4& value, CV_TYPE type) {
     if (!m_keys.empty() && time < m_keys.back()) {
         time = m_keys.back();
     }
-    pad_8 |= 2;
+    m_flags |= 2;
     m_keys.push_back(time);
     pad_60 = time;
     m_values.push_back(value);
@@ -1997,7 +1997,7 @@ void MdlstmObj::OnResEvent(const IResEvent::PARAM& param) {
     }
 }
 
-MdlstmManager::MdlstmManager() : pad_10(0), pad_14(0), pad_3c018(0) {}
+MdlstmManager::MdlstmManager() : m_flags(0), pad_14(0), pad_3c018(0) {}
 
 void MdlstmManager::clear() {
     mm::mtl::Singleton<MdlstmData>::getPtr()->clear();
@@ -2012,7 +2012,7 @@ void MdlstmManager::clear() {
     pad_3e028 = 0;
     pad_3e02c = 0;
     pad_3e030 = 0;
-    pad_10 = 0;
+    m_flags = 0;
     pad_14 = 0;
 }
 
@@ -2043,7 +2043,7 @@ float MdlstmManager::getNextCutFrame(float frame) {
 
 // m_active stays sorted by frame: the new object goes in front of the first later one
 void MdlstmManager::load(float frame, const char* name, unsigned int id, bool flag) {
-    if (!(pad_10 & 1)) {
+    if (!(m_flags & 1)) {
         return;
     }
     MdlstmObj* obj = &m_objs[pad_3c018++];
@@ -2270,7 +2270,7 @@ void LipsyncRes::OnResEvent(const IResEvent::PARAM& param) {
     m_flags &= ~1;
 }
 
-LipsyncManager::LipsyncManager() : pad_10(0), m_curRes(nullptr), m_csv(nullptr) {}
+LipsyncManager::LipsyncManager() : m_flags(0), m_curRes(nullptr), m_csv(nullptr) {}
 
 void LipsyncManager::load(const char* name) {
     LipsyncRes* found = nullptr;
@@ -2300,18 +2300,18 @@ void LipsyncManager::clear() {
         m_csv = nullptr;
     }
     pad_68 = "";
-    pad_10 = 0;
+    m_flags = 0;
 }
 
 bool LipsyncManager::setTarget(const char* path) {
-    if (!(pad_10 & 1)) {
+    if (!(m_flags & 1)) {
         return false;
     }
     int size;
     const void* data = m_curRes->searchCsv(path, size);
     if (data == nullptr) {
         pad_68 = "";
-        pad_10 &= ~2;
+        m_flags &= ~2;
         return false;
     }
     if (m_csv == nullptr) {
@@ -2319,7 +2319,7 @@ bool LipsyncManager::setTarget(const char* path) {
     }
     m_csv->Load(mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, data, size);
     pad_68 = path;
-    pad_10 |= 2;
+    m_flags |= 2;
     return true;
 }
 
@@ -3190,22 +3190,22 @@ void CamHands::update(const FrameInfo& info) {
     if (m_flags & 1) {
         calcFollowPos();
     }
-    if (m_anmPos.pad_8 & 2) {
+    if (m_anmPos.m_flags & 2) {
         m_anmPos.update(step);
         pad_10 = m_anmPos.m_value;
     }
     if (m_flags & 6) {
         calcFollowTar();
     }
-    if (m_anmTar.pad_8 & 2) {
+    if (m_anmTar.m_flags & 2) {
         m_anmTar.update(step);
         pad_20 = m_anmTar.m_value;
     }
-    if (m_anmFov.pad_8 & 2) {
+    if (m_anmFov.m_flags & 2) {
         m_anmFov.update(step);
         pad_30 = m_anmFov.m_value;
     }
-    if (m_anmRotZ.pad_8 & 2) {
+    if (m_anmRotZ.m_flags & 2) {
         m_anmRotZ.update(step);
         pad_34 = m_anmRotZ.m_value;
     }
@@ -3355,7 +3355,7 @@ CamMotion::~CamMotion() {
 void CamMotion::stop() {
     m_player.stop();
     m_playerEff.stop();
-    if (pad_40 & 1) {
+    if (m_flags & 1) {
         if (pad_48 != nullptr) {
             mm::mtl::Singleton<MotstmManager>::getPtr()->free(pad_48);
         }
@@ -3365,16 +3365,16 @@ void CamMotion::stop() {
     }
     pad_48 = nullptr;
     pad_50 = nullptr;
-    pad_40 &= ~6;
+    m_flags &= ~6;
     fw::RenderParam::fn_710018FFB0(false);
     fw::RenderParam::fn_7100190010(0.0f);
 }
 
 void CamMotion::update(const FrameInfo& info) {
-    if (pad_40 & 2) {
+    if (m_flags & 2) {
         m_player.update(info.m_step);
     }
-    if (pad_40 & 4) {
+    if (m_flags & 4) {
         m_playerEff.update(info.m_step);
     }
 }
@@ -6013,11 +6013,11 @@ void StatusManager::log(const char*, const char* format, ...) {
 namespace event {
 
 DofManager::DofManager()
-    : pad_10(0), pad_14(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
+    : pad_10(0), m_flags(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
       pad_30(0.1f), pad_34(5.0f), pad_38(0.6f), pad_3c(4.0f), pad_40(1.0f), pad_44(0), pad_48(false), pad_50("") {}
 
 void DofManager::update() {
-    if (!(pad_14 & 1)) return;
+    if (!(m_flags & 1)) return;
     if (pad_28) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
@@ -6033,10 +6033,10 @@ void DofManager::update() {
         acc.setDoFBlend(pad_40);
         acc.setDofPixlLv(pad_44);
         acc.setDofHLvMode(pad_48);
-        pad_14 &= ~2;
+        m_flags &= ~2;
     } else {
         if (pad_18 == 0) return;
-        if (pad_14 & 2) pad_20 = calcDist(pad_18, pad_1c);
+        if (m_flags & 2) pad_20 = calcDist(pad_18, pad_1c);
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
         acc.setDOFOverride(true);
@@ -6051,7 +6051,7 @@ void DofManager::update() {
         acc.setDoFBlend(pad_40);
         acc.setDofPixlLv(pad_44);
         acc.setDofHLvMode(pad_48);
-        pad_14 &= ~2;
+        m_flags &= ~2;
     }
 }
 
@@ -6176,7 +6176,7 @@ void DofManager::playSimple(int type, int id) {
     int pixelLv = (short)Bdat::getValCheck(fp, "pixelLv", id, 5);
     bool hlv = (short)Bdat::getValCheck(fp, "hlv", id, 5) > 0;
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "name", id, 7));
-    pad_14 |= 3;
+    m_flags |= 3;
     pad_28 = true;
     pad_2c = type;
     pad_30 = foMin.real;
@@ -8002,7 +8002,7 @@ void GroupManager::OnEventProc(event::MSG_TYPE msg) {
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
-    if (!(pad_10 & 1)) {
+    if (!(m_flags & 1)) {
         return false;
     }
     const char* path = m_maker.makePath(name);
@@ -8011,9 +8011,9 @@ bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
     }
     bool found = mm::mtl::Singleton<LipsyncManager>::getPtr()->setTarget(path);
     if (found) {
-        pad_10 |= 2;
+        m_flags |= 2;
     } else {
-        pad_10 &= ~2;
+        m_flags &= ~2;
     }
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkip()) {
         return found;
@@ -9323,10 +9323,10 @@ void SeamlessManager::OnEventProc(event::MSG_TYPE msg) {
 
 SkipManager::SkipManager() : m_flags(0), pad_14(0), m_endFrame(-1.0f) {}
 
-BgmManager::BgmManager() : pad_10(0), pad_14(0), m_volume(0), pad_60(), pad_7c(0), pad_80() {}
+BgmManager::BgmManager() : m_flags(0), pad_14(0), m_volume(0), pad_60(), pad_7c(0), pad_80() {}
 
 void BgmManager::changeVolume(float volume, float time) {
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         mm::clampSelf(volume, 0.0f, 1.0f);
         m_volume = volume;
         gf::EventBgmSetup setup;
@@ -9338,20 +9338,20 @@ void BgmManager::changeVolume(float volume, float time) {
 
 // 1.0.0 has it out of line (event::BgmManager::clear); 3.0.1 keeps only OnEventProc's inlined copies
 inline void BgmManager::clear() {
-    if (pad_10 & 0x22) {
+    if (m_flags & 0x22) {
         gf::EventBgmSetup setup;
         float fade = mm::mtl::Singleton<FrameManager>::getPtr()->m_pauseBits != 0 ? 0.0f : (1.0f / 3.0f);
-        bool flag = pad_10 & 1;
+        bool flag = m_flags & 1;
         setup.pad_4c = fade;
         setup.pad_62 = true;
         setup.pad_63 = false;
         setup.pad_61 = flag;
         gf::GfGameEvent::stopBgm(setup);
-        pad_10 &= ~0x22;
+        m_flags &= ~0x22;
     }
     pad_18 = "";
     pad_7c = 0;
-    pad_10 = 0;
+    m_flags = 0;
 }
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
@@ -9659,7 +9659,7 @@ DebugManager::DebugManager() : m_flags(0), pad_224(0), m_reserved268(false) {}
 
 // out of line: Singleton<DebugManager>::getPtr registers it with __cxa_atexit (D2 0x7100149758, a bare ret)
 
-MovieManager::MovieManager() : pad_10(0), pad_118(false), pad_220(-1) {}
+MovieManager::MovieManager() : m_flags(0), pad_118(false), pad_220(-1) {}
 
 // out of line: Singleton<MovieManager>::getPtr registers it with __cxa_atexit (D2 0x710014B038, a bare ret)
 
@@ -10488,7 +10488,7 @@ void CamEvaPlayerEff::play(void* data) {
 
 void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4, float p5, int frame, bool flag,
                       const char* name) {
-    pad_14 |= 3;
+    m_flags |= 3;
     pad_18 = type;
     pad_1c = p0;
     pad_20 = p0;
@@ -10505,7 +10505,7 @@ void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4
 
 void DofManager::stop() {
     unsigned char* fp = Bdat::getFP("EVT_dof");
-    pad_14 = 0;
+    m_flags = 0;
     pad_18 = 1;
     Bdat::uVal val;
     val.ulong = Bdat::getValCheck(fp, "dist", Bdat::getIdTop(fp), 8);
@@ -10659,9 +10659,9 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
     VoiceManager* voice = mm::mtl::Singleton<VoiceManager>::getPtr();
     bool voicePause = (m_pauseBits & 0x3c100a) != 0;
     if (voicePause) {
-        voice->pad_10 |= 4;
+        voice->m_flags |= 4;
     } else {
-        voice->pad_10 &= ~4u;
+        voice->m_flags &= ~4u;
     }
     voice->m_player.pause(voicePause);
     if (voicePause != (voice->m_oneShoter.m_flags & 1)) {
@@ -10674,7 +10674,7 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
             voice->m_oneShoter.m_flags &= ~1u;
         }
     }
-    if (mm::mtl::Singleton<MovieManager>::getPtr()->pad_10 & 4) {
+    if (mm::mtl::Singleton<MovieManager>::getPtr()->m_flags & 4) {
         bool moviePause = (m_pauseBits & 0x38300a) != 0;
         gf::GfMovieManager* movie = mm::mtl::PtrSingleton<gf::GfMovieManager>::sys();
         bool paused = movie->ispause();
@@ -10938,38 +10938,38 @@ inline void OutsiderManager::update() {
 void MovieManager::clear() {
     close();
     captureScreen(false);
-    pad_10 = 0;
+    m_flags = 0;
 }
 
 // bit 7: the scene render is in capture mode
 void MovieManager::captureScreen(bool enable) {
     if (enable) {
-        if (!(pad_10 & 0x80)) {
+        if (!(m_flags & 0x80)) {
             ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
             acc.setCaptureMode(true);
-            pad_10 |= 0x80;
+            m_flags |= 0x80;
         }
     } else {
-        if (pad_10 & 0x80) {
+        if (m_flags & 0x80) {
             ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
             acc.setCaptureMode(false);
-            pad_10 &= ~0x80;
+            m_flags &= ~0x80;
         }
     }
 }
 
 void MovieManager::update() {
-    if ((pad_10 & 0x14) == 0x14) {
+    if ((m_flags & 0x14) == 0x14) {
         if (!mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->isplaying()) {
             stop();
         }
     }
-    if (pad_10 & 0x20) {
+    if (m_flags & 0x20) {
         if (pad_228-- <= 0) {
-            pad_10 &= ~0x20;
+            m_flags &= ~0x20;
         }
     }
-    if (pad_10 & 0x40) {
+    if (m_flags & 0x40) {
         if (pad_22c-- <= 0) {
             close();
         }
@@ -10979,12 +10979,12 @@ void MovieManager::update() {
 // the debug overlay: the preloading movie's file (pad_14) or the playing one's (pad_11c) and its length in frames
 void MovieManager::render() {
     int x = (ml::DevGraph::getRootWidth() - 210) >> 1;
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         fw::debug::drawFontColor(mm::Col4(0.8f, 0.8f, 1.0f, 1.0f));
         fw::debug::drawFont(x + 25, 105, "MOVIE PRELOADING");
         fw::debug::drawFont(x + 150, 105, pad_118 ? "(OBJ)" : "");
         fw::debug::drawFont(x + 25, 120, mm::mtl::Singleton<Extend>::getPtr()->filename(pad_14.m_str));
-    } else if (pad_10 & 4) {
+    } else if (m_flags & 4) {
         fw::debug::drawFontColor(mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
         fw::debug::drawFont(x + 25, 105, "MOVIE PLAYING");
         fw::debug::drawFont(x + 150, 105, pad_118 ? "(OBJ)" : "");
@@ -11040,7 +11040,7 @@ void MovieManager::preload(const char* name, bool obj) {
         close();
         return;
     }
-    if ((pad_10 & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
+    if ((m_flags & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
         return;
     }
     mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->stop();
@@ -11054,7 +11054,7 @@ void MovieManager::preload(const char* name, bool obj) {
         mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->close();
         return;
     }
-    pad_10 = (pad_10 & ~0x43) | 3;
+    m_flags = (m_flags & ~0x43) | 3;
     pad_14 = name;
     pad_118 = obj;
 }
@@ -11076,7 +11076,7 @@ bool MovieManager::isSame(const char* a, const char* b) {
 }
 
 bool MovieManager::isLoading() const {
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         if (mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->isstandby() == false) {
             return true;
         }
@@ -11091,10 +11091,10 @@ void MovieManager::play(const char* name, bool obj, bool arg) {
         clear();
         return;
     }
-    if ((pad_10 & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
+    if ((m_flags & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
         mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->play();
         pad_11c = name;
-        pad_10 &= ~2;
+        m_flags &= ~2;
         pad_14 = "";
         pad_118 = false;
     } else {
@@ -11112,34 +11112,34 @@ void MovieManager::play(const char* name, bool obj, bool arg) {
         mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->play();
         pad_11c = name;
     }
-    pad_10 |= 5;
+    m_flags |= 5;
     if (arg) {
-        pad_10 |= 0x10;
+        m_flags |= 0x10;
     } else {
-        pad_10 &= ~0x10;
+        m_flags &= ~0x10;
     }
-    pad_10 &= ~0x60;
+    m_flags &= ~0x60;
     // an object movie has no countdown (the original stores the flags again on this path)
     if (obj) {
-        pad_10 &= ~0x20;
+        m_flags &= ~0x20;
     } else {
         pad_228 = 1;
-        pad_10 |= 0x28;
+        m_flags |= 0x28;
     }
 }
 
 void MovieManager::setScriptFlag(bool enable) {
     if (enable) {
-        pad_10 |= 0x100;
+        m_flags |= 0x100;
     } else {
-        pad_10 &= ~0x100;
+        m_flags &= ~0x100;
     }
 }
 
 bool MovieManager::isLoadedAuto(const char* name, bool obj) const {
     mm::mtl::FixStr<256> path;
     makePath(path, name);
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         if (strcmp(pad_14.m_str, path.m_str) == 0 && pad_118 == obj) {
             return mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->isstandby();
         }
@@ -11312,10 +11312,10 @@ VoicePlayer::VoicePlayer()
 
 VoiceOneShoter::VoiceOneShoter() : m_flags(0) {}
 
-VoiceManager::VoiceManager() : pad_10(0), pad_14(0) {}
+VoiceManager::VoiceManager() : m_flags(0), pad_14(0) {}
 
 void VoiceManager::preloadAuto(float frame, const char* name) {
-    if (pad_10 & 1) {
+    if (m_flags & 1) {
         const char* path = m_maker.makePath(name);
         if (path != nullptr) {
             m_player.preload(frame, mm::mtl::Singleton<Extend>::getPtr()->wav(path));
@@ -11348,7 +11348,7 @@ void VoiceManager::OnEventProc(event::MSG_TYPE msg) {
         }
         m_oneShoter.m_handles.clear();
         m_oneShoter.m_flags = 0;
-        pad_10 = 0;
+        m_flags = 0;
         break;
     case 7:
     case 8:
@@ -11367,7 +11367,7 @@ void VoiceManager::OnEventProc(event::MSG_TYPE msg) {
         }
         m_oneShoter.m_handles.clear();
         m_oneShoter.m_flags = 0;
-        pad_10 = 0;
+        m_flags = 0;
         break;
     case 14:
         m_player.update();
@@ -12304,108 +12304,108 @@ void StmPackMemory::loadStream(const char* name, const char* header, const char*
     Pack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Pack(name);
     pack->m_header.create(mtl::ALLOC_HANDLE(), header);
     pack->m_data.create(data);
-    pad_5860.push_back(pack);
+    m_packs.push_back(pack);
 }
 
 // not identical yet (4 instructions): ours hoists this+0x5860 into a register, the original indexes [this+i*8, #0x5860]
 StmPackMemory::~StmPackMemory() {
-    pad_5838 = 0;
-    pad_20 = 0;
-    pad_28 = 0;
-    pad_30.clear();
-    mtl::MemManager::deallocate(pad_10, 0, false);
-    for (unsigned long i = 0; i < pad_5860.size(); i++) {
-        Pack* pack = *pad_5860.at(i);
+    m_entry = 0;
+    m_usedPage = 0;
+    m_freePage = 0;
+    m_cuts.clear();
+    mtl::MemManager::deallocate(m_buffer, 0, false);
+    for (unsigned long i = 0; i < m_packs.size(); i++) {
+        Pack* pack = *m_packs.at(i);
         pack->m_data.clear();
         pack->m_header.clear();
         delete pack;
     }
-    pad_5860.clear();
+    m_packs.clear();
 }
 
 void StmPackMemory::update() {
-    if (!(pad_8 & 1)) {
-        for (unsigned long i = 0; i < pad_5860.size(); i++) {
-            if (pad_5860[i]->m_header.isLoading()) {
+    if (!(m_flags & 1)) {
+        for (unsigned long i = 0; i < m_packs.size(); i++) {
+            if (m_packs[i]->m_header.isLoading()) {
                 return;
             }
         }
-        if (!pad_5860[pad_58f0]->m_data.open()) {
+        if (!m_packs[m_curPack]->m_data.open()) {
             return;
         }
-        pad_18 = (mtl::MemManager::maxAllocSize(pad_c) >> 12) - 2;
-        pad_10 = mtl::MemManager::allocate(pad_c, pad_18 * 0x1000, 0x1000, "no name", 0);
-        pad_8 |= 1;
+        m_pageNum = (mtl::MemManager::maxAllocSize(m_handle) >> 12) - 2;
+        m_buffer = mtl::MemManager::allocate(m_handle, m_pageNum * 0x1000, 0x1000, "no name", 0);
+        m_flags |= 1;
     }
-    if (pad_8 & 1) {
+    if (m_flags & 1) {
         freeCut();
-        if (pad_8 & 2) {
+        if (m_flags & 2) {
             if (waitCut()) {
-                pad_8 &= ~2u;
+                m_flags &= ~2u;
             }
         } else {
-            if (pad_8 & 4) {
+            if (m_flags & 4) {
                 return;
             }
             if (loadCut()) {
-                pad_8 |= 2;
+                m_flags |= 2;
             }
         }
     }
 }
 
 bool StmPackMemory::loadCut(void* adr, unsigned long size, unsigned long page, unsigned long& next) {
-    if (!pad_5860[pad_58e8]->m_data.isSuccess()) {
+    if (!m_packs[m_readPack]->m_data.isSuccess()) {
         return false;
     }
-    unsigned long first = pad_5838;
-    int prio = pad_5860[pad_58e8]->m_header.getPrio(pad_5838);
-    unsigned long dataOfs = pad_5860[pad_58e8]->m_header.getDataOfs(pad_5838);
-    unsigned long dataSize = pad_5860[pad_58e8]->m_header.getDataSize(pad_5838);
-    pad_5848 = dataSize;
-    pad_5850 = size;
+    unsigned long first = m_entry;
+    int prio = m_packs[m_readPack]->m_header.getPrio(m_entry);
+    unsigned long dataOfs = m_packs[m_readPack]->m_header.getDataOfs(m_entry);
+    unsigned long dataSize = m_packs[m_readPack]->m_header.getDataSize(m_entry);
+    m_entrySize = dataSize;
+    m_room = size;
     if (dataSize >= size) {
         return false;
     }
-    unsigned long count = pad_5860[pad_58e8]->m_header.getCount();
-    for (unsigned long i = pad_5838 + 1; i < count; i++) {
-        if (prio != pad_5860[pad_58e8]->m_header.getPrio(i)) {
+    unsigned long count = m_packs[m_readPack]->m_header.getCount();
+    for (unsigned long i = m_entry + 1; i < count; i++) {
+        if (prio != m_packs[m_readPack]->m_header.getPrio(i)) {
             break;
         }
-        unsigned long end = pad_5860[pad_58e8]->m_header.getDataOfs(i) +
-                            pad_5860[pad_58e8]->m_header.getDataSize(i) - dataOfs;
+        unsigned long end = m_packs[m_readPack]->m_header.getDataOfs(i) +
+                            m_packs[m_readPack]->m_header.getDataSize(i) - dataOfs;
         if (end >= size) {
             break;
         }
-        pad_5838 = i;
+        m_entry = i;
         dataSize = end;
     }
     unsigned long pageEnd = page + (dataSize >> 12) + 1;
-    loadCut(adr, dataSize, first, pad_5838, page, pageEnd, prio);
+    loadCut(adr, dataSize, first, m_entry, page, pageEnd, prio);
     next = pageEnd;
-    pad_5838++;
+    m_entry++;
     return true;
 }
 
 void StmPackMemory::loadCut(void* adr, unsigned long size, unsigned long first, unsigned long last,
                             unsigned long pageStart, unsigned long pageEnd, int prio) {
-    unsigned long dataOfs = pad_5860[pad_58e8]->m_header.getDataOfs(first);
-    pad_5860[pad_58e8]->m_data.read(adr, size, dataOfs);
-    StmPackRes res(adr, size, dataOfs, first, last, pageStart, pageEnd, prio, pad_5858, pad_58e8);
-    pad_5858++;
-    pad_30.push_back(res);
+    unsigned long dataOfs = m_packs[m_readPack]->m_header.getDataOfs(first);
+    m_packs[m_readPack]->m_data.read(adr, size, dataOfs);
+    StmPackRes res(adr, size, dataOfs, first, last, pageStart, pageEnd, prio, m_readCount, m_readPack);
+    m_readCount++;
+    m_cuts.push_back(res);
 }
 
 void* StmPackMemory::adr(const char* name, unsigned long* size) {
-    for (StmPackRes* it = pad_30.begin(); it != pad_30.end(); ++it) {
-        if (!it->isLoading() && it->pad_50 == pad_58f0) {
-            for (unsigned long i = it->pad_28; i <= it->pad_30; i++) {
-                if (strcmp(name, pad_5860[pad_58f0]->m_header.getPath(i)) == 0) {
-                    it->pad_0++;
+    for (StmPackRes* it = m_cuts.begin(); it != m_cuts.end(); ++it) {
+        if (!it->isLoading() && it->m_pack == m_curPack) {
+            for (unsigned long i = it->m_first; i <= it->m_last; i++) {
+                if (strcmp(name, m_packs[m_curPack]->m_header.getPath(i)) == 0) {
+                    it->m_refCount++;
                     if (size != nullptr) {
-                        *size = pad_5860[pad_58f0]->m_header.getDataSize(i);
+                        *size = m_packs[m_curPack]->m_header.getDataSize(i);
                     }
-                    return it->getFileAdr(pad_5860[pad_58f0]->m_header.getDataOfs(i));
+                    return it->getFileAdr(m_packs[m_curPack]->m_header.getDataOfs(i));
                 }
             }
         }
@@ -12416,18 +12416,18 @@ void* StmPackMemory::adr(const char* name, unsigned long* size) {
 void StmPackMemory::render(const mm::Rect<int>& rect, float alpha) {}
 
 void StmPackMemory::free(void* p, int) {
-    for (StmPackRes* it = pad_30.begin(); it != pad_30.end(); ++it) {
-        if (!(it->pad_4 & 1) && it->pad_10 <= reinterpret_cast<unsigned long>(p) &&
-            reinterpret_cast<unsigned long>(p) < it->pad_10 + it->pad_18) {
-            it->pad_4 |= 2;
-            it->pad_0--;
+    for (StmPackRes* it = m_cuts.begin(); it != m_cuts.end(); ++it) {
+        if (!(it->m_flags & 1) && it->m_adr <= reinterpret_cast<unsigned long>(p) &&
+            reinterpret_cast<unsigned long>(p) < it->m_adr + it->m_size) {
+            it->m_flags |= 2;
+            it->m_refCount--;
             return;
         }
     }
 }
 
 bool StmPackMemory::isLoadingPrio(float prio) const {
-    if (pad_58e8 <= pad_58f0 && pad_5840 <= prio) {
+    if (m_readPack <= m_curPack && m_prio <= prio) {
         return true;
     }
     return false;
@@ -12435,8 +12435,8 @@ bool StmPackMemory::isLoadingPrio(float prio) const {
 
 // the original checks the index twice: a first lookup's value is unused
 bool StmPackMemory::isFailure() const {
-    pad_5860[pad_58e8];
-    return pad_5860[pad_58e8]->m_data.pad_90 == nullptr;
+    m_packs[m_readPack];
+    return m_packs[m_readPack]->m_data.pad_90 == nullptr;
 }
 
 }  // namespace event

@@ -33,33 +33,33 @@ public:
     // so it takes no this); returns true (w0 = 1 on its only path)
     static bool makePath(mm::mtl::FixStr<256>& path, const char* name);
     // setScriptFlag's bit; the name is not the original's
-    bool isScriptFlag() const { return (pad_10 & 0x100) != 0; }
+    bool isScriptFlag() const { return (m_flags & 0x100) != 0; }
     // 2.0.0's MovieManager::stop (0x7100111C14, 0x38 bytes); 3.0.1 inlines it everywhere (clear, update,
     // SkipManager::skip): when bit 1 or 2 is set, drops bits 3/5 (with bit 3), starts the 0x22c countdown at 2 and
     // swaps bits 1, 2, 5 for bit 6
     void stop() {
-        if (pad_10 & 6) {
-            if (pad_10 & 8) {
-                pad_10 &= ~0x28;
+        if (m_flags & 6) {
+            if (m_flags & 8) {
+                m_flags &= ~0x28;
             }
             pad_22c = 2;
-            pad_10 = (pad_10 & ~0x66) | 0x40;
+            m_flags = (m_flags & ~0x66) | 0x40;
         }
     }
     // 2.0.0's MovieManager::close (stop, then the GfMovieManager movie stopped and closed when bit 0 is set, bits 0
     // and 6 dropped); 3.0.1 inlines it (clear, update)
     void close() {
         stop();
-        if (pad_10 & 1) {
+        if (m_flags & 1) {
             mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->stop();
             mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->close();
         }
-        pad_10 &= ~0x41;
+        m_flags &= ~0x41;
     }
     // true when both names are the same path, each given a leading '/' when it has none
     static bool isSame(const char* a, const char* b);
     // fields the constructor initializes; what they hold is not known yet
-    unsigned int pad_10;
+    unsigned int m_flags;  // a bit set its code tests and sets (the name is not the original's)
     mm::mtl::FixStr<256> pad_14;
     bool pad_118;
     mm::mtl::FixStr<256> pad_11c;

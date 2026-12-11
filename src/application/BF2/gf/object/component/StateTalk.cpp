@@ -94,7 +94,7 @@ void StateTalk::setCollideNpcMob(bool collide) {
 
 void StateTalk::seqWaitTalkEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& info) {
     m_execCmd.update(info.m_deltaTime);
-    if (owner.pad_100) {
+    if (owner.m_talking) {
         return;
     }
     if (owner.m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && owner.m_turnCmd.m_info.pad_c >= 0.0f &&

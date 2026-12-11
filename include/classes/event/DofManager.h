@@ -40,7 +40,7 @@ public:
     // fields play() sets; what they hold is not known yet (play(int, int) reads them from EVT_dof's "dist", "range",
     // "pixel", "lens", "strength", "blend" columns, in that order)
     unsigned int pad_10;
-    unsigned int pad_14;  // bits 0 and 1 set by play
+    unsigned int m_flags;  // bits 0 and 1 set by play (the name is not the original's)
     int pad_18;  // play's type
     float pad_1c;  // play's first float (twice: 0x1c and 0x20)
     float pad_20;

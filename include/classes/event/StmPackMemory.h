@@ -26,8 +26,8 @@ public:
 
     // inline: no constructor symbol (MotstmManager::create's inlined copy clears every field)
     explicit StmPackMemory(const mtl::ALLOC_HANDLE& handle)
-        : pad_8(0), pad_c(handle), pad_10(nullptr), pad_18(0), pad_20(0), pad_28(0), pad_5838(0), pad_5840(0),
-          pad_5848(0), pad_5850(0), pad_5858(0), pad_58e8(0), pad_58f0(0) {}
+        : m_flags(0), m_handle(handle), m_buffer(nullptr), m_pageNum(0), m_usedPage(0), m_freePage(0), m_entry(0),
+          m_prio(0), m_entrySize(0), m_room(0), m_readCount(0), m_readPack(0), m_curPack(0) {}
     virtual ~StmPackMemory();  // slot 0
     virtual void update();  // slot 2
     virtual void render(mm::Rect<int> const&, float);  // slot 3
@@ -41,15 +41,16 @@ public:
     // 1.0.0's StmPackMemory::freeCut (0x71000A41B4, out of line there; 3.0.1 inlines it in update): drops the oldest
     // cut once it was freed and waited for, or when it belongs to an earlier pack
     void freeCut() {
-        if (!pad_30.empty()) {
-            StmPackRes& res = *pad_30.begin();
-            if (((res.pad_4 & 2) && res.pad_0 <= 0 && (res.pad_8 < 0 || res.pad_8-- == 0)) || res.pad_50 < pad_58f0) {
-                unsigned long pageEnd = res.pad_40;
-                pad_30.erase(pad_30.begin());
-                if (pad_30.empty()) {
-                    pad_20 = pageEnd;
+        if (!m_cuts.empty()) {
+            StmPackRes& res = *m_cuts.begin();
+            if (((res.m_flags & 2) && res.m_refCount <= 0 && (res.m_wait < 0 || res.m_wait-- == 0)) ||
+                res.m_pack < m_curPack) {
+                unsigned long pageEnd = res.m_pageEnd;
+                m_cuts.erase(m_cuts.begin());
+                if (m_cuts.empty()) {
+                    m_usedPage = pageEnd;
                 } else {
-                    pad_20 = pad_30.begin()->pad_38;
+                    m_usedPage = m_cuts.begin()->m_pageStart;
                 }
             }
         }
@@ -65,29 +66,30 @@ public:
                  unsigned long pageEnd, int prio);
     // 1.0.0's StmPackMemory::isBusy (0x71000A3D14, out of line there): a pack's data still reading
     bool isBusy() {
-        for (unsigned long i = 0; i < pad_5860.size(); i++) {
-            if (pad_5860[i]->m_data.isBusy()) {
+        for (unsigned long i = 0; i < m_packs.size(); i++) {
+            if (m_packs[i]->m_data.isBusy()) {
                 return true;
             }
         }
         return false;
     }
 
-    unsigned int pad_8;  // flags: bit 0 the buffer is allocated, bit 1 waiting for a cut, bit 2 stop
-    mtl::ALLOC_HANDLE pad_c;  // MotstmManager::create's handle
-    void* pad_10;  // the buffer the destructor deallocates
-    unsigned long pad_18;  // its size in 0x1000-byte pages
-    unsigned long pad_20;  // first page still in use (freeCut moves it on)
-    unsigned long pad_28;  // next free page (loadCut moves it on)
-    mm::mtl::FixedVector<StmPackRes, 256> pad_30;  // the cuts read into the buffer
-    unsigned long pad_5838;  // the current pack's next entry to read
-    unsigned int pad_5840;  // isLoadingPrio compares it with the priority
-    unsigned long pad_5848;  // the size loadCut found for its first entry
-    unsigned long pad_5850;  // the room loadCut had for it
-    unsigned int pad_5858;  // counts the reads, each StmPackRes keeps its number
-    mm::mtl::FixedVector<Pack*, 16> pad_5860;  // loadStream's packs
-    unsigned long pad_58e8;  // index of the pack isFailure checks
-    unsigned long pad_58f0;  // index of the current pack
+    // the fields' names are not the original's (their roles, from the code below and in CharaObj.cpp)
+    unsigned int m_flags;  // flags: bit 0 the buffer is allocated, bit 1 waiting for a cut, bit 2 stop
+    mtl::ALLOC_HANDLE m_handle;  // MotstmManager::create's handle
+    void* m_buffer;  // the buffer the destructor deallocates
+    unsigned long m_pageNum;  // its size in 0x1000-byte pages
+    unsigned long m_usedPage;  // first page still in use (freeCut moves it on)
+    unsigned long m_freePage;  // next free page (loadCut moves it on)
+    mm::mtl::FixedVector<StmPackRes, 256> m_cuts;  // the cuts read into the buffer
+    unsigned long m_entry;  // the current pack's next entry to read
+    unsigned int m_prio;  // isLoadingPrio compares it with the priority
+    unsigned long m_entrySize;  // the size loadCut found for its first entry
+    unsigned long m_room;  // the room loadCut had for it
+    unsigned int m_readCount;  // counts the reads, each StmPackRes keeps its number
+    mm::mtl::FixedVector<Pack*, 16> m_packs;  // loadStream's packs
+    unsigned long m_readPack;  // index of the pack loadCut reads from (isFailure checks it)
+    unsigned long m_curPack;  // index of the current pack
 };
 }  // namespace event
 

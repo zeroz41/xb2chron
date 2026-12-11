@@ -148,9 +148,9 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
         MsgPcFieldNotifyAction& action = static_cast<MsgPcFieldNotifyAction&>(msg);
         switch (action.m_action) {
         case 0:
-            if (!pad_100 && GfGameManager::isTalkOK() &&
+            if (!m_talking && GfGameManager::isTalkOK() &&
                 (m_hfsm.m_pState == nullptr || m_hfsm.m_pState->m_stateID != 6)) {
-                pad_100 = true;
+                m_talking = true;
                 m_depopMeter.m_enabled = false;
                 if (m_hfsm.m_pState == nullptr || m_hfsm.m_pState->m_stateID != 6) {
                     m_hfsm.setState(6);
@@ -159,8 +159,8 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
             }
             break;
         case 1:
-            if (pad_100) {
-                pad_100 = false;
+            if (m_talking) {
+                m_talking = false;
                 m_depopMeter.m_enabled = true;
             }
             break;
@@ -183,7 +183,7 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
         result = true;
         break;
     case MsgObjectGetVelocity::ID:
-        static_cast<MsgObjectGetVelocity&>(msg).m_velocity = pad_f0;
+        static_cast<MsgObjectGetVelocity&>(msg).m_velocity = m_velocity;
         result = true;
         break;
     }
@@ -193,7 +193,7 @@ bool GfComBehaviorNpc::recieveMessage(fw::MessageObject* from, fw::Message& msg)
 void GfComBehaviorNpc::procMsgPcFieldGetAccessType(fw::MessageObject* from, MsgPcFieldGetAccessType& msg) {
     msg.m_type = 2;
     msg.m_enable = false;
-    if (pad_100 || !GfGameManager::isTalkOK()) {
+    if (m_talking || !GfGameManager::isTalkOK()) {
         return;
     }
     if (m_hfsm.m_pState != nullptr && m_hfsm.m_pState->m_stateID == 6) {
@@ -263,24 +263,24 @@ void GfComBehaviorNpc::procMsgGameLipAction(fw::MessageObject* from, MsgGameLipA
 mm::mtl::RTTI GfComBehaviorNpc::m_rtti("GfComBehaviorNpc", &GfComBehavior::m_rtti, nullptr);
 
 GfComBehaviorNpc::GfComBehaviorNpc()
-    : pad_b8(nullptr), m_goalPos(mm::Vec3::zero), m_reactionRot(mm::Quat::identity), m_playerDistSq(1e12f),
-      m_playerDistYSq(1e12f), pad_f0(mm::Vec3::zero), pad_100(false), pad_101(false),
+    : m_navObj(nullptr), m_goalPos(mm::Vec3::zero), m_reactionRot(mm::Quat::identity), m_playerDistSq(1e12f),
+      m_playerDistYSq(1e12f), m_velocity(mm::Vec3::zero), m_talking(false), pad_101(false),
       m_hfsm(fw::Allocator::getProcAllocator()), m_buildingFsm(true), pad_198(nullptr), m_menuContext(nullptr),
       m_stuckMeter(nullptr), m_depopMeter(nullptr), m_moveSpeed(nullptr),
       m_lookIk(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_localSteer(nullptr) {
-    fw::NaviManager::sys()->releaseObject(pad_b8);
-    pad_b8 = nullptr;
-    pad_b8 = fw::NaviManager::sys()->createObject();
-    if (pad_b8 != nullptr) {
-        pad_b8->setMeshNum(0);
-        pad_b8->m_flags |= 2;
+    fw::NaviManager::sys()->releaseObject(m_navObj);
+    m_navObj = nullptr;
+    m_navObj = fw::NaviManager::sys()->createObject();
+    if (m_navObj != nullptr) {
+        m_navObj->setMeshNum(0);
+        m_navObj->m_flags |= 2;
     }
 }
 
 GfComBehaviorNpc::~GfComBehaviorNpc() {
     cleanup();
-    fw::NaviManager::sys()->releaseObject(pad_b8);
-    pad_b8 = nullptr;
+    fw::NaviManager::sys()->releaseObject(m_navObj);
+    m_navObj = nullptr;
 }
 
 void GfComBehaviorNpc::cleanup() {
@@ -326,25 +326,25 @@ fw::ColiMoveObject* GfComBehaviorNpc::getColiObject() const {
 }
 
 void GfComBehaviorNpc::updateNaviMeshObj(float deltaTime) {
-    if (pad_b8 != nullptr && (pad_b8->m_flags & 2)) {
+    if (m_navObj != nullptr && (m_navObj->m_flags & 2)) {
         const mm::Vec3& pos = getPos();
-        pad_b8->setBeginPos(pos);
-        pad_b8->setEndPos(m_goalPos);
-        pad_b8->setMoveSpd(m_bdatInfo.m_moveSpeed * deltaTime);
+        m_navObj->setBeginPos(pos);
+        m_navObj->setEndPos(m_goalPos);
+        m_navObj->setMoveSpd(m_bdatInfo.m_moveSpeed * deltaTime);
     }
 }
 
 void GfComBehaviorNpc::update(const fw::UpdateInfo& info) {
-    if (!pad_100) {
+    if (!m_talking) {
         m_lookIk.update(info.m_deltaTime);
     }
-    pad_f0.z = 0.0f;
-    pad_f0.x = 0.0f;
+    m_velocity.z = 0.0f;
+    m_velocity.x = 0.0f;
     fw::ColiMoveObject* coli = getColiObject();
     if (coli != nullptr && !coli->testAttribute(static_cast<fw::ColiAtrr>(0)) && coli->m_followType != 0) {
-        pad_f0.y += info.m_deltaTime * -9.8f;
+        m_velocity.y += info.m_deltaTime * -9.8f;
     } else {
-        pad_f0.y = 0.0f;
+        m_velocity.y = 0.0f;
     }
     if (gmk::isPlayerExist()) {
         GfObjAcc acc(getObj());
@@ -367,12 +367,12 @@ void GfComBehaviorNpc::update(const fw::UpdateInfo& info) {
     }
     m_hfsm.update(&info);
     if (fw::ColiMoveObject* moving = getColiObject()) {
-        moving->setDir(info.m_deltaTime * pad_f0);
+        moving->setDir(info.m_deltaTime * m_velocity);
     }
     m_stuckMeter.update(info.m_deltaTime);
     m_turnCmd.update(info.m_deltaTime);
     m_pluginManager.update(info);
-    if (pad_f0.x != 0.0f && pad_f0.z != 0.0f) {
+    if (m_velocity.x != 0.0f && m_velocity.z != 0.0f) {
         GfFieldLocalSteer::UpdateInfo steerInfo;
         steerInfo.pad_0 = m_goalPos;
         steerInfo.pad_10 = info.m_deltaTime;
@@ -433,11 +433,11 @@ void GfComBehaviorNpc::init(bool moving) {
             coli->setPriority(900);
         }
     }
-    if (pad_b8 != nullptr) {
+    if (m_navObj != nullptr) {
         if (moving) {
-            pad_b8->m_flags |= 2;
+            m_navObj->m_flags |= 2;
         } else {
-            pad_b8->m_flags &= ~2;
+            m_navObj->m_flags &= ~2;
         }
     }
 }
@@ -450,12 +450,12 @@ void GfComBehaviorNpc::validateLocalSteer(npc::STATE_ID state) {
 }
 
 // walks toward m_goalPos as GfComBehaviorMob::moveToGoal does: the speed and navigation object first, the
-// velocity's ground part into pad_f0, then a tenth of the way turned into m_reactionRot, which goes to the frame
+// velocity's ground part into m_velocity, then a tenth of the way turned into m_reactionRot, which goes to the frame
 void GfComBehaviorNpc::moveToGoal(float deltaTime) {
     m_moveSpeed.update(deltaTime);
     updateNaviMeshObj(deltaTime);
     mm::Vec3 dir(0.0f, 0.0f, 0.0f);
-    if (!getMoveVec(dir, pad_b8)) {
+    if (!getMoveVec(dir, m_navObj)) {
         const mm::Vec3& pos = getPos();
         dir = m_goalPos - pos;
         dir.y = 0.0f;
@@ -467,12 +467,12 @@ void GfComBehaviorNpc::moveToGoal(float deltaTime) {
             setup->getRTTI()->isKindOf(&GfObjSetupNpc::m_rtti) ? static_cast<GfObjSetupNpc*>(setup) : nullptr;
         dir *= m_moveSpeed.m_speed * 0.2777778f * npc->m_initialScale.x;
     }
-    pad_f0.x = dir.x;
-    pad_f0.z = dir.z;
+    m_velocity.x = dir.x;
+    m_velocity.z = dir.z;
     if (m_localSteer.m_info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        m_localSteer.apply(pad_f0, pad_f0);
+        m_localSteer.apply(m_velocity, m_velocity);
     }
-    float goal = atan2f(pad_f0.x, pad_f0.z);
+    float goal = atan2f(m_velocity.x, m_velocity.z);
     fw::Transform& transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getFrame()->getWorldTransformForWrite();
     mm::Vec3 front = transform.rotation.rotate(mm::Vec3::unitZ);
     float cur = atan2f(front.x, front.z);
@@ -540,7 +540,7 @@ void GfComBehaviorNpc::execTurnCmdToPos(const mm::Vec3& pos) {
 
 void GfComBehaviorNpc::execTurnCmdToGoal() {
     mm::Vec3 pos;
-    if (getMoveVec(pos, pad_b8)) {
+    if (getMoveVec(pos, m_navObj)) {
         pos += getPos();
     } else {
         pos = m_goalPos;
@@ -639,7 +639,7 @@ template <typename T>
 void StateAreaMove<T>::seqMoveToGoal(T& owner, const fw::UpdateInfo& info) {
     m_execCmd.update(info.m_deltaTime);
     if (m_execCmd.m_done) {
-        if (!canGetMoveVec(owner.pad_b8)) {
+        if (!canGetMoveVec(owner.m_navObj)) {
             m_seq = &StateAreaMove::seqInitGoalPos;
             return;
         }

@@ -106,15 +106,18 @@ public:
 
     OpenParam m_param;               // 0x28
     unsigned int m_index;            // 0x80: the button being challenged
-    unsigned int pad_84;
+    // m_mashCount, m_seqId, m_seqIndex, m_ctrls, m_frame, m_elapsed and m_doneMask have role names from their uses
+    // (none is the original's)
+    unsigned int m_mashCount;        // 0x84: the presses counted against the button's m_mashingCount
     unsigned int pad_88;
     unsigned int pad_8C;
-    unsigned int pad_90;
-    unsigned int pad_94;
+    unsigned int m_seqId;            // 0x90: the BDAT_MNU_BtnChallengeSeq row seqCheckSequence follows (0: none)
+    unsigned int m_seqIndex;         // 0x94: the row's challenge column being run ("challenge%02d" of it + 1)
     unsigned int m_score;            // 0x98: what nextChallenge reports
     float m_speedFactor;             // 0x9C
     GfMenuSequence<GfMenuObjButtonChallenge2, 8> m_seq;  // 0xA0
-    mm::mtl::FixedVector<unsigned int, 4> pad_330;
+    // 0x330: the GfMenuObjUtil::startCtrl animations the sequences wait for (dropped once not busy)
+    mm::mtl::FixedVector<unsigned int, 4> m_ctrls;
     mm::mtl::FixedVector<float, 1> pad_348;  // 0x348: seqMoveMashing keeps m_ctrl0's latest value in it
     bool pad_358;
     bool m_resultSent;               // 0x359: nextChallenge sent the result
@@ -127,10 +130,10 @@ public:
     short m_hitSize;                 // 0x3B0: POL_challenge_hit_a@01's size
     short m_ringSize;                // 0x3B2: POL_ring_v2@01's size
     Ring m_rings[3];                 // 0x3B8: LAY_challenge_v2@01-03 (seqRunningV2 indexes them by button)
-    unsigned int pad_490;            // 0x490: seqWaitMashingV2 counts frames in it up to pad_498
-    float pad_494;
+    unsigned int m_frame;            // 0x490: seqWaitMashingV2 counts frames in it up to pad_498
+    float m_elapsed;                 // 0x494: seqRunningV2's scaled seconds (m_frame is it at 30 fps)
     unsigned int pad_498;
-    unsigned int pad_49C;
+    unsigned int m_doneMask;         // 0x49C: a bit per button whose ring has finished
     bool pad_4A0;
 };
 }  // namespace gf

@@ -1552,7 +1552,7 @@ void GmkNpcIdInfo::update(float, bool flag) {
                 break;
             case 6:
                 if (gf::GfComBehaviorNpc* behavior = obj->getComponent<gf::GfComBehaviorNpc>(gf::GFCOM_SLOT_BEHAVIOR)) {
-                    if (behavior->pad_100) {
+                    if (behavior->m_talking) {
                         return;
                     }
                 }

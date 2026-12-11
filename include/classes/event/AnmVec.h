@@ -30,7 +30,7 @@ public:
         m_value.z = 0.0f;
     }
     // 1.0.0's AnmVec::update(float) (0x7100092790): the curve advanced, then m_value evaluated again at the current
-    // time while bit 1 of pad_8 is set; inline in 3.0.1
+    // time while bit 1 of m_flags is set; inline in 3.0.1
     void update(float step);
     unsigned int pad_1d8;
     mm::Vec3 m_value;  // @0x1E0 (CamObj's constructor clears it; the name is not the original's)

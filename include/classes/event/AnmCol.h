@@ -25,7 +25,7 @@ public:
         m_value = mm::Col4(0.0f, 0.0f, 0.0f, 1.0f);
     }
     // 1.0.0's AnmCol::update(float) (0x7100092F08): the curve advanced, then m_value evaluated again at the current
-    // time while bit 1 of pad_8 is set; inlined everywhere in 3.0.1
+    // time while bit 1 of m_flags is set; inlined everywhere in 3.0.1
     void update(float step);
 
     mm::mtl::FixedVector<mm::Col4, 16> m_values;  // @0x78, count @0x178 (one value per key, append's Col4)

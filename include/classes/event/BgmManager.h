@@ -20,7 +20,7 @@ public:
     void render();  // OnEventProc runs it (3.0.1 symbol)
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     // fields the constructor initializes; what they hold is not known yet
-    unsigned int pad_10;
+    unsigned int m_flags;  // a bit set its code tests and sets (the name is not the original's)
     unsigned int pad_14;
     mm::mtl::FixStr<64> pad_18;
     // the volume changeVolume last asked for, clamped to 0..1; the name is not the original's
