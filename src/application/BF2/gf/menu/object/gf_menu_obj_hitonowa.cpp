@@ -1163,7 +1163,7 @@ bool GfMenuObjHitonowa::seqReturnMain(float deltaTime) {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqChangeLost() {
+bool GfMenuObjHitonowa::seqChangeLost(float deltaTime) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     ui::UIObjectAcc frame(object.m_handle, "IMG_icon_frame");
     frame.setDisp(true);

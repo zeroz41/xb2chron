@@ -198,7 +198,7 @@ public:
     // fades in each list-0 object whose alpha is 0 ("cmn_fade_emotion" "fade_in", 0.1 s apart)
     bool seqDispGet();
     // shows m_list's IMG_icon_frame at m_cursor, starts its control into m_busyCtrl, then seqChangeLost2
-    bool seqChangeLost();
+    bool seqChangeLost(float deltaTime); // a seqMoveLost job: Delegate<bool(float)> member invoker
     bool seqChangeLost2(float deltaTime);
     bool seqInLost(float deltaTime);
     bool seqInEntry(float deltaTime);
