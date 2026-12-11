@@ -454,8 +454,8 @@ GfWaveBattleWork::~GfWaveBattleWork() {
     }
 }
 
-void GfWaveBattleWork::fn_710054D9B0() {
-    m_fsmCtrl->fn_710055B980();
+void GfWaveBattleWork::fn_710054D9B0(unsigned int index0, unsigned int index1) {
+    m_fsmCtrl->fn_710055B980(index0, index1);
     if (GfWaveBattleSePlayer* sePlayer = GfGameWaveBattle::sys()->m_work->m_sePlayer) {
         sePlayer->fn_71005717E0(9);
     }

@@ -28,6 +28,17 @@ namespace gf {
 
 // fn_710055C1C0 (the search-list pick both states call) is not identical yet: lanes/p56/wip.
 
+}  // namespace gf
+
+// fn_710055C320 and fn_710055C340: the throw helpers of fn_710055BD00's and fn_710055C040's push_back (they call them
+// at the original's 0x710055C328/0x710055C1A0); this file emits them because the three units are one TU in the
+// original (the gaps between them are alignment)
+template void std::vector<gf::GF_SEARCH_OBJ*, mm::mtl::StlAllocator<gf::GF_SEARCH_OBJ*> >::__throw_length_error() const;
+template void std::vector<gf::GfWaveBattleFsmCtrl::Target*,
+                          mm::mtl::StlAllocator<gf::GfWaveBattleFsmCtrl::Target*> >::__throw_length_error() const;
+
+namespace gf {
+
 ai::State* GfWaveBattleFsmCtrl::StatePlayerNotActive::create(void* buffer) {
     return new (buffer) StatePlayerNotActive();
 }

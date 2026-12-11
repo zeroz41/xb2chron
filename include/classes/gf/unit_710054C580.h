@@ -337,6 +337,9 @@ public:
         bool m_fading;            // a target losing its validity stays the parameter's m_fadeTime
         float m_fadeTimer;
 
+        // fn_710055C040's inline construction: no target
+        Target() : m_target(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_fading(false), m_fadeTimer(0.0f) {}
+
         // GfGameTarget's inline setTarget/resetTarget, and the fading start of its StateAutoTarget::update
         void set(GF_OBJ_HANDLE* target) {
             if (m_target != target) {
@@ -377,8 +380,9 @@ public:
     const GfGameTarget::Param* getParam() const {
         return static_cast<const GfGameTarget::Param*>(m_paramList->getAdapter(0).m_entry->m_data);
     }
-    // GfWaveBattleWork's slot 2 calls it
-    void fn_710055B980();
+    // GfGameTarget::gevSwapFormation's twin: the player at index1 takes index0's place (its search follows the new
+    // player's frame, its target is reset); GfWaveBattleWork's slot 2 passes its two indices on
+    void fn_710055B980(unsigned int index0, unsigned int index1);
     // the target of the member whose object handle is handle (its 0x98 handles beside its 0xB8 targets); -1 when
     // it is not one (in its range, unit_710055B430; the wave player's access plugin asks it)
     GF_OBJ_HANDLE* fn_710055BBE0(GF_OBJ_HANDLE* handle) const;
@@ -775,6 +779,19 @@ public:
 // RTTI or donor names it (the class name is not the original's).
 class GfWaveBattleBonus {
 public:
+    // the stats in each array's order (the strings of fn_7100559DC0's MP table 501 columns: "IncreaseAttackS", ...)
+    enum { STAT_ATTACK, STAT_GUARD, STAT_SKILL, STAT_NUM };
+
+    GfWaveBattleBonus(GfWaveBattleObjWatcher* watcher);
+    ~GfWaveBattleBonus();
+    // clears the levels, the holds and the decay timer, then reads the tables (fn_7100559DC0 with reset)
+    void fn_7100559DB0(bool reset);
+    // reads MP_Common (500) "Value" rows 3..8, 33 and 34, and (reset) the starting levels from rows 0..2; then the
+    // MP table 501's increase and decrease columns at the row of the watcher's member count (fn_7100556E90)
+    void fn_7100559DC0(bool reset);
+    // every second of the decay timer: each stat not held loses its decrease (the second one above 100), a held stat
+    // only drops its hold
+    void fn_710055A4F0(const fw::UpdateInfo& info);
     // the three values (their 0x14 by 0x20 over 0x8, ...)
     int fn_710055A5E0() const;
     int fn_710055A600() const;
@@ -783,6 +800,26 @@ public:
     bool fn_710055A6A0(int& value, bool& top) const;
     bool fn_710055A6D0(int& value, bool& top) const;
     bool fn_710055A700(int& value, bool& top) const;
+    // the attack and skill levels as factors (1 + level / 1000), the guard level as 1 - level / 1000
+    float fn_710055A640() const;
+    float fn_710055A660() const;
+    float fn_710055A680() const;
+
+    // the stat's gauge value: its level over m_levelMax in m_gaugeMax units (inline: the name is not the original's)
+    int getGauge(int stat) const {
+        return m_gaugeMax[stat] * m_level[stat] / m_levelMax[stat];
+    }
+
+    // (the field names are not the original's: they follow fn_7100559DC0's table reads and the gauges)
+    GfWaveBattleObjWatcher* m_watcher;  // 0x0: the battle's object watcher (its member count picks table 501's row)
+    int m_levelMax[STAT_NUM];           // 0x8: MP_Common "Value" rows 3..5 (9990, 500, 2000 before the read)
+    int m_gaugeMax[STAT_NUM];           // 0x14: rows 6..8: the gauge's top
+    int m_level[STAT_NUM];              // 0x20
+    bool m_hold[STAT_NUM];              // 0x2C: fn_710055A140 sets it, the next decay step only clears it
+    int m_decrease[STAT_NUM][2];        // 0x30: "DecreaseAttack0"/"DecreaseAttack1", ...: the decay at most 100 / above
+    int m_increase[STAT_NUM][2];        // 0x48: "IncreaseAttackS"/"IncreaseAttackL", ...
+    float m_decayTimer;                 // 0x60: fn_710055A4F0's second
+    float m_memberRate[2];              // 0x64: MP_Common rows 34 and 33 in hundredths: fn_710055A140's rate per size
 };
 
 // Switch 2 only (Mercenaries Plus): 0x68 bytes (constructor fn_710055A730) at GfWaveBattleParty's 0x40: the fever
@@ -953,8 +990,9 @@ class GfWaveBattleWork {
 public:
     explicit GfWaveBattleWork(GfGameWaveBattle* owner);
     virtual ~GfWaveBattleWork();  // slot 0
-    // steps the 0x38 object, then has the sound-effect player play 9
-    virtual void fn_710054D9B0();  // slot 2
+    // passes its two indices to the 0x38 object, then has the sound-effect player play 9 (the original keeps w1/w2
+    // for fn_710055B980: IGfEvent::gevSwapFormation's (unsigned int, unsigned int))
+    virtual void fn_710054D9B0(unsigned int index0, unsigned int index1);  // slot 2
     // makes the battle camera and pushes it on the camera manager's first layer
     void fn_710054D1B0();
 
