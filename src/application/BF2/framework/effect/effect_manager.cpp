@@ -656,6 +656,10 @@ bool EffectManager::updateComboBall(unsigned int handle, const mm::Vec3& pos, co
 }
 
 
+EffectManager::KizunaWork::~KizunaWork() {
+    term();
+}
+
 void EffectManager::KizunaWork::term() {
     if (m_model != nullptr) {
         m_model->setDisp(false);

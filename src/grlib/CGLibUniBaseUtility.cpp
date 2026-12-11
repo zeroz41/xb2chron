@@ -1748,6 +1748,10 @@ void CGLibTexture::getDepthPixelSize(unsigned int& size, unsigned int& align, un
     align = nvnTextureBuilderGetStorageAlignment(&builder);
 }
 
+GrlDepthFormat CGLibDepthBuffer::getFormat() const {
+    return m_format;
+}
+
 void CGLibDepthBuffer::invalidate() {}
 
 
@@ -2328,6 +2332,10 @@ void CGLibDepthTarget::releaseWork() {
 
 void CGLibDepthTarget::release() {
     releaseWork();
+}
+
+void CGLibDepthTarget::setTextureInfo(float width, float height, GrlDepthFormat format, bool flag, unsigned int offset) {
+    fn_71008DF5E0(width, height, 0, format, flag, offset);
 }
 
 void CGLibDepthTarget::clearDepth(bool flag) {

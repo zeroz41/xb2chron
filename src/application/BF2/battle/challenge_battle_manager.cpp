@@ -44,6 +44,11 @@
 
 namespace btl {
 
+ChallengeBattleManager::ChallengeBattleManager()
+    : m_telopContext(nullptr), m_time(0.0f), m_stateFrameTime(0.0f), m_stateTime(0.0f), m_narrationWait(0.0f),
+      m_waveNum(0), m_waveIndex(0), m_bgmId(0), m_state(0), m_retireStep(0), m_retireResult(0), m_kind(4),
+      m_challengeId(0), m_operate(0), m_failed(0), m_timeUp(0) {}
+
 void ChallengeBattleManager::Create() {
 #line 98
     new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ChallengeBattleManager;

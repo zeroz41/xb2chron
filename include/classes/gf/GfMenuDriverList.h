@@ -17,6 +17,7 @@ class GfMenuDriverList : public ::ui::UIListInfo< ::gf::MenuDriverInfo> {
 public:
     GfMenuDriverList();
     virtual ~GfMenuDriverList();  // slot 0
+    virtual void clear();  // slot 2
     static GfMenuDriverList* create();
 
     // setupFromParty's parameter (1.0.0's symbol names the type; its field names are not the original's)

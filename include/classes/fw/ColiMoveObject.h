@@ -13,7 +13,8 @@ namespace fw {
 // table 0x7100B41140
 class ColiMoveObject : public ::fw::ColiObject {
 public:
-    ColiMoveObject() : m_dir(mm::Vec3::zero), m_moveFlags(0) {}
+    // out of line on Switch 2 (createColiCharacter calls it)
+    ColiMoveObject();
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void postUpdate();  // slot 4
     virtual void setDir(mm::Vec3 const&);  // slot 5

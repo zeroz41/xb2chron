@@ -426,8 +426,15 @@ bool GfMenuArtsAdapter::update_ArtsEnhanceDescriptionNextLv() {
     return true;
 }
 
-// update_ArtsDispLvMax: not written yet (2 words apart: the original's artsId == 0 test branches to the shared
-// "return false" block, ours past it)
+bool GfMenuArtsAdapter::update_ArtsDispLvMax() {
+    if (m_driverId == 0 || m_artsId == 0) {
+        return false;
+    }
+    if (m_level < GfDataDriverArts::getLevelMax(m_artsId)) {
+        return m_releaseIndex == 0;
+    }
+    return m_releaseIndex != 0;
+}
 
 bool GfMenuArtsAdapter::update_ArtsTextIndex() {
     if (m_driverId == 0 || m_artsId == 0 || m_level == 0) {

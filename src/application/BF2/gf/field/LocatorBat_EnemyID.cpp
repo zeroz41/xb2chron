@@ -7,6 +7,12 @@
 
 namespace gf {
 
+LocatorBat_EnemyID::LocatorBat_EnemyID(QuestID questId, unsigned short enemyId) : m_enemyId(0), m_gmkSetId(0) {
+    if (!questId.empty() && enemyId != 0) {
+        create(questId, enemyId);
+    }
+}
+
 void LocatorBat_EnemyID::create(QuestID questId, unsigned short enemyId) {
     dispose();
     m_questId = questId;

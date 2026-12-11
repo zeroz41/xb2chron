@@ -294,6 +294,24 @@ bool ColiObject::getAABB(mm::Vec3& min, mm::Vec3& max) const {
     return false;
 }
 
+void ColiObject::enter(IColiEventListener::EnterInfo const& info) {
+    // the mask is read before the listener (contact tests them in the other order)
+    unsigned int mask = m_eventMask;
+    bool wanted = m_listener != nullptr && (mask & 1) != 0;
+    if (wanted) {
+        m_listener->enter(info);
+    }
+}
+
+void ColiObject::leave(IColiEventListener::LeaveInfo const& info) {
+    // the mask is read before the listener (contact tests them in the other order)
+    unsigned int mask = m_eventMask;
+    bool wanted = m_listener != nullptr && (mask & 4) != 0;
+    if (wanted) {
+        m_listener->leave(info);
+    }
+}
+
 void ColiObject::contact(IColiEventListener::EnterInfo const& info) {
     if (m_listener != nullptr && (m_eventMask & 2)) {
         m_listener->contact(info);

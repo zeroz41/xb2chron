@@ -12,8 +12,8 @@ namespace gf {
 // table 0x7100B5F888; a fw::ForceCalculator (its m_rtti's base) whose force swings along z for a while
 class MenuForceCalculator : public fw::ForceCalculator {
 public:
-    // inline here: 1.0.0 has an out-of-line copy, 3.0.1 none (create inlines it)
-    MenuForceCalculator() : m_time(0.0f) {}
+    // out of line on Switch 2 (create calls it; 3.0.1 inlined it)
+    MenuForceCalculator();
     virtual ~MenuForceCalculator();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcForce(float, skd::DynamicsSolver const&, mm::mtl::Vector<mm::Vec3>*);  // slot 3

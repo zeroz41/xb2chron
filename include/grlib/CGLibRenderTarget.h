@@ -40,6 +40,7 @@ public:
     // unsigned short: CGLibDepthCtl's clears zero-extend what they return
     unsigned short getWidth() const;
     unsigned short getHeight() const;
+    GrlDepthFormat getFormat() const;
     // frees the texture and the memory it owns (1.0.0 names it; 3.0.1's callers inline it)
     void release();
 
@@ -198,6 +199,9 @@ public:
     // the depth buffer's size and format; flag: kept in the pool-resident cache at offset (the parameter names are
     // not the original's)
     void setTextureInfo(float width, float height, GrlDepthFormat format, bool flag, unsigned int offset);
+    // new in Switch 2: setTextureInfo's body with a word before the format (setTextureInfo passes 0); what the word
+    // selects is not known
+    void fn_71008DF5E0(float width, float height, unsigned int, GrlDepthFormat format, bool flag, unsigned int offset);
     // clears the depth buffer (CGLibDepthCtl::clearDepthBuffer)
     void clearDepth(bool);
     // makes the depth buffer current, with no colour buffer

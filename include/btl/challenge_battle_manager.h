@@ -17,10 +17,11 @@ namespace btl {
 // so many)
 class ChallengeBattleManager : public ::mm::mtl::PtrSingleton< ::btl::ChallengeBattleManager> {
 public:
-    ChallengeBattleManager()
-        : m_telopContext(nullptr), m_time(0.0f), m_stateFrameTime(0.0f), m_stateTime(0.0f), m_narrationWait(0.0f),
-          m_waveNum(0), m_waveIndex(0), m_bgmId(0), m_state(0), m_retireStep(0), m_retireResult(0), m_kind(4),
-          m_challengeId(0), m_operate(0), m_failed(0), m_timeUp(0) {}
+    // which result telop CreateTelop opens: 0 the success one, anything else the failure one (time up when m_timeUp
+    // is set); the enumerators are not known
+    enum TELOP_TYPE {};
+    // out of line on Switch 2 (Create calls it with its new object); no get()==0 assert
+    ChallengeBattleManager();
     virtual ~ChallengeBattleManager() {}  // slot 0
     // 2.0.0's symbols name it. btl::BattleManager::Initialize calls it after DataManager's create. What it
     // does: allocates the unit's ChallengeBattleManager (the new cites "battle/challenge_battle_manager.cpp"), whose PtrSingleton
@@ -105,6 +106,12 @@ public:
     // 2.0.0's symbols name it. What it does: drops ether cubes (gf::GfFobjDropitem::emitDropitems) around the
     // controlled character while the arena menu info's float at 0xAD4 is above 0.
     void DropLoseEtherCube();
+    // the symbols name it (UpdateProc calls it). What it does: false while a pause, camera direction or chain attack runs (the tests of
+    // CheckChallengeFailure)
+    bool IsEnableResultProgress() const;
+    // the symbols name it (UpdateProc calls it). What it does: resets m_telopContext (creates it the first time) and opens
+    // GfMenuObjBtlchTelop's result telop (type 3) on it: value 0 for type 0, else 2 when m_timeUp is set, 1 otherwise
+    void CreateTelop(TELOP_TYPE type);
     // 2.0.0's symbols name it. What it does: m_retireStep's retire step: 0 asks (common window 290, pause 7) when the
     // pad's button allows it, 1 waits for the window's answer (m_retireResult = 2 or 3, m_state = 153).
     void RetireProc(const fw::UpdateInfo& info);

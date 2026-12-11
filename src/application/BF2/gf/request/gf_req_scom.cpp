@@ -3603,6 +3603,10 @@ void SCOM_PARTY_ADD::addBlade(unsigned int blade, unsigned int driver, int param
     create();
 }
 
+SCOM_PARTY_ADD::SCOM_PARTY_ADD(GF_SCOM_HANDLE* handle) : SCOM(SCOM_TYPE(54), handle) {
+    GfGameParty::getPartyPosition(m_posInfo);
+}
+
 // Switch 2 keeps no copy of create: its callers build the request in place (removeBlade(unsigned int, bool, bool)
 // at 0x710064BA40), where 3.0.1 Switch 1 calls it (0x710056173C)
 inline

@@ -150,6 +150,13 @@ GfSetupParam& GfManager::getSetupParam() {
     return s_pThis->m_setupParam;
 }
 
+unsigned int GfManager::getFrameCount() {
+    if (s_pThis) {
+        return s_pThis->m_frameCount;
+    }
+    return 0;
+}
+
 bool GfManager::isDestroyNow() {
     if (s_pThis) {
         return s_pThis->m_destroyNow;

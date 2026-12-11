@@ -40,4 +40,8 @@ void GfMenuDriverList::setupFromIraDriver(const IraDriverSetup& setup) {
     }
 }
 
+void GfMenuDriverList::clear() {
+    ::ui::UIListInfo<MenuDriverInfo>::clear();
+}
+
 }  // namespace gf

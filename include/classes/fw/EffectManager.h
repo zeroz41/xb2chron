@@ -339,8 +339,8 @@ public:
     // 0 stays unused: handle 0 is none); updateKizunaLine sets its two ends and its count (the names are not the
     // original's)
     struct KizunaWork {
-        // EffectManager's destructor inlines it: term, then m_object's release
-        ~KizunaWork() { term(); }
+        // out of line on Switch 2 (EffectManager's destructor calls it): term, then m_object's release
+        ~KizunaWork();
         void init();
         void term();
         void update();
