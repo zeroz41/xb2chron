@@ -2738,13 +2738,19 @@ HideManager::GRP_TYPE HideManager::getGroup() const {
     return m_group;
 }
 
-LightEvt::~LightEvt() {
+// 1.0.0's LightEvt::clear
+inline void LightEvt::clear() {
     if (m_lgt) {
         mm::mtl::PtrSingleton<Manager>::sys()->m_scn->releaseItem(m_lgt);
         m_lgt = nullptr;
     }
-    m_name.clear();
+    m_name = "";
     m_lgtParam = 0;
+}
+
+// Switch 2 clears the name as clear() does (the length before the text)
+LightEvt::~LightEvt() {
+    clear();
 }
 
 LightEvt::LightEvt() : m_lgt(nullptr), m_name(), m_lgtParam(0) {}
@@ -2756,16 +2762,6 @@ void LightEvt::render(int x, int y) {
     fw::debug::drawFont(x + 5, y + 5, "[EVT_LIGHT]");
     fw::debug::drawFont(x + 150, y + 5, "scrID:%d", m_lgtParam);
     fw::debug::drawFont(x + 10, y + 22, "file:    %s", mm::mtl::Singleton<Extend>::getPtr()->filename(m_name.m_str));
-}
-
-// 1.0.0's LightEvt::clear
-inline void LightEvt::clear() {
-    if (m_lgt) {
-        mm::mtl::PtrSingleton<Manager>::sys()->m_scn->releaseItem(m_lgt);
-        m_lgt = nullptr;
-    }
-    m_name = "";
-    m_lgtParam = 0;
 }
 
 void LightEvt::play(void* res, const char* name, unsigned int param) {
@@ -10612,12 +10608,12 @@ void EnvManager::playVignette(int num, int farNum) {
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 void EnvManager::OnEventProc(event::MSG_TYPE msg) {
     switch (msg) {
+    case 1:
+        login();
+        break;
     case 4:
     case 12:
         clear();
-        break;
-    case 1:
-        login();
         break;
     case 14:
         update();
