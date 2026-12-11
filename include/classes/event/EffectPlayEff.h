@@ -5,10 +5,13 @@
 
 namespace event {
 class EffectCtrl;
+class EffectObj;
 
 // table 0x7100B3E808
 class EffectPlayEff : public ::event::ICmd {
 public:
+    // inline: EffectObj's constructor builds it in place
+    EffectPlayEff() : m_flags(0), m_time(0.0f), m_owner(nullptr), m_ctrl(nullptr) {}
     virtual ~EffectPlayEff() {}  // slot 0 (inline: its D0 is in the unit's inline tail)
     virtual int update(event::ICmd::Param const&);  // slot 3
     virtual void term();  // slot 4
@@ -17,7 +20,7 @@ public:
     unsigned int m_flags;  // 0x8; bit 0: the time is not counted down (Ira game type, scene state 2, no time)
     // SW2 moves m_time into the hole after m_flags (term stores -1 at 0xc; update reads m_ctrl at 0x18)
     float m_time;  // 0xc: frames left, val(1) at the start (term: -1)
-    unsigned char pad_10[0x8];  // render (SW2) tests a pointer here first
+    EffectObj* m_owner;  // 0x10: render (SW2) prints its m_name; the name is not the original's
     EffectCtrl* m_ctrl;  // 0x18: update does nothing without it
 };
 }  // namespace event

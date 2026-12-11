@@ -13,6 +13,8 @@ namespace event {
 class AnmCol : public AnmBase {
 public:
     // inline: D2/D0 sit in CharaObj's tail; the table is weak
+    // 0x71000BC950 (EffectObj's constructor calls it for EffectLinearCol's AnmCol)
+    AnmCol();
     virtual ~AnmCol() {}  // slot 0
     mm::Col4 calcEvalute(unsigned long index, float blend) const;
     void append(float time, mm::Col4 const& value, CV_TYPE type);

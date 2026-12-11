@@ -1341,7 +1341,7 @@ int EffectPlayEff::update(const ICmd::Param& param) {
     if (m_ctrl == nullptr) {
         return 1;
     }
-    float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_playEffStep;
+    float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_frameInfo.m_frameStep;
     if (param.m_frame <= 0) {
         float time = param.m_param.val(1).getF32();
         float a = param.m_param.val(2).getF32();
@@ -1349,11 +1349,11 @@ int EffectPlayEff::update(const ICmd::Param& param) {
         int c = param.m_param.val(4).getS32();
         if (!(mm::mtl::Singleton<EffectManager>::getPtr()->m_flags & 1)) {
             m_ctrl->genelate();
-            m_ctrl->pad_1a0 = a;
-            m_ctrl->pad_1a4 = b;
-            m_ctrl->pad_1a8 = c;
+            m_ctrl->m_rangeA = a;
+            m_ctrl->m_valueA = b;
+            m_ctrl->m_flagA = c;
         } else {
-            m_ctrl->pad_1a8 = c;
+            m_ctrl->m_flagA = c;
         }
         m_time = time;
         if (gf::GfGameManager::isGameTypeIra() && SeqManager::getPtr()->m_info.pad_54 == 2) {
@@ -1532,7 +1532,8 @@ void AnmCol::append(float time, const mm::Col4& value, CV_TYPE type) {
     m_types.push_back(type);
 }
 
-mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float z, const mm::Vec3& pos) {
+// inline: Switch 2 has no axis2rot of its own, RotAxis::calcRot carries its body
+inline mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float z, const mm::Vec3& pos) {
     if (type < 4) {
         return mm::Vec3(x, getRotOfsY(type, pos) + y, z);
     }
@@ -1541,6 +1542,10 @@ mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float z, con
         return mm::Vec3(x, getRotOfsY(type, pos) + y, z);
     }
     return mm::Vec3(x, y, z);
+}
+
+mm::Vec3 RotAxis::calcRot(const mm::Vec3& pos) const {
+    return mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(m_type, m_value.x, m_value.y, m_value.z, pos);
 }
 
 const char* DataManager::getTarName(unsigned int id) {
@@ -1571,7 +1576,7 @@ int EffectLinearCol::update(const ICmd::Param& param) {
         return 1;
     }
     EffectObj* obj = static_cast<EffectObj*>(param.m_param.val(0).getUserdata());
-    float step = obj->m_step;
+    float step = obj->m_frameInfo.m_step;
     if (param.m_frame == 0) {
         mm::Col4 color(param.m_param.val(1).getF32(), param.m_param.val(2).getF32(), param.m_param.val(3).getF32(),
                        param.m_param.val(4).getF32());
@@ -1590,7 +1595,7 @@ int EffectLinearCol::update(const ICmd::Param& param) {
 
 int EffectPlayEva::update(const ICmd::Param& param) {
     if (m_ctrl != nullptr) {
-        float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_step;
+        float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_frameInfo.m_step;
         if (param.m_frame <= 0) {
             const char* name = param.m_param.val(1).getStr();
             void* data;
@@ -1663,7 +1668,7 @@ int EffectLinearRot::update(const ICmd::Param& param) {
         return 1;
     }
     EffectObj* obj = static_cast<EffectObj*>(param.m_param.val(0).getUserdata());
-    float step = obj->m_step;
+    float step = obj->m_frameInfo.m_step;
     if (param.m_frame == 0) {
         mm::Vec3 rot(param.m_param.val(1).getF32(), param.m_param.val(2).getF32(), param.m_param.val(3).getF32());
         m_anm.clear();
@@ -1684,7 +1689,7 @@ int EffectLinearPos::update(const ICmd::Param& param) {
         return 1;
     }
     EffectObj* obj = static_cast<EffectObj*>(param.m_param.val(0).getUserdata());
-    float step = obj->m_step;
+    float step = obj->m_frameInfo.m_step;
     if (param.m_frame == 0) {
         mm::Vec3 pos(param.m_param.val(1).getF32(), param.m_param.val(2).getF32(), param.m_param.val(3).getF32());
         m_anm.clear();
@@ -3098,8 +3103,7 @@ void ObjectLight::setRotAxis(const RotAxis& rot) {
     m_rot = rot;
     LightObj* light = m_light;
     const mm::Vec3& pos = light->m_pos;
-    light->m_rot = mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                        rot.m_value.z, pos);
+    light->m_rot = rot.calcRot(pos);
 }
 
 ObjectCamera::ObjectCamera(const char* name, unsigned int id)
@@ -3714,9 +3718,9 @@ void CharaObj::playWink(int a, float b, bool c, float d, float e, int f, bool g,
     m_cmdQueue1.push_back(&m_playWink, param);
 }
 
-// run by CharaObj::tail (not written yet); the table is built by the CharaObj constructor (not written yet)
+// run by CharaObj::tail (not written yet). The destructor is not instantiated explicitly: the CharaObj constructor
+// builds the table, and an explicit instantiation would make D1 an alias of D2 that D0 cannot inline
 template void CmdQueue<5, 0>::update();
-template CmdQueue<5, 0>::~CmdQueue();
 
 }  // namespace event
 
@@ -5040,8 +5044,7 @@ void ObjectChara::turnRotAxis(const RotAxis& rot, EVT_rotcvtype type, float time
                            chara->m_cmdQueue1.contains(&chara->m_linerPos))
                               ? chara->m_posGoal
                               : chara->m_pos;
-    chara->turnRot(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                        rot.m_value.z, pos),
+    chara->turnRot(rot.calcRot(pos),
                    type, time);
     m_chara->mount(nullptr, "", mm::Vec3::zero, mm::Vec3::zero);
 }
@@ -5054,8 +5057,7 @@ void ObjectChara::linerRotAxis(const RotAxis& rot, float time, CV_TYPE type) {
                            chara->m_cmdQueue1.contains(&chara->m_linerPos))
                               ? chara->m_posGoal
                               : chara->m_pos;
-    chara->linerRot(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                         rot.m_value.z, pos),
+    chara->linerRot(rot.calcRot(pos),
                     time, type);
     m_chara->mount(nullptr, "", mm::Vec3::zero, mm::Vec3::zero);
 }
@@ -5151,11 +5153,11 @@ void ObjectEffect::end() {
 }
 
 // run by ObjectEffect::update and queued by EffectObj::play, moveTo, turnTo, colorTo, playAnim (not written yet);
-// the table is built by the EffectObj constructor (not written yet)
+// the table is built by the EffectObj constructor, which instantiates the destructor (an explicit instantiation
+// would make D1 an alias of D2 that ~EffectObj and D0 cannot inline)
 template void CmdQueue<6, 0>::update();
 template void CmdQueue<6, 0>::erase(const ICmd* cmd);
 template void CmdQueue<6, 0>::push_back(ICmd* cmd, const CmdParam& param);
-template CmdQueue<6, 0>::~CmdQueue();
 
 void ObjectEffect::tail() {
     m_effect->m_ctrl.update();
@@ -5217,8 +5219,7 @@ void ObjectEffect::setRotAxis(const RotAxis& rot) {
     m_rot = rot;
     EffectObj* effect = m_effect;
     const mm::Vec3& pos = effect->m_ctrl.m_pos;
-    mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                          rot.m_value.z, pos);
+    mm::Vec3 value = rot.calcRot(pos);
     if (!mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         effect->m_ctrl.m_rot = value;
     }
@@ -5235,8 +5236,7 @@ void ObjectEffect::linerRotAxis(const RotAxis& rot, float time, CV_TYPE type) {
     m_rot = rot;
     EffectObj* effect = m_effect;
     const mm::Vec3& pos = effect->m_ctrl.m_pos;
-    effect->turnTo(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                        rot.m_value.z, pos),
+    effect->turnTo(rot.calcRot(pos),
                    time, type);
 }
 
@@ -6354,8 +6354,8 @@ void EffectCtrl::update() {
         param.m_scale = m_scale;
         memcpy(param.m_color, &m_color, sizeof(param.m_color));
         param.m_rangeA = 1.0f;
-        param.m_valueA = pad_1a4;
-        param.m_flagA = pad_1a8;
+        param.m_valueA = m_valueA;
+        param.m_flagA = m_flagA;
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setViewnum(m_effect, m_param);
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(m_effect, &param);
     }
@@ -6365,9 +6365,9 @@ void EffectCtrl::update() {
         param.m_mtx.setTransRow(m_pos);
         param.m_scale = m_scale;
         memcpy(param.m_color, &m_color, sizeof(param.m_color));
-        param.m_rangeA = pad_1a0;
+        param.m_rangeA = m_rangeA;
         param.m_valueA = 0.0f;
-        param.m_flagA = pad_1a8;
+        param.m_flagA = m_flagA;
         for (unsigned long i = 0; i < m_handles.size(); i++) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(m_handles[i], &param);
         }
@@ -6455,8 +6455,6 @@ void EffectCtrl::setMount(IAttachActor* actor, const char* name, const mm::Vec3&
         }
     }
 }
-
-EffectCtrl::~EffectCtrl() {}
 
 FadePlanner::FadePlanner() : pad_8(0), pad_c() {}
 
@@ -6569,8 +6567,7 @@ void ObjectChara::setRotAxis(const RotAxis& rot) {
                            chara->m_cmdQueue1.contains(&chara->m_linerPos))
                               ? chara->m_posGoal
                               : chara->m_pos;
-    chara->setRot(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                       rot.m_value.z, pos));
+    chara->setRot(rot.calcRot(pos));
     m_chara->mount(nullptr, "", mm::Vec3::zero, mm::Vec3::zero);
 }
 
@@ -9187,6 +9184,13 @@ void EffectManager::replaceFile(mm::mtl::FixStr<128>& file) const {
             file = buf;
         }
     }
+}
+
+EffectObj::EffectObj(const char* name) : m_name(name), m_frameInfo() {}
+
+EffectObj::~EffectObj() {
+    m_ctrl.kill();
+    m_ctrl.destroy();
 }
 
 void EffectObj::moveTo(const mm::Vec3& pos, float time, CV_TYPE type) {
