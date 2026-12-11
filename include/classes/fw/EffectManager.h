@@ -86,6 +86,9 @@ public:
     virtual void updateLayer(fw::UpdateInfo const&, unsigned int);  // slot 5
     virtual void updateLayerPost(fw::UpdateInfo const&, unsigned int);  // slot 6
     virtual void tail(fw::UpdateInfo const&, bool);  // slot 7
+    // Switch 2: Framework::tail's call on frames the DevGraph gate skips: the part of tail that destroys a pending
+    // effect system and, unpaused, flips its frame bit
+    void fn_7100170860(fw::UpdateInfo const& info, bool pause);
     virtual void begin();  // slot 8
     virtual void end();  // slot 9
     virtual void apply(ml::IDrDrawWorkInfo const*);  // slot 10
