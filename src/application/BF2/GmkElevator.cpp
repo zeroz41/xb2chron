@@ -2021,6 +2021,26 @@ gmk::GmkType GmkElevatorLocator::getGmkType() const { return TYPE; }
 gmk::GmkType GmkTargetPoint::getGmkType() const { return TYPE; }
 gmk::GmkType GmkRoutedEnemyPoint::getGmkType() const { return gmk::GmkType(2); }
 
+// ---- constructors Switch 2 keeps out of line (its vector<T>::__append calls them per element)
+GmkRoute::GmkRoute() : pad_48(nullptr) {}
+
+GmkSeLine::GmkSeLine() : m_popCondMatched(false), m_played(false), m_seHandle(fw::SoundManager::kNoHandle), pad_60(0), pad_64() {}
+
+GmkDmgGimmick::GmkDmgGimmick() {
+    m_effect = nullptr;
+    m_soundPack = nullptr;
+    m_seq = nullptr;
+    m_self = this;
+}
+
+GmkEffect::GmkEffect()
+    : pad_48(0), m_seq(nullptr), pad_a0(nullptr), pad_a8(0), m_effectHandle(0), pad_b0(1), pad_b1(0), pad_b2(0), pad_c0(0), pad_c1(0) {}
+
+GmkSalvageLocator::GmkSalvageLocator()
+    : m_seq(nullptr), pad_58(0), m_dropitemEmitter(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_isAccessed(false),
+      m_salvage(nullptr), m_popWait(0.0f), m_popTimer(0.0f), m_disposeWait(0.0f), m_disposeTimer(0.0f), pad_e8(-1), pad_ec(0),
+      pad_f0(0), m_enemyDead(false), m_enemyHomeToPlayerAccess(false) {}
+
 // ---- AGmkBase: its destructor is the key function (the table and its inline slots come out here)
 AGmkBase::~AGmkBase() {
     m_list = nullptr;
@@ -4512,8 +4532,6 @@ void GmkSquad::removeGmkSquadNavi(GmkSquadNavi* navi) {
     }
 }
 
-GmkRoutedEnemyPoint::~GmkRoutedEnemyPoint() { dispose(); }
-
 // ---- GmkDmgGimmick
 void GmkDmgGimmick::seqWaitToCreateChild(float) {
     m_seq = &GmkDmgGimmick::seqUpdatePopDepop;
@@ -4529,19 +4547,19 @@ void GmkDmgGimmick::create(const CreateInfo& info) {
     if (pack != nullptr) {
         const char* name = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->m_effectName;
         if (name != nullptr && *name != '\0') {
-            pad_58 = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name, pack);
-            if (pad_58 == nullptr) {
+            m_effect = mm::mtl::PtrSingleton<fw::EffectManager>::sys()->search(name, pack);
+            if (m_effect == nullptr) {
                 // the original asks the list's CreateInfo here and does not use it (a message compiled out)
                 m_list->getCreateInfo();
             }
         }
     }
-    pad_60 = mm::mtl::PtrSingleton<gf::GfFieldSound>::sys()->getMapPack();
+    m_soundPack = mm::mtl::PtrSingleton<gf::GfFieldSound>::sys()->getMapPack();
     m_seq = &GmkDmgGimmick::seqWaitToCreateChild;
 }
 
 void GmkDmgGimmick::dispose() {
-    pad_58 = nullptr;
+    m_effect = nullptr;
     AGmkBase::dispose();
     m_seq = nullptr;
 }
@@ -8075,12 +8093,6 @@ void GmkLandmark::update(float) {
 }
 
 GmkLandmark::~GmkLandmark() { dispose(); }
-
-// destructors whose original D2 is AGmkBase's (the table's slot 0 holds AGmkBase::~AGmkBase: clang emits the empty
-// body as an alias of the base's)
-GmkEffectLocator::~GmkEffectLocator() {}
-
-GmkSeLinePoint::~GmkSeLinePoint() {}
 
 unsigned char* GmkNpc::getBindedBdatFp() const { return m_list->getBindedBdatFp(); }
 

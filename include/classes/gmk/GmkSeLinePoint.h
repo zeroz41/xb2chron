@@ -16,7 +16,9 @@ public:
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {}
     };
     GmkSeLinePoint() {}
-    virtual ~GmkSeLinePoint();  // slot 0
+    // inline: Switch 2's deleting destructor is the sized delete alone (the base destructor inlined and its stores
+    // dropped), and slot 0 is the base's
+    virtual ~GmkSeLinePoint() {}  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)

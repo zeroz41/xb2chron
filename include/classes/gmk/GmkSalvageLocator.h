@@ -38,10 +38,7 @@ public:
     virtual void onPlayerAccessed(gf::GF_OBJ_HANDLE*);  // slot 9
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(0x20);
-    // the stores Vector<GmkSalvageLocator>::resize makes in each element
-    GmkSalvageLocator()
-        : m_seq(nullptr), pad_58(0), m_dropitemEmitter(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_isAccessed(false),
-          m_salvage(nullptr), m_popWait(0.0f), m_popTimer(0.0f), m_disposeWait(0.0f), m_disposeTimer(0.0f), pad_e8(-1), pad_ec(0), pad_f0(0), m_enemyDead(false), m_enemyHomeToPlayerAccess(false) {}
+    GmkSalvageLocator();  // out of line: Switch 2's vector __append calls it per element
     // its current step (seqWaitPop stores &seqPop; the name is not the original's)
     void (GmkSalvageLocator::*m_seq)(float dt);
     unsigned char pad_58;  // dispose clears it

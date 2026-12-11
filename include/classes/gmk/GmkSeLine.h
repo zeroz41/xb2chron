@@ -36,7 +36,7 @@ public:
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(16);
     // the stores Vector<GmkSeLine>::resize makes in each element (0x58 a halfword, 0x5c..0x69 one zeroed run)
-    GmkSeLine() : m_popCondMatched(false), m_played(false), m_seHandle(fw::SoundManager::kNoHandle), pad_60(0), pad_64() {}
+    GmkSeLine();  // out of line: Switch 2's vector __append calls it per element
     // 0x58: update stores BdatInfo::isPopCondMatched's answer here; debugDraw draws yellow while set, gray otherwise
     // (the name is not the original's)
     bool m_popCondMatched;

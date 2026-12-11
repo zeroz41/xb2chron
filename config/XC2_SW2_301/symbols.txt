@@ -30507,7 +30507,7 @@ _ZN3gmk8TGmkListINS_14GmkSeLinePointENS1_8BdatInfoELj1414548563ELj1ENS_23GmkSeLi
 _ZN3gmk8TGmkListINS_14GmkSeLinePointENS1_8BdatInfoELj1414548563ELj1ENS_23GmkSeLinePointGobCustomEE9seqUpdateEf = .text:0x006DC760; // type:function size:0x114 scope:weak
 _ZN3gmk8TGmkListINS_14GmkSeLinePointENS1_8BdatInfoELj1414548563ELj1ENS_23GmkSeLinePointGobCustomEE15initGmkBdatInfoERS2_RiRKNS_8AGmkBaseE = .text:0x006DC880; // type:function size:0xFC scope:weak
 _ZNSt3__16vectorIN3gmk14GmkSeLinePointEN2mm3mtl12StlAllocatorIS2_EEE8__appendEm = .text:0x006DC980; // type:function size:0x4CC scope:global
-_ZN3gmk14GmkSeLinePointD1Ev = .text:0x006DCE50; // type:function size:0x18 scope:global
+_ZN3gmk8AGmkBaseD2Ev = .text:0x006DCE50; // type:function size:0x18 scope:global
 _ZN3gmk14GmkSeLinePointD0Ev = .text:0x006DCE70; // type:function size:0x8 scope:weak
 _ZNK3gmk14GmkSeLinePoint10getGmkTypeEv = .text:0x006DCE80; // type:function size:0x8 scope:weak
 _ZNK3gmk14GmkSeLinePoint7isValidEv = .text:0x006DCE90; // type:function size:0x18 scope:weak
@@ -31326,7 +31326,7 @@ fn_710070D960 = .text:0x0070D960; // type:function size:0x18 scope:global
 _ZN2mm3mtl10mtl_detail16copy_construct_nIN3gmk14GmkRoutedEnemyEEEvPKT_mPS5_NS0_11int_to_typeILi0EEE = .text:0x0070D980; // type:function size:0x24C scope:weak
 _ZN3gmk8TGmkListINS_19GmkRoutedEnemyPointENS1_8BdatInfoELj1347571269ELj4ENS_28GmkRoutedEnemyPointGobCustomEE15initGmkBdatInfoERS2_RiRKNS_8AGmkBaseE = .text:0x0070DBE0; // type:function size:0xFC scope:weak
 _ZNSt3__16vectorIN3gmk19GmkRoutedEnemyPointEN2mm3mtl12StlAllocatorIS2_EEE8__appendEm = .text:0x0070DCE0; // type:function size:0x4D0 scope:global
-_ZN3gmk19GmkRoutedEnemyPointD1Ev = .text:0x0070E1B0; // type:function size:0x20 scope:global
+_ZN3gmk19GmkRoutedEnemyPointD2Ev = .text:0x0070E1B0; // type:function size:0x20 scope:global
 _ZN3gmk19GmkRoutedEnemyPointD0Ev = .text:0x0070E1D0; // type:function size:0x8 scope:global
 _ZNK3gmk19GmkRoutedEnemyPoint10getGmkTypeEv = .text:0x0070E1E0; // type:function size:0x8 scope:global
 _ZNKSt3__16vectorIN3gmk19GmkRoutedEnemyPointEN2mm3mtl12StlAllocatorIS2_EEE20__throw_length_errorB8nn190107Ev = .text:0x0070E1F0; // type:function size:0x18 scope:global
