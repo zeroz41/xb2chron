@@ -1,12 +1,90 @@
-// Switch 2 only (Mercenaries Plus): GfWaveBattleGroupTable's code (not written) and the destroy and end-battle states'
+// Switch 2 only (Mercenaries Plus): GfWaveBattleGroupTable's code and the destroy and end-battle states'
 // members (see classes/gf/unit_710054C580.h).
 #include "classes/gf/unit_710054C580.h"
 #include "classes/gf/GfFieldBgm.h"
 #include "classes/gf/unit_71005455F0.h"
 #include "unit_710056D720.h"
 #include "classes/gf/GfGameVoice.h"
+#include "classes/gf/unit_71005BA290.h"
+#include "ml/MTRand.h"
 
 namespace gf {
+
+GfWaveBattleGroupTable::~GfWaveBattleGroupTable() {
+    for (GroupVoices::value_type& group : m_groupVoices) {
+        for (KindVoices::value_type& kind : *group.second) {
+            kind.second->clear();
+            if (kind.second != nullptr) {
+                delete kind.second;
+                kind.second = nullptr;
+            }
+        }
+        group.second->clear();
+        if (group.second != nullptr) {
+            delete group.second;
+            group.second = nullptr;
+        }
+    }
+    m_groupVoices.clear();
+    fn_7100572180();
+}
+
+// every timer of timers deleted, then the map emptied
+static void deleteTimers(GfWaveBattleGroupTable::TimerMap& timers) {
+    for (GfWaveBattleGroupTable::TimerMap::value_type& entry : timers) {
+        if (entry.second != nullptr) {
+            delete entry.second;
+            entry.second = nullptr;
+        }
+    }
+    timers.clear();
+}
+
+void GfWaveBattleGroupTable::fn_7100572180() {
+    deleteTimers(m_kind0Timers);
+    deleteTimers(m_kind1Timers);
+    deleteTimers(m_kind2Timers);
+    deleteTimers(m_kind16Timers);
+    deleteTimers(m_kind4Timers);
+    deleteTimers(m_kind11Timers);
+    deleteTimers(m_kind5Timers);
+}
+
+// each running wait of timers counted down by dt
+static void stepTimers(GfWaveBattleGroupTable::TimerMap& timers, float dt) {
+    for (GfWaveBattleGroupTable::TimerMap::value_type& entry : timers) {
+        if (entry.second->m_wait > 0.0f) {
+            entry.second->m_wait -= dt;
+        }
+    }
+}
+
+void GfWaveBattleGroupTable::fn_7100573C00(const ::fw::UpdateInfo& info) {
+    stepTimers(m_kind0Timers, info.m_deltaTime);
+    stepTimers(m_kind1Timers, info.m_deltaTime);
+    stepTimers(m_kind2Timers, info.m_deltaTime);
+    stepTimers(m_kind16Timers, info.m_deltaTime);
+    stepTimers(m_kind4Timers, info.m_deltaTime);
+    stepTimers(m_kind11Timers, info.m_deltaTime);
+    stepTimers(m_kind5Timers, info.m_deltaTime);
+    m_voices.fn_71005719D0(info.m_deltaTime);
+}
+
+void GfWaveBattleGroupTable::fn_7100573E20() {
+    int count = m_voices.m_properties.size();
+    if (count > 0) {
+        for (int i = 0; i < count - 1; ++i) {
+            int other = ml::mtRand(i, count);
+            TUnk_E3FD40* property = m_voices.m_properties[i];
+            m_voices.m_properties[i] = m_voices.m_properties[other];
+            m_voices.m_properties[other] = property;
+        }
+        while (m_voices.m_properties.size() > 3) {
+            m_voices.m_properties.erase(m_voices.m_properties.begin());
+        }
+        m_voices.m_countdown.fn_710055F310(ml::mtRandf1(2.0f, 3.0f));
+    }
+}
 
 void GfWaveBattleGroupTable::fn_7100573DF0(TUnk_E3FD40* property) {
     m_voices.m_properties.push_back(property);

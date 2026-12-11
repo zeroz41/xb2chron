@@ -14,10 +14,12 @@
 #include "mm/mtl/IntrusivePtr.h"
 #include "MicroUpdater.h"
 #include <new>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 #include "mm/mtl/StlAllocator.h"
 #include "mm/mtl/FixedVector.h"
+#include "mm/mtl/FixStr.h"
 #include "classes/gf/GfSequentialPlay.h"  // StateResultReward deletes its signal
 #include "mm/Vec3.h"
 #include "mm/mtl/FixedList.h"
@@ -33,6 +35,7 @@ namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
 namespace gf { class GfWaveBattleAiList; }
 namespace gf { class GfWaveBattleResult; }
+namespace gf { enum CV_PRIO : int; }
 namespace gf { class GfWaveBattleProjectileList; class GfComSound; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
 namespace gf { class GF_SEARCH_OBJ; class GfSearchInfo; }
@@ -574,25 +577,97 @@ public:
 // 0x270 bytes: the GfBdatMP "Group" rows (constructor fn_7100571AE0 takes the allocator; destructor fn_7100571C60)
 class GfWaveBattleGroupTable {
 public:
-    // 0xA0 bytes at 0x1D0 (constructor fn_71005719B0 clears the two lists and constructs the countdown): the wave
+    // 0x80 bytes at 0x1D0 (constructor fn_71005719B0 clears the two lists and constructs the countdown): the wave
     // properties fn_7100573DF0 takes, the voices playing and a countdown (the names are not the original's)
     struct Voices {
         Voices();
+        // the countdown steps by dt; once it finishes, the first property's voice of kind 6 (fn_71005BC810) is kept
+        // in m_handles and the property dropped, and while properties are left it runs again for 2-3 seconds
+        // (fn_7100573C00 ends with it)
+        void fn_71005719D0(float dt);
+
         // StateResultWin's onEnter pushes the property it picks (fn_7100573DF0)
         mm::mtl::FixedVector<TUnk_E3FD40*, 6> m_properties;  // 0x0
         // fn_7100573F20 stops and drops each one
         mm::mtl::FixedVector<GAME_VOICE_HANDLE*, 6> m_handles;  // 0x38
         GfWaveBattleStateData m_countdown;  // 0x70
-        unsigned char pad_7C[0x24];
     };
+
+    // 0x10 bytes: the chance a voice of a kind plays, in m_chance when m_property is set and its fn_71005BB7B0
+    // holds, else in m_otherChance (constructors fn_7100571A90 and fn_7100571AA0, out of line; fn_71005740C0 makes
+    // them; the names are not the original's)
+    struct VoiceChance {
+        explicit VoiceChance(float chance);
+        VoiceChance(TUnk_E3FD40* property, float chance, float otherChance);
+
+        TUnk_E3FD40* m_property;  // 0x0
+        float m_chance;           // 0x8
+        float m_otherChance;      // 0xC
+    };
+
+    // 0x20 bytes, one per object and voice kind (constructor fn_7100571AB0, out of line): a voice of the kind plays
+    // the first time it is asked for, later only once m_wait has run down (fn_7100573C00 steps it) and the chance
+    // draws it; each play waits m_interval again (fn_71005740C0; the names are not the original's)
+    struct VoiceTimer {
+        VoiceTimer(const VoiceChance& chance, float interval);
+
+        VoiceChance m_chance;  // 0x0
+        float m_interval;      // 0x10
+        float m_wait;          // 0x14
+        bool m_first;          // 0x18
+    };
+
+    // 0x10 bytes: a voice kind's row of the table fn_7100573F80 and fn_7100574480 read (lbl_7100C32278, 16 rows;
+    // the names are not the original's)
+    struct VoiceRow {
+        int m_voice;           // 0x0: the voice number when the group has none
+        float m_volume;        // 0x4: 0.8 in every row
+        CV_PRIO m_prio;        // 0x8
+        unsigned char m_results;  // 0xC: the m_result bits it may play under
+        bool m_onObject;       // 0xD: played on the object (else as voice type 6)
+    };
+
+    // 0x20 bytes: the voice a play builds from its row (the names are not the original's)
+    struct VoicePlay {
+        mm::mtl::FixStr<16> m_name;  // 0x0: the prefix and the voice number, "%s%06d"
+        float m_volume = 0.0f;       // 0x14
+        CV_PRIO m_prio = CV_PRIO();  // 0x18
+        bool m_onObject = false;     // 0x1C
+    };
+
+    // the timers of one voice kind (or kinds), by object
+    typedef std::unordered_map<GF_OBJ_HANDLE*, VoiceTimer*, std::hash<GF_OBJ_HANDLE*>, std::equal_to<GF_OBJ_HANDLE*>,
+                               ::mm::mtl::StlAllocator<std::pair<GF_OBJ_HANDLE* const, VoiceTimer*> > >
+        TimerMap;
+    // a group's voice numbers by voice kind (fn_71005729A0 reads them from GfBdatMP sheet 0x205: "Attack" kinds 0-2,
+    // "WaveFinish" 3, "EnemySpawn" 4, "LowHitPoint" 5, "Win" 6, "Dead" ...)
+    typedef std::vector<int, ::mm::mtl::StlAllocator<int> > VoiceList;
+    typedef std::unordered_map<unsigned char, VoiceList*, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned char, VoiceList*> > >
+        KindVoices;
+    typedef std::unordered_map<unsigned short, KindVoices*, std::hash<unsigned short>, std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, KindVoices*> > >
+        GroupVoices;
 
     explicit GfWaveBattleGroupTable(GfAllocator* allocator);
     ~GfWaveBattleGroupTable();
-    // GfGameWaveBattle::fn_710054D0E0 calls it last
+    // GfGameWaveBattle::fn_710054D0E0 calls it last: every timer deleted, the timer maps emptied
     void fn_7100572180();
+    // m_voices.m_properties shuffled (ml::mtRand), cut down to the last three, the countdown run for 2-3 seconds
+    // (StateResultWin's onEnter)
+    void fn_7100573E20();
+    // whether a voice of kind may play for handle now (property's chance; nullptr for none): kinds without a timer
+    // map always; otherwise its timer, made on first use, decides (see VoiceTimer)
+    bool fn_71005740C0(unsigned char kind, GF_OBJ_HANDLE* handle, TUnk_E3FD40* property);
     // reads property's object (in its range, unit_7100571C60); unit_71005BA290's pad listener passes its property
     // and 8 on pad enable. Plays a voice: GfGameVoice::playVoice's handle (tail of its path), nullptr without one
+    // (both callers pass a TUnk_E3FD40 and it reads TUnk_E3FD40's fields: m_params[2] as the group,
+    // m_voicePrefix; the body in lane p69's wip takes a TUnk_E3FD40*)
     GAME_VOICE_HANDLE* fn_7100573F80(GfComProperty* property, int kind);
+    // WaveAttrChange::fn_71005BF560's voice of kind for handle: prefix and the row's own number
+    GAME_VOICE_HANDLE* fn_7100574480(GF_OBJ_HANDLE* handle, const char* prefix, int kind);
+    // a random voice number of group's kind list (0 when the group or kind has none)
+    int fn_7100574560(unsigned char kind, unsigned short group);
     // the per-frame step every running battle state calls with its update info (code in unit_7100571C60)
     void fn_7100573C00(const ::fw::UpdateInfo& info);
     // StateResultReward calls it when it leaves the reward (in its range, unit_7100571C60)
@@ -603,11 +678,23 @@ public:
     // fn_71005BB1D0 passes its third bdat value (TUnk_E3FD40::m_params[2])
     void fn_7100573820(unsigned int id);
 
-    unsigned char pad_0[0x190];
+    GfAllocator* m_allocator;  // 0x0: the constructor's; the timers and the voice lists are made on it
+    // the timer maps by the voice kinds fn_71005740C0 keeps them for (the names are not the original's)
+    TimerMap m_kind0Timers;     // 0x8
+    TimerMap m_kind1Timers;     // 0x40
+    TimerMap m_kind2Timers;     // 0x78
+    TimerMap m_kind16Timers;    // 0xB0: kinds 16-18
+    TimerMap m_kind4Timers;     // 0xE8
+    TimerMap m_kind11Timers;    // 0x120: kinds 11-13
+    TimerMap m_kind5Timers;     // 0x158
     // 0x190: the battle's result: StateResultWin sets 2, StateResultLose 4 (the name is not the original's)
     unsigned char m_result;
-    unsigned char pad_191[0x3F];
+    // 0x192: the first "Group" row (GfBdatMP sheet 0x56) whose value is 0x57, 0x58, 0x59 (the constructor)
+    unsigned short m_groupRows[3];
+    GroupVoices m_groupVoices;  // 0x198: by group id (fn_71005729A0)
     Voices m_voices;  // 0x1D0
+    // 0x250: the group ids fn_71005729A0 loads (fn_7100573820 removes one)
+    mm::mtl::FixedVector<unsigned int, 6> m_groupIds;
 };
 
 // 0x68 bytes: ten GfMenuCallContext::create results (constructor fn_710055F3C0 takes the GfGameWaveBattle;

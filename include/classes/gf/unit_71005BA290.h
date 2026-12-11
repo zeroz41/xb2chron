@@ -3,6 +3,7 @@
 
 #include "mm/mtl/RTTI.h"
 #include "mm/mtl/IntrusivePtr.h"
+#include "mm/mtl/FixStr.h"
 #include "mm/Vec2.h"
 #include "mm/Vec3.h"
 #include "mm/Mat44.h"
@@ -243,8 +244,9 @@ public:
     GfWaveBattlePadSlot* m_padSlot;  // 0x1F8
     IGfWaveBattlePadListener* m_padListener;  // 0x200
     GfComTransform* m_transform;  // 0x208
-    bool m_active;  // 0x210: the constructor clears it; nothing in this unit reads it
-    unsigned int m_activeValue;  // 0x214: the constructor clears it; nothing in this unit reads it
+    // 0x210: the prefix of its voices' names (GfWaveBattleGroupTable::fn_7100573F80 formats "%s%06d" with it; the
+    // constructor clears it; the name is not the original's)
+    mm::mtl::FixStr<4> m_voicePrefix;
     // 0x218: the constructor makes it on the allocator of ALLOCATOR(0) (libc++ __hash_table, max load factor 1.0f)
     std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
                        mm::mtl::StlAllocator<unsigned int> > m_ids;
