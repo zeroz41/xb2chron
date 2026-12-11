@@ -42,6 +42,7 @@ void fn_710054C5D0();
 
 class GfGameWaveBattle;
 class GfWaveBattleHitWorld;
+class GfWaveBattleAttackTable;
 class GfWaveBattleWork;
 class GfWaveBattleObjWatcher;
 class GfWaveBattleValueTable;
@@ -801,7 +802,9 @@ public:
     // 0x38 and 0x40: the constructor news them (fn_7100559D50, fn_710055A730) (the names are not the original's)
     GfWaveBattleBonus* m_bonus;
     GfWaveBattleFever* m_fever;
-    unsigned char pad_48[0x8];
+    // 0x48: the wave battle's attacks and their hit records (unit_710054ECC0); the attacks of unit_7100637770
+    // register with it (the name is not the original's)
+    GfWaveBattleAttackTable* m_attackTable;
     GfWaveBattleEffectWorks* m_effectWorks;  // 0x50 (the name is not the original's)
     // 0x58: the constructor news it (fn_710056B020): the party's shared HP (the name is not the original's)
     GfWaveBattlePartyHp* m_partyHp;

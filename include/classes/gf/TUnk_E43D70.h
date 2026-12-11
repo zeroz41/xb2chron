@@ -3,15 +3,26 @@
 
 #include "mm/mtl/Vector.h"
 
+namespace gf { class GfAllocator; }
+
 namespace gf {
 
 class GF_OBJ_HANDLE;
+
+// table lbl_7100E43D90 (slots fn_710062EAD0, fn_710062EAF0, an 8-byte object): the base of a class with one instance
+// in T::s_instance; its destructor clears it. Its destructors are emitted with the derived class's code (weak, a
+// template's), and the GOT loads of s_instance in them are the derived class's (the name is not the original's).
+template <typename T>
+class GfInstanceHolder {
+public:
+    virtual ~GfInstanceHolder() { T::s_instance = nullptr; }
+};
 
 // table 0x7100E43D70. Placeholder name: a class new in Switch 2 (unit_710062D300), vtable lbl_7100E43D70 (no RTTI; slots fn_710062DB20,
 // fn_710062DC50). Its constructor fn_710062D8A0 stores this in s_instance, stores the vtable and an allocator (+0x8,
 // +0x28) and clears the group list (+0x10-+0x20: 0x50-byte groups); fn_710062DB20 resets the vtable and frees each
 // group's list, so it is the destructor. fn_710062EAF0 clears s_instance.
-class TUnk_E43D70 {
+class TUnk_E43D70 : public GfInstanceHolder<TUnk_E43D70> {
 public:
     // one of a group's 0x18-byte members (the destructor destroys the object of each member with m_created; the
     // names are not the original's)
@@ -31,7 +42,10 @@ public:
         unsigned char pad_30[0x20];
     };
 
-    virtual ~TUnk_E43D70();
+    // fn_710062D8A0 (not written): sets s_instance, keeps the allocator and builds the groups
+    explicit TUnk_E43D70(GfAllocator* allocator);
+    // fn_710062DB20: destroys the objects the groups created, then the groups
+    ~TUnk_E43D70() override;
     // Placeholder name. What it does: for the first group with a selected member (+0x4 >= 0) that lists id (its
     // 0x18-byte members from +0x10 to +0x18 start with an id), writes the selected member's id to out and answers
     // true; false for id 0 or no such group. gf::DataObjDriver's blade getters run the driver's blade through it.
