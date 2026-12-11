@@ -50,6 +50,10 @@ public:
     void updateInfo(unsigned int index);
     bool seqSave(float deltaTime);
     bool seqSaveWait(float deltaTime);
+    // Switch 2 only (0x71004EBA60, this class's unit, no arguments): MainListener::reciveEvent calls it after the
+    // changed options are saved, unless m_byte3F8 is set, right after GfEvent::callOrbParam(1001, 0) and
+    // (1002, 0); it does nothing unless GfDataUtil::getScenarioFlag is 7057 and the GfObjManager exists
+    static void fn_71004EBA60();
 
     // the field names are not the original's
     unsigned char pad_24[0x4];

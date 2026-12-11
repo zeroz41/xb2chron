@@ -24,6 +24,7 @@
 #include "ui/EventData.h"
 #include "gf/GfGameUtil.h"
 #include "gf/GfGameUtilDiff.h"
+#include "classes/gf/GfEvent.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -134,6 +135,11 @@ void GfMenuObjOption::MainListener::reciveEvent(ui::EventData const& event, unsi
         if (dirty) {
             *save = m_owner->m_option;
             GfGameUtilSaveData::flushOptionSaveData();
+            if (!m_owner->m_byte3F8) {
+                GfEvent::callOrbParam(1001, 0);
+                GfEvent::callOrbParam(1002, 0);
+                GfMenuObjOption::fn_71004EBA60();
+            }
             m_owner->m_seq.clear();
             m_owner->m_seq.addJob(&GfMenuObjOption::seqSave);
             m_owner->m_seq.addJob(&GfMenuObjOption::seqSaveWait);
@@ -265,7 +271,7 @@ void GfMenuObjOption::SubMenuListener::reciveEvent(ui::EventData const& event, u
                 infoText.setText(ui::UIStr(GfDataBdat::getFP(BDAT_menu_sub_contents_ms), id));
             }
         }
-        if (index != prev && hasPrev) {
+        if (hasPrev && index != prev) {
             GfMenuObjUtil::playSECommonCursor();
         }
         break;
@@ -309,11 +315,12 @@ void GfMenuObjOption::SubMenuListener::reciveEvent(ui::EventData const& event, u
                 }
             }
         } else if (event.m_param1 == 2) {
-            if (m_owner->m_byte3F8) {
+            // the negated test first: Switch 2 tests the bool by its bit (`tbz`), the plain one compares it with 1
+            if (!m_owner->m_byte3F8) {
+                GfMenuObject::returnFSSubLayer(m_owner);
+            } else {
                 GfMenuObjOperationInfo::close();
                 GfMenuObject::closeFSLayer(acc.m_handle, false, false);
-            } else {
-                GfMenuObject::returnFSSubLayer(m_owner);
             }
             GfMenuObject::disableInput(acc.m_handle);
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
