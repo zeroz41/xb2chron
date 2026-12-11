@@ -26,7 +26,7 @@ public:
     PlayerStateAttack();  // fn_71005B0B00
     virtual ~PlayerStateAttack();
     // the entry: finds the components, plays the attack's animation and builds its timeline and sounds from the
-    // member's attack rows (not written)
+    // member's MP rows for the combo step (m_mpIds, m_mpIds2 or m_mpIds3 by the property's m_count)
     void fn_71005B0CC0(GfComBehaviorWavePlayer* owner, ai::State* prev);
     // the step: steps the timeline and sounds with the animation and picks the next state (not written)
     void fn_71005B1060(GfComBehaviorWavePlayer* owner, const fw::UpdateInfo& info);
@@ -34,10 +34,12 @@ public:
     virtual void onEnter(void* owner, ai::State* prev);  // slot 3: fn_71005B0CC0
     virtual void onLeave(void* owner, ai::State* next);  // slot 4
     virtual void onStep(void* owner, const void* arg);   // slot 5: fn_71005B1060
-    // slot 8: stops the effect for states 8 and 12, else tells the effect caster; then asks for id (not written)
+    // slot 8 (fn_71005B14E0): while the animation runs, removes the caster's effects for states 8 and 12, else sends
+    // it MsgFxForceCancel; then asks for id
     virtual void fn_71005B16B0(unsigned int id);
-    // IWaveAttackHitListener (not written: fn_71006389A0 / fn_710063B470 are not declared yet)
-    virtual void fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c, WaveAttackHitInfo* info);
+    // IWaveAttackHitListener: fn_71006389A0 / fn_710063B470 with the property
+    virtual void fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c,
+                               GfWaveBattleAttackParam* param);
     virtual void fn_71005B13A0(float time, unsigned int a, unsigned int b, unsigned int c, unsigned int d,
                                WaveAttackHitInfo* info);
     // IWaveAttackSePlayer: plays name through the sound component with the property's attribute variable

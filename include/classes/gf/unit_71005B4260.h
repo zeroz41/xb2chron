@@ -48,10 +48,11 @@ public:
     void fn_71005B52D0(GfComBehaviorWavePlayer* owner, const fw::UpdateInfo& info);
     virtual const char* getName() const;                // slot 2
     virtual void onEnter(void* owner, ai::State* prev);  // slot 3: fn_71005B4680
-    virtual void onLeave(void* owner, ai::State* next);  // slot 4 (not written)
+    virtual void onLeave(void* owner, ai::State* next);  // slot 4
     virtual void onStep(void* owner, const void* arg);   // slot 5: fn_71005B52D0
-    // IWaveAttackHitListener (not written: fn_71006389A0 / fn_710063B470 are not declared yet)
-    virtual void fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c, WaveAttackHitInfo* info);
+    // IWaveAttackHitListener: fn_71006389A0 / fn_710063B470 with the property
+    virtual void fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c,
+                               GfWaveBattleAttackParam* param);
     virtual void fn_71005B13A0(float time, unsigned int a, unsigned int b, unsigned int c, unsigned int d,
                                WaveAttackHitInfo* info);
     // IWaveAttackSePlayer: plays name through the sound component with the property's attribute variable

@@ -29,6 +29,8 @@ public:
     ~WaveAttackSeList();                                // fn_71005AC800
     // deletes every sound
     void fn_71005AC8C0();
+    // adds the sounds of the MP bdat row id for the attack's index-th part, played through player
+    void fn_71005AC950(unsigned int id, unsigned int index, IWaveAttackSePlayer* player);
 
     mm::mtl::IAllocator* m_allocator;         // 0x0: the sounds' memory
     mm::mtl::Vector<WaveAttackSe*> m_ses;     // 0x8

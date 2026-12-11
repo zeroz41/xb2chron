@@ -93,6 +93,9 @@ public:
     // Switch 2 only: whether the layer's state machine can take cmd (its 0x68 object answers, fn_71007A5F00; the
     // wave player's states execCmd the command when it can, else setState its end state)
     bool fn_710057C850(const char* cmd, gf::AnimLayer layer);
+    // Switch 2 only: as getPlaybackTime, but a value of the state's resource data (its 0x30 record's 0x14, 0 without
+    // the record) into *pTime; false without the resource or the state (the wave player's attack states keep it)
+    bool fn_710057C5F0(const char* state, float* pTime) const;
     bool easeIn(const char* state, float time, gf::AnimLayer layer);
     bool easeOut(const char* state, float time, gf::AnimLayer layer);
     // the attribute bits of a category on a layer: GfComDynamics::applyAttribute tests 0x4 and 0x40,

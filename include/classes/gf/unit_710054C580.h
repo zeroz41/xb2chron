@@ -480,7 +480,11 @@ struct WavePartyChrData {
     unsigned int m_chrBlMpId;  // 0x7C: its CHR_Bl_MP row (GfBdatChrBlMP)
     // 0x80: GfBdatMP rows fn_71005BA6E0 takes the largest of eight values of
     mm::mtl::FixedVector<unsigned int, 16> m_mpIds;
-    unsigned char pad_C8[0xDC];
+    // 0xC8 and 0x110: the MP rows of the second and third attack of the combo (PlayerStateAttack's entry builds the
+    // attack's events from m_mpIds, m_mpIds2 or m_mpIds3 by the property's m_count)
+    mm::mtl::FixedVector<unsigned int, 16> m_mpIds2;
+    mm::mtl::FixedVector<unsigned int, 16> m_mpIds3;
+    unsigned char pad_158[0x4C];
     // 0x1A4: 1, 2 or 3 (fn_71005BC1D0 picks the "EtherCube" rows of the GfDataBdat sheet by it)
     unsigned char m_role;
     unsigned char pad_1A5[0x1B];

@@ -1,5 +1,6 @@
-// Switch 2 only: wave battle player states (PlayerStateSpecialArts, and PlayerStateSpecialArtsAttack, not written;
-// see their header). Their getName strings name the classes; no symbol, RTTI or donor names this unit.
+// Switch 2 only: wave battle player states (PlayerStateSpecialArts, and PlayerStateSpecialArtsAttack, whose entry and
+// step are not written; see their header). Their getName strings name the classes; no symbol, RTTI or donor names
+// this unit.
 #include "gf/FileStaticVec3.h"  // Switch 2: this unit constructs its two constants (its only static initializer)
 #include "classes/gf/unit_71005B4260.h"
 #include "classes/gf/unit_71005A7230.h"
@@ -9,6 +10,8 @@
 #include "classes/gf/GfComSound.h"
 #include "classes/gf/GfComSlot.h"
 #include "classes/gf/GfObj.h"
+#include "classes/gf/unit_7100638130.h"
+#include "classes/gf/unit_710063AAD0.h"
 #include "fw/UpdateInfo.h"
 #include "mm/Vec3.h"
 
@@ -59,6 +62,16 @@ PlayerStateSpecialArtsAttack::PlayerStateSpecialArtsAttack()
 
 PlayerStateSpecialArtsAttack::~PlayerStateSpecialArtsAttack() {}
 
+void PlayerStateSpecialArtsAttack::fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c,
+                                                 GfWaveBattleAttackParam* param) {
+    fn_71006389A0(time, a, b, c, false, m_property, param);
+}
+
+void PlayerStateSpecialArtsAttack::fn_71005B13A0(float time, unsigned int a, unsigned int b, unsigned int c,
+                                                 unsigned int d, WaveAttackHitInfo* info) {
+    fn_710063B470(time, a, b, c, d, m_property, info);
+}
+
 void PlayerStateSpecialArtsAttack::fn_71005B13E0(const char* name, float volume) {
     int attribute = m_sound->getAttributeVariable();
     m_sound->setAttributeVariable(m_property->fn_71005BBFA0());
@@ -72,6 +85,24 @@ const char* PlayerStateSpecialArtsAttack::getName() const {
 
 void PlayerStateSpecialArtsAttack::onEnter(void* owner, ai::State* prev) {
     fn_71005B4680(static_cast<GfComBehaviorWavePlayer*>(owner), prev);
+}
+
+void PlayerStateSpecialArtsAttack::onLeave(void* owner, ai::State* next) {
+    m_timeline.fn_71005ABB60();
+    m_ses.fn_71005AC8C0();
+    WaveMoveWork& moveWork = m_property->m_moveWork;
+    moveWork.m_dropCount = 0;
+    moveWork.m_tick = 0;
+    m_property->m_state &= ~0x4u;
+    m_property->m_state &= ~0x2u;
+    m_property = nullptr;
+    m_anim = nullptr;
+    m_asm = nullptr;
+    m_sound = nullptr;
+    m_time = 0.0f;
+    m_animTime = 0.0f;
+    m_playbackTime = 0.0f;
+    m_animOffset = 0.0f;
 }
 
 void PlayerStateSpecialArtsAttack::onStep(void* owner, const void* arg) {

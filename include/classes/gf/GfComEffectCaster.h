@@ -144,6 +144,9 @@ public:
 
     // ends every running effect an annotation started that has pad_f8 set
     void procMsgFxForceCancel(fw::MessageObject*, MsgFxForceCancel&);
+    // Switch 2 only: removes the effect of every running effect (m_params) from the effect manager (the wave player's
+    // attack state calls it when it is left for states 8 and 12)
+    void fn_71005885C0();
     void cleanup();
     // the packs of the owner's efb and the asset's ".wiefb" files, the effect point and caster, the animation
     // callback, and the effects of the asset's SETUP annotations (type 0)

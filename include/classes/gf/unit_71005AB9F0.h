@@ -6,8 +6,12 @@
 namespace mm { namespace mtl { class IAllocator; } }
 
 namespace gf {
-// the 0x200-byte hit description fn_710063BE30 (unit_710063AAD0) makes for each hit (the name is not the original's)
+// the 0x200-byte description of a projectile hit, constructed by fn_710063BE30 (unit_710063AAD0) for each hit with a
+// fourth id, filled by fn_710063B470 (its attack part, a GfWaveBattleAttackParam, at 0x140) and handed to the wave
+// projectile's constructor (fn_7100639270; the name is not the original's)
 class WaveAttackHitInfo;
+// what a hit without a fourth id is filled into (constructed by fn_71006391E0, made an attack by fn_7100638130)
+struct GfWaveBattleAttackParam;
 
 // Switch 2 only (Mercenaries Plus): who an attack's hit events report to (the attack state: PlayerStateAttack's and
 // PlayerStateSpecialArtsAttack's base at 0x18 hand the hit on to the wave battle's attack functions fn_71006389A0 and
@@ -16,8 +20,10 @@ class WaveAttackHitInfo;
 class IWaveAttackHitListener {
 public:
     virtual ~IWaveAttackHitListener() {}  // slots 0/1
-    // slot 2: a hit of the event kind without a fourth id (table lbl_7100E3EE70)
-    virtual void fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c, WaveAttackHitInfo* info) = 0;
+    // slot 2: a hit of the event kind without a fourth id (table lbl_7100E3EE70, fn_71005AC370: fills param, then
+    // makes the attack from it)
+    virtual void fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c,
+                               GfWaveBattleAttackParam* param) = 0;
     // slot 3: a hit of the event kind with a fourth id (table lbl_7100E3EE28, fn_71005AC100)
     virtual void fn_71005B13A0(float time, unsigned int a, unsigned int b, unsigned int c, unsigned int d,
                                WaveAttackHitInfo* info) = 0;
@@ -58,6 +64,14 @@ public:
     ~WaveAttackTimeline();                                // fn_71005ABAA0
     // deletes every event
     void fn_71005ABB60();
+    // adds an event over [start, end) that reports a hit with a fourth id (a, b, c, d) to listener (table
+    // lbl_7100E3EE28; PlayerStateAttack's entry passes the MP row's "BulletID", the row, its index and m_count, the
+    // range from its "ColliderBeginTime" and "ColliderLifeTime")
+    void fn_71005ABCC0(float start, float end, unsigned int a, unsigned int b, unsigned int c, unsigned int d,
+                       IWaveAttackHitListener* listener);
+    // the same without a fourth id (table lbl_7100E3EE70)
+    void fn_71005ABE40(float start, float end, unsigned int a, unsigned int b, unsigned int c,
+                       IWaveAttackHitListener* listener);
 
     mm::mtl::IAllocator* m_allocator;  // 0x0: the events' memory
     mm::mtl::Vector<Entry*> m_entries;  // 0x8
