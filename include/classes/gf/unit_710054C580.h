@@ -20,6 +20,9 @@
 #include "mm/mtl/FixedVector.h"
 #include "classes/gf/GfSequentialPlay.h"  // StateResultReward deletes its signal
 #include "mm/Vec3.h"
+#include "mm/mtl/FixedList.h"
+#include "classes/fw/ParamList.h"
+#include "classes/gf/GfGameTarget.h"  // GfWaveBattleFsmCtrl reads GfGameTarget's parameters
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
@@ -27,6 +30,7 @@ namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
 namespace gf { class GfWaveBattleAiList; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
+namespace gf { class GF_SEARCH_OBJ; class GfSearchInfo; }
 namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
 namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
@@ -305,10 +309,60 @@ public:
 };
 
 // 0xE0 bytes with an ai::Fsm of its own (constructor fn_710055B430; destructor fn_710055B700)
+// It is the wave battle's GfGameTarget (its twin: the same parameter list, searches, fading targets and state
+// machine, per party member; its two states' getName strings name them). The member names follow GfGameTarget's
+// and are not the original's.
 class GfWaveBattleFsmCtrl {
 public:
+    class StatePlayerNotActive;
+    class StateAutoTargetGimmick;
+    // a party member's target (0x10 bytes, fn_710055C040 news one per member), GfGameTarget's m_target/m_fading/
+    // m_fadeTimer (the names are not the original's)
+    struct Target {
+        GF_OBJ_HANDLE* m_target;  // -1 for none
+        bool m_fading;            // a target losing its validity stays the parameter's m_fadeTime
+        float m_fadeTimer;
+
+        // GfGameTarget's inline setTarget/resetTarget, and the fading start of its StateAutoTarget::update
+        void set(GF_OBJ_HANDLE* target) {
+            if (m_target != target) {
+                m_target = target;
+                m_fading = false;
+            }
+        }
+        void reset() {
+            if (m_target != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+                m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+                m_fading = false;
+            }
+        }
+        void fade() {
+            if (m_target != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && !m_fading) {
+                m_fading = true;
+                m_fadeTimer = 0.0f;
+            }
+        }
+    };
+
     GfWaveBattleFsmCtrl();
     ~GfWaveBattleFsmCtrl();
+    // GfGameTarget::setup's twin: takes the parameter list and sets up the two states (once: m_setup); the
+    // constructor calls it
+    void fn_710055B600();
+    // GfGameTarget::cleanup's twin (once set up); the destructor calls it
+    void fn_710055B7E0();
+    // GfGameTarget::updateImpl's twin: the fading targets' timers, then the state machine
+    void fn_710055B900(const fw::UpdateInfo& info);
+    // GfGameTarget::createSearchObj's twin: a search around each player
+    void fn_710055BD00();
+    // a Target per player (fn_710055C040)
+    void fn_710055C040();
+    // GfGameTarget::setTargetNearest's twin for player index's target
+    bool fn_710055C1C0(unsigned int index, const ::mm::mtl::FixedList<GfSearchInfo*, 256>& list);
+    // GfGameTarget's inline getParam
+    const GfGameTarget::Param* getParam() const {
+        return static_cast<const GfGameTarget::Param*>(m_paramList->getAdapter(0).m_entry->m_data);
+    }
     // GfWaveBattleWork's slot 2 calls it
     void fn_710055B980();
     // the target of the member whose object handle is handle (its 0x98 handles beside its 0xB8 targets); -1 when
@@ -318,7 +372,14 @@ public:
     // (in its range; the wave player's access plugin passes its old target on only when not)
     bool fn_710055BC40(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* const& target) const;
 
-    unsigned char pad_0[0xE0];
+    bool m_setup;  // fn_710055B600 sets it, fn_710055B7E0 clears it
+    ::ai::Fsm m_fsm;  // the states: 0 StatePlayerNotActive, 1 StateAutoTargetGimmick
+    // per player (StatePlayerNotActive fills m_players; its onLeave makes the searches and targets): the search
+    // around it (-1 for none), its handle, its target
+    std::vector<GF_SEARCH_OBJ*, ::mm::mtl::StlAllocator<GF_SEARCH_OBJ*> > m_autoSearches;
+    std::vector<GF_OBJ_HANDLE*, ::mm::mtl::StlAllocator<GF_OBJ_HANDLE*> > m_players;
+    std::vector<Target*, ::mm::mtl::StlAllocator<Target*> > m_targets;
+    ::mm::mtl::IntrusivePtr< ::fw::ParamList> m_paramList;  // the parameter manager's list 0 (GfGameTarget's)
 };
 
 // 0x28 bytes: a SoundHandle and a GfSound category handle (constructor fn_710055D980; destructor fn_710055D9D0)

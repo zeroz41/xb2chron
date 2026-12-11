@@ -19,6 +19,9 @@ public:
     // the battle's current member index (fn_7100545C60 of the battle's +0xA0 object's +0x78 one's +0x18, at most 5)
     // picks the member (fn_7100556F50) whose first field is the handle; -1 without one
     GF_OBJ_HANDLE* fn_710056C730();
+    // the handle of member index (fn_7100556F50 of the battle's watcher), -1 past 5 or without one
+    // (GfWaveBattleFsmCtrl::StatePlayerNotActive asks it per pad slot)
+    GF_OBJ_HANDLE* fn_710056C5E0(unsigned int index);
     // fills ids with the ids of the battle's movers (the 0x1D8-byte placeholder in unit_710056B020; unit_71005B9C90's
     // fn_71005B9F00 and fn_710065A1E0 pass an empty vector)
     void fn_710056C7A0(mm::mtl::Vector<unsigned int>& ids);
