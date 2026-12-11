@@ -23,6 +23,7 @@ namespace gf { class GfWaveBattleAiList; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; }
 namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
+namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -89,6 +90,11 @@ class GfWaveBattleCameraWork;
 class GfWaveBattleCamera : public ::fw::Camera {
 public:
     GfWaveBattleCamera(GfAllocator* allocator, GfWaveBattleValueTable* values, GfWaveBattleObjWatcher* watcher);
+    // call m_work's object's slots 5, 6 and 7 (in its range, unit_710053DA00): unit_71005BA290's pad listener's
+    // reset_camera, camera_front and camera_right
+    void fn_710053F080();
+    void fn_710053F0A0(float value);
+    void fn_710053F0C0(float value);
 
     // the 0x10-byte object its constructor news (a flag and the 0x170-byte object fn_710053F1C0 builds from
     // the constructor's arguments) (the name is not the original's)
@@ -121,6 +127,9 @@ public:
     void fn_71005587F0(bool on);
     void fn_7100558820(bool on);
     void fn_71005589D0(bool on);
+    // takes target as the current target (in its range, unit_7100556D40; -1: none); unit_71005BA290's pad listener
+    // passes its property's target on pad enable and -1 on reset_target
+    void fn_7100558C20(GF_OBJ_HANDLE* target);
 
     unsigned char pad_8[0x830];
     // fn_7100558530 changes nothing while it is clear; StateStartBattle's onLeave sets it (the name is not the
@@ -205,6 +214,9 @@ public:
     ~GfWaveBattleSoundCtrl();
     // GfGameWaveBattle::fn_710054D0E0 calls it second
     void fn_710056F860();
+    // a sound request by id (in its range, unit_710056EE00; it may stop the playing voice first); true once made.
+    // unit_71005BA290's TUnk_E3FD88 asks 25 and 26
+    bool fn_710056F260(int id);
 
     unsigned char pad_0[0xD0];
 };
@@ -228,6 +240,9 @@ public:
     ~GfWaveBattleGroupTable();
     // GfGameWaveBattle::fn_710054D0E0 calls it last
     void fn_7100572180();
+    // reads property's object (in its range, unit_7100571C60); unit_71005BA290's pad listener passes its property
+    // and 8 on pad enable
+    void fn_7100573F80(GfComProperty* property, int kind);
 
     unsigned char pad_0[0x270];
 };
@@ -338,6 +353,20 @@ public:
 
 // the wave battle's party members (0xA0 bytes, at GfWaveBattleWork's 0x78; constructor fn_7100556420): fn_7100556F50
 // picks the member whose first field is a mover handle. The name is not the original's.
+// Switch 2 only (Mercenaries Plus): 0x40 bytes, no table: what GfWaveBattleParty's constructor news at 0x60
+// (fn_710056C9E0 takes the GfGameWaveBattle and makes a GfMenuCallContext at 0x8; handle at 0x10, -1 for none; a
+// vector at 0x18). unit_71005BA290's pad listener asks it for menu 2 on pause and 1 on help. No symbol, RTTI or
+// donor names it (the name is not the original's).
+class GfWaveBattleMenuCaller {
+public:
+    // whether a menu is open (its handle is set or its list is not empty)
+    bool fn_710056CD00() const;
+    // opens menu kind
+    void fn_710056CD20(int kind);
+
+    unsigned char pad_0[0x40];
+};
+
 class GfWaveBattleParty {
 public:
     // the owner and four of GfWaveBattleWork's objects (its 0x18, 0x30, 0x58, 0x60 and 0x70)
@@ -362,7 +391,12 @@ public:
     // what the constructor news at 0x18 (GfWaveBattlePadSlotList's constructor); GfWaveBattleWork's constructor makes
     // itself its switch listener (the name is not the original's)
     GfWaveBattlePadSlotList* m_padSlots;
-    unsigned char pad_20[0x68];
+    unsigned char pad_20[0x10];
+    GfWaveBattleArtsScene* m_artsScene;  // 0x30: the constructor news it (GfWaveBattleArtsScene's constructor)
+    unsigned char pad_38[0x28];
+    // 0x60: the constructor news it (fn_710056C9E0, with the owner) (the name is not the original's)
+    GfWaveBattleMenuCaller* m_menuCaller;
+    unsigned char pad_68[0x20];
     // what GfWaveBattleWork's constructor hands to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
     // original's)
     void* m_menuTarget;

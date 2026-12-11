@@ -3,6 +3,7 @@
 
 #include <unordered_set>
 #include "mm/mtl/StlAllocator.h"
+#include "classes/gf/unit_710054C580.h"
 
 namespace gf {
 // Switch 2 only: table lbl_7100E3FF08 (a virtual destructor only; 0x50 bytes), the object unit_71005B9C90's property
@@ -29,6 +30,51 @@ public:
     // the count at 0x2A of the party's object (fn_71005BFAB0 sets both; the names are not the original's)
     unsigned int m_restNum;   // 0x44
     unsigned int m_totalNum;  // 0x48
+};
+// Switch 2 only: five tableless members of unit_71005BA290's property (TUnk_E3FD40), each built on a
+// GfWaveBattleStateData; their constructors and destructors are this unit's. No symbol, RTTI or donor names them:
+// each is named after its member in the property (the names are not the original's).
+// at the property's 0x90 (0x20 bytes): the constructor sets 1.0f at 0xC and 0x10 and zeroes 0x14-0x1F
+class WaveChrParams {
+public:
+    WaveChrParams();   // fn_71005BFC50
+    ~WaveChrParams();  // fn_71005BFC90
+    GfWaveBattleStateData m_countdown;
+    unsigned char pad_10[0x10];
+};
+// at the property's 0xB0 (0x18 bytes, zeroed by the constructor; the destructor does nothing)
+class WaveMoveWork {
+public:
+    WaveMoveWork();   // fn_71005BFDE0
+    ~WaveMoveWork();  // fn_71005BFDF0
+    unsigned char pad_0[0x18];
+};
+// at the property's 0xC8 (0x18 bytes)
+class WaveStepTimer {
+public:
+    WaveStepTimer();   // fn_71005BFFF0
+    ~WaveStepTimer();  // fn_71005C0000
+    GfWaveBattleStateData m_countdown;
+    unsigned char pad_10[0x8];
+};
+// at the property's 0xE0 (0x50 bytes): the constructor sets four Vec3::zero at 0x10-0x4C
+class WaveVecTimer {
+public:
+    WaveVecTimer();   // fn_71005C00B0
+    ~WaveVecTimer();  // fn_71005C0110
+    GfWaveBattleStateData m_countdown;
+    unsigned char pad_10[0x40];
+};
+// at the property's 0x150 (0x18 bytes): the constructor zeroes 0xC-0x13
+class WaveSlowTimer {
+public:
+    WaveSlowTimer();   // fn_71005C02C0
+    ~WaveSlowTimer();  // fn_71005C02F0
+    // steps its countdown (GfWaveBattleStateData::fn_710055F360), then sets the party's game speed to 1
+    // (GfWaveBattleGameSpeed::fn_710055F250); the property's pad listener calls it on pad disable
+    void fn_71005C0370();
+    GfWaveBattleStateData m_countdown;
+    unsigned char pad_10[0x8];
 };
 }  // namespace gf
 

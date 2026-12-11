@@ -18,7 +18,8 @@ namespace gf {
 // donor names it or its slots: the names below are the actions' and axes' bound names (they are not the original's).
 class IGfWaveBattlePadListener {
 public:
-    virtual ~IGfWaveBattlePadListener();  // slots 0-1 (not called here)
+    // slots 0-1: inline and empty (unit_71005BA290's listener TUnk_E3FDE8 has a bare-return destructor)
+    virtual ~IGfWaveBattlePadListener() {}
     virtual void onAttack() = 0;             // slot 2: "attack"
     virtual void onGuard() = 0;              // slot 3: "guard"
     virtual void onRoleArts() = 0;           // slot 4: "role_arts"
