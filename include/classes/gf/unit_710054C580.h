@@ -217,6 +217,10 @@ public:
     // whether, while it is active, one of the party's properties (TUnk_E3FD40) in the first slots is up and has
     // element attr (unit_7100556D40's range; WaveComboBalls::fn_71005BDE00 skips the balls a party member counters)
     bool fn_7100557B20(unsigned char attr);
+    // while it is active, vibrates the pad of each of the six party slots whose property (TUnk_E3FD40) is up with
+    // vibration (fw::PadManager::fn_710018D460); the fever's fn_710055AA10 passes its MP_Common row 49 when the
+    // gauge fills (in unit_7100556D40's range)
+    void fn_71005580A0(int vibration);
 
     struct Slot;
     // the slot at index, none past the 87 (GfMenuWaveSlotAdapter's members look their slot up by it)
@@ -311,16 +315,37 @@ public:
     void* m_impl;  // (the name is not the original's)
 };
 
-// table lbl_7100E3CD50 (0xF8 bytes): a second GfObjManager listener (constructor fn_710055AD50)
+// table lbl_7100E3CD50 (0xF8 bytes): a second GfObjManager listener (constructor fn_710055AD50): it keeps the wave
+// battle's gimmicks of kind 0x40 whose property is a TUnk_E3FD08, in ten slots of the watcher's form. Its code is in
+// unit_7100559D50 after GfWaveBattleFever's. No symbol or RTTI names it (the name is not the original's).
 class GfWaveBattleObjListener : public ::gf::IGfObjListener {
 public:
     GfWaveBattleObjListener();
     virtual ~GfWaveBattleObjListener();  // slot 1
+    // a created object (event 2, argument 8) is taken by fn_710055B090, a destroyed one (event 4) let go by
+    // fn_710055B260
     virtual void listenerGfObj(OBJEVT evt, GF_OBJ_HANDLE* handle, unsigned int arg);
-    // GfWaveBattleArtsScene turns it off while it plays (false) and back on after (true); in its range
+    // how many slots hold a handle (fn_7100578660)
+    unsigned int fn_710055AE80() const;
+    // GfWaveBattleArtsScene turns it off while it plays (false) and back on after (true): each kept gimmick's
+    // property shows or hides its object (TUnk_E3FD08::fn_71005BA170)
     void fn_710055AF00(bool on);
+    // keeps handle in the first free slot (its index the slot's id) when its gimmick is of kind 0x40 and its
+    // property a TUnk_E3FD08, unless a slot holds it already
+    void fn_710055B090(GF_OBJ_HANDLE* handle);
+    // clears every slot holding handle
+    void fn_710055B260(GF_OBJ_HANDLE* handle);
 
-    unsigned char pad_8[0xF0];
+    // inline (the constructor and the destructor clear every slot; the name is not the original's)
+    void clear() {
+        for (GfWaveBattleObjWatcher::Slot& slot : m_slots) {
+            slot.m_handle = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+            slot.m_property = nullptr;
+            slot.m_id = -1;
+        }
+    }
+
+    GfWaveBattleObjWatcher::Slot m_slots[10];  // 0x8 (m_property: the gimmick's TUnk_E3FD08)
 };
 
 // 0xE0 bytes with an ai::Fsm of its own (constructor fn_710055B430; destructor fn_710055B700)
@@ -845,22 +870,55 @@ public:
 
 // Switch 2 only (Mercenaries Plus): 0x68 bytes (constructor fn_710055A730) at GfWaveBattleParty's 0x40: the fever
 // gauge Mnu303 shows (through GfMenuWaveBattleAdapter). No symbol, RTTI or donor names it (the class and field names
-// are not the original's).
+// are not the original's). Its code is in unit_7100559D50 after GfWaveBattleBonus's.
 class GfWaveBattleFever {
 public:
-    // the gauge in percent: its 0x34 over its 0x30, 0 when empty, 100 when full
+    // the party's watcher, arts scene, sound control, sound-effect player and menu contexts
+    GfWaveBattleFever(GfWaveBattleObjWatcher* watcher, GfWaveBattleArtsScene* artsScene,
+                      GfWaveBattleSoundCtrl* soundCtrl, GfWaveBattleSePlayer* sePlayer,
+                      GfWaveBattleMenuContexts* menuContexts);  // fn_710055A730
+    ~GfWaveBattleFever();                                       // fn_710055A770: ends a running fever
+    // ends a running fever and reads the table again (the retry and setup-battle states' steps)
+    void fn_710055A7D0();
+    // reads MP_Common (500) "Value" rows 31, 49, 9..17 (the BGM id, the pad vibration, the gauge's top, the
+    // fever's length, the fill rates) and takes the no-member fill rate
+    void fn_710055A840();
+    // fills the gauge by count at the current rate; once it fills, the watcher vibrates the pads, the sound
+    // control plays 22 and the sound-effect player 7; whether it is full (fn_71005A5B70)
+    bool fn_710055AA10(int count);
+    // the gauge in percent: m_gauge over m_gaugeMax, 0 when empty, 100 when full
     int fn_710055AAB0() const;
-    // starts the fever when the gauge is full (its 0x34 at least its 0x30) and it is not running: sets m_running,
-    // has the sound control play 23, opens a menu (GfWaveBattleMenuContexts::fn_710055FD00) and makes the
-    // "cmn_000_051" effect; whether it started (code in unit_7100559D50)
+    // starts the fever when the gauge is full and it is not running: sets m_running, has the sound control play
+    // 23, opens a menu (GfWaveBattleMenuContexts::fn_710055FD00), overrides the battle BGM and makes the
+    // "cmn_000_051" effect; whether it started
     bool fn_710055AAF0();
+    // while the fever runs (and no arts scene plays) it drains the gauge over m_duration; once empty it ends, takes
+    // the fill rate again and has the sound control play 24 (StateExecBattle's step)
+    void fn_710055AB90(const ::fw::UpdateInfo& info);
+    // the fill rate by how many party members' second sound trigger is ready (m_memberRate)
+    void fn_710055AC60();
 
-    unsigned char pad_0[0x30];
+    // ends the fever: fades the effect out, drops the BGM override, empties the gauge (defined inline in
+    // unit_7100559D50: the destructor, fn_710055A7D0 and fn_710055AB90 inline it; the name is not the original's)
+    void stop();
+
+    GfWaveBattleObjWatcher* m_watcher;        // 0x0
+    GfWaveBattleArtsScene* m_artsScene;       // 0x8: no draining while its fn_7100546F00 holds
+    GfWaveBattleSoundCtrl* m_soundCtrl;       // 0x10
+    GfWaveBattleSePlayer* m_sePlayer;         // 0x18
+    GfWaveBattleMenuContexts* m_menuContexts;  // 0x20
+    unsigned int m_bgmId;                     // 0x28: MP_Common row 31, GfFieldBgm's 0xAC while the fever runs
+    int m_vibration;                          // 0x2C: MP_Common row 49, what the watcher's fn_71005580A0 takes
     // the gauge's full value and its value (fn_710055AAB0's ratio; the wave player's idle and move steps take the
-    // fever time while m_gaugeMax <= m_gauge) (the names are not the original's)
-    float m_gaugeMax;  // 0x30
+    // fever time while m_gaugeMax <= m_gauge)
+    float m_gaugeMax;  // 0x30: row 9
     float m_gauge;     // 0x34
-    unsigned char pad_38[0x2C];
+    float m_duration;  // 0x38: row 10: the seconds a full gauge drains in
+    float m_rate;      // 0x3C: the fill rate fn_710055AA10 uses while no fever runs
+    float m_feverRate;  // 0x40: row 11 in hundredths: the fill rate while it runs
+    // 0x44: the fill rate by the number of ready party members: 1 for none, rows 12..17 in hundredths
+    float m_memberRate[7];
+    unsigned int m_effect;  // 0x60: the "cmn_000_051" effect's handle
     bool m_running;  // 0x64: the gauge's adapter tells its listener 0 when the full gauge runs while this is set
 };
 
