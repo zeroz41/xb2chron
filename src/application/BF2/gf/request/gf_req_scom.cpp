@@ -29,6 +29,7 @@
 #include "classes/gf/SCOM_QUEST_REACH.h"
 #include "classes/gf/SCOM_ITEM_USE.h"
 #include "classes/gf/SCOM_ACCESS_TARGET.h"
+#include "classes/gf/SCOM_ACTION_WINDOW_POS.h"
 #include "classes/gf/SCOM_TARGET_UI.h"
 #include "classes/gf/SCOM_SET_FLAG.h"
 #include "classes/gf/SCOM_SET_CAMTYPE.h"
@@ -240,6 +241,11 @@ bool SCOM_ITEM_USE::exec(fw::UpdateInfo const&) {
 
 bool SCOM_ACCESS_TARGET::exec(fw::UpdateInfo const&) {
     GfGameManager::setAccessTarget(m_target);
+    return true;
+}
+
+bool SCOM_ACTION_WINDOW_POS::exec(fw::UpdateInfo const&) {
+    GfGameManager::fn_7100307510(m_pos);
     return true;
 }
 
@@ -1344,6 +1350,13 @@ GF_SCOM_HANDLE* SCOM_ACCESS_TARGET::create(GF_OBJ_HANDLE* a0) {
 #line 2202
     SCOM_ACCESS_TARGET* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACCESS_TARGET(SCOM_TYPE(46));
     request->m_target = a0;
+    return GfReqSmallCom::addRequest(request);
+}
+
+GF_SCOM_HANDLE* SCOM_ACTION_WINDOW_POS::create(int pos) {
+    SCOM_ACTION_WINDOW_POS* request =
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_ACTION_WINDOW_POS(SCOM_TYPE(47));
+    request->m_pos = pos;
     return GfReqSmallCom::addRequest(request);
 }
 
