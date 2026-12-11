@@ -34,7 +34,7 @@ public:
     // 0x6A (SW2): the constructor and resetColorBuff set it (name inferred; no reader found yet)
     bool m_buffReset;
     // 0x6B (SW2): update sets it while DrMan 0x1F0B is 1, the pixel manager's table has flag 0x20 and the pixel
-    // manager has its upscale object; fn_7100859F80 (DrPixlPostMan::render calls it) then renders into m_calcBuff[1 +
+    // manager has its upscale object; renderDofPass then renders into m_calcBuff[1 +
     // DrMan::s_nDblIdx] (name inferred)
     bool m_useDblCalcBuff;
     // 0x6C: twelve sample positions; renderDepthSample copies them into its "sapl" vectors (name inferred)

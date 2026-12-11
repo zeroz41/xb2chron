@@ -63,11 +63,11 @@ public:
     void getVertexGpuAddress(unsigned long& address, const CGLibMemType& mem);
     // the GPU address of a uniform block's memory, into address
     void getUniformoGpuAddress(unsigned long& address, const CGLibMemType& mem);
-    // SW2's form of getGlbUniformParam (0x71008EAC70, where SW1 has getGlbUniformParam, just before
-    // nextGlbUniformOfs; SW2 has no two-argument form): the global uniform buffer's current position, its CPU pointer
-    // and its GPU address, and the bytes used so far this frame (m_glbUniformSize - m_glbUniformRest).
-    // CGLibEtcUniformBlock's constructor and Rebuilding call it. Inferred name: getGlbUniformParam.
-    void fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used);
+    // SW2's form (SW1's two-argument getGlbUniformParam, just before nextGlbUniformOfs, gains the third): the global
+    // uniform buffer's current position, its CPU pointer and its GPU address, and the bytes used so far this frame
+    // (m_glbUniformSize - m_glbUniformRest). CGLibEtcUniformBlock's constructor and Rebuilding call it where SW1
+    // calls getGlbUniformParam
+    void getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used);
     // SW2 (0x71008EA810): hands data and size to the object at 0x5E78 (fn_71008EA820) when there is one;
     // DrIniSys::fn_71007CC4E0 passes the ndsr.pck file's data (the parameter names are not the original's)
     void fn_71008EA810(void* data, unsigned long size);

@@ -24,14 +24,13 @@ public:
     // as setupTbl, the slots' memory being buffSize bytes
     void setupFixTbl(mtl::ALLOC_HANDLE hTbl, mtl::ALLOC_HANDLE hBuff, unsigned int num, unsigned int size,
                      unsigned int buffSize, unsigned int alignment);
-    // SW2: fn_71008D68C0 under m_lock (out of line at 0x71008D6880, inlined in its own unit)
+    // SW2: allocSub under m_lock (out of line at 0x71008D6880, inlined in its own unit)
     unsigned int allocID();
-    // SW2: allocID's search without the lock (Switch 1's allocID body: the next id when free, else the first free
-    // bit from m_bitsIdx on, wrapping; -1 when full). CGLibVtlMemPool::setupBuffer calls it under the share table's
-    // own lock
-    unsigned int fn_71008D68C0();
     // takes the next id (marks it used, moves on to the following one) and returns it
     int createBuff();
+    // allocID's search without the lock: the next id when free, else the first free bit from m_bitsIdx on,
+    // wrapping; -1 when full (SW2 keeps the same bookkeeping as SW1's, the word scan moved out to fn_71008D69F0).
+    // CGLibVtlMemPool::setupBuffer calls it under the share table's own lock
     int allocSub();
     void freeID(unsigned int id);
     // frees the slot p points to

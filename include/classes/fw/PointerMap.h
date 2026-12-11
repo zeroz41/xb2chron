@@ -40,9 +40,10 @@ public:
     virtual ~PointerMap();  // slot 0
     void reserve(mm::mtl::IAllocator* allocator, unsigned long count);
     void destroy();
-    // reserve without the allocator: resizes the entries to count and keeps it (UIUtil::initObjectMap's, after
-    // the constructor that takes the allocator; probably Switch 2's reserve(count))
-    void fn_710018F250(unsigned long count);
+    // Switch 2's form, without the allocator (the constructor takes it): resizes the entries to count and keeps it.
+    // Named by the call graph: ColiManager::Impl, UpdatableObjectManager, UITextManager, UITimerManager and
+    // UIUtil::initObjectMap call it where Switch 1 calls reserve(allocator, count)
+    void reserve(unsigned long count);
     // the handle after id, wrapping to the range's first (1.0.0's; 3.0.1 inlines it into regist)
     unsigned int nextID(unsigned int id);
     unsigned int regist(const void* ptr);  // its handle, 0 when the map is full

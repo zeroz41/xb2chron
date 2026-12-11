@@ -1024,7 +1024,7 @@ void CGLibTriUniformBlock::setOldUniformBlock(unsigned int location) {
 }
 
 CGLibEtcUniformBlock::CGLibEtcUniformBlock() : m_size(0) {
-    ::grlib::context::CGLibSystemContext::sys()->fn_71008EAC70(m_pBuff, m_gpuAddress, m_glbUsed);
+    ::grlib::context::CGLibSystemContext::sys()->getGlbUniformParam(m_pBuff, m_gpuAddress, m_glbUsed);
 }
 
 CGLibEtcUniformBlock::~CGLibEtcUniformBlock() {}
@@ -1037,7 +1037,7 @@ void CGLibEtcUniformBlock::updateData(unsigned int size) {
 }
 
 void CGLibEtcUniformBlock::Rebuilding() {
-    ::grlib::context::CGLibSystemContext::sys()->fn_71008EAC70(m_pBuff, m_gpuAddress, m_glbUsed);
+    ::grlib::context::CGLibSystemContext::sys()->getGlbUniformParam(m_pBuff, m_gpuAddress, m_glbUsed);
 }
 
 void CGLibEtcUniformBlock::setMoveMem(unsigned int size) {

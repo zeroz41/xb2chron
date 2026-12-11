@@ -184,7 +184,7 @@ void CGLibSystemContext::getVertexGpuAddress(unsigned long& address, const CGLib
     }
 }
 
-void CGLibSystemContext::fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used) {
+void CGLibSystemContext::getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used) {
     buffer = m_pGlbUniformBuffer + m_glbUniformOffset;
     gpuAddress = m_glbUniformGpuAddress + m_glbUniformOffset;
     used = m_glbUniformSize - m_glbUniformRest;

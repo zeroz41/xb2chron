@@ -49,7 +49,7 @@ void termLayerLib() {}
 
 void initObjectMap(unsigned int count) {
     s_ObjPtrMap = new (&s_ProgAllocator, 16, MM_NEW_FILE, MM_NEW_LINE) fw::PointerMap(&s_ProgAllocator);
-    s_ObjPtrMap->fn_710018F250(count);
+    s_ObjPtrMap->reserve(count);
     s_ObjPtrMax = count;
 }
 

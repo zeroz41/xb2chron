@@ -53,7 +53,7 @@ inline void ColiManager::Impl::tail() {
 
 ColiManager::Impl::Impl(mm::mtl::IAllocator* allocator, unsigned int count)
     : m_grand(nullptr), m_coli(nullptr), m_frame(1), m_allocator(allocator), m_handles(allocator) {
-    m_handles.fn_710018F250(count);
+    m_handles.reserve(count);
     m_handles.setRange(1, 0x7FFFFFFF, 0x7FFFFFFF);
     m_contactTable.clear();
 }

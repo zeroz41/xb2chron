@@ -31,7 +31,7 @@ public:
     // CGLibDisplay::resize and DrPixlPostObj3dLut::render_applyLUT the second)
     static bool fn_71008D9CA0();
     static bool fn_71008D9CB0();
-    // SW2: return the system context's m_perfMode / m_perfState (DrMan::DrMan and fn_71007CEAE0 call both)
+    // SW2: return the system context's m_perfMode / m_perfState (DrMan::DrMan and DrMan::beginSetup call both)
     int fn_71008D9CD0();
     int fn_71008D9CE0();
 
