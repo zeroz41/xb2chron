@@ -36,6 +36,15 @@
 
 namespace gf {
 
+GfRelSmnEnemy::GfRelSmnEnemy(const CreateInfo* info)
+    : m_popRadius(1.0f), m_limitRadius(5.0f), m_depopCond(), m_popInfos(getAllocator(ALLOCATOR(0))),
+      m_waitEnemies(getAllocator(ALLOCATOR(0))), m_enemies(getAllocator(ALLOCATOR(0))) {
+    GfObjManager::addListener(this, OBJEVT(0));
+    if (info != nullptr) {
+        create(*info);
+    }
+}
+
 GfRelSmnEnemy::~GfRelSmnEnemy() {
     dispose();
     GfObjManager::removeListener(this);
@@ -296,6 +305,7 @@ bool GfSmnEnemyManager::execAbsSummon(const AbsSmnInfo& info) {
     }
     const mm::Vec3& pos = transform->getPosition();
     float radiusSq = info.radius * info.radius;
+    mm::Vec3 diff;
     for (GF_OBJ_HANDLE* handle : *GfGameObj::getList(5)) {
         if (info.group != 0) {
             DataParamAcc param(handle);
@@ -316,11 +326,8 @@ bool GfSmnEnemyManager::execAbsSummon(const AbsSmnInfo& info) {
         if (behavior == nullptr) {
             continue;
         }
-        const mm::Vec3& enemyPos = acc.getWorldTransformNoSync().position;
-        float dx = pos.x - enemyPos.x;
-        float dy = pos.y - enemyPos.y;
-        float dz = pos.z - enemyPos.z;
-        if (radiusSq < dx * dx + dy * dy + dz * dz) {
+        diff = pos - acc.getWorldTransformNoSync().position;
+        if (radiusSq < diff.dot(diff)) {
             continue;
         }
         behavior->reqChangeBattle();
@@ -333,11 +340,8 @@ bool GfSmnEnemyManager::execAbsSummon(const AbsSmnInfo& info) {
         if ((gmk.m_insts.m_bdatInfo.m_smnGroups & (1 << info.flagBit)) == 0) {
             return;
         }
-        const mm::Vec3& gmkPos = *gmk.m_pos;
-        float dx = pos.x - gmkPos.x;
-        float dy = pos.y - gmkPos.y;
-        float dz = pos.z - gmkPos.z;
-        if (radiusSq < dx * dx + dy * dy + dz * dz) {
+        mm::Vec3 gmkDiff = pos - *gmk.m_pos;
+        if (radiusSq < gmkDiff.dot(gmkDiff)) {
             return;
         }
         if (!gmk.m_insts.m_bdatInfo.isPopCondMatchedOfSmn()) {
@@ -356,8 +360,7 @@ bool GfSmnEnemyManager::execRelSummon(const RelSmnInfo& info) {
         createInfo.handle = info.handle;
         createInfo.id = info.id;
 #line 955
-        GfRelSmnEnemy* rel = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfRelSmnEnemy();
-        rel->create(createInfo);
+        GfRelSmnEnemy* rel = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfRelSmnEnemy(&createInfo);
         get()->m_relSmnEnemies.push_back(rel);
         return true;
     }

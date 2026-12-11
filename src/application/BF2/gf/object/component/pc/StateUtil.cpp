@@ -141,11 +141,13 @@ GF_OBJ_HANDLE* StateUtil::getTarget(const GfComBehaviorPc& behavior) {
 }
 
 bool StateUtil::setTarget(GfComBehaviorPc& behavior, GF_OBJ_HANDLE* target) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // a reference taken first: the original keeps getComponent's null path (as setupKind's own read)
+    const unsigned int& setupKind = property->m_setupKind;
     if (property->m_target) {
         property->m_target->m_target = target;
     }
-    if (property->m_setupKind != 0) {
+    if (setupKind != 0) {
         GfObj* ownerObj = behavior.getObj();
         MsgGameChangeTarget msg(target);
         ownerObj->sendMessage(ownerObj, msg);
@@ -387,7 +389,9 @@ const float* StateUtil::getActivateTimer(GfComBehaviorPc& behavior, TimerPlugin:
 // 0.8) plus the driver's and its blade's enhances of effect 0x108 (up to 1 in all); without pad control
 // (m_stateFlags bit 10) it leaves at least 1 hit point. Sent to the PC itself as damage type 2 (flag set) or 3.
 void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, bool flag) {
-    GfComPropertyPc* property = behavior.m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // a reference taken first: the original keeps getComponent's null path (as the flags' own read)
+    const unsigned int& stateFlags = property->m_stateFlags;
     GfStatusProperty* status = property->m_status.get();
     if (status->m_hp == 0 || status->pad_1F) {
         return;
@@ -419,7 +423,7 @@ void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, boo
         cut = 1.0f;
     }
     unsigned int damage = GfFieldDmg::calculateDamage(status->m_maxHp, percent, cut);
-    if (!(property->m_stateFlags & 0x400)) {
+    if (!(stateFlags & 0x400)) {
         unsigned int limit = status->m_hp - 1;
         if (damage >= limit) {
             damage = limit;
@@ -434,12 +438,13 @@ void StateUtil::applyDamage(GfComBehaviorPc& behavior, unsigned int percent, boo
 
 void StateUtil::notifyDead(GfComBehaviorPc& behavior, MsgObjectNotifyDead& msg, bool force) {
     GfComPropertyPc* property = behavior.m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
-    if (!(property->m_stateFlags & 0x800)) {
-        property->m_stateFlags |= 0x800;
+    unsigned int& flags = property->m_stateFlags;
+    if (!(flags & 0x800)) {
+        flags |= 0x800;
     }
-    if ((property->m_stateFlags & 0x400) && force) {
-        if (!(property->m_stateFlags & 0x1000)) {
-            property->m_stateFlags |= 0x1000;
+    if (force && (flags & 0x400)) {
+        if (!(flags & 0x1000)) {
+            flags |= 0x1000;
             GfPlayFactory::createPlayerDead(static_cast<GfPlayerDead>(msg.m_deadType));
         } else if (msg.m_deadType == 4) {
             GfPlayFactory::createPlayerDead(static_cast<GfPlayerDead>(4));

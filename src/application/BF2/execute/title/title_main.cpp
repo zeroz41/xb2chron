@@ -228,6 +228,20 @@ void TitleMain::finalize() {
     }
 }
 
+int TitleMain::fn_7100149A30() {
+    TitleMain* title = sys();
+    if (title == nullptr) {
+        return -1;
+    }
+    return title->m_titleListValue;
+}
+
+void TitleMain::fn_7100149A50(int value) {
+    if (TitleMain* title = sys()) {
+        title->m_titleListValue = value;
+    }
+}
+
 void TitleMain::createSaveBuffer() {
     if (gf::SDataSaveIra* save = m_saveBuffer) {
         save->m_system.m_version = 0x3A15B;

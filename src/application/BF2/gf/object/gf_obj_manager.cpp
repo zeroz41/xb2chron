@@ -10,6 +10,7 @@
 #include "classes/ml/Thread.h"
 #include "classes/ml/WorkCpu.h"
 #include "classes/anm/ASMControl.h"
+#include "gf/FileStaticVec3.h"
 #include <string.h>
 
 namespace gf {

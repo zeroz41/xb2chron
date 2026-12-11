@@ -25,7 +25,7 @@ public:
     bool m_invincible;
     bool pad_1D;  // setInvincible's second flag: a fall (damage type 1) still hurts outside battle while it is clear
     bool pad_1E;  // message 0x1000046's flag (TerrainDamagePlugin: the object is in a damaging area)
-    unsigned char pad_1F;
+    bool pad_1F;  // applyDamage (gf::pc::StateUtil) takes no hit points while it is set (tested as a bool)
 };
 }  // namespace gf
 

@@ -41,10 +41,8 @@ public:
         // 0x21..0x30: tail padding (Vector<PopInfo>::push_back/expand copy nothing past popped)
     };
 
-    GfRelSmnEnemy()
-        : m_popRadius(1.0f), m_limitRadius(5.0f), m_depopCond() {
-        GfObjManager::addListener(this, OBJEVT(0));
-    }
+    // creates itself from info when given one (GfSmnEnemyManager::execRelSummon passes its row)
+    GfRelSmnEnemy(const CreateInfo* info = nullptr);
     virtual void listenerGfObj(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*, unsigned int);  // slot 0
     virtual ~GfRelSmnEnemy();  // slot 1
     void create(const CreateInfo& info);

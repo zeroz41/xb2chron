@@ -406,6 +406,13 @@ public:
     // set, writes 1 to the GfDataGame byte at 0x11F0E0; GfMenuObjBladeCreate::seqSave and GfMenuObjSaveLoad2::seqSave
     // call it right before GfReqCommand::reqSave
     static void fn_710052F8B0();
+    // Switch 2 only (0x710052F880, this class's unit): sets the bool at lbl_71011B1C48 that fn_710052F8B0 tests;
+    // GfMenuObjTitle::initialize and ListListener::reciveEvent call it when the title's save data has the byte
+    // fn_710052F8B0 writes (SDataGame 0x11F0E0) set to 1
+    static void fn_710052F880();
+    // Switch 2 only (0x710052F8A0, this class's unit): the bool fn_710052F880 sets; GfMenuObjTitle's list opens
+    // instead of deciding item 7 while it (or add-on 3, or isOnlyIra) holds
+    static bool fn_710052F8A0();
     // the list's blades meet every blade condition of the mission
     static bool checkMissionCond(unsigned int mission, const GfMenuBladeList* list);
     // a mercenary mission's data as GfMenuObjMercenaryTop::updateMissionList shows it (getMissionInfo fills it from
