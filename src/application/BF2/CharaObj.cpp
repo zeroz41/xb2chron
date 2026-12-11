@@ -590,6 +590,18 @@ bool CamFree::OnKeyUp(ml::EventView* view) {
     return true;
 }
 
+void CamFree::ctrlTrack(const mm::Pnt<int>& pnt) {
+    float speed = m_speed * 0.2f;
+    if (speed > 1.0f) {
+        speed *= 20.0f;
+    }
+    mm::Vec3 move;
+    getScreenMove2TargetMove(move, pnt);
+    mm::Vec3 d = move * speed;
+    m_pos = m_pos + d;
+    m_tar = m_tar + d;
+}
+
 bool CamFree::OnKeyDown(ml::EventView* view) {
     if (view->pad_28 & 1) {
         m_input |= 8;
@@ -626,19 +638,19 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
             pad_34 += -0.017453292f;
             break;
         case 0x82:
-            moveScreen(mm::Pnt<int>(0, -8));
+            ctrlTrack(mm::Pnt<int>(0, -8));
             break;
         case 0x83:
             pad_34 += 0.017453292f;
             break;
         case 0x84:
-            moveScreen(mm::Pnt<int>(8, 0));
+            ctrlTrack(mm::Pnt<int>(8, 0));
             break;
         case 0x86:
-            moveScreen(mm::Pnt<int>(-8, 0));
+            ctrlTrack(mm::Pnt<int>(-8, 0));
             break;
         case 0x88:
-            moveScreen(mm::Pnt<int>(0, 8));
+            ctrlTrack(mm::Pnt<int>(0, 8));
             break;
         }
     }
@@ -3231,14 +3243,14 @@ void CamHands::update(const FrameInfo& info) {
     }
     if (m_anmPos.m_flags & 2) {
         m_anmPos.update(step);
-        pad_10 = m_anmPos.m_value;
+        m_pos = m_anmPos.m_value;
     }
     if (m_flags & 6) {
         calcFollowTar();
     }
     if (m_anmTar.m_flags & 2) {
         m_anmTar.update(step);
-        pad_20 = m_anmTar.m_value;
+        m_tar = m_anmTar.m_value;
     }
     if (m_anmFov.m_flags & 2) {
         m_anmFov.update(step);
@@ -3256,7 +3268,7 @@ void CamHands::setPos(PosAxis const& pos, CV_TYPE type) {
     }
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2pos(pos.m_type, pos.m_value.x, pos.m_value.y,
                                                                            pos.m_value.z);
-    pad_10 = value;
+    m_pos = value;
     m_anmPos.clear();
     m_anmPos.append(0.0f, value, static_cast<CV_TYPE>(0));
     m_anmPos.pad_58 = type;
@@ -3292,10 +3304,10 @@ void CamHands::setTar(TarAxis const& tar, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    const mm::Vec3& pos = pad_10;
+    const mm::Vec3& pos = m_pos;
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
                                                                            tar.m_value.z, pos);
-    pad_20 = value;
+    m_tar = value;
     m_anmTar.clear();
     m_anmTar.append(0.0f, value, static_cast<CV_TYPE>(0));
     m_anmTar.pad_58 = type;
@@ -3313,7 +3325,7 @@ void CamHands::addAnmTar(float time, TarAxis const& tar, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    const mm::Vec3& pos = pad_10;
+    const mm::Vec3& pos = m_pos;
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
                                                                            tar.m_value.z, pos);
     m_anmTar.append(time, value, type);
@@ -3330,7 +3342,7 @@ void CamHands::insertAnmTar(unsigned long index, TarAxis const& tar) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    const mm::Vec3& pos = pad_10;
+    const mm::Vec3& pos = m_pos;
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
                                                                            tar.m_value.z, pos);
     if (index < m_anmTar.m_values.size()) {
@@ -3512,12 +3524,12 @@ void CamObj::update(const FrameInfo& info) {
     if (m_activeCam && info.m_step > 0.0f) {
         m_activeCam->update(info);
         CamBase* cam = m_activeCam;
-        float px = cam->pad_10.x;
-        float py = cam->pad_10.y;
-        float pz = cam->pad_10.z;
-        float tx = cam->pad_20.x;
-        float ty = cam->pad_20.y;
-        float tz = cam->pad_20.z;
+        float px = cam->m_pos.x;
+        float py = cam->m_pos.y;
+        float pz = cam->m_pos.z;
+        float tx = cam->m_tar.x;
+        float ty = cam->m_tar.y;
+        float tz = cam->m_tar.z;
         float fov = cam->pad_30;
         float roll = cam->pad_34;
         float nearClip = cam->m_near;
@@ -4491,6 +4503,29 @@ CharaEffectPlayer::~CharaEffectPlayer() {}
 CharaTarPlayerMot::~CharaTarPlayerMot() {}
 
 CharaTarPlayer::~CharaTarPlayer() {}
+
+void CharaWeightItem::create(gf::GfObj* obj, gf::AnimLayer layer, const char*, const char* name) {
+    gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
+    bool started = false;
+    if (anim != nullptr && anim->m_res != nullptr) {
+        gf::GfComEvtAnim* evt = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
+        started = evt != nullptr && evt->easeIn(name, layer);
+    }
+    if (started) {
+        if (gf::GfComEvtAnim* ease = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
+            ease->setEaseWeight(name, layer, 0.0f);
+        }
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1;
+    }
+    m_layer = layer;
+    m_name = name;
+    m_weightRate0 = 1.0f;
+    m_weightRate1 = 1.0f;
+    m_speedRate0 = 1.0f;
+    m_speedRate1 = 1.0f;
+}
 
 // Switch 2 zeroes the list's slots too (value-initialised)
 CharaWeightPlayer::CharaWeightPlayer() : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_10(0), m_items() {}
@@ -6608,13 +6643,13 @@ void CamManager::update() {
     if (m_list.m_reserved14 & 2) {
         m_free.update(mm::mtl::Singleton<FrameManager>::getPtr()->frameInfo());
         mm::Vec3 pos;
-        pos.x = m_free.pad_10.x;
-        pos.y = m_free.pad_10.y;
-        pos.z = m_free.pad_10.z;
+        pos.x = m_free.m_pos.x;
+        pos.y = m_free.m_pos.y;
+        pos.z = m_free.m_pos.z;
         mm::Vec3 tar;
-        tar.x = m_free.pad_20.x;
-        tar.y = m_free.pad_20.y;
-        tar.z = m_free.pad_20.z;
+        tar.x = m_free.m_tar.x;
+        tar.y = m_free.m_tar.y;
+        tar.z = m_free.m_tar.z;
         float fov = m_free.pad_30;
         float roll = m_free.pad_34;
         if (m_free.m_focal == 1) {
@@ -6785,6 +6820,42 @@ AlphaObj::AlphaObj(gf::GF_OBJ_HANDLE* handle) : m_flags(1), m_time(0.0f), m_hand
     }
 }
 
+void AlphaObj::setAlpha(ALPHA_ATTR attr, float alpha, float time) {
+    if (gf::GfObjUtil::getObj(m_handle) == nullptr) {
+        return;
+    }
+    float prevAlpha = m_alpha;
+    if (m_alphas[attr] != alpha) {
+        m_alphas[attr] = alpha;
+        m_alpha = 1.0f;
+        for (int i = 0; i < 4; i++) {
+            m_alpha *= m_alphas[i];
+        }
+    }
+    float prevAlpha2 = m_alpha2;
+    if (m_alphas2[attr] != time) {
+        m_alphas2[attr] = time;
+        m_alpha2 = 1.0f;
+        for (int i = 0; i < 4; i++) {
+            m_alpha2 *= m_alphas2[i];
+        }
+    }
+    float curAlpha = m_alpha;
+    float curAlpha2 = m_alpha2;
+    if (prevAlpha != curAlpha || prevAlpha2 != curAlpha2) {
+        gf::GF_OBJ_HANDLE* handle = m_handle;
+        float total = curAlpha * curAlpha2;
+        gf::GfObjAcc(handle).setAlphaEvent(curAlpha);
+        if (gf::GfGameUtil::hasBelonging(handle, 2)) {
+            gf::GfGameUtil::changeAlphaBelonging(handle, 2, total, 0.0f);
+        }
+        if (gf::GfGameUtil::hasBelonging(handle, 1)) {
+            gf::GfGameUtil::changeAlphaBelonging(handle, 1, total, 0.0f);
+        }
+    }
+    m_time = 0.0f;
+}
+
 AlphaManager::AlphaManager() : m_flags(0), m_debugFlags(0) {}
 
 void AlphaManager::render() {
@@ -6805,6 +6876,20 @@ void AlphaManager::render() {
     }
 }
 
+void AlphaManager::setAlpha(gf::GF_OBJ_HANDLE* handle, ALPHA_ATTR attr, float alpha, float time) {
+    for (unsigned long i = 0; i < m_objs.size(); i++) {
+        if (m_objs[i]->m_handle == handle) {
+            m_objs[i]->setAlpha(attr, alpha, time);
+            m_flags |= 1;
+            return;
+        }
+    }
+    AlphaObj* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) AlphaObj(handle);
+    obj->setAlpha(attr, alpha, time);
+    m_objs.push_back(obj);
+    m_flags |= 1;
+}
+
 // 1.0.0 has it out of line (event::AlphaManager::clear); 3.0.1 keeps only OnEventProc's inlined copy
 inline void AlphaManager::clear() {
     for (unsigned long i = 0; i < m_objs.size(); i++) {
@@ -6817,7 +6902,7 @@ inline void AlphaManager::clear() {
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 void AlphaManager::OnEventProc(event::MSG_TYPE msg) {
     if (msg == 14) {
-        update();
+        update(Manager::get()->m_frameSec);
     } else if (msg == 12) {
         clear();
     } else if (msg == 16) {

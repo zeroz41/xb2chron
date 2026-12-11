@@ -28,19 +28,10 @@ public:
     void ctrlDolly(mm::Pnt<int> const&);
     void getScreenMove2TargetMove(mm::Vec3&, mm::Pnt<int> const&) const;
     void getViewMatrix(mm::Mat44&) const;
-    // inline: moves the eye (pad_10) and the target (pad_20) by the screen move pnt, faster with m_speed (OnMouseMove's
-    // mode 2 and OnKeyDown's 0x82/0x84/0x86/0x88 keys inline the same code); the name is not the original's
-    void moveScreen(const mm::Pnt<int>& pnt) {
-        float speed = m_speed * 0.2f;
-        if (speed > 1.0f) {
-            speed *= 20.0f;
-        }
-        mm::Vec3 move;
-        getScreenMove2TargetMove(move, pnt);
-        mm::Vec3 d = move * speed;
-        pad_10 = pad_10 + d;
-        pad_20 = pad_20 + d;
-    }
+    // moves the eye (m_pos) and the target (m_tar) by the screen move pnt, faster with m_speed (2.0.0's
+    // CamFree::ctrlTrack; Switch 2 keeps it out of line and inlines it into OnMouseMove's mode 2 and OnKeyDown's
+    // 0x82/0x84/0x86/0x88 keys)
+    void ctrlTrack(mm::Pnt<int> const& pnt);
     // bit 0 is set while the camera is attached to the scene's view: the destructor then detaches it (ml::WinView's
     // detachWorkEvent); the name is not the original's
     unsigned char m_flags;  // 0x48

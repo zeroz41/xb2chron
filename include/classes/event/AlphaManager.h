@@ -8,8 +8,9 @@ namespace event { enum MSG_TYPE : int; class AlphaObj; }
 namespace gf { class GF_OBJ_HANDLE; }
 
 namespace event {
-// the alpha kinds setAlpha takes (1.0.0's symbols name the type)
-enum ALPHA_ATTR : int {};
+// the alpha kinds setAlpha takes (1.0.0's symbols name the type); unsigned: AlphaObj::setAlpha zero-extends it
+// as an index (an enum whose enumerators are all non-negative)
+enum ALPHA_ATTR : unsigned int {};
 // table 0x7100B3C120; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::AlphaManager>
 class AlphaManager : public IManager, public mm::mtl::Singleton<AlphaManager> {
 public:
@@ -19,8 +20,9 @@ public:
     void setAlpha(gf::GF_OBJ_HANDLE* handle, ALPHA_ATTR attr, float alpha, float time);
     // deletes every object (1.0.0 symbol; 3.0.1 keeps only OnEventProc's inlined copy)
     void clear();
-    // drops the objects that are gone or opaque again
-    void update();
+    // drops the objects that are gone or opaque again; Switch 2 takes the frame's seconds (OnEventProc passes
+    // Manager's m_frameSec; 2.0.0's update() took none)
+    void update(float frameSec);
     // the debug list (while m_debugFlags bit 0 is set)
     void render();
     virtual ~AlphaManager() {}  // slot 0
