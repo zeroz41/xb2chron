@@ -2,7 +2,7 @@
 #include "classes/gf/unit_71003B8920.h"
 #include "classes/gf/unit_71003B8BF0.h"
 #include "classes/gf/GfMenuWaveBattleAdapter.h"
-#include "classes/gf/unit_71003B7AA0.h"
+#include "classes/gf/GfMenuWaveSlotAdapter.h"
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuPosAdapter.h"
@@ -571,7 +571,7 @@ void GfMenuObjMnu304PcStatus::initialize() {
         listener->release();
     }
     unsigned int base = acc.searchChild("IMG_base");
-    if (GfMenuAdapter* adapter = fn_71003B7B00(base, 2, 0, true)) {
+    if (GfMenuWaveSlotAdapter* adapter = GfMenuWaveSlotAdapter::create(base, 2, 0, true)) {
         adapter->setNumberInterpolateMode(0.2f);
     }
     {
@@ -579,7 +579,7 @@ void GfMenuObjMnu304PcStatus::initialize() {
         gauge.startAnimation("progress_ctrl", true);
         GfMenuObject::addNumberEventCondition(acc.m_handle, gauge.getName(), 0, 0, 0.2f);
     }
-    if (GfMenuAdapter* adapter = fn_71003B7B00(acc.searchChild("TXT_hp_value"), 1, 0, true)) {
+    if (GfMenuWaveSlotAdapter* adapter = GfMenuWaveSlotAdapter::create(acc.searchChild("TXT_hp_value"), 1, 0, true)) {
         adapter->setNumberInterpolateMode(0.2f);
     }
     GfMenuObject::initialize();

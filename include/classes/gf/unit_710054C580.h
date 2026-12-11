@@ -159,12 +159,25 @@ public:
     // GfGameWaveBattle::fn_710054D630's result)
     bool fn_7100557E60();
 
+    struct Slot;
+    // the slot at index, none past the 87 (GfMenuWaveSlotAdapter's members look their slot up by it)
+    Slot* fn_7100556F50(unsigned int index);
+    // the slot index of handle (GfMenuWaveSlotAdapter::changeGfObj keeps it)
+    int fn_7100556E20(GF_OBJ_HANDLE* handle);
+
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)
     struct Slot {
         GF_OBJ_HANDLE* m_handle;
-        TUnk_E3FD40* m_property;  // the camera controller reads its id (+0x50) and position
-        unsigned char pad_10[0x8];
+        // the camera controller reads its id (+0x50) and position; for an enemy it is a GfComPropertyWaveEnemy, for a
+        // party member a TUnk_E3FD40 (GfMenuWaveSlotAdapter picks by the object's type, 5 or 4)
+        GfComProperty* m_property;
+        int m_id;  // 0x10: -1 for none; GfMenuWaveSlotAdapter takes a slot only when it is not negative
+        unsigned char pad_14[0x4];
+        // inline (the name is not the original's): it holds an object, its property and an id
+        bool isUsed() const {
+            return m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && m_property != nullptr && m_id >= 0;
+        }
     };
 
     Slot m_slots[87];

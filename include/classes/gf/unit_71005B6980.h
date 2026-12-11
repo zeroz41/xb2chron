@@ -154,6 +154,26 @@ public:
     void fn_71005B95A0(bool disp);
     void fn_71005B95D0(bool disp);
     void fn_71005B9930(int hp);  // sets m_hp
+    // the chara data's level (its int at 0x20; GfMenuWaveEnemyAdapter's level number)
+    int fn_71005B8770() const;
+    // the chara data's maximum hit points (its int at 0x38; GfMenuWaveEnemyAdapter's HP gauge maximum)
+    int fn_71005B8780() const;
+    // alive: m_hp above 0, asked of the master's property instead when the chara data's kind (0x95) is 1 and there
+    // is a master
+    bool fn_71005B8800() const;
+    // the hit points over their maximum in percent (0 without a maximum, 100 from it)
+    float fn_71005B8720() const;
+    // the attribute-change work's attribute (m_attrChange 0x17) while its 0x14 is 1 and it is under 9, else the chara
+    // data's 0x25
+    unsigned char fn_71005B8790() const;
+    // the combo balls' value in percent (fn_71005BDC60 x 100, clamped to 0..100)
+    float fn_71005B8870() const;
+    // the combo balls' element (fn_71005BDAC0)
+    unsigned char fn_71005B88C0() const;
+    // the trunk's 0x4 over 0x0 in percent (0..100)
+    int fn_71005B88F0() const;
+    // the gauge of m_gaugeKind in percent (0..100)
+    int fn_71005B8930() const;
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)
