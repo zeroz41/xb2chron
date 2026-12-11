@@ -8001,9 +8001,10 @@ void GmkRoutedMob::create(const AGmkBase::CreateInfo& info) {
     }
 }
 
+// Switch 2 clears the navis and keeps their memory (vector::__clear after an empty() test); Switch 1 destroyed them
 void GmkRoutedMob::dispose() {
-    if (m_navis.size() != 0) {
-        m_navis.destroy();
+    if (!m_navis.empty()) {
+        m_navis.clear();
     }
     m_insts.dispose();
     GmkRoute::dispose();
@@ -8271,8 +8272,8 @@ GmkForm::GmkForm(const CreateInfo* info) : pad_0(0) {
 }
 
 bool GmkForm::create(const CreateInfo& info) {
-    const GmkSet* set = info.m_set;
     bool kind26 = info.pad_c;
+    const GmkSet* set = info.m_set;
     unsigned int index = info.m_index;
     if (kind26) {
         typedef TGmkFormPc<GmkType(26), TGmkFormPcnpc<GmkType(27)> > FormPc;
@@ -11153,9 +11154,10 @@ template void mm::mtl::Vector<gmk::GmkSet*>::expand(unsigned long, unsigned long
 
 namespace gmk {
 
+// Switch 2 clears the navis and keeps their memory (vector::__clear after an empty() test); Switch 1 destroyed them
 void GmkRoutedEnemy::dispose() {
-    if (m_navis.size() != 0) {
-        m_navis.destroy();
+    if (!m_navis.empty()) {
+        m_navis.clear();
     }
     m_insts.dispose();
     GmkRoute::dispose();
