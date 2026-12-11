@@ -12,7 +12,7 @@ public:
         // the constructor's defaults (the emitter's constructor, create and dispose store them)
         CreateInfo()
             : m_pos(mm::Vec3::zero), m_angle(0.0f), m_angleRange(3.14159265f), m_dropDistance(0.0f),
-              m_dropDelay(0.0f), m_appearDelay(0.0f), m_appearDelayRange(0.0f), pad_0x28(0), pad_0x29(0),
+              m_dropDelay(0.0f), m_appearDelay(0.0f), m_appearDelayRange(0.0f), m_isBattleChallenge(false), m_isIra(false),
               m_items(nullptr), m_itemCount(0) {}
 
         mm::Vec3 m_pos;  // where the items drop from (the constructor's Vec3::zero copy)
@@ -27,9 +27,12 @@ public:
         // original's)
         float m_appearDelay;
         float m_appearDelayRange;
-        // seqWaitBeginDrop builds the drops with createDropitemInfosBattleChallenge when set, else with EmitInfo::createDropitemInfos
-        unsigned char pad_0x28;
-        unsigned char pad_0x29;  // seqWaitBeginDrop copies it into EmitInfo::pad_0x56
+        // seqWaitBeginDrop builds the drops with createDropitemInfosBattleChallenge when set, else with
+        // EmitInfo::createDropitemInfos (the name is not the original's)
+        bool m_isBattleChallenge;
+        // GfFieldCollect::seqDo sets it from GfGameManager::isGameTypeIra and then stops staggering its emitters'
+        // m_dropDelay; seqWaitBeginDrop copies it into EmitInfo::pad_0x56 (the name is not the original's)
+        bool m_isIra;
         // the items' rows (GfFobjDropitem::EmitInfo::createDropitemInfos takes them with m_itemCount); update runs
         // only with both
         unsigned char* m_items;
