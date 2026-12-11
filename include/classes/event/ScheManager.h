@@ -69,7 +69,9 @@ public:
     }
 
 private:
-    unsigned int pad_10;
+    // OnEventProc's message steps already run: bit 0 message 1 (to the event), bit 1 message 7 (idle), bit 2 message
+    // 12 (back to the field); message 1 resets it (the name is not the original's)
+    unsigned int m_eventSteps;  // 0x10
     unsigned int pad_14;
     // the schedulers push creates; update runs Scheduler::exec on each; the name is not the original's
     mm::mtl::FixedVector<Scheduler*, 16> m_schedulers;  // 0x18 (count at 0x98)

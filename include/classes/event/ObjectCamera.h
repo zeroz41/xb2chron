@@ -33,6 +33,10 @@ public:
     // 0x7100122A18; update calls it while pad_70 is 0, DebugManager's flag 13 and CamManager's free-camera bit
     // (m_list.pad_14 bit 1) are set
     void updateSyncFreeCam();
+    // 0x71001213B0 / 0x71001214A0 (placeholders, sit between tail and OnBouRectSelect): hand the camera to its hands
+    // and set the fov / the roll there; ScriptCamFov's and ScriptCamRotZ's doit and undo tail-call them
+    void fn_71001213B0(float fov, CV_TYPE type);
+    void fn_71001214A0(float rotZ, CV_TYPE type);
     // the camera the object drives (tail calls its slot 4, CamObj::tail); the name is not the original's
     CamObj* m_cam;  // 0x68
     int pad_70;  // OnBouRender draws the camera info only while it is 0

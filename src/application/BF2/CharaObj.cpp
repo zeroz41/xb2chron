@@ -3144,6 +3144,18 @@ void ObjectCamera::tail() {
     m_cam->tail();
 }
 
+void ObjectCamera::fn_71001213B0(float fov, CV_TYPE type) {
+    CamObj* cam = m_cam;
+    cam->changeActive(&cam->m_hands);
+    cam->m_hands.setFov(fov, type);
+}
+
+void ObjectCamera::fn_71001214A0(float rotZ, CV_TYPE type) {
+    CamObj* cam = m_cam;
+    cam->changeActive(&cam->m_hands);
+    cam->m_hands.setRotZ(rotZ, type);
+}
+
 bool ObjectCamera::OnBouRectSelect(const IBouCallback::SelectParam&) {
     return false;
 }
@@ -7777,19 +7789,14 @@ void ScriptCamFov::doit(const event::Param& param) {
         float value = param.val(0).getF32();
         CV_TYPE type = static_cast<CV_TYPE>(param.val(1).getS32());
         m_prevFov = obj->m_cam->m_fov;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setFov(value, type);
+        obj->fn_71001213B0(value, type);
     }
 }
 
 void ScriptCamFov::undo(const event::Param&) {
     ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
     if (obj != 0) {
-        float value = m_prevFov;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setFov(value, static_cast<CV_TYPE>(1));
+        obj->fn_71001213B0(m_prevFov, static_cast<CV_TYPE>(1));
     }
 }
 
@@ -7799,19 +7806,14 @@ void ScriptCamRotZ::doit(const event::Param& param) {
         float value = param.val(0).getF32() * 0.0174532924f;
         CV_TYPE type = static_cast<CV_TYPE>(param.val(1).getS32());
         m_prevRotZ = obj->m_cam->m_rotZ;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setRotZ(value, type);
+        obj->fn_71001214A0(value, type);
     }
 }
 
 void ScriptCamRotZ::undo(const event::Param&) {
     ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
     if (obj != 0) {
-        float value = m_prevRotZ;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setRotZ(value, static_cast<CV_TYPE>(1));
+        obj->fn_71001214A0(m_prevRotZ, static_cast<CV_TYPE>(1));
     }
 }
 
@@ -9711,7 +9713,11 @@ MovieManager::MovieManager() : m_flags(0), pad_118(false), pad_220(-1) {}
 
 // out of line: Singleton<MovieManager>::getPtr registers it with __cxa_atexit (D2 0x710014B038, a bare ret)
 
-TodoManager::TodoManager() : pad_10(0), pad_14(0), pad_8c20(0) {}
+TodoManager::TodoManager() : m_state(0), m_dispFlags(0), m_runCount(0) {}
+
+TodoManager::~TodoManager() {
+    clear();
+}
 
 // "<frame> <command name> <parameters>"
 void TodoItem::createString(mm::mtl::FixStr<256>& str) {
@@ -9725,11 +9731,11 @@ void TodoItem::createString(mm::mtl::FixStr<256>& str) {
     str += text.m_str;
 }
 
-// makes the command, queues it with a copy of the parameters and runs the next queued one (pad_8c20 counts them)
+// makes the command, queues it with a copy of the parameters and runs the next queued one (m_runCount counts them)
 // the last 16 items' texts in a panel at the screen's right edge (the ones not run yet greyed), then the texts
 // are dropped
 void TodoManager::render() {
-    if (!(pad_14 & 1)) {
+    if (!(m_dispFlags & 1)) {
         return;
     }
     int width = ml::DevGraph::getRootWidth();
@@ -9740,7 +9746,7 @@ void TodoManager::render() {
     unsigned long i = m_texts.size() > 16 ? m_texts.size() - 16 : 0;
     int y = 220;
     for (; i < m_texts.size(); i++) {
-        if (static_cast<unsigned long>(pad_8c20) <= i) {
+        if (static_cast<unsigned long>(m_runCount) <= i) {
             fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 0.5f, 1.0f));
         }
         fw::debug::drawFont(width - 330, y, m_texts[i].m_str);
@@ -9753,9 +9759,9 @@ void TodoManager::add(ITodo* (*exec)(), const Param& param) {
     float frame = FrameManager::getPtr()->getFrame();
     updateAdd();
     m_items.push_back(TodoItem(frame, exec, exec(), param));
-    long next = pad_8c20;
+    long next = m_runCount;
     m_items[next].m_todo->doit(m_items[next].m_param);
-    pad_8c20++;
+    m_runCount++;
 }
 
 // 1.0.0's SeqManager::login
@@ -11759,7 +11765,7 @@ void Manager::play(const char* name, gf::GF_OBJ_HANDLE* handle, unsigned int wor
                    unsigned int word2, unsigned int word3, const mm::Vec3& pos, float value) {
     m_playHandle = handle;
     pad_288 = word0;
-    pad_28c = word1;
+    m_playScheType = word1;
     pad_290 = word2;
     pad_294 = word3;
     m_languageMode = LANGUAGE_MODE_NONE;
@@ -11917,6 +11923,15 @@ void Manager::bkgHomeMenu(bool enable) {
     if (!enable) {
         mm::mtl::Singleton<CpuManager>::getPtr()->setPause(4, false);
     }
+}
+
+// the key function: emits Manager's table and thunks
+Manager::~Manager() {
+    mm::mtl::Singleton<ScheManager>::getPtr()->clear();
+    mm::mtl::Singleton<ShakeManager>::get().term();
+    mm::mtl::Singleton<MemoryManager>::getPtr()->destroy();
+    ml::WorkCpu::removeBackgroundListener(this);
+    m_scn->getView(-1)->detachWorkEvent(this);
 }
 
 Manager* Manager::create(ml::Scn* scn) {
@@ -12727,7 +12742,7 @@ void Scheduler::func_item_loop(gf::GfObj* obj) {
     m_actFunc = nullptr;
 }
 
-ScheManager::ScheManager() : pad_10(0) {}
+ScheManager::ScheManager() : m_eventSteps(0) {}
 
 // a scheduler for handle's object: a running one is replaced by a new one that keeps its flags and ids
 void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
@@ -12747,6 +12762,82 @@ void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
     Scheduler* scheduler =
         new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Scheduler(handle, type);
     m_schedulers.push_back(scheduler);
+}
+
+void ScheManager::update() {
+    if (mm::mtl::Singleton<FrameManager>::getPtr()->frameInfo().m_step > 0.0f) {
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            (*it)->exec();
+        }
+    }
+    // the schedulers whose action chain has ended go, one at a time
+    while (m_schedulers.size() != 0) {
+        Scheduler** it = m_schedulers.begin();
+        for (; it != m_schedulers.end(); ++it) {
+            if (!(*it)->m_actFunc) {
+                break;
+            }
+        }
+        if (it == m_schedulers.end()) {
+            return;
+        }
+        delete *it;
+        *it = nullptr;
+        m_schedulers.erase(it);
+    }
+}
+
+void ScheManager::OnEventProc(MSG_TYPE msg) {
+    switch (msg) {
+    case 1: {
+        Manager* manager = mm::mtl::PtrSingleton<Manager>::sys();
+        if (manager->m_playHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            push(manager->m_playHandle, manager->m_playScheType);
+        }
+        gf::GF_OBJ_HANDLE* leader = gf::GfGameParty::getLeader();
+        if (leader != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            push(leader, 0);
+        }
+        m_eventSteps = 0;
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            Scheduler* scheduler = *it;
+            if (gf::GfObjUtil::getObj(scheduler->m_handle) != nullptr && scheduler->m_actFunc == &Scheduler::func_stanby) {
+                scheduler->m_turnFunc = &Scheduler::func_fld2evt;
+            }
+        }
+        m_eventSteps |= 1;
+        break;
+    }
+    case 7:
+        if (m_eventSteps & 2) {
+            return;
+        }
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            Scheduler* scheduler = *it;
+            if (gf::GfObjUtil::getObj(scheduler->m_handle) != nullptr && scheduler->m_actFunc == &Scheduler::func_stanby) {
+                scheduler->m_lookFunc = &Scheduler::func_evt2idle;
+            }
+        }
+        m_eventSteps |= 2;
+        break;
+    case 12:
+        if (m_eventSteps & 4) {
+            return;
+        }
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            Scheduler* scheduler = *it;
+            if (gf::GfObjUtil::getObj(scheduler->m_handle) != nullptr) {
+                scheduler->m_lookFunc = nullptr;
+                scheduler->m_turnFunc = nullptr;
+                scheduler->m_actFunc = &Scheduler::func_evt2fld;
+            }
+        }
+        m_eventSteps |= 4;
+        break;
+    case 15:
+        update();
+        break;
+    }
 }
 
 }  // namespace event

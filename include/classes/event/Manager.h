@@ -69,7 +69,7 @@ public:
         pad_290 = 0;
         pad_294 = 0;
         pad_288 = 0;
-        pad_28c = 0;
+        m_playScheType = 0;
     }
     // sends msg to every manager in turn; the name is not the original's (no symbol: inline everywhere)
     void sendMessage(event::MSG_TYPE msg) {
@@ -102,7 +102,9 @@ public:
     gf::GF_OBJ_HANDLE* m_playHandle;  // 0x280
     // the first word play keeps; createGfObjTalk's character id when no gf object exists (below 2001: 2004)
     unsigned int pad_288;  // 0x288
-    unsigned int pad_28c;  // 0x28c: play's second word
+    // 0x28c: play's second word; ScheManager::OnEventProc's message 1 starts the play handle's scheduler with it as
+    // the Scheduler type (the name is not the original's)
+    unsigned int m_playScheType;
     unsigned int pad_290;  // 0x290: play's third word
     // nonzero: GfEvtModelDriver's constructor then moves its init parameter in the theater; not known yet
     unsigned int pad_294;
