@@ -4,7 +4,7 @@
 namespace gf { class GfMenuBladeList; }
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfComPropertyWaveEnemy; }
-namespace mm { class Vec3; }
+namespace mm { class Vec3; class Mat44; }
 namespace gf { class GfObj; }
 namespace fw { class EffectPack; }
 #include "mm/mtl/FixedVector.h"
@@ -45,6 +45,11 @@ bool fn_71005608B0(GF_OBJ_HANDLE* gmkHandle, unsigned int id);
 // EFP data names; false (out untouched) without an effect caster, that EFP data or that bone
 // (GfComPropertyWaveEnemy::fn_71005B7FE0 puts the kizuna line's end there)
 bool fn_7100561180(GfComPropertyWaveEnemy* enemy, mm::Vec3& out);
+// the effect point "EFP_ATK_%03d" (kind 0: of the object itself), "EFP_MZL_%03d" (1) or "EFP_WPN_%03d" (2: of the
+// object's weapon, GfMountManager::getGfWeapon's first or, for index over 100, second handle) of index: its transform
+// into point and the object's matrix (GfObjAcc::fn_71006010E0) into objMatrix; false without such an effect point
+// (fn_710063AAF0 and fn_710063B470 call it)
+bool fn_7100561340(GF_OBJ_HANDLE* handle, unsigned int kind, int index, mm::Mat44& point, mm::Mat44& objMatrix);
 // places effect (cleared when EffectManager no longer has it) on the enemy: at bone (the enemy's position raised by
 // its chara data's m_effectHeight when there is no such bone; the position itself without a bone), moved by offset
 // and turned by rotate (angles) in the bone's frame when given, scaled by scale (the chara data's m_effectScale when

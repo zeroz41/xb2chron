@@ -432,6 +432,9 @@ public:
     // second waits (GfGameWaveBattle::fn_710054CBE0) and the retry and setup states call it too
     void fn_710055DCF0();
     void fn_710055DEA0();
+    // StateRetry's and StateSetupBattle's: the map jump to the wave battle's map, m_playArg
+    // (GfPlayFactory::fn_710038DBF0 with the flags 1, 0); sets m_busy
+    void fn_710055DCA0();
     // sets m_playArg (code in unit_710055D980)
     void fn_710055DC40(unsigned int arg);
     // unless the battle's fn_710054D310 holds, keeps GfGameManager::getMapJumpID and the party's positions

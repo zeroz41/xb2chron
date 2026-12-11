@@ -60,6 +60,9 @@
 #include "classes/gf/GfPlayComMapjumpForBattleMapFromArena.h"
 #include "classes/gf/GfPlayComWaitArenaStateField.h"
 #include "classes/gf/GfPlayComStartChallengeBattle.h"
+#include "classes/gf/GfPlayComMapjumpForLeaveMercenariesPlus.h"
+#include "classes/gf/GfPlayComMapjumpForBattleMapFromMercenariesPlus.h"
+#include "classes/gf/GfPlayComStartMercenariesPlus.h"
 #include "classes/gf/GfPlayComIraCampSave.h"
 #include "classes/gf/GfPlayComScriptTutorialSeq.h"
 #include "classes/gf/GfPlayComOpenNpcEntry.h"
@@ -209,6 +212,18 @@ void GfSequentialPlay::addWaitArenaStateField() {
 
 void GfSequentialPlay::addStartChallengeBattle(const ArenaBattleStart& start) {
     addCommand(GfPlayComStartChallengeBattle::create(start));
+}
+
+void GfSequentialPlay::fn_710038EDB0(const GfMapjumpInfo& info) {
+    addCommand(GfPlayComMapjumpForLeaveMercenariesPlus::create(info));
+}
+
+void GfSequentialPlay::fn_710038EEB0(const GfMapjumpInfo& info) {
+    addCommand(GfPlayComMapjumpForBattleMapFromMercenariesPlus::create(info));
+}
+
+void GfSequentialPlay::fn_710038EFB0(const unsigned int& param) {
+    addCommand(GfPlayComStartMercenariesPlus::create(param));
 }
 
 void GfSequentialPlay::addWaitBattleEnd(unsigned int id) {

@@ -8,6 +8,14 @@
 #include "classes/gf/GfAllocator.h"
 #include "classes/fw/EffectManager.h"
 #include "fw/UpdateInfo.h"
+#include "classes/gf/GfObj.h"
+#include "classes/gf/GfComSlot.h"
+#include "classes/gf/GfComSound.h"
+#include "classes/gf/GfDataBdat.h"
+#include "classes/gf/DataParamAcc.h"
+#include "gf/GfBdatId.h"
+#include "mm/mtl/FixStr.h"
+#include "plugin/Bdat.h"
 
 namespace gf {
 
@@ -140,6 +148,32 @@ inline void WaveComboBallEffect::destroy() {
 
 WaveComboBallEffect::~WaveComboBallEffect() {
     destroy();
+}
+
+void WaveComboBallEffect::fn_71005BEAA0() {
+    fw::EffectManager* manager = fw::EffectManager::sys();
+    if (manager == nullptr) {
+        return;
+    }
+    mm::mtl::FixStr<32> name;
+    name.format("cmn_012_%03d", m_attr - 1);
+    unsigned int handle = manager->create(name.m_str, nullptr, true);
+    if (handle == 0) {
+        return;
+    }
+    manager->setParam(handle, m_position, mm::Vec3::unit);
+    GfComSound* sound = m_owner->getObj()->getComponent<GfComSound>(GFCOM_SLOT_SOUND);
+    if (sound == nullptr) {
+        return;
+    }
+    if (Bdat::getValCheckU8(GfDataBdat::getFP(BDAT_BTL_SE), "delivered", 1) == 0) {
+        return;
+    }
+    DataParamAcc acc(m_owner->getObj()->m_handle);
+    int saved = sound->getAttributeVariable();
+    sound->setAttributeVariable(acc.getAttribute(-1, false));
+    sound->playSe("btl_sys_031", 1.0f, m_position, false);
+    sound->setAttributeVariable(saved);
 }
 
 }  // namespace gf

@@ -17,6 +17,10 @@
 #include "gf/GfDataMap.h"
 #include "gf/SDataWeather.h"
 #include "plugin/Bdat.h"
+#include "classes/gf/GfMountManager.h"
+#include "classes/gf/GfWeapon.h"
+#include "classes/fw/EffectPoint.h"
+#include "mm/mtl/FixStr.h"
 #include <cstring>
 
 namespace gf {
@@ -108,6 +112,41 @@ unsigned int fn_7100560C00(unsigned int gimmick, unsigned short skill) {
         }
     }
     return 0xFFFF;
+}
+
+bool fn_7100561340(GF_OBJ_HANDLE* handle, unsigned int kind, int index, mm::Mat44& point, mm::Mat44& objMatrix) {
+    switch (kind) {
+    case 0:
+        break;
+    case 1:
+    case 2:
+    {
+        GfWeapon* weapon = GfMountManager::getGfWeapon(handle, GFATTACH(0));
+        handle = weapon->getObjHandle(index > 100, weapon->m_useSecond);
+        break;
+    }
+    default:
+        return false;
+    }
+    if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    GfObjAcc acc(handle);
+    GfComEffectCaster* caster = acc.getObj()->getComponent<GfComEffectCaster>(GFCOM_SLOT_EFFECT_CASTER);
+    if (caster == nullptr) {
+        return false;
+    }
+    static const char* const formats[] = {"EFP_ATK_%03d", "EFP_MZL_%03d", "EFP_WPN_%03d"};
+    mm::mtl::FixStr<32> name;
+    name.format(formats[kind], index);
+    fw::EffectPoint* points = caster->getEffectPoint();
+    int pointIndex = points->getPointIndex(name.m_str);
+    if (pointIndex < 0 || pointIndex >= points->getPointCount()) {
+        return false;
+    }
+    point = points->getPointTransform(pointIndex);
+    objMatrix = acc.fn_71006010E0();
+    return true;
 }
 
 bool fn_7100562200(unsigned int row, GfMenuBladeList* bladeList, unsigned int* difficulty) {

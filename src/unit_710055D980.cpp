@@ -5,6 +5,8 @@
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfGameParty.h"
 #include "fw/UpdateInfo.h"
+#include "gf/GfPlayFactory.h"
+#include "gf/MapJumpForBattleStart.h"
 
 namespace gf {
 
@@ -66,6 +68,12 @@ void GfWaveBattleOwnerData::fn_710055DC50() {
     }
     m_returnPoint.m_mapJump = GfGameManager::getMapJumpID();
     GfGameParty::getPartyPosition(m_returnPoint.m_posInfo);
+}
+
+void GfWaveBattleOwnerData::fn_710055DCA0() {
+    MapJumpForBattleStart param = {m_playArg, 1, 0};
+    GfPlayFactory::fn_710038DBF0(param);
+    m_busy = true;
 }
 
 void GfWaveBattleOwnerData::fn_710055DEA0() {

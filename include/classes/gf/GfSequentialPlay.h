@@ -159,6 +159,14 @@ public:
     static void addMapjumpForBattleMapFromArena(const GfMapjumpInfo& info);
     static void addWaitArenaStateField();
     static void addStartChallengeBattle(const ArenaBattleStart& start);
+    // Switch 2 only (Mercenaries Plus), after addStartChallengeBattle in the unit: addCommand of
+    // GfPlayComMapjumpForLeaveMercenariesPlus::create(info), GfPlayComMapjumpForBattleMapFromMercenariesPlus::create(info)
+    // and GfPlayComStartMercenariesPlus::create(param), as the arena's adders above do (GfPlayFactory's fn_710038DD70,
+    // fn_710038DBF0 and fn_710038DD30 call them). No symbol names them (addMapjumpForLeaveMercenariesPlus and so on
+    // would follow the arena's names).
+    static void fn_710038EDB0(const GfMapjumpInfo& info);
+    static void fn_710038EEB0(const GfMapjumpInfo& info);
+    static void fn_710038EFB0(const unsigned int& param);
     // 2.0.0's symbols name it. A static member because it fills
     // GfSequentialPlay's unit after addMenuObjCommonText and does what the add functions do. What it does:
     // addCommand(GfPlayComScriptTutorialSeq::create(name, startId)); its one caller is
