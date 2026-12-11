@@ -34,11 +34,8 @@ bool RchaNode::setup(mtl::ALLOC_HANDLE handle, void const* data) {
                 anm.setValue(ml::EdianUtil::read(*value));
             } else {
                 if (header->m_swapped == 0 && !(ml::EdianUtil::read(flags[i]) & 2)) {
-                    // the original reads each word through an address computed as an integer: a pointer
-                    // index here compiles to one post-incremented pointer instead of the original's two
                     for (int j = 0; j < m_frameCount; j++) {
-                        value[j] = ml::EdianUtil::read(
-                            *reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned long>(value) + j * sizeof(unsigned int)));
+                        value[j] = ml::EdianUtil::read(value[j]);
                     }
                 }
                 int count = m_frameCount;
