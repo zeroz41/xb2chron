@@ -72,7 +72,7 @@ void AccessPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&) 
 
 bool isActiveRange(gf::GfComPropertyPc& property, const gf::AccessParam& param, gf::GF_OBJ_HANDLE* handle) {
     gf::GfObj* obj = GfObjUtil::getObj(handle);
-    if (obj == nullptr || (obj->pad_110 & 1) == 0 || !GfGameManager::isEnableFieldAccess()) {
+    if (obj == nullptr || (obj->m_attribute & 1) == 0 || !GfGameManager::isEnableFieldAccess()) {
         return false;
     }
     MsgPcFieldGetAccessType msg;

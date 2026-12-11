@@ -105,7 +105,7 @@ GfComBehaviorPc::GfComBehaviorPc() : m_agent(), m_hfsm(fw::Allocator::getProcAll
 GfComBehaviorPc::~GfComBehaviorPc() {}
 
 void GfComBehaviorPc::setup(const SetupInfo& info) {
-    getObj()->pad_110 |= 2;  // GfGameTarget targets it (bit 2)
+    getObj()->m_attribute |= 2;  // GfGameTarget targets it (bit 2)
     if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         asmCom->m_callbacks[0].name = "system";
         asmCom->m_callbacks[0].delegate.set(static_cast<GfComBehavior*>(this), &GfComBehavior::callbackAnim);

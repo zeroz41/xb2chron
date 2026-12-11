@@ -51,7 +51,7 @@ inline bool isTargetable(GF_OBJ_HANDLE* handle) {
     if (GfGameInsideBattleLock::get()->m_hasLock && !GfGameInsideBattleLock::isInside(handle)) {
         return false;
     }
-    bool flag = (obj->pad_110 & 4) != 0;
+    bool flag = (obj->m_attribute & 4) != 0;
     bool visible = GfGameVisible::isVisible(handle);
     bool locked = GfGameTarget::testLockTarget();
     return flag && (visible || locked);
@@ -61,7 +61,7 @@ inline bool isTargetable(GF_OBJ_HANDLE* handle) {
 inline bool isLostTarget(GF_OBJ_HANDLE* handle) {
     bool unlocked = !GfGameTarget::testLockTarget();
     GfObj* obj = GfObjUtil::getObj(handle);
-    bool unflagged = obj == nullptr || (obj->pad_110 & 4) == 0;
+    bool unflagged = obj == nullptr || (obj->m_attribute & 4) == 0;
     bool destroyed = GfGameObj::isDestroyGameObj(handle);
     return (unflagged || destroyed) && unlocked;
 }
@@ -376,7 +376,7 @@ bool GfGameTarget::setTargetNearestEnemyBattle(const SearchList& list) {
         if (GfGameInsideBattleLock::get()->m_hasLock && !GfGameInsideBattleLock::isInside(handle)) {
             continue;
         }
-        if ((obj->pad_110 & 4) == 0 || !GfObjUtil::isBattle(info->m_handle)) {
+        if ((obj->m_attribute & 4) == 0 || !GfObjUtil::isBattle(info->m_handle)) {
             continue;
         }
         if (GfGameVisible::isVisible(info->m_handle)) {

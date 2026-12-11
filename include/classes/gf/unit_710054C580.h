@@ -265,6 +265,12 @@ public:
     ~GfWaveBattleFsmCtrl();
     // GfWaveBattleWork's slot 2 calls it
     void fn_710055B980();
+    // the target of the member whose object handle is handle (its 0x98 handles beside its 0xB8 targets); -1 when
+    // it is not one (in its range, unit_710055B430; the wave player's access plugin asks it)
+    GF_OBJ_HANDLE* fn_710055BBE0(GF_OBJ_HANDLE* handle) const;
+    // whether target (not -1, an object with attribute bit 0) is the target of another member than handle's
+    // (in its range; the wave player's access plugin passes its old target on only when not)
+    bool fn_710055BC40(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* const& target) const;
 
     unsigned char pad_0[0xE0];
 };
@@ -537,7 +543,12 @@ public:
     // "cmn_000_051" effect; whether it started (code in unit_7100559D50)
     bool fn_710055AAF0();
 
-    unsigned char pad_0[0x64];
+    unsigned char pad_0[0x30];
+    // the gauge's full value and its value (fn_710055AAB0's ratio; the wave player's idle and move steps take the
+    // fever time while m_gaugeMax <= m_gauge) (the names are not the original's)
+    float m_gaugeMax;  // 0x30
+    float m_gauge;     // 0x34
+    unsigned char pad_38[0x2C];
     bool m_running;  // 0x64: the gauge's adapter tells its listener 0 when the full gauge runs while this is set
 };
 

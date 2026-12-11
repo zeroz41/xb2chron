@@ -852,9 +852,9 @@ void GfComBehaviorEnemy::updateInvincible() {
     }
     GfObj* obj = getObj();
     if (target) {
-        obj->pad_110 |= 4;
+        obj->m_attribute |= 4;
     } else {
-        obj->pad_110 &= ~4;
+        obj->m_attribute &= ~4;
     }
     m_field.pad_52a8 = target;
     GfObjUtil::setInvincible(getObj()->m_handle, invincible, false);
@@ -872,7 +872,7 @@ void GfComBehaviorEnemy::setStateId(enemy::STATE_ID state) {
         btl::SirenBattleManager* siren = btl::SirenBattleManager::sys();
         if (siren->m_params[0].m_arrangeID != setup->m_enArrangeId &&
             siren->m_params[1].m_arrangeID != setup->m_enArrangeId) {
-            getObj()->pad_110 |= 4;
+            getObj()->m_attribute |= 4;
             GfObjUtil::setInvincible(getObj()->m_handle, false, false);
         }
         if (m_field.pad_37) {

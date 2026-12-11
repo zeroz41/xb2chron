@@ -6808,9 +6808,9 @@ void fn_7100682930(gf::GF_OBJ_HANDLE* gob, bool targetable) {
     }
     if (gf::GfObj* obj = acc.getObj()) {
         if (targetable) {
-            obj->pad_110 |= 7;
+            obj->m_attribute |= 7;
         } else {
-            obj->pad_110 &= ~7;
+            obj->m_attribute &= ~7;
         }
     }
 }

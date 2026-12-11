@@ -131,6 +131,10 @@ public:
     // the chara data's id, element, role and hit cut rate (m_chrData); the role arts state runs the arts of the
     // role's kind (1..3)
     int fn_71005BB1C0() const;
+    // whether the member moves: with a pad slot of kind 1, a move input above 1e-6 at 0x2E0; else asks the battle
+    // (fn_710054A660 with m_slot) and the navi object (the wave player's idle and move steps take the move state
+    // with it; not written)
+    bool fn_71005BB610() const;
     unsigned char fn_71005BBFA0() const;
     unsigned char fn_71005BBFB0() const;
     float fn_71005BBFC0() const;

@@ -37,8 +37,9 @@ public:
     // its info at GfObjManager (GfObjUtil::applyExecUpdate tests its flags); none at first
     GFOBJ_INFO* m_info;
     unsigned char pad_108[0x8];  // zeroed by the constructor
-    // zeroed by the constructor; GfGameTarget targets only objects with bit 2 set
-    unsigned int pad_110;
+    // zeroed by the constructor; GfObjAcc::setAttribute/getAttribute write and read it (named after them);
+    // GfGameTarget targets only objects with bit 2 set
+    unsigned int m_attribute;
     // bit 0: update is running the components' updates; bit 1: setUpdateComponent's switch
     unsigned int m_updateFlags;
     // whether GfObjUpdate::updateComponent runs the components' updates (GfObjUtil::applyExecUpdate sets it)

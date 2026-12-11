@@ -102,7 +102,7 @@ bool StateBattle::Enter(GfComBehaviorEnemy* behavior, ai::State*) {
     }
     GfObjAcc objAcc(behavior->getObj()->m_handle);
     if (objAcc.getBdatId() == 0xC0) {
-        behavior->getObj()->pad_110 &= ~4u;
+        behavior->getObj()->m_attribute &= ~4u;
     }
     m_messageTimer = 0.0f;
     return true;

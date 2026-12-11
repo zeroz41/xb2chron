@@ -365,12 +365,12 @@ bool GfObjAcc::isRebuild() const { return GfObjUtil::testFlag(m_info, 6); }
 
 void GfObjAcc::setAttribute(unsigned int attribute) {
     if (m_obj != nullptr) {
-        m_obj->pad_110 = attribute;
+        m_obj->m_attribute = attribute;
     }
 }
 
 unsigned int GfObjAcc::getAttribute() const {
-    return m_obj != nullptr ? m_obj->pad_110 : 0;
+    return m_obj != nullptr ? m_obj->m_attribute : 0;
 }
 
 float GfObjAcc::getModelRadius() const {

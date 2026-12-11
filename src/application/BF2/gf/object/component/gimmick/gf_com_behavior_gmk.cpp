@@ -102,7 +102,7 @@ bool GfComBehaviorGmk::recieveMessage(fw::MessageObject* sender, fw::Message& ms
 }
 
 void GfComBehaviorGmk::procMsgPcFieldNotifyAction(fw::MessageObject* sender, MsgPcFieldNotifyAction& msg) {
-    if (msg.m_action != 0 || !(getObj()->pad_110 & 1)) {
+    if (msg.m_action != 0 || !(getObj()->m_attribute & 1)) {
         return;
     }
     gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
