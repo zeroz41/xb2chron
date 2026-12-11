@@ -4,6 +4,7 @@
 #include "classes/fw/ManagerObject.h"
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "mm/mtl/UniquePtr.h"
+#include <new>
 
 namespace fw { class Message; }
 namespace fw { class MessageManager; }
@@ -27,8 +28,25 @@ public:
     virtual void tail(fw::UpdateInfo const& info);  // slot 9
     void registObject(fw::MessageObject* object);  // MessageObject's constructor
     void removeObject(fw::MessageObject* object);  // MessageObject's destructor
-    // queues msg from one object to another for delay (seconds of update time): the message's id
-    unsigned int push(fw::MessageObject* from, fw::MessageObject* to, fw::Message* msg, float delay);
+    // a message's copy-construction into a queue room, and its destruction there: Switch 2's push takes them with
+    // the message's size, from MessageObject::postMessage's instantiations of copyMessage and destroyMessage (the
+    // names are not the original's)
+    typedef void (*CopyFunc)(fw::Message* room, const fw::Message& msg);
+    typedef void (*DestroyFunc)(fw::Message* msg);
+    template <typename T>
+    static void copyMessage(fw::Message* room, const fw::Message& msg) {
+        new (room) T(static_cast<const T&>(msg));
+    }
+    template <typename T>
+    static void destroyMessage(fw::Message* msg) {
+        static_cast<T*>(msg)->~T();
+    }
+    // queues a copy of msg (size bytes, made by copy) from one object to another for delay (seconds of update time):
+    // the message's id, 0 when it was not queued. Switch 2's form (Switch 1 takes msg allocated by the caller):
+    // StateUtilField::requestBattleStart and BattleCharacter::ReflectAnimationSpeed pass the size and the two
+    // functions
+    unsigned int push(fw::MessageObject* from, fw::MessageObject* to, const fw::Message* msg, unsigned int size,
+                      CopyFunc copy, DestroyFunc destroy, float delay);
 
     mm::mtl::UniquePtr<Impl> m_impl;
 };

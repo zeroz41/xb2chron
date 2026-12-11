@@ -1,11 +1,8 @@
 #include "classes/fw/PointerMap.h"
 #include "fw/HandlePtr.h"
 #include "mm/mtl/UniquePtr.h"
-#include "classes/mm/mtl/_ReslistBase.h"
-#include "classes/mm/mtl/List.h"
 #include "classes/fw/MessageManager.h"
 #include "classes/fw/MessageManager/Impl.h"
-#include "classes/fw/Framework.h"
 #include "classes/fw/MessageObject.h"
 #include "classes/mm/mtl/IAllocator.h"
 #include "fw/Message.h"
@@ -14,48 +11,88 @@
 namespace fw {
 
 void MessageManager::Impl::update(const UpdateInfo& info) {
-    mm::mtl::List<MessageInfo>::iterator it = m_messages.begin();
-    while (it != m_messages.end()) {
-        MessageInfo& message = *it;
+    // the messages still waiting keep their order at the front of m_used
+    unsigned int kept = 0;
+    for (unsigned int i = 0; i < m_usedCount; ++i) {
+        unsigned int index = m_used[i];
+        if (index == INVALID_INDEX) {
+            continue;
+        }
+        MessageInfo& message = m_infos[index];
+        if (!message.m_used) {
+            continue;
+        }
         message.m_delay -= info.m_deltaTime;
         if (message.m_delay <= 0.0f) {
             MessageObject* to = message.m_to.get();
             MessageObject* from = message.m_from.get();
             if (to != nullptr) {
-                to->recieveMessage(from, *message.m_holder->m_message);
+                if (message.m_inline) {
+                    to->recieveMessage(from, *message.getRoom());
+                } else if (message.m_message != nullptr) {
+                    to->recieveMessage(from, *message.m_message);
+                }
             }
-            it = m_messages.erase(it);
+            release(index);
         } else {
-            ++it;
+            m_used[kept++] = index;
         }
+    }
+    m_usedCount = kept;
+    for (unsigned int i = kept; i < MESSAGE_MAX; ++i) {
+        m_used[i] = INVALID_INDEX;
     }
 }
 
-unsigned int MessageManager::Impl::push(MessageObject* from, MessageObject* to, Message* msg, float delay) {
-    MessageInfo message;
-#line 210
-    message.m_holder = new (Framework::getAllocator(), 8, MM_NEW_FILE, MM_NEW_LINE) MessageHolder(msg);
-    // the ids wrap to the first past the last or below the first
-    unsigned int first = m_firstId;
-    unsigned int id = ++m_lastId;
-    if (id > m_lastIdMax) {
-        m_lastId = id = first;
-    } else if (id < first) {
-        m_lastId = id = first;
+unsigned int MessageManager::Impl::push(MessageObject* from, MessageObject* to, const Message* msg, unsigned int size,
+                                        CopyFunc copy, DestroyFunc destroy, float delay) {
+    if (msg == nullptr || copy == nullptr || destroy == nullptr || size > MESSAGE_SIZE) {
+        return 0;
     }
+    // a full queue drops its oldest message
+    if (m_usedCount >= MESSAGE_MAX) {
+        release(m_used[0]);
+        for (unsigned int i = 1; i < m_usedCount; ++i) {
+            m_used[i - 1] = m_used[i];
+        }
+        m_used[--m_usedCount] = INVALID_INDEX;
+    }
+    if (m_freeCount == 0) {
+        return 0;
+    }
+    unsigned int index = m_free[--m_freeCount];
+    // the ids wrap to the first past the last or below the first
+    unsigned int id = m_lastId + 1;
+    unsigned int first = m_firstId;
+    MessageInfo& message = m_infos[index];
+    if (id > m_lastIdMax) {
+        id = first;
+    } else if (id < first) {
+        id = first;
+    }
+    message.m_used = true;
+    message.m_inline = true;
     message.m_delay = delay;
-    message.m_from = from != nullptr ? HandlePtr<MessageObject>(from->m_registId, from->m_pointerMap)
-                                     : HandlePtr<MessageObject>();
-    message.m_to = to != nullptr ? HandlePtr<MessageObject>(to->m_registId, to->m_pointerMap)
-                                 : HandlePtr<MessageObject>();
+    message.m_message = nullptr;
+    m_lastId = id;
+    message.m_destroy = destroy;
     message.m_id = id;
-    m_messages.push_back(message);
-    return id;
+    // the handles field by field (Switch 2 stores each before it loads the next)
+    if (from != nullptr) {
+        message.m_from.m_index = from->m_registId;
+        message.m_from.m_map = from->m_pointerMap;
+    }
+    if (to != nullptr) {
+        message.m_to.m_index = to->m_registId;
+        message.m_to.m_map = to->m_pointerMap;
+    }
+    copy(message.getRoom(), *msg);
+    m_used[m_usedCount++] = index;
+    return message.m_id;
 }
 
 MessageManager::MessageManager(mm::mtl::IAllocator* allocator)
-#line 248
-    : m_impl(new (allocator, 8, MM_NEW_FILE, MM_NEW_LINE) Impl(allocator)) {}
+    : m_impl(new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) Impl(allocator)) {}
 
 MessageManager::~MessageManager() {}
 
@@ -89,19 +126,13 @@ void MessageManager::removeObject(MessageObject* object) {
     m_impl->removeObject(object);
 }
 
-unsigned int MessageManager::push(MessageObject* from, MessageObject* to, Message* msg, float delay) {
-    return m_impl->push(from, to, msg, delay);
+unsigned int MessageManager::push(MessageObject* from, MessageObject* to, const Message* msg, unsigned int size,
+                                  CopyFunc copy, DestroyFunc destroy, float delay) {
+    return m_impl->push(from, to, msg, size, copy, destroy, delay);
 }
 
 const char* MessageManager::getName() const {
     return "MessageManager";
-}
-
-MessageManager::Impl::MessageHolder::~MessageHolder() {
-    if (m_message != nullptr) {
-        delete m_message;
-        m_message = nullptr;
-    }
 }
 
 MessageManager::Impl::~Impl() {
