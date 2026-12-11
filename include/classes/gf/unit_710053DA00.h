@@ -146,16 +146,26 @@ public:
     mm::Vec3 m_lastPosition;  // the followed member's position at the last step
     mm::Vec3 m_direction;  // eased towards m_targetDirection
     mm::Vec3 m_targetDirection;  // the followed member's facing
-    float m_yaw;  // degrees, 0 to 360
-    float m_yawGoal;  // the facing's yaw a new target turns to
-    float m_yawFrom;  // the yaw the turn starts from (within 180 of the goal)
-    float m_followTime;  // the time the follow blend has run
-    float m_turnBlend;  // 1 when another member is followed; runs down to 0, turning the yaw to the goal
-    float m_aimTurnBlend;  // 1 when the member aims at another point or the camera is reset; runs down first
-    float m_followRate;  // the follow blend's share of the new point
-    float m_distance;  // eased half way to the value table's distance each step
-    int m_distanceType;  // the followed member's property +0x58, the value table's index for the distance
-    bool m_blocked;  // fn_7100560CC0's answer at the last step: the distance is kept while it is set
+    // the yaw, follow and distance state of the step, all cleared by its constructor (the constructor's single
+    // 0x25-byte zero fill comes before the slot vector's stores, as an inlined constructor's own merged stores do;
+    // the names are not the original's)
+    struct Motion {
+        Motion()
+            : m_yaw(0.0f), m_yawGoal(0.0f), m_yawFrom(0.0f), m_followTime(0.0f), m_turnBlend(0.0f),
+              m_aimTurnBlend(0.0f), m_followRate(0.0f), m_distance(0.0f), m_distanceType(0), m_blocked(false) {}
+
+        float m_yaw;  // degrees, 0 to 360
+        float m_yawGoal;  // the facing's yaw a new target turns to
+        float m_yawFrom;  // the yaw the turn starts from (within 180 of the goal)
+        float m_followTime;  // the time the follow blend has run
+        float m_turnBlend;  // 1 when another member is followed; runs down to 0, turning the yaw to the goal
+        float m_aimTurnBlend;  // 1 when the member aims at another point or the camera is reset; runs down first
+        float m_followRate;  // the follow blend's share of the new point
+        float m_distance;  // eased half way to the value table's distance each step
+        int m_distanceType;  // the followed member's property +0x58, the value table's index for the distance
+        bool m_blocked;  // fn_7100560CC0's answer at the last step: the distance is kept while it is set
+    };
+    Motion m_motion;
     unsigned char pad_138[0x8];  // the constructor leaves it; the step does not read it
     mm::mtl::Vector<GfWaveBattleObjWatcher::Slot*> m_slots;  // reserves 6
     bool m_reset;  // reset_camera sets it; the step clears it
