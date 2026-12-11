@@ -13,7 +13,7 @@
 #include "classes/gf/unit_71005BF9A0.h"
 #include "classes/gf/unit_71005BA290.h"
 
-namespace fw { class ReferenceFrame; }
+namespace fw { class ReferenceFrame; class UpdateInfo; }
 namespace gf { class GfComTransform; }
 namespace navi { class NvmshAcObj; }
 // (the names below are not the original's) the chara data fn_710055ED80/fn_710055EE80 (unit_710055DF00) find for
@@ -30,12 +30,19 @@ class WaveTrunkGauge {
 public:
     WaveTrunkGauge();   // fn_71005B6810
     ~WaveTrunkGauge();  // fn_71005B6820 (does nothing)
+    // sets it up from the enemy's "BodyTrunk" (its CHR_En_MP row) and MP "Value" row 20, not broken
+    void fn_71005B6830(unsigned short enemy);
+    // while broken, m_value grows by the frame's time step up to m_rate; once there it is whole again (fn_71005A4E60)
+    void fn_71005B68B0(const fw::UpdateInfo& info);
+    // takes damage off m_last while not broken; at 0 it breaks (fn_71005A5B70)
+    void fn_71005B6900(int damage);
 
-    unsigned int m_max;   // 0x0: the enemy's "BodyTrunk"
-    unsigned int m_last;  // 0x4: m_max before fn_71005B6830, then m_max
-    unsigned int m_value;  // 0x8: 0 from fn_71005B6830; 1 - m_value / m_rate is the property's kind-1 gauge
-    float m_rate;          // 0xC: MP "Value" row 20
-    bool m_broken;         // 0x10: cleared by fn_71005B6830
+    unsigned int m_max;  // 0x0: the enemy's "BodyTrunk"
+    int m_last;          // 0x4: what is left of m_max (signed: fn_71005B6900 tests it <= 0)
+    float m_value;       // 0x8: the time broken (fn_71005B68B0 adds time steps); 1 - m_value / m_rate is the
+                         // property's kind-1 gauge
+    float m_rate;        // 0xC: MP "Value" row 20, how long it stays broken
+    bool m_broken;       // 0x10: cleared by fn_71005B6830
 };
 
 // Switch 2 only: a tableless member of the wave-battle enemy property (0xE0): a vertical hop under gravity. Its

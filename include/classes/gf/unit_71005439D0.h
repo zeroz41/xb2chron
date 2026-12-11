@@ -50,7 +50,10 @@ public:
     // both shapes of a hit; unit_7100540B20, not written)
     void fn_7100540D40(GfWaveBattleHitShape* shape, GfWaveBattleHitShape* other);
 
-    unsigned char pad_8[0x8];  // an object whose slot 3 hears of hits (no setter found)
+    // 0x8: an object whose slot 3 hears of hits; the wave hit components of unit_71005B5DC0 set it (their slot 6,
+    // fn_71005B5DB0 and its overrides; the wave battle's builders pass their object's 0x80). Its class is not known
+    // (the name is not the original's)
+    void* m_user;
     mm::Aabb m_bounds;         // 0x10: slot 8 writes it, fn_7100542230 tests it first
     int m_owner;  // 0x30: the shapes of one owner do not hit each other (fn_71005443A0 skips equal values)
     // 0x34, a 4-byte bit-field word (the shapes' constructors store the word as 1):

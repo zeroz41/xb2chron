@@ -37,6 +37,7 @@ void fn_710054C580(const GfSetupParam& param);
 void fn_710054C5D0();
 
 class GfGameWaveBattle;
+class GfWaveBattleHitWorld;
 class GfWaveBattleWork;
 class GfWaveBattleObjWatcher;
 class GfWaveBattleValueTable;
@@ -448,7 +449,10 @@ public:
     // gevMapjump calls it (code in unit_7100556340)
     void fn_7100556C90();
 
-    unsigned char pad_0[0x18];
+    unsigned char pad_0[0x10];
+    // 0x10: its hit shapes (GfWaveBattleHitWorld's header: the party holds them); the wave hit components
+    // (unit_71005B5DC0) make and let go of their shapes through it (the name is not the original's)
+    GfWaveBattleHitWorld* m_hitWorld;
     // what the constructor news at 0x18 (GfWaveBattlePadSlotList's constructor); GfWaveBattleWork's constructor makes
     // itself its switch listener (the name is not the original's)
     GfWaveBattlePadSlotList* m_padSlots;
