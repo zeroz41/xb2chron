@@ -176,16 +176,22 @@ DrResMdoSeamColi::DrResMdoSeamColi(int no)
 
 DrResMdoSeamColi::~DrResMdoSeamColi() {}
 
+DrResMdoLodParts::DrResMdoLodParts() : m_rate(1.0f), m_flags(0), m_data(nullptr) {
+    m_pos.x = 0.0f;
+    m_pos.y = 0.0f;
+    m_pos.z = 0.0f;
+}
+
+DrResMdoLodGrp::DrResMdoLodGrp() : m_parts(nullptr), m_num(0), m_curIdx(0), m_state(0) {}
+
 unsigned int DrResMdoLodObj::calcWorkSize(const unsigned char* data) {
     const MdoHeader* header = reinterpret_cast<const MdoHeader*>(data);
-    const MdoLod* lod = (header->m_flags & MdoHeader::FLAG_LOD) ? reinterpret_cast<const MdoLod*>(data + header->m_lodOfs) : nullptr;
-    int grpNum = 1;
-    int partsNum = 1;
-    if (lod != nullptr) {
-        grpNum = lod->m_grpNum + 1;
-        partsNum = lod->m_partsNum + 1;
+    if (!(header->m_flags & MdoHeader::FLAG_LOD)) {
+        return sizeof(DrResMdoLodObj) + sizeof(DrResMdoLodParts) + sizeof(DrResMdoLodGrp);
     }
-    return sizeof(DrResMdoLodObj) + grpNum * 0x20 + partsNum * 0x20;
+    const MdoLod* lod = reinterpret_cast<const MdoLod*>(data + header->m_lodOfs);
+    return sizeof(DrResMdoLodObj) + (lod->m_partsNum + 1) * sizeof(DrResMdoLodParts) +
+           (lod->m_grpNum + 1) * sizeof(DrResMdoLodGrp);
 }
 
 DrResMdoAlpTbl::DrResMdoAlpTbl() {}
@@ -288,6 +294,25 @@ DrResEtcPamObj::NodeFunc DrResEtcPamObj::s_pMdoNodeEtcParm[2] = {
     &DrResEtcPamObj::mdonode_etcpam_etcmesh_disp,
     &DrResEtcPamObj::mdonode_etcpam_volfadeanm,
 };
+
+void DrResEtcPamObj::callback(DrResMdoMeshObj* mesh, MdoWrkVanishEffect* vanishEffect) {
+    if (m_pams->m_cbNum != 0) {
+        wrkCallbackArg arg;
+        arg.m_mesh = mesh;
+        arg.m_vanishEffect = vanishEffect;
+        const MdsEtcParamsCallBack* cb = reinterpret_cast<const MdsEtcParamsCallBack*>(
+            reinterpret_cast<const unsigned char*>(m_pams) + m_pams->m_cbOfs);
+        if (m_pams->m_flags & 1) {
+            for (int i = 0; i < m_pams->m_cbNum; i++) {
+                (this->*s_pMdoNodeEtcParm[cb[i].m_type])(&cb[i], &m_params[cb[i].m_paramNo], arg);
+            }
+        } else {
+            for (int i = 0; i < m_pams->m_cbNum; i++) {
+                (this->*s_pMdoNodeEtcParm[cb[i].m_type])(&cb[i], &m_params[i], arg);
+            }
+        }
+    }
+}
 
 void DrResEtcPamObj::update() {
     for (unsigned int i = 0; i < m_paramNum; i++) {
