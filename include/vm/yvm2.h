@@ -7,9 +7,10 @@
 extern "C" {
 #endif
 
-// One script value (12 bytes, 2-byte aligned: a string pointer sits at +4). Plugin functions build one on the stack
-// to hand vmRetValSet their result.
-#pragma pack(push, 2)
+// One script value (12 bytes, byte-packed: a string pointer sits at +4). Plugin functions build one on the stack
+// to hand vmRetValSet their result. Packed to 1, not 2: playerData's methods zero it with stur xzr,[sp,#5] (an
+// object at sp+4, only 1-aligned), which a 2-aligned layout cannot give.
+#pragma pack(push, 1)
 typedef struct VMData {
     unsigned char type;
     unsigned char pad_1;

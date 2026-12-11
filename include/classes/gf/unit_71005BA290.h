@@ -119,6 +119,14 @@ public:
     void fn_71005BC6A0();
     // follows to pos: as fn_71005BC4B0, but m_mark set to pos
     void fn_71005BC4F0(const mm::Vec3& pos);
+    // the playerData script's requestMoveCommand (fn_7100751F40): with no pad slot enabled, follows the navi
+    // object toward the party's goal (fn_710054A650 / fn_710054A660 by m_slot), clearing m_mark
+    void fn_71005BC550();
+    // the playerData script's searchForNearby (fn_7100752000): the nearest object of kind 1 or 2 from the
+    // battle's hash table (fn_7100548680 / fn_7100548780) within radius (any when radius <= 0) becomes m_handle
+    bool fn_71005BC860(unsigned char kind, float radius);
+    // the playerData script's updateTargetEnemy (fn_7100752160)
+    void fn_71005BBBC0();
     // the group table's voice of kind for this property, while bit 0 of m_state
     GAME_VOICE_HANDLE* fn_71005BC810(int kind);
     // the two sound triggers' progress (m_elapsed of m_count) in percent, 0..100
@@ -156,6 +164,8 @@ public:
     static int fn_71005BC030();
     static float fn_71005BC060();
     static float fn_71005BC0B0();
+    // not static: the playerData script's isValid (fn_7100751C60) hands it the property it asks (x0 loaded from
+    // the slot before the call)
     bool fn_71005BC0F0();
     // sets the party's shared HP, and makes the pad slot available while there is any left
     void fn_71005BC130(int hp);
@@ -182,7 +192,9 @@ public:
     float m_blowAwayTime;
     float m_height;
     float m_initValue;  // 0x70: fn_71005BA6E0 sets it
-    bool m_initFlag;  // 0x74: the constructor clears it; nothing in this unit reads it
+    // 0x74: the constructor clears it; the playerData script's getDestinationType / setDestinationType read and
+    // write it (fn_7100751770, fn_71007520E0; the name is not the original's)
+    unsigned char m_destinationType;
     GF_OBJ_HANDLE* m_handle;  // 0x78: -1 (none) until fn_71005BC860 sets it
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_boneFrame;  // 0x80: the bone the chara data names
     mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_neckFrame;  // 0x88: "JU_neck" (the bone frame without one)
