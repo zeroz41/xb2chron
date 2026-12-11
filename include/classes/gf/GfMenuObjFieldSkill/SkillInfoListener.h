@@ -15,8 +15,8 @@ public:
     virtual ~SkillInfoListener() {}  // slot 0: weak in the original (its D0 is a plain operator delete)
     virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
     int m_state;  // the name is not the original's
-    // what the open event (0x21) leaves for the skill's display; one aggregate: event 1 resets both with one 8-byte
-    // store (the names are not the original's)
+    // what the open event (0x21) leaves for the skill's display (the names are not the original's). Event 1 resets
+    // its fields one by one on Switch 2 (m_state and m_waitSkill merge into one 8-byte store, m_blade alone)
     struct Open {
         // 1 after the open shows the name first: event 0x10D then shows the skill
         int m_waitSkill;

@@ -105,9 +105,9 @@ void GfMenuObjLvupMain::initialize() {
         m_driverObjs->getSize();
         {
             GfMenuDriverList::PartySetup setup;
-            setup.m_skipUnused = false;
-            setup.m_convertDriver = false;
             setup.m_selectFlag = false;
+            setup.m_convertDriver = false;
+            setup.m_skipUnused = false;
             setup.m_type = 2;
             setup.m_param.m_pageRowSize = m_driverObjs->getSize();
             m_drivers->setupFromParty(setup);
@@ -280,16 +280,15 @@ void GfMenuObjLvupMain::MenuListener::reciveEvent(ui::EventData const& event, un
         if (event.m_param1 == 1) {
             if (mode == 3) {
                 GfMenuObject::closeFSLayer(acc.m_handle, true, true);
-                m_owner->m_mode = 3;
             } else if (mode == 1 || mode == 2) {
                 GfMenuObject::sendOpenEvent(acc.searchSibiling("LAY_lv_driverset"), 0, 0.0f);
                 m_owner->m_drivers->setIndex(0);
                 m_owner->m_mode = mode;
                 GfMenuObject::sendCloseEvent(acc.m_handle, 0, 0.0f);
                 GfMenuObject::disableFSInput();
-            } else {
-                m_owner->m_mode = mode;
+                break;
             }
+            m_owner->m_mode = mode;
         }
         break;
     }
@@ -377,21 +376,20 @@ void GfMenuObjLvupMain::MainListener::reciveEvent(ui::EventData const& event, un
     }
     case 3:
         if (event.m_param0 == 1) {
-            if (!m_owner->m_levelUp) {
-                if (!GfGameManager::isClearGame() || m_owner->m_textContext == nullptr || GfMenuFlag::get1(0x53) != 0) {
-                    GfMenuObject::sendOpenEvent(acc.searchChild("LAY_lv_driverset"), 0, 0.0f);
-                } else {
-                    m_owner->m_textOpened = false;
-                    m_owner->m_seq.clear();
-                    m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqANG_WaitFade);
-                    m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqANG_Notice);
-                    GfMenuFlag::set1(0x53, 1);
-                }
-            } else {
+            if (m_owner->m_levelUp) {
                 m_owner->m_textOpened = false;
                 m_owner->m_seq.clear();
                 m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqExecLevelUp);
                 m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqEndLevelUp);
+            } else if (!GfGameManager::isClearGame() || m_owner->m_textContext == nullptr ||
+                       GfMenuFlag::get1(0x53) != 0) {
+                GfMenuObject::sendOpenEvent(acc.searchChild("LAY_lv_driverset"), 0, 0.0f);
+            } else {
+                m_owner->m_textOpened = false;
+                m_owner->m_seq.clear();
+                m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqANG_WaitFade);
+                m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqANG_Notice);
+                GfMenuFlag::set1(0x53, 1);
             }
         }
         break;
