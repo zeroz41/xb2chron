@@ -32,7 +32,6 @@
 #include "classes/ml/DevTouch.h"
 #include "classes/ml/DevTouchNx.h"
 #include "classes/ml/DeviceNx.h"
-#include "classes/ml/TUnk_B777B8.h"
 #include "classes/ml/LanguageInfo.h"
 #include "classes/ml/MemoryAutoReleaser.h"
 #include "classes/ml/WorkControl.h"
@@ -1241,9 +1240,8 @@ bool Device::wkStandbyLogin() {
     }
     m_langInfo = new (MlMem::getProductMem(), nullptr, 0) LanguageInfo();
     LanguageInfo::initialize(MlMem::getProductMem());
-    WorkUtil::createWork<TUnk_B777B8>("", this, false);
     createDevice();
-    wkSetEvent(EVT(9));
+    wkSetEvent(EVT(8));
     m_groupHandle = WorkCpu::createGroupHandle(1);
     WorkCpu::entryJobThread(m_groupHandle, jobUpdate, 0, this, nullptr, WorkCpu::getRenderCPUID(), true, false);
     return WorkObj::wkStandbyLogin();
@@ -3577,6 +3575,30 @@ bool DevFileJobValidArcNxTh::asyncUpdate() {
     return true;
 }
 
+// Switch 2 lowercases the whole name (Switch 1 lowercased only the file part of medium paths)
+bool DevFileTh::normalizeDvdFileName(mm::mtl::FixStr<256>& out, const char* path) {
+    MEDIA media = getMediaType(path);
+    out.clear();
+    if (media == 0 && path[0] != '/' && path[0] != '\\' && strstr(path, "rom:") == nullptr) {
+        out = "/";
+    }
+    out += path;
+    for (int i = 0; i < out.m_nLen; i++) {
+        if (out.m_str[i] == '\\') {
+            out.m_str[i] = '/';
+        }
+    }
+    int len = out.m_nLen;
+    for (int i = 0; i < len; i++) {
+        char c = out.m_str[i];
+        if (c >= 'A' && c <= 'Z') {
+            c += 0x20;
+        }
+        out.m_str[i] = c == '\\' ? '/' : c;
+    }
+    return true;
+}
+
 void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
     for (int i = 0; i < name.m_nLen; i++) {
         if (name.m_str[i] == '\\') {
@@ -5270,10 +5292,7 @@ void DebDraw::swap() {
         CacheDraw::BUF* buf = cache->getBuf(false);
         buf->m_cur = buf->m_top;
         buf->m_groupNum = 0;
-        buf->m_group[0].m_begin = nullptr;
-        buf->m_group[0].m_end = nullptr;
-        buf->m_group[0].m_prim = -1;
-        for (int i = 0; i < 0x1ff; i++) {
+        for (int i = 0; i < 0x200; i++) {
             buf->m_group[buf->m_groupNum].m_end = nullptr;
             buf->m_group[buf->m_groupNum].m_begin = nullptr;
             buf->m_group[buf->m_groupNum].m_prim = -1;
