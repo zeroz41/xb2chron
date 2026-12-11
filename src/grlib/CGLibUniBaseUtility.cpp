@@ -1513,6 +1513,7 @@ void CGLibTexture::createArrayCubemapColorTextureBuff(CGLibColorBuffer* buffers,
             buffer.m_width = width;
             buffer.m_height = height;
             buffer.m_level = 0;
+            buffer.m_option = 0;
             buffer.m_layer = face + i * 6;
             buffer.m_format = format;
             buffer.m_flags = 1;
@@ -1539,6 +1540,7 @@ void CGLibTexture::createArrayCubemapColorTextureBuff(CGLibColorBuffer* buffers,
                 buffer.m_width = w;
                 buffer.m_height = h;
                 buffer.m_level = level;
+                buffer.m_option = 0;
                 buffer.m_layer = face + i * 6;
                 buffer.m_format = format;
                 buffer.m_flags = 1;
@@ -1570,6 +1572,7 @@ inline void CGLibTexture::createColorTextureBuff(CGLibColorBuffer* buffer, CGLib
     buffer->m_width = width;
     buffer->m_height = height;
     buffer->m_level = 0;
+    buffer->m_option = texture.m_option;
     buffer->m_layer = 0;
     buffer->m_format = format;
     buffer->m_flags = 1;
@@ -2321,6 +2324,10 @@ CGLibColorBuffer::CGLibColorBuffer() : m_flags(0) {}
 
 CGLibColorBuffer::~CGLibColorBuffer() {
     release();
+}
+
+bool CGLibColorBuffer::fn_71008E1A00() const {
+    return m_option != 0;
 }
 
 CGLibDepthBuffer::CGLibDepthBuffer() {

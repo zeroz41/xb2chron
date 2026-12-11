@@ -558,4 +558,15 @@ typedef void (*PFNNVNCOMMANDBUFFERSETSAMPLERPOOLPROC)(NVNcommandBuffer* cmdBuf, 
 extern PFNNVNCOMMANDBUFFERSETSAMPLERPOOLPROC pfnc_nvnCommandBufferSetSamplerPool;
 static inline void nvnCommandBufferSetSamplerPool(NVNcommandBuffer* cmdBuf, const NVNsamplerPool* samplerPool) { pfnc_nvnCommandBufferSetSamplerPool(cmdBuf, samplerPool); }
 
+// Switch 2 entries; nvnLoadCProcs (0x7100BE92F0) stores the procs it looks up by these names in these pointers
+typedef void (*PFNNVNMULTISAMPLESTATESETMULTISAMPLEENABLEPROC)(NVNmultisampleState* multisample, NVNboolean enable);
+extern PFNNVNMULTISAMPLESTATESETMULTISAMPLEENABLEPROC pfnc_nvnMultisampleStateSetMultisampleEnable;
+static inline void nvnMultisampleStateSetMultisampleEnable(NVNmultisampleState* multisample, NVNboolean enable) { pfnc_nvnMultisampleStateSetMultisampleEnable(multisample, enable); }
+typedef void (*PFNNVNMULTISAMPLESTATESETSAMPLESPROC)(NVNmultisampleState* multisample, int samples);
+extern PFNNVNMULTISAMPLESTATESETSAMPLESPROC pfnc_nvnMultisampleStateSetSamples;
+static inline void nvnMultisampleStateSetSamples(NVNmultisampleState* multisample, int samples) { pfnc_nvnMultisampleStateSetSamples(multisample, samples); }
+typedef void (*PFNNVNCOMMANDBUFFERBINDMULTISAMPLESTATEPROC)(NVNcommandBuffer* cmdBuf, const NVNmultisampleState* multisample);
+extern PFNNVNCOMMANDBUFFERBINDMULTISAMPLESTATEPROC pfnc_nvnCommandBufferBindMultisampleState;
+static inline void nvnCommandBufferBindMultisampleState(NVNcommandBuffer* cmdBuf, const NVNmultisampleState* multisample) { pfnc_nvnCommandBufferBindMultisampleState(cmdBuf, multisample); }
+
 #endif

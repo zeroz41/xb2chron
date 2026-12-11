@@ -5,6 +5,7 @@
 #include "nvn/nvn_FuncPtrInline.h"
 #include "grlib/CGLibRenderTarget.h"
 #include "grlib/CGLibMemPool.h"
+#include "mtl/MemManager.h"
 
 namespace grlib {
 // the display: the window's textures and the sync swapChain waits on (the field names are not the original's;
@@ -14,7 +15,7 @@ public:
     // SW2 builds it out of line (0x71008ED610; CGLibSystemContext's constructor calls it)
     CGLibDisplay();
     ~CGLibDisplay();
-    // finalizes the syncs, the textures and the window while set up (the destructor and
+    // finalizes the syncs, the textures and the window while set up, then frees the textures' memory (the destructor and
     // CGLibSystemContext::cleanup inline it; the name is not the original's)
     void release() {
         if (m_init) {
@@ -26,6 +27,11 @@ public:
             m_depthTarget.releaseTexture();
             nvnWindowFinalize(&m_window);
             m_windowInit = false;
+        }
+        // SW2: the window textures' memory setup allocated goes back whether or not it was set up
+        if (m_pTextureMem != nullptr) {
+            mtl::MemManager::deallocate(m_pTextureMem, 0, 0);
+            m_pTextureMem = nullptr;
         }
     }
     void setup(NVNdevice* device);

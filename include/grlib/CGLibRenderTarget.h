@@ -22,11 +22,17 @@ public:
     // unsigned short: CGLibDepthCtl's clears zero-extend what they return
     unsigned short getWidth() const;
     unsigned short getHeight() const;
+    // SW2 (0x71008E1A00, CGLibUniBaseUtility's unit, between the destructor and CGLibDepthBuffer's constructor):
+    // whether m_option is set; CGLibState::setRegisterRenderTarget raises the context's m_registerFlag on it
+    bool fn_71008E1A00() const;
 
     GrlSurfaceFormat m_format;  // 0x00: the render targets' setTextureInfo store the texture's format here
     unsigned short m_width;   // 0x04
     unsigned short m_height;  // 0x06
-    unsigned short m_level;   // 0x08: the mip level its view selects (CGLibRenderCubeMapMipMap::setTextureInfo)
+    // SW2: a byte, the next byte holds the texture's m_option (CGLibRenderTarget::setTextureInfo 0x71008DC640
+    // strb 0x8/0x9; createArrayCubemapColorTextureBuff 0x71008DA980 clears both)
+    unsigned char m_level;    // 0x08: the mip level its view selects (CGLibRenderCubeMapMipMap::setTextureInfo)
+    unsigned char m_option;   // 0x09: the texture's m_option (the name is the texture field's)
     unsigned short m_layer;   // 0x0A: the layer (cube face) its view selects
     unsigned int m_flags;     // 0x0C: 1 = set up (cleared by release)
     NVNtextureView m_view;  // 0x10

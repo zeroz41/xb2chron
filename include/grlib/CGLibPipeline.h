@@ -30,9 +30,10 @@ public:
     NVNcolorState m_blendOffColorState;  // 0x20: CGLibColorCtl::setBlendOffControl
     NVNcolorState m_blendOnColorState;  // 0x24: CGLibColorCtl::setBlendControl
     NVNdepthStencilState m_depthStencilState;  // 0x28
-    // SW2 (0xB8 bytes, setDefaults 0x71008E9520): a 0x18-byte state at 0x30 that setDefaults sets to its
-    // defaults (through a pointer the loader fills), so everything after it is 0x18 on
-    unsigned long pad_30[3];
+    // SW2 (0xB8 bytes, setDefaults 0x71008E9520): the multisample state at 0x30 that setDefaults sets to its
+    // defaults, so everything after it is 0x18 on; CGLibState::endRegisterRenderTarget (0x71008EB3A0) enables it
+    // with 2 samples or disables it and binds it (the name is not the original's)
+    NVNmultisampleState m_multisampleState;
     NVNpolygonState m_polygonCullOff;  // 0x30: CGLibPolygon::setCullingOff
     NVNpolygonState m_polygonCullFront;  // 0x34
     NVNpolygonState m_polygonCullBack;  // 0x38
