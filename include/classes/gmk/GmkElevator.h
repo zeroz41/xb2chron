@@ -103,6 +103,8 @@ public:
     // targetable (seqDownIdle, seqUpIdle), the down idle state (0x710069CF60) and the up idle state (0x710069D110),
     // the last two also clearing the access flags and setting m_seq to seqDownIdle / seqUpIdle
     void fn_710069D2C0();
+    // tells the quest system the elevator moved (seqWaitToArriveDownFloor / UpFloor inline it)
+    void sendGfComQuest() const;
     void fn_710069CF60();
     void fn_710069D110();
     void seqInit(float dt);

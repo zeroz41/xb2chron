@@ -60,6 +60,8 @@ public:
     // whether pos snapped onto the ground (out of line, 0x710057A4FC; StateAreaMove<GfComBehaviorMob>::seqInitGoalPos
     // passes the same vector twice and true)
     bool getPositionAppliedYSnap(mm::Vec3& out, const mm::Vec3& from, bool) const;
+    // clears the game object's user data (bindToGameObj's GfObjUserData 0: the gimmick) unless the handle is -1
+    void unbindToGameObj(gf::GF_OBJ_HANDLE* handle) const;
     // the gimmick set that made its list (GmkSet::createGmkLists passes the set as the list's CreateInfo::m_param;
     // the name is not the original's)
     const GmkSet* getSet() const { return static_cast<const GmkSet*>(m_list->getCreateInfo().m_param); }

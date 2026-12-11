@@ -2133,6 +2133,15 @@ bool AGmkBase::getPositionAppliedYSnap(mm::Vec3& out, const mm::Vec3& from, bool
     return getYSnapPosForPop(out, start, half + half);
 }
 
+void AGmkBase::unbindToGameObj(gf::GF_OBJ_HANDLE* handle) const {
+    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(handle);
+        if (acc.m_obj != nullptr) {
+            acc.setUserData(gf::GfObjUserData(0), 0);
+        }
+    }
+}
+
 // names the gimmick: its set's row, its kind and its index in its list
 void GmkAcc::CreateInfo::validate(const AGmkBase& gmk) {
     IGmkList* list = gmk.m_list;
@@ -2499,6 +2508,7 @@ GmkDmgPhantomManager::~GmkDmgPhantomManager() {
     gf::GfEvent::removeEventCallback(this);
     gf::GfObjManager::removeListener(this);
 }
+
 
 void GmkDmgPhantomManager::addTargetInfo(gf::GF_OBJ_HANDLE* handle) {
     for (const GmkDmgPhantomTargetInfo& info : m_targets) {
@@ -3196,7 +3206,7 @@ void GmkNpc::setDispSpecified(bool disp) const {
         return;
     }
     unsigned char* fp = getBindedBdatFp();
-    pad_69 = disp || !isDispSpecifiedHiddenNpc(Bdat::getValCheck(fp, "NpcID", getBindedBdatId(), 2));
+    m_isDispSpecified = disp || !isDispSpecifiedHiddenNpc(Bdat::getValCheck(fp, "NpcID", getBindedBdatId(), 2));
     validateDisp();
 }
 
@@ -3285,6 +3295,22 @@ void GmkNpc::bindToGameObj(gf::GF_OBJ_HANDLE* handle) const {
     }
 }
 
+void GmkNpc::validateDisp() const {
+    gf::GF_OBJ_HANDLE* handle = getGobInst();
+    if (handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return;
+    }
+    bool disp = m_isDisp && m_isDispSpecified;
+    if (disp) {
+        // the original calls getGmkType here and drops its answer (as GmkRoutedNpc's)
+        getGmkType();
+    }
+    gf::GfObjAcc acc(handle);
+    if (acc.m_obj != nullptr) {
+        acc.setDisp(gf::OBJDISP(8), disp);
+    }
+}
+
 void GmkNpc::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
     AGmkBase::onGobEvent(evt, handle);
     if (evt == gf::IGfObjListener::OBJEVT(3)) {
@@ -3328,7 +3354,7 @@ void GmkRoutedNpc::create(const AGmkBase::CreateInfo& info) {
 #line 84 "D:/Monolithsoft/BF2/prog/application/BF2\\gmk/gmk_npc/gmk_routed_npc_impl.h"
         m_navi = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GmkRouteNavi(&naviInfo);
     }
-    pad_78 = 1;
+    m_popAtRandom = 1;
 }
 
 void GmkRoutedNpc::dispose() {
@@ -3379,6 +3405,7 @@ bool GmkRoutedNpc::isDepopDistCondMatched() const {
     return false;
 }
 
+
 void GmkRoutedNpc::debugDraw() const {
     if (isValid()) {
         bool matched = static_cast<const GmkNpc::BdatInfo*>(m_createInfo.m_bdatInfo)->isPopCommonCondMatched(*this);
@@ -3411,8 +3438,8 @@ void GmkRoutedNpc::unbindToGameObj(gf::GF_OBJ_HANDLE* handle) const {
         gf::GfObjAcc acc(handle);
         if (acc.isValidTransform()) {
             fw::Transform transform = acc.getWorldTransformNoSync();
-            pad_80 = transform.position;
-            pad_90 = transform.rotation;
+            m_lastPos = transform.position;
+            m_lastRot = transform.rotation;
         }
     }
     if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
@@ -3427,7 +3454,7 @@ void GmkRoutedNpc::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE*
     AGmkBase::onGobEvent(evt, handle);
     if (evt == gf::IGfObjListener::OBJEVT(3)) {
         unbindToGameObj(handle);
-        pad_78 = 1;
+        m_popAtRandom = 1;
         GmkNpcIdInfo* info = m_npcIdInfo;
         if (info->m_handle == handle) {
             info->disposeGobInst();
@@ -6995,9 +7022,6 @@ inline void GmkBgmCondInfoManager::removeInfo(GmkBgmCondInfo* info) {
 
 inline void GmkBgmCondInfo::dispose() { GmkBgmCondInfoManager::removeInfo(this); }
 
-// its address follows the template code's (0x71005D852C); kept next to its users
-GmkBgmCondInfo::~GmkBgmCondInfo() { dispose(); }
-
 void GmkAreaBgm::create(const CreateInfo& info) {
     AGmkBase::create(info);
     createBgmCondInfos();
@@ -8982,11 +9006,7 @@ void GmkElevator::seqWaitToArriveDownFloor(float) {
     }
     fn_710069CF60();
     if (info->m_liftBMapJumpId == 0) {
-        unsigned int id = m_createInfo.m_bdatId;
-        float wait = gf::GfQuestUtil::getGimmickTaskEndCheck(TYPE, id) == 1
-                         ? getBdatInfo()->m_elevatorNextwait
-                         : 0.0f;
-        gf::SCOM_QUEST_GIMMICK::createElevator(id, wait);
+        sendGfComQuest();
     }
 }
 
@@ -9022,11 +9042,7 @@ void GmkElevator::seqWaitToArriveUpFloor(float) {
     }
     fn_710069D110();
     if (info->m_liftBMapJumpId == 0) {
-        unsigned int id = m_createInfo.m_bdatId;
-        float wait = gf::GfQuestUtil::getGimmickTaskEndCheck(TYPE, id) == 1
-                         ? getBdatInfo()->m_elevatorNextwait
-                         : 0.0f;
-        gf::SCOM_QUEST_GIMMICK::createElevator(id, wait);
+        sendGfComQuest();
     }
 }
 
@@ -9169,6 +9185,12 @@ void GmkElevator::fn_710069D2C0() {
 }
 
 // enters the down idle state (seqWaitToArriveDownFloor and seqInit; name unknown)
+void GmkElevator::sendGfComQuest() const {
+    unsigned int id = m_createInfo.m_bdatId;
+    float wait = gf::GfQuestUtil::getGimmickTaskEndCheck(TYPE, id) == 1 ? getBdatInfo()->m_elevatorNextwait : 0.0f;
+    gf::SCOM_QUEST_GIMMICK::createElevator(id, wait);
+}
+
 void GmkElevator::fn_710069CF60() {
     setTargetableByItemType(ItemType(0), false);
     setTargetableByItemType(ItemType(1), true);

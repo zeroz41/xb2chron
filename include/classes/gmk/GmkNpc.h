@@ -65,8 +65,10 @@ public:
     void setDispSpecified(bool disp) const;
     // user-provided: Vector<GmkNpc>::resize stores the defaults below only (no zero fill of the element first)
     GmkNpc() {}
-    unsigned char pad_68 = 1;
-    mutable unsigned char pad_69 = 1;  // setDispSpecified (const) stores it; fields: size from TGmkList::getInst's stride (0x70)
+    // validateDisp shows the game object while both are set (as GmkRoutedNpc's m_isDisp; the names are not the
+    // original's); setDispSpecified (const) stores the second. Fields: size from TGmkList::getInst's stride (0x70)
+    bool m_isDisp = true;
+    mutable bool m_isDispSpecified = true;
 };
 }  // namespace gmk
 

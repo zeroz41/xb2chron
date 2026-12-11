@@ -9,7 +9,8 @@ class AGmkBase;
 // first element names the field's gimmick BGM (GmkAreaBgm holds four at 0xe0). No table: a plain class.
 class GmkBgmCondInfo : public mm::mtl::IntrusiveListNodeBase {
 public:
-    ~GmkBgmCondInfo();
+    // inline on Switch 2 (no out-of-line copy; GmkAreaBgm's destructor inlines it for each of its four)
+    ~GmkBgmCondInfo() { dispose(); }
     // 1.0.0 has it out of line (0xbc bytes, the destructor's body); 3.0.1 inlines it
     void dispose();
     bool isCondMatched() const;  // 1.0.0: GfGameCond::isGameCond(m_condition)
