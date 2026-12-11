@@ -38,19 +38,10 @@ public:
     // the name of target axis id: the fixed ones (0..5), then the current scene's characters (ObjectChara::render)
     const char* getTarName(unsigned int id);
 
-    // the 0x170-byte scene offsets createScene news (1.0.0's OfsInfo::OfsInfo(const char*), inlined in 3.0.1's
-    // createScene); the field names are not the original's
+    // the 0x170-byte scene offsets createScene news (1.0.0's OfsInfo::OfsInfo(const char*); out of line on
+    // Switch 2, 0x710013F0B0, defined in CharaObj.cpp); the field names are not the original's
     struct OfsInfo {
-        // the matrices and vectors are assigned in the body (an init list computes each field's address at its
-        // copy; the original computes them all before the first)
-        explicit OfsInfo(const char* name) : m_name(name) {
-            pad_50 = mm::Mat44::identity;
-            pad_90 = mm::Mat44::identity;
-            m_srcMat = mm::Mat44::identity;
-            m_srcRot = mm::Vec3::zero;
-            m_desMat = mm::Mat44::identity;
-            m_desRot = mm::Vec3::zero;
-        }
+        explicit OfsInfo(const char* name);
         mm::mtl::FixStr<64> m_name;  // 0x0: the scene's name
         mm::Mat44 pad_50;  // 0x50
         mm::Mat44 pad_90;  // 0x90
@@ -72,7 +63,8 @@ public:
     }
     // makes the scene named m_sceneName current, creating it when missing (1.0.0's name)
     void updateCurrent();
-    OfsInfo* createScene(const char* name);
+    // Switch 2 inlines it into updateCurrent (0x710013F300)
+    inline OfsInfo* createScene(const char* name);
     // the offset login takes from Manager when GfGameManager::isGameTypeIra (msg 1)
     void login();
     // 1.0.0's clear, setupScene, startScene (out of line there; 3.0.1 inlines them into OnEventProc and the

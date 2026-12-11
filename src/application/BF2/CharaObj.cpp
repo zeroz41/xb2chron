@@ -8176,6 +8176,8 @@ bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
 
 namespace event {
 
+TextWindow::TextWindow() : m_flags(0), pad_218(-1), m_context(0) {}
+
 void TextWindow::update() {
     if (!(m_flags & 1)) {
         return;
@@ -8234,6 +8236,14 @@ void TextCaption::render() {
         fw::debug::drawFont(260, height - 190, "CAPTION");
         fw::debug::drawFont(265, height - 175, m_text.m_str);
     }
+}
+
+// 2.0.0's initializers; Switch 2 also zeroes the window timers and the bytes after the character (the order of the
+// two address computations differs from the original's: scheduling)
+TextManager::TextManager()
+    : m_flags(0), pad_14(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {
+    memset(&m_lifeMax, 0, 0x2d);
+    memset(pad_5d8, 0, 0x8);
 }
 
 void TextManager::clear() {
@@ -10050,30 +10060,37 @@ void DataManager::login() {
     }
 }
 
+DataManager::OfsInfo::OfsInfo(const char* name)
+    : m_name(name), pad_50(mm::Mat44::identity), pad_90(mm::Mat44::identity), m_srcMat(mm::Mat44::identity),
+      m_srcRot(mm::Vec3::zero), m_desMat(mm::Mat44::identity), m_desRot(mm::Vec3::zero) {}
+
+inline DataManager::OfsInfo* DataManager::createScene(const char* name) {
+    OfsInfo* info = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) OfsInfo(name);
+    m_scenes.push_back(info);
+    return info;
+}
+
 void DataManager::updateCurrent() {
     if (strcmp(m_sceneName.m_str, m_currentName.m_str) == 0) {
         return;
     }
     m_current = searchScene(m_sceneName.m_str);
+    // Switch 2 copies the name on each path (the found path's copy is a tail call)
+    if (m_current) {
+        m_currentName = m_sceneName;
+        return;
+    }
+    m_current = createScene(m_sceneName.m_str);
     if (!m_current) {
-        m_current = createScene(m_sceneName.m_str);
-        if (!m_current) {
-            return;
-        }
-        if (m_flags & 1) {
-            m_current->m_srcMat = m_ofsMat;
-            m_current->m_srcRot.y = m_ofsRot.y;
-            m_current->m_desMat = m_ofsMat;
-            m_current->m_desRot.y = m_ofsRot.y;
-        }
+        return;
+    }
+    if (m_flags & 1) {
+        m_current->m_srcMat = m_ofsMat;
+        m_current->m_srcRot.y = m_ofsRot.y;
+        m_current->m_desMat = m_ofsMat;
+        m_current->m_desRot.y = m_ofsRot.y;
     }
     m_currentName = m_sceneName;
-}
-
-DataManager::OfsInfo* DataManager::createScene(const char* name) {
-    OfsInfo* info = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) OfsInfo(name);
-    m_scenes.push_back(info);
-    return info;
 }
 
 inline void DataManager::setupScene() {
@@ -12362,6 +12379,13 @@ int SeqManager::end_eff::update(const ICmd::Param& param) {
     mm::mtl::Singleton<ObjectManager>::getPtr()->stopEffect();
     return !busy;
 }
+
+SeqInfo::SeqInfo()
+    : pad_0(0), pad_48(0), pad_4c(0), pad_50(0), pad_54(0), pad_58(""), pad_60(0), pad_64(0), pad_68(""), pad_70(0),
+      pad_74(0), pad_78(0), pad_7c(0), pad_80(0), pad_84(0), pad_88(0), pad_90(0), pad_98(0), pad_9c(0), pad_a0(0),
+      pad_a4(0), pad_a8(0), pad_b0(0), pad_b8(0), pad_c0(1), pad_c1(0), pad_c2(0), pad_c3(0), pad_c4(0), pad_c5(0),
+      pad_cc(0), pad_d0(0), pad_d8(0), pad_e0(0), pad_e4(0), pad_e8(0), pad_ec(0), pad_f0(0), pad_f4(0), pad_f8(0),
+      pad_fc(0), pad_100(0), pad_108(""), pad_118(0), pad_120(0), pad_128(0), pad_130(0) {}
 
 SeqInfo::SeqInfo(int id) {
     setup(id);
