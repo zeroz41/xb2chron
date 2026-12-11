@@ -2,6 +2,8 @@
 #include "classes/effect/SystemManager.h"
 #include "ptlib/ParticleSystem.h"
 #include "ptlib/DrDrawWorkInfoEF.h"
+#include "classes/ml/DevGraph.h"
+#include "classes/ml/WorkCpu.h"
 #include "classes/ptlib/emitter/ComputeManager.h"
 #include "ptlib/emitter/EmitterManager.h"
 #include "ptlib/forcefield/FfManager.h"
@@ -156,10 +158,27 @@ void SystemManager::MainLoop(const ptlib::DrDrawWorkInfoEF* info) {
         m_frameCount++;
     }
     updateCam(info);
+    // Switch 2: the particles move by a frame step, 1 at 30 fps; otherwise the frame's CPU time in 30 fps frames
+    // (at most one), or the frame rate's own step when that time is within a tenth of it (the locals' names are not
+    // the original's)
+    float step;
+    if (ml::DevGraph::fn_7100B871A0() == 30) {
+        step = 1.0f;
+    } else {
+        float cost = ml::WorkCpu::getAllCostSec();
+        if (cost > 1.0f / 30.0f) {
+            cost = 1.0f / 30.0f;
+        }
+        float costStep = cost * 30.0f;
+        float rateStep = 30.0f / static_cast<unsigned int>(ml::DevGraph::fn_7100B871A0());
+        float margin = rateStep * 0.1f;
+        step = costStep > rateStep - margin && costStep < rateStep + margin ? rateStep : costStep;
+    }
+    ptlib::ParticleManager::get()->m_frameStep = step;
     if (info->m_view == 0) {
         es_command_core();
     }
-    ptlib::ParticleManager::get()->move();
+    ptlib::ParticleManager::get()->move(step);
     if (info->m_view == 0 && m_clearAllCount >= 3) {
         m_commands.m_cpu->m_value.clear();
         m_commands.copyCpu();

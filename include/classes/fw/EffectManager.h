@@ -39,6 +39,8 @@ namespace ml { class DrMdlBase; }
 namespace ml { class Scn; }
 namespace mm { namespace mtl { class IAllocator; } }
 namespace grlib { class CGLibTextureBuffer; }
+namespace anm { class ThreadPool; }
+namespace anm { class JobQueue; }
 
 namespace fw {
 // effect categories (setCategory hands one to effect::SystemManager::es_set_category)
@@ -272,9 +274,10 @@ public:
     // scene's ScnRenderDrSys; the names are not the original's)
     mm::mtl::IAllocator* m_allocator;
     // SW2 has two more words here: its constructor (0x710016AF40) zeroes 0x40 and 0x48 and stores the scene at 0x50,
-    // m_casterGroups follows at 0x58 (changeLayerCaster) (the names are not the original's)
-    unsigned long pad_40;
-    unsigned long pad_48;
+    // m_casterGroups follows at 0x58 (changeLayerCaster). As AnimationManager's pair: the destructor waits for the
+    // pool (slot 3), deletes the queue (0x140 bytes), then the pool (the names are not the original's)
+    anm::ThreadPool* m_threadPool;
+    anm::JobQueue* m_jobQueue;
     ml::Scn* m_scn;
     mm::mtl::FixedArray<CasterGroup, 32> m_casterGroups;  // by layer (changeLayerCaster moves a send between them)
     // packs and data by name, each in an allocator-backed std::unordered_map (the names are not the original's)
@@ -303,12 +306,11 @@ public:
     mm::mtl::FixedVector<ResourceEntry, 128> m_rimBloomResources;  // 0xFA8
     mm::mtl::FixedVector<ResourceEntry, 128> m_vtxParticleResources;  // 0x17B0
     // one of the common effect packs commonLoaded requests: its resource and, once loaded, its pack (the names are not
-    // the original's). The destructor releases both by hand and its FixedVector clears destroy nothing, so the
-    // original's element is trivially destructible (a raw pointer here loses search/createHateRing* by 2 words of
-    // latch order)
+    // the original's). The destructor releases both by hand (the pack first) and the FixedVector's own destructor
+    // destroys nothing (it only clears the size), so the element is trivially destructible: two counted pointers
     struct CommonPack {
         RenderResource* m_resource;
-        mm::mtl::IntrusivePtr<EffectPack> m_pack;
+        EffectPack* m_pack;
     };
     mm::mtl::FixedVector<CommonPack, 128> m_commonPacks;  // 0x1FB8 (the name is not the original's)
     int m_loadState;  // commonLoaded's step (it switches on it; the name is not the original's)

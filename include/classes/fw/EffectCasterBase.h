@@ -25,6 +25,13 @@ public:
     EffectCasterBase(const EffectPoint* point, unsigned int layer);
     // deletes every caster whose m_isDead is set (EffectManager::tail calls it)
     static void tail();
+    // Switch 2 only (0x71001681C0): makes the map Switch 2's tail parks dead casters in (lbl_7100F27348, an
+    // allocator-backed std::map keyed by caster with a frame count; FrameworkMemory allocator 5); the EffectManager
+    // constructor calls it
+    static void fn_71001681C0();
+    // Switch 2 only (0x7100168520): deletes the casters still parked in that map (their deleting destructor, slot 3)
+    // and the map; the EffectManager destructor calls it
+    static void fn_7100168520();
 
     void setScl(float scl);
     void setMotionFrame(float frame);

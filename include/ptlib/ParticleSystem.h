@@ -232,7 +232,9 @@ public:
     static ParticleManager*& getPtr();
     static void init(const DrDrawWorkInfoEF* pDrInfo);
     void term();
-    void move();
+    // Switch 2 takes the frame step SystemManager::MainLoop works out (in s0; 1.0 at 30 fps) and hands it to
+    // emitter_update (the parameter's name is not the original's)
+    void move(float step);
     void tail();
     void setDrInfo(const DrDrawWorkInfoEF* pDrInfo);
     // Switch 2 only (0x71008C55B0): hands the draw info to renderer::RenderManager (its setDrInfo) and runs the
@@ -287,7 +289,10 @@ public:
     float m_frame;      // move's frame accumulator (the name is not the original's)
     void* m_pReserved;  // clear() nulls it; nothing in this unit is known to read it yet
     bool m_initFlags[2];  // init sets {true, false}; what they are is not known yet
-    unsigned char pad_16a[0x6];
+    unsigned char pad_16a[0x2];
+    // Switch 2 (0x26c): the frame step SystemManager::MainLoop stores before it calls move with it (the name is not
+    // the original's)
+    float m_frameStep;
     void* m_pGrp[4];  // the draw groups (the name is not the original's)
 };
 

@@ -31,6 +31,12 @@
 #include "grlib/CGLibTextureBuffer.h"
 #include "classes/fw/RenderResource.h"
 #include "classes/ml/WorkCpu.h"
+#include "classes/ml/Scn.h"
+#include "classes/ml/ScnRenderDrSys.h"
+#include "classes/fw/EffectLodManager.h"
+#include "classes/anm/ThreadPool.h"
+#include "anm/JobQueue.h"
+#include "classes/ml/DevGraph.h"
 #include "ml/ScnObjAccResMdlInfo.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
@@ -549,7 +555,7 @@ void* EffectManager::search(const char* name, EffectPack* pack) {
         }
     }
     for (CommonPack& entry : m_commonPacks) {
-        if (EffectPack* common = entry.m_pack.get()) {
+        if (EffectPack* common = entry.m_pack) {
             if (void* efb = common->searchEfb(name)) {
                 return efb;
             }
@@ -561,7 +567,7 @@ void* EffectManager::search(const char* name, EffectPack* pack) {
 unsigned int EffectManager::createHateRing() {
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb("cmn_000_000")) != nullptr) {
             break;
         }
@@ -576,7 +582,7 @@ unsigned int EffectManager::createHateRing() {
 unsigned int EffectManager::createHateRingVec() {
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb("cmn_000_001")) != nullptr) {
             break;
         }
@@ -604,7 +610,7 @@ bool EffectManager::updateHateRingVec(unsigned int handle, const mm::Vec3& pos, 
 unsigned int EffectManager::createHateArrow() {
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb("cmn_000_002")) != nullptr) {
             break;
         }
@@ -636,7 +642,7 @@ unsigned int EffectManager::createComboBall(unsigned int type) {
     name.format("cmn_010_%03d", type - 1);
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb(name.m_str)) != nullptr) {
             break;
         }

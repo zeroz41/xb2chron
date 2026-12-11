@@ -358,20 +358,15 @@ void ParticleManager::emitter_alloc01_set_draw(emitter::EmitterObj* pObj, emitte
     renderer::RenderManager::get()->setEmitterDraw(pObj, pArg);
 }
 
-void ParticleManager::move() {
+// Switch 2 updates the emitters once by the frame step (a zero step only refreshes them) where 3.0.1 accumulated
+// whole frames in m_frame
+void ParticleManager::move(float step) {
     if (m_fxParam.m_flag10) {
         return;
     }
     if (!m_fxParam.m_paused) {
-        m_frame += 1.0f;
-        if (m_frame >= 1.0f) {
-            do {
-                emitter::EmitterManager::get()->emitter_update(0, 1.0f, false);
-                m_frame -= 1.0f;
-            } while (m_frame >= 1.0f);
-        } else {
-            emitter::EmitterManager::get()->emitter_update(0, 1.0f, true);
-        }
+        bool refreshOnly = step == 0.0f;  // the name is not the original's
+        emitter::EmitterManager::get()->emitter_update(0, step, refreshOnly);
     }
     emitter::EmitterManager::get()->move();
 }
