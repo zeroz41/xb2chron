@@ -7,6 +7,10 @@
 #include "classes/fw/EffectManager.h"
 #include "classes/fw/ReferenceFrame.h"
 #include "classes/gf/GfAllocator.h"
+#include "classes/navi/NvmshAcObj.h"
+#include "gf/GfObjAcc.h"
+#include "gf/GfObjUtil.h"
+#include "mm/Math.h"
 
 namespace gf {
 
@@ -16,11 +20,107 @@ void TUnk_E3FD40::fn_71005BBF80(float duration) {
     }
 }
 
+void TUnk_E3FD40::fn_71005BBA70() {
+    if (GfTargetProperty* target = m_target.get()) {
+        target->m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    }
+    GfGameWaveBattle* battle = GfGameWaveBattle::sys();
+    GfWaveBattleObjWatcher* watcher = battle->fn_710054D630();
+    GfWaveBattleMenuContexts* menus = battle->fn_710054D6E0();
+    watcher->fn_7100558C20(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+    menus->fn_710055FE00(reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+}
+
+const fw::Transform* TUnk_E3FD40::fn_71005BBF10() {
+    GfObj* obj = GfObjUtil::getObj(m_target->m_target);
+    if (obj == nullptr) {
+        return nullptr;
+    }
+    return &obj->findComponent<GfComTransform>(GFCOM_SLOT_TRANSFORM)->m_frame->getWorldTransform();
+}
+
+void TUnk_E3FD40::fn_71005BC320(unsigned int id) { m_ids.insert(id); }
+
 float TUnk_E3FD40::fn_71005BC350() const { return m_levels[m_count].m_value; }
 
 const mm::Vec3& TUnk_E3FD40::fn_71005BC370() const { return m_levels[m_count].m_pos; }
 
 const mm::Vec3& TUnk_E3FD40::fn_71005BC390() const { return m_levels[m_count].m_pos2; }
+
+void TUnk_E3FD40::fn_71005BC3F0() {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    fn_71005BC4B0();
+    if (m_padEnable & 0x4) {
+        m_padActions |= 0x1;
+    }
+}
+
+void TUnk_E3FD40::fn_71005BC450() {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    fn_71005BC4B0();
+    if (m_padEnable & 0x8) {
+        m_padActions |= 0x20;
+    }
+}
+
+void TUnk_E3FD40::fn_71005BC4B0() {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    if (m_navi != nullptr) {
+        m_navi->m_flags &= ~2;
+    }
+    m_markOffset = mm::Vec3::zero;
+    m_mark.m_set = false;
+}
+
+void TUnk_E3FD40::fn_71005BC4F0(const mm::Vec3& pos) {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    if (m_navi != nullptr) {
+        m_navi->m_flags &= ~2;
+    }
+    m_markOffset = mm::Vec3::zero;
+    m_mark.m_pos = pos;
+    m_mark.m_set = true;
+}
+
+void TUnk_E3FD40::fn_71005BC6A0() {
+    if (m_padSlot->m_enabled) {
+        return;
+    }
+    fn_71005BC4B0();
+    if (m_padEnable & 0x40) {
+        m_padActions |= 0x80;
+    }
+}
+
+GAME_VOICE_HANDLE* TUnk_E3FD40::fn_71005BC810(int kind) {
+    if (!(m_state & 0x1)) {
+        return nullptr;
+    }
+    return GfGameWaveBattle::sys()->fn_710054D6D0()->fn_7100573F80(this, kind);
+}
+
+int TUnk_E3FD40::fn_71005BC950() const {
+    float percent = static_cast<float>(m_soundTriggers[0].m_elapsed) / static_cast<float>(m_soundTriggers[0].m_count) * 100.0f;
+    return static_cast<int>(mm::clamp(percent, 0.0f, 100.0f));
+}
+
+int TUnk_E3FD40::fn_71005BC990() const {
+    float percent = static_cast<float>(m_soundTriggers[1].m_elapsed) / static_cast<float>(m_soundTriggers[1].m_count) * 100.0f;
+    return static_cast<int>(mm::clamp(percent, 0.0f, 100.0f));
+}
+
+void TUnk_E3FD40::fn_71005BCBC0(bool disp) {
+    GfObjAcc acc(getObj());
+    acc.setDisp(OBJDISP(0x10), disp);
+}
 
 void TUnk_E3FD40::fn_71005BCCF0() {
     if (m_subEffects[0] != 0) {

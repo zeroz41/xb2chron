@@ -105,6 +105,27 @@ public:
     // remove the two m_subEffects
     void fn_71005BCCF0();
     void fn_71005BCD30();
+    // the world transform of the target's object; nullptr without the object
+    const fw::Transform* fn_71005BBF10();
+    // adds id to m_ids
+    void fn_71005BC320(unsigned int id);
+    // stops following (unless the pad slot is enabled): the navi object's bit 1 cleared, m_mark unset and
+    // m_markOffset cleared
+    void fn_71005BC4B0();
+    // fn_71005BC4B0, then the action the pad listener's attack / guard / role_arts take (fn_7100751D50,
+    // fn_7100751DB0, fn_7100751FA0 call them)
+    void fn_71005BC3F0();
+    void fn_71005BC450();
+    void fn_71005BC6A0();
+    // follows to pos: as fn_71005BC4B0, but m_mark set to pos
+    void fn_71005BC4F0(const mm::Vec3& pos);
+    // the group table's voice of kind for this property, while bit 0 of m_state
+    GAME_VOICE_HANDLE* fn_71005BC810(int kind);
+    // the two sound triggers' progress (m_elapsed of m_count) in percent, 0..100
+    int fn_71005BC950() const;
+    int fn_71005BC990() const;
+    // shows or hides the object (GfObjAcc::setDisp, OBJDISP 0x10)
+    void fn_71005BCBC0(bool disp);
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)

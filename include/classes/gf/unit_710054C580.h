@@ -23,7 +23,7 @@ namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; }
 namespace gf { class GfWaveBattleAiList; }
-namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; }
+namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
 namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
 namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
@@ -304,8 +304,8 @@ public:
     // GfGameWaveBattle::fn_710054D0E0 calls it last
     void fn_7100572180();
     // reads property's object (in its range, unit_7100571C60); unit_71005BA290's pad listener passes its property
-    // and 8 on pad enable
-    void fn_7100573F80(GfComProperty* property, int kind);
+    // and 8 on pad enable. Plays a voice: GfGameVoice::playVoice's handle (tail of its path), nullptr without one
+    GAME_VOICE_HANDLE* fn_7100573F80(GfComProperty* property, int kind);
 
     unsigned char pad_0[0x270];
 };
