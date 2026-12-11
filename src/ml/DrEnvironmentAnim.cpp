@@ -153,9 +153,10 @@ inline float DrEnvironmentAnim::getHermiteAttr(const LgtAnimInf* info, float fra
             float t = (frame - prevFrame) / range;
             float t2 = t * t;
             float t3 = t * t2;
-            float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;
+            float t2x3 = 3.0f * t2;
+            float h00 = 2.0f * t3 - t2x3 + 1.0f;
             float h10 = t3 - 2.0f * t2 + t;
-            float h01 = 3.0f * t2 - 2.0f * t3;
+            float h01 = t2x3 - 2.0f * t3;
             float h11 = t3 - t2;
             return prev->m_value * h00 + prev->m_outTangent * h10 + key->m_value * h01 + key->m_inTangent * h11;
         }
@@ -816,10 +817,9 @@ bool DrEnvironmentObjLgt::callback_Chk_Ambinet_Directional(DrEnvironmentLgtList*
                                                            const LgtObjData* data) {
     if (data->m_flags & 1) {
         const LgtPosData* pos = list->m_posData;
-        float dx = m_viewPos.x - pos->m_pos[0];
-        float dy = m_viewPos.y - pos->m_pos[1];
-        float dz = m_viewPos.z - pos->m_pos[2];
-        if (dx * dx + dy * dy + dz * dz > pos->m_radius * pos->m_radius) {
+        // Switch 2 subtracts the light's position as one vector (its fourth lane is m_radius)
+        mm::Vec3 d = m_viewPos - *reinterpret_cast<const mm::Vec3*>(pos->m_pos);
+        if (d.dot(d) > pos->m_radius * pos->m_radius) {
             return false;
         }
     }
@@ -1697,13 +1697,13 @@ bool DrIBLColiAcc::envcoli_box(const unsigned char* data, const mm::Vec3& pos, f
     return -d[17] - range <= t;
 }
 
+// Switch 2 subtracts each shape's centre from pos as one vector (DrCalcClipObj::clipcoli_notrot_box's form); the
+// centre's fourth lane is the bounding radius
 bool DrIBLColiAcc::envcoli_sphere(const unsigned char* data, const mm::Vec3& pos, float range) {
     const float* d = reinterpret_cast<const float*>(data);
-    float dx = pos.x - d[0];
-    float dy = pos.y - d[1];
-    float dz = pos.z - d[2];
+    mm::Vec3 v = pos - *reinterpret_cast<const mm::Vec3*>(d);
     float r = d[3] + range;
-    return dx * dx + dy * dy + dz * dz <= r * r;
+    return v.dot(v) <= r * r;
 }
 
 bool DrIBLColiAcc::envcoli_cylinder(const unsigned char* data, const mm::Vec3& pos, float range) {
@@ -1724,28 +1724,24 @@ bool DrIBLColiAcc::envcoli_cylinder(const unsigned char* data, const mm::Vec3& p
 
 bool DrIBLColiAcc::envcoli_notrot_box(const unsigned char* data, const mm::Vec3& pos, float range) {
     const float* d = reinterpret_cast<const float*>(data);
-    float dx = pos.x - d[0];
-    float dy = pos.y - d[1];
-    float dz = pos.z - d[2];
+    mm::Vec3 v = pos - *reinterpret_cast<const mm::Vec3*>(d);
     float r = d[3] + range;
-    if (!(dx * dx + dy * dy + dz * dz <= r * r)) return false;
-    if (!(d[4] + range >= dx)) return false;
-    if (!(-d[4] - range <= dx)) return false;
-    if (!(d[6] + range >= dz)) return false;
-    if (!(-d[6] - range <= dz)) return false;
-    if (!(d[5] + range >= dy)) return false;
-    return -d[5] - range <= dy;
+    if (!(v.dot(v) <= r * r)) return false;
+    if (!(d[4] + range >= v.x)) return false;
+    if (!(-d[4] - range <= v.x)) return false;
+    if (!(d[6] + range >= v.z)) return false;
+    if (!(-d[6] - range <= v.z)) return false;
+    if (!(d[5] + range >= v.y)) return false;
+    return -d[5] - range <= v.y;
 }
 
 bool DrIBLColiAcc::envcoli_notrot_cylinder(const unsigned char* data, const mm::Vec3& pos, float range) {
     const float* d = reinterpret_cast<const float*>(data);
-    float dy = pos.y - d[1];
-    if (!(d[4] + range >= dy)) return false;
-    if (!(-d[4] - range <= dy)) return false;
-    float dx = pos.x - d[0];
-    float dz = pos.z - d[2];
+    mm::Vec3 v = pos - *reinterpret_cast<const mm::Vec3*>(d);
+    if (!(d[4] + range >= v.y)) return false;
+    if (!(-d[4] - range <= v.y)) return false;
     float r = d[3] + range;
-    return dx * dx + dz * dz <= r * r;
+    return v.lengthSqXZ() <= r * r;
 }
 
 DrIBLMan::DrIBLMan(DrMan* drMan, int view) : m_drMan(drMan), m_view(view) {

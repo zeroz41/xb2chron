@@ -479,6 +479,53 @@ bool LayerActBase::actcmd_numrot(const unsigned char*& cmd) {
     cmd += 12;
     return wait;
 }
+bool LayerActBase::actcmd_mulcol(const unsigned char*& cmd) {
+    const ActionWork* data = m_actionData;
+    bool wait = true;
+    if (data->m_stepSec != 0.0f) {
+        const float* arg = reinterpret_cast<const float*>(cmd);
+        mm::Col4& init = m_initParam.m_color.m_mulCol;
+        mm::Col4 col;
+        if (arg[5] <= data->m_runningSec) {
+            col = mm::Col4(arg[1], arg[2], arg[3], arg[4]);
+            wait = false;
+        } else {
+            float rate = 1.0f / ((arg[5] - data->m_runningSec) * data->m_stepRate);
+            rate = 1.0f < rate ? 1.0f : rate;
+            col.r = init.r + (arg[1] - init.r) * rate;
+            col.g = init.g + (arg[2] - init.g) * rate;
+            col.b = init.b + (arg[3] - init.b) * rate;
+            col.a = init.a + (arg[4] - init.a) * rate;
+        }
+        init = col;
+        m_work.m_cpu->m_value.m_param.m_color.m_mulCol = col;
+    }
+    cmd += 24;
+    return wait;
+}
+bool LayerActBase::actcmd_addcol(const unsigned char*& cmd) {
+    const ActionWork* data = m_actionData;
+    bool wait = true;
+    if (data->m_stepSec != 0.0f) {
+        const float* arg = reinterpret_cast<const float*>(cmd);
+        mm::Col3& init = m_initParam.m_color.m_addCol;
+        mm::Col3 col;
+        if (arg[4] <= data->m_runningSec) {
+            col = mm::Col3(arg[1], arg[2], arg[3]);
+            wait = false;
+        } else {
+            float rate = 1.0f / ((arg[4] - data->m_runningSec) * data->m_stepRate);
+            rate = 1.0f < rate ? 1.0f : rate;
+            col.r = init.r + (arg[1] - init.r) * rate;
+            col.g = init.g + (arg[2] - init.g) * rate;
+            col.b = init.b + (arg[3] - init.b) * rate;
+        }
+        init = col;
+        m_work.m_cpu->m_value.m_param.m_color.m_addCol = col;
+    }
+    cmd += 20;
+    return wait;
+}
 bool LayerActBase::actcmd_priority(const unsigned char*& cmd) {
     m_work.m_cpu->m_value.m_priority = reinterpret_cast<const unsigned short*>(cmd)[1];
     cmd += 4;
