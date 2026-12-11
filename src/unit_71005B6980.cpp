@@ -22,6 +22,7 @@
 #include "classes/navi/NvmshAcObj.h"
 #include "fw/UpdateInfo.h"
 #include "mm/Math.h"
+#include "unit_710055FFC0.h"
 
 namespace gf {
 
@@ -315,6 +316,13 @@ void GfComPropertyWaveEnemy::fn_71005B9500() {
     if (m_subEffect != 0) {
         fw::EffectManager::sys()->remove(m_subEffect);
         m_subEffect = 0;
+    }
+}
+
+void GfComPropertyWaveEnemy::fn_71005B9540() {
+    if (m_subEffect != 0) {
+        float rate = m_chrData->m_effectRate * 0.01f;
+        fn_7100561C90(m_chrData->m_effectScale * rate, &m_subEffect, this, nullptr, nullptr, nullptr);
     }
 }
 

@@ -15,7 +15,10 @@ public:
     unsigned char pad_26[0x2];
     // 0x28: times m_effectRate / 100, the scale GfComPropertyWaveEnemy::fn_71005B9540 places its effect with
     float m_effectScale;
-    unsigned char pad_2C[0xC];
+    // 0x2C: how far above the enemy's position its effects and kizuna line end sit when it has no bone for them
+    // (fn_7100561C90, GfComPropertyWaveEnemy::fn_71005B7FE0)
+    float m_effectHeight;
+    unsigned char pad_30[0x8];
     int m_hpMax;  // 0x38: GfComPropertyWaveEnemy::fn_71005B8780 returns it
     unsigned char pad_3C[0xC];
     // 0x48, 0x4C: what GfComPropertyWaveEnemy::fn_71005B87C0 / fn_71005B87D0 hand out; the damage code

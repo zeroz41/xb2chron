@@ -23,6 +23,9 @@
 #include "mm/mtl/FixedList.h"
 #include "classes/fw/ParamList.h"
 #include "classes/gf/GfGameTarget.h"  // GfWaveBattleFsmCtrl reads GfGameTarget's parameters
+#include "classes/gf/GfSound.h"  // GfWaveBattleSoundCategory's category handle
+#include "gf/SoundHandle.h"
+#include "gf/GfReqParam.h"  // GfWaveBattleOwnerData keeps a GfPartyPosInfo
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
@@ -390,11 +393,21 @@ class GfWaveBattleSoundCategory {
 public:
     GfWaveBattleSoundCategory();
     ~GfWaveBattleSoundCategory();
+    // GfArenaJingle::update's twin: counts m_delay down by the frame's time, then plays m_bgm (category 3) and, once
+    // that BGM stops playing, runs fn_710055DAE0 (inline)
+    void fn_710055D9F0(const ::fw::UpdateInfo& info);
     // puts its category volume back (1, 1), stops its BGM and clears the handle; GfWaveBattleParty::fn_7100556C90 calls
-    // it (code in unit_710055D980)
+    // it (code in unit_710055D980; GfArenaJingle's stop twin)
     void fn_710055DAE0();
 
-    unsigned char pad_0[0x28];
+    // the fields mirror GfArenaJingle (Switch 1's twin: same constructor, update and stop code); the names are not
+    // the original's
+    SoundHandle m_handle;  // GfSound::playBgm's
+    GF_SE_CATEGORY_HANDLE* m_category;  // GfSound::createCategoryHandle's; -1 before
+    float m_delay;  // time left before m_bgm plays
+    float m_fadeTime;  // playBgm's time
+    unsigned int m_bgm;  // playBgm's ID
+    unsigned char pad_24[0x4];
 };
 
 // 0x140 bytes (constructor fn_710055DC10 takes the GfGameWaveBattle; destructor fn_710055DC30)
@@ -406,8 +419,28 @@ public:
     // second waits (GfGameWaveBattle::fn_710054CBE0) and the retry and setup states call it too
     void fn_710055DCF0();
     void fn_710055DEA0();
+    // sets m_playArg (code in unit_710055D980)
+    void fn_710055DC40(unsigned int arg);
+    // unless the battle's fn_710054D310 holds, keeps GfGameManager::getMapJumpID and the party's positions
+    // (GfGameParty::getPartyPosition) in m_returnPoint
+    void fn_710055DC50();
+    void fn_710055DEF0();  // clears m_busy
 
-    unsigned char pad_0[0x140];
+    // the map jump and party positions fn_710055DC50 keeps (0x130 bytes; its constructor, fn_710055DB60, is out of
+    // line). The names are not the original's.
+    struct ReturnPoint {
+        ReturnPoint();
+        unsigned int m_mapJump;
+        GfPartyPosInfo m_posInfo;
+    };
+
+    GfGameWaveBattle* m_owner;  // the constructor's
+    // set by fn_710055DCA0 and fn_710055DCF0 once they start their sequential play; fn_710055DEA0 waits while it is
+    // set, fn_710055DEF0 clears it (the name is not the original's)
+    bool m_busy;
+    // fn_710055DC40 sets it; fn_710055DCA0 passes it to fn_710038DBF0 (the name is not the original's)
+    unsigned int m_playArg;
+    ReturnPoint m_returnPoint;
 };
 
 // Switch 2 only (Mercenaries Plus): 0x1C0 bytes, no table: a wave party member's chara data, one of the six

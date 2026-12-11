@@ -146,6 +146,9 @@ public:
     // the world positions of the two bone frames
     const mm::Vec3& fn_71005B7F80();
     const mm::Vec3& fn_71005B7FB0();
+    // m_linkPosition (the kizuna line's end): where the effect caster places "EFP_SYS_100" for a kind-1 chara data
+    // (fn_7100561180), else the position raised by the chara data's m_effectHeight
+    void fn_71005B7FE0();
     // steps the hop (paused while bit 0x20 or 0x40 of m_flags)
     void fn_71005B89A0(float dt);
     // the entry of m_actParams in use (m_actIndex): its value and offsets
@@ -156,6 +159,9 @@ public:
     void fn_71005B9380();
     // removes the "cmn_000_024" effect (m_subEffect)
     void fn_71005B9500();
+    // places the "cmn_000_024" effect (m_subEffect) on this enemy, scaled by the chara data's m_effectScale times
+    // m_effectRate percent (fn_7100561C90)
+    void fn_71005B9540();
     // shows or hides the two effects
     void fn_71005B95A0(bool disp);
     void fn_71005B95D0(bool disp);
