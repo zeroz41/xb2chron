@@ -86,6 +86,9 @@ public:
     void executeCallback();
     const char* getStateName(AnimLayer layer) const;
     bool execCmd(const char* cmd, gf::AnimLayer layer);
+    // Switch 2 only: whether the layer's state machine can take cmd (its 0x68 object answers, fn_71007A5F00; the
+    // wave player's states execCmd the command when it can, else setState its end state)
+    bool fn_710057C850(const char* cmd, gf::AnimLayer layer);
     bool easeIn(const char* state, float time, gf::AnimLayer layer);
     bool easeOut(const char* state, float time, gf::AnimLayer layer);
     // the attribute bits of a category on a layer: GfComDynamics::applyAttribute tests 0x4 and 0x40,

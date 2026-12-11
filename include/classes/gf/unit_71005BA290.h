@@ -126,6 +126,10 @@ public:
     int fn_71005BC990() const;
     // shows or hides the object (GfObjAcc::setDisp, OBJDISP 0x10)
     void fn_71005BCBC0(bool disp);
+    // makes the first of m_subEffects (the wave player's guard state's entry; not written)
+    void fn_71005BCC10();
+    // m_chrData's 0x1A4: the role arts state runs the arts of this kind (1..3) (not written)
+    unsigned char fn_71005BBFB0() const;
     static mm::mtl::RTTI m_rtti;
 
     // (the names below are not the original's)
@@ -141,7 +145,9 @@ public:
     int m_slot;  // 0x50: fn_71005BA6E0's first parameter
     int m_count;  // 0x54: 0..2, the m_levels entry in use
     unsigned int m_params[3];  // 0x58: fn_71005BA6E0 reads them from the bdat
-    unsigned int m_reserved[3];  // 0x64: the constructor clears them; nothing in this unit reads them
+    // 0x64: the move state's blend (the wave player's move step keeps it; its leave clears it)
+    float m_moveBlend;
+    unsigned int m_reserved[2];  // 0x68: the constructor clears them; nothing in this unit reads them
     float m_initValue;  // 0x70: fn_71005BA6E0 sets it
     bool m_initFlag;  // 0x74: the constructor clears it; nothing in this unit reads it
     GF_OBJ_HANDLE* m_handle;  // 0x78: -1 (none) until fn_71005BC860 sets it
