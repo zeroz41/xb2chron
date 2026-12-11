@@ -35,6 +35,7 @@
 #include "classes/gmk/GmkFieldVolume.h"
 #include "classes/gmk/GmkLandmark.h"
 #include "classes/gmk/GmkMapJump.h"
+#include "classes/gf/unit_710054C580.h"
 #include "classes/gmk/GmkMapObj.h"
 #include "classes/gmk/GmkNpc.h"
 #include "classes/gmk/GmkPrecious.h"
@@ -3557,19 +3558,23 @@ void GmkMapJump::update(float) {
     }
     if (m_phantom.m_isInside) {
         beginEvent();
-    } else if (pad_e1) {
-        pad_e1 = false;
+    } else if (m_jumpStarted) {
+        m_jumpStarted = false;
     }
 }
 
 void GmkMapJump::beginEvent() {
-    if (pad_e1) {
+    if (m_jumpStarted) {
         return;
     }
     if (!gf::GfGameManager::isMapjumpOK()) {
         return;
     }
-    pad_e1 = true;
+    // Switch 2: no jump while the wave battle is active
+    if (mm::mtl::PtrSingleton<gf::GfGameWaveBattle>::sys()->fn_710054D5E0()) {
+        return;
+    }
+    m_jumpStarted = true;
     gf::GfMapjumpInfo info(getBdatInfo()->m_mapJumpId);
     info.m_flags = gf::GfMapjumpInfo::Flags();
     gf::GfPlayFactory::createMapjump(info);

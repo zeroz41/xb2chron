@@ -1009,7 +1009,7 @@ bool GfPlayFactory::createLeaveBattleArena(bool force) {
     }
     GfMapjumpInfo info(0);
     info.m_flags = GfMapjumpInfo::Flags();
-    info.m_map = 0x7AC;
+    info.m_map = 0x7AB;  // Switch 2: 0x7AB (Switch 1 0x7AC)
     info.pad_4 = 0;
     GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
     GfSequentialPlay::addEventPlayerStop(true);
