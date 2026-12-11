@@ -90,8 +90,10 @@ void TalkManager::UpdateProc(const fw::UpdateInfo& info) {
         bool counting = false;
         for (int i = 1; i < 63; i++) {
             float time = m_timeA[i] - dt;
-            m_timeA[i] = time > 0.0f ? time : 0.0f;
-            counting |= time > 0.0f;
+            m_timeA[i] = fmaxf(time, 0.0f);
+            if (time > 0.0f) {
+                counting = true;
+            }
         }
         m_isTimeA = counting;
     }
@@ -99,8 +101,10 @@ void TalkManager::UpdateProc(const fw::UpdateInfo& info) {
         bool counting = false;
         for (int i = 1; i < 112; i++) {
             float time = m_timeB[i] - dt;
-            m_timeB[i] = time > 0.0f ? time : 0.0f;
-            counting |= time > 0.0f;
+            m_timeB[i] = fmaxf(time, 0.0f);
+            if (time > 0.0f) {
+                counting = true;
+            }
         }
         m_isTimeB = counting;
     }
@@ -123,24 +127,7 @@ void TalkManager::UpdateProc(const fw::UpdateInfo& info) {
                 RegisterNextVoice(*it);
             }
             if (it->m_voice == voice) {
-                CHR_VOICE_DATA empty;
-                empty.m_handle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-                empty.m_voice = nullptr;
-                empty.m_type = 0;
-                empty.m_voiceId = 0;
-                empty.m_chrIndex = 0;
-                empty.pad_bits20 = 0;
-                empty.pad_bits24 = 0;
-                empty.pad_bit0 = false;
-                empty.pad_bit1 = false;
-                empty.m_nextRegistered = false;
-                empty.pad_bit3 = false;
-                empty.pad_bit4 = false;
-                empty.pad_bit5 = false;
-                empty.pad_bit6 = false;
-                empty.pad_bit7 = false;
-                memset(empty.pad_15, CharacterManager::CHARACTER_NUM, sizeof(empty.pad_15));
-                *it = empty;
+                *it = CHR_VOICE_DATA();
                 it = m_voices.erase(it);
                 continue;
             }
@@ -272,7 +259,7 @@ TalkManager::BDAT_VALUE TalkManager::GetBdatData(CBdatWrapper& bdat, unsigned in
 }
 
 bool TalkManager::PlaySpWin(gf::GF_OBJ_HANDLE* handle, int id, bool noObject) {
-    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_Vo_WinSp | BattleGlobal::sys()->m_challengeAnySuccess);
+    unsigned char* fp = gf::GfDataBdat::getFP(BattleGlobal::sys()->m_challengeAnySuccess ? gf::BDAT_Vo_WinSpIra : gf::BDAT_Vo_WinSp);
     unsigned int voiceId = Bdat::getArrayValCheck(fp, "Voice", id, 0, 3);
     gf::GAME_VOICE_HANDLE* voice;
     {
@@ -307,7 +294,6 @@ bool TalkManager::PlaySpWin(gf::GF_OBJ_HANDLE* handle, int id, bool noObject) {
     data.pad_bit5 = false;
     data.pad_bit6 = false;
     data.pad_bit7 = false;
-    memset(data.pad_15, CharacterManager::CHARACTER_NUM, sizeof(data.pad_15));
     CHR_VOICE_DATA* entry = const_cast<CHR_VOICE_DATA*>(GetRegisterDataConst(handle));
     if (entry != nullptr) {
         *entry = data;
@@ -370,7 +356,6 @@ unsigned long TalkManager::PlayVoice(int chr, const char* name) {
         data.pad_bit5 = false;
         data.pad_bit6 = false;
         data.pad_bit7 = false;
-        memset(data.pad_15, CharacterManager::CHARACTER_NUM, sizeof(data.pad_15));
         CHR_VOICE_DATA* entry = const_cast<CHR_VOICE_DATA*>(GetRegisterDataConst(chr));
         if (entry != nullptr) {
             *entry = data;

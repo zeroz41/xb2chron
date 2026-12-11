@@ -81,6 +81,9 @@ public:
     void removeBoneReferenceFrame(const char* bone, mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame);
     // whether its object's info asks for the volume fade
     bool isVolumeFadeForUser() const;
+    // Switch 2 only (0x71005C75D0, its name unknown): forwards on to its model object's
+    // fw::ModelObject::fn_7100186DD0 (GfComBehaviorWeapon::update calls it)
+    void fn_71005C75D0(bool on);
     // Switch 2 only (0x71005C75E0, its name unknown): with a model interface, sets bit 0x200 of a word the
     // interface's ml::ScnObjModel::fn_7100BBD8E0(true) returns from the first bool and stores the second at the
     // model's 0x154 (CharaPlayMotion::stop passes (true, true), as GfGameUtil::fn_71003436E0 does)

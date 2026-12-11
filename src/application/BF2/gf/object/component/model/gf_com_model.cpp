@@ -431,6 +431,8 @@ void GfComModel::changeLayer(unsigned int oldLayer, unsigned int layer) {
 
 mm::mtl::RTTI GfComModel::m_rtti("GfComModel", &GfComponent::m_rtti, nullptr);
 
+void GfComModel::fn_71005C75D0(bool on) { m_model->fn_7100186DD0(on); }
+
 }  // namespace gf
 
 // destroyBoneReferenceFrame (not identical yet) erases bone and mount frames
