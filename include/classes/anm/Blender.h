@@ -27,7 +27,8 @@ public:
     // the scratch buffers the samplers blend in (Blender::Work::~Work is the symbols'; 0xA0 bytes, the constructor's
     // allocation). The field names are not the original's
     struct Work {
-        ~Work();
+        // Switch 2 has no copy of its own: ~Blender holds the four vectors' destruction
+        ~Work() {}
 
         mm::mtl::Vector<float> m_weights;          // per bone (or extra-track value), the weights' sum
         mm::mtl::Vector<QsTransform> m_transforms;  // per bone, a control's sampled transform

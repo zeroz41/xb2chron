@@ -54,8 +54,6 @@ Blender::~Blender() {
     m_pWork = nullptr;
 }
 
-Blender::Work::~Work() {}
-
 bool Blender::addControl(Control* pControl) {
 #line 105
     MM_ASSERT(pControl);
