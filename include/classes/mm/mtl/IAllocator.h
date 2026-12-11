@@ -2,15 +2,15 @@
 #define CLASSES_MM_MTL_IALLOCATOR_H
 
 namespace mm { namespace mtl {
-// table none (its derived classes'): its destructor and getName are inline (weak in the module)
+// table none (its derived classes'): its destructor is inline (weak in the module). Switch 2 dropped Switch 1's
+// inline getName (slot 4): GfAllocator's and anm::TUnk_E4FB18's tables end after deallocate (0x30 bytes), and
+// the allocators that name themselves (GfSlotAllocator, GfSlotBase, HeapAllocator, MemHandlebaseAllocator)
+// declare their own getName in the same slot
 class IAllocator {
 public:
     virtual ~IAllocator() {}  // slot 0
     virtual void* allocate(unsigned long size, unsigned long alignment) = 0;  // slot 2
     virtual void deallocate(void* memory) = 0;  // slot 3
-    virtual const char* getName() const {  // slot 4
-        return "IAllocator";
-    }
 };
 }}  // namespace mm::mtl
 
