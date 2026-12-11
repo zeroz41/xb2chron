@@ -14,13 +14,19 @@ namespace gf {
 
 // Switch 2 only (Mercenaries Plus): the wave battle's hit shapes and the sets that own them. No symbol, RTTI or
 // donor names any of them (the class, member and field names are not the original's). The shapes' code is
-// unit_7100540B20's (not written).
+// unit_7100540B20's (partly written).
 
 // the shapes' base (table lbl_7100E3C880, inlined into each shape's constructor: zero 0x8, bounds zero..unit, 1 at
-// 0x30, identity transform). Virtual slots 2..8 are named after one implementation (none has a name).
+// 0x30). Virtual slots 2..8 are named after one implementation (none has a name).
 class GfWaveBattleHitShape {
 public:
-    virtual ~GfWaveBattleHitShape();  // slots 0/1 (fn_71005412E0, fn_71005412F0: empty)
+    // inline in each shape's constructor: no user, bounds zero..unit, owner 1, the flag word cleared; the shape
+    // then stores its own table, copies the identity into its transform and sets owned (the derived table store
+    // comes before the identity copy, so the transform is each shape's member, not the base's)
+    GfWaveBattleHitShape()
+        : m_user(nullptr), m_bounds{mm::Vec3::zero, mm::Vec3::unit}, m_owner(1), m_flags(0) {}
+    // slots 0/1 (fn_71005412E0 empty; the deleting fn_71005412F0 traps, as an abstract class's does)
+    virtual ~GfWaveBattleHitShape();
     // slot 2: the kind, 0 box (fn_7100541230), 1 capsule (fn_7100541570), 2 sphere (fn_7100541710)
     virtual int fn_7100541230() const = 0;
     // slot 3: sets the position and rotation (box fn_7100541240, capsule fn_7100541580; the sphere's
@@ -44,10 +50,10 @@ public:
             delete this;
         }
     }
-    // clears m_near and m_hit, then slot 7 and slot 8 into m_bounds (unit_7100540B20, not written)
+    // clears m_near and m_hit, then slot 7 and slot 8 into m_bounds (unit_7100540B20)
     void fn_7100540CF0();
     // passes shape and other on to slot 3 of the object at 0x8, when there is one (fn_7100544680 calls it for
-    // both shapes of a hit; unit_7100540B20, not written)
+    // both shapes of a hit; unit_7100540B20, not written: it calls slot 3 of m_user, whose class is unknown)
     void fn_7100540D40(GfWaveBattleHitShape* shape, GfWaveBattleHitShape* other);
 
     // 0x8: an object whose slot 3 hears of hits; the wave hit components of unit_71005B5DC0 set it (their slot 6,
@@ -56,16 +62,22 @@ public:
     void* m_user;
     mm::Aabb m_bounds;         // 0x10: slot 8 writes it, fn_7100542230 tests it first
     int m_owner;  // 0x30: the shapes of one owner do not hit each other (fn_71005443A0 skips equal values)
-    // 0x34, a 4-byte bit-field word (the shapes' constructors store the word as 1):
-    // bit 0: a set deletes the shape when it lets it go
-    unsigned int m_owned : 1;
-    // bit 1: its bounds met another's while fn_7100544680 tested them; bit 2: their primitives met too
-    // (fn_7100540CF0 clears both)
-    unsigned int m_near : 1;
-    unsigned int m_hit : 1;
-    // the rest of the word: the original writes the bits with word stores (ldr/orr/str w), as a 32-bit run does
-    unsigned int : 29;
-    mm::Mat44 m_transform;  // 0x40: identity from the constructors, the sphere's slot 7 places it at the center
+    // 0x34: a flag word, cleared whole by the constructor (its zero store stays apart from the owned bit's, the
+    // identity's loads in between) and otherwise used a bit at a time (the word's name is not the original's)
+    union {
+        unsigned int m_flags;
+        struct {
+            // bit 0: a set deletes the shape when it lets it go
+            unsigned int m_owned : 1;
+            // bit 1: its bounds met another's while fn_7100544680 tested them; bit 2: their primitives met too
+            // (fn_7100540CF0 clears both)
+            unsigned int m_near : 1;
+            unsigned int m_hit : 1;
+            // the rest of the word: the original writes the bits with word stores (ldr/orr/str w), as a 32-bit run
+            // does
+            unsigned int : 29;
+        };
+    };
 };
 
 // 0x100 bytes, table lbl_7100E3C828, constructor fn_7100540D60, destructor fn_7100540E70 (clears m_owned)
@@ -84,6 +96,7 @@ public:
     void fn_7100540EC0() override;
     void fn_7100541220(mm::Aabb& bounds) override;
 
+    mm::Mat44 m_transform;  // 0x40
     GfWaveBattleHitBoxParam m_param;  // 0x80
     GfWaveBattleHitObb m_obb;         // 0xB0
 };
@@ -105,6 +118,7 @@ public:
     void fn_7100540EC0() override;                                                        // fn_7100541420
     void fn_7100541220(mm::Aabb& bounds) override;                                       // fn_7100541560
 
+    mm::Mat44 m_transform;  // 0x40
     GfWaveBattleHitCapsuleParam m_param;  // 0x80
     GfWaveBattleHitSegment m_segment;     // 0xB0
 };
@@ -124,6 +138,7 @@ public:
     void fn_7100540EC0() override;                                                        // fn_71005416D0
     void fn_7100541220(mm::Aabb& bounds) override;                                       // fn_7100541700
 
+    mm::Mat44 m_transform;  // 0x40
     GfWaveBattleHitSphereParam m_param;  // 0x80
 };
 

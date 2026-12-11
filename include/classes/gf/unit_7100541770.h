@@ -2,6 +2,7 @@
 #define CLASSES_GF_UNIT_7100541770_H
 
 #include "mm/Aabb.h"
+#include "mm/Mat44.h"
 #include "mm/Quat.h"
 #include "mm/Vec3.h"
 
@@ -32,8 +33,27 @@ struct GfWaveBattleHitSphereParam {
     float m_radius;
 };
 
-// a box's oriented box (its constructor: center zero, axes unitX/Y/Z, half extents 0.5)
+// a box's oriented box
 struct GfWaveBattleHitObb {
+    // inline in the box's constructor: center zero, axes unitX/Y/Z, half extents 0.5
+    GfWaveBattleHitObb()
+        : m_center(mm::Vec3::zero), m_axes{mm::Vec3::unitX, mm::Vec3::unitY, mm::Vec3::unitZ},
+          m_halfExtents(0.5f, 0.5f, 0.5f) {}
+    // fn_7100541060 (unit_7100540B20): centered at the box's position, its axes turned by its rotation, half its
+    // size; the box's slot 7 builds one in a temporary and assigns it
+    explicit GfWaveBattleHitObb(const GfWaveBattleHitBoxParam& param);
+    // the box's slot 7 compares the addresses before it copies
+    GfWaveBattleHitObb& operator=(const GfWaveBattleHitObb& o) {
+        if (this != &o) {
+            m_center = o.m_center;
+            m_axes[0] = o.m_axes[0];
+            m_axes[1] = o.m_axes[1];
+            m_axes[2] = o.m_axes[2];
+            m_halfExtents = o.m_halfExtents;
+        }
+        return *this;
+    }
+
     mm::Vec3 m_center;
     mm::Vec3 m_axes[3];
     mm::Vec3 m_halfExtents;
@@ -58,6 +78,11 @@ bool fn_7100543370(const GfWaveBattleHitSegment& a, const GfWaveBattleHitSphereP
 bool fn_7100543410(const GfWaveBattleHitSphereParam& a, const GfWaveBattleHitObb& b);
 bool fn_71005434E0(const GfWaveBattleHitSphereParam& a, const GfWaveBattleHitSegment& b);
 bool fn_7100543580(const GfWaveBattleHitSphereParam& a, const GfWaveBattleHitSphereParam& b);
+// a box's bounds: its unit cube's corners placed by transform (the box's slot-8 fn_7100541220 calls it with its
+// m_transform)
+void fn_7100542B00(const mm::Mat44& transform, mm::Aabb& bounds);
+// a capsule's bounds: the radius around both ends (the capsule's slot-8 fn_7100541560 calls it with its m_segment)
+void fn_71005435C0(const GfWaveBattleHitSegment& segment, mm::Aabb& bounds);
 // a sphere's bounds: center less and plus the radius (the sphere's slot-8 fn_7100541700 calls it; its code is the
 // first of unit_71005439D0's range, after the capsule's fn_71005435C0: likely this TU's tail, a split lead)
 void fn_71005439D0(const GfWaveBattleHitSphereParam& sphere, mm::Aabb& bounds);
