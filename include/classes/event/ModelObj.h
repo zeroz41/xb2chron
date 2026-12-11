@@ -56,6 +56,9 @@ public:
     ModelObj();
     ModelObj(const char* name, bool flag, unsigned int arg);
     ModelObj(const char* name, const DESC& desc, bool flag, unsigned int arg);
+    // 2.0.0's ModelObj(MODEL_TYPE, unsigned int, OPTION const&, bool, unsigned int) (0x71000C62AC), the only one
+    // that ends in setupModel(MODEL_TYPE, ...)
+    ModelObj(MODEL_TYPE type, unsigned int id, const OPTION& option, bool flag, unsigned int arg);
     // 1.0.0's ModelObj::setReserve, isReserve and isSame overloads (0x710009C838-0x710009CA70); 3.0.1 inlines them
     // into ModelManager's createModel, searchModel and destroyModel. isReserve(-1) tests every user but bit 31
     void setReserve(unsigned int index, bool on) {

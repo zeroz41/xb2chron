@@ -52,8 +52,8 @@ private:
 public:
     // (public: ModelObj::setupModel reads it)
     // a blade id per driver id 1..15: ModelObj::setupModel gives an event's driver this blade when its OPTION
-    // names none (outside isGameTypeIra's mode)
-    unsigned int pad_228[16];
+    // names none (outside isGameTypeIra's mode); index 0 is unused (the name is not the original's)
+    unsigned int m_driverBlades[16];
     // Switch 2's D0 deletes 0x270 bytes (0x268 on Switch 1) and 0x10..0x224 keep their offsets (render, OnEventProc):
     // 8 more bytes after pad_228: the constructor zeroes the first byte (0x71000BEDD0's strb), nothing here reads them
     bool m_reserved268;  // the name is not the original's

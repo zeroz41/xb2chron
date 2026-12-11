@@ -3266,6 +3266,28 @@ void CamHands::update(const FrameInfo& info) {
     }
 }
 
+void CamHands::calcFollowPos() {
+    for (unsigned long i = 0; i < m_posKeys.size(); i++) {
+        const PosAxis& pos = m_posKeys[i];
+        mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2pos(pos.m_type, pos.m_value.x, pos.m_value.y,
+                                                                               pos.m_value.z);
+        if (m_anmPos.m_values.size() > i) {
+            m_anmPos.m_values[i] = value;
+        }
+    }
+}
+
+void CamHands::calcFollowTar() {
+    for (unsigned long i = 0; i < m_tarKeys.size(); i++) {
+        const TarAxis& tar = m_tarKeys[i];
+        mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
+                                                                               tar.m_value.z, m_pos);
+        if (m_anmTar.m_values.size() > i) {
+            m_anmTar.m_values[i] = value;
+        }
+    }
+}
+
 void CamHands::setPos(PosAxis const& pos, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
@@ -8977,6 +8999,24 @@ void ModelObj::setupModel(const DESC& desc) {
     m_model = gf::GfGameEvent::createEventObj(param);
     m_busyWait = 2;
     m_handle = m_model->m_handle;
+}
+
+// Switch 2 only: in the events qst650504 and bf01080100 the model gets bit 5 of m_flags (what it does is not known
+// yet)
+ModelObj::ModelObj(MODEL_TYPE type, unsigned int id, const OPTION& option, bool flag, unsigned int arg)
+    : m_flags(0), m_kind(2), m_type(type), m_id(id), pad_5c(arg), m_stmReader(nullptr),
+      m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1), m_reserve(0) {
+    Manager* manager = mm::mtl::PtrSingleton<Manager>::sys();
+    if (strcmp(manager->m_eventName.m_str, "qst650504") == 0 || strcmp(manager->m_eventName.m_str, "bf01080100") == 0) {
+        m_flags |= 0x20;
+    }
+    if (flag) {
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1;
+    }
+    m_option = option;
+    setupModel(type, id, m_option);
 }
 
 ModelObj::~ModelObj() {
