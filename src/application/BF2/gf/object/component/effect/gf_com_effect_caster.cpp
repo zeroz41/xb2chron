@@ -631,6 +631,12 @@ void GfComEffectCaster::applyEffpointByMatrix(const mm::Mat44& mtx) {
     }
 }
 
+void GfComEffectCaster::fn_71005885C0() {
+    for (Param* it = m_params.begin(); it != m_params.end(); ++it) {
+        mm::mtl::PtrSingleton<fw::EffectManager>::sys()->remove(it->m_id);
+    }
+}
+
 void EffectCaster::flushDirectMatrix(const mm::Mat44& mtx) {
     m_mtx = mtx;
     mm::Mat44 pointMtx(mtx);

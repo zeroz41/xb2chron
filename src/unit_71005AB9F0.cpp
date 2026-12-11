@@ -22,4 +22,28 @@ void WaveAttackTimeline::fn_71005ABB60() {
     m_entries.clear();
 }
 
+void WaveAttackTimeline::fn_71005ABC00(float time) {
+    if (m_entries.size() == 0) {
+        return;
+    }
+    WaveAttackTimeRange range;
+    range.m_prev = m_time;
+    range.m_now = time;
+    range.m_delta = time - m_time;
+    range.m_looped = range.m_delta < 1e-6f;
+    if (m_restart && !range.m_looped) {
+        // the first step: the events start from 0
+        m_restart = false;
+        range.m_prev = -1.0f;
+        range.m_now = 0.0f;
+        range.m_delta = 0.0f;
+        range.m_looped = false;
+        time = 0.0f;
+    }
+    m_time = time;
+    for (Entry* entry : m_entries) {
+        entry->m_event->update(range);
+    }
+}
+
 }  // namespace gf

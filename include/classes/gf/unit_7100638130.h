@@ -6,6 +6,7 @@
 namespace gf {
 
 class TUnk_E3FD40;
+class GfComPropertyWaveEnemy;
 
 // Switch 2 only (Mercenaries Plus): the wave battle's attack functions (unit_7100638130). They take no object: the
 // attack events of the wave player's and wave enemies' attack states call them. No symbol, RTTI or donor names
@@ -24,6 +25,11 @@ void fn_71006381F0(GfWaveBattleAttack*& attack);
 // at 0x64, b picks a byte of a table in this unit's .rodata, c is stored at 0x66). PlayerStateAttack's and
 // PlayerStateSpecialArtsAttack's hit listeners pass c = false; fn_710063B470 passes true for its attack part.
 void fn_71006389A0(float time, unsigned int id, unsigned int a, unsigned int b, bool c, TUnk_E3FD40* property,
+                   GfWaveBattleAttackParam* param);
+
+// the same for a wave enemy's attack (MP_En_Skill rows): EnemyStateAttackUpdate's hit listener (slot 2) calls it with
+// c = false and the enemy's property (not written)
+void fn_7100638230(float time, unsigned int id, unsigned int a, unsigned int b, bool c, GfComPropertyWaveEnemy* property,
                    GfWaveBattleAttackParam* param);
 
 }  // namespace gf

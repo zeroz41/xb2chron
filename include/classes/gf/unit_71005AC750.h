@@ -31,6 +31,10 @@ public:
     void fn_71005AC8C0();
     // adds the sounds of the MP bdat row id for the attack's index-th part, played through player
     void fn_71005AC950(unsigned int id, unsigned int index, IWaveAttackSePlayer* player);
+    // steps the sounds to the attack's time (nothing when it stood still): plays each one not yet done whose m_start
+    // the step from m_time to time crossed (through its m_player at its m_rate) and moves its m_start on by m_volume,
+    // marks it done (m_disabled) once m_end is reached (the attack states' steps call it with their m_time)
+    void fn_71005ACA80(float time);
 
     mm::mtl::IAllocator* m_allocator;         // 0x0: the sounds' memory
     mm::mtl::Vector<WaveAttackSe*> m_ses;     // 0x8

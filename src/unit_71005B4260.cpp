@@ -62,6 +62,26 @@ PlayerStateSpecialArtsAttack::PlayerStateSpecialArtsAttack()
 
 PlayerStateSpecialArtsAttack::~PlayerStateSpecialArtsAttack() {}
 
+void PlayerStateSpecialArtsAttack::fn_71005B52D0(GfComBehaviorWavePlayer* owner, const fw::UpdateInfo& info) {
+    float localTime = m_asm->getLocalTime(static_cast<AnimLayer>(0));
+    const char* anim = m_asm->getStateName(static_cast<AnimLayer>(0));
+    float delta;
+    if (m_anim == anim) {
+        delta = localTime - m_animTime;
+    } else {
+        // a new animation: the rest of the previous one, then the new one's time past its offset
+        float rest = m_playbackTime - m_animTime;
+        m_anim = anim;
+        m_asm->getPlaybackTime(m_asm->getStateName(static_cast<AnimLayer>(0)), &m_playbackTime);
+        delta = localTime + rest - m_animOffset;
+        m_asm->fn_710057C5F0(m_asm->getStateName(static_cast<AnimLayer>(0)), &m_animOffset);
+    }
+    m_animTime = localTime;
+    m_time += delta;
+    m_timeline.fn_71005ABC00(m_time);
+    m_ses.fn_71005ACA80(m_time);
+}
+
 void PlayerStateSpecialArtsAttack::fn_71005B1360(float time, unsigned int a, unsigned int b, unsigned int c,
                                                  GfWaveBattleAttackParam* param) {
     fn_71006389A0(time, a, b, c, false, m_property, param);

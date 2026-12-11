@@ -64,6 +64,10 @@ public:
     ~WaveAttackTimeline();                                // fn_71005ABAA0
     // deletes every event
     void fn_71005ABB60();
+    // steps the events to the attack's time: hands each one the range from m_time to time (m_looped when it went back
+    // or stood still) and keeps time in m_time; the first forward step while m_restart is set hands -1..0 instead and
+    // keeps 0 (the attack states' steps call it with their m_time)
+    void fn_71005ABC00(float time);
     // adds an event over [start, end) that reports a hit with a fourth id (a, b, c, d) to listener (table
     // lbl_7100E3EE28; PlayerStateAttack's entry passes the MP row's "BulletID", the row, its index and m_count, the
     // range from its "ColliderBeginTime" and "ColliderLifeTime")

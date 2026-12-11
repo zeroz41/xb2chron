@@ -51,6 +51,8 @@ public:
     GfWaveBattleAttackParam m_attack;  // 0x140: what its attack is made from (fn_71006389A0)
 };
 
+class GfComPropertyWaveEnemy;
+
 // Switch 2 only (Mercenaries Plus): the wave battle's projectile attack functions (unit_710063AAD0). No symbol, RTTI
 // or donor names them; they keep their placeholder names.
 
@@ -60,6 +62,11 @@ public:
 // listeners (slot 3) call it.
 void fn_710063B470(float time, unsigned int id, unsigned int a, unsigned int b, unsigned int c,
                    TUnk_E3FD40* property, WaveAttackHitInfo* info);
+
+// the same for a wave enemy's projectile attack: EnemyStateAttackUpdate's hit listener (slot 3) calls it with the
+// enemy's property (not written)
+void fn_710063AAF0(float time, unsigned int id, unsigned int a, unsigned int b, unsigned int c,
+                   GfComPropertyWaveEnemy* property, WaveAttackHitInfo* info);
 
 }  // namespace gf
 
