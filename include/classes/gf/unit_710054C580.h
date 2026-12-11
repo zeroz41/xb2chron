@@ -152,6 +152,10 @@ public:
     // takes target as the current target (in its range, unit_7100556D40; -1: none); unit_71005BA290's pad listener
     // passes its property's target on pad enable and -1 on reset_target
     void fn_7100558C20(GF_OBJ_HANDLE* target);
+    // false while one of the 30 slots from the seventh holds a handle whose property passes fn_71005B8800, true
+    // otherwise or while it is not active (unit_7100556D40's range; GmkMplus::fn_71006AC180 calls it on
+    // GfGameWaveBattle::fn_710054D630's result)
+    bool fn_7100557E60();
 
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)

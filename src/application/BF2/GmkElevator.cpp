@@ -6496,8 +6496,8 @@ void GmkMplus::debugDraw() const {}
 
 // seqWaveStart's clone: also keeps the row's wait time
 void GmkMplus::fn_71006AC0C0(float) {
-    m_result = 0;
     sm_battleStatus.m_isStarted = false;
+    m_result = 0;
     m_seq = &GmkMplus::fn_71006AC180;
     GmkMplusEnemyWave* wave = getWave(m_waveCount);
     if (wave != nullptr) {
@@ -6508,16 +6508,54 @@ void GmkMplus::fn_71006AC0C0(float) {
     }
 }
 
-// seqFinish's clone
-void GmkMplus::fn_71006AC490(float) {
+// seqWaveUpdate's clone: while the wave battle runs its timer, a timeout ends the wave unless the battle's object
+// watcher still holds a watched object
+void GmkMplus::fn_71006AC180(float dt) {
     sm_battleStatus.m_waveNum = getWaveNum();
     unsigned int waveIndex = m_waveCount + 1;
-    unsigned int waveNum = getWaveNum();
-    sm_battleStatus.m_waveIndex = waveIndex < waveNum ? waveIndex : waveNum;
+    sm_battleStatus.m_waveIndex = std::min(getWaveNum(), waveIndex);
     sm_battleStatus.m_timer = m_timer;
     sm_battleStatus.m_waitTime = m_waitTime;
     sm_battleStatus.m_result = m_result;
-    sm_battleStatus.m_isEnd = true;
+    sm_battleStatus.m_isEnd = false;
+    unsigned int clearedNum = 0;
+    for (unsigned int i = 0; i < getWaveNum(); i++) {
+        if (getWave(i)->m_isCleared) {
+            clearedNum = i + 1;
+        }
+    }
+    gf::GfGameWaveBattle* battle = mm::mtl::PtrSingleton<gf::GfGameWaveBattle>::sys();
+    if (battle != nullptr && battle->fn_710054D420()) {
+        float timer = fmaxf(m_timer - dt, 0.0f);
+        m_timer = timer;
+        if (timer <= 0.0f && !battle->fn_710054D630()->fn_7100557E60()) {
+            unsigned int waveIndex = std::min<unsigned int>(m_waveCount + 1, getWaveNum());
+            if (m_waveCount < waveIndex) {
+                m_result = 1;
+            }
+            return;
+        }
+    }
+    if (m_waveCount < clearedNum) {
+        m_waveCount = clearedNum;
+        m_result = 2;
+        if (m_waveCount < getWaveNum()) {
+            sm_battleStatus.m_isStarted = true;
+            unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData);
+            Bdat::uVal wait;
+            wait.ulong = Bdat::getValCheck(fp, 0, 0x56, 8);
+            m_timer = wait.real;
+            m_seq = &GmkMplus::fn_71006AC540;
+        } else {
+            m_seq = &GmkMplus::fn_71006AC490;
+            fn_71006AC490(dt);
+        }
+    }
+}
+
+// seqFinish's clone
+void GmkMplus::fn_71006AC490(float) {
+    updateBattleStatus(true);
     sm_battleStatus.m_isStarted = true;
     m_seq = nullptr;
 }
@@ -10577,7 +10615,7 @@ void GmkCollection::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase&
     m_condition = (unsigned short)Bdat::getValCheck(bdat.m_fp, "Condition", row, 2);
     Bdat::uVal popDist;
     popDist.ulong = Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_FLD_wildcardData), 0, 1, 8);
-    m_popDistSq = popDist.real * popDist.real;
+    m_popDist.m_distSq = popDist.real * popDist.real;
     if (gf::GfGameManager::isGameTypeIra()) {
         m_rarity = (unsigned char)Bdat::getValCheck(bdat.m_fp, "rarity", row, 1);
         m_collectionTable = Bdat::getValCheckU16(bdat.m_fp, "CollectionTable", row);

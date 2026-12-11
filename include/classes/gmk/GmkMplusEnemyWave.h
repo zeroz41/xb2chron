@@ -87,7 +87,7 @@ public:
     void fn_71006ADE80(float dt);
     gf::GF_OBJ_HANDLE* m_gob;  // 0x48: -1 when none (the name is not the original's)
     float m_accessDistSq;  // 0x50 (the name is not the original's)
-    unsigned char m_reserved54[0xc];
+    // 0x54..0x5F: alignment padding before the 16-aligned phantom (vector's move constructor copies 0x48..0x53 only)
     GmkPhantom m_phantom;  // 0x60 (the name is not the original's)
     GmkAcc m_acc;  // 0xF0 (the name is not the original's)
     void (GmkMplusEnemyWave::*m_seq)(float dt);  // 0x130 (the name is not the original's)

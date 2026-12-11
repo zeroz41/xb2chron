@@ -64,7 +64,8 @@ public:
     // the element's own address (resize stores it; the name is not the original's)
     void* m_self;
     unsigned char pad_80 = 1;
-    unsigned char pad_81[0x7];  // fields: size from TGmkList::getInst's stride (0x88); expand copies them
+    // 0x81..0x87: alignment padding to the 0x88 stride (TGmkList::getInst); vector<GmkDmgGimmick>::__append's copy
+    // stops at 0x81
 };
 }  // namespace gmk
 
