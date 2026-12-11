@@ -51,13 +51,21 @@
 
 namespace ml {
 
-ScnObjEnvColiDr* ScnObjEnvColiDr::create(Scn* scn, const void* res, int view) {
-    if (!scn->m_pool->isValidInsert(4)) {
-        return nullptr;
+// Switch 2 builds ScnObjIBLDr and ScnObjEnvColiDr here (Switch 1: ScnObjLightDrSys.cpp), constructors out of line
+ScnObjIBLDr::ScnObjIBLDr(Scn* scn, const void* res, int view) : ScnObjIBL(scn), m_pPack(nullptr), m_view(view) {
+    ScnRenderDrSys* render = m_scn->m_renderDrSys;
+    if (render != nullptr && render->m_drMan != nullptr && render->m_drMan->m_iblMan[view] != nullptr) {
+        m_pPack = render->m_drMan->m_iblMan[view]->createObj(res);
     }
-    ScnObjEnvColiDr* obj = new (scn->m_allocHandle, nullptr, 0) ScnObjEnvColiDr(scn, res, view);
-    scn->m_pool->insert(obj);
-    return obj;
+}
+
+ScnObjIBLDr::~ScnObjIBLDr() {
+    if (m_pPack != nullptr) {
+        ScnRenderDrSys* render = m_scn->m_renderDrSys;
+        if (render != nullptr && render->m_drMan != nullptr && render->m_drMan->m_iblMan[m_view] != nullptr) {
+            render->m_drMan->m_iblMan[m_view]->releaseObj(m_pPack);
+        }
+    }
 }
 
 ScnObjIBLDr* ScnObjIBLDr::create(Scn* scn, const void* res, int view) {
@@ -86,5 +94,25 @@ void ScnObjIBLDr::apply() {
 void ScnObjIBLDr::setName(const char*) {}
 
 const char* ScnObjIBLDr::getName() const { return "IBLList"; }
+
+ScnObjEnvColiDr::ScnObjEnvColiDr(Scn* scn, const void* res, int view) : ScnObjEnvColi(scn) {
+    DrCreator creator;
+    m_pColiObj = creator.createEnvColi(res, view);
+}
+
+ScnObjEnvColiDr::~ScnObjEnvColiDr() {
+    if (m_pColiObj != nullptr) {
+        m_pColiObj->release();
+    }
+}
+
+ScnObjEnvColiDr* ScnObjEnvColiDr::create(Scn* scn, const void* res, int view) {
+    if (!scn->m_pool->isValidInsert(4)) {
+        return nullptr;
+    }
+    ScnObjEnvColiDr* obj = new (scn->m_allocHandle, nullptr, 0) ScnObjEnvColiDr(scn, res, view);
+    scn->m_pool->insert(obj);
+    return obj;
+}
 
 }

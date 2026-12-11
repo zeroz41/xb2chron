@@ -118,6 +118,10 @@ bool ScnObjIBL::isDisp() const {
     return m_disp;
 }
 
+AttrTransform* ScnObjIBL::fn_7100BBDD60(bool cpu) {
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_trans;
+}
+
 void ScnObjModel::renderDebug(ml::DebDraw*) {}
 
 ScnPoolObj::ScnPoolObj(Scn* scn) : m_scn(scn), pad_228(0) {
@@ -532,10 +536,6 @@ const char* ScnObjCam::getName() const {
 }
 
 const char* ScnObjClip::getName() const {
-    return m_name.m_str;
-}
-
-const char* ScnObjEnvColi::getName() const {
     return m_name.m_str;
 }
 
