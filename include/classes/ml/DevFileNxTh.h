@@ -17,6 +17,10 @@ namespace ml { class FileHandleTh; }
 namespace mm { class VAL64; }
 namespace mm { namespace mtl { template <int LEN> class FixStr; } }
 
+// a free function of this unit (0x7100B7C870): a failed result goes to nn::err::ShowError; returns true either way.
+// Callers: DevFileNxTh::writeBlock and fw::TUnk_E1D820's thread (amiibo errors). The name is a placeholder.
+bool fn_7100B7C870(const nn::Result& result);
+
 namespace ml {
 // table 0x7100B76AE0; base at 0x8 mm::mtl::PtrSingleton<DevFileNxTh> (the constructor stores its table there)
 class DevFileNxTh : public ::ml::DevFileAccessor, public ::mm::mtl::PtrSingleton<DevFileNxTh> {

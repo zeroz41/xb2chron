@@ -150,6 +150,9 @@ struct alignas(8) SystemEventType {
 };
 void DestroySystemEvent(SystemEventType* event);
 void WaitSystemEvent(SystemEventType* event);
+bool TryWaitSystemEvent(SystemEventType* event);
+bool TimedWaitSystemEvent(SystemEventType* event, TimeSpan timeout);
+void ClearSystemEvent(SystemEventType* event);
 
 class SystemEvent {
 public:
