@@ -225,6 +225,13 @@ public:
     // vibration (fw::PadManager::fn_710018D460); the fever's fn_710055AA10 passes its MP_Common row 49 when the
     // gauge fills (in unit_7100556D40's range)
     void fn_71005580A0(int vibration);
+    // while it is active, sets the pad actions (TUnk_E3FD40::m_padEnable) of the six party slots' properties: 0x3FFF
+    // for mode 1, 0x3F00 for 2, none otherwise (StateStartWave's onEnter passes 2, its onLeave 0; in
+    // unit_7100556D40's range)
+    void fn_7100558530(int mode);
+    // has each of the six party slots' properties look for a target (TUnk_E3FD40::fn_71005BBD80; StateStartWave's
+    // step; in unit_7100556D40's range)
+    void fn_7100558C90();
 
     struct Slot;
     // the slot at index, none past the 87 (GfMenuWaveSlotAdapter's members look their slot up by it)
@@ -564,6 +571,9 @@ public:
     ~GfWaveBattleSePlayer();
     // GfWaveBattleWork's slot 2 calls it with 9
     void fn_71005717E0(int id);
+    // waits a frame at a time (the owner's fn_710054CBE0(0)) until the object at its 0x30 is gone or its slot 3
+    // answers true (StateSetupBattle's step; in unit_7100570000's range)
+    void fn_7100571920();
     // plays the battle sound of the "tag" row (pack, slot) with sound at offset, its attribute variable set to
     // attribute meanwhile; volumeKind 1 takes MP_Common row 0x1C's "Value" %, 2 the row's "volume", others 0.8.
     // A key other than -1 plays it once per (pack, slot, key). False when nothing played (slot 0 or no row). The
@@ -746,9 +756,10 @@ public:
     void fn_710055FC90(GfMenuCallContext*& context);
     void fn_710055FCF0();  // the telop menu's fn_71004CABE0 on m_telopContextA
     void fn_710055FD00();  // the fever menu's fn_71004B48B0, then the telop menu's fn_71004CABF0 on m_telopContextB
-    // the telop menu's calls on m_telopContextC
-    void fn_710055FD30();
-    void fn_710055FD40(unsigned int wave);  // StateStartWave (0x7100577DE0) passes the wave in w1
+    // the telop menu's calls on m_telopContextC (the first two answer the telop's fn_71004CAAB0 / fn_71004CABA0:
+    // StateStartBattle's and StateStartWave's steps wait for fn_710055FD80 only when they are true)
+    bool fn_710055FD30();
+    bool fn_710055FD40(unsigned int wave);  // StateStartWave (0x7100577DE0) passes the wave in w1
     void fn_710055FD50();
     void fn_710055FD60();
     void fn_710055FD70();
@@ -938,6 +949,11 @@ public:
     // reads MP_Common (500) "Value" rows 3..8, 33 and 34, and (reset) the starting levels from rows 0..2; then the
     // MP table 501's increase and decrease columns at the row of the watcher's member count (fn_7100556E90)
     void fn_7100559DC0(bool reset);
+    // a bonus event of the party member handle (100..107, the caller passes the object's count): the member counts it
+    // (TUnk_E3FD40::m_bonusCount); 100..105 make its voice 11, 12 or 13 and raise the attack, guard or skill level by
+    // the event's increase (the odd events the second one) times count, holding it at the top; 106 and 107 heal
+    // every party member by m_memberRate (fn_71002DFC30 calls it)
+    void fn_710055A140(GF_OBJ_HANDLE* handle, int event, int count);
     // every second of the decay timer: each stat not held loses its decrease (the second one above 100), a held stat
     // only drops its hold
     void fn_710055A4F0(const fw::UpdateInfo& info);
@@ -1055,7 +1071,7 @@ public:
 
     unsigned int m_waveNum;    // 0x0: GmkMplus::sm_battleStatus.m_waveNum (fn_710056AFC0)
     unsigned int m_waveIndex;  // 0x4: its m_waveIndex (StateEndWave compares the two)
-    unsigned int m_unread;     // 0x8: cleared with the rest; no code found reads it
+    unsigned int m_waveCount;  // 0x8: cleared with the rest; StateStartWave's onLeave counts it up
     float m_seconds;           // 0xC: the time Mnu302 shows (minutes and seconds): sm_battleStatus.m_timer
     float m_waitTime;          // 0x10: sm_battleStatus.m_waitTime
     float m_warnTime;          // 0x14: MP_Common "Value" row 51
@@ -1101,6 +1117,24 @@ public:
     WaveEffectWork* fn_71005533C0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
     // the per-frame step the running battle states call (code in unit_7100551F90)
     void fn_7100552B60();
+};
+
+// Switch 2 only (Mercenaries Plus): 0x40 bytes at GfWaveBattleParty's 0x70 (constructor fn_7100578140 in
+// unit_7100577560's range): a list of the guide entries not yet shown (table lbl_7100E3D808: 20 entries of an id, a
+// menu kind and a condition function), the local flags 0xE045 + n remembering the shown ones; fn_7100578440 opens
+// the menu kind (GfWaveBattleMenuCaller::fn_710056CD20) of each whose condition holds. No symbol, RTTI or donor
+// names it (the class and field names are not the original's).
+class GfWaveBattleGuide {
+public:
+    GfGameWaveBattle* m_owner;                // 0x0
+    GfWaveBattleMenuCaller* m_menuCaller;     // 0x8
+    // 0x28 bytes the constructor news: what the conditions read (the owner, the watcher, the fever, ...) and the
+    // shown entries' bits at its 0x24
+    struct Context;
+    Context* m_context;  // 0x10
+    // 0x18: the constructor takes GfGameWaveBattle::fn_710054D4A0; StateResultWin's onEnter clears it
+    bool m_enabled;
+    std::vector<unsigned char, mm::mtl::StlAllocator<unsigned char> > m_pending;  // 0x20: the entries not shown
 };
 
 class GfWaveBattleParty {
@@ -1158,7 +1192,9 @@ public:
     // 0x68: the wave projectiles (unit_710056CEA0's list; the constructor news it with fn_710056CEA0): each
     // projectile adds itself (fn_710056D440) and removes itself (fn_710056D590) (the name is not the original's)
     GfWaveBattleProjectileList* m_projectiles;
-    unsigned char pad_70[0x8];
+    // 0x70: the constructor news it (fn_7100578140, with the owner, the watcher, the fever and the menu caller)
+    // (the name is not the original's)
+    GfWaveBattleGuide* m_guide;
     // 0x78: the constructor news it (fn_710056AE10); 0x80: none until a wave sets it (the names are not the original's)
     GfWaveBattleClock* m_clock;
     GfWaveBattleObjective* m_objective;
@@ -1169,7 +1205,11 @@ public:
     // 0x90: fn_7100556BC0 sets it (1..4), fn_7100556B70 clears it, fn_7100556C80 returns it (the name is not the
     // original's)
     int m_outcome;
-    unsigned char pad_94[0xC];
+    unsigned char pad_94[0x6];
+    // 0x9A: fn_7100556A60 takes it from fn_7100563C40 with the wave; the retry and setup-battle states' steps pass it
+    // to the bonus's fn_7100559DB0 as its reset (the name is not the original's)
+    bool m_bonusReset;
+    unsigned char pad_9b[0x5];
 };
 
 // table lbl_7100E3C9A8 (0x88 bytes): what GfGameWaveBattle makes at 0xA0 (fn_710054CCE0) and deletes (fn_710054D0A0):

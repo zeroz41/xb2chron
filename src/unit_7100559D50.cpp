@@ -64,6 +64,8 @@ void GfWaveBattleBonus::fn_7100559DC0(bool reset) {
     m_decrease[STAT_SKILL][1] = Bdat::getValCheckU8(table, "DecreaseSkill1", row);
 }
 
+// fn_710055A140 (0x710055A140) is not identical yet: 6 words of register order in its level tail (lanes/p75/wip).
+
 void GfWaveBattleBonus::fn_710055A4F0(const fw::UpdateInfo& info) {
     m_decayTimer = info.m_deltaTime + m_decayTimer;
     if (m_decayTimer > 1.0f) {

@@ -234,7 +234,9 @@ public:
     WaveSlowTimer m_slowTimer;  // 0x150: the pad listener's pad disable steps it and resets the game speed
     // 0x168, 0x180: fn_71005BA6E0 sets them up as kinds 0 and 1 with the sound listener (fn_71005B6750)
     WaveSoundTrigger m_soundTriggers[2];
-    unsigned int m_clearedValue;  // 0x198: the constructor clears it; nothing in this unit reads it
+    // 0x198: the constructor clears it; the bonus's fn_710055A140 counts each bonus event of this member (the name is
+    // not the original's)
+    unsigned int m_bonusCount;
     fw::Transform m_startTransform;  // 0x1A0: fn_71005BA6E0 sets it; fn_71005BC1D0 hands it to m_moveWork
     GfWaveBattleStateData m_countdown;  // 0x1C0
     WaveEffectWork* m_effectWork;  // 0x1D0: fn_71005BB270 sets it (fn_71005533C0 with the effect listener)

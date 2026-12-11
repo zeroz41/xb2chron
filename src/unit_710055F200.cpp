@@ -326,12 +326,12 @@ void GfWaveBattleMenuContexts::fn_710055FD00() {
     GfMenuObjMnu307Telop::fn_71004CABF0(m_telopContextB);
 }
 
-void GfWaveBattleMenuContexts::fn_710055FD30() {
-    GfMenuObjMnu307Telop::fn_71004CAAB0(m_telopContextC);
+bool GfWaveBattleMenuContexts::fn_710055FD30() {
+    return GfMenuObjMnu307Telop::fn_71004CAAB0(m_telopContextC);
 }
 
-void GfWaveBattleMenuContexts::fn_710055FD40(unsigned int wave) {
-    GfMenuObjMnu307Telop::fn_71004CABA0(m_telopContextC, wave);
+bool GfWaveBattleMenuContexts::fn_710055FD40(unsigned int wave) {
+    return GfMenuObjMnu307Telop::fn_71004CABA0(m_telopContextC, wave);
 }
 
 void GfWaveBattleMenuContexts::fn_710055FD50() {

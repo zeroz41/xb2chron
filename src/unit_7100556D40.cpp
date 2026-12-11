@@ -1,5 +1,6 @@
 #include "classes/gf/unit_710054C580.h"
 #include "classes/gf/GfObjManager.h"
+#include "classes/gf/unit_71005BA290.h"
 
 #include <cstring>
 
@@ -65,8 +66,29 @@ bool GfWaveBattleObjWatcher::fn_7100557F50() {
     return true;
 }
 
+void GfWaveBattleObjWatcher::fn_7100558530(int mode) {
+    if (m_active == true) {
+        unsigned int padEnable = mode == 1 ? 0x3FFF : mode == 2 ? 0x3F00 : 0;
+        for (int i = 0; i < 6; i++) {
+            Slot& slot = m_slots[i];
+            if (slot.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && slot.m_property != nullptr) {
+                static_cast<TUnk_E3FD40*>(slot.m_property)->m_padEnable = padEnable;
+            }
+        }
+    }
+}
+
 GfWaveBattleObjWatcher::Slot* GfWaveBattleObjWatcher::fn_7100558C10() {
     return m_target;
+}
+
+void GfWaveBattleObjWatcher::fn_7100558C90() {
+    for (int i = 0; i < 6; i++) {
+        Slot& slot = m_slots[i];
+        if (slot.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && slot.m_property != nullptr) {
+            static_cast<TUnk_E3FD40*>(slot.m_property)->fn_71005BBD80();
+        }
+    }
 }
 
 }  // namespace gf

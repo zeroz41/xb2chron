@@ -9,7 +9,7 @@
 namespace gf {
 
 GfWaveBattleClock::GfWaveBattleClock(GfWaveBattleMenuContexts* menuContexts)
-    : m_waveNum(0), m_waveIndex(0), m_unread(0), m_seconds(0.0f), m_waitTime(0.0f), m_warnTime(0.0f),
+    : m_waveNum(0), m_waveIndex(0), m_waveCount(0), m_seconds(0.0f), m_waitTime(0.0f), m_warnTime(0.0f),
       m_totalTime(0.0f),
       m_warning(false), m_menuContexts(menuContexts) {
     m_warnTime = Bdat::getValCheckU16(GfDataBdat::getFP(500), "Value", 51);
@@ -34,7 +34,7 @@ void GfWaveBattleClock::fn_710056AEC0() {
     m_warning = false;
     m_waveNum = 0;
     m_waveIndex = 0;
-    m_unread = 0;
+    m_waveCount = 0;
     m_seconds = 0.0f;
     m_waitTime = 0.0f;
 }
