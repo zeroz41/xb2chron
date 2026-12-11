@@ -120,7 +120,7 @@ int DrMan::s_nDblNowIdx;
 int DrMan::s_nTriNowIdx;
 int DrMan::s_nTriStockIdx;
 int DrMan::s_nTriIdx;
-// s_nDblStockIdx (.data 0x7100E8CE08, starts at 1) belongs here too, but the splits end the unit's .data just before it
+int DrMan::s_nDblStockIdx = 1;  // .data (0x7100E8CE08): the unit's .data ends with it
 
 DrIniSys::DrIniSys(DrMan* drMan)
     : m_pDrMan(drMan),

@@ -3096,16 +3096,16 @@ application/BF2/gf/menu/adapter/gf_menu_mercenaries_adapter.cpp:
 	.bss         start:0x011AB890 end:0x011AB8B0
 
 unit_71003B63E0.cpp:
-	.text        start:0x003B63E0 end:0x003B78D8
+	.text        start:0x003B63E0 end:0x003B7548
 	.rodata      start:0x00C1FF82 end:0x00C1FF8C
 	.rodata      start:0x00C282A9 end:0x00C282DE
-	.data        start:0x00E318C8 end:0x00E319D0
+	.data        start:0x00E318C8 end:0x00E318F0
 	.data        start:0x00E88C30 end:0x00E88E90
 
-unit_71003B78E0.cpp:
-	.text        start:0x003B78E0 end:0x003B7AA0
+gf/GfMenuWaveEnemyAdapter.cpp:
+	.text        start:0x003B7550 end:0x003B7AA0
 	.init_array  start:0x00E164C8 end:0x00E164D0
-	.data        start:0x00E319D0 end:0x00E31A18
+	.data        start:0x00E318F0 end:0x00E31A18
 	.bss         start:0x011AB8B0 end:0x011AB8D0
 
 unit_71003B7AA0.cpp:
@@ -9356,7 +9356,7 @@ ml/DrMan.cpp:
 	.rodata      start:0x00C2D5C5 end:0x00C2D63A
 	.rodata      start:0x00C337C4 end:0x00C33960
 	.data        start:0x00E50858 end:0x00E50C38
-	.data        start:0x00E8C6E0 end:0x00E8CE08
+	.data        start:0x00E8C6E0 end:0x00E8CE10
 	.bss         start:0x011C3E90 end:0x011C4109
 
 ml/DrResFetch_71007D4FE0.cpp:
