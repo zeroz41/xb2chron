@@ -2,6 +2,7 @@
 #define ML_DRRESMDOSEAMMEMMAN_H
 
 #include "classes/ml/DrResMdoSeamMemObj.h"
+#include "mm/mtl/Map.h"
 
 namespace ml {
 // A doubly linked list of T through T's m_prev/m_next (DrResMdoSeamMemMan keeps its memory blocks in two). The field
@@ -111,22 +112,23 @@ public:
     void releaseFreeObj(DrResMdoSeamMemObj* obj);
     void clearMemObj(DrResMdoSeamMemObj* obj, DrResChankList<DrResMdoSeamMemObj>& list);
 
-    DrResChankList<DrResMdoSeamMemObj> m_memList;    // 0x00
-    // SW2 has 0x20 more bytes here (releaseMem and the destructor at 0x710087D880 read m_objNum at 0x50 and m_objs at
-    // 0x58, createFreeObj takes m_spareList at 0x30): a tree container by its use (both reset 0x10 to point at 0x18,
-    // clear 0x18 and 0x28 and pass 0x10 to fn_71008986C0, which destroys its nodes). Type and name unknown.
-    unsigned char pad_10[0x20];
-    DrResChankList<DrResMdoSeamMemObj> m_spareList;  // 0x10
-    int m_memSize;                                   // 0x20: setupMem's size
-    int pad_24;                                      // 0x24: zeroed by the constructor, setupMem's 4th argument
-    int pad_28;                                      // 0x28: setupMem's 5th argument
-    unsigned int m_flags;                            // 0x2C: 2 = releaseFreeObj clears the block from m_cache
-    unsigned int m_objNum;                           // 0x30
-    DrResMdoSeamMemObj* m_objs;                      // 0x38
-    unsigned char pad_40[0x200];
-    DrResMdoSeamMemObj* m_cache[0x40];               // 0x240: m_cacheNum entries
-    unsigned char pad_440[0x4];
-    int m_cacheNum;                                  // 0x444
+    DrResChankList<DrResMdoSeamMemObj> m_memList;  // 0x00
+    // 0x10: the blocks releaseFreeObj was given (Switch 2: it inserts the block with a 32-bit zero instead of clearing
+    // it; the constructor fn_710087D830 makes it over the product memory, releaseMem clears it, the destructor
+    // destroys it through fn_71008986C0). The value type is only known to be 32 bits wide; the name is not the
+    // original's.
+    mm::mtl::Map<DrResMdoSeamMemObj*, int> m_releasedObjs;
+    DrResChankList<DrResMdoSeamMemObj> m_spareList;  // 0x30
+    int m_memSize;                                   // 0x40: setupMem's size
+    int pad_44;                                      // 0x44: zeroed by the constructor, setupMem's 4th argument
+    int pad_48;                                      // 0x48: setupMem's 5th argument
+    unsigned int m_flags;                            // 0x4C: 2 = (Switch 1) releaseFreeObj cleared the block from m_cache
+    unsigned int m_objNum;                           // 0x50
+    DrResMdoSeamMemObj* m_objs;                      // 0x58
+    unsigned char pad_60[0x200];
+    DrResMdoSeamMemObj* m_cache[0x40];               // 0x260: m_cacheNum entries
+    unsigned char pad_460[0x4];
+    int m_cacheNum;                                  // 0x464
 };
 }  // namespace ml
 

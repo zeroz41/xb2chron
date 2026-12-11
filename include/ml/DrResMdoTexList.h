@@ -13,6 +13,8 @@ class DrCalcStmListObj;
 struct MdsTexHeader {
     int m_num;               // 0x0
     unsigned int m_infoOfs;  // 0x4: from the header
+    unsigned int pad_8;
+    unsigned int m_size;     // 0xC: the resource's bytes (Switch 2's stream constructor copies them)
 };
 // One texture of an MdsTexHeader (the struct's and fields' names are not the original's).
 struct MdsTexInfo {
@@ -26,13 +28,13 @@ struct MdsTexInfo {
 class DrResMdoTexList {
 public:
     explicit DrResMdoTexList(const unsigned char* data);
-    // stream textures matched to the stream's by name (createStmTexInfoList with true)
-    DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem, const MdsTexHeader* stmTex);
-    // stream textures given by index (createStmTexInfoList with false)
+    // stream textures given by index (createStmTexInfoList with false). Switch 2 has no by-name constructor (Switch 1's
+    // took an MdsTexHeader); this one works on its own copy of data (m_dataCopy).
     DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem, const unsigned short* stmIdx);
     ~DrResMdoTexList();
     void createTexInfoList();
     void createTexList(const unsigned char* data, const unsigned char* mem);
+    // Switch 2: fn_7100894940 (the stream constructor's only call); it keeps the flag but only the by-index path
     void createStmTexInfoList(DrCalcStmListObj* stm, const unsigned char* stmTex, bool byName);
     void update();
     void texStmUpdate();
@@ -63,7 +65,8 @@ public:
 
     DrResMdoTexList* m_pPrev;          // 0x0: DrMdoTextureMan's list link
     DrResMdoTexList* m_pNext;          // 0x8: DrMdoTextureMan's list link
-    const unsigned char* m_res;        // 0x10: the constructor's data
+    // 0x10: the one-argument constructor's data, the stream constructor's stm (Switch 2)
+    const void* m_res;
     // 0x18: 1 from the constructors; DrMdoMat::setupMpfResource adds a reference (the name is not the
     // original's)
     int m_refCount;
@@ -74,11 +77,11 @@ public:
     void* m_texAlloc;                  // 0x68
     int m_texNum;                      // 0x70
     unsigned int m_flags;              // 0x74: FLAG_*
-    int m_stmState;                    // 0x78: texStmUpdate: 1, 2 once the stream's textures are in
-    unsigned char pad_7C[0x4];
-    // 0x80: per texture, the stream's texture + 1 or 0; Switch 2's constructors zero it and its destructor
-    // deallocates it
+    // 0x78: per texture, the stream's texture + 1 or 0 (in m_texAlloc after the buffers: fn_7100894940 stores it)
     unsigned short* m_stmIdx;
+    // 0x80 (Switch 2): the stream constructor's copy of its data (m_data then points at it); the constructors zero it,
+    // the destructor deallocates it (the name is not the original's)
+    unsigned char* m_dataCopy;
     const unsigned char* m_data;       // 0x88: an MdsTexHeader
     // 0x90 (Switch 2): set with m_data and m_mem by the constructors and changeMemTexList, read nowhere seen (the
     // name is not the original's)
