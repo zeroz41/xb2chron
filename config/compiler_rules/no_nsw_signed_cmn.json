@@ -1,0 +1,66 @@
+{
+ "about": [
+  "build.clang_patches rule `no-nsw-signed-cmn`: AArch64 instruction selection turns a signed compare with a negated",
+  "value (`x < -y`, a SETLT to SETLE on `sub 0, y`) into `cmn x, y` only when computeKnownBits shows y is never the",
+  "minimum signed value, as LLVM 19 and 20 did, not also whenever the negation has the nsw flag. LLVM 21 added the nsw",
+  "case in isCMN's isSafeSignedCMN (c19e900ce8b4, \"[AArch64] Signed comparison using CMN is safe when the subtraction is",
+  "nsw\", #141993), so a C++ `-n` compared with a signed condition became `cmn w9, w11` where code built before it keeps",
+  "`neg w8, w11` ... `cmp w9, w8`. The edit skips the nsw test (`Op->getFlags().hasNoSignedWrap()`, a bit test of the",
+  "node's flags): the branch to `return true` is never taken and the known-bits test decides, as before c19e900ce8b4.",
+  "Equality and unsigned compares are unchanged.",
+  "It follows `v1-mispredict-penalty-10` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule, shift-pair-mask-for-loads, no-rev16-any-extend, no-csel-one-csinc,",
+  "pow2-switch-unreachable-default, no-ctpop-pow2-unfold and v1-mispredict-penalty-10, in that order) made from the",
+  "official release. It checks each edit's `old` bytes first and the result against `patched_sha256`",
+  "(build.patched_clang). Offsets are file offsets; each `why` names the instruction (virtual address) it changes. A",
+  "macOS copy's ad hoc code signature gets the changed page's hash after the edits (build.refresh_code_signature), so its",
+  "`patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10`",
+   "sha256": "46f7238d1cf3556a0e7f8d0290cc1fb75d6566d1732e305d0d7980a2c4b0ff5a",
+   "patched_sha256": "34b9445158d66d7160db05ac308ccf78ca99e3b43fe0c3a3b2f2af4e946f9455",
+   "edits": [
+    {
+     "offset": "0x72e1563",
+     "old": "0f8587000000",
+     "new": "660f1f440000",
+     "why": "0x72e2563: a 6-byte `nop` instead of `jne` after `test byte [r15+0x1c], 2` in isCMN (isSafeSignedCMN inlined), at the test of the negation's nsw flag (`Op->getFlags().hasNoSignedWrap()`): the branch to `return true` is never taken, so the known-bits test decides, as before LLVM 21"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10`",
+   "sha256": "7429c82476089de7490305601aafd4f08302a1cd9ae59729379836987be026a1",
+   "patched_sha256": "9a6536aa2b58d78b5d67e622d0caef28fbde6cb97cb96c8d6efb9a4a134d7d63",
+   "edits": [
+    {
+     "offset": "0x15afea8",
+     "old": "0f8598000000",
+     "new": "660f1f440000",
+     "why": "0x1415b0aa8: a 6-byte `nop` instead of `jne` after `test byte [rbx+0x24], 2` in isCMN (isSafeSignedCMN inlined), at the test of the negation's nsw flag (`Op->getFlags().hasNoSignedWrap()`): the branch to `return true` is never taken, so the known-bits test decides, as before LLVM 21"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold` and `v1-mispredict-penalty-10`",
+   "sha256": "793a353f55ad17a8e218d5999d9f2015dff487d373246334179d325088677659",
+   "patched_sha256": "5b76c78bc6206b6942c8668f17c300f12a7a7b304676ca77e7c273c5e053bca9",
+   "edits": [
+    {
+     "offset": "0xce7a60",
+     "old": "c8000836",
+     "new": "06000014",
+     "why": "0x100ce7a60: `b` instead of `tbz w8, #1` after `ldrb w8, [x0, #0x1c]` in isCMN (isSafeSignedCMN inlined), at the test of the negation's nsw flag (`Op->getFlags().hasNoSignedWrap()`): the branch to `return true` is never taken, so the known-bits test decides, as before LLVM 21"
+    }
+   ]
+  }
+ ]
+}
