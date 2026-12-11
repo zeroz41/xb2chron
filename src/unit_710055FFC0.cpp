@@ -17,6 +17,7 @@
 #include "gf/GfDataMap.h"
 #include "gf/SDataWeather.h"
 #include "plugin/Bdat.h"
+#include "classes/gmk/AGmkBase.h"
 #include "classes/gf/GfMountManager.h"
 #include "classes/gf/GfWeapon.h"
 #include "classes/fw/EffectPoint.h"
@@ -104,7 +105,52 @@ bool fn_7100560810(mm::mtl::FixedVector<fw::EffectPack*, 8>& packs, GfObj* obj, 
     return false;
 }
 
-unsigned int fn_7100560C00(unsigned int gimmick, unsigned short skill) {
+// whether the FLD_FieldSkillSetting row's field skill 1 or 2 is one gimmick has at its level or higher (the
+// helper's name is not the original's; ids outside [top, end) have none)
+static inline bool hasRowFieldSkill(unsigned char* fp, int row, int top, int end, unsigned int gimmick) {
+    if (top <= row && row < end) {
+        unsigned short skill = Bdat::getValCheckU16(fp, "FieldSkillID1", row);
+        if (skill != 0) {
+            unsigned char level = Bdat::getValCheckU8(fp, "FieldSkillLevel1", row);
+            if (fn_7100560C00(gimmick, skill) >= level) {
+                return true;
+            }
+        }
+        skill = Bdat::getValCheckU16(fp, "FieldSkillID2", row);
+        if (skill != 0) {
+            unsigned char level = Bdat::getValCheckU8(fp, "FieldSkillLevel2", row);
+            if (fn_7100560C00(gimmick, skill) >= level) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool fn_71005608B0(GF_OBJ_HANDLE* gmkHandle, unsigned int id) {
+    bool result = false;
+    if (gmkHandle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        gmk::AGmkBase* gmk = gmk::getBindedGmkInst(gmkHandle);
+        if (gmk != nullptr) {
+            unsigned short rsc =
+                Bdat::getValCheckU16(gmk->getBindedBdatFp(), "RSC_ID", gmk->m_createInfo.m_bdatId);
+            unsigned char* rscFp = GfDataBdat::getFP(BDAT_RSC_MPlusGmkList);
+            int fsid1 = Bdat::getValCheckU16(rscFp, "FSID1", rsc);
+            int fsid2 = Bdat::getValCheckU16(rscFp, "FSID2", rsc);
+            int fsid3 = Bdat::getValCheckU16(rscFp, "FSID3", rsc);
+            unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_FieldSkillSetting);
+            int top = Bdat::getIdTop(fp);
+            int end = top + Bdat::getIdCount(fp);
+            if (hasRowFieldSkill(fp, fsid1, top, end, id) || hasRowFieldSkill(fp, fsid2, top, end, id) ||
+                hasRowFieldSkill(fp, fsid3, top, end, id)) {
+                result = true;
+            }
+        }
+    }
+    return result;
+}
+
+short fn_7100560C00(unsigned int gimmick, unsigned short skill) {
     DataParamAcc acc(4, gimmick, GimmickType(0));
     for (unsigned int i = 0; i < 3; i++) {
         if (acc.getFieldSkill(i, false) == skill) {

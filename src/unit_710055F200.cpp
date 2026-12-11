@@ -14,6 +14,10 @@
 #include "classes/gf/unit_71004B47C0.h"
 #include "classes/gf/unit_71004BDBA0.h"
 #include "classes/gf/unit_71004CAAB0.h"
+#include "classes/gf/unit_71004C2FC0.h"
+#include "unit_710056D720.h"
+#include "gf/GfGameUtil.h"
+#include "gf/GfMenuBdat.h"
 #include "plugin/Bdat.h"
 
 namespace gf {
@@ -225,11 +229,54 @@ bool GfWaveBattleMenuContexts::fn_710055F8B0() {
     return m_elementEffContext->isActive();
 }
 
+void GfWaveBattleMenuContexts::fn_710055F8C0(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context) {
+    context = GfMenuCallContext::create();
+    GfMenuObjTargetInfo::OpenEnemyParam param;
+    param.m_offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);
+    param.m_offset.m_bone = nullptr;
+    param.m_obj = handle;
+    GfMenuBdat::getMenuOffset(GfGameUtil::getUiOffsetId(handle), param.m_offset);
+    GfMenuObjTargetInfo::fn_7100521530(context, param);
+}
+
 void GfWaveBattleMenuContexts::fn_710055F930(GfMenuCallContext*& context) {
     if (context != nullptr) {
         GfMenuObjTargetInfo::close(context);
         releaseContext(context);
     }
+}
+
+void GfWaveBattleMenuContexts::fn_710055F990(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context) {
+    context = GfMenuCallContext::create();
+    GfMenuObjMnu313FieldGimmick::OpenParam param;
+    param.m_obj = handle;
+    param.m_kind = 0;
+    param.m_offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);
+    param.m_offset.m_bone = nullptr;
+    GfMenuBdat::getMenuOffset(GfGameUtil::getUiOffsetId(handle), param.m_offset);
+    GfMenuObjMnu313FieldGimmick::fn_71004BDBA0(context, param);
+}
+
+void GfWaveBattleMenuContexts::fn_710055FA00(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context) {
+    context = GfMenuCallContext::create();
+    GfMenuObjMnu313FieldGimmick::OpenParam param;
+    param.m_obj = handle;
+    param.m_kind = 1;
+    param.m_offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);
+    param.m_offset.m_bone = nullptr;
+    GfMenuBdat::getMenuOffset(GfGameUtil::getUiOffsetId(handle), param.m_offset);
+    GfMenuObjMnu313FieldGimmick::fn_71004BDBA0(context, param);
+}
+
+void GfWaveBattleMenuContexts::fn_710055FA80(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context) {
+    context = GfMenuCallContext::create();
+    GfMenuObjMnu313FieldGimmick::OpenParam param;
+    param.m_obj = handle;
+    param.m_kind = 2;
+    param.m_offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);
+    param.m_offset.m_bone = nullptr;
+    GfMenuBdat::getMenuOffset(GfGameUtil::getUiOffsetId(handle), param.m_offset);
+    GfMenuObjMnu313FieldGimmick::fn_71004BDBA0(context, param);
 }
 
 void GfWaveBattleMenuContexts::fn_710055FB00(GfMenuCallContext*& context) {
@@ -251,6 +298,16 @@ void GfWaveBattleMenuContexts::fn_710055FBC0(GfMenuCallContext*& context) {
         GfMenuObjMnu313FieldGimmick::fn_71004BDD30(context, 2);
         releaseContext(context);
     }
+}
+
+void GfWaveBattleMenuContexts::fn_710055FC20(GF_OBJ_HANDLE* handle, int offsetId, GfMenuCallContext*& context) {
+    context = GfMenuCallContext::create();
+    GfMenuObjMnu312PcTarget::OpenParam param;
+    param.m_obj = handle;
+    param.m_offset.m_offset = mm::Vec3(0.0f, 0.0f, 0.0f);
+    param.m_offset.m_bone = nullptr;
+    GfMenuBdat::getMenuOffset(offsetId, param.m_offset);
+    GfMenuObjMnu312PcTarget::fn_71004C11C0(context, param);
 }
 
 void GfWaveBattleMenuContexts::fn_710055FC90(GfMenuCallContext*& context) {
@@ -291,6 +348,12 @@ void GfWaveBattleMenuContexts::fn_710055FD70() {
 
 bool GfWaveBattleMenuContexts::fn_710055FD80() {
     return m_telopContextC != nullptr && m_telopContextC->isTerm();
+}
+
+void GfWaveBattleMenuContexts::fn_710055FD90() {
+    GfMenuObjMnu311Result::OpenParam param;
+    static_cast<GfWaveBattleResult*>(m_target)->fn_710056E8D0(param);
+    GfMenuObjMnu311Result::fn_71004C3100(m_resultContext, param);
 }
 
 bool GfWaveBattleMenuContexts::fn_710055FDE0() {

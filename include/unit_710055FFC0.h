@@ -30,8 +30,9 @@ int fn_7100560760(const char* packName);
 // its own (getEffectPack) for kind 0; always false
 bool fn_7100560810(mm::mtl::FixedVector<fw::EffectPack*, 8>& packs, GfObj* obj, int kind, int id,
                    unsigned char flag);
-// the level of field skill skill among gimmick's three (DataParamAcc of type 4), 0xFFFF when it has not that skill
-unsigned int fn_7100560C00(unsigned int gimmick, unsigned short skill);
+// the level of field skill skill among gimmick's three (DataParamAcc of type 4), -1 (0xFFFF) when it has not that skill
+// (a short: fn_71005608B0 compares it signed)
+short fn_7100560C00(unsigned int gimmick, unsigned short skill);
 // MP_MissionList's "Difficulty" of the row into *difficulty; true
 bool fn_7100562200(unsigned int row, GfMenuBladeList* bladeList, unsigned int* difficulty);
 // a rate (percent) and a message id for the row and the blades

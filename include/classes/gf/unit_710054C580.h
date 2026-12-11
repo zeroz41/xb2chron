@@ -727,12 +727,21 @@ public:
     void fn_710055F8A0();
     // whether a menu is up: GfWaveBattleArtsScene::fn_7100546E80 takes no request while it is
     bool fn_710055F8B0();
+    // opens the wave-enemy target info for handle on a new context (GfMenuObjTargetInfo::fn_7100521530, at the
+    // object's menu offset)
+    void fn_710055F8C0(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context);
     // closes a target-info menu and releases its context
     void fn_710055F930(GfMenuCallContext*& context);
+    // open a field-gimmick menu of kind 0, 1 and 2 for handle on a new context (at the object's menu offset)
+    void fn_710055F990(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context);
+    void fn_710055FA00(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context);
+    void fn_710055FA80(GF_OBJ_HANDLE* handle, GfMenuCallContext*& context);
     // close a field-gimmick menu of kind 0, 1 and 2 and release its context
     void fn_710055FB00(GfMenuCallContext*& context);
     void fn_710055FB60(GfMenuCallContext*& context);
     void fn_710055FBC0(GfMenuCallContext*& context);
+    // opens a PC-target menu for handle on a new context at menu offset offsetId
+    void fn_710055FC20(GF_OBJ_HANDLE* handle, int offsetId, GfMenuCallContext*& context);
     // closes a PC-target menu and releases its context
     void fn_710055FC90(GfMenuCallContext*& context);
     void fn_710055FCF0();  // the telop menu's fn_71004CABE0 on m_telopContextA
