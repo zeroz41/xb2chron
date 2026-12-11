@@ -1,16 +1,25 @@
 #include "classes/gf/unit_71003FF6F0.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfMenuCallContext.h"
+#include "classes/gf/GfMenuItemList.h"
+#include "classes/gf/GfMenuObjCommonText.h"
 #include "classes/gf/GfMenuObjMainMenu2.h"
 #include "classes/gf/GfMenuObjOperationInfo.h"
 #include "classes/gf/GfMenuObject.h"
+#include "classes/gf/GfMenuObjQuestReward.h"
+#include "classes/gf/GfWeapon.h"
+#include "classes/gf/SCOM_ADD_ETHER.h"
+#include "classes/gf/SCOM_ADD_ITEM.h"
 #include "classes/ui/UIEventManager.h"
 #include "classes/ui/UIManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "classes/ui/UIObjectNumberPlugin.h"
+#include "classes/ui/UITagParser.h"
 #include "gf/GfMenuObjUtil.h"
 #include "gf/GfMenuSequence.h"
 #include "ui/EventData.h"
+#include "ui/UIStr.h"
+#include "plugin/Bdat.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -111,6 +120,63 @@ void GfMenuObjMnu320Amiibo::ReadListener::reciveEvent(ui::EventData const& event
     }
 }
 
+bool GfMenuObjMnu320Amiibo::fn_7100400200(float deltaTime) {
+    bool found = fn_71004006E0(m_reward);
+    if (found) {
+        switch (m_reward.m_kind) {
+        case 1:
+            fn_7100400A10(0x758, m_reward.m_values[0]);
+            break;
+        case 2:
+            fn_7100400A10(0x759, m_reward.m_values[1]);
+            break;
+        case 3:
+            fn_7100400A10(0x75A, m_reward.m_values[2]);
+            break;
+        case 4:
+            fn_7100400A10(0x75B, m_reward.m_values[3]);
+            break;
+        case 5: {
+            ui::UIListInfoBase::SetupParam param;
+            GfMenuItemList items;
+            items.setup(getAllocator(ALLOCATOR(0)), param);
+            MenuItemInfo info;
+            for (LotItem item : m_reward.m_items) {
+                info.m_type = GfDataItem::getItemType(item.m_item);
+                info.m_id = item.m_item;
+                info.m_count = item.m_num;
+                items.addItem(info, false);
+            }
+            GfMenuObjCommonText::openGetItem(m_callContext, &items);
+            break;
+        }
+        }
+    }
+    return found;
+}
+
+bool GfMenuObjMnu320Amiibo::fn_7100400360(float deltaTime) {
+    if (m_callContext == nullptr || m_callContext->isActive()) {
+        return false;
+    }
+    if (!m_callContext->isTerm()) {
+        return false;
+    }
+    fn_7100400AE0(m_reward);
+    return true;
+}
+
+bool GfMenuObjMnu320Amiibo::fn_71004003D0(float deltaTime) {
+    if (!GfMenuObjUtil::fn_710052F7D0()) {
+        int special = util::fn_7100660380();
+        if (special == 2 || special == 3) {
+            SCOM_ADD_ITEM::create(0x6273, 1);
+            GfMenuObjSpecialAmiibo::fn_710050B540(m_amiiboContext);
+        }
+    }
+    return true;
+}
+
 bool GfMenuObjMnu320Amiibo::fn_7100400420(float deltaTime) {
     if (m_amiiboContext != nullptr && m_amiiboContext->isActive()) {
         return false;
@@ -118,6 +184,49 @@ bool GfMenuObjMnu320Amiibo::fn_7100400420(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_main");
     sendEvent(acc.m_handle, 0x101, 0);
     return true;
+}
+
+void GfMenuObjMnu320Amiibo::fn_7100400A10(unsigned int message, int value) {
+    unsigned char* fp = Bdat::getFP("menu_ms");
+    if (fp == nullptr) {
+        return;
+    }
+    const char* name = reinterpret_cast<const char*>(Bdat::getVal(fp, "name", message));
+    if (name == nullptr || name[0] == '\0') {
+        return;
+    }
+    ui::UITagParser::get()->parse(name);
+    const char* format = ui::UITagParser::get()->getResult();
+    if (format == nullptr) {
+        return;
+    }
+    mm::mtl::FixStr<64> text;
+    text.format(format, value);
+    ui::UIStr str;
+    str.setupAllocated(text.m_str);
+    GfMenuObjCommonText::fn_710045DCE0(m_callContext, str);
+}
+
+void GfMenuObjMnu320Amiibo::fn_7100400AE0(const Reward& reward) {
+    switch (reward.m_kind) {
+    case 1:
+        fn_710033CC60(reward.m_values[0]);
+        break;
+    case 2:
+        fn_710033DA40(reward.m_values[1]);
+        break;
+    case 3:
+        fn_710033DDC0(reward.m_values[2]);
+        break;
+    case 4:
+        SCOM_ADD_ETHER::create(reward.m_values[3]);
+        break;
+    case 5:
+        for (const LotItem& item : reward.m_items) {
+            SCOM_ADD_ITEM::create(item.m_item, item.m_num);
+        }
+        break;
+    }
 }
 
 }  // namespace gf

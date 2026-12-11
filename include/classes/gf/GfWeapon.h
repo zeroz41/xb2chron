@@ -74,6 +74,15 @@ void fn_710033CBB0(unsigned int driver, unsigned int exp);
 // same experience for each of drivers 2, 3, 4 and 6 that is in the party (GfDataDriver::isAttachedParty) and
 // GfDataDriver::isActivateUnuse (driver 5 is tested but never added).
 void fn_7100355160(unsigned int exp);
+// Placeholder names: new in 3.0.1, nothing in 1.0.0's place names them. Free functions because their addresses are in
+// GfWeapon's unit among free placeholders (no this). Each takes the party's drivers (fn_710033C440's list) and adds
+// to every one of them: fn_710033CC60 experience through fn_710033CBB0 (drivers 2-6 in the party and
+// GfDataDriver::isActivateUnuse are dropped while driver 1 is in it), fn_710033DA40 weapon points to each weapon type
+// 1-37 but 27 (DataParamAcc::addWeaponPoint, unless isScenarioMask; driver 0 stands for the party leader),
+// fn_710033DDC0 SP (GfGameUtil::addSp). GfMenuObjMnu320Amiibo::fn_7100400AE0 gives an amiibo's reward through them.
+void fn_710033CC60(unsigned int exp);
+void fn_710033DA40(int point);
+void fn_710033DDC0(int sp);
 }  // namespace gf
 
 #endif
