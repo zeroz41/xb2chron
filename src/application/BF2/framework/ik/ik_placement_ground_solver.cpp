@@ -76,11 +76,8 @@ void PlacementGroundSolver::setEnablePlacement(bool enable) {
         unsigned int next = 1;
         do {
             if (*m_solvers.at(i)) {
-                if (enable) {
-                    m_solvers[i]->m_flags |= FootPlacementIKSolver::FLAG_PLACEMENT;
-                } else {
-                    m_solvers[i]->m_flags &= ~FootPlacementIKSolver::FLAG_PLACEMENT;
-                }
+                // Switch 2 writes the bit without a branch (and, orr)
+                m_solvers[i]->m_flags = (m_solvers[i]->m_flags & ~FootPlacementIKSolver::FLAG_PLACEMENT) | enable;
             }
         } while ((i = next++) < m_solvers.size());
     }

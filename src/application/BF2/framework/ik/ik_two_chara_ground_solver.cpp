@@ -122,11 +122,8 @@ void TwoCharaGroundSolver::setEnablePlacement(bool enable) {
             if (*m_mainSolvers.at(i)) {
                 FootPlacementIKSolver* solver = m_mainSolvers[i].operator->();
                 bool on = enable && m_enableMain;
-                if (on) {
-                    solver->m_flags |= FootPlacementIKSolver::FLAG_PLACEMENT;
-                } else {
-                    solver->m_flags &= ~FootPlacementIKSolver::FLAG_PLACEMENT;
-                }
+                // Switch 2 writes the bit without a branch (and, orr)
+                solver->m_flags = (solver->m_flags & ~FootPlacementIKSolver::FLAG_PLACEMENT) | on;
             }
         } while ((i = next++) < m_mainSolvers.size());
     }
@@ -137,11 +134,8 @@ void TwoCharaGroundSolver::setEnablePlacement(bool enable) {
             if (*m_subSolvers.at(i)) {
                 FootPlacementIKSolver* solver = m_subSolvers[i].operator->();
                 bool on = enable && m_enableSub;
-                if (on) {
-                    solver->m_flags |= FootPlacementIKSolver::FLAG_PLACEMENT;
-                } else {
-                    solver->m_flags &= ~FootPlacementIKSolver::FLAG_PLACEMENT;
-                }
+                // Switch 2 writes the bit without a branch (and, orr)
+                solver->m_flags = (solver->m_flags & ~FootPlacementIKSolver::FLAG_PLACEMENT) | on;
             }
         } while ((i = next++) < m_subSolvers.size());
     }

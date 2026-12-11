@@ -109,7 +109,7 @@ void GfComEnvSensor::flushEnv(const fw::Transform& transform) {
 }
 
 void GfComEnvSensor::resolveTransform() {
-    GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform->m_frame->m_parent != nullptr) {
         transform->m_frame->getLocalTransformForWrite();
     }
