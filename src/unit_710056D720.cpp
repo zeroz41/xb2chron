@@ -1,5 +1,5 @@
-// Switch 2 only (Mercenaries Plus): the mission rewards GfMenuMissionAdapter shows for an MP_MissionList row (see the
-// header); the rest of the unit (not written) belongs to classes not declared yet.
+// Switch 2 only (Mercenaries Plus): the mission rewards GfMenuMissionAdapter shows for an MP_MissionList row and the
+// wave battle's result (see the header); the rest of the unit (not written) belongs to classes not declared yet.
 #include "unit_710056D720.h"
 #include "classes/gf/GfBdatMP.h"
 #include "classes/gf/GfDataBdat.h"
@@ -9,6 +9,24 @@
 #include "plugin/Bdat.h"
 
 namespace gf {
+
+GfWaveBattleResult::GfWaveBattleResult(GfAllocator*)
+    : m_missionRow(0), m_basePoints(), m_points(), m_bonus(false) {}
+
+GfWaveBattleResult::~GfWaveBattleResult() {}
+
+void GfWaveBattleResult::fn_710056E8D0(GfMenuObjMnu311Result::OpenParam& param) const {
+    param.m_missionRow = m_missionRow;
+    param.m_basePoints[0] = m_basePoints[0];
+    param.m_basePoints[1] = m_basePoints[1];
+    param.m_basePoints[3] = m_basePoints[2];
+    param.m_basePoints[2] = m_basePoints[3];
+    param.m_points[0] = m_points[0];
+    param.m_points[1] = m_points[1];
+    param.m_points[3] = m_points[2];
+    param.m_points[2] = m_points[3];
+    param.m_amiiboBonus = m_bonus;
+}
 
 unsigned int fn_710056E590(unsigned int row) {
     GfBdatMP* bdat = GfBdatMP::sys();

@@ -32,6 +32,7 @@ namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
 namespace gf { class GfWaveBattleAiList; }
+namespace gf { class GfWaveBattleResult; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
 namespace gf { class GF_SEARCH_OBJ; class GfSearchInfo; }
 namespace mm { class Vec3; }
@@ -538,6 +539,18 @@ public:
 // 0x270 bytes: the GfBdatMP "Group" rows (constructor fn_7100571AE0 takes the allocator; destructor fn_7100571C60)
 class GfWaveBattleGroupTable {
 public:
+    // 0xA0 bytes at 0x1D0 (constructor fn_71005719B0 clears the two lists and constructs the countdown): the wave
+    // properties fn_7100573DF0 takes, the voices playing and a countdown (the names are not the original's)
+    struct Voices {
+        Voices();
+        // StateResultWin's onEnter pushes the property it picks (fn_7100573DF0)
+        mm::mtl::FixedVector<TUnk_E3FD40*, 6> m_properties;  // 0x0
+        // fn_7100573F20 stops and drops each one
+        mm::mtl::FixedVector<GAME_VOICE_HANDLE*, 6> m_handles;  // 0x38
+        GfWaveBattleStateData m_countdown;  // 0x70
+        unsigned char pad_7C[0x24];
+    };
+
     explicit GfWaveBattleGroupTable(GfAllocator* allocator);
     ~GfWaveBattleGroupTable();
     // GfGameWaveBattle::fn_710054D0E0 calls it last
@@ -549,6 +562,8 @@ public:
     void fn_7100573C00(const ::fw::UpdateInfo& info);
     // StateResultReward calls it when it leaves the reward (in its range, unit_7100571C60)
     void fn_7100573F20();
+    // pushes property onto m_voices.m_properties (StateResultWin's onEnter, for the property it picks)
+    void fn_7100573DF0(TUnk_E3FD40* property);
     // removes id from its list of ids at 0x250 (when there; code in unit_7100571C60); the wave property's
     // fn_71005BB1D0 passes its third bdat value (TUnk_E3FD40::m_params[2])
     void fn_7100573820(unsigned int id);
@@ -556,7 +571,8 @@ public:
     unsigned char pad_0[0x190];
     // 0x190: the battle's result: StateResultWin sets 2, StateResultLose 4 (the name is not the original's)
     unsigned char m_result;
-    unsigned char pad_191[0xDF];
+    unsigned char pad_191[0x3F];
+    Voices m_voices;  // 0x1D0
 };
 
 // 0x68 bytes: ten GfMenuCallContext::create results (constructor fn_710055F3C0 takes the GfGameWaveBattle;
@@ -768,6 +784,8 @@ public:
     void fn_71005408A0(const GfWaveBattleObjective& objective);
     // the count kept for id, -1 when it has none
     int fn_7100540C80(unsigned short id) const;
+    // deletes every entry and empties the list (StateEndBattle's onEnter; code in unit_7100540B20)
+    void fn_7100540B20();
 
     mm::mtl::IAllocator* m_allocator;
     std::vector<Entry*, mm::mtl::StlAllocator<Entry*> > m_entries;
@@ -894,7 +912,10 @@ public:
         const char* m_text;
     };
 
-    unsigned char pad_0[0xA];
+    // 0x0: its MP_MissionList row (StateEndBattle's onEnter hands it to GfWaveBattleResult::fn_710056E220, which
+    // reads the row's mission and reward)
+    unsigned short m_missionRow;
+    unsigned char pad_2[0x8];
     unsigned short m_messageId;  // 0xA: its menu_mercenaries_plus_ms row; 0 hides the objective text
     unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
     // 0xD: whether all conditions are needed, not just one (GfWaveBattleCountList's; the name is not the original's)
@@ -974,9 +995,10 @@ public:
     // 0x78: the constructor news it (fn_710056AE10); 0x80: none until a wave sets it (the names are not the original's)
     GfWaveBattleClock* m_clock;
     GfWaveBattleObjective* m_objective;
-    // what GfWaveBattleWork's constructor hands to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
+    // 0x88: the constructor news it (fn_710056E200, 0x28 bytes); StateEndBattle's onEnter fills it and
+    // GfWaveBattleWork's constructor hands it to GfWaveBattleMenuContexts::fn_710055F620 (the name is not the
     // original's)
-    void* m_menuTarget;
+    GfWaveBattleResult* m_menuTarget;
     // 0x90: fn_7100556BC0 sets it (1..4), fn_7100556B70 clears it, fn_7100556C80 returns it (the name is not the
     // original's)
     int m_outcome;
