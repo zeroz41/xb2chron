@@ -592,9 +592,10 @@ static int fn_710037CD20(QuestID id, unsigned int enemy) {
             unsigned int group = acc->getBattleEnemyGroupID(param.m_taskId);
             if (group != 0) {
                 GfBdatChrEnParam* enParam = GfBdatChrEnParam::get();
-                for (unsigned int slot = 0; slot < 12 && !found; slot++) {
+                for (unsigned int slot = 0; slot < 12; slot++) {
                     if (enParam->getEnemyGroupEnemyID(group, slot) == enemy) {
                         found = true;
+                        break;
                     }
                 }
             } else {
