@@ -170,6 +170,10 @@ DrResMdoInstPartsGlbID::DrResMdoInstPartsGlbID(const char* names, const Info* in
 
 DrResMdoInstPartsGlbID::~DrResMdoInstPartsGlbID() {}
 
+DrResMdoSeamColi::DrResMdoSeamColi(int no)
+    : m_memObj(nullptr), m_data(nullptr), m_coliInfo(0), m_no(no), m_cnt(0),
+      m_dataIdx(0), m_flags(0) {}
+
 DrResMdoSeamColi::~DrResMdoSeamColi() {}
 
 unsigned int DrResMdoLodObj::calcWorkSize(const unsigned char* data) {
@@ -1119,6 +1123,10 @@ unsigned short* DrResMdoSeamWrkPosInst::s_pTextureTbl;
 DrResMdoSeamVertex* DrResMdoSeamWrkPosInst::s_pSeamVertex;
 DrResMdoSeamTexture* DrResMdoSeamWrkPosInst::s_pSeamTexture;
 DrResMdoSeamParmRead* DrResMdoSeamWrkPosInst::s_pParmRead;
+
+DrResMdoSeamWrkPosInst::DrResMdoSeamWrkPosInst()
+    : m_sub(nullptr), m_head(nullptr), m_memObj(nullptr), m_shadowCacheBufSize(0), m_entryNum(0), m_flags(0),
+      m_buf(nullptr) {}
 
 DrResMdoSeamWrkPosMpf::DrResMdoSeamWrkPosMpf() : m_work(nullptr) {}
 
@@ -5486,7 +5494,7 @@ void DrGpuCheckRender::render(unsigned int ofs, int mode) {
 
 // 0x3DCCCCCE: three frames of 1/30 s (3 * (1/30) rounds up from 0.1)
 DrGpuCheckObj::DrGpuCheckObj(int type, bool eff)
-    : m_prev(nullptr), m_next(nullptr), m_type(type), m_query(), m_instansOfs(0), m_flags(0),
+    : m_type(type), m_query(), m_instansOfs(0), m_flags(0),
       m_pos{mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f)},
       m_worldPos(0.0f, 0.0f, 0.0f, 1.0f), m_slotFlags(), m_holdTime(3 * (1.0f / 30.0f)), m_waitTime(0.0f) {
     if (eff) {
@@ -6360,7 +6368,7 @@ int DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 0x78;
 int DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 0x3C;
 
 DrResMdoSeamTexture::DrResMdoSeamTexture(int no)
-    : m_prev(nullptr), m_next(nullptr), m_memObj(nullptr), m_heightMemObj(nullptr), m_heightOffset(0), m_no(no),
+    : m_memObj(nullptr), m_heightMemObj(nullptr), m_heightOffset(0), m_no(no),
       m_dataIdx(0), m_cnt(0), m_readIn(0), m_heightCnt(0), m_heightReady(0) {}
 
 DrResMdoSeamTexture::~DrResMdoSeamTexture() {
@@ -6454,17 +6462,14 @@ DrResMdoSeamWrkBase::DrResMdoSeamWrkBase()
       m_bufNum(0), m_readSize(0), m_nodeBits(nullptr), m_nodeWork(nullptr), m_memObj(nullptr), m_instans(nullptr),
       m_outFrame(0), m_fadeAlpha(0), m_vertexNum(0) {}
 
+DrResMdoSeamWrkBaseVertex::DrResMdoSeamWrkBaseVertex() : m_memObj(nullptr), m_vertex(nullptr) {}
+
 DrResMdoSeamWrkBase::~DrResMdoSeamWrkBase() { release(); }
 
 void DrResMdoSeamWrkBase::release() {
     if (m_vertexList != nullptr) {
         for (int i = 0; i < m_vertexNum; i++) {
-            VertexEntry& entry = m_vertexList[i];
-            if (entry.vertex != nullptr) {
-                delete entry.vertex;
-                entry.vertex = nullptr;
-            }
-            entry.memObj = nullptr;
+            m_vertexList[i].release();
         }
     }
     if (m_instans != nullptr) {
@@ -6496,13 +6501,13 @@ void DrResMdoSeamWrkBase::release() {
 void DrResMdoSeamWrkBase::releaseCache(DrMdoCtlSeamBaseMap* ctl) {
     if (m_vertexList != nullptr) {
         for (int i = 0; i < m_vertexNum; i++) {
-            VertexEntry& entry = m_vertexList[i];
-            DrResMdoSeamMemObj* memObj = entry.memObj;
-            if (entry.vertex != nullptr) {
-                delete entry.vertex;
-                entry.vertex = nullptr;
+            DrResMdoSeamWrkBaseVertex& vertex = m_vertexList[i];
+            DrResMdoSeamMemObj* memObj = vertex.m_memObj;
+            if (vertex.m_vertex != nullptr) {
+                delete vertex.m_vertex;
+                vertex.m_vertex = nullptr;
             }
-            entry.memObj = nullptr;
+            vertex.m_memObj = nullptr;
             if (memObj != nullptr) {
                 ctl->releaseFreeSeamMemObj(memObj);
             }
@@ -6518,10 +6523,10 @@ void DrResMdoSeamWrkBase::releaseCache(DrMdoCtlSeamBaseMap* ctl) {
 void DrResMdoSeamWrkBase::calcCacheInfo() {
     for (int i = 0; i < m_vertexNum; i++) {
         if (isVertexReady(i)) {
-            VertexEntry& entry = m_vertexList[i];
-            if (entry.memObj->m_flags & 2) {
-                const unsigned char* data = entry.memObj->m_pData;
-                entry.vertex->changeMemVertex(data);
+            DrResMdoSeamWrkBaseVertex& vertex = m_vertexList[i];
+            if (vertex.m_memObj->m_flags & 2) {
+                const unsigned char* data = vertex.m_memObj->m_pData;
+                vertex.m_vertex->changeMemVertex(data);
             }
         }
     }
@@ -6791,7 +6796,7 @@ void DrResMdoSeamWrkInst::seachCheckStreamList(unsigned short* texNo, DrResMdoSe
 }
 
 DrResMdoSeamWrkLight::DrResMdoSeamWrkLight()
-    : m_prev(nullptr), m_next(nullptr), m_envObj(nullptr), m_memObj(nullptr), m_dataIdx(0), m_id(0), pad_38(0),
+    : m_envObj(nullptr), m_memObj(nullptr), m_dataIdx(0), m_id(0), pad_38(0),
       pad_3A(0), m_releaseWait(0) {}
 
 DrResMdoSeamWrkLight::~DrResMdoSeamWrkLight() { release(); }
@@ -7123,7 +7128,7 @@ void DrResMdoSeamWrkBase::endRender() { m_matRes->m_pVertex = nullptr; }
 
 void DrResMdoSeamWrkBase::selectVertex(int index) {
     if (m_selectVertex != index) {
-        m_matRes->m_pVertex = m_vertexList[index].vertex;
+        m_matRes->m_pVertex = m_vertexList[index].m_vertex;
         m_matRes->m_pVertex->beginVertexSetup();
         m_selectVertex = index;
     }

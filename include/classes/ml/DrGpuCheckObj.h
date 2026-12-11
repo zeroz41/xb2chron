@@ -4,13 +4,16 @@
 #include "grlib/CGLibOcclusionQuery.h"
 #include "mm/Vec4.h"
 #include "ml/ScnObjAccGpuCheck.h"
+#include "ml/DrResMdoSeamMemMan.h"
 
 namespace mm { class Vec3; }
 
 namespace ml {
 // table 0x7100B7D6C8
-// DrMdlMan::createGpuCheckObj returns it as a DrGpuCheckBase (the same address)
-class DrGpuCheckObj : public DrGpuCheckBase {
+// DrMdlMan::createGpuCheckObj returns it as a DrGpuCheckBase (the same address). 0x8/0x10 (DrMdlMan's list of the
+// type) are DrResChankList node links (a base, as in DrResMdoSeamWrkEnv: the constructor zeroes them before it stores
+// the table).
+class DrGpuCheckObj : public DrGpuCheckBase, public DrResChankList<DrGpuCheckObj>::Node {
 public:
     // DrMdlMan::createEffGpuCheckObj passes true for effects' objects (the parameter names are not the original's)
     DrGpuCheckObj(int type, bool eff);
@@ -42,8 +45,6 @@ public:
     };
 
     // the field names below are not the original's
-    DrGpuCheckObj* m_prev;               // 0x8, DrMdlMan's list of the type
-    DrGpuCheckObj* m_next;               // 0x10
     int m_type;                          // 0x18
     grlib::CGLibOcclusionQuery m_query;  // 0x20
     unsigned int m_instansOfs;           // 0x38, DrGpuCheckRender::m_instansOfs when update put it in the ring

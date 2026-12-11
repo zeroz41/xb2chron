@@ -2,14 +2,16 @@
 #define CLASSES_ML_DRRESMDOSEAMTEXTURE_H
 
 #include "grlib/CGLibTextureBuffer.h"
+#include "ml/DrResMdoSeamMemMan.h"
 
 namespace ml {
 class DrResMdoSeamMemObj;
 
 // table 0x7100B7DAA8
 // A streamed seam texture: its image lives in a DrResMdoSeamMemObj block. The field and parameter names are not the
-// original's.
-class DrResMdoSeamTexture {
+// original's. 0x8/0x10 are DrResChankList node links (a base, as in DrResMdoSeamWrkEnv: the constructor zeroes them
+// before it stores the table).
+class DrResMdoSeamTexture : public DrResChankList<DrResMdoSeamTexture>::Node {
 public:
     DrResMdoSeamTexture(int no);
     virtual ~DrResMdoSeamTexture();  // slot 0
@@ -26,8 +28,6 @@ public:
     static int SEAMRES_NOM_CNTMAX;
     static int SEAMRES_HEIGHT_CNTMAX;
 
-    DrResMdoSeamTexture* m_prev;          // 0x08: list links, zeroed by the constructor
-    DrResMdoSeamTexture* m_next;          // 0x10
     grlib::CGLibTextureBuffer m_texture;  // 0x18
     DrResMdoSeamMemObj* m_memObj;         // 0x88: the image (createTexture)
     DrResMdoSeamMemObj* m_heightMemObj;   // 0x90: the height image (createHeightMoveTexture)
