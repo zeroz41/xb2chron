@@ -168,8 +168,7 @@ void GfGameTarget::update(const fw::UpdateInfo& info) {
 void GfGameTarget::updateImpl(const fw::UpdateInfo& info) {
     if (m_nearHold) {
         m_nearTimer = info.m_deltaTime + m_nearTimer;
-        // Switch 2 checks the list's count but not the entry it finds
-        const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);
+        const Param* param = getParam();
         if (m_nearTimer >= param->m_resetKeyTime) {
             btl::BattleGlobal::get()->NotifyShiftTimeOver();
         }
@@ -184,7 +183,7 @@ void GfGameTarget::updateImpl(const fw::UpdateInfo& info) {
         notifyTarget();
         m_fsm.setState(0);
     }
-    const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);  // as above
+    const Param* param = getParam();
     if (m_fading) {
         m_fadeTimer = info.m_deltaTime + m_fadeTimer;
         if (m_fadeTimer >= param->m_fadeTime) {
@@ -283,8 +282,7 @@ void GfGameTarget::startNearTarget() {
 
 void GfGameTarget::judgeNearTarget() {
     if (m_nearHold) {
-        // Switch 2 checks the list's count but not the entry it finds
-        const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);
+        const Param* param = getParam();
         if (m_nearTimer < param->m_resetKeyTime) {
             if (!(btl::UIManager::get()->m_leaderInBattle && btl::BattleGlobal::get()->IsPlayerAutoOperate()) &&
                 !btl::BattleGlobal::get()->IsPause(-1) && !GfMenuManager::isOpenCommonWindow()) {
@@ -509,7 +507,7 @@ void GfGameTarget::StateAutoTarget::onStep(void* owner, const void* arg) {
 }
 
 void GfGameTarget::StateAutoTarget::update(GfGameTarget* owner, const fw::UpdateInfo& info) {
-    if (owner->m_reqSelectLeft | owner->m_reqSelectRight | owner->m_reqNearTarget) {
+    if (owner->m_reqSelectLeft || owner->m_reqSelectRight || owner->m_reqNearTarget) {
         owner->setTargetNearestEnemy(*GfGameSearchObj::getObj(owner->m_enemySearch));
         if (owner->m_target != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             requestState(2);
