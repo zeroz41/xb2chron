@@ -24,7 +24,7 @@ static inline void vmRetIntSet(VMThread* pThread, int value) {
 }
 
 // evt_lgt.playMotion
-static int fn_7100661A68(VMThread* pThread) {
+static int fn_710075D310(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int frame = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     event::Object* obj = mm::mtl::Singleton<event::ObjectManager>::getPtr()->m_current->m_active;
@@ -35,7 +35,7 @@ static int fn_7100661A68(VMThread* pThread) {
 }
 
 // evt_lgt.setPos
-static int fn_7100661B40(VMThread* pThread) {
+static int fn_710075D410(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int x = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int y = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -49,7 +49,7 @@ static int fn_7100661B40(VMThread* pThread) {
 }
 
 // evt_lgt.setRot
-static int fn_7100661C8C(VMThread* pThread) {
+static int fn_710075D580(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int x = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int y = vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -65,9 +65,9 @@ static int fn_7100661C8C(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73498).
 static VMPluginFunc s_evtlgtPlugin[] = {
-    {"playMotion", fn_7100661A68},
-    {"setPos", fn_7100661B40},
-    {"setRot", fn_7100661C8C},
+    {"playMotion", fn_710075D310},
+    {"setPos", fn_710075D410},
+    {"setRot", fn_710075D580},
     {nullptr, nullptr},
 };
 
@@ -76,7 +76,7 @@ void pluginEvtLgtRegist() {
 }
 
 // evt_obj.select
-static int fn_7100661E00(VMThread* pThread) {
+static int fn_710075D720(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     if (mm::mtl::PtrSingleton<event::Manager>::sys()->checkLanguageMode()) {
         event::Param param;
@@ -88,7 +88,7 @@ static int fn_7100661E00(VMThread* pThread) {
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B734D8).
 static VMPluginFunc s_evtobjPlugin[] = {
-    {"select", fn_7100661E00},
+    {"select", fn_710075D720},
     {nullptr, nullptr},
 };
 

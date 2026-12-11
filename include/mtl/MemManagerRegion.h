@@ -70,6 +70,10 @@ public:
     // nothing to do in this build (0x7100BD7BC0, a ret, right after the constructor; the region's destructor calls
     // it on its member. The symbols name that address AllocatorWrapper::clear; the call is a member destructor's)
     ~AllocatorWrapper();
+    // Switch 2: the allocator's slot 16 answer for p (DlAllocator::fn_7100BD7A30), 0 without an allocator. 0x7100BD7BD0,
+    // right after the destructor, in 2.0.0's AllocatorWrapper forwarder form (getAllocSize, hasMemory: test, then
+    // tail call); the callers in 0x710072FBB0.. pass a region's m_wrapper. The name is not known
+    unsigned long fn_7100BD7BD0(const void* p) const;
 
     IMemAllocator* m_allocator;  // 0x0
     void* m_memory;  // 0x8 (initialize's p)

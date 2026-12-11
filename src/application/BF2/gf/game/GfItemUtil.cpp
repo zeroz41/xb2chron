@@ -123,10 +123,10 @@ int GfItemUtil::getCountByItemCategory(unsigned int category) {
 }
 
 bool GfItemUtil::addItemBox(unsigned int item, int count) {
-    return fn_71002FA968(item, count, false, GfItemHandle());
+    return fn_710035E990(item, count, false, GfItemHandle());
 }
 
-bool GfItemUtil::fn_71002FA968(unsigned int item, int count, bool silent, GfItemHandle handle) {
+bool GfItemUtil::fn_710035E990(unsigned int item, int count, bool silent, GfItemHandle handle) {
     if (count > 0 && GfDataItem::isNoMultiple(item)) {
         return false;
     }
@@ -792,7 +792,7 @@ int GfShopUtil::execSell(unsigned int item, unsigned int num, unsigned int shop,
     ItemPrice price;
     GfItemUtil::getPrice(price, item, shop);
     if (handle.m_handle != 0) {
-        GfItemUtil::fn_71002FA968(item, 1, false, handle);
+        GfItemUtil::fn_710035E990(item, 1, false, handle);
     } else {
         GfItemUtil::addItemBox(item, -num);
     }
@@ -1026,7 +1026,7 @@ void GfPouchUtil::updatePouch(unsigned int driver, unsigned int pouch, const SDa
     SDataPouch work = data;
     work.remainTime -= info.m_deltaTime;
     if (work.remainTime <= 0.0f) {
-        if (fn_71002FDB88(driver, pouch, work)) {
+        if (fn_7100362B60(driver, pouch, work)) {
             SCOM_POPUP::createPouch(driver, data.itemId, 1);
             SCOM_FIELD_VOICE::createPouchAutoAdd(data.itemId, driver);
         } else {
@@ -1036,7 +1036,7 @@ void GfPouchUtil::updatePouch(unsigned int driver, unsigned int pouch, const SDa
     GfDataDriver::setPouchData(driver, pouch, work);
 }
 
-bool GfPouchUtil::fn_71002FDB88(unsigned int driver, unsigned int pouch, SDataPouch& data) {
+bool GfPouchUtil::fn_7100362B60(unsigned int driver, unsigned int pouch, SDataPouch& data) {
     unsigned int item = data.itemId;
     if (GfItemBox::get()->countItem(item) == 0) {
         SCOM_POPUP::createPouch(driver, data.itemId, 0);
@@ -1113,7 +1113,7 @@ void GfPouchUtil::setPouch(unsigned int driver, unsigned int pouch, const SDataP
     }
     work.remainTime = 0.0f;
     if (item != 0) {
-        fn_71002FDB88(driver, pouch, work);
+        fn_7100362B60(driver, pouch, work);
     }
 }
 

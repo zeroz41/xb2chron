@@ -15,12 +15,12 @@ public:
     BgmManager();  // out of line (Singleton<BgmManager>::getPtr calls it)
     void play(const char*, float, float, float, float, float, float, float, bool, float);
     void changeVolume(float, float);
-    void clear();  // 1.0.0 symbol; 3.0.1 keeps only OnEventProc's inlined copies
+    void clear();  // 1.0.0 symbol; out of line on Switch 2 (0x71000CA610, OnEventProc's messages 1 and 2)
     void update();  // OnEventProc runs it (3.0.1 symbol)
     void render();  // OnEventProc runs it (3.0.1 symbol)
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     // fields the constructor initializes; what they hold is not known yet
-    unsigned int pad_10;
+    unsigned int m_flags;  // a bit set its code tests and sets (the name is not the original's)
     unsigned int pad_14;
     mm::mtl::FixStr<64> pad_18;
     // the volume changeVolume last asked for, clamped to 0..1; the name is not the original's

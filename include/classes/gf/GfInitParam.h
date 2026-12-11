@@ -27,7 +27,7 @@ public:
         : m_createType(GF_CREATE_TYPE_0), pad_c(kind), pad_40(value40), m_objId(0), m_bdat(nullptr), pad_20(-1), pad_24(0),
           pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f), m_hasTransform(false),
           pad_81(true), pad_82(0), pad_83(false), pad_84(0), pad_44(0), pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
-          pad_38(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
+          m_parentHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
 
     // what the object is made for: GfAssetFactory picks the event (2, 3, 11), salvage (9, 13) and UI (6, 7, 12)
     // setups by it (the name is not the original's)
@@ -58,7 +58,10 @@ public:
     unsigned char pad_3d[0x3e - 0x3d];
     unsigned short pad_44;  // 0x3e (GfObjFactory::createGmkMapObj's "Priority")
     GF_OBJ_HANDLE* pad_30;  // 0x40
-    GF_OBJ_HANDLE* pad_38;
+    // the object the new one belongs to, -1 for none: GfObjFactory keeps it as the info's m_subHandle (and has
+    // GfObjManager::addFollowObj follow it) and mounts blades and weapons on it; Switch 2's GfGameParty::entryHandle
+    // takes a create-type-2 weapon's GfWeapon from it (the name is not the original's)
+    GF_OBJ_HANDLE* m_parentHandle;
     mm::Vec3 m_initialPos;  // 0x50
     mm::Vec3 pad_70;  // 0x60
 };

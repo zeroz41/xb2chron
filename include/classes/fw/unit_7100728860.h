@@ -1,9 +1,16 @@
 #ifndef CLASSES_FW_UNIT_7100728860_H
 #define CLASSES_FW_UNIT_7100728860_H
 
+#include <unordered_map>
+#include "ml/StlCustomAllocator.h"
+#include "mm/threading/SpinLock.h"
+
 namespace fw { class UpdateInfo; }
 namespace mtl { class ALLOC_HANDLE; }
-namespace mm { class Mat44; }
+namespace mm { class Mat44; class Vec3; }
+namespace csvb { class CCsvbData; }
+#include "mm/mtl/FixStr.h"
+#include "mm/mtl/FixedVector.h"
 
 // Switch 2's sound system, part 1 (split unit ui/UICtrlRoll at 0x7100728860, which holds no UI code): free functions
 // fw::SoundManager calls where Switch 1 called its ISoundDriver. Unnamed: the names are placeholders.
@@ -32,6 +39,141 @@ struct SoundPlayParam {
     SoundCategory m_category;  // 0x108
     int m_param;  // 0x10C: playBgm's int parameter, -1 otherwise
 };
+// a sound the library plays, by its handle (the value of SoundLibrary::m_instances: 0x1B0 bytes, 16-byte aligned;
+// the emplace copies it whole). Only the fields the handle queries read are named; the type's and fields' names are
+// not the original's
+struct alignas(16) SoundInstance {
+    int m_state;  // nonzero while the sound exists (fn_710072AC40, SoundManager::isValid's)
+    unsigned char pad_4[0x54];
+    float m_volume;  // 0x58: fn_710072BA40 (SoundManager::getVolume's), 0 without the sound
+    unsigned char pad_5c[0x4];
+    float m_playTime;  // 0x60: fn_710072B380 (getPlayTime's), 0 without the sound
+    unsigned char pad_64[0x8];
+    SoundCategory m_category;  // 0x6C: fn_710072C500 (SoundManager::setCategory's) stores it
+    unsigned char pad_70[0x8];
+    // 0x78: set with a new category (fn_710072C500), a volume fade (fn_710072B640) or a category volume
+    // (fn_710072C3C0)
+    bool m_paramChanged;
+    unsigned char pad_79[0x3];
+    float m_totalTime;  // 0x7C: fn_710072B4C0 (getTotalTime's), -1 without the sound
+    unsigned char pad_80[0x120];
+    // 0x1A0: state bits. 0x20 and 0x40 are pause states: fn_710072B100 (isPause) is true when either is set,
+    // fn_710072AE60 (pause / pauseAll) tests and clears 0x20 when it resumes
+    unsigned int m_flags;
+    unsigned char pad_1a4[0xC];
+};
+// the volume of a sound category in SoundLibrary::m_categoryVolumes (fn_710072C3C0 sets it; the names are not the
+// original's)
+struct SoundCategoryVolume {
+    unsigned int pad_0;
+    float m_current;  // the volume the category plays at
+    float m_target;  // the volume it fades to, clamped to 0..1
+    int m_fadeFrames;  // the frames of the fade: 1 sets the volume at the next update
+};
+// a bank of SoundLibrary::m_banks (0x38 bytes; fn_710072CC40 fills it). The names are not the original's
+struct SoundBank {
+    int m_param;  // what fn_710072CC40's caller passes with the name
+    unsigned int m_bankId;  // the engine's id for the loaded bank
+    // bit 0: loaded (fn_710072E080 sets it; fn_710072CC40 sets it at once for its flag); bit 1 without bit 0: the
+    // load failed and fn_7100730EA0 retries it
+    unsigned int m_flags;
+    int m_requests;  // the loads asked of this name; fn_710072D040 unloads the bank at 0
+    mm::mtl::FixStr<32> m_name;  // the bank's file name
+    // 0x34: seconds since a failed load (fn_710072CC40 starts it at 0; fn_7100730EA0 retries the load each 0.5 s
+    // and keeps counting)
+    float m_retryTime;
+};
+// a finished bank load SoundLibrary::fn_710072E100 queues: the engine's bank id and result (the names are not the
+// original's)
+struct SoundBankResult {
+    SoundBankResult(unsigned int bankId, int result) : m_bankId(bankId), m_result(result) {}
+    unsigned int m_bankId;
+    int m_result;
+};
+// the sound system's object (0x139D0 bytes; fn_7100728870 makes it, its constructor is fn_710072E4F0). Only the
+// sound table is named; the type's and fields' names are not the original's
+class SoundLibrary {
+public:
+    typedef std::unordered_map<unsigned long, SoundInstance, std::hash<unsigned long>, std::equal_to<unsigned long>,
+                               ml::StlCustomAllocator<std::pair<const unsigned long, SoundInstance>>>
+        InstanceMap;
+    typedef std::unordered_map<unsigned int, SoundBank, std::hash<unsigned int>, std::equal_to<unsigned int>,
+                               ml::StlCustomAllocator<std::pair<const unsigned int, SoundBank>>>
+        BankMap;
+    unsigned char pad_0[0xF4];
+    // 0xF4: a time in seconds SoundManager::fn_710019A6A0 sets by its kind (0, 8/60 or 16/60) through
+    // fn_710072E4D0; the constructor zeroes it (the name is not the original's)
+    float m_kindTime;
+    // 0xF8: the playing sounds by handle (the constructor gives its allocators the library's memory handle,
+    // lbl_71011BEFC4, and a load factor of 1)
+    InstanceMap m_instances;
+    unsigned char pad_130[0xA108];
+    // 0xA238: the BGM volume table (Switch 1's SoundSsdDriver::m_bgmVolumes; fn_710072E450 reloads it)
+    csvb::CCsvbData* m_bgmVolumes;
+    // 0xA240: the volume of each sound category (0..17; the constructor sets them all to 1)
+    SoundCategoryVolume m_categoryVolumes[18];
+    unsigned char pad_a360[0x120];
+    // 0xA480: taken around the sound table's queries and changes (fn_710072B100, fn_710072AE60)
+    mm::threading::SpinLock m_instanceLock;
+    // 0xA484: taken around the bank table's changes (fn_710072CC40)
+    mm::threading::SpinLock m_bankLock;
+    unsigned char pad_a488[0x40];
+    // 0xA4C8: the banks by their name's id (fn_710072CC40 adds one per new name and counts the requests)
+    BankMap m_banks;
+    unsigned char pad_a500[0x9058];
+    // 0x13558: the bank loads the engine finished, by its callback fn_710072E100 (bank id and result)
+    mm::mtl::FixedVector<SoundBankResult, 128> m_bankResults;
+    // 0x13960: taken around m_bankResults and the bank callbacks' changes (fn_710072E100, fn_710072E080)
+    mm::threading::SpinLock m_bankResultLock;
+    unsigned char pad_13964[0x6C];
+
+    // the engine's bank callbacks (bank id, the bank's memory, the result, the library as the cookie): fn_710072E080
+    // marks the bank of that id loaded (fn_710072D640's loads), fn_710072E100 queues the result in m_bankResults
+    // (fn_710072CC40's loads), fn_710072E180 does nothing (fn_710072D040's unloads)
+    static void fn_710072E080(unsigned int bankId, const void* memory, int result, void* cookie);
+    static void fn_710072E100(unsigned int bankId, const void* memory, int result, void* cookie);
+    static void fn_710072E180(unsigned int bankId, const void* memory, int result, void* cookie);
+    // whether the sound of that handle is paused (fn_710072B0E0's, SoundManager::isPause)
+    bool fn_710072B100(unsigned long handle);
+    // resumes the paused sound of that handle over fadeMs milliseconds (fn_710072AD90 and fn_710072B280 with
+    // pause false; it takes m_instanceLock itself)
+    void fn_710072AE60(unsigned long handle, int fadeMs);
+    // pauses the sound of that handle over fadeMs milliseconds (fn_710072AD90 and fn_710072B280 with pause true,
+    // m_instanceLock held around it)
+    void fn_7100731A40(unsigned long handle, int fadeMs);
+    // sets the volume of the sound of that handle (0..1) over fadeMs milliseconds (fn_710072B5F0, fade >= 1 ms)
+    void fn_710072B640(unsigned long handle, float volume, int fadeMs);
+    // sets the volume of the sound of that handle at once (fn_710072B5F0 without a fade)
+    void fn_710072B7C0(unsigned long handle, float volume);
+    // sets the pitch of the sound of that handle (fn_710072BB70, SoundManager::setPitch's; fn_710072C480 per sound
+    // of a category)
+    void fn_710072BBA0(unsigned long handle, float pitch);
+    // sets the position of the sound of that handle (fn_710072BDC0, SoundManager::setPos's)
+    void fn_710072BDE0(unsigned long handle, const mm::Vec3& pos);
+    // sets up a sound category: its name and volume (fn_710072C120, SoundManager::initialize's)
+    void fn_710072C140(int category, float volume, const char* name);
+    // whether the sound of that handle loops (fn_710072C630, SoundManager::isLoop's)
+    bool fn_710072C660(unsigned long handle);
+    // moves the sound of that handle to time seconds; false without the sound or under 1 ms (fn_710072CA10)
+    bool fn_710072CA40(unsigned long handle, float time);
+    // loads a bank by name ("<name>.bnk"), counting the requests of a loaded one; param is stored with it. Flag set:
+    // a synchronous load, marked loaded at once; otherwise fn_710072E100 gets the result. Returns the bank's id, 0
+    // when it did not load (fn_710072CC10 passes false and 0; the last argument is not read). The name is likely a
+    // plain const char* (fn_710072E1C0 passes "Voice_*.bnk" literals): kept as the tree's until the body lands
+    unsigned int fn_710072CC40(int param, const mm::mtl::FixStr<128>& bank, bool flag, int unused);
+    // releases a request of the bank of that name; at the last one it unloads the bank (callback fn_710072E180) and
+    // drops it from m_banks (fw::fn_710072CEC0)
+    void fn_710072D040(const char* bank);
+    // retries the asynchronous loads that failed (no id, m_flags 2) every 0.5 s of their m_retryTime; a load the
+    // engine refuses drops the bank (fn_71007289A0, the library's update, last before the voices)
+    void fn_7100730EA0(const UpdateInfo& info);
+    // whether the bank of that name is loaded (fn_710072D490)
+    bool fn_710072D4C0(const mm::mtl::FixStr<128>& bank);
+    // fn_710072E190's: hands the library SoundManager::setupGameType's flag
+    void fn_710072E1C0(bool flag);
+};
+// the sound system's object, null until fn_7100728870 makes it (lbl_71011BEFC8; the name is not the original's)
+extern SoundLibrary* s_soundLibrary;
 // plays a stream ("stream/" names under "/bgm/", "/event/", "/blade/" or "/voice/"): SoundManager::playBgm's; the
 // handle, ~0 for none. paused: SoundManager::playBgm's flag, or the manager paused; the last argument is 0 at every
 // call and not read

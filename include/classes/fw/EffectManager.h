@@ -39,6 +39,8 @@ namespace ml { class DrMdlBase; }
 namespace ml { class Scn; }
 namespace mm { namespace mtl { class IAllocator; } }
 namespace grlib { class CGLibTextureBuffer; }
+namespace anm { class ThreadPool; }
+namespace anm { class JobQueue; }
 
 namespace fw {
 // effect categories (setCategory hands one to effect::SystemManager::es_set_category)
@@ -86,6 +88,9 @@ public:
     virtual void updateLayer(fw::UpdateInfo const&, unsigned int);  // slot 5
     virtual void updateLayerPost(fw::UpdateInfo const&, unsigned int);  // slot 6
     virtual void tail(fw::UpdateInfo const&, bool);  // slot 7
+    // Switch 2: Framework::tail's call on frames the DevGraph gate skips: the part of tail that destroys a pending
+    // effect system and, unpaused, flips its frame bit
+    void fn_7100170860(fw::UpdateInfo const& info, bool pause);
     virtual void begin();  // slot 8
     virtual void end();  // slot 9
     virtual void apply(ml::IDrDrawWorkInfo const*);  // slot 10
@@ -96,7 +101,7 @@ public:
     virtual void lastRender(ml::IDrDrawWorkInfo const*);  // slot 14
     virtual void blurRender(ml::IDrDrawWorkInfo const*);  // slot 15
     virtual void finalRender(ml::IDrDrawWorkInfo const*);  // slot 16
-    // 2.0.0's symbols name them. What they do: requestDestroy sets pad_2fdb and pad_2fd7 to 1 and pad_2fda to 0;
+    // 2.0.0's symbols name them. What they do: requestDestroy sets pad_2fdb and pad_2fd7 to 1 and m_destroySystem to 0;
     // isDestryed is true while pad_2fdb is 0; requestLoad sets pad_2fdc to 1; isLoaded is true while pad_2fdc is 0.
     void requestDestroy();
     bool isDestryed();
@@ -179,7 +184,9 @@ public:
     // a light's parameters from a LgtParam (the parameter names are not the original's)
     static void setLgtParam(unsigned int type, void* lgt, void* param);
     static void debugRenderer(void* data);
-    // hands the effect library these callbacks and creates its effect::SystemManager (once: not while pad_2fda is
+    // 2.0.0's symbols name it; empty in the release build (the parameter's name is not the original's)
+    void setPerfLoggingCsv(bool enable);
+    // hands the effect library these callbacks and creates its effect::SystemManager (once: not while m_destroySystem is
     // set or a manager exists); apply calls it
     void efSystemStart(const ml::IDrDrawWorkInfo* info);
     // an effect resource (efb) by name: from pack first, else from the common packs (null for none)
@@ -214,7 +221,9 @@ public:
     void remove(unsigned int handle);
     // EffectCasterBase's destructor drops the caster with these
     void remove(EffectCasterBase* caster);
-    void removeCaster(EffectCasterBase* caster);
+    // Switch 2 adds the flag: true (the destructor) erases and deletes the caster's EffectCasterSend, false (tail)
+    // only removes it from the effect system (the parameter's name is not the original's)
+    void removeCaster(EffectCasterBase* caster, bool destroy);
     void dead(unsigned int handle);
     // copies the volume fade parameters of type into params; false when there are none
     bool getVolumeFadeParam(unsigned int type, ml::VolumeFadeParams& params);
@@ -265,9 +274,10 @@ public:
     // scene's ScnRenderDrSys; the names are not the original's)
     mm::mtl::IAllocator* m_allocator;
     // SW2 has two more words here: its constructor (0x710016AF40) zeroes 0x40 and 0x48 and stores the scene at 0x50,
-    // m_casterGroups follows at 0x58 (changeLayerCaster) (the names are not the original's)
-    unsigned long pad_40;
-    unsigned long pad_48;
+    // m_casterGroups follows at 0x58 (changeLayerCaster). As AnimationManager's pair: the destructor waits for the
+    // pool (slot 3), deletes the queue (0x140 bytes), then the pool (the names are not the original's)
+    anm::ThreadPool* m_threadPool;
+    anm::JobQueue* m_jobQueue;
     ml::Scn* m_scn;
     mm::mtl::FixedArray<CasterGroup, 32> m_casterGroups;  // by layer (changeLayerCaster moves a send between them)
     // packs and data by name, each in an allocator-backed std::unordered_map (the names are not the original's)
@@ -296,12 +306,11 @@ public:
     mm::mtl::FixedVector<ResourceEntry, 128> m_rimBloomResources;  // 0xFA8
     mm::mtl::FixedVector<ResourceEntry, 128> m_vtxParticleResources;  // 0x17B0
     // one of the common effect packs commonLoaded requests: its resource and, once loaded, its pack (the names are not
-    // the original's). The destructor releases both by hand and its FixedVector clears destroy nothing, so the
-    // original's element is trivially destructible (a raw pointer here loses search/createHateRing* by 2 words of
-    // latch order)
+    // the original's). The destructor releases both by hand (the pack first) and the FixedVector's own destructor
+    // destroys nothing (it only clears the size), so the element is trivially destructible: two counted pointers
     struct CommonPack {
         RenderResource* m_resource;
-        mm::mtl::IntrusivePtr<EffectPack> m_pack;
+        EffectPack* m_pack;
     };
     mm::mtl::FixedVector<CommonPack, 128> m_commonPacks;  // 0x1FB8 (the name is not the original's)
     int m_loadState;  // commonLoaded's step (it switches on it; the name is not the original's)
@@ -319,7 +328,9 @@ public:
     // unit reads it (the name is not the original's)
     bool m_gfManagerFlag;
     unsigned char m_tailFlip;  // tail flips it between 0 and 1 every frame (the name is not the original's)
-    unsigned char pad_2fda;  // requestDestroy clears it
+    // requestDestroy clears it; while set, tail and fn_7100170860 destroy the effect system and efSystemStart makes
+    // none (the name is not the original's)
+    unsigned char m_destroySystem;
     unsigned char pad_2fdb;  // requestDestroy sets it, isDestryed tests it
     unsigned char pad_2fdc;  // requestLoad sets it, isLoaded tests it
     unsigned char pad_2fdd[0x3];
@@ -334,34 +345,39 @@ public:
     // 0 stays unused: handle 0 is none); updateKizunaLine sets its two ends and its count (the names are not the
     // original's)
     struct KizunaWork {
-        // EffectManager's destructor inlines it: term, then m_object's release
-        ~KizunaWork() { term(); }
+        // out of line on Switch 2 (as in 2.0.0's symbols): the gravity, the effect handles, the parameter, the flags
+        // and the pointers
+        KizunaWork();
+        // out of line on Switch 2 (EffectManager's destructor calls it): term, then m_object's release
+        ~KizunaWork();
+        // the line straight along z from the origin (points i * 0.05 apart), at rest, its phase random
         void init();
         void term();
         void update();
 
-        unsigned char pad_0[0x4];
+        // the field names below are inferred from init and 2.0.0's KizunaWork::update (a rope of 20 points pulled
+        // to m_segmentLength apart); none is the original's
+        float m_gravity;  // update adds m_gravity * -0.98 to each point's y (0.005 from the constructor)
         unsigned int m_count;  // updateKizunaLine keeps it within 1..6
         unsigned char pad_8[0x8];
         mm::Vec3 m_start;
         mm::Vec3 m_end;
-        // init sets the first two to (0, 0, i * 0.05) and clears the third, 20 points each
-        mm::Vec3 pad_30[20];
-        mm::Vec3 pad_170[20];
-        mm::Vec3 pad_2b0[20];
+        mm::Vec3 m_points[20];      // update moves them by m_velocities, then pulls neighbours together
+        mm::Vec3 m_prevPoints[20];  // update keeps the points it started from here
+        mm::Vec3 m_velocities[20];  // update: (point - previous point) * 0.85
         // the line's effect handles: term fades each still set out (es_fade_core -1, as EffectManager::remove) and
         // clears it (the name is not the original's)
         unsigned int m_effects[8];
-        mm::Vec3 pad_410;  // init copies pad_440 in
-        mm::Vec3 pad_420;  // init copies the last of pad_30 in
+        mm::Vec3 m_param;      // init copies m_initParam in
+        mm::Vec3 m_tailPoint;  // init copies the last of m_points in
         unsigned char pad_430[0x10];
-        mm::Vec3 pad_440;
-        float pad_450;  // init: the distance between pad_30's first two points
-        float pad_454;  // init: ml::mtRandf1() times pi
-        bool pad_458;   // init clears it
+        mm::Vec3 m_initParam;  // (0, 0.5, 0.5) from the constructor
+        float m_segmentLength;  // init: the distance between the first two points
+        float m_time;           // init: ml::mtRandf1() times pi; update counts it up by 1
+        unsigned char m_frameCount;  // init clears it; update counts it up to 20
         bool m_inUse;  // createKizunaLine takes a work whose flag is clear and sets it (the name is not the original's)
         bool m_activeFlag;  // init sets it; SW2 fn_7100174300 sets it on every work in use (the name is not the original's)
-        bool pad_45b;   // init sets it
+        bool m_resetPoints;  // init and the constructor set it; update lays the points out from m_start to m_end and clears it
         unsigned char pad_45c[0x4];
         // a counted object the work's destructor releases, null from the constructor (the name is not the original's)
         mm::mtl::IntrusivePtr<mm::mtl::ReferenceObject> m_object;

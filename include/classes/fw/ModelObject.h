@@ -16,10 +16,9 @@ namespace fw {
 class ModelObject : public ::fw::ModelManager::Element {
 public:
     struct ModelSetup {
-        // gf::GfComModel::setup's: zeroes, -1 at 0x28 and a scale of 1 (byte 0x27 is left as it was)
-        ModelSetup()
-            : scn(nullptr), resource(nullptr), name(nullptr), altName(nullptr), arg(0), pad_24(), keepScale(false),
-              pad_28(-1), layer(0), scale(1.0f) {}
+        // gf::GfComModel::setup's: on Switch 2 it zeroes altName to keepScale and stores -1 at 0x28 only (scn,
+        // resource, name, layer and scale are left for the caller; byte 0x27 is left as it was)
+        ModelSetup() : altName(nullptr), arg(0), pad_24(), keepScale(false), pad_28(-1) {}
         ml::Scn* scn;  // the scene the model is made in
         const void* resource;  // createMdl's resource
         const char* name;  // createMdl's name when altName is null
@@ -43,6 +42,9 @@ public:
     void changeLayer(unsigned int layer);
     bool isRender() const;
     void setScale(float scale);
+    // Switch 2: passes the flag to its model's resource info (ml::ScnObjAccResMdlInfo::fn_71007AF2F0) and the model
+    // (ml::ScnObjModel::fn_7100BBDA00), as update does when it shows or hides the nodes; gf::GfComModel calls it
+    void fn_7100186DD0(bool on);
     mm::mtl::IAllocator* m_allocator;  // create's
     ml::Scn* m_scn;  // the setup's scene: the destructor gives m_model back to it
     ml::ScnObjModel* m_model;  // getInterface returns it

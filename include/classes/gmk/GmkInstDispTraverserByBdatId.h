@@ -18,9 +18,9 @@ public:
             return;
         }
         if (pad_d) {
-            fn_71005D3C54(gmk, true, false);
+            fn_71006C5640(gmk, true, false);
         } else {
-            fn_71005D3C54(gmk, false, m_disp);
+            fn_71006C5640(gmk, false, m_disp);
         }
         m_traversed = true;
     }

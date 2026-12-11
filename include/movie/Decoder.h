@@ -138,10 +138,21 @@ void SetAllocator(void* (*allocate)(unsigned long size, unsigned long alignment,
                   void* (*reallocate)(void* address, unsigned long size, void* userPtr), void* userPtr);
 void SetCoreMask(unsigned long coreMask);
 
-// the Switch 2 SDK's decoders (only Finalize is reached: the movie player's Finalize calls them)
+// a decoded video frame (the Switch 2 VideoHandler acquires them from its decoder; the results are the library's
+// status codes)
+class VideoFrame {
+public:
+    int GetEndOfStreamState(bool* endOfStream);
+    int GetTimeStamp(nn::TimeSpan* timeStamp);
+    int SetEndOfStreamState(bool endOfStream);
+};
+
+// the Switch 2 SDK's decoders (the movie player's Finalize calls Finalize; VideoHandler acquires and releases frames)
 class VideoDecoder {
 public:
     void Finalize();
+    int AcquireVideoFrame(VideoFrame** frame);
+    int ReleaseVideoFrame(VideoFrame* frame);
 };
 class AudioDecoder {
 public:

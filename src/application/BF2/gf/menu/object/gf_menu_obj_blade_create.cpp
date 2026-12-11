@@ -158,6 +158,15 @@ void GfMenuObjBladeCreate::changePage(unsigned int handle, PageContext* context,
     }
 }
 
+unsigned short GfMenuObjBladeCreate::isValidCrystal(unsigned int crystal) {
+    GfMenuDriverList* drivers = m_pageContext.m_driverList;
+    unsigned int driver = drivers->getContents(drivers->getIndex(false)).m_driver;
+    if (crystal == 0xAFCD && driver != 6) {
+        return 0xD4;
+    }
+    return GfItemUtil::isValidCrystal(crystal) ? 0 : 0xA9;
+}
+
 void GfMenuObjBladeCreate::updateIdea(bool keep) {
     int levels[4] = {0, 0, 0, 0};
     GfMenuReference::resetDriverAddIdeaLv();
@@ -353,8 +362,8 @@ void GfMenuObjBladeCreate::DriverSelectListener::reciveEvent(const ui::EventData
             m_owner->nextPage(acc.m_handle, m_context, true);
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
             {
-                GfMenuDriverList* list = m_context->m_driverList;
                 GfMenuModelView* view = m_context->m_modelView;
+                GfMenuDriverList* list = m_context->m_driverList;
                 view->sendObjectCommand(view->findGfObj(3, list->getContents(list->getIndex(false)).m_driver),
                                         "C_reachout_00");
             }
@@ -407,9 +416,11 @@ void GfMenuObjBladeCreate::DriverSelectListener::reciveEvent(const ui::EventData
         if (!m_owner->pad_11B4) {
             GfMenuObjMainMenu2::setCloseKeyEnable(true);
         }
-        list = m_context->m_driverList;
-        GfMenuModelView* view = m_context->m_modelView;
-        view->sendObjectCommand(view->findGfObj(3, list->getContents(list->getIndex(false)).m_driver), "C_idle");
+        {
+            GfMenuModelView* view = m_context->m_modelView;
+            GfMenuDriverList* list = m_context->m_driverList;
+            view->sendObjectCommand(view->findGfObj(3, list->getContents(list->getIndex(false)).m_driver), "C_idle");
+        }
         if (m_owner->m_bgm == SoundHandle::kNone) {
             m_owner->m_bgm = GfMenuObjUtil::playBGM(0x14, false, fw::SoundCategory(0x11));
         }
@@ -459,12 +470,8 @@ void GfMenuObjBladeCreate::CrystalSelectListener::reciveEvent(const ui::EventDat
             GfMenuDriverList* drivers = m_owner->m_pageContext.m_driverList;
             unsigned int driver = drivers->getContents(drivers->getIndex(false)).m_driver;
             if (!GfItemUtil::isValidCrystal(crystal) || (crystal == 0xAFCD && driver != 6)) {
-                drivers = m_owner->m_pageContext.m_driverList;
-                driver = drivers->getContents(drivers->getIndex(false)).m_driver;
-                if (crystal == 0xAFCD && driver != 6) {
-                    GfMenuManager::openCommonWindow(0xD4);
-                } else if (!GfItemUtil::isValidCrystal(crystal)) {
-                    GfMenuManager::openCommonWindow(0xA9);
+                if (unsigned short window = m_owner->isValidCrystal(crystal)) {
+                    GfMenuManager::openCommonWindow(window);
                 } else {
                     GfMenuObjUtil::playSECommon(2);
                 }
@@ -796,8 +803,8 @@ bool GfMenuObjBladeCreate::seqSaveWait() {
 }
 
 bool GfMenuObjBladeCreate::seqCreateStart() {
-    GfMenuDriverList* list = m_pageContext.m_driverList;
     GfMenuModelView* view = m_pageContext.m_modelView;
+    GfMenuDriverList* list = m_pageContext.m_driverList;
     GF_OBJ_HANDLE* driverObj = view->findGfObj(3, list->getContents(list->getIndex(false)).m_driver);
     {
         GfMenuModelView* view = m_pageContext.m_modelView;
@@ -1085,10 +1092,9 @@ bool GfMenuObjBladeCreate::seqCreateSkipToReslt(float deltaTime) {
 }
 
 bool GfMenuObjBladeCreate::seqCreateStartDriver(float deltaTime) {
-    GfMenuDriverList* list = m_pageContext.m_driverList;
     GfMenuModelView* view = m_pageContext.m_modelView;
-    unsigned int driver = list->getContents(list->getIndex(false)).m_driver;
-    view->sendObjectCommand(view->findGfObj(3, driver), "C_hold_00");
+    GfMenuDriverList* list = m_pageContext.m_driverList;
+    view->sendObjectCommand(view->findGfObj(3, list->getContents(list->getIndex(false)).m_driver), "C_hold_00");
     GfMenuObjUtil::playSE("se_fld_allmap_711");
     return true;
 }

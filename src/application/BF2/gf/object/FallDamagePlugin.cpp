@@ -73,7 +73,7 @@ void FallDamagePlugin::onDeactivate() {
     if (damage == 0) {
         return;
     }
-    GfObj* obj = static_cast<GfObj*>(property->m_owner);
+    GfObj* obj = property->getObj();
     MsgObjectDamage msg(damage, 1);
     msg.m_fallHeight = height;
     msg.m_showDamage = !GfGameManager::isEvent(false) && !GfGameManager::isTalking();

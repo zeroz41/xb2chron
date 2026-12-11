@@ -7,9 +7,9 @@ are checked by SHA-256 before and after. `xc2.project.json` names them, and zkit
 keeps the patched copy next to the download.
 
 These are workarounds fitted to this game, not known facts about the fork. Each one was kept because it matched more
-functions across the whole game and lost none. Two of them (`v1_width12_store_uops`, `v1_ldp_second_result_latency`)
-use fitted values that no LLVM release has. Replace or drop a rule when better evidence turns up, and gate the build
-as for any other change.
+functions across the whole game and lost none. Three of them (`v1_width12_store_uops`, `v1_ldp_second_result_latency`,
+`v1_mispredict_penalty_10`) use fitted values that no LLVM release has. Replace or drop a rule when better evidence
+turns up, and gate the build as for any other change.
 
 | File | Applies to | Change |
 |---|---|---|
@@ -43,6 +43,9 @@ as for any other change.
 | `no_rev16_any_extend.json` | | a byte-swapped 16-bit value under an any-extend lowers to `rev w8, w8; lsr w8, w8, #16` again, as LLVM 19 did, not `rev16 w8, w8` |
 | `no_csel_one_csinc.json` | | early if-conversion keeps the constant 1 of a select in a register and a `csel` (`mov w8, #1`, `csel w0, w9, w8, ne`), as LLVM 19 did, not `csinc w0, w9, wzr, ne` |
 | `pow2_switch_unreachable_default.json` | | a switch over powers of two whose default is reachable stays a switch on the value, as LLVM 19 left it, not a switch on `cttz(x)` behind a `ctpop(x) == 1` guard |
+| `no_ctpop_pow2_unfold.json` | | a power-of-two test on a popcount stays a popcount, as LLVM 19 and 20 left it (unordered containers' bucket index: the scalar `0x5555...`/`0x0101...` count, `cmp #1; b.hi`), not `sub; tst` on `x & (x - 1)` |
+| `v1_mispredict_penalty_10.json` | | the Neoverse V1 model costs a mispredicted branch 10 cycles, not 11, so a compare chain becomes `cmp` + `ccmp`/`fccmp` only when its second compare is at most 7 cycles deeper, not 8 (hash-table emplace keeps two `b.ne`) |
+| `no_nsw_signed_cmn.json` | | a signed compare with a negated value stays `neg` + `cmp` unless the value is known not to be the minimum, as LLVM 19 and 20 did (`neg w8, w11` ... `cmp w9, w8`, not `cmn w9, w11` because the negation is nsw) |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a

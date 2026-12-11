@@ -14,15 +14,16 @@ namespace mm { namespace mtl {
 
 // N objects of T in place, a flag per slot (mm_mtl/internal/fixed_object_allocator.h; its assertions name the count
 // `m_allocated` and test `valid_pointer(p)`). The class's name follows the file's; it and the other members' names
-// are not the original's. Layout per ml::DevFileArchiveNx::Param (T of 0x118 bytes, N 16).
+// are not the original's. Layout per ml::DevFileArchiveNx::Param (T of 0x118 bytes, N 40 on Switch 2).
 template <typename T, unsigned long N>
 class FixedObjectAllocator {
 public:
     FixedObjectAllocator() : m_allocated(0), m_capacity(N) { m_used.reset(); }
+    // each flag in its word: ml::DevFileArchiveNx::Param's destructor (N 40, 0x7100BA3D20) indexes the word by i >> 5
     ~FixedObjectAllocator() {
         for (unsigned int i = 0; i < m_capacity; i++) {
-            if (m_used.test(i)) {
-                m_used.reset(i);
+            if (m_used.testWord(i)) {
+                m_used.resetAt(i);
             }
         }
         m_allocated = 0;
@@ -50,10 +51,23 @@ public:
     // the object in slot index while the slot is in use, else nullptr (Switch 2's MemManager looks a handle's region
     // up with it; the name is not the original's)
     T* get(unsigned int index) {
-        if (index < N && m_used.testAt(index)) {
-            return reinterpret_cast<T*>(reinterpret_cast<unsigned long*>(m_buffer) + index * static_cast<unsigned int>(sizeof(T) / sizeof(unsigned long)));
+        if (!used(index)) {
+            return nullptr;
         }
-        return nullptr;
+        return at(index);
+    }
+    // whether slot index is in range and in use (Switch 2's MemManager::maxAllocSize and getMemoryInfo test it, then
+    // read the slot with at(); the name is not the original's)
+    bool used(unsigned int index) const {
+        if (index >= N) {
+            return false;
+        }
+        return m_used.testAt(index);
+    }
+    // the object in slot index, unchecked (Switch 2's MemManager::create(ALLOC_HANDLE, ..., file, line) reads its
+    // parent's region with it: no bound or flag test; the name is not the original's)
+    T* at(unsigned int index) {
+        return reinterpret_cast<T*>(reinterpret_cast<unsigned long*>(m_buffer) + index * static_cast<unsigned int>(sizeof(T) / sizeof(unsigned long)));
     }
     // the slot at index constructed, none when it is in use (DevFileTh::Impl::checkValidFile walks the slots from a
     // cursor with it); not written yet
@@ -87,8 +101,8 @@ public:
     unsigned int index_of(const T* p) const {
 #line 86 MM_MTL_FIXED_OBJECT_ALLOCATOR_PATH
         MM_ASSERT(valid_pointer(p));
-        return static_cast<unsigned int>(reinterpret_cast<const unsigned char*>(p) - m_buffer) /
-               static_cast<unsigned int>(sizeof(T));
+        return static_cast<unsigned int>(static_cast<unsigned long>(reinterpret_cast<const unsigned char*>(p) - m_buffer) /
+                                         sizeof(T));
     }
     // whether p is inside the slots (index_of's assertion; the name is the assertion's)
     bool valid_pointer(const T* p) const {

@@ -29,7 +29,7 @@ namespace btl {
 // table 0x7100B3AA08
 class BattleCharacter {
 public:
-    enum ANIM_ID : int;
+    enum ANIM_ID : unsigned char;
     BattleCharacter();
     virtual ~BattleCharacter();  // slot 0
     // 1.0.0's names, from its table (same slots); StateBattleActionBase::BeforeUpdate forwards to the first
@@ -372,6 +372,9 @@ public:
     const char* GetNowAnimationStateName() const;
     // the animation's state name for the character's weapon: no and subNo fill the attack/arts names' numbers
     const char* GetAnimationStateName(ANIM_ID id, int no, int subNo) const;
+    // the length of the current layer-0 animation state in frames at 30 per second (rounded up from .9; 0 without
+    // one)
+    float GetAnimationLengthFrame() const;
     float GetAnimationFrame() const;
     void FluctuatePartyGauge(int value);
 
@@ -691,8 +694,12 @@ public:
     // false when there is none
     bool SetWarp(const mm::Vec3& pos, bool turn, float);
     float GetAnimationMoveLength(float, float, bool);
-    bool GetObjectNearPosition(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, mm::Vec3& out, mm::Vec3*,
-                               mm::Vec3*) const;
+    // the point radius (the target's parameter m_radius, else 0.1) short of the target toward handle, in XZ;
+    // the direction and the target's position on request; false when a position or the direction is missing
+    bool GetObjectNearPosition(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target, mm::Vec3& out, mm::Vec3* dir,
+                               mm::Vec3* targetPosOut) const;
+    bool GetObjectNearPosition(const mm::Vec3& pos, const mm::Vec3& targetPos, float radius, mm::Vec3& out,
+                               mm::Vec3* dir) const;
     void CalcLocomotionMoveRate(float rate);
     // starts the elemental effect BDAT table 0x24's "Effect" column names for the id (MsgFxComboBuff to the
     // effect caster); caller DataManager::SetElementalEffect
@@ -879,10 +886,10 @@ public:
     short m_savedColiPriority;
     short m_savedObjPriority;
     // the kind of character; 2 picks GetAnimationStateName's attack/arts names (meaning unknown, the name is not
-    // the original's)
-    unsigned short m_animKind : 12;
-    unsigned short pad_EE0_12 : 4;
-    unsigned char pad_EE2[0x2];
+    // the original's). Its access unit is 32 bits (IsDead, SetAction, SetAnimation, GetAnimationStateName: ldr w and
+    // 0xfff)
+    unsigned int m_animKind : 12;
+    unsigned int pad_EE0_12 : 20;
     // UpdateBuffEffect scales buff 14's effect by it / 100 (a percentage; meaning unknown)
     unsigned short pad_EE4;
     unsigned char pad_EE6[0x2];

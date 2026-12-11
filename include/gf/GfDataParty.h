@@ -50,15 +50,15 @@ public:
     static bool isNiaByakko(unsigned int id);
     // a blade's fixed party handle: driver * 5 + index + 3
     static unsigned int getFixedHandleForBlade(unsigned int driver, int index);
-    // 2.0.0's symbols name it. What it does: while driver is a DLC driver (0x11..0x19) whose fn_710024BCEC is 1 or 2,
+    // 2.0.0's symbols name it. What it does: while driver is a DLC driver (0x11..0x19) whose fn_71002992C0 is 1 or 2,
     // takes that as the slot and GfDataDriver::getIraFront(driver) as the driver; returns
-    // handle * 40 + index + slot * 8 + 18. Caller: fn_710052AD9C.
+    // handle * 40 + index + slot * 8 + 18. Caller: fn_710060B460.
     static unsigned int getFixedHandleForWeapon(unsigned int handle, int slot, unsigned int index, unsigned int driver);
     // Switch 2 placeholder (no symbol; it sits between getFixedHandleForWeapon and isNiaByakko): index * 9 + 0x90.
     // Its one caller, the object factory's fn_7100606F80, stores it for type-3 objects.
     static unsigned int fn_7100299430(unsigned int index);
-    static bool isPartyMember(unsigned int chara);        // fn_710024BF60(chara, 10)
-    static bool isPartyBattleMember(unsigned int chara);  // fn_710024BF60(chara, 3)
+    static bool isPartyMember(unsigned int chara);        // fn_7100299580(chara, 10)
+    static bool isPartyBattleMember(unsigned int chara);  // fn_7100299580(chara, 3)
     // 2.0.0's symbols name it. What it does: a driver (<= 1000) is active when its SDataDriver's m_dataType is not 0;
     // a blade (<= 2000) when its m_dataType is neither 0 nor 2 and (except blade 1011) it is set to an active driver.
     // Caller: GfGameCond::isParty.
@@ -71,7 +71,7 @@ public:
     // What it does: false for character 0; with mode 0 it looks the character up in the game data (drivers 1-16 at
     // 0x2C + (n - 1) * 0x5A0, 17-25 in GfDataManager::getDataGameIra's 0xDAC-byte records, blades 1001-1013 against
     // GfBdatChrBl::getChrBlEnd) and tests the record's +0x20 short == 1 and getDriverPartyID(chara); callers pass 10 and 3.
-    static bool fn_710024BF60(unsigned int chara, unsigned int mode);
+    static bool fn_7100299580(unsigned int chara, unsigned int mode);
     static bool isLeader(unsigned int chara);  // false for 0
     static mm::Vec3* getSavePos(unsigned int index, bool flag);
     static mm::Vec3* getSaveRot(unsigned int index, bool flag);
@@ -81,13 +81,13 @@ public:
     // GfAssetSetupBlade::setup, GfDataParty::isExistBlade and getListParty.
     static bool isExistBlade(unsigned int index, unsigned int blade);
     // 2.0.0's symbols name it. What it does: handle unchanged unless driver is a DLC driver (0x11..0x19); then
-    // fn_710024BCEC(driver) 1 or 2 gives getFixedHandleForBlade(handle, 0 or 1). Caller: GfObjFactory::createDriver.
+    // fn_71002992C0(driver) 1 or 2 gives getFixedHandleForBlade(handle, 0 or 1). Caller: GfObjFactory::createDriver.
     static unsigned int getFixedHandleForDriver(unsigned int handle, unsigned int driver);
     // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A member for the same reason as
     // getFixedHandleForDriver (its only caller). What it does: takes the driver's CHR_Ir row (GfBdatChrDr::getChrDrIraParam) and
     // its GroupID, then counts the CHR_Ir rows of that group before the row whose driverID is the driver
     // (0 for no row or no match).
-    static unsigned int fn_710024BCEC(unsigned int driver);
+    static unsigned int fn_71002992C0(unsigned int driver);
     // 2.0.0's symbols name it. What it does: false for blade 0, else whether one of the first three party members'
     // drivers has the blade (isExistBlade for 0, 1, 2). Callers: GfAssetSetupDriver::setup, SCOM_PARTY_ADD::exec.
     static bool isExistBlade(unsigned int blade);

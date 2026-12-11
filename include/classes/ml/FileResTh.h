@@ -12,7 +12,9 @@ namespace mtl { class ALLOC_HANDLE; }
 
 namespace ml {
 // table 0x7100B76DB8
-class FileResTh : public ::ml::BaseObjectM, public ::ml::IWorkEvent {
+// 16-byte aligned on Switch 2: its data ends at 0x108 but the D0 and readTextureMapFile's new take 0x110 bytes, and
+// fw::AssetLoader's first field sits at 0x108, in this class's tail padding (the aligned member is not identified)
+class alignas(16) FileResTh : public ::ml::BaseObjectM, public ::ml::IWorkEvent {
 public:
     FileResTh();
     virtual ~FileResTh();  // slot 0
@@ -54,7 +56,6 @@ public:
     // loadBlock and load (all four)
     unsigned int m_readOffset;
     int m_fileResult;  // OnFileEvent copies the handle's 0x1EC (a DevFileResult) here
-    unsigned char pad_108[0x8];
 };
 }  // namespace ml
 

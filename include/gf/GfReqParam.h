@@ -96,12 +96,11 @@ public:
 // where a map jump goes. The names are not the original's.
 class GfMapjumpInfo {
 public:
-    // inline (no symbol; SeqManager::start_areajump/end_areajump build one on the stack). The original's stores fix
-    // the body's order: the positions, m_kind, then m_flags reset as one (one 8-byte word) and m_startChapter
-    // and pad_162 set true afterwards
+    // inline (no symbol; SeqManager::start_areajump/end_areajump build one on the stack). The body resets m_flags
+    // as one 12-byte block (Switch 2 0x7100131AA0: str xzr [0x160] + str wzr [0x168]) and sets m_startChapter and
+    // pad_162 afterwards (a separate strh 0x101 at 0x161)
     explicit GfMapjumpInfo(unsigned int map) : m_map(map), pad_4(0), pad_8(-1), pad_C(1.0f) {
         m_flags = Flags();
-        m_kind = 0;
         m_flags.m_startChapter = true;
         m_flags.pad_162 = true;
     }
@@ -110,7 +109,6 @@ public:
     GfMapjumpInfo() : m_map(0), pad_4(0), pad_8(-1), pad_C(1.0f) {
         m_posInfo = GfPartyPosInfo();
         m_flags = Flags();
-        m_kind = 0;
     }
 
     // for a game loaded from save data (GfManager::startGame: the saved map, position and rotation in radians,
@@ -127,7 +125,9 @@ public:
     // GfGameParty::setupPartyPositionByPartyPosition and createPos assigns one; GfMapjumpInfo's copy copies each
     // position's Vec3, then the float and the bool). The name is not the original's
     GfPartyPosInfo m_posInfo;
-    // eight bytes the constructor value-initializes as one; the names are not the original's
+    // twelve bytes the constructors and the callers value-initialize as one (Switch 2: a 12-byte memset the later
+    // bool stores stay apart from: GfPlayFactory::createSkipTravel keeps its strb at 0x164; Switch 1 zeroed seven
+    // bytes and m_kind apart). The names are not the original's
     struct Flags {
         bool m_fromSaveData;
         bool m_startChapter;
@@ -138,12 +138,10 @@ public:
         bool m_stopPlayer;
         unsigned char pad_165;
         unsigned char pad_166;
-        // Switch 2: the eighth byte is part of the block (its constructors zero and its copies move 0x160 as one
-        // 8-byte word, Switch 1 a 7-byte memset)
         unsigned char pad_167;
+        unsigned int m_kind;  // setupForSaveData's 1
     };
     Flags m_flags;  // 0x160
-    unsigned int m_kind;  // setupForSaveData's 1
 };
 
 }  // namespace gf

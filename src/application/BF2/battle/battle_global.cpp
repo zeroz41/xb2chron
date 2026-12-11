@@ -121,11 +121,14 @@ bool BattleGlobal::IsEnableBattle() const {
 }
 
 void BattleGlobal::SetPause(int kind, bool pause) {
-    m_pause[kind >> 3] = pause ? m_pause[kind >> 3] | (1 << (kind & 7)) : m_pause[kind >> 3] & ~(1 << (kind & 7));
+    int byte = kind >> 3;
+    int bit = kind & 7;
+    unsigned char flags = m_pause[byte];
+    m_pause[byte] = pause ? flags | (1 << bit) : flags & ~(1 << bit);
 }
 
 bool BattleGlobal::IsPlayerAutoOperate() const {
-    return pad_bit49 && pad_bit50;
+    return m_validAutoMode && m_playerAutoOperate;
 }
 
 void BattleGlobal::SetElementalComboImmortal(gf::GF_OBJ_HANDLE* handle) {
@@ -140,20 +143,20 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
     if (pad_5d08 == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return;
     }
-    if (!pad_5d3f) {
+    if (!m_uniteComboStarted) {
         if (pad_bit12) {
             return;
         }
         if (m_elementalCombo.m_camera) {
             return;
         }
-        pad_5d2c += info.m_deltaTime;
-        if (pad_5d2c >= 6.0f) {
+        m_uniteComboStartWait += info.m_deltaTime;
+        if (m_uniteComboStartWait >= 6.0f) {
             StartUniteComboDirection();
         }
         return;
     }
-    pad_5d24 += info.m_frameTime * 30.0f;
+    m_uniteComboFrame += info.m_frameTime * 30.0f;
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_UCDirect);
     unsigned char row = pad_5d3d;
     float frames[3] = {static_cast<float>(Bdat::getValCheckU8(fp, "UIStartf", row)),
@@ -162,10 +165,10 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
     frames[1] += frames[0];
     for (int i = 0; i < 3; i++) {
         unsigned char bit = 1 << i;
-        if (bit & pad_5d3e) {
+        if (bit & m_uniteComboSteps) {
             continue;
         }
-        if (pad_5d24 < frames[i]) {
+        if (m_uniteComboFrame < frames[i]) {
             continue;
         }
         if (i == 0) {
@@ -185,7 +188,7 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
         } else if (i == 2) {
             TalkManager::sys()->PlayNarrationVoice(static_cast<TalkManager::NARRATION_TYPE>(1), pad_5d3b, pad_5d3a);
         }
-        pad_5d3e |= bit;
+        m_uniteComboSteps |= bit;
     }
     if (m_uniteComboCamera) {
         gf::FusionComboCamera* camera = ::mm::mtl::rttiCast<gf::FusionComboCamera>(m_uniteComboCamera.get());
@@ -206,7 +209,7 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
 }
 
 void BattleGlobal::StartUniteComboDirection() {
-    if (pad_5d3f) {
+    if (m_uniteComboStarted) {
         return;
     }
     BattleCharacter* chara = CharacterManager::sys()->GetCharacterConst(pad_5d30);
@@ -255,7 +258,7 @@ void BattleGlobal::StartUniteComboDirection() {
         time = frames * (1.0f / 30.0f);
     }
     pad_5d20 = RegisterSlow(rate, time, 0.0f);
-    pad_5d3f = 1;
+    m_uniteComboStarted = 1;
 }
 
 void BattleGlobal::DeleteUniteComboDirection() {
@@ -273,9 +276,9 @@ void BattleGlobal::DeleteUniteComboDirection() {
     pad_5d10 = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
     m_uniteComboCamera = nullptr;
     pad_5d20 = 0;
-    pad_5d24 = 0;
+    m_uniteComboFrame = 0;
     pad_5d28 = 0;
-    pad_5d2c = 0;
+    m_uniteComboStartWait = 0;
     pad_5d30 = -1;
     pad_5d32 = 0;
     pad_5d34 = 0;
@@ -287,8 +290,8 @@ void BattleGlobal::DeleteUniteComboDirection() {
     pad_5d3b = 0;
     pad_5d3c = 0;
     pad_5d3d = 0;
-    pad_5d3e = 0;
-    pad_5d3f = 0;
+    m_uniteComboSteps = 0;
+    m_uniteComboStarted = 0;
 }
 
 void BattleGlobal::PlayJingle(JINGLE_TYPE type) {
@@ -417,7 +420,7 @@ void BattleGlobal::DeleteElementalComboCamera() {
 }
 
 bool BattleGlobal::IsValidAutoMode() const {
-    return pad_bit49;
+    return m_validAutoMode;
 }
 
 unsigned int BattleGlobal::CreateAttackData(gf::GF_OBJ_HANDLE* handle) {
@@ -639,8 +642,8 @@ int BattleGlobal::GetFutureViewResult(unsigned int id) const {
 }
 
 void BattleGlobal::FutureViewButtonChllengeResultProc(unsigned int id, FUTURE_VIEW_BTN_RESULT_TYPE result) {
-    if (pad_5d54 != 0 && pad_5d64 == id) {
-        AttackDamageData* data = findAttackData(pad_5d58);
+    if (m_futureView != 0 && m_futureViewChallengeID == id) {
+        AttackDamageData* data = findAttackData(m_futureViewAttackID);
         switch (result) {
         case 0:
             data->pad_bit8 = true;
@@ -846,7 +849,7 @@ void BattleGlobal::UpdateMapRev() {
 }
 
 bool BattleGlobal::IsFutureView() const {
-    return pad_5d54 != 0;
+    return m_futureView != 0;
 }
 
 bool BattleGlobal::IsGameOver() const {
@@ -857,24 +860,26 @@ bool BattleGlobal::IsGameOver() const {
 }
 
 void BattleGlobal::ResetBGM() {
-    pad_83b2 = 0;
-    pad_83b4 = 0xFF;
+    m_bgmID = 0;
+    m_bgmPriority = 0xFF;
 }
 
 bool BattleGlobal::IsEndTutorialCondition(BTL_TUTORIAL_COND index) const {
-    return (pad_83b8[index >> 3] & (1 << (index & 7))) != 0;
+    int byte = index >> 3;
+    int bit = index & 7;
+    return (m_endTutorialConditionFlags[byte] & (1 << bit)) != 0;
 }
 
 void BattleGlobal::ClearEndTutorialConditionFlag(BTL_TUTORIAL_COND index) {
     int byte = index >> 3;
     int bit = index & 7;
-    pad_83b8[byte] &= ~(1 << bit);
+    m_endTutorialConditionFlags[byte] &= ~(1 << bit);
 }
 
 void BattleGlobal::SetTutorialBattleFlag(int index) {
     int byte = index >> 3;
     int bit = index & 7;
-    pad_83bc[byte] |= 1 << bit;
+    m_tutorialBattleFlags[byte] |= 1 << bit;
 }
 
 const char* BattleGlobal::GetSeTag(int id) const {
@@ -923,14 +928,14 @@ bool BattleGlobal::IsEndFutureViewCoolTime() const {
 }
 
 bool BattleGlobal::IsFutureViewEnemy(gf::GF_OBJ_HANDLE* handle) const {
-    if (pad_5d54 == 0) {
+    if (m_futureView == 0) {
         return false;
     }
     return pad_5d48 == handle;
 }
 
 bool BattleGlobal::IsFutureViewFilter() const {
-    return static_cast<unsigned int>(pad_5d54 - 3) < 5;
+    return static_cast<unsigned int>(m_futureView - 3) < 5;
 }
 
 void BattleGlobal::GetFutureViewArtsData(ARTS_DATA& data) const {
@@ -1024,13 +1029,13 @@ bool BattleGlobal::IsSlowProc(unsigned int id) const {
 }
 
 void BattleGlobal::SwitchPlayerAutoOperate() {
-    if (pad_bit49) {
-        pad_bit50 = !pad_bit50;
+    if (m_validAutoMode) {
+        m_playerAutoOperate = !m_playerAutoOperate;
     }
 }
 
 bool BattleGlobal::IsButtonChallengeAutoSuccess() const {
-    return (pad_bit49 && pad_bit50) || pad_bit35;
+    return (m_validAutoMode && m_playerAutoOperate) || m_buttonChallengeAutoSuccess;
 }
 
 void BattleGlobal::NotifyShiftNone() {
@@ -1051,13 +1056,13 @@ void BattleGlobal::StartOCG(float time, int index) {
     pad_5d78[0] = 0;
     pad_5d78[1] = 0;
     pad_5d78[2] = 0;
-    pad_5d84 = 0.0f;
-    pad_5d88 = 0.0f;
+    m_ocgTime = 0.0f;
+    m_ocgAddTime = 0.0f;
     pad_5d8c = 0.0f;
     pad_5d90 = 0.0f;
     pad_5d94 = 0.0f;
     pad_5d98 = 0;
-    pad_5d9c = 0;
+    m_ocgState = 0;
     pad_5da0 = 0;
     pad_5da2 = 0;
     pad_5da4 = 0;
@@ -1066,8 +1071,8 @@ void BattleGlobal::StartOCG(float time, int index) {
     pad_5da9 = 0;
     pad_5daa = 1;
     if (index >= 0 && index < CharacterManager::CHARACTER_NUM) {
-        pad_5d84 = time;
-        pad_5d9c = 1;
+        m_ocgTime = time;
+        m_ocgState = 1;
         pad_5da8 = index;
         SetupOCGBonus();
     }
@@ -1088,7 +1093,7 @@ void BattleGlobal::ContinueOCG() {
         float min = Bdat::getValCheckU16(fp, "AddTimeMin", 0);
         time.real = time.real > min ? time.real : min;
     }
-    pad_5d84 = fminf(time.real + pad_5d84, 99.0f);
+    m_ocgTime = fminf(time.real + m_ocgTime, 99.0f);
     pad_5d98++;
     BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(pad_5da8);
     if (character != nullptr) {
@@ -1101,15 +1106,15 @@ bool BattleGlobal::IsOCG() const {
     if (m_challengeAnySuccess) {
         return false;
     }
-    return pad_5d9c != 0;
+    return m_ocgState != 0;
 }
 
 void BattleGlobal::ResultOCG() {
     if (m_challengeAnySuccess) {
         return;
     }
-    if (pad_5d9c != 0 && pad_5d9c < 3) {
-        pad_5d9c = 3;
+    if (m_ocgState != 0 && m_ocgState < 3) {
+        m_ocgState = 3;
     }
 }
 
@@ -1117,7 +1122,7 @@ bool BattleGlobal::IsOCGResult() const {
     if (m_challengeAnySuccess) {
         return false;
     }
-    return pad_5d9c > 2;
+    return m_ocgState > 2;
 }
 
 void BattleGlobal::AddOCGTime(OCG_TIME_TYPE type) {
@@ -1130,12 +1135,12 @@ void BattleGlobal::AddOCGTime(OCG_TIME_TYPE type) {
     if (m_challengeAnySuccess) {
         return;
     }
-    if (pad_5d9c == 0) {
+    if (m_ocgState == 0) {
         return;
     }
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_SpSkill);
     float max = Bdat::getValCheckU16(fp, "AddTimeMax", 0);
-    if (pad_5d88 >= max) {
+    if (m_ocgAddTime >= max) {
         return;
     }
     Bdat::uVal add;
@@ -1144,13 +1149,13 @@ void BattleGlobal::AddOCGTime(OCG_TIME_TYPE type) {
         return;
     }
     float time = add.real;
-    float total = time + pad_5d88;
+    float total = time + m_ocgAddTime;
     if (total > max) {
         time -= total - max;
         total = max;
     }
-    pad_5d88 = total;
-    pad_5d84 = fminf(pad_5d84 + time, 99.0f);
+    m_ocgAddTime = total;
+    m_ocgTime = fminf(m_ocgTime + time, 99.0f);
 }
 
 void BattleGlobal::AddOCGDamage(int index, unsigned int add) {
@@ -1216,9 +1221,9 @@ bool BattleGlobal::SetBGM(unsigned int id) {
     if (id != 0) {
         unsigned char priority = static_cast<unsigned char>(
             Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_RSC_BgmCondition), "Priority", id, 1));
-        if (priority > pad_83b4 || pad_83b4 == 0xFF) {
-            pad_83b2 = id;
-            pad_83b4 = priority;
+        if (priority > m_bgmPriority || m_bgmPriority == 0xFF) {
+            m_bgmID = id;
+            m_bgmPriority = priority;
             taken = true;
         }
     }
@@ -1487,7 +1492,7 @@ void BattleGlobal::DeleteSlowAll() {
 
 void BattleGlobal::RegisterFutureView(gf::GF_OBJ_HANDLE* handle, float time, unsigned int id, int type, int arts,
                                       int value) {
-    if (pad_5d54 != 0 || pad_5d60 > 0.0f) {
+    if (m_futureView != 0 || pad_5d60 > 0.0f) {
         return;
     }
     {
@@ -1514,8 +1519,8 @@ void BattleGlobal::RegisterFutureView(gf::GF_OBJ_HANDLE* handle, float time, uns
         }
     }
     pad_5d48 = handle;
-    pad_5d54 = 1;
-    pad_5d58 = id;
+    m_futureView = 1;
+    m_futureViewAttackID = id;
     pad_5d60 = time;
     pad_5d68 = (type & 7) | (arts << 3);
     pad_5d6a = value;

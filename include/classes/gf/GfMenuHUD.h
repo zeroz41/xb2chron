@@ -14,11 +14,11 @@ namespace gf {
 // table 0x7100B5E890
 class GfMenuHUD : public ::mm::mtl::PtrSingleton< ::gf::GfMenuHUD> {
 public:
-    // a UI object the HUD waits for (systemSwitchExpLayer asks UIManager::searchObject for each); the names are not
-    // the original's
+    // a UI object the HUD waits for (systemSwitchExpLayer asks UIManager::searchObject for each): a layer's
+    // "sheetNN" object and the layer's "group" (switchExpansionLayer fills them); the names are not the original's
     struct WaitObject {
         const char* m_name;
-        unsigned int m_id;
+        unsigned int m_group;
     };
     // the symbols' GfMenuHUD(GfSetupParam const&) (0x71003C9650): build's object initialized with the parameter
     GfMenuHUD(const GfSetupParam& param);
@@ -45,7 +45,9 @@ public:
     // 2.0.0's symbols name it. A system step: once no m_waitObjects entry is found (UIManager::searchObject), clears
     // them, adds m_layerType's expansion layers and goes on to systemUpdate
     void systemSwitchExpLayer();
-    // 2.0.0's symbols name it (not written yet; GfMenuManager::setupGame calls it)
+    // 2.0.0's symbols name it (GfMenuManager::setupGame calls it). What it does: from m_layerType's layers to type's:
+    // terminates the old layers' objects (those type's layers share stay when the UI can replace them), then adds
+    // type's layers at once, or after systemSwitchExpLayer has waited for the terminated objects
     static void switchExpansionLayer(unsigned int type);
     bool m_initialized;
     unsigned int m_sceneId;      // 1.0.0's getSceneID reads it (the name is not the original's)

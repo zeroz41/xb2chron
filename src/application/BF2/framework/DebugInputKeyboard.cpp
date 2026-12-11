@@ -81,8 +81,7 @@ bool drawBoxLine(const mm::Mat44& mtx, const mm::Vec3& size, const mm::Col4& col
     bool ok = cache->setCol(col);
     ok &= cache->setMatrix(mtx);
     mm::Vec3 min = size * -0.5f;
-    mm::Vec3 max;
-    max.setNeg(min);
+    mm::Vec3 max = size * 0.5f;
     ok &= cache->renderCube(min, max);
     return ok;
 }

@@ -118,6 +118,10 @@ bool ScnObjIBL::isDisp() const {
     return m_disp;
 }
 
+AttrTransform* ScnObjIBL::fn_7100BBDD60(bool cpu) {
+    return &(cpu ? m_info.m_cpu : m_info.m_render)->m_value.m_trans;
+}
+
 void ScnObjModel::renderDebug(ml::DebDraw*) {}
 
 ScnPoolObj::ScnPoolObj(Scn* scn) : m_scn(scn), pad_228(0) {
@@ -207,12 +211,12 @@ ScnObjModel::ScnObjModel(Scn* scn, const char* name) : ScnObj(scn, 1), m_frameSp
 }
 
 unsigned int Scn::thUpAfter(void* scn, void*) {
-    Scn* self = static_cast<Scn*>(scn);
-    for (int i = 0; i < self->m_renderCBNum; i++) {
-        RENDER_CB& cb = self->m_renderCB[i];
+    Scn* pScn = static_cast<Scn*>(scn);
+    for (int i = 0; i < pScn->m_renderCBNum; i++) {
+        RENDER_CB& cb = pScn->m_renderCB[i];
         if (cb.m_after) {
             DebDraw::setCurrentPrio(cb.m_prio);
-            cb.m_render->cbRenderAfter(self, cb.m_prio);
+            cb.m_render->cbRenderAfter(pScn, cb.m_prio);
             DebDraw::setCurrentPrio(-1);
         }
     }
@@ -535,10 +539,6 @@ const char* ScnObjClip::getName() const {
     return m_name.m_str;
 }
 
-const char* ScnObjEnvColi::getName() const {
-    return m_name.m_str;
-}
-
 bool ScnRender::attachModel(ScnObjModel*) {
     return false;
 }
@@ -848,6 +848,9 @@ ScnDebugManipu::~ScnDebugManipu() {
     clear();
 }
 
+ScnDebugManipuRot::ScnDebugManipuRot(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)
+    : ScnDebugManipuObj(SCNMANIPU_ROT, scn, mtx, pos), pad_970(0), m_radius(70.0f), m_radiusOuter(80.0f) {}
+
 ScnDebug::~ScnDebug() {
     if (m_manipu != nullptr) {
         delete m_manipu;
@@ -896,6 +899,9 @@ void ScnDebugManipuRot::setRadius(float radius) {
     }
 }
 
+ScnDebugManipuTrans::ScnDebugManipuTrans(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)
+    : ScnDebugManipuObj(SCNMANIPU_TRANS, scn, mtx, pos), m_pickOfs(0, 0), m_axis(7) {}
+
 // not an alias of ScnDebugManipuObj's: the original has its own copy (an empty statement keeps it)
 ScnDebugManipuTrans::~ScnDebugManipuTrans() {
     ;
@@ -920,10 +926,10 @@ ScnObjIBL::ScnObjIBL(Scn* scn) : ScnObj(scn, 5), m_disp(false), m_reservedBits(0
 }
 
 unsigned int Scn::thRenderKillTerminate(void* scn, void*) {
-    Scn* self = static_cast<Scn*>(scn);
-    if (self->m_renderDrSys != nullptr) {
-        delete self->m_renderDrSys;
-        self->m_renderDrSys = nullptr;
+    Scn* pScn = static_cast<Scn*>(scn);
+    if (pScn->m_renderDrSys != nullptr) {
+        delete pScn->m_renderDrSys;
+        pScn->m_renderDrSys = nullptr;
     }
     return 0;
 }

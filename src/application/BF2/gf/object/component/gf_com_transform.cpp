@@ -35,17 +35,14 @@ void GfComTransform::setup(const SetupInfo& setup_info) {
         m_childFrame->getLocalTransformForWrite();
         m_childFrame->syncWorldTransform();
     }
-    m_updater.m_referenceFrames.setAllocator(getAllocator(ALLOCATOR(0)));
+    // Switch 2: the updater's constructor already gave both vectors the allocator
     m_updater.m_referenceFrames.reserve(setup_info.frame_max);
-    m_updater.m_afterReferenceFrames.setAllocator(getAllocator(ALLOCATOR(0)));
     m_updater.m_afterReferenceFrames.reserve(setup_info.frame_max);
-    {
-        mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame = m_frame;
-        m_updater.m_referenceFrames.push_back(frame);
-    }
+    // pushed as temporaries: Switch 2 calls the rvalue __push_back_slow_path instance (0x71005A25A0), a copy
+    // of the const& one addReferenceFrame uses (IntrusivePtr has no move constructor)
+    m_updater.m_referenceFrames.push_back(mm::mtl::IntrusivePtr<fw::ReferenceFrame>(m_frame));
     if (m_childFrame) {
-        mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame = m_childFrame;
-        m_updater.m_referenceFrames.push_back(frame);
+        m_updater.m_referenceFrames.push_back(mm::mtl::IntrusivePtr<fw::ReferenceFrame>(m_childFrame));
     }
     fw::TransformManager::get()->addUpdater(getLayer(), &m_updater);
 }

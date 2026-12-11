@@ -55,7 +55,7 @@ public:
     // plain ASCII); rfOpen calls it with no object set up
     void normalizeFileName(mm::mtl::FixStr<256>& name);
 
-    // the device's state (0x2A48), built by the constructor with the handle it is given; DevFileNxTh::Impl's
+    // the device's state (Switch 2: 0x4548, the constructor's operator new and the destructor's sized delete), built by the constructor with the handle it is given; DevFileNxTh::Impl's
     // members first
     struct Param {
         // a thread's file (0x118; Param::finalize closes m_file; the names are not the original's)
@@ -74,8 +74,10 @@ public:
         // how many read channel threads run (thFileLoader counts itself in and out; finalize waits for 0)
         int m_threadCount;
         CriticalSection m_cs;
-        mm::mtl::FixedObjectAllocator<ThreadFile, 16> m_threadFiles;  // the names are not the original's
-        mm::mtl::FixedQueue<ThreadFile*, 16> m_threadFileQueue;
+        // Switch 2 holds 40 (16 on Switch 1): the destructor's queue index wraps at 0x28 and the pool's
+        // 0x118-byte slots run from 0x1828 to its bit set at 0x43E8 (the names are not the original's)
+        mm::mtl::FixedObjectAllocator<ThreadFile, 40> m_threadFiles;
+        mm::mtl::FixedQueue<ThreadFile*, 40> m_threadFileQueue;
     };
 
     unsigned char pad_10[4];

@@ -91,6 +91,7 @@
 #include "gf/MsgUnk_100003A.h"
 #include "gf/MsgUnk_100005A.h"
 #include "gf/GfReqCommand.h"
+#include "classes/gf/GfReqManager.h"
 #include "gf/GfReqParam.h"
 #include "gf/GfPlayFactory.h"
 #include "classes/gf/GfMountManager.h"
@@ -335,6 +336,26 @@ bool GfGameScene::requestFieldBladeChange() {
     return false;
 }
 
+// whether party driver index stands out of battle with a battle start blade set other than its current one
+// (GfGameManager::isEnableFieldAccess and update ask)
+bool GfGameScene::isNeedFieldBladeChange(unsigned int index) const {
+    if ((GfGameInsideBattleLock::get() != nullptr && GfGameInsideBattleLock::get()->m_hasLock) || GfManager::isDestroyNow() ||
+        (GfGameManager::isEvent(false) && GfPlayComWaitBattleEnd::s_activate <= 0)) {
+        return false;
+    }
+    GfObjAcc acc(GfGameParty::getHandleDriver(index, static_cast<PTPOS>(0)));
+    if (!acc.isBattle()) {
+        int setId = GfSelectBlade::getStartBattleSetId(index);
+        if (setId >= 0) {
+            DataParamAcc driver(GfGameParty::getHandleDriver(index, static_cast<PTPOS>(0)));
+            if (setId != driver.getBladeSet(false)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 void GfGameScene::checkFieldBladeChange() {
     if (GfManager::isDestroyNow() || GfGameManager::isBattle() || GfGameManager::isGameOver() ||
         GfGameManager::isPlayerDeadSequence()) {
@@ -561,7 +582,9 @@ void GfGameScene::createDriverAppendModelControl(GF_OBJ_HANDLE* handle) {
 }
 
 GfAppendWire* GfGameScene::getAppendControl(GF_OBJ_HANDLE* handle) {
-    mm::mtl::FixedList<GfAppendWire*, 8>::iterator it = m_appendWires.find_if(
+    // Switch 2 walks with std::find_if (the found path compares the iterator to end() again and reloads *it)
+    mm::mtl::FixedList<GfAppendWire*, 8>::iterator it = std::find_if(
+        m_appendWires.begin(), m_appendWires.end(),
         [handle](GfAppendWire* wire) { return wire->m_wire == handle || wire->m_owner == handle; });
     if (it == m_appendWires.end()) {
         return nullptr;
@@ -821,11 +844,11 @@ void GfGameScene::gevChangeParty() {
 }
 
 void GfGameScene::gevHanaCondenser(unsigned int value, bool, unsigned int) {
-    fn_71002C5208(value);
+    fn_7100327570(value);
 }
 
 void GfGameScene::gevOrbParam(unsigned int value, unsigned int) {
-    fn_71002C5208(value);
+    fn_7100327570(value);
 }
 
 void GfGameScene::gevAcceParam(unsigned int driver, unsigned int) {
@@ -1459,6 +1482,42 @@ void GfGameScene::updatePartyBattle(const fw::UpdateInfo&) {
     }
 }
 
+// once per game: when a battle enemy carries the arrangement's Homuri flag while blade 1003 (Homura) is not party
+// slot 3's blade but stands set to driver 1, requests the change to blade set 4 (only under free control)
+void GfGameScene::updateBattleMomuri(const fw::UpdateInfo&) {
+    if (GfGameManager::isGameTypeIra()) {
+        return;
+    }
+    if (m_momuriRequest != 0xFFFFFFFF && !GfReqManager::isValid(m_momuriRequest)) {
+        m_momuriRequest = 0xFFFFFFFF;
+    }
+    if (m_homuraBattle || GfGameManager::isMapjump()) {
+        return;
+    }
+    unsigned int party = GfGameParty::getPartyId(3, 1);
+    if (party == 0xFFFFFFFF) {
+        return;
+    }
+    {
+        DataParamAcc acc(GfGameParty::getHandleBlade(party, -1));
+        if ((acc.isValid() && acc.getBdatId() == 1003) || GfDataBlade::getSetDriver(1003) != 1) {
+            return;
+        }
+    }
+    GfBdatChrEnArrange* arrange = GfBdatChrEnArrange::get();
+    mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024>* list = GfGameObj::getList(5);
+    for (mm::mtl::FixedList<GF_OBJ_HANDLE*, 1024>::iterator it = list->begin(); it != list->end(); ++it) {
+        GfObjAcc acc(*it);
+        if (acc.isBattle() && arrange->isChrEnArrangeFlagHomuri(acc.getEnArrangeId())) {
+            if (GfGameManager::isControlFree()) {
+                m_homuraBattle = true;
+                m_momuriRequest = GfReqCommand::reqChangeBladeWithSetId(GfGameParty::getPartyId(3, 1), 4, false);
+            }
+            return;
+        }
+    }
+}
+
 void GfGameScene::updateHikariLv4Room(const fw::UpdateInfo&) {
     if (GfGameManager::isGameTypeIra()) {
         return;
@@ -1579,7 +1638,7 @@ static bool fn_710032F770(GfComAsm* com) {
     return strcmp(name, "S_dead") == 0 || strcmp(name, "S_downpose") == 0;
 }
 
-static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
+static void fn_710032C610(const DataParamAcc& acc, bool dead, bool keep) {
     if (!acc.isValid()) {
         return;
     }
@@ -1626,13 +1685,13 @@ static void fn_71002CA4AC(const DataParamAcc& acc, bool dead, bool keep) {
 void GfGameScene::updateColiPrio(const fw::UpdateInfo&) {
     for (unsigned int i = 0; i < 3; i++) {
         DataParamAcc driver(GfGameParty::getHandleDriver(i, static_cast<PTPOS>(0)));
-        fn_71002CA4AC(driver, driver.getHp() == 0, m_partyStates[i].m_state == 2);
+        fn_710032C610(driver, driver.getHp() == 0, m_partyStates[i].m_state == 2);
         if (GfGameManager::isGameTypeIra()) {
             DataParamAcc partner(GfGameParty::getHandleDriver(i, static_cast<PTPOS>(1)));
-            fn_71002CA4AC(partner, partner.getHp() == 0, m_partyStates[i].m_state == 2);
+            fn_710032C610(partner, partner.getHp() == 0, m_partyStates[i].m_state == 2);
         } else {
             DataParamAcc blade(GfGameParty::getHandleBlade(i, -1));
-            fn_71002CA4AC(blade, driver.getHp() == 0, m_partyStates[i].m_state == 2);
+            fn_710032C610(blade, driver.getHp() == 0, m_partyStates[i].m_state == 2);
         }
     }
 }
@@ -1975,7 +2034,7 @@ void GfGameScene::updateAfterLayer(const fw::UpdateInfo& info) {
     updaterAfterLayerIraWeaponAttach(info);
 }
 
-void GfGameScene::fn_71002CC890(unsigned int driver, const fw::UpdateInfo& info) {
+void GfGameScene::fn_710032F7E0(unsigned int driver, const fw::UpdateInfo& info) {
     if (GfGameManager::isEvent(false) || GfGameManager::isTalking() || GfGameManager::isMapjump() ||
         GfGameManager::isStartGame()) {
         return;

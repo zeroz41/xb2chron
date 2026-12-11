@@ -38,7 +38,12 @@ void UIObjectBase::setSuspend(bool suspend) {
         m_flags.reset(15);
         return;
     }
-    m_flags.set(15, suspend);
+    // Switch 2 selects the cleared word when suspend is false
+    if (suspend) {
+        m_flags.set(15);
+    } else {
+        m_flags.reset(15);
+    }
 }
 
 UIObjectList::UIObjectList() : m_allTerm(false), m_changed(false) {}

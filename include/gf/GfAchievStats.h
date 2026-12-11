@@ -40,7 +40,7 @@ private:
     // Placeholder name: nothing names it. A member because only this class's functions call it (no object). What
     // it does: the party's blades (GfDataBlade::getListParty, getListReserver, removeSameBlade) without blade,
     // counted into counts.
-    static void fn_710028AF64(BladeCounts& counts, unsigned int blade);
+    static void fn_71002E4B60(BladeCounts& counts, unsigned int blade);
 };
 }  // namespace gf
 

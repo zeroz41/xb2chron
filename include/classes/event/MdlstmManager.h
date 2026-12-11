@@ -27,7 +27,7 @@ public:
     void addReplaceInfo(const MdlstmData::Info& info);
 
     // layout from the destructor: the list is cleared, then the objects are destroyed; names are not the original's
-    unsigned int pad_10;
+    unsigned int m_flags;  // a bit set its code tests and sets (the name is not the original's)
     // bit 0: ModelManager's createModel overloads first look for a model to share (searchModel)
     unsigned int pad_14;
     MdlstmObj m_objs[1024];  // @0x18

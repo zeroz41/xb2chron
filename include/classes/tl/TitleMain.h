@@ -161,6 +161,13 @@ public:
     // Switch 2: the constructor sets -1; fn_7100149A50 stores and fn_7100149A30 returns it (-1 without a title) for
     // GfMenuObjTitle::ListListener::reciveEvent (the name is not the original's)
     int m_titleListValue;
+
+    // Switch 2 only (0x7100149A50, this class's unit): stores value in m_titleListValue when there is a title;
+    // GfMenuObjTitle::ListListener::reciveEvent stores the decided title item there (-1 for the game type change)
+    static void fn_7100149A50(int value);
+    // Switch 2 only (0x7100149A30, this class's unit): m_titleListValue, -1 without a title; ListListener reopens
+    // the title list on that item while it is not negative
+    static int fn_7100149A30();
 };
 }  // namespace tl
 

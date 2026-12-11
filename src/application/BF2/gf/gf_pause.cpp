@@ -22,9 +22,9 @@ void GfPause::build(const GfSetupParam& param) {
 }
 
 void GfPause::destroy() {
-    GfPause* self = get();
-    self->finalize();
-    delete self;
+    GfPause* pause = get();
+    pause->finalize();
+    delete pause;
 }
 
 void GfPause::destroyPauseHandle(GF_PAUSE_HANDLE* handle) {

@@ -105,6 +105,8 @@ public:
         unsigned int pad_30;
         unsigned int m_headOfs;  // 0x34
     };
+    // out of line (0x7100894000, called by DrResMdoSeamWrkInst::setupWork; 2.0.0 has it too)
+    DrResMdoSeamWrkPosInst();
     void setupEtcInstPos(int index, DrResMdoSeamMemObj* memObj, mtl::ALLOC_HANDLE handle, const DrResMdoInstAnmObj* anm);
     void update();
     void seachReadTreeMdl(unsigned int mask);

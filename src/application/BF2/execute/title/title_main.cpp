@@ -99,11 +99,11 @@ void TitleMain::initialize() {
     m_updater->start(this, &fnUpdate);
 }
 
-void TitleMain::fnUpdate(TitleMain* self) {
-    self->m_fsm.update(&self->m_updateInfo);
-    while (self->m_fsm.m_pState->m_stateID != 9) {
+void TitleMain::fnUpdate(TitleMain* titleMain) {
+    titleMain->m_fsm.update(&titleMain->m_updateInfo);
+    while (titleMain->m_fsm.m_pState->m_stateID != 9) {
         ml::MicroThread::sys()->sleep(1, true);
-        self->m_fsm.update(&self->m_updateInfo);
+        titleMain->m_fsm.update(&titleMain->m_updateInfo);
     }
 }
 
@@ -225,6 +225,20 @@ void TitleMain::finalize() {
     if (m_optionBuffer != nullptr) {
         delete m_optionBuffer;
         m_optionBuffer = nullptr;
+    }
+}
+
+int TitleMain::fn_7100149A30() {
+    TitleMain* title = sys();
+    if (title == nullptr) {
+        return -1;
+    }
+    return title->m_titleListValue;
+}
+
+void TitleMain::fn_7100149A50(int value) {
+    if (TitleMain* title = sys()) {
+        title->m_titleListValue = value;
     }
 }
 

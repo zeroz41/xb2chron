@@ -29,6 +29,9 @@
 #include "classes/ml/DrCalcTexStreamMan.h"
 #include "classes/ml/DrMan.h"
 #include "classes/ml/WorkCpu.h"
+#include "classes/ml/ScnObjCam.h"
+#include "classes/ml/Scn.h"
+#include "classes/ml/DevGraph.h"
 #include "ml/DrLightMan.h"
 #include "ml/DrCalcClipObj.h"
 #include "ml/DrCalcCpPlaneObj.h"
@@ -131,6 +134,18 @@ int DrCalcViewWork::unistatic_billborad_YVec(float* pDst, bool) {
     return DrResMdoUniformBlock::s_nVarSizeTbl[46];
 }
 
+int DrCalcViewWork::unistatic_etcParm(float* pDst, bool) {
+    const wkPixlManRes* res = m_pDrMan->m_pixlMan->m_objTbl;
+    const DrPixlPostParm* parm = m_pDrMan->m_postParm[m_pDrMan->m_postParmIdx];
+    float scale = parm->m_etcParmScale * -0.001f;
+    float adapt = res->m_toneMapAdapt;
+    pDst[0] = adapt;
+    pDst[1] = scale;
+    pDst[2] = m_viewPos.y;
+    pDst[3] = 1.0f / m_pDrMan->m_pixlMan->m_objTbl->m_toneMapVal[0];
+    return DrResMdoUniformBlock::s_nVarSizeTbl[7];
+}
+
 int DrCalcViewWork::unistatic_viewYvec(float* pDst, bool) {
     pDst[0] = m_viewYVec.x;
     pDst[1] = m_viewYVec.y;
@@ -159,6 +174,14 @@ int DrCalcViewWork::unistatic_proj_non_jitter(float* pDst, bool) {
 int DrCalcViewWork::unistatic_diff_pre_orijmat(float* pDst, bool) {
     grlib::ShdMat44TransposeMat44(pDst, m_diffPreOrijMat);
     return DrResMdoUniformBlock::s_nVarSizeTbl[120];
+}
+
+int DrCalcViewWork::unitoon_rim_lgt(float* pDst) {
+    const DrPixlPostParm* parm = m_pDrMan->m_postParm[m_pDrMan->m_postParmIdx];
+    mm::Vec4 col(parm->m_toonRimColor.x, parm->m_toonRimColor.y, parm->m_toonRimColor.z, 0.0f);
+    col *= parm->m_toonRimColor.w * (parm->m_toonRimOn ? 1.0f : 0.0f);
+    grlib::ShdF32SetVec4(pDst, &col.x);
+    return DrResMdoUniformBlock::s_nVarSizeTbl[65];
 }
 
 int DrCalcViewWork::unitoon_rim_mat(float* pDst) {
@@ -560,6 +583,18 @@ DrCalcCpPlaneObj* DrCalcClipMan::createCpPlaneObj(const void* resource) {
     return pObj;
 }
 
+DrCalcClipObj::DrCalcClipObj(const unsigned char* pRes, DrMan* drMan)
+    : m_pBitData(), m_relFlag(), m_bitWorkSize(), m_hitPriority(), m_hitNum(), m_pBitWork(), m_pBitTbl() {
+    setupClip(pRes, drMan);
+}
+
+DrCalcClipObj::~DrCalcClipObj() {
+    if (m_pBitWork != nullptr) {
+        mtl::MemManager::deallocate(m_pBitWork, 0, false);
+        m_pBitWork = nullptr;  // (Switch 2 clears it)
+    }
+}
+
 bool DrCalcClipObj::testObjectClip(const mm::Vec3& pos, float radius, unsigned int* pBitTbl) {
     if (m_pBitData == nullptr) {
         return false;
@@ -581,7 +616,8 @@ bool DrCalcClipObj::testObjectClip(const mm::Vec3& pos, float radius, unsigned i
     return clip;
 }
 
-void DrCalcClipObj::setupClip(const unsigned char* pRes, DrMan* drMan) {
+// (Switch 2 has no copy of its own: inline, only the out-of-line constructor calls it; Switch 1 kept one)
+inline void DrCalcClipObj::setupClip(const unsigned char* pRes, DrMan* drMan) {
     const ResHeader* pHeader = reinterpret_cast<const ResHeader*>(pRes);
     m_pRes = pHeader;
     m_pShapeData = reinterpret_cast<const ShapeEntry*>(getResData(pHeader->shapeOfs));
@@ -652,6 +688,28 @@ void DrCalcClipObj::seachTree(const MdsClipListTreeData* pTree, const mm::Vec3& 
             }
         }
     }
+}
+
+// SW2 only: the view position `frame` calculation banks away (the camera's global position in that bank of its
+// threadval), m_viewPos for frame 0 or no camera
+const mm::Vec3& DrCalcViewWork::fn_71007B4740(short frame) {
+    if (frame) {
+        ScnObjCam* cam = DrMan::getIns()->m_scn->getCam(m_camIdx);
+        if (cam != nullptr) {
+            // the original calls it twice and drops the first result (the frame-rate query has no side effect we
+            // know of; the call stays for the bytes)
+            DevGraph::fn_7100B871A0();
+            int ofs = frame;
+            const threadval<ScnObjCam::RENDER_INFO>::COPY* buf = cam->m_info.m_buf[0];
+            int fps = DevGraph::fn_7100B871A0();
+            WorkCpu* cpu = WorkCpu::sys();
+            unsigned char bank = cpu != nullptr ? cpu->m_cpuBank : 0;
+            int count = fps == 30 ? 2 : 3;
+            int index = (ofs + bank + count) % count;
+            return buf[index].m_value.m_transform.m_posGbl;
+        }
+    }
+    return m_viewPos;
 }
 
 void DrCalcClipObj::seachCheckTree(const MdsClipListTreeData* pTree, const mm::Vec3& pos, float radius) {
@@ -804,6 +862,22 @@ bool DrCalcClipObj::clipcoli_notrot_cylinder(const unsigned char* pData, const m
         return false;
     }
     return d.lengthSqXZ() <= pShape->radiusSq;
+}
+
+DrCalcCpPlaneObj::DrCalcCpPlaneObj(const void* resource) : m_pPlaneWork(), m_planeNum(), m_relFlag() {
+    const unsigned char* pRes = static_cast<const unsigned char*>(resource);
+    const unsigned int* pWords = static_cast<const unsigned int*>(resource);
+    m_planeIdx = pWords[2];
+    m_pData0 = pRes + pWords[0];
+    m_pData1 = pRes + pWords[1];
+    m_pPlaneWork = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_planeIdx * 0x20, 0x10, "no name", 0);
+}
+
+DrCalcCpPlaneObj::~DrCalcCpPlaneObj() {
+    if (m_pPlaneWork != nullptr) {
+        mtl::MemManager::deallocate(m_pPlaneWork, 0, false);
+        m_pPlaneWork = nullptr;  // (Switch 2 clears it)
+    }
 }
 
 void DrCalcCpPlaneObj::release() {

@@ -41,10 +41,14 @@ public:
     void setupSave(ui::UIObjectAcc& acc, mm::mtl::IntrusivePtr<GfMenuReferenceNumber>* numbers);
     void refreshSave(ui::UIObjectAcc& acc, unsigned int);
     // the save sequence's jobs: request the save (slot 22) and wait for it, then refresh and either reopen the
-    // input or close the menu
+    // input or close the menu. Switch 2 splits Switch 1's seqSaveWait and seqSaveWaitToClose into two jobs each
+    // (their names are unknown): the first waits for the save, refreshes the slot and opens common window 0x136
+    // (not for Ira); the second waits for that window to close.
     bool seqSave(float deltaTime);
-    bool seqSaveWait(float deltaTime);
-    bool seqSaveWaitToClose(float deltaTime);
+    bool fn_710050F970(float deltaTime);  // seqSaveWait's first half
+    bool fn_710050FA20(float deltaTime);  // seqSaveWait's second half: reopens the input
+    bool fn_710050FA90(float deltaTime);  // seqSaveWaitToClose's first half (the same code as fn_710050F970)
+    bool fn_710050FB40(float deltaTime);  // seqSaveWaitToClose's second half: sends event 0x22 (close)
 
     // 1.0.0's setFadeIn/setFadeOut (0x71004C9858, 0x71004C9BC0) and sendEvent (0x71004C9964), out of line there;
     // 3.0.1 inlines them: the common fade of that type (0 the preset, 1 from the left, 2 from the right), heard by

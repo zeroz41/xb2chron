@@ -26,6 +26,9 @@ public:
     // NvmshManager::tail's step: moves the block update() marked, then picks the world (the parameter names
     // are not the original's)
     void updateMemMove(const mm::Vec3& pos, bool flag, const mm::Vec3& target, int worldId);
+    // updateMemMove's step when no resource is set up (or it is released): forgets the world, marks every
+    // resource released when the world changed and updates them (the name is the 2.0.0 dump's)
+    void notResCall(int worldId);
     void resourceNaviUpdate();
     void resInfoUpdate(const mm::Vec3& pos, bool flag, const mm::Vec3& target, int worldId);
     void calcNaviInfoUpdate(const mm::Vec3& pos, const _NvMhAllWorldHead* head, bool flag, const mm::Vec3& target);

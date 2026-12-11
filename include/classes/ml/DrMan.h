@@ -406,7 +406,9 @@ public:
     bool m_endFlagReq;
     bool m_endFlag;                     // 0x1F0A
     bool m_envColiSkip;  // 0x1F0B, DrEnvColiMan::update skips the collision test while set (the name is not the original's)
-    bool m_reserved1F0C;
+    // 0x1F0C (SW2): ScnRenderDrSysParmAcc::fn_71007B2780 stores it; FrameworkLauncher::mlthFnBuild clears it when
+    // its build flags carry 0x400 (the name is not the original's)
+    bool m_launchFlag400Off;
     // 0x1F0D, 0x1F14: the constructor hands them to the pixel manager's fn_710084D250 (the names are not the
     // original's)
     bool m_pixlSetupFlag;

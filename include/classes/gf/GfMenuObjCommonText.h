@@ -15,6 +15,7 @@ namespace gf { class MenuCommonWindowParam; }
 namespace ui { class UICtrlCursorSelect; }
 namespace ui { class UIListInfoBase; }
 namespace ui { class UISelectObjList; }
+namespace ui { class UIStr; }
 
 namespace gf {
 // table 0x7100B61478
@@ -61,6 +62,9 @@ public:
     // a text of table 0xF6 sent straight to the window (aborts the call context when the row has no text)
     static void openMissionStop(GfMenuCallContext* context, unsigned int text, unsigned int value);
     static void openGetItem(GfMenuCallContext* context, const GfMenuItemList* items);
+    // fn_710045DCE0 (Switch 2, this class's unit; placeholder name): a text of the caller's own sent straight to the
+    // window (event 0x21 with registString's id), as openMissionStop does with a table's text
+    static void fn_710045DCE0(GfMenuCallContext* context, const ui::UIStr& text);
     // 1.0.0's takes two arguments; 2.0.0's symbols give the option and name its type
     static void openSubMenu(GfMenuCallContext* context, const GfMenuIDList* ids, const SubMenuOption& param);
     // the items to choose from; `value` goes out as the open event's first word (3.0.1 added it: 1.0.0's

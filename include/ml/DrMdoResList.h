@@ -43,14 +43,14 @@ struct DrMdoResList {
     }
     // links node at the end. The name is not the original's.
     void pushBack(T* node) {
-        if (m_pTail == nullptr) {
-            m_pHead = node;
-            m_pTail = node;
-            node->m_pPrev = nullptr;
-        } else {
+        if (m_pTail != nullptr) {
             m_pTail->m_pNext = node;
             node->m_pPrev = m_pTail;
             m_pTail = node;
+        } else {
+            m_pHead = node;
+            m_pTail = node;
+            node->m_pPrev = nullptr;
         }
         node->m_pNext = nullptr;
     }

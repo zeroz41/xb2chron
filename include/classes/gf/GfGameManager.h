@@ -255,7 +255,7 @@ public:
     // GfGameManager's functions and takes no instance. What it does: when GfGameAoc's instance exists with mode 1,
     // whether any of the party's drivers 0..2 (GfGameParty::getHandleDriver(party, n)) is in battle; else whether
     // driver 0 or the party's blade (getHandleBlade(party, -1)) is in battle, false without a driver.
-    static bool fn_71002AC77C(unsigned int party);
+    static bool fn_7100309260(unsigned int party);
     // 2.0.0's symbols name it. What it does: false unless GfGameAoc's instance exists, its mode is not 1 and
     // isExistGameAoc(0x30101) holds; then gf::GfGameUtilDiff::isEnableSpecialBgm() (option byte 0x84 is 0).
     static bool isEnableSpecialBgm();

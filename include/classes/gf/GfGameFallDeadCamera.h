@@ -6,12 +6,11 @@
 namespace fw { class UpdateInfo; }
 
 namespace gf {
-// table 0x7100B54798; GfDeadCamera makes one for a fall (its constructor is inline there)
+// table 0x7100B54798; GfDeadCamera makes one for a fall
 class GfGameFallDeadCamera : public ::fw::Camera {
 public:
-    GfGameFallDeadCamera() : fw::Camera(fw::CAMERA_PRIO(55)) {
-        m_offset = mm::Vec3::zero;
-    }
+    // out of line on Switch 2 (GfDeadCamera's constructor calls it)
+    GfGameFallDeadCamera();
     virtual ~GfGameFallDeadCamera();  // slot 0
     virtual void onActivate();  // slot 6
     virtual void update(fw::UpdateInfo const&);  // slot 8

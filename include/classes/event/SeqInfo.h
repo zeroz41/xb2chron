@@ -9,17 +9,12 @@ namespace event {
 // the event a sequence plays, read from its EVT_listList seat table (0x138 bytes, no table): SeqManager holds one at
 // 0x2718; setup(const char*) / setup(int) look the event up by name or id and hand the seat table and row to
 // setup(const CBdatWrapper&, const char*, int), or reset it when no seat has it. The field meanings are not known
-// yet (the constructor, SeqManager's inline copy, sets each of them)
+// yet (the constructor sets each of them)
 struct SeqInfo {
     // SeqManager::startScene's and end's: only the name is built, then setup(id) fills the rest (0x7100130A00)
     explicit SeqInfo(int id);
-    SeqInfo()
-        : pad_0(0), pad_48(0), pad_4c(0), pad_50(0), pad_54(0), pad_58(""), pad_60(0), pad_64(0), pad_68(""),
-          pad_70(0), pad_74(0), pad_78(0), pad_7c(0), pad_80(0), pad_84(0), pad_88(0), pad_90(0), pad_98(0),
-          pad_9c(0), pad_a0(0), pad_a4(0), pad_a8(0), pad_b0(0), pad_b8(0), pad_c0(1), pad_c1(0), pad_c2(0),
-          pad_c3(0), pad_c4(0), pad_c5(0), pad_cc(0), pad_d0(0), pad_d8(0), pad_e0(0), pad_e4(0), pad_e8(0),
-          pad_ec(0), pad_f0(0), pad_f4(0), pad_f8(0), pad_fc(0), pad_100(0), pad_108(""), pad_118(0), pad_120(0),
-          pad_128(0), pad_130(0) {}
+    // out of line on Switch 2 (0x7100130780, which SeqManager's constructor calls; 2.0.0's SeqInfo::SeqInfo())
+    SeqInfo();
 
     // the reset setup(const char*) and setup(int) inline when no seat has the event: every field the constructor
     // sets, back to its initial value (the name is not the original's)

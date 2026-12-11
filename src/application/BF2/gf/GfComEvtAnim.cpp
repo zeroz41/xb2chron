@@ -183,7 +183,7 @@ bool GfComEvtAnim::Mot::easeIn(const char* name, AnimLayer) {
         return false;
     }
     if (m_res == nullptr) {
-        GfObjAcc acc(static_cast<GfObj*>(m_model->m_owner)->m_handle);
+        GfObjAcc acc(m_model->getObj()->m_handle);
         return false;
     }
     for (const mm::mtl::FixStr<32>& easeName : m_easeNames) {
@@ -460,8 +460,8 @@ bool GfComEvtAnim::setEaseWeight(const char* name, AnimLayer layer, float weight
     if (m_asm.m_control != nullptr && layer <= 6) {
         result = m_asm.m_control->m_stateMachines[layer].setAdditiveStateWeight(name, weight);
     }
-    mm::mtl::FixStr<32>* easeName = m_mot.m_easeNames.begin();
-    for (anm::Control** it = m_mot.m_easeControls.begin(); it != m_mot.m_easeControls.end(); ++it, ++easeName) {
+    anm::Control** it = m_mot.m_easeControls.begin();
+    for (mm::mtl::FixStr<32>* easeName = m_mot.m_easeNames.begin(); it != m_mot.m_easeControls.end(); ++it, ++easeName) {
         if (strcmp(easeName->m_str, name) == 0) {
             (*it)->m_weight = weight;
             return true;
@@ -475,8 +475,8 @@ bool GfComEvtAnim::setEaseSpeed(const char* name, AnimLayer layer, float speed) 
     if (m_asm.m_control != nullptr && layer <= 6) {
         result = m_asm.m_control->m_stateMachines[layer].setAdditiveStateSpeed(name, speed);
     }
-    mm::mtl::FixStr<32>* easeName = m_mot.m_easeNames.begin();
-    for (anm::Control** it = m_mot.m_easeControls.begin(); it != m_mot.m_easeControls.end(); ++it, ++easeName) {
+    anm::Control** it = m_mot.m_easeControls.begin();
+    for (mm::mtl::FixStr<32>* easeName = m_mot.m_easeNames.begin(); it != m_mot.m_easeControls.end(); ++it, ++easeName) {
         if (strcmp(easeName->m_str, name) == 0) {
             (*it)->m_speed = speed;
             return true;

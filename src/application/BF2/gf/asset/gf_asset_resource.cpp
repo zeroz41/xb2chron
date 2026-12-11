@@ -4,6 +4,10 @@
 
 namespace gf {
 
+GfAssetResource::GfAssetResource()
+    : m_type(0), m_requestArg(0), m_resource(nullptr), m_allocator(nullptr), m_data(nullptr), m_size(0),
+      m_stream(nullptr), m_sampleHead(0x19283746), m_sampleTail(0x19283746) {}
+
 GfAssetResource::~GfAssetResource() {
     destroy();
 }

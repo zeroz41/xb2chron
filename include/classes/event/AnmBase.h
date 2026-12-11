@@ -12,7 +12,7 @@ public:
     // inline: D2/D0 sit in CharaObj's tail; the table is weak
     virtual ~AnmBase() {}  // slot 0
 
-    unsigned int pad_8;  // UIManager's constructor stores 1
+    unsigned int m_flags;  // UIManager's constructor stores 1 (the name is not the original's)
     mm::mtl::FixedVector<float, 16> m_keys;  // @0x10, count @0x50 (the key frames)
     void update(float step);
     // the key index and blend at a time (update passes its own index and blend as both outputs and inputs)
@@ -21,7 +21,7 @@ public:
     void clear() {
         m_keys.clear();
         pad_58 = 1;
-        pad_8 = 1;
+        m_flags = 1;
         pad_5c = 0.0f;
         pad_68 = 0;
         pad_70 = 0.0f;

@@ -246,8 +246,8 @@ void GfMenuObjBtlTime::TimeListener::reciveEvent(const ui::EventData& event, uns
         acc.setDisp(false);
         acc.setSuspend(true);
         m_open = 0;
-        State state = {-1, 0};
-        m_state = state;
+        m_state.m_ctrl = -1;
+        m_state.m_closePending = 0;
         m_first = 1;
         break;
     }

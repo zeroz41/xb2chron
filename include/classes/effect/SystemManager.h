@@ -151,6 +151,9 @@ public:
     void finalRender(const ptlib::DrDrawWorkInfoEF* info);
     void blurRender(const ptlib::DrDrawWorkInfoEF* info);
     void tail(bool flag);
+    // Switch 2 only (0x71008AF390): unless flag is set or ptlib::ParticleManager's fx parameters hold their byte 0xD,
+    // flips m_secondBuffer (fw::EffectManager::fn_7100170860 calls it on the frames Framework::tail skips)
+    void fn_71008AF390(bool flag);
     void moveMain();
     void getNum(unsigned int& a, unsigned int& b, unsigned int& c);
     void updateKizunaPos(int index, KizunaWork& work);

@@ -150,6 +150,13 @@ GfSetupParam& GfManager::getSetupParam() {
     return s_pThis->m_setupParam;
 }
 
+unsigned int GfManager::getFrameCount() {
+    if (s_pThis) {
+        return s_pThis->m_frameCount;
+    }
+    return 0;
+}
+
 bool GfManager::isDestroyNow() {
     if (s_pThis) {
         return s_pThis->m_destroyNow;
@@ -219,7 +226,7 @@ void GfManager::setupNewGame(const SDataSystem&, const SDataGame& game, const SD
 void GfManager::setupPowerNewGame(const SDataSystem&, const SDataGame& game, const SDataOption&,
                                   const SDataGameIra& ira) {
     GfGameUtil::setupPoweredNewGameParam(game, ira);
-    GfDataStore::fn_710022D55C();
+    GfDataStore::fn_7100273150();
     GfMenuManager::setupGame();
     GfGameManager::setupGame(GAME_TYPE(GfGameManager::isGameTypeIra()));
     GfFieldManager::setupGame();

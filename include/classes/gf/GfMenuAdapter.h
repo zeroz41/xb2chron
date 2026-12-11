@@ -40,6 +40,7 @@ public:
     void setPosAdjustScreen(bool on);
     void setPosAdjustSize(unsigned int width, unsigned int height);
     void setPosAdjustSizeOffs(short width, short height);
+    int getNumberMin() const;  // the number plugin's
     int getNumberMax() const;  // the number plugin's
     // a rewrite: while it is enabled, setNumber shows its number instead (referenced)
     void setRewriteNumber(GfMenuRewriteNumber* rewrite);

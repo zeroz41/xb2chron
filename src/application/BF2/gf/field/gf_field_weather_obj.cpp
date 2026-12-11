@@ -163,8 +163,7 @@ void WeatherSnd::create(WEATYPE type) {
         m_isNoSound = true;
         return;
     }
-    SoundParam param;
-    param.setName(name);
+    SoundParam param(name);
     param.m_kind = 8;
     m_handle = sound->playSe(param);
     if (!m_handle.isValid()) {
@@ -174,8 +173,7 @@ void WeatherSnd::create(WEATYPE type) {
     if (beginName == nullptr || beginName[0] == '\0') {
         return;
     }
-    SoundParam beginParam;
-    beginParam.setName(beginName);
+    SoundParam beginParam(beginName);
     beginParam.m_kind = 8;
     sound->playSe(beginParam);
 }

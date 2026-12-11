@@ -9,9 +9,11 @@ namespace ml { namespace _dsk {
 // get()==0 at singleton.h line 82 and stores itself as its instance; the destructors clear it)
 class ProcDesktopBackGround : public ::ml::WinProc, public mm::mtl::PtrSingleton<ProcDesktopBackGround> {
 public:
-    // named name under parent (the parameter names are not the original's)
-    ProcDesktopBackGround(const char* name, WorkObj* parent);
-    virtual ~ProcDesktopBackGround();  // slot 0
+    // named name under parent (the parameter names are not the original's). Switch 2: inline (createWork inlines it,
+    // no symbol of its own)
+    ProcDesktopBackGround(const char* name, WorkObj* parent) : WinProc(name, parent, 8) {}
+    // Switch 2: inline (the deleting destructor and both thunks inline the complete one)
+    virtual ~ProcDesktopBackGround() {}  // slot 0
     virtual bool wkStandbyLogout();  // slot 15
 };
 }}  // namespace ml::_dsk

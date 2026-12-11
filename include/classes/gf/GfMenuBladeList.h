@@ -10,6 +10,9 @@ class MenuBladeInfo {
 public:
     // GfMenuBladeList's ctor zeroes all three words of the list's m_dummy (str xzr [0x58], stur xzr [0x5d])
     MenuBladeInfo() : m_blade(0), m_creator(0), m_index(0), m_skillLevel(0) {}
+    // GfMenuObjCommonText::KizunaListener's blade entries store the id before zeroing the rest (str [0x18] before
+    // stur xzr [0x1c]), which a default-constructed info given its blade afterwards does not
+    explicit MenuBladeInfo(unsigned int blade) : m_blade(blade), m_creator(0), m_index(0), m_skillLevel(0) {}
     unsigned int m_blade;  // GfDataBlade's blade id (GfMenuMercenariesAdapter::update_TeamStrength)
     // GfDataBlade::getCreator's for the blade (GfMenuBladeList::updateOwner stores it; the name is not the original's)
     unsigned int m_creator;
@@ -53,6 +56,10 @@ public:
         bool m_keepEmpty;  // type 0: an empty member slot is added too (as blade 0)
     };
     void setupFromTeam(const TeamSetup& setup);
+    // Switch 2 only (0x71003EAD00, this class's unit): fills the list (3 rows x 5 columns per page) from
+    // GfDataBlade::getListParty and getListLeave, reading each blade's GfMenuObjUtil::getBladeRarity;
+    // GfMenuObjMnu308MercenaryPlusTop's mission list refills its blade list with it
+    void fn_71003EAD00();
     // setupFromDriver's parameter (the symbol names the type; its field names are not the original's): setupFromDriver
     // reads 0x14 (GfMenuObjBlWeapon2's MainListener passes 3), 0x18 (a driver id), the bytes 0x1C and 0x1E
     class DriverSetup {

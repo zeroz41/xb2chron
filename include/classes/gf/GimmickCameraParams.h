@@ -13,8 +13,8 @@ public:
         float m_rot[3];
         // GimmickCamera::setReadFile copies these into its keys (the names are not the original's)
         float m_fov;
-        float m_keyValueA;
-        float m_keyValueB;
+        int m_keyValueA;
+        int m_keyValueB;
         int m_speedType;
         float m_duration;
     };

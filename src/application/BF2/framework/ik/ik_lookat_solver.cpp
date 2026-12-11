@@ -130,7 +130,8 @@ void LookAtIkSolver::startTargetFade(float time) {
 
 void LookAtIkSolver::onDisable() {
     m_targetFade = false;
-    m_targetFadeRotation = mm::Quat::identity;
+    // Switch 2 stores the identity from a 16-byte literal (lbl_7100C2DF10), not from Quat::identity
+    m_targetFadeRotation = mm::Quat((float32x4_t){0.0f, 0.0f, 0.0f, 1.0f});
     m_targetFadeElapsed = 0.0f;
     m_targetFadeTime = 0.0f;
 }

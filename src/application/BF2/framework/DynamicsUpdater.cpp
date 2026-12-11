@@ -33,7 +33,7 @@ namespace fw {
 
 DynamicsUpdater::DynamicsUpdater()
     : m_pDynamics(nullptr), m_enable(true), m_enableMovement(true), m_resetRequest(false), m_timeScale(1.0f),
-      m_pDrawer(nullptr) {
+      m_transform(), m_prevTransform(), m_pDrawer(nullptr) {
     m_transform.position = mm::Vec3::zero;
     m_transform.rotation = mm::Quat::identity;
     m_prevTransform.position = mm::Vec3::zero;
@@ -254,7 +254,7 @@ EffectCasterBase::~EffectCasterBase() {
         m_pPoint = nullptr;
     }
     mm::mtl::PtrSingleton<EffectManager>::sys()->remove(this);
-    mm::mtl::PtrSingleton<EffectManager>::sys()->removeCaster(this);
+    mm::mtl::PtrSingleton<EffectManager>::sys()->removeCaster(this, true);
     for (EffectCasterBase** it = s_casterList.begin(); it != s_casterList.end();) {
         if (*it == this) {
             it = s_casterList.erase(it);

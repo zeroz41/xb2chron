@@ -2,13 +2,15 @@
 #define CLASSES_ML_DEVGRAPHQUE_H
 
 #include "mm/Rect.h"
+#include "mm/mtl/FixedQueue.h"
 #include "classes/ml/GraphQue.h"
 #include "classes/ml/reslist.h"
 #include "ml/MlMem.h"
 #include "mtl/MemManager.h"
 
 namespace ml {
-// ml::DevGraph's rectangle queue (DevGraph holds one at 0x330 and forwards pushRect/popRect to it)
+// ml::DevGraph's rectangle queue (DevGraph holds one at 0x330, Switch 2 0x320, and forwards pushRect/popRect to it):
+// the stacks of viewports, scissors and render rectangles pushRect/popRect keep, and the frame's queues
 class DevGraphQue {
 public:
     DevGraphQue();
@@ -20,8 +22,8 @@ public:
     void flushViewport();
     void pushRect(const mm::Rect<int>& a, const mm::Rect<int>& b, const mm::Rect<int>& c, bool flag);
     void popRect();
-    // turns to the other half and empties every queue (DevGraph::wkTail inlines it; the name is not the original's)
-    void flip() {
+    // turns to the other half and empties every queue (DevGraph::wkTail inlines it; 2.0.0 names it, 0x710082A8E8)
+    void swap() {
         m_side = (m_side == 0);
         for (reslist<GraphQue*>::iterator it = m_ques.begin(); it != m_ques.end(); ++it) {
             (*it)->reset();
@@ -30,7 +32,17 @@ public:
 
     unsigned int m_side;          // 0x0 which half the queues fill (the name is not the original's)
     reslist<GraphQue*> m_ques;    // 0x8 the queues createQue makes (the name is not the original's)
-    unsigned char pad_48[0x640];  // DevGraph::wkStandbyLogin allocates 0x688 bytes
+    // 0x48..0x57: the constructor sets them (false, 100, 0.1, 30) and nothing in Switch 2 or 2.0.0 reads them; the
+    // floats are a far plane, a near plane and a field of view by their values (the names are not the original's)
+    bool m_enable;
+    float m_far;
+    float m_near;
+    float m_fovy;
+    // pushRect pushes one rectangle on each and popRect pops them; their tops are the device's viewport, scissor
+    // and render port (2.0.0's getViewport and getRenderRect return the first's and the last's back)
+    mm::mtl::FixedQueue<mm::Rect<int>, 32> m_viewports;    // 0x58
+    mm::mtl::FixedQueue<mm::Rect<int>, 32> m_scissors;     // 0x268
+    mm::mtl::FixedQueue<mm::Rect<int>, 32> m_renderRects;  // 0x478; DevGraph::wkStandbyLogin allocates 0x688 bytes
 };
 
 inline GraphQue::GraphQue(DevGraphQue* owner, unsigned int size)

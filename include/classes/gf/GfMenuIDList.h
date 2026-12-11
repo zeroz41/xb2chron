@@ -24,6 +24,9 @@ public:
     void setupMissionListFromZone(const ::ui::UIListInfoBase::SetupParam& param, unsigned int zone);
     // completed one-time missions last, then by id
     static bool sortMissionComplete(const MenuID& a, const MenuID& b);
+    // Switch 2 (no symbol): setupMissionListFromZone with GfGameMercenaries::getMission in place of getZoneMission;
+    // GfMenuObjMnu308MercenaryPlusTop::updateMissionList calls it
+    void fn_71003EF840(const ::ui::UIListInfoBase::SetupParam& param, unsigned int zone);
     // the exchange tasks a shop offers
     void setupExcTaskListFromShop(const ::ui::UIListInfoBase::SetupParam& param, unsigned int shop);
     // 2.0.0's symbols name it. What it does: when the list is not empty, sorts it with sortDescending (flag set:

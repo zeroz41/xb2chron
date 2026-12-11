@@ -61,7 +61,10 @@ public:
     GmkPhantom m_phantom;
     // two bytes (construct_n<GmkMapJump> addresses its element from 0xe1; one halfword store clears both)
     unsigned char pad_e0 = 0;
-    unsigned char pad_e1 = 0;  // (0xe2..0xef: tail padding; the size: TGmkList::getInst's stride)
+    // set by beginEvent when it starts the jump (it returns at once while set) and cleared by update once the player
+    // is outside; a bool (Switch 2 tests bit 0). The name is not the original's. (0xe2..0xef: tail padding; the
+    // size: TGmkList::getInst's stride)
+    bool m_jumpStarted = false;
 };
 }  // namespace gmk
 

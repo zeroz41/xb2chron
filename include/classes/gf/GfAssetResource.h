@@ -16,10 +16,9 @@ namespace gf {
 // reference to it (the count at +8), releaseResource releases it (reference_object.h line 60, slot 1 deletes)
 class GfAssetResource : public mm::mtl::ReferenceObject {
 public:
-    // inline: this build has no copy of it, nor of destroy, destroyResource and importSample (1.0.0 has all four)
-    GfAssetResource()
-        : m_type(0), m_requestArg(0), m_resource(nullptr), m_allocator(nullptr), m_data(nullptr),
-          m_size(0), m_stream(nullptr), m_sampleHead(0x19283746), m_sampleTail(0x19283746) {}
+    // out of line in this build (fn_71001A4A90, called by both create); destroy, destroyResource and importSample
+    // have no copy (1.0.0 has all four)
+    GfAssetResource();
     virtual ~GfAssetResource();  // slot 0
     static GfAssetResource* create(const char* label, const char* name, void* data, unsigned int size);
     static GfAssetResource* create(const char* label, const char* name, mm::mtl::IAllocator* allocator, int arg);

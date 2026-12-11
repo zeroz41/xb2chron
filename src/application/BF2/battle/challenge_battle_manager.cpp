@@ -44,6 +44,11 @@
 
 namespace btl {
 
+ChallengeBattleManager::ChallengeBattleManager()
+    : m_telopContext(nullptr), m_time(0.0f), m_stateFrameTime(0.0f), m_stateTime(0.0f), m_narrationWait(0.0f),
+      m_waveNum(0), m_waveIndex(0), m_bgmId(0), m_state(0), m_retireStep(0), m_retireResult(0), m_kind(4),
+      m_challengeId(0), m_operate(0), m_failed(0), m_timeUp(0) {}
+
 void ChallengeBattleManager::Create() {
 #line 98
     new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ChallengeBattleManager;
@@ -57,40 +62,40 @@ void ChallengeBattleManager::Destroy() {
 
 // 2.0.0 has it out of line (0x7100027470); 3.0.1 inlines it into Start, End and Retry.
 inline void ChallengeBattleManager::ResetData() {
-    if (pad_8 != nullptr) {
-        pad_8->release();
-        pad_8 = nullptr;
+    if (m_telopContext != nullptr) {
+        m_telopContext->release();
+        m_telopContext = nullptr;
     }
     m_time = 0.0f;
-    pad_14 = 0.0f;
-    pad_18 = 0.0f;
-    pad_1c = 0.0f;
+    m_stateFrameTime = 0.0f;
+    m_stateTime = 0.0f;
+    m_narrationWait = 0.0f;
     gf::GfMenuReference::setBattleTime(0.0f);
-    pad_20 = 0;
-    pad_22 = 0;
+    m_waveNum = 0;
+    m_waveIndex = 0;
     DataManager::get()->SetPartyGauge(0, false);
     gf::GfMenuObjBtlTime::reset();
-    pad_24 = 0;
-    pad_28 = 0;
-    pad_29 = 4;
-    pad_2a = 0;
-    pad_2b = 0;
-    pad_2c = 0;
-    pad_2d = 0;
+    m_bgmId = 0;
+    m_retireResult = 0;
+    m_kind = 4;
+    m_challengeId = 0;
+    m_operate = 0;
+    m_failed = 0;
+    m_timeUp = 0;
 }
 
 void ChallengeBattleManager::Start() {
-    if (pad_26 != 0) {
+    if (m_state != 0) {
         return;
     }
     ResetData();
-    pad_20 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
-    pad_22 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
-    pad_26 = 1;
+    m_waveNum = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
+    m_waveIndex = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
+    m_state = 1;
 }
 
 bool ChallengeBattleManager::IsProc() const {
-    return pad_26 != 0;
+    return m_state != 0;
 }
 
 void ChallengeBattleManager::End() {
@@ -98,42 +103,42 @@ void ChallengeBattleManager::End() {
         return;
     }
     ResetData();
-    pad_26 = 0;
+    m_state = 0;
     DataManager::get()->RegisterUpdateAttackParam(true, false);
 }
 
 void ChallengeBattleManager::NotifyStartTelop() {
     TalkManager::get()->PlayNarrationVoice(TalkManager::NARRATION_TYPE(0x30), 0, 0);
-    pad_1c = 2.75f;
+    m_narrationWait = 2.75f;
 }
 
 void ChallengeBattleManager::Retry() {
-    if (pad_26 == 0) {
+    if (m_state == 0) {
         return;
     }
     ResetData();
-    pad_20 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
-    pad_22 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
-    pad_26 = 1;
+    m_waveNum = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
+    m_waveIndex = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
+    m_state = 1;
 }
 
 void ChallengeBattleManager::PreUpdate(const fw::UpdateInfo&) {
-    ChallengeBattleManager* self = get();
-    if (self->pad_26 == 0) {
+    ChallengeBattleManager* challengeMgr = get();
+    if (challengeMgr->m_state == 0) {
         return;
     }
-    int prev = self->pad_22;
-    self->pad_20 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
-    self->pad_22 = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
-    if (self->pad_22 > prev) {
-        if (self->pad_22 >= 2) {
+    int prev = challengeMgr->m_waveIndex;
+    challengeMgr->m_waveNum = gmk::GmkBattleChallenge::sm_battleStatus.m_waveNum;
+    challengeMgr->m_waveIndex = gmk::GmkBattleChallenge::sm_battleStatus.m_waveIndex;
+    if (challengeMgr->m_waveIndex > prev) {
+        if (challengeMgr->m_waveIndex >= 2) {
             BattleGlobal::get()->Tutorial(BTL_TUTORIAL_COND(0x12), 0, nullptr);
         }
         CharacterManager::get()->NotifyChallengeNextWave();
     }
     gf::ArenaMenuInfo* info = gf::GfGameManager::getBattleArenaMenuInfo();
-    self->pad_29 = info->m_kind;
-    self->pad_2a = info->m_id;
+    challengeMgr->m_kind = info->m_kind;
+    challengeMgr->m_challengeId = info->m_id;
 }
 
 void ChallengeBattleManager::Update(const fw::UpdateInfo& info) {
@@ -154,7 +159,7 @@ static inline bool IsProgressHeld() {
 }
 
 void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
-    unsigned char state = pad_26;
+    unsigned char state = m_state;
     unsigned char next = state;
     bool operate = true;
     bool suspend = false;
@@ -167,13 +172,13 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         operate = false;
         m_time = 0.0f;
         next = 2;
-        pad_2c = false;
-        pad_2d = false;
+        m_failed = false;
+        m_timeUp = false;
         break;
     case 2:
         m_time = 0.0f;
-        pad_2c = false;
-        pad_2d = false;
+        m_failed = false;
+        m_timeUp = false;
         operate = false;
         if (gf::GfGameManager::isFadeClear()) {
             next = 3;
@@ -181,8 +186,8 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         break;
     case 3:
         m_time = 0.0f;
-        pad_2c = false;
-        pad_2d = false;
+        m_failed = false;
+        m_timeUp = false;
         operate = false;
         next = gf::GfGameArena::get()->m_msgObj->pad_98 ? 51 : 3;
         break;
@@ -191,12 +196,13 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             next = 151;
             break;
         }
-        if (pad_29 == 2) {
+        if (m_kind == 2) {
             if (!CharacterManager::get()->IsExistChallengeBattleEnemy()) {
                 next = 157;
             }
-        } else if (pad_29 == 3) {
-            int need = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl), "NeedDefeat", pad_2a, 2);
+        } else if (m_kind == 3) {
+            int need = (unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtl), "NeedDefeat",
+                                                         m_challengeId, 2);
             int score = IsProc() ? gf::GfGameManager::getBattleArenaScore() : 0;
             if (score >= need) {
                 next = 157;
@@ -220,7 +226,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             break;
         }
         next = 103;
-        if (pad_14 < 10.0f) {
+        if (m_stateFrameTime < 10.0f) {
             for (int i = 0; i < 20; i++) {
                 const BattleCharacter* character = CharacterManager::get()->GetCharacterConst(i);
                 if (character != nullptr && character->IsDead(0)) {
@@ -242,7 +248,8 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             const BattleCharacter* character = manager->GetCharacterConst(i);
             if (character != nullptr && character->IsBattle()) {
                 BattleCharacter* control = manager->GetControlCharacter();
-                if ((control != nullptr && !control->IsBattle() && pad_14 >= 5.0f) || pad_14 >= 10.0f) {
+                if ((control != nullptr && !control->IsBattle() && m_stateFrameTime >= 5.0f) ||
+                    m_stateFrameTime >= 10.0f) {
                     next = 104;
                 } else {
                     next = 103;
@@ -258,7 +265,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         } else if (CharacterManager::get()->IsExistBattleEnemy(nullptr, reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1),
                                                                 false)) {
             next = 51;
-        } else if (gmk::GmkBattleChallenge::sm_battleStatus.m_isEnd && pad_14 >= 5.0f) {
+        } else if (gmk::GmkBattleChallenge::sm_battleStatus.m_isEnd && m_stateFrameTime >= 5.0f) {
             next = 157;
         }
         break;
@@ -267,18 +274,18 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         if (IsProgressHeld()) {
             break;
         }
-        gf::GfMenuCallContext* context = pad_8;
+        gf::GfMenuCallContext* context = m_telopContext;
         if (context != nullptr) {
             context->reset();
         } else {
             context = gf::GfMenuCallContext::create();
-            pad_8 = context;
+            m_telopContext = context;
         }
         if (context != nullptr) {
             gf::GfMenuObjBtlchTelop::OpenParam param;
             param.m_type = 3;
-            param.m_value = pad_2d ? 2 : 1;
-            gf::GfMenuObjBtlchTelop::open(pad_8, param);
+            param.m_value = m_timeUp ? 2 : 1;
+            gf::GfMenuObjBtlchTelop::open(m_telopContext, param);
         }
         gf::SCOM_BATTLE_ARENA::createPlayJingle(130, 1.0f, 0.2f);
         DropLoseEtherCube();
@@ -291,8 +298,8 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         if (IsProgressHeld()) {
             break;
         }
-        float time = pad_14;
-        gf::GfMenuCallContext* context = pad_8;
+        float time = m_stateFrameTime;
+        gf::GfMenuCallContext* context = m_telopContext;
         bool closed = context == nullptr;
         if (time < 2.5f || !closed) {
             if (time <= 3.5f) {
@@ -300,7 +307,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             }
             if (!closed) {
                 context->release();
-                pad_8 = nullptr;
+                m_telopContext = nullptr;
             }
         }
         next = 153;
@@ -320,7 +327,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             UIManager::get()->m_tutorialWait > 0.0f) {
             break;
         }
-        if (pad_28 != 0) {
+        if (m_retireResult != 0) {
             next = 156;
             break;
         }
@@ -333,7 +340,7 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         if (gf::GfMenuManager::isOpenCommonWindow()) {
             break;
         }
-        pad_28 = (unsigned short)gf::GfMenuManager::getCommonWindowResult() == 0 ? 2 : 1;
+        m_retireResult = (unsigned short)gf::GfMenuManager::getCommonWindowResult() == 0 ? 2 : 1;
         // fall through
     case 156:
         operate = false;
@@ -342,10 +349,10 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             break;
         }
         gf::GfMenuObjBtlTime::closeAll();
-        if (pad_28 == 2) {
+        if (m_retireResult == 2) {
             gf::SCOM_BATTLE_ARENA::createRetry();
             next = 201;
-        } else if (pad_28 == 3) {
+        } else if (m_retireResult == 3) {
             gf::SCOM_BATTLE_ARENA::createGiveUp();
             next = 202;
         } else {
@@ -366,18 +373,18 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             break;
         }
         BattleGlobal::get()->Tutorial(BTL_TUTORIAL_COND(16), 0, nullptr);
-        gf::GfMenuCallContext* context = pad_8;
+        gf::GfMenuCallContext* context = m_telopContext;
         if (context != nullptr) {
             context->reset();
         } else {
             context = gf::GfMenuCallContext::create();
-            pad_8 = context;
+            m_telopContext = context;
         }
         if (context != nullptr) {
             gf::GfMenuObjBtlchTelop::OpenParam param;
             param.m_type = 3;
             param.m_value = 0;
-            gf::GfMenuObjBtlchTelop::open(pad_8, param);
+            gf::GfMenuObjBtlchTelop::open(m_telopContext, param);
         }
         TalkManager::get()->PlayNarrationVoice(TalkManager::NARRATION_TYPE(0x30), 2, 0);
         gf::SCOM_BATTLE_ARENA::createPlayJingle(113, 1.0f, 0.2f);
@@ -388,8 +395,8 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         if (IsProgressHeld()) {
             break;
         }
-        float time = pad_14;
-        gf::GfMenuCallContext* context = pad_8;
+        float time = m_stateFrameTime;
+        gf::GfMenuCallContext* context = m_telopContext;
         bool closed = context == nullptr;
         if (time < 2.5f || !closed) {
             if (time <= 3.5f) {
@@ -397,14 +404,15 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
             }
             if (!closed) {
                 context->release();
-                pad_8 = nullptr;
+                m_telopContext = nullptr;
             }
         }
         next = 160;
         break;
     }
     case 160: {
-        if (pad_18 < BtlSystemBalanceAccess::get()->pad_120 || IsProgressHeld() || !Utility::IsEnableEventStart()) {
+        if (m_stateTime < BtlSystemBalanceAccess::get()->pad_120 || IsProgressHeld() ||
+            !Utility::IsEnableEventStart()) {
             break;
         }
         gf::GfMenuObjBtlTime::closeAll();
@@ -421,11 +429,11 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         next = 202;
         break;
     }
-    if (BattleGlobal::get()->IsPause(-1) || ChainAttackManager::get()->IsProc(false) || pad_26 >= 150) {
+    if (BattleGlobal::get()->IsPause(-1) || ChainAttackManager::get()->IsProc(false) || m_state >= 150) {
         suspend = true;
     }
     gmk::GmkBattleChallenge::suspend(suspend);
-    pad_2b = operate && pad_26 < 200;
+    m_operate = operate && m_state < 200;
     bool pause = BattleGlobal::get()->IsPause(-1);
     if (!pause && next >= 50 && next < 150) {
         float time = m_time + info.m_frameTime;
@@ -433,52 +441,52 @@ void ChallengeBattleManager::UpdateProc(const fw::UpdateInfo& info) {
         m_time = time < limit ? time : limit;
     }
     if (next == state) {
-        pad_14 += info.m_frameTime;
-        pad_18 += info.m_deltaTime;
+        m_stateFrameTime += info.m_frameTime;
+        m_stateTime += info.m_deltaTime;
     } else {
-        pad_14 = 0.0f;
-        pad_18 = 0.0f;
+        m_stateFrameTime = 0.0f;
+        m_stateTime = 0.0f;
     }
-    pad_26 = next;
-    if (pad_1c > 0.0f) {
-        pad_1c -= info.m_deltaTime;
-        if (pad_1c <= 0.0f) {
+    m_state = next;
+    if (m_narrationWait > 0.0f) {
+        m_narrationWait -= info.m_deltaTime;
+        if (m_narrationWait <= 0.0f) {
             TalkManager::get()->PlayNarrationVoice(TalkManager::NARRATION_TYPE(0x30), 1, 0);
             BattleGlobal::get()->Tutorial(BTL_TUTORIAL_COND(13), 0, nullptr);
-            if (pad_29 >= 1 && pad_29 <= 3) {
-                BattleGlobal::get()->Tutorial(BTL_TUTORIAL_COND(pad_29 + 0x12), 0, nullptr);
+            if (m_kind >= 1 && m_kind <= 3) {
+                BattleGlobal::get()->Tutorial(BTL_TUTORIAL_COND(m_kind + 0x12), 0, nullptr);
             }
         }
     }
     RetireProc(info);
-    if (pad_26 < 150) {
-        unsigned short id = pad_24;
+    if (m_state < 150) {
+        unsigned short id = m_bgmId;
         unsigned short current = BattleGlobal::get()->pad_8374[30];
         if (id == 0) {
             if (current != 0) {
-                pad_24 = current;
+                m_bgmId = current;
                 goto bgm_done;
             }
             CharacterManager::get()->SetupBGM(false, false);
-            id = BattleGlobal::get()->pad_83b2;
-            pad_24 = id;
+            id = BattleGlobal::get()->m_bgmID;
+            m_bgmId = id;
             current = id;
         }
-        if (pad_24 != 0 && current == 0) {
+        if (m_bgmId != 0 && current == 0) {
             BattleGlobal::get()->SetBGM(id);
         }
     }
 bgm_done:
-    if (pad_8 != nullptr && pad_8->isTerm()) {
-        if (pad_8 != nullptr) {
-            pad_8->release();
-            pad_8 = nullptr;
+    if (m_telopContext != nullptr && m_telopContext->isTerm()) {
+        if (m_telopContext != nullptr) {
+            m_telopContext->release();
+            m_telopContext = nullptr;
         }
     }
 }
 
 bool ChallengeBattleManager::CheckChallengeFailure() const {
-    if (pad_2c != 0) {
+    if (m_failed != 0) {
         return true;
     }
     if (BattleGlobal::get()->IsPause(-1)) {
@@ -492,16 +500,16 @@ bool ChallengeBattleManager::CheckChallengeFailure() const {
         return false;
     }
     if (BattleGlobal::get()->IsGameOver()) {
-        pad_2c = true;
+        m_failed = true;
         return true;
     }
-    if (pad_2d != 0) {
+    if (m_timeUp != 0) {
         return false;
     }
     float limit = gf::GfGameManager::getBattleArenaMenuInfo()->m_value4;
     if (m_time >= limit) {
-        pad_2c = true;
-        pad_2d = true;
+        m_failed = true;
+        m_timeUp = true;
         return true;
     }
     return false;
@@ -545,18 +553,18 @@ void ChallengeBattleManager::DropLoseEtherCube() {
 }
 
 bool ChallengeBattleManager::IsResult() const {
-    return pad_26 > 149;
+    return m_state > 149;
 }
 
 bool ChallengeBattleManager::IsExit() const {
-    return pad_26 > 199;
+    return m_state > 199;
 }
 
 void ChallengeBattleManager::RetireProc(const fw::UpdateInfo&) {
-    int step = pad_27;
+    int step = m_retireStep;
     switch (step) {
     case 0:
-        if (pad_26 >= 50 && pad_26 < 150 && (fw::PadManager::getControlPadData(0).m_down & 0x200)) {
+        if (m_state >= 50 && m_state < 150 && (fw::PadManager::getControlPadData(0).m_down & 0x200)) {
             BattleCharacter* character = CharacterManager::get()->GetControlCharacter();
             if ((character != nullptr && character->IsBattle()) || DataManager::get()->IsExistRequestPermit() ||
                 BattleGlobal::get()->m_uniteComboCamera || BattleGlobal::get()->pad_bit12 ||
@@ -572,7 +580,7 @@ void ChallengeBattleManager::RetireProc(const fw::UpdateInfo&) {
         }
         break;
     case 1:
-        if (!(pad_26 >= 50 && pad_26 < 150)) {
+        if (!(m_state >= 50 && m_state < 150)) {
             gf::GfMenuManager::closeCommonWindow();
         } else {
             if (gf::GfMenuManager::isOpenCommonWindow()) {
@@ -580,12 +588,12 @@ void ChallengeBattleManager::RetireProc(const fw::UpdateInfo&) {
             }
             switch ((unsigned short)gf::GfMenuManager::getCommonWindowResult()) {
             case 0:
-                pad_28 = 3;
-                pad_26 = 153;
+                m_retireResult = 3;
+                m_state = 153;
                 break;
             case 2:
-                pad_28 = 2;
-                pad_26 = 153;
+                m_retireResult = 2;
+                m_state = 153;
                 break;
             }
         }
@@ -593,17 +601,17 @@ void ChallengeBattleManager::RetireProc(const fw::UpdateInfo&) {
         step = 0;
         break;
     }
-    pad_27 = step;
+    m_retireStep = step;
 }
 
 void ChallengeBattleManager::SetBGMID(unsigned int value) {
-    if (pad_26 != 0) {
-        pad_24 = value;
+    if (m_state != 0) {
+        m_bgmId = value;
     }
 }
 
 void ChallengeBattleManager::AddScoreByID(int id, BattleCharacter* character) {
-    if (pad_26 == 0) {
+    if (m_state == 0) {
         return;
     }
     AddScore((unsigned short)Bdat::getValCheck(gf::GfDataBdat::getFP(gf::BDAT_BTL_ChBtlScore), "Score", id, 2), false);
@@ -613,17 +621,17 @@ void ChallengeBattleManager::AddScoreByID(int id, BattleCharacter* character) {
 }
 
 void ChallengeBattleManager::AddScore(int score, bool always) {
-    if (pad_26 == 0) {
+    if (m_state == 0) {
         return;
     }
-    bool enable = !(pad_29 >= 2 && pad_29 <= 3) || always;
+    bool enable = !(m_kind >= 2 && m_kind <= 3) || always;
     if (score != 0 && enable) {
         gf::SCOM_ADD_SCORE::create(score);
     }
 }
 
 void ChallengeBattleManager::AddEtherCube(int value) {
-    if (value != 0 && pad_26 != 0) {
+    if (value != 0 && m_state != 0) {
         gf::SCOM_ADD_ECUBE::create(value);
     }
 }
@@ -633,12 +641,12 @@ float ChallengeBattleManager::GetDropEtherCubeRate() const {
 }
 
 float ChallengeBattleManager::GetWinWalkRestTime(bool& flag) const {
-    if (pad_26 != 160) {
+    if (m_state != 160) {
         flag = false;
         return -1.0f;
     }
     float limit = BtlSystemBalanceAccess::get()->pad_120;
-    float rest = limit - pad_18;
+    float rest = limit - m_stateTime;
     bool low;
     if (rest <= 0.0f) {
         rest = 0.0f;
@@ -654,35 +662,35 @@ float ChallengeBattleManager::GetWinWalkRestTime(bool& flag) const {
 }
 
 bool ChallengeBattleManager::IsRetryProc() const {
-    if (pad_26 == 201 && gf::GfGameManager::isFadeout()) {
+    if (m_state == 201 && gf::GfGameManager::isFadeout()) {
         return true;
     }
     return false;
 }
 
 bool ChallengeBattleManager::IsWaveInterval() const {
-    return pad_26 >= 100 && pad_26 < 150;
+    return m_state >= 100 && m_state < 150;
 }
 
 bool ChallengeBattleManager::IsEnableAutoHeal() const {
-    if (pad_26 == 0) {
+    if (m_state == 0) {
         return false;
     }
-    if (pad_29 == 3) {
+    if (m_kind == 3) {
         return !CharacterManager::get()->IsExistBattleEnemy(nullptr, reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1), false);
     }
     return IsWaveInterval();
 }
 
 bool ChallengeBattleManager::IsWin() const {
-    return pad_26 >= 157 && pad_26 < 162;
+    return m_state >= 157 && m_state < 162;
 }
 
 bool ChallengeBattleManager::IsEnableOperate() const {
-    if (pad_26 == 0) {
+    if (m_state == 0) {
         return true;
     }
-    return pad_2b != 0;
+    return m_operate != 0;
 }
 
 bool ChallengeBattleManager::IsEnableEnemyBattle() const {
@@ -690,7 +698,7 @@ bool ChallengeBattleManager::IsEnableEnemyBattle() const {
         return true;
     }
     bool result = false;
-    if (!(pad_26 < 50)) {
+    if (!(m_state < 50)) {
         if (!IsResult()) {
             result = true;
         }
@@ -699,10 +707,10 @@ bool ChallengeBattleManager::IsEnableEnemyBattle() const {
 }
 
 bool ChallengeBattleManager::IsEnableReturnHome() const {
-    if (pad_26 == 0) {
+    if (m_state == 0) {
         return true;
     }
-    return pad_29 == 3;
+    return m_kind == 3;
 }
 
 bool ChallengeBattleManager::IsChallengeTimeWarning() const {

@@ -34,7 +34,7 @@ public:
     // 1.0.0's StmManager::stopStream and isBusy (0x71000A51C8, 0x71000A51E0; 3.0.1 inlines them)
     void stopStream() {
         if (m_stm != nullptr) {
-            m_stm->pad_8 |= 4;
+            m_stm->m_flags |= 4;
         }
     }
     bool isBusy() {

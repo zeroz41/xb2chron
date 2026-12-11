@@ -20,7 +20,7 @@ namespace gf {
 // Placeholder name: new in 3.0.1 (1.0.0's setupWeapon inlines the driver lookup). What it does: the CHR_Dr row a
 // blade's weapon mounts by: 11 / 12 for driver 1 with blade 1001 / 1011 when onWeapon (attach 3), blade - 1110 for
 // blades 1124..1132, else the first CHR_Dr row (getChrDrStart..getChrDrEnd) with driver's name (driver 0 read as 1).
-static unsigned int fn_71004A1648(unsigned int driverId, unsigned int bladeId, bool onWeapon) {
+static unsigned int fn_7100578960(unsigned int driverId, unsigned int bladeId, bool onWeapon) {
     if (onWeapon) {
         if (driverId == 1 && bladeId == 1001) {
             return 11;
@@ -63,16 +63,16 @@ static unsigned int fn_71004A1648(unsigned int driverId, unsigned int bladeId, b
 // Placeholder name (1.0.0 leaves it unnamed too, fn_71004F5C90). What it does: a new append of RSC_NpcWpn row id
 // (its model and motion, mounted on {"", "EX_wp_L", "EX_wp_R", "EX_back"}[bone] (.data 0x7100B654A8) with OPTMNT 2),
 // added to info's current list. Not written yet.
-void fn_71004A2C78(GfAppendInfo& info, unsigned int bone, unsigned int id);
+void fn_710057A250(GfAppendInfo& info, unsigned int bone, unsigned int id);
 
 // Placeholder name (1.0.0 leaves it unnamed too, fn_71004F463C). What it does: adds weaponId's models to info.
-void fn_71004A1718(GfAppendInfo& info, unsigned int mountDriverId, unsigned int rscDriverId,
+void fn_7100578A50(GfAppendInfo& info, unsigned int mountDriverId, unsigned int rscDriverId,
                    unsigned int weaponId, unsigned int bladeId, unsigned int weaponType, bool flag);
 
 // Placeholder name (the symbols leave it unnamed). What it does: a new append of RSC_EnWpn row id (its model, motion
 // and scale / 100, mounted on its MtpOutChara bone (OPTMNT 1), MtpInChara (2) and, when owner is not
 // (GF_OBJ_HANDLE*)-1, MtpOutChara again (3)), added to info's current list.
-static void fn_71004A2030(GfAppendInfo* info, unsigned int id, GF_OBJ_HANDLE* owner);
+static void fn_71005796B0(GfAppendInfo* info, unsigned int id, GF_OBJ_HANDLE* owner);
 
 void GfAppendUtil::setupPartyBlade(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int weaponId,
                                    unsigned int driverId, unsigned int bladeId) {
@@ -90,12 +90,12 @@ void GfAppendUtil::setupPartyBlade(GFATTACH attach, GF_OBJ_HANDLE* handle, unsig
         bladeId = acc.isValid() ? acc.getBdatId() : 0;
     }
     bool onWeapon = attach == 3;
-    unsigned int mountId = fn_71004A1648(driverId, bladeId, onWeapon);
-    unsigned int rscId = fn_71004A1648(driverId, bladeId, onWeapon);
+    unsigned int mountId = fn_7100578960(driverId, bladeId, onWeapon);
+    unsigned int rscId = fn_7100578960(driverId, bladeId, onWeapon);
     if (bladeId == 1040) {
         rscId = 10;
     }
-    fn_71004A1718(*info, mountId, rscId, weaponId, bladeId, weaponType, false);
+    fn_7100578A50(*info, mountId, rscId, weaponId, bladeId, weaponType, false);
 }
 
 void GfAppendUtil::setupWeapon(GFATTACH attach, GfAppendInfo& info, unsigned int weaponId, unsigned int driverId,
@@ -105,8 +105,8 @@ void GfAppendUtil::setupWeapon(GFATTACH attach, GfAppendInfo& info, unsigned int
     }
     unsigned int weaponType = GfBdatItem::sys()->getPcWpnWpnType(weaponId);
     info.clear();
-    unsigned int mountId = fn_71004A1648(driverId, bladeId, attach == 3);
-    fn_71004A1718(info, mountId, mountId, weaponId, bladeId, weaponType, flag);
+    unsigned int mountId = fn_7100578960(driverId, bladeId, attach == 3);
+    fn_7100578A50(info, mountId, mountId, weaponId, bladeId, weaponType, flag);
 }
 
 void GfAppendUtil::setupActViewer(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int weaponId,
@@ -117,8 +117,8 @@ void GfAppendUtil::setupActViewer(GFATTACH attach, GF_OBJ_HANDLE* handle, unsign
     unsigned int weaponType = GfBdatItem::sys()->getPcWpnWpnType(weaponId);
     GfAppendInfo* info = GfObjUtil::getAppendInfo(handle, attach);
     info->clear();
-    unsigned int mountId = fn_71004A1648(driverId, bladeId, attach == 3);
-    fn_71004A1718(*info, mountId, mountId, weaponId, bladeId, weaponType, true);
+    unsigned int mountId = fn_7100578960(driverId, bladeId, attach == 3);
+    fn_7100578A50(*info, mountId, mountId, weaponId, bladeId, weaponType, true);
 }
 
 void GfAppendUtil::setupEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int enArrangeId,
@@ -136,13 +136,13 @@ void GfAppendUtil::setupEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned i
         if (weapon != 0) {
             unsigned int idR = btl->getWpn_EnRscR(weapon);
             unsigned int idL = btl->getWpn_EnRscL(weapon);
-            fn_71004A2030(info, idR, owner);
-            fn_71004A2030(info, idL, owner);
+            fn_71005796B0(info, idR, owner);
+            fn_71005796B0(info, idL, owner);
         }
     }
 }
 
-static void fn_71004A2030(GfAppendInfo* info, unsigned int id, GF_OBJ_HANDLE* owner) {
+static void fn_71005796B0(GfAppendInfo* info, unsigned int id, GF_OBJ_HANDLE* owner) {
     if (id == 0) {
         return;
     }
@@ -166,7 +166,7 @@ static void fn_71004A2030(GfAppendInfo* info, unsigned int id, GF_OBJ_HANDLE* ow
     info->m_appends[info->m_list].push_back(append);
 }
 
-static unsigned int fn_71004A27A8(unsigned int weaponType, unsigned int bladeId);
+static unsigned int fn_7100579C60(unsigned int weaponType, unsigned int bladeId);
 
 void GfAppendUtil::setupEventActEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int enArrangeId) {
     if (enArrangeId == 0) {
@@ -182,8 +182,8 @@ void GfAppendUtil::setupEventActEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, un
         if (weapon != 0) {
             unsigned int idR = btl->getWpn_EnRscR(weapon);
             unsigned int idL = btl->getWpn_EnRscL(weapon);
-            fn_71004A2030(info, idR, reinterpret_cast<GF_OBJ_HANDLE*>(-1));
-            fn_71004A2030(info, idL, reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+            fn_71005796B0(info, idR, reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+            fn_71005796B0(info, idL, reinterpret_cast<GF_OBJ_HANDLE*>(-1));
         }
     }
     if (!info->m_appends[info->m_list].empty()) {
@@ -199,17 +199,17 @@ void GfAppendUtil::setupEventActEnemy(GFATTACH attach, GF_OBJ_HANDLE* handle, un
     }
     DataParamAcc param(handle);
     unsigned int weaponType = GfBdatItem::sys()->getPcWpnWpnType(weaponId);
-    unsigned int mountId = fn_71004A27A8(weaponType, bladeId);
-    unsigned int rscDriverId = fn_71004A27A8(weaponType, bladeId);
+    unsigned int mountId = fn_7100579C60(weaponType, bladeId);
+    unsigned int rscDriverId = fn_7100579C60(weaponType, bladeId);
     if (bladeId == 1040) {
         rscDriverId = 10;
     }
-    fn_71004A1718(*info, mountId, rscDriverId, weaponId, bladeId, weaponType, false);
+    fn_7100578A50(*info, mountId, rscDriverId, weaponId, bladeId, weaponType, false);
 }
 
 // Placeholder name. What it does: the CHR_Dr row an enemy blade's weapon mounts by: 13 for blades 1078 / 1079,
-// blade - 1110 for blades 1124..1132, else fn_71004A1648 of the first CHR_Dr row with weaponType - 1's weapon flag.
-static unsigned int fn_71004A27A8(unsigned int weaponType, unsigned int bladeId) {
+// blade - 1110 for blades 1124..1132, else fn_7100578960 of the first CHR_Dr row with weaponType - 1's weapon flag.
+static unsigned int fn_7100579C60(unsigned int weaponType, unsigned int bladeId) {
     switch (bladeId) {
     case 1078:
     case 1079:
@@ -236,7 +236,7 @@ static unsigned int fn_71004A27A8(unsigned int weaponType, unsigned int bladeId)
     GfBdatChrDr* chrDr = GfBdatChrDr::sys();
     for (unsigned int i = chrDr->getChrDrStart(); i < chrDr->getChrDrEnd(); i++) {
         if (chrDr->getChrDrWpnType(i, weaponType - 1) != 0) {
-            return fn_71004A1648(i, 0, false);
+            return fn_7100578960(i, 0, false);
         }
     }
     return 0;
@@ -256,13 +256,13 @@ void GfAppendUtil::setupEnemyBlade(GFATTACH attach, GF_OBJ_HANDLE* handle, unsig
     }
     DataParamAcc param(handle);
     unsigned int weaponType = GfBdatItem::sys()->getPcWpnWpnType(weaponId);
-    unsigned int mountId = fn_71004A27A8(weaponType, acc.getBladeId());
+    unsigned int mountId = fn_7100579C60(weaponType, acc.getBladeId());
     unsigned int bladeId = acc.getBladeId();
-    unsigned int rscId = fn_71004A27A8(weaponType, bladeId);
+    unsigned int rscId = fn_7100579C60(weaponType, bladeId);
     if (bladeId == 1040) {
         rscId = 10;
     }
-    fn_71004A1718(*info, mountId, rscId, weaponId, acc.getBladeId(), weaponType, false);
+    fn_7100578A50(*info, mountId, rscId, weaponId, acc.getBladeId(), weaponType, false);
 }
 
 void GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH attach, GF_OBJ_HANDLE* handle, unsigned int bladeId,
@@ -278,12 +278,12 @@ void GfAppendUtil::setupEnemyBladeWithNoDriver(GFATTACH attach, GF_OBJ_HANDLE* h
     }
     DataParamAcc param(handle);
     unsigned int weaponType = GfBdatItem::sys()->getPcWpnWpnType(weaponId);
-    unsigned int mountId = fn_71004A27A8(weaponType, bladeId);
-    unsigned int rscId = fn_71004A27A8(weaponType, bladeId);
+    unsigned int mountId = fn_7100579C60(weaponType, bladeId);
+    unsigned int rscId = fn_7100579C60(weaponType, bladeId);
     if (bladeId == 1040) {
         rscId = 10;
     }
-    fn_71004A1718(*info, mountId, rscId, weaponId, bladeId, weaponType, false);
+    fn_7100578A50(*info, mountId, rscId, weaponId, bladeId, weaponType, false);
 }
 
 void GfAppendUtil::setupExtraModel(GF_OBJ_HANDLE* handle, GF_OBJ_HANDLE* owner) {
@@ -350,10 +350,10 @@ void GfAppendUtil::setupBelonging(GF_OBJ_HANDLE* handle, unsigned int boneR, uns
     GfAppendInfo* info = GfObjUtil::getAppendInfo(handle, GFATTACH(2));
     info->clear();
     if (idR != 0) {
-        fn_71004A2C78(*info, boneR, idR);
+        fn_710057A250(*info, boneR, idR);
     }
     if (idL != 0) {
-        fn_71004A2C78(*info, boneL, idL);
+        fn_710057A250(*info, boneL, idL);
     }
 }
 

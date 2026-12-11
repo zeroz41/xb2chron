@@ -15,7 +15,7 @@ public:
     // (GfInitParamDriver::operator=, GfObjSetupBlade's constructor)
     GfAssetSetup* m_assetSetup;
 
-    // inline: no copy of it exists (fn_7100528684 builds one on the stack; m_assetSetup is cleared before
+    // inline: no copy of it exists (fn_7100608300 builds one on the stack; m_assetSetup is cleared before
     // m_append's constructor runs, m_belongingValues is left as it is)
     GfInitParamBelonging()
         : GfInitParam(13, 6), m_assetSetup(nullptr), m_append(), m_driverParam(nullptr), m_isForDriver(false),
@@ -28,7 +28,7 @@ public:
     unsigned short m_belongingValues[4];
     // whether GfObjFactory::createBelonging sets the belonging up for m_driverParam's driver (the name is not the
     // original's)
-    // Switch 2 puts the pointer first: fn_7100528684's stack copy clears 0x108 and stores the two bools at 0x110
+    // Switch 2 puts the pointer first: fn_7100608300's stack copy clears 0x108 and stores the two bools at 0x110
     // as one halfword; GfObjFactory::createBelonging reads m_isForDriver at 0x110 and m_driverParam at 0x108
     const GfInitParamDriver* m_driverParam;
     bool m_isForDriver;

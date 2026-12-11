@@ -283,15 +283,11 @@ void GfMenuObjEvTheater::MainListener::reciveEvent(const ui::EventData& event, u
         tl::TitleMain::EventRequest request;
         if (m_owner->m_title == 1 || m_owner->m_title == 2) {
             if (m_owner->m_settings[0].m_count == 1) {
-                switch (id) {
-                case 0x100:
-                case 0x112:
-                case 0x113:
+                if (id == 0x100 || id == 0x112 || id == 0x113) {
                     request.pad_4 = 0xC;
-                    break;
-                case 0xE6:
+                }
+                if (id == 0xE6) {
                     request.pad_4 = 5;
-                    break;
                 }
             } else if (m_owner->m_timezoneFromList) {
                 request.pad_4 = m_owner->pad_170;
@@ -304,25 +300,29 @@ void GfMenuObjEvTheater::MainListener::reciveEvent(const ui::EventData& event, u
             }
             unsigned int flags = m_owner->pad_190;
             int count = 0;
+            unsigned short first = 0;
+            unsigned short second = 0;
             if (flags & 1) {
-                request.pad_A[0] = 5;
+                first = 5;
                 count++;
             }
             if (flags & 2) {
                 if (count == 0) {
-                    request.pad_A[0] = 6;
+                    first = 6;
                 } else {
-                    request.pad_A[1] = 6;
+                    second = 6;
                 }
                 count++;
             }
             if (flags & 4) {
                 if (count == 1) {
-                    request.pad_A[1] = 3;
+                    second = 3;
                 } else if (count == 0) {
-                    request.pad_A[0] = 3;
+                    first = 3;
                 }
             }
+            request.pad_A[1] = second;
+            request.pad_A[0] = first;
             request.pad_E = m_owner->pad_194;
         } else if (m_owner->m_title == 3 && id >= 0x159 && id <= 0x16E) {
             request.pad_7 = s_elementTypes[m_owner->m_settings[0].m_value];
@@ -332,7 +332,8 @@ void GfMenuObjEvTheater::MainListener::reciveEvent(const ui::EventData& event, u
         tl::TitleMain::sys()->m_eventTemplate = request;
         GfMenuObjOperationInfo::close();
         tl::TitleMain::sys()->stopTitleBGM(2.0f);
-        *GfGameUtilSaveData::getValidOptionData() = m_owner->m_appliedOption;
+        SDataOption* option = GfGameUtilSaveData::getValidOptionData();
+        *option = m_owner->m_appliedOption;
         break;
     }
     case 0x101: {
@@ -370,11 +371,6 @@ void GfMenuObjEvTheater::MainListener::reciveEvent(const ui::EventData& event, u
 void GfMenuObjEvTheater::TopListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
-    case 1:
-        break;
-    default:
-        ui::UIObjectListener::reciveEvent(event, handle);
-        break;
     case 0x21: {
         GfMenuObjUtil::CtrlParam param;
         param.m_methods = 0x10000000;
@@ -394,6 +390,11 @@ void GfMenuObjEvTheater::TopListener::reciveEvent(const ui::EventData& event, un
         GfMenuObject::setupInputSelection(acc.m_handle, selected, m_owner->m_topItems.size());
         break;
     }
+    case 1:
+        break;
+    default:
+        ui::UIObjectListener::reciveEvent(event, handle);
+        break;
     case 0x22: {
         GfMenuObjUtil::CtrlParam param;
         param.m_methods = 0x10000000;
@@ -619,13 +620,6 @@ void GfMenuObjEvTheater::HeaderListener::reciveEvent(const ui::EventData& event,
 
 void GfMenuObjEvTheater::ItemListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
-    // shows (1.0) or hides (0.0) the base image of a row of the list (GfMenuObjOption::dispItemBase's "snd" case)
-    auto dispItemBase = [](GfMenuObjEvTheater* owner, unsigned int index, bool disp) {
-        mm::mtl::FixStr<32> name;
-        name.format("IMG_snd_item_base@%02d", index + 1);
-        ui::UIObjectAcc base(owner->m_handle, name.m_str);
-        base.setAlpha(disp ? 1.0f : 0.0f);
-    };
     switch (event.m_type) {
     case 3:
         if (event.m_param0 == 0) {
@@ -650,14 +644,14 @@ void GfMenuObjEvTheater::ItemListListener::reciveEvent(const ui::EventData& even
         if (index != -1 && m_owner->m_levelObjList->getSize() != 0) {
             m_owner->m_levelObjList->setIndex(index);
             if (prev != -1) {
-                dispItemBase(m_owner, prev, true);
-                dispItemBase(m_owner, index, false);
+                m_owner->dispItemBase(pad_0C, prev, true);
+                m_owner->dispItemBase(pad_0C, index, false);
                 m_owner->updateInfo(index);
                 if (index != prev) {
                     GfMenuObjUtil::playSECommonCursor();
                 }
             } else {
-                dispItemBase(m_owner, index, false);
+                m_owner->dispItemBase(pad_0C, index, false);
                 m_owner->updateInfo(index);
             }
         }
@@ -769,7 +763,7 @@ void GfMenuObjEvTheater::ItemListListener::reciveEvent(const ui::EventData& even
     }
     case 0x22:
         if (m_owner->m_cursor != nullptr) {
-            dispItemBase(m_owner, m_owner->m_levelObjList->getIndex(false), true);
+            m_owner->dispItemBase(pad_0C, m_owner->m_levelObjList->getIndex(false), true);
             m_owner->m_cursor->setDisp(false);
             if (m_owner->m_cursor != nullptr) {
                 m_owner->m_cursor->release();
@@ -782,8 +776,7 @@ void GfMenuObjEvTheater::ItemListListener::reciveEvent(const ui::EventData& even
     case 0x41: {
         unsigned int id = event.m_param0;
         // the dialog's answer (both parameters 0)
-        bool answered = event.m_param2 == 0 && event.m_param3 == 0;
-        if (answered && m_owner->m_callContext->m_id == id) {
+        if (m_owner->m_callContext->m_id == id && event.m_param2 == 0 && event.m_param3 == 0) {
             m_owner->getDefaultLevel(pad_0C, m_owner->m_levels);
             m_owner->refreshLevel(pad_0C);
         }
@@ -842,6 +835,13 @@ void GfMenuObjEvTheater::refreshLevel(unsigned int) {
     }
 }
 
+void GfMenuObjEvTheater::dispItemBase(unsigned int, unsigned int index, bool disp) {
+    mm::mtl::FixStr<32> name;
+    name.format("IMG_snd_item_base@%02d", index + 1);
+    ui::UIObjectAcc base(m_handle, name.m_str);
+    base.setAlpha(disp ? 1.0f : 0.0f);
+}
+
 void GfMenuObjEvTheater::convLevelListToOptionData(unsigned int, const mm::mtl::FixedVector<Level, 32>& levels,
                                                    SDataOption& option) {
     unsigned int top = Bdat::getIdTop(GfDataBdat::getFP(BDAT_MNU_OptionSound));
@@ -868,17 +868,15 @@ void GfMenuObjEvTheater::getDefaultLevel(unsigned int, mm::mtl::FixedVector<Leve
         int row = s_capRows[i];
         unsigned char level = Bdat::getVal(bdat, "default_level", row);
         unsigned char max = Bdat::getVal(bdat, "max_level", row);
-        if (GfMenuObjUtil::isValidExpansion(3)) {
-            if (GfMenuManager::isEnableVoiceChange() && i == 2) {
-                if (fw::LangUtil::getLangType() == 0 || fw::LangUtil::getLangType() == 6) {
-                    level = 2;
-                } else {
-                    level = fw::LangUtil::getLangType() == 11 ? 2 : 1;
-                }
+        if (GfMenuManager::isEnableVoiceChange() && i == 2) {
+            if (fw::LangUtil::getLangType() == 0 || fw::LangUtil::getLangType() == 6) {
+                level = 2;
+            } else {
+                level = fw::LangUtil::getLangType() == 11 ? 2 : 1;
             }
-            if (i == 1) {
-                level = volumeToLevel(m_volumeLevel, max);
-            }
+        }
+        if (GfMenuObjUtil::isValidExpansion(3) && i == 1) {
+            level = volumeToLevel(m_volumeLevel, max);
         }
         Level entry;
         entry.m_level = level;
@@ -972,7 +970,7 @@ void GfMenuObjEvTheater::PreviewListener::reciveEvent(const ui::EventData& event
 
 bool GfMenuObjEvTheater::seqWaitStreaming(float deltaTime) {
     ui::UIObjectAcc image(m_handle, "IMG_preview");
-    m_previewTime += GfMenuManager::getUpdateDT();
+    m_previewTime += deltaTime;
     if (m_previewTime < 5.0f && image.isStreaming()) {
         return false;
     }

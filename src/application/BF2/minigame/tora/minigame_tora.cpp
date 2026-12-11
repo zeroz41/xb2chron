@@ -6,6 +6,8 @@
 #include "classes/gf/GfDataManager.h"
 #include "classes/gf/GfAllocator.h"
 #include "csvb/CsvbData.h"
+#include "mm/mtl/FixStr.h"
+#include "classes/fw/SoundResource.h"
 #include <string.h>
 #include <math.h>
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
@@ -48,19 +50,10 @@ struct _sEnemy : _sTask {
 
 // an item task's work (item_move/item_draw). The names are not the original's.
 struct _sItem : _sTask {
-    union {
-        struct {
-            unsigned char m_kind;   // 0x40: an enemy's drop: 0/1
-            unsigned char m_state;  // 0x41: 4 an enemy's drop
-            unsigned char m_life;   // 0x42: an enemy's drop: frames left; otherwise a frame counter
-            unsigned char m_step;   // 0x43
-        };
-        struct {
-            unsigned int m_flags : 8;  // m_kind: 0x60 a coin, 0x40 a treasure box's item (bits 0-4 its box)
-            unsigned int : 8;
-            unsigned int m_anim : 8;  // m_life: a coin's animation counter
-        };
-    };
+    unsigned char m_kind;   // 0x40: an enemy's drop: 0/1; else 0x60 a coin, 0x40 a treasure box's item (bits 0-4 its box)
+    unsigned char m_state;  // 0x41: 4 an enemy's drop
+    unsigned char m_life;   // 0x42: an enemy's drop: frames left; otherwise a frame counter (a coin's animation)
+    unsigned char m_step;   // 0x43
 };
 }  // namespace
 
@@ -154,6 +147,24 @@ void effect_move(void* task) {
     }
 }
 
+void minigame::playbgm(int no) {
+    if (m_bgm != static_cast<fw::SoundManager::Handle>(-1)) {
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopBgm(m_bgm, 0.0f);
+    }
+    mm::mtl::FixStr<64> name;
+    name.format("stream/bgm/m102%c.wav", 'a' + no);
+    m_bgm = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playBgm(name.m_str, 1.0f, false, -1,
+                                                                     static_cast<fw::SoundCategory>(17));
+    mm::mtl::PtrSingleton<fw::SoundManager>::sys()->setPitch(m_bgm, 1.0f, 0.0f);
+}
+
+void minigame::playse(int id) {
+    if (id != 0 && m_sound != nullptr) {
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playSe(id, m_sound->getSoundPack(), 1.0f,
+                                                               static_cast<fw::SoundCategory>(3));
+    }
+}
+
 void minigame::draw_obj(int sprt, int cell, const _sTask* task, unsigned char prio) {
     const SprtCell* cells = m_sprt[sprt].m_cells;
     if (cells == nullptr) return;
@@ -172,8 +183,7 @@ void minigame::draw_obj(int sprt, int cell, const _sTask* task, unsigned char pr
     }
     if (y >= -c.m_h && y <= 240) {
         if (m_oamNum < sizeof(m_screen->m_oam) / sizeof(m_screen->m_oam[0])) {
-            Oam& o = m_screen->m_oam[m_oamNum];
-            m_oamNum++;
+            Oam& o = m_screen->m_oam[m_oamNum++];
             o.m_attr = (c.m_attr ^ task->m_attr) & 3;
             o.m_prio = prio;
             o.m_x = m_screen->m_ofsX + x;
@@ -206,17 +216,17 @@ void item_draw(void* task) {
         prio = 0x80;
         break;
     }
-    switch (t->m_flags & 0x60) {
+    switch (t->m_kind & 0x60) {
     case 0x40: {
         minigame* m = minigame::get();
-        m->draw_obj(0x31, m->m_tbox[t->m_flags & 0x1f].m_type, t, prio);
+        m->draw_obj(0x31, m->m_tbox[t->m_kind & 0x1f].m_type, t, prio);
         break;
     }
     case 0x60:
-        if (t->m_anim & 0x30) {
+        if (t->m_life & 0x30) {
             minigame::get()->draw_obj(0x30, 0, t, prio);
         } else {
-            minigame::get()->draw_obj(0x30, (t->m_anim >> 2) & 3, t, prio);
+            minigame::get()->draw_obj(0x30, (t->m_life >> 2) & 3, t, prio);
         }
         break;
     }

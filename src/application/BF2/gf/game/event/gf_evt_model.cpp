@@ -418,7 +418,7 @@ void GfEvtModelDriver::StateStartBattle::enter(GfEvtModelDriver* owner, ai::Stat
     GfGameUtil::makeCommandBattle(command, true);
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattleByBlade(state, owner->m_bladeId, true);
-    fn_710029C9B4(owner->m_handle, command, state);
+    fn_71002F7CB0(owner->m_handle, command, state);
     fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
     if (GfDataDriver::isIra(owner->m_objId) && GfDataDriver::isIraHideWeaponOnField(owner->m_objId)) {
         SCOM_OBJ_ALPHA::createWeapon(owner->m_handle, 0.5f, 1.0f);
@@ -427,7 +427,7 @@ void GfEvtModelDriver::StateStartBattle::enter(GfEvtModelDriver* owner, ai::Stat
 
 // Placeholder name (see its declaration in GfEvtModel.h): runs the battle command on the object's event animation
 // and sets the state when the animation is not in it already
-void fn_710029C9B4(GF_OBJ_HANDLE* handle, mm::mtl::FixStr<32>& command, mm::mtl::FixStr<32>& state) {
+void fn_71002F7CB0(GF_OBJ_HANDLE* handle, mm::mtl::FixStr<32>& command, mm::mtl::FixStr<32>& state) {
     if (GfObj* obj = GfObjUtil::getObj(handle)) {
         if (GfComEvtAnim* anim = obj->getComponent<GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
             anim->execCmd(command.m_str);
@@ -475,7 +475,7 @@ void GfEvtModelDriver::StateEndBattle::enter(GfEvtModelDriver* owner, ai::State*
     GfGameUtil::makeCommandBattle(command, false);
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattleByBlade(state, owner->m_bladeId, false);
-    fn_710029C9B4(owner->m_handle, command, state);
+    fn_71002F7CB0(owner->m_handle, command, state);
     fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
     if (GfDataDriver::isIra(owner->m_objId) && GfDataDriver::isIraHideWeaponOnField(owner->m_objId)) {
         SCOM_OBJ_ALPHA::createWeapon(owner->m_handle, 0.5f, 0.0f);
@@ -888,7 +888,7 @@ void GfEvtModelEnemy::StateStartBattle::enter(GfEvtModelEnemy* owner, ai::State*
     GfGameUtil::makeCommandBattle(command, true);
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattle(state, owner->m_handle, true);
-    fn_710029C9B4(owner->m_handle, command, state);
+    fn_71002F7CB0(owner->m_handle, command, state);
     fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
     if (GfMountManager::getMountType(owner->m_handle, static_cast<GFATTACH>(0)) != 1) {
         owner->setWeaponBattleMount();
@@ -917,7 +917,7 @@ void GfEvtModelEnemy::StateEndBattle::enter(GfEvtModelEnemy* owner, ai::State* p
     GfGameUtil::makeCommandBattle(command, false);
     mm::mtl::FixStr<32> state;
     GfGameUtil::makeStateBattle(state, owner->m_handle, false);
-    fn_710029C9B4(owner->m_handle, command, state);
+    fn_71002F7CB0(owner->m_handle, command, state);
     fn_71002F7D70(owner->m_handle, weaponCommand.m_str);
 }
 

@@ -32,6 +32,9 @@ public:
     bool isCamCheckResl() const;
     void createAfterImage(const DrMdlAfterImageParams& params);
     void releaseAfterImage();
+    // Switch 2: when the draw model's byte 0x1c is clear, passes on to its fn_71007D3ED0 (as ScnObjAccResNode's
+    // fn_71007AF3D0 does); fw::ModelObject::fn_7100186DD0 calls it (0x71007AF2F0)
+    void fn_71007AF2F0(bool on);
 
     DrMdlObj* m_drMdl;  // the constructor's model's draw object
 };

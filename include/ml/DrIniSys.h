@@ -3,6 +3,7 @@
 
 #include "grlib/CGLibTextureBuffer.h"
 #include "ml/DrPixlPostParm.h"
+#include "mm/Col3.h"
 #include "mm/mtl/FixStr.h"
 
 namespace csvb { class CCsvbData; }
@@ -32,9 +33,14 @@ public:
     // the data of the resource loadGlassBreakage read
     const void* getGlassBreakage() const;
     // reads /monolib/shader/<name>.witex (the scene's entry resource, else a FileResTh of its own)
+    // up to three comma-separated numbers of an ini value (setupIni reads its colour keys with it; the parameter
+    // names are not the original's)
+    void getdrColor3Work(mm::Col3& color, const char* text);
     FileResTh* readTextureMapFile(const char* name);
     void loadRainDropTexture();
     void loadToonGradTexture();
+    // reads toon_rim.witex into texture 6 (2.0.0's name; SW2 0x71007CC920)
+    void loadToonRimTexture();
     void loadIBLEnvTexture();
     void loadGlassBreakage();
     void loadCameraLight();

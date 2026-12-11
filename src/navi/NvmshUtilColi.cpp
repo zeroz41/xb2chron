@@ -12,6 +12,48 @@
 
 namespace navi {
 
+NvmshResData::NvmshResData() : m_flags(0), m_counter(0), m_info(nullptr), m_readArg(0), m_memObj(nullptr) {}
+
+NvmshResData::~NvmshResData() {}
+
+void NvmshResData::update(NvmshResMemMan* memMan) {
+    if (!(m_flags & 1)) {
+        return;
+    }
+    if (m_flags & 4) {
+        if (++m_counter > 3) {
+            m_flags = 0;
+            m_counter = 0;
+            m_navi[0].clear();
+            m_navi[1].clear();
+            if (m_memObj != nullptr) {
+                for (NvmshResMemObj* obj = memMan->m_usedList.m_head; obj != nullptr; obj = obj->m_next) {
+                    if (obj == m_memObj) {
+                        memMan->clearMemObj(obj);
+                        break;
+                    }
+                }
+                m_memObj = nullptr;
+            }
+        }
+    } else {
+        if (!(m_flags & 0x10) && ++m_counter > 15) {
+            // unused for 16 frames: released
+            m_counter = 0;
+            m_flags |= 4;
+        } else {
+            if (m_flags & 0x10) {
+                m_counter = 0;
+            }
+            if (m_memObj->m_flags & 4) {
+                resetNavi();
+                m_memObj->m_flags &= ~4;
+            }
+        }
+    }
+    m_flags &= ~0x10;
+}
+
 void NvmshResData::resetNavi() {
     const _NvMhAllReadObj* info = m_info;
     m_navi[0].clear();
@@ -166,22 +208,26 @@ void NvmshResMan::update() {
     }
 }
 
+void NvmshResMan::tail() {
+    bool written = m_writeBank != 0;
+    m_writeBank = !written;
+    m_readBank = written;
+}
+
 void NvmshResMan::updateMemMove(const mm::Vec3& pos, bool flag, const mm::Vec3& target, int worldId) {
     if (m_flags & 0x10) {
         if (!(m_flags & 0xf0000)) {
             NvmshResMemMan* memMan = m_memMan;
             NvmshResMemObj* obj = memMan->m_usedList.m_head;
-            NvmshResMemObj* next = nullptr;
-            while (obj != nullptr) {
-                next = obj->m_next;
-                if (obj->m_flags & 2) {
-                    break;
-                }
-                obj = next;
+            while (obj != nullptr && !(obj->m_flags & 2)) {
+                obj = obj->m_next;
             }
-            if (obj != nullptr && next != nullptr) {
+            NvmshResMemObj* next;
+            if (obj != nullptr && (next = obj->m_next) != nullptr) {
                 // the next block's data moves down into this one's place, the two swap places
-                memcpy(obj->m_data, next->m_data, next->m_size);
+                unsigned char* dst = obj->m_data;
+                unsigned int size = next->m_size;
+                memcpy(dst, next->m_data, size);
                 next->m_flags |= 4;
                 unsigned char* data = obj->m_data;
                 next->m_data = data;
@@ -211,6 +257,10 @@ void NvmshResMan::updateMemMove(const mm::Vec3& pos, bool flag, const mm::Vec3& 
         resInfoUpdate(pos, flag, target, worldId);
         return;
     }
+    notResCall(worldId);
+}
+
+void NvmshResMan::notResCall(int worldId) {
     unsigned int flags = m_flags;
     m_flags = flags & ~0x4000007;
     m_allHead = nullptr;
@@ -305,11 +355,10 @@ void NvmshResMan::calcConectInfoUpdate(const _NvMhAllWorldHead* head, const _NvM
                 reinterpret_cast<const unsigned char*>(m_allHead) + conect->m_layerOfs[i]);
             const unsigned char* base = reinterpret_cast<const unsigned char*>(data);
             unsigned int size = (data->m_num / 32) * 4 + 4;
-            int pad = 0;
             if (size % 32 != 0) {
-                pad = 32 - size % 32;
+                size += 32 - size % 32;
             }
-            m_calcTbl[i].m_conectSize = size + pad;
+            m_calcTbl[i].m_conectSize = size;
             _NaviCalcResTbl* tbl = &m_calcTbl[i];
             tbl->m_conect = data;
             tbl->m_conectBlocks[0] = base + data->m_blockOfs0;
@@ -369,10 +418,71 @@ bool NvmshResMan::OnFileEvent(ml::EventFileTh* event) {
     return true;
 }
 
+NvmshResMemObj::NvmshResMemObj() : m_prev(nullptr), m_next(nullptr), m_flags(0), m_data(nullptr), m_size(0) {}
+
+NvmshResMemMan::NvmshResMemMan(unsigned char* data, unsigned int size, mtl::ALLOC_HANDLE handle)
+    : m_freeList(), m_usedList() {
+    NvmshResMemObj* objs = static_cast<NvmshResMemObj*>(
+        mtl::MemManager::allocate(handle, sizeof(NvmshResMemObj) * 38, 0x40, "no name", 0));
+    m_objs = objs;
+    for (int i = 0; i < 38; i++) {
+        new (&objs[i]) NvmshResMemObj();
+    }
+    objs[0].m_data = data;
+    objs[0].m_size = size;
+    m_usedList.pushBack(&objs[0]);
+    for (int i = 1; i < 38; i++) {
+        m_freeList.pushBack(&objs[i]);
+    }
+}
+
+NvmshResMemMan::~NvmshResMemMan() {
+    if (m_objs != nullptr) {
+        mtl::MemManager::deallocate(m_objs, 0, false);
+        m_objs = nullptr;
+    }
+}
+
+NvmshResObj::NvmshResObj() : m_valid(0), m_res(nullptr), m_head(nullptr) {
+    for (int i = 0; i < 8; i++) {
+        m_blocks[i] = nullptr;
+    }
+}
+
+NvmshResObj::~NvmshResObj() {}
+
 NvmshAccUtil::NvmshAccUtil() : m_manager(mm::mtl::PtrSingleton<NvmshManager>::sys()), m_flag(false) {}
 
 bool NvmshAccUtil::testNaviColi(mm::Vec3& out, const mm::Vec3& pos, float param0, float param1, int param2) {
     return testNaviColiRange(out, pos, 0.01f, param0, param1, param2);
+}
+
+NvmshUtilColi::NvmshUtilColi() {
+    m_useParam = false;
+    m_useVec = false;
+    m_useOldMesh = false;
+    m_useWayPoint = false;
+    m_radius = 3.0f;
+    m_meshIdx = -1;
+    m_meshSub = -1;
+    m_attr = 0x80;
+    m_hitNum = 0;
+}
+
+void NvmshUtilColi::setupGrpInfo() {
+    if (m_hitNum != 0) {
+        setConect(m_result->m_tbl, m_obj);
+    }
+}
+
+int NvmshUtil::getConectPriIdx(int a, int b, int num, const unsigned char* table) {
+    int idx;
+    if (a > b) {
+        idx = b * num - ((b * b + b) >> 1) + (a - b - 1);
+    } else {
+        idx = a * num - ((a * a + a) >> 1) + (b - a - 1);
+    }
+    return table[idx] + 1;
 }
 
 void NvmshUtilColi::setAttr(bool clear, unsigned int attr) {
@@ -592,7 +702,8 @@ void NvmshUtilSeach::stockGridTbl(const unsigned int* bits) {
             int idx = y * 5 + x;
             if (bits[idx >> 5] & (1 << (idx & 0x1f))) {
                 NvmshAStarResult* result = m_result;
-                NvmshAcObjBase::ReadCell* cell = result->m_cells + result->m_count++;
+                NvmshAcObjBase::ReadCell* cell = &result->m_cells[result->m_count];
+                result->m_count++;
                 cell->x = m_grid->m_base.x + x;
                 cell->y = m_grid->m_base.y + y;
             }

@@ -30,6 +30,7 @@
 #include "ui/EventData.h"
 #include "mm/mtl/Delegate.h"
 #include "gf/GfMenuSequence.h"
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
 

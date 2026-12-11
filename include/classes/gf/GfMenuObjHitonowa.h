@@ -75,6 +75,8 @@ public:
     // 2.0.0's symbols name it. What it does: shows LAY_level and fades it in (preset 3), then shows TXT_level_num and
     // TXT_level_max, only the latter opaque when s_CurLevel is 6.
     void dispLevel();
+    // 2.0.0's symbols name it. What it does: fades LAY_level out (preset 3).
+    void undispLevel();
     // 2.0.0's symbols name them. Their code is in this unit and seqNextLost passes this. What they do: delNpc (not
     // written yet) sets the list up for an id (its first argument 0 there); refreshComplete then lays m_selectLists[0]'s
     // objects out on m_roll in rings and scales the LAY_main POL_ring@NN shapes in use, hiding the rest.
@@ -92,6 +94,9 @@ public:
     // m_questList. What it does: true when one of m_questList's quests has id among GfQuestTarget::getNpcList's NPCs
     // of its progress quest, or as its GfDataQuest::getListTalker; then writes that quest through quest unless null.
     bool hasQuest(unsigned int id, QuestID* quest);
+    // 2.0.0's symbols name it. What it does: when m_statusFadeOut is set, slides LAY_status out
+    // ("cmn_fade_motion_lr" "fade_out_l"), plays SE 0xE and clears it. seqMoveEntry2 inlines it.
+    void undispStatus();
     // 2.0.0's symbols name it. Its code is in this unit and MainListener::reciveEvent calls it. What it does: builds
     // m_list from the select lists' objects whose ids m_ids holds (kinds 1, 2, 3 then 0, by pad_94's mode 0-2),
     // setting their alpha and TXT_icon_new, hides LAY_main's LAY_location_num@NN and resets m_cursor.
@@ -100,6 +105,9 @@ public:
     // objects again (alpha 1), lays the lists of kinds 1-3 out on LAY_icon_list's icon_center/icon_range grid
     // (placeObjectHitonowa, 5 columns) unless pad_94 is 1 or 2, and fades LAY_main's LAY_location_num@NN back in.
     void returnEvent();
+    // 2.0.0's symbols name it. What it does: enables LAY_main's operation-info action 11 unless m_detailLocked is set,
+    // and then switches its text by m_statusDetail.
+    void updateDetailOperation();
 
     // 2.0.0's symbols name it. A member: the jobs below store what it returns in m_busyCtrl (with 3 and 2), and
     // seqCtrlWait waits on that control. What it does: starts a control of kind and returns its slot
@@ -190,7 +198,7 @@ public:
     // fades in each list-0 object whose alpha is 0 ("cmn_fade_emotion" "fade_in", 0.1 s apart)
     bool seqDispGet();
     // shows m_list's IMG_icon_frame at m_cursor, starts its control into m_busyCtrl, then seqChangeLost2
-    bool seqChangeLost();
+    bool seqChangeLost(float deltaTime); // a seqMoveLost job: Delegate<bool(float)> member invoker
     bool seqChangeLost2(float deltaTime);
     bool seqInLost(float deltaTime);
     bool seqInEntry(float deltaTime);
@@ -221,8 +229,9 @@ public:
     // original's)
     bool m_resultDone;
     unsigned char pad_9D[0x3];
-    // the ids seqDispResult sets up m_list's entries with, by m_cursor (the name is not the original's)
-    mm::mtl::FixedVector<unsigned int, 4> m_ids;
+    // the ids seqDispResult sets up m_list's entries with, by m_cursor (the name is not the original's). Three: the
+    // constructor zeroes only 0xA0-0xAB of its buffer, and initialize fills it from a request's three 0x18-byte entries
+    mm::mtl::FixedVector<unsigned int, 3> m_ids;
     // the list m_cursor walks (the name is not the original's)
     ui::UISelectObjList* m_list;
     GfMenuSequence<GfMenuObjHitonowa, 16> m_seq;
@@ -248,8 +257,11 @@ public:
     // seqConfirmGet slides LAY_result out when it is set, and clears it (the name is not the original's)
     bool m_resultFadeOut;
     // the ctor zeroes 0xED0-0xED3 with one 32-bit store
-    unsigned char pad_ED2;  // a byte, not bool: dispStatus tests it with cbz (a bool test compiles to cmp #1 here)
-    bool pad_ED3;
+    // dispStatus fills LAY_status only while it is set; updateDetailOperation passes it to changeText as action 11's
+    // alternate text (the name is not the original's)
+    bool m_statusDetail;
+    // updateDetailOperation disables action 11 and leaves its text while it is set (the name is not the original's)
+    bool m_detailLocked;
     unsigned char pad_ED4[0x4];
     // the counts shown for the id lists, by kind (addNpc stores each list's size; the name is not the
     // original's)

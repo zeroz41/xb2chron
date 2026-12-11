@@ -26,6 +26,7 @@
 #include "classes/fw/Framework.h"
 #include "classes/fw/IPauseTrigger.h"
 #include "classes/ml/WorkCpu.h"
+#include "classes/ml/MicroThread.h"
 #include "classes/fw/Framework.h"
 #include "classes/fw/IPauseTrigger.h"
 #include "classes/fw/FrameworkMemory.h"
@@ -42,6 +43,7 @@
 #include "classes/fw/ScriptManager.h"
 #include "classes/fw/SensorManager.h"
 #include "classes/fw/WindManager.h"
+#include "classes/fw/TUnk_E1D820.h"
 #include "classes/ml/DevClock.h"
 #include "classes/ml/DevGraph.h"
 #include "classes/ml/DevSetting.h"
@@ -58,7 +60,7 @@
 namespace fw {
 
 Framework::Framework()
-    : m_applet(nullptr), pad_50(0), m_scn(nullptr), m_view(nullptr), m_memHandle(), pad_70(0), m_state(0), pad_88(false),
+    : m_applet(nullptr), m_env(), m_state(0), pad_88(false),
       pad_89(false), m_updated(false), m_updateSpeed(1.0f) {}
 
 Framework::~Framework() {
@@ -75,11 +77,7 @@ Framework::~Framework() {
 
 void Framework::initialize(const FrameworkConfig& config, const FrameworkEnv& env) {
     m_config = config;
-    m_view = env.m_view;
-    m_scn = env.m_scn;
-    pad_50 = env.pad_0;
-    m_memHandle = env.m_memHandle;
-    pad_70 = env.pad_20;
+    m_env = env;
     float frameTime = 1.0f / m_config.m_frameRate;
     m_updateInfo.m_frameTime = frameTime;
     m_updateInfo.m_deltaTime = frameTime;
@@ -89,7 +87,7 @@ void Framework::initialize(const FrameworkConfig& config, const FrameworkEnv& en
     if (ml::DevClock::getClockNow(clock)) {
         ml::mtInit(clock);
     }
-    m_allocator.setMemHandle(m_memHandle);
+    m_allocator.setMemHandle(m_env.m_memHandle);
     createMemorySection();
     createManager();
     if (config.m_flag) {
@@ -116,27 +114,27 @@ void Framework::createMemorySection() {
     MemorySectionInfo info;
     info.m_kind = 6;
     info.m_parent = ml::MlMem::getProductMem();
-    info.m_size = 0x2600000;
+    info.m_size = 0x1800000;
     info.m_alignment = 0x1000;
     info.m_flag = true;
     info.m_name = "fw::SoundCommon";
-    info.m_type = mtl::AllocatorType(1);
+    info.m_type = mtl::AllocatorType(3);
     FrameworkMemory::getPtr()->createSection(info);
     info.m_kind = 8;
     info.m_parent = ml::MlMem::getProductMem();
-    info.m_size = 0x2800000;
+    info.m_size = 0x1800000;
     info.m_alignment = 0x1000;
     info.m_flag = true;
     info.m_name = "fw::SoundPool";
-    info.m_type = mtl::AllocatorType(1);
+    info.m_type = mtl::AllocatorType(3);
     FrameworkMemory::getPtr()->createSection(info);
     info.m_kind = 7;
     info.m_parent = ml::MlMem::getProductMem();
-    info.m_size = 0x4900000;
+    info.m_size = 0x8000000;
     info.m_alignment = 0x20;
     info.m_flag = true;
     info.m_name = "fw::SoundProc";
-    info.m_type = mtl::AllocatorType(1);
+    info.m_type = mtl::AllocatorType(3);
     FrameworkMemory::getPtr()->createSection(info);
     info.m_kind = 9;
     info.m_parent = ml::MlMem::getProductMem();
@@ -144,7 +142,7 @@ void Framework::createMemorySection() {
     info.m_alignment = 0x1000;
     info.m_flag = false;
     info.m_name = "fw::Movie";
-    info.m_type = mtl::AllocatorType(1);
+    info.m_type = mtl::AllocatorType(3);
     FrameworkMemory::getPtr()->createSection(info);
 }
 
@@ -158,7 +156,7 @@ void Framework::createManager() {
     new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) AssetManager(allocator, m_config.pad_20);
     if (m_config.pad_0 & 0x20) {
 #line 281
-        new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) CameraManager(m_scn);
+        new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) CameraManager(m_env.m_scn);
     }
 #line 285
     new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) ModelManager();
@@ -195,7 +193,7 @@ void Framework::createManager() {
         SoundManager::get()->setupGameType(m_config.m_flag);
     }
 #line 342
-    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) EffectManager(allocator, m_config.pad_28, m_scn);
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) EffectManager(allocator, m_config.pad_28, m_env.m_scn);
     if (EffectManager::get() != nullptr) {
         EffectManager::get()->setIra(m_config.m_flag);
     }
@@ -209,9 +207,11 @@ void Framework::createManager() {
     new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) SoundLayerManager;
 #line 357
     new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) SensorManager;
+    new (allocator, 0x10, MM_NEW_FILE, MM_NEW_LINE) TUnk_E1D820;
 }
 
 void Framework::destroyManager() {
+    delete TUnk_E1D820::get();
     delete SensorManager::get();
     delete SoundLayerManager::get();
     delete WindManager::get();
@@ -237,10 +237,11 @@ void Framework::destroyManager() {
     delete SoundManager::get();
     RenderParam::finalize();
     delete ManagerRegister::get();
-    get()->m_scn->renderStop();
+    get()->m_env.m_scn->renderStop();
 }
 
-CameraManager::CameraManager(ml::Scn* scn) : m_pViewer(nullptr), m_listener(this) {
+// inline: Switch 2 builds it into createManager and keeps no copy
+inline CameraManager::CameraManager(ml::Scn* scn) : m_pViewer(nullptr), m_listener(this) {
     for (unsigned int i = 0; i < 4; i++) {
         m_layers[i].setup(scn, i);
     }
@@ -266,7 +267,13 @@ bool Framework::initializeManager() {
 
 bool Framework::finalizeManager() {
     bool finalized = ManagerRegister::get()->finalize();
-    m_state = finalized ? 5 : 4;
+    if (finalized) {
+        // Switch 2 waits two frames once every manager is finalized
+        ml::MicroThread::get()->sleep(2, true);
+        m_state = 5;
+    } else {
+        m_state = 4;
+    }
     return finalized;
 }
 
@@ -496,28 +503,46 @@ void Framework::tail(const UpdateState& state) {
     if (m_state - 2u >= 3) {
         return;
     }
-    if (m_applet != nullptr) {
-        Framework* framework = get();
-        if (framework != nullptr && framework->m_state == 3 && !state.m_pause) {
-            m_applet->tail(m_updateInfo);
+    // each branch ends in the movie call (one call after the if/else lets the prologue sink below the state test)
+    if (ml::DevGraph::fn_7100B86C10(false)) {
+        if (m_applet != nullptr) {
+            Framework* framework = get();
+            if (framework != nullptr && framework->m_state == 3 && !state.m_pause) {
+                m_applet->tail(m_updateInfo);
+            }
         }
-    }
-    if (UpdatableObjectManager* updatable = UpdatableObjectManager::get()) {
-        if (!state.m_pause) {
-            updatable->tail(m_updateInfo);
+        if (UpdatableObjectManager* updatable = UpdatableObjectManager::get()) {
+            if (!state.m_pause) {
+                updatable->tail(m_updateInfo);
+            }
         }
-    }
-    if (ColiManager* coli = mm::mtl::PtrSingleton<ColiManager>::get()) {
-        coli->tail();
-    }
-    if (NaviManager* navi = NaviManager::get()) {
-        navi->tail();
-    }
-    if (LayerSetManager* layerSet = LayerSetManager::get()) {
-        layerSet->tail();
-    }
-    if (EffectManager* effect = EffectManager::get()) {
-        effect->tail(m_updateInfo, state.m_pause);
+        if (ColiManager* coli = mm::mtl::PtrSingleton<ColiManager>::get()) {
+            coli->tail();
+        }
+        if (NaviManager* navi = NaviManager::get()) {
+            navi->tail();
+        }
+        if (LayerSetManager* layerSet = LayerSetManager::get()) {
+            layerSet->tail();
+        }
+        if (EffectManager* effect = EffectManager::get()) {
+            effect->tail(m_updateInfo, state.m_pause);
+        }
+        if (MovieManager* movie = MovieManager::get()) {
+            movie->fn_7100187B40();
+        }
+    } else {
+        if (!(m_state - 2u >= 3)) {
+            if (LayerSetManager* layerSet = LayerSetManager::get()) {
+                layerSet->fn_71001845F0();
+            }
+            if (EffectManager* effect = EffectManager::get()) {
+                effect->fn_7100170860(m_updateInfo, state.m_pause);
+            }
+        }
+        if (MovieManager* movie = MovieManager::get()) {
+            movie->fn_7100187B40();
+        }
     }
 }
 
@@ -553,10 +578,10 @@ mtl::ALLOC_HANDLE Framework::getMemHandle() {
     if (framework == nullptr) {
         return mtl::ALLOC_HANDLE();
     }
-    if (framework->m_memHandle.m_handle == 0) {
+    if (framework->m_env.m_memHandle.m_handle == 0) {
         return FrameworkMemory::getMem(5);
     }
-    return framework->m_memHandle;
+    return framework->m_env.m_memHandle;
 }
 
 void Framework::setUpdateSpeed(float speed) {

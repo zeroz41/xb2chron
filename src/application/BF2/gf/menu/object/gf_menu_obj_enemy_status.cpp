@@ -217,7 +217,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
         ui::UIObjectAcc elem(acc.searchDuplicatedChild("IMG_elem", event.m_paramShort[0]));
         if (elem.m_object != nullptr) {
             acc.setLayout(elem.m_handle, "elem_start");
-            GfMenuObjEnemyStatus::fn_71003F98A4(acc.m_handle, elem.m_handle, event.m_paramShort[1]);
+            GfMenuObjEnemyStatus::fn_71004782F0(acc.m_handle, elem.m_handle, event.m_paramShort[1]);
             elem.setImageIndex(event.m_paramShort[2]);
         }
         break;
@@ -239,7 +239,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
     case 0x105: {
         ui::UIObjectAcc elem(acc.searchDuplicatedChild("IMG_elem", event.m_paramShort[0]));
         if (elem.m_object != nullptr) {
-            GfMenuObjEnemyStatus::fn_71003F98A4(acc.m_handle, elem.m_handle, event.m_paramShort[1]);
+            GfMenuObjEnemyStatus::fn_71004782F0(acc.m_handle, elem.m_handle, event.m_paramShort[1]);
         }
         break;
     }
@@ -431,7 +431,7 @@ void GfMenuObjEnemyStatus::MainListener::reciveEvent(const ui::EventData& event,
     }
 }
 
-void GfMenuObjEnemyStatus::fn_71003F98A4(unsigned int layout, unsigned int handle, int index) {
+void GfMenuObjEnemyStatus::fn_71004782F0(unsigned int layout, unsigned int handle, int index) {
     ui::UIObjectAcc acc(layout);
     ui::UIObjectAcc obj(handle);
     if (acc.m_object != nullptr && obj.m_object != nullptr) {

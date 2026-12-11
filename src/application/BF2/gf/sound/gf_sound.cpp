@@ -86,9 +86,9 @@ void GfSound::build(const GfSetupParam& param) {
 }
 
 void GfSound::destroy() {
-    GfSound* self = get();
-    self->finalize();
-    delete self;
+    GfSound* gfSound = get();
+    gfSound->finalize();
+    delete gfSound;
 }
 
 void GfSound::finalize() {
@@ -108,7 +108,7 @@ void GfSound::updateSeParamList(const fw::UpdateInfo& info) {
     if (fw::SoundManager* manager = fw::SoundManager::get()) {
         mm::mtl::FixedList<unsigned short, 512>::iterator it = m_seList.begin();
         while (it != m_seList.end()) {
-            if (manager->isValid(m_seParams[*it].m_handle.m_id)) {
+            if (manager->isValid(getSeParam(*it)->m_handle.m_id)) {  // Switch 2: through getSeParam
                 ++it;
             } else {
                 deAllocateSeParam(*it);
@@ -208,6 +208,7 @@ void GfSound::stopVoice(SoundHandle handle, float time) {
 
 SoundHandle GfSound::playSe(const SoundParam& param) {
     if (fw::SoundManager* manager = fw::SoundManager::get()) {
+        SoundHandle handle;  // Switch 2 constructs it before the pack lookups
         mm::mtl::FixedVector<fw::SoundPack*, 4> packs;
         if (param.m_packKind != 0) {
             if (getSePack(packs, param)) {
@@ -215,7 +216,6 @@ SoundHandle GfSound::playSe(const SoundParam& param) {
             }
             return SoundHandle();
         }
-        SoundHandle handle;
         if (GfObjUtil::getSePackAll(packs, param.m_obj)) {
             handle = playSeWithPack(param, packs, static_cast<SEINFO>(4));
             if (handle.isValid()) {
@@ -293,8 +293,9 @@ void GfSound::stopSe(SoundHandle handle, float time) {
 void GfSound::destroyCategorySe(fw::SoundCategory category) {
     if (fw::SoundManager* manager = fw::SoundManager::get()) {
         for (mm::mtl::FixedList<unsigned short, 512>::iterator it = m_seList.begin(); it != m_seList.end(); ++it) {
-            if (m_seParams[*it].m_kind == category) {
-                manager->stopSe(m_seParams[*it].m_handle.m_id, 0.0f);
+            SeParam* param = getSeParam(*it);  // Switch 2 looks the SE up through getSeParam (no null test)
+            if (param->m_kind == category) {
+                manager->stopSe(param->m_handle.m_id, 0.0f);
             }
         }
     }

@@ -41,6 +41,7 @@ public:
     bool isAlwaysInLayout() const;  // counted in its layout's size even while hidden (UILayoutObject::updateSize)
     bool isNotInputTarget() const;  // ui::UIInputPointer skips such an object
     void setSuspend(bool suspend);
+    bool isSuspend() const;  // bit 15 of its object's flags (false without an object)
     const char* getTextPtr() const;  // its text object's text, null when it is not a text
     bool isImage() const;
     bool isLayout() const;

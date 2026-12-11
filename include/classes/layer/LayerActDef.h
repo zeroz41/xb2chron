@@ -50,7 +50,9 @@ public:
 
     // The field names follow LayerAccDefObj's accessors (its objects of type 1; not the original's). They are
     // LayerActDef's: actcmd_iconnum and actcmd_animicon write m_iconNum (LayerObjMesh and LayerObjTopDef add none).
-    unsigned char pad_258[0x18];
+    // 0x43C (SW2): it starts in LayerActBase's tail padding, after m_stepState (LayerObjTopDef's constructor
+    // 0x710091ACE0 clears the byte at 0x43C)
+    unsigned char pad_43C[0x14];
     LayerVertexObj* m_vertexObj;  // 0x270: LayerObjTopDef::resourceInit creates it from the resource (the name is not the original's)
     LayerTextureObj* m_textureObj;  // 0x278: workIconCreate creates it from the resource (the name is not the original's)
     grlib::CGLibTextureBuffer** m_textures;  // 0x280: the LayerObjDraw texture draws index it (the name is not the original's)

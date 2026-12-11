@@ -75,11 +75,11 @@ void StateIdle::enter(GfComBehaviorMob* owner, ai::State* prev) {
     }
     GfComAsm* com = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     const char* state = com != nullptr ? com->getStateName(AnimLayer(0)) : nullptr;
-    const char* idle = getMobSetup(static_cast<GfObj*>(owner->m_owner)->m_handle)->m_stateName.m_str;
+    const char* idle = getMobSetup(owner->getObj()->m_handle)->m_stateName.m_str;
     if (state == nullptr || strcmp(idle, state) != 0) {
         mm::mtl::FixStr<32> cmd(idle);
         cmd[0] = 'C';
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner->m_owner)->m_handle, cmd.m_str));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, cmd.m_str));
     }
     owner->pad_53d9 = true;
 }
@@ -87,7 +87,7 @@ void StateIdle::enter(GfComBehaviorMob* owner, ai::State* prev) {
 void StateIdle::leave(GfComBehaviorMob* owner, ai::State*) { execEndSchedule(*owner); }
 
 void StateSquadMember::enter(GfComBehaviorMob* owner, ai::State*) {
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner->m_owner)->m_handle, "C_move"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner->getObj()->m_handle, "C_move"));
     m_seq = &StateSquadMember::seqUpdateMove;
     owner->init(true);
 }
@@ -95,7 +95,7 @@ void StateSquadMember::enter(GfComBehaviorMob* owner, ai::State*) {
 void StateSquadMember::seqUpdateIdle(GfComBehaviorMob& owner, const fw::UpdateInfo&) {
     float dist = (owner.m_goalPos - owner.getPos()).lengthXZ();
     if (pad_18 <= dist) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateSquadMember::seqUpdateMove;
         owner.init(true);
     }
@@ -111,7 +111,7 @@ void StateSquadMember::seqUpdateMove(GfComBehaviorMob& owner, const fw::UpdateIn
     float rate;
     if (dist < pad_18) {
         if (!pad_68) {
-            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_idle"));
+            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_idle"));
             m_seq = &StateSquadMember::seqUpdateIdle;
             owner.initMoveSpeed(0.5f);
             owner.init(false);

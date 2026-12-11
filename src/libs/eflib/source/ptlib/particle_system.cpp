@@ -358,20 +358,15 @@ void ParticleManager::emitter_alloc01_set_draw(emitter::EmitterObj* pObj, emitte
     renderer::RenderManager::get()->setEmitterDraw(pObj, pArg);
 }
 
-void ParticleManager::move() {
+// Switch 2 updates the emitters once by the frame step (a zero step only refreshes them) where 3.0.1 accumulated
+// whole frames in m_frame
+void ParticleManager::move(float step) {
     if (m_fxParam.m_flag10) {
         return;
     }
     if (!m_fxParam.m_paused) {
-        m_frame += 1.0f;
-        if (m_frame >= 1.0f) {
-            do {
-                emitter::EmitterManager::get()->emitter_update(0, 1.0f, false);
-                m_frame -= 1.0f;
-            } while (m_frame >= 1.0f);
-        } else {
-            emitter::EmitterManager::get()->emitter_update(0, 1.0f, true);
-        }
+        bool refreshOnly = step == 0.0f;  // the name is not the original's
+        emitter::EmitterManager::get()->emitter_update(0, step, refreshOnly);
     }
     emitter::EmitterManager::get()->move();
 }
@@ -551,22 +546,23 @@ unsigned int Utility::conv_rgba(mm::Vec3* color, float alpha) {
     float g = color->y;
     float b = color->z;
     r = r < 0.0f ? 0.0f : r;
-    g = g < 0.0f ? 0.0f : g;
-    b = b < 0.0f ? 0.0f : b;
     r = r > 1.0f ? 1.0f : r;
+    g = g < 0.0f ? 0.0f : g;
     g = g > 1.0f ? 1.0f : g;
+    b = b < 0.0f ? 0.0f : b;
     b = b > 1.0f ? 1.0f : b;
-    r *= 255.0f;
-    g *= 255.0f;
     float a = alpha * 255.0f;
+    b *= 255.0f;
+    g *= 255.0f;
+    r *= 255.0f;
     a = a < 0.0f ? 0.0f : a;
     a = a > 255.0f ? 255.0f : a;
-    b *= 255.0f;
-    unsigned char ir = (int)r;
-    unsigned char ig = (int)g;
+    // converted blue first: Switch 2's registers follow this order
     unsigned char ib = (int)b;
+    unsigned char ig = (int)g;
+    unsigned char ir = (int)r;
     unsigned char ia = (int)a;
-    return ir | (ig << 8) | (ib << 16) | (ia << 24);
+    return (ia << 24) | (ib << 16) | (ig << 8) | ir;
 }
 
 }  // namespace ptlib

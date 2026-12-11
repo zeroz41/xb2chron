@@ -91,26 +91,26 @@ void GfMenuObjTips::setTipsNoView(unsigned int id) {
 void GfMenuObjTips::initialize() {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfMenuObject::attachExternalCall(GF_MENU_ID(0x9F), main.m_handle);
-    if (GfMenuObjUtil::getMenuCondition(0x3A)) {
+    if (GfMenuObjUtil::getMenuCondition(0x3C)) {
         main.setDispChild(true, "IMG_add_a@02");
         main.setDispChild(true, "IMG_add@04");
     }
-    if (GfMenuObjUtil::getMenuCondition(0x3A)) {
+    if (GfMenuObjUtil::getMenuCondition(0x3C)) {
         main.setDispChild(true, "IMG_add_b@02");
     }
-    if (GfMenuObjUtil::getMenuCondition(0x3C)) {
+    if (GfMenuObjUtil::getMenuCondition(0x3E)) {
         main.setDispChild(true, "IMG_add_a@03");
     }
-    if (GfMenuObjUtil::getMenuCondition(0x3D)) {
+    if (GfMenuObjUtil::getMenuCondition(0x3F)) {
         main.setDispChild(true, "IMG_add_b@03");
     }
-    if (GfMenuObjUtil::getMenuCondition(0x3E)) {
+    if (GfMenuObjUtil::getMenuCondition(0x40)) {
         main.setDispChild(true, "IMG_add_c@03");
     }
-    if (GfMenuObjUtil::getMenuCondition(0x3F)) {
+    if (GfMenuObjUtil::getMenuCondition(0x41)) {
         main.setDispChild(true, "IMG_add_d@03");
     }
-    if (GfMenuObjUtil::getMenuCondition(0x40)) {
+    if (GfMenuObjUtil::getMenuCondition(0x42)) {
         main.setDispChild(true, "IMG_add_a@05");
     }
     {
@@ -151,12 +151,9 @@ void GfMenuObjTips::initialize() {
             m_fromLayer = true;
         }
     }
-    if (m_fromLayer) {
-        ui::UIObjectAcc tutorial(main.m_handle, "LAY_tutorial");
-        GfMenuObject::sendOpenEvent(tutorial.m_handle, index, 0.0f);
-        GfMenuObjOperationInfo::open(0, 0, 0, 0);
-        GfMenuObjOperationInfo::setGuideDisp(false);
-    } else {
+    // tested negated, the list first: with `if (m_fromLayer)` this build compares the reloaded flag with 1 instead
+    // of testing its bit
+    if (!m_fromLayer) {
         ui::UIObjectAcc list(main.m_handle, "LAY_list");
         GfMenuObject::sendOpenEvent(list.m_handle, index, 0.0f);
         if (GfMenuManager::isClearCheck()) {
@@ -170,6 +167,11 @@ void GfMenuObjTips::initialize() {
                 ui::UIObjectAcc(main.m_handle, "TXT_page_summary").setText(ui::UIStr(message, summary));
             }
         }
+    } else {
+        ui::UIObjectAcc tutorial(main.m_handle, "LAY_tutorial");
+        GfMenuObject::sendOpenEvent(tutorial.m_handle, index, 0.0f);
+        GfMenuObjOperationInfo::open(0, 0, 0, 0);
+        GfMenuObjOperationInfo::setGuideDisp(false);
     }
     GfMenuObject::initialize();
 }
@@ -399,8 +401,8 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
             unsigned short condition = Bdat::getVal(fp, "change_cond", id);
             cond = condition != 0 && GfGameCond::isGameCond(condition);
         }
-        int top = 0;
         int topY = 0;
+        int top = 0;
         for (int i = 0; i < m_textCount; i++) {
             if (cond) {
                 member.format("cond_window_y%d", i + 1);
@@ -416,7 +418,10 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
             } else {
                 member.format("message%d", i + 1);
             }
-            unsigned short text = Bdat::getMember(fp, member.m_str) != nullptr ? Bdat::getVal(fp, member.m_str, id) : 0;
+            unsigned short text = 0;
+            if (Bdat::getMember(fp, member.m_str) != nullptr) {
+                text = Bdat::getVal(fp, member.m_str, id);
+            }
             bool disp = false;
             if (y != 0 && GfMenuBdat::isValidBdatID(message, text)) {
                 name.format("TXT_text@%02d", i + 1);
@@ -458,16 +463,17 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
         case 1:
             GfMenuObject::enableInput(acc.m_handle);
             GfMenuObjOperationInfo::add(acc.m_handle, 0, 0, 0);
-            if (!m_owner->m_fromLayer) {
-                unsigned int index = m_owner->m_idList->getIndex(false);
-                unsigned int last = m_owner->m_idList->getSize() - 1;
-                GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, index < last && !m_owner->m_fromLayer);
-                GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, index != 0 && !m_owner->m_fromLayer);
-                GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 1, false);
-            } else {
+            // `== false` in the arguments: `!m_fromLayer` there is an xor of the bit, the original compares the byte with 0
+            if (m_owner->m_fromLayer) {
                 GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 2, false);
                 GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, false);
                 GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, false);
+            } else {
+                unsigned int index = m_owner->m_idList->getIndex(false);
+                unsigned int last = m_owner->m_idList->getSize() - 1;
+                GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 9, index < last && m_owner->m_fromLayer == false);
+                GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, index != 0 && m_owner->m_fromLayer == false);
+                GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 1, false);
             }
             break;
         case 2: {
@@ -536,7 +542,8 @@ void GfMenuObjTips::TutorialListener::reciveEvent(const ui::EventData& event, un
             m_owner->m_mainSeq.clear();
         }
         GfMenuObject::disableInput(acc.m_handle);
-        if (type == 1 || type == 2) {
+        // 1 or 2 (decide, cancel): `type == 1 || type == 2` keeps type - 1 live for this test instead of type
+        if (type <= 2) {
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
         }
         break;

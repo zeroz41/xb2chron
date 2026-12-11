@@ -18,6 +18,11 @@ public:
     static bool isActionBusy(gf::GfObj* obj);
     // CharaLinerPos::update turns the gravity off
     static void setGravity(gf::GF_OBJ_HANDLE* handle, bool on);
+    // sets the event-anim state (nothing when the object has no event-anim component)
+    static void setStat(gf::GfObj* obj, const char* stat);
+    // runs the event-anim command, then sets the state unless the current one is `unless` (the parameter names
+    // are not the original's)
+    static void execCmd(gf::GfObj* obj, const char* cmd, const char* stat, const char* unless);
     // out of line (0x71000D145C, not written yet); CharaObj::linerPos fits its position's height with it
     static void adjestPosY(mm::Vec3& pos, mm::Vec3*);
     // out of line (0x71000D11B8, not written yet); Scheduler::func_look aims only once it is true

@@ -22,7 +22,11 @@ enum ResetCameraWallTiming : int {};
 // table 0x7100B45AE8
 class PlayerCamera : public ::fw::Camera {
 public:
+    // clears s_activated, so that the next onActivate sets the camera up again
     static void setOnceOff();
+    // onActivate sets the camera up only while it is clear and then sets it; the constructor and setOnceOff clear it
+    // (lbl_7100F28200; the name is not the original's)
+    static bool s_activated;
     // its parameter block; the names are 1.0.0's createReflection's (snake_case there), at the offsets it registers
     struct Param {
         float m_fov;  // degrees (1.0.0's getFov returns it)

@@ -9,6 +9,7 @@
 #include "classes/ml/ScnObjModel.h"
 #include "classes/ml/WorkCpu.h"
 #include "ml/ScnObjAccResMdlInfo.h"
+#include "ml/ScnObjAccResNode.h"
 #include "ml/ScnObjAccGpuCheck.h"
 #include "layer/LayerAccManager.h"
 #include "layer/LayerAccMemObj.h"
@@ -42,16 +43,41 @@ ModelObject::~ModelObject() {
     ModelManager::get()->m_groups[m_layer].remove(this);
 }
 
+// Switch 2: clears the hierarchy-touched mark (ReferenceFrame::fn_7100179800's) on the frame and every frame under it
+static void fn_7100186BE0(ReferenceFrame* frame) {
+    if (frame->m_hierarchy.m_touched) {
+        frame->m_hierarchy.m_touched = false;
+    }
+    for (mm::mtl::IntrusiveList<ReferenceFrame>::iterator it = frame->m_children.begin(); it != frame->m_children.end();
+         ++it) {
+        fn_7100186BE0(&*it);
+    }
+}
+
 void ModelObject::update() {
     if (m_active) {
-        ReferenceFrame* frame = m_frame.get();
-        if (frame != nullptr) {
-            const mm::Mat44& mat = frame->m_worldMatrix;
-            if (m_model != nullptr) {
-                m_model->setMat(mat);
-                if (m_addOffsetEnabled) {
-                    m_model->getOffsetInfo(true) = m_addOffsetPos;
-                }
+        if (m_frame.get() != nullptr && m_model != nullptr) {
+            m_model->setMat(m_frame->m_worldMatrix);
+            const Transform& world = m_frame->m_worldTransform;
+            m_model->setPos(world.position);
+            m_model->fn_71007B0B10(world.rotation);
+            if (m_frame->m_warpRequest) {
+                m_model->fn_7100BBD8E0(true)->m_warp = true;
+                m_frame->m_warpRequest = false;
+            }
+            ReferenceFrame::HierarchyState hierarchy = m_frame->getHierarchyState();
+            if (hierarchy.m_touched && hierarchy.m_flag && !m_nodeShown) {
+                m_model->fn_7100BBDA00(true);
+                ml::ScnObjAccResNode(m_model).fn_71007AF3D0(true);
+                m_nodeShown = true;
+            } else if (m_nodeShown) {
+                m_model->fn_7100BBDA00(false);
+                ml::ScnObjAccResNode(m_model).fn_71007AF3D0(false);
+                m_nodeShown = false;
+                fn_7100186BE0(m_frame.get());
+            }
+            if (m_addOffsetEnabled) {
+                m_model->getOffsetInfo(true) = m_addOffsetPos;
             }
         }
     }
@@ -78,6 +104,13 @@ void ModelObject::setScale(float scale) {
     if (m_model != nullptr) {
         mm::Vec3 scl(scale, scale, scale);
         m_model->setScl(scl);
+    }
+}
+
+void ModelObject::fn_7100186DD0(bool on) {
+    if (m_model != nullptr) {
+        ml::ScnObjAccResMdlInfo(m_model).fn_71007AF2F0(on);
+        m_model->fn_7100BBDA00(on);
     }
 }
 

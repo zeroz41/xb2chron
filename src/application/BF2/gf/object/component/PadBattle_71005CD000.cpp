@@ -80,7 +80,7 @@ void StateWalk::enter(GfComBehaviorNpc* owner, ai::State* prev) {
 
 void StateWalk::seqWaitTurnEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateWalk::seqUpdateMove;
     }
 }
@@ -124,7 +124,7 @@ void StateWalk::seqUpdateMove(GfComBehaviorNpc& owner, const fw::UpdateInfo& inf
                 requestState(0);
                 return;
             }
-            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_walkend"));
+            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_walkend"));
             m_seq = &StateWalk::seqWaitMoveEnd;
         }
     }

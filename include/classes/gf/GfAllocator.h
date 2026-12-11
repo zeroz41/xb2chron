@@ -15,11 +15,10 @@ public:
     virtual ~GfAllocator() {}  // slot 0
     virtual void* allocate(unsigned long, unsigned long);  // slot 2
     virtual void deallocate(void*);  // slot 3
-    virtual const char* getName() const;  // slot 4
     mtl::ALLOC_HANDLE getMemHandle() const;  // its memory's handle
 
-    // the names are not the original's: getMemHandle returns the handle, getName the name (GfAllocatorManager's
-    // constructor clears both for its 12 allocators, 0x50 apart)
+    // the names are not the original's (GfAllocatorManager's constructor clears both for its 12 allocators, 0x50
+    // apart; Switch 2's table has no getName, so nothing reads m_name)
     mtl::ALLOC_HANDLE m_hMem;  // GfAllocatorManager::buildAllocator sets it, destroyAllocator clears it
     mm::mtl::FixStr<64> m_name;
 };

@@ -159,17 +159,17 @@ void GfBdatUniqueMotion::bdatRefresh() {
 }
 
 void GfBdatUniqueMotion::queryPreset(mm::mtl::FixedQueue<const PresetInfo*, 32>* presets, const PresetKey& key) {
-    if (GfBdatUniqueMotion* self = get()) {
-        if (self->m_impl) {
-            self->m_impl->queryPreset(presets, key);
+    if (GfBdatUniqueMotion* uniqueMotion = get()) {
+        if (uniqueMotion->m_impl) {
+            uniqueMotion->m_impl->queryPreset(presets, key);
         }
     }
 }
 
 const GfBdatUniqueMotion::CharaInfo* GfBdatUniqueMotion::getCharaInfo(unsigned short charaId) {
-    if (GfBdatUniqueMotion* self = get()) {
-        if (self->m_impl) {
-            mm::mtl::Map<unsigned short, CharaInfo>& infos = self->m_impl->m_charaInfos;
+    if (GfBdatUniqueMotion* uniqueMotion = get()) {
+        if (uniqueMotion->m_impl) {
+            mm::mtl::Map<unsigned short, CharaInfo>& infos = uniqueMotion->m_impl->m_charaInfos;
             mm::mtl::Map<unsigned short, CharaInfo>::iterator it = infos.find(charaId);
             return it == infos.end() ? nullptr : &it->second;
         }

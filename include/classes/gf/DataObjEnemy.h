@@ -79,7 +79,7 @@ public:
     // call it. What it does: when the arrangement has an equipped blade (GfDataEnemy::getEquipBlade), adds the Param1
     // of its valid enhances (GfDataEnemy::getValidEnhance) of BTL_Enhance effect addEffect to value, then scales value
     // by the summed Param1 percents of effect rateEffect; false when there is no blade.
-    static bool fn_7100229CEC(float& value, unsigned int arrange, unsigned int rateEffect, unsigned int addEffect);
+    static bool fn_710026EB40(float& value, unsigned int arrange, unsigned int rateEffect, unsigned int addEffect);
 
     GF_OBJ_HANDLE* m_handle;  // the object's, -1 for data read by row id alone (the name is not the original's)
     SDataEnemy* m_sdata;  // the setup's, or m_sdataOwn (the name is not the original's)

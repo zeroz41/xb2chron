@@ -58,6 +58,14 @@ public:
             }
         }
     }
+    // the same, given the frame time (GfMenuObjMnu314PcGauge::DispItem reads it before its display check)
+    void update(float deltaTime) {
+        if (!m_jobs.empty()) {
+            if (m_jobs.begin()[0](deltaTime)) {
+                m_jobs.erase(m_jobs.begin());
+            }
+        }
+    }
     void clear() {
         m_jobs.clear();
         m_waits.clear();

@@ -114,7 +114,7 @@ inline void CharacterParameter::TailInitialize(gf::GF_OBJ_HANDLE* handle) {
 }
 
 PlayerParameter::PlayerParameter()
-    : m_artsPaletteData(nullptr), pad_630(-1), pad_634(0.0f), pad_638(0.0f), pad_63c(0), m_artsPaletteNum(0),
+    : m_artsPaletteData(nullptr), pad_630(-1), m_mindEyeTimer(0.0f), m_hanaBusterRebootTimer(0.0f), pad_63c(0), m_artsPaletteNum(0),
       m_bladeChangeType(0), m_isMindEye(false), pad_643(true) {}
 
 PlayerParameter::~PlayerParameter() {
@@ -154,9 +154,9 @@ void PlayerParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
 #line 3595
     m_artsPaletteData = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ARTS_PALETTE_DATA[num];
     m_artsPaletteNum = num;
-    pad_634 = 0.0f;
+    m_mindEyeTimer = 0.0f;
     m_isMindEye = false;
-    pad_638 = 0.0f;
+    m_hanaBusterRebootTimer = 0.0f;
     pad_643 = (challenge || objType != 4) ? true : !gf::GfDataBlade::isNoMapRev(m_enArrangeID);
     pad_630 = -1;
     TailInitialize(handle);
@@ -282,6 +282,26 @@ void PlayerParameter::BattleEndInitialize() {
     pad_630 = -1;
 }
 
+void PlayerParameter::PreUpdate(const fw::UpdateInfo& info) {
+    if (!m_flags622_0) {
+        return;
+    }
+    CharacterParameter::PreUpdate(info);
+    if (m_isMindEye == true) {
+        if (!m_hasHateTarget) {
+            EndMindEye(false);
+        } else {
+            m_mindEyeTimer -= info.m_deltaTime;
+            if (m_mindEyeTimer <= 0.0f) {
+                EndMindEye(true);
+            }
+        }
+    }
+    if (m_hanaBusterRebootTimer > 0.0f) {
+        m_hanaBusterRebootTimer -= info.m_deltaTime;
+    }
+}
+
 void PlayerParameter::Update(const fw::UpdateInfo& info, bool) {
     if (!m_flags622_0) {
         return;
@@ -366,13 +386,13 @@ int PlayerParameter::GetIdeaLevel(int idea) const {
 void PlayerParameter::StartMindEye() {
     if (BattleGlobal::sys()->IsEnableBattle()) {
         m_isMindEye = true;
-        pad_634 = BtlSystemBalanceAccess::sys()->pad_10c;
+        m_mindEyeTimer = BtlSystemBalanceAccess::sys()->pad_10c;
     }
 }
 
 void PlayerParameter::EndMindEye(bool flag) {
     bool running = m_isMindEye;
-    pad_634 = 0.0f;
+    m_mindEyeTimer = 0.0f;
     m_isMindEye = false;
     if (running) {
         CharacterManager::sys()->GetCharacterConst(m_charaIndex)->NotifyMindEyeEnd(flag);
@@ -449,10 +469,10 @@ float CharacterParameter::GetMindEyeHateRate() const {
 }
 
 float PlayerParameter::GetMindEyeRestRate() const {
-    if (pad_634 <= 0.0f) {
+    if (m_mindEyeTimer <= 0.0f) {
         return 0.0f;
     }
-    return pad_634 / BtlSystemBalanceAccess::sys()->pad_10c;
+    return m_mindEyeTimer / BtlSystemBalanceAccess::sys()->pad_10c;
 }
 
 bool PlayerParameter::IsMindEye() const {
@@ -475,11 +495,11 @@ bool CharacterParameter::IsMindEye() const {
 }
 
 void PlayerParameter::SetHanaBusterRebootTimer() {
-    pad_638 = BtlSystemBalanceAccess::sys()->pad_f4 * (1.0f / 30.0f);
+    m_hanaBusterRebootTimer = BtlSystemBalanceAccess::sys()->pad_f4 * (1.0f / 30.0f);
 }
 
 bool PlayerParameter::IsHanaBusterReboot() const {
-    return pad_638 <= 0.0f;
+    return m_hanaBusterRebootTimer <= 0.0f;
 }
 
 bool PlayerParameter::IsDriver(bool flag) const {
@@ -614,7 +634,7 @@ void EnemyParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
         pad_8a3_0 = Bdat::getValCheck(fp, "AwakeLev", enParam, 1);
         pad_bit1 = false;
         pad_bit12 = Bdat::getFlagVal(fp, "Flag", enParam, "TrgRndLady") != 0;
-        pad_8b5 = 0xFF;
+        m_ladyTargetIndex = 0xFF;
     }
     m_deadSEID = rsc->getRscEnDeadSeNum(rscId);
     m_isEatTarget = rsc->isRscEnFlagBait(rscId);
@@ -1331,10 +1351,13 @@ void EnemyParameter::UpdateLadyTarget() {
     int index;
     if (count <= 0) {
         index = -1;
+    } else if (count == 1) {
+        index = indices[0];
     } else {
-        index = count == 1 ? indices[0] : indices[ml::mtRand(count)];
+        int pick = ml::mtRand(count);
+        index = indices[pick];
     }
-    pad_8b5 = index;
+    m_ladyTargetIndex = index;
 }
 
 void EnemyParameter::UpdateBuddy() {
@@ -1360,12 +1383,12 @@ int EnemyParameter::GetBGMID() const {
         if (pad_8ae != 0) {
             return pad_8ae;
         }
-        int bgm = fn_7100087A34(0);
+        int bgm = fn_7100089290(0);
         if (bgm < 0) {
             int count = 0;
             int rows[2];
             for (unsigned int party = 1; party < 3; party++) {
-                int row = fn_7100087A34(party);
+                int row = fn_7100089290(party);
                 if (row >= 0) {
                     rows[count++] = row;
                 }
@@ -1388,7 +1411,7 @@ int EnemyParameter::GetBGMID() const {
 }  // namespace btl
 
 namespace btl {
-int fn_7100087A34(unsigned int party) {
+int fn_7100089290(unsigned int party) {
     // the BDAT 0xB0 row each of the blades 0x452..0x457 brings, -1 for none. Proposed name, not the original's:
     // the symbols leave it unnamed (lbl_71009B7530)
     static const int s_bgmRows[6] = {0x52, 0x52, -1, -1, -1, 0x54};
@@ -1439,7 +1462,7 @@ namespace btl {
 EnemyParameter::EnemyParameter()
     : m_hateTarget(-1), pad_894(0), pad_898(-1.0f), pad_89c(0), m_angryAuraID(0), m_angryAttr(0xFF), pad_8a3_0(0), pad_8a3_4(0), pad_8a4(0), pad_8a6(0),
       pad_8a8(0), pad_8aa(0), pad_8ac(0), pad_8ae(0), m_deadSEID(0), m_overwriteAttr(9), m_notifiedAttr(9),
-      m_eatNum(0), pad_8b4(0), pad_8b5(0xFF), m_isAngry(false), pad_bit1(false), pad_bit2(false), pad_bit3(false),
+      m_eatNum(0), pad_8b4(0), m_ladyTargetIndex(0xFF), m_isAngry(false), pad_bit1(false), pad_bit2(false), pad_bit3(false),
       m_isEatTarget(false), m_isChild(false), m_isInvalidHikariSp(false), m_isAlwaysKakusei(false),
       m_isInvalidTarget(false), m_isInvalidWarp(false), pad_bit10(true), m_isFallDeadDrop(true), pad_bit12(false),
       pad_bit13(false), pad_bit14(false), pad_bit15(false) {

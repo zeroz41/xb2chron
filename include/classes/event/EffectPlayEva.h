@@ -10,6 +10,8 @@ namespace event {
 class EffectPlayEva : public ::event::ICmd {
 public:
     // inline: its D2 sits after ~EffectObj (which calls it first), so update is the key function
+    // inline: EffectObj's constructor builds it in place
+    EffectPlayEva() : m_ctrl(nullptr), m_data(nullptr), m_time(0.0f) {}
     virtual ~EffectPlayEva() {}  // slot 0
     virtual int update(event::ICmd::Param const&);  // slot 3
     virtual void term();  // slot 4

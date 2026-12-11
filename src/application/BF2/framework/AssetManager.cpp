@@ -68,36 +68,31 @@ void AssetManager::addAsset(AssetData* asset) {
 }
 
 void AssetManager::removeAsset(AssetData* asset) {
-    AssetData** it = m_assets.begin();
-    AssetData** last = m_assets.end();
-    while (it != last && *it != asset) {
-        ++it;
-    }
-    if (it != m_assets.end()) {
-        m_assets.erase(it);
+    // std::vector's own iterators: the compares' operand order follows __wrap_iter's operator!=
+    std::vector<AssetData*, mm::mtl::StlAllocator<AssetData*> >& list = m_assets;
+    std::vector<AssetData*, mm::mtl::StlAllocator<AssetData*> >::iterator it = std::find(list.begin(), list.end(), asset);
+    if (it != list.end()) {
+        list.erase(it);
     }
 }
 
 AssetData* AssetManager::searchAsset(const char* name, AssetData* after) {
-    if (m_assets.size() == 0) {
+    // std::vector's own iterators (see removeAsset)
+    std::vector<AssetData*, mm::mtl::StlAllocator<AssetData*> >& list = m_assets;
+    if (list.empty()) {
         return nullptr;
     }
     mm::mtl::FixStr<256> path;
     ml::DevFileTh::normalizeDvdFileName(path, name);
     unsigned int hash = mm::mtl::hashStrCrc(path.m_str);
-    AssetData** it = m_assets.begin();
+    std::vector<AssetData*, mm::mtl::StlAllocator<AssetData*> >::iterator it = list.begin();
     if (after != nullptr) {
-        AssetData** first = m_assets.begin();
-        AssetData** last = m_assets.end();
-        while (first != last && *first != after) {
-            ++first;
-        }
-        it = first;
-        if (it != m_assets.end()) {
+        it = std::find(list.begin(), list.end(), after);
+        if (it != list.end()) {
             ++it;
         }
     }
-    for (; it != m_assets.end(); ++it) {
+    for (; it != list.end(); ++it) {
         AssetData* asset = *it;
         if (asset != nullptr && asset->m_hash == hash && strcmp(asset->m_name.m_str, path.m_str) == 0) {
             return asset;
@@ -111,13 +106,11 @@ void AssetManager::addLoader(AssetLoader* loader) {
 }
 
 void AssetManager::removeLoader(AssetLoader* loader) {
-    AssetLoader** it = m_loaders.begin();
-    AssetLoader** last = m_loaders.end();
-    while (it != last && *it != loader) {
-        ++it;
-    }
-    if (it != m_loaders.end()) {
-        m_loaders.erase(it);
+    // std::vector's own iterators: the compares' operand order follows __wrap_iter's operator!=
+    std::vector<AssetLoader*, mm::mtl::StlAllocator<AssetLoader*> >& list = m_loaders;
+    std::vector<AssetLoader*, mm::mtl::StlAllocator<AssetLoader*> >::iterator it = std::find(list.begin(), list.end(), loader);
+    if (it != list.end()) {
+        list.erase(it);
     }
 }
 

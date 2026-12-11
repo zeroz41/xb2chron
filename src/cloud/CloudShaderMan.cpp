@@ -772,8 +772,8 @@ void CloudMdlDataObj::releaseData() {
     CloudMdlListMan& list = CloudMan::sys()->m_pObjMan->m_pMdl->m_partsList;
     for (int i = 0; i < m_partsNum; i++) {
         CloudMdlParts*& parts = m_ppParts[i];
-        CloudMdlParts* next = parts->m_pNext;
         CloudMdlParts* prev = parts->m_pPrev;
+        CloudMdlParts* next = parts->m_pNext;
         if (prev == nullptr) {
             if (next == nullptr) {
                 list.m_pTop = nullptr;
@@ -787,7 +787,8 @@ void CloudMdlDataObj::releaseData() {
             prev->m_pNext = nullptr;
         } else {
             prev->m_pNext = next;
-            parts->m_pNext->m_pPrev = parts->m_pPrev;
+            CloudMdlParts* after = parts->m_pNext;
+            after->m_pPrev = parts->m_pPrev;
         }
         if (parts != nullptr) {
             delete parts;

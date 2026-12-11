@@ -66,7 +66,7 @@ void StateTalk::enter(GfComBehaviorNpc* owner, ai::State* prev) {
     }
     if (gmk::AGmkBase* gmk = owner->getBindedGmkInst()) {
         int eventId = owner->m_bdatInfo.m_talkEventId;
-        GF_OBJ_HANDLE* handle = static_cast<GfObj*>(owner->m_owner)->m_handle;
+        GF_OBJ_HANDLE* handle = owner->getObj()->m_handle;
         GfSetupPfTalk talk;
         talk.m_eventId = eventId;
         talk.m_handle = handle;
@@ -94,7 +94,7 @@ void StateTalk::setCollideNpcMob(bool collide) {
 
 void StateTalk::seqWaitTalkEnd(GfComBehaviorNpc& owner, const fw::UpdateInfo& info) {
     m_execCmd.update(info.m_deltaTime);
-    if (owner.pad_100) {
+    if (owner.m_talking) {
         return;
     }
     if (owner.m_turnCmd.m_info.handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && owner.m_turnCmd.m_info.pad_c >= 0.0f &&
@@ -172,18 +172,11 @@ void StateTalk::setCollideNpcMob(GF_OBJ_HANDLE* handle, bool collide) {
     }
     for (fw::ColiObject* const& coli : collider->m_coliObjects) {
         if (coli != nullptr) {
-            if (collide) {
-                unsigned int flag = coli->getHitMaterialFlag() | 0x40000;
-                coli->setHitMaterialFlag(flag);
-            } else {
-                unsigned int flag = coli->getHitMaterialFlag() & ~0x40000;
-                coli->setHitMaterialFlag(flag);
-            }
+            unsigned int flag = coli->getHitMaterialFlag() & ~0x40000;
+            coli->setHitMaterialFlag(flag | (collide ? 0x40000 : 0));
         }
     }
 }
-
-StateTalk::~StateTalk() {}
 
 const char* StateTalk::getName() const { return "StateTalk"; }
 

@@ -123,6 +123,18 @@ public:
     static bool createNpcEntry(const mm::mtl::FixedVector<unsigned short, 256>& entries);
     // queues addStartChallengeBattle with the challenge's id and difficulty in state 0x14
     static void createChallengeBattleStart(unsigned int id, GFDIFF diff);
+    // Switch 2 only (Mercenaries Plus), after createTutorialScript in the unit; no symbol names them.
+    // fn_710038DBF0: GfWaveBattleOwnerData::fn_710055DCA0's map jump to the wave battle's map: createMapJumpForBattleStart
+    // without the battle-end wait, the command GfSequentialPlay::fn_710038EEB0 adds
+    // (GfPlayComMapjumpForBattleMapFromMercenariesPlus) and byte 0x167 of the jump's flags set
+    static void fn_710038DBF0(const MapJumpForBattleStart& param);
+    // queues GfPlayComStartMercenariesPlus (GfSequentialPlay::fn_710038EFB0) with id in state 0x14, as
+    // createChallengeBattleStart does for the arena (fn_71004BC820 calls it)
+    static void fn_710038DD30(unsigned int id);
+    // GfWaveBattleOwnerData::fn_710055DCF0's map jump back from the wave battle: createLeaveBattleArena's command list
+    // with GfSequentialPlay::fn_710038EDB0 (GfPlayComMapjumpForLeaveMercenariesPlus); false while the game is left for
+    // debugging
+    static bool fn_710038DD70(const GfMapjumpInfo& info);
 };
 }  // namespace gf
 

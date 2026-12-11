@@ -6,8 +6,8 @@
 
 namespace ui {
 
-UITextManager::UITextManager() {
-    m_textFiles.reserve(UIUtil::getProgAllocator(), 0x100);
+UITextManager::UITextManager() : m_textFiles(UIUtil::getProgAllocator()) {
+    m_textFiles.reserve(0x100);
 }
 
 UITextManager::~UITextManager() {

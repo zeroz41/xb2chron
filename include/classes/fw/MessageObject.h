@@ -20,10 +20,11 @@ public:
     bool sendMessage(fw::MessageObject* to, fw::Message& msg) {
         return to->recieveMessage(this, msg);
     }
-    // queues a copy of msg (allocated from the framework's allocator) for MessageManager to hand to `to` from this
-    // object after delay; nothing when `to` or MessageManager is missing (an inline template of message_object.h,
-    // line 61 by its citation: StateUtilField::requestBattleStart and BattleCharacter::ReflectAnimationSpeed inline
-    // it; defined in fw/MessageObjectPost.h; the name is not the original's)
+    // queues a copy of msg (T's copy function copies it into a MessageManager slot) for MessageManager to hand to
+    // `to` from this object after delay; nothing when `to` or MessageManager is missing (an inline template of
+    // message_object.h, line 61 by its citation: StateUtilField::requestBattleStart and
+    // BattleCharacter::ReflectAnimationSpeed inline it; defined in fw/MessageObjectPost.h; the name is not the
+    // original's)
     template <typename T>
     void postMessage(fw::MessageObject* to, const T& msg, float delay);
     static mm::mtl::RTTI m_rtti;

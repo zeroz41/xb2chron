@@ -33,14 +33,14 @@ void GfMountManager::build(const GfSetupParam& param) {
 }
 
 void GfMountManager::destroy() {
-    GfMountManager* self = get();
-    self->finalize();
-    delete self;
+    GfMountManager* mountMgr = get();
+    mountMgr->finalize();
+    delete mountMgr;
 }
 
 GF_MOUNT_HANDLE* GfMountManager::createMount(GF_OBJ_HANDLE* owner, GF_OBJ_HANDLE* blade, GFATTACH attach,
                                              OPTMNT option) {
-    GfMountManager* self = get();
+    GfMountManager* mountMgr = get();
 #line 107
     GfWeapon* weapon = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWeapon;
     GfGameMount* mount;
@@ -52,11 +52,11 @@ GF_MOUNT_HANDLE* GfMountManager::createMount(GF_OBJ_HANDLE* owner, GF_OBJ_HANDLE
         mount = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             GfGameMountBlade(owner, weapon, option, attach, blade);
     }
-    GF_MOUNT_HANDLE* handle = self->createHandle();
+    GF_MOUNT_HANDLE* handle = mountMgr->createHandle();
     MINFO info;
     info.m_mount = mount;
     info.m_handle = handle;
-    self->m_mounts.push_back(info);
+    mountMgr->m_mounts.push_back(info);
     return handle;
 }
 
@@ -367,11 +367,11 @@ void GfGameMount::attach(OPTMNT option, GF_OBJ_HANDLE* handle) {
         info->m_list = !first;
         m_weapon->m_useSecond = !first;
         GfMountManager::setAlphaMount(handle, m_attach, 0.0f);
-        m_weapon->fn_71002AE854();
+        m_weapon->fn_710030BD20();
         info->m_list = first;
         m_weapon->m_useSecond = first;
         GfMountManager::setAlphaMount(handle, m_attach, 1.0f);
-        m_weapon->fn_71002AE854();
+        m_weapon->fn_710030BD20();
     }
     for (int i = 0; i < 10; i++) {
         GfObjAcc acc(m_weapon->getObjHandles()[i]);
@@ -446,7 +446,7 @@ void GfGameMount::setWeaponOwner(GF_OBJ_HANDLE* owner) {
     }
 }
 
-void GfWeapon::fn_71002AE854() {
+void GfWeapon::fn_710030BD20() {
     for (int i = 0; i < 10; i++) {
         GfObj* obj = GfObjUtil::getObj(getObjHandles()[i]);
         if (obj == nullptr) {

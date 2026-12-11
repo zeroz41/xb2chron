@@ -80,6 +80,20 @@ void AsmClip::setWeight(float weight) {
     }
 }
 
+// Switch 2 links CallBackDetector (Switch 1: anm_asm_callback_detector.cpp) inside this unit, between
+// AsmClip::setWeight and the ASMControl constructor (executeStartFrame/executeFrame not written yet: their
+// std::lower_bound is branchless on Switch 2)
+void CallBackDetector::execute(AsmListener& listener, AsmListener::CallBackType type,
+                               const mm::mtl::Vector<AsmAnnotetion>& annotations) {
+#line 22
+    MM_ASSERT(annotations.size() != 0);
+    const AsmAnnotetion* it = annotations.begin();
+    const AsmAnnotetion* end = annotations.end();
+    for (; it != end; ++it) {
+        listener.callback(type, *it);
+    }
+}
+
 ASMControl::ASMControl(const ResASM& res, mm::mtl::IAllocator& allocator)
     : ReferenceObject(&allocator), m_pRes(&res), m_variables(&allocator) {
     m_blender.setup(res, allocator);

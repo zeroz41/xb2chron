@@ -49,7 +49,7 @@ public:
     void incleaseAchievCount(QuestID id, unsigned int count, unsigned int add);
     void incAchievWithBlade(unsigned int type, int value, const mm::mtl::FixedVector<unsigned short, 422>& blades);
     virtual ~GfAchievManager();  // slot 0
-    // 2.0.0's symbols name it. What it does: for every blade of blades, fn_710028A448(type, value, blade). Its one
+    // 2.0.0's symbols name it. What it does: for every blade of blades, fn_71002E3AE0(type, value, blade). Its one
     // caller passes type 0x9C.
     void checkAchievWithBlade(unsigned int type, int value, const mm::mtl::FixedVector<unsigned short, 422>& blades);
     void gevMercenariesMissionFlag(unsigned int, unsigned int, unsigned int);
@@ -64,7 +64,7 @@ public:
 // gf_achiev_manager.cpp). What it does: for each of the blade's affinity chart lines (9 to 0), finds the line's current
 // quest (the first not finished; a finished one without flag bit 0 ends the search) and, when it is ordered and
 // counts the statistic type, adds value's count to it. incAchiev, incAchievWithBlade and checkAchievWithBlade call it.
-void fn_710028A448(unsigned int type, int value, unsigned int blade);
+void fn_71002E3AE0(unsigned int type, int value, unsigned int blade);
 }  // namespace gf
 
 #endif

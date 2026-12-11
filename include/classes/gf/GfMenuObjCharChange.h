@@ -47,6 +47,9 @@ public:
     // 2.0.0's symbols name it. What it does: shows or hides LAY_main's LAY_info and its four LAY_char2_*_elem_root@0N
     // children, and LAY_chain's LAY_chain_info. Caller: MainListener::reciveEvent (0x71003C56C0).
     void dispInfoLocal(bool disp);
+    // the symbols name it. What it does: shows or hides LAY_main's LAY_recast@01 and LAY_talent_info. Caller:
+    // MainListener::reciveEvent (0x71004402C0).
+    void dispTalentArts(bool disp);
     // 2.0.0's symbols name it (the bool is unused). What it does: for chain member index (when LAY_chain has that many
     // LAY_chain@NN), hides IMG_chain_recast@NN and colours IMG_chain_face@NN white when m_chainFlags[index] has bit 2,
     // else shows the recast and colours the face gray. Caller: ChainListener::reciveEvent (0x71003C6EBC).

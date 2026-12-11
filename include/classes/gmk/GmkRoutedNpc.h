@@ -45,12 +45,15 @@ public:
     GmkRoutedNpc() {}
     // fields after AGmkNpc (0x50..0x70); size from TGmkList::getInst's stride (0xa0)
     GmkRouteNavi* m_navi = nullptr;  // 0x70: create allocates it, dispose deletes it (the name is not the original's)
-    unsigned char pad_78 = 1;
+    // set: findPopPosRot (const) pops at a random point of the route and clears it; onGobEvent sets it again when
+    // the game object is destroyed (compared with 1; the name is not the original's)
+    mutable unsigned char m_popAtRandom = 1;
     // validateDisp shows the game object while it is set (tested as a bool; the name is not the original's)
     bool m_isDisp = true;
-    // unbindToGameObj (const) keeps the game object's last world position and rotation here
-    mutable mm::Vec3 pad_80 = mm::Vec3::zero;  // the 16-aligned field (resize copies Vec3::zero's x, y, z)
-    mutable mm::Quat pad_90 = mm::Quat::zero;
+    // unbindToGameObj (const) keeps the game object's last world position and rotation here; findPopPosRot pops
+    // there while m_popAtRandom is clear (the names are not the original's)
+    mutable mm::Vec3 m_lastPos = mm::Vec3::zero;  // the 16-aligned field (resize copies Vec3::zero's x, y, z)
+    mutable mm::Quat m_lastRot = mm::Quat::zero;
 };
 }  // namespace gmk
 

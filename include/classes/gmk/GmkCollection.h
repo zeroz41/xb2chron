@@ -5,6 +5,7 @@
 #include "plugin/Bdat.h"
 #include "classes/gmk/TimeCond.h"
 #include "classes/gmk/WeatherCond.h"
+#include "classes/gmk/DistCond.h"
 
 namespace gf { class GF_OBJ_HANDLE; }
 
@@ -30,7 +31,9 @@ public:
         unsigned short m_condition = 0;  // 0x8: a GfGameCond id (0: none)
         TimeCond m_popTime;          // 0x10
         WeatherCond m_popWeather;    // 0x20
-        float m_popDistSq = 0.0f;    // 0x30: BDAT 0x7B's row 1 member 0, squared
+        // 0x30: BDAT 0x7B's row 1 member 0, squared (a DistCond: vector<BdatInfo>::__append copies it as one 4-byte
+        // block, like a trivially copyable class and unlike a float member)
+        DistCond m_popDist;
     };
     // user-provided (the defaults are stored, no zero fill); out of line on Switch 2: its list's
     // vector<GmkCollection>::__append calls it

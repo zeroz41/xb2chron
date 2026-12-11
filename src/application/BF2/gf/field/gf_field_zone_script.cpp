@@ -26,8 +26,21 @@ void GfFieldZoneScript::destroy() {
     delete script;
 }
 
-// execScript (0x7100282850) is not written yet: the original calls SCOM_SCRIPT::create in each path and keeps the
-// map path's result in a register across its call; every plain form tried merges the two calls into one.
+// runs the named script, or with no name the map's own ("fld_<resource>"); false when the map has none
+bool GfFieldZoneScript::execScript(const char* name) {
+    if (name == nullptr || *name == '\0') {
+        const char* resource = GfDataMap::getMapResourceName(GfGameManager::getMapJumpID());
+        if (resource == nullptr || *resource == '\0') {
+            return false;
+        }
+        mm::mtl::FixStr<64> path;
+        path.format("fld_%s", resource);
+        SCOM_SCRIPT::create(1, path.m_str, false);
+        return true;
+    }
+    SCOM_SCRIPT::create(1, name, false);
+    return true;
+}
 
 void GfFieldZoneScript::destroyScript() {
     SCOM_SCRIPT::create(1, nullptr, false);

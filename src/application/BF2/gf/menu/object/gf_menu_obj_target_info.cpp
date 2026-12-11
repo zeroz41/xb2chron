@@ -11,6 +11,7 @@
 #include "classes/ui/UIManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "classes/gf/GfMenuGfObjAdapter.h"
+#include "classes/gf/GfMenuWaveEnemyAdapter.h"
 #include "classes/gf/GfMenuPosAdapter.h"
 #include "classes/ui/UIObjectDockPlugin.h"
 #include "classes/gf/GfDataBdat.h"
@@ -288,6 +289,86 @@ void GfMenuObjTargetInfo::openEnemy(GfMenuCallContext* context, const OpenEnemyP
             ui::UIObjectAcc main(root.duplicateChild("LAY_ene_main"));
             if (main.m_object != nullptr) {
                 setupEnemy(main, param);
+                {
+                    unsigned int handle = root.m_handle;
+                    ui::UIObjectAcc acc(main.m_handle);
+                    if (acc.isDuplicate()) {
+                        ui::EventData event(0x100);
+                        event.m_param2 = acc.getDuplicateIndex();
+                        ui::UIManager::get()->requestObjectEvent(handle, event, 0.0f);
+                    }
+                }
+                GfMenuObject::startCallContext(context, 0xC, main.m_handle);
+            }
+        }
+    }
+}
+
+// Switch 2: setupEnemy for a wave-battle enemy: the same layouts with GfMenuWaveEnemyAdapter's kinds (1, 3, 5, 0, 6,
+// 4, 2 for setupEnemy's 2, 5, 0x20, 0, 0x21, 7, 4; the name is not the original's)
+static inline void setupWaveEnemy(ui::UIObjectAcc& main, const GfMenuObjTargetInfo::OpenEnemyParam& param) {
+        {
+            ui::UIObjectAcc enemy(main.searchChild("LAY_ene"));
+            if (enemy.m_object != nullptr) {
+                GfMenuPosAdapter::create(enemy.m_handle, param.m_obj, &param.m_offset)->setPosOffsMode(1);
+                GfMenuWaveEnemyAdapter* adapter = GfMenuWaveEnemyAdapter::create(enemy.m_handle, 1, param.m_obj, true);
+                adapter->setDispFadeMode(0.25f);
+                adapter->setDispSuspendMode(true);
+                GfMenuWaveEnemyAdapter* bg =
+                    GfMenuWaveEnemyAdapter::create(enemy.searchChild("IMG_ene_bg"), 3, param.m_obj, true);
+                bg->setDispReverseMode(true);
+                bg->setDispAlphaMode(true);
+            }
+        }
+        {
+            ui::UIObjectAcc bg(main.searchChild("IMG_ene_bg"));
+            GfMenuWaveEnemyAdapter::create(bg.m_handle, 5, param.m_obj, false);
+        }
+        {
+            ui::UIObjectAcc gauge(main.searchChild("IMG_hpgauge"));
+            if (gauge.m_object != nullptr) {
+                GfMenuWaveEnemyAdapter::create(gauge.m_handle, 0, param.m_obj, true);
+                gauge.setExtType(1);
+            }
+        }
+        {
+            ui::UIObjectAcc scout(main.searchChild("IMG_scout"));
+            if (scout.m_object != nullptr) {
+                GfMenuWaveEnemyAdapter::create(scout.m_handle, 6, param.m_obj, true);
+            }
+        }
+        {
+            ui::UIObjectAcc level(main.searchChild("TXT_ene_lvnum"));
+            if (level.m_object != nullptr) {
+                GfMenuObjUtil::createDockPlugin(main.searchChild("TXT_ene_lvtitle"), level.m_handle, 0,
+                                                mm::Pnt<short>(-2, 0), 0);
+                GfMenuWaveEnemyAdapter::create(main.searchChild("TXT_ene_lvnum"), 4, param.m_obj, true);
+            }
+        }
+        {
+            ui::UIObjectAcc info(main.searchChild("LAY_infoicon"));
+            if (info.m_object != nullptr) {
+                ui::UIObjectAcc enemy(main.searchChild("LAY_ene"));
+                ui::UIObjectDockPlugin* dock = ui::UIObjectDockPlugin::create(info.m_handle, 0, -2, enemy.m_handle);
+                dock->m_side = 2;
+                if (dock != nullptr) {
+                    dock->release();
+                }
+            }
+            ui::UIObjectAcc icon(main.searchChild("IMG_infoicon"));
+            if (icon.m_object != nullptr) {
+                GfMenuWaveEnemyAdapter::create(icon.m_handle, 2, param.m_obj, true)->setDispFadeMode(0.25f);
+            }
+        }
+}
+
+void GfMenuObjTargetInfo::fn_7100521530(GfMenuCallContext* context, const OpenEnemyParam& param) {
+    if (context->getState() == 0) {
+        ui::UIObjectAcc root(GfMenuObject::getAttachedObject(0xC));
+        if (root.m_object != nullptr && !root.isTerm()) {
+            ui::UIObjectAcc main(root.duplicateChild("LAY_ene_main"));
+            if (main.m_object != nullptr) {
+                setupWaveEnemy(main, param);
                 {
                     unsigned int handle = root.m_handle;
                     ui::UIObjectAcc acc(main.m_handle);

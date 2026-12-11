@@ -1,6 +1,7 @@
 #ifndef CLASSES_BTL_TALKMANAGER_H
 #define CLASSES_BTL_TALKMANAGER_H
 
+#include "classes/btl/CharacterManager.h"
 #include "classes/mm/mtl/PtrSingleton.h"
 #include "mm/mtl/FixedList.h"
 #include "mm/mtl/FixedVector.h"
@@ -47,8 +48,18 @@ public:
         BDAT_COND_EX,
     };
 
-    // a registered voice line, 0x20 bytes (the field names are not the original's)
+    // a registered voice line, 0x20 bytes (0x19 of data: Switch 2's copies of it store 0x19 bytes, UpdateProc's
+    // erase assigns element by element) (the field names are not the original's)
     struct CHR_VOICE_DATA {
+        // Switch 2: an empty entry, the values UpdateProc writes over an entry it drops (PlaySpWin's memset of
+        // pad_15 is this constructor's)
+        CHR_VOICE_DATA()
+            : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_voice(nullptr), m_type(0), m_voiceId(0),
+              m_chrIndex(0), pad_bits20(0), pad_bits24(0), pad_bit0(false), pad_bit1(false), m_nextRegistered(false),
+              pad_bit3(false), pad_bit4(false), pad_bit5(false), pad_bit6(false), pad_bit7(false) {
+            memset(pad_15, CharacterManager::CHARACTER_NUM, sizeof(pad_15));
+        }
+
         gf::GF_OBJ_HANDLE* m_handle;     // the speaker's object (PlaySpWin replaces its entry); -1 when UpdateProc
                                          // drops the entry
         gf::GAME_VOICE_HANDLE* m_voice;  // the playing voice (UpdateProc asks GfGameVoice::getResult)
@@ -70,7 +81,6 @@ public:
         // CharacterManager::CHARACTER_NUM each (no character: 0x5A on Switch 1, 0x5D on Switch 2) when UpdateProc
         // drops the entry
         unsigned char pad_15[4];
-        unsigned char pad_19[7];
     };
     // GetBdatData's result, returned in x0/x1: the column's value (zero-extended from its width) and whether the
     // type was unknown (the names are not the original's). u16 columns go in as 32 bits and the float is copied in

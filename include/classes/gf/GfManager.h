@@ -85,6 +85,8 @@ public:
     static void resetGameType(bool flag);
     static bool isExistSaveData();
     static void setSaveDataCreated();
+    // m_frameCount, 0 without a manager (GfObjManager::checkLoadingAndCreate)
+    static unsigned int getFrameCount();
 
     static GfManager* s_pThis;
 
@@ -94,7 +96,7 @@ public:
     EXEC_STATE m_execState;  // setExec's; isExecModeTool tests 4, isExecModeDebug 0, isExecModeThater 3
     unsigned short m_execFlags;  // setExec's: the state's ExecFlags
     int m_gameMode;  // a GameMode: the setup functions'
-    unsigned int m_frameCount;  // update counts its frames (the name is not the original's)
+    unsigned int m_frameCount;  // update counts its frames; getFrameCount's
     float m_loadGameTime;  // gevGameState: the load's seconds (-1 at first; setupContinueGame clears it)
     bool m_saveDataCreated;  // setSaveDataCreated (isExistSaveData)
     // update and postUpdate run no manager while it is set (setBusyForChangeGame's; the name is not the original's)

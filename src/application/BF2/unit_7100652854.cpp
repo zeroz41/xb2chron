@@ -44,19 +44,19 @@ static inline void retFixed(VMThread* th, float value) {
 }
 
 // aiData.IsValid
-static int fn_7100652854(VMThread* th, ai::AiData* data) {
+static int fn_71007499F0(VMThread* th, ai::AiData* data) {
     retBool(th, data->isValid());
     return 1;
 }
 
 // aiData.GetParam
-static int fn_71006528A0(VMThread* th, ai::AiData* data) {
+static int fn_7100749A40(VMThread* th, ai::AiData* data) {
     retInt(th, data->getParam(argInt(th, 1)));
     return 1;
 }
 
 // aiData.SetParam
-static int fn_7100652904(VMThread* th, ai::AiData* data) {
+static int fn_7100749AB0(VMThread* th, ai::AiData* data) {
     int index = argInt(th, 1);
     int value = argInt(th, 2);
     data->setParam(index, value);
@@ -64,121 +64,121 @@ static int fn_7100652904(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.setFrameCount
-static int fn_7100652970(VMThread* th, ai::AiData* data) {
+static int fn_7100749B20(VMThread* th, ai::AiData* data) {
     data->setFrameCount(argInt(th, 1));
     return 0;
 }
 
 // aiData.setBladeArtsPower
-static int fn_71006529B0(VMThread* th, ai::AiData* data) {
+static int fn_7100749B70(VMThread* th, ai::AiData* data) {
     int power = argInt(th, 1);
     Utility::AI_AddBladeArtsRecast(data->getHandle(), power, false);
     return 0;
 }
 
 // aiData.setSuperArmor
-static int fn_71006529FC(VMThread* th, ai::AiData* data) {
+static int fn_7100749BC0(VMThread* th, ai::AiData* data) {
     float time = argFixed(th, 1);
     Utility::AI_SetSuperArmor(data->getHandle(), time);
     return 0;
 }
 
 // aiData.getTargetMeId
-static int fn_7100652A4C(VMThread* th, ai::AiData* data) {
+static int fn_7100749C20(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetTargetedCharacterID(data->getHandle()));
     return 1;
 }
 
 // aiData.getLinkEnemyId
-static int fn_7100652A98(VMThread* th, ai::AiData* data) {
+static int fn_7100749C70(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetLinkCharacterID(data->getHandle()));
     return 1;
 }
 
 // aiData.getDiffHeightTarget
-static int fn_7100652AE4(VMThread* th, ai::AiData* data) {
+static int fn_7100749CC0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retFixed(th, target != INVALID_HANDLE ? Utility::AI_GetVertDiff(data->getHandle(), target) : 0.0f);
     return 1;
 }
 
 // aiData.getEatEnemyId
-static int fn_7100652B5C(VMThread* th, ai::AiData* data) {
+static int fn_7100749D40(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetEatTargetCharacterID(data->getHandle(), 20.0f));
     return 1;
 }
 
 // aiData.getTargetMeNum
-static int fn_7100652BAC(VMThread* th, ai::AiData* data) {
+static int fn_7100749DA0(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetAimCharacterNum(data->getHandle()));
     return 1;
 }
 
 // aiData.getFightComboTarget
-static int fn_7100652BF8(VMThread* th, ai::AiData* data) {
+static int fn_7100749DF0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retInt(th, target != INVALID_HANDLE ? Utility::AI_GetFightComboID(target) : -1);
     return 1;
 }
 
 // aiData.getElemComboTarget
-static int fn_7100652C54(VMThread* th, ai::AiData* data) {
+static int fn_7100749E50(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retInt(th, target != INVALID_HANDLE ? Utility::AI_GetElementalComboID(target) : -1);
     return 1;
 }
 
 // aiData.getStampTarget
-static int fn_7100652CB0(VMThread* th, ai::AiData* data) {
+static int fn_7100749EB0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retInt(th, target != INVALID_HANDLE ? Utility::AI_GetStamp(target) : -1);
     return 1;
 }
 
 // aiData.getFightCombo
-static int fn_7100652D0C(VMThread* th, ai::AiData* data) {
+static int fn_7100749F10(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetFightComboID(data->getHandle()));
     return 1;
 }
 
 // aiData.getElemCombo
-static int fn_7100652D58(VMThread* th, ai::AiData* data) {
+static int fn_7100749F60(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetElementalComboID(data->getHandle()));
     return 1;
 }
 
 // aiData.getId
-static int fn_7100652DA4(VMThread* th, ai::AiData* data) {
+static int fn_7100749FB0(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetCharacterAIID(data->getHandle()));
     return 1;
 }
 
 // aiData.getIdTarget
-static int fn_7100652DF0(VMThread* th, ai::AiData* data) {
+static int fn_710074A000(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetTargetCharacterID(data->getHandle()));
     return 1;
 }
 
 // aiData.getIdVoiceCode
-static int fn_7100652E3C(VMThread* th, ai::AiData* data) {
+static int fn_710074A050(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_SearchVoiceCodeCharacter(argInt(th, 1)));
     return 1;
 }
 
 // aiData.getRescueTargetId
-static int fn_7100652E94(VMThread* th, ai::AiData* data) {
+static int fn_710074A0B0(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetRescueTargetCharacterID(data->getHandle()));
     return 1;
 }
 
 // aiData.getCounterBackTargetId
-static int fn_7100652EE0(VMThread* th, ai::AiData* data) {
+static int fn_710074A100(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetBackAttackerCharacterID(data->getHandle()));
     return 1;
 }
 
 // aiData.getDistanceTargetRadiusSub
-static int fn_7100652F2C(VMThread* th, ai::AiData* data) {
+static int fn_710074A150(VMThread* th, ai::AiData* data) {
     float radius = data->getRadius();
     float radiusTarget = data->getRadiusTarget();
     mm::Vec3 pos = data->getPosition();
@@ -193,19 +193,19 @@ static int fn_7100652F2C(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getRadius
-static int fn_7100652FF8(VMThread* th, ai::AiData* data) {
+static int fn_710074A210(VMThread* th, ai::AiData* data) {
     retFixed(th, data->getRadius());
     return 1;
 }
 
 // aiData.getRadiusTarget
-static int fn_7100653040(VMThread* th, ai::AiData* data) {
+static int fn_710074A260(VMThread* th, ai::AiData* data) {
     retFixed(th, data->getRadiusTarget());
     return 1;
 }
 
 // aiData.getTargetDirection
-static int fn_7100653088(VMThread* th, ai::AiData* data) {
+static int fn_710074A2B0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retInt(th, target != INVALID_HANDLE ? Utility::AI_GetTargetDirection(target, data->getHandle()) : 0);
     return 1;
@@ -241,7 +241,7 @@ static int fn_710074A330(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getDirectionCount
-static int fn_7100653204(VMThread* th, ai::AiData* data) {
+static int fn_710074A420(VMThread* th, ai::AiData* data) {
     int num = argInt(th, 1);
     int mode = 1;
     if (!vmArgOmitChk(th, 2)) {
@@ -252,7 +252,7 @@ static int fn_7100653204(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getDirectionTarget
-static int fn_71006532AC(VMThread* th, ai::AiData* data) {
+static int fn_710074A4D0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retInt(th, target != INVALID_HANDLE ? Utility::AI_GetTargetDirection(data->getHandle(), target) : 0);
     return 1;
@@ -270,13 +270,13 @@ static int fn_710074A550(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getKizuna
-static int fn_7100653380(VMThread* th, ai::AiData* data) {
+static int fn_710074A5B0(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetKizunaStage(data->getHandle()));
     return 1;
 }
 
 // aiData.getWeaponType
-static int fn_71006533CC(VMThread* th, ai::AiData* data) {
+static int fn_71007507C0(VMThread* th, ai::AiData* data) {
     gf::DataParamAcc acc(data->getHandle());
     int weaponType = acc.getWeaponType(-1, false);
     VMData ret;
@@ -287,13 +287,13 @@ static int fn_71006533CC(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getBladeArtsLevel
-static int fn_7100653438(VMThread* th, ai::AiData* data) {
+static int fn_710074A670(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetSpAttackLevel(data->getHandle()));
     return 1;
 }
 
 // aiData.getArtsId
-static int fn_7100653484(VMThread* th, ai::AiData* data) {
+static int fn_710074A6C0(VMThread* th, ai::AiData* data) {
     int index = argInt(th, 1);
     gf::DataParamAcc acc(data->getHandle());
     int arts = acc.DataParamAcc::getDriverArts(acc.getWeaponType(-1, false), index, static_cast<gf::PTPOS>(0));
@@ -305,14 +305,14 @@ static int fn_7100653484(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getTargetReaction
-static int fn_7100653528(VMThread* th, ai::AiData* data) {
+static int fn_710074A770(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     retInt(th, target != INVALID_HANDLE ? Utility::AI_GetReactionID(target) : -1);
     return 1;
 }
 
 // aiData.getNumPartyByHpRate
-static int fn_7100653584(VMThread* th, ai::AiData* data) {
+static int fn_710074A7D0(VMThread* th, ai::AiData* data) {
     int rate = argInt(th, 1);
     gf::GfObjAcc acc(data->getHandle());
     int value = Utility::AI_CheckHpRateCharacterNum(data->getHandle(), rate, static_cast<Utility::CHECK_CHR_NUM_MODE>(1));
@@ -324,7 +324,7 @@ static int fn_7100653584(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getTargetAiId
-static int fn_7100653610(VMThread* th, ai::AiData* data) {
+static int fn_710074A860(VMThread* th, ai::AiData* data) {
     gf::GfObjAcc acc(data->getHandle());
     ai::AiData* target = ai::AiManager::getPtr()->getDataFromHandle(data->getHandleTarget());
     int value = target != NULL ? target->getId() : -1;
@@ -336,21 +336,21 @@ static int fn_7100653610(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getTargetDriverId
-static int fn_7100653728(VMThread* th, ai::AiData* data) {
+static int fn_710074A970(VMThread* th, ai::AiData* data) {
     int id = Utility::AI_GetBdatID(data->getHandleTarget());
     retInt(th, id != 0 ? id : -1);
     return 1;
 }
 
 // aiData.getTargetBladeId
-static int fn_710065377C(VMThread* th, ai::AiData* data) {
+static int fn_710074A9D0(VMThread* th, ai::AiData* data) {
     int id = Utility::AI_GetBladeBdatID(data->getHandleTarget());
     retInt(th, id != 0 ? id : -1);
     return 1;
 }
 
 // aiData.getDistancePoint
-static int fn_71006537D0(VMThread* th, ai::AiData* data) {
+static int fn_710074AA30(VMThread* th, ai::AiData* data) {
     int pointId = -1;
     if (!vmArgOmitChk(th, 1)) {
         pointId = argInt(th, 1);
@@ -385,7 +385,7 @@ static int fn_71006537D0(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getEatTargetId
-static int fn_710065396C(VMThread* th, ai::AiData* data) {
+static int fn_710074ABC0(VMThread* th, ai::AiData* data) {
     float range = 20.0f;
     if (!vmArgOmitChk(th, 1)) {
         range = argFixed(th, 1);
@@ -395,7 +395,7 @@ static int fn_710065396C(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getIdByBuffId
-static int fn_71006539F8(VMThread* th, ai::AiData* data) {
+static int fn_710074AC60(VMThread* th, ai::AiData* data) {
     int buff = argInt(th, 1);
     int enemy = 1;
     if (!vmArgOmitChk(th, 2)) {
@@ -435,38 +435,38 @@ static int fn_71006539F8(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.getScoutStartHp
-static int fn_7100653BF8(VMThread* th, ai::AiData* data) {
+static int fn_710074AE80(VMThread* th, ai::AiData* data) {
     retInt(th, data->getScoutStartHp());
     return 1;
 }
 
 // aiData.getAutoAttackState
-static int fn_7100653C40(VMThread* th, ai::AiData* data) {
+static int fn_710074AED0(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetAutoAttackState(data->getHandle()));
     return 1;
 }
 
 // aiData.getElemBall
-static int fn_7100653C8C(VMThread* th, ai::AiData* data) {
+static int fn_710074AF20(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetResistantAttrNum(data->getHandle()));
     return 1;
 }
 
 // aiData.actionRescue
-static int fn_7100653CD8(VMThread* th, ai::AiData* data) {
+static int fn_710074AF70(VMThread* th, ai::AiData* data) {
     int arg = argInt(th, 1);
     retBool(th, Utility::AI_StartActionRescue(data->getHandle(), arg));
     return 1;
 }
 
 // aiData.actionHoming
-static int fn_7100653D50(VMThread* th, ai::AiData* data) {
+static int fn_710074AFF0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_StartActionEscape(data->getHandle()));
     return 1;
 }
 
 // aiData.actionArts
-static int fn_7100653DA0(VMThread* th, ai::AiData* data) {
+static int fn_710074B050(VMThread* th, ai::AiData* data) {
     int arts = argInt(th, 1);
     int arg = -1;
     if (!vmArgOmitChk(th, 2)) {
@@ -477,39 +477,39 @@ static int fn_7100653DA0(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.actionNormalAttack
-static int fn_7100653E58(VMThread* th, ai::AiData* data) {
+static int fn_710074B110(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_StartActionAttack(data->getHandle()));
     return 1;
 }
 
 // aiData.actionTalentArts
-static int fn_7100653EA8(VMThread* th, ai::AiData* data) {
+static int fn_710074B170(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_StartActionTalentArts(data->getHandle()));
     return 1;
 }
 
 // aiData.actionAngry
-static int fn_7100653EF8(VMThread* th, ai::AiData* data) {
+static int fn_710074B1D0(VMThread* th, ai::AiData* data) {
     int time = argInt(th, 1);
     retBool(th, Utility::AI_SetAngry(data->getHandle(), time));
     return 1;
 }
 
 // aiData.actionBladeChange
-static int fn_7100653F70(VMThread* th, ai::AiData* data) {
+static int fn_710074B250(VMThread* th, ai::AiData* data) {
     int arg = argInt(th, 1);
     retBool(th, Utility::AI_StartActionBladeChange(data->getHandle(), arg));
     return 1;
 }
 
 // aiData.actionBladeArts
-static int fn_7100653FE8(VMThread* th, ai::AiData* data) {
+static int fn_710074B2D0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_StartSpAttack(data->getHandle()));
     return 1;
 }
 
 // aiData.actionDriverArts
-static int fn_7100654038(VMThread* th, ai::AiData* data) {
+static int fn_710074B330(VMThread* th, ai::AiData* data) {
     int id = argInt(th, 1);
     int arg = -1;
     if (!vmArgOmitChk(th, 2)) {
@@ -520,7 +520,7 @@ static int fn_7100654038(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveSideTarget
-static int fn_71006540F0(VMThread* th, ai::AiData* data) {
+static int fn_710074B3F0(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     if (target != INVALID_HANDLE) {
         int targetId = Utility::AI_GetCharacterAIID(target);
@@ -534,7 +534,7 @@ static int fn_71006540F0(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveBackTarget
-static int fn_7100654178(VMThread* th, ai::AiData* data) {
+static int fn_710074B480(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     if (target != INVALID_HANDLE) {
         int targetId = Utility::AI_GetCharacterAIID(target);
@@ -548,13 +548,13 @@ static int fn_7100654178(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveBackFriend
-static int fn_7100654200(VMThread* th, ai::AiData* data) {
+static int fn_710074B510(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_StartMoveFriendBack(data->getHandle(), 2.0f, 10.0f));
     return 1;
 }
 
 // aiData.moveChaseTarget
-static int fn_7100654258(VMThread* th, ai::AiData* data) {
+static int fn_710074B570(VMThread* th, ai::AiData* data) {
     float distance = 0.0f;
     if (!vmArgOmitChk(th, 1)) {
         distance = argInt(th, 1);
@@ -575,7 +575,7 @@ static int fn_7100654258(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveChaseTargetById
-static int fn_7100654340(VMThread* th, ai::AiData* data) {
+static int fn_710074B670(VMThread* th, ai::AiData* data) {
     int targetId = argInt(th, 1);
     float distance = 0.0f;
     if (!vmArgOmitChk(th, 2)) {
@@ -596,7 +596,7 @@ static int fn_7100654340(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveDirectionTarget
-static int fn_710065443C(VMThread* th, ai::AiData* data) {
+static int fn_710074B790(VMThread* th, ai::AiData* data) {
     int direction = argInt(th, 1);
     int distance = argInt(th, 2);
     int frames = argInt(th, 3);
@@ -625,14 +625,14 @@ static int fn_710065443C(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveStepBack
-static int fn_7100654584(VMThread* th, ai::AiData* data) {
+static int fn_710074B8D0(VMThread* th, ai::AiData* data) {
     float time = argInt(th, 1) / 30.0f;
     retBool(th, Utility::AI_StartMoveBackward(data->getHandle(), 1000.0f, time));
     return 1;
 }
 
 // aiData.moveSatellite
-static int fn_7100654614(VMThread* th, ai::AiData* data) {
+static int fn_710074B970(VMThread* th, ai::AiData* data) {
     int mode = argInt(th, 1);
     int distance = argInt(th, 2);
     retBool(th, Utility::AI_StartMoveSatellite(data->getHandle(), mode == 3, distance));
@@ -640,13 +640,13 @@ static int fn_7100654614(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.moveStop
-static int fn_71006546B8(VMThread* th, ai::AiData* data) {
+static int fn_710074BA20(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_MoveStop(data->getHandle(), false));
     return 1;
 }
 
 // aiData.movePointScout
-static int fn_710065470C(VMThread* th, ai::AiData* data) {
+static int fn_710074BA80(VMThread* th, ai::AiData* data) {
     float frames = 300.0f;
     if (!vmArgOmitChk(th, 1)) {
         frames = argInt(th, 1);
@@ -671,7 +671,7 @@ static int fn_710065470C(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.movePointFront
-static int fn_7100654808(VMThread* th, ai::AiData* data) {
+static int fn_710074BB80(VMThread* th, ai::AiData* data) {
     int point = argInt(th, 1);
     mm::Vec3 pos = mm::Vec3::zero;
     bool result = false;
@@ -687,7 +687,7 @@ static int fn_7100654808(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.movePointBack
-static int fn_71006548C8(VMThread* th, ai::AiData* data) {
+static int fn_710074BC40(VMThread* th, ai::AiData* data) {
     int point = argInt(th, 1);
     bool result = false;
     if (point >= 0) {
@@ -707,13 +707,13 @@ static int fn_71006548C8(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.turnTarget
-static int fn_71006549CC(VMThread* th, ai::AiData* data) {
+static int fn_710074BD40(VMThread* th, ai::AiData* data) {
     Utility::AI_TurnTarget(data->getHandle());
     return 0;
 }
 
 // aiData.isFlightTarget
-static int fn_71006549EC(VMThread* th, ai::AiData* data) {
+static int fn_710074BD70(VMThread* th, ai::AiData* data) {
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     if (target != INVALID_HANDLE && Utility::AI_IsFly(target)) {
         retBool(th, true);
@@ -724,31 +724,31 @@ static int fn_71006549EC(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.isStartBattle
-static int fn_7100654A4C(VMThread* th, ai::AiData* data) {
+static int fn_710074BDD0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::IsBattleStart(data->getHandle()));
     return 1;
 }
 
 // aiData.isBladeChangeRequest
-static int fn_7100654A9C(VMThread* th, ai::AiData* data) {
+static int fn_710074BE30(VMThread* th, ai::AiData* data) {
     retInt(th, -1);
     return 1;
 }
 
 // aiData.isDestruct
-static int fn_7100654AD0(VMThread* th, ai::AiData* data) {
+static int fn_710074BE70(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_IsDestruct(data->getHandle()));
     return 1;
 }
 
 // aiData.isFrameCountEnd
-static int fn_7100654B20(VMThread* th, ai::AiData* data) {
+static int fn_710074BED0(VMThread* th, ai::AiData* data) {
     retBool(th, data->isFrameCountEnd());
     return 1;
 }
 
 // aiData.isMove
-static int fn_7100654B6C(VMThread* th, ai::AiData* data) {
+static int fn_710074BF20(VMThread* th, ai::AiData* data) {
     bool a = Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(11), 0);
     bool b = Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(10), 0);
     retInt(th, b ? (a ? 1 : 2) : 0);
@@ -756,44 +756,44 @@ static int fn_7100654B6C(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.isTurn
-static int fn_7100654BF8(VMThread* th, ai::AiData* data) {
+static int fn_710074BFB0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(9), 0));
     return 1;
 }
 
 // aiData.isScout
-static int fn_7100654C50(VMThread* th, ai::AiData* data) {
+static int fn_710074C010(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(15), 0));
     return 1;
 }
 
 // aiData.isBattleOpenning
-static int fn_7100654CA8(VMThread* th, ai::AiData* data) {
+static int fn_710074C070(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_IsBattleOpening(data->getHandle()));
     return 1;
 }
 
 // aiData.isAutoAttack
-static int fn_7100654CF8(VMThread* th, ai::AiData* data) {
+static int fn_710074C0D0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_IsInAttackRange(data->getHandle()));
     return 1;
 }
 
 // aiData.isArts
-static int fn_7100654D48(VMThread* th, ai::AiData* data) {
+static int fn_710074C130(VMThread* th, ai::AiData* data) {
     int arts = argInt(th, 1);
     retBool(th, Utility::AI_IsEnableArts(data->getHandle(), arts, -1));
     return 1;
 }
 
 // aiData.isTalentArts
-static int fn_7100654DC4(VMThread* th, ai::AiData* data) {
+static int fn_710074C1B0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_IsEnableTalentArts(data->getHandle(), -1));
     return 1;
 }
 
 // aiData.isDriverArts
-static int fn_7100654E18(VMThread* th, ai::AiData* data) {
+static int fn_710074C210(VMThread* th, ai::AiData* data) {
     int id = argInt(th, 1);
     retBool(th, Utility::AI_IsEnableArtsByID(data->getHandle(), id, -1));
     return 1;
@@ -812,7 +812,7 @@ static inline bool isArtsState(int targetId) {
     return false;
 }
 
-static int fn_7100654E94(VMThread* th, ai::AiData* data) {
+static int fn_710074C290(VMThread* th, ai::AiData* data) {
     int targetId = Utility::AI_GetTargetCharacterID(data->getHandle());
     VMData ret;
     ret.type = isArtsState(targetId) ? VMDATA_TRUE : VMDATA_FALSE;
@@ -821,13 +821,13 @@ static int fn_7100654E94(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.isWater
-static int fn_7100654F14(VMThread* th, ai::AiData* data) {
+static int fn_710074C320(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(12), 0));
     return 1;
 }
 
 // aiData.isTargetDriverID
-static int fn_7100654F6C(VMThread* th, ai::AiData* data) {
+static int fn_710074C380(VMThread* th, ai::AiData* data) {
     int id = argInt(th, 1);
     gf::GF_OBJ_HANDLE* target = data->getHandleTarget();
     gf::GfObjAcc acc(target);
@@ -843,7 +843,7 @@ static int fn_7100654F6C(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.isBladeArts
-static int fn_7100655014(VMThread* th, ai::AiData* data) {
+static int fn_710074C430(VMThread* th, ai::AiData* data) {
     int arg = 0;
     if (!vmArgOmitChk(th, 1)) {
         arg = argInt(th, 1);
@@ -853,44 +853,44 @@ static int fn_7100655014(VMThread* th, ai::AiData* data) {
 }
 
 // aiData.isChainTime
-static int fn_71006550A4(VMThread* th, ai::AiData* data) {
+static int fn_710074C4D0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(13), 0));
     return 1;
 }
 
 // aiData.isValidAI
-static int fn_71006550FC(VMThread* th, ai::AiData* data) {
+static int fn_710074C530(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(14), 0));
     return 1;
 }
 
 // aiData.isDead
-static int fn_7100655154(VMThread* th, ai::AiData* data) {
+static int fn_710074C590(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(3), 0));
     return 1;
 }
 
 // aiData.isAwaking
-static int fn_71006551AC(VMThread* th, ai::AiData* data) {
+static int fn_710074C5F0(VMThread* th, ai::AiData* data) {
     retBool(th, Utility::AI_CheckState(data->getHandle(), static_cast<Utility::CHECK_STATE>(16), 0));
     return 1;
 }
 
 // aiData.playVoice
-static int fn_7100655204(VMThread* th, ai::AiData* data) {
+static int fn_710074C650(VMThread* th, ai::AiData* data) {
     int voice = argInt(th, 1);
     retBool(th, Utility::AI_PlayVoice(data->getHandle(), voice) != 0);
     return 1;
 }
 
 // aiData.getPlayVoice
-static int fn_710065527C(VMThread* th, ai::AiData* data) {
+static int fn_710074C6D0(VMThread* th, ai::AiData* data) {
     retInt(th, Utility::AI_GetPlayVoiceID(data->getHandle()));
     return 1;
 }
 
 // aiData.addKizuna
-static int fn_71006552C8(VMThread* th, ai::AiData* data) {
+static int fn_710074C720(VMThread* th, ai::AiData* data) {
     int value = argInt(th, 1);
     Utility::AI_AddKizuna(data->getHandle(), value);
     return 0;
@@ -903,7 +903,7 @@ static ai::AiData s_defaultData;
 // aiData(id, index): the AiManager's index-th data of that id (the parameter names are not the original's)
 // the third argument is 64 bits wide (the value keeps its low 16 bits); the second is unused (the types are not
 // known)
-static int fn_7100655310(VMThread* th, void* unused, unsigned long ocId) {
+static int fn_710074C770(VMThread* th, void* unused, unsigned long ocId) {
     int id = argInt(th, 1);
     int index = argInt(th, 2);
     ai::AiData* data = ai::AiManager::getPtr()->getDataFromId(id, index);
@@ -923,100 +923,100 @@ VMOCProperty aiData_property[1];
 
 // The aiData script class's methods. 2.0.0's symbols name it.
 VMOCMethod aiData_selector[] = {
-    {"IsValid", reinterpret_cast<void*>(&fn_7100652854), 0},
-    {"GetParam", reinterpret_cast<void*>(&fn_71006528A0), 0},
-    {"SetParam", reinterpret_cast<void*>(&fn_7100652904), 0},
-    {"setFrameCount", reinterpret_cast<void*>(&fn_7100652970), 0},
-    {"setBladeArtsPower", reinterpret_cast<void*>(&fn_71006529B0), 0},
-    {"setSuperArmor", reinterpret_cast<void*>(&fn_71006529FC), 0},
-    {"getTargetMeId", reinterpret_cast<void*>(&fn_7100652A4C), 0},
-    {"getLinkEnemyId", reinterpret_cast<void*>(&fn_7100652A98), 0},
-    {"getDiffHeightTarget", reinterpret_cast<void*>(&fn_7100652AE4), 0},
-    {"getEatEnemyId", reinterpret_cast<void*>(&fn_7100652B5C), 0},
-    {"getTargetMeNum", reinterpret_cast<void*>(&fn_7100652BAC), 0},
-    {"getFightComboTarget", reinterpret_cast<void*>(&fn_7100652BF8), 0},
-    {"getElemComboTarget", reinterpret_cast<void*>(&fn_7100652C54), 0},
-    {"getStampTarget", reinterpret_cast<void*>(&fn_7100652CB0), 0},
-    {"getFightCombo", reinterpret_cast<void*>(&fn_7100652D0C), 0},
-    {"getElemCombo", reinterpret_cast<void*>(&fn_7100652D58), 0},
-    {"getId", reinterpret_cast<void*>(&fn_7100652DA4), 0},
-    {"getIdTarget", reinterpret_cast<void*>(&fn_7100652DF0), 0},
-    {"getIdVoiceCode", reinterpret_cast<void*>(&fn_7100652E3C), 0},
-    {"getRescueTargetId", reinterpret_cast<void*>(&fn_7100652E94), 0},
-    {"getCounterBackTargetId", reinterpret_cast<void*>(&fn_7100652EE0), 0},
-    {"getDistanceTargetRadiusSub", reinterpret_cast<void*>(&fn_7100652F2C), 0},
-    {"getRadius", reinterpret_cast<void*>(&fn_7100652FF8), 0},
-    {"getRadiusTarget", reinterpret_cast<void*>(&fn_7100653040), 0},
-    {"getTargetDirection", reinterpret_cast<void*>(&fn_7100653088), 0},
-    {"getTargetDirectionCount", reinterpret_cast<void*>(&fn_710074A330), 0},
-    {"getDirectionCount", reinterpret_cast<void*>(&fn_7100653204), 0},
-    {"getDirectionTarget", reinterpret_cast<void*>(&fn_71006532AC), 0},
-    {"getPartyId", reinterpret_cast<void*>(&fn_710074A550), 0},
-    {"getKizuna", reinterpret_cast<void*>(&fn_7100653380), 0},
-    {"getWeaponType", reinterpret_cast<void*>(&fn_71006533CC), 0},
-    {"getBladeArtsLevel", reinterpret_cast<void*>(&fn_7100653438), 0},
-    {"getArtsId", reinterpret_cast<void*>(&fn_7100653484), 0},
-    {"getTargetReaction", reinterpret_cast<void*>(&fn_7100653528), 0},
-    {"getNumPartyByHpRate", reinterpret_cast<void*>(&fn_7100653584), 0},
-    {"getTargetAiId", reinterpret_cast<void*>(&fn_7100653610), 0},
-    {"getTargetDriverId", reinterpret_cast<void*>(&fn_7100653728), 0},
-    {"getTargetBladeId", reinterpret_cast<void*>(&fn_710065377C), 0},
-    {"getDistancePoint", reinterpret_cast<void*>(&fn_71006537D0), 0},
-    {"getEatTargetId", reinterpret_cast<void*>(&fn_710065396C), 0},
-    {"getIdByBuffId", reinterpret_cast<void*>(&fn_71006539F8), 0},
-    {"getScoutStartHp", reinterpret_cast<void*>(&fn_7100653BF8), 0},
-    {"getAutoAttackState", reinterpret_cast<void*>(&fn_7100653C40), 0},
-    {"getElemBall", reinterpret_cast<void*>(&fn_7100653C8C), 0},
-    {"actionRescue", reinterpret_cast<void*>(&fn_7100653CD8), 0},
-    {"actionHoming", reinterpret_cast<void*>(&fn_7100653D50), 0},
-    {"actionArts", reinterpret_cast<void*>(&fn_7100653DA0), 0},
-    {"actionNormalAttack", reinterpret_cast<void*>(&fn_7100653E58), 0},
-    {"actionTalentArts", reinterpret_cast<void*>(&fn_7100653EA8), 0},
-    {"actionAngry", reinterpret_cast<void*>(&fn_7100653EF8), 0},
-    {"actionBladeChange", reinterpret_cast<void*>(&fn_7100653F70), 0},
-    {"actionBladeArts", reinterpret_cast<void*>(&fn_7100653FE8), 0},
-    {"actionDriverArts", reinterpret_cast<void*>(&fn_7100654038), 0},
-    {"moveSideTarget", reinterpret_cast<void*>(&fn_71006540F0), 0},
-    {"moveBackTarget", reinterpret_cast<void*>(&fn_7100654178), 0},
-    {"moveBackFriend", reinterpret_cast<void*>(&fn_7100654200), 0},
-    {"moveChaseTarget", reinterpret_cast<void*>(&fn_7100654258), 0},
-    {"moveChaseTargetById", reinterpret_cast<void*>(&fn_7100654340), 0},
-    {"moveDirectionTarget", reinterpret_cast<void*>(&fn_710065443C), 0},
-    {"moveStepBack", reinterpret_cast<void*>(&fn_7100654584), 0},
-    {"moveSatellite", reinterpret_cast<void*>(&fn_7100654614), 0},
-    {"moveStop", reinterpret_cast<void*>(&fn_71006546B8), 0},
-    {"movePointScout", reinterpret_cast<void*>(&fn_710065470C), 0},
-    {"movePointFront", reinterpret_cast<void*>(&fn_7100654808), 0},
-    {"movePointBack", reinterpret_cast<void*>(&fn_71006548C8), 0},
-    {"turnTarget", reinterpret_cast<void*>(&fn_71006549CC), 0},
-    {"isFlightTarget", reinterpret_cast<void*>(&fn_71006549EC), 0},
-    {"isStartBattle", reinterpret_cast<void*>(&fn_7100654A4C), 0},
-    {"isBladeChangeRequest", reinterpret_cast<void*>(&fn_7100654A9C), 0},
-    {"isDestruct", reinterpret_cast<void*>(&fn_7100654AD0), 0},
-    {"isFrameCountEnd", reinterpret_cast<void*>(&fn_7100654B20), 0},
-    {"isMove", reinterpret_cast<void*>(&fn_7100654B6C), 0},
-    {"isTurn", reinterpret_cast<void*>(&fn_7100654BF8), 0},
-    {"isScout", reinterpret_cast<void*>(&fn_7100654C50), 0},
-    {"isBattleOpenning", reinterpret_cast<void*>(&fn_7100654CA8), 0},
-    {"isAutoAttack", reinterpret_cast<void*>(&fn_7100654CF8), 0},
-    {"isArts", reinterpret_cast<void*>(&fn_7100654D48), 0},
-    {"isTalentArts", reinterpret_cast<void*>(&fn_7100654DC4), 0},
-    {"isDriverArts", reinterpret_cast<void*>(&fn_7100654E18), 0},
-    {"isTargetArts", reinterpret_cast<void*>(&fn_7100654E94), 0},
-    {"isWater", reinterpret_cast<void*>(&fn_7100654F14), 0},
-    {"isTargetDriverID", reinterpret_cast<void*>(&fn_7100654F6C), 0},
-    {"isBladeArts", reinterpret_cast<void*>(&fn_7100655014), 0},
-    {"isChainTime", reinterpret_cast<void*>(&fn_71006550A4), 0},
-    {"isValidAI", reinterpret_cast<void*>(&fn_71006550FC), 0},
-    {"isDead", reinterpret_cast<void*>(&fn_7100655154), 0},
-    {"isAwaking", reinterpret_cast<void*>(&fn_71006551AC), 0},
-    {"playVoice", reinterpret_cast<void*>(&fn_7100655204), 0},
-    {"getPlayVoice", reinterpret_cast<void*>(&fn_710065527C), 0},
-    {"addKizuna", reinterpret_cast<void*>(&fn_71006552C8), 0},
+    {"IsValid", reinterpret_cast<VMOCMethodFunc>(&fn_71007499F0), 0},
+    {"GetParam", reinterpret_cast<VMOCMethodFunc>(&fn_7100749A40), 0},
+    {"SetParam", reinterpret_cast<VMOCMethodFunc>(&fn_7100749AB0), 0},
+    {"setFrameCount", reinterpret_cast<VMOCMethodFunc>(&fn_7100749B20), 0},
+    {"setBladeArtsPower", reinterpret_cast<VMOCMethodFunc>(&fn_7100749B70), 0},
+    {"setSuperArmor", reinterpret_cast<VMOCMethodFunc>(&fn_7100749BC0), 0},
+    {"getTargetMeId", reinterpret_cast<VMOCMethodFunc>(&fn_7100749C20), 0},
+    {"getLinkEnemyId", reinterpret_cast<VMOCMethodFunc>(&fn_7100749C70), 0},
+    {"getDiffHeightTarget", reinterpret_cast<VMOCMethodFunc>(&fn_7100749CC0), 0},
+    {"getEatEnemyId", reinterpret_cast<VMOCMethodFunc>(&fn_7100749D40), 0},
+    {"getTargetMeNum", reinterpret_cast<VMOCMethodFunc>(&fn_7100749DA0), 0},
+    {"getFightComboTarget", reinterpret_cast<VMOCMethodFunc>(&fn_7100749DF0), 0},
+    {"getElemComboTarget", reinterpret_cast<VMOCMethodFunc>(&fn_7100749E50), 0},
+    {"getStampTarget", reinterpret_cast<VMOCMethodFunc>(&fn_7100749EB0), 0},
+    {"getFightCombo", reinterpret_cast<VMOCMethodFunc>(&fn_7100749F10), 0},
+    {"getElemCombo", reinterpret_cast<VMOCMethodFunc>(&fn_7100749F60), 0},
+    {"getId", reinterpret_cast<VMOCMethodFunc>(&fn_7100749FB0), 0},
+    {"getIdTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074A000), 0},
+    {"getIdVoiceCode", reinterpret_cast<VMOCMethodFunc>(&fn_710074A050), 0},
+    {"getRescueTargetId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A0B0), 0},
+    {"getCounterBackTargetId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A100), 0},
+    {"getDistanceTargetRadiusSub", reinterpret_cast<VMOCMethodFunc>(&fn_710074A150), 0},
+    {"getRadius", reinterpret_cast<VMOCMethodFunc>(&fn_710074A210), 0},
+    {"getRadiusTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074A260), 0},
+    {"getTargetDirection", reinterpret_cast<VMOCMethodFunc>(&fn_710074A2B0), 0},
+    {"getTargetDirectionCount", reinterpret_cast<VMOCMethodFunc>(&fn_710074A330), 0},
+    {"getDirectionCount", reinterpret_cast<VMOCMethodFunc>(&fn_710074A420), 0},
+    {"getDirectionTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074A4D0), 0},
+    {"getPartyId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A550), 0},
+    {"getKizuna", reinterpret_cast<VMOCMethodFunc>(&fn_710074A5B0), 0},
+    {"getWeaponType", reinterpret_cast<VMOCMethodFunc>(&fn_71007507C0), 0},
+    {"getBladeArtsLevel", reinterpret_cast<VMOCMethodFunc>(&fn_710074A670), 0},
+    {"getArtsId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A6C0), 0},
+    {"getTargetReaction", reinterpret_cast<VMOCMethodFunc>(&fn_710074A770), 0},
+    {"getNumPartyByHpRate", reinterpret_cast<VMOCMethodFunc>(&fn_710074A7D0), 0},
+    {"getTargetAiId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A860), 0},
+    {"getTargetDriverId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A970), 0},
+    {"getTargetBladeId", reinterpret_cast<VMOCMethodFunc>(&fn_710074A9D0), 0},
+    {"getDistancePoint", reinterpret_cast<VMOCMethodFunc>(&fn_710074AA30), 0},
+    {"getEatTargetId", reinterpret_cast<VMOCMethodFunc>(&fn_710074ABC0), 0},
+    {"getIdByBuffId", reinterpret_cast<VMOCMethodFunc>(&fn_710074AC60), 0},
+    {"getScoutStartHp", reinterpret_cast<VMOCMethodFunc>(&fn_710074AE80), 0},
+    {"getAutoAttackState", reinterpret_cast<VMOCMethodFunc>(&fn_710074AED0), 0},
+    {"getElemBall", reinterpret_cast<VMOCMethodFunc>(&fn_710074AF20), 0},
+    {"actionRescue", reinterpret_cast<VMOCMethodFunc>(&fn_710074AF70), 0},
+    {"actionHoming", reinterpret_cast<VMOCMethodFunc>(&fn_710074AFF0), 0},
+    {"actionArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074B050), 0},
+    {"actionNormalAttack", reinterpret_cast<VMOCMethodFunc>(&fn_710074B110), 0},
+    {"actionTalentArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074B170), 0},
+    {"actionAngry", reinterpret_cast<VMOCMethodFunc>(&fn_710074B1D0), 0},
+    {"actionBladeChange", reinterpret_cast<VMOCMethodFunc>(&fn_710074B250), 0},
+    {"actionBladeArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074B2D0), 0},
+    {"actionDriverArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074B330), 0},
+    {"moveSideTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074B3F0), 0},
+    {"moveBackTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074B480), 0},
+    {"moveBackFriend", reinterpret_cast<VMOCMethodFunc>(&fn_710074B510), 0},
+    {"moveChaseTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074B570), 0},
+    {"moveChaseTargetById", reinterpret_cast<VMOCMethodFunc>(&fn_710074B670), 0},
+    {"moveDirectionTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074B790), 0},
+    {"moveStepBack", reinterpret_cast<VMOCMethodFunc>(&fn_710074B8D0), 0},
+    {"moveSatellite", reinterpret_cast<VMOCMethodFunc>(&fn_710074B970), 0},
+    {"moveStop", reinterpret_cast<VMOCMethodFunc>(&fn_710074BA20), 0},
+    {"movePointScout", reinterpret_cast<VMOCMethodFunc>(&fn_710074BA80), 0},
+    {"movePointFront", reinterpret_cast<VMOCMethodFunc>(&fn_710074BB80), 0},
+    {"movePointBack", reinterpret_cast<VMOCMethodFunc>(&fn_710074BC40), 0},
+    {"turnTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074BD40), 0},
+    {"isFlightTarget", reinterpret_cast<VMOCMethodFunc>(&fn_710074BD70), 0},
+    {"isStartBattle", reinterpret_cast<VMOCMethodFunc>(&fn_710074BDD0), 0},
+    {"isBladeChangeRequest", reinterpret_cast<VMOCMethodFunc>(&fn_710074BE30), 0},
+    {"isDestruct", reinterpret_cast<VMOCMethodFunc>(&fn_710074BE70), 0},
+    {"isFrameCountEnd", reinterpret_cast<VMOCMethodFunc>(&fn_710074BED0), 0},
+    {"isMove", reinterpret_cast<VMOCMethodFunc>(&fn_710074BF20), 0},
+    {"isTurn", reinterpret_cast<VMOCMethodFunc>(&fn_710074BFB0), 0},
+    {"isScout", reinterpret_cast<VMOCMethodFunc>(&fn_710074C010), 0},
+    {"isBattleOpenning", reinterpret_cast<VMOCMethodFunc>(&fn_710074C070), 0},
+    {"isAutoAttack", reinterpret_cast<VMOCMethodFunc>(&fn_710074C0D0), 0},
+    {"isArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074C130), 0},
+    {"isTalentArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074C1B0), 0},
+    {"isDriverArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074C210), 0},
+    {"isTargetArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074C290), 0},
+    {"isWater", reinterpret_cast<VMOCMethodFunc>(&fn_710074C320), 0},
+    {"isTargetDriverID", reinterpret_cast<VMOCMethodFunc>(&fn_710074C380), 0},
+    {"isBladeArts", reinterpret_cast<VMOCMethodFunc>(&fn_710074C430), 0},
+    {"isChainTime", reinterpret_cast<VMOCMethodFunc>(&fn_710074C4D0), 0},
+    {"isValidAI", reinterpret_cast<VMOCMethodFunc>(&fn_710074C530), 0},
+    {"isDead", reinterpret_cast<VMOCMethodFunc>(&fn_710074C590), 0},
+    {"isAwaking", reinterpret_cast<VMOCMethodFunc>(&fn_710074C5F0), 0},
+    {"playVoice", reinterpret_cast<VMOCMethodFunc>(&fn_710074C650), 0},
+    {"getPlayVoice", reinterpret_cast<VMOCMethodFunc>(&fn_710074C6D0), 0},
+    {"addKizuna", reinterpret_cast<VMOCMethodFunc>(&fn_710074C720), 0},
     {NULL, NULL, 0},
 };
 
-VMOC aiData = {"aiData", reinterpret_cast<void*>(&fn_7100655310), aiData_property, aiData_selector};
+VMOC aiData = {"aiData", &fn_710074C770, aiData_property, aiData_selector};
 
 void ocAiDataRegist() {
     vmOCRegist(&aiData);

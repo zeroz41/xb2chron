@@ -90,7 +90,7 @@ bool PlayerParameter::IsPlayerParameter() const {
 }
 
 void PlayerParameter::ResetHanaBusterRebootTimer() {
-    pad_638 = 0;
+    m_hanaBusterRebootTimer = 0;
 }
 
 int PlayerParameter::GetBladeChangeType() const {

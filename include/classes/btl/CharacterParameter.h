@@ -412,9 +412,10 @@ public:
     float m_dispHeight;
     float pad_3c;  // see pad_30
     unsigned char pad_40[0xC];
-    // an angle: BattleCharacter::CheckAttackPosition counts a target within half of it either side of the
-    // character's direction as in front (meaning unknown)
-    float pad_4c;
+    // the front angle in radians: CharacterParameter::Initialize stores GfBdatRsc::getRscEnFrontAngle (degrees,
+    // 0 = pi / 2); BattleCharacter::CheckAttackPosition counts a target within half of it either side of the
+    // character's direction as in front (the name is not the original's)
+    float m_frontAngle;
     // Reset sets them to 0, 0, -1 and -1 (meaning unknown)
     float pad_50;
     // the seconds UIManager::UpdateBattleTime shows for a named enemy (IsNamed) while above 0, the smallest of them
@@ -486,8 +487,9 @@ public:
     // EnemyParameter::Initialize stores GfBdatRsc::getRscEnTypeFamily of the enemy's row (the name is not the
     // original's)
     unsigned short m_enTypeFamily : 4;
-    // BattleCharacter::CheckAttackPosition answers 3 for a kind 9 when asked (meaning unknown)
-    unsigned char pad_5e4_0 : 5;
+    // the arts effect CharacterParameter::SetArtsEffect stores (Update clears it); BattleCharacter::
+    // CheckAttackPosition answers 3 for effect 9 when asked (the name is not the original's)
+    unsigned char m_artsEffect : 5;
     unsigned char pad_5e4_5 : 3;
     // the axis the character spins about when blown (GetBlowRotAxis normalises it; the name is not the original's)
     signed char m_blowRotAxis[3];

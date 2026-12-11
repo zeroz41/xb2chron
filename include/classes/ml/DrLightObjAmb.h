@@ -8,6 +8,8 @@ namespace ml {
 // table 0x7100B7B558
 class DrLightObjAmb : public ::ml::DrLightObj {
 public:
+    // DrLightMan::createAmbLight's constructor (2.0.0 name; out of line, 0x71007F3930)
+    explicit DrLightObjAmb(DrPixlMan* pixlMan);
     virtual ~DrLightObjAmb();  // slot 0
 
     // 0x30: DrLightMan::updateAmb copies the first live ambient light's colour into its m_ambColor (the name is

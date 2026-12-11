@@ -6328,3 +6328,47 @@ unsigned int GfBdatBtl::getBTL_IrGroupRevGroupRev(unsigned int id, unsigned int 
 }
 
 }  // namespace gf
+
+void CBdatWrapper::fn_71001E71A0() {
+    m_cache.clear();
+    m_idTop = 0;
+    m_idCount = 0;
+    if (!m_useCache || m_fp == nullptr) {
+        return;
+    }
+    m_idTop = Bdat::getIdTop(m_fp);
+    m_idCount = Bdat::getIdCount(m_fp);
+    if (m_idCount <= 0) {
+        return;
+    }
+    unsigned short memberCount = Bdat::getMemberSize(m_fp);
+    for (int i = 0; i < memberCount; i++) {
+        const void* member = Bdat::fn_710074CDF0(m_fp, i);
+        if (member == nullptr) {
+            continue;
+        }
+        unsigned char kind = Bdat::getMemberKind(m_fp, member);
+        if (kind != 1 && kind != 2) {
+            continue;
+        }
+        int count = kind == 2 ? Bdat::fn_710074D940(m_fp, i) : 1;
+        if (count < 1) {
+            continue;
+        }
+        CacheEntry entry;
+        entry.m_count = count;
+        // the size is multiplied in 64 bits (mul x1 of the id count's ldrsw and the count)
+        entry.m_values.resize(static_cast<long>(m_idCount) * count);
+        for (long id = 0; id < m_idCount; id++) {
+            int rowId = m_idTop + id;
+            if (count == 1) {
+                entry.m_values[id] = Bdat::getVal(m_fp, i, rowId);
+            } else {
+                for (int index = 0; index < count; index++) {
+                    entry.m_values[id * count + index] = Bdat::fn_710074D680(m_fp, i, rowId, index);
+                }
+            }
+        }
+        m_cache.emplace(member, std::move(entry));
+    }
+}

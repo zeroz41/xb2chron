@@ -27,7 +27,7 @@ public:
     }
     float calcEvalute(unsigned long index, float blend) const;
     void append(float time, float value, CV_TYPE type);
-    // 1.0.0's AnmF32::update(float): the curve advanced, then m_value evaluated again while bit 1 of pad_8 is set
+    // 1.0.0's AnmF32::update(float): the curve advanced, then m_value evaluated again while bit 1 of m_flags is set
     void update(float step);
     float m_value;  // 0x108 the value at the current time (the name is not the original's)
 };

@@ -7,8 +7,8 @@
 
 namespace ui {
 
-UITimerManager::UITimerManager() : m_suspend(false) {
-    m_timers.reserve(UIUtil::getProgAllocator(), 0x40);
+UITimerManager::UITimerManager() : m_timers(UIUtil::getProgAllocator()), m_suspend(false) {
+    m_timers.reserve(0x40);
 }
 
 UITimerManager::~UITimerManager() {

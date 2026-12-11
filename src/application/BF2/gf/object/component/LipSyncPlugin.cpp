@@ -38,7 +38,7 @@ void LipSyncPlugin::update(gf::GfComBehavior&, const fw::UpdateInfo&) {
     if (comAsm == nullptr) {
         return;
     }
-    GF_OBJ_HANDLE* handle = static_cast<GfObj*>(m_behavior->m_owner)->m_handle;
+    GF_OBJ_HANDLE* handle = m_behavior->getObj()->m_handle;
     // voice and talk are both asked every frame
     bool play = GfGameUtil::isPlayVoice(handle) | GfObjUtil::isTalking(handle);
     if (m_forcePlay) {

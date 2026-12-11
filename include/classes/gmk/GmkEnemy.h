@@ -22,7 +22,7 @@ public:
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk);
         // the field names are not the original's: the columns create reads into them
         unsigned short m_targetPointName;  // 0x0: "tagetpoint_name"
-        unsigned char m_smnGroups;  // 0x2: GmkEnemyInsts::BdatInfo::fn_710058356C's summon group bits
+        unsigned char m_smnGroups;  // 0x2: GmkEnemyInsts::BdatInfo::fn_71006732C0's summon group bits
         unsigned char pad_3;
         unsigned short m_dispR;  // 0x4: "ene_disp_r"
         unsigned short m_dispH;  // 0x6: "ene_disp_h"

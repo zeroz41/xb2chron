@@ -51,33 +51,6 @@
 
 namespace ml {
 
-inline ScnObjEnvColiDr::ScnObjEnvColiDr(Scn* scn, const void* res, int view) : ScnObjEnvColi(scn) {
-    DrCreator creator;
-    m_pColiObj = creator.createEnvColi(res, view);
-}
-
-ScnObjEnvColiDr::~ScnObjEnvColiDr() {
-    if (m_pColiObj != nullptr) {
-        m_pColiObj->release();
-    }
-}
-
-inline ScnObjIBLDr::ScnObjIBLDr(Scn* scn, const void* res, int view) : ScnObjIBL(scn), m_pPack(nullptr), m_view(view) {
-    ScnRenderDrSys* render = m_scn->m_renderDrSys;
-    if (render != nullptr && render->m_drMan != nullptr && render->m_drMan->m_iblMan[view] != nullptr) {
-        m_pPack = render->m_drMan->m_iblMan[view]->createObj(res);
-    }
-}
-
-ScnObjIBLDr::~ScnObjIBLDr() {
-    if (m_pPack != nullptr) {
-        ScnRenderDrSys* render = m_scn->m_renderDrSys;
-        if (render != nullptr && render->m_drMan != nullptr && render->m_drMan->m_iblMan[m_view] != nullptr) {
-            render->m_drMan->m_iblMan[m_view]->releaseObj(m_pPack);
-        }
-    }
-}
-
 inline ScnObjLightDrSys::ScnObjLightDrSys(Scn* scn, const void* res, int view)
     : ScnObjLight(scn), m_pRes(res), m_pEnvObj(nullptr), m_view(view) {
     if (!m_scn->m_pool->isExistLgtEnv()) {

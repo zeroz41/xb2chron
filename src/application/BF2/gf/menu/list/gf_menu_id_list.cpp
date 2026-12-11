@@ -80,6 +80,22 @@ bool GfMenuIDList::sortMissionComplete(const MenuID& a, const MenuID& b) {
     return a.m_id < b.m_id;
 }
 
+void GfMenuIDList::fn_71003EF840(const ui::UIListInfoBase::SetupParam& param, unsigned int zone) {
+    mm::mtl::FixedVector<unsigned short, 500> missions;
+    GfGameMercenaries::getMission(missions, zone);
+    ui::UIListInfoBase::SetupParam setupParam = param;
+    UIListInfo<MenuID>::setup(getAllocator(ALLOCATOR(0)), setupParam);
+    if (!isValid()) {
+        return;
+    }
+    MenuID id = {0, 0};
+    for (unsigned int i = 0; i < missions.size(); i++) {
+        id.m_id = missions[i];
+        addContents(id);
+    }
+    UIListInfo<MenuID>::sort(sortMissionComplete);
+}
+
 void GfMenuIDList::setupExcTaskListFromShop(const ui::UIListInfoBase::SetupParam& param, unsigned int shop) {
     UIListInfo<MenuID>::setup(getAllocator(ALLOCATOR(0)), param);
     unsigned char* shopBdat = GfDataBdat::getFP(BDAT_MNU_ShopList);

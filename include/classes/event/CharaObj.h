@@ -163,10 +163,11 @@ public:
     // (SW2 at 0xbd8; ScriptCharaFade::doit reads bit 5 here)
     unsigned int m_flags;  // 0xca0
     // 0xbe0 (SW2): the model bits SW1 kept in m_flags, now a threadval (table lbl_7100E1CA70, 0xA0 bytes, copies'
-    // table lbl_7100E1CAB8): readers (ObjectChara::isLoading, tail, update) take the render copy's (0xbe8), update and
-    // fn_71000DFE40 set bits in the calculation copy's (0xbf0). Bit 3: the model is built (isLoading is its
-    // negation), bit 8: update clears it after fn_71003436E0. The constructor sets the threadval's mask to 1 and
-    // ends with m_cpu's bits = 0 and setCopy. The struct and names are not the original's
+    // table lbl_7100E1CAB8): readers (ObjectChara::isLoading, tail, update) take the render copy's (0xbe8), update
+    // and one more writer (the address noted here before, 0x71000DFE40, is turnRot, which stores none) set bits in
+    // the calculation copy's (0xbf0). Bit 3: the model is built (isLoading is its negation), bit 8:
+    // update clears it after fn_71003436E0. The constructor sets the threadval's mask to 1 and ends with m_cpu's bits
+    // = 0 and setCopy. The struct and names are not the original's
     struct MODEL_STATE {
         unsigned int m_bits = 0;  // every copy starts at 0 (the constructor clears the six at 0xc00..0xc50)
     };

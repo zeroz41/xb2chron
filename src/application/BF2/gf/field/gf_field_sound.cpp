@@ -50,6 +50,11 @@ inline void GfFieldSound::SoundDlc::setupWithMicroThread(const char* name) {
     m_resource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), m_path.m_str, info,
                                             static_cast<fw::LOAD_PRIO>(10));
     if (m_resource != nullptr) {
+        // Switch 2: loads the resource's sound bank ("<file>.bnk") first
+        mm::mtl::FixStr<128> bank(m_resource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_71001987C0(bank.m_str, 0);
         while (!m_resource->valid()) {
             GfSleep(1);
         }
@@ -139,7 +144,21 @@ void GfFieldSound::finalize() {
     m_isInitialized = false;
 }
 
+// Switch 2: first unloads the banks of the packs it held, also requests the base game's common pack
+// (_gffsn::s_szCommonName) beside the DLC one, and loads each pack's sound bank ("<file>.bnk")
 void GfFieldSound::createCommonSound(bool isDlc) {
+    if (m_commonResource != nullptr) {
+        mm::mtl::FixStr<128> bank(m_commonResource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_7100198970(bank);
+    }
+    if (m_commonBaseResource != nullptr) {
+        mm::mtl::FixStr<128> bank(m_commonBaseResource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_7100198970(bank);
+    }
     s_bReadSeIra = isDlc;
     const char* name = getSePackName();
     fw::SoundResource::SetupInfo info;
@@ -150,10 +169,33 @@ void GfFieldSound::createCommonSound(bool isDlc) {
     GfDataSound::getFullPath(path, name);
     m_commonResource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), path.m_str, info,
                                                   static_cast<fw::LOAD_PRIO>(10));
+    if (s_bReadSeIra) {
+        GfDataSound::getFullPath(path, _gffsn::s_szCommonName);
+        m_commonBaseResource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), path.m_str, info,
+                                                          static_cast<fw::LOAD_PRIO>(10));
+    }
+    if (m_commonResource != nullptr) {
+        mm::mtl::FixStr<128> bank(m_commonResource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_71001987C0(bank.m_str, 0);
+    }
+    if (m_commonBaseResource != nullptr) {
+        mm::mtl::FixStr<128> bank(m_commonBaseResource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_71001987C0(bank.m_str, 0);
+    }
     while (!m_commonResource->valid()) {
         GfSleep(1);
     }
     m_commonPack = fw::SoundManager::get()->findPack(name, nullptr);
+    if (m_commonBaseResource != nullptr) {
+        while (!m_commonBaseResource->valid()) {
+            GfSleep(1);
+        }
+        m_commonBasePack = fw::SoundManager::get()->findPack(_gffsn::s_szCommonName, nullptr);
+    }
 }
 
 const char* GfFieldSound::getSePackName() {
@@ -183,6 +225,12 @@ void GfFieldSound::destroyCommonSound() {
     if (m_commonResource != nullptr) {
         m_commonResource->release();
         m_commonResource = nullptr;
+    }
+    // Switch 2's second common pack
+    m_commonBasePack = nullptr;
+    if (m_commonBaseResource != nullptr) {
+        m_commonBaseResource->release();
+        m_commonBaseResource = nullptr;
     }
 }
 
@@ -255,6 +303,13 @@ void GfFieldSound::createMapSound() {
         m_mapSound.m_resource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8),
                                                            m_mapSound.m_path.m_str, info,
                                                            static_cast<fw::LOAD_PRIO>(10));
+        // Switch 2: loads the map pack's sound bank ("<file>.bnk")
+        if (m_mapSound.m_resource != nullptr) {
+            mm::mtl::FixStr<128> bank(m_mapSound.m_resource->m_path.m_str);
+            fw::SoundManager::get()->fn_7100197380(bank);
+            bank += ".bnk";
+            fw::SoundManager::get()->fn_71001987C0(bank.m_str, 0);
+        }
     }
     if (GfGameUtil::isEnableBladeElma()) {
         m_dlcSound.setupWithMicroThread("dlc_se_btl_spskill");
@@ -263,7 +318,20 @@ void GfFieldSound::createMapSound() {
 
 void GfFieldSound::destroyMapSound() {
     m_dlcSound.destroy();
-    m_mapSound.destroy();
+    // Switch 2 inlines the map pack's destroy here while the DLC pack's above stays a call
+    m_mapSound.m_pack = nullptr;
+    if (m_mapSound.m_resource != nullptr) {
+        mm::mtl::FixStr<128> bank(m_mapSound.m_resource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_7100198970(bank);
+        if (m_mapSound.m_resource != nullptr) {
+            m_mapSound.m_resource->release();
+            m_mapSound.m_resource = nullptr;
+        }
+    }
+    m_mapSound.m_path.clear();
+    m_mapSound.m_name.clear();
 }
 
 void GfFieldSound::waitLoadMapSound() {
@@ -288,12 +356,9 @@ fw::SoundPack* GfFieldSound::getMapPack() {
     return m_mapSound.m_pack;
 }
 
+// Switch 2 no longer looks the name up in the DLC pack (no fw::SoundPack::findSource on Switch 2): always null
 fw::SoundPack* GfFieldSound::getDlcSePack(const char* name) {
-    fw::SoundPack* pack = m_dlcSound.m_pack;
-    if (pack != nullptr && !pack->findSource(name)) {
-        pack = nullptr;
-    }
-    return pack;
+    return nullptr;
 }
 
 const char* GfFieldSound::getDlcSeName(const char* name) const {

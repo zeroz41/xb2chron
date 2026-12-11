@@ -67,8 +67,7 @@ void UITextObject::applyText(const char* text) {
     UIObject::importDisplaySize(m_displayInfo, m_layer);
     if (m_displayInfo.m_center == 1) {
         // kept centred on the same point
-        mm::Pnt<short> pos = m_transform.m_pos;
-        mm::Pnt<short> topLeft(pos.x - width / 2, pos.y - height / 2);
+        mm::Pnt<short> topLeft(m_transform.m_pos.x - width / 2, m_transform.m_pos.y - height / 2);
         m_transform.setPos(topLeft.x + m_displayInfo.m_pixelWidth / 2, topLeft.y + m_displayInfo.m_pixelHeight / 2);
     }
 }
@@ -136,7 +135,14 @@ inline unsigned char UITextObject::getTextAlignH() {
     }
     layer::LayerAccFontObj font(m_layer);
     unsigned int align = font.getHorizontal();
-    return align < 3 ? align : 0;
+    if (align == 0) {
+        return 0;
+    } else if (align == 1) {
+        return 1;
+    } else if (align == 2) {
+        return 2;
+    }
+    return 0;
 }
 
 inline unsigned char UITextObject::getTextAlignV() {
@@ -145,7 +151,14 @@ inline unsigned char UITextObject::getTextAlignV() {
     }
     layer::LayerAccFontObj font(m_layer);
     unsigned int align = font.getVertical();
-    return align < 3 ? align : 0;
+    if (align == 0) {
+        return 0;
+    } else if (align == 1) {
+        return 1;
+    } else if (align == 2) {
+        return 2;
+    }
+    return 0;
 }
 
 void UITextObject::setBorderWeight(float weight) {

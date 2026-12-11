@@ -61,6 +61,9 @@ public:
     // (symbols) adds the blade to the team; GfMenuObjMercenaryForm::seqDepartureEnd adds each of its team list's
     static bool addTeamMember(unsigned int teamId, unsigned int blade);
     static bool getZoneMission(mm::mtl::FixedVector<unsigned short, 500>& missions, unsigned int zone);  // a zone's missions
+    // Switch 2: a zone's missions taken from GfBdatMP's mission rows (start..end of QuestListAcc's
+    // FLD_MercenariesMission range, mission flag set, getMissionZoneID == zone); true when any were found
+    static bool getMission(mm::mtl::FixedVector<unsigned short, 500>& missions, unsigned int zone);
     static bool orderMission(unsigned int teamId, unsigned int mission);
     static void cancelMission(unsigned int mission);  // (symbols)
     static void qevOrderQuest(const gf::QuestOrderParam& param);
@@ -88,6 +91,12 @@ public:
     // 2.0.0 names it (1.0.0's body there is empty); unless GfGameManager::isGameTypeIra(), sets every mission's
     // flag (GfDataMercenaries' start to end mission) to 0 through setMissionFlag
     static void setupNewGameParam();
+    // Switch 2 only (0x7100367350, this class's unit): adds a wave battle result's rewards for a GfBdatMP
+    // MP_MissionList row (money, exp, mercenary points, trust, items, field skills, the mission's flags) from its
+    // four point values; GfMenuObjMnu311Result::fn_71004C4630 passes its OpenParam (the meaning of each point is not
+    // analysed)
+    static void fn_7100367350(unsigned int missionRow, unsigned int point0, unsigned int point1, unsigned int point2,
+                              unsigned int point3, bool amiiboBonus);
     static void stopMissionTime(bool stop);
     static void gevMapjump(gf::GEV gev, const gf::MapjumpCallbackInfo& info);
 

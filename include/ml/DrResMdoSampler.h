@@ -7,10 +7,13 @@ namespace ml {
 // A model sampler resource; DrMdoSamplerMan keeps them in a list. Only what DrMdoSamplerMan uses is recovered.
 class DrResMdoSampler {
 public:
+    // Switch 2 takes (data, bool, float): DrMdoMat::setupResource passes (false, 0.0) or (true, -2.0) and the
+    // constructor stores them at 0x1C and in m_lodBias (2 store-order words off; kept out of the tree for now)
     DrResMdoSampler(const unsigned char* data);
     ~DrResMdoSampler();
     void setupSampler(const unsigned char* data);
     void setup();
+    float fn_7100895C50() const;  // returns m_lodBias; DrMdoMat::setupResource matches samplers on it
 
     // setupSampler's data: m_num Entry records at m_ofs from the data (the names are not the original's)
     struct Data {
@@ -35,7 +38,9 @@ public:
     // Switch 2: setupSampler allocates m_samplerNum * 0x24 bytes, the samplers then a float per sampler from here,
     // and stores each Entry's m_lod in it (DrMdoSamplerMan's destructor deletes 0x48-byte objects)
     float* m_lods;  // 0x38 (the name is not the original's)
-    float pad_40;   // 0x40: setupSampler and setup compare it with 0.0
+    // 0x40: Switch 2: the constructor's LOD bias; when nonzero setupSampler and setup set it as the samplers' LOD
+    // instead of the model sampler setting's (the name is not the original's)
+    float m_lodBias;
 };
 }  // namespace ml
 

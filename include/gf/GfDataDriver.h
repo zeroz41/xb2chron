@@ -246,19 +246,19 @@ public:
     static const char* getBelongingMountBoneB();  // "EX_wireB"
     static unsigned int getDeathBlowEfbFileIdx(DBSLOT slot, int index);
     static unsigned int getDeathBlowEabFileIdx(DBSLOT slot, int index);
-    static void openDriverArtsForLevelup(unsigned int driver);  // fn_7100244A44(driver, 0, true)
+    static void openDriverArtsForLevelup(unsigned int driver);  // fn_710028FF80(driver, 0, true)
     // Placeholder name: new in 3.0.1, nothing in 1.0.0's place names it. A member because its callers are
     // GfDataDriver::openDriverArtsForLevelup and GfDataBlade::addRareBlade, in this unit, and it takes a driver.
     // What it does: opens the driver's arts (all of them when arts is 0, else the one whose id matches) and, per
     // opened art, calls GfEvent::callGetArts(driver, art, event).
-    static void fn_7100244A44(unsigned int driver, unsigned int arts, bool event);
+    static void fn_710028FF80(unsigned int driver, unsigned int arts, bool event);
     // Placeholder name: nothing in 1.0.0's or 2.0.0's symbols names it. A member because its callers are
     // GfDataDriver::setBlade and unsetBlade, in this unit, and it takes the driver's data. What it does: when the
     // engaged blade (getBlade(data, -1)) is 1002 while isHikariCurrent is false, engages the slot holding 1001 or, with
     // none, sets isHikariCurrent; the same the other way round for 1001 while it is true.
-    static void fn_71002443AC(SDataDriver& data);
+    static void fn_710028F560(SDataDriver& data);
     // 2.0.0's symbols name them. What they do: test / set flag `index` of the driver's 56 flags, 0..0x1B in its
-    // SDataDriver's m_flags, 0x1C.. in its SDataDriverArtsEx's (fn_7100244A44 tests them, addRareBlade and
+    // SDataDriver's m_flags, 0x1C.. in its SDataDriverArtsEx's (fn_710028FF80 tests them, addRareBlade and
     // addCommonBlade set them); false for driver 0.
     static bool isActivateWeaponType(unsigned int driver, unsigned int index);
     static void setActivateWeaponType(unsigned int driver, unsigned int index);
@@ -380,7 +380,7 @@ public:
     static bool leaveOneRareBlade(unsigned int driver);  // the same for a rare blade (GfDataBlade::isRareBlade)
     static bool leaveOneScenarioBlade(unsigned int driver);
     // 2.0.0's symbols name it. What it does: the index getSDataDriver uses: driver - 0x11 for a DLC row (0x11-0x19),
-    // else driver - 1 clamped to 1 past 0x10 (caller fn_71002EAF78).
+    // else driver - 1 clamped to 1 past 0x10 (caller fn_71003504E0).
     static unsigned int getDriverRelativeID(unsigned int driver);
 };
 }  // namespace gf

@@ -12,7 +12,7 @@ static inline void vmRetBoolSet(VMThread* pThread, bool value) {
 }
 
 // wait.frame
-static int fn_710066AB18(VMThread* pThread) {
+static int fn_71007675B0(VMThread* pThread) {
     int frame = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int idx = vmWkIdxGet(pThread);
     // the frames left, in the VM's 20.12 fixed point
@@ -33,7 +33,7 @@ static int fn_710066AB18(VMThread* pThread) {
 
 // The wait plugin's table. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8C140).
 static VMPluginFunc s_waitPlugin[] = {
-    {"frame", fn_710066AB18},
+    {"frame", fn_71007675B0},
     {nullptr, nullptr},
 };
 
@@ -45,7 +45,7 @@ void pluginWaitRegist() {
 // sleeps and wakes it by the thread's id, which is the object's value. The methods are the table's strings.
 
 // thread(func): a thread of the script function func
-static int fn_710066ABB0(VMThread* th, void* unused, unsigned long ocId) {
+static int fn_7100767660(VMThread* th, void* unused, unsigned long ocId) {
     VMData ret;
     int func = vmArgFunctionGet(1, vmArgPtrGet(th, 1));
     int id;
@@ -61,26 +61,26 @@ static int fn_710066ABB0(VMThread* th, void* unused, unsigned long ocId) {
 }
 
 // thread.start
-static int fn_710066AC34(VMThread* th, int id) {
+static int fn_7100767700(VMThread* th, int id) {
     vmThreadStart(th, id);
     return 0;
 }
 
 // thread.end. Switch 2 takes the id as 64 bits in end, sleep and wakeup (it hands x1 on whole, mov x0, x1, where
 // isAlive and join narrow it, mov w0, w1); the type is inferred.
-static int fn_710066AC4C(VMThread* th, unsigned long id) {
+static int fn_7100767720(VMThread* th, unsigned long id) {
     vmThreadEnd(id);
     return 0;
 }
 
 // thread.isAlive
-static int fn_710066AC68(VMThread* th, int id) {
+static int fn_7100767740(VMThread* th, int id) {
     vmRetBoolSet(th, vmThreadIsAlive(id));
     return 1;
 }
 
 // thread.join: waits while the thread runs
-static int fn_710066ACB4(VMThread* th, int id) {
+static int fn_7100767790(VMThread* th, int id) {
     if (vmThreadIsAlive(id)) {
         vmWaitModeSet(th);
     }
@@ -88,30 +88,30 @@ static int fn_710066ACB4(VMThread* th, int id) {
 }
 
 // thread.sleep
-static int fn_710066ACE8(VMThread* th, unsigned long id) {
+static int fn_71007677D0(VMThread* th, unsigned long id) {
     vmThreadSleep(id);
     return 0;
 }
 
 // thread.wakeup
-static int fn_710066AD04(VMThread* th, unsigned long id) {
+static int fn_71007677F0(VMThread* th, unsigned long id) {
     vmThreadWakeup(id);
     return 0;
 }
 
 // The thread class's methods. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8C180).
 static VMOCMethod s_threadMethods[] = {
-    {"start", reinterpret_cast<void*>(&fn_710066AC34), 0},
-    {"end", reinterpret_cast<void*>(&fn_710066AC4C), 0},
-    {"isAlive", reinterpret_cast<void*>(&fn_710066AC68), 0},
-    {"join", reinterpret_cast<void*>(&fn_710066ACB4), 0},
-    {"sleep", reinterpret_cast<void*>(&fn_710066ACE8), 0},
-    {"wakeup", reinterpret_cast<void*>(&fn_710066AD04), 0},
+    {"start", reinterpret_cast<VMOCMethodFunc>(&fn_7100767700), 0},
+    {"end", reinterpret_cast<VMOCMethodFunc>(&fn_7100767720), 0},
+    {"isAlive", reinterpret_cast<VMOCMethodFunc>(&fn_7100767740), 0},
+    {"join", reinterpret_cast<VMOCMethodFunc>(&fn_7100767790), 0},
+    {"sleep", reinterpret_cast<VMOCMethodFunc>(&fn_71007677D0), 0},
+    {"wakeup", reinterpret_cast<VMOCMethodFunc>(&fn_71007677F0), 0},
     {nullptr, nullptr, 0},
 };
 
 // The thread script class. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8C160).
-static VMOC s_threadOC = {"thread", reinterpret_cast<void*>(&fn_710066ABB0), nullptr, s_threadMethods};
+static VMOC s_threadOC = {"thread", &fn_7100767660, nullptr, s_threadMethods};
 
 void ocThreadRegist() {
     vmOCRegist(&s_threadOC);

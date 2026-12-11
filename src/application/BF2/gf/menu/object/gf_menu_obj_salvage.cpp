@@ -314,9 +314,9 @@ bool GfMenuObjSalvage::seqNewRecordFadeIn() {
                 GfMenuObjUtil::CtrlParam param;
                 param.m_methods = 0x10000000;
                 param.m_startFlags = 8;
-                param.m_setDefault = true;
                 param.m_motionLib = "cmn_fade_motion_lr";
                 param.m_motion = "fade_in_r";
+                param.m_setDefault = true;
                 GfMenuObjUtil::startCtrl(text.m_handle, param, nullptr);
             }
             name.format("IMG_%s_new_record_eff", kind);

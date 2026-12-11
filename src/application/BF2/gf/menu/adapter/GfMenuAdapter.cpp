@@ -211,6 +211,13 @@ int GfMenuAdapter::getNumber() const {
     return 0;
 }
 
+int GfMenuAdapter::getNumberMin() const {
+    if (ui::UIObjectNumberPlugin* number = getPlugin<ui::UIObjectNumberPlugin>()) {
+        return number->m_min;
+    }
+    return 0;
+}
+
 int GfMenuAdapter::getNumberMax() const {
     if (ui::UIObjectNumberPlugin* number = getPlugin<ui::UIObjectNumberPlugin>()) {
         return number->m_max;

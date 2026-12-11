@@ -101,7 +101,7 @@ gf::GF_OBJ_HANDLE* Utility::GetControlCharacterHandle() {
 }
 
 bool Utility::IsSatisfyCondition(int condition) {
-    if (condition != 2 || ChallengeBattleManager::sys()->pad_29 != 3) {
+    if (condition != 2 || ChallengeBattleManager::sys()->m_kind != 3) {
         BattleGlobal* global = BattleGlobal::sys();
         const char* column;
         if (global->m_challengeAnySuccess) {
@@ -1589,7 +1589,7 @@ int Utility::AI_GetChallengeID() {
     if (ChallengeBattleManager::get()->IsProc()) {
         return 0;
     }
-    return ChallengeBattleManager::get()->pad_2a;
+    return ChallengeBattleManager::get()->m_challengeId;
 }
 
 }  // namespace btl

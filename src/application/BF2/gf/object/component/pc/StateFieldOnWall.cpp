@@ -371,7 +371,7 @@ void StateFieldOnWall::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&) 
     GfObj* target = StateUtilField::getAccessTarget(*behavior);
     if (target != nullptr && property->m_inputFlags[0]) {
         MsgPcFieldGetAccessType msg;
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, msg);
+        behavior->getObj()->sendMessage(target, msg);
         if (msg.m_type == 3) {
             requestState(0x30);
             return;
@@ -400,7 +400,7 @@ bool StateFieldOnWall::recieveMessage(void* owner, fw::MessageObject* from, fw::
 
 void StateFieldOnWall::procMsgPcFieldWallJump(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                               MsgPcFieldWallJump& msg) {
-    GfComAsm* comAsm = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    GfComAsm* comAsm = behavior->getObj()->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     if (StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x15))) {
         msg.m_accepted = true;
         requestState(0x32);
@@ -473,7 +473,7 @@ void StateFieldWallMove::update(GfComBehaviorPc* behavior, const fw::UpdateInfo&
 void StateFieldWallPrepareJump::enter(GfComBehaviorPc* behavior, ai::State*) {
     if (GfObj* target = StateUtilField::getAccessTarget(*behavior)) {
         MsgPcFieldNotifyAction msg(0);
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, msg);
+        behavior->getObj()->sendMessage(target, msg);
     }
     StateUtilField::setAccessFlag(*behavior, false);
     StateUtilField::setSpecialActStatus(*behavior, true);
@@ -513,7 +513,9 @@ bool StateFieldWallPrepareJump::recieveMessage(void* owner, fw::MessageObject* f
 
 void StateFieldWallPrepareJump::procMsgPcFieldNotifyWallJump(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                                              MsgPcFieldNotifyWallJump& msg) {
-    GfComPropertyPc* property = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    // null test written here, not via getComponent: through the inlined getter clang drops the check the original keeps
+    fw::ComponentObject* component = behavior->getObj()->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = component != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(component) : nullptr;
     property->m_field.setWallJump(&msg);
     if (from != nullptr) {
         GfObj* obj = from->getRTTI()->isKindOf(&GfObj::m_rtti) ? static_cast<GfObj*>(from) : nullptr;

@@ -103,7 +103,7 @@ unsigned int GfEffectGround::getGroundMaterial(GfEnvProperty* env, const GfComEf
 
 bool GfEffectGround::getGroundEffectFileName(const GfComEffectCaster* caster, unsigned int kind,
                                              const char*& fileName) {
-    GfObjSetup* setup = GfObjUtil::getObjSetup(static_cast<GfObj*>(caster->m_owner)->m_handle);
+    GfObjSetup* setup = GfObjUtil::getObjSetup(caster->getObj()->m_handle);
     if (setup == nullptr) {
         return false;
     }

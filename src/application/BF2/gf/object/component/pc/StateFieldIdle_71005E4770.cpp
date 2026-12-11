@@ -178,7 +178,7 @@ bool StateFieldIdle::recieveMessage(void* owner, fw::MessageObject* from, fw::Me
 
 void StateFieldIdle::procMsgPcFieldSetUniqueMotion(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                                    MsgPcFieldSetUniqueMotion& msg) {
-    if (GfGameRide::isVehicle(static_cast<GfObj*>(behavior->m_owner)->m_handle)) {
+    if (GfGameRide::isVehicle(behavior->getObj()->m_handle)) {
         return;
     }
     GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);

@@ -137,7 +137,7 @@ public:
         m_ratio = (1.0f / 30.0f - time) / (1.0f / 30.0f);
         COPY* cpu = &m_buf[0][cpuBank];
         const COPY* next = &m_buf[0][nextBank];
-        if (!_mlwcpu::s_bNoBlend && (m_mask & _mlwcpu::s_blendMask) != 0 && ((m_state.m_pendingFlags | m_state.m_flags) & 2) == 0) {
+        if (!_mlwcpu::s_bNoBlend && (m_mask & _mlwcpu::s_blendMask) != 0 && m_state.canBlend()) {
             cpu->fn_7100BBF1B0(m_ratio, &m_buf[1][renderBank], next, true);
         } else {
             cpu->fn_7100BBF1B0(0.0f, &m_buf[1][renderBank], next, false);
@@ -158,6 +158,12 @@ public:
             }
         }
         m_state.m_flags |= 1;
+    }
+    // copies the other value's calculation copy into this one's (DrPixlPostParm's operator=, 0x710085EE20: one call
+    // through the other's m_cpu table after the parameters' memcpy)
+    threadval& operator=(const threadval& other) {
+        other.m_cpu->fn_7100BBFCE0(m_cpu);
+        return *this;
     }
     // setCopy's copies without marking (DrResMdoInstPartsAnm's constructor, 0x710087B830; the name is not the
     // original's)
@@ -189,6 +195,9 @@ public:
     // at 0x820: the constructor clears it with one 32-bit store after m_bits' 16-bit one
     struct alignas(4) STATE {
         bool isCopy() const { return m_flags & 1; }
+        // slot 3 blends only while bit 1 is clear in both words (an accessor: written in place, the two tests become
+        // two branches or the or's operands swap; the name is not the original's)
+        bool canBlend() const { return !(m_flags & 2) && !(m_pendingFlags & 2); }
         unsigned short m_flags;  // bit 0: setCopy's (the name is not the original's)
         unsigned short m_pendingFlags;  // bits the swap moves in from m_bits; slot 3 tests bit 1 of both (name not the original's)
     } m_state;

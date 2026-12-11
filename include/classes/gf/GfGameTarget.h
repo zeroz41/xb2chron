@@ -75,7 +75,8 @@ public:
     static void disableTargetWithoutEnemy();
 
     // 1.0.0's (names from its symbols), inline in 3.0.1
-    const Param* getParam() const { return m_paramList->getAdapter(0).get<Param>(); }
+    // Switch 2 checks the list's count but not the entry it finds (setTargetNearest, updateImpl, judgeNearTarget)
+    const Param* getParam() const { return static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data); }
     void resetTarget() {
         if (m_target != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             m_target = reinterpret_cast<GF_OBJ_HANDLE*>(-1);

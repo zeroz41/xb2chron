@@ -17,7 +17,8 @@ public:
         // inline and empty: initGmkBdatInfo reads the table pointer (getBindedBdatFp) and stores nothing
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {}
     };
-    GmkRoute() : pad_48(nullptr) {}  // inline: resize/extend construct in place with these stores
+    // out of line: Switch 2's vector<GmkRoute>::__append calls it per element
+    GmkRoute();
     // what m_createInfo.m_data points at for a route (getRoutePointNum/isClosed/getRoutePoint read it; the struct
     // and field names are not the original's)
     struct Data {

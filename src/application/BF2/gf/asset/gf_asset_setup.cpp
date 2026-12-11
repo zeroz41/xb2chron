@@ -200,8 +200,8 @@ void GfAssetSetup::requestCoreResource(GfAssetPack* pack, GF_ASSET_HANDLE* handl
     if (stp != nullptr) {
         mm::mtl::FixStr<128> name;
         GfAssetFilesInfo info;
-        info.m_handle = handle;
         info.m_type = static_cast<GfAssetType>(12);
+        info.m_handle = handle;
         info.m_name = name.m_str;
         makeAssetNamePrefix(name, info.m_type, stp, "Stp");
         GfAssetPack* stpPack = GfAssetManager::createAssetFiles(info);
@@ -215,8 +215,8 @@ void GfAssetSetup::requestCoreResource(GfAssetPack* pack, GF_ASSET_HANDLE* handl
     if (evtStp != nullptr) {
         mm::mtl::FixStr<128> name;
         GfAssetFilesInfo info;
-        info.m_handle = handle;
         info.m_type = static_cast<GfAssetType>(12);
+        info.m_handle = handle;
         info.m_name = name.m_str;
         makeAssetNamePrefix(name, info.m_type, evtStp, "EvtStp");
         GfAssetPack* stpPack = GfAssetManager::createAssetFiles(info);
@@ -294,7 +294,7 @@ void GfAssetSetup::setRefResource(unsigned int index, const char* name, void* da
     resource->m_name = file.m_str;
     resource->m_data = data;
     resource->m_size = size;
-    pad_f0 = 1;
+    m_hasRefResource = 1;
 }
 
 void GfAssetSetup::requestFootStepSePackFile(GfAssetFilesInfo& info, unsigned int footStep, GfFileIdx idx0,
@@ -964,9 +964,9 @@ unsigned int GfAssetSetupEnemy::getEnemyAttribute(const GfInitParamEnemy& param)
     if (GfDataBlade::getCommonBladeName(getMdlFile(getAssetType())) ||
         GfBdatChrEnArrange::sys()->getChrEnArrangeDriverLev(param.getEnArrangeID()) != 0) {
         attr = GfDataBlade::getAttribute(blade);
-        if (attr != 0) {
-            return attr;
-        }
+    }
+    if (attr != 0) {
+        return attr;
     }
     if (!GfDataHana::isValid(param.getBladeID())) {
         return 0;
@@ -1291,12 +1291,12 @@ const char* GfAssetSetupEnemy::getMdlFile(GfAssetType type) {
         const CBdatWrapper* table = m_paramCopy != nullptr ? m_paramCopy : &fp;
         unsigned int id = m_objId;
         const char* name = validName(reinterpret_cast<const char*>(Bdat::getValCheck(table->m_fp, "Model", id, 7)));
-        return fn_71001BD044(name, m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS);
+        return fn_71001AD200(name, m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS);
     }
     return resource->m_name.m_str;
 }
 
-const char* fn_71001BD044(const char* name, bool createType3) {
+const char* fn_71001AD200(const char* name, bool createType3) {
     GfBdatChrDr* chrDr = GfBdatChrDr::sys();
     for (unsigned int driver = 1; driver <= 6; driver++) {
         if (GfDataDriver::isAttachedParty(driver) && strcmp(name, chrDr->getChrDrModel(driver)) == 0) {
@@ -1404,7 +1404,7 @@ GfAssetSetupEnemyBlade::GfAssetSetupEnemyBlade() {}
 const char* GfAssetSetupEnemyBlade::getMdlFile(GfAssetType type) {
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource == nullptr || resource->m_name.m_nLen == 0) {
-        return fn_71001BD044(GfDataBlade::getResourceNameModel(m_enemyParam->m_bladeId),
+        return fn_71001AD200(GfDataBlade::getResourceNameModel(m_enemyParam->m_bladeId),
                              m_enemyParam->m_createType == GF_CREATE_TYPE_EVENT_CS);
     }
     return resource->m_name.m_str;
@@ -2407,16 +2407,16 @@ const char* GfAssetSetupWeapon::getMdlFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource != nullptr) {
-        fn_71001C0EE0(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001C0EE0(s_file, none, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->pad_83);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
 
 
-void fn_71001C0EE0(mm::mtl::FixStr<128>& out, const mm::mtl::FixStr<128>& file, const char* name, bool dbPath) {
+void fn_71001B1C40(mm::mtl::FixStr<128>& out, const mm::mtl::FixStr<128>& file, const char* name, bool dbPath) {
     out.clear();
     if (file.m_nLen != 0) {
         out = file;
@@ -2432,10 +2432,10 @@ const char* GfAssetSetupWeapon::getArcFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource != nullptr) {
-        fn_71001C0EE0(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001C0EE0(s_file, none, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->pad_83);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
@@ -2443,10 +2443,10 @@ const char* GfAssetSetupWeapon::getMotFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMotSlot());
     if (resource != nullptr) {
-        fn_71001C0EE0(s_file, resource->m_name, m_append.getMotionName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getMotionName(), m_param->pad_83);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001C0EE0(s_file, none, m_append.getMotionName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getMotionName(), m_param->pad_83);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
@@ -2454,10 +2454,10 @@ const char* GfAssetSetupWeapon::getEfpFile(GfAssetType type) {
     static mm::mtl::FixStr<128> s_file;
     RefResource* resource = findRefResource(getMdlSlot());
     if (resource != nullptr) {
-        fn_71001C0EE0(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, resource->m_name, m_append.getModelName(), m_param->pad_83);
     } else {
         mm::mtl::FixStr<128> none;
-        fn_71001C0EE0(s_file, none, m_append.getModelName(), m_param->pad_83);
+        fn_71001B1C40(s_file, none, m_append.getModelName(), m_param->pad_83);
     }
     return s_file.m_nLen == 0 ? nullptr : s_file.m_str;
 }
@@ -2844,7 +2844,7 @@ void GfAssetSetupEventObj::setup(GF_ASSET_HANDLE* handle, const GfInitParamEvent
     info.pad_40 = param.pad_44;
     makeAssetNamePrefix(name, info.m_type, getMdlFile(info.m_type), getMotFile(info.m_type));
     name += "Evt";
-    if (pad_f0) {
+    if (m_hasRefResource == 1) {
         name += "Out";
     }
     GfAssetPack* core = GfAssetManager::createAssetFiles(info);

@@ -42,7 +42,9 @@
 #include "ml/DrPixlOccQuery.h"
 #include "ml/DrShdMan.h"
 #include "ml/DrShdLgtMan.h"
+#include "ml/DrShdLgtGlobalIBL.h"
 #include "classes/ml/DrShdLgtHybrid.h"
+#include "classes/ml/DrShdLgtClustered.h"
 #include "classes/ml/DrLightObjSpt.h"
 #include "classes/ml/DrCalcClipWorkViewPoli.h"
 #include "classes/grlib/CGLibUniformEtcUtility.h"
@@ -160,6 +162,50 @@ void DrPixlDeferred::displayUpdate() {
         m_shadowWidth = width;
         m_shadowHeight = height;
     }
+}
+
+grlib::CGLibTextureBuffer* DrPixlDeferred::getShadowMapTexture() const {
+    DrLightMan* lightMan = m_drMan->m_lightMan;
+    if (m_drMan->m_shadowRenderOff || !lightMan->m_shadowOn || lightMan->m_shadowRate <= 0.0f) {
+        return m_drMan->m_pixlMan->getDammyWhiteTexObj();
+    }
+    DrPixlPostParm* postParm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
+    if (postParm->m_shadowMapDbl[0] == true && postParm->m_shadowMapDbl[1] == true) {
+        return m_shadowTargetDbl[DrMan::s_nDblIdx]->m_pTexture;
+    }
+    return m_shadowTarget->m_pTexture;
+}
+
+// the shadow and light passes of the fast path; the int is not read (DrPixlMan::fastDeferredRender passes none)
+void DrPixlDeferred::fastDeferredRender(int) {
+    DrLightMan* lightMan = m_drMan->m_lightMan;
+    DrShdLgtMan* lgtMan = m_drMan->m_shdMan->m_lgtMan;
+    lgtMan->renderBegin();
+    if (!m_drMan->m_reserved1EEA[1]) {
+        // written as "not at or below 0": the pass runs for a NaN rate too
+        if (!m_drMan->m_shadowRenderOff && !(m_drMan->m_lightMan->m_shadowRate <= 0.0f)) {
+            DrPixlShadowMan* shadowMan = m_pixlMan->m_objTbl->m_shadowMan;
+            DrMdlMan* mdlMan = shadowMan->m_drMan->m_mdlMan;
+            for (int i = 0; i < shadowMan->m_objNum; i++) {
+                if (shadowMan->m_objs[i]->dispChk() && shadowMan->m_objs[i]->m_active != 0) {
+                    if (mdlMan->shadowRender(shadowMan->m_objs[i])) {
+                        shadowMan->m_objs[i]->renderLight();
+                    } else {
+                        shadowMan->m_objs[i]->stockTile();
+                    }
+                }
+            }
+        }
+        if (!m_drMan->m_reserved1EF4[1]) {
+            lgtMan->m_pClustered->render(lgtMan, lightMan);
+        }
+        lgtMan->setupLgtBuff();
+        lgtMan->m_pHybrid->render(lgtMan, lightMan);
+        m_pixlMan->m_objTbl->m_obj[5][0]->setColorInvalidate();
+    }
+    DrAPGxType::setupBlend(0);
+    m_pixlMan->setMainViewPort();
+    m_pixlMan->m_renderTarget = 0;
 }
 
 void DrPixlDeferred::lastDeferredRender() {
@@ -573,6 +619,24 @@ bool DrPixlMan::renderRefractionBegin() {
         postMan->m_refractionQuery->begin(postMan->m_pixlMan->m_occQuery);
     }
     return true;
+}
+
+// the deferred passes: the post manager's fast pass, the global IBL, the shadow texture, the temporal pass (then the
+// TSSAO's after-temporal pass) and the deferred light pass
+void DrPixlMan::fastDeferredRender() {
+    if (m_drMan->m_postParm[m_drMan->m_postParmIdx]->m_dbgGBuff == true) {
+        debugGBuffRender();
+    }
+    m_objTbl->m_postMan->renderDeferredFast();
+    DrShdLgtMan* lgtMan = m_objTbl->m_deferred->m_drMan->m_shdMan->m_lgtMan;
+    lgtMan->m_pGlobalIBL->render(lgtMan);
+    m_objTbl->m_deferred->shadowTexRender(m_cateIdx);
+    m_objTbl->m_postMan->renderDeferredTemporal();
+    if (m_objTbl->m_postMan->m_tssao != nullptr) {
+        m_objTbl->m_postMan->m_tssao->render_afterTemporal();
+    }
+    // the argument is dead in the callee (the original passes no value either)
+    m_objTbl->m_deferred->fastDeferredRender(m_cateIdx);
 }
 
 void DrPixlMan::renderRefractionMap(bool useTarget, bool useHalfTarget) { m_objTbl->m_postMan->renderRefractionMap(useTarget, useHalfTarget); }
@@ -1546,6 +1610,40 @@ void DrPixlPostObj::calc1PixlOfs(float& width, float& height) {
     height = (float)(h + (h & 1));
 }
 
+// every pass off at 64x64 (by TileType, then the two settings), then the passes that tile; the redundant 64s
+// are the original's (their stores' order shows them)
+DrPixlTileParm::DrPixlTileParm() {
+    m_idx = 0;
+    for (int type = 0; type < 9; type++) {
+        for (int i = 0; i < 2; i++) {
+            m_work[i][type].m_on = false;
+            m_work[i][type].m_width = 64;
+            m_work[i][type].m_height = 64;
+        }
+    }
+    m_work[0][1].m_on = true;
+    m_work[0][1].m_width = 128;
+    m_work[0][1].m_height = 128;
+    m_work[0][2].m_on = true;
+    m_work[0][2].m_width = 64;
+    m_work[0][2].m_height = 64;
+    m_work[0][3].m_on = true;
+    m_work[0][4].m_on = true;
+    m_work[1][4].m_on = true;
+    m_work[0][5].m_on = true;
+    m_work[0][5].m_width = 64;
+    m_work[0][5].m_height = 64;
+    m_work[1][5].m_on = true;
+    m_work[1][5].m_width = 32;
+    m_work[1][5].m_height = 32;
+    m_work[0][6].m_on = true;
+    m_work[0][6].m_width = 64;
+    m_work[0][6].m_height = 64;
+    m_work[0][7].m_on = true;
+    m_work[0][7].m_width = 64;
+    m_work[0][7].m_height = 64;
+}
+
 DrPixlTileParm::~DrPixlTileParm() {}
 
 GrlDepthFormat DrPixlFormat::s_ShadowFormat = static_cast<GrlDepthFormat>(0x32);
@@ -2490,8 +2588,10 @@ DrPixlPostParm::DrPixlPostParm() { reset(); }
 
 DrPixlPostParm::~DrPixlPostParm() {}
 
+// SW2: the parameters before m_override are one memcpy (0x6E0), then the thread value copies its calculation copy
 DrPixlPostParm& DrPixlPostParm::operator=(const DrPixlPostParm& other) {
-    memcpy(this, &other, sizeof(DrPixlPostParm));
+    memcpy(this, &other, offsetof(DrPixlPostParm, m_override));
+    m_override = other.m_override;
     return *this;
 }
 
@@ -2647,6 +2747,28 @@ void DrPixlPostParm::setColorFilterNum(int value) { overrideParm().m_colorFilter
 void DrPixlPostParm::setColorFilterFrm(float value) { overrideParm().m_colorFilterFrm = value; }
 void DrPixlPostParm::setColorFilterFarNum(int value) { overrideParm().m_colorFilterFarNum = value; }
 
+// arg: ~0 keeps the parameters; 1 also sets the last one to 30
+void DrPixlPostParm::setGlassBrk(bool enable, unsigned int arg) {
+    m_glassBr = enable;
+    if (arg != 0xFFFFFFFF && enable) {
+        m_glassBrParm[0] = 1.0f;
+        m_glassBrParm[1] = 0.0f;
+        m_glassBrParm[2] = 1.0f;
+        m_glassBrParm[3] = 0.0f;
+        m_glassBrParm[4] = 10.0f;
+        m_glassBrParm[5] = 1.0f;
+        m_glassBrParm[6] = 0.0f;
+        m_glassBrParm[7] = 0.0f;
+        m_glassBrParm[8] = 8.0f;
+        m_glassBrParm[9] = 6.0f;
+        m_glassBrParm[10] = 2.0f;
+        m_glassBrParm[11] = 3.0f;
+        m_glassBrParm[12] = 1.0f;
+        m_glassBrParm[13] = 0.05f;
+        m_glassBrParm[14] = arg == 1 ? 30.0f : 0.0f;
+    }
+}
+
 bool DrPixlPostParm::getRainDropOn() const { return m_rainDrop; }
 
 float DrPixlPostParm::getTMAASharpness(unsigned int type) const {
@@ -2744,6 +2866,8 @@ DrPixlShadowCacheMan::~DrPixlShadowCacheMan() {
 
 DrPixlShadowCacheMan::SHCACHE_WORK_TBL::~SHCACHE_WORK_TBL() {}
 
+
+DrPixlShadowCacheObj::~DrPixlShadowCacheObj() { m_depth.release(); }
 
 bool DrPixlShadowCacheObj::clipTest(mm::Vec3 const& pos, float radius) { return m_clip.clipTest(pos, radius); }
 
@@ -2984,6 +3108,20 @@ void DrPixlShadowObj::setInstSelMapShadow(bool enable) {
     }
 }
 
+DrPixlShadowObjDir::DrPixlShadowObjDir(DrMan* drMan) : DrPixlShadowObj(drMan, 0) {
+    m_shadowPlane.normal = mm::Vec3::zero;
+    m_shadowPlane.d = 0.0f;
+    m_depthPlane.normal = mm::Vec3::zero;
+    m_depthPlane.d = 0.0f;
+    m_ctorOnly = 1.0f;
+    m_shadowDir.x = 0.0f;
+    m_shadowDir.y = 0.0f;
+    m_shadowDir.z = 0.0f;
+    m_typeClipRange = 5.0f;
+    m_defaultFar = 30.0f;
+    m_texelSize = 1.0f;
+}
+
 DrPixlShadowObjDir::~DrPixlShadowObjDir() {
     m_uniform.release();
     delete m_next;
@@ -3068,6 +3206,18 @@ bool DrPixlShadowObjDir::setAddObjPos(mm::Vec3 const& pos, float radius) {
     return true;
 }
 
+DrPixlShadowObjSpt::DrPixlShadowObjSpt(DrMan* drMan) : DrPixlShadowObj(drMan, 1) {
+    m_sptParmTbl[3] = 1.0f;
+    m_sptParmTbl[2] = 1.0f;
+    m_sptParmTbl[1] = 1.0f;
+    m_sptParmTbl[0] = 1.0f;
+    m_calcMax[0] = 1.0f;
+    m_calcMax[1] = 1.0f;
+    m_calcMin[0] = -1.0f;
+    m_calcMin[1] = -1.0f;
+    m_clipRange = 4.0f;
+}
+
 DrPixlShadowObjSpt::~DrPixlShadowObjSpt() {
     m_uniform.release();
     delete m_next;
@@ -3116,6 +3266,12 @@ int DrPixlShadowObjSpt::clipTypeChk(mm::Vec3 const& pos, float radius) {
         return 0;
     }
     return m_clip.clipTypeTest(pos, radius);
+}
+
+DrPixlSkyDome::DrPixlSkyDome(DrMan* drMan)
+    : m_drMan(drMan), m_query(nullptr), m_visible(0.0f), m_holdFrames(0), m_param0(1.0f, 1.0f, 1.0f),
+      m_param1(0.5f, 0.5f, 0.5f), m_param2(0.0f, 0.0f, 0.0f) {
+    m_query = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
 }
 
 DrPixlSkyDome::~DrPixlSkyDome() {

@@ -1,0 +1,69 @@
+{
+ "about": [
+  "build.clang_patches rule `v1-mispredict-penalty-10`: the AArch64 machine model for Neoverse V1 (NeoverseV1Model, which",
+  "-mcpu or -mtune neoverse-v1, neoverse-512tvb, cortex-x1 and cortex-x1c pick) costs a mispredicted branch 10 cycles,",
+  "not 11. AArch64ConditionalCompares turns a compare-and-branch chain into cmp + ccmp/fccmp only when the second",
+  "compare's block is at most MispredictPenalty * 3 / 4 cycles deeper than the head (shouldConvert's DelayLimit), so the",
+  "limit is 7, not 8, and a chain whose second compare sits 8 cycles deeper stays two branches, as in the original code",
+  "(libc++ __hash_table emplace paths). -mtune=cortex-x1 picks this model since 2a4c74cc8451 (\"[AArch64] Update the",
+  "scheduling model for Cortex-X1/2/3/4\", #118826, LLVM 20); before it the Cortex-A57 model (penalty 14, limit 10) was",
+  "used. No LLVM release has this value: V1's MispredictPenalty is 11 in every release that has the model (17 to 22).",
+  "The rule is empirical: 10 is the only penalty whose limit is 7 (9 gives 6, 11 gives 8); a limit of 6 lost functions",
+  "of a whole C++ code base built with -mtune=cortex-x1 and 7 lost none. EarlyIfConversion's limit (MispredictPenalty /",
+  "2) is 5 either way. It is data, not code, and no option sets it (-mtune picks the whole model): NeoverseV1Model's",
+  "MispredictPenalty (the sixth uint32 of its MCSchedModel) 11 -> 10.",
+  "It follows `no-ctpop-pow2-unfold` in build.clang_patches.",
+  "zkit applies a patch to a copy of the binary whose SHA-256 is the patch's `sha256`: the copy the rules before it in",
+  "build.clang_patches (no-large-offset-merge, licm-cheap-copies, no-successor-update-merge, no-ubfm-narrowing,",
+  "no-mi-pl-conditions, v1-width12-store-uops, no-vreg-use-remat, no-fpr-int-stores, ge-zero-for-gt-minus-one,",
+  "v1-ldp-second-result-latency, sticky-exit-cluster, and-only-imm-split, no-add-trunc-shift-fold, copy-source-from-def,",
+  "no-trunc-branch-fold, no-lsr-increment-hoist, wzr-lane-zero-insert, no-mul-udiv-fold, select-opt-constant-selects,",
+  "pow2-select-shift, no-and-add-not-fold, v1-fp-moves-v01, fcvt-round-trip-multi-use, no-usubsat-one-lowering,",
+  "no-coalescer-terminal-rule, shift-pair-mask-for-loads, no-rev16-any-extend, no-csel-one-csinc,",
+  "pow2-switch-unreachable-default and no-ctpop-pow2-unfold, in that order) made from the official release. It checks",
+  "each edit's `old` bytes first and the result against `patched_sha256` (build.patched_clang). Offsets are file offsets;",
+  "each `why` names the field (virtual address) it changes. A macOS copy's ad hoc code signature gets the changed page's",
+  "hash after the edits (build.refresh_code_signature), so its `patched_sha256` is of the copy with it."
+ ],
+ "patches": [
+  {
+   "release": "LLVM 22.1.8 for Linux x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold`",
+   "sha256": "332a58619869ad79d01fca6962be0cf900cd98f53b227d4b7a5c62667d3cc7c3",
+   "patched_sha256": "46f7238d1cf3556a0e7f8d0290cc1fb75d6566d1732e305d0d7980a2c4b0ff5a",
+   "edits": [
+    {
+     "offset": "0xacfd5cc",
+     "old": "0b000000",
+     "new": "0a000000",
+     "why": "0xacff5cc: NeoverseV1Model's MispredictPenalty 11 -> 10"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for Windows x86-64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold`",
+   "sha256": "1d2b567fd8e98119555eda01043f894dbe74a669f0aadcedd97b773cf86409b8",
+   "patched_sha256": "7429c82476089de7490305601aafd4f08302a1cd9ae59729379836987be026a1",
+   "edits": [
+    {
+     "offset": "0x4ad6a7c",
+     "old": "0b000000",
+     "new": "0a000000",
+     "why": "0x144ad7a7c: NeoverseV1Model's MispredictPenalty 11 -> 10"
+    }
+   ]
+  },
+  {
+   "release": "LLVM 22.1.8 for macOS Arm64 after build.clang_patches `no-large-offset-merge` and `licm-cheap-copies` and `no-successor-update-merge` and `no-ubfm-narrowing` and `no-mi-pl-conditions` and `v1-width12-store-uops` and `no-vreg-use-remat` and `no-fpr-int-stores` and `ge-zero-for-gt-minus-one` and `v1-ldp-second-result-latency` and `sticky-exit-cluster` and `and-only-imm-split` and `no-add-trunc-shift-fold` and `copy-source-from-def` and `no-trunc-branch-fold` and `no-lsr-increment-hoist` and `wzr-lane-zero-insert` and `no-mul-udiv-fold` and `select-opt-constant-selects` and `pow2-select-shift` and `no-and-add-not-fold` and `v1-fp-moves-v01` and `fcvt-round-trip-multi-use` and `no-usubsat-one-lowering` and `no-coalescer-terminal-rule` and `shift-pair-mask-for-loads` and `no-rev16-any-extend` and `no-csel-one-csinc` and `pow2-switch-unreachable-default` and `no-ctpop-pow2-unfold`",
+   "sha256": "1544a7635b81d9bbacc0e9ac42227583ae77f95f15d58a4c0aed9d8def6ab173",
+   "patched_sha256": "793a353f55ad17a8e218d5999d9f2015dff487d373246334179d325088677659",
+   "edits": [
+    {
+     "offset": "0x8b1753c",
+     "old": "0b000000",
+     "new": "0a000000",
+     "why": "0x108b1753c: NeoverseV1Model's MispredictPenalty 11 -> 10"
+    }
+   ]
+  }
+ ]
+}

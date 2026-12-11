@@ -133,6 +133,12 @@ const mm::Mat44& ScnObjAccResNode::getBoneMat(int index) const { return m_drMdl-
 
 mm::Mat44* ScnObjAccResNode::getBoneMatPtr(int index) { return m_drMdl->getResBoneMatPtr(index); }
 
+MdoNodeWork* ScnObjAccResNode::fn_71007AF3B0(int index) { return m_drMdl->fn_71007D3DF0(index); }
+
+void ScnObjAccResNode::fn_71007AF3C0(int index, const mm::Vec4& trans, const mm::Quat& rot, const mm::Vec4& scale) {
+    m_drMdl->fn_71007D3E00(index, trans, rot, scale);
+}
+
 ScnObjAccEtcParams::ScnObjAccEtcParams(ScnObjModel* model) {
     DrMdlObj* mdl = static_cast<ScnObjModelDrSys*>(model)->m_pMdlObj;
     if (mdl->m_mdlType != 0) {

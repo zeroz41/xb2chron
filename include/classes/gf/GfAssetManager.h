@@ -95,15 +95,15 @@ public:
     void releaseRefResource(void* resource);
     // 2.0.0's symbols name it. What it does: for a valid handle and a non-null name, collects the names of the asset's
     // resources containing `name` (AssetPackInfo::getFileNameByExt); returns !names.empty(). Callers:
-    // GfComEffectCaster::setup, setupEfTail, fn_7100540E78.
+    // GfComEffectCaster::setup, setupEfTail, fn_7100622D20.
     static bool getFileNameByExt(mm::mtl::FixedVector<const char*, 128>& names, GF_ASSET_HANDLE* handle,
                               const char* name);
     // 2.0.0's symbols name it. What it does: the asset's resource whose asset name equals `name`
     // (AssetPackInfo::getResource), nullptr for an unknown handle. Callers: GfComEffectCaster::setup, setupEfTail,
-    // fn_7100540E78.
+    // fn_7100622D20.
     static GfAssetResource* getResource(GF_ASSET_HANDLE* handle, const char* name);
     // 2.0.0's symbols name it. What it does: whether one of the asset's resource names contains `name`
-    // (AssetPackInfo::isExistResourceName), false for an unknown handle. Callers: fn_71002C5208,
+    // (AssetPackInfo::isExistResourceName), false for an unknown handle. Callers: fn_7100327570,
     // GfGameScene::gevAcceParam.
     static bool isExistResourceName(GF_ASSET_HANDLE* handle, const char* name);
 

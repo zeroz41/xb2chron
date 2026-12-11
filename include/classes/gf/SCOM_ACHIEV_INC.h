@@ -28,17 +28,17 @@ public:
     static void createCrystal();
     // counts achievement 99 once and 100 for every blade fn_710064DB00 lists for the handle (the enemy killer)
     static void createKillEnemy(GF_OBJ_HANDLE*);
-    // placeholders (callers: one dispatch at 0x710000FDEC): fn_7100564360 counts type-1 once, then type for every
+    // placeholders (callers: one dispatch at 0x710000FDEC): fn_710064E540 counts type-1 once, then type for every
     // blade fn_710064DB00 lists for the handle; the wrappers pass a fixed type and value 1
     static void fn_710064DB00(mm::mtl::FixedVector<unsigned short, 422>&, GF_OBJ_HANDLE*, bool);
     static GF_SCOM_HANDLE* createBladeArts(GF_OBJ_HANDLE*, unsigned int);
     static GF_SCOM_HANDLE* createBladeArtsSp(GF_OBJ_HANDLE*, unsigned int);
     static GF_SCOM_HANDLE* createBladeNArts(GF_OBJ_HANDLE*);
     static void createElementalCombo(GF_OBJ_HANDLE*);
-    static void fn_7100564360(GF_OBJ_HANDLE*, unsigned int, unsigned int);
+    static void fn_710064E540(GF_OBJ_HANDLE*, unsigned int, unsigned int);
     static void createElementalComboFinish(GF_OBJ_HANDLE*);
     static void createFightCombo(GF_OBJ_HANDLE*);
-    static void fn_71005645F0(GF_OBJ_HANDLE*, unsigned int);
+    static void fn_710064E8A0(GF_OBJ_HANDLE*, unsigned int);
     static void createFightComboFinish(GF_OBJ_HANDLE*);
     static void createChainAttack(GF_OBJ_HANDLE*);
     // SW2: counts the total of type - 1 and requests type - 1 for no blade and type for the blade (mapped through

@@ -9,7 +9,7 @@ namespace gf {
 // GfMenuObjSaveLoad2::refreshSave shows it. The symbols name the type only; the member names are not the original's.
 class SaveMenuInfo {
 public:
-    // one party driver (16 bytes): GfGameUtilSaveData::fn_71002EAF78 fills one per driver id of the save
+    // one party driver (16 bytes): GfGameUtilSaveData::fn_71003504E0 fills one per driver id of the save
     class Driver {
     public:
         unsigned short m_driver;  // the driver's id, 0 for none
@@ -38,7 +38,7 @@ public:
     unsigned short m_mapJump;  // 0x102: GfDataMap::getMapID's argument
     bool m_newGame;  // 0x104: true when GfManager::isExistSaveData does not hold
     mm::mtl::FixedVector<unsigned short, 512> m_events;  // 0x108: the event theater's watched events
-    unsigned char pad_510[0x8];  // 0x510: a bool fn_71002EAF78 copies from the save (0x1AE91), then padding
+    unsigned char pad_510[0x8];  // 0x510: a bool fn_71003504E0 copies from the save (0x1AE91), then padding
 };
 }  // namespace gf
 

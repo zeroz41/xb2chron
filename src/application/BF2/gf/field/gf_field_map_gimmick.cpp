@@ -108,7 +108,7 @@ void AFieldSeq::seqCheckFs(float) {
     }
     if (m_isFsSucceeded) {
         if (GfObj* obj = GfObjUtil::getObj(m_handle)) {
-            obj->pad_110 &= ~7;
+            obj->m_attribute &= ~7;
         }
     }
     m_seq = &AFieldSeq::seqWaitUIEnd;
@@ -455,7 +455,7 @@ void GfFieldMapGimmick::create(GF_OBJ_HANDLE* handle) {
         int row = gmk->m_createInfo.m_bdatId;
         m_bdatInfo.create(bdat, row);
         GfObj* obj = GfObjUtil::getObj(m_handle);
-        if (obj == nullptr || (obj->pad_110 & 4) == 0 || m_bdatInfo.isCondMatched()) {
+        if (obj == nullptr || (obj->m_attribute & 4) == 0 || m_bdatInfo.isCondMatched()) {
             {
                 gmk::GmkAcc::CreateInfo accInfo;
                 accInfo.validate(*gmk);
@@ -559,7 +559,7 @@ void GfFieldJump::onFsSucceeded() {
     gmk::GmkJump* gmk = static_cast<gmk::GmkJump*>(gmk::getBindedGmkInst(m_handle));
     if (gmk) {
         if (GfObj* obj = GfObjUtil::getObj(m_handle)) {
-            obj->pad_110 |= 7;
+            obj->m_attribute |= 7;
         }
         GfObj* mover = GfObjUtil::getObj(GfGameManager::getControlMover());
         if (mover) {
@@ -607,7 +607,7 @@ void GfFieldWarp::onFsSucceeded() {
     gmk::GmkWarp* gmk = static_cast<gmk::GmkWarp*>(gmk::getBindedGmkInst(m_handle));
     if (gmk) {
         if (GfObj* obj = GfObjUtil::getObj(m_handle)) {
-            obj->pad_110 |= 7;
+            obj->m_attribute |= 7;
         }
         GfObj* mover = GfObjUtil::getObj(GfGameManager::getControlMover());
         if (mover) {

@@ -172,16 +172,19 @@ void UIObject::getDisplayOffset(unsigned short mode, mm::Pnt<short>& offset) con
     offset.y = 0;
     unsigned short width = m_displayInfo.m_pixelWidth * m_transform.m_scale.x;
     unsigned short height = m_displayInfo.m_pixelHeight * m_transform.m_scale.y;
-    if (m_displayInfo.m_center == 0) {
+    switch (m_displayInfo.m_center) {
+    case 0:
         if (mode == 1) {
             offset.x = width >> 1;
             offset.y = height >> 1;
         }
-    } else if (m_displayInfo.m_center == 1) {
+        break;
+    case 1:
         if (mode == 0) {
             offset.x = -(width >> 1);
             offset.y = -(height >> 1);
         }
+        break;
     }
 }
 

@@ -19,6 +19,8 @@ public:
     virtual void chageShadowObject(ml::DrMdoSmlShadowMan*);  // slot 14
     void setMatrix(const mm::Mat44& matrix);
     void setOffsetPos(const mm::Vec3& pos);
+    // 2.0.0 names it; there it tail-calls DrMdoAnim::setMatAnmFrme
+    void setFrame(float frame);
     int getNodeMax() const;
     void setAceVal(int index, float value);
     void setAlpha(float alpha);
@@ -27,6 +29,8 @@ public:
     void getInitialVertexAABBMax(mm::Vec3& out, bool scaled) const;
     void getInitialVertexAABBMin(mm::Vec3& out, bool scaled) const;
     void setAceColor(int index, const mm::Col3& color);
+    // 2.0.0 names it; Switch 2 keeps only its static (no caller)
+    const mm::Col3& getAceColor(int index) const;
     void setAlwaysTexStm(bool enable);
     void setDblBuffAlpha(bool enable);
     void setAlwaysMiddleTexStm(bool enable);
@@ -52,6 +56,11 @@ public:
     void setResBoneMat(int index, const mm::Mat44& mat);
     const mm::Mat44& getResBoneMat(int index) const;
     mm::Mat44* getResBoneMatPtr(int index);
+    // Switch 2 (no 2.0.0 copy): DrMdoNode::fn_7100832B30, the node work's calculation copy (0x71007D3DF0)
+    MdoNodeWork* fn_71007D3DF0(int index);
+    // Switch 2 (no 2.0.0 copy): stores a node's translation, rotation and scale in the node work (0x71007D3E00;
+    // ScnObjAccResNode::fn_71007AF3C0, which GfAppendWire::updateWire calls, passes on to it)
+    void fn_71007D3E00(int index, const mm::Vec4& trans, const mm::Quat& rot, const mm::Vec4& scale);
     MdoRimBloomWrk* getRimBloomWrk(unsigned int bank);
 };
 }  // namespace ml

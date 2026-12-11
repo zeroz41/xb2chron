@@ -21,13 +21,13 @@ static inline void vmRetIntSet(VMThread* pThread, int value) {
 }
 
 // sys.getStartId
-static int fn_7100669F18(VMThread* pThread) {
+static int fn_7100766760(VMThread* pThread) {
     vmRetIntSet(pThread, gf::GfGameEvent::getAfterEventStartID());
     return 1;
 }
 
 // sys.playEvent
-static int fn_7100669F5C(VMThread* pThread) {
+static int fn_71007667B0(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     if (!gf::GfManager::isExecModeThater()) {
         gf::GfPlayFactory::createOneEvent(id);
@@ -36,7 +36,7 @@ static int fn_7100669F5C(VMThread* pThread) {
 }
 
 // sys.reserveEvent
-static int fn_7100669FA0(VMThread* pThread) {
+static int fn_7100766800(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     if (!gf::GfManager::isExecModeThater()) {
         gf::GfPlayFactory::createReserveEvent(name);
@@ -45,7 +45,7 @@ static int fn_7100669FA0(VMThread* pThread) {
 }
 
 // sys.returnTitle
-static int fn_7100669FE4(VMThread* pThread) {
+static int fn_7100766850(VMThread* pThread) {
     gf::ParamReturnTitle param = {};
     param.m_gameClear = true;
     gf::GfPlayFactory::createReturnTitle(param);
@@ -53,7 +53,7 @@ static int fn_7100669FE4(VMThread* pThread) {
 }
 
 // sys.fadeClear
-static int fn_710066A014(VMThread* pThread) {
+static int fn_7100766880(VMThread* pThread) {
     int time = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuFade::setFade(0, time, mm::Col4::zero);
     gf::GfMenuFade::setFade(1, time, mm::Col4::zero);
@@ -62,32 +62,32 @@ static int fn_710066A014(VMThread* pThread) {
 }
 
 // sys.getGameType
-static int fn_710066A080(VMThread* pThread) {
+static int fn_71007668F0(VMThread* pThread) {
     vmRetIntSet(pThread, gf::GfGameManager::isGameTypeIra());
     return 1;
 }
 
 // sys.getBootType
-static int fn_710066A0C8(VMThread* pThread) {
+static int fn_7100766940(VMThread* pThread) {
     vmRetIntSet(pThread, gf::GfBootUtil::getBootType());
     return 1;
 }
 
 // sys.autoSave
-static int fn_710066A10C(VMThread* pThread) {
+static int fn_7100766990(VMThread* pThread) {
     gf::GfGameManager::reqestEventAutoSave();
     return 0;
 }
 
 // sys.fadeIn
-static int fn_710066A124(VMThread* pThread) {
+static int fn_71007669B0(VMThread* pThread) {
     int time = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::GfMenuFade::setFade(1, time, mm::Col4::black);
     return 0;
 }
 
 // sys.playTutorial
-static int fn_710066A160(VMThread* pThread) {
+static int fn_71007669F0(VMThread* pThread) {
     const char* name = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     int id = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     if (!gf::GfManager::isExecModeThater()) {
@@ -98,16 +98,16 @@ static int fn_710066A160(VMThread* pThread) {
 
 // The sys plugin's table. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100E8BE50).
 static VMPluginFunc s_sysPlugin[] = {
-    {"getStartId", fn_7100669F18},
-    {"playEvent", fn_7100669F5C},
-    {"reserveEvent", fn_7100669FA0},
-    {"returnTitle", fn_7100669FE4},
-    {"fadeClear", fn_710066A014},
-    {"getGameType", fn_710066A080},
-    {"getBootType", fn_710066A0C8},
-    {"autoSave", fn_710066A10C},
-    {"fadeIn", fn_710066A124},
-    {"playTutorial", fn_710066A160},
+    {"getStartId", fn_7100766760},
+    {"playEvent", fn_71007667B0},
+    {"reserveEvent", fn_7100766800},
+    {"returnTitle", fn_7100766850},
+    {"fadeClear", fn_7100766880},
+    {"getGameType", fn_71007668F0},
+    {"getBootType", fn_7100766940},
+    {"autoSave", fn_7100766990},
+    {"fadeIn", fn_71007669B0},
+    {"playTutorial", fn_71007669F0},
     {nullptr, nullptr},
 };
 

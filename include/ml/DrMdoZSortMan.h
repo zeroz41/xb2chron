@@ -17,6 +17,8 @@ public:
     enum { SORT_MAX = 512 };
     // setViewCloud's bucket (1.0.0's setViewLast uses 505)
     enum { SORT_CLOUD = 510 };
+    // setViewLast's bucket (the name is not the original's)
+    enum { SORT_LAST = 505 };
 
     DrMdoZSortMan(DrMan* drMan);
     ~DrMdoZSortMan();
@@ -24,6 +26,7 @@ public:
     void beginViewWorld();
     void endViewWorld();
     void setViewCloud(DrMdoZSortObj* obj);
+    void setViewLast(DrMdoZSortObj* obj);
     void setViewWorldPos(DrMdoZSortObj* obj, const mm::Vec3& pos);
     // Switch 2: setViewWorldPos with the far bucket 504 for 505 (DrMdoGrpObj::update sorts groups wider than 2000
     // by it)

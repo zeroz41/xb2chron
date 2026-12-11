@@ -51,7 +51,7 @@ inline bool isTargetable(GF_OBJ_HANDLE* handle) {
     if (GfGameInsideBattleLock::get()->m_hasLock && !GfGameInsideBattleLock::isInside(handle)) {
         return false;
     }
-    bool flag = (obj->pad_110 & 4) != 0;
+    bool flag = (obj->m_attribute & 4) != 0;
     bool visible = GfGameVisible::isVisible(handle);
     bool locked = GfGameTarget::testLockTarget();
     return flag && (visible || locked);
@@ -61,7 +61,7 @@ inline bool isTargetable(GF_OBJ_HANDLE* handle) {
 inline bool isLostTarget(GF_OBJ_HANDLE* handle) {
     bool unlocked = !GfGameTarget::testLockTarget();
     GfObj* obj = GfObjUtil::getObj(handle);
-    bool unflagged = obj == nullptr || (obj->pad_110 & 4) == 0;
+    bool unflagged = obj == nullptr || (obj->m_attribute & 4) == 0;
     bool destroyed = GfGameObj::isDestroyGameObj(handle);
     return (unflagged || destroyed) && unlocked;
 }
@@ -168,8 +168,7 @@ void GfGameTarget::update(const fw::UpdateInfo& info) {
 void GfGameTarget::updateImpl(const fw::UpdateInfo& info) {
     if (m_nearHold) {
         m_nearTimer = info.m_deltaTime + m_nearTimer;
-        // Switch 2 checks the list's count but not the entry it finds
-        const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);
+        const Param* param = getParam();
         if (m_nearTimer >= param->m_resetKeyTime) {
             btl::BattleGlobal::get()->NotifyShiftTimeOver();
         }
@@ -184,7 +183,7 @@ void GfGameTarget::updateImpl(const fw::UpdateInfo& info) {
         notifyTarget();
         m_fsm.setState(0);
     }
-    const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);  // as above
+    const Param* param = getParam();
     if (m_fading) {
         m_fadeTimer = info.m_deltaTime + m_fadeTimer;
         if (m_fadeTimer >= param->m_fadeTime) {
@@ -283,8 +282,7 @@ void GfGameTarget::startNearTarget() {
 
 void GfGameTarget::judgeNearTarget() {
     if (m_nearHold) {
-        // Switch 2 checks the list's count but not the entry it finds
-        const Param* param = static_cast<const Param*>(m_paramList->getAdapter(0).m_entry->m_data);
+        const Param* param = getParam();
         if (m_nearTimer < param->m_resetKeyTime) {
             if (!(btl::UIManager::get()->m_leaderInBattle && btl::BattleGlobal::get()->IsPlayerAutoOperate()) &&
                 !btl::BattleGlobal::get()->IsPause(-1) && !GfMenuManager::isOpenCommonWindow()) {
@@ -378,7 +376,7 @@ bool GfGameTarget::setTargetNearestEnemyBattle(const SearchList& list) {
         if (GfGameInsideBattleLock::get()->m_hasLock && !GfGameInsideBattleLock::isInside(handle)) {
             continue;
         }
-        if ((obj->pad_110 & 4) == 0 || !GfObjUtil::isBattle(info->m_handle)) {
+        if ((obj->m_attribute & 4) == 0 || !GfObjUtil::isBattle(info->m_handle)) {
             continue;
         }
         if (GfGameVisible::isVisible(info->m_handle)) {
@@ -509,7 +507,7 @@ void GfGameTarget::StateAutoTarget::onStep(void* owner, const void* arg) {
 }
 
 void GfGameTarget::StateAutoTarget::update(GfGameTarget* owner, const fw::UpdateInfo& info) {
-    if (owner->m_reqSelectLeft | owner->m_reqSelectRight | owner->m_reqNearTarget) {
+    if (owner->m_reqSelectLeft || owner->m_reqSelectRight || owner->m_reqNearTarget) {
         owner->setTargetNearestEnemy(*GfGameSearchObj::getObj(owner->m_enemySearch));
         if (owner->m_target != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             requestState(2);

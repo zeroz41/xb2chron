@@ -85,7 +85,17 @@ public:
     // hands every queued event to its callback, then empties the queue
     void executeCallback();
     const char* getStateName(AnimLayer layer) const;
+    // Switch 2 only: the string after the name in the layer's playing state's resource info (its state machine's
+    // m_pState->m_pRes->m_pInfo, word 0x8); none past layer 6, without control or without a state. The wave player's
+    // PlayerStateFeverTimeDirection makes it its effect caster's m_onlyEffectName (code after getStateName)
+    const char* fn_710057C8B0(AnimLayer layer) const;
     bool execCmd(const char* cmd, gf::AnimLayer layer);
+    // Switch 2 only: whether the layer's state machine can take cmd (its 0x68 object answers, fn_71007A5F00; the
+    // wave player's states execCmd the command when it can, else setState its end state)
+    bool fn_710057C850(const char* cmd, gf::AnimLayer layer);
+    // Switch 2 only: as getPlaybackTime, but a value of the state's resource data (its 0x30 record's 0x14, 0 without
+    // the record) into *pTime; false without the resource or the state (the wave player's attack states keep it)
+    bool fn_710057C5F0(const char* state, float* pTime) const;
     bool easeIn(const char* state, float time, gf::AnimLayer layer);
     bool easeOut(const char* state, float time, gf::AnimLayer layer);
     // the attribute bits of a category on a layer: GfComDynamics::applyAttribute tests 0x4 and 0x40,

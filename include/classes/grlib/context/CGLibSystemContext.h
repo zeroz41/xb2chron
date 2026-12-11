@@ -24,6 +24,100 @@ namespace grlib { struct CGLibMemType; }
 
 namespace grlib { namespace context { class CGLibSystemContext; }}
 
+namespace grlib {
+// Switch 2: the SMAA library linked in as unit_7100927090 (its .rodata names it "SDK
+// NMW+Nintendo+SMAA_For_NDSR-2-1_0-Release"). Its context is 0x1AD0 bytes, 8-aligned (fn_7100927090,
+// fn_71009270A0), made in memory the caller allocates. The names are not the original's.
+class NdsrSmaaContext;
+// what NdsrSmaaContext::fn_71009270C0 is made from (CGLibSmaa::fn_71008EA820 fills it on the stack)
+struct NdsrSmaaDesc {
+    NVNdevice* m_pDevice;
+    class NdsrSmaaDescriptorHandler* m_pHandler;
+    void* m_pData;  // the ndsr.pck file DrIniSys::fn_71007CC4E0 loads
+    unsigned long m_dataSize;
+};
+// fn_71009278A0's result: a ratio, applied rounding up (CGLibSystemContext::fn_71008EAB90)
+struct NdsrSmaaRatio {
+    int m_num;
+    int m_den;
+};
+class NdsrSmaaContext {
+public:
+    static unsigned int fn_7100927090();  // the context's size (0x1AD0)
+    static unsigned int fn_71009270A0();  // its alignment (8)
+    // makes the context in mem (size bytes) from desc
+    static NdsrSmaaContext* fn_71009270C0(void* mem, unsigned int size, const NdsrSmaaDesc* desc);
+    // finalizes the context's NVN objects (memory pool, two samplers, handing their ids back through the
+    // handler's slot 5); returns the memory it was made in, for the caller to free
+    void* fn_71009277C0();
+    int fn_7100927890();  // the number of modes (+0x1928)
+    NdsrSmaaRatio fn_71009278A0(int mode);
+};
+// The descriptor handler the SMAA library calls back (table 0x7100E528D0): it registers its textures, images and
+// samplers in grlib's pools and gives the ids back (the names are not the original's)
+class NdsrSmaaDescriptorHandler {
+public:
+    virtual ~NdsrSmaaDescriptorHandler() {}  // 0x71008EDB40 (0x71008EDB50 deletes, 8 bytes)
+    // takes a texture id from CGLibSystemContext::m_texDescriptor and registers the image there; the id
+    virtual int fn_71008ED990(const NVNtexture* texture, const NVNtextureView* view);
+    // gives the texture id back
+    virtual void fn_71008EDA10(const NVNtexture* texture, const NVNtextureView* view, int id);
+    // takes a sampler id from CGLibSystemContext::m_samplerDescriptor and registers the sampler there; the id
+    virtual int fn_71008EDA40(const NVNsampler* sampler);
+    // gives the sampler id back
+    virtual void fn_71008EDAB0(const NVNsampler* sampler, int id);
+};
+
+namespace context {
+// Switch 2 (0x18 bytes, CGLibSystemContext::m_pSmaa): the SMAA context and the handler it calls back (the names
+// are not the original's)
+class CGLibSmaa {
+public:
+    CGLibSmaa();   // 0x71008EDAE0
+    ~CGLibSmaa();  // 0x71008EDB00: finalizes the context and frees its memory
+    // makes the context from the ndsr.pck data (CGLibSystemContext::fn_71008EA810)
+    void fn_71008EA820(void* data, unsigned long size);
+    NdsrSmaaContext* m_pContext;
+    NdsrSmaaDescriptorHandler m_handler;  // 0x08
+    int m_modeNum;  // 0x10: fn_7100927890's count
+};
+
+// Switch 2 (0x948 bytes, CGLibSystemContext::m_pDlss): an NVN DLSS network, its storage and settings (the names
+// are not the original's)
+class CGLibDlss {
+public:
+    CGLibDlss();   // 0x71008EDBA0
+    ~CGLibDlss();  // 0x71008EDBC0
+    void fn_71008EDC10();  // finalizes the network and frees its storage
+    // waits for the queue, drops the network made before and makes it again for the default output size
+    // (lbl_7100C346B4 x lbl_7100C346B8)
+    void fn_71008EDC60();
+    // the same for width x height (CGLibSystemContext::fn_71008EA6C0)
+    void fn_71008EDD10(int width, int height);
+    // builds the network for an output of width x height and keeps its optimal settings
+    void fn_71008EDDC0(int width, int height);
+    void fn_71008EE320(unsigned int index);  // sets m_method from a table, marks the settings changed
+    void fn_71008EE340(unsigned int index);  // sets m_preset from a table, marks the settings changed
+    int m_maxWidth;   // 0x00: nvnDlssNetworkBuilderGetOptimalSettings' first pair
+    int m_maxHeight;
+    int m_width;      // 0x08: its third pair
+    int m_height;
+    int m_minWidth;   // 0x10: its second pair
+    int m_minHeight;
+    int m_outWidth;   // 0x18
+    int m_outHeight;
+    int m_method;     // 0x20: nvnDlssNetworkBuilderSetMethod's
+    int m_preset;     // 0x24: nvnDlssNetworkBuilderSetPreset's (5 as made)
+    bool m_changed;   // 0x28
+    NVNdlssNetwork m_network;  // 0x30
+    int m_textureIdBase;  // 0x930: the first of the texture ids setup reserves for it
+    int m_textureIdNum;   // 0x934
+    void* m_pStorage;     // 0x938
+    bool m_isInit;        // 0x940
+};
+}  // namespace context
+}  // namespace grlib
+
 namespace grlib { namespace context {
 // table 0x7100B79E78
 // The field names are not the original's.
@@ -47,6 +141,12 @@ public:
     static const unsigned int ETCBUFFER_512_SIZE;
     static const unsigned int ETCBUFFER_768_SIZE;
     static const unsigned int ETCBUFFER_1024_SIZE;
+    // SW2: the DLSS output sizes, 2560x1440 (lbl_7100C346B4/B8: CGLibDlss::fn_71008EDC60's default) and 3840x2160
+    // (lbl_7100C346BC/C0: setup turns them into floats). Proposed names, not the original's
+    static const unsigned int DLSS_OUTPUT_WIDTH;
+    static const unsigned int DLSS_OUTPUT_HEIGHT;
+    static const unsigned int DLSS_MAX_OUTPUT_WIDTH;
+    static const unsigned int DLSS_MAX_OUTPUT_HEIGHT;
 
     bool isRelease();
     // the bytes of one counter report (CGLibOcclusionQuery double-buffers its reports)
@@ -63,14 +163,22 @@ public:
     void getVertexGpuAddress(unsigned long& address, const CGLibMemType& mem);
     // the GPU address of a uniform block's memory, into address
     void getUniformoGpuAddress(unsigned long& address, const CGLibMemType& mem);
-    // SW2's form of getGlbUniformParam (0x71008EAC70, where SW1 has getGlbUniformParam, just before
-    // nextGlbUniformOfs; SW2 has no two-argument form): the global uniform buffer's current position, its CPU pointer
-    // and its GPU address, and the bytes used so far this frame (m_glbUniformSize - m_glbUniformRest).
-    // CGLibEtcUniformBlock's constructor and Rebuilding call it. Inferred name: getGlbUniformParam.
-    void fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used);
+    // SW2's form (SW1's two-argument getGlbUniformParam, just before nextGlbUniformOfs, gains the third): the global
+    // uniform buffer's current position, its CPU pointer and its GPU address, and the bytes used so far this frame
+    // (m_glbUniformSize - m_glbUniformRest). CGLibEtcUniformBlock's constructor and Rebuilding call it where SW1
+    // calls getGlbUniformParam
+    void getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used);
     // SW2 (0x71008EA810): hands data and size to the object at 0x5E78 (fn_71008EA820) when there is one;
     // DrIniSys::fn_71007CC4E0 passes the ndsr.pck file's data (the parameter names are not the original's)
     void fn_71008EA810(void* data, unsigned long size);
+    // SW2 (0x71008EA6C0): remakes the DLSS network for width x height (fn_71008EDD10) when there is one
+    void fn_71008EA6C0(int width, int height);
+    // SW2 (0x71008EAB90): when there is an SMAA context, out = (w, h) scaled up by mode's ratio (fn_71009278A0),
+    // rounding up
+    void fn_71008EAB90(int* out, int mode, int width, int height);
+    // SW2 (0x71008EAC00/0x71008EAC10): hand index to the DLSS network's fn_71008EE320/fn_71008EE340 when there is one
+    void fn_71008EAC00(unsigned int index);
+    void fn_71008EAC10(unsigned int index);
     // advances the global uniform buffer past size bytes (rounded up to 0x100)
     void nextGlbUniformOfs(unsigned int size);
     unsigned int getPixelResAreaOffset(unsigned int offset);
@@ -129,14 +237,19 @@ public:
     unsigned long pad_2450;  // cleared as made
     // SW2: a word cleared as made at 0x5C38, then the pools from 0x5C48
     unsigned int pad_5C38;
-    unsigned char pad_5C3C[0xC];
+    unsigned char pad_5C3C[0x4];
+    // 0x5C40: the command buffers' memory (setup allocates 0x8E0400 bytes and hands parts of it to fn_71008D92D0;
+    // cleanup frees it; the name is not the original's)
+    void* m_pCmdMemory;
     // 0x2458: the pool the occlusion reports are written to (its m_pPool, its memory at m_pBuffer)
     CGLibMemPool m_reportPool;
     CGLibMemPool m_pixelPool;  // 0x2478: the pool pixel memory comes from
     CGLibMemPool m_extraPool0;  // 0x2498 (the name is not the original's)
     CGLibMemPool m_extraPool1;  // 0x24B8 (the name is not the original's)
-    // SW2: a fifth pool, the one setPixelResidentArea (0x71008EB4B0) sets up over the area it allocates
-    CGLibMemPool pad_5CC8;
+    // SW2 0x5CC8: a fifth pool, the one setPixelResidentArea (0x71008EB4B0) sets up over the area it allocates; the
+    // createDepthBuff overload with a resident-area offset (0x71008E29A0) builds its texture in it (the name is not
+    // the original's)
+    CGLibMemPool m_pixelResPool;
     CGLibGpuTimeStamp m_gpuTimeStamp;  // 0x24D8: end() ends it, CGLibManager::getGpuTimeStamp reads it
     bool m_isSetup;  // 0x2540: cleared as made; cleanup releases everything only while it holds, then clears it (the name is not the original's)
     // SW2: CGLibState::setRegisterRenderTarget (0x71008EB2C0) sets m_registerFlag when the buffer's byte 9 is set,
@@ -173,8 +286,10 @@ public:
     // SW2: a lock and two pointers cleared as made end it. The lock guards the pool table: fn_71008EADD0 holds it
     // while it finalizes and frees a pool (the name is not the original's)
     mm::threading::SpinLock m_memPoolLock;
-    unsigned long pad_5E78;
-    unsigned long pad_5E80;
+    // 0x5E78: the SMAA context (setup makes it, cleanup finalizes it; the name is not the original's)
+    CGLibSmaa* m_pSmaa;
+    // 0x5E80: the DLSS network (setup makes it; the name is not the original's)
+    CGLibDlss* m_pDlss;
 };
 }}  // namespace grlib::context
 

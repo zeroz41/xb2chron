@@ -28,8 +28,14 @@ public:
     // 1.0.0's helpers (0x710047BE34, 0x710047BEC0, 0x710047BEFC, 0x710047BE70; out of line there), inlined into
     // their callers in 3.0.1: the common fades with their control events hooked (setFadeOutSub: unhooked), and an event
     // of that type and first parameter to the object of that handle, frames (1/30 s) later
+    // Switch 2's fade-in is setCommonFadeIn's plain fade (type 0) written out, 0.02 s late
     static int setFadeIn(unsigned int handle) {
-        int ctrl = GfMenuObjUtil::setCommonFadeIn(handle, 1, 0);
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 1;
+        param.m_time = GfMenuObjUtil::getPresetCtrlTime(6);
+        param.m_eventId = 1;
+        param.m_delay = 0.02f;
+        int ctrl = GfMenuObjUtil::startCtrl(handle, param, nullptr);
         GfMenuObject::hookCtrlEvent(handle, ctrl);
         return ctrl;
     }
@@ -68,7 +74,9 @@ public:
     mm::mtl::FixedVector<unsigned int, 21> m_filters;   // initialize's: the filters shown (indexes of the item types)
     unsigned int m_filterIndex;                         // the filter selected (FilterListener's)
     unsigned int pad_9C;
-    bool m_fadeOnClose;  // MainListener's event 0x22 fades out while set, else closes; event 0x24 clears it
+    // MainListener's event 0x22 fades out while it is 1, else closes; event 0x24 clears it. A byte, not a bool:
+    // Switch 2's event 0x22 compares it with 1 (ldrb; cmp #1)
+    unsigned char m_fadeOnClose;
 };
 }  // namespace gf
 

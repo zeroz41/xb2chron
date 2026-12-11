@@ -280,7 +280,7 @@ struct AnimStateName {
 };
 
 // GetAnimationStateName's names by ANIM_ID for m_animKind 2 (proposed name, not the original's: the symbols leave
-// it unnamed, lbl_7100B3AA70)
+// it unnamed, lbl_7100E178A0; Switch 1 lbl_7100B3AA70)
 const AnimStateName s_animStateNames[41] = {
     {"C_btidle", nullptr}, {"C_idle", nullptr}, {"C_btstart", nullptr}, {"C_btend", nullptr},
     {"C_btmoveF", nullptr}, {"C_btmoveB", nullptr}, {"C_move", nullptr}, {"C_btturnLA", nullptr},
@@ -297,7 +297,7 @@ const AnimStateName s_animStateNames[41] = {
 };
 
 // the names by ANIM_ID for the other kinds (proposed name, not the original's: the symbols leave it unnamed,
-// lbl_7100B3AD00)
+// lbl_7100E17B30; Switch 1 lbl_7100B3AD00)
 const char* const s_animStateNamesOther[23] = {
     "C_start", "C_btidle", "C_loop_00", "C_loop_01", "C_loop_02", "C_antagonism_00", "C_antagonism_01",
     "C_attack_00", "C_attack_01", "C_attack_02", "C_attack_03", "C_damage_00", "C_damage_01", "C_damage_02",
@@ -315,18 +315,10 @@ const char* BattleCharacter::GetAnimationStateName(ANIM_ID id, int no, int subNo
     const char* name;
     if (m_animKind == 2) {
         bool challenge = BattleGlobal::sys()->m_challengeAnySuccess;
-        const AnimStateName& entry = s_animStateNames[static_cast<unsigned char>(id)];
-        if (challenge) {
-            const char* const* namePtr = &entry.challengeName;
-            if (!*namePtr) {
-                namePtr = &entry.name;
-            }
-            name = *namePtr;
-        } else {
-            name = entry.name;
-        }
+        const AnimStateName& entry = s_animStateNames[id];
+        name = challenge && entry.challengeName != nullptr ? entry.challengeName : entry.name;
         bool formatted = true;
-        switch (static_cast<unsigned char>(id)) {
+        switch (id) {
         case 12:
             // the challenge's attack name takes one number
             if (!challenge) {
@@ -350,15 +342,18 @@ const char* BattleCharacter::GetAnimationStateName(ANIM_ID id, int no, int subNo
             name = m_animStateName.m_str;
         }
     } else {
-        name = s_animStateNamesOther[id & 0xFF];
+        // read through a pointer: Switch 2 reads the table as pointers (indexed as an array, clang turns a constant
+        // table read in one place into a relative lookup table of offsets)
+        const char* const* names = s_animStateNamesOther;
+        name = names[id];
     }
     if (!BattleGlobal::sys()->m_challengeAnySuccess) {
         bool weapon;
         const CharacterParameter* param = GetCharacterParameterConst(false);
         if (param != nullptr && param->IsDriver(false) && (m_isPlayer || m_driverType == 0)) {
-            weapon = ((1UL << static_cast<unsigned char>(id)) & COMMON_ANIMS) == 0;
+            weapon = ((1UL << id) & COMMON_ANIMS) == 0;
         } else {
-            weapon = ((1UL << static_cast<unsigned char>(id)) & WEAPON_ANIMS) != 0;
+            weapon = ((1UL << id) & WEAPON_ANIMS) != 0;
         }
         if (weapon) {
             m_animName.format("S_%02d%s", gf::GfDataWeapon::getAsmWeaponType(m_weaponType), name + 1);
@@ -369,6 +364,24 @@ const char* BattleCharacter::GetAnimationStateName(ANIM_ID id, int no, int subNo
         m_animName.format("S%s", name + 1);
     }
     return m_animName.m_str;
+}
+
+float BattleCharacter::GetAnimationLengthFrame() const {
+    float frame = 0.0f;
+    if (gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+        if (const char* state = com->getStateName(static_cast<gf::AnimLayer>(0))) {
+            float time;
+            if (com->getPlaybackTime(state, &time)) {
+                float frames = time * 30.0f;
+                int whole = static_cast<int>(frames);
+                if (frames - static_cast<int>(frames) >= 0.9f) {
+                    whole++;
+                }
+                frame = whole;
+            }
+        }
+    }
+    return frame;
 }
 
 unsigned int BattleCharacter::GetIKData(float& value0, float& value1) const {
@@ -688,7 +701,9 @@ void BattleCharacter::IsKakuseiEffect(bool& kakusei, bool& effect) const {
         effect = false;
         return;
     }
-    bool on = global->m_kakusei && m_isPlayer;
+    // an int with m_isPlayer first: the original reads m_isPlayer as a byte (ldrb 0xEFF), a bool or the other order
+    // keeps its 64-bit unit (ubfx)
+    int on = m_isPlayer && global->m_kakusei;
     bool hit = false;
     if (on) {
         const CharacterParameter* param = GetCharacterParameterConst(false);
@@ -832,6 +847,27 @@ void BattleCharacter::PlaySystemSE(BTL_SE se, int no, bool flag0, bool flag1) {
     }
 }
 
+// 60000-60004 stand for a sound type looked up on the character: 1, 2, its weapon's, the attribute's, its own
+// m_seType; any other type is its own answer
+int BattleCharacter::GetSeType(int type, int attr) const {
+    switch (type) {
+    case 60000:
+        type = 1;
+        break;
+    case 60001:
+        type = 2;
+        break;
+    case 60002:
+        return Utility::GetWeaponSeType(m_weaponType);
+    case 60003:
+        return Utility::GetAttrSeType(attr);
+    case 60004:
+        type = m_seType;
+        break;
+    }
+    return type;
+}
+
 bool BattleCharacter::PlaySE(BTL_SE se, int no, const mm::Vec3* pos, bool follow) {
     int attr = m_seAttribute;
     if (attr < 9) {
@@ -856,14 +892,7 @@ bool BattleCharacter::PlaySE(BTL_SE se, int no, const mm::Vec3* pos, bool follow
     }
     mm::mtl::FixStr<32> name;
     name.format("btl_%s_%03d", tag, no);
-    mm::Vec3 offset;
-    if (pos != nullptr) {
-        offset.x = pos->x - m_pos.x;
-        offset.y = pos->y - m_pos.y;
-        offset.z = pos->z - m_pos.z;
-    } else {
-        offset = mm::Vec3::zero;
-    }
+    mm::Vec3 offset = pos != nullptr ? *pos - m_pos : mm::Vec3::zero;
     int saved = sound->getAttributeVariable();
     sound->setAttributeVariable(attr);
     bool played = sound->playSe(name.m_str, 1.0f, offset, follow);
@@ -938,6 +967,46 @@ void BattleCharacter::SetWarpPostureByDir(const mm::Vec3& dir) {
         pad_A0 = mm::Quat(axis.x * inv, axis.y * inv, axis.z * inv, s * 0.5f);
     }
     pad_F00_7 = true;
+}
+
+// Switch 2 has no symbols for the two GetObjectNearPosition overloads (Switch 1 and 2.0.0 have them out of line):
+// both are inlined into their callers, so they are inline here
+inline bool BattleCharacter::GetObjectNearPosition(const mm::Vec3& pos, const mm::Vec3& targetPos, float radius,
+                                                   mm::Vec3& out, mm::Vec3* dir) const {
+    mm::Vec3 direction;
+    if (!Misc::CalcDirectionXZ(targetPos, pos, direction)) {
+        return false;
+    }
+    if (dir != nullptr) {
+        *dir = direction;
+    }
+    out = direction * radius + targetPos;
+    return true;
+}
+
+inline bool BattleCharacter::GetObjectNearPosition(gf::GF_OBJ_HANDLE* handle, gf::GF_OBJ_HANDLE* target,
+                                                   mm::Vec3& out, mm::Vec3* dir, mm::Vec3* targetPosOut) const {
+    mm::Vec3 pos;
+    if (!Misc::GetObjectTransform(handle, pos, Misc::TRANS_TYPE_POS)) {
+        return false;
+    }
+    mm::Vec3 targetPos;
+    if (!Misc::GetObjectTransform(target, targetPos, Misc::TRANS_TYPE_POS)) {
+        return false;
+    }
+    float radius = 0.1f;
+    if (const BattleCharacter* chr = mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(target)) {
+        if (const CharacterParameter* param = chr->GetCharacterParameterConst(false)) {
+            radius = param->m_radius;
+        }
+    }
+    if (!GetObjectNearPosition(pos, targetPos, radius, out, dir)) {
+        return false;
+    }
+    if (targetPosOut != nullptr) {
+        *targetPosOut = targetPos;
+    }
+    return true;
 }
 
 void BattleCharacter::CalcLocomotionMoveRate(float rate) {
@@ -1353,18 +1422,15 @@ unsigned char BattleCharacter::CheckAttackPosition(gf::GF_OBJ_HANDLE* target, bo
         *out = false;
     }
     const CharacterParameter* param = chr->GetCharacterParameterConst(false);
-    if (!flag || param->pad_5e4_0 != 9) {
+    if (!flag || param->m_artsEffect != 9) {
         mm::Vec3 dir = chr->m_dir;
-        mm::Vec3 to;
-        to.x = m_pos.x - chr->m_pos.x;
-        to.y = m_pos.y - chr->m_pos.y;
-        to.z = m_pos.z - chr->m_pos.z;
+        mm::Vec3 to = m_pos - chr->m_pos;
         Misc::NormalizeXZ(to);
         float angle = Misc::CalcAngle(dir, to, true);
-        if (fabsf(angle) <= param->pad_4c * 0.5f) {
+        if (fabsf(angle) <= param->m_frontAngle * 0.5f) {
             return 0;
         }
-        if (fabsf(angle) >= 3.1415927f - param->pad_4c * 0.5f) {
+        if (fabsf(angle) >= 3.1415927f - param->m_frontAngle * 0.5f) {
             return 3;
         }
         if (angle >= 0.0f) {
@@ -2050,8 +2116,8 @@ int BattleCharacter::CreateElementalComboEffect(int id) {
         gf::GfObj* owner = static_cast<gf::GfObj*>(prop->m_owner);
         caster->recieveMessage(owner, msg);
         BattleGlobal* global = mm::mtl::PtrSingleton<BattleGlobal>::sys();
-        gf::GF_OBJ_HANDLE* self = m_handle;
-        bool own = global->m_elementalCombo.pad_0 == self;
+        gf::GF_OBJ_HANDLE* ownHandle = m_handle;
+        bool own = global->m_elementalCombo.pad_0 == ownHandle;
         if (msg.m_handle != 0) {
             if (own) {
                 global->RegisterElementalComboInvalidSlowEffect(1, msg.m_handle, caster);
@@ -2723,7 +2789,7 @@ bool BattleCharacter::IsNoDamage(bool, bool force) const {
         return true;
     }
     const CharacterParameter* param = GetCharacterParameterConst(false);
-    int type = param->pad_5e4_0;
+    int type = param->m_artsEffect;
     if (type == 10 || type == 15) {
         return true;
     }
@@ -3154,8 +3220,8 @@ void BattleCharacter::UpdateBuffEffect() {
             buff = i;
             break;
         case 13: {
-            const CharacterParameter* self = GetCharacterParameterConst(false);
-            buff = self != nullptr && self->IsBlade(false) ? 14 : 13;
+            const CharacterParameter* charaParam = GetCharacterParameterConst(false);
+            buff = charaParam != nullptr && charaParam->IsBlade(false) ? 14 : 13;
             break;
         }
         case 14:
@@ -3230,15 +3296,12 @@ int BattleCharacter::GetArtsSlotIndex(int artsID) const {
         return -1;
     }
     const ARTS_PALETTE_DATA* palette = param->GetArtsPaletteDataConst(-1);
-    int index = -1;
-    unsigned char found = false;
-    for (int i = 0; i < 3 && !found; i++) {
+    for (int i = 0; i < 3; i++) {
         if (palette->GetSlotDataConst(i, false)->m_artsID == artsID) {
-            index = i;
-            found = true;
+            return i;
         }
     }
-    return index;
+    return -1;
 }
 void BattleCharacter::ActionCommandIdle(const ActionCommand* cmd, ActionCommand::COMMAND_TYPE type) {
     switch (type) {

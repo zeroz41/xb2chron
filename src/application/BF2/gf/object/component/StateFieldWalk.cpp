@@ -47,7 +47,7 @@ __attribute__((used)) static const char* s_routePointCmdNames[7] = {nullptr, nul
 void StateFieldWalk::enter(GfComBehaviorEnemy* owner, ai::State*) {
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
     GfObjSetupEnemy* setup =
-        mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(owner->m_owner)->m_handle)->m_setup);
+        mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner->getObj()->m_handle)->m_setup);
     pad_18 = Bdat::getValCheck(fp, "actMove_Atr", setup->m_actMoveId, 1);
     bool idle = false;
     gmk::AGmkBase* gmk = owner->getBindedGmkInst();
@@ -105,7 +105,7 @@ void StateFieldWalk::seqInitGoalPos(GfComBehaviorEnemy& owner, const fw::UpdateI
         owner.m_field.m_goalPos = navi->pad_90;
     }
     if (owner.m_field.isArrivedToGoal()) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateFieldWalk::seqUpdateMove;
     } else {
         owner.execTurnCmdToGoal();
@@ -176,7 +176,7 @@ void StateFieldWalk::pollToShiftLandingSeq(GfComBehaviorEnemy& owner, const fw::
     }
     owner.m_field.m_goalPos = pointPos;
     if (navi->isArrived(pointPos, owner.getTransform().position)) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_idle"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_idle"));
         m_seq = &StateFieldWalk::seqWaitToIdle;
         owner.pad_54e1 = true;
     }
@@ -185,7 +185,7 @@ void StateFieldWalk::pollToShiftLandingSeq(GfComBehaviorEnemy& owner, const fw::
 void StateFieldWalk::seqWaitToIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info) {
     m_execCmd.update(info.m_deltaTime);
     if (m_execCmd.m_done) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_specialA_00"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_specialA_00"));
         m_seq = &StateFieldWalk::seqMoveToBeginLanding;
         owner.m_field.m_pitchRoll.pad_30 = true;
         owner.m_field.m_moveSpeed.setSpeedKmph(owner.m_field.m_moveSpeed.m_speedMin, 0.0f);
@@ -194,7 +194,7 @@ void StateFieldWalk::seqWaitToIdle(GfComBehaviorEnemy& owner, const fw::UpdateIn
 
 void StateFieldWalk::seqWaitTurnEnd(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
     if (owner.m_turnCmd.m_turnEnd) {
-        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+        m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
         m_seq = &StateFieldWalk::seqUpdateMove;
         owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0),
                                           static_cast<GfBehaviorEnemyField::MoveSpeed>((m_stateID & ~1u) == 10 ? 2 : 1),
@@ -216,7 +216,7 @@ void StateFieldWalk::seqWaitTurnEndAtRoutePoint(GfComBehaviorEnemy& owner, const
     if (owner.m_turnCmd.m_turnEnd) {
         if (pad_90 != 1 && s_routePointCmdNames[pad_90] != nullptr) {
             m_execCmd.create(
-                TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, s_routePointCmdNames[pad_90]));
+                TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, s_routePointCmdNames[pad_90]));
         }
         pad_68 = 0.0f;
         m_seq = &StateFieldWalk::seqPlayMotAtRoutePoint;
@@ -242,7 +242,7 @@ void StateFieldWalk::seqWaitSpecialEndAtRoutePoint(GfComBehaviorEnemy& owner, co
 
 void StateFieldWalk::seqWaitSyncLoco(GfComBehaviorEnemy& owner, const fw::UpdateInfo&) {
     owner.extractLoco();
-    GfObjAcc acc(static_cast<GfObj*>(owner.m_owner)->m_handle);
+    GfObjAcc acc(owner.getObj()->m_handle);
     if (GfObj* obj = acc.getObj()) {
         if (GfComAsm* com = obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             const char* name = com->getStateName(static_cast<AnimLayer>(0));
@@ -263,7 +263,7 @@ void StateFieldWalk::seqLandingIdle(GfComBehaviorEnemy& owner, const fw::UpdateI
     if (!owner.pad_54e2 && pad_68 < pad_94) {
         return;
     }
-    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_specialA_02"));
+    m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_specialA_02"));
     m_seq = &StateFieldWalk::seqWaitTakeOffEnd;
 }
 
@@ -281,7 +281,7 @@ void StateFieldWalk::seqWaitTakeOffEnd(GfComBehaviorEnemy& owner, const fw::Upda
             gmk::GmkRouteNavi::InitResult result;
             navi->init(result, navi->pad_a0, 0.0f);
             owner.m_field.m_goalPos = result.m_pos;
-            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(static_cast<GfObj*>(owner.m_owner)->m_handle, "C_move"));
+            m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
             m_seq = &StateFieldWalk::seqUpdateMove;
             owner.m_field.m_pitchRoll.pad_30 = false;
             owner.pad_54e1 = false;

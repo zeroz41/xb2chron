@@ -58,7 +58,7 @@ void AccessPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&) 
             target = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
             m_target = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
         } else {
-            static_cast<GfObj*>(behavior.m_owner)->sendMessage(obj, msg);
+            behavior.getObj()->sendMessage(obj, msg);
             if (m_accessKinds != 0) {
                 m_target = target;
             } else {
@@ -72,11 +72,11 @@ void AccessPlugin::update(gf::GfComBehaviorPc& behavior, const fw::UpdateInfo&) 
 
 bool isActiveRange(gf::GfComPropertyPc& property, const gf::AccessParam& param, gf::GF_OBJ_HANDLE* handle) {
     gf::GfObj* obj = GfObjUtil::getObj(handle);
-    if (obj == nullptr || (obj->pad_110 & 1) == 0 || !GfGameManager::isEnableFieldAccess()) {
+    if (obj == nullptr || (obj->m_attribute & 1) == 0 || !GfGameManager::isEnableFieldAccess()) {
         return false;
     }
     MsgPcFieldGetAccessType msg;
-    static_cast<GfObj*>(property.m_owner)->sendMessage(obj, msg);
+    property.getObj()->sendMessage(obj, msg);
     if (!msg.m_enable) {
         return false;
     }

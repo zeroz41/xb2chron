@@ -69,8 +69,4 @@ void GfAllocator::deallocate(void* memory) {
     }
 }
 
-const char* GfAllocator::getName() const {
-    return m_name.m_str;
-}
-
 }  // namespace gf

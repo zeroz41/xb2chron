@@ -355,16 +355,16 @@ void GfQuestInfo::getQuestTaskInfo(unsigned int& count, unsigned int& complete, 
     }
 }
 
-static int fn_7100303150(const QuestTaskParam& param, unsigned int cond);
+static int fn_710036A100(const QuestTaskParam& param, unsigned int cond);
 
 int GfQuestInfo::getQuestTaskWeatherInfo(const QuestTaskParam& param) {
     QuestListAcc* acc = QuestListAcc::get();
-    int weather = fn_7100303150(param, acc->getTaskTaskCondition(param.m_purposeId, param.m_task));
+    int weather = fn_710036A100(param, acc->getTaskTaskCondition(param.m_purposeId, param.m_task));
     if (weather >= 0) {
         return weather;
     }
     if (param.m_taskType == 10) {
-        return fn_7100303150(param, acc->getConditionConditionID(param.m_taskId));
+        return fn_710036A100(param, acc->getConditionConditionID(param.m_taskId));
     }
     return -1;
 }
@@ -373,7 +373,7 @@ int GfQuestInfo::getQuestTaskWeatherInfo(const QuestTaskParam& param) {
 // does: the weather (0-3) a task's environment condition asks for on the task's map, as GfBdatMaplist::getMaplistw_type
 // gives it, 0 for weather 4, -1 for none: it takes the map by the task's type (3 collect: QuestListAcc::getCollectMapID,
 // 5 reach, 6 talk, 10 condition), then the first weather bit of the first environment entry of the condition list.
-static int fn_7100303150(const QuestTaskParam& param, unsigned int cond) {
+static int fn_710036A100(const QuestTaskParam& param, unsigned int cond) {
     if (cond == 0) {
         return -1;
     }

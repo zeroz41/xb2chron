@@ -79,6 +79,10 @@ public:
     // getAttribute(index, false); GfGameUtil::getObjAttribute and setBladeSelect call it where Switch 1 called
     // getAttribute(-1, false)
     unsigned int fn_71002A4FA0(int index) const;
+    // Switch 2 only (0x71002A5040, placed after fn_71002A4FA0 in GfDataBlade's unit): the blade set of the blade
+    // TUnk_E43D70::fn_710062E680 maps the object's blade to, else getBladeSet(false); GfGameScene::
+    // checkFieldBladeChange and the battle's blade checks call it
+    int fn_71002A5040() const;
     bool isDispInitExtraParts(unsigned int index) const;
     bool isHideInitExtraParts(unsigned int index) const;  // placeholder: see the comment above the block
     bool isScenarioMask() const;

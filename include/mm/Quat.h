@@ -90,18 +90,38 @@ public:
         return value.bits != 0xCCCCCCCC && (value.bits & 0x7F800000) != 0x7F800000;
     }
 
-    // qb's rotation, then qa's; an invalid operand is printed (BlowRotateIkSolver::calcIK inlines it)
+    // qb's rotation, then qa's (BlowRotateIkSolver::calcIK, DynamicsUpdater::update inline it). Switch 2 has no
+    // MMStdBase::mmPrint, so Switch 1's invalid-operand prints are gone; the product is on all four lanes:
+    // a * b.wwww + sign * (b.xyzx * a.wwwx) + sign * (b.yzxy * a.zxyy) - a.yzxz * b.zxyz, sign (1, 1, 1, -1)
+    // (lbl_7100C2E3E0), each swizzle two tbl halves. The locals' order is the one closest to the originals'
+    // schedule (DynamicsUpdater::update), not proven
     friend __attribute__((always_inline)) Quat operator*(const Quat& qa, const Quat& qb) {
-        if (!qa.isValid()) {
-            ::mm::MMStdBase::mmPrint("qa[%f %f %f %f]\n", qa.x, qa.y, qa.z, qa.w);
-        }
-        if (!qb.isValid()) {
-            ::mm::MMStdBase::mmPrint("qb[%f %f %f %f]\n", qb.x, qb.y, qb.z, qb.w);
-        }
-        return Quat(qb.y * qa.z - qb.z * qa.y + qa.x * qb.w + qb.x * qa.w,
-                    qb.z * qa.x - qb.x * qa.z + qa.y * qb.w + qb.y * qa.w,
-                    qb.x * qa.y - qb.y * qa.x + qa.z * qb.w + qb.z * qa.w,
-                    qb.w * qa.w - qb.x * qa.x - qb.y * qa.y - qb.z * qa.z);
+        float32x4_t a = qa.vec();
+        float32x4_t b = qb.vec();
+        float32x4_t sign = {1.0f, 1.0f, 1.0f, -1.0f};
+        float32x4_t bw = swizzle(b, 3, 3, 3, 3);
+        float32x4_t bxyzx = swizzle(b, 0, 1, 2, 0);
+        float32x4_t azxyy = swizzle(a, 2, 0, 1, 1);
+        float32x4_t awwwx = swizzle(a, 3, 3, 3, 0);
+        float32x4_t r = vmulq_f32(a, bw);
+        r = vfmaq_f32(r, sign, vmulq_f32(bxyzx, awwwx));
+        float32x4_t byzxy = swizzle(b, 1, 2, 0, 1);
+        r = vfmaq_f32(r, sign, vmulq_f32(byzxy, azxyy));
+        float32x4_t bzxyz = swizzle(b, 2, 0, 1, 2);
+        float32x4_t ayzxz = swizzle(a, 1, 2, 0, 2);
+        r = vfmsq_f32(r, bzxyz, ayzxz);
+        return Quat(r);
+    }
+    // lanes i0..i3 of v (the name is not the original's): each half one byte table lookup (vqtbl1_u8, an 8-byte
+    // mask from .rodata.cst8: lbl_7100C2EBD8 (3,3), EB40 (2,0), EB08 (3,0), EB20 (1,2), EB50 (0,2)); a half within
+    // v's low 8 bytes, (1,1) or (0,1), the optimizer turns into a dup or nothing, as in the originals
+    static __attribute__((always_inline)) float32x4_t swizzle(float32x4_t v, int i0, int i1, int i2, int i3) {
+        uint8x16_t t = vreinterpretq_u8_f32(v);
+        uint8x8_t lo = {(uint8_t)(i0 * 4), (uint8_t)(i0 * 4 + 1), (uint8_t)(i0 * 4 + 2), (uint8_t)(i0 * 4 + 3),
+                        (uint8_t)(i1 * 4), (uint8_t)(i1 * 4 + 1), (uint8_t)(i1 * 4 + 2), (uint8_t)(i1 * 4 + 3)};
+        uint8x8_t hi = {(uint8_t)(i2 * 4), (uint8_t)(i2 * 4 + 1), (uint8_t)(i2 * 4 + 2), (uint8_t)(i2 * 4 + 3),
+                        (uint8_t)(i3 * 4), (uint8_t)(i3 * 4 + 1), (uint8_t)(i3 * 4 + 2), (uint8_t)(i3 * 4 + 3)};
+        return vreinterpretq_f32_u8(vcombine_u8(vqtbl1_u8(t, lo), vqtbl1_u8(t, hi)));
     }
 
     // anm::BlendUtil's blends: each component scaled, and summed (not rotations)
@@ -109,10 +129,18 @@ public:
     Quat operator*(float s) const { return Quat(x * s, y * s, z * s, w * s); }
     friend Quat operator*(float s, const Quat& q) { return Quat(s * q.x, s * q.y, s * q.z, s * q.w); }
 
-    float x;
-    float y;
-    float z;
-    float w;
+    // x..w share a union with a vector: the class is no homogeneous float aggregate, so an inline operator*
+    // result reaches its temporary as one `str q` (DynamicsUpdater::update), not `ext` + `stp d, d`
+    // (the member name v is not the original's)
+    union {
+        struct {
+            float x;
+            float y;
+            float z;
+            float w;
+        };
+        float32x4_t v;
+    };
 
     static const Quat zero;
     static const Quat identity;

@@ -14,12 +14,12 @@ public:
     // values for every camera before its own table, so they are the base's
     // CamFree's constructor passes its bool (Switch 2: CamFree(bool), the store comes first); the others none
     CamBase(bool focal = false) : m_focal(focal) {
-        pad_10.x = 0.0f;
-        pad_10.y = 1.0f;
-        pad_10.z = 2.0f;
-        pad_20.x = 0.0f;
-        pad_20.y = 1.0f;
-        pad_20.z = 1.0f;
+        m_pos.x = 0.0f;
+        m_pos.y = 1.0f;
+        m_pos.z = 2.0f;
+        m_tar.x = 0.0f;
+        m_tar.y = 1.0f;
+        m_tar.z = 1.0f;
         pad_30 = 40.0f;
         pad_34 = 0.0f;
         m_near = 0.5f;
@@ -38,8 +38,8 @@ public:
     // 0x10 and 0x20: two vectors, (0, 1, 2) and (0, 1, 1) from CamFree's constructor. mm::Vec3, so the class is
     // 16-aligned: the original's CamManager singleton is 0x100 bytes (its last member CamFree rounds up to 0x70), and
     // CamHands::setTar passes this+0x10 to DataManager::axis2tar as a const mm::Vec3&
-    mm::Vec3 pad_10;
-    mm::Vec3 pad_20;
+    mm::Vec3 m_pos;  // 0x10: the eye; CamHands' m_anmPos animates it. The name is not the original's
+    mm::Vec3 m_tar;  // 0x20: the target; CamHands' m_anmTar animates it. The name is not the original's
     float pad_30;  // 0x30: 40 from CamFree's constructor
     float pad_34;  // 0x34: 0 from CamFree's constructor
     // the near and far clip distances ScriptCamNearfar sets from EVT_nearfar; the name is not the original's

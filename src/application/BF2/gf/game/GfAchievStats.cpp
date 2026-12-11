@@ -131,7 +131,7 @@ void GfAchievStats::checkSellItemFromShop(unsigned int, unsigned int num, unsign
 
 void GfAchievStats::checkBladeActivate(unsigned int blade) {
     BladeCounts counts = {};
-    fn_710028AF64(counts, blade);
+    fn_71002E4B60(counts, blade);
     SCOM_ACHIEV_INC::createParty(38, counts.m_num);
     SCOM_ACHIEV_INC::createParty(39, counts.m_gender1);
     SCOM_ACHIEV_INC::createParty(40, counts.m_gender2);
@@ -145,7 +145,7 @@ void GfAchievStats::checkBladeActivate(unsigned int blade) {
     SCOM_ACHIEV_INC::createParty(48, counts.m_weaponType[6]);
 }
 
-void GfAchievStats::fn_710028AF64(BladeCounts& counts, unsigned int blade) {
+void GfAchievStats::fn_71002E4B60(BladeCounts& counts, unsigned int blade) {
     mm::mtl::FixedVector<unsigned short, 422> blades;
     GfDataBlade::getListParty(blades);
     GfDataBlade::getListReserver(blades);
@@ -252,7 +252,7 @@ void GfAchievStats::getAchievementAddCount(unsigned int& add, unsigned int& tota
 
 int GfAchievStats::getAchievementTotalCount(const AchievQuest& quest) {
     BladeCounts counts = {};
-    fn_710028AF64(counts, quest.m_blade);
+    fn_71002E4B60(counts, quest.m_blade);
     if (GfDataAchievement::getAchievementTotalFlgIndex8(quest.m_stats) >= 0 ||
         GfDataAchievement::getAchievementTotalFlgIndex32(quest.m_stats) >= 0) {
         return GfDataAchievement::getTotalCount(quest.m_stats);

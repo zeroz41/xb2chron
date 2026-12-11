@@ -230,11 +230,9 @@ void GfMenuObjCommonText::initialize() {
                 GfMenuItemAdapter::createFromList(select.searchChild(name.m_str), 3, s_pItemList, i, false);
             }
         }
-        {
-            GfMenuObjUtil::FitOption option;
-            option.m_keepScaleX = true;
-            GfMenuObjUtil::createFitPlugin(select.searchChild("IMG_select_item_bg"), select.searchChild("LAY_sel_item"), 0, 0x1C, option);
-        }
+        GfMenuObjUtil::FitOption option;
+        option.m_keepScaleX = true;
+        GfMenuObjUtil::createFitPlugin(select.searchChild("IMG_select_item_bg"), select.searchChild("LAY_sel_item"), 0, 0x1C, option);
         ui::UIObjectAcc(select.searchChild("IMG_select_item_bg")).setIgnoreSize(true);
         GfMenuObjUtil::createDockPlugin(select.searchChild("IMG_select_item_line_down"), select.searchChild("IMG_select_item_bg"), 3, mm::Pnt<short>(0, -23), 0);
         ui::UIObjectAcc(select.searchChild("IMG_select_item_line_down")).setIgnoreSize(true);
@@ -685,7 +683,8 @@ void GfMenuObjCommonText::MerListener::reciveEvent(const ui::EventData& event, u
             GfMenuObjUtil::FitOption option;
             option.m_addHalfSize = true;
             option.m_keepScaleX = true;
-            GfMenuObjUtil::createFitPlugin(acc.searchChild("IMG_dialog_mer_win"), acc.searchChild("LAY_dialog_mer_main"), 0, 0, option);
+            option.m_tallHeight = true;
+            GfMenuObjUtil::createFitPlugin(acc.searchChild("IMG_dialog_mer_win"), acc.searchChild("LAY_dialog_mer_main"), 0, 40, option);
         }
         {
             ui::UISelectObjList::CreateParam param;
@@ -829,9 +828,6 @@ void GfMenuObjCommonText::OwnerChangeListener::reciveEvent(const ui::EventData& 
         GfMenuObject::disableInput(acc.m_handle);
         m_shown = 0;
         break;
-    default:
-        UIObjectListener::reciveEvent(event, handle);
-        break;
     case 8: {
         int input = event.m_param1;
         if (input == 1 || input == 2) {
@@ -883,6 +879,9 @@ void GfMenuObjCommonText::OwnerChangeListener::reciveEvent(const ui::EventData& 
         m_shown = 0;
         break;
     }
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
     }
 }
 
@@ -936,10 +935,12 @@ void GfMenuObjCommonText::NumSelectListener::reciveEvent(const ui::EventData& ev
         break;
     case 0x21: {
         unsigned short kind = event.m_paramShort[0];
+        bool dispSecond = kind != 0;
+        bool dispFirst = kind == 0;
         ui::UIObjectAcc first(acc.searchChild("TXT_num_select_index@01"));
-        first.setDisp(kind == 0);
+        first.setDisp(dispFirst);
         ui::UIObjectAcc second(acc.searchChild("TXT_num_select_index@02"));
-        second.setDisp(kind != 0);
+        second.setDisp(dispSecond);
         m_owner->m_numSelectNumber1->setValue(0);
         m_owner->m_numSelectNumber1->setMin(event.m_paramShort[1]);
         m_owner->m_numSelectNumber1->setMax(event.m_paramShort[2]);
@@ -1025,7 +1026,7 @@ void GfMenuObjCommonText::KizunaListener::reciveEvent(const ui::EventData& event
     }
     case 0x21: {
         unsigned int condition = event.m_param0;
-        unsigned short title = event.m_param1;
+        unsigned short title = event.m_paramShort[2];
         mm::mtl::FixStr<32> name;
         GfMenuObject::setText(acc.searchChild("TXT_dialog_kizuna_title"), title);
         m_owner->m_driverList->clear();
@@ -1052,8 +1053,7 @@ void GfMenuObjCommonText::KizunaListener::reciveEvent(const ui::EventData& event
                         m_owner->m_driverList->addContents(info);
                         name.format("LAY_dialog_kizuna_dr@%02d", m_owner->m_driverList->getSize());
                     } else if (GfDataBlade::isBladeID(pc)) {
-                        MenuBladeInfo info;
-                        info.m_blade = pc;
+                        MenuBladeInfo info(pc);
                         m_owner->m_bladeList->addContents(info);
                         name.format("LAY_dialog_kizuna_bl@%02d", m_owner->m_bladeList->getSize());
                     } else {
@@ -1122,9 +1122,6 @@ void GfMenuObjCommonText::GetItemListener::reciveEvent(const ui::EventData& even
         GfMenuObject::disableInput(acc.m_handle);
         m_shown = 0;
         break;
-    default:
-        UIObjectListener::reciveEvent(event, handle);
-        break;
     case 8: {
         int input = event.m_param1;
         if (input == 1 || input == 2) {
@@ -1180,6 +1177,9 @@ void GfMenuObjCommonText::GetItemListener::reciveEvent(const ui::EventData& even
         m_shown = 0;
         break;
     }
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
     }
 }
 

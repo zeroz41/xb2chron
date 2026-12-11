@@ -30,7 +30,7 @@ ElementalComboManager::~ElementalComboManager() {
     if (BattleGlobal::sys()->m_elementalCombo.m_immortal == m_handle) {
         BattleGlobal::sys()->SetElementalComboImmortal(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1));
     }
-    if (BattleGlobal::sys()->pad_5d08 == m_handle && !BattleGlobal::sys()->pad_5d3f) {
+    if (BattleGlobal::sys()->pad_5d08 == m_handle && !BattleGlobal::sys()->m_uniteComboStarted) {
         BattleGlobal::sys()->DeleteUniteComboDirection();
     }
     DeleteBallEffect(-1);
@@ -102,7 +102,7 @@ void ElementalComboManager::ResetElementalComboData() {
     if (BattleGlobal::sys()->m_elementalCombo.m_immortal == m_handle) {
         BattleGlobal::sys()->SetElementalComboImmortal(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1));
     }
-    if (BattleGlobal::sys()->pad_5d08 == m_handle && !BattleGlobal::sys()->pad_5d3f) {
+    if (BattleGlobal::sys()->pad_5d08 == m_handle && !BattleGlobal::sys()->m_uniteComboStarted) {
         BattleGlobal::sys()->DeleteUniteComboDirection();
     }
     for (int i = 0; i < 3; ++i) {

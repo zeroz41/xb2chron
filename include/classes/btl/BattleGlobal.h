@@ -55,10 +55,10 @@ public:
     void SetElementalComboImmortal(gf::GF_OBJ_HANDLE* handle);
     void DeleteUniteComboDirection();
     // starts the unite combo direction registered for pad_5d30's character (Bdat 0x44 row pad_5d3d): its camera
-    // ("Camera" 1/2, pushed while "Waitf") and its slow motion ("Slow", "Slowf"); once (pad_5d3f)
+    // ("Camera" 1/2, pushed while "Waitf") and its slow motion ("Slow", "Slowf"); once (m_uniteComboStarted)
     void StartUniteComboDirection();
-    // the unite combo direction's frame: waits pad_5d2c (6 s) to start it, then shows its UI and voice at the row's
-    // "UIStartf"/"UIEndf"/"Voicef" frames (pad_5d3e bits) and deletes it once the camera has played and pad_5d28 ran
+    // the unite combo direction's frame: waits m_uniteComboStartWait (6 s) to start it, then shows its UI and voice at the row's
+    // "UIStartf"/"UIEndf"/"Voicef" frames (m_uniteComboSteps bits) and deletes it once the camera has played and pad_5d28 ran
     // out (or, without camera, once its slow motion ended)
     void UpdateUniteComboDirection(const fw::UpdateInfo& info);
     // sets the difficulty's rates (pad_5c04-pad_5c58) unless pad_bit1 is set or nothing changed (difficulty 4 again:
@@ -236,30 +236,30 @@ public:
     // the elements (bit element) of the final steps (stage above 2) reachable from step id through the children
     // pad_0[1-8] whose bit is in mask (BattleCharacter::AI_BladeChange), masked by it
     unsigned int GetElementalComboEffectFlag(int id, unsigned int mask) const;
-    bool IsFutureView() const;  // pad_5d54 != 0 (13 callers: BattleCharacter input/AI, CheckBattle, ...)
-    void ResetBGM();  // clears pad_83b2, sets pad_83b4 to 0xFF (BattleManager::CheckBattle)
-    // takes id (a row of BDAT table 0xB1) into pad_83b2 when none is held (pad_83b4 0xFF) or its "Priority" is
-    // above the held one's (kept in pad_83b4); whether it took it
+    bool IsFutureView() const;  // m_futureView != 0 (13 callers: BattleCharacter input/AI, CheckBattle, ...)
+    void ResetBGM();  // clears m_bgmID, sets m_bgmPriority to 0xFF (BattleManager::CheckBattle)
+    // takes id (a row of BDAT table 0xB1) into m_bgmID when none is held (m_bgmPriority 0xFF) or its "Priority" is
+    // above the held one's (kept in m_bgmPriority); whether it took it
     bool SetBGM(unsigned int id);
-    bool IsEndTutorialCondition(BTL_TUTORIAL_COND index) const;  // tests flag index of pad_83b8
-    void ClearEndTutorialConditionFlag(BTL_TUTORIAL_COND index);  // clears flag index of pad_83b8
-    void SetTutorialBattleFlag(int index);  // sets flag index of pad_83bc
+    bool IsEndTutorialCondition(BTL_TUTORIAL_COND index) const;  // tests flag index of m_endTutorialConditionFlags
+    void ClearEndTutorialConditionFlag(BTL_TUTORIAL_COND index);  // clears flag index of m_endTutorialConditionFlags
+    void SetTutorialBattleFlag(int index);  // sets flag index of m_tutorialBattleFlags
     bool CheckOnceSE(SE_ONCE_ID index) const;  // sets flag index of pad_83bf; false when it was set already
     bool IsEndFutureViewCoolTime() const;  // pad_5d60 <= 0
-    bool IsFutureViewEnemy(gf::GF_OBJ_HANDLE* handle) const;  // pad_5d54 != 0 and pad_5d48 is handle
-    bool IsFutureViewFilter() const;  // pad_5d54 in 3-7
+    bool IsFutureViewEnemy(gf::GF_OBJ_HANDLE* handle) const;  // m_futureView != 0 and pad_5d48 is handle
+    bool IsFutureViewFilter() const;  // m_futureView in 3-7
     bool IsKakuseiFinished() const;  // pad_bit18
     bool IsMindEyeFinished() const;  // pad_bit21
     void AddPartyPerfectAvoidNum(bool side, int add);  // adds to pad_83c0[!side], kept in 0-255 (CharacterParameter::SetBuff)
     bool UsePartyPerfectAvoid(bool side) const;
     void SwitchPlayerAutoOperate();
-    // the next ones read pad_5d9c (and do nothing, or answer false) while m_challengeAnySuccess is set
-    bool IsOCG() const;  // pad_5d9c != 0
-    void ResultOCG();  // raises pad_5d9c from 1-2 to 3
+    // the next ones read m_ocgState (and do nothing, or answer false) while m_challengeAnySuccess is set
+    bool IsOCG() const;  // m_ocgState != 0
+    void ResultOCG();  // raises m_ocgState from 1-2 to 3
     // closes the OCG menu, restores the battle BGM (or the challenge battle's) and resets the OCG state
     void EndOCG();
-    bool IsOCGResult() const;  // pad_5d9c > 2
-    void AddOCGDamage(int index, unsigned int add);  // adds to pad_5d78[index] (0-2) while pad_5d9c != 0
+    bool IsOCGResult() const;  // m_ocgState > 2
+    void AddOCGDamage(int index, unsigned int add);  // adds to pad_5d78[index] (0-2) while m_ocgState != 0
     bool IsOCGOrder(bool check) const;  // pad_bit22, or check and pad_5dc0 >= 0
     void StartOCG(float time, int index);
     // the bonuses for pad_5da0's count from Bdat 0x36 (DmgNum*, RecastNum*, ResistNum*)
@@ -271,7 +271,7 @@ public:
     bool IsMindEyeOrder(bool check) const;  // pad_bit20, or check and pad_5dbc >= 0
     // takes the party leader into m_leaderHandle and m_controlHandle; during a chain attack m_controlHandle becomes
     // the driver of the chain's group (ChainAttackManager::GetGroupIndex)
-    void SetupLeaderAndControlCharacterHandle();  // flips pad_bit50 while pad_bit49 is set
+    void SetupLeaderAndControlCharacterHandle();  // flips m_playerAutoOperate while m_validAutoMode is set
     void GetFutureViewArtsData(ARTS_DATA& data) const;  // DataManager's arts data for pad_5d68 (GfEnemyBattleProperty::Update)
     // the camera shake's adjustment, when there is a shake manager
     void ApplyBattleCameraAdjustment(mm::Vec3& pos, mm::Vec3& target);  // counts pad_83c0[!side] down; false when it was 0
@@ -526,7 +526,7 @@ public:
         unsigned int m_slowId;
     };  // 0x38 bytes (4 of tail padding)
     ElementalComboWork m_elementalCombo;
-    // ElementalComboManager deletes the unite combo direction when its character is this one, while pad_5d3f is
+    // ElementalComboManager deletes the unite combo direction when its character is this one, while m_uniteComboStarted is
     // clear (meaning unknown)
     gf::GF_OBJ_HANDLE* pad_5d08;
     // DeleteUniteComboDirection clears the BattleCharacter pad_EF5_0 of its character (meaning unknown)
@@ -535,9 +535,11 @@ public:
     ::mm::mtl::IntrusivePtr<fw::Camera> m_uniteComboCamera;
     // the next ones are what DeleteUniteComboDirection resets (meanings unknown)
     unsigned int pad_5d20;  // a slow-motion request id (DeleteUniteComboDirection deletes it)
-    float pad_5d24;  // UpdateUniteComboDirection's frame count (30 per second) since the start
+    // UpdateUniteComboDirection's frame count (30 per second) since the start (the name is not the original's)
+    float m_uniteComboFrame;
     float pad_5d28;  // StartUniteComboDirection: the camera's "Waitf" frames in seconds
-    float pad_5d2c;  // UpdateUniteComboDirection's time before the start (6 s)
+    // UpdateUniteComboDirection's time before the start (6 s) (the name is not the original's)
+    float m_uniteComboStartWait;
     // RegisterUniteComboDirection stores the next four (u16 stores); pad_5d30 is a character index (-1 when reset)
     short pad_5d30;
     unsigned short pad_5d32;
@@ -552,20 +554,24 @@ public:
     unsigned char pad_5d3b;
     unsigned char pad_5d3c;  // SomebodyPraise follows the direction from 3 up
     unsigned char pad_5d3d;  // StartUniteComboDirection's Bdat 0x44 row
-    unsigned char pad_5d3e;  // UpdateUniteComboDirection's done steps (bits 0-2)
-    bool pad_5d3f;  // see pad_5d08; StartUniteComboDirection sets it once started
+    // UpdateUniteComboDirection's done steps (bits 0-2) (the name is not the original's)
+    unsigned char m_uniteComboSteps;
+    // see pad_5d08; StartUniteComboDirection sets it once started (the name is not the original's)
+    bool m_uniteComboStarted;
     // a vision menu's context, released by hand as m_ocgContext is (NotifyMapChange; the name is not the original's)
     gf::GfMenuCallContext* m_visionContext;
-    // IsFutureViewEnemy compares its handle with it while pad_5d54 is non-zero
+    // IsFutureViewEnemy compares its handle with it while m_futureView is non-zero
     gf::GF_OBJ_HANDLE* pad_5d48;
     unsigned char pad_5d50[0x4];
     // non-zero while something runs that many BattleCharacter input/AI functions ask about (IsFutureView);
     // IsFutureViewFilter tests it for 3-7
-    int pad_5d54;
-    unsigned int pad_5d58;  // an attack record id (FutureViewButtonChllengeResultProc flags that record)
+    int m_futureView;  // (the name is not the original's)
+    // an attack record id (FutureViewButtonChllengeResultProc flags that record) (the name is not the original's)
+    unsigned int m_futureViewAttackID;
     unsigned char pad_5d5c[0x4];
     float pad_5d60;  // IsEndFutureViewCoolTime tests it for <= 0
-    int pad_5d64;  // FutureViewButtonChllengeResultProc acts only for this challenge id
+    // FutureViewButtonChllengeResultProc acts only for this challenge id (the name is not the original's)
+    int m_futureViewChallengeID;
     // an arts reference: data type in bits 0-2, arts id above (GetFutureViewArtsData asks DataManager::GetArtsData for it)
     unsigned short pad_5d68;
     unsigned char pad_5d6a;  // RegisterFutureView's last argument
@@ -579,13 +585,15 @@ public:
     gf::GfMenuCallContext* m_ocgContext;
     // the next ones are what EndOCG resets
     unsigned int pad_5d78[3];  // AddOCGDamage adds to an entry, up to 99999999
-    float pad_5d84;  // the time StartOCG sets; AddOCGTime adds to it, up to 99
-    float pad_5d88;  // the time AddOCGTime added so far, up to Bdat 0x36's AddTimeMax
+    float m_ocgTime;  // the time StartOCG sets; AddOCGTime adds to it, up to 99 (the name is not the original's)
+    // the time AddOCGTime added so far, up to Bdat 0x36's AddTimeMax (the name is not the original's)
+    float m_ocgAddTime;
     float pad_5d8c;  // SetupOCGBonus's rates (DmgNum*, RecastNum*, ResistNum*)
     float pad_5d90;
     float pad_5d94;
     unsigned int pad_5d98;
-    int pad_5d9c;  // IsOCG/DA8C/DAD8/DD4C read it while m_challengeAnySuccess is clear
+    // IsOCG/DA8C/DAD8/DD4C read it while m_challengeAnySuccess is clear (the name is not the original's)
+    int m_ocgState;
     unsigned short pad_5da0;  // AddOCGCount's count, up to 999
     unsigned short pad_5da2;  // SetupOCGBonus's levels (DmgNum*, RecastNum*, ResistNum*)
     unsigned short pad_5da4;
@@ -606,13 +614,16 @@ public:
     // the name is not the original's; the meaning of the indices is inferred from 1.0.0's InitializeNormalAttackArtsID)
     unsigned short m_normalAttackArtsID[32][50][3];
     unsigned short pad_8374[31];  // GetIraTalentArtsID reads entry id - 17
-    unsigned short pad_83b2;  // the id SetBGM took; ResetBGM clears it
-    unsigned char pad_83b4;  // its priority; ResetBGM sets it to 0xFF (none)
+    unsigned short m_bgmID;  // the id SetBGM took; ResetBGM clears it (the name is not the original's)
+    unsigned char m_bgmPriority;  // its priority; ResetBGM sets it to 0xFF (none) (the name is not the original's)
     unsigned char m_jingleRequest;  // RequestJingle (the name is not the original's)
     // pause flags by kind, 8 to a byte; IsPause(-1) asks for any (the name is not the original's)
     unsigned char m_pause[2];
-    unsigned char pad_83b8[4];  // flags by index, 8 to a byte (IsEndTutorialCondition tests, ClearEndTutorialConditionFlag clears)
-    unsigned char pad_83bc[3];  // flags by index, 8 to a byte (SetTutorialBattleFlag sets)
+    // flags by index, 8 to a byte (IsEndTutorialCondition tests, ClearEndTutorialConditionFlag clears) (the name is not
+    // the original's)
+    unsigned char m_endTutorialConditionFlags[4];
+    // flags by index, 8 to a byte (SetTutorialBattleFlag sets) (the name is not the original's)
+    unsigned char m_tutorialBattleFlags[3];
     mutable unsigned char pad_83bf[1];  // (mutable: 2.0.0's symbols make CheckOnceSE const) flags by index, 8 to a byte (CheckOnceSE tests and sets)
     mutable unsigned char pad_83c0[2];  // (mutable: 2.0.0's symbols make UsePartyPerfectAvoid const) two counters by side (AddPartyPerfectAvoidNum adds, UsePartyPerfectAvoid counts down)
     unsigned char pad_83c2;
@@ -691,7 +702,8 @@ public:
     // Utility::AI_IsKillChild returns it (the name is not the original's)
     bool m_killChild : 1;
     unsigned char : 1;
-    bool pad_bit35 : 1;  // IsButtonChallengeAutoSuccess holds while it is set
+    // IsButtonChallengeAutoSuccess holds while it is set (the name is not the original's)
+    bool m_buttonChallengeAutoSuccess : 1;
     bool pad_bit36 : 1;  // while set, BattleCharacter::CheckForceExit starts its blade change with type 3 (meaning unknown)
     unsigned char : 1;
     // EnemyParameter::BattleStart sets it for an enemy whose ChrEnArrange row has the Hikari flag; meaning unknown
@@ -716,8 +728,10 @@ public:
     // set once PlayErrorSE played its sound, which it then does not play again (the name is not the original's)
     bool m_errorSePlayed : 1;
     bool pad_bit48 : 1;
-    bool pad_bit49 : 1;  // IsValidAutoMode returns it; IsPlayerAutoOperate asks for it with pad_bit50
-    bool pad_bit50 : 1;
+    // IsValidAutoMode returns it; IsPlayerAutoOperate asks for it with m_playerAutoOperate (the name is not the
+    // original's)
+    bool m_validAutoMode : 1;
+    bool m_playerAutoOperate : 1;  // SwitchPlayerAutoOperate flips it (the name is not the original's)
     // while set, DataManager::SetPartyGauge does not raise the party gauge (meaning unknown)
     bool pad_bit51 : 1;
     bool pad_bit52 : 1;  // ResetTutorialByBattleEnd sets it (meaning unknown)

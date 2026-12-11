@@ -4,6 +4,7 @@
 #include "mm/Vec3.h"
 #include "grlib/CGLibVtxInstans.h"
 #include "ml/DrResMdoSeamMemMan.h"
+#include "ml/DrResMdoVertex.h"
 #include "mtl/MemManager.h"
 
 namespace grlib { class CGLibTriUniformArray; }
@@ -44,6 +45,28 @@ struct MdsSeamBaseMapHead {
     unsigned int m_extOfs;  // 0x2C: their fourth data block
 };
 
+// one entry of DrResMdoSeamWrkBase's vertex list (0x18 bytes: setupWork constructs them 0x18 apart). 2.0.0 names the
+// class and its members release(), changeMemVertex() and setupVertex(int, DrResMdoSeamMemObj*); the field names are
+// not the original's.
+class DrResMdoSeamWrkBaseVertex {
+public:
+    DrResMdoSeamWrkBaseVertex();  // out of line (0x71008889F0, called by DrResMdoSeamWrkBase::setupWork)
+    // deletes the vertex set and forgets the block (2.0.0's release(): DrResMdoSeamWrkBase::release inlines it)
+    void release() {
+        if (m_vertex != nullptr) {
+            delete m_vertex;
+            m_vertex = nullptr;
+        }
+        m_memObj = nullptr;
+    }
+    // rebuilds the vertex set on the block's data (2.0.0's changeMemVertex())
+    void changeMemVertex() { m_vertex->changeMemVertex(m_memObj->m_pData); }
+
+    DrResMdoSeamMemObj* m_memObj;  // 0x0: cleared by release; releaseCache hands it back to the map
+    DrResMdoVertex* m_vertex;      // 0x8
+    int m_no;                      // 0x10: setupVertex's index (2.0.0)
+};
+
 // table 0x7100B7DB00
 // 0x8/0x10 are DrResChankList node links (a base, as in DrResMdoSeamWrkEnv: the constructor zeroes them before it
 // stores the table; DrMdoCtlSeam::setupSeamMapHead chains the works through them).
@@ -79,13 +102,6 @@ public:
     void setupWork(MdoWrkMatRes* matRes, grlib::CGLibTriUniformArray* triArray, mtl::ALLOC_HANDLE handle,
                    DrMdoCtlSeamBaseMap* ctl, const MdsSeamBaseMapHead* head, unsigned int);
     void setVertexCache(unsigned int cacheIdx, DrResMdoSeamMemObj* memObj, int param, DrMdoCtlSeamBaseMap* ctl);
-
-    // one entry of the vertex list release walks (the names are not the original's)
-    struct VertexEntry {
-        DrResMdoSeamMemObj* memObj;  // cleared by release; releaseCache hands it back to the map
-        DrResMdoVertex* vertex;
-        unsigned char pad_10[0x8];
-    };
 
     // a model of the base map (0x28 bytes): m_mdlNo and, with bit 9 of m_cacheFlags, m_altMdlNo index
     // MdoWrkMatRes::m_pMdlTop and m_mdlVertex (the names are not the original's)
@@ -159,7 +175,7 @@ public:
     unsigned char pad_60[0x8];
     MdoWrkMatRes* m_matRes;  // 0x68: setupWork's matRes, freed by release (the name is not the original's)
     void* m_matWork;  // 0x70: freed by release (the name is not the original's)
-    VertexEntry* m_vertexList;  // 0x78: m_vertexNum entries (the name is not the original's)
+    DrResMdoSeamWrkBaseVertex* m_vertexList;  // 0x78: m_vertexNum entries (the name is not the original's)
     unsigned char pad_80[0x4];
     int m_dataIdx;  // 0x84: its m_mapEntry's index (DrMdoCtlSeamRead::callBaseMapStream; the name is not the original's)
     unsigned char pad_88[0x10];

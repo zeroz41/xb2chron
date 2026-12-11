@@ -81,7 +81,7 @@ void TaskFieldSensor::update(BlackBoardField& bb) {
         bb.m_noticeTimer -= bb.m_updateInfo->m_deltaTime;
         if (bb.m_noticeTimer <= 0.0f) {
             MsgPcFieldHighJump msg;
-            GfObj* obj = static_cast<GfObj*>(property->m_owner);
+            GfObj* obj = property->getObj();
             obj->sendMessage(obj, msg);
             if (msg.m_accepted || bb.m_noticeTimer <= -5.0f) {
                 bb.m_flags &= ~0x40;
@@ -91,7 +91,7 @@ void TaskFieldSensor::update(BlackBoardField& bb) {
         bb.m_noticeTimer -= bb.m_updateInfo->m_deltaTime;
         if (bb.m_noticeTimer <= 0.0f) {
             MsgPcFieldWaterWarp msg;
-            GfObj* obj = static_cast<GfObj*>(property->m_owner);
+            GfObj* obj = property->getObj();
             obj->sendMessage(obj, msg);
             if (msg.m_accepted || bb.m_noticeTimer <= -5.0f) {
                 bb.m_flags &= ~0x80;
@@ -101,7 +101,7 @@ void TaskFieldSensor::update(BlackBoardField& bb) {
         bb.m_noticeTimer -= bb.m_updateInfo->m_deltaTime;
         if (bb.m_noticeTimer <= 0.0f) {
             MsgPcFieldWaterWarpBuddy msg;
-            GfObj* obj = static_cast<GfObj*>(property->m_owner);
+            GfObj* obj = property->getObj();
             obj->sendMessage(obj, msg);
             if (msg.m_accepted || bb.m_noticeTimer <= -5.0f) {
                 bb.m_flags &= ~0x200;

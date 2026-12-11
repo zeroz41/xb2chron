@@ -17,6 +17,9 @@ public:
     virtual bool initialize();  // slot 2
     virtual bool finalize();  // slot 3
     void tail();
+    // Switch 2: Framework::tail's call on frames the DevGraph gate skips: unless the virtual at slot 7 (isFinalized)
+    // holds and while a layer manager exists, it only advances layer::LayerManager::s_nTriIdx (0, 1, 2, 0, ...)
+    void fn_71001845F0();
 
     layer::LayerManager* m_layerManager;  // initialize creates it, finalize deletes it; the name is not the original's
 };

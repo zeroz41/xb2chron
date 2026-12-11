@@ -153,9 +153,10 @@ inline float DrEnvironmentAnim::getHermiteAttr(const LgtAnimInf* info, float fra
             float t = (frame - prevFrame) / range;
             float t2 = t * t;
             float t3 = t * t2;
-            float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;
+            float t2x3 = 3.0f * t2;
+            float h00 = 2.0f * t3 - t2x3 + 1.0f;
             float h10 = t3 - 2.0f * t2 + t;
-            float h01 = 3.0f * t2 - 2.0f * t3;
+            float h01 = t2x3 - 2.0f * t3;
             float h11 = t3 - t2;
             return prev->m_value * h00 + prev->m_outTangent * h10 + key->m_value * h01 + key->m_inTangent * h11;
         }
@@ -528,8 +529,8 @@ void DrEnvironmentObjLgt::resourceInit() {
 void DrEnvironmentObjLgt::setupPoint(DrEnvironmentLgtList* list, DrLightObjPnt* light, const LgtObjData* data,
                                      const LgtPosData* pos) {
     mm::Col3 col(data->m_color[0], data->m_color[1], data->m_color[2]);
-    float g = col.g * data->m_intensity;
     float r = col.r * data->m_intensity;
+    float g = col.g * data->m_intensity;
     float b = col.b * data->m_intensity;
     const LgtParamData* param =
         reinterpret_cast<const LgtParamData*>(static_cast<const char*>(m_resource) + data->m_paramOfs);
@@ -596,7 +597,7 @@ void DrEnvironmentObjLgt::setupSpot(DrEnvironmentLgtList* list, DrLightObjSpt* l
         light->m_flags |= DrLightObj::FLAG_SUBTRACT;
     }
     light->m_lightParam2 = param->m_lightParam2;
-    light->pad_e0 = param->m_speIntensity;
+    light->m_penumbraRate = param->m_speIntensity;
     light->m_spotParam = param->m_spotParam;
     list->m_light = light;
 }
@@ -816,10 +817,9 @@ bool DrEnvironmentObjLgt::callback_Chk_Ambinet_Directional(DrEnvironmentLgtList*
                                                            const LgtObjData* data) {
     if (data->m_flags & 1) {
         const LgtPosData* pos = list->m_posData;
-        float dx = m_viewPos.x - pos->m_pos[0];
-        float dy = m_viewPos.y - pos->m_pos[1];
-        float dz = m_viewPos.z - pos->m_pos[2];
-        if (dx * dx + dy * dy + dz * dz > pos->m_radius * pos->m_radius) {
+        // Switch 2 subtracts the light's position as one vector (its fourth lane is m_radius)
+        mm::Vec3 d = m_viewPos - *reinterpret_cast<const mm::Vec3*>(pos->m_pos);
+        if (d.dot(d) > pos->m_radius * pos->m_radius) {
             return false;
         }
     }
@@ -997,8 +997,14 @@ bool DrLightObj::isCacheShadow() const {
     return (m_flags & FLAG_CACHE_SHADOW) != 0;
 }
 
+DrLightObjAmb::DrLightObjAmb(DrPixlMan* pixlMan) : DrLightObj(pixlMan) {}
+
 DrLightObjAmb::~DrLightObjAmb() {
     ;
+}
+
+DrLightObjDir::DrLightObjDir(DrPixlMan* pixlMan) : DrLightObj(pixlMan) {
+    initDir();
 }
 
 void DrLightObjDir::deleteDirShadow() {
@@ -1016,6 +1022,10 @@ void DrLightObjDir::releaseDir() {
 
 DrLightObjDir::~DrLightObjDir() {
     releaseDir();
+}
+
+DrLightObjPnt::DrLightObjPnt(DrPixlMan* pixlMan) : DrLightObj(pixlMan) {
+    initPnt();
 }
 
 void DrLightObjPnt::deletePntShadow() {
@@ -1093,11 +1103,13 @@ void MemHandlebaseAllocator::deallocate(void* memory) {
     }
 }
 
+DrIrrVolSector::~DrIrrVolSector() {}
+
 DrIrrVolCascade::~DrIrrVolCascade() {
     for (int i = 0; i < BLOCK_NUM; ++i) {
-        if (m_blocks[i] != nullptr) {
-            delete m_blocks[i];
-            m_blocks[i] = nullptr;
+        if (m_sectors[i] != nullptr) {
+            delete m_sectors[i];
+            m_sectors[i] = nullptr;
         }
     }
     memset(m_blockInfo, 0, sizeof(m_blockInfo));
@@ -1208,6 +1220,25 @@ void DrLightMan::releaseFastLight() {
     }
 }
 
+DrEnvironmentObjLgt::DrEnvironmentObjLgt(const void* resource, DrMan* drMan, DrLightMan* lightMan, DrFogMan* fogMan,
+                                         int lgtArg)
+    : DrEnvironmentObj(drMan, lightMan, fogMan) {
+    m_lgtArg = lgtArg;
+    m_work2 = nullptr;
+    m_captureMode = 0;
+    m_ambLgt = nullptr;
+    m_work3 = nullptr;
+    m_work4 = nullptr;
+    m_fogData = nullptr;
+    m_posTree = nullptr;
+    m_resource = resource;
+    m_weatherNum = 0;
+    m_lgtData = nullptr;
+    memset(&m_dirLgt, 0, 0x20);
+    memset(m_lgtArrayNum, 0, 0x20);
+    m_updateReq = 1;
+}
+
 void DrEnvironmentObjLgt::callback_Ren_Point(DrLightObj* light, DrShdLgtMan* shdLgtMan) {
     DrAPGxType::setupCullingFront();
     DrAPGxType::setupDepthContl(1, 1, 3);
@@ -1289,58 +1320,6 @@ void (DrEnvironmentObjLgt::*DrEnvironmentObjLgt::s_pCallFogCall[1])(DrFogObjGbl*
     &DrEnvironmentObjLgt::callback_Fog_Gbl,
 };
 
-// --- DrGlobalIBLPack ---
-bool DrGlobalIBLPack::checkFileType(const void* data) {
-    const GlobalIBLFileHeader* header = static_cast<const GlobalIBLFileHeader*>(data);
-    if (header->m_magic != 0x4C424947) {  // "GIBL"
-        return false;
-    }
-    return header->m_version == 10100 || header->m_version == 20000;
-}
-
-DrGlobalIBLPack::DrGlobalIBLPack(const void* data, int viewIdx)
-    : m_prev(nullptr), m_next(nullptr), m_viewIdx(viewIdx), m_data(data), m_flags(0), m_prevFlags(0),
-      m_captureMode(1) {}
-
-DrGlobalIBLPack::~DrGlobalIBLPack() {
-    for (unsigned int i = 0; i < m_lights.size(); ++i) {
-        if (m_lights[i] != nullptr) {
-            delete m_lights[i];
-            m_lights[i] = nullptr;
-        }
-    }
-    m_lights.destroy();
-    m_memPool.release();
-}
-
-void DrGlobalIBLPack::release() {
-    DrMan* man = DrMan::getIns();
-    for (unsigned int i = 0; i < m_lights.size(); ++i) {
-        man->m_lightMan->m_shdLgtMan->m_pGlobalIBL->removeObj(m_lights[i], m_viewIdx);
-    }
-}
-
-void DrGlobalIBLPack::update() {
-    DrMan* man = DrMan::getIns();
-    if ((m_flags ^ m_prevFlags) & FLAG_HIDE) {
-        if (m_flags & FLAG_HIDE) {
-            for (unsigned int i = 0; i < m_lights.size(); ++i) {
-                man->m_lightMan->m_shdLgtMan->m_pGlobalIBL->removeObj(m_lights[i], m_viewIdx);
-            }
-        } else {
-            for (unsigned int i = 0; i < m_lights.size(); ++i) {
-                man->m_lightMan->m_shdLgtMan->m_pGlobalIBL->addObj(m_lights[i], m_viewIdx);
-            }
-        }
-    }
-    if (!(m_flags & FLAG_HIDE)) {
-        for (unsigned int i = 0; i < m_lights.size(); ++i) {
-            m_lights[i]->update();
-        }
-    }
-    m_prevFlags = m_flags;
-}
-
 // --- DrLightObjGlobalIBL ---
 DrLightObjGlobalIBL::DrLightObjGlobalIBL()
     : pad_0(nullptr), m_version(0), pad_10(0), pad_18(0), pad_48(0), pad_50(mm::Vec3::zero), pad_60(mm::Vec3::zero),
@@ -1392,6 +1371,22 @@ bool DrFogMan::isFogOn() const {
 }
 
 // --- DrLightMan ---
+DrLightObjAmb* DrLightMan::createAmbLight() {
+    CS lock(*DrMan::getCriticalSection());
+    DrLightObjAmb* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjAmb(m_drMan->m_pixlMan);
+    m_stockList[DrLightObj::TYPE_AMB][DrMan::s_nDblStockIdx].append(light);
+    m_ambNum++;
+    return light;
+}
+
+DrLightObjDir* DrLightMan::createDirLight() {
+    CS lock(*DrMan::getCriticalSection());
+    DrLightObjDir* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjDir(m_drMan->m_pixlMan);
+    m_stockList[DrLightObj::TYPE_DIR][DrMan::s_nDblStockIdx].append(light);
+    m_dirNum++;
+    return light;
+}
+
 DrLightMan::~DrLightMan() {
     releaseAll();
 }
@@ -1586,6 +1581,20 @@ void DrLightMan::updateAfterSpt() {
     } while (obj != nullptr);
 }
 
+DrLightObjPnt* DrLightMan::createInstantPntLight() {
+    DrLightObjPnt* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjPnt(m_drMan->m_pixlMan);
+    m_instantPntList.append(light);
+    m_instantPntNum++;
+    return light;
+}
+
+DrLightObjSpt* DrLightMan::createInstantSptLight() {
+    DrLightObjSpt* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjSpt(m_drMan->m_pixlMan);
+    m_instantSptList.append(light);
+    m_instantSptNum++;
+    return light;
+}
+
 void DrLightMan::releaseInstantPntLight(DrLightObjPnt* light) {
     // Switch 2 marks the light released in all three stocks at once (the original sets 0x70000)
     for (int i = 0; i < 3; i++) {
@@ -1676,6 +1685,25 @@ void DrLightObjDir::update(DrLightMan*) {
 }
 
 // --- DrIBLColiAcc ---
+DrIBLColiAcc::DrIBLColiAcc(const void* res, mtl::ALLOC_HANDLE handle) {
+    const DrIBLObj::ResHeader* header = static_cast<const DrIBLObj::ResHeader*>(res);
+    const unsigned char* data = static_cast<const unsigned char*>(res);
+    m_res = data;
+    m_prims = reinterpret_cast<const _IBLPrimHeader*>(data + header->primOfs);
+    if (header->treeNum != 0) {
+        m_tree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->treeOfs);
+    }
+    if (header->invalidTreeNum != 0) {
+        m_invalidTree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->invalidTreeOfs);
+    }
+    m_bits.initialize(mtl::MemManager::getAllocator(handle), header->num);
+    m_bits.clrLocal();
+}
+
+DrIBLColiAcc::~DrIBLColiAcc() {
+    m_bits.destroy();
+}
+
 void DrIBLColiAcc::testTreeInvalidColi(const _EnvColiListTreeData* tree, const mm::Vec3& pos, float range) {
     if (tree->max[0] + range < pos.x || tree->min[0] - range > pos.x || tree->max[2] + range < pos.z ||
         tree->min[2] - range > pos.z || tree->max[1] + range < pos.y || tree->min[1] - range > pos.y) {
@@ -1749,13 +1777,13 @@ bool DrIBLColiAcc::envcoli_box(const unsigned char* data, const mm::Vec3& pos, f
     return -d[17] - range <= t;
 }
 
+// Switch 2 subtracts each shape's centre from pos as one vector (DrCalcClipObj::clipcoli_notrot_box's form); the
+// centre's fourth lane is the bounding radius
 bool DrIBLColiAcc::envcoli_sphere(const unsigned char* data, const mm::Vec3& pos, float range) {
     const float* d = reinterpret_cast<const float*>(data);
-    float dx = pos.x - d[0];
-    float dy = pos.y - d[1];
-    float dz = pos.z - d[2];
+    mm::Vec3 v = pos - *reinterpret_cast<const mm::Vec3*>(d);
     float r = d[3] + range;
-    return dx * dx + dy * dy + dz * dz <= r * r;
+    return v.dot(v) <= r * r;
 }
 
 bool DrIBLColiAcc::envcoli_cylinder(const unsigned char* data, const mm::Vec3& pos, float range) {
@@ -1776,28 +1804,24 @@ bool DrIBLColiAcc::envcoli_cylinder(const unsigned char* data, const mm::Vec3& p
 
 bool DrIBLColiAcc::envcoli_notrot_box(const unsigned char* data, const mm::Vec3& pos, float range) {
     const float* d = reinterpret_cast<const float*>(data);
-    float dx = pos.x - d[0];
-    float dy = pos.y - d[1];
-    float dz = pos.z - d[2];
+    mm::Vec3 v = pos - *reinterpret_cast<const mm::Vec3*>(d);
     float r = d[3] + range;
-    if (!(dx * dx + dy * dy + dz * dz <= r * r)) return false;
-    if (!(d[4] + range >= dx)) return false;
-    if (!(-d[4] - range <= dx)) return false;
-    if (!(d[6] + range >= dz)) return false;
-    if (!(-d[6] - range <= dz)) return false;
-    if (!(d[5] + range >= dy)) return false;
-    return -d[5] - range <= dy;
+    if (!(v.dot(v) <= r * r)) return false;
+    if (!(d[4] + range >= v.x)) return false;
+    if (!(-d[4] - range <= v.x)) return false;
+    if (!(d[6] + range >= v.z)) return false;
+    if (!(-d[6] - range <= v.z)) return false;
+    if (!(d[5] + range >= v.y)) return false;
+    return -d[5] - range <= v.y;
 }
 
 bool DrIBLColiAcc::envcoli_notrot_cylinder(const unsigned char* data, const mm::Vec3& pos, float range) {
     const float* d = reinterpret_cast<const float*>(data);
-    float dy = pos.y - d[1];
-    if (!(d[4] + range >= dy)) return false;
-    if (!(-d[4] - range <= dy)) return false;
-    float dx = pos.x - d[0];
-    float dz = pos.z - d[2];
+    mm::Vec3 v = pos - *reinterpret_cast<const mm::Vec3*>(d);
+    if (!(d[4] + range >= v.y)) return false;
+    if (!(-d[4] - range <= v.y)) return false;
     float r = d[3] + range;
-    return dx * dx + dz * dz <= r * r;
+    return v.lengthSqXZ() <= r * r;
 }
 
 DrIBLMan::DrIBLMan(DrMan* drMan, int view) : m_drMan(drMan), m_view(view) {

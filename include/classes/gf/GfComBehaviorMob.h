@@ -121,11 +121,12 @@ public:
         float m_approachDistSq;
     };
     BdatInfo m_bdatInfo;
-    navi::NvmshAcObj* pad_a8;  // cleanup hands it back to the navigation manager
+    navi::NvmshAcObj* m_navObj;  // cleanup hands it back to the navigation manager (the name is not the original's)
     int pad_b0;
     void* pad_b8;  // mob::StateMove::isCondMatch: the state may run while it is set
     gmk::GmkSquadNavi m_squadNavi;  // isSquadMember reads it (the name is not the original's)
-    mm::Vec3 pad_100;  // what it answers MsgObjectGetVelocity (0x1000049) with
+    // what it answers MsgObjectGetVelocity (0x1000049) with (the name is not the original's)
+    mm::Vec3 m_velocity;
     // mob::StateSquadMember::seqUpdateIdle starts moving once the owner is pad_18 away from it on the ground plane
     mm::Vec3 m_goalPos;  // where it walks to (setGoalPos; the name is not the original's)
     // StateReaction<GfComBehaviorMob>::onLeave hands its saved rotation back to it (the name is not the original's)

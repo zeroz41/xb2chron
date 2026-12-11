@@ -1,22 +1,20 @@
 #ifndef ML_MDSPOSKEEPDATA_H
 #define ML_MDSPOSKEEPDATA_H
 
-#include "classes/ml/threadval.h"
+#include "mm/Mat44.h"
 
 namespace ml {
-// SW2: what a DrResMdoPos keeps (its constructor takes one), 0xD90 bytes: DrResMdoInstAnmObj's setup (0x710087C6C0)
-// builds m_keepNum of them in its work with 0x710087A230 and hands entry i to DrResMdoPos i; its release destroys
-// them, and only the per-thread value at 0x90 has a destructor
-struct MdsPosKeepData {  // 0xD90 (release strides by it)
-    // the per-thread value: 0x200 bytes, 16-aligned (its copies are 0x210 apart and the threadval's m_entered sits
-    // at 0xC90 of it); the struct and its name are not the original's
-    struct KEEP_INFO {
-        alignas(16) unsigned char pad_0[0x200];
-    };
-
-    unsigned char pad_0[0x90];
-    threadval<KEEP_INFO> m_value;  // 0x90 (the name is not the original's)
-    unsigned char pad_D40[0x50];
+// A position's keep data in the model resource (0x70 bytes: DrResMdoInstAnmObj's setup strides by it). 2.0.0 names
+// the type (DrResMdoPos(const MdsPosKeepData*), DrResMdoPosInstAnm's constructor's third argument); the position
+// animation keeps a copy that a DrResMdoPos points at. Field names are not the original's.
+struct MdsPosKeepData {
+    mm::Mat44 matrix;               // 0x0
+    unsigned char pad_40[0xC];
+    float radius;                   // 0x4C: times the matrix's z-axis length gives the copy's radius
+    // 0x50: setup/update transform it by the matrix into the copy's center. Plain floats, not an mm::Vec3: the
+    // constructor 0x710087A230 copies the whole keep data in 8-byte words, where an mm::Vec3 copies x, y, z apart
+    float center[3];
+    unsigned char pad_5C[0x14];
 };
 }  // namespace ml
 

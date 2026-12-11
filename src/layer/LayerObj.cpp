@@ -479,6 +479,53 @@ bool LayerActBase::actcmd_numrot(const unsigned char*& cmd) {
     cmd += 12;
     return wait;
 }
+bool LayerActBase::actcmd_mulcol(const unsigned char*& cmd) {
+    const ActionWork* data = m_actionData;
+    bool wait = true;
+    if (data->m_stepSec != 0.0f) {
+        const float* arg = reinterpret_cast<const float*>(cmd);
+        mm::Col4& init = m_initParam.m_color.m_mulCol;
+        mm::Col4 col;
+        if (arg[5] <= data->m_runningSec) {
+            col = mm::Col4(arg[1], arg[2], arg[3], arg[4]);
+            wait = false;
+        } else {
+            float rate = 1.0f / ((arg[5] - data->m_runningSec) * data->m_stepRate);
+            rate = 1.0f < rate ? 1.0f : rate;
+            col.r = init.r + (arg[1] - init.r) * rate;
+            col.g = init.g + (arg[2] - init.g) * rate;
+            col.b = init.b + (arg[3] - init.b) * rate;
+            col.a = init.a + (arg[4] - init.a) * rate;
+        }
+        init = col;
+        m_work.m_cpu->m_value.m_param.m_color.m_mulCol = col;
+    }
+    cmd += 24;
+    return wait;
+}
+bool LayerActBase::actcmd_addcol(const unsigned char*& cmd) {
+    const ActionWork* data = m_actionData;
+    bool wait = true;
+    if (data->m_stepSec != 0.0f) {
+        const float* arg = reinterpret_cast<const float*>(cmd);
+        mm::Col3& init = m_initParam.m_color.m_addCol;
+        mm::Col3 col;
+        if (arg[4] <= data->m_runningSec) {
+            col = mm::Col3(arg[1], arg[2], arg[3]);
+            wait = false;
+        } else {
+            float rate = 1.0f / ((arg[4] - data->m_runningSec) * data->m_stepRate);
+            rate = 1.0f < rate ? 1.0f : rate;
+            col.r = init.r + (arg[1] - init.r) * rate;
+            col.g = init.g + (arg[2] - init.g) * rate;
+            col.b = init.b + (arg[3] - init.b) * rate;
+        }
+        init = col;
+        m_work.m_cpu->m_value.m_param.m_color.m_addCol = col;
+    }
+    cmd += 20;
+    return wait;
+}
 bool LayerActBase::actcmd_priority(const unsigned char*& cmd) {
     m_work.m_cpu->m_value.m_priority = reinterpret_cast<const unsigned short*>(cmd)[1];
     cmd += 4;
@@ -504,8 +551,11 @@ void LayerActDef::updatePartsAction(const LyrActionData* action) {
     const unsigned char* cmd = m_actionData->m_data + action->m_cmdOfs;
     int i = 0;
     bool wait = false;
-    for (; i < action->m_cmdNum; i++) {
-        wait |= (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+    // the count steps before the result is merged (the original's order)
+    while (i < action->m_cmdNum) {
+        bool cmdWait = (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+        i++;
+        wait |= cmdWait;
     }
     ActionWork* work = m_actionData;
     if (work->m_stepSec != 0.0f) {
@@ -513,6 +563,7 @@ void LayerActDef::updatePartsAction(const LyrActionData* action) {
         if ((this->*s_pCallActEnd[running->m_endType])(running, wait)) {
             if (running->m_flags & LyrActionData::FLAG_LOOP) {
                 m_actionData->m_runningSec = 0.0f;
+                m_actionData->m_minNextSec = 0.0f;
                 m_actionData->m_runningIdx = running->m_nextIdx;
             } else {
                 m_stateFlags &= ~STATE_PARTS_ACTION;
@@ -566,8 +617,11 @@ void LayerActLayout::updatePartsAction(const LyrActionData* action) {
     const unsigned char* cmd = m_actionData->m_data + action->m_cmdOfs;
     int i = 0;
     bool wait = false;
-    for (; i < action->m_cmdNum; i++) {
-        wait |= (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+    // the count steps before the result is merged (the original's order)
+    while (i < action->m_cmdNum) {
+        bool cmdWait = (this->*s_pCallActCmd[*reinterpret_cast<const unsigned short*>(cmd)])(cmd);
+        i++;
+        wait |= cmdWait;
     }
     ActionWork* work = m_actionData;
     if (work->m_stepSec != 0.0f) {
@@ -575,6 +629,7 @@ void LayerActLayout::updatePartsAction(const LyrActionData* action) {
         if ((this->*s_pCallActEnd[running->m_endType])(running, wait)) {
             if (running->m_flags & LyrActionData::FLAG_LOOP) {
                 m_actionData->m_runningSec = 0.0f;
+                m_actionData->m_minNextSec = 0.0f;
                 m_actionData->m_runningIdx = running->m_nextIdx;
             } else {
                 m_stateFlags &= ~STATE_PARTS_ACTION;
@@ -776,6 +831,16 @@ LayerBase* LayerObjManager::createObj(const void* resource) {
     LayerBase* obj = createStaticObj(resource);
     m_setupList[LayerManager::s_nStkIdx].addListNotNull(obj);
     return obj;
+}
+LayerBase* LayerObjManager::createStaticObj(const void* resource) {
+    const LyrFormatHeader* header = static_cast<const LyrFormatHeader*>(resource);
+    if (header->m_magic == 'DHAL' && header->m_version == 10001) {
+        return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopDef(resource);
+    }
+    if (header->m_magic == 'SPAL' && header->m_version == 10001) {
+        return new (mm::mtl::PtrSingleton<LayerManager>::sys()->m_workHandle, nullptr, 0) LayerObjTopLayout(resource);
+    }
+    return nullptr;
 }
 LayerBase* LayerObjManager::createMaskObj(const void* resource) {
     ml::CS cs(getCriticalSection());
@@ -1010,8 +1075,8 @@ void LayerObjPlace::placeReset_Srt(LayerResNode* node) {
     node->m_scl.x = node->m_scl.y = 1.0f;
 }
 void LayerObjPlace::placeReset_Pos_Srt(LayerResNode* node) {
-    node->m_pos = LayerResNode::Pair(0.0f, 0.0f);
-    node->m_scl = LayerResNode::Pair(1.0f, 1.0f);
+    node->m_pos.x = node->m_pos.y = 0.0f;
+    node->m_scl.x = node->m_scl.y = 1.0f;
     node->m_rot = LayerResNode::Pair(0.0f, 0.0f);
 }
 void LayerObjPlace::placeReset_Col(LayerResNode* node) {
@@ -1348,12 +1413,22 @@ void LayerObjTopFont::finalRender() {
         shdManager->renderInstaceQuadsIndex(m_work->m_iconNum);
     }
 }
+LayerObjTopLayout::LayerObjTopLayout(const void* resource) : m_sortObj(this) {
+    m_objType = 3;
+    m_stateFlags |= STATE_DISP;
+    workLayoutCreate(resource);
+}
+LayerObjTopLayout::LayerObjTopLayout() : m_sortObj(this) {
+    m_objType = 3;
+    m_stateFlags |= STATE_DISP;
+}
 LayerObjTopLayout::~LayerObjTopLayout() {
     baseRelease();
     workLayoutRelease();
     m_objList.deleteAll();
     m_childList[0].deleteAll();
     m_childList[1].deleteAll();
+    m_childList[2].deleteAll();
 }
 void LayerObjTopLayout::workLayoutCreate(const void* resource) {
     m_resData = resource;
@@ -1825,7 +1900,13 @@ void LayerObjTopTexObj::applyParams(const LayerRenderView* view, const LayerResM
     m_dispInfo.m_minX = m_dispInfo.m_minY = -100000.0f;
     m_dispInfo.m_maxX = m_dispInfo.m_maxY = 100000.0f;
     LayerObjUtil::calcDispInfo(m_dispInfo, matrix, m_renderInfo);
-    if (!(m_stateFlags & STATE_NO_DRAW)) updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+    if (!(m_stateFlags & STATE_NO_DRAW)) {
+        updateDefUniformBlock(m_uniform, matrix, color, nullptr);
+        // Switch 2: an opaque cover object lets the next frame skip what is drawn before it
+        if ((m_stateFlags & STATE_COVER) && color.m_mulCol.a >= 0.995f) {
+            mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager->m_coverSeen = true;
+        }
+    }
 }
 void LayerObjTopTexObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;
@@ -1898,13 +1979,12 @@ void LayerObjTopPolyObj::setIndexInfo(unsigned short start, unsigned short count
     m_indexCount[LayerManager::s_nStkIdx] = count;
 }
 void LayerObjTopPolyObj::releasePoly(layPolyWork& work) {
-    for (int i = 0; i < 2; i++) {
+    // Switch 2: three buffers of each, released in pairs
+    for (int i = 0; i < 3; i++) {
         if (work.m_vertex[i] != nullptr) {
             delete work.m_vertex[i];
             work.m_vertex[i] = nullptr;
         }
-    }
-    for (int i = 0; i < 2; i++) {
         if (work.m_index[i] != nullptr) {
             delete work.m_index[i];
             work.m_index[i] = nullptr;

@@ -185,7 +185,7 @@ void fn_7100765ED0() {
 }
 
 // pt.setBladeEnable
-static int fn_7100669814(VMThread* pThread) {
+static int fn_7100765F10(VMThread* pThread) {
     unsigned int blade = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int driver = 0;
     if (!vmArgOmitChk(pThread, 2)) {
@@ -218,7 +218,7 @@ static int fn_7100669814(VMThread* pThread) {
 }
 
 // pt.setBladeDisable
-static int fn_7100669984(VMThread* pThread) {
+static int fn_71007660B0(VMThread* pThread) {
     unsigned int blade = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     // an omitted second argument counts as true
     if (vmArgOmitChk(pThread, 2) || vmArgBoolGet(2, vmArgPtrGet(pThread, 2))) {
@@ -230,7 +230,7 @@ static int fn_7100669984(VMThread* pThread) {
 }
 
 // pt.setDriverEnable
-static int fn_7100669A08(VMThread* pThread) {
+static int fn_7100766140(VMThread* pThread) {
     unsigned int driver = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     int enable = 1;
     if (!vmArgOmitChk(pThread, 2)) {
@@ -282,7 +282,7 @@ static int fn_7100669A08(VMThread* pThread) {
 }
 
 // pt.setDriverDisable
-static int fn_7100669BA4(VMThread* pThread) {
+static int fn_7100766320(VMThread* pThread) {
     unsigned int driver = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     // an omitted second argument counts as true
     if (vmArgOmitChk(pThread, 2) || vmArgBoolGet(2, vmArgPtrGet(pThread, 2))) {
@@ -294,7 +294,7 @@ static int fn_7100669BA4(VMThread* pThread) {
 }
 
 // pt.setDriverAway
-static int fn_7100669C20(VMThread* pThread) {
+static int fn_71007663B0(VMThread* pThread) {
     unsigned int driver = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     bool mask = vmArgBoolGet(2, vmArgPtrGet(pThread, 2));
     gf::GfDataDriver::setScenarioMask(driver, mask);
@@ -302,7 +302,7 @@ static int fn_7100669C20(VMThread* pThread) {
 }
 
 // pt.startBattle
-static int fn_7100669C80(VMThread* pThread) {
+static int fn_7100766420(VMThread* pThread) {
     bool flag = true;
     if (!vmArgOmitChk(pThread, 1)) {
         flag = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
@@ -312,7 +312,7 @@ static int fn_7100669C80(VMThread* pThread) {
 }
 
 // pt.setBladeCreator
-static int fn_7100669CD8(VMThread* pThread) {
+static int fn_7100766480(VMThread* pThread) {
     unsigned int blade = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     unsigned int creator = vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     gf::GfDataBlade::setCreator(blade, creator);
@@ -320,7 +320,7 @@ static int fn_7100669CD8(VMThread* pThread) {
 }
 
 // pt.setCurrentBlade
-static int fn_7100669D34(VMThread* pThread) {
+static int fn_71007664E0(VMThread* pThread) {
     unsigned int blade = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     // Pyra and Mythra (1001, 1002) stay as they are once the game is cleared
     if (gf::GfGameManager::isClearGame() && blade >= 1001 && blade <= 1003 &&
@@ -332,45 +332,45 @@ static int fn_7100669D34(VMThread* pThread) {
 }
 
 // pt.setHomuraHikari
-static int fn_7100669D9C(VMThread* pThread) {
+static int fn_7100766550(VMThread* pThread) {
     bool homura = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
     gf::GfGameUtil::changeHikariCurrent(!homura);
     return 0;
 }
 
 // pt.setMaxGauge
-static int fn_7100669DD0(VMThread* pThread) {
+static int fn_7100766590(VMThread* pThread) {
     gf::GfGameUtil::setMaxPartyGauge();
     return 0;
 }
 
 // pt.setSoloRex
-static int fn_7100669DE8(VMThread* pThread) {
+static int fn_71007665B0(VMThread* pThread) {
     bool solo = vmArgBoolGet(1, vmArgPtrGet(pThread, 1));
     gf::SCOM_SOLO_REX::create(solo);
     return 0;
 }
 
 // pt.setPartyChange10010
-static int fn_7100669E1C(VMThread* pThread) {
+static int fn_71007665F0(VMThread* pThread) {
     gf::GfGameUtil::setPartyChange10010();
     return 0;
 }
 
 // pt.setPartyChange10020
-static int fn_7100669E34(VMThread* pThread) {
+static int fn_7100766610(VMThread* pThread) {
     gf::GfGameUtil::setPartyChange10020();
     return 0;
 }
 
 // pt.changeKubira
-static int fn_7100669E4C(VMThread* pThread) {
+static int fn_7100766630(VMThread* pThread) {
     gf::GfGameUtil::changeKubira();
     return 0;
 }
 
 // pt.setBladeLeader
-static int fn_7100669E64(VMThread* pThread) {
+static int fn_7100766650(VMThread* pThread) {
     unsigned int blade = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     if (gf::GfDataBlade::isActivateUnuse(blade)) {
         unsigned int driver = gf::GfGameParty::getDriverBdatId(0, static_cast<gf::PTPOS>(0));
@@ -382,29 +382,29 @@ static int fn_7100669E64(VMThread* pThread) {
 }
 
 // pt.setIraParty
-static int fn_7100669ED8(VMThread* pThread) {
+static int fn_71007666D0(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     gf::SCOM_PARTY_ADD::setIraParty(id);
     return 0;
 }
 
 static VMPluginFunc s_ptPlugin[] = {
-    {"setBladeEnable", fn_7100669814},
-    {"setBladeDisable", fn_7100669984},
-    {"setDriverEnable", fn_7100669A08},
-    {"setDriverDisable", fn_7100669BA4},
-    {"setDriverAway", fn_7100669C20},
-    {"startBattle", fn_7100669C80},
-    {"setBladeCreator", fn_7100669CD8},
-    {"setCurrentBlade", fn_7100669D34},
-    {"setHomuraHikari", fn_7100669D9C},
-    {"setMaxGauge", fn_7100669DD0},
-    {"setSoloRex", fn_7100669DE8},
-    {"setPartyChange10010", fn_7100669E1C},
-    {"setPartyChange10020", fn_7100669E34},
-    {"changeKubira", fn_7100669E4C},
-    {"setBladeLeader", fn_7100669E64},
-    {"setIraParty", fn_7100669ED8},
+    {"setBladeEnable", fn_7100765F10},
+    {"setBladeDisable", fn_71007660B0},
+    {"setDriverEnable", fn_7100766140},
+    {"setDriverDisable", fn_7100766320},
+    {"setDriverAway", fn_71007663B0},
+    {"startBattle", fn_7100766420},
+    {"setBladeCreator", fn_7100766480},
+    {"setCurrentBlade", fn_71007664E0},
+    {"setHomuraHikari", fn_7100766550},
+    {"setMaxGauge", fn_7100766590},
+    {"setSoloRex", fn_71007665B0},
+    {"setPartyChange10010", fn_71007665F0},
+    {"setPartyChange10020", fn_7100766610},
+    {"changeKubira", fn_7100766630},
+    {"setBladeLeader", fn_7100766650},
+    {"setIraParty", fn_71007666D0},
     {nullptr, nullptr},
 };
 

@@ -84,6 +84,18 @@ public:
     void fn_71006AC180(float dt);
     void fn_71006AC490(float dt);
     void fn_71006AC540(float dt);
+    // publishes the progress in sm_battleStatus (GmkBattleChallenge::updateBattleStatus's clone plus the timers;
+    // fn_71006AC180 and fn_71006AC490 store the same; the name is not the original's)
+    void updateBattleStatus(bool isEnd) {
+        sm_battleStatus.m_waveNum = getWaveNum();
+        unsigned int waveIndex = m_waveCount + 1;
+        unsigned int waveNum = getWaveNum();
+        sm_battleStatus.m_waveIndex = waveIndex < waveNum ? waveIndex : waveNum;
+        sm_battleStatus.m_timer = m_timer;
+        sm_battleStatus.m_waitTime = m_waitTime;
+        sm_battleStatus.m_result = m_result;
+        sm_battleStatus.m_isEnd = isEnd;
+    }
     // clone of GmkBattleChallenge::suspendAll (inlined into its only caller)
     void suspendAll(bool pause);
     // clones of GmkBattleChallenge::terminate and suspend (no caller in the unit: static, like theirs)

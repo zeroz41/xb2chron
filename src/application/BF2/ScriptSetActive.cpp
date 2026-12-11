@@ -88,21 +88,21 @@ static inline void vmRetBoolSet(VMThread* pThread, bool value) {
 }
 
 // evt_env.setClock
-static int fn_710066100C(VMThread* pThread) {
+static int fn_710075C8C0(VMThread* pThread) {
     const char* clock = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::EnvManager>::getPtr()->setClock(clock);
     return 0;
 }
 
 // evt_env.setClockStop
-static int fn_71006610A4(VMThread* pThread) {
+static int fn_710075C950(VMThread* pThread) {
     bool stop = vmArgBoolGet(1, vmArgPtrGet(pThread, 1)) != 0;
     mm::mtl::Singleton<event::EnvManager>::getPtr()->setClockStop(stop);
     return 0;
 }
 
 // evt_env.setWeather
-static int fn_7100661140(VMThread* pThread) {
+static int fn_710075C9F0(VMThread* pThread) {
     int id = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     float frame = vmArgOmitChk(pThread, 2) ? 0.0f : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     mm::mtl::Singleton<event::EnvManager>::getPtr()->setMapWeatherID(gf::WEATHERID(id), frame);
@@ -110,14 +110,14 @@ static int fn_7100661140(VMThread* pThread) {
 }
 
 // evt_env.setWeatherType
-static int fn_710066121C(VMThread* pThread) {
+static int fn_710075CAC0(VMThread* pThread) {
     int type = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     mm::mtl::Singleton<event::EnvManager>::getPtr()->setWeatherType(gf::WEATYPE(type));
     return 0;
 }
 
 // evt_env.setColorFilter
-static int fn_71006612B4(VMThread* pThread) {
+static int fn_710075CB50(VMThread* pThread) {
     bool enable = vmArgBoolGet(1, vmArgPtrGet(pThread, 1)) != 0;
     int no = vmArgOmitChk(pThread, 2) ? 0 : vmArgIntGet(2, vmArgPtrGet(pThread, 2));
     int frame = vmArgOmitChk(pThread, 3) ? 0 : vmArgIntGet(3, vmArgPtrGet(pThread, 3));
@@ -127,14 +127,14 @@ static int fn_71006612B4(VMThread* pThread) {
 }
 
 // evt_env.setMotBlur
-static int fn_7100661410(VMThread* pThread) {
+static int fn_710075CCC0(VMThread* pThread) {
     bool enable = vmArgBoolGet(1, vmArgPtrGet(pThread, 1)) != 0;
     mm::mtl::Singleton<event::EnvManager>::getPtr()->setMotBlur(enable);
     return 0;
 }
 
 // evt_env.setToneMap
-static int fn_71006614AC(VMThread* pThread) {
+static int fn_710075CD60(VMThread* pThread) {
     bool enable = vmArgBoolGet(1, vmArgPtrGet(pThread, 1)) != 0;
     float value = vmArgOmitChk(pThread, 2) ? 0.23f : vmArgFixedGet(2, vmArgPtrGet(pThread, 2));
     mm::mtl::Singleton<event::EnvManager>::getPtr()->setToneMap(enable, value);
@@ -142,21 +142,21 @@ static int fn_71006614AC(VMThread* pThread) {
 }
 
 // evt_env.resetScene
-static int fn_7100661590(VMThread* pThread) {
+static int fn_710075CE50(VMThread* pThread) {
     mm::mtl::Singleton<event::EnvManager>::getPtr()->resetScene();
     return 0;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B73368).
 static VMPluginFunc s_evtenvPlugin[] = {
-    {"setClock", fn_710066100C},
-    {"setClockStop", fn_71006610A4},
-    {"setWeather", fn_7100661140},
-    {"setWeatherType", fn_710066121C},
-    {"setColorFilter", fn_71006612B4},
-    {"setMotBlur", fn_7100661410},
-    {"setToneMap", fn_71006614AC},
-    {"resetScene", fn_7100661590},
+    {"setClock", fn_710075C8C0},
+    {"setClockStop", fn_710075C950},
+    {"setWeather", fn_710075C9F0},
+    {"setWeatherType", fn_710075CAC0},
+    {"setColorFilter", fn_710075CB50},
+    {"setMotBlur", fn_710075CCC0},
+    {"setToneMap", fn_710075CD60},
+    {"resetScene", fn_710075CE50},
     {nullptr, nullptr},
 };
 
@@ -175,7 +175,7 @@ static const char* s_exText;
 static const char* s_exCancel;
 
 // evt_ex.begin
-static int fn_7100661640(VMThread* pThread) {
+static int fn_710075CEF0(VMThread* pThread) {
     s_exText = nullptr;
     s_exEther = 0;
     s_exExp.clear();
@@ -186,46 +186,46 @@ static int fn_7100661640(VMThread* pThread) {
 }
 
 // evt_ex.setText
-static int fn_7100661680(VMThread* pThread) {
+static int fn_710075CF20(VMThread* pThread) {
     s_exText = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt_ex.setEther
-static int fn_71006616B4(VMThread* pThread) {
+static int fn_710075CF60(VMThread* pThread) {
     s_exEther = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt_ex.setExp
-static int fn_71006616E4(VMThread* pThread) {
+static int fn_710075CFA0(VMThread* pThread) {
     unsigned int exp = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     s_exExp.push_back(exp);
     return 0;
 }
 
 // evt_ex.setSelect
-static int fn_7100661764(VMThread* pThread) {
+static int fn_710075CFF0(VMThread* pThread) {
     const char* select = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     s_exSelect.push_back(select);
     return 0;
 }
 
 // evt_ex.setItem
-static int fn_71006617E4(VMThread* pThread) {
+static int fn_710075D040(VMThread* pThread) {
     unsigned int item = vmArgIntGet(1, vmArgPtrGet(pThread, 1));
     s_exItem.push_back(item);
     return 0;
 }
 
 // evt_ex.setCancel
-static int fn_7100661864(VMThread* pThread) {
+static int fn_710075D090(VMThread* pThread) {
     s_exCancel = vmArgStringGet(1, vmArgPtrGet(pThread, 1));
     return 0;
 }
 
 // evt_ex.play
-static int fn_7100661898(VMThread* pThread) {
+static int fn_710075D0D0(VMThread* pThread) {
     if (!mm::mtl::Singleton<event::UIManager>::getPtr()->openExperienceUI(s_exText, s_exEther, s_exExp, s_exSelect,
                                                                             s_exItem, s_exCancel)) {
         vmWaitModeSet(pThread);
@@ -234,22 +234,22 @@ static int fn_7100661898(VMThread* pThread) {
 }
 
 // evt_ex.getResult
-static int fn_7100661940(VMThread* pThread) {
+static int fn_710075D180(VMThread* pThread) {
     vmRetIntSet(pThread, mm::mtl::Singleton<event::UIManager>::getPtr()->getExperienceUI());
     return 1;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B733F8).
 static VMPluginFunc s_evtexPlugin[] = {
-    {"begin", fn_7100661640},
-    {"setText", fn_7100661680},
-    {"setEther", fn_71006616B4},
-    {"setExp", fn_71006616E4},
-    {"setSelect", fn_7100661764},
-    {"setItem", fn_71006617E4},
-    {"setCancel", fn_7100661864},
-    {"play", fn_7100661898},
-    {"getResult", fn_7100661940},
+    {"begin", fn_710075CEF0},
+    {"setText", fn_710075CF20},
+    {"setEther", fn_710075CF60},
+    {"setExp", fn_710075CFA0},
+    {"setSelect", fn_710075CFF0},
+    {"setItem", fn_710075D040},
+    {"setCancel", fn_710075D090},
+    {"play", fn_710075D0D0},
+    {"getResult", fn_710075D180},
     {nullptr, nullptr},
 };
 

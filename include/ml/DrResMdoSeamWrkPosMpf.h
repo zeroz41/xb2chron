@@ -14,6 +14,8 @@ public:
         unsigned int m_posNum;   // 0x18
     };
 
+    // out of line on Switch 2 (DrResMdoSeamWrkMpf::setupWork calls it): only clears m_work
+    DrResMdoSeamWrkPosMpf();
     void setupMpfBasePos(const unsigned char* data);
 
     const unsigned char* m_pos;   // 0x0: data + m_posOfs

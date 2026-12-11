@@ -38,7 +38,7 @@ static const unsigned int s_filterSortMenus[] = {0xB, 3, 4, 5, 6, 7, 8, 9, 2, 0x
 
 GfMenuObjItemList2::GfMenuObjItemList2(unsigned int handle)
     : GfMenuObject(handle), m_itemList(nullptr), m_itemSelect(nullptr), m_filters(), m_filterIndex(0), pad_9C(0),
-      m_fadeOnClose(true) {}
+      m_fadeOnClose(1) {}
 
 GfMenuObjItemList2::~GfMenuObjItemList2() {
     if (m_itemSelect != nullptr) {
@@ -168,16 +168,16 @@ void GfMenuObjItemList2::MainListener::reciveEvent(ui::EventData const& event, u
         acc.setDisp(true);
         break;
     case 0x22:
-        if (!m_owner->m_fadeOnClose) {
-            sendEvent(handle, 3, 2, 0);
-        } else {
+        if (m_owner->m_fadeOnClose == 1) {
             setFadeOut(handle);
+        } else {
+            sendEvent(handle, 3, 2, 0);
         }
         break;
     case 0x24:
         GfMenuObject::disableInput(acc.searchChild("LAY_mainwindow"));
         setFadeOutSub(handle);
-        m_owner->m_fadeOnClose = false;
+        m_owner->m_fadeOnClose = 0;
         break;
     default:
         ui::UIObjectListener::reciveEvent(event, handle);

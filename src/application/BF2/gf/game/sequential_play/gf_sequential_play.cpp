@@ -60,6 +60,9 @@
 #include "classes/gf/GfPlayComMapjumpForBattleMapFromArena.h"
 #include "classes/gf/GfPlayComWaitArenaStateField.h"
 #include "classes/gf/GfPlayComStartChallengeBattle.h"
+#include "classes/gf/GfPlayComMapjumpForLeaveMercenariesPlus.h"
+#include "classes/gf/GfPlayComMapjumpForBattleMapFromMercenariesPlus.h"
+#include "classes/gf/GfPlayComStartMercenariesPlus.h"
 #include "classes/gf/GfPlayComIraCampSave.h"
 #include "classes/gf/GfPlayComScriptTutorialSeq.h"
 #include "classes/gf/GfPlayComOpenNpcEntry.h"
@@ -79,9 +82,9 @@ void GfSequentialPlay::build(const GfSetupParam& param) {
 }
 
 void GfSequentialPlay::destroy() {
-    GfSequentialPlay* self = get();
-    self->finalize();
-    delete self;
+    GfSequentialPlay* seqPlay = get();
+    seqPlay->finalize();
+    delete seqPlay;
 }
 
 bool GfSequentialPlay::isPlay() {
@@ -108,18 +111,18 @@ void GfSequentialPlay::destroyCommand() {
 }
 
 void GfSequentialPlay::postUpdate(const fw::UpdateInfo& info) {
-    GfSequentialPlay* self = get();
-    if (self == nullptr || !self->m_initialized) {
+    GfSequentialPlay* seqPlay = get();
+    if (seqPlay == nullptr || !seqPlay->m_initialized) {
         return;
     }
-    if (self->m_addList.m_num_nodes > 0) {
-        for (AddList::iterator it = self->m_addList.begin(); it != self->m_addList.end(); ++it) {
-            self->m_list.push_front(*it);
+    if (seqPlay->m_addList.m_num_nodes > 0) {
+        for (AddList::iterator it = seqPlay->m_addList.begin(); it != seqPlay->m_addList.end(); ++it) {
+            seqPlay->m_list.push_front(*it);
         }
-        self->m_addList.clear();
+        seqPlay->m_addList.clear();
     }
-    while (!self->m_list.empty()) {
-        CommandList::iterator it = self->m_list.begin();
+    while (!seqPlay->m_list.empty()) {
+        CommandList::iterator it = seqPlay->m_list.begin();
         GfPlayCom* com = *it;
         if (com->pad_08) {
             com->pad_08 = false;
@@ -131,7 +134,7 @@ void GfSequentialPlay::postUpdate(const fw::UpdateInfo& info) {
         com->end();
         bool next = com->pad_09;
         delete com;
-        self->m_list.erase(it);
+        seqPlay->m_list.erase(it);
         if (!next) {
             break;
         }
@@ -149,37 +152,37 @@ void GfSequentialPlay::beginCommand(TYPE type) {
 
 void GfSequentialPlay::addCommand(GfPlayCom* com) {
     if (com != nullptr) {
-        GfSequentialPlay* self = get();
-        if (self->m_type == TYPE(1)) {
-            self->m_addList.push_front(com);
+        GfSequentialPlay* seqPlay = get();
+        if (seqPlay->m_type == TYPE(1)) {
+            seqPlay->m_addList.push_front(com);
         } else {
-            self->m_list.push_back(com);
+            seqPlay->m_list.push_back(com);
         }
     }
 }
 
 void GfSequentialPlay::pauseOn(unsigned int pause) {
-    GfSequentialPlay* self = get();
-    self->m_pauses.push_back(GfPause::reqPause(pause));
+    GfSequentialPlay* seqPlay = get();
+    seqPlay->m_pauses.push_back(GfPause::reqPause(pause));
 }
 
 void GfSequentialPlay::pauseOff() {
-    GfSequentialPlay* self = get();
-    GfPause::destroyHandle(self->m_pauses.take_back());
+    GfSequentialPlay* seqPlay = get();
+    GfPause::destroyHandle(seqPlay->m_pauses.take_back());
 }
 
 GF_STATE GfSequentialPlay::execPushState(GF_STATE state) {
-    GfSequentialPlay* self = get();
+    GfSequentialPlay* seqPlay = get();
     GF_STATE prev = GfGameManager::getState();
-    self->m_states.push_back(state);
+    seqPlay->m_states.push_back(state);
     GfGameManager::setState(state, false);
     return prev;
 }
 
 GF_STATE GfSequentialPlay::execPopState() {
-    GfSequentialPlay* self = get();
-    GF_STATE state = self->m_states.take_back();
-    GfGameManager::setState(self->m_states.empty() ? GF_STATE(3) : self->m_states.at((self->m_states.m_size + self->m_states.m_head - 1) % 128), true);
+    GfSequentialPlay* seqPlay = get();
+    GF_STATE state = seqPlay->m_states.take_back();
+    GfGameManager::setState(seqPlay->m_states.empty() ? GF_STATE(3) : seqPlay->m_states.at((seqPlay->m_states.m_size + seqPlay->m_states.m_head - 1) % 128), true);
     return state;
 }
 
@@ -209,6 +212,18 @@ void GfSequentialPlay::addWaitArenaStateField() {
 
 void GfSequentialPlay::addStartChallengeBattle(const ArenaBattleStart& start) {
     addCommand(GfPlayComStartChallengeBattle::create(start));
+}
+
+void GfSequentialPlay::fn_710038EDB0(const GfMapjumpInfo& info) {
+    addCommand(GfPlayComMapjumpForLeaveMercenariesPlus::create(info));
+}
+
+void GfSequentialPlay::fn_710038EEB0(const GfMapjumpInfo& info) {
+    addCommand(GfPlayComMapjumpForBattleMapFromMercenariesPlus::create(info));
+}
+
+void GfSequentialPlay::fn_710038EFB0(const unsigned int& param) {
+    addCommand(GfPlayComStartMercenariesPlus::create(param));
 }
 
 void GfSequentialPlay::addWaitBattleEnd(unsigned int id) {
@@ -448,8 +463,8 @@ bool GfSequentialPlay::hasCommand(PCOMTYPE type, GfPlayCom* com) {
 }
 
 bool GfSequentialPlay::isExistResetBladeParty(unsigned int slot) {
-    GfSequentialPlay* self = get();
-    for (CommandList::iterator it = self->m_list.begin(); it != self->m_list.end(); ++it) {
+    GfSequentialPlay* seqPlay = get();
+    for (CommandList::iterator it = seqPlay->m_list.begin(); it != seqPlay->m_list.end(); ++it) {
         GfPlayCom* com = *it;
         if (com != nullptr && com->m_kind == 42 && com->getRTTI()->isKindOf(&GfPlayComResetBlade::m_rtti) &&
             static_cast<GfPlayComResetBlade*>(com)->m_blade == slot) {
@@ -475,14 +490,14 @@ bool GfSequentialPlay::isExistPauseType(GfPlayCom* com, unsigned int pause) cons
 }
 
 bool GfSequentialPlay::isInnerPause(unsigned int pause) {
-    GfSequentialPlay* self = get();
-    for (CommandList::iterator it = self->m_list.begin(); it != self->m_list.end(); ++it) {
-        if (self->isExistPauseType(*it, pause)) {
+    GfSequentialPlay* seqPlay = get();
+    for (CommandList::iterator it = seqPlay->m_list.begin(); it != seqPlay->m_list.end(); ++it) {
+        if (seqPlay->isExistPauseType(*it, pause)) {
             return true;
         }
     }
-    for (AddList::iterator it = self->m_addList.begin(); it != self->m_addList.end(); ++it) {
-        if (self->isExistPauseType(*it, pause)) {
+    for (AddList::iterator it = seqPlay->m_addList.begin(); it != seqPlay->m_addList.end(); ++it) {
+        if (seqPlay->isExistPauseType(*it, pause)) {
             return true;
         }
     }

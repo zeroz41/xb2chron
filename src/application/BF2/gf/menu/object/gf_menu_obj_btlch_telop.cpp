@@ -131,30 +131,33 @@ void GfMenuObjBtlchTelop::MainListener::reciveEvent(const ui::EventData& event, 
         }
         break;
     case 0x21: {
+        // Switch 2 reads the event and the owner once, before reset
         int type = event.m_param0;
-        m_owner->reset();
+        int value = event.m_param1;
+        GfMenuObjBtlchTelop* owner = m_owner;
+        owner->reset();
         switch (type) {
         case 0:
-            m_owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqStartTitleOpen);
+            owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqStartTitleOpen);
             break;
         case 1:
-            m_owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqWaveOpen);
-            m_owner->m_number->setValue(event.m_param1);
+            owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqWaveOpen);
+            owner->m_number->setValue(value);
             break;
         case 2:
-            m_owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqWaveOpen2);
-            m_owner->m_number->setValue(event.m_param1);
+            owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqWaveOpen2);
+            owner->m_number->setValue(value);
             break;
         case 3:
-            if (event.m_param1 == 1 || event.m_param1 == 2) {
-                m_owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqResultOpenFailed);
-            } else if (event.m_param1 == 0) {
-                m_owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqResultOpenSuccess);
+            if (value == 0) {
+                owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqResultOpenSuccess);
+            } else if (value == 1 || value == 2) {
+                owner->m_seq.addJob(&GfMenuObjBtlchTelop::seqResultOpenFailed);
             }
-            m_owner->m_result = event.m_param1;
+            owner->m_result = value;
             break;
         }
-        if (m_owner->m_seq.m_jobs.empty()) {
+        if (owner->m_seq.m_jobs.empty()) {
             GfMenuObject::termCallContext(acc.m_handle);
         } else {
             acc.setDisp(true);

@@ -13,7 +13,7 @@ class CharaTarPlayer {
 public:
     // out of line on Switch 2 (0x71000D6410; CharaObj's constructor calls it; 2.0.0's CharaTarPlayer::CharaTarPlayer)
     CharaTarPlayer();
-    virtual ~CharaTarPlayer();  // slot 0
+    virtual ~CharaTarPlayer() {}  // slot 0
     void update(float);
     // a 16-byte entry of m_items (update reads the first one's +0x4, +0x8 byte and +0xC float); the name is not the
     // original's

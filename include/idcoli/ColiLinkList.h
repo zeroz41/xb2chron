@@ -38,7 +38,9 @@ public:
             prev->m_next = nullptr;
         } else {
             prev->m_next = next;
-            obj->m_next->m_prev = obj->m_prev;
+            // both links re-read after the store, next before prev (Switch 2 IDColiObjBase::releaseDefTree)
+            T* n = obj->m_next;
+            n->m_prev = obj->m_prev;
         }
         obj->m_prev = nullptr;
         obj->m_next = nullptr;

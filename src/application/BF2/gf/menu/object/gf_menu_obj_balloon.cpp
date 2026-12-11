@@ -64,6 +64,7 @@ void GfMenuObjBalloon::update(const fw::UpdateInfo& info) {
 
 int GfMenuObjBalloon::setupEvTalk(unsigned int handle, int msgId, int nameId) {
     ui::UIObjectAcc acc(handle);
+    acc.fn_7100789EC0();  // Switch 2: on the balloon's children before its text
     int kind = 0;
     {
         ui::UIObjectAcc msg(acc.m_handle, "TXT_ev_talk_msg");

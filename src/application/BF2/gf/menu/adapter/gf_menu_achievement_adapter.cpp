@@ -127,19 +127,20 @@ bool GfMenuAchievementAdapter::update_AchievementResult() {
     }
     if (m_kizunaLine == 9) {
         unsigned int level = m_kizunaLevel;
-        if (level >= 2 && level <= 5) {
-            unsigned int linkCh = GfDataBlade::getLinkChNum(m_bladeId);
-            if (linkCh == 3 && level == 3) {
-                level = 6;
-            }
-            if (level == 5 && linkCh == 5) {
-                level = 7;
-            }
-            unsigned int msg = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgKeyAchieve), "name", level));
-            ui::UIStr text(GfDataBdat::getFP(BDAT_fld_quest_achievement), msg);
-            setText(text);
-            return true;
+        if (level < 2 || level > 5) {
+            return false;
         }
+        unsigned int linkCh = GfDataBlade::getLinkChNum(m_bladeId);
+        if (linkCh == 3 && level == 3) {
+            level = 6;
+        }
+        if (level == 5 && linkCh == 5) {
+            level = 7;
+        }
+        unsigned int msg = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgKeyAchieve), "name", level));
+        ui::UIStr text(GfDataBdat::getFP(BDAT_fld_quest_achievement), msg);
+        setText(text);
+        return true;
     } else if (GfDataHana::isValid(m_bladeId)) {
         id = static_cast<unsigned short>(Bdat::getVal(GfDataBdat::getFP(BDAT_MNU_MsgPouch), "name", 3));
         bdat = GfDataBdat::getFP(BDAT_menu_ms);
@@ -202,15 +203,14 @@ bool GfMenuAchievementAdapter::update_AchievementTypeIcon() {
         setNumber(icon);
         return true;
     }
-    int icon;
-    if (release == 1) {
-        icon = 23;
-    } else if (release == 0) {
-        icon = 10;
+    if (release == 0) {
+        setNumber(10);
+    } else if (release == 1) {
+        setNumber(23);
     } else {
         ACHIEVEMENT_TYPE type;
         unsigned int index;
-        icon = 10;
+        int icon = 10;
         if (GfDataAchievement::getAchievementType(type, index, m_kizunaLine)) {
             switch (static_cast<int>(type)) {
             case 0: icon = 12; break;
@@ -218,8 +218,8 @@ bool GfMenuAchievementAdapter::update_AchievementTypeIcon() {
             case 2: icon = 14; break;
             }
         }
+        setNumber(icon);
     }
-    setNumber(icon);
     return true;
 }
 

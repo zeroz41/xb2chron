@@ -17,14 +17,15 @@ public:
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     // out of line (mm::mtl::Singleton<event::VoiceManager>::getPtr's static calls it)
     VoiceManager();
-    // with bit 0 of pad_10 set: the voice's lip-sync target (bit 1: found), then the voice unless skipping
+    // with bit 0 of m_flags set: the voice's lip-sync target (bit 1: found), then the voice unless skipping
     bool playAuto(const char* name, float frame, IVoiceEvent* event);
     // the result of VoiceOneShoter::play (unit_71006665E4's caller ignores it)
     bool playOneshot(const char* name, float volume);
     void preload(float frame, const char* name);
     void preloadAuto(float frame, const char* name);
 
-    unsigned int pad_10;  // bit 0: preloadAuto and playAuto run; cleared by messages 4 and 12
+    // bit 0: preloadAuto and playAuto run; cleared by messages 4 and 12 (the name is not the original's)
+    unsigned int m_flags;
     unsigned int pad_14;  // bit 0: message 16 draws the voice state ("VOICE")
     VoiceMaker m_maker;  // 0x18 (the name is not the original's)
     VoicePlayer m_player;  // 0x230 (the name is not the original's)

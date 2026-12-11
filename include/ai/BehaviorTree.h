@@ -20,7 +20,8 @@ namespace ai {
 // names are the original's (its header's assertions spell them)
 class BehaviorTree {
 public:
-    BehaviorTree();
+    // Switch 2: the owner passes the allocator of the node table (AIAgentField passes the proc allocator)
+    explicit BehaviorTree(mm::mtl::IAllocator* allocator);
     ~BehaviorTree();
     void beginSetup(unsigned int nodeCount, mm::mtl::IAllocator* allocator);
     void endSetup();

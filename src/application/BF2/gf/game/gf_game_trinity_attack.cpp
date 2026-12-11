@@ -68,7 +68,7 @@ void GfTrinityAttack::startAttack() {
     param.pad_20 = partyId;
     param.pad_a0 = 3;
     param.pad_50 = 0.0f;
-    param.pad_38 = GfGameManager::getPartyLeaderDriver();
+    param.m_parentHandle = GfGameManager::getPartyLeaderDriver();
     m_blade = GfObjFactory::createBlade(param);
     GF_OBJ_HANDLE* driver = GfGameManager::getPartyLeaderDriver();
     GF_MOUNT_HANDLE* mount = GfObjUtil::getMountHandle(m_blade, GFATTACH(3));

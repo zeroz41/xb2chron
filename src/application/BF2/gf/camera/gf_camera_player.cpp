@@ -18,6 +18,10 @@ mm::mtl::RTTI PlayerCamera::m_rtti("PlayerCamera", &fw::Camera::m_rtti, nullptr)
 
 PlayerCamera::~PlayerCamera() {}
 
+bool PlayerCamera::s_activated;
+
+void PlayerCamera::setOnceOff() { s_activated = false; }
+
 void PlayerCamera::updateViewMatrix() {
     updateCollision2(m_eye, m_target);
     m_curDistance = m_distance;

@@ -11,7 +11,7 @@ namespace navi {
 // allocation, the first one covering the whole buffer). The field names are not the original's.
 class NvmshResMemObj {
 public:
-    NvmshResMemObj() : m_prev(nullptr), m_next(nullptr), m_flags(0), m_data(nullptr), m_size(0) {}
+    NvmshResMemObj();  // out of line (NvmshResMemMan's constructor calls it)
 
     NvmshResMemObj* m_prev;
     NvmshResMemObj* m_next;
@@ -66,27 +66,10 @@ public:
         }
     };
 
-    // the 38 blocks from handle, the first one holding all of data and in use order, the rest free (NvmshResMan's
-    // constructor inlines it; the parameter names are not the original's)
-    NvmshResMemMan(unsigned char* data, unsigned int size, mtl::ALLOC_HANDLE handle) : m_freeList(), m_usedList() {
-        NvmshResMemObj* objs = static_cast<NvmshResMemObj*>(
-            mtl::MemManager::allocate(handle, sizeof(NvmshResMemObj) * 38, 0x40, "no name", 0));
-        m_objs = objs;
-        for (int i = 0; i < 38; i++) {
-            new (&objs[i]) NvmshResMemObj();
-        }
-        objs[0].m_data = data;
-        objs[0].m_size = size;
-        m_usedList.pushBack(&objs[0]);
-        for (int i = 1; i < 38; i++) {
-            m_freeList.pushBack(&objs[i]);
-        }
-    }
-    ~NvmshResMemMan() {
-        if (m_objs != nullptr) {
-            mtl::MemManager::deallocate(m_objs, 0, false);
-        }
-    }
+    // the 38 blocks from handle, the first one holding all of data and in use order, the rest free (the parameter
+    // names are not the original's)
+    NvmshResMemMan(unsigned char* data, unsigned int size, mtl::ALLOC_HANDLE handle);
+    ~NvmshResMemMan();
     // frees obj and merges it with a free neighbour (the merged one goes back to the free list)
     void clearMemObj(NvmshResMemObj* obj);
     // the first free block of at least size bytes, cut to size (the rest goes to a block from the free list
@@ -146,9 +129,9 @@ public:
     // the offsets of a resource's blocks (the name is not the original's)
     struct Head {
         unsigned char pad_0[0x8];
-        // the resource's grid cell (read as one word by NvmshResMan::calcNaviObjUpdate)
-        unsigned int m_cellX : 16;
-        unsigned int m_cellY : 16;
+        // the resource's grid cell (NvmshUtilColi::setupGrpInfo reads them as two halfwords)
+        unsigned short m_cellX;
+        unsigned short m_cellY;
         unsigned char pad_C[0x18];
         float m_treeScale;  // _NvMhMeshTree's bounds' unit (the name is not the original's)
         unsigned int m_blockOfs0;
@@ -183,11 +166,8 @@ public:
         unsigned int m_idxOfs;
     };
 
-    NvmshResObj() : m_valid(0), m_res(nullptr), m_head(nullptr) {
-        for (int i = 0; i < 8; i++) {
-            m_blocks[i] = nullptr;
-        }
-    }
+    NvmshResObj();  // out of line (NvmshResData's constructor calls it)
+    ~NvmshResObj();  // out of line and empty: the original keeps a bare ret for it
     void clear() {
         m_valid = 0;
         m_res = nullptr;
@@ -234,7 +214,8 @@ struct _NvMhAllReadObj {
 // original's.
 class NvmshResData {
 public:
-    NvmshResData() : m_flags(0), m_counter(0), m_info(nullptr), m_readArg(0), m_memObj(nullptr) {}
+    NvmshResData();  // out of line (NvmshResMan's constructor calls it per element)
+    ~NvmshResData();  // out of line (NvmshResMan's destructor calls it per element)
     void update(NvmshResMemMan* memMan);
     void resetNavi();
     void createNavi();
@@ -397,8 +378,9 @@ struct _NaviStMeshId {
     union {
         struct {
             unsigned short m_mesh;
-            unsigned short m_cellX : 8;
-            unsigned short m_cellY : 8;
+            // bytes on Switch 2 (createPosRootReadInfo loads each with ldrb; Switch 1 read a halfword's bit fields)
+            unsigned char m_cellX;
+            unsigned char m_cellY;
         };
         // the three as one word (NvmshAcObjBase::findPosRoot compares two ids as one word; the name is not the
         // original's)

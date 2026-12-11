@@ -2,6 +2,7 @@
 #define ML_DRPIXLPOSTPARM_H
 
 #include "mm/Vec3.h"
+#include "mm/Vec4.h"
 #include "classes/ml/threadval.h"
 
 namespace ml {
@@ -247,7 +248,10 @@ public:
     float m_rainDropLayer[5][3];
     unsigned char pad_448[0x18];
     bool m_shwRaytrace;  // 0x460, isShwRaytrace
-    unsigned char pad_461[0x7];
+    unsigned char pad_461[0x3];
+    // 0x464: DrCalcViewWork::unistatic_etcParm sends -0.001 times it as the second value (the name is not the
+    // original's)
+    float m_etcParmScale;
     // DrLightMan::getSkyLuminance weighs its 0x120 colour by the first and its ambient colour by the second (the names
     // are not the original's)
     float m_skyLumColorRate;  // 0x468
@@ -259,7 +263,7 @@ public:
     bool m_ssr;  // 0x48A, getSSROn (name inferred)
     unsigned char pad_48B[0x35];
     // 0x4C0: DrCalcViewWork::unitoon_rim_lgt's colour (xyz) and intensity (w) (the name is not the original's)
-    float m_toonRimColor[4];
+    mm::Vec4 m_toonRimColor;
     bool m_glassBr;  // 0x4D0
     unsigned char pad_4D1[0x7];
     float m_glassBrParm[15];  // 0x4D8, setGlassBrk's values (their meanings are not known)

@@ -31,6 +31,9 @@ namespace layer {
 // table none (its derived classes')
 class LayerActBase : public ::layer::LayerObj {
 public:
+    // inline: the out-of-line LayerObjTopLayout and LayerObjTopDef constructors (0x710091D0D0, 0x710091ACE0) clear
+    // both fields after LayerObj's constructor
+    LayerActBase() : m_actionData(nullptr), m_stepState(STEP_NONE) {}
     virtual ~LayerActBase() {}  // slot 0
     virtual void updatePartsAction(layer::LyrActionData const*) {}  // slot 10
     void actionEnd();
@@ -121,6 +124,12 @@ public:
     static bool (LayerActBase::*s_pCallActEnd[3])(const LyrActionData* data, bool cmdEnd);
 
     ActionWork* m_actionData;  // its actions, or null (LayerAccAction::isActionData; the name is not the original's)
+    // Switch 2 (0x438): updateAction's frame-rate step state: set to STEP_REQUEST when the running action's commands
+    // start over (ActionWork::FLAG_CMD_START); STEP_REQUEST scales m_stepSec by DevGraph::fn_7100B871A0() / 30 and
+    // moves on to STEP_SCALED, STEP_SCALED clears m_stepSec, DevGraph::fn_7100B86C10(true) resets it (the names are
+    // not the original's)
+    enum { STEP_NONE = 0, STEP_REQUEST = 1, STEP_SCALED = 2 };
+    unsigned int m_stepState;
 };
 }  // namespace layer
 

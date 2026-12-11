@@ -74,8 +74,8 @@ EffectPoint::~EffectPoint() {
     for (unsigned int i = 0; i < m_params.size(); i++) {
         m_releaseFrame(m_params[i].parentName.m_str);
     }
-    m_params.destroy();
-    m_transforms.destroy();
+    m_params.clear();
+    m_transforms.clear();
 }
 
 void EffectPoint::update(const fw::UpdateInfo&) {

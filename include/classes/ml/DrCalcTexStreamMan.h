@@ -64,7 +64,7 @@ public:
     void jobWait();
     // the thread's function (setupMem hands it and the manager to mm::threading::Thread::create; Switch 1's
     // jobUpdate took two arguments): fn_71007D80E0 runs, 0 returned
-    static unsigned int fn_71007D80C0(DrCalcTexStreamMan* man);
+    static unsigned int fn_71007D80C0(void* arg);
     // the thread's loop (waits for m_event, runs the stream steps until bit 2 of m_threadFlags is set)
     void fn_71007D80E0();
     // the thread's steps 0, 3, 4, 5, 6 and 8 (fn_71007D80E0 calls them by m_step)

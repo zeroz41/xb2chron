@@ -57,17 +57,12 @@ public:
     // the shape tests by ShapeEntry::type (clipcoli_box, _sphere, _cylinder, _notrot_box, _notrot_cylinder)
     static bool (DrCalcClipObj::*s_pColiCheck[5])(const unsigned char* pData, const mm::Vec3& pos);
 
-    // DrCalcClipMan::createClipObj's (inline: the symbols have no copy)
-    DrCalcClipObj(const unsigned char* pRes, DrMan* drMan)
-        : m_pBitData(), m_relFlag(), m_bitWorkSize(), m_hitPriority(), m_hitNum(), m_pBitWork(), m_pBitTbl() {
-        setupClip(pRes, drMan);
-    }
-    // DrCalcClipMan::release's delete frees the bit work first (inline: the symbols have no copy)
-    ~DrCalcClipObj() {
-        if (m_pBitWork != nullptr) {
-            mtl::MemManager::deallocate(m_pBitWork, 0, false);
-        }
-    }
+    // DrCalcClipMan::createClipObj's. Switch 2 keeps it out of line (fn_71007B43E0, right after createCpPlaneObj,
+    // setupClip inlined into it); Switch 1 inlined it into createClipObj
+    DrCalcClipObj(const unsigned char* pRes, DrMan* drMan);
+    // DrCalcClipMan::release's delete frees the bit work first. Switch 2 keeps it out of line (fn_71007B44C0, right
+    // after the constructor); Switch 1 inlined it
+    ~DrCalcClipObj();
     // A clip shape's resource data as the clipcoli_* tests read it (layout from those tests; the names are not the
     // original's): a bounding sphere (centre, squared radius) and the half sizes of the shape.
     struct ShapeData {

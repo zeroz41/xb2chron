@@ -19,10 +19,13 @@ public:
     // what create shows (create's symbol names the type; the field names
     // are not the original's): create copies it into the window's listener data with operator= on each reference
     struct OpenParam {
-        OpenParam() : m_handle(0), pad_C(0) {}
+        OpenParam() : m_handle(0), m_kind(0) {}
         mm::mtl::IntrusivePtr<mm::mtl::ReferenceObject> m_quest;  // GfMenuObjQuestLog passes its quest reference
         unsigned int m_handle;  // the UI object the window duplicates its LAY_reward under (create's duplicate)
-        unsigned int pad_C;     // copied with m_handle as one 8-byte word
+        // the reward's kind, copied with m_handle as one 8-byte word: 1 a mercenary mission's (the listener shows
+        // m_number's mission points), else a quest's; the listener keeps it as its m_kind (the name is not the
+        // original's)
+        unsigned int m_kind;
         // GfMenuObjMercenaryReport's number reference, for the mission reward (the name is not the original's)
         mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_number;
     };
@@ -53,7 +56,7 @@ public:
     GfMenuItemList* m_items;  // reciveEvent creates it (GfMenuItemList::create) and releases it (the name is not the original's)
     mm::mtl::IntrusivePtr<mm::mtl::ReferenceObject> m_quest;  // OpenParam::m_quest, from the open event (0x101)
     mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_number;   // OpenParam::m_number, from the same event
-    // OpenParam::pad_C, from the open event: 1 lists the number reference's mission reward, 0 the quest's reward
+    // OpenParam::m_kind, from the open event: 1 lists the number reference's mission reward, 0 the quest's reward
     // (the name is not the original's)
     unsigned int m_kind;
     // the open event's (0x21) first parameter == 1: the window fades in (and out on 0x22) with a control instead of

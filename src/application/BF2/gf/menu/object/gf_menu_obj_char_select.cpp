@@ -17,6 +17,8 @@
 #include "gf/GfMenuObjUtil.h"
 #include "gf/GfGameUtil.h"
 #include "classes/gf/SCOM_NIA_BLADE.h"
+#include "classes/gf/SCOM_SET_BLADE.h"
+#include "gf/GfReqParam.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuItemList.h"
 #include "classes/gf/GfMenuDriverList.h"
@@ -276,7 +278,7 @@ bool GfMenuObjCharSelect::seqConfSpecial() {
             m_seq.addJob(&GfMenuObjCharSelect::seqConfSpecialWaitError);
             return true;
         }
-        const unsigned int windows[] = {0xB9, 0xBA, 0xBB, 0xBC};
+        const unsigned int windows[] = {0xB9, 0xBA, 0xBB, 0xBC, 0, 0x13D, 0x13E};
         GfMenuManager::openCommonWindow(windows[pad_748]);
         pad_6C0 = true;
         return false;
@@ -298,6 +300,12 @@ bool GfMenuObjCharSelect::seqConfSpecial() {
             break;
         case 3:
             m_seq.addJob(&GfMenuObjCharSelect::seqSpNiaChangeDr);
+            break;
+        case 5:
+            m_seq.addJob(&GfMenuObjCharSelect::fn_710044B820);
+            break;
+        case 6:
+            m_seq.addJob(&GfMenuObjCharSelect::fn_710044B840);
             break;
         default:
             m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
@@ -675,6 +683,16 @@ bool GfMenuObjCharSelect::seqSpNiaChangeDr(float deltaTime) {
     return true;
 }
 
+bool GfMenuObjCharSelect::fn_710044B820(float deltaTime) {
+    fn_710044BC90(true);
+    return true;
+}
+
+bool GfMenuObjCharSelect::fn_710044B840(float deltaTime) {
+    fn_710044BC90(false);
+    return true;
+}
+
 bool GfMenuObjCharSelect::seqReturn(float deltaTime) {
     ui::UIObjectAcc acc(m_handle, "LAY_char");
     requestEvent(acc.m_handle, 0x107, 0);
@@ -746,6 +764,25 @@ bool GfMenuObjCharSelect::seqConfirmItem(float deltaTime) {
     m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
     pad_6C0 = false;
     return true;
+}
+
+void GfMenuObjCharSelect::fn_710044BC90(bool flag) {
+    GfDataBlade::fn_710027DAC0(flag);
+    unsigned int from = flag ? 0x459 : 0x45A;
+    unsigned int to = flag ? 0x45A : 0x459;
+    unsigned int driver = GfMenuReference::getReferenceDriverID(0);
+    GfMenuObjUtil::getDriverPartyID(driver);
+    DataParamAcc acc(3, driver, static_cast<GimmickType>(0));
+    RQ_SETUP_BLADE setup;
+    for (int i = 0; i < 5; i++) {
+        unsigned int blade = acc.getBlade(i, false);
+        setup.m_blades[i] = blade == from ? to : blade;
+    }
+    setup.m_driver = driver;
+    unsigned int active = acc.getBlade(-1, false);
+    setup.m_activeBlade = active == from ? to : active;
+    GfDataBlade::setEnableEngageRex(to, GfDataBlade::isEnableEngageRex(from));
+    SCOM_SET_BLADE::create(setup);
 }
 
 void GfMenuObjCharSelect::returnSubMenu() {

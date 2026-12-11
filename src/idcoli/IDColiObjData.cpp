@@ -72,6 +72,20 @@ void IDColiObjBase::sweepTreeMax(IdSweepAxisType axis, IdVectorAxisType componen
     }
 }
 
+// unlinks m_treeObj from its cell of m_tree (when that cell is in use) and forgets the cell
+void IDColiObjBase::releaseDefTree() {
+    // the cell is sign-extended once at its load (ldrsw) and the word index shifted as an int (asr w)
+    long index = m_treeIndex;
+    if (index == -1) {
+        return;
+    }
+    ColiLinkList<IDColiTreeObj>& list = m_tree->m_objList[index];
+    if ((m_tree->m_cellUsed[(int)index >> 6] >> index) & 1) {
+        list.remove(&m_treeObj);
+    }
+    m_treeIndex = -1;
+}
+
 
 IDColiObjCharCheck::IDColiObjCharCheck(IDColiTreeTop* tree) : IDColiObjChar(tree) {}
 
@@ -143,6 +157,82 @@ bool IDColiObjCharCheck::testResultCapsule(IDColiResult& result, const IDColiInp
             hit |= IDColiUtilColiResult::s_CallCapsule[work.m_baseType](result, input, work.m_base);
         }
         return hit;
+    }
+    return false;
+}
+
+// the shape's own test (IDColiUtilColiSimple), or the binary's primitives' result tests until one hits
+bool IDColiObjCharCheck::testCheckLine(IDColiResult& result, const IDColiInput& input) {
+    const void* base = m_base;
+    if ((result.m_ignoreMaterial & m_materialBit) == 0 && (m_state & 2) && !(m_flags & 3)) {
+        if (!(m_flags & 0x100)) {
+            return IDColiUtilColiSimple::s_CallLine[m_baseType](result, input, base);
+        }
+        const CHCLInfo* info = getInfo();
+        const unsigned short* index = getPrimIndices(info);
+        for (int i = 0; i < info->m_primIndexNum; i++, index++) {
+            PrimWork& work = m_primWork[*index];
+            if (IDColiUtilColiResult::s_CallLine[work.m_baseType](result, input, work.m_base)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// the shape's own test (IDColiUtilColiSimple), or the binary's primitives' result tests until one hits
+bool IDColiObjCharCheck::testCheckRay(IDColiResult& result, const IDColiInput& input) {
+    const void* base = m_base;
+    if ((result.m_ignoreMaterial & m_materialBit) == 0 && (m_state & 2) && !(m_flags & 3)) {
+        if (!(m_flags & 0x100)) {
+            return IDColiUtilColiSimple::s_CallRay[m_baseType](result, input, base);
+        }
+        const CHCLInfo* info = getInfo();
+        const unsigned short* index = getPrimIndices(info);
+        for (int i = 0; i < info->m_primIndexNum; i++, index++) {
+            PrimWork& work = m_primWork[*index];
+            if (IDColiUtilColiResult::s_CallRay[work.m_baseType](result, input, work.m_base)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// the shape's own test (IDColiUtilColiSimple), or the binary's primitives' result tests until one hits
+bool IDColiObjCharCheck::testCheckSphere(IDColiResult& result, const IDColiInput& input) {
+    const void* base = m_base;
+    if ((result.m_ignoreMaterial & m_materialBit) == 0 && (m_state & 2) && !(m_flags & 3)) {
+        if (!(m_flags & 0x100)) {
+            return IDColiUtilColiSimple::s_CallSphere[m_baseType](result, input, base);
+        }
+        const CHCLInfo* info = getInfo();
+        const unsigned short* index = getPrimIndices(info);
+        for (int i = 0; i < info->m_primIndexNum; i++, index++) {
+            PrimWork& work = m_primWork[*index];
+            if (IDColiUtilColiResult::s_CallSphere[work.m_baseType](result, input, work.m_base)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// the shape's own test (IDColiUtilColiSimple), or the binary's primitives' result tests until one hits
+bool IDColiObjCharCheck::testCheckCapsule(IDColiResult& result, const IDColiInput& input) {
+    const void* base = m_base;
+    if ((result.m_ignoreMaterial & m_materialBit) == 0 && (m_state & 2) && !(m_flags & 3)) {
+        if (!(m_flags & 0x100)) {
+            return IDColiUtilColiSimple::s_CallCapsule[m_baseType](result, input, base);
+        }
+        const CHCLInfo* info = getInfo();
+        const unsigned short* index = getPrimIndices(info);
+        for (int i = 0; i < info->m_primIndexNum; i++, index++) {
+            PrimWork& work = m_primWork[*index];
+            if (IDColiUtilColiResult::s_CallCapsule[work.m_baseType](result, input, work.m_base)) {
+                return true;
+            }
+        }
     }
     return false;
 }
@@ -380,6 +470,18 @@ void IDColiObjChar::release() {
     releaseSubObj();
 }
 
+// a character with primitives from its binary updates them; otherwise its own shape and box, as IDColiObjPhantom does
+void IDColiObjChar::sizeUpdate() {
+    if (m_primNum != 0) {
+        primUpdate();
+        return;
+    }
+    IDColiPrimitive::s_CallPrimSet[m_shapeType](m_base, m_baseType, m_matrix, m_size);
+    m_max = mm::Vec3(-100000.0f, -100000.0f, -100000.0f);
+    m_min = mm::Vec3(100000.0f, 100000.0f, 100000.0f);
+    IDColiPrimitive::s_CallAaBb[m_baseType](m_max, m_min, m_base);
+}
+
 void IDColiObjChar::update() {
     if (!(m_flags & 0x80)) {
         // in this order: Switch 2 stores 0x210 and 0x214 as one pair and 0x218 alone
@@ -549,6 +651,17 @@ void IDColiObjPhantom::consistentUpdate() {
     }
 }
 
+// starts with a 64-unit box around the origin, then lays out the levels' grids for it
+IDColiTreeTop::IDColiTreeTop() {
+    m_max = mm::Vec3(64.0f, 64.0f, 64.0f);
+    m_min = mm::Vec3(-64.0f, -64.0f, -64.0f);
+    m_prevMax = mm::Vec3(64.0f, 64.0f, 64.0f);
+    m_prevMin = mm::Vec3(-64.0f, -64.0f, -64.0f);
+    m_flags = 0;
+    m_levelBits = 0;
+    updateTree();
+}
+
 IDColiTreeTop::~IDColiTreeTop() {}
 
 ColiLinkList<IDColiTreeObj>* IDColiTreeTop::getObjList(int x, int z, int level) {
@@ -564,5 +677,7 @@ void IDColiTreeTop::begin() {
     m_min = mm::Vec3(1000000.0f, 1000000.0f, 1000000.0f);
     m_flags &= ~1;
 }
+
+IDColiObjPhantom::~IDColiObjPhantom() {}
 
 }  // namespace idcoli

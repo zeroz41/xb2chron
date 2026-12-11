@@ -558,4 +558,60 @@ typedef void (*PFNNVNCOMMANDBUFFERSETSAMPLERPOOLPROC)(NVNcommandBuffer* cmdBuf, 
 extern PFNNVNCOMMANDBUFFERSETSAMPLERPOOLPROC pfnc_nvnCommandBufferSetSamplerPool;
 static inline void nvnCommandBufferSetSamplerPool(NVNcommandBuffer* cmdBuf, const NVNsamplerPool* samplerPool) { pfnc_nvnCommandBufferSetSamplerPool(cmdBuf, samplerPool); }
 
+// Switch 2 entries; nvnLoadCProcs (0x7100BE92F0) stores the procs it looks up by these names in these pointers
+typedef void (*PFNNVNMULTISAMPLESTATESETMULTISAMPLEENABLEPROC)(NVNmultisampleState* multisample, NVNboolean enable);
+extern PFNNVNMULTISAMPLESTATESETMULTISAMPLEENABLEPROC pfnc_nvnMultisampleStateSetMultisampleEnable;
+static inline void nvnMultisampleStateSetMultisampleEnable(NVNmultisampleState* multisample, NVNboolean enable) { pfnc_nvnMultisampleStateSetMultisampleEnable(multisample, enable); }
+typedef void (*PFNNVNMULTISAMPLESTATESETSAMPLESPROC)(NVNmultisampleState* multisample, int samples);
+extern PFNNVNMULTISAMPLESTATESETSAMPLESPROC pfnc_nvnMultisampleStateSetSamples;
+static inline void nvnMultisampleStateSetSamples(NVNmultisampleState* multisample, int samples) { pfnc_nvnMultisampleStateSetSamples(multisample, samples); }
+typedef void (*PFNNVNCOMMANDBUFFERBINDMULTISAMPLESTATEPROC)(NVNcommandBuffer* cmdBuf, const NVNmultisampleState* multisample);
+extern PFNNVNCOMMANDBUFFERBINDMULTISAMPLESTATEPROC pfnc_nvnCommandBufferBindMultisampleState;
+static inline void nvnCommandBufferBindMultisampleState(NVNcommandBuffer* cmdBuf, const NVNmultisampleState* multisample) { pfnc_nvnCommandBufferBindMultisampleState(cmdBuf, multisample); }
+
+
+// Switch 2: the queue wait and the DLSS network procs (the names are nvnLoadCProcs' strings for each slot)
+typedef void (*PFNNVNQUEUEFINISHPROC)(NVNqueue* queue);
+extern PFNNVNQUEUEFINISHPROC pfnc_nvnQueueFinish;
+static inline void nvnQueueFinish(NVNqueue* queue) { pfnc_nvnQueueFinish(queue); }
+typedef NVNboolean (*PFNNVNDLSSNETWORKINITIALIZEPROC)(NVNdlssNetwork* network, const NVNdlssNetworkBuilder* builder);
+extern PFNNVNDLSSNETWORKINITIALIZEPROC pfnc_nvnDlssNetworkInitialize;
+static inline NVNboolean nvnDlssNetworkInitialize(NVNdlssNetwork* network, const NVNdlssNetworkBuilder* builder) { return pfnc_nvnDlssNetworkInitialize(network, builder); }
+typedef void (*PFNNVNDLSSNETWORKFINALIZEPROC)(NVNdlssNetwork* network);
+extern PFNNVNDLSSNETWORKFINALIZEPROC pfnc_nvnDlssNetworkFinalize;
+static inline void nvnDlssNetworkFinalize(NVNdlssNetwork* network) { pfnc_nvnDlssNetworkFinalize(network); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETDEFAULTSPROC)(NVNdlssNetworkBuilder* builder);
+extern PFNNVNDLSSNETWORKBUILDERSETDEFAULTSPROC pfnc_nvnDlssNetworkBuilderSetDefaults;
+static inline void nvnDlssNetworkBuilderSetDefaults(NVNdlssNetworkBuilder* builder) { pfnc_nvnDlssNetworkBuilderSetDefaults(builder); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETDEVICEPROC)(NVNdlssNetworkBuilder* builder, NVNdevice* device);
+extern PFNNVNDLSSNETWORKBUILDERSETDEVICEPROC pfnc_nvnDlssNetworkBuilderSetDevice;
+static inline void nvnDlssNetworkBuilderSetDevice(NVNdlssNetworkBuilder* builder, NVNdevice* device) { pfnc_nvnDlssNetworkBuilderSetDevice(builder, device); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETFLAGSPROC)(NVNdlssNetworkBuilder* builder, int flags);
+extern PFNNVNDLSSNETWORKBUILDERSETFLAGSPROC pfnc_nvnDlssNetworkBuilderSetFlags;
+static inline void nvnDlssNetworkBuilderSetFlags(NVNdlssNetworkBuilder* builder, int flags) { pfnc_nvnDlssNetworkBuilderSetFlags(builder, flags); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETOUTPUTRESOLUTIONPROC)(NVNdlssNetworkBuilder* builder, int width, int height);
+extern PFNNVNDLSSNETWORKBUILDERSETOUTPUTRESOLUTIONPROC pfnc_nvnDlssNetworkBuilderSetOutputResolution;
+static inline void nvnDlssNetworkBuilderSetOutputResolution(NVNdlssNetworkBuilder* builder, int width, int height) { pfnc_nvnDlssNetworkBuilderSetOutputResolution(builder, width, height); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETMETHODPROC)(NVNdlssNetworkBuilder* builder, int method);
+extern PFNNVNDLSSNETWORKBUILDERSETMETHODPROC pfnc_nvnDlssNetworkBuilderSetMethod;
+static inline void nvnDlssNetworkBuilderSetMethod(NVNdlssNetworkBuilder* builder, int method) { pfnc_nvnDlssNetworkBuilderSetMethod(builder, method); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETPRESETPROC)(NVNdlssNetworkBuilder* builder, int preset);
+extern PFNNVNDLSSNETWORKBUILDERSETPRESETPROC pfnc_nvnDlssNetworkBuilderSetPreset;
+static inline void nvnDlssNetworkBuilderSetPreset(NVNdlssNetworkBuilder* builder, int preset) { pfnc_nvnDlssNetworkBuilderSetPreset(builder, preset); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERGETOPTIMALSETTINGSPROC)(const NVNdlssNetworkBuilder* builder, int* maxWidth, int* maxHeight, int* minWidth, int* minHeight, int* width, int* height, void* reserved);
+extern PFNNVNDLSSNETWORKBUILDERGETOPTIMALSETTINGSPROC pfnc_nvnDlssNetworkBuilderGetOptimalSettings;
+static inline void nvnDlssNetworkBuilderGetOptimalSettings(const NVNdlssNetworkBuilder* builder, int* maxWidth, int* maxHeight, int* minWidth, int* minHeight, int* width, int* height, void* reserved) { pfnc_nvnDlssNetworkBuilderGetOptimalSettings(builder, maxWidth, maxHeight, minWidth, minHeight, width, height, reserved); }
+typedef size_t (*PFNNVNDLSSNETWORKBUILDERGETSTORAGESIZEPROC)(const NVNdlssNetworkBuilder* builder);
+extern PFNNVNDLSSNETWORKBUILDERGETSTORAGESIZEPROC pfnc_nvnDlssNetworkBuilderGetStorageSize;
+static inline size_t nvnDlssNetworkBuilderGetStorageSize(const NVNdlssNetworkBuilder* builder) { return pfnc_nvnDlssNetworkBuilderGetStorageSize(builder); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETSTORAGEPROC)(NVNdlssNetworkBuilder* builder, void* memory, size_t size);
+extern PFNNVNDLSSNETWORKBUILDERSETSTORAGEPROC pfnc_nvnDlssNetworkBuilderSetStorage;
+static inline void nvnDlssNetworkBuilderSetStorage(NVNdlssNetworkBuilder* builder, void* memory, size_t size) { pfnc_nvnDlssNetworkBuilderSetStorage(builder, memory, size); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETTEXTUREIDSPROC)(NVNdlssNetworkBuilder* builder, const NVNtexturePool* pool, const int* ids, int count);
+extern PFNNVNDLSSNETWORKBUILDERSETTEXTUREIDSPROC pfnc_nvnDlssNetworkBuilderSetTextureIDs;
+static inline void nvnDlssNetworkBuilderSetTextureIDs(NVNdlssNetworkBuilder* builder, const NVNtexturePool* pool, const int* ids, int count) { pfnc_nvnDlssNetworkBuilderSetTextureIDs(builder, pool, ids, count); }
+typedef void (*PFNNVNDLSSNETWORKBUILDERSETMAXEVALUATIONENTRIESPROC)(NVNdlssNetworkBuilder* builder, int count);
+extern PFNNVNDLSSNETWORKBUILDERSETMAXEVALUATIONENTRIESPROC pfnc_nvnDlssNetworkBuilderSetMaxEvaluationEntries;
+static inline void nvnDlssNetworkBuilderSetMaxEvaluationEntries(NVNdlssNetworkBuilder* builder, int count) { pfnc_nvnDlssNetworkBuilderSetMaxEvaluationEntries(builder, count); }
+
 #endif

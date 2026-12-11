@@ -17,11 +17,12 @@ namespace layer {
 // table 0x7100B7FF60
 class LayerObjTopLayout : public ::layer::LayerActLayout {
 public:
-    // inline: LayerObjManager::createStaticLayoutObj builds it (a layout object, m_objType 3, displayed)
-    LayerObjTopLayout() : m_sortObj(this) {
-        m_objType = 3;
-        m_stateFlags |= STATE_DISP;
-    }
+    // a layout object, m_objType 3, displayed (Switch 2: out of line, 0x710091D0D0; LayerObjManager's
+    // createLayoutObj and createStaticLayoutObj call it)
+    LayerObjTopLayout();
+    // the same for a layout binary: workLayoutCreate(resource) last (Switch 2: out of line, 0x710091CE10;
+    // LayerObjManager's createObj and createStaticObj call it)
+    explicit LayerObjTopLayout(const void* resource);
     virtual ~LayerObjTopLayout();  // slot 0
     virtual void apply(layer::LayerSortMan*, layer::LayerRenderView const*);  // slot 4
     virtual void applyBegin(layer::LayerResUpdateInfo&, layer::LayerRenderView const*);  // slot 5
@@ -38,26 +39,7 @@ public:
     // (the name is not the original's)
     enum { RENDER_TEXTURE = 0x4 };
 
-    unsigned char pad_2C8[0x8];
-    // LayerObjSortLayout::finalRender renders it first, then m_texObj when m_renderFlags holds RENDER_TEX_OBJ (the
-    // field names are not the original's)
-    LayerSortMan* m_sortMan;
-    // 0x2D8: updateEndLayout sets it up with LayerObjUtil::calcLayerRenderView (the name is not the original's)
-    LayerResViewPortInfo m_viewPortInfo;
-    // SW2: 0x38 bytes more (updateEndLayout has m_viewPortInfo at 0x4D8 and m_renderFlags at 0x5F0); what they
-    // hold is unknown
-    unsigned char pad_510[0xE0];
-    unsigned int m_renderFlags;
-    // 0x3BC..0x3F0: the texture target updateEndLayout renders the children into while m_renderFlags holds 0x4
-    // (the field names are not the original's)
-    LayerViewPort m_texViewPort;
-    grlib::CGLibRenderTarget* m_renderTarget;
-    LayerObjTopTexObj* m_texObj;
-    mm::Col4 m_clearColor;
-    // 0x3F0: the uniform block calcLayerRenderView sets; updateEndLayout keeps last frame's in m_oldUniform and
-    // deletes it a frame later (the names are not the original's)
-    grlib::CGLibDblUniformBlock* m_uniform;
-    grlib::CGLibDblUniformBlock* m_oldUniform;
+    // (its other fields are LayerObjLayout's: 2.0.0's LayerObjLayout() clears them)
     LayerObjSortLayout m_sortObj;  // 0x400: what setDrawList puts in the sort lists (the name is not the original's)
 };
 }  // namespace layer

@@ -22,14 +22,24 @@ public:
     static void unlinkParent(ReferenceFrame& frame);
     // frame's children taken out from under it (GfComTransform::cleanup)
     static void unlinkChild(ReferenceFrame& frame);
-    // sets m_hierarchyFlag to flag and m_hierarchyTouched on this frame and, recursively, every frame under it
+    // Switch 2 only: the flag fn_7100179800 passes down the hierarchy and the mark it sets beside it (the names
+    // are not the original's)
+    struct HierarchyState {
+        bool m_flag;
+        bool m_touched;  // set by fn_7100179800; fw::ModelObject::update's helper clears it down the hierarchy
+    };
+    // m_hierarchy by value (Switch 2; inline: fw::ModelObject::update reads both flags with one 16-bit load, the
+    // returned copy's; the name is not the original's)
+    HierarchyState getHierarchyState() const { return m_hierarchy; }
+    // m_hierarchy set from a copy (Switch 2; inline: fn_7100179800 stores both flags with one 16-bit store, the
+    // argument's; the name is not the original's)
+    void setHierarchyState(HierarchyState state) { m_hierarchy = state; }
+    // sets m_hierarchy's flag to flag and its mark on this frame and, recursively, every frame under it
     // (Switch 2 only: addChild/removeChild pass whether the child's previous parent was another frame,
     // unlinkParent/unlinkChild pass true)
     void fn_7100179800(bool flag);
     void syncLocalTransform();
     void syncWorldTransform();
-    // m_worldMatrix, rebuilt from the synced world transform when bit 2 of m_syncFlags is clear
-    const mm::Mat44& getSyncedWorldMatrix();
     // m_worldMatrix rebuilt from the synced world transform when bit 2 of m_syncFlags is clear (1.0.0's name;
     // inline: TransformUpdater::resolveWorldTrasform inlines it, gf_com_effect_caster emits a copy; no `inline`
     // keyword: its hint (threshold 325, cost 300) inlines it into gf::EffectCaster::update, which calls it)
@@ -113,10 +123,11 @@ public:
     // sets all three
     unsigned int m_syncFlags;
     // Switch 2 only: fn_7100179800 writes both (flag, then true) down the hierarchy; the constructor clears both
-    // (the names are not the original's)
-    bool m_hierarchyFlag;
-    bool m_hierarchyTouched;
-    unsigned char pad_a6[0x2];
+    HierarchyState m_hierarchy;
+    // Switch 2: a ModelObject placed at this frame passes it on to its model as the model's warp flag
+    // (ScnObjModel::FLAGS::m_warp, what setPosWarp sets) and clears it in update (the name is not the original's)
+    bool m_warpRequest;
+    unsigned char pad_a7;
     // the frame it hangs under: syncLocalTransform computes m_localTransform against its world transform, without
     // one it copies (GfComPropertyPc::writeBack syncs the local transform only with one; the name is not the
     // original's)

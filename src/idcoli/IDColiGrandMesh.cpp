@@ -676,6 +676,17 @@ bool IDColiGrandObj::testMoveCapsule(IDColiResult& result, const IDColiInput& in
     return coliMoveCallResl(&IDColiGrandTree::instCapsuleHitParts, wall);
 }
 
+IDColiGrdMoveObj::IDColiGrdMoveObj() {
+    m_treeObjs[0].m_prev = nullptr;
+    m_treeObjs[0].m_next = nullptr;
+    m_treeObjs[0].m_owner = this;
+    m_matRequest = 0;
+    m_userData = nullptr;
+    m_treeObjs[1].m_prev = nullptr;
+    m_treeObjs[1].m_next = nullptr;
+    m_treeObjs[1].m_owner = this;
+}
+
 void IDColiGrdMoveObj::setMat(const mm::Mat44& matrix) {
     m_mats[IDColiManager::s_nStkIdx] = matrix;
     m_matRequest |= 1 << IDColiManager::s_nStkIdx;

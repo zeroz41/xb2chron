@@ -13,7 +13,12 @@ namespace ml {
 // get()==0 at singleton.h line 82; getView reads the desktop through its instance)
 class ProcDesktop : public ::ml::WinProc, public mm::mtl::PtrSingleton<ProcDesktop> {
 public:
-    struct DESKTOP_ICON_DEF;
+    // one icon of a table entryTable takes: its name and what it runs, ended by an entry without a name (2.0.0's
+    // debugEntryIcon walks it 16 bytes at a time; the field names are not the original's)
+    struct DESKTOP_ICON_DEF {
+        const char* m_name;
+        void (*m_func)();
+    };
     // the desktop's icons, in a buffer of room from a handle (the constructor allocates room for 64; wkStandbyLogin
     // appends what DesktopIcon::create returns; the destructor inlines release). No symbol names the type: the
     // type's and its members' names are not the original's.
@@ -49,6 +54,10 @@ public:
     // runs the icon whose name _dsk::s_selectAppName holds (apps::LauncherApp's destructor calls it once a closing
     // FrameworkLauncher handed it an applet)
     static void executeSelectApp();
+    // appends an icon for each entry of _dsk::s_pIconTable (2.0.0's name; Switch 2: 0x7100BC5080)
+    void debugEntryIcon();
+    // draws the debug info while _dsk::s_flg has 0x40 (wkRenderAfter calls it; no donor name)
+    void fn_7100BC53D0();
     virtual ~ProcDesktop();  // slot 0
     virtual void OnPauseTrigger(bool, char const*);  // slot 5
     virtual void wkStandby();  // slot 8

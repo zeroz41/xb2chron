@@ -335,7 +335,8 @@ void GfMenuObjFieldSkill::SkillInfoListener::reciveEvent(const ui::EventData& ev
     case 1:
         acc.setDisp(false);
         m_state = 0;
-        m_open = Open();
+        m_open.m_waitSkill = 0;
+        m_open.m_blade = 0;
         break;
     case 3:
         if (event.m_param0 == 3) {
@@ -482,8 +483,8 @@ void GfMenuObjFieldSkill::BladeListener::reciveEvent(const ui::EventData& event,
             GfMenuObjUtil::CtrlParam param;
             param.m_methods = 0x10000000;
             param.m_motionLib = "cmn_fade_motion_lr";
-            param.m_eventId = 1;
             param.m_motion = "fade_out_r";
+            param.m_eventId = 1;
             param.m_startFlags = 10;
             GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
         }
@@ -575,13 +576,14 @@ void GfMenuObjFieldSkill::BaseListener::reciveEvent(const ui::EventData& event, 
                 shadow.startAnimation(s_baseAnims[m_type][0], false);
             }
         } else if (mode == 1) {
+            // the no-skills types (1, 2) skip these; Switch 2 tests the pair (sub 1, cmp 2), not `type - 1 > 1`
             if (m_shown == 0) {
-                if (type - 1 > 1) {
+                if (!(type == 1 || type == 2)) {
                     base.startAnimation(s_baseAnims[m_type][1], false);
                     shadow.startAnimation(s_baseAnims[m_type][1], false);
                 }
                 m_shown = 1;
-            } else if (type - 1 > 1) {
+            } else if (!(type == 1 || type == 2)) {
                 base.startAnimation(s_baseAnims[m_type][2], false);
                 shadow.startAnimation(s_baseAnims[m_type][2], false);
             }
@@ -789,7 +791,7 @@ void GfMenuObjFieldSkill::TotalListener::reciveEvent(const ui::EventData& event,
         break;
     case 0x100: {
         unsigned short gmkName = event.m_param0Short;
-        unsigned short noSkills = event.m_paramShort[7];
+        bool noSkills = event.m_paramShort[7] == 1;
         {
             ui::UIObjectAcc text(acc.m_handle, "TXT_requset_gmkname");
             text.setDisp(gmkName != 0xffff);
@@ -815,14 +817,14 @@ void GfMenuObjFieldSkill::TotalListener::reciveEvent(const ui::EventData& event,
                 m_owner->m_skillGauges[i]->m_max = 100;
             }
         }
-        if (noSkills == 1) {
+        if (noSkills) {
             m_owner->m_mainHandle = acc.m_handle;
             GfMenuObject::sendOpenEvent(acc.searchSibiling("LAY_base"), 0, 0.0f);
             GfMenuObject::sendOpenEvent(acc.m_handle, 0, 0.0f);
         } else {
             GfMenuObject::addResultCallContext(acc.m_handle, 1, 0);
         }
-        m_owner->m_noSkills = noSkills == 1;
+        m_owner->m_noSkills = noSkills;
         m_owner->m_requested = true;
         break;
     }

@@ -12,6 +12,8 @@ class EffectLinearCol : public ::event::ICmd {
 public:
     // inline: D2 is emitted after its first use (EffectObj's destructor), D0 sits in CharaObj's tail; update is the
     // key function
+    // inline: EffectObj's constructor builds it in place
+    EffectLinearCol() : m_ctrl(nullptr) {}
     virtual ~EffectLinearCol() {}  // slot 0
     virtual int update(event::ICmd::Param const&);  // slot 3
 

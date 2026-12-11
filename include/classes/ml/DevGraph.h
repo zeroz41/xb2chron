@@ -170,11 +170,13 @@ public:
     // wkStandbyLogin sets 0x1F8..0x248 to (0, 0, root width, root height)
     mm::Rect<int> pad_1f8;     // 0x1F8
     mm::Rect<int> m_viewport;  // 0x208 getViewport returns it (the name is not the original's)
-    mm::Rect<int> pad_218;     // 0x218 grInitContextSys sets it with m_viewport
-    // 0x228; DebDraw::getScreenPos scales x and y by half of its w and h (the screen size?); grInitContextSys copies
-    // 0x218's w and h into it
-    mm::Rect<int> pad_228;
-    mm::Rect<int> pad_238;     // 0x238
+    // 0x218 (Switch 2: 0x210); 2.0.0's getRenderPort returns it; setViewport stores the render port in it
+    mm::Rect<int> m_renderPort;
+    // 0x228 (Switch 2: 0x220); setViewport copies the render port's w and h into it, which 2.0.0's getRenderW and
+    // getRenderH return; DebDraw::getScreenPos scales x and y by half of them (the name is not the original's)
+    mm::Rect<int> m_renderRect;
+    // 0x238 (Switch 2: 0x230); 2.0.0's getFrustumPort returns it and setFrustumPort sets it
+    mm::Rect<int> m_frustumPort;
     // SW2's is 8 bytes shorter: wkStandbyLogin's rects end 8 lower (WorkObj's change) but the constructor clears the
     // bool at 0x300 and grInitContext reads m_que at 0x320, 0x10 lower
     unsigned char pad_248[0xC0];

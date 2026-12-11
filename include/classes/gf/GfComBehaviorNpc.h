@@ -153,7 +153,9 @@ public:
     static mm::mtl::RTTI m_rtti;
     // its row's BDAT values (BdatInfo::create)
     BdatInfo m_bdatInfo;
-    navi::NvmshAcObj* pad_b8;  // the destructor hands it back to fw::NaviManager::releaseObject
+    // the destructor hands it back to fw::NaviManager::releaseObject (the name, as GfBehaviorEnemyField's, is not the
+    // original's)
+    navi::NvmshAcObj* m_navObj;
     // where the npc walks to (setGoalPos; the name is not the original's)
     mm::Vec3 m_goalPos;
     // StateReaction<GfComBehaviorNpc>::onLeave hands its saved rotation back to it (the name is not the original's)
@@ -163,8 +165,10 @@ public:
     float m_playerDistSq;
     float m_playerDistYSq;
     unsigned char pad_e8[0x8];
-    mm::Vec3 pad_f0;  // zero at first
-    bool pad_100;  // StateTalk::seqWaitTalkEnd waits while it is set
+    // zero at first; moveToGoal sets its ground part, it answers MsgObjectGetVelocity (the name is not the original's)
+    mm::Vec3 m_velocity;
+    // set while the npc's talk runs; StateTalk::seqWaitTalkEnd waits while it is set (the name is not the original's)
+    bool m_talking;
     // set once isStateCondMatch rolled for a reaction while the player is in range; cleared when out of range
     bool pad_101;
     unsigned char pad_102[0x6];

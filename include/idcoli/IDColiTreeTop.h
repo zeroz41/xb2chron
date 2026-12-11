@@ -34,7 +34,9 @@ public:
     unsigned char pad_40[0xF0];
     unsigned long m_cellUsed[6];  // 0x130, a bit per cell of m_objList (releaseDefTree)
     unsigned int m_flags;  // 0x160, begin clears bit 0 (the name is not the original's)
-    unsigned char pad_164[4];
+    // a bit per level whose grid updateTree set up (it ors them in; setupTreeList tests them before linking into
+    // a level); the name is not the original's
+    unsigned int m_levelBits;  // 0x164
     ColiLinkList<IDColiTreeObj> m_objList[341];  // 0x168, the cells of the five levels (1 + 4 + 16 + 64 + 256)
     unsigned char pad_16b8[0x1558];  // IDColiManager's constructor allocates 0x2C10
 };

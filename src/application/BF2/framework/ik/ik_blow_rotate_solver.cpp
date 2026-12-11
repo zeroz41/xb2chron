@@ -24,6 +24,8 @@ BlowRotateIkSolver* BlowRotateIkSolver::create(mm::mtl::IntrusivePtr<ReferenceFr
     return solver;
 }
 
+BlowRotateIkSolver::BlowRotateIkSolver() : m_rotation(mm::Quat::identity), m_bone(1) {}
+
 BlowRotateIkSolver::~BlowRotateIkSolver() {}
 
 void BlowRotateIkSolver::calcIK(UpdateInfo const&) {

@@ -16,6 +16,7 @@
 #include "classes/ui/UISelectObjList.h"
 #include "classes/gf/GfDataBdat.h"
 #include "gf/GfDataBtlDif.h"
+#include "gf/GfDataUtil.h"
 #include "gf/GfGameUtilSaveData.h"
 #include "gf/GfMenuObjUtil.h"
 #include "gf/SDataOption.h"
@@ -115,9 +116,14 @@ void GfMenuObjTitle::initialize() {
         GfMenuObject::migrateInput(root.searchChild("LAY_list"), main);
         GfMenuObject::migrateInput(keywait, main);
     }
-    s_NoSaveData = tl::TitleMain::sys()->getSaveBuffer()->m_system.m_version != 0x3A15B;
+    SDataSaveIra* save = tl::TitleMain::sys()->getSaveBuffer();
+    s_NoSaveData = save->m_system.m_version != 0x3A15B;
+    // Switch 2: the saved game's byte that GfMenuObjUtil::fn_710052F8B0 sets
+    if (save->m_game.m_waveBattleState[0x360] == 1) {
+        GfMenuObjUtil::fn_710052F880();
+    }
     if (!GfMenuObjUtil::isValidExpansion(3)) {
-        root.setDispChild(!s_NoSaveData, "IMG_Logo");
+        root.setDispChild(s_NoSaveData == false, "IMG_Logo");
     }
     {
         mm::mtl::IAllocator* allocator = getAllocator(ALLOCATOR(0));
@@ -222,7 +228,7 @@ bool GfMenuObjTitle::isEnableOption() {
 }
 
 bool GfMenuObjTitle::isEnableEventsTheater() {
-    return !s_NoSaveData;
+    return s_NoSaveData == false;
 }
 
 bool GfMenuObjTitle::fn_71005250A0() {
@@ -231,15 +237,42 @@ bool GfMenuObjTitle::fn_71005250A0() {
 
 void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
+    // Switch 2: opens the list with the cursor on the item TitleMain kept (fn_7100149A30), else on Continue
+    auto openList = [&]() {
+        setDispMode(handle, 1);
+        setInputMode(handle, 1);
+        m_state = 1;
+        unsigned int cursor = 0;
+        for (unsigned int i = 0; i < m_owner->m_items.size(); i++) {
+            if (!GfGameManager::isGameTypeIra() && m_owner->m_items[i] == tl::TitleMain::fn_7100149A30()) {
+                cursor = i;
+                break;
+            }
+            if (m_owner->m_items[i] == 1) {
+                cursor = i;
+            }
+        }
+        if (m_owner->m_iraAddOn) {
+            GfMenuObject::setupInputSelection(acc.searchChild("LAY_list"), cursor,
+                                              static_cast<unsigned int>(m_owner->m_items.size()) + 1);
+        } else {
+            GfMenuObject::setupInputSelection(acc.searchChild("LAY_list"), cursor,
+                                              static_cast<unsigned int>(m_owner->m_items.size()));
+        }
+    };
     switch (event.m_type) {
     case 1:
         {
             ui::UIObjectAcc cursor(acc.m_handle, "LAY_keywait_cursor");
             GfMenuObjUtil::setDockPos(cursor.m_handle, acc.searchChild("TXT_keywait"), 0, true);
         }
-        setDispMode(handle, 0);
-        setInputMode(handle, 0);
-        m_state = 0;
+        if (!GfDataUtil::isIra() && tl::TitleMain::fn_7100149A30() >= 0) {
+            openList();
+        } else {
+            setDispMode(handle, 0);
+            setInputMode(handle, 0);
+            m_state = 0;
+        }
         if (m_owner->m_iraAddOn) {
             ui::UIObjectAcc base(acc.m_handle, "IMG_game_change_base");
             base.startAnimation(GfGameManager::isGameTypeIra() ? "original" : "ira", false);
@@ -255,22 +288,7 @@ void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsig
         if (m_state == 1 && event.m_param0 != -1) {
             int index = event.m_param0;
             int prev = event.m_param1;
-            if (!m_owner->m_iraAddOn) {
-                if (prev != -1) {
-                    ui::UIObjectAcc item(m_owner->m_list->getObject(prev));
-                    item.loadDefColor();
-                    item.setBorderWeight(2.0f);
-                }
-                m_owner->moveCursor(handle, index);
-                {
-                    ui::UIObjectAcc item(m_owner->m_list->getObject(index));
-                    GfMenuObjUtil::setColMulandAdd(item.m_handle, "txt_title_sel");
-                    item.setBorderWeight(2.0f);
-                }
-                if (index != prev) {
-                    GfMenuObjUtil::playSECommonCursor();
-                }
-            } else {
+            if (m_owner->m_iraAddOn) {
                 if (prev != -1) {
                     if (prev == m_owner->m_list->getSize()) {
                         ui::UIObjectAcc base(acc.m_handle, "IMG_game_change_base");
@@ -295,6 +313,21 @@ void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsig
                 if (index != prev) {
                     GfMenuObjUtil::playSECommonCursor();
                 }
+            } else {
+                if (prev != -1) {
+                    ui::UIObjectAcc item(m_owner->m_list->getObject(prev));
+                    item.loadDefColor();
+                    item.setBorderWeight(2.0f);
+                }
+                m_owner->moveCursor(handle, index);
+                {
+                    ui::UIObjectAcc item(m_owner->m_list->getObject(index));
+                    GfMenuObjUtil::setColMulandAdd(item.m_handle, "txt_title_sel");
+                    item.setBorderWeight(2.0f);
+                }
+                if (index != prev) {
+                    GfMenuObjUtil::playSECommonCursor();
+                }
             }
         }
         break;
@@ -303,14 +336,17 @@ void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsig
         if (event.m_param1 == 1) {
             if (state == 1) {
                 if (m_owner->m_iraAddOn && m_owner->m_list->getSize() == event.m_param0) {
-                    tl::TitleMain::sys()->m_reqChangeGameType = true;
+                    tl::TitleMain* title = tl::TitleMain::sys();
+                    tl::TitleMain::fn_7100149A50(-1);
+                    title->m_reqChangeGameType = true;
                     GfMenuObject::disableInput(acc.m_handle);
                     GfMenuObjUtil::playSECommonDecide();
                     break;
                 }
                 unsigned int item = m_owner->m_items[event.m_param0];
-                if (!s_NoSaveData && (item == 0 || item == 4)) {
-                    if (item == 4) {
+                tl::TitleMain::fn_7100149A50(item);
+                if (!s_NoSaveData && (item == 0 || item == 5)) {
+                    if (item == 5) {
                         GfMenuManager::isOnlyIra();  // its answer is not used
                         if (!tl::TitleMain::sys()->isValidAocVersion()) {
                             m_owner->m_confirmOpen = false;
@@ -328,7 +364,7 @@ void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsig
                         m_owner->m_seq.clear();
                         m_owner->m_seq.addJob(&GfMenuObjTitle::seqConfirmNewGame);
                     }
-                } else if (item == 0 || item == 4) {
+                } else if (item == 0 || item == 5) {
                     m_owner->m_confirmOpen = false;
                     m_owner->m_seq.clear();
                     m_owner->m_seq.addJob(&GfMenuObjTitle::seqSelectDifficulity);
@@ -356,22 +392,13 @@ void GfMenuObjTitle::ListListener::reciveEvent(const ui::EventData& event, unsig
                 m_state = 0;
             }
         } else if (state == 0) {
-            setDispMode(handle, 1);
-            setInputMode(handle, 1);
-            m_state = 1;
-            unsigned int cursor = 0;
-            for (unsigned int i = 0; i < m_owner->m_items.size(); i++) {
-                if (m_owner->m_items[i] == 1) {
-                    cursor = i;
-                    break;
-                }
-            }
-            if (m_owner->m_iraAddOn) {
-                GfMenuObject::setupInputSelection(acc.searchChild("LAY_list"), cursor,
-                                                  static_cast<unsigned int>(m_owner->m_items.size()) + 1);
+            if (GfMenuObjUtil::isValidExpansion(3) || GfMenuManager::isOnlyIra() || GfMenuObjUtil::fn_710052F8A0()) {
+                openList();
             } else {
-                GfMenuObject::setupInputSelection(acc.searchChild("LAY_list"), cursor,
-                                                  static_cast<unsigned int>(m_owner->m_items.size()));
+                // Switch 2: without the list, the key decides result 7 right away
+                GfMenuObjUtil::fn_710052F880();
+                GfMenuObject::addResultCallContext(handle, 7, 0);
+                GfMenuObjUtil::playSECommonDecide();
             }
         }
         if (state != m_state) {
@@ -497,10 +524,10 @@ void GfMenuObjTitle::InfoListener::reciveEvent(const ui::EventData& event, unsig
             if (m_page == 0) {
                 GfMenuObjUtil::playSECommonCancel();
                 GfMenuObject::disableInput(acc.m_handle);
-                if (m_owner->m_onlyIra) {
-                    GfMenuObject::sendOpenEvent(acc.searchSibiling("LAY_announce"), 0, 0.0f);
-                } else {
+                if (!m_owner->m_onlyIra) {
                     GfMenuObjOperationInfo::close();
+                } else {
+                    GfMenuObject::sendOpenEvent(acc.searchSibiling("LAY_announce"), 0, 0.0f);
                 }
                 GfMenuObjUtil::setCommonFadeOut(acc.m_handle, 2, 0);
             } else {

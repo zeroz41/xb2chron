@@ -13,50 +13,26 @@ class TitleApp : public ::apps::LauncherApp, public ::mm::mtl::PtrSingleton<Titl
 public:
     TitleApp(const char* name, ml::WorkObj* parent)
         : LauncherApp(name, parent, 10), m_language(0), m_loadLayer(nullptr), m_loadBuffer(nullptr) {}
-    virtual ~TitleApp();  // slot 0
+    virtual ~TitleApp() {}  // slot 0
     virtual bool wkStandbyLogin();  // slot 14
     virtual bool wkStandbyLogout();  // slot 15
     void now_loading(bool);
     // makes the title application under the desktop unless one exists
     static void execute();
 
-    static const char* m_szTitle;  // "Title": the work's name
-    int m_language;  // 0x768 the regional execute()s set it (EN 12, CN 6, TW 11, Korean 7); wkStandbyLogin passes it to the applet (the name is not the original's)
+    int m_language;  // 0x768 execute sets the device's language (Switch 1: the regional execute()s, EN 12, CN 6, TW 11, Korean 7); wkStandbyLogin passes it to the applet (the name is not the original's)
     unsigned char pad_76C[0x4];
     layer::LayerBase* m_loadLayer;  // 0x770 now_loading's memory layer, 1280x720 (the name is not the original's)
     void* m_loadBuffer;  // 0x778 now_loading's buffer from allocator 5 (the name is not the original's)
 };
 
-// the regional title entries of main's icon table (_main::s_aIconDef): each makes the title application under its
-// own work name like TitleApp::execute. 2.0.0's symbols name the classes and their members; no table or object of
-// them exists (the work they make is a TitleApp).
-// "Title" again; also sets TitleApplet::s_bGameTypeIra
+// main's icon table's Ira entry (slot 3): makes the title application like TitleApp::execute and sets
+// TitleApplet::s_bGameTypeIra. 2.0.0's symbols name it. Switch 2 has no regional TitleAppEN/CN/TW entries
+// (TitleApp::execute takes the device's language instead)
 class TitleAppIra {
 public:
     static void execute();
 };
-// "Title_english", language 12
-class TitleAppEN {
-public:
-    static void execute();
-    static const char* m_szTitle;
-};
-// "Title_cn_simple", language 6
-class TitleAppCN {
-public:
-    static void execute();
-    static const char* m_szTitle;
-};
-// "Title_cn_original", language 11
-class TitleAppTW {
-public:
-    static void execute();
-    static const char* m_szTitle;
-};
 }  // namespace tl
-
-// the Korean title entry of main's icon table ("Title_korean", language 7), new in 3.0.1: nothing names it or its
-// class
-void fn_710014E2B0();
 
 #endif

@@ -18,6 +18,31 @@
 
 namespace fw {
 
+// Switch 2 builds RenderParam's DLC render settings at the start of this file (before CommonResource::search)
+void RenderParam::setRenderTypeDlc(bool flag) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
+    acc.setRenderTexMode(flag);
+}
+
+void RenderParam::fn_710018FF40(bool flag) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
+    acc.fn_71007B2D90(flag);
+    if (!flag) {
+        acc.fn_71007B2DC0(false);
+        acc.fn_71007B2DF0(0.0f);
+    }
+}
+
+void RenderParam::fn_710018FFB0(bool flag) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
+    acc.fn_71007B2DC0(flag);
+}
+
+void RenderParam::fn_7100190010(float value) {
+    ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, 0);
+    acc.fn_71007B2DF0(value);
+}
+
 CommonResource* CommonResource::search(mtl::ALLOC_HANDLE handle, const char* path) {
     return static_cast<CommonResource*>(mm::mtl::PtrSingleton<ResourceManager>::get()->searchResource(0, handle, path));
 }

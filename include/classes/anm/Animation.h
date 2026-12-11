@@ -14,6 +14,11 @@ namespace anm {
 class Animation : public ::anm::AnimationObject {
 public:
     // trivial and inline: a derived class's slot holds AnimationObject's
+    Animation() = default;
+    // the derived animations' constructor (MirrorAnimation's shows it inline): clears all but the events
+    explicit Animation(mm::mtl::IAllocator* pAllocator)
+        : AnimationObject(pAllocator), m_name(nullptr), m_kind(0), m_noMirror(0), m_clampTime(false), m_blendHint(0),
+          m_frameRate(0.0f), m_interval(0.0f), m_frameCount(0), m_pLocomotion(nullptr) {}
     virtual ~Animation() {}  // slot 0
     virtual int getImplType() const = 0;  // slot 2: which kind (the type is not the original's)
     virtual void sampleTrucks(float, anm::Binding const&, anm::QsTransform*) const = 0;  // slot 3

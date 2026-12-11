@@ -19,6 +19,9 @@
 #include "mm/Vec3.h"
 #include "classes/gf/GfComSlot.h"
 #include "gf/MsgUnk_100000B.h"
+#include "classes/gf/GfObj.h"
+#include "classes/gf/GfComEnvSensor.h"
+#include "classes/gf/GfComTransform.h"
 
 namespace gf {
 namespace pc {
@@ -143,6 +146,18 @@ void StateBattleActionBase::BeforeUpdate(btl::BattleCharacter* chara, GfComBehav
 
 
 void StateBattleBase::Update(btl::BattleCharacter*, GfComBehaviorPc*, const fw::UpdateInfo&) {}
+
+}  // namespace pc
+
+GfComEnvSensor* GfComponent::fn_71005D13A0() const {
+    return getObj()->getComponent<GfComEnvSensor>(GFCOM_SLOT_ENV_SENSOR);
+}
+
+GfComTransform* GfComponent::fn_71005D1400() const {
+    return getObj()->getComponent<GfComTransform>(GFCOM_SLOT_TRANSFORM);
+}
+
+namespace pc {
 
 bool StateBattleActionBase::recieveMessage(void* owner, fw::MessageObject*, fw::Message& msg) {
     GfComBehaviorPc* behavior = static_cast<GfComBehaviorPc*>(owner);

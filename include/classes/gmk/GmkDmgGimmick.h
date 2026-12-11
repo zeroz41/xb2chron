@@ -5,6 +5,7 @@
 #include "classes/gmk/AGmkBase.h"
 #include "classes/gmk/BootedGmkCond.h"
 #include "plugin/Bdat.h"
+namespace fw { class SoundPack; }
 namespace gmk { class GmkDmgGimmickGobCustom; }
 
 namespace gmk {
@@ -51,16 +52,20 @@ public:
     void seqWaitToCreateChild(float dt);
     void seqUpdatePopDepop(float dt);
     // the defaults below are Vector<GmkDmgGimmick>::resize's stores (no zero fill: a user-provided constructor)
-    GmkDmgGimmick() { pad_58 = nullptr; pad_60 = nullptr; m_seq = nullptr; pad_78 = this; }
+    GmkDmgGimmick();  // out of line: Switch 2's vector __append calls it per element
     unsigned char pad_50 = 0;
-    void* pad_58;  // dispose clears it
-    void* pad_60;
+    // the effect create finds by its BDAT effect name (dispose clears it; the name is not the original's)
+    void* m_effect;
+    // the field's map sound pack, taken at create (the name is not the original's)
+    fw::SoundPack* m_soundPack;
     // the step update calls while the gimmick is valid (seqWaitToCreateChild installs seqUpdatePopDepop; dispose
     // clears it; the name is not the original's)
     void (GmkDmgGimmick::*m_seq)(float dt);
-    void* pad_78;  // resize stores the element's own address
+    // the element's own address (resize stores it; the name is not the original's)
+    void* m_self;
     unsigned char pad_80 = 1;
-    unsigned char pad_81[0x7];  // fields: size from TGmkList::getInst's stride (0x88); expand copies them
+    // 0x81..0x87: alignment padding to the 0x88 stride (TGmkList::getInst); vector<GmkDmgGimmick>::__append's copy
+    // stops at 0x81
 };
 }  // namespace gmk
 

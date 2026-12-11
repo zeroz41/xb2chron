@@ -14,7 +14,7 @@ public:
     // what create takes (GfComBehaviorNpc::setup builds one on the stack); the field names are not the original's
     struct CreateInfo {
         GF_OBJ_HANDLE* m_handle;  // create keeps it as m_handle
-        bool pad_8;               // create keeps it as pad_18
+        bool pad_8;               // create keeps it as m_destroyOnHit
     };
     explicit GfGameDepopMeter(const CreateInfo* info);
     ~GfGameDepopMeter() { dispose(); }
@@ -23,12 +23,12 @@ public:
     void update(float deltaTime);
 
     GF_OBJ_HANDLE* m_handle;  // -1 without one
-    bool pad_18;
+    bool m_destroyOnHit;  // CreateInfo's flag (true at first): update destroys the object when its test hits
     unsigned char pad_19[0x7];
-    bool pad_20;
+    bool m_enabled;  // update tests only while it is set; GfComBehaviorNpc clears it while the player talks
     unsigned char pad_21[0xF];
-    mm::Vec3 pad_30;  // zero at first
-    bool pad_40;
+    mm::Vec3 m_lastPos;  // zero at first: update tests the line from it to the object's position, then stores it
+    bool m_hit;          // whether update's last test hit a character
     unsigned char pad_41[0xF];
 };
 }  // namespace gf

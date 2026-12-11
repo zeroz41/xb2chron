@@ -152,7 +152,8 @@ public:
     // stops a read readFile started (the parameter names are not the original's)
     static void cancel(FileHandleTh* handle, bool flag);
     // path as the file system takes it (fw::SoundResource::update; the parameter names are not the original's)
-    static void normalizeDvdFileName(mm::mtl::FixStr<256>& out, const char* path);
+    // returns true (Switch 2 sets w0 = 1 on every path)
+    static bool normalizeDvdFileName(mm::mtl::FixStr<256>& out, const char* path);
     // named by the symbols: the media's path of a file into out (DevFileNxTh::rfOpen builds a channel's path with it;
     // the return type and parameter names are not known)
     static void makeMediaFileName(mm::mtl::FixStr<256>& out, const char* root, const char* path);

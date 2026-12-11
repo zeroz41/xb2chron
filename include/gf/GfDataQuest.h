@@ -64,6 +64,9 @@ public:
     static mm::mtl::FixedVector<TaskAchieve, 128>* getTaskAchieve();  // SDataGame::m_taskAchieve
     // the quest's title message (QuestListAcc::getListQuestTitle) and its message table; false for none
     static bool getTitle(unsigned char*& fp, unsigned int& id, QuestID quest);
+    // the quest's summary message (QuestListAcc::getListSummary) and its message table; false for none. 2.0.0's
+    // symbol (0x710030C8FC, next to getTitle); Switch 2 inlines it everywhere and keeps no copy
+    static bool getSummary(unsigned char*& fp, unsigned int& id, QuestID quest);
 };
 
 }  // namespace gf

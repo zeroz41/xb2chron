@@ -27,8 +27,8 @@ public:
         unsigned int footCount;  // createImpl sizes m_solvers to it
     };
 
-    // 1.0.0 has it out of line; 3.0.1's create inlines it
-    PlacementGroundSolver() : m_offset(0.0f), m_enablePlacement(false), m_enableDown(false), m_ground(nullptr) {}
+    // 1.0.0 and Switch 2 have it out of line (0x710017F360, after create); 3.0.1's create inlines it
+    PlacementGroundSolver();
     virtual ~PlacementGroundSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void solve(fw::UpdateInfo const&);  // slot 3

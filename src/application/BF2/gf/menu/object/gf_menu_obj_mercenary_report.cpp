@@ -81,7 +81,7 @@ void GfMenuObjMercenaryReport::initialize() {
         GfMenuObjQuestReward::OpenParam param;
         param.m_number = m_number;
         param.m_handle = reward.searchChild("LAY_reward_info");
-        param.pad_C = 1;
+        param.m_kind = 1;
         GfMenuObjQuestReward::create(m_rewardContext, param, false);
 #line 139
         RewardListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) RewardListener(this);
@@ -136,7 +136,7 @@ bool GfMenuObjMercenaryReport::seqDispReward(float deltaTime) {
         m_rewardShown = true;
         return false;
     }
-    if (!m_rewardClosed) {
+    if (m_rewardClosed == false) {
         return false;
     }
     m_rewardShown = false;
@@ -314,12 +314,12 @@ bool GfMenuObjMercenaryReport::seqDispBlade(float deltaTime) {
         m_rewardShown = true;
         return false;
     }
-    if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle))) {
-        return false;
+    bool busy = GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle));
+    if (!busy) {
+        m_rewardShown = false;
+        m_seq.addJob(&GfMenuObjMercenaryReport::seqDispInfo);
     }
-    m_rewardShown = false;
-    m_seq.addJob(&GfMenuObjMercenaryReport::seqDispInfo);
-    return true;
+    return !busy;
 }
 
 bool GfMenuObjMercenaryReport::seqDispInfo(float deltaTime) {
@@ -360,20 +360,20 @@ bool GfMenuObjMercenaryReport::seqClose(float deltaTime) {
         m_rewardShown = true;
         return false;
     }
-    if (GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(acc.searchChild("LAY_report")))) {
-        return false;
+    bool busy = GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(acc.searchChild("LAY_report")));
+    if (!busy) {
+        acc.setDispChild(false, "LAY_bl_img");
+        unsigned int mission = GfDataMercenaries::getTeamMission(m_teamId);
+        GfGameMercenaries::execMissionRewardByTeamID(m_teamId);
+        GfGameMercenaries::clearTeamMember(m_teamId);
+        if (GfDataMercenaries::isEnableOrder(mission)) {
+            GfGameMercenaries::setMissionFlag(mission, 1);
+        }
+        m_teamId = 0;
+        m_seq.addWait(15);
+        m_seq.addJob(&GfMenuObjMercenaryReport::seqCheckAchive);
     }
-    acc.setDispChild(false, "LAY_bl_img");
-    unsigned int mission = GfDataMercenaries::getTeamMission(m_teamId);
-    GfGameMercenaries::execMissionRewardByTeamID(m_teamId);
-    GfGameMercenaries::clearTeamMember(m_teamId);
-    if (GfDataMercenaries::isEnableOrder(mission)) {
-        GfGameMercenaries::setMissionFlag(mission, 1);
-    }
-    m_teamId = 0;
-    m_seq.addWait(15);
-    m_seq.addJob(&GfMenuObjMercenaryReport::seqCheckAchive);
-    return true;
+    return !busy;
 }
 
 bool GfMenuObjMercenaryReport::seqCheckAchive(float deltaTime) {

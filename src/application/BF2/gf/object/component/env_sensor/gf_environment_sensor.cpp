@@ -161,7 +161,7 @@ void GfComBehaviorEvent::setTargetPos(const mm::Vec3& pos) {
 
 void GfComBehaviorEvent::execTurnCmd(float rotY, float speed, float threshold, float delay) {
     TFieldExecCmdTurn<GfComEvtAnim>::CreateInfo info;
-    info.handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.handle = getObj()->m_handle;
     info.pad_8 = rotY;
     info.pad_c = threshold;
     info.pad_14 = speed;
@@ -172,7 +172,7 @@ void GfComBehaviorEvent::execTurnCmd(float rotY, float speed, float threshold, f
 bool GfComBehaviorEvent::recieveMessage(fw::MessageObject*, fw::Message& msg) {
     if (msg.m_id == MsgObjectGetVelocity::ID) {
         if (GfComPropertyEvent* property = m_owner->getComponent<GfComPropertyEvent>(gf::GFCOM_SLOT_PROPERTY)) {
-            GfObj* owner = static_cast<GfObj*>(m_owner);
+            GfObj* owner = getObj();
             property->recieveMessage(owner, msg);
         }
         return true;

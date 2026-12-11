@@ -23,20 +23,21 @@
 namespace gf {
 
 // Placeholder name: 1.0.0's copy (0x7100371C58) is unnamed as well, a file-local function. What it does: the icon
-// type of a talk target: walks the quest's task list (fn_710030A840), and for talk tasks (6) compares
+// type of a talk target: walks the quest's task list (fn_7100371D90), and for talk tasks (6) compares
 // QuestListAcc's getTalkMapID/getTalkNpcID with the info's map and id, for condition tasks (10) getConditionMapID/
-// getConditionNpcID, collect tasks (3) go to fn_710030AB00; it reads GfQuestInfo::getState/isParent and
-// GfQuestUtil::getDummyTalkGroup.
-static unsigned int fn_710030B16C(TargetInfo* info);
+// getConditionNpcID, collect tasks (3) go to fn_71003723D0; it reads GfQuestInfo::getState/isParent and
+// GfQuestUtil::getDummyTalkGroup. It takes the info by reference: Switch 2 loads info.m_mapId before the
+// condition task's map id is tested against 0 (cmp, ccmp), a load only a dereferenceable parameter allows.
+static unsigned int fn_7100372980(TargetInfo& info);
 
 // Placeholder name: 1.0.0's copy (0x71003714B0) is unnamed as well. What it does: collects the quest's open tasks
 // (enabled, not complete) of the kinds the info's type looks for; true when it found any.
-static bool fn_710030A840(::mm::mtl::FixedVector<QuestTaskParam, 4>& tasks, const TargetInfo* info);
+static bool fn_7100371D90(::mm::mtl::FixedVector<QuestTaskParam, 4>& tasks, const TargetInfo* info);
 // Placeholder name: 1.0.0's copy (0x7100371714) is unnamed as well. The icon type of a collect task.
-static unsigned int fn_710030AB00(unsigned int taskId, const TargetInfo* info);
+static unsigned int fn_71003723D0(unsigned int taskId, const TargetInfo* info);
 // Placeholder name: 1.0.0's copy (0x710037299C) is unnamed as well. The icon type of a matching target: 1 for a
 // main-story quest, 3 for the current quest (or one linked to it), else 0.
-static unsigned int fn_710030C150(const TargetInfo* info);
+static unsigned int fn_7100373B50(const TargetInfo* info);
 
 GfQuestTarget::GfQuestTarget() {
     GfQuestManager::addEvent(this);
@@ -108,7 +109,7 @@ void GfQuestTarget::qevChangeTaskCondition(const QuestTaskParam& param) {
 }
 
 // the icon type of a reach task (task id) for the info's reach target: its map, category and place must match
-// (inline: the analog of the collect tasks' fn_710030AB00; the name is not the original's)
+// (inline: the analog of the collect tasks' fn_71003723D0; the name is not the original's)
 static inline unsigned int getIconTypeReachTask(unsigned int taskId, const TargetInfo* info) {
     if (info->m_reachCategory != 0) {
         QuestListAcc* acc = QuestListAcc::get();
@@ -117,15 +118,15 @@ static inline unsigned int getIconTypeReachTask(unsigned int taskId, const Targe
             unsigned int reachPlace = acc->getReachPlaceID(taskId);
             if (reachCategory == 1) {
                 if (info->m_reachCategory == 1 && reachPlace == info->m_id) {
-                    return fn_710030C150(info);
+                    return fn_7100373B50(info);
                 }
             } else if (reachCategory == 2) {
                 if (info->m_reachCategory == 2 && reachPlace == info->m_id) {
-                    return fn_710030C150(info);
+                    return fn_7100373B50(info);
                 }
             } else if (reachCategory == 3) {
                 if (info->m_reachCategory == 3 && reachPlace == info->m_id) {
-                    return fn_710030C150(info);
+                    return fn_7100373B50(info);
                 }
             }
         }
@@ -141,7 +142,7 @@ unsigned int GfQuestTarget::getIconTypeReachPlace(unsigned int category, unsigne
     }
     info.setupForReach(questId, category, placeId, mapId, flag);
     ::mm::mtl::FixedVector<QuestTaskParam, 4> tasks;
-    if (fn_710030A840(tasks, &info)) {
+    if (fn_7100371D90(tasks, &info)) {
         typedef ::mm::mtl::FixedVector<QuestTaskParam, 4>::iterator iterator;
         for (iterator it = tasks.begin(), end = tasks.end(); it != end; ++it) {
             unsigned int type = getIconTypeReachTask(it->m_taskId, &info);
@@ -153,7 +154,7 @@ unsigned int GfQuestTarget::getIconTypeReachPlace(unsigned int category, unsigne
     return 0;
 }
 
-static bool fn_710030A840(::mm::mtl::FixedVector<QuestTaskParam, 4>& tasks, const TargetInfo* info) {
+static bool fn_7100371D90(::mm::mtl::FixedVector<QuestTaskParam, 4>& tasks, const TargetInfo* info) {
     QuestListAcc* acc = QuestListAcc::get();
     for (unsigned int i = 0; i < 4; ++i) {
         QuestTaskParam param(info->m_questId, i, TASK_STATE(0));
@@ -167,7 +168,7 @@ static bool fn_710030A840(::mm::mtl::FixedVector<QuestTaskParam, 4>& tasks, cons
         if (!GfQuestTask::isEnableTaskCondition(param) || GfQuestInfo::isCompleteTask(param)) {
             continue;
         }
-        if (fn_71002EE5E0(info->m_questId, i)) {
+        if (fn_7100354780(info->m_questId, i)) {
             continue;
         }
         switch (info->m_type) {
@@ -210,10 +211,10 @@ unsigned int GfQuestTarget::getIconTypeCollect(unsigned int kind, unsigned int i
     }
     info.setupForCollect(questId, TargetInfo::COLLECT_CATEGORY(kind), id, mapId, flag);
     ::mm::mtl::FixedVector<QuestTaskParam, 4> tasks;
-    if (fn_710030A840(tasks, &info)) {
+    if (fn_7100371D90(tasks, &info)) {
         typedef ::mm::mtl::FixedVector<QuestTaskParam, 4>::iterator iterator;
         for (iterator it = tasks.begin(), end = tasks.end(); it != end; ++it) {
-            unsigned int type = fn_710030AB00(it->m_taskId, &info);
+            unsigned int type = fn_71003723D0(it->m_taskId, &info);
             if (type != 0) {
                 return type;
             }
@@ -222,27 +223,27 @@ unsigned int GfQuestTarget::getIconTypeCollect(unsigned int kind, unsigned int i
     return 0;
 }
 
-static unsigned int fn_710030AB00(unsigned int taskId, const TargetInfo* info) {
+static unsigned int fn_71003723D0(unsigned int taskId, const TargetInfo* info) {
     QuestListAcc* acc = QuestListAcc::get();
     if (unsigned int boxId = acc->getCollectTresureID(taskId)) {
         if (info->m_category == 1 && info->m_id == boxId) {
-            return fn_710030C150(info);
+            return fn_7100373B50(info);
         }
     } else if (unsigned int enemyId = acc->getCollectEnemyID(taskId)) {
         if (info->m_category == 3 && info->m_id == enemyId) {
-            return fn_710030C150(info);
+            return fn_7100373B50(info);
         }
     } else if (unsigned int npcId = acc->getCollectNpcID(taskId)) {
         if (acc->getCollectMapID(taskId) == info->m_mapId && npcId == info->m_id) {
-            return fn_710030C150(info);
+            return fn_7100373B50(info);
         }
     } else if (unsigned int collectionId = acc->getCollectCollectionID(taskId)) {
         if (acc->getCollectMapID(taskId) == info->m_mapId && info->m_category == 4 && collectionId == info->m_id) {
-            return fn_710030C150(info);
+            return fn_7100373B50(info);
         }
     } else if (unsigned int itemId = acc->getCollectItemID(taskId)) {
         if (info->m_category != 3 && itemId == info->m_id) {
-            return fn_710030C150(info);
+            return fn_7100373B50(info);
         }
     }
     return 0;
@@ -255,48 +256,48 @@ unsigned int GfQuestTarget::getIconTypeTalk(unsigned int npcId, QuestID questId,
         mapId = GfGameManager::getMapID();
     }
     info.setupForTalk(questId, npcId, reinterpret_cast<GF_OBJ_HANDLE*>(-1), mapId, flag);
-    return fn_710030B16C(&info);
+    return fn_7100372980(info);
 }
 
-static unsigned int fn_710030B16C(TargetInfo* info) {
+static unsigned int fn_7100372980(TargetInfo& info) {
     // the icon types of a talk task and of a condition task: inline helpers in the original (their QuestID
     // arguments carry no loop state, and the loop steps as after a call); unnamed here
-    auto talkIconType = [info](unsigned int taskId) -> unsigned int {
+    auto talkIconType = [&info](unsigned int taskId) -> unsigned int {
         QuestListAcc* acc = QuestListAcc::get();
-        if (acc->getTalkMapID(taskId) == info->m_mapId && acc->getTalkNpcID(taskId) == info->m_id) {
-            int state = GfQuestInfo::getState(info->m_questId);
+        if (acc->getTalkMapID(taskId) == info.m_mapId && acc->getTalkNpcID(taskId) == info.m_id) {
+            int state = GfQuestInfo::getState(info.m_questId);
             if (state != 1) {
                 if (state != 0) {
                     return 0;
                 }
-                if (GfQuestInfo::isParent(info->m_questId)) {
+                if (GfQuestInfo::isParent(info.m_questId)) {
                     return 2;
                 }
             }
         } else {
             unsigned int group;
             unsigned int bit;
-            if (!GfQuestUtil::getDummyTalkGroup(group, bit, info->m_mapId, info->m_id, info->m_questId) ||
-                GfQuestInfo::isDummuTalkGroupFlag(group, bit) || GfQuestInfo::getState(info->m_questId) != 1) {
+            if (!GfQuestUtil::getDummyTalkGroup(group, bit, info.m_mapId, info.m_id, info.m_questId) ||
+                GfQuestInfo::isDummuTalkGroupFlag(group, bit) || GfQuestInfo::getState(info.m_questId) != 1) {
                 return 0;
             }
         }
-        return fn_710030C150(info);
+        return fn_7100373B50(&info);
     };
-    auto conditionIconType = [info](unsigned int taskId) -> unsigned int {
+    auto conditionIconType = [&info](unsigned int taskId) -> unsigned int {
         QuestListAcc* acc = QuestListAcc::get();
         unsigned int mapId = acc->getConditionMapID(taskId);
-        if (mapId != 0 && mapId != info->m_mapId) {
+        if (mapId != 0 && mapId != info.m_mapId) {
             return 0;
         }
-        if (GfObjUtil::getObjType(info->m_handle) == 6 || info->m_type == 4) {
+        if (GfObjUtil::getObjType(info.m_handle) == 6 || info.m_type == 4) {
             unsigned int npcId = acc->getConditionNpcID(taskId);
-            if (npcId == 0 || npcId != info->m_id) {
+            if (npcId == 0 || npcId != info.m_id) {
                 return 0;
             }
         }
-        if (info->m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-            GFOBJ_INFO* obj = GfObjManager::getObjInfo(info->m_handle);
+        if (info.m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+            GFOBJ_INFO* obj = GfObjManager::getObjInfo(info.m_handle);
             if (obj != nullptr && obj->m_setup != nullptr) {
                 GfObjSetup* setup = obj->m_setup;
                 if (setup->m_type == static_cast<int>(obj->m_obj->m_type) &&
@@ -308,10 +309,10 @@ static unsigned int fn_710030B16C(TargetInfo* info) {
                 }
             }
         }
-        return fn_710030C150(info);
+        return fn_7100373B50(&info);
     };
     ::mm::mtl::FixedVector<QuestTaskParam, 4> tasks;
-    if (fn_710030A840(tasks, info)) {
+    if (fn_7100371D90(tasks, &info)) {
         typedef ::mm::mtl::FixedVector<QuestTaskParam, 4>::iterator iterator;
         for (iterator it = tasks.begin(), end = tasks.end(); it != end; ++it) {
             unsigned int taskType = it->m_taskType;
@@ -326,7 +327,7 @@ static unsigned int fn_710030B16C(TargetInfo* info) {
                     return type;
                 }
             } else if (taskType == 3) {
-                unsigned int type = fn_710030AB00(it->m_taskId, info);
+                unsigned int type = fn_71003723D0(it->m_taskId, &info);
                 if (type != 0) {
                     return type;
                 }
@@ -344,7 +345,7 @@ unsigned int GfQuestTarget::getIconTypeTalk(GF_OBJ_HANDLE* handle, QuestID quest
         mapId = GfGameManager::getMapID();
     }
     info.setupForTalk(questId, npcId, handle, mapId, flag);
-    return fn_710030B16C(&info);
+    return fn_7100372980(info);
 }
 
 bool GfQuestTarget::getNpcList(::mm::mtl::FixedVector<unsigned short, 64>& npcs, QuestID questId) {
@@ -392,7 +393,7 @@ bool GfQuestTarget::getNpcList(::mm::mtl::FixedVector<unsigned short, 64>& npcs,
     return npcs.size() != 0;
 }
 
-static unsigned int fn_710030C150(const TargetInfo* info) {
+static unsigned int fn_7100373B50(const TargetInfo* info) {
     if (GfDataQuest::getQuestCategory(info->m_questId) == 1) {
         return 1;
     }

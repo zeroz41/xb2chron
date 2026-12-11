@@ -65,6 +65,7 @@ LayerRceObj::~LayerRceObj() {}
 LayerRceManager::~LayerRceManager() {}
 
 LayerShdManager::~LayerShdManager() {
+    fn_7100924F20();
     if (m_vertexMan != nullptr) {
         delete m_vertexMan;
         m_vertexMan = nullptr;
@@ -169,28 +170,28 @@ const unsigned char s_quadIndices[6] = {0, 1, 2, 3, 0, 0};
 }  // namespace
 
 bool LayerShdManager::setupUpdate() {
-    if (m_pShdData == nullptr || m_pLutData == nullptr) {
-        return false;
-    }
-    if (m_pDeclOfs == nullptr) {
-        m_shdList.createPacShader(m_pShdData, 1002, true);
-        unsigned int size = m_shdList.m_num * sizeof(LayerShdDeclOfs);
-        m_pDeclOfs = static_cast<LayerShdDeclOfs*>(
-            mtl::MemManager::allocate(m_pManager->m_gxHandle, size, 16, "no name", 0));
-        memset(m_pDeclOfs, 0xFF, size);
-        int num = m_shdList.m_num;
-        if (num > 0) {
-            int i = 0;
-            do {
-                (this->*s_CallSetup[i])(i);
-            } while (++i != num);
+    bool ready = m_pShdData != nullptr && m_pLutData != nullptr;
+    if (ready) {
+        if (m_pDeclOfs == nullptr) {
+            m_shdList.createPacShader(m_pShdData, 1002, true);
+            unsigned int size = m_shdList.m_num * sizeof(LayerShdDeclOfs);
+            m_pDeclOfs = static_cast<LayerShdDeclOfs*>(
+                mtl::MemManager::allocate(m_pManager->m_gxHandle, size, 16, "no name", 0));
+            memset(m_pDeclOfs, 0xFF, size);
+            int num = m_shdList.m_num;
+            if (num > 0) {
+                int i = 0;
+                do {
+                    (this->*s_CallSetup[i])(i);
+                } while (++i != num);
+            }
         }
+        if (!m_renderWorkCreated) {
+            createRenderWork();
+        }
+        grlib::CGLibTexture::createTextureImagePtrs(m_lut, m_pLutData, m_lutSize, false, nullptr, true);
     }
-    if (!m_renderWorkCreated) {
-        createRenderWork();
-    }
-    grlib::CGLibTexture::createTextureImagePtrs(m_lut, m_pLutData, m_lutSize, false, nullptr, true);
-    return true;
+    return ready;
 }
 
 void LayerShdManager::createRenderWork() {
@@ -336,8 +337,11 @@ void LayerShdManager::fn_7100924F80(LayerResAddTexObj* obj) {
 
 // sets the viewport of the rectangle unless it is the one set (inline in setViewPort and setShaderMaskMode)
 inline void LayerShdManager::setViewPortRect(const LayerShdViewPort& viewPort) {
-    if (m_renderTargetSet || m_viewPort.m_x != viewPort.m_x || m_viewPort.m_y != viewPort.m_y ||
-        m_viewPort.m_width != viewPort.m_width || m_viewPort.m_height != viewPort.m_height) {
+    if (!m_renderTargetSet && m_viewPort.m_x == viewPort.m_x && m_viewPort.m_y == viewPort.m_y &&
+        m_viewPort.m_width == viewPort.m_width && m_viewPort.m_height == viewPort.m_height) {
+        return;
+    }
+    {
         m_viewPort = viewPort;
         m_viewPortSet = true;
         m_renderTargetSet = false;

@@ -45,46 +45,46 @@ GfGameState::~GfGameState() {}
 
 void GfGameState::build(const GfSetupParam& param) {
 #line 434
-    GfGameState* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameState();
-    self->m_fsm.beginSetup(self, 25);
-    self->m_fsm.registerState<StateGfInitialize>(1);
-    self->m_fsm.registerState<StateGfDestroy>(2);
-    self->m_fsm.registerState<StateControl>(3);
-    self->m_fsm.registerState<StateMapjump>(8);
-    self->m_fsm.registerState<StateMapjump>(9);
-    self->m_fsm.registerState<StatePlayerDead>(10);
-    self->m_fsm.registerState<StateMenu>(6);
-    self->m_fsm.registerState<StateWaitEvent>(7);
-    self->m_fsm.registerState<StateSalvage>(11);
-    self->m_fsm.registerState<StateCollect>(12);
-    self->m_fsm.registerState<StateFieldTbox>(13);
-    self->m_fsm.registerState<StateMapGimmick>(14);
-    self->m_fsm.registerState<StateGrave>(15);
-    self->m_fsm.registerState<StateJump>(16);
-    self->m_fsm.registerState<StateWarp>(17);
-    self->m_fsm.registerState<StateGmkTutorial>(18);
-    self->m_fsm.registerState<StateGmkCamera>(19);
-    self->m_fsm.registerState<StateEvent>(20);
-    self->m_fsm.registerState<StateTalk>(4);
-    self->m_fsm.registerState<StateGimmickTask>(21);
-    self->m_fsm.registerState<StateChainAttack>(22);
-    self->m_fsm.registerState<StateArtsMovie>(23);
-    self->m_fsm.registerState<StateResetBlade>(24);
-    self->m_fsm.endSetup();
-    self->m_fsm.setState(1);
+    GfGameState* gameState = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameState();
+    gameState->m_fsm.beginSetup(gameState, 25);
+    gameState->m_fsm.registerState<StateGfInitialize>(1);
+    gameState->m_fsm.registerState<StateGfDestroy>(2);
+    gameState->m_fsm.registerState<StateControl>(3);
+    gameState->m_fsm.registerState<StateMapjump>(8);
+    gameState->m_fsm.registerState<StateMapjump>(9);
+    gameState->m_fsm.registerState<StatePlayerDead>(10);
+    gameState->m_fsm.registerState<StateMenu>(6);
+    gameState->m_fsm.registerState<StateWaitEvent>(7);
+    gameState->m_fsm.registerState<StateSalvage>(11);
+    gameState->m_fsm.registerState<StateCollect>(12);
+    gameState->m_fsm.registerState<StateFieldTbox>(13);
+    gameState->m_fsm.registerState<StateMapGimmick>(14);
+    gameState->m_fsm.registerState<StateGrave>(15);
+    gameState->m_fsm.registerState<StateJump>(16);
+    gameState->m_fsm.registerState<StateWarp>(17);
+    gameState->m_fsm.registerState<StateGmkTutorial>(18);
+    gameState->m_fsm.registerState<StateGmkCamera>(19);
+    gameState->m_fsm.registerState<StateEvent>(20);
+    gameState->m_fsm.registerState<StateTalk>(4);
+    gameState->m_fsm.registerState<StateGimmickTask>(21);
+    gameState->m_fsm.registerState<StateChainAttack>(22);
+    gameState->m_fsm.registerState<StateArtsMovie>(23);
+    gameState->m_fsm.registerState<StateResetBlade>(24);
+    gameState->m_fsm.endSetup();
+    gameState->m_fsm.setState(1);
 }
 
 void GfGameState::destroy() {
-    GfGameState* self = get();
-    self->m_fsm.cleanup();
-    delete self;
+    GfGameState* gameState = get();
+    gameState->m_fsm.cleanup();
+    delete gameState;
 }
 
 void GfGameState::update(const fw::UpdateInfo& info) {
-    GfGameState* self = get();
-    if (self != nullptr) {
-        self->m_stateTime += info.m_deltaTime;
-        self->m_fsm.update(&info);
+    GfGameState* gameState = get();
+    if (gameState != nullptr) {
+        gameState->m_stateTime += info.m_deltaTime;
+        gameState->m_fsm.update(&info);
     }
 }
 
@@ -108,20 +108,20 @@ GF_STATE GfGameState::getStateReserve() {
 
 void GfGameState::setStateReserve(GF_STATE state) {
     if (state != 0) {
-        GfGameState* self = get();
-        self->m_stateReserve = state;
-        self->m_reserveFrame = GfInfo::getFrameCount32();
+        GfGameState* gameState = get();
+        gameState->m_stateReserve = state;
+        gameState->m_reserveFrame = GfInfo::getFrameCount32();
     }
 }
 
 void GfGameState::setState(GF_STATE state, bool keepReserve) {
-    GfGameState* self = get();
+    GfGameState* gameState = get();
     if (!keepReserve) {
-        self->m_stateReserve = static_cast<GF_STATE>(3);
-        self->m_reserveFrame = GfInfo::getFrameCount32();
+        gameState->m_stateReserve = static_cast<GF_STATE>(3);
+        gameState->m_reserveFrame = GfInfo::getFrameCount32();
     }
-    self->m_fsm.setState(state);
-    self->m_stateTime = 0.0f;
+    gameState->m_fsm.setState(state);
+    gameState->m_stateTime = 0.0f;
 }
 
 inline const char* StateGfInitialize::getName() const {

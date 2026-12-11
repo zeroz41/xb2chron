@@ -79,9 +79,9 @@ public:
     };
     // what startPresetCtrl turns into a CtrlParam: one of its preset fades, in or out
     struct PresetCtrlParam {
-        // m_startFlag4 is the callers' (GfMenuObjEnvironmentInfo's and GfMenuObjSpecialGauge's set it). The order
-        // of the stores is the original's: GfMenuObjPartyGauge's listener keeps the dead m_slot store (a branch
-        // follows), after the m_preset/m_out and flag stores; callers that fade in still set m_preset and m_out
+        // m_startFlag4 is the callers' (GfMenuObjEnvironmentInfo's and GfMenuObjSpecialGauge's set it). Callers set
+        // the fields in the original's store order, so it differs by caller: GfMenuObjEnvironmentInfo's fade-out
+        // sets the flag before m_preset/m_out, its fade-in after; callers that fade in still set m_preset and m_out
         PresetCtrlParam()
             : m_preset(0), m_out(0), m_slot(-1), m_startFlag1(false), m_startFlag4(false), m_eventId(0), m_delay(0.0f),
               m_child(nullptr) {}
@@ -291,7 +291,7 @@ public:
     // (GfMenuObjBlWeapon2::ItemSelectListener::reciveEvent).
     static bool isBladeNoBuildWeapon(unsigned int blade);
     // 2.0.0's symbols name it. What it does: the same body as getBladeSlotMax() (1, 2 once local flag 0x89FF is 1, 3
-    // once 0x8A00 is 1; the game data is not read); callers GfMenuObjSaveLoad2::refreshSave and fn_71002EAF78.
+    // once 0x8A00 is 1; the game data is not read); callers GfMenuObjSaveLoad2::refreshSave and fn_71003504E0.
     static unsigned int getBladeSlotMax(const SDataGame&);
     // 2.0.0's symbols name it. What it does: 0 unless GfGameManager::isClearGame; then the first of blades 1005, 1006,
     // 1007 that GfDataBlade::isActivateMercenaryTeam holds for, else 0 (GfMenuObjBladeSet2::BladeListListener::reciveEvent).
@@ -406,8 +406,27 @@ public:
     // set, writes 1 to the GfDataGame byte at 0x11F0E0; GfMenuObjBladeCreate::seqSave and GfMenuObjSaveLoad2::seqSave
     // call it right before GfReqCommand::reqSave
     static void fn_710052F8B0();
+    // Switch 2 only (0x710052F880, this class's unit): sets the bool at lbl_71011B1C48 that fn_710052F8B0 tests;
+    // GfMenuObjTitle::initialize and ListListener::reciveEvent call it when the title's save data has the byte
+    // fn_710052F8B0 writes (SDataGame 0x11F0E0) set to 1
+    static void fn_710052F880();
+    // Switch 2 only (0x710052F8A0, this class's unit): the bool fn_710052F880 sets; GfMenuObjTitle's list opens
+    // instead of deciding item 7 while it (or add-on 3, or isOnlyIra) holds
+    static bool fn_710052F8A0();
     // the list's blades meet every blade condition of the mission
     static bool checkMissionCond(unsigned int mission, const GfMenuBladeList* list);
+    // Switch 2 only (0x7100528BC0, after checkMissionCond in this class's unit): checkMissionCond's place in
+    // GfMenuObjMnu308MercenaryPlusTop::refreshMissionList: true once the mission has a GfGameMercenaries::getMissionFlag
+    // (the list is passed and not read)
+    static bool fn_7100528BC0(unsigned int mission, const GfMenuBladeList* list);
+    // Switch 2 only (0x710052F800, this class's unit): the GfBdatMP mission row (fn_71002389B0 up to fn_71002389C0)
+    // whose fn_7100238A00 is the mission, 1 when none is; the mercenary reward lists pass it to
+    // GfMenuItemList::fn_71003CB280
+    static unsigned int fn_710052F800(unsigned int mission);
+    // Switch 2 only (0x710052F7D0, this class's unit): the valid option data's m_soundUi.m_byte39 is set
+    // (GfMenuObjSpecialAmiibo stores its answer there); false without option data. The amiibo bonus's openers
+    // (GfMenuObjMnu311Result::fn_71004C4480, fn_71004003D0) skip the special amiibo window once it is
+    static bool fn_710052F7D0();
     // a mercenary mission's data as GfMenuObjMercenaryTop::updateMissionList shows it (getMissionInfo fills it from
     // GfDataMercenaries; the names are not the original's)
     struct MissionInfo {

@@ -104,12 +104,12 @@ void GfComEnvSensor::flushEnv(const fw::Transform& transform) {
         }
     }
     if (m_enemySensor) {
-        m_enemySensor->update(static_cast<GfObj*>(m_owner)->m_handle);
+        m_enemySensor->update(getObj()->m_handle);
     }
 }
 
 void GfComEnvSensor::resolveTransform() {
-    GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform->m_frame->m_parent != nullptr) {
         transform->m_frame->getLocalTransformForWrite();
     }

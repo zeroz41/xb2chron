@@ -10,7 +10,7 @@ namespace gf {
 // table 0x7100B54758
 class GfGameCond : public ::mm::mtl::PtrSingleton< ::gf::GfGameCond> {
 public:
-    // what the isGameCond* entry points ask fn_71002A48D4 (0xA bytes on the stack). The type and field names are not
+    // what the isGameCond* entry points ask fn_71003004A0 (0xA bytes on the stack). The type and field names are not
     // the original's.
     struct CondQuery {
         CondQuery(unsigned int condition)
@@ -51,7 +51,7 @@ public:
     // does: tests the FLD_ConditionList row's eight condition slots by type (scenario, quest, environment, flag,
     // item, party, idea, level, achievement, field skill, a FLD_MapGimmick flag, a named enemy), all of them or
     // (the row's premise set) any of them.
-    static bool fn_71002A48D4(const CondQuery& query);
+    static bool fn_71003004A0(const CondQuery& query);
     // whether the game condition (an FLD_ConditionList row) holds
     static bool isGameCond(unsigned int condition);
     static bool isGameCondWithMap(unsigned int condition, unsigned int map);

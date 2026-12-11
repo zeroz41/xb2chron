@@ -105,8 +105,11 @@ void GfMenuObjEnvironmentInfo::ListListener::reciveEvent(const ui::EventData& ev
     case 0x22:
         if (m_state.m_open == 1) {
             GfMenuObjUtil::PresetCtrlParam param;
-            param.m_out = 1;
+            // the fade-out sets the flag before the preset pair (the constructor's default): the original stores them in
+            // that order
             param.m_startFlag4 = true;
+            param.m_preset = 0;
+            param.m_out = 1;
             param.m_slot = m_state.m_ctrl;
             int ctrl = GfMenuObjUtil::startPresetCtrl(handle, param);
             m_state.m_open = 0;

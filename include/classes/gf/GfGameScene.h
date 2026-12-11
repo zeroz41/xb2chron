@@ -34,7 +34,7 @@ bool isPartyMemberGetFieldDamage(unsigned int index);
 
 // Placeholder name: the file function gevHanaCondenser and gevOrbParam pass their value to (x0 holds the value, so
 // not a member; see GfGameScene::gevHanaCondenser)
-void fn_71002C5208(unsigned int value);
+void fn_7100327570(unsigned int value);
 
 // table 0x7100B55EF0
 class GfGameScene : public ::mm::mtl::PtrSingleton< ::gf::GfGameScene> {
@@ -188,7 +188,7 @@ public:
     // Placeholder name: new in 3.0.1. Placed here because its address follows update in gf_game_scene's unit and update
     // calls it with a driver index (no scene in x0, so static); unless an event, a talk, a map jump or the game start
     // runs, it updates the driver's three pouches (GfPouchUtil::updatePouch on each GfPouchUtil::getPouch)
-    static void fn_71002CC890(unsigned int driver, const ::fw::UpdateInfo& info);
+    static void fn_710032F7E0(unsigned int driver, const ::fw::UpdateInfo& info);
     // 1.0.0 symbol; updateAfterLayer runs it
     void updaterAfterLayerIraWeaponAttach(const ::fw::UpdateInfo& info);
     void refreshGimmickFlag();
@@ -227,7 +227,7 @@ public:
     // lie in gf_game_scene's unit and GfGameManager's IGfEvent overrides gevHanaCondenser, gevOrbParam, gevAcceParam,
     // gevChangeGameDifficult, gevOpenPortal and gevOpenMainMenu (IGfEvent's slots 23, 21, 22, 5, 4 and 3, in that
     // order) forward to them on PtrSingleton<GfGameScene>'s instance, passing their arguments on. What they do:
-    // gevHanaCondenser and gevOrbParam hand the value to the same file function fn_71002C5208 (which, when
+    // gevHanaCondenser and gevOrbParam hand the value to the same file function fn_7100327570 (which, when
     // GfGameManager::isFullScreenMenu answers true, builds "%s%s" ".wimdo" model paths); gevAcceParam does the same
     // kind of work with its value; gevChangeGameDifficult calls GfGameUtil::refreshEnemyHp on every object of GfGameObj::getList(5);
     // gevOpenPortal starts from the scene's byte at 0x6A0; gevOpenMainMenu, unless GfGameManager::isGameTypeIra answers
@@ -312,7 +312,9 @@ public:
     // enterBattle sets it when a battle starts with blade 1003 (Homura) in party slot 3 (the name is not the
     // original's)
     bool m_homuraBattle;
-    unsigned char pad_1DC[0x4];
+    // updateBattleMomuri's GfReqCommand::reqChangeBladeWithSetId request, -1 once GfReqManager::isValid drops it (the
+    // name is not the original's)
+    unsigned int m_momuriRequest;
     bool m_stopMainMenuOpenForGimmick;
     unsigned char pad_1E1[0x7];
     // setPlayerStopFlag's requests: a PLSTOP, with 0x80 when it stops
@@ -399,13 +401,16 @@ public:
     unsigned char pad_6A2[0x6];
     // setIraBoneMount's (handle, target, kind) records (the names are not the original's)
     struct AppendRecord {
+        // user-provided: makes the record non-POD, so its copy assignment moves only its 0x1C-byte data size
+        // (Switch 2's erase copies 8, 8, 8 and 4 bytes per record instead of a memmove); no pad_1C member for
+        // that reason
+        AppendRecord() {}
         GF_OBJ_HANDLE* m_handle;
         GF_OBJ_HANDLE* m_target;
         unsigned int m_kind;
         bool m_flag;
         unsigned char pad_15[0x3];
         int m_value18;
-        unsigned char pad_1C[0x4];
     };
     mm::mtl::FixedVector<AppendRecord, 16> m_appendRecords;  // 0x6A8
     unsigned char pad_8B0[0x8];

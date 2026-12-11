@@ -1397,7 +1397,11 @@ void ProcDesktop::wkTail() {
 
 void ProcDesktop::wkRender() {}
 
-void ProcDesktop::wkRenderAfter() {}
+void ProcDesktop::wkRenderAfter() {
+    if (_dsk::s_flg & 0x40) {
+        fn_7100BC53D0();
+    }
+}
 
 WinView* WinProc::pssCreateView(const char* name, WorkObj* parent, short childCapacity) {
     mm::mtl::FixStr<64> viewName("WinView");
@@ -1483,8 +1487,8 @@ mm::Rect<int> WinProc::pssMakeClientRect() const {
         w = DevGraph::getRootWidth();
         h = DevGraph::getRootHeight();
     } else {
-        w = info->m_size.x;
-        h = info->m_size.y;
+        w = info->m_viewPort.m_size.x;
+        h = info->m_viewPort.m_size.y;
     }
     int shift = children * 20;
     int dw = ((int)(w * 0.6f) - w) / 2;
@@ -1497,10 +1501,19 @@ mm::Rect<int> WinProc::pssMakeClientRect() const {
     return rect;
 }
 
-DesktopIcon* DesktopIcon::create(mtl::ALLOC_HANDLE mem, const char* name, void (*func)()) {
-    mm::mtl::FixStr<64> tag("(ICON)");
-    tag += name;
-    return new (mem, nullptr, 0) DesktopIcon(name, func);
+DesktopIcon::DesktopIcon(const char* name, void (*func)()) : m_name(name), m_func(func), m_select(false) {
+    m_rect = mm::Rect<int>(0, 0, DevGraph::fontGetWidth(name, FONT_STYLE(0), 1.0f), 25);
+}
+
+void ProcDesktop::debugEntryIcon() {
+    DESKTOP_ICON_DEF* def = _dsk::s_pIconTable;
+    if (def == nullptr) {
+        return;
+    }
+    for (; def->m_name != nullptr; def++) {
+        DesktopIcon* icon = DesktopIcon::create(WorkUtil::getWorkMem(), def->m_name, def->m_func);
+        m_icons.m_items[m_icons.m_count++] = icon;
+    }
 }
 
 ProcDesktop::~ProcDesktop() {}
@@ -1521,6 +1534,9 @@ void ProcDesktop::executeSelectApp() {
         }
     }
 }
+
+// empty; CGLibSystemContext::fn_71008EA540 tail-calls it (Switch 2 only, no donor name)
+void fn_7100BC5820() {}
 
 void ProcDesktop::setStartNotify(void (*initialize)(), void (*update)(), void (*finalize)()) {
     _dsk::s_initializeNotify = initialize;
@@ -1600,6 +1616,15 @@ void WinViewRoot::cutOff(bool off) {
     s_cutOff = off;
 }
 
+WinViewPort::WinViewPort()
+    : m_size(DevGraph::getRootWidth(), DevGraph::getRootHeight()),
+      m_workSize(DevGraph::getRootWidth(), DevGraph::getRootHeight()), m_scroll(0, 0) {
+    m_viewOfs[0] = 0;
+    m_viewOfs[1] = 0;
+    m_viewOfs[2] = 0;
+    m_viewOfs[3] = 0;
+}
+
 void WinViewRoot::renderView() {
     WinViewRoot* root = get();
     if (root == nullptr || s_cutOff || ((root->m_flags & 1) | root->m_updateStop) ||
@@ -1646,10 +1671,6 @@ WinViewRoot* WinViewRoot::create(WorkObj* parent) {
 
 namespace _dsk {
 
-ProcDesktopBackGround::ProcDesktopBackGround(const char* name, WorkObj* parent) : WinProc(name, parent, 8) {}
-
-ProcDesktopBackGround::~ProcDesktopBackGround() {}
-
 bool ProcDesktopBackGround::wkStandbyLogout() {
     if (m_child.size() != 0) {
         return false;
@@ -1671,6 +1692,9 @@ bool ProcDesktopException::wkStandbyLogout() {
 }  // namespace ml
 
 template ml::reslist<ml::IWorkEvent*>::~reslist();
+// ProcDesktop::wkStandbyLogin makes the background through it (0x7100BC4F00)
+template ml::_dsk::ProcDesktopBackGround* ml::WorkUtil::createWork<ml::_dsk::ProcDesktopBackGround>(
+    const char* name, ml::WorkObj* parent, bool flag);
 
 namespace ml {
 namespace _dsk {
@@ -1710,8 +1734,8 @@ mm::Pnt<int> WinView::getClientSize(bool cpu) const {
         return mm::Pnt<int>(DevGraph::getRootWidth(), DevGraph::getRootHeight());
     }
     const RENDER_INFO* info = &(cpu ? m_renderInfo.m_cpu : m_renderInfo.m_render)->m_value;
-    return mm::Pnt<int>(info->m_size.x - info->m_viewOfs[0] - info->m_viewOfs[2],
-                        info->m_size.y - info->m_viewOfs[1] - info->m_viewOfs[3]);
+    return mm::Pnt<int>(info->m_viewPort.m_size.x - info->m_viewPort.m_viewOfs[0] - info->m_viewPort.m_viewOfs[2],
+                        info->m_viewPort.m_size.y - info->m_viewPort.m_viewOfs[1] - info->m_viewPort.m_viewOfs[3]);
 }
 
 bool WinView::detachRenderWork(const WorkObj* work) {
@@ -1780,7 +1804,7 @@ static inline mm::Rect<int> getClientRect(const WinView* view) {
         w = DevGraph::getRootWidth();
         h = DevGraph::getRootHeight();
     } else {
-        mm::Pnt<int> size = info->m_size;
+        mm::Pnt<int> size = info->m_viewPort.m_size;
         w = size.x;
         h = size.y;
     }
@@ -1976,13 +2000,13 @@ mm::Rect<int> WinView::getClientScissorRect(bool cpu) const {
     int h;
     if (!m_fullScreen) {
         mm::Pnt<int> ofs = info->m_frame.getClientOfs();
-        x = info->m_frame.m_pos.x + ofs.x + info->m_viewOfs[0];
-        y = info->m_frame.m_pos.y + ofs.y + info->m_viewOfs[1];
-        w = info->m_size.x - info->m_viewOfs[0] - info->m_viewOfs[2];
-        h = info->m_size.y - info->m_viewOfs[1] - info->m_viewOfs[3];
+        x = info->m_frame.m_pos.x + ofs.x + info->m_viewPort.m_viewOfs[0];
+        y = info->m_frame.m_pos.y + ofs.y + info->m_viewPort.m_viewOfs[1];
+        w = info->m_viewPort.m_size.x - info->m_viewPort.m_viewOfs[0] - info->m_viewPort.m_viewOfs[2];
+        h = info->m_viewPort.m_size.y - info->m_viewPort.m_viewOfs[1] - info->m_viewPort.m_viewOfs[3];
     } else {
-        x = info->m_viewOfs[0];
-        y = info->m_viewOfs[1];
+        x = info->m_viewPort.m_viewOfs[0];
+        y = info->m_viewPort.m_viewOfs[1];
         w = DevGraph::getRootWidth();
         h = DevGraph::getRootHeight();
     }
@@ -2063,7 +2087,7 @@ void WinView::setFullScreen() {
         const RENDER_INFO* info = &m_renderInfo.m_render->m_value;
         mm::Pnt<int> ofs = info->m_frame.getClientOfs();
         mm::Pnt<int> pos = info->m_frame.m_pos;
-        mm::Pnt<int> size = info->m_size;
+        mm::Pnt<int> size = info->m_viewPort.m_size;
         m_windowRect.x = pos.x + ofs.x;
         m_windowRect.y = pos.y + ofs.y;
         m_windowRect.w = size.x;

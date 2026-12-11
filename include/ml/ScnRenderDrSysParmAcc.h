@@ -27,6 +27,9 @@ public:
     void setMdlSpd(float speed);  // SW2: DrMan::m_mdlSpd
     void setToneMap(bool enable);
     void setOverrideToneMap(float value);
+    // Switch 2 only (0x71007B2780, between setOverrideToneMap and setMotBlurOverride; not in 2.0.0): stores its flag
+    // in DrMan::m_launchFlag400Off; FrameworkLauncher::mlthFnBuild passes !(build flags & 0x400). No name yet
+    void fn_71007B2780(bool enable);
     void setMotBlurOverride(bool enable);
     void setMotBlur(bool enable);
     void setMotBlurDefault(bool enable);
@@ -91,6 +94,12 @@ public:
     // 2.0.0's symbols name it. What it does: stores the flag as a word at 0x1D50 of DrMan::get()'s DrMan (not through
     // the accessor's own m_drMan).
     void setRenderTexMode(bool flag);
+    // Switch 2 only (0x71007B2D90, 0x71007B2DC0, 0x71007B2DF0, in this run of setters after setRenderTexMode; the
+    // fw::RenderParam setters call them on a view-0 accessor): store the flag as a byte at 0x1D83, the flag as a
+    // byte at 0x1D84 and the float at 0x1D88 of DrMan::get()'s DrMan. No names yet
+    void fn_71007B2D90(bool flag);
+    void fn_71007B2DC0(bool flag);
+    void fn_71007B2DF0(float value);
     // Switch 2 only (0x71007B2E20, in this run of setters after setRenderTexMode): stores its float at 0x1F98 of
     // DrMan::get()'s DrMan; SeqManager's logout passes 0 after the glass break check. No name yet
     void fn_71007B2E20(float value);

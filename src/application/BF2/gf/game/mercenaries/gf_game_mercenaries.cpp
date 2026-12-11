@@ -533,12 +533,12 @@ void GfGameMercenaries::updateMissionAutoStart() {
     if (GfGameManager::isGameTypeIra()) {
         return;
     }
-    GfGameMercenaries* self = get();
-    if (self == nullptr) {
+    GfGameMercenaries* mercenaries = get();
+    if (mercenaries == nullptr) {
         return;
     }
     QuestListAcc* acc = QuestListAcc::get();
-    for (const unsigned short& mission : self->m_autoStartList) {
+    for (const unsigned short& mission : mercenaries->m_autoStartList) {
         int flag = GfDataMercenaries::getMissionFlag(mission);
         if (flag >= 1 && flag <= 3) {
             continue;
@@ -564,15 +564,15 @@ void GfGameMercenaries::setupNewGameParam() {
 }
 
 void GfGameMercenaries::stopMissionTime(bool stop) {
-    if (GfGameMercenaries* self = get()) {
-        self->m_stopMissionTime = stop;
+    if (GfGameMercenaries* mercenaries = get()) {
+        mercenaries->m_stopMissionTime = stop;
     }
 }
 
 void GfGameMercenaries::gevMapjump(GEV gev, const MapjumpCallbackInfo&) {
     if (gev == 7) {
-        if (GfGameMercenaries* self = get()) {
-            self->m_stopMissionTime = false;
+        if (GfGameMercenaries* mercenaries = get()) {
+            mercenaries->m_stopMissionTime = false;
         }
     }
 }

@@ -6,7 +6,7 @@
 
 namespace ml {
 
-inline ScnObjClipDySys::ScnObjClipDySys(Scn* scn, const void* res, int view)
+ScnObjClipDySys::ScnObjClipDySys(Scn* scn, const void* res, int view)
     : ScnObjClip(scn), m_pClipObj(nullptr), m_view(view), m_name("clipList") {
     DrCreator creator;
     m_pClipObj = creator.createClipObj(res, m_view);

@@ -14,7 +14,9 @@ public:
         void create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {}
     };
     GmkRoutedEnemyPoint() {}  // user-provided: a defaulted one would zero-fill on value-initialization
-    virtual ~GmkRoutedEnemyPoint();  // slot 0
+    // inline: Switch 2 emits its destructor with the table at the end of the unit and its deleting destructor is the
+    // sized delete alone (the body inlined and its stores dropped)
+    virtual ~GmkRoutedEnemyPoint() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(0x2);

@@ -110,7 +110,7 @@ public:
     // table's first id, createStartTutorial); 3.0.1 also reads the tutorial table 0x100 when
     // GfMenuObjUtil::isValidExpansion(3) holds and keeps its start_id in m_titleValue
     static bool startTutorial(unsigned int id);
-    static int getTutotialStartID();  // m_titleValue, 0 without a manager (one caller, fn_710066AA7C)
+    static int getTutotialStartID();  // m_titleValue, 0 without a manager (one caller, fn_71007674B0)
     // 2.0.0's symbols name it. What it does: false without a manager; else opens the given menu id
     // (GfMenuObjTips::start / registStartTutorialID when GfMenuObjUtil::isValidExpansion(3) holds, else
     // GfMenuObjBtlchTutorial::start / registStartTutorialID, creating UI layers 0x12E or 0x67/0x66 when
@@ -280,7 +280,9 @@ public:
     bool m_optionFlag;                    // 0x40FC isEnableVoiceChange
     bool m_onlyIra;                       // 0x40FD getGameVersionString
     bool m_baseGameFlag;                  // 0x40FE isEnableExpBlade3
-    unsigned char pad_4113;               // 0x40FF the constructor makes it 1, 0 when GfGameManager::isGameTypeIra()
+    // 0x40FF whether the menu preloads were last made for Torna (setupGame remakes them when the mode differs; the
+    // constructor starts it at the other mode: 1, 0 when GfGameManager::isGameTypeIra()); the name is not the original's
+    unsigned char m_preloadIra;
     mm::mtl::Bitflag<32> m_bladeBookFlag; // 0x4100 the constructor sets flag 0 from menu/image/fim_bl_142.wilay
     unsigned int pad_4118;                // 0x4104 the constructor clears it
     unsigned char pad_4120[0x44];         // 0x4108 the constructor clears it

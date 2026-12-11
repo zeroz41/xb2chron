@@ -11,11 +11,8 @@ namespace ml {
 // declared; the field names are not the original's.
 class DrPixlSkyDome {
 public:
-    DrPixlSkyDome(DrMan* drMan)
-        : m_drMan(drMan), m_query(nullptr), m_visible(0.0f), m_holdFrames(0), m_param0(1.0f, 1.0f, 1.0f),
-          m_param1(0.5f, 0.5f, 0.5f), m_param2(0.0f, 0.0f, 0.0f) {
-        m_query = new (m_drMan->m_workHandle, nullptr, 0) DrResUseQueryObj();
-    }
+    // Switch 2: out of line (DrPixlPostMan's constructor calls 0x71008654F0)
+    DrPixlSkyDome(DrMan* drMan);
     // Switch 2: out of line (DrPixlPostMan's destructor calls 0x7100865570)
     ~DrPixlSkyDome();
     void baseRender();

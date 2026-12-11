@@ -23,7 +23,7 @@ namespace fw { class FrameworkConfig; }
 namespace ml { class WinView; }
 
 namespace fw {
-// what the framework runs in (Framework::initialize's second; it copies the fields one by one into its own at 0x50).
+// what the framework runs in (Framework::initialize's second; Switch 2 copies it whole into its m_env at 0x50).
 // Only the fields Framework's code reads have names; none is the original's.
 class FrameworkEnv {
 public:
@@ -103,13 +103,10 @@ public:
     Applet* m_applet;  // getApplet returns it; destroyApplet finalizes and deletes it (the name is not the original's)
     // initialize's copy (the frame rate: beginFrame's frame time is 1 / it; the name is not the original's)
     FrameworkConfig m_config;
-    unsigned long pad_50;  // the FrameworkEnv's fields, copied one by one by initialize
-    ml::Scn* m_scn;  // what LayerSetManager gives layer::LayerManager; the name is not the original's
-    ml::WinView* m_view;  // 0x60 the FrameworkEnv's view (FrameworkLauncher::create<T> hands it to the applet; the name is not the original's)
-    // SW2 swaps these two as in FrameworkEnv (initialize stores the env's 0x18 at 0x68; getMemHandle reads 0x70)
-    unsigned long pad_70;  // 0x68
-    mtl::ALLOC_HANDLE m_memHandle;  // 0x70 getMemHandle hands it out (FrameworkMemory's kind 5 while it is empty)
-    unsigned int pad_74;  // initialize's frame times stay at 0x78; neither the constructor nor initialize writes 0x74
+    // 0x50 initialize's copy of its FrameworkEnv: Switch 2 copies the whole object (two ldp and a word: its 0x24 bytes
+    // without the tail padding) there and FrameworkLauncher::create<T> copies it to the applet the same way, so it is
+    // one member; 0x74 is its tail padding (neither the constructor nor initialize writes it)
+    FrameworkEnv m_env;
     fw::UpdateInfo m_updateInfo;    // beginFrame fills it; the name is not the original's
     int m_state;                    // prepareEnter sets 3, initialize 1; updates run in 2..4 (name inferred)
     bool pad_88;

@@ -3,6 +3,7 @@
 
 #include "classes/ml/DrMdlObj.h"
 #include "ml/DrMdoNomClone.h"
+#include "mm/mtl/FixStr.h"
 
 namespace ml { class DrCalcViewWork; }
 namespace ml { class DrMdlObj; }
@@ -14,7 +15,9 @@ namespace cloud { class CloudMdlDataObj; }
 namespace ml { class DrResMdoVtxMeshObj; }
 namespace mm { class Col3; }
 namespace ml { class DrResChkList; }
-namespace ml { class DrResQueryAcc; }
+namespace ml { class DrResClip; }
+namespace ml { class DrResMdoAlpTbl; }
+namespace ml { class DrResMdoSortNom; }
 namespace ml { class DrMdoNomAfterImage; }
 namespace ml { class DrResMdoLodObj; }
 namespace ml { class DrResEtcPamObj; }
@@ -26,7 +29,7 @@ namespace ml { struct MdsMdlTopHeader; }
 
 namespace ml {
 // table 0x7100B7B848
-class DrMdoCtlNom : public ::ml::DrMdlObj, public ::ml::DrMdoNomClone {
+class DrMdoCtlNom : public ::ml::DrMdlObj {
 public:
     DrMdoCtlNom(const void* data, const char* name, DrMan* drMan, int viewNum);  // DrMdlMan::createMdl news it
     virtual ~DrMdoCtlNom();  // slot 0
@@ -41,6 +44,11 @@ public:
     virtual bool cloneMdlObj(ml::DrMdlObj*);  // slot 13
     virtual void setDisp(bool);  // slot 15
     virtual void setDeleteCall(int);  // slot 16
+    // slot 17 (SW2, 0x710080DCD0): DrMdlBase's reset, then shown, rewound to frame 0, and given the name and value
+    // it is reused for
+    virtual void fn_71007D4920(const char* name, int value);
+    // slot 18 (SW2, 0x710080DD50): whether it was made from res and was last reused for name and value
+    virtual bool fn_71007D4940(const void* res, const char* name, int value);
     void callNomSetupRender();
     void callZSortNomZpreePassRender();
     void callZSortThicknessRenderFirst();
@@ -96,9 +104,15 @@ public:
     // 0x198: the check-list nodes; a node's m_next is 1 + the index of the next one, 0 ends the list (the name
     // is not the original's)
     DrResChkList* m_chkPool;
-    unsigned char pad_1A0[0x18];
+    unsigned char pad_1A0[0x8];
+    // SW2 0x5B8: setupWorkMdl's one allocation the work objects are placed in; releaseNom frees it (the name is not
+    // the original's)
+    void* m_workBuf;
+    // SW2 0x5C0: placed at the start of m_workBuf by setupWorkMdl; releaseNom destroys it (the name is not the
+    // original's)
+    DrResMdoSortNom* m_sortNom;
     AlphaSortWork* m_alphaSort;  // 0x1B8 (the name is not the original's)
-    unsigned char pad_1C0[0x8];
+    DrResMdoAlpTbl* m_alpTbl;  // SW2 0x5D0, releaseNom releases it (the name is not the original's)
     DrResMdoMorpObj* m_morpObj;  // 0x1C8, callNomSetupRender updates it (the name is not the original's)
     // 0x1D0: updateRimBloomCalcUniformBlock sets the rim bloom shader's parm in it (the name is not the original's)
     DrResMdoShdObj* m_shdObj;
@@ -109,7 +123,8 @@ public:
     // 0x1F0: setupWorkMdl creates it in the work buffer; the alpha passes hand its m_dispBits to createWeightVtx
     // (the name is not the original's)
     DrResMdoLodObj* m_lodObj;
-    DrResQueryAcc* m_queryAcc;  // 0x1F8, occRender's box query (the name is not the original's)
+    // 0x1F8 (SW2 0x608): occRender's box query; releaseNom destroys it in place (the name is not the original's)
+    DrResClip* m_clip;
     DrResEtcPamObj* m_etcParams;  // 0x200, ScnObjAccEtcParams's
     // 0x210: setDeleteCall stops its display (the name is not the original's)
     cloud::CloudMdlDataObj* m_cldMdlData;
@@ -120,6 +135,12 @@ public:
     DrMdoNomAfterImage* m_afterImageStock[2];
     // 0x230, callShadowCacheUpdate clears the bits it is given (the name is not the original's)
     unsigned long m_shadowCacheBits;
+    // 0x640 (SW2): the constructor's name argument; it looks for "bl004001" in it, DrMdoNomAfterImage::create
+    // copies it (the name is not the original's)
+    const char* m_name;
+    // 0x648 (SW2): the name slot 17 last reused the model for, compared by slot 18 (the name is not the original's)
+    mm::mtl::FixStr<64> m_reuseName;
+    int m_reuseValue;  // 0x68C (SW2): slot 17's value, compared by slot 18 (the name is not the original's)
 };
 }  // namespace ml
 

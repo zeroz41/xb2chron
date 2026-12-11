@@ -125,19 +125,12 @@ void EffectObject::UpdateSubEffect() {
 void EffectObject::StartNextAttack() {
     const BattleCharacter* chara = mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(pad_58);
     mm::Vec3 target;
+    // Switch 2 no longer tests the character for null (here and for the end parameters below)
     if (!Misc::GetNodePosition(pad_58, chara->pad_C50, target)) {
-        if (chara != nullptr) {
-            target = chara->m_pos;
-            target.y += chara->GetCharacterParameterConst(true)->m_dispHeight;
-        } else {
-            target = m_move.m_dir * -3.5f;
-            target += m_pos;
-        }
+        target = chara->m_pos;
+        target.y += chara->GetCharacterParameterConst(true)->m_dispHeight;
     }
-    mm::Vec3 dir;
-    dir.x = target.x - m_pos.x;
-    dir.y = target.y - m_pos.y;
-    dir.z = target.z - m_pos.z;
+    mm::Vec3 dir = target - m_pos;
     Misc::Normalize(dir);
     EffectMoveComponent::MOVE_PARAM param;
     param.m_accelWait = 0.0f;
@@ -157,11 +150,9 @@ void EffectObject::StartNextAttack() {
     float length = (m_pos - target).length();
     param.m_endFlags = 2;
     param.m_endParam[1].m_value = length;
-    if (chara != nullptr) {
-        int index = chara->m_voiceIndex;
-        param.m_endFlags = 3;
-        param.m_endParam[0].m_index = index;
-    }
+    int index = chara->m_voiceIndex;
+    param.m_endFlags = 3;
+    param.m_endParam[0].m_index = index;
     m_move.Initialize(param);
     m_isTimed = false;
     if (m_hitKind == HIT_KIND_ONE_SHOT) {
@@ -183,12 +174,16 @@ void EffectObject::StartAdditionalAttack() {
         if (!Misc::NormalizeXZ(dir)) {
             dir = mm::Vec3::unitZ;
         }
-        Misc::GetCrossDirection(dir, target, static_cast<Misc::CROSS_MODE>(ml::mtRandf1() < 0.5f));
-        // up to 50 degrees aside, then 40 to 60 degrees up
-        Misc::TurnDirectionAngle(dir, target, ml::mtRandf1() * 0.87266463f, true);
+        {
+            mm::Vec3 side;
+            Misc::GetCrossDirection(dir, side, static_cast<Misc::CROSS_MODE>(ml::mtRandf1() < 0.5f));
+            // up to 50 degrees aside, then 40 to 60 degrees up
+            Misc::TurnDirectionAngle(dir, side, ml::mtRandf1() * 0.87266463f, true);
+        }
         dir.y = tanf(ml::mtRandf1(0.69813168f, 1.04719758f));
         Misc::Normalize(dir);
-        target = dir * 3.5f;
+        target = dir;
+        target *= 3.5f;
         target += m_pos;
         launch = dir;
     }

@@ -5,6 +5,7 @@
 #include "classes/fw/MessageObject.h"
 #include "classes/fw/UpdatableObject.h"
 #include "classes/gf/GfComSlot.h"
+#include "classes/gf/GfComponent.h"
 
 namespace fw { class Message; }
 namespace fw { class MessageObject; }
@@ -36,8 +37,9 @@ public:
     // its info at GfObjManager (GfObjUtil::applyExecUpdate tests its flags); none at first
     GFOBJ_INFO* m_info;
     unsigned char pad_108[0x8];  // zeroed by the constructor
-    // zeroed by the constructor; GfGameTarget targets only objects with bit 2 set
-    unsigned int pad_110;
+    // zeroed by the constructor; GfObjAcc::setAttribute/getAttribute write and read it (named after them);
+    // GfGameTarget targets only objects with bit 2 set
+    unsigned int m_attribute;
     // bit 0: update is running the components' updates; bit 1: setUpdateComponent's switch
     unsigned int m_updateFlags;
     // whether GfObjUpdate::updateComponent runs the components' updates (GfObjUtil::applyExecUpdate sets it)
@@ -61,6 +63,9 @@ public:
     static void cleanup();
     static Info s_info[32];
 };
+inline GfObj* GfComponent::getObj() const {
+    return static_cast<GfObj*>(m_owner);
+}
 }  // namespace gf
 
 #endif

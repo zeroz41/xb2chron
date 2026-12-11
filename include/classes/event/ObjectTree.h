@@ -7,8 +7,9 @@ namespace event {
 // table 0x7100B3DCB0
 class ObjectTree : public ::event::Object {
 public:
-    // inline (ObjectList's constructor builds its root and category objects with it); type 1
-    ObjectTree(const char* name) : Object(static_cast<OBJTYPE>(1), name) {}
+    // type 1. Out of line on Switch 2 (0x710011D870, ObjectList's constructor calls it for its root and category
+    // objects; 2.0.0's ObjectTree::ObjectTree(char const*))
+    ObjectTree(const char* name);
     virtual ~ObjectTree();  // slot 0
 };
 }  // namespace event

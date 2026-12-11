@@ -24,20 +24,26 @@ public:
     virtual ~DrIrrVolResMan();  // slot 0
 };
 
+// One sector of a cascade (0x10 bytes: the cascade's destructor deletes each with size 0x10; 2.0.0 names the class
+// and its destructor). Only the destructor is declared.
+class DrIrrVolSector {
+public:
+    ~DrIrrVolSector();
+
+    unsigned char pad_0[0x10];
+};
+
 // One cascade of the irradiance volume (0x900 bytes: 1.0.0's DrIrrVolMan::createResources allocates so). Only the
 // destructor is declared.
 class DrIrrVolCascade {
 public:
-    // one of the 81 blocks the destructor deletes (trivially destructible; the name is not the original's)
-    struct Block {};
-
     enum { BLOCK_NUM = 81 };
 
     ~DrIrrVolCascade();
 
     unsigned char pad_0[0x18];
     DrIrrVolResMan* m_resMan;  // 0x18, deleted by the destructor (the name is not the original's)
-    Block* m_blocks[BLOCK_NUM];  // 0x20, deleted by the destructor (the name is not the original's)
+    DrIrrVolSector* m_sectors[BLOCK_NUM];  // 0x20, deleted by the destructor (the name is not the original's)
     unsigned long m_blockInfo[BLOCK_NUM];  // 0x2A8, zeroed by the destructor (the name is not the original's)
     unsigned char pad_530[0xB8];
     grlib::CGLibTextureBuffer m_textures[6];  // 0x5E8 (the name is not the original's)

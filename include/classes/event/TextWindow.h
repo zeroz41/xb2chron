@@ -10,10 +10,10 @@ namespace event {
 // table 0x7100B3D610
 class TextWindow {
 public:
-    // built in place by TextManager's constructor (inlined into every Singleton<TextManager>::getPtr); size 0x298
-    // Switch 2's is out of line (0x710010CBA0) and 0x240 bytes: it ends with a sound handle (the constructor calls
+    // built in place by TextManager's constructor; Switch 2's is out of line (0x710010CBA0; 2.0.0's
+    // TextWindow::TextWindow() at 0x710012087C) and 0x240 bytes: it ends with a sound handle (the constructor calls
     // SoundHandle's at 0x230) and the timers after it are TextManager's
-    TextWindow() : m_flags(0), pad_218(-1), m_context(0) {}
+    TextWindow();
     virtual ~TextWindow() {}  // slot 0
     void update();
     void erase();

@@ -51,13 +51,22 @@ const ml::CriticalSection& CGLibSystemContext::getCriticalSection() {
     return s_cs;
 }
 
-CGLibSystemContext::CGLibSystemContext() : pad_2448(0), pad_2450(0), pad_5C38(0), pad_5E78(0), pad_5E80(0) {
+CGLibSystemContext::CGLibSystemContext() : pad_2448(0), pad_2450(0), pad_5C38(0), m_pSmaa(nullptr), m_pDlss(nullptr) {
     // SW2 clears these after the last member is made (stores follow the SpinLock constructor)
     m_isSetup = false;
     m_clearFrames = 0;
 }
 
-CGLibSystemContext::~CGLibSystemContext() {}
+CGLibSystemContext::~CGLibSystemContext() {
+    if (m_pSmaa != nullptr) {
+        delete m_pSmaa;
+        m_pSmaa = nullptr;
+    }
+    if (m_pDlss != nullptr) {
+        delete m_pDlss;
+        m_pDlss = nullptr;
+    }
+}
 
 }}  // namespace grlib::context
 
@@ -94,6 +103,15 @@ namespace grlib { namespace context {
 
 bool CGLibSystemContext::cleanup() {
     if (m_isSetup) {
+        if (m_pDlss != nullptr) {
+            m_pDlss->fn_71008EDC10();
+        }
+        if (m_pSmaa != nullptr) {
+            void* mem = m_pSmaa->m_pContext->fn_71009277C0();
+            if (mem != nullptr) {
+                mtl::MemManager::deallocate(mem, 0, false);
+            }
+        }
         m_utilObj.release();
         for (int i = 0; i < 2; i++) {
             m_cmdBuffers[i].release();
@@ -121,13 +139,19 @@ bool CGLibSystemContext::cleanup() {
             m_etcBuffer[i].release();
         }
         m_memPoolList0.release();
+        m_memPoolList2.release();
         m_memPoolList1.release();
         m_display.release();
         m_reportPool.release();
         m_pixelPool.release();
         m_extraPool0.release();
         m_extraPool1.release();
+        m_pixelResPool.release();
         m_memPoolTbl.release();
+        if (m_pCmdMemory != nullptr) {
+            mtl::MemManager::deallocate(m_pCmdMemory, 0, false);
+            m_pCmdMemory = nullptr;
+        }
         m_isSetup = false;
     }
     return true;
@@ -153,6 +177,11 @@ void CGLibState::setMainFrameBuffer() {
 namespace grlib { namespace context {
 
 void CGLibSystemContext::end() {
+    // SW2: the shown target is cleared while m_clearFrames counts down
+    if (m_clearFrames > 0) {
+        m_display.m_renderTargets[m_display.m_index].clearTexture(mm::Col4(0.0f, 0.0f, 0.0f, 0.0f), (GrlClaerMask)0xF);
+        m_clearFrames--;
+    }
     m_gpuTimeStamp.end();
     m_subCmdBuffers[CGLibManager::s_nDblNowIdx].end();
     m_subCmdBuffers[CGLibManager::s_nDblNowIdx].call();
@@ -160,6 +189,12 @@ void CGLibSystemContext::end() {
     m_pipeline.m_pCmdBuf = nullptr;
     m_pCmdBuf = nullptr;
     m_display.m_signaled = false;
+}
+
+void CGLibSystemContext::fn_71008EA6C0(int width, int height) {
+    if (m_pDlss != nullptr) {
+        m_pDlss->fn_71008EDD10(width, height);
+    }
 }
 
 void CGLibSystemContext::getUniformoGpuAddress(unsigned long& address, const CGLibMemType& mem) {
@@ -184,7 +219,33 @@ void CGLibSystemContext::getVertexGpuAddress(unsigned long& address, const CGLib
     }
 }
 
-void CGLibSystemContext::fn_71008EAC70(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used) {
+void CGLibSystemContext::fn_71008EA810(void* data, unsigned long size) {
+    if (m_pSmaa != nullptr) {
+        m_pSmaa->fn_71008EA820(data, size);
+    }
+}
+
+void CGLibSystemContext::fn_71008EAB90(int* out, int mode, int width, int height) {
+    if (m_pSmaa != nullptr) {
+        NdsrSmaaRatio ratio = m_pSmaa->m_pContext->fn_71009278A0(mode);
+        out[0] = (ratio.m_num * width + ratio.m_den - 1) / ratio.m_den;
+        out[1] = (ratio.m_num * height + ratio.m_den - 1) / ratio.m_den;
+    }
+}
+
+void CGLibSystemContext::fn_71008EAC00(unsigned int index) {
+    if (m_pDlss != nullptr) {
+        m_pDlss->fn_71008EE320(index);
+    }
+}
+
+void CGLibSystemContext::fn_71008EAC10(unsigned int index) {
+    if (m_pDlss != nullptr) {
+        m_pDlss->fn_71008EE340(index);
+    }
+}
+
+void CGLibSystemContext::getGlbUniformParam(unsigned char*& buffer, unsigned long& gpuAddress, unsigned int& used) {
     buffer = m_pGlbUniformBuffer + m_glbUniformOffset;
     gpuAddress = m_glbUniformGpuAddress + m_glbUniformOffset;
     used = m_glbUniformSize - m_glbUniformRest;
@@ -235,6 +296,11 @@ void CGLibSystemContext::releaseDelayTexture(NVNtexture* texture, void* mem, int
     obj->m_work.m_res.m_obj.m_pBuff = mem;
     obj->m_work.m_textureID = textureId;
     obj->m_work.m_samplerID = samplerId;
+}
+
+void CGLibSystemContext::fn_71008EAF50(NVNtexture* texture) {
+    nvnTextureFinalize(texture);
+    m_textureAlloc.freeBuffer(texture);
 }
 
 void CGLibSystemContext::releaseDelaySampler(CGLibBuffResSamObj* sampler) {
@@ -297,6 +363,10 @@ void CGLibState::setRegisterRenderTarget(CGLibColorBuffer& buffer, GrlMrtType mr
     ctx->m_renderTargetViews[mrt] = &buffer.m_view;
     ctx->m_renderTargets[mrt] = buffer.m_pNvnTexture;
     ctx->m_renderTargetNum++;
+    // SW2: a target with the texture's option set turns multisampling on at endRegisterRenderTarget
+    if (buffer.fn_71008E1A00()) {
+        ctx->m_registerFlag = true;
+    }
 }
 
 void CGLibState::setRegisterRenderTarget(CGLibRenderTarget& target, GrlMrtType mrt) {
@@ -308,10 +378,27 @@ void CGLibState::setRegisterDepthTarget(CGLibDepthBuffer& buffer) {
     ctx->m_pDepthTarget = buffer.m_pNvnTexture;
 }
 
+// SW2: the multisample state follows the registered targets, rebound only when it changes
+// (the original inlines this after every SetRenderTargets that restores the registered targets)
+static inline void updateMultisampleState(CGLibSystemContext* ctx) {
+    if (ctx->m_registerFlag != ctx->m_registerFlagPrev) {
+        ctx->m_registerFlagPrev = ctx->m_registerFlag;
+        NVNmultisampleState* multisample = &ctx->m_pipeline.m_multisampleState;
+        if (ctx->m_registerFlag) {
+            nvnMultisampleStateSetMultisampleEnable(multisample, true);
+            nvnMultisampleStateSetSamples(multisample, 2);
+        } else {
+            nvnMultisampleStateSetMultisampleEnable(multisample, false);
+        }
+        nvnCommandBufferBindMultisampleState(ctx->m_pipeline.m_pCmdBuf, multisample);
+    }
+}
+
 void CGLibState::endRegisterRenderTarget() {
     CGLibSystemContext* ctx = CGLibSystemContext::get();
     nvnCommandBufferSetRenderTargets(ctx->m_pipeline.m_pCmdBuf, ctx->m_renderTargetNum, ctx->m_renderTargets,
                                      ctx->m_renderTargetViews, ctx->m_pDepthTarget, nullptr);
+    updateMultisampleState(ctx);
 }
 
 CGLibRenderTarget* CGLibState::getMainRenderTarget() {
@@ -507,6 +594,7 @@ void CGLibDepthCtl::clearColorBuffer(CGLibColorBuffer& buffer, const mm::Col4& c
     nvnCommandBufferClearColor(ctx->m_pipeline.m_pCmdBuf, 0, &color.r, mask);
     nvnCommandBufferSetRenderTargets(ctx->m_pipeline.m_pCmdBuf, ctx->m_renderTargetNum, ctx->m_renderTargets,
                                      ctx->m_renderTargetViews, ctx->m_pDepthTarget, nullptr);
+    updateMultisampleState(ctx);
     nvnCommandBufferSetViewport(ctx->m_pipeline.m_pCmdBuf, 0, 0, ctx->m_viewport.width, ctx->m_viewport.height);
     nvnCommandBufferSetScissor(ctx->m_pipeline.m_pCmdBuf, 0, 0, ctx->m_viewport.width, ctx->m_viewport.height);
 }
@@ -520,6 +608,7 @@ void CGLibDepthCtl::clearIntColorBuffer(CGLibColorBuffer& buffer, const int* val
     nvnCommandBufferClearColori(ctx->m_pipeline.m_pCmdBuf, 0, values, mask);
     nvnCommandBufferSetRenderTargets(ctx->m_pipeline.m_pCmdBuf, ctx->m_renderTargetNum, ctx->m_renderTargets,
                                      ctx->m_renderTargetViews, ctx->m_pDepthTarget, nullptr);
+    updateMultisampleState(ctx);
     nvnCommandBufferSetViewport(ctx->m_pipeline.m_pCmdBuf, 0, 0, ctx->m_viewport.width, ctx->m_viewport.height);
     nvnCommandBufferSetScissor(ctx->m_pipeline.m_pCmdBuf, 0, 0, ctx->m_viewport.width, ctx->m_viewport.height);
 }
@@ -530,13 +619,15 @@ void CGLibDepthCtl::clearDepthBuffer(CGLibDepthBuffer& buffer, bool stencilOnly)
     nvnCommandBufferSetViewport(ctx->m_pipeline.m_pCmdBuf, 0, 0, buffer.getWidth(), buffer.getHeight());
     nvnCommandBufferSetScissor(ctx->m_pipeline.m_pCmdBuf, 0, 0, buffer.getWidth(), buffer.getHeight());
     nvnCommandBufferSetRenderTargets(ctx->m_pipeline.m_pCmdBuf, 0, nullptr, nullptr, buffer.m_pNvnTexture, nullptr);
-    if (stencilOnly) {
-        nvnCommandBufferClearDepthStencil(ctx->m_pipeline.m_pCmdBuf, 1.0f, false, 0, 0xFFFF);
-    } else {
-        nvnCommandBufferClearDepthStencil(ctx->m_pipeline.m_pCmdBuf, 1.0f, true, 0, 0xFFFF);
+    // SW2: the depth is kept only for the two formats 0x35 and 0x36 (format names not known)
+    bool clearDepth = true;
+    if (stencilOnly && (buffer.getFormat() == 0x35 || buffer.getFormat() == 0x36)) {
+        clearDepth = false;
     }
+    nvnCommandBufferClearDepthStencil(ctx->m_pipeline.m_pCmdBuf, 1.0f, clearDepth, 0, 0xFFFF);
     nvnCommandBufferSetRenderTargets(ctx->m_pipeline.m_pCmdBuf, ctx->m_renderTargetNum, ctx->m_renderTargets,
                                      ctx->m_renderTargetViews, ctx->m_pDepthTarget, nullptr);
+    updateMultisampleState(ctx);
     nvnCommandBufferSetViewport(ctx->m_pipeline.m_pCmdBuf, 0, 0, ctx->m_viewport.width, ctx->m_viewport.height);
     nvnCommandBufferSetScissor(ctx->m_pipeline.m_pCmdBuf, 0, 0, ctx->m_viewport.width, ctx->m_viewport.height);
 }
@@ -777,8 +868,56 @@ CGLibPipeline::CGLibPipeline() {}
 
 CGLibPipeline::~CGLibPipeline() {}
 
+CGLibDisplay::CGLibDisplay() {
+    m_init = false;
+    m_windowInit = false;
+    m_textureNum = 0;
+    m_storageAlign[1] = 0;
+    m_storageAlign[0] = 0;
+    m_storageSize[1] = 0;
+    m_storageSize[0] = 0;
+    m_index = 1;
+    m_needWait = true;
+    m_signaled = true;
+    m_pUnk0 = nullptr;
+    m_pUnk8 = nullptr;
+    m_pTextureMem = nullptr;
+    m_textureMemSize = 0;
+}
+
 CGLibDisplay::~CGLibDisplay() {
     release();
 }
 
 }  // namespace grlib
+
+namespace grlib {
+
+int NdsrSmaaDescriptorHandler::fn_71008ED990(const NVNtexture* texture, const NVNtextureView* view) {
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    int id = ctx->m_texDescriptor.allocID();
+    int reserved = context::CGLibSystemContext::s_nNnumReservedTextures;
+    nvnTexturePoolRegisterImage(&ctx->m_texDescriptor.m_texPool, reserved + id, texture, view);
+    return reserved + id;
+}
+
+void NdsrSmaaDescriptorHandler::fn_71008EDA10(const NVNtexture*, const NVNtextureView*, int id) {
+    context::CGLibSystemContext::sys()->m_texDescriptor.freeID(id - context::CGLibSystemContext::s_nNnumReservedTextures);
+}
+
+int NdsrSmaaDescriptorHandler::fn_71008EDA40(const NVNsampler* sampler) {
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    int id = ctx->m_samplerDescriptor.allocID();
+    int reserved = context::CGLibSystemContext::s_nNumReservedSamplers;
+    nvnSamplerPoolRegisterSampler(&ctx->m_samplerDescriptor.m_samplerPool, reserved + id, sampler);
+    return reserved + id;
+}
+
+void NdsrSmaaDescriptorHandler::fn_71008EDAB0(const NVNsampler*, int id) {
+    context::CGLibSystemContext::sys()->m_samplerDescriptor.freeID(id - context::CGLibSystemContext::s_nNumReservedSamplers);
+}
+
+namespace context {
+
+}}  // namespace grlib::context
+

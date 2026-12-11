@@ -42,6 +42,15 @@ void UICtrlMethodPos::setup(const UIObject* object, const mm::Pnt<short>& pos) {
     m_to.y -= offs.y;
 }
 
+void UICtrlMethodPos::execute(UIObject* object, float rate, const TimeInfo& info) {
+    mm::Pnt<short> offs;
+    object->getDisplayOffset(0, offs);
+    short dx = m_to.x - m_from.x;
+    short dy = m_to.y - m_from.y;
+    mm::Pnt<short> pos(m_from.x + offs.x + (int)(dx * rate), m_from.y + offs.y + (int)(dy * rate));
+    object->setPos(pos);
+}
+
 void UICtrlMethodScale::setup(const UIObject* object, const mm::Vec2& scale) {
     m_from = object->m_transform.m_scale;
     m_to = scale;

@@ -19,6 +19,8 @@
 #include "gf/GfSalvageVoice.h"
 #include "ml/MTRand.h"
 #include "mm/mtl/FixedArray.h"
+#include <algorithm>
+#include <functional>
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -50,9 +52,9 @@ void GfGameVoice::build(const GfSetupParam& param) {
 }
 
 void GfGameVoice::destroy() {
-    GfGameVoice* self = sys();
-    self->finalize();
-    delete self;
+    GfGameVoice* gameVoice = sys();
+    gameVoice->finalize();
+    delete gameVoice;
 }
 
 void GfGameVoice::finalize() {
@@ -67,24 +69,24 @@ void GfGameVoice::finalize() {
 }
 
 void GfGameVoice::update(const fw::UpdateInfo& info) {
-    GfGameVoice* self = sys();
-    if (self == nullptr) {
+    GfGameVoice* gameVoice = sys();
+    if (gameVoice == nullptr) {
         return;
     }
     typedef mm::mtl::FixedList<VoiceInfo*, 6>::iterator iterator;
-    for (iterator it = self->m_playList.begin(); it != self->m_playList.end(); ++it) {
+    for (iterator it = gameVoice->m_playList.begin(); it != gameVoice->m_playList.end(); ++it) {
         (*it)->checkInvalid(info);
     }
-    for (iterator it = self->m_playList.begin(); it != self->m_playList.end();) {
+    for (iterator it = gameVoice->m_playList.begin(); it != gameVoice->m_playList.end();) {
         VoiceInfo*& voice = *it;
         if (voice->isEmpty()) {
-            self->m_freeList.push_back(voice);
-            it = self->m_playList.erase(it);
+            gameVoice->m_freeList.push_back(voice);
+            it = gameVoice->m_playList.erase(it);
         } else {
             ++it;
         }
     }
-    for (iterator it = self->m_playList.begin(); it != self->m_playList.end(); ++it) {
+    for (iterator it = gameVoice->m_playList.begin(); it != gameVoice->m_playList.end(); ++it) {
         (*it)->update(info);
     }
 }
@@ -116,12 +118,12 @@ GAME_VOICE_HANDLE* GfGameVoice::playNarrationVoice(const char* name) {
         mm::mtl::FixStr<128> file;
         file.format("%s%s/%s%s%s", _gfgvo::s_szVoicePath, folder, path.m_str, voiceName.m_name.m_str,
                     _gfgvo::s_szVoiceExt);
-        GfGameVoice* self = get();
-        if (self != nullptr && !self->m_freeList.empty()) {
-            GAME_VOICE_HANDLE* voice = self->createHandle();
-            VoiceInfo* info = self->m_freeList.front();
-            self->m_freeList.pop_front();
-            self->m_playList.push_back(info);
+        GfGameVoice* gameVoice = get();
+        if (gameVoice != nullptr && !gameVoice->m_freeList.empty()) {
+            GAME_VOICE_HANDLE* voice = gameVoice->createHandle();
+            VoiceInfo* info = gameVoice->m_freeList.front();
+            gameVoice->m_freeList.pop_front();
+            gameVoice->m_playList.push_back(info);
             SoundHandle handle = sound->playVoice(file.m_str, 1.0f, false, fw::SoundCategory(16));
             info->m_obj = ParamObj(3, 0xffff);
             info->m_prio = CV_PRIO(5);
@@ -143,12 +145,12 @@ GAME_VOICE_HANDLE* GfGameVoice::playVoice(const char* name) {
         mm::mtl::FixStr<128> file;
         file.format("%s%s/%s%s%s", _gfgvo::s_szVoicePath, folder, path.m_str, voiceName.m_name.m_str,
                     _gfgvo::s_szVoiceExt);
-        GfGameVoice* self = get();
-        if (self != nullptr && !self->m_freeList.empty()) {
-            GAME_VOICE_HANDLE* voice = self->createHandle();
-            VoiceInfo* info = self->m_freeList.front();
-            self->m_freeList.pop_front();
-            self->m_playList.push_back(info);
+        GfGameVoice* gameVoice = get();
+        if (gameVoice != nullptr && !gameVoice->m_freeList.empty()) {
+            GAME_VOICE_HANDLE* voice = gameVoice->createHandle();
+            VoiceInfo* info = gameVoice->m_freeList.front();
+            gameVoice->m_freeList.pop_front();
+            gameVoice->m_playList.push_back(info);
             SoundHandle handle = sound->playVoice(file.m_str, 1.0f, false, fw::SoundCategory(2));
             info->m_obj = ParamObj(3, 0xfffe);
             info->m_prio = CV_PRIO(3);
@@ -177,9 +179,9 @@ GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(unsigned int type, unsigned int i
 GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(GF_OBJ_HANDLE* handle, const char* name, CV_PRIO prio, float scale) {
     GAME_VOICE_HANDLE* voice = playVoice(ParamObj(handle), name, prio, false, scale);
     if (voice != nullptr) {
-        GfGameVoice* self = sys();
-        for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin();
-             it != self->m_playList.end(); ++it) {
+        GfGameVoice* gameVoice = sys();
+        for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = gameVoice->m_playList.begin();
+             it != gameVoice->m_playList.end(); ++it) {
             VoiceInfo* info = *it;
             if (info->m_voice == voice) {
                 if (info != nullptr) {
@@ -193,11 +195,11 @@ GAME_VOICE_HANDLE* GfGameVoice::playVoiceParty(GF_OBJ_HANDLE* handle, const char
 }
 
 void GfGameVoice::playStop(GAME_VOICE_HANDLE* voice) {
-    GfGameVoice* self = get();
-    if (self == nullptr) {
+    GfGameVoice* gameVoice = get();
+    if (gameVoice == nullptr) {
         return;
     }
-    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin(); it != self->m_playList.end();
+    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = gameVoice->m_playList.begin(); it != gameVoice->m_playList.end();
          ++it) {
         VoiceInfo* info = *it;
         if (info->m_voice == voice) {
@@ -214,11 +216,22 @@ void GfGameVoice::playStop(GF_SCOM_HANDLE* voice) {
 }
 
 void GfGameVoice::gevLayerPause(unsigned int layer, bool pause) {
-    GfGameVoice* self = sys();
-    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin(); it != self->m_playList.end();
-         ++it) {
-        if (GfObjUtil::getObjLayer((*it)->m_obj.m_handle) == layer) {
-        }
+    VoiceInfoPause info = {layer, pause};
+    mm::mtl::FixedList<VoiceInfo*, 6>& list = sys()->m_playList;
+    std::for_each(list.begin(), list.end(),
+                  std::bind(std::mem_fn(&VoiceInfo::applyPause), std::placeholders::_1, info));
+}
+
+void VoiceInfo::applyPause(const GfGameVoice::VoiceInfoPause& pause) {
+    if (GfObjUtil::getObjLayer(m_obj.m_handle) == pause.m_layer) {
+    }
+}
+
+// Switch 2 inlines it into gevMapjump, its one caller (Switch 1 kept it out of line)
+inline void GfGameVoice::destroyVoiceAll() {
+    mm::mtl::FixedList<VoiceInfo*, 6>& list = sys()->m_playList;
+    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = list.begin(); it != list.end(); ++it) {
+        (*it)->addStop(CV_PRIO(0));
     }
 }
 
@@ -234,9 +247,7 @@ void GfVoiceName::fn_7100357990(mm::mtl::FixStr<16>& path, const char* name) {
 }
 
 bool GfGameVoice::isPlayEnemyVoice() const {
-    GfGameVoice* self = const_cast<GfGameVoice*>(this);
-    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin(); it != self->m_playList.end();
-         ++it) {
+    for (mm::mtl::FixedList<VoiceInfo*, 6>::const_iterator it = m_playList.begin(); it != m_playList.end(); ++it) {
         if ((*it)->getName().isEnemyVoice()) {
             return true;
         }
@@ -256,10 +267,8 @@ const GfVoiceName& VoiceInfo::getName() const {
 }
 
 bool GfGameVoice::isPlayVoice(GF_OBJ_HANDLE* handle) const {
-    GfGameVoice* self = const_cast<GfGameVoice*>(this);
     ParamObj obj(handle);
-    for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin(); it != self->m_playList.end();
-         ++it) {
+    for (mm::mtl::FixedList<VoiceInfo*, 6>::const_iterator it = m_playList.begin(); it != m_playList.end(); ++it) {
         if ((*it)->m_obj == obj) {
             return true;
         }
@@ -291,9 +300,9 @@ bool VoiceInfo::PJOB_PLAY::exec() {
     GfSound* sound = GfSound::get();
     if (sound != nullptr) {
         if (m_info->m_waitForOthers) {
-            GfGameVoice* self = GfGameVoice::sys();
-            for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = self->m_playList.begin();
-                 it != self->m_playList.end(); ++it) {
+            GfGameVoice* gameVoice = GfGameVoice::sys();
+            for (mm::mtl::FixedList<VoiceInfo*, 6>::iterator it = gameVoice->m_playList.begin();
+                 it != gameVoice->m_playList.end(); ++it) {
                 // the original asks GfObjUtil for an object's type when the slot has none and ignores the answer
                 unsigned int type = (*it)->m_obj.m_type;
                 if (type == 0) {
@@ -320,6 +329,21 @@ bool VoiceInfo::PJOB_PLAY::exec() {
         m_info->setPlayInfoStart(m_voice, handle, m_obj, m_prio);
     }
     return true;
+}
+
+// Switch 2 inlines it into PJOB_STOP::exec, its one caller (Switch 1 kept it out of line)
+inline void VoiceInfo::setPlayInfoStop(CV_PRIO prio) {
+    if (m_prio == prio) {
+        GfGameVoice::addResult(m_obj, m_voice, CV_RESULT(5));
+    } else if (m_prio < prio) {
+        GfGameVoice::addResult(m_obj, m_voice, CV_RESULT(4));
+    } else {
+        GfGameVoice::addResult(m_obj, m_voice, CV_RESULT(3));
+    }
+    m_sound.clear();
+    m_voice = nullptr;
+    m_prio = CV_PRIO(0);
+    m_isFree = false;
 }
 
 bool VoiceInfo::PJOB_STOP::exec() {

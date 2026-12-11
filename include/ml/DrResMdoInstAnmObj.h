@@ -6,7 +6,7 @@ class DrResMdoInstPartsAnm;
 class DrResMdoInstPartsGlbID;
 class DrResMdoInstPartsObj;
 class DrResMdoPos;
-struct MdsPosKeepData;
+class DrResMdoPosInstAnm;
 // A model's instanced parts (0x30: release clears six words). Field names are not the original's.
 class DrResMdoInstAnmObj {
 public:
@@ -31,7 +31,7 @@ public:
     void release();
     void setupLink(DrResMdoPos* pos) const;
     // the work bytes the header's objects take, rounded up to 0x10 (SW2: linkTopB DrResMdoInstPartsAnm, linkNumB +
-    // num34 DrResMdoInstPartsGlbID (0xC8), linkTopA DrResMdoPos (0x28) and MdsPosKeepData (0xD90), so those are counts)
+    // num34 DrResMdoInstPartsGlbID (0xC8), linkTopA DrResMdoPos (0x28) and DrResMdoPosInstAnm (0xD90), so those are counts)
     static unsigned int getWorkSize(const unsigned char* data);
     // updates every animated part (DrMdoCtlPos::createMdlList, DrMdoCtlSeam::calcFastUpdate)
     void update();
@@ -44,10 +44,10 @@ public:
     // (0x710087C6C0) builds the arrays below in its work and stores their counts; release destroys them (the names
     // are not the original's)
     DrResMdoInstPartsGlbID* m_glbID;  // 0x18: m_glbIDNumA + m_glbIDNumB of them (0xC8 each)
-    DrResMdoPos* m_pos;               // 0x20: m_keepNum positions, each on its m_keep entry
-    MdsPosKeepData* m_keep;           // 0x28: m_keepNum of them (0xD90 each)
+    DrResMdoPos* m_pos;               // 0x20: m_posAnmNum positions, each on its m_posAnm entry's copy
+    DrResMdoPosInstAnm* m_posAnm;     // 0x28: m_posAnmNum of them (0xD90 each; part i's m_posAnm points at one)
     int m_partsAnmNum;                // 0x30: m_partsAnm's count (the header's linkTopB)
-    int m_keepNum;                    // 0x34: the header's linkTopA
+    int m_posAnmNum;                  // 0x34: the header's linkTopA
     int m_glbIDNumA;                  // 0x38: the header's linkNumB
     int m_glbIDNumB;                  // 0x3C: the header's num34
 };

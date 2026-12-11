@@ -21,7 +21,7 @@ public:
     StateTalk();  // out of line: create calls it (defined with the table, in this state's unit)
     // what GfComBehaviorNpc::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateTalk; }
-    virtual ~StateTalk();  // slot 0
+    virtual ~StateTalk() {}  // slot 0: inline (the deleting destructor only frees the state)
     virtual const char* getName() const;  // slot 2
     virtual void onEnter(void*, ai::State*);  // slot 3
     virtual void onLeave(void*, ai::State*);  // slot 4

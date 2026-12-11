@@ -10,6 +10,7 @@ namespace gf { class GFOBJ_INFO; }
 namespace gf { class GfObj; }
 namespace ml { class ScnObjModel; }
 namespace mm { class Vec3; }
+namespace mm { class Mat44; }
 
 namespace gf {
 // what GfObjAcc::isDisp asks about an object's display (GfMenuPosAdapter::update asks 0)
@@ -27,6 +28,10 @@ public:
     const fw::Transform& getWorldTransform() const;
     // the same without syncing the frame first
     const fw::Transform& getWorldTransformNoSync() const;
+    // Switch 2: the object's world matrix (its transform component's frame, ReferenceFrame::syncWorldMatrix first;
+    // Mat44::identity without one); GfWaveBattleAiData::fn_710053DCE0 reads its third row (a getWorldMatrix
+    // inferred from its body)
+    const mm::Mat44& fn_71006010E0() const;
     // its position and its turn about the vertical; false without a transform component
     bool getObjPosRot(mm::Vec3& pos, float& rotY);
     bool isValidTransform() const;  // its world transform can be read

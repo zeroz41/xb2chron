@@ -48,7 +48,7 @@ void GfMenuObjBladeSwitch::finalize() {
 }
 
 void GfMenuObjBladeSwitch::update(const fw::UpdateInfo& info) {
-    if (!m_active) {
+    if (m_active == false) {
         return;
     }
     if (GfGameManager::isEvent(false)) {

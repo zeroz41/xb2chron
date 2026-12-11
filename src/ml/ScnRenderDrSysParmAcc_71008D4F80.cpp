@@ -440,7 +440,7 @@ void CGLibVtlMemPool::setupBuffer(void* buffer, unsigned int size) {
             m_pShareEntry = pObj;
             m_pPool = reinterpret_cast<NVNmemoryPool*>(tbl.getBuffer(pObj->m_poolID));
         } else {
-            pObj = new (share.getBuffer(share.fn_71008D68C0())) CGLibMemPoolShareObj(key.m_address);
+            pObj = new (share.getBuffer(share.allocSub())) CGLibMemPoolShareObj(key.m_address);
             share.m_hashList[bucket].push_back(pObj);
             share.m_lock.unlock();
             m_pShareEntry = pObj;
@@ -743,7 +743,7 @@ CGLibBuffFixAlloc::~CGLibBuffFixAlloc() { releaseTbl(); }
 
 unsigned int CGLibBuffFixAlloc::allocID() {
     m_lock.lock(0.0f);
-    unsigned int id = fn_71008D68C0();
+    unsigned int id = allocSub();
     m_lock.unlock();
     return id;
 }

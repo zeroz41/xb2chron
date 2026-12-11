@@ -177,7 +177,7 @@ public:
         MM_ASSERT(!empty());
 #line 269 MM_MTL_INTRUSIVE_LIST_PATH
         MM_ASSERT(it != end());
-        iterator next(static_cast<T*>(static_cast<IntrusiveListNodeBase*>(it.m_node)->m_next));
+        iterator next(static_cast<T*>(it.m_node->m_next));
         unlinkNode(it.m_node);
         --m_size;
 #line 170 MM_MTL_INTRUSIVE_LIST_PATH

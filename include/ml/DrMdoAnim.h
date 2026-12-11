@@ -46,6 +46,9 @@ public:
     void calcPlaneMatrix(mm::Mat44* mtx, const float* param);
     // a node value at frame: the first key's value before m_startFrame, the last key's from m_endFrame on
     float getNodeAnmHermiteAttr(const MdsMdlNodeAnmInfo* info, float frame);
+    // 2.0.0 names it (0x710094BC3C, DrMdlObj::setFrame's tail call; Switch 2 0x71008312E0): sets the material
+    // animations' frame
+    void setMatAnmFrme(float frame);
 
     static void animcall_UV_Scr_U(DrResMdoMat*, float*, float);
     static void animcall_UV_Scr_V(DrResMdoMat*, float*, float);

@@ -17,6 +17,8 @@ public:
     static void destroy(StaticAllocObj* pObj);
     // the next size bytes, the offset rounded up to align; null once the block is full
     void* sysAlloc(unsigned int size, unsigned int align, const char* file, unsigned int line);
+    // does nothing: the block's allocations are not freed one by one (ParticleManager::term calls it)
+    static void sysFree(void* p);
 
     unsigned char* m_pTop;  // the block, just past this header
     unsigned int m_size;

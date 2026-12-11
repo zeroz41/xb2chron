@@ -14,8 +14,9 @@ namespace wnd {
 GlobalWindManager::GlobalWindManager() : m_currentIndex(-1), m_debugIndex(-1) {}
 
 void GlobalWindManager::setup(const Array<const ResConpoundWind*>& resWind, mm::mtl::IAllocator* allocator) {
+    const ResConpoundWind* const* resWinds = resWind.m_pElements;
     m_resWindNum = resWind.m_size;
-    m_ppResWinds = resWind.m_pElements;
+    m_ppResWinds = resWinds;
     m_pWinds = new (allocator->allocate(sizeof(mm::mtl::Vector<ConpoundWind>), 8)) mm::mtl::Vector<ConpoundWind>(allocator);
     unsigned int num = resWind.m_size;
     m_pWinds->resize(num);

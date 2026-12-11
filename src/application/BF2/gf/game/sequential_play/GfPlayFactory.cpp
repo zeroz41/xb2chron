@@ -1009,7 +1009,7 @@ bool GfPlayFactory::createLeaveBattleArena(bool force) {
     }
     GfMapjumpInfo info(0);
     info.m_flags = GfMapjumpInfo::Flags();
-    info.m_map = 0x7AC;
+    info.m_map = 0x7AB;  // Switch 2: 0x7AB (Switch 1 0x7AC)
     info.pad_4 = 0;
     GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
     GfSequentialPlay::addEventPlayerStop(true);
@@ -1078,6 +1078,29 @@ void GfPlayFactory::createTutorialScript(const char* name, unsigned int id) {
     GfSequentialPlay::addEventPlayerStop(false);
     GfSequentialPlay::popState();
     GfSequentialPlay::play();
+}
+
+void GfPlayFactory::fn_710038DD30(unsigned int id) {
+    GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
+    GfSequentialPlay::pushState(GF_STATE(0x14));
+    GfSequentialPlay::fn_710038EFB0(id);
+    GfSequentialPlay::popState();
+    GfSequentialPlay::play();
+}
+
+bool GfPlayFactory::fn_710038DD70(const GfMapjumpInfo& info) {
+    if (GfGameManager::isLeaveGameForDebug()) {
+        return false;
+    }
+    GfSequentialPlay::beginCommand(GfSequentialPlay::TYPE(0));
+    GfSequentialPlay::addEventPlayerStop(true);
+    GfSequentialPlay::pushState(GF_STATE(8));
+    GfSequentialPlay::addWaitBattleEnd(0);
+    GfSequentialPlay::fn_710038EDB0(info);
+    GfSequentialPlay::popState();
+    GfSequentialPlay::addEventPlayerStop(false);
+    GfSequentialPlay::play();
+    return true;
 }
 
 }  // namespace gf

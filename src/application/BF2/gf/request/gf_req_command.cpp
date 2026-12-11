@@ -243,15 +243,15 @@ unsigned int GfReqCommand::reqChangeParty(const RQ_SETUP_PARTY& party) {
 #line 383
     ReqChangePartyParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqChangePartyParam;
     param->m_party = party;
-    fn_710055509C(param->m_party);
+    fn_710063DFA0(param->m_party);
     return GfReqManager::addCommand(param, execChangeParty);
 }
 
-unsigned int GfReqCommand::fn_710055570C() {
+unsigned int GfReqCommand::fn_710063E640() {
 #line 394
     ReqChangePartyParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ReqChangePartyParam;
     GfGameParty::getCurrentPartyInfo(param->m_party);
-    fn_710055509C(param->m_party);
+    fn_710063DFA0(param->m_party);
     return GfReqManager::addCommand(param, execChangeParty);
 }
 
@@ -278,7 +278,7 @@ void GfReqCommand::execChangeBladeWithSetId(const GfReqParam* param) {
             }
         }
     }
-    fn_71005573CC(change->m_slot, change->m_setId);
+    fn_710063FFA0(change->m_slot, change->m_setId);
 }
 
 unsigned int GfReqCommand::reqPartySwitchForIra() {
@@ -339,7 +339,7 @@ void GfReqCommand::execStartScript(const GfReqParam* param) {
 
 // Placeholder name (no symbol names it; execRebuildPartyWeapon calls it for both sets). What it does: the objects
 // of one set (second) of the party member's weapon destroyed, then waited for until none is valid.
-void fn_7100557AB4(unsigned int index, int set, bool second) {
+void fn_7100640BE0(unsigned int index, int set, bool second) {
     GfAppendHandles handles = *GfGameParty::getHandleWeapon(index, set);
     handles.m_useSecond = second;
     GF_OBJ_HANDLE* const* objs = handles.getObjHandles();

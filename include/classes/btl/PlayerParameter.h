@@ -60,9 +60,9 @@ public:
     int pad_630;
     // a timer: slot 43 starts it at BtlSystemBalanceAccess's 0x10C, PreUpdate counts it down, slot 44 ends it,
     // GetMindEyeRestRate answers its share of the start value
-    float pad_634;
+    float m_mindEyeTimer;  // the name is not the original's
     // a timer: slot 52 starts it, PreUpdate counts it down, slot 53 holds when it ran out; slot 51 clears it
-    float pad_638;
+    float m_hanaBusterRebootTimer;  // the name is not the original's
     int pad_63c;  // BattleEnd clears it; slot 54 returns it when set; meaning unknown
     unsigned char m_artsPaletteNum;  // GetArtsPaletteNum (the name is not the original's)
     unsigned char m_bladeChangeType;  // GetBladeChangeType (the name is not the original's)

@@ -267,6 +267,8 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
     return true;
 }
 
+IDColiMemHandleAllocator::IDColiMemHandleAllocator() {}
+
 void* IDColiMemHandleAllocator::allocate(unsigned long size, unsigned long alignment) {
     return mtl::MemManager::allocate(m_allocHandle, size, alignment, "no name", 0);
 }
@@ -608,16 +610,16 @@ bool IDColiAccMan::getGrandAABB(mm::Vec3& max, mm::Vec3& min) const {
     IDColiManager* manager = IDColiManager::get();
     max = mm::Vec3(-10000.0f, -10000.0f, -10000.0f);
     min = mm::Vec3(10000.0f, 10000.0f, 10000.0f);
-    bool found = false;
-    for (IDColiObj* obj = manager->m_objList[IDColiManager::KIND_GRAND].m_head; obj != nullptr; obj = obj->m_next) {
+    // Switch 2 tests the list head again after the walk (a found flag set in the loop re-tests it, 1 word off)
+    IDColiObj* head = manager->m_objList[IDColiManager::KIND_GRAND].m_head;
+    for (IDColiObj* obj = head; obj != nullptr; obj = obj->m_next) {
         static_cast<IDColiObjGrand*>(obj)->getGrandAABB(max, min);
-        found = true;
     }
-    if (!found) {
+    if (head == nullptr) {
         max = mm::Vec3(100.0f, 100.0f, 100.0f);
         min = mm::Vec3(-100.0f, -100.0f, -100.0f);
     }
-    return found;
+    return head != nullptr;
 }
 
 void IDColiAccMan::setSubNum(unsigned int num) { IDColiManager::get()->m_subNum[IDColiManager::s_nSubStkIdx] = num; }

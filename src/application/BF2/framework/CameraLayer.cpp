@@ -11,9 +11,12 @@
 
 namespace fw {
 
+// Switch 2 copies mm::Mat44::identity once into vector registers (Mat44's copy constructor) and stores it into both
+// matrices after the scalar fields (Switch 1 assigned each from identity, m_blendMtx first)
 CameraLayer::CameraLayer() : m_pScnCam(nullptr), m_blendTime(0.0f), m_blendDuration(1.0f), m_blending(false) {
-    m_blendMtx = mm::Mat44::identity;
-    m_viewMtx = mm::Mat44::identity;
+    mm::Mat44 identity(mm::Mat44::identity);
+    m_viewMtx = identity;
+    m_blendMtx = identity;
 }
 
 CameraLayer::~CameraLayer() {}

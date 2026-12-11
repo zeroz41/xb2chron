@@ -41,11 +41,11 @@ namespace gf {
 // Placeholder name: 1.0.0 leaves it unnamed too (fn_7100374C7C, a file-local function).
 static void fn_7100376B60(QuestID id);
 // Placeholder name: 1.0.0 leaves it unnamed too (fn_7100374118, a file-local function).
-static void fn_710030D8B0(QuestID id, unsigned int type, unsigned int target);
+static void fn_71003755E0(QuestID id, unsigned int type, unsigned int target);
 // Placeholder name: 1.0.0 leaves it unnamed too (fn_710037528C, a file-local function).
-static bool fn_710030EB68(unsigned int index, unsigned int item, bool add);
+static bool fn_71003772D0(unsigned int index, unsigned int item, bool add);
 // Placeholder name: a file-local function (completeItemUseTask's only callee of its kind).
-static void fn_710030DC54(QuestID id, unsigned int item, unsigned int category,
+static void fn_7100375C40(QuestID id, unsigned int item, unsigned int category,
                           ::mm::mtl::FixedVector<unsigned short, 422>& blades);
 
 void GfQuestTask::initializeParams() {}
@@ -186,16 +186,16 @@ bool GfQuestTask::isEnableTaskCondition(const QuestTaskParam& param) {
 
 void GfQuestTask::completeReachTask(unsigned int type, unsigned int id) {
     for (QuestData& quest : *GfQuestManager::getOrderQuest()) {
-        fn_710030D8B0(quest.m_id, type, id);
+        fn_71003755E0(quest.m_id, type, id);
     }
     for (QuestData& quest : *GfQuestManager::getOrderAchievementQuest()) {
-        fn_710030D8B0(quest.m_id, type, id);
+        fn_71003755E0(quest.m_id, type, id);
     }
 }
 
 // completes the reach tasks of a quest whose place and category are the given ones (completeReachTask passes every
 // order quest's)
-static void fn_710030D8B0(QuestID id, unsigned int type, unsigned int target) {
+static void fn_71003755E0(QuestID id, unsigned int type, unsigned int target) {
     QuestListAcc* acc = QuestListAcc::get();
     for (unsigned int task = 0; task < 4; ++task) {
         QuestTaskParam param(id, task, TASK_STATE(0));
@@ -215,7 +215,7 @@ void GfQuestTask::completeItemUseTask(unsigned int item, unsigned int driver) {
     unsigned int category = GfDataItem::getCategory(item);
     ::mm::mtl::FixedVector<unsigned short, 422> blades;
     for (QuestData& quest : *GfQuestManager::getOrderQuest()) {
-        fn_710030DC54(quest.m_id, item, category, blades);
+        fn_7100375C40(quest.m_id, item, category, blades);
     }
     if (GfDataDriver::isIra(driver)) {
         ::mm::mtl::FixedVector<unsigned short, 32> back;
@@ -237,13 +237,13 @@ void GfQuestTask::completeItemUseTask(unsigned int item, unsigned int driver) {
         }
     }
     for (QuestData& quest : *GfQuestManager::getOrderAchievementQuest()) {
-        fn_710030DC54(quest.m_id, item, category, blades);
+        fn_7100375C40(quest.m_id, item, category, blades);
     }
 }
 
 // counts a use of the item (or of one of its category) into the first use task of the quest that takes it, when
 // the task's blade is one of blades (or blades is empty), and completes the task at its limit
-static void fn_710030DC54(QuestID id, unsigned int item, unsigned int category,
+static void fn_7100375C40(QuestID id, unsigned int item, unsigned int category,
                           ::mm::mtl::FixedVector<unsigned short, 422>& blades) {
     if (item == 0) {
         return;
@@ -386,7 +386,7 @@ void GfQuestTask::incSuppressEnemy(unsigned int enemy) {
             } else if (species != 0) {
                 hit = genus == species;
             } else {
-                hit = race == enemyRace && enemyRace != 0;
+                hit = enemyRace != 0 && race == enemyRace;
             }
             if (hit && GfQuestInfo::incSuppressCount(param)) {
                 QuestID parent = GfDataQuest::getListPRTQuestID(quest);
@@ -415,7 +415,7 @@ void GfQuestTask::applyGetItem(unsigned int item, bool add) {
     for (unsigned int i = 0; i < max; ++i) {
         QuestID quest = GfQuestManager::getOrderQuest(i);
         if (GfQuestManager::getProgressCurrentQuest(QTYPE(0)) == quest) {
-            bool result = fn_710030EB68(i, item, add);
+            bool result = fn_71003772D0(i, item, add);
             applied |= result;
             if (result) {
                 break;
@@ -425,7 +425,7 @@ void GfQuestTask::applyGetItem(unsigned int item, bool add) {
     if (!applied) {
         for (unsigned int i = 0; i < max; ++i) {
             QuestID quest = GfQuestManager::getOrderQuest(i);
-            if (!(GfQuestManager::getProgressCurrentQuest(QTYPE(0)) == quest) && fn_710030EB68(i, item, add)) {
+            if (!(GfQuestManager::getProgressCurrentQuest(QTYPE(0)) == quest) && fn_71003772D0(i, item, add)) {
                 break;
             }
         }
@@ -433,14 +433,14 @@ void GfQuestTask::applyGetItem(unsigned int item, bool add) {
     max = GfQuestManager::getOrderQuestMaxWithAchievement();
     for (unsigned int i = 0; i != max; ++i) {
         if (GfQuestManager::getOrderQuestWithAchievement(i).m_achieveId != 0) {
-            fn_710030EB68(i, item, add);
+            fn_71003772D0(i, item, add);
         }
     }
 }
 
 // counts an item gotten (add) or lost into the collect tasks of the index-th order quest with an affinity chart
 // (GfQuestManager::getOrderQuestWithAchievement) that take the item or its category; true when a count changed
-static bool fn_710030EB68(unsigned int index, unsigned int item, bool add) {
+static bool fn_71003772D0(unsigned int index, unsigned int item, bool add) {
     if (item == 0) {
         return false;
     }

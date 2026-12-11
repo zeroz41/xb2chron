@@ -59,7 +59,7 @@ bool GfPropertyField::recieveMessage(const gf::GfComPropertyPc& property, fw::Me
     case MsgObjectFlushProperty::ID:
         flashWallInfo(property);
         if (GfObjProperty::TargetInfo* target =
-                GfObjUtil::getProperty(static_cast<GfObj*>(property.m_owner)->m_handle)->m_target) {
+                GfObjUtil::getProperty(property.getObj()->m_handle)->m_target) {
             target->pad_7C = (m_statusFlags & 0x100) != 0;
         }
         return true;
@@ -130,7 +130,7 @@ const gf::MsgPcFieldNotifyWallJump* GfPropertyField::getWallJumpInfo() const {
 
 void GfPropertyField::flashWallInfo(const gf::GfComPropertyPc& property) {
     if (GfObjProperty::TargetInfo* target =
-            GfObjUtil::getProperty(static_cast<GfObj*>(property.m_owner)->m_handle)->m_target) {
+            GfObjUtil::getProperty(property.getObj()->m_handle)->m_target) {
         if (const WallInfo* wall = getWallInfo()) {
             target->m_wallPlane = wall->m_plane;
             target->m_onWall = true;

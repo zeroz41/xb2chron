@@ -10,9 +10,8 @@ namespace ml {
 // table 0x7100B77C98
 class ScnDebugManipuRot : public ::ml::ScnDebugManipuObj {
 public:
-    // ScnDebugManipu::createRot news one (no out-of-line copy)
-    ScnDebugManipuRot(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos)
-        : ScnDebugManipuObj(SCNMANIPU_ROT, scn, mtx, pos), pad_970(0), m_radius(70.0f), m_radiusOuter(80.0f) {}
+    // out of line (0x7100BB3CF0); ScnDebugManipu::createRot news one
+    ScnDebugManipuRot(Scn* scn, const mm::Mat44* mtx, const mm::Vec3* pos);
     virtual ~ScnDebugManipuRot();  // slot 0
     virtual void checkMouseButtonDown(ml::EventView*);  // slot 2
     virtual bool checkMouseButtonUp(ml::EventView*);  // slot 3

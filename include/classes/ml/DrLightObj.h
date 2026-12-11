@@ -35,6 +35,15 @@ public:
     };
 
     DrLightObj();
+    // 2.0.0 has it out of line; Switch 2 inlines it into each light's (DrPixlMan*) constructor
+    // m_prev last: the original stores m_next first and pairs m_prev with the table pointer
+    explicit DrLightObj(DrPixlMan* pixlMan) {
+        m_next = nullptr;
+        m_flags = 0;
+        m_pixlMan = pixlMan;
+        m_shadowObj = nullptr;
+        m_prev = nullptr;
+    }
     virtual ~DrLightObj() {}  // slot 0
     virtual void update(ml::DrLightMan*) {}  // slot 2
 

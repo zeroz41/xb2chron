@@ -149,7 +149,7 @@ void UIEventManager::removeObjectListener(unsigned int handle) {
             UIUtil::getObject(handle)->m_flags.reset(1);
             ListenerNode* node = it.operator->();
             m_listeners.erase(it);
-            operator delete(node);  // freed without the null check a delete expression makes
+            operator delete(node, sizeof(ListenerNode));  // sized, without the null check a delete expression makes
             return;
         }
     }

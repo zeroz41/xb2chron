@@ -278,6 +278,10 @@ public:
         ListNode* added = node(index);
         new (added->m_value) T(value);
         added->m_index = index;
+        // the new node's links to its own index first, as push_back has them (ml::DevFileTh::Impl::appendRequest
+        // 0x7100B9DC80 +0xA4: the index stored at 0xC and 0x8 before the value, the prev link stored over later)
+        added->m_next = index;
+        added->m_prev = index;
         ListNode* pos = it.node();
         added->m_prev = pos->m_prev;
         node(added->m_prev)->m_next = added->m_index;

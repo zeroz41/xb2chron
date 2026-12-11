@@ -14,7 +14,7 @@ namespace fw {
 // table 0x7100B41CD0
 class TransLocalIkSolver : public ::fw::IkFadeSolver {
 public:
-    TransLocalIkSolver() : m_trans(mm::Vec3::zero), m_bone(0xFFFF) {}
+    TransLocalIkSolver();  // Switch 2: out of line (0x7100182B70, after create, its caller)
     virtual ~TransLocalIkSolver();  // slot 0
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 2
     virtual void calcIK(fw::UpdateInfo const&);  // slot 7

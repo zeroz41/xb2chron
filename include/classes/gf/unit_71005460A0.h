@@ -18,7 +18,8 @@ namespace gf {
 // donor names it or its slots: the names below are the actions' and axes' bound names (they are not the original's).
 class IGfWaveBattlePadListener {
 public:
-    virtual ~IGfWaveBattlePadListener();  // slots 0-1 (not called here)
+    // slots 0-1: inline and empty (unit_71005BA290's listener TUnk_E3FDE8 has a bare-return destructor)
+    virtual ~IGfWaveBattlePadListener() {}
     virtual void onAttack() = 0;             // slot 2: "attack"
     virtual void onGuard() = 0;              // slot 3: "guard"
     virtual void onRoleArts() = 0;           // slot 4: "role_arts"
@@ -94,6 +95,10 @@ public:
                           GfWaveBattleObjListener* listener);
     // pops the camera if one is up
     ~GfWaveBattleArtsScene();
+    // starts the scene: keeps the two additive weights (0x48, 0x4C) and withMenu (0x52), finds the object's asm
+    // component, ... (not written; time stays in s8 for the rest of its code; the parameter names are not the
+    // original's). The wave player's PlayerStateFeverTimeDirection calls it with (false, its m_middle, 0, 0)
+    void fn_71005467C0(bool withMenu, float time, float browWeight, float eyeWeight);
     // ends the scene: switches back on what fn_71005467C0 switched off, pops the camera and eases the additive
     // states out; keepMenu skips GfWaveBattleMenuContexts::fn_710055F730
     void fn_7100546B60(bool keepMenu);

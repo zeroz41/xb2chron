@@ -9,12 +9,8 @@ namespace gf {
 // table 0x7100B51AA8
 class LocatorBat_EnemyID : public ::gf::AFieldLocator {
 public:
-    // inline: GfFieldLocator::createByQuest builds it in place (its create() is LocatorBat_EnemyID.cpp's)
-    LocatorBat_EnemyID(QuestID questId, unsigned short enemyId) : m_enemyId(0), m_gmkSetId(0) {
-        if (!questId.empty()) {
-            create(questId, enemyId);
-        }
-    }
+    // out of line on Switch 2 (GfFieldLocator::createByQuest calls it); creates only for an enemy id and a quest
+    LocatorBat_EnemyID(QuestID questId, unsigned short enemyId);
     virtual ~LocatorBat_EnemyID() {  // slot 0
         dispose();
     }

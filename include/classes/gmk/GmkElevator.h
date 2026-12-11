@@ -103,6 +103,8 @@ public:
     // targetable (seqDownIdle, seqUpIdle), the down idle state (0x710069CF60) and the up idle state (0x710069D110),
     // the last two also clearing the access flags and setting m_seq to seqDownIdle / seqUpIdle
     void fn_710069D2C0();
+    // tells the quest system the elevator moved (seqWaitToArriveDownFloor / UpFloor inline it)
+    void sendGfComQuest() const;
     void fn_710069CF60();
     void fn_710069D110();
     void seqInit(float dt);
@@ -113,6 +115,8 @@ public:
     void seqWaitToArriveUpFloor(float dt);
     void seqWaitToCloseDownShutter(float dt);
     void seqWaitToCloseUpShutter(float dt);
+    // the row (as in the sibling gimmicks; the name is not the original's)
+    const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(42);
     // 0x50..0x288: four phantoms, 0x2b0: four sound controls; the destructor destroys them in reverse

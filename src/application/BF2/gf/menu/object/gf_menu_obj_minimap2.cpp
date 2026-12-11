@@ -130,6 +130,11 @@ bool GfMenuObjMinimap2::refreshMapPosition() {
     return true;
 }
 
+void GfMenuObjMinimap2::update(const fw::UpdateInfo& info) {
+    update();
+    GfMenuObject::update(info);
+}
+
 void GfMenuObjMinimap2::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {

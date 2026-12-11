@@ -2,41 +2,7 @@
 #include "classes/grlib/CGLibManager.h"
 #include "classes/grlib/context/CGLibSystemContext.h"
 #include "grlib/CGLibMemHandle.h"
-#include "ml/font/File.h"
 #include "mtl/MemManager.h"
-
-File::~File() {
-    if (m_data) {
-        m_data = nullptr;
-    }
-}
-
-unsigned char File::read_byte() {
-    unsigned char value = *(static_cast<unsigned char*>(m_data) + m_pos);
-    m_pos += 1;
-    return value;
-}
-
-unsigned short File::read_le16() {
-    unsigned short value = *reinterpret_cast<unsigned short*>(static_cast<unsigned char*>(m_data) + m_pos);
-    m_pos += 2;
-    return value;
-}
-
-unsigned int File::read_le32() {
-    unsigned int value = *reinterpret_cast<unsigned int*>(static_cast<unsigned char*>(m_data) + m_pos);
-    m_pos += 4;
-    return value;
-}
-
-unsigned long File::pos() {
-    return m_pos;
-}
-
-unsigned long File::pos(unsigned long pos) {
-    m_pos = pos;
-    return 0;
-}
 
 // ---- grlib/CGLibManager.cpp (the split puts it in this unit) ----
 

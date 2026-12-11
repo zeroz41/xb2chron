@@ -63,8 +63,8 @@ void GfQuestManager::build(const GfSetupParam& param) {
 }
 
 void GfQuestManager::destroy() {
-    GfQuestManager* self = get();
-    self->destroyEvent();
+    GfQuestManager* questMgr = get();
+    questMgr->destroyEvent();
     if (s_target != nullptr) {
         delete s_target;
         s_target = nullptr;
@@ -74,8 +74,8 @@ void GfQuestManager::destroy() {
         s_event = nullptr;
     }
     s_bdat = nullptr;
-    self->m_active = false;
-    delete self;
+    questMgr->m_active = false;
+    delete questMgr;
 }
 
 void GfQuestManager::setupGame() {
@@ -102,9 +102,15 @@ void GfQuestManager::destroyEvent() {
     }
 }
 
+void GfQuestManager::addEvent(IQuestEvent* event) {
+    if (GfQuestManager* questMgr = get()) {
+        questMgr->m_events.push_back(event);
+    }
+}
+
 void GfQuestManager::removeEvent(IQuestEvent* event) {
-    if (GfQuestManager* self = get()) {
-        self->m_events.erase(::mm::mtl::find(self->m_events.begin(), self->m_events.end(), event));
+    if (GfQuestManager* questMgr = get()) {
+        questMgr->m_events.erase(::mm::mtl::find(questMgr->m_events.begin(), questMgr->m_events.end(), event));
     }
 }
 
@@ -117,8 +123,8 @@ void GfQuestManager::removeEvent(IQuestEvent* event) {
 }
 
 void GfQuestManager::update(const fw::UpdateInfo& info) {
-    if (GfQuestManager* self = get()) {
-        self->updateOrderQuest();
+    if (GfQuestManager* questMgr = get()) {
+        questMgr->updateOrderQuest();
         updateCurrentTaskCondition();
         if (GfQuestTarget::get() != nullptr) {
             GfQuestTarget::get()->update(info);
@@ -172,11 +178,11 @@ void GfQuestManager::requestRefreshQuestTaskState() {
 
 void GfQuestManager::eventCompleteChildQuest(QuestID id) {
     if (!id.empty()) {
-        GfQuestManager* self = s_pThis;
-        if (static_cast<int>(self->m_eventParams.size()) < 256) {
+        GfQuestManager* questMgr = s_pThis;
+        if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1854
             QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestCompleteChildParam(id);
-            self->m_eventParams.push_back(param);
+            questMgr->m_eventParams.push_back(param);
         }
     }
 }
@@ -303,11 +309,11 @@ void GfQuestManager::setCurrentQuestSelect(QuestID id) {
 }
 
 void GfQuestManager::resetBattleTaskForPlayerDead() {
-    if (GfQuestManager* self = get()) {
-        for (QuestData& data : self->m_orderQuest) {
+    if (GfQuestManager* questMgr = get()) {
+        for (QuestData& data : questMgr->m_orderQuest) {
             GfQuestTask::resetBattleTaskForPlayerDead(data.m_id);
         }
-        for (QuestData& data : self->m_orderAchievementQuest) {
+        for (QuestData& data : questMgr->m_orderAchievementQuest) {
             GfQuestTask::resetBattleTaskForPlayerDead(data.m_id);
         }
     }
@@ -374,11 +380,11 @@ void GfQuestManager::orderQuest(QuestID id) {
 
 void GfQuestManager::eventOrderQuest(QuestID id) {
     if (!id.empty()) {
-        GfQuestManager* self = s_pThis;
-        if (static_cast<int>(self->m_eventParams.size()) < 256) {
+        GfQuestManager* questMgr = s_pThis;
+        if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1800
             QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestOrderParam(id);
-            self->m_eventParams.push_back(param);
+            questMgr->m_eventParams.push_back(param);
         }
     }
 }
@@ -460,11 +466,11 @@ unsigned int GfQuestManager::getOrderQuestMax() {
 }
 
 QuestID GfQuestManager::getOrderQuest(unsigned int index) {
-    GfQuestManager* self = s_pThis;
-    if (self == nullptr || self->m_orderQuest.size() <= index) {
+    GfQuestManager* questMgr = s_pThis;
+    if (questMgr == nullptr || questMgr->m_orderQuest.size() <= index) {
         return QuestID();
     }
-    return self->m_orderQuest[index].m_id;
+    return questMgr->m_orderQuest[index].m_id;
 }
 
 unsigned int GfQuestManager::getReduceHpQuestMax() {
@@ -487,54 +493,54 @@ QuestID GfQuestManager::getLastOrder() {
 
 void GfQuestManager::eventCompleteQuest(QuestID id, QSTATE state) {
     if (!id.empty()) {
-        GfQuestManager* self = s_pThis;
-        if (static_cast<int>(self->m_eventParams.size()) < 256) {
+        GfQuestManager* questMgr = s_pThis;
+        if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1810
             QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestCompleteParam(id, state);
-            self->m_eventParams.push_back(param);
+            questMgr->m_eventParams.push_back(param);
         }
     }
 }
 
 void GfQuestManager::eventChangeQuestState(QuestID id, QSTATE before, QSTATE after) {
     if (!id.empty() && after != before) {
-        GfQuestManager* self = s_pThis;
-        if (static_cast<int>(self->m_eventParams.size()) < 256) {
+        GfQuestManager* questMgr = s_pThis;
+        if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1833
             QuestParam* param =
                 new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestStateParam(id, before, after);
-            self->m_eventParams.push_back(param);
+            questMgr->m_eventParams.push_back(param);
         }
     }
 }
 
 void GfQuestManager::eventChangeTaskState(const QuestTaskParam& task) {
-    GfQuestManager* self = s_pThis;
-    if (static_cast<int>(self->m_eventParams.size()) < 256) {
+    GfQuestManager* questMgr = s_pThis;
+    if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1843
         QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
             QuestTaskParam(task.m_questId, task.m_task, task.m_state);
-        self->m_eventParams.push_back(param);
+        questMgr->m_eventParams.push_back(param);
     }
 }
 
 void GfQuestManager::eventChangeCurrentQuest(QuestID before, QuestID after) {
     if (!(after == before)) {
-        GfQuestManager* self = s_pThis;
-        if (static_cast<int>(self->m_eventParams.size()) < 256) {
+        GfQuestManager* questMgr = s_pThis;
+        if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1865
             QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestChangeParam(before, after);
-            self->m_eventParams.push_back(param);
+            questMgr->m_eventParams.push_back(param);
         }
     }
 }
 
 void GfQuestManager::eventAchievementCount(QuestID id) {
-    GfQuestManager* self = s_pThis;
-    if (static_cast<int>(self->m_eventParams.size()) < 256) {
+    GfQuestManager* questMgr = s_pThis;
+    if (static_cast<int>(questMgr->m_eventParams.size()) < 256) {
 #line 1873
         QuestParam* param = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) QuestOrderParam(id);
-        self->m_eventParams.push_back(param);
+        questMgr->m_eventParams.push_back(param);
     }
 }
 
@@ -572,15 +578,15 @@ void GfQuestManager::addCompleteQuest(QuestID id) {
 }
 
 void GfQuestManager::requestOrderAchievementQuestForce() {
-    if (GfQuestManager* self = get()) {
-        self->m_requestOrderAchievementQuest = true;
+    if (GfQuestManager* questMgr = get()) {
+        questMgr->m_requestOrderAchievementQuest = true;
     }
 }
 
 void GfQuestManager::requestOrderQuestForce() {
-    if (GfQuestManager* self = get()) {
-        self->m_requestOrderQuest = true;
-        self->setupParallelTaskCheck();
+    if (GfQuestManager* questMgr = get()) {
+        questMgr->m_requestOrderQuest = true;
+        questMgr->setupParallelTaskCheck();
     }
 }
 
@@ -629,10 +635,10 @@ void GfQuestManager::gevMercenariesMissionFlag(unsigned int, unsigned int, unsig
 
 void GfQuestManager::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     if (gev == 6) {
-        if (GfQuestManager* self = get()) {
-            self->m_requestOrderAchievementQuest = true;
-            self->m_requestOrderQuest = true;
-            self->setupParallelTaskCheck();
+        if (GfQuestManager* questMgr = get()) {
+            questMgr->m_requestOrderAchievementQuest = true;
+            questMgr->m_requestOrderQuest = true;
+            questMgr->setupParallelTaskCheck();
         }
         if (s_pThis != nullptr) {
             refreshQuestTaskState();
@@ -659,5 +665,7 @@ void GfQuestManager::setCurrentQuest(QuestID id) {
         s_pThis->setCurrentQuestSelect(id);
     }
 }
+
+QuestData::QuestData(QuestID id) : m_id(id) {}
 
 }  // namespace gf

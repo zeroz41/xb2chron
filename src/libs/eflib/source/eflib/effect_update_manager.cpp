@@ -2,6 +2,8 @@
 #include "classes/effect/SystemManager.h"
 #include "ptlib/ParticleSystem.h"
 #include "ptlib/DrDrawWorkInfoEF.h"
+#include "classes/ml/DevGraph.h"
+#include "classes/ml/WorkCpu.h"
 #include "classes/ptlib/emitter/ComputeManager.h"
 #include "ptlib/emitter/EmitterManager.h"
 #include "ptlib/forcefield/FfManager.h"
@@ -156,10 +158,27 @@ void SystemManager::MainLoop(const ptlib::DrDrawWorkInfoEF* info) {
         m_frameCount++;
     }
     updateCam(info);
+    // Switch 2: the particles move by a frame step, 1 at 30 fps; otherwise the frame's CPU time in 30 fps frames
+    // (at most one), or the frame rate's own step when that time is within a tenth of it (the locals' names are not
+    // the original's)
+    float step;
+    if (ml::DevGraph::fn_7100B871A0() == 30) {
+        step = 1.0f;
+    } else {
+        float cost = ml::WorkCpu::getAllCostSec();
+        if (cost > 1.0f / 30.0f) {
+            cost = 1.0f / 30.0f;
+        }
+        float costStep = cost * 30.0f;
+        float rateStep = 30.0f / static_cast<unsigned int>(ml::DevGraph::fn_7100B871A0());
+        float margin = rateStep * 0.1f;
+        step = costStep > rateStep - margin && costStep < rateStep + margin ? rateStep : costStep;
+    }
+    ptlib::ParticleManager::get()->m_frameStep = step;
     if (info->m_view == 0) {
         es_command_core();
     }
-    ptlib::ParticleManager::get()->move();
+    ptlib::ParticleManager::get()->move(step);
     if (info->m_view == 0 && m_clearAllCount >= 3) {
         m_commands.m_cpu->m_value.clear();
         m_commands.copyCpu();
@@ -474,6 +493,33 @@ void SystemManager::es_remove_cas(void* cas) {
     }
 }
 
+// true while a command of types 2 to 5, 20 or 21 (es_create's 2 and 3, es_regist's 20, es_pack_regist's 21) for the
+// handle waits in the queue, or the hash manager knows the handle
+int SystemManager::es_isalive(unsigned int handle) {
+    if (handle == 0) {
+        return 0;
+    }
+    mm::mtl::FixedVector<Command, 1152>& commands = m_commands.m_cpu->m_value;
+    for (unsigned long i = 0; i < commands.size(); i++) {
+        switch (commands[i].m_type) {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 20:
+        case 21:
+            if (commands[i].m_handle == handle) {
+                return 1;
+            }
+            break;
+        }
+    }
+    if (ptlib::HashManager::getPtr() != nullptr && ptlib::HashManager::getPtr()->check(handle)) {
+        return 1;
+    }
+    return 0;
+}
+
 int SystemManager::es_getDeadFlag(unsigned int handle) {
     if (ptlib::HashManager::getPtr() == nullptr) {
         return -1;
@@ -567,6 +613,12 @@ void SystemManager::blurRender(const ptlib::DrDrawWorkInfoEF* info) {
         updateCam(info);
         int view = info->m_view;
         ptlib::ParticleManager::get()->draw(info, view, true);
+    }
+}
+
+void SystemManager::fn_71008AF390(bool flag) {
+    if (!flag && !ptlib::ParticleManager::getPtr()->getFxParam()->m_paused) {
+        m_secondBuffer = (m_secondBuffer + 1) % 2;
     }
 }
 

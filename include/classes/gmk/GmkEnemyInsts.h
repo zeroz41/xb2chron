@@ -146,7 +146,7 @@ public:
         // takes create's table and row (no this). What it does: the row's summon groups as bits: "flag" bit
         // "pop_smn" -> 1, and "pop_smn2"/"pop_smn3"/"pop_smn4" -> 2/4/8 when the sheet has that column and the bit
         // is set.
-        static unsigned char fn_710058356C(CBdatWrapper bdat, int row);
+        static unsigned char fn_71006732C0(CBdatWrapper bdat, int row);
         // the field names are not the original's (the row's column names)
         // the defaults: Vector<GmkEnemy>::resize's stores (pad_d not set)
         unsigned short m_condition = 0;  // 0x0: "Condition"

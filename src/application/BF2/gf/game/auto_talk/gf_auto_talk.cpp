@@ -219,8 +219,8 @@ GfAutoTalkManager::GfAutoTalkManager(const GfSetupParam& param) : m_seq(nullptr)
 
 void GfAutoTalkManager::build(const GfSetupParam& param) {
 #line 483 GF_AUTO_TALK_PATH
-    GfAutoTalkManager* self = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAutoTalkManager(param);
-    self->create();
+    GfAutoTalkManager* autoTalkMgr = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfAutoTalkManager(param);
+    autoTalkMgr->create();
 }
 
 void GfAutoTalkManager::create() {
@@ -235,8 +235,8 @@ void GfAutoTalkManager::destroy() {
 }
 
 void GfAutoTalkManager::update(const fw::UpdateInfo& info) {
-    if (GfAutoTalkManager* self = get()) {
-        self->update(info.m_deltaTime);
+    if (GfAutoTalkManager* autoTalkMgr = get()) {
+        autoTalkMgr->update(info.m_deltaTime);
     }
 }
 

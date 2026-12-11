@@ -31,6 +31,12 @@
 #include "grlib/CGLibTextureBuffer.h"
 #include "classes/fw/RenderResource.h"
 #include "classes/ml/WorkCpu.h"
+#include "classes/ml/Scn.h"
+#include "classes/ml/ScnRenderDrSys.h"
+#include "classes/fw/EffectLodManager.h"
+#include "classes/anm/ThreadPool.h"
+#include "anm/JobQueue.h"
+#include "classes/ml/DevGraph.h"
 #include "ml/ScnObjAccResMdlInfo.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
@@ -146,6 +152,108 @@ bool EffectCasterSend::getEfpMat(mm::Mat44& mtx, const char* name) {
 void* EffectCasterSend::getMdl() {
     m_mdl = static_cast<ml::ScnObjModelDrSys*>(m_caster->m_pModel)->m_pMdlObj;
     return m_mdl;
+}
+
+// a counted object the destructor lets go of: released, the pointer cleared
+template <typename T>
+static inline void releaseObject(T*& object) {
+    if (object != nullptr) {
+        object->release();
+        object = nullptr;
+    }
+}
+
+EffectManager::~EffectManager() {
+    m_updateJobInfo = nullptr;
+    if (m_updateJobRunning == 1) {
+        ml::WorkCpu::sync(m_updateJobGroup, static_cast<ml::WKCPU_SYNC>(0));
+        m_updateJobRunning = 0;
+    }
+    ml::WorkCpu::releaseGroupHandle(m_updateJobGroup);
+    m_updateJobRunning = 0;
+    m_updateJobGroup = -1;
+
+    for (unsigned long i = 0; i < m_textureBuffers.size(); ++i) {
+        delete m_textureBuffers[i];
+    }
+    m_textureBuffers.clear();
+    for (unsigned int i = 0; i < m_commonPacks.size(); ++i) {
+        releaseObject(m_commonPacks[i].m_pack);
+        releaseObject(m_commonPacks[i].m_resource);
+    }
+    m_commonPacks.clear();
+    for (unsigned int i = 0; i < m_kizunaLinkResources.size(); ++i) {
+        releaseObject(m_kizunaLinkResources[i].m_object);
+        releaseObject(m_kizunaLinkResources[i].m_resource);
+    }
+    m_kizunaLinkResources.clear();
+    for (unsigned int i = 0; i < m_rimBloomResources.size(); ++i) {
+        releaseObject(m_rimBloomResources[i].m_object);
+        releaseObject(m_rimBloomResources[i].m_resource);
+    }
+    m_rimBloomResources.clear();
+    for (unsigned int i = 0; i < m_volumeFadeResources.size(); ++i) {
+        releaseObject(m_volumeFadeResources[i].m_object);
+        releaseObject(m_volumeFadeResources[i].m_resource);
+    }
+    m_volumeFadeResources.clear();
+    for (unsigned int i = 0; i < m_vtxParticleResources.size(); ++i) {
+        releaseObject(m_vtxParticleResources[i].m_object);
+        releaseObject(m_vtxParticleResources[i].m_resource);
+    }
+    m_vtxParticleResources.clear();
+
+    if (m_packMap != nullptr) {
+        delete m_packMap;
+        m_packMap = nullptr;
+    }
+    if (m_dataMap != nullptr) {
+        delete m_dataMap;
+        m_dataMap = nullptr;
+    }
+    delete EffectLodManager::get();
+
+    m_scn->m_renderDrSys->releaseCallBack(this);
+    if (m_resHandle.m_handle != 0) {
+        ml::DevGraph::releaseMemPoolMemHandle(m_resHandle);
+        if (m_resHandle.m_handle != 0) {
+            mtl::MemManager::erase(m_resHandle);
+            m_resHandle = mtl::ALLOC_HANDLE();
+        }
+    }
+    if (m_sysHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_sysHandle);
+        m_sysHandle = mtl::ALLOC_HANDLE();
+    }
+    if (m_heapHandle.m_handle != 0) {
+        mtl::MemManager::erase(m_heapHandle);
+        m_heapHandle = mtl::ALLOC_HANDLE();
+    }
+    ml::Scn::removeRenderCB(this);
+
+    for (unsigned int i = 0; i < 8; ++i) {
+        KizunaWork& work = m_kizunaWorks[i];
+        work.m_inUse = false;
+        work.m_start = mm::Vec3::zero;
+        work.m_end = mm::Vec3::zero;
+        work.term();
+    }
+    for (unsigned int i = 0; i < 32; ++i) {
+        m_volumeFadeParams[i] = nullptr;
+    }
+    EffectCasterBase::fn_7100168520();
+
+    if (m_threadPool != nullptr) {
+        m_threadPool->waitForCompletion();
+        if (m_jobQueue != nullptr) {
+            delete m_jobQueue;
+            m_jobQueue = nullptr;
+        }
+        if (m_threadPool != nullptr) {
+            delete m_threadPool;
+            m_threadPool = nullptr;
+        }
+    }
 }
 
 bool EffectManager::initialize() {
@@ -429,7 +537,7 @@ bool EffectManager::containsCamAxis(void* data) const {
 }
 
 void EffectManager::efSystemStart(const ml::IDrDrawWorkInfo* info) {
-    if (pad_2fda != 0 || effect::SystemManager::getPtr() != nullptr) {
+    if (m_destroySystem != 0 || effect::SystemManager::getPtr() != nullptr) {
         return;
     }
     effect::SystemManager::setUserAllocFunc(effectAllocSys, effectFreeSys, effectAllocRes, effectFreeRes,
@@ -549,7 +657,7 @@ void* EffectManager::search(const char* name, EffectPack* pack) {
         }
     }
     for (CommonPack& entry : m_commonPacks) {
-        if (EffectPack* common = entry.m_pack.get()) {
+        if (EffectPack* common = entry.m_pack) {
             if (void* efb = common->searchEfb(name)) {
                 return efb;
             }
@@ -561,7 +669,7 @@ void* EffectManager::search(const char* name, EffectPack* pack) {
 unsigned int EffectManager::createHateRing() {
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb("cmn_000_000")) != nullptr) {
             break;
         }
@@ -576,7 +684,7 @@ unsigned int EffectManager::createHateRing() {
 unsigned int EffectManager::createHateRingVec() {
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb("cmn_000_001")) != nullptr) {
             break;
         }
@@ -604,7 +712,7 @@ bool EffectManager::updateHateRingVec(unsigned int handle, const mm::Vec3& pos, 
 unsigned int EffectManager::createHateArrow() {
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb("cmn_000_002")) != nullptr) {
             break;
         }
@@ -636,7 +744,7 @@ unsigned int EffectManager::createComboBall(unsigned int type) {
     name.format("cmn_010_%03d", type - 1);
     void* efb = nullptr;
     for (CommonPack& entry : m_commonPacks) {
-        EffectPack* common = entry.m_pack.get();
+        EffectPack* common = entry.m_pack;
         if (common != nullptr && (efb = common->searchEfb(name.m_str)) != nullptr) {
             break;
         }
@@ -655,6 +763,10 @@ bool EffectManager::updateComboBall(unsigned int handle, const mm::Vec3& pos, co
     return true;
 }
 
+
+EffectManager::KizunaWork::~KizunaWork() {
+    term();
+}
 
 void EffectManager::KizunaWork::term() {
     if (m_model != nullptr) {
@@ -912,7 +1024,7 @@ void EffectManager::setLgtParam(unsigned int type, void* lgt, void* param) {
         }
         spt->m_angle = src->m_angle;
         spt->m_lightParam2 = src->m_lightParam2;
-        spt->pad_e0 = src->m_param18;
+        spt->m_penumbraRate = src->m_param18;
         break;
     }
     default:
@@ -940,14 +1052,17 @@ void EffectManager::addCaster(EffectCasterBase* caster) {
     }
 }
 
-void EffectManager::removeCaster(EffectCasterBase* caster) {
+void EffectManager::removeCaster(EffectCasterBase* caster, bool destroy) {
     CasterGroup& group = m_casterGroups[caster->m_layer];
     for (CasterGroup::iterator it = group.begin(); it != group.end(); ++it) {
         if (it->m_caster == caster) {
-            remove(caster);
-            EffectCasterSend* send = it.operator->();  // unchecked (operator* asserts m_node: the original does not)
-            group.erase(it);
-            delete send;
+            if (destroy) {
+                EffectCasterSend* send = it.operator->();  // unchecked (operator* asserts m_node: the original does not)
+                group.erase(it);
+                delete send;
+            } else {
+                remove(caster);
+            }
             return;
         }
     }
@@ -993,7 +1108,7 @@ void EffectManager::setDisableCollision(bool flag) {
 void EffectManager::requestDestroy() {
     pad_2fdb = 1;
     pad_2fd7 = 1;
-    pad_2fda = 0;
+    m_destroySystem = 0;
 }
 
 bool EffectManager::isDestryed() {
@@ -1071,7 +1186,7 @@ void EffectManager::updateLayerPost(const UpdateInfo& info, unsigned int layers)
 }
 
 void EffectManager::tail(const UpdateInfo& info, bool flag) {
-    if (pad_2fda && effect::SystemManager::getPtr() != nullptr) {
+    if (m_destroySystem && effect::SystemManager::getPtr() != nullptr) {
         effect::SystemManager::destroy();
         effect::SystemManager::setUserFuncClear();
     }
@@ -1082,6 +1197,20 @@ void EffectManager::tail(const UpdateInfo& info, bool flag) {
         effect::SystemManager::getPtr()->tail(flag);
     }
 }
+
+// Switch 2: Framework::tail's call on frames the DevGraph gate skips: tail's destruction of a pending effect system,
+// then the system's buffer flip
+void EffectManager::fn_7100170860(const UpdateInfo& info, bool pause) {
+    if (m_destroySystem && effect::SystemManager::getPtr() != nullptr) {
+        effect::SystemManager::destroy();
+        effect::SystemManager::setUserFuncClear();
+    }
+    if (effect::SystemManager::getPtr() != nullptr) {
+        effect::SystemManager::getPtr()->fn_71008AF390(pause);
+    }
+}
+
+void EffectManager::setPerfLoggingCsv(bool enable) {}
 
 void EffectManager::fn_7100174300(bool flag) {
     for (unsigned int i = 1; i < 8; ++i) {
@@ -1179,7 +1308,6 @@ void EffectManager::fn_7100174870(ml::IDrDrawWorkInfo const* info) {
 }
 }  // namespace fw
 
-template mm::mtl::PtrSingleton<fw::EffectManager>::~PtrSingleton();
 
 namespace fw {
 

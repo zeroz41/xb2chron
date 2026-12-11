@@ -715,9 +715,11 @@ void GfMenuObjHanaPartsMake::NumSelectListener::reciveEvent(ui::EventData const&
         GfMenuObject::hookCtrlEvent(handle, GfMenuObjUtil::setCommonFadeIn(handle, 1, 0));
         GfMenuItemList* items = m_owner->m_itemList;
         unsigned int item = items->getContents(items->getIndex(false)).m_id;
-        unsigned int mode = m_owner->m_listMode;
-        ui::UIObjectAcc(acc.searchChild("LAY_select_make")).setDisp(mode == 0);
-        ui::UIObjectAcc(acc.searchChild("LAY_select_crystal")).setDisp(mode != 0);
+        // both tests ahead of the first searchChild: Switch 2 keeps the two results (cset ne, cset eq) across the calls
+        bool crystal = m_owner->m_listMode != 0;
+        bool make = m_owner->m_listMode == 0;
+        ui::UIObjectAcc(acc.searchChild("LAY_select_make")).setDisp(make);
+        ui::UIObjectAcc(acc.searchChild("LAY_select_crystal")).setDisp(crystal);
         unsigned int max;
         if (m_owner->m_listMode != 0) {
             max = GfGameUtilHana::getConvertToEther(item);

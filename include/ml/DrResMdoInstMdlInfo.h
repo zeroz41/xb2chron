@@ -24,6 +24,8 @@ struct DrResMdoInstMdlGroup {
 // one instance model of a DrResMdoInstMdlInfo (0x10 bytes; DrResMdoInstMdlInfo::setup clears it in its work buffer)
 class DrResMdoInstMdlObj {
 public:
+    // out of line on Switch 2: DrResMdoInstMdlInfo::setup builds its objects with it
+    DrResMdoInstMdlObj();
     void update(DrResMdlInstMdlArg& arg);
 
     DrMdlBase* m_mdl;  // 0x0: DrResMdoInstMdlInfo::releaseCall/release call its setDeleteCall

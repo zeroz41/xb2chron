@@ -25,7 +25,7 @@ public:
     void load(const char* name);
     // true when it found the lip-sync data of a voice path (VoiceManager::playAuto keeps the result in bit 1)
     bool setTarget(const char* path);
-    unsigned int pad_10;
+    unsigned int m_flags;  // a bit set its code tests and sets (the name is not the original's)
     unsigned char pad_14[0x4];
     // the loaded lip-sync resources (LipsyncManager::load pushes each new LipsyncRes); the name is not the original's
     mm::mtl::FixedVector<LipsyncRes*, 8> m_res;  // 0x18

@@ -85,6 +85,13 @@ public:
     bool seqSpHikariToHomura(float deltaTime);
     bool seqSpNiaChangeDr(float deltaTime);
     bool seqSpNiaChangeBl(float deltaTime);
+    // Switch 2: seqConfSpecial's operations 5 and 6 (windows 0x13D/0x13E), as seqSpHomuraToHikari/seqSpHikariToHomura
+    // are for Pyra and Mythra: fn_710044BC90(true) and fn_710044BC90(false)
+    bool fn_710044B820(float deltaTime);
+    bool fn_710044B840(float deltaTime);
+    // Switch 2: swaps the paired blades 1113/1114 (1113 for 1114 when set) in the reference driver's blade set: sets
+    // GfDataBlade's pair flag, carries the engage flag over and sends the set as SCOM_SET_BLADE
+    void fn_710044BC90(bool flag);
     // refills the three blade lists with the driver's blades from the party data (none when the driver is not in it)
     static void adjustBladeList(mm::mtl::FixedArray<DriverData, 5>& drivers,
                                 mm::mtl::FixedVector<unsigned short, 422>& blades,

@@ -13,8 +13,8 @@ namespace ml {
 // table 0x7100B7E6D8
 class ScnObjIBLDr : public ::ml::ScnObjIBL {
 public:
-    // inline: create's copy is the only one (no symbol of its own); defined in ScnObjLightDrSys.cpp
-    inline ScnObjIBLDr(ml::Scn* scn, const void* res, int view);
+    // out of line on Switch 2 (create calls it); defined in ScnObjLightDrSys_71007B2110.cpp
+    ScnObjIBLDr(ml::Scn* scn, const void* res, int view);
     static ScnObjIBLDr* create(ml::Scn* scn, const void* res, int view);  // ScnRenderDrSys::create* forward to it
     virtual ~ScnObjIBLDr();  // slot 0
     virtual void apply();  // slot 4

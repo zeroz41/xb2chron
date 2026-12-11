@@ -30,6 +30,11 @@ public:
     // anm::BlendUtil's blends: each component scaled, and summed
     Vec4 operator+(const Vec4& v) const { return Vec4(x + v.x, y + v.y, z + v.z, w + v.w); }
     friend Vec4 operator*(float s, const Vec4& v) { return Vec4(s * v.x, s * v.y, s * v.z, s * v.w); }
+    // all four lanes times s (ldr q, fmul v.4s by element, str q: ml::DrCalcViewWork::unitoon_rim_lgt)
+    Vec4& operator*=(float s) {
+        *reinterpret_cast<float32x4_t*>(this) = vmulq_n_f32(*reinterpret_cast<const float32x4_t*>(this), s);
+        return *this;
+    }
 
     float x;
     float y;

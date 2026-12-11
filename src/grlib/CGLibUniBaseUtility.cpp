@@ -977,6 +977,20 @@ void CGLibTriUniformBlock::release() {
     }
 }
 
+void CGLibTriUniformBlock::setup(int size) {
+    release();
+    unsigned int alignSize = size + (0x100 - size % 0x100) % 0x100;
+    m_size = size;
+    CGLibMemHandle::allocUniform(m_mem, alignSize * 3);
+    unsigned char* pMem = static_cast<unsigned char*>(m_mem.m_pMem);
+    m_pBuff[0] = pMem;
+    m_pBuff[1] = pMem + alignSize;
+    m_pBuff[2] = pMem + alignSize * 2;
+    ::grlib::context::CGLibSystemContext::sys()->getUniformoGpuAddress(m_gpuAddress[0], m_mem);
+    m_gpuAddress[1] = m_gpuAddress[0] + alignSize;
+    m_gpuAddress[2] = m_gpuAddress[0] + alignSize * 2;
+}
+
 unsigned int CGLibTriUniformBlock::setupArray(int size, CGLibMemType& mem, unsigned int ofs) {
     unsigned int alignSize = size + (0x100 - size % 0x100) % 0x100;
     m_size = size;
@@ -1024,7 +1038,7 @@ void CGLibTriUniformBlock::setOldUniformBlock(unsigned int location) {
 }
 
 CGLibEtcUniformBlock::CGLibEtcUniformBlock() : m_size(0) {
-    ::grlib::context::CGLibSystemContext::sys()->fn_71008EAC70(m_pBuff, m_gpuAddress, m_glbUsed);
+    ::grlib::context::CGLibSystemContext::sys()->getGlbUniformParam(m_pBuff, m_gpuAddress, m_glbUsed);
 }
 
 CGLibEtcUniformBlock::~CGLibEtcUniformBlock() {}
@@ -1037,7 +1051,7 @@ void CGLibEtcUniformBlock::updateData(unsigned int size) {
 }
 
 void CGLibEtcUniformBlock::Rebuilding() {
-    ::grlib::context::CGLibSystemContext::sys()->fn_71008EAC70(m_pBuff, m_gpuAddress, m_glbUsed);
+    ::grlib::context::CGLibSystemContext::sys()->getGlbUniformParam(m_pBuff, m_gpuAddress, m_glbUsed);
 }
 
 void CGLibEtcUniformBlock::setMoveMem(unsigned int size) {
@@ -1160,6 +1174,25 @@ void CGLibOcclusionQuery::release() {
 
 void CGLibOcclusionQuery::beginQuery() {
     nvnCommandBufferResetCounter(context::CGLibSystemContext::sys()->m_pipeline.m_pCmdBuf, static_cast<NVNcounterType>(1));
+}
+
+// takes the report slots on first use, then writes the samples passed into the current one and flips to the other
+void CGLibOcclusionQuery::endQuery() {
+    context::CGLibSystemContext* pSys = context::CGLibSystemContext::sys();
+    if (m_pReport == nullptr) {
+        m_id = pSys->m_occlusion.allocID();
+        m_pReport = pSys->m_occlusion.getBuffer(m_id);
+        m_ofs = m_pReport - static_cast<unsigned char*>(pSys->m_reportPool.m_pBuffer);
+        m_validMask = 0;
+        m_writeIdx = 0;
+        m_readIdx = 0;
+    }
+    unsigned int ofs = m_ofs + context::CGLibSystemContext::s_nvReportCounterSize * m_writeIdx;
+    nvnCommandBufferReportCounter(pSys->m_pipeline.m_pCmdBuf, static_cast<NVNcounterType>(1),
+                                  nvnMemoryPoolGetBufferAddress(pSys->m_reportPool.m_pPool) + ofs);
+    m_validMask |= 1 << m_writeIdx;
+    m_writeIdx = m_writeIdx == 0;
+    m_readIdx = m_writeIdx;
 }
 
 unsigned int CGLibOcclusionQuery::getQueryPixel() {
@@ -1317,6 +1350,7 @@ void CGLibTexture_plf::setupDepthBuff(CGLibDepthBuffer& buffer, unsigned int wid
     buffer.m_width = width;
     buffer.m_height = height;
     buffer.m_format = format;
+    buffer.m_depth = 0;
     buffer.m_flags = 1;
     NVNtextureBuilder builder;
     nvnTextureBuilderSetDefaults(&builder);
@@ -1344,9 +1378,9 @@ void CGLibDepthBuffer::release() {
     }
     m_pStorage = nullptr;
     m_dataSize = 0;
+    // Switch 2 finalizes and frees the texture in the context (fn_71008EAF50)
     if (m_flags & 1) {
-        nvnTextureFinalize(m_pNvnTexture);
-        ::grlib::context::CGLibSystemContext::sys()->m_textureAlloc.freeBuffer(m_pNvnTexture);
+        ::grlib::context::CGLibSystemContext::sys()->fn_71008EAF50(m_pNvnTexture);
     }
     m_flags &= ~3;
 }
@@ -1374,7 +1408,7 @@ void CGLibTexture::createDepthBuff(CGLibDepthBuffer& buffer, unsigned int width,
     getDepthPixelSize(size, align, width, height, format);
     buffer.m_dataSize = size;
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
-    CGLibTexture_plf::setupDepthBuff(buffer, width, height, format, ctx->m_pixelPool,
+    CGLibTexture_plf::setupDepthBuff(buffer, width, height, format, ctx->m_pixelResPool,
                                      ctx->getPixelResAreaOffset(offset));
 }
 
@@ -1479,6 +1513,7 @@ void CGLibTexture::createArrayCubemapColorTextureBuff(CGLibColorBuffer* buffers,
             buffer.m_width = width;
             buffer.m_height = height;
             buffer.m_level = 0;
+            buffer.m_option = 0;
             buffer.m_layer = face + i * 6;
             buffer.m_format = format;
             buffer.m_flags = 1;
@@ -1505,6 +1540,7 @@ void CGLibTexture::createArrayCubemapColorTextureBuff(CGLibColorBuffer* buffers,
                 buffer.m_width = w;
                 buffer.m_height = h;
                 buffer.m_level = level;
+                buffer.m_option = 0;
                 buffer.m_layer = face + i * 6;
                 buffer.m_format = format;
                 buffer.m_flags = 1;
@@ -1536,6 +1572,7 @@ inline void CGLibTexture::createColorTextureBuff(CGLibColorBuffer* buffer, CGLib
     buffer->m_width = width;
     buffer->m_height = height;
     buffer->m_level = 0;
+    buffer->m_option = texture.m_option;
     buffer->m_layer = 0;
     buffer->m_format = format;
     buffer->m_flags = 1;
@@ -1746,6 +1783,10 @@ void CGLibTexture::getDepthPixelSize(unsigned int& size, unsigned int& align, un
     nvnTextureBuilderSetFlags(&builder, 8);
     size = nvnTextureBuilderGetStorageSize(&builder);
     align = nvnTextureBuilderGetStorageAlignment(&builder);
+}
+
+GrlDepthFormat CGLibDepthBuffer::getFormat() const {
+    return m_format;
 }
 
 void CGLibDepthBuffer::invalidate() {}
@@ -2272,10 +2313,21 @@ void CGLibRenderTarget::releaseTexture() {
     m_height = 0;
 }
 
+void CGLibRenderTarget::fn_71008DD180(unsigned int width, unsigned int height) {
+    m_width = width;
+    m_height = height;
+    m_colorBuffer.m_width = width;
+    m_colorBuffer.m_height = height;
+}
+
 CGLibColorBuffer::CGLibColorBuffer() : m_flags(0) {}
 
 CGLibColorBuffer::~CGLibColorBuffer() {
     release();
+}
+
+bool CGLibColorBuffer::fn_71008E1A00() const {
+    return m_option != 0;
 }
 
 CGLibDepthBuffer::CGLibDepthBuffer() {
@@ -2330,6 +2382,16 @@ void CGLibDepthTarget::release() {
     releaseWork();
 }
 
+void CGLibDepthTarget::setTextureInfo(float width, float height, GrlDepthFormat format, bool flag, unsigned int offset) {
+    fn_71008DF5E0(width, height, 0, format, flag, offset);
+}
+
+void CGLibDepthTarget::releaseTexture() {
+    releaseWork();
+    m_width = 0;
+    m_height = 0;
+}
+
 void CGLibDepthTarget::clearDepth(bool flag) {
     CGLibDepthCtl::clearDepthBuffer(*m_pDepthBuffer, flag);
 }
@@ -2342,6 +2404,13 @@ void CGLibDepthTarget::setRenderTarget() {
     CGLibState::beginRegisterRenderTarget();
     CGLibState::setRegisterDepthTarget(*m_pDepthBuffer);
     CGLibState::endRegisterRenderTarget();
+}
+
+void CGLibDepthTarget::fn_71008E07D0(unsigned int width, unsigned int height) {
+    m_width = width;
+    m_height = height;
+    m_depthBuffer.m_width = width;
+    m_depthBuffer.m_height = height;
 }
 
 CGLibRenderCubeMapMipMap::CGLibRenderCubeMapMipMap() {

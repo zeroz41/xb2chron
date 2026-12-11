@@ -18,15 +18,17 @@ class GfGameVisible : public ::mm::mtl::PtrSingleton< ::gf::GfGameVisible> {
 public:
     // one object's state (8 bytes: build constructs 1024 of them)
     struct Info {
-        Info() : m_visible(false), m_checked(false), m_hasModel(false), m_wait(0) {}
-
-        bool m_visible;  // isVisible's answer, checkVisible's last result
-        bool m_checked;  // searchObj met the object this update (updateImpl drops the ones it did not)
-        bool m_hasModel;  // the object has a GfComModel (checkVisible tests its model, not a line)
-        int m_wait;  // updates until the next check
+        // Switch 2's constructor zeroes the 1024 Infos before it stores these (a memset over the pool and them), which
+        // value-initialisation does only for a constructor the class does not provide
+        bool m_visible = false;   // isVisible's answer, checkVisible's last result
+        bool m_checked = false;   // searchObj met the object this update (updateImpl drops the ones it did not)
+        bool m_hasModel = false;  // the object has a GfComModel (checkVisible tests its model, not a line)
+        int m_wait = 0;           // updates until the next check
     };
     typedef ::mm::mtl::Map<GF_OBJ_HANDLE*, Info*> InfoMap;
 
+    // Switch 2's is out of line (0x7100355EE0, called by build): it gives the map its allocator (Switch 1's setup did)
+    GfGameVisible();
     virtual ~GfGameVisible() {}  // slot 0
     static void build(const GfSetupParam& param);
     void setup();

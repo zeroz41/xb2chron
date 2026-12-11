@@ -37,6 +37,10 @@ public:
     // argument is the UIObjectAcc it hands on to setupDriverLayout with the two counts and the numbers
     static void setupDriverSelect(ui::UIObjectAcc&, GfMenuDriverList*, unsigned int, unsigned int,
                                   mm::mtl::FixedArray<mm::mtl::IntrusivePtr<GfMenuReferenceNumber>, 7>&);
+    // the symbols name it. What it does: with GfMenuObjUtil::isValidExpansion(3), shows acc fully for index 1 and
+    // hides it otherwise; else sets its image index. Static: acc comes first (x0). Caller:
+    // DriverSelectListener::reciveEvent
+    static void setFrameImage(ui::UIObjectAcc& acc, unsigned int index);
 
     // field names are not the original's
     unsigned char pad_24[0x4];  // from the end of GfMenuObject (0x24)

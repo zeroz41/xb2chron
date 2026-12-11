@@ -13,10 +13,30 @@ namespace event {
 // table 0x7100B3CE50
 class EffectCtrl {
 public:
-    virtual ~EffectCtrl();  // slot 0
+    // out of line on Switch 2 (0x71000F64E0; EffectObj's constructor calls it)
+    EffectCtrl();
+    // inline: ~EffectObj inlines it, its D2 follows ~EffectObj and its D0 (only the delete) sits in CharaObj's tail
+    virtual ~EffectCtrl() {}  // slot 0
     void create(const char* name, unsigned int param);
     void genelate();
     void kill();
+    // 2.0.0's EffectCtrl::destroy (0x7100105EDC; Switch 2 inlines it into ~EffectObj): the handles taken back from
+    // the caster and the mount actor, both dropped and the handles cleared
+    void destroy() {
+        if (m_caster != nullptr) {
+            for (unsigned long i = 0; i < m_handles.size(); i++) {
+                m_caster->setEffectCaster(false, m_handles[i]);
+            }
+        }
+        if (m_mount != nullptr) {
+            for (unsigned long i = 0; i < m_handles.size(); i++) {
+                m_mount->setEffectMount(false, m_handles[i], "", mm::Vec3::zero, false, static_cast<EVT_attachtype>(0));
+            }
+        }
+        m_caster = nullptr;
+        m_mount = nullptr;
+        m_handles.clear();
+    }
     // 1.0.0's EffectCtrl::dead (0x71000DA5F0; 3.0.1 inlines it: EffectPlayEff::update): ends the effect and every
     // handle through fw::EffectManager::dead (kill's stream-mode counterpart)
     void dead();
@@ -38,11 +58,12 @@ public:
     mm::Vec3 m_rot;  // 0x170
     mm::Vec3 m_scale;  // 0x180
     mm::Col4 m_color;  // 0x190
-    // zeroed by create; update hands pad_1a0 to the handles' SendParam::m_rangeA, pad_1a4 to the live effect's
-    // m_valueA and pad_1a8 to both m_flagA; what they hold is not known yet
-    float pad_1a0;
-    float pad_1a4;
-    int pad_1a8;
+    // zeroed by the constructor and create, set by EffectPlayEff::update from its command values 2..4; update hands
+    // m_rangeA to the handles' SendParam::m_rangeA, m_valueA to the live effect's m_valueA and m_flagA to both
+    // m_flagA (named after those SendParam fields; the names are not the original's)
+    float m_rangeA;  // 0x1a0
+    float m_valueA;  // 0x1a4
+    int m_flagA;  // 0x1a8
     unsigned char pad_1ac[0x4];
     // the actor setCaster stores and the one setMount stores, with setMount's other arguments (the names are not
     // the original's)

@@ -76,7 +76,8 @@ public:
     // gimmick its row names (meaning unknown)
     bool pad_a8 = false;
     bool pad_a9 = false;
-    unsigned char pad_aa[0x6];  // size from TGmkList::getInst's stride
+    // 0xAA..0xAF: alignment padding to the 0xB0 stride (TGmkList::getInst); vector<GmkMapGimmick>::__append's copy
+    // stops at 0xAA
 };
 }  // namespace gmk
 

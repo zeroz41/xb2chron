@@ -188,6 +188,17 @@ bool GfMenuBattleAdapter::update_ArtsFightComboIcon() {
     return true;
 }
 
+bool GfMenuBattleAdapter::update_ArtsSlotEnable() {
+    if (GfMenuReference::isArtsPaletteEnable(m_index)) {
+        return true;
+    }
+    unsigned int disable = GfMenuReference::getArtsPaletteDisable(m_index);
+    if (disable & 1) {
+        return false;
+    }
+    return (disable & 2) == 0 && disable != 0;
+}
+
 bool GfMenuBattleAdapter::update_ChainCount() {
     setNumber(GfMenuReference::getChainNum());
     return true;

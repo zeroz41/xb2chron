@@ -34,7 +34,7 @@ public:
     // too). A member because it sits in this class's unit and only MainListener::reciveEvent calls it. What it
     // does: when both objects exist and the first's layout has a rect "elem_%02d" (index), it starts a control on
     // the second's handle that moves it there (methods 0x80, 0.25 s).
-    static void fn_71003F98A4(unsigned int layout, unsigned int handle, int index);
+    static void fn_71004782F0(unsigned int layout, unsigned int handle, int index);
 
     GF_OBJ_HANDLE* m_target;      // 0x28: the target update last handed the adapters (-1: none)
     AdapterList m_adapters;       // 0x30

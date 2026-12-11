@@ -170,7 +170,7 @@ void StateFieldJump::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     if (prev != nullptr && prev->m_stateID == 0x36) {
         m_fromSlide = true;
     }
-    SCOM_FIELD_VOICE::createJump(ParamObj(static_cast<GfObj*>(behavior->m_owner)->m_handle));
+    SCOM_FIELD_VOICE::createJump(ParamObj(behavior->getObj()->m_handle));
 }
 
 void StateFieldJump::leave(GfComBehaviorPc* behavior, ai::State* next) {
@@ -286,7 +286,7 @@ void StateFieldLandBig::enter(GfComBehaviorPc* behavior, ai::State* prev) {
     property->m_moveVec2.y = 0.0f;
     StateUtilField::setAirStatus(*behavior, true);
     StateUtil::setEnableDownIK(*behavior, true);
-    SCOM_FIELD_VOICE::createHighLanding(ParamObj(static_cast<GfObj*>(behavior->m_owner)->m_handle));
+    SCOM_FIELD_VOICE::createHighLanding(ParamObj(behavior->getObj()->m_handle));
     StateUtil::playVibration(*behavior, fw::VibrationID(2));
 }
 
@@ -421,10 +421,10 @@ void StateFieldIdle::procMsgPcFieldHighJump(GfComBehaviorPc* behavior, fw::Messa
 void StateFieldIdle::procMsgPcFieldTestEnableUniqueMotion(GfComBehaviorPc* behavior, fw::MessageObject* from,
                                                           MsgPcFieldTestEnableUniqueMotion& msg) {
     bool enable = false;
-    if (!GfGameRide::isVehicle(static_cast<GfObj*>(behavior->m_owner)->m_handle)) {
+    if (!GfGameRide::isVehicle(behavior->getObj()->m_handle)) {
         bool hasState = false;
         bool isIdle;
-        if (GfComAsm* comAsm = static_cast<GfObj*>(behavior->m_owner)->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+        if (GfComAsm* comAsm = behavior->getObj()->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
             if (const char* state = comAsm->getStateName(AnimLayer(0))) {
                 hasState = true;
                 isIdle = strcmp("S_idle", state) == 0;

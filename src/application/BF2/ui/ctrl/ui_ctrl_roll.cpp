@@ -9,20 +9,23 @@
 
 namespace ui {
 
+UICtrlRoll::UICtrlRoll(::mm::mtl::IAllocator* allocator, unsigned int handle)
+    : UICtrlObject(handle), m_setting(), m_entries(allocator), m_paused(false) {}
+
 UICtrlRoll::~UICtrlRoll() {
+    // Switch 2 empties the list; the vector's own destructor frees it
     if (m_entries.capacity() != 0) {
-        m_entries.destroy();
+        m_entries.clear();
     }
 }
 
 UICtrlRoll* UICtrlRoll::create(unsigned int handle, const RollSetup& setting) {
 #line 46
-    UICtrlRoll* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlRoll(handle);
+    UICtrlRoll* ctrl = new (UIUtil::getProgAllocator(), 16, MM_NEW_FILE, MM_NEW_LINE) UICtrlRoll(setting.m_allocator, handle);
     if (ctrl == nullptr) {
         return nullptr;
     }
     ctrl->m_setting = setting;
-    ctrl->m_entries.setAllocator(setting.m_allocator);
     ctrl->m_entries.reserve(setting.m_count);
     ctrl->reset();
     return ctrl;
@@ -33,7 +36,7 @@ void UICtrlRoll::reset() {
 }
 
 void UICtrlRoll::addObject(unsigned int handle, const RollSetting& param) {
-    if (m_entries.size() == m_entries.capacity()) {
+    if (m_entries.capacity() <= m_entries.size()) {
         return;
     }
     for (unsigned int i = 0; i < m_entries.size(); i++) {
@@ -50,7 +53,7 @@ void UICtrlRoll::addObject(unsigned int handle, const RollSetting& param) {
 }
 
 void UICtrlRoll::delObject(unsigned int handle) {
-    if (m_entries.size() == m_entries.capacity()) {
+    if (m_entries.capacity() <= m_entries.size()) {
         return;
     }
     for (RollObjInfo* it = m_entries.begin(); it != m_entries.end(); ++it) {

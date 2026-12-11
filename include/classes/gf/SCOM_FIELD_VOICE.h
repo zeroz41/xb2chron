@@ -60,7 +60,7 @@ public:
     static GAME_VOICE_HANDLE* create(CV_FIELD field, CV_PRIO prio);
     // the bad weather voice and a time range's voice (GfGameScene::gevChangeWeather and gevChangeTimeRange call them
     // and ignore what they return; createTime returns the request handle or -1, outside battle, for a party slot
-    // fn_71005680B0 picks whose driver has HP and is valid: the driver's voice, then its partner's)
+    // fn_7100654680 picks whose driver has HP and is valid: the driver's voice, then its partner's)
     static GF_SCOM_HANDLE* createBadWeather();
     static GF_SCOM_HANDLE* createTime(CV_FIELD field);
     // the voice for leaving an inn (GfMenuObjShop::seqStartSleepFade calls it and ignores what it returns): the
@@ -112,7 +112,7 @@ public:
     static GF_SCOM_HANDLE* createMercenariesEnd(unsigned int id);
     static GF_SCOM_HANDLE* createMercenariesResult(unsigned int id);
     // the landmark (field 5) and unexplored-area (field 6) voices: outside battle, once GfGameScene::m_value634 is
-    // 60 or more, for a party slot fn_71005680B0 picks whose driver has HP (createUnexplored: and is valid): the
+    // 60 or more, for a party slot fn_7100654680 picks whose driver has HP (createUnexplored: and is valid): the
     // driver (priority 1), then its partner (priority 3); the request handle or -1
     static GF_SCOM_HANDLE* createLandmark();
     static GF_SCOM_HANDLE* createUnexplored();
@@ -122,9 +122,9 @@ public:
     // file. What it does: asks GfDataBlade's GfDataParty::getDriver(i, 0) for i = 0, 1, 2, keeps the non-zero answers
     // (16-bit blade IDs) in a 32-entry mm::mtl::FixedVector on its stack, and returns one picked by
     // ml::mtRand(count), or 0 when none; the callers queue a second voice for that blade (ParamObj(3, blade)).
-    static unsigned int fn_7100567A44();
+    static unsigned int fn_7100653D20();
     // the skip-travel voice (field 19 when the argument holds, else 20) for the driver and its blade (Torna mode:
-    // its second driver) of a party slot fn_71005680B0 picks; queued with m_stopOnEvent. Returns -1 whatever it
+    // its second driver) of a party slot fn_7100654680 picks; queued with m_stopOnEvent. Returns -1 whatever it
     // queues (GfReqCommand::execMapjump calls it).
     static GF_SCOM_HANDLE* createSkipTravel(bool start);
     // Placeholder name: new in 3.0.1 (1.0.0 has no Torna-mode test in its place). A member because only
@@ -133,7 +133,7 @@ public:
     // driver and blade are valid game objects (GfGameObj::isValidGameObj(handle, true, null); when
     // GfGameManager::isGameTypeIra holds, whose two GfGameParty::getDriverBdatId(slot, 0/1) are non-zero) in a
     // 32-entry mm::mtl::FixedVector<unsigned short> and returns one picked by ml::mtRand(count), or -1 when none.
-    static int fn_71005680B0();
+    static int fn_7100654680();
 
     // 2.0.0's symbols name them. Static members (no request is made; the callers are menu code). What createDriverForIra does: when GfGameManager::isGameTypeIra holds and
     // blade is a bdat id 0x11..0x19, plays one of names (ml::mtRand(size())) appended to the blade's name (table

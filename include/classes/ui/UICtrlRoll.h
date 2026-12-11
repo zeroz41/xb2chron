@@ -39,7 +39,8 @@ public:
         float m_angle;          // its angle now (degrees)
     };
 
-    UICtrlRoll(unsigned int handle) : UICtrlObject(handle), m_setting(), m_paused(false) {}
+    // out of line on Switch 2 (0x710076E510): create hands it the setting's allocator, which the entry list takes
+    UICtrlRoll(::mm::mtl::IAllocator* allocator, unsigned int handle);
     virtual ~UICtrlRoll();  // slot 0
     virtual void update(const fw::UpdateInfo& info);  // slot 2
 

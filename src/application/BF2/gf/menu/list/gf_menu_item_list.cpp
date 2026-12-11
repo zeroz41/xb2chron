@@ -521,8 +521,8 @@ bool GfMenuItemList::sortTypeAccesoryDescending(const MenuItemInfo& a, const Men
 
 bool GfMenuItemList::sortNameDescending(const MenuItemInfo& a, const MenuItemInfo& b) {
     const char* key = GfMenuBdat::getSortKeyName();
+    unsigned int keyB;  // declared before keyA: the original's else-branch copies run in this order
     unsigned int keyA;
-    unsigned int keyB;
     if (key != nullptr) {
         keyA = (unsigned int)Bdat::getVal(GfMenuBdat::getItemDataFP(a.m_type, a.m_id), key, a.m_id);
         keyB = (unsigned int)Bdat::getVal(GfMenuBdat::getItemDataFP(b.m_type, b.m_id), key, b.m_id);
@@ -538,8 +538,8 @@ bool GfMenuItemList::sortNameDescending(const MenuItemInfo& a, const MenuItemInf
 
 bool GfMenuItemList::sortNameAscending(const MenuItemInfo& a, const MenuItemInfo& b) {
     const char* key = GfMenuBdat::getSortKeyName();
+    unsigned int keyB;  // declared before keyA: the original's else-branch copies run in this order
     unsigned int keyA;
-    unsigned int keyB;
     if (key != nullptr) {
         keyA = (unsigned int)Bdat::getVal(GfMenuBdat::getItemDataFP(a.m_type, a.m_id), key, a.m_id);
         keyB = (unsigned int)Bdat::getVal(GfMenuBdat::getItemDataFP(b.m_type, b.m_id), key, b.m_id);
@@ -870,8 +870,8 @@ bool GfMenuItemList::sortFavoriteTimeDescending(const MenuItemInfo& a, const Men
 }
 
 bool GfMenuItemList::sortGetAreaAscending(const MenuItemInfo& a, const MenuItemInfo& b) {
+    unsigned int areaB;  // declared before areaA: the original's else-branch copies run in this order
     unsigned int areaA;
-    unsigned int areaB;
     if (a.m_type == 8) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_ITM_TresureList);
         areaA = (unsigned short)Bdat::getVal(fp, "Zone", a.m_id);
@@ -887,8 +887,8 @@ bool GfMenuItemList::sortGetAreaAscending(const MenuItemInfo& a, const MenuItemI
 }
 
 bool GfMenuItemList::sortGetAreaDescending(const MenuItemInfo& a, const MenuItemInfo& b) {
+    unsigned int areaB;  // declared before areaA: the original's else-branch copies run in this order
     unsigned int areaA;
-    unsigned int areaB;
     if (a.m_type == 8) {
         unsigned char* fp = GfDataBdat::getFP(BDAT_ITM_TresureList);
         areaA = (unsigned short)Bdat::getVal(fp, "Zone", a.m_id);
@@ -915,6 +915,31 @@ bool GfMenuItemList::sortIdDescending(const MenuItemInfo& a, const MenuItemInfo&
 unsigned int GfMenuItemList::s_PrioEnhanceSortCat;
 unsigned int GfMenuItemList::s_PrioRole;
 unsigned int GfMenuItemList::s_PrioBuff;
+
+void GfMenuItemList::sortFromBuff(unsigned int order) {
+    s_PrioBuff = order;
+    unsigned int* keys = new (getAllocator(ALLOCATOR(0)), nullptr, 0, 8) unsigned int[static_cast<unsigned int>(getSize())];
+    for (unsigned int i = 0; i < getSize(); i++) {
+        const MenuItemInfo& item = getContents(i);
+        ItemProperty prop;
+        GfItemUtil::getProperty(prop, item.m_id, 0);
+        unsigned int key = 10;
+        if (item.m_type == 19 && prop.m_partsSortKey != 0) {
+            key = prop.m_partsSortKey == s_PrioBuff ? 0 : prop.m_partsSortKey;
+        }
+        keys[i] = key;
+        getContents(i).m_sortIndex = i;
+    }
+    UIListInfo<MenuItemInfo>::sort([keys](const MenuItemInfo& a, const MenuItemInfo& b) {
+        unsigned int keyA = keys[a.m_sortIndex];
+        unsigned int keyB = keys[b.m_sortIndex];
+        if (keyA == keyB) {
+            return sortNameAscending(a, b);
+        }
+        return keyA < keyB;
+    });
+    delete[] keys;
+}
 
 void GfMenuItemList::sortFromRole(unsigned int order) {
     s_PrioRole = order;

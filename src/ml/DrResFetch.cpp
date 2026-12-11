@@ -170,18 +170,28 @@ DrResMdoInstPartsGlbID::DrResMdoInstPartsGlbID(const char* names, const Info* in
 
 DrResMdoInstPartsGlbID::~DrResMdoInstPartsGlbID() {}
 
+DrResMdoSeamColi::DrResMdoSeamColi(int no)
+    : m_memObj(nullptr), m_data(nullptr), m_coliInfo(0), m_no(no), m_cnt(0),
+      m_dataIdx(0), m_flags(0) {}
+
 DrResMdoSeamColi::~DrResMdoSeamColi() {}
+
+DrResMdoLodParts::DrResMdoLodParts() : m_rate(1.0f), m_flags(0), m_data(nullptr) {
+    m_pos.x = 0.0f;
+    m_pos.y = 0.0f;
+    m_pos.z = 0.0f;
+}
+
+DrResMdoLodGrp::DrResMdoLodGrp() : m_parts(nullptr), m_num(0), m_curIdx(0), m_state(0) {}
 
 unsigned int DrResMdoLodObj::calcWorkSize(const unsigned char* data) {
     const MdoHeader* header = reinterpret_cast<const MdoHeader*>(data);
-    const MdoLod* lod = (header->m_flags & MdoHeader::FLAG_LOD) ? reinterpret_cast<const MdoLod*>(data + header->m_lodOfs) : nullptr;
-    int grpNum = 1;
-    int partsNum = 1;
-    if (lod != nullptr) {
-        grpNum = lod->m_grpNum + 1;
-        partsNum = lod->m_partsNum + 1;
+    if (!(header->m_flags & MdoHeader::FLAG_LOD)) {
+        return sizeof(DrResMdoLodObj) + sizeof(DrResMdoLodParts) + sizeof(DrResMdoLodGrp);
     }
-    return sizeof(DrResMdoLodObj) + grpNum * 0x20 + partsNum * 0x20;
+    const MdoLod* lod = reinterpret_cast<const MdoLod*>(data + header->m_lodOfs);
+    return sizeof(DrResMdoLodObj) + (lod->m_partsNum + 1) * sizeof(DrResMdoLodParts) +
+           (lod->m_grpNum + 1) * sizeof(DrResMdoLodGrp);
 }
 
 DrResMdoAlpTbl::DrResMdoAlpTbl() {}
@@ -199,7 +209,7 @@ unsigned int DrResMdoAlpTbl::calcWorkSize(const unsigned char* data) {
     int num = alp->m_num;
     int pad = (4 - num % 4) % 4;
     int bitNum = num / 32 + (num % 32 != 0 ? 1 : 0);
-    return sizeof(DrResMdoAlpTbl) + (num + bitNum + pad) * 4;
+    return sizeof(DrResMdoAlpTbl) + (pad + num + bitNum) * 4;
 }
 
 unsigned int DrResMdoAlpTbl::create(unsigned char* work, const unsigned char* data) {
@@ -285,6 +295,25 @@ DrResEtcPamObj::NodeFunc DrResEtcPamObj::s_pMdoNodeEtcParm[2] = {
     &DrResEtcPamObj::mdonode_etcpam_volfadeanm,
 };
 
+void DrResEtcPamObj::callback(DrResMdoMeshObj* mesh, MdoWrkVanishEffect* vanishEffect) {
+    if (m_pams->m_cbNum != 0) {
+        wrkCallbackArg arg;
+        arg.m_mesh = mesh;
+        arg.m_vanishEffect = vanishEffect;
+        const MdsEtcParamsCallBack* cb = reinterpret_cast<const MdsEtcParamsCallBack*>(
+            reinterpret_cast<const unsigned char*>(m_pams) + m_pams->m_cbOfs);
+        if (m_pams->m_flags & 1) {
+            for (int i = 0; i < m_pams->m_cbNum; i++) {
+                (this->*s_pMdoNodeEtcParm[cb[i].m_type])(&cb[i], &m_params[cb[i].m_paramNo], arg);
+            }
+        } else {
+            for (int i = 0; i < m_pams->m_cbNum; i++) {
+                (this->*s_pMdoNodeEtcParm[cb[i].m_type])(&cb[i], &m_params[i], arg);
+            }
+        }
+    }
+}
+
 void DrResEtcPamObj::update() {
     for (unsigned int i = 0; i < m_paramNum; i++) {
         DrResEtcParams& params = m_params[i];
@@ -333,7 +362,7 @@ unsigned int DrResMdoMeshObj::setup(const unsigned char* mdo, unsigned char* wor
     };
     auto setAlpha = [](DrResMdoMeshParts& part, float alpha) {
         part.m_flags &= ~6;
-        part.m_alpha[0] = part.m_alpha[1] = part.m_alpha[2] = alpha;
+        part.m_alpha[0] = part.m_alpha[1] = part.m_alpha[2] = part.m_alpha[3] = alpha;
     };
     const MdoHeader* header = reinterpret_cast<const MdoHeader*>(mdo);
     if (header->m_partsNum == 0) {
@@ -355,7 +384,7 @@ unsigned int DrResMdoMeshObj::setup(const unsigned char* mdo, unsigned char* wor
         setAlpha(m_parts[i], 1.0f);
         setVanishNo(m_parts[i], (rec->m_flags >> 20) & 7);
         if (rec->m_flags & 0x10) {
-            m_parts[i].m_flags |= 0x10;
+            m_parts[i].m_flags |= 0x20;  // Switch 2 (Switch 1: 0x10)
         }
         if (rec->m_flags & 2) {
             setWork(m_parts[i], extWork, ext, triIdx);
@@ -394,19 +423,24 @@ bool DrResMdoMeshObj::updateDisplayCheck(bool disp) {
             part.m_flags &= ~1;
             changed = true;
         }
-        if (m_parts[i].m_flags & 0x10) {
+        // Switch 2 moved the hidden bit from 8 to 0x10 and the bit allowing it from 0x10 to 0x20 (the alpha slots by
+        // the triple buffer index take bits 1-3) and keeps the current alpha in m_alpha[3]
+        if (m_parts[i].m_flags & 0x20) {
             if (disp) {
-                m_parts[i].m_flags |= 8;
+                m_parts[i].m_flags |= 0x10;
             } else {
-                m_parts[i].m_flags &= ~8;
+                m_parts[i].m_flags &= ~0x10;
             }
         }
-        int idx = DrMan::s_nDblIdx;
+        int idx = DrMan::s_nTriIdx;
         if (part.m_flags & (2 << idx)) {
             part.m_flags &= ~(2 << idx);
-            part.m_alpha[2] = part.m_alpha[idx];
+            part.m_alpha[3] = part.m_alpha[idx];
         }
-        float alpha = (part.m_flags & 8) ? 0.0f : part.m_alpha[2];
+        float alpha = part.m_alpha[3];
+        if (part.m_flags & 0x10) {
+            alpha = 0.0f;
+        }
         if (alpha <= 0.02f) {
             if (part.m_flags & 0x8000) {
                 part.m_flags &= ~0x8000;
@@ -549,6 +583,31 @@ unsigned int DrResMdoShdObj::calcWorkSize(const unsigned char* mdo) {
         reinterpret_cast<const ShdData*>(reinterpret_cast<const unsigned char*>(header) + header->m_dataOfs);
     unsigned int size = 0;
     for (int i = 0; i < header->m_num; i++, data++) {
+        size += data->m_workNum;
+    }
+    size += -size & 3;
+    return size + header->m_num * sizeof(Entry) + sizeof(DrResMdoShdObj);
+}
+
+unsigned int DrResMdoShdObj::create(unsigned char* work, const unsigned char* mdo) {
+    DrResMdoShdObj* obj = new (work) DrResMdoShdObj();
+    const ShdHeader* header =
+        reinterpret_cast<const ShdHeader*>(mdo + reinterpret_cast<const MdoHeader*>(mdo)->m_shdOfs);
+    Entry* entries = reinterpret_cast<Entry*>(work + sizeof(DrResMdoShdObj));
+    obj->m_header = header;
+    const ShdData* data =
+        reinterpret_cast<const ShdData*>(reinterpret_cast<const unsigned char*>(header) + header->m_dataOfs);
+    obj->m_entries = entries;
+    obj->m_num = header->m_num;
+    unsigned char* shdWork = reinterpret_cast<unsigned char*>(obj->m_entries + header->m_num);
+    unsigned int size = 0;
+    for (int i = 0; i < header->m_num; i++, data++) {
+        new (&obj->m_entries[i]) Entry();
+        Entry& entry = obj->m_entries[i];
+        entry.m_data = data;
+        entry.m_work = shdWork + size;
+        entry.m_decShdParm = 1;
+        entry.m_curDecShdParm = 1;
         size += data->m_workNum;
     }
     size += -size & 3;
@@ -1115,6 +1174,12 @@ DrResMdoSeamVertex* DrResMdoSeamWrkPosInst::s_pSeamVertex;
 DrResMdoSeamTexture* DrResMdoSeamWrkPosInst::s_pSeamTexture;
 DrResMdoSeamParmRead* DrResMdoSeamWrkPosInst::s_pParmRead;
 
+DrResMdoSeamWrkPosInst::DrResMdoSeamWrkPosInst()
+    : m_sub(nullptr), m_head(nullptr), m_memObj(nullptr), m_shadowCacheBufSize(0), m_entryNum(0), m_flags(0),
+      m_buf(nullptr) {}
+
+DrResMdoSeamWrkPosMpf::DrResMdoSeamWrkPosMpf() : m_work(nullptr) {}
+
 void DrResMdoSeamWrkPosMpf::setupMpfBasePos(const unsigned char* data) {
     const MpfHeader* header = reinterpret_cast<const MpfHeader*>(data);
     m_data = data;
@@ -1127,7 +1192,7 @@ void DrResMdoSeamWrkPosMpf::setupMpfBasePos(const unsigned char* data) {
 
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data)
     : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(nullptr),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmIdx(nullptr), m_data(data), m_reserved90(data), m_mem(data)
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_dataCopy(nullptr), m_data(data), m_reserved90(data), m_mem(data)
 {
     createTexInfoList();
     createTexList(m_data, m_mem);
@@ -1163,23 +1228,14 @@ void DrResMdoTexList::createTexList(const unsigned char* data, const unsigned ch
     }
 }
 
-DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem,
-                                 const MdsTexHeader* stmTex)
-    : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmIdx(nullptr), m_data(data), m_reserved90(data), m_mem(mem)
-{
-    createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmTex), true);
-    createTexList(m_data, m_mem);
-}
-
+// Switch 2 keeps byName (its caller passes false) but has only the by-index path.
 void DrResMdoTexList::createStmTexInfoList(DrCalcStmListObj* stm, const unsigned char* stmTex, bool byName) {
     releaseTexInfo();
     m_pool.release();
     m_flags = 0;
-    m_stmState = 0;
     unsigned int num = calcTextureMax(m_data);
     m_texNum = num;
-    unsigned long texSize = calcTextureMax(m_data) * 0x70;
+    unsigned long texSize = calcTextureMax(m_data) * 0x78;  // the buffers (0x78 bytes each), counted in 32 bits
     unsigned int size = texSize + num * 2;
     if (num & 1) {
         size += 2;
@@ -1192,37 +1248,27 @@ void DrResMdoTexList::createStmTexInfoList(DrCalcStmListObj* stm, const unsigned
     m_flags |= FLAG_STM;
     m_stmIdx = reinterpret_cast<unsigned short*>(static_cast<unsigned char*>(m_texAlloc) + texSize);
     m_stmList = stm;
-    if (byName) {
-        const MdsTexHeader* header = reinterpret_cast<const MdsTexHeader*>(stmTex);
-        const MdsTexInfo* stmInfo = reinterpret_cast<const MdsTexInfo*>(stmTex + header->m_infoOfs);
-        const MdsTexHeader* texHeader = getHeader();
-        for (int i = 0; i < m_texNum; i++) {
-            const MdsTexInfo* info = reinterpret_cast<const MdsTexInfo*>(m_data + texHeader->m_infoOfs);
-            const char* name = reinterpret_cast<const char*>(m_data + info[i].m_nameOfs);
-            m_stmIdx[i] = 0;
-            for (int j = 0; j < header->m_num; j++) {
-                if (strcmp(name, reinterpret_cast<const char*>(stmTex + stmInfo[j].m_nameOfs)) == 0) {
-                    m_stmIdx[i] = j + 1;
-                    break;
-                }
-            }
-        }
-    } else {
-        for (int i = 0; i < m_texNum; i++) {
-            m_stmIdx[i] = 0;
-        }
-        const unsigned short* idx = reinterpret_cast<const unsigned short*>(stmTex);
-        for (int j = 0; j < m_stmList->m_texNum; j++) {
-            m_stmIdx[idx[j]] = j + 1;
-        }
+    for (int i = 0; i < m_texNum; i++) {
+        m_stmIdx[i] = 0;
+    }
+    const unsigned short* idx = reinterpret_cast<const unsigned short*>(stmTex);
+    for (int j = 0; j < m_stmList->m_texNum; j++) {
+        m_stmIdx[idx[j]] = j + 1;
     }
 }
 
+// Switch 2: m_res takes stm, and the texture data is first copied to m_dataCopy (its size from its header).
 DrResMdoTexList::DrResMdoTexList(const unsigned char* data, DrCalcStmListObj* stm, const unsigned char* mem,
                                  const unsigned short* stmIdx)
-    : m_pPrev(nullptr), m_pNext(nullptr), m_res(data), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
-      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_stmIdx(nullptr), m_data(data), m_reserved90(data), m_mem(mem)
+    : m_pPrev(nullptr), m_pNext(nullptr), m_res(stm), m_refCount(1), m_texBuf(nullptr), m_stmList(stm),
+      m_texAlloc(nullptr), m_texNum(0), m_flags(0), m_dataCopy(nullptr), m_data(data), m_reserved90(data), m_mem(mem)
 {
+    unsigned int size = getHeader()->m_size;
+    size += -size & 0xF;
+    size += 0x10;
+    m_dataCopy = static_cast<unsigned char*>(mtl::MemManager::allocate(DrMan::get()->m_allocHandle, size, 0x10, "no name", 0));
+    memcpy(m_dataCopy, m_data, size);
+    m_data = m_dataCopy;
     createStmTexInfoList(stm, reinterpret_cast<const unsigned char*>(stmIdx), false);
     createTexList(m_data, m_mem);
 }
@@ -1231,9 +1277,9 @@ DrResMdoTexList::~DrResMdoTexList() {
     releaseTexInfo();
     m_pool.release();
     m_flags = 0;
-    if (m_stmIdx != nullptr) {
-        mtl::MemManager::deallocate(m_stmIdx, 0, false);
-        m_stmIdx = nullptr;
+    if (m_dataCopy != nullptr) {
+        mtl::MemManager::deallocate(m_dataCopy, 0, false);
+        m_dataCopy = nullptr;
     }
 }
 
@@ -1545,6 +1591,54 @@ DrResFetch::SetVertFunc DrResFetch::s_callSetVert[52] = {
     nullptr,
 };
 
+DrResMdoPosInstAnm::DrResMdoPosInstAnm(const MdsInstAnmObj* obj, const unsigned char* names,
+                                       const MdsPosKeepData* res)
+    : m_value(8) {
+    m_obj = obj;
+    m_names = names;
+    m_res = res;
+    for (int i = 0; i < 3; i++) {
+        m_value.m_buf[0][i].m_value.m_res = *res;
+    }
+    m_setMatrixFlags = 0;
+    m_frameStart = 0;
+    m_frameMax = obj->frameMax;
+}
+
+// SW2: three calculation copies; a set matrix is read from the copy that set it (the newest at 30/60 frames a
+// second checks the stock bit, then the one or two before), else from the render copy
+void DrResMdoPosInstAnm::getMatrix(mm::Mat44& mtx) const {
+    if (DevGraph::fn_7100B871A0() >= 60) {
+        int idx = DrMan::s_nTriStockIdx;
+        if (m_setMatrixFlags & (1 << idx)) {
+            mtx = getCpuBefore(0).m_setPos.matrix;
+            return;
+        }
+        if (m_setMatrixFlags & (1 << (idx + 2) % 3)) {
+            mtx = getCpuBefore(1).m_setPos.matrix;
+            return;
+        }
+        if (m_setMatrixFlags & (1 << (idx + 1) % 3)) {
+            mtx = getCpuBefore(2).m_setPos.matrix;
+            return;
+        }
+    } else {
+        if (m_setMatrixFlags & (1 << DrMan::s_nTriStockIdx)) {
+            mtx = getCpuBefore(0).m_setPos.matrix;
+            return;
+        }
+        if (m_setMatrixFlags & (1 << DrMan::s_nTriIdx)) {
+            mtx = getCpuBefore(1).m_setPos.matrix;
+            return;
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 4; j++) {
+            mtx.m[i][j] = m_value.m_render->m_value.m_data.matrix.m[i][j];
+        }
+    }
+}
+
 void DrResMdoInstPartsObj::getMatrix(mm::Mat44& m) const {
     if (m_info->flags & 0x20) {
         for (int i = 0; i < 4; i++) {
@@ -1556,6 +1650,23 @@ void DrResMdoInstPartsObj::getMatrix(mm::Mat44& m) const {
 }
 
 int DrResMdoPntAlphaMan::getWrkSize(int num) { return num * 0x18 + 0x18; }
+
+int DrResMdoPntAlphaMan::setWrk(DrResMdoPntAlphaMan*& man, int num, unsigned char* work) {
+    DrResMdoPntAlphaMan* p = reinterpret_cast<DrResMdoPntAlphaMan*>(work);
+    man = p;
+    p->m_entryNum = num;
+    p->m_activeNum = 0;
+    unsigned long size = sizeof(DrResMdoPntAlphaMan) + num * sizeof(Entry);
+    p->m_entry = reinterpret_cast<Entry*>(work + sizeof(DrResMdoPntAlphaMan));
+    p->m_active = reinterpret_cast<Entry**>(work + size);
+    for (int i = 0; i < p->m_entryNum; i++) {
+        Entry& entry = p->m_entry[i];
+        entry.m_flags = 0;
+        entry.m_alpha = 1.0f;
+        entry.m_obj = nullptr;
+    }
+    return size + num * sizeof(Entry*);
+}
 
 void DrResMdoPntAlphaMan::update(float delta) {
     int num = 0;
@@ -1777,18 +1888,7 @@ void DrResMdoInstPartsAnm::update() {
 
 void DrResMdoInstPartsAnm::getMatrix(mm::Mat44& mtx) const {
     if (m_info->flags & 0x10) {
-        DrResMdoPosInstAnm* anm = m_posAnm;
-        if (anm->m_setMatrixFlags & (1 << DrMan::s_nDblStockIdx)) {
-            mtx = anm->m_setMatrix[DrMan::s_nDblStockIdx];
-        } else if (anm->m_setMatrixFlags & (1 << DrMan::s_nDblMemIdx)) {
-            mtx = anm->m_setMatrix[DrMan::s_nDblMemIdx];
-        } else {
-            for (int i = 0; i < 4; i++) {
-                for (int j = 0; j < 4; j++) {
-                    mtx.m[i][j] = anm->m_data.matrix.m[i][j];
-                }
-            }
-        }
+        m_posAnm->getMatrix(mtx);
     } else if (m_info->flags & 0x20) {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
@@ -1807,15 +1907,6 @@ void DrResMdoInstPartsAnm::getAnmMatrix(mm::Mat44& mtx) const {
                 mtx.m[i][j] = m_matrix->m[i][j];
             }
         }
-    }
-}
-
-void DrResMdoInstPartsAnm::setMatrix(const mm::Mat44& mtx) {
-    if (m_info->flags & 0x10) {
-        DrResMdoPosInstAnm* anm = m_posAnm;
-        int idx = DrMan::s_nDblStockIdx;
-        anm->m_setMatrix[idx] = mtx;
-        anm->m_setMatrixFlags |= 1 << idx;
     }
 }
 
@@ -2053,17 +2144,17 @@ void DrResShdPrePass::preshdset_InstT_Bill_Al() {
 
 void DrResShdPrePass::preshdset_Fw() {
     m_shaderSel[5] = 2;
-    m_shaderSel[3] = 3;
     m_shaderSel[10] = 3;
+    m_shaderSel[3] = 3;
     m_shaderSel[4] = 4;
 }
 
 void DrResShdPrePass::preshdset_FwT() {
     m_shaderSel[5] = 2;
     m_shaderSel[8] = 1;
-    m_shaderSel[3] = 3;
     m_shaderSel[0] = 0;
     m_shaderSel[10] = 3;
+    m_shaderSel[3] = 3;
     m_shaderSel[4] = 4;
 }
 
@@ -2088,9 +2179,9 @@ void DrResShdPrePass::preshdset_Fw_Al() {
     m_shaderSel[6] = 0;
     m_shaderSel[9] = 4;
     m_shaderSel[8] = 1;
-    m_shaderSel[3] = 3;
-    m_shaderSel[1] = 1;
     m_shaderSel[10] = 3;
+    m_shaderSel[1] = 1;
+    m_shaderSel[3] = 3;
     m_shaderSel[4] = 4;
 }
 
@@ -2464,7 +2555,7 @@ void DrResFetch::setupShadowMotInstTex() {
 }
 
 void DrResFetch::setupMpf_Stm_Bill() {
-    grlib::CGLibVtxAttr attrs[2];
+    grlib::CGLibVtxAttr attrs[3];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2473,11 +2564,15 @@ void DrResFetch::setupMpf_Stm_Bill() {
     attrs[1].location = 1;
     attrs[1].offset = 0;
     attrs[1].stream = 1;
-    createFetchObj(attrs, 2);
+    attrs[2].format = 12;
+    attrs[2].location = 2;
+    attrs[2].offset = 0;
+    attrs[2].stream = 2;
+    createFetchObj(attrs, 3);
 }
 
 void DrResFetch::setupMpf_Stm_Bill_Wind() {
-    grlib::CGLibVtxAttr attrs[4];
+    grlib::CGLibVtxAttr attrs[5];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2490,15 +2585,19 @@ void DrResFetch::setupMpf_Stm_Bill_Wind() {
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    attrs[3].format = 11;
+    attrs[3].format = 12;
     attrs[3].location = 3;
     attrs[3].offset = 8;
     attrs[3].stream = 1;
-    createFetchObj(attrs, 4);
+    attrs[4].format = 12;
+    attrs[4].location = 4;
+    attrs[4].offset = 0;
+    attrs[4].stream = 2;
+    createFetchObj(attrs, 5);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_Wind() {
-    grlib::CGLibVtxAttr attrs[3];
+    grlib::CGLibVtxAttr attrs[4];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2507,15 +2606,19 @@ void DrResFetch::setupMpf_Stm_Mdl_Wind() {
     attrs[1].location = 1;
     attrs[1].offset = 36;
     attrs[1].stream = 0;
-    attrs[2].format = 11;
+    attrs[2].format = 12;
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    createFetchObj(attrs, 3);
+    attrs[3].format = 12;
+    attrs[3].location = 3;
+    attrs[3].offset = 0;
+    attrs[3].stream = 2;
+    createFetchObj(attrs, 4);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_Wind_NoNom() {
-    grlib::CGLibVtxAttr attrs[3];
+    grlib::CGLibVtxAttr attrs[4];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2524,15 +2627,19 @@ void DrResFetch::setupMpf_Stm_Mdl_Wind_NoNom() {
     attrs[1].location = 1;
     attrs[1].offset = 24;
     attrs[1].stream = 0;
-    attrs[2].format = 11;
+    attrs[2].format = 12;
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    createFetchObj(attrs, 3);
+    attrs[3].format = 12;
+    attrs[3].location = 3;
+    attrs[3].offset = 0;
+    attrs[3].stream = 2;
+    createFetchObj(attrs, 4);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind() {
-    grlib::CGLibVtxAttr attrs[3];
+    grlib::CGLibVtxAttr attrs[4];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2541,15 +2648,19 @@ void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind() {
     attrs[1].location = 1;
     attrs[1].offset = 44;
     attrs[1].stream = 0;
-    attrs[2].format = 11;
+    attrs[2].format = 12;
     attrs[2].location = 2;
     attrs[2].offset = 0;
     attrs[2].stream = 1;
-    createFetchObj(attrs, 3);
+    attrs[3].format = 12;
+    attrs[3].location = 3;
+    attrs[3].offset = 0;
+    attrs[3].stream = 2;
+    createFetchObj(attrs, 4);
 }
 
 void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind_VNom() {
-    grlib::CGLibVtxAttr attrs[5];
+    grlib::CGLibVtxAttr attrs[6];
     attrs[0].format = 34;
     attrs[0].location = 0;
     attrs[0].offset = 0;
@@ -2566,11 +2677,15 @@ void DrResFetch::setupMpf_Stm_Mdl_NormalMap_Wind_VNom() {
     attrs[3].location = 3;
     attrs[3].offset = 44;
     attrs[3].stream = 0;
-    attrs[4].format = 11;
+    attrs[4].format = 12;
     attrs[4].location = 4;
     attrs[4].offset = 0;
     attrs[4].stream = 1;
-    createFetchObj(attrs, 5);
+    attrs[5].format = 12;
+    attrs[5].location = 5;
+    attrs[5].offset = 0;
+    attrs[5].stream = 2;
+    createFetchObj(attrs, 6);
 }
 
 void DrResFetch::setupMpf_Pre_Bill() {
@@ -4588,9 +4703,11 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
     const Data* head = reinterpret_cast<const Data*>(data);
     const Entry* entry = reinterpret_cast<const Entry*>(data + head->m_ofs);
     m_samplerNum = head->m_num;
-    void* buf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle, m_samplerNum * sizeof(grlib::CGLibSampler), 4, "no name", 0);
+    void* buf = mtl::MemManager::allocate(DrMan::getIns()->m_resHandle,
+                                          m_samplerNum * (sizeof(grlib::CGLibSampler) + sizeof(float)), 4, "no name", 0);
     m_samplerBuf = buf;
     m_samplers = static_cast<grlib::CGLibSampler*>(buf);
+    m_lods = reinterpret_cast<float*>(m_samplers + m_samplerNum);
     for (int i = 0; i < m_samplerNum; i++, entry++) {
         new (&m_samplers[i]) grlib::CGLibSampler();
         unsigned int flags = entry->m_flags;
@@ -4619,6 +4736,7 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
                 clampT = static_cast<GrlTexClamp>(2);
             }
             m_samplers[i].setClamp(clampS, clampT, static_cast<GrlTexClamp>(2));
+            m_lods[i] = entry->m_lod;
             if (entry->m_flags & 0x40) {
                 if (entry->m_flags & 0x10) {
                     m_samplers[i].setFilter(static_cast<GrlTexMagFilterType>(0), static_cast<GrlTexMinFilterType>(0),
@@ -4636,8 +4754,10 @@ void DrResMdoSampler::setupSampler(const unsigned char* data) {
                                             static_cast<GrlTexMinFilterType>(s_mdlMinFilter[mdl->m_cur.m_value1]),
                                             static_cast<GrlTexTexAnisoRatio>(mdl->m_cur.m_value0));
                 }
-                if (mdl->m_cur.m_flag) {
-                    int lod = entry->m_lod * 2.001f;
+                if (m_lodBias != 0.0f) {
+                    m_samplers[i].setLOD(m_lodBias);
+                } else if (mdl->m_cur.m_flag) {
+                    int lod = m_lods[i] * 2.001f;
                     m_samplers[i].setLOD(lod * 0.5f);
                 }
             }
@@ -4679,6 +4799,10 @@ void DrResMdoSampler::setup() {
             m_samplers[i].updateData();
         }
     }
+}
+
+float DrResMdoSampler::fn_7100895C50() const {
+    return m_lodBias;
 }
 
 DrResOccUniformObj::DrResOccUniformObj(DrMan* man, int max) : m_max(max), m_cnt(0), m_buf(nullptr) {
@@ -4847,7 +4971,7 @@ unsigned char* DrResEtcUniformObj::createUniformBuff(int size) {
 // the pixel count m_pixel is forced to while the camera is inside the box (the name is not the original's)
 static const unsigned int c_fullPixel = 800000;
 
-DrResClip::DrResClip() : m_query(nullptr), m_flags(FLAG_INIT0 | FLAG_INIT1), m_holdCnt(0), m_pixel(0) {}
+DrResClip::DrResClip() : m_flags(FLAG_INIT0 | FLAG_INIT1), m_holdCnt(0), m_pixel(0) {}
 
 DrResClip::~DrResClip() {
     if (m_query != nullptr) {
@@ -5368,6 +5492,15 @@ bool DrGpuCheckObj::isRender() const {
 
 
 
+DrResFilterData::DrResFilterData(DrMan* drMan) : m_drMan(drMan) {
+    m_curFilter = 0;
+    m_texture = nullptr;
+    m_texNum = 0;
+    for (int i = 0; i < 4; i++) {
+        m_filter[i].reset();
+    }
+}
+
 DrResFilterData::~DrResFilterData() {
     if (m_texNum != 0) {
         for (int i = 0; i < m_texNum; i++) {
@@ -5406,7 +5539,7 @@ void DrResFilterData::setFilterData(const void* data) {
         entry++;
     }
     for (int i = 0; i < 4; i++) {
-        m_filter[i] = Filter();
+        m_filter[i].reset();
         for (int j = 0; j < 4; j++) {
             m_filter[i].m_tex[j] = m_texture;
         }
@@ -5472,7 +5605,7 @@ void DrGpuCheckRender::render(unsigned int ofs, int mode) {
 
 // 0x3DCCCCCE: three frames of 1/30 s (3 * (1/30) rounds up from 0.1)
 DrGpuCheckObj::DrGpuCheckObj(int type, bool eff)
-    : m_prev(nullptr), m_next(nullptr), m_type(type), m_query(), m_instansOfs(0), m_flags(0),
+    : m_type(type), m_query(), m_instansOfs(0), m_flags(0),
       m_pos{mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f), mm::Vec4(0.0f, 0.0f, 0.0f, 1.0f)},
       m_worldPos(0.0f, 0.0f, 0.0f, 1.0f), m_slotFlags(), m_holdTime(3 * (1.0f / 30.0f)), m_waitTime(0.0f) {
     if (eff) {
@@ -5604,7 +5737,7 @@ void DrResMdoLight::lgtCreate() {
             }
             spt->m_lightParam2 = lgt->m_param2;
             spt->m_spotParam = lgt->m_rate;
-            spt->pad_e0 = lgt->m_spotPadE0;
+            spt->m_penumbraRate = lgt->m_spotPadE0;
             spt->m_angle = lgt->m_angle;
             spt->setMat(*reinterpret_cast<const mm::Mat44*>(reinterpret_cast<const unsigned char*>(res) + matOfs));
             light = spt;
@@ -5719,7 +5852,7 @@ DrResMdoPos* DrResMdoPosAddList::createAdd() {
     return &m_buff[m_cnt++];
 }
 
-DrResMdoInstAnmObj::DrResMdoInstAnmObj() : m_partsAnmNum(0), m_keepNum(0), m_glbIDNumA(0), m_glbIDNumB(0) {
+DrResMdoInstAnmObj::DrResMdoInstAnmObj() : m_partsAnmNum(0), m_posAnmNum(0), m_glbIDNumA(0), m_glbIDNumB(0) {
     release();
 }
 
@@ -5741,11 +5874,11 @@ void DrResMdoInstAnmObj::release() {
     m_glbIDNumB = 0;
     m_glbID = nullptr;
     m_pos = nullptr;
-    for (int i = 0; i < m_keepNum; i++) {
-        m_keep[i].~MdsPosKeepData();
+    for (int i = 0; i < m_posAnmNum; i++) {
+        m_posAnm[i].~DrResMdoPosInstAnm();
     }
-    m_keepNum = 0;
-    m_keep = nullptr;
+    m_posAnmNum = 0;
+    m_posAnm = nullptr;
 }
 
 DrResMdoInstAnmObj::~DrResMdoInstAnmObj() {
@@ -5871,6 +6004,8 @@ DrResMdoSeamWrkEnv::DrResMdoSeamWrkEnv()
     : m_matBits(nullptr), m_work0(nullptr), m_work1(nullptr), m_work2(nullptr), m_matRes(nullptr), m_memObj(nullptr),
       m_flags(0), m_dispNum(0) {}
 
+DrResMdoSeamWrkEnv::~DrResMdoSeamWrkEnv() { release(); }
+
 void DrResMdoSeamWrkEnv::release() {
     if (m_matRes) {
         mtl::MemManager::deallocate(m_matRes, 0, false);
@@ -5929,6 +6064,8 @@ void DrResMdoSeamWrkEnv::setDispState() { m_flags |= 1 << DrMan::s_nTriIdx; }
 
 
 
+DrResMdoInstMdlObj::DrResMdoInstMdlObj() : m_mdl(nullptr), pad_8(0) {}
+
 void DrResMdoInstMdlInfo::update(DrResMdlInstMdlArg& arg) {
     if ((m_deleteFlags & ((2 << DrMan::s_nTriIdx) | 1)) != 0) {
         m_deleteFlags |= 1;
@@ -5971,9 +6108,7 @@ unsigned int DrResMdoInstMdlInfo::setup(unsigned char* work, const unsigned char
     m_list = reinterpret_cast<DrResMdoInstMdlObj*>(work);
     unsigned int size = m_num * sizeof(DrResMdoInstMdlObj);
     for (int i = 0; i < m_num; i++) {
-        DrResMdoInstMdlObj& obj = m_list[i];
-        obj.m_mdl = nullptr;
-        obj.pad_8 = 0;
+        new (&m_list[i]) DrResMdoInstMdlObj();
     }
     return size + sizeof(DrResMdoInstMdlInfo);
 }
@@ -6019,17 +6154,10 @@ void DrResMdoInstMdlInfo::release(DrResMdoInstMdlInfo*& info) {
     info = nullptr;
 }
 
-DrResMdoSeamMemMan::DrResMdoSeamMemMan() {
-    m_memList.m_head = nullptr;
-    m_memList.m_tail = nullptr;
-    m_spareList.m_head = nullptr;
-    m_spareList.m_tail = nullptr;
-    pad_24 = 0;
-    pad_28 = 0;
-    m_flags = 0;
-    m_objNum = 0;
-    m_objs = nullptr;
-}
+// Switch 2 builds it out of line (fn_710087D830, called by DrMdoCtlSeam's constructor); m_memList is zeroed before
+// m_releasedObjs takes its allocator.
+DrResMdoSeamMemMan::DrResMdoSeamMemMan()
+    : m_memList(), m_spareList(), pad_44(0), pad_48(0), m_flags(0), m_objNum(0), m_objs(nullptr) {}
 
 DrResMdoSeamMemMan::~DrResMdoSeamMemMan() { releaseMem(); }
 
@@ -6042,11 +6170,12 @@ void DrResMdoSeamMemMan::releaseMem() {
         mtl::MemManager::deallocate(m_objs, 0, false);
         m_objs = nullptr;
     }
-    m_flags = 0;
-    m_spareList.m_head = nullptr;
-    m_spareList.m_tail = nullptr;
     m_memList.m_head = nullptr;
     m_memList.m_tail = nullptr;
+    m_spareList.m_head = nullptr;
+    m_spareList.m_tail = nullptr;
+    m_flags = 0;
+    m_releasedObjs.clear();
 }
 
 DrResMdoSeamMemObj* DrResMdoSeamMemMan::createFreeObj(unsigned int size) {
@@ -6121,13 +6250,9 @@ DrResMdoSeamMemObj* DrResMdoSeamMemMan::createParentFreeObj(DrResMdoSeamMemObj* 
     return obj;
 }
 
+// Switch 2 only records the block (Switch 1 cleared it from m_memList and m_cache here).
 void DrResMdoSeamMemMan::releaseFreeObj(DrResMdoSeamMemObj* obj) {
-    clearMemObj(obj, m_memList);
-    if (m_flags & 2) {
-        for (int i = 0; i < m_cacheNum; i++) {
-            if (m_cache[i] == obj) m_cache[i] = nullptr;
-        }
-    }
+    m_releasedObjs.insert(mm::mtl::MapPair<DrResMdoSeamMemObj*, int>(obj, 0));
 }
 
 // Zeroes 0x8-0x58 as one block, then sets the flags.
@@ -6354,7 +6479,7 @@ int DrResMdoSeamTexture::SEAMRES_NOM_CNTMAX = 0x78;
 int DrResMdoSeamTexture::SEAMRES_HEIGHT_CNTMAX = 0x3C;
 
 DrResMdoSeamTexture::DrResMdoSeamTexture(int no)
-    : m_prev(nullptr), m_next(nullptr), m_memObj(nullptr), m_heightMemObj(nullptr), m_heightOffset(0), m_no(no),
+    : m_memObj(nullptr), m_heightMemObj(nullptr), m_heightOffset(0), m_no(no),
       m_dataIdx(0), m_cnt(0), m_readIn(0), m_heightCnt(0), m_heightReady(0) {}
 
 DrResMdoSeamTexture::~DrResMdoSeamTexture() {
@@ -6448,17 +6573,14 @@ DrResMdoSeamWrkBase::DrResMdoSeamWrkBase()
       m_bufNum(0), m_readSize(0), m_nodeBits(nullptr), m_nodeWork(nullptr), m_memObj(nullptr), m_instans(nullptr),
       m_outFrame(0), m_fadeAlpha(0), m_vertexNum(0) {}
 
+DrResMdoSeamWrkBaseVertex::DrResMdoSeamWrkBaseVertex() : m_memObj(nullptr), m_vertex(nullptr) {}
+
 DrResMdoSeamWrkBase::~DrResMdoSeamWrkBase() { release(); }
 
 void DrResMdoSeamWrkBase::release() {
     if (m_vertexList != nullptr) {
         for (int i = 0; i < m_vertexNum; i++) {
-            VertexEntry& entry = m_vertexList[i];
-            if (entry.vertex != nullptr) {
-                delete entry.vertex;
-                entry.vertex = nullptr;
-            }
-            entry.memObj = nullptr;
+            m_vertexList[i].release();
         }
     }
     if (m_instans != nullptr) {
@@ -6490,13 +6612,13 @@ void DrResMdoSeamWrkBase::release() {
 void DrResMdoSeamWrkBase::releaseCache(DrMdoCtlSeamBaseMap* ctl) {
     if (m_vertexList != nullptr) {
         for (int i = 0; i < m_vertexNum; i++) {
-            VertexEntry& entry = m_vertexList[i];
-            DrResMdoSeamMemObj* memObj = entry.memObj;
-            if (entry.vertex != nullptr) {
-                delete entry.vertex;
-                entry.vertex = nullptr;
+            DrResMdoSeamWrkBaseVertex& vertex = m_vertexList[i];
+            DrResMdoSeamMemObj* memObj = vertex.m_memObj;
+            if (vertex.m_vertex != nullptr) {
+                delete vertex.m_vertex;
+                vertex.m_vertex = nullptr;
             }
-            entry.memObj = nullptr;
+            vertex.m_memObj = nullptr;
             if (memObj != nullptr) {
                 ctl->releaseFreeSeamMemObj(memObj);
             }
@@ -6512,10 +6634,10 @@ void DrResMdoSeamWrkBase::releaseCache(DrMdoCtlSeamBaseMap* ctl) {
 void DrResMdoSeamWrkBase::calcCacheInfo() {
     for (int i = 0; i < m_vertexNum; i++) {
         if (isVertexReady(i)) {
-            VertexEntry& entry = m_vertexList[i];
-            if (entry.memObj->m_flags & 2) {
-                const unsigned char* data = entry.memObj->m_pData;
-                entry.vertex->changeMemVertex(data);
+            DrResMdoSeamWrkBaseVertex& vertex = m_vertexList[i];
+            if (vertex.m_memObj->m_flags & 2) {
+                const unsigned char* data = vertex.m_memObj->m_pData;
+                vertex.m_vertex->changeMemVertex(data);
             }
         }
     }
@@ -6785,7 +6907,7 @@ void DrResMdoSeamWrkInst::seachCheckStreamList(unsigned short* texNo, DrResMdoSe
 }
 
 DrResMdoSeamWrkLight::DrResMdoSeamWrkLight()
-    : m_prev(nullptr), m_next(nullptr), m_envObj(nullptr), m_memObj(nullptr), m_dataIdx(0), m_id(0), pad_38(0),
+    : m_envObj(nullptr), m_memObj(nullptr), m_dataIdx(0), m_id(0), pad_38(0),
       pad_3A(0), m_releaseWait(0) {}
 
 DrResMdoSeamWrkLight::~DrResMdoSeamWrkLight() { release(); }
@@ -6878,6 +7000,42 @@ void DrResMdoSeamWrkLow::stockRenderListLowMap(int base, unsigned int pass, unsi
     m_renderCnt++;
 }
 
+
+DrResMdoVtxMeshObj::DrResMdoVtxMeshObj()
+    : m_buf(nullptr), m_vtxNum(0), m_countMax(0), m_count0(0), m_count1(0), m_count2(0), m_count3(0) {
+    m_val104 = 60.0f;
+    m_val110 = 30;
+    m_val108 = 1.2f;
+    m_val10C = -0.05f;
+    m_val114.m_first = 0.18f;
+    m_val114.m_second = 0.12f;
+    m_val114.m_third = 0.09f;
+    m_val120 = 0.998f;
+    m_val124 = 0.3f;
+    m_valE0 = 0.0f;
+    m_valE4 = 1.0f;
+    m_valF0 = 0.0f;
+    m_valF4 = 1.0f;
+    m_val100 = 1.0f;
+    m_val12C = 1.0f;
+    m_val130 = 1.0f;
+    m_time = 0;
+    m_valE8 = 0.0f;
+    m_valF8 = 0.0f;
+    m_val128 = 0.6f;
+    m_flags = 0;
+    m_active = false;
+    m_countMax = 40000;
+}
+
+DrResMdoVtxMeshObj::~DrResMdoVtxMeshObj() {
+    m_oneBlock.release();
+    m_dblBlock.release();
+    if (m_buf != nullptr) {
+        mtl::MemManager::deallocate(m_buf, 0, false);
+        m_buf = nullptr;
+    }
+}
 
 void DrResMdoVtxMeshObj::setActive(bool active, unsigned int count) {
     if (active) {
@@ -7058,21 +7216,19 @@ void DrResMdoVtxMeshObj::alpRender() {
     }
 }
 
+unsigned int DrResMdoVtxMeshObj::calcWorkSize(const unsigned char*) { return 0x140; }
+
+unsigned int DrResMdoVtxMeshObj::create(unsigned char* work, const unsigned char*) {
+    new (work) DrResMdoVtxMeshObj();
+    return sizeof(DrResMdoVtxMeshObj);
+}
+
 void DrResMdoVtxMeshObj::release(DrResMdoVtxMeshObj*& obj) {
-    DrResMdoVtxMeshObj* p = obj;
-    if (p != nullptr) {
-        p->m_oneBlock.release();
-        p->m_dblBlock.release();
-        if (p->m_buf != nullptr) {
-            mtl::MemManager::deallocate(p->m_buf, 0, false);
-            p->m_buf = nullptr;
-        }
-        p->~DrResMdoVtxMeshObj();
+    if (obj != nullptr) {
+        obj->~DrResMdoVtxMeshObj();
         obj = nullptr;
     }
 }
-
-unsigned int DrResMdoVtxMeshObj::calcWorkSize(const unsigned char*) { return 0x140; }
 
 void DrResMdoSeamWrkBase::beginRender() {
     m_selectVertex = -1;
@@ -7083,7 +7239,7 @@ void DrResMdoSeamWrkBase::endRender() { m_matRes->m_pVertex = nullptr; }
 
 void DrResMdoSeamWrkBase::selectVertex(int index) {
     if (m_selectVertex != index) {
-        m_matRes->m_pVertex = m_vertexList[index].vertex;
+        m_matRes->m_pVertex = m_vertexList[index].m_vertex;
         m_matRes->m_pVertex->beginVertexSetup();
         m_selectVertex = index;
     }

@@ -71,9 +71,10 @@ void ShakeCameraElementRandom::StopEternalShake() {
 ShakeCameraElementAxis::ShakeCameraElementAxis() : m_stepCount(0), m_step(0), m_repeated(0), m_flag(false) {}
 
 bool ShakeCameraElementAxis::Update(float deltaTime) {
+    float interval = m_interval;
     float timer = m_timer + deltaTime;
-    m_timer = !(timer >= m_interval) ? timer : timer - m_interval;
-    if (!(timer >= m_interval)) {
+    m_timer = timer >= interval ? timer - interval : timer;
+    if (!(timer >= interval)) {
         return false;
     }
     if (++m_step < m_stepCount) {

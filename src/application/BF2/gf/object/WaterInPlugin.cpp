@@ -61,7 +61,7 @@ void WaterInPlugin::onEvent(gf::GfComBehaviorPc& behavior) {
     bool big = bigFall & (depth > thresholdDepth);
     if (GfComEffectCaster* caster = behavior.m_owner->getComponent<GfComEffectCaster>(gf::GFCOM_SLOT_EFFECT_CASTER)) {
         MsgFxSplashdown msg(big);
-        GfObj* owner = static_cast<GfObj*>(behavior.m_owner);
+        GfObj* owner = behavior.getObj();
         caster->recieveMessage(owner, msg);
     }
     if (big) {
@@ -130,11 +130,11 @@ void WaterInPlugin::onEvent(gf::GfComBehaviorPc& behavior) {
     } else {
         index = cloud ? 5 : 2;
     }
-    GfObjSetup* setup = GfObjUtil::getObjSetup(static_cast<GfObj*>(behavior.m_owner)->m_handle);
+    GfObjSetup* setup = GfObjUtil::getObjSetup(behavior.getObj()->m_handle);
     if (setup != nullptr) {
         const char* name = s_splashSets[setup->getFootStep()].get(index);
         if (name != nullptr) {
-            if (GfObjUtil::isIra(static_cast<GfObj*>(property->m_owner)->m_handle)) {
+            if (GfObjUtil::isIra(property->getObj()->m_handle)) {
                 mm::mtl::FixStr<64> dlcName("dlc_");
                 dlcName += name;
                 sound->playSe(dlcName.m_str, 1.0f, mm::Vec3::zero, false);

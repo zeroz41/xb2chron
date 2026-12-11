@@ -14,6 +14,8 @@ namespace event {
 // table 0x7100B3C2C0
 class AttachActorCS : public ::event::AttachActorBase {
 public:
+    // out of line (0x71000C40E0; CharaObj::initModel calls it): the actor named name, no object yet
+    AttachActorCS(const char* name);
     virtual ~AttachActorCS();  // slot 0
     virtual void setEffectCaster(bool, unsigned int);  // slot 3
     virtual void setEffectMount(bool, unsigned int, char const*, mm::Vec3 const&, bool, EVT_attachtype);  // slot 4

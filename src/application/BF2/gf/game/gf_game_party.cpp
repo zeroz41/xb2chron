@@ -100,8 +100,8 @@ GF_OBJ_HANDLE* GfGameParty::getHandleMover(unsigned int id) {
 }
 
 GF_OBJ_HANDLE* GfGameParty::getHandleDriver(unsigned int index, PTPOS party) {
-    GfGameParty* self = get();
-    return index != static_cast<unsigned int>(-1) && self != nullptr ? self->m_members[index].m_handles[party]
+    GfGameParty* gameParty = get();
+    return index != static_cast<unsigned int>(-1) && gameParty != nullptr ? gameParty->m_members[index].m_handles[party]
                                                                      : reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 
@@ -152,10 +152,10 @@ unsigned int GfGameParty::getBladeBdatId(unsigned int index, int slot) {
 }
 
 unsigned int GfGameParty::getHierarchyMax() {
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     unsigned int max = 0;
     for (unsigned int i = 0; i < 3; ++i) {
-        for (unsigned int& party : self->m_hierarchy) {
+        for (unsigned int& party : gameParty->m_hierarchy) {
             GfDataParty::PartyMember* member = GfDataParty::getPartyMember(i, static_cast<PTPOS>(party));
             max = std::max<unsigned int>(max, member->m_hierarchyDriver);
             max = std::max<unsigned int>(max, member->m_hierarchyBlade);
@@ -165,10 +165,10 @@ unsigned int GfGameParty::getHierarchyMax() {
 }
 
 bool GfGameParty::isExistObj() {
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     for (unsigned int i = 0; i < 3; ++i) {
-        GfMemberInfo& member = self->m_members[i];
-        for (unsigned int& party : self->m_hierarchy) {
+        GfMemberInfo& member = gameParty->m_members[i];
+        for (unsigned int& party : gameParty->m_hierarchy) {
             GF_OBJ_HANDLE* handle = member.m_handles[party];
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc acc(handle);
@@ -180,7 +180,7 @@ bool GfGameParty::isExistObj() {
         int set = getBladeSetId(i, -1);
         if (set >= 0) {
             // the blades from m_handles[3] indexed by set, as getHandleBlade reads them
-            GF_OBJ_HANDLE* handle = (&self->m_members[i].m_handles[3])[set];
+            GF_OBJ_HANDLE* handle = (&gameParty->m_members[i].m_handles[3])[set];
             if (handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc acc(handle);
                 if (acc.isDestroy()) {
@@ -193,9 +193,9 @@ bool GfGameParty::isExistObj() {
 }
 
 GF_OBJ_HANDLE* GfGameParty::getHandleDriverByBdatID(unsigned int driver) {
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     for (unsigned int i = 0; i < 3; ++i) {
-        for (unsigned int& party : self->m_hierarchy) {
+        for (unsigned int& party : gameParty->m_hierarchy) {
             if (GfDataParty::getPartyMember(i, static_cast<PTPOS>(party))->m_driver == driver) {
                 return getHandleDriver(i, static_cast<PTPOS>(party));
             }
@@ -206,10 +206,10 @@ GF_OBJ_HANDLE* GfGameParty::getHandleDriverByBdatID(unsigned int driver) {
 
 int GfGameParty::getPartyMemberNum() {
     GfDataManager::getDataGame();
-    GfGameParty* self = get();
+    GfGameParty* gameParty = get();
     int count = 0;
     for (unsigned int i = 0; i < 3; ++i) {
-        for (unsigned int& party : self->m_hierarchy) {
+        for (unsigned int& party : gameParty->m_hierarchy) {
             if (GfDataParty::getPartyMember(i, static_cast<PTPOS>(party))->m_driver == 0) {
                 continue;
             }
@@ -583,8 +583,8 @@ void GfSelectBlade::resetDefaultBladeForDebug(GF_OBJ_HANDLE* handle) {
     if (id == static_cast<unsigned int>(-1)) {
         return;
     }
-    GfSelectBlade* self = s_pThis;
-    BladeOrder& order = self->m_bladeOrder[id];
+    GfSelectBlade* selectBlade = s_pThis;
+    BladeOrder& order = selectBlade->m_bladeOrder[id];
     int set = GfDataDriver::getBladeSet(GfDataParty::getPartyMember(id, static_cast<PTPOS>(0))->m_driver);
     if (set < 0) {
         return;
@@ -611,7 +611,7 @@ void GfSelectBlade::resetDefaultBladeForDebug(GF_OBJ_HANDLE* handle) {
     order.m_current[2] = order.m_default[2];
 }
 
-void GfPartySelect::fn_71002BD018(mm::mtl::FixedVector<unsigned short, 32>& list) {
+void GfPartySelect::fn_710031E160(mm::mtl::FixedVector<unsigned short, 32>& list) {
     for (unsigned int i = 0; i < 3; ++i) {
         unsigned int driver = GfDataParty::getDriver(i, static_cast<PTPOS>(0));
         if (driver != 0 && !GfDataDriver::isDummyDriver(driver)) {
@@ -662,16 +662,27 @@ void GfGameParty::entryHandle(GF_OBJ_HANDLE* handle, unsigned int type) {
         break;
     }
     case 10: {
-        GfObjSetupWeapon* setup = mm::mtl::rttiCast<GfObjSetupWeapon>(GfObjManager::getObjInfo(handle)->m_setup);
+        // Switch 2 casts only a weapon's own setup (written out as createdObject's)
+        GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+        GfObjSetupWeapon* setup = nullptr;
+        if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
+            info->m_obj->m_type == 10) {
+            setup = mm::mtl::rttiCast<GfObjSetupWeapon>(info->m_setup);
+        }
         if (setup->m_partyId == static_cast<unsigned int>(-1)) {
             return;
         }
-        int set = getBladeSetId(setup->m_partyId, setup->pad_6c);
         GF_OBJ_HANDLE* owner;
-        if (GfGameManager::isGameTypeIra()) {
-            owner = GfObjUtil::getMaster(handle);
+        if (setup->m_createType == GF_CREATE_TYPE_SW2_2) {
+            // Switch 2: a weapon of its new create type 2 mounts on the handle its parameter names
+            owner = setup->m_param.m_parentHandle;
         } else {
-            owner = getHandleBlade(setup->m_partyId, set);
+            int set = getBladeSetId(setup->m_partyId, setup->m_bladeSet);
+            if (GfGameManager::isGameTypeIra()) {
+                owner = GfObjUtil::getMaster(handle);
+            } else {
+                owner = getHandleBlade(setup->m_partyId, set);
+            }
         }
         GfWeapon* weapon = GfMountManager::getGfWeapon(owner, GFATTACH(0));
         GfAppend* append = GfObjUtil::getAppend(handle, GFATTACH(0));
@@ -682,11 +693,21 @@ void GfGameParty::entryHandle(GF_OBJ_HANDLE* handle, unsigned int type) {
         break;
     }
     case 4: {
-        GfObjSetupBlade* setup = mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup);
+        // Switch 2 casts only a blade's own setup (written out as createdObject's)
+        GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+        GfObjSetupBlade* setup = nullptr;
+        if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
+            info->m_obj->m_type == 4) {
+            setup = mm::mtl::rttiCast<GfObjSetupBlade>(info->m_setup);
+        }
         if (setup->m_partyId == static_cast<unsigned int>(-1)) {
             return;
         }
-        int set = getBladeSetId(setup->m_partyId, setup->pad_6c);
+        // Switch 2 leaves its new create types 2 and 3 out of the party
+        if (setup->m_createType == GF_CREATE_TYPE_SW2_2 || setup->m_createType == GF_CREATE_TYPE_SW2_3) {
+            return;
+        }
+        int set = getBladeSetId(setup->m_partyId, setup->m_bladeSet);
         GfMemberInfo& member = m_members[setup->m_partyId];
         if (GfObjUtil::isTrinityBlade(handle)) {
             member.m_handles[8] = handle;
@@ -742,13 +763,25 @@ void GfGameParty::removeHandle(GF_OBJ_HANDLE* handle) {
         break;
     }
     case 10: {
-        GfObjSetupWeapon* setup = mm::mtl::rttiCast<GfObjSetupWeapon>(GfObjManager::getObjInfo(handle)->m_setup);
+        // Switch 2 casts only a weapon's own setup (written out as createdObject's)
+        GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+        GfObjSetupWeapon* setup = nullptr;
+        if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
+            info->m_obj->m_type == 10) {
+            setup = mm::mtl::rttiCast<GfObjSetupWeapon>(info->m_setup);
+        }
         unsigned int index = setup->m_partyId;
         if (index == static_cast<unsigned int>(-1)) {
             return;
         }
-        int set = getBladeSetId(index, setup->pad_6c);
-        GfWeapon* weapon = GfMountManager::getGfWeapon(getHandleBlade(setup->m_partyId, set), GFATTACH(0));
+        GfWeapon* weapon;
+        if (setup->m_createType == GF_CREATE_TYPE_SW2_2) {
+            // Switch 2: as entryHandle, its new create type 2 mounts on the handle its parameter names
+            weapon = GfMountManager::getGfWeapon(setup->m_param.m_parentHandle, GFATTACH(0));
+        } else {
+            int set = getBladeSetId(index, setup->m_bladeSet);
+            weapon = GfMountManager::getGfWeapon(getHandleBlade(setup->m_partyId, set), GFATTACH(0));
+        }
         if (weapon == nullptr) {
             return;
         }
@@ -761,16 +794,26 @@ void GfGameParty::removeHandle(GF_OBJ_HANDLE* handle) {
         break;
     }
     case 4: {
-        GfObjSetupBlade* setup = mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup);
+        // Switch 2 casts only a blade's own setup (written out as createdObject's)
+        GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+        GfObjSetupBlade* setup = nullptr;
+        if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
+            info->m_obj->m_type == 4) {
+            setup = mm::mtl::rttiCast<GfObjSetupBlade>(info->m_setup);
+        }
         unsigned int index = setup->m_partyId;
         if (index == static_cast<unsigned int>(-1)) {
             return;
         }
+        // Switch 2 leaves its new create types 2 and 3 out of the party, as entryHandle
+        if (setup->m_createType == GF_CREATE_TYPE_SW2_2 || setup->m_createType == GF_CREATE_TYPE_SW2_3) {
+            return;
+        }
+        GfMemberInfo& member = m_members[index];
         if (GfObjUtil::isTrinityBlade(handle)) {
-            m_members[index].m_handles[8] = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+            member.m_handles[8] = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
         } else {
-            m_members[index].m_handles[3 + getBladeSetId(setup->m_partyId, setup->pad_6c)] =
-                reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+            member.m_handles[3 + getBladeSetId(setup->m_partyId, setup->m_bladeSet)] = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
         }
         break;
     }
@@ -785,8 +828,18 @@ void GfGameParty::removeHandle(GF_OBJ_HANDLE* handle) {
 void GfGameParty::createdObject(GF_OBJ_HANDLE* handle) {
     switch (GfObjUtil::getObjType(handle)) {
     case 3: {
-        GfObjSetupDriver* setup =
-            mm::mtl::rttiCast<GfObjSetupDriver>(GfObjManager::getObjInfo(handle)->m_setup);
+        // Switch 2 casts only a driver's own setup (written out here: a helper returning it, inlined, lets the
+        // compiler drop the null path the original keeps)
+        GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+        GfObjSetupDriver* setup = nullptr;
+        if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
+            info->m_obj->m_type == 3) {
+            setup = mm::mtl::rttiCast<GfObjSetupDriver>(info->m_setup);
+        }
+        // Switch 2 leaves its new create type 3 out of the party
+        if (setup->m_createType == GF_CREATE_TYPE_SW2_3) {
+            break;
+        }
         unsigned int index = setup->m_partyId;
         if (index != static_cast<unsigned int>(-1)) {
             GF_OBJ_HANDLE*& slot = m_members[index].m_handles[GfObjUtil::getPartyPos(handle)];
@@ -821,18 +874,32 @@ void GfGameParty::gevPlayEvent(GEV gev, unsigned int) {
 }
 
 void GfGameParty::buildObjBlade(GF_OBJ_HANDLE* handle) {
-    GfObjSetupBlade* setup = mm::mtl::rttiCast<GfObjSetupBlade>(GfObjManager::getObjInfo(handle)->m_setup);
+    // Switch 2 casts only a blade's own setup (written out as createdObject's)
+    GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
+    GfObjSetupBlade* setup = nullptr;
+    if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
+        info->m_obj->m_type == 4) {
+        setup = mm::mtl::rttiCast<GfObjSetupBlade>(info->m_setup);
+    }
+    // Switch 2 leaves its new create types 2 and 3 out of the party, as entryHandle
+    if (setup->m_createType == GF_CREATE_TYPE_SW2_2 || setup->m_createType == GF_CREATE_TYPE_SW2_3) {
+        return;
+    }
     if (setup->m_partyId == static_cast<unsigned int>(-1)) {
         return;
     }
-    int set = getBladeSetId(setup->m_partyId, setup->pad_6c);
+    int set = getBladeSetId(setup->m_partyId, setup->m_bladeSet);
     GfMemberInfo& member = m_members[setup->m_partyId];
     if (GfObjUtil::isTrinityBlade(handle)) {
         if (member.m_handles[8] == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
             member.m_handles[8] = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
         }
-    } else if (member.m_handles[3 + set] == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
-        member.m_handles[3 + set] = handle;
+    } else {
+        // the blades from m_handles[3] indexed by set, as getHandleBlade reads them
+        GF_OBJ_HANDLE*& slot = (&member.m_handles[3])[set];
+        if (slot == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+            slot = handle;
+        }
     }
 }
 
@@ -868,7 +935,7 @@ void GfGameParty::destroyObjBlade(GF_OBJ_HANDLE* handle) {
         return;
     }
     if (setup->m_partyId != static_cast<unsigned int>(-1)) {
-        getBladeSetId(setup->m_partyId, setup->pad_6c);
+        getBladeSetId(setup->m_partyId, setup->m_bladeSet);
         GfObjUtil::isTrinityBlade(handle);
     }
 }
@@ -892,13 +959,13 @@ void GfGameParty::buildObjWeapon(GF_OBJ_HANDLE* handle) {
 }
 
 void GfGameParty::getCurrentPartyInfo(RQ_SETUP_PARTY& info) {
-    GfGameParty* self = get();
-    if (self == nullptr) {
+    GfGameParty* gameParty = get();
+    if (gameParty == nullptr) {
         return;
     }
     if (GfGameManager::isGameTypeIra()) {
         for (unsigned int i = 0; i < 10; ++i) {
-            for (unsigned int& party : self->m_hierarchy) {
+            for (unsigned int& party : gameParty->m_hierarchy) {
                 info.m_iraDrivers[i][party] = GfDataParty::getPartyMember(i, static_cast<PTPOS>(party))->m_driver;
             }
         }
@@ -1169,7 +1236,7 @@ void GfGameParty::setupPartyPositionByPartyPosition(const GfPartyPosInfo& info) 
                 setup->m_initialPos = pos.m_pos;
                 setup->pad_30 = mm::Vec3(0.0f, rotY, 0.0f);
             } else {
-                fn_71002BBEA8(handle, info);
+                fn_710031CC20(handle, info);
             }
         }
         ++hierarchy;

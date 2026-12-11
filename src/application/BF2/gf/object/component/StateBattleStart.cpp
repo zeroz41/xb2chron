@@ -61,6 +61,7 @@
 #include "classes/gf/GfComBehaviorPc.h"
 #include "gf/MsgObjectNotifyDead.h"
 #include "gf/pc/StateUtil.h"
+#include "gf/GfDataBlade.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 namespace gf {
@@ -68,12 +69,13 @@ namespace pc {
 
 bool StateBattleStart::Enter(GfComBehaviorPc* behavior, ai::State* prev) {
     StateUtil::setFallDamageDisable(*behavior, false);
-    GfObjUtil::setEnableEyeBlink(static_cast<GfObj*>(behavior->m_owner)->m_handle, false);
+    GfObjUtil::setEnableEyeBlink(behavior->getObj()->m_handle, false);
     if (!StateBattleActionBase::Enter(behavior, prev)) {
         return false;
     }
-    DataParamAcc acc(static_cast<GfObj*>(behavior->m_owner)->m_handle);
-    int weaponType = acc.getWeaponType(-1, false);
+    DataParamAcc acc(behavior->getObj()->m_handle);
+    // Switch 2: the weapon type through the blade remap (Switch 1: acc.getWeaponType(-1, false))
+    int weaponType = GfDataBlade::fn_71002A50B0(acc, -1);
     GetBattleCharacter()->SetWeaponType(weaponType);
     return true;
 }

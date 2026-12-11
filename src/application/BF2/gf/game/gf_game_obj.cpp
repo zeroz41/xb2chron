@@ -63,15 +63,15 @@ void GfGameObj::build(const GfSetupParam& param) {
 }
 
 void GfGameObj::destroy() {
-    GfGameObj* self = get();
-    self->m_msgs.clear();
+    GfGameObj* gameObj = get();
+    gameObj->m_msgs.clear();
     GfGameSearchObj::destroy();
-    if (self->m_enemy != nullptr) {
-        delete self->m_enemy;
-        self->m_enemy = nullptr;
+    if (gameObj->m_enemy != nullptr) {
+        delete gameObj->m_enemy;
+        gameObj->m_enemy = nullptr;
     }
-    self->pad_55c70 = false;
-    delete self;
+    gameObj->pad_55c70 = false;
+    delete gameObj;
 }
 }  // namespace gf
 
@@ -124,16 +124,16 @@ void GfGameObj::updateObjectProperty() {
 }
 
 void GfGameObj::listenerGfObj(IGfObjListener::OBJEVT evt, GF_OBJ_HANDLE* handle, unsigned int) {
-    GfGameObj* self = get();
+    GfGameObj* gameObj = get();
     switch (evt) {
     case 1:
         GfGameEvent::applySetDispObject(handle);
         break;
     case 2:
-        self->addInObj(handle, 0.5f);
+        gameObj->addInObj(handle, 0.5f);
         break;
     case 3:
-        self->removeGameObj(handle);
+        gameObj->removeGameObj(handle);
         break;
     }
 }
@@ -199,11 +199,11 @@ GfGameObj::ObjList* GfGameObj::getListEnemyBlade() {
 }
 
 void GfGameObj::getList(mm::mtl::FixedVector<GF_OBJ_HANDLE*, 1024>& out, unsigned int kind) {
-    GfGameObj* self = get();
-    if (self == nullptr) {
+    GfGameObj* gameObj = get();
+    if (gameObj == nullptr) {
         return;
     }
-    ObjList* list = self->getListType(kind, reinterpret_cast<GF_OBJ_HANDLE*>(-1));
+    ObjList* list = gameObj->getListType(kind, reinterpret_cast<GF_OBJ_HANDLE*>(-1));
     for (ObjList::iterator it = list->begin(); it != list->end(); ++it) {
         out.push_back(*it);
     }
@@ -351,12 +351,12 @@ void GfGameObj::destroyGameObj(GF_OBJ_HANDLE* handle, float fadeTime) {
 
 void GfGameObj::destroyGameObjWithAttribute(GF_OBJ_HANDLE* handle, float fadeTime, unsigned int attr) {
     if (GfObjUtil::getObj(handle) != nullptr) {
-        GfGameObj* self = get();
+        GfGameObj* gameObj = get();
         if (attr != 0) {
             ObjMsg msg = {handle, attr};
-            self->m_msgs.push_back(msg);
+            gameObj->m_msgs.push_back(msg);
         }
-        if (!self->addOutObj(handle, fadeTime, true)) {
+        if (!gameObj->addOutObj(handle, fadeTime, true)) {
             GfObjUtil::destroy(handle);
         }
     }
@@ -415,9 +415,9 @@ void GfGameObj::setupLeaveGameObj(GF_OBJ_HANDLE* handle, float fadeTime) {
     if (handle == reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
         return;
     }
-    GfGameObj* self = get();
+    GfGameObj* gameObj = get();
     GfObjAcc acc(handle);
-    if (self->addOutObj(handle, fadeTime, true)) {
+    if (gameObj->addOutObj(handle, fadeTime, true)) {
         acc.setCollisionChar(false);
         if (acc.testFlag(8)) {
             if (acc.getType() == 4) {
@@ -507,59 +507,59 @@ void GfGameObj::enterStayObjectMountWithVolumeFade(GF_OBJ_HANDLE* handle, GFATTA
 }
 
 bool GfGameObj::isEmpty() {
-    GfGameObj* self = get();
-    if (self == nullptr) {
+    GfGameObj* gameObj = get();
+    if (gameObj == nullptr) {
         return true;
     }
-    if (!self->m_listEnemy.empty()) {
+    if (!gameObj->m_listEnemy.empty()) {
         return false;
     }
-    if (!self->m_listEnemyBlade.empty()) {
+    if (!gameObj->m_listEnemyBlade.empty()) {
         return false;
     }
-    if (!self->m_listType6.empty()) {
+    if (!gameObj->m_listType6.empty()) {
         return false;
     }
-    if (!self->m_listType7.empty()) {
+    if (!gameObj->m_listType7.empty()) {
         return false;
     }
-    if (!self->m_listType11.empty()) {
+    if (!gameObj->m_listType11.empty()) {
         return false;
     }
-    if (!self->m_listDriver.empty()) {
+    if (!gameObj->m_listDriver.empty()) {
         return false;
     }
-    if (!self->m_listBlade.empty()) {
+    if (!gameObj->m_listBlade.empty()) {
         return false;
     }
-    if (!self->m_listType8.empty()) {
+    if (!gameObj->m_listType8.empty()) {
         return false;
     }
-    if (!self->m_listType9.empty()) {
+    if (!gameObj->m_listType9.empty()) {
         return false;
     }
-    if (!self->m_listType10.empty()) {
+    if (!gameObj->m_listType10.empty()) {
         return false;
     }
-    if (!self->m_listType12.empty()) {
+    if (!gameObj->m_listType12.empty()) {
         return false;
     }
-    if (!self->m_listType0.empty()) {
+    if (!gameObj->m_listType0.empty()) {
         return false;
     }
-    if (!self->m_listType13.empty()) {
+    if (!gameObj->m_listType13.empty()) {
         return false;
     }
-    if (!self->m_inList.empty()) {
+    if (!gameObj->m_inList.empty()) {
         return false;
     }
-    return self->m_outList.empty();
+    return gameObj->m_outList.empty();
 }
 
 GfObj* GfGameObj::getObj(GF_OBJ_HANDLE* handle) {
-    GfGameObj* self = get();
+    GfGameObj* gameObj = get();
     GfObjAcc acc(handle);
-    mm::mtl::FixedList<INOUT, 1024>& list = self->m_inList;
+    mm::mtl::FixedList<INOUT, 1024>& list = gameObj->m_inList;
     for (mm::mtl::FixedList<INOUT, 1024>::iterator it = list.begin(); it != list.end(); ++it) {
         if (it->m_handle == handle) {
             return GfObjUtil::getObj(handle);
@@ -572,39 +572,36 @@ GfObj* GfGameObj::getObj(GF_OBJ_HANDLE* handle) {
 }
 
 void GfGameObj::bdatReload() {
-    GfGameObj* self = get();
-    if (self == nullptr) {
+    GfGameObj* gameObj = get();
+    if (gameObj == nullptr) {
         return;
     }
-    for (mm::mtl::FixedList<INOUT, 1024>::iterator it = self->m_inList.begin(); it != self->m_inList.end(); ++it) {
-        GfObjAcc acc((*it).m_handle);
-        if (acc.getType() == 5) {
-            GfObjSetupEnemy* setup = _gfgob::getEnemySetup((*it).m_handle);
-            if (setup != nullptr) {
-                SDataEnemy* data = setup->m_sdata;
-                GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
-            }
-        }
+    for (mm::mtl::FixedList<INOUT, 1024>::iterator it = gameObj->m_inList.begin(); it != gameObj->m_inList.end(); ++it) {
+        refreshBdatInOut(*it);
     }
-    for (mm::mtl::FixedList<INOUT, 1024>::iterator it = self->m_outList.begin(); it != self->m_outList.end(); ++it) {
-        GfObjAcc acc((*it).m_handle);
-        if (acc.getType() == 5) {
-            GfObjSetupEnemy* setup = _gfgob::getEnemySetup((*it).m_handle);
-            if (setup != nullptr) {
-                SDataEnemy* data = setup->m_sdata;
-                GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
-            }
-        }
+    for (mm::mtl::FixedList<INOUT, 1024>::iterator it = gameObj->m_outList.begin(); it != gameObj->m_outList.end(); ++it) {
+        refreshBdatInOut(*it);
     }
-    for (ObjList::iterator it = self->m_listEnemy.begin(); it != self->m_listEnemy.end(); ++it) {
+    for (ObjList::iterator it = gameObj->m_listEnemy.begin(); it != gameObj->m_listEnemy.end(); ++it) {
         GfObjSetupEnemy* setup = _gfgob::getEnemySetup(*it);
         if (setup != nullptr) {
             SDataEnemy* data = setup->m_sdata;
             GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
         }
     }
-    for (ObjList::iterator it = self->m_listEnemyBlade.begin(); it != self->m_listEnemyBlade.end(); ++it) {
+    for (ObjList::iterator it = gameObj->m_listEnemyBlade.begin(); it != gameObj->m_listEnemyBlade.end(); ++it) {
         GfObjSetupEnemy* setup = _gfgob::getEnemySetup(*it);
+        if (setup != nullptr) {
+            SDataEnemy* data = setup->m_sdata;
+            GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
+        }
+    }
+}
+
+void GfGameObj::refreshBdatInOut(INOUT& inout) {
+    GfObjAcc acc(inout.m_handle);
+    if (acc.getType() == 5) {
+        GfObjSetupEnemy* setup = _gfgob::getEnemySetup(inout.m_handle);
         if (setup != nullptr) {
             SDataEnemy* data = setup->m_sdata;
             GfDataEnemy::setupSDataEnemy(*data, data->m_id, data->m_level);
@@ -702,15 +699,15 @@ GfGameObjEnemy::~GfGameObjEnemy() {}
 namespace gf {
 
 bool GfGameObjEnemy::isGenusLink(GF_OBJ_HANDLE* handle) {
-    GfGameObjEnemy* self = get();
-    if (self == nullptr) {
+    GfGameObjEnemy* enemyObj = get();
+    if (enemyObj == nullptr) {
         return false;
     }
     GfObjAcc acc(handle);
     if (acc.isBattle()) {
         return false;
     }
-    return self->pad_1890.find(handle) != self->pad_1890.end();
+    return enemyObj->pad_1890.find(handle) != enemyObj->pad_1890.end();
 }
 
 void GfGameObjEnemy::calcGenusLink(Pair& pair) {

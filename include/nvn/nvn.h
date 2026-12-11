@@ -72,6 +72,8 @@ typedef struct NVNdeviceBuilder { char reserved[64]; } NVNdeviceBuilder;
 typedef struct NVNdepthStencilState { char reserved[8]; } NVNdepthStencilState;
 typedef struct NVNmemoryPool { char reserved[256]; } NVNmemoryPool;
 typedef struct NVNmemoryPoolBuilder { char reserved[64]; } NVNmemoryPoolBuilder;
+// Switch 2 SDK: CGLibPipeline holds one at 0x30 (24 bytes: the fields after it moved by 0x18)
+typedef struct NVNmultisampleState { char reserved[24]; } NVNmultisampleState;
 typedef struct NVNpolygonState { char reserved[4]; } NVNpolygonState;
 // 160 bytes in the Switch 2 SDK: grlib::CGLibShader is 0xC0 there (CGLibDecShader::release and calcWorkSize step 0xC0
 // per shader, its fn_71008E70A0 finalizes the program at 0x18) and keeps its code address after the program at 0xB8
@@ -100,6 +102,10 @@ typedef struct NVNwindowBuilder { char reserved[128]; } NVNwindowBuilder;
 typedef void* NVNnativeWindow;
 // CGLibRenderTarget::setTextureInfo sets up the colour buffer's view at 0x90 and stores its texture at 0xA0
 typedef struct NVNtextureView { char reserved[16]; } NVNtextureView;
+// Switch 2's DLSS objects (the nvnDlssNetwork* procs nvnLoadCProcs loads). The builder's size is the stack slot
+// grlib's DLSS wrapper builds it in; the network's is the room its wrapper gives it (0x30 to 0x930)
+typedef struct NVNdlssNetworkBuilder { char reserved[256]; } NVNdlssNetworkBuilder;
+typedef struct __attribute__((aligned(8))) NVNdlssNetwork { char reserved[2304]; } NVNdlssNetwork;
 typedef struct NVNvertexAttribState { char reserved[4]; } NVNvertexAttribState;
 typedef struct NVNvertexStreamState { char reserved[8]; } NVNvertexStreamState;
 

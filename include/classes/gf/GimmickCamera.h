@@ -29,8 +29,8 @@ public:
         mm::Vec3 m_pos;    // where the camera stands
         mm::Vec3 m_rot;    // pitch, yaw, roll (radians)
         float m_fov;       // play copies it into the camera's field of view
-        float m_keyValueA;   // the file entry's seventh float (its use is not known yet)
-        float m_keyValueB;   // the file entry's eighth float (its use is not known yet)
+        int m_keyValueA;   // the entry's seventh word, an integer (Switch 2 copies it by ldr w); use not known yet
+        int m_keyValueB;   // the entry's eighth word, an integer (ldr w, as m_keyValueA); use not known yet
         int m_speedType;   // how the move to the next key eases (5: at the speed updatePlayCamera keeps)
         float m_duration;  // seconds to the next key
     };
@@ -86,6 +86,7 @@ public:
     void calcSpeedTypeFastInFastOutAxisRotate(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
     void calcSpeedTypeSlowInSlowOutAxisRotate(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
     void calcSpeedTypeSlowInSlowOut(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
+    void calcSpeedTypeFastInFastOut(const Param& a, const Param& b, float, mm::Vec3& pos, mm::Vec3& rot, float& fov);
     // from and to turned about the y axis: the radius (distance from the axis) and the point move by
     // offset + scale * t of the way (the parameter names are not the original's)
     mm::Vec3 calcAxisRotatePosition(const mm::Vec3& from, const mm::Vec3& to, float t, float scale, float offset);
@@ -93,19 +94,20 @@ public:
     // setLookAt takes), as gf::ScriptCameraEntity's. Inline; the name is not the original's
     __attribute__((always_inline)) mm::Vec3 getDirection() const {
         mm::Vec3 euler(m_rot.x, m_rot.y, 0.0f);
-        mm::Vec3 half = euler * 0.5f;
+        // halved one component at a time: Switch 2 multiplies x and y alone (fmul s) and folds the zero roll
+        mm::Vec3 half(euler.x * 0.5f, euler.y * 0.5f, euler.z * 0.5f);
         float hx = half.x, hy = half.y, hz = half.z;
         float sx = ::sinf(hx), cx = ::cosf(hx), sy = ::sinf(hy), cy = ::cosf(hy), sz = ::sinf(hz), cz = ::cosf(hz);
-        mm::Quat rotation(sx * cy * cz - cx * sy * sz, sx * cy * sz + cx * sy * cz, cx * cy * sz - sx * sy * cz,
-                          sx * sy * sz + cx * cy * cz);
+        mm::Quat rotation(sx * cy * cz - cx * sy * sz, cx * sy * cz + sx * cy * sz, cx * cy * sz + -sx * sy * cz,
+                          cx * cy * cz + sx * sy * sz);
         const mm::Quat& q = rotation;
         const mm::Vec3& v = mm::Vec3::unitZ;
         float tx = (q.y * v.z - q.z * v.y) + q.w * v.x;
         float ty = (q.z * v.x - q.x * v.z) + q.w * v.y;
         float tz = (q.x * v.y - q.y * v.x) + q.w * v.z;
-        float tw = -q.x * v.x - q.y * v.y - v.z * q.z;
-        return mm::Vec3((-(q.z * ty) + q.y * tz - q.x * tw) + q.w * tx, (-(q.x * tz) + q.z * tx - q.y * tw) + q.w * ty,
-                        (-(q.y * tx) + q.x * ty - q.z * tw) + q.w * tz);
+        float tw = -q.x * v.x - q.y * v.y - q.z * v.z;
+        return mm::Vec3((-(ty * q.z) + q.y * tz - tw * q.x) + tx * q.w, (-(tz * q.x) + q.z * tx - tw * q.y) + ty * q.w,
+                        (-(tx * q.y) + q.x * ty - tw * q.z) + tz * q.w);
     }
 
     // the names are not the original's

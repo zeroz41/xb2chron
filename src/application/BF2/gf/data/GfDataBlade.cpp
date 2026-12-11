@@ -106,6 +106,7 @@
 #include "ml/MTRand.h"
 #include "classes/gf/GfEvent.h"
 #include "classes/gf/GfBdatMsg.h"
+#include "classes/gf/GfBdatMP.h"
 #include "gf/QuestListAcc.h"
 #include "gf/QuestTaskParam.h"
 #include "classes/gf/GfDataAoc.h"
@@ -452,7 +453,7 @@ const char* GfDataField::getFieldSkillVoice(unsigned int driver, unsigned int ca
     return voice;
 }
 
-void GfDataBlade::fn_710024121C(mm::mtl::FixedVector<unsigned short, 64>& enhances, bool keep) {
+void GfDataBlade::fn_710028C7C0(mm::mtl::FixedVector<unsigned short, 64>& enhances, bool keep) {
     GfBdatBtl* btl = GfBdatBtl::get();
     for (unsigned short* it = enhances.begin(); it != enhances.end();) {
         if (btl->isBTL_EnhanceEffFlagCondition(btl->getBTL_EnhanceEnhanceEffect(*it)) && !keep) {
@@ -1907,6 +1908,25 @@ unsigned int GfDataDriver::getWeaponAnmFileIdx(int index) {
     return (index < 0 ? 0 : index) + 74;
 }
 
+// GfAssetSetupDriver::setup's attribute-resource check for the driver's blade (death blow)
+bool GfDataDriver::isNeedAttributeResourceDeathBlow(unsigned int driver, unsigned int blade) {
+    if (blade != 0) {
+        unsigned int index = GfDataBlade::getBladeIndex(blade);
+        unsigned char weaponType = GfDataManager::getDataGame()->m_blades[index].m_weaponType;
+        if (weaponType == 7) {
+            return false;
+        }
+        if (weaponType >= 10 && weaponType < 17) {
+            return true;
+        }
+        if ((driver == 3 || driver == 6) && weaponType == 3) {
+            return true;
+        }
+    }
+    bool otherDriverBlade = driver != 0 && blade >= 1043 && blade < 1050;
+    return blade > 1081 || (blade >= 1051 && blade < 1073) || otherDriverBlade || (blade >= 1005 && blade < 1008);
+}
+
 bool GfDataItem::isFavoriteCategoryFood(unsigned int category) {
     return category >= 12 && category < 18;
 }
@@ -2429,7 +2449,7 @@ bool GfDataBlade::setActivateReserver(unsigned int blade) {
             data.m_altBlades[0] = 0;
         }
     }
-    return fn_710023AEA4(blade);
+    return fn_7100284F80(blade);
 }
 
 bool GfDataBlade::isActivateReserver(unsigned int blade) {
@@ -3267,6 +3287,54 @@ bool GfDataMercenaries::getFieldSkillInfo(unsigned char*& bdat, unsigned int& id
         }
         break;
     default:
+        return false;
+    }
+    id = QuestListAcc::get()->getFLD_FieldSkillListName(skill);
+    bdat = GfBdatMsg::getFpFieldSkill();
+    return id != 0;
+}
+
+unsigned int GfDataMercenaries::fn_71002A0FD0(unsigned int mission, unsigned int row, unsigned int slot) {
+    if (row != 0) {
+        GfBdatMP* mp = GfBdatMP::get();
+        if (mp != nullptr) {
+            unsigned int skill;
+            switch (slot) {
+            case 0:
+                skill = mp->fn_7100238AB0(row);
+                break;
+            case 1:
+                skill = mp->fn_7100238AC0(row);
+                break;
+            case 2:
+                skill = mp->fn_7100238AD0(row);
+                break;
+            default:
+                return 0;
+            }
+            if (skill != 0) {
+                return skill;
+            }
+        }
+    }
+    switch (slot) {
+    case 0:
+        return getFieldSkill1(mission);
+    case 1:
+        return getFieldSkill2(mission);
+    case 2:
+        return getFieldSkill3(mission);
+    }
+    return 0;
+}
+
+bool GfDataMercenaries::fn_71002A11D0(unsigned char*& bdat, unsigned int& id, unsigned int mission, unsigned int row,
+                                      unsigned int slot) {
+    if (row == 0) {
+        return false;
+    }
+    unsigned int skill = fn_71002A0FD0(mission, row, slot);
+    if (skill == 0) {
         return false;
     }
     id = QuestListAcc::get()->getFLD_FieldSkillListName(skill);
@@ -5326,7 +5394,7 @@ const char* GfDataSound::getSeFileByWeaponType(unsigned int type) {
     return s_weaponTypeSeFiles[type];
 }
 
-// the event tables fn_710024EBD8 and getEventID walk: a GfDataBdat table id each, with a second value (100 in each;
+// the event tables fn_710029CB70 and getEventID walk: a GfDataBdat table id each, with a second value (100 in each;
 // nothing seen here reads it). The type and its names are not the original's (its constructor is not constexpr:
 // the static initialiser stores the pairs).
 struct EventBdat {
@@ -5371,7 +5439,7 @@ WeatherParam* GfDataMap::getWeatherParam(unsigned int map) {
     return &s_param;
 }
 
-unsigned int GfDataEvent::fn_710024EBD8(unsigned int event) {
+unsigned int GfDataEvent::fn_710029CB70(unsigned int event) {
     for (int i = 0; i < 5; i++) {
         unsigned char* fp = GfDataBdat::getFP(s_eventBdats[i].m_bdat);
         unsigned int top = Bdat::getIdTop(fp);
@@ -5697,6 +5765,18 @@ bool GfDataBlade::isNeedAttributeResource(unsigned int blade) {
         return true;
     }
     return blade >= 1005 && blade < 1008;
+}
+
+bool GfDataItem::isYuohCookItem(unsigned int item) {
+    switch (item) {
+    case 40108:
+    case 40109:
+    case 40110:
+    case 40278:
+    case 40281:
+        return true;
+    }
+    return false;
 }
 
 bool GfDataItem::isMusubiCookItem(unsigned int item) {
@@ -6374,19 +6454,19 @@ bool GfDataHana::isEquipCondenserParts(unsigned int hana, unsigned int item) {
 // one of the three condenser parts other than slot (3: none skipped) has the same enhance effect
 // (GfBdatBtl::getBTL_EnhanceEnhanceEffect of GfBdatItem::getITM_HanaAssistEnhance) as item; its one caller,
 // isExistSameEffectCondenserParts, passes a copy of the regular or the extend condenser parts.
-static bool fn_7100253AD4(const unsigned short* parts, unsigned int item, unsigned int slot);
+static bool fn_71002A3170(const unsigned short* parts, unsigned int item, unsigned int slot);
 
 bool GfDataHana::isExistSameEffectCondenserParts(unsigned int hana, unsigned int item, unsigned int slot, bool extend) {
     unsigned short parts[3];
     memcpy(parts, getEquipParts(hana)->m_condenserParts, sizeof(parts));
-    if (fn_7100253AD4(parts, item, extend ? 3 : slot)) {
+    if (fn_71002A3170(parts, item, extend ? 3 : slot)) {
         return true;
     }
     memcpy(parts, getEquipParts(hana)->m_extendCondenserParts, sizeof(parts));
-    return fn_7100253AD4(parts, item, extend ? slot : 3);
+    return fn_71002A3170(parts, item, extend ? slot : 3);
 }
 
-static bool fn_7100253AD4(const unsigned short* parts, unsigned int item, unsigned int slot) {
+static bool fn_71002A3170(const unsigned short* parts, unsigned int item, unsigned int slot) {
     GfBdatItem* bdat = GfBdatItem::get();
     GfBdatBtl* btl = GfBdatBtl::get();
     unsigned int effect = btl->getBTL_EnhanceEnhanceEffect(bdat->getITM_HanaAssistEnhance(item));
@@ -6613,7 +6693,7 @@ int GfDataEvent::getEventType(unsigned int eventId) {
     if (eventId == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(eventId));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(eventId));
     if (fp == nullptr) {
         return 0;
     }
@@ -6621,7 +6701,7 @@ int GfDataEvent::getEventType(unsigned int eventId) {
 }
 
 int GfDataEvent::getEventAfterScriptStartID(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -6629,7 +6709,7 @@ int GfDataEvent::getEventAfterScriptStartID(unsigned int event) {
 }
 
 const char* GfDataEvent::getEventAfterScriptName(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return nullptr;
     }
@@ -6690,7 +6770,7 @@ unsigned int GfDataEvent::getMapjumpID(unsigned int event) {
     if (event == 0) {
         return 0;
     }
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -7073,6 +7153,16 @@ bool GfDataQuest::getTitle(unsigned char*& fp, unsigned int& id, QuestID quest) 
     return true;
 }
 
+// inline: no Switch 2 copy (every caller inlines it)
+inline bool GfDataQuest::getSummary(unsigned char*& fp, unsigned int& id, QuestID quest) {
+    id = QuestListAcc::get()->getListSummary(quest);
+    if (id == 0) {
+        return false;
+    }
+    fp = GfBdatMsg::getFpQuest(quest);
+    return true;
+}
+
 bool GfDataQuest::getResult(unsigned char*& bdat, unsigned int& id, QuestID quest) {
     QuestListAcc* acc = QuestListAcc::get();
     id = acc->getListResultA(quest);
@@ -7120,11 +7210,11 @@ void GfDataIdea::getIdeaAttribute(mm::mtl::FixedVector<unsigned int, 2>& attribu
 }
 
 bool GfDataParty::isPartyMember(unsigned int chara) {
-    return fn_710024BF60(chara, 10);
+    return fn_7100299580(chara, 10);
 }
 
 bool GfDataParty::isPartyBattleMember(unsigned int chara) {
-    return fn_710024BF60(chara, 3);
+    return fn_7100299580(chara, 3);
 }
 
 bool GfDataParty::isActivateMember(unsigned int chara) {
@@ -7159,7 +7249,7 @@ void GfDataParty::getIraParty(RQ_SETUP_PARTY& party, unsigned int id) {
     }
 }
 
-void GfDataDriver::fn_71002443AC(SDataDriver& data) {
+void GfDataDriver::fn_710028F560(SDataDriver& data) {
     unsigned int blade = getBlade(data, -1);
     if (blade == 0x3E9) {
         if (GfDataBlade::isHikariCurrent()) {
@@ -7183,7 +7273,7 @@ void GfDataDriver::fn_71002443AC(SDataDriver& data) {
 }
 
 void GfDataDriver::openDriverArtsForLevelup(unsigned int driver) {
-    fn_7100244A44(driver, 0, true);
+    fn_710028FF80(driver, 0, true);
 }
 
 unsigned int GfDataDriver::getBlade(const SDataDriver& data, int slot) {
@@ -7206,7 +7296,7 @@ unsigned int GfDataParty::getFixedHandleForBlade(unsigned int driver, int index)
 unsigned int GfDataParty::getFixedHandleForWeapon(unsigned int handle, int slot, unsigned int index, unsigned int driver) {
     if (driver >= 0x11 && driver <= 0x19) {
         do {
-            unsigned int type = fn_710024BCEC(driver);
+            unsigned int type = fn_71002992C0(driver);
             if (type == 1) {
                 driver = GfDataDriver::getIraFront(driver);
                 slot = 1;
@@ -7836,7 +7926,7 @@ unsigned int GfDataEvent::getBladeIdByEnentId(unsigned int event) {
 }
 
 unsigned int GfDataEvent::getEventZone(mm::Vec3& pos, unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -7855,7 +7945,7 @@ unsigned int GfDataEvent::getEventZone(mm::Vec3& pos, unsigned int event) {
 }
 
 bool GfDataEvent::getMapJumpPosition(mm::Vec3& pos, float& angle, unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return false;
     }
@@ -7872,7 +7962,7 @@ bool GfDataEvent::getMapJumpPosition(mm::Vec3& pos, float& angle, unsigned int e
 }
 
 bool GfDataEvent::isInvalidMelefRetarget(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return false;
     }
@@ -8315,13 +8405,7 @@ bool GfDataMercenaries::getMsgSummaryName(unsigned char*& bdat, unsigned int& id
     if (mission == 0) {
         return false;
     }
-    QuestID quest = getMissionQuestID(mission);
-    id = QuestListAcc::get()->getListSummary(quest);
-    if (id == 0) {
-        return false;
-    }
-    bdat = GfBdatMsg::getFpQuest(quest);
-    return true;
+    return GfDataQuest::getSummary(bdat, id, getMissionQuestID(mission));
 }
 
 bool GfDataMercenaries::getRequestCondition(GfRequestBladeData& data, unsigned int mission, unsigned int slot) {
@@ -8583,7 +8667,7 @@ bool GfDataParty::empty() {
 
 unsigned int GfDataParty::getFixedHandleForDriver(unsigned int handle, unsigned int driver) {
     if (driver - 0x11 < 9) {
-        switch (fn_710024BCEC(driver)) {
+        switch (fn_71002992C0(driver)) {
         case 1:
             return getFixedHandleForBlade(handle, 0);
         case 2:
@@ -8593,7 +8677,7 @@ unsigned int GfDataParty::getFixedHandleForDriver(unsigned int handle, unsigned 
     return handle;
 }
 
-unsigned int GfDataParty::fn_710024BCEC(unsigned int driver) {
+unsigned int GfDataParty::fn_71002992C0(unsigned int driver) {
     GfBdatChrDr* bdat = GfBdatChrDr::get();
     unsigned int ira = bdat->getChrDrIraParam(driver);
     if (ira != 0) {
@@ -9048,7 +9132,7 @@ unsigned int GfDataMap::getErasedEthCloudNum() {
 }
 
 unsigned int GfDataEvent::getEventScenario(unsigned int event) {
-    unsigned char* fp = GfDataBdat::getFP(fn_710024EBD8(event));
+    unsigned char* fp = GfDataBdat::getFP(fn_710029CB70(event));
     if (fp == nullptr) {
         return 0;
     }
@@ -9405,14 +9489,14 @@ void GfDataBlade::fn_7100234FF8(mm::mtl::FixedVector<unsigned short, 64>& enhanc
     if (enhance != 0) {
         mm::mtl::FixedVector<unsigned short, 64> list;
         list.push_back(enhance);
-        fn_710024121C(list, keep);
+        fn_710028C7C0(list, keep);
         for (unsigned short* it = list.begin(); it != list.end(); ++it) {
             enhances.push_back(*it);
         }
     }
 }
 
-void GfDataBlade::fn_710023510C(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep) {
+void GfDataBlade::fn_710027C320(mm::mtl::FixedVector<unsigned short, 64>& enhances, unsigned int blade, bool keep) {
     GfBdatBtl* btl = GfBdatBtl::get();
     mm::mtl::FixedVector<unsigned short, 64> list;
     for (int i = 0; i < 3; i++) {
@@ -9426,7 +9510,7 @@ void GfDataBlade::fn_710023510C(mm::mtl::FixedVector<unsigned short, 64>& enhanc
             }
         }
     }
-    fn_710024121C(list, keep);
+    fn_710028C7C0(list, keep);
     for (unsigned short* it = list.begin(); it != list.end(); ++it) {
         enhances.push_back(*it);
     }
@@ -9481,6 +9565,16 @@ unsigned int DataParamAcc::fn_71002A4FA0(int index) const {
         return obj.getAttribute(false, index);
     }
     return getAttribute(index, false);
+}
+
+// Switch 2: the blade set of the blade TUnk_E43D70 maps the object's blade to, else the object's own
+int DataParamAcc::fn_71002A5040() const {
+    unsigned int blade = getBlade(-1, false);
+    int set;
+    if (TUnk_E43D70::s_instance->fn_710062E680(blade, blade, set)) {
+        return set;
+    }
+    return getBladeSet(false);
 }
 
 // Switch 2: the weapon type of the blade TUnk_E43D70 maps the object's blade to, else the object's own

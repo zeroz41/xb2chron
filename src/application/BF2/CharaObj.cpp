@@ -257,6 +257,9 @@ void AttachUtil::setMount(bool on, gf::GF_OBJ_HANDLE* handle, unsigned int id, c
     }
 }
 
+AttachActorCS::AttachActorCS(const char* name)
+    : AttachActorBase(name), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_casters(), m_mounts() {}
+
 AttachActorCS::~AttachActorCS() {
     while (m_casters.size() != 0) {
         setEffectCaster(false, **m_casters.begin());
@@ -346,6 +349,8 @@ bool AttachActorCS::getMtpMat(mm::Mat44& mat, const char*) const {
     mat = mm::Mat44::identity;
     return false;
 }
+
+AttachActorGf::AttachActorGf(const char* name, gf::GF_OBJ_HANDLE* handle) : AttachActorBase(name, handle), m_handle(handle) {}
 
 AttachActorGf::~AttachActorGf() {}
 
@@ -457,7 +462,7 @@ void AttachActorBase::render() {
 }
 
 const char* AttachActorBase::getName() const {
-    return m_name;
+    return m_name.m_str;
 }
 
 bool AttachActorBase::getMat(mm::Mat44& mat) const {
@@ -587,6 +592,18 @@ bool CamFree::OnKeyUp(ml::EventView* view) {
     return true;
 }
 
+void CamFree::ctrlTrack(const mm::Pnt<int>& pnt) {
+    float speed = m_speed * 0.2f;
+    if (speed > 1.0f) {
+        speed *= 20.0f;
+    }
+    mm::Vec3 move;
+    getScreenMove2TargetMove(move, pnt);
+    mm::Vec3 d = move * speed;
+    m_pos = m_pos + d;
+    m_tar = m_tar + d;
+}
+
 bool CamFree::OnKeyDown(ml::EventView* view) {
     if (view->pad_28 & 1) {
         m_input |= 8;
@@ -623,19 +640,19 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
             pad_34 += -0.017453292f;
             break;
         case 0x82:
-            moveScreen(mm::Pnt<int>(0, -8));
+            ctrlTrack(mm::Pnt<int>(0, -8));
             break;
         case 0x83:
             pad_34 += 0.017453292f;
             break;
         case 0x84:
-            moveScreen(mm::Pnt<int>(8, 0));
+            ctrlTrack(mm::Pnt<int>(8, 0));
             break;
         case 0x86:
-            moveScreen(mm::Pnt<int>(-8, 0));
+            ctrlTrack(mm::Pnt<int>(-8, 0));
             break;
         case 0x88:
-            moveScreen(mm::Pnt<int>(0, 8));
+            ctrlTrack(mm::Pnt<int>(0, 8));
             break;
         }
     }
@@ -643,6 +660,8 @@ bool CamFree::OnKeyDown(ml::EventView* view) {
 }
 
 void CamBase::update(const event::FrameInfo&) {}
+
+CamField::CamField(bool focal) : CamBase(focal) {}
 
 void CamField::update(const event::FrameInfo&) {}
 
@@ -865,6 +884,10 @@ void CharaPlayAction::term() {
         idle();
     }
 }
+
+CharaPlayMotion::CharaPlayMotion()
+    : m_flags(0), m_time(0.0f), pad_3c(0), pad_40(0), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
+      m_ik(nullptr), m_dys(nullptr), m_data(nullptr), pad_30(), m_name(nullptr) {}
 
 void CharaPlayMotion::play(gf::GfObj* obj, void* data, unsigned long size, float frame) {
     if (m_flags & 1) {
@@ -1178,6 +1201,9 @@ void CharaPartUpdater::setExtParam(const char* name, float value) {
 CharaDysUpdater::CharaDysUpdater()
     : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_flags(0), m_dynamics(0), m_movement(0), m_blendWeight(0.0f) {}
 
+CharaLensPlayer::CharaLensPlayer()
+    : m_flags(0), m_lens(mm::Vec2::zero), pad_20(mm::Vec2::zero), pad_30(mm::Vec2::zero), m_ik(nullptr) {}
+
 void CharaDysUpdater::update(float) {
     if (m_flags & 1) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
@@ -1319,7 +1345,7 @@ int EffectPlayEff::update(const ICmd::Param& param) {
     if (m_ctrl == nullptr) {
         return 1;
     }
-    float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_playEffStep;
+    float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_frameInfo.m_frameStep;
     if (param.m_frame <= 0) {
         float time = param.m_param.val(1).getF32();
         float a = param.m_param.val(2).getF32();
@@ -1327,11 +1353,11 @@ int EffectPlayEff::update(const ICmd::Param& param) {
         int c = param.m_param.val(4).getS32();
         if (!(mm::mtl::Singleton<EffectManager>::getPtr()->m_flags & 1)) {
             m_ctrl->genelate();
-            m_ctrl->pad_1a0 = a;
-            m_ctrl->pad_1a4 = b;
-            m_ctrl->pad_1a8 = c;
+            m_ctrl->m_rangeA = a;
+            m_ctrl->m_valueA = b;
+            m_ctrl->m_flagA = c;
         } else {
-            m_ctrl->pad_1a8 = c;
+            m_ctrl->m_flagA = c;
         }
         m_time = time;
         if (gf::GfGameManager::isGameTypeIra() && SeqManager::getPtr()->m_info.pad_54 == 2) {
@@ -1397,12 +1423,12 @@ void AnmBase::update(float step) {
         return;
     }
     unsigned long index = pad_68;
-    pad_8 &= ~4;
-    if (pad_8 & 1) {
+    m_flags &= ~4;
+    if (m_flags & 1) {
         if (step != 0.0f) {
-            pad_8 &= ~1;
+            m_flags &= ~1;
         }
-        pad_8 |= 4;
+        m_flags |= 4;
     }
     if (step != 0.0f && m_keys.size() != 0) {
         pad_5c += step;
@@ -1416,7 +1442,7 @@ void AnmBase::update(float step) {
         }
     }
     if (index < pad_68) {
-        pad_8 |= 4;
+        m_flags |= 4;
     }
 }
 
@@ -1451,7 +1477,7 @@ void AnmBase::getIndex_Alpha(unsigned long& index, float& blend, float time, uns
 
 void AnmVec::update(float step) {
     AnmBase::update(step);
-    if (pad_8 & 2) {
+    if (m_flags & 2) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
@@ -1462,14 +1488,14 @@ AnmVec::AnmVec() { clear(); }
 
 void AnmF32::update(float step) {
     AnmBase::update(step);
-    if (pad_8 & 2) {
+    if (m_flags & 2) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
 
 void AnmCol::update(float step) {
     AnmBase::update(step);
-    if (pad_8 & 2) {
+    if (m_flags & 2) {
         m_value = calcEvalute(pad_68, pad_70);
     }
 }
@@ -1479,7 +1505,7 @@ void AnmF32::append(float time, float value, CV_TYPE type) {
     if (!m_keys.empty() && time < m_keys.back()) {
         time = m_keys.back();
     }
-    pad_8 |= 2;
+    m_flags |= 2;
     m_keys.push_back(time);
     pad_60 = time;
     m_values.push_back(value);
@@ -1491,7 +1517,7 @@ void AnmVec::append(float time, const mm::Vec3& value, CV_TYPE type) {
     if (!m_keys.empty() && time < m_keys.back()) {
         time = m_keys.back();
     }
-    pad_8 |= 2;
+    m_flags |= 2;
     m_keys.push_back(time);
     pad_60 = time;
     m_values.push_back(value);
@@ -1503,14 +1529,15 @@ void AnmCol::append(float time, const mm::Col4& value, CV_TYPE type) {
     if (!m_keys.empty() && time < m_keys.back()) {
         time = m_keys.back();
     }
-    pad_8 |= 2;
+    m_flags |= 2;
     m_keys.push_back(time);
     pad_60 = time;
     m_values.push_back(value);
     m_types.push_back(type);
 }
 
-mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float z, const mm::Vec3& pos) {
+// inline: Switch 2 has no axis2rot of its own, RotAxis::calcRot carries its body
+inline mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float z, const mm::Vec3& pos) {
     if (type < 4) {
         return mm::Vec3(x, getRotOfsY(type, pos) + y, z);
     }
@@ -1519,6 +1546,10 @@ mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float z, con
         return mm::Vec3(x, getRotOfsY(type, pos) + y, z);
     }
     return mm::Vec3(x, y, z);
+}
+
+mm::Vec3 RotAxis::calcRot(const mm::Vec3& pos) const {
+    return mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(m_type, m_value.x, m_value.y, m_value.z, pos);
 }
 
 const char* DataManager::getTarName(unsigned int id) {
@@ -1549,7 +1580,7 @@ int EffectLinearCol::update(const ICmd::Param& param) {
         return 1;
     }
     EffectObj* obj = static_cast<EffectObj*>(param.m_param.val(0).getUserdata());
-    float step = obj->m_step;
+    float step = obj->m_frameInfo.m_step;
     if (param.m_frame == 0) {
         mm::Col4 color(param.m_param.val(1).getF32(), param.m_param.val(2).getF32(), param.m_param.val(3).getF32(),
                        param.m_param.val(4).getF32());
@@ -1568,7 +1599,7 @@ int EffectLinearCol::update(const ICmd::Param& param) {
 
 int EffectPlayEva::update(const ICmd::Param& param) {
     if (m_ctrl != nullptr) {
-        float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_step;
+        float step = static_cast<EffectObj*>(param.m_param.val(0).getUserdata())->m_frameInfo.m_step;
         if (param.m_frame <= 0) {
             const char* name = param.m_param.val(1).getStr();
             void* data;
@@ -1641,7 +1672,7 @@ int EffectLinearRot::update(const ICmd::Param& param) {
         return 1;
     }
     EffectObj* obj = static_cast<EffectObj*>(param.m_param.val(0).getUserdata());
-    float step = obj->m_step;
+    float step = obj->m_frameInfo.m_step;
     if (param.m_frame == 0) {
         mm::Vec3 rot(param.m_param.val(1).getF32(), param.m_param.val(2).getF32(), param.m_param.val(3).getF32());
         m_anm.clear();
@@ -1662,7 +1693,7 @@ int EffectLinearPos::update(const ICmd::Param& param) {
         return 1;
     }
     EffectObj* obj = static_cast<EffectObj*>(param.m_param.val(0).getUserdata());
-    float step = obj->m_step;
+    float step = obj->m_frameInfo.m_step;
     if (param.m_frame == 0) {
         mm::Vec3 pos(param.m_param.val(1).getF32(), param.m_param.val(2).getF32(), param.m_param.val(3).getF32());
         m_anm.clear();
@@ -1997,7 +2028,7 @@ void MdlstmObj::OnResEvent(const IResEvent::PARAM& param) {
     }
 }
 
-MdlstmManager::MdlstmManager() : pad_10(0), pad_14(0), pad_3c018(0) {}
+MdlstmManager::MdlstmManager() : m_flags(0), pad_14(0), pad_3c018(0) {}
 
 void MdlstmManager::clear() {
     mm::mtl::Singleton<MdlstmData>::getPtr()->clear();
@@ -2012,7 +2043,7 @@ void MdlstmManager::clear() {
     pad_3e028 = 0;
     pad_3e02c = 0;
     pad_3e030 = 0;
-    pad_10 = 0;
+    m_flags = 0;
     pad_14 = 0;
 }
 
@@ -2043,7 +2074,7 @@ float MdlstmManager::getNextCutFrame(float frame) {
 
 // m_active stays sorted by frame: the new object goes in front of the first later one
 void MdlstmManager::load(float frame, const char* name, unsigned int id, bool flag) {
-    if (!(pad_10 & 1)) {
+    if (!(m_flags & 1)) {
         return;
     }
     MdlstmObj* obj = &m_objs[pad_3c018++];
@@ -2270,7 +2301,7 @@ void LipsyncRes::OnResEvent(const IResEvent::PARAM& param) {
     m_flags &= ~1;
 }
 
-LipsyncManager::LipsyncManager() : pad_10(0), m_curRes(nullptr), m_csv(nullptr) {}
+LipsyncManager::LipsyncManager() : m_flags(0), m_curRes(nullptr), m_csv(nullptr) {}
 
 void LipsyncManager::load(const char* name) {
     LipsyncRes* found = nullptr;
@@ -2300,18 +2331,18 @@ void LipsyncManager::clear() {
         m_csv = nullptr;
     }
     pad_68 = "";
-    pad_10 = 0;
+    m_flags = 0;
 }
 
 bool LipsyncManager::setTarget(const char* path) {
-    if (!(pad_10 & 1)) {
+    if (!(m_flags & 1)) {
         return false;
     }
     int size;
     const void* data = m_curRes->searchCsv(path, size);
     if (data == nullptr) {
         pad_68 = "";
-        pad_10 &= ~2;
+        m_flags &= ~2;
         return false;
     }
     if (m_csv == nullptr) {
@@ -2319,7 +2350,7 @@ bool LipsyncManager::setTarget(const char* path) {
     }
     m_csv->Load(mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, data, size);
     pad_68 = path;
-    pad_10 |= 2;
+    m_flags |= 2;
     return true;
 }
 
@@ -2711,13 +2742,19 @@ HideManager::GRP_TYPE HideManager::getGroup() const {
     return m_group;
 }
 
-LightEvt::~LightEvt() {
+// 1.0.0's LightEvt::clear
+inline void LightEvt::clear() {
     if (m_lgt) {
         mm::mtl::PtrSingleton<Manager>::sys()->m_scn->releaseItem(m_lgt);
         m_lgt = nullptr;
     }
-    m_name.clear();
+    m_name = "";
     m_lgtParam = 0;
+}
+
+// Switch 2 clears the name as clear() does (the length before the text)
+LightEvt::~LightEvt() {
+    clear();
 }
 
 LightEvt::LightEvt() : m_lgt(nullptr), m_name(), m_lgtParam(0) {}
@@ -2729,16 +2766,6 @@ void LightEvt::render(int x, int y) {
     fw::debug::drawFont(x + 5, y + 5, "[EVT_LIGHT]");
     fw::debug::drawFont(x + 150, y + 5, "scrID:%d", m_lgtParam);
     fw::debug::drawFont(x + 10, y + 22, "file:    %s", mm::mtl::Singleton<Extend>::getPtr()->filename(m_name.m_str));
-}
-
-// 1.0.0's LightEvt::clear
-inline void LightEvt::clear() {
-    if (m_lgt) {
-        mm::mtl::PtrSingleton<Manager>::sys()->m_scn->releaseItem(m_lgt);
-        m_lgt = nullptr;
-    }
-    m_name = "";
-    m_lgtParam = 0;
 }
 
 void LightEvt::play(void* res, const char* name, unsigned int param) {
@@ -3009,6 +3036,23 @@ ObjectChara* ObjectManager::getChara(unsigned int id) {
     return nullptr;
 }
 
+Object* ObjectManager::searchByID(unsigned int type, unsigned int id) {
+    if (m_current) {
+        Object* category = m_current->m_categories[0];
+        if (category) {
+            for (Object* obj = category->m_child; obj; obj = obj->m_next) {
+                if (obj->m_type == 2) {
+                    gf::GfObjAcc acc(static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle);
+                    if (acc.getType() == type && acc.getBdatId() == id) {
+                        return obj;
+                    }
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
 void CharaPlayWink::term() {
     idle();
 }
@@ -3059,8 +3103,7 @@ void ObjectLight::setRotAxis(const RotAxis& rot) {
     m_rot = rot;
     LightObj* light = m_light;
     const mm::Vec3& pos = light->m_pos;
-    light->m_rot = mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                        rot.m_value.z, pos);
+    light->m_rot = rot.calcRot(pos);
 }
 
 ObjectCamera::ObjectCamera(const char* name, unsigned int id)
@@ -3117,6 +3160,18 @@ void ObjectCamera::tail() {
     m_cam->tail();
 }
 
+void ObjectCamera::fn_71001213B0(float fov, CV_TYPE type) {
+    CamObj* cam = m_cam;
+    cam->changeActive(&cam->m_hands);
+    cam->m_hands.setFov(fov, type);
+}
+
+void ObjectCamera::fn_71001214A0(float rotZ, CV_TYPE type) {
+    CamObj* cam = m_cam;
+    cam->changeActive(&cam->m_hands);
+    cam->m_hands.setRotZ(rotZ, type);
+}
+
 bool ObjectCamera::OnBouRectSelect(const IBouCallback::SelectParam&) {
     return false;
 }
@@ -3163,6 +3218,8 @@ Object::~Object() {
     }
 }
 
+ObjectTree::ObjectTree(const char* name) : Object(static_cast<OBJTYPE>(1), name) {}
+
 ObjectTree::~ObjectTree() {}
 
 Object* Object::searchByPath(const char* path) {
@@ -3190,24 +3247,46 @@ void CamHands::update(const FrameInfo& info) {
     if (m_flags & 1) {
         calcFollowPos();
     }
-    if (m_anmPos.pad_8 & 2) {
+    if (m_anmPos.m_flags & 2) {
         m_anmPos.update(step);
-        pad_10 = m_anmPos.m_value;
+        m_pos = m_anmPos.m_value;
     }
     if (m_flags & 6) {
         calcFollowTar();
     }
-    if (m_anmTar.pad_8 & 2) {
+    if (m_anmTar.m_flags & 2) {
         m_anmTar.update(step);
-        pad_20 = m_anmTar.m_value;
+        m_tar = m_anmTar.m_value;
     }
-    if (m_anmFov.pad_8 & 2) {
+    if (m_anmFov.m_flags & 2) {
         m_anmFov.update(step);
         pad_30 = m_anmFov.m_value;
     }
-    if (m_anmRotZ.pad_8 & 2) {
+    if (m_anmRotZ.m_flags & 2) {
         m_anmRotZ.update(step);
         pad_34 = m_anmRotZ.m_value;
+    }
+}
+
+void CamHands::calcFollowPos() {
+    for (unsigned long i = 0; i < m_posKeys.size(); i++) {
+        const PosAxis& pos = m_posKeys[i];
+        mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2pos(pos.m_type, pos.m_value.x, pos.m_value.y,
+                                                                               pos.m_value.z);
+        if (m_anmPos.m_values.size() > i) {
+            m_anmPos.m_values[i] = value;
+        }
+    }
+}
+
+void CamHands::calcFollowTar() {
+    for (unsigned long i = 0; i < m_tarKeys.size(); i++) {
+        const TarAxis& tar = m_tarKeys[i];
+        mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
+                                                                               tar.m_value.z, m_pos);
+        if (m_anmTar.m_values.size() > i) {
+            m_anmTar.m_values[i] = value;
+        }
     }
 }
 
@@ -3217,7 +3296,7 @@ void CamHands::setPos(PosAxis const& pos, CV_TYPE type) {
     }
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2pos(pos.m_type, pos.m_value.x, pos.m_value.y,
                                                                            pos.m_value.z);
-    pad_10 = value;
+    m_pos = value;
     m_anmPos.clear();
     m_anmPos.append(0.0f, value, static_cast<CV_TYPE>(0));
     m_anmPos.pad_58 = type;
@@ -3253,10 +3332,10 @@ void CamHands::setTar(TarAxis const& tar, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    const mm::Vec3& pos = pad_10;
+    const mm::Vec3& pos = m_pos;
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
                                                                            tar.m_value.z, pos);
-    pad_20 = value;
+    m_tar = value;
     m_anmTar.clear();
     m_anmTar.append(0.0f, value, static_cast<CV_TYPE>(0));
     m_anmTar.pad_58 = type;
@@ -3274,7 +3353,7 @@ void CamHands::addAnmTar(float time, TarAxis const& tar, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    const mm::Vec3& pos = pad_10;
+    const mm::Vec3& pos = m_pos;
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
                                                                            tar.m_value.z, pos);
     m_anmTar.append(time, value, type);
@@ -3291,7 +3370,7 @@ void CamHands::insertAnmTar(unsigned long index, TarAxis const& tar) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
     }
-    const mm::Vec3& pos = pad_10;
+    const mm::Vec3& pos = m_pos;
     mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2tar(tar.m_type, tar.m_value.x, tar.m_value.y,
                                                                            tar.m_value.z, pos);
     if (index < m_anmTar.m_values.size()) {
@@ -3348,6 +3427,10 @@ void CamHands::addAnmRotZ(float time, float rotZ, CV_TYPE type) {
     pad_ab8.push_back(rotZ);
 }
 
+CamMotion::CamMotion(bool focal, bool flag) : CamBase(focal), m_flags(0), pad_48(nullptr), pad_50(nullptr) {
+    m_flags = (m_flags & ~1u) | flag;
+}
+
 CamMotion::~CamMotion() {
     stop();
 }
@@ -3355,7 +3438,7 @@ CamMotion::~CamMotion() {
 void CamMotion::stop() {
     m_player.stop();
     m_playerEff.stop();
-    if (pad_40 & 1) {
+    if (m_flags & 1) {
         if (pad_48 != nullptr) {
             mm::mtl::Singleton<MotstmManager>::getPtr()->free(pad_48);
         }
@@ -3365,16 +3448,16 @@ void CamMotion::stop() {
     }
     pad_48 = nullptr;
     pad_50 = nullptr;
-    pad_40 &= ~6;
+    m_flags &= ~6;
     fw::RenderParam::fn_710018FFB0(false);
     fw::RenderParam::fn_7100190010(0.0f);
 }
 
 void CamMotion::update(const FrameInfo& info) {
-    if (pad_40 & 2) {
+    if (m_flags & 2) {
         m_player.update(info.m_step);
     }
-    if (pad_40 & 4) {
+    if (m_flags & 4) {
         m_playerEff.update(info.m_step);
     }
 }
@@ -3469,12 +3552,12 @@ void CamObj::update(const FrameInfo& info) {
     if (m_activeCam && info.m_step > 0.0f) {
         m_activeCam->update(info);
         CamBase* cam = m_activeCam;
-        float px = cam->pad_10.x;
-        float py = cam->pad_10.y;
-        float pz = cam->pad_10.z;
-        float tx = cam->pad_20.x;
-        float ty = cam->pad_20.y;
-        float tz = cam->pad_20.z;
+        float px = cam->m_pos.x;
+        float py = cam->m_pos.y;
+        float pz = cam->m_pos.z;
+        float tx = cam->m_tar.x;
+        float ty = cam->m_tar.y;
+        float tz = cam->m_tar.z;
         float fov = cam->pad_30;
         float roll = cam->pad_34;
         float nearClip = cam->m_near;
@@ -3597,6 +3680,22 @@ bool CharaUtil::isActionBusy(gf::GfObj* obj) {
     return !checkStatSeries(obj, "S_idle");
 }
 
+void CharaUtil::setStat(gf::GfObj* obj, const char* stat) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
+        anim->setState(stat);
+    }
+}
+
+void CharaUtil::execCmd(gf::GfObj* obj, const char* cmd, const char* stat, const char* unless) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
+        anim->execCmd(cmd);
+        const char* name = anim->getStateName() ? anim->getStateName() : "";
+        if (strcmp(name, unless) != 0) {
+            anim->setState(stat);
+        }
+    }
+}
+
 void CharaUtil::setGravity(gf::GF_OBJ_HANDLE* handle, bool on) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
@@ -3643,9 +3742,9 @@ void CharaObj::playWink(int a, float b, bool c, float d, float e, int f, bool g,
     m_cmdQueue1.push_back(&m_playWink, param);
 }
 
-// run by CharaObj::tail (not written yet); the table is built by the CharaObj constructor (not written yet)
+// run by CharaObj::tail (not written yet). The destructor is not instantiated explicitly: the CharaObj constructor
+// builds the table, and an explicit instantiation would make D1 an alias of D2 that D0 cannot inline
 template void CmdQueue<5, 0>::update();
-template CmdQueue<5, 0>::~CmdQueue();
 
 }  // namespace event
 
@@ -4427,11 +4526,28 @@ void CharaEffectPlayer::playAfterImage(int src, int dst, float param0, float par
     m_flags |= 8;
 }
 
-CharaEffectPlayer::~CharaEffectPlayer() {}
-
-CharaTarPlayerMot::~CharaTarPlayerMot() {}
-
-CharaTarPlayer::~CharaTarPlayer() {}
+void CharaWeightItem::create(gf::GfObj* obj, gf::AnimLayer layer, const char*, const char* name) {
+    gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
+    bool started = false;
+    if (anim != nullptr && anim->m_res != nullptr) {
+        gf::GfComEvtAnim* evt = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
+        started = evt != nullptr && evt->easeIn(name, layer);
+    }
+    if (started) {
+        if (gf::GfComEvtAnim* ease = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
+            ease->setEaseWeight(name, layer, 0.0f);
+        }
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1;
+    }
+    m_layer = layer;
+    m_name = name;
+    m_weightRate0 = 1.0f;
+    m_weightRate1 = 1.0f;
+    m_speedRate0 = 1.0f;
+    m_speedRate1 = 1.0f;
+}
 
 // Switch 2 zeroes the list's slots too (value-initialised)
 CharaWeightPlayer::CharaWeightPlayer() : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), pad_10(0), m_items() {}
@@ -4946,8 +5062,7 @@ void ObjectChara::turnRotAxis(const RotAxis& rot, EVT_rotcvtype type, float time
                            chara->m_cmdQueue1.contains(&chara->m_linerPos))
                               ? chara->m_posGoal
                               : chara->m_pos;
-    chara->turnRot(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                        rot.m_value.z, pos),
+    chara->turnRot(rot.calcRot(pos),
                    type, time);
     m_chara->mount(nullptr, "", mm::Vec3::zero, mm::Vec3::zero);
 }
@@ -4960,8 +5075,7 @@ void ObjectChara::linerRotAxis(const RotAxis& rot, float time, CV_TYPE type) {
                            chara->m_cmdQueue1.contains(&chara->m_linerPos))
                               ? chara->m_posGoal
                               : chara->m_pos;
-    chara->linerRot(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                         rot.m_value.z, pos),
+    chara->linerRot(rot.calcRot(pos),
                     time, type);
     m_chara->mount(nullptr, "", mm::Vec3::zero, mm::Vec3::zero);
 }
@@ -5057,11 +5171,11 @@ void ObjectEffect::end() {
 }
 
 // run by ObjectEffect::update and queued by EffectObj::play, moveTo, turnTo, colorTo, playAnim (not written yet);
-// the table is built by the EffectObj constructor (not written yet)
+// the table is built by the EffectObj constructor, which instantiates the destructor (an explicit instantiation
+// would make D1 an alias of D2 that ~EffectObj and D0 cannot inline)
 template void CmdQueue<6, 0>::update();
 template void CmdQueue<6, 0>::erase(const ICmd* cmd);
 template void CmdQueue<6, 0>::push_back(ICmd* cmd, const CmdParam& param);
-template CmdQueue<6, 0>::~CmdQueue();
 
 void ObjectEffect::tail() {
     m_effect->m_ctrl.update();
@@ -5123,8 +5237,7 @@ void ObjectEffect::setRotAxis(const RotAxis& rot) {
     m_rot = rot;
     EffectObj* effect = m_effect;
     const mm::Vec3& pos = effect->m_ctrl.m_pos;
-    mm::Vec3 value = mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                          rot.m_value.z, pos);
+    mm::Vec3 value = rot.calcRot(pos);
     if (!mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         effect->m_ctrl.m_rot = value;
     }
@@ -5141,8 +5254,7 @@ void ObjectEffect::linerRotAxis(const RotAxis& rot, float time, CV_TYPE type) {
     m_rot = rot;
     EffectObj* effect = m_effect;
     const mm::Vec3& pos = effect->m_ctrl.m_pos;
-    effect->turnTo(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                        rot.m_value.z, pos),
+    effect->turnTo(rot.calcRot(pos),
                    time, type);
 }
 
@@ -6013,11 +6125,11 @@ void StatusManager::log(const char*, const char* format, ...) {
 namespace event {
 
 DofManager::DofManager()
-    : pad_10(0), pad_14(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
+    : pad_10(0), m_flags(0), pad_18(1), pad_1c(0.0f), pad_20(0.0f), pad_24(5.0f), pad_28(false), pad_2c(0),
       pad_30(0.1f), pad_34(5.0f), pad_38(0.6f), pad_3c(4.0f), pad_40(1.0f), pad_44(0), pad_48(false), pad_50("") {}
 
 void DofManager::update() {
-    if (!(pad_14 & 1)) return;
+    if (!(m_flags & 1)) return;
     if (pad_28) {
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
@@ -6033,10 +6145,10 @@ void DofManager::update() {
         acc.setDoFBlend(pad_40);
         acc.setDofPixlLv(pad_44);
         acc.setDofHLvMode(pad_48);
-        pad_14 &= ~2;
+        m_flags &= ~2;
     } else {
         if (pad_18 == 0) return;
-        if (pad_14 & 2) pad_20 = calcDist(pad_18, pad_1c);
+        if (m_flags & 2) pad_20 = calcDist(pad_18, pad_1c);
         ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
         acc.setDOF(true);
         acc.setDOFOverride(true);
@@ -6051,7 +6163,7 @@ void DofManager::update() {
         acc.setDoFBlend(pad_40);
         acc.setDofPixlLv(pad_44);
         acc.setDofHLvMode(pad_48);
-        pad_14 &= ~2;
+        m_flags &= ~2;
     }
 }
 
@@ -6176,7 +6288,7 @@ void DofManager::playSimple(int type, int id) {
     int pixelLv = (short)Bdat::getValCheck(fp, "pixelLv", id, 5);
     bool hlv = (short)Bdat::getValCheck(fp, "hlv", id, 5) > 0;
     const char* name = reinterpret_cast<const char*>(Bdat::getValCheck(fp, "name", id, 7));
-    pad_14 |= 3;
+    m_flags |= 3;
     pad_28 = true;
     pad_2c = type;
     pad_30 = foMin.real;
@@ -6260,8 +6372,8 @@ void EffectCtrl::update() {
         param.m_scale = m_scale;
         memcpy(param.m_color, &m_color, sizeof(param.m_color));
         param.m_rangeA = 1.0f;
-        param.m_valueA = pad_1a4;
-        param.m_flagA = pad_1a8;
+        param.m_valueA = m_valueA;
+        param.m_flagA = m_flagA;
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setViewnum(m_effect, m_param);
         mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(m_effect, &param);
     }
@@ -6271,9 +6383,9 @@ void EffectCtrl::update() {
         param.m_mtx.setTransRow(m_pos);
         param.m_scale = m_scale;
         memcpy(param.m_color, &m_color, sizeof(param.m_color));
-        param.m_rangeA = pad_1a0;
+        param.m_rangeA = m_rangeA;
         param.m_valueA = 0.0f;
-        param.m_flagA = pad_1a8;
+        param.m_flagA = m_flagA;
         for (unsigned long i = 0; i < m_handles.size(); i++) {
             mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParam(m_handles[i], &param);
         }
@@ -6361,8 +6473,6 @@ void EffectCtrl::setMount(IAttachActor* actor, const char* name, const mm::Vec3&
         }
     }
 }
-
-EffectCtrl::~EffectCtrl() {}
 
 FadePlanner::FadePlanner() : pad_8(0), pad_c() {}
 
@@ -6475,8 +6585,7 @@ void ObjectChara::setRotAxis(const RotAxis& rot) {
                            chara->m_cmdQueue1.contains(&chara->m_linerPos))
                               ? chara->m_posGoal
                               : chara->m_pos;
-    chara->setRot(mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(rot.m_type, rot.m_value.x, rot.m_value.y,
-                                                                       rot.m_value.z, pos));
+    chara->setRot(rot.calcRot(pos));
     m_chara->mount(nullptr, "", mm::Vec3::zero, mm::Vec3::zero);
 }
 
@@ -6549,13 +6658,13 @@ void CamManager::update() {
     if (m_list.m_reserved14 & 2) {
         m_free.update(mm::mtl::Singleton<FrameManager>::getPtr()->frameInfo());
         mm::Vec3 pos;
-        pos.x = m_free.pad_10.x;
-        pos.y = m_free.pad_10.y;
-        pos.z = m_free.pad_10.z;
+        pos.x = m_free.m_pos.x;
+        pos.y = m_free.m_pos.y;
+        pos.z = m_free.m_pos.z;
         mm::Vec3 tar;
-        tar.x = m_free.pad_20.x;
-        tar.y = m_free.pad_20.y;
-        tar.z = m_free.pad_20.z;
+        tar.x = m_free.m_tar.x;
+        tar.y = m_free.m_tar.y;
+        tar.z = m_free.m_tar.z;
         float fov = m_free.pad_30;
         float roll = m_free.pad_34;
         if (m_free.m_focal == 1) {
@@ -6726,6 +6835,42 @@ AlphaObj::AlphaObj(gf::GF_OBJ_HANDLE* handle) : m_flags(1), m_time(0.0f), m_hand
     }
 }
 
+void AlphaObj::setAlpha(ALPHA_ATTR attr, float alpha, float time) {
+    if (gf::GfObjUtil::getObj(m_handle) == nullptr) {
+        return;
+    }
+    float prevAlpha = m_alpha;
+    if (m_alphas[attr] != alpha) {
+        m_alphas[attr] = alpha;
+        m_alpha = 1.0f;
+        for (int i = 0; i < 4; i++) {
+            m_alpha *= m_alphas[i];
+        }
+    }
+    float prevAlpha2 = m_alpha2;
+    if (m_alphas2[attr] != time) {
+        m_alphas2[attr] = time;
+        m_alpha2 = 1.0f;
+        for (int i = 0; i < 4; i++) {
+            m_alpha2 *= m_alphas2[i];
+        }
+    }
+    float curAlpha = m_alpha;
+    float curAlpha2 = m_alpha2;
+    if (prevAlpha != curAlpha || prevAlpha2 != curAlpha2) {
+        gf::GF_OBJ_HANDLE* handle = m_handle;
+        float total = curAlpha * curAlpha2;
+        gf::GfObjAcc(handle).setAlphaEvent(curAlpha);
+        if (gf::GfGameUtil::hasBelonging(handle, 2)) {
+            gf::GfGameUtil::changeAlphaBelonging(handle, 2, total, 0.0f);
+        }
+        if (gf::GfGameUtil::hasBelonging(handle, 1)) {
+            gf::GfGameUtil::changeAlphaBelonging(handle, 1, total, 0.0f);
+        }
+    }
+    m_time = 0.0f;
+}
+
 AlphaManager::AlphaManager() : m_flags(0), m_debugFlags(0) {}
 
 void AlphaManager::render() {
@@ -6746,6 +6891,20 @@ void AlphaManager::render() {
     }
 }
 
+void AlphaManager::setAlpha(gf::GF_OBJ_HANDLE* handle, ALPHA_ATTR attr, float alpha, float time) {
+    for (unsigned long i = 0; i < m_objs.size(); i++) {
+        if (m_objs[i]->m_handle == handle) {
+            m_objs[i]->setAlpha(attr, alpha, time);
+            m_flags |= 1;
+            return;
+        }
+    }
+    AlphaObj* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) AlphaObj(handle);
+    obj->setAlpha(attr, alpha, time);
+    m_objs.push_back(obj);
+    m_flags |= 1;
+}
+
 // 1.0.0 has it out of line (event::AlphaManager::clear); 3.0.1 keeps only OnEventProc's inlined copy
 inline void AlphaManager::clear() {
     for (unsigned long i = 0; i < m_objs.size(); i++) {
@@ -6758,7 +6917,7 @@ inline void AlphaManager::clear() {
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 void AlphaManager::OnEventProc(event::MSG_TYPE msg) {
     if (msg == 14) {
-        update();
+        update(Manager::get()->m_frameSec);
     } else if (msg == 12) {
         clear();
     } else if (msg == 16) {
@@ -7730,19 +7889,14 @@ void ScriptCamFov::doit(const event::Param& param) {
         float value = param.val(0).getF32();
         CV_TYPE type = static_cast<CV_TYPE>(param.val(1).getS32());
         m_prevFov = obj->m_cam->m_fov;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setFov(value, type);
+        obj->fn_71001213B0(value, type);
     }
 }
 
 void ScriptCamFov::undo(const event::Param&) {
     ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
     if (obj != 0) {
-        float value = m_prevFov;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setFov(value, static_cast<CV_TYPE>(1));
+        obj->fn_71001213B0(m_prevFov, static_cast<CV_TYPE>(1));
     }
 }
 
@@ -7752,19 +7906,14 @@ void ScriptCamRotZ::doit(const event::Param& param) {
         float value = param.val(0).getF32() * 0.0174532924f;
         CV_TYPE type = static_cast<CV_TYPE>(param.val(1).getS32());
         m_prevRotZ = obj->m_cam->m_rotZ;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setRotZ(value, type);
+        obj->fn_71001214A0(value, type);
     }
 }
 
 void ScriptCamRotZ::undo(const event::Param&) {
     ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
     if (obj != 0) {
-        float value = m_prevRotZ;
-        CamObj* cam = obj->m_cam;
-        cam->changeActive(&cam->m_hands);
-        cam->m_hands.setRotZ(value, static_cast<CV_TYPE>(1));
+        obj->fn_71001214A0(m_prevRotZ, static_cast<CV_TYPE>(1));
     }
 }
 
@@ -8002,7 +8151,7 @@ void GroupManager::OnEventProc(event::MSG_TYPE msg) {
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
-    if (!(pad_10 & 1)) {
+    if (!(m_flags & 1)) {
         return false;
     }
     const char* path = m_maker.makePath(name);
@@ -8011,9 +8160,9 @@ bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
     }
     bool found = mm::mtl::Singleton<LipsyncManager>::getPtr()->setTarget(path);
     if (found) {
-        pad_10 |= 2;
+        m_flags |= 2;
     } else {
-        pad_10 &= ~2;
+        m_flags &= ~2;
     }
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkip()) {
         return found;
@@ -8026,6 +8175,8 @@ bool VoiceManager::playAuto(const char* name, float frame, IVoiceEvent* event) {
 #include "classes/gf/GfMenuObjBalloon.h"
 
 namespace event {
+
+TextWindow::TextWindow() : m_flags(0), pad_218(-1), m_context(0) {}
 
 void TextWindow::update() {
     if (!(m_flags & 1)) {
@@ -8085,6 +8236,14 @@ void TextCaption::render() {
         fw::debug::drawFont(260, height - 190, "CAPTION");
         fw::debug::drawFont(265, height - 175, m_text.m_str);
     }
+}
+
+// 2.0.0's initializers; Switch 2 also zeroes the window timers and the bytes after the character (the order of the
+// two address computations differs from the original's: scheduling)
+TextManager::TextManager()
+    : m_flags(0), pad_14(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {
+    memset(&m_lifeMax, 0, 0x2d);
+    memset(pad_5d8, 0, 0x8);
 }
 
 void TextManager::clear() {
@@ -8295,7 +8454,8 @@ void FrameManager::addKeyFrame(float frame, bool flag) {
     m_keyFrames.push_back(key);
 }
 
-inline void SeObj::stop() {
+// out of line on Switch 2 (0x7100103A80)
+void SeObj::stop() {
     if (m_handle.isValid()) {
         gf::GfSound::sys()->stopSe(m_handle, 0.0f);
         m_handle.clear();
@@ -8847,6 +9007,24 @@ void ModelObj::setupModel(const DESC& desc) {
     m_handle = m_model->m_handle;
 }
 
+// Switch 2 only: in the events qst650504 and bf01080100 the model gets bit 5 of m_flags (what it does is not known
+// yet)
+ModelObj::ModelObj(MODEL_TYPE type, unsigned int id, const OPTION& option, bool flag, unsigned int arg)
+    : m_flags(0), m_kind(2), m_type(type), m_id(id), pad_5c(arg), m_stmReader(nullptr),
+      m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_busyWait(-1), m_reserve(0) {
+    Manager* manager = mm::mtl::PtrSingleton<Manager>::sys();
+    if (strcmp(manager->m_eventName.m_str, "qst650504") == 0 || strcmp(manager->m_eventName.m_str, "bf01080100") == 0) {
+        m_flags |= 0x20;
+    }
+    if (flag) {
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1;
+    }
+    m_option = option;
+    setupModel(type, id, m_option);
+}
+
 ModelObj::~ModelObj() {
     if (m_model) {
         m_model->release();
@@ -9052,6 +9230,13 @@ void EffectManager::replaceFile(mm::mtl::FixStr<128>& file) const {
             file = buf;
         }
     }
+}
+
+EffectObj::EffectObj(const char* name) : m_name(name), m_frameInfo() {}
+
+EffectObj::~EffectObj() {
+    m_ctrl.kill();
+    m_ctrl.destroy();
 }
 
 void EffectObj::moveTo(const mm::Vec3& pos, float time, CV_TYPE type) {
@@ -9323,10 +9508,10 @@ void SeamlessManager::OnEventProc(event::MSG_TYPE msg) {
 
 SkipManager::SkipManager() : m_flags(0), pad_14(0), m_endFrame(-1.0f) {}
 
-BgmManager::BgmManager() : pad_10(0), pad_14(0), m_volume(0), pad_60(), pad_7c(0), pad_80() {}
+BgmManager::BgmManager() : m_flags(0), pad_14(0), m_volume(0), pad_60(), pad_7c(0), pad_80() {}
 
 void BgmManager::changeVolume(float volume, float time) {
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         mm::clampSelf(volume, 0.0f, 1.0f);
         m_volume = volume;
         gf::EventBgmSetup setup;
@@ -9336,22 +9521,22 @@ void BgmManager::changeVolume(float volume, float time) {
     }
 }
 
-// 1.0.0 has it out of line (event::BgmManager::clear); 3.0.1 keeps only OnEventProc's inlined copies
-inline void BgmManager::clear() {
-    if (pad_10 & 0x22) {
+// out of line on Switch 2 (0x71000CA610); 1.0.0 names it event::BgmManager::clear
+void BgmManager::clear() {
+    if (m_flags & 0x22) {
         gf::EventBgmSetup setup;
         float fade = mm::mtl::Singleton<FrameManager>::getPtr()->m_pauseBits != 0 ? 0.0f : (1.0f / 3.0f);
-        bool flag = pad_10 & 1;
+        bool flag = m_flags & 1;
         setup.pad_4c = fade;
         setup.pad_62 = true;
         setup.pad_63 = false;
         setup.pad_61 = flag;
         gf::GfGameEvent::stopBgm(setup);
-        pad_10 &= ~0x22;
+        m_flags &= ~0x22;
     }
     pad_18 = "";
     pad_7c = 0;
-    pad_10 = 0;
+    m_flags = 0;
 }
 
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
@@ -9659,11 +9844,15 @@ DebugManager::DebugManager() : m_flags(0), pad_224(0), m_reserved268(false) {}
 
 // out of line: Singleton<DebugManager>::getPtr registers it with __cxa_atexit (D2 0x7100149758, a bare ret)
 
-MovieManager::MovieManager() : pad_10(0), pad_118(false), pad_220(-1) {}
+MovieManager::MovieManager() : m_flags(0), pad_118(false), pad_220(-1) {}
 
 // out of line: Singleton<MovieManager>::getPtr registers it with __cxa_atexit (D2 0x710014B038, a bare ret)
 
-TodoManager::TodoManager() : pad_10(0), pad_14(0), pad_8c20(0) {}
+TodoManager::TodoManager() : m_state(0), m_dispFlags(0), m_runCount(0) {}
+
+TodoManager::~TodoManager() {
+    clear();
+}
 
 // "<frame> <command name> <parameters>"
 void TodoItem::createString(mm::mtl::FixStr<256>& str) {
@@ -9677,11 +9866,11 @@ void TodoItem::createString(mm::mtl::FixStr<256>& str) {
     str += text.m_str;
 }
 
-// makes the command, queues it with a copy of the parameters and runs the next queued one (pad_8c20 counts them)
+// makes the command, queues it with a copy of the parameters and runs the next queued one (m_runCount counts them)
 // the last 16 items' texts in a panel at the screen's right edge (the ones not run yet greyed), then the texts
 // are dropped
 void TodoManager::render() {
-    if (!(pad_14 & 1)) {
+    if (!(m_dispFlags & 1)) {
         return;
     }
     int width = ml::DevGraph::getRootWidth();
@@ -9692,7 +9881,7 @@ void TodoManager::render() {
     unsigned long i = m_texts.size() > 16 ? m_texts.size() - 16 : 0;
     int y = 220;
     for (; i < m_texts.size(); i++) {
-        if (static_cast<unsigned long>(pad_8c20) <= i) {
+        if (static_cast<unsigned long>(m_runCount) <= i) {
             fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 0.5f, 1.0f));
         }
         fw::debug::drawFont(width - 330, y, m_texts[i].m_str);
@@ -9705,9 +9894,9 @@ void TodoManager::add(ITodo* (*exec)(), const Param& param) {
     float frame = FrameManager::getPtr()->getFrame();
     updateAdd();
     m_items.push_back(TodoItem(frame, exec, exec(), param));
-    long next = pad_8c20;
+    long next = m_runCount;
     m_items[next].m_todo->doit(m_items[next].m_param);
-    pad_8c20++;
+    m_runCount++;
 }
 
 // 1.0.0's SeqManager::login
@@ -9871,30 +10060,37 @@ void DataManager::login() {
     }
 }
 
+DataManager::OfsInfo::OfsInfo(const char* name)
+    : m_name(name), pad_50(mm::Mat44::identity), pad_90(mm::Mat44::identity), m_srcMat(mm::Mat44::identity),
+      m_srcRot(mm::Vec3::zero), m_desMat(mm::Mat44::identity), m_desRot(mm::Vec3::zero) {}
+
+inline DataManager::OfsInfo* DataManager::createScene(const char* name) {
+    OfsInfo* info = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) OfsInfo(name);
+    m_scenes.push_back(info);
+    return info;
+}
+
 void DataManager::updateCurrent() {
     if (strcmp(m_sceneName.m_str, m_currentName.m_str) == 0) {
         return;
     }
     m_current = searchScene(m_sceneName.m_str);
+    // Switch 2 copies the name on each path (the found path's copy is a tail call)
+    if (m_current) {
+        m_currentName = m_sceneName;
+        return;
+    }
+    m_current = createScene(m_sceneName.m_str);
     if (!m_current) {
-        m_current = createScene(m_sceneName.m_str);
-        if (!m_current) {
-            return;
-        }
-        if (m_flags & 1) {
-            m_current->m_srcMat = m_ofsMat;
-            m_current->m_srcRot.y = m_ofsRot.y;
-            m_current->m_desMat = m_ofsMat;
-            m_current->m_desRot.y = m_ofsRot.y;
-        }
+        return;
+    }
+    if (m_flags & 1) {
+        m_current->m_srcMat = m_ofsMat;
+        m_current->m_srcRot.y = m_ofsRot.y;
+        m_current->m_desMat = m_ofsMat;
+        m_current->m_desRot.y = m_ofsRot.y;
     }
     m_currentName = m_sceneName;
-}
-
-DataManager::OfsInfo* DataManager::createScene(const char* name) {
-    OfsInfo* info = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) OfsInfo(name);
-    m_scenes.push_back(info);
-    return info;
 }
 
 inline void DataManager::setupScene() {
@@ -10429,12 +10625,12 @@ void EnvManager::playVignette(int num, int farNum) {
 // the message numbers are compared as numbers: no evidence names MSG_TYPE's enumerators yet
 void EnvManager::OnEventProc(event::MSG_TYPE msg) {
     switch (msg) {
+    case 1:
+        login();
+        break;
     case 4:
     case 12:
         clear();
-        break;
-    case 1:
-        login();
         break;
     case 14:
         update();
@@ -10444,6 +10640,8 @@ void EnvManager::OnEventProc(event::MSG_TYPE msg) {
         break;
     }
 }
+
+CamEvaPlayer::CamEvaPlayer() : m_cam(nullptr), m_rcha(nullptr), m_frame(0.0f), m_nearFarId(0), m_pos(mm::Vec3::zero) {}
 
 CamEvaPlayer::~CamEvaPlayer() {
     if (m_rcha) {
@@ -10462,9 +10660,9 @@ void CamEvaPlayer::play(CamBase* cam, void* data, const mm::Vec3& pos) {
     m_cam = cam;
     m_rcha = rcha;
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
-    pad_18 = 0;
+    m_frame = 0.0f;
     m_pos = pos;
-    pad_30 = 0;
+    m_nearFarId = 0;
 }
 
 CamEvaPlayerEff::~CamEvaPlayerEff() {
@@ -10488,7 +10686,7 @@ void CamEvaPlayerEff::play(void* data) {
 
 void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4, float p5, int frame, bool flag,
                       const char* name) {
-    pad_14 |= 3;
+    m_flags |= 3;
     pad_18 = type;
     pad_1c = p0;
     pad_20 = p0;
@@ -10505,7 +10703,7 @@ void DofManager::play(int type, float p0, float p1, float p2, float p3, float p4
 
 void DofManager::stop() {
     unsigned char* fp = Bdat::getFP("EVT_dof");
-    pad_14 = 0;
+    m_flags = 0;
     pad_18 = 1;
     Bdat::uVal val;
     val.ulong = Bdat::getValCheck(fp, "dist", Bdat::getIdTop(fp), 8);
@@ -10659,9 +10857,9 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
     VoiceManager* voice = mm::mtl::Singleton<VoiceManager>::getPtr();
     bool voicePause = (m_pauseBits & 0x3c100a) != 0;
     if (voicePause) {
-        voice->pad_10 |= 4;
+        voice->m_flags |= 4;
     } else {
-        voice->pad_10 &= ~4u;
+        voice->m_flags &= ~4u;
     }
     voice->m_player.pause(voicePause);
     if (voicePause != (voice->m_oneShoter.m_flags & 1)) {
@@ -10674,7 +10872,7 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
             voice->m_oneShoter.m_flags &= ~1u;
         }
     }
-    if (mm::mtl::Singleton<MovieManager>::getPtr()->pad_10 & 4) {
+    if (mm::mtl::Singleton<MovieManager>::getPtr()->m_flags & 4) {
         bool moviePause = (m_pauseBits & 0x38300a) != 0;
         gf::GfMovieManager* movie = mm::mtl::PtrSingleton<gf::GfMovieManager>::sys();
         bool paused = movie->ispause();
@@ -10710,6 +10908,8 @@ void FrameManager::pause(PAUSE_TYPE type, bool enable) {
         }
     }
 }
+
+SeObj::SeObj() : m_flags(0), m_time(0.0f), m_wait(0.0f), m_fadeOutWait(0.0f), m_fadeIn(0.0f), m_fadeOut(0.0f), m_volume(0.0f), m_pan(0.0f) {}
 
 SeObj::~SeObj() {
     if (m_handle.isValid()) {
@@ -10938,38 +11138,38 @@ inline void OutsiderManager::update() {
 void MovieManager::clear() {
     close();
     captureScreen(false);
-    pad_10 = 0;
+    m_flags = 0;
 }
 
 // bit 7: the scene render is in capture mode
 void MovieManager::captureScreen(bool enable) {
     if (enable) {
-        if (!(pad_10 & 0x80)) {
+        if (!(m_flags & 0x80)) {
             ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
             acc.setCaptureMode(true);
-            pad_10 |= 0x80;
+            m_flags |= 0x80;
         }
     } else {
-        if (pad_10 & 0x80) {
+        if (m_flags & 0x80) {
             ml::ScnRenderDrSysParmAcc acc(Manager::get()->m_scn->m_renderDrSys, 0);
             acc.setCaptureMode(false);
-            pad_10 &= ~0x80;
+            m_flags &= ~0x80;
         }
     }
 }
 
 void MovieManager::update() {
-    if ((pad_10 & 0x14) == 0x14) {
+    if ((m_flags & 0x14) == 0x14) {
         if (!mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->isplaying()) {
             stop();
         }
     }
-    if (pad_10 & 0x20) {
+    if (m_flags & 0x20) {
         if (pad_228-- <= 0) {
-            pad_10 &= ~0x20;
+            m_flags &= ~0x20;
         }
     }
-    if (pad_10 & 0x40) {
+    if (m_flags & 0x40) {
         if (pad_22c-- <= 0) {
             close();
         }
@@ -10979,12 +11179,12 @@ void MovieManager::update() {
 // the debug overlay: the preloading movie's file (pad_14) or the playing one's (pad_11c) and its length in frames
 void MovieManager::render() {
     int x = (ml::DevGraph::getRootWidth() - 210) >> 1;
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         fw::debug::drawFontColor(mm::Col4(0.8f, 0.8f, 1.0f, 1.0f));
         fw::debug::drawFont(x + 25, 105, "MOVIE PRELOADING");
         fw::debug::drawFont(x + 150, 105, pad_118 ? "(OBJ)" : "");
         fw::debug::drawFont(x + 25, 120, mm::mtl::Singleton<Extend>::getPtr()->filename(pad_14.m_str));
-    } else if (pad_10 & 4) {
+    } else if (m_flags & 4) {
         fw::debug::drawFontColor(mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
         fw::debug::drawFont(x + 25, 105, "MOVIE PLAYING");
         fw::debug::drawFont(x + 150, 105, pad_118 ? "(OBJ)" : "");
@@ -11040,7 +11240,7 @@ void MovieManager::preload(const char* name, bool obj) {
         close();
         return;
     }
-    if ((pad_10 & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
+    if ((m_flags & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
         return;
     }
     mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->stop();
@@ -11054,7 +11254,7 @@ void MovieManager::preload(const char* name, bool obj) {
         mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->close();
         return;
     }
-    pad_10 = (pad_10 & ~0x43) | 3;
+    m_flags = (m_flags & ~0x43) | 3;
     pad_14 = name;
     pad_118 = obj;
 }
@@ -11076,7 +11276,7 @@ bool MovieManager::isSame(const char* a, const char* b) {
 }
 
 bool MovieManager::isLoading() const {
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         if (mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->isstandby() == false) {
             return true;
         }
@@ -11091,10 +11291,10 @@ void MovieManager::play(const char* name, bool obj, bool arg) {
         clear();
         return;
     }
-    if ((pad_10 & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
+    if ((m_flags & 2) && isSame(pad_14.m_str, name) && pad_118 == obj) {
         mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->play();
         pad_11c = name;
-        pad_10 &= ~2;
+        m_flags &= ~2;
         pad_14 = "";
         pad_118 = false;
     } else {
@@ -11112,34 +11312,34 @@ void MovieManager::play(const char* name, bool obj, bool arg) {
         mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->play();
         pad_11c = name;
     }
-    pad_10 |= 5;
+    m_flags |= 5;
     if (arg) {
-        pad_10 |= 0x10;
+        m_flags |= 0x10;
     } else {
-        pad_10 &= ~0x10;
+        m_flags &= ~0x10;
     }
-    pad_10 &= ~0x60;
+    m_flags &= ~0x60;
     // an object movie has no countdown (the original stores the flags again on this path)
     if (obj) {
-        pad_10 &= ~0x20;
+        m_flags &= ~0x20;
     } else {
         pad_228 = 1;
-        pad_10 |= 0x28;
+        m_flags |= 0x28;
     }
 }
 
 void MovieManager::setScriptFlag(bool enable) {
     if (enable) {
-        pad_10 |= 0x100;
+        m_flags |= 0x100;
     } else {
-        pad_10 &= ~0x100;
+        m_flags &= ~0x100;
     }
 }
 
 bool MovieManager::isLoadedAuto(const char* name, bool obj) const {
     mm::mtl::FixStr<256> path;
     makePath(path, name);
-    if (pad_10 & 2) {
+    if (m_flags & 2) {
         if (strcmp(pad_14.m_str, path.m_str) == 0 && pad_118 == obj) {
             return mm::mtl::PtrSingleton<gf::GfMovieManager>::sys()->isstandby();
         }
@@ -11312,10 +11512,10 @@ VoicePlayer::VoicePlayer()
 
 VoiceOneShoter::VoiceOneShoter() : m_flags(0) {}
 
-VoiceManager::VoiceManager() : pad_10(0), pad_14(0) {}
+VoiceManager::VoiceManager() : m_flags(0), pad_14(0) {}
 
 void VoiceManager::preloadAuto(float frame, const char* name) {
-    if (pad_10 & 1) {
+    if (m_flags & 1) {
         const char* path = m_maker.makePath(name);
         if (path != nullptr) {
             m_player.preload(frame, mm::mtl::Singleton<Extend>::getPtr()->wav(path));
@@ -11348,7 +11548,7 @@ void VoiceManager::OnEventProc(event::MSG_TYPE msg) {
         }
         m_oneShoter.m_handles.clear();
         m_oneShoter.m_flags = 0;
-        pad_10 = 0;
+        m_flags = 0;
         break;
     case 7:
     case 8:
@@ -11367,7 +11567,7 @@ void VoiceManager::OnEventProc(event::MSG_TYPE msg) {
         }
         m_oneShoter.m_handles.clear();
         m_oneShoter.m_flags = 0;
-        pad_10 = 0;
+        m_flags = 0;
         break;
     case 14:
         m_player.update();
@@ -11709,7 +11909,7 @@ void Manager::play(const char* name, gf::GF_OBJ_HANDLE* handle, unsigned int wor
                    unsigned int word2, unsigned int word3, const mm::Vec3& pos, float value) {
     m_playHandle = handle;
     pad_288 = word0;
-    pad_28c = word1;
+    m_playScheType = word1;
     pad_290 = word2;
     pad_294 = word3;
     m_languageMode = LANGUAGE_MODE_NONE;
@@ -11867,6 +12067,15 @@ void Manager::bkgHomeMenu(bool enable) {
     if (!enable) {
         mm::mtl::Singleton<CpuManager>::getPtr()->setPause(4, false);
     }
+}
+
+// the key function: emits Manager's table and thunks
+Manager::~Manager() {
+    mm::mtl::Singleton<ScheManager>::getPtr()->clear();
+    mm::mtl::Singleton<ShakeManager>::get().term();
+    mm::mtl::Singleton<MemoryManager>::getPtr()->destroy();
+    ml::WorkCpu::removeBackgroundListener(this);
+    m_scn->getView(-1)->detachWorkEvent(this);
 }
 
 Manager* Manager::create(ml::Scn* scn) {
@@ -12171,6 +12380,13 @@ int SeqManager::end_eff::update(const ICmd::Param& param) {
     return !busy;
 }
 
+SeqInfo::SeqInfo()
+    : pad_0(0), pad_48(0), pad_4c(0), pad_50(0), pad_54(0), pad_58(""), pad_60(0), pad_64(0), pad_68(""), pad_70(0),
+      pad_74(0), pad_78(0), pad_7c(0), pad_80(0), pad_84(0), pad_88(0), pad_90(0), pad_98(0), pad_9c(0), pad_a0(0),
+      pad_a4(0), pad_a8(0), pad_b0(0), pad_b8(0), pad_c0(1), pad_c1(0), pad_c2(0), pad_c3(0), pad_c4(0), pad_c5(0),
+      pad_cc(0), pad_d0(0), pad_d8(0), pad_e0(0), pad_e4(0), pad_e8(0), pad_ec(0), pad_f0(0), pad_f4(0), pad_f8(0),
+      pad_fc(0), pad_100(0), pad_108(""), pad_118(0), pad_120(0), pad_128(0), pad_130(0) {}
+
 SeqInfo::SeqInfo(int id) {
     setup(id);
 }
@@ -12300,112 +12516,117 @@ bool StmPackData::OnFileEvent(ml::EventFileTh* event) {
     return false;
 }
 
+// Switch 2 value-initialises both lists (the cuts' slots are cleared with one memset, the packs' one by one)
+StmPackMemory::StmPackMemory(mtl::ALLOC_HANDLE handle)
+    : m_flags(0), m_handle(handle), m_buffer(nullptr), m_pageNum(0), m_usedPage(0), m_freePage(0), m_cuts(), m_entry(0),
+      m_prio(0), m_entrySize(0), m_room(0), m_readCount(0), m_packs(), m_readPack(0), m_curPack(0) {}
+
 void StmPackMemory::loadStream(const char* name, const char* header, const char* data) {
     Pack* pack = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Pack(name);
     pack->m_header.create(mtl::ALLOC_HANDLE(), header);
     pack->m_data.create(data);
-    pad_5860.push_back(pack);
+    m_packs.push_back(pack);
 }
 
 // not identical yet (4 instructions): ours hoists this+0x5860 into a register, the original indexes [this+i*8, #0x5860]
 StmPackMemory::~StmPackMemory() {
-    pad_5838 = 0;
-    pad_20 = 0;
-    pad_28 = 0;
-    pad_30.clear();
-    mtl::MemManager::deallocate(pad_10, 0, false);
-    for (unsigned long i = 0; i < pad_5860.size(); i++) {
-        Pack* pack = *pad_5860.at(i);
+    m_entry = 0;
+    m_usedPage = 0;
+    m_freePage = 0;
+    m_cuts.clear();
+    mtl::MemManager::deallocate(m_buffer, 0, false);
+    for (unsigned long i = 0; i < m_packs.size(); i++) {
+        Pack* pack = *m_packs.at(i);
         pack->m_data.clear();
         pack->m_header.clear();
         delete pack;
     }
-    pad_5860.clear();
+    m_packs.clear();
 }
 
 void StmPackMemory::update() {
-    if (!(pad_8 & 1)) {
-        for (unsigned long i = 0; i < pad_5860.size(); i++) {
-            if (pad_5860[i]->m_header.isLoading()) {
+    if (!(m_flags & 1)) {
+        for (unsigned long i = 0; i < m_packs.size(); i++) {
+            if (m_packs[i]->m_header.isLoading()) {
                 return;
             }
         }
-        if (!pad_5860[pad_58f0]->m_data.open()) {
+        if (!m_packs[m_curPack]->m_data.open()) {
             return;
         }
-        pad_18 = (mtl::MemManager::maxAllocSize(pad_c) >> 12) - 2;
-        pad_10 = mtl::MemManager::allocate(pad_c, pad_18 * 0x1000, 0x1000, "no name", 0);
-        pad_8 |= 1;
+        m_pageNum = (mtl::MemManager::maxAllocSize(m_handle) >> 12) - 2;
+        m_buffer = mtl::MemManager::allocate(m_handle, m_pageNum * 0x1000, 0x1000, "no name", 0);
+        m_flags |= 1;
     }
-    if (pad_8 & 1) {
+    if (m_flags & 1) {
         freeCut();
-        if (pad_8 & 2) {
+        if (m_flags & 2) {
             if (waitCut()) {
-                pad_8 &= ~2u;
+                m_flags &= ~2u;
             }
         } else {
-            if (pad_8 & 4) {
+            if (m_flags & 4) {
                 return;
             }
             if (loadCut()) {
-                pad_8 |= 2;
+                m_flags |= 2;
             }
         }
     }
 }
 
 bool StmPackMemory::loadCut(void* adr, unsigned long size, unsigned long page, unsigned long& next) {
-    if (!pad_5860[pad_58e8]->m_data.isSuccess()) {
+    if (!m_packs[m_readPack]->m_data.isSuccess()) {
         return false;
     }
-    unsigned long first = pad_5838;
-    int prio = pad_5860[pad_58e8]->m_header.getPrio(pad_5838);
-    unsigned long dataOfs = pad_5860[pad_58e8]->m_header.getDataOfs(pad_5838);
-    unsigned long dataSize = pad_5860[pad_58e8]->m_header.getDataSize(pad_5838);
-    pad_5848 = dataSize;
-    pad_5850 = size;
+    unsigned long first = m_entry;
+    int prio = m_packs[m_readPack]->m_header.getPrio(m_entry);
+    unsigned long dataOfs = m_packs[m_readPack]->m_header.getDataOfs(m_entry);
+    unsigned long dataSize = m_packs[m_readPack]->m_header.getDataSize(m_entry);
+    m_entrySize = dataSize;
+    m_room = size;
     if (dataSize >= size) {
         return false;
     }
-    unsigned long count = pad_5860[pad_58e8]->m_header.getCount();
-    for (unsigned long i = pad_5838 + 1; i < count; i++) {
-        if (prio != pad_5860[pad_58e8]->m_header.getPrio(i)) {
+    unsigned long count = m_packs[m_readPack]->m_header.getCount();
+    for (unsigned long i = m_entry + 1; i < count; i++) {
+        if (prio != m_packs[m_readPack]->m_header.getPrio(i)) {
             break;
         }
-        unsigned long end = pad_5860[pad_58e8]->m_header.getDataOfs(i) +
-                            pad_5860[pad_58e8]->m_header.getDataSize(i) - dataOfs;
+        unsigned long end = m_packs[m_readPack]->m_header.getDataOfs(i) +
+                            m_packs[m_readPack]->m_header.getDataSize(i) - dataOfs;
         if (end >= size) {
             break;
         }
-        pad_5838 = i;
+        m_entry = i;
         dataSize = end;
     }
     unsigned long pageEnd = page + (dataSize >> 12) + 1;
-    loadCut(adr, dataSize, first, pad_5838, page, pageEnd, prio);
+    loadCut(adr, dataSize, first, m_entry, page, pageEnd, prio);
     next = pageEnd;
-    pad_5838++;
+    m_entry++;
     return true;
 }
 
 void StmPackMemory::loadCut(void* adr, unsigned long size, unsigned long first, unsigned long last,
                             unsigned long pageStart, unsigned long pageEnd, int prio) {
-    unsigned long dataOfs = pad_5860[pad_58e8]->m_header.getDataOfs(first);
-    pad_5860[pad_58e8]->m_data.read(adr, size, dataOfs);
-    StmPackRes res(adr, size, dataOfs, first, last, pageStart, pageEnd, prio, pad_5858, pad_58e8);
-    pad_5858++;
-    pad_30.push_back(res);
+    unsigned long dataOfs = m_packs[m_readPack]->m_header.getDataOfs(first);
+    m_packs[m_readPack]->m_data.read(adr, size, dataOfs);
+    StmPackRes res(adr, size, dataOfs, first, last, pageStart, pageEnd, prio, m_readCount, m_readPack);
+    m_readCount++;
+    m_cuts.push_back(res);
 }
 
 void* StmPackMemory::adr(const char* name, unsigned long* size) {
-    for (StmPackRes* it = pad_30.begin(); it != pad_30.end(); ++it) {
-        if (!it->isLoading() && it->pad_50 == pad_58f0) {
-            for (unsigned long i = it->pad_28; i <= it->pad_30; i++) {
-                if (strcmp(name, pad_5860[pad_58f0]->m_header.getPath(i)) == 0) {
-                    it->pad_0++;
+    for (StmPackRes* it = m_cuts.begin(); it != m_cuts.end(); ++it) {
+        if (!it->isLoading() && it->m_pack == m_curPack) {
+            for (unsigned long i = it->m_first; i <= it->m_last; i++) {
+                if (strcmp(name, m_packs[m_curPack]->m_header.getPath(i)) == 0) {
+                    it->m_refCount++;
                     if (size != nullptr) {
-                        *size = pad_5860[pad_58f0]->m_header.getDataSize(i);
+                        *size = m_packs[m_curPack]->m_header.getDataSize(i);
                     }
-                    return it->getFileAdr(pad_5860[pad_58f0]->m_header.getDataOfs(i));
+                    return it->getFileAdr(m_packs[m_curPack]->m_header.getDataOfs(i));
                 }
             }
         }
@@ -12416,18 +12637,18 @@ void* StmPackMemory::adr(const char* name, unsigned long* size) {
 void StmPackMemory::render(const mm::Rect<int>& rect, float alpha) {}
 
 void StmPackMemory::free(void* p, int) {
-    for (StmPackRes* it = pad_30.begin(); it != pad_30.end(); ++it) {
-        if (!(it->pad_4 & 1) && it->pad_10 <= reinterpret_cast<unsigned long>(p) &&
-            reinterpret_cast<unsigned long>(p) < it->pad_10 + it->pad_18) {
-            it->pad_4 |= 2;
-            it->pad_0--;
+    for (StmPackRes* it = m_cuts.begin(); it != m_cuts.end(); ++it) {
+        if (!(it->m_flags & 1) && it->m_adr <= reinterpret_cast<unsigned long>(p) &&
+            reinterpret_cast<unsigned long>(p) < it->m_adr + it->m_size) {
+            it->m_flags |= 2;
+            it->m_refCount--;
             return;
         }
     }
 }
 
 bool StmPackMemory::isLoadingPrio(float prio) const {
-    if (pad_58e8 <= pad_58f0 && pad_5840 <= prio) {
+    if (m_readPack <= m_curPack && m_prio <= prio) {
         return true;
     }
     return false;
@@ -12435,8 +12656,8 @@ bool StmPackMemory::isLoadingPrio(float prio) const {
 
 // the original checks the index twice: a first lookup's value is unused
 bool StmPackMemory::isFailure() const {
-    pad_5860[pad_58e8];
-    return pad_5860[pad_58e8]->m_data.pad_90 == nullptr;
+    m_packs[m_readPack];
+    return m_packs[m_readPack]->m_data.pad_90 == nullptr;
 }
 
 }  // namespace event
@@ -12677,7 +12898,7 @@ void Scheduler::func_item_loop(gf::GfObj* obj) {
     m_actFunc = nullptr;
 }
 
-ScheManager::ScheManager() : pad_10(0) {}
+ScheManager::ScheManager() : m_eventSteps(0) {}
 
 // a scheduler for handle's object: a running one is replaced by a new one that keeps its flags and ids
 void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
@@ -12697,6 +12918,82 @@ void ScheManager::push(gf::GF_OBJ_HANDLE* handle, unsigned int type) {
     Scheduler* scheduler =
         new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0) Scheduler(handle, type);
     m_schedulers.push_back(scheduler);
+}
+
+void ScheManager::update() {
+    if (mm::mtl::Singleton<FrameManager>::getPtr()->frameInfo().m_step > 0.0f) {
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            (*it)->exec();
+        }
+    }
+    // the schedulers whose action chain has ended go, one at a time
+    while (m_schedulers.size() != 0) {
+        Scheduler** it = m_schedulers.begin();
+        for (; it != m_schedulers.end(); ++it) {
+            if (!(*it)->m_actFunc) {
+                break;
+            }
+        }
+        if (it == m_schedulers.end()) {
+            return;
+        }
+        delete *it;
+        *it = nullptr;
+        m_schedulers.erase(it);
+    }
+}
+
+void ScheManager::OnEventProc(MSG_TYPE msg) {
+    switch (msg) {
+    case 1: {
+        Manager* manager = mm::mtl::PtrSingleton<Manager>::sys();
+        if (manager->m_playHandle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            push(manager->m_playHandle, manager->m_playScheType);
+        }
+        gf::GF_OBJ_HANDLE* leader = gf::GfGameParty::getLeader();
+        if (leader != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            push(leader, 0);
+        }
+        m_eventSteps = 0;
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            Scheduler* scheduler = *it;
+            if (gf::GfObjUtil::getObj(scheduler->m_handle) != nullptr && scheduler->m_actFunc == &Scheduler::func_stanby) {
+                scheduler->m_turnFunc = &Scheduler::func_fld2evt;
+            }
+        }
+        m_eventSteps |= 1;
+        break;
+    }
+    case 7:
+        if (m_eventSteps & 2) {
+            return;
+        }
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            Scheduler* scheduler = *it;
+            if (gf::GfObjUtil::getObj(scheduler->m_handle) != nullptr && scheduler->m_actFunc == &Scheduler::func_stanby) {
+                scheduler->m_lookFunc = &Scheduler::func_evt2idle;
+            }
+        }
+        m_eventSteps |= 2;
+        break;
+    case 12:
+        if (m_eventSteps & 4) {
+            return;
+        }
+        for (Scheduler** it = m_schedulers.begin(); it != m_schedulers.end(); ++it) {
+            Scheduler* scheduler = *it;
+            if (gf::GfObjUtil::getObj(scheduler->m_handle) != nullptr) {
+                scheduler->m_lookFunc = nullptr;
+                scheduler->m_turnFunc = nullptr;
+                scheduler->m_actFunc = &Scheduler::func_evt2fld;
+            }
+        }
+        m_eventSteps |= 4;
+        break;
+    case 15:
+        update();
+        break;
+    }
 }
 
 }  // namespace event

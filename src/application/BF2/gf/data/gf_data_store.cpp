@@ -51,6 +51,8 @@ void GfDataStore::setupOptionData(const SDataOption& option) {
     }
 }
 
+void GfDataStore::fn_7100273150() {}
+
 void SSoundUiOption::clear() {
     GfMasterVolume volume;
     m_gamma = 128;

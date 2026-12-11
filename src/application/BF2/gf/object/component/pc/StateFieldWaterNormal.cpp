@@ -199,7 +199,7 @@ void StateFieldWaterNormal::update(GfComBehaviorPc* behavior, const fw::UpdateIn
     GfObj* target = StateUtilField::getAccessTarget(*behavior);
     if (target != nullptr && property->m_inputFlags[0]) {
         MsgPcFieldGetAccessType msg;
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, msg);
+        behavior->getObj()->sendMessage(target, msg);
         if (msg.m_type == 4) {
             requestState(0x1D);
         }
@@ -236,7 +236,7 @@ void StateFieldWaterNormal::procMsgPcFieldWaterWarp(GfComBehaviorPc* behavior, f
                                                     MsgPcFieldWaterWarp& msg) {
     GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
     MsgPcGetState getState;
-    behavior->recieveMessage(static_cast<GfObj*>(behavior->m_owner), getState);
+    behavior->recieveMessage(behavior->getObj(), getState);
     if (getState.m_state == 0x14 && StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD_WATERHOLE_00)) {
         msg.m_accepted = true;
         requestState(0x1E);
@@ -329,7 +329,7 @@ void StateFieldWaterDive::procMsgPcFieldRelaySurvive(GfComBehaviorPc* behavior, 
 void StateFieldWaterPrepareWarp::enter(GfComBehaviorPc* behavior, ai::State*) {
     if (GfObj* target = StateUtilField::getAccessTarget(*behavior)) {
         MsgPcFieldNotifyAction msg(0);
-        static_cast<GfObj*>(behavior->m_owner)->sendMessage(target, msg);
+        behavior->getObj()->sendMessage(target, msg);
     }
     StateUtilField::setAccessFlag(*behavior, false);
     StateUtilField::setSpecialActStatus(*behavior, true);
@@ -818,7 +818,7 @@ void StateFieldWaterDeadIdle::update(GfComBehaviorPc* behavior, const fw::Update
     GfComPropertyPc* property = behavior->m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     if (property->m_status.get()->m_hp != 0) {
         MsgObjectNotifyHealHp msg;
-        GfObj* obj = static_cast<GfObj*>(behavior->m_owner);
+        GfObj* obj = behavior->getObj();
         obj->sendMessage(obj, msg);
     }
 }

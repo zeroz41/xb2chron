@@ -290,7 +290,7 @@ void GfMenuObjMercenaryTop::initialize() {
             GfMenuObjQuestReward::OpenParam reward;
             reward.m_number = m_rewardNumber;
             reward.m_handle = mis.searchChild("LAY_mis_sel_detail_reward");
-            reward.pad_C = 1;
+            reward.m_kind = 1;
             GfMenuObjQuestReward::create(m_callContext, reward, true);
         }
         GfMenuMissionAdapter::createFromReferenceMission(mis.searchChild("TXT_mis_sel_detail_info"), 2, 0, false);

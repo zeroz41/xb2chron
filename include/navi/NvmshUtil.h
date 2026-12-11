@@ -77,6 +77,8 @@ public:
     NvmshUtilColi();
     // clears the attribute bits when clear is set, else sets them
     void setAttr(bool clear, unsigned int attr);
+    // after a hit (m_hitNum set): m_adj and m_conect for the navi hit
+    void setupGrpInfo();
     bool testPointRadius(NvmshColiResult* result);
     bool testWideAreaOldMeshPointRay(NvmshColiResult* result, const _NaviStMeshId* id);
     bool treePointRay(const _NvMhMeshTree* tree);

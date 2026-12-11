@@ -16,6 +16,10 @@ namespace anm {
 // ReferenceObject's destructor, not at this one. The fields' names are ReferenceObject's (not the original's).
 class AnimationObject {
 public:
+    AnimationObject() = default;
+    // ReferenceObject's: counted from 0 (MirrorAnimation's constructor shows it inline)
+    explicit AnimationObject(mm::mtl::IAllocator* pAllocator)
+        : m_refCount(0), m_refEnable(0xFFFF), m_pAllocator(pAllocator) {}
     virtual ~AnimationObject() {}
     // ReferenceObject's (Pose's constructor counts its skeleton so)
     void addRef() const {

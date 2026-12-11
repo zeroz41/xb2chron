@@ -1,6 +1,8 @@
 #ifndef CLASSES_ML_DRRESMDOSEAMWRKLIGHT_H
 #define CLASSES_ML_DRRESMDOSEAMWRKLIGHT_H
 
+#include "ml/DrResMdoSeamMemMan.h"
+
 namespace ml {
 class DrEnvironmentObj;
 class DrResMdoSeamMemObj;
@@ -20,8 +22,9 @@ struct MdsSeamLgtMapData {
 };
 
 // table 0x7100B7DB70
-// The field names are not the original's.
-class DrResMdoSeamWrkLight {
+// The field names are not the original's. 0x8/0x10 are DrResChankList node links (a base, as in DrResMdoSeamWrkEnv:
+// the constructor zeroes them before it stores the table).
+class DrResMdoSeamWrkLight : public DrResChankList<DrResMdoSeamWrkLight>::Node {
 public:
     DrResMdoSeamWrkLight();
     virtual ~DrResMdoSeamWrkLight();  // slot 0
@@ -32,8 +35,6 @@ public:
 
     static float SEAM_LIGHT_READ_CHECK;
 
-    DrResMdoSeamWrkLight* m_prev;     // 0x08: list links, zeroed by the constructor
-    DrResMdoSeamWrkLight* m_next;     // 0x10
     const MdsSeamLgtMapData* m_data;  // 0x18: setupWork's argument
     DrEnvironmentObj* m_envObj;       // 0x20: made by setupWork from m_memObj's data, released by release
     DrResMdoSeamMemObj* m_memObj;     // 0x28

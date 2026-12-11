@@ -26,6 +26,9 @@ public:
     // closes the menu a context opened
     static void close(GfMenuCallContext* context);
     static void openEnemy(GfMenuCallContext* context, const OpenEnemyParam& param);
+    // Switch 2: openEnemy for a wave-battle enemy (the same code; its adapters are GfMenuWaveEnemyAdapter's, kinds
+    // 1, 3, 5 and 6 for openEnemy's 2, 5, 0x20 and 0x21); GfWaveBattleMenuContexts::fn_710055F8C0 calls it
+    static void fn_7100521530(GfMenuCallContext* context, const OpenEnemyParam& param);
     static void openOther(GfMenuCallContext* context, const OpenOtherParam& param);
     static void openSymbol(GfMenuCallContext* context, const OpenSymbolParam& param);
     // show or hide the attached objects 0x11 (the whole menu), 0xD (the other root), 0xE (the symbol root)

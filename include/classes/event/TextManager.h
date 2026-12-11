@@ -13,9 +13,8 @@ namespace event {
 // table 0x7100B3D650; base at 0x0 event::IManager, base at 0x8 mm::mtl::Singleton<event::TextManager>
 class TextManager : public IManager, public mm::mtl::Singleton<TextManager> {
 public:
-    // inlined into every Singleton<TextManager>::getPtr (no out-of-line copy)
-    TextManager()
-        : m_flags(0), pad_14(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {}
+    // out of line on Switch 2 (0x710010D630, which the Singleton<TextManager>::getPtr copies call)
+    TextManager();
     virtual ~TextManager() {}  // slot 0
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2
     void clear();

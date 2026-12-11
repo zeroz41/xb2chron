@@ -32,13 +32,9 @@ public:
             bool m_cached;                         // 0xa: dirtyCache clears it
             bool m_matched;                        // 0xb
         };
-        // 1.0.0's symbols have it out of line (3.0.1 inlines it into createBdatInfos, which pushes BdatInfo(0)):
-        // every field zero but the conditions' m_matched, then create when an id is given
-        BdatInfo(unsigned short bdatId) : m_lodId(0), m_fadeInTime(0.0f), m_fadeOutTime(0.0f), m_bdatId(0) {
-            if (bdatId != 0) {
-                create(bdatId);
-            }
-        }
+        // out of line (Switch 2's createBdatInfos calls it, pushing BdatInfo(0)): every field zero but the conditions'
+        // m_matched, then create when an id is given
+        BdatInfo(unsigned short bdatId);
         ~BdatInfo() { dispose(); }
         void create(unsigned short bdatId);
         void dispose();

@@ -30,6 +30,8 @@
 #include "classes/gf/GfMenuCallContext.h"
 #include "gf/GfObjInfo.h"
 #include "plugin/Bdat.h"
+#include "classes/gf/FootStepPlugin.h"
+#include "classes/gf/GfAllocator.h"
 #include "classes/gmk/GmkBattleLock.h"
 #include "classes/gmk/GmkRoutedEnemy.h"
 #include "classes/gf/GfStateBase.h"
@@ -76,8 +78,8 @@ mm::mtl::RTTI GfComBehaviorEnemy::m_rtti("GfComBehaviorEnemy", &GfComBehavior::m
 
 void GfFieldEnemySensor::createBy_CHR_EnArrange() {
     unsigned char* fp = GfDataBdat::getFP(BDAT_CHR_EnArrange);
-    int id = pad_54;
-    if (pad_60 & 1) {
+    int id = m_info.m_enArrangeId;
+    if (m_detects & 1) {
         int range = Bdat::getValCheckU16(fp, "SearchRange", id);
         if (range != 0) {
             m_rangeSq = range * range;
@@ -85,7 +87,7 @@ void GfFieldEnemySensor::createBy_CHR_EnArrange() {
             m_cosHalfAngle = cosf(angle * 0.5f);
         }
     }
-    if (pad_60 & 2) {
+    if (m_detects & 2) {
         int radius = Bdat::getValCheckU8(fp, "SearchRadius", id);
         if (radius != 0) {
             m_radiusSq = radius * radius;
@@ -405,7 +407,7 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
             pad_54e4 = true;
             MsgObjectDamage damage(1, 0);
             damage.pad_2c[2] = 1;
-            sender->sendMessage(static_cast<GfObj*>(m_owner), damage);
+            sender->sendMessage(getObj(), damage);
         }
         return true;
     case MsgObjectGetVelocity::ID:
@@ -464,21 +466,21 @@ void GfComBehavior::changeLayer(unsigned int, unsigned int) {}
 void GfComBehavior::procAnimCallback(GfComAsm*, const CallBackCache&) {}
 
 gmk::AGmkBase* GfComBehaviorEnemy::getBindedGmkInst() const {
-    return gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    return gmk::getBindedGmkInst(getObj()->m_handle);
 }
 
 const fw::Transform& GfComBehaviorEnemy::getTransform() const {
-    GfComTransform* transform = static_cast<GfObj*>(m_owner)->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComTransform* transform = getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     return transform->getFrame()->getWorldTransform();
 }
 
 bool GfComBehaviorEnemy::isFly() const {
-    DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+    DataParamAcc acc(getObj()->m_handle);
     return acc.getSDataEnemy()->m_actType == 3;
 }
 
 bool GfComBehaviorEnemy::isWater() const {
-    DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+    DataParamAcc acc(getObj()->m_handle);
     return acc.getSDataEnemy()->m_actType == 1;
 }
 
@@ -512,7 +514,7 @@ void GfComBehaviorEnemy::createMenuObj() {
     m_menuContext = GfMenuCallContext::create();
     GfMenuObjTargetInfo::OpenEnemyParam param;
     MenuOffset& offset = param.m_offset;
-    param.m_obj = static_cast<GfObj*>(m_owner)->m_handle;
+    param.m_obj = getObj()->m_handle;
     int offsetId = GfGameUtil::getUiOffsetId(param.m_obj);
     offset.m_bone = nullptr;
     offset.m_offset = mm::Vec3::zero;
@@ -558,7 +560,7 @@ bool GfComBehaviorEnemy::isFlyInsect() const {
         return false;
     }
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
-    GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
+    GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
     if (setup->m_actMoveId == 0) {
         return false;
     }
@@ -570,7 +572,7 @@ bool GfComBehaviorEnemy::isFlyCircle() const {
         return false;
     }
     unsigned char* fp = GfDataBdat::getFP(BDAT_FLD_ENActMove);
-    GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
+    GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
     if (setup->m_actMoveId == 0) {
         return false;
     }
@@ -578,12 +580,12 @@ bool GfComBehaviorEnemy::isFlyCircle() const {
 }
 
 unsigned int GfComBehaviorEnemy::getBdatId_CHR_EnArrange() const {
-    GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
+    GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
     return setup->m_enArrangeId;
 }
 
 bool GfComBehaviorEnemy::getGmkBattleLockInfo(int& setId, int& lockId) const {
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr) {
         return false;
     }
@@ -608,11 +610,11 @@ void GfComBehaviorEnemy::disposeMenuObj() {
 
 void GfComBehaviorEnemy::createBehField() {
     m_field.dispose();
-    GF_OBJ_HANDLE* handle = static_cast<GfObj*>(m_owner)->m_handle;
+    GF_OBJ_HANDLE* handle = getObj()->m_handle;
     const GfObjSetupEnemy* setup = getEnemySetup(handle);
     GfBehaviorEnemyField::CreateInfo info;
     info.m_owner = this;
-    info.m_handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.m_handle = getObj()->m_handle;
     {
         const GfComCollider* collider = m_owner->getComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER);
         mm::Vec3 min;
@@ -638,7 +640,7 @@ void GfComBehaviorEnemy::createBehField() {
         info.m_height = 2.0f;
     }
     {
-        DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+        DataParamAcc acc(getObj()->m_handle);
         info.m_actType = acc.getSDataEnemy()->m_actType;
     }
     m_field.create(info);
@@ -688,7 +690,7 @@ void GfComBehaviorEnemy::moveProc(mm::Vec3& dir) {
 }
 
 void GfComBehaviorEnemy::rotProc(float rotY) {
-    GfComTransform* transform = static_cast<GfObj*>(m_owner)->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    GfComTransform* transform = getObj()->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     mm::Quat& q = transform->getFrame()->getWorldTransformForWrite().rotation;
     float half = rotY * 0.5f;
     float s = ::sinf(half);
@@ -704,7 +706,7 @@ void GfComBehaviorEnemy::rotProc(float rotY) {
 void GfComBehaviorEnemy::execTurnCmd(float rotY) {
     getTransform();
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
-    info.handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.handle = getObj()->m_handle;
     info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
     info.pad_c = m_field.pad_30;
     m_turnCmd.create(info);
@@ -715,7 +717,7 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY) {
 
 void GfComBehaviorEnemy::execTurnCmd(float rotY, float speed, float threshold, float delay) {
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
-    info.handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.handle = getObj()->m_handle;
     info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
     info.pad_c = threshold;
     info.pad_14 = speed;
@@ -729,7 +731,7 @@ void GfComBehaviorEnemy::execTurnCmd(float rotY, float speed, float threshold, f
 void GfComBehaviorEnemy::execTurnCmdAccurately(float rotY) {
     getTransform();
     TFieldExecCmdTurn<GfComAsm>::CreateInfo info;
-    info.handle = static_cast<GfObj*>(m_owner)->m_handle;
+    info.handle = getObj()->m_handle;
     info.pad_8 = m_field.m_localSteer.getCurAngle() + rotY;
     info.pad_c = 0.0f;
     m_turnCmd.create(info);
@@ -755,16 +757,16 @@ bool GfComBehaviorEnemy::isOtherMemberHome() const {
     if (!m_field.pad_37) {
         return false;
     }
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr || gmk->getGmkType() != T::TYPE) {
         return false;
     }
     const T* members = static_cast<const T*>(gmk);
-    GF_OBJ_HANDLE* self = static_cast<GfObj*>(m_owner)->m_handle;
+    GF_OBJ_HANDLE* ownHandle = getObj()->m_handle;
     unsigned int num = members->getGobInstNum();
     for (unsigned int i = 0; i < num; i++) {
         GF_OBJ_HANDLE* handle = members->getGobInst(i);
-        if (self == handle) {
+        if (ownHandle == handle) {
             continue;
         }
         GfObjAcc acc(handle);
@@ -782,10 +784,10 @@ bool GfComBehaviorEnemy::isOtherMemberHome() const {
 
 void GfComBehaviorEnemy::updateField(const fw::UpdateInfo& info) {
     m_field.update(info.m_deltaTime);
-    GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+    GfObjAcc acc(getObj()->m_handle);
     if (acc.isEnemyBlade()) {
         GF_OBJ_HANDLE* driverHandle = btl::CharacterManager::sys()
-                                          ->GetCharacterConst(static_cast<GfObj*>(m_owner)->m_handle)
+                                          ->GetCharacterConst(getObj()->m_handle)
                                           ->GetCharacterParameterConst(true)
                                           ->m_driverHandle;
         const btl::BattleCharacter* driver = btl::CharacterManager::sys()->GetCharacterConst(driverHandle);
@@ -802,7 +804,7 @@ void GfComBehaviorEnemy::updateInvincible() {
     bool invincible;
     bool target;
     {
-        DataParamAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+        DataParamAcc acc(getObj()->m_handle);
         if (!acc.isEnbaleTarget()) {
             target = false;
             invincible = true;
@@ -815,7 +817,7 @@ void GfComBehaviorEnemy::updateInvincible() {
                 invincible = true;
                 break;
             default: {
-                gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+                gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
                 if (gmk == nullptr) {
                     target = true;
                     invincible = false;
@@ -823,8 +825,8 @@ void GfComBehaviorEnemy::updateInvincible() {
                 }
                 switch (gmk->getGmkType()) {
                 case gmk::GmkEnemy::TYPE: {
-                    int lockId = m_field.m_sensor.pad_58;
-                    int lockIndex = m_field.m_sensor.pad_5c;
+                    int lockId = m_field.m_sensor.m_info.m_lockId;
+                    int lockIndex = m_field.m_sensor.m_info.m_lockIndex;
                     if (lockId >= 0 && lockIndex >= 0 && !pad_550c) {
                         target = true;
                         invincible = true;
@@ -848,14 +850,14 @@ void GfComBehaviorEnemy::updateInvincible() {
             }
         }
     }
-    GfObj* obj = static_cast<GfObj*>(m_owner);
+    GfObj* obj = getObj();
     if (target) {
-        obj->pad_110 |= 4;
+        obj->m_attribute |= 4;
     } else {
-        obj->pad_110 &= ~4;
+        obj->m_attribute &= ~4;
     }
     m_field.pad_52a8 = target;
-    GfObjUtil::setInvincible(static_cast<GfObj*>(m_owner)->m_handle, invincible, false);
+    GfObjUtil::setInvincible(getObj()->m_handle, invincible, false);
 }
 
 void GfComBehaviorEnemy::setStateId(enemy::STATE_ID state) {
@@ -866,12 +868,12 @@ void GfComBehaviorEnemy::setStateId(enemy::STATE_ID state) {
         m_field.m_pitchRoll.pad_30 = true;
         m_field.m_pitchRoll.pad_31 = true;
         GfObjSetupEnemy* setup =
-            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle)->m_setup);
+            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
         btl::SirenBattleManager* siren = btl::SirenBattleManager::sys();
         if (siren->m_params[0].m_arrangeID != setup->m_enArrangeId &&
             siren->m_params[1].m_arrangeID != setup->m_enArrangeId) {
-            static_cast<GfObj*>(m_owner)->pad_110 |= 4;
-            GfObjUtil::setInvincible(static_cast<GfObj*>(m_owner)->m_handle, false, false);
+            getObj()->m_attribute |= 4;
+            GfObjUtil::setInvincible(getObj()->m_handle, false, false);
         }
         if (m_field.pad_37) {
             reqChangeBattleToOtherMember<gmk::GmkEnemy>();
@@ -883,16 +885,16 @@ void GfComBehaviorEnemy::setStateId(enemy::STATE_ID state) {
 
 template <typename T>
 void GfComBehaviorEnemy::reqChangeBattleToOtherMember() const {
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr || gmk->getGmkType() != T::TYPE) {
         return;
     }
     const T* members = static_cast<const T*>(gmk);
-    GF_OBJ_HANDLE* self = static_cast<GfObj*>(m_owner)->m_handle;
+    GF_OBJ_HANDLE* ownHandle = getObj()->m_handle;
     unsigned int num = members->getGobInstNum();
     for (unsigned int i = 0; i < num; i++) {
         GF_OBJ_HANDLE* handle = members->getGobInst(i);
-        if (self == handle) {
+        if (ownHandle == handle) {
             continue;
         }
         GfObjAcc acc(handle);
@@ -912,16 +914,16 @@ bool GfComBehaviorEnemy::isOtherMemberBattle() const {
     if (!m_field.pad_37) {
         return false;
     }
-    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+    gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
     if (gmk == nullptr || gmk->getGmkType() != T::TYPE) {
         return false;
     }
     const T* members = static_cast<const T*>(gmk);
-    GF_OBJ_HANDLE* self = static_cast<GfObj*>(m_owner)->m_handle;
+    GF_OBJ_HANDLE* ownHandle = getObj()->m_handle;
     unsigned int num = members->getGobInstNum();
     for (unsigned int i = 0; i < num; i++) {
         GF_OBJ_HANDLE* handle = members->getGobInst(i);
-        if (self == handle) {
+        if (ownHandle == handle) {
             continue;
         }
         GfObjAcc acc(handle);
@@ -935,7 +937,7 @@ bool GfComBehaviorEnemy::isOtherMemberBattle() const {
 void GfComBehaviorEnemy::onPopped() {
     createBehField();
     GfObjSetupEnemy* setup = nullptr;
-    GFOBJ_INFO* info = GfObjManager::getObjInfo(static_cast<GfObj*>(m_owner)->m_handle);
+    GFOBJ_INFO* info = GfObjManager::getObjInfo(getObj()->m_handle);
     if (info != nullptr && info->m_setup != nullptr && info->m_setup->m_type == info->m_obj->m_type &&
         info->m_obj->m_type == 5) {
         setup = mm::mtl::rttiCast<GfObjSetupEnemy>(info->m_setup);
@@ -946,11 +948,11 @@ void GfComBehaviorEnemy::onPopped() {
     if (siren->m_params[0].m_arrangeID == arrangeId || siren->m_params[1].m_arrangeID == arrangeId) {
         state = static_cast<enemy::STATE_ID>(0);
     } else {
-        GfObjAcc acc(static_cast<GfObj*>(m_owner)->m_handle);
+        GfObjAcc acc(getObj()->m_handle);
         if (acc.isEnemyBlade()) {
             state = static_cast<enemy::STATE_ID>(15);
         } else {
-            gmk::AGmkBase* gmk = gmk::getBindedGmkInst(static_cast<GfObj*>(m_owner)->m_handle);
+            gmk::AGmkBase* gmk = gmk::getBindedGmkInst(getObj()->m_handle);
             if (gmk == nullptr) {
                 state = static_cast<enemy::STATE_ID>(1);
                 if (setup->pad_b2) {
@@ -1016,7 +1018,7 @@ void GfComBehaviorEnemy::reqChangeBattleAfterIdle() {
 
 void GfComBehaviorEnemy::procAnimCallback(GfComAsm* asmCom, const CallBackCache& cache) {
     MsgObjectNotifyAsmCallback msg(asmCom, cache.m_event);
-    GfStateBase::MessageEvent event = {static_cast<GfObj*>(m_owner), &msg};
+    GfStateBase::MessageEvent event = {getObj(), &msg};
     m_hfsm.execEvent(&event);
 }
 
@@ -1046,6 +1048,10 @@ void TFieldExecCmdTurn<T>::applyDeltaRotY(GfComTransform& transform, float dt) {
 
 // TFieldExecCmdTurn<GfComAsm>::update's (not written yet)
 template void TFieldExecCmdTurn<GfComAsm>::applyDeltaRotY(GfComTransform& transform, float dt);
+
+Plugin* FootStepPlugin::create() {
+    return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) FootStepPlugin;
+}
 
 }  // namespace gf
 

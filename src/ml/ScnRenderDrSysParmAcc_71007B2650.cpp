@@ -70,13 +70,6 @@
 #include <string.h>
 #include <new>
 
-namespace grlib {
-
-void (*CGLibReleaseObj_plf::s_callRelease[4])(wrkRelease& work) = {release_mempool, release_textrue, release_sampler,
-                                                                   release_vertex};
-
-}
-
 namespace ml {
 
 ScnRenderDrEnvColi::ScnRenderDrEnvColi(int view) { m_envColi = DrMan::getIns()->m_envMan[view]->m_envColiMan; }
@@ -112,6 +105,8 @@ void ScnRenderDrSysParmAcc::setMdlSpd(float speed) { m_drMan->m_mdlSpd = speed; 
 void ScnRenderDrSysParmAcc::setToneMap(bool enable) { m_postParm->m_toneMap = enable; }
 
 void ScnRenderDrSysParmAcc::setOverrideToneMap(float value) { m_postParm->setOverrideToneMap(value); }
+
+void ScnRenderDrSysParmAcc::fn_71007B2780(bool enable) { m_drMan->m_launchFlag400Off = enable; }
 
 void ScnRenderDrSysParmAcc::setMotBlurOverride(bool enable) { m_postParm->setOverrideMotBlur(enable); }
 

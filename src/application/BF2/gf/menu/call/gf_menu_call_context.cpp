@@ -9,13 +9,16 @@ namespace gf {
 // numbers the contexts create makes
 static unsigned int s_nextId = 1;
 
+GfMenuCallContext::GfMenuCallContext() : m_objectId(0), m_handle(0), m_terminated(false) {
+    m_id = s_nextId;
+    s_nextId++;
+}
+
 GfMenuCallContext::~GfMenuCallContext() {}
 
 GfMenuCallContext* GfMenuCallContext::create() {
 #line 54
     GfMenuCallContext* context = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuCallContext;
-    context->m_id = s_nextId;
-    s_nextId++;
     // the caller holds its one reference
     context->addRef();
     return context;

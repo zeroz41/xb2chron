@@ -110,6 +110,18 @@ const char* DrIniSys::s_pAttrDlcTbl[1] = {"toonShadowAlphaDLC"};
 // its file names into.
 static char s_pathBuf[0x200];
 
+// the unit's .bss after s_pathBuf, in the original's address order (0x71011C4090-0x71011C40B4)
+DrMan* DrMan::s_pTop;
+bool DrMan::s_bSRGBMode;
+bool DrMan::s_bFogSRGB;
+int DrMan::s_nDblIdx;
+int DrMan::s_nDblMemIdx;
+int DrMan::s_nDblNowIdx;
+int DrMan::s_nTriNowIdx;
+int DrMan::s_nTriStockIdx;
+int DrMan::s_nTriIdx;
+int DrMan::s_nDblStockIdx = 1;  // .data (0x7100E8CE08): the unit's .data ends with it
+
 DrIniSys::DrIniSys(DrMan* drMan)
     : m_pDrMan(drMan),
       m_mirrorBallRes(nullptr),
@@ -169,6 +181,34 @@ bool DrIniSys::fn_71007CBB40(const char* name) {
         return false;
     }
     return strcmp("Camera", name) == 0;
+}
+
+// reads up to three comma-separated numbers of an ini value into color; a missing one stays 0.5 (s_pathBuf holds the
+// number being read)
+void DrIniSys::getdrColor3Work(mm::Col3& color, const char* text) {
+    float value[3] = {0.5f, 0.5f, 0.5f};
+    int len = 0;
+    int count = 0;
+    for (int i = 0; i < 0x400; i++) {
+        char c = text[i];
+        if (c == ',') {
+            s_pathBuf[len] = '\0';
+            value[count] = atof(s_pathBuf);
+            len = 0;
+            if (++count > 2) {
+                break;
+            }
+        } else if (c == '\0') {
+            break;
+        } else {
+            s_pathBuf[len++] = c;
+        }
+    }
+    if (len >= 2 && count <= 2) {
+        s_pathBuf[len] = '\0';
+        value[count] = atof(s_pathBuf);
+    }
+    color = mm::Col3(value[0], value[1], value[2]);
 }
 
 FileResTh* DrIniSys::readTextureMapFile(const char* name) {
@@ -327,6 +367,19 @@ void DrIniSys::fn_71007CC4E0() {
     }
     m_ndsrRes = res;
     grlib::context::CGLibSystemContext::sys()->fn_71008EA810(res->m_data, res->m_size);
+}
+
+// 0x71007CC920: the symbols call it loadTextureImpl(unsigned int, const char*), but it reads no argument; its bytes are
+// 2.0.0's loadToonRimTexture (0x71008DEB98); DrMan::debugUpdate calls it, and 2.0.0's reloadUpdate inlines it between
+// loadToonGradTexture and the volume load
+void DrIniSys::loadToonRimTexture() {
+    if (m_texRes[6] != nullptr) {
+        m_texRes[6]->Release();
+        m_texRes[6] = nullptr;
+    }
+    FileResTh* res = readTextureMapFile(TOON_RIM_FILE);
+    m_texRes[6] = res;
+    grlib::CGLibTexture::createTextureImagePtrs(m_texture[6], res->m_data, res->m_size, false, nullptr, true);
 }
 
 void DrIniSys::setupDlcIni(int mode) {
@@ -569,15 +622,17 @@ void DrMan::createAddRenderSystem(DR_VIEW_PARAM* param) {
 
 void DrMan::setModelTexture(DR_MODEL_TEXTURE* texture, unsigned int slot) {
     CS lock(*getCriticalSection());
-    m_modelTexture[s_nDblStockIdx][slot] = *texture;
-    m_modelTextureReq[s_nDblStockIdx] |= 1 << slot;
+    int idx = s_nDblStockIdx;
+    m_modelTexture[idx][slot] = *texture;
+    m_modelTextureReq[idx] |= 1 << slot;
 }
 
 void DrMan::resetModelTexture(unsigned int slot) {
     CS lock(*getCriticalSection());
-    m_modelTexture[s_nDblStockIdx][slot].m_texture = nullptr;
-    m_modelTexture[s_nDblStockIdx][slot].m_enable = false;
-    m_modelTextureReq[s_nDblStockIdx] |= 1 << slot;
+    int idx = s_nDblStockIdx;
+    m_modelTexture[idx][slot].m_texture = nullptr;
+    m_modelTexture[idx][slot].m_enable = false;
+    m_modelTextureReq[idx] |= 1 << slot;
 }
 
 void DrMan::deleteAddRenderSystem(unsigned int index) {
@@ -1166,6 +1221,10 @@ const mm::Mat44& DrMdlObj::getResBoneMat(int index) const { return getNodeMatrix
 
 mm::Mat44* DrMdlObj::getResBoneMatPtr(int index) { return getNodeMatrixPtr(index); }
 
+MdoNodeWork* DrMdlObj::fn_71007D3DF0(int index) { return fn_7100832B30(index); }
+
+void DrMdlObj::setFrame(float frame) { setMatAnmFrme(frame); }
+
 void DrMdlObj::setMatrix(const mm::Mat44& matrix) { DrMdoCtl::setMatrix(matrix); }
 
 void DrMdlObj::setOffsetPos(const mm::Vec3& pos) { DrMdoCtl::setOffsetPos(pos); }
@@ -1373,6 +1432,17 @@ CriticalSection* DrMan::getCriticalSection() {
     // the name is not the original's: the symbols leave it unnamed (lbl_71015E95B8)
     static CriticalSection s_criticalSection;
     return &s_criticalSection;
+}
+
+// 2.0.0 names it (0x71008E6F28). Nothing calls it on Switch 2, so the link drops its code, but its guarded static
+// stays in the unit's merged .bss between getCriticalSection's guard and section (lbl_71011C40C8 + 0x8..0x1C)
+const mm::Col3& DrMdlObj::getAceColor(int index) const {
+    if (m_pWrkMatRes->m_pAce != nullptr) {
+        return m_pWrkMatRes->m_pAce->m_color[index];
+    }
+    // the name is not the original's
+    static mm::Col3 s_noColor(0.0f, 0.0f, 0.0f);
+    return s_noColor;
 }
 
 void DrMan::setAlphaRenderTarget() {

@@ -52,7 +52,7 @@ GfMenuObjHitonowa::GfMenuObjHitonowa(unsigned int handle)
     : GfMenuObject(handle), pad_68(), m_roll(nullptr), pad_78(), m_levelNum(), m_nextNum(), pad_90(false), pad_94(0),
       m_resultDone(false), m_ids(), m_list(nullptr), m_seq(this), m_seq2(this), m_questList(nullptr), pad_AB0(),
       m_kind(0), m_listItems(nullptr), m_listCursor(nullptr), m_statusFadeOut(false), m_resultFadeOut(false),
-      pad_ED2(0), pad_ED3(false), m_voice(nullptr) {
+      m_statusDetail(false), m_detailLocked(false), m_voice(nullptr) {
     ui::UIListInfoBase::SetupParam param;
     param.m_pageRowSize = 10;
     ui::UISelectObjList::CreateParam create;
@@ -331,68 +331,86 @@ void GfMenuObjHitonowa::update(const fw::UpdateInfo& info) {
 void GfMenuObjHitonowa::dispStatus(unsigned int handle, unsigned int id, unsigned int group) {
     unsigned char* bdat;
     ui::UIObjectAcc status(m_handle, "LAY_status");
-    if (pad_ED2) {
-        int ctrl = GfMenuObjUtil::getCtrlID(status.m_handle);
-        if (ctrl != -1) {
-            GfMenuObjUtil::stopCtrl(ctrl);
+    // compared with false: a plain bool test compiles to cmp #1 / b.ne here, the original tests with cbz
+    if (m_statusDetail == false) {
+        return;
+    }
+    int ctrl = GfMenuObjUtil::getCtrlID(status.m_handle);
+    if (ctrl != -1) {
+        GfMenuObjUtil::stopCtrl(ctrl);
+    }
+    unsigned int msg;
+    {
+        ui::UIObjectAcc text(status.m_handle, "TXT_status_name");
+        bool has = GfDataNpc::getName(bdat, msg, id);
+        text.setDisp(has);
+        if (has) {
+            text.setText(ui::UIStr(bdat, msg));
         }
-        unsigned int msg;
-        {
-            ui::UIObjectAcc text(status.m_handle, "TXT_status_name");
-            bool has = GfDataNpc::getName(bdat, msg, id);
-            text.setDisp(has);
-            if (has) {
-                text.setText(ui::UIStr(bdat, msg));
-            }
+    }
+    {
+        ui::UIObjectAcc text(status.m_handle, "TXT_status_job");
+        bool has = GfDataNpc::getJobMsg(bdat, msg, id);
+        text.setDisp(has);
+        if (has) {
+            text.setText(ui::UIStr(bdat, msg));
         }
-        {
-            ui::UIObjectAcc text(status.m_handle, "TXT_status_job");
-            bool has = GfDataNpc::getJobMsg(bdat, msg, id);
-            text.setDisp(has);
-            if (has) {
-                text.setText(ui::UIStr(bdat, msg));
-            }
+    }
+    {
+        ui::UIObjectAcc text(status.m_handle, "TXT_status_place");
+        bool has = GfDataNpc::getPlaceMsg(bdat, msg, id);
+        text.setDisp(has);
+        if (has) {
+            text.setText(ui::UIStr(bdat, msg));
         }
-        {
-            ui::UIObjectAcc text(status.m_handle, "TXT_status_place");
-            bool has = GfDataNpc::getPlaceMsg(bdat, msg, id);
-            text.setDisp(has);
-            if (has) {
-                text.setText(ui::UIStr(bdat, msg));
-            }
+    }
+    {
+        ui::UIObjectAcc quest(status.m_handle, "LAY_status_quest");
+        QuestID questId;
+        bool has = hasQuest(id, &questId);
+        quest.setDisp(has);
+        if (has && !questId.empty()) {
+            ui::UIObjectAcc name(status.m_handle, "TXT_status_quest_name");
+            unsigned short title = GfQuestUtil::getMsgQuestTitle(questId);
+            name.setText(ui::UIStr(GfBdatMsg::getFpQuest(questId), title));
         }
-        {
-            ui::UIObjectAcc quest(status.m_handle, "LAY_status_quest");
-            QuestID questId;
-            bool has = hasQuest(id, &questId);
-            quest.setDisp(has);
-            if (has && !questId.empty()) {
-                ui::UIObjectAcc name(status.m_handle, "TXT_status_quest_name");
-                unsigned short title = GfQuestUtil::getMsgQuestTitle(questId);
-                name.setText(ui::UIStr(GfBdatMsg::getFpQuest(questId), title));
-            }
-        }
-        status.updateLayoutSize();
-        if (group == 1 || group == 2) {
-            GfMenuObjUtil::setDockPosNoScale(status.m_handle, handle, 2, true);
-            GfMenuObjUtil::addPos(status.m_handle, 16, 0);
-        } else {
-            GfMenuObjUtil::setDockPosNoScale(status.m_handle, handle, 1, true);
-            GfMenuObjUtil::addPos(status.m_handle, -32, 0);
-        }
-        if (!status.isDisp()) {
-            status.setDisp(true);
-            GfMenuObjUtil::CtrlParam param;
-            param.m_methods = 0x10000000;
-            param.m_motionLib = "cmn_fade_motion_lr";
-            param.m_motion = "fade_in_l";
-            param.m_setDefault = true;
-            param.m_startFlags = 8;
-            param.m_eventId = 1;
-            GfMenuObjUtil::startCtrl(status.m_handle, param, nullptr);
-            GfMenuObjUtil::playSE(0xc);
-        }
-        m_statusFadeOut = true;
+    }
+    status.updateLayoutSize();
+    if (group == 1 || group == 2) {
+        GfMenuObjUtil::setDockPosNoScale(status.m_handle, handle, 2, true);
+        GfMenuObjUtil::addPos(status.m_handle, 16, 0);
+    } else {
+        GfMenuObjUtil::setDockPosNoScale(status.m_handle, handle, 1, true);
+        GfMenuObjUtil::addPos(status.m_handle, -32, 0);
+    }
+    if (!status.isDisp()) {
+        status.setDisp(true);
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_lr";
+        param.m_motion = "fade_in_l";
+        param.m_setDefault = true;
+        param.m_startFlags = 8;
+        param.m_eventId = 1;
+        GfMenuObjUtil::startCtrl(status.m_handle, param, nullptr);
+        GfMenuObjUtil::playSE(0xc);
+    }
+    m_statusFadeOut = true;
+}
+
+void GfMenuObjHitonowa::undispStatus() {
+    ui::UIObjectAcc status(m_handle, "LAY_status");
+    if (m_statusFadeOut) {
+        GfMenuObjUtil::CtrlParam fade;
+        fade.m_methods = 0x10000000;
+        fade.m_motionLib = "cmn_fade_motion_lr";
+        fade.m_motion = "fade_out_l";
+        fade.m_setDefault = true;
+        fade.m_startFlags = 10;
+        fade.m_eventId = 2;
+        GfMenuObjUtil::startCtrl(status.m_handle, fade, nullptr);
+        GfMenuObjUtil::playSE(0xe);
+        m_statusFadeOut = false;
     }
 }
 
@@ -409,6 +427,23 @@ void GfMenuObjHitonowa::dispLevel() {
     ui::UIObjectAcc(level.m_handle, "TXT_level_num").setAlpha(max ? 0.0f : 1.0f);
     level.setDispChild(true, "TXT_level_max");
     ui::UIObjectAcc(level.m_handle, "TXT_level_max").setAlpha(max ? 1.0f : 0.0f);
+}
+
+void GfMenuObjHitonowa::undispLevel() {
+    ui::UIObjectAcc level(m_handle, "LAY_level");
+    GfMenuObjUtil::CtrlParam param;
+    GfMenuObjUtil::setPresetCtrl_Fadeout(3, param, -1);
+    param.m_setDefault = true;
+    param.m_startFlags = 10;
+    GfMenuObjUtil::startCtrl(level.m_handle, param, nullptr);
+}
+
+void GfMenuObjHitonowa::updateDetailOperation() {
+    ui::UIObjectAcc main(m_handle, "LAY_main");
+    GfMenuObjOperationInfo::setActionEnable(main.m_handle, 11, m_detailLocked == false);
+    if (!m_detailLocked) {
+        GfMenuObjOperationInfo::changeText(main.m_handle, 11, m_statusDetail);
+    }
 }
 
 // the list kinds refreshNew and updateQuestIcon walk (lbl_71009C1D58; the name is not the original's)
@@ -1128,7 +1163,7 @@ bool GfMenuObjHitonowa::seqReturnMain(float deltaTime) {
     return true;
 }
 
-bool GfMenuObjHitonowa::seqChangeLost() {
+bool GfMenuObjHitonowa::seqChangeLost(float deltaTime) {
     ui::UIObjectAcc object(m_list->getObject(m_cursor));
     ui::UIObjectAcc frame(object.m_handle, "IMG_icon_frame");
     frame.setDisp(true);
@@ -1235,22 +1270,7 @@ bool GfMenuObjHitonowa::seqMoveEntry2(float deltaTime) {
     GfMenuObjUtil::startCtrl(object.m_handle, param, nullptr);
     m_seq.addJob(&GfMenuObjHitonowa::seqCtrlWait);
     m_seq.addJob(&GfMenuObjHitonowa::seqNextEntry);
-    // slides LAY_status out once (inlined in the original: its locals sit above this function's)
-    [&] {
-        ui::UIObjectAcc status(m_handle, "LAY_status");
-        if (m_statusFadeOut) {
-            GfMenuObjUtil::CtrlParam fade;
-            fade.m_methods = 0x10000000;
-            fade.m_motionLib = "cmn_fade_motion_lr";
-            fade.m_motion = "fade_out_l";
-            fade.m_setDefault = true;
-            fade.m_startFlags = 10;
-            fade.m_eventId = 2;
-            GfMenuObjUtil::startCtrl(status.m_handle, fade, nullptr);
-            GfMenuObjUtil::playSE(0xe);
-            m_statusFadeOut = false;
-        }
-    }();
+    undispStatus();
     GfMenuObjUtil::playSE(0x38);
     return true;
 }

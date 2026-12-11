@@ -105,7 +105,7 @@ GfComBehaviorPc::GfComBehaviorPc() : m_agent(), m_hfsm(fw::Allocator::getProcAll
 GfComBehaviorPc::~GfComBehaviorPc() {}
 
 void GfComBehaviorPc::setup(const SetupInfo& info) {
-    static_cast<GfObj*>(m_owner)->pad_110 |= 2;  // GfGameTarget targets it (bit 2)
+    getObj()->m_attribute |= 2;  // GfGameTarget targets it (bit 2)
     if (GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
         asmCom->m_callbacks[0].name = "system";
         asmCom->m_callbacks[0].delegate.set(static_cast<GfComBehavior*>(this), &GfComBehavior::callbackAnim);
@@ -189,12 +189,18 @@ void GfComBehaviorPc::setup(const SetupInfo& info) {
     }
 }
 
+inline bool isAttenuationPack(const char* packName) {
+    return strcmp(packName, "se_mov_pc_default") == 0 || strcmp(packName, "se_fld_move_nopon") == 0 ||
+           strcmp(packName, "se_fld_move_large") == 0 || strcmp(packName, "se_fld_move_hana") == 0 ||
+           strcmp(packName, "se_fld_move_beast") == 0 || strcmp(packName, "se_fld_move_float") == 0 ||
+           strcmp(packName, "se_fld_allmap") == 0;
+}
+
 void GfComBehaviorPc::callbackSound(const fw::ResSoundData& data, fw::SoundResSourceManager::CustomInfo* info) {
     GfComPropertyPc* property = m_owner->findComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
     unsigned int kind = property->m_setupKind - 1;
     if (kind < 5 && isAttenuationPack(data.m_packName)) {
-        info->m_volume =
-            static_cast<const float*>(fw::ParamManager::get()->m_paramLists[18].get()->m_entries->m_data)[kind];
+        info->m_volume = fw::ParamManager::get()->m_paramLists[18]->getAdapter(0).get<float>()[kind];
     }
 }
 
@@ -258,14 +264,14 @@ void GfComBehaviorPc::onWarpNormal(GfComPropertyPc& property) {
         if (property.m_waterLevel == 3) {
             if (asmCom && asmCom->setState("S_wateridle", AnimLayer(0))) {
                 m_hfsm.setState(0x14);
-                if (GfGameRide::isVehicle(static_cast<GfObj*>(m_owner)->m_handle)) {
+                if (GfGameRide::isVehicle(getObj()->m_handle)) {
                     pc::StateUtilField::notifyRiderEvent(*this, pc::VehicleEvent(2));
                 }
             }
         } else {
             if (asmCom && asmCom->setState("S_idle", AnimLayer(0))) {
                 m_hfsm.setState(3);
-                if (GfGameRide::isVehicle(static_cast<GfObj*>(m_owner)->m_handle)) {
+                if (GfGameRide::isVehicle(getObj()->m_handle)) {
                     pc::StateUtilField::notifyRiderEvent(*this, pc::VehicleEvent(2));
                 }
             }
@@ -292,15 +298,15 @@ void GfComBehaviorPc::onWarpNormal(GfComPropertyPc& property) {
         plugin->cacheMaxHeight(true);
     }
     const pc::WarpParam* param = property.m_paramList->getAdapter(2).get<pc::WarpParam>();
-    SCOM_OBJ_ALPHA::create(static_cast<GfObj*>(m_owner)->m_handle, 0.0f, 0.0f);
-    SCOM_OBJ_ALPHA::create(static_cast<GfObj*>(m_owner)->m_handle, param->fadeTime, 1.0f);
-    if (GfObj* obj = GfObjUtil::getObj(static_cast<GfObj*>(m_owner)->m_handle)) {
+    SCOM_OBJ_ALPHA::create(getObj()->m_handle, 0.0f, 0.0f);
+    SCOM_OBJ_ALPHA::create(getObj()->m_handle, param->fadeTime, 1.0f);
+    if (GfObj* obj = GfObjUtil::getObj(getObj()->m_handle)) {
         MsgUnk_1000046 msg(false);
-        static_cast<GfObj*>(m_owner)->sendMessage(obj, msg);
+        getObj()->sendMessage(obj, msg);
     }
-    if (GfObj* obj = GfObjUtil::getObj(static_cast<GfObj*>(m_owner)->m_handle)) {
+    if (GfObj* obj = GfObjUtil::getObj(getObj()->m_handle)) {
         MsgUnk_100004B msg;
-        static_cast<GfObj*>(m_owner)->sendMessage(obj, msg);
+        getObj()->sendMessage(obj, msg);
     }
 }
 
@@ -318,8 +324,8 @@ void GfComBehaviorPc::onWarpWall(GfComPropertyPc& property) {
         dynamics->resetMovement();
     }
     const pc::WarpParam* param = property.m_paramList->getAdapter(2).get<pc::WarpParam>();
-    SCOM_OBJ_ALPHA::create(static_cast<GfObj*>(m_owner)->m_handle, 0.0f, 0.0f);
-    SCOM_OBJ_ALPHA::create(static_cast<GfObj*>(m_owner)->m_handle, param->fadeTime, 1.0f);
+    SCOM_OBJ_ALPHA::create(getObj()->m_handle, 0.0f, 0.0f);
+    SCOM_OBJ_ALPHA::create(getObj()->m_handle, param->fadeTime, 1.0f);
 }
 
 void GfComBehaviorPc::onWarpBattle(GfComPropertyPc& property) {
@@ -548,7 +554,7 @@ void GfComBehaviorPc::procMsgObjectNotifyDead(fw::MessageObject* sender, MsgObje
             m_hfsm.execEvent(&event);
         }
     }
-    GF_OBJ_HANDLE* handle = static_cast<GfObj*>(m_owner)->m_handle;
+    GF_OBJ_HANDLE* handle = getObj()->m_handle;
     if (GfGameManager::getPartyLeaderDriver() == handle) {
         btl::BattleGlobal* global = btl::BattleGlobal::sys();
         if (!global->pad_bit1) {
@@ -583,7 +589,7 @@ void GfComBehaviorPc::procAnimCallback(GfComAsm* asmCom, const CallBackCache& ca
         }
     } else {
         MsgObjectNotifyAsmCallback msg(asmCom, cache.m_event);
-        GfStateBase::MessageEvent event = {static_cast<GfObj*>(m_owner), &msg};
+        GfStateBase::MessageEvent event = {getObj(), &msg};
         m_hfsm.execEvent(&event);
     }
 }
@@ -595,13 +601,6 @@ void GfComBehaviorPc::procMsgPcFieldReqFallDeadMotion(fw::MessageObject*, MsgPcF
         comAsm->setState("S_fall", AnimLayer(0));
     }
     comAsm->execCmd("C_falldead", AnimLayer(0));
-}
-
-bool isAttenuationPack(const char* packName) {
-    return strcmp(packName, "se_mov_pc_default") == 0 || strcmp(packName, "se_fld_move_nopon") == 0 ||
-           strcmp(packName, "se_fld_move_large") == 0 || strcmp(packName, "se_fld_move_hana") == 0 ||
-           strcmp(packName, "se_fld_move_beast") == 0 || strcmp(packName, "se_fld_move_float") == 0 ||
-           strcmp(packName, "se_fld_allmap") == 0;
 }
 
 void GfComBehaviorPc::setEnableAgentField(bool enable) {

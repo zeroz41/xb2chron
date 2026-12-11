@@ -350,7 +350,7 @@ void GfMenuObjGiftBox::initialize() {
     m_filterCursor = 0;
     {
         unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_DlcGift);
-        m_counts.setAllocator(getAllocator(ALLOCATOR(0)));
+        // Switch 2: no setAllocator here (the constructor gave the vector the menu allocator)
         m_counts.reserve(Bdat::getIdCount(fp) + 1);
         m_counts.push_back(0);
         for (int i = 0; i < Bdat::getIdCount(fp); i++) {
@@ -461,15 +461,9 @@ void GfMenuObjGiftBox::refreshFilter() {
         GfMenuObjUtil::placeObjectH(acc.m_handle, "LAY_icon@%02d", shown,
                                     mm::Pnt<short>(center.x + center.w / 2, center.y + center.h / 2), range.x - center.x);
     }
-    bool next;
-    if (count < m_filterCount) {
-        acc.setDispChild(m_filterCursor != 0, "IMG_filter_prev");
-        next = m_filterCursor + count < m_filterCount;
-    } else {
-        acc.setDispChild(false, "IMG_filter_prev");
-        next = false;
-    }
-    acc.setDispChild(next, "IMG_filter_next");
+    bool scroll = count < m_filterCount;
+    acc.setDispChild(scroll && m_filterCursor != 0, "IMG_filter_prev");
+    acc.setDispChild(scroll && m_filterCursor + count < m_filterCount, "IMG_filter_next");
     unsigned int filter = m_filterIndex;
     unsigned short msg =
         GfMenuObjUtil::getMsgIDFromList(BDAT_MNU_MsgGiftFilter, m_counts[filter] < 0 ? 101 - m_counts[filter] : m_counts[filter] + 1);
@@ -589,6 +583,7 @@ void GfMenuObjGiftBox::refreshSubList() {
         ui::UIObjectAcc main(m_handle, "LAY_main");
         mm::mtl::FixStr<32> name;
         ui::UIStr str;
+        unsigned int icon;  // Switch 2's frame keeps it next to str
         for (unsigned int i = 0; i < m_subList->getPageRowSize(); i++) {
             bool disp = false;
             if (i < m_subList->getSize() - m_subList->getRowOffset()) {
@@ -638,7 +633,6 @@ void GfMenuObjGiftBox::refreshSubList() {
                             GfItemUtil::getProperty(property, item, 0);
                             key = property.m_collectionKey;
                         }
-                        unsigned int icon;
                         if (GfMenuItemUtil::getIconNumber(static_cast<ItemType::Type>(type), key, icon, false)) {
                             name.format("IMG_sub_list_item_icon_item@%02d", i + 1);
                             ui::UIObjectAcc(main.m_handle, name.m_str).setImageIndex(icon);
@@ -657,8 +651,10 @@ void GfMenuObjGiftBox::refreshSubList() {
                     main.setDispChild(category == 1 || category == 3, name.m_str);
                     name.format("LAY_sub_list_item_gold@%02d", i + 1);
                     main.setDispChild(category == 2, name.m_str);
+                    // Switch 2 keeps the answer for the name's colour below
+                    bool getable = canGetItem(row, 0);
                     unsigned int status = 0;
-                    if (!canGetItem(row, 0)) {
+                    if (!getable) {
                         status = GfGameFlag::getLocal(1, static_cast<unsigned short>(Bdat::getVal(
                                                              GfDataBdat::getFP(BDAT_MNU_DlcGift), "getflag", row))) != 0
                                      ? 2
@@ -669,7 +665,7 @@ void GfMenuObjGiftBox::refreshSubList() {
                     name.format("TXT_sub_list_item_name@%02d", i + 1);
                     {
                         ui::UIObjectAcc text(main.m_handle, name.m_str);
-                        if (status != 0) {
+                        if (!getable) {
                             GfMenuObjUtil::setColMulandAdd(text.m_handle, "txt_disable");
                         } else {
                             GfMenuObjUtil::setColDefault(text.m_handle);
@@ -1066,16 +1062,12 @@ void GfMenuObjGiftBox::SubListener::reciveEvent(const ui::EventData& event, unsi
                 break;
             }
             m_owner->m_seq.clear();
-            if (canGetItem(row, 0)) {
+            // Switch 2 keeps the answer for the decide sound after the common tail
+            bool getable = canGetItem(row, 0);
+            if (getable) {
                 m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqGetItem);
                 m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqWaitCommonDialog);
-                m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqReturnSub);
-                GfMenuObject::disableFSInput();
-                GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
-                GfMenuObjUtil::playSECommonDecide();
-                break;
-            }
-            if (!isGetItemCond(row)) {
+            } else if (!isGetItemCond(row)) {
                 GfMenuManager::openCommonWindow(0xE7);
                 m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqWaitCommonDialog);
             } else if (isGetItemFull(row, 0)) {
@@ -1097,6 +1089,9 @@ void GfMenuObjGiftBox::SubListener::reciveEvent(const ui::EventData& event, unsi
             m_owner->m_seq.addJob(&GfMenuObjGiftBox::seqReturnSub);
             GfMenuObject::disableFSInput();
             GfMenuObjOperationInfo::remove(acc.m_handle, 0, 0, 0);
+            if (getable) {
+                GfMenuObjUtil::playSECommonDecide();
+            }
         } else if (event.m_param1 == 10) {
             GfMenuObjAnnounce::setCloseToDlcGift();
             GfMenuObject::changeFSSubLayer(m_owner->m_handle, GfMenuFullScreen::getLayerGroup(m_owner->m_fsLayer), 0x47, false);

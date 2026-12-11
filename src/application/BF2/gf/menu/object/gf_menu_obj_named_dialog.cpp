@@ -86,17 +86,6 @@ void GfMenuObjNamedDialog::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
 }
 
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B638D0). The animation of each
-// difficulty, as gf_menu_obj_named_list's s_difficultyAnims.
-static const char* s_difficultyAnims[] = {"normal", "easy", "hard", nullptr, "ultimate"};
-
-// a table's entry (the name is not the original's). The original's table is writable data (.data): clang 3.9 makes
-// a static table constant unless its address is passed on before inlining (gf_menu_obj_btlch_order's getEntry).
-template <unsigned long N, typename Index>
-inline const char* getEntry(const char* (&table)[N], Index index) {
-    return table[index];
-}
-
 void GfMenuObjNamedDialog::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
@@ -127,8 +116,24 @@ void GfMenuObjNamedDialog::MainListener::reciveEvent(ui::EventData const& event,
             ui::UIStr str(GfDataBdat::getFP(BDAT_menu_option_name_ms), message);
             text.setText(str);
         }
-        if (difficulty < 5 && difficulty != 3) {
-            const char* anim = getEntry(s_difficultyAnims, static_cast<signed char>(difficulty));
+        // Switch 2: a switch (clang makes it a table of relative offsets, lbl_7100C31DCC, tested by a bit mask), as
+        // gf_menu_obj_named_list's; Switch 1 read a writable table of the names
+        const char* anim = nullptr;
+        switch (difficulty) {
+        case 0:
+            anim = "normal";
+            break;
+        case 1:
+            anim = "easy";
+            break;
+        case 2:
+            anim = "hard";
+            break;
+        case 4:
+            anim = "ultimate";
+            break;
+        }
+        if (anim != nullptr) {
             ui::UIObjectAcc base(acc.m_handle, "IMG_en_diff_base");
             base.startAnimation(anim, false);
         }

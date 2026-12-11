@@ -37,9 +37,9 @@ void GfAssetManager::build(const GfSetupParam& param) {
 }
 
 void GfAssetManager::destroy() {
-    GfAssetManager* self = get();
-    self->finalize();
-    delete self;
+    GfAssetManager* assetMgr = get();
+    assetMgr->finalize();
+    delete assetMgr;
 }
 
 GfAssetManager::~GfAssetManager() {}
@@ -113,15 +113,15 @@ void GfAssetManager::destroy(GF_ASSET_HANDLE* handle) {
     AssetPackInfo* info = getAssetPackInfo(handle);
     if (info != nullptr && !info->m_destroy) {
         info->setDestroy();
-        GfAssetManager* self = get();
-        mm::mtl::FixedList<GF_ASSET_HANDLE*, 1024>::iterator it = self->m_loadedHandles.find(handle);
-        if (it == self->m_loadedHandles.end()) {
-            it = self->m_loadingHandles.find(handle);
-            if (it == self->m_loadingHandles.end()) {
+        GfAssetManager* assetMgr = get();
+        mm::mtl::FixedList<GF_ASSET_HANDLE*, 1024>::iterator it = assetMgr->m_loadedHandles.find(handle);
+        if (it == assetMgr->m_loadedHandles.end()) {
+            it = assetMgr->m_loadingHandles.find(handle);
+            if (it == assetMgr->m_loadingHandles.end()) {
                 return;
             }
         }
-        self->m_destroyHandles.push_back(*it);
+        assetMgr->m_destroyHandles.push_back(*it);
     }
 }
 }  // namespace gf
@@ -143,17 +143,17 @@ void GfAssetManager::disableGameResource(GF_ASSET_HANDLE* handle) {
 }
 
 GF_ASSET_HANDLE* GfAssetManager::createAssetHandle(const GfInitParam& param) {
-    GfAssetManager* self = get();
+    GfAssetManager* assetMgr = get();
     unsigned int index;
-    AssetPackInfo* info = self->m_packInfos.allocate(index);
+    AssetPackInfo* info = assetMgr->m_packInfos.allocate(index);
     new (info) AssetPackInfo(param.pad_c);
-    unsigned int serial = self->m_serial++;
+    unsigned int serial = assetMgr->m_serial++;
     if (serial >= 0xFFFFF) {
-        serial = self->m_serial++;
+        serial = assetMgr->m_serial++;
     }
     GF_ASSET_HANDLE* handle = reinterpret_cast<GF_ASSET_HANDLE*>(static_cast<unsigned long>((index & 0x3FF) | serial << 10));
     info->m_handle = handle;
-    self->m_loadingHandles.push_back(handle);
+    assetMgr->m_loadingHandles.push_back(handle);
     return handle;
 }
 
@@ -174,9 +174,9 @@ GfAssetPack* GfAssetManager::getAssetPack(GF_ASSET_HANDLE* handle, GfFileIdx fil
 }
 
 GfSlotMapping* GfAssetManager::getSlotMapping() {
-    GfAssetManager* self = get();
-    if (self != nullptr) {
-        return self->m_slotMapping;
+    GfAssetManager* assetMgr = get();
+    if (assetMgr != nullptr) {
+        return assetMgr->m_slotMapping;
     }
     return nullptr;
 }
@@ -338,9 +338,9 @@ fw::SoundPack* GfAssetManager::getSePackByFileIdx(GF_ASSET_HANDLE* handle, GfFil
 }
 
 unsigned int GfAssetManager::getUsedAssetPackInfo() {
-    GfAssetManager* self = get();
-    if (self != nullptr) {
-        return self->m_packInfos.m_count;
+    GfAssetManager* assetMgr = get();
+    if (assetMgr != nullptr) {
+        return assetMgr->m_packInfos.m_count;
     }
     return 0;
 }

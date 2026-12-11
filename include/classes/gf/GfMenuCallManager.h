@@ -26,10 +26,8 @@ public:
         unsigned int m_eventHandler;  // setCallContextEventHandler's: the handle told of the context's results and end
     };
 
-    // build constructs it (1.0.0 has GfMenuCallManager(const GfSetupParam&) out of line; 3.0.1 has no copy)
-    GfMenuCallManager(const GfSetupParam& param) : m_handles(), m_strLinker(getAllocator(ALLOCATOR(0))) {
-        reset();
-    }
+    // build constructs it (out of line, 0x71003C5520)
+    GfMenuCallManager(const GfSetupParam& param);
     virtual ~GfMenuCallManager();  // slot 0
     // 1.0.0's symbol; 3.0.1 has no copy
     void reset() {

@@ -266,7 +266,7 @@ void GfDropitemEmitter::seqWaitBeginDrop(float dt) {
         return;
     }
     GfFobjDropitem::EmitInfo info;
-    if (m_info.pad_0x28) {
+    if (m_info.m_isBattleChallenge) {
         info.createDropitemInfosBattleChallenge(m_info.m_itemCount);
     } else {
         info.createDropitemInfos(m_info.m_items, m_info.m_itemCount);
@@ -277,7 +277,7 @@ void GfDropitemEmitter::seqWaitBeginDrop(float dt) {
     info.m_dropDistance = m_info.m_dropDistance;
     info.m_appearDelay = m_info.m_appearDelay;
     info.m_appearDelayRange = m_info.m_appearDelayRange;
-    info.pad_0x56 = m_info.pad_0x29;
+    info.pad_0x56 = m_info.m_isIra;
     m_endTime = GfFobjDropitem::emitDropitems(info) + m_timer;
     m_seq = &GfDropitemEmitter::seqWaitEndDrop;
 }

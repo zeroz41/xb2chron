@@ -20,9 +20,9 @@
 namespace ui {
 
 UIFontManager::UIFontManager()
-    : m_resource(nullptr), m_style(), m_loaded(false), m_colorMap(nullptr), m_icon(nullptr) {
+    : m_resource(nullptr), m_style(), m_loaded(false), m_facePatterns(UIUtil::getProgAllocator()), m_colorMap(nullptr),
+      m_icon(nullptr) {
     ms::MsWrapper::init(fw::FrameworkMemory::getMem(5));
-    m_facePatterns.setAllocator(UIUtil::getProgAllocator());
     m_facePatterns.reserve(8);
 }
 
@@ -34,9 +34,9 @@ UIFontManager::~UIFontManager() {
         }
     }
     m_fontRes.clear();
-    m_facePatterns.clear();
+    // Switch 2 empties the list only when it holds storage (a test of the capacity, then end = begin)
     if (m_facePatterns.capacity() != 0) {
-        m_facePatterns.destroy();
+        m_facePatterns.clear();
     }
     if (m_style.m_font != nullptr) {
         m_style.m_font->release();

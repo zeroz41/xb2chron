@@ -32,7 +32,6 @@
 #include "classes/ml/DevTouch.h"
 #include "classes/ml/DevTouchNx.h"
 #include "classes/ml/DeviceNx.h"
-#include "classes/ml/TUnk_B777B8.h"
 #include "classes/ml/LanguageInfo.h"
 #include "classes/ml/MemoryAutoReleaser.h"
 #include "classes/ml/WorkControl.h"
@@ -149,28 +148,6 @@ bool ControllerApplet::showApplet() {
         DevPadNx::setUserSelectControllerID(info.selectedId);
     }
     return result.IsSuccess();
-}
-
-bool ShopAddOnContentApplet::showApplet(int flag) {
-    nn::ApplicationId id;
-    if (flag != 0) {
-        id.value = 0x0100E95004038000ul;
-    } else {
-        id.value = 0x0100F3400332C000ul;
-    }
-    nn::ec::ShowShopAddOnContentList(id);
-    return true;
-}
-
-bool ShopApplicationApplet::showApplet(int flag) {
-    nn::ApplicationId id;
-    if (flag != 0) {
-        id.value = 0x0100E95004038000ul;
-    } else {
-        id.value = 0x0100F3400332C000ul;
-    }
-    nn::ec::ShowShopApplicationInformation(id);
-    return true;
 }
 
 // Proposed name, not the original's: the symbols leave it unnamed (lbl_7100EC7360). The debug draw the statics
@@ -1263,9 +1240,8 @@ bool Device::wkStandbyLogin() {
     }
     m_langInfo = new (MlMem::getProductMem(), nullptr, 0) LanguageInfo();
     LanguageInfo::initialize(MlMem::getProductMem());
-    WorkUtil::createWork<TUnk_B777B8>("", this, false);
     createDevice();
-    wkSetEvent(EVT(9));
+    wkSetEvent(EVT(8));
     m_groupHandle = WorkCpu::createGroupHandle(1);
     WorkCpu::entryJobThread(m_groupHandle, jobUpdate, 0, this, nullptr, WorkCpu::getRenderCPUID(), true, false);
     return WorkObj::wkStandbyLogin();
@@ -2401,9 +2377,9 @@ unsigned int DevGraphNx::thDestroy(void*, void*) {
 }
 
 bool DevGraphNx::initGL() {
+    int size;  // declared first: its slot is the one nearest the frame pointer
     bool result = mm::mtl::PtrSingleton<grlib::CGLibManager>::get()->deviceInit();
     DevFileParamTh param;
-    int size;
     param.m_hMem = MlMem::getProductMem();
     param.m_path = s_sasakiFontName.m_str;
     void* data = DevFileTh::readFileBlock(param, &size, nullptr);
@@ -2411,6 +2387,12 @@ bool DevGraphNx::initGL() {
     dev->m_fontData = data;
     if (data != nullptr) {
         dev->m_font.construct(data, size);
+        // Switch 2: the font keeps its own copy, the file's data is freed at once
+        dev = static_cast<DevGraphNx*>(get());
+        if (dev->m_fontData != nullptr) {
+            mtl::MemManager::deallocate(dev->m_fontData, 0, false);
+            static_cast<DevGraphNx*>(get())->m_fontData = nullptr;
+        }
     }
     return result;
 }
@@ -3224,26 +3206,9 @@ void DevFileNxTh::tail() {
         mm::threading::WriteLockGuard lock(param->m_lock);
         if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_ACQUIRE)) {
             FileHandleTh* handle = param->m_request;
-            if (handle->m_readSize != 0 && handle->m_readSize == handle->m_size) {
+            if (handle->m_readSize == handle->m_size && handle->m_readSize != 0) {
                 param->m_busy = false;
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = handle->m_data;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = handle->m_size;
-                }
-                if (IWorkEvent* listener = handle->m_listener) {
-                    EventFileTh event;
-                    event.m_kind = 2;
-                    event.m_handle = handle;
-                    event.m_allocHandle = handle->m_allocHandle;
-                    event.m_allocator = handle->m_allocator;
-                    event.m_path = handle->m_path;
-                    event.m_data = handle->m_data;
-                    event.m_result = handle->m_size;
-                    event.pad_38 = handle->pad_68;
-                    listener->OnFileEvent(&event);
-                }
+                handle->call(static_cast<CBM>(2));
                 param->m_request = nullptr;
             }
         } else if (!param->m_reading) {
@@ -3254,24 +3219,7 @@ void DevFileNxTh::tail() {
             FileHandleTh* handle = param->m_request;
             param->m_isOpen = false;
             param->m_busy = false;
-            if (handle->m_outData != nullptr) {
-                *handle->m_outData = nullptr;
-            }
-            if (handle->m_outSize != nullptr) {
-                *handle->m_outSize = -1;
-            }
-            if (IWorkEvent* listener = handle->m_listener) {
-                EventFileTh event;
-                event.m_kind = 4;
-                event.m_handle = handle;
-                event.m_allocHandle = handle->m_allocHandle;
-                event.m_allocator = handle->m_allocator;
-                event.m_path = handle->m_path;
-                event.m_data = handle->m_data;
-                event.m_result = handle->m_size;
-                event.pad_38 = handle->pad_68;
-                listener->OnFileEvent(&event);
-            }
+            handle->call(static_cast<CBM>(4));
             param->m_request = nullptr;
         }
     }
@@ -3627,8 +3575,32 @@ bool DevFileJobValidArcNxTh::asyncUpdate() {
     return true;
 }
 
+// Switch 2 lowercases the whole name (Switch 1 lowercased only the file part of medium paths)
+bool DevFileTh::normalizeDvdFileName(mm::mtl::FixStr<256>& out, const char* path) {
+    MEDIA media = getMediaType(path);
+    out.clear();
+    if (media == 0 && path[0] != '/' && path[0] != '\\' && strstr(path, "rom:") == nullptr) {
+        out = "/";
+    }
+    out += path;
+    for (int i = 0; i < out.m_nLen; i++) {
+        if (out.m_str[i] == '\\') {
+            out.m_str[i] = '/';
+        }
+    }
+    int len = out.m_nLen;
+    for (int i = 0; i < len; i++) {
+        char c = out.m_str[i];
+        if (c >= 'A' && c <= 'Z') {
+            c += 0x20;
+        }
+        out.m_str[i] = c == '\\' ? '/' : c;
+    }
+    return true;
+}
+
 void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
-    for (long i = 0; i < name.m_nLen; i++) {
+    for (int i = 0; i < name.m_nLen; i++) {
         if (name.m_str[i] == '\\') {
             name.m_str[i] = '/';
         }
@@ -3642,7 +3614,7 @@ void DevFileArchiveNx::normalizeFileName(mm::mtl::FixStr<256>& name) {
     }
     int start = pos == -1 ? 0 : pos;
     if (start < name.m_nLen) {
-        for (long i = start; i < name.m_nLen; i++) {
+        for (int i = start; i < name.m_nLen; i++) {
             if (static_cast<unsigned char>(name.m_str[i]) > 0x80) {
                 return;
             }
@@ -3784,26 +3756,9 @@ void DevFileArchiveNx::tail() {
         mm::threading::WriteLockGuard lock(param->m_lock);
         if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_ACQUIRE)) {
             FileHandleTh* handle = param->m_request;
-            if (handle->m_readSize != 0 && handle->m_readSize == handle->m_size) {
+            if (handle->m_readSize == handle->m_size && handle->m_readSize != 0) {
                 param->m_busy = false;
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = handle->m_data;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = handle->m_size;
-                }
-                if (IWorkEvent* listener = handle->m_listener) {
-                    EventFileTh event;
-                    event.m_kind = 2;
-                    event.m_handle = handle;
-                    event.m_allocHandle = handle->m_allocHandle;
-                    event.m_allocator = handle->m_allocator;
-                    event.m_path = handle->m_path;
-                    event.m_data = handle->m_data;
-                    event.m_result = handle->m_size;
-                    event.pad_38 = handle->pad_68;
-                    listener->OnFileEvent(&event);
-                }
+                handle->call(static_cast<CBM>(2));
                 param->m_request = nullptr;
             }
         } else if (!param->m_reading) {
@@ -3813,24 +3768,7 @@ void DevFileArchiveNx::tail() {
             }
             FileHandleTh* handle = param->m_request;
             param->m_busy = false;
-            if (handle->m_outData != nullptr) {
-                *handle->m_outData = nullptr;
-            }
-            if (handle->m_outSize != nullptr) {
-                *handle->m_outSize = -1;
-            }
-            if (IWorkEvent* listener = handle->m_listener) {
-                EventFileTh event;
-                event.m_kind = 4;
-                event.m_handle = handle;
-                event.m_allocHandle = handle->m_allocHandle;
-                event.m_allocator = handle->m_allocator;
-                event.m_path = handle->m_path;
-                event.m_data = handle->m_data;
-                event.m_result = handle->m_size;
-                event.pad_38 = handle->pad_68;
-                listener->OnFileEvent(&event);
-            }
+            handle->call(static_cast<CBM>(4));
             param->m_request = nullptr;
         }
     }
@@ -3976,33 +3914,7 @@ void DevFileTh::Impl::tail() {
             } else {
                 kind = handle->m_state;
             }
-            if (kind == 4 || kind == 6) {
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = nullptr;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = -1;
-                }
-            } else if (kind == 5 || kind == 2) {
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = handle->m_data;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = handle->m_size;
-                }
-            }
-            if (IWorkEvent* listener = handle->m_listener) {
-                EventFileTh event;
-                event.m_kind = kind;
-                event.m_handle = handle;
-                event.m_allocHandle = handle->m_allocHandle;
-                event.m_allocator = handle->m_allocator;
-                event.m_path = handle->m_path;
-                event.m_data = handle->m_data;
-                event.m_result = handle->m_size;
-                event.pad_38 = handle->pad_68;
-                listener->OnFileEvent(&event);
-            }
+            handle->call(static_cast<CBM>(kind));
             m_jobs[2].pop_front();
             releaseRequest(job);
         }
@@ -4021,10 +3933,13 @@ void DevFileTh::Impl::tail() {
 
 void DevFileTh::Impl::appendRequest(DevFileJobTh* job) {
     CS lock(m_jobCs);
+    if (job->m_handle->m_lookUpPath) {
+        PathUtil::getFilePtrFromPath(job->m_handle->m_path);
+    }
     bool inserted = false;
     for (mm::mtl::FixedList<DevFileJobTh*, 640>::iterator it = m_jobs[0].begin(); it != m_jobs[0].end(); ++it) {
         FileHandleTh* queued = (*it)->m_handle;
-        if (job->m_handle < queued) {
+        if (job->m_handle->m_prio < queued->m_prio) {
             m_jobs[0].insert(it, job);
             inserted = true;
             break;
@@ -4078,7 +3993,7 @@ bool DevFileTh::Impl::rfClose(FileHandleTh* handle) {
         __atomic_load_n(&handle->m_inArchive, __ATOMIC_ACQUIRE) ? m_archives[media] : m_accessors[media];
     if (accessor != nullptr) {
         accessor->rfClose(handle);
-        handle->clear();
+        handle->~FileHandleTh();
     }
     return false;
 }
@@ -4621,6 +4536,23 @@ bool DevFileReaderTh::asyncUpdate() {
     return false;
 }
 
+FileHandleTh::~FileHandleTh() {
+    clear();
+}
+
+EventFileTh::EventFileTh(CBM kind, FileHandleTh* handle)
+    : m_kind(kind), m_handle(handle), m_allocHandle(), m_allocator(nullptr), m_path(nullptr), m_data(nullptr),
+      m_result(0), m_eventArg(0) {
+    if (handle != nullptr) {
+        m_allocHandle = handle->m_allocHandle;
+        m_allocator = handle->m_allocator;
+        m_path = handle->m_path;
+        m_data = handle->m_data;
+        m_result = handle->m_size;
+        m_eventArg = handle->m_eventArg;
+    }
+}
+
 void* EventFileTh::moveFileData() {
     if (m_handle != nullptr) {
         return m_handle->moveData();
@@ -4789,6 +4721,10 @@ DevFileArchiver::DevFileArchiver(mtl::ALLOC_HANDLE handle) : m_handle(handle), m
 }
 
 DevFileArchiver::~DevFileArchiver() {
+    finalize();
+}
+
+void DevFileArchiver::finalize() {
     for (int i = 0; i < 8; i++) {
         for (Archive** it = m_medias[i].m_archives.begin(); it != m_medias[i].m_archives.end(); ++it) {
             if (*it != nullptr) {
@@ -5047,7 +4983,7 @@ bool DevGraph::isIgnore() {
 void DevGraph::fontDraw(short x, short y, float scaleH, float scaleV, const char* text, const mm::Col4* col,
                         const mm::Col4* backCol, bool flag) {
     DevGraph* dev = get();
-    if (dev == nullptr || dev->pad_228.h == 0 || dev->pad_228.w == 0) {
+    if (dev == nullptr || dev->m_renderRect.h == 0 || dev->m_renderRect.w == 0) {
         return;
     }
     if (backCol != nullptr && backCol->a > 0.0f) {
@@ -5204,7 +5140,7 @@ void DevGraph::setRenderState(RSTAT state) {
 
 void DevGraph::wkTail() {
     cmdTermDisplayListSys();
-    m_que->flip();
+    m_que->swap();
     cmdSetupDisplayListSys();
     if (dg::s_nVSync != dg::s_nVSyncOld) {
         dg::s_nVSyncOld = dg::s_nVSync;
@@ -5227,22 +5163,11 @@ bool DevGraph::wkStandbyLogin() {
     }
     pad_1f8 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
     m_viewport = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
-    pad_218 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
-    pad_228 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
-    pad_238 = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
+    m_renderPort = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
+    m_renderRect = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
+    m_frustumPort = mm::Rect<int>(0, 0, getRootWidth(), getRootHeight());
     ErrViewer::create();
     return WorkObj::wkStandbyLogin();
-}
-
-bool DevGraphQue::removeQue(GraphQue* que) {
-    for (reslist<GraphQue*>::iterator it = m_ques.begin(); it != m_ques.end(); ++it) {
-        if (*it == que) {
-            delete que;
-            m_ques.erase(it);
-            break;
-        }
-    }
-    return true;
 }
 
 GraphQue* DevGraphQue::createQue(unsigned int size) {
@@ -5257,15 +5182,7 @@ bool DevGraph::wkStandbyLogout() {
         if (!ErrViewer::destroy()) {
             return false;
         }
-        reslist<GraphQue*>& ques = m_que->m_ques;
-        GraphQue* que = m_work.m_que;
-        for (reslist<GraphQue*>::iterator it = ques.begin(); it != ques.end(); ++it) {
-            if (*it == que) {
-                delete *it;
-                ques.erase(it);
-                break;
-            }
-        }
+        m_que->removeQue(m_work.m_que);
         memset(&m_work, 0, sizeof(m_work));
         if (m_que != nullptr) {
             delete m_que;
@@ -5274,9 +5191,21 @@ bool DevGraph::wkStandbyLogout() {
         if (!grlib::CGLibManager::isReleaseOk()) {
             return true;
         }
+        delete mm::mtl::PtrSingleton<grlib::CGLibManager>::get();
         return WorkObj::wkStandbyLogout();
     }
     return false;
+}
+
+bool DevGraphQue::removeQue(GraphQue* que) {
+    for (reslist<GraphQue*>::iterator it = m_ques.begin(); it != m_ques.end(); ++it) {
+        if (*it == que) {
+            delete que;
+            m_ques.erase(it);
+            break;
+        }
+    }
+    return true;
 }
 
 void DevGraph::renderSync() {
@@ -5363,10 +5292,7 @@ void DebDraw::swap() {
         CacheDraw::BUF* buf = cache->getBuf(false);
         buf->m_cur = buf->m_top;
         buf->m_groupNum = 0;
-        buf->m_group[0].m_begin = nullptr;
-        buf->m_group[0].m_end = nullptr;
-        buf->m_group[0].m_prim = -1;
-        for (int i = 0; i < 0x1ff; i++) {
+        for (int i = 0; i < 0x200; i++) {
             buf->m_group[buf->m_groupNum].m_end = nullptr;
             buf->m_group[buf->m_groupNum].m_begin = nullptr;
             buf->m_group[buf->m_groupNum].m_prim = -1;
@@ -5454,8 +5380,8 @@ bool DebDraw::getScreenPos(mm::Vec3& out, const mm::Vec3& pos) {
     x /= w;
     y /= w;
     z /= w;
-    out.x = (x + 1.0f) * (DevGraph::get()->pad_228.w * 0.5f);
-    out.y = (1.0f - y) * (DevGraph::get()->pad_228.h * 0.5f);
+    out.x = (x + 1.0f) * (DevGraph::get()->m_renderRect.w * 0.5f);
+    out.y = (1.0f - y) * (DevGraph::get()->m_renderRect.h * 0.5f);
     out.z = z;
     return true;
 }
@@ -5591,7 +5517,34 @@ DevGraph::~DevGraph() {}
 }  // namespace ml
 
 namespace mm {
-Sphere::~Sphere() {}
+// the box of m_size placed by m_rot and m_pos. Switch 1 multiplies the rotation into a matrix it never initialized
+// (its rows come out of 0 * 0); Switch 2's compiler folds those products to NaN and stores only m_pos as defined.
+void Sphere::getOBB(mm::Obb& obb) const {
+    float x2 = m_rot.x + m_rot.x;
+    float y2 = m_rot.y + m_rot.y;
+    float z2 = m_rot.z + m_rot.z;
+    Mat44 rot;
+    rot.m[0][0] = 1.0f - (m_rot.y * y2 + m_rot.z * z2);
+    rot.m[0][1] = m_rot.x * y2 + m_rot.w * z2;
+    rot.m[0][2] = m_rot.x * z2 - m_rot.w * y2;
+    rot.m[0][3] = 0.0f;
+    rot.m[1][0] = m_rot.x * y2 - m_rot.w * z2;
+    rot.m[1][1] = 1.0f - (m_rot.x * x2 + m_rot.z * z2);
+    rot.m[1][2] = m_rot.y * z2 + m_rot.w * x2;
+    rot.m[1][3] = 0.0f;
+    rot.m[2][0] = m_rot.x * z2 + m_rot.w * y2;
+    rot.m[2][1] = m_rot.y * z2 - m_rot.w * x2;
+    rot.m[2][2] = 1.0f - (m_rot.x * x2 + m_rot.y * y2);
+    rot.m[2][3] = 0.0f;
+    rot.m[3][0] = 0.0f;
+    rot.m[3][1] = 0.0f;
+    rot.m[3][2] = 0.0f;
+    rot.m[3][3] = 1.0f;
+    Mat44 mat;
+    mat = mat * rot;
+    mat.setTransRow(m_pos);
+    obb.setMat(mat, m_size);
+}
 }  // namespace mm
 
 namespace ml {
@@ -5629,11 +5582,4 @@ namespace ml {
 // out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
 // release inlined; 2.0.0 names it)
 DevGraphQue::~DevGraphQue() {}
-}  // namespace ml
-
-// the list's table and deleting destructor come from DevGraphQue's constructor, not written yet; until then an
-// explicit instantiation emits them (which keeps the destructor it calls out of line)
-template ml::reslist<ml::GraphQue*>::~reslist();
-
-namespace ml {
 }  // namespace ml

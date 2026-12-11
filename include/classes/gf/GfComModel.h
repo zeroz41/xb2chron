@@ -33,14 +33,14 @@ public:
     struct BoneFrameInfo {
         BoneFrameInfo() : count(0) {}
         mm::mtl::IntrusivePtr<fw::ReferenceFrame> frame;
-        // the bone's index (the skeleton's bone, or its mount for pad_1168's; getBoneReferenceFrame searches by it)
+        // the bone's index (the skeleton's bone, or its mount for m_mountFrames'; getBoneReferenceFrame searches by it)
         short bone;
         // how many createBoneReferenceFrame calls share the frame (the name is not the original's)
         int count;
     };
     // what setup takes (the field names are not the original's)
     struct SetupInfo {
-        // the defaults fn_71005418C4 (gf_obj_factory) stores before it fills the info
+        // the defaults fn_7100623590 (gf_obj_factory) stores before it fills the info
         SetupInfo()
             : m_skeleton(nullptr), m_boneFrameCount(1), m_arg(0), m_handle(reinterpret_cast<GF_ASSET_HANDLE*>(-1)),
               pad_20(false), m_keepScale(false), m_scale(1.0f) {}
@@ -81,6 +81,9 @@ public:
     void removeBoneReferenceFrame(const char* bone, mm::mtl::IntrusivePtr<fw::ReferenceFrame>& frame);
     // whether its object's info asks for the volume fade
     bool isVolumeFadeForUser() const;
+    // Switch 2 only (0x71005C75D0, its name unknown): forwards on to its model object's
+    // fw::ModelObject::fn_7100186DD0 (GfComBehaviorWeapon::update calls it)
+    void fn_71005C75D0(bool on);
     // Switch 2 only (0x71005C75E0, its name unknown): with a model interface, sets bit 0x200 of a word the
     // interface's ml::ScnObjModel::fn_7100BBD8E0(true) returns from the first bool and stores the second at the
     // model's 0x154 (CharaPlayMotion::stop passes (true, true), as GfGameUtil::fn_71003436E0 does)
@@ -114,7 +117,8 @@ public:
     fw::AnimVolumeFadeModifier m_volumeFade;
     // the frames createBoneReferenceFrame made, searched by name (the name is not the original's)
     mm::mtl::Vector<BoneFrameInfo> m_boneFrames;
-    mm::mtl::Vector<BoneFrameInfo> pad_1168;
+    // the frames createBoneReferenceFrame made on mount points (the name is not the original's)
+    mm::mtl::Vector<BoneFrameInfo> m_mountFrames;
     float m_scale;  // setModelScale stores it (the name is not the original's)
     ViewerListener m_viewerListener;
     void* m_pViewer;  // the viewer listener's onWkStandbyLogout clears it
