@@ -2,6 +2,7 @@
 #include "classes/gf/unit_71003B8920.h"
 #include "classes/gf/unit_71003B8BF0.h"
 #include "classes/gf/unit_71003B63E0.h"
+#include "classes/gf/unit_71003B7AA0.h"
 #include "classes/gf/GfMenuObject.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuPosAdapter.h"
@@ -285,6 +286,31 @@ GfMenuObjMnu304PcStatus::GfMenuObjMnu304PcStatus(unsigned int handle) : GfMenuOb
 
 GfMenuObjMnu304PcStatus::~GfMenuObjMnu304PcStatus() {}
 
+void GfMenuObjMnu304PcStatus::initialize() {
+    ui::UIObjectAcc acc(m_handle, "LAY_main");
+    unsigned int main = acc.m_handle;
+    GfMenuObject::attachExternalCall(0x8B, main);
+    MainListener* listener = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) MainListener(this);
+    listener->addRef();
+    ui::UIEventManager::get()->registObjectListener(main, listener);
+    if (listener != nullptr) {
+        listener->release();
+    }
+    unsigned int base = acc.searchChild("IMG_base");
+    if (GfMenuAdapter* adapter = fn_71003B7B00(base, 2, 0, true)) {
+        adapter->setNumberInterpolateMode(0.2f);
+    }
+    {
+        ui::UIObjectAcc gauge(base);
+        gauge.startAnimation("progress_ctrl", true);
+        GfMenuObject::addNumberEventCondition(acc.m_handle, gauge.getName(), 0, 0, 0.2f);
+    }
+    if (GfMenuAdapter* adapter = fn_71003B7B00(acc.searchChild("TXT_hp_value"), 1, 0, true)) {
+        adapter->setNumberInterpolateMode(0.2f);
+    }
+    GfMenuObject::initialize();
+}
+
 void GfMenuObjMnu304PcStatus::finalize() {
     GfMenuObject::finalize();
 }
@@ -295,6 +321,41 @@ void GfMenuObjMnu304PcStatus::update(const fw::UpdateInfo& info) {
 
 void GfMenuObjMnu304PcStatus::reloadParam() {
     GfMenuObject::reloadParam();
+}
+
+void GfMenuObjMnu304PcStatus::MainListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
+    ui::UIObjectAcc acc(handle);
+    switch (event.m_type) {
+    case 0x21: {
+        acc.setDisp(true);
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_up_down"; param.m_motion = "fade_in_down";
+        param.m_setDefault = true;
+        param.m_startFlags = 8;
+        GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+        break;
+    }
+    case 0x22: {
+        GfMenuObjUtil::CtrlParam param;
+        param.m_methods = 0x10000000;
+        param.m_motionLib = "cmn_fade_motion_up_down"; param.m_motion = "fade_out_down";
+        param.m_setDefault = true;
+        param.m_startFlags = 10;
+        GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
+        GfMenuObject::termCallContext(acc.m_handle);
+        break;
+    }
+    case 0xD:
+        if (event.m_param1 == 0) {
+            int level = event.m_param0;
+            ui::UIObjectAcc(acc.searchChild("IMG_pinch")).startAnimation(level == 1 || level == 2 ? "wait_loop" : "non", false);
+        }
+        break;
+    default:
+        UIObjectListener::reciveEvent(event, handle);
+        break;
+    }
 }
 
 bool GfMenuObjMnu312PcTarget::fn_71004C11C0(GfMenuCallContext* context, const OpenParam& param) {

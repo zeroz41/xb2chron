@@ -31,6 +31,19 @@ public:
     static bool fn_71004C0C70(GfMenuCallContext* context);
     // closes it (event 0x22) unless it is missing or terminated
     static void fn_71004C0CF0();
+    class MainListener;
+};
+
+// table lbl_7100E3A248: LAY_main's listener, which initialize (fn_71004C0E10) registers (the name is not the
+// original's): fades LAY_main in (0x21) and out (0x22), and plays IMG_pinch's wait_loop while event 0xD's level is
+// 1 or 2
+class GfMenuObjMnu304PcStatus::MainListener : public ::ui::UIObjectListener {
+public:
+    MainListener(GfMenuObjMnu304PcStatus* owner) : m_reserved0C(), m_owner(owner) {}
+    virtual ~MainListener() {}  // slot 0
+    virtual void reciveEvent(ui::EventData const& event, unsigned int handle);  // slot 2
+    unsigned char m_reserved0C[0x10];  // zeroed by the constructor, read by none of this listener's code
+    GfMenuObjMnu304PcStatus* m_owner;
 };
 
 // table lbl_7100E3A120, 0xE8 bytes, layout "mnu306_mission_details", constructor fn_71004BE9B0

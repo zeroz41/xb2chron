@@ -34,6 +34,13 @@ public:
     // Placeholder name (no symbol): the reaction to event 0x101 while open (MainListener calls it); it shows LAY_bg
     // and animates IMG_bg.
     void fn_71004B4E70();
+    // Placeholder names (no symbol). fn_71004B4FF0 shows (nonzero) or hides (0) LAY_button with the common fade,
+    // once per change of the state (initialize's first IMG_gauge adapter callback calls it); fn_71004B5110 is the
+    // job that waits for IMG_bg's animation (m_animHandle) to stop, fn_71004B5180 the job that then hides LAY_bg and
+    // starts IMG_bg's "non" (initialize's second IMG_gauge callback queues both after IMG_bg's "out").
+    void fn_71004B4FF0(int state);
+    bool fn_71004B5110(float deltaTime);
+    bool fn_71004B5180(float deltaTime);
 
     // initialize registers it on LAY_main (table lbl_7100E39DC0, 0x28 bytes; the name is not the original's: it
     // has the shape and role of GfMenuObjEnemyStatus::MainListener)
