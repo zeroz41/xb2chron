@@ -318,14 +318,7 @@ void GfMenuObjLinkJump::listenerCategorySelect(const ui::EventData& event) {
             GfMenuObject::sendEvent(notify.m_handle, close, 0.0f);
         }
     } else if (type == 3) {
-        if (!m_open) {
-            ui::UIObjectAcc notify(m_handle, "LAY_notify");
-            ui::EventData open;
-            open.m_type = 0x21;
-            GfMenuObject::sendEvent(notify.m_handle, open, 0.0f);
-            ui::UIObjectAcc(m_handle).setDispChild(false, "LAY_main");
-            ui::UIObjectAcc(m_handle).setDispChild(false, "IMG_bg");
-        } else {
+        if (m_open) {
             ui::UIObjectAcc category(m_handle, "LAY_category_list");
             if (category.m_object != nullptr) {
                 ui::UIObjectAcc main(m_handle, "LAY_main");
@@ -334,6 +327,13 @@ void GfMenuObjLinkJump::listenerCategorySelect(const ui::EventData& event) {
                     GfMenuObject::enableInput(main.m_handle);
                 }
             }
+        } else {
+            ui::UIObjectAcc notify(m_handle, "LAY_notify");
+            ui::EventData open;
+            open.m_type = 0x21;
+            GfMenuObject::sendEvent(notify.m_handle, open, 0.0f);
+            ui::UIObjectAcc(m_handle).setDispChild(false, "LAY_main");
+            ui::UIObjectAcc(m_handle).setDispChild(false, "IMG_bg");
         }
     }
 }

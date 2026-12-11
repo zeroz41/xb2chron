@@ -426,8 +426,10 @@ void GfMenuObjChainAttack::StatusListener::reciveEvent(const ui::EventData& even
         // the condition's event and the element's index; m_param1 picks the update and m_param3 is its value (the
         // names are not the original's)
         int type = event.m_param0;
+        int update = event.m_param1;
         unsigned int index = event.m_param2;
-        switch (event.m_param1) {
+        int value = event.m_param3;
+        switch (update) {
         case 0: {
             mm::mtl::FixStr<32> name;
             name.format("TXT_status_elem_burst@%02d", index + 1);
@@ -453,7 +455,7 @@ void GfMenuObjChainAttack::StatusListener::reciveEvent(const ui::EventData& even
             if (type == 5) {
                 GfMenuObjUtil::CtrlParam param;
                 param.m_methods = 0x40002;
-                param.m_scale = 0.3f;
+                param.m_scale = 0.15f;
                 param.m_reserve = true;
                 param.m_curve = 1;
                 param.m_time = 1.0f;
@@ -465,14 +467,13 @@ void GfMenuObjChainAttack::StatusListener::reciveEvent(const ui::EventData& even
             break;
         }
         case 2: {
-            int value = event.m_param3;
             if (m_state != 0 && GfMenuManager::getTargetObjHandle() != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
                 GfObjAcc obj(GfMenuManager::getTargetObjHandle());
                 if (obj.m_obj != nullptr) {
                     GfObjProperty* property = GfObjUtil::getProperty(GfMenuManager::getTargetObjHandle());
                     if (property != nullptr) {
                         GfObjPropertyEnemy* enemy = property->getEnemy();
-                        if (type == 4 && enemy != nullptr && enemy->m_resAttrList.size() > index) {
+                        if (enemy != nullptr && type == 4 && enemy->m_resAttrList.size() > index) {
                             unsigned int element = enemy->m_resAttrList[index];
                             if (element != 0) {
                                 int level = element * 4 - (value + 1);
@@ -524,10 +525,7 @@ void GfMenuObjChainAttack::StatusListener::reciveEvent(const ui::EventData& even
         }
         case 4: {
             static const int thresholds[6] = {400, 500, 600, 700, 800, 900};
-            // the flag is read before the value: the original tests it first
-            bool shown = m_ovkShown != 0;
-            int value = event.m_param3;
-            if (!shown && value >= 1 && m_owner->m_ovkStage == 0) {
+            if (m_ovkShown == 0 && m_owner->m_ovkStage == 0 && value >= 1) {
                 ui::UIObjectAcc ovk(acc.m_handle, "LAY_status_ovk");
                 ui::UIObjectAcc text(acc.m_handle, "LAY_status_ovk_text");
                 ovk.setDisp(true);

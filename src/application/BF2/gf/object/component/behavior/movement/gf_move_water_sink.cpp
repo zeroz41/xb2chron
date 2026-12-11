@@ -17,8 +17,8 @@ void GfMoveWaterSinkControler::update(const fw::UpdateInfo& info, Packet& packet
     float sign = speed >= 0.0f ? 1.0f : -1.0f;
     float dt = info.m_deltaTime;
     float size = speed * sign;
-    float minSpeed = param->m_minSpeed;
     size = size - dt * param->m_deceleration;
+    float minSpeed = param->m_minSpeed;
     packet.m_speed = sign * (size > minSpeed ? size : minSpeed);
 }
 

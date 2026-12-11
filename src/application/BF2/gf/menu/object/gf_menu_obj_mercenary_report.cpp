@@ -136,7 +136,7 @@ bool GfMenuObjMercenaryReport::seqDispReward(float deltaTime) {
         m_rewardShown = true;
         return false;
     }
-    if (!m_rewardClosed) {
+    if (m_rewardClosed == false) {
         return false;
     }
     m_rewardShown = false;

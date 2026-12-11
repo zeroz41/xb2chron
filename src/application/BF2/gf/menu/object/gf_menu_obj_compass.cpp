@@ -192,8 +192,8 @@ void GfMenuObjCompass::MainListener::reciveEvent(const ui::EventData& event, uns
     case 1: {
         acc.setDisp(false);
         m_ctrl = -1;
-        State state = {-1, 0};
-        m_state = state;
+        m_state.m_frameCtrl = -1;
+        m_state.m_open = 0;
         mm::mtl::FixStr<32> name;
         name.format("TXT_area@%02d", 1);
         ui::UIObjectAcc text(acc.searchChild(name.m_str));

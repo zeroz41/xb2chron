@@ -164,13 +164,14 @@ void GfBdatLookAt::Impl::build() {
         }
     }
     for (unsigned int bdatId = BDAT_FLD_LookType000; bdatId <= BDAT_FLD_LookType002; ++bdatId) {
+        LookInfo* infos = m_lookInfos[bdatId - BDAT_FLD_LookType000];
         unsigned char* fp = GfDataBdat::getFP(bdatId);
         unsigned int top = Bdat::getIdTop(fp);
         int count = Bdat::getIdCount(fp);
         for (unsigned int id = top; id < top + count; ++id) {
             unsigned short chara =
                 static_cast<unsigned short>(Bdat::getValCheck(fp, "Chara", id, 2));
-            LookInfo& info = m_lookInfos[bdatId - BDAT_FLD_LookType000][chara];
+            LookInfo& info = infos[chara];
             union {
                 unsigned int bits;
                 float value;

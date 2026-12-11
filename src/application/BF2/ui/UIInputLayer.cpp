@@ -18,7 +18,7 @@ bool UIInputLayer::update() {
     EventData event;
     for (ActionInfo* action = m_setup.m_actions.begin(); action != m_setup.m_actions.end(); ++action) {
         unsigned int bits = UIUtil::convUIPadToFWPad(action->m_pad, false);
-        if (!action->m_enable) {
+        if (action->m_enable == false) {
             continue;
         }
         if ((pad->m_down & bits) || ((pad->m_repeat & bits) && action->m_repeat)) {
