@@ -12,22 +12,12 @@ class DrCalcViewWork;
 // a clip plane object of DrCalcClipMan's lists, linked through its Node base (field names are not the original's)
 class DrCalcCpPlaneObj : public DrResChankList<DrCalcCpPlaneObj>::Node {
 public:
-    // DrCalcClipMan::createCpPlaneObj's (inline: the symbols have no copy)
-    // takes the clip plane resource (offsets of its two data blocks, the plane count)
-    DrCalcCpPlaneObj(const void* resource) : m_pPlaneWork(), m_planeNum(), m_relFlag() {
-        const unsigned char* pRes = static_cast<const unsigned char*>(resource);
-        const unsigned int* pWords = static_cast<const unsigned int*>(resource);
-        m_planeIdx = pWords[2];
-        m_pData0 = pRes + pWords[0];
-        m_pData1 = pRes + pWords[1];
-        m_pPlaneWork = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_planeIdx * 0x20, 0x10, "no name", 0);
-    }
-    // DrCalcClipMan::release's delete frees the plane work first (inline: the symbols have no copy)
-    ~DrCalcCpPlaneObj() {
-        if (m_pPlaneWork != nullptr) {
-            mtl::MemManager::deallocate(m_pPlaneWork, 0, false);
-        }
-    }
+    // DrCalcClipMan::createCpPlaneObj's: takes the clip plane resource (offsets of its two data blocks, the plane
+    // count). Switch 2 keeps it out of line (0x71007B87D0); Switch 1 inlined it
+    DrCalcCpPlaneObj(const void* resource);
+    // DrCalcClipMan::release's delete frees the plane work first. Switch 2 keeps it out of line (0x71007B8850, after
+    // the constructor); Switch 1 inlined it
+    ~DrCalcCpPlaneObj();
     bool testClip(const mm::Vec3& pos, float radius);
     // DrCalcClipMan::update's, for each object not released
     void update(DrCalcViewWork* viewWork);

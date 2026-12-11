@@ -50,10 +50,23 @@ public:
     // the object in slot index while the slot is in use, else nullptr (Switch 2's MemManager looks a handle's region
     // up with it; the name is not the original's)
     T* get(unsigned int index) {
-        if (index < N && m_used.testAt(index)) {
-            return reinterpret_cast<T*>(reinterpret_cast<unsigned long*>(m_buffer) + index * static_cast<unsigned int>(sizeof(T) / sizeof(unsigned long)));
+        if (!used(index)) {
+            return nullptr;
         }
-        return nullptr;
+        return at(index);
+    }
+    // whether slot index is in range and in use (Switch 2's MemManager::maxAllocSize and getMemoryInfo test it, then
+    // read the slot with at(); the name is not the original's)
+    bool used(unsigned int index) const {
+        if (index >= N) {
+            return false;
+        }
+        return m_used.testAt(index);
+    }
+    // the object in slot index, unchecked (Switch 2's MemManager::create(ALLOC_HANDLE, ..., file, line) reads its
+    // parent's region with it: no bound or flag test; the name is not the original's)
+    T* at(unsigned int index) {
+        return reinterpret_cast<T*>(reinterpret_cast<unsigned long*>(m_buffer) + index * static_cast<unsigned int>(sizeof(T) / sizeof(unsigned long)));
     }
     // the slot at index constructed, none when it is in use (DevFileTh::Impl::checkValidFile walks the slots from a
     // cursor with it); not written yet

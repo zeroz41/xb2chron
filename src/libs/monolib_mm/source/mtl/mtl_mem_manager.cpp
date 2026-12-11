@@ -6890,6 +6890,11 @@ ALLOC_HANDLE MemManager::create(void* p, unsigned long size, const char* name, b
 
 ALLOC_HANDLE MemManager::create(ALLOC_HANDLE parent, unsigned long size, const char* name, bool flag, const char* file,
                                 int line) {
+    // Switch 2: the child of a type 3 allocator is type 3 too, any other type 1
+    IMemAllocator* allocator = _region->at(parent.m_handle - 1)->m_wrapper.m_allocator;
+    if (allocator != nullptr && allocator->getType() == static_cast<AllocatorType>(3)) {
+        return create(parent, size, name, flag, static_cast<AllocatorType>(3), 16, file, line);
+    }
     return create(parent, size, name, flag, static_cast<AllocatorType>(1), 16, file, line);
 }
 
@@ -7041,11 +7046,11 @@ void MemManager::erase(ALLOC_HANDLE handle) {
 }
 
 mm::mtl::IAllocator* MemManager::getAllocator(ALLOC_HANDLE handle) {
-    Region* region = _region->get(handle.m_handle - 1);
-    if (region == nullptr) {
+    unsigned int index = handle.m_handle - 1;
+    if (!_region->used(index)) {
         return nullptr;
     }
-    return &region->m_handleAllocator;
+    return &_region->at(index)->m_handleAllocator;
 }
 
 void* MemManager::allocate(ALLOC_HANDLE handle, unsigned long size, unsigned long alignment, const char* name,
@@ -7148,36 +7153,34 @@ inline void MemManager::Region::memoryInfo(MemoryInfo* info) {
     info->m_top = m_top;
 }
 
+// (Switch 2: no lock of its own, memoryInfo's is the only one)
 inline unsigned long MemManager::Region::maxAllocSize() {
-    ml::CSNC lock(m_cs);
     MemoryInfo info;
     memoryInfo(&info);
     return info.m_maxFreeSize > 0x38 ? info.m_maxFreeSize - 0x38 : info.m_maxFreeSize;
 }
 
+// Switch 2: no manager lock; the region is the handle's slot of _region
 unsigned long MemManager::maxAllocSize(ALLOC_HANDLE handle) {
-    ml::CS cs(getAllocCS());
-    if (handle.m_handle == 0) {
+    unsigned int index = handle.m_handle - 1;
+    if (!_region->used(index)) {
         return 0;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
-    if (region == nullptr) {
-        return 0;
-    }
-    return region->maxAllocSize();
+    return _region->at(index)->maxAllocSize();
 }
 
 inline bool MemManager::Region::empty() const {
     return m_wrapper.m_allocator == nullptr;
 }
 
+// Switch 2: no manager lock; the region is the handle's slot of _region
 bool MemManager::getMemoryInfo(ALLOC_HANDLE handle, MemoryInfo* info) {
-    ml::CS cs(getAllocCS());
-    if (handle.m_handle == 0) {
+    unsigned int index = handle.m_handle - 1;
+    if (!_region->used(index)) {
         return false;
     }
-    Region* region = s_ptrMap.find(handle.m_handle);
-    if (region == nullptr || region->empty()) {
+    Region* region = _region->at(index);
+    if (region->empty()) {
         return false;
     }
     region->memoryInfo(info);

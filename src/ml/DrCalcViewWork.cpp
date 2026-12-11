@@ -560,6 +560,18 @@ DrCalcCpPlaneObj* DrCalcClipMan::createCpPlaneObj(const void* resource) {
     return pObj;
 }
 
+DrCalcClipObj::DrCalcClipObj(const unsigned char* pRes, DrMan* drMan)
+    : m_pBitData(), m_relFlag(), m_bitWorkSize(), m_hitPriority(), m_hitNum(), m_pBitWork(), m_pBitTbl() {
+    setupClip(pRes, drMan);
+}
+
+DrCalcClipObj::~DrCalcClipObj() {
+    if (m_pBitWork != nullptr) {
+        mtl::MemManager::deallocate(m_pBitWork, 0, false);
+        m_pBitWork = nullptr;  // (Switch 2 clears it)
+    }
+}
+
 bool DrCalcClipObj::testObjectClip(const mm::Vec3& pos, float radius, unsigned int* pBitTbl) {
     if (m_pBitData == nullptr) {
         return false;
@@ -581,7 +593,8 @@ bool DrCalcClipObj::testObjectClip(const mm::Vec3& pos, float radius, unsigned i
     return clip;
 }
 
-void DrCalcClipObj::setupClip(const unsigned char* pRes, DrMan* drMan) {
+// (Switch 2 has no copy of its own: inline, only the out-of-line constructor calls it; Switch 1 kept one)
+inline void DrCalcClipObj::setupClip(const unsigned char* pRes, DrMan* drMan) {
     const ResHeader* pHeader = reinterpret_cast<const ResHeader*>(pRes);
     m_pRes = pHeader;
     m_pShapeData = reinterpret_cast<const ShapeEntry*>(getResData(pHeader->shapeOfs));
@@ -804,6 +817,22 @@ bool DrCalcClipObj::clipcoli_notrot_cylinder(const unsigned char* pData, const m
         return false;
     }
     return d.lengthSqXZ() <= pShape->radiusSq;
+}
+
+DrCalcCpPlaneObj::DrCalcCpPlaneObj(const void* resource) : m_pPlaneWork(), m_planeNum(), m_relFlag() {
+    const unsigned char* pRes = static_cast<const unsigned char*>(resource);
+    const unsigned int* pWords = static_cast<const unsigned int*>(resource);
+    m_planeIdx = pWords[2];
+    m_pData0 = pRes + pWords[0];
+    m_pData1 = pRes + pWords[1];
+    m_pPlaneWork = mtl::MemManager::allocate(DrMan::get()->m_allocHandle, m_planeIdx * 0x20, 0x10, "no name", 0);
+}
+
+DrCalcCpPlaneObj::~DrCalcCpPlaneObj() {
+    if (m_pPlaneWork != nullptr) {
+        mtl::MemManager::deallocate(m_pPlaneWork, 0, false);
+        m_pPlaneWork = nullptr;  // (Switch 2 clears it)
+    }
 }
 
 void DrCalcCpPlaneObj::release() {
