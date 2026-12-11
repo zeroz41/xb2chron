@@ -139,7 +139,9 @@ public:
     unsigned char m_eatNum;  // GetEatNum, IncEatNum stops at 0xFF (the name is not the original's)
     // slot 34 (IsAngryArts) answers whether it is set, slot 35 (UseAngryArts) counts it down; meaning unknown
     unsigned char pad_8b4;
-    unsigned char pad_8b5;
+    // UpdateLadyTarget's pick: the party index (0-2) of a driver IsLadyCharacter accepts (a random one of
+    // several), 0xFF for none (the name is not the original's)
+    unsigned char m_ladyTargetIndex;
     // IsAngry answers it for an enemy without a driver to ask (the name is not the original's)
     unsigned short m_isAngry : 1;
     bool pad_bit1 : 1;  // PreUpdate calls SetupElementalAwakeParam while it is set; slot 37 clears it, slot 42 answers it

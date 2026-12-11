@@ -19,7 +19,7 @@ public:
     // starts as -1)
     GfAssetSetup()
         : m_objId(0), m_handle(reinterpret_cast<GF_ASSET_HANDLE*>(-1)), m_paramCopy(nullptr), m_param(nullptr),
-          pad_f0(0) {}
+          m_hasRefResource(0) {}
     // a file given to the setup ahead of loading: setupReference reads its data (0x88), size (0x90) and file
     // index (0x94) (the names are not the original's)
     struct RefResource {
@@ -128,7 +128,9 @@ public:
     mm::mtl::FixedVector<RefResource*, 24> m_refResources;
     // the parameter setupParam was given (the name is not the original's)
     const GfInitParam* m_param;
-    unsigned char pad_f0;
+    // setRefResource sets it to 1 once a file is given ahead of loading; GfAssetSetupEventObj::setup then names its
+    // pack "...EvtOut" (Switch 2 tests it `== 1`: a byte, not a bool; the name is not the original's)
+    unsigned char m_hasRefResource;
     // two texts the constructor empties; what they hold is not known yet
     mm::mtl::FixStr<128> pad_f4;
     mm::mtl::FixStr<128> pad_178;

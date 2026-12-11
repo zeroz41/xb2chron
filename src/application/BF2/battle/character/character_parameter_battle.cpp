@@ -614,7 +614,7 @@ void EnemyParameter::Initialize(gf::GF_OBJ_HANDLE* handle) {
         pad_8a3_0 = Bdat::getValCheck(fp, "AwakeLev", enParam, 1);
         pad_bit1 = false;
         pad_bit12 = Bdat::getFlagVal(fp, "Flag", enParam, "TrgRndLady") != 0;
-        pad_8b5 = 0xFF;
+        m_ladyTargetIndex = 0xFF;
     }
     m_deadSEID = rsc->getRscEnDeadSeNum(rscId);
     m_isEatTarget = rsc->isRscEnFlagBait(rscId);
@@ -1331,10 +1331,13 @@ void EnemyParameter::UpdateLadyTarget() {
     int index;
     if (count <= 0) {
         index = -1;
+    } else if (count == 1) {
+        index = indices[0];
     } else {
-        index = count == 1 ? indices[0] : indices[ml::mtRand(count)];
+        int pick = ml::mtRand(count);
+        index = indices[pick];
     }
-    pad_8b5 = index;
+    m_ladyTargetIndex = index;
 }
 
 void EnemyParameter::UpdateBuddy() {
@@ -1439,7 +1442,7 @@ namespace btl {
 EnemyParameter::EnemyParameter()
     : m_hateTarget(-1), pad_894(0), pad_898(-1.0f), pad_89c(0), m_angryAuraID(0), m_angryAttr(0xFF), pad_8a3_0(0), pad_8a3_4(0), pad_8a4(0), pad_8a6(0),
       pad_8a8(0), pad_8aa(0), pad_8ac(0), pad_8ae(0), m_deadSEID(0), m_overwriteAttr(9), m_notifiedAttr(9),
-      m_eatNum(0), pad_8b4(0), pad_8b5(0xFF), m_isAngry(false), pad_bit1(false), pad_bit2(false), pad_bit3(false),
+      m_eatNum(0), pad_8b4(0), m_ladyTargetIndex(0xFF), m_isAngry(false), pad_bit1(false), pad_bit2(false), pad_bit3(false),
       m_isEatTarget(false), m_isChild(false), m_isInvalidHikariSp(false), m_isAlwaysKakusei(false),
       m_isInvalidTarget(false), m_isInvalidWarp(false), pad_bit10(true), m_isFallDeadDrop(true), pad_bit12(false),
       pad_bit13(false), pad_bit14(false), pad_bit15(false) {

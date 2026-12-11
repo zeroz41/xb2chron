@@ -200,8 +200,8 @@ void GfAssetSetup::requestCoreResource(GfAssetPack* pack, GF_ASSET_HANDLE* handl
     if (stp != nullptr) {
         mm::mtl::FixStr<128> name;
         GfAssetFilesInfo info;
-        info.m_handle = handle;
         info.m_type = static_cast<GfAssetType>(12);
+        info.m_handle = handle;
         info.m_name = name.m_str;
         makeAssetNamePrefix(name, info.m_type, stp, "Stp");
         GfAssetPack* stpPack = GfAssetManager::createAssetFiles(info);
@@ -215,8 +215,8 @@ void GfAssetSetup::requestCoreResource(GfAssetPack* pack, GF_ASSET_HANDLE* handl
     if (evtStp != nullptr) {
         mm::mtl::FixStr<128> name;
         GfAssetFilesInfo info;
-        info.m_handle = handle;
         info.m_type = static_cast<GfAssetType>(12);
+        info.m_handle = handle;
         info.m_name = name.m_str;
         makeAssetNamePrefix(name, info.m_type, evtStp, "EvtStp");
         GfAssetPack* stpPack = GfAssetManager::createAssetFiles(info);
@@ -294,7 +294,7 @@ void GfAssetSetup::setRefResource(unsigned int index, const char* name, void* da
     resource->m_name = file.m_str;
     resource->m_data = data;
     resource->m_size = size;
-    pad_f0 = 1;
+    m_hasRefResource = 1;
 }
 
 void GfAssetSetup::requestFootStepSePackFile(GfAssetFilesInfo& info, unsigned int footStep, GfFileIdx idx0,
@@ -2844,7 +2844,7 @@ void GfAssetSetupEventObj::setup(GF_ASSET_HANDLE* handle, const GfInitParamEvent
     info.pad_40 = param.pad_44;
     makeAssetNamePrefix(name, info.m_type, getMdlFile(info.m_type), getMotFile(info.m_type));
     name += "Evt";
-    if (pad_f0) {
+    if (m_hasRefResource == 1) {
         name += "Out";
     }
     GfAssetPack* core = GfAssetManager::createAssetFiles(info);

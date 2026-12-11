@@ -70,4 +70,12 @@ public:
 };
 }  // namespace fw
 
+namespace ml {
+// mask 0x10: the out-of-line constructor (0x710016A910; EffectCasterSend's constructor passes no mask) stores it itself
+template <>
+inline threadval<fw::EffectCasterSend::SendValue>::threadval() {
+    initialize(0x10);
+}
+}  // namespace ml
+
 #endif

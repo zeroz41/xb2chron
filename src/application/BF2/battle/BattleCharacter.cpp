@@ -688,7 +688,9 @@ void BattleCharacter::IsKakuseiEffect(bool& kakusei, bool& effect) const {
         effect = false;
         return;
     }
-    bool on = global->m_kakusei && m_isPlayer;
+    // an int with m_isPlayer first: the original reads m_isPlayer as a byte (ldrb 0xEFF), a bool or the other order
+    // keeps its 64-bit unit (ubfx)
+    int on = m_isPlayer && global->m_kakusei;
     bool hit = false;
     if (on) {
         const CharacterParameter* param = GetCharacterParameterConst(false);
