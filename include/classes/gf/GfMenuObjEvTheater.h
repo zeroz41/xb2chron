@@ -146,7 +146,7 @@ public:
         unsigned short m_weather;   // GfMenuBdat::getIconIDFromWeatherType's type
         unsigned short m_timezone;  // 0: none; else updateTimezone's value
     };
-    // Switch 2 holds one fewer: the constructor's memset and fn_710047B980's local copy zero 21 entries (0x54
+    // Switch 2 holds one fewer: the constructor's memset and setupSetting's local copy zero 21 entries (0x54
     // bytes) before the size, which stays at 0x160
     mm::mtl::FixedVector<Weather, 21> m_weathers;
     unsigned int pad_168;
