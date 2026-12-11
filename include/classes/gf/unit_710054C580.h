@@ -18,6 +18,7 @@
 #include <vector>
 #include "mm/mtl/StlAllocator.h"
 #include "mm/mtl/FixedVector.h"
+#include "classes/gf/GfSequentialPlay.h"  // StateResultReward deletes its signal
 
 namespace fw { class Message; }
 namespace gf { class GfSetupParam; }
@@ -165,6 +166,14 @@ public:
     Slot* fn_7100556F50(unsigned int index);
     // the slot index of handle (GfMenuWaveSlotAdapter::changeGfObj keeps it)
     int fn_7100556E20(GF_OBJ_HANDLE* handle);
+    // the slot holding handle, none for -1 or when no slot holds it
+    Slot* fn_7100556EE0(GF_OBJ_HANDLE* handle);
+    // how many of the first six slots hold a handle
+    int fn_7100556E90();
+    // whether none of the first six slots holds a handle
+    bool fn_7100557F50();
+    // the current target's slot (fn_7100558C20 sets it)
+    Slot* fn_7100558C10();
 
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)
@@ -182,11 +191,15 @@ public:
     };
 
     Slot m_slots[87];
-    unsigned char pad_830[0x8];
+    // 0x830: the slot fn_7100558C20 takes as the current target, null for none (the name is not the original's)
+    Slot* m_target;
     // fn_7100558530 changes nothing while it is clear; StateStartBattle's onLeave sets it (the name is not the
     // original's)
     bool m_active;  // 0x838
-    unsigned char pad_839[0x7];
+    // 0x839: set with m_active cleared, by the constructor, StateLeave's onEnter and StateResultReward's step; no
+    // reader in its unit (the name is not the original's)
+    bool m_idle;
+    unsigned char pad_83a[0x6];
 };
 
 // 0xA8 bytes (constructor fn_7100547F50 takes the allocator; destructor fn_71005481C0): three
@@ -270,6 +283,10 @@ class GfWaveBattleOwnerData {
 public:
     explicit GfWaveBattleOwnerData(GfGameWaveBattle* owner);
     ~GfWaveBattleOwnerData();
+    // StateLeave's step calls them in this order before it lets the battle go (code in unit_710055D980); the
+    // second waits (GfGameWaveBattle::fn_710054CBE0) and the retry and setup states call it too
+    void fn_710055DCF0();
+    void fn_710055DEA0();
 
     unsigned char pad_0[0x140];
 };
@@ -350,8 +367,15 @@ public:
     // reads property's object (in its range, unit_7100571C60); unit_71005BA290's pad listener passes its property
     // and 8 on pad enable. Plays a voice: GfGameVoice::playVoice's handle (tail of its path), nullptr without one
     GAME_VOICE_HANDLE* fn_7100573F80(GfComProperty* property, int kind);
+    // the per-frame step every running battle state calls with its update info (code in unit_7100571C60)
+    void fn_7100573C00(const ::fw::UpdateInfo& info);
+    // StateResultReward calls it when it leaves the reward (in its range, unit_7100571C60)
+    void fn_7100573F20();
 
-    unsigned char pad_0[0x270];
+    unsigned char pad_0[0x190];
+    // 0x190: the battle's result: StateResultWin sets 2, StateResultLose 4 (the name is not the original's)
+    unsigned char m_result;
+    unsigned char pad_191[0xDF];
 };
 
 // 0x68 bytes: ten GfMenuCallContext::create results (constructor fn_710055F3C0 takes the GfGameWaveBattle;
@@ -403,6 +427,9 @@ public:
     bool fn_710055FD80();  // whether m_telopContextC is set and ended
     bool fn_710055FDE0();  // whether the result menu's context is active
     void fn_710055FDF0();  // SCOM_TARGET_UI::create with no object
+    // StateResultReward's onEnter calls it: hands a cleared request to the sound control (m_owner's 0x8) and the
+    // result menu (m_resultContext) (code in unit_710055F200's range)
+    void fn_710055FD90();
     // SCOM_TARGET_UI::create for handle while the HUD is on
     void fn_710055FE00(GF_OBJ_HANDLE* handle);
     // passes value to the enemy status menu when handle is GfMenuManager's target
@@ -551,6 +578,8 @@ public:
     // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
     // fn_71005BB1D0 its chara data's id)
     void fn_71005538C0(unsigned short id);
+    // the per-frame step the running battle states call (code in unit_7100551F90)
+    void fn_7100552B60();
 };
 
 class GfWaveBattleParty {
@@ -572,6 +601,11 @@ public:
     // tells the sound category to stop, stops the battle BGM, creates SCOM_BATTLE_BGM(0); the retry state's
     // gevMapjump calls it (code in unit_7100556340)
     void fn_7100556C90();
+    // StateLeave's step calls it before fn_7100556C90 (code in unit_7100556340, an empty body)
+    void fn_7100556A50();
+    // the battle's outcome kind: StateResultLose opens the result telop by it (3 and 4); the end-wave, end-battle,
+    // exec-battle states and PlayerStateBattle read it too (code in unit_7100556340)
+    int fn_7100556C80();
 
     unsigned char pad_0[0x8];
     // 0x8: the constructor news it (fn_7100540860) (the name is not the original's)
@@ -753,16 +787,43 @@ public:
     void fn_7100578080(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
 };
 
-// table lbl_7100E3D058 (its slots and key function in unit_7100576BE0's range): state 1
+// table lbl_7100E3D058 (0x20 bytes; its slots and key function gevMapjump in unit_7100576BE0's range): state 1 (the
+// arena states' form, as StateRetry)
 class StateLeave : public ::ai::State, public ::gf::IGfEvent {
 public:
     static ai::State* create(void* buffer) { return new (buffer) StateLeave; }
-    virtual ~StateLeave();
-    virtual const char* getName() const;
-    virtual void onEnter(void* owner, ai::State* prev);
-    virtual void onLeave(void* owner, ai::State* next);
-    virtual void onStep(void* owner, void const* arg);
-    // primary slot 7: its IGfEvent table's slot 43 is the this-adjusting thunk to it
+    virtual ~StateLeave() {}  // slot 0
+    virtual const char* getName() const { return "StateLeave"; }  // slot 2
+    virtual void onEnter(void* owner, ai::State*) {  // slot 3
+        GfWaveBattleObjWatcher* watcher = static_cast<GfGameWaveBattle*>(owner)->fn_710054D630();
+        watcher->m_active = false;
+        watcher->m_idle = true;
+        GfEvent::addEventCallback(this);
+    }
+    virtual void onLeave(void* owner, ai::State*) {  // slot 4
+        GfEvent::removeEventCallback(this);
+        GfGameWaveBattle* battle = static_cast<GfGameWaveBattle*>(owner);
+        battle->fn_710054D0A0();
+        battle->fn_710054D330();
+        battle->fn_710054D480(false);
+        mm::mtl::PtrSingleton< ::fw::EffectManager>::sys()->fn_71001744B0(false);
+    }
+    virtual void onStep(void* owner, void const*) {  // slot 5
+        GfGameWaveBattle* battle = static_cast<GfGameWaveBattle*>(owner);
+        GfWaveBattleOwnerData* ownerData = battle->fn_710054D680();
+        ownerData->fn_710055DCF0();
+        ownerData->fn_710055DEA0();
+        GfWaveBattleParty* party = battle->fn_710054D590();
+        party->fn_7100556A50();
+        party->fn_7100556C90();
+        battle->fn_710054D120();
+        GfWaveBattleMenuContexts* menuContexts = battle->fn_710054D6E0();
+        menuContexts->fn_710055F640();
+        menuContexts->fn_710055FDF0();
+        requestState(2);
+    }
+    // primary slot 7 (the key function): on mapjump event 4 sends the battle MsgGameWaveBattle type 1; its IGfEvent
+    // table's slot 43 is the this-adjusting copy of it
     virtual void gevMapjump(gf::GEV gev, gf::MapjumpCallbackInfo const& info);
 };
 
@@ -957,19 +1018,37 @@ public:
     GfWaveBattleStateData m_data;  // (the name is not the original's)
 };
 
-// table lbl_7100E3D300 (0x30 bytes; its constructor fn_7100577220 and slots in unit_7100576BE0's range): state 13
+// table lbl_7100E3D300 (0x30 bytes; its constructor fn_7100577220 and slots in unit_7100576BE0's range): state 13.
+// It asks with common window 316 whether to take the reward and opens main menu 5 on yes (GfPlayFactory::
+// createOpenMenu2), then leaves to state 1 (or 3 on no).
 class StateResultReward : public ::ai::State {
 public:
     static ai::State* create(void* buffer) { return new (buffer) StateResultReward; }
     StateResultReward();
-    virtual ~StateResultReward();
-    virtual const char* getName() const;
-    virtual void onEnter(void* owner, ai::State* prev);
-    virtual void onLeave(void* owner, ai::State* next);
-    virtual void onStep(void* owner, void const* arg);
+    virtual ~StateResultReward() {}  // slot 0
+    virtual const char* getName() const { return "StateResultReward"; }  // slot 2
+    virtual void onEnter(void* owner, ai::State*) {  // slot 3
+        static_cast<GfGameWaveBattle*>(owner)->fn_710054D6E0()->fn_710055FD90();
+    }
+    virtual void onLeave(void*, ai::State*) {  // slot 4
+        if (m_signal != nullptr) {
+            delete m_signal;
+            m_signal = nullptr;
+        }
+    }
+    virtual void onStep(void* owner, void const* arg) {  // slot 5
+        fn_7100577290(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    // what onStep runs: the result menu, the reward question, then the menu it opens
+    void fn_7100577290(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
 
     GfWaveBattleStateData m_data;  // (the name is not the original's)
-    void* m_reserved28;            // its constructor makes it (the name is not the original's)
+    // 0x24: 0 waits for the result menu, 1 for the answer, 2 took no, 3 waits for the menu, 4 done (the name is not
+    // the original's)
+    int m_step;
+    // 0x28: the constructor makes it; createOpenMenu2 signals through it while its menu is open, onLeave deletes it
+    // (the name is not the original's)
+    GfSequentialPlaySignal* m_signal;
 };
 
 // table lbl_7100E3D2B8 (0x18 bytes; its constructor fn_7100576F00 and slots in unit_7100576BE0's range): state 14
@@ -977,10 +1056,15 @@ class StateResultRetrySetup : public ::ai::State {
 public:
     static ai::State* create(void* buffer) { return new (buffer) StateResultRetrySetup; }
     StateResultRetrySetup();
-    virtual const char* getName() const;
-    virtual void onEnter(void* owner, ai::State* prev);
-    virtual void onLeave(void* owner, ai::State* next);
-    virtual void onStep(void* owner, void const* arg);
+    virtual const char* getName() const { return "StateResultRetrySetup"; }  // slot 2
+    virtual void onEnter(void*, ai::State*) {}  // slot 3
+    virtual void onLeave(void*, ai::State*) {}  // slot 4
+    virtual void onStep(void* owner, void const* arg) {  // slot 5
+        fn_7100576F20(static_cast<GfGameWaveBattle*>(owner), *static_cast< ::fw::UpdateInfo const*>(arg));
+    }
+    // what onStep runs: destroys every object, remakes the battle's work keeping the owner data's results, and asks
+    // for state 4
+    void fn_7100576F20(GfGameWaveBattle* battle, ::fw::UpdateInfo const& info);
 };
 
 }  // namespace gf
