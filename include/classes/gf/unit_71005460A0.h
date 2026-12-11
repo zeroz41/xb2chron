@@ -95,6 +95,10 @@ public:
                           GfWaveBattleObjListener* listener);
     // pops the camera if one is up
     ~GfWaveBattleArtsScene();
+    // starts the scene: keeps the two additive weights (0x48, 0x4C) and withMenu (0x52), finds the object's asm
+    // component, ... (not written; time stays in s8 for the rest of its code; the parameter names are not the
+    // original's). The wave player's PlayerStateFeverTimeDirection calls it with (false, its m_middle, 0, 0)
+    void fn_71005467C0(bool withMenu, float time, float browWeight, float eyeWeight);
     // ends the scene: switches back on what fn_71005467C0 switched off, pops the camera and eases the additive
     // states out; keepMenu skips GfWaveBattleMenuContexts::fn_710055F730
     void fn_7100546B60(bool keepMenu);

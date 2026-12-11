@@ -6,10 +6,17 @@
 #include "classes/gf/unit_71005A7230.h"
 #include "classes/gf/unit_71005BA290.h"
 #include "classes/gf/unit_71005BF9A0.h"
+#include "classes/gf/GfBdatChrBlMP.h"
+#include "classes/gf/GfComAsm.h"
+#include "classes/gf/GfComEffectCaster.h"
 #include "classes/gf/GfComSlot.h"
 #include "classes/gf/GfDataBdat.h"
 #include "classes/gf/GfObj.h"
+#include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71005460A0.h"
+#include "classes/gmk/AGmkBase.h"
 #include "fw/UpdateInfo.h"
+#include "gf/GfObjUtil.h"
 #include "plugin/Bdat.h"
 
 namespace gf {
@@ -50,6 +57,54 @@ PlayerStateFeverTimeDirection::PlayerStateFeverTimeDirection()
 
 PlayerStateFeverTimeDirection::~PlayerStateFeverTimeDirection() {}
 
+void PlayerStateFeverTimeDirection::fn_71005B2260(GfComBehaviorWavePlayer* owner, ai::State* prev) {
+    m_property = owner->getObj()->findComponent<TUnk_E3FD40>(GFCOM_SLOT_PROPERTY);
+    m_property->m_state &= ~0x2u;
+    m_property->m_state |= 0x100;
+    m_property->m_state &= ~0x1000u;
+    m_property->m_stepTimer.fn_71005C00A0();
+    m_property->m_vecTimer.fn_71005C02A0();
+    m_asm = owner->getObj()->getComponent<GfComAsm>(GFCOM_SLOT_ANIM);
+    m_asm->execCmd("C_fever_00_00", static_cast<AnimLayer>(0));
+    float time;
+    const char* state = m_asm->getStateName(static_cast<AnimLayer>(0));
+    m_asm->getPlaybackTime(state, &time);
+    GfBdatChrBlMP* bdat = GfBdatChrBlMP::sys();
+    unsigned int id = m_property->fn_71005BB1B0();
+    m_time = 0.0f;
+    unsigned int last = ::floorf(time * 30.0f) - 1.0f;
+    unsigned int start = bdat->fn_71001F4F00(id);
+    start = start < last ? start : last;
+    unsigned int end = bdat->fn_71001F4F10(id);
+    end = end < last ? end : last;
+    m_start = start / 30.0f;
+    m_end = end / 30.0f;
+    m_middle = (m_end - m_start) * 0.5f;
+    GfComEffectCaster* caster = owner->getObj()->getComponent<GfComEffectCaster>(GFCOM_SLOT_EFFECT_CASTER);
+    m_effectCaster = caster;
+    caster->m_onlyEffectName = m_asm->fn_710057C8B0(static_cast<AnimLayer>(0));
+}
+
+void PlayerStateFeverTimeDirection::fn_71005B2440(GfComBehaviorWavePlayer* owner, ai::State* next) {
+    GfWaveBattleArtsScene* scene = GfGameWaveBattle::sys()->fn_710054D590()->m_artsScene;
+    if (scene->fn_7100546F00()) {
+        if (next == nullptr) {
+            scene->fn_7100546B60(true);
+        } else if (next->m_stateID != 4) {
+            scene->fn_7100546B60(false);
+        }
+    } else {
+        scene->fn_7100546EE0();
+    }
+    m_property->m_state |= 0x2;
+    m_property->m_state &= ~0x100u;
+    m_property->m_state |= 0x1000;
+    m_effectCaster->m_onlyEffectName = nullptr;
+    m_asm = nullptr;
+    m_effectCaster = nullptr;
+    m_property = nullptr;
+}
+
 const char* PlayerStateFeverTimeDirection::getName() const {
     return "PlayerStateFeverTimeDirection";
 }
@@ -89,6 +144,32 @@ PlayerStateFieldGimmick::PlayerStateFieldGimmick()
       m_duration(1.0f), m_done(false) {}
 
 PlayerStateFieldGimmick::~PlayerStateFieldGimmick() {}
+
+void PlayerStateFieldGimmick::fn_71005B2950(GfComBehaviorWavePlayer* owner, const fw::UpdateInfo& info) {
+    if (m_property->m_state & 0x400) {
+        return;
+    }
+    if (m_property->m_padActions & 0x2) {
+        fn_71005B16B0(14);
+        return;
+    }
+    if (m_property->m_stepTimer.fn_71005C0010() || m_done) {
+        return;
+    }
+    m_time += info.m_deltaTime;
+    if (m_time >= m_duration) {
+        if (GfObjUtil::getObj(m_gimmick) != nullptr) {
+            gmk::AGmkBase* gmk = gmk::getBindedGmkInst(m_gimmick);
+            if (gmk != nullptr) {
+                gmk->unbindToGameObj(m_gimmick);
+                GfObjUtil::destroy(m_gimmick);
+                m_gimmick = reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+            }
+        }
+        m_done = true;
+        fn_71005B16B0(4);
+    }
+}
 
 const char* PlayerStateFieldGimmick::getName() const {
     return "PlayerStateFieldGimmick";

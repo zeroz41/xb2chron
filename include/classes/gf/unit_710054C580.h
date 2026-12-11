@@ -474,6 +474,10 @@ class GfWaveBattleFever {
 public:
     // the gauge in percent: its 0x34 over its 0x30, 0 when empty, 100 when full
     int fn_710055AAB0() const;
+    // starts the fever when the gauge is full (its 0x34 at least its 0x30) and it is not running: sets m_running,
+    // has the sound control play 23, opens a menu (GfWaveBattleMenuContexts::fn_710055FD00) and makes the
+    // "cmn_000_051" effect; whether it started (code in unit_7100559D50)
+    bool fn_710055AAF0();
 
     unsigned char pad_0[0x64];
     bool m_running;  // 0x64: the gauge's adapter tells its listener 0 when the full gauge runs while this is set
@@ -505,6 +509,17 @@ public:
     unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
     unsigned char pad_d[0x3];
     std::vector<Condition*, mm::mtl::StlAllocator<Condition*> > m_conditions;  // 0x10
+};
+
+// Switch 2 only (Mercenaries Plus): what GfWaveBattleParty keeps at 0x50: its members' effect works by chara id (a
+// hash table: fn_71005538C0 erases the entry of an id; the wave property's fn_71005BB270 has fn_71005533C0 make one
+// for its chara data's id). Its code is unit_7100551F90's. No symbol, RTTI or donor names it (the name is not the
+// original's).
+class GfWaveBattleEffectWorks {
+public:
+    // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
+    // fn_71005BB1D0 its chara data's id)
+    void fn_71005538C0(unsigned short id);
 };
 
 class GfWaveBattleParty {
@@ -543,7 +558,9 @@ public:
     // 0x38 and 0x40: the constructor news them (fn_7100559D50, fn_710055A730) (the names are not the original's)
     GfWaveBattleBonus* m_bonus;
     GfWaveBattleFever* m_fever;
-    unsigned char pad_48[0x18];
+    unsigned char pad_48[0x8];
+    GfWaveBattleEffectWorks* m_effectWorks;  // 0x50 (the name is not the original's)
+    unsigned char pad_58[0x8];
     // 0x60: the constructor news it (fn_710056C9E0, with the owner) (the name is not the original's)
     GfWaveBattleMenuCaller* m_menuCaller;
     unsigned char pad_68[0x10];

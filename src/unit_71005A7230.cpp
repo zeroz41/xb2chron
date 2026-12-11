@@ -5,7 +5,9 @@
 #include "classes/gf/unit_71005BA290.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfBdatChrBlMP.h"
+#include "classes/gf/GfComDynamics.h"
 #include "classes/gf/GfComSound.h"
+#include "classes/gf/unit_710054C580.h"
 #include "classes/gf/GfObj.h"
 #include "mm/mtl/FixStr.h"
 
@@ -17,6 +19,19 @@ GfComBehaviorWavePlayer::GfComBehaviorWavePlayer()
       m_paramC(0.0f), m_offset(mm::Vec3::zero), m_hfsm(getAllocator(ALLOCATOR(0))) {}
 
 GfComBehaviorWavePlayer::~GfComBehaviorWavePlayer() {}
+
+void GfComBehaviorWavePlayer::fn_71005A7D00() {
+    m_hfsm.cleanup();
+    m_pluginManager.cleanup();
+    GfGameWaveBattle::sys()->fn_710054D6E0()->fn_710055FC90(m_menuContext);
+    fn_71005A7DB0();
+    m_dynamics->m_updater.m_timeScale = 1.0f;
+    m_dynamics->m_forceHighLevel = false;
+    m_asm = nullptr;
+    m_dynamics = nullptr;
+    m_property = nullptr;
+    m_sound = nullptr;
+}
 
 void GfComBehaviorWavePlayer::fn_71005A7DB0() {
     if (m_hit != nullptr) {

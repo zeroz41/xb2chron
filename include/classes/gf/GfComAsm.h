@@ -85,6 +85,10 @@ public:
     // hands every queued event to its callback, then empties the queue
     void executeCallback();
     const char* getStateName(AnimLayer layer) const;
+    // Switch 2 only: the string after the name in the layer's playing state's resource info (its state machine's
+    // m_pState->m_pRes->m_pInfo, word 0x8); none past layer 6, without control or without a state. The wave player's
+    // PlayerStateFeverTimeDirection makes it its effect caster's m_onlyEffectName (code after getStateName)
+    const char* fn_710057C8B0(AnimLayer layer) const;
     bool execCmd(const char* cmd, gf::AnimLayer layer);
     // Switch 2 only: whether the layer's state machine can take cmd (its 0x68 object answers, fn_71007A5F00; the
     // wave player's states execCmd the command when it can, else setState its end state)

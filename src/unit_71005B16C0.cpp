@@ -8,6 +8,9 @@
 #include "classes/gf/GfComAsm.h"
 #include "classes/gf/GfComSlot.h"
 #include "classes/gf/GfObj.h"
+#include "classes/gf/SCOM_DESTROY_GAME_OBJ.h"
+#include "classes/gf/unit_710054C580.h"
+#include "gf/GfObjAcc.h"
 #include "fw/UpdateInfo.h"
 
 namespace gf {
@@ -84,6 +87,13 @@ PlayerStateDeadEnd::~PlayerStateDeadEnd() {}
 
 const char* PlayerStateDeadEnd::getName() const {
     return "PlayerStateDeadEnd";
+}
+
+void PlayerStateDeadEnd::onEnter(void* owner, ai::State* prev) {
+    GfComBehaviorWavePlayer* behavior = static_cast<GfComBehaviorWavePlayer*>(owner);
+    GfObjAcc acc(behavior->getObj());
+    GfGameWaveBattle::sys()->fn_710054D590()->m_effectWorks->fn_71005538C0(acc.getBladeId());
+    SCOM_DESTROY_GAME_OBJ::create(behavior->getObj()->m_handle, 0.5f, 0);
 }
 
 void PlayerStateDeadEnd::onLeave(void* owner, ai::State* next) {}
