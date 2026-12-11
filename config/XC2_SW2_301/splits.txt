@@ -947,11 +947,11 @@ application/BF2/framework/PadManager.cpp:
 	.bss         start:0x00F276C8 end:0x00F276E8
 
 application/BF2/framework/PadEventImporter.cpp:
-	.text        start:0x0018DF10 end:0x0018E018
+	.text        start:0x0018DF10 end:0x0018DF98
 	.data        start:0x00E1F5A0 end:0x00E1F5C0
 
 application/BF2/framework/PadRelay.cpp:
-	.text        start:0x0018E020 end:0x0018EE24
+	.text        start:0x0018DFA0 end:0x0018EE24
 	.rodata      start:0x00C2FE4C end:0x00C2FEB0
 	.data        start:0x00E1F5C0 end:0x00E1F600
 	.bss         start:0x00F276E8 end:0x00F276F0
@@ -1100,12 +1100,9 @@ application/BF2/gf/asset/gf_asset_pack.cpp:
 unit_71001A4A70.cpp:
 	.text        start:0x001A4A70 end:0x001A4A88
 
-unit_71001A4A90.cpp:
-	.text        start:0x001A4A90 end:0x001A4BB0
-	.data        start:0x00E1FF70 end:0x00E1FF90
-
 application/BF2/gf/asset/gf_asset_resource.cpp:
-	.text        start:0x001A4BB0 end:0x001A4EE8
+	.text        start:0x001A4A90 end:0x001A4EE8
+	.data        start:0x00E1FF70 end:0x00E1FF90
 
 application/BF2/gf/asset/gf_asset_setup.cpp:
 	.text        start:0x001A4EF0 end:0x001B58A8
@@ -2133,7 +2130,7 @@ application/BF2/gf/field/LocatorBat_EnemyID.cpp:
 
 application/BF2/gf/field/gf_field_locator.cpp:
 	.text        start:0x002C1DA0 end:0x002C8148
-	.text        start:0x002C8160 end:0x002C8388
+	.text        start:0x002C8160 end:0x002C8940
 	.rodata      start:0x00C032A4 end:0x00C032AC
 	.rodata      start:0x00C0E764 end:0x00C0E76E
 	.rodata      start:0x00C145BF end:0x00C145C6
@@ -2141,16 +2138,9 @@ application/BF2/gf/field/gf_field_locator.cpp:
 	.rodata      start:0x00C2577D end:0x00C25788
 	.rodata      start:0x00C26C41 end:0x00C26C47
 	.rodata      start:0x00C305A8 end:0x00C306A8
-	.data        start:0x00E28DC8 end:0x00E291D0
-	.bss         start:0x010709A0 end:0x010709B0
-
-unit_71002C83A0.cpp:
-	.text        start:0x002C83A0 end:0x002C8748
-
-unit_71002C8760.cpp:
-	.text        start:0x002C8760 end:0x002C8940
 	.init_array  start:0x00E16288 end:0x00E16290
-	.bss         start:0x010709B0 end:0x010709D0
+	.data        start:0x00E28DC8 end:0x00E291D0
+	.bss         start:0x010709A0 end:0x010709D0
 
 application/BF2/gf/field/gf_field_lod.cpp:
 	.text        start:0x002C8940 end:0x002CD0D4
@@ -2546,11 +2536,8 @@ application/BF2/gf/game/gf_game_party.cpp:
 	.data        start:0x00E2C688 end:0x00E2C708
 	.bss         start:0x010710F0 end:0x01071120
 
-unit_710031E450.cpp:
-	.text        start:0x0031E450 end:0x0031E4A0
-
 application/BF2/gf/game/gf_game_player_camera.cpp:
-	.text        start:0x0031E4A0 end:0x0031F154
+	.text        start:0x0031E450 end:0x0031F154
 	.data        start:0x00E2C708 end:0x00E2CBA8
 	.bss         start:0x01071120 end:0x01071130
 
@@ -9767,10 +9754,10 @@ grlib/CGLibVtxIndex.cpp:
 	.text        start:0x008EF0B0 end:0x008EF7EC
 
 ml/ScnRenderDrSysParmAcc_71008EF7F0.cpp:
-	.text        start:0x008EF7F0 end:0x008EFD84
+	.text        start:0x008EF7F0 end:0x008EFDA4
 
 idcoli/IDColiManager.cpp:
-	.text        start:0x008EFD90 end:0x008FB1C4
+	.text        start:0x008EFDB0 end:0x008FB1C4
 	.data        start:0x00E52930 end:0x00E529E8
 	.data        start:0x00E8F8C8 end:0x00E8F908
 	.bss         start:0x011C50C0 end:0x011C50F9
@@ -9880,9 +9867,12 @@ libs/mcl/mm_lib/source/mm_mtl/intrusive_list.cpp:
 libs/mcl/mm_lib/source/mm_mtl/reserved_bitflag.cpp:
 	.text        start:0x0092A1F0 end:0x0092A55C
 
-libs/mcl/mm_lib/source/mm_thread/mm_thread_csection.cpp:
-	.text        start:0x0092A560 end:0x0092A698
+libs/mcl/mm_lib/source/mm_thread/mm_thread.cpp:
+	.text        start:0x0092A560 end:0x0092A5E4
 	.data        start:0x00E53490 end:0x00E53508
+
+libs/mcl/mm_lib/source/mm_thread/mm_thread_csection.cpp:
+	.text        start:0x0092A5F0 end:0x0092A698
 
 libs/mcl/mm_lib/source/mm_thread/mm_thread_util.cpp:
 	.text        start:0x0092A6A0 end:0x0092A6D8
