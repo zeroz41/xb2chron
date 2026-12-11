@@ -1,6 +1,8 @@
 #ifndef CLASSES_GF_TUNK_E43D70_H
 #define CLASSES_GF_TUNK_E43D70_H
 
+#include "mm/mtl/Vector.h"
+
 namespace gf {
 
 class GF_OBJ_HANDLE;
@@ -11,6 +13,24 @@ class GF_OBJ_HANDLE;
 // group's list, so it is the destructor. fn_710062EAF0 clears s_instance.
 class TUnk_E43D70 {
 public:
+    // one of a group's 0x18-byte members (the destructor destroys the object of each member with m_created; the
+    // names are not the original's)
+    struct Member {
+        unsigned int m_id;  // 0x0: what fn_710062DF00 / fn_710062E580 look up
+        int m_set;  // 0x4: what fn_710062E360 / fn_710062EA20 look up
+        bool m_created;  // 0x8: the destructor destroys m_handle's object (GfObjFactory::destroyObj) when set
+        GF_OBJ_HANDLE* m_handle;  // 0x10
+    };
+    // one of its 0x50-byte groups (destructor fn_710062D120; the names are not the original's)
+    struct Group {
+        ~Group();
+        int m_current;  // 0x0: an index into m_members, -1 for none (fn_710062EA20)
+        int m_selected;  // 0x4: an index into m_members, -1 for none (fn_710062E580 / fn_710062E600)
+        int m_third;  // 0x8: an index into m_members, -1 for none (fn_710062E780)
+        mm::mtl::Vector<Member> m_members;  // 0x10
+        unsigned char pad_30[0x20];
+    };
+
     virtual ~TUnk_E43D70();
     // Placeholder name. What it does: for the first group with a selected member (+0x4 >= 0) that lists id (its
     // 0x18-byte members from +0x10 to +0x18 start with an id), writes the selected member's id to out and answers
@@ -47,6 +67,9 @@ public:
 
     // proposed name (lbl_7100E9A2E0): the one instance, set by the constructor
     static TUnk_E43D70* s_instance;
+
+    void* m_allocator;  // 0x8: the constructor's allocator (the name is not the original's)
+    mm::mtl::Vector<Group> m_groups;  // 0x10 (its allocator at 0x28 is the constructor's; the name is not the original's)
 };
 
 }  // namespace gf

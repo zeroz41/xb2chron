@@ -50,12 +50,26 @@ public:
 
 // 0x10 bytes that several wave-battle states keep at 0x18 (constructor fn_710055F2D0 clears its 12 bytes, the
 // destructor fn_710055F2E0 is empty; both out of line). No symbol names it (the name is not the original's).
+// It is a countdown: fn_710055F310 starts it for a duration, fn_710055F370 advances it (the field names are not the
+// original's).
 class GfWaveBattleStateData {
 public:
     GfWaveBattleStateData();
     ~GfWaveBattleStateData();
+    // restarts it with the duration it has: the time cleared, not finished, the first step next, running
+    void fn_710055F2F0();
+    // starts it for duration (the time cleared, not finished, the first step next, running)
+    void fn_710055F310(float duration);
+    // while running: the first step only clears m_first; later ones add dt to the time, and once it reaches the
+    // duration it stops and is finished
+    void fn_710055F370(float dt);
 
-    unsigned char pad_0[0x10];
+    float m_duration;  // 0x0
+    float m_time;      // 0x4
+    bool m_finished;   // 0x8
+    bool m_first;      // 0x9
+    bool m_running;    // 0xA
+    unsigned char pad_b[0x5];
 };
 
 // table lbl_7100E3C778 (fw::Camera's slots, 0xC0 bytes): the camera GfWaveBattleWork pushes on the camera manager's
