@@ -179,10 +179,11 @@ void GfAchievManager::gevMercenariesMissionFlag(unsigned int, unsigned int flag,
     }
 }
 
-// Proposed name, not the original's: the symbols leave it unnamed (lbl_71009BACFC). The blades
-// getBladeByAchievementSet checks after 1001-1041.
+// The name is not the original's (Switch 1 keeps it as lbl_71009BACFC; Switch 2 unrolls the loop over it). The
+// blades getBladeByAchievementSet checks after 1001-1041.
 static const unsigned short s_extraBlades[] = {
     0x413, 0x414, 0x415, 0x416, 0x417, 0x418, 0x419, 0x41A, 0x450, 0x451, 0x452, 0x453, 0x454, 0x455, 0x457,
+    0x459,  // Switch 2 adds the paired blade 1113
 };
 
 // Placeholder name: 1.0.0 has it unnamed too (a file-local function). What it does: whether the blade (not a
@@ -211,6 +212,7 @@ bool GfAchievManager::getBladeByAchievementSet(mm::mtl::FixedVector<unsigned sho
                 list.push_back(blade);
             }
         }
+        return !list.empty();
     } else {
         for (unsigned int blade = 1001; blade < 1042; ++blade) {
             if (fn_710028AA4C(blade, achievement)) {
