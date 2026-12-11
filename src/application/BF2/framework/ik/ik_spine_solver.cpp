@@ -51,8 +51,10 @@ SpineIkSolver::~SpineIkSolver() {}
 
 void SpineIkSolver::onDisable() {
     m_targetFade = false;
-    m_targetFadeRotation0 = mm::Quat::identity;
-    m_targetFadeRotation1 = mm::Quat::identity;
+    // the identity as one vector constant: Switch 2 loads a 16-byte {0, 0, 0, 1} literal (lbl_7100C2DF10) and
+    // stores it to both, where Switch 1 copied mm::Quat::identity (dynamically made on Switch 2)
+    m_targetFadeRotation0 = mm::Quat(float32x4_t{0.0f, 0.0f, 0.0f, 1.0f});
+    m_targetFadeRotation1 = mm::Quat(float32x4_t{0.0f, 0.0f, 0.0f, 1.0f});
     m_targetFadeElapsed = 0.0f;
     m_targetFadeTime = 0.0f;
 }

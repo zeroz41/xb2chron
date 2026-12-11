@@ -74,9 +74,9 @@ void FrameworkLauncher::update() {
     if (framework != nullptr) {
         if (!m_debugPause) {
             framework->update();
-            if (!m_debugPause) {
-                framework->postUpdate();
-            }
+        }
+        if (!m_debugPause) {
+            framework->postUpdate();
         }
         // read through a reference: the original tests the request flags with 4-byte loads (no widening into
         // m_procWid's)
@@ -147,7 +147,7 @@ nn::os::FiberType* FrameworkLauncher::mlthFnBuild(void*) {
     info.m_alignment = launcher->m_config.m_procMemAlignment;
     info.m_flag = true;
     info.m_name = "fw::Proc";
-    info.m_type = mtl::AllocatorType(1);
+    info.m_type = mtl::AllocatorType(3);
     fw::FrameworkMemory::getPtr()->createSection(info);
     fw::Allocator::setProcMemHandle(fw::FrameworkMemory::getMem(5));
     ml::WinProc* proc = static_cast<ml::WinProc*>(ml::WorkRootState::getWork(launcher->m_procWid));
@@ -188,6 +188,9 @@ nn::os::FiberType* FrameworkLauncher::mlthFnBuild(void*) {
         if (launcher->m_buildInfo.m_flags & 0x200) {
             acc.setAutoReduction(false);
         }
+        // Switch 2: the original calls setAutoReduction(true) after the flag test, whatever the flag
+        acc.setAutoReduction(true);
+        acc.fn_71007B2780(!(launcher->m_buildInfo.m_flags & 0x400));
     }
     new (ml::MlMem::getProductMem(), nullptr, 0) fw::Framework();
     fw::FrameworkEnv env;

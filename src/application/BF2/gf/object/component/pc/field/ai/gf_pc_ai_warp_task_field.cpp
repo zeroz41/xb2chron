@@ -44,7 +44,11 @@ inline void TaskFieldCheckWarp::onChangeActivate(BlackBoardField&, const ai::Act
 }
 
 inline bool TaskFieldCheckWarp::testCondition(const BlackBoardField& bb) {
-    if ((bb.m_flags & 0x3C0) | (bb.m_property->m_field.m_statusFlags & 0x400)) {
+    // Switch 2 tests bits 6-8 on their own before bit 9 with the field status (Switch 1 tested 0x3C0 at once)
+    if (bb.m_flags & 0x1C0) {
+        return false;
+    }
+    if ((bb.m_flags & 0x200) | (bb.m_property->m_field.m_statusFlags & 0x400)) {
         return false;
     }
     return (bb.m_property->m_stateFlags & 0x800) == 0;

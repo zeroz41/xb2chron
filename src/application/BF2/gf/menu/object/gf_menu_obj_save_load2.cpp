@@ -135,9 +135,9 @@ void GfMenuObjSaveLoad2::initialize() {
     m_blades = GfMenuBladeList::create();
     {
         GfMenuBladeList::TeamSetup team;
+        team.m_keepEmpty = true;
         team.m_type = 1;
         team.m_team = 0;
-        team.m_keepEmpty = true;
         m_blades->setupFromTeam(team);
     }
     for (int i = 0; i < 3; i++) {
@@ -226,9 +226,11 @@ void GfMenuObjSaveLoad2::MainListener::reciveEvent(const ui::EventData& event, u
                 m_owner->m_seq.clear();
                 m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::seqSave);
                 if (!close) {
-                    m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::seqSaveWait);
+                    m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::fn_710050F970);
+                    m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::fn_710050FA20);
                 } else {
-                    m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::seqSaveWaitToClose);
+                    m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::fn_710050FA90);
+                    m_owner->m_seq.addJob(&GfMenuObjSaveLoad2::fn_710050FB40);
                 }
             } else if (m_owner->m_confirm == 1) {
                 GfMenuObjSaveLoad2::sendEvent(handle, 0x22, 0);
@@ -478,12 +480,13 @@ bool GfMenuObjSaveLoad2::seqSave(float deltaTime) {
     ui::UIObjectAcc main(m_handle, "LAY_main");
     GfMenuObject::disableInput(main.m_handle);
     GfMenuObjMainMenu2::setCloseKeyEnable(false);
+    GfMenuObjUtil::fn_710052F8B0();
     m_saveReq = GfReqCommand::reqSave(static_cast<SAVESLOT>(22));
     GfMenuObjFade::dispSaving(true, 0);
     return true;
 }
 
-bool GfMenuObjSaveLoad2::seqSaveWait(float deltaTime) {
+bool GfMenuObjSaveLoad2::fn_710050F970(float deltaTime) {
     if (GfReqManager::isValid(m_saveReq)) {
         return false;
     }
@@ -492,6 +495,16 @@ bool GfMenuObjSaveLoad2::seqSaveWait(float deltaTime) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_main"));
     refreshSave(main, 1);
+    if (!GfDataUtil::isIra()) {
+        GfMenuManager::openCommonWindow(0x136);
+    }
+    return true;
+}
+
+bool GfMenuObjSaveLoad2::fn_710050FA20(float deltaTime) {
+    if (GfMenuManager::isOpenCommonWindow()) {
+        return false;
+    }
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
     ui::UIObjectAcc input(m_handle, "LAY_main");
     GfMenuObject::enableInput(input.m_handle);
@@ -499,7 +512,7 @@ bool GfMenuObjSaveLoad2::seqSaveWait(float deltaTime) {
     return true;
 }
 
-bool GfMenuObjSaveLoad2::seqSaveWaitToClose(float deltaTime) {
+bool GfMenuObjSaveLoad2::fn_710050FA90(float deltaTime) {
     if (GfReqManager::isValid(m_saveReq)) {
         return false;
     }
@@ -508,6 +521,18 @@ bool GfMenuObjSaveLoad2::seqSaveWaitToClose(float deltaTime) {
     ui::UIObjectAcc acc(m_handle);
     ui::UIObjectAcc main(acc.searchChild("LAY_main"));
     refreshSave(main, 1);
+    if (!GfDataUtil::isIra()) {
+        GfMenuManager::openCommonWindow(0x136);
+    }
+    return true;
+}
+
+bool GfMenuObjSaveLoad2::fn_710050FB40(float deltaTime) {
+    if (GfMenuManager::isOpenCommonWindow()) {
+        return false;
+    }
+    ui::UIObjectAcc acc(m_handle);
+    ui::UIObjectAcc main(acc.searchChild("LAY_main"));
     GfMenuObjMainMenu2::setCloseKeyEnable(true);
     GfMenuObjSaveLoad2::sendEvent(main.m_handle, 0x22, 0);
     m_saveReq = -1;

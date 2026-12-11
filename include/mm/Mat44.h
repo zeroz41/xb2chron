@@ -28,7 +28,8 @@
 
 // the alignment a matrix keeps (its copy asserts it of the source)
 #define MM_MAT_ALIGN 16
-// the smallest magnitude mm treats as nonzero (Mat44::inverse's determinant assertion)
+// the smallest magnitude mm treats as nonzero (Switch 1's Mat44::inverse asserted the determinant above it; Switch 2's
+// has no assertion)
 #define MM_FLOAT_EPSILON 1e-6f
 
 namespace mm {
@@ -158,64 +159,75 @@ public:
     }
     // its translation row (the name is not the original's)
     Vec3 getTrans() const { return Vec3(m[3][0], m[3][1], m[3][2]); }
-    // this matrix inverted in place by its signed cofactors: each 3x3 minor expanded along its first row, the
-    // determinant from row 0's asserted first (mm_mat44.h line 2993), then the others in the order of the rows
-    // they fill (the original's fneg of row 0's odd cofactors stays before the assertion; fw::CameraLayer::
-    // getCameraPosition inlines it, as do getMtx, event::PosAxis::calcOrigMatInv and about 25 more; the name is
-    // not the original's)
+    // this matrix inverted in place (the name is not the original's). Switch 2's is on four lanes, no out-of-line
+    // copy and no determinant assertion: the rows transposed into the columns c0..c3 (zip1/zip2), each column
+    // swizzled to a(1,0,0,0), b(2,2,1,1) and c(3,3,3,2) (tbl masks lbl_7100C2EB78 (2,2), BD8 (3,3), C58 (3,2)),
+    // the 2x2 minors of two columns combined into the cofactors of the other two with alternating signs, the
+    // determinant c0 . row0 (ext, fadd, faddp), its reciprocal by the estimate and two Newton steps (frecpe,
+    // frecps), a zero matrix where the determinant is 0 (fcmeq, bic). fw::CameraLayer::getMtx and
+    // getCameraPosition inline it, as do event::PosAxis::calcOrigMatInv and about 25 more
     __attribute__((always_inline)) void inverse() {
-        float c00 = m[1][1] * (m[2][2] * m[3][3] - m[2][3] * m[3][2]) - m[1][2] * (m[2][1] * m[3][3] - m[2][3] * m[3][1]) +
-                    m[1][3] * (m[2][1] * m[3][2] - m[2][2] * m[3][1]);
-        float c01 = -(m[1][0] * (m[2][2] * m[3][3] - m[2][3] * m[3][2]) - m[1][2] * (m[2][0] * m[3][3] - m[2][3] * m[3][0]) +
-                    m[1][3] * (m[2][0] * m[3][2] - m[2][2] * m[3][0]));
-        float c02 = m[1][0] * (m[2][1] * m[3][3] - m[2][3] * m[3][1]) - m[1][1] * (m[2][0] * m[3][3] - m[2][3] * m[3][0]) +
-                    m[1][3] * (m[2][0] * m[3][1] - m[2][1] * m[3][0]);
-        float c03 = -(m[1][0] * (m[2][1] * m[3][2] - m[2][2] * m[3][1]) - m[1][1] * (m[2][0] * m[3][2] - m[2][2] * m[3][0]) +
-                    m[1][2] * (m[2][0] * m[3][1] - m[2][1] * m[3][0]));
-        float det = m[0][0] * c00 + m[0][1] * c01 + m[0][2] * c02 + m[0][3] * c03;
-#line 2993 MM_MAT44_PATH
-        MM_ASSERT(mm::abs(det) > MM_FLOAT_EPSILON);
-        float c10 = -(m[0][1] * (m[2][2] * m[3][3] - m[2][3] * m[3][2]) - m[0][2] * (m[2][1] * m[3][3] - m[2][3] * m[3][1]) +
-                    m[0][3] * (m[2][1] * m[3][2] - m[2][2] * m[3][1]));
-        float c20 = m[0][1] * (m[1][2] * m[3][3] - m[1][3] * m[3][2]) - m[0][2] * (m[1][1] * m[3][3] - m[1][3] * m[3][1]) +
-                    m[0][3] * (m[1][1] * m[3][2] - m[1][2] * m[3][1]);
-        float c30 = -(m[0][1] * (m[1][2] * m[2][3] - m[1][3] * m[2][2]) - m[0][2] * (m[1][1] * m[2][3] - m[1][3] * m[2][1]) +
-                    m[0][3] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]));
-        float c11 = m[0][0] * (m[2][2] * m[3][3] - m[2][3] * m[3][2]) - m[0][2] * (m[2][0] * m[3][3] - m[2][3] * m[3][0]) +
-                    m[0][3] * (m[2][0] * m[3][2] - m[2][2] * m[3][0]);
-        float c21 = -(m[0][0] * (m[1][2] * m[3][3] - m[1][3] * m[3][2]) - m[0][2] * (m[1][0] * m[3][3] - m[1][3] * m[3][0]) +
-                    m[0][3] * (m[1][0] * m[3][2] - m[1][2] * m[3][0]));
-        float c31 = m[0][0] * (m[1][2] * m[2][3] - m[1][3] * m[2][2]) - m[0][2] * (m[1][0] * m[2][3] - m[1][3] * m[2][0]) +
-                    m[0][3] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]);
-        float c12 = -(m[0][0] * (m[2][1] * m[3][3] - m[2][3] * m[3][1]) - m[0][1] * (m[2][0] * m[3][3] - m[2][3] * m[3][0]) +
-                    m[0][3] * (m[2][0] * m[3][1] - m[2][1] * m[3][0]));
-        float c22 = m[0][0] * (m[1][1] * m[3][3] - m[1][3] * m[3][1]) - m[0][1] * (m[1][0] * m[3][3] - m[1][3] * m[3][0]) +
-                    m[0][3] * (m[1][0] * m[3][1] - m[1][1] * m[3][0]);
-        float c32 = -(m[0][0] * (m[1][1] * m[2][3] - m[1][3] * m[2][1]) - m[0][1] * (m[1][0] * m[2][3] - m[1][3] * m[2][0]) +
-                    m[0][3] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]));
-        float c13 = m[0][0] * (m[2][1] * m[3][2] - m[2][2] * m[3][1]) - m[0][1] * (m[2][0] * m[3][2] - m[2][2] * m[3][0]) +
-                    m[0][2] * (m[2][0] * m[3][1] - m[2][1] * m[3][0]);
-        float c23 = -(m[0][0] * (m[1][1] * m[3][2] - m[1][2] * m[3][1]) - m[0][1] * (m[1][0] * m[3][2] - m[1][2] * m[3][0]) +
-                    m[0][2] * (m[1][0] * m[3][1] - m[1][1] * m[3][0]));
-        float c33 = m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) +
-                    m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
-        float invDet = 1.0f / det;
-        m[0][0] = c00 * invDet;
-        m[0][1] = c10 * invDet;
-        m[0][2] = c20 * invDet;
-        m[0][3] = c30 * invDet;
-        m[1][0] = c01 * invDet;
-        m[1][1] = c11 * invDet;
-        m[1][2] = c21 * invDet;
-        m[1][3] = c31 * invDet;
-        m[2][0] = c02 * invDet;
-        m[2][1] = c12 * invDet;
-        m[2][2] = c22 * invDet;
-        m[2][3] = c32 * invDet;
-        m[3][0] = c03 * invDet;
-        m[3][1] = c13 * invDet;
-        m[3][2] = c23 * invDet;
-        m[3][3] = c33 * invDet;
+        float32x4_t* rows = reinterpret_cast<float32x4_t*>(m);
+        float32x4_t row0 = rows[0];
+        float32x4_t row1 = rows[1];
+        float32x4_t row2 = rows[2];
+        float32x4_t row3 = rows[3];
+        float32x4x2_t t02 = vzipq_f32(row0, row2);
+        float32x4x2_t t13 = vzipq_f32(row1, row3);
+        float32x4x2_t t01 = vzipq_f32(t02.val[0], t13.val[0]);
+        float32x4x2_t t23 = vzipq_f32(t02.val[1], t13.val[1]);
+        float32x4_t c0 = t01.val[0];
+        float32x4_t c1 = t01.val[1];
+        float32x4_t c2 = t23.val[0];
+        float32x4_t c3 = t23.val[1];
+        float32x4_t a0 = __builtin_shufflevector(c0, c0, 1, 0, 0, 0);
+        float32x4_t b0 = swizzle(c0, 2, 2, 1, 1);
+        float32x4_t d0 = swizzle(c0, 3, 3, 3, 2);
+        float32x4_t a1 = __builtin_shufflevector(c1, c1, 1, 0, 0, 0);
+        float32x4_t b1 = swizzle(c1, 2, 2, 1, 1);
+        float32x4_t d1 = swizzle(c1, 3, 3, 3, 2);
+        float32x4_t a2 = __builtin_shufflevector(c2, c2, 1, 0, 0, 0);
+        float32x4_t b2 = swizzle(c2, 2, 2, 1, 1);
+        float32x4_t d2 = swizzle(c2, 3, 3, 3, 2);
+        float32x4_t a3 = __builtin_shufflevector(c3, c3, 1, 0, 0, 0);
+        float32x4_t b3 = swizzle(c3, 2, 2, 1, 1);
+        float32x4_t d3 = swizzle(c3, 3, 3, 3, 2);
+        float32x4_t plus = {1.0f, -1.0f, 1.0f, -1.0f};
+        float32x4_t minus = {-1.0f, 1.0f, -1.0f, 1.0f};
+        // the minors of columns 2 and 3, then of columns 0 and 1
+        float32x4_t bd23 = vsubq_f32(vmulq_f32(b2, d3), vmulq_f32(b3, d2));
+        float32x4_t ad23 = vsubq_f32(vmulq_f32(a2, d3), vmulq_f32(a3, d2));
+        float32x4_t ab23 = vsubq_f32(vmulq_f32(a2, b3), vmulq_f32(a3, b2));
+        float32x4_t inv0 = vmulq_f32(vfmaq_f32(vfmsq_f32(vmulq_f32(a1, bd23), b1, ad23), d1, ab23), plus);
+        float32x4_t inv1 = vmulq_f32(vfmaq_f32(vfmsq_f32(vmulq_f32(a0, bd23), b0, ad23), d0, ab23), minus);
+        float32x4_t bd01 = vsubq_f32(vmulq_f32(b0, d1), vmulq_f32(b1, d0));
+        float32x4_t ad01 = vsubq_f32(vmulq_f32(a0, d1), vmulq_f32(a1, d0));
+        float32x4_t ab01 = vsubq_f32(vmulq_f32(a0, b1), vmulq_f32(b0, a1));
+        float32x4_t inv2 = vmulq_f32(vfmaq_f32(vfmsq_f32(vmulq_f32(a3, bd01), b3, ad01), d3, ab01), plus);
+        float32x4_t inv3 = vmulq_f32(vfmaq_f32(vfmsq_f32(vmulq_f32(a2, bd01), b2, ad01), d2, ab01), minus);
+        float32x4_t dot = vmulq_f32(c0, inv0);
+        float32x2_t half = vadd_f32(vget_high_f32(dot), vget_low_f32(dot));
+        float32x2_t sum = vpadd_f32(half, half);
+        float32x4_t det = vcombine_f32(sum, sum);
+        float32x4_t recip = vrecpeq_f32(det);
+        recip = vmulq_f32(recip, vrecpsq_f32(recip, det));
+        recip = vmulq_f32(recip, vrecpsq_f32(recip, det));
+        uint32x4_t singular = vceqzq_f32(det);
+        rows[0] = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(vmulq_f32(recip, inv0)), singular));
+        rows[1] = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(vmulq_f32(recip, inv1)), singular));
+        rows[2] = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(vmulq_f32(inv2, recip)), singular));
+        rows[3] = vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(vmulq_f32(inv3, recip)), singular));
+    }
+    // lanes i0..i3 of v (the name is not the original's): each half one byte table lookup (vqtbl1_u8 with an
+    // 8-byte mask from .rodata.cst8); a half within v's low 8 bytes the optimizer turns into a dup or a lane
+    // move, as in the originals (Quat::swizzle's form)
+    static __attribute__((always_inline)) float32x4_t swizzle(float32x4_t v, int i0, int i1, int i2, int i3) {
+        uint8x16_t t = vreinterpretq_u8_f32(v);
+        uint8x8_t lo = {(uint8_t)(i0 * 4), (uint8_t)(i0 * 4 + 1), (uint8_t)(i0 * 4 + 2), (uint8_t)(i0 * 4 + 3),
+                        (uint8_t)(i1 * 4), (uint8_t)(i1 * 4 + 1), (uint8_t)(i1 * 4 + 2), (uint8_t)(i1 * 4 + 3)};
+        uint8x8_t hi = {(uint8_t)(i2 * 4), (uint8_t)(i2 * 4 + 1), (uint8_t)(i2 * 4 + 2), (uint8_t)(i2 * 4 + 3),
+                        (uint8_t)(i3 * 4), (uint8_t)(i3 * 4 + 1), (uint8_t)(i3 * 4 + 2), (uint8_t)(i3 * 4 + 3)};
+        return vreinterpretq_f32_u8(vcombine_u8(vqtbl1_u8(t, lo), vqtbl1_u8(t, hi)));
     }
     // this = ma * mb (the name is not the original's)
     __attribute__((always_inline)) void mul(const Mat44& ma, const Mat44& mb) { *this = ma * mb; }

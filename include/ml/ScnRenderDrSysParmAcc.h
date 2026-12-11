@@ -27,6 +27,9 @@ public:
     void setMdlSpd(float speed);  // SW2: DrMan::m_mdlSpd
     void setToneMap(bool enable);
     void setOverrideToneMap(float value);
+    // Switch 2 only (0x71007B2780, between setOverrideToneMap and setMotBlurOverride; not in 2.0.0): stores its flag
+    // in DrMan::m_launchFlag400Off; FrameworkLauncher::mlthFnBuild passes !(build flags & 0x400). No name yet
+    void fn_71007B2780(bool enable);
     void setMotBlurOverride(bool enable);
     void setMotBlur(bool enable);
     void setMotBlurDefault(bool enable);

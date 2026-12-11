@@ -425,7 +425,8 @@ void GfMenuObjCharSelectIra::startCharSelect() {
         GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 10, prev);
         GfMenuObjOperationInfo::setActionEnable(acc.m_handle, 11, next);
     }
-    GfMenuObjOperationInfo::setActionEnable(input, 9, GfMenuObjUtil::getMenuCondition(0x2F) && !pad_61C);
+    // `!= true`, not `!`: the original tests the whole byte (tst #0xff), as only a comparison with true compiles
+    GfMenuObjOperationInfo::setActionEnable(input, 9, GfMenuObjUtil::getMenuCondition(0x31) && pad_61C != true);
     GfMenuObjOperationInfo::setActionEnable(input, 2, pad_61C);
     if (pad_61C) {
         GfMenuObjMainMenu2::cancelEnableMainMenu(false);

@@ -175,10 +175,11 @@ public:
         return m_str[nIdx];
     }
     // the index of the first `s`, -1 when there is none (gf::fn_71001B1C40 inlines it; the name is not the
-    // original's; fw::ResourceManager::isDelayReleaseExtention keeps s's length as an int)
+    // original's; fw::ResourceManager::isDelayReleaseExtention keeps s's length as an int). The index is an int:
+    // Switch 2 reads m_nLen as a word (`ldr w`, no sign extension) and folds the `!= -1` its callers test
     int find(const char* s) const {
         int len = strlen(s);
-        for (long i = 0; i < m_nLen; ++i) {
+        for (int i = 0; i < m_nLen; ++i) {
             if (strncmp(m_str + i, s, len) == 0) {
                 return i;
             }
@@ -186,8 +187,8 @@ public:
         return -1;
     }
     // the first n characters dropped, at most all of them (gf::fn_71001B1C40 inlines it; the name is not the
-    // original's)
-    void cutFront(int n) {
+    // original's). n is unsigned: Switch 2 picks the smaller of n and m_nLen with an unsigned compare (`csel lo`)
+    void cutFront(unsigned int n) {
         n = n < m_nLen ? n : m_nLen;
         strcpy(m_str, m_str + n);
         m_nLen = strlen(m_str);

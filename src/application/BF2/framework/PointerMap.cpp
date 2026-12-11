@@ -94,11 +94,10 @@ void PointerMap::remove(unsigned int handle) {
     if (m_count != 0) {
         handle &= m_mask;
         unsigned int index = handle % m_count;
+        // Switch 2 drops the "[fw] not exist handle:%x" print of an empty slot
         if (m_params[index].m_ptr != nullptr) {
             m_params[index] = ptr_detail::PtrParam();
             m_registCount--;
-        } else {
-            mm::MMStdBase::mmPrint("[fw] not exist handle:%x", handle);
         }
     }
 }
@@ -212,7 +211,8 @@ void RenderParam::setTime(unsigned int hour, unsigned int minute, CAMERA_TYPE ty
 void RenderParam::setWeather(unsigned int weather, float sec, CAMERA_TYPE type) {
     ml::ScnRenderDrSysParmAcc acc(mm::mtl::PtrSingleton<Framework>::get()->m_env.m_scn->m_renderDrSys, type);
     acc.setWeather(weather);
-    acc.setWeatherFrame(sec / ml::DevGraph::getFrameSyncSec());
+    // Switch 2 divides by the fixed 30 fps frame time where Switch 1 asked ml::DevGraph::getFrameSyncSec
+    acc.setWeatherFrame(sec / (1.0f / 30.0f));
 }
 
 int RenderParam::getWindIndex(CAMERA_TYPE type) {

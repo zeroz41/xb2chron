@@ -11,6 +11,12 @@ class GF_OBJ_HANDLE;
 class SoundParam {
 public:
     SoundParam() : m_id(0) { clear(); }
+    // a sound by its name: the default constructor's work, then setName (Switch 2 keeps it out of line in
+    // WeatherSnd's unit, 0x71002D8B70: FixStr's empty string, clear(), m_id = 0 again, strlen/strcpy)
+    explicit SoundParam(const char* name) : m_id(0) {
+        clear();
+        setName(name);
+    }
     void clear();
     // a sound by its name (inline: the name is not the original's)
     void setName(const char* name) {

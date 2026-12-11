@@ -1,6 +1,7 @@
 #include "gf/GfEvtSe.h"
 #include "classes/fw/SoundResource.h"
 #include "classes/fw/FrameworkMemory.h"
+#include "classes/fw/SoundManager.h"
 
 namespace gf {
 
@@ -19,8 +20,15 @@ void GfEvtSe::destroySe() {
         se.m_name.clear();
         se.m_pack = nullptr;
         if (resource != nullptr) {
-            resource->release();
-            se.m_resource = nullptr;
+            // Switch 2: releases the resource's sound bank ("<file>.bnk") first
+            mm::mtl::FixStr<128> bank(resource->m_path.m_str);
+            fw::SoundManager::get()->fn_7100197380(bank);
+            bank += ".bnk";
+            fw::SoundManager::get()->fn_7100198970(bank);
+            if (se.m_resource != nullptr) {
+                se.m_resource->release();
+                se.m_resource = nullptr;
+            }
         }
     }
     m_ses.clear();
@@ -38,6 +46,13 @@ void GfEvtSe::createSe(const char* name) {
     info.priority = 0;
     fw::SoundResource* resource = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), path.m_str, info,
                                                              static_cast<fw::LOAD_PRIO>(10));
+    if (resource != nullptr) {
+        // Switch 2: loads the resource's sound bank ("<file>.bnk") first
+        mm::mtl::FixStr<128> bank(resource->m_path.m_str);
+        fw::SoundManager::get()->fn_7100197380(bank);
+        bank += ".bnk";
+        fw::SoundManager::get()->fn_71001987C0(bank.m_str, 0);
+    }
     SeInfo se;
     se.m_name = name;
     se.m_resource = resource;

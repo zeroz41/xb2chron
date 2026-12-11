@@ -40,6 +40,9 @@ void ManagerRegister::remove(ManagerObject* object) {
 }
 
 bool ManagerRegister::initialize() {
+    if (m_objects.empty()) {
+        return true;
+    }
     bool result = true;
     for (mm::mtl::FixedVector<ManagerObject*, 256>::iterator it = m_objects.begin(); it != m_objects.end(); ++it) {
         ManagerObject* object = *it;
@@ -58,7 +61,7 @@ bool ManagerRegister::finalize() {
     if (m_objects.empty()) {
         return true;
     }
-    unsigned char result = true;
+    bool result = true;
     for (int i = m_objects.size(); i > 0; i--) {
         ManagerObject* object = m_objects[i - 1];
         if (!object->isFinalized()) {

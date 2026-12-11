@@ -8,6 +8,8 @@ namespace fw { class MessageObject; }
 
 namespace gf {
 class GfObj;
+class GfComEnvSensor;
+class GfComTransform;
 // table none (its derived classes')
 class GfComponent : public ::fw::ComponentObject {
 public:
@@ -18,6 +20,12 @@ public:
     virtual bool recieveMessage(fw::MessageObject*, fw::Message&) { return false; }
     // the object holding it: m_owner as the GfObj it is (inline, defined in GfObj.h; the name is not the original's)
     GfObj* getObj() const;
+    // Switch 2 only: the owner's environment sensor (its GFCOM_SLOT_ENV_SENSOR component as a GfComEnvSensor, none
+    // when the slot is empty or holds another kind). Out of line after gf::pc::StateBattleActionBase::Update, called
+    // with a behavior there and a property by TaskFieldCheckWarpBattleWaterDead::update; Switch 1 inlined it.
+    GfComEnvSensor* fn_71005D13A0() const;
+    // Switch 2 only: the same for the owner's GFCOM_SLOT_TRANSFORM component as a GfComTransform, out of line next to it
+    GfComTransform* fn_71005D1400() const;
     static mm::mtl::RTTI m_rtti;  // the base every component's m_rtti names (defined by GfObjAlpha's unit)
 };
 }  // namespace gf

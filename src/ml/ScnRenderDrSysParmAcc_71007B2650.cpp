@@ -113,6 +113,8 @@ void ScnRenderDrSysParmAcc::setToneMap(bool enable) { m_postParm->m_toneMap = en
 
 void ScnRenderDrSysParmAcc::setOverrideToneMap(float value) { m_postParm->setOverrideToneMap(value); }
 
+void ScnRenderDrSysParmAcc::fn_71007B2780(bool enable) { m_drMan->m_launchFlag400Off = enable; }
+
 void ScnRenderDrSysParmAcc::setMotBlurOverride(bool enable) { m_postParm->setOverrideMotBlur(enable); }
 
 void ScnRenderDrSysParmAcc::setMotBlur(bool enable) { m_postParm->m_motBlur = enable; }

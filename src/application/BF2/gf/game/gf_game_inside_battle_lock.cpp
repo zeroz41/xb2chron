@@ -24,10 +24,11 @@
 
 namespace gf {
 
+GfGameInsideBattleLock::GfGameInsideBattleLock()
+    : m_infos(fw::FrameworkMemory::getAllocator(5)), m_hasLock(false), m_updateCount(0) {}
+
 void GfGameInsideBattleLock::build(const GfSetupParam& param) {
-#line 35
-    GfGameInsideBattleLock* battleLock = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameInsideBattleLock();
-    battleLock->m_infos.setAllocator(fw::FrameworkMemory::getAllocator(5));
+    new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfGameInsideBattleLock();
 }
 
 void GfGameInsideBattleLock::destroy() {
@@ -39,6 +40,7 @@ void GfGameInsideBattleLock::update(const fw::UpdateInfo& info) {
     if (battleLock == nullptr || gmk::GmkManager::get() == nullptr) {
         return;
     }
+    ++battleLock->m_updateCount;
     battleLock->updateInfos();
     battleLock->m_hasLock = false;
     auto f = [battleLock](const gmk::AGmkBase& gmk) {
@@ -51,7 +53,6 @@ void GfGameInsideBattleLock::update(const fw::UpdateInfo& info) {
 }
 
 void GfGameInsideBattleLock::updateInfos() {
-    m_infos.clear();
     updateInfoByGmk<gmk::GmkEnemy>();
     updateInfoByGmk<gmk::GmkRoutedEnemy>();
     GfSmnEnemyManager* manager = GfSmnEnemyManager::get();
@@ -67,13 +68,20 @@ void GfGameInsideBattleLock::updateInfos() {
         unsigned int enemyNum = rel->getEnemyNum();
         for (unsigned int j = 0; j < enemyNum; ++j) {
             GF_OBJ_HANDLE* handle = rel->getEnemy(j);
-            m_infos[handle] = isInsideBattleLock(handle);
+            bool inside = isInsideBattleLock(handle);
+            Info& info = m_infos[handle];
+            info.m_inside = inside;
+            info.m_updateCount = m_updateCount;
         }
     }
 }
 
 void GfGameInsideBattleLock::updateInfo(GF_OBJ_HANDLE* handle) {
-    get()->m_infos[handle] = get()->isInsideBattleLock(handle);
+    bool inside = get()->isInsideBattleLock(handle);
+    GfGameInsideBattleLock* battleLock = get();
+    Info& info = battleLock->m_infos[handle];
+    info.m_inside = inside;
+    info.m_updateCount = battleLock->m_updateCount;
 }
 
 bool GfGameInsideBattleLock::isInsideBattleLock(GF_OBJ_HANDLE* handle) const {
@@ -99,7 +107,15 @@ bool GfGameInsideBattleLock::isInside(GF_OBJ_HANDLE* handle) {
     if (acc.getType() != 5) {
         return false;
     }
-    return get()->m_infos[handle];
+    GfGameInsideBattleLock* battleLock = get();
+    auto it = battleLock->m_infos.find(handle);
+    if (it == battleLock->m_infos.end()) {
+        return false;
+    }
+    if (it->second.m_updateCount != battleLock->m_updateCount) {
+        return false;
+    }
+    return it->second.m_inside;
 }
 
 bool GfGameInsideBattleLock::isInside(const mm::Vec3& pos) {
@@ -126,7 +142,10 @@ void GfGameInsideBattleLock::updateInfoByGmk() {
         unsigned int num = enemy.m_insts.m_popInfo.getGobInstNum();
         for (unsigned int i = 0; i < num; ++i) {
             GF_OBJ_HANDLE* handle = enemy.m_insts.getGobInst(i);
-            m_infos[handle] = isInsideBattleLock(handle);
+            bool inside = isInsideBattleLock(handle);
+            Info& info = m_infos[handle];
+            info.m_inside = inside;
+            info.m_updateCount = m_updateCount;
         }
     };
     gmk::GmkManager::get()->traverseGmkInst(T::TYPE, f);
