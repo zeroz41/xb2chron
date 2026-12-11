@@ -69,6 +69,9 @@ public:
     // whether the handle names a region whose allocator is valid (valid_section's work under the critical section)
     static bool valid(const ALLOC_HANDLE& handle, bool flag);
     static bool valid_section(const ALLOC_HANDLE& handle, bool flag);
+    // Switch 2's validity test (0x7100BDA6E0): valid_section's checks with no lock around them, the handle taken by
+    // value (its callers copy it to the stack). ml::FileHandleTh::releaseData calls it where Switch 1 called valid
+    static bool fn_7100BDA6E0(ALLOC_HANDLE handle, bool flag);
     // a new allocator of size bytes in the memory at p (the type's default, 1: a DlAllocator)
     static ALLOC_HANDLE create(void* p, unsigned long size, const char* name, bool flag, AllocatorType type);
     static ALLOC_HANDLE create(void* p, unsigned long size, const char* name, bool flag);

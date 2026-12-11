@@ -1,7 +1,9 @@
 #ifndef CLASSES_ML_FILEHANDLETH_H
 #define CLASSES_ML_FILEHANDLETH_H
 
+#include "classes/ml/IWorkEvent.h"
 #include "classes/mm/mtl/IAllocator.h"
+#include "ml/EventFileTh.h"
 #include "mtl/MemManager.h"
 
 namespace mm { namespace mtl { class IAllocator; } }
@@ -20,18 +22,17 @@ public:
         m_data = nullptr;
         return data;
     }
-    // its slot in DevFileTh::Impl's FixedObjectAllocator is given back through it (FixedObjectAllocator<FileHandleTh,
-    // 640>::deallocate inlines it)
-    ~FileHandleTh() { clear(); }
+    // its slot in DevFileTh::Impl's FixedObjectAllocator is given back through it. Out of line on Switch 2
+    // (0x7100B9F9E0, the body of 2.0.0's ~FileHandleTh at 0x710084F254): FixedObjectAllocator<FileHandleTh,
+    // 640>::deallocate (DevFileTh::Impl::releaseRequest) and DevFileTh::Impl::rfClose call it
+    ~FileHandleTh();
     // the data freed and the read's state cleared (DevFileTh::Impl::rfClose and the destructor inline the same code;
     // the name is not the original's)
     void clear() {
         releaseData();
         pad_1f4 = false;
         pad_1e0 = 0;
-        if (pad_58 != nullptr) {
-            pad_58 = nullptr;
-        }
+        pad_58 = nullptr;
     }
     // the buffer a channel read fills and its size (DevFileNxTh::rfRead, DevFileArchiveNx::rfRead; the name is not
     // the original's)
@@ -52,6 +53,31 @@ public:
             __atomic_store_n(&pad_1f5, true, __ATOMIC_SEQ_CST);
         }
     }
+    // named by 2.0.0 (0x7100837F14): hands the caller's pointers the data and size (nothing and -1 for a failed or
+    // canceled kind) and the listener the event. Inline on Switch 2: the file threads' tails (DevFileNxTh,
+    // DevFileArchiveNx, DevFileTh::Impl) read the listener again after the event's constructor
+    bool call(CBM kind) {
+        if (kind == 4 || kind == 6) {
+            if (m_outData != nullptr) {
+                *m_outData = nullptr;
+            }
+            if (m_outSize != nullptr) {
+                *m_outSize = -1;
+            }
+        } else if (kind == 5 || kind == 2) {
+            if (m_outData != nullptr) {
+                *m_outData = m_data;
+            }
+            if (m_outSize != nullptr) {
+                *m_outSize = m_size;
+            }
+        }
+        if (m_listener != nullptr) {
+            EventFileTh event(kind, this);
+            return m_listener->OnFileEvent(&event);
+        }
+        return false;
+    }
     // named by the symbols: sets a read request up from a parameter (DevFileTh::Impl::checkValidFile)
     void setup(const DevFileParamTh& param);
     // named by the symbols: sets a write request up (DevFileTh::Impl::writeFile)
@@ -61,7 +87,7 @@ public:
     void releaseData() {
         if (m_allocType == 1) {
             if (m_data != nullptr && m_outData == nullptr) {
-                if (mtl::MemManager::valid(m_allocHandle, true)) {
+                if (mtl::MemManager::fn_7100BDA6E0(m_allocHandle, true)) {
                     if (m_data != nullptr) {
                         mtl::MemManager::deallocate(m_data, 0, false);
                         m_data = nullptr;
@@ -99,7 +125,9 @@ public:
     void* pad_58;  // cleared when set by DevFileTh::Impl::rfClose
     // 0x60: who hears the read's end (FileResTh::release clears it before canceling the read)
     IWorkEvent* m_listener;
-    unsigned long pad_68;  // passed on in the read's end event (DevFileNxTh::tail)
+    // 0x68: passed on in the read's end event (EventFileTh's constructor; setup clears it; the name is not the
+    // original's)
+    unsigned long m_eventArg;
     // 0x70, 0x78: where the read's end hands its data and size when set (DevFileNxTh::tail; the names are not the
     // original's)
     void** m_outData;

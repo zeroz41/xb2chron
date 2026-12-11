@@ -17,24 +17,11 @@ class Sphere : public ::mm::PrimBase {
 public:
     virtual ~Sphere();  // slot 0
     virtual void getOBB(mm::Obb&) const;  // slot 2
-    // the box from getPos() - radius to getPos() + radius
+    // the box from getPos() - radius to getPos() + radius: Switch 2 adds and subtracts on all four lanes, the
+    // radius splat into each (ld1r, fadd/fsub v.4s), and reads the radius again after the second getPos()
     virtual void getAABB(mm::Aabb& aabb) const {
-        Vec3 max;
-        Vec3 min;
-        {
-            const Vec3& center = getPos();
-            float radius = getRadius();
-            max.x = radius + center.x;
-            max.y = radius + center.y;
-            max.z = radius + center.z;
-        }
-        {
-            const Vec3& center = getPos();
-            float radius = getRadius();
-            min.x = center.x - radius;
-            min.y = center.y - radius;
-            min.z = center.z - radius;
-        }
+        Vec3 max = getPos() + Vec3(getRadius(), getRadius(), getRadius());
+        Vec3 min = getPos() - Vec3(getRadius(), getRadius(), getRadius());
         aabb.set(max, min);
     }
     // a sphere tests itself; the other kinds test against it

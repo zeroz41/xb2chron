@@ -100,8 +100,8 @@ public:
     unsigned int index_of(const T* p) const {
 #line 86 MM_MTL_FIXED_OBJECT_ALLOCATOR_PATH
         MM_ASSERT(valid_pointer(p));
-        return static_cast<unsigned int>(reinterpret_cast<const unsigned char*>(p) - m_buffer) /
-               static_cast<unsigned int>(sizeof(T));
+        return static_cast<unsigned int>(static_cast<unsigned long>(reinterpret_cast<const unsigned char*>(p) - m_buffer) /
+                                         sizeof(T));
     }
     // whether p is inside the slots (index_of's assertion; the name is the assertion's)
     bool valid_pointer(const T* p) const {

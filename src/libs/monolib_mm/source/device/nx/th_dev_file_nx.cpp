@@ -3208,26 +3208,9 @@ void DevFileNxTh::tail() {
         mm::threading::WriteLockGuard lock(param->m_lock);
         if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_ACQUIRE)) {
             FileHandleTh* handle = param->m_request;
-            if (handle->m_readSize != 0 && handle->m_readSize == handle->m_size) {
+            if (handle->m_readSize == handle->m_size && handle->m_readSize != 0) {
                 param->m_busy = false;
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = handle->m_data;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = handle->m_size;
-                }
-                if (IWorkEvent* listener = handle->m_listener) {
-                    EventFileTh event;
-                    event.m_kind = 2;
-                    event.m_handle = handle;
-                    event.m_allocHandle = handle->m_allocHandle;
-                    event.m_allocator = handle->m_allocator;
-                    event.m_path = handle->m_path;
-                    event.m_data = handle->m_data;
-                    event.m_result = handle->m_size;
-                    event.pad_38 = handle->pad_68;
-                    listener->OnFileEvent(&event);
-                }
+                handle->call(static_cast<CBM>(2));
                 param->m_request = nullptr;
             }
         } else if (!param->m_reading) {
@@ -3238,24 +3221,7 @@ void DevFileNxTh::tail() {
             FileHandleTh* handle = param->m_request;
             param->m_isOpen = false;
             param->m_busy = false;
-            if (handle->m_outData != nullptr) {
-                *handle->m_outData = nullptr;
-            }
-            if (handle->m_outSize != nullptr) {
-                *handle->m_outSize = -1;
-            }
-            if (IWorkEvent* listener = handle->m_listener) {
-                EventFileTh event;
-                event.m_kind = 4;
-                event.m_handle = handle;
-                event.m_allocHandle = handle->m_allocHandle;
-                event.m_allocator = handle->m_allocator;
-                event.m_path = handle->m_path;
-                event.m_data = handle->m_data;
-                event.m_result = handle->m_size;
-                event.pad_38 = handle->pad_68;
-                listener->OnFileEvent(&event);
-            }
+            handle->call(static_cast<CBM>(4));
             param->m_request = nullptr;
         }
     }
@@ -3768,26 +3734,9 @@ void DevFileArchiveNx::tail() {
         mm::threading::WriteLockGuard lock(param->m_lock);
         if (!__atomic_load_n(&param->m_request->m_canceled, __ATOMIC_ACQUIRE)) {
             FileHandleTh* handle = param->m_request;
-            if (handle->m_readSize != 0 && handle->m_readSize == handle->m_size) {
+            if (handle->m_readSize == handle->m_size && handle->m_readSize != 0) {
                 param->m_busy = false;
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = handle->m_data;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = handle->m_size;
-                }
-                if (IWorkEvent* listener = handle->m_listener) {
-                    EventFileTh event;
-                    event.m_kind = 2;
-                    event.m_handle = handle;
-                    event.m_allocHandle = handle->m_allocHandle;
-                    event.m_allocator = handle->m_allocator;
-                    event.m_path = handle->m_path;
-                    event.m_data = handle->m_data;
-                    event.m_result = handle->m_size;
-                    event.pad_38 = handle->pad_68;
-                    listener->OnFileEvent(&event);
-                }
+                handle->call(static_cast<CBM>(2));
                 param->m_request = nullptr;
             }
         } else if (!param->m_reading) {
@@ -3797,24 +3746,7 @@ void DevFileArchiveNx::tail() {
             }
             FileHandleTh* handle = param->m_request;
             param->m_busy = false;
-            if (handle->m_outData != nullptr) {
-                *handle->m_outData = nullptr;
-            }
-            if (handle->m_outSize != nullptr) {
-                *handle->m_outSize = -1;
-            }
-            if (IWorkEvent* listener = handle->m_listener) {
-                EventFileTh event;
-                event.m_kind = 4;
-                event.m_handle = handle;
-                event.m_allocHandle = handle->m_allocHandle;
-                event.m_allocator = handle->m_allocator;
-                event.m_path = handle->m_path;
-                event.m_data = handle->m_data;
-                event.m_result = handle->m_size;
-                event.pad_38 = handle->pad_68;
-                listener->OnFileEvent(&event);
-            }
+            handle->call(static_cast<CBM>(4));
             param->m_request = nullptr;
         }
     }
@@ -3960,33 +3892,7 @@ void DevFileTh::Impl::tail() {
             } else {
                 kind = handle->m_state;
             }
-            if (kind == 4 || kind == 6) {
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = nullptr;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = -1;
-                }
-            } else if (kind == 5 || kind == 2) {
-                if (handle->m_outData != nullptr) {
-                    *handle->m_outData = handle->m_data;
-                }
-                if (handle->m_outSize != nullptr) {
-                    *handle->m_outSize = handle->m_size;
-                }
-            }
-            if (IWorkEvent* listener = handle->m_listener) {
-                EventFileTh event;
-                event.m_kind = kind;
-                event.m_handle = handle;
-                event.m_allocHandle = handle->m_allocHandle;
-                event.m_allocator = handle->m_allocator;
-                event.m_path = handle->m_path;
-                event.m_data = handle->m_data;
-                event.m_result = handle->m_size;
-                event.pad_38 = handle->pad_68;
-                listener->OnFileEvent(&event);
-            }
+            handle->call(static_cast<CBM>(kind));
             m_jobs[2].pop_front();
             releaseRequest(job);
         }
@@ -4062,7 +3968,7 @@ bool DevFileTh::Impl::rfClose(FileHandleTh* handle) {
         __atomic_load_n(&handle->m_inArchive, __ATOMIC_ACQUIRE) ? m_archives[media] : m_accessors[media];
     if (accessor != nullptr) {
         accessor->rfClose(handle);
-        handle->clear();
+        handle->~FileHandleTh();
     }
     return false;
 }
@@ -4605,6 +4511,23 @@ bool DevFileReaderTh::asyncUpdate() {
     return false;
 }
 
+FileHandleTh::~FileHandleTh() {
+    clear();
+}
+
+EventFileTh::EventFileTh(CBM kind, FileHandleTh* handle)
+    : m_kind(kind), m_handle(handle), m_allocHandle(), m_allocator(nullptr), m_path(nullptr), m_data(nullptr),
+      m_result(0), m_eventArg(0) {
+    if (handle != nullptr) {
+        m_allocHandle = handle->m_allocHandle;
+        m_allocator = handle->m_allocator;
+        m_path = handle->m_path;
+        m_data = handle->m_data;
+        m_result = handle->m_size;
+        m_eventArg = handle->m_eventArg;
+    }
+}
+
 void* EventFileTh::moveFileData() {
     if (m_handle != nullptr) {
         return m_handle->moveData();
@@ -4773,6 +4696,10 @@ DevFileArchiver::DevFileArchiver(mtl::ALLOC_HANDLE handle) : m_handle(handle), m
 }
 
 DevFileArchiver::~DevFileArchiver() {
+    finalize();
+}
+
+void DevFileArchiver::finalize() {
     for (int i = 0; i < 8; i++) {
         for (Archive** it = m_medias[i].m_archives.begin(); it != m_medias[i].m_archives.end(); ++it) {
             if (*it != nullptr) {

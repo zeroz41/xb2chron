@@ -66,6 +66,9 @@ public:
 
     explicit DevFileArchiver(mtl::ALLOC_HANDLE handle);
     virtual ~DevFileArchiver();  // slot 0
+    // 2.0.0 name (0x710084FF08): deletes every medium's archives; out of line on Switch 2 (0x7100BA06C0), called by
+    // the destructor
+    void finalize();
 
     bool getFileInfo(MEDIA media, const char* path, FileInfoResult& result) const;
     // named by the symbols: adds the archive table data (size bytes) of a medium (DevFileTh::registArchive passes

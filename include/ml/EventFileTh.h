@@ -9,11 +9,19 @@ namespace ml {
 
 class FileHandleTh;
 
+// the kind of a file event (2.0.0 ml::CBM, FileHandleTh::call's argument): 2 a finished read, 4 a canceled or failed
+// one, 9 a checked file (fw::LocalizeResource::OnFileEvent); the handle's state is one too. The kinds' names are not
+// known, so it names none
+enum CBM : int {};
+
 // what a file thread hands an ml::IWorkEvent's OnFileEvent (no table: its first word is the event's kind;
 // fw::LocalizeResource::OnFileEvent takes 9 for its checked file's answer, fw::ScriptInfo::OnFileEvent 2 for a
 // finished read). The names of the fields are not the original's.
 class EventFileTh {
 public:
+    // out of line on Switch 2 (0x7100B9FAC0; 2.0.0 inlines it into FileHandleTh::call): the handle's memory,
+    // allocator, path, data, size and event argument, all cleared without a handle
+    EventFileTh(CBM kind, FileHandleTh* handle);
     // hands over the read's data (the receiver frees it)
     void* moveFileData();
     int m_kind;
@@ -27,7 +35,7 @@ public:
     void* m_data;
     int m_result;  // nonzero when a read succeeded (fw::ScriptInfo::OnFileEvent; DevFileNxTh::tail passes the size)
     unsigned char pad_34[0x4];
-    unsigned long pad_38;
+    unsigned long m_eventArg;  // the handle's m_eventArg (the name is not the original's)
 };
 
 }  // namespace ml
