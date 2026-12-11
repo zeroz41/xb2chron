@@ -21,6 +21,14 @@ class GfMenuObjMnu308MercenaryPlusStats : public ::gf::GfMenuObject {
 public:
     GfMenuObjMnu308MercenaryPlusStats(unsigned int handle);
     virtual ~GfMenuObjMnu308MercenaryPlusStats();  // slot 0
+    // Placeholder names (no symbol): this menu's GfMenuObjCmnStatus::openBlStatus/closeBlStatus. fn_71004C5140
+    // sends the open event (0x21, with both parameters) to LAY_status_bl of the object attached as call 0x93;
+    // fn_71004C51D0 its close (GfMenuObjMnu308MercenaryPlusForm's FormListener calls both where the twin
+    // GfMenuObjMercenaryForm's calls GfMenuObjCmnStatus's)
+    // the parameter names are not the original's: they go to the open event's m_param0 and m_param1 (callers
+    // pass 0 and -1)
+    static void fn_71004C5140(unsigned int eventKind, int eventIndex);
+    static void fn_71004C51D0();
     unsigned char pad_28[0x18];  // its fields are not written yet
 };
 }  // namespace gf
