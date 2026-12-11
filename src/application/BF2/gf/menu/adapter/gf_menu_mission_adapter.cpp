@@ -234,9 +234,19 @@ bool GfMenuMissionAdapter::update_MissionStatus() {
 }
 
 bool GfMenuMissionAdapter::update_MissionStatusColor() {
-    // the colour of each getStat value. Proposed name, not the original's: the symbols leave it unnamed (lbl_7100B5D7C0).
-    static const char* const colors[] = {"mer_unit_ready", "mer_unit_active", "mer_unit_complete", "mer_unit_complete"};
-    const char* color = colors[getStat(m_missionId, true)];
+    // the colour of each getStat value (Switch 2 keeps no table of them)
+    const char* color;
+    switch (getStat(m_missionId, true)) {
+    case 0:
+        color = "mer_unit_ready";
+        break;
+    case 1:
+        color = "mer_unit_active";
+        break;
+    default:
+        color = "mer_unit_complete";
+        break;
+    }
     switch (m_slot) {
     case 0:
         setAddColor(color);

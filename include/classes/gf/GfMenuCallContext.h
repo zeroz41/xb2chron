@@ -15,7 +15,8 @@ public:
         int m_value;
         int m_id;
     };
-    GfMenuCallContext() : m_objectId(0), m_handle(0), m_terminated(false) {}
+    // Switch 2's is out of line (0x71003C51A0, called by create) and numbers the context itself
+    GfMenuCallContext();
     virtual ~GfMenuCallContext();  // slot 0
     static GfMenuCallContext* create();
     int getState();

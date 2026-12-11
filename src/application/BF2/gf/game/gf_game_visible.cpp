@@ -18,7 +18,6 @@ void GfGameVisible::build(const GfSetupParam& param) {
 }
 
 void GfGameVisible::setup() {
-    m_map.setAllocator(fw::FrameworkMemory::getAllocator(5));
     for (int i = 0; i < 1024; ++i) {
         m_pool.push_back(&m_infos[i]);
     }
@@ -60,7 +59,8 @@ void GfGameVisible::updateImpl(const fw::UpdateInfo& info) {
 }
 
 bool GfGameVisible::isVisible(GF_OBJ_HANDLE* handle) {
-    // (the original combines the two with an and, reading visible even when nothing was found)
+    // (visible is read only when found: Switch 2's not-found paths return `and w0, wzr, #1`, the frozen undefined
+    // visible of the && it turns into an and)
     bool visible;
     bool found = false;
     if (GfGameVisible* gameVisible = get()) {
@@ -72,7 +72,9 @@ bool GfGameVisible::isVisible(GF_OBJ_HANDLE* handle) {
             }
         }
     }
-    return found & visible;
+    return found && visible;
 }
+
+GfGameVisible::GfGameVisible() : m_map(fw::FrameworkMemory::getAllocator(5)), m_infos() {}
 
 }  // namespace gf
