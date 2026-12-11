@@ -386,7 +386,7 @@ void GfQuestTask::incSuppressEnemy(unsigned int enemy) {
             } else if (species != 0) {
                 hit = genus == species;
             } else {
-                hit = race == enemyRace && enemyRace != 0;
+                hit = enemyRace != 0 && race == enemyRace;
             }
             if (hit && GfQuestInfo::incSuppressCount(param)) {
                 QuestID parent = GfDataQuest::getListPRTQuestID(quest);
