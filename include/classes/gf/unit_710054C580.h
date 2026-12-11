@@ -264,6 +264,9 @@ public:
         bool isUsed() const {
             return m_handle != reinterpret_cast<GF_OBJ_HANDLE*>(-1) && m_property != nullptr && m_id >= 0;
         }
+        // inline (the name is not the original's): it holds an enemy (the 30 enemy slots' ids follow the party's six).
+        // One member so the id load is speculated with the others: callers get the original's single ccmp chain
+        bool isEnemy() const { return isUsed() && m_id >= 6; }
     };
 
     Slot m_slots[87];

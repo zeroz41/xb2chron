@@ -46,10 +46,11 @@ public:
     // hooked, and an event of that type and first parameter to an object (the names are not the original's)
     static void setFadeIn(unsigned int handle, int eventId) {
         GfMenuObjUtil::CtrlParam param;
-        param.m_eventId = eventId;
+        // why this order: it gives fn_71004004C0's constant registers (eventId in w10 first, the methods later)
         param.m_methods = 0x10000000;
-        param.m_setDefault = true;
         param.m_motionLib = "cmn_fade_motion_zoom_2";
+        param.m_eventId = eventId;
+        param.m_setDefault = true;
         param.m_motion = "fade_in";
         GfMenuObject::hookCtrlEvent(handle, GfMenuObjUtil::startCtrl(handle, param, nullptr));
     }
@@ -76,6 +77,10 @@ public:
         m_seq.clear();
         m_seq.addJob(&GfMenuObjMnu320Amiibo::fn_71004004C0);
     }
+    // fn_71004004C0's and fn_71004006E0's error path, inline in both (same stores, same order): drops the queued jobs,
+    // shows GfMenuObjCommonText error `error` and closes LAY_main (0x102); defined in the unit (the name is not the
+    // original's)
+    void showError(unsigned int error);
     GfMenuObjMnu320Amiibo(unsigned int handle);
     virtual ~GfMenuObjMnu320Amiibo();  // slot 0
     virtual void initialize();  // slot 2

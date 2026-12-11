@@ -186,6 +186,52 @@ bool GfMenuObjMnu320Amiibo::fn_7100400420(float deltaTime) {
     return true;
 }
 
+inline void GfMenuObjMnu320Amiibo::showError(unsigned int error) {
+    m_seq.clear();
+    GfMenuObjCommonText::openError(m_callContext, error, 0);
+    ui::UIObjectAcc acc(m_handle, "LAY_main");
+    sendEvent(acc.m_handle, 0x102, 0);
+}
+
+bool GfMenuObjMnu320Amiibo::fn_71004004C0(float deltaTime) {
+    int state = util::fn_71006602D0();
+    if (state != 0) {
+        if (state == 2) {
+            m_readTime = 0.0f;
+            if (m_readNumber != nullptr) {
+                m_readNumber->setNumber(0);
+            }
+            if (m_readGauge != nullptr) {
+                m_readGauge->setNumber(0);
+            }
+            util::fn_7100660340();
+            ui::UIObjectAcc acc(m_handle, "LAY_main");
+            GfMenuObject::disableInput(acc.m_handle);
+            GfMenuObjMainMenu2::setCloseKeyEnable(false);
+            setFadeIn(acc.searchChild("LAY_read"), 3);
+            GfMenuObjUtil::playSE(0x3A);
+        } else if (state == 1) {
+            int reason = util::fn_7100660B90();
+            // why: the original tests the reason as the negation of "neither 3 nor 4" (cmn #2; b.hs); == 3 || == 4
+            // compiles to sub #3; cmp #1
+            if (!(reason != 3 && reason != 4)) {
+                ui::UIObjectAcc acc(m_handle);
+                sendEvent(acc.searchChild("LAY_main"), 0x22, 0);
+            } else {
+                if (!util::fn_7100660C20()) {
+                    showError(0x1A);
+                    util::fn_7100660340();
+                } else {
+                    util::fn_7100660340();
+                    ui::UIObjectAcc acc(m_handle, "LAY_main");
+                    sendEvent(acc.m_handle, 0x101, 0);
+                }
+            }
+        }
+    }
+    return state != 0;
+}
+
 void GfMenuObjMnu320Amiibo::fn_7100400A10(unsigned int message, int value) {
     unsigned char* fp = Bdat::getFP("menu_ms");
     if (fp == nullptr) {

@@ -81,7 +81,7 @@ int fn_7100568F40() {
 // inline (the name is not the original's): the enemy in handle's slot, none for a party member's or an empty one
 static GfComPropertyWaveEnemy* getSlotEnemy(GF_OBJ_HANDLE* handle) {
     GfWaveBattleObjWatcher::Slot* slot = GfGameWaveBattle::sys()->fn_710054D630()->fn_7100556EE0(handle);
-    if (slot == nullptr || !slot->isUsed() || slot->m_id < 6) {
+    if (slot == nullptr || !slot->isEnemy()) {
         return nullptr;
     }
     return static_cast<GfComPropertyWaveEnemy*>(slot->m_property);
