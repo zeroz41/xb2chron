@@ -2,6 +2,8 @@
 #include "classes/fw/unit_710072AC40.h"
 #include "AK/SoundEngine/unit_71009CF7B0.h"
 #include "mm/Math.h"
+#include "classes/fw/SoundManager.h"
+#include "csvb/CsvbData.h"
 
 namespace fw {
 
@@ -209,12 +211,63 @@ void fn_710072CC10(const mm::mtl::FixStr<128>& bank, int param) {
     library->fn_710072CC40(param, bank, false, 0);
 }
 
+// the resident banks (Init.bnk and the startup ones) are never released
+void fn_710072CEC0(const char* bank) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library == nullptr) {
+        return;
+    }
+    if (strcmp("Init.bnk", bank) == 0 ||
+        strcmp("MUSIC_bgm.bnk", bank) == 0 ||
+        strcmp("MUSIC_event.bnk", bank) == 0 ||
+        strcmp("bf_se_multi_defs.bnk", bank) == 0 ||
+        strcmp("qst_se_multi_defs.bnk", bank) == 0 ||
+        strcmp("se_btl_multi_defs.bnk", bank) == 0 ||
+        strcmp("se_fld_multi_defs.bnk", bank) == 0 ||
+        strcmp("se_move_pc_multi_defs.bnk", bank) == 0 ||
+        strcmp("se_fld_move_hana_multi_defs.bnk", bank) == 0 ||
+        strcmp("Voice_blade.bnk", bank) == 0 ||
+        strcmp("Voice_cs.bnk", bank) == 0 ||
+        strcmp("Voice_fev.bnk", bank) == 0 ||
+        strcmp("Voice_sev.bnk", bank) == 0 ||
+        strcmp("Voice_voice.bnk", bank) == 0 ||
+        strcmp("Voice_mercenary.bnk", bank) == 0) {
+        return;
+    }
+    library->fn_710072D040(bank);
+}
+
+void SoundLibrary::fn_710072D040(const char* bank) {
+    m_bankLock.lock(0.0f);
+    unsigned int id = fn_71009CFD80(bank);
+    BankMap::iterator it = m_banks.find(id);
+    if (it != m_banks.end()) {
+        if (--it->second.m_requests == 0) {
+            fn_71009D3920(it->second.m_bankId, nullptr, fn_710072E180, this, 0);
+            m_banks.erase(it);
+        }
+    }
+    m_bankLock.unlock();
+}
+
 bool fn_710072D490(const mm::mtl::FixStr<128>& bank) {
     SoundLibrary* library = s_soundLibrary;
     if (library == nullptr) {
         return false;
     }
     return library->fn_710072D4C0(bank);
+}
+
+bool SoundLibrary::fn_710072D4C0(const mm::mtl::FixStr<128>& bank) {
+    m_bankLock.lock(0.0f);
+    BankMap::iterator it = m_banks.find(fn_71009CFD80(bank.m_str));
+    if (it == m_banks.end()) {
+        m_bankLock.unlock();
+        return false;
+    }
+    bool loaded = it->second.m_flags & 1;
+    m_bankLock.unlock();
+    return loaded;
 }
 
 void SoundLibrary::fn_710072E180(unsigned int bankId, const void* memory, int result, void* cookie) {}
@@ -225,6 +278,23 @@ void fn_710072E190(bool flag) {
         return;
     }
     library->fn_710072E1C0(flag);
+}
+
+// Switch 1's SoundSsdDriver::reloadBgmVolume, on the sound system's object
+void fn_710072E450(int dlc) {
+    SoundLibrary* library = s_soundLibrary;
+    if (library == nullptr) {
+        return;
+    }
+    SoundManager* manager = SoundManager::sys();
+    if (dlc < 0) {
+        dlc = manager->m_dlc;
+    }
+    if (dlc != 0) {
+        library->m_bgmVolumes->Load(manager->getProcAllocator(), "sound/ira_vol.csvb");
+    } else {
+        library->m_bgmVolumes->Load(manager->getProcAllocator(), "sound/bgm_vol.csvb");
+    }
 }
 
 void fn_710072E4D0(float value) {

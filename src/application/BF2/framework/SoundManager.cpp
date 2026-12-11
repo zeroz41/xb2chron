@@ -26,25 +26,25 @@ SoundManager::~SoundManager() {
         mm::mtl::FixStr<128> bank(m_battleWeaponSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleElemSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_battleElemSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleSystemSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_battleSystemSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_commonSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_commonSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_commonSe != nullptr) {
         m_commonSe->release();
@@ -113,19 +113,19 @@ void SoundManager::loadBattleSe() {
         mm::mtl::FixStr<128> bank(m_battleWeaponSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleElemSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_battleElemSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleSystemSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_battleSystemSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleWeaponSe != nullptr) {
         m_battleWeaponSe->release();
@@ -170,25 +170,25 @@ bool SoundManager::finalize() {
         mm::mtl::FixStr<128> bank(m_battleWeaponSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleElemSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_battleElemSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleSystemSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_battleSystemSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_commonSe != nullptr) {
         mm::mtl::FixStr<128> bank(m_commonSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
     }
     if (m_battleWeaponSe != nullptr) {
         m_battleWeaponSe->release();
@@ -279,7 +279,7 @@ void SoundManager::fn_71001987C0(const char* name, int param) {
 }
 
 void SoundManager::fn_7100198970(const mm::mtl::FixStr<128>& bank) {
-    fn_710072CEC0(bank);
+    fn_710072CEC0(bank.m_str);
 }
 
 void SoundManager::fn_7100198980() {
@@ -587,7 +587,7 @@ void SoundManager::removePack(SoundPack* pack) {
     mm::mtl::FixStr<128> bank(pack->m_name.m_str);
     fn_7100197380(bank);
     bank += ".bnk";
-    fn_710072CEC0(bank);
+    fn_710072CEC0(bank.m_str);
 }
 
 // Switch 2 unloads the common sound's bank ("<file>.bnk", fn_710072CEC0) before it releases it
@@ -596,7 +596,7 @@ void SoundManager::destroyCommonSe() {
         mm::mtl::FixStr<128> bank(m_commonSe->m_path.m_str);
         fn_7100197380(bank);
         bank += ".bnk";
-        fn_710072CEC0(bank);
+        fn_710072CEC0(bank.m_str);
         if (m_commonSe != nullptr) {
             m_commonSe->release();
             m_commonSe = nullptr;

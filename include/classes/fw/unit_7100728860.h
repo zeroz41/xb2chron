@@ -8,6 +8,7 @@
 namespace fw { class UpdateInfo; }
 namespace mtl { class ALLOC_HANDLE; }
 namespace mm { class Mat44; class Vec3; }
+namespace csvb { class CCsvbData; }
 #include "mm/mtl/FixStr.h"
 #include "mm/mtl/FixedVector.h"
 
@@ -73,10 +74,14 @@ struct SoundCategoryVolume {
 struct SoundBank {
     int m_param;  // what fn_710072CC40's caller passes with the name
     unsigned int m_bankId;  // the engine's id for the loaded bank
-    unsigned int m_flags;  // bit 0: loaded (fn_710072E080 sets it; fn_710072CC40 sets it at once for its flag)
+    // bit 0: loaded (fn_710072E080 sets it; fn_710072CC40 sets it at once for its flag); bit 1 without bit 0: the
+    // load failed and fn_7100730EA0 retries it
+    unsigned int m_flags;
     int m_requests;  // the loads asked of this name; fn_710072D040 unloads the bank at 0
     mm::mtl::FixStr<32> m_name;  // the bank's file name
-    int m_reserved34;  // stored 0 by fn_710072CC40
+    // 0x34: seconds since a failed load (fn_710072CC40 starts it at 0; fn_7100730EA0 retries the load each 0.5 s
+    // and keeps counting)
+    float m_retryTime;
 };
 // a finished bank load SoundLibrary::fn_710072E100 queues: the engine's bank id and result (the names are not the
 // original's)
@@ -102,7 +107,9 @@ public:
     // 0xF8: the playing sounds by handle (the constructor gives its allocators the library's memory handle,
     // lbl_71011BEFC4, and a load factor of 1)
     InstanceMap m_instances;
-    unsigned char pad_130[0xA110];
+    unsigned char pad_130[0xA108];
+    // 0xA238: the BGM volume table (Switch 1's SoundSsdDriver::m_bgmVolumes; fn_710072E450 reloads it)
+    csvb::CCsvbData* m_bgmVolumes;
     // 0xA240: the volume of each sound category (0..17; the constructor sets them all to 1)
     SoundCategoryVolume m_categoryVolumes[18];
     unsigned char pad_a360[0x120];
@@ -149,9 +156,17 @@ public:
     bool fn_710072C660(unsigned long handle);
     // moves the sound of that handle to time seconds; false without the sound or under 1 ms (fn_710072CA10)
     bool fn_710072CA40(unsigned long handle, float time);
-    // loads a bank by name ("<name>.bnk"), counting the requests of a loaded one; param is stored with it
-    // (fn_710072CC10 passes false and 0; the last argument is not read)
+    // loads a bank by name ("<name>.bnk"), counting the requests of a loaded one; param is stored with it. Flag set:
+    // a synchronous load, marked loaded at once; otherwise fn_710072E100 gets the result. Returns the bank's id, 0
+    // when it did not load (fn_710072CC10 passes false and 0; the last argument is not read). The name is likely a
+    // plain const char* (fn_710072E1C0 passes "Voice_*.bnk" literals): kept as the tree's until the body lands
     unsigned int fn_710072CC40(int param, const mm::mtl::FixStr<128>& bank, bool flag, int unused);
+    // releases a request of the bank of that name; at the last one it unloads the bank (callback fn_710072E180) and
+    // drops it from m_banks (fw::fn_710072CEC0)
+    void fn_710072D040(const char* bank);
+    // retries the asynchronous loads that failed (no id, m_flags 2) every 0.5 s of their m_retryTime; a load the
+    // engine refuses drops the bank (fn_71007289A0, the library's update, last before the voices)
+    void fn_7100730EA0(const UpdateInfo& info);
     // whether the bank of that name is loaded (fn_710072D490)
     bool fn_710072D4C0(const mm::mtl::FixStr<128>& bank);
     // fn_710072E190's: hands the library SoundManager::setupGameType's flag
