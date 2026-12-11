@@ -557,8 +557,38 @@ public:
 // GfMenuWaveBattleAdapter). No symbol, RTTI or donor names it (the class and field names are not the original's).
 class GfWaveBattleClock {
 public:
-    unsigned char pad_0[0xC];
-    float m_seconds;  // 0xC: the time Mnu302 shows (minutes and seconds)
+    // clears it, keeps menuContexts and reads the warning time (MP_Common "Value" row 51)
+    GfWaveBattleClock(GfWaveBattleMenuContexts* menuContexts);  // fn_710056AE10
+    ~GfWaveBattleClock();                                        // fn_710056AE70: nothing to do
+    // whether the gimmick's published wave is over (GmkMplus::sm_battleStatus.m_isEnd)
+    bool fn_710056AE80() const;
+    // whether the gimmick's published result is 1
+    bool fn_710056AE90() const;
+    // hands the gimmick's target row on (GmkMplus::sm_targetGmkBdatId)
+    void fn_710056AEB0(unsigned int targetGmkBdatId);
+    // clears the times and the warning
+    void fn_710056AEC0();
+    // ends the gimmick (GmkMplus::fn_71006ABDA0)
+    void fn_710056AEE0();
+    // takes the warning down (the time menu's fn_710055F720) if it is up
+    void fn_710056AEF0();
+    // adds the wave's time (its wait time less the time left) to m_totalTime
+    void fn_710056AF30();
+    // takes the time left and the wait time while the result is 0; puts the warning up (the time menu's
+    // fn_710055FF70) once the time left is at most m_warnTime
+    void fn_710056AF50();
+    // takes the gimmick's wave count and wave number
+    void fn_710056AFC0();
+
+    unsigned int m_waveNum;    // 0x0: GmkMplus::sm_battleStatus.m_waveNum (fn_710056AFC0)
+    unsigned int m_waveIndex;  // 0x4: its m_waveIndex (StateEndWave compares the two)
+    unsigned int m_unread;     // 0x8: cleared with the rest; no code found reads it
+    float m_seconds;           // 0xC: the time Mnu302 shows (minutes and seconds): sm_battleStatus.m_timer
+    float m_waitTime;          // 0x10: sm_battleStatus.m_waitTime
+    float m_warnTime;          // 0x14: MP_Common "Value" row 51
+    float m_totalTime;         // 0x18: the waves' times summed (fn_710056AF30)
+    bool m_warning;            // 0x1C: the warning is up
+    GfWaveBattleMenuContexts* m_menuContexts;  // 0x20
 };
 
 // Switch 2 only (Mercenaries Plus): the wave's objective GfWaveBattleParty keeps at 0x80 (its constructor clears it).
