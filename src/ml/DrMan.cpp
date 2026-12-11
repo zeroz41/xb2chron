@@ -1207,6 +1207,8 @@ const mm::Mat44& DrMdlObj::getResBoneMat(int index) const { return getNodeMatrix
 
 mm::Mat44* DrMdlObj::getResBoneMatPtr(int index) { return getNodeMatrixPtr(index); }
 
+MdoNodeWork* DrMdlObj::fn_71007D3DF0(int index) { return fn_7100832B30(index); }
+
 void DrMdlObj::setMatrix(const mm::Mat44& matrix) { DrMdoCtl::setMatrix(matrix); }
 
 void DrMdlObj::setOffsetPos(const mm::Vec3& pos) { DrMdoCtl::setOffsetPos(pos); }

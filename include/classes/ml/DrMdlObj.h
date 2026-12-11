@@ -54,6 +54,11 @@ public:
     void setResBoneMat(int index, const mm::Mat44& mat);
     const mm::Mat44& getResBoneMat(int index) const;
     mm::Mat44* getResBoneMatPtr(int index);
+    // Switch 2 (no 2.0.0 copy): DrMdoNode::fn_7100832B30, the node work's calculation copy (0x71007D3DF0)
+    MdoNodeWork* fn_71007D3DF0(int index);
+    // Switch 2 (no 2.0.0 copy): stores a node's translation, rotation and scale in the node work (0x71007D3E00;
+    // ScnObjAccResNode::fn_71007AF3C0, which GfAppendWire::updateWire calls, passes on to it)
+    void fn_71007D3E00(int index, const mm::Vec4& trans, const mm::Quat& rot, const mm::Vec4& scale);
     MdoRimBloomWrk* getRimBloomWrk(unsigned int bank);
 };
 }  // namespace ml

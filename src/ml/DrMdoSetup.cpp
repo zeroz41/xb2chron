@@ -1594,6 +1594,16 @@ mm::Mat44* DrMdoNode::getNodeMatrixPtr(int index) {
     return &m_nodeWork.m_cpu->m_pNodeMats[index];
 }
 
+// Switch 2 (no 2.0.0 copy): the calculation copy of the node work; the index is not used
+MdoNodeWork* DrMdoNode::fn_7100832B30(int index) {
+    return m_nodeWork.m_cpu;
+}
+
+void DrMdoNode::fn_7100832B40(bool noRatio, bool reset) {
+    m_nodeWork.m_cpu->m_flags = (m_nodeWork.m_cpu->m_flags & ~1u) | noRatio;
+    m_nodeWork.m_cpu->m_reset = reset;
+}
+
 void (*DrMdoAnim::s_pCallAnim[10])(DrResMdoMat*, float*, float) = {
     &DrMdoAnim::animcall_UV_Scr_U,
     &DrMdoAnim::animcall_UV_Scr_V,
@@ -1872,12 +1882,8 @@ void DrMdoSetup::varStTex_Movie0(const MdsMatInfoHeader* info, unsigned int loca
     DrPixlMan* pixl = m_pDrMan->m_pixlMan;
     DrAPCache* ap = m_pDrMan->m_apCache;
     grlib::CGLibTextureBuffer* tex = pixl->m_movieTex[0];
-    if (pixl->m_movieFilter[0]) {
-        ap->beginTexSampling(2, 1);
-    } else {
-        ap->beginTexSampling(2, 0);
-    }
-    if (tex != nullptr) {
+    ap->beginTexSampling(2, pixl->m_movieFilter[0]);
+    if (tex != nullptr && tex->isInitialized()) {
         ap->setMipMapOn(*tex);
         ap->setTexture(*tex, location);
     } else {
@@ -1890,12 +1896,8 @@ void DrMdoSetup::varStTex_Movie1(const MdsMatInfoHeader* info, unsigned int loca
     DrPixlMan* pixl = m_pDrMan->m_pixlMan;
     DrAPCache* ap = m_pDrMan->m_apCache;
     grlib::CGLibTextureBuffer* tex = pixl->m_movieTex[1];
-    if (pixl->m_movieFilter[1]) {
-        ap->beginTexSampling(2, 1);
-    } else {
-        ap->beginTexSampling(2, 0);
-    }
-    if (tex != nullptr) {
+    ap->beginTexSampling(2, pixl->m_movieFilter[1]);
+    if (tex != nullptr && tex->isInitialized()) {
         ap->setMipMapOn(*tex);
         ap->setTexture(*tex, location);
     } else {
@@ -1908,12 +1910,8 @@ void DrMdoSetup::varStTex_Movie2(const MdsMatInfoHeader* info, unsigned int loca
     DrPixlMan* pixl = m_pDrMan->m_pixlMan;
     DrAPCache* ap = m_pDrMan->m_apCache;
     grlib::CGLibTextureBuffer* tex = pixl->m_movieTex[2];
-    if (pixl->m_movieFilter[2]) {
-        ap->beginTexSampling(2, 1);
-    } else {
-        ap->beginTexSampling(2, 0);
-    }
-    if (tex != nullptr) {
+    ap->beginTexSampling(2, pixl->m_movieFilter[2]);
+    if (tex != nullptr && tex->isInitialized()) {
         ap->setMipMapOn(*tex);
         ap->setTexture(*tex, location);
     } else {
@@ -1926,12 +1924,8 @@ void DrMdoSetup::varStTex_Movie3(const MdsMatInfoHeader* info, unsigned int loca
     DrPixlMan* pixl = m_pDrMan->m_pixlMan;
     DrAPCache* ap = m_pDrMan->m_apCache;
     grlib::CGLibTextureBuffer* tex = pixl->m_movieTex[3];
-    if (pixl->m_movieFilter[3]) {
-        ap->beginTexSampling(2, 1);
-    } else {
-        ap->beginTexSampling(2, 0);
-    }
-    if (tex != nullptr) {
+    ap->beginTexSampling(2, pixl->m_movieFilter[3]);
+    if (tex != nullptr && tex->isInitialized()) {
         ap->setMipMapOn(*tex);
         ap->setTexture(*tex, location);
     } else {
@@ -6861,8 +6855,9 @@ bool DrMdoSmlShadowMan::checkDisp() {
 }
 
 void DrMdoSmlShadowMan::delObjList() {
-    m_dblList[DrMan::s_nDblIdx].m_pHead = nullptr;
-    m_dblList[DrMan::s_nDblIdx].m_pTail = nullptr;
+    DrMdoResList<DrMdoSmlShadowObj>& list = m_dblList[DrMan::s_nDblIdx];
+    list.m_pHead = nullptr;
+    list.m_pTail = nullptr;
     m_delList.deleteAll();
 }
 
@@ -6871,6 +6866,20 @@ void DrMdoSmlShadowMan::changeViewNum(DrMdoSmlShadowObj* obj, int viewNum) {
         m_viewList[obj->m_viewNum].remove(obj);
         m_viewList[viewNum].pushBack(obj);
         obj->m_viewNum = viewNum;
+    }
+}
+
+DrMdoSmlShadowObj::DrMdoSmlShadowObj(int viewNum, const unsigned char* data, DrMan* drMan)
+    : m_pPrev(nullptr), m_pNext(nullptr), m_pData(data), m_pBuff(nullptr), m_flags(0), m_viewNum(viewNum) {
+    int size = *reinterpret_cast<const unsigned int*>(data) * 0x30;
+    size += (0x20 - size % 0x20) % 0x20;
+    m_pBuff = m_pCur = mtl::MemManager::allocate(drMan->m_allocHandle, size, 0x20, "no name", 0);
+}
+
+DrMdoSmlShadowObj::~DrMdoSmlShadowObj() {
+    if (m_pBuff != nullptr) {
+        mtl::MemManager::deallocate(m_pBuff, 0, false);
+        m_pBuff = nullptr;
     }
 }
 
