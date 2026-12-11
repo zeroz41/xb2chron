@@ -48,6 +48,7 @@ public:
     void renderRefractionMap(bool useTarget, bool useHalfTarget);
     void render();
     void renderDeferredFast();
+    void renderDeferredTemporal();
     void renderDownDepth(bool, bool, bool);
     grlib::CGLibTextureBuffer* getToonGradTex() const;
     grlib::CGLibTextureBuffer* getToonDarkGradTex() const;

@@ -159,6 +159,12 @@ public:
         }
         m_state.m_flags |= 1;
     }
+    // copies the other value's calculation copy into this one's (DrPixlPostParm's operator=, 0x710085EE20: one call
+    // through the other's m_cpu table after the parameters' memcpy)
+    threadval& operator=(const threadval& other) {
+        other.m_cpu->fn_7100BBFCE0(m_cpu);
+        return *this;
+    }
     // setCopy's copies without marking (DrResMdoInstPartsAnm's constructor, 0x710087B830; the name is not the
     // original's)
     void copyCpu() {

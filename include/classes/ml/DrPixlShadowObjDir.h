@@ -12,16 +12,8 @@ namespace ml {
 // table 0x7100B7CE78
 class DrPixlShadowObjDir : public ::ml::DrPixlShadowObj {
 public:
-    // inline (no symbol): DrPixlShadowMan::createDirCacheShadow builds it in place
-    DrPixlShadowObjDir(DrMan* drMan) : DrPixlShadowObj(drMan, 0) {
-        pad_2B0 = 1.0f;
-        m_shadowDir.x = 0.0f;
-        m_shadowDir.y = 0.0f;
-        m_shadowDir.z = 0.0f;
-        m_typeClipRange = 5.0f;
-        pad_33C = 30.0f;
-        pad_340 = 1.0f;
-    }
+    // Switch 2: out of line (0x7100863180; DrPixlShadowMan::createDirCacheShadow calls it)
+    DrPixlShadowObjDir(DrMan* drMan);
     virtual ~DrPixlShadowObjDir();  // slot 0
     virtual void update();  // slot 2
     virtual bool dispChk();  // slot 4
@@ -37,7 +29,7 @@ public:
     mm::Plane m_shadowPlane;
     // 0x290: setAddObjPos measures each added sphere's depth along it (the name is not the original's)
     mm::Plane m_depthPlane;
-    float pad_2B0;  // the constructor sets 1.0f
+    float m_ctorOnly;  // 0x2B0: the constructor sets 1.0f and no original code reads it (the name is not the original's)
     unsigned char pad_2B4[0x4C];
     // 0x300: the shadow direction clipDirShadowChk tests along (the name is not the original's)
     mm::Vec3 m_shadowDir;
@@ -48,8 +40,12 @@ public:
     float m_depthNear;
     float m_depthFar;
     float m_typeClipRange;  // 0x338: clipTypeChk tests only spheres smaller than it (the name is not the original's)
-    float pad_33C;  // the constructor sets 30.0f; update reads it
-    float pad_340;  // the constructor sets 1.0f; update and calcLgtMat store it
+    // 0x33C, the constructor sets 30.0f: update passes it to getNormalMatrix as the far distance (near 0.1) and resets
+    // m_depthNear to it (the name is not the original's)
+    float m_defaultFar;
+    // 0x340, the constructor sets 1.0f: update and calcLgtMat store getNormalMatrix's result over the depth target's
+    // size, the view width one shadow-map texel covers (the name is not the original's)
+    float m_texelSize;
     // 0x344: setAddObjPos sets one bit per unit of depth from (int)m_depthNear (the name is not the original's)
     unsigned int m_depthBits;
 };
