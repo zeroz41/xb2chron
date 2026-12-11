@@ -8,7 +8,7 @@
 namespace gf {
 
 // Switch 2 only (Mercenaries Plus): the wave battle hit shapes' parameters and primitives and the tests between
-// them (unit_7100541770, not written). No symbol, RTTI or donor names any of them: the type, field and function
+// them (src/unit_7100541770.cpp). No symbol, RTTI or donor names any of them: the type, field and function
 // names are not the original's.
 
 // a box's parameters (the box's slot-4 setter fn_7100541270 copies them; its constructor sets zero, identity, unit)
