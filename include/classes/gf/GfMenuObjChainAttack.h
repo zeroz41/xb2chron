@@ -23,7 +23,9 @@ public:
     // the int as its second (what they hold is not known yet)
     struct ResultParam {
         unsigned char pad_0;
-        int pad_4;
+        // the result's time: openResult passes it as the open event's m_param1Float, which ResultListener reads as the
+        // open's time (the name is not the original's)
+        float m_time;
     };
 
     GfMenuObjChainAttack(unsigned int handle);

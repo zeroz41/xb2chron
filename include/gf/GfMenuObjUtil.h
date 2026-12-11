@@ -79,9 +79,9 @@ public:
     };
     // what startPresetCtrl turns into a CtrlParam: one of its preset fades, in or out
     struct PresetCtrlParam {
-        // m_startFlag4 is the callers' (GfMenuObjEnvironmentInfo's and GfMenuObjSpecialGauge's set it). The order
-        // of the stores is the original's: GfMenuObjPartyGauge's listener keeps the dead m_slot store (a branch
-        // follows), after the m_preset/m_out and flag stores; callers that fade in still set m_preset and m_out
+        // m_startFlag4 is the callers' (GfMenuObjEnvironmentInfo's and GfMenuObjSpecialGauge's set it). Callers set
+        // the fields in the original's store order, so it differs by caller: GfMenuObjEnvironmentInfo's fade-out
+        // sets the flag before m_preset/m_out, its fade-in after; callers that fade in still set m_preset and m_out
         PresetCtrlParam()
             : m_preset(0), m_out(0), m_slot(-1), m_startFlag1(false), m_startFlag4(false), m_eventId(0), m_delay(0.0f),
               m_child(nullptr) {}

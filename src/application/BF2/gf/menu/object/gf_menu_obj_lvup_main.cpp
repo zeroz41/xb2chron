@@ -454,9 +454,9 @@ void GfMenuObjLvupMain::SelectListener::reciveEvent(ui::EventData const& event, 
                 GfMenuObjOperationInfo::setGuideText(0x47, 2);
             }
         } else if (!clear) {
-            GfMenuObjOperationInfo::setGuideText(0x4D, 2);
+            GfMenuObjOperationInfo::setGuideText(0x52, 2);
         } else {
-            GfMenuObjOperationInfo::setGuideText(0x4E, 2);
+            GfMenuObjOperationInfo::setGuideText(0x53, 2);
         }
         break;
     }
@@ -494,20 +494,21 @@ void GfMenuObjLvupMain::SelectListener::reciveEvent(ui::EventData const& event, 
     case 0x22:
         acc.setDispChild(false, "IMG_lv_drcursor");
         break;
-    case 0x41:
-        if (event.m_param3 == 0) {
-            unsigned int id = event.m_param0;
-            if (m_owner->m_textContext->m_id == id) {
-                if (event.m_param2 == 0) {
-                    m_owner->m_seq.clear();
-                    m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqClose);
-                    GfMenuObject::disableFSInput();
-                } else if (event.m_param2 == 1) {
-                    GfMenuObject::enableInput(handle);
-                }
+    case 0x41: {
+        // the text's answer: m_param3 is 0 on a decision; Switch 2 reads it with the text id, before the owner
+        unsigned int id = event.m_param0;
+        int state = event.m_param3;
+        if (m_owner->m_textContext->m_id == id && state == 0) {
+            if (event.m_param2 == 0) {
+                m_owner->m_seq.clear();
+                m_owner->m_seq.addJob(&GfMenuObjLvupMain::seqClose);
+                GfMenuObject::disableFSInput();
+            } else if (event.m_param2 == 1) {
+                GfMenuObject::enableInput(handle);
             }
         }
         break;
+    }
     case 6: {
         int index = event.m_param0;
         if (index != -1) {

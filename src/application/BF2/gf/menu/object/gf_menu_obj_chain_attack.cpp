@@ -226,8 +226,8 @@ void GfMenuObjChainAttack::openResult(const ResultParam& param) {
         ui::UIObjectAcc result(acc.searchChild("LAY_result"));
         ui::EventData event;
         event.m_type = 0x21;
+        event.m_param1Float = param.m_time;
         event.m_param0Short = param.pad_0;
-        event.m_param1 = param.pad_4;
         GfMenuObject::sendEvent(result.m_handle, event, 0.0f);
     }
 }
@@ -750,9 +750,9 @@ void GfMenuObjChainAttack::OverkillListener::reciveEvent(const ui::EventData& ev
                 GfMenuObjUtil::CtrlParam param;
                 param.m_methods = 0x10000000;
                 param.m_motionLib = "cmn_fade_motion_lr";
-                param.m_eventId = 1;
                 param.m_motion = "fade_in_l";
                 param.m_setDefault = true;
+                param.m_eventId = 1;
                 param.m_startFlags = 8;
                 GfMenuObjUtil::startCtrl(text.m_handle, param, nullptr);
             }

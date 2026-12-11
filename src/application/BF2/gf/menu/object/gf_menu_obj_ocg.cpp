@@ -229,8 +229,14 @@ void GfMenuObjOCG::ResultListener::reciveEvent(const ui::EventData& event, unsig
         acc.setDisp(false);
         acc.setSuspend(true);
     } else if (event.m_type == 0x21) {
-        unsigned int first = (unsigned int)event.m_param0 < 100000000 ? event.m_param0 : 99999999;
-        unsigned int second = (unsigned int)event.m_param1 < 100000000 ? event.m_param1 : 99999999;
+        unsigned int first = event.m_param0;
+        unsigned int second = event.m_param1;
+        if (first > 99999999) {
+            first = 99999999;
+        }
+        if (second > 99999999) {
+            second = 99999999;
+        }
         m_owner->m_numbers[0]->m_value = first;
         m_owner->m_numbers[0]->m_max = 99999999;
         m_owner->m_numbers[1]->m_value = second;

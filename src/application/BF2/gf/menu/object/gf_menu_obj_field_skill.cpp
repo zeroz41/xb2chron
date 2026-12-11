@@ -483,8 +483,8 @@ void GfMenuObjFieldSkill::BladeListener::reciveEvent(const ui::EventData& event,
             GfMenuObjUtil::CtrlParam param;
             param.m_methods = 0x10000000;
             param.m_motionLib = "cmn_fade_motion_lr";
-            param.m_eventId = 1;
             param.m_motion = "fade_out_r";
+            param.m_eventId = 1;
             param.m_startFlags = 10;
             GfMenuObjUtil::startCtrl(acc.m_handle, param, nullptr);
         }
