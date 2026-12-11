@@ -2,7 +2,7 @@
 #define ML_DRMDOSHDSET_H
 
 namespace ml {
-class DrMdoCtl;
+class DrMdoSetup;
 class DrShdDataList;
 struct MdoWrkMatRes;
 struct MdsMatInfoHeader;
@@ -14,8 +14,9 @@ public:
     void setOneTexShaderSet(int texEntry, unsigned int location);
 
     // 0x0: the model being drawn; its m_curShaderIdx caches the last shader set. DrMdoCtl's parts passes build
-    // DrMdoShdSetShadow on the stack as this one 8-byte field (holding their own this).
-    DrMdoCtl* m_pMdl;
+    // DrMdoShdSetShadow on the stack as this one 8-byte field (holding their own this); DrMdoSetup's
+    // setupPrePassShader/setupThicknessShader store their own DrMdoSetup this, so it is a DrMdoSetup.
+    DrMdoSetup* m_pMdl;
 };
 
 // The pre-pass shader setters (preshd_*).
@@ -44,6 +45,13 @@ public:
     void preshd_FwT_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list, PrePassType type);
     void preshd_Fw_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list, PrePassType type);
     void preshd_FwT_Al_Fs(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list, PrePassType type);
+    void preshd_Inst_Bill_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list, PrePassType type);
+    void preshd_InstT_Bill_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list, PrePassType type);
+
+    // The setters by shader number (42 entries in .data); DrMdoSetup::setupPrePassShader/setupThicknessShader and
+    // DrMdoCtl's instance pre-pass passes call through it.
+    static void (DrMdoShdSetPrePass::*s_pPreMaterial[42])(int, const MdsMatInfoHeader*, int, int, DrShdDataList*,
+                                                          PrePassType);
 
     MdoWrkMatRes* m_pWrkMatRes;  // 0x8 (preshd_Obj reads it)
 };

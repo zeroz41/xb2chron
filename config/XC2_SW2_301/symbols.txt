@@ -35654,7 +35654,7 @@ _ZN2ml15DrMdoCtlMpfWork18auto_alpha_fastSetEPNS_18_wkMpfAlphaObjBuffEPKNS_15_MPF
 _ZN2ml15DrMdoCtlMpfWork11mpf_fastSetEPNS_13_wkMpfObjBuffEPKNS_13MdsMpfPosDataEi = .text:0x00806520; // type:function size:0x5C scope:global
 _ZN2ml15DrMdoCtlMpfWork17mpf_alpha_fastSetEPNS_18_wkMpfAlphaObjBuffEPKNS_13MdsMpfPosDataEif = .text:0x00806580; // type:function size:0x78 scope:global
 _ZN2ml15DrMdoCtlMpfWork22createPosMdlRenderListEPNS_15_wkMpfObjSelectEPN5grlib15CGLibVtxInstansEfPNS_13_wkMpfObjBuffEPNS_18_wkMpfAlphaObjBuffE = .text:0x00806600; // type:function size:0xDC0 scope:global
-fn_71008073C0 = .text:0x008073C0; // type:function size:0xCE0 scope:global
+_ZN2ml15DrMdoCtlMpfWork23createPosBillRenderListEPNS_15_wkMpfObjSelectEPN5grlib15CGLibVtxInstansEfPNS_13_wkMpfObjBuffEPNS_18_wkMpfAlphaObjBuffE = .text:0x008073C0; // type:function size:0xCE0 scope:global
 _ZN2ml15DrMdoCtlMpfWork23createAutoMdlRenderListEPNS_15_wkMpfObjSelectEPNS_14DrCalcViewWorkEPN5grlib15CGLibVtxInstansEfPNS_13_wkMpfObjBuffEPNS_18_wkMpfAlphaObjBuffE = .text:0x008080A0; // type:function size:0x1D40 scope:global
 _ZN2ml15DrMdoCtlMpfWork24createAutoBillRenderListEPNS_15_wkMpfObjSelectEPNS_14DrCalcViewWorkEPN5grlib15CGLibVtxInstansEfPNS_13_wkMpfObjBuffEPNS_18_wkMpfAlphaObjBuffE = .text:0x00809DE0; // type:function size:0xE8C scope:global
 _ZN2ml15DrMdoCtlMpfWork12mpf_countSetEPNS_13_wkMpfObjBuffEPKNS_13MdsMpfPosDataEi = .text:0x0080AC70; // type:function size:0x30 scope:global

@@ -27,12 +27,8 @@ public:
         unsigned char pad_1C[0x4];
     };
 
-    DrMdoNomAfterImage() {
-        m_list = nullptr;
-        m_num = 0;
-        m_cur = 0;
-        m_flags = 0;
-    }
+    // out of line on Switch 2 (0x7100831FB0, called by DrMdoCtlNom::createAfterImage)
+    DrMdoNomAfterImage();
     // the clones get setDeleteCall for the stock buffer, then the list is freed (create starts with the same)
     ~DrMdoNomAfterImage() {
         if (m_num != 0) {

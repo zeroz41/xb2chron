@@ -184,6 +184,24 @@ void DrMdoSetup::setShader(DrResMdoMat*, const MdsMatInfoHeader* info, const Mds
     }
 }
 
+void DrMdoSetup::setupPrePassShader(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx) {
+    DrMdoShdSetPrePass set;
+    set.m_pMdl = this;
+    set.m_pWrkMatRes = m_pWrkMatRes;
+    DrShdDataList* list = m_pDrMan->m_shdMan->m_dataList;
+    (set.*DrMdoShdSetPrePass::s_pPreMaterial[shd])(shd, info, triIdx, matIdx, list,
+                                                    static_cast<DrMdoShdSetPrePass::PrePassType>(1));
+}
+
+void DrMdoSetup::setupThicknessShader(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, bool first) {
+    DrMdoShdSetPrePass set;
+    set.m_pMdl = this;
+    set.m_pWrkMatRes = m_pWrkMatRes;
+    DrShdDataList* list = m_pDrMan->m_shdMan->m_dataList;
+    (set.*DrMdoShdSetPrePass::s_pPreMaterial[shd])(shd, info, triIdx, matIdx, list,
+                                                    static_cast<DrMdoShdSetPrePass::PrePassType>(first ? 2 : 3));
+}
+
 void DrMdoCtl::partsShadowRender(const MdsMdlInfoHeader* info, int triIdx, int mot, int shdOfs) {
     const MdsMatInfoHeader* mat = m_pWrkMatRes->m_pMatInfo + info->m_matIdx;
     m_pWrkMatRes->m_pVertex->setVertexBind(info->m_vtxBindIdx);
@@ -1422,6 +1440,13 @@ void DrMdoAnim::anmNodeParm_SclZ(mm::Vec3* srt, float value) {
     srt[2].z = value;
 }
 
+DrMdoNomAfterImage::DrMdoNomAfterImage() {
+    m_list = nullptr;
+    m_num = 0;
+    m_cur = 0;
+    m_flags = 0;
+}
+
 void DrMdoNomAfterImage::captureObj(const DrMdoCtlNom* nom) {
     wrkObjList* wrk = &m_list[m_cur];
     DrMdlObj* mdl = wrk->m_mdl;
@@ -2486,6 +2511,16 @@ void DrMdoCtlMpfWork::createAutoList(int idx, DrCalcViewWork* view, grlib::CGLib
     }
 }
 
+void DrMdoCtlMpfWork::createPosList(int idx, grlib::CGLibVtxInstans* inst) {
+    _wkMpfObjSelect* sel = &m_pObjWork[idx];
+    float range = m_pObjData[idx].m_range * 0.01f;
+    if (sel->m_selFlags & 1) {
+        createPosMdlRenderList(sel, inst, range, m_ppObjBuff[idx], m_ppAlphaObjBuff[idx]);
+    } else {
+        createPosBillRenderList(sel, inst, range, m_ppObjBuff[idx], m_ppAlphaObjBuff[idx]);
+    }
+}
+
 void DrMdoCtlMpfInst::setupInstMpf(const unsigned char* data) {
     m_pInstData = reinterpret_cast<const MdsMpfObjData*>(data + reinterpret_cast<const ResHeader*>(data)->m_instOfs);
 }
@@ -3456,6 +3491,26 @@ void DrMdoCtlNom::shadowRender() {
                 shwRender(top, *(m_passChk[i] + m_renderPass));
             }
         }
+    }
+}
+
+void DrMdoCtlNom::shwRender(const MdsMdlTopHeader* top, DrResChkList* chk) {
+    const MdsMdlInfoHeader* infos = reinterpret_cast<const MdsMdlInfoHeader*>(m_pWrkMatRes->m_pMdlInfo + top->m_infoOfs);
+    bool hasNode = m_nodeMax != 0;
+    int shdOfs = (m_bindFlags[0] & 4) ? 15 : 0;
+    const MdsMdlInfoHeader* info = &infos[chk->m_idx];
+    for (;;) {
+        const DrResMdoMeshParts* parts;
+        if ((info->m_flags & 0x100) && ((parts = (m_mesh->m_parts + info->m_meshNo))->m_flags & 1)) {
+            partsShadowRender(info, parts->m_triIdx, 0, shdOfs);
+        } else {
+            partsShadowRender(info, 0, info->m_shaderOfs + hasNode, shdOfs);
+        }
+        if (chk->m_next == 0) {
+            break;
+        }
+        chk = &m_chkPool[chk->m_next - 1u];
+        info = &infos[chk->m_idx];
     }
 }
 
@@ -6894,6 +6949,10 @@ void DrMdoZSortMan::setViewCloud(DrMdoZSortObj* obj) {
     stockObj(obj, SORT_CLOUD);
 }
 
+void DrMdoZSortMan::setViewLast(DrMdoZSortObj* obj) {
+    stockObj(obj, SORT_LAST);
+}
+
 void DrMdoZSortMan::endViewWorld() {
     for (int i = 0; i < SORT_MAX; i++) {
         if (m_useBits[i >> 5] & (1 << (i & 0x1F))) {
@@ -7137,7 +7196,7 @@ inline void DrMdoShdSet::setOneTexShaderSet(int texEntry, unsigned int location)
 
 void DrMdoShdSetShadow::shwShd_Obj(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7167,7 +7226,7 @@ void DrMdoShdSetShadow::shwShd_Obj(int shd, const MdsMatInfoHeader* info, int tr
 
 void DrMdoShdSetShadow::shwShd_ObjT(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7231,7 +7290,7 @@ void DrMdoShdSetShadow::shwShd_InstT(int shd, const MdsMatInfoHeader* info, int,
 
 void DrMdoShdSetShadow::shwShd_Mot(int shd, const MdsMatInfoHeader* info, int, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7258,7 +7317,7 @@ void DrMdoShdSetShadow::shwShd_Mot(int shd, const MdsMatInfoHeader* info, int, i
 
 void DrMdoShdSetShadow::shwShd_MotT(int shd, const MdsMatInfoHeader* info, int, int, DrShdDataList* list) {
     DrResShdShw* obj = list->getShwObj(s_pShwUseShdader[shd]);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7567,7 +7626,7 @@ void DrMdoShdSetMpf::mpfshd_cull_fade_mdl(DrResShdMpf*, DrShdDataList*, const Md
 void DrMdoShdSetPrePass::preshd_Obj(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7594,7 +7653,7 @@ void DrMdoShdSetPrePass::preshd_Obj(int shd, const MdsMatInfoHeader* info, int t
 void DrMdoShdSetPrePass::preshd_ObjT(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7626,7 +7685,7 @@ void DrMdoShdSetPrePass::preshd_ObjT(int shd, const MdsMatInfoHeader* info, int 
 void DrMdoShdSetPrePass::preshd_ObjT_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7693,7 +7752,7 @@ void DrMdoShdSetPrePass::preshd_ObjT_Al(int shd, const MdsMatInfoHeader* info, i
 void DrMdoShdSetPrePass::preshd_Mot(int shd, const MdsMatInfoHeader* info, int, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7719,7 +7778,7 @@ void DrMdoShdSetPrePass::preshd_Mot(int shd, const MdsMatInfoHeader* info, int, 
 void DrMdoShdSetPrePass::preshd_MotT(int shd, const MdsMatInfoHeader* info, int, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7746,7 +7805,7 @@ void DrMdoShdSetPrePass::preshd_MotT(int shd, const MdsMatInfoHeader* info, int,
 void DrMdoShdSetPrePass::preshd_MotT_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7837,7 +7896,7 @@ void DrMdoShdSetPrePass::preshd_InstT(int shd, const MdsMatInfoHeader* info, int
 void DrMdoShdSetPrePass::preshd_Obj_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7902,7 +7961,7 @@ void DrMdoShdSetPrePass::preshd_Obj_Al(int shd, const MdsMatInfoHeader* info, in
 void DrMdoShdSetPrePass::preshd_ObjT_Al_FS(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -7977,7 +8036,7 @@ void DrMdoShdSetPrePass::preshd_ObjT_Al_FS(int shd, const MdsMatInfoHeader* info
 void DrMdoShdSetPrePass::preshd_Mot_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -8044,7 +8103,7 @@ void DrMdoShdSetPrePass::preshd_Mot_Al(int shd, const MdsMatInfoHeader* info, in
 void DrMdoShdSetPrePass::preshd_MotT_Al_FS(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -8215,7 +8274,7 @@ void DrMdoShdSetPrePass::preshd_InstT_Al(int shd, const MdsMatInfoHeader* info, 
 void DrMdoShdSetPrePass::preshd_Fw(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {
@@ -8255,7 +8314,7 @@ void DrMdoShdSetPrePass::preshd_Fw(int shd, const MdsMatInfoHeader* info, int tr
 void DrMdoShdSetPrePass::preshd_Fw_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
-    DrMdoCtl* mdl = m_pMdl;
+    DrMdoSetup* mdl = m_pMdl;
     bool changed = false;
     if (info->m_shdFlags & 0x8000) {
         if (mdl->m_bindFlags[1] != 1) {

@@ -37,6 +37,11 @@ public:
                    int mdlIdx, unsigned int texIdx);
     // setShader calls it first while m_bindFlags[0] bit 4 is set
     void setupMaterial(const MdsMatInfoHeader* info);
+    // Sets pre-pass shader shd through DrMdoShdSetPrePass::s_pPreMaterial (pass type 1); DrMdoCtl::partsZPrePassRender
+    // calls it.
+    void setupPrePassShader(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx);
+    // The same for the thickness passes: pass type 2 for the first pass, 3 for the second.
+    void setupThicknessShader(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, bool first);
 
     // Static texture callbacks: s_pStaticTexture[id] binds texture id at the shader location.
     void varStTex_ColorTex(const MdsMatInfoHeader* info, unsigned int location, unsigned int matIdx);
