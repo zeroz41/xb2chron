@@ -27,6 +27,12 @@ int fn_71005694E0(gf::GF_OBJ_HANDLE* handle);
 bool fn_71005695F0(gf::GF_OBJ_HANDLE* handle);
 // getUsingArtsEnemyNum
 int fn_7100569780();
+// the id of the member the handle's AI targets, -1 without one (GfWaveBattleAiData::getHandleTarget passes it to
+// fn_7100568DA0, as ai::AiData's passes btl::Utility::AI_GetTargetCharacterID's to AI_GetCharacterHandle)
+int fn_7100568E50(gf::GF_OBJ_HANDLE* handle);
+// whether the handle's object is in that state (GfWaveBattleAiData::update asks 5 where ai::AiData::update asks
+// btl::Utility::AI_CheckState for 1)
+bool fn_710056A270(gf::GF_OBJ_HANDLE* handle, int state, int arg);
 // getBattleEnemyNum (btl::Utility::AI_GetEnemyNum)
 int fn_7100568F40();
 
