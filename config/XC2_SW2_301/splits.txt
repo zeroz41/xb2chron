@@ -3217,13 +3217,10 @@ application/BF2/gf/menu/adapter/gf_menu_zone_map_adapter.cpp:
 	.data        start:0x00E89650 end:0x00E89690
 	.bss         start:0x011AC140 end:0x011AC160
 
-unit_71003C51A0.cpp:
-	.text        start:0x003C51A0 end:0x003C5230
+application/BF2/gf/menu/call/gf_menu_call_context.cpp:
+	.text        start:0x003C51A0 end:0x003C5520
 	.data        start:0x00E324C8 end:0x00E324E8
 	.data        start:0x00E89690 end:0x00E89694
-
-application/BF2/gf/menu/call/gf_menu_call_context.cpp:
-	.text        start:0x003C5230 end:0x003C5520
 	.bss         start:0x011AC160 end:0x011AC168
 
 application/BF2/gf/menu/call/gf_menu_call_manager.cpp:
@@ -9757,11 +9754,8 @@ idcoli/IDColiManager.cpp:
 	.bss         start:0x011C50C0 end:0x011C50F9
 
 idcoli/IDColiGrandMesh.cpp:
-	.text        start:0x008FB1E0 end:0x00900CD8
+	.text        start:0x008FB1E0 end:0x00901234
 	.data        start:0x00E529E8 end:0x00E52A78
-
-unit_7100900CE0.cpp:
-	.text        start:0x00900CE0 end:0x00901234
 
 idcoli/IDColiObjData.cpp:
 	.text        start:0x00901240 end:0x00904A88
@@ -9902,14 +9896,8 @@ navi/NvmshAcObjBase.cpp:
 	.data        start:0x00E53678 end:0x00E53798
 	.bss         start:0x011C5BC8 end:0x011C5BD8
 
-unit_7100932CF0.cpp:
-	.text        start:0x00932CF0 end:0x00932D34
-
-unit_7100932D40.cpp:
-	.text        start:0x00932D40 end:0x00932D70
-
 navi/NvmshUtilColi.cpp:
-	.text        start:0x00932D80 end:0x0093C498
+	.text        start:0x00932CF0 end:0x0093C498
 	.rodata      start:0x00C370F4 end:0x00C37114
 	.data        start:0x00E53798 end:0x00E537E8
 
