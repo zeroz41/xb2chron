@@ -3,6 +3,7 @@
 
 namespace gf { class GF_OBJ_HANDLE; }
 namespace mm { class Vec3; }
+namespace mm { namespace mtl { template <typename T, unsigned long N> class FixedVector; } }
 
 // Switch 2 only: unit_7100568D60 answers the mplus_ai script plugin (unit_7100765860.cpp), the wave-battle twin of
 // btl_ai, from PtrSingleton<gf::GfGameWaveBattle>'s objects. No symbol or donor names these functions; each comment
@@ -80,5 +81,14 @@ void fn_7100569880(gf::GF_OBJ_HANDLE* handle);
 // isArts (AI_IsEnableArts) / isDriverArts (AI_IsEnableArtsByID)
 bool fn_710056A6C0(gf::GF_OBJ_HANDLE* handle, int arts, int arg);
 bool fn_710056A8A0(gf::GF_OBJ_HANDLE* handle, int id, int arg);
+
+// The helpers those call (no build names them).
+// slot indices, one per watched slot (GfWaveBattleObjWatcher keeps 87; its callers zero the 87 bytes)
+typedef mm::mtl::FixedVector<unsigned char, 87> SlotIndexList;
+// btl::Utility::GetCharacterList's twin: the used slots of one side into list (mode 0 the other side's, 1 handle's
+// own, 2 the party's; flags 0x2 skips the downed, 0x40 handle itself), returns how many
+int fn_7100569120(SlotIndexList& list, gf::GF_OBJ_HANDLE* handle, int mode, unsigned int flags);
+// whether handle's object is up (fn_710056A6C0 asks it of the target)
+bool fn_710056A7C0(gf::GF_OBJ_HANDLE* handle);
 
 #endif

@@ -193,7 +193,7 @@ public:
     // starts the attribute change for time (WaveAttrChange::fn_71005BF560)
     bool fn_71005B8830(float time);
     // the attribute change's state and whether an arts spent a use of it
-    unsigned char fn_71005B8840() const;
+    bool fn_71005B8840() const;
     unsigned char fn_71005B8850() const;
     // one step of the attribute change
     void fn_71005B8860(const fw::UpdateInfo& info);
@@ -223,6 +223,9 @@ public:
     void fn_71005B99C0();
     void fn_71005B99F0();
     void fn_71005B9A10(const mm::Vec3& position);
+    // starts the AI move m_moveType asks for (syncs m_followTarget's frame, then fn_71005B81E0); the move functions
+    // of unit_7100568D60 (mpAiData's moveChaseTarget, moveDirectionTarget, moveStepBack, moveSatellite) call it
+    void fn_71005B9A50();
     // creates the "cmn_000_011" effect (m_effect) for a kind-1 chara data or one with m_effectKind 1, unless there
     // is one, and hands it to the object's effect caster
     void fn_71005B7D40();
@@ -289,10 +292,14 @@ public:
     WaveActParamTable m_actParams;  // 0x1C0
     WaveFlaggedCountdown m_countdowns[3];  // 0x490
     // 0x4C0: a position and whether it is set (fn_71005B9A10 sets it, fn_71005B99F0 clears it; fn_71005B8060 hands it
-    // out while the navi object has none); 16-aligned as one member: m_counts follow at 0x4E0
+    // out while the navi object has none); 16-aligned as one member: m_moveType follows at 0x4E0
     WaveMark m_navGoal;
-    unsigned int m_count;  // 0x4E0: fn_71005B81E0 switches on 1..3
-    unsigned int m_counts[2];  // 0x4E4
+    // 0x4E0: the AI move the mpAiData script last asked for, fn_71005B9A50 starts it: the twin of
+    // btl::BattleCharacter::AI_MOVE_PARAM's type and two values (unit_7100568D60's move functions set 0 to chase
+    // m_followTarget, 1 to step back; fn_71005B81E0 switches on 1..3)
+    int m_moveType;
+    float m_moveValue0;  // 0x4E4: the move's distance (btl::Utility::AI_StartMoveTarget's value0)
+    float m_moveValue1;  // 0x4E8: the move's time or speed (value1)
     GF_OBJ_HANDLE* m_followTarget;  // 0x4F0: -1 from the constructor; fn_71005B8530 follows its frame
     mm::Vec3 m_followOffset;  // 0x500: added to m_followTarget's position
     WaveEnemyArts m_arts;  // 0x510

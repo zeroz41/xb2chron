@@ -20,7 +20,7 @@ public:
 
     GfComPropertyWaveEnemy* m_owner;  // 0x8: its chara data (0x78) holds the "ChangeAtr" row
     unsigned int m_effect;            // 0x10: the "cmn_000_025" effect
-    unsigned char m_active;           // 0x14: 1 while changed
+    bool m_active;                    // 0x14: while changed (GfComPropertyWaveEnemy::fn_71005B8840 returns it as a bool)
     unsigned char m_artsUsed;         // 0x15: fn_71005BF890 sets it when it spends a use
     unsigned char m_uses;             // 0x16
     unsigned char m_attr;             // 0x17: the attribute it changed to (an element, under 9)

@@ -187,7 +187,7 @@ bool GfComPropertyWaveEnemy::fn_71005B8830(float time) {
     return m_attrChange->fn_71005BF560(time, true);
 }
 
-unsigned char GfComPropertyWaveEnemy::fn_71005B8840() const {
+bool GfComPropertyWaveEnemy::fn_71005B8840() const {
     return m_attrChange->m_active;
 }
 

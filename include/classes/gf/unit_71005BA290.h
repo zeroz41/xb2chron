@@ -186,7 +186,8 @@ public:
     // there is any left
     static int fn_71005BC030();
     static float fn_71005BC060();
-    static float fn_71005BC0B0();
+    // its rate (a member function: fn_710056AB80 hands it the member it asks; the HP is the party's shared one)
+    float fn_71005BC0B0();
     // not static: the playerData script's isValid (fn_7100751C60) hands it the property it asks (x0 loaded from
     // the slot before the call)
     bool fn_71005BC0F0();
