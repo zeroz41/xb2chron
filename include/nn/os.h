@@ -130,13 +130,15 @@ void LinkMultiWaitHolder(MultiWaitType* multiWait, MultiWaitHolderType* holder);
 MultiWaitHolderType* WaitAny(MultiWaitType* multiWait);
 void UnlinkMultiWaitHolder(MultiWaitHolderType* holder);
 
-// the SDK's timer event (ml::pad_detail::g_TimerEvent drives the vibration node thread; its size is not known
-// here: the .bss leaves it up to 0xAC0 bytes before the next global's 0x1000-aligned start; 0x60 is the SDK's)
+// the SDK's timer event (ml::pad_detail::g_TimerEvent drives the vibration node thread); 0x40 bytes: the Switch 2
+// movie player's VideoHandler (0x3C8 bytes) holds one at 0x378, its constructor clears 0x378..0x3B7 and an int
+// follows at 0x3B8
 struct alignas(8) TimerEventType {
-    unsigned char pad_0[0x60];
+    unsigned char pad_0[0x40];
 };
 void InitializeTimerEvent(TimerEventType* event, EventClearMode clearMode);
 void FinalizeTimerEvent(TimerEventType* event);
+void ClearTimerEvent(TimerEventType* event);
 void StartPeriodicTimerEvent(TimerEventType* event, TimeSpan first, TimeSpan interval);
 void StopTimerEvent(TimerEventType* event);
 void WaitTimerEvent(TimerEventType* event);

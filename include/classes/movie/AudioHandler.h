@@ -16,6 +16,8 @@ class MovieEventCallbacks {
 public:
     // registers callback to run when event is signaled; 0x11 when the entry cannot be allocated
     int fn_7100723FC0(nn::os::EventType* event, const std::function<void()>& callback);
+    // the same for a timer event (VideoHandler's Initialize registers its timer event with it)
+    int fn_71007242A0(nn::os::TimerEventType* event, const std::function<void()>& callback);
 };
 
 // Up to N events behind one mutex (AudioHandler 4 at 0x2A8, the movie player 2 at 0x3B8); inlined at every use.
