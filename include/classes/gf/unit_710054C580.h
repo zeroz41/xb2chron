@@ -680,7 +680,7 @@ public:
     // WaveAttrChange::fn_71005BF560's voice of kind for handle: prefix and the row's own number
     GAME_VOICE_HANDLE* fn_7100574480(GF_OBJ_HANDLE* handle, const char* prefix, int kind);
     // a random voice number of group's kind list (0 when the group or kind has none)
-    int fn_7100574560(unsigned char kind, unsigned short group);
+    int fn_7100574560(unsigned char kind, unsigned int group);
     // the per-frame step every running battle state calls with its update info (code in unit_7100571C60)
     void fn_7100573C00(const ::fw::UpdateInfo& info);
     // StateResultReward calls it when it leaves the reward (in its range, unit_7100571C60)

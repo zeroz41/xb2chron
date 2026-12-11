@@ -86,6 +86,22 @@ void GfWaveBattleGroupTable::fn_7100573E20() {
     }
 }
 
+int GfWaveBattleGroupTable::fn_7100574560(unsigned char kind, unsigned int group) {
+    GroupVoices::iterator groupIt = m_groupVoices.find(group);
+    if (groupIt == m_groupVoices.end()) {
+        return 0;
+    }
+    KindVoices::iterator kindIt = groupIt->second->find(kind);
+    if (kindIt == groupIt->second->end()) {
+        return 0;
+    }
+    if (kindIt->second->size() > 1) {
+        int index = ml::mtRand(kindIt->second->size());
+        return (*kindIt->second)[index];
+    }
+    return kindIt->second->front();
+}
+
 void GfWaveBattleGroupTable::fn_7100573DF0(TUnk_E3FD40* property) {
     m_voices.m_properties.push_back(property);
 }
