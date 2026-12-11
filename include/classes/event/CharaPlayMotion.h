@@ -12,9 +12,7 @@ class CharaDysUpdater;
 // table 0x7100B3CC68
 class CharaPlayMotion : public ::event::ICmd {
 public:
-    CharaPlayMotion()
-        : m_flags(0), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_ik(nullptr), m_dys(nullptr),
-          m_data(nullptr), pad_30(), pad_3c(0), pad_40(0) {}
+    CharaPlayMotion();  // out of line on Switch 2 (0x71000EDF40)
     virtual ~CharaPlayMotion();  // slot 0
     virtual int update(event::ICmd::Param const&);  // slot 3
     virtual void term();  // slot 4

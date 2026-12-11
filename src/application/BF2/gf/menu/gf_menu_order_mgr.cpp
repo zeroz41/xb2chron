@@ -29,23 +29,7 @@ void GfMenuOrderMgr::setOrder(int channel, unsigned int handle, const ui::EventD
         }
     }
     log.m_priority = priority;
-    GfMenuOrderMgr* mgr = get();
-    if (mgr->m_logs.full()) {
-        return;
-    }
-    mm::mtl::FixedQueue<sLog, 20>::iterator last = mgr->m_logs.end();
-    for (mm::mtl::FixedQueue<sLog, 20>::iterator it = mgr->m_logs.begin(); it != last; ++it) {
-        sLog& entry = *it;
-        if (entry.m_channel == 2 && entry.m_channel == channel && entry.m_event.m_param3 == 0) {
-            entry = log;
-            return;
-        }
-        if (entry.m_priority < log.m_priority) {
-            mgr->m_logs.insert(it, log);
-            return;
-        }
-    }
-    mgr->m_logs.push_back(log);
+    get()->fn_71003E2760(log);
 }
 
 // cancelLogOrder (0x71003639E0): not identical yet (the original keeps the `channel == 2` test inside the loop;

@@ -257,6 +257,9 @@ void AttachUtil::setMount(bool on, gf::GF_OBJ_HANDLE* handle, unsigned int id, c
     }
 }
 
+AttachActorCS::AttachActorCS(const char* name)
+    : AttachActorBase(name), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_casters(), m_mounts() {}
+
 AttachActorCS::~AttachActorCS() {
     while (m_casters.size() != 0) {
         setEffectCaster(false, **m_casters.begin());
@@ -457,7 +460,7 @@ void AttachActorBase::render() {
 }
 
 const char* AttachActorBase::getName() const {
-    return m_name;
+    return m_name.m_str;
 }
 
 bool AttachActorBase::getMat(mm::Mat44& mat) const {
@@ -866,6 +869,10 @@ void CharaPlayAction::term() {
     }
 }
 
+CharaPlayMotion::CharaPlayMotion()
+    : m_flags(0), m_time(0.0f), pad_3c(0), pad_40(0), m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)),
+      m_ik(nullptr), m_dys(nullptr), m_data(nullptr), pad_30(), m_name(nullptr) {}
+
 void CharaPlayMotion::play(gf::GfObj* obj, void* data, unsigned long size, float frame) {
     if (m_flags & 1) {
         if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
@@ -1177,6 +1184,9 @@ void CharaPartUpdater::setExtParam(const char* name, float value) {
 
 CharaDysUpdater::CharaDysUpdater()
     : m_handle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_flags(0), m_dynamics(0), m_movement(0), m_blendWeight(0.0f) {}
+
+CharaLensPlayer::CharaLensPlayer()
+    : m_flags(0), m_lens(mm::Vec2::zero), pad_20(mm::Vec2::zero), pad_30(mm::Vec2::zero), m_ik(nullptr) {}
 
 void CharaDysUpdater::update(float) {
     if (m_flags & 1) {
@@ -3009,6 +3019,23 @@ ObjectChara* ObjectManager::getChara(unsigned int id) {
     return nullptr;
 }
 
+Object* ObjectManager::searchByID(unsigned int type, unsigned int id) {
+    if (m_current) {
+        Object* category = m_current->m_categories[0];
+        if (category) {
+            for (Object* obj = category->m_child; obj; obj = obj->m_next) {
+                if (obj->m_type == 2) {
+                    gf::GfObjAcc acc(static_cast<ObjectChara*>(obj)->m_chara->m_gfHandle);
+                    if (acc.getType() == type && acc.getBdatId() == id) {
+                        return obj;
+                    }
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
 void CharaPlayWink::term() {
     idle();
 }
@@ -3348,6 +3375,10 @@ void CamHands::addAnmRotZ(float time, float rotZ, CV_TYPE type) {
     pad_ab8.push_back(rotZ);
 }
 
+CamMotion::CamMotion(bool focal, bool flag) : CamBase(focal), m_flags(0), pad_48(nullptr), pad_50(nullptr) {
+    m_flags = (m_flags & ~1u) | flag;
+}
+
 CamMotion::~CamMotion() {
     stop();
 }
@@ -3595,6 +3626,22 @@ bool CharaUtil::isActionBusy(gf::GfObj* obj) {
         return false;
     }
     return !checkStatSeries(obj, "S_idle");
+}
+
+void CharaUtil::setStat(gf::GfObj* obj, const char* stat) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
+        anim->setState(stat);
+    }
+}
+
+void CharaUtil::execCmd(gf::GfObj* obj, const char* cmd, const char* stat, const char* unless) {
+    if (gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM)) {
+        anim->execCmd(cmd);
+        const char* name = anim->getStateName() ? anim->getStateName() : "";
+        if (strcmp(name, unless) != 0) {
+            anim->setState(stat);
+        }
+    }
 }
 
 void CharaUtil::setGravity(gf::GF_OBJ_HANDLE* handle, bool on) {
@@ -8295,7 +8342,8 @@ void FrameManager::addKeyFrame(float frame, bool flag) {
     m_keyFrames.push_back(key);
 }
 
-inline void SeObj::stop() {
+// out of line on Switch 2 (0x7100103A80)
+void SeObj::stop() {
     if (m_handle.isValid()) {
         gf::GfSound::sys()->stopSe(m_handle, 0.0f);
         m_handle.clear();
@@ -9336,8 +9384,8 @@ void BgmManager::changeVolume(float volume, float time) {
     }
 }
 
-// 1.0.0 has it out of line (event::BgmManager::clear); 3.0.1 keeps only OnEventProc's inlined copies
-inline void BgmManager::clear() {
+// out of line on Switch 2 (0x71000CA610); 1.0.0 names it event::BgmManager::clear
+void BgmManager::clear() {
     if (m_flags & 0x22) {
         gf::EventBgmSetup setup;
         float fade = mm::mtl::Singleton<FrameManager>::getPtr()->m_pauseBits != 0 ? 0.0f : (1.0f / 3.0f);
@@ -10445,6 +10493,8 @@ void EnvManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
+CamEvaPlayer::CamEvaPlayer() : m_cam(nullptr), m_rcha(nullptr), m_frame(0.0f), m_nearFarId(0), m_pos(mm::Vec3::zero) {}
+
 CamEvaPlayer::~CamEvaPlayer() {
     if (m_rcha) {
         m_rcha->clear();
@@ -10462,9 +10512,9 @@ void CamEvaPlayer::play(CamBase* cam, void* data, const mm::Vec3& pos) {
     m_cam = cam;
     m_rcha = rcha;
     m_rcha->setup(mtl::ALLOC_HANDLE(), data);
-    pad_18 = 0;
+    m_frame = 0.0f;
     m_pos = pos;
-    pad_30 = 0;
+    m_nearFarId = 0;
 }
 
 CamEvaPlayerEff::~CamEvaPlayerEff() {

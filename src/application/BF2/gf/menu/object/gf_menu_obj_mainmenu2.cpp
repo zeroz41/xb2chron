@@ -947,6 +947,16 @@ unsigned int GfMenuObjMainMenu2::getSubIndexTextID() {
     return GfMenuObjUtil::isValidExpansion(3) ? s_IraSubIndexText : 0;
 }
 
+// the main menu's contents layout gets event 0x10F (GfMenuObjExTips's body listener calls it)
+void GfMenuObjMainMenu2::openMainMenu() {
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x5F), "LAY_contents");
+    if (acc.m_object != nullptr) {
+        ui::EventData event;
+        event.m_type = 0x10F;
+        ui::UIManager::get()->requestObjectEvent(acc.m_handle, event, 0.0f);
+    }
+}
+
 void GfMenuObjMainMenu2::ChrChangeListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
     ui::UIObjectAcc owner(m_owner->m_handle);
     ui::UIObjectAcc acc(handle);

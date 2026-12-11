@@ -37,6 +37,9 @@ PlacementGroundSolver* PlacementGroundSolver::create(const Description& desc,
     return solver;
 }
 
+PlacementGroundSolver::PlacementGroundSolver()
+    : m_offset(0.0f), m_enablePlacement(false), m_enableDown(false), m_ground(nullptr) {}
+
 bool PlacementGroundSolver::createImpl(const Description& desc, mm::mtl::IntrusivePtr<ReferenceFrame>& frame,
                                        anm::Pose& pose, IKGroundInterface* ground) {
     bind(frame, pose);

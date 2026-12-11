@@ -12,6 +12,9 @@ namespace event {
 // table 0x7100B3C938
 class CamMotion : public ::event::CamBase {
 public:
+    // out of line on Switch 2 (0x71000D0ED0): the base takes focal, flag is bit 0 of m_flags (the parameter names
+    // are not the original's)
+    CamMotion(bool focal, bool flag);
     virtual ~CamMotion();  // slot 0
     virtual void update(event::FrameInfo const&);  // slot 2
     void play(const char* name, const mm::Vec3& pos);

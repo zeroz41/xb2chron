@@ -39,6 +39,9 @@ public:
     static void finishOrder(int channel);
     static void cancelOrder(int channel);
 
+    // Switch 2 only (0x71003E2760, out of setOrder, which passes the singleton and its log): queues the log by
+    // priority (a channel-2 log with no third parameter replaces a queued one of channel 2). No name yet
+    void fn_71003E2760(const sLog& log);
     // takes the channel's queued orders off (cancelOrder passes the singleton)
     void cancelLogOrder(int channel);
     // 2.0.0's symbols name it. What it does: false (and the order zeroed) when the queue is empty; otherwise pops the

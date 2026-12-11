@@ -15,7 +15,7 @@ public:
     BgmManager();  // out of line (Singleton<BgmManager>::getPtr calls it)
     void play(const char*, float, float, float, float, float, float, float, bool, float);
     void changeVolume(float, float);
-    void clear();  // 1.0.0 symbol; 3.0.1 keeps only OnEventProc's inlined copies
+    void clear();  // 1.0.0 symbol; out of line on Switch 2 (0x71000CA610, OnEventProc's messages 1 and 2)
     void update();  // OnEventProc runs it (3.0.1 symbol)
     void render();  // OnEventProc runs it (3.0.1 symbol)
     virtual void OnEventProc(event::MSG_TYPE);  // slot 2

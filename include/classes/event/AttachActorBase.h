@@ -3,6 +3,7 @@
 
 enum EVT_attachtype : int;
 #include "mm/Mat44.h"
+#include "mm/mtl/FixStr.h"
 #include "classes/event/IAttachActor.h"
 namespace mm { class Vec3; }
 namespace gf { class GF_OBJ_HANDLE; }
@@ -11,6 +12,10 @@ namespace event {
 // table 0x7100B3C220
 class AttachActorBase : public ::event::IAttachActor {
 public:
+    // inline: AttachActorCS's constructor (0x71000C40E0) builds the name, the -1 actor and the identity matrix
+    // before its own table
+    AttachActorBase(const char* name)
+        : m_name(name), m_actor(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_mat(mm::Mat44::identity) {}
     virtual ~AttachActorBase() {}  // slot 0
     virtual const char* getName() const;  // slot 2: returns m_name
     virtual void setEffectCaster(bool, unsigned int) = 0;  // slot 3
@@ -41,7 +46,8 @@ public:
     void render();
 
     // the actor's name (getName returns it); the name is not the original's
-    char m_name[0x50 - 0x8];  // 0x8
+    // a FixStr<64>: AttachActorCS's constructor stores the length at 0x48 and copies the text to 0x8
+    mm::mtl::FixStr<64> m_name;  // 0x8
     // the object render draws the bones of (AttachActorCS::setActor stores its handle here too); the name is not
     // the original's
     gf::GF_OBJ_HANDLE* m_actor;  // 0x50
