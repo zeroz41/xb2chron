@@ -3,6 +3,9 @@
 
 #include "classes/gf/IGfObjListener.h"
 #include "mm/mtl/FixedList.h"
+#include "mm/mtl/Vector.h"
+#include "mm/Vec3.h"
+#include "classes/gf/unit_710054C580.h"
 
 namespace fw { class UpdateInfo; }
 namespace gf { class GfWaveBattleAiData; }
@@ -66,6 +69,80 @@ public:
 
     DataList m_dataList;         // the name is not the original's
     ScriptTable m_scriptTable;   // the name is not the original's
+};
+
+// GfWaveBattleCamera's objects (its code follows the AI list's, from 0x710053EF00). No symbol, RTTI or donor names
+// any of them (the names are not the original's).
+
+// what GfWaveBattleCamera::fn_710053F050 hands its controller (fn_71005A5B70 and fn_71005A8D00 build it on the
+// stack)
+struct GfWaveBattleCameraShake {
+    mm::Vec3 m_amplitude;
+    float m_duration;  // the shake runs while its time is below it
+    float m_interval;  // the shake turns round at each multiple of it
+};
+
+// the view the controller gives its camera each frame: the camera looks from m_eye at m_target and takes the clip
+// distances and the field of view
+struct GfWaveBattleCameraView {
+    mm::Vec3 m_eye;
+    mm::Vec3 m_target;
+    float m_nearClip;
+    float m_farClip;
+    float m_fov;
+};
+
+// table lbl_7100E3C7D8 (0x170 bytes, constructor fn_710053F1C0): follows the party the object watcher hands it
+// (fn_7100557120 fills m_slots) and takes the pad's camera input
+class GfWaveBattleCameraCtrl {
+public:
+    GfWaveBattleCameraCtrl(GfAllocator* allocator, GfWaveBattleValueTable* values, GfWaveBattleObjWatcher* watcher);
+    // inline: its deleting destructor inlines it (an out-of-line one is an alias, which is not inlined)
+    virtual ~GfWaveBattleCameraCtrl() {}  // slot 0
+    // steps the view by dt (GfWaveBattleCamera::update passes the frame's time step)
+    virtual void fn_710053F3E0(float dt);  // slot 2
+    virtual const GfWaveBattleCameraView& fn_710053FED0() const;  // slot 3: the view
+    virtual void fn_710053FEE0(const GfWaveBattleCameraShake& shake);  // slot 4: starts a shake
+    virtual void fn_710053FFA0();  // slot 5: the pad's reset_camera (sets m_reset)
+    virtual void fn_710053FFB0(float value);  // slot 6: the pad's camera_front
+    virtual void fn_710053FFC0(float value);  // slot 7: the pad's camera_right
+
+    // a shake of the view: each axis swings by its amplitude, turning round at each interval, until the duration
+    // runs out (the names are not the original's)
+    struct Shake {
+        // slot 4 (fn_710053FEE0) clears the offset, takes the amplitude, picks each sign at random, clears the
+        // time and takes the duration and interval (wip: 2 words of scheduling off)
+        mm::Vec3 m_offset;  // added to the view while the shake runs
+        mm::Vec3 m_amplitude;
+        mm::Vec3 m_sign;  // each axis +1 or -1 at random; turned round at each interval
+        float m_time;
+        float m_duration;
+        float m_interval;
+        float m_turnTime;  // the last multiple of the interval the shake turned round at
+    };
+
+    unsigned char pad_8[0x4];
+    float m_inputRight;  // camera_right adds to it; the step turns the view by it
+    float m_inputFront;  // camera_front adds to it
+    unsigned char pad_14[0x4];
+    GfWaveBattleValueTable* m_values;  // the constructor's
+    GfWaveBattleObjWatcher* m_watcher;  // the constructor's
+    GF_OBJ_HANDLE* m_target;  // -1 from the constructor and while no party member is followed
+    GfWaveBattleCameraView m_view;
+    Shake m_shake;
+    unsigned char pad_a0[0xA0];
+    mm::mtl::Vector<GfWaveBattleObjWatcher::Slot*> m_slots;  // reserves 6
+    bool m_reset;  // reset_camera sets it; the step clears it
+};
+
+// what GfWaveBattleCamera::m_work points at (0x10 bytes)
+class GfWaveBattleCameraWork {
+public:
+    GfWaveBattleCameraWork() : m_paused(false), m_ctrl(nullptr) {}
+    ~GfWaveBattleCameraWork() { delete m_ctrl; }
+
+    bool m_paused;  // the camera does not step its controller while it is set
+    GfWaveBattleCameraCtrl* m_ctrl;
 };
 }  // namespace gf
 

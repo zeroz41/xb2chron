@@ -24,6 +24,7 @@ namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; }
 namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
 namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
+namespace gf { class TUnk_E3FD40; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -85,12 +86,30 @@ public:
 // table lbl_7100E3C778 (fw::Camera's slots, 0xC0 bytes): the camera GfWaveBattleWork pushes on the camera manager's
 // first layer (fn_710054D1B0) and pops (fn_710054D120 / its destructor). Its constructor is fn_710053EF00 (camera
 // priority 0x37; it takes the allocator and the work's 0x10/0x18 objects). The name is not the original's.
+// Its m_rtti (lbl_7100E3C760) has the empty name; getName returns "CameraController". Its code and vtable are in
+// unit_710053DA00 (from 0x710053EF00); its 0x10 and 0x170 objects are declared in classes/gf/unit_710053DA00.h.
 class GfWaveBattleCameraWork;
+struct GfWaveBattleCameraShake;
 
 class GfWaveBattleCamera : public ::fw::Camera {
 public:
     GfWaveBattleCamera(GfAllocator* allocator, GfWaveBattleValueTable* values, GfWaveBattleObjWatcher* watcher);
-    // call m_work's object's slots 5, 6 and 7 (in its range, unit_710053DA00): unit_71005BA290's pad listener's
+    virtual ~GfWaveBattleCamera();  // slot 0
+    virtual const mm::mtl::RTTI* getRTTI() const;  // slot 2
+    virtual const char* getName() const;  // slot 3
+    virtual void onPush();  // slot 4
+    virtual void onPop();  // slot 5
+    virtual void onActivate();  // slot 6
+    virtual void onDeactivate();  // slot 7
+    // steps the controller unless paused, then looks along its view
+    virtual void update(fw::UpdateInfo const& info);  // slot 8
+    static mm::mtl::RTTI m_rtti;
+
+    // hands the controller a shake (its slot 4; callers fn_71005A5B70, fn_71005A8D00)
+    void fn_710053F050(const GfWaveBattleCameraShake& shake);
+    // pauses (true) or resumes (false) the controller (StateExecBattle's step)
+    void fn_710053F070(bool paused);
+    // call the controller's slots 5, 6 and 7 (in its range, unit_710053DA00): unit_71005BA290's pad listener's
     // reset_camera, camera_front and camera_right
     void fn_710053F080();
     void fn_710053F0A0(float value);
@@ -131,7 +150,16 @@ public:
     // passes its property's target on pad enable and -1 on reset_target
     void fn_7100558C20(GF_OBJ_HANDLE* target);
 
-    unsigned char pad_8[0x830];
+    // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
+    // controller the first six that hold a handle (the names are not the original's)
+    struct Slot {
+        GF_OBJ_HANDLE* m_handle;
+        TUnk_E3FD40* m_property;  // the camera controller reads its id (+0x50) and position
+        unsigned char pad_10[0x8];
+    };
+
+    Slot m_slots[87];
+    unsigned char pad_830[0x8];
     // fn_7100558530 changes nothing while it is clear; StateStartBattle's onLeave sets it (the name is not the
     // original's)
     bool m_active;  // 0x838
