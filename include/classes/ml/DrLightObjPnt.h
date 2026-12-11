@@ -10,6 +10,8 @@ namespace ml {
 // table 0x7100B7B5A8
 class DrLightObjPnt : public ::ml::DrLightObj {
 public:
+    // DrLightMan::createInstantPntLight's constructor (2.0.0 name; out of line, 0x71007F3AD0)
+    explicit DrLightObjPnt(DrPixlMan* pixlMan);
     virtual ~DrLightObjPnt();  // slot 0
 
 

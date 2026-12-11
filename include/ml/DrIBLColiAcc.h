@@ -44,23 +44,10 @@ public:
     // the test of each shape type (testTreeColi and testTreeInvalidColi call through it)
     static bool (DrIBLColiAcc::*s_pColiTest[5])(const unsigned char*, const mm::Vec3&, float);
 
-    // inline (no symbol): DrIBLObj::initialize builds it over its resource
-    DrIBLColiAcc(const void* res, mtl::ALLOC_HANDLE handle) {
-        const DrIBLObj::ResHeader* header = static_cast<const DrIBLObj::ResHeader*>(res);
-        const unsigned char* data = static_cast<const unsigned char*>(res);
-        m_res = data;
-        m_prims = reinterpret_cast<const _IBLPrimHeader*>(data + header->primOfs);
-        if (header->treeNum != 0) {
-            m_tree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->treeOfs);
-        }
-        if (header->invalidTreeNum != 0) {
-            m_invalidTree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->invalidTreeOfs);
-        }
-        m_bits.initialize(mtl::MemManager::getAllocator(handle), header->num);
-        m_bits.clrLocal();
-    }
-    // inline (no symbol): DrIBLObj's destructor deletes its accessor
-    ~DrIBLColiAcc() { m_bits.destroy(); }
+    // out of line on Switch 2 (C1 0x71007F4110, D1 0x71007F41B0): DrIBLObj::initialize builds it over its
+    // resource, DrIBLObj's destructor deletes it
+    DrIBLColiAcc(const void* res, mtl::ALLOC_HANDLE handle);
+    ~DrIBLColiAcc();
 
     // DrIBLObj::initialize allocates 0x40 bytes and fills these from the IBL resource; DrIBLMan::update passes
     // m_invalidTree/m_tree to testTreeInvalidColi/testTreeColi (the field names are not the original's)

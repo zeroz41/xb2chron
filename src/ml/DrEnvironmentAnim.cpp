@@ -997,8 +997,14 @@ bool DrLightObj::isCacheShadow() const {
     return (m_flags & FLAG_CACHE_SHADOW) != 0;
 }
 
+DrLightObjAmb::DrLightObjAmb(DrPixlMan* pixlMan) : DrLightObj(pixlMan) {}
+
 DrLightObjAmb::~DrLightObjAmb() {
     ;
+}
+
+DrLightObjDir::DrLightObjDir(DrPixlMan* pixlMan) : DrLightObj(pixlMan) {
+    initDir();
 }
 
 void DrLightObjDir::deleteDirShadow() {
@@ -1093,11 +1099,13 @@ void MemHandlebaseAllocator::deallocate(void* memory) {
     }
 }
 
+DrIrrVolSector::~DrIrrVolSector() {}
+
 DrIrrVolCascade::~DrIrrVolCascade() {
     for (int i = 0; i < BLOCK_NUM; ++i) {
-        if (m_blocks[i] != nullptr) {
-            delete m_blocks[i];
-            m_blocks[i] = nullptr;
+        if (m_sectors[i] != nullptr) {
+            delete m_sectors[i];
+            m_sectors[i] = nullptr;
         }
     }
     memset(m_blockInfo, 0, sizeof(m_blockInfo));
@@ -1340,6 +1348,22 @@ bool DrFogMan::isFogOn() const {
 }
 
 // --- DrLightMan ---
+DrLightObjAmb* DrLightMan::createAmbLight() {
+    CS lock(*DrMan::getCriticalSection());
+    DrLightObjAmb* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjAmb(m_drMan->m_pixlMan);
+    m_stockList[DrLightObj::TYPE_AMB][DrMan::s_nDblStockIdx].append(light);
+    m_ambNum++;
+    return light;
+}
+
+DrLightObjDir* DrLightMan::createDirLight() {
+    CS lock(*DrMan::getCriticalSection());
+    DrLightObjDir* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjDir(m_drMan->m_pixlMan);
+    m_stockList[DrLightObj::TYPE_DIR][DrMan::s_nDblStockIdx].append(light);
+    m_dirNum++;
+    return light;
+}
+
 DrLightMan::~DrLightMan() {
     releaseAll();
 }
@@ -1534,6 +1558,20 @@ void DrLightMan::updateAfterSpt() {
     } while (obj != nullptr);
 }
 
+DrLightObjPnt* DrLightMan::createInstantPntLight() {
+    DrLightObjPnt* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjPnt(m_drMan->m_pixlMan);
+    m_instantPntList.append(light);
+    m_instantPntNum++;
+    return light;
+}
+
+DrLightObjSpt* DrLightMan::createInstantSptLight() {
+    DrLightObjSpt* light = new (m_drMan->m_resHandle, nullptr, 0) DrLightObjSpt(m_drMan->m_pixlMan);
+    m_instantSptList.append(light);
+    m_instantSptNum++;
+    return light;
+}
+
 void DrLightMan::releaseInstantPntLight(DrLightObjPnt* light) {
     // Switch 2 marks the light released in all three stocks at once (the original sets 0x70000)
     for (int i = 0; i < 3; i++) {
@@ -1624,6 +1662,25 @@ void DrLightObjDir::update(DrLightMan*) {
 }
 
 // --- DrIBLColiAcc ---
+DrIBLColiAcc::DrIBLColiAcc(const void* res, mtl::ALLOC_HANDLE handle) {
+    const DrIBLObj::ResHeader* header = static_cast<const DrIBLObj::ResHeader*>(res);
+    const unsigned char* data = static_cast<const unsigned char*>(res);
+    m_res = data;
+    m_prims = reinterpret_cast<const _IBLPrimHeader*>(data + header->primOfs);
+    if (header->treeNum != 0) {
+        m_tree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->treeOfs);
+    }
+    if (header->invalidTreeNum != 0) {
+        m_invalidTree = reinterpret_cast<const _EnvColiListTreeData*>(data + header->invalidTreeOfs);
+    }
+    m_bits.initialize(mtl::MemManager::getAllocator(handle), header->num);
+    m_bits.clrLocal();
+}
+
+DrIBLColiAcc::~DrIBLColiAcc() {
+    m_bits.destroy();
+}
+
 void DrIBLColiAcc::testTreeInvalidColi(const _EnvColiListTreeData* tree, const mm::Vec3& pos, float range) {
     if (tree->max[0] + range < pos.x || tree->min[0] - range > pos.x || tree->max[2] + range < pos.z ||
         tree->min[2] - range > pos.z || tree->max[1] + range < pos.y || tree->min[1] - range > pos.y) {
