@@ -156,7 +156,7 @@ bool GfMenuGfObjAdapter::update_Battle(GF_OBJ_HANDLE* handle) {
     if (property == nullptr) {
         return false;
     }
-    return property->m_character != nullptr && property->m_character->pad_30;
+    return property->m_character != nullptr && property->m_character->m_inBattle;
 }
 
 bool GfMenuGfObjAdapter::update_InfoBody(GF_OBJ_HANDLE* handle) {
@@ -174,10 +174,10 @@ bool GfMenuGfObjAdapter::update_InfoBody(GF_OBJ_HANDLE* handle) {
             return false;
         }
         if (GfMenuManager::getTargetObjHandle() == handle) {
-            if (character->pad_30) {
+            if (character->m_inBattle) {
                 return false;
             }
-        } else if (!character->pad_30) {
+        } else if (!character->m_inBattle) {
             return false;
         }
     }
@@ -785,7 +785,7 @@ bool GfMenuGfObjAdapter::update_IRA_TemporaryHp(GF_OBJ_HANDLE* handle) {
     if (!GfGameUtil::getNowHpForUi(handle, &hp) || !GfGameUtil::getMaxHpForUi(handle, &maxHp)) {
         return false;
     }
-    setNumber(character->pad_8 + hp);
+    setNumber(character->m_temporaryHp + hp);
     setNumberMax(maxHp);
     return true;
 }

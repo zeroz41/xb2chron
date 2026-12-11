@@ -1025,7 +1025,7 @@ bool GfObjUtil::isBattle(GF_OBJ_HANDLE* handle) {
     bool battle;
     if (GfObjProperty* property = getProperty(handle)) {
         if (GfObjPropertyCharacter* character = property->m_character) {
-            battle = character->pad_30;
+            battle = character->m_inBattle;
             found = true;
         }
     }

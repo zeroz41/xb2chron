@@ -237,6 +237,11 @@ void CGLibSystemContext::releaseDelayTexture(NVNtexture* texture, void* mem, int
     obj->m_work.m_samplerID = samplerId;
 }
 
+void CGLibSystemContext::fn_71008EAF50(NVNtexture* texture) {
+    nvnTextureFinalize(texture);
+    m_textureAlloc.freeBuffer(texture);
+}
+
 void CGLibSystemContext::releaseDelaySampler(CGLibBuffResSamObj* sampler) {
     ml::CS lock(getCriticalSection());
     CGLibReleaseObj* obj = m_releaseTbl.createObj();
@@ -776,6 +781,23 @@ void CGLibDisplay::swapChain(NVNqueue* queue) {
 CGLibPipeline::CGLibPipeline() {}
 
 CGLibPipeline::~CGLibPipeline() {}
+
+CGLibDisplay::CGLibDisplay() {
+    m_init = false;
+    m_windowInit = false;
+    m_textureNum = 0;
+    m_storageAlign[1] = 0;
+    m_storageAlign[0] = 0;
+    m_storageSize[1] = 0;
+    m_storageSize[0] = 0;
+    m_index = 1;
+    m_needWait = true;
+    m_signaled = true;
+    m_pUnk0 = nullptr;
+    m_pUnk8 = nullptr;
+    m_pTextureMem = nullptr;
+    m_textureMemSize = 0;
+}
 
 CGLibDisplay::~CGLibDisplay() {
     release();

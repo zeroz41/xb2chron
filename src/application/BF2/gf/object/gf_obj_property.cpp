@@ -130,13 +130,12 @@ GfObjPropertyEnemy::GfObjPropertyEnemy(GF_OBJ_HANDLE* handle) : GfObjProperty(ha
     }
 }
 
-GfObjPropertyCharacter::GfObjPropertyCharacter() {
-    memset(&m_uiMaxHp, 0, 0xE);  // m_uiMaxHp to pad_C
-    pad_28 = -1;
-    pad_30 = false;
+// Switch 2 gives m_buffs the product allocator in the initializer list and only reserves it in the body
+GfObjPropertyCharacter::GfObjPropertyCharacter()
+    : m_uiMaxHp(0), m_uiHp(0), m_temporaryHp(0), pad_C(), m_buffs(getAllocator(ALLOCATOR(0))), pad_28(-1),
+      m_inBattle(false) {
     unsigned char* fp = Bdat::getFP("BTL_Buff");
     if (fp != nullptr && Bdat::getIdCount(fp) != 0) {
-        m_buffs.setAllocator(getAllocator(ALLOCATOR(0)));
         m_buffs.reserve(Bdat::getIdCount(fp));
         reset();
     }

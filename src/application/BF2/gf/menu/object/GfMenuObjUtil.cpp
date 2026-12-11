@@ -1711,7 +1711,7 @@ bool GfMenuObjUtil::isInBattle(gf::GF_OBJ_HANDLE* handle) {
             return false;
         }
         if (property->m_character != nullptr) {
-            return property->m_character->pad_30;
+            return property->m_character->m_inBattle;
         }
     }
     return false;

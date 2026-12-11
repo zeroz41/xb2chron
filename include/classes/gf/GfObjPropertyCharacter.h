@@ -21,6 +21,9 @@ public:
 
     // clears its fields and sizes m_buffs by the BTL_Buff table (out of line in gf_obj_property)
     GfObjPropertyCharacter();
+    // empties m_buffs before its vector frees it: Switch 2's property destructors write the vector's end back to
+    // its begin before the null test of the buffer (the vector's own destructor clears only a non-null one)
+    ~GfObjPropertyCharacter() { m_buffs.clear(); }
     // clears what the constructor clears and every entry of m_buffs (the constructors of the three properties
     // that hold one call it again)
     void reset() {
@@ -37,13 +40,15 @@ public:
     unsigned int m_uiMaxHp;
     unsigned int m_uiHp;
     // added to the UI HP (GfGameUtil::getNowHpForUi) by GfMenuGfObjAdapter::update_IRA_TemporaryHp
-    int pad_8;
+    int m_temporaryHp;  // the name is not the original's
     unsigned char pad_C[0x2];
     // SW2 keeps them in a libc++ vector with its allocator (the constructor: begin/end/capacity at 0x10..0x20, the
     // allocator at 0x28, std::vector::reserve's length check), 8 more than SW1's Array: every later field is 8 higher
     mm::mtl::Vector<Buff> m_buffs;  // 0x10
     long pad_28;  // -1 from the constructor and reset
-    bool pad_30;  // false from the constructor
+    // false from the constructor; GfObjUtil::isBattle, GfMenuObjUtil::isInBattle and GfMenuGfObjAdapter::update_Battle
+    // answer it (the name is not the original's)
+    bool m_inBattle;
 };
 }  // namespace gf
 
