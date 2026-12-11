@@ -5,7 +5,8 @@
 #include "mm/mtl/StlAllocator.h"
 #include "classes/gf/unit_710054C580.h"
 
-namespace fw { class Transform; }
+namespace fw { class Transform; class UpdateInfo; }
+namespace gf { class GfComPropertyWaveWeapon; enum VFEFF : int; }  // unit_71005BD540.h, gf/GfVolumeFade.h
 
 namespace gf {
 // Switch 2 only: table lbl_7100E3FF08 (a virtual destructor only; 0x50 bytes), the object unit_71005B9C90's property
@@ -137,6 +138,40 @@ public:
     // (the names below are not the original's)
     float m_speed;     // 0xC
     float m_duration;  // 0x10
+};
+// Switch 2 only: a tableless 0x38-byte member of the wave-battle weapon property (GfComPropertyWaveWeapon, at 0x40):
+// fades of the object's alpha (GfObjAcc::setAlphaNormal) and of its volume fade (GfVolumeFade::setFadeRatio) in or
+// out over a duration. Its constructor (fn_71005C0400) zeroes it; the destructor (fn_71005C0420) does nothing;
+// GfComBehaviorWavePlayer::procAnimCallback starts the fades. No symbol, RTTI or donor names it or its members (the
+// names are not the original's).
+class WaveWeaponFade {
+public:
+    explicit WaveWeaponFade(GfComPropertyWaveWeapon* owner);  // fn_71005C0400
+    ~WaveWeaponFade();                                         // fn_71005C0420
+    // one step of the alpha fade (cleared when done), then fn_71005C0510
+    void fn_71005C0430(const fw::UpdateInfo& info);
+    // one step of the volume fade (the object's volume fade user flag is set while it runs)
+    void fn_71005C0510(const fw::UpdateInfo& info);
+    // starts an alpha fade to 1 (in) or 0 over duration from the object's alpha, unless one to the same end runs
+    void fn_71005C0640(float duration, bool in);
+    // starts a volume fade to 1 (in) or 0 over duration with the effect type fn_7100647F40 picks for kind, unless one
+    // to the same end runs
+    void fn_71005C06E0(float duration, bool in, int kind);
+
+    GfComPropertyWaveWeapon* m_owner;  // 0x0
+    bool m_alphaFading;      // 0x8
+    bool m_alphaIn;          // 0x9
+    float m_alphaDuration;   // 0xC
+    float m_alphaTime;       // 0x10
+    float m_alphaTo;         // 0x14
+    float m_alphaFrom;       // 0x18
+    bool m_volumeFading;     // 0x1C
+    bool m_volumeIn;         // 0x1D
+    float m_volumeDuration;  // 0x20
+    float m_volumeTime;      // 0x24
+    float m_volumeTo;        // 0x28
+    float m_volumeFrom;      // 0x2C
+    VFEFF m_effectType;      // 0x30
 };
 }  // namespace gf
 

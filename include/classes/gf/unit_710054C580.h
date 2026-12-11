@@ -210,6 +210,9 @@ public:
     // otherwise or while it is not active (unit_7100556D40's range; GmkMplus::fn_71006AC180 calls it on
     // GfGameWaveBattle::fn_710054D630's result)
     bool fn_7100557E60();
+    // whether, while it is active, one of the party's properties (TUnk_E3FD40) in the first slots is up and has
+    // element attr (unit_7100556D40's range; WaveComboBalls::fn_71005BDE00 skips the balls a party member counters)
+    bool fn_7100557B20(unsigned char attr);
 
     struct Slot;
     // the slot at index, none past the 87 (GfMenuWaveSlotAdapter's members look their slot up by it)
