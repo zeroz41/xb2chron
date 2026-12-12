@@ -25,5 +25,15 @@ int fn_71009D35C0(const char* name, void (*callback)(unsigned int, const void*, 
 // AK::SoundEngine::UnloadBank, the asynchronous form; fw::SoundLibrary::fn_710072D040)
 int fn_71009D3920(unsigned int bankId, const void* memory, void (*callback)(unsigned int, const void*, int, void*),
                   void* cookie, int bankType);
+// runs an action on a playing sound by its id: 1 pause, 2 resume, over a transition in milliseconds with a fade
+// curve (inferred AK::SoundEngine::ExecuteActionOnPlayingID; fw::SoundLibrary's pause, resume and pitch 0)
+void fn_71009D3ED0(int action, unsigned int playingId, int transitionMs, int curve);
+// sets the output volume of a game object (the sound's handle) towards a listener (~0 for all); 1 (AK_Success) when
+// set (inferred AK::SoundEngine::SetGameObjectOutputBusVolume; fw::SoundLibrary::fn_710072B7C0)
+int fn_71009D28D0(unsigned long emitter, unsigned long listener, float volume);
+// moves the sound an event plays on a game object to a position in milliseconds (inferred
+// AK::SoundEngine::SeekOnEvent, by name; fw::SoundLibrary::fn_710072CA40)
+int fn_71009D3180(const char* eventName, unsigned long gameObject, int positionMs, bool seekToNearestMarker,
+                  unsigned int playingId);
 
 #endif

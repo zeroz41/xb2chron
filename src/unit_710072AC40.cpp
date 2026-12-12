@@ -4,6 +4,7 @@
 #include "mm/Math.h"
 #include "classes/fw/SoundManager.h"
 #include "csvb/CsvbData.h"
+#include <algorithm>
 
 namespace fw {
 
@@ -39,6 +40,38 @@ void fn_710072AD90(unsigned long handle, bool pause, float fade) {
     } else {
         library->fn_710072AE60(handle, fadeMs);
     }
+}
+
+void SoundLibrary::fn_710072AE60(unsigned long handle, int fadeMs) {
+    m_instanceLock.lock(0.0f);
+    InstanceMap::iterator it = m_instances.find(handle);
+    if (it != m_instances.end()) {
+        SoundInstance& sound = it->second;
+        if (m_pausedCategories.end() !=
+            std::find_if(m_pausedCategories.begin(), m_pausedCategories.end(),
+                         [&sound](const SoundPausedCategory& paused) { return sound.m_category == paused.m_category; })) {
+            // the category is paused: the sound resumes with it
+            if (m_pendingResumes.end() == std::find(m_pendingResumes.begin(), m_pendingResumes.end(), handle)) {
+                m_pendingResumes.push_back(SoundPendingResume(handle, sound.m_category));
+            }
+        } else {
+            unsigned int flags = sound.m_flags;
+            if ((flags & 0x20) != 0 && (sound.m_pauseCount <= 0 || --sound.m_pauseCount == 0)) {
+                if (fadeMs >= 1) {
+                    sound.m_fadeTargetVolume = 1.0f;
+                    sound.m_fadeMs = fadeMs;
+                    sound.m_fadeTime = 0;
+                    sound.m_paramChanged = true;
+                }
+                sound.m_flags = flags & ~0x20;
+                if ((flags & 0x40) == 0) {
+                    fn_71009D3ED0(2, sound.m_state, 0, 4);
+                }
+                sound.m_flags &= ~0x10;
+            }
+        }
+    }
+    m_instanceLock.unlock();
 }
 
 bool fn_710072B0E0(unsigned long handle) {
@@ -144,6 +177,31 @@ void fn_710072BB70(unsigned long handle, float pitch) {
     library->fn_710072BBA0(handle, pitch);
 }
 
+void SoundLibrary::fn_710072BBA0(unsigned long handle, float pitch) {
+    m_instanceLock.lock(0.0f);
+    InstanceMap::iterator it = m_instances.find(handle);
+    if (it != m_instances.end()) {
+        SoundInstance& sound = it->second;
+        mm::clampSelf(pitch, 0.0f, 2.0f);
+        if (sound.m_pitch != pitch) {
+            if (pitch > 0.0f) {
+                if ((sound.m_flags & 0x60) == 0x40) {
+                    fn_71009D3ED0(2, sound.m_state, 0, 4);
+                }
+                sound.m_flags &= ~0x40;
+            } else {
+                if ((sound.m_flags & 0x60) == 0) {
+                    fn_71009D3ED0(1, sound.m_state, 0, 4);
+                }
+                sound.m_flags |= 0x40;
+            }
+            fn_71009CFA90(0x45AD3B17, pitch, handle, 0, 4, false);
+            sound.m_pitch = pitch;
+        }
+    }
+    m_instanceLock.unlock();
+}
+
 void fn_710072BDC0(unsigned long handle, const mm::Vec3& pos) {
     SoundLibrary* library = s_soundLibrary;
     if (library == nullptr) {
@@ -195,12 +253,45 @@ bool fn_710072C630(unsigned long handle) {
     return library->fn_710072C660(handle);
 }
 
+bool SoundLibrary::fn_710072C660(unsigned long handle) {
+    if (handle == ~0UL) {
+        return false;
+    }
+    if (!hasInstance(handle)) {
+        return false;
+    }
+    m_instanceLock.lock(0.0f);
+    InstanceMap::iterator it = m_instances.find(handle);
+    if (it == m_instances.end()) {
+        m_instanceLock.unlock();
+        return false;
+    }
+    bool loop = (it->second.m_flags & 2) != 0;
+    m_instanceLock.unlock();
+    return loop;
+}
+
 bool fn_710072CA10(unsigned long handle, float time) {
     SoundLibrary* library = s_soundLibrary;
     if (library == nullptr) {
         return false;
     }
     return library->fn_710072CA40(handle, time);
+}
+
+bool SoundLibrary::fn_710072CA40(unsigned long handle, float time) {
+    int positionMs = static_cast<int>(time * 1000.0f);
+    if (positionMs < 1) {
+        return false;
+    }
+    InstanceMap::iterator it = m_instances.find(handle);
+    if (it == m_instances.end()) {
+        return false;
+    }
+    SoundInstance& sound = it->second;
+    sound.m_playTime = time;
+    fn_71009D3180(sound.m_eventName, handle, positionMs, false, sound.m_state);
+    return true;
 }
 
 void fn_710072CC10(const mm::mtl::FixStr<128>& bank, int param) {
@@ -303,6 +394,28 @@ void fn_710072E4D0(float value) {
         return;
     }
     library->m_kindTime = value;
+}
+
+void SoundLibrary::fn_7100731A40(unsigned long handle, int fadeMs) {
+    InstanceMap::iterator it = m_instances.find(handle);
+    if (it == m_instances.end()) {
+        return;
+    }
+    SoundInstance& sound = it->second;
+    if (fadeMs >= 1) {
+        sound.m_fadeTargetVolume = 0.0f;
+        sound.m_fadeMs = fadeMs;
+        sound.m_fadeTime = 0;
+        sound.m_paramChanged = true;
+        sound.m_flags |= 0x10;
+    } else {
+        sound.m_pauseCount++;
+        if ((sound.m_flags & 0x60) == 0) {
+            fn_71009D3ED0(1, sound.m_state, 0, 4);
+            sound.m_flags |= 0x20;
+        }
+        sound.m_flags &= ~0x10;
+    }
 }
 
 }  // namespace fw
