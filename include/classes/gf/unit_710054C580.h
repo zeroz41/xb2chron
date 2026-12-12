@@ -1222,6 +1222,21 @@ public:
     GfWaveBattleMenuContexts* m_menuContexts;  // 0x20
 };
 
+// Switch 2 only (Mercenaries Plus): the wave's object to defend, one MP_DefenseMission row (0x40 bytes; filled by
+// fn_7100555EE0, deleted by the objective's destructor through fn_7100555FD0). The defense object's behavior
+// (unit_71005A6720) makes its hit component from the collider columns, TUnk_E3FF08::fn_71005BFAB0 takes "Hate" and
+// "ObjHP". No symbol, RTTI or donor names it (the struct and field names are not the original's; the columns are).
+struct GfWaveBattleDefense {
+    mm::mtl::FixStr<32> m_objId;     // 0x0: "DefObjID"
+    unsigned short m_objType;        // 0x24: "DefObjType"
+    unsigned short m_resourceId;     // 0x26: "RSC_ID"
+    unsigned short m_hate;           // 0x28: "Hate"
+    unsigned short m_objHp;          // 0x2A: "ObjHP"
+    unsigned short m_colliderShape;  // 0x2C: "ColliderShape": 0 box, 1 capsule, 2 sphere
+    unsigned short m_colliderId;     // 0x2E: "ColliderID"
+    mm::Vec3 m_colliderOffset;       // 0x30: "ColliderOffsetX/Y/Z"
+};
+
 // Switch 2 only (Mercenaries Plus): the wave's objective GfWaveBattleParty keeps at 0x80 (its constructor clears it).
 // No symbol, RTTI or donor names it (the class and field names are not the original's).
 class GfWaveBattleObjective {
@@ -1243,6 +1258,7 @@ public:
     // 0xD: whether all conditions are needed, not just one (GfWaveBattleCountList's; the name is not the original's)
     bool m_needAll;
     std::vector<Condition*, mm::mtl::StlAllocator<Condition*> > m_conditions;  // 0x10
+    GfWaveBattleDefense* m_defense;  // 0x30: a defense mission's object (0x38 bytes in all: GfWaveBattleParty::fn_7100556A60)
 };
 
 // Switch 2 only (Mercenaries Plus): what GfWaveBattleParty keeps at 0x50: its members' effect works by chara id (a

@@ -10,7 +10,15 @@ class GfWaveBattleAttack;
 // up by the id the other side of a hit answers (IWaveHitListener slot 2) and reads its "HitSeSlot" row (0x8), its
 // "SeSlot" row (0xC), the camera shake (0x40, 0x44, 0x60..0x68) and the attacker's handle (0x58). Fields not
 // written yet. No symbol, RTTI or donor names it (the name is not the original's).
-struct GfWaveBattleAttackInfo;
+// The defense object's behavior (fn_71005A7080) reads the attack's power (0x10) and side (0x4C): the attack
+// parameters' 0x24 and 0x60, which fn_7100637890 copies 0x14 lower (the field names are not the original's).
+struct GfWaveBattleAttackInfo {
+    unsigned char pad_0[0x10];
+    int m_attackPower;  // 0x10
+    unsigned char pad_14[0x38];
+    unsigned char m_side;  // 0x4C
+    unsigned char pad_4d[0x23];
+};
 
 // Switch 2 only (Mercenaries Plus): GfWaveBattleParty's 0x48 object (0x18 bytes, unit_710054ECC0): the hit records
 // by id (an allocator and an unordered_map<unsigned int, GfWaveBattleAttackInfo*>), the live attacks (an
