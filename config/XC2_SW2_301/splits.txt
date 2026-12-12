@@ -6284,14 +6284,11 @@ unit_710055F200.cpp:
 	.bss         start:0x011B2170 end:0x011B2190
 
 unit_710055FFC0.cpp:
-	.text        start:0x0055FFC0 end:0x00566080
+	.text        start:0x0055FFC0 end:0x00568D60
 	.rodata      start:0x00C120CF end:0x00C120E3
 	.rodata      start:0x00C1801A end:0x00C18020
 	.rodata      start:0x00C2065C end:0x00C20662
 	.rodata      start:0x00C321A8 end:0x00C321CC
-
-unit_7100566080.cpp:
-	.text        start:0x00566080 end:0x00568D60
 	.init_array  start:0x00E16990 end:0x00E16998
 	.bss         start:0x011B2190 end:0x011B21B0
 

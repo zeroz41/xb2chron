@@ -1,5 +1,6 @@
 // Switch 2 only: wave-battle helpers with no symbol, RTTI or donor naming them or this unit (free functions in gf:
 // nothing shows a class they would belong to).
+#include "gf/FileStaticVec3.h"  // this file constructs the two constants (its static initializer)
 #include "unit_710055FFC0.h"
 #include "classes/gf/unit_71005B6980.h"
 #include "classes/gf/WaveChrData.h"
@@ -634,6 +635,22 @@ void fn_7100565AC0(unsigned int row, MissionBladeEntries& entries, const Mission
             }
         }
     }
+}
+
+std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
+                   mm::mtl::StlAllocator<unsigned int> >
+fn_7100566080(unsigned int row) {
+    unsigned int mission = GfBdatMP::sys()->fn_7100238A00(row);
+    std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
+                       mm::mtl::StlAllocator<unsigned int> >
+        skills;
+    for (unsigned int slot = 0; slot < 3; slot++) {
+        unsigned int skill = GfDataMercenaries::fn_71002A0FD0(mission, row, slot);
+        if (skill != 0) {
+            skills.insert(skill);
+        }
+    }
+    return skills;
 }
 
 }  // namespace gf
