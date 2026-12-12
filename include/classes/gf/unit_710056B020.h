@@ -16,6 +16,22 @@ public:
     // (fn_710056B7A0 / fn_710056B7E0)
     explicit GfWaveBattleMoverCtrl(GfGameWaveBattle* owner);
     ~GfWaveBattleMoverCtrl();
+
+    // the party setup of the wave (0x36 bytes of data at 0x8): GfWaveBattleParty::fn_7100556A60 passes it to
+    // fn_7100563C40, the Mercenaries Plus root menu (fn_71004BC820) builds one and sets it (fn_710056B800). Its
+    // user-declared constructor keeps it non-POD, so assigning it copies 0x36 bytes, not 0x38 (fn_710056B800). The
+    // names are not the original's.
+    struct Settings {
+        Settings() : m_bladeIds(), m_values(), m_flags{true} {}
+
+        unsigned int m_bladeIds[6];  // 0x0: DataParamAcc ids of the members (fn_7100563D80 reads the six)
+        int m_values[6];             // 0x18: per member (fn_710056C980; gf_obj_factory's fn_7100614BE0 reads it)
+        bool m_flags[6];             // 0x30: per member (fn_710056C990; the first is set)
+    };
+    Settings* fn_710056B7F0();
+    void fn_710056B800(const Settings& settings);
+    int fn_710056C980(int index);
+    bool fn_710056C990(int index);
     // the battle's current member index (fn_7100545C60 of the battle's +0xA0 object's +0x78 one's +0x18, at most 5)
     // picks the member (fn_7100556F50) whose first field is the handle; -1 without one
     GF_OBJ_HANDLE* fn_710056C730();
@@ -27,7 +43,7 @@ public:
     void fn_710056C7A0(mm::mtl::Vector<unsigned int>& ids);
 
     GfGameWaveBattle* m_owner;  // the constructor's argument (the name is not the original's)
-    unsigned char pad_8[0x38];
+    Settings m_settings;        // 0x8 (the constructor sets the first three blade ids 1002, 1043, 1045)
 };
 
 // Switch 2 only (Mercenaries Plus): 0x48 bytes, no table: the party's shared HP, at GfWaveBattleParty's 0x58 (its

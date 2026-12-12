@@ -236,7 +236,7 @@ public:
     WaveSoundTrigger m_soundTriggers[2];
     // 0x198: the constructor clears it; the bonus's fn_710055A140 counts each bonus event of this member (the name is
     // not the original's)
-    unsigned int m_bonusCount;
+    int m_bonusCount;  // signed: the guide condition fn_71005785A0 tests it with b.le
     fw::Transform m_startTransform;  // 0x1A0: fn_71005BA6E0 sets it; fn_71005BC1D0 hands it to m_moveWork
     GfWaveBattleStateData m_countdown;  // 0x1C0
     WaveEffectWork* m_effectWork;  // 0x1D0: fn_71005BB270 sets it (fn_71005533C0 with the effect listener)

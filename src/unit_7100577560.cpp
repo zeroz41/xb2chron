@@ -4,6 +4,9 @@
 #include "classes/gf/unit_71005BA290.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfGameManager.h"
+#include "classes/gf/GfGameFlag.h"
+#include "classes/gf/unit_71005B6980.h"
+#include "classes/mm/mtl/IAllocator.h"
 
 namespace gf {
 
@@ -164,5 +167,159 @@ void StateWaitFadeIn::fn_71005780C0(GfGameWaveBattle* battle, ::fw::UpdateInfo c
     }
     requestState(6);
 }
+
+inline GfWaveBattleGuide::Context::Context(GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher,
+                                           GfWaveBattleFever* fever, GfWaveBattleObjListener* listener,
+                                           bool flagE043Clear)
+    : m_owner(owner), m_watcher(watcher), m_fever(fever), m_listener(listener), m_flagE043Clear(flagE043Clear),
+      m_shown(0) {
+    if (!GfGameFlag::getLocal(1, 0xE046)) {
+        GfGameFlag::setLocal(1, 0xE046, 1);
+    }
+    if (!owner->fn_710054D4A0()) {
+        m_shown |= 1;
+    }
+    for (const Entry& entry : s_entries) {
+        if (GfGameFlag::getLocal(1, entry.m_flag + 0xE045)) {
+            m_shown |= 1 << entry.m_id;
+        }
+    }
+}
+
+GfWaveBattleGuide::GfWaveBattleGuide(mm::mtl::IAllocator* allocator, GfGameWaveBattle* owner,
+                                     GfWaveBattleObjWatcher* watcher, GfWaveBattleFever* fever,
+                                     GfWaveBattleObjListener* listener, GfWaveBattleMenuCaller* menuCaller)
+    : m_owner(owner), m_menuCaller(menuCaller),
+      m_context(new (allocator, 16, MM_NEW_FILE, MM_NEW_LINE) Context(owner, watcher, fever, listener, owner->fn_710054D4A0())),
+      m_enabled(owner->fn_710054D4A0()), m_pending(mm::mtl::StlAllocator<unsigned char>(allocator)) {
+    m_pending.reserve(20);
+    for (unsigned long i = 0; i < 20; i++) {
+        if (!(m_context->m_shown >> i & 1)) {
+            m_pending.push_back(i);
+        }
+    }
+}
+
+GfWaveBattleGuide::~GfWaveBattleGuide() {
+    if (m_context != nullptr) {
+        delete m_context;
+        m_context = nullptr;
+    }
+}
+
+void GfWaveBattleGuide::fn_7100578440() {
+    if (m_pending.size() == 0) {
+        return;
+    }
+    if (m_menuCaller->fn_710056CD00()) {
+        return;
+    }
+    for (std::vector<unsigned char, mm::mtl::StlAllocator<unsigned char> >::iterator it = m_pending.begin();
+         it != m_pending.end(); ++it) {
+        int id = *it;
+        unsigned int bit = 1 << id;
+        if (m_context->m_shown & bit) {
+            continue;
+        }
+        if (!s_entries[id].m_condition(m_context)) {
+            continue;
+        }
+        m_context->m_shown |= bit;
+        m_menuCaller->fn_710056CD20(menuKindOf(id));
+    }
+}
+
+bool GfWaveBattleGuide::fn_7100578510(Context*) {
+    return true;
+}
+
+bool GfWaveBattleGuide::fn_7100578520(Context* context) {
+    GfWaveBattleObjWatcher::Slot* slot = context->m_watcher->fn_7100556F70();
+    TUnk_E3FD40* property;
+    if (slot != nullptr && (property = static_cast<TUnk_E3FD40*>(slot->m_property)) != nullptr &&
+        context->m_watcher->fn_7100557A40(property->fn_71005BC350(), property->m_startTransform.position)) {
+        return true;
+    }
+    return false;
+}
+
+bool GfWaveBattleGuide::fn_7100578590(Context* context) {
+    return context->m_watcher->fn_7100557770();
+}
+
+bool GfWaveBattleGuide::fn_71005785A0(Context* context) {
+    GfWaveBattleObjWatcher::Slot* slot = context->m_watcher->fn_7100556F70();
+    TUnk_E3FD40* property;
+    if (slot != nullptr && (property = static_cast<TUnk_E3FD40*>(slot->m_property)) != nullptr &&
+        property->m_bonusCount > 0) {
+        return true;
+    }
+    return false;
+}
+
+bool GfWaveBattleGuide::fn_71005785F0(Context* context) {
+    GfWaveBattleObjWatcher::Slot* slot = context->m_watcher->fn_7100556F70();
+    TUnk_E3FD40* property;
+    if (slot != nullptr && (property = static_cast<TUnk_E3FD40*>(slot->m_property)) != nullptr &&
+        property->m_soundTriggers[1].m_ready) {
+        return true;
+    }
+    return false;
+}
+
+bool GfWaveBattleGuide::fn_7100578630(Context* context) {
+    GfWaveBattleFever* fever = context->m_fever;
+    bool full = fever->m_gaugeMax <= fever->m_gauge;
+    bool running = fever->m_running;
+    return full && !running;
+}
+
+bool GfWaveBattleGuide::fn_7100578650(Context* context) {
+    return !context->m_flagE043Clear;
+}
+
+bool GfWaveBattleGuide::fn_7100578660(Context* context) {
+    if (!context->m_flagE043Clear && static_cast<int>(context->m_listener->fn_710055AE80()) > 0) {
+        return true;
+    }
+    return false;
+}
+
+bool GfWaveBattleGuide::fn_71005786A0(Context* context) {
+    if (!context->m_flagE043Clear && context->m_watcher->fn_7100557900()) {
+        return true;
+    }
+    return false;
+}
+
+bool GfWaveBattleGuide::fn_71005786E0(Context* context) {
+    if (context->m_flagE043Clear) {
+        return false;
+    }
+    GfWaveBattleObjWatcher::Slot* slot = context->m_watcher->fn_7100556F70();
+    TUnk_E3FD40* property;
+    if (slot != nullptr && (property = static_cast<TUnk_E3FD40*>(slot->m_property)) != nullptr &&
+        property->fn_71005BCD70()) {
+        return true;
+    }
+    return false;
+}
+
+bool GfWaveBattleGuide::fn_7100578730(Context* context) {
+    if (!context->m_flagE043Clear && context->m_watcher->fn_71005579A0()) {
+        return true;
+    }
+    return false;
+}
+
+GfWaveBattleGuide::Entry GfWaveBattleGuide::s_entries[20] = {
+    {0, 1, 0, fn_7100578510},    {1, 3, 2, fn_7100578520},    {2, 4, 3, fn_7100578590},
+    {3, 5, 4, fn_7100578590},    {4, 6, 5, fn_71005785A0},    {5, 7, 6, fn_71005785A0},
+    {6, 8, 7, fn_71005785A0},    {7, 9, 8, fn_71005785A0},    {8, 10, 9, fn_71005785A0},
+    {9, 11, 10, fn_71005785F0},  {10, 12, 11, fn_7100578630}, {11, 13, 12, fn_7100578650},
+    {12, 14, 13, fn_7100578650}, {13, 15, 14, fn_7100578650}, {14, 16, 15, fn_7100578650},
+    {15, 17, 16, fn_7100578650}, {16, 18, 17, fn_7100578660}, {17, 19, 18, fn_71005786A0},
+    {18, 20, 19, fn_71005786E0}, {19, 21, 20, fn_7100578730},
+};
 
 }  // namespace gf

@@ -257,6 +257,17 @@ public:
     // (fn_7100557260); the party property's target searches (fn_71005BBBC0, fn_71005BBD80, fn_71005BC700) ask them
     void fn_7100557120(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
     void fn_7100557260(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
+    // the first party slot holding a property that is up, has an enabled pad slot of pad number 0 (the guide's
+    // conditions ask it)
+    Slot* fn_7100556F70();
+    // while it is active: whether a party member's first sound trigger is ready
+    bool fn_7100557770();
+    // while it is active: whether an enemy slot's property passes fn_71005B8800 and lies within radius of pos
+    bool fn_7100557A40(float radius, const ::mm::Vec3& pos);
+    // while it is active: whether an enemy slot's property passes fn_71005B8800 and fn_71005B8F30
+    bool fn_7100557900();
+    // while it is active: whether an enemy slot's property passes fn_71005B8800 and has kind 2 or 3 (its 0x3C)
+    bool fn_71005579A0();
 
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)
@@ -1164,11 +1175,61 @@ public:
 // names it (the class and field names are not the original's).
 class GfWaveBattleGuide {
 public:
+    // 0x28 bytes the constructor news: what the conditions read and the shown entries' bits
+    struct Context {
+        // inline in fn_7100578140: sets the local flag 0xE046, marks entry 0 shown unless the owner's
+        // fn_710054D4A0 holds and each entry whose local flag 0xE045 + m_flag is set
+        Context(GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher, GfWaveBattleFever* fever,
+                GfWaveBattleObjListener* listener, bool flagE043Clear);
+
+        GfGameWaveBattle* m_owner;            // 0x0
+        GfWaveBattleObjWatcher* m_watcher;    // 0x8
+        GfWaveBattleFever* m_fever;           // 0x10
+        GfWaveBattleObjListener* m_listener;  // 0x18
+        // 0x20: GfGameWaveBattle::fn_710054D4A0 (local flag 0xE043 clear) at construction; most conditions fail
+        // while it is set
+        bool m_flagE043Clear;
+        // 0x24: bit id per entry shown (local flag 0xE045 + m_flag set at construction, or its condition held)
+        unsigned int m_shown;
+    };
+    // one guide entry (lbl_7100E3D808 holds 20, indexed by m_id)
+    struct Entry {
+        unsigned char m_id;        // 0x0
+        unsigned char m_menuKind;  // 0x1: what fn_7100578440 opens (GfWaveBattleMenuCaller::fn_710056CD20)
+        int m_flag;                // 0x4: local flag 0xE045 + m_flag remembers it was shown
+        bool (*m_condition)(Context* context);  // 0x8
+    };
+    // lbl_7100E3D808 (.data, read through the GOT: a global; the name is not the original's)
+    static Entry s_entries[20];
+    // the menu kind of entry id, 0 past the table (inline in fn_7100578440; the name is not the original's)
+    static int menuKindOf(unsigned int id) { return id < 20 ? s_entries[id].m_menuKind : 0; }
+
+    // fn_7100578140 (GfWaveBattleParty's constructor passes getAllocator(0), the owner, the watcher, the fever,
+    // the object listener and the menu caller)
+    GfWaveBattleGuide(mm::mtl::IAllocator* allocator, GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher,
+                      GfWaveBattleFever* fever, GfWaveBattleObjListener* listener,
+                      GfWaveBattleMenuCaller* menuCaller);
+    ~GfWaveBattleGuide();  // fn_71005783D0
+    // StateExecBattle's step: unless a menu is open, opens the menu kind of each pending entry not shown whose
+    // condition holds
+    void fn_7100578440();
+    // the entries' conditions (s_entries): always / a party member's enemy in its level range / a party member's
+    // first sound trigger ready / bonus counted / second sound trigger ready / fever gauge full and not running /
+    // flag clear / gimmicks kept / an enemy passing fn_71005B8F30 / effect made / an enemy of kind 2 or 3
+    static bool fn_7100578510(Context* context);
+    static bool fn_7100578520(Context* context);
+    static bool fn_7100578590(Context* context);
+    static bool fn_71005785A0(Context* context);
+    static bool fn_71005785F0(Context* context);
+    static bool fn_7100578630(Context* context);
+    static bool fn_7100578650(Context* context);
+    static bool fn_7100578660(Context* context);
+    static bool fn_71005786A0(Context* context);
+    static bool fn_71005786E0(Context* context);
+    static bool fn_7100578730(Context* context);
+
     GfGameWaveBattle* m_owner;                // 0x0
     GfWaveBattleMenuCaller* m_menuCaller;     // 0x8
-    // 0x28 bytes the constructor news: what the conditions read (the owner, the watcher, the fever, ...) and the
-    // shown entries' bits at its 0x24
-    struct Context;
     Context* m_context;  // 0x10
     // 0x18: the constructor takes GfGameWaveBattle::fn_710054D4A0; StateResultWin's onEnter clears it
     bool m_enabled;

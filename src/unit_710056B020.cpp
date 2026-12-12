@@ -2,6 +2,8 @@
 // Switch 2 only (Mercenaries Plus): the party's shared HP (GfWaveBattlePartyHp; the unit also holds the mover control
 // GfWaveBattleMoverCtrl's code, not written yet); see their header. No symbol, RTTI or donor names the classes or this unit.
 #include "classes/gf/unit_710056B020.h"
+#include "classes/gf/unit_710054C580.h"
+#include "classes/gf/unit_71005455F0.h"
 #include "classes/gf/unit_71005BA290.h"
 #include "ml/MTRand.h"
 #include "mm/Math.h"
@@ -44,5 +46,36 @@ void GfWaveBattlePartyHp::fn_710056B260() {
 }
 
 void GfWaveBattlePartyHp::fn_710056B2E0(int hp) { m_hp = hp < 0 ? 0 : (m_hpMax < hp ? m_hpMax : hp); }
+
+GfWaveBattleMoverCtrl::GfWaveBattleMoverCtrl(GfGameWaveBattle* owner) : m_owner(owner) {
+    m_settings.m_bladeIds[0] = 1002;
+    m_settings.m_bladeIds[1] = 1043;
+    m_settings.m_bladeIds[2] = 1045;
+}
+
+GfWaveBattleMoverCtrl::~GfWaveBattleMoverCtrl() {}
+
+GfWaveBattleMoverCtrl::Settings* GfWaveBattleMoverCtrl::fn_710056B7F0() { return &m_settings; }
+
+void GfWaveBattleMoverCtrl::fn_710056B800(const Settings& settings) { m_settings = settings; }
+
+GF_OBJ_HANDLE* GfWaveBattleMoverCtrl::fn_710056C5E0(unsigned int index) {
+    if (index > 5) {
+        return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    }
+    GfWaveBattleObjWatcher::Slot* slot = m_owner->fn_710054D630()->fn_7100556F50(index);
+    if (slot == nullptr) {
+        return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
+    }
+    return slot->m_handle;
+}
+
+GF_OBJ_HANDLE* GfWaveBattleMoverCtrl::fn_710056C730() {
+    return fn_710056C5E0(m_owner->fn_710054D590()->m_padSlots->fn_7100545C60());
+}
+
+int GfWaveBattleMoverCtrl::fn_710056C980(int index) { return m_settings.m_values[index]; }
+
+bool GfWaveBattleMoverCtrl::fn_710056C990(int index) { return m_settings.m_flags[index]; }
 
 }  // namespace gf
