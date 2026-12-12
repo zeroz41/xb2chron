@@ -427,13 +427,13 @@ GfPropertyField::WALL_MOVE_MODE StateUtilField::decideWallMoveMode(gf::GfComProp
         float y = property.m_inputDir.y;
         float scale = 1.0f / ::sqrtf(x * x + y * y);
         mm::Vec2 dir(x * scale, y * scale);
-        return GfPropertyField::WALL_MOVE_MODE(mm::Vec2::unitY.x * dir.x + dir.y * mm::Vec2::unitY.y >= 0.0f ? 0 : 4);
+        return GfPropertyField::WALL_MOVE_MODE(dir.x * mm::Vec2::unitY.x + dir.y * mm::Vec2::unitY.y >= 0.0f ? 0 : 4);
     }
     float x = property.m_inputDir.x;
     float y = property.m_inputDir.y;
     float scale = 1.0f / ::sqrtf(x * x + y * y);
     mm::Vec2 dir(x * scale, y * scale);
-    float angle = mm::acos(mm::clamp(mm::Vec2::unitY.x * dir.x + dir.y * mm::Vec2::unitY.y, -1.0f, 1.0f));
+    float angle = mm::acos(mm::clamp(dir.x * mm::Vec2::unitY.x + dir.y * mm::Vec2::unitY.y, -1.0f, 1.0f));
     angle = dir.x >= 0.0f ? angle : -angle;
     angle += 0.392699093f;
     angle = angle >= 0.0f ? angle : angle + 6.28318548f;

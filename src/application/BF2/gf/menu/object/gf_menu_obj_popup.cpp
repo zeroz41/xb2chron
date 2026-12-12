@@ -10,6 +10,7 @@
 #include "classes/ui/UIManager.h"
 #include "classes/ui/UIObjectAcc.h"
 #include "gf/GfMenuObjUtil.h"
+#include "gf/GfMenuBdat.h"
 #include "plugin/Bdat.h"
 #include "ui/EventData.h"
 #include "ui/UIStr.h"
@@ -106,6 +107,14 @@ void GfMenuObjPopup::update(const fw::UpdateInfo& info) {
     m_seq.update(info);
     m_giftSeq.update(info);
     GfMenuObject::update(info);
+}
+
+void GfMenuObjPopup::setFaceIcon(ui::UIObjectAcc& acc, const DataParamAcc& param) {
+    acc.setDisp(true);
+    int icon = GfMenuObjUtil::getFaceIconID(param);
+    if (icon != 0) {
+        acc.setImageIndex(GfMenuBdat::getIconImageIndex(icon));
+    }
 }
 
 void GfMenuObjPopup::setFlagIcon(ui::UIObjectAcc& acc, unsigned int flag) {

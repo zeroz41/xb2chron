@@ -84,6 +84,10 @@ void GfGameFlag::setLocal(GameFlag& flag, unsigned int type, int index, unsigned
     }
 }
 
+unsigned int GfGameFlag::getLocal(unsigned int type, int index) {
+    return getLocal(GfDataManager::getDataGame()->m_gameFlag, type, index);
+}
+
 void GfGameFlag::clear() {
     memset(&GfDataManager::getDataGame()->m_gameFlag, 0, sizeof(GameFlag));
 }

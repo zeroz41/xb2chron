@@ -6,6 +6,7 @@
 #include "gf/GfMenuSequence.h"
 
 namespace gf {
+class DataParamAcc;
 // table 0x7100B64118
 class GfMenuObjPopup : public ::gf::GfMenuObject {
 public:
@@ -55,6 +56,7 @@ public:
 
     // out of line in 1.0.0 and on Switch 2, inlined in Switch 1's 3.0.1: the open event (0x21) carrying a queued request
     static void sendOpen(unsigned int handle, const PopupInfo& info);
+    static void setFaceIcon(ui::UIObjectAcc& acc, const DataParamAcc& param);
     static void setFlagIcon(ui::UIObjectAcc& acc, unsigned int flag);
     // the popup's fade out: 0 the preset fade, 1 and 2 cmn_fade_motion_lr's fade_out_l_early / fade_out_r_early
     static int setFadeOut(unsigned int handle, unsigned int side);
