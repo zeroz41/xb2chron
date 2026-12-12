@@ -73,8 +73,8 @@ const mm::Vec3& GfComPropertyWaveEnemy::fn_71005B7DE0() {
     return m_transform->m_frame->getWorldTransform().position;
 }
 
-const mm::Vec3& GfComPropertyWaveEnemy::fn_71005B7E10() {
-    return m_transform->m_frame->getWorldTransform().position;
+const fw::Transform& GfComPropertyWaveEnemy::fn_71005B7E10() {
+    return m_transform->m_frame->getWorldTransform();
 }
 
 void GfComPropertyWaveEnemy::fn_71005B7E40(const mm::Vec3& position) {

@@ -195,6 +195,16 @@ bool fn_7100561340(GF_OBJ_HANDLE* handle, unsigned int kind, int index, mm::Mat4
     return true;
 }
 
+bool fn_7100561740(const fw::Transform& frame, const mm::Vec3& extent, const mm::Vec3& offset, const mm::Vec3& dir,
+                   mm::Vec3& out) {
+    return fn_7100561760(frame, extent, offset, dir, 0x10000, out);
+}
+
+bool fn_7100561C80(const fw::Transform& frame, const mm::Vec3& extent, const mm::Vec3& offset, const mm::Vec3& dir,
+                   mm::Vec3& out) {
+    return fn_7100561760(frame, extent, offset, dir, 0x20000, out);
+}
+
 bool fn_7100562200(unsigned int row, GfMenuBladeList* bladeList, unsigned int* difficulty) {
     *difficulty = Bdat::getValCheckU8(GfDataBdat::getFP(BDAT_MP_MissionList), "Difficulty", row);
     return true;

@@ -7,6 +7,7 @@ namespace gf { class GfComPropertyWaveEnemy; }
 namespace mm { class Vec3; class Mat44; }
 namespace gf { class GfObj; }
 namespace fw { class EffectPack; }
+namespace fw { class Transform; }
 #include "mm/mtl/FixedVector.h"
 
 // Switch 2 code with no symbols and no class known yet (unit_710055FFC0); placeholders GfMenuMissionAdapter's
@@ -51,6 +52,18 @@ bool fn_7100561180(GfComPropertyWaveEnemy* enemy, mm::Vec3& out);
 // into point and the object's matrix (GfObjAcc::fn_71006010E0) into objMatrix; false without such an effect point
 // (fn_710063AAF0 and fn_710063B470 call it)
 bool fn_7100561340(GF_OBJ_HANDLE* handle, unsigned int kind, int index, mm::Mat44& point, mm::Mat44& objMatrix);
+// the character-sphere check of a box (unwritten, 0x514 bytes, NEON): extent's length is the sphere's radius, offset
+// turned by frame's rotation and added to its position the sphere's centre (fw::ColiCheck::testSphereChara with a
+// ColiCheckConfig of mask); dir's x or z must be non-zero; true with out set when a hit lies inside the box (the
+// parameter names are not the original's; GfComPropertyWaveEnemy::fn_71005B7E10's frame, fn_71005B89E0's and
+// fn_71005B8A00's vectors from fn_71005A5470)
+bool fn_7100561760(const fw::Transform& frame, const mm::Vec3& extent, const mm::Vec3& offset, const mm::Vec3& dir,
+                   unsigned int mask, mm::Vec3& out);
+// fn_7100561760 with masks 0x10000 and 0x20000 (fn_71005A5470 and fn_71005A5A80 call the first)
+bool fn_7100561740(const fw::Transform& frame, const mm::Vec3& extent, const mm::Vec3& offset, const mm::Vec3& dir,
+                   mm::Vec3& out);
+bool fn_7100561C80(const fw::Transform& frame, const mm::Vec3& extent, const mm::Vec3& offset, const mm::Vec3& dir,
+                   mm::Vec3& out);
 // places effect (cleared when EffectManager no longer has it) on the enemy: at bone (the enemy's position raised by
 // its chara data's m_effectHeight when there is no such bone; the position itself without a bone), moved by offset
 // and turned by rotate (angles) in the bone's frame when given, scaled by scale (the chara data's m_effectScale when

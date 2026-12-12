@@ -45,6 +45,8 @@ public:
     // one copy: the value after a table (copies at 0x20, 0x170, ... with T0 at 0x10 of each for the 16-aligned
     // ScnObjLight::RENDER_INFO; the struct and its names are not the original's)
     struct VALUE {
+        // declared so an instance can define it out of line (DrPixlPostParm::stOverrideParm's, fn_710086F2D0)
+        VALUE() {}
         // slot 0: a byte copy of the value into dst (0x7100BBFCE0 for ScnObjLight::RENDER_INFO)
         virtual void fn_7100BBFCE0(VALUE* dst) const { memcpy(&dst->m_value, &m_value, sizeof(T0)); }
         // slot 1: dst takes this at a ratio of 1, else next (0x7100BBF1B0); threadval's slot 3 passes whether it

@@ -56,12 +56,13 @@ public:
     }
     static void setFadeOut(unsigned int handle, int eventId) {
         GfMenuObjUtil::CtrlParam param;
-        param.m_eventId = eventId;
+        // why this order: setFadeIn's, with m_startFlags before the motion (fn_71004000C0's constant registers)
         param.m_methods = 0x10000000;
-        param.m_setDefault = true;
         param.m_motionLib = "cmn_fade_motion_zoom_2";
-        param.m_motion = "fade_out";
+        param.m_eventId = eventId;
+        param.m_setDefault = true;
         param.m_startFlags = 10;
+        param.m_motion = "fade_out";
         GfMenuObject::hookCtrlEvent(handle, GfMenuObjUtil::startCtrl(handle, param, nullptr));
     }
     static void sendEvent(unsigned int handle, unsigned int type, unsigned int param) {

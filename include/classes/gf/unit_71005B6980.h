@@ -13,7 +13,7 @@
 #include "classes/gf/unit_71005BF9A0.h"
 #include "classes/gf/unit_71005BA290.h"
 
-namespace fw { class ReferenceFrame; class UpdateInfo; }
+namespace fw { class ReferenceFrame; class Transform; class UpdateInfo; }
 namespace gf { class GfComTransform; }
 namespace navi { class NvmshAcObj; }
 // (the names below are not the original's) the chara data fn_710055ED80/fn_710055EE80 (unit_710055DF00) find for
@@ -130,7 +130,9 @@ public:
     void fn_71005B7C70(bool on);
     // the world position of the object's frame
     const mm::Vec3& fn_71005B7DE0();
-    const mm::Vec3& fn_71005B7E10();
+    // the world transform of the object's frame (fn_71005A5470 hands it to fn_7100561740, which reads its position
+    // and rotation)
+    const fw::Transform& fn_71005B7E10();
     // sets the world position of the object's frame
     void fn_71005B7E40(const mm::Vec3& position);
     // the world rotation of the object's frame

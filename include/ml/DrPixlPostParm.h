@@ -361,6 +361,16 @@ public:
     // others). sizeof 0x2670 (DrIniSys's fields after m_postParm sit 0x1560 later)
     threadval<stOverrideParm> m_override;
 };
+
+// the copies' constructor (fn_710086F2D0, zeroes the block) is out of line with their table (lbl_7100E51A28), both
+// emitted with DrPixlPostObjTSSAO's code: DrPixlMan's code calls it
+template <>
+threadval<DrPixlPostParm::stOverrideParm>::VALUE::VALUE();
+// mask 0x10: the out-of-line constructor (fn_710085E130, after DrPixlPostParm's) stores it itself
+template <>
+inline threadval<DrPixlPostParm::stOverrideParm>::threadval() {
+    initialize(0x10);
+}
 }  // namespace ml
 
 #endif
