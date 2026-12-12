@@ -24,6 +24,16 @@ public:
         bool m_on;
     };
 
+    // fn_7100550C00 (unit_710054ECC0): the allocator, the six base values from param, seven lists with room for eight
+    // each; GfWaveBattleEffectWorks::fn_71005533E0 news it
+    WaveEffectWork(mm::mtl::IAllocator* allocator, const WaveEffectParam& param);
+    // fn_7100550FA0 (unit_710054ECC0): deletes the modifiers of the seven lists (GfWaveBattleEffectWorks::fn_7100552600
+    // deletes the works)
+    ~WaveEffectWork();
+    // fn_71005511F0 (unit_710054ECC0): news a modifier of a bond row's type, value and coefficient into its list and
+    // returns it (GfWaveBattleEffectWorks::fn_71005533E0 files it under the bond's blades)
+    Modifier* fn_71005511F0(unsigned char type, unsigned short value, float coefficient);
+
     // a base value plus the amounts of the modifiers of its list that are on
     int fn_71005519A0() const;
     int fn_7100551A00() const;

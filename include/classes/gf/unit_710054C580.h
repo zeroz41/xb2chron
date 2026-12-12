@@ -29,6 +29,7 @@
 #include "classes/gf/GfSound.h"  // GfWaveBattleSoundCategory's category handle
 #include "gf/SoundHandle.h"
 #include "gf/GfReqParam.h"  // GfWaveBattleOwnerData keeps a GfPartyPosInfo
+#include "classes/gf/unit_71005519A0.h"  // GfWaveBattleEffectWorks files WaveEffectWork's modifiers
 
 namespace fw { class Message; class SoundResource; }
 class CBdatWrapper;
@@ -1325,20 +1326,105 @@ public:
     GfWaveBattleDefense* m_defense;  // 0x30: a defense mission's object (0x38 bytes in all: GfWaveBattleParty::fn_7100556A60)
 };
 
-// Switch 2 only (Mercenaries Plus): what GfWaveBattleParty keeps at 0x50: its members' effect works by chara id (a
-// hash table: fn_71005538C0 erases the entry of an id; the wave property's fn_71005BB270 has fn_71005533C0 make one
-// for its chara data's id). Its code is unit_7100551F90's. No symbol, RTTI or donor names it (the name is not the
+// Switch 2 only (Mercenaries Plus): what GfWaveBattleParty keeps at 0x50 (0x130 bytes, constructor fn_7100552060,
+// table lbl_7100E3CD00): its members' effect works by chara id, the bond rows fn_7100552BA0 reads, the modifiers of the
+// works filed by the blades they act on, the members' effect listeners and the kizuna lines between members (Link).
+// fn_71005538C0 drops the entry of an id; the wave property's fn_71005BB270 has fn_71005533C0 make one for its chara
+// data's id. Its code is unit_7100551F90's. No symbol, RTTI or donor names it (the class and field names are not the
 // original's).
 class GfWaveBattleEffectWorks {
 public:
-    // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
-    // fn_71005BB1D0 its chara data's id)
-    void fn_71005538C0(unsigned short id);
-    // makes the effect work of id with the base values and the listener (the wave property's fn_71005BB270; code in
-    // unit_7100551F90)
-    WaveEffectWork* fn_71005533C0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
-    // the per-frame step the running battle states call (code in unit_7100551F90)
+    // 0x10 bytes: one bond row (fn_7100552BA0; the field names are the table's column names: Blade1ID..Blade3ID, the
+    // efficacy row's Type, Value and Coefficient)
+    struct Bond {
+        unsigned short m_id;  // the blade whose work the row acts on
+        unsigned short m_blades[3];
+        unsigned char m_type;
+        unsigned short m_value;
+        float m_coefficient;
+    };
+
+    // 0x10 bytes, no table: a kizuna line between two ids' effect positions (the owner's fn_7100554160 gives each
+    // id's listener; fw::EffectManager's createKizunaLine / updateKizunaLine / destroyKizunaLine draw it). Its code
+    // is unit_71005519A0's (constructor, destructor) and unit_7100551D70's; fn_7100551F90 is unit_7100551F90's. The
+    // names are not the original's.
+    class Link {
+    public:
+        // fn_7100551D40
+        Link(GfWaveBattleEffectWorks* owner, unsigned short id, unsigned short other);
+        // fn_7100551D60: empty, out of line
+        ~Link();
+        // makes the line unless it has one, its ends at the two listeners' positions (or above them / the origin)
+        unsigned int fn_7100551D70();
+        // destroys the line if it has one; whether it had one
+        bool fn_7100551F40();
+        // moves the line's ends to the two listeners' positions (count 6) while it has one and both are there
+        void fn_7100551F90();
+        // whether it joins a and b (either way round; inline in fn_7100553D20, both ids read before the test; the name is
+        // not the original's)
+        bool joins(unsigned short a, unsigned short b) const {
+            return (m_id == a && m_other == b) || (m_id == b && m_other == a);
+        }
+
+        GfWaveBattleEffectWorks* m_owner;  // 0x0
+        unsigned short m_id;  // 0x8
+        unsigned short m_other;  // 0xA
+        unsigned int m_line;  // 0xC: the kizuna line's handle, 0 for none
+    };
+
+    typedef std::vector<WaveEffectWork::Modifier*, ::mm::mtl::StlAllocator<WaveEffectWork::Modifier*> > ModifierList;
+    typedef std::vector<Link*, ::mm::mtl::StlAllocator<Link*> > LinkList;
+    typedef std::unordered_map<unsigned short, WaveEffectWork*, std::hash<unsigned short>,
+                               std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, WaveEffectWork*> > >
+        WorkMap;
+    typedef std::unordered_map<unsigned short, ModifierList*, std::hash<unsigned short>, std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, ModifierList*> > >
+        ModifierListMap;
+    typedef std::unordered_map<unsigned short, IWaveEffectListener*, std::hash<unsigned short>,
+                               std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, IWaveEffectListener*> > >
+        ListenerMap;
+    typedef std::unordered_map<unsigned short, LinkList*, std::hash<unsigned short>, std::equal_to<unsigned short>,
+                               ::mm::mtl::StlAllocator<std::pair<const unsigned short, LinkList*> > >
+        LinkListMap;
+
+    // fn_7100552060 (GfWaveBattleParty's constructor passes gf's allocator 0)
+    explicit GfWaveBattleEffectWorks(::mm::mtl::IAllocator* allocator);
+    // fn_7100552460 (slot 0)
+    virtual ~GfWaveBattleEffectWorks();
+    // fn_7100554160 (slot 2): the listener of id, null for none (Link asks it for its ends)
+    virtual IWaveEffectListener* fn_7100554160(unsigned short id);
+
+    // deletes the works, the lists and the lines and empties every table (the destructor; fn_710065A1E0)
+    void fn_7100552600();
+    // the per-frame step the running battle states call: moves every line
     void fn_7100552B60();
+    // makes the effect work of id with the base values and the listener (the wave property's fn_71005BB270)
+    WaveEffectWork* fn_71005533C0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
+    // fn_71005533C0's body: the work of id (made, with its bonds' modifiers, listener and lines, unless there)
+    WaveEffectWork* fn_71005533E0(unsigned short id, const WaveEffectParam& param, IWaveEffectListener* listener);
+    // drops the entry of id (the wave player's PlayerStateDeadEnd passes the member's blade id, the wave property's
+    // fn_71005BB1D0 its chara data's id): turns its modifiers off, destroys its lines, then fn_7100553B80
+    void fn_71005538C0(unsigned short id);
+    // destroys the lines of id
+    void fn_7100553A20(unsigned short id);
+    // kills and drops the listener of every work none of whose modifiers is on
+    void fn_7100553B80();
+    // makes the lines between id and the other blades of a bond row and files them under id
+    void fn_7100553D20(unsigned short id, const unsigned short (&blades)[3]);
+
+    // keeps listener as id's and has it make its effect (inline in fn_71005533E0: its by-value copies of id and listener
+    // come first in that frame; the name is not the original's)
+    inline void addListener(unsigned short id, IWaveEffectListener* listener);
+
+    ::mm::mtl::IAllocator* m_allocator;  // 0x8: the constructor's; the works, lists and lines are made on it
+    std::vector<Bond, ::mm::mtl::StlAllocator<Bond> > m_bonds;  // 0x10
+    WorkMap m_works;  // 0x30
+    ModifierListMap m_modifierLists;  // 0x68: by the blade the modifiers act on
+    LinkList m_links;  // 0xA0
+    ListenerMap m_listeners;  // 0xC0
+    LinkListMap m_linkLists;  // 0xF8: the lines of each id
 };
 
 // Switch 2 only (Mercenaries Plus): 0x40 bytes at GfWaveBattleParty's 0x70 (constructor fn_7100578140 in
