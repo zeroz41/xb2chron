@@ -1,4 +1,6 @@
 #include "classes/movie/MoviePlayer.h"
+#include "classes/ml/DevFileTh.h"
+#include "nn/diag.h"
 #include <new>
 
 MoviePlayer::~MoviePlayer() {
@@ -6,11 +8,59 @@ MoviePlayer::~MoviePlayer() {
     nn::movie::Finalize();
 }
 
+void MoviePlayer::fn_710071BC00() {
+    if (m_finalized) {
+        return;
+    }
+    if (m_callbacks != nullptr) {
+        m_callbacks->fn_7100723C80();
+    }
+    if (m_extractor != nullptr) {
+        m_extractor->Finalize();
+    }
+    if (m_hasVideo == true) {
+        m_videoHandler->fn_7100721C60();
+        m_videoDecoder->Finalize();
+        m_eventSlots.remove(&m_videoEvent);
+    }
+    fn_710071C1C0();
+    while (!m_pendingTasks.empty()) {
+        m_pendingTasks.pop_back();
+    }
+    if (m_frameBuffer != nullptr) {
+        m_allocator->deallocate(m_frameBuffer);
+    }
+    m_frameBuffer = nullptr;
+    m_frameBufferB = nullptr;
+    m_frameBufferC = nullptr;
+    m_frameSize = 0;
+    if (m_threadCreated == true) {
+        if (m_threadRunning) {
+            nn::os::WaitThread(&m_thread);
+        }
+        nn::os::DestroyThread(&m_thread);
+        m_threadCreated = false;
+        m_threadRunning = false;
+    }
+    if (m_threadStack != nullptr) {
+        m_allocator->deallocate(m_threadStack);
+        m_threadStack = nullptr;
+    }
+    while (!m_tasks.empty()) {
+        m_tasks.pop_back();
+    }
+    m_finalized = true;
+    m_hasAudio = false;
+    m_audioDone = true;
+    m_hasVideo = false;
+    m_videoDone = true;
+}
+
 int MoviePlayer::fn_710071BDA0(mm::mtl::IAllocator* allocator) {
     m_allocator = allocator;
     m_ownEventSlots.add(&m_taskEvent);
     m_tasks.push_back([this] { m_ownEventSlots.remove(&m_taskEvent); });
-    m_taskEventSignaled = false;
+    m_finished = false;
     m_finalized = false;
     m_videoConfigSize = 0;
     m_width = 0;
@@ -47,8 +97,8 @@ int MoviePlayer::fn_710071BDA0(mm::mtl::IAllocator* allocator) {
     m_frameBufferC = nullptr;
     m_frameSize = 0;
     m_paused = false;
-    m_flagE = false;
-    m_endWaitDone = false;
+    m_prepared = false;
+    m_started = false;
     m_threadRunning = false;
     m_threadStack = m_allocator->allocate(0x10000, 0x1000);
     if (m_threadStack == nullptr) {
@@ -64,6 +114,40 @@ int MoviePlayer::fn_710071BDA0(mm::mtl::IAllocator* allocator) {
 
 void MoviePlayer::fn_710071C1B0(void* arg) {
     static_cast<MoviePlayer*>(arg)->fn_710071C320();
+}
+
+int MoviePlayer::fn_710071C1C0() {
+    if (m_hasAudio == true) {
+        m_audioHandler->fn_710071A120();
+        m_audioOut->fn_71007231C0();
+        m_audioDecoder->Finalize();
+        return m_eventSlots.remove(&m_audioEvent);
+    }
+    return 0;
+}
+
+int MoviePlayer::fn_710071C2C0(const char* path) {
+    if (m_threadRunning) {
+        nn::os::WaitThread(&m_thread);
+    }
+    ml::DevFileTh::getRealName(path, m_realPath);
+    m_threadRunning = true;
+    nn::os::StartThread(&m_thread);
+    return 0;
+}
+
+void MoviePlayer::fn_710071C320() {
+    fn_710071C3C0(m_realPath.m_str);
+    fn_710071C870();
+    fn_710071CCA0(true);
+    {
+        // a copy of the video track's description nothing reads (what used it is not in the build); it dies here,
+        // before fn_710071D2F0
+        VideoTrackInfo info;
+        info = m_videoInfo;
+    }
+    fn_710071D2F0();
+    m_threadRunning = false;
 }
 
 int MoviePlayer::fn_710071C3C0(const char* path) {
@@ -225,7 +309,9 @@ int MoviePlayer::fn_710071CCA0(bool flag) {
     if (result != 0) {
         return result;
     }
-    requirements.GetSize(&m_videoOutputBufferSize, "output-buf-size");
+    if (!requirements.GetSize(&m_videoOutputBufferSize, "output-buf-size")) {
+        nn::diag::detail::AbortImpl();
+    }
     for (int i = 0; i < 4; i++) {
         m_videoFrames[i] = nullptr;
     }
@@ -261,8 +347,11 @@ int MoviePlayer::fn_710071CCA0(bool flag) {
     m_pendingTasks.push_back([this] { m_videoHandler->~VideoHandler(); });
     int width = 0;
     int height = 0;
-    if (m_videoProperty->GetInt32(&width, "width")) {
-        m_videoProperty->GetInt32(&height, "height");
+    if (!m_videoProperty->GetInt32(&width, "width")) {
+        nn::diag::detail::AbortImpl();
+    }
+    if (!m_videoProperty->GetInt32(&height, "height")) {
+        nn::diag::detail::AbortImpl();
     }
     result = m_videoHandler->fn_7100721D60(m_allocator, m_extractor, m_videoDecoder, m_videoTrackIndex,
                                            m_videoCodecMode, m_sync, m_callbacks, width, height, m_videoFrameCount,
@@ -318,9 +407,9 @@ int MoviePlayer::fn_710071D2F0() {
             if (m_audioDone && m_videoDone == true) {
                 if (m_loop == true && ++m_loopsDone < m_loopCount) {
                     fn_710071F100();
-                    m_taskEventSignaled = false;
+                    m_finished = false;
                 } else {
-                    m_taskEventSignaled = true;
+                    m_finished = true;
                 }
             }
         });
@@ -352,9 +441,9 @@ int MoviePlayer::fn_710071D2F0() {
         if (m_audioDone == true && m_videoDone == true) {
             if (m_loop == true && ++m_loopsDone < m_loopCount) {
                 fn_710071F100();
-                m_taskEventSignaled = false;
+                m_finished = false;
             } else {
-                m_taskEventSignaled = true;
+                m_finished = true;
             }
         }
     });
@@ -398,21 +487,27 @@ int MoviePlayer::fn_710071D2F0() {
     if (m_extractor->Start() != 0) {
         return 0xF;
     }
-    m_endWaitDone = false;
-    m_taskEventSignaled = false;
+    m_started = false;
+    m_finished = false;
     m_paused = true;
-    m_flagE = true;
+    m_prepared = true;
     return 0;
 }
 
 int MoviePlayer::fn_710071D6E0(const char* path) {
     m_path.assign(path);
     m_extractorBuffer = m_allocator->allocate(m_extractorBufferSize, 0x1000);
+    if (m_extractorBuffer == nullptr) {
+        return 0x11;
+    }
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_extractorBuffer);
         m_extractorBuffer = nullptr;
     });
     void* memory = m_allocator->allocate(0x50, 4);
+    if (memory == nullptr) {
+        return 0x11;
+    }
     m_extractor = new (memory) nn::movie::MediaExtractor();
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_extractor);
@@ -438,26 +533,27 @@ int MoviePlayer::fn_710071D6E0(const char* path) {
             continue;
         }
         std::string mime(mimeName);
-        if (mime.substr(0, 6) == "video/" && m_videoTrackIndex == -1) {
+        std::string prefix = mime.substr(0, 6);
+        if (prefix == "video/" && m_videoTrackIndex == -1) {
             m_videoTrackIndex = i;
             property.GetInt32(&m_width, "width");
             property.GetInt32(&m_height, "height");
-            if (!property.GetSize(&m_maxInputSize, "max-input-size")) {
+            if (!property.GetSize(&m_maxInputSize, "max-input-size") || m_maxInputSize < m_defaultMaxInputSize) {
                 m_maxInputSize = m_defaultMaxInputSize;
             }
-            m_videoWidth = m_width;
-            m_videoHeight = m_height;
-            m_videoMime = mime;
+            m_videoInfo.m_width = m_width;
+            m_videoInfo.m_height = m_height;
+            m_videoInfo.m_mime = mime;
             if (!property.GetInt64(&m_videoDuration, "duration-us")) {
                 m_videoDuration = 0;
             }
-        } else if (mime.substr(0, 6) == "audio/" && m_audioTrackIndex == -1) {
+        } else if (prefix == "audio/" && m_audioTrackIndex == -1) {
             property.GetInt32(&m_channelCount, "channel-count");
             property.GetInt32(&m_sampleRate, "sample-rate");
             m_audioTrackIndex = i;
-            m_audioChannelCount = m_channelCount;
-            m_audioSampleRate = m_sampleRate;
-            m_audioMime = mime;
+            m_audioInfo.m_channelCount = m_channelCount;
+            m_audioInfo.m_sampleRate = m_sampleRate;
+            m_audioInfo.m_mime = mime;
             if (!property.GetInt64(&m_audioDuration, "duration-us")) {
                 m_audioDuration = 0;
             }
@@ -470,8 +566,11 @@ int MoviePlayer::fn_710071D6E0(const char* path) {
         if (m_extractor->GetTrackMimeType(&m_videoMimeType, m_videoTrackIndex) != 0) {
             return 0xF;
         }
-        m_videoTrack = m_videoTrackIndex;
+        m_videoInfo.m_track = m_videoTrackIndex;
         memory = m_allocator->allocate(0x608, 4);
+        if (memory == nullptr) {
+            return 0x11;
+        }
         m_videoProperty = new (memory) nn::movie::MediaProperty();
         m_pendingTasks.push_back([this] {
             m_allocator->deallocate(m_videoProperty);
@@ -488,8 +587,11 @@ int MoviePlayer::fn_710071D6E0(const char* path) {
     if (m_extractor->GetTrackMimeType(&m_audioMimeType, m_audioTrackIndex) != 0) {
         return 0xF;
     }
-    m_audioTrack = m_audioTrackIndex;
+    m_audioInfo.m_track = m_audioTrackIndex;
     memory = m_allocator->allocate(0x608, 4);
+    if (memory == nullptr) {
+        return 0x11;
+    }
     m_audioProperty = new (memory) nn::movie::MediaProperty();
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_audioProperty);
@@ -504,6 +606,9 @@ int MoviePlayer::fn_710071D6E0(const char* path) {
 
 int MoviePlayer::fn_710071DF70() {
     void* memory = m_allocator->allocate(0x50, 4);
+    if (memory == nullptr) {
+        return 0x11;
+    }
     m_audioDecoder = new (memory) movie::AudioDecoder();
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_audioDecoder);
@@ -511,6 +616,9 @@ int MoviePlayer::fn_710071DF70() {
     });
     m_pendingTasks.push_back([this] { m_audioDecoder->~AudioDecoder(); });
     m_audioInput = m_allocator->allocate(m_audioInputSize, 0x1000);
+    if (m_audioInput == nullptr) {
+        return 0x11;
+    }
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_audioInput);
         m_audioInput = nullptr;
@@ -529,12 +637,17 @@ int MoviePlayer::fn_710071DF70() {
     if (result != 0) {
         return result;
     }
-    unsigned long outputBufferSize = 0;
-    int sampleRate = 0;
     int channelCount = 0;
-    if (!requirements.GetInt32(&channelCount, "channel-count") || !requirements.GetInt32(&sampleRate, "sample-rate") ||
-        !requirements.GetSize(&outputBufferSize, "output-buf-size")) {
-        return 0xF;
+    int sampleRate = 0;
+    unsigned long outputBufferSize = 0;
+    if (!requirements.GetInt32(&channelCount, "channel-count")) {
+        nn::diag::detail::AbortImpl();
+    }
+    if (!requirements.GetInt32(&sampleRate, "sample-rate")) {
+        nn::diag::detail::AbortImpl();
+    }
+    if (!requirements.GetSize(&outputBufferSize, "output-buf-size")) {
+        nn::diag::detail::AbortImpl();
     }
     for (int i = 0; i < 16; i++) {
         m_audioFrames[i] = nullptr;
@@ -544,11 +657,20 @@ int MoviePlayer::fn_710071DF70() {
     m_audioOutputBufferSize = outputBufferSize;
     for (int i = 0; i < m_audioFrameCount; i++) {
         void* frameMemory = m_allocator->allocate(0x60, 0x1000);
+        if (frameMemory == nullptr) {
+            return 0x11;
+        }
         movie::AudioFrame* frame = new (frameMemory) movie::AudioFrame();
         m_pendingTasks.push_back([this, frame] { m_allocator->deallocate(frame); });
         void* storage = m_allocator->allocate(m_audioOutputBufferSize, 0x1000);
+        if (storage == nullptr) {
+            return 0x11;
+        }
         m_pendingTasks.push_back([this, storage] { m_allocator->deallocate(storage); });
         void* bufferMemory = m_allocator->allocate(0x28, 0x1000);
+        if (bufferMemory == nullptr) {
+            return 0x11;
+        }
         nn::movie::Buffer* buffer = new (bufferMemory) nn::movie::Buffer();
         m_pendingTasks.push_back([this, buffer] { m_allocator->deallocate(buffer); });
         buffer->SetBuffer(storage, m_audioOutputBufferSize, 0);
@@ -564,6 +686,9 @@ int MoviePlayer::fn_710071DF70() {
 
 int MoviePlayer::fn_710071E790() {
     void* memory = m_allocator->allocate(0x2F8, 4);
+    if (memory == nullptr) {
+        return 0x11;
+    }
     m_audioOut = new (memory) TUnk_E4CB38();
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_audioOut);
@@ -579,6 +704,9 @@ int MoviePlayer::fn_710071E790() {
 
 int MoviePlayer::fn_710071EA20() {
     void* memory = m_allocator->allocate(0x50, 4);
+    if (memory == nullptr) {
+        return 0x11;
+    }
     m_videoDecoder = new (memory) movie::VideoDecoder();
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_videoDecoder);
@@ -586,6 +714,9 @@ int MoviePlayer::fn_710071EA20() {
     });
     m_pendingTasks.push_back([this] { m_videoDecoder->~VideoDecoder(); });
     m_videoInput = m_allocator->allocate(m_videoInputSize, 0x1000);
+    if (m_videoInput == nullptr) {
+        return 0x11;
+    }
     m_pendingTasks.push_back([this] {
         m_allocator->deallocate(m_videoInput);
         m_videoInput = nullptr;
@@ -599,7 +730,7 @@ int MoviePlayer::fn_710071EDC0() {
         return 0;
     }
     m_paused = false;
-    m_taskEventSignaled = false;
+    m_finished = false;
     long start = nn::os::ConvertToTimeSpan(nn::os::GetSystemTick()).GetNanoSeconds() / 1000000;
     bool audioDone = true;
     bool videoDone = true;
@@ -622,7 +753,25 @@ int MoviePlayer::fn_710071EDC0() {
     if (m_hasVideo) {
         m_videoHandler->fn_7100721FB0();
     }
-    m_endWaitDone = true;
+    m_started = true;
+    return 0;
+}
+
+int MoviePlayer::fn_710071EF00() {
+    if (m_prepared == true) {
+        int result = m_callbacks->fn_7100724C00();
+        if (result != 0) {
+            return result;
+        }
+        if (m_hasVideo == true && (result = m_videoHandler->fn_7100722100()) != 0) {
+            return result;
+        }
+        if (m_hasAudio == true && (result = m_audioHandler->fn_710071A760()) != 0) {
+            return result;
+        }
+        m_prepared = false;
+    }
+    m_started = false;
     return 0;
 }
 
@@ -661,6 +810,55 @@ int MoviePlayer::fn_710071F070(int count) {
     return 0;
 }
 
+int MoviePlayer::fn_710071F090(long* posUs) {
+    if (m_videoHandler != nullptr && m_hasVideo == true) {
+        m_videoHandler->fn_7100722450(posUs);
+        return 0;
+    }
+    if (m_audioHandler != nullptr && m_hasAudio == true) {
+        m_audioHandler->fn_710071AAB0(posUs);
+        return 0;
+    }
+    *posUs = 0;
+    return 0;
+}
+
+int MoviePlayer::fn_710071F100() {
+    int result;
+    if (m_hasVideo == true) {
+        if ((result = m_videoHandler->fn_7100722360()) != 0) {
+            return result;
+        }
+        if ((result = m_videoDecoder->Flush()) != 0) {
+            return result;
+        }
+    }
+    if (m_hasAudio == true) {
+        if ((result = m_audioHandler->fn_710071A9C0()) != 0) {
+            return result;
+        }
+        if ((result = m_audioDecoder->Flush()) != 0) {
+            return result;
+        }
+    }
+    if (m_extractor->SeekTo(nn::TimeSpan::FromMicroSeconds(0), static_cast<nn::movie::SeekMode>(0)) != 0) {
+        return 0xF;
+    }
+    if (m_hasVideo == true) {
+        m_videoDone = false;
+        if ((result = m_videoDecoder->Start()) != 0) {
+            return result;
+        }
+    }
+    if (m_hasAudio == true) {
+        m_audioDone = false;
+        if ((result = m_audioDecoder->Start()) != 0) {
+            return result;
+        }
+    }
+    return 0;
+}
+
 bool MoviePlayer::fn_710071F1E0() {
     if (m_threadRunning) {
         return false;
@@ -670,9 +868,10 @@ bool MoviePlayer::fn_710071F1E0() {
     return audioDone || videoDone;
 }
 
-void* MoviePlayer::fn_710071F280() {
+unsigned char* MoviePlayer::fn_710071F280() {
     if (m_videoHandler != nullptr) {
-        return m_videoHandler->m_frames[m_videoHandler->m_frameIndex];
+        // the frame is NV12 bytes (CMovie's decode job converts it)
+        return static_cast<unsigned char*>(m_videoHandler->m_frames[m_videoHandler->m_frameIndex]);
     }
     return nullptr;
 }

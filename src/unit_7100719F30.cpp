@@ -162,8 +162,8 @@ int AudioHandler::fn_710071A9C0() {
     return result;
 }
 
-int AudioHandler::fn_710071AAB0(void** out) {
-    *out = m_outputValue;
+int AudioHandler::fn_710071AAB0(long* posUs) {
+    *posUs = m_positionUs;
     return 0;
 }
 

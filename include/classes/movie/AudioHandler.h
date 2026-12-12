@@ -186,7 +186,7 @@ public:
     int fn_710071A8C0();  // posts 7 and waits for its acknowledgement
     int fn_710071A9B0();
     int fn_710071A9C0();  // posts 11 and waits for its acknowledgement
-    int fn_710071AAB0(void** out);
+    int fn_710071AAB0(long* posUs);  // *posUs = m_positionUs
 
     void* m_threadStack;                    // 0x0: 0x10000 bytes from m_allocator
     bool m_threadCreated;                   // 0x8
@@ -218,7 +218,7 @@ public:
     std::vector<movie::AudioFrame*> m_vector368;  // 0x368: element type not seen (8 bytes; freed like 0x338)
     int m_frameLimit;                         // 0x380
     unsigned char m_reserved384[0x4];       // 0x384
-    void* m_outputValue;                       // 0x388
+    long m_positionUs;                         // 0x388: the player's position (CMovie::pos reads it in microseconds)
     unsigned char m_reserved390[0x12];      // 0x390
     std::atomic<bool> m_ackCommand11;       // 0x3A2
     unsigned char m_reserved3A3;            // 0x3A3

@@ -1,5 +1,6 @@
 #include "arc/CArcData.h"
 #include "classes/CMovieNX/CMovie.h"
+#include "classes/movie/MoviePlayer.h"
 #include "classes/ml/WorkCpu.h"
 #include "ml/MlMem.h"
 #include "classes/ml/DevFileTh.h"
@@ -122,7 +123,7 @@ CMovie::CMovie() : m_flag10(false) {
     m_player = nullptr;
     m_unused = nullptr;
     m_src = nullptr;
-    m_player = new (ml::MlMem::getProductMem(), nullptr, 0) TUnk_71B820();
+    m_player = new (ml::MlMem::getProductMem(), nullptr, 0) MoviePlayer();
     m_jobGroup = ml::WorkCpu::createGroupHandle(1);
     ml::WorkCpu::entryJobThread(m_jobGroup, fn_7100719610, 3, this, nullptr, static_cast<ml::CPUID>(5), true, false);
 }
@@ -218,7 +219,7 @@ float CMovie::pos() {
 }
 
 void CMovie::play() {
-    TUnk_71B820* player = m_player;
+    MoviePlayer* player = m_player;
     if (player->m_started == true) {
         player->fn_710071F000();
     } else {
@@ -248,7 +249,7 @@ bool CMovie::isplaying() {
 }
 
 void CMovie::doHomeMenu(bool homeMenu) {
-    TUnk_71B820* player = m_player;
+    MoviePlayer* player = m_player;
     if (player == nullptr) {
         return;
     }

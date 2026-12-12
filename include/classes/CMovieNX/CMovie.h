@@ -6,37 +6,9 @@
 
 namespace mm { namespace mtl { class IAllocator; }}
 
-// table none; named after its constructor fn_710071B820 (unit_7100719F30 holds its code). Switch 2's movie player:
-// CMovieNX::CMovie's constructor news it (0x6E8 bytes; Switch 1's MovieDecoderPlayer was 0xB60) and forwards most
-// of its slots to it. The field names are not the original's.
-class TUnk_71B820 {
-public:
-    TUnk_71B820();  // fn_710071B820
-    ~TUnk_71B820();  // fn_710071BAA0
-    int fn_710071BDA0(mm::mtl::IAllocator* allocator);  // CMovie::initialize's: keeps the allocator at 0x8
-    void fn_710071BC00();  // CMovie::finalize's
-    int fn_710071C2C0(const char* path);  // CMovie::set_file's (after the decode job is synced)
-    void fn_710071EDC0();  // CMovie::play's while m_started is clear
-    void fn_710071EF00();  // CMovie::stop's
-    void fn_710071EF80();  // CMovie::pause's (and doHomeMenu(true)'s)
-    void fn_710071F000();  // CMovie::play's while m_started is set (and doHomeMenu(false)'s)
-    void fn_710071F070(int flag);  // CMovie's slot 10 (it passes its bool, widened)
-    int fn_710071F090(long* posUs);  // CMovie::pos's: 0 and the position in microseconds when it succeeds
-    bool fn_710071F1E0();  // CMovie::isstandby's
-    unsigned char* fn_710071F280();  // CMovie::update's: the frame its decode job converts (while F2A0 is true)
-    bool fn_710071F2A0();  // CMovie::update's: a frame is ready
-    void fn_710071F2C0(bool);  // CMovie::update calls it with true while F2A0 is true
-    unsigned char pad_0[0x148];
-    int m_width;  // 0x148: fw::MovieManager::set_file sizes its layer by it
-    int m_height;  // 0x14C
-    unsigned char pad_150[0x260];
-    bool m_finished;  // 0x3B0: CMovie::isplaying returns its inverse
-    unsigned char pad_3b1[0x5F];
-    bool m_paused;  // 0x410: CMovie::ispause returns it
-    unsigned char pad_411[0x1];
-    bool m_started;  // 0x412: CMovie::play resumes (F000) while it is set, starts (EDC0) otherwise
-    unsigned char pad_413[0x2D5];
-};
+// Switch 2's movie player (classes/movie/MoviePlayer.h): CMovie's constructor news it (0x6E8 bytes; Switch 1's
+// MovieDecoderPlayer was 0xB60) and forwards most of its slots to it.
+class MoviePlayer;
 
 namespace CMovieNX {
 // table 0x7100E4BE90 (Switch 2); 0x70 bytes (fw::MovieManager::initialize news ::CMovie, which adds no field, with
@@ -73,7 +45,7 @@ public:
     // the decode job's body: converts the player's NV12 frame into update's buffer
     void fn_71007197C0();
     // fields (Switch 2; the names are not the original's)
-    TUnk_71B820* m_player;  // 0x8: the constructor news it, the destructor deletes it
+    MoviePlayer* m_player;  // 0x8: the constructor news it, the destructor deletes it
     bool m_flag10;  // 0x10: slot 20 returns it (the constructor clears it; nothing here sets it)
     void* m_unused;  // 0x18: only the constructor touches it (clears it)
     ml::CriticalSection m_cs;  // 0x20

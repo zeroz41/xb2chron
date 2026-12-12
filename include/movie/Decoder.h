@@ -170,6 +170,8 @@ public:
     int GetInputReadyEvent(nn::os::SystemEventType** event);
     int GetOutputReadyEvent(nn::os::SystemEventType** event);
     void Finalize();
+    int Start();
+    int Flush();
     int AcquireVideoFrame(VideoFrame** frame);
     int ReleaseVideoFrame(VideoFrame* frame);
 };
@@ -193,6 +195,8 @@ public:
     int GetInputReadyEvent(nn::os::SystemEventType** event);
     int GetOutputReadyEvent(nn::os::SystemEventType** event);
     void Finalize();
+    int Start();
+    int Flush();
 };
 
 }  // namespace movie

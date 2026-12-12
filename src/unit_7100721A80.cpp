@@ -214,8 +214,8 @@ int VideoHandler::fn_7100722360() {
     return result;
 }
 
-int VideoHandler::fn_7100722450(void** out) {
-    *out = m_outputValue;
+int VideoHandler::fn_7100722450(long* posUs) {
+    *posUs = m_positionUs;
     return 0;
 }
 
