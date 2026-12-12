@@ -411,7 +411,7 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
         break;
     case MsgUnk_1000044::ID:
         if (sender != nullptr) {
-            pad_54e4 = true;
+            m_triggeredBattle = true;
             MsgObjectDamage damage(1, 0);
             damage.m_isBattleTrigger = true;
             sender->sendMessage(getObj(), damage);
@@ -426,9 +426,15 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
     return true;
 }
 
+GfComBehaviorEnemy::GfComBehaviorEnemy()
+    : m_hfsm(fw::Allocator::getProcAllocator()), m_buildingFsm(true), m_menuContext(nullptr), m_field(nullptr),
+      m_undulator(nullptr), m_fieldDmg(nullptr), m_inBattleLock(false), m_waitBattleInWalk(false),
+      m_reqChangeBattleAfterIdle(false), m_reqChangeBattle(false), m_triggeredBattle(false), m_standbyWork(nullptr),
+      m_waveBattleSet(false), m_popToField(false) {}
+
 GfComBehaviorEnemy::~GfComBehaviorEnemy() {
-    if (pad_54e0) {
-        pad_54e0 = false;
+    if (m_inBattleLock) {
+        m_inBattleLock = false;
         if (m_field.m_sensor.m_gmkAcc.isValid()) {
             static_cast<gmk::GmkBattleLock*>(m_field.m_sensor.m_gmkAcc.m_gmk)->m_enemyCount--;
         }
@@ -834,7 +840,7 @@ void GfComBehaviorEnemy::updateInvincible() {
                 case gmk::GmkEnemy::TYPE: {
                     int lockId = m_field.m_sensor.m_info.m_lockId;
                     int lockIndex = m_field.m_sensor.m_info.m_lockIndex;
-                    if (lockId >= 0 && lockIndex >= 0 && !pad_550c) {
+                    if (lockId >= 0 && lockIndex >= 0 && !m_waveBattleSet) {
                         target = true;
                         invincible = true;
                     } else {
@@ -990,7 +996,7 @@ void GfComBehaviorEnemy::onPopped() {
                     state = static_cast<enemy::STATE_ID>(1);
                     break;
                 }
-                pad_550d = popType == 5 || popType == 6;
+                m_popToField = popType == 5 || popType == 6;
                 if (m_field.pad_37 &&
                     (isOtherMemberBattle<gmk::GmkEnemy>() || isOtherMemberBattle<gmk::GmkRoutedEnemy>())) {
                     state = static_cast<enemy::STATE_ID>(0);
@@ -1147,7 +1153,7 @@ void GfComBehaviorEnemy::procAnimCallback(GfComAsm* asmCom, const CallBackCache&
 }
 
 void GfComBehaviorEnemy::Listener::onWkStandbyLogout() {
-    m_owner->pad_54e8 = nullptr;
+    m_owner->m_standbyWork = nullptr;
 }
 // turns the object by at most the turn's step this frame toward m_info.pad_8 (about the y axis)
 template <typename T>

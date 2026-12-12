@@ -54,6 +54,10 @@ public:
     }
     static void terminateCommand();
     static bool isExistCommand(void (*func)(const GfReqParam*));
+    // Placeholder name: new on Switch 2, after isExistCommand. A member because it walks the manager's queue. What it
+    // does: true when a queued command runs func (no null-func shortcut, no small-command check);
+    // GfReqCommand::fn_7100640A90 asks it for its own exec.
+    static bool fn_71006415A0(void (*func)(const GfReqParam*));
     static const fw::UpdateInfo& getUpdateInfo();
     static bool isValid(unsigned int handle);
 

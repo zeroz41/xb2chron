@@ -54,6 +54,10 @@ public:
     // GfReqManager::addCommand returns for an 8-byte request holding (flag, value). PadBattle's "screen_shot"
     // action passes (false, 0); TitleMain::update and ChainAttackManager call it too.
     static unsigned int fn_7100640A90(bool flag, int value);
+    // Placeholder name: fn_7100640A90's exec, right after it (no symbol names it). What it does: hides the UI object
+    // the request names (none: every menu unless its flag is set), waits four frames, saves a screenshot to the
+    // album, then shows them again.
+    static void fn_7100640B10(const GfReqParam* param);
 
     static void execSave(const GfReqParam* param);
     static void execSaveOption(const GfReqParam* param);

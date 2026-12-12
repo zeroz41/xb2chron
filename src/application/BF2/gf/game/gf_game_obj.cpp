@@ -723,13 +723,13 @@ void GfGameObjEnemy::calcGenusLink(Pair& pair) {
     }
     if (GfObj* obj = GfObjUtil::getObj(pair.pad_0)) {
         GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
-        if (behavior != nullptr && behavior->pad_54e4) {
+        if (behavior != nullptr && behavior->m_triggeredBattle) {
             return;
         }
     }
     if (GfObj* obj = GfObjUtil::getObj(pair.pad_8)) {
         GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR);
-        if (behavior != nullptr && behavior->pad_54e4) {
+        if (behavior != nullptr && behavior->m_triggeredBattle) {
             return;
         }
     }

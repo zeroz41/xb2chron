@@ -42,6 +42,8 @@ public:
         float m_height;
         unsigned char m_actType;  // SDataEnemy::m_actType
     };
+    // GfComBehaviorEnemy's constructor passes none (the symbols name it)
+    GfBehaviorEnemyField(const CreateInfo* info);
     // its table's key function: disposes, then its members go (the D2 copy follows TFieldExecCmdTurn's)
     virtual ~GfBehaviorEnemyField();  // slot 0
     void create(const CreateInfo& info);

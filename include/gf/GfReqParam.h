@@ -11,6 +11,12 @@ namespace gf {
 // virtual destructor)
 class GfReqParam {};
 
+// GfReqCommand::fn_7100640A90's request (8 bytes: the flag at 0, the UI object at 4); the names are not the original's
+struct ReqScreenshotParam : public GfReqParam {
+    bool m_keepMenu;        // set: the menus stay shown (only used when no UI object is named)
+    unsigned int m_object;  // the UI object hidden for the screenshot; 0: every menu
+};
+
 // a driver's blades to set up (0xE bytes: 1.0.0's GfMenuObjBladeSet2::makeSetupBlade_Remove fills the driver,
 // then the blades at 4 to 0xC). The names are not the original's.
 class RQ_SETUP_BLADE {
