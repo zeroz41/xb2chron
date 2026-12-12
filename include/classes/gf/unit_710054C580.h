@@ -348,22 +348,76 @@ public:
     HandleSet m_otherDropItems;  // 0x70: fn_71002E1560's
 };
 
-// 8 bytes tying the watcher to the hash table (constructor fn_71005491C0; destructor fn_71005495B0)
+// 8 bytes tying the watcher to the hash table (constructor fn_71005491C0; destructor fn_71005495B0). Its code, the
+// template instances it makes and the static init are one TU (unit_710054A650; its split starts at 0x71005491C0).
 class GfWaveBattleObjLink {
 public:
+    // 0x150 bytes (constructor fn_7100549230; destructor fn_7100549600): each step (fn_7100549A20) it takes the
+    // watcher's party slots, gives each party member and the target it heads for (an enemy or a kind 1/2 gimmick) a
+    // circle, pushes the circles of members heading for one target out of that target and out of each other, and keeps
+    // each member's resulting goal position and whether it is still on its way (for 0.1 seconds). No symbol, RTTI or donor
+    // names it (the class, member and field names are not the original's).
+    class Impl {
+    public:
+        // one party member's circle (0x40 bytes, made per step on the allocator)
+        struct Member {
+            int m_slot;               // 0x0: the property's party slot
+            float m_radius;           // 0x4: 0.1 heading for a gimmick, else 1.0
+            bool m_reached;           // 0x8: within the target's circle
+            bool m_unused9;           // 0x9: (no reader)
+            bool m_fixed;             // 0xA: (no writer seen) kept in place when pushing
+            bool m_pushed;            // 0xB: moved by a neighbour this step
+            ::mm::Vec3 m_position;    // 0x10
+            ::mm::Vec3 m_start;       // 0x20
+            ::mm::Vec3 m_goal;        // 0x30
+        };
+        // one target's circle (0x20 bytes, kept per handle)
+        struct Target {
+            GF_OBJ_HANDLE* m_handle;  // 0x0
+            float m_radius;           // 0x8
+            ::mm::Vec3 m_position;    // 0x10
+        };
+        typedef std::vector<GfWaveBattleObjWatcher::Slot*, ::mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> >
+            SlotList;
+        typedef std::vector<Member*, ::mm::mtl::StlAllocator<Member*> > MemberList;
+        typedef std::unordered_map<GF_OBJ_HANDLE*, Target*, std::hash<GF_OBJ_HANDLE*>, std::equal_to<GF_OBJ_HANDLE*>,
+                                   ::mm::mtl::StlAllocator<std::pair<GF_OBJ_HANDLE* const, Target*> > >
+            TargetMap;
+        typedef std::unordered_map<GF_OBJ_HANDLE*, MemberList, std::hash<GF_OBJ_HANDLE*>, std::equal_to<GF_OBJ_HANDLE*>,
+                                   ::mm::mtl::StlAllocator<std::pair<GF_OBJ_HANDLE* const, MemberList> > >
+            GroupMap;
+
+        Impl(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleHashTable* table);
+        ~Impl();
+        // forgets every member, target and group (deleting them)
+        void fn_7100549740();
+        void fn_7100549A20(const ::fw::UpdateInfo& info);
+
+        GfAllocator* m_allocator;             // 0x0
+        GfWaveBattleObjWatcher* m_watcher;    // 0x8
+        GfWaveBattleHashTable* m_hashTable;   // 0x10
+        SlotList m_slots;                     // 0x18: the watcher's party slots this step
+        MemberList m_members;                 // 0x38
+        TargetMap m_targets;                  // 0x58
+        GroupMap m_groups;                    // 0x90: the members heading for each target
+        bool m_moving[6];                     // 0xC8: per slot: its member has not reached its target (cleared 0.1
+                                              // seconds after the last step that set it)
+        ::mm::Vec3 m_goals[6];                // 0xD0: per slot
+        float m_movingTimers[6];              // 0x130: per slot: what is left of m_moving's 0.1 seconds
+    };
+
     GfWaveBattleObjLink(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleHashTable* table);
     ~GfWaveBattleObjLink();
-    // m_impl's per-slot goal position and whether it is set (in unit_710054A650; the party property's
-    // fn_71005BB610 / fn_71005BC550 ask them for its m_slot)
+    // the slot's goal position and whether its member is still on its way (the party property's fn_71005BB610 / fn_71005BC550 ask them
+    // for its m_slot)
     const ::mm::Vec3& fn_710054A650(int slot);
     bool fn_710054A660(int slot);
-    // forward to m_impl (fn_7100549740, fn_7100549A20) and clear its 0xC8/0xCC words (code in unit_7100547F50):
     // StateExecBattle's step calls fn_7100549A00 then fn_7100549720, its onLeave tail-calls fn_71005499F0
     void fn_7100549720();
     void fn_71005499F0();
     void fn_7100549A00(const ::fw::UpdateInfo& info);
 
-    void* m_impl;  // (the name is not the original's)
+    Impl* m_impl;  // (the name is not the original's)
 };
 
 // table lbl_7100E3CD50 (0xF8 bytes): a second GfObjManager listener (constructor fn_710055AD50): it keeps the wave
