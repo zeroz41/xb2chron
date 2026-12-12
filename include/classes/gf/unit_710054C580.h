@@ -240,6 +240,11 @@ public:
     // has each of the six party slots' properties look for a target (TUnk_E3FD40::fn_71005BBD80; StateStartWave's
     // step; in unit_7100556D40's range)
     void fn_7100558C90();
+    // the elements (bit element-1) the party's members up have (in unit_7100556D40's range; the element voice)
+    unsigned int fn_7100557540();
+    // the elements (bit element-1) of the enemies up in the 30 slots from the seventh, the ORed
+    // GfComPropertyWaveEnemy::fn_71005B88B0 of those passing fn_71005B8800 (in unit_7100556D40's range)
+    unsigned int fn_71005574A0();
 
     struct Slot;
     // the slot at index, none past the 87 (GfMenuWaveSlotAdapter's members look their slot up by it)
@@ -581,21 +586,77 @@ public:
     unsigned char pad_A80[0x2580];
 };
 
+// Switch 2 only (Mercenaries Plus): 0x48 bytes at GfWaveBattleSoundCtrl's 0x18 (constructor fn_710056EDD0 takes the
+// allocator, the watcher and the sound control). It calls out the party's element advantage: per element 1-8 of the
+// enemies up (the watcher's fn_71005574A0 mask) it keeps the time since that element showed up, and once it is 4 s
+// old and a party member has the countering element (fn_7100557540) it requests that element's voice (ids 6-13).
+// No symbol, RTTI or donor names it or its fields (the names are not the original's).
+class GfWaveBattleElementVoice {
+public:
+    // the time an enemy element has been up (0x8 bytes, a map value; constructor fn_710056EDC0 takes the element)
+    struct Element {
+        explicit Element(unsigned char element);
+        unsigned char m_element;
+        float m_time;
+    };
+
+    GfWaveBattleElementVoice(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher, GfWaveBattleSoundCtrl* owner);
+    // the per-frame step (GfWaveBattleSoundCtrl::fn_710056F980 passes the frame's delta time)
+    void fn_710056EE00(float deltaTime);
+
+    GfWaveBattleObjWatcher* m_watcher;  // 0x0
+    GfWaveBattleSoundCtrl* m_owner;     // 0x8
+    // 0x10: the enemy elements up and their times, by element
+    std::unordered_map<unsigned char, Element, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                       ::mm::mtl::StlAllocator<std::pair<const unsigned char, Element> > >
+        m_elements;
+};
+
 // 0xD0 bytes with a SoundHandle (constructor fn_710056F4C0 takes the allocator and the watcher; destructor
-// fn_710056F760)
+// fn_710056F760): plays the mercenary voices of the 34-entry table lbl_7100E3CE38 by id, one at a time by priority,
+// some once per battle, some no more often than their group's interval
 class GfWaveBattleSoundCtrl {
 public:
+    // a voice group's wait: the time since one of its voices played and how long the group waits (0x8 bytes, a map
+    // value; constructor fn_710056F4B0; the names are not the original's)
+    struct Interval {
+        explicit Interval(float interval);
+        float m_time;
+        float m_interval;
+    };
+    // a voice of the table: its path, whether it plays once per battle, its priority (a voice cuts a playing one
+    // of lower priority) and its group (the group waits, 0 for none); 0x10 bytes (the names are not the original's)
+    struct VoiceInfo {
+        const char* m_name;
+        bool m_once;
+        signed char m_priority;
+        unsigned char m_group;
+    };
+
     GfWaveBattleSoundCtrl(GfAllocator* allocator, GfWaveBattleObjWatcher* watcher);
     ~GfWaveBattleSoundCtrl();
-    // GfGameWaveBattle::fn_710054D0E0 calls it second
+    // GfGameWaveBattle::fn_710054D0E0 calls it second: forgets the voices played once and restarts the group waits
     void fn_710056F860();
     // a sound request by id (in its range, unit_710056EE00; it may stop the playing voice first); true once made.
     // unit_71005BA290's TUnk_E3FD88 asks 25 and 26
     bool fn_710056F260(int id);
-    // the end-wave and exec-battle states' steps call it with the frame's info (in unit_710056EE00's range)
-    void fn_710056F980(const ::fw::UpdateInfo& info);
+    // whether voice id may play: not yet played if it plays once, its group's wait over
+    bool fn_710056FA00(unsigned char id);
+    // the per-frame step (the end-wave and exec-battle states' steps pass the frame's info): the element voice,
+    // then the group waits
+    void fn_710056F980(const fw::UpdateInfo& info);
 
-    unsigned char pad_0[0xD0];
+    SoundHandle m_handle;            // 0x0: the voice playing
+    unsigned char m_playingId;       // 0x10: its id, 0 for none
+    GfWaveBattleElementVoice m_elementVoice;  // 0x18
+    // 0x60: the once-only voices already played
+    std::unordered_set<unsigned char, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                       ::mm::mtl::StlAllocator<unsigned char> >
+        m_played;
+    // 0x98: the voice groups' waits, by group
+    std::unordered_map<unsigned char, Interval, std::hash<unsigned char>, std::equal_to<unsigned char>,
+                       ::mm::mtl::StlAllocator<std::pair<const unsigned char, Interval> > >
+        m_intervals;
 };
 
 // 0x38 bytes: plays sound effects (bdat "volume"; constructor fn_71005710E0 takes the GfGameWaveBattle; destructor
