@@ -69,6 +69,9 @@ public:
     static void fn_710018D580(VibrationID id);
     // the control pad's vibration (2.0.0's playVibration, 0x71001C89A8, has the same body)
     static void playVibration(const ml::PadVibrationInfo& info);
+    // Switch 2 only (no symbol names it): playVibration on control pad slot slot's pad (the wave battle's party
+    // members vibrate their own pads: gf::GfWaveBattleObjWatcher::fn_71005580A0)
+    static void fn_710018D640(int slot, const ml::PadVibrationInfo& info);
     // the control pad's data of pad padNo for this frame (m_nullPad's without a manager)
     static const PadData& getControlPadData(int padNo);
 

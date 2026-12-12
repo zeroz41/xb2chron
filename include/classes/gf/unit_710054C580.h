@@ -228,6 +228,24 @@ public:
     // takes target as the current target (in its range, unit_7100556D40; -1: none); unit_71005BA290's pad listener
     // passes its property's target on pad enable and -1 on reset_target
     void fn_7100558C20(GF_OBJ_HANDLE* target);
+    // while it is active, shows or hides handle's party member (TUnk_E3FD40::fn_71005BCBC0; bit 0x400 of its m_state
+    // set while hidden); GfWaveBattleArtsScene::fn_71005467C0 calls it
+    void fn_7100558B80(GF_OBJ_HANDLE* handle, bool on);
+    // while it is active, removes the two effects of each of the six party slots' properties (TUnk_E3FD40::
+    // fn_71005BCCF0, fn_71005BCD30); GfWaveBattleArtsScene::fn_71005467C0 calls it
+    void fn_7100557F90();
+    // when handle's enemy setup asks for it (GfObjSetupEnemy::m_partyVoice), each of the six party slots' properties
+    // may call out (TUnk_E3FD40::fn_71005BC700); fn_7100558D50 calls it
+    void fn_7100559470(GF_OBJ_HANDLE* handle);
+    // keeps handle in the first free one of slots 67..76 (its index the slot's id) when its gimmick is of kind 3,
+    // unless one of them holds it already (GfWaveBattleObjListener::fn_710055B090's form); listenerGfObj calls it
+    void fn_7100559570(GF_OBJ_HANDLE* handle);
+    // the same for a gimmick of kind 0x12 in slots 77..86
+    void fn_7100559740(GF_OBJ_HANDLE* handle);
+    // listenerGfObj's for an object of kind 5 (event 1): an enemy setup made as kind 7 or 8 has the party call out
+    // (fn_7100559470) and takes the first free one of the enemy slots 6..35 (an enemy blade: 36..65) unless one holds
+    // handle; only the handle is kept (event 2 fills the property)
+    void fn_7100558D50(GF_OBJ_HANDLE* handle);
     // false while one of the 30 slots from the seventh holds a handle whose property passes fn_71005B8800, true
     // otherwise or while it is not active (unit_7100556D40's range; GmkMplus::fn_71006AC180 calls it on
     // GfGameWaveBattle::fn_710054D630's result)
