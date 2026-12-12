@@ -27,10 +27,15 @@
 #include "gf/GfDataBlade.h"
 #include "gf/GfMenuObjUtil.h"
 #include "classes/gf/unit_7100566080.h"
+#include "classes/gf/GfMenuBladeList.h"
 #include <algorithm>
 #include <cstring>
 
 namespace gf {
+
+// the attribute each attribute pairs with (fn_7100563860, fn_71005640A0, fn_7100564BE0; the name is not the
+// original's: lbl_7100C321B4)
+static const unsigned char s_pairAttribute[9] = {0, 2, 1, 6, 5, 4, 3, 8, 7};
 
 void fn_710055FFC0(unsigned int mission, unsigned int mapJump) {
     GfBdatMP* mp = mm::mtl::PtrSingleton<GfBdatMP>::sys();
@@ -216,6 +221,61 @@ bool fn_7100562200(unsigned int row, GfMenuBladeList* bladeList, unsigned int* d
     return true;
 }
 
+bool fn_7100562260(unsigned int row, GfMenuBladeList* bladeList, GfMenuBladeList* out) {
+    out->clear();
+    GfMenuBladeList list;
+    for (const MenuBladeInfo& info : bladeList->m_list) {
+        if (info.m_blade != 0 && !GfDataBlade::isCommonBlade(info.m_blade)) {
+            list.addContents(info);
+        }
+    }
+    MissionBladeEntries entries;
+    if (!fn_7100562580(&list, entries)) {
+        return false;
+    }
+    MissionBladeIndices role2;
+    MissionBladeIndices role1;
+    MissionBladeIndices role3;
+    if (!fn_71005628A0(row, entries, role2, role1, role3, &list, true)) {
+        return false;
+    }
+    for (unsigned int index : role2) {
+        out->addContents(list.getContents(entries[index].m_index));
+    }
+    for (unsigned int index : role1) {
+        out->addContents(list.getContents(entries[index].m_index));
+    }
+    for (unsigned int index : role3) {
+        out->addContents(list.getContents(entries[index].m_index));
+    }
+    return out->getSize() != 0;
+}
+
+// marks the first two listed blades whose attributes pair (s_pairAttribute), unless one is marked already (inlined
+// into fn_71005640A0 and fn_7100563860; the name is not the original's)
+static void markAttributePairs(MissionBladeEntries& entries, const MissionBladeIndices& list) {
+    for (unsigned int index : list) {
+        if (entries[index].m_attrPair) {
+            return;
+        }
+    }
+    for (unsigned int index : list) {
+        MissionBladeEntry& entry = entries[index];
+        unsigned char pair = s_pairAttribute[GfDataBlade::getAttribute(entry.m_blade)];
+        for (unsigned int otherIndex : list) {
+            if (index == otherIndex) {
+                continue;
+            }
+            MissionBladeEntry& other = entries[otherIndex];
+            if (pair == GfDataBlade::getAttribute(other.m_blade)) {
+                entry.m_attrPair = true;
+                other.m_attrPair = true;
+                return;
+            }
+        }
+    }
+}
+
 float fn_7100563C00() {
     Bdat::uVal value;
     value.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_MP_Common_Difficulty), "Value", 18, 8);
@@ -306,6 +366,37 @@ unsigned int fn_7100563D80(const GfRequestBladeData& data, const GfWaveBattleMov
         }
     }
     return count;
+}
+
+void fn_71005640A0(unsigned int row, MissionBladeEntries& entries, MissionBladeIndices& role2,
+                   MissionBladeIndices& role1, MissionBladeIndices& role3, int role, unsigned int index,
+                   bool mark) {
+    MissionBladeIndices* list;
+    if (role == 2) {
+        list = &role2;
+    } else if (role == 1) {
+        list = &role1;
+    } else {
+        list = &role3;
+    }
+    entries[index].m_selected = true;
+    list->push_back(index);
+    if (GfMenuObjUtil::isBladeHana(entries[index].m_blade)) {
+        for (MissionBladeEntry& entry : entries) {
+            if (GfMenuObjUtil::isBladeHana(entry.m_blade)) {
+                entry.m_blocked = true;
+            }
+        }
+    }
+    if (mark && role2.size() + role1.size() + role3.size() >= 2) {
+        MissionBladeIndices all;
+        all.insert(all.end(), role2.begin(), role2.end());
+        all.insert(all.end(), role1.begin(), role1.end());
+        all.insert(all.end(), role3.begin(), role3.end());
+        fn_7100565AC0(row, entries, all);
+        markAttributePairs(entries, all);
+        fn_7100565CE0(entries, all);
+    }
 }
 
 void fn_7100565AC0(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& list) {

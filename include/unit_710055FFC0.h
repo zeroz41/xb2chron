@@ -28,7 +28,8 @@ struct MissionBladeEntry {
     bool m_combo;          // 0x11: one of a blade combination row whose blades are all listed (fn_7100565CE0)
     bool m_attrPair;       // 0x12: another listed blade has an attribute of its pair (fn_7100563860)
     bool m_missionSkill;   // 0x13: has one of the mission's field skills (fn_7100565AC0)
-    bool m_blocked;        // 0x14: cleared for every Hana blade when a Hana blade leaves its list
+    bool m_blocked;        // 0x14: set for every Hana blade when a Hana blade joins a list (fn_71005640A0), cleared
+                           // when one leaves it (fn_71005643E0)
 };
 typedef std::vector<MissionBladeEntry, mm::mtl::StlAllocator<MissionBladeEntry> > MissionBladeEntries;
 // the indices (into a MissionBladeEntries) of the blades of one role
@@ -61,6 +62,19 @@ bool fn_7100560810(mm::mtl::FixedVector<fw::EffectPack*, 8>& packs, GfObj* obj, 
 short fn_7100560C00(unsigned int gimmick, unsigned short skill);
 // MP_MissionList's "Difficulty" of the row into *difficulty; true
 bool fn_7100562200(unsigned int row, GfMenuBladeList* bladeList, unsigned int* difficulty);
+// fills out with the blades of bladeList (blade 0 and common blades left out) that fn_71005628A0 picks for
+// MP_MissionList row, role 2 first, then role 1, then role 3; false when none is picked (GfMenuObjMnu308
+// MercenaryPlusForm::UnitListener passes its m_pairList and m_unitBlades)
+bool fn_7100562260(unsigned int row, GfMenuBladeList* bladeList, GfMenuBladeList* out);
+// one MissionBladeEntry per blade of bladeList (power = the mean of its normal attack's min and max damage over its
+// role's MP_Common_Difficulty "Value" (rows 14, 13, 15), plus its trust rank times "Value" 16, plus "Value" 17),
+// sorted by power, strongest first; false for an empty list
+bool fn_7100562580(const GfMenuBladeList* bladeList, MissionBladeEntries& entries);
+// picks the blades of entries for MP_MissionList row into the three role lists (2, 1, 3): Hana blades dropped unless
+// a Hana mercenary team (1005..1007) is active, at most six, each role filled, then rated (fn_7100563860) and
+// improved (not written; the last parameter's meaning is not known)
+bool fn_71005628A0(unsigned int row, MissionBladeEntries& entries, MissionBladeIndices& role2,
+                   MissionBladeIndices& role1, MissionBladeIndices& role3, GfMenuBladeList* bladeList, bool flag);
 // a rate (percent) and a message id for the row and the blades
 bool fn_71005633C0(unsigned int row, GfMenuBladeList* bladeList, float* rate, unsigned int* message);
 float fn_7100563C00();  // MP_Common_Difficulty's "Value" of row 18 (a float; table 504)
@@ -73,11 +87,30 @@ bool fn_7100563C40(unsigned int row, const GfWaveBattleMoverCtrl::Settings* sett
 // blade power (2), race (3), gender (4), arts and its level (5), field skill and its level (6), attribute (7); the
 // wave version of GfMenuObjUtil::getMissionCondBladeCount
 unsigned int fn_7100563D80(const GfRequestBladeData& data, const GfWaveBattleMoverCtrl::Settings* settings);
+// puts entries[index] into role's list (role2 for 2, role1 for 1, role3 otherwise) and selects it (a Hana blade blocks
+// every Hana blade); with mark and two or more blades listed, marks their mission skills (fn_7100565AC0), attribute
+// pairs and blade combination (fn_7100565CE0) (the parameter names are not the original's)
+void fn_71005640A0(unsigned int row, MissionBladeEntries& entries, MissionBladeIndices& role2,
+                   MissionBladeIndices& role1, MissionBladeIndices& role3, int role, unsigned int index,
+                   bool mark);
 // takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) that has no bonus mark (combo,
 // attribute pair, mission skill) out of it and unselects it (a Hana blade unblocks every Hana blade); false when
 // there is none (not written: 48 words, loop induction form, lane q5c wip)
 bool fn_71005643E0(MissionBladeEntries& entries, MissionBladeIndices& role2, MissionBladeIndices& role1,
                    MissionBladeIndices& role3, int role);
+// swaps entries[index] in: takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) without
+// a bonus mark (combo, attribute pair, mission skill) out of it and puts entries[index]'s m_index into the list of
+// its role; true when the success rate (fn_7100563860) then ranks rank or better (1 best .. 5, MP_Common_Difficulty
+// "Value" 1..4); false when no blade can leave (the parameter names are not the original's)
+bool fn_7100564520(unsigned int row, MissionBladeEntries& entries, MissionBladeIndices& role2,
+                   MissionBladeIndices& role1, MissionBladeIndices& role3, int role, unsigned int index,
+                   unsigned int rank);
+// unless a blade of list has a mission skill mark: the first unselected, unblocked blade with one of MP_MissionList
+// row's field skills (fn_7100566080) takes the place of a blade of its role without a bonus mark (fn_71005643E0;
+// list's combo and attribute pair marks are cleared first) and is added with marks (fn_71005640A0); true when one
+// was (the parameter names are not the original's)
+bool fn_7100564840(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& list,
+                   MissionBladeIndices& role2, MissionBladeIndices& role1, MissionBladeIndices& role3);
 // the success rate (percent) of MP_MissionList row with the blades of the three role lists into *rate: their powers
 // sum, times MP_Common_Difficulty "Value" 11 when two of them have paired attributes and "Value" 12 when they make a
 // blade combination (fn_7100565AC0 marks their mission skills), over six times the row's "DifficultyReference";
