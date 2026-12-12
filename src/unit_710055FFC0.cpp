@@ -251,6 +251,119 @@ bool fn_7100562260(unsigned int row, GfMenuBladeList* bladeList, GfMenuBladeList
     return out->getSize() != 0;
 }
 
+// MP_Common_Difficulty's float "Value" of row (the helper's name is not the original's)
+static inline float difficultyValue(unsigned char* fp, int row) {
+    Bdat::uVal value;
+    value.ulong = Bdat::getValCheck(fp, "Value", row, 8);
+    return value.real;
+}
+
+// the MP_Common_Difficulty "Value" a blade's attack is divided by for its role (rows 14, 13, 15 for roles 1..3; the
+// helper's name is not the original's)
+static inline float roleValue(unsigned char* fp, unsigned int role) {
+    switch (role) {
+    case 1: return difficultyValue(fp, 14);
+    case 2: return difficultyValue(fp, 13);
+    case 3: return difficultyValue(fp, 15);
+    }
+    return 0.0f;
+}
+
+bool fn_7100562580(const GfMenuBladeList* bladeList, MissionBladeEntries& entries) {
+    if (bladeList->getSize() == 0) {
+        return false;
+    }
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MP_Common_Difficulty);
+    for (unsigned int i = 0; i < bladeList->getSize(); i++) {
+        unsigned int blade = bladeList->getContents(i).m_blade;
+        float attack;
+        {
+            DataParamAcc acc(4, blade, GimmickType(0));
+            unsigned int min = acc.getNorAtkDmgMin(true);
+            unsigned int max = acc.getNorAtkDmgMax(true);
+            attack = static_cast<float>((min + max) / 2) / roleValue(fp, GfDataBlade::getRole(blade));
+        }
+        float base = difficultyValue(fp, 17);
+        float trust = static_cast<float>(GfDataBlade::getTrustRank(blade)) * difficultyValue(fp, 16);
+        MissionBladeEntry entry = {};
+        entry.m_blade = blade;
+        entry.m_index = i;
+        entry.m_role = GfDataBlade::getRole(blade);
+        entry.m_power = attack + trust + base;
+        entries.emplace_back(entry);
+    }
+    std::sort(entries.begin(), entries.end(),
+              [](const MissionBladeEntry& a, const MissionBladeEntry& b) { return a.m_power > b.m_power; });
+    return entries.size() != 0;
+}
+
+bool fn_71005633C0(unsigned int row, GfMenuBladeList* bladeList, float* rate, unsigned int* message) {
+    MissionBladeEntries entries;
+    if (!fn_7100562580(bladeList, entries)) {
+        return false;
+    }
+    MissionBladeIndices role2;
+    MissionBladeIndices role1;
+    MissionBladeIndices role3;
+    for (unsigned int i = 0; i < static_cast<unsigned int>(entries.size()); i++) {
+        MissionBladeIndices* list;
+        switch (entries[i].m_role) {
+        case 2: list = &role2; break;
+        case 1: list = &role1; break;
+        default: list = &role3; break;
+        }
+        list->push_back(i);
+    }
+    if (!fn_7100563860(row, entries, role2, role1, role3, rate)) {
+        return false;
+    }
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MP_Common);
+    unsigned char* difficultyFp = GfDataBdat::getFP(BDAT_MP_Common_Difficulty);
+    unsigned int count = bladeList->getSize();
+    bool lacking = role2.size() == 0 || role3.size() == 0;
+    int limitRow = 0;
+    switch (count) {
+    case 1: limitRow = 5; break;
+    case 2: limitRow = 6; break;
+    case 3: limitRow = 7; break;
+    case 4: limitRow = 8; break;
+    case 5:
+        if (lacking) {
+            limitRow = 9;
+        }
+        break;
+    case 6:
+        if (lacking) {
+            limitRow = 10;
+        }
+        break;
+    }
+    float limit = limitRow != 0 ? difficultyValue(difficultyFp, limitRow) : 1.0f;
+    float value;
+    if (limit != 1.0f) {
+        float max = limit * 100.0f;
+        value = max < *rate ? max : *rate;
+    } else {
+        float max = fn_7100563C00();
+        value = max < *rate ? max : *rate;
+    }
+    *rate = value;
+    int messageRow = 0;
+    if (count < 4) {
+        messageRow = 0x43;
+    } else if (role3.size() == 0) {
+        messageRow = 0x44;
+    } else if (role2.size() == 0) {
+        messageRow = 0x45;
+    } else if (*rate < 100.0f) {
+        messageRow = 0x43;
+    } else if (count != 4) {
+        messageRow = 0x42;
+    }
+    *message = messageRow != 0 ? Bdat::getValCheckU16(fp, "Value", messageRow) : 0;
+    return count != 0;
+}
+
 // marks the first two listed blades whose attributes pair (s_pairAttribute), unless one is marked already (inlined
 // into fn_71005640A0 and fn_7100563860; the name is not the original's)
 static void markAttributePairs(MissionBladeEntries& entries, const MissionBladeIndices& list) {
@@ -274,6 +387,47 @@ static void markAttributePairs(MissionBladeEntries& entries, const MissionBladeI
             }
         }
     }
+}
+
+bool fn_7100563860(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& role2,
+                   const MissionBladeIndices& role1, const MissionBladeIndices& role3, float* rate) {
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MP_Common_Difficulty);
+    MissionBladeIndices all;
+    all.insert(all.end(), role2.begin(), role2.end());
+    all.insert(all.end(), role1.begin(), role1.end());
+    all.insert(all.end(), role3.begin(), role3.end());
+    bool result = all.size() != 0;  // size() and not empty(): the original compares end with begin
+    if (result) {
+        fn_7100565AC0(row, entries, all);
+        markAttributePairs(entries, all);
+        fn_7100565CE0(entries, all);
+        float pairRate = 1.0f;
+        for (unsigned int index : all) {
+            if (entries[index].m_attrPair == true) {
+                pairRate = difficultyValue(fp, 11);
+                break;
+            }
+        }
+        float comboRate = 1.0f;
+        for (unsigned int index : all) {
+            if (entries[index].m_combo == true) {
+                comboRate = difficultyValue(fp, 12);
+                break;
+            }
+        }
+        float power = 0.0f;
+        for (unsigned int index : all) {
+            power += entries[index].m_power;
+        }
+        unsigned short reference =
+            Bdat::getValCheckU16(GfDataBdat::getFP(BDAT_MP_MissionList), "DifficultyReference", row);
+        float value = comboRate * (pairRate * power);
+        if (value <= 0.0f) {
+            value = 1.0f;
+        }
+        *rate = value / static_cast<float>(reference * 3 * 2) * 100.0f;
+    }
+    return result;
 }
 
 float fn_7100563C00() {
@@ -397,6 +551,68 @@ void fn_71005640A0(unsigned int row, MissionBladeEntries& entries, MissionBladeI
         markAttributePairs(entries, all);
         fn_7100565CE0(entries, all);
     }
+}
+
+// the rank of a success rate: 1 from MP_Common_Difficulty "Value" 1 on, 2 from "Value" 2, 3 from "Value" 3, 4 from
+// "Value" 4, else 5 (the helper's name is not the original's)
+static inline unsigned int rateRank(float rate) {
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MP_Common_Difficulty);
+    if (rate >= difficultyValue(fp, 1)) {
+        return 1;
+    }
+    if (rate >= difficultyValue(fp, 2)) {
+        return 2;
+    }
+    if (rate >= difficultyValue(fp, 3)) {
+        return 3;
+    }
+    if (rate >= difficultyValue(fp, 4)) {
+        return 4;
+    }
+    return 5;
+}
+
+bool fn_7100564520(unsigned int row, MissionBladeEntries& entries, MissionBladeIndices& role2,
+                   MissionBladeIndices& role1, MissionBladeIndices& role3, int role, unsigned int index,
+                   unsigned int rank) {
+    MissionBladeIndices* plist;
+    if (role == 2) {
+        plist = &role2;
+    } else if (role == 1) {
+        plist = &role1;
+    } else {
+        plist = &role3;
+    }
+    MissionBladeIndices& list = *plist;
+    if (list.size() == 0) {
+        return false;
+    }
+    int i;
+    for (i = list.size() - 1; i >= 0; i--) {
+        MissionBladeEntry& leaving = entries[list[i]];
+        if (!leaving.m_combo && !leaving.m_attrPair && !leaving.m_missionSkill) {
+            break;
+        }
+    }
+    if (i < 0) {
+        return false;
+    }
+    list.erase(list.begin() + i);
+    MissionBladeEntry& entry = entries[index];
+    MissionBladeIndices* addList;
+    if (entry.m_role == 2) {
+        addList = &role2;
+    } else if (entry.m_role == 1) {
+        addList = &role1;
+    } else {
+        addList = &role3;
+    }
+    addList->push_back(entry.m_index);
+    float rate = 0.0f;
+    if (!fn_7100563860(row, entries, role2, role1, role3, &rate)) {
+        return false;
+    }
+    return rateRank(rate) <= rank;
 }
 
 void fn_7100565AC0(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& list) {

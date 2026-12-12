@@ -95,7 +95,7 @@ void fn_71005640A0(unsigned int row, MissionBladeEntries& entries, MissionBladeI
                    bool mark);
 // takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) that has no bonus mark (combo,
 // attribute pair, mission skill) out of it and unselects it (a Hana blade unblocks every Hana blade); false when
-// there is none (not written: 48 words, loop induction form, lane q5c wip)
+// there is none (not written: 1 instruction off, tbnz vs cmp #1 on m_missionSkill, lane q5e wip)
 bool fn_71005643E0(MissionBladeEntries& entries, MissionBladeIndices& role2, MissionBladeIndices& role1,
                    MissionBladeIndices& role3, int role);
 // swaps entries[index] in: takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) without
@@ -114,7 +114,7 @@ bool fn_7100564840(unsigned int row, MissionBladeEntries& entries, const Mission
 // the success rate (percent) of MP_MissionList row with the blades of the three role lists into *rate: their powers
 // sum, times MP_Common_Difficulty "Value" 11 when two of them have paired attributes and "Value" 12 when they make a
 // blade combination (fn_7100565AC0 marks their mission skills), over six times the row's "DifficultyReference";
-// false (rate untouched) without blades (not written: 15 words of register choice, lane q5c wip)
+// false (rate untouched) without blades
 bool fn_7100563860(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& role2,
                    const MissionBladeIndices& role1, const MissionBladeIndices& role3, float* rate);
 // marks the listed blades that have one of MP_MissionList row's field skills (fn_7100566080), unless one is
