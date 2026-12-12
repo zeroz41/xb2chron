@@ -96,6 +96,22 @@ void MinigameUpdatableObject::myinit(ui::UIObjectAcc* acc) {
     memObj.updateMemBufer();
 }
 
+void MinigameUpdatableObject::res_load() {
+    m_resource = fw::CommonResource::request(gf::getAllocator(gf::ALLOCATOR(10)), "minigame/tora.bin", 10, false);
+    fw::SoundResource::SetupInfo info;
+    info.maxSound = 0x80;
+    info.category = 5;
+    info.priority = 0;
+    m_sound = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), "sound/se/minigame.xsp", info,
+                                         static_cast<fw::LOAD_PRIO>(10));
+    if (m_sound != nullptr) {
+        mm::mtl::FixStr<128> name(m_sound->m_path);
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->fn_7100197380(name);
+        name += ".bnk";
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->fn_71001987C0(name.m_str, 0);
+    }
+}
+
 void MinigameUpdatableObject::update(fw::UpdateInfo const&) {
     if (ml::DevGraph::fn_7100B86990() && !ml::DevGraph::fn_7100B869B0()) {
         return;

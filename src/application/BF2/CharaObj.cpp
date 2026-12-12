@@ -3035,11 +3035,13 @@ ObjectChara* ObjectManager::getChara(unsigned int id) {
     updateCurrent();
     Object* category = m_current->m_categories[0];
     if (category) {
-        for (Object* obj = category->m_child; obj; obj = obj->m_next) {
-            if (id-- == 0) {
-                return static_cast<ObjectChara*>(obj);
-            }
+        Object* obj = category->m_child;
+        if (id != 0 && obj != nullptr) {
+            do {
+                obj = obj->m_next;
+            } while (obj != nullptr && --id != 0);
         }
+        return static_cast<ObjectChara*>(obj);
     }
     return nullptr;
 }
@@ -3289,6 +3291,8 @@ Object* Object::searchByPath(const char* path) {
     }
     return nullptr;
 }
+
+CamHands::CamHands(bool focal) : CamBase(focal), m_flags(0) {}
 
 void CamHands::update(const FrameInfo& info) {
     float step = info.m_step;
@@ -4021,14 +4025,15 @@ void CharaObj::turnRot(const mm::Vec3& rot, EVT_rotcvtype type, float time) {
     param.val(3).setF32(rot.z);
     param.val(4).setS32(type);
     param.val(5).setF32(time);
-    CmdQueue<8, 0>* queue = &m_cmdQueue0;
     if (type == 0) {
         if (m_cmdQueue0.contains(&m_turnRot)) {
             m_cmdQueue0.erase(&m_turnRot);
         }
-        queue = &m_cmdQueue1;
+        m_cmdQueue1.push_back(&m_turnRot, param);
+        m_modelState.m_cpu->m_value.m_bits |= 0x100;
+    } else {
+        m_cmdQueue0.push_back(&m_turnRot, param);
     }
-    queue->push_back(&m_turnRot, param);
 }
 
 void CharaObj::linerRot(const mm::Vec3& rot, float time, CV_TYPE cvType) {
@@ -5217,7 +5222,7 @@ ObjectEffect::ObjectEffect(const char* name)
     m_mountPos = mm::Vec3::zero;
     m_mountFlag = false;
     m_mountType = (EVT_attachtype)0;
-    m_mountMtx = mm::Mat44::identity;
+    m_mountMtx = mm::Mat44(mm::Mat44::identity);
     pad_150 = false;
     pad_190 = 0;
 }
@@ -5647,33 +5652,35 @@ gf::GF_OBJ_HANDLE* ObjectList::getBladeByDriver(unsigned int driverId) {
 }
 
 Object* ObjectList::createCamera(const char* name, unsigned int id) {
-    Object* result = nullptr;
     if (id < m_counts[1]) {
-        for (Object* obj = m_categories[1]->m_child; obj; obj = obj->m_next) {
-            if (id-- == 0) {
-                result = obj;
-                break;
-            }
+        Object* obj = m_categories[1]->m_child;
+        if (id == 0) {
+            return obj;
         }
-    } else {
-        ObjectCamera* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
-            ObjectCamera(name, id);
-        Object* parent = m_categories[1];
-        if (parent->m_child == nullptr) {
-            parent->m_child = obj;
-        } else {
-            Object* last = parent->m_child;
-            while (last->m_next) {
-                last = last->m_next;
-            }
-            last->m_next = obj;
+        if (obj == nullptr) {
+            return nullptr;
         }
-        m_counts[1]++;
-        mm::mtl::Singleton<BouManager>::getPtr()->m_callbacks.push_back(obj);
-        m_active = obj;
-        result = obj;
+        do {
+            obj = obj->m_next;
+        } while (obj != nullptr && --id != 0);
+        return obj;
     }
-    return result;
+    ObjectCamera* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
+        ObjectCamera(name, id);
+    Object* parent = m_categories[1];
+    if (parent->m_child == nullptr) {
+        parent->m_child = obj;
+    } else {
+        Object* last = parent->m_child;
+        while (last->m_next) {
+            last = last->m_next;
+        }
+        last->m_next = obj;
+    }
+    m_counts[1]++;
+    mm::mtl::Singleton<BouManager>::getPtr()->m_callbacks.push_back(obj);
+    m_active = obj;
+    return obj;
 }
 
 Object* ObjectList::createEffect(const char* name) {
@@ -5696,32 +5703,34 @@ Object* ObjectList::createEffect(const char* name) {
 }
 
 Object* ObjectList::createLight(const char* name, unsigned int id) {
-    Object* result = nullptr;
     if (id < m_counts[3]) {
-        for (Object* obj = m_categories[3]->m_child; obj; obj = obj->m_next) {
-            if (id-- == 0) {
-                result = obj;
-                break;
-            }
+        Object* obj = m_categories[3]->m_child;
+        if (id == 0) {
+            return obj;
         }
-    } else {
-        ObjectLight* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
-            ObjectLight(name, id);
-        Object* parent = m_categories[3];
-        if (parent->m_child == nullptr) {
-            parent->m_child = obj;
-        } else {
-            Object* last = parent->m_child;
-            while (last->m_next) {
-                last = last->m_next;
-            }
-            last->m_next = obj;
+        if (obj == nullptr) {
+            return nullptr;
         }
-        m_counts[3]++;
-        m_active = obj;
-        result = obj;
+        do {
+            obj = obj->m_next;
+        } while (obj != nullptr && --id != 0);
+        return obj;
     }
-    return result;
+    ObjectLight* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
+        ObjectLight(name, id);
+    Object* parent = m_categories[3];
+    if (parent->m_child == nullptr) {
+        parent->m_child = obj;
+    } else {
+        Object* last = parent->m_child;
+        while (last->m_next) {
+            last = last->m_next;
+        }
+        last->m_next = obj;
+    }
+    m_counts[3]++;
+    m_active = obj;
+    return obj;
 }
 
 void ObjectList::setActivePath(const char* path) {
@@ -5789,9 +5798,11 @@ void ObjectManager::updateCurrent() {
         return;
     }
     m_current = searchScene(m_sceneName.m_str);
-    if (!m_current) {
-        m_current = createScene(m_sceneName.m_str);
+    if (m_current) {
+        m_currentName = m_sceneName;
+        return;
     }
+    m_current = createScene(m_sceneName.m_str);
     if (m_current) {
         m_currentName = m_sceneName;
     }
@@ -6866,7 +6877,21 @@ void ResPackManager::load(mtl::ALLOC_HANDLE handle, const char* name, IResPackEv
 // form gives yet, while the copies Singleton<ResManager>::getPtr inlines (EffectPlayEva::update) match this one
 ResPackManager::ResPackManager() {}
 
-ResManager::ResManager() : pad_0x18(0), pad_0x10b8(0), pad_0x10bc(0) {}
+ResManager::ResManager() : m_reserved18(0), m_loadingCount(0), m_debugScroll(0) {}
+
+void ResManager::clear() {
+    for (Item** it = m_entries.begin(); it != m_entries.end(); ++it) {
+        Item* item = *it;
+        if (item->m_res != nullptr && item->m_res->m_RefCount == 1) {
+            mm::mtl::PtrSingleton<gf::GfAssetManager>::sys()->releaseRefResource(item->m_data);
+        }
+        delete item;
+    }
+    m_entries.clear();
+    m_packManager.clear();
+    m_loadingCount = 0;
+    m_debugScroll = 0;
+}
 
 void ResManager::update() {
     if (m_packManager.isLoading()) {
@@ -6892,7 +6917,7 @@ void ResManager::load(const char* name, IResEvent* event, bool packOnly) {
             Item(name, event, packOnly, static_cast<RES_RESULT_TYPE>(0), nullptr, 0, false);
         m_entries.push_back(item);
     }
-    pad_0x10b8++;
+    m_loadingCount++;
 }
 
 void ResManager::OnPackEvent(const IResPackEvent::PARAM& param) {
@@ -8092,6 +8117,20 @@ void ScriptCamFollowPos::doit(const event::Param& param) {
     }
 }
 
+void ScriptCamFollowPos::undo(const event::Param&) {
+    ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
+    if (obj != 0) {
+        CamObj* cam = obj->m_cam;
+        bool follow = m_prevFollow;
+        cam->changeActive(&cam->m_hands);
+        if (follow) {
+            cam->m_hands.m_flags |= 1;
+        } else {
+            cam->m_hands.m_flags &= ~1;
+        }
+    }
+}
+
 void ScriptCamFollowTar::doit(const event::Param& param) {
     ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
     if (obj != 0) {
@@ -8100,6 +8139,20 @@ void ScriptCamFollowTar::doit(const event::Param& param) {
         m_prevFollow = (cam->m_hands.m_flags & 1) != 0; // bit 0 (the position flag) here too, as the original reads it
         bool follow = param.val(0).getBool();
         cam = obj->m_cam;
+        cam->changeActive(&cam->m_hands);
+        if (follow) {
+            cam->m_hands.m_flags |= 2;
+        } else {
+            cam->m_hands.m_flags &= ~2;
+        }
+    }
+}
+
+void ScriptCamFollowTar::undo(const event::Param&) {
+    ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
+    if (obj != 0) {
+        CamObj* cam = obj->m_cam;
+        bool follow = m_prevFollow;
         cam->changeActive(&cam->m_hands);
         if (follow) {
             cam->m_hands.m_flags |= 2;
@@ -8887,19 +8940,19 @@ bool UIManager::openRewardUI(unsigned int id) {
         opened = gf::GfMenuObjBalloon::openGetItem(m_rewardContext, param);
         m_openFlags |= 0x80;
     }
-    if (!opened || m_rewardContext->isTerm()) {
-        mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), false);
-        m_openFlags &= ~0x80;
-        if (m_rewardContext != nullptr) {
-            m_rewardContext->release();
-            m_rewardContext = nullptr;
-        }
-        return true;
+    if (opened && !m_rewardContext->isTerm()) {
+        mm::mtl::Singleton<SkipManager>::getPtr()->skip(false, 0.0f);
+        mm::mtl::Singleton<SkipManager>::getPtr()->setSkipVolume(false);
+        mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), true);
+        return false;
     }
-    mm::mtl::Singleton<SkipManager>::getPtr()->skip(false, 0.0f);
-    mm::mtl::Singleton<SkipManager>::getPtr()->setSkipVolume(false);
-    mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), true);
-    return false;
+    mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), false);
+    m_openFlags &= ~0x80;
+    if (m_rewardContext != nullptr) {
+        m_rewardContext->release();
+        m_rewardContext = nullptr;
+    }
+    return true;
 }
 
 void UIManager::openBladeNameUI() {
@@ -9218,6 +9271,9 @@ void ModelObj::OnResEvent(const IResEvent::PARAM& param) {
     }
     if (!(m_flags & 0xc) && m_desc.mdo.data != nullptr) {
         setupModel(m_desc);
+        if (ml::DevGraph::fn_7100B871A0() >= 60) {
+            m_flags |= 0x10;
+        }
     }
 }
 
@@ -9473,11 +9529,13 @@ EffectRes::~EffectRes() {
 
 void EffectRes::OnResEvent(const IResEvent::PARAM& param) {
     if (param.m_type == 3) {
-        m_pack = fw::EffectPack::createFromMemory(param.m_data, param.m_size, param.m_name, false);
-        m_flags &= ~1;
-        return;
+        const char* name = param.m_name;
+        void* data = param.m_data;
+        unsigned int size = param.m_size;
+        m_pack = fw::EffectPack::createFromMemory(data, size, name, false);
+    } else {
+        m_pack = nullptr;
     }
-    m_pack = nullptr;
     m_flags &= ~1;
 }
 
@@ -12074,7 +12132,7 @@ void Manager::update() {
     if (m_flags & 1) {
         SeqManager* seq = mm::mtl::Singleton<SeqManager>::getPtr();
         if (!seq->m_cmdQueue.empty() && seq->m_cmdQueue.m_items[0].m_cmd == &seq->m_endWait &&
-            mm::mtl::Singleton<ResManager>::getPtr()->pad_0x10b8 <= 0) {
+            mm::mtl::Singleton<ResManager>::getPtr()->m_loadingCount <= 0) {
             sendMessage(static_cast<MSG_TYPE>(12));
             sendMessage(static_cast<MSG_TYPE>(13));
             clearPlay();
@@ -12414,7 +12472,10 @@ int SeqManager::end_fadewait::update(const ICmd::Param& param) {
         SeqManager* manager = static_cast<SeqManager*>(param.m_param.val(0).getUserdata());
         manager->m_seqName = "exec fadewait";
     }
-    return !mm::mtl::Singleton<FadeManager>::getPtr()->isFading();
+    if (mm::mtl::Singleton<FadeManager>::getPtr()->isFading()) {
+        return 0;
+    }
+    return 1;
 }
 
 int SeqManager::end_fadein::update(const ICmd::Param& param) {

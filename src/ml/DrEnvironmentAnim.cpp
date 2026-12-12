@@ -1826,6 +1826,23 @@ bool DrIBLColiAcc::envcoli_notrot_cylinder(const unsigned char* data, const mm::
 DrIBLMan::DrIBLMan(DrMan* drMan, int view) : m_drMan(drMan), m_view(view) {
     m_curObj = nullptr;
 }
+
+DrIBLMan::~DrIBLMan() {
+    for (mm::mtl::FixedList<DrIBLObj*, 32>::iterator it = m_objList.begin(); it != m_objList.end(); ++it) {
+        if (*it != nullptr) {
+            delete *it;
+            *it = nullptr;
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        for (mm::mtl::FixedList<DrIBLObj*, 32>::iterator it = m_stockList[i].begin(); it != m_stockList[i].end(); ++it) {
+            if (*it != nullptr) {
+                delete *it;
+                *it = nullptr;
+            }
+        }
+    }
+}
 }  // namespace ml
 
 // instantiated for ml::DrIBLMan::update (not written yet)

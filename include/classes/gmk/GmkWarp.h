@@ -77,7 +77,7 @@ public:
     // distance; the name is not the original's)
     float m_popDistSq = 0.0f;
     bool m_iconDead = false;  // set by reqDeadIcon, cleared by reqRecreateIcon (the name is not the original's)
-    unsigned char pad_6d = 1;  // the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment
+    bool m_isDisp = true;  // 0x6d: the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment (the name is not the original's)
 };
 }  // namespace gmk
 

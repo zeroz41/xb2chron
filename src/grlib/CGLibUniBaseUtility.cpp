@@ -1507,6 +1507,22 @@ void CGLibTexture_plf::setupCubeMapTextureArrayBuff(CGLibTextureBuffer& buffer, 
 
 const int CGLibTexture_plf::s_CubeMapFaceTable[6] = {0, 1, 3, 2, 4, 5};
 
+void CGLibTexture::createCubeMapTextureArrayBuff(CGLibTextureBuffer& buffer, unsigned int width, unsigned int height,
+                                                 unsigned int arrayNum, unsigned int mip, GrlSurfaceFormat format) {
+    buffer.release();
+    unsigned int size;
+    unsigned int align;
+    getArrayCubePixelSize(size, align, width, height, arrayNum, mip, format);
+    buffer.m_pData = static_cast<unsigned char*>(
+        mtl::MemManager::allocate(CGLibMemHandle::s_hPxlHandle, size, align, "no name", 0));
+    buffer.m_dataSize = size;
+    buffer.m_flags |= 2;
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    CGLibTexture_plf::setupCubeMapTextureArrayBuff(
+        buffer, width, height, arrayNum, mip, format, ctx->m_pixelPool,
+        buffer.m_pData - static_cast<unsigned char*>(ctx->m_pixelPool.m_pBuffer));
+}
+
 void CGLibTexture::createArrayCubemapColorTextureBuff(CGLibColorBuffer* buffers, CGLibTextureBuffer& texture,
                                                       unsigned int width, unsigned int height, unsigned int arrayNum,
                                                       unsigned int mipNum, GrlSurfaceFormat format) {
@@ -1883,11 +1899,14 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
     CGLibTexture_plf::allocTextureID(buffer, false);
 }
 
-void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
-                                          const CGLibTexSwizzle* swizzle) {
+int CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
+                                         const CGLibTexSwizzle* swizzle) {
     const unsigned char* imageBytes = static_cast<const unsigned char*>(image);
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
         imageBytes + size - sizeof(CGLibTexImageFooter));
+    if (footer->m_magic != 0x4D49424C || footer->m_version != 10001) {
+        return 3;
+    }
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
     CGLibMemPool* pool = ctx->m_memPoolAdder.getMemPool(image);
     unsigned long storageOffset;
@@ -1928,6 +1947,7 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void
     buffer.m_pNvnTexture = reinterpret_cast<NVNtexture*>(ctx->m_textureAlloc.m_pTop) + textureIdx;
     nvnTextureInitialize(buffer.m_pNvnTexture, &builder);
     CGLibTexture_plf::allocTextureID(buffer, false);
+    return 0;
 }
 
 void CGLibTexture::changeMixTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
@@ -2650,16 +2670,20 @@ void CGLibTextureBuffer::release() {
     m_dataSize = 0;
     m_pStorage = nullptr;
     if (m_flags & 1) {
-        nvnTextureFinalize(m_pNvnTexture);
-        ::grlib::context::CGLibSystemContext::sys()->m_textureAlloc.freeBuffer(m_pNvnTexture);
+        ::grlib::context::CGLibSystemContext::sys()->fn_71008EAF50(m_pNvnTexture);
     }
     m_memPool.release();
-    if (m_textureId != -1) {
-        ::grlib::context::CGLibSystemContext::sys()->m_texDescriptor.freeID(m_textureId);
+    if (m_flags & 3) {
+        if (m_textureId != -1) {
+            ::grlib::context::CGLibSystemContext::sys()->m_texDescriptor.freeID(m_textureId);
+            m_textureId = -1;
+        }
+        if (m_samplerId != -1) {
+            ::grlib::context::CGLibSystemContext::sys()->m_texDescriptor.freeID(m_samplerId);
+            m_samplerId = -1;
+        }
+    } else {
         m_textureId = -1;
-    }
-    if (m_samplerId != -1) {
-        ::grlib::context::CGLibSystemContext::sys()->m_texDescriptor.freeID(m_samplerId);
         m_samplerId = -1;
     }
     m_flags &= ~3;

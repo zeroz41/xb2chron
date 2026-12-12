@@ -95,6 +95,7 @@ public:
     bool IsProc(bool) const;
     bool IsResult() const;
     float GetDamageRate() const;
+    void AddDamageRate(int value);
     // 2.0.0's symbols name it. What it does: while the chain attack proc state (0x1A00) is 1-50, adds its float to
     // m_addedValue.
     void AddCriticalBonus(float value);
@@ -113,7 +114,7 @@ public:
     bool IsStopTime() const;
 
     // ElementalComboManager::CreateBreakEffect compares it with its character's handle (meaning unknown)
-    gf::GF_OBJ_HANDLE* pad_8;
+    gf::GF_OBJ_HANDLE* m_targetHandle;  // the name is not the original's
     void* pad_10;
     void* pad_18;
     gf::GfMenuCallContext* m_menuContext;  // AddOverKillDamage opens the overkill menu with it (the name is not the original's)

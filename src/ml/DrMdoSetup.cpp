@@ -2335,12 +2335,12 @@ void DrMdoCtlMpfAuto::setupAutoMpf(const unsigned char* data, const unsigned cha
     }
     m_param74 = 0;
     m_pWorkTbl = reinterpret_cast<_MPFWorkAutoInf**>(work + size);
-    size += m_pHeader->m_num * sizeof(_MPFWorkAutoInf*);
+    size += static_cast<unsigned int>(m_pHeader->m_num) * sizeof(_MPFWorkAutoInf*);
     m_pWorkLast = reinterpret_cast<_MPFWorkAutoInf**>(work + size);
-    size += m_pHeader->m_num * sizeof(_MPFWorkAutoInf*);
+    size += static_cast<unsigned int>(m_pHeader->m_num) * sizeof(_MPFWorkAutoInf*);
     size += (0x10 - size % 0x10) % 0x10;
     m_pPrePos = reinterpret_cast<mm::Vec3*>(work + size);
-    size += m_pHeader->m_num * sizeof(mm::Vec3);
+    size += static_cast<unsigned int>(m_pHeader->m_num) * sizeof(mm::Vec3);
     size += (0x10 - size % 0x10) % 0x10;
     for (int i = 0; i < m_pHeader->m_num; i++) {
         mm::Vec3* pos = &m_pPrePos[i];
@@ -3563,6 +3563,59 @@ void DrMdoCtlNom::shadowCacheOnlyRender() {
             pixl->shadowDirEnd();
         }
     }
+}
+
+void DrMdoCtlNom::dispOffUpdate() {
+    m_stateFlags = 0;
+    m_mdlFlags = 0;
+    m_reserved508 = 0;
+    m_gpuRender = false;
+    m_gpuRenderHoldCnt = 0;
+    m_outLineDist = 0.0f;
+    stmResSetup();
+    oneTextureStream();
+    if (m_etcParams != nullptr) {
+        m_etcParams->update();
+    }
+    if (m_light != nullptr) {
+        m_light->update(m_nodeWork.m_render->m_pNodeMats, m_matrix, m_etcParams, 0.0f);
+    }
+    updateVanishEffectParams();
+    if (getRimBloomWrk(3) != nullptr) {
+        MdoRimBloomWrk* dst = getRimBloomWrk(3);
+        MdoRimBloomWrk* src = getRimBloomWrk(DrMan::s_nTriIdx);
+        if (src->m_flags & 1) {
+            dst->m_color = src->m_color;
+        }
+        if (src->m_flags & 2) {
+            dst->m_power = src->m_power;
+        }
+        if (src->m_flags & 4) {
+            dst->m_blackRatio = src->m_blackRatio;
+        }
+        if (src->m_flags & 8) {
+            dst->m_emissive = src->m_emissive;
+        }
+        src->m_flags = 0;
+    }
+    if (m_etcParams != nullptr) {
+        m_etcParams->callback(m_mesh, reinterpret_cast<MdoWrkVanishEffect*>(m_pWrkMatRes->m_pVanishEffectWrk));
+    }
+    if (m_mesh != nullptr) {
+        m_mesh->updateDisplayCheck(false);
+    }
+    if (m_pSmlShadowObj != nullptr) {
+        m_pSmlShadowObj->m_flags &= ~1;
+    }
+    if ((m_ctlFlags & 1) && m_vtxMesh != nullptr) {
+        m_vtxMesh->update(m_matrix, m_length, m_speed * m_pDrMan->m_mpfWindPower, 0.0f);
+    }
+    if (m_cldMdlData != nullptr) {
+        m_cldMdlData->setCallDisp(false);
+    }
+    m_clip->m_flags = (m_clip->m_flags & ~0x7E) | 0xE;
+    m_ctlFlags &= ~0x4C00000;
+    updateAfterImage();
 }
 
 void DrMdoCtlNom::shadowRender() {

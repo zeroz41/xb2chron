@@ -590,6 +590,35 @@ void GfQuestManager::requestOrderQuestForce() {
     }
 }
 
+QuestID GfQuestManager::getOrderQuestWithAchievement(unsigned int index) {
+    if (s_pThis == nullptr) {
+        return QuestID();
+    }
+    unsigned long size = s_pThis->m_orderQuest.size();
+    if (index < size) {
+        return s_pThis->m_orderQuest[index].m_id;
+    }
+    return s_pThis->m_orderAchievementQuest[index - size].m_id;
+}
+
+QuestID GfQuestManager::getOrderQuestId(unsigned int purposeId) {
+    QuestListAcc* acc = QuestListAcc::get();
+    const GfQuestManager* mgr = static_cast<const GfQuestManager*>(s_pThis);
+    for (::mm::mtl::FixedQueue<QuestData, 8000>::const_iterator it = mgr->m_orderQuest.begin();
+         it != mgr->m_orderQuest.end(); ++it) {
+        if (acc->getListPurposeID((*it).m_id) == purposeId) {
+            return (*it).m_id;
+        }
+    }
+    for (::mm::mtl::FixedQueue<QuestData, 15000>::const_iterator it = mgr->m_orderAchievementQuest.begin();
+         it != mgr->m_orderAchievementQuest.end(); ++it) {
+        if (acc->getListPurposeID((*it).m_id) == purposeId) {
+            return (*it).m_id;
+        }
+    }
+    return QuestID();
+}
+
 void GfQuestManager::resetBattleTaskForBattleEnd() {
     ::mm::mtl::FixedVector<unsigned short, 128> enemies;
     unsigned int max = getOrderQuestMax();

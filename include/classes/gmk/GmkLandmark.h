@@ -50,7 +50,7 @@ public:
     // and GmkLandmarkManager's list (update calls it while the player is in its phantom)
     void beginEvent();
     GmkPhantom m_phantom;  // 0x60: the destructor destroys it (the name is not the original's)
-    unsigned char pad_f0;
+    bool m_isCondMatched;  // 0xf0: the name is not the original's
     // 0xf1: onLeavePhantom cancels the location telop and leaves GmkLandmarkManager's list only while it is set,
     // clearing it (the name is not known)
     bool pad_f1;

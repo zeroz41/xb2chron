@@ -1182,6 +1182,20 @@ DrResMdoSeamWrkPosInst::DrResMdoSeamWrkPosInst()
     : m_sub(nullptr), m_head(nullptr), m_memObj(nullptr), m_shadowCacheBufSize(0), m_entryNum(0), m_flags(0),
       m_buf(nullptr) {}
 
+DrResMdoSeamWrkPosInst::~DrResMdoSeamWrkPosInst() {
+    if (m_entryNum != 0) {
+        for (int i = 0; i < m_entryNum; i++) {
+            reinterpret_cast<DrResMdoPos*>(&m_entries[i])->~DrResMdoPos();
+        }
+        m_entryNum = 0;
+    }
+    m_memObj = nullptr;
+    if (m_buf != nullptr) {
+        mtl::MemManager::deallocate(m_buf, 0, false);
+        m_buf = nullptr;
+    }
+}
+
 DrResMdoSeamWrkPosMpf::DrResMdoSeamWrkPosMpf() : m_work(nullptr) {}
 
 void DrResMdoSeamWrkPosMpf::setupMpfBasePos(const unsigned char* data) {
@@ -5709,11 +5723,9 @@ void DrResMdoLight::lgtCreate() {
         DrLightObj* light;
         if (lgt->m_type == 0) {
             DrLightObjPnt* pnt = man->createInstantPntLight();
-            mm::Vec3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
-            col = col * lgt->m_intensity;
-            pnt->m_color.r = col.x;
-            pnt->m_color.g = col.y;
-            pnt->m_color.b = col.z;
+            mm::Col3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
+            float intensity = lgt->m_intensity;
+            pnt->m_color = mm::Col3(col.r * intensity, col.g * intensity, col.b * intensity);
             pnt->m_lightParam = lgt->m_param == 0.0f ? 1.0f : lgt->m_param;
             if (lgt->m_flags & 2) {
                 pnt->setSubtractOn(true);
@@ -5727,11 +5739,9 @@ void DrResMdoLight::lgtCreate() {
             light = pnt;
         } else {
             DrLightObjSpt* spt = man->createInstantSptLight();
-            mm::Vec3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
-            col = col * lgt->m_intensity;
-            spt->m_color.r = col.x;
-            spt->m_color.g = col.y;
-            spt->m_color.b = col.z;
+            mm::Col3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
+            float intensity = lgt->m_intensity;
+            spt->m_color = mm::Col3(col.r * intensity, col.g * intensity, col.b * intensity);
             spt->m_lightParam = lgt->m_param == 0.0f ? 1.0f : lgt->m_param;
             if (lgt->m_size != 0.0f) {
                 spt->m_size = lgt->m_size;

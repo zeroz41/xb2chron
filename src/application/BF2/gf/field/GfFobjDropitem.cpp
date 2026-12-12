@@ -99,14 +99,15 @@ void GfFobjSeManager::update(float deltaTime) {
     if (m_info.m_maxSe == 0) {
         return;
     }
-    for (mm::mtl::Vector<SeInfo>::iterator it = m_seInfos.begin(); it != m_seInfos.end(); ++it) {
-        if (!fw::SoundManager::sys()->isPlaying(it->m_soundId)) {
-            it = m_seInfos.erase(it);
-            --it;
-        }
-    }
     for (mm::mtl::Map<unsigned short, float>::iterator it = m_seTimes.begin(); it != m_seTimes.end(); ++it) {
         it->second += deltaTime;
+    }
+    for (mm::mtl::Vector<SeInfo>::iterator it = m_seInfos.begin(); it != m_seInfos.end();) {
+        if (!fw::SoundManager::sys()->isPlaying(it->m_soundId)) {
+            it = m_seInfos.erase(it);
+        } else {
+            ++it;
+        }
     }
 }
 

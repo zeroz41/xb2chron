@@ -99,13 +99,10 @@ void GfGamePlayerCamera::setTargetObject(GF_OBJ_HANDLE* handle) {
 }
 
 bool GfGamePlayerCamera::isManualCamera() {
-    bool hasCamera = false;
-    bool manual;
     if (PlayerCamera* camera = getPlayerCamera()) {
-        manual = camera->isManual();
-        hasCamera = true;
+        return camera->isManual();
     }
-    return hasCamera && manual;
+    return false;
 }
 
 float GfGamePlayerCamera::getSaveYaw() {
@@ -144,13 +141,10 @@ unsigned char GfGamePlayerCamera::getSaveSide() {
 }
 
 bool GfGamePlayerCamera::isSaveFreeMode() {
-    bool hasCamera = false;
-    bool freeMode;
     if (PlayerCamera* camera = getPlayerCamera()) {
-        freeMode = camera->isSaveFreeMode();
-        hasCamera = true;
+        return camera->isSaveFreeMode();
     }
-    return hasCamera && freeMode;
+    return false;
 }
 
 GfGamePlayerCamera::GfGamePlayerCamera() {}

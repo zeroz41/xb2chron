@@ -80,6 +80,8 @@ public:
     void createShadowRenderList(bool);
     void updateRimBloomCalcUniformBlock();
     void updateMdlUniformBlock();
+    void updateVanishEffectParams();
+    void updateAfterImage();
     // the screen area the bound box (m_center +- m_extent, at least 1) covers through view's matrix, into
     // m_outLineDist
     void calcScreenShare(DrCalcViewWork* view);

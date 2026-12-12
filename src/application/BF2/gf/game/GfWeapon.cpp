@@ -216,6 +216,7 @@
 #include "classes/gf/GfInitParamDriver.h"
 #include "ml/MTRand.h"
 #include "classes/gf/GfBdatChrBlMP.h"
+#include "gf/MsgObjectDamage.h"
 
 namespace gf {
 
@@ -575,6 +576,31 @@ bool GfGameUtil::isPlayVoice(GF_OBJ_HANDLE* handle) {
 
 GF_OBJ_HANDLE* GfGameUtil::getBlade(GF_OBJ_HANDLE* handle) {
     return GfMountManager::getHandle(handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(3));
+}
+
+void GfGameUtil::debugHpZero(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    DataParamAcc acc(handle);
+    GfObjAcc objAcc(handle);
+    unsigned int hp = acc.getHp();
+    if (hp == 0) {
+        return;
+    }
+    fw::MessageObject* msgObj = static_cast<fw::MessageObject*>(obj);
+    MsgObjectDamage msg(0, 0);
+    msg.m_isBattleTrigger = true;
+    msg.m_showDamage = false;
+    msg.m_isProcessed = true;
+    msgObj->recieveMessage(obj, msg);
+
+    MsgObjectDamage msg2(hp - (GfQuestUtil::isReduceHpObj(handle) ? 1 : 0), 0);
+    msg2.m_isBattleTrigger = true;
+    msg2.m_showDamage = true;
+    msg2.m_isProcessed = true;
+    msgObj->recieveMessage(obj, msg2);
 }
 
 RESULT_HANA GfGameUtilHana::isOpenArtsCircuit(unsigned int hana, unsigned int circuit) {
@@ -3201,8 +3227,10 @@ RESULT_HANA GfGameUtilHana::execEquipCondenserParts(unsigned int hana, unsigned 
             handle = GfItemUtil::getNoEquipItemHandle(item);
             if (handle.m_handle == 0) return static_cast<RESULT_HANA>(9);
         }
+        equip.setCondenserParts(item, handle.m_handle, slot);
+    } else {
+        equip.setCondenserParts(0, handle.m_handle, slot);
     }
-    equip.setCondenserParts(item, handle.m_handle, slot);
     if (GfDataHana::isValid(hana)) {
         unsigned int power = GfDataHana::getEquipPower(equip);
         if (static_cast<unsigned int>(GfDataHana::getPowerCapacity(hana)) < power) return static_cast<RESULT_HANA>(5);
@@ -3236,8 +3264,10 @@ RESULT_HANA GfGameUtilHana::execEquipExtendCondenserParts(unsigned int hana, uns
             handle = GfItemUtil::getNoEquipItemHandle(item);
             if (handle.m_handle == 0) return static_cast<RESULT_HANA>(9);
         }
+        equip.setExtendCondenserParts(item, handle.m_handle, slot);
+    } else {
+        equip.setExtendCondenserParts(0, handle.m_handle, slot);
     }
-    equip.setExtendCondenserParts(item, handle.m_handle, slot);
     if (GfDataHana::isValid(hana)) {
         unsigned int power = GfDataHana::getEquipPower(equip);
         if (static_cast<unsigned int>(GfDataHana::getPowerCapacity(hana)) < power) return static_cast<RESULT_HANA>(5);

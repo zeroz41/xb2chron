@@ -645,10 +645,8 @@ void DrCalcClipObj::release() { m_relFlag |= 1 << DrMan::s_nTriStockIdx; }
 
 bool DrCalcClipObj::clipcoli_sphere(const unsigned char* pData, const mm::Vec3& pos) {
     const ShapeData* pShape = reinterpret_cast<const ShapeData*>(pData);
-    float dx = pos.x - pShape->pos[0];
-    float dy = pos.y - pShape->pos[1];
-    float dz = pos.z - pShape->pos[2];
-    return dx * dx + dy * dy + dz * dz <= pShape->radiusSq;
+    mm::Vec3 d = pos - *reinterpret_cast<const mm::Vec3*>(pShape->pos);
+    return d.dot(d) <= pShape->radiusSq;
 }
 
 void DrCalcClipObj::seachTree(const MdsClipListTreeData* pTree, const mm::Vec3& pos) {

@@ -7,6 +7,7 @@
 #include "mm/Vec2.h"
 #include "mm/Vec3.h"
 #include "mm/Quat.h"
+#include "fw/Transform.h"
 #include "mm/mtl/IntrusivePtr.h"
 #include "mm/mtl/Bitflag.h"
 #include "classes/gf/pc/GfPropertyField.h"
@@ -177,9 +178,14 @@ public:
     mm::Quat m_warpRot;
     int m_warpType;
     unsigned char pad_154[0xC];
-    mm::Vec3 m_pos;             // TaskFieldRetreat::update routes the PC from it
-    mm::Quat m_rot;             // the PC's facing: isActiveRange and isActiveRangeLure turn their reach's offset by it
-                                // (the name is not the original's)
+    union {
+        fw::Transform m_transform;  // 0x160 (name is not the original's)
+        struct {
+            mm::Vec3 m_pos;             // TaskFieldRetreat::update routes the PC from it
+            mm::Quat m_rot;             // the PC's facing: isActiveRange and isActiveRangeLure turn their reach's offset by it
+                                        // (the name is not the original's)
+        };
+    };
     mm::Vec3 m_prevPos;         // DeadColCheckPlugin::testDead: falling from above a dead plane's height to it
     mm::Quat m_prevRot;         // writeBack's: m_lastRot, kept with m_prevPos (the name is not the original's)
     // what writeBack hands on to m_prevPos and m_prevRot after writing m_pos and m_rot to the transform (the names

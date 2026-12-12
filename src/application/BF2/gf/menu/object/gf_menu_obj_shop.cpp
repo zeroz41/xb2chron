@@ -52,6 +52,7 @@
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfItemBox.h"
 #include "classes/gf/GfMenuObjShop/StoreActListener.h"
+#include "classes/gf/GfGameFlag.h"
 #include "gf/GfMenuFlag.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
@@ -68,10 +69,10 @@ static const unsigned int s_filterSortMenu[13] = {11, 3, 4, 5, 6, 7, 8, 9, 2, 10
 GfMenuObjShop::GfMenuObjShop(unsigned int handle)
     : GfMenuObject(handle), m_shopId(0), pad_34(0), m_guideTextId(0), m_selectList(nullptr), m_sellItemList(nullptr),
       m_sellObjList(nullptr), m_useFilterItemType(false), m_refreshItemList(false), m_stockNumDirty(false),
-      m_filterIndex(0), m_cursor(nullptr), pad_D0(0), pad_D8(nullptr), pad_E0(nullptr), pad_E8(nullptr),
+      m_filterIndex(0), m_cursor(nullptr), pad_D0(0), pad_D8(nullptr), pad_E0(nullptr), m_orbItemList(nullptr),
       m_getItemId(0), pad_14C(0), m_seq(this), m_seqStarted(false), pad_4F0(nullptr), pad_504(-1),
       pad_548(QuestID(), 0, 0, TASK_STATE(0)), pad_568(0), m_blWeaponContext(nullptr), m_callContext(nullptr),
-      m_sellHandle(), pad_588(false), pad_589(false) {
+      m_sellHandle(), m_isIraCampCraft(false), m_forceQuitCraft(false) {
     pad_130.setAllocator(getAllocator(ALLOCATOR(0)));
     for (int i = 0; i < 8; ++i) {
         pad_508[i] = nullptr;
@@ -84,9 +85,9 @@ GfMenuObjShop::~GfMenuObjShop() {
     for (int i = 0; i < 26; ++i) {
         m_numbers[i] = nullptr;
     }
-    if (pad_150 != nullptr) {
-        pad_150->release();
-        pad_150 = nullptr;
+    if (m_excTaskIdList != nullptr) {
+        m_excTaskIdList->release();
+        m_excTaskIdList = nullptr;
     }
     if (pad_158 != nullptr) {
         pad_158->release();
@@ -100,9 +101,9 @@ GfMenuObjShop::~GfMenuObjShop() {
         pad_F0->release();
         pad_F0 = nullptr;
     }
-    if (pad_E8 != nullptr) {
-        pad_E8->release();
-        pad_E8 = nullptr;
+    if (m_orbItemList != nullptr) {
+        m_orbItemList->release();
+        m_orbItemList = nullptr;
     }
     if (pad_E0 != nullptr) {
         pad_E0->release();
@@ -432,7 +433,7 @@ void GfMenuObjShop::setupExcItem() {
     ui::UIObjectAcc acc(m_handle, "LAY_exc_objective");
     mm::mtl::FixStr<32> name;
     GfMenuItemList::ItemShopExcSetup setup;
-    setup.m_id = pad_150->getContents(pad_150->getIndex(false)).m_id;
+    setup.m_id = m_excTaskIdList->getContents(m_excTaskIdList->getIndex(false)).m_id;
     setup.m_setup.m_pageRowSize = 5;
     pad_158->clear();
     pad_158->setupFromShopExcTask(setup);
@@ -603,11 +604,11 @@ void GfMenuObjShop::SubListener::reciveEvent(const ui::EventData& event, unsigne
                 setup.m_setup.m_pageRowSize = m_owner->m_sellObjList->getSize();
                 setup.m_setup.m_pageScroll = true;
                 setup.m_type = 9;
-                m_owner->pad_E8->setupFromBox(setup);
+                m_owner->m_orbItemList->setupFromBox(setup);
             }
-            m_owner->pad_E8->setIndex(0);
+            m_owner->m_orbItemList->setIndex(0);
             unsigned short sortId = GfMenuObjSort::getSortID(8, 0);
-            m_owner->pad_E8->sort(sortId, false);
+            m_owner->m_orbItemList->sort(sortId, false);
             for (unsigned int i = 0; i < m_owner->m_sellObjList->getPageRowSize(); ++i) {
                 name.format("IMG_orb_item_select@%02d", i + 1);
                 acc.setDispChild(false, name.m_str);
@@ -620,7 +621,7 @@ void GfMenuObjShop::SubListener::reciveEvent(const ui::EventData& event, unsigne
                 m_owner->m_numbers[i]->m_max = 999;
             }
             ui::UIObjectAcc list(acc.m_handle, "LAY_orb_item_list");
-            if (m_owner->pad_E8->getSize() == 0) {
+            if (m_owner->m_orbItemList->getSize() == 0) {
                 GfMenuObject::setupInputSelection(list.m_handle, -1, 0);
             } else {
                 m_owner->m_sellObjList->clear();
@@ -630,7 +631,7 @@ void GfMenuObjShop::SubListener::reciveEvent(const ui::EventData& event, unsigne
                     m_owner->m_cursor = nullptr;
                 }
                 GfMenuObject::resetInputSelection(list.m_handle);
-                GfMenuObject::setupInputSelectionFromList(list.m_handle, *m_owner->pad_E8);
+                GfMenuObject::setupInputSelectionFromList(list.m_handle, *m_owner->m_orbItemList);
             }
             m_owner->updateOrbRecipe();
             break;
@@ -671,12 +672,12 @@ void GfMenuObjShop::SubListener::reciveEvent(const ui::EventData& event, unsigne
 }
 
 void GfMenuObjShop::refreshExcReward() {
-    if (pad_150 == nullptr) {
+    if (m_excTaskIdList == nullptr) {
         return;
     }
     ui::UIObjectAcc item(m_handle, "LAY_exc_reward_item");
     ui::UIObjectAcc quest(m_handle, "LAY_exc_reward_quest");
-    unsigned int task = pad_150->getContents(pad_150->getIndex(false)).m_id;
+    unsigned int task = m_excTaskIdList->getContents(m_excTaskIdList->getIndex(false)).m_id;
     unsigned int value;
     bool hide = false;
     if (getExcTaskReward(task, value, m_itemList, hide)) {
@@ -1452,10 +1453,10 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
         int index = event.m_param0;
         if (index != -1) {
             int prev = event.m_param1;
-            m_owner->pad_E8->setIndex(index);
-            unsigned int page = m_owner->pad_E8->getIndex(true);
+            m_owner->m_orbItemList->setIndex(index);
+            unsigned int page = m_owner->m_orbItemList->getIndex(true);
             m_owner->m_sellObjList->setIndex(page);
-            GfMenuItemList* list = m_owner->pad_E8;
+            GfMenuItemList* list = m_owner->m_orbItemList;
             unsigned int orb = GfRecipeOrbUtil::getEquipOrb(list->getContents(list->getIndex(false)).m_id);
             MenuItemInfo& item = m_owner->pad_238->m_item;
             item.m_type = 3;
@@ -1474,7 +1475,7 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
         bool close;
         switch (event.m_param1) {
         case 1: {
-            GfMenuItemList* list = m_owner->pad_E8;
+            GfMenuItemList* list = m_owner->m_orbItemList;
             int error = GfMenuItemUtil::canCreateOrb(list->getContents(list->getIndex(false)).m_id);
             if (error != 0) {
                 GfMenuObjUtil::playSECommon(2);
@@ -1558,11 +1559,11 @@ void GfMenuObjShop::OrbListListener::reciveEvent(const ui::EventData& event, uns
         GfMenuObjOperationInfo::add(acc.m_handle, 0, 0, 0);
         if (m_owner->pad_14C != event.m_param0) {
             unsigned short sortId = GfMenuObjSort::getSortID(8, event.m_param0);
-            m_owner->pad_E8->sort(sortId, false);
+            m_owner->m_orbItemList->sort(sortId, false);
             m_owner->pad_14C = event.m_param0;
         }
         GfMenuObject::resetInputSelection(acc.m_handle);
-        GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_owner->pad_E8);
+        GfMenuObject::setupInputSelectionFromList(acc.m_handle, *m_owner->m_orbItemList);
         return;
     }
     UIObjectListener::reciveEvent(event, handle);
@@ -1618,7 +1619,7 @@ bool GfMenuObjShop::seqWaitOrbCreate(float deltaTime) {
     if (static_cast<unsigned short>(GfMenuManager::getCommonWindowResult()) != 0) {
         m_itemGetState = 2;
     } else {
-        unsigned int item = pad_E8->getContents(pad_E8->getIndex(false)).m_id;
+        unsigned int item = m_orbItemList->getContents(m_orbItemList->getIndex(false)).m_id;
         mm::mtl::FixedVector<OrbRecipe, 128> items;
         bool enable;
         if (m_recipeInfo.m_recipeType == 2) {
@@ -1645,14 +1646,14 @@ bool GfMenuObjShop::seqWaitOrbCreate(float deltaTime) {
         }
         if (enable) {
             GfRecipeOrbUtil::execOrbRecipe(item, &items);
-            MenuItemInfo info = pad_E8->getContents(pad_E8->getIndex(false));
+            MenuItemInfo info = m_orbItemList->getContents(m_orbItemList->getIndex(false));
             info.m_count = 1;
             m_getItemId = GfRecipeOrbUtil::getEquipOrb(info.m_id);
-            pad_E8->decItem(info, false);
+            m_orbItemList->decItem(info, false);
             {
                 ui::UIObjectAcc list(m_handle, "LAY_orb_item_list");
                 resetInputSelection(list.m_handle);
-                setupInputSelectionFromList(list.m_handle, *pad_E8);
+                setupInputSelectionFromList(list.m_handle, *m_orbItemList);
             }
             m_result = 1;
             m_resultParam = 0;
@@ -1794,6 +1795,124 @@ bool GfMenuObjShop::getExcTaskReward(unsigned int task, unsigned int& value, GfM
         }
     }
     return false;
+}
+
+bool GfMenuObjShop::isIraScenarioCampCraft() {
+    if (!GfMenuObjUtil::isValidExpansion(3)) {
+        return false;
+    }
+    if (GfDataUtil::getScenarioFlag() < 11007) {
+        return false;
+    }
+    if (GfDataUtil::getScenarioFlag() > 11008) {
+        return false;
+    }
+    return m_isIraCampCraft;
+}
+
+bool GfMenuObjShop::canIraScenarioCampCraft(unsigned int craft) {
+    if (!GfMenuObjUtil::isValidExpansion(3)) {
+        return true;
+    }
+    if (!isIraScenarioCampCraft()) {
+        return true;
+    }
+    return m_shopId == 0xF1 && craft == 6;
+}
+
+bool GfMenuObjShop::canGetExcTaskReward(unsigned int task) {
+    unsigned char* bdat = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
+    if (bdat == nullptr || !GfMenuBdat::isValidBdatID(bdat, task)) {
+        return false;
+    }
+    unsigned short id = Bdat::getVal(bdat, "Reward", task);
+    if (!id) {
+        return true;
+    }
+    GfQuestReward reward;
+    if (!GfQuestUtil::getReward(reward, id, false)) {
+        return true;
+    }
+    for (int i = 8; i < 12; ++i) {
+        if (reward.m_items[i].m_low != 0 &&
+            !GfItemUtil::isEnableAddItemBox(reward.m_items[i].m_low, reward.m_items[i].m_high)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool GfMenuObjShop::seqWaitExchange() {
+    if (GfMenuManager::isOpenCommonWindow()) {
+        return false;
+    }
+    if (static_cast<unsigned short>(GfMenuManager::getCommonWindowResult()) != 0) {
+        m_itemGetState = 2;
+    } else {
+        unsigned int shopId = m_shopId;
+        m_result = 1;
+        m_resultParam = 0;
+        if (static_cast<unsigned short>(GfDataUtil::getScenarioFlag()) == 0x7E9 &&
+            shopId >= 0xBA && shopId <= 0xBC &&
+            !canGetExcTaskReward(m_excTaskIdList->getContents(m_excTaskIdList->getIndex(false)).m_id)) {
+            m_itemList->clear();
+        } else {
+            GfGameUtilShop::execChangeItem(m_excTaskIdList->getContents(m_excTaskIdList->getIndex(false)).m_id, m_tableId);
+            if (GfMenuObjUtil::isValidExpansion(3) && m_isIraCampCraft) {
+                unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
+                unsigned int row = m_excTaskIdList->getContents(m_excTaskIdList->getIndex(false)).m_id;
+                unsigned short craftIdx = Bdat::getVal(fp, "IraCraftIndex", row);
+                if (craftIdx != 0) {
+                    unsigned int flag = GfGameFlag::getLocal(2, craftIdx + 0xEE04);
+                    if (flag & 2) {
+                        m_forceQuitCraft = false;
+                    } else {
+                        bool forceQuit = static_cast<unsigned char>(Bdat::getVal(fp, "forcequit", row)) == 1;
+                        m_forceQuitCraft = forceQuit;
+                        if (forceQuit && m_shopId == 0xF1 && m_excTaskIdList->getIndex(false) == 6 &&
+                            !isIraScenarioCampCraft()) {
+                            m_forceQuitCraft = false;
+                        }
+                    }
+                    GfGameFlag::setLocal(2, craftIdx + 0xEE04, flag | 2);
+                }
+                unsigned int driverId = GfMenuReference::getReferenceDriverID(0);
+                if (driverId != 0) {
+                    SCOM_FIELD_VOICE::createCraftSuccess(driverId);
+                }
+            }
+            setupExcItem();
+            m_refreshItemList = true;
+            m_stockNumDirty = false;
+            refreshExcReward();
+        }
+        m_itemGetState = 1;
+    }
+    m_seqStarted = false;
+    return true;
+}
+
+void GfMenuObjShop::updateOrbRecipe() {
+    ui::UIObjectAcc orb(m_handle, "LAY_orb");
+    m_recipeInfo.m_recipe = 0;
+    m_recipeInfo.m_recipeType = 0;
+    m_recipeInfo.m_resultRarity.m_value = 0;
+    m_recipeInfo.m_resultRarity.m_number = 0;
+    m_recipeInfo.m_resultColleCategory.m_value = 0;
+    m_recipeInfo.m_resultColleCategory.m_number = 0;
+    m_recipeInfo.m_resultItems.clear();
+    if (m_orbItemList->getSize() != 0) {
+        unsigned int recipeId = GfRecipeOrbUtil::getRecipeID(m_orbItemList->getContents(m_orbItemList->getIndex(false)).m_id);
+        if (recipeId != 0) {
+            RecipeInfo info;
+            if (GfRecipeOrbUtil::getRecipeInfo(info, recipeId)) {
+                m_recipeInfo = info;
+            }
+        }
+    }
+    ui::EventData event;
+    event.m_type = 0x43;
+    GfMenuObject::sendEvent(orb.searchSibiling("LAY_orb_rcp"), event, 0.0f);
 }
 
 }  // namespace gf

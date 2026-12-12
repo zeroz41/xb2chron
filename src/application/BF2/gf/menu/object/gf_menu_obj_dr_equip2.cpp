@@ -126,9 +126,9 @@ void GfMenuObjDrEquip2::initialize() {
     m_refItem = GfMenuReferenceItem::create();
     m_drivers = GfMenuDriverList::create();
     GfMenuDriverList::PartySetup setup;
-    setup.m_skipUnused = false;
-    setup.m_convertDriver = false;
     setup.m_selectFlag = false;
+    setup.m_convertDriver = false;
+    setup.m_skipUnused = false;
     setup.m_type = 2;
     m_drivers->setupFromParty(setup);
     m_context2 = GfMenuCallContext::create();

@@ -408,6 +408,7 @@ public:
     void ActionKnockBack();
     void ActionBreak();
     void ActionHanaBusterReboot();
+    void KizunaMaxProc();
     bool IsBladeArtsEnd() const;
     // 2.0.0's symbols name it. What it does: as NotifyAngryEnd for the effect at 0x154 (m_subEffect): removed at once
     // while BattleGlobal::m_removeEffect is set, else faded out over 5.
@@ -741,7 +742,7 @@ public:
     void StopStart(float time, bool driver);
     // shows buff name id (BDAT 0x19E) over the character, as a buff (type 0) or a debuff (type 1); nothing for 0
     void DispEnhanceNameDirect(int id, bool buff) const;
-    void SetAnimation(ANIM_ID id, bool, int, int, bool, bool);
+    int SetAnimation(ANIM_ID id, bool, int, int, bool, bool);
     // 1.0.0's UpdateBuffEffect(int) (0x7100036A18, right before UpdateTargetLockArrow as here): one buff id
     // updates the target lock arrow, the others their effect's position and scale (3.0.1's symbols spell
     // UpdateBuffEffect)
@@ -757,6 +758,12 @@ public:
     bool IsSlide(bool) const;
     void UpdateInvincible(bool);
     float GetLandHeight() const;
+    float GetPosLandHeight(const mm::Vec3& pos, float, float, bool) const;
+    void ModifyMoveData_FlyHeight();
+    void ModifyMoveData_AttackTarget();
+    void ModifyMoveData_CheckFall();
+    void ModifyMoveData_NotOnLandHorz();
+    bool ModifyMoveData();
     bool IsImmortal(bool, bool*);
     void UpdateBladeGuardEffect(const mm::Vec3* pos);
     void UpdateTargetLockArrow();
@@ -781,14 +788,17 @@ public:
     unsigned char pad_C0[0x10];
     // SetIraReserve clears them (to mm::Vec3::zero and 1, 1) when its flag pad_F03_7 ends up clear (meaning
     // unknown)
-    float pad_D0[3];
+    float m_knockBackVel[3];  // 0xD0 (the name is not the original's)
     unsigned char pad_DC[0x4];
-    float pad_E0[2];
+    float m_actionSpeedRate[2];  // 0xE0 (the name is not the original's)
     unsigned char pad_E8[0x4];
-    // while m_isFly is set, ChainAttackManager::IsExitChainAttack allows the driver this much more below it (meaning
-    // unknown)
-    float pad_EC;
-    unsigned char pad_F0[0x28];
+    // while m_isFly is set, ChainAttackManager::IsExitChainAttack allows the driver this much more below it
+    // (the name is not the original's)
+    float m_chainExitFlyOffset;
+    float m_landCheckHeight;  // ModifyMoveData adds 5.0f to it for GetPosLandHeight (the name is not the original's)
+    unsigned char m_unusedMoveHeightPad[0x4];
+    float m_moveMinHeight;    // ModifyMoveData clamps m_pos.y + m_moveData.y up to it when not FLT_MAX (the name is not the original's)
+    unsigned char m_unusedHandlePad[0x1C];
     // the character's object: Utility::AI_GetCharacterHandle returns it (the name is not the original's)
     gf::GF_OBJ_HANDLE* m_handle;
     // the object the character targets, (GF_OBJ_HANDLE*)-1 for none: Utility::AI_GetTargetCharacterID reads it
@@ -1007,10 +1017,13 @@ public:
     unsigned int pad_F04_0 : 1;
     // ForceDeleteEffect clears it (run bit 49; meaning unknown)
     unsigned int pad_F04_1 : 1;
-    unsigned int pad_F04_2 : 2;
-    // ActionCommandEndBladeArts clears both when it ends the action (meaning unknown)
-    unsigned int pad_F04_4 : 1;
-    unsigned int pad_F04_5 : 1;
+    // ActionKizunaMax / ActionBreak / ActionKnockBack check m_actionAnimEnd (bit 50; names are not the original's)
+    unsigned int m_actionAnimEnd : 1;
+    unsigned int m_actionHoldReserved : 1;
+    // ActionCommandEndBladeArts, ActionKizunaMax, ActionBladeGuard and ActionKnockBack clear both (names
+    // are not the original's)
+    unsigned int m_bladeArtsMove : 1;
+    unsigned int m_bladeArtsTurn : 1;
     unsigned int pad_F04_6 : 5;
     // ArtsGravityProc clears it on every call with arts gravity data (run bit 59; meaning unknown)
     unsigned int pad_F05_3 : 1;
@@ -1021,8 +1034,9 @@ public:
     unsigned int pad_F05_5 : 1;
     unsigned int pad_F05_6 : 2;
     // a field starts at 0xF06 bit 0, where the original's second access unit starts (a field across 0xF06 makes
-    // clang split the run at 0xF00 instead)
-    unsigned int pad_F06_0 : 1;
+    // clang split the run at 0xF00 instead). KizunaMaxProc sets it and AI_KizunaMax checks it (name is not
+    // the original's)
+    unsigned int m_kizunaMaxDone : 1;
     // CharacterManager::NotifyChallengeNextWave sets it on every dead enemy that does not have it yet (run bit 65; meaning
     // unknown)
     unsigned int pad_F06_1 : 1;
@@ -1055,10 +1069,13 @@ public:
     unsigned int pad_F08_7 : 3;
     // IsEnableSpeakVoice answers false while it is set (the name is not the original's)
     unsigned int m_noSpeakVoice : 1;
+    bool IsIraReserve() const { return pad_F09_3; }  // the name is not the original's
     unsigned int pad_F09_3 : 1;  // SetIraReserve's argument (meaning unknown)
     // Utility::AI_IsEnableTalentArts answers false unless it is set and pad_F09_3 is clear (meaning unknown)
     unsigned int pad_F09_4 : 1;
-    unsigned int pad_F09_5 : 3;
+    unsigned int m_immortalOn : 1;  // IsImmortal tests them (names are not the original's)
+    unsigned int m_immortalChecked : 1;
+    unsigned int m_immortalUnused : 1;
     // fields start at 0xF0A and the run goes on past 0xF0E: the original's access unit at 0xF06 is 32 bits
     // (SetBattleFace, SetIraReserve and SetOneShotRimBloom load and store 0xF06 as a word)
     unsigned int pad_F0A : 16;
@@ -1254,8 +1271,8 @@ public:
     unsigned char m_battleOpening : 1;
     unsigned char pad_11B3_4 : 1;
     // SetupPickupHealPot sets it for a player-side non-blade whose class row has the "Pot" flag (an Ira driver
-    // 17 or 18 in Ira battles; meaning unknown)
-    unsigned char pad_11B3_5 : 1;
+    // 17 or 18 in Ira battles; the name is not the original's)
+    unsigned char m_canPickupHealPot : 1;
     unsigned char pad_11B3_6 : 1;  // ResetWarp clears it (meaning unknown)
     unsigned char pad_11B3_7 : 1;
     unsigned char pad_11B4 : 8;

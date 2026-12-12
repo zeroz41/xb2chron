@@ -42,6 +42,43 @@
 
 namespace btl {
 
+void BattleGlobal::Initialize() {
+    m_challengeAnySuccess = gf::GfGameManager::isGameTypeIra();
+    m_mapChangeFlags = 0;
+    m_slowProc.clear();
+    m_timeScale = 1.0f;
+    m_initScale = 1.0f;
+    m_shakeCamera = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ShakeCameraManager();
+    unsigned char* buffFp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Buff);
+    int buffTop = Bdat::getIdTop(buffFp);
+    int buffCount = Bdat::getIdCount(buffFp);
+    unsigned long mask = 0;
+    for (int id = buffTop; id < buffTop + buffCount; id++) {
+        if (!Bdat::getFlagVal(buffFp, "Flag", id, "Buff")) {
+            int bit = id - buffTop;
+            if (bit >= 64) {
+                break;
+            }
+            mask |= 1ULL << bit;
+        }
+    }
+    m_debuffMask = mask;
+    InitializeNormalAttackArtsID();
+    InitializeIraTalentArtsID();
+    InitializeElementalComboFlowData();
+    unsigned char* condFp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Condition);
+    int condTop = Bdat::getIdTop(condFp);
+    int condCount = Bdat::getIdCount(condFp);
+    if (condCount >= 1) {
+        int end = condTop + condCount;
+        unsigned short* params = &pad_8374[9];
+        for (int id = condTop; id < end; id++) {
+            params[id] = Bdat::getValCheck(condFp, "Param01", id, 2);
+        }
+    }
+    SetupDifficultyData(static_cast<BTL_DIFFICULTY>(1));
+}
+
 void BattleGlobal::SetupDifficultyData(BTL_DIFFICULTY difficulty) {
     if (pad_bit1) {
         return;
@@ -65,7 +102,7 @@ void BattleGlobal::SetupDifficultyData(BTL_DIFFICULTY difficulty) {
     m_partyGaugeRate = gf::GfGameManager::getBtlDifParam(6) * 0.01f;
     pad_5c20 = gf::GfGameManager::getBtlDifParam(7) * 0.01f;
     pad_5c24 = gf::GfGameManager::getBtlDifParam(8) * 0.01f;
-    pad_5c28 = gf::GfGameManager::getBtlDifParam(9) * 0.01f;
+    m_chainDamageRateScale = gf::GfGameManager::getBtlDifParam(9) * 0.01f;
     pad_5c2c = gf::GfGameManager::getBtlDifParam(10);
     switch (difficulty) {
     case 0:
@@ -156,7 +193,8 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
         }
         return;
     }
-    m_uniteComboFrame += info.m_frameTime * 30.0f;
+    float addFrame = info.m_frameTime * 30.0f;
+    m_uniteComboFrame += addFrame;
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_UCDirect);
     unsigned char row = pad_5d3d;
     float frames[3] = {static_cast<float>(Bdat::getValCheckU8(fp, "UIStartf", row)),
@@ -1459,7 +1497,7 @@ void BattleGlobal::NotifyMapChange() {
     for (int i = 0; i < 2; i++) {
         m_pause[i] = 0;
     }
-    pad_8b0 = 0;
+    m_mapChangeFlags = 0;
     DeleteSlowAll();
     DeleteElementalComboCamera();
     m_elementalCombo.m_immortal = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);

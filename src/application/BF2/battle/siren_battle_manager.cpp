@@ -30,7 +30,7 @@ namespace btl {
 SirenBattleManager::~SirenBattleManager() {}
 
 SirenBattleManager::SirenBattleManager()
-    : pad_c0(0), pad_c4(-1.0f), pad_d0(0), pad_1c8(0xFF), pad_1c9(0xFF), pad_1ca(0), pad_1cb(0), pad_1cc(0) {}
+    : pad_c0(0), pad_c4(-1.0f), pad_d0(0), pad_1c8(0xFF), pad_1c9(0xFF), pad_1ca(0), m_isSirenBattleRunning(0), pad_1cc(0) {}
 
 void SirenBattleManager::Create() {
 #line 81
@@ -96,7 +96,7 @@ void SirenBattleManager::Finalize() {
     pad_1c8 = 0xFF;
     pad_1c9 = 0xFF;
     pad_1ca = 0;
-    pad_1cb = 0;
+    m_isSirenBattleRunning = 0;
     pad_1cc = 0;
     gf::GfMenuManager::setDispAll(true);
 }
@@ -245,7 +245,7 @@ float SirenBattleManager::GetShootBulletIntrevalSec(bool flag) const {
 }
 
 void SirenBattleManager::SetSirenObject(const BattleCharacter* character) {
-    if (pad_1cb) {
+    if (m_isSirenBattleRunning) {
         return;
     }
     int id = character->m_bdatID;
@@ -281,7 +281,7 @@ void SirenBattleManager::SetGimmickCamera(::mm::mtl::IntrusivePtr<fw::Camera> ca
 }
 
 bool SirenBattleManager::IsCameraProc() const {
-    if (pad_1cb) {
+    if (m_isSirenBattleRunning) {
         if (m_camera) {
             return true;
         }
@@ -297,7 +297,7 @@ bool SirenBattleManager::IsCameraProc() const {
 
 float SirenBattleManager::GetDamageBonus(bool flag) const {
     float rate = 0.0f;
-    if (pad_1cb && !m_sides[!flag].pad_12_0) {
+    if (m_isSirenBattleRunning && !m_sides[!flag].pad_12_0) {
         Param param = m_params[!flag];
         rate = param.m_damage[m_sides[!flag].m_level];
     }
@@ -306,7 +306,7 @@ float SirenBattleManager::GetDamageBonus(bool flag) const {
 
 float SirenBattleManager::GetGaugeRate(bool flag) const {
     float rate = 1.0f;
-    if (pad_1cb && !pad_1cc) {
+    if (m_isSirenBattleRunning && !pad_1cc) {
         const Side& side = m_sides[!flag];
         if (side.pad_12_0) {
             rate = 0.0f;

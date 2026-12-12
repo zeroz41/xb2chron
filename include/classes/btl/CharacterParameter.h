@@ -402,8 +402,8 @@ public:
     // EnemyParameter::AngryInfection widens its range by each character's (the name is not the original's)
     float m_radius;
     // ElementalComboManager::CheckCharacterID takes a tenth of it or a sixth of pad_3c, whichever is larger, as
-    // the elemental rate (meaning unknown)
-    float pad_30;
+    // the elemental rate (the name is not the original's)
+    float m_height;  // character height (the name is not the original's)
     // BattleCharacter::IsEnableArtsHeight lets the character stand this much into water above its land height
     // (meaning unknown)
     float pad_34;

@@ -3643,6 +3643,21 @@ bool DevFileArchiveNx::getFilesBlock(char*& buffer, int& size, mtl::ALLOC_HANDLE
     return true;
 }
 
+int DevFileArchiveNx::getFileSize(const char* path, mm::VAL64*, const char*) {
+    mm::mtl::FixStr<256> name(path);
+    normalizeFileName(name);
+    MEDIA media = DevFileTh::getMediaType(path);
+    int size = -1;
+    DevFileArchiver::FileInfoResult result;
+    if (mm::mtl::PtrSingleton<DevFileArchiver>::sys()->getFileInfo(media, name.m_str, result)) {
+        size = result.m_entry.m_sizeHigh;
+        if (size == 0) {
+            size = result.m_entry.m_size;
+        }
+    }
+    return size;
+}
+
 bool DevFileArchiveNx::rfOpen(FileHandleTh* handle, const char* path) {
     OpenReadParam& param = get()->m_impl->m_params[handle->m_channel];
     mm::threading::WriteLockGuard lock(param.m_lock);

@@ -37,7 +37,7 @@ DrPixlPostObjCubeMapIBL::DrPixlPostObjCubeMapIBL(DrMan* drMan, DrPixlMan* pixlMa
     m_uniformBlock = new (drMan->m_resHandle, nullptr, 0) grlib::CGLibDblUniformBlock;
     m_uniformBlock->setup(0x110);
     memset(m_shMatrix, 0, sizeof(m_shMatrix));
-    m_mtx = mm::Mat44::identity;
+    m_mtx = mm::Mat44(mm::Mat44::identity);
     m_pos = mm::Vec3::zero;
 }
 

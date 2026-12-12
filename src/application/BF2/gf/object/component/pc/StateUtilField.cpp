@@ -33,6 +33,10 @@
 #include "classes/gf/GfGameMoverSwitcher.h"
 #include "gf/MsgUnk_1000032.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "classes/gf/GfComCollider.h"
+#include "classes/fw/ColiObject.h"
+#include "classes/gf/pc/FallDamagePlugin.h"
+#include "classes/gf/pc/AttachPlugin.h"
 
 namespace gf { namespace pc {
 
@@ -195,6 +199,18 @@ float StateUtilField::setAsmSpeedMove(gf::GfComPropertyPc& property) {
 bool StateUtilField::isTurnEndRangeCacheInput(gf::GfComPropertyPc& property, const mm::Vec3& dir) {
     float angle = mm::acos(mm::clamp(dir.dot(property.m_moveDir), -1.0f, 1.0f));
     return property.m_field.getMoveParam()->m_turnEndRange >= angle;
+}
+
+void StateUtilField::setAutoRunInput(gf::GfComPropertyPc& property) {
+    if (property.existInputXY()) {
+        mm::Vec3 dir;
+        dir = property.m_inputDir.x * property.m_stickSideDir + property.m_inputDir.y * property.m_groundFrontDir;
+        dir.normalizeEst();
+        property.m_field.m_autoRunDir = dir;
+        property.setInputDirPow(dir, property.m_field.m_autoRunPower);
+    } else {
+        property.setInputDirPow(property.m_field.m_autoRunDir, property.m_field.m_autoRunPower);
+    }
 }
 
 bool StateUtilField::isBackRangeAir(gf::GfComPropertyPc& property) {
@@ -469,7 +485,8 @@ mm::Vec3 StateUtilField::calcWallPreparePosition(gf::GfComPropertyPc& property, 
 }
 
 bool StateUtilField::isWallPreparePosition(gf::GfComPropertyPc& property, const mm::Vec3& preparePos) {
-    mm::Vec3 diff(property.m_pos.x - preparePos.x, 0.0f, property.m_pos.z - preparePos.z);
+    mm::Vec3 diff = property.m_pos - preparePos;
+    diff.y = 0.0f;
     float distSq = diff.dot(diff);
     const WallAiParam* param = AgentUtilField::getAIParamAdapter(property, PARAM_ID_FIELD_AI(5)).get<WallAiParam>();
     return distSq <= param->prepareRange * param->prepareRange;
@@ -524,6 +541,53 @@ bool StateUtilField::isNearPlayer(gf::GfComPropertyPc& property, const mm::Vec3&
         }
     }
     return false;
+}
+
+void StateUtilField::setWallMoveMode(gf::GfComBehaviorPc& behavior, bool on) {
+    fw::ComponentObject* comp = behavior.m_owner->m_components[gf::GFCOM_SLOT_PROPERTY];
+    GfComPropertyPc* property = comp != nullptr ? mm::mtl::rttiCast<GfComPropertyPc>(comp) : nullptr;
+    fw::ColiObject* coli = behavior.m_owner->findComponent<GfComCollider>(gf::GFCOM_SLOT_COLLIDER)->getColiObject(0);
+    if (on) {
+        property->m_wallJumpState = 2;
+        coli->clearState(fw::ColiState(0));
+        coli->clearState(fw::ColiState(1));
+    } else {
+        property->m_wallJumpState = 0;
+        coli->setState(fw::ColiState(0));
+        coli->setState(fw::ColiState(1));
+        if (FallDamagePlugin* plugin = behavior.getPlugin<FallDamagePlugin>(7)) {
+            plugin->cacheMaxHeight(true);
+        }
+        if (FallDistancePlugin* plugin = behavior.getPlugin<FallDistancePlugin>(17)) {
+            plugin->cacheMaxHeight(true);
+        }
+        behavior.resetHeadColPosition(property->m_transform);
+    }
+    property->m_field.m_statusFlags =
+        (property->m_field.m_statusFlags & ~0x10) | (on ? 0x10 : 0);
+    property->m_field.m_wallMoveMode = -1;
+    if (AttachPlugin* plugin = behavior.getPlugin<AttachPlugin>(12)) {
+        plugin->changeWallMode(on);
+    }
+}
+
+bool StateUtilField::isWallClimbEnd(gf::GfComPropertyPc& property) {
+    if (property.m_velocity.dot(mm::Vec3::unitY) <= 0.0f) {
+        return false;
+    }
+    const EnviromentSensor* sensor = property.getEnvSensor();
+    if ((sensor->m_flags & 2) && sensor->m_wallObj != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    GfComBehaviorPc* behavior = property.m_owner->findComponent<GfComBehaviorPc>(gf::GFCOM_SLOT_BEHAVIOR);
+    const EnviromentSensor::GroundInfo* ground = StateUtil::getClimbEndGroundInfo(*behavior);
+    if (ground == nullptr) {
+        return false;
+    }
+    if (ground->m_plane.normal.dot(mm::Vec3::unitY) < 0.9f) {
+        return false;
+    }
+    return property.m_pos.dot(ground->m_plane.normal) + ground->m_plane.d >= -property.m_field.m_upLanding1Height;
 }
 
 bool StateUtilField::isMovableWall(gf::GfComPropertyPc& property, GfPropertyField::WALL_MOVE_MODE mode) {

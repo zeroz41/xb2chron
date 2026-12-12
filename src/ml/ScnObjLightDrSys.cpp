@@ -51,7 +51,7 @@
 
 namespace ml {
 
-inline ScnObjLightDrSys::ScnObjLightDrSys(Scn* scn, const void* res, int view)
+ScnObjLightDrSys::ScnObjLightDrSys(Scn* scn, const void* res, int view)
     : ScnObjLight(scn), m_pRes(res), m_pEnvObj(nullptr), m_view(view) {
     if (!m_scn->m_pool->isExistLgtEnv()) {
         DrMan* drMan = m_scn->m_renderDrSys->m_drMan;
@@ -71,12 +71,9 @@ void ScnObjLightDrSys::apply() {
     getTrans(false)->update();
     if (DrEnvironmentObj* env = m_pEnvObj) {
         env->m_flags = !isDisp() ? (env->m_flags | DrEnvironmentObj::FLAG_HIDE) : (env->m_flags & ~DrEnvironmentObj::FLAG_HIDE);
-        if (isOfsMatrix()) {
-            m_pEnvObj->m_flags |= DrEnvironmentObj::FLAG_OFS_MATRIX;
-            m_pEnvObj->setOfsMatrix(getTrans(false)->m_worldMat);
-        } else {
-            m_pEnvObj->m_flags &= ~DrEnvironmentObj::FLAG_BIT2;
-        }
+        AttrTransform* trans = getTrans(false);
+        m_pEnvObj->m_flags |= DrEnvironmentObj::FLAG_OFS_MATRIX;
+        m_pEnvObj->setOfsMatrix(trans->m_worldMat);
     }
 }
 

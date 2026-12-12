@@ -78,7 +78,7 @@ public:
     // progress only while it is set (the name is not the original's)
     bool m_isWaveActive = false;
     unsigned int m_effectHandle = 0;  // 0x70: dispose removes it from fw::EffectManager when non-zero (the name is not the original's)
-    unsigned char pad_74 = 1;  // the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment
+    bool m_isDisp = true;  // 0x74: the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment (the name is not the original's)
 };
 }  // namespace gmk
 

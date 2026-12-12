@@ -260,6 +260,9 @@ bool WorkObj::wkStandbyLogin() {
 }
 
 bool WorkObj::wkStandbyLogout() {
+    if (m_child.size() != 0) {
+        return false;
+    }
     m_state = 4;
     if (mm::mtl::PtrSingleton<DevClock>::get() != nullptr) {
         DevClock::getClockNow(m_clock);
@@ -677,7 +680,10 @@ bool WorkCpuThread::wkStandbyLogout() {
             }
         }
         pad_1c0++;
-        WorkCpu::get()->m_thread[m_cpu - 1] = nullptr;
+        {
+            int cpuIdx = m_cpu - 1;
+            WorkCpu::get()->m_thread[cpuIdx] = nullptr;
+        }
         return WorkObj::wkStandbyLogout();
     default:
         return false;
@@ -696,7 +702,6 @@ float WorkObjFlowSystemPause::getRate() {
 }
 
 bool WorkRoot::run(const WorkRootParam* param) {
-    DevGraph::setVSync(2);
     _wroot::s_inParam.m_productMem = param->m_productMem;
     _wroot::s_inParam.m_productSize = param->m_productSize;
     _wroot::s_inParam.m_extraMem = param->m_extraMem;

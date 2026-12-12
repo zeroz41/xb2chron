@@ -1,6 +1,8 @@
 #ifndef CLASSES_IDCOLI_IDCOLIOBJ_H
 #define CLASSES_IDCOLI_IDCOLIOBJ_H
 
+#include "idcoli/IDColiGrandMesh.h"
+
 namespace idcoli {
 // table 0x7100B7F088
 // the base of every collision object: IDColiManager keeps them in ColiLinkLists linked through m_prev/m_next and
@@ -30,11 +32,17 @@ public:
     // 0x24, what kind of object it is: fw::ColiObject builds an IDColiParmsCharacter over 1, an IDColiParmsPhantom
     // over 2 and tests 3 for a ground (isChar, isGrand). The name is not the original's.
     int m_type;
-    unsigned int pad_28;  // the constructor zeroes it; no reader seen yet
-    unsigned int m_materialBit;  // 0x2C, IDColiParmsBase::setMaterialBit
-    void* pad_30;  // the constructor zeroes it; no reader seen yet
-    void* pad_38;  // the constructor zeroes it; no reader seen yet
-    unsigned int pad_40;  // the constructor zeroes it; no reader seen yet
+    // 0x28..0x37: setStockParms reads &m_dummyPoli at offset 0x28 as a fallback IDCmfPoliData* (the names are not the original's)
+    union {
+        struct {
+            unsigned int m_poliReserved;  // 0x28, zeroed in constructor (name is not the original's)
+            unsigned int m_materialBit;  // 0x2C, IDColiParmsBase::setMaterialBit
+            void* m_poliFlagsReserved;  // 0x30, zeroed in constructor (name is not the original's)
+        };
+        IDCmfPoliData m_dummyPoli;  // 0x28 (name is not the original's)
+    };
+    void* m_objReservedPtr;  // 0x38, zeroed in constructor (name is not the original's)
+    unsigned int m_objReservedVal;  // 0x40, zeroed in constructor (name is not the original's)
     unsigned char pad_44[4];
     void* m_userData;  // 0x48, IDColiParmsBase::setUserData (release clears it)
 };

@@ -23,6 +23,7 @@
 #include "plugin/Bdat.h"
 
 #include <float.h>
+#include <string.h>
 
 namespace btl {
 
@@ -223,6 +224,21 @@ void CharacterParameter::ClearBuff(int buff, bool flag, bool notify) {
     CheckDebuff();
 }
 
+void CharacterParameter::ClearAllBuff() {
+    if (m_buffNum == 0) {
+        return;
+    }
+    for (int buff = 1; buff <= 35; buff++) {
+        if (IsBuff(buff)) {
+            ClearBuff(buff, false, true);
+            if (m_buffNum == 0) {
+                break;
+            }
+        }
+    }
+    memset(m_buffs, 0, sizeof(m_buffs) + sizeof(m_buffNum) + sizeof(m_buffFlags));
+}
+
 unsigned int CharacterParameter::GetWeakAttributeFlag() const {
     int attr = Utility::GetAntiAttribute(GetAttribute());
     return attr >= 0 ? 1 << attr : 0;
@@ -258,7 +274,7 @@ void CharacterParameter::CheckDebuff() {
     bool debuff = false;
     if (m_buffNum != 0) {
         int buff = 1;
-        for (unsigned long mask = BattleGlobal::sys()->pad_778; mask != 0; mask >>= 1, buff++) {
+        for (unsigned long mask = BattleGlobal::sys()->m_debuffMask; mask != 0; mask >>= 1, buff++) {
             if ((mask & 1) && IsBuff(buff)) {
                 debuff = true;
                 break;

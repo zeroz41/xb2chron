@@ -116,7 +116,7 @@ CloudObjMan::~CloudObjMan() {
 
 void CloudObjMan::creataFastSetup() {
     createFlow();
-    m_objList.pushBack(new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjSky());
+    [&] { m_objList.pushBack(new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjSky()); }();
     [&] {
         m_pPlane = new (CloudMan::sys()->m_hWork, nullptr, 0) CloudObjPlane();
         m_objList.pushBack(m_pPlane);

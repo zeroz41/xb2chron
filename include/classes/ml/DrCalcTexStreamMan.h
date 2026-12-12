@@ -89,7 +89,7 @@ public:
     // the stream level lowered to level when it is not below it: whether level is at most the previous frame's
     // (Switch 1 inlined the same test into its stream states)
     bool fn_71007DA7F0(int level);
-    DrCalcStmListObj* createChildObj(DrCalcTexStmObj* obj, unsigned int);
+    DrCalcTexStmObj* createChildObj(DrCalcTexStmObj* obj, unsigned int);
     // obj given back: merged into a free neighbour (whose object goes to the spare list) (Switch 2's: its callers
     // are Switch 1's clearMemObj callers, the same merge of the previous then the next free object)
     void clearMemObj(DrCalcTexStmObj* obj);

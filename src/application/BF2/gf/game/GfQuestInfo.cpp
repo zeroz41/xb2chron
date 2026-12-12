@@ -55,16 +55,19 @@ unsigned int GfQuestInfo::getPlayEvent(QuestID id, QSTATE state) {
 
 bool GfQuestInfo::hasBattleTask(QuestID id) {
     QuestListAcc* acc = QuestListAcc::get();
+    bool ret = false;
     for (unsigned int i = 0; i < 4; i++) {
         QuestTaskParam task(id, i, TASK_STATE(0));
         if (task.m_taskType == 1) {
-            return true;
+            ret = true;
+            break;
         }
         if (task.m_taskType == 8 && acc->getGimmickEnemyWaveID(task.m_taskId) != 0) {
-            return true;
+            ret = true;
+            break;
         }
     }
-    return false;
+    return ret;
 }
 
 bool GfQuestInfo::isParent(QuestID id) {

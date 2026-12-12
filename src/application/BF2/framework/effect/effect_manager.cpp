@@ -1053,6 +1053,14 @@ void EffectManager::addCaster(EffectCasterBase* caster) {
 }
 
 void EffectManager::removeCaster(EffectCasterBase* caster, bool destroy) {
+    for (unsigned long i = 0; i < 32; ++i) {
+        for (CasterGroup::iterator it = m_casterGroups[i].begin(); it != m_casterGroups[i].end(); ++it) {
+            if (it->m_caster == caster) {
+                goto found_check;
+            }
+        }
+    }
+found_check:;
     CasterGroup& group = m_casterGroups[caster->m_layer];
     for (CasterGroup::iterator it = group.begin(); it != group.end(); ++it) {
         if (it->m_caster == caster) {

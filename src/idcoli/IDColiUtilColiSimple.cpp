@@ -17,8 +17,74 @@ bool IDColiUtilColiResult::isSpherePoli(IDColiResult&, const IDColiInput&, const
 
 bool IDColiUtilColiResult::isCapsulePoli(IDColiResult&, const IDColiInput&, const void*) { return false; }
 
+void IDColiUtilColiResult::setStockParms(IDColiResult& result, IDColiCallArg& arg, float length, bool second) {
+    if (result.m_type == 2) {
+        arg.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
+        if (result.m_tblMax > result.m_tblNum) {
+            if (result.m_tblPos != nullptr) {
+                result.m_tblPos[result.m_tblNum] = arg.m_pos;
+            }
+            if (result.m_tblNormal != nullptr) {
+                result.m_tblNormal[result.m_tblNum] = arg.m_normal;
+            }
+            if (result.m_tblPoli != nullptr) {
+                result.m_tblPoli[result.m_tblNum] = &result.m_hitObj->m_dummyPoli;
+            }
+            result.m_tblNum++;
+        }
+        if (result.m_callback != nullptr) {
+            arg.m_poli = &result.m_hitObj->m_dummyPoli;
+            result.m_callback->coli_param_callback(result.m_obj, arg);
+        }
+    } else if (second) {
+        if (result.m_secNearLength > length) {
+            result.m_secNear.m_pos = arg.m_pos;
+            result.m_secNear.m_normal = arg.m_normal;
+            result.m_secNear.m_poli = &result.m_hitObj->m_dummyPoli;
+            result.m_secNearLength = length;
+            result.m_secNearObj = result.m_obj;
+            result.m_secNearHit = true;
+            if (result.m_calcVector == true) {
+                result.m_secNear.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
+            }
+        }
+    } else {
+        if (result.m_nearLength > length) {
+            result.m_near.m_pos = arg.m_pos;
+            result.m_near.m_normal = arg.m_normal;
+            result.m_near.m_poli = &result.m_hitObj->m_dummyPoli;
+            result.m_nearLength = length;
+            result.m_nearObj = result.m_obj;
+            result.m_nearHit = true;
+            if (result.m_calcVector == true) {
+                result.m_secNear.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
+            }
+        }
+    }
+}
+
 bool IDColiUtilColiResult::isLineSphere(IDColiResult& result, const IDColiInput& input, const void* pOther) {
     return isPartsLineSphere(result, static_cast<const CLLineWork*>(input.getShape()), pOther, false);
+}
+
+inline bool IDColiUtilColiResult::isPartsLineSphere(IDColiResult& result, const CLLineWork* line, const void* pOther,
+                                                    bool ray) {
+    const CLSphereWork* sphere = static_cast<const CLSphereWork*>(pOther);
+    mm::Vec3 diff = line->m_start - sphere->m_center;
+    float b = diff.dot(line->m_unitDir);
+    float c = diff.dot(diff) - sphere->m_radius * sphere->m_radius;
+    if (b >= 0.0f && c >= 0.0f) return false;
+    float d = b * b - c;
+    if (d <= 0.0f) return false;
+    float t = -b - ::sqrtf(d);
+    if (t < 0.0f || line->m_length < t) return false;
+    IDColiCallArg arg;
+    arg.m_pos.setMul(line->m_unitDir, t);
+    arg.m_pos += line->m_start;
+    arg.m_normal.setSub(arg.m_pos, sphere->m_center);
+    arg.m_normal.normalizeEst();
+    setStockParms(result, arg, t, ray);
+    return true;
 }
 
 bool IDColiUtilColiResult::isLineBox(IDColiResult& result, const IDColiInput& input, const void* pOther) {
@@ -115,7 +181,7 @@ bool IDColiUtilColiSimple::isSphereInCapsule(IDColiResult& result, const IDColiI
     if (sphere->m_radius + capsule->m_max.y < sphere->m_center.y) return false;
     if (capsule->m_min.y - sphere->m_radius > sphere->m_center.y) return false;
     mm::Vec3 dir = sphere->m_center - capsule->m_pos;
-    float t = dir.dot(capsule->m_offset) * capsule->m_invLengthSq;
+    float t = capsule->m_offset.dot(dir) * capsule->m_invLengthSq;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
     mm::Vec3 offset = capsule->m_offset * t;
@@ -445,10 +511,8 @@ void IDColiUtilMath::getNearLineToPoint(mm::Vec3& out, const mm::Vec3& start, co
     float t = dir.dot(point - start) / lengthSq;
     if (t < 0.0f) t = 0.0f;
     if (t > 1.0f) t = 1.0f;
-    out = dir * t;
-    out.x = start.x + out.x;
-    out.y = start.y + out.y;
-    out.z = start.z + out.z;
+    out.setMul(dir, t);
+    out += start;
 }
 
 void IDColiPrimitive::calcBoxAaBb(CLBoxWork* box) {

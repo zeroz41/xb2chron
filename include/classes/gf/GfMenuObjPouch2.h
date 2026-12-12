@@ -71,6 +71,7 @@ public:
     }
     static GAME_VOICE_HANDLE* procFavFlag(ui::UIObjectAcc& acc, FavoriteFlag& flag, unsigned int index,
                                           unsigned int favorite);
+    static int setFadeOut(unsigned int handle, unsigned int type);
 
     GfMenuItemList* m_slotItems;                      // the pouch slots (initialize creates it: 3 rows)
     ui::UICtrlCursorSelect* m_slotCursor;             // the slots' cursor (SlotListener creates it)

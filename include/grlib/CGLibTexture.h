@@ -32,7 +32,8 @@ struct CGLibTexImageFooter {
     unsigned int m_target;    // 0x24: NVNtextureTarget
     unsigned int m_format;    // 0x28: NVNformat
     unsigned int m_levels;    // 0x2C
-    unsigned char pad_30[0x8];
+    unsigned int m_version;   // 0x30
+    unsigned int m_magic;     // 0x34
 };
 
 // the platform part: the NVN texture of a buffer, its storage at offset of pool, and its descriptor ids (the
@@ -80,8 +81,8 @@ public:
                                        unsigned int offset);
     // the buffer's image moved to new memory holding the same size bytes (DrResMdoSeamTexture::changeMemTexture).
     // Switch 2 adds swizzle (x3, read as four u32 when non-null); all five Switch 2 callers pass null
-    static void changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
-                                       const CGLibTexSwizzle* swizzle);
+    static int changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
+                                      const CGLibTexSwizzle* swizzle);
     // as changeTextureImagePtrs for an image of two parts (the parameter names are not the original's)
     static void changeMixTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
                                           unsigned int size2);
@@ -133,6 +134,8 @@ public:
     static void createArrayCubemapColorTextureBuff(CGLibColorBuffer* buffers, CGLibTextureBuffer& texture,
                                                    unsigned int width, unsigned int height, unsigned int arrayNum,
                                                    unsigned int mipNum, GrlSurfaceFormat format);
+    static void createCubeMapTextureArrayBuff(CGLibTextureBuffer& buffer, unsigned int width, unsigned int height,
+                                              unsigned int arrayNum, unsigned int mip, GrlSurfaceFormat format);
 };
 
 }  // namespace grlib

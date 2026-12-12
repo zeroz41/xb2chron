@@ -46,6 +46,8 @@
 
 namespace gf {
 
+GfArenaParty::GfArenaParty(GfGameArena* owner) : m_owner(owner) {}
+
 GfArenaParty::~GfArenaParty() {}
 
 void GfArenaParty::addFieldBlade() {

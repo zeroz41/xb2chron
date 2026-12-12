@@ -58,6 +58,52 @@ void ChainAttackManager::RecoveryKizuna(int group) {
     }
 }
 
+bool ChainAttackManager::IsExitChainAttack(int slot) const {
+    if (BattleGlobal::sys()->IsGameOver() || !BattleGlobal::sys()->IsEnableBattle()) {
+        return true;
+    }
+    int groupSlot = slot < 0 ? static_cast<int>(m_groupSlot) : slot;
+    gf::GF_OBJ_HANDLE* driverHandle = gf::GfGameParty::getHandleDriver(m_groups[groupSlot], static_cast<gf::PTPOS>(0));
+    BattleCharacter* driver = CharacterManager::sys()->GetCharacterConst(driverHandle);
+    if (driver == nullptr || !driver->IsBattle() || driver->IsDead(0) || driver->pad_F06_5) {
+        return true;
+    }
+    const CharacterParameter* param = driver->GetCharacterParameterConst(true);
+    if (param == nullptr) {
+        return true;
+    }
+    if (!param->m_flags622_6) {
+        BattleCharacter* blade = CharacterManager::sys()->GetCharacterConst(param->m_driverHandle);
+        if (blade != nullptr) {
+            if (!blade->IsBattle() || blade->IsDead(0)) {
+                return true;
+            }
+        } else if (!BattleGlobal::sys()->m_challengeAnySuccess) {
+            return true;
+        }
+    }
+    if (gf::GfGameInsideBattleLock::sys()->m_hasLock == true && !gf::GfGameInsideBattleLock::isInside(m_targetHandle)) {
+        return true;
+    }
+    BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(m_targetHandle);
+    if (target == nullptr) {
+        return true;
+    }
+    const CharacterParameter* targetParam = target->GetCharacterParameterConst(true);
+    if (targetParam == nullptr) {
+        return true;
+    }
+    float driverY = driver->m_pos.y;
+    float targetY = target->m_pos.y;
+    if (!(targetY + targetParam->m_height < driverY - 10.0f)) {
+        float offset = target->m_isFly ? target->m_chainExitFlyOffset + 10.0f : 10.0f;
+        if (!(driverY < targetY - offset)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int ChainAttackManager::GetIraChainAttackSlotByBdatID(int index, unsigned int bdatId) const {
     const SP_ATTACK_DATA& data = m_spAttacks[index];
     for (int i = 0; i < 3; i++) {
@@ -108,7 +154,7 @@ void ChainAttackManager::ModifyPositionBackward(gf::GF_OBJ_HANDLE* driver, gf::G
     } else {
         driverPos = driverChr->pad_20;
     }
-    BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(pad_8);
+    BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(m_targetHandle);
     if (target == nullptr) {
         return;
     }
@@ -135,11 +181,30 @@ void ChainAttackManager::ModifyPositionBackward(gf::GF_OBJ_HANDLE* driver, gf::G
         Misc::CalcDirectionXZ(chr->m_pos, face, turn);
         chr->TurnDirection(turn, true, false);
     }
-    chr->pad_D0[0] = mm::Vec3::zero.x;
-    chr->pad_D0[1] = mm::Vec3::zero.y;
-    chr->pad_D0[2] = mm::Vec3::zero.z;
-    chr->pad_E0[0] = 1.0f;
-    chr->pad_E0[1] = 1.0f;
+    chr->m_knockBackVel[0] = mm::Vec3::zero.x;
+    chr->m_knockBackVel[1] = mm::Vec3::zero.y;
+    chr->m_knockBackVel[2] = mm::Vec3::zero.z;
+    chr->m_actionSpeedRate[0] = 1.0f;
+    chr->m_actionSpeedRate[1] = 1.0f;
+}
+
+void ChainAttackManager::AddDamageRate(int add) {
+    if (add == 0 || m_procState < 4 || m_procState > 50) {
+        return;
+    }
+    float addF = static_cast<float>(add) * BattleGlobal::sys()->m_chainDamageRateScale;
+    int addInt = static_cast<int>(addF);
+    if (addF - static_cast<float>(addInt) >= 0.5f) {
+        addInt++;
+    }
+    int rate = m_damageRate + addInt;
+    if (rate >= 11782) {
+        rate = 11782;
+    }
+    if (rate <= 1783) {
+        rate = 1783;
+    }
+    m_damageRate = rate;
 }
 
 float ChainAttackManager::GetBonusRate(gf::GF_OBJ_HANDLE* handle) const {
@@ -151,7 +216,7 @@ float ChainAttackManager::GetBonusRate(gf::GF_OBJ_HANDLE* handle) const {
                 int i;
             } rate;
             rate.f = BtlSystemBalanceAccess::sys()->pad_7A * 0.01f;
-            if (pad_8 == handle && m_overkillMaxHp != 0) {
+            if (m_targetHandle == handle && m_overkillMaxHp != 0) {
                 float ratio = static_cast<float>(m_overkillDamage) / static_cast<float>(m_overkillMaxHp) * 100.0f + 1.0f;
                 rate.f += (ratio * 0.33333334f + logf(ratio) / logf(1.02f)) * 0.01f;
             }
@@ -203,7 +268,7 @@ int ChainAttackManager::GetOrderAttr(int index) const {
 
 void ChainAttackManager::Start(gf::GF_OBJ_HANDLE* handle) {
     Reset(1);
-    pad_8 = handle;
+    m_targetHandle = handle;
     BattleGlobal::sys()->pad_bit10 = true;
     pad_1A15 = 0;
     pad_1A13 = 0;
@@ -260,7 +325,7 @@ void ChainAttackManager::AddTotalDamage(unsigned int damage) {
 void ChainAttackManager::AddOverKillDamage(unsigned int damage) {
     if (m_procState <= 50 && m_procState != 0) {
         if (BattleGlobal::sys()->pad_bit5) {
-            BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(pad_8);
+            BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(m_targetHandle);
             if (character != nullptr) {
                 CharacterParameter* param = character->GetCharacterParameterConst(true);
                 if (param != nullptr && param->pad_5de != 0) {
@@ -275,7 +340,7 @@ void ChainAttackManager::AddOverKillDamage(unsigned int damage) {
             m_flags.overkill = true;
             m_overkillDamage = 0;
             unsigned int maxHp = 0;
-            BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(pad_8);
+            BattleCharacter* character = CharacterManager::sys()->GetCharacterConst(m_targetHandle);
             if (character != nullptr) {
                 CharacterParameter* param = character->GetCharacterParameterConst(true);
                 maxHp = param != nullptr ? param->GetMaxHP() : 0;

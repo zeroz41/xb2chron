@@ -137,6 +137,22 @@ DrPixlDeferred::~DrPixlDeferred() {
     }
 }
 
+void DrPixlDeferred::debugRender() {
+    DrMan::ViewInfo* info = m_drMan->m_curViewInfo;
+    int w = static_cast<int>(info->m_captureWidth * 0.25f);
+    int h = static_cast<int>(info->m_captureHeight * 0.25f);
+    int y = h * 2;
+    m_shadowTarget->m_drMan->m_pixlMan->debugRender(*m_shadowTarget->m_pTexture, 0, y, w, h, false, false, 1.0f, true);
+    DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
+    if (parm->m_shadowMapDbl[0] == true && parm->m_shadowMapDbl[1] == true) {
+        int x = w + 1;
+        DrPixlRenderTarget* stock = m_shadowTargetDbl[DrMan::s_nDblStockIdx];
+        stock->m_drMan->m_pixlMan->debugRender(*stock->m_pTexture, x, y, w, h, false, false, 1.0f, true);
+        DrPixlRenderTarget* cur = m_shadowTargetDbl[DrMan::s_nDblIdx];
+        cur->m_drMan->m_pixlMan->debugRender(*cur->m_pTexture, x * 2, y, w, h, false, false, 1.0f, true);
+    }
+}
+
 void DrPixlDeferred::displayUpdate() {
     DrPixlPostParm* parm = m_drMan->m_postParm[m_drMan->m_postParmIdx];
     int width;
@@ -934,7 +950,7 @@ void DrPixlMan::gammaRender(bool depth) {
 
 void DrPixlMan::offScreenAlphaRender() {
     DrAPGxType::setupScreenQuads(false);
-    m_objTbl->m_capture->setRenderTarget(*getDepthObj()->m_pDepthBuffer);
+    m_objTbl->m_capture->setRenderTarget();
     DrAPGxType::setupStencilTest(0, 0, 7, 0, 0, 0, 7, 0, 0, 0);
     DrShdDataList* list = m_drMan->m_shdMan->m_dataList;
     DrShdDataObj* obj = list->getPostShdObj(19);
@@ -953,6 +969,7 @@ void DrPixlMan::offScreenAlphaRender() {
     cache->setTexture(*m_objTbl->m_hdrBuff[0]->m_pTexture, location0);
     cache->setTexture(*m_objTbl->m_capture->m_pTexture, location1);
     list->renderQuads();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
     DrAPGxType::setupAlphaChanel(false);
 }
 
@@ -3063,22 +3080,17 @@ bool DrPixlShadowMan::setSptCalcPos(mm::Vec3 const& pos, float radius) {
 }
 
 bool DrPixlShadowMan::clipDirShadowChk(mm::Vec3 const& pos, float radius, bool skipView) {
-    if (m_dirShadow == nullptr) {
-        return false;
-    }
-    if (!skipView &&
-        !m_drMan->m_calcMan->m_pViewWork->m_clipPoli.clipLineTest(pos, m_dirShadow->m_shadowDir, radius)) {
-        return false;
-    }
-    DrPixlShadowObjDir* dir = m_dirShadow;
-    if (!(dir->m_flags & 8) || dir->m_typeClipRange <= radius) {
-        return false;
-    }
-    if (dir->m_clip.clipTypeTest(pos, radius) != 0) {
-        float depth = pos.x * dir->m_shadowPlane.normal.x + pos.y * dir->m_shadowPlane.normal.y +
-                      pos.z * dir->m_shadowPlane.normal.z + dir->m_shadowPlane.d;
-        if (depth < -radius) {
-            return true;
+    if (m_dirShadow != nullptr) {
+        if (!skipView &&
+            !m_drMan->m_calcMan->m_pViewWork->m_clipPoli.clipLineTest(pos, m_dirShadow->m_shadowDir, radius)) {
+            return false;
+        }
+        DrPixlShadowObjDir* dir = m_dirShadow;
+        if ((dir->m_flags & 8) && !(dir->m_typeClipRange <= radius) && dir->m_clip.clipTypeTest(pos, radius) != 0) {
+            float depth = pos.dot(dir->m_shadowPlane.normal) + dir->m_shadowPlane.d;
+            if (depth < -radius) {
+                return true;
+            }
         }
     }
     return false;

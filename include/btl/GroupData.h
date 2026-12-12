@@ -167,6 +167,7 @@ public:
     signed char m_buddyBladeIndex;
     unsigned char pad_114[0x1];
     // Utility::AI_GetSpAttackLevel answers it + 1 (4 for 15) unless it is below 0
+    int GetSpAttackLevelRaw() const { return pad_115; }  // the name is not the original's
     signed char pad_115;
     unsigned char pad_116[0x3];
     bool pad_bit0 : 1;
