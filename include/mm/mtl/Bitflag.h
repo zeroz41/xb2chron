@@ -53,6 +53,17 @@ public:
         return (m_flags[0] & mask) != 0;
     }
 
+    // whether any flag is set, word by word (2.0.0's GfMenuReference::isPartyStatusLock, 0x710045F6B8, loops over
+    // the words; the name is not the original's)
+    bool any() const {
+        for (unsigned int i = 0; i < (Size + 31) / 32; i++) {
+            if (m_flags[i] != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // clears every flag (gevBattleEnd's single store; the name is not the original's)
     void reset() {
         for (unsigned int i = 0; i < (Size + 31) / 32; i++) {

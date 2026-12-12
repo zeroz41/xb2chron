@@ -259,11 +259,13 @@ public:
     // to destroy it compiles to storing 0 when the vector is not empty
     // Switch 2's destroys them from the first, then zeroes the size (GfMenuStrLinker's destructor, 0x71003E8480;
     // BattleGlobal's destructor stores 0 whether or not its vectors are empty); it reads the size once and counts
-    // it down across the element destructors (GfMenuStrLinker's and PlacementGroundSolver's destructors)
+    // it down across the element destructors (GfMenuStrLinker's and PlacementGroundSolver's destructors); the index
+    // counts up from 0: an unrolled loop of trivial element destructors keeps its remainder after the unrolled body
+    // (GfMenuObjOperationInfo's destructor, 0x71004E83C0), which the 0 start gives
     void clear() {
-        iterator it = begin();
-        for (unsigned long n = m_size; n != 0; --n, ++it) {
-            it->~T();
+        unsigned long n = m_size;
+        for (unsigned long i = 0; i < n; ++i) {
+            begin()[i].~T();
         }
         m_size = 0;
     }
