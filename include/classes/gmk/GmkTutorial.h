@@ -26,14 +26,14 @@ public:
         ScenarioFlagCond m_scenarioFlag;  // the row's ScenarioFlagMin (up to 0xFFFF when set)
         QuestFlagCond m_questFlag;        // the row's QuestFlag/Min/Max
     };
-    // its data in the gimmick section (m_createInfo.m_data): debugDraw prints pad_0 and pad_8 as "%s:%d" (meanings
-    // not known)
+    // its data in the gimmick section (m_createInfo.m_data): debugDraw prints m_scriptName and m_scriptId as "%s:%d"
+    // (the names are not the original's)
     struct Data {
-        const char* pad_0;
-        int pad_8;
+        const char* m_scriptName;
+        int m_scriptId;
     };
     const Data* getData() const { return reinterpret_cast<const Data*>(m_createInfo.m_data); }
-    GmkTutorial() {}  // inline: construct_n<GmkTutorial> constructs in place with these stores
+    GmkTutorial();  // out of line: construct_n<GmkTutorial> calls it
     virtual ~GmkTutorial() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual bool isValid() const;  // slot 3
@@ -49,7 +49,7 @@ public:
     unsigned int getGameFlagId() const;
     // 0x58..0x60: padding (the copies of Vector<T>::expand copy nothing there)
     GmkPhantom m_phantom;  // 0x60 (the name is not the original's)
-    bool pad_f0 = false;  // the constructor clears it (meaning unknown)
+    bool m_isTutorialStarted = false;  // the constructor clears it (the name is not the original's)
     // 0xf1..0x100: tail padding (not copied); size from TGmkList::getInst's stride (0x100)
 };
 }  // namespace gmk

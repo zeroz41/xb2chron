@@ -109,6 +109,7 @@
 #include "ml/DrResMdoSampler.h"
 #include "ml/DrPixlMdlSampler.h"
 #include "grlib/CGLibSampler.h"
+#include "grlib/CGLibUniBaseUtility.h"
 #include "ml/DrResFilterData.h"
 #include "ml/DrResMdoTexSimple.h"
 #include "classes/ml/DrResMdoSeamWrkMpf.h"
@@ -180,6 +181,62 @@ DrResMdoLodParts::DrResMdoLodParts() : m_rate(1.0f), m_flags(0), m_data(nullptr)
     m_pos.x = 0.0f;
     m_pos.y = 0.0f;
     m_pos.z = 0.0f;
+}
+
+bool DrResMdoLodParts::update(int& cnt, DrResMdlLodArg& arg) {
+    bool chg = false;
+    bool fadeIn;
+    if (m_flags & 2) {
+        fadeIn = (m_flags & 4) != 0;
+    } else if (m_flags & 0x20) {
+        if (!(m_flags & 1)) {
+            m_flags |= 6;
+            chg = true;
+        }
+        fadeIn = true;
+    } else {
+        if (m_flags & 1) {
+            m_flags |= 0xA;
+            chg = true;
+        }
+        fadeIn = false;
+    }
+    if (fadeIn) {
+        if (arg.m_skip) {
+            m_rate = 1.0f;
+        } else {
+            m_rate += DrMan::get()->m_mpfWindPower * 0.1f;
+            if (m_rate > 1.0f) {
+                m_rate = 1.0f;
+            }
+        }
+    } else {
+        if (arg.m_skip) {
+            m_rate = 0.0f;
+        } else {
+            m_rate += DrMan::get()->m_mpfWindPower * -0.1f;
+            if (m_rate < 0.0f) {
+                m_rate = 0.0f;
+            }
+        }
+    }
+    if (arg.m_skip) {
+        m_flags &= ~0xE;
+        chg = true;
+    } else if (m_flags & 2) {
+        if (m_rate <= 0.0f || m_rate >= 1.0f) {
+            m_flags &= ~0xE;
+            chg = true;
+        } else {
+            cnt++;
+        }
+    }
+    if (m_rate > 0.0f) {
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1;
+    }
+    return chg;
 }
 
 DrResMdoLodGrp::DrResMdoLodGrp() : m_parts(nullptr), m_num(0), m_curIdx(0), m_state(0) {}
@@ -4912,6 +4969,31 @@ bool DrResMdoSeamWrkInst::seachShadowInstMapRender(DrPixlShadowCacheObj& cache, 
     return false;
 }
 
+bool DrResMdoSeamWrkInst::chankRenderMdl(const MdsPosRangeTreeData* tree, MdoArgSeamInst& arg) {
+    mm::Vec3 d = const_cast<DrCalcViewWork*>(m_viewWork)->fn_71007B4740(0) - tree->center();
+    if (d.dot(d) > tree->m_distSq) {
+        return false;
+    }
+    if (!m_viewWork->m_clipPlane.clipTest(tree->center(), tree->m_radius)) {
+        return false;
+    }
+    bool rendered = false;
+    unsigned int childNum = tree->m_childNum;
+    if (childNum != 0) {
+        const unsigned short* child = tree->childTbl(m_curPosInst->m_data);
+        for (unsigned int i = childNum; i != 0;) {
+            bool hit = chankRenderMdl(
+                reinterpret_cast<const MdsPosRangeTreeData*>(m_curPosInst->m_tbl18) + *child++, arg);
+            i--;
+            rendered |= hit;
+        }
+    }
+    if (tree->m_mdlNum != 0) {
+        rendered |= clipRenderMdl(tree, arg);
+    }
+    return rendered;
+}
+
 void DrResMdoSeamWrkInst::seachDefShadowInstMapRender(DrPixlShadowObj* shadow, DrMdoCtlSeamInstMap* ctl) {
     if ((m_mapEntry->m_flags & 1) || (m_header->m_flags & 4)) {
         return;
@@ -5595,6 +5677,33 @@ void DrGpuCheckRender::endUpdate() {
     if (m_instansStart != m_instansOfs) {
         m_instans->m_offset += m_instansOfs - m_instansStart;
     }
+}
+
+void DrGpuCheckRender::beginRender(bool clear) {
+    DrMan::get()->m_pixlMan->depCheckBegin(clear);
+    m_viewWork = DrMan::get()->m_calcMan->m_pViewWork;
+    m_shdList = DrMan::get()->m_shdMan->m_dataList;
+    DrShdDataObj* shd = m_shdList->getSelectShdObj(8);
+    m_declOfs = shd->getDeclarationOfs("EFFMODE");
+    m_shdList->bindShdDepthCheck();
+    shd->setDeclarationIdx(m_declOfs, 1);
+    m_mode = 1;
+    shd->setupShader(0u);
+    unsigned int staticOfs = shd->getCurrentShader().getUniformBlockOfs("U_Static");
+    m_viewWork->m_staticBlock.setUniformBlock(staticOfs);
+    float* buf = reinterpret_cast<float*>(m_uniform.getBuff());
+    grlib::ShdMat44TransposeMat34(buf, m_viewWork->m_view);
+    grlib::ShdMat44TransposeMat44(buf + 12, m_viewWork->m_proj);
+    float width = static_cast<float>(DrMan::get()->m_curViewInfo->m_captureWidth);
+    float height = static_cast<float>(DrMan::get()->m_curViewInfo->m_captureHeight);
+    float invX = 1.0f / m_viewWork->m_proj.m[0][0];
+    float invY = 1.0f / m_viewWork->m_proj.m[1][1];
+    buf[30] = 0.0f;
+    buf[31] = 0.0f;
+    buf[28] = (invX / width) * 0.5f;
+    buf[29] = (invY / height) * 0.5f;
+    m_uniform.updateData();
+    m_uniform.setUniformBlock(shd->getCurrentShader().getUniformBlockOfs("U_Sub"));
 }
 
 void DrGpuCheckRender::endRender() {

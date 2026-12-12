@@ -207,7 +207,8 @@ public:
     CharaEffectPlayer m_effectPlayer;  // 0x1390
     // setExtDisp/setExtParam forward to it and tail runs its updateRequest; the name is not the original's
     CharaPartUpdater m_partUpdater;  // 0x1650
-    float pad_1730;  // 0x1730: DofManager::calcDistSub adds it to m_pos's y (a height above the position)
+    // height above m_pos added by DofManager::calcDistSub and RandUtil::getEyePos; the name is not the original's
+    float m_eyeHeight;  // 0x1730
     unsigned char pad_1734[0x4];
     // three command queues ObjectChara::clear empties (1.0.0's CharaObj::clear); the names are not the original's
     CmdQueue<8, 0> m_cmdQueue0;  // 0x1738

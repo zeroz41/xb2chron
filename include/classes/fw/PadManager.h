@@ -10,6 +10,7 @@
 #include "fw/PadData.h"
 #include "mm/mtl/Bitflag.h"
 #include "mm/mtl/FixedArray.h"
+#include "mm/mtl/FixedQueue.h"
 
 namespace fw { class UpdateInfo; enum VibrationID : int; }
 
@@ -99,9 +100,12 @@ public:
     int m_connectPadCount;   // 0x3674 the local connected pad count seen last (-1: unknown)
     int m_operationMode;     // 0x3678 the ml::DevPerf operation mode seen last (-1: none yet)
     unsigned char pad_367C[0x4];
-    // 0x3680 a FixedQueue<T*, 16> of objects viBeginFrame calls slot 0 of (count 0x3700, first 0x3708); nothing
-    // names T yet
-    unsigned char pad_3680[0x90];
+    // 0x3680 a FixedQueue<ViCallback*, 16> of objects viBeginFrame calls slot 0 of (count 0x3700, first 0x3708)
+    // (the type and field names are not the original's)
+    struct ViCallback {
+        virtual void call() = 0;
+    };
+    mm::mtl::FixedQueue<ViCallback*, 16> m_viCallbacks;
     // its destructor runs from ~PadManager (the name is not the original's)
     PadResEventManager m_padResEventManager;
 };

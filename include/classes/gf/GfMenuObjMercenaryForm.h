@@ -5,6 +5,7 @@
 #include "gf/GfMenuSequence.h"
 #include "mm/mtl/FixedVector.h"
 #include "mm/mtl/IntrusivePtr.h"
+#include <array>
 
 namespace gf { class GfMenuBladeList; }
 namespace gf { class GfMenuCallContext; }
@@ -74,6 +75,7 @@ public:
     void setDetailBladePos(unsigned int index);
     void updateBladeCount(bool, bool);
     void refreshBladeList();
+    void addUnitBladeList(unsigned int blade);
     // inline in 3.0.1 (2.0.0 names both and keeps them out of line): sends an open event (0x21) with that first
     // parameter to the handle's object, or to LAY_form_main when the handle is 0 (the Form listener's events 3 and
     // 0x103)
@@ -99,7 +101,7 @@ public:
     ui::UISelectObjList* m_presetSelect;      // 0xA8: on "LAY_preset"
     ui::UICtrlCursorSelect* m_presetCursor;   // 0xB0
     GfMenuCallContext* m_context;             // 0xB8
-    mm::mtl::IntrusivePtr<GfMenuReferenceNumber> m_numbers[8];  // 0xC0
+    std::array<mm::mtl::IntrusivePtr<GfMenuReferenceNumber>, 8> m_numbers;  // 0xC0
     unsigned int pad_100;
     unsigned int m_waitFrames;                // 0x104: update counts it down
     GfMenuSequence<GfMenuObjMercenaryForm, 10> m_seq;    // 0x108

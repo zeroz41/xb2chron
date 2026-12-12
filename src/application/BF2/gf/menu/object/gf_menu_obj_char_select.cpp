@@ -35,6 +35,7 @@
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfGameParty.h"
 #include "gf/GfDataBlade.h"
+#include "gf/GfDataDriver.h"
 #include "classes/gf/DataParamAcc.h"
 #include "mm/mtl/FixStr.h"
 #include "gf/GfMenuSequence.h"
@@ -366,6 +367,19 @@ bool GfMenuObjCharSelect::seqConfSpecialSelect() {
     }
     m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
     pad_6C0 = false;
+    return true;
+}
+
+bool GfMenuObjCharSelect::chkSubMenuSpec(unsigned int id) {
+    if (GfDataDriver::isDriver(id)) {
+        if (!GfMenuObjUtil::isCustomEnableDriver(id)) {
+            return false;
+        }
+    } else {
+        if (!GfMenuObjUtil::isCustomEnableBlade(id)) {
+            return false;
+        }
+    }
     return true;
 }
 

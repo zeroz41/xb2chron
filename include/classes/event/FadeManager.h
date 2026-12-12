@@ -24,6 +24,7 @@ public:
     // out: FadeCtrl::fadeout on prio's layer, else FadeCtrl::fadein on every layer; nothing while fades are
     // disabled (pad_10 bit 0), frame 0 while event::SkipManager skips
     void play(bool out, unsigned int frame, FadeCtrl::PRIO prio, const mm::Col4* color);
+    void playEventSkip(bool, int);
     void update();  // FadePlanner::update by FrameManager's step, then FadeCtrl::update
     // 1.0.0's name (out of line there at 0x71000E0648); inline in 3.0.1
     void request(FadePlanner::TYPE type) {

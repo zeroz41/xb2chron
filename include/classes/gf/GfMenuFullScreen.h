@@ -31,11 +31,7 @@ public:
         GfMenuTypes::Param m_param;
     };
 
-    // 1.0.0's constructor (3.0.1 has no copy: build inlines it)
-    explicit GfMenuFullScreen(const GfSetupParam& param)
-        : m_initialized(false), m_screen(0), m_nextScreen(0), m_layers(), m_pushHistory(true), m_switching(false),
-          m_fadeInTime(0), m_fadeOutTime(0), m_inputBorder(0), m_enableEvent(true), m_fadeOut(true), m_fadeIn(true),
-          m_nextLayer(0), m_waitFrames(0), m_sub(), m_inputSwitcher(8) {}
+    explicit GfMenuFullScreen(const GfSetupParam& param);
     virtual ~GfMenuFullScreen();  // slot 0
     static void build(const GfSetupParam& param);
     // 1.0.0's: sets m_initialized (3.0.1 has no copy: build inlines it)

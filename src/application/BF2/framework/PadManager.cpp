@@ -1,5 +1,6 @@
 #include "fw/PadData.h"
 #include "classes/ml/DevGraphCB.h"
+#include "classes/ml/DevClock.h"
 #include "classes/ml/DevPad.h"
 #include "classes/fw/PadManager.h"
 #include "classes/fw/PadManager.h"
@@ -82,6 +83,27 @@ void PadManager::update(const UpdateInfo& info) {
         } else {
             m_rawControlPads[i].clear();
         }
+    }
+}
+
+void PadManager::viBeginFrame() {
+    if (get() == nullptr) {
+        return;
+    }
+    if (isInitialized()) {
+        float time;
+        ml::DevClock::getTimeNow(time, m_clock);
+        UpdateInfo info;
+        info.m_frameTime = time;
+        info.m_deltaTime = time;
+        update(info);
+        ml::DevClock::getClockNow(m_clock);
+        const mm::mtl::FixedQueue<ViCallback*, 16>& callbacks = m_viCallbacks;
+        for (mm::mtl::FixedQueue<ViCallback*, 16>::const_iterator it = callbacks.begin(); it != callbacks.end(); ++it) {
+            (*it)->call();
+        }
+    } else {
+        ml::DevClock::getClockNow(m_clock);
     }
 }
 

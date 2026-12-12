@@ -1501,6 +1501,40 @@ mm::Rect<int> WinProc::pssMakeClientRect() const {
     return rect;
 }
 
+static inline WinView* asWinView(WorkObj* obj) {
+    return static_cast<WinView*>(obj);
+}
+
+WinView* WinProc::pssGetApplicationView() {
+    WinView* view = nullptr;
+    if (m_viewList.size() != 0) {
+        view = asWinView(WorkRootState::getWork(*m_viewList.begin()));
+    }
+    ProcDesktop* desktop = ProcDesktop::get();
+    WinViewRoot* root = WinViewRoot::get();
+    if (desktop != nullptr) {
+        while (view != nullptr) {
+            if (desktop->m_view == view) {
+                return view;
+            }
+            WorkObj* parent = (root == view->m_parent) ? nullptr : view->m_parent;
+            if (parent == desktop->m_view) {
+                return view;
+            }
+            view = asWinView(parent);
+        }
+        return nullptr;
+    }
+    while (view != nullptr) {
+        WorkObj* parent = view->m_parent;
+        if (root == parent || parent == nullptr) {
+            return view;
+        }
+        view = asWinView(parent);
+    }
+    return nullptr;
+}
+
 DesktopIcon::DesktopIcon(const char* name, void (*func)()) : m_name(name), m_func(func), m_select(false) {
     m_rect = mm::Rect<int>(0, 0, DevGraph::fontGetWidth(name, FONT_STYLE(0), 1.0f), 25);
 }
@@ -1548,6 +1582,15 @@ void ProcDesktop::setBuildRevision(const char* revision) {
     if (revision) {
         _dsk::s_revision = revision;
     }
+}
+
+__attribute__((used)) static WinView* s_renderView;
+
+WinView* WinView::getView(bool sub) {
+    if (s_renderView != nullptr && sub) {
+        s_renderView->fontShadow(false);
+    }
+    return s_renderView;
 }
 
 bool WinView::evtFocusOn() {

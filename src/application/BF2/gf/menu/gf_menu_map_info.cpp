@@ -1,7 +1,9 @@
 #include "classes/gf/GfMenuMapInfo.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/fw/CommonResource.h"
+#include "ui/UIUtil.h"
 #include "gf/GfMenuObjUtil.h"
+#include "plugin/Bdat.h"
 #include <string.h>
 
 namespace gf {
@@ -12,7 +14,7 @@ GfMenuMapInfo::GfMenuMapInfo(const GfSetupParam& param)
     : m_initialized(false), m_mapResources(getAllocator(ALLOCATOR(0))), m_segInfos(getAllocator(ALLOCATOR(0))),
       m_curMapIndex(-1), m_curAreaIndex(-1), m_reserved58(0), m_segOffsX(0), m_segOffsY(0), m_segImageOffsX(0),
       m_segImageOffsY(0), m_reserved6c(0), m_mapRatioX(0), m_mapRatioY(0), m_mapX(0), m_mapY(0), m_mapWidth(0),
-      m_mapHeight(0), pad_2e8(false), pad_2f0(nullptr), pad_2f8(0), pad_300(nullptr), pad_308(0), pad_310(nullptr) {
+      m_mapHeight(0), m_isIraSpecialArea(false), pad_2f0(nullptr), pad_2f8(0), pad_300(nullptr), pad_308(0), m_mapInfoBdat(nullptr) {
     initialize(param);
 }
 
@@ -44,7 +46,7 @@ void GfMenuMapInfo::finalize() {
                 m_mapResources[i] = nullptr;
             }
         }
-        m_mapResources.destroy();
+        m_mapResources.clear();
     }
     if (m_segInfos.capacity() != 0) {
         for (unsigned int i = 0; i < m_segInfos.size(); i++) {
@@ -53,10 +55,10 @@ void GfMenuMapInfo::finalize() {
                 m_segInfos[i].m_resource = nullptr;
             }
         }
-        m_segInfos.destroy();
+        m_segInfos.clear();
     }
     for (int i = 0; i < 15; i++) {
-        m_miniIcons[i].destroy();
+        m_miniIcons[i].clear();
     }
     m_initialized = false;
 }
@@ -178,6 +180,29 @@ unsigned int GfMenuMapInfo::getCurMapInfoID() {
     return 0;
 }
 
+bool GfMenuMapInfo::isIraSpecialAreaCheck(const mm::Vec3& pos, const MapAreaInfo& area) {
+    if (!GfMenuObjUtil::isValidExpansion(3)) {
+        return false;
+    }
+    if (m_isIraSpecialArea == 1 && strcmp(area.m_name, "dlc3_ma40a_f01") == 0) {
+        if (pos.y > -47.0f) {
+            return true;
+        }
+        if (!(pos.x < -350.0f || pos.x > -250.0f)) {
+            if (pos.z < 150.0f || pos.z > 360.0f) {
+                if (pos.y > -54.0f) {
+                    return true;
+                }
+            }
+        } else {
+            if (pos.y > -54.0f) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 bool GfMenuMapInfo::isIraSpecialAreaCheckForGimmick(const mm::Vec3& pos, const char* mapName, const char* otherName) {
     if (!GfMenuObjUtil::isValidExpansion(3)) {
         return false;
@@ -213,6 +238,19 @@ bool GfMenuMapInfo::isIraSpecialAreaCheckForGimmick(const mm::Vec3& pos, const c
         }
     }
     return false;
+}
+
+bool GfMenuMapInfo::getMapSegImageOffs(mm::Pnt<short>& offs) {
+    GfMenuMapInfo* info = get();
+    if (info == nullptr || isLoading()) {
+        return false;
+    }
+    if (info->m_curMapIndex == -1 || info->m_curAreaIndex == -1) {
+        return false;
+    }
+    offs.x = info->m_segImageOffsX;
+    offs.y = info->m_segImageOffsY;
+    return true;
 }
 
 bool GfMenuMapInfo::getMiniIconList(unsigned int kind, const mm::mtl::Vector<MiniIcon>** list) {
@@ -266,6 +304,64 @@ bool GfMenuMapInfo::getCurMapRegionInfo(RegionInfo& region) {
         }
     }
     return false;
+}
+
+static inline void lowerFileName(mm::mtl::FixStr<128>& path) {
+    int pos = path.findLast('/');
+    if (pos == -1) {
+        pos = path.findLast('\\');
+    }
+    int start = pos == -1 ? 0 : pos;
+    for (int i = start; i < path.m_nLen; i++) {
+        if (static_cast<unsigned char>(path.m_str[i]) > 0x80) {
+            return;
+        }
+    }
+    for (int i = start; i < path.m_nLen; i++) {
+        if (path.m_str[i] >= 'A' && path.m_str[i] <= 'Z') {
+            path.m_str[i] += 0x20;
+        }
+    }
+}
+
+void GfMenuMapInfo::setupMapInfo() {
+    GfMenuMapInfo* info = get();
+    if (info == nullptr) {
+        return;
+    }
+    unsigned char* bdat = Bdat::getFP("MNU_MapInfoFile");
+    mm::mtl::FixStr<128> path;
+    if (GfMenuObjUtil::isValidExpansion(3)) {
+        bdat = Bdat::getFP("MNU_MapInfoFile_ira");
+    }
+    if (info->m_mapInfoBdat != nullptr && info->m_mapInfoBdat == bdat) {
+        return;
+    }
+    unsigned int count = Bdat::getIdCount(bdat);
+    if (count == 0) {
+        return;
+    }
+    if (info->m_mapResources.capacity() != 0) {
+        for (unsigned int i = 0; i < info->m_mapResources.size(); i++) {
+            if (info->m_mapResources[i] != nullptr) {
+                info->m_mapResources[i]->release();
+                info->m_mapResources[i] = nullptr;
+            }
+        }
+        info->m_mapResources.clear();
+    }
+    info->m_mapResources.reserve(count);
+    for (int i = 0; i < Bdat::getIdCount(bdat); i++) {
+        const char* name = reinterpret_cast<const char*>(Bdat::getVal(bdat, "file_name", Bdat::getIdTop(bdat) + i));
+        path.format("/%s/minimap/%s.mi", ui::UIUtil::getRootFolder(), name);
+        lowerFileName(path);
+        fw::CommonResource* rsc = fw::CommonResource::request(getAllocator(ALLOCATOR(0)), path.m_str, 10, false);
+        if (rsc != nullptr) {
+            info->m_mapResources.push_back(rsc);
+        }
+    }
+    info->m_mapInfoBdat = bdat;
+    info->m_curMapIndex = -1;
 }
 
 }  // namespace gf

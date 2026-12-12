@@ -287,7 +287,7 @@ public:
         unsigned int attr : 5;  // SetAttackAttr/GetAttackAttr; 9 when created, read as none (-1)
         unsigned int hitCount : 7;  // AddAttackDamage counts each further hit
         unsigned int : 19;
-        unsigned int pad_bit58 : 6;  // 1 when created
+        unsigned int m_initFlag : 6;  // 1 when created (the name is not the original's)
         unsigned int : 0;  // the flags below are a storage unit of their own (32-bit loads, no 64-bit one)
         bool justDistanceAttack : 1;  // SetJustDistanceAttack/IsJustDistanceAttack
         bool resistantBreakDamageEnd : 1;  // SetResistantBreakDamageEnd; IsEnableResistantBreakDamage while clear
@@ -297,19 +297,19 @@ public:
         bool damageRateChanged : 1;  // AddDamageRate/MulDamageRate set it when asked; GetDamageRate reports it
         bool endDropHealPot2 : 1;  // SetEndDropHealPot2/IsEndDropHealPot2
         bool endCriticalRecastEnhance : 1;  // SetCriticalRecastEnhanceEnd/IsEndCriticalRecastEnhance
-        bool pad_bit8 : 1;
-        bool pad_bit9 : 1;
-        bool pad_bit10 : 1;
-        bool pad_bit11 : 1;
+        bool m_futureViewSuccess : 1;  // the name is not the original's
+        bool m_futureViewCalc : 1;     // the name is not the original's
+        bool m_achieveBackAttack : 1;  // the name is not the original's
+        bool m_talentMinochiAttack : 1;  // the name is not the original's
         bool angryArtsAttack : 1;  // SetAngryArtsAttack/IsAngryArtsAttack
         bool updated : 1;  // set by every lookup
         unsigned int : 2;
         unsigned char : 0;  // 16-bit flags, then a byte of flags of its own (16- and 8-bit stores)
         bool enableAddElementalBall : 1;  // SetEnableAddElementalBall/IsEnableAddElementalBall, set when created
         bool validAttackRange : 1;  // SetValidAttackRange/IsValidAttackRange, set when created
-        bool pad_bit18 : 1;
-        bool pad_bit19 : 1;
-        unsigned char pad_bit20 : 4;
+        bool m_attackSE0 : 1;  // the name is not the original's
+        bool m_attackSE1 : 1;  // the name is not the original's
+        unsigned char m_attackSEPad : 4;  // the name is not the original's
         unsigned char charaIndex;  // CharacterManager's index of the attacker (SearchCharacter)
     };
 

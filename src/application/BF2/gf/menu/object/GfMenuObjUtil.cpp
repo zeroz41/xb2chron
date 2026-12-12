@@ -2074,12 +2074,13 @@ void GfMenuObjUtil::placeObjectH(ui::UISelectObjList* list, const mm::Pnt<short>
 void GfMenuObjUtil::placeObjectHLeft(unsigned int handle, const char* format, unsigned int count,
                                      const mm::Pnt<short>& left, unsigned int width) {
     mm::mtl::FixStr<32> name;
-    unsigned int x = static_cast<unsigned short>(left.x);
+    short x = left.x;
     short y = left.y;
-    for (int i = 0; i < static_cast<int>(count); x += width) {
+    int offset = 0;
+    for (int i = 0; i < static_cast<int>(count); offset += width) {
         name.format(format, ++i);
         ui::UIObjectAcc acc(handle, name.m_str);
-        acc.setPosCenter(mm::Pnt<short>(x, y));
+        acc.setPosCenter(mm::Pnt<short>(x + offset, y));
     }
 }
 

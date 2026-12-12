@@ -502,13 +502,12 @@ bool GfMenuObjMercenaryForm::seqLeaveBlade(float deltaTime) {
             GfGameVoice::playStop(m_leaveVoice);
             m_leaveVoice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
         }
-        if (!GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle))) {
+        bool busy = GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle));
+        if (!busy) {
             m_seq.addJob(&GfMenuObjMercenaryForm::seqDepartureEnd);
-            done = true;
             m_seqStep = false;
-        } else {
-            done = false;
         }
+        done = !busy;
     }
     return done;
 }
@@ -1695,6 +1694,18 @@ bool GfMenuObjMercenaryForm::seqDepartureStart(float deltaTime) {
     m_voice = SCOM_FIELD_VOICE::createMercenariesLeader(GfMenuReference::getReferenceBladeID(0));
     m_voiceStopped = false;
     return true;
+}
+
+void GfMenuObjMercenaryForm::addUnitBladeList(unsigned int blade) {
+    if (chkUnitBladeList(blade)) {
+        return;
+    }
+    MenuBladeInfo info;
+    info.m_blade = blade;
+    info.m_creator = GfDataBlade::getCreator(blade);
+    m_unitBlades->addContents(info);
+    updateBladeCount(false, true);
+    SCOM_FIELD_VOICE::createMercenariesIn(info.m_blade);
 }
 
 bool GfMenuObjMercenaryForm::seqApperBlade(float deltaTime) {

@@ -465,9 +465,9 @@ unsigned int BattleGlobal::CreateAttackData(gf::GF_OBJ_HANDLE* handle) {
     unsigned int id = m_nextAttackId;
     m_nextAttackId++;
     for (;;) {
-        if (m_nextAttackId == 0xFFFFFFFF) {
+        if (m_nextAttackId == 0) {
             m_nextAttackId++;
-        } else if (m_nextAttackId == 0) {
+        } else if (m_nextAttackId == 0xFFFFFFFF) {
             m_nextAttackId++;
         } else {
             break;
@@ -485,6 +485,59 @@ unsigned int BattleGlobal::CreateAttackData(gf::GF_OBJ_HANDLE* handle) {
         data->chainAttack = chain;
     }
     return id;
+}
+
+int BattleGlobal::AddAttackDamage(gf::GF_OBJ_HANDLE* handle, unsigned int id, unsigned int damage, bool create) {
+    if (id != 0 && !create) {
+        for (AttackDamageData* it = m_attackData.begin(); it != m_attackData.end(); ++it) {
+            if (it->id == id) {
+                it->updated = true;
+                if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+                    if (CharacterManager::sys()->GetCharacterHandle(it->charaIndex) != handle) {
+                        return it->damage;
+                    }
+                }
+                it->damage += damage;
+                it->hitCount++;
+                it->updated = true;
+                return it->damage;
+            }
+        }
+    }
+    if (m_attackData.size() >= m_attackData.capacity()) {
+        m_attackData.erase(m_attackData.begin());
+    }
+    int chara = CharacterManager::sys()->SearchCharacter(handle);
+    bool chain = ChainAttackManager::sys()->IsProc(true);
+    AttackDamageData data;
+    data.id = id;
+    data.damage = damage;
+    data.charaIndex = chara >= 0 ? chara : 93;
+    data.resistantBreakDamageEnd = !chain;
+    data.chainAttack = chain;
+    data.justDistanceAttack = false;
+    data.permitArts = false;
+    data.noShootBullet = false;
+    data.damageRateChanged = false;
+    data.endDropHealPot2 = false;
+    data.endCriticalRecastEnhance = false;
+    data.m_futureViewSuccess = false;
+    data.m_futureViewCalc = false;
+    data.m_achieveBackAttack = false;
+    data.m_talentMinochiAttack = false;
+    data.angryArtsAttack = false;
+    data.updated = false;
+    data.enableAddElementalBall = true;
+    data.validAttackRange = true;
+    data.m_attackSE0 = true;
+    data.m_attackSE1 = true;
+    data.m_attackSEPad = 0xF;
+    data.damageRate = 0x10000;
+    data.attr = 9;
+    data.hitCount = 1;
+    data.m_initFlag = 1;
+    m_attackData.push_back(data);
+    return damage;
 }
 
 void BattleGlobal::UpdateAttackData(unsigned int id) {
@@ -562,14 +615,14 @@ bool BattleGlobal::IsJustDistanceAttack(unsigned int id) const {
 void BattleGlobal::SetTalentMinochiAttack(unsigned int id) {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        data->pad_bit11 = true;
+        data->m_talentMinochiAttack = true;
     }
 }
 
 bool BattleGlobal::IsTalentMinochiAttack(unsigned int id) const {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        return data->pad_bit11;
+        return data->m_talentMinochiAttack;
     }
     return false;
 }
@@ -592,14 +645,14 @@ bool BattleGlobal::IsAngryArtsAttack(unsigned int id) const {
 void BattleGlobal::SetAchieveBackAttack(unsigned int id, bool on) {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        data->pad_bit10 = on;
+        data->m_achieveBackAttack = on;
     }
 }
 
 bool BattleGlobal::IsAchieveBackAttack(unsigned int id) const {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        return data->pad_bit10;
+        return data->m_achieveBackAttack;
     }
     return false;
 }
@@ -657,11 +710,11 @@ bool BattleGlobal::IsPermitArts(unsigned int id) const {
 void BattleGlobal::SetFutureViewCalc(unsigned int id, bool on) {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        data->pad_bit8 = false;
+        data->m_futureViewSuccess = false;
         if (on) {
-            data->pad_bit9 = true;
+            data->m_futureViewCalc = true;
         } else {
-            data->pad_bit9 = false;
+            data->m_futureViewCalc = false;
         }
     }
 }
@@ -669,10 +722,10 @@ void BattleGlobal::SetFutureViewCalc(unsigned int id, bool on) {
 int BattleGlobal::GetFutureViewResult(unsigned int id) const {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        if (data->pad_bit8) {
+        if (data->m_futureViewSuccess) {
             return 1;
         }
-        if (data->pad_bit9) {
+        if (data->m_futureViewCalc) {
             return 2;
         }
     }
@@ -684,14 +737,14 @@ void BattleGlobal::FutureViewButtonChllengeResultProc(unsigned int id, FUTURE_VI
         AttackDamageData* data = findAttackData(m_futureViewAttackID);
         switch (result) {
         case 0:
-            data->pad_bit8 = true;
+            data->m_futureViewSuccess = true;
             break;
         case 1:
-            data->pad_bit9 = true;
+            data->m_futureViewCalc = true;
             break;
         }
         if (pad_5d6e) {
-            gf::GfMenuObjVision::close(data->pad_bit8 ? 1 : 2, nullptr);
+            gf::GfMenuObjVision::close(data->m_futureViewSuccess ? 1 : 2, nullptr);
             pad_5d6e = 0;
         }
     }
@@ -729,10 +782,10 @@ void BattleGlobal::EndAttackSE(unsigned int id, ATTACK_ONCE_SE_TYPE index) {
     if (data != nullptr) {
         switch (index) {
         case 0:
-            data->pad_bit18 = false;
+            data->m_attackSE0 = false;
             break;
         case 1:
-            data->pad_bit19 = false;
+            data->m_attackSE1 = false;
             break;
         }
     }
@@ -743,9 +796,9 @@ bool BattleGlobal::IsPlayAttackSE(unsigned int id, ATTACK_ONCE_SE_TYPE index) co
     if (data != nullptr) {
         switch (index) {
         case 0:
-            return data->pad_bit18;
+            return data->m_attackSE0;
         case 1:
-            return data->pad_bit19;
+            return data->m_attackSE1;
         }
     }
     return true;

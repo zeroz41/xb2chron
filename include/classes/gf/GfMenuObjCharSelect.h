@@ -57,6 +57,7 @@ public:
     static bool attach(GfMenuCallContext* context);
     static int setFadeOut(unsigned int handle, unsigned int dir);
     void updateSpecialOperation();
+    bool chkSubMenuSpec(unsigned int id);
     bool seqWaitSelect();
     bool seqStreamWaitSelect();
     bool seqStreamWaitSelectBefore();

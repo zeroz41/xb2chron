@@ -3997,8 +3997,10 @@ bool DrMdoCtlPos::chankRenderMdl(const MdsPosRangeTreeData* tree, MdoArgInst& ar
     unsigned int childNum = tree->m_childNum;
     if (childNum != 0) {
         const unsigned short* child = tree->childTbl(m_pPosHead);
-        for (unsigned int i = childNum; i != 0; i--) {
-            rendered |= chankRenderMdl(m_pRangeTree + *child++, arg);
+        for (unsigned int i = childNum; i != 0;) {
+            bool hit = chankRenderMdl(m_pRangeTree + *child++, arg);
+            i--;
+            rendered |= hit;
         }
     }
     if (tree->m_mdlNum != 0) {

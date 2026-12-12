@@ -1813,13 +1813,92 @@ GrlDepthFormat CGLibDepthBuffer::getFormat() const {
 void CGLibDepthBuffer::invalidate() {}
 
 
-void CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,
-                                          unsigned int offset, bool flag, const CGLibTexSwizzle* swizzle,
-                                          bool flag2) {
+int CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size, bool flag,
+                                         const CGLibTexSwizzle* swizzle, bool flag2) {
+    buffer.release();
+    const unsigned char* imageBytes = static_cast<const unsigned char*>(image);
+    const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
+        imageBytes + size - sizeof(CGLibTexImageFooter));
+    if (footer->m_magic != 0x4D49424C || footer->m_version != 10001) {
+        return 3;
+    }
+    context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
+    CGLibMemPool* pool = ctx->m_memPoolAdder.getMemPool(image);
+    unsigned long storageOffset;
+    if (pool != nullptr) {
+        storageOffset = imageBytes - static_cast<unsigned char*>(pool->m_pBuffer);
+    } else {
+        buffer.m_memPool.setupBuffer(const_cast<unsigned char*>(imageBytes), footer->m_dataSize);
+        storageOffset = 0;
+    }
+    buffer.m_type = 0;
+    buffer.m_width = footer->m_width;
+    buffer.m_height = footer->m_height;
+    buffer.m_depth = footer->m_depth;
+    buffer.m_arrayNum = 0;
+    buffer.m_mipmap = footer->m_levels - 1;
+    buffer.m_option = 0;
+    buffer.m_format = static_cast<GrlSurfaceFormat>(footer->m_format);
+    buffer.m_flags |= 1;
+    NVNtextureBuilder builder;
+    nvnTextureBuilderSetDefaults(&builder);
+    nvnTextureBuilderSetTarget(&builder, static_cast<NVNtextureTarget>(footer->m_target));
+    if (flag) {
+        switch (footer->m_format) {
+        case 0x42:
+            nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(0x46));
+            break;
+        case 0x44:
+            nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(0x48));
+            break;
+        case 0x25:
+            nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(0x38));
+            break;
+        default:
+            nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(footer->m_format));
+            break;
+        }
+    } else {
+        nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(footer->m_format));
+    }
+    nvnTextureBuilderSetSize2D(&builder, footer->m_width, footer->m_height);
+    nvnTextureBuilderSetDepth(&builder, footer->m_depth);
+    nvnTextureBuilderSetLevels(&builder, footer->m_levels);
+    nvnTextureBuilderSetDevice(&builder, &CGLibManager::sys()->m_device);
+    nvnTextureBuilderSetPackagedTextureData(&builder, image);
+    if (pool != nullptr) {
+        nvnTextureBuilderSetStorage(&builder, pool->m_pPool, storageOffset);
+        buffer.m_pStorage = reinterpret_cast<void*>(nvnMemoryPoolGetBufferAddress(pool->m_pPool) + storageOffset);
+    } else {
+        nvnTextureBuilderSetStorage(&builder, buffer.m_memPool.m_pPool, storageOffset);
+        buffer.m_pStorage = reinterpret_cast<void*>(buffer.m_memPool.m_gpuAddress + storageOffset);
+    }
+    if (swizzle != nullptr) {
+        nvnTextureBuilderSetSwizzle(&builder, static_cast<NVNtextureSwizzle>(swizzle->r),
+                                    static_cast<NVNtextureSwizzle>(swizzle->g),
+                                    static_cast<NVNtextureSwizzle>(swizzle->b),
+                                    static_cast<NVNtextureSwizzle>(swizzle->a));
+    } else if (footer->m_format == 0x49 || footer->m_format == 1) {
+        nvnTextureBuilderSetSwizzle(&builder, NVN_TEXTURE_SWIZZLE_R, NVN_TEXTURE_SWIZZLE_R, NVN_TEXTURE_SWIZZLE_R,
+                                    NVN_TEXTURE_SWIZZLE_ONE);
+    }
+    unsigned int textureIdx = ctx->m_textureAlloc.allocID();
+    buffer.m_pNvnTexture = reinterpret_cast<NVNtexture*>(ctx->m_textureAlloc.m_pTop) + textureIdx;
+    nvnTextureInitialize(buffer.m_pNvnTexture, &builder);
+    CGLibTexture_plf::allocTextureID(buffer, false);
+    return 0;
+}
+
+int CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,
+                                         unsigned int offset, bool flag, const CGLibTexSwizzle* swizzle,
+                                         bool flag2) {
     buffer.release();
     unsigned char* image = pool.m_pMem + offset;
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
         image + size - sizeof(CGLibTexImageFooter));
+    if (footer->m_magic != 0x4D49424C || footer->m_version != 10001) {
+        return 3;
+    }
     unsigned long storageOffset = pool.m_offset + offset;
     buffer.m_type = 0;
     buffer.m_width = footer->m_width;
@@ -1827,6 +1906,7 @@ void CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
     buffer.m_depth = footer->m_depth;
     buffer.m_arrayNum = 0;
     buffer.m_mipmap = footer->m_levels - 1;
+    buffer.m_option = 0;
     buffer.m_format = static_cast<GrlSurfaceFormat>(footer->m_format);
     buffer.m_flags |= 1;
     NVNtextureBuilder builder;
@@ -1843,13 +1923,14 @@ void CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
             break;
         case 0x25:
             nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(0x38));
-            goto next;
+            break;
+        default:
+            nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(footer->m_format));
+            break;
         }
-        nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(footer->m_format));
     } else {
         nvnTextureBuilderSetFormat(&builder, static_cast<NVNformat>(footer->m_format));
     }
-next:
     nvnTextureBuilderSetSize2D(&builder, footer->m_width, footer->m_height);
     nvnTextureBuilderSetDepth(&builder, footer->m_depth);
     nvnTextureBuilderSetLevels(&builder, footer->m_levels);
@@ -1871,6 +1952,7 @@ next:
     buffer.m_pStorage = reinterpret_cast<void*>(pool.m_gpuAddress + storageOffset);
     nvnTextureInitialize(buffer.m_pNvnTexture, &builder);
     CGLibTexture_plf::allocTextureID(buffer, false);
+    return 0;
 }
 
 void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned int size, CGLibVtlMemPool& pool,

@@ -3498,6 +3498,72 @@ void BattleCharacter::ActionCommandBladeChange(const ActionCommand*, ActionComma
 
 void BattleCharacter::ActionCommandEndBladeChange() {}
 
+void BattleCharacter::ActionKizunaMax() {
+    unsigned short step = m_actionID;
+    switch (step) {
+    case 0:
+        if (SetAnimation(static_cast<ANIM_ID>(11), true, false, 0, 0, true) == 1) {
+            SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+            return;
+        }
+        m_bladeArtsMove = false;
+        m_bladeArtsTurn = false;
+        step = 1;
+        break;
+    case 1: {
+        gf::GfComAsm* com = GetObject()->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
+        if (com == nullptr || com->getLocalTime(gf::AnimLayer(0)) * 30.0f < 30.0f) {
+            step = 1;
+        } else {
+            KizunaMaxProc();
+            step = 2;
+        }
+        break;
+    }
+    case 2:
+        if (gf::GfComAsm* com = GetObject()->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+            if (!com->isEnd(gf::AnimLayer(0)) && !m_actionAnimEnd) {
+                step = 2;
+                break;
+            }
+        }
+        SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+        return;
+    }
+    m_actionID = step;
+}
+
+void BattleCharacter::ActionBladeGuard() {
+    unsigned short step = m_actionID;
+    switch (step) {
+    case 0: {
+        if (SetAnimation(static_cast<ANIM_ID>(16), true, false, 0, 0, true) == 1) {
+            SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+            return;
+        }
+        m_bladeArtsMove = false;
+        m_bladeArtsTurn = false;
+        mm::Vec3 pos;
+        Misc::GetObjectTransform(GetCharacterParameterConst(false)->m_driverHandle, pos, Misc::TRANS_TYPE_POS);
+        mm::Vec3 dir;
+        Misc::CalcDirectionXZ(m_pos, pos, dir);
+        TurnDirection(dir, false, true);
+        step = 1;
+        break;
+    }
+    case 1:
+        if (gf::GfComAsm* com = GetObject()->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+            if (!com->isEnd(gf::AnimLayer(0)) && !m_actionAnimEnd) {
+                step = 1;
+                break;
+            }
+        }
+        SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+        return;
+    }
+    m_actionID = step;
+}
+
 void BattleCharacter::ActionCommandRescue(const ActionCommand*, ActionCommand::COMMAND_TYPE) {}
 
 void BattleCharacter::ActionCommandEndRescue() {}

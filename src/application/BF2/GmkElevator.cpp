@@ -174,6 +174,7 @@
 #include "mm/Mat44.h"
 #include "classes/gmk/Lvlb.h"
 #include "classes/gf/GfFieldLod.h"
+#include "classes/gf/GfFieldGmkTutorial.h"
 #include "classes/gf/GfFieldGimmick.h"
 #include "classes/gf/MenuCommonWindowParam.h"
 #include "gf/GfPlayFactory.h"
@@ -219,6 +220,8 @@
 #include "gf/ItemGetParam.h"
 #include "classes/fw/ColiUserData.h"
 #include "gf/FileStaticVec3.h"
+#include "ml/ScnCamUtil.h"
+#include "mm/Col4.h"
 
 namespace gmk {
 // the collision gimmicks' types (the unit's static initializer stores them after the shared Vec3 constants and
@@ -886,6 +889,19 @@ void GmkBdat::dispose() {
     m_createInfo = CreateInfo();
 }
 
+void GmkManager::dispose() {
+    m_seq = nullptr;
+    for (GmkSet** it = m_gmkSets.begin(); it != m_gmkSets.end(); ++it) {
+        if (*it != nullptr) {
+            delete *it;
+            *it = nullptr;
+        }
+    }
+    m_gmkSets.clear();
+    m_bdatFp = nullptr;
+    m_bdat.dispose();
+}
+
 void GmkManager::disposeGmkSet(int bdatId) {
     if (m_gmkSets.empty()) {
         return;
@@ -976,6 +992,57 @@ bool GmkManager::isBdatIdOfGmkInstExist(int id, GmkType type, int bdatId) const 
         }
     }
     return false;
+}
+
+AGmkBase* GmkManager::findFirstGmkInstByBdatId(GmkType type, int bdatId) const {
+    for (GmkSet* const* it = m_gmkSets.begin(); it != m_gmkSets.end(); ++it) {
+        GmkSet* set = *it;
+        if (set != nullptr && set->isValid()) {
+            AGmkBase* gmk = set->findFirstGmkInstByBdatId(type, bdatId);
+            if (gmk != nullptr) {
+                return gmk;
+            }
+        }
+    }
+    return nullptr;
+}
+
+static inline IGmkList* getWaveGmkList(IGmkList* enemyList) {
+    return &static_cast<GmkEnemyList*>(enemyList)->m_waveExt.m_waveList;
+}
+
+static inline IGmkList* getMplusGmkList(IGmkList* enemyList) {
+    return &static_cast<GmkEnemyList*>(enemyList)->m_mplusExt.m_list;
+}
+
+AGmkBase* GmkSet::findFirstGmkInstByBdatId(GmkType type, int bdatId) const {
+    IGmkList* list = nullptr;
+    if (type == GmkEnemyWave::TYPE) {
+        IGmkList* enemyList = m_gmkLists[GmkEnemy::TYPE];
+        if (enemyList != nullptr &&
+            (gf::GfGameManager::isInstalledBattleArenaContents() || gf::GfGameManager::isGameTypeIra()) &&
+            !gf::GfGameManager::fn_7100305E50() && enemyList->getGmkType() == GmkEnemy::TYPE) {
+            list = getWaveGmkList(enemyList);
+        }
+    } else if (type == GmkType(0x42)) {
+        IGmkList* enemyList = m_gmkLists[GmkEnemy::TYPE];
+        if (enemyList != nullptr && gf::GfGameManager::fn_7100305E50() &&
+            enemyList->getGmkType() == GmkEnemy::TYPE) {
+            list = getMplusGmkList(enemyList);
+        }
+    } else {
+        list = m_gmkLists[static_cast<unsigned int>(type)];
+    }
+    if (list != nullptr) {
+        unsigned int num = list->getInstNum();
+        for (unsigned int i = 0; i < num; ++i) {
+            AGmkBase* gmk = list->getInst(i);
+            if (gmk->isValid() && gmk->m_createInfo.m_bdatId == bdatId) {
+                return gmk;
+            }
+        }
+    }
+    return nullptr;
 }
 
 bool GmkManager::isValidView() const {
@@ -1974,6 +2041,7 @@ gmk::GmkType GmkPrecious::getGmkType() const { return TYPE; }
 gmk::GmkType GmkSe::getGmkType() const { return TYPE; }
 gmk::GmkType GmkSeLine::getGmkType() const { return TYPE; }
 gmk::GmkType GmkEvent::getGmkType() const { return TYPE; }
+GmkTutorial::GmkTutorial() : m_phantom(nullptr) {}
 gmk::GmkType GmkTutorial::getGmkType() const { return gmk::GmkType(57); }
 gmk::GmkType GmkTrigger::getGmkType() const { return gmk::GmkType(52); }
 gmk::GmkType GmkEnemy::getGmkType() const { return TYPE; }
@@ -1998,7 +2066,9 @@ gmk::GmkType GmkBattleLock::getGmkType() const { return TYPE; }
 gmk::GmkType GmkFieldLock::getGmkType() const { return TYPE; }
 gmk::GmkType GmkEffect::getGmkType() const { return TYPE; }
 gmk::GmkType GmkMob::getGmkType() const { return gmk::GmkType(18); }
+GmkRoutedMob::GmkRoutedMob() : m_navis(gf::getAllocator(gf::ALLOCATOR(0))) {}
 gmk::GmkType GmkRoutedMob::getGmkType() const { return TYPE; }
+GmkLandmark::GmkLandmark() : m_phantom(nullptr), m_isCondMatched(false), m_isInPhantom(false) {}
 gmk::GmkType GmkLandmark::getGmkType() const { return TYPE; }
 GmkCollection::GmkCollection() {}
 gmk::GmkType GmkCollection::getGmkType() const { return gmk::GmkType(28); }
@@ -2541,6 +2611,15 @@ GmkDmgPhantomManager::~GmkDmgPhantomManager() {
     gf::GfObjManager::removeListener(this);
 }
 
+
+bool GmkDmgPhantomManager::isGobInstInsideDmgPhantom(gf::GF_OBJ_HANDLE* handle) const {
+    for (const GmkDmgPhantomTargetInfo* it = m_targets.begin(); it != m_targets.end(); ++it) {
+        if (((it->m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) & (it->m_insideCount > 0)) && it->m_gob == handle) {
+            return true;
+        }
+    }
+    return false;
+}
 
 void GmkDmgPhantomManager::addTargetInfo(gf::GF_OBJ_HANDLE* handle) {
     for (const GmkDmgPhantomTargetInfo& info : m_targets) {
@@ -3557,6 +3636,7 @@ IGmkList* GmkRoute::getBindedRoutePointList() const {
     return getSet()->m_gmkLists[GmkRoutePoint::TYPE];
 }
 
+GmkEvent::GmkEvent() : m_phantom(nullptr) {}
 void GmkEvent::create(const CreateInfo& info) { AGmkBase::create(info); }
 GmkBattleLock::GmkBattleLock() {}
 GmkFieldLock::GmkFieldLock() {}
@@ -4556,6 +4636,23 @@ void GmkRoutedMapObj::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HAND
     }
 }
 
+void GmkSquad::dispose() {
+    while (!m_navis.empty()) {
+        m_navis.front()->dispose();
+    }
+    mm::mtl::IntrusiveList<GmkSquad>& list = GmkSquadManager::sys()->m_list;
+    if (list.end() != list.find(this)) {
+        list.remove(this);
+    }
+    m_bools.clear();
+    m_memberNum = 0;
+    m_seq = nullptr;
+    m_floats.clear();
+    m_vec3s.clear();
+    m_acc.dispose();
+    m_info = CreateInfo();
+}
+
 GmkSquad::~GmkSquad() { dispose(); }
 
 void GmkSquad::seqUpdate(float) {
@@ -4843,6 +4940,11 @@ void GmkSalvageLocator::onEnemyHomeToPlayerAccess(gf::GF_OBJ_HANDLE*) { m_enemyH
 // ---- GmkEnemyWave (GmkEnemyList's wave; placeholder slot symbols: see its header)
 GmkEnemyWave::ProgressInfo GmkEnemyWave::sm_progressInfo;
 
+GmkEnemyWave::GmkEnemyWave()
+    : m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_accessDistSq(0.0f), m_phantom(nullptr), m_seq(nullptr),
+      m_isAccCounted(false), m_isCleared(false), m_isChallenge(false), m_isStarted(false), m_isInvincibleMarked(false),
+      m_isPaused(false), m_sealedStone(nullptr), m_isEnabled(true) {}
+
 GmkEnemyWave::WaveInfo::WaveInfo(unsigned short index, GmkEnemy* enemy) : m_enemy(enemy), m_timer(0), m_index(index), m_state(0) {
     GmkEnemyWaveExtension::WavePopInfo popInfo;
     enemy->pad_1d0.getWavePopInfo(enemy, popInfo);
@@ -5019,8 +5121,8 @@ void GmkEnemyWave::seqWaitToValidLinkGmkList(float dt) {
                 return;
             }
             GmkMapGimmick* gimmick = static_cast<GmkMapGimmick*>(m_secondAcc.m_gmk);
-            gimmick->pad_a8 = true;
-            gimmick->pad_a9 = false;
+            gimmick->m_isWaveLinked = true;
+            gimmick->m_isWavePopCondMatched = false;
         }
     }
     reset();
@@ -5064,8 +5166,8 @@ void GmkTrigger::applyPopCondMatched(bool matched) {
         GmkType type = gmk->getGmkType();
         if (gmk != nullptr && type == GmkMapGimmick::TYPE) {
             GmkMapGimmick* gimmick = static_cast<GmkMapGimmick*>(gmk);
-            gimmick->pad_a8 = true;
-            gimmick->pad_a9 = matched;
+            gimmick->m_isWaveLinked = true;
+            gimmick->m_isWavePopCondMatched = matched;
         }
     }
     num = getData()->m_enemyEnd - getData()->m_enemyBegin;
@@ -5145,8 +5247,8 @@ void GmkEnemyWave::seqFinish(float) {
             gf::SCOM_QUEST_GIMMICK::createEnemyWave(bdatId, 0.0f);
             if (m_secondAcc.isValid()) {
                 GmkMapGimmick* gimmick = static_cast<GmkMapGimmick*>(m_secondAcc.m_gmk);
-                gimmick->pad_a8 = true;
-                gimmick->pad_a9 = true;
+                gimmick->m_isWaveLinked = true;
+                gimmick->m_isWavePopCondMatched = true;
             }
         }
         if (getBdatInfo()->m_onlyOnce) {
@@ -5197,6 +5299,52 @@ void GmkEnemyWave::seqWaitPlayerIntoPhantom(float) {
         }
         gf::GfGameManager::setStopMainMenuOpenForGimmick(true);
     }
+}
+
+void GmkEnemyWave::reset() {
+    WaveInfo* it = m_entries.begin();
+    WaveInfo* end = m_entries.end();
+    for (; it != end; ++it) {
+        GmkEnemy* enemy = it->m_enemy;
+        if (&GmkEnemyInsts::seqUpdateRepopCounter == enemy->m_insts.m_seq) {
+            enemy->m_insts.m_clearRepopCounterReq = true;
+        }
+        if (gf::GfGameManager::isGameTypeIra()) {
+            enemy->m_insts.m_waveExt.m_flags &= ~4;
+        }
+        it->m_state = 0;
+        it->m_timer = 0.0f;
+    }
+    releaseAccCount();
+    m_isInvincibleMarked = false;
+    unsigned int num = getBindedEnemyNum();
+    for (unsigned int i = 0; i < num; ++i) {
+        if (GmkEnemy* enemy = getBindedEnemy(i)) {
+            enemy->m_insts.m_hasPopCond = 1;
+            enemy->m_insts.m_isPopCondMatched = 0;
+        }
+    }
+    int bdatId = m_createInfo.m_bdatId;
+    m_isCleared = gf::GfGameManager::isGameTypeIra() ? (gf::GfGameFlag::getLocal(1, bdatId + 55190) != 0) : false;
+    if (m_isCleared) {
+        if (gf::GfGameManager::isGameTypeIra() && m_sealedStone != nullptr) {
+            m_sealedStone->m_progress = 1.0f;
+        }
+        m_seq = &GmkEnemyWave::seqFinish;
+    } else {
+        if (gf::GfGameManager::isGameTypeIra() && m_sealedStone != nullptr) {
+            m_sealedStone->m_progress = 0.0f;
+        }
+        switch (getData()->m_accessType) {
+        case 1:
+            m_seq = &GmkEnemyWave::seqWaitAccessing;
+            break;
+        case 2:
+            m_seq = &GmkEnemyWave::seqWaitPlayerIntoPhantom;
+            break;
+        }
+    }
+    sm_progressInfo.m_restNum = -1;
 }
 
 // how many game objects its enemies hold
@@ -5258,6 +5406,41 @@ static inline unsigned int getWavePopNum(const GmkEnemy* enemy) {
     const GmkEnemyInsts::PopInfo& info = enemy->m_insts.m_popInfo;
     return info.m_enemyInfos[0].m_popNum + info.m_enemyInfos[1].m_popNum + info.m_enemyInfos[2].m_popNum +
            info.m_enemyInfos[3].m_popNum;
+}
+
+// steps each entry: a waiting one starts its timer while the free slots and the pop-number condition allow, a timed
+// one starts popping its enemy, a popping one ends when its enemy is done, the object capacity is full or (Ira) after 5
+static inline unsigned int getWaveEnemyPopNum(const GmkEnemy* enemy) {
+    if ((!gf::GfGameManager::isInstalledBattleArenaContents() && !gf::GfGameManager::isGameTypeIra()) ||
+        gf::GfGameManager::fn_7100305E50()) {
+        return 0;
+    }
+    const GmkEnemyInsts::PopInfo& info = enemy->m_insts.m_popInfo;
+    return info.m_enemyInfos[0].m_popNum + info.m_enemyInfos[1].m_popNum + info.m_enemyInfos[2].m_popNum +
+           info.m_enemyInfos[3].m_popNum;
+}
+
+void GmkEnemyWave::getWavePopStatus(WavePopStatus& status) const {
+    status = WavePopStatus();
+    const WaveInfo* end = m_entries.end();
+    for (const WaveInfo* it = m_entries.begin(); it != end; ++it) {
+        const WaveInfo& entry = *it;
+        if (entry.m_state == 1 || entry.m_state == 2) {
+            unsigned int num = getWaveEnemyPopNum(entry.m_enemy);
+            status.m_popingNum += entry.m_popInfo.m_partyFlag == 0 ? (num != 0 ? 1 : 0) : num;
+        } else {
+            unsigned int num = entry.m_enemy->m_insts.m_popInfo.getGobInstNum();
+            status.m_gobNum += entry.m_popInfo.m_partyFlag == 0 ? (num != 0 ? 1 : 0) : num;
+        }
+        if (entry.m_state == 0) {
+            status.m_waitNum++;
+        }
+        status.m_popNum += getWaveEnemyPopNum(entry.m_enemy);
+        if (entry.m_state == 3) {
+            status.m_defeatNum += getWaveEnemyPopNum(entry.m_enemy) - entry.m_enemy->m_insts.m_popInfo.getGobInstNum();
+        }
+        status.m_isFlagged |= (entry.m_enemy->m_insts.m_waveExt.m_flags & 4) != 0;
+    }
 }
 
 // steps each entry: a waiting one starts its timer while the free slots and the pop-number condition allow, a timed
@@ -5352,6 +5535,41 @@ void GmkEnemyWave::onPlayerAccessed(gf::GF_OBJ_HANDLE*) {
         m_sealedStone->m_isWaveActive = true;
     }
     gf::GfGameManager::setStopMainMenuOpenForGimmick(true);
+}
+
+void GmkEnemyWave::seqUpdate(float dt) {
+    if (gf::GfGameManager::isPlayerDeadSequence()) {
+        return;
+    }
+    const Data* data = getData();
+    const BdatInfo* info = getBdatInfo();
+    WavePopStatus status;
+    getWavePopStatus(status);
+    if (!m_isAccCounted && m_acc.isValid()) {
+        static_cast<GmkBattleLock*>(m_acc.m_gmk)->m_enemyCount++;
+        m_isAccCounted = true;
+    }
+    if (status.m_isFlagged) {
+        m_seq = &GmkEnemyWave::seqAbort;
+        return;
+    }
+    if (status.m_popingNum == 0 && status.m_gobNum == 0 && status.m_waitNum == 0) {
+        m_seq = &GmkEnemyWave::seqFinish;
+        return;
+    }
+    float radiusSq = data->m_popRange * data->m_popRange;
+    const mm::Vec3* center = m_acc.isValid() ? m_acc.m_gmk->m_pos : m_pos;
+    mm::Vec3 diff = *center - gf::GfGameManager::getControlMoverPosition();
+    if (diff.dot(diff) >= radiusSq) {
+        m_seq = &GmkEnemyWave::seqAbort;
+        return;
+    }
+    int freeNum = info->m_instanceMax - (status.m_gobNum + status.m_popingNum);
+    if (freeNum < 0) {
+        freeNum = 0;
+    }
+    requestPopWaveEnemy(status.m_gobNum, status.m_popingNum, freeNum, dt);
+    sm_progressInfo.m_restNum = m_entries.size() - status.m_waitNum;
 }
 
 void GmkEnemyWave::seqAbort(float) {
@@ -6053,6 +6271,13 @@ void GmkBattleChallengePortal::seqWait(float dt) {
     }
 }
 
+GmkBattleChallengePortal::GmkBattleChallengePortal()
+    : m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+    m_effectHandle[0] = 0;
+    m_effectHandle[1] = 0;
+    m_seq = &GmkBattleChallengePortal::seqValidateResHandle;
+}
+
 gmk::GmkType GmkBattleChallengePortal::getGmkType() const { return TYPE; }
 
 bool GmkBattleChallengePortal::isValid() const { return m_list != nullptr && m_createInfo.m_data != nullptr; }
@@ -6266,7 +6491,7 @@ bool GmkSealedStone::canPopGobInst() const {
     if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         const BdatInfo* info = getBdatInfo();
         if (isInsideVisibleDist(*m_pos, info)) {
-            return !(pad_68 >= 1.0f);
+            return !(m_progress >= 1.0f);
         }
     }
     return false;
@@ -6333,8 +6558,8 @@ void GmkSealedStone::updateProgress(float progress) {
     if (m_seq != &GmkSealedStone::seqUpdate || !m_isWaveActive) {
         return;
     }
-    float prev = pad_68;
-    pad_68 = progress;
+    float prev = m_progress;
+    m_progress = progress;
     if (prev != progress) {
         const BdatInfo* info;
         if (progress == 1.0f) {
@@ -7109,16 +7334,62 @@ inline void GmkBgmCondInfoManager::removeInfo(GmkBgmCondInfo* info) {
 
 inline void GmkBgmCondInfo::dispose() { GmkBgmCondInfoManager::removeInfo(this); }
 
+inline bool GmkBgmCondInfo::isCondMatched() const { return gf::GfGameCond::isGameCond(m_condition); }
+
 void GmkAreaBgm::create(const CreateInfo& info) {
     AGmkBase::create(info);
     createBgmCondInfos();
+}
+
+void GmkAreaBgm::createBgmCondInfos() {
+    GmkAreaBgm::dispose();
+    if (!isValid()) {
+        return;
+    }
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_RSC_BgmCondition);
+    unsigned short row = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo)->m_bgmCondition;
+    static const char* const sCondNames[4] = {"ConditionA", "ConditionB", "ConditionC", "ConditionD"};
+    static const char* const sBgmNames[4] = {"BgmIDA", "BgmIDB", "BgmIDC", "BgmIDD"};
+    for (int i = 0; i < 4; i++) {
+        m_condInfos[i].m_owner = this;
+        m_condInfos[i].m_condition = Bdat::getValCheck(fp, sCondNames[i], row, 2);
+        m_condInfos[i].m_bgmId = Bdat::getValCheck(fp, sBgmNames[i], row, 2);
+    }
 }
 
 void GmkAreaBgm::dispose() {
     for (int i = 0; i < 4; i++) {
         m_condInfos[i].dispose();
     }
-    pad_160 = nullptr;
+    m_activeCondInfo = nullptr;
+}
+
+void GmkAreaBgm::update(float) {
+    debugUpdateMmf();
+    GmkBgmCondInfo* matched = nullptr;
+    for (int i = 0; i < 4; i++) {
+        if (m_condInfos[i].isCondMatched()) {
+            matched = &m_condInfos[i];
+            break;
+        }
+    }
+    if (m_activeCondInfo != matched) {
+        if (m_activeCondInfo == nullptr) {
+            const GmkSet* set = getSet();
+            if (set == nullptr || !set->m_createInfo.m_flag) {
+                m_phantom.create(*this, this, false);
+            }
+        } else if (matched == nullptr) {
+            m_phantom.dispose();
+        }
+        GmkBgmCondInfoManager::removeInfo(m_activeCondInfo);
+        m_activeCondInfo = matched;
+    }
+    if (m_activeCondInfo != nullptr && !m_activeCondInfo->intoNode() && m_phantom.m_isInside) {
+        GmkBgmCondInfoManager::sys()->m_list.push_front(m_activeCondInfo);
+        GmkBgmCondInfoManager::sys()->m_current = GmkBgmCondInfoManager::sys()->m_list.front();
+        GmkBgmCondInfoManager::sys()->applyFieldBgm();
+    }
 }
 
 void GmkAreaBgm::onLeavePhantom(const IGmkPhantomEventListener::OnLeaveInfo&) {
@@ -7344,26 +7615,27 @@ void GmkEvent::disposeGmkPhantom() {
 // starts its tutorial once: every gimmick of its list showing the same tutorial (name and number) is marked as seen
 // with it
 void GmkTutorial::beginTutorial() {
-    if (pad_f0) {
+    if (m_isTutorialStarted) {
         return;
     }
     const Data* data = getData();
-    if (data->pad_0 != nullptr) {
+    if (data->m_scriptName != nullptr) {
         IGmkList* list = m_list;
         unsigned int num = list->getInstNum();
         for (unsigned int i = 0; i < num; i++) {
             GmkTutorial* gmk = static_cast<GmkTutorial*>(list->getInst(i));
             if (gmk != nullptr && gmk->isValid()) {
                 const Data* other = gmk->getData();
-                if (other->pad_0 != nullptr && strcmp(data->pad_0, other->pad_0) == 0 && data->pad_8 == other->pad_8) {
+                if (other->m_scriptName != nullptr && strcmp(data->m_scriptName, other->m_scriptName) == 0 &&
+                    data->m_scriptId == other->m_scriptId) {
                     gf::GfGameFlag::setLocal(1, gmk->getGameFlagId(), 1);
                 }
             }
         }
     }
     gf::GfGameFlag::setLocal(1, getGameFlagId(), 1);
-    pad_f0 = true;
-    gf::GfPlayFactory::createGmkTutorial(getData()->pad_0, getData()->pad_8);
+    m_isTutorialStarted = true;
+    gf::GfPlayFactory::createGmkTutorial(getData()->m_scriptName, getData()->m_scriptId);
 }
 
 void GmkTutorial::disposeGmkPhantom() {
@@ -7397,9 +7669,55 @@ void GmkEvent::dispose() {
 }
 
 void GmkTutorial::dispose() {
-    pad_f0 = 0;
+    m_isTutorialStarted = false;
     disposeGmkPhantom();
     AGmkBase::dispose();
+}
+
+void GmkTutorial::update(float) {
+    debugUpdateMmf();
+    if (!isValid()) {
+        return;
+    }
+    const BdatInfo* info = static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo);
+    bool matched = info == nullptr || info->isCondMatched();
+    if (m_phantom.m_coliObject != nullptr) {
+        if (!matched || gf::GfGameFlag::getLocal(1, getGameFlagId()) != 0) {
+            disposeGmkPhantom();
+        }
+    } else if (matched && gf::GfGameFlag::getLocal(1, getGameFlagId()) == 0) {
+        const GmkSet* set = getSet();
+        if (set == nullptr || !set->m_createInfo.m_flag) {
+            m_phantom.create(*this, nullptr, false);
+            TGmkActiveList<GmkTutorial>::addGmk(this);
+        }
+    }
+    if (m_isTutorialStarted && gf::GfFieldGmkTutorial::sys()->isEnd()) {
+        m_isTutorialStarted = false;
+    }
+}
+
+static inline bool getDebugScreenPos(float& x, float& y, const mm::Vec3& pos) {
+    mm::Vec3 screenPos;
+    if (!ml::ScnCamUtil::getScreenPos(screenPos, mm::mtl::PtrSingleton<ml::Scn>::sys()->getCam(-1), true, pos)) {
+        return false;
+    }
+    x = screenPos.x;
+    y = screenPos.y;
+    return true;
+}
+
+void GmkTutorial::debugDraw() const {
+    if (!isValid()) {
+        return;
+    }
+    mm::Col4 color = m_isTutorialStarted ? mm::Col4::red : mm::Col4::white;
+    float x, y;
+    if (getDebugScreenPos(x, y, *m_pos)) {
+        mm::mtl::FixStr<256> str;
+        str.format("%s:%d", getData()->m_scriptName, getData()->m_scriptId);
+        fw::debug::drawFont(static_cast<int>(x), static_cast<int>(y) + 16, color, str.m_str);
+    }
 }
 
 void GmkMapObj::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* handle) {
@@ -8163,10 +8481,10 @@ void GmkLandmark::dispose() {
 
 void GmkLandmark::disposeGmkPhantom() {
     m_phantom.dispose();
-    if (!pad_f1) {
+    if (!m_isInPhantom) {
         return;
     }
-    pad_f1 = false;
+    m_isInPhantom = false;
     gf::GfMenuObjLocationTelop::cancel();
     if (GmkLandmarkManager::sys() != nullptr) {
         GmkLandmarkManager::sys()->m_list.remove(this);
@@ -8417,10 +8735,10 @@ void GmkLandmark::onLeavePhantom(const IGmkPhantomEventListener::OnLeaveInfo&) {
     if (gf::GfGameManager::isGameTypeIra() && gf::GfGameManager::getControlMoverForGimmick() == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
         return;
     }
-    if (!pad_f1) {
+    if (!m_isInPhantom) {
         return;
     }
-    pad_f1 = false;
+    m_isInPhantom = false;
     gf::GfMenuObjLocationTelop::cancel();
     if (GmkLandmarkManager::sys() != nullptr) {
         GmkLandmarkManager::sys()->m_list.remove(this);
@@ -9185,6 +9503,24 @@ void GmkElevator::seqWaitToValidate_GfFieldLod(float) {
     m_seq = &GmkElevator::seqInit;
 }
 
+void GmkElevator::create(const AGmkBase::CreateInfo& info) {
+    AGmkBase::create(info);
+    if (isValid()) {
+        const Data* data = reinterpret_cast<const Data*>(m_createInfo.m_data);
+        if (static_cast<unsigned short>(data->m_locatorEnd - data->m_locatorId) == 3) {
+            m_nextWait = getBdatInfo()->m_elevatorNextwait;
+            void (GmkElevator::*seq)(float) = &GmkElevator::seqWaitToValidate_GfFieldLod;
+            const GmkSet* set = getSet();
+            if (set != nullptr && set->m_createInfo.m_flag) {
+                seq = &GmkElevator::seqInit;
+            }
+            m_seq = seq;
+            return;
+        }
+    }
+    dispose();
+}
+
 void GmkElevator::dispose() {
     m_accessed0 = false;
     m_accessed2 = false;
@@ -9712,8 +10048,8 @@ void GmkDoor::update(float dt) {
     if (!isValid()) {
         return;
     }
-    if (pad_2b1 != pad_2b0) {
-        if (pad_2b1 && !pad_2b0) {
+    if (m_isInRange != m_isInRangeNext) {
+        if (m_isInRange && !m_isInRangeNext) {
             switch (getBdatInfo()->m_responseType) {
             case 6:
             case 7:
@@ -9721,10 +10057,10 @@ void GmkDoor::update(float dt) {
                 break;
             }
         }
-        pad_2b1 = pad_2b0;
+        m_isInRange = m_isInRangeNext;
     }
     const BdatInfo* info = getBdatInfo();
-    pad_2b0 = false;
+    m_isInRangeNext = false;
     if (info->isPopCondMatched()) {
         if (m_gob == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) && info->isGfObjMustExist()) {
             createGfObjHandle();
@@ -10241,6 +10577,10 @@ void GmkWarp::reqRecreateIcon() {
     }
 }
 
+GmkDoor::GmkDoor()
+    : m_camera(nullptr), m_phantom(nullptr), m_phantomSimple(nullptr), m_isInRangeNext(false), m_isInRange(false),
+      m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_doorWait(0.0f), m_seq(nullptr) {}
+
 GmkDoor::~GmkDoor() { dispose(); }
 void GmkClimbing::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk) {
     m_scenarioFlag = ScenarioFlagCond(bdat, row, gmk);
@@ -10568,6 +10908,19 @@ void GmkMapGimmick::debugDraw() const {
     if (isValid()) {
         isNotSolved();
     }
+}
+
+bool GmkMapGimmick::canPopGobInst() const {
+    if (m_gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return false;
+    }
+    bool result = false;
+    if (isNotSolved() && getBdatInfo()->isPopCondMatched() && (!m_isWaveLinked || m_isWavePopCondMatched)) {
+        if (!(m_nameDistSq > 0.0f) || DistCond::isMatch(m_nameDistSq, *m_pos)) {
+            result = true;
+        }
+    }
+    return result;
 }
 
 // true while it has a game object and the gimmick is solved, its row's conditions fail or the interest position
@@ -11668,6 +12021,18 @@ void GmkCollection::seqUpdateRepopCounter(float dt) {
 }
 
 void GmkCollection::onPlayerAccessed(gf::GF_OBJ_HANDLE*) { setTargetable(false); }
+
+void GmkCollection::debugDraw() const {
+    AGmkBase::debugDraw();
+    if (isValid() && m_repopCounter > 0.0f) {
+        float x, y;
+        if (getDebugScreenPos(x, y, *m_pos)) {
+            mm::mtl::FixStr<128> str;
+            str.format("repop-time=%.1f", m_repopCounter);
+            fw::debug::drawFont(static_cast<int>(x), static_cast<int>(y) + 24, mm::Col4::green, str.m_str);
+        }
+    }
+}
 
 void GmkPrecious::debugDraw() const {
     if (isValid()) {

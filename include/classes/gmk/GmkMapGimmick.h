@@ -73,9 +73,9 @@ public:
     // mutable: the const validateEffectWithoutLodControl creates its asset and instances
     mutable gf::GfFieldLodEffect m_lodEffect;
     // 0xA8, 0xA9: the enemy wave gimmick (GmkEnemyWave::seqWaitToValidLinkGmkList) sets the first and clears the second on the map
-    // gimmick its row names (meaning unknown)
-    bool pad_a8 = false;
-    bool pad_a9 = false;
+    // gimmick its row names (the names are not the original's)
+    bool m_isWaveLinked = false;
+    bool m_isWavePopCondMatched = false;
     // 0xAA..0xAF: alignment padding to the 0xB0 stride (TGmkList::getInst); vector<GmkMapGimmick>::__append's copy
     // stops at 0xAA
 };

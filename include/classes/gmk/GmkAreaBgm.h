@@ -9,15 +9,9 @@
 namespace gmk { class GmkAreaBgmGob; }
 
 namespace gmk {
-// a base of gmk::GmkAreaBgm no evidence names yet
-class TUnk_B6D7A8 {
-public:
-    virtual void onEnterPhantom(gmk::IGmkPhantomEventListener::OnEnterInfo const&) = 0;
-    virtual void onLeavePhantom(gmk::IGmkPhantomEventListener::OnLeaveInfo const&) = 0;
-};
-// table 0x7100B6D730; base at 0x48 unknown (TUnk_B6D7A8)
+// table 0x7100B6D730; base at 0x48 IGmkPhantomEventListener
 // 16-aligned: TGmkList::createGmk reserves its Vector with alignment 16 (the 16-aligned field is not typed yet)
-class alignas(16) GmkAreaBgm : public ::gmk::AGmkBase, public TUnk_B6D7A8 {
+class alignas(16) GmkAreaBgm : public ::gmk::AGmkBase, public IGmkPhantomEventListener {
 public:
     // its size: the element size of Vector<BdatInfo>::resize 0x7100601F98 (zero-filled)
     class BdatInfo {
@@ -44,7 +38,7 @@ public:
     static const gmk::GmkType TYPE = gmk::GmkType(29);
     GmkPhantom m_phantom;  // 0x50: dispose disposes it (the name is not the original's)
     GmkBgmCondInfo m_condInfos[4];  // 0xe0: dispose disposes each (the name is not the original's)
-    void* pad_160;  // dispose clears it; 0x168..0x170 is tail padding (Vector<GmkAreaBgm>::expand copies 0xe0..0x168)
+    GmkBgmCondInfo* m_activeCondInfo;  // 0x160: dispose clears it (the name is not the original's)
 };
 }  // namespace gmk
 

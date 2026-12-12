@@ -2755,8 +2755,9 @@ const char* GfGameUtil::getBladeModel(unsigned int blade, bool flag) {
     if (name == nullptr) {
         name = data->m_modelName;
     }
+    const char* condModel = data->m_condModelName;
     if (data->m_hasCondModel != 0 && !flag && isCondBladeModel(blade)) {
-        name = data->m_condModelName;
+        name = condModel;
     }
     return name;
 }

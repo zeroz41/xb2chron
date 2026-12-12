@@ -403,6 +403,7 @@ public:
     void CreateDeadEffect();
     void NotifyAngryEnd();
     void ActionRun();
+    void ActionKizunaMax();
     void ActionBladeGuard();
     void ActionRepelled();
     void ActionKnockBack();
