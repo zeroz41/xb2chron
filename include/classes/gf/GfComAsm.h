@@ -96,6 +96,9 @@ public:
     // Switch 2 only: as getPlaybackTime, but a value of the state's resource data (its 0x30 record's 0x14, 0 without
     // the record) into *pTime; false without the resource or the state (the wave player's attack states keep it)
     bool fn_710057C5F0(const char* state, float* pTime) const;
+    // Switch 2 only (0x710057CE00, its name unknown): asks its control (fn_71007A3F60 on m_control); false without
+    // one. GfComBehaviorWeapon::update and the wave weapon's update hand it to GfComModel::fn_71005C75D0
+    bool fn_710057CE00() const;
     bool easeIn(const char* state, float time, gf::AnimLayer layer);
     bool easeOut(const char* state, float time, gf::AnimLayer layer);
     // the attribute bits of a category on a layer: GfComDynamics::applyAttribute tests 0x4 and 0x40,
