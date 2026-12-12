@@ -9361,7 +9361,7 @@ cloud/CloudShaderMan.cpp:
 	.data        start:0x00E8C5A0 end:0x00E8C6E0
 
 ml/DrMan.cpp:
-	.text        start:0x007C9A30 end:0x007D4FD8
+	.text        start:0x007C9A30 end:0x007D5418
 	.rodata      start:0x00C012E1 end:0x00C0134C
 	.rodata      start:0x00C02948 end:0x00C0296A
 	.rodata      start:0x00C03F41 end:0x00C03FA1
@@ -9399,24 +9399,25 @@ ml/DrMan.cpp:
 	.data        start:0x00E8C6E0 end:0x00E8CE10
 	.bss         start:0x011C3E90 end:0x011C4109
 
-ml/DrResFetch_71007D4FE0.cpp:
-	.text        start:0x007D4FE0 end:0x007D5418
-
 ml/DrAPCache.cpp:
 	.text        start:0x007D5420 end:0x007D74E8
 	.data        start:0x00E50C38 end:0x00E50C78
 	.bss         start:0x011C4110 end:0x011C4118
 
 ml/DrCalcViewWork_71007D74F0.cpp:
-	.text        start:0x007D74F0 end:0x007DFE10
+	.text        start:0x007D74F0 end:0x007DB934
 	.rodata      start:0x00C0134C end:0x00C01353
 	.rodata      start:0x00C0DC90 end:0x00C0DC9F
 	.rodata      start:0x00C1F5E9 end:0x00C1F5F2
 	.rodata      start:0x00C22046 end:0x00C22058
 	.rodata      start:0x00C2D63A end:0x00C2D64C
-	.data        start:0x00E50C78 end:0x00E50DF8
+	.data        start:0x00E50C78 end:0x00E50D08
 	.data        start:0x00E8CE18 end:0x00E8CE28
 	.bss         start:0x011C4118 end:0x011C4179
+
+ml/DrCalcViewWork_71007DB940.cpp:
+	.text        start:0x007DB940 end:0x007DFE10
+	.data        start:0x00E50D08 end:0x00E50DF8
 
 unit_71007DFE10.cpp:
 	.text        start:0x007DFE10 end:0x007DFF20
