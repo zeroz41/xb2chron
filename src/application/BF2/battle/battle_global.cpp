@@ -1657,4 +1657,18 @@ void BattleGlobal::RegisterElementalComboSlow() {
     }
 }
 
+bool BattleGlobal::IsPause(int kind) const {
+    if (kind < 0) {
+        for (int i = 0; i < 2; i++) {
+            if (m_pause[i] != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+    int byte = kind >> 3;
+    int bit = kind & 7;
+    return (m_pause[byte] >> bit) & 1;
+}
+
 }  // namespace btl

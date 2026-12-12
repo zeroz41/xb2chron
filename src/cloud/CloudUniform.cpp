@@ -56,6 +56,11 @@ void CloudUniform::updateData() {
     grlib::CGLibDblUniformBlock::updateData();
 }
 
+CloudObjFlow::CloudObjFlow() {
+    m_flowUniform.createUniform(CLOUD_UNIFORM_FLOW_0, 1);
+    m_flowUniform2.createUniform(CLOUD_UNIFORM_FLOW_1, 1);
+}
+
 CloudObjFlow::~CloudObjFlow() {}
 
 void CloudObjFlow::update() {
@@ -227,6 +232,16 @@ void CloudObjMan::alphaRender(const ml::IDrDrawWorkInfo* info) {
         obj->alphaRenderSec();
     }
     m_pCalcParams->m_pTarget->setRenderTarget(*m_pCalcParams->m_pDepth);
+}
+
+CloudObjMdl::CloudObjMdl() {
+    m_mdlUniform0.createUniform(CLOUD_UNIFORM_MDL_0, 1);
+    m_mdlUniform.createUniform(CLOUD_UNIFORM_MDL, 1);
+    m_scroll.x = 0.0f;
+    m_scroll.y = 0.0f;
+    m_scroll.z = 0.0f;
+    m_param0 = 1.0f;
+    m_param1 = 2.0f;
 }
 
 CloudObjMdl::~CloudObjMdl() {
@@ -888,6 +903,51 @@ void CloudObjReduction::stencilRender() {
     m_counter[3].setUniformBlock(count4);
     vtx->renderIndexList((CloudVertexType)2);
     grlib::CGLibColorCtl::setColorBufferOn();
+}
+
+void CloudObjReduction::depthRender(bool) {
+    m_depth0.clearDepth(false);
+    m_depth1.clearDepth(false);
+    CloudCalcParams* calc = CloudMan::sys()->m_pObjMan->m_pCalcParams;
+    grlib::CGLibColorCtl::setColorBufferOff();
+    grlib::CGLibColorCtl::setBlendOffControl((GrlLogicType)3);
+    grlib::CGLibPolygon::setCullingOff();
+    grlib::CGLibDepthCtl::setDepthControl(1, 1, (GrlCompare)7);
+    CloudVertexMan* vtx = CloudMan::sys()->m_pVertexMan;
+    CloudShaderMan* shd = CloudMan::sys()->m_pShaderMan;
+    vtx->bindVertexList((CloudVertexType)2);
+    m_depth0.setRenderTarget();
+    grlib::CGLibDecShader* shader = shd->setShader((CloudShaderType)11, 1, 1, 1);
+    unsigned int uDown = shader->getCurrentShader().getUniformBlockOfs("U_DOWN");
+    unsigned int uCount1 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT1");
+    unsigned int uCount2 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT2");
+    unsigned int uCount3 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT3");
+    unsigned int uCount4 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT4");
+    unsigned int s0 = shader->getCurrentShader().getTextureLocation("s0");
+    shd->setTexture(s0, *calc->m_pDepthTarget0->m_pSubTexture, (CloudSamplerType)1);
+    m_uniform1.setUniformBlock(uDown);
+    m_counter[0].setUniformBlock(uCount1);
+    m_counter[1].setUniformBlock(uCount2);
+    m_counter[2].setUniformBlock(uCount3);
+    m_counter[3].setUniformBlock(uCount4);
+    vtx->renderIndexList((CloudVertexType)2);
+    m_depth1.setRenderTarget();
+    shader = shd->setShader((CloudShaderType)11, 2, 1, 1);
+    uDown = shader->getCurrentShader().getUniformBlockOfs("U_DOWN");
+    uCount1 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT1");
+    uCount2 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT2");
+    uCount3 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT3");
+    uCount4 = shader->getCurrentShader().getUniformBlockOfs("U_COUNT4");
+    s0 = shader->getCurrentShader().getTextureLocation("s0");
+    shd->setTexture(s0, *calc->m_pDepthTarget1->m_pSubTexture, (CloudSamplerType)1);
+    m_uniform1.setUniformBlock(uDown);
+    m_counter[0].setUniformBlock(uCount1);
+    m_counter[1].setUniformBlock(uCount2);
+    m_counter[2].setUniformBlock(uCount3);
+    m_counter[3].setUniformBlock(uCount4);
+    vtx->renderIndexList((CloudVertexType)2);
+    grlib::CGLibColorCtl::setColorBufferOn();
+    grlib::CGLibCtlShader::setMemoryBarrierBit(0x14);
 }
 
 CloudUniform::CloudUniform() {}

@@ -474,6 +474,48 @@ void LayerFontTag::parseNotTag(const unsigned char* text, unsigned int& pos) {
     }
 }
 
+void LayerFontTag::parseNotTag(const wchar_t* text, unsigned int& pos) {
+    wchar_t c = text[pos];
+    if (m_isCreate) {
+        if (c == L'\n') {
+            pos = text[pos + 1] == L'\r' ? pos + 2 : pos + 1;
+            createLineBreak();
+            return;
+        }
+        unsigned short code;
+        if ((c & 0xFC00) == 0xD800) {
+            pos += 2;
+            code = L' ';
+        } else {
+            if (c == L'\\') {
+                pos++;
+                c = text[pos];
+            }
+            pos++;
+            code = c;
+        }
+        if (code >= 0x20 && code != 0x7F) {
+            switch (code) {
+            case 0x20:
+            case 0x3000:
+                break;
+            default:
+                m_lastCode = code;
+                break;
+            }
+        }
+        createFontCode(code);
+    } else {
+        if (c == L'\n') {
+            pos = text[pos + 1] == L'\r' ? pos + 2 : pos + 1;
+            m_lineNum++;
+            return;
+        }
+        pos += ((c & 0xFC00) == 0xD800) ? 2 : 1;
+        m_work->m_charNum++;
+    }
+}
+
 void LayerFontTag::calcTagColorStart(const LayerTagTbl* tbl, unsigned int num) {
     if (num != 0) {
         const mm::mtl::Vector<LayerStrInfo>* colors = m_styleObj->m_colorInfo;

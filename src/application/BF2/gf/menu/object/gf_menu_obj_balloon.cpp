@@ -110,6 +110,37 @@ int GfMenuObjBalloon::setupEvTalk(unsigned int handle, int msgId, int nameId) {
     return kind;
 }
 
+void GfMenuObjBalloon::setupEvSelect(unsigned int handle, int msgId, int nameId) {
+    ui::UIObjectAcc acc(handle);
+    {
+        ui::UIObjectAcc title(acc.m_handle, "TXT_ev_select_msg_title");
+        if (title.m_object != nullptr) {
+            GfMenuObject::setText(title.m_handle, msgId);
+        }
+    }
+    if (nameId != -1) {
+        ui::UIObjectAcc name(acc.m_handle, "TXT_ev_select_name");
+        if (name.m_object != nullptr) {
+            GfMenuObject::setText(name.m_handle, nameId);
+        }
+    }
+    GfMenuStrLinker& linker = GfMenuCallManager::sys()->m_strLinker;
+    mm::mtl::FixStr<32> str;
+    for (int i = 0; i < 2; i++) {
+        str.format("TXT_ev_select_msg@%02d", i + 1);
+        ui::UIObjectAcc msg(acc.searchChild(str.m_str));
+        if (msg.m_object != nullptr) {
+            str.format("LAY_ev_select_msg@%02d", i + 1);
+            int num = linker.m_selectStrings.size();
+            if (i < num) {
+                msg.setText(linker.m_selectStrings[i]);
+            }
+            acc.setDispChild(i < num, str.m_str);
+        }
+    }
+    linker.clearSelectString();
+}
+
 bool GfMenuObjBalloon::seqSave() {
     m_saveRequest = GfReqCommand::reqSaveForLastGame(SAVESLOT(0x16));
     GfMenuObjFade::dispSaving(true, 0);

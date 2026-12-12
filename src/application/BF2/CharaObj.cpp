@@ -1552,6 +1552,14 @@ mm::Vec3 RotAxis::calcRot(const mm::Vec3& pos) const {
     return mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(m_type, m_value.x, m_value.y, m_value.z, pos);
 }
 
+bool DataManager::checkRadianTar(unsigned int id) {
+    if (id < 6) {
+        return id == 4 || id == 5;
+    }
+    mm::mtl::Singleton<ObjectManager>::getPtr();
+    return false;
+}
+
 const char* DataManager::getTarName(unsigned int id) {
     // a switch: clang turns it into the lookup table lbl_7100B3FD90, indexed by the sign-extended id
     switch (id) {
@@ -3197,6 +3205,46 @@ void ObjectCamera::OnManiRender(IManiCallback::RenderParam&) {
     SeqManager::getPtr();
 }
 
+void ObjectPartyList::init() {
+    gf::GF_OBJ_HANDLE* leader = gf::GfGameManager::getPartyLeaderDriver();
+    gf::GF_OBJ_HANDLE* dr[3];
+    gf::GF_OBJ_HANDLE* bl[3];
+    for (int i = 0; i < 3; i++) {
+        dr[i] = gf::GfGameParty::getHandleDriver(i, static_cast<gf::PTPOS>(0));
+        gf::GF_OBJ_HANDLE* blade = gf::GfGameParty::getHandleBlade(i, -1, true);
+        bl[i] = gf::GfGameUtil::isDummyBlade(blade) ? reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) : blade;
+    }
+    s_drlist.clear();
+    s_bllist.clear();
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] == leader && dr[i] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+            !gf::GfGameEvent::isLeaderCharaNG(gf::GfObjAcc(dr[i]).getBdatId())) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] != leader && dr[i] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+            !gf::GfGameEvent::isLeaderCharaNG(gf::GfObjAcc(dr[i]).getBdatId())) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+            gf::GfGameEvent::isLeaderCharaNG(gf::GfObjAcc(dr[i]).getBdatId())) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+}
+
 // the party leader's driver row: 1 while the event has no party (or the leader slot is empty)
 unsigned int ObjectPartyList::getLeaderDriverId() const {
     if (s_drlist.empty()) {
@@ -4618,6 +4666,23 @@ void CharaObj::setScaleWeapon(float scale) {
     }
 }
 
+void CharaObj::setDispJiji(bool disp) {
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
+        return;
+    }
+    if (disp) {
+        m_flags |= 0x80;
+    } else {
+        m_flags &= ~0x80;
+    }
+    if (m_model != nullptr && m_model->m_modelType == 0) {
+        gf::GfObjAcc acc(m_model->m_handle);
+        if (acc.getBdatId() == 1 && m_model != nullptr) {
+            static_cast<gf::GfEvtModelDriver*>(m_model)->setDispJiji(disp);
+        }
+    }
+}
+
 CharaWpnAsm::~CharaWpnAsm() {}
 
 CharaWpnAsm::CharaWpnAsm() : pad_8(0), m_model(nullptr), m_param(nullptr), m_speed(0.0f), pad_50(1) {}
@@ -5742,6 +5807,55 @@ void ObjectManager::render() {
             m_current->render();
         }
     }
+}
+
+Object* ObjectList::createGfObjPcByWalkID(const char* name, unsigned int walkId, unsigned int a) {
+    if (!(m_flags & 1)) {
+        return createGfObj(name, mm::mtl::Singleton<ObjectPartyList>::getPtr()->getDriver(walkId));
+    }
+    gf::GF_OBJ_HANDLE* handle = mm::mtl::Singleton<ObjectPartyList>::getPtr()->getDriver(walkId);
+    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(handle);
+        return createGfObj(name, static_cast<CHARA_TYPE>(1), acc.getBdatId(), a, 0);
+    }
+    mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+    return createGhost(name);
+}
+
+Object* ObjectList::createGfObjPartyIn(const char* name, CHARA_TYPE type, unsigned int id, unsigned int a,
+                                       unsigned int b) {
+    switch (type) {
+    case 1:
+        if (gf::GfDataDriver::isActivateUnuse(id)) {
+            mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+            return createGhost(name);
+        }
+        break;
+    case 2:
+        if (gf::GfDataBlade::isActivateUnuse(id)) {
+            mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+            return createGhost(name);
+        }
+        break;
+    case 3:
+        if (gf::GfGameManager::isGameTypeIra()) {
+            if (id == 0xe4b) {
+                if (!gf::GfGameUtil::isEnableIraSatahiko()) {
+                    mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+                    return createGhost(name);
+                }
+            } else if (id == 0xe4c) {
+                if (!gf::GfGameUtil::isEnableIraMilto()) {
+                    mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+                    return createGhost(name);
+                }
+            }
+        }
+        break;
+    default:
+        break;
+    }
+    return createGfObj(name, type, id, a, b);
 }
 
 Object* ObjectManager::createGfObjPcByWalkID(const char* name, unsigned int walkId, unsigned int a) {
@@ -8655,6 +8769,57 @@ void SkipManager::setSkipVolume(bool skip) {
     }
 }
 
+inline void SkipManager::clear() {
+    m_flags = 0;
+    m_endFrame = -1.0f;
+}
+
+inline void SkipManager::update() {
+    if ((m_flags & 1) && m_endFrame >= 0.0f &&
+        m_endFrame <= mm::mtl::Singleton<FrameManager>::getPtr()->getFrame()) {
+        if (m_flags & 1) {
+            m_flags &= ~1;
+        }
+    }
+}
+
+inline void SkipManager::tail() {
+    if ((m_flags & 1) && m_endFrame >= 0.0f &&
+        m_endFrame <= mm::mtl::Singleton<FrameManager>::getPtr()->getFrame()) {
+        m_flags &= ~1;
+    }
+}
+
+void SkipManager::OnEventProc(event::MSG_TYPE msg) {
+    switch (msg) {
+    case 1:
+        clear();
+        break;
+    case 2:
+        if (m_flags & 1) {
+            m_flags &= ~1;
+        }
+        if (m_flags & 2) {
+            setSkipVolume(false);
+        }
+        clear();
+        break;
+    case 12:
+        if (m_flags & 4) {
+            m_flags &= ~4;
+        }
+        break;
+    case 14:
+        update();
+        break;
+    case 18:
+        tail();
+        break;
+    default:
+        break;
+    }
+}
+
 bool UIManager::execFieldSkill(unsigned int id, bool& result) {
     if (!(m_openFlags & 0x8)) {
         m_fieldSkillResult = gf::GfGameUtil::evalSumFs(id, 0);
@@ -9235,6 +9400,16 @@ EffectObj::EffectObj(const char* name) : m_name(name), m_frameInfo() {}
 
 EffectObj::~EffectObj() {
     m_ctrl.kill();
+    m_ctrl.destroy();
+}
+
+void EffectObj::stop() {
+    m_cmdQueue.erase(&m_playEff);
+    if (mm::mtl::Singleton<EffectManager>::getPtr()->m_flags & 1) {
+        m_ctrl.kill();
+    } else {
+        m_ctrl.dead();
+    }
     m_ctrl.destroy();
 }
 
@@ -11079,6 +11254,18 @@ void LightManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
+void LightManager::update() {
+    if (m_offScrLights[1] != nullptr && m_offScrLights[1]->isPlaying()) {
+        mm::mtl::Singleton<CamManager>::getPtr();
+    }
+    if (m_offScrLights[2] != nullptr && m_offScrLights[2]->isPlaying()) {
+        mm::mtl::Singleton<CamManager>::getPtr();
+    }
+    if (m_offScrLights[3] != nullptr && m_offScrLights[3]->isPlaying()) {
+        mm::mtl::Singleton<CamManager>::getPtr();
+    }
+}
+
 // 1.0.0's OutsiderField::clear
 inline void OutsiderField::clear() {
     m_type = static_cast<TYPE>(1);
@@ -11511,6 +11698,26 @@ VoicePlayer::VoicePlayer()
 
 VoiceOneShoter::VoiceOneShoter() : m_flags(0) {}
 
+void VoiceOneShoter::update() {
+    if (m_handles.empty()) {
+        return;
+    }
+    while (!m_handles.empty()) {
+        if (mm::mtl::PtrSingleton<fw::SoundManager>::sys()->isPlaying(*m_handles.begin())) {
+            break;
+        }
+        m_handles.erase(m_handles.begin());
+    }
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkip()) {
+        for (unsigned int i = 0; i < m_handles.size(); i++) {
+            mm::mtl::PtrSingleton<fw::SoundManager>::sys()->pause(m_handles[i], false, 0.0f);
+            mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopVoice(m_handles[i], 1.0f / 3.0f);
+        }
+        m_handles.clear();
+        m_flags = 0;
+    }
+}
+
 VoiceManager::VoiceManager() : m_flags(0), pad_14(0) {}
 
 void VoiceManager::preloadAuto(float frame, const char* name) {
@@ -11707,6 +11914,23 @@ inline void CsSndManager::clear() {
         stop1();
     }
     m_flags = 0;
+}
+
+void CsSndManager::makePath(mm::mtl::FixStr<256>& out, const char* name) {
+    out.format("/stream/cs/%s/%s", fw::LangUtil::getVoiceFolder(), name);
+    if (strcmp(name, "bf09170100") != 0 && strcmp(name, "bf09370100") != 0 &&
+        strcmp(name, "bf10430100") != 0 && strcmp(name, "bf10440100") != 0 &&
+        strcmp(name, "bf10460100") != 0) {
+        return;
+    }
+    mm::mtl::Singleton<StatusManager>::getPtr();
+    if (gf::GfGameFlag::getLocal(1, 0x89fb) != 0) {
+        out += "_s";
+        mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("call HIKARI cssnd");
+    } else {
+        out += "_h";
+        mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("call HOMURA cssnd");
+    }
 }
 
 void CsSndManager::update() {
@@ -12667,6 +12891,7 @@ bool StmPackMemory::isFailure() const {
 #include "gf/GfGameUtil.h"
 #include "classes/gf/GfComTransform.h"
 #include "classes/gf/GfObj.h"
+#include "classes/gf/GfObjSetup.h"
 #include "classes/gf/GfComAsm.h"
 #include "classes/gf/GfPause.h"
 #include "classes/gf/GfGameParty.h"

@@ -11783,4 +11783,134 @@ bool GmkPrecious::isObtained() const { return gf::GfGameFlag::getLocal(1, m_crea
 
 unsigned int GmkPrecious::getGameFlagId(unsigned int bdatId) { return bdatId + 47087; }
 
+void GmkSalvageList::disposeGmk() {
+    m_gmkSet.dispose();
+    TGmkList::disposeGmk();
+}
+
+void GmkSalvageList::createGmk(void* data) {
+    TGmkList::createGmk(data);
+    m_gmkSet.create(static_cast<const GmkSet*>(getCreateInfo().m_param)->m_createInfo);
+}
+
+void GmkTbox::disposeGobInst(bool fade) {
+    gf::GF_OBJ_HANDLE* gob = m_gob;
+    if (gob != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        if (fade) {
+            gf::GfObjAcc acc(gob);
+            if (acc.getObj() != nullptr && !acc.isDestroy() && !acc.testFlag(0x11)) {
+                gf::SCOM_DESTROY_GAME_OBJ::create(gob, 1.0f, 0);
+            }
+        } else {
+            gf::GfObjAcc acc(gob);
+            if (acc.m_obj != nullptr) {
+                acc.setUserData(gf::GfObjUserData(0), 0);
+            }
+            gf::GfObjUtil::destroy(m_gob);
+            m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+        }
+    }
+}
+
+bool GmkRoutedEnemy::PopXformFinder::isYSnap() const { return false; }
+
+bool GmkEnemyList::BdatInfo::create() {
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_FLD_maplist);
+    if (fp == nullptr) {
+        m_row = -1;
+        return false;
+    }
+    int mapId = gf::GfGameManager::getMapID();
+    m_row = mapId;
+    if (mapId < Bdat::getIdTop(fp) || Bdat::getIdTop(fp) + Bdat::getIdCount(fp) <= m_row) {
+        m_row = -1;
+        return false;
+    }
+    m_dispR = static_cast<unsigned char>(Bdat::getValCheck(fp, "ene_disp_r", m_row, 1));
+    m_dispH = static_cast<unsigned char>(Bdat::getValCheck(fp, "ene_disp_h", m_row, 1));
+    m_releaseR = static_cast<unsigned char>(Bdat::getValCheck(fp, "ene_release_r", m_row, 1));
+    m_releaseH = static_cast<unsigned char>(Bdat::getValCheck(fp, "ene_release_h", m_row, 1));
+    m_repopTime = static_cast<unsigned char>(Bdat::getValCheck(fp, "e_repoptime", m_row, 1));
+    return true;
+}
+
+void GmkCtrlVolSe::update(float) {
+    if ((m_info.m_pack == nullptr || m_info.m_seId == 0) ||
+        m_seHandle == fw::SoundManager::kNoHandle || m_isPaused) {
+        return;
+    }
+    if (gf::GfGameManager::getControlMoverForGimmick() == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        return;
+    }
+    if (m_info.m_gob != -1) {
+        gf::GfObjAcc acc(reinterpret_cast<gf::GF_OBJ_HANDLE*>(m_info.m_gob));
+        if (acc.isValidTransform()) {
+            m_curPos.setV(acc.getWorldTransformNoSync().position);
+        }
+    }
+    mm::Vec3 diff = m_curPos - getPlayerPos();
+    m_dist = ::sqrtf(diff.dot(diff));
+    float vol = 1.0f;
+    if (m_info.m_minDist > 0.0f) {
+        if (m_info.m_minDist <= m_dist) {
+            vol = m_info.m_volume * 0.01f;
+        } else if (m_dist <= m_info.m_maxDist) {
+            vol = m_info.m_nearVolume * 0.01f;
+        } else {
+            float t = 0.0f;
+            if (m_info.m_maxDist < m_info.m_minDist) {
+                t = (m_info.m_minDist - m_dist) / (m_info.m_minDist - m_info.m_maxDist);
+            }
+            float rate = (m_info.m_nearVolume - m_info.m_volume) * 0.01f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
+            }
+            vol = m_info.m_volume * 0.01f + t * rate;
+        }
+        if (gf::GfGameManager::isRoom()) {
+            vol *= m_info.m_roomVolume * 0.01f;
+        }
+    }
+    mm::mtl::PtrSingleton<fw::SoundManager>::sys()->setVolume(m_seHandle, vol, 0.0f);
+}
+
+void GmkDmgPhantom::createGmkPhantom(fw::ColiUserData* userData) const {
+    const GmkSet* set = getSet();
+    if (set != nullptr && set->m_createInfo.m_flag) {
+        return;
+    }
+    m_phantom.dispose();
+    GmkPhantomSimple::CreateInfo info;
+    info.validateByAGmkBase(*this);
+    m_phantom.create(info);
+    m_phantom.m_coliObject->setUserData(userData);
+}
+
+void GmkMobInsts::updatePopDepopCond(const UpdateInfo& info) {
+    if (m_bdatInfo.isPopCommonCondMatched(*m_createInfo.m_gmk)) {
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1ul;
+    }
+    if (m_bdatInfo.isPopDistCondMatched(*info.m_pos)) {
+        m_flags |= 2;
+    } else {
+        m_flags &= ~2ul;
+    }
+    if (m_bdatInfo.m_invisible.isMatch(*info.m_pos)) {
+        m_flags |= 4;
+    } else {
+        m_flags &= ~4ul;
+    }
+}
+
+bool GmkBlade::BdatInfo::isDepopCondMatched(const mm::Vec3& pos) const {
+    if (!isPopCommonCondMatched()) {
+        return true;
+    }
+    return isOutsideInvisibleDist(pos, this);
+}
+
 }  // namespace gmk

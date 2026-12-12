@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "gf/PluginManager.h"
 #include "classes/gf/GfComponent.h"
 #include "classes/gf/GfComBehavior.h"

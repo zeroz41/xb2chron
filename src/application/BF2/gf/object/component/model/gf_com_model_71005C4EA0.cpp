@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/fw/AnimVolumeFadeModifier.h"
 #include "classes/anm/Skeleton.h"
 #include "classes/fw/AnimPoseModifier.h"

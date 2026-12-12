@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/fw/PadManager.h"
 #include "classes/gf/GfWeapon.h"
 #include "gf/GfGameUtil.h"
@@ -4033,6 +4034,48 @@ void fn_71002EEDC0(SDataGameSavedEvent& row, unsigned int event) {
         row.m_weapons[i] = acc.getEquipWeapon(-1, false);
         row.m_blades[i] = acc.getBlade(-1, false);
     }
+}
+
+bool GfGameUtilShop::execChangeItem(unsigned int task, unsigned int param) {
+    bool ok = hasChangeItem(task);
+    if (ok) {
+        GfBdatShop* bdat = mm::mtl::PtrSingleton<GfBdatShop>::sys();
+        for (unsigned int i = 0; i < 5; i++) {
+            unsigned int item = bdat->getShopChangeTaskSetItem(task, i);
+            if (item == 0) {
+                continue;
+            }
+            unsigned int need = bdat->getShopChangeTaskSetNumber(task, i);
+            if (need == 0) {
+                need = 1;
+            }
+            GfItemUtil::addItemBox(item, -static_cast<int>(need));
+        }
+        GfQuestReward reward;
+        if (GfQuestUtil::getReward(reward, bdat->getShopChangeTaskReward(task), false)) {
+            GfQuestUtil::execReward(reward);
+            unsigned int value = reward.m_items[0].m_value;
+            if (value != 0) {
+                SCOM_ACHIEV_INC::addTotalCount(0x3a, value);
+                SCOM_ACHIEV_INC::create(0x3a, value, 0);
+            }
+        }
+        if (param != 0) {
+            unsigned int questTask = bdat->getShopChangeLinkQuestTask(param);
+            if (questTask != 0) {
+                unsigned int flagVal = bdat->getShopChangeTaskAddFlagValue(task);
+                unsigned int questTaskId = bdat->getShopChangeLinkQuestTaskID(param);
+                GfQuestUtil::addTaskHanyouCount(questTask, questTaskId, flagVal);
+            }
+        }
+        SCOM_ACHIEV_INC::addTotalCount(0x22, 1);
+        SCOM_ACHIEV_INC::create(0x22, 1, 0);
+        if (GfGameManager::isGameTypeIra()) {
+            GfDataItem::addCraftFlag(param);
+            GfDataItem::setCraftFlag(task, true);
+        }
+    }
+    return ok;
 }
 
 }  // namespace gf

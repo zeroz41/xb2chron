@@ -7368,5 +7368,24 @@ void DrResMdoVertex::setVertexBind(int index) {
     }
 }
 
+void DrResMdoSeamWrkPosInst::seachReadTreeMdl(unsigned int mask) {
+    m_flags &= ~1;
+    if (m_sub == nullptr) {
+        return;
+    }
+    for (int i = 0; i < m_sub->m_treeNum; i++) {
+        if ((m_subTbl10[i].m_mask & mask) == 0) {
+            chankReadTreeMdl(&m_subTbl10[i], s_pParmRead->m_readPos);
+        }
+    }
+    for (int j = 0; j < s_pParmRead->m_posCnt; j++) {
+        for (int i = 0; i < m_sub->m_treeNum; i++) {
+            if ((m_subTbl10[i].m_mask & mask) == 0) {
+                chankReadTreeMdl(&m_subTbl10[i], s_pParmRead->m_pos[j]);
+            }
+        }
+    }
+}
+
 }  // namespace ml
 

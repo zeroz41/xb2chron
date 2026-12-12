@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/GfMenuObjTargetInfo.h"
 #include "gf/GfDataBlade.h"
 #include "classes/gf/GfMenuObjTargetInfo.h"

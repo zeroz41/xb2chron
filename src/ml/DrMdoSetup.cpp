@@ -926,6 +926,41 @@ void DrMdoCtlSeamMpfMap::createMpfMapDisplayList() {
     cache->setupAlphaBlend(0);
 }
 
+void DrMdoMat::releaseInstMapSeamMat(MdoWrkMatRes* res) {
+    if (res->m_pTexList != nullptr) {
+        delete res->m_pTexList;
+        res->m_pTexList = nullptr;
+    }
+    res->m_ppTexture = nullptr;
+    DrResMdoSampler* sampler = res->m_pSampler;
+    if (sampler != nullptr) {
+        m_pDrMan->m_mdlMan->m_samplerMan->m_samplerList.remove(sampler);
+        delete sampler;
+        res->m_pSampler = nullptr;
+    }
+    if (res->m_pDecShdObj != nullptr) {
+        delete res->m_pDecShdObj;
+        res->m_pDecShdObj = nullptr;
+    }
+    res->m_pDecShdData = nullptr;
+    if (res->m_pMatUniformArray != nullptr) {
+        res->m_pMatUniformArray->release();
+        res->m_pMatUniformArray = nullptr;
+    }
+    if (res->m_pVolTexUniformArray != nullptr) {
+        res->m_pVolTexUniformArray->release();
+        res->m_pVolTexUniformArray = nullptr;
+    }
+    if (res->m_pRimBloomUniformArray != nullptr) {
+        res->m_pRimBloomUniformArray->release();
+        res->m_pRimBloomUniformArray = nullptr;
+    }
+    if (res->m_pExtUniform != nullptr && res->m_pExtUniform->m_pUniformArray != nullptr) {
+        reinterpret_cast<grlib::CGLibOneUniformArray*>(res->m_pExtUniform->m_pUniformArray)->release();
+        res->m_pExtUniform->m_pUniformArray = nullptr;
+    }
+}
+
 void DrMdoMat::releaseMpfMapSeamMat(MdoWrkMatRes* res) {
     if (res->m_pVertex != nullptr) {
         delete res->m_pVertex;
@@ -8588,6 +8623,107 @@ void DrMdoShdSetPrePass::preshd_InstT_Al(int shd, const MdsMatInfoHeader* info, 
     setOneTexShaderSet(info->m_texEntryIdx, obj->m_shaderSel[0]);
 }
 
+void DrMdoShdSetPrePass::preshd_Inst_Bill_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int, DrShdDataList* list,
+                                            PrePassType type) {
+    DrResShdPrePass* obj = list->getPrePassObj(shd);
+    if (m_pMdl->m_curShaderIdx != shd) {
+        m_pMdl->m_curShaderIdx = shd;
+        obj->setupShader(0, type);
+        list->getAlphaTestUniform(info->m_alphaRef == 0.0f ? 0.5f : info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        unsigned int flags = m_pMdl->m_stateFlags;
+        unsigned int texLoc = obj->m_shaderSel[1];
+        unsigned int blkLoc = obj->m_shaderSel[9];
+        DrAPCache* ap = DrMan::get()->m_apCache;
+        ap->beginTexSampling(2, 0);
+        if (flags & 0x20000000) {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags &= ~0x40000000;
+        } else {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+        DrMan::get()->m_calcMan->m_pViewWork->m_staticBlock.setUniformBlock(obj->m_shaderSel[6]);
+    } else {
+        list->getAlphaTestUniform(info->m_alphaRef == 0.0f ? 0.5f : info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        unsigned int flags = m_pMdl->m_stateFlags;
+        if (flags & 0x20000000) {
+            if (flags & 0x40000000) {
+                unsigned int texLoc = obj->m_shaderSel[1];
+                unsigned int blkLoc = obj->m_shaderSel[9];
+                DrAPCache* ap = DrMan::get()->m_apCache;
+                ap->beginTexSampling(2, 0);
+                ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+                DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+                m_pMdl->m_stateFlags &= ~0x40000000;
+            }
+        } else if (!(flags & 0x40000000)) {
+            unsigned int texLoc = obj->m_shaderSel[1];
+            unsigned int blkLoc = obj->m_shaderSel[9];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(2, 0);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+    }
+    (reinterpret_cast<grlib::CGLibOneUniformArray*>(m_pWrkMatRes->m_pExtUniform->m_pUniformArray)->m_pArray +
+     static_cast<unsigned int>(triIdx))
+        ->setUniformBlock(obj->m_shaderSel[5]);
+}
+
+void DrMdoShdSetPrePass::preshd_InstT_Bill_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int,
+                                             DrShdDataList* list, PrePassType type) {
+    DrResShdPrePass* obj = list->getPrePassObj(shd);
+    if (m_pMdl->m_curShaderIdx != shd) {
+        m_pMdl->m_curShaderIdx = shd;
+        obj->setupShader(0, type);
+        list->getAlphaTestUniform(info->m_alphaRef == 0.0f ? 0.5f : info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        unsigned int flags = m_pMdl->m_stateFlags;
+        unsigned int texLoc = obj->m_shaderSel[1];
+        unsigned int blkLoc = obj->m_shaderSel[9];
+        DrAPCache* ap = DrMan::get()->m_apCache;
+        ap->beginTexSampling(2, 0);
+        if (flags & 0x20000000) {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags &= ~0x40000000;
+        } else {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+        DrMan::get()->m_calcMan->m_pViewWork->m_staticBlock.setUniformBlock(obj->m_shaderSel[6]);
+    } else {
+        list->getAlphaTestUniform(info->m_alphaRef == 0.0f ? 0.5f : info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        unsigned int flags = m_pMdl->m_stateFlags;
+        if (flags & 0x20000000) {
+            if (flags & 0x40000000) {
+                unsigned int texLoc = obj->m_shaderSel[1];
+                unsigned int blkLoc = obj->m_shaderSel[9];
+                DrAPCache* ap = DrMan::get()->m_apCache;
+                ap->beginTexSampling(2, 0);
+                ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+                DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+                m_pMdl->m_stateFlags &= ~0x40000000;
+            }
+        } else if (!(flags & 0x40000000)) {
+            unsigned int texLoc = obj->m_shaderSel[1];
+            unsigned int blkLoc = obj->m_shaderSel[9];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(2, 0);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+    }
+    (reinterpret_cast<grlib::CGLibOneUniformArray*>(m_pWrkMatRes->m_pExtUniform->m_pUniformArray)->m_pArray +
+     static_cast<unsigned int>(triIdx))
+        ->setUniformBlock(obj->m_shaderSel[5]);
+    setOneTexShaderSet(info->m_texEntryIdx, obj->m_shaderSel[0]);
+}
+
 void DrMdoShdSetPrePass::preshd_Fw(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list,
                                     PrePassType type) {
     DrResShdPrePass* obj = list->getPrePassObj(shd);
@@ -8626,6 +8762,53 @@ void DrMdoShdSetPrePass::preshd_Fw(int shd, const MdsMatInfoHeader* info, int tr
         fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
     }
     m_pMdl->m_curTriBlockIdx = triIdx;
+}
+
+void DrMdoShdSetPrePass::preshd_FwT(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list,
+                                    PrePassType type) {
+    DrResShdPrePass* obj = list->getPrePassObj(shd);
+    DrMdoSetup* mdl = m_pMdl;
+    bool changed = false;
+    if (info->m_shdFlags & 0x8000) {
+        if (mdl->m_bindFlags[1] != 1) {
+            mdl->m_bindFlags[1] = 1;
+            changed = true;
+        }
+    } else if (mdl->m_bindFlags[1] != 0) {
+        mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
+        m_pMdl->m_curShaderIdx = -1;
+    }
+    if (m_pMdl->m_curShaderIdx != shd) {
+        m_pMdl->m_curShaderIdx = shd;
+        obj->setupShader(m_pMdl->m_bindFlags[1], type);
+        (m_pWrkMatRes->m_pTriUniformArray->m_pArray + static_cast<unsigned int>(triIdx))->setUniformBlock(obj->m_shaderSel[5]);
+        list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        {
+            unsigned int loc = obj->m_shaderSel[3];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(0, 1);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[16], loc);
+            loc = obj->m_shaderSel[4];
+            ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(0, 1);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[17], loc);
+        }
+    } else {
+        list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        if (m_pMdl->m_curTriBlockIdx != triIdx) {
+            (m_pWrkMatRes->m_pTriUniformArray->m_pArray + static_cast<unsigned int>(triIdx))->setUniformBlock(obj->m_shaderSel[5]);
+        }
+    }
+    m_pMdl->m_curTriBlockIdx = triIdx;
+    setOneTexShaderSet(info->m_texEntryIdx, obj->m_shaderSel[0]);
+    MdoFlagWaveRes* fw = m_pMdl->m_pWrkMatRes->m_pFlagWave;
+    if (fw) {
+        unsigned int idx = fw->m_pData[matIdx];
+        fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
+    }
 }
 
 void DrMdoShdSetPrePass::preshd_Fw_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list,
@@ -8706,6 +8889,178 @@ void DrMdoShdSetPrePass::preshd_Fw_Al(int shd, const MdsMatInfoHeader* info, int
         fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
     }
     m_pMdl->m_curTriBlockIdx = triIdx;
+}
+
+void DrMdoShdSetPrePass::preshd_FwT_Al(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx, DrShdDataList* list,
+                                       PrePassType type) {
+    DrResShdPrePass* obj = list->getPrePassObj(shd);
+    DrMdoSetup* mdl = m_pMdl;
+    bool changed = false;
+    if (info->m_shdFlags & 0x8000) {
+        if (mdl->m_bindFlags[1] != 1) {
+            mdl->m_bindFlags[1] = 1;
+            changed = true;
+        }
+    } else if (mdl->m_bindFlags[1] != 0) {
+        mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
+        m_pMdl->m_curShaderIdx = -1;
+    }
+    if (m_pMdl->m_curShaderIdx != shd) {
+        m_pMdl->m_curShaderIdx = shd;
+        obj->setupShader(m_pMdl->m_bindFlags[1], type);
+        list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        unsigned int flags = m_pMdl->m_stateFlags;
+        unsigned int texLoc = obj->m_shaderSel[1];
+        unsigned int blkLoc = obj->m_shaderSel[9];
+        DrAPCache* ap = DrMan::get()->m_apCache;
+        ap->beginTexSampling(2, 0);
+        if (flags & 0x20000000) {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags &= ~0x40000000;
+        } else {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+        (m_pWrkMatRes->m_pTriUniformArray->m_pArray + static_cast<unsigned int>(triIdx))->setUniformBlock(obj->m_shaderSel[5]);
+        DrMan::get()->m_calcMan->m_pViewWork->m_staticBlock.setUniformBlock(obj->m_shaderSel[6]);
+        {
+            unsigned int loc = obj->m_shaderSel[3];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(0, 1);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[16], loc);
+            loc = obj->m_shaderSel[4];
+            ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(0, 1);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[17], loc);
+        }
+    } else {
+        list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        if (m_pMdl->m_curTriBlockIdx != triIdx) {
+            (m_pWrkMatRes->m_pTriUniformArray->m_pArray + static_cast<unsigned int>(triIdx))->setUniformBlock(obj->m_shaderSel[5]);
+        }
+        unsigned int flags = m_pMdl->m_stateFlags;
+        if (flags & 0x20000000) {
+            if (flags & 0x40000000) {
+                unsigned int texLoc = obj->m_shaderSel[1];
+                unsigned int blkLoc = obj->m_shaderSel[9];
+                DrAPCache* ap = DrMan::get()->m_apCache;
+                ap->beginTexSampling(2, 0);
+                ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+                DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+                m_pMdl->m_stateFlags &= ~0x40000000;
+            }
+        } else if (!(flags & 0x40000000)) {
+            unsigned int texLoc = obj->m_shaderSel[1];
+            unsigned int blkLoc = obj->m_shaderSel[9];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(2, 0);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+    }
+    m_pMdl->m_curTriBlockIdx = triIdx;
+    setOneTexShaderSet(info->m_texEntryIdx, obj->m_shaderSel[0]);
+    MdoFlagWaveRes* fw = m_pMdl->m_pWrkMatRes->m_pFlagWave;
+    if (fw) {
+        unsigned int idx = fw->m_pData[matIdx];
+        fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
+    }
+}
+
+void DrMdoShdSetPrePass::preshd_FwT_Al_Fs(int shd, const MdsMatInfoHeader* info, int triIdx, int matIdx,
+                                          DrShdDataList* list, PrePassType type) {
+    DrResShdPrePass* obj = list->getPrePassObj(shd);
+    DrMdoSetup* mdl = m_pMdl;
+    bool changed = false;
+    if (info->m_shdFlags & 0x8000) {
+        if (mdl->m_bindFlags[1] != 1) {
+            mdl->m_bindFlags[1] = 1;
+            changed = true;
+        }
+    } else if (mdl->m_bindFlags[1] != 0) {
+        mdl->m_bindFlags[1] = 0;
+        changed = true;
+    }
+    if (changed) {
+        m_pMdl->m_curShaderIdx = -1;
+    }
+    if (m_pMdl->m_curShaderIdx != shd) {
+        m_pMdl->m_curShaderIdx = shd;
+        obj->setupShader(m_pMdl->m_bindFlags[1], type);
+        list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        {
+            unsigned int texLoc = obj->m_shaderSel[1];
+            unsigned int blkLoc = obj->m_shaderSel[9];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(2, 0);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+        }
+        unsigned int flags = m_pMdl->m_stateFlags;
+        unsigned int texLoc = obj->m_shaderSel[2];
+        unsigned int blkLoc = obj->m_shaderSel[9];
+        DrAPCache* ap = DrMan::get()->m_apCache;
+        ap->beginTexSampling(2, 0);
+        if (flags & 0x20000000) {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags &= ~0x40000000;
+        } else {
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+        (m_pWrkMatRes->m_pTriUniformArray->m_pArray + static_cast<unsigned int>(triIdx))->setUniformBlock(obj->m_shaderSel[5]);
+        DrMan::get()->m_calcMan->m_pViewWork->m_staticBlock.setUniformBlock(obj->m_shaderSel[6]);
+        {
+            unsigned int loc = obj->m_shaderSel[3];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(0, 1);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[16], loc);
+            loc = obj->m_shaderSel[4];
+            ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(0, 1);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[17], loc);
+        }
+    } else {
+        list->getAlphaTestUniform(info->m_alphaRef)->setUniformBlock(obj->m_shaderSel[8]);
+        if (m_pMdl->m_curTriBlockIdx != triIdx) {
+            (m_pWrkMatRes->m_pTriUniformArray->m_pArray + static_cast<unsigned int>(triIdx))->setUniformBlock(obj->m_shaderSel[5]);
+        }
+        unsigned int flags = m_pMdl->m_stateFlags;
+        if (flags & 0x20000000) {
+            if (flags & 0x40000000) {
+                unsigned int texLoc = obj->m_shaderSel[2];
+                unsigned int blkLoc = obj->m_shaderSel[9];
+                DrAPCache* ap = DrMan::get()->m_apCache;
+                ap->beginTexSampling(2, 0);
+                ap->setTexture(DrMan::get()->m_iniSys->m_texture[2], texLoc);
+                DrMan::get()->m_calcMan->m_pViewWork->m_invDitherBlock.setUniformBlock(blkLoc);
+                m_pMdl->m_stateFlags &= ~0x40000000;
+            }
+        } else if (!(flags & 0x40000000)) {
+            unsigned int texLoc = obj->m_shaderSel[2];
+            unsigned int blkLoc = obj->m_shaderSel[9];
+            DrAPCache* ap = DrMan::get()->m_apCache;
+            ap->beginTexSampling(2, 0);
+            ap->setTexture(DrMan::get()->m_iniSys->m_texture[1], texLoc);
+            DrMan::get()->m_calcMan->m_pViewWork->m_ditherBlock.setUniformBlock(blkLoc);
+            m_pMdl->m_stateFlags |= 0x40000000;
+        }
+    }
+    m_pMdl->m_curTriBlockIdx = triIdx;
+    setOneTexShaderSet(info->m_texEntryIdx, obj->m_shaderSel[0]);
+    MdoFlagWaveRes* fw = m_pMdl->m_pWrkMatRes->m_pFlagWave;
+    if (fw) {
+        unsigned int idx = fw->m_pData[matIdx];
+        fw->m_pUniformArray->m_pArray[idx].setUniformBlock(obj->m_shaderSel[10]);
+    }
 }
 
 }  // namespace ml

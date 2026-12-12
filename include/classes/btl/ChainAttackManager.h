@@ -7,7 +7,7 @@
 #include "mm/mtl/IntrusivePtr.h"
 #include "mm/MMStdBase.h"
 
-namespace btl { class ChainAttackManager; }
+namespace btl { class ChainAttackManager; class BattleCharacter; }
 namespace fw { class UpdateInfo; }
 namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfMenuCallContext; }
@@ -81,8 +81,10 @@ public:
     // the slot of the Ira blade n of driver index's group (a table by GetIraGroupDriverID), -1 for none
     int GetIraChainAttackSlot(int index, int n) const;
     void ModifyPosition();
+    void ModifyPositionGroup(int group);
     void ModifyPositionForward(gf::GF_OBJ_HANDLE* driver);
     void ModifyPositionBackward(gf::GF_OBJ_HANDLE* driver, gf::GF_OBJ_HANDLE* other);
+    void DispBladeChr(BattleCharacter* chr);
     // the order (0-8) of attribute attr in m_orderAttrs, -1 for none
     int GetAttrOrder(int attr) const;
     void Start(gf::GF_OBJ_HANDLE* handle);

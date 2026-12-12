@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gmk/AGmkBase.h"
 #include "classes/gmk/GmkSet.h"
 #include "classes/gmk/GmkCollection.h"

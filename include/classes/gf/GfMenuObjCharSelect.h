@@ -55,6 +55,7 @@ public:
     static void dispOnChar(unsigned int);
     static void dispOffChar(unsigned int);
     static bool attach(GfMenuCallContext* context);
+    static int setFadeOut(unsigned int handle, unsigned int dir);
     void updateSpecialOperation();
     bool seqWaitSelect();
     bool seqStreamWaitSelect();

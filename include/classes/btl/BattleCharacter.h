@@ -204,6 +204,7 @@ public:
     // the original's symbol names it. What it does: shows UIManager's elemental effect UI for the id once (see
     // m_dispElementalEffect)
     void DispElementalEffectUI(int id);
+    gf::GF_OBJ_HANDLE* GetNearHealPotPosition(float dist, mm::Vec3& pos) const;
     // the id the AI scripts know the character by: its index for a player character, 100 more for an enemy (the
     // Utility::AI_ getters compute it so; the name is not the original's)
     int GetAiChrID() const {

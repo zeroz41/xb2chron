@@ -2100,4 +2100,40 @@ void WinView::setFullScreen() {
     }
 }
 
+void WinView::applyRect() {
+    mm::Rect<int> rect;
+    getViewOfs(rect, true);
+    m_renderInfo.m_cpu->m_value.m_viewPort.m_viewOfs[1] = rect.x;
+    m_renderInfo.m_cpu->m_value.m_viewPort.m_viewOfs[3] = rect.y;
+    m_renderInfo.m_cpu->m_value.m_viewPort.m_viewOfs[0] = rect.w;
+    m_renderInfo.m_cpu->m_value.m_viewPort.m_viewOfs[2] = rect.h;
+    m_renderInfo.m_cpu->m_value.m_splitFrame.apply();
+}
+
+namespace _dsk {
+mm::mtl::FixStr<16> getRatioStr(const char*, float val, const float*) {
+    mm::mtl::FixStr<16> str;
+    if (val == 0.0f) {
+        str = "  0.00";
+    } else if (val < 0.0f) {
+        str = "_minus";
+    } else if (val < 10.0f) {
+        str.format("  %.2f", val);
+    } else if (val < 100.0f) {
+        str.format(" %.2f", val);
+    } else if (val < 1000.0f) {
+        str.format("%.2f", val);
+    } else if (val < 10000.0f) {
+        str.format("%.1f", val);
+    } else if (val < 100000.0f) {
+        str.format(" %.f", val);
+    } else if (val < 1000000.0f) {
+        str.format("%.f", val);
+    } else {
+        str = "__over";
+    }
+    return str;
+}
+}  // namespace _dsk
+
 }  // namespace ml

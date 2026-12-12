@@ -5580,4 +5580,47 @@ namespace ml {
 // out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
 // release inlined; 2.0.0 names it)
 DevGraphQue::~DevGraphQue() {}
+
+int DevFileTh::getFileSize(const char* path, mm::VAL64* timestamp) {
+    DevFileTh* dev = mm::mtl::PtrSingleton<DevFileTh>::get();
+    if (dev == nullptr) {
+        return -1;
+    }
+    MEDIA media = getMediaType(path);
+    if (media >= 1 && media <= 3) {
+        return -1;
+    }
+    for (const dvfl_detail::LoadMediaParam* it = dvfl_detail::g_loadMedia.begin();
+         it != dvfl_detail::g_loadMedia.end(); ++it) {
+        const dvfl_detail::LoadMediaParam& load = *it;
+        DevFileAccessor* archive = *(dev->m_impl->m_archives + load.m_media);
+        if (archive != nullptr) {
+            int size = archive->getFileSize(path, timestamp, load.m_path.m_str);
+            if (size >= 0) {
+                return size;
+            }
+        }
+        DevFileAccessor* accessor = *(dev->m_impl->m_accessors + load.m_media);
+        if (accessor != nullptr && accessor->isValid()) {
+            int size = accessor->getFileSize(path, timestamp, load.m_path.m_str);
+            if (size >= 0) {
+                return size;
+            }
+        }
+    }
+    return -1;
+}
+
+bool DevFileTh::Impl::rfIsBusy() {
+    CS lock(m_handleCs);
+    if (m_archives[0] != nullptr && m_archives[0]->rfIsBusy(nullptr)) {
+        return true;
+    }
+    for (int i = 0; i < 8; i++) {
+        if (m_accessors[i] != nullptr && m_accessors[i]->rfIsBusy(nullptr)) {
+            return true;
+        }
+    }
+    return false;
+}
 }  // namespace ml

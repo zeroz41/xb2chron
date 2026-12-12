@@ -1,5 +1,7 @@
 #include "classes/btl/BattleCharacter.h"
 
+#include <float.h>
+
 #include "btl/ActionCommand.h"
 #include "btl/Misc.h"
 #include "classes/btl/DataManager.h"
@@ -63,6 +65,11 @@
 #include "gf/EnviromentSensor.h"
 #include "classes/fw/PadManager.h"
 #include "gf/MsgFxForceCancel.h"
+#include "classes/gf/GfGameObj.h"
+#include "classes/gf/GfObjManager.h"
+#include "classes/gf/GfObjSetupFieldObj.h"
+#include "gf/GfObjInfo.h"
+#include "gf/GfBdatId.h"
 
 namespace btl {
 
@@ -3888,6 +3895,41 @@ void BattleCharacter::PlayHitSE(int kind, bool critical, const mm::Vec3* pos) {
         return;
     }
     PlaySE(static_cast<BTL_SE>(1), no, pos, true);
+}
+
+gf::GF_OBJ_HANDLE* BattleCharacter::GetNearHealPotPosition(float dist, mm::Vec3& pos) const {
+    mm::Vec3 selfPos = m_pos;
+    mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 1024>* list = gf::GfGameObj::getList(9);
+    if (static_cast<int>(list->size()) < 1) {
+        return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+    float maxDistSq = dist < 0.0f ? dist : dist * dist;
+    float minSq = FLT_MAX;
+    gf::GF_OBJ_HANDLE* bestHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    for (gf::GF_OBJ_HANDLE* handle : *list) {
+        gf::GFOBJ_INFO* info = gf::GfObjManager::getObjInfo(handle);
+        gf::GfObjSetup* setupBase = info->m_setup;
+        gf::GfObjSetupFieldObj* setup =
+            setupBase->getRTTI()->isKindOf(&gf::GfObjSetupFieldObj::m_rtti)
+                ? static_cast<gf::GfObjSetupFieldObj*>(setupBase)
+                : nullptr;
+        if (setup->m_itemBdat == gf::BDAT_BTL_HealPot) {
+            mm::Vec3 potPos;
+            if (Misc::GetObjectTransform(handle, potPos, Misc::TRANS_TYPE_POS)) {
+                float sq = Misc::CalcSquareLength(selfPos, potPos);
+                if (sq > maxDistSq && !(dist < 0.0f)) {
+                    continue;
+                }
+                if (sq >= minSq) {
+                    continue;
+                }
+                minSq = sq;
+                bestHandle = handle;
+                pos = potPos;
+            }
+        }
+    }
+    return bestHandle;
 }
 
 }  // namespace btl

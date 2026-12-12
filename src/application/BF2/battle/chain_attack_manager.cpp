@@ -337,6 +337,30 @@ int ChainAttackManager::GetIraChainAttackSlot(int index, int n) const {
     return GetIraChainAttackSlotByBdatID(index, s_bladeIDs[row][n]);
 }
 
+void ChainAttackManager::DispBladeChr(BattleCharacter* chr) {
+    if (chr == nullptr) {
+        return;
+    }
+    chr->ResetAlphaRate(-1);
+    chr->RegisterAlphaAnimation(BattleCharacter::ALPHA_PROC_ID(9), 1.0f, 0.1f * (1.0f / 30.0f), true);
+    if (chr->m_bdatID == 0x451) {
+        chr->InitializeHanaBusterAlpha(true);
+        chr->GetCharacterParameter(true)->ResetHanaBusterRebootTimer();
+    }
+}
+
+void ChainAttackManager::ModifyPositionGroup(int group) {
+    gf::GF_OBJ_HANDLE* driver = gf::GfGameParty::getHandleDriver(group, gf::PTPOS(0));
+    ModifyPositionForward(driver);
+    gf::GF_OBJ_HANDLE* other;
+    if (BattleGlobal::sys()->m_challengeAnySuccess) {
+        other = gf::GfGameParty::getHandleDriver(group, gf::PTPOS(1));
+    } else {
+        other = gf::GfGameParty::getHandleBlade(group, -1);
+    }
+    ModifyPositionBackward(driver, other);
+}
+
 }  // namespace btl
 
 // the drop item vector's growth (its user is not written yet)

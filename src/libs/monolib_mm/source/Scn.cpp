@@ -154,7 +154,7 @@ ScnRender::~ScnRender() {}
 
 Scn::Scn(const ScnSetup* setup)
     : m_pool(nullptr), m_camMan(nullptr), m_debug(nullptr), m_renderDrSys(nullptr), pad_40(false), pad_60(0),
-      pad_B0(false), m_grpHandle(-1), m_renderCBNum(0), pad_DF8(false), m_renderStop(false) {
+      m_moved(false), m_grpHandle(-1), m_renderCBNum(0), pad_DF8(false), m_renderStop(false) {
     m_allocHandle = mtl::ALLOC_HANDLE();
     mtl::ALLOC_HANDLE parent = setup->pad_c;
     if (parent.m_handle == 0) {
@@ -364,8 +364,8 @@ void Scn::move() {
     }
     m_camMan->update();
     m_pool->update();
-    if (!pad_B0) {
-        pad_B0 = true;
+    if (!m_moved) {
+        m_moved = true;
         if (m_renderDrSys != nullptr) {
             m_renderDrSys->update();
         }
@@ -932,6 +932,65 @@ unsigned int Scn::thRenderKillTerminate(void* scn, void*) {
         pScn->m_renderDrSys = nullptr;
     }
     return 0;
+}
+
+bool ScnUtil::setPerspective(const Scn* scn, DebDraw* draw, const WinView* view) {
+    if (WorkCpu::getCurrentCPUID() == WorkCpu::getRenderCPUID()) {
+        if (view == nullptr) {
+            view = WinView::getView(true);
+        }
+    } else if (view == nullptr) {
+        view = scn->m_camMan->getView(-1);
+    }
+    ScnObjCam* cam = scn->m_camMan->getCam(view);
+    const ScnObjCam::RENDER_INFO& info =
+        (WorkCpu::getCurrentCPUID() == WorkCpu::getRenderCPUID() ? cam->m_info.m_render : cam->m_info.m_cpu)->m_value;
+    draw->setPerspective(info.m_fov * 0.0174532924f, info.m_near, info.m_far, info.m_transform.m_worldMat, nullptr);
+    return true;
+}
+
+ScnObjCam* Scn::getCam(int index) {
+    if (index == -1 && WorkCpu::getCurrentCPUID() == WorkCpu::getRenderCPUID()) {
+        ScnObjCam* cam = m_camMan->getCam(WinView::getView(true));
+        if (cam != nullptr) {
+            return cam;
+        }
+    }
+    return m_camMan->getCam(index);
+}
+
+void Scn::tail() {
+    while (!m_addRenderCB.empty()) {
+        m_renderCB[m_renderCBNum] = m_addRenderCB.pop_front();
+        m_renderCBNum++;
+        for (int i = m_renderCBNum - 1; i > 0; i--) {
+            if (m_renderCB[i - 1].m_prio > m_renderCB[i].m_prio) {
+                RENDER_CB tmp = m_renderCB[i - 1];
+                m_renderCB[i - 1] = m_renderCB[i];
+                m_renderCB[i] = tmp;
+            }
+        }
+    }
+    while (!m_removeRenderCB.empty()) {
+        if (m_renderCBNum > 0) {
+            IScnRender* render = m_removeRenderCB.front().m_render;
+            for (int i = 0; i < m_renderCBNum; i++) {
+                if (m_renderCB[i].m_render == render) {
+                    for (int j = i; j < m_renderCBNum - 1; j++) {
+                        m_renderCB[j] = m_renderCB[j + 1];
+                    }
+                    m_renderCBNum--;
+                    break;
+                }
+            }
+        }
+        m_removeRenderCB.pop();
+    }
+    m_pool->tail();
+    if (m_renderDrSys != nullptr) {
+        m_renderDrSys->tail();
+    }
+    m_moved = false;
 }
 
 }  // namespace ml

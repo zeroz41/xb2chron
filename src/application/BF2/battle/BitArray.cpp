@@ -1592,4 +1592,31 @@ int Utility::AI_GetChallengeID() {
     return ChallengeBattleManager::get()->m_challengeId;
 }
 
+void Utility::AI_AddBladeArtsRecast(gf::GF_OBJ_HANDLE* handle, float time, bool flag) {
+    BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(handle);
+    if (chr != nullptr) {
+        if (chr->IsDriver(false)) {
+            const CharacterParameter* param = chr->GetCharacterParameterConst(true);
+            BattleCharacter* blade = CharacterManager::sys()->GetCharacterConst(param->m_driverHandle);
+            if (blade != nullptr) {
+                blade->AddRecast(time, flag, -1, false);
+            }
+            return;
+        }
+        chr->AddRecast(time, flag, -1, false);
+    }
+}
+
+void Utility::AI_SetResistantAttr(int attr) {
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
+    if (GetCharacterList(list, gf::GfGameManager::getPartyLeaderDriver(), static_cast<CHECK_CHR_NUM_MODE>(0), 0x23) > 0) {
+        for (unsigned char index : list) {
+            CharacterParameter* param = CharacterManager::sys()->GetCharacterConst(index)->GetCharacterParameter(true);
+            if (param != nullptr) {
+                param->SetResistantAttr(attr, -1, false);
+            }
+        }
+    }
+}
+
 }  // namespace btl
