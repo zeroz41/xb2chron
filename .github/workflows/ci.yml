@@ -1,6 +1,6 @@
-# CI: build every pull request and run zkit's pull request gate (`zkit ci check`): the build, with the rebuilt
-# executable identical to the original; nothing that matched or linked in the base commit lost; no decompiler
-# leftovers in the added lines (`zkit check`); no files that must not be committed (`zkit hygiene`).
+# CI: build every pull request and run the repo's own zero-regression gate
+# (tools/check_pr.py: ninja + main.nso SHA-1 + report_delta.py --check vs the base commit's
+# baseline + clean tracked files check).
 #
 # Runs on the maintainer's self-hosted runner (x86_64 Linux, the systemd service `xc2-actions`), labelled `xc2`.
 # Jobs must NOT use `container:`: the runner has no Docker.
@@ -9,15 +9,12 @@
 # XC2_ROM. The build takes the executable out of it the way it does for anyone (`configure.py --rom`), picked and
 # checked by its SHA-1. Neither is ever uploaded anywhere.
 #
-# Every Ninja here is build/env's, the one configure.py installs (the runner has none of its own): a base commit's
-# build and the pull request's then share one Ninja log, so the second builds only what changed.
-#
-# Security note for maintainers: this runs pull request code on the self-hosted runner, including the zkit that
-# the pull request's configure.py pins. Keep Settings → Actions → General → "Approval for running fork pull request
-# workflows from contributors" at "Require approval for all external contributors", and read a pull request
-# (configure.py and .github/ above all) before approving its run. The job has no secrets and a read-only token. It
-# uploads the gate's results as the `ci-result` artifact; ci-comment.yml, which runs from master and never runs
-# pull request code, turns them into the pull request comment.
+# Security note for maintainers: this runs pull request code on the self-hosted runner. Keep
+# Settings → Actions → General → "Approval for running fork pull request workflows from contributors" at
+# "Require approval for all external contributors", and read a pull request (configure.py, tools/ and .github/
+# above all) before approving its run. The job has no secrets and a read-only token. It uploads the gate's
+# results as the `ci-result` artifact; ci-comment.yml (which runs from master, never PR code) measures source
+# quality and turns the results into the pull request comment.
 
 name: CI
 
@@ -25,12 +22,13 @@ on:
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened]
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read         # zkit ci report: the reports earlier runs kept
-  pull-requests: read   # zkit ci report: which pull request a master commit merged
+  actions: read         # tools/ci_report.py: the reports earlier runs kept
+  pull-requests: read   # tools/ci_report.py: which pull request a master commit merged
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -61,46 +59,35 @@ jobs:
         if: github.event_name == 'pull_request'
         run: echo "BASE_SHA=$(git rev-parse HEAD^1)" >> "$GITHUB_ENV"
 
-      - name: zkit and Ninja
-        run: python3 configure.py --tools-only
-
       - name: Baseline from the base commit
         if: github.event_name == 'pull_request'
         run: |
           # master's report for the base commit is the baseline: this workflow or progress.yml kept it when that
           # commit landed. Only build the base commit when there is none.
-          if build/zkit ci report --sha "$BASE_SHA" --out "$RUNNER_TEMP/baseline.json"; then
+          if python3 tools/ci_report.py --sha "$BASE_SHA" --out "$RUNNER_TEMP/baseline.json"; then
             exit 0
           fi
           merge=$(git rev-parse HEAD)
           git checkout --detach "$BASE_SHA"
-          if [ -f configure.py ]; then
-            python3 configure.py --rom "$XC2_ROM"
-            build/env/bin/ninja
-          else
-            # a base from before configure.py
-            python3 build.py --rom "$XC2_ROM"
-          fi
+          python3 configure.py --rom "$XC2_ROM"
+          "$(command -v ninja || echo build/env/bin/ninja)"
           cp build/XC2_SW2_301/report.json "$RUNNER_TEMP/baseline.json"
           git checkout --detach "$merge"
 
       - name: Build
-        # configure.py also installs zkit's newest commit again (the baseline build may have installed the base
-        # commit's zkit). The gate runs the build again, which does nothing when this one passed and otherwise records
-        # the end of its output.
+        # Continue on error so the gate step always writes ci-result/result.json with the failure output.
         continue-on-error: true
         run: |
           python3 configure.py --rom "$XC2_ROM"
-          build/env/bin/ninja
+          "$(command -v ninja || echo build/env/bin/ninja)"
 
-      - name: Gate (build, executable identical, no regressions, clean additions and files)
+      - name: Full gate (build, main.nso SHA-1, zero regressions, clean files)
         run: |
           if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
-            # A manual run has no base: compare the build with itself, which still checks the build and the files.
+            # Manual run: no separate base; compare with its own report, still checking build, SHA-1 and files.
             cp build/XC2_SW2_301/report.json "$RUNNER_TEMP/baseline.json"
-            BASE_SHA=$(git rev-parse HEAD)
           fi
-          build/zkit ci check --baseline "$RUNNER_TEMP/baseline.json" --base "$BASE_SHA" --out ci-result/result.json
+          python3 tools/check_pr.py --baseline "$RUNNER_TEMP/baseline.json" --json ci-result/result.json
 
       - name: Summary
         if: always()
@@ -108,8 +95,13 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          build/zkit ci comment ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" \
+          python3 tools/ci_comment.py ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" \
             | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "${{ job.status }}" = success ]; then
+            echo "::notice::CI PASS — main.nso byte-exact, zero regressions, clean files"
+          else
+            echo "::error::CI FAIL — see the job summary"
+          fi
 
       # Once the pull request merges with master unchanged, this build is master's build too: keep its report under
       # the merge's tree hash, so neither progress.yml nor the next pull request's baseline builds it again.

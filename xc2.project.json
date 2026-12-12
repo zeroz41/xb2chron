@@ -2,7 +2,7 @@
   "schema_version": 1,
   "id": "xenoblade-chronicles2-decomp-xc2-301",
   "title": "Xenoblade Chronicles 2",
-  "subtitle": "Nintendo Switch 2 \u00b7 version 3.0.1 \u00b7 main",
+  "subtitle": "Nintendo Switch 2 · version 3.0.1 · main",
   "repositories": {
     "decomp": {
       "root": ".",
@@ -22,7 +22,10 @@
       "quality": {
         "gate": "error"
       },
-      "hygiene": {"identity": "any", "progress_table": "forbid"}
+      "hygiene": {
+        "identity": "any",
+        "progress_table": "forbid"
+      }
     }
   },
   "targets": {
@@ -275,10 +278,48 @@
           }
         },
         "compiler_version": "clang version 22.1.8",
-        "optimizer_version": "clang version 19.1.7", "optimizer_patches": ["config/compiler_rules/ctor_evaluation_stops_at_invariant_start.json"],
+        "optimizer_version": "clang version 19.1.7",
+        "optimizer_patches": [
+          "config/compiler_rules/ctor_evaluation_stops_at_invariant_start.json"
+        ],
         "trap": "0x00008002",
-        "clang_patches": ["config/compiler_rules/no_large_offset_merge.json", "config/compiler_rules/licm_cheap_copies.json", "config/compiler_rules/no_successor_update_merge.json", "config/compiler_rules/no_ubfm_narrowing.json", "config/compiler_rules/no_mi_pl_conditions.json", "config/compiler_rules/v1_width12_store_uops.json", "config/compiler_rules/no_vreg_use_remat.json", "config/compiler_rules/no_fpr_int_stores.json", "config/compiler_rules/ge_zero_for_gt_minus_one.json", "config/compiler_rules/v1_ldp_second_result_latency.json", "config/compiler_rules/sticky_exit_cluster.json", "config/compiler_rules/and_only_imm_split.json", "config/compiler_rules/no_add_trunc_shift_fold.json", "config/compiler_rules/copy_source_from_def.json", "config/compiler_rules/no_trunc_branch_fold.json", "config/compiler_rules/no_lsr_increment_hoist.json", "config/compiler_rules/wzr_lane_zero_insert.json", "config/compiler_rules/no_mul_udiv_fold.json", "config/compiler_rules/select_opt_constant_selects.json", "config/compiler_rules/pow2_select_shift.json", "config/compiler_rules/no_and_add_not_fold.json", "config/compiler_rules/v1_fp_moves_v01.json", "config/compiler_rules/fcvt_round_trip_multi_use.json", "config/compiler_rules/no_usubsat_one_lowering.json", "config/compiler_rules/no_coalescer_terminal_rule.json", "config/compiler_rules/shift_pair_mask_for_loads.json", "config/compiler_rules/no_rev16_any_extend.json", "config/compiler_rules/no_csel_one_csinc.json", "config/compiler_rules/pow2_switch_unreachable_default.json", "config/compiler_rules/no_ctpop_pow2_unfold.json", "config/compiler_rules/v1_mispredict_penalty_10.json", "config/compiler_rules/no_nsw_signed_cmn.json"],
-        "header_patches": ["config/compiler_rules/vector_destruct_end_first.json"],
+        "clang_patches": [
+          "config/compiler_rules/no_large_offset_merge.json",
+          "config/compiler_rules/licm_cheap_copies.json",
+          "config/compiler_rules/no_successor_update_merge.json",
+          "config/compiler_rules/no_ubfm_narrowing.json",
+          "config/compiler_rules/no_mi_pl_conditions.json",
+          "config/compiler_rules/v1_width12_store_uops.json",
+          "config/compiler_rules/no_vreg_use_remat.json",
+          "config/compiler_rules/no_fpr_int_stores.json",
+          "config/compiler_rules/ge_zero_for_gt_minus_one.json",
+          "config/compiler_rules/v1_ldp_second_result_latency.json",
+          "config/compiler_rules/sticky_exit_cluster.json",
+          "config/compiler_rules/and_only_imm_split.json",
+          "config/compiler_rules/no_add_trunc_shift_fold.json",
+          "config/compiler_rules/copy_source_from_def.json",
+          "config/compiler_rules/no_trunc_branch_fold.json",
+          "config/compiler_rules/no_lsr_increment_hoist.json",
+          "config/compiler_rules/wzr_lane_zero_insert.json",
+          "config/compiler_rules/no_mul_udiv_fold.json",
+          "config/compiler_rules/select_opt_constant_selects.json",
+          "config/compiler_rules/pow2_select_shift.json",
+          "config/compiler_rules/no_and_add_not_fold.json",
+          "config/compiler_rules/v1_fp_moves_v01.json",
+          "config/compiler_rules/fcvt_round_trip_multi_use.json",
+          "config/compiler_rules/no_usubsat_one_lowering.json",
+          "config/compiler_rules/no_coalescer_terminal_rule.json",
+          "config/compiler_rules/shift_pair_mask_for_loads.json",
+          "config/compiler_rules/no_rev16_any_extend.json",
+          "config/compiler_rules/no_csel_one_csinc.json",
+          "config/compiler_rules/pow2_switch_unreachable_default.json",
+          "config/compiler_rules/no_ctpop_pow2_unfold.json",
+          "config/compiler_rules/v1_mispredict_penalty_10.json",
+          "config/compiler_rules/no_nsw_signed_cmn.json"
+        ],
+        "header_patches": [
+          "config/compiler_rules/vector_destruct_end_first.json"
+        ],
         "compiler_download": {
           "folder": "build/compilers/llvm-22.1.8",
           "linux-x86_64": [

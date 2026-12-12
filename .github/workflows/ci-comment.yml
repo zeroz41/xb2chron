@@ -1,15 +1,21 @@
-# Posts CI's results on the pull request as one comment, updated on every push.
+# Posts CI's results on the pull request as a single comment, updated on every push.
 #
-# CI (ci.yml) runs fork code with a read-only token, so it cannot comment itself. It uploads the gate's results as
-# the `ci-result` artifact; this workflow runs after it in the base repository's context, where the token may
-# write pull request comments.
+# CI (ci.yml) builds fork code with a read-only token, so it cannot comment itself. It
+# uploads the gate's results as the `ci-result` artifact; this workflow runs after it
+# in the base repository's context, where the token may write pull request comments.
 #
-# It never checks out or runs pull request code: configure.py and xc2.project.json come from master, so the zkit
-# that renders the comment is the one master's configure.py installs, and it treats the artifact as untrusted
-# data. The pull request number comes from the triggering run's head branch and commit, not from the artifact.
+# It never checks out or runs pull request code: the renderer comes from master and
+# treats the artifact as untrusted data, and the PR number comes from the triggering
+# run's head branch and commit, not from the artifact.
 #
-# workflow_run only fires for workflow files on the default branch, so changes to this file take effect once they
-# are merged.
+# It also measures source quality (tools/source_quality.py and tools/misowned.py, from master) on the
+# pull request's merge commit, fetched into a bare repository and read as text only. The result is
+# advisory: it is shown in the comment and never fails the pull request. The numbered case label report
+# (tools/case_labels.py, from master) is measured the same way and shown after it, also advisory and
+# outside the debt total.
+#
+# workflow_run only fires for workflow files on the default branch, so changes to this
+# file take effect once they are merged.
 
 name: CI comment
 
@@ -47,12 +53,11 @@ jobs:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            configure.py
-            xc2.project.json
+            tools/ci_comment.py
+            tools/source_quality.py
+            tools/misowned.py
+            tools/case_labels.py
           sparse-checkout-cone-mode: false
-
-      - name: zkit
-        run: python3 configure.py --tools-only
 
       - name: Download results
         continue-on-error: true
@@ -73,16 +78,51 @@ jobs:
           fi
           echo "number=$pr" >> "$GITHUB_OUTPUT"
 
+      # The merge commit GitHub tested (refs/pull/N/merge) against its first parent, the
+      # base branch it merged into. Skipped when the ref has moved on to a newer push or
+      # does not exist (a pull request that does not merge cleanly).
+      - name: Measure source quality
+        if: steps.pr.outputs.number != ''
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          git init -q --bare pr.git
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git --git-dir pr.git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            fetch -q --depth=2 --no-tags "https://github.com/$REPO" "+refs/pull/$PR/merge:refs/pr/merge"
+          if [ "$(git --git-dir pr.git rev-parse refs/pr/merge^2)" != "$HEAD_SHA" ]; then
+            echo "refs/pull/$PR/merge is not a merge of $HEAD_SHA (a newer push moved it); not measured."
+            exit 0
+          fi
+          python3 tools/source_quality.py --git-dir pr.git --base 'refs/pr/merge^1' --head refs/pr/merge \
+            --limit 1000 --json quality.json
+
+      # Reads the merge commit fetched above; skipped the same way when it is missing or moved on.
+      - name: Count numbered case labels
+        if: steps.pr.outputs.number != ''
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          if [ ! -d pr.git ] || [ "$(git --git-dir pr.git rev-parse --verify --quiet 'refs/pr/merge^2')" != "$HEAD_SHA" ]; then
+            echo "No merge commit of $HEAD_SHA was fetched; not measured."
+            exit 0
+          fi
+          python3 tools/case_labels.py --git-dir pr.git --base 'refs/pr/merge^1' --head refs/pr/merge \
+            --json case_labels.json
+
       - name: Post or update the comment
         if: steps.pr.outputs.number != ''
         env:
           PR: ${{ steps.pr.outputs.number }}
         run: |
-          build/zkit ci comment ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" > comment.md
+          python3 tools/ci_comment.py ci-result/result.json --sha "$HEAD_SHA" --run-url "$RUN_URL" \
+            --quality quality.json --case-labels case_labels.json > comment.md
           cat comment.md >> "$GITHUB_STEP_SUMMARY"
-          marker=$(head -n 1 comment.md)
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
-                 --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" \
+                 --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- xc2-ci -->"))) | .id' \
                | head -n 1)
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null

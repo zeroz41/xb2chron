@@ -53,11 +53,11 @@ update), on Linux (x86-64), Windows (x86-64) or macOS (Apple silicon).
    On Windows, `py configure.py`. Without Ninja installed, run the one `configure.py` installs: it prints its
    path.
 
-`configure.py` installs [zkit](https://github.com/zeroz41/zkit-gcnx) and Ninja in `build/env`, takes the
-executable out of the `.nup` and downloads the compilers into `build/`. It finds the executable in your files by
-its SHA-1, whatever they are named. If they are somewhere else, pass `--rom <path>`. After that, `ninja` is the
-build: it runs `configure.py` again by itself when it or the project's settings change. `build/zkit`
-(`build\zkit` on Windows) runs the build's zkit.
+`configure.py` uses any [zkit](https://github.com/zeroz41/zkit-gcnx) and [Ninja](https://ninja-build.org/) already
+on your `PATH` (or installs them unpinned into `build/env` if missing), takes the executable out of the `.nup` and
+downloads the compilers into `build/`. It finds the executable in your files by its SHA-1, whatever they are named.
+If they are somewhere else, pass `--rom <path>`. After that, `ninja` is the build: it runs `configure.py` again by
+itself when it or the project's settings change. `build/zkit` (`build\zkit` on Windows) runs zkit on this project.
 
 The build rebuilds `main` as `build/XC2_SW2_301/link/main.nso` and checks it against the original's SHA-1. Code that
 is not decompiled yet still comes from the original, so a passing build does not mean the decompilation is complete.
@@ -67,15 +67,22 @@ is not decompiled yet still comes from the original, so a passing build does not
 - **objdiff.** Download [objdiff](https://github.com/encounter/objdiff/releases) and open the repository folder
   in it. It reads the `objdiff.json` the build writes, rebuilds a unit when you save its source and shows each
   function next to the original.
-- **Progress page.** Every build also writes `build/progress/index.html` and `build/progress/treemap.html`, the
-  pages the [progress page] and [treemap] links show for `master`.
+- **Progress page.** Turn the report into a page you can browse by unit and function:
+
+      python3 tools/progress_map.py build/XC2_SW2_301/report.json -o build/progress
+
+  Then open `build/progress/index.html`, or `build/progress/treemap.html` for the treemap, in a browser. They
+  are the pages the [progress page] and [treemap] links show for `master`.
 
 ## Working on it
 
-- **Check for regressions.** Run `build/zkit progress --save` before a change and
-  `build/zkit ci check --base master` after it, the same check CI runs on every pull request. It
-  rebuilds, compares the reports by original address, so renaming or moving functions never hides a lost match,
-  and checks the added lines and files.
+- **Check for regressions.** Run `python3 tools/check_pr.py --save-baseline` before a change and
+  `python3 tools/check_pr.py` after it, the same check CI runs on every pull request. It rebuilds `main.nso` and
+  checks its SHA-1, compares the reports by original address (`tools/report_delta.py --check`) so renaming or
+  moving functions never hides a lost match, and checks that no forbidden files are tracked.
+- **Check source quality.** Run `python3 tools/source_quality.py` to see what decompiler debt your change adds or
+  removes, and `python3 tools/case_labels.py` for numbered `switch` case labels. CI posts both in the pull request
+  comment.
 - **Start from the Switch 1 code.** `build/zkit progress --carry xc2_301` lists every function the
   Switch 1 decompilation matched and where it stands on Switch 2: exact, compiled but not exact yet, no source
   file, or not found. `archive/switch1/src/<unit>` is the Switch 1 version of `src/<unit>`.
