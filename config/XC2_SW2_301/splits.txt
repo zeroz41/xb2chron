@@ -6165,10 +6165,10 @@ unit_71005460A0.cpp:
 	.bss         start:0x011B2050 end:0x011B2070
 
 unit_7100547F50.cpp:
-	.text        start:0x00547F50 end:0x0054A644
+	.text        start:0x00547F50 end:0x005491B8
 
 unit_710054A650.cpp:
-	.text        start:0x0054A650 end:0x0054C580
+	.text        start:0x005491C0 end:0x0054C580
 	.init_array  start:0x00E16948 end:0x00E16950
 	.bss         start:0x011B2070 end:0x011B2090
 
@@ -9726,15 +9726,19 @@ grlib/CGLibUniBaseUtility.cpp:
 	.data        start:0x00E8F2D0 end:0x00E8F570
 
 grlib/context/CGLibSystemContext.cpp:
-	.text        start:0x008E8850 end:0x008EE0DC
+	.text        start:0x008E8850 end:0x008EDB94
 	.rodata      start:0x00C346C4 end:0x00C346D4
 	.rodata      start:0x00C346DC end:0x00C346EC
 	.data        start:0x00E528B0 end:0x00E52930
 	.bss         start:0x011C4F4C end:0x011C4F99
 
+grlib/context/CGLibDlss.cpp:
+	.text        start:0x008EDBA0 end:0x008EE35C
+	.rodata      start:0x00C34AB0 end:0x00C34AD4
+
 grlib/CGLibUtilObj.cpp:
-	.text        start:0x008EE0E0 end:0x008EE59C
-	.rodata      start:0x00C34AB0 end:0x00C36B20
+	.text        start:0x008EE360 end:0x008EE59C
+	.rodata      start:0x00C34AD4 end:0x00C36B20
 
 grlib/CGLibVtxIndex_71008EE5A0.cpp:
 	.text        start:0x008EE5A0 end:0x008EF0AC
