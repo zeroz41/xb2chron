@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/unit_7100566080.h"
 #include "classes/gf/GfBdatMP.h"
 #include "gf/GfDataMercenaries.h"

@@ -1755,6 +1755,9 @@ void GfGameScene::updateMoveAchievement(const fw::UpdateInfo&) {
     if (!acc.isValidTransform()) {
         return;
     }
+    if (GfGameManager::fn_7100305E50()) {
+        return;
+    }
     if (!GfPause::isPause(1) && GfGameManager::isControlFree()) {
         float dist = (acc.getWorldTransform().position - m_moverPos).length();
         if (dist < 0.01f) {

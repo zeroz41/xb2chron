@@ -17,6 +17,7 @@ namespace event {
 // table 0x7100B3C900
 class CamHands : public ::event::CamBase {
 public:
+    CamHands(bool);
     // inline: D2 is emitted after its first use (CamObj's destructor), D0 sits in CharaObj's tail
     virtual ~CamHands() {}  // slot 0
     virtual void update(event::FrameInfo const&);  // slot 2

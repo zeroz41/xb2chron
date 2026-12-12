@@ -22,7 +22,8 @@ public:
     unsigned char pad_30[0x20];
     // the loaded archive (OnResEvent sets its data); the name is not the original's
     arc::CArcData m_arc;  // 0x50
-    unsigned int pad_60;  // the constructor clears it (0x68 bytes: LipsyncManager::load news that many)
+    // cached search start index; the constructor clears it (0x68 bytes: LipsyncManager::load news that many); the name is not the original's
+    unsigned int m_lastIndex;
     unsigned char pad_64[0x4];
 };
 }  // namespace event

@@ -30,6 +30,7 @@ public:
         bool m_noTelop = false;  // the row's "flag" bit "noTelop"
         const char* m_name = nullptr;  // m_nameId's text in BDAT 0x1B3 (set when m_nameId is nonzero)
     };
+    GmkLandmark();  // out of line: Vector<GmkLandmark>::resize calls it
     virtual ~GmkLandmark();  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4
@@ -46,14 +47,14 @@ public:
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(21);
     void disposeGmkPhantom();
-    // the landmark's arrival: once per visit (pad_f1), the discovery rewards, the location telop, the map jump point
+    // the landmark's arrival: once per visit (m_isInPhantom), the discovery rewards, the location telop, the map jump point
     // and GmkLandmarkManager's list (update calls it while the player is in its phantom)
     void beginEvent();
     GmkPhantom m_phantom;  // 0x60: the destructor destroys it (the name is not the original's)
-    unsigned char pad_f0;
+    bool m_isCondMatched;  // 0xf0: the name is not the original's
     // 0xf1: onLeavePhantom cancels the location telop and leaves GmkLandmarkManager's list only while it is set,
-    // clearing it (the name is not known)
-    bool pad_f1;
+    // clearing it (the name is not the original's)
+    bool m_isInPhantom;
     unsigned char pad_f2[0xe];  // fields: size from TGmkList::getInst's stride (0x100)
 };
 }  // namespace gmk

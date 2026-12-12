@@ -136,6 +136,7 @@ public:
     // 2.0.0's symbols name it (not written yet): reads MNU_MapInfoFile (MNU_MapInfoFile_ira with isValidExpansion(3))
     // (GfMenuManager::setupGame)
     static void setupMapInfo();
+    bool isIraSpecialAreaCheck(const mm::Vec3& pos, const MapAreaInfo& area);
     // 2.0.0's symbols name it. What it does: with GfMenuObjUtil::isValidExpansion(3), whether pos lies in the
     // dlc3_ma40a_f01/f03 overlap that counts as the other floor (GfGmkLocatorAtlas::isBelongToCurMap)
     static bool isIraSpecialAreaCheckForGimmick(const mm::Vec3& pos, const char* mapName, const char* otherName);
@@ -158,7 +159,7 @@ public:
     short m_mapY;
     short m_mapWidth;
     short m_mapHeight;
-    bool pad_2e8;
+    unsigned char m_isIraSpecialArea;  // isIraSpecialAreaCheck checks it (the name is not the original's)
     // Switch 2 only: 8 bytes the constructor leaves alone (it stores the bool at 0x260, the pointer after it at 0x270;
     // the object is 0x2A0, build's operator new)
     unsigned long pad_268;
@@ -166,7 +167,8 @@ public:
     int pad_2f8;
     void* pad_300;
     int pad_308;
-    void* pad_310;
+    // 0x290: last BDAT pointer passed to setupMapInfo (the name is not the original's)
+    unsigned char* m_mapInfoBdat;
     unsigned char pad_318[8];
 };
 }  // namespace gf

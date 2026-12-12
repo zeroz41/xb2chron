@@ -4,6 +4,8 @@
 #include "anm/ExtraBinding.h"
 #include "classes/anm/UncompressExtraTruck.h"
 #include "classes/anm/CubicExtraTruck.h"
+#include "classes/anm/ExtraTruckBuffer.h"
+#include "classes/anm/Skeleton.h"
 #include "classes/anm/Animation.h"
 #include "classes/anm/Binding.h"
 #include "math.h"
@@ -49,6 +51,25 @@ void UncompressExtraTruck::sampleTrucks(float time, const Binding& binding, cons
             continue;
         }
         pOut[i] = (1.0f - t) * m_values[index + frame0 * stride] + t * m_values[index + frame1 * stride];
+    }
+}
+
+ExtraTruckBuffer::ExtraTruckBuffer(const Skeleton& skeleton, const ExtraTruckSlot& slot,
+                                   mm::mtl::IAllocator* pAllocator)
+    : ReferenceObject(pAllocator), m_pSkeleton(&skeleton), m_pSlot(&slot), m_values(pAllocator) {
+    m_pSkeleton->addRef();
+    m_values.resize(m_pSlot->m_defaults.size());
+    ArrayIterartor<const float> src = m_pSlot->m_defaults.begin();
+    ArrayIterartor<const float> end = m_pSlot->m_defaults.end();
+    for (float* dst = m_values.begin(); src != end; ++src, ++dst) {
+        *dst = *src;
+    }
+}
+
+ExtraTruckBuffer::~ExtraTruckBuffer() {
+    if (m_pSkeleton != nullptr) {
+        m_pSkeleton->release();
+        m_pSkeleton = nullptr;
     }
 }
 

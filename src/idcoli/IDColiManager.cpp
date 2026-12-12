@@ -79,16 +79,16 @@ bool IDColiMove::moveColi(IDColiObj* obj, const mm::Vec3& move) {
     m_coliResult.m_tblMax = 32;
     m_coliResult.m_tblNormal = hitNormal;
     m_baseObj = obj;
-    m_coliResult.pad_d8 = hitBits;
+    m_coliResult.m_hitBits = hitBits;
     m_coliResult.m_skipObj = obj;
     setupParms(move);
     IDColiObjData* data = static_cast<IDColiObjData*>(obj);
     m_coliResult.m_ignoreMaterial = data->m_offMaterialBit;
     m_adsorption = data->m_adsorption;
     calcCheckParams(m_move);
-    pad_1f5 = false;
+    m_moveGroundFlag = false;
     if ((obj->m_state & (1 << 3)) && !(obj->m_attr & 1)) {
-        pad_1f5 = true;
+        m_moveGroundFlag = true;
     }
     if (obj->m_flags & 0x100) {
         return moveDataColi();
@@ -104,17 +104,17 @@ bool IDColiMove::calcWallHitChkVec(const mm::Vec3& normal, const mm::Vec3& pos, 
     float z = pos.z - m_pos.z;
     float length = ::sqrtf(x * x + z * z);
     if (!(length >= 0.01f)) {
-        if (pad_1f1) return false;
+        if (m_wallIgnoreZeroLen) return false;
         if (m_wallCount != 0) return true;
-        pad_1f0 = true;
+        m_wallStopZeroLen = true;
         return false;
     }
-    if (pad_1f0) return true;
+    if (m_wallStopZeroLen) return true;
     float scale = 1.0f / length;
     x = x * scale;
     z = z * scale;
-    if (normal.y > 0.01f) pad_1f2 = true;
-    if (pad_1f2 && m_wallCount != 0) {
+    if (normal.y > 0.01f) m_wallCheckAngle = true;
+    if (m_wallCheckAngle && m_wallCount != 0) {
         for (int i = 0; i < m_wallCount; i++) {
             if (x * temp->m_dir[i].x + z * temp->m_dir[i].z < -0.8660254f) return true;
         }
@@ -170,11 +170,11 @@ bool IDColiCheckObj::testLine(const IDColiObj* obj, const mm::Vec3& start, const
     m_result.m_secNearHit = false;
     m_result.m_near.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
     m_result.m_secNear.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
-    m_result.pad_f8 = nullptr;
+    m_result.m_hitObj = nullptr;
     m_result.m_callback = m_callback;
     IDColiInputUtil::getLine(input, start, end, true);
     input.m_instSizeMin = m_radiusSq;
-    m_result.pad_f8 = obj;
+    m_result.m_hitObj = obj;
     m_result.m_obj = obj->m_userData;
     switch (obj->m_type) {
     case 1: {
@@ -223,11 +223,11 @@ bool IDColiCheckObj::testSphere(const IDColiObj* obj, const mm::Vec3& pos, float
     m_result.m_secNearHit = false;
     m_result.m_near.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
     m_result.m_secNear.m_vector = mm::Vec3(0.0f, 0.0f, 0.0f);
-    m_result.pad_f8 = nullptr;
+    m_result.m_hitObj = nullptr;
     m_result.m_callback = m_callback;
     IDColiInputUtil::getSphere(input, pos, radius, true);
     input.m_instSizeMin = m_radiusSq;
-    m_result.pad_f8 = obj;
+    m_result.m_hitObj = obj;
     m_result.m_obj = obj->m_userData;
     switch (obj->m_type) {
     case 1: {
@@ -277,6 +277,33 @@ void IDColiMemHandleAllocator::deallocate(void* memory) {
     if (memory != nullptr) {
         mtl::MemManager::deallocate(memory, 0, false);
     }
+}
+
+IDColiManager::IDColiManager(ml::Scn* scn, mtl::ALLOC_HANDLE parent, unsigned int size) {
+    m_allocHandle.m_handle = 0;
+    m_allocHandle = mtl::MemManager::create(parent, size, "", false, "no name", 0);
+    for (int i = 0; i < KIND_NUM; i++) {
+        m_objList[i] = ColiLinkList<IDColiObj>();
+    }
+    for (int i = 0; i < KIND_NUM; i++) {
+        for (int j = 0; j < 2; j++) {
+            m_addList[i][j] = ColiLinkList<IDColiObj>();
+        }
+    }
+    m_allocator.m_allocHandle = m_allocHandle;
+    m_reservedList[0] = 0;
+    m_reservedList[1] = 0;
+    s_nDebIdx = 0;
+    s_nStkIdx = 1;
+    m_subNum[0] = 0;
+    m_subNum[1] = 0;
+    m_subNum[2] = 0;
+    m_charTree = nullptr;
+    m_phantomTree = nullptr;
+    m_charTree = new (m_allocHandle, nullptr, 0) IDColiTreeTop();
+    m_phantomTree = new (m_allocHandle, nullptr, 0) IDColiTreeTop();
+    m_gblIdBits = static_cast<unsigned int*>(mtl::MemManager::allocate(m_allocHandle, 0x400, 0x20, "no name", 0));
+    memset(m_gblIdBits, 0, 0x400);
 }
 
 IDColiManager::~IDColiManager() {
@@ -444,9 +471,11 @@ void IDColiManager::setGblId(unsigned int id, bool clear) {
 }
 
 IDColiObj::IDColiObj()
-    : m_prev(nullptr), m_next(nullptr), m_attr(9), pad_28(0), m_materialBit(0), pad_30(nullptr), pad_38(nullptr),
-      pad_40(0), m_userData(nullptr) {
+    : m_prev(nullptr), m_next(nullptr), m_attr(9), m_poliReserved(0), m_objReservedPtr(nullptr),
+      m_objReservedVal(0), m_userData(nullptr) {
     // assigned in the body: Switch 2 stores m_attr's 9 before the m_next/m_state pair
+    m_materialBit = 0;
+    m_poliFlagsReserved = nullptr;
     m_state = 3;
     m_flags = 0;
 }

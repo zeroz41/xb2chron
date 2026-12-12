@@ -169,7 +169,8 @@ GF_LP_HANDLE* GfLayerPause::setLayerPause(unsigned int layer) {
                 pause(layer + 2);
             }
             pause(layer);
-            return reinterpret_cast<GF_LP_HANDLE*>(static_cast<unsigned long>(layer | (bit << 8)));
+            unsigned long handleValue = layer | (bit << 8);
+            return reinterpret_cast<GF_LP_HANDLE*>(handleValue);
         }
     }
     return reinterpret_cast<GF_LP_HANDLE*>(-1);
@@ -632,10 +633,11 @@ WEATHER_HANDLE GfGameEnv::createTempWeather(WEATHERID weather, WEATHER_PRIO prio
     for (mm::mtl::FixedQueue<WeatherSet, 16>::iterator it = env->m_weathers.begin(); it != env->m_weathers.end(); ++it) {
         if ((*it).m_prio <= prio) {
             env->m_weathers.insert(it, set);
-            return set.m_handle;
+            goto found;
         }
     }
     env->m_weathers.push_front(set);
+found:
     return set.m_handle;
 }
 

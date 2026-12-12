@@ -98,6 +98,7 @@ void AnimResAsmResolver::resolvePackFiles(const anm::ResStateArray& states, unsi
 }
 
 const anm::Binding* AnimResAsmResolver::importBinding(const char* name, unsigned int index) const {
+    const anm::Binding* binding = nullptr;
     if (name != nullptr && m_arcs[index].m_data != nullptr) {
         if (void* binary = m_arcs[index].getFileAdr(name)) {
             for (const ImportedBinding* it = m_importedBindings.begin(); it != m_importedBindings.end(); ++it) {
@@ -105,17 +106,16 @@ const anm::Binding* AnimResAsmResolver::importBinding(const char* name, unsigned
                     return it->m_pBinding;
                 }
             }
-            const anm::Binding* binding = anm::AnimationImporter::import(binary);
+            binding = anm::AnimationImporter::import(binary);
             if (binding != nullptr) {
                 ImportedBinding imported;
                 imported.m_pBinary = binary;
                 imported.m_pBinding = binding;
                 m_importedBindings.push_back(imported);
             }
-            return binding;
         }
     }
-    return nullptr;
+    return binding;
 }
 
 bool AnimResAsmResolver::restoreBinding(const char* name, unsigned int index) const {

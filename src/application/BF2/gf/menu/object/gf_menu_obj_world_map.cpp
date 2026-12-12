@@ -947,9 +947,9 @@ bool GfMenuObjWorldMap::seqNext(float deltaTime) {
             // the scroll bar's fade-in: an inlined helper's (the handle first, its CtrlParam in a slot of its own scope)
             [](unsigned int bar) {
                 GfMenuObjUtil::CtrlParam scroll;
+                scroll.m_time = 0.3f;
                 scroll.m_methods = 1;
                 scroll.m_curve = 1;
-                scroll.m_time = 0.3f;
                 GfMenuObjUtil::startCtrl(bar, scroll, nullptr);
             }(point.searchChild("LAY_zone_scroll_bar"));
         }

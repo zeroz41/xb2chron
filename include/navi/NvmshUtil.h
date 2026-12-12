@@ -5,7 +5,11 @@
 #include "navi/NvmshResData.h"
 #include "classes/navi/NvmshAcObjBase.h"
 
-namespace navi { class NvmshConectResult; }
+namespace navi {
+class NvmshConectResult;
+struct _NvMhTreeData;
+struct _NvMhWayPointTree;
+}
 
 namespace navi {
 
@@ -84,6 +88,8 @@ public:
     bool treePointRay(const _NvMhMeshTree* tree);
     bool treeRadiusRay(const _NvMhMeshTree* tree);
     bool treeRangeRay(const _NvMhMeshTree* tree);
+    bool treeWayPoint(const _NvMhWayPointTree* tree);
+    bool checkWayPoint(int wp);
     bool coliMeshPointRay(int mesh);
     bool coliMeshRangeAddRay(int mesh);
     bool coliMeshRangeRay(int mesh);
@@ -101,7 +107,7 @@ public:
     NvmshColiResult* m_result;
     NvmshResObj* m_obj;  // the navi tested
     const NvmshResObj::Head* m_head;  // m_obj's head
-    unsigned char pad_20[0x8];
+    const _NvMhTreeData* const* m_treeWork;  // &m_tbl->m_tree (name is not the original's)
     const unsigned char* m_adj;  // m_obj's block 6
     const unsigned short* m_conect;  // the navi's connection entries (the layer's connection block 7)
     unsigned char pad_38[0x8];

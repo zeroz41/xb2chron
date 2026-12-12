@@ -50,7 +50,7 @@ public:
 
     ColiLinkList<IDColiObj> m_objList[KIND_NUM];  // 0x8, update calls each object's update
     ColiLinkList<IDColiObj> m_addList[KIND_NUM][2];  // 0x48, the createColi* functions add to [kind][s_nStkIdx]
-    unsigned char pad_c8[0x10];
+    unsigned long m_reservedList[2];  // 0xC8, name is not the original's
     IDColiTreeTop* m_charTree;  // 0xD8, createColiCharacter's objects
     IDColiTreeTop* m_phantomTree;  // 0xE0, createColiPhantom's objects
     unsigned int* m_gblIdBits;  // 0xE8, isGblId/setGblId's bits (0x400 bytes)

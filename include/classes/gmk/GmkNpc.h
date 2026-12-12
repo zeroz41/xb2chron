@@ -30,8 +30,9 @@ public:
         unsigned short m_condition = 0;       // 0x0: "Condition" (read only when Group is 0)
         unsigned short m_group = 0;           // 0x2: "Group"
         unsigned short m_battleReaction = 0;  // 0x4: "BattleReaction"
-        ScenarioFlagCond m_scenarioFlag;      // 0x6: "ScenarioFlagMin/Max"
-        QuestFlagCond m_questFlag;            // 0xA: "QuestFlag/Min/Max"
+        unsigned short m_missionId = 0;       // 0x6: "MissionID"
+        ScenarioFlagCond m_scenarioFlag;      // 0x8: "ScenarioFlagMin/Max"
+        QuestFlagCond m_questFlag;            // 0xC: "QuestFlag/Min/Max"
         TimeCond m_timeRange;                 // 0x10: "TimeRange"
         float m_visibleXZSq = 0.0f;           // 0x20: "Visible_XZ" squared
         float m_visibleYSq = 0.0f;            // 0x24: "Visible_Y" squared

@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/GfGameArena.h"
 #include "classes/gf/GfArenaBattle.h"
 #include "classes/gf/GfArenaParty.h"

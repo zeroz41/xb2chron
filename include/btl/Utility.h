@@ -69,6 +69,7 @@ bool IsEnableEventStart();
 // false while the party leader fights outside state 3, while TalkManager forbids it, or while BattleGlobal::m_challengeAnySuccess
 // is set and FormationChangeManager has requests queued
 bool IsEnableFieldBladeChange();
+bool IsEnableOCG(int);
 // 2.0.0's symbols name it. What it does: sets bit 7 of the 32-bit word at BattleGlobal+0x83CA (rewriting the halfword
 // at 0x83CE and the byte at 0x83D0 unchanged); its only caller is GfPlayComWaitBattleEnd::start, when the event after
 // the battle is of type 1..3 and GfGameScene::isNeedResetBladeForBattleEndForBattleEnd holds.
@@ -94,6 +95,7 @@ void AI_SetScout(gf::GF_OBJ_HANDLE* handle, bool);
 void AI_SetSuperArmor(gf::GF_OBJ_HANDLE* handle, float time);
 // StateFieldOnGround::update asks it for the PC's handle before starting a field battle (by its symbol)
 bool IsBattleStart(gf::GF_OBJ_HANDLE* handle);
+void PickupHealPot(int id, gf::GF_OBJ_HANDLE* handle);
 // which SCOM_ENBOOK_* command RegisterEnemyBook creates: 0 IN_BATTLE, 1 BOSS_TIME, 2 DEFEAT_ENEMY, 3 DEAD_PLAYER
 enum ENBOOK_TYPE : int;
 void SomebodyPraise(int id, bool flag, bool finish);

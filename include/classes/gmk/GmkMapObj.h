@@ -54,7 +54,7 @@ public:
     // original's)
     gf::GF_OBJ_HANDLE* getGobInst() const { return m_gobInst; }
     gf::GF_OBJ_HANDLE* m_gobInst = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
-    unsigned char pad_50 = 1;
+    bool m_isDisp = true;  // 0x50 (the name is not the original's)
     // GmkMapGimmick::seqInit sets them for the map object its row links: linked, and whether that gimmick is still
     // unsolved; while linked the object pops only unsolved (bools: Switch 2 tests them with cmp #1; the names are
     // not the original's)

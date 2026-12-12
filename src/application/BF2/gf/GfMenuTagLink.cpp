@@ -47,7 +47,7 @@ const char* GfMenuTagLink::convBegin(const TagParams& params, unsigned short id)
             linkId = atoi(it->second);
         }
     }
-    if (linkId != 0 && kind != nullptr) {
+    if (kind != nullptr && linkId != 0) {
         if (strcmp(kind, "ene") == 0) {
             unsigned char* fp = Bdat::getFP("CHR_EnArrange");
             int top = Bdat::getIdTop(fp);

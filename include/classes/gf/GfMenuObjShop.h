@@ -89,6 +89,8 @@ public:
     // the exchange task (BDAT 0xF2 row) can be rewarded: no "Reward", or every item of its reward's items 8-11 fits
     // the item box (GfItemUtil::isEnableAddItemBox)
     bool canGetExcTaskReward(unsigned int task);
+    bool isIraScenarioCampCraft();
+    bool canIraScenarioCampCraft(unsigned int craft);
     // 2.0.0's symbols name it. What it does: the item ids (low 16 bits) of the exchange task's (BDAT 0xF2 row's
     // "Reward", GfQuestUtil::getReward) reward items 8-11 that are set go to the vector until it is full; true when it
     // holds any.
@@ -150,7 +152,7 @@ public:
     // the name is not the original's)
     int m_mode;  // 0x28
     unsigned char pad_2C[0x30 - 0x2C];
-    unsigned int pad_30;  // seqWaitExchange hands it to GfGameUtilShop::execChangeItem with the task
+    unsigned int m_tableId;  // 0x30: BDAT TableID; seqWaitExchange hands it to GfGameUtilShop::execChangeItem (the name is not the original's)
     int pad_34;  // the constructor clears it
     // the guide text "TXT_common_guide" shows (setGuideText; the name is not the original's)
     unsigned int m_guideTextId;  // 0x38
@@ -182,8 +184,9 @@ public:
     ui::UISelectObjList* pad_D8;
     // the constructor clears it, the destructor releases it; what it holds is unknown
     mm::mtl::ReferenceObject* pad_E0;
-    // initialize creates them (GfMenuItemList::create); the destructor releases them
-    GfMenuItemList* pad_E8;
+    // initialize creates them (GfMenuItemList::create); the destructor releases them;
+    // updateOrbRecipe reads m_orbItemList (the name is not the original's)
+    GfMenuItemList* m_orbItemList;  // 0xE8
     GfMenuItemList* pad_F0;
     // the orb recipe updateOrbRecipe reads (GfRecipeOrbUtil::getRecipeInfo; the name is not the original's)
     RecipeInfo m_recipeInfo;  // 0xF8
@@ -192,8 +195,8 @@ public:
     // the item seqItemGet shows as got in mode 3, then clears (the name is not the original's)
     unsigned int m_getItemId;  // 0x148
     unsigned int pad_14C;  // the constructor clears it
-    // initialize creates it (GfMenuIDList::create); the destructor releases it
-    GfMenuIDList* pad_150;
+    // initialize creates it (GfMenuIDList::create); the destructor releases it (the name is not the original's)
+    GfMenuIDList* m_excTaskIdList;
     // initialize creates it (GfMenuItemList::create); the destructor releases it
     GfMenuItemList* pad_158;
     // the items seqItemGet shows as got (the name is not the original's)
@@ -240,10 +243,10 @@ public:
     // the item handle NumSelectListener sells by (GfShopUtil::execSell, GfMenuItemList::decItemH) when the item
     // does not count by stack; the constructor clears it (the name is not the original's)
     GfItemHandle m_sellHandle;  // 0x584
-    // the constructor clears them; seqWaitExchange's craft step reads pad_588 and sets pad_589 from the task's
-    // "forcequit"
-    bool pad_588;
-    bool pad_589;
+    // the constructor clears them; seqWaitExchange's craft step reads m_isIraCampCraft and sets m_forceQuitCraft from
+    // the task's "forcequit" (the names are not the original's)
+    bool m_isIraCampCraft;
+    bool m_forceQuitCraft;
     unsigned char pad_58A[0x590 - 0x58A];  // GfMenuManager::reciveEvent allocates 0x590 bytes
 };
 }  // namespace gf

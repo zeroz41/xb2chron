@@ -1488,10 +1488,11 @@ void GfAssetSetupEventEnemy::setup(GF_ASSET_HANDLE* handle, const GfInitParamEne
 
     const char* retarget = getRetargetMotFile(info.m_type);
     const char* add = GfDataEnemy::getAddMotionName(m_objId);
+    GfAssetType retargetType = info.m_type;
     info.m_backupTypes.clear();
     info.m_backupTypes.push_back(static_cast<GfAssetType>(18));
     if (retarget != nullptr && add != nullptr && strcmp(retarget, add) != 0) {
-        makeAssetNamePrefix(name, info.m_type, add, "Mot");
+        makeAssetNamePrefix(name, retargetType, add, "Mot");
         GfAssetPack* pack = GfAssetManager::createAssetFiles(info);
         mm::mtl::FixStr<128> path;
         path.format("%s%s%s", getPath(), add, ".mot");

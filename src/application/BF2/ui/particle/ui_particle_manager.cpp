@@ -16,8 +16,10 @@ UIParticleManager::~UIParticleManager() {
             EmitterNode* node = it.operator->();
             it = m_emitters.erase(it);
             // destroyed and freed without the null check a delete expression makes
-            node->~EmitterNode();
-            operator delete(node);
+            if (node->m_emitter != nullptr) {
+                delete node->m_emitter;
+            }
+            operator delete(node, sizeof(EmitterNode));
         }
     }
 }

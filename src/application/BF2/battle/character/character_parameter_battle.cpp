@@ -33,6 +33,7 @@
 #include "btl/challenge_battle_manager.h"
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfMenuObjDamageBuff.h"
+#include "classes/gf/TUnk_E43D70.h"
 
 namespace btl {
 
@@ -332,7 +333,17 @@ const ARTS_PALETTE_DATA* PlayerParameter::GetArtsPaletteDataConst(int index) con
             index = 0;
         }
     } else if (index < 0) {
-        index = IsBlade(false) ? 0 : GetBladeIndex();
+        if (IsBlade(false)) {
+            index = 0;
+        } else {
+            index = GetBladeIndex();
+            gf::DataParamAcc acc(m_handle);
+            unsigned int blade = acc.getBlade(index, false);
+            int selIndex;
+            if (gf::TUnk_E43D70::s_instance->fn_710062E680(blade, blade, selIndex)) {
+                index = selIndex;
+            }
+        }
     }
     return &m_artsPaletteData[index];
 }
@@ -892,8 +903,8 @@ int EnemyParameter::ApplyStatusEnhanceAndDifficulty(int value, int rateId, int a
     if (rateId != 0 && GetAdditionalEnhanceEffect(data, rateId, nullptr)) {
         value += static_cast<int>(value * data.m_value);
     }
-    if (addId != 0 && GetAdditionalEnhanceEffect(data, addId, nullptr)) {
-        value += static_cast<int>(data.m_value);
+    if (addId != 0) {
+        value += GetAdditionalEnhanceEffect(data, addId, nullptr) ? static_cast<int>(data.m_value) : 0;
     }
     const BattleGlobal* global = BattleGlobal::sys();
     float scaled = value * global->m_statusEnhanceRate;
@@ -983,18 +994,18 @@ int EnemyParameter::GetHateTarget() const {
 
 void EnemyParameter::SetBuddy(gf::GF_OBJ_HANDLE* handle, bool flag) {
     CharacterParameter::SetBuddy(handle, flag);
-    gf::GF_OBJ_HANDLE* self = m_handle;
+    gf::GF_OBJ_HANDLE* ownHandle = m_handle;
     if (handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        DataManager::sys()->ReleaseEnemyGroup(self);
+        DataManager::sys()->ReleaseEnemyGroup(ownHandle);
         return;
     }
-    int index = DataManager::sys()->GetEnemyGroupIndex(self);
+    int index = DataManager::sys()->GetEnemyGroupIndex(ownHandle);
     if (index < 0) {
-        gf::GF_OBJ_HANDLE* first = self;
+        gf::GF_OBJ_HANDLE* first = ownHandle;
         gf::GF_OBJ_HANDLE* second = handle;
         if (IsBlade(0)) {
             first = handle;
-            second = self;
+            second = ownHandle;
         }
         index = DataManager::sys()->RegisterEnemyGroup(first, second);
     }

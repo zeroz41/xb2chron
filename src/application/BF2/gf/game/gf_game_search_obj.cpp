@@ -58,7 +58,8 @@ GF_SEARCH_OBJ* GfGameSearchObj::createObj(const GfSearchParam& param) {
         if (serial >= 0x3FFFFFF) {
             serial = searchObj->m_serial++;
         }
-        handle = reinterpret_cast<GF_SEARCH_OBJ*>(static_cast<unsigned long>((index & 0x3F) | (serial << 6)));
+        unsigned long handleValue = (index & 0x3F) | (serial << 6);
+        handle = reinterpret_cast<GF_SEARCH_OBJ*>(handleValue);
         info->m_handle = handle;
         info->m_param = param;
 #line 160

@@ -489,10 +489,12 @@ float GfGameEvent::getPlayBgmVolume() {
 }
 
 bool GfGameEvent::isPlayBgm() {
-    if (GfEvtBgm::get() != nullptr) {
-        return GfEvtBgm::get()->isPlayBgm();
+    bool play;
+    GfEvtBgm* bgm = GfEvtBgm::get();
+    if (bgm != nullptr) {
+        play = bgm->isPlayBgm();
     }
-    return false;
+    return bgm != nullptr && play;
 }
 
 void GfGameEvent::setCategoryVolume(fw::SoundCategory category, float volume, float time) {

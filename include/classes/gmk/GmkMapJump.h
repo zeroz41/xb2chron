@@ -30,8 +30,7 @@ public:
             if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
                 return false;
             }
-            if (m_questFlag.m_questFlag != 0 && m_questFlag.m_questFlagMin <= m_questFlag.m_questFlagMax &&
-                !m_questFlag.isMatch()) {
+            if (m_questFlag.isSet() && !m_questFlag.isMatch()) {
                 return false;
             }
             if (m_condition != 0 && !gf::GfGameCond::isGameCond(m_condition)) {
@@ -59,8 +58,8 @@ public:
     // 0x50 (0x48..0x4f: a hole): construct_n<GmkMapJump> inlines GmkPhantom's constructor here (the name is not
     // the original's)
     GmkPhantom m_phantom;
-    // two bytes (construct_n<GmkMapJump> addresses its element from 0xe1; one halfword store clears both)
-    unsigned char pad_e0 = 0;
+    // set when isPopCondMatched() is true and the phantom has been created (bool; the name is not the original's)
+    bool m_isCondMatched = false;
     // set by beginEvent when it starts the jump (it returns at once while set) and cleared by update once the player
     // is outside; a bool (Switch 2 tests bit 0). The name is not the original's. (0xe2..0xef: tail padding; the
     // size: TGmkList::getInst's stride)

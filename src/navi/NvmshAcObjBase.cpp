@@ -256,6 +256,21 @@ int NvmshAcObjBase::findPosRoot(_NaviCalcResTbl* tbl, _NaviCalcResInfo* info, co
     return 1;
 }
 
+bool NvmshAcObjBase::checkChacheRoot(const _NaviCalcResTbl* tbl, const mm::Vec3& from, const mm::Vec3& to,
+                                     const _NaviStMeshId& start, const _NaviStMeshId& goal, float r1, float r2,
+                                     bool flag) {
+    const NaviCalcGrid* info = tbl->m_info;
+    unsigned int dx = static_cast<unsigned char>(goal.m_cellX) - info->m_base.x;
+    unsigned int dy = static_cast<unsigned char>(goal.m_cellY) - info->m_base.y;
+    if (dx > 4 || dy > 4) {
+        return false;
+    }
+    if (tbl->m_objs[dy * 5 + dx] == nullptr) {
+        return false;
+    }
+    return calcChacheRoot(tbl, from, to, start, goal, r1, r2, flag);
+}
+
 // to length 1, or zero when shorter than 1e-6 (Vec3::normalize without its isZero test; the name is not the
 // original's)
 static inline void normalizeVec(mm::Vec3& vec) {

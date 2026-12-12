@@ -95,12 +95,12 @@ public:
         }
     }
 
-    unsigned int pad_0x18;  // the constructor and clear() zero an int here
+    unsigned int m_reserved18;  // @0x18; zeroed in ctor/clear(); the name is not the original's
     mm::mtl::FixedVector<Item*, 512> m_entries;  // @0x20, size @0x1020; the name is not the original's
     ResPackManager m_packManager;  // @0x1028; the name is not the original's
-    // the constructor and clear() zero 8 bytes here; Manager::update waits while the int is above 0
-    int pad_0x10b8;
-    unsigned int pad_0x10bc;
+    // zeroed together in ctor/clear(); Manager::update waits while m_loadingCount > 0; the names are not the original's
+    int m_loadingCount;
+    unsigned int m_debugScroll;
 };
 }  // namespace event
 

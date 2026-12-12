@@ -774,9 +774,8 @@ void DrEnvironmentObjLgt::calcLgtObj(int idx, DrCalcViewWork* work) {
     DrEnvironmentLgtList* list = &m_lgtList[idx];
     const LgtObjData* data = list->m_data;
     if (data->m_animFlags & 1) {
-        unsigned int anim = data->m_animIdx;
-        const EnvFrameRange* range = &m_anim.m_frameRange[anim];
-        float* frame = &m_anim.m_rangeFrame[anim];
+        const EnvFrameRange* range = &m_anim.m_frameRange[data->m_animIdx];
+        float* frame = &m_anim.m_rangeFrame[data->m_animIdx];
         *frame += m_frameSpd;
         if (*frame > range->m_endFrame) {
             *frame = (range->m_endFrame - *frame) + range->m_loopFrame;
@@ -1712,15 +1711,15 @@ void DrIBLColiAcc::testTreeInvalidColi(const _EnvColiListTreeData* tree, const m
     int childNum = tree->childNum;
     if (childNum != 0) {
         const unsigned short* children = reinterpret_cast<const unsigned short*>(m_res + tree->childOfs);
-        for (int i = 0; i < childNum; i++) {
-            testTreeInvalidColi(m_invalidTree + children[i], pos, range);
+        for (int i = 0; i < childNum; i++, children++) {
+            testTreeInvalidColi(m_invalidTree + *children, pos, range);
         }
     }
     int primNum = tree->primNum;
     if (primNum != 0) {
         const unsigned short* prims = reinterpret_cast<const unsigned short*>(m_res + tree->primOfs);
-        for (int i = 0; i < primNum; i++) {
-            const _IBLPrimHeader* prim = m_prims + prims[i];
+        for (int i = 0; i < primNum; i++, prims++) {
+            const _IBLPrimHeader* prim = m_prims + *prims;
             if ((this->*s_pColiTest[prim->type])(m_res + prim->dataOfs, pos, range)) {
                 m_bits.setLocal(prim->bit, true);
             }
@@ -1826,6 +1825,23 @@ bool DrIBLColiAcc::envcoli_notrot_cylinder(const unsigned char* data, const mm::
 
 DrIBLMan::DrIBLMan(DrMan* drMan, int view) : m_drMan(drMan), m_view(view) {
     m_curObj = nullptr;
+}
+
+DrIBLMan::~DrIBLMan() {
+    for (mm::mtl::FixedList<DrIBLObj*, 32>::iterator it = m_objList.begin(); it != m_objList.end(); ++it) {
+        if (*it != nullptr) {
+            delete *it;
+            *it = nullptr;
+        }
+    }
+    for (int i = 0; i < 2; i++) {
+        for (mm::mtl::FixedList<DrIBLObj*, 32>::iterator it = m_stockList[i].begin(); it != m_stockList[i].end(); ++it) {
+            if (*it != nullptr) {
+                delete *it;
+                *it = nullptr;
+            }
+        }
+    }
 }
 }  // namespace ml
 

@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/fw/PadManager.h"
 #include "classes/gf/GfWeapon.h"
 #include "gf/GfGameUtil.h"
@@ -215,6 +216,7 @@
 #include "classes/gf/GfInitParamDriver.h"
 #include "ml/MTRand.h"
 #include "classes/gf/GfBdatChrBlMP.h"
+#include "gf/MsgObjectDamage.h"
 
 namespace gf {
 
@@ -574,6 +576,31 @@ bool GfGameUtil::isPlayVoice(GF_OBJ_HANDLE* handle) {
 
 GF_OBJ_HANDLE* GfGameUtil::getBlade(GF_OBJ_HANDLE* handle) {
     return GfMountManager::getHandle(handle, static_cast<GFATTACH>(0), static_cast<OPTMNT>(3));
+}
+
+void GfGameUtil::debugHpZero(GF_OBJ_HANDLE* handle) {
+    GfObj* obj = GfObjUtil::getObj(handle);
+    if (obj == nullptr) {
+        return;
+    }
+    DataParamAcc acc(handle);
+    GfObjAcc objAcc(handle);
+    unsigned int hp = acc.getHp();
+    if (hp == 0) {
+        return;
+    }
+    fw::MessageObject* msgObj = static_cast<fw::MessageObject*>(obj);
+    MsgObjectDamage msg(0, 0);
+    msg.m_isBattleTrigger = true;
+    msg.m_showDamage = false;
+    msg.m_isProcessed = true;
+    msgObj->recieveMessage(obj, msg);
+
+    MsgObjectDamage msg2(hp - (GfQuestUtil::isReduceHpObj(handle) ? 1 : 0), 0);
+    msg2.m_isBattleTrigger = true;
+    msg2.m_showDamage = true;
+    msg2.m_isProcessed = true;
+    msgObj->recieveMessage(obj, msg2);
 }
 
 RESULT_HANA GfGameUtilHana::isOpenArtsCircuit(unsigned int hana, unsigned int circuit) {
@@ -2186,14 +2213,14 @@ bool GfGameUtil::execBoosterAddForReleaseBlade(mm::mtl::FixedVector<GfItem, 1024
         }
         int money = 0;
         for (unsigned short& id : boosters) {
-            if (GfItemUtil::isEnableAddItemBox(id, 1)) {
-                GfItemUtil::addItemBox(id, 1);
-                GfItem item = GfItemUtil::getInfo(id);
-                items.push_back(item);
-            } else {
+            if (!GfItemUtil::isEnableAddItemBox(id, 1)) {
                 ItemProperty property;
                 GfItemUtil::getProperty(property, id, 0);
                 money += property.m_price.m_sellPrice;
+            } else {
+                GfItemUtil::addItemBox(id, 1);
+                GfItem item = GfItemUtil::getInfo(id);
+                items.push_back(item);
             }
         }
         SCOM_ADD_MONEY::create(money);
@@ -2728,8 +2755,9 @@ const char* GfGameUtil::getBladeModel(unsigned int blade, bool flag) {
     if (name == nullptr) {
         name = data->m_modelName;
     }
+    const char* condModel = data->m_condModelName;
     if (data->m_hasCondModel != 0 && !flag && isCondBladeModel(blade)) {
-        name = data->m_condModelName;
+        name = condModel;
     }
     return name;
 }
@@ -3200,8 +3228,10 @@ RESULT_HANA GfGameUtilHana::execEquipCondenserParts(unsigned int hana, unsigned 
             handle = GfItemUtil::getNoEquipItemHandle(item);
             if (handle.m_handle == 0) return static_cast<RESULT_HANA>(9);
         }
+        equip.setCondenserParts(item, handle.m_handle, slot);
+    } else {
+        equip.setCondenserParts(0, handle.m_handle, slot);
     }
-    equip.setCondenserParts(item, handle.m_handle, slot);
     if (GfDataHana::isValid(hana)) {
         unsigned int power = GfDataHana::getEquipPower(equip);
         if (static_cast<unsigned int>(GfDataHana::getPowerCapacity(hana)) < power) return static_cast<RESULT_HANA>(5);
@@ -3235,8 +3265,10 @@ RESULT_HANA GfGameUtilHana::execEquipExtendCondenserParts(unsigned int hana, uns
             handle = GfItemUtil::getNoEquipItemHandle(item);
             if (handle.m_handle == 0) return static_cast<RESULT_HANA>(9);
         }
+        equip.setExtendCondenserParts(item, handle.m_handle, slot);
+    } else {
+        equip.setExtendCondenserParts(0, handle.m_handle, slot);
     }
-    equip.setExtendCondenserParts(item, handle.m_handle, slot);
     if (GfDataHana::isValid(hana)) {
         unsigned int power = GfDataHana::getEquipPower(equip);
         if (static_cast<unsigned int>(GfDataHana::getPowerCapacity(hana)) < power) return static_cast<RESULT_HANA>(5);
@@ -4033,6 +4065,48 @@ void fn_71002EEDC0(SDataGameSavedEvent& row, unsigned int event) {
         row.m_weapons[i] = acc.getEquipWeapon(-1, false);
         row.m_blades[i] = acc.getBlade(-1, false);
     }
+}
+
+bool GfGameUtilShop::execChangeItem(unsigned int task, unsigned int param) {
+    bool ok = hasChangeItem(task);
+    if (ok) {
+        GfBdatShop* bdat = mm::mtl::PtrSingleton<GfBdatShop>::sys();
+        for (unsigned int i = 0; i < 5; i++) {
+            unsigned int item = bdat->getShopChangeTaskSetItem(task, i);
+            if (item == 0) {
+                continue;
+            }
+            unsigned int need = bdat->getShopChangeTaskSetNumber(task, i);
+            if (need == 0) {
+                need = 1;
+            }
+            GfItemUtil::addItemBox(item, -static_cast<int>(need));
+        }
+        GfQuestReward reward;
+        if (GfQuestUtil::getReward(reward, bdat->getShopChangeTaskReward(task), false)) {
+            GfQuestUtil::execReward(reward);
+            unsigned int value = reward.m_items[0].m_value;
+            if (value != 0) {
+                SCOM_ACHIEV_INC::addTotalCount(0x3a, value);
+                SCOM_ACHIEV_INC::create(0x3a, value, 0);
+            }
+        }
+        if (param != 0) {
+            unsigned int questTask = bdat->getShopChangeLinkQuestTask(param);
+            if (questTask != 0) {
+                unsigned int flagVal = bdat->getShopChangeTaskAddFlagValue(task);
+                unsigned int questTaskId = bdat->getShopChangeLinkQuestTaskID(param);
+                GfQuestUtil::addTaskHanyouCount(questTask, questTaskId, flagVal);
+            }
+        }
+        SCOM_ACHIEV_INC::addTotalCount(0x22, 1);
+        SCOM_ACHIEV_INC::create(0x22, 1, 0);
+        if (GfGameManager::isGameTypeIra()) {
+            GfDataItem::addCraftFlag(param);
+            GfDataItem::setCraftFlag(task, true);
+        }
+    }
+    return ok;
 }
 
 }  // namespace gf

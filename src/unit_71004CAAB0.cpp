@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/unit_71004CAAB0.h"
 #include "classes/gf/unit_710054C580.h"
 #include "classes/gf/GfMenuWaveBattleAdapter.h"

@@ -96,8 +96,8 @@ public:
         BootedGmkCond m_bootedGmk2;  // the row's OP_gimmickType/ID
         BootedGmkCond m_bootedGmk3;  // the row's SPOP_gimmickType/ID
     };
-    // inline: Vector<GmkDoor>::resize builds each in place (its camera with no CreateInfo)
-    GmkDoor() : m_camera(nullptr) {}
+    // out of line: Vector<GmkDoor>::resize builds each in place (its camera with no CreateInfo)
+    GmkDoor();
     virtual ~GmkDoor();  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2
@@ -144,7 +144,7 @@ public:
         }
     }
     void pollBootGmk() {
-        bool boot = pad_2b1 || m_phantom.m_isInside;
+        bool boot = m_isInRange || m_phantom.m_isInside;
         if (!boot) {
             return;
         }
@@ -204,9 +204,9 @@ public:
     GmkCamera m_camera;
     GmkPhantom m_phantom;
     GmkPhantomSimple m_phantomSimple;
-    // 0x2b0: cleared by update after it copied it to 0x2b1 (pollBootGmk tests 0x2b1; meaning not known)
-    bool pad_2b0;
-    bool pad_2b1;
+    // 0x2b0: cleared by update after it copied it to m_isInRange (pollBootGmk tests m_isInRange; the names are not the original's)
+    bool m_isInRangeNext;
+    bool m_isInRange;
     unsigned char pad_2b2[0x6];
     // 0x2b8: its game object (onGobEvent forgets it when it goes away; -1: none; the name is not the original's)
     gf::GF_OBJ_HANDLE* m_gob;

@@ -109,6 +109,7 @@
 #include "ml/DrResMdoSampler.h"
 #include "ml/DrPixlMdlSampler.h"
 #include "grlib/CGLibSampler.h"
+#include "grlib/CGLibUniBaseUtility.h"
 #include "ml/DrResFilterData.h"
 #include "ml/DrResMdoTexSimple.h"
 #include "classes/ml/DrResMdoSeamWrkMpf.h"
@@ -180,6 +181,62 @@ DrResMdoLodParts::DrResMdoLodParts() : m_rate(1.0f), m_flags(0), m_data(nullptr)
     m_pos.x = 0.0f;
     m_pos.y = 0.0f;
     m_pos.z = 0.0f;
+}
+
+bool DrResMdoLodParts::update(int& cnt, DrResMdlLodArg& arg) {
+    bool chg = false;
+    bool fadeIn;
+    if (m_flags & 2) {
+        fadeIn = (m_flags & 4) != 0;
+    } else if (m_flags & 0x20) {
+        if (!(m_flags & 1)) {
+            m_flags |= 6;
+            chg = true;
+        }
+        fadeIn = true;
+    } else {
+        if (m_flags & 1) {
+            m_flags |= 0xA;
+            chg = true;
+        }
+        fadeIn = false;
+    }
+    if (fadeIn) {
+        if (arg.m_skip) {
+            m_rate = 1.0f;
+        } else {
+            m_rate += DrMan::get()->m_mpfWindPower * 0.1f;
+            if (m_rate > 1.0f) {
+                m_rate = 1.0f;
+            }
+        }
+    } else {
+        if (arg.m_skip) {
+            m_rate = 0.0f;
+        } else {
+            m_rate += DrMan::get()->m_mpfWindPower * -0.1f;
+            if (m_rate < 0.0f) {
+                m_rate = 0.0f;
+            }
+        }
+    }
+    if (arg.m_skip) {
+        m_flags &= ~0xE;
+        chg = true;
+    } else if (m_flags & 2) {
+        if (m_rate <= 0.0f || m_rate >= 1.0f) {
+            m_flags &= ~0xE;
+            chg = true;
+        } else {
+            cnt++;
+        }
+    }
+    if (m_rate > 0.0f) {
+        m_flags |= 1;
+    } else {
+        m_flags &= ~1;
+    }
+    return chg;
 }
 
 DrResMdoLodGrp::DrResMdoLodGrp() : m_parts(nullptr), m_num(0), m_curIdx(0), m_state(0) {}
@@ -534,7 +591,8 @@ void DrResMdoShdObj::bindShader(DrShdMdoExtTblObj* tbl) {
         unsigned int extIdxOfs = data->m_extIdxOfs;
         for (int j = 0; j < data->m_workNum; j++) {
             const unsigned short* extIdx = reinterpret_cast<const unsigned short*>(base + extIdxOfs);
-            work[j] = (tbl->m_pExtTbl + extIdx[j])->m_pDecShader->getDeclarationOfs(name);
+            unsigned short idx = extIdx[j];
+            work[j] = tbl->m_pExtTbl[idx].m_pDecShader->getDeclarationOfs(name);
         }
     }
 }
@@ -553,7 +611,8 @@ bool DrResMdoShdObj::update(DrShdMdoExtTblObj* tbl) {
             unsigned int extIdxOfs = data->m_extIdxOfs;
             for (int j = 0; j < data->m_workNum; j++) {
                 const unsigned short* extIdx = reinterpret_cast<const unsigned short*>(base + extIdxOfs);
-                (tbl->m_pExtTbl + extIdx[j])->setDeclarationIdx(work[j], parm);
+                unsigned short idx = extIdx[j];
+                tbl->m_pExtTbl[idx].setDeclarationIdx(work[j], parm);
             }
             changed = true;
         }
@@ -562,8 +621,10 @@ bool DrResMdoShdObj::update(DrShdMdoExtTblObj* tbl) {
 }
 
 int DrResMdoShdObj::getDecShdIdx(const char* name) const {
+    const Entry* entries = m_entries;
+    const char* base = reinterpret_cast<const char*>(m_header);
     for (unsigned int i = 0; i < m_num; i++) {
-        if (strcmp(reinterpret_cast<const char*>(m_header) + m_entries[i].m_data->m_nameOfs, name) == 0) {
+        if (strcmp(base + entries[i].m_data->m_nameOfs, name) == 0) {
             return i;
         }
     }
@@ -1177,6 +1238,20 @@ DrResMdoSeamParmRead* DrResMdoSeamWrkPosInst::s_pParmRead;
 DrResMdoSeamWrkPosInst::DrResMdoSeamWrkPosInst()
     : m_sub(nullptr), m_head(nullptr), m_memObj(nullptr), m_shadowCacheBufSize(0), m_entryNum(0), m_flags(0),
       m_buf(nullptr) {}
+
+DrResMdoSeamWrkPosInst::~DrResMdoSeamWrkPosInst() {
+    if (m_entryNum != 0) {
+        for (int i = 0; i < m_entryNum; i++) {
+            reinterpret_cast<DrResMdoPos*>(&m_entries[i])->~DrResMdoPos();
+        }
+        m_entryNum = 0;
+    }
+    m_memObj = nullptr;
+    if (m_buf != nullptr) {
+        mtl::MemManager::deallocate(m_buf, 0, false);
+        m_buf = nullptr;
+    }
+}
 
 DrResMdoSeamWrkPosMpf::DrResMdoSeamWrkPosMpf() : m_work(nullptr) {}
 
@@ -4894,6 +4969,31 @@ bool DrResMdoSeamWrkInst::seachShadowInstMapRender(DrPixlShadowCacheObj& cache, 
     return false;
 }
 
+bool DrResMdoSeamWrkInst::chankRenderMdl(const MdsPosRangeTreeData* tree, MdoArgSeamInst& arg) {
+    mm::Vec3 d = const_cast<DrCalcViewWork*>(m_viewWork)->fn_71007B4740(0) - tree->center();
+    if (d.dot(d) > tree->m_distSq) {
+        return false;
+    }
+    if (!m_viewWork->m_clipPlane.clipTest(tree->center(), tree->m_radius)) {
+        return false;
+    }
+    bool rendered = false;
+    unsigned int childNum = tree->m_childNum;
+    if (childNum != 0) {
+        const unsigned short* child = tree->childTbl(m_curPosInst->m_data);
+        for (unsigned int i = childNum; i != 0;) {
+            bool hit = chankRenderMdl(
+                reinterpret_cast<const MdsPosRangeTreeData*>(m_curPosInst->m_tbl18) + *child++, arg);
+            i--;
+            rendered |= hit;
+        }
+    }
+    if (tree->m_mdlNum != 0) {
+        rendered |= clipRenderMdl(tree, arg);
+    }
+    return rendered;
+}
+
 void DrResMdoSeamWrkInst::seachDefShadowInstMapRender(DrPixlShadowObj* shadow, DrMdoCtlSeamInstMap* ctl) {
     if ((m_mapEntry->m_flags & 1) || (m_header->m_flags & 4)) {
         return;
@@ -5579,6 +5679,33 @@ void DrGpuCheckRender::endUpdate() {
     }
 }
 
+void DrGpuCheckRender::beginRender(bool clear) {
+    DrMan::get()->m_pixlMan->depCheckBegin(clear);
+    m_viewWork = DrMan::get()->m_calcMan->m_pViewWork;
+    m_shdList = DrMan::get()->m_shdMan->m_dataList;
+    DrShdDataObj* shd = m_shdList->getSelectShdObj(8);
+    m_declOfs = shd->getDeclarationOfs("EFFMODE");
+    m_shdList->bindShdDepthCheck();
+    shd->setDeclarationIdx(m_declOfs, 1);
+    m_mode = 1;
+    shd->setupShader(0u);
+    unsigned int staticOfs = shd->getCurrentShader().getUniformBlockOfs("U_Static");
+    m_viewWork->m_staticBlock.setUniformBlock(staticOfs);
+    float* buf = reinterpret_cast<float*>(m_uniform.getBuff());
+    grlib::ShdMat44TransposeMat34(buf, m_viewWork->m_view);
+    grlib::ShdMat44TransposeMat44(buf + 12, m_viewWork->m_proj);
+    float width = static_cast<float>(DrMan::get()->m_curViewInfo->m_captureWidth);
+    float height = static_cast<float>(DrMan::get()->m_curViewInfo->m_captureHeight);
+    float invX = 1.0f / m_viewWork->m_proj.m[0][0];
+    float invY = 1.0f / m_viewWork->m_proj.m[1][1];
+    buf[30] = 0.0f;
+    buf[31] = 0.0f;
+    buf[28] = (invX / width) * 0.5f;
+    buf[29] = (invY / height) * 0.5f;
+    m_uniform.updateData();
+    m_uniform.setUniformBlock(shd->getCurrentShader().getUniformBlockOfs("U_Sub"));
+}
+
 void DrGpuCheckRender::endRender() {
     DrMan::get()->m_pixlMan->depCheckEnd();
 }
@@ -5705,11 +5832,9 @@ void DrResMdoLight::lgtCreate() {
         DrLightObj* light;
         if (lgt->m_type == 0) {
             DrLightObjPnt* pnt = man->createInstantPntLight();
-            mm::Vec3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
-            col = col * lgt->m_intensity;
-            pnt->m_color.r = col.x;
-            pnt->m_color.g = col.y;
-            pnt->m_color.b = col.z;
+            mm::Col3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
+            float intensity = lgt->m_intensity;
+            pnt->m_color = mm::Col3(col.r * intensity, col.g * intensity, col.b * intensity);
             pnt->m_lightParam = lgt->m_param == 0.0f ? 1.0f : lgt->m_param;
             if (lgt->m_flags & 2) {
                 pnt->setSubtractOn(true);
@@ -5723,11 +5848,9 @@ void DrResMdoLight::lgtCreate() {
             light = pnt;
         } else {
             DrLightObjSpt* spt = man->createInstantSptLight();
-            mm::Vec3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
-            col = col * lgt->m_intensity;
-            spt->m_color.r = col.x;
-            spt->m_color.g = col.y;
-            spt->m_color.b = col.z;
+            mm::Col3 col(lgt->m_color[0], lgt->m_color[1], lgt->m_color[2]);
+            float intensity = lgt->m_intensity;
+            spt->m_color = mm::Col3(col.r * intensity, col.g * intensity, col.b * intensity);
             spt->m_lightParam = lgt->m_param == 0.0f ? 1.0f : lgt->m_param;
             if (lgt->m_size != 0.0f) {
                 spt->m_size = lgt->m_size;
@@ -7202,9 +7325,8 @@ void DrResMdoVtxMeshObj::alpRender() {
     view->m_staticBlock.setUniformBlock(ofs);
     ofs = shader->getCurrentShader().getUniformBlockOfs("U_Pam");
     m_dblBlock.setUniformBlock(ofs);
-    unsigned int max = m_countMax;
-    if (m_count0 + m_count1 > max) {
-        unsigned int num = max - m_count0;
+    if (m_count0 + m_count1 > m_countMax) {
+        unsigned int num = m_countMax - m_count0;
         grlib::CGLibCtlVertex::setUniformVertex(m_oneBlock, 0x20, m_count0 * 0x20, 1, 1);
         list->renderEffVtx(num);
         num = m_count0 + m_count1 - m_countMax;
@@ -7362,6 +7484,25 @@ void DrResMdoVertex::setVertexBind(int index) {
     if (m_bindVertex != index) {
         grlib::CGLibCtlVertex::setVertex(m_vertex[index]);
         m_bindVertex = index;
+    }
+}
+
+void DrResMdoSeamWrkPosInst::seachReadTreeMdl(unsigned int mask) {
+    m_flags &= ~1;
+    if (m_sub == nullptr) {
+        return;
+    }
+    for (int i = 0; i < m_sub->m_treeNum; i++) {
+        if ((m_subTbl10[i].m_mask & mask) == 0) {
+            chankReadTreeMdl(&m_subTbl10[i], s_pParmRead->m_readPos);
+        }
+    }
+    for (int j = 0; j < s_pParmRead->m_posCnt; j++) {
+        for (int i = 0; i < m_sub->m_treeNum; i++) {
+            if ((m_subTbl10[i].m_mask & mask) == 0) {
+                chankReadTreeMdl(&m_subTbl10[i], s_pParmRead->m_pos[j]);
+            }
+        }
     }
 }
 

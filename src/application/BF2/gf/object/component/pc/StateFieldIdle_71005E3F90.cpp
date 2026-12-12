@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/pc/StateFieldMoveCommon.h"
 #include "classes/gf/pc/StateFieldStopBrake.h"
 #include "classes/gf/pc/StateFieldJump.h"

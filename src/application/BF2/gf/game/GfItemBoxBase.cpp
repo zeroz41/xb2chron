@@ -216,6 +216,24 @@ int GfItemBoxBase::countItem(unsigned int item) {
     return count;
 }
 
+int GfItemBoxBase::countItemWithoutEquip(unsigned int item) {
+    ItemType::Type type;
+    unsigned int index;
+    GfDataItem::getItemType(type, index, item);
+    item_iterator it = begin(type);
+    item_iterator last = end(type);
+    int count = 0;
+    if (item != 0) {
+        for (; it.m_cur != last.m_cur; ++it) {
+            GfItemInfo* info = *it.m_cur;
+            if (info->m_id != 0 && !info->m_equip && index == info->m_id && info->getType() == type) {
+                count += info->m_count;
+            }
+        }
+    }
+    return count;
+}
+
 int GfItemBoxBase::countItemCategory(ItemType::Type type) {
     item_iterator it = begin(type);
     item_iterator last = end(type);

@@ -293,6 +293,24 @@ void DrCalcTexStreamMan::clearMemObj(DrCalcTexStmObj* obj) {
     }
 }
 
+DrCalcTexStmObj* DrCalcTexStreamMan::createChildObj(DrCalcTexStmObj* obj, unsigned int size) {
+    if (static_cast<unsigned int>(obj->m_size) < size) {
+        return nullptr;
+    }
+    DrCalcTexStmObj* child = m_spareList.m_head;
+    if (child == nullptr) {
+        return nullptr;
+    }
+    m_spareList.remove(child);
+    int oldSize = obj->m_size;
+    obj->m_size = size;
+    child->m_size = oldSize - size;
+    child->m_pMem = static_cast<unsigned char*>(obj->m_pMem) + size;
+    child->m_flags = 1;
+    m_memList.insertNext(obj, child);
+    return child;
+}
+
 void DrCalcTexStreamMan::callOptimization(unsigned int size) { m_errReadSize += size; }
 
 void DrCalcTexStreamMan::fn_71007DA7D0() { m_reserved1018 = 0xA0; }

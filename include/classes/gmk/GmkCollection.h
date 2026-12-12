@@ -77,7 +77,7 @@ public:
     // the step update runs (seqUpdateRepopCounter is one; the name is not the original's)
     void (GmkCollection::*m_seq)(float dt) = nullptr;
     float m_repopCounter = 0.0f;  // seqUpdateRepopCounter counts it down (the name is not the original's)
-    unsigned char pad_6c = 1;  // the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment
+    bool m_isDisp = true;  // the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment (the name is not the original's)
 };
 }  // namespace gmk
 

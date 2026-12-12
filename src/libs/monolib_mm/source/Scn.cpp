@@ -154,7 +154,7 @@ ScnRender::~ScnRender() {}
 
 Scn::Scn(const ScnSetup* setup)
     : m_pool(nullptr), m_camMan(nullptr), m_debug(nullptr), m_renderDrSys(nullptr), pad_40(false), pad_60(0),
-      pad_B0(false), m_grpHandle(-1), m_renderCBNum(0), pad_DF8(false), m_renderStop(false) {
+      m_moved(false), m_grpHandle(-1), m_renderCBNum(0), pad_DF8(false), m_renderStop(false) {
     m_allocHandle = mtl::ALLOC_HANDLE();
     mtl::ALLOC_HANDLE parent = setup->pad_c;
     if (parent.m_handle == 0) {
@@ -364,8 +364,8 @@ void Scn::move() {
     }
     m_camMan->update();
     m_pool->update();
-    if (!pad_B0) {
-        pad_B0 = true;
+    if (!m_moved) {
+        m_moved = true;
         if (m_renderDrSys != nullptr) {
             m_renderDrSys->update();
         }
@@ -748,30 +748,32 @@ bool ScnCamUtil::getScreenPos(mm::Vec3& out, const ScnObjCam* cam, bool cpu, con
     if (cam == nullptr) {
         return false;
     }
-    ScnObjCam::RENDER_INFO* const& info = &(cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value;
-    const mm::Mat44& view = info->m_transform.pad_B0;
+    const mm::Mat44& view = (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_transform.pad_B0;
     mm::Vec3 p = pos;
     float z = p.x * view.m[0][2] + p.y * view.m[1][2] + p.z * view.m[2][2] + view.m[3][2];
     if (::fabsf(z) < 1e-6f) {
+        out.x = static_cast<float>((cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_size.x) * 0.5f;
+        out.y = static_cast<float>((cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_size.y) * 0.5f;
+        out.z = 0.0f;
         return false;
     }
     float y = p.x * view.m[0][1] + p.y * view.m[1][1] + p.z * view.m[2][1] + view.m[3][1];
     float x = p.x * view.m[0][0] + p.y * view.m[1][0] + p.z * view.m[2][0] + view.m[3][0];
-    if (z >= -info->m_near) {
+    if (z >= -(cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_near) {
         result = false;
     } else {
         result = true;
     }
-    const mm::Mat44& proj = info->m_frustum;
-    float px = proj.m[0][0] * x + y * proj.m[1][0] + z * proj.m[2][0] + proj.m[3][0];
+    const mm::Mat44& proj = (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_frustum;
+    float px = x * proj.m[0][0] + y * proj.m[1][0] + z * proj.m[2][0] + proj.m[3][0];
     float py = x * proj.m[0][1] + y * proj.m[1][1] + z * proj.m[2][1] + proj.m[3][1];
     float pz = x * proj.m[0][2] + y * proj.m[1][2] + z * proj.m[2][2] + proj.m[3][2];
     float pw = x * proj.m[0][3] + y * proj.m[1][3] + z * proj.m[2][3] + proj.m[3][3];
-    out.x = px / pw / info->m_aspect;
-    out.y = py / pw * info->m_aspect;
+    out.x = px / pw / (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_aspect;
+    out.y = py / pw * (cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_aspect;
     out.z = pz / pw;
-    out.x = (1.0f - out.x) * (static_cast<float>(info->m_size.x) * 0.5f);
-    out.y = (out.y + 1.0f) * (static_cast<float>(info->m_size.y) * 0.5f);
+    out.x = (1.0f - out.x) * (static_cast<float>((cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_size.x) * 0.5f);
+    out.y = (out.y + 1.0f) * (static_cast<float>((cpu ? cam->m_info.m_cpu : cam->m_info.m_render)->m_value.m_size.y) * 0.5f);
     return result;
 }
 
@@ -932,6 +934,65 @@ unsigned int Scn::thRenderKillTerminate(void* scn, void*) {
         pScn->m_renderDrSys = nullptr;
     }
     return 0;
+}
+
+bool ScnUtil::setPerspective(const Scn* scn, DebDraw* draw, const WinView* view) {
+    if (WorkCpu::getCurrentCPUID() == WorkCpu::getRenderCPUID()) {
+        if (view == nullptr) {
+            view = WinView::getView(true);
+        }
+    } else if (view == nullptr) {
+        view = scn->m_camMan->getView(-1);
+    }
+    ScnObjCam* cam = scn->m_camMan->getCam(view);
+    const ScnObjCam::RENDER_INFO& info =
+        (WorkCpu::getCurrentCPUID() == WorkCpu::getRenderCPUID() ? cam->m_info.m_render : cam->m_info.m_cpu)->m_value;
+    draw->setPerspective(info.m_fov * 0.0174532924f, info.m_near, info.m_far, info.m_transform.m_worldMat, nullptr);
+    return true;
+}
+
+ScnObjCam* Scn::getCam(int index) {
+    if (index == -1 && WorkCpu::getCurrentCPUID() == WorkCpu::getRenderCPUID()) {
+        ScnObjCam* cam = m_camMan->getCam(WinView::getView(true));
+        if (cam != nullptr) {
+            return cam;
+        }
+    }
+    return m_camMan->getCam(index);
+}
+
+void Scn::tail() {
+    while (!m_addRenderCB.empty()) {
+        m_renderCB[m_renderCBNum] = m_addRenderCB.pop_front();
+        m_renderCBNum++;
+        for (int i = m_renderCBNum - 1; i > 0; i--) {
+            if (m_renderCB[i - 1].m_prio > m_renderCB[i].m_prio) {
+                RENDER_CB tmp = m_renderCB[i - 1];
+                m_renderCB[i - 1] = m_renderCB[i];
+                m_renderCB[i] = tmp;
+            }
+        }
+    }
+    while (!m_removeRenderCB.empty()) {
+        if (m_renderCBNum > 0) {
+            IScnRender* render = m_removeRenderCB.front().m_render;
+            for (int i = 0; i < m_renderCBNum; i++) {
+                if (m_renderCB[i].m_render == render) {
+                    for (int j = i; j < m_renderCBNum - 1; j++) {
+                        m_renderCB[j] = m_renderCB[j + 1];
+                    }
+                    m_renderCBNum--;
+                    break;
+                }
+            }
+        }
+        m_removeRenderCB.pop();
+    }
+    m_pool->tail();
+    if (m_renderDrSys != nullptr) {
+        m_renderDrSys->tail();
+    }
+    m_moved = false;
 }
 
 }  // namespace ml

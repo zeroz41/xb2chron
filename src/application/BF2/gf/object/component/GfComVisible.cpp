@@ -20,7 +20,8 @@ void GfComVisible::setup(const SetupInfo& info) {
     m_visible = fw::VisibleObject::create(visibleInfo, getAllocator(ALLOCATOR(0)));
     GfComTransform* transform = m_owner->getComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     if (transform != nullptr) {
-        m_visible->m_frame = transform->m_childFrame.get() == nullptr ? transform->m_frame : transform->m_childFrame;
+        fw::VisibleObject* visible = m_visible;
+        visible->m_frame = transform->getFrame();
     }
 }
 

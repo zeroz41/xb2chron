@@ -1060,6 +1060,49 @@ void GfPlayComSalvage::end() {
     }
 }
 
+bool GfPlayComSalvage::update(const fw::UpdateInfo& info, bool flag) {
+    switch (m_step) {
+    case 0:
+        if (--m_wait > 0) {
+            return false;
+        }
+        if (GfSequentialPlay::isSequenceSpecialAction() || GfPause::isPause(64)) {
+            return true;
+        }
+        if (gmk::GmkSalvage* salvage = static_cast<gmk::GmkSalvage*>(gmk::getBindedGmkInst(m_handle))) {
+            unsigned short cond = salvage->getBdatInfo()->m_condition;
+            if (cond != 0 && GfGameCond::hasEnvCondition(cond)) {
+                m_wait = 45;
+                m_step = 1;
+                return false;
+            }
+            m_step = 2;
+            GfGameSalvage::startSalvage(m_handle);
+            return false;
+        }
+        return true;
+    case 1:
+        if (--m_wait > 0) {
+            return false;
+        }
+        if (!GfObjUtil::isValid(m_handle)) {
+            return true;
+        }
+        m_step = 2;
+        GfGameSalvage::startSalvage(m_handle);
+        return false;
+    case 2:
+        if (flag) {
+            GfGameSalvage::cancelSalvage();
+        } else if (!GfGameSalvage::isStateWait()) {
+            return false;
+        }
+        GfGameSpeed::setSalvageSpeed(1.0f);
+        return true;
+    }
+    return false;
+}
+
 GfPlayComSalvage::GfPlayComSalvage(GF_OBJ_HANDLE* handle) : GfPlayCom(25, false), m_handle(handle), m_wait(3), m_step(0) {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         m_pause = scene->createPlayerPause();
@@ -1461,6 +1504,18 @@ void GfPlayComStartChallengeBattle::start() {
 
 void GfPlayComStartChallengeBattle::end() { GfEvent::removeEventCallback(this); }
 
+bool GfPlayComStartChallengeBattle::update(const fw::UpdateInfo& info, bool flag) {
+    if (flag) {
+        return true;
+    }
+    if (GfGameArena* arena = mm::mtl::PtrSingleton<GfGameArena>::sys()) {
+        if (arena->isPlayEvent()) {
+            return true;
+        }
+    }
+    return m_mapjumped;
+}
+
 void GfPlayComStartChallengeBattle::gevMapjump(GEV gev, const MapjumpCallbackInfo& info) {
     if (gev == 2) {
         m_mapjumped = true;
@@ -1772,6 +1827,21 @@ void GfPlayComCollect::end() {
     if (GfGameScene* scene = mm::mtl::PtrSingleton<GfGameScene>::sys()) {
         scene->destroyPlayerPause(m_pause);
     }
+}
+
+bool GfPlayComCollect::update(const fw::UpdateInfo& info, bool flag) {
+    if (flag) {
+        return true;
+    }
+    if (!GfFieldCollect::get()->m_isUIEnd) {
+        return false;
+    }
+    if (GfObj* obj = GfObjUtil::getObj(GfGameManager::getControlMover())) {
+        if (strcmp(obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->getStateName(AnimLayer(0)), "S_idle") != 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 GfPlayComCollect::GfPlayComCollect(GF_OBJ_HANDLE* handle) : GfPlayCom(26, false), m_handle(handle) {

@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/GfMenuObjBlEquip.h"
 #include "classes/gf/GfMenuObjBlEquip/ItemSelectListener.h"
 #include "classes/gf/GfMenuObjBlEquip/MainListener.h"

@@ -37,16 +37,8 @@ public:
     static void setupMain(ui::UIObjectAcc& acc) {
         GfMenuHanaAdapter::createFromReferenceIndex(acc.searchChild("TXT_hplist_etnum"), 0, 0, true);
     }
-    static int setFadeIn(unsigned int handle, unsigned int type) {
-        int ctrl = GfMenuObjUtil::setCommonFadeIn(handle, 1, type);
-        GfMenuObject::hookCtrlEvent(handle, ctrl);
-        return ctrl;
-    }
-    static int setFadeOut(unsigned int handle, unsigned int type) {
-        int ctrl = GfMenuObjUtil::setCommonFadeOut(handle, 2, type);
-        GfMenuObject::hookCtrlEvent(handle, ctrl);
-        return ctrl;
-    }
+    static int setFadeIn(unsigned int handle, unsigned int type);
+    static int setFadeOut(unsigned int handle, unsigned int type);
     static void sendEvent(unsigned int handle, unsigned int type, unsigned int param) {
         ui::EventData event;
         event.m_type = type;

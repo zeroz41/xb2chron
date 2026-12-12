@@ -25,7 +25,7 @@ public:
           m_reserved508(0), m_gpuRender(false), m_renderPass(0), m_stateFlags(0),
           m_ctlFlags(0), m_ctlFlags2(0), m_aabbMax(0.5f, 0.5f, 0.5f), m_aabbMin(-0.5f, -0.5f, -0.5f),
           m_center(0.0f, 0.0f, 0.0f), m_extent(1.0f, 1.0f, 1.0f), pad_150(0.0f, 0.0f, 0.0f), m_length(0.0f), pad_164(0),
-          m_mdlFlags(0), pad_16A(0), pad_16B(0), m_nodeMax(0), pad_182(0), m_rimBloomFade(0), pad_188(0) {}
+          m_mdlFlags(0), pad_16A(0), m_gpuRenderHoldCnt(0), m_nodeMax(0), pad_182(0), m_rimBloomFade(0), pad_188(0) {}
 
     void updateMpfMatUniformBlock();
     // Writes the material's stock variables (s_pStockMaterial) into its uniform block and sets m_renderPass from
@@ -190,7 +190,7 @@ public:
     // the original's)
     unsigned short m_mdlFlags;  // unsigned: DrMdoCtlNom::shadowRender reads it with ldrh where a short gave ldrsh
     unsigned char pad_16A;
-    unsigned char pad_16B;
+    unsigned char m_gpuRenderHoldCnt;  // 0x16B: dispOffUpdate clears it (name is not the original's)
     unsigned char pad_16C[0x4];
     // 0x170, the DrMdoShdSetShadow *Inst setters bind it while m_bindFlags[0] bit 1 is set (the name is not the
     // original's)

@@ -9,11 +9,7 @@ namespace cloud {
 // table 0x7100B7A178. Member names are not the original's.
 class CloudObjFlow : public ::cloud::CloudObj {
 public:
-    // inline: CloudObjMan::createFlow builds it in place (the symbols name no out-of-line copy)
-    CloudObjFlow() {
-        m_flowUniform.createUniform(CLOUD_UNIFORM_FLOW_0, 1);
-        m_flowUniform2.createUniform(CLOUD_UNIFORM_FLOW_1, 1);
-    }
+    CloudObjFlow();
     virtual ~CloudObjFlow();  // slot 0
     virtual void update();  // slot 2
     virtual void alphaRender();  // slot 3

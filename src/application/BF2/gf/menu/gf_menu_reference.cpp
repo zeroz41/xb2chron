@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/GfMenuReference.h"
 #include "classes/gf/GfMenuEnemyList.h"
 #include "classes/gf/GfAllocator.h"

@@ -169,8 +169,8 @@ public:
     // set while the enemy is counted in its sensor's battle lock (GmkBattleLock::m_enemyCount); update counts it in and
     // out, the destructor takes it out
     bool pad_54e0;
-    bool pad_54e1;  // StateFieldWalk::leave clears it
-    bool pad_54e2;  // reqChangeBattleAfterIdle sets it
+    bool m_waitBattleInWalk;  // StateFieldWalk::leave clears it (the name is not the original's)
+    bool m_reqChangeBattleAfterIdle;  // reqChangeBattleAfterIdle sets it (the name is not the original's)
     // set by reqChangeBattle (the name is not the original's)
     bool m_reqChangeBattle;
     bool pad_54e4;  // recieveMessage sets it on message 0x1000044 (before the damage it hands its sender)
@@ -183,9 +183,9 @@ public:
     unsigned char pad_5501;  // bit 0 / 1: the alpha updateWeapon gives that weapon object is 1 (else 0)
     unsigned char pad_5502[0x2];
     // gmk::GmkEnemyInstsWaveExtension::setBattleStateEnemy asks for battle (reqChangeBattle) while it is above 0, else
-    // sets state 0 (setStateId)
-    float pad_5504;
-    int pad_5508;  // setStateId clears it on entering battle
+    // sets state 0 (setStateId; the name is not the original's)
+    float m_battleDelayDuration;
+    float m_battleDelayTimer;  // setStateId clears it on entering battle (the name is not the original's)
     bool pad_550c;  // zeroed by the constructor; gmk::GmkEnemyInstsWaveExtension::setBattleStateEnemy sets it
     bool pad_550d;  // onPopped: set for pop action types 5 and 6
 };

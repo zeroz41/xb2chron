@@ -32,7 +32,7 @@
 
 namespace gf {
 
-GfMenuObject::GfMenuObject(unsigned int handle) : m_handle(handle), m_stateFlags(0) {}
+GfMenuObject::GfMenuObject(unsigned int handle) : m_handle(handle), m_stateFlags(0), m_fsLayer(0) {}
 
 GfMenuObject::~GfMenuObject() {
     ;  // the body stores the table only

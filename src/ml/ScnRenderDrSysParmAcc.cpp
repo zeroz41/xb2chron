@@ -607,7 +607,7 @@ ScnObjIBL* ScnRenderDrSys::createIBL(Scn* scn, const void* res, int view) { retu
 
 void ScnRenderDrSys::createEnvColi(Scn* scn, const void* res, int view) { ScnObjEnvColiDr::create(scn, res, view); }
 
-inline ScnRenderDrSys::ScnRenderDrSys(Scn* scn) : ScnRender(scn) {
+ScnRenderDrSys::ScnRenderDrSys(Scn* scn) : ScnRender(scn) {
     m_drMan = new (scn->m_allocHandle, nullptr, 0) DrMan(scn);
 }
 

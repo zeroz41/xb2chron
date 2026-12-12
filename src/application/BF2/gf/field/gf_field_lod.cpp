@@ -26,6 +26,10 @@
 #include "effect/SendParam.h"
 #include "mm/mtl/FixStr.h"
 #include "idcoli/IDColiParms.h"
+#include "classes/ml/Scn.h"
+#include "ml/ScnRenderDrSysParmAcc.h"
+#include "classes/fw/ColiManager.h"
+#include "gf/GfObjAcc.h"
 
 namespace gf {
 
@@ -409,6 +413,35 @@ void GfFieldLod::BdatInfo::create(unsigned short bdatId) {
         column.format("Condition%d", i + 1);
         cond.m_gameCond = Bdat::getValCheck(fp, column.m_str, bdatId, 2);
     }
+}
+
+void GfFieldLod::setFade(int bdatId, bool visible, bool immediate) {
+    GfGameFlag::setLocal(1, bdatId - m_idTop + 0x9230, visible);
+    if (!isColiAnimCreated()) {
+        return;
+    }
+    unsigned short lodId = m_lodIds[bdatId - m_idTop];
+    float time = 0.0f;
+    BdatInfo* info = _findBdatInfo(bdatId);
+    if (info != nullptr) {
+        if (!m_updating) {
+            info->dirtyCache();
+        }
+        if (!immediate) {
+            time = visible ? info->m_fadeInTime : info->m_fadeOutTime;
+        }
+    }
+    m_coliAnim.setFade(lodId, visible, time);
+}
+
+void GfFieldLod::setPlaySpeed(int bdatId, float speed) {
+    if (!m_updating) {
+        BdatInfo* info = _findBdatInfo(bdatId);
+        if (info != nullptr) {
+            info->dirtyCache();
+        }
+    }
+    m_coliAnim.setPlaySpeed(m_lodIds[bdatId - m_idTop], speed);
 }
 
 bool GfFieldLod::setAnimReverse(int bdatId, bool reverse, bool immediate) {

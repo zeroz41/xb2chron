@@ -21,7 +21,7 @@ public:
     // its kind (TGmkList::getGmkType returns it; the name is not the original's)
     static const gmk::GmkType TYPE = gmk::GmkType(0x31);
     // 0x48..0x50: padding (neither stored nor copied by the Vector instances)
-    GmkPhantomSimple m_phantom;  // 0x50 (the name is not the original's); size 0xb0 from TGmkList::getInst's stride
+    mutable GmkPhantomSimple m_phantom;  // 0x50 (the name is not the original's); size 0xb0 from TGmkList::getInst's stride
 };
 }  // namespace gmk
 

@@ -322,7 +322,8 @@ bool IDColiGrandObj::testLine(IDColiResult& result, const IDColiInput& input) {
 bool IDColiGrandTree::isLineAaBb(const float* max, const float* min) {
     if (isAaBbToAaBb(max, min)) return true;
     const IDColiInput* input = m_input;
-    mm::Vec3 half = (mm::Vec3(max[0], max[1], max[2]) - mm::Vec3(min[0], min[1], min[2])) * 0.5f;
+    mm::Vec3 half(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+    half *= 0.5f;
     mm::Vec3 center = mm::Vec3(min[0], min[1], min[2]) + half;
     mm::Vec3 d = input->m_lineCenter - center;
     const mm::Vec3& w = input->m_lineHalf;
@@ -334,6 +335,44 @@ bool IDColiGrandTree::isLineAaBb(const float* max, const float* min) {
 
 bool IDColiGrandTree::instLineHit(unsigned int index) {
     return instLineHitParts(&m_work->m_posData[index], &m_work->m_posInfo[index]);
+}
+
+bool IDColiGrandTree::treeHitEnd(unsigned int index) {
+    const wrkIDCmfWork::CellBox& box = m_work->m_cellBoxes[index];
+    if ((this->*m_isAaBb)(&box.m_max.x, &box.m_min.x)) {
+        return false;
+    }
+    const wrkIDCmfWork::Cell& cell = m_work->m_cells[index];
+    const unsigned short* indices =
+        reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(m_work->m_data) + cell.m_offset);
+    unsigned int count = cell.m_meshNum;
+    if (count != 0) {
+        unsigned int mesh = m_work->m_meshBases[cell.m_meshTable] + *indices++;
+        do {
+            if ((this->*m_mesh)(mesh++)) {
+                return true;
+            }
+        } while (--count != 0);
+    }
+    count = cell.m_instNum;
+    if (count != 0) {
+        unsigned int inst = m_work->m_instBases[cell.m_instTable] + *indices++;
+        do {
+            if ((this->*m_instHit)(inst++)) {
+                return true;
+            }
+        } while (--count != 0);
+    }
+    count = cell.m_cellNum;
+    if (count != 0) {
+        unsigned int child = m_work->m_cellBases[cell.m_cellTable] + *indices;
+        do {
+            if ((this->*m_treeHit)(child++)) {
+                return true;
+            }
+        } while (--count != 0);
+    }
+    return false;
 }
 
 bool IDColiGrandObj::coliCallCheck(bool (IDColiGrandTree::*parts)(const IDCmfPosData* posData,
@@ -367,7 +406,8 @@ bool IDColiGrandTree::instLineHitParts(const IDCmfPosData* posData, const IDCmfP
     if (isLineAaBb(&posData->m_max.x, &posData->m_min.x)) return false;
     const IDColiInput* input = m_input;
     if (input->m_instSizeMin != 0.0f) {
-        mm::Vec3 half = (posData->m_max - posData->m_min) * 0.5f;
+        mm::Vec3 half = posData->m_max - posData->m_min;
+        half *= 0.5f;
         if (half.dot(half) <= input->m_instSizeMin) return false;
     }
     const IDCmfPosData* instPosData = m_instPosData;
@@ -380,10 +420,10 @@ bool IDColiGrandTree::instLineHitParts(const IDCmfPosData* posData, const IDCmfP
     m_stock = m_stockInst;
     m_vecotr = m_vecotrInst;
     bool hit = (this->*m_treeHit)(m_work->m_trees[posInfo->m_tree].m_index);
-    m_input = input;
-    m_instPosData = instPosData;
     m_stock = stock;
     m_vecotr = vecotr;
+    m_input = input;
+    m_instPosData = instPosData;
     return hit;
 }
 
@@ -459,7 +499,8 @@ bool IDColiGrandTree::instRayHitParts(const IDCmfPosData* posData, const IDCmfPo
     if (isLineAaBb(&posData->m_max.x, &posData->m_min.x)) return false;
     const IDColiInput* input = m_input;
     if (input->m_instSizeMin != 0.0f) {
-        mm::Vec3 half = (posData->m_max - posData->m_min) * 0.5f;
+        mm::Vec3 half = posData->m_max - posData->m_min;
+        half *= 0.5f;
         if (half.dot(half) <= input->m_instSizeMin) return false;
     }
     const IDCmfPosData* instPosData = m_instPosData;
@@ -472,10 +513,10 @@ bool IDColiGrandTree::instRayHitParts(const IDCmfPosData* posData, const IDCmfPo
     m_stock = m_stockInst;
     m_vecotr = m_vecotrInst;
     bool hit = (this->*m_treeHit)(m_work->m_trees[posInfo->m_tree].m_index);
-    m_input = input;
-    m_instPosData = instPosData;
     m_stock = stock;
     m_vecotr = vecotr;
+    m_input = input;
+    m_instPosData = instPosData;
     return hit;
 }
 
@@ -524,7 +565,8 @@ bool IDColiGrandTree::instSphereHitParts(const IDCmfPosData* posData, const IDCm
     if (isAaBbToAaBb(&posData->m_max.x, &posData->m_min.x)) return false;
     const IDColiInput* input = m_input;
     if (input->m_instSizeMin != 0.0f) {
-        mm::Vec3 half = (posData->m_max - posData->m_min) * 0.5f;
+        mm::Vec3 half = posData->m_max - posData->m_min;
+        half *= 0.5f;
         if (half.dot(half) <= input->m_instSizeMin) return false;
     }
     const IDCmfPosData* instPosData = m_instPosData;
@@ -537,10 +579,10 @@ bool IDColiGrandTree::instSphereHitParts(const IDCmfPosData* posData, const IDCm
     m_input = &instInput;
     m_instPosData = posData;
     bool hit = (this->*m_treeHit)(m_work->m_trees[posInfo->m_tree].m_index);
-    m_input = input;
-    m_instPosData = instPosData;
     m_stock = stock;
     m_vecotr = vecotr;
+    m_input = input;
+    m_instPosData = instPosData;
     return hit;
 }
 
@@ -590,7 +632,8 @@ bool IDColiGrandTree::instCapsuleHitParts(const IDCmfPosData* posData, const IDC
     if (isAaBbToAaBb(&posData->m_max.x, &posData->m_min.x)) return false;
     const IDColiInput* input = m_input;
     if (input->m_instSizeMin != 0.0f) {
-        mm::Vec3 half = (posData->m_max - posData->m_min) * 0.5f;
+        mm::Vec3 half = posData->m_max - posData->m_min;
+        half *= 0.5f;
         if (half.dot(half) <= input->m_instSizeMin) return false;
     }
     const IDCmfPosData* instPosData = m_instPosData;
@@ -603,10 +646,10 @@ bool IDColiGrandTree::instCapsuleHitParts(const IDCmfPosData* posData, const IDC
     m_stock = m_stockInst;
     m_vecotr = m_vecotrInst;
     bool hit = (this->*m_treeHit)(m_work->m_trees[posInfo->m_tree].m_index);
-    m_input = input;
-    m_instPosData = instPosData;
     m_stock = stock;
     m_vecotr = vecotr;
+    m_input = input;
+    m_instPosData = instPosData;
     return hit;
 }
 

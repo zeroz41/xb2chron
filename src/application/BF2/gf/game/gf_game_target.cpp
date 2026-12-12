@@ -611,7 +611,7 @@ void GfGameTarget::StateBattleTarget::update(GfGameTarget* owner, const fw::Upda
     }
     SearchList* list = GfGameSearchObj::getObj(owner->m_enemySearch);
     if (isLostTarget(owner->m_target)) {
-        if (!owner->setTargetNearestEnemyBattle(*list) && btl::SirenBattleManager::get()->pad_1cb) {
+        if (!owner->setTargetNearestEnemyBattle(*list) && btl::SirenBattleManager::get()->m_isSirenBattleRunning) {
             owner->resetTarget();
         }
         if (btl::ChallengeBattleManager::get()->IsProc()) {

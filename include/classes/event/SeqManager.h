@@ -144,7 +144,9 @@ public:
     public:
         virtual ~end_change() {}  // slot 0 (inline: its D0 is in the unit's inline tail)
         virtual int update(event::ICmd::Param const&);  // slot 3
-        unsigned char pad_8[0x8];
+        // true once playEventSkip has been triggered for this command (the name is not the original's)
+        bool m_done;  // 0x8
+        unsigned char pad_9[0x7];
     };
     // table 0x7100B3EAA8
     class end_eff : public ::event::ICmd {
@@ -161,11 +163,13 @@ public:
     // table 0x7100B3EB18
     class end_wait : public ::event::ICmd {
     public:
-        end_wait() : pad_8(0), pad_c(0) {}
+        end_wait() : m_ready(false), m_waitFrame(0) {}
         virtual ~end_wait() {}  // slot 0 (inline: its D0 is in the unit's inline tail)
         virtual int update(event::ICmd::Param const&);  // slot 3
-        unsigned char pad_8;
-        unsigned int pad_c;
+        // true once SeqManager::OnEventProc(12) signals end wait; m_waitFrame counts frames after script/mem idle;
+        // the names are not the original's
+        bool m_ready;
+        int m_waitFrame;
     };
     // table 0x7100B3EDF0
     class end_areajump : public ::event::ICmd {

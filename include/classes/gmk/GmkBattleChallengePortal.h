@@ -15,7 +15,7 @@ class GmkBattleChallengePortalGob;
 
 class GmkBattleChallengePortal : public ::gmk::AGmkBase {
 public:
-    GmkBattleChallengePortal() {}  // inline, user-provided: the defaults are stored by Vector<T>::resize/extend, no zero fill
+    GmkBattleChallengePortal();  // out of line: Vector<T>::resize/extend calls it
     // the overrides its table holds
     virtual ~GmkBattleChallengePortal() { dispose(); }  // slot 0 (~GmkBattleChallengePortal)
     virtual gmk::GmkType getGmkType() const;  // slot 2 (getGmkType)
@@ -55,15 +55,15 @@ public:
     // openPortal (gmk.openPortal) waits while it answers false. It installs seqOpen and seqFinish.
     static bool openPortal();
     // the step update calls while the gimmick is valid (the name is not the original's)
-    void (GmkBattleChallengePortal::*m_seq)(float dt) = &GmkBattleChallengePortal::seqValidateResHandle;
+    void (GmkBattleChallengePortal::*m_seq)(float dt) = nullptr;
     // fields: size from the stride 0x80: Vector<GmkBattleChallengePortal>::resize resize
     // 0x58: seqValidateResHandle searches "ex_portal_01" and "ex_portal_02" in the field's effect pack; createEffect
     // indexes it (the name is not the original's)
     void* m_portalEffect[2] = {nullptr, nullptr};
     // 0x68: the effects createEffect creates from m_portalEffect, by the same index; disposeGobInst kills or fades
     // them out (the name is not the original's)
-    unsigned int m_effectHandle[2] = {0, 0};
-    gf::GF_OBJ_HANDLE* m_gob = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);  // 0x70: dispose destroys it unless it is -1 (the name is not the original's)
+    unsigned int m_effectHandle[2];
+    gf::GF_OBJ_HANDLE* m_gob;  // 0x70: dispose destroys it unless it is -1 (the name is not the original's)
     float m_timer = 0.0f;  // 0x78: seqOpen sets it from BDAT table 0x7B's member 0 at row 0x55; seqWait counts it down (the name is not the original's)
     // the data ends here: Vector<T>::expand's implicit copy copies up to it; the rest is alignment
 

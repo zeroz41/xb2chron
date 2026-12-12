@@ -192,18 +192,14 @@ void NvmshResMan::update() {
         resourceNaviUpdate();
     }
     if (!(m_flags & 0xf0000)) {
-        NvmshResMemObj* obj = m_memMan->m_usedList.m_head;
-        while (obj != nullptr) {
-            bool used = obj->m_flags & 1;
-            NvmshResMemObj* next = obj->m_next;
-            if (!used) {
-                if (next != nullptr) {
+        for (NvmshResMemObj* obj = m_memMan->m_usedList.m_head; obj != nullptr; obj = obj->m_next) {
+            if (!(obj->m_flags & 1)) {
+                if (obj->m_next != nullptr) {
                     obj->m_flags |= 2;
                     m_flags |= 0x10;
                 }
                 break;
             }
-            obj = next;
         }
     }
 }
@@ -346,6 +342,55 @@ void NvmshResMan::resInfoUpdate(const mm::Vec3& pos, bool flag, const mm::Vec3& 
     }
     m_calcInfo->m_worldHead = m_worldHead;
     calcNaviObjUpdate();
+}
+
+void NvmshResMan::calcNaviObjUpdate() {
+    for (int i = 0; i < 26; i++) {
+        NvmshResData* data = &m_resData[i];
+        data->update(m_memMan);
+        if (!(data->m_flags & 1)) {
+            if (!(data->m_flags & 2)) {
+                m_freeData[m_freeNum] = data;
+                m_freeNum++;
+            }
+        } else if (!(data->m_flags & 6)) {
+            NvmshResObj* obj = &data->m_navi[0];
+            if (obj->m_res != nullptr) {
+                const NvmshResObj::Head* head = obj->m_head;
+                int dx = head->m_cellX - m_calcInfo->m_base.x;
+                int dy = head->m_cellY - m_calcInfo->m_base.y;
+                bool inRange = static_cast<unsigned int>(dx) < 5 && static_cast<unsigned int>(dy) < 5;
+                if (inRange) {
+                    int idx = dy * 5 + dx;
+                    m_calcTbl[0].m_mask |= 1 << idx;
+                    m_calcTbl[0].m_objs[idx] = &data->m_navi[0];
+                    m_calcTbl[0].m_ofs[idx] = m_calcTbl[0].m_total;
+                    m_calcTbl[0].m_total += head->m_workSize;
+                    m_calcTbl[1].m_mask |= 1 << idx;
+                    m_calcTbl[1].m_objs[idx] = &data->m_navi[1];
+                    m_calcTbl[1].m_ofs[idx] = m_calcTbl[1].m_total;
+                    m_calcTbl[1].m_total += head->m_workSize;
+                }
+                if ((m_flags & 0x04000000) && head->m_cellX == m_calcInfo->m_target.x &&
+                    head->m_cellY == m_calcInfo->m_target.y) {
+                    m_calcTbl[0].m_targetObj = &data->m_navi[0];
+                    m_calcTbl[1].m_targetObj = &data->m_navi[1];
+                    inRange = true;
+                }
+                if (inRange) {
+                    data->m_flags |= 0x10;
+                }
+            }
+        }
+    }
+    m_calcTbl[0].m_alignTotal = m_calcTbl[0].m_total;
+    if (m_calcTbl[0].m_alignTotal & 0x1f) {
+        m_calcTbl[0].m_alignTotal = (m_calcTbl[0].m_alignTotal & ~0x1f) + 0x20;
+    }
+    m_calcTbl[1].m_alignTotal = m_calcTbl[1].m_total;
+    if (m_calcTbl[1].m_alignTotal & 0x1f) {
+        m_calcTbl[1].m_alignTotal = (m_calcTbl[1].m_alignTotal & ~0x1f) + 0x20;
+    }
 }
 
 void NvmshResMan::calcConectInfoUpdate(const _NvMhAllWorldHead* head, const _NvMhAllWrdConectHead* conect) {
@@ -588,6 +633,35 @@ bool NvmshUtil::getSubLineToLine(const mm::Vec3& pos, const mm::Vec3& dir, const
     }
     float t = (dir.x * pz - dir.z * px) / cross;
     return !(t < min) && !(t > max);
+}
+
+bool NvmshUtilColi::treeWayPoint(const _NvMhWayPointTree* tree) {
+    if (tree->m_maxX < m_min.x) return false;
+    if (tree->m_minX > m_max.x) return false;
+    if (tree->m_maxZ < m_min.z) return false;
+    if (tree->m_minZ > m_max.z) return false;
+    if (tree->m_maxY < m_min.y) return false;
+    if (tree->m_minY > m_max.y) return false;
+    const unsigned short* indices = reinterpret_cast<const unsigned short*>(m_treeWork[4]) + tree->m_wpOfs;
+    int wpNum = tree->m_wpNum;
+    if (wpNum != 0) {
+        do {
+            if (checkWayPoint(*indices)) {
+                return true;
+            }
+            indices++;
+        } while (--wpNum != 0);
+    }
+    int childNum = tree->m_childNum;
+    if (childNum != 0) {
+        do {
+            const _NvMhWayPointTree* nodes = reinterpret_cast<const _NvMhWayPointTree*>(m_treeWork[3]);
+            if (treeWayPoint(&nodes[*indices++])) {
+                return true;
+            }
+        } while (--childNum != 0);
+    }
+    return false;
 }
 
 NvmshUtilConect::NvmshUtilConect() : m_running(false) {}

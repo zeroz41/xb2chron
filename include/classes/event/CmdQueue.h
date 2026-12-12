@@ -58,10 +58,7 @@ void CmdQueue<T0, T1>::update() {
     unsigned int running = 0;
     unsigned int i = 0;
     CmdItem* it = m_items.begin();
-    while (true) {
-        if (it == m_items.end() || it->m_wait > 0) {
-            break;
-        }
+    while (it != m_items.end() && it->m_wait <= 0) {
         if (running > i) {
             ++it;
             i++;
@@ -71,17 +68,17 @@ void CmdQueue<T0, T1>::update() {
         if (it->m_count != 0x7fffffff) {
             it->m_count++;
         }
-        if (result == 2) {
-            ++it;
-            running++;
-            i++;
+        if (result == 0) {
+            break;
         } else if (result == 1) {
             it->m_cmd->term();
             m_items.erase(it);
             i = 0;
             it = m_items.begin();
-        } else if (result == 0) {
-            break;
+        } else if (result == 2) {
+            ++it;
+            running++;
+            i++;
         }
     }
     for (unsigned int j = 0; j < m_items.size(); j++) {

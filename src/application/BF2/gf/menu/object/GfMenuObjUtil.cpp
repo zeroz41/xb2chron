@@ -1217,6 +1217,25 @@ bool GfMenuObjUtil::isBladeSelectable(unsigned int blade, const GfMenuBladeList*
     return true;
 }
 
+bool GfMenuObjUtil::isBladeReleasable(unsigned int blade, const GfMenuBladeList* list) {
+    if (!isBladeSelectable(blade, list)) {
+        return false;
+    }
+    if (GfDataBlade::isReleaseLock(blade)) {
+        return false;
+    }
+    if (GfDataBlade::isBladeLock(blade)) {
+        return false;
+    }
+    if (GfDataBlade::getStartCommonBlade() == blade) {
+        return false;
+    }
+    if (GfDataBlade::getCreator(blade) == 1 && isBladeLastOne(blade, nullptr)) {
+        return false;
+    }
+    return true;
+}
+
 bool GfMenuObjUtil::isBladeLastOne(unsigned int blade, const GfMenuBladeList* list) {
     mm::mtl::FixedVector<unsigned short, 422> blades;
     GfDataBlade::getListParty(blades);
@@ -1254,6 +1273,30 @@ bool GfMenuObjUtil::isBladeLastOne(unsigned int blade, const GfMenuBladeList* li
         }
     }
     return count < 2;
+}
+bool GfMenuObjUtil::isBladeLastOneInSlot(unsigned int blade, const GfMenuBladeList* list) {
+    mm::mtl::FixedVector<unsigned short, 422> blades;
+    unsigned int driver = GfDataBlade::getSetDriver(blade);
+    if (driver == 0) {
+        return false;
+    }
+    GfMenuBladeList::getBladeFromDriver(driver, blades, false);
+    if (list != nullptr && !blades.empty()) {
+        for (mm::mtl::FixedVector<unsigned short, 422>::iterator it = blades.begin(); it != blades.end();) {
+            unsigned short b = *it;
+            bool advance = true;
+            for (unsigned int i = 0; i < static_cast<unsigned int>(list->getSize()); i++) {
+                if (list->getContents(i).m_blade == b) {
+                    it = blades.erase(it);
+                    advance = false;
+                }
+            }
+            if (advance) {
+                ++it;
+            }
+        }
+    }
+    return blades.size() < 2;
 }
 unsigned int GfMenuObjUtil::getBladeRank(unsigned int blade) {
     if (isScenarioBlade(blade) || GfDataBlade::isRareBlade(blade)) {
@@ -2031,12 +2074,13 @@ void GfMenuObjUtil::placeObjectH(ui::UISelectObjList* list, const mm::Pnt<short>
 void GfMenuObjUtil::placeObjectHLeft(unsigned int handle, const char* format, unsigned int count,
                                      const mm::Pnt<short>& left, unsigned int width) {
     mm::mtl::FixStr<32> name;
-    unsigned int x = static_cast<unsigned short>(left.x);
+    short x = left.x;
     short y = left.y;
-    for (int i = 0; i < static_cast<int>(count); x += width) {
+    int offset = 0;
+    for (int i = 0; i < static_cast<int>(count); offset += width) {
         name.format(format, ++i);
         ui::UIObjectAcc acc(handle, name.m_str);
-        acc.setPosCenter(mm::Pnt<short>(x, y));
+        acc.setPosCenter(mm::Pnt<short>(x + offset, y));
     }
 }
 

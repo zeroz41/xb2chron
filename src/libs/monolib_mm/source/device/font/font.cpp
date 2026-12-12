@@ -145,11 +145,14 @@ FontSys::~FontSys() {}
 
 void* FontSys::destroy() {
     void* data = m_data;
+    if (data == nullptr) {
+        return nullptr;
+    }
     m_data = nullptr;
     delete m_head;
     for (;;) {
         Glyph* glyph = nullptr;
-        for (long i = TABLE_SIZE - 1; i >= 0; i--) {
+        for (int i = TABLE_SIZE - 1; i >= 0; i--) {
             if (m_table[i] != nullptr) {
                 Node** link = &m_table[i];
                 Node* node = *link;

@@ -446,6 +446,14 @@ GF_SCOM_HANDLE* SCOM_CREATE_PARTY_OBJ::createPos(const GfPartyPosInfo& posInfo, 
     return GfReqSmallCom::addRequest(request);
 }
 
+GF_SCOM_HANDLE* SCOM_CREATE_PARTY_OBJ::create(const GfMapjumpInfo& info) {
+#line 993
+    SCOM_CREATE_PARTY_OBJ* request =
+        new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_CREATE_PARTY_OBJ(SCOM_TYPE(22));
+    request->m_info = info;
+    return GfReqSmallCom::addRequest(request);
+}
+
 bool SCOM_DESTROY_PARTY_OBJ::exec(fw::UpdateInfo const&) {
     if (!m_isDestroyed) {
         m_isDestroyed = true;
@@ -2849,6 +2857,42 @@ GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createAchievementAll(unsigned int id) {
 
 GAME_VOICE_HANDLE* SCOM_FIELD_VOICE::createEngage(unsigned int id) {
     return GfFieldVoice::playVoice(ParamObj(4, id), CV_FIELD(36), 0, 0, CV_PRIO(1));
+}
+
+GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createChangeWeatherIra() {
+    if (GfGameManager::isBattle() || !GfGameManager::isGameTypeIra()) {
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+    }
+    mm::mtl::FixedVector<GF_OBJ_HANDLE*, 9> members;
+    getIraMember(members);
+    if (members.size() < 2) {
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+    }
+    while (members.size() > 2) {
+        int r = ml::mtRand(members.size());
+        int idx = 0;
+        for (mm::mtl::FixedVector<GF_OBJ_HANDLE*, 9>::iterator it = members.begin(); it != members.end(); ++it, ++idx) {
+            if (idx == r) {
+                members.erase(it);
+                break;
+            }
+        }
+    }
+    if (members.size() != 2) {
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+    }
+    if (ml::mtRand(100) < 50) {
+        GF_OBJ_HANDLE* tmp = members[0];
+        members[0] = members[1];
+        members[1] = tmp;
+    }
+    SCOM_FIELD_VOICE* request = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) SCOM_FIELD_VOICE(true);
+    if (request == 0) {
+        return reinterpret_cast<GF_SCOM_HANDLE*>(-1);
+    }
+    request->add(ParamObj(members[0]), CV_FIELD(37), CV_PRIO(1));
+    request->add(ParamObj(members[1]), CV_FIELD(38), CV_PRIO(1));
+    return GfReqSmallCom::addRequestParallel(request);
 }
 
 GF_SCOM_HANDLE* SCOM_FIELD_VOICE::createBadWeather() {

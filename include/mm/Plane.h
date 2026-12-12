@@ -9,7 +9,7 @@ namespace mm {
 // 0x20 apart, ScnObjCam::getPlaneGbl). The field and constructor names are not the original's.
 class Plane {
 public:
-    Plane() {}
+    Plane() : normal(Vec3::zero), d(0.0f) {}
     // through pos, facing normal (made length 1; one too short becomes zero), GfInfo::initialize's planes. The
     // normal is copied first and scaled in place (GfComEnvSensor::flushGroundSingle's register order needs it)
     Plane(const Vec3& normal, const Vec3& pos) : normal(normal) {

@@ -12,7 +12,7 @@ namespace ml {
 class ScnObjLightDrSys : public ::ml::ScnObjLight {
 public:
     // inline: create's copy is the only one (no symbol of its own); defined in ScnObjLightDrSys.cpp
-    inline ScnObjLightDrSys(ml::Scn* scn, const void* res, int view);
+    ScnObjLightDrSys(ml::Scn* scn, const void* res, int view);
     static ScnObjLightDrSys* create(ml::Scn* scn, const void* res, int view);  // ScnRenderDrSys::create* forward to it
     virtual ~ScnObjLightDrSys();  // slot 0
     virtual void apply();  // slot 4

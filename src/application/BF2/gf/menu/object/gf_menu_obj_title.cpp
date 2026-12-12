@@ -692,40 +692,38 @@ bool GfMenuObjTitle::seqInfoFadeOut(float deltaTime) {
 bool GfMenuObjTitle::seqInfoFadeIn(float deltaTime) {
     ui::UIObjectAcc list(m_handle, "LAY_ang_info_list");
     bool done = false;
-    if (m_confirmOpen) {
-        if (!GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(list.m_handle))) {
-            ui::UIObjectAcc info(m_handle, "LAY_ang_info");
-            GfMenuObject::enableInput(info.m_handle);
-            done = true;
+    if (!m_confirmOpen) {
+        if (m_infoDir == 0) {
+            GfMenuObjUtil::CtrlParam param;
+            param.m_time = 0.3f;
+            param.m_methods = 0x10000000;
+            param.m_motionLib = "cmn_fade_motion_lr";
+            param.m_motion = "fade_in_l";
+            param.m_setDefault = true;
+            GfMenuObjUtil::startCtrl(list.m_handle, param, nullptr);
+        } else {
+            GfMenuObjUtil::CtrlParam param;
+            param.m_time = 0.3f;
+            param.m_methods = 0x10000000;
+            param.m_motionLib = "cmn_fade_motion_lr";
+            param.m_motion = "fade_in_r";
+            param.m_setDefault = true;
+            GfMenuObjUtil::startCtrl(list.m_handle, param, nullptr);
         }
-        return done;
+        {
+            ui::UIObjectAcc title(m_handle, "TXT_ang_info_title");
+            GfMenuObjUtil::CtrlParam param;
+            param.m_time = 0.3f;
+            param.m_methods = 1;
+            GfMenuObjUtil::startCtrl(title.m_handle, param, nullptr);
+        }
+        m_confirmOpen = true;
+    } else if (!GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(list.m_handle))) {
+        ui::UIObjectAcc info(m_handle, "LAY_ang_info");
+        GfMenuObject::enableInput(info.m_handle);
+        done = true;
     }
-    if (m_infoDir == 0) {
-        GfMenuObjUtil::CtrlParam param;
-        param.m_time = 0.3f;
-        param.m_methods = 0x10000000;
-        param.m_motionLib = "cmn_fade_motion_lr";
-        param.m_motion = "fade_in_l";
-        param.m_setDefault = true;
-        GfMenuObjUtil::startCtrl(list.m_handle, param, nullptr);
-    } else {
-        GfMenuObjUtil::CtrlParam param;
-        param.m_time = 0.3f;
-        param.m_methods = 0x10000000;
-        param.m_motionLib = "cmn_fade_motion_lr";
-        param.m_motion = "fade_in_r";
-        param.m_setDefault = true;
-        GfMenuObjUtil::startCtrl(list.m_handle, param, nullptr);
-    }
-    {
-        ui::UIObjectAcc title(m_handle, "TXT_ang_info_title");
-        GfMenuObjUtil::CtrlParam param;
-        param.m_time = 0.3f;
-        param.m_methods = 1;
-        GfMenuObjUtil::startCtrl(title.m_handle, param, nullptr);
-    }
-    m_confirmOpen = true;
-    return false;
+    return done;
 }
 
 void GfMenuObjTitle::AnnounceListener::reciveEvent(const ui::EventData& event, unsigned int handle) {

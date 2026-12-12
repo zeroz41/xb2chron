@@ -12,16 +12,7 @@ namespace cloud {
 // table 0x7100B7A1B0. Member names are not the original's.
 class CloudObjMdl : public ::cloud::CloudObj {
 public:
-    // inline: CloudObjMan::createMdl builds it in place (the symbols name no out-of-line copy)
-    CloudObjMdl() {
-        m_mdlUniform0.createUniform(CLOUD_UNIFORM_MDL_0, 1);
-        m_mdlUniform.createUniform(CLOUD_UNIFORM_MDL, 1);
-        m_scroll.x = 0.0f;
-        m_scroll.y = 0.0f;
-        m_scroll.z = 0.0f;
-        m_param0 = 1.0f;
-        m_param1 = 2.0f;
-    }
+    CloudObjMdl();
     virtual ~CloudObjMdl();  // slot 0
     virtual void update();  // slot 2
     virtual void alphaRender();  // slot 3

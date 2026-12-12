@@ -38,28 +38,29 @@ void UITimerManager::update(const fw::UpdateInfo& info) {
         UITimer* timer = static_cast<UITimer*>(m_timers.getPtr(node.m_handle));
         if (timer != nullptr) {
             if (!UIUtil::isTerm(node.m_objHandle)) {
-                if (node.m_suspend) {
+                if (!node.m_suspend) {
+                    timer->update(info.m_deltaTime);
+                    if (!timer->isOver()) {
+                        ++it;
+                        continue;
+                    }
+                    node.m_count++;
+                    UIEventManager::EventInfo event;
+                    event.m_handle = node.m_objHandle;
+                    event.m_data.m_type = 0xB;
+                    event.m_data.m_param0 = node.m_eventId;
+                    event.m_data.m_param1 = node.m_count;
+                    UIEventManager::get()->pushObjectEvent(event);
+                    if (node.m_repeat) {
+                        timer->restart();
+                        ++it;
+                        continue;
+                    }
+                    timer->stop();
+                } else {
                     ++it;
                     continue;
                 }
-                timer->update(info.m_deltaTime);
-                if (!timer->isOver()) {
-                    ++it;
-                    continue;
-                }
-                node.m_count++;
-                UIEventManager::EventInfo event;
-                event.m_handle = node.m_objHandle;
-                event.m_data.m_type = 0xB;
-                event.m_data.m_param0 = node.m_eventId;
-                event.m_data.m_param1 = node.m_count;
-                UIEventManager::get()->pushObjectEvent(event);
-                if (node.m_repeat) {
-                    timer->restart();
-                    ++it;
-                    continue;
-                }
-                timer->stop();
             }
             m_timers.remove(node.m_handle);
             delete timer;

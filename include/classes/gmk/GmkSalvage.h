@@ -78,7 +78,7 @@ public:
     // the stores Vector<GmkSalvage>::resize (construct_n) makes in each element
     GmkSalvage()
         : m_seq(nullptr), m_gob(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_popDistSq(0.0f), pad_64(0.0f), m_eventLocator(nullptr),
-          pad_d0(false), pad_d1(false), pad_128(1), m_isTboxDepopPending(false) {}
+          pad_d0(false), pad_d1(false), m_isDisp(true), m_isTboxDepopPending(false) {}
     virtual ~GmkSalvage() { dispose(); }  // slot 0
     const BdatInfo* getBdatInfo() const { return static_cast<const BdatInfo*>(m_createInfo.m_bdatInfo); }
     virtual gmk::GmkType getGmkType() const;  // slot 2
@@ -131,7 +131,7 @@ public:
     bool pad_d0;  // disposeRaffle does its work only when it is set, then clears it and pad_d1
     bool pad_d1;  // seqUpdatePopDepop goes through m_enemyLocators only when it is set
     RaffleResult m_raffleResult;  // 0xD8
-    unsigned char pad_128;  // 1 when constructed
+    bool m_isDisp;  // 0x128: true when constructed (the name is not the original's)
     // GmkSalvageLocator::syncDepopTboxes sets it to 1, its dispose sets it too; update then disposes the objects of
     // m_tboxLocators and clears it (tested as a bool; the name is not the original's)
     bool m_isTboxDepopPending;

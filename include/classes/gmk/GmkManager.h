@@ -152,7 +152,7 @@ public:
     // 0x190: the loaded BDAT file (seqWaitValidateResDefBdatFp stores Bdat::getFP's result; the name is not the
     // original's)
     unsigned char* m_bdatFp;
-    int pad_198;
+    int m_interestMode;  // 0x198 (name is not the original's)
     GmkPhantomManager m_phantomManager;  // 0x1a0
     GmkLandmarkManager m_landmarkManager;  // 0xf220
     GmkBgmCondInfoManager m_bgmCondInfoManager;  // 0xf248

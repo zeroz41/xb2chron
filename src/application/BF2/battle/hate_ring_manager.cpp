@@ -117,14 +117,14 @@ void HateRingManager::UpdateArrow(int index, RING_DATA& ring, float deltaTime) {
     }
     mm::Vec3 pos;
     Misc::GetObjectTransform(ring.m_handle, pos, Misc::TRANS_TYPE_POS);
-    pos.y += CharacterManager::sys()->GetCharacterConst(index)->GetCharacterParameterConst(true)->pad_30 + 0.2f;
+    pos.y += CharacterManager::sys()->GetCharacterConst(index)->GetCharacterParameterConst(true)->m_height + 0.2f;
     mm::Vec3 target;
     if (!ring.m_pos.isZero()) {
         target = ring.m_pos;
     } else {
         target = m_partyPos[ring.m_target];
         gf::GF_OBJ_HANDLE* driver = gf::GfGameParty::getHandleDriver(ring.m_target, static_cast<gf::PTPOS>(0));
-        target.y += CharacterManager::sys()->GetCharacterConst(driver)->GetCharacterParameterConst(true)->pad_30 * 0.82f;
+        target.y += CharacterManager::sys()->GetCharacterConst(driver)->GetCharacterParameterConst(true)->m_height * 0.82f;
         ring.m_pos = target;
     }
     mm::Vec3 dir = target - pos;

@@ -23,6 +23,7 @@ class GmkSealedStone;
 
 class alignas(16) GmkEnemyWave : public ::gmk::AGmkBase {
 public:
+    GmkEnemyWave();
     // weak (tail of the unit): emitted with the table, whose key function is create
     virtual ~GmkEnemyWave() { dispose(); }  // slot 0 (~GmkEnemyWave; D0 ~GmkEnemyWave)
     virtual gmk::GmkType getGmkType() const { return TYPE; }  // slot 2 (getGmkType)
@@ -165,6 +166,7 @@ public:
     // 0x450: the gimmick set's sealed stone its row names, taken by seqWaitToValidLinkGmkList (the name is not the original's)
     GmkSealedStone* m_sealedStone;
     GmkAcc m_secondAcc;  // 0x458 (the name is not the original's)
+    bool m_isEnabled;  // 0x498: the constructor sets it (the name is not the original's)
 };
 }  // namespace gmk
 

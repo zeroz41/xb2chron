@@ -153,7 +153,7 @@ public:
     unsigned char pad_1c8;
     unsigned char pad_1c9;  // GfGameParty::getHandleDriver's first argument (IsEnableSpAttack)
     unsigned char pad_1ca;  // NotifyLodFieldBreak's once-only bits: 0x8 with flag, else 0x10
-    bool pad_1cb;  // set while a siren battle runs (most functions test it)
+    bool m_isSirenBattleRunning;  // set while a siren battle runs (most functions test it; the name is not the original's)
     bool pad_1cc;  // Switch 2 tests bit 0 (GetGaugeRate)
     unsigned char pad_1cd[0x3];
 };

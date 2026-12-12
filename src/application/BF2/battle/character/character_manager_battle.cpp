@@ -232,7 +232,7 @@ inline void CharacterManager::UpdateProc(const fw::UpdateInfo& info) {
     BattleGlobal* global = BattleGlobal::sys();
     if (global->m_challengeAnySuccess) {
         SirenBattleManager* siren = SirenBattleManager::sys();
-        if (siren->pad_1cb && siren->m_sides[0].pad_12_0) {
+        if (siren->m_isSirenBattleRunning && siren->m_sides[0].pad_12_0) {
             AddPartyGaugeLimit(3);
         }
     }

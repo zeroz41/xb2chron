@@ -4931,11 +4931,11 @@ void GfBdatBtl::destroyFP() {
 
 void GfBdatBtl::createFP() {
 #line 831
-    m_fpArtsDr = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_Dr));
+    m_fpArtsDr = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_Dr), true);
 #line 832
-    m_fpArtsBl = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_Bl));
+    m_fpArtsBl = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_Bl), true);
 #line 833
-    m_fpArtsBlSp = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_BlSp));
+    m_fpArtsBlSp = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Arts_BlSp), true);
 #line 834
     m_fpGrow = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Grow));
 #line 835
@@ -4943,17 +4943,17 @@ void GfBdatBtl::createFP() {
 #line 836
     m_fpWpn_En = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Wpn_En));
 #line 837
-    m_fpBTL_Class = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Class));
+    m_fpBTL_Class = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Class), true);
 #line 838
     m_fpBTL_Enhance = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Enhance));
 #line 839
     m_fpBTL_EnhanceEff = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_EnhanceEff));
 #line 840
-    m_fpBTL_Skill_Bl = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Skill_Bl));
+    m_fpBTL_Skill_Bl = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Skill_Bl), true);
 #line 841
-    m_fpBTL_Skill_Dr = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Skill_Dr));
+    m_fpBTL_Skill_Dr = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Skill_Dr), true);
 #line 842
-    m_fpBTL_Buff = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Buff));
+    m_fpBTL_Buff = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Buff), true);
 #line 843
     m_fpBTL_Bl_Personality = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(BDAT_BTL_Bl_Personality));
 #line 844

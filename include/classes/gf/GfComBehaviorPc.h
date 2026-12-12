@@ -83,6 +83,7 @@ public:
     void onWarpBattle(gf::GfComPropertyPc& property);
     // the warps update runs for the property's warp request (m_warpPos, m_warpRot): the transform frame's world
     // transform set to it, the collision object put there and the head collision position recomputed
+    bool warp();
     bool warpNormal(gf::GfComPropertyPc& property);
     bool warpWall(gf::GfComPropertyPc& property);
     bool warpBattle(gf::GfComPropertyPc& property);

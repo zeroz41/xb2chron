@@ -3643,6 +3643,21 @@ bool DevFileArchiveNx::getFilesBlock(char*& buffer, int& size, mtl::ALLOC_HANDLE
     return true;
 }
 
+int DevFileArchiveNx::getFileSize(const char* path, mm::VAL64*, const char*) {
+    mm::mtl::FixStr<256> name(path);
+    normalizeFileName(name);
+    MEDIA media = DevFileTh::getMediaType(path);
+    int size = -1;
+    DevFileArchiver::FileInfoResult result;
+    if (mm::mtl::PtrSingleton<DevFileArchiver>::sys()->getFileInfo(media, name.m_str, result)) {
+        size = result.m_entry.m_sizeHigh;
+        if (size == 0) {
+            size = result.m_entry.m_size;
+        }
+    }
+    return size;
+}
+
 bool DevFileArchiveNx::rfOpen(FileHandleTh* handle, const char* path) {
     OpenReadParam& param = get()->m_impl->m_params[handle->m_channel];
     mm::threading::WriteLockGuard lock(param.m_lock);
@@ -5344,12 +5359,10 @@ float DevGraph::getScreenScaleW() {
 }
 
 float DevGraph::getFrameSyncSec() {
-    int vsync = dg::s_nVSync;
-    float sec = getVSyncSec();
-    if (vsync != 0) {
-        return sec * dg::s_nVSync;
+    if (dg::s_nVSync != 0) {
+        return getVSyncSec() * dg::s_nVSync;
     }
-    return sec + sec;
+    return getVSyncSec() * 2.0f;
 }
 
 float DevGraph::getCost() {
@@ -5582,4 +5595,47 @@ namespace ml {
 // out of line: DevGraph::wkStandbyLogout calls it before the sized delete (0x7100B87960, the list's clear and
 // release inlined; 2.0.0 names it)
 DevGraphQue::~DevGraphQue() {}
+
+int DevFileTh::getFileSize(const char* path, mm::VAL64* timestamp) {
+    DevFileTh* dev = mm::mtl::PtrSingleton<DevFileTh>::get();
+    if (dev == nullptr) {
+        return -1;
+    }
+    MEDIA media = getMediaType(path);
+    if (media >= 1 && media <= 3) {
+        return -1;
+    }
+    for (const dvfl_detail::LoadMediaParam* it = dvfl_detail::g_loadMedia.begin();
+         it != dvfl_detail::g_loadMedia.end(); ++it) {
+        const dvfl_detail::LoadMediaParam& load = *it;
+        DevFileAccessor* archive = *(dev->m_impl->m_archives + load.m_media);
+        if (archive != nullptr) {
+            int size = archive->getFileSize(path, timestamp, load.m_path.m_str);
+            if (size >= 0) {
+                return size;
+            }
+        }
+        DevFileAccessor* accessor = *(dev->m_impl->m_accessors + load.m_media);
+        if (accessor != nullptr && accessor->isValid()) {
+            int size = accessor->getFileSize(path, timestamp, load.m_path.m_str);
+            if (size >= 0) {
+                return size;
+            }
+        }
+    }
+    return -1;
+}
+
+bool DevFileTh::Impl::rfIsBusy() {
+    CS lock(m_handleCs);
+    if (m_archives[0] != nullptr && m_archives[0]->rfIsBusy(nullptr)) {
+        return true;
+    }
+    for (int i = 0; i < 8; i++) {
+        if (m_accessors[i] != nullptr && m_accessors[i]->rfIsBusy(nullptr)) {
+            return true;
+        }
+    }
+    return false;
+}
 }  // namespace ml

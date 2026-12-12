@@ -253,6 +253,23 @@ void GfComBehaviorPc::integrateMove(const fw::UpdateInfo& info) {
     }
 }
 
+bool GfComBehaviorPc::warp() {
+    GfComPropertyPc* property = m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    const int& warpType = property->m_warpType;
+    switch (warpType) {
+    case 1:
+        return warpNormal(*property);
+    case 0:
+    case 3:
+        return warpWall(*property);
+    case 2:
+        warpBattle(*property);
+        return true;
+    default:
+        return false;
+    }
+}
+
 void GfComBehaviorPc::onWarpNormal(GfComPropertyPc& property) {
     GfComTransform* transform = m_owner->findComponent<GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
     const fw::Transform& world = transform->m_frame->getWorldTransform();

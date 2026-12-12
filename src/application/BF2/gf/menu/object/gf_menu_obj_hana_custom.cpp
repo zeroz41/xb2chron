@@ -174,6 +174,18 @@ void GfMenuObjHanaCustom::update(const fw::UpdateInfo& info) {
     GfMenuObject::update(info);
 }
 
+int GfMenuObjHanaCustom::setFadeIn(unsigned int handle, unsigned int type) {
+    int ctrl = GfMenuObjUtil::setCommonFadeIn(handle, 1, type);
+    GfMenuObject::hookCtrlEvent(handle, ctrl);
+    return ctrl;
+}
+
+int GfMenuObjHanaCustom::setFadeOut(unsigned int handle, unsigned int type) {
+    int ctrl = GfMenuObjUtil::setCommonFadeOut(handle, 2, type);
+    GfMenuObject::hookCtrlEvent(handle, ctrl);
+    return ctrl;
+}
+
 void GfMenuObjHanaCustom::MainListener::reciveEvent(ui::EventData const& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {

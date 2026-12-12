@@ -82,10 +82,10 @@ void AnimSamplePoseJob::exec(anm::Job& job) {
 // The solvers are gf::GfComIK's: its constructor stores its table pointer between the list node's and the Vector's
 // initialization, so the Vector is a GfComIK member, not IkResolver's; resolve reads it at its +0x10.
 void IkResolver::resolve(const UpdateInfo& info) {
-    gf::GfComIK* component = static_cast<gf::GfComIK*>(this);
-    for (unsigned int i = 0; i < component->m_solvers.size(); i++) {
-        if (component->m_solvers[i]) {
-            component->m_solvers[i]->solve(info);
+    gf::GfComIK& component = *static_cast<gf::GfComIK*>(this);
+    for (unsigned int i = 0; i < component.m_solvers.size(); i++) {
+        if (component.m_solvers[i]) {
+            component.m_solvers[i]->solve(info);
         }
     }
 }

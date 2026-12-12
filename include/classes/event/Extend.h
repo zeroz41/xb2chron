@@ -25,6 +25,11 @@ public:
     const char* wav(const char* pszName);
     const char* evpa(const char* pszName);
     const char* webm(const char* pszName);
+    const char* wilip(const char* pszName) {
+        m_path = pszName;
+        m_path += ".wilip";
+        return m_path.m_str;
+    }
     // the text before the last '\\' (else '/'), in a static buffer; the path itself when it has neither
     const char* dirname(const char* pszPath);
     // the text after the last '\\' (else '/'); the path itself when it has neither

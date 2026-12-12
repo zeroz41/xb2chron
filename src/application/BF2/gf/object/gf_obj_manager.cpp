@@ -1,9 +1,11 @@
 #include "classes/ml/fixed_size_alloc_inside.h"
 #include "classes/gf/GfObjManager.h"
+#include "classes/gf/GfObj.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfGameManager.h"
 #include "gf/GfObjAcc.h"
 #include "gf/GfObjUtil.h"
+#include "fw/UpdateInfo.h"
 #include "classes/gf/GfAssetMultiBind.h"
 #include "classes/gf/GfObjProperty.h"
 #include "classes/gf/GfAssetManager.h"
@@ -132,6 +134,31 @@ void GfObjManager::postUpdate(const fw::UpdateInfo& info) {
     updateFirstObjects(info);
     updateChangeParamObjects(info);
     GfObjLayerSpeed::cleanup();
+}
+
+void GfObjManager::updateLayerPauseObjects(const fw::UpdateInfo&) {
+    for (HandleList::iterator it = m_layerPauseObj.begin(); it != m_layerPauseObj.end(); ) {
+        GfObjAcc acc(*it);
+        if (acc.m_obj != nullptr) {
+            if (acc.hasParent() || acc.isLayerPause()) {
+                ++it;
+                continue;
+            }
+            acc.setDisp(static_cast<OBJDISP>(4), true);
+            acc.applyDisp();
+        }
+        it = m_layerPauseObj.erase(it);
+    }
+    for (HandleList::iterator it = m_layerPauseObj.begin(); it != m_layerPauseObj.end(); ) {
+        GfObjAcc acc(*it);
+        if (acc.hasParent() && !acc.isLayerPause()) {
+            acc.setDisp(static_cast<OBJDISP>(4), true);
+            acc.applyDisp();
+            it = m_layerPauseObj.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void GfObjManager::updateFirstObjects(const fw::UpdateInfo&) {
@@ -367,11 +394,36 @@ void GfObjManager::setStateDestroy(GF_OBJ_HANDLE* handle) {
     m_destroyObj.push_back(handle);
 }
 
+void GfObjManager::callGfObjListener(IGfObjListener::OBJEVT evt, GF_OBJ_HANDLE* handle) {
+    unsigned int objType = GfObjUtil::getObjType(handle);
+    for (mm::mtl::FixedList<ObjListener, 256>::iterator it = m_aListenerObj.begin(); it != m_aListenerObj.end(); ++it) {
+        if ((*it).m_evt == 0 || (*it).m_evt == evt) {
+            (*it).m_listener->listenerGfObj(evt, handle, objType);
+        }
+    }
+}
+
 void GfObjManager::addListener(IGfObjListener* listener, IGfObjListener::OBJEVT evt) {
     ObjListener entry;
     entry.m_listener = listener;
     entry.m_evt = evt;
     m_aListenerObj.push_back(entry);
+}
+
+void GfObjManager::removeListener(IGfObjListener* listener) {
+    for (mm::mtl::FixedList<ObjListener, 256>::iterator it = m_aListenerObj.begin(); it != m_aListenerObj.end(); ++it) {
+        if ((*it).m_listener == listener) {
+            m_aListenerObj.erase(it);
+            return;
+        }
+    }
+}
+
+GF_OBJ_HANDLE* GfObjManager::getExistFixedObj(int index) const {
+    if (static_cast<unsigned int>(index) < 0x100 && m_objInfo.isUsed(index)) {
+        return m_objInfo[index].m_handle;
+    }
+    return reinterpret_cast<GF_OBJ_HANDLE*>(-1);
 }
 }  // namespace gf
 
@@ -379,6 +431,21 @@ void GfObjManager::addListener(IGfObjListener* listener, IGfObjListener::OBJEVT 
 template mm::mtl::FixedList<gf::GfObjManager::ObjListener, 256>::iterator mm::mtl::FixedList<gf::GfObjManager::ObjListener, 256>::erase(mm::mtl::FixedList<gf::GfObjManager::ObjListener, 256>::iterator);
 
 namespace gf {
+
+void GfObjManager::destroyAllObj(bool flag) {
+    for (HandleList::iterator it = m_loadingObj.begin(); it != m_loadingObj.end(); ++it) {
+        GfObjAcc acc(*it);
+        if (!flag || acc.getType() != 1) {
+            GfObjUtil::destroy(*it);
+        }
+    }
+    for (HandleList2048::iterator it = m_updateObj.begin(); it != m_updateObj.end(); ++it) {
+        GfObjAcc acc(*it);
+        if (!flag || acc.getType() != 1) {
+            GfObjUtil::destroy(*it);
+        }
+    }
+}
 
 void GfObjManager::destroyLayerObj(unsigned int layer) {
     for (HandleList::iterator it = m_loadingObj.begin(); it != m_loadingObj.end(); ++it) {
@@ -484,6 +551,16 @@ void GfObjManager::checkDeleteFollowObj(GF_OBJ_HANDLE* handle) {
             GfObjUtil::destroy(*it);
         }
     }
+}
+
+bool GfObjManager::getFollowObj(ResultList& list, GF_OBJ_HANDLE* handle) {
+    for (mm::mtl::FixedList<GF_OBJ_HANDLE*, 256>::iterator it = m_followObj.begin(); it != m_followObj.end(); ++it) {
+        GFOBJ_INFO* info = getObjInfo(*it);
+        if (info->m_subHandle == handle) {
+            list.push_back(*it);
+        }
+    }
+    return static_cast<int>(list.size()) > 0;
 }
 
 void GfObjManager::setStateUpdate(GF_OBJ_HANDLE* handle) {

@@ -12,7 +12,7 @@ public:
     static void execPayInn(unsigned int shop, unsigned int money, bool twice);
     // exchanges the task (BDAT 0xF2 row) at the shop's exchange (symbol _ZN2gf14GfGameUtilShop14execChangeItemEjj;
     // the parameter names are not the original's)
-    static void execChangeItem(unsigned int task, unsigned int param);
+    static bool execChangeItem(unsigned int task, unsigned int param);
     // an inn's price after the zone's development discount, at least 1; 0 when the shop is no inn
     static unsigned int getNeedMoneyForInn(unsigned int shop);
 };

@@ -43,6 +43,7 @@ public:
     virtual void onGobEvent(gf::IGfObjListener::OBJEVT, gf::GF_OBJ_HANDLE*);  // slot 8
     virtual void onPlayerAccessed(gf::GF_OBJ_HANDLE*);  // slot 9
     void setTargetable(bool targetable) const;
+    void disposeGobInst(bool fade);
     // 2.0.0's symbols name them (GfFieldTbox::seqCheckFs calls successToAccess; update calls createGobInst)
     void successToAccess();
     void createGobInst();

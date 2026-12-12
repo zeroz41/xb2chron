@@ -28,7 +28,7 @@ public:
         m_tblNormal = nullptr;
         m_tblVector = nullptr;
         m_tblPoli = nullptr;
-        pad_d8 = nullptr;
+        m_hitBits = nullptr;  // name is not the original's
         m_tblMax = 0;
         m_nearLength = 100000.0f;
         m_type = 0;
@@ -37,9 +37,9 @@ public:
         m_secNearLength = -100000.0f;
         m_nearHit = false;
         m_secNearHit = false;
-        pad_b2 = 0;
+        m_reservedBool = 0;  // name is not the original's
         m_calcVector = false;
-        pad_f8 = nullptr;
+        m_hitObj = nullptr;  // name is not the original's
         m_skipObj = nullptr;
         m_callback = nullptr;
     }
@@ -55,7 +55,7 @@ public:
     void* m_secNearObj;  // 0xA8
     bool m_nearHit;  // 0xB0, stockNear/stockTbl set it
     bool m_secNearHit;  // 0xB1
-    unsigned char pad_b2;
+    unsigned char m_reservedBool;  // 0xB2, zeroed in ctor (name is not the original's)
     bool m_calcVector;  // 0xB3, IDColiGrandObj::testLine runs the vecotr* step only when it is set
     // stockTbl's tables (each may be null), filled up to m_tblMax
     mm::Vec3* m_tblPos;  // 0xB8
@@ -63,7 +63,7 @@ public:
     mm::Vec3* m_tblVector;  // 0xC8
     const IDCmfPoliData** m_tblPoli;  // 0xD0
     // 0xD8: IDColiMove::moveColi points it at a bit per hit (three words), its test* functions clear them
-    unsigned int* pad_d8;
+    unsigned int* m_hitBits;  // name is not the original's
     unsigned int m_tblNum;  // 0xE0
     unsigned int m_tblMax;  // 0xE4
     // 0xE8, the materials the query skips: an object whose m_materialBit shares a bit is not tested
@@ -71,7 +71,7 @@ public:
     unsigned char pad_ec[4];
     void* m_obj;  // 0xF0, the object under test (the stock* steps record it with a hit)
     // 0xF8: the constructor and IDColiCheckObj's tests clear it, which then point it at the object under test
-    const IDColiObj* pad_f8;
+    const IDColiObj* m_hitObj;  // name is not the original's
     fw::ColiCheckCallback* m_callback;  // 0x100, stockTbl hands it every stored hit
     // 0x108, an object the query skips: IDColiObjGrdChar::test* return false when their owner is it (the name is
     // not the original's)

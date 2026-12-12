@@ -5,6 +5,7 @@
 #include "classes/mm/mtl/PtrSingleton.h"
 
 namespace gf { class QuestID; }
+class CBdatWrapper;
 
 namespace gf {
 // table 0x7100B471A8; its singleton is the primary base, so the table's third slot is IDataBdat's override
@@ -53,51 +54,51 @@ public:
     static unsigned char* getFpBtlHanaAtr();
     static unsigned char* getFpBtlSkillDr();
     // the message files createFP opens, each held in a block of its own
-    static unsigned char** m_fpBldBladeName;
-    static unsigned char** m_fpBldMerceName;
-    static unsigned char** m_fpFldEnemyName;
-    static unsigned char** m_fpFldNpcName;
-    static unsigned char** m_fpFldQuest;
-    static unsigned char** m_fpFldMapInfo;
-    static unsigned char** m_fpFldLandmark;
-    static unsigned char** m_fpFldFieldSkill;
-    static unsigned char** m_fpItmCollection;
-    static unsigned char** m_fpItmCrystal;
-    static unsigned char** m_fpItmPrecious;
-    static unsigned char** m_fpItmInfo;
-    static unsigned char** m_fpItmEvent;
-    static unsigned char** m_fpItmPcWpn;
-    static unsigned char** m_fpItmPcWpnChip;
-    static unsigned char** m_fpItmPcWpnType;
-    static unsigned char** m_fpItmSalvage;
-    static unsigned char** m_fpItmTresure;
-    static unsigned char** m_fpItmFavorite;
-    static unsigned char** m_fpItmBooster;
-    static unsigned char** m_fpItmOrb;
-    static unsigned char** m_fpItmPcEquip;
-    static unsigned char** m_fpChrDr;
-    static unsigned char** m_fpChrBl;
-    static unsigned char** m_fpBtlClass;
-    static unsigned char** m_fpBlArtsMs;
-    static unsigned char** m_fpBlSpArtsMs;
-    static unsigned char** m_fpBlSkill;
-    static unsigned char** m_fpDrArtsMs;
-    static unsigned char** m_fpBtlEnhanceCap;
-    static unsigned char** m_fpFldQuestNormal;
-    static unsigned char** m_fpFldQuestMini;
-    static unsigned char** m_fpFldQuestBlade;
-    static unsigned char** m_fpFldQuestAchievement;
-    static unsigned char** m_fpFldQuestMercenaries;
-    static unsigned char** m_fpBtlBuffMs;
-    static unsigned char** m_fpBtlBuffCap;
-    static unsigned char** m_fpFldAchievement;
-    static unsigned char** m_fpBtlHanaRole;
-    static unsigned char** m_fpBtlHanaNArts;
-    static unsigned char** m_fpBtlHanaArts;
-    static unsigned char** m_fpBtlHanaAtr;
-    static unsigned char** m_fpBtlHanaAssist;
-    static unsigned char** m_fpBtlSkillDr;
-    static unsigned char** m_fpBtlEnGenus;
+    static CBdatWrapper* m_fpBldBladeName;
+    static CBdatWrapper* m_fpBldMerceName;
+    static CBdatWrapper* m_fpFldEnemyName;
+    static CBdatWrapper* m_fpFldNpcName;
+    static CBdatWrapper* m_fpFldQuest;
+    static CBdatWrapper* m_fpFldMapInfo;
+    static CBdatWrapper* m_fpFldLandmark;
+    static CBdatWrapper* m_fpFldFieldSkill;
+    static CBdatWrapper* m_fpItmCollection;
+    static CBdatWrapper* m_fpItmCrystal;
+    static CBdatWrapper* m_fpItmPrecious;
+    static CBdatWrapper* m_fpItmInfo;
+    static CBdatWrapper* m_fpItmEvent;
+    static CBdatWrapper* m_fpItmPcWpn;
+    static CBdatWrapper* m_fpItmPcWpnChip;
+    static CBdatWrapper* m_fpItmPcWpnType;
+    static CBdatWrapper* m_fpItmSalvage;
+    static CBdatWrapper* m_fpItmTresure;
+    static CBdatWrapper* m_fpItmFavorite;
+    static CBdatWrapper* m_fpItmBooster;
+    static CBdatWrapper* m_fpItmOrb;
+    static CBdatWrapper* m_fpItmPcEquip;
+    static CBdatWrapper* m_fpChrDr;
+    static CBdatWrapper* m_fpChrBl;
+    static CBdatWrapper* m_fpBtlClass;
+    static CBdatWrapper* m_fpBlArtsMs;
+    static CBdatWrapper* m_fpBlSpArtsMs;
+    static CBdatWrapper* m_fpBlSkill;
+    static CBdatWrapper* m_fpDrArtsMs;
+    static CBdatWrapper* m_fpBtlEnhanceCap;
+    static CBdatWrapper* m_fpFldQuestNormal;
+    static CBdatWrapper* m_fpFldQuestMini;
+    static CBdatWrapper* m_fpFldQuestBlade;
+    static CBdatWrapper* m_fpFldQuestAchievement;
+    static CBdatWrapper* m_fpFldQuestMercenaries;
+    static CBdatWrapper* m_fpBtlBuffMs;
+    static CBdatWrapper* m_fpBtlBuffCap;
+    static CBdatWrapper* m_fpFldAchievement;
+    static CBdatWrapper* m_fpBtlHanaRole;
+    static CBdatWrapper* m_fpBtlHanaNArts;
+    static CBdatWrapper* m_fpBtlHanaArts;
+    static CBdatWrapper* m_fpBtlHanaAtr;
+    static CBdatWrapper* m_fpBtlHanaAssist;
+    static CBdatWrapper* m_fpBtlSkillDr;
+    static CBdatWrapper* m_fpBtlEnGenus;
 };
 }  // namespace gf
 

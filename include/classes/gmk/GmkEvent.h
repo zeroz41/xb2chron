@@ -28,7 +28,7 @@ public:
         ScenarioFlagCond m_scenarioFlag;  // the row's ScenarioFlagMin/Max
         QuestFlagCond m_questFlag;        // the row's QuestFlag/Min/Max
     };
-    GmkEvent() {}  // inline: construct_n<GmkEvent> constructs in place with these stores
+    GmkEvent();  // out of line: construct_n<GmkEvent> calls it
     virtual ~GmkEvent() { dispose(); }  // slot 0
     virtual gmk::GmkType getGmkType() const;  // slot 2
     virtual void create(gmk::AGmkBase::CreateInfo const&);  // slot 4

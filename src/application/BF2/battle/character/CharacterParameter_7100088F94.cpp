@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/btl/CharacterParameter.h"
 #include "classes/btl/PlayerParameter.h"
 #include "classes/btl/EnemyParameter.h"

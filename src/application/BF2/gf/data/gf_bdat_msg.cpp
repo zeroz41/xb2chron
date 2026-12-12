@@ -10,51 +10,51 @@ namespace _gfbms {
 const char* szEmpty = "";
 }  // namespace _gfbms
 
-unsigned char** GfBdatMsg::m_fpBldBladeName;
-unsigned char** GfBdatMsg::m_fpBldMerceName;
-unsigned char** GfBdatMsg::m_fpFldEnemyName;
-unsigned char** GfBdatMsg::m_fpFldNpcName;
-unsigned char** GfBdatMsg::m_fpFldQuest;
-unsigned char** GfBdatMsg::m_fpFldMapInfo;
-unsigned char** GfBdatMsg::m_fpFldLandmark;
-unsigned char** GfBdatMsg::m_fpFldFieldSkill;
-unsigned char** GfBdatMsg::m_fpItmCollection;
-unsigned char** GfBdatMsg::m_fpItmCrystal;
-unsigned char** GfBdatMsg::m_fpItmPrecious;
-unsigned char** GfBdatMsg::m_fpItmInfo;
-unsigned char** GfBdatMsg::m_fpItmEvent;
-unsigned char** GfBdatMsg::m_fpItmPcWpn;
-unsigned char** GfBdatMsg::m_fpItmPcWpnChip;
-unsigned char** GfBdatMsg::m_fpItmPcWpnType;
-unsigned char** GfBdatMsg::m_fpItmSalvage;
-unsigned char** GfBdatMsg::m_fpItmTresure;
-unsigned char** GfBdatMsg::m_fpItmFavorite;
-unsigned char** GfBdatMsg::m_fpItmBooster;
-unsigned char** GfBdatMsg::m_fpItmOrb;
-unsigned char** GfBdatMsg::m_fpItmPcEquip;
-unsigned char** GfBdatMsg::m_fpChrDr;
-unsigned char** GfBdatMsg::m_fpChrBl;
-unsigned char** GfBdatMsg::m_fpBtlClass;
-unsigned char** GfBdatMsg::m_fpBlArtsMs;
-unsigned char** GfBdatMsg::m_fpBlSpArtsMs;
-unsigned char** GfBdatMsg::m_fpBlSkill;
-unsigned char** GfBdatMsg::m_fpDrArtsMs;
-unsigned char** GfBdatMsg::m_fpBtlEnhanceCap;
-unsigned char** GfBdatMsg::m_fpFldQuestNormal;
-unsigned char** GfBdatMsg::m_fpFldQuestMini;
-unsigned char** GfBdatMsg::m_fpFldQuestBlade;
-unsigned char** GfBdatMsg::m_fpFldQuestAchievement;
-unsigned char** GfBdatMsg::m_fpFldQuestMercenaries;
-unsigned char** GfBdatMsg::m_fpBtlBuffMs;
-unsigned char** GfBdatMsg::m_fpBtlBuffCap;
-unsigned char** GfBdatMsg::m_fpFldAchievement;
-unsigned char** GfBdatMsg::m_fpBtlHanaRole;
-unsigned char** GfBdatMsg::m_fpBtlHanaNArts;
-unsigned char** GfBdatMsg::m_fpBtlHanaArts;
-unsigned char** GfBdatMsg::m_fpBtlHanaAtr;
-unsigned char** GfBdatMsg::m_fpBtlHanaAssist;
-unsigned char** GfBdatMsg::m_fpBtlSkillDr;
-unsigned char** GfBdatMsg::m_fpBtlEnGenus;
+CBdatWrapper* GfBdatMsg::m_fpBldBladeName;
+CBdatWrapper* GfBdatMsg::m_fpBldMerceName;
+CBdatWrapper* GfBdatMsg::m_fpFldEnemyName;
+CBdatWrapper* GfBdatMsg::m_fpFldNpcName;
+CBdatWrapper* GfBdatMsg::m_fpFldQuest;
+CBdatWrapper* GfBdatMsg::m_fpFldMapInfo;
+CBdatWrapper* GfBdatMsg::m_fpFldLandmark;
+CBdatWrapper* GfBdatMsg::m_fpFldFieldSkill;
+CBdatWrapper* GfBdatMsg::m_fpItmCollection;
+CBdatWrapper* GfBdatMsg::m_fpItmCrystal;
+CBdatWrapper* GfBdatMsg::m_fpItmPrecious;
+CBdatWrapper* GfBdatMsg::m_fpItmInfo;
+CBdatWrapper* GfBdatMsg::m_fpItmEvent;
+CBdatWrapper* GfBdatMsg::m_fpItmPcWpn;
+CBdatWrapper* GfBdatMsg::m_fpItmPcWpnChip;
+CBdatWrapper* GfBdatMsg::m_fpItmPcWpnType;
+CBdatWrapper* GfBdatMsg::m_fpItmSalvage;
+CBdatWrapper* GfBdatMsg::m_fpItmTresure;
+CBdatWrapper* GfBdatMsg::m_fpItmFavorite;
+CBdatWrapper* GfBdatMsg::m_fpItmBooster;
+CBdatWrapper* GfBdatMsg::m_fpItmOrb;
+CBdatWrapper* GfBdatMsg::m_fpItmPcEquip;
+CBdatWrapper* GfBdatMsg::m_fpChrDr;
+CBdatWrapper* GfBdatMsg::m_fpChrBl;
+CBdatWrapper* GfBdatMsg::m_fpBtlClass;
+CBdatWrapper* GfBdatMsg::m_fpBlArtsMs;
+CBdatWrapper* GfBdatMsg::m_fpBlSpArtsMs;
+CBdatWrapper* GfBdatMsg::m_fpBlSkill;
+CBdatWrapper* GfBdatMsg::m_fpDrArtsMs;
+CBdatWrapper* GfBdatMsg::m_fpBtlEnhanceCap;
+CBdatWrapper* GfBdatMsg::m_fpFldQuestNormal;
+CBdatWrapper* GfBdatMsg::m_fpFldQuestMini;
+CBdatWrapper* GfBdatMsg::m_fpFldQuestBlade;
+CBdatWrapper* GfBdatMsg::m_fpFldQuestAchievement;
+CBdatWrapper* GfBdatMsg::m_fpFldQuestMercenaries;
+CBdatWrapper* GfBdatMsg::m_fpBtlBuffMs;
+CBdatWrapper* GfBdatMsg::m_fpBtlBuffCap;
+CBdatWrapper* GfBdatMsg::m_fpFldAchievement;
+CBdatWrapper* GfBdatMsg::m_fpBtlHanaRole;
+CBdatWrapper* GfBdatMsg::m_fpBtlHanaNArts;
+CBdatWrapper* GfBdatMsg::m_fpBtlHanaArts;
+CBdatWrapper* GfBdatMsg::m_fpBtlHanaAtr;
+CBdatWrapper* GfBdatMsg::m_fpBtlHanaAssist;
+CBdatWrapper* GfBdatMsg::m_fpBtlSkillDr;
+CBdatWrapper* GfBdatMsg::m_fpBtlEnGenus;
 
 GfBdatMsg::GfBdatMsg() {
     m_fpBldBladeName = nullptr;
@@ -165,7 +165,7 @@ void GfBdatMsg::destroyFP() {
 }
 
 // one message file's block, allocated where the statement is
-#define NEW_FP(id) new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) unsigned char*(GfDataBdat::getFP(id))
+#define NEW_FP(id) new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) CBdatWrapper(GfDataBdat::getFP(id))
 
 void GfBdatMsg::createFP() {
 #line 188
@@ -222,173 +222,210 @@ void GfBdatMsg::bdatRefresh() {
 }
 
 unsigned char* GfBdatMsg::getFpEnemy() {
-    return *m_fpFldEnemyName;
+    return m_fpFldEnemyName->m_fp;
 }
 
 const char* GfBdatMsg::getNameQuest(QuestID quest, unsigned int id) {
     switch (GfDataQuest::getListQuestCategory(quest)) {
     case 1:
-        return Bdat::getMSText(*m_fpFldQuest, id);
+        return Bdat::getMSText(m_fpFldQuest->m_fp, id);
     case 2:
-        return Bdat::getMSText(*m_fpFldQuestBlade, id);
+        return Bdat::getMSText(m_fpFldQuestBlade->m_fp, id);
     case 3:
         if (quest.m_id < 2000) {
-            return Bdat::getMSText(*m_fpFldQuestMini, id);
+            return Bdat::getMSText(m_fpFldQuestMini->m_fp, id);
         }
-        return Bdat::getMSText(*m_fpFldQuestNormal, id);
+        return Bdat::getMSText(m_fpFldQuestNormal->m_fp, id);
     case 4:
-        return Bdat::getMSText(*m_fpFldQuest, id);
+        return Bdat::getMSText(m_fpFldQuest->m_fp, id);
     case 5:
-        return Bdat::getMSText(*m_fpFldQuestMercenaries, id);
+        return Bdat::getMSText(m_fpFldQuestMercenaries->m_fp, id);
     case 6:
-        return Bdat::getMSText(*m_fpFldQuestAchievement, id);
+        return Bdat::getMSText(m_fpFldQuestAchievement->m_fp, id);
     default:
-        return Bdat::getMSText(*m_fpFldQuest, id);
+        return Bdat::getMSText(m_fpFldQuest->m_fp, id);
     }
 }
 
-// getFpQuest(QuestID) (0x710020B838) and getFpQuest(unsigned int) (0x710020B8D4) are not here yet: written as
-// getNameQuest's switch and as an if chain on the id's ranges (1000, 2000, 4000, 6000, 7000), clang folds the
-// statics' addresses into selects (csel) where the original keeps a branch per range and tests 'id > n - 1'
+unsigned char* GfBdatMsg::getFpQuest(QuestID quest) {
+    switch (GfDataQuest::getListQuestCategory(quest)) {
+    case 1:
+        return m_fpFldQuest->m_fp;
+    case 2:
+        return m_fpFldQuestBlade->m_fp;
+    case 3:
+        if (quest.m_id < 2000) {
+            return m_fpFldQuestMini->m_fp;
+        }
+        return m_fpFldQuestNormal->m_fp;
+    case 4:
+        return m_fpFldQuest->m_fp;
+    case 5:
+        return m_fpFldQuestMercenaries->m_fp;
+    case 6:
+        return m_fpFldQuestAchievement->m_fp;
+    default:
+        return m_fpFldQuest->m_fp;
+    }
+}
+
+unsigned char* GfBdatMsg::getFpQuest(unsigned int id) {
+    if (id < 1000) {
+        return m_fpFldQuest->m_fp;
+    }
+    if (id < 2000) {
+        return m_fpFldQuestMini->m_fp;
+    }
+    if (id < 4000) {
+        return m_fpFldQuestNormal->m_fp;
+    }
+    if (id < 6000) {
+        return m_fpFldQuestBlade->m_fp;
+    }
+    if (id < 7000) {
+        return m_fpFldQuestMercenaries->m_fp;
+    }
+    return m_fpFldQuest->m_fp;
+}
 
 const char* GfBdatMsg::getNameMapInfo(unsigned int id) {
-    if (Bdat::getIdTop(*m_fpFldMapInfo) <= id &&
-        id < Bdat::getIdTop(*m_fpFldMapInfo) + Bdat::getIdCount(*m_fpFldMapInfo)) {
-        return Bdat::getMSText(*m_fpFldMapInfo, id);
+    if (Bdat::getIdTop(m_fpFldMapInfo->m_fp) <= id &&
+        id < Bdat::getIdTop(m_fpFldMapInfo->m_fp) + Bdat::getIdCount(m_fpFldMapInfo->m_fp)) {
+        return Bdat::getMSText(m_fpFldMapInfo->m_fp, id);
     }
     return _gfbms::szEmpty;
 }
 
 unsigned char* GfBdatMsg::getFpMapInfo() {
-    return *m_fpFldMapInfo;
+    return m_fpFldMapInfo->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpCollection() {
-    return *m_fpItmCollection;
+    return m_fpItmCollection->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpCrystal() {
-    return *m_fpItmCrystal;
+    return m_fpItmCrystal->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpPrecious() {
-    return *m_fpItmPrecious;
+    return m_fpItmPrecious->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpInfo() {
-    return *m_fpItmInfo;
+    return m_fpItmInfo->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpEvent() {
-    return *m_fpItmEvent;
+    return m_fpItmEvent->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpPcWpn() {
-    return *m_fpItmPcWpn;
+    return m_fpItmPcWpn->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpPcWpnChip() {
-    return *m_fpItmPcWpnChip;
+    return m_fpItmPcWpnChip->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpPcWpnType() {
-    return *m_fpItmPcWpnType;
+    return m_fpItmPcWpnType->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpSalvage() {
-    return *m_fpItmSalvage;
+    return m_fpItmSalvage->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpTresure() {
-    return *m_fpItmTresure;
+    return m_fpItmTresure->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBooster() {
-    return *m_fpItmBooster;
+    return m_fpItmBooster->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpFavorite() {
-    return *m_fpItmFavorite;
+    return m_fpItmFavorite->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpOrb() {
-    return *m_fpItmOrb;
+    return m_fpItmOrb->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpPcEquip() {
-    return *m_fpItmPcEquip;
+    return m_fpItmPcEquip->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpCommonBladeName() {
-    return *m_fpBldBladeName;
+    return m_fpBldBladeName->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpMerceName() {
-    return *m_fpBldMerceName;
+    return m_fpBldMerceName->m_fp;
 }
 
 const char* GfBdatMsg::getNameFieldSkill(unsigned int id) {
-    if (Bdat::getIdTop(*m_fpFldFieldSkill) <= id &&
-        id < Bdat::getIdTop(*m_fpFldFieldSkill) + Bdat::getIdCount(*m_fpFldFieldSkill)) {
-        return Bdat::getMSText(*m_fpFldFieldSkill, id);
+    if (Bdat::getIdTop(m_fpFldFieldSkill->m_fp) <= id &&
+        id < Bdat::getIdTop(m_fpFldFieldSkill->m_fp) + Bdat::getIdCount(m_fpFldFieldSkill->m_fp)) {
+        return Bdat::getMSText(m_fpFldFieldSkill->m_fp, id);
     }
     return _gfbms::szEmpty;
 }
 
 unsigned char* GfBdatMsg::getFpFieldSkill() {
-    return *m_fpFldFieldSkill;
+    return m_fpFldFieldSkill->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpAchievement() {
-    return *m_fpFldAchievement;
+    return m_fpFldAchievement->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpChrDr() {
-    return *m_fpChrDr;
+    return m_fpChrDr->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBtlClass() {
-    return *m_fpBtlClass;
+    return m_fpBtlClass->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBlArtsMs() {
-    return *m_fpBlArtsMs;
+    return m_fpBlArtsMs->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBlSpArtsMs() {
-    return *m_fpBlSpArtsMs;
+    return m_fpBlSpArtsMs->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBlSkill() {
-    return *m_fpBlSkill;
+    return m_fpBlSkill->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBtlEnhanceCap() {
-    return *m_fpBtlEnhanceCap;
+    return m_fpBtlEnhanceCap->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBlBuffMs() {
-    return *m_fpBtlBuffMs;
+    return m_fpBtlBuffMs->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBlBuffCap() {
-    return *m_fpBtlBuffCap;
+    return m_fpBtlBuffCap->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBtlHanaRole() {
-    return *m_fpBtlHanaRole;
+    return m_fpBtlHanaRole->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBtlHanaNArts() {
-    return *m_fpBtlHanaNArts;
+    return m_fpBtlHanaNArts->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBtlHanaAtr() {
-    return *m_fpBtlHanaAtr;
+    return m_fpBtlHanaAtr->m_fp;
 }
 
 unsigned char* GfBdatMsg::getFpBtlSkillDr() {
-    return *m_fpBtlSkillDr;
+    return m_fpBtlSkillDr->m_fp;
 }
 
 }  // namespace gf

@@ -18,7 +18,8 @@ public:
     // not the original's)
     const AGmkBase* m_owner;
     unsigned short m_condition;  // 0x18: 1.0.0's isCondMatched tests it (the name is not the original's)
-    unsigned char pad_1a[0x6];
+    unsigned short m_bgmId;      // 0x1a: the row's BgmIDA..D (the name is not the original's)
+    unsigned char pad_1c[0x4];
 };
 }  // namespace gmk
 

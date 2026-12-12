@@ -1,7 +1,9 @@
 #ifndef ML_DRRESMDOLIGHT_H
 #define ML_DRRESMDOLIGHT_H
 
+namespace mm { class Mat44; }
 namespace ml {
+class DrResEtcPamObj;
 class DrResEtcParams;
 class DrLightObj;
 
@@ -33,8 +35,7 @@ public:
     // one light of it; lgtCreate copies the fields to the DrLightObjPnt/DrLightObjSpt it makes
     struct EtcLight {
         unsigned char pad_0[0x4];
-        unsigned char m_flags;  // 0x4, bit 1: setSubtractOn
-        unsigned char pad_5[0x1];
+        short m_flags;          // 0x4, bit 1: setSubtractOn
         short m_type;           // 0x6: 0 a point light, else a spot light
         float m_color[3];       // 0x8, times m_intensity
         float m_intensity;      // 0x14
@@ -64,6 +65,7 @@ public:
     void setDisp(bool disp);
     // makes the lights of the etc data's light resource with DrMan's DrLightMan, once
     void lgtCreate();
+    void update(const mm::Mat44* mats, const mm::Mat44& mtx, DrResEtcPamObj* etcParams, float f);
 
     typedef void (*LgtValFunc)(float* value, DrResEtcParams* params);
     static void lgtCall_col_r(float* value, DrResEtcParams* params);

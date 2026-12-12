@@ -155,7 +155,7 @@ void StateFieldIdle::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
         }
     }
     pad_58 += info.m_deltaTime;
-    if ((pad_5c != 0.0f && pad_5c <= pad_58) || (owner->pad_54e2 && m_stateID != 1)) {
+    if ((pad_5c != 0.0f && pad_5c <= pad_58) || (owner->m_reqChangeBattleAfterIdle && m_stateID != 1)) {
         if (owner->isStateCondMatch(static_cast<STATE_ID>(14))) {
             requestState(14);
         } else {
@@ -185,9 +185,9 @@ void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
             isIdle = strcmp(name, "S_idle") == 0;
         }
     }
-    if (btl::SirenBattleManager::sys()->pad_1cb &&
+    if (btl::SirenBattleManager::sys()->m_isSirenBattleRunning &&
         mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner->getObj()->m_handle)->m_setup)
-            ->pad_b1) {
+            ->m_isBattleOnPop) {
         const char* name;
         float time;
         if (!isIdle) {

@@ -28,7 +28,7 @@ namespace fw {
 class FrameworkEnv {
 public:
     // fw::Applet's constructor zeroes its copy field by field
-    FrameworkEnv() : pad_0(0), m_scn(nullptr), m_view(nullptr), m_memHandle(), pad_20(0) {}
+    FrameworkEnv() : pad_0(0), m_scn(nullptr), m_view(nullptr), m_memHandle(), pad_20(nullptr) {}
 
     unsigned long pad_0;
     ml::Scn* m_scn;  // 0x08 Framework's m_scn
@@ -36,7 +36,7 @@ public:
     ml::WinView* m_view;
     // SW2 swaps the last two: mlthFnBuild stores the launcher's 0x1b8 address at 0x18 and FrameworkMemory's kind 5
     // at 0x20; Framework::initialize copies them to its 0x68 and 0x70
-    unsigned long pad_20;  // 0x18
+    void* pad_20;  // 0x18
     mtl::ALLOC_HANDLE m_memHandle;  // 0x20 Framework's m_memHandle: its allocator's memory
 };
 }  // namespace fw

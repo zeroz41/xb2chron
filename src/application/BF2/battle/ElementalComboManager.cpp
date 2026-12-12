@@ -69,7 +69,7 @@ void ElementalComboManager::CheckCharacterID() {
             m_charaID = chr->m_voiceIndex;
             m_isPlayer = chr->m_isPlayer;
             const CharacterParameter* param = chr->GetCharacterParameterConst(true);
-            float rate = param->pad_30 * 0.1f;
+            float rate = param->m_height * 0.1f;
             float rate2 = param->pad_3c * 0.16666667f;
             rate = rate > rate2 ? rate : rate2;
             float mi = BtlSystemBalanceAccess::sys()->pad_41 * 0.01f;
@@ -284,7 +284,7 @@ void ElementalComboManager::CreateBreakEffect(int element) {
         return;
     }
     manager->setParam(effect, m_balls[element].m_pos, mm::Vec3::unit);
-    if (ChainAttackManager::sys()->IsProc(true) && ChainAttackManager::sys()->pad_8 == m_handle &&
+    if (ChainAttackManager::sys()->IsProc(true) && ChainAttackManager::sys()->m_targetHandle == m_handle &&
         BattleGlobal::sys()->CheckOnceSE(BattleGlobal::SE_ONCE_ID(5))) {
         BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(m_charaID);
         if (chr != nullptr) {

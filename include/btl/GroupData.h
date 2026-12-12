@@ -65,9 +65,9 @@ public:
     float m_reserve;     // -1 below 1000
     float m_rate;        // m_gauge / 1000
     float m_timer;       // UpdateBuddy's timer (reset when m_timingType changes)
-    float m_stageRatio;  // GetKizunaStage's ratio, cached with m_stage
+    mutable float m_stageRatio;  // GetKizunaStage's ratio, cached with m_stage
     unsigned short m_max;
-    unsigned char m_stage;  // 7: not computed yet
+    mutable unsigned char m_stage;  // 7: not computed yet
     unsigned char m_timingType;
     unsigned char m_kizunaBase;  // the blade's "KizunaBase" (the row of the Kizuna BDAT tables)
     bool m_permitMax : 1;   // lets the gauge reach 1000
@@ -167,6 +167,7 @@ public:
     signed char m_buddyBladeIndex;
     unsigned char pad_114[0x1];
     // Utility::AI_GetSpAttackLevel answers it + 1 (4 for 15) unless it is below 0
+    int GetSpAttackLevelRaw() const { return pad_115; }  // the name is not the original's
     signed char pad_115;
     unsigned char pad_116[0x3];
     bool pad_bit0 : 1;

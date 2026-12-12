@@ -418,8 +418,8 @@ void GfMenuObjBladeBook::PreviewListener::reciveEvent(const ui::EventData& event
     case 10: {
         float scale = m_owner->m_previewScale;
         ui::UIObjectAcc image(acc.m_handle, "IMG_prev_bl_img");
-        short y = event.m_paramShort[1];
         short x = event.m_paramShort[0];
+        short y = event.m_paramShort[1];
         m_owner->m_pointerPos.x = m_owner->m_scrollRect.x + m_owner->m_scrollRect.w / 2 - x;
         m_owner->m_pointerPos.y = m_owner->m_scrollRect.y + m_owner->m_scrollRect.h / 2 - y;
         image.setPosCenter(mm::Pnt<short>(m_owner->m_previewCenter.x - m_owner->m_pointerPos.x,

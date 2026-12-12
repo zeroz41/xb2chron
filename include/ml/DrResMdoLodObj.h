@@ -1,9 +1,22 @@
 #ifndef ML_DRRESMDOLODOBJ_H
 #define ML_DRRESMDOLODOBJ_H
 
+#include "mm/Vec3.h"
 #include "mm/Vec3NA.h"
 
+namespace mm {
+class Mat44;
+class Vec3;
+}  // namespace mm
+
 namespace ml {
+// LOD update argument passed to DrResMdoLodParts/DrResMdoLodGrp (field names are not the original's).
+struct DrResMdlLodArg {
+    const mm::Vec3* m_camPos;  // 0x0
+    const mm::Mat44* m_mtx;    // 0x8
+    bool m_skip;               // 0x10
+};
+
 // One LOD level of the model data's LOD resource, 0x20 bytes (field names are not the original's).
 struct MdsMdlLodData {
     mm::Vec3NA m_pos;  // 0x0: DrResMdoLodParts::calcPos transforms it into the part's m_pos
@@ -20,9 +33,10 @@ class DrResMdoLodParts {
 public:
     DrResMdoLodParts();  // Switch 2 0x7100877890
     void setup(const MdsMdlLodData* data) { m_data = data; }
+    void calcPos(const DrResMdlLodArg& arg, bool& inRange);
+    bool update(int& cnt, DrResMdlLodArg& arg);
 
-    mm::Vec3NA m_pos;  // 0x0: calcPos's world position of m_data's m_pos (2.0.0)
-    unsigned char pad_C[0x4];
+    mm::Vec3 m_pos;        // 0x0: calcPos's world position of m_data's m_pos (2.0.0)
     float m_rate;          // 0x10: the constructor sets 1; calcPos sets 0 or 1 by m_flags bit 2
     unsigned int m_flags;  // 0x14: calcPos clears bits 1-5 and sets bit 5 when in range
     const MdsMdlLodData* m_data;  // 0x18, setup's

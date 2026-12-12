@@ -81,7 +81,29 @@ inline int setFadeIn(unsigned int handle, unsigned int type) {
     return ctrl;
 }
 
-inline int setFadeOut(unsigned int handle, unsigned int type) {
+// Proposed names, not the original's: the symbols leave them unnamed (lbl_71009C39E4, lbl_71009C3A18). The stock
+// filters' item kinds (getIconNumber's id for item type 10; filter 0 is all items) and, with the expansion, the
+// filters shown in their place.
+const unsigned int s_filterItemKinds[13] = {0, 0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17};
+const unsigned int s_filterExpansionKinds[10] = {0, 1, 2, 3, 4, 5, 8, 9, 0xB, 0xC};
+// the filter a stock filter icon stands for (the expansion's icons are a subset); FilterListener2 converts the
+// selected icon twice (the name is not the original's)
+// the context mode ItemListListener opens per pouch slot (lbl_71009C39D8; the name is not the original's)
+const int s_setItemModes[] = {0x17, 0xA1, 0xA2};
+inline unsigned int getFilterKind(unsigned int index) {
+    return GfMenuObjUtil::isValidExpansion(3) ? s_filterExpansionKinds[index] : index;
+}
+
+// Proposed names, not the original's: the symbols leave them unnamed (lbl_7100C31ED8, lbl_7100C31EE8). procFavFlag's
+// images of each FAVORITE: the flash effect and the heart animation (constant tables: Switch 2 keeps them in .rodata as
+// relative offsets).
+const char* const s_favEffectImages[4] = {"IMG_chr_fvicon01eff@%02d", "IMG_chr_fvicon02eff@%02d",
+                                          "IMG_chr_fviconit01eff@%02d", "IMG_chr_fviconit02eff@%02d"};
+const char* const s_favAnimImages[4] = {"IMG_chr_fvicon01anm@%02d", "IMG_chr_fvicon02anm@%02d",
+                                        "IMG_chr_fviconit01anm@%02d", "IMG_chr_fviconit02anm@%02d"};
+}  // namespace
+
+int GfMenuObjPouch2::setFadeOut(unsigned int handle, unsigned int type) {
     int ctrl = -1;
     switch (type) {
     case 0: {
@@ -116,27 +138,6 @@ inline int setFadeOut(unsigned int handle, unsigned int type) {
     GfMenuObject::hookCtrlEvent(handle, ctrl);
     return ctrl;
 }
-// Proposed names, not the original's: the symbols leave them unnamed (lbl_71009C39E4, lbl_71009C3A18). The stock
-// filters' item kinds (getIconNumber's id for item type 10; filter 0 is all items) and, with the expansion, the
-// filters shown in their place.
-const unsigned int s_filterItemKinds[13] = {0, 0xC, 0xD, 0xE, 0xF, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17};
-const unsigned int s_filterExpansionKinds[10] = {0, 1, 2, 3, 4, 5, 8, 9, 0xB, 0xC};
-// the filter a stock filter icon stands for (the expansion's icons are a subset); FilterListener2 converts the
-// selected icon twice (the name is not the original's)
-// the context mode ItemListListener opens per pouch slot (lbl_71009C39D8; the name is not the original's)
-const int s_setItemModes[] = {0x17, 0xA1, 0xA2};
-inline unsigned int getFilterKind(unsigned int index) {
-    return GfMenuObjUtil::isValidExpansion(3) ? s_filterExpansionKinds[index] : index;
-}
-
-// Proposed names, not the original's: the symbols leave them unnamed (lbl_7100C31ED8, lbl_7100C31EE8). procFavFlag's
-// images of each FAVORITE: the flash effect and the heart animation (constant tables: Switch 2 keeps them in .rodata as
-// relative offsets).
-const char* const s_favEffectImages[4] = {"IMG_chr_fvicon01eff@%02d", "IMG_chr_fvicon02eff@%02d",
-                                          "IMG_chr_fviconit01eff@%02d", "IMG_chr_fviconit02eff@%02d"};
-const char* const s_favAnimImages[4] = {"IMG_chr_fvicon01anm@%02d", "IMG_chr_fvicon02anm@%02d",
-                                        "IMG_chr_fviconit01anm@%02d", "IMG_chr_fviconit02anm@%02d"};
-}  // namespace
 
 GfMenuObjPouch2::GfMenuObjPouch2(unsigned int handle)
     : GfMenuObject(handle), m_slotItems(nullptr), m_slotCursor(nullptr), m_number(), m_items(nullptr),

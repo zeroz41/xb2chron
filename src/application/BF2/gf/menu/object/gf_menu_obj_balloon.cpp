@@ -1,5 +1,8 @@
 #include "classes/gf/GfMenuObjBalloon.h"
 #include "classes/gf/GfDataBdat.h"
+#include "classes/gf/GfGameManager.h"
+#include "classes/gf/GfGameParty.h"
+#include "gf/GfObjAcc.h"
 #include "classes/gf/GfMenuCallContext.h"
 #include "classes/gf/GfMenuCallManager.h"
 #include "classes/gf/GfMenuStrLinker.h"
@@ -108,6 +111,37 @@ int GfMenuObjBalloon::setupEvTalk(unsigned int handle, int msgId, int nameId) {
     ui::UIObjectAcc(acc.m_handle, "IMG_ev_talk_cursor").setMulColor(mm::Col3(144.0f / 255.0f, 150.0f / 255.0f, 178.0f / 255.0f));
     acc.updateLayoutSize();
     return kind;
+}
+
+void GfMenuObjBalloon::setupEvSelect(unsigned int handle, int msgId, int nameId) {
+    ui::UIObjectAcc acc(handle);
+    {
+        ui::UIObjectAcc title(acc.m_handle, "TXT_ev_select_msg_title");
+        if (title.m_object != nullptr) {
+            GfMenuObject::setText(title.m_handle, msgId);
+        }
+    }
+    if (nameId != -1) {
+        ui::UIObjectAcc name(acc.m_handle, "TXT_ev_select_name");
+        if (name.m_object != nullptr) {
+            GfMenuObject::setText(name.m_handle, nameId);
+        }
+    }
+    GfMenuStrLinker& linker = GfMenuCallManager::sys()->m_strLinker;
+    mm::mtl::FixStr<32> str;
+    for (int i = 0; i < 2; i++) {
+        str.format("TXT_ev_select_msg@%02d", i + 1);
+        ui::UIObjectAcc msg(acc.searchChild(str.m_str));
+        if (msg.m_object != nullptr) {
+            str.format("LAY_ev_select_msg@%02d", i + 1);
+            int num = linker.m_selectStrings.size();
+            if (i < num) {
+                msg.setText(linker.m_selectStrings[i]);
+            }
+            acc.setDispChild(i < num, str.m_str);
+        }
+    }
+    linker.clearSelectString();
 }
 
 bool GfMenuObjBalloon::seqSave() {
@@ -473,6 +507,141 @@ void GfMenuObjBalloon::nextEvent(GfMenuCallContext* context, const NextParam& pa
     }
 }
 
+void GfMenuObjBalloon::openEvent(GfMenuCallContext* context, const OpenParam& param) {
+    if (context->getState() != 0) {
+        return;
+    }
+    ui::UIObjectAcc attached(GfMenuObject::getAttachedObject(2));
+    ui::UIObjectAcc acc(attached.duplicateChild("LAY_ev_talk"));
+    if (acc.m_object != nullptr) {
+        {
+            GfMenuPosAdapter* pos =
+                GfMenuPosAdapter::create(acc.searchChild("LAY_ev_talk_main"), param.m_object, &param.m_offset);
+            pos->setPosOffsMode(1);
+            pos->m_screenOffset = mm::Pnt<short>(32, -32);
+            pos->setPosAdjustSizeOffs(-64, -32);
+            pos->setPosAdjustScreen(true);
+            pos->m_cameraCheck = true;
+            GfMenuPosAdapter::createDiffOffset(acc.searchChild("LAY_ev_talk_arrow"), param.m_object, &param.m_offset,
+                                               96, 0);
+        }
+        {
+            unsigned int arrow = acc.searchChild("LAY_ev_talk_arrow");
+            unsigned int main = acc.searchChild("LAY_ev_talk_main");
+            mm::Pnt<short> dockOffs(0, -35);
+            GfMenuObjUtil::createDockPlugin(arrow, main, 3, dockOffs, 0);
+        }
+        {
+            unsigned int sh = acc.searchChild("LAY_ev_talk_arrow_sh");
+            unsigned int arrow = acc.searchChild("LAY_ev_talk_arrow");
+            GfMenuObjUtil::createSyncPlugin(sh, arrow, 62);
+        }
+        {
+            mm::mtl::FixStr<32> name;
+            GfMenuObjUtil::FitOption option;
+            option.m_addHalfSize = true;
+            option.m_minWidth = 450;
+            for (int i = 1; i <= 3; i++) {
+                name.format("IMG_ev_talk_win@%02d", i);
+                ui::UIObjectAcc win(acc.m_handle, name.m_str);
+                GfMenuObjUtil::createFitPlugin(win.m_handle, acc.searchChild("LAY_ev_talk_msg"), 0, 0, option);
+            }
+            {
+                unsigned int cursor = acc.searchChild("IMG_ev_talk_cursor");
+                unsigned int msg = acc.searchChild("LAY_ev_talk_msg");
+                mm::Pnt<short> dockOffs(0, 0);
+                GfMenuObjUtil::createDockPlugin(cursor, msg, 3, dockOffs, 0);
+            }
+            option = GfMenuObjUtil::FitOption();
+            option.m_keepScaleY = true;
+            option.m_addHalfSize = true;
+            option.m_marginWidthCut = 40;
+            GfMenuObjUtil::createFitPlugin(acc.searchChild("IMG_ev_talk_name_base"),
+                                           acc.searchChild("TXT_ev_talk_name"), 0, 0, option);
+            ui::UIObjectAcc nameLay(acc.m_handle, "LAY_ev_talk_name");
+            short w;
+            short h;
+            nameLay.getSize(false, w, h);
+            unsigned int nameChild = acc.searchChild("LAY_ev_talk_name");
+            unsigned int win = acc.searchChild("LAY_ev_talk_win");
+            mm::Pnt<short> pos;
+            pos.x = w;
+            pos.y = h;
+            GfMenuObjUtil::createDockPlugin(nameChild, win, 4, pos, 0);
+        }
+        int nameStr = -1;
+        if (param.m_nameBdat != nullptr && param.m_nameId != 0) {
+            nameStr = GfMenuObject::registString(ui::UIStr(param.m_nameBdat, param.m_nameId));
+            if (GfGameParty::getPartyId(param.m_object) == -1) {
+                const char* color = nullptr;
+                if (!GfGameManager::isEvent(false)) {
+                    color = "green";
+                } else {
+                    GfObjAcc obj(param.m_object);
+                    if (obj.getType() == 3 || obj.getType() == 4) {
+                        color = "green";
+                    } else {
+                        color = "green";
+                    }
+                }
+                ui::UIObjectAcc(acc.m_handle, "IMG_ev_talk_name_base").setMulColor(color);
+            }
+        }
+        int msgStr = -1;
+        if (param.m_bdat != nullptr && param.m_msgId != 0) {
+            msgStr = GfMenuObject::registString(ui::UIStr(param.m_bdat, param.m_msgId));
+        }
+        {
+            ui::EventData event;
+            event.m_type = 0x100;
+            event.m_param0 = msgStr;
+            event.m_param1 = 0;
+            event.m_param2 = nameStr;
+            event.m_param3 = acc.getDuplicateIndex();
+            GfMenuObject::sendEvent(attached.m_handle, event, 0.0f);
+        }
+        GfMenuObject::startCallContext(context, 2, acc.m_handle);
+    }
+}
+
+void GfMenuObjBalloon::openAutoTalk(GfMenuCallContext* context, const OpenParam& param) {
+    if (context->getState() != 0) {
+        return;
+    }
+    ui::UIObjectAcc attached(GfMenuObject::getAttachedObject(5));
+    ui::UIObjectAcc acc(attached.duplicateChild("LAY_auto_talk"));
+    if (acc.m_object != nullptr) {
+        GfMenuPosAdapter* pos =
+            GfMenuPosAdapter::create(acc.searchChild("LAY_auto_talk_main"), param.m_object, &param.m_offset);
+        pos->setPosOffsMode(1);
+        pos->m_screenOffset = mm::Pnt<short>(32, 0);
+        {
+            GfMenuObjUtil::FitOption option;
+            option.m_addHalfSize = true;
+            option.m_minWidth = 350;
+            unsigned int win = acc.searchChild("IMG_auto_talk_win");
+            unsigned int msg = acc.searchChild("LAY_auto_talk_msg");
+            GfMenuObjUtil::createFitPlugin(win, msg, 16, 16, option);
+        }
+        unsigned int arrow = acc.searchChild("IMG_auto_talk_arrow");
+        unsigned int win = acc.searchChild("IMG_auto_talk_win");
+        mm::Pnt<short> dockOffs(0, -32);
+        GfMenuObjUtil::createDockPlugin(arrow, win, 3, dockOffs, 0);
+        unsigned short text = 0;
+        if (param.m_bdat != nullptr && param.m_msgId != 0) {
+            text = GfMenuObject::registString(ui::UIStr(param.m_bdat, param.m_msgId));
+        }
+        ui::EventData event;
+        event.m_type = 0x100;
+        event.m_param0 = text;
+        event.m_param1 = 0;
+        event.m_param2 = 0;
+        event.m_param3 = acc.getDuplicateIndex();
+        GfMenuObject::sendEvent(attached.m_handle, event, 0.0f);
+        GfMenuObject::startCallContext(context, 5, acc.m_handle);
+    }
+}
+
 void GfMenuObjBalloon::openEventSelectBox(GfMenuCallContext* context, const OpenSelectBoxParam& param) {
     if (context->getState() == 0 && param.m_selectIds.size() != 0) {
         unsigned int handle = GfMenuObject::getAttachedObject(7);
@@ -486,6 +655,7 @@ void GfMenuObjBalloon::openEventSelectBox(GfMenuCallContext* context, const Open
         ui::EventData event;
         event.m_type = 0x105;
         event.m_param0 = text;
+        event.m_param1 = 0;
         GfMenuObject::sendEvent(handle, event, 0.0f);
         ui::UIObjectAcc(handle).setSuspend(false);
     }

@@ -117,6 +117,10 @@ public:
     // as seachNaviMesh, the end search over the wide area
     int seachWideAreaNaviMesh(_NaviTempColiResl& result, _NaviCalcResTbl* tbl, _NaviCalcResInfo* info);
     bool seachWideAreaNaviMesh(NvmshColiResult& result, int idx);
+    bool checkChacheRoot(const _NaviCalcResTbl* tbl, const mm::Vec3& from, const mm::Vec3& to,
+                         const _NaviStMeshId& start, const _NaviStMeshId& goal, float r1, float r2, bool flag);
+    bool calcChacheRoot(const _NaviCalcResTbl* tbl, const mm::Vec3& from, const mm::Vec3& to,
+                        const _NaviStMeshId& start, const _NaviStMeshId& goal, float r1, float r2, bool flag);
 
     // the global connection id of a mesh (from the layer's connection blocks 0, 1 and 7, or 6 unless wide, and the
     // mesh's navi's block 6); with checkObj a mesh outside the 5x5 cells or of a missing navi uses the target cell's

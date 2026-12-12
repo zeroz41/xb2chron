@@ -118,14 +118,15 @@ void WorkRootState::finalize() {
 
 WorkObj* WorkRootState::getWork(unsigned int wid) {
     CS lock(getCriticalSection());
-    if (wid == 0xFFFFFFFF) {
-        return nullptr;
+    if (wid != 0xFFFFFFFF) {
+        unsigned int slot = wid & 0xFFFF;
+        WorkObj* work = s_apBitWID[slot];
+        if (work != nullptr && work->m_wid != wid) {
+            return nullptr;
+        }
+        return work;
     }
-    WorkObj* work = s_apBitWID[wid & 0xFFFF];
-    if (work != nullptr && work->m_wid != wid) {
-        return nullptr;
-    }
-    return work;
+    return nullptr;
 }
 
 unsigned int WorkRootState::allocWID(WorkObj* work) {

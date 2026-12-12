@@ -40,7 +40,7 @@ public:
 
     // bit 5 is cleared by message 18; init() zeroes the word; the name is not the original's
     unsigned int m_flags;  // 0x10
-    unsigned int pad_14;
+    unsigned int m_dispFlags;  // 0x14: bit 0 enables render() (the name is not the original's)
     // the names are not the original's
     TextCaption m_caption;  // 0x18
     TextWindow m_window;    // 0x128

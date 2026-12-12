@@ -27,7 +27,7 @@ struct ARTS_DATA {
     // Switch 2: clears the first 64-bit run of bit fields (the first 8 bytes) only: AppearBuff and
     // update_ArtsFightComboIcon store one zero doubleword where Switch 1 cleared 0x20 bytes
     ARTS_DATA()
-        : pad_0_0(0), pad_0_11(0), pad_0_22(0), m_kind(0), m_subKind(0), pad_0_32(0), m_hitWeightTotal(0),
+        : m_id(0), pad_0_11(0), pad_0_22(0), m_kind(0), m_subKind(0), pad_0_32(0), m_hitWeightTotal(0),
           m_initialRecast(0) {}
     // the share of the hits' damage that hit takes (the hits' weights, divided by the two counts and the BDAT
     // table 0x12 row's "AddAtkNum" + 1)
@@ -35,7 +35,7 @@ struct ARTS_DATA {
     // 2.0.0's symbols name it. What it does: 1 when m_kind is 3; else 2 when the enhance of m_enhance[index - 1]
     // (DataManager::GetEnhanceData) is effect 0x182; else 0 (BattleCharacter::ActionArts).
     int CheckHealArts(int index) const;
-    unsigned long long pad_0_0 : 11;
+    unsigned long long m_id : 11;  // DataManager::GetArtsData returns 0 here for none (the name is not the original's)
     // BattleCharacter::StartAngryArts needs it non-zero (meaning unknown)
     unsigned long long pad_0_11 : 11;
     unsigned long long pad_0_22 : 2;
@@ -93,9 +93,9 @@ struct ARTS_DATA {
     unsigned int pad_2D_0 : 1;
     unsigned int pad_2D_1 : 6;
     // while set, DataManager::GetArtsData re-caches the entry when Utility::IsSatisfyCondition(0) differs from
-    // pad_2D_8 (meaning unknown)
-    bool pad_2D_7 : 1;
-    bool pad_2D_8 : 1;
+    // m_conditionState (the names are not the original's)
+    bool m_hasCondition : 1;
+    bool m_conditionState : 1;
     // Switch 2: no field crosses into 0x2F (StartAngryArts reads pad_2D_0 with one ldurh at 0x2D, so 0x2D-0x2E form one
     // access unit apart from 0x2F)
     unsigned int pad_2D_9 : 7;

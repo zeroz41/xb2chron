@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/GfComBehaviorNpc.h"
 #include "classes/gf/npc/StateApproachPc.h"
 #include "classes/gf/npc/StateIdle.h"

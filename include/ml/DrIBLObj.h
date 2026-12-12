@@ -2,6 +2,7 @@
 #define ML_DRIBLOBJ_H
 
 #include "grlib/CGLibTextureBuffer.h"
+#include "mm/Vec3.h"
 
 namespace ml {
 class DrIBLColiAcc;
@@ -47,7 +48,8 @@ public:
     const TexEntry* m_texEntry;  // 0x8
     const _IBLPrimHeader* m_prims;  // 0x10
     const _EnvColiListTreeData* m_tree;  // 0x18
-    unsigned char pad_20[0x20];
+    mm::Vec3 m_pos;  // 0x20, align 16 yields sizeof 0x70 (names are not the original's)
+    unsigned char m_reserved30[0x10];
     unsigned int m_texNum;  // 0x40, from the resource's header (+0x8)
     grlib::CGLibTextureBuffer* m_texA;  // 0x48, new[] m_texNum
     grlib::CGLibTextureBuffer* m_texB;  // 0x50, new[] m_texNum

@@ -3,9 +3,16 @@
 
 #include "classes/ml/WinProc.h"
 #include "classes/mm/mtl/PtrSingleton.h"
+#include "mm/mtl/FixStr.h"
 #include "mtl/MemManager.h"
 
 namespace ml { class DesktopIcon; }
+
+namespace ml {
+namespace _dsk {
+mm::mtl::FixStr<16> getRatioStr(const char* name, float val, const float* maxVal);
+}  // namespace _dsk
+}  // namespace ml
 
 namespace ml {
 // table 0x7100B78600; base at 0x0 ml::WinProc (tl::TitleApp::execute calls WinProc::pssGetApplicationView on the

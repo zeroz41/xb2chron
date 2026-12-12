@@ -3224,6 +3224,21 @@ bool GfDataBlade::isUsedFavorite(unsigned int blade, FAVORITE favorite) {
     return false;
 }
 
+bool GfDataBlade::isFavoriteItem(unsigned int blade, unsigned int item) {
+    unsigned int driver = getSetDriver(blade);
+    if (driver == 0) {
+        return false;
+    }
+    const SDataDriver& drv = GfDataDriver::getSDataDriver(driver);
+    if (drv.m_dataType != 1) {
+        return true;
+    }
+    if (GfDataParty::isExistDriver(drv.m_id)) {
+        return false;
+    }
+    return false;
+}
+
 
 unsigned int GfDataMercenaries::getFieldSkill(unsigned int mission, unsigned int slot) {
     switch (slot) {
@@ -3938,6 +3953,35 @@ unsigned int GfDataDriverSkill::getSkillLevel(unsigned int driver, unsigned int 
     return (round ? data->m_roundSkills : data->m_skills)[line][4];
 }
 
+unsigned int GfDataDriverSkill::getNextSkillPoint(unsigned int driver, unsigned int line, bool round) {
+    SDataDriver* data;
+    if (driver - 0x11 < 9) {
+        GfBdatChrDr* bdat = GfBdatChrDr::get();
+        if (bdat->getChrIrType(bdat->getChrDrIraParam(driver)) != 0) {
+            return 0;
+        }
+        data = &GfDataManager::getDataGameIra()->m_drivers[driver - 0x11].m_driver;
+    } else {
+        unsigned int index = driver - 1 < 16 ? driver - 1 : 1;
+        data = &GfDataManager::getDataGame()->m_drivers[index];
+    }
+    unsigned int level;
+    if (static_cast<unsigned int>(data->m_id) - 0x11 < 9 &&
+        GfBdatChrDr::get()->getChrIrType(GfBdatChrDr::get()->getChrDrIraParam(data->m_id)) != 0) {
+        level = 0;
+    } else {
+        level = (round ? data->m_roundSkills : data->m_skills)[line][4];
+    }
+    if (level >= 3) {
+        return 0;
+    }
+    unsigned int next = level + 1;
+    if (getSkillFromBdat(driver, line, next, round) == 0) {
+        return 0;
+    }
+    return getSkillPointFromBdat(driver, line, next, round);
+}
+
 bool GfDataWeapon::getWeaponTypeName(unsigned char*& bdat, unsigned int& id, unsigned int row) {
     id = GfBdatItem::get()->getPcWpnTypeName(row);
     bdat = GfBdatMsg::getFpPcWpnType();
@@ -4583,6 +4627,19 @@ const BladeArtsSlot* GfDataBlade::getArts(unsigned int blade, unsigned int index
     unsigned int bladeIndex = getBladeIndex(blade);
     SDataBlade& data = GfDataManager::getDataGame()->m_blades[bladeIndex];
     return &data.m_arts[index];
+}
+
+const BladeArtsSlot* GfDataBlade::getNArts(unsigned int blade, unsigned int index) {
+    const BladeArtsSlot* arts;
+    if (GfDataHana::isValid(blade)) {
+        unsigned int bladeIndex = getBladeIndex(blade);
+        arts = reinterpret_cast<const BladeArtsSlot*>(
+            GfDataManager::getDataGame()->m_blades[bladeIndex].m_equipHana.m_nArtsParts);
+    } else {
+        unsigned int bladeIndex = getBladeIndex(blade);
+        arts = GfDataManager::getDataGame()->m_blades[bladeIndex].m_nArts;
+    }
+    return &arts[index];
 }
 
 unsigned int GfDataBlade::getArtsEnhance(unsigned int blade, unsigned int index) {
@@ -6836,10 +6893,11 @@ bool GfDataBlade::isActivateParty(unsigned int blade) {
     if (blade == 0) {
         return false;
     }
-    if (GfDataManager::getDataGame()->m_blades[getBladeIndex(blade)].m_dataType != 1) {
+    unsigned int index = getBladeIndex(blade);
+    if (GfDataManager::getDataGame()->m_blades[index].m_dataType != 1) {
         return false;
     }
-    unsigned int index = getBladeIndex(blade);
+    index = getBladeIndex(blade);
     unsigned int driver = GfDataManager::getDataGame()->m_blades[index].m_setDriver;
     return static_cast<unsigned int>(GfDataParty::getDriverPartyID(driver)) < 3;
 }

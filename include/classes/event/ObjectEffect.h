@@ -49,7 +49,7 @@ public:
         m_mountPos = mm::Vec3::zero;
         m_mountFlag = false;
         m_mountType = (EVT_attachtype)0;
-        m_mountMtx = mm::Mat44::identity;
+        m_mountMtx = mm::Mat44(mm::Mat44::identity);
         pad_150 = false;
         pad_190 = 0;
     }

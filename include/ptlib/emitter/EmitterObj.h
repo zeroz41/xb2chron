@@ -193,7 +193,7 @@ public:
     float m_frame;
     float m_frameSpeed;
     float m_life;  // 0xFC: 0x7FFF lives on (the name is not the original's)
-    float pad_100;
+    float m_frameMax;  // 0x100: move01_common_keyframe clamps m_frame * m_frameSpeed to this (the name is not the original's)
     // 0xC2: bits 0..2 negate calcParRot's turn per axis for the emitter's rotation mode 2; createCommon clears it
     // (the name is not the original's)
     unsigned char m_rotSign;
@@ -438,9 +438,9 @@ public:
     unsigned char pad_15c[0x14];
     unsigned int m_category;  // emitter_set_category's; indexes EmitterManager::m_categorySpeed
     unsigned char pad_174[0xC];
-    // 0x180, 0x181: move01_common_keyframe reads both in one halfword (the first's name is not the original's)
-    unsigned short m_fadeState : 8;
-    unsigned short m_fadeCount : 8;  // calc_fade's numerator
+    // 0x180, 0x181: move01_common_keyframe tests both as bytes (the first's name is not the original's)
+    unsigned char m_fadeState;
+    unsigned char m_fadeCount;  // calc_fade's numerator
     unsigned char m_fadeFrames;  // calc_fade's denominator
     unsigned char pad_183[0x9];
     float m_frame;  // 0x18C: the emitter's frame (move_common_check_begin_end_fin_fout; the name is not the original's)
