@@ -6,38 +6,6 @@
 
 namespace gf {
 
-// (the count list's tail: its other functions are unit_7100540740's)
-void GfWaveBattleCountList::fn_7100540B20() {
-    for (Entry*& entry : m_entries) {
-        if (entry != nullptr) {
-            delete entry;
-            entry = nullptr;
-        }
-    }
-    m_entries.clear();
-}
-
-void GfWaveBattleCountList::fn_7100540BA0(int id, int count) {
-    for (Entry* entry : m_entries) {
-        if (entry->m_id == id) {
-            entry->m_count += count;
-        }
-    }
-}
-
-bool GfWaveBattleCountList::fn_7100540BE0() const {
-    return m_entries.size() != 0;
-}
-
-int GfWaveBattleCountList::fn_7100540C80(unsigned short id) const {
-    for (auto it = m_entries.begin(); it != m_entries.end(); ++it) {
-        if ((*it)->m_id == id) {
-            return (*it)->m_count;
-        }
-    }
-    return -1;
-}
-
 void GfWaveBattleHitShape::fn_7100540CF0() {
     m_near = false;
     m_hit = false;

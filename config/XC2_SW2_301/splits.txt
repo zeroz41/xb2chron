@@ -6123,10 +6123,10 @@ unit_710053DA00.cpp:
 	.data        start:0x00E3C738 end:0x00E3C828
 
 unit_7100540740.cpp:
-	.text        start:0x00540740 end:0x00540B08
+	.text        start:0x00540740 end:0x00540CE8
 
 unit_7100540B20.cpp:
-	.text        start:0x00540B20 end:0x00541764
+	.text        start:0x00540CF0 end:0x00541764
 	.data        start:0x00E3C828 end:0x00E3C988
 
 unit_7100541770.cpp:
