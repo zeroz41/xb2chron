@@ -1798,7 +1798,7 @@ void CGLibTexture::createTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
     buffer.release();
     unsigned char* image = pool.m_pMem + offset;
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
-        reinterpret_cast<unsigned long>(image) + size - sizeof(CGLibTexImageFooter));
+        image + size - sizeof(CGLibTexImageFooter));
     unsigned long storageOffset = pool.m_offset + offset;
     buffer.m_type = 0;
     buffer.m_width = footer->m_width;
@@ -1856,7 +1856,7 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
                                           unsigned int offset) {
     unsigned char* image = pool.m_pMem + offset;
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
-        reinterpret_cast<unsigned long>(image) + size - sizeof(CGLibTexImageFooter));
+        image + size - sizeof(CGLibTexImageFooter));
     unsigned long storageOffset = pool.m_offset + offset;
     buffer.delayRelease();
     buffer.m_flags |= 1;
@@ -1880,15 +1880,16 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, unsigned i
 
 void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
                                           const CGLibTexSwizzle* swizzle) {
+    const unsigned char* imageBytes = static_cast<const unsigned char*>(image);
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
-        reinterpret_cast<unsigned long>(image) + size - sizeof(CGLibTexImageFooter));
+        imageBytes + size - sizeof(CGLibTexImageFooter));
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
     CGLibMemPool* pool = ctx->m_memPoolAdder.getMemPool(image);
     unsigned long storageOffset;
     if (pool != nullptr) {
-        storageOffset = static_cast<const unsigned char*>(image) - static_cast<unsigned char*>(pool->m_pBuffer);
+        storageOffset = imageBytes - static_cast<unsigned char*>(pool->m_pBuffer);
     } else {
-        buffer.m_memPool.setupBuffer(const_cast<void*>(image), footer->m_dataSize);
+        buffer.m_memPool.setupBuffer(const_cast<unsigned char*>(imageBytes), footer->m_dataSize);
         storageOffset = 0;
     }
     buffer.delayRelease();
@@ -1927,15 +1928,16 @@ void CGLibTexture::changeTextureImagePtrs(CGLibTextureBuffer& buffer, const void
 void CGLibTexture::changeMixTextureImagePtrs(CGLibTextureBuffer& buffer, const void* image, unsigned int size,
                                              unsigned int size2) {
     unsigned int totalSize = size + size2;
+    const unsigned char* imageBytes = static_cast<const unsigned char*>(image);
     const CGLibTexImageFooter* footer = reinterpret_cast<const CGLibTexImageFooter*>(
-        reinterpret_cast<unsigned long>(image) + totalSize - sizeof(CGLibTexImageFooter));
+        imageBytes + totalSize - sizeof(CGLibTexImageFooter));
     context::CGLibSystemContext* ctx = context::CGLibSystemContext::sys();
     CGLibMemPool* pool = ctx->m_memPoolAdder.getMemPool(image);
     unsigned long storageOffset;
     if (pool != nullptr) {
-        storageOffset = static_cast<const unsigned char*>(image) - static_cast<unsigned char*>(pool->m_pBuffer);
+        storageOffset = imageBytes - static_cast<unsigned char*>(pool->m_pBuffer);
     } else {
-        buffer.m_memPool.setupBuffer(const_cast<void*>(image), totalSize);
+        buffer.m_memPool.setupBuffer(const_cast<unsigned char*>(imageBytes), totalSize);
         storageOffset = 0;
     }
     buffer.delayRelease();

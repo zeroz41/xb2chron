@@ -534,7 +534,8 @@ void DrResMdoShdObj::bindShader(DrShdMdoExtTblObj* tbl) {
         unsigned int extIdxOfs = data->m_extIdxOfs;
         for (int j = 0; j < data->m_workNum; j++) {
             const unsigned short* extIdx = reinterpret_cast<const unsigned short*>(base + extIdxOfs);
-            work[j] = (tbl->m_pExtTbl + extIdx[j])->m_pDecShader->getDeclarationOfs(name);
+            unsigned short idx = extIdx[j];
+            work[j] = tbl->m_pExtTbl[idx].m_pDecShader->getDeclarationOfs(name);
         }
     }
 }
@@ -553,7 +554,8 @@ bool DrResMdoShdObj::update(DrShdMdoExtTblObj* tbl) {
             unsigned int extIdxOfs = data->m_extIdxOfs;
             for (int j = 0; j < data->m_workNum; j++) {
                 const unsigned short* extIdx = reinterpret_cast<const unsigned short*>(base + extIdxOfs);
-                (tbl->m_pExtTbl + extIdx[j])->setDeclarationIdx(work[j], parm);
+                unsigned short idx = extIdx[j];
+                tbl->m_pExtTbl[idx].setDeclarationIdx(work[j], parm);
             }
             changed = true;
         }
@@ -562,8 +564,10 @@ bool DrResMdoShdObj::update(DrShdMdoExtTblObj* tbl) {
 }
 
 int DrResMdoShdObj::getDecShdIdx(const char* name) const {
+    const Entry* entries = m_entries;
+    const char* base = reinterpret_cast<const char*>(m_header);
     for (unsigned int i = 0; i < m_num; i++) {
-        if (strcmp(reinterpret_cast<const char*>(m_header) + m_entries[i].m_data->m_nameOfs, name) == 0) {
+        if (strcmp(base + entries[i].m_data->m_nameOfs, name) == 0) {
             return i;
         }
     }
@@ -7202,9 +7206,8 @@ void DrResMdoVtxMeshObj::alpRender() {
     view->m_staticBlock.setUniformBlock(ofs);
     ofs = shader->getCurrentShader().getUniformBlockOfs("U_Pam");
     m_dblBlock.setUniformBlock(ofs);
-    unsigned int max = m_countMax;
-    if (m_count0 + m_count1 > max) {
-        unsigned int num = max - m_count0;
+    if (m_count0 + m_count1 > m_countMax) {
+        unsigned int num = m_countMax - m_count0;
         grlib::CGLibCtlVertex::setUniformVertex(m_oneBlock, 0x20, m_count0 * 0x20, 1, 1);
         list->renderEffVtx(num);
         num = m_count0 + m_count1 - m_countMax;

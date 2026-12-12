@@ -983,18 +983,18 @@ int EnemyParameter::GetHateTarget() const {
 
 void EnemyParameter::SetBuddy(gf::GF_OBJ_HANDLE* handle, bool flag) {
     CharacterParameter::SetBuddy(handle, flag);
-    gf::GF_OBJ_HANDLE* self = m_handle;
+    gf::GF_OBJ_HANDLE* ownHandle = m_handle;
     if (handle == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
-        DataManager::sys()->ReleaseEnemyGroup(self);
+        DataManager::sys()->ReleaseEnemyGroup(ownHandle);
         return;
     }
-    int index = DataManager::sys()->GetEnemyGroupIndex(self);
+    int index = DataManager::sys()->GetEnemyGroupIndex(ownHandle);
     if (index < 0) {
-        gf::GF_OBJ_HANDLE* first = self;
+        gf::GF_OBJ_HANDLE* first = ownHandle;
         gf::GF_OBJ_HANDLE* second = handle;
         if (IsBlade(0)) {
             first = handle;
-            second = self;
+            second = ownHandle;
         }
         index = DataManager::sys()->RegisterEnemyGroup(first, second);
     }

@@ -1207,8 +1207,9 @@ bool WorkCpu::wkStandbyLogin() {
     }
     m_swapGroup = createGroupHandle(m_cpuNum);
     for (unsigned int i = 0; i < m_cpuNum; i++) {
-        entryJobThread(m_swapGroup, thSwap, 0, reinterpret_cast<void*>(static_cast<unsigned long>(i)), nullptr,
-                       CPUID(0), false, false);
+        unsigned long bank = i;
+        void* bankPtr = reinterpret_cast<void*>(bank);
+        entryJobThread(m_swapGroup, thSwap, 0, bankPtr, nullptr, CPUID(0), false, false);
     }
     m_state = 2;
     if (mm::mtl::PtrSingleton<DevClock>::get() != nullptr) {

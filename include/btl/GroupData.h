@@ -65,9 +65,9 @@ public:
     float m_reserve;     // -1 below 1000
     float m_rate;        // m_gauge / 1000
     float m_timer;       // UpdateBuddy's timer (reset when m_timingType changes)
-    float m_stageRatio;  // GetKizunaStage's ratio, cached with m_stage
+    mutable float m_stageRatio;  // GetKizunaStage's ratio, cached with m_stage
     unsigned short m_max;
-    unsigned char m_stage;  // 7: not computed yet
+    mutable unsigned char m_stage;  // 7: not computed yet
     unsigned char m_timingType;
     unsigned char m_kizunaBase;  // the blade's "KizunaBase" (the row of the Kizuna BDAT tables)
     bool m_permitMax : 1;   // lets the gauge reach 1000

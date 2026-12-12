@@ -2251,9 +2251,9 @@ void DrMdoCtlMpfAuto::setupAutoMpf(const unsigned char* data, const unsigned cha
     const MdsMpfAutoHead* head = reinterpret_cast<const MdsMpfAutoHead*>(autoData);
     m_pHeader = head;
     m_pEntry = reinterpret_cast<const Entry*>(data + head->m_entryOfs);
-    m_pPoliData = nullptr;
     m_pBuff = reinterpret_cast<_wkMpfAutoBuff*>(work);
     m_pCurBuff = reinterpret_cast<_wkMpfAutoBuff*>(work);
+    m_pPoliData = nullptr;
     int size = 0;
     if (head->m_poliOfs == 0) {
         m_pBuffTbl = reinterpret_cast<_wkMpfAutoBuff**>(work + 0x70);
@@ -2885,8 +2885,8 @@ bool DrMdoCtlMpfAuto::gridColiInstPosRangeChk(const MdsMpfAutoPosTree* tree) {
     }
     int childNum = tree->m_childNum;
     if (childNum != 0) {
-        const MdsMpfAutoPosTree* trees = m_pCurBuff->m_pPosTree;
         const unsigned int* idx = m_pCurBuff->m_pIdxTbl + tree->m_childIdx;
+        const MdsMpfAutoPosTree* trees = m_pCurBuff->m_pPosTree;
         for (int i = 0; i < tree->m_childNum; i++, idx++) {
             if (gridColiInstPosRangeChk(&trees[*idx])) {
                 return true;
@@ -3678,8 +3678,10 @@ void DrMdoCtlNom::callZSortNomRender() {
 void DrMdoCtlNom::callZSortNomAlphaRender() {
     if (m_stateFlags & 0x10) {
         nomCallRender(4);
-    }
-    if (m_vtxMesh != nullptr) {
+        if (m_vtxMesh != nullptr) {
+            m_vtxMesh->alpRender();
+        }
+    } else if (m_vtxMesh != nullptr) {
         m_vtxMesh->alpRender();
     }
 }

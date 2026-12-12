@@ -169,7 +169,8 @@ GF_LP_HANDLE* GfLayerPause::setLayerPause(unsigned int layer) {
                 pause(layer + 2);
             }
             pause(layer);
-            return reinterpret_cast<GF_LP_HANDLE*>(static_cast<unsigned long>(layer | (bit << 8)));
+            unsigned long handleValue = layer | (bit << 8);
+            return reinterpret_cast<GF_LP_HANDLE*>(handleValue);
         }
     }
     return reinterpret_cast<GF_LP_HANDLE*>(-1);
