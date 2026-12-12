@@ -573,6 +573,42 @@ static inline unsigned int rateRank(float rate) {
     return 5;
 }
 
+bool fn_71005643E0(MissionBladeEntries& entries, MissionBladeIndices& role2, MissionBladeIndices& role1,
+                   MissionBladeIndices& role3, int role) {
+    MissionBladeIndices* plist;
+    if (role == 2) {
+        plist = &role2;
+    } else if (role == 1) {
+        plist = &role1;
+    } else {
+        plist = &role3;
+    }
+    MissionBladeIndices& list = *plist;
+    // a found index, not the loop counter tested after the loop: with `if (i < 0)` the break joins the code after
+    // the loop and the last bonus test reads as `cmp #1` instead of the original's `tbnz`
+    int found = -1;
+    for (int i = list.size() - 1; i >= 0; i--) {
+        MissionBladeEntry& entry = entries[list[i]];
+        if (!entry.m_combo && !entry.m_attrPair && !entry.m_missionSkill) {
+            entry.m_selected = false;
+            found = i;
+            break;
+        }
+    }
+    if (found < 0) {
+        return false;
+    }
+    if (GfMenuObjUtil::isBladeHana(entries[list[found]].m_blade)) {
+        for (MissionBladeEntry& other : entries) {
+            if (GfMenuObjUtil::isBladeHana(other.m_blade)) {
+                other.m_blocked = false;
+            }
+        }
+    }
+    list.erase(list.begin() + found);
+    return true;
+}
+
 bool fn_7100564520(unsigned int row, MissionBladeEntries& entries, MissionBladeIndices& role2,
                    MissionBladeIndices& role1, MissionBladeIndices& role3, int role, unsigned int index,
                    unsigned int rank) {

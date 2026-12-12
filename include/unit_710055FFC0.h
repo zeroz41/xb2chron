@@ -95,7 +95,7 @@ void fn_71005640A0(unsigned int row, MissionBladeEntries& entries, MissionBladeI
                    bool mark);
 // takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) that has no bonus mark (combo,
 // attribute pair, mission skill) out of it and unselects it (a Hana blade unblocks every Hana blade); false when
-// there is none (not written: 1 instruction off, tbnz vs cmp #1 on m_missionSkill, lane q5e wip)
+// there is none
 bool fn_71005643E0(MissionBladeEntries& entries, MissionBladeIndices& role2, MissionBladeIndices& role1,
                    MissionBladeIndices& role3, int role);
 // swaps entries[index] in: takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) without

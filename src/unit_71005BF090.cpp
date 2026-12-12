@@ -52,9 +52,69 @@ WaveAttrChange::~WaveAttrChange() {
     m_owner = nullptr;
 }
 
-// fn_71005BF480: not identical, see wip/unit_71005BF090.full.cpp
+void WaveAttrChange::fn_71005BF480(float dt) {
+    // `!m_active`, not `m_active != 1`: the comparison folds to cbz, the negation keeps the bool test (`cmp #1`)
+    if (!m_active) {
+        return;
+    }
+    float rate = m_owner->m_chrData->m_effectRate * 0.01f;
+    fn_7100561C90(m_owner->m_chrData->m_effectScale * rate, &m_effect, m_owner, nullptr, nullptr, nullptr);
+    if (m_time > 0.0f) {
+        m_time -= dt;
+        if (m_time <= 0.0f) {
+            fn_71005BF560(0.0f, false);
+            if (m_effect != 0) {
+                fw::EffectManager::sys()->fadeOutDead(m_effect, 5);
+                m_effect = 0;
+            }
+        }
+    }
+}
 
-// fn_71005BF560: not identical, see wip/unit_71005BF090.full.cpp
+// not identical yet (x23 keeps the 1 stored to m_active, the original rematerialises it); here because
+// fn_71005BF480 (identical) inlines its stop path
+bool WaveAttrChange::fn_71005BF560(float time, bool start) {
+    unsigned int row = m_owner->m_chrData->m_paramId;
+    if (row == 0) {
+        return false;
+    }
+    // a plain bool test (`m_active == 1` folds to cbz; the original compares with 1)
+    if (m_active && start) {
+        m_time = time < 0.0f ? time : (m_time > time ? m_time : time);
+        return false;
+    }
+    if (start) {
+        unsigned char* chr = GfDataBdat::getFP(8);
+        unsigned char* value = GfDataBdat::getFP(500);
+        unsigned char attr = Bdat::getValCheck(chr, "ChangeAtr", row, 1);
+        if (attr == 0xFE) {
+            attr = ml::mtRandf2(1.0f, 9.0f);
+        }
+        m_attr = attr;
+        m_uses = Bdat::getValCheck(value, "Value", 32, 2);
+        m_time = time;
+        m_active = true;
+        fn_71005BF780(60, nullptr, false);
+        GfWaveBattleGroupTable* table = GfGameWaveBattle::sys()->fn_710054D6D0();
+        DataParamAcc acc(5, m_owner->m_chrData->m_handle, GimmickType(0));
+        table->fn_7100574480(m_owner->getObj()->m_handle, acc.getVoiceStr(), 15);
+        if (m_effect == 0) {
+            m_effect = fw::EffectManager::sys()->create("cmn_000_025", nullptr, true);
+            float rate = m_owner->m_chrData->m_effectRate * 0.01f;
+            fn_7100561C90(m_owner->m_chrData->m_effectScale * rate, &m_effect, m_owner, nullptr, nullptr, nullptr);
+        }
+        return true;
+    }
+    m_artsUsed = 0;
+    m_uses = 0;
+    m_active = false;
+    m_time = -1.0f;
+    if (m_effect != 0) {
+        fw::EffectManager::sys()->fadeOutDead(m_effect, 5);
+        m_effect = 0;
+    }
+    return true;
+}
 
 void WaveAttrChange::fn_71005BF780(unsigned int id, const mm::Vec3* pos, bool withoutSlow) {
     if (id == 0) {
