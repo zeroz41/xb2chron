@@ -6,9 +6,34 @@ namespace gf { class GF_OBJ_HANDLE; }
 namespace gf { class GfComPropertyWaveEnemy; }
 namespace mm { class Vec3; class Mat44; }
 namespace gf { class GfObj; }
+namespace gf { struct GfRequestBladeData; }
 namespace fw { class EffectPack; }
 namespace fw { class Transform; }
 #include "mm/mtl/FixedVector.h"
+#include "classes/gf/unit_710056B020.h"
+#include "mm/mtl/StlAllocator.h"
+#include <vector>
+
+namespace gf {
+// Switch 2 only (Mercenaries Plus): 0x18 bytes, one per blade of a mission's blade list (fn_7100562580 fills them
+// with the zeros after m_power, sorted): the blade, its list index, its role and its power, and what the mission
+// rate and blade selection functions of unit_710055FFC0 mark on it. No symbol, RTTI or donor names it (the struct
+// and field names are not the original's).
+struct MissionBladeEntry {
+    unsigned int m_blade;  // 0x0
+    unsigned int m_index;  // 0x4: its index in the blade list
+    int m_role;            // 0x8: GfDataBlade::getRole (1..3; the index lists are kept per role)
+    float m_power;         // 0xC: from its normal attack damage, role and trust rank (MP_Common "Value" rows)
+    bool m_selected;       // 0x10: in a role list (fn_71005643E0 clears it when it takes it out)
+    bool m_combo;          // 0x11: one of a blade combination row whose blades are all listed (fn_7100565CE0)
+    bool m_attrPair;       // 0x12: another listed blade has an attribute of its pair (fn_7100563860)
+    bool m_missionSkill;   // 0x13: has one of the mission's field skills (fn_7100565AC0)
+    bool m_blocked;        // 0x14: cleared for every Hana blade when a Hana blade leaves its list
+};
+typedef std::vector<MissionBladeEntry, mm::mtl::StlAllocator<MissionBladeEntry> > MissionBladeEntries;
+// the indices (into a MissionBladeEntries) of the blades of one role
+typedef std::vector<unsigned int, mm::mtl::StlAllocator<unsigned int> > MissionBladeIndices;
+}  // namespace gf
 
 // Switch 2 code with no symbols and no class known yet (unit_710055FFC0); placeholders GfMenuMissionAdapter's
 // display callbacks call (whether they are free functions or static members is not known).
@@ -39,6 +64,32 @@ bool fn_7100562200(unsigned int row, GfMenuBladeList* bladeList, unsigned int* d
 // a rate (percent) and a message id for the row and the blades
 bool fn_71005633C0(unsigned int row, GfMenuBladeList* bladeList, float* rate, unsigned int* message);
 float fn_7100563C00();  // MP_Common_Difficulty's "Value" of row 18 (a float; table 504)
+// whether the movers fulfil the blade conditions of MP_MissionList row (its "MerMissionID" mission): false when
+// the mission's flag is 0 or one of its three conditions (GfDataMercenaries::fn_71002A15F0) counts fewer movers
+// (fn_7100563D80) than it needs; the wave version of GfMenuObjUtil::checkMissionCond (GfWaveBattleParty's
+// fn_7100556A60 calls it with GfWaveBattleMoverCtrl::fn_710056B7F0)
+bool fn_7100563C40(unsigned int row, const GfWaveBattleMoverCtrl::Settings* settings);
+// how many of the six movers (DataParamAcc of type 4 of the blade ids; 0 = none) fulfil data: weapon kind (type 1),
+// blade power (2), race (3), gender (4), arts and its level (5), field skill and its level (6), attribute (7); the
+// wave version of GfMenuObjUtil::getMissionCondBladeCount
+unsigned int fn_7100563D80(const GfRequestBladeData& data, const GfWaveBattleMoverCtrl::Settings* settings);
+// takes the last blade of role's list (role2 for 2, role1 for 1, role3 otherwise) that has no bonus mark (combo,
+// attribute pair, mission skill) out of it and unselects it (a Hana blade unblocks every Hana blade); false when
+// there is none (not written: 48 words, loop induction form, lane q5c wip)
+bool fn_71005643E0(MissionBladeEntries& entries, MissionBladeIndices& role2, MissionBladeIndices& role1,
+                   MissionBladeIndices& role3, int role);
+// the success rate (percent) of MP_MissionList row with the blades of the three role lists into *rate: their powers
+// sum, times MP_Common_Difficulty "Value" 11 when two of them have paired attributes and "Value" 12 when they make a
+// blade combination (fn_7100565AC0 marks their mission skills), over six times the row's "DifficultyReference";
+// false (rate untouched) without blades (not written: 15 words of register choice, lane q5c wip)
+bool fn_7100563860(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& role2,
+                   const MissionBladeIndices& role1, const MissionBladeIndices& role3, float* rate);
+// marks the listed blades that have one of MP_MissionList row's field skills (fn_7100566080), unless one is
+// marked already
+void fn_7100565AC0(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& list);
+// marks the listed blades that make up a whole blade combination row (Blade1ID..Blade3ID), unless one is marked
+// already (not written)
+void fn_7100565CE0(MissionBladeEntries& entries, const MissionBladeIndices& list);
 // whether the gimmick bound to gmkHandle (gmk::getBindedGmkInst; false for the invalid handle -1 or no gimmick) lists
 // id: it reads the gimmick's BDAT row "RSC_ID" (0x34C bytes; unit_71005B9C90's fn_71005B9F00 and three
 // functions of unit_71005AAD80's range call it)

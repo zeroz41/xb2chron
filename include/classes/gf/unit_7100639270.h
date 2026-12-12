@@ -50,6 +50,10 @@ class GfWaveBattleProjectileRef : public mm::mtl::ReferenceObject {
 public:
     GfWaveBattleProjectileRef() : m_projectile(nullptr) {}
 
+    // fn_710063AAD0: sets the projectile's m_stopped when it still has one (the projectile events'
+    // fn_71005ABFC0/AC060/AC100 call it with false)
+    void fn_710063AAD0(bool stopped);
+
     GfWaveBattleProjectile* m_projectile;  // 0x10
 };
 

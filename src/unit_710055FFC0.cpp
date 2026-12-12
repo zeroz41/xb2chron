@@ -22,6 +22,12 @@
 #include "classes/gf/GfWeapon.h"
 #include "classes/fw/EffectPoint.h"
 #include "mm/mtl/FixStr.h"
+#include "classes/gf/GfGameMercenaries.h"
+#include "gf/GfDataMercenaries.h"
+#include "gf/GfDataBlade.h"
+#include "gf/GfMenuObjUtil.h"
+#include "classes/gf/unit_7100566080.h"
+#include <algorithm>
 #include <cstring>
 
 namespace gf {
@@ -214,6 +220,113 @@ float fn_7100563C00() {
     Bdat::uVal value;
     value.ulong = Bdat::getValCheck(GfDataBdat::getFP(BDAT_MP_Common_Difficulty), "Value", 18, 8);
     return value.real;
+}
+
+bool fn_7100563C40(unsigned int row, const GfWaveBattleMoverCtrl::Settings* settings) {
+    unsigned int mission = mm::mtl::PtrSingleton<GfBdatMP>::sys()->fn_7100238A00(row);
+    GfRequestBladeData data = {};
+    if (GfGameMercenaries::getMissionFlag(mission) == 0) {
+        return false;
+    }
+    for (unsigned int i = 0; i < 3; i++) {
+        if (GfDataMercenaries::fn_71002A15F0(data, mission, row, i)) {
+            if (fn_7100563D80(data, settings) < static_cast<unsigned int>(data.m_count == 0 ? 1 : data.m_count)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// the condition's arts and field skill and their levels, 0 for a condition of another type (for the second and
+// third arts and skills the code tests the type again; the helpers' names are not the original's)
+static inline unsigned int condArts(const GfRequestBladeData& data) { return data.m_type == 5 ? data.m_param : 0; }
+static inline unsigned int condArtsLevel(const GfRequestBladeData& data) {
+    return data.m_type == 5 ? data.m_level : 0;
+}
+static inline unsigned int condFieldSkill(const GfRequestBladeData& data) {
+    return data.m_type == 6 ? data.m_param : 0;
+}
+static inline unsigned int condFieldSkillLevel(const GfRequestBladeData& data) {
+    return data.m_type == 6 ? data.m_level : 0;
+}
+
+unsigned int fn_7100563D80(const GfRequestBladeData& data, const GfWaveBattleMoverCtrl::Settings* settings) {
+    unsigned int count = 0;
+    for (int i = 0; i < 6; i++) {
+        unsigned int id = settings->m_bladeIds[i];
+        if (id == 0) {
+            continue;
+        }
+        DataParamAcc acc(4, id, GimmickType(0));
+        switch (data.m_type) {
+        case 1:
+            if (data.m_param == GfMenuObjUtil::fn_7100528A90(acc.getWeaponType(-1, false))) {
+                count++;
+            }
+            break;
+        case 2:
+            if (data.m_level <= GfDataBlade::getBladePower(acc.isValid() ? acc.getBdatId() : 0)) {
+                count++;
+            }
+            break;
+        case 3:
+            if (data.m_param == acc.getQuestRace()) {
+                count++;
+            }
+            break;
+        case 4:
+            if (data.m_param == acc.getGender()) {
+                count++;
+            }
+            break;
+        case 5:
+            for (unsigned int j = 0; j < 3; j++) {
+                if (condArts(data) == acc.getBladeArts(j, false) &&
+                    condArtsLevel(data) <= acc.getBladeArtsLevel(j, false)) {
+                    count++;
+                    break;
+                }
+            }
+            break;
+        case 6:
+            for (unsigned int j = 0; j < 3; j++) {
+                if (condFieldSkill(data) == acc.getFieldSkill(j, false) &&
+                    condFieldSkillLevel(data) <= acc.getFieldSkillLevel(j, false)) {
+                    count++;
+                    break;
+                }
+            }
+            break;
+        case 7:
+            if (data.m_param == acc.getAttribute(-1, false)) {
+                count++;
+            }
+            break;
+        }
+    }
+    return count;
+}
+
+void fn_7100565AC0(unsigned int row, MissionBladeEntries& entries, const MissionBladeIndices& list) {
+    for (unsigned int index : list) {
+        if (entries[index].m_missionSkill) {
+            return;
+        }
+    }
+    std::unordered_set<unsigned int, std::hash<unsigned int>, std::equal_to<unsigned int>,
+                       mm::mtl::StlAllocator<unsigned int> >
+        skills = fn_7100566080(row);
+    for (unsigned int index : list) {
+        MissionBladeEntry& entry = entries[index];
+        DataParamAcc acc(4, entry.m_blade, GimmickType(0));
+        for (unsigned int i = 0; i < 3; i++) {
+            if (acc.getFieldSkillLevel(i, false) != 0 &&
+                std::find(skills.begin(), skills.end(), acc.getFieldSkill(i, false)) != skills.end()) {
+                entry.m_missionSkill = true;
+            }
+        }
+    }
 }
 
 }  // namespace gf
