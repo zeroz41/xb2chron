@@ -106,6 +106,7 @@
 #include "classes/gf/GfObjSetupNpc.h"
 #include "gf/GfStaticRes.h"
 #include "gf/GfUtil.h"
+#include "classes/fw/TUnk_E1D820.h"
 #include "ml/mlUTF.h"
 #include "ml/PathUtil.h"
 #include "classes/gmk/IGmkList.h"
@@ -282,6 +283,81 @@ bool getHitCollision(mm::Vec3& hit, const mm::Vec3& from, const mm::Vec3& to) {
         hit = result.getPosition(0);
     }
     return ret;
+}
+
+bool fn_71006602A0() {
+    if (fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get()) {
+        reader->fn_7100154B00();
+    }
+    return true;
+}
+
+int fn_71006602D0() {
+    fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get();
+    if (reader == nullptr) {
+        return 0;
+    }
+    if (reader->fn_7100154A90()) {
+        return 1;
+    }
+    return reader->m_read ? 2 : 0;
+}
+
+bool fn_7100660340() {
+    if (fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get()) {
+        reader->fn_7100154C60();
+    }
+    return true;
+}
+
+int fn_7100660380() {
+    unsigned char* fp = Bdat::getFP("AMB_SpecialAmiibo");
+    int end = Bdat::getIdEnd(fp);
+    fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get();
+    if (reader == nullptr) {
+        return 0;
+    }
+    unsigned int chara = reader->fn_71001550D0() >> 8;
+    for (int row = Bdat::getIdTop(fp); row <= end; row++) {
+        if ((unsigned short)Bdat::getVal(fp, "CharBaseID", row) == chara) {
+            return row;
+        }
+    }
+    return 0;
+}
+
+unsigned short fn_7100660B70() {
+    fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get();
+    if (reader == nullptr) {
+        return 0;
+    }
+    return reader->m_modelInfo.numberingId;
+}
+
+int fn_7100660B90() {
+    fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get();
+    if (reader == nullptr) {
+        return 0;
+    }
+    int reason = reader->fn_7100154A90();
+    if (reader->fn_7100154A30()) {
+        reason = 2;
+    }
+    if (reader->fn_7100154A50()) {
+        reason = 3;
+    }
+    if (reader->fn_7100154A70()) {
+        reason = 4;
+    }
+    return reason;
+}
+
+bool fn_7100660C20() {
+    fw::TUnk_E1D820* reader = mm::mtl::PtrSingleton<fw::TUnk_E1D820>::get();
+    if (reader == nullptr) {
+        return false;
+    }
+    return reader->m_errorShown;
 }
 
 // a debug text in Shift-JIS: str (UTF-8) converted through UTF-16, each '%' replaced with "per " (the result is one

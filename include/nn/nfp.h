@@ -18,7 +18,10 @@ struct TagInfo {
 };
 struct ModelInfo {
     unsigned char characterId[3];  // fw::TUnk_E1D820::fn_71001550D0 reads the three bytes as one id
-    unsigned char pad_3[0x3D];
+    unsigned char seriesId;
+    unsigned short numberingId;  // gf::util::fn_7100660B70 returns it
+    unsigned char nfpType;
+    unsigned char _reserved[0x39];
 };
 struct CommonInfo {
     unsigned char pad_0[0x40];
