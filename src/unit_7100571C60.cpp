@@ -7,6 +7,7 @@
 #include "classes/gf/GfGameVoice.h"
 #include "classes/gf/unit_71005BA290.h"
 #include "ml/MTRand.h"
+#include "plugin/Bdat.h"
 
 namespace gf {
 
@@ -100,6 +101,25 @@ int GfWaveBattleGroupTable::fn_7100574560(unsigned char kind, unsigned int group
         return (*kindIt->second)[index];
     }
     return kindIt->second->front();
+}
+
+void GfWaveBattleGroupTable::fn_71005735A0(const CBdatWrapper& bdat, const char* column, int count, int id,
+                                           VoiceList* list) {
+    if (count > 1) {
+        for (int i = 0; i < count; ++i) {
+            mm::mtl::FixStr<32> name;
+            name.format("%s%d", column, i + 1);
+            int voice = Bdat::getValCheck(bdat.m_fp, name.m_str, id, 3);
+            if (voice != 0) {
+                list->push_back(voice);
+            }
+        }
+    } else {
+        int voice = Bdat::getValCheck(bdat.m_fp, column, id, 3);
+        if (voice != 0) {
+            list->push_back(voice);
+        }
+    }
 }
 
 void GfWaveBattleGroupTable::fn_7100573DF0(TUnk_E3FD40* property) {

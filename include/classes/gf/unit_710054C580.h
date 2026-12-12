@@ -31,6 +31,8 @@
 #include "gf/GfReqParam.h"  // GfWaveBattleOwnerData keeps a GfPartyPosInfo
 
 namespace fw { class Message; class SoundResource; }
+class CBdatWrapper;
+
 namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
@@ -811,6 +813,11 @@ public:
     // removes id from its list of ids at 0x250 (when there; code in unit_7100571C60); the wave property's
     // fn_71005BB1D0 passes its third bdat value (TUnk_E3FD40::m_params[2])
     void fn_7100573820(unsigned int id);
+    // pushes the nonzero voice numbers of row id onto list: column's own value, or with count > 1 the values of
+    // "<column>1" .. "<column><count>" (fn_71005729A0's helper). fn_71005729A0 has the count-1 calls inlined with the
+    // table pointer kept in a register, which a file-local inline helper gives (lane q5b wip); a member until
+    // fn_71005729A0 is written, so that it is emitted
+    static void fn_71005735A0(const CBdatWrapper& bdat, const char* column, int count, int id, VoiceList* list);
 
     GfAllocator* m_allocator;  // 0x0: the constructor's; the timers and the voice lists are made on it
     // the timer maps by the voice kinds fn_71005740C0 keeps them for (the names are not the original's)
