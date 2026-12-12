@@ -27,7 +27,7 @@ inline void GfWaveBattlePartyHp::resetMax() {
     }
 }
 
-void GfWaveBattlePartyHp::fn_710056B040() { m_members.clear(); }
+GfWaveBattlePartyHp::~GfWaveBattlePartyHp() {}
 
 void GfWaveBattlePartyHp::fn_710056B060(TUnk_E3FD40* member) {
     m_members.push_back(member);

@@ -232,6 +232,12 @@ public:
     // otherwise or while it is not active (unit_7100556D40's range; GmkMplus::fn_71006AC180 calls it on
     // GfGameWaveBattle::fn_710054D630's result)
     bool fn_7100557E60();
+    // true unless, while it is active, the object at 0x640 (its handle at 0x638 not -1) is up and its property keeps
+    // HP (its 0x44 above 0); GfWaveBattleParty::fn_7100556BC0 reads it as a lost defense (unit_7100556D40's range)
+    bool fn_7100557EE0();
+    // true unless, while it is active, one of the six party slots' properties (TUnk_E3FD40) passes fn_71005BC0F0:
+    // GfWaveBattleParty::fn_7100556BC0 reads it as the party down (unit_7100556D40's range)
+    bool fn_7100557D20();
     // whether, while it is active, one of the party's properties (TUnk_E3FD40) in the first slots is up and has
     // element attr (unit_7100556D40's range; WaveComboBalls::fn_71005BDE00 skips the balls a party member counters)
     bool fn_7100557B20(unsigned char attr);
@@ -1135,6 +1141,12 @@ public:
     int fn_7100540C80(unsigned short id) const;
     // deletes every entry and empties the list (StateEndBattle's onEnter; code in unit_7100540B20)
     void fn_7100540B20();
+    // adds count to the count of every entry for id (fn_71002DFC30)
+    void fn_7100540BA0(int id, int count);
+    // whether the list has entries (GfWaveBattleParty::fn_7100556BC0)
+    bool fn_7100540BE0() const;
+    // whether the objective is met: every entry (m_needAll) or one entry reached its target; false when empty
+    bool fn_7100540C00() const;
 
     mm::mtl::IAllocator* m_allocator;
     std::vector<Entry*, mm::mtl::StlAllocator<Entry*> > m_entries;
@@ -1300,6 +1312,8 @@ struct GfWaveBattleDefense {
     unsigned short m_colliderShape;  // 0x2C: "ColliderShape": 0 box, 1 capsule, 2 sphere
     unsigned short m_colliderId;     // 0x2E: "ColliderID"
     mm::Vec3 m_colliderOffset;       // 0x30: "ColliderOffsetX/Y/Z"
+
+    ~GfWaveBattleDefense();  // out of line, empty (fn_7100555FD0, unit_7100554280)
 };
 
 // Switch 2 only (Mercenaries Plus): the wave's objective GfWaveBattleParty keeps at 0x80 (its constructor clears it).
@@ -1312,12 +1326,24 @@ public:
         unsigned short m_enemyId;  // GfWaveBattleCountList's id
         unsigned char pad_4[0x4];
         const char* m_text;
+
+        ~Condition();  // out of line, empty (fn_7100555ED0, unit_7100554280)
     };
+
+    // fn_7100555FE0 (unit_7100554280): GfWaveBattleParty::fn_7100556A60 calls it on its new 0x38 bytes with the wave
+    // id and the allocator; it fills the fields from the wave's MP rows
+    GfWaveBattleObjective(unsigned int waveId, GfAllocator* allocator);
+    // deletes the conditions and the defense object (fn_7100556340, unit_7100556340)
+    ~GfWaveBattleObjective();
 
     // 0x0: its MP_MissionList row (StateEndBattle's onEnter hands it to GfWaveBattleResult::fn_710056E220, which
     // reads the row's mission and reward)
     unsigned short m_missionRow;
-    unsigned char pad_2[0x8];
+    unsigned char pad_2[0x2];
+    // 0x4: the map jump the wave plays on (GfWaveBattleParty passes it to fn_710055FFC0 as its mapJump and to the
+    // owner data's fn_710055DC40; the name is not the original's)
+    unsigned short m_mapJump;
+    unsigned char pad_6[0x4];
     unsigned short m_messageId;  // 0xA: its menu_mercenaries_plus_ms row; 0 hides the objective text
     unsigned char m_cleared;     // 0xC: not 0 shows the cleared mark instead of the open one
     // 0xD: whether all conditions are needed, not just one (GfWaveBattleCountList's; the name is not the original's)
@@ -1649,7 +1675,8 @@ public:
     void fn_710054D320();
     void fn_710054D330();
     void fn_710054D340();
-    unsigned int fn_710054D350();
+    // bit 0 of m_flags (bool: GfWaveBattleParty::fn_7100556BC0 tests the result's bit 0)
+    bool fn_710054D350();
     // state ID tests: != 0, [4, 11), [4, 14), [11, 15), 5, 7, 8, 10, 1
     bool fn_710054D360();
     bool fn_710054D380();

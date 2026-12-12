@@ -54,8 +54,8 @@ public:
 class GfWaveBattlePartyHp {
 public:
     GfWaveBattlePartyHp();
-    // drops every member
-    void fn_710056B040();
+    // drops every member (fn_710056B040, out of line: GfWaveBattleParty's destructor calls it before its delete)
+    ~GfWaveBattlePartyHp();
     // adds a member / removes one, then sets the maximum and the HP at the old rate
     void fn_710056B060(TUnk_E3FD40* member);
     void fn_710056B140(TUnk_E3FD40* member);
