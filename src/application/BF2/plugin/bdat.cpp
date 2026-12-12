@@ -652,9 +652,6 @@ const char* getMSLabel(unsigned char* fp, int id) {
     return reinterpret_cast<const char*>(getVal(fp, "label", id));
 }
 
-// getValCheck x3 / getArrayValCheck x2 with the unsigned long getters: each differs only by convertType being
-// inlined (the original calls it)
-
 unsigned long getValCheck(unsigned char* fp, const char* column, int id, int type) {
     unsigned char* member = getMember(fp, column);
     uVal val;
@@ -670,6 +667,8 @@ unsigned long getValCheck(unsigned char* fp, const char* column, int id, int typ
     return val.ulong;
 }
 
+// The convert path is written first in the three frameless-entry getters: that block order gives the original's
+// separate `retab` epilogue (with the same-type path last, the shared `ret` follows the convert path instead).
 unsigned long getValCheck(unsigned char* fp, int member, int id, int type) {
     unsigned char* var = getMember(fp, member);
     uVal val;
@@ -677,12 +676,12 @@ unsigned long getValCheck(unsigned char* fp, int member, int id, int type) {
         clearVal(&val);
         return val.ulong;
     }
-    if (getValCheckSub(fp, var, type)) {
-        return getVal(fp, var, id);
+    if (!getValCheckSub(fp, var, type)) {
+        val.ulong = getVal(fp, var, id);
+        convertType(fp, var, type, &val);
+        return val.ulong;
     }
-    val.ulong = getVal(fp, var, id);
-    convertType(fp, var, type, &val);
-    return val.ulong;
+    return getVal(fp, var, id);
 }
 
 unsigned long getValCheck(unsigned char* fp, unsigned char* member, int id, int type) {
@@ -691,12 +690,12 @@ unsigned long getValCheck(unsigned char* fp, unsigned char* member, int id, int 
         clearVal(&val);
         return val.ulong;
     }
-    if (getValCheckSub(fp, member, type)) {
-        return getVal(fp, member, id);
+    if (!getValCheckSub(fp, member, type)) {
+        val.ulong = getVal(fp, member, id);
+        convertType(fp, member, type, &val);
+        return val.ulong;
     }
-    val.ulong = getVal(fp, member, id);
-    convertType(fp, member, type, &val);
-    return val.ulong;
+    return getVal(fp, member, id);
 }
 
 unsigned long getArrayValCheck(unsigned char* fp, const char* column, int id, int index, int type) {
@@ -720,12 +719,12 @@ unsigned long getArrayValCheck(unsigned char* fp, unsigned char* member, int id,
         clearVal(&val);
         return val.ulong;
     }
-    if (getValCheckSub(fp, member, type)) {
-        return getArrayVal(fp, member, id, index);
+    if (!getValCheckSub(fp, member, type)) {
+        val.ulong = getArrayVal(fp, member, id, index);
+        convertType(fp, member, type, &val);
+        return val.ulong;
     }
-    val.ulong = getArrayVal(fp, member, id, index);
-    convertType(fp, member, type, &val);
-    return val.ulong;
+    return getArrayVal(fp, member, id, index);
 }
 
 
