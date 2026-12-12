@@ -2,6 +2,7 @@
 #define CLASSES_GF_WAVEATTRCHANGE_H
 
 namespace gf { class GfComPropertyWaveEnemy; }
+namespace mm { class Vec3; }
 
 namespace gf {
 // Switch 2 only: a wave-battle enemy's attribute change (the "ChangeAtr" bdat column, effect "cmn_000_025"), kept by
@@ -9,6 +10,7 @@ namespace gf {
 // symbol, RTTI or donor names it or its members (the names are not the original's).
 class WaveAttrChange {
 public:
+    explicit WaveAttrChange(GfComPropertyWaveEnemy* owner);  // fn_71005BF3D0
     virtual ~WaveAttrChange();
     // starts (start) or ends the change: with a chara data "ChangeAtr" row it picks the attribute and creates the
     // effect, or, already changed, keeps the shorter of the times; returns whether it did anything
@@ -17,6 +19,9 @@ public:
     void fn_71005BF480(float dt);
     // an arts (bdat 6) row the owner took: a "Normal" named one of "ArtsType" 1 or 2 spends a use (m_uses)
     void fn_71005BF890(unsigned short arts);
+    // plays "btl_sys_<id>" at the owner's sound component with the chara data's element, at pos less the owner's
+    // position (zero without one)
+    void fn_71005BF780(unsigned int id, const mm::Vec3* pos, bool withoutSlow);
 
     GfComPropertyWaveEnemy* m_owner;  // 0x8: its chara data (0x78) holds the "ChangeAtr" row
     unsigned int m_effect;            // 0x10: the "cmn_000_025" effect

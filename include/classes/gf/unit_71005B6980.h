@@ -112,6 +112,8 @@ public:
     };
     // entry index (no bounds check)
     Entry& fn_71005BF3B0(int index);
+    // fills the entries from 16 arts ids (bdat 6 "ActNo" of each; a 0 id leaves its entry)
+    void fn_71005BF0C0(const unsigned short* ids);
 
     Entry m_entries[16];
 };

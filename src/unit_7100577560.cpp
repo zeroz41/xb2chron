@@ -207,7 +207,7 @@ GfWaveBattleGuide::~GfWaveBattleGuide() {
     }
 }
 
-void GfWaveBattleGuide::fn_7100578440() {
+void GfWaveBattleGuide::fn_7100578440(const ::fw::UpdateInfo& info) {
     if (m_pending.size() == 0) {
         return;
     }

@@ -39,6 +39,7 @@ namespace gf { class GfWaveBattleResult; }
 namespace gf { enum CV_PRIO : int; }
 namespace gf { class GfWaveBattleProjectileList; class GfComSound; }
 namespace gf { class GfMenuCallContext; class GF_OBJ_HANDLE; class GAME_VOICE_HANDLE; }
+namespace gf { struct GF_PAUSE_HANDLE; }
 namespace gf { class GF_SEARCH_OBJ; class GfSearchInfo; }
 namespace mm { class Vec3; }
 namespace gf { class GfWaveBattlePadSlotList; }
@@ -346,6 +347,11 @@ public:
     // fn_71005BB610 / fn_71005BC550 ask them for its m_slot)
     const ::mm::Vec3& fn_710054A650(int slot);
     bool fn_710054A660(int slot);
+    // forward to m_impl (fn_7100549740, fn_7100549A20) and clear its 0xC8/0xCC words (code in unit_7100547F50):
+    // StateExecBattle's step calls fn_7100549A00 then fn_7100549720, its onLeave tail-calls fn_71005499F0
+    void fn_7100549720();
+    void fn_71005499F0();
+    void fn_7100549A00(const ::fw::UpdateInfo& info);
 
     void* m_impl;  // (the name is not the original's)
 };
@@ -586,6 +592,8 @@ public:
     // a sound request by id (in its range, unit_710056EE00; it may stop the playing voice first); true once made.
     // unit_71005BA290's TUnk_E3FD88 asks 25 and 26
     bool fn_710056F260(int id);
+    // the end-wave and exec-battle states' steps call it with the frame's info (in unit_710056EE00's range)
+    void fn_710056F980(const ::fw::UpdateInfo& info);
 
     unsigned char pad_0[0xD0];
 };
@@ -949,12 +957,33 @@ public:
 // donor names it (the name is not the original's).
 class GfWaveBattleMenuCaller {
 public:
+    // makes the call context, no pause, and room for 8 requests
+    explicit GfWaveBattleMenuCaller(GfGameWaveBattle* owner);  // fn_710056C9E0
+    // releases the call context
+    ~GfWaveBattleMenuCaller();  // fn_710056CAC0
+    // clears m_stopped (StateExecBattle's onLeave)
+    void fn_710056CB40();
+    // StateExecBattle's step: notes whether the frame's time step is zero, then runs the menu it shows: with none,
+    // pauses (GfPause kind 26) and opens the first request (1: the help HUD; 2: common window 313, whose choice 2
+    // lists the tips and 0 ends the battle (the owner's fn_710054CCC0); 3..21: the tip of id kind - 1); once the
+    // menu is done, lets the pause go
+    void fn_710056CB50(const ::fw::UpdateInfo& info);
     // whether a menu is open (its handle is set or its list is not empty)
     bool fn_710056CD00() const;
-    // opens menu kind
+    // queues menu kind (once)
     void fn_710056CD20(int kind);
 
-    unsigned char pad_0[0x40];
+    // the "no pause" handle (GfPause: -1 for none)
+    static GF_PAUSE_HANDLE* noPause() { return reinterpret_cast<GF_PAUSE_HANDLE*>(-1); }
+
+    // (the names are not the original's)
+    GfGameWaveBattle* m_owner;    // 0x0
+    GfMenuCallContext* m_context;  // 0x8: the menus' call context (GfMenuCallContext::create)
+    GF_PAUSE_HANDLE* m_pause;     // 0x10: while a menu is shown
+    std::vector<unsigned char, mm::mtl::StlAllocator<unsigned char> > m_requests;  // 0x18: the menu kinds queued
+    unsigned char m_kind;          // 0x38: the kind shown
+    unsigned char m_state;         // 0x39: 0 none shown, 1 shown, 2 the tips list over the common window
+    bool m_stopped;                // 0x3A: the frame's time step is zero
 };
 
 // what GfWaveBattleParty's constructor news at 0x8 (constructor fn_7100540860): a list of {id, count} pairs
@@ -1215,7 +1244,7 @@ public:
     ~GfWaveBattleGuide();  // fn_71005783D0
     // StateExecBattle's step: unless a menu is open, opens the menu kind of each pending entry not shown whose
     // condition holds
-    void fn_7100578440();
+    void fn_7100578440(const ::fw::UpdateInfo& info);  // info unused; StateExecBattle passes it (x1)
     // the entries' conditions (s_entries): always / a party member's enemy in its level range / a party member's
     // first sound trigger ready / bonus counted / second sound trigger ready / fever gauge full and not running /
     // flag clear / gimmicks kept / an enemy passing fn_71005B8F30 / effect made / an enemy of kind 2 or 3
@@ -1265,6 +1294,10 @@ public:
     int fn_7100556C80();
     // clears it alone (StateStartWave's onEnter calls it)
     void fn_7100556BB0();
+    // sets m_outcome (1..4) from the count list, the watcher, GmkMplus::sm_battleStatus and the owner (code in
+    // unit_7100556340); the end-wave and exec-battle states' steps call it unless the owner's fn_710054D290 or
+    // fn_710054D2E0 holds
+    void fn_7100556BC0();
 
     GfGameWaveBattle* m_owner;  // 0x0: the constructor's owner (the name is not the original's)
     // 0x8: the constructor news it (fn_7100540860) (the name is not the original's)

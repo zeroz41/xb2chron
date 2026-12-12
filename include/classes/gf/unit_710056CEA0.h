@@ -7,6 +7,7 @@
 #include "mm/mtl/Vector.h"
 
 namespace mm { namespace mtl { class IAllocator; } }
+namespace fw { class UpdateInfo; }
 
 namespace gf {
 
@@ -56,6 +57,9 @@ public:
     void fn_710056D590(GfWaveBattleProjectileBase* projectile);
     // deletes the live projectiles and empties the set (GfWaveBattleParty::fn_7100556CD0 tail-calls it)
     void fn_710056D2C0();
+    // m_impl's fn_710056D740 with the frame's info (the end-wave and exec-battle states' steps call it; code in
+    // unit_710056D720)
+    void fn_710056D720(const ::fw::UpdateInfo& info);
 
     Impl* m_impl;           // 0x0
     unsigned int m_unused;  // 0x8: the constructor clears it
