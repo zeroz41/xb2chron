@@ -155,7 +155,8 @@ public:
     // one step of the volume fade (the object's volume fade user flag is set while it runs)
     void fn_71005C0510(const fw::UpdateInfo& info);
     // starts an alpha fade to 1 (in) or 0 over duration from the object's alpha, unless one to the same end runs
-    void fn_71005C0640(float duration, bool in);
+    // (kind is not read; GfComBehaviorWavePlayer::procAnimCallback passes it as to fn_71005C06E0)
+    void fn_71005C0640(float duration, bool in, int kind);
     // starts a volume fade to 1 (in) or 0 over duration with the effect type fn_7100647F40 picks for kind, unless one
     // to the same end runs
     void fn_71005C06E0(float duration, bool in, int kind);

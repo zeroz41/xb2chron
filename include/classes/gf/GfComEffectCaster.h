@@ -8,6 +8,7 @@
 #include "mm/mtl/FixStr.h"
 #include "mm/mtl/IntrusivePtr.h"
 #include "classes/mm/mtl/ReferenceObject.h"
+#include "classes/fw/ReferenceFrame.h"
 #include "classes/gf/GfComponent.h"
 namespace fw { class Message; }
 namespace fw { class UpdateInfo; }
@@ -74,19 +75,26 @@ public:
     // assignment is the implicit one, out of line in the original: name, id, pointer, Vec3, three bytes)
     struct EventEfHandleTbl {
         // addMountEffectEv's (built on its stack: empty name, id 0, no frame, zero vector, flags clear)
-        EventEfHandleTbl() : m_id(0), pad_30(mm::Vec3::zero), pad_40(false), pad_41(false), pad_42(false) {}
+        EventEfHandleTbl()
+            : m_id(0), m_offset(mm::Vec3::zero), m_worldOffset(false), m_onBoneFrame(false), m_posOnly2(false) {}
 
         // the bone whose frame removeMountEffectEv hands back (the name is not the original's)
         mm::mtl::FixStr<32> m_boneName;
         unsigned int m_id;  // removeMountEffectEv's key (the name is not the original's)
         // released by the destructor (reference_object.h's `m_RefCount > 0`); addMountEffectEv stores the bone's
-        // frame from the effect point's createFrame or GfComModel::createBoneReferenceFrame when pad_41 is set
-        mm::mtl::IntrusivePtr<mm::mtl::ReferenceObject> pad_28;
-        mm::Vec3 pad_30;  // addMountEffectEv's EffectMountSetupEv::m_pos
-        bool pad_40;
+        // frame from the effect point's createFrame or GfComModel::createBoneReferenceFrame when m_onBoneFrame is set
+        // a reference frame: applyEvent syncs it and follows its world matrix (the name is not the original's)
+        mm::mtl::IntrusivePtr<fw::ReferenceFrame> m_frame;
+        // addMountEffectEv's EffectMountSetupEv::m_pos: applyEvent's offset from the bone (the name is not the original's)
+        mm::Vec3 m_offset;
+        // applyEvent adds m_offset unturned when it is set, else turned by the bone's matrix (the name is not the
+        // original's)
+        bool m_worldOffset;
         // removeMountEffectEv hands the bone's frame back only when it is set
-        bool pad_41;
-        bool pad_42;
+        bool m_onBoneFrame;
+        // applyEvent moves the effect with EffectManager::setParamPosOnly2 when it is set, else setParamPosOnly (the
+        // name is not the original's)
+        bool m_posOnly2;
     };
 
     // what effectStart starts (0x50 bytes, built on the stack by its callers; the layout is what
@@ -200,7 +208,7 @@ public:
     // (the parameter name is not the original's)
     bool removeMountEffectEv(unsigned int id);
     // mounts an event's effect (event::AttachUtil::setMount): an m_eventEfHandles entry with the setup's name, id,
-    // position and flags, and the bone's frame when pad_41 is set; nothing for id 0
+    // position and flags, and the bone's frame when m_onBoneFrame is set; nothing for id 0
     void addMountEffectEv(const EffectMountSetupEv& setup);
     // the pack holding the named efb: an m_packs entry of the owner's weapon effect type (any entry when
     // GfGameManager::isGameTypeIra() holds), else pad_48, or for pad_117ac kinds 3 and 4 with a parent a pack made

@@ -150,9 +150,9 @@ GfComEffectCaster::~GfComEffectCaster() {
 
 void GfComEffectCaster::cleanup() {
     for (EventEfHandleTbl* it = m_eventEfHandles.begin(); it != m_eventEfHandles.end(); ++it) {
-        if (it->pad_28) {
-            it->pad_28->release();
-            it->pad_28 = nullptr;
+        if (it->m_frame) {
+            it->m_frame->release();
+            it->m_frame = nullptr;
         }
     }
     m_eventEfHandles.clear();
@@ -550,16 +550,16 @@ void GfComEffectCaster::addMountEffectEv(const EffectMountSetupEv& setup) {
     EventEfHandleTbl handle;
     handle.m_boneName = setup.m_boneName;
     handle.m_id = setup.m_id;
-    handle.pad_28 = nullptr;
-    handle.pad_30 = setup.m_pos;
-    handle.pad_41 = setup.pad_41;
-    handle.pad_40 = setup.pad_40;
-    handle.pad_42 = setup.pad_42;
-    if (handle.pad_41) {
+    handle.m_frame = nullptr;
+    handle.m_offset = setup.m_pos;
+    handle.m_onBoneFrame = setup.pad_41;
+    handle.m_worldOffset = setup.pad_40;
+    handle.m_posOnly2 = setup.pad_42;
+    if (handle.m_onBoneFrame) {
         if (m_pPoint) {
-            handle.pad_28 = m_pPoint->m_createFrame(handle.m_boneName.m_str);
+            handle.m_frame = m_pPoint->m_createFrame(handle.m_boneName.m_str);
         } else if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
-            handle.pad_28 = model->createBoneReferenceFrame(handle.m_boneName.m_str);
+            handle.m_frame = model->createBoneReferenceFrame(handle.m_boneName.m_str);
         }
     }
     m_eventEfHandles.push_back(handle);
@@ -568,7 +568,7 @@ void GfComEffectCaster::addMountEffectEv(const EffectMountSetupEv& setup) {
 bool GfComEffectCaster::removeMountEffectEv(unsigned int id) {
     for (EventEfHandleTbl& handle : m_eventEfHandles) {
         if (handle.m_id == id) {
-            if (handle.pad_41) {
+            if (handle.m_onBoneFrame) {
                 if (m_pPoint) {
                     m_pPoint->m_releaseFrame(handle.m_boneName.m_str);
                 } else if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
@@ -580,6 +580,67 @@ bool GfComEffectCaster::removeMountEffectEv(unsigned int id) {
         }
     }
     return false;
+}
+
+// moves each event-mounted effect to its bone (the mounted frame, else the effect point's bone on the caster's
+// matrix) plus its offset (turned by the matrix unless m_worldOffset is set), and drops the entries whose effect is gone
+// (handing the bone's frame back as removeMountEffectEv does). Switch 2 reads nothing from the update info.
+void GfComEffectCaster::applyEvent(const fw::UpdateInfo&) {
+    for (EventEfHandleTbl* it = m_eventEfHandles.begin(); it != m_eventEfHandles.end();) {
+        if (m_caster) {
+            effect::SendParam sendParam;
+            mm::Mat44 mtx = m_caster->m_mtx;
+            mm::Vec3 pos = it->m_offset;
+            if (it->m_boneName.length() > 0) {
+                if (it->m_onBoneFrame == true && it->m_frame) {
+                    it->m_frame->syncWorldMatrix();
+                    mtx = it->m_frame->m_worldMatrix;
+                } else if (fw::EffectPoint* point = m_caster->m_pPoint) {
+                    int index = point->getPointIndex(it->m_boneName.m_str);
+                    mtx.mul(m_caster->m_pPoint->getPointTransform(index), m_caster->m_mtx);
+                }
+            }
+            sendParam.m_mtx = mtx;
+            if (!it->m_worldOffset) {
+                float x = pos.x * mtx.m[0][0] + pos.y * mtx.m[1][0] + pos.z * mtx.m[2][0] + 0.0f;
+                float y = pos.x * mtx.m[0][1] + pos.y * mtx.m[1][1] + pos.z * mtx.m[2][1] + 0.0f;
+                float z = pos.x * mtx.m[0][2] + pos.y * mtx.m[1][2] + pos.z * mtx.m[2][2] + 0.0f;
+                pos = mm::Vec3(x, y, z);
+            }
+            sendParam.m_mtx.addTrans(pos);
+            if (it->m_posOnly2 == true) {
+                mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParamPosOnly2(it->m_id, &sendParam);
+            } else {
+                mm::mtl::PtrSingleton<fw::EffectManager>::sys()->setParamPosOnly(it->m_id, &sendParam);
+            }
+        }
+        if (mm::mtl::PtrSingleton<fw::EffectManager>::sys()->isExist(it->m_id)) {
+            ++it;
+            continue;
+        }
+        if (it->m_onBoneFrame == true) {
+            if (m_pPoint) {
+                m_pPoint->m_releaseFrame(it->m_boneName.m_str);
+            } else if (GfComModel* model = m_owner->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL)) {
+                model->destroyBoneReferenceFrame(it->m_boneName.m_str);
+            }
+        }
+        it = m_eventEfHandles.erase(it);
+    }
+}
+
+void EffectCaster::postUpdate(const fw::UpdateInfo& info) {
+    if (m_pOwner != nullptr) {
+        m_pOwner->apply(info);
+        m_pOwner->applyEvent(info);
+        if (m_pOwner != nullptr) {
+            setMotionFrame(m_pOwner->m_motionFrame);
+            setStateName(m_pOwner->m_stateName.m_str);
+        }
+    }
+    if (m_isLeader) {
+        fw::EffectManager::sys()->m_leaderMtx = m_mtx;
+    }
 }
 
 void GfComEffectCaster::setCaster(unsigned int handle) {

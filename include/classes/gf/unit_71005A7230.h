@@ -6,6 +6,7 @@
 #include "mm/Vec3.h"
 
 namespace fw { class UpdateInfo; }
+namespace fw { class ColiObject; }
 namespace gf { class CallBackCache; }
 namespace gf { class GfComAsm; }
 namespace gf { class GfComDynamics; }
@@ -42,8 +43,9 @@ public:
     virtual void procAnimCallback(GfComAsm* com, const CallBackCache& cache);  // slot 6: fn_71005A9420
     virtual unsigned int fn_71005A8CE0() const;  // slot 7 (IWaveHitListener slot 2)
     virtual void fn_71005A8D00(GfWaveBattleHitShape* shape, GfWaveBattleHitShape* other);  // slot 8 (its slot 3)
-    // sets up: finds its components, reads the battle's values, the plugins (fn_71005A7730), the states
-    // (fn_71005A7900) and enters the first state (not written)
+    // sets up: finds its components, registers its "system" asm callback, sets the asm's weapon type, reads the
+    // MP_Common values (rows 48, 47, 27, 43, 35), its menu context, the plugins (fn_71005A7730), the states
+    // (fn_71005A7900) and enters the first state
     void fn_71005A7430();
     void fn_71005A7730();
     void fn_71005A7900();
@@ -69,7 +71,8 @@ public:
     GfComSound* m_sound;        // 0xA0
     GfMenuCallContext* m_menuContext;  // 0xA8: the battle's menu contexts hand it back at cleanup
     GfComWaveHit* m_hit;        // 0xB0: the hit component fn_71005A7E20 makes (GFCOM_SLOT 5)
-    void* m_colliderData;       // 0xB8: the collider component's 0x18
+    // 0xB8: the collider component's first collision object (fn_71005A7430; the name is not the original's)
+    fw::ColiObject* m_coliObject;
     // 0xC0..0xD4: from the battle value table (MP_Common "Value" rows 47/48, 27, 43, 35 and ...)
     int m_value;
     float m_rate;
