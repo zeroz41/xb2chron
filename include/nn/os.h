@@ -156,6 +156,11 @@ bool TryWaitSystemEvent(SystemEventType* event);
 bool TimedWaitSystemEvent(SystemEventType* event, TimeSpan timeout);
 void ClearSystemEvent(SystemEventType* event);
 
+void InitializeMultiWaitHolder(MultiWaitHolderType* holder, TimerEventType* event);
+void InitializeMultiWaitHolder(MultiWaitHolderType* holder, SystemEventType* event);
+void SetMultiWaitHolderUserData(MultiWaitHolderType* holder, unsigned long userData);
+unsigned long GetMultiWaitHolderUserData(const MultiWaitHolderType* holder);
+
 class SystemEvent {
 public:
     SystemEvent() {

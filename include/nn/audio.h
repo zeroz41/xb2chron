@@ -151,10 +151,10 @@ int GetWaveBufferCount(const VoiceType* voice);
 void SetVoicePlayState(VoiceType* voice, VoiceType::PlayState state);
 void ReleaseVoiceSlot(AudioRendererConfig* config, VoiceType* voice);
 
-// audio out (the movie sample player's AudioOutRenderer). 0x170 bytes: the renderer's AudioOut at 0x200 is followed by
-// a field at 0x370
+// audio out (the movie sample player's AudioOutRenderer). Switch 2: at most 0x168 bytes (TUnk_E4CB38 holds one at
+// 0x108 and its sample format at 0x270; its constructor clears 0x108..0x274)
 struct alignas(8) AudioOut {
-    unsigned char pad_0[0x170];
+    unsigned char pad_0[0x168];
 };
 // 0x28 bytes: the renderer keeps three at 0x3A0, 0x3C8 and 0x3F0
 struct alignas(8) AudioOutBuffer {
@@ -174,6 +174,32 @@ bool AppendAudioOutBuffer(AudioOut* audioOut, AudioOutBuffer* buffer);
 AudioOutBuffer* GetReleasedAudioOutBuffer(AudioOut* audioOut);
 void* GetAudioOutBufferDataPointer(const AudioOutBuffer* buffer);
 unsigned long GetAudioOutBufferDataSize(const AudioOutBuffer* buffer);
+
+// 8 bytes: TUnk_E4CB38::fn_71007232F0 clears it, then sets the rate (word) and the channel count (halfword at 4)
+struct AudioOutParameter {
+    int sampleRate;
+    unsigned short channelCount;
+    unsigned short _reserved;
+};
+// 0x100 bytes: TUnk_E4CB38::fn_71007232F0 lists 16 into 0x1000 bytes and copies the first one's name
+struct AudioOutInfo {
+    char name[0x100];
+};
+void InitializeAudioOutParameter(AudioOutParameter* parameter);
+int ListAudioOuts(AudioOutInfo* infos, int count);
+Result OpenAudioOut(AudioOut* audioOut, os::SystemEvent* event, const char* name, const AudioOutParameter& parameter);
+unsigned long GetSampleByteSize(SampleFormat format);
+
+// TUnk_E4CB38 keeps one at 0x278 (its constructor clears 0x278..0x293, the allocator pointer follows at 0x298)
+struct alignas(8) ResamplerType {
+    unsigned char pad_0[0x1C];
+};
+unsigned long GetRequiredBufferSizeForResampler(int channelCount);
+Result InitializeResampler(ResamplerType* resampler, void* buffer, unsigned long bufferSize, int inputSampleRate,
+                           int outputSampleRate, int channelCount);
+int GetResamplerOutputSampleCount(const ResamplerType* resampler, int inputSampleCount);
+Result ProcessResamplerBuffer(ResamplerType* resampler, int* outputSampleCount, short* output, unsigned long outputSize,
+                              const short* input, int inputSampleCount);
 
 }}  // namespace nn::audio
 

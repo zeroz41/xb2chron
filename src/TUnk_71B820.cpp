@@ -162,7 +162,7 @@ int MoviePlayer::fn_710071C870() {
     if (result != 0) {
         return result;
     }
-    nn::os::EventType* outEvent = nullptr;
+    nn::os::SystemEvent* outEvent = nullptr;
     result = m_audioOut->fn_7100723B50(&outEvent);
     if (result != 0) {
         return result;
