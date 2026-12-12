@@ -30,8 +30,8 @@ public:
 class WaveMoveTurn {
 public:
     // m_blend: the value between m_blendLow and m_blendHigh at m_rate, negated when m_target lies clockwise of m_dir
-    // (seen from above)
-    void fn_71005AC550();
+    // (seen from above). dt is unused: every caller passes the step's UpdateInfo::m_deltaTime (s0)
+    void fn_71005AC550(float dt);
 
     mm::Vec3 m_dir;     // 0x0: the facing
     mm::Vec3 m_target;  // 0x10: the direction wanted

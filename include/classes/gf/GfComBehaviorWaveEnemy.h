@@ -27,6 +27,9 @@ public:
     // tells the gimmick bound to its object (gmk::getBindedGmkInst: a GmkEnemy, GmkRoutedEnemy or GmkSalvageLocator,
     // by its kind) that the enemy died (EnemyStateDeadEnd calls it)
     void fn_71005A4CF0();
+    // plays the battle sound "btl_%s_%03d" (SePack row sePack's "tag", number) with volume, its attribute variable set
+    // to attribute meanwhile (none for number 0 or sePack 0; the twin of GfComBehaviorWavePlayer::fn_71005A8090)
+    void fn_71005A4D90(unsigned int number, unsigned char attribute, unsigned int sePack, float volume);
 
     // (the names below are not the original's)
     unsigned char pad_88[0x20];

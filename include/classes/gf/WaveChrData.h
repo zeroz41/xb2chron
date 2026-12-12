@@ -26,7 +26,11 @@ public:
     int m_defenseA;
     int m_defenseB;
     float m_resist;  // 0x50: GfComPropertyWaveEnemy::fn_71005B87E0's; the damage code scales by 1 - it
-    unsigned char pad_54[0x24];
+    unsigned char pad_54[0x14];
+    // 0x68, 0x6C: the turn blend's bounds (WaveMoveTurn::m_blendLow / m_blendHigh) of its move and attack-begin states
+    float m_turnLow;
+    float m_turnHigh;
+    unsigned char pad_70[0x8];
     unsigned int m_handle;  // 0x78: the object's handle (the tables are searched by it; DataParamAcc type 5 id)
     unsigned int m_arrangeId;  // 0x7C: the CHR_EnArrange_MP row GfComPropertyWaveEnemy::fn_71005B9600 asks about
     // 0x80: the GfBdatRsc row of its ball sizes (WaveComboBallEffect::fn_71005BE210's getRscEnBallRadius/Height,
@@ -35,7 +39,8 @@ public:
     unsigned char pad_84[0x4];
     // 0x88: its bdat 8 row (WaveAttrChange reads its "ChangeAtr"; 0 for none)
     unsigned int m_paramId;
-    unsigned char pad_8C[0x4];
+    // 0x8C: the BDAT 0x3B (SePack) row of its attack voice (GfComBehaviorWaveEnemy::fn_71005A4D90's)
+    unsigned int m_sePack;
     unsigned short m_effectRate;  // 0x90: percent (see m_effectScale)
     unsigned char pad_92[0x1];
     unsigned char m_icon;  // 0x93: the icon GfMenuWaveEnemyAdapter's type 5 shows

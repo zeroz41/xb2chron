@@ -69,7 +69,7 @@ void EnemyStateMove::onLeave(void* owner, ai::State* next) {
     mm::Vec3& velocity = m_property->m_linkPositionB;
     velocity.x = mm::Vec3::zero.x;
     velocity.z = mm::Vec3::zero.z;
-    m_property->m_reservedC = 0;
+    m_property->m_turnBlend = 0.0f;
     m_asm = nullptr;
     m_property = nullptr;
 }

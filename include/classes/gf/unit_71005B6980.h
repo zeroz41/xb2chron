@@ -250,6 +250,9 @@ public:
     // object (fn_71005ACEB0 calls it)
     bool fn_71005B85C0(mm::Vec3& out) const;
     const mm::Vec3* fn_71005B86B0() const;
+    // the first and last MP_En_Skill rows of arts entry act from the enemy's GfBdatChrEnMP row (the attack states'
+    // entries walk them)
+    void fn_71005B79C0(unsigned char act, unsigned int* first, unsigned int* last);
     // the unit direction from this enemy to the followed position (fn_71005B8530's), zero where they meet
     bool fn_71005B8430(mm::Vec3& out) const;
     // takes element attr off the object's enemy property's shown elements
@@ -265,13 +268,17 @@ public:
     // bits: 0x10 set when an arts entry is taken (fn_71005B9940), 0x20000 by fn_71005B99C0, 0x20/0x40 pause the hop,
     // 0x200/0x400 set at setup when the chara data's 0x98 float is positive; fn_71005B7CC0 clears 0x1 and 0x80000
     unsigned int m_flags;  // 0x38
-    unsigned char m_reservedA;  // 0x3C: the constructor clears it; nothing in this unit reads it
+    // 0x3C: the constructor clears it; EnemyStateAttackBegin's entry sets 3 when one of the arts' MP_En_Skill rows
+    // blows away, 2 when one knocks back far enough; the attack end state clears it
+    unsigned char m_reservedA;
     unsigned char m_reservedB;  // 0x3D: the constructor clears it; nothing in this unit reads it
     unsigned char m_gaugeKind;  // 0x3E: what fn_71005B8930 reports (1 trunk, 2 m_gaugeA, 3 m_gaugeB)
     unsigned char m_reservedD;  // 0x3F: the constructor leaves it; nothing in this unit reads it
     unsigned char m_actIndex;   // 0x40: the taken arts entry's ActNo - 1, the m_actParams entry in use
     unsigned short m_artsId;    // 0x42: the taken arts entry's id
-    unsigned int m_reservedC;   // 0x44: the constructor clears it; nothing in this unit reads it
+    // 0x44: the turn blend (WaveMoveTurn::m_blend) the move and attack-begin states carry from step to step; their
+    // onLeave clears it
+    float m_turnBlend;
     float m_valueA;   // 0x48: MP "Value" row 41 at setup
     float m_rateB;    // 0x4C: the enemy's GfBdatChrEnMP value (1 when not positive) at setup
     float m_rateA;    // 0x50: MP "Value" row 24 / 100 at setup
