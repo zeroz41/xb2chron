@@ -1,15 +1,16 @@
-# Publishes master's progress to GitHub Pages: zkit's progress page and treemap, and the JSON the README's
-# shields.io badges read. Nothing is committed back to the repository, so the README never needs updating.
+# Publishes master's progress to GitHub Pages: the progress page and treemap
+# (tools/progress_map.py) and the JSON the README's shields.io badges read. Nothing is
+# committed back to the repository, so the README never goes stale or needs updating.
 #
 # It builds as little as it can, because the self-hosted runner is the maintainer's server:
-#   reuse  ci.yml already built the pull request's merge commit, which is master's tree whenever the pull request
-#          merged with master unchanged, and kept that report as the `report-<tree>` artifact. `zkit ci report`
-#          fetches it on a GitHub-hosted runner; the page needs only the report, not the game.
-#   wait   No report matches (master moved after CI ran, or a direct push): wait on a GitHub-hosted runner first,
-#          so a batch of merges cancels down to one build.
-#   build  Then build master once on the self-hosted runner from a clean checkout (never a build/ folder a pull
-#          request's code left behind), and keep its report as `report-<tree>` too, so the next pull request's
-#          baseline (ci.yml) does not build it again.
+#   reuse  ci.yml already built the pull request's merge commit, which is master's tree
+#          whenever the pull request merged with master unchanged, and kept that report as the
+#          `report-<tree>` artifact. tools/ci_report.py fetches it on a GitHub-hosted runner.
+#   wait   No report matches (master moved after CI ran, or a direct push): wait on a
+#          GitHub-hosted runner first, so a batch of merges cancels down to one build.
+#   build  Then build master once on the self-hosted runner from a clean checkout (never a
+#          build/ folder a pull request's code left behind), and keep its report as
+#          `report-<tree>` too, so the next pull request's baseline (ci.yml) does not build it again.
 # A manual run skips straight to the build.
 #
 # Publishing needs Settings → Pages → Source set to "GitHub Actions". Making the repository private turns Pages off,
@@ -38,7 +39,7 @@ jobs:
   reuse:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: read
@@ -48,21 +49,23 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-
-      - name: zkit
-        run: python3 configure.py --tools-only
+        with:
+          sparse-checkout: |
+            tools/ci_report.py
+            tools/progress_map.py
+          sparse-checkout-cone-mode: false
 
       - name: Fetch the pull request's report for this commit
         id: fetch
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: build/zkit ci report --sha "$GITHUB_SHA" --out build/XC2_SW2_301/report.json
+        run: python3 tools/ci_report.py --sha "$GITHUB_SHA" --out report/XC2_SW2_301/report.json
 
       - name: Progress page and badges
         if: steps.fetch.outcome == 'success'
         run: |
-          build/zkit report --targets xc2_sw2_301 --out site --badges site/badges
+          python3 tools/progress_map.py report/XC2_SW2_301/report.json -o site --badges site/badges
           echo "$GITHUB_SHA" > site/commit.txt
 
       - if: steps.fetch.outcome == 'success'
@@ -95,12 +98,12 @@ jobs:
       - name: Build
         run: |
           python3 configure.py --rom "$XC2_ROM"
-          build/env/bin/ninja
+          "$(command -v ninja || echo build/env/bin/ninja)"
 
       - name: Progress page and badges
         id: site
         run: |
-          build/zkit report --targets xc2_sw2_301 --out site --badges site/badges
+          python3 tools/progress_map.py build/XC2_SW2_301/report.json -o site --badges site/badges
           git rev-parse HEAD > site/commit.txt
           mkdir -p progress-report
           cp build/XC2_SW2_301/report.json progress-report/
