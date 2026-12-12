@@ -10,6 +10,7 @@ namespace ml {
 // table 0x7100B7EA38
 class DrCalcClipWorkViewPlane : public ::ml::DrCalcClipWork {
 public:
+    DrCalcClipWorkViewPlane();
     ~DrCalcClipWorkViewPlane();  // not virtual: no table slot; DrCalcViewWork's destructor calls it
     virtual bool clipTest(mm::Vec3 const&, float) const;  // slot 0
     virtual bool clipTest(float const*, float const*) const;  // slot 2

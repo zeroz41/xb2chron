@@ -5344,12 +5344,10 @@ float DevGraph::getScreenScaleW() {
 }
 
 float DevGraph::getFrameSyncSec() {
-    int vsync = dg::s_nVSync;
-    float sec = getVSyncSec();
-    if (vsync != 0) {
-        return sec * dg::s_nVSync;
+    if (dg::s_nVSync != 0) {
+        return getVSyncSec() * dg::s_nVSync;
     }
-    return sec + sec;
+    return getVSyncSec() * 2.0f;
 }
 
 float DevGraph::getCost() {

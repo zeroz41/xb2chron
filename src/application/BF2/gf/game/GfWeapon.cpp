@@ -2186,14 +2186,14 @@ bool GfGameUtil::execBoosterAddForReleaseBlade(mm::mtl::FixedVector<GfItem, 1024
         }
         int money = 0;
         for (unsigned short& id : boosters) {
-            if (GfItemUtil::isEnableAddItemBox(id, 1)) {
-                GfItemUtil::addItemBox(id, 1);
-                GfItem item = GfItemUtil::getInfo(id);
-                items.push_back(item);
-            } else {
+            if (!GfItemUtil::isEnableAddItemBox(id, 1)) {
                 ItemProperty property;
                 GfItemUtil::getProperty(property, id, 0);
                 money += property.m_price.m_sellPrice;
+            } else {
+                GfItemUtil::addItemBox(id, 1);
+                GfItem item = GfItemUtil::getInfo(id);
+                items.push_back(item);
             }
         }
         SCOM_ADD_MONEY::create(money);

@@ -13,8 +13,10 @@
 #include "classes/gf/SCOM_ADD_ITEM.h"
 #include "plugin/Bdat.h"
 #include "classes/gf/GfMenuIDList.h"
+#include "classes/gf/GfGameMercenaries.h"
 #include "gf/GfQuestUtil.h"
 #include "gf/GfQuestReward.h"
+#include "mm/mtl/FixStr.h"
 #include "mm/mtl/FixedVector.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
@@ -135,6 +137,68 @@ void GfMenuItemList::setupFromQuestReward(const QuestRewardSetup& setup) {
         return;
     }
     UIListInfo<MenuItemInfo>::setup(getAllocator(ALLOCATOR(0)), setup.m_setup);
+    if (isValid()) {
+        for (unsigned int i = 0; i < items.size(); ++i) {
+            addContents(items[i]);
+        }
+    }
+}
+
+void GfMenuItemList::setupFromMissionReward(const MissionRewardSetup& setup) {
+    mm::mtl::FixedVector<MenuItemInfo, 4> items;
+    for (unsigned int i = 8; i < 12; ++i) {
+        unsigned int id;
+        unsigned int count;
+        if (GfGameMercenaries::getRewardItem(id, count, setup.m_reward, static_cast<QUEST_REWARD>(i))) {
+            MenuItemInfo item;
+            item.m_id = id;
+            item.m_type = GfDataItem::getItemType(id);
+            item.m_count = count;
+            items.push_back(item);
+        }
+    }
+    if (items.empty()) {
+        clear();
+        return;
+    }
+    UIListInfo<MenuItemInfo>::setup(getAllocator(ALLOCATOR(0)), setup.m_setup);
+    if (isValid()) {
+        for (unsigned int i = 0; i < items.size(); ++i) {
+            addContents(items[i]);
+        }
+    }
+}
+
+void GfMenuItemList::setupFromShopExcTask(const ItemShopExcSetup& setup) {
+    ui::UIListInfoBase::SetupParam param = setup.m_setup;
+    mm::mtl::FixedVector<MenuItemInfo, 16> items;
+    unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_ShopChangeTask);
+    if (fp == nullptr || !GfMenuBdat::isValidBdatID(fp, setup.m_id)) {
+        return;
+    }
+    mm::mtl::FixStr<32> member;
+    int i = 1;
+    member.format("SetItem%d", i);
+    while (Bdat::getMember(fp, member.m_str) != nullptr) {
+        unsigned short id = Bdat::getVal(fp, member.m_str, setup.m_id);
+        if (id != 0) {
+            member.format("SetNumber%d", i);
+            short count = Bdat::getVal(fp, member.m_str, setup.m_id);
+            MenuItemInfo item;
+            item.m_type = GfDataItem::getItemType(id);
+            item.m_id = id;
+            item.m_count = count;
+            items.push_back(item);
+            if (items.size() == 16) {
+                break;
+            }
+        }
+        member.format("SetItem%d", ++i);
+    }
+    if (items.empty()) {
+        return;
+    }
+    UIListInfo<MenuItemInfo>::setup(getAllocator(ALLOCATOR(0)), param);
     if (isValid()) {
         for (unsigned int i = 0; i < items.size(); ++i) {
             addContents(items[i]);

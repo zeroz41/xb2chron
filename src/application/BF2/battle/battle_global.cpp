@@ -1242,12 +1242,13 @@ gf::GF_OBJ_HANDLE* BattleGlobal::GetAttackMainTargetHandle(unsigned int id) cons
 void BattleGlobal::AddChainCount(bool narrate) {
     // Proposed name, not the original's: the symbols leave it unnamed (lbl_71009B5A0F)
     static const unsigned char s_chainNarrationCount[] = {25, 50, 100};
-    if (m_chainCount.count != 0xFFFFFFF) {
-        m_chainCount.count++;
+    unsigned int count = m_chainCount.count;
+    if (count != 0xFFFFFFF) {
+        count = ++m_chainCount.count;
     }
     if (narrate) {
         unsigned int level = m_chainCount.level;
-        if (level <= 2 && m_chainCount.count >= s_chainNarrationCount[level]) {
+        if (level <= 2 && count >= s_chainNarrationCount[level]) {
             TalkManager::sys()->PlayNarrationVoice(static_cast<TalkManager::NARRATION_TYPE>(4), level + 5, 0);
             m_chainCount.level = level + 1;
         }

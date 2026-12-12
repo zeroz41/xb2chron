@@ -8,7 +8,7 @@ namespace ml {
 class DrCalcClipWork {
 public:
     // every derived constructor stores 0 at 0x8 (DrCalcClipWorkCone's then stores 2): the base's
-    DrCalcClipWork() : m_type(0) {}
+    DrCalcClipWork() {}
     virtual bool clipTest(mm::Vec3 const&, float) const;  // slot 0
     virtual bool clipLineTest(mm::Vec3 const&, mm::Vec3 const&, float) const;  // slot 1
     virtual bool clipTest(float const*, float const*) const;  // slot 2

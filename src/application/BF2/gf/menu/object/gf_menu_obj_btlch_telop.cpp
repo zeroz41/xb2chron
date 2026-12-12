@@ -57,25 +57,39 @@ void GfMenuObjBtlchTelop::update(const fw::UpdateInfo& info) {
 }
 
 bool GfMenuObjBtlchTelop::open(GfMenuCallContext* context, const OpenParam& param) {
-    bool result = false;
-    if (GfMenuObjUtil::isValidExpansion(1) && GfGameManager::isBattleArenaActive() && GfMenuObjUtil::checkCCStart(context)) {
-        ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9E)));
-        if (acc.m_object != nullptr && !acc.isTerm()) {
-            ui::EventData event;
-            event.m_type = 0x21;
-            event.m_param0 = param.m_type;
-            // the wave number (types 1 and 2) and the result (type 3)
-            if (param.m_type == 1 || param.m_type == 2) {
-                event.m_param1 = param.m_value;
-            } else if (param.m_type == 3) {
-                event.m_param1 = param.m_value;
-            }
-            GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
-            GfMenuObject::startCallContext(context, 0x9E, acc.m_handle);
-            result = true;
-        } else if (context != nullptr) {
+    if (!GfMenuObjUtil::isValidExpansion(1)) {
+        if (context != nullptr) {
             context->abort();
         }
+        return false;
+    }
+    if (!GfGameManager::isBattleArenaActive()) {
+        if (context != nullptr) {
+            context->abort();
+        }
+        return false;
+    }
+    if (!GfMenuObjUtil::checkCCStart(context)) {
+        if (context != nullptr) {
+            context->abort();
+        }
+        return false;
+    }
+    bool result = false;
+    ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(GF_MENU_ID(0x9E)));
+    if (acc.m_object != nullptr && !acc.isTerm()) {
+        ui::EventData event;
+        event.m_type = 0x21;
+        event.m_param0 = param.m_type;
+        // the wave number (types 1 and 2) and the result (type 3)
+        if (param.m_type == 1 || param.m_type == 2) {
+            event.m_param1 = param.m_value;
+        } else if (param.m_type == 3) {
+            event.m_param1 = param.m_value;
+        }
+        GfMenuObject::sendEvent(acc.m_handle, event, 0.0f);
+        GfMenuObject::startCallContext(context, 0x9E, acc.m_handle);
+        result = true;
     } else if (context != nullptr) {
         context->abort();
     }

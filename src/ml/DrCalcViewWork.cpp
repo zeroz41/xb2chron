@@ -658,18 +658,18 @@ void DrCalcClipObj::seachTree(const MdsClipListTreeData* pTree, const mm::Vec3& 
     }
     int childNum = pTree->childNum;
     if (childNum != 0) {
-        const unsigned short* pChildren = reinterpret_cast<const unsigned short*>(getResData(pTree->childOfs));
-        for (int i = 0; i < childNum; i++) {
-            seachTree(m_pTree + pChildren[i], pos);
+        const unsigned short* pChildren = reinterpret_cast<const unsigned short*>(getResData(m_pRes, pTree->childOfs));
+        for (int i = 0; i < childNum; i++, pChildren++) {
+            seachTree(m_pTree + *pChildren, pos);
         }
     }
     int leafNum = pTree->leafNum;
     if (leafNum != 0) {
-        const unsigned short* pLeaves = reinterpret_cast<const unsigned short*>(getResData(pTree->leafOfs));
-        for (int i = 0; i < leafNum; i++) {
-            const ShapeEntry* pShape = m_pShapeData + pLeaves[i];
+        const unsigned short* pLeaves = reinterpret_cast<const unsigned short*>(getResData(m_pRes, pTree->leafOfs));
+        for (int i = 0; i < leafNum; i++, pLeaves++) {
+            const ShapeEntry* pShape = m_pShapeData + *pLeaves;
             if (!(m_pBitTbl[pShape->bit >> 5] & (1 << (pShape->bit & 31)))) {
-                const CheckEntry* pCheck = m_pCheckData + pLeaves[i];
+                const CheckEntry* pCheck = m_pCheckData + *pLeaves;
                 if (pCheck->dispBit == 0 ||
                     !(DrMan::getIns()->m_dispOff.m_render->m_value.m_bits[pCheck->dispBit >> 5] & (1 << (pCheck->dispBit & 31)))) {
                     if ((this->*s_pColiCheck[pShape->type])(reinterpret_cast<const unsigned char*>(m_pRes) + pShape->dataOfs, pos)) {
@@ -677,10 +677,10 @@ void DrCalcClipObj::seachTree(const MdsClipListTreeData* pTree, const mm::Vec3& 
                         if (m_pBitData != nullptr) {
                             const BitInfo* pBit = m_pBitData + pShape->bit;
                             if (pBit->flags & 8) {
-                                m_relFlag |= 4;
+                                m_relFlag |= 8;
                             }
                             if (pBit->flags & 4) {
-                                m_relFlag |= 8;
+                                m_relFlag |= 0x10;
                             }
                         }
                     }

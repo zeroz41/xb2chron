@@ -289,7 +289,7 @@ public:
     // fields (its destructor 0x71005D85E8 touches +0x150, +0x178); size 0x188: GmkRoutedEnemy's Vector follows it at
     // 0x1d8 (insts at 0x50; its copy copies the insts up to 0x188)
     // the defaults from here on: Vector<GmkEnemy>::resize's stores (the gaps are not set)
-    unsigned char pad_140 = 1;
+    bool pad_140 = true;
     // when set, seqUpdateRepopCounter ends the count at once (reqForcePopGobInst sets it)
     mutable bool pad_141 = false;
     unsigned char pad_142[0x2];

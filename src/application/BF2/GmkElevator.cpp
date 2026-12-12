@@ -807,7 +807,8 @@ void GmkManager::update(float dt) {
 }
 
 bool GmkManager::isValid() const {
-    return m_bdat.m_assetData != 0 && fw::BdatManager::isEnableBdat(m_bdat.m_createInfo.m_param) && m_bdatFp != nullptr;
+    bool valid = m_bdat.m_assetData != 0 && fw::BdatManager::isEnableBdat(m_bdat.m_createInfo.m_param);
+    return valid & (m_bdatFp != nullptr);
 }
 
 void GmkManager::create(const CreateInfo& info) {
@@ -2914,15 +2915,15 @@ void GmkRouteNavi::updateNextPos() {
 }
 
 bool GmkRouteNavi::isArrived(const mm::Vec3& pos, const mm::Vec3& target) const {
-    mm::Vec3 d = pos - target;
-    if (pad_6c < d.y) {
+    float dy = pos.y - target.y;
+    if (pad_6c < dy) {
         return false;
     }
-    float distSq = d.x * d.x + d.z * d.z;
-    if (pad_68 * pad_68 < distSq) {
-        return false;
-    }
-    return true;
+    float dx = pos.x - target.x;
+    float dz = pos.z - target.z;
+    float distSq = dx * dx + dz * dz;
+    float rSq = pad_68 * pad_68;
+    return !(rSq < distSq);
 }
 
 void GmkRouteNavi::updateNextPointIndx() {
@@ -3890,6 +3891,8 @@ bool hasEyeBlink(const AGmkBase& gmk) {
     return Bdat::getFlagVal(Bdat::getFP("FLD_NpcMobMotionId"), "flag", mot, "notEyeBlink") == 0;
 }
 
+int GmkTbox::getProgress() const { return gf::GfGameFlag::getLocal(2, m_createInfo.m_bdatId + 31765); }
+
 int getBindedFsId(const AGmkBase& gmk) {
     switch (gmk.getGmkType()) {
     case GmkTbox::TYPE: {
@@ -3903,6 +3906,7 @@ int getBindedFsId(const AGmkBase& gmk) {
     case GmkMapGimmick::TYPE:
     case GmkJump::TYPE:
     case GmkWarp::TYPE:
+    case GmkType(0x40):
         return Bdat::getValCheck(gmk.getBindedBdatFp(), "FSID", gmk.m_createInfo.m_bdatId, 2);
     default:
         return 0;
@@ -3927,8 +3931,6 @@ bool canPopSquadMember(gf::GF_OBJ_HANDLE* handle) {
     }
     return behavior->getStateId() != 13;
 }
-
-int GmkTbox::getProgress() const { return gf::GfGameFlag::getLocal(2, m_createInfo.m_bdatId + 31765); }
 
 void GmkTbox::debugDraw() const {
     AGmkBase::debugDraw();
@@ -4109,9 +4111,9 @@ void GmkJump::reqRecreateIcon() {
 const TGmkFormPc<GmkType(24), TGmkFormPcnpc<GmkType(25)> >* GmkSalvage::getGmkFormPc() const {
     typedef TGmkFormPc<GmkType(24), TGmkFormPcnpc<GmkType(25)> > FormPc;
     const Data* data = getData();
-    unsigned int idx = data->m_formPcIdx;
-    int num = data->pad_c - idx;
+    int num = data->pad_c - data->m_formPcIdx;
     if (num > 0) {
+        unsigned int idx = data->m_formPcIdx;
         const IGmkList* list = static_cast<const GmkSalvageList*>(m_list)->m_gmkSet.m_gmkLists[FormPc::TYPE];
         if (list->getInstNum() > idx) {
             return static_cast<const FormPc*>(list->getInst(idx));
@@ -10298,26 +10300,27 @@ void GmkBlade::BdatInfo::create(CBdatWrapper bdat, int row, const AGmkBase& gmk)
     m_invisibleYSq = (float)invisibleY * (float)invisibleY;
 }
 
-bool GmkBlade::BdatInfo::isPopCondMatched(const mm::Vec3& pos) const {
-    if (!isPopCommonCondMatched()) {
+bool GmkBlade::BdatInfo::isPopCommonCondMatched() const {
+    if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
         return false;
     }
-    if (!isInterestPosExist()) {
+    if (m_timeRange.m_time != 0 && !m_timeRange.isMatch()) {
         return false;
     }
-    mm::Vec3 d = getInterestPos() - pos;
-    float vSq = d.y * d.y;
-    float hSq = d.x * d.x + d.z * d.z;
-    if (m_visibleYSq < vSq) {
+    if (m_condition != 0 && !gf::GfGameCond::isGameCond(m_condition)) {
         return false;
     }
-    if (m_visibleXZSq < hSq) {
-        return false;
-    }
-    if (gf::GfGameManager::isBattle() && m_battleReaction == 0) {
+    if (gf::GfGameManager::isBattle() && m_battleReaction == 1) {
         return false;
     }
     return true;
+}
+
+bool GmkBlade::BdatInfo::isPopCondMatched(const mm::Vec3& pos) const {
+    if (!isPopCommonCondMatched() || !isInsideVisibleDist(pos, this)) {
+        return false;
+    }
+    return !gf::GfGameManager::isBattle() || m_battleReaction != 0;
 }
 
 void GmkBlade::update(float) {
@@ -11082,7 +11085,7 @@ void GmkEnemyInsts::createSquad(unsigned short squadId, unsigned int num, float 
 void GmkEnemyInsts::validateDisp(gf::GF_OBJ_HANDLE* handle) const {
     if (AGmkBase* gmk = getBindedGmkInst(handle)) {
         gmk->getGmkType();
-        bool disp = pad_140 != 0;
+        bool disp = pad_140;
         gf::GfObjAcc acc(handle);
         if (acc.m_obj != nullptr) {
             acc.setDisp(gf::OBJDISP(8), disp);
@@ -11345,22 +11348,6 @@ void GmkEnemy::onGobEvent(gf::IGfObjListener::OBJEVT evt, gf::GF_OBJ_HANDLE* han
             m_insts.m_isPopCondMatched = 0;
         }
     }
-}
-
-bool GmkBlade::BdatInfo::isPopCommonCondMatched() const {
-    if (m_scenarioFlag.m_scenarioFlagMax != 0 && !m_scenarioFlag.isMatch()) {
-        return false;
-    }
-    if (m_timeRange.m_time != 0 && !m_timeRange.isMatch()) {
-        return false;
-    }
-    if (m_condition != 0 && !gf::GfGameCond::isGameCond(m_condition)) {
-        return false;
-    }
-    if (gf::GfGameManager::isBattle() && m_battleReaction == 1) {
-        return false;
-    }
-    return true;
 }
 
 bool GmkCollection::BdatInfo::isPopCondMatchedExceptDist() const {

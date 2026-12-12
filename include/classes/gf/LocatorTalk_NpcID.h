@@ -26,8 +26,8 @@ public:
     // 1.0.0 has it out of line (3.0.1's constructor inlines it); the parameter names are not the original's
     void create(QuestID questId, unsigned short mapId, unsigned short npcId) {
         dispose();
-        m_mapBdatId = mapId;
         m_questId = questId;
+        m_mapBdatId = mapId;
         m_gmkSetId = gmk::GmkManager::sys()->findFirstBdatId_RSC_GmkSetList(mapId);
         m_npcId = npcId;
         int iconId = gmk::getBdatIdOfQuestTargetIcon(GfQuestTarget::getIconTypeTalk(npcId, m_questId, mapId, true));

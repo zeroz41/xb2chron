@@ -1775,9 +1775,9 @@ void BattleCharacter::HealHpRate(float rate, int type, BattleCharacter* attacker
     }
     DIRECT_DAMAGE_DATA data;
     data.m_attacker = attacker;
-    data.pad_10 = 1;
     data.m_type = type;
     data.m_damage = heal;
+    data.pad_10 = 1;
     NotifyDirectDamage(data);
 }
 

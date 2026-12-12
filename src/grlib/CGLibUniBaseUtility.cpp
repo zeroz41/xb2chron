@@ -1204,7 +1204,12 @@ unsigned int CGLibOcclusionQuery::getQueryPixel() {
 
 // ---- CGLibPixlCounter ----
 
-CGLibPixlCounter::CGLibPixlCounter() : m_gpuAddress(0), m_counterType(static_cast<NVNcounterType>(1)) {}
+CGLibPixlCounter::CGLibPixlCounter() {
+    m_gpuAddress = 0;
+    m_mem.m_pMem = nullptr;
+    m_counterType = static_cast<NVNcounterType>(1);
+    m_mem.m_type = 5;
+}
 
 void CGLibPixlCounter::release() {
     CGLibMemHandle::free(m_mem);
@@ -2139,6 +2144,40 @@ CGLibDecShdExtTbl::CGLibDecShdExtTbl() {
 
 void CGLibDecShdExtTbl::setTbl(unsigned char* pTbl) {
     m_pTbl = pTbl;
+}
+
+void CGLibDecShader::setDeclarationIdx(unsigned int ofs, unsigned int idx) {
+    if (ofs != static_cast<unsigned int>(-1) && ofs < static_cast<unsigned int>(m_pData->m_declNum)) {
+        const CGLibDecShaderDecl& decl = reinterpret_cast<const CGLibDecShaderDecl*>(
+            reinterpret_cast<const unsigned char*>(m_pData) + m_pData->m_declOfs)[ofs];
+        m_current -= m_pDeclValues[ofs] * decl.m_step;
+        if (idx <= 1) {
+            m_pDeclValues[ofs] = 0;
+        } else if (decl.m_valueNum < idx) {
+            m_pDeclValues[ofs] = decl.m_valueNum - 1;
+            m_current += m_pDeclValues[ofs] * decl.m_step;
+        } else {
+            m_pDeclValues[ofs] = idx - 1;
+            m_current += m_pDeclValues[ofs] * decl.m_step;
+        }
+    }
+}
+
+void CGLibDecShdExtTbl::setDeclarationIdx(unsigned int ofs, unsigned int idx) {
+    if (ofs != static_cast<unsigned int>(-1) && ofs < static_cast<unsigned int>(m_pDecShader->m_pData->m_declNum)) {
+        const CGLibDecShaderDecl& decl = reinterpret_cast<const CGLibDecShaderDecl*>(
+            reinterpret_cast<const unsigned char*>(m_pDecShader->m_pData) + m_pDecShader->m_pData->m_declOfs)[ofs];
+        m_current -= m_pTbl[ofs] * decl.m_step;
+        if (idx <= 1) {
+            m_pTbl[ofs] = 0;
+        } else if (decl.m_valueNum < idx) {
+            m_pTbl[ofs] = decl.m_valueNum - 1;
+            m_current += m_pTbl[ofs] * decl.m_step;
+        } else {
+            m_pTbl[ofs] = idx - 1;
+            m_current += m_pTbl[ofs] * decl.m_step;
+        }
+    }
 }
 
 void CGLibDecShdExtTbl::setObj(CGLibDecShader* pDecShader) {

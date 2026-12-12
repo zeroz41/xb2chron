@@ -6881,12 +6881,14 @@ void AlphaManager::render() {
         fw::debug::drawFontColor(mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
         fw::debug::drawFont(0xD7, 0x91, "ALPHA");
         fw::debug::drawFont(0x230, 0x91, "TOTAL %d", m_objs.size());
+        int y = 0xAA;
         for (unsigned long i = 0; i < m_objs.size(); i++) {
-            m_objs.begin()[i]->draw(0xE6, 0xAA + i * 20);
+            m_objs.begin()[i]->draw(0xE6, y);
             if (i > 40) {
-                fw::debug::drawFont(0x244, 0xC3 + i * 20, "and more..");
+                fw::debug::drawFont(0x244, y + 0x19, "and more..");
                 return;
             }
+            y += 20;
         }
     }
 }
@@ -8847,17 +8849,14 @@ void UIManager::endStaffroll() {
 
 bool UIManager::startNewGameWait() {
     if (!mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(12)) {
-        unsigned int flags = m_openFlags;
-        if (!(flags & 0x40000)) {
-            flags |= 0x40000;
-            m_openFlags = flags;
+        if (!(m_openFlags & 0x40000)) {
+            m_openFlags |= 0x40000;
         }
-        FrameManager* frame = mm::mtl::Singleton<FrameManager>::getPtr();
-        if (!(flags & 0x80000)) {
-            frame->pause(static_cast<FrameManager::PAUSE_TYPE>(18), true);
+        if (!(m_openFlags & 0x80000)) {
+            mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(18), true);
             return false;
         }
-        frame->pause(static_cast<FrameManager::PAUSE_TYPE>(18), false);
+        mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(18), false);
         m_openFlags &= ~0x40000;
     }
     return true;

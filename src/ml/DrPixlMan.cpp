@@ -1547,12 +1547,12 @@ float DrPixlPostObj::gaussianDistribution(float x, float y, float rho) {
 void DrPixlPostObj::setUVScale_UB(grlib::CGLibUniformEtcUtility& uniform, DrShdDataObj*, const DrPixlRenderTarget* target,
                                   bool filter, unsigned int location, unsigned int ofs) {
     DrAPCache* cache = m_drMan->m_apCache;
-    mm::Vec4 scale(1.0f, 1.0f, 0.0f, 0.0f);
     if (filter) {
         cache->beginTexSampling(2, 1);
     } else {
         cache->beginTexSampling(2, 0);
     }
+    mm::Vec4 scale(1.0f, 1.0f, 0.0f, 0.0f);
     cache->setTexture(*target->m_pTexture, location);
     uniform.setF32SetVec4(ofs, &scale.x);
 }
@@ -1606,8 +1606,10 @@ DrPixlPostMan::VolumeWork::~VolumeWork() {
 void DrPixlPostObj::calc1PixlOfs(float& width, float& height) {
     int w = (int)width;
     int h = (int)height;
-    width = (float)(w + (w & 1));
-    height = (float)(h + (h & 1));
+    w += w & 1;
+    h += h & 1;
+    width = (float)w;
+    height = (float)h;
 }
 
 // every pass off at 64x64 (by TileType, then the two settings), then the passes that tile; the redundant 64s
@@ -1913,7 +1915,10 @@ grlib::CGLibTextureBuffer* DrPixlPostMan::getToonDarkGradTex() const {
 }
 
 DrPixlPostObjBloom::DrPixlPostObjBloom(DrMan* drMan, DrPixlMan* pixlMan, DrPixlPostMan* postMan)
-    : DrPixlPostObj(drMan, pixlMan, postMan), m_bloomBuff(), m_subBuff(), m_scaleBuff(), m_perFrame(0), m_flags(0) {
+    : DrPixlPostObj(drMan, pixlMan, postMan), m_subBuff(), m_scaleBuff() {
+    m_perFrame = 0;
+    m_flags = 0;
+    m_bloomBuff = nullptr;
     m_bloomBuff = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_dblBuff[0] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
     m_dblBuff[1] = new (m_drMan->m_workHandle, nullptr, 0) DrPixlRenderTarget(m_drMan);
@@ -2059,10 +2064,11 @@ void DrPixlPostObjBloom::calculateLensFlare() {
     int num = parm->m_lensFlareNum;
     if (num != 0) {
         DrAPGxType::setupBlend(2);
+        float step = (1.0f / (float)num) * 3.1415927f;
         for (int i = 1; i < num; i++) {
             grlib::CGLibUniformEtcUtility each(obj);
             each.setUseUniformBlock("U_LOOP");
-            angle += 1.0f / (float)num * 3.1415927f;
+            angle += step;
             vec[0] = uvX * cosf(angle);
             vec[1] = uvY * sinf(angle);
             if (parm->m_reduction) {
@@ -2472,13 +2478,13 @@ void DrPixlPostObjVolume::calcColorBuff() {
     float width = m_drMan->m_curViewInfo->m_width;
     float height = m_drMan->m_curViewInfo->m_height;
     width *= 0.2f;
-    int w = (int)width;
     height *= 0.2f;
+    int w = (int)width;
     int h = (int)height;
     w += w & 1;
     h += h & 1;
-    width = w;
-    height = h;
+    width = (float)w;
+    height = (float)h;
     if (m_volumeBuff[0] != nullptr) {
         m_volumeBuff[0]->setTextureInfo(width, height, DrPixlFormat::s_VolumeFormat, true,
                                         (DrPixlMemMan::get()->m_viewMem + DrMan::getIns()->m_postParmIdx)->m_volumeOfs[0]);

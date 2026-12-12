@@ -2,6 +2,9 @@
 #include "classes/gf/GfMenuBladeList.h"
 #include "gf/GfMenuBdat.h"
 #include "classes/gf/GfAllocator.h"
+#include "classes/gf/GfGameEnv.h"
+#include "classes/gf/GfGameManager.h"
+#include "classes/gf/GfMenuManager.h"
 #include "gf/GfDataBlade.h"
 #include "gf/GfMenuObjUtil.h"
 #include "classes/gf/DataParamAcc.h"
@@ -38,6 +41,58 @@ void GfMenuBladeList::getBladeFromDriver(unsigned int driver, mm::mtl::FixedVect
                     list.push_back(id);
                 }
             }
+        }
+    }
+}
+
+void GfMenuBladeList::setupFromBook(const BladeBookSetup& setup) {
+    ui::UIListInfoBase::SetupParam param = setup;
+    mm::mtl::FixedVector<unsigned short, 422> blades;
+    for (unsigned int id = 1001; id <= 1011; ++id) {
+        if (id != 1003) {
+            blades.push_back(id);
+        }
+    }
+    for (unsigned int id = 1014; id < 1051; ++id) {
+        if (id == 1042 || id == 1050) {
+            continue;
+        }
+        if (!GfGameManager::isClearGame()) {
+            if (id == 1048 || id == 1049) {
+                continue;
+            }
+            if (id >= 1043 && id <= 1047) {
+                continue;
+            }
+        }
+        blades.push_back(id);
+    }
+    if (GfMenuManager::isResExist(0) && GfMenuManager::isClearCheck()) {
+        blades.push_back(1104);
+    }
+    if (GfGameAoc::sys()->isExistGameAoc(GAMEAOC(0x20101))) {
+        blades.push_back(1105);
+    }
+    if (GfGameAoc::sys()->isExistGameAoc(GAMEAOC(0x30101))) {
+        blades.push_back(1106);
+        blades.push_back(1107);
+    }
+    if (GfGameAoc::sys()->isExistGameAoc(GAMEAOC(0x20201))) {
+        blades.push_back(1109);
+    }
+    if (GfGameAoc::sys()->isExistGameAoc(GAMEAOC(0x20301))) {
+        blades.push_back(1108);
+        blades.push_back(1111);
+    }
+    blades.push_back(1113);
+    blades.push_back(1114);
+    UIListInfo<MenuBladeInfo>::setup(getAllocator(ALLOCATOR(0)), param);
+    if (isValid()) {
+        MenuBladeInfo info;
+        for (unsigned int i = 0; i < blades.size(); ++i) {
+            info.m_blade = blades[i];
+            info.m_creator = GfDataBlade::getCreator(info.m_blade);
+            addContents(info);
         }
     }
 }
