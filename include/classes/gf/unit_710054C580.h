@@ -268,6 +268,9 @@ public:
     bool fn_7100557900();
     // while it is active: whether an enemy slot's property passes fn_71005B8800 and has kind 2 or 3 (its 0x3C)
     bool fn_71005579A0();
+    // slot 66 (the field gimmick's, its property a TUnk_E3FD08) into out when it holds a handle (EnemyStateBattle's
+    // target pick, fn_71005ADC20)
+    void fn_7100557390(std::vector<Slot*, ::mm::mtl::StlAllocator<Slot*> >& out);
 
     // one watched object: the constructor sets each of the 87 to {-1, null, -1}; fn_7100557120 hands the camera
     // controller the first six that hold a handle (the names are not the original's)

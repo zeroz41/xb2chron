@@ -6,7 +6,7 @@
 namespace gf {
 
 TUnk_E3FF08::TUnk_E3FF08()
-    : m_ids(mm::mtl::StlAllocator<unsigned int>(getAllocator(ALLOCATOR(0)))), pad_40(0), m_restNum(0), m_totalNum(0) {}
+    : m_ids(mm::mtl::StlAllocator<unsigned int>(getAllocator(ALLOCATOR(0)))), m_targetValue(0), m_restNum(0), m_totalNum(0) {}
 
 TUnk_E3FF08::~TUnk_E3FF08() {}
 

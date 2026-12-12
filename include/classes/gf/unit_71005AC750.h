@@ -46,6 +46,9 @@ public:
 // and field names are not the original's).
 class WaveAttackSe {
 public:
+    // the sound of MP_Bl_Skill row id ("SePack"'s BDAT 0x3B tag and "SeSlot"; m_disabled without a slot), played
+    // through player; index (the attack's part) is unused (fn_71005AC600)
+    WaveAttackSe(unsigned int id, unsigned int index, IWaveAttackSePlayer* player);
     ~WaveAttackSe();  // fn_71005AC740
 
     mm::mtl::FixStr<32> m_name;     // 0x0: the sound's name ("btl_%s_%03d")
