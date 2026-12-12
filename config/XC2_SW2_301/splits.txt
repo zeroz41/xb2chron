@@ -999,13 +999,18 @@ application/BF2/framework/SensorUpdateJob.cpp:
 	.data        start:0x00E80318 end:0x00E80320
 
 application/BF2/framework/sensor/sensor_manager.cpp:
-	.text        start:0x00193FA0 end:0x00195768
+	.text        start:0x00193FA0 end:0x00194AB4
+	.rodata      start:0x00C18B16 end:0x00C18B24
+	.data        start:0x00E1F970 end:0x00E1FA08
+
+unit_7100194AC0.cpp:
+	.text        start:0x00194AC0 end:0x00195768
 	.rodata      start:0x00C08AFA end:0x00C08B01
 	.rodata      start:0x00C0A19D end:0x00C0A1A4
-	.rodata      start:0x00C18B16 end:0x00C18B2A
+	.rodata      start:0x00C18B24 end:0x00C18B2A
 	.rodata      start:0x00C1FB4C end:0x00C1FB50
 	.init_array  start:0x00E16160 end:0x00E16168
-	.data        start:0x00E1F970 end:0x00E1FA78
+	.data        start:0x00E1FA08 end:0x00E1FA78
 	.bss         start:0x00F277F8 end:0x00F27828
 
 unit_7100195770.cpp:
@@ -9416,8 +9421,16 @@ ml/DrCalcViewWork_71007D74F0.cpp:
 	.bss         start:0x011C4118 end:0x011C4179
 
 ml/DrCalcViewWork_71007DB940.cpp:
-	.text        start:0x007DB940 end:0x007DFE10
-	.data        start:0x00E50D08 end:0x00E50DF8
+	.text        start:0x007DB940 end:0x007DBBE8
+	.data        start:0x00E50D08 end:0x00E50D70
+
+ml/DrCalcViewWork_71007DBBF0.cpp:
+	.text        start:0x007DBBF0 end:0x007DEE8C
+	.data        start:0x00E50D70 end:0x00E50D90
+
+ml/DrCalcViewWork_71007DEE90.cpp:
+	.text        start:0x007DEE90 end:0x007DFE10
+	.data        start:0x00E50D90 end:0x00E50DF8
 
 unit_71007DFE10.cpp:
 	.text        start:0x007DFE10 end:0x007DFF20

@@ -14,6 +14,7 @@ namespace ml { class DrCalcStmListObj; }
 namespace ml { class DrCalcStmShareTex; }
 namespace ml { class CriticalSection; }
 namespace ml { class EventFileTh; }
+namespace ml { class DevFileParamTh; }
 namespace ml { class FileHandleTh; }
 namespace mm { namespace threading { class Thread; }}
 
@@ -100,6 +101,19 @@ public:
     // back)
     void fn_71007DB280(DrCalcStmShareTex* tex);
     void fn_71007DB5A0(DrCalcStmShareTex* tex);
+    // the pending list reads of obj canceled and taken out (under the read lock; ~DrCalcStmListObj's call)
+    void fn_71007DAF40(DrCalcStmListObj* obj);
+    // whether fewer list reads are pending than the limit (16 for the fast reads, else 8; under the read lock)
+    bool fn_71007DAD70(bool fast);
+    // the read of param asked for with the manager as its listener; its handle kept with obj in m_listReads (under
+    // the read lock): whether the read was taken
+    bool fn_71007DAE50(DrCalcStmListObj* obj, DevFileParamTh& param);
+    // fn_71007DAD70 and fn_71007DAE50 for the shared textures' reads (m_texReads)
+    bool fn_71007DB0A0(bool fast);
+    bool fn_71007DB180(DrCalcStmShareTex* tex, DevFileParamTh& param);
+    // the shared texture of key found in m_shareLists[key & 0xF], else made with the sizes; its users counted
+    // (not written yet)
+    DrCalcStmShareTex* fn_71007DA6C0(unsigned int key, unsigned int size, unsigned int size2);
     // a free memory object of size bytes: searched from the back when bit 0 or 11 of m_flags is set
     // (fn_71007DA120, below limit when one is given), else from the front (fn_71007DA2A0)
     DrCalcTexStmObj* fn_71007DA0F0(unsigned int size);

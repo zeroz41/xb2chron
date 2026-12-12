@@ -1,0 +1,138 @@
+#ifndef AK_SOUNDENGINE_UNIT_7100194AC0_H
+#define AK_SOUNDENGINE_UNIT_7100194AC0_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+
+// Wwise 2024.1 low-level IO sample code (split unit unit_7100194AC0), no symbols, no RTTI. The layouts and the bodies
+// read like the SDK samples' file package classes named in each comment ("AKPK" headers, the FNV-1a 64-bit hash of
+// external file names, "%u.bnk"/"%u.wem" file names): an inference from the code, not a name from a symbol.
+
+// The flags the stream manager passes with a file to open (inferred AkFileSystemFlags; the names are not the
+// original's).
+struct TUnk_FileFlags {
+    AkUInt32 m_companyId;  // 1 for the external-source entries (inferred AKCOMPANYID_AUDIOKINETIC_EXTERNAL)
+    AkUInt32 m_codecId;    // 0, 30 and 31 name a bank (the "%u.bnk" codecs)
+    AkUInt8 pad_8[0x10];
+    bool m_languageSpecific;
+    AkUInt8 pad_19[0x17];
+};
+
+// One file of a package's lookup table: its id, then 32-bit block size, size, start block and language (inferred
+// CAkFilePackageLUT::AkFileEntry<T>; the names are not the original's). 0x14 bytes for 32-bit ids, 0x18 for 64-bit.
+template <class T>
+struct TUnk_FileEntry {
+    T m_id;
+    AkUInt32 m_blockSize;
+    AkUInt32 m_fileSize;
+    AkUInt32 m_startBlock;
+    AkUInt32 m_languageId;
+};
+
+// The lookup table of a file package (vtable lbl_7100E1FA30; size 0x30, its D0 frees 0x30; inferred
+// CAkFilePackageLUT).
+class TUnk_E1FA30 {
+public:
+    // A count, then the entries sorted by id and language (inferred CAkFilePackageLUT::FileLUT<T>).
+    template <class T>
+    struct FileTable {
+        AkUInt32 m_count;
+
+        const TUnk_FileEntry<T>* entries() const {
+            return reinterpret_cast<const TUnk_FileEntry<T>*>(&m_count + 1);
+        }
+    };
+
+    // A count, then {offset of a lowercase name from the map's start, id} pairs sorted by name (inferred
+    // CAkFilePackageLUT::StringMap).
+    struct NameMap {
+        struct Entry {
+            AkUInt32 m_offset;
+            AkUInt32 m_id;
+        };
+
+        AkUInt32 m_count;
+
+        // the id of a name (lowercased first), 0 when it is not in the map (inferred StringMap::GetID)
+        AkUInt32 fn_7100194E80(const char* name) const;
+    };
+
+    // "AKPK", the header size, the version, then the byte sizes of the language map and the three tables
+    struct Header {
+        char m_tag[8];
+        AkUInt32 m_version;
+        AkUInt32 m_languagesSize;
+        AkUInt32 m_banksSize;
+        AkUInt32 m_streamedSize;
+        AkUInt32 m_externalsSize;
+    };
+
+    TUnk_E1FA30();
+    virtual ~TUnk_E1FA30();
+
+    // takes the tables from a package header (its size checked against headerSize): 1 (AK_Success), or 2 (AK_Fail)
+    // for a short header or version 0 (inferred CAkFilePackageLUT::Setup)
+    AKRESULT fn_7100194BD0(AkUInt8* data, AkUInt32 headerSize);
+    // the entry of a bank or streamed file (inferred CAkFilePackageLUT::LookupFile<AkFileID>)
+    const TUnk_FileEntry<AkUInt32>* fn_7100194C40(AkUInt32 id, const TUnk_FileFlags* flags);
+    // the entry of an external source (inferred CAkFilePackageLUT::LookupFile<AkUInt64>)
+    const TUnk_FileEntry<AkUInt64>* fn_7100194D80(AkUInt64 id, const TUnk_FileFlags* flags);
+    // picks the language the lookups use; 22 (AK_InvalidLanguage) for a name the package lacks (inferred
+    // CAkFilePackageLUT::SetCurLanguage)
+    AKRESULT fn_7100194E10(const char* language);
+    // a bank name's id: the name without its extension, hashed (inferred CAkFilePackageLUT::GetSoundBankID)
+    AkUInt32 fn_7100195080(const char* bankName);
+    // an external source's id: the FNV-1a 64-bit hash of the lowercased name (inferred
+    // CAkFilePackageLUT::GetExternalID)
+    AkUInt64 fn_7100195140(char* externalName);
+
+private:
+    // binary search of a table by id, then language (the current one for a language-specific file)
+    template <class T>
+    const TUnk_FileEntry<T>* lookup(T id, const FileTable<T>* table, bool languageSpecific) const {
+        const TUnk_FileEntry<T>* entries = table->entries();
+        AkUInt16 language = languageSpecific ? m_curLanguage : 0;
+        AkInt32 top = 0;
+        AkInt32 bottom = (AkInt32)table->m_count - 1;
+        do {
+            AkInt32 mid = top + (bottom - top) / 2;
+            if (entries[mid].m_id > id) {
+                bottom = mid - 1;
+            } else if (entries[mid].m_id < id) {
+                top = mid + 1;
+            } else if (entries[mid].m_languageId > language) {
+                bottom = mid - 1;
+            } else if (entries[mid].m_languageId < language) {
+                top = mid + 1;
+            } else {
+                return entries + mid;
+            }
+        } while (top <= bottom);
+        return nullptr;
+    }
+
+    AkUInt16 m_curLanguage;
+    const NameMap* m_languages;
+    const FileTable<AkUInt32>* m_banks;
+    const FileTable<AkUInt32>* m_streamed;
+    const FileTable<AkUInt64>* m_externals;
+};
+
+// A file package (vtable lbl_7100E1FA08; size 0x58, its D0 frees 0x58; inferred CAkFilePackage).
+class TUnk_E1FA08 {
+public:
+    virtual ~TUnk_E1FA08() {}
+    // destroys the package, then frees the block it lives in (inferred CAkFilePackage::Destroy)
+    virtual void fn_7100194AC0();
+
+private:
+    AkUInt8 pad_8[8];
+    TUnk_E1FA30 m_lut;
+    AkUInt8 pad_40[8];
+    void* m_block;  // the block the package was made in (the name is not the original's)
+    AkUInt8 pad_50[8];
+};
+
+// writes a file's default name: "<id>.bnk" for a bank codec (0, 30, 31), "<id>.wem" otherwise
+int fn_71001952C0(char* out, AkUInt32 size, AkUInt32 codecId, AkUInt32 fileId);
+
+#endif

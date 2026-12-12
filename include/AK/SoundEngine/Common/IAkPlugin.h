@@ -15,6 +15,7 @@ typedef short AkInt16;
 typedef unsigned short AkUInt16;
 typedef unsigned int AkUInt32;
 typedef int AkInt32;
+typedef unsigned long AkUInt64;
 typedef float AkReal32;
 // Signed in the SDK: AkParametricEQFXParams::SetParam divides the id by 5 as a signed 16-bit value (sxth).
 typedef AkInt16 AkPluginParamID;
@@ -24,6 +25,7 @@ enum AKRESULT {
     AK_Success = 1,
     AK_Fail = 2,
     AK_NoMoreData = 17,
+    AK_InvalidLanguage = 22,
     AK_InvalidParameter = 31,
     AK_DataReady = 45,
 };

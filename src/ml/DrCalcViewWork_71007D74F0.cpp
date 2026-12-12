@@ -69,6 +69,7 @@ bool (DrCalcClipObj::*DrCalcClipObj::s_pColiCheck[5])(const unsigned char*, cons
 
 DrCalcClipWorkShadowPlane::~DrCalcClipWorkShadowPlane() {}
 
+unsigned int DrCalcTexStreamMan::MEM_4K_ALIGNMENT = 0x1000;
 unsigned int DrCalcTexStreamMan::MEM_LARGE_SIZE = 0x800000;
 
 CriticalSection& DrCalcTexStreamMan::getCriticalSection() {
@@ -320,6 +321,46 @@ void DrCalcTexStreamMan::fn_71007DACC0(void* target, void* param, int size) {
 }
 
 bool DrCalcTexStreamMan::fn_71007DAD60() const { return m_requestNum < 0x40; }
+
+bool DrCalcTexStreamMan::fn_71007DAE50(DrCalcStmListObj* obj, DevFileParamTh& param) {
+    CS cs(getReadCriticalSection());
+    param.m_listener = this;
+    FileHandleTh* handle = DevFileTh::readFile(param);
+    if (handle != nullptr) {
+        FileRead read;
+        read.m_handle = handle;
+        read.m_target = obj;
+        m_listReads.push_back(read);
+    }
+    return handle != nullptr;
+}
+
+void DrCalcTexStreamMan::fn_71007DAF40(DrCalcStmListObj* obj) {
+    CS cs(getReadCriticalSection());
+    for (FileRead* read = m_listReads.begin(); read != m_listReads.end();) {
+        if (read->m_target == obj) {
+            if (read->m_handle != nullptr) {
+                DevFileTh::cancel(read->m_handle, false);
+            }
+            m_listReads.erase(read);
+        } else {
+            read++;
+        }
+    }
+}
+
+bool DrCalcTexStreamMan::fn_71007DB180(DrCalcStmShareTex* tex, DevFileParamTh& param) {
+    CS cs(getReadCriticalSection());
+    param.m_listener = this;
+    FileHandleTh* handle = DevFileTh::readFile(param);
+    if (handle != nullptr) {
+        FileRead read;
+        read.m_handle = handle;
+        read.m_target = tex;
+        m_texReads.push_back(read);
+    }
+    return handle != nullptr;
+}
 
 template <class T>
 void DrResChankList<T>::changeList(T* obj, T* other) {
