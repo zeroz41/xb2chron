@@ -82,6 +82,37 @@ void regist(int idx, void* data) {
     decodeScramble(data);
 }
 
+// unscrambles a range of a table two bytes at a time: each byte is xored with its running key, which then adds the
+// scrambled byte (the even bytes start from the key's high byte, the odd ones from its low byte, both inverted)
+static inline void decodeScrambleSub(unsigned char* fp, int start, int end, unsigned short key) {
+    unsigned char key0 = ~(key >> 8);
+    unsigned char key1 = ~key;
+    for (int i = start; i < end; i += 2) {
+        unsigned char c0 = fp[i];
+        fp[i] = c0 ^ key0;
+        key0 += c0;
+        unsigned char c1 = fp[i + 1];
+        fp[i + 1] = c1 ^ key1;
+        key1 += c1;
+    }
+}
+
+// each table still scrambled (flags bit 1) gets its string table and member names unscrambled, then the bit cleared
+void decodeScramble(void* data) {
+    unsigned char* bin = static_cast<unsigned char*>(data);
+    unsigned int count = *reinterpret_cast<unsigned int*>(bin);
+    for (unsigned int i = 0; i < count; i++) {
+        unsigned char* fp = bin + *reinterpret_cast<unsigned int*>(bin + (8 + i * 4));
+        BdatHeader* header = getHeader(fp);
+        if (header->flags & 2) {
+            unsigned short key = header->scrambleKey;
+            decodeScrambleSub(fp, header->stringOfs, header->stringOfs + header->stringSize, key);
+            decodeScrambleSub(fp, header->nameOfs, header->hashOfs, key);
+            header->flags &= ~2;
+        }
+    }
+}
+
 void unregist(int idx) {
 #line 43
     assert(idx < BDAT_FILE_MAX);
@@ -218,6 +249,11 @@ static unsigned char* getMember(unsigned char* fp, int member) {
     return fp + getHeader(fp)->memberOfs + member * 6;
 }
 
+// Switch 2 exports the member-by-index lookup (placeholder name; CBdatWrapper::fn_71001E71A0 calls it)
+unsigned char* fn_710074CDF0(unsigned char* fp, int member) {
+    return getMember(fp, member);
+}
+
 unsigned short getMemberSize(unsigned char* fp) {
     return getHeader(fp)->memberCount;
 }
@@ -235,12 +271,8 @@ static inline void clearVal(uVal* val) {
 }
 
 static inline bool calcId(unsigned char* fp, int* id) {
-    int idx = *id - getHeader(fp)->idTop;
-    if (static_cast<unsigned int>(idx) < getHeader(fp)->rowCount) {
-        *id = idx;
-        return true;
-    }
-    return false;
+    *id -= getHeader(fp)->idTop;
+    return static_cast<unsigned int>(*id) < getHeader(fp)->rowCount;
 }
 
 static inline BdatVarInfo* getVarInfo(unsigned char* fp, unsigned char* member) {
@@ -360,6 +392,11 @@ unsigned long getArrayVal(unsigned char* pBdat, unsigned char* pVarName, int id,
     return getVarVal(pBdat, getArray(pBdat, pVarName, id, index), info->type).ulong;
 }
 
+// getArrayVal by member index (placeholder name; Switch 2 only)
+unsigned long fn_710074D680(unsigned char* fp, int member, int id, int index) {
+    return getArrayVal(fp, getMember(fp, member), id, index);
+}
+
 static int getArrayCount(unsigned char* pBdat, unsigned char* member) {
 #line 280
     assert(pBdat != 0L);
@@ -376,6 +413,11 @@ int getArrayCount(unsigned char* fp, const char* column) {
         return 0;
     }
     return getArrayCount(fp, member);
+}
+
+// getArrayCount by member index (placeholder name; Switch 2 only)
+int fn_710074D940(unsigned char* fp, int member) {
+    return getArrayCount(fp, getMember(fp, member));
 }
 
 int getIdCount(unsigned char* pBdat) {
@@ -408,6 +450,31 @@ int getVarType(unsigned char* fp, const char* column) {
         return 0;
     }
     return getVarType(fp, member);
+}
+
+// a flag member's bits of its parent scalar member's value in a row: 0 when the row id is out of range, the flag
+// member is not a flag or not one of that parent's; the parent is read at its own width
+int getFlagVal(unsigned char* fp, unsigned char* member, int id, unsigned char* bitMember) {
+    if (!calcId(fp, &id)) {
+        return 0;
+    }
+    BdatFlagInfo* flag = reinterpret_cast<BdatFlagInfo*>(getVarInfo(fp, bitMember));
+    if (flag->kind != 3) {
+        return 0;
+    }
+    if (flag->parent != static_cast<unsigned short>(member - fp)) {
+        return 0;
+    }
+    unsigned int val;
+    int type = getVarType(fp, fp + flag->parent);
+    if (type == 1) {
+        val = getVar(fp, member, id).ubyte;
+    } else if (type == 2) {
+        val = getVar(fp, member, id).ushort;
+    } else {
+        val = getVar(fp, member, id).uint;
+    }
+    return (val & flag->mask) >> flag->shift;
 }
 
 int getFlagVal(unsigned char* fp, const char* member, int id, const char* bitMember) {
@@ -639,14 +706,12 @@ unsigned long getArrayValCheck(unsigned char* fp, const char* column, int id, in
         clearVal(&val);
         return val.ulong;
     }
-    bool same = getValCheckSub(fp, member, type);
-    unsigned long ret = getArrayVal(fp, member, id, index);
-    if (!same) {
-        val.ulong = ret;
-        convertType(fp, member, type, &val);
-        return val.ulong;
+    if (getValCheckSub(fp, member, type)) {
+        return getArrayVal(fp, member, id, index);
     }
-    return ret;
+    val.ulong = getArrayVal(fp, member, id, index);
+    convertType(fp, member, type, &val);
+    return val.ulong;
 }
 
 unsigned long getArrayValCheck(unsigned char* fp, unsigned char* member, int id, int index, int type) {
@@ -655,14 +720,12 @@ unsigned long getArrayValCheck(unsigned char* fp, unsigned char* member, int id,
         clearVal(&val);
         return val.ulong;
     }
-    bool same = getValCheckSub(fp, member, type);
-    unsigned long ret = getArrayVal(fp, member, id, index);
-    if (!same) {
-        val.ulong = ret;
-        convertType(fp, member, type, &val);
-        return val.ulong;
+    if (getValCheckSub(fp, member, type)) {
+        return getArrayVal(fp, member, id, index);
     }
-    return ret;
+    val.ulong = getArrayVal(fp, member, id, index);
+    convertType(fp, member, type, &val);
+    return val.ulong;
 }
 
 

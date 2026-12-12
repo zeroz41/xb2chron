@@ -209,21 +209,85 @@ bool TitleStateMainScreen::checkMenuResult(TitleMain* title) {
     }
 }
 
+// closes the title menu the way its result asks and waits for it, then changes to the state of that result
+bool TitleStateMainScreen::waitTitleMenuDestroy(TitleMain* title) {
+    TitleMenu& menu = title->m_menu;
+    bool close;
+    bool keep;
+    switch (menu.m_request) {
+    case 1:
+    case 3:
+    case 5:
+    case 6:
+    case 8:
+        close = false;
+        keep = false;
+        break;
+    case 2:
+    case 4:
+        close = true;
+        keep = false;
+        break;
+    default:
+        close = true;
+        keep = menu.m_request != 7;
+        break;
+    }
+    menu.closeTitle(close, keep);
+    while (!menu.isCloseTitle()) {
+        TitleMain::sleep(1);
+    }
+    switch (menu.m_request) {
+    case 1:
+        requestState(6);
+        break;
+    case 2:
+        requestState(6);
+        break;
+    case 3:
+        requestState(5);
+        break;
+    case 4:
+        requestState(4);
+        break;
+    case 5:
+        requestState(13);
+        break;
+    case 6:
+        requestState(6);
+        break;
+    case 7:
+        requestState(10);
+        break;
+    case 8:
+        requestState(12);
+        break;
+    default:
+        requestState(8);
+        break;
+    }
+    return true;
+}
+
 void TitleStateMainScreen::update(TitleMain* title, const fw::UpdateInfo& info) {
-    int request = title->m_menu.m_request;
+    bool skip = title->m_skipTitleEvent;
     title->m_menu.m_request = 0;
     title->m_reqReturnTitle = false;
+    title->m_skipTitleEvent = false;
     if (title->m_eventRequest.m_event != 0) {
         requestState(4);
         return;
     }
     loadSaveDataForTitle(title);
-    bool flag = request != 3;
-    if (flag) {
+    if (!skip) {
         playTitleEvent(title);
-    }
-    if (dispTitleMenu(title, flag)) {
-        return;
+        if (dispTitleMenu(title, true)) {
+            return;
+        }
+    } else {
+        if (dispTitleMenu(title, false)) {
+            return;
+        }
     }
     if (checkMenuResult(title)) {
         return;

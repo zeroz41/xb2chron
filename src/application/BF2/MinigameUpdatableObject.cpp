@@ -50,8 +50,15 @@ MinigameUpdatableObject::~MinigameUpdatableObject() {
         m_layer = nullptr;
     }
     if (m_sound != nullptr) {
-        m_sound->release();
-        m_sound = nullptr;
+        // Switch 2: the sound bank res_load loaded goes first
+        mm::mtl::FixStr<128> name(m_sound->m_path);
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->fn_7100197380(name);
+        name += ".bnk";
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->fn_7100198970(name);
+        if (m_sound != nullptr) {
+            m_sound->release();
+            m_sound = nullptr;
+        }
     }
     if (m_resource != nullptr) {
         m_resource->release();
@@ -70,15 +77,7 @@ void MinigameUpdatableObject::myinit(ui::UIObjectAcc* acc) {
     mm::mtl::PtrSingleton<fw::SoundManager>::get()->stopBgmAll();
     m_minigame = new (gf::getAllocator(gf::ALLOCATOR(0))->getMemHandle(), nullptr, 0) minigame();
     m_minigame->initialize();
-    m_resource = fw::CommonResource::request(gf::getAllocator(gf::ALLOCATOR(10)), "minigame/tora.bin", 10, false);
-    {
-        fw::SoundResource::SetupInfo info;
-        info.maxSound = 0x80;
-        info.category = 5;
-        info.priority = 0;
-        m_sound = fw::SoundResource::request(fw::FrameworkMemory::getAllocator(8), "sound/se/minigame.xsp", info,
-                                             static_cast<fw::LOAD_PRIO>(10));
-    }
+    res_load();
     m_screen = acc;
     if (acc != nullptr && acc->m_object != nullptr) {
         acc->setDisp(true);
