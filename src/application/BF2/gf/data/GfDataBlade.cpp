@@ -9473,32 +9473,17 @@ unsigned int GfDataBlade::getIraDriver(unsigned int blade) {
 }
 
 const char* GfDataBlade::getName(const SDataBlade& data, unsigned int kind) {
+    unsigned char* bdat;
+    unsigned int id = kind;
     const char* name = nullptr;
-    unsigned int id = data.m_bladeId;
-    if (id != 0) {
-        unsigned int msg = kind;
-        unsigned char* fp;
-        if (kind != 0) {
-            if (id < GfBdatChrBl::get()->getChrBlEnd()) {
-                fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
-            } else {
-                fp = GfDataBdat::getFP(BDAT_bld_bladename);
-            }
-        } else if (data.m_nameMsg != 0) {
-            msg = data.m_nameMsg;
-            fp = GfDataBdat::getFP(BDAT_chr_bl_ms);
-        } else {
-            msg = data.m_nameMsgAlt;
-            fp = GfDataBdat::getFP(BDAT_bld_bladename);
-        }
-        if (msg != 0) {
-            name = Bdat::getMSText(fp, msg);
-        }
+    if (getNameWithMsgID(bdat, id, data)) {
+        name = Bdat::getMSText(bdat, id);
     }
     return name == nullptr ? "" : name;
 }
 
-bool GfDataBlade::getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const SDataBlade& data) {
+// Switch 2 keeps no out-of-line copy: getName(data, kind) and fn_710027E010 inline it
+inline bool GfDataBlade::getNameWithMsgID(unsigned char*& bdat, unsigned int& id, const SDataBlade& data) {
     unsigned int blade = data.m_bladeId;
     if (blade == 0) {
         return false;
