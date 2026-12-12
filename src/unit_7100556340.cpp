@@ -4,6 +4,7 @@
 #include "classes/gf/SCOM_BATTLE_BGM.h"
 #include "classes/gf/GfAllocator.h"
 #include "classes/gf/GfMenuObjBtlTime.h"
+#include "classes/gf/GfMenuReference.h"
 #include "classes/gf/unit_710054ECC0.h"
 #include "classes/gf/unit_710056B020.h"
 #include "classes/gf/unit_710056CEA0.h"
@@ -31,6 +32,41 @@ GfWaveBattleObjective::~GfWaveBattleObjective() {
         m_defense = nullptr;
     }
 }
+
+// each member made with the default allocator, in the members' order (the arts scene, the fever and the guide take
+// the members made before them)
+GfWaveBattleParty::GfWaveBattleParty(GfGameWaveBattle* owner, GfWaveBattleObjWatcher* watcher,
+                                     GfWaveBattleObjListener* listener, GfWaveBattleSoundCtrl* soundCtrl,
+                                     GfWaveBattleSePlayer* sePlayer, GfWaveBattleMenuContexts* menuContexts)
+    : m_owner(owner),
+      m_countList(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                      GfWaveBattleCountList(getAllocator(ALLOCATOR(0)))),
+      m_hitWorld(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                     GfWaveBattleHitWorld(getAllocator(ALLOCATOR(0)))),
+      m_padSlots(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                     GfWaveBattlePadSlotList(getAllocator(ALLOCATOR(0)))),
+      m_gameSpeed(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWaveBattleGameSpeed()),
+      m_effectCtrl(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWaveBattleEffectCtrl()),
+      m_artsScene(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                      GfWaveBattleArtsScene(m_gameSpeed, watcher, m_effectCtrl, menuContexts, listener)),
+      m_bonus(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWaveBattleBonus(watcher)),
+      m_fever(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                  GfWaveBattleFever(watcher, m_artsScene, soundCtrl, sePlayer, menuContexts)),
+      m_attackTable(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                        GfWaveBattleAttackTable(getAllocator(ALLOCATOR(0)))),
+      m_effectWorks(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                        GfWaveBattleEffectWorks(getAllocator(ALLOCATOR(0)))),
+      m_partyHp(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWaveBattlePartyHp()),
+      m_menuCaller(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWaveBattleMenuCaller(owner)),
+      m_projectiles(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                        GfWaveBattleProjectileList(getAllocator(ALLOCATOR(0)))),
+      m_guide(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                  GfWaveBattleGuide(getAllocator(ALLOCATOR(0)), owner, watcher, m_fever, listener, m_menuCaller)),
+      m_clock(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfWaveBattleClock(menuContexts)),
+      m_objective(nullptr),
+      m_menuTarget(new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8)
+                       GfWaveBattleResult(getAllocator(ALLOCATOR(0)))),
+      m_outcome(0), m_time(0.0f), m_bgmId(0), m_bonusReset(false) {}
 
 GfWaveBattleParty::~GfWaveBattleParty() {
     if (m_menuTarget != nullptr) {
@@ -127,6 +163,14 @@ void GfWaveBattleParty::fn_7100556B50(unsigned int& waveId) {
     if (m_clock != nullptr) {
         m_clock->fn_710056AEB0(waveId);
     }
+}
+
+void GfWaveBattleParty::fn_7100556B70() {
+    m_time = 0.0f;
+    GfMenuReference::setBattleTime(0.0f);
+    GfMenuObjBtlTime::reset();
+    m_outcome = 0;
+    m_bgmId = 0;
 }
 
 void GfWaveBattleParty::fn_7100556BB0() {

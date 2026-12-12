@@ -20,19 +20,28 @@ public:
 
     // inline: no copy of it exists (event::ModelObj::setupModel builds one on the stack)
     GfInitParamWeapon()
-        : GfInitParam(10, 6), m_assetSetup(nullptr), pad_98(), pad_130(), pad_120(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
-          pad_1e4(0), pad_94(-1), pad_128(0), m_bladeId(0), pad_90(false), pad_91(false), pad_1e0(false),
-          pad_1e1(false), pad_1e8(false) {}
+        : GfInitParam(10, 6), m_assetSetup(nullptr), pad_98(), pad_130(),
+          m_driverHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_attach(0), m_bladeSet(-1), m_driverId(0), m_bladeId(0),
+          pad_90(false), pad_91(false), pad_1e0(false), pad_1e1(false), pad_1e8(false) {}
 
     // Switch 2 orders the fields otherwise (GfObjFactory::createUiWeapon's stack stores, setupForEventBlade,
     // setupBladeForEvent*CS, GfGameEvent::createWeapon); the comments are in the Switch 1 layout below.
-    // GfObjFactory::createDriverWeapon stores the driver's bdat id (pad_128) at 0x1c0 and reads pad_1e4 at 0x1b8
+    // GfObjFactory::createDriverWeapon stores the driver's bdat id (m_driverId) at 0x1c0 and reads m_attach at 0x1b8
     GfAppend pad_98;  // 0x78
     GfAppendHandles pad_130;  // 0x100
-    GF_OBJ_HANDLE* pad_120;  // 0x1b0
-    unsigned int pad_1e4;  // 0x1b8
-    int pad_94;  // 0x1bc
-    unsigned int pad_128;  // 0x1c0
+    // 0x1b0: the driver the weapon is for, -1 for none: GfObjFactory::createDriverWeapon reads its driver id and
+    // blade from it and sets up its party blade (the factory's driver weapons and execRebuildPartyWeapon pass the
+    // driver; the name is not the original's)
+    GF_OBJ_HANDLE* m_driverHandle;
+    // 0x1b8: the attach point createDriverWeapon and createEnemyBladeWeapon set up and mount at (their GFATTACH;
+    // the name is not the original's)
+    unsigned int m_attach;
+    // 0x1bc: the driver's blade set createDriverWeapon asks DataParamAcc::getBlade for when m_bladeId is 0; -1 by
+    // default (execRebuildPartyWeapon passes its request's blade index; the name is not the original's)
+    int m_bladeSet;
+    // 0x1c0: the driver's BDAT id (createDriverWeapon stores it from m_driverHandle, reads it with DataParamAcc of
+    // type 3; GfEvtModelWeapon's constructor keeps it; the name is not the original's)
+    unsigned int m_driverId;
     unsigned int m_bladeId;  // 0x1c4: the blade (setup and the factory store a blade ID; the name is not the original's)
     bool pad_90;  // 0x1c8
     bool pad_91;

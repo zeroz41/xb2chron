@@ -1533,7 +1533,7 @@ unsigned int DataObjPcWpn::getAttribute(bool, int slot) const {
             if (GfObjSetup* setup = info->m_setup) {
                 if (setup->m_type == info->m_obj->m_type && info->m_obj->m_type == 10) {
                     if (GfObjSetupWeapon* weapon = mm::mtl::rttiCast<GfObjSetupWeapon>(setup)) {
-                        DataParamAcc acc(3, weapon->m_param.pad_128, static_cast<GimmickType>(0));
+                        DataParamAcc acc(3, weapon->m_param.m_driverId, static_cast<GimmickType>(0));
                         return acc.getAttribute(-1, false);
                     }
                 }

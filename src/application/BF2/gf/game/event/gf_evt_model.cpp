@@ -959,7 +959,7 @@ GfEvtModelNpc* GfEvtModelNpc::create(GfInitParamNpc& param) {
 // GEN npc end
 
 GfEvtModelWeapon::GfEvtModelWeapon(GfInitParamWeapon& param) : GfEvtModel(2, param.m_objId) {
-    m_weaponId = param.pad_128;
+    m_weaponId = param.m_driverId;
     // the UI layer while the theater or a full-screen menu shows the event, else layer 9
     bool ui = GfManager::isExecModeThater() ? mm::mtl::PtrSingleton<event::Manager>::sys()->pad_294 != 0
                                             : GfMenuManager::isOpenFullScreen() &&

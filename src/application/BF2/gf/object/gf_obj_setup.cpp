@@ -314,7 +314,7 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GFOBJ_INFO* info = GfObjManager::getObjInfo(handle);
     GfObjSetupWeapon* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupWeapon(param);
     info->m_setup = setup;
-    setup->m_bladeSet = param.pad_94;
+    setup->m_bladeSet = param.m_bladeSet;
     setup->m_mountIndex = param.pad_98.getMountIndex();
     setup->m_secondList = param.pad_98.m_secondList;
     return setup;
@@ -462,7 +462,7 @@ void GfInitParamWeapon::setupForEvent(unsigned int driverId, unsigned int bladeI
     }
     pad_90 = false;
     pad_40 = 9;
-    pad_128 = driverId;
+    m_driverId = driverId;
     pad_81 = false;
     m_bladeId = bladeId;
 }

@@ -298,7 +298,7 @@ void GfGameUtil::UiEnemyStatusIconInfo::create(GF_OBJ_HANDLE* handle) {
     GfObjSetupEnemy* setup = mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(handle)->m_setup);
     m_aggressive = static_cast<unsigned char>(arrange->getChrEnArrangeDetects(setup->m_enArrangeId)) != 0;
     if (GfComBehaviorEnemy* behavior = obj->getComponent<GfComBehaviorEnemy>(gf::GFCOM_SLOT_BEHAVIOR)) {
-        m_link = behavior->m_field.pad_37 != 0;
+        m_link = behavior->m_field.m_partyFlag != 0;
     }
 }
 

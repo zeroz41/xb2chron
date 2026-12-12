@@ -1534,7 +1534,8 @@ public:
     void fn_7100556B50(unsigned int& waveId);
     // GfGameWaveBattle::fn_710054D0E0 calls it first
     void fn_7100556CD0();
-    // clears the battle time (0x94, GfMenuReference::setBattleTime(0), GfMenuObjBtlTime::reset), 0x90 and 0x98;
+    // clears the battle time (m_time, GfMenuReference::setBattleTime(0), GfMenuObjBtlTime::reset), m_outcome and
+    // m_bgmId (ChallengeBattleManager::ResetData's order);
     // StateStartBattle's onEnter calls it (code in unit_7100556340)
     void fn_7100556B70();
     // tells the sound category to stop, stops the battle BGM, creates SCOM_BATTLE_BGM(0); the retry state's
@@ -1593,7 +1594,12 @@ public:
     // 0x90: fn_7100556BC0 sets it (1..4), fn_7100556B70 clears it, fn_7100556C80 returns it (the name is not the
     // original's)
     int m_outcome;
-    unsigned char pad_94[0x6];
+    // 0x94: the battle time, cleared with GfMenuReference::setBattleTime(0) by fn_7100556B70 (the twin of
+    // ChallengeBattleManager::ResetData's m_time; the name is not the original's)
+    float m_time;
+    // 0x98: cleared with a halfword store right after GfMenuObjBtlTime::reset, as ResetData clears its unsigned
+    // short m_bgmId there (the twin's name; no reader found, the name is not the original's)
+    unsigned short m_bgmId;
     // 0x9A: fn_7100556A60 takes it from fn_7100563C40 with the wave; the retry and setup-battle states' steps pass it
     // to the bonus's fn_7100559DB0 as its reset (the name is not the original's)
     bool m_bonusReset;

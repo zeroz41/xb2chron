@@ -63,7 +63,7 @@ bool StateFieldAreaWalk::isCondMatch(const GfComBehaviorEnemy& owner) {
         return false;
     }
     // a type 0 gimmick's data starts with a float the enemy's arrival distance is compared with
-    if (*reinterpret_cast<const float*>(gmk->m_createInfo.m_data) <= owner.m_field.pad_18) {
+    if (*reinterpret_cast<const float*>(gmk->m_createInfo.m_data) <= owner.m_field.m_info.m_radius) {
         return false;
     }
     return true;
