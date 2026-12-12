@@ -414,12 +414,7 @@ int GfMenuObjDrArtsSet2::checkArtsLvUp(unsigned int driver, unsigned int wpnType
                                        unsigned int index) {
     unsigned int artsId = (index < arts->m_list.size() ? arts->m_list[index] : arts->m_dummy).m_artsId;
     unsigned int level = (index < arts->m_list.size() ? arts->m_list[index] : arts->m_dummy).m_level;
-    if (GfMenuObjUtil::isValidExpansion(3) && pad_2BA) {
-        int size = arts->getSize();
-        if (artsId == 0 || size - 1 == index) {
-            return 4;
-        }
-    } else if (artsId == 0) {
+    if (GfMenuObjUtil::isValidExpansion(3) && pad_2BA && arts->getSize() - 1 == index) {
         return 4;
     }
     return checkArtsLvUp(driver, wpnType, artsId, level);

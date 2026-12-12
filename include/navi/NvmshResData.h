@@ -390,6 +390,18 @@ struct _NaviStMeshId {
 
 // a way point between two meshes (8 bytes, _NaviCalcResTbl::m_treeBlocks[1]; the type and member names are not the
 // original's): its two ends' meshes, cell first
+struct _NvMhWayPointTree {  // tree node for way point queries (names are not the original's)
+    float m_maxX;
+    float m_maxY;
+    float m_maxZ;
+    float m_minX;
+    float m_minY;
+    float m_minZ;
+    unsigned short m_wpOfs;
+    unsigned char m_wpNum;
+    unsigned char m_childNum;
+};
+
 struct _NvMhWayPoint {
     struct End {
         unsigned char m_cellX;

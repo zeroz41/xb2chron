@@ -23,6 +23,7 @@ public:
     void play(const char* name);
     // out of line (0x71000EEEA0; FrameManager::pause passes whether a sound pause type is set)
     void pause(bool);
+    static void makePath(mm::mtl::FixStr<256>& out, const char* name);
     // OnEventProc's clear (inlined; the names are not the original's): stops each playing bgm
     void clear();
     void stop0();

@@ -10,7 +10,8 @@ void mytask::reset() {
     if (m_free != nullptr) {
         _sTask* task = m_free;
         for (int i = 0; i < m_count - 1; i++) {
-            _sTask* next = reinterpret_cast<_sTask*>(reinterpret_cast<long>(task) + m_size);
+            long nextAddr = reinterpret_cast<long>(task) + m_size;
+            _sTask* next = reinterpret_cast<_sTask*>(nextAddr);
             task->m_next = next;
             task = next;
         }

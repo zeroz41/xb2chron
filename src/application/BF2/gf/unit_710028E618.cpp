@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/GfArenaReward.h"
 #include "classes/gf/GfReqSmallCom.h"
 #include "classes/gf/SCOM_BATTLE_ARENA.h"

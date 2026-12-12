@@ -145,7 +145,8 @@ int EmitterObj::move_func(float frame, int flag) {
 void ParticleObj::move01_common_keyframe(EmitterObj* pEmitter, float rate, int flag) {
     math::KeyFrameIP kf;
     float frame = m_frame * m_frameSpeed;
-    if (m_life == 0x7FFF) {
+    frame = m_frameMax < frame ? m_frameMax : frame;
+    if (m_life >= 32767.0f) {
         if (pEmitter->m_fadeFrames != 0 && pEmitter->m_fadeState != 0) {
             frame = 0x10000 + pEmitter->m_fadeFrames - pEmitter->m_fadeCount;
         }
@@ -434,6 +435,46 @@ void EmitterManager::emitter_set_unlink(FxHeader* pHeader) {
             ++it;
         }
     }
+}
+
+FxHeader* EmitterManager::emitter_set_search(int id, const char* name, void* pHeader, unsigned int) {
+    if (pHeader != nullptr) {
+        for (IntrusiveList<EmitterSetNode>::iterator it = m_emitterSetList.begin(); it != m_emitterSetList.end(); ++it) {
+            if (it->m_pHeader == pHeader) {
+                return it->m_pHeader;
+            }
+        }
+        return nullptr;
+    }
+    char buf[0x100];
+    unsigned long i = 0;
+    for (;; i++) {
+        char c = name[i];
+        if (c == '\\') {
+            c = '/';
+        }
+        buf[i] = c;
+        if (c == '\0') {
+            break;
+        }
+    }
+    if (id != 0) {
+        for (IntrusiveList<EmitterSetNode>::iterator it = m_emitterSetList.begin(); it != m_emitterSetList.end(); ++it) {
+            FxHeader* pHdr = it->m_pHeader;
+            if (pHdr->m_userParam == static_cast<unsigned long>(id) && pHdr->m_nameLength + 1 == i + 1 &&
+                strncmp(buf, pHdr->m_name, i) == 0) {
+                return pHdr;
+            }
+        }
+    } else {
+        for (IntrusiveList<EmitterSetNode>::iterator it = m_emitterSetList.begin(); it != m_emitterSetList.end(); ++it) {
+            FxHeader* pHdr = it->m_pHeader;
+            if (pHdr->m_nameLength + 1 == i + 1 && strncmp(buf, pHdr->m_name, i) == 0) {
+                return pHdr;
+            }
+        }
+    }
+    return nullptr;
 }
 
 void EmitterManager::emitter_set_param_pos_only(unsigned int handle, EmitterParam* pParam) {
@@ -859,7 +900,7 @@ void ParticleObj::calcParSize(int flag, EmitterObj* pEmitter, math::KeyFrameIP& 
             kf.keyrand_mul_ip3(&size, &pEmitter->m_sizeKey, pEmitter->m_seed);
         }
     }
-    if (isValidBits(m_sizeMul.x) && isValidBits(m_sizeMul.y) && isValidBits(m_sizeMul.z)) {
+    if (mm::Vec3::isValid(m_sizeMul.x) && isValidBits(m_sizeMul.y) && isValidBits(m_sizeMul.z)) {
         size.x = size.x * m_sizeMul.x;
         size.y = size.y * m_sizeMul.y;
         size.z = size.z * m_sizeMul.z;

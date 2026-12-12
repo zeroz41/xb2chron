@@ -79,24 +79,39 @@ public:
     // Switch 2: one source of the pack, 0x98 bytes; the pack keeps 256 by value at 0x178 (fn_710019AE80 finds one by
     // id, fn_710019ADA0 by name with strcmp on m_name). The names are not the original's
     struct SourceEntry {
-        unsigned char pad_0[0x4C];
-        char m_name[0x4C];  // the source's name (SoundManager::isLoop and playSe play it by name)
+        virtual ~SourceEntry() {}
+
+        mm::mtl::FixStr<64> m_bankName;  // +0x08 (the name is not the original's)
+        union {
+            mm::mtl::FixStr<64> m_nameStr;  // +0x4C (the name is not the original's)
+            char m_name[0x44];  // SoundManager reads source->m_name as const char*
+        };
+        bool m_isLoop;  // +0x90 (the name is not the original's)
+        bool m_flag91;  // +0x91 (the name is not the original's)
+
+        SourceEntry() : m_isLoop(false) {}
+        SourceEntry(const SourceEntry& other)
+            : m_bankName(other.m_bankName), m_nameStr(other.m_nameStr), m_isLoop(other.m_isLoop),
+              m_flag91(other.m_flag91) {}
     };
     // Switch 2: the source of an id (its index in the ids at 0x9980), null for none (SoundManager::playSe and isLoop;
     // Switch 1's findSourceFromID returned the IntrusivePtr<SoundSsdSource> of the same index)
     SourceEntry* fn_710019AE80(unsigned int id);
+    SourceEntry* fn_710019ADA0(const char* name);
 
     // the names are not the original's
     SoundCategory m_category;
     mm::mtl::IAllocator* m_allocator;
     void* m_data;  // registSource's
     unsigned int m_size;  // registSource's
-    mm::mtl::FixStr<256> m_name;
+    union {
+        mm::mtl::FixStr<256> m_name;
+        mm::mtl::FixStr<128> m_name128;  // SoundManager::fn_7100198970 takes FixStr<128>
+    };
     unsigned int m_nameHash;  // mm::mtl::hashStrCrc of the name
     mm::mtl::FixStr<64> m_fileName;  // the name without folders and extension
     SoundPriority m_priority;
-    SoundSsdBank* m_bank;
-    mm::mtl::FixedVector<mm::mtl::IntrusivePtr<SoundSsdSource>, 256> m_sources;
+    mm::mtl::FixedVector<SourceEntry, 256> m_sources;
     mm::mtl::FixedVector<SourceId, 256> m_sourceIds;  // m_sources' IDs, in the same order
 };
 }  // namespace fw

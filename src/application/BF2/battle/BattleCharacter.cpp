@@ -1,5 +1,7 @@
 #include "classes/btl/BattleCharacter.h"
 
+#include <float.h>
+
 #include "btl/ActionCommand.h"
 #include "btl/Misc.h"
 #include "classes/btl/DataManager.h"
@@ -63,6 +65,11 @@
 #include "gf/EnviromentSensor.h"
 #include "classes/fw/PadManager.h"
 #include "gf/MsgFxForceCancel.h"
+#include "classes/gf/GfGameObj.h"
+#include "classes/gf/GfObjManager.h"
+#include "classes/gf/GfObjSetupFieldObj.h"
+#include "gf/GfObjInfo.h"
+#include "gf/GfBdatId.h"
 
 namespace btl {
 
@@ -187,8 +194,8 @@ bool BattleCharacter::IsOverlapVert(const BattleCharacter* other) const {
     if (otherParam == nullptr) {
         return false;
     }
-    float top = param->pad_30 + m_pos.y;
-    float otherTop = otherParam->pad_30 + other->m_pos.y;
+    float top = param->m_height + m_pos.y;
+    float otherTop = otherParam->m_height + other->m_pos.y;
     float bottom = m_pos.y;
     float otherBottom = other->m_pos.y;
     if (otherBottom <= bottom && bottom <= otherTop) {
@@ -581,8 +588,8 @@ void BattleCharacter::ActionCommandBladeArts(const ActionCommand* cmd, ActionCom
 void BattleCharacter::ActionCommandEndBladeArts() {
     if (m_actionID == ACTION_BLADE_ARTS && m_moveData.isZero() && m_animID != 1 && m_animID != 0x15) {
         SetAnimation(static_cast<ANIM_ID>(1), true, 0, 0, false, true);
-        pad_F04_4 = false;
-        pad_F04_5 = false;
+        m_bladeArtsMove = false;
+        m_bladeArtsTurn = false;
     }
 }
 
@@ -917,11 +924,11 @@ void BattleCharacter::SetPosition(const mm::Vec3& pos, bool flag) {
     pad_20 = pos;
     pad_F00_5 = true;
     pad_F00_6 = flag;
-    pad_D0[0] = mm::Vec3::zero.x;
-    pad_D0[1] = mm::Vec3::zero.y;
-    pad_D0[2] = mm::Vec3::zero.z;
-    pad_E0[0] = 1.0f;
-    pad_E0[1] = 1.0f;
+    m_knockBackVel[0] = mm::Vec3::zero.x;
+    m_knockBackVel[1] = mm::Vec3::zero.y;
+    m_knockBackVel[2] = mm::Vec3::zero.z;
+    m_actionSpeedRate[0] = 1.0f;
+    m_actionSpeedRate[1] = 1.0f;
     if (BattleGlobal::sys()->m_challengeAnySuccess && pad_F09_3) {
         return;
     }
@@ -1052,8 +1059,8 @@ void BattleCharacter::CreateDeadEffect() {
     m_effects[0] = handle;
     float s = param->m_distanceScale;
     effect->setParam(handle, m_pos, mm::Vec3(s, s, s));
-    pad_D0[2] = 0.0f;
-    pad_D0[0] = 0.0f;
+    m_knockBackVel[2] = 0.0f;
+    m_knockBackVel[0] = 0.0f;
 }
 
 void BattleCharacter::ManagerUpdate_Attack() {
@@ -1127,6 +1134,60 @@ void BattleCharacter::ForceDeleteEffect() {
         }
     }
     pad_F04_1 = 0;
+}
+
+void BattleCharacter::SetupPickupHealPot() {
+    const CharacterParameter* param = GetCharacterParameterConst(false);
+    if (!m_isPlayer || !param->m_isNotBlade || IsIraReserve()) {
+        m_canPickupHealPot = false;
+        return;
+    }
+    if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_challengeAnySuccess) {
+        int driverID = Utility::GetIraGroupDriverID(m_bdatID);
+        m_canPickupHealPot = (driverID == 17 || driverID == 18);
+        return;
+    }
+    int cls = param->GetClass();
+    if (cls == 0) {
+        m_canPickupHealPot = false;
+        return;
+    }
+    unsigned char* fp = gf::GfDataBdat::getFP(0x18);
+    m_canPickupHealPot = Bdat::getFlagVal(fp, "Flag", cls, "Pot") != 0;
+}
+
+bool BattleCharacter::CheckInvalidSpAttack() {
+    if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_challengeAnySuccess) {
+        return false;
+    }
+    if (m_bdatID != 0x3EA) {
+        return false;
+    }
+    const CharacterParameter* param = GetCharacterParameterConst(false);
+    if (param == nullptr) {
+        return false;
+    }
+    int group = param->m_groupIndex;
+    if (group < 0) {
+        return false;
+    }
+    const GROUP_DATA& data = mm::mtl::PtrSingleton<DataManager>::sys()->m_groups[group];
+    if (!data.m_isValid || data.GetSpAttackLevelRaw() != 15) {
+        return false;
+    }
+    if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_disableInvalidSpAttack) {
+        return false;
+    }
+    if (!IsControlCharacterGroup()) {
+        return false;
+    }
+    const ARTS_SLOT_DATA* slot = GetArtsSlotData(15, false, -1);
+    if (slot->m_artsID == 0) {
+        return false;
+    }
+    const_cast<ARTS_SLOT_DATA*>(slot)->ResetRecast(false, false);
+    mm::mtl::PtrSingleton<TalkManager>::sys()->NotifyTrigger(m_voiceIndex, static_cast<TalkManager::TRIGGER>(16), 0, 0);
+    return true;
 }
 
 bool BattleCharacter::IsAutoHeal() const {
@@ -1775,9 +1836,9 @@ void BattleCharacter::HealHpRate(float rate, int type, BattleCharacter* attacker
     }
     DIRECT_DAMAGE_DATA data;
     data.m_attacker = attacker;
-    data.pad_10 = 1;
     data.m_type = type;
     data.m_damage = heal;
+    data.pad_10 = 1;
     NotifyDirectDamage(data);
 }
 
@@ -2187,7 +2248,7 @@ void BattleCharacter::HealFriendHpRate(float rate, int type, BattleCharacter* at
 }
 
 void BattleCharacter::NotifySufferDamage(const gf::MsgObjectNotifyDamage& msg) {
-    if (msg.m_damage->pad_2c[2] == 1) {
+    if (msg.m_damage->m_isBattleTrigger == 1) {
         m_isDamaged = true;
     } else if (m_isBattle) {
         pad_F08_1 = true;
@@ -3437,6 +3498,72 @@ void BattleCharacter::ActionCommandBladeChange(const ActionCommand*, ActionComma
 
 void BattleCharacter::ActionCommandEndBladeChange() {}
 
+void BattleCharacter::ActionKizunaMax() {
+    unsigned short step = m_actionID;
+    switch (step) {
+    case 0:
+        if (SetAnimation(static_cast<ANIM_ID>(11), true, false, 0, 0, true) == 1) {
+            SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+            return;
+        }
+        m_bladeArtsMove = false;
+        m_bladeArtsTurn = false;
+        step = 1;
+        break;
+    case 1: {
+        gf::GfComAsm* com = GetObject()->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
+        if (com == nullptr || com->getLocalTime(gf::AnimLayer(0)) * 30.0f < 30.0f) {
+            step = 1;
+        } else {
+            KizunaMaxProc();
+            step = 2;
+        }
+        break;
+    }
+    case 2:
+        if (gf::GfComAsm* com = GetObject()->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+            if (!com->isEnd(gf::AnimLayer(0)) && !m_actionAnimEnd) {
+                step = 2;
+                break;
+            }
+        }
+        SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+        return;
+    }
+    m_actionID = step;
+}
+
+void BattleCharacter::ActionBladeGuard() {
+    unsigned short step = m_actionID;
+    switch (step) {
+    case 0: {
+        if (SetAnimation(static_cast<ANIM_ID>(16), true, false, 0, 0, true) == 1) {
+            SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+            return;
+        }
+        m_bladeArtsMove = false;
+        m_bladeArtsTurn = false;
+        mm::Vec3 pos;
+        Misc::GetObjectTransform(GetCharacterParameterConst(false)->m_driverHandle, pos, Misc::TRANS_TYPE_POS);
+        mm::Vec3 dir;
+        Misc::CalcDirectionXZ(m_pos, pos, dir);
+        TurnDirection(dir, false, true);
+        step = 1;
+        break;
+    }
+    case 1:
+        if (gf::GfComAsm* com = GetObject()->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
+            if (!com->isEnd(gf::AnimLayer(0)) && !m_actionAnimEnd) {
+                step = 1;
+                break;
+            }
+        }
+        SetAction(ACTION_PUT_OUT_WEAPON, false, false, 0, 0.0f);
+        return;
+    }
+    m_actionID = step;
+}
+
 void BattleCharacter::ActionCommandRescue(const ActionCommand*, ActionCommand::COMMAND_TYPE) {}
 
 void BattleCharacter::ActionCommandEndRescue() {}
@@ -3888,6 +4015,269 @@ void BattleCharacter::PlayHitSE(int kind, bool critical, const mm::Vec3* pos) {
         return;
     }
     PlaySE(static_cast<BTL_SE>(1), no, pos, true);
+}
+
+gf::GF_OBJ_HANDLE* BattleCharacter::GetNearHealPotPosition(float dist, mm::Vec3& pos) const {
+    mm::Vec3 selfPos = m_pos;
+    mm::mtl::FixedList<gf::GF_OBJ_HANDLE*, 1024>* list = gf::GfGameObj::getList(9);
+    if (static_cast<int>(list->size()) < 1) {
+        return reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    }
+    float maxDistSq = dist < 0.0f ? dist : dist * dist;
+    float minSq = FLT_MAX;
+    gf::GF_OBJ_HANDLE* bestHandle = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
+    for (gf::GF_OBJ_HANDLE* handle : *list) {
+        gf::GFOBJ_INFO* info = gf::GfObjManager::getObjInfo(handle);
+        gf::GfObjSetup* setupBase = info->m_setup;
+        gf::GfObjSetupFieldObj* setup =
+            setupBase->getRTTI()->isKindOf(&gf::GfObjSetupFieldObj::m_rtti)
+                ? static_cast<gf::GfObjSetupFieldObj*>(setupBase)
+                : nullptr;
+        if (setup->m_itemBdat == gf::BDAT_BTL_HealPot) {
+            mm::Vec3 potPos;
+            if (Misc::GetObjectTransform(handle, potPos, Misc::TRANS_TYPE_POS)) {
+                float sq = Misc::CalcSquareLength(selfPos, potPos);
+                if (sq > maxDistSq && !(dist < 0.0f)) {
+                    continue;
+                }
+                if (sq >= minSq) {
+                    continue;
+                }
+                minSq = sq;
+                bestHandle = handle;
+                pos = potPos;
+            }
+        }
+    }
+    return bestHandle;
+}
+
+void BattleCharacter::KizunaMaxProc() {
+    CharacterParameter* param = m_param;
+    if (param == nullptr) {
+        if (m_chrID >= 0) {
+            param = mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(m_chrID);
+            m_param = param;
+        } else {
+            param = nullptr;
+        }
+    }
+    int groupIndex = param->m_groupIndex;
+    GROUP_BLADE_DATA* blade = const_cast<GROUP_BLADE_DATA*>(
+        mm::mtl::PtrSingleton<DataManager>::sys()->m_groups[groupIndex].GetBladeDataConst(-1));
+    blade->m_permitMax = true;
+    blade->SetGauge(1000.0f, false);
+    AchieveCondition(3, 0);
+    if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_challengeAnySuccess || !param->m_flags622_6) {
+        BattleCharacter* driver;
+        if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_challengeAnySuccess && param->m_isNotBlade) {
+            driver = this;
+        } else {
+            driver = mm::mtl::PtrSingleton<CharacterManager>::sys()->GetCharacterConst(param->m_driverHandle);
+        }
+        if (driver != nullptr) {
+            CharacterParameter* drvParam = driver->m_param;
+            if (drvParam != nullptr || (driver->m_chrID >= 0 && (drvParam = driver->m_param =
+                    mm::mtl::PtrSingleton<DataManager>::sys()->GetCharacterParameterConst(driver->m_chrID)) != nullptr)) {
+                driver->SatisfyEnhanceCondition(0x112, 0, 0.0f, nullptr, true);
+            }
+            driver->SatisfyEnhanceCondition(0x134, 0, 0.0f, nullptr, true);
+        }
+    }
+    if (m_isPlayer) {
+        unsigned long point = Bdat::getValCheck(gf::GfDataBdat::getFP(0xF), "Point", 2, 2);
+        if ((point & 0xffff) != 0) {
+            AddTrust(static_cast<unsigned short>(point), -1);
+        }
+    }
+    m_kizunaMaxDone = true;
+}
+
+void BattleCharacter::SetIraReserve(bool on) {
+    bool prev = pad_F09_3;
+    pad_F09_3 = on;
+    if (!on && !prev) {
+        return;
+    }
+    if (on) {
+        unsigned char state = m_state;
+        m_chrCollision = (state == 8);
+        m_chrCollisionDirty = true;
+        WriteBackChrCollisionFlag();
+        pad_F03_7 = (state == 8);
+        if (state != 8) {
+            const mm::Vec3& zero = mm::Vec3::zero;
+            m_knockBackVel[0] = zero.x;
+            m_knockBackVel[1] = zero.y;
+            m_knockBackVel[2] = zero.z;
+            m_actionSpeedRate[0] = 1.0f;
+            m_actionSpeedRate[1] = 1.0f;
+        }
+    } else {
+        if (!m_chrCollision) {
+            m_chrCollision = true;
+            m_chrCollisionDirty = true;
+            WriteBackChrCollisionFlag();
+        }
+        pad_F03_7 = true;
+    }
+}
+
+void BattleCharacter::SetupRescueTarget() {
+    bool ignore = false;
+    if (m_isPlayer) {
+        const CharacterParameter* param = GetCharacterParameterConst(false);
+        if (param != nullptr && param->m_isNotBlade && !pad_F09_3) {
+            ignore = !IsControlCharacter() || !IsDead(0);
+        }
+    }
+    m_isBattleIgnore = ignore;
+}
+
+bool BattleCharacter::IsImmortal(bool checkEnhance, bool* out) {
+    if (out != nullptr) {
+        *out = false;
+    }
+    if (IsInvalidDead(false)) {
+        return true;
+    }
+    gf::GF_OBJ_HANDLE* handle = m_handle;
+    if (mm::mtl::PtrSingleton<SpAttackManager>::sys()->IsRegister(handle)) {
+        return true;
+    }
+    if (mm::mtl::PtrSingleton<SirenBattleManager>::sys()->IsCameraProc()) {
+        return true;
+    }
+    if (!m_isPlayer) {
+        if (mm::mtl::PtrSingleton<ChainAttackManager>::sys()->IsProc(false) &&
+            handle == mm::mtl::PtrSingleton<ChainAttackManager>::sys()->m_targetHandle &&
+            !mm::mtl::PtrSingleton<ChainAttackManager>::sys()->IsProc(true)) {
+            return true;
+        }
+        if (mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_challengeAnySuccess) {
+            if (m_immortalOn || m_immortalChecked) {
+                return true;
+            }
+            if (!checkEnhance) {
+                return false;
+            }
+        }
+    } else {
+        if (pad_F07_5 || mm::mtl::PtrSingleton<BattleGlobal>::sys()->pad_bit15) {
+            return true;
+        }
+        if (!pad_F07_4) {
+            bool kakusei;
+            bool effect;
+            IsKakuseiEffect(kakusei, effect);
+            if (effect) {
+                pad_F07_4 = true;
+                pad_F07_5 = true;
+                return true;
+            }
+        }
+    }
+    if (checkEnhance && !pad_F07_3 && CheckRandSatisfyEnhanceCondition(0xB2, 0, 0.0f, nullptr)) {
+        if (out != nullptr) {
+            *out = true;
+        }
+        pad_F07_3 = true;
+        return true;
+    }
+    return false;
+}
+
+void BattleCharacter::ActionKnockBack() {
+    unsigned short id = m_actionID;
+    switch (id) {
+    case 0:
+        if (SetAnimation(static_cast<ANIM_ID>(31), false, 0, 0, false, true) == 1) {
+            SetAction(static_cast<ACTION_ID>(1), false, false, 0, 0.0f);
+            return;
+        }
+        m_bladeArtsMove = false;
+        m_bladeArtsTurn = false;
+        id = 1;
+        break;
+    case 1: {
+        gf::GfComAsm* com = gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
+        if (com != nullptr && !com->isEnd(gf::AnimLayer(0)) && !m_actionAnimEnd) {
+            if (!IsEnableCancelReaction() || pad_F00_3) {
+                m_actionID = 1;
+                return;
+            }
+            gf::GfComAsm* com2 =
+                gf::GfObjUtil::getObj(m_handle)->getComponent<gf::GfComAsm>(gf::GFCOM_SLOT_ANIM);
+            if (com2 == nullptr) {
+                m_actionID = 1;
+                return;
+            }
+            const char* cmd = (m_animKind == 2) ? "C_btidle" : "C_start";
+            if (!com2->execCmd(cmd, gf::AnimLayer(0))) {
+                m_actionID = 1;
+                return;
+            }
+            SetAnimationCallback(static_cast<ANIM_ID>(0), 0, 0, cmd);
+        }
+        if (pad_F00_3) {
+            m_isRunHold = true;
+            m_actionID = 3;
+        } else {
+            SetAction(static_cast<ACTION_ID>(1), false, false, 0, 0.0f);
+        }
+        return;
+    }
+    case 2:
+        SetAction(static_cast<ACTION_ID>(1), false, false, 0, 0.0f);
+        return;
+    default:
+        break;
+    }
+    m_actionID = id;
+}
+
+bool BattleCharacter::ModifyMoveData() {
+    if (pad_F00_5) {
+        return false;
+    }
+    if (m_animKind != 2) {
+        return false;
+    }
+    ModifyMoveData_FlyHeight();
+    ModifyMoveData_AttackTarget();
+    ModifyMoveData_CheckFall();
+    if (pad_F03_3) {
+        mm::Vec3 nextPos = m_pos + m_moveData;
+        if (!(GetPosLandHeight(nextPos, m_landCheckHeight + 5.0f, -1.0f, false) > nextPos.y - 2999.0f) &&
+            m_reactionID == 0) {
+            m_moveData.x = 0.0f;
+            m_moveData.z = 0.0f;
+            GetLandHeight();
+        }
+    }
+    ModifyMoveData_NotOnLandHorz();
+    mm::Vec3 move = m_moveData;
+    if (move.y <= 0.0f) {
+        mm::Vec3 pos = m_pos;
+        pos.x = move.x + pos.x;
+        pos.z = move.z + pos.z;
+        float landY = GetPosLandHeight(pos, 5.0f, -1.0f, false);
+        if (landY < pos.y && landY > pos.y - 2999.0f) {
+            float len = Misc::CalcLengthXZ(move);
+            float diff = pos.y - landY;
+            if (diff <= len) {
+                m_moveData.y = -diff;
+            }
+        }
+    }
+    bool modified = false;
+    if (m_moveMinHeight != FLT_MAX && m_pos.y + m_moveData.y <= m_moveMinHeight) {
+        m_moveData.y = m_moveMinHeight - m_pos.y;
+        modified = true;
+    }
+    float maxFall = mm::mtl::PtrSingleton<BattleGlobal>::sys()->m_minMoveY;
+    m_moveData.y = m_moveData.y > maxFall ? m_moveData.y : maxFall;
+    return modified;
 }
 
 }  // namespace btl

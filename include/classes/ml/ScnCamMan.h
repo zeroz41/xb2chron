@@ -40,6 +40,7 @@ public:
         }
         return m_scn->m_pool->getCam(index);
     }
+    ScnObjCam* getCam(const WinView* view) { return m_scn->m_pool->getCam(view); }
 
     Scn* m_scn;  // 0x8 the constructor's (the name is not the original's)
     // 0x10 each slot's view work id (WorkObj::m_wid), -1 for none (the name is not the original's)

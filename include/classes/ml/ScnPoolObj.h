@@ -33,6 +33,7 @@ public:
     // every camera's, light's and image-based light's apply, then every model's but those set for deletion, under
     // the lock
     void apply();
+    void tail();
     // every camera's and model's update but those set for deletion, under the lock (1.0.0 keeps it out of line;
     // 3.0.1's Scn::move inlines it)
     void update() {

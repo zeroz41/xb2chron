@@ -30,7 +30,11 @@ public:
     // 1.0.0's FirstKey (its constructor is symbol-named): a FixStr<16> name, a PosAxis, a Vec3
     class FirstKey {
     public:
-        FirstKey(const char* name, const PosAxis& pos, const mm::Vec3& value);  // the parameter names are not the original's
+        inline FirstKey(const char* name, const PosAxis& pos, const mm::Vec3& value) {
+            m_name = name;
+            m_pos = pos;
+            m_value = value;
+        }  // the parameter names are not the original's
         mm::mtl::FixStr<16> m_name;  // 0x0; the field names are not the original's
         PosAxis m_pos;  // 0x20
         mm::Vec3 m_value;  // 0x40

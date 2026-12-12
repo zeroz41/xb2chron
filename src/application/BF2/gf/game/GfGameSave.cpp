@@ -362,13 +362,13 @@ unsigned int GfDataZlib::fnThreadLoad(void* argument) {
 }
 
 void GfDataZlib::execDecompress() {
-    const unsigned char* src = static_cast<const unsigned char*>(m_decompress.m_src) + 0x10;
+    const unsigned char* src = static_cast<const unsigned char*>(m_decompress.m_src);
     unsigned long srcSize = m_decompress.m_srcSize - 0x10;
     m_decompress.setOut(static_cast<unsigned char*>(
         mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), sizeof(SDataSaveIra) * 2, 0x10, "no name", 0)));
     memset(m_decompress.m_out, 0, sizeof(SDataSaveIra) * 2);
     void* work = mtl::MemManager::allocate(ml::WorkRootMem::getMemTMP(), 0x1BF8, 0x10, "no name", 0);
-    nn::util::DecompressZlib(m_decompress.m_out, sizeof(SDataSaveIra) * 2, src, srcSize, work, 0x1BF8);
+    nn::util::DecompressZlib(m_decompress.m_out, sizeof(SDataSaveIra) * 2, src + 0x10, srcSize, work, 0x1BF8);
     if (work != nullptr) {
         mtl::MemManager::deallocate(work, 0, false);
     }

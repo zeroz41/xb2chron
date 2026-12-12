@@ -7,7 +7,7 @@
 #include "classes/gmk/WeatherCond.h"
 #include "classes/gmk/CloudCond.h"
 
-class CBdatWrapper;
+#include "plugin/Bdat.h"
 #include "classes/mm/mtl/ReferenceObject.h"
 #include "classes/gmk/GmkSquad.h"
 #include "classes/gmk/GmkEnemyInstsWaveExtension.h"
@@ -54,10 +54,10 @@ public:
                 if (!isCreated()) {
                     return 0;
                 }
-                return pad_10->size() + pad_18->size();
+                return m_gobInsts0->size() + m_gobInsts1->size();
             }
             // whether it holds both lists (the name is not the original's)
-            bool isCreated() const { return pad_10 != nullptr && pad_18 != nullptr; }
+            bool isCreated() const { return m_gobInsts0 != nullptr && m_gobInsts1 != nullptr; }
             // the defaults: Vector<GmkEnemy>::resize's stores (gaps at 0xd and 0x22 not set), as PopInfo::create
             // 0x7100583BAC resets each slot before it reads the row. The names m_eneId..m_chestHeight are not the
             // original's: the columns create reads into them.
@@ -66,10 +66,10 @@ public:
             // 0, and m_eneId the id mapped from it); every field up to m_typeGenus moves 2 on (0x30 bytes a slot)
             unsigned short pad_sw2_2 = 0;
             unsigned char pad_2 = 0;     // 0x2: the slot's next column (read as type 4)
-            unsigned char pad_3 = 0;     // 0x3: a percentage: create counts pad_4 up by rolls against it
+            unsigned char m_popRate = 0;     // 0x3: a percentage: create counts m_popNum up by rolls against it; the name is not the original's
             // how many objects the slot pops (create rolls it); GmkEnemyInsts::isQuestDead: false unless it equals
-            // pad_21 in every slot
-            unsigned char pad_4 = 0;
+            // m_escapeNum in every slot
+            unsigned char m_popNum = 0;  // the name is not the original's
             unsigned char m_fldMoveType = 0;  // 0x5: the slot's column, else the enemy's "FldMoveType"
             unsigned char m_actType = 0;      // 0x6: the enemy's "ActType"
             unsigned char m_typeGenus = 0;    // 0x7: the enemy's "TypeGenus"
@@ -78,13 +78,13 @@ public:
             // sets it unless m_actType is 3
             bool pad_c = false;
             unsigned char pad_d[0x3];
-            // the slot's object handles in two lists (dispose empties and deletes both; getGobInst indexes pad_18
-            // first, then pad_10)
-            mm::mtl::Vector<gf::GF_OBJ_HANDLE*>* pad_10 = nullptr;
-            mm::mtl::Vector<gf::GF_OBJ_HANDLE*>* pad_18 = nullptr;
-            unsigned char pad_20 = 0;
-            // GmkEnemyInsts::isQuestDead compares it with pad_4 in each slot (meaning not known)
-            unsigned char pad_21 = 0;
+            // the slot's object handles in two lists (dispose empties and deletes both; getGobInst indexes m_gobInsts1
+            // first, then m_gobInsts0)
+            mm::mtl::Vector<gf::GF_OBJ_HANDLE*>* m_gobInsts0 = nullptr;  // the name is not the original's
+            mm::mtl::Vector<gf::GF_OBJ_HANDLE*>* m_gobInsts1 = nullptr;  // the name is not the original's
+            unsigned char m_deadNum = 0;  // the name is not the original's
+            // GmkEnemyInsts::isQuestDead compares it with m_popNum in each slot (meaning not known)
+            unsigned char m_escapeNum = 0;  // the name is not the original's
             unsigned char pad_22[0x2];
             unsigned int pad_24 = 0;
         };
@@ -186,46 +186,24 @@ public:
     class CreateInfo {
     public:
         CreateInfo()
-            : m_popRange(100.0f), m_popHeight(50.0f), m_depopRange(110.0f), m_depopHeight(55.0f), m_repopTime(0.0f),
-              pad_28(0), pad_2c(0), pad_30(0), pad_34(0) {}
+            : m_gmk(nullptr), m_bdat(nullptr), m_bdatId(-1),
+              m_popRange(100.0f), m_popHeight(50.0f), m_depopRange(110.0f), m_depopHeight(55.0f), m_repopTime(0.0f),
+              m_reserved28(0), m_reserved2c(0), m_reserved30(0), m_reserved34(0) {}
         const AGmkBase* m_gmk;    // 0x0
-        unsigned char* m_bdatFp;  // 0x8: the list's getBindedBdatFp
-        // SW2 has 0x38 more bytes after the table (GmkEnemyInsts::create reads the row at 0x48)
-        unsigned char pad_sw2_10[0x38];
-        int m_bdatId;             // 0x10: the gimmick's row
-        float m_popRange;         // 0x14: "ene_disp_r"
-        float m_popHeight;        // 0x18: "ene_disp_h"
-        float m_depopRange;       // 0x1c: "ene_disp_r" + "ene_release_r"
-        float m_depopHeight;      // 0x20: "ene_disp_h" + "ene_release_h"
-        float m_repopTime;        // 0x24: "e_repoptime" * 60
-        unsigned int pad_28;
-        unsigned int pad_2c;
-        unsigned int pad_30;
-        unsigned int pad_34;
+        CBdatWrapper m_bdat;      // 0x8 (replaces m_bdatFp and SW2 extra bytes; name is not the original's)
+        int m_bdatId;             // 0x48: the gimmick's row
+        float m_popRange;         // 0x4c: "ene_disp_r"
+        float m_popHeight;        // 0x50: "ene_disp_h"
+        float m_depopRange;       // 0x54: "ene_disp_r" + "ene_release_r"
+        float m_depopHeight;      // 0x58: "ene_disp_h" + "ene_release_h"
+        float m_repopTime;        // 0x5c: "e_repoptime" * 60
+        unsigned int m_reserved28;  // name is not the original's
+        unsigned int m_reserved2c;  // name is not the original's
+        unsigned int m_reserved30;  // name is not the original's
+        unsigned int m_reserved34;  // name is not the original's
     };
     void create(const CreateInfo& info);
-    // GmkEnemy's and GmkRoutedEnemy's dispose inline it (the name is not the original's): the flags' low three bits,
-    // the objects, the counted reference at 0x150 and the distances back to their defaults
-    void dispose() {
-        m_flags &= ~7UL;
-        disposeGobInsts(false, false);
-        if (m_squad != nullptr) {
-            m_squad->release();
-            m_squad = nullptr;
-        }
-        m_gmk = nullptr;
-        pad_8 = 0;
-        pad_10 = -1;
-        pad_14 = 100.0f;
-        pad_18 = 50.0f;
-        m_popDist = 110.0f;
-        m_depopDist = 55.0f;
-        pad_24 = 0;
-        pad_28 = 0;
-        pad_2c = 0;
-        pad_30 = 0;
-        pad_34 = 0;
-    }
+    void dispose();
     ~GmkEnemyInsts();
     void disposeGobInsts(bool, bool);
     // releases the squad, then with a squad id makes one from the gimmick set's row and the id less one, with num
@@ -255,30 +233,11 @@ public:
     void onEnemyDead(gf::GF_OBJ_HANDLE* handle);
     // whether it holds what it pops by: its first two fields set and a positive count at 0x10 (inline in GmkEnemy's
     // and GmkRoutedEnemy's isValid; the name is not the original's)
-    bool isValid() const { return m_gmk != nullptr && pad_8 != 0 && pad_10 > 0; }
-    // the defaults: Vector<GmkEnemy>::resize's stores, the same values dispose sets
-    // 0x0: its gimmick (create copies CreateInfo::m_gmk; createSquad reaches the gimmick set through its list)
-    const AGmkBase* m_gmk = nullptr;
-    // the gimmick's BDAT table (create reads its rows' "ene1num".."ene4num" from it; PopInfo::create gets it)
-    unsigned char* pad_8 = nullptr;
-    // SW2 has 0x38 more bytes after the table: create copies a 0x40 block from its CreateInfo's 0x8 (a part at 0x20
-    // with a float 1.0 at 0x40 copied by fn_71006C8560); pad_10 is at 0x48 (seqUpdateRepopCounter, GmkEnemy::isValid)
-    unsigned char pad_sw2_10[0x38];
-    // seqUpdateRepopCounter never counts down for the values 40012 and 40013 (a bdat id? not proven)
-    int pad_10 = -1;
-    float pad_14 = 100.0f;  // 100 after dispose
-    float pad_18 = 50.0f;   // 50 after dispose
-    // the distances its objects pop within and depop beyond (GfRelSmnEnemy::create squares them; the names are not
-    // the original's)
-    float m_popDist = 110.0f;
-    float m_depopDist = 55.0f;
-    // onEnemyDead starts the repop counter m_popWait from it
-    float pad_24 = 0.0f;
-    unsigned int pad_28 = 0;
-    unsigned int pad_2c = 0;
-    unsigned int pad_30 = 0;
-    unsigned int pad_34 = 0;
-    BdatInfo m_bdatInfo;  // 0x38 (the name is not the original's)
+    bool isValid() const {
+        return m_createInfo.m_gmk != nullptr && m_createInfo.m_bdat.m_fp != nullptr && m_createInfo.m_bdatId > 0;
+    }
+    CreateInfo m_createInfo;  // 0x0..0x70; name is not the original's
+    BdatInfo m_bdatInfo;      // 0x70 (the name is not the original's)
     // create squares the CreateInfo's four distances into these: pop range across and in height, depop range across
     // and in height (updatePopDepopCond); the constructor clears them with one paired store
     float pad_88 = 0.0f;
@@ -289,7 +248,7 @@ public:
     // fields (its destructor 0x71005D85E8 touches +0x150, +0x178); size 0x188: GmkRoutedEnemy's Vector follows it at
     // 0x1d8 (insts at 0x50; its copy copies the insts up to 0x188)
     // the defaults from here on: Vector<GmkEnemy>::resize's stores (the gaps are not set)
-    unsigned char pad_140 = 1;
+    bool pad_140 = true;
     // when set, seqUpdateRepopCounter ends the count at once (reqForcePopGobInst sets it)
     mutable bool pad_141 = false;
     unsigned char pad_142[0x2];

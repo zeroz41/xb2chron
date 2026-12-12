@@ -20,11 +20,12 @@ public:
     // struct name is not the original's; what each word holds is not known yet (DevFileArchiveNx::rfOpen builds
     // one zeroed with -1 at 0x14, tests bit 0 at 0x10 and keeps the word at 0).
     struct FileEntry {
-        FileEntry() : pad_0(0), pad_8(0), pad_C(0), pad_10(0), pad_14(-1) {}
+        FileEntry() : pad_0(0), m_size(0), m_sizeHigh(0), pad_10(0), pad_14(-1) {}
 
         unsigned long pad_0;  // the file's offset in its archive (DevFileArchiveNx::rfOpen keeps it in pad_190)
-        int pad_8;
-        int pad_C;
+        // the file's size (DevFileArchiveNx::getFileSize; the names are not the original's)
+        int m_size;
+        int m_sizeHigh;
         unsigned int pad_10;
         int pad_14;  // -1 until getFileInfo finds the file
     };

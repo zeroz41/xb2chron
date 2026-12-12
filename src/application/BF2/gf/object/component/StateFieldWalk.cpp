@@ -113,7 +113,7 @@ void StateFieldWalk::seqInitGoalPos(GfComBehaviorEnemy& owner, const fw::UpdateI
     }
 }
 
-void StateFieldWalk::leave(GfComBehaviorEnemy* owner, ai::State*) { owner->pad_54e1 = false; }
+void StateFieldWalk::leave(GfComBehaviorEnemy* owner, ai::State*) { owner->m_waitBattleInWalk = false; }
 
 void StateFieldWalk::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& info) {
     if (owner->isStateCondMatch(static_cast<STATE_ID>(14))) {
@@ -178,7 +178,7 @@ void StateFieldWalk::pollToShiftLandingSeq(GfComBehaviorEnemy& owner, const fw::
     if (navi->isArrived(pointPos, owner.getTransform().position)) {
         m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_idle"));
         m_seq = &StateFieldWalk::seqWaitToIdle;
-        owner.pad_54e1 = true;
+        owner.m_waitBattleInWalk = true;
     }
 }
 
@@ -260,7 +260,7 @@ void StateFieldWalk::seqWaitSyncLoco(GfComBehaviorEnemy& owner, const fw::Update
 
 void StateFieldWalk::seqLandingIdle(GfComBehaviorEnemy& owner, const fw::UpdateInfo& info) {
     pad_68 += info.m_deltaTime;
-    if (!owner.pad_54e2 && pad_68 < pad_94) {
+    if (!owner.m_reqChangeBattleAfterIdle && pad_68 < pad_94) {
         return;
     }
     m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_specialA_02"));
@@ -284,7 +284,7 @@ void StateFieldWalk::seqWaitTakeOffEnd(GfComBehaviorEnemy& owner, const fw::Upda
             m_execCmd.create(TFieldExecCmd<GfComAsm>::CreateInfo(owner.getObj()->m_handle, "C_move"));
             m_seq = &StateFieldWalk::seqUpdateMove;
             owner.m_field.m_pitchRoll.pad_30 = false;
-            owner.pad_54e1 = false;
+            owner.m_waitBattleInWalk = false;
             owner.m_field.applyFieldMoveSpeed(static_cast<GfBehaviorEnemyField::MoveSpeed>(0),
                                               static_cast<GfBehaviorEnemyField::MoveSpeed>((m_stateID & ~1u) == 10 ? 2 : 1),
                                               owner);

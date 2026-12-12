@@ -78,6 +78,7 @@ public:
         // DevFileTh::rfRead/rfIsBusy's work under m_handleCs, inlined there (the names are not the original's)
         bool rfRead(FileHandleTh* handle, const DevFileParamTh& param);
         bool rfIsBusy(FileHandleTh* handle);
+        bool rfIsBusy();
 
         // 0x0, 0x2D20, 0x5A40: three lists of jobs; appendRequest queues into the first, cancelRequest searches the
         // three in order (the name is not the original's)

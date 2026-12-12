@@ -46,13 +46,6 @@
 
 namespace gf {
 
-GfArenaBattle::~GfArenaBattle() {
-    if (m_context != nullptr) {
-        m_context->release();
-        m_context = nullptr;
-    }
-}
-
 void GfArenaBattle::mapjumpForBattleStart() {
     m_best.m_value8 = 0;
     m_best.m_flag8 = 0;

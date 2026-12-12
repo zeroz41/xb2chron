@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/unit_71005BF9A0.h"
 #include "classes/gf/GfAllocatorManager.h"
 #include "mm/Math.h"

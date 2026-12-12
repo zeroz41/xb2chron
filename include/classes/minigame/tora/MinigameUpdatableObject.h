@@ -22,6 +22,7 @@ public:
     virtual void update(fw::UpdateInfo const&);  // slot 4
     // makes the minigame, loads its resources and draws it into the screen's memory layer
     void myinit(ui::UIObjectAcc* acc);
+    void res_load();
     // opens the next (up to 5) won items' get-item window; false when there are none left
     bool disp_result();
     static mm::mtl::RTTI m_rtti;

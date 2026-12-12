@@ -64,8 +64,8 @@ public:
     // "EvSys" memory; the name is not the original's
     mtl::ALLOC_HANDLE m_handle;  // 0x20
     // create's and login's "EvRes" memory (the GPU cache's memory pool): StmPackHeader::create (0x71000C1790)
-    // requests its resource from it
-    mtl::ALLOC_HANDLE pad_24;
+    // requests its resource from it (the name is not the original's)
+    mtl::ALLOC_HANDLE m_res;  // 0x24
     // create's and login's "EvMotstm" memory; the name is not the original's
     mtl::ALLOC_HANDLE m_motstm;  // 0x28
     // the sizes of the EvStatic, EvSys, EvRes and EvMotstm memories (create sets them, login resets the last two);

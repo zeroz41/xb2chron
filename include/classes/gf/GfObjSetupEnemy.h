@@ -32,7 +32,7 @@ public:
     unsigned int m_actMoveId;  // 0xb0
     float pad_ac;  // 0xb4
     unsigned char pad_b0;  // 0xb8
-    bool pad_b1;
+    bool m_isBattleOnPop;  // the name is not the original's
     unsigned char pad_b2;
     unsigned char pad_sw2_bb;  // Switch 2 only: the init param's pad_sw2_a0
     unsigned int pad_b4;  // 0xbc

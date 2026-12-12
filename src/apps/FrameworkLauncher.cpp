@@ -198,7 +198,7 @@ nn::os::FiberType* FrameworkLauncher::mlthFnBuild(void*) {
     env.m_scn = getScn();
     env.m_view = getView();
     env.m_memHandle = fw::FrameworkMemory::getMem(5);
-    env.pad_20 = reinterpret_cast<unsigned long>(static_cast<TUnk_B3A170*>(launcher));
+    env.pad_20 = static_cast<TUnk_B3A170*>(launcher);
     fw::Framework::sys()->initialize(launcher->m_config, env);
     while (!fw::Framework::sys()->initializeManager()) {
         ml::MicroThread::sys()->sleep(0, true);

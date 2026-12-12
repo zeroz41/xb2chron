@@ -153,6 +153,7 @@ public:
     void matCall_CalcPrjAlpha(const MdsMatInfoHeader* info, int slot, int matIdx);
 
     int getVanishEffectMax() const;
+    void oneTextureStream();
     // DrMdoCtlDammy's destructor releases the material through it
     void releaseMat();
     void setupResource(bool);

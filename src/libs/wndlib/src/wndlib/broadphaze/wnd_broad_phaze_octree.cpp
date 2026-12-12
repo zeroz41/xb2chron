@@ -198,3 +198,34 @@ void detectAreaWind(AreaBlock* pArea, const AABB& aabb, float margin, Overlappin
 }
 
 }  // namespace wnd
+
+#include "classes/anm/Pose.h"
+#include "skd/Factory.h"
+#include "classes/skd/CollisionObject.h"
+#include "classes/skd/Dynamics.h"
+
+namespace skd {
+
+CollisionObject* Factory::createColObject(const ResCollisionArray* collisions, anm::Pose& pose,
+                                          mm::mtl::IAllocator* allocator) {
+    if (collisions == nullptr) {
+        return nullptr;
+    }
+    CollisionObject* colObj =
+        new (allocator->allocate(sizeof(CollisionObject), 8)) CollisionObject(*collisions, pose, allocator);
+    colObj->addRef();
+    return colObj;
+}
+
+Dynamics* Factory::createDynamics(CollisionObject* colObj, const anm::Array<ResSolver>& solvers, anm::Pose& pose,
+                                  ForceInterface* force, mm::mtl::IAllocator* allocator) {
+    if (colObj == nullptr) {
+        return nullptr;
+    }
+    Dynamics* dynamics =
+        new (allocator->allocate(sizeof(Dynamics), 8)) Dynamics(*colObj, solvers, pose, force, allocator);
+    dynamics->addRef();
+    return dynamics;
+}
+
+}  // namespace skd

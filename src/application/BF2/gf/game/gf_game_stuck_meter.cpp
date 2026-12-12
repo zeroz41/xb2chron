@@ -41,6 +41,9 @@
 #include "classes/fw/ColiMoveObject.h"
 #include "classes/fw/RotateIkSolver.h"
 #include "classes/gf/SCOM_DESTROY_GAME_OBJ.h"
+#include "classes/gmk/GmkManager.h"
+#include "classes/gmk/AGmkBase.h"
+#include "classes/gf/GfGameManager.h"
 #include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
 
 
@@ -54,6 +57,10 @@ void validateGmkRouteNaviConsideringGfLocalSteer(gmk::GmkRouteNavi& navi, const 
             navi.updateNextPos();
         }
     }
+}
+
+bool canGetMoveVec(const navi::NvmshAcObj* obj) {
+    return obj != nullptr && (obj->m_flags & 2) && obj->m_state == 1;
 }
 
 bool getMoveVec(mm::Vec3& out, const navi::NvmshAcObj* obj) {
@@ -302,6 +309,31 @@ GfEnemyFieldMoveSpeed::GfEnemyFieldMoveSpeed(const CreateInfo* info)
     }
 }
 
+void GfEnemyFieldMoveSpeed::create(const CreateInfo& info) {
+    dispose();
+    m_handle = info.m_handle;
+    GfObjAcc acc(m_handle);
+    GfObj* obj = acc.getObj();
+    GfComAsm* comAsm = obj != nullptr ? obj->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM) : nullptr;
+    if (comAsm == nullptr) {
+        setSpeedKmph(m_speedMin, 0.0f);
+        return;
+    }
+    const anm::ResASM* res = comAsm->getResource();
+    if (res == nullptr) {
+        dispose();
+        return;
+    }
+    anm::Util::getVariableMinMax(*res, s_S_move, s_V_speed, &m_speedMin, &m_speedMax);
+    if (m_speedMin < 1e-6f) {
+        m_speedMin = 1e-6f;
+    }
+    if (m_speedMax < m_speedMin) {
+        m_speedMax = m_speedMin;
+    }
+    setSpeedKmph(m_speedMin, 0.0f);
+}
+
 GfBigObjUnique::GfBigObjUnique(const CreateInfo* info)
     : m_handle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_elapsed(0.0f), m_prevTime(0.0f) {
     if (info) {
@@ -440,6 +472,31 @@ void GfFieldLookIk::updateIkSolver(T& solver) {
     }
     pad_20 = pad_20 + (target - pad_20) * 0.2f;
     solver.setTarget(pad_20);
+}
+
+bool GfFieldLookIk::findTargetPos(mm::Vec3& pos) const {
+    GfObjAcc acc(m_handle);
+    GfObj* obj = acc.getObj();
+    if (obj == nullptr) {
+        return false;
+    }
+    if (gmk::GmkManager::sys()->m_interestMode == 1) {
+        if (!gmk::isInterestPosExist()) {
+            return false;
+        }
+        pos = gmk::getInterestPos();
+    } else {
+        GfObj* leader = GfObjUtil::getObj(GfGameManager::getPartyLeader());
+        if (leader == nullptr) {
+            return false;
+        }
+        MsgPcGetLookPoint msg;
+        if (!static_cast<fw::MessageObject*>(leader)->recieveMessage(obj, msg) || !msg.m_found) {
+            return false;
+        }
+        pos = msg.m_point;
+    }
+    return true;
 }
 
 bool GfFieldLookIk::isCondMatched(const mm::Vec3& target) const {

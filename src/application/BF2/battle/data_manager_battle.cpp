@@ -55,16 +55,16 @@ void DataManager::ClearCache() {
     m_artsCacheIDs2.clear();
     m_artsCacheIDs3.clear();
     for (int i = 0; i < 100; i++) {
-        m_artsCache[i].pad_0_0 = 0;
+        m_artsCache[i].m_id = 0;
     }
     for (int i = 0; i < 45; i++) {
-        m_artsCache1[i].pad_0_0 = 0;
+        m_artsCache1[i].m_id = 0;
     }
     for (int i = 0; i < 30; i++) {
-        m_artsCache2[i].pad_0_0 = 0;
+        m_artsCache2[i].m_id = 0;
     }
     for (int i = 0; i < 30; i++) {
-        m_artsCache3[i].pad_0_0 = 0;
+        m_artsCache3[i].m_id = 0;
     }
     pad_15CF0 = 0;
 }
@@ -188,7 +188,7 @@ ARTS_DATA* DataManager::GetCacheArtsDataConst(ARTS_DATA::DATA_TYPE type, int id)
         while (lo <= hi) {
             int mid = (lo + hi) >> 1;
             const ARTS_DATA& entry = m_artsCache[m_artsCacheIDs[mid]];
-            int key = entry.pad_0_0;
+            int key = entry.m_id;
             if (key == id) {
                 return const_cast<ARTS_DATA*>(&entry);
             }
@@ -207,7 +207,7 @@ ARTS_DATA* DataManager::GetCacheArtsDataConst(ARTS_DATA::DATA_TYPE type, int id)
         while (lo <= hi) {
             int mid = (lo + hi) >> 1;
             const ARTS_DATA& entry = m_artsCache1[m_artsCacheIDs1[mid]];
-            int key = entry.pad_0_0;
+            int key = entry.m_id;
             if (key == id) {
                 return const_cast<ARTS_DATA*>(&entry);
             }
@@ -226,7 +226,7 @@ ARTS_DATA* DataManager::GetCacheArtsDataConst(ARTS_DATA::DATA_TYPE type, int id)
         while (lo <= hi) {
             int mid = (lo + hi) >> 1;
             const ARTS_DATA& entry = m_artsCache2[m_artsCacheIDs2[mid]];
-            int key = entry.pad_0_0;
+            int key = entry.m_id;
             if (key == id) {
                 return const_cast<ARTS_DATA*>(&entry);
             }
@@ -245,7 +245,7 @@ ARTS_DATA* DataManager::GetCacheArtsDataConst(ARTS_DATA::DATA_TYPE type, int id)
         while (lo <= hi) {
             int mid = (lo + hi) >> 1;
             const ARTS_DATA& entry = m_artsCache3[m_artsCacheIDs3[mid]];
-            int key = entry.pad_0_0;
+            int key = entry.m_id;
             if (key == id) {
                 return const_cast<ARTS_DATA*>(&entry);
             }
@@ -279,6 +279,29 @@ void DataManager::UpdateCacheID(const ARTS_DATA* data) const {
     default:
         UpdateAge(m_artsCacheIDs, m_artsCache, data, age);
         break;
+    }
+}
+
+void DataManager::GetArtsData(ARTS_DATA::DATA_TYPE type, int id, ARTS_DATA& data) const {
+    if (id == 0) {
+        data.m_id = 0;
+        return;
+    }
+    ml::CS lock(m_criticalSection);
+    ARTS_DATA* cached = GetCacheArtsDataConst(type, id);
+    if (cached != nullptr) {
+        if (cached->m_hasCondition && Utility::IsSatisfyCondition(0) != cached->m_conditionState) {
+            CacheArtsData(type, id, cached);
+        }
+        UpdateCacheID(cached);
+    } else {
+        cached = CacheArtsData(type, id, nullptr);
+        UpdateCacheID(cached);
+    }
+    if (cached != nullptr) {
+        data = *cached;
+    } else {
+        data.m_id = 0;
     }
 }
 

@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gmk/AGmkBase.h"
 #include "classes/gmk/GmkSet.h"
 #include "classes/gmk/GmkCollection.h"
@@ -506,10 +507,10 @@ LocatorTalk_DummyGroup::LocatorTalk_DummyGroup(QuestID questId, unsigned short m
 }
 void LocatorTalk_DummyGroup::create(QuestID questId, unsigned short mapId, unsigned short npcId, unsigned short groupId) {
     dispose();
-    m_mapBdatId = mapId;
     m_questId = questId;
     m_npcId = npcId;
     m_groupId = groupId;
+    m_mapBdatId = mapId;
     m_gmkSetId = gmk::GmkManager::sys()->findFirstBdatId_RSC_GmkSetList(mapId);
     if (npcId != 0) {
         m_npcIds.push_back(npcId);
@@ -1099,18 +1100,17 @@ void GfGmkLocatorAtlas::create(const CreateInfo& info) {
 }
 void GfGmkLocatorAtlas::dispose() {
     m_seq = nullptr;
-    m_locators.destroy();
+    m_locators.clear();
     m_gmkSet.dispose();
     m_curGmkSet = nullptr;
     m_bdatIdTop = -1;
-    m_bdatInfos.destroy();
+    m_bdatInfos.clear();
     m_info = CreateInfo();
 }
 void GfGmkLocatorAtlas::createBdatInfos() {
     m_bdatIdTop = -1;
-    m_bdatInfos.destroy();
+    m_bdatInfos.clear();
     unsigned char* fp = GfDataBdat::getFP(BDAT_MNU_MapInfo);
-    m_bdatInfos.setAllocator(getAllocator(ALLOCATOR(0)));
     int num = Bdat::getIdCount(fp);
     m_bdatInfos.reserve(num);
     m_bdatInfos.resize(num);

@@ -70,7 +70,14 @@
 #include "classes/gf/GfComPropertyEnemy.h"
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfComAsm.h"
+#include "classes/gf/GfComProperty.h"
+#include "classes/gf/GfGameObj.h"
+#include "classes/gf/SCOM_DESTROY_GAME_OBJ.h"
+#include "classes/gmk/GmkSalvageLocator.h"
+#include "btl/Utility.h"
+#include "gf/GfTargetProperty.h"
 #include "gf/MsgDebugActivateComponentWindow.h"
+#include <string.h>
 
 namespace gf {
 
@@ -193,8 +200,8 @@ void GfBehaviorEnemyField::update(float dt) {
     info.pad_0 = m_goalPos;
     info.pad_10 = dt;
     m_localSteer.update(info);
-    if (pad_52a4 < pad_52a0) {
-        pad_52a4 += dt;
+    if (m_elapsedTimer < m_elapsedTimerLimit) {
+        m_elapsedTimer += dt;
     }
     GfObjAcc acc(m_handle);
     GfObj* obj = acc.getObj();
@@ -406,7 +413,7 @@ bool GfComBehaviorEnemy::recieveMessage(fw::MessageObject* sender, fw::Message& 
         if (sender != nullptr) {
             pad_54e4 = true;
             MsgObjectDamage damage(1, 0);
-            damage.pad_2c[2] = 1;
+            damage.m_isBattleTrigger = true;
             sender->sendMessage(getObj(), damage);
         }
         return true;
@@ -644,8 +651,8 @@ void GfComBehaviorEnemy::createBehField() {
         info.m_actType = acc.getSDataEnemy()->m_actType;
     }
     m_field.create(info);
-    m_field.pad_52a0 = setup->pad_ac;
-    m_field.pad_52a4 = 0.0f;
+    m_field.m_elapsedTimerLimit = setup->pad_ac;
+    m_field.m_elapsedTimer = 0.0f;
 }
 
 bool GfComBehaviorEnemy::isStateCondMatch(enemy::STATE_ID state) const {
@@ -856,15 +863,15 @@ void GfComBehaviorEnemy::updateInvincible() {
     } else {
         obj->m_attribute &= ~4;
     }
-    m_field.pad_52a8 = target;
+    m_field.m_isTargetable = target;
     GfObjUtil::setInvincible(getObj()->m_handle, invincible, false);
 }
 
 void GfComBehaviorEnemy::setStateId(enemy::STATE_ID state) {
     if (state == 0) {
-        pad_54e2 = false;
+        m_reqChangeBattleAfterIdle = false;
         m_reqChangeBattle = false;
-        pad_5508 = 0;
+        m_battleDelayTimer = 0.0f;
         m_field.m_pitchRoll.pad_30 = true;
         m_field.m_pitchRoll.pad_31 = true;
         GfObjSetupEnemy* setup =
@@ -956,14 +963,14 @@ void GfComBehaviorEnemy::onPopped() {
             if (gmk == nullptr) {
                 state = static_cast<enemy::STATE_ID>(1);
                 if (setup->pad_b2) {
-                    pad_54e2 = true;
+                    m_reqChangeBattleAfterIdle = true;
                 }
             } else {
                 unsigned char* fp = gmk->getBindedBdatFp();
                 unsigned char popType = fp != nullptr ? Bdat::getValCheckU8(fp, "pop_act_type", gmk->m_createInfo.m_bdatId) : 0;
                 switch (popType) {
                 case 0:
-                    state = setup->pad_b1 ? static_cast<enemy::STATE_ID>(0) : getNextFieldStateId();
+                    state = setup->m_isBattleOnPop ? static_cast<enemy::STATE_ID>(0) : getNextFieldStateId();
                     break;
                 case 1:
                     state = static_cast<enemy::STATE_ID>(4);
@@ -993,8 +1000,8 @@ void GfComBehaviorEnemy::onPopped() {
                 case 4:
                 case 5:
                 case 6:
-                    if (setup->pad_b1) {
-                        pad_54e2 = true;
+                    if (setup->m_isBattleOnPop) {
+                        m_reqChangeBattleAfterIdle = true;
                     }
                     break;
                 }
@@ -1012,7 +1019,124 @@ void GfComBehaviorEnemy::reqChangeBattle() {
 
 void GfComBehaviorEnemy::reqChangeBattleAfterIdle() {
     if (getStateId() != 0) {
-        pad_54e2 = true;
+        m_reqChangeBattleAfterIdle = true;
+    }
+}
+
+bool GfComBehaviorEnemy::canChangeBattleWithoutDelay() const {
+    if (!GfGameObj::isValidGameObj(getObj()->m_handle, false, nullptr) || !GfGameManager::isEnemyChangeBattleOK() ||
+        !btl::Utility::IsEnableEnemyBattle()) {
+        return false;
+    }
+    if (btl::SirenBattleManager::sys()->m_isSirenBattleRunning) {
+        GfObjSetupEnemy* setup =
+            mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(getObj()->m_handle)->m_setup);
+        if (setup->m_isBattleOnPop) {
+            return false;
+        }
+    }
+    if (m_reqChangeBattleAfterIdle) {
+        const GfComAsm* asmCom = m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+        if (asmCom != nullptr) {
+            const char* stateName = asmCom->getStateName(static_cast<AnimLayer>(0));
+            if (stateName != nullptr && (strcmp(stateName, "S_idle") == 0 || strcmp(stateName, "S_move") == 0)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    if (m_reqChangeBattle) {
+        return true;
+    }
+    if (m_field.m_isTargetable == 1 && !(m_field.m_elapsedTimer < m_field.m_elapsedTimerLimit)) {
+        if ((m_field.m_sensor.m_coliHit && m_field.m_sensor.m_inAngle) || m_field.m_sensor.m_coli2Hit ||
+            m_field.m_sensor.m_insideGmk || m_field.m_sensor.m_genusLink) {
+            return true;
+        }
+    }
+    return btl::Utility::AI_IsAngry(getObj()->m_handle);
+}
+
+void GfComBehaviorEnemy::procMsgObjectNotifyDead(fw::MessageObject*, gf::MsgObjectNotifyDead& msg) {
+    GF_OBJ_HANDLE* handle = getObj()->m_handle;
+    if (gmk::AGmkBase* gmk = gmk::getBindedGmkInst(handle)) {
+        switch (gmk->getGmkType()) {
+        case gmk::GmkEnemy::TYPE:
+            static_cast<gmk::GmkEnemy*>(gmk)->onEnemyDead(handle);
+            break;
+        case gmk::GmkRoutedEnemy::TYPE:
+            static_cast<gmk::GmkRoutedEnemy*>(gmk)->onEnemyDead(handle);
+            break;
+        case gmk::GmkSalvageLocator::TYPE:
+            static_cast<gmk::GmkSalvageLocator*>(gmk)->onEnemyDead(handle);
+            break;
+        default:
+            break;
+        }
+    }
+    btl::BattleCharacter* ch = btl::CharacterManager::sys()->GetCharacterConst(getObj()->m_handle);
+    if (ch == nullptr) {
+        SCOM_DESTROY_GAME_OBJ::create(getObj()->m_handle, 1.0f, 0);
+        return;
+    }
+    if (!ch->IsBattle()) {
+        if (msg.m_deadType == 1) {
+            const MsgObjectDamage* damage = static_cast<const MsgObjectDamage*>(msg.m_cause);
+            GF_OBJ_HANDLE* attacker = damage->m_attacker;
+            if (attacker != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+                btl::BattleCharacter* atkCh = btl::CharacterManager::sys()->GetCharacterConst(attacker);
+                if (atkCh != nullptr && atkCh->m_isPlayer) {
+                    setStateId(static_cast<enemy::STATE_ID>(0));
+                    GfComProperty* prop = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+                    if (prop->m_target.get() != nullptr) {
+                        prop->m_target->m_target = attacker;
+                    }
+                    ch->NotifyDead(msg);
+                    return;
+                }
+            } else if (damage->m_isBattleTrigger == 1) {
+                setStateId(static_cast<enemy::STATE_ID>(0));
+                ch->NotifyDead(msg);
+                return;
+            }
+        }
+        ch->NotifyDead(msg);
+        SCOM_DESTROY_GAME_OBJ::create(getObj()->m_handle, 1.0f, 0);
+        return;
+    }
+    ch->NotifyDead(msg);
+}
+
+void GfComBehaviorEnemy::procMsgObjectNotifyDamage(fw::MessageObject*, gf::MsgObjectNotifyDamage& msg) {
+    GfComPropertyEnemy* prop = m_owner->getComponent<GfComPropertyEnemy>(gf::GFCOM_SLOT_PROPERTY);
+    if (GfObjUtil::testInvincible(getObj()->m_handle)) {
+        return;
+    }
+    prop->m_battleProperty.NotifyDamage(msg);
+    if (msg.m_damage->m_isBattleTrigger == 1 && msg.m_damage->m_battleStartType == 0) {
+        enemy::STATE_ID state = getStateId();
+        if (state == 4 || state == 5 || m_waitBattleInWalk || m_reqChangeBattleAfterIdle) {
+            m_reqChangeBattleAfterIdle = true;
+            m_battleDelayTimer = m_battleDelayDuration;
+            return;
+        }
+    }
+    btl::BattleCharacter* ch = btl::CharacterManager::sys()->GetCharacterConst(getObj()->m_handle);
+    if (ch == nullptr || ch->IsBattle()) {
+        return;
+    }
+    GF_OBJ_HANDLE* attacker = msg.m_damage->m_attacker;
+    if (attacker != reinterpret_cast<GF_OBJ_HANDLE*>(-1)) {
+        btl::BattleCharacter* atkCh = btl::CharacterManager::sys()->GetCharacterConst(attacker);
+        if (atkCh != nullptr && atkCh->m_isPlayer) {
+            setStateId(static_cast<enemy::STATE_ID>(0));
+            GfComProperty* baseProp = m_owner->getComponent<GfComProperty>(gf::GFCOM_SLOT_PROPERTY);
+            if (baseProp->m_target.get() != nullptr) {
+                baseProp->m_target->m_target = attacker;
+            }
+        }
+    } else if (msg.m_damage->m_isBattleTrigger == 1) {
+        setStateId(static_cast<enemy::STATE_ID>(0));
     }
 }
 

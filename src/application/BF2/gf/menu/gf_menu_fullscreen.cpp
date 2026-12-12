@@ -53,6 +53,13 @@ unsigned int GfMenuFlag::get4(int id) {
 
 GfMenuFullScreen::~GfMenuFullScreen() {}
 
+GfMenuFullScreen::GfMenuFullScreen(const GfSetupParam& param)
+    : m_initialized(false), m_screen(0), m_nextScreen(0), m_layers(), m_pushHistory(true), m_switching(false),
+      m_fadeInTime(0), m_fadeOutTime(0), m_inputBorder(0), m_enableEvent(true), m_fadeOut(true), m_fadeIn(true),
+      m_nextLayer(0), m_waitFrames(0), m_sub(), m_inputSwitcher(8) {
+    m_initialized = true;
+}
+
 void GfMenuFullScreen::build(const GfSetupParam& param) {
 #line 89
     GfMenuFullScreen* screen = new (getAllocator(ALLOCATOR(1)), GF_NEW_FILE, GF_NEW_LINE, 8) GfMenuFullScreen(param);
@@ -361,7 +368,21 @@ void GfMenuFullScreen::subLayerWaitRelease() {
     m_subSeq.set(this, &GfMenuFullScreen::subLayerCreate);
 }
 
-// subLayerCreate is not here yet (the closest candidate is a few words off)
+void GfMenuFullScreen::subLayerCreate() {
+    unsigned int layer = m_sub.m_layer;
+    unsigned short group = m_sub.m_group;
+    if (layer != 0) {
+        unsigned short id = layer;
+        if (id != 0 && group <= 4) {
+            Layer& info = m_layers[group];
+            ui::UIManager::get()->createLayer(id);
+            info.m_id = id;
+        }
+    } else {
+        resetLayer(group);
+    }
+    m_subSeq.set(this, &GfMenuFullScreen::subLayerWaitOpen);
+}
 
 void GfMenuFullScreen::subLayerWaitOpen() {
     if (ui::UIManager::get()->isLoading()) {

@@ -16,7 +16,7 @@ public:
     MsgObjectDamage(unsigned int damage, int type)
         : fw::Message(ID, CATEGORY), m_damage(damage), m_dispDamage(damage), m_type(type), m_pos(nullptr),
           m_attacker(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_attackFlags(), pad_29(), m_battleStartType(), m_battleStartParam(),
-          pad_2c(), m_showDamage(true), pad_30(), pad_31(),
+          m_battleStartReserved(), m_isBattleTrigger(), m_showDamage(true), pad_30(), pad_31(),
           m_fallHeight(0.0f), m_isProcessed(false) {}
 
     unsigned int m_damage;      // taken from the hit points
@@ -33,7 +33,8 @@ public:
     // original's)
     unsigned char m_battleStartType;
     unsigned char m_battleStartParam;
-    unsigned char pad_2c[0x3];
+    unsigned char m_battleStartReserved[0x2];  // the name is not the original's
+    bool m_isBattleTrigger;  // the name is not the original's
     bool m_showDamage;          // procMsgObjectDamage pops the number up while it is set
     // procMsgObjectDamage's switches, two separate bytes (DeadColCheckPlugin::update clears them apart): no hit-point
     // loss (0x30), no death notice (0x31)

@@ -29,6 +29,7 @@
 #include "mm/mtl/FixedVector.h"
 #include "gf/GfDataDriver.h"
 #include "classes/btl/UIManager.h"
+#include "classes/gf/DataParamAcc.h"
 #include "classes/gf/GfMenuManager.h"
 #include "classes/gf/GfObj.h"
 #include "classes/gf/GfComPropertyPc.h"
@@ -65,7 +66,7 @@ bool Utility::IsPause() {
     if (global->IsPause(-1)) {
         return true;
     }
-    return global->pad_a50 <= 0.0f;
+    return global->m_timeScale <= 0.0f;
 }
 
 bool Utility::IsBanOperateForField() {
@@ -334,6 +335,47 @@ void Utility::PickupEtherCube(int value, gf::GF_OBJ_HANDLE*) {
     ChallengeBattleManager::sys()->AddEtherCube(value);
 }
 
+void Utility::PickupHealPot(int id, gf::GF_OBJ_HANDLE* handle) {
+    BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(handle);
+    bool isPlayer = chr != nullptr ? chr->IsPlayer() : true;
+    unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_HealPot);
+    const char* col = BattleGlobal::sys()->m_challengeAnySuccess ? "HpRatioIra" : "HpRatio";
+    unsigned char ratio = Bdat::getValCheckU8(fp, col, id);
+    union {
+        float f;
+        int i;
+    } rate;
+    rate.f = static_cast<float>(ratio) * 0.01f;
+    rate.i += 1;
+    float healRate = rate.f;
+    float finalRate = healRate;
+    if (chr != nullptr && !(healRate <= 0.0f)) {
+        int cls = chr->GetCharacterParameterConst(true)->GetClass();
+        if (cls != 0) {
+            unsigned char healUp = Bdat::getValCheckU8(gf::GfDataBdat::getFP(gf::BDAT_BTL_Class), "HealUP", cls);
+            finalRate = (static_cast<float>(healUp) * 0.01f + 1.0f) * healRate;
+        }
+    }
+    if (!(healRate <= 0.0f)) {
+        mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
+        if (GetCharacterList(list, handle, static_cast<CHECK_CHR_NUM_MODE>(1), isPlayer ? 0x22 : 0x23) > 0) {
+            CharacterManager* mgr = CharacterManager::sys();
+            for (unsigned char index : list) {
+                mgr->GetCharacterConst(index)->HealHpRate(finalRate, 11, chr);
+            }
+        }
+        gf::SCOM_ACHIEV_INC::createPotGet();
+        if (chr != nullptr) {
+            chr->SatisfyEnhanceCondition(0x199, 0, 0.0f, nullptr, true);
+            chr->FluctuatePartyGauge(12);
+            TalkManager::sys()->NotifyTrigger(chr->m_voiceIndex, static_cast<TalkManager::TRIGGER>(46), 0, 0);
+            if ((isPlayer & ChallengeBattleManager::sys()->IsProc()) && static_cast<unsigned int>(id - 55001) <= 2) {
+                ChallengeBattleManager::sys()->AddScoreByID(id - 54989, chr);
+            }
+        }
+    }
+}
+
 float Utility::GetDyingHpRate() {
     return BtlSystemBalanceAccess::sys()->m_dyingHpRate;
 }
@@ -343,7 +385,11 @@ unsigned int Utility::GetTrustRank(int blade) {
 }
 
 unsigned int Utility::GetIraDummyBladeID(unsigned int blade) {
-    return gf::GfDataDriver::getIraBlade(GetIraGroupDriverID(blade), GetIraBladeSlot(blade));
+    static const unsigned int s_driverTable[7] = { 17, 18, 19, 17, 17, 18, 18 };
+    static const int s_slotTable[6] = { 0, 1, 0, 1, 0, 1 };
+    unsigned int driver = (blade >= 17 && blade <= 23) ? s_driverTable[blade - 17] : 19;
+    int slot = (blade >= 20 && blade <= 25) ? s_slotTable[blade - 20] : -1;
+    return gf::GfDataDriver::getIraBlade(driver, slot);
 }
 
 void Utility::FullCoolTime() {
@@ -449,6 +495,59 @@ bool Utility::IsCharacterAutoHeal(gf::GF_OBJ_HANDLE* handle) {
     return true;
 }
 
+bool Utility::IsEnableOCG(int index) {
+    BattleGlobal* global = BattleGlobal::sys();
+    if (global->m_challengeAnySuccess || !global->pad_bit1) {
+        return false;
+    }
+    signed char party = static_cast<signed char>(global->m_ocgPartySlot[0]);
+    if (party < 0) {
+        return false;
+    }
+    if (global->IsOCG()) {
+        return false;
+    }
+    if (DataManager::sys()->GetPartyGauge() < 300) {
+        return false;
+    }
+    gf::GF_OBJ_HANDLE* driverHandle = gf::GfGameParty::getHandleDriver(party, static_cast<gf::PTPOS>(0));
+    BattleCharacter* driver = CharacterManager::sys()->GetCharacterConst(driverHandle);
+    if (driver == nullptr || !driver->IsBattle() || driver->IsDead(0)) {
+        return false;
+    }
+    gf::DataParamAcc acc(driverHandle);
+    int slot = 0;
+    for (; slot < 3; slot++) {
+        if (acc.getBlade(slot, false) == 0x457) {
+            break;
+        }
+    }
+    if (slot == 3) {
+        return false;
+    }
+    int currentSet = acc.getBladeSet(false);
+    if (index >= 0) {
+        if (currentSet != slot) {
+            return false;
+        }
+    } else {
+        const GROUP_DATA* group = driver->GetGroupDataConst();
+        if (group == nullptr) {
+            return false;
+        }
+        const GROUP_BLADE_DATA* bladeData = group->GetBladeDataConst(slot);
+        if (currentSet != slot && !bladeData->IsCoolTimeEnd()) {
+            return false;
+        }
+    }
+    const CharacterParameter* param = driver->GetCharacterParameterConst(true);
+    BattleCharacter* blade = CharacterManager::sys()->GetCharacterConst(param->m_driverHandle);
+    if (blade == nullptr) {
+        return false;
+    }
+    return blade->IsBattle();
+}
+
 void Utility::SomebodyPraise(int id, bool flag, bool finish) {
     CharacterManager* manager = CharacterManager::sys();
     BattleCharacter* chr = manager->GetCharacterConst(id);
@@ -550,6 +649,37 @@ int Utility::AI_GetTargetCharacterID(gf::GF_OBJ_HANDLE* handle) {
         BattleCharacter* target = CharacterManager::sys()->GetCharacterConst(chr->m_targetHandle);
         if (target) {
             return target->GetAiChrID();
+        }
+    }
+    return -1;
+}
+
+int Utility::AI_GetTargetedCharacterID(gf::GF_OBJ_HANDLE* handle) {
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
+    if (GetCharacterList(list, handle, static_cast<CHECK_CHR_NUM_MODE>(0), 0x23) >= 1) {
+        mm::Vec3 pos;
+        if (Misc::GetObjectTransform(handle, pos, Misc::TRANS_TYPE_POS) && !list.empty()) {
+            float minDistSq = 3.40282347e+38f;
+            int minIdx = -1;
+            CharacterManager* mgr = CharacterManager::sys();
+            for (unsigned char index : list) {
+                BattleCharacter* chr = mgr->GetCharacterConst(index);
+                if (chr->m_targetHandle == handle) {
+                    mm::Vec3 chrPos;
+                    Misc::GetObjectTransform(chr->m_handle, chrPos, Misc::TRANS_TYPE_POS);
+                    float distSq = Misc::CalcSquareLength(chrPos, pos);
+                    if (distSq < minDistSq) {
+                        minDistSq = distSq;
+                        minIdx = index;
+                    }
+                }
+            }
+            if (minIdx >= 0) {
+                BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(minIdx);
+                if (chr != nullptr) {
+                    return chr->GetAiChrID();
+                }
+            }
         }
     }
     return -1;
@@ -1220,7 +1350,7 @@ bool Utility::AI_CheckState(gf::GF_OBJ_HANDLE* handle, CHECK_STATE state, int ar
     case 12: {
         const mm::Vec3& pos = chr->m_pos;
         const CharacterParameter* param = chr->GetCharacterParameterConst(true);
-        return Misc::IsInWater(pos, param ? param->pad_30 * 1.5f : 3.0f);
+        return Misc::IsInWater(pos, param ? param->m_height * 1.5f : 3.0f);
     }
     case 13:
         return chr->pad_107C > 0.0f;
@@ -1483,6 +1613,22 @@ int Utility::AI_GetBdatID(gf::GF_OBJ_HANDLE* handle) {
     return 0;
 }
 
+int Utility::AI_GetBladeBdatID(gf::GF_OBJ_HANDLE* handle) {
+    BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(handle);
+    while (chr != nullptr) {
+        if (chr->IsBlade(false)) {
+            return chr->m_bdatID;
+        }
+        const CharacterParameter* param = chr->GetCharacterParameterConst(true);
+        if (param == nullptr) {
+            break;
+        }
+        gf::GF_OBJ_HANDLE* driver = param->m_driverHandle;
+        chr = CharacterManager::sys()->GetCharacterConst(driver);
+    }
+    return 0;
+}
+
 bool Utility::AI_IsPartyMember(unsigned int id) {
     mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
     GetCharacterList(list, gf::GfGameManager::getPartyLeaderDriver(), static_cast<CHECK_CHR_NUM_MODE>(1), 0);
@@ -1590,6 +1736,33 @@ int Utility::AI_GetChallengeID() {
         return 0;
     }
     return ChallengeBattleManager::get()->m_challengeId;
+}
+
+void Utility::AI_AddBladeArtsRecast(gf::GF_OBJ_HANDLE* handle, float time, bool flag) {
+    BattleCharacter* chr = CharacterManager::sys()->GetCharacterConst(handle);
+    if (chr != nullptr) {
+        if (chr->IsDriver(false)) {
+            const CharacterParameter* param = chr->GetCharacterParameterConst(true);
+            BattleCharacter* blade = CharacterManager::sys()->GetCharacterConst(param->m_driverHandle);
+            if (blade != nullptr) {
+                blade->AddRecast(time, flag, -1, false);
+            }
+            return;
+        }
+        chr->AddRecast(time, flag, -1, false);
+    }
+}
+
+void Utility::AI_SetResistantAttr(int attr) {
+    mm::mtl::FixedVector<unsigned char, CharacterManager::CHARACTER_NUM> list;
+    if (GetCharacterList(list, gf::GfGameManager::getPartyLeaderDriver(), static_cast<CHECK_CHR_NUM_MODE>(0), 0x23) > 0) {
+        for (unsigned char index : list) {
+            CharacterParameter* param = CharacterManager::sys()->GetCharacterConst(index)->GetCharacterParameter(true);
+            if (param != nullptr) {
+                param->SetResistantAttr(attr, -1, false);
+            }
+        }
+    }
 }
 
 }  // namespace btl

@@ -314,6 +314,20 @@ void GfObjAcc::applyDisp() {
 
 void GfObjAcc::setGpuClip(bool on) { GfObjUtil::setFlag(m_info, 3, on); }
 
+void GfObjAcc::setModelScaleForMenu(const mm::Vec3& scale) {
+    if (m_obj == nullptr) {
+        return;
+    }
+    m_info->m_modelScale = scale;
+    if (ml::ScnObjModel* scn = getScnModel()) {
+        mm::Vec3 s = scale * GfObjUtil::getSetupScale(getHandle());
+        if (GfObj* parent = GfObjUtil::getParentObj(m_obj)) {
+            s *= GfObjUtil::getSetupScale(parent->m_handle);
+        }
+        scn->setScl(s);
+    }
+}
+
 void GfObjAcc::setModelScale(float scale) {
     if (m_obj == nullptr) {
         return;
@@ -493,6 +507,28 @@ int GfObjAcc::getBoneIdx(const char* bone) {
         index = model->m_skeleton->getBoneIndex(bone);
     }
     return index;
+}
+
+bool GfObjAcc::getBoneTransform(fw::Transform& transform, const char* bone) {
+    return getBoneTransform(transform, getBoneIdx(bone));
+}
+
+bool GfObjAcc::getBoneTransform(fw::Transform& transform, int boneIdx) {
+    bool ret = false;
+    if (boneIdx != -1 && m_obj != nullptr) {
+        GfComModel* model = m_obj->getComponent<GfComModel>(gf::GFCOM_SLOT_MODEL);
+        if (model != nullptr && model->m_pose != nullptr) {
+            const fw::Transform& world = getWorldTransform();
+            const anm::QsTransform& bone = model->m_pose->getBoneModelSpace(boneIdx);
+            transform.position =
+                world.position +
+                world.rotation.rotate(mm::Vec3(bone.m_translation.x, bone.m_translation.y, bone.m_translation.z)) *
+                    model->m_scale;
+            transform.rotation = bone.m_rotation * world.rotation;
+            ret = true;
+        }
+    }
+    return ret;
 }
 
 unsigned int GfObjAcc::getBdatId() const {

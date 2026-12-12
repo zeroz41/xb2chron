@@ -57,11 +57,23 @@ void DyanmicsManager::updateColObjects(unsigned int layerMask) {
         if (((1 << i) & layerMask) != 0) {
             mm::mtl::IntrusiveList<DynamicsColObjUpdaterInterface>& list = m_groups[i].m_colUpdaters;
             unsigned int count = list.m_size;
+            unsigned int numBatches = count / 3;
+            unsigned int rem = count % 3;
             mm::mtl::IntrusiveList<DynamicsColObjUpdaterInterface>::iterator it = list.begin();
-            for (unsigned int k = 0; k < count; k++) {
-                DynamicsColUpdateJob job(1);
-                job.m_updaters[0] = &*it;
-                ++it;
+            for (unsigned int b = 0; b < numBatches; b++) {
+                DynamicsColUpdateJob job(3);
+                for (unsigned int k = 0; k < 3; k++) {
+                    job.m_updaters[k] = &*it;
+                    ++it;
+                }
+                m_jobQueue->push(job);
+            }
+            if (rem != 0) {
+                DynamicsColUpdateJob job(rem);
+                for (unsigned int k = 0; k < rem; k++) {
+                    job.m_updaters[k] = &*it;
+                    ++it;
+                }
                 m_jobQueue->push(job);
             }
         }
@@ -85,12 +97,25 @@ void DyanmicsManager::updateDynamics(const UpdateInfo& info, unsigned int layerM
             DynamicsGroup& group = m_groups[i];
             // the count is the collision list's, as the original's code takes it
             unsigned int count = group.m_colUpdaters.m_size;
+            unsigned int numBatches = count / 3;
+            unsigned int rem = count % 3;
             mm::mtl::IntrusiveList<DynamicsUpdaterInterface>::iterator it = group.m_updaters.begin();
-            for (unsigned int k = 0; k < count; k++) {
-                DynamicsUpdateJob job(1);
+            for (unsigned int b = 0; b < numBatches; b++) {
+                DynamicsUpdateJob job(3);
                 job.m_info = &info;
-                job.m_updaters[0] = &*it;
-                ++it;
+                for (unsigned int k = 0; k < 3; k++) {
+                    job.m_updaters[k] = &*it;
+                    ++it;
+                }
+                m_jobQueue->push(job);
+            }
+            if (rem != 0) {
+                DynamicsUpdateJob job(rem);
+                job.m_info = &info;
+                for (unsigned int k = 0; k < rem; k++) {
+                    job.m_updaters[k] = &*it;
+                    ++it;
+                }
                 m_jobQueue->push(job);
             }
         }

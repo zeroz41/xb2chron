@@ -151,7 +151,8 @@ GF_ASSET_HANDLE* GfAssetManager::createAssetHandle(const GfInitParam& param) {
     if (serial >= 0xFFFFF) {
         serial = assetMgr->m_serial++;
     }
-    GF_ASSET_HANDLE* handle = reinterpret_cast<GF_ASSET_HANDLE*>(static_cast<unsigned long>((index & 0x3FF) | serial << 10));
+    unsigned long handleValue = (index & 0x3FF) | (serial << 10);
+    GF_ASSET_HANDLE* handle = reinterpret_cast<GF_ASSET_HANDLE*>(handleValue);
     info->m_handle = handle;
     assetMgr->m_loadingHandles.push_back(handle);
     return handle;

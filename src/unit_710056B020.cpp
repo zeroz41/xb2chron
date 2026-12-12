@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 // Switch 2 only (Mercenaries Plus): the party's shared HP (GfWaveBattlePartyHp; the unit also holds the mover control
 // GfWaveBattleMoverCtrl's code, not written yet); see their header. No symbol, RTTI or donor names the classes or this unit.
 #include "classes/gf/unit_710056B020.h"

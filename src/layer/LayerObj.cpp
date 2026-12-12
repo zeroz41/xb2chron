@@ -103,6 +103,8 @@
 #include "layer/LayerRenderView.h"
 #include "classes/layer/LayerObjTopLayout.h"
 #include "classes/layer/LayerObjSortLayout.h"
+#include "grlib/CGLibRenderTarget.h"
+#include <string.h>
 #include "grlib/CGLibCtl.h"
 #include "grlib/CGLibDecShader.h"
 
@@ -1241,6 +1243,13 @@ void LayerObjTopDef::updateFast() {
         m_stateFlags |= STATE_ALPHA_ZERO;
     }
 }
+
+void LayerObjWork::setAddTexture(const void* texture, unsigned int index) {
+    ml::CS cs(LayerObjManager::getCriticalSection());
+    static_cast<LayerObjTopDef*>(this)->m_resTex.resetAddTexutre(index);
+    static_cast<LayerObjTopDef*>(this)->m_resTex.setAddTexture(texture, index);
+}
+
 void LayerObjTopDef::updateParams(LayerArgMdlRenInf& arg, const LayerRenderView* view) {
     m_texRefs->m_viewData = view->m_viewData;
     m_dispInfo.m_minX = m_dispInfo.m_minY = -100000.0f;
@@ -1430,6 +1439,42 @@ LayerObjTopLayout::~LayerObjTopLayout() {
     m_childList[1].deleteAll();
     m_childList[2].deleteAll();
 }
+
+void LayerObjLayout::workLayoutRelease() {
+    if (m_sortMan != nullptr) {
+        delete m_sortMan;
+        m_sortMan = nullptr;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (m_targetSlots[i].m_renderTarget != nullptr) {
+            delete m_targetSlots[i].m_renderTarget;
+            m_targetSlots[i].m_renderTarget = nullptr;
+        }
+    }
+    if (m_renderTarget != nullptr) {
+        delete m_renderTarget;
+        m_renderTarget = nullptr;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (m_targetSlots[i].m_texObj != nullptr) {
+            delete m_targetSlots[i].m_texObj;
+            m_targetSlots[i].m_texObj = nullptr;
+        }
+    }
+    if (m_texObj != nullptr) {
+        delete m_texObj;
+        m_texObj = nullptr;
+    }
+    if (m_uniform != nullptr) {
+        delete m_uniform;
+        m_uniform = nullptr;
+    }
+    if (m_oldUniform != nullptr) {
+        delete m_oldUniform;
+        m_oldUniform = nullptr;
+    }
+}
+
 void LayerObjTopLayout::workLayoutCreate(const void* resource) {
     m_resData = resource;
     const LyrLayoutBinHeader* header = static_cast<const LyrLayoutBinHeader*>(resource);
@@ -2258,6 +2303,36 @@ void LayerObjUtil::calcPosData_Correction_Up(float* pos, const LyrLayoutPosData*
         break;
     }
 }
+void LayerObjUtil::updatePosMatrixUniformBlock(float* buff, LayerResMatrix& out, const LayerResMatrix* matrix,
+                                               const LayerResMatrix& view, float z, bool raw) {
+    out.m_xx = matrix->m_xx * view.m_xx + matrix->m_xy * view.m_yx;
+    out.m_yx = matrix->m_yx * view.m_xx + matrix->m_yy * view.m_yx;
+    out.m_transX = matrix->m_transX * view.m_xx + matrix->m_transY * view.m_yx + view.m_transX;
+    out.m_xy = matrix->m_xx * view.m_xy + matrix->m_xy * view.m_yy;
+    out.m_yy = matrix->m_yx * view.m_xy + matrix->m_yy * view.m_yy;
+    out.m_transY = matrix->m_transX * view.m_xy + matrix->m_transY * view.m_yy + view.m_transY;
+    if (raw) {
+        buff[0] = out.m_xx;
+        buff[1] = -out.m_yx;
+        buff[3] = out.m_transX;
+        buff[4] = out.m_xy;
+        buff[5] = -out.m_yy;
+        buff[7] = out.m_transY;
+        buff[6] = 0.0f;
+        buff[2] = z;
+    } else {
+        LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+        buff[0] = out.m_xx * shdManager->m_clipSclX;
+        buff[1] = out.m_yx * shdManager->m_clipSclX;
+        buff[3] = out.m_transX * shdManager->m_clipSclX - 1.0f;
+        buff[4] = out.m_xy * shdManager->m_clipSclY;
+        buff[5] = out.m_yy * shdManager->m_clipSclY;
+        buff[7] = out.m_transY * shdManager->m_clipSclY + 1.0f;
+        buff[6] = 0.0f;
+        buff[2] = z;
+    }
+}
+const unsigned int LayerShdManager::s_eFetchTbl[13] = {0, 1, 2, 3, 4, 2, 1, 4, 4, 4, 1, 4, 4};
 const unsigned int LayerShdManager::s_resDefBlend[6] = {0, 3, 5, 7, 2, 0};
 void (*LayerObjUtil::s_CallScl[2])(float*, const LayerBasePos&, const LayerResRenderInfo&) = {
     LayerObjUtil::calcScl_Pixel_Up, LayerObjUtil::calcScl_Correction_Up};

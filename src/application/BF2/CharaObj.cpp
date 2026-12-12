@@ -1,6 +1,7 @@
 #include "classes/event/ModelObj.h"
 #include "classes/event/ScheManager.h"
 #include "classes/event/CharaUtil.h"
+#include "classes/event/CharaTarUtil.h"
 #include "classes/event/AlphaManager.h"
 #include "classes/event/CharaDysUpdater.h"
 #include "classes/event/CharaIKUpdater.h"
@@ -942,6 +943,44 @@ inline void CharaPlayMotionABC::stopMotion(gf::GfObj* obj) {
     m_dys->resetDynamics(0);
 }
 
+void CharaPlayMotionABC::updateBlend(gf::GfObj* obj, float weight0, float weight1, float weight2) {
+    gf::GfComEvtAnim* anim = obj->getComponent<gf::GfComEvtAnim>(gf::GFCOM_SLOT_ANIM);
+    if (m_blendIndex == 1) {
+        m_blendRate += (weight1 >= 0.0f ? 1.0f / fmaxf(weight1, 1.0f) : 1.0f);
+        if (m_blendRate > 1.0f) {
+            m_blendRate = 1.0f;
+        }
+    } else if (m_blendIndex == 2) {
+        m_blendRate += (weight2 >= 0.0f ? 1.0f / fmaxf(weight2, 1.0f) : 0.1f);
+        if (m_blendRate > 1.0f) {
+            m_blendRate = 1.0f;
+        }
+    } else if (m_blendIndex == 0) {
+        m_blendRate = 1.0f;
+    }
+    m_weights[0] = 0.0f;
+    m_weights[1] = 0.0f;
+    m_weights[2] = 0.0f;
+    m_weights[m_blendIndex] = m_blendRate;
+    float invRate = 1.0f - m_blendRate;
+    if (invRate > 0.0f) {
+        for (int i = 0; i < 3; ++i) {
+            m_weights[i] += invRate * m_fromWeights[i];
+        }
+    }
+    float weights[3];
+    if (m_weightSlots[0] >= 0) {
+        weights[m_weightSlots[0]] = m_weights[0];
+    }
+    if (m_weightSlots[1] >= 0) {
+        weights[m_weightSlots[1]] = m_weights[1];
+    }
+    if (m_weightSlots[2] >= 0) {
+        weights[m_weightSlots[2]] = m_weights[2];
+    }
+    anim->setWeightMulti(weights, 3);
+}
+
 void CharaPlayMotionABC::term() {
     if (m_flags & 1) {
         if (gf::GfObj* obj = gf::GfObjUtil::getObj(m_handle)) {
@@ -975,6 +1014,21 @@ void CharaPlayTalk::init() {
 
 void CharaPlayTalk::term() {
     idle();
+}
+
+void CharaPlayEva::term() {
+    if (!(m_flags & 4)) {
+        return;
+    }
+    if (mm::mtl::Singleton<CharaManager>::getPtr()->isStreamMode() && m_data0 != nullptr) {
+        mm::mtl::Singleton<MotstmManager>::getPtr()->free(m_data0);
+    }
+    m_data0 = nullptr;
+    if (mm::mtl::Singleton<CharaManager>::getPtr()->isStreamMode() && m_data1 != nullptr) {
+        mm::mtl::Singleton<MotstmManager>::getPtr()->free(m_data1);
+    }
+    m_data1 = nullptr;
+    m_flags &= ~4u;
 }
 
 int CharaPlayEvaEff::update(const ICmd::Param& param) {
@@ -1118,6 +1172,45 @@ int CharaFacialUtil::transferGroupSub(int id, unsigned int group) {
     return group;
 }
 
+float CharaTarUtil::getCharaEyeRotY(gf::GF_OBJ_HANDLE* handle) {
+    const mm::Quat& q =
+        gf::GfObjUtil::getObj(handle)->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM)->getRotation();
+    float x2 = q.x + q.x;
+    float y2 = q.y + q.y;
+    float z2 = q.z + q.z;
+    float xx = q.x * x2;
+    float xy = q.x * y2;
+    float xz = q.x * z2;
+    float yy = q.y * y2;
+    float yz = q.y * z2;
+    float zz = q.z * z2;
+    float wx = q.w * x2;
+    float wy = q.w * y2;
+    float wz = q.w * z2;
+    float m00 = 1.0f - (yy + zz);
+    float m01 = xy + wz;
+    float m02 = xz - wy;
+    float m11 = 1.0f - (xx + zz);
+    float m20 = xz + wy;
+    float m21 = yz - wx;
+    float m22 = 1.0f - (xx + yy);
+    mm::Vec3 r;
+    r.x = mm::asin(-m21);
+    if (r.x < 1.57079637f) {
+        if (r.x > -1.57079637f) {
+            r.z = ::atan2f(m01, m11);
+            r.y = ::atan2f(m20, m22);
+        } else {
+            r.z = -::atan2f(m02, m00);
+            r.y = 0.0f;
+        }
+    } else {
+        r.z = ::atan2f(m02, m00);
+        r.y = 0.0f;
+    }
+    return r.y;
+}
+
 void CharaTarPlayerMot::create(gf::GF_OBJ_HANDLE* handle, CharaWeightPlayer* player) {
     m_handle = handle;
     m_weightPlayer = player;
@@ -1241,7 +1334,7 @@ CharaObj::CharaObj(const char* name)
     : m_moveGoal(0.0f, 0.0f, 0.0f), m_flags(0), m_modelState(1), m_state(0), m_name(name), pad_cec(0), pad_cf0(0),
       pad_d14(0), pad_d18(0),
       m_gfHandle(reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)), m_model(nullptr), m_ghost(nullptr), m_attach(nullptr),
-      pad_1730(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_posGoal(0.0f, 0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
+      m_eyeHeight(0.0f), m_pos(0.0f, 0.0f, 0.0f), m_posGoal(0.0f, 0.0f, 0.0f), m_rot(0.0f, 0.0f, 0.0f),
       m_rotGoal(0.0f, 0.0f, 0.0f), m_frameInfo(), m_weaponScale(1.0f), m_hideWpnMask(),
       m_modelId(mm::mtl::Singleton<CharaManager>::getPtr()->getReuseFlag()), m_fadeEndPending(0), m_fadeEndWait(-1) {
     m_modelState.m_cpu->m_value.m_bits = 0;
@@ -1282,6 +1375,39 @@ void CharaWinkPlayer::idle_wink() {
 }
 
 void CharaMount::init() {}
+
+int CharaMount::update(const ICmd::Param& param) {
+    if (param.m_frame > 0) {
+        return 2;
+    }
+    if (m_model == nullptr) {
+        return 2;
+    }
+    gf::GfEvtModel* parent = static_cast<gf::GfEvtModel*>(param.m_param.val(0).getUserdata());
+    const char* name = param.m_param.val(1).getStr();
+    gf::GfComTransform* trans =
+        gf::GfObjUtil::getObj(m_model->m_handle)->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    if (m_parent != nullptr) {
+        m_model->resetMount(m_parent);
+        trans->setPosition(m_pos);
+        trans->setRotation(m_rot);
+        m_parent = nullptr;
+    }
+    if (parent != nullptr) {
+        m_pos = trans->getPosition();
+        m_rot = trans->getRotation();
+        mm::Vec3 pos(param.m_param.val(2).getF32(), param.m_param.val(3).getF32(), param.m_param.val(4).getF32());
+        mm::Vec3 rot(param.m_param.val(5).getF32(), param.m_param.val(6).getF32(), param.m_param.val(7).getF32());
+        if (!pos.isZero() || !rot.isZero()) {
+            m_model->setMount(parent, name, pos, rot);
+        } else {
+            m_model->setMount(parent, name);
+        }
+        m_dys->resetDynamics(0);
+        m_parent = parent;
+    }
+    return 2;
+}
 
 // undoes the mount: the model leaves its parent and gets its saved transform back
 void CharaMount::term() {
@@ -1550,6 +1676,14 @@ inline mm::Vec3 DataManager::axis2rot(unsigned int type, float x, float y, float
 
 mm::Vec3 RotAxis::calcRot(const mm::Vec3& pos) const {
     return mm::mtl::Singleton<DataManager>::getPtr()->axis2rot(m_type, m_value.x, m_value.y, m_value.z, pos);
+}
+
+bool DataManager::checkRadianTar(unsigned int id) {
+    if (id < 6) {
+        return id == 4 || id == 5;
+    }
+    mm::mtl::Singleton<ObjectManager>::getPtr();
+    return false;
 }
 
 const char* DataManager::getTarName(unsigned int id) {
@@ -2301,6 +2435,24 @@ void LipsyncRes::OnResEvent(const IResEvent::PARAM& param) {
     m_flags &= ~1;
 }
 
+const void* LipsyncRes::searchCsv(const char* name, int& size) {
+    if (!(m_flags & 2)) {
+        return nullptr;
+    }
+    mm::mtl::FixStr<64> file(mm::mtl::Singleton<Extend>::getPtr()->filename(name));
+    mm::mtl::FixStr<64> path(mm::mtl::Singleton<Extend>::getPtr()->wilip(file.m_str));
+    unsigned int files = m_arc.getFiles();
+    unsigned int start = m_lastIndex;
+    do {
+        if (strcmp(m_arc.getFileName(m_lastIndex), path.m_str) == 0) {
+            size = m_arc.getFileSize(m_lastIndex);
+            return m_arc.getFileAdr(m_lastIndex);
+        }
+        m_lastIndex = m_lastIndex + 1 < files ? m_lastIndex + 1 : 0;
+    } while (m_lastIndex != start);
+    return nullptr;
+}
+
 LipsyncManager::LipsyncManager() : m_flags(0), m_curRes(nullptr), m_csv(nullptr) {}
 
 void LipsyncManager::load(const char* name) {
@@ -2526,14 +2678,14 @@ void MemoryManager::destroy() {
         mtl::MemoryInfo memInfo;
         mtl::MemManager::getMemoryInfo(handle, &memInfo);
     };
-    if (pad_24.m_handle != 0) {
-        grlib::CGLibGPUCache::releaseMemPoolMemHandle(pad_24);
+    if (m_res.m_handle != 0) {
+        grlib::CGLibGPUCache::releaseMemPoolMemHandle(m_res);
     }
     if (m_motstm.m_handle != 0) {
         info(m_motstm);
     }
-    if (pad_24.m_handle != 0) {
-        info(pad_24);
+    if (m_res.m_handle != 0) {
+        info(m_res);
     }
     if (m_handle.m_handle != 0) {
         info(m_handle);
@@ -2545,9 +2697,9 @@ void MemoryManager::destroy() {
         mtl::MemManager::erase(m_motstm);
         m_motstm = mtl::ALLOC_HANDLE();
     }
-    if (pad_24.m_handle != 0) {
-        mtl::MemManager::erase(pad_24);
-        pad_24 = mtl::ALLOC_HANDLE();
+    if (m_res.m_handle != 0) {
+        mtl::MemManager::erase(m_res);
+        m_res = mtl::ALLOC_HANDLE();
     }
     if (m_handle.m_handle != 0) {
         mtl::MemManager::erase(m_handle);
@@ -2583,13 +2735,13 @@ void MemoryManager::render() {
                                 info.m_totalSize / 1024.0f, info.m_footerCount);
         }
     }
-    if (((m_flags & 1) || ml::ProcDesktop::isDispInfo()) && pad_24.m_handle != 0) {
+    if (((m_flags & 1) || ml::ProcDesktop::isDispInfo()) && m_res.m_handle != 0) {
         fw::debug::drawSquare2D(mm::Rect<int>(0x41F, 0x118, 0xC8, 0x28), mm::Col4(0.0f, 0.0f, 0.0f, 0.25f));
         fw::debug::drawLineSquare2D(mm::Rect<int>(0x41F, 0x118, 0xC8, 0x28), mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
         fw::debug::drawFontColor(mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
         fw::debug::drawFont(0x424, 0x11D, "RES");
         mtl::MemoryInfo info;
-        if (mtl::MemManager::getMemoryInfo(pad_24, &info)) {
+        if (mtl::MemManager::getMemoryInfo(m_res, &info)) {
             float rate = static_cast<float>(info.m_usedSize) / static_cast<float>(info.m_totalSize);
             // red while the memory is over 90% full, blinking
             if (rate > 0.9f && (m_frame & 0x10)) {
@@ -3027,11 +3179,14 @@ ObjectChara* ObjectManager::getChara(unsigned int id) {
     updateCurrent();
     Object* category = m_current->m_categories[0];
     if (category) {
-        for (Object* obj = category->m_child; obj; obj = obj->m_next) {
-            if (id-- == 0) {
-                return static_cast<ObjectChara*>(obj);
-            }
+        Object* obj = category->m_child;
+        if (id != 0 && obj != nullptr) {
+            unsigned int n = id - 1;
+            do {
+                obj = obj->m_next;
+            } while (obj != nullptr && n-- != 0);
         }
+        return static_cast<ObjectChara*>(obj);
     }
     return nullptr;
 }
@@ -3197,6 +3352,46 @@ void ObjectCamera::OnManiRender(IManiCallback::RenderParam&) {
     SeqManager::getPtr();
 }
 
+void ObjectPartyList::init() {
+    gf::GF_OBJ_HANDLE* leader = gf::GfGameManager::getPartyLeaderDriver();
+    gf::GF_OBJ_HANDLE* dr[3];
+    gf::GF_OBJ_HANDLE* bl[3];
+    for (int i = 0; i < 3; i++) {
+        dr[i] = gf::GfGameParty::getHandleDriver(i, static_cast<gf::PTPOS>(0));
+        gf::GF_OBJ_HANDLE* blade = gf::GfGameParty::getHandleBlade(i, -1, true);
+        bl[i] = gf::GfGameUtil::isDummyBlade(blade) ? reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) : blade;
+    }
+    s_drlist.clear();
+    s_bllist.clear();
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] == leader && dr[i] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+            !gf::GfGameEvent::isLeaderCharaNG(gf::GfObjAcc(dr[i]).getBdatId())) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] != leader && dr[i] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+            !gf::GfGameEvent::isLeaderCharaNG(gf::GfObjAcc(dr[i]).getBdatId())) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1) &&
+            gf::GfGameEvent::isLeaderCharaNG(gf::GfObjAcc(dr[i]).getBdatId())) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+    for (int i = 0; i < 3; i++) {
+        if (dr[i] == reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+            s_drlist.push_back(dr[i]);
+            s_bllist.push_back(bl[i]);
+        }
+    }
+}
+
 // the party leader's driver row: 1 while the event has no party (or the leader slot is empty)
 unsigned int ObjectPartyList::getLeaderDriverId() const {
     if (s_drlist.empty()) {
@@ -3241,6 +3436,8 @@ Object* Object::searchByPath(const char* path) {
     }
     return nullptr;
 }
+
+CamHands::CamHands(bool focal) : CamBase(focal), m_flags(0) {}
 
 void CamHands::update(const FrameInfo& info) {
     float step = info.m_step;
@@ -3973,14 +4170,15 @@ void CharaObj::turnRot(const mm::Vec3& rot, EVT_rotcvtype type, float time) {
     param.val(3).setF32(rot.z);
     param.val(4).setS32(type);
     param.val(5).setF32(time);
-    CmdQueue<8, 0>* queue = &m_cmdQueue0;
     if (type == 0) {
         if (m_cmdQueue0.contains(&m_turnRot)) {
             m_cmdQueue0.erase(&m_turnRot);
         }
-        queue = &m_cmdQueue1;
+        m_cmdQueue1.push_back(&m_turnRot, param);
+        m_modelState.m_cpu->m_value.m_bits |= 0x100;
+    } else {
+        m_cmdQueue0.push_back(&m_turnRot, param);
     }
-    queue->push_back(&m_turnRot, param);
 }
 
 void CharaObj::linerRot(const mm::Vec3& rot, float time, CV_TYPE cvType) {
@@ -4618,6 +4816,23 @@ void CharaObj::setScaleWeapon(float scale) {
     }
 }
 
+void CharaObj::setDispJiji(bool disp) {
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
+        return;
+    }
+    if (disp) {
+        m_flags |= 0x80;
+    } else {
+        m_flags &= ~0x80;
+    }
+    if (m_model != nullptr && m_model->m_modelType == 0) {
+        gf::GfObjAcc acc(m_model->m_handle);
+        if (acc.getBdatId() == 1 && m_model != nullptr) {
+            static_cast<gf::GfEvtModelDriver*>(m_model)->setDispJiji(disp);
+        }
+    }
+}
+
 CharaWpnAsm::~CharaWpnAsm() {}
 
 CharaWpnAsm::CharaWpnAsm() : pad_8(0), m_model(nullptr), m_param(nullptr), m_speed(0.0f), pad_50(1) {}
@@ -5152,7 +5367,7 @@ ObjectEffect::ObjectEffect(const char* name)
     m_mountPos = mm::Vec3::zero;
     m_mountFlag = false;
     m_mountType = (EVT_attachtype)0;
-    m_mountMtx = mm::Mat44::identity;
+    m_mountMtx = mm::Mat44(mm::Mat44::identity);
     pad_150 = false;
     pad_190 = 0;
 }
@@ -5582,33 +5797,35 @@ gf::GF_OBJ_HANDLE* ObjectList::getBladeByDriver(unsigned int driverId) {
 }
 
 Object* ObjectList::createCamera(const char* name, unsigned int id) {
-    Object* result = nullptr;
     if (id < m_counts[1]) {
-        for (Object* obj = m_categories[1]->m_child; obj; obj = obj->m_next) {
-            if (id-- == 0) {
-                result = obj;
-                break;
-            }
+        Object* obj = m_categories[1]->m_child;
+        if (id == 0) {
+            return obj;
         }
-    } else {
-        ObjectCamera* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
-            ObjectCamera(name, id);
-        Object* parent = m_categories[1];
-        if (parent->m_child == nullptr) {
-            parent->m_child = obj;
-        } else {
-            Object* last = parent->m_child;
-            while (last->m_next) {
-                last = last->m_next;
-            }
-            last->m_next = obj;
+        if (obj == nullptr) {
+            return nullptr;
         }
-        m_counts[1]++;
-        mm::mtl::Singleton<BouManager>::getPtr()->m_callbacks.push_back(obj);
-        m_active = obj;
-        result = obj;
+        do {
+            obj = obj->m_next;
+        } while (obj != nullptr && --id != 0);
+        return obj;
     }
-    return result;
+    ObjectCamera* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
+        ObjectCamera(name, id);
+    Object* parent = m_categories[1];
+    if (parent->m_child == nullptr) {
+        parent->m_child = obj;
+    } else {
+        Object* last = parent->m_child;
+        while (last->m_next) {
+            last = last->m_next;
+        }
+        last->m_next = obj;
+    }
+    m_counts[1]++;
+    mm::mtl::Singleton<BouManager>::getPtr()->m_callbacks.push_back(obj);
+    m_active = obj;
+    return obj;
 }
 
 Object* ObjectList::createEffect(const char* name) {
@@ -5631,32 +5848,34 @@ Object* ObjectList::createEffect(const char* name) {
 }
 
 Object* ObjectList::createLight(const char* name, unsigned int id) {
-    Object* result = nullptr;
     if (id < m_counts[3]) {
-        for (Object* obj = m_categories[3]->m_child; obj; obj = obj->m_next) {
-            if (id-- == 0) {
-                result = obj;
-                break;
-            }
+        Object* obj = m_categories[3]->m_child;
+        if (id == 0) {
+            return obj;
         }
-    } else {
-        ObjectLight* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
-            ObjectLight(name, id);
-        Object* parent = m_categories[3];
-        if (parent->m_child == nullptr) {
-            parent->m_child = obj;
-        } else {
-            Object* last = parent->m_child;
-            while (last->m_next) {
-                last = last->m_next;
-            }
-            last->m_next = obj;
+        if (obj == nullptr) {
+            return nullptr;
         }
-        m_counts[3]++;
-        m_active = obj;
-        result = obj;
+        do {
+            obj = obj->m_next;
+        } while (obj != nullptr && --id != 0);
+        return obj;
     }
-    return result;
+    ObjectLight* obj = new (mm::mtl::Singleton<MemoryManager>::getPtr()->m_handle, nullptr, 0)
+        ObjectLight(name, id);
+    Object* parent = m_categories[3];
+    if (parent->m_child == nullptr) {
+        parent->m_child = obj;
+    } else {
+        Object* last = parent->m_child;
+        while (last->m_next) {
+            last = last->m_next;
+        }
+        last->m_next = obj;
+    }
+    m_counts[3]++;
+    m_active = obj;
+    return obj;
 }
 
 void ObjectList::setActivePath(const char* path) {
@@ -5724,9 +5943,11 @@ void ObjectManager::updateCurrent() {
         return;
     }
     m_current = searchScene(m_sceneName.m_str);
-    if (!m_current) {
-        m_current = createScene(m_sceneName.m_str);
+    if (m_current) {
+        m_currentName = m_sceneName;
+        return;
     }
+    m_current = createScene(m_sceneName.m_str);
     if (m_current) {
         m_currentName = m_sceneName;
     }
@@ -5742,6 +5963,55 @@ void ObjectManager::render() {
             m_current->render();
         }
     }
+}
+
+Object* ObjectList::createGfObjPcByWalkID(const char* name, unsigned int walkId, unsigned int a) {
+    if (!(m_flags & 1)) {
+        return createGfObj(name, mm::mtl::Singleton<ObjectPartyList>::getPtr()->getDriver(walkId));
+    }
+    gf::GF_OBJ_HANDLE* handle = mm::mtl::Singleton<ObjectPartyList>::getPtr()->getDriver(walkId);
+    if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+        gf::GfObjAcc acc(handle);
+        return createGfObj(name, static_cast<CHARA_TYPE>(1), acc.getBdatId(), a, 0);
+    }
+    mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+    return createGhost(name);
+}
+
+Object* ObjectList::createGfObjPartyIn(const char* name, CHARA_TYPE type, unsigned int id, unsigned int a,
+                                       unsigned int b) {
+    switch (type) {
+    case 1:
+        if (gf::GfDataDriver::isActivateUnuse(id)) {
+            mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+            return createGhost(name);
+        }
+        break;
+    case 2:
+        if (gf::GfDataBlade::isActivateUnuse(id)) {
+            mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+            return createGhost(name);
+        }
+        break;
+    case 3:
+        if (gf::GfGameManager::isGameTypeIra()) {
+            if (id == 0xe4b) {
+                if (!gf::GfGameUtil::isEnableIraSatahiko()) {
+                    mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+                    return createGhost(name);
+                }
+            } else if (id == 0xe4c) {
+                if (!gf::GfGameUtil::isEnableIraMilto()) {
+                    mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("create ghost charactor[%s]", name);
+                    return createGhost(name);
+                }
+            }
+        }
+        break;
+    default:
+        break;
+    }
+    return createGfObj(name, type, id, a, b);
 }
 
 Object* ObjectManager::createGfObjPcByWalkID(const char* name, unsigned int walkId, unsigned int a) {
@@ -6254,7 +6524,7 @@ const char* DofManager::getAxisName(int axis) {
 float DofManager::calcDistSub(CharaObj* chara, float) {
     mm::Vec3 eye = mm::mtl::Singleton<CamManager>::getPtr()->m_interfaces[0]->m_eye;
     mm::Vec3 tar = mm::mtl::Singleton<CamManager>::getPtr()->m_interfaces[0]->m_target;
-    mm::Vec3 vec = chara->m_pos + mm::Vec3(0.0f, chara->pad_1730, 0.0f) - eye;
+    mm::Vec3 vec = chara->m_pos + mm::Vec3(0.0f, chara->m_eyeHeight, 0.0f) - eye;
     float dist = vec.length();
     vec.normalize();
     mm::Vec3 dir = mm::Vec3(tar) - mm::Vec3(eye);  // the copies give the original's operand order (zkit sweep)
@@ -6737,7 +7007,7 @@ void ResPack::load(mtl::ALLOC_HANDLE handle, const char* name, IResPackEvent* ev
     m_handle = handle;
     m_name = name;
     m_event = event;
-    m_res = fw::RenderResource::request(mm::mtl::Singleton<MemoryManager>::getPtr()->pad_24,
+    m_res = fw::RenderResource::request(mm::mtl::Singleton<MemoryManager>::getPtr()->m_res,
                                         mm::mtl::Singleton<Extend>::getPtr()->evpa(m_name.m_str), 0);
     m_func = &ResPack::func_loading;
 }
@@ -6752,7 +7022,21 @@ void ResPackManager::load(mtl::ALLOC_HANDLE handle, const char* name, IResPackEv
 // form gives yet, while the copies Singleton<ResManager>::getPtr inlines (EffectPlayEva::update) match this one
 ResPackManager::ResPackManager() {}
 
-ResManager::ResManager() : pad_0x18(0), pad_0x10b8(0), pad_0x10bc(0) {}
+ResManager::ResManager() : m_reserved18(0), m_loadingCount(0), m_debugScroll(0) {}
+
+void ResManager::clear() {
+    for (Item** it = m_entries.begin(); it != m_entries.end(); ++it) {
+        Item* item = *it;
+        if (item->m_res != nullptr && item->m_res->m_RefCount == 1) {
+            mm::mtl::PtrSingleton<gf::GfAssetManager>::sys()->releaseRefResource(item->m_data);
+        }
+        delete item;
+    }
+    m_entries.clear();
+    m_packManager.clear();
+    m_loadingCount = 0;
+    m_debugScroll = 0;
+}
 
 void ResManager::update() {
     if (m_packManager.isLoading()) {
@@ -6763,7 +7047,7 @@ void ResManager::update() {
 }
 
 void ResManager::loadPack(const char* name) {
-    m_packManager.load(mm::mtl::Singleton<MemoryManager>::getPtr()->pad_24, name, this);
+    m_packManager.load(mm::mtl::Singleton<MemoryManager>::getPtr()->m_res, name, this);
 }
 
 void ResManager::load(const char* name, IResEvent* event, bool packOnly) {
@@ -6778,7 +7062,7 @@ void ResManager::load(const char* name, IResEvent* event, bool packOnly) {
             Item(name, event, packOnly, static_cast<RES_RESULT_TYPE>(0), nullptr, 0, false);
         m_entries.push_back(item);
     }
-    pad_0x10b8++;
+    m_loadingCount++;
 }
 
 void ResManager::OnPackEvent(const IResPackEvent::PARAM& param) {
@@ -6881,12 +7165,14 @@ void AlphaManager::render() {
         fw::debug::drawFontColor(mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
         fw::debug::drawFont(0xD7, 0x91, "ALPHA");
         fw::debug::drawFont(0x230, 0x91, "TOTAL %d", m_objs.size());
+        int y = 0xAA;
         for (unsigned long i = 0; i < m_objs.size(); i++) {
-            m_objs.begin()[i]->draw(0xE6, 0xAA + i * 20);
+            m_objs.begin()[i]->draw(0xE6, y);
             if (i > 40) {
-                fw::debug::drawFont(0x244, 0xC3 + i * 20, "and more..");
+                fw::debug::drawFont(0x244, y + 0x19, "and more..");
                 return;
             }
+            y += 20;
         }
     }
 }
@@ -7976,6 +8262,20 @@ void ScriptCamFollowPos::doit(const event::Param& param) {
     }
 }
 
+void ScriptCamFollowPos::undo(const event::Param&) {
+    ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
+    if (obj != 0) {
+        CamObj* cam = obj->m_cam;
+        bool follow = m_prevFollow;
+        cam->changeActive(&cam->m_hands);
+        if (follow) {
+            cam->m_hands.m_flags |= 1;
+        } else {
+            cam->m_hands.m_flags &= ~1;
+        }
+    }
+}
+
 void ScriptCamFollowTar::doit(const event::Param& param) {
     ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
     if (obj != 0) {
@@ -7984,6 +8284,20 @@ void ScriptCamFollowTar::doit(const event::Param& param) {
         m_prevFollow = (cam->m_hands.m_flags & 1) != 0; // bit 0 (the position flag) here too, as the original reads it
         bool follow = param.val(0).getBool();
         cam = obj->m_cam;
+        cam->changeActive(&cam->m_hands);
+        if (follow) {
+            cam->m_hands.m_flags |= 2;
+        } else {
+            cam->m_hands.m_flags &= ~2;
+        }
+    }
+}
+
+void ScriptCamFollowTar::undo(const event::Param&) {
+    ObjectCamera* obj = static_cast<ObjectCamera*>(mm::mtl::Singleton<ObjectManager>::getPtr()->getActive(3));
+    if (obj != 0) {
+        CamObj* cam = obj->m_cam;
+        bool follow = m_prevFollow;
         cam->changeActive(&cam->m_hands);
         if (follow) {
             cam->m_hands.m_flags |= 2;
@@ -8241,7 +8555,7 @@ void TextCaption::render() {
 // 2.0.0's initializers; Switch 2 also zeroes the window timers and the bytes after the character (the order of the
 // two address computations differs from the original's: scheduling)
 TextManager::TextManager()
-    : m_flags(0), pad_14(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {
+    : m_flags(0), m_dispFlags(0), pad_3c4(0), pad_3c8(0), pad_5c8(0), pad_5e0(0), pad_600(0), pad_5d0(0) {
     memset(&m_lifeMax, 0, 0x2d);
     memset(pad_5d8, 0, 0x8);
 }
@@ -8264,6 +8578,40 @@ void TextManager::clear() {
     m_window.m_name = "";
     m_window.m_flags = 0;
     init();
+}
+
+void TextManager::render() {
+    if (!(m_dispFlags & 1)) {
+        return;
+    }
+    m_caption.render();
+    m_window.render();
+    if (m_flags & 0x80) {
+        int y = ml::DevGraph::getRootHeight() - 0xe6;
+        fw::debug::drawSquare2D(mm::Rect<int>(0xfa, y, 0x212, 0x19), mm::Col4(0.0f, 0.0f, 0.0f, 0.25f));
+        fw::debug::drawLineSquare2D(mm::Rect<int>(0xfa, y, 0x212, 0x19), mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
+        y += 5;
+        if (m_delay >= 0.0f) {
+            fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 1.0f, 1.0f));
+        } else {
+            fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 0.5f, 1.0f));
+        }
+        fw::debug::drawFont(0x104, y, "delay(%.1f / %.1f)", fmaxf(m_delay, 0.0f), fmaxf(m_delayMax, 0.0f));
+        if (m_delay >= 0.0f || m_life < -m_delayBack) {
+            fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 0.5f, 1.0f));
+        } else {
+            fw::debug::drawFontColor(mm::Col4(1.0f, 1.0f, 1.0f, 1.0f));
+        }
+        fw::debug::drawFont(0x19a, y, "life(%.1f / %.1f)", fmaxf(m_life, 0.0f), fmaxf(m_lifeMax, 0.0f));
+        if (m_delayBack < 0.0f && m_life < -m_delayBack) {
+            fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 1.0f, 1.0f));
+        } else if (m_delayBack > 0.0f && m_life < 0.0f) {
+            fw::debug::drawFontColor(mm::Col4(1.0f, 0.5f, 0.5f, 1.0f));
+        } else {
+            fw::debug::drawFontColor(mm::Col4(0.5f, 0.5f, 0.5f, 1.0f));
+        }
+        fw::debug::drawFont(0x230, y, "delayBack(%.1f)", m_delayBack);
+    }
 }
 
 void TextManager::OnEventProc(event::MSG_TYPE msg) {
@@ -8653,6 +9001,57 @@ void SkipManager::setSkipVolume(bool skip) {
     }
 }
 
+inline void SkipManager::clear() {
+    m_flags = 0;
+    m_endFrame = -1.0f;
+}
+
+inline void SkipManager::update() {
+    if ((m_flags & 1) && m_endFrame >= 0.0f &&
+        m_endFrame <= mm::mtl::Singleton<FrameManager>::getPtr()->getFrame()) {
+        if (m_flags & 1) {
+            m_flags &= ~1;
+        }
+    }
+}
+
+inline void SkipManager::tail() {
+    if ((m_flags & 1) && m_endFrame >= 0.0f &&
+        m_endFrame <= mm::mtl::Singleton<FrameManager>::getPtr()->getFrame()) {
+        m_flags &= ~1;
+    }
+}
+
+void SkipManager::OnEventProc(event::MSG_TYPE msg) {
+    switch (msg) {
+    case 1:
+        clear();
+        break;
+    case 2:
+        if (m_flags & 1) {
+            m_flags &= ~1;
+        }
+        if (m_flags & 2) {
+            setSkipVolume(false);
+        }
+        clear();
+        break;
+    case 12:
+        if (m_flags & 4) {
+            m_flags &= ~4;
+        }
+        break;
+    case 14:
+        update();
+        break;
+    case 18:
+        tail();
+        break;
+    default:
+        break;
+    }
+}
+
 bool UIManager::execFieldSkill(unsigned int id, bool& result) {
     if (!(m_openFlags & 0x8)) {
         m_fieldSkillResult = gf::GfGameUtil::evalSumFs(id, 0);
@@ -8720,19 +9119,19 @@ bool UIManager::openRewardUI(unsigned int id) {
         opened = gf::GfMenuObjBalloon::openGetItem(m_rewardContext, param);
         m_openFlags |= 0x80;
     }
-    if (!opened || m_rewardContext->isTerm()) {
-        mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), false);
-        m_openFlags &= ~0x80;
-        if (m_rewardContext != nullptr) {
-            m_rewardContext->release();
-            m_rewardContext = nullptr;
-        }
-        return true;
+    if (opened && !m_rewardContext->isTerm()) {
+        mm::mtl::Singleton<SkipManager>::getPtr()->skip(false, 0.0f);
+        mm::mtl::Singleton<SkipManager>::getPtr()->setSkipVolume(false);
+        mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), true);
+        return false;
     }
-    mm::mtl::Singleton<SkipManager>::getPtr()->skip(false, 0.0f);
-    mm::mtl::Singleton<SkipManager>::getPtr()->setSkipVolume(false);
-    mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), true);
-    return false;
+    mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(9), false);
+    m_openFlags &= ~0x80;
+    if (m_rewardContext != nullptr) {
+        m_rewardContext->release();
+        m_rewardContext = nullptr;
+    }
+    return true;
 }
 
 void UIManager::openBladeNameUI() {
@@ -8847,17 +9246,14 @@ void UIManager::endStaffroll() {
 
 bool UIManager::startNewGameWait() {
     if (!mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(12)) {
-        unsigned int flags = m_openFlags;
-        if (!(flags & 0x40000)) {
-            flags |= 0x40000;
-            m_openFlags = flags;
+        if (!(m_openFlags & 0x40000)) {
+            m_openFlags |= 0x40000;
         }
-        FrameManager* frame = mm::mtl::Singleton<FrameManager>::getPtr();
-        if (!(flags & 0x80000)) {
-            frame->pause(static_cast<FrameManager::PAUSE_TYPE>(18), true);
+        if (!(m_openFlags & 0x80000)) {
+            mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(18), true);
             return false;
         }
-        frame->pause(static_cast<FrameManager::PAUSE_TYPE>(18), false);
+        mm::mtl::Singleton<FrameManager>::getPtr()->pause(static_cast<FrameManager::PAUSE_TYPE>(18), false);
         m_openFlags &= ~0x40000;
     }
     return true;
@@ -9054,6 +9450,9 @@ void ModelObj::OnResEvent(const IResEvent::PARAM& param) {
     }
     if (!(m_flags & 0xc) && m_desc.mdo.data != nullptr) {
         setupModel(m_desc);
+        if (ml::DevGraph::fn_7100B871A0() >= 60) {
+            m_flags |= 0x10;
+        }
     }
 }
 
@@ -9239,6 +9638,16 @@ EffectObj::~EffectObj() {
     m_ctrl.destroy();
 }
 
+void EffectObj::stop() {
+    m_cmdQueue.erase(&m_playEff);
+    if (mm::mtl::Singleton<EffectManager>::getPtr()->m_flags & 1) {
+        m_ctrl.kill();
+    } else {
+        m_ctrl.dead();
+    }
+    m_ctrl.destroy();
+}
+
 void EffectObj::moveTo(const mm::Vec3& pos, float time, CV_TYPE type) {
     if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkipFast()) {
         return;
@@ -9299,11 +9708,13 @@ EffectRes::~EffectRes() {
 
 void EffectRes::OnResEvent(const IResEvent::PARAM& param) {
     if (param.m_type == 3) {
-        m_pack = fw::EffectPack::createFromMemory(param.m_data, param.m_size, param.m_name, false);
-        m_flags &= ~1;
-        return;
+        const char* name = param.m_name;
+        void* data = param.m_data;
+        unsigned int size = param.m_size;
+        m_pack = fw::EffectPack::createFromMemory(data, size, name, false);
+    } else {
+        m_pack = nullptr;
     }
-    m_pack = nullptr;
     m_flags &= ~1;
 }
 
@@ -9456,10 +9867,18 @@ void SeamlessManager::render() {
     }
 }
 
-SeamlessManager::FirstKey::FirstKey(const char* name, const PosAxis& pos, const mm::Vec3& value) {
-    m_name = name;
-    m_pos = pos;
-    m_value = value;
+void SeamlessManager::addFirstSeamPoint(const char* name, const PosAxis& pos) {
+    for (FirstKey* it = m_firstKeys.begin(); it != m_firstKeys.end(); ++it) {
+        if (strcmp(it->m_name.m_str, name) == 0) {
+            it->m_pos = pos;
+            it->m_value =
+                mm::mtl::Singleton<DataManager>::getPtr()->axis2pos(pos.m_type, pos.m_value.x, pos.m_value.y, pos.m_value.z);
+            return;
+        }
+    }
+    m_firstKeys.push_back(FirstKey(
+        name, pos,
+        mm::mtl::Singleton<DataManager>::getPtr()->axis2pos(pos.m_type, pos.m_value.x, pos.m_value.y, pos.m_value.z)));
 }
 
 void SeamlessManager::addSeamPoint(float frame, const PosAxis& pos) {
@@ -10006,7 +10425,7 @@ void SeqManager::OnEventProc(event::MSG_TYPE msg) {
         end();
         break;
     case 12:
-        m_endWait.pad_8 = 1;
+        m_endWait.m_ready = true;
         break;
     case 15:
         m_cmdQueue.update();
@@ -10130,7 +10549,7 @@ void DataManager::OnEventProc(event::MSG_TYPE msg) {
 
 
 MemoryManager::MemoryManager()
-    : m_flags(0), m_reserved14(0), m_sizeType(0), m_static(), m_handle(), pad_24(), m_motstm(), m_sizes(), m_txtbufs(),
+    : m_flags(0), m_reserved14(0), m_sizeType(0), m_static(), m_handle(), m_res(), m_motstm(), m_sizes(), m_txtbufs(),
       m_reserved1048(0), m_reserved1050(0), m_frame(0) {}
 
 }  // namespace event
@@ -11080,6 +11499,18 @@ void LightManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
+void LightManager::update() {
+    if (m_offScrLights[1] != nullptr && m_offScrLights[1]->isPlaying()) {
+        mm::mtl::Singleton<CamManager>::getPtr();
+    }
+    if (m_offScrLights[2] != nullptr && m_offScrLights[2]->isPlaying()) {
+        mm::mtl::Singleton<CamManager>::getPtr();
+    }
+    if (m_offScrLights[3] != nullptr && m_offScrLights[3]->isPlaying()) {
+        mm::mtl::Singleton<CamManager>::getPtr();
+    }
+}
+
 // 1.0.0's OutsiderField::clear
 inline void OutsiderField::clear() {
     m_type = static_cast<TYPE>(1);
@@ -11097,6 +11528,25 @@ inline void OutsiderManager::clear() {
     m_field.clear();
     m_flags = 0;
     m_tgtType = static_cast<OBJ_TYPE>(0);
+}
+
+void OutsiderManager::updateSub(bool enable, gf::GF_OBJ_HANDLE* handle) {
+    gf::GfComTransform* trans =
+        gf::GfObjUtil::getObj(handle)->getComponent<gf::GfComTransform>(gf::GFCOM_SLOT_TRANSFORM);
+    if (!enable) {
+        mm::mtl::Singleton<AlphaManager>::getPtr()->setAlpha(handle, static_cast<ALPHA_ATTR>(0), 1.0f, 1.0f);
+        return;
+    }
+    gf::GfObjAcc acc(handle);
+    float alpha = acc.getAlphaEvent();
+    const mm::Vec3& pos = trans->getPosition();
+    if (m_field.m_type >= 1 && !(m_field.m_hitRate <= 0.0f) &&
+        (m_field.m_hitPos - pos).lengthSqXZ() < m_field.m_hitRate * m_field.m_hitRate) {
+        alpha = fmaxf(alpha - 0.1f, 0.0f);
+    } else {
+        alpha = fminf(alpha + 0.1f, 1.0f);
+    }
+    mm::mtl::Singleton<AlphaManager>::getPtr()->setAlpha(handle, static_cast<ALPHA_ATTR>(0), alpha, 1.0f);
 }
 
 void OutsiderManager::update(bool enable) {
@@ -11374,6 +11824,21 @@ void OutsiderManager::OnEventProc(event::MSG_TYPE msg) {
     }
 }
 
+mm::Vec3 RandUtil::getEyePos(gf::GF_OBJ_HANDLE* handle) {
+    ObjectList* scene = mm::mtl::Singleton<ObjectManager>::getPtr()->m_current;
+    if (scene != nullptr && scene->m_categories[0] != nullptr) {
+        for (Object* obj = scene->m_categories[0]->m_child; obj != nullptr; obj = obj->m_next) {
+            if (obj->m_type == 2) {
+                CharaObj* chara = static_cast<ObjectChara*>(obj)->m_chara;
+                if (chara->m_gfHandle == handle) {
+                    return mm::Vec3(chara->m_pos.x, chara->m_pos.y + chara->m_eyeHeight, chara->m_pos.z);
+                }
+            }
+        }
+    }
+    return mm::Vec3::zero;
+}
+
 Object* RandUtil::searchByID(int id) {
     {
         ObjectList* scene = mm::mtl::Singleton<ObjectManager>::getPtr()->m_current;
@@ -11511,6 +11976,48 @@ VoicePlayer::VoicePlayer()
       m_nowHandle(fw::SoundManager::kNoHandle), m_event(nullptr) {}
 
 VoiceOneShoter::VoiceOneShoter() : m_flags(0) {}
+
+bool VoiceOneShoter::play(const char* name, float volume) {
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkip()) {
+        return true;
+    }
+    bool paused = (m_flags & 1) != 0;
+    fw::SoundManager::Handle handle = mm::mtl::PtrSingleton<fw::SoundManager>::sys()->playVoice(
+        name, volume, false, static_cast<fw::SoundCategory>(11));
+    mm::mtl::PtrSingleton<fw::SoundManager>::sys()->pause(handle, false, 0.0f);
+    if (handle == fw::SoundManager::kNoHandle) {
+        return false;
+    }
+    while (m_handles.size() >= m_handles.capacity()) {
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopVoice(m_handles[0], 1.0f / 3.0f);
+        m_handles.erase(m_handles.begin());
+    }
+    if (paused) {
+        mm::mtl::PtrSingleton<fw::SoundManager>::sys()->pause(handle, true, 0.0f);
+    }
+    m_handles.push_back(handle);
+    return true;
+}
+
+void VoiceOneShoter::update() {
+    if (m_handles.empty()) {
+        return;
+    }
+    while (!m_handles.empty()) {
+        if (mm::mtl::PtrSingleton<fw::SoundManager>::sys()->isPlaying(*m_handles.begin())) {
+            break;
+        }
+        m_handles.erase(m_handles.begin());
+    }
+    if (mm::mtl::Singleton<SkipManager>::getPtr()->isSkip()) {
+        for (unsigned int i = 0; i < m_handles.size(); i++) {
+            mm::mtl::PtrSingleton<fw::SoundManager>::sys()->pause(m_handles[i], false, 0.0f);
+            mm::mtl::PtrSingleton<fw::SoundManager>::sys()->stopVoice(m_handles[i], 1.0f / 3.0f);
+        }
+        m_handles.clear();
+        m_flags = 0;
+    }
+}
 
 VoiceManager::VoiceManager() : m_flags(0), pad_14(0) {}
 
@@ -11710,6 +12217,23 @@ inline void CsSndManager::clear() {
     m_flags = 0;
 }
 
+void CsSndManager::makePath(mm::mtl::FixStr<256>& out, const char* name) {
+    out.format("/stream/cs/%s/%s", fw::LangUtil::getVoiceFolder(), name);
+    if (strcmp(name, "bf09170100") != 0 && strcmp(name, "bf09370100") != 0 &&
+        strcmp(name, "bf10430100") != 0 && strcmp(name, "bf10440100") != 0 &&
+        strcmp(name, "bf10460100") != 0) {
+        return;
+    }
+    mm::mtl::Singleton<StatusManager>::getPtr();
+    if (gf::GfGameFlag::getLocal(1, 0x89fb) != 0) {
+        out += "_s";
+        mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("call HIKARI cssnd");
+    } else {
+        out += "_h";
+        mm::mtl::Singleton<DebugManager>::getPtr()->playMessage("call HOMURA cssnd");
+    }
+}
+
 void CsSndManager::update() {
     if (m_flags & 2) {
         if (!mm::mtl::PtrSingleton<fw::SoundManager>::sys()->isPlaying(m_bgmHandle1)) {
@@ -11851,7 +12375,7 @@ void Manager::update() {
     if (m_flags & 1) {
         SeqManager* seq = mm::mtl::Singleton<SeqManager>::getPtr();
         if (!seq->m_cmdQueue.empty() && seq->m_cmdQueue.m_items[0].m_cmd == &seq->m_endWait &&
-            mm::mtl::Singleton<ResManager>::getPtr()->pad_0x10b8 <= 0) {
+            mm::mtl::Singleton<ResManager>::getPtr()->m_loadingCount <= 0) {
             sendMessage(static_cast<MSG_TYPE>(12));
             sendMessage(static_cast<MSG_TYPE>(13));
             clearPlay();
@@ -12162,6 +12686,44 @@ int SeqManager::end::update(const ICmd::Param& param) {
     return true;
 }
 
+int SeqManager::end_wait::update(const ICmd::Param& param) {
+    if (param.m_frame <= 0) {
+        mm::mtl::Singleton<ObjectManager>::getPtr()->clear();
+        mm::mtl::Singleton<MdlstmManager>::getPtr()->clear();
+        gf::GfScriptManager::destroyScript(2);
+        gf::GfEvent::callEventPlay(static_cast<gf::GEV>(8), param.m_param.val(1).getS32());
+        SeqManager* manager = static_cast<SeqManager*>(param.m_param.val(0).getUserdata());
+        manager->m_seqName = "end wait";
+        m_waitFrame = 0;
+    }
+    if (!m_ready) {
+        m_waitFrame = param.m_frame + 1;
+        return 0;
+    }
+    if (!gf::GfScriptManager::isScriptFinish(2) && gf::GfScriptManager::isScriptActive(2)) {
+        m_waitFrame = param.m_frame + 1;
+        return 0;
+    }
+    MemoryManager* mem = mm::mtl::Singleton<MemoryManager>::getPtr();
+    if (mem->m_motstm.m_handle != 0) {
+        mtl::MemoryInfo info;
+        mtl::MemManager::getMemoryInfo(mem->m_motstm, &info);
+        if (info.m_footerCount != 0) {
+            m_waitFrame = param.m_frame + 1;
+            return 0;
+        }
+    }
+    if (mem->m_res.m_handle != 0) {
+        mtl::MemoryInfo info;
+        mtl::MemManager::getMemoryInfo(mem->m_res, &info);
+        if (info.m_footerCount != 0) {
+            m_waitFrame = param.m_frame + 1;
+            return 0;
+        }
+    }
+    return param.m_frame >= m_waitFrame + 2;
+}
+
 int SeqManager::end_areajump::update(const ICmd::Param& param) {
     if (param.m_frame <= 0) {
         gf::GfMapjumpInfo info(param.m_param.val(1).getS32());
@@ -12191,7 +12753,10 @@ int SeqManager::end_fadewait::update(const ICmd::Param& param) {
         SeqManager* manager = static_cast<SeqManager*>(param.m_param.val(0).getUserdata());
         manager->m_seqName = "exec fadewait";
     }
-    return !mm::mtl::Singleton<FadeManager>::getPtr()->isFading();
+    if (mm::mtl::Singleton<FadeManager>::getPtr()->isFading()) {
+        return 0;
+    }
+    return 1;
 }
 
 int SeqManager::end_fadein::update(const ICmd::Param& param) {
@@ -12240,6 +12805,25 @@ int SeqManager::start_change::update(const ICmd::Param& param) {
         }
     }
     return true;
+}
+
+int SeqManager::end_change::update(const ICmd::Param& param) {
+    if (param.m_frame <= 0) {
+        m_done = false;
+        SeqManager* manager = static_cast<SeqManager*>(param.m_param.val(0).getUserdata());
+        manager->m_seqName = "end change";
+    }
+    if (!mm::mtl::Singleton<SkipManager>::getPtr()->isSkip() && !m_done) {
+        mm::mtl::Singleton<FadeManager>::getPtr()->playEventSkip(false, 30);
+        m_done = true;
+    }
+    int id = param.m_param.val(1).getS32();
+    if (id != 0 && !mm::mtl::Singleton<DebugManager>::getPtr()->testFlag(4)) {
+        if (!mm::mtl::Singleton<StatusManager>::getPtr()->changeFromBdat(id)) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 int SeqManager::start_env_seam::update(const ICmd::Param& param) {
@@ -12494,7 +13078,7 @@ void StmPackHeader::create(mtl::ALLOC_HANDLE, const char* name) {
         m_res->release();
         m_res = nullptr;
     }
-    m_res = fw::RenderResource::request(mm::mtl::Singleton<MemoryManager>::getPtr()->pad_24, name, 0);
+    m_res = fw::RenderResource::request(mm::mtl::Singleton<MemoryManager>::getPtr()->m_res, name, 0);
 }
 
 StmPackData::StmPackData() : pad_8(0), pad_90(nullptr) {}
@@ -12668,6 +13252,7 @@ bool StmPackMemory::isFailure() const {
 #include "gf/GfGameUtil.h"
 #include "classes/gf/GfComTransform.h"
 #include "classes/gf/GfObj.h"
+#include "classes/gf/GfObjSetup.h"
 #include "classes/gf/GfComAsm.h"
 #include "classes/gf/GfPause.h"
 #include "classes/gf/GfGameParty.h"

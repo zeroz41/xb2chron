@@ -204,7 +204,7 @@ static int fn_710074F830(VMThread* th, void* unused, unsigned long ocId) {
     VMData ret;
     ret.type = VMDATA_OC;
     ret.hi = ocId;
-    ret.v.obj = reinterpret_cast<void*>(static_cast<unsigned long>(handle));
+    ret.v.id = handle;
     vmRetValSet(th, &ret);
     return 1;
 }

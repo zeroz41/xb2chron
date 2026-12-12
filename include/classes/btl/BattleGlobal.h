@@ -231,6 +231,7 @@ public:
     // each "Driver" 17-25
     void InitializeNormalAttackArtsID();
     void InitializeIraTalentArtsID();
+    void InitializeElementalComboFlowData();
     unsigned short GetIraTalentArtsID(unsigned int id) const;  // pad_8374[id - 17]; PlayerParameter::InitializeArtsPalette
     const ELEMENTAL_COMBO_FLOW_DATA& GetElementalComboFlowDataFast(int id) const;  // the flow entry, no range check
     // the elements (bit element) of the final steps (stage above 2) reachable from step id through the children
@@ -286,7 +287,7 @@ public:
         unsigned int attr : 5;  // SetAttackAttr/GetAttackAttr; 9 when created, read as none (-1)
         unsigned int hitCount : 7;  // AddAttackDamage counts each further hit
         unsigned int : 19;
-        unsigned int pad_bit58 : 6;  // 1 when created
+        unsigned int m_initFlag : 6;  // 1 when created (the name is not the original's)
         unsigned int : 0;  // the flags below are a storage unit of their own (32-bit loads, no 64-bit one)
         bool justDistanceAttack : 1;  // SetJustDistanceAttack/IsJustDistanceAttack
         bool resistantBreakDamageEnd : 1;  // SetResistantBreakDamageEnd; IsEnableResistantBreakDamage while clear
@@ -296,19 +297,19 @@ public:
         bool damageRateChanged : 1;  // AddDamageRate/MulDamageRate set it when asked; GetDamageRate reports it
         bool endDropHealPot2 : 1;  // SetEndDropHealPot2/IsEndDropHealPot2
         bool endCriticalRecastEnhance : 1;  // SetCriticalRecastEnhanceEnd/IsEndCriticalRecastEnhance
-        bool pad_bit8 : 1;
-        bool pad_bit9 : 1;
-        bool pad_bit10 : 1;
-        bool pad_bit11 : 1;
+        bool m_futureViewSuccess : 1;  // the name is not the original's
+        bool m_futureViewCalc : 1;     // the name is not the original's
+        bool m_achieveBackAttack : 1;  // the name is not the original's
+        bool m_talentMinochiAttack : 1;  // the name is not the original's
         bool angryArtsAttack : 1;  // SetAngryArtsAttack/IsAngryArtsAttack
         bool updated : 1;  // set by every lookup
         unsigned int : 2;
         unsigned char : 0;  // 16-bit flags, then a byte of flags of its own (16- and 8-bit stores)
         bool enableAddElementalBall : 1;  // SetEnableAddElementalBall/IsEnableAddElementalBall, set when created
         bool validAttackRange : 1;  // SetValidAttackRange/IsValidAttackRange, set when created
-        bool pad_bit18 : 1;
-        bool pad_bit19 : 1;
-        unsigned char pad_bit20 : 4;
+        bool m_attackSE0 : 1;  // the name is not the original's
+        bool m_attackSE1 : 1;  // the name is not the original's
+        unsigned char m_attackSEPad : 4;  // the name is not the original's
         unsigned char charaIndex;  // CharacterManager's index of the attacker (SearchCharacter)
     };
 
@@ -387,9 +388,9 @@ public:
     ShakeCameraManager* m_shakeCamera;  // ApplyBattleCameraAdjustment (the name is not the original's)
     // the button challenge in progress (the destructor destroys it in place; the name is not the original's)
     ButtonChallenge m_buttonChallenge;
-    // the debuff mask: bit n - 1 for buff n (CharacterParameter::CheckDebuff walks it with IsBuff; meaning
-    // otherwise unknown)
-    unsigned long pad_778;
+    // the debuff mask: bit n - 1 for buff n (CharacterParameter::CheckDebuff walks it with IsBuff; the name is
+    // not the original's)
+    unsigned long m_debuffMask;  // 0x778 (the name is not the original's)
     // an enemy that joined through a link (NotifyLinkJoinBattle; the names are not the original's)
     struct LinkJoinEnemy {
         gf::GF_OBJ_HANDLE* handle;
@@ -407,12 +408,12 @@ public:
     ::mm::mtl::FixedVector<SpecialEffect, 1> m_specialEffect;
     // a fixed vector the destructor clears (element type unknown: only its byte size, 0x90, is known)
     ::mm::mtl::FixedVector<unsigned int, 36> pad_818;
-    unsigned int pad_8b0;  // NotifyMapChange clears it (meaning unknown)
+    unsigned int m_mapChangeFlags;  // 0x8b0: NotifyMapChange clears it (the name is not the original's)
     unsigned char pad_8b4[0x4];
     // the slow-motion requests (the name is not the original's)
     ::mm::mtl::FixedVector<SLOW_PROC_DATA, 20> m_slowProc;
-    float pad_a50;  // Utility::IsPause holds while it is <= 0
-    unsigned char pad_a54[0x4];
+    float m_timeScale;  // 0xa50: Utility::IsPause holds while it is <= 0 (the name is not the original's)
+    float m_initScale;  // BattleGlobal::Initialize sets it to 1.0f (the name is not the original's)
     unsigned int m_nextSlowId;  // RegisterSlow's next id, never 0 (the name is not the original's)
     unsigned char pad_a5c[0x40];
     // PlayerParameter::BattleStart copies it into CharacterParameter's pad_20; meaning unknown
@@ -443,7 +444,7 @@ public:
     float m_partyGaugeRate;
     float pad_5c20;  // param 7
     float pad_5c24;  // param 8
-    float pad_5c28;  // param 9
+    float m_chainDamageRateScale;  // 0x5c28: param 9 (the name is not the original's)
     float pad_5c2c;  // param 10, as is
     // SetupDifficultyData derives the next ones from pad_5c04 (constants when it is below 1)
     float pad_5c30;
@@ -607,7 +608,8 @@ public:
     float pad_5dc0;  // IsOCGOrder tests it for >= 0
     unsigned char pad_5dc4[0x14];
     float pad_5dd8;  // Utility::SetBattleEndEnemyCall stores it
-    unsigned char pad_5ddc[0x16];
+    float m_minMoveY;  // BattleCharacter::ModifyMoveData clamps m_moveData.y up to it (the name is not the original's)
+    unsigned char m_unusedBattleWaitTail[0x12];
     // Utility::AI_EnemyKillNum returns it (the name is not the original's)
     unsigned short m_enemyKillNum;
     // each normal attack's arts id by [character][weapon][combo step]; row 0 is the default (GetNormalAttackArtsID;
@@ -631,7 +633,7 @@ public:
     unsigned char pad_83c3_0 : 1;
     unsigned char pad_83c3_1 : 1;
     unsigned char pad_83c3_2 : 6;
-    unsigned char pad_83c4[0x2];
+    unsigned char m_ocgPartySlot[0x2];  // 0x83c4 (the name is not the original's)
     // the blade change type BattleCharacter::CheckForceExit hands to BladeChangeManager::StartBladeChange (3 while
     // pad_bit36 is set; meaning unknown)
     signed char pad_83c6;
@@ -663,7 +665,7 @@ public:
     unsigned char : 1;
     bool pad_bit12 : 1;  // DeleteElementalComboCamera clears it
     bool pad_bit13 : 1;  // NotifyMapChange sets it (meaning unknown)
-    unsigned char : 1;
+    bool m_disableInvalidSpAttack : 1;  // CheckInvalidSpAttack checks it (the name is not the original's)
     bool pad_bit15 : 1;  // NotifyMapChange clears it (meaning unknown)
     bool pad_bit16 : 1;  // IsKakuseiOrder holds while it is set
     // the awakening (Kakusei) is on: BattleCharacter::IsKakuseiEffect answers for a player character only while it is

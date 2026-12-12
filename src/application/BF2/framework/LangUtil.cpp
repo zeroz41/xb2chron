@@ -39,9 +39,13 @@ static void toFolderLang(ml::LangType& lang) {
 }
 
 void LangUtil::initialize() {
-    ml::LangType device = ml::DevSetting::getLang();
-    toFolderLang(device);
-    LangType lang = static_cast<LangType>(device);
+    LangType lang = static_cast<LangType>(ml::DevSetting::getLang());
+    if (lang == 15) {
+        lang = static_cast<LangType>(6);
+    }
+    if (lang == 16) {
+        lang = static_cast<LangType>(11);
+    }
     m_defaultLang = m_selectLang = lang;
     // the Japanese voices (0) where the language's voice folder is "jp", the others' (1) otherwise
     m_defaultVoice = m_selectVoice = static_cast<LangType>(strcmp(s_folders[1][lang].m_str, "jp") != 0);

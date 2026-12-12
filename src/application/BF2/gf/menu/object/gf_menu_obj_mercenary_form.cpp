@@ -502,13 +502,12 @@ bool GfMenuObjMercenaryForm::seqLeaveBlade(float deltaTime) {
             GfGameVoice::playStop(m_leaveVoice);
             m_leaveVoice = reinterpret_cast<GF_SCOM_HANDLE*>(-1);
         }
-        if (!GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle))) {
+        bool busy = GfMenuObjUtil::isBusyCtrl(GfMenuObjUtil::getCtrlID(image.m_handle));
+        if (!busy) {
             m_seq.addJob(&GfMenuObjMercenaryForm::seqDepartureEnd);
-            done = true;
             m_seqStep = false;
-        } else {
-            done = false;
         }
+        done = !busy;
     }
     return done;
 }
@@ -613,6 +612,19 @@ void GfMenuObjMercenaryForm::FormListener::reciveEvent(const ui::EventData& even
     }
 }
 
+// updateBladeFavoriteAction (inferred name): updates the favorite toggle action hint for blade
+static void fn_71004D5660(unsigned int handle, unsigned int blade) {
+    if (blade == 0) {
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, false);
+    } else {
+        bool valid = GfMenuObjUtil::isValidBlade(blade);
+        GfMenuObjOperationInfo::setActionEnable(handle, 0xC, valid);
+        if (valid) {
+            GfMenuObjOperationInfo::changeText(handle, 0xC, GfDataBlade::isBladeLock(blade));
+        }
+    }
+}
+
 void GfMenuObjMercenaryForm::UnitListener::reciveEvent(const ui::EventData& event, unsigned int handle) {
     ui::UIObjectAcc acc(handle);
     switch (event.m_type) {
@@ -694,11 +706,7 @@ void GfMenuObjMercenaryForm::UnitListener::reciveEvent(const ui::EventData& even
                     GfMenuObjUtil::setBladeFavorite(blade, false);
                     GfMenuObjUtil::playSECommonCancel();
                 }
-                bool valid = GfMenuObjUtil::isValidBlade(blade);
-                GfMenuObjOperationInfo::setActionEnable(handle, 0xC, valid);
-                if (valid) {
-                    GfMenuObjOperationInfo::changeText(handle, 0xC, GfDataBlade::isBladeLock(blade));
-                }
+                fn_71004D5660(handle, blade);
             }
         }
         break;
@@ -868,15 +876,7 @@ void GfMenuObjMercenaryForm::ListListener::reciveEvent(const ui::EventData& even
             m_owner->m_listSelect->setIndex(select);
             m_owner->updateReserveBlade(index);
             unsigned int blade = m_owner->m_listBlades->getContents(index).m_blade;
-            if (blade == 0) {
-                GfMenuObjOperationInfo::setActionEnable(handle, 0xC, false);
-            } else {
-                bool valid = GfMenuObjUtil::isValidBlade(blade);
-                GfMenuObjOperationInfo::setActionEnable(handle, 0xC, valid);
-                if (valid) {
-                    GfMenuObjOperationInfo::changeText(handle, 0xC, GfDataBlade::isBladeLock(blade));
-                }
-            }
+            fn_71004D5660(handle, blade);
             if (prev != -1 && index != prev) {
                 GfMenuObjUtil::playSECommonCursor();
             }
@@ -1694,6 +1694,18 @@ bool GfMenuObjMercenaryForm::seqDepartureStart(float deltaTime) {
     m_voice = SCOM_FIELD_VOICE::createMercenariesLeader(GfMenuReference::getReferenceBladeID(0));
     m_voiceStopped = false;
     return true;
+}
+
+void GfMenuObjMercenaryForm::addUnitBladeList(unsigned int blade) {
+    if (chkUnitBladeList(blade)) {
+        return;
+    }
+    MenuBladeInfo info;
+    info.m_blade = blade;
+    info.m_creator = GfDataBlade::getCreator(blade);
+    m_unitBlades->addContents(info);
+    updateBladeCount(false, true);
+    SCOM_FIELD_VOICE::createMercenariesIn(info.m_blade);
 }
 
 bool GfMenuObjMercenaryForm::seqApperBlade(float deltaTime) {

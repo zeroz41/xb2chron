@@ -45,8 +45,9 @@ public:
         unsigned short m_reactionPercent = 0;  // 0xC: "ReactionPercent"
         unsigned short m_reactionMot = 0;      // 0xE: "ReactionMot"
         unsigned short m_battleReaction = 0;   // 0x10: "BattleReaction"
-        ScenarioFlagCond m_scenarioFlag;       // 0x12: "ScenarioFlagMin"/"ScenarioFlagMax"
-        QuestFlagCond m_questFlag;             // 0x16: "QuestFlag"/Min/Max
+        unsigned short m_missionId = 0;        // 0x12: "MissionID"
+        ScenarioFlagCond m_scenarioFlag;       // 0x14: "ScenarioFlagMin"/"ScenarioFlagMax"
+        QuestFlagCond m_questFlag;             // 0x18: "QuestFlag"/Min/Max
         TimeCond m_timeRange;                  // 0x20: "TimeRange"
         // squared "Visible_XZ"/"Visible_Y" and "Invisible_XZ"/"Invisible_Y" (each at least the visible one + 1):
         // isPopDistCondMatched and updatePopDepopCond inline DistHvCond::isMatch on them
@@ -87,6 +88,7 @@ public:
     };
     // inline (no symbol in 1.0.0 or 3.0.1): GmkMob's destructor runs dispose again after its own dispose; the
     // members' destructors then empty m_popInfo's id list
+    GmkMobInsts();
     ~GmkMobInsts() {
         dispose();
     }
@@ -108,7 +110,7 @@ public:
     // inline (no symbol; GmkMob::onGobEvent and GmkRoutedMob::onGobEvent): drops a destroyed object from the list
     // (the name is not the original's)
     void removeGobInst(gf::GF_OBJ_HANDLE* handle) {
-        if (m_gobInsts->size() != 0) {
+        if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
             for (gf::GF_OBJ_HANDLE** it = m_gobInsts->begin(); it != m_gobInsts->end(); ++it) {
                 if (*it == handle) {
                     m_gobInsts->erase(it);

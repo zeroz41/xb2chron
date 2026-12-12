@@ -919,5 +919,25 @@ void NdsrSmaaDescriptorHandler::fn_71008EDAB0(const NVNsampler*, int id) {
 
 namespace context {
 
+CGLibSmaa::CGLibSmaa() : m_modeNum(0) {}
+
+CGLibSmaa::~CGLibSmaa() {
+    void* mem = m_pContext->fn_71009277C0();
+    if (mem != nullptr) {
+        ::mtl::MemManager::deallocate(mem, 0, 0);
+    }
+}
+
+CGLibDlss::CGLibDlss() : m_method(0), m_preset(5), m_changed(false), m_pStorage(nullptr), m_isInit(false) {}
+
+CGLibDlss::~CGLibDlss() {
+    nvnDlssNetworkFinalize(&m_network);
+    if (m_pStorage != nullptr) {
+        ::mtl::MemManager::deallocate(m_pStorage, 0, 0);
+        m_pStorage = nullptr;
+    }
+    m_isInit = false;
+}
+
 }}  // namespace grlib::context
 

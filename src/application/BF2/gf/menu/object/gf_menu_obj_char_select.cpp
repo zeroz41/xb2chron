@@ -35,6 +35,7 @@
 #include "classes/gf/GfGameManager.h"
 #include "classes/gf/GfGameParty.h"
 #include "gf/GfDataBlade.h"
+#include "gf/GfDataDriver.h"
 #include "classes/gf/DataParamAcc.h"
 #include "mm/mtl/FixStr.h"
 #include "gf/GfMenuSequence.h"
@@ -221,6 +222,25 @@ bool GfMenuObjCharSelect::seqStreamWaitStatDr() {
     return true;
 }
 
+int GfMenuObjCharSelect::setFadeOut(unsigned int handle, unsigned int dir) {
+    GfMenuObjUtil::CtrlParam param;
+    if (dir != 0) {
+        param.m_motionLib = "cmn_fade_motion_lr";
+        param.m_motion = dir == 2 ? "fade_out_r_early" : "fade_out_l_early";
+        param.m_setDefault = true;
+        param.m_startFlags = 10;
+        param.m_methods = 0x10000000;
+    } else {
+        param.m_time = GfMenuObjUtil::getPresetCtrlTime(6);
+        param.m_curve = 1;
+        param.m_methods = 2;
+    }
+    param.m_eventId = 2;
+    int ctrl = GfMenuObjUtil::startCtrl(handle, param, nullptr);
+    GfMenuObject::hookCtrlEvent(handle, ctrl);
+    return ctrl;
+}
+
 unsigned int GfMenuObjCharSelect::setCharPosScale(unsigned int kind, unsigned int id, unsigned int slot, bool solo) {
     ui::UIObjectAcc acc(GfMenuObject::getAttachedObject(0x61));
     unsigned int handle = 0;
@@ -347,6 +367,19 @@ bool GfMenuObjCharSelect::seqConfSpecialSelect() {
     }
     m_seq.addJob(&GfMenuObjCharSelect::seqReturn);
     pad_6C0 = false;
+    return true;
+}
+
+bool GfMenuObjCharSelect::chkSubMenuSpec(unsigned int id) {
+    if (GfDataDriver::isDriver(id)) {
+        if (!GfMenuObjUtil::isCustomEnableDriver(id)) {
+            return false;
+        }
+    } else {
+        if (!GfMenuObjUtil::isCustomEnableBlade(id)) {
+            return false;
+        }
+    }
     return true;
 }
 

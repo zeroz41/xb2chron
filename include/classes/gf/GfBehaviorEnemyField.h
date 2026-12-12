@@ -141,10 +141,10 @@ public:
     // the local steer's TIsTargetNotSameSquad<GfComBehaviorEnemy> (the constructor stores its table here)
     unsigned char pad_5260[0x8];
     GfFieldPitchRollController m_pitchRoll;
-    // update counts pad_52a4 up by dt while it is below pad_52a0
-    float pad_52a0;
-    float pad_52a4;
-    unsigned char pad_52a8;
+    // update counts m_elapsedTimer up by dt while it is below m_elapsedTimerLimit (the names are not the original's)
+    float m_elapsedTimerLimit;
+    float m_elapsedTimer;
+    unsigned char m_isTargetable;  // the name is not the original's
     // set when the enemy is where its act type cannot stay (out of water for 1, in it for 0, under it for 2;
     // update), GfComBehaviorEnemy::updateField's state 13 condition
     bool pad_52a9;

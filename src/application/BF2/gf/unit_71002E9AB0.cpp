@@ -139,6 +139,28 @@ void GfArenaUtil::setChallengeOK(SaveChBtl& save, unsigned int id) {
     save.m_rows[id].m_flag3C = 2;
 }
 
+void GfArenaUtil::setupLevelForBattleStart(ArenaChanged& changed, const ArenaBattleStart& start) {
+    changed.m_list38.clear();
+    GfBdatBtl* btl = mm::mtl::PtrSingleton<GfBdatBtl>::sys();
+    unsigned int maxLevel = btl->getBTL_ChBtlMaxLevel(start.m_id);
+    if (maxLevel != 0) {
+        for (unsigned int i = 0; i < 3; i++) {
+            unsigned short driver = GfGameParty::getDriverBdatId(i, PTPOS(0));
+            DataParamAcc acc(3, driver, static_cast<GimmickType>(0));
+            if (acc.isValid()) {
+                unsigned short level = GfDataDriver::getLevel(driver);
+                if (btl->getBTL_ChBtlType(start.m_id) == 3 || maxLevel < GfDataDriver::getLevel(driver)) {
+                    ArenaChanged::Entry38 entry;
+                    entry.m_driver = driver;
+                    entry.m_level = level;
+                    entry.m_challengeLevel = maxLevel;
+                    changed.m_list38.push_back(entry);
+                }
+            }
+        }
+    }
+}
+
 unsigned int GfArenaUtil::getWeaponDamage(const ArenaBattleStart& start, unsigned int blade) {
     DataParamAcc acc(4, blade, static_cast<GimmickType>(0));
     GfBdatBtl* btl = mm::mtl::PtrSingleton<GfBdatBtl>::sys();

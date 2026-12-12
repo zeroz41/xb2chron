@@ -99,7 +99,7 @@ public:
     // 0x68 the constructor copies the setup here; createMdl passes the negation of its 0x44 flag to each new model's
     // setAlwaysTexStm (the name is not the original's)
     ScnSetup m_setup;
-    bool pad_B0;  // the constructor clears it
+    bool m_moved;  // the constructor clears it (was pad_B0)
     unsigned char pad_B1[0x3];
     // 0xB4 the job group the constructor creates and entryAutoExecGrp's; term removes and releases it (the name is
     // not the original's)

@@ -67,7 +67,7 @@ public:
     // 0xf0: update stores BdatInfo::isPopCondMatched's answer here and acts when it changes; debugDraw draws only
     // while it is set (the name is not the original's)
     bool m_popCondMatched = false;
-    unsigned char pad_f1 = 0;
+    unsigned char m_isPlayedOnce = 0;  // 0xf1: bit 0 set once createInst has played (the name is not the original's)
     unsigned char pad_f2[0x2];
     // 0xf4: the playing sound (dispose stops it; the name is not the original's); Switch 2: 0xf8, 64 bits (dispose
     // 0x7100685740 reads it at 0xf8, the fields after it move 4 on)

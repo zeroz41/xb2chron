@@ -506,7 +506,8 @@ bool GfItemUtil::isPrecious(unsigned int item) {
 }
 
 unsigned int GfItemUtil::getItemTime(unsigned int item, GfItemHandle handle) {
-    return GfItemBox::get()->getItemTime(item, handle);
+    GfItemHandle h(handle);
+    return GfItemBox::get()->getItemTime(item, h);
 }
 
 unsigned int GfItemUtil::getItemCategory(unsigned int item) {

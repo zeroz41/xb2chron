@@ -1,3 +1,4 @@
+#include "gf/FileStaticVec3.h"
 #include "classes/gf/pc/StateBattleBase.h"
 #include "classes/gf/pc/StateBattleActionBase.h"
 #include "classes/gf/pc/StateBattle.h"

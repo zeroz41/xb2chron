@@ -42,6 +42,43 @@
 
 namespace btl {
 
+void BattleGlobal::Initialize() {
+    m_challengeAnySuccess = gf::GfGameManager::isGameTypeIra();
+    m_mapChangeFlags = 0;
+    m_slowProc.clear();
+    m_timeScale = 1.0f;
+    m_initScale = 1.0f;
+    m_shakeCamera = new (gf::getAllocator(gf::ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) ShakeCameraManager();
+    unsigned char* buffFp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Buff);
+    int buffTop = Bdat::getIdTop(buffFp);
+    int buffCount = Bdat::getIdCount(buffFp);
+    unsigned long mask = 0;
+    for (int id = buffTop; id < buffTop + buffCount; id++) {
+        if (!Bdat::getFlagVal(buffFp, "Flag", id, "Buff")) {
+            int bit = id - buffTop;
+            if (bit >= 64) {
+                break;
+            }
+            mask |= 1ULL << bit;
+        }
+    }
+    m_debuffMask = mask;
+    InitializeNormalAttackArtsID();
+    InitializeIraTalentArtsID();
+    InitializeElementalComboFlowData();
+    unsigned char* condFp = gf::GfDataBdat::getFP(gf::BDAT_BTL_Condition);
+    int condTop = Bdat::getIdTop(condFp);
+    int condCount = Bdat::getIdCount(condFp);
+    if (condCount >= 1) {
+        int end = condTop + condCount;
+        unsigned short* params = &pad_8374[9];
+        for (int id = condTop; id < end; id++) {
+            params[id] = Bdat::getValCheck(condFp, "Param01", id, 2);
+        }
+    }
+    SetupDifficultyData(static_cast<BTL_DIFFICULTY>(1));
+}
+
 void BattleGlobal::SetupDifficultyData(BTL_DIFFICULTY difficulty) {
     if (pad_bit1) {
         return;
@@ -65,7 +102,7 @@ void BattleGlobal::SetupDifficultyData(BTL_DIFFICULTY difficulty) {
     m_partyGaugeRate = gf::GfGameManager::getBtlDifParam(6) * 0.01f;
     pad_5c20 = gf::GfGameManager::getBtlDifParam(7) * 0.01f;
     pad_5c24 = gf::GfGameManager::getBtlDifParam(8) * 0.01f;
-    pad_5c28 = gf::GfGameManager::getBtlDifParam(9) * 0.01f;
+    m_chainDamageRateScale = gf::GfGameManager::getBtlDifParam(9) * 0.01f;
     pad_5c2c = gf::GfGameManager::getBtlDifParam(10);
     switch (difficulty) {
     case 0:
@@ -156,7 +193,8 @@ void BattleGlobal::UpdateUniteComboDirection(const fw::UpdateInfo& info) {
         }
         return;
     }
-    m_uniteComboFrame += info.m_frameTime * 30.0f;
+    float addFrame = info.m_frameTime * 30.0f;
+    m_uniteComboFrame += addFrame;
     unsigned char* fp = gf::GfDataBdat::getFP(gf::BDAT_BTL_UCDirect);
     unsigned char row = pad_5d3d;
     float frames[3] = {static_cast<float>(Bdat::getValCheckU8(fp, "UIStartf", row)),
@@ -427,9 +465,9 @@ unsigned int BattleGlobal::CreateAttackData(gf::GF_OBJ_HANDLE* handle) {
     unsigned int id = m_nextAttackId;
     m_nextAttackId++;
     for (;;) {
-        if (m_nextAttackId == 0xFFFFFFFF) {
+        if (m_nextAttackId == 0) {
             m_nextAttackId++;
-        } else if (m_nextAttackId == 0) {
+        } else if (m_nextAttackId == 0xFFFFFFFF) {
             m_nextAttackId++;
         } else {
             break;
@@ -447,6 +485,59 @@ unsigned int BattleGlobal::CreateAttackData(gf::GF_OBJ_HANDLE* handle) {
         data->chainAttack = chain;
     }
     return id;
+}
+
+int BattleGlobal::AddAttackDamage(gf::GF_OBJ_HANDLE* handle, unsigned int id, unsigned int damage, bool create) {
+    if (id != 0 && !create) {
+        for (AttackDamageData* it = m_attackData.begin(); it != m_attackData.end(); ++it) {
+            if (it->id == id) {
+                it->updated = true;
+                if (handle != reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1)) {
+                    if (CharacterManager::sys()->GetCharacterHandle(it->charaIndex) != handle) {
+                        return it->damage;
+                    }
+                }
+                it->damage += damage;
+                it->hitCount++;
+                it->updated = true;
+                return it->damage;
+            }
+        }
+    }
+    if (m_attackData.size() >= m_attackData.capacity()) {
+        m_attackData.erase(m_attackData.begin());
+    }
+    int chara = CharacterManager::sys()->SearchCharacter(handle);
+    bool chain = ChainAttackManager::sys()->IsProc(true);
+    AttackDamageData data;
+    data.id = id;
+    data.damage = damage;
+    data.charaIndex = chara >= 0 ? chara : 93;
+    data.resistantBreakDamageEnd = !chain;
+    data.chainAttack = chain;
+    data.justDistanceAttack = false;
+    data.permitArts = false;
+    data.noShootBullet = false;
+    data.damageRateChanged = false;
+    data.endDropHealPot2 = false;
+    data.endCriticalRecastEnhance = false;
+    data.m_futureViewSuccess = false;
+    data.m_futureViewCalc = false;
+    data.m_achieveBackAttack = false;
+    data.m_talentMinochiAttack = false;
+    data.angryArtsAttack = false;
+    data.updated = false;
+    data.enableAddElementalBall = true;
+    data.validAttackRange = true;
+    data.m_attackSE0 = true;
+    data.m_attackSE1 = true;
+    data.m_attackSEPad = 0xF;
+    data.damageRate = 0x10000;
+    data.attr = 9;
+    data.hitCount = 1;
+    data.m_initFlag = 1;
+    m_attackData.push_back(data);
+    return damage;
 }
 
 void BattleGlobal::UpdateAttackData(unsigned int id) {
@@ -524,14 +615,14 @@ bool BattleGlobal::IsJustDistanceAttack(unsigned int id) const {
 void BattleGlobal::SetTalentMinochiAttack(unsigned int id) {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        data->pad_bit11 = true;
+        data->m_talentMinochiAttack = true;
     }
 }
 
 bool BattleGlobal::IsTalentMinochiAttack(unsigned int id) const {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        return data->pad_bit11;
+        return data->m_talentMinochiAttack;
     }
     return false;
 }
@@ -554,14 +645,14 @@ bool BattleGlobal::IsAngryArtsAttack(unsigned int id) const {
 void BattleGlobal::SetAchieveBackAttack(unsigned int id, bool on) {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        data->pad_bit10 = on;
+        data->m_achieveBackAttack = on;
     }
 }
 
 bool BattleGlobal::IsAchieveBackAttack(unsigned int id) const {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        return data->pad_bit10;
+        return data->m_achieveBackAttack;
     }
     return false;
 }
@@ -619,11 +710,11 @@ bool BattleGlobal::IsPermitArts(unsigned int id) const {
 void BattleGlobal::SetFutureViewCalc(unsigned int id, bool on) {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        data->pad_bit8 = false;
+        data->m_futureViewSuccess = false;
         if (on) {
-            data->pad_bit9 = true;
+            data->m_futureViewCalc = true;
         } else {
-            data->pad_bit9 = false;
+            data->m_futureViewCalc = false;
         }
     }
 }
@@ -631,10 +722,10 @@ void BattleGlobal::SetFutureViewCalc(unsigned int id, bool on) {
 int BattleGlobal::GetFutureViewResult(unsigned int id) const {
     AttackDamageData* data = findAttackData(id);
     if (data != nullptr) {
-        if (data->pad_bit8) {
+        if (data->m_futureViewSuccess) {
             return 1;
         }
-        if (data->pad_bit9) {
+        if (data->m_futureViewCalc) {
             return 2;
         }
     }
@@ -646,14 +737,14 @@ void BattleGlobal::FutureViewButtonChllengeResultProc(unsigned int id, FUTURE_VI
         AttackDamageData* data = findAttackData(m_futureViewAttackID);
         switch (result) {
         case 0:
-            data->pad_bit8 = true;
+            data->m_futureViewSuccess = true;
             break;
         case 1:
-            data->pad_bit9 = true;
+            data->m_futureViewCalc = true;
             break;
         }
         if (pad_5d6e) {
-            gf::GfMenuObjVision::close(data->pad_bit8 ? 1 : 2, nullptr);
+            gf::GfMenuObjVision::close(data->m_futureViewSuccess ? 1 : 2, nullptr);
             pad_5d6e = 0;
         }
     }
@@ -691,10 +782,10 @@ void BattleGlobal::EndAttackSE(unsigned int id, ATTACK_ONCE_SE_TYPE index) {
     if (data != nullptr) {
         switch (index) {
         case 0:
-            data->pad_bit18 = false;
+            data->m_attackSE0 = false;
             break;
         case 1:
-            data->pad_bit19 = false;
+            data->m_attackSE1 = false;
             break;
         }
     }
@@ -705,9 +796,9 @@ bool BattleGlobal::IsPlayAttackSE(unsigned int id, ATTACK_ONCE_SE_TYPE index) co
     if (data != nullptr) {
         switch (index) {
         case 0:
-            return data->pad_bit18;
+            return data->m_attackSE0;
         case 1:
-            return data->pad_bit19;
+            return data->m_attackSE1;
         }
     }
     return true;
@@ -1242,12 +1333,13 @@ gf::GF_OBJ_HANDLE* BattleGlobal::GetAttackMainTargetHandle(unsigned int id) cons
 void BattleGlobal::AddChainCount(bool narrate) {
     // Proposed name, not the original's: the symbols leave it unnamed (lbl_71009B5A0F)
     static const unsigned char s_chainNarrationCount[] = {25, 50, 100};
-    if (m_chainCount.count != 0xFFFFFFF) {
-        m_chainCount.count++;
+    unsigned int count = m_chainCount.count;
+    if (count != 0xFFFFFFF) {
+        count = ++m_chainCount.count;
     }
     if (narrate) {
         unsigned int level = m_chainCount.level;
-        if (level <= 2 && m_chainCount.count >= s_chainNarrationCount[level]) {
+        if (level <= 2 && count >= s_chainNarrationCount[level]) {
             TalkManager::sys()->PlayNarrationVoice(static_cast<TalkManager::NARRATION_TYPE>(4), level + 5, 0);
             m_chainCount.level = level + 1;
         }
@@ -1458,7 +1550,7 @@ void BattleGlobal::NotifyMapChange() {
     for (int i = 0; i < 2; i++) {
         m_pause[i] = 0;
     }
-    pad_8b0 = 0;
+    m_mapChangeFlags = 0;
     DeleteSlowAll();
     DeleteElementalComboCamera();
     m_elementalCombo.m_immortal = reinterpret_cast<gf::GF_OBJ_HANDLE*>(-1);
@@ -1654,6 +1746,20 @@ void BattleGlobal::RegisterElementalComboSlow() {
             }
         }
     }
+}
+
+bool BattleGlobal::IsPause(int kind) const {
+    if (kind < 0) {
+        for (int i = 0; i < 2; i++) {
+            if (m_pause[i] != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+    int byte = kind >> 3;
+    int bit = kind & 7;
+    return (m_pause[byte] >> bit) & 1;
 }
 
 }  // namespace btl
