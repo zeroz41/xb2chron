@@ -3,6 +3,7 @@
 
 #include "classes/fw/ParamList.h"
 #include "classes/gf/Plugin.h"
+#include "classes/gf/GfAllocator.h"
 #include "mm/mtl/IntrusivePtr.h"
 
 namespace fw { class UpdateInfo; }
@@ -31,8 +32,12 @@ public:
         float m_doubleRate;   // the chance a blink is followed by a second one
     };
 
-    static Plugin* create();
     EyeBlinkPlugin();
+    // what a behavior's plugin manager makes it with (inline: Switch 2 keeps one copy, the wave player's unit's,
+    // passing no file name and line 0)
+    static Plugin* create() {
+        return new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) EyeBlinkPlugin;
+    }
     virtual const mm::mtl::RTTI* getRTTI() const { return &m_rtti; }  // slot 0
     virtual ~EyeBlinkPlugin() {}  // slot 1
     virtual void onActivate();  // slot 3
