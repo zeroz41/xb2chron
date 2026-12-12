@@ -6737,7 +6737,11 @@ application/BF2/gf/object/component/gimmick/gf_com_behavior_gmk.cpp:
 	.bss         start:0x011B2610 end:0x011B2650
 
 application/BF2/gf/object/component/GfComBehaviorMapLodAnim.cpp:
-	.text        start:0x005A3BC0 end:0x005A6720
+	.text        start:0x005A3BC0 end:0x005A3CDC
+	.data        start:0x00E3EB38 end:0x00E3EB98
+
+unit_71005A3CE0.cpp:
+	.text        start:0x005A3CE0 end:0x005A6720
 	.rodata      start:0x00C00ED7 end:0x00C00EF6
 	.rodata      start:0x00C0D8A1 end:0x00C0D8B3
 	.rodata      start:0x00C138CC end:0x00C138D9
@@ -6745,7 +6749,7 @@ application/BF2/gf/object/component/GfComBehaviorMapLodAnim.cpp:
 	.rodata      start:0x00C233B0 end:0x00C233C2
 	.rodata      start:0x00C3252E end:0x00C32538
 	.init_array  start:0x00E16A60 end:0x00E16A68
-	.data        start:0x00E3EB38 end:0x00E3EC20
+	.data        start:0x00E3EB98 end:0x00E3EC20
 	.bss         start:0x011B2650 end:0x011B2690
 
 unit_71005A6720.cpp:

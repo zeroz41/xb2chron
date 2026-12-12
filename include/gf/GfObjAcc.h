@@ -54,6 +54,8 @@ public:
     void setCameraFade(bool on);
     bool setFlag(unsigned int flag, bool on);  // whether it changed (GfObjUtil::destroy tests it)
     bool testFlag(unsigned int flag) const;
+    // the object's enemy param id (0x7100603040; GfBdatChrEnMP::fn_7100205400 maps it to the enemy's row)
+    unsigned int getEnParamId() const;
     bool isCameraFadeDisableForEvent() const;
     void setCameraFadeDisableForEvent(bool on);
     bool isCameraFadeDisableForBattle() const;

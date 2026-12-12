@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AE100_H
 #define CLASSES_GF_UNIT_71005AE100_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -13,6 +14,7 @@ namespace gf {
 // the property's m_flags bit 0x4 set; state 1 once the step timer is idle, bit 0x2000 is clear and the animation ends.
 class EnemyStateDamage : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateDamage; }
     EnemyStateDamage();  // fn_71005AE100
     virtual ~EnemyStateDamage();
     virtual const char* getName() const;                // slot 2

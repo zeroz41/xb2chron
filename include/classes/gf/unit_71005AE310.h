@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AE310_H
 #define CLASSES_GF_UNIT_71005AE310_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -15,6 +16,7 @@ namespace gf {
 // "S_dead"); state 11 once the animation ends; leaving drops the enemy's ether cubes and items.
 class EnemyStateDead : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateDead; }
     EnemyStateDead();  // fn_71005AE310
     virtual ~EnemyStateDead();
     // the entry: drops the hit component, the property's effects and kizuna line, plays the death animation

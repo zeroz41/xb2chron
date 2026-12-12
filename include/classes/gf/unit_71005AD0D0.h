@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AD0D0_H
 #define CLASSES_GF_UNIT_71005AD0D0_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -14,6 +15,7 @@ namespace gf {
 // (0x50 bytes): it plays the arts' closing animation ("C_arts_%02d_02") and asks for state 1 once it ends.
 class EnemyStateAttackEnd : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateAttackEnd; }
     EnemyStateAttackEnd();           // fn_71005AD0D0
     virtual ~EnemyStateAttackEnd();  // slot 0: fn_71005AD110, slot 1 (deleting): fn_71005AD120
     // the entry: finds the components, clears the property's m_reservedA and plays the closing animation of the

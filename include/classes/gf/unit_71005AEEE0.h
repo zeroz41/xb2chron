@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AEEE0_H
 #define CLASSES_GF_UNIT_71005AEEE0_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -16,6 +17,7 @@ namespace gf {
 // 0x20000 for a kind-1 chara data).
 class EnemyStateIdle : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateIdle; }
     EnemyStateIdle();  // fn_71005AEEE0
     virtual ~EnemyStateIdle();
     // the entry: finds the components and plays the idle animation

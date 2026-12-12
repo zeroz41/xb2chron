@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005ACA80_H
 #define CLASSES_GF_UNIT_71005ACA80_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -16,6 +17,7 @@ namespace gf {
 // toward its target meanwhile and asks for state 4 once the animation ends.
 class EnemyStateAttackBegin : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateAttackBegin; }
     EnemyStateAttackBegin();           // fn_71005ACB70
     virtual ~EnemyStateAttackBegin();  // slot 0: fn_71005ACBB0, slot 1 (deleting): fn_71005ACBC0
     // the entry: finds the components, plays the opening animation of the property's m_actIndex, marks how the arts'

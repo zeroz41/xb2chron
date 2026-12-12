@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AE9F0_H
 #define CLASSES_GF_UNIT_71005AE9F0_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -13,6 +14,7 @@ namespace gf {
 // (SCOM_DESTROY_GAME_OBJ after 0.5 s with the property's 0x3D); leaving and stepping do nothing.
 class EnemyStateDeadEnd : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateDeadEnd; }
     EnemyStateDeadEnd();  // fn_71005AE9F0
     virtual ~EnemyStateDeadEnd();
     virtual const char* getName() const;                // slot 2

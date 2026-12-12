@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AF290_H
 #define CLASSES_GF_UNIT_71005AF290_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 #include "classes/gf/unit_710054C580.h"
 #include "mm/Vec3.h"
@@ -19,6 +20,7 @@ namespace gf {
 // the followed object is within reach or the enemy is stuck.
 class EnemyStateMove : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateMove; }
     EnemyStateMove();  // fn_71005AF290
     virtual ~EnemyStateMove();
     // the entry: finds the components, sets m_flags bit 0x4 (and 0x100000 when it follows nothing, else starts the

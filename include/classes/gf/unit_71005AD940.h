@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AD940_H
 #define CLASSES_GF_UNIT_71005AD940_H
 
+#include <new>
 #include <vector>
 #include "classes/gf/unit_71005AD8F0.h"
 #include "classes/gf/unit_710054C580.h"
@@ -17,6 +18,7 @@ namespace gf {
 // 9 or 8 when its property says so; once it is dead, for state 10.
 class EnemyStateBattle : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateBattle; }
     typedef std::vector<GfWaveBattleObjWatcher::Slot*, mm::mtl::StlAllocator<GfWaveBattleObjWatcher::Slot*> >
         SlotList;
 

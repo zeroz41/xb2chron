@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AEB50_H
 #define CLASSES_GF_UNIT_71005AEB50_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -16,6 +17,7 @@ namespace gf {
 // trunk is whole again, "C_rise"; state 1 when that ends.
 class EnemyStateDown : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateDown; }
     EnemyStateDown();  // fn_71005AEB50
     virtual ~EnemyStateDown();
     // the entry: finds the components, sets the property's m_flags bit 0x100 (clears 0x4 and 0x200) and plays the

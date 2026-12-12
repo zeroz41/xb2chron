@@ -155,6 +155,8 @@ public:
     void fn_71005B7FE0();
     // steps the hop (paused while bit 0x20 or 0x40 of m_flags)
     void fn_71005B89A0(float dt);
+    // one step of the property (not written; GfComBehaviorWaveEnemy::update calls it while the battle runs)
+    void fn_71005B8A20(const fw::UpdateInfo& info);
     // the entry of m_actParams in use (m_actIndex): its value and offsets
     float fn_71005B89C0() const;
     const mm::Vec3& fn_71005B89E0() const;

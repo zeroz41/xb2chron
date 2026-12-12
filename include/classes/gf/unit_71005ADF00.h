@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005ADF00_H
 #define CLASSES_GF_UNIT_71005ADF00_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 
 namespace ai { class State; }
@@ -14,6 +15,7 @@ namespace gf {
 // state 2 once the step timer is idle, bit 0x2000 is clear and there is somewhere to move.
 class EnemyStateBladeSend : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateBladeSend; }
     EnemyStateBladeSend();  // fn_71005ADF00
     virtual ~EnemyStateBladeSend();
     virtual const char* getName() const;                // slot 2

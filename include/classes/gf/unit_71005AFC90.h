@@ -1,6 +1,7 @@
 #ifndef CLASSES_GF_UNIT_71005AFC90_H
 #define CLASSES_GF_UNIT_71005AFC90_H
 
+#include <new>
 #include "classes/gf/unit_71005AD8F0.h"
 #include "classes/gf/unit_710054C580.h"
 #include "mm/Vec3.h"
@@ -21,6 +22,7 @@ namespace gf {
 // once it is over.
 class EnemyStateRisingSmash : public EnemyStateBase {
 public:
+    static ai::State* create(void* buffer) { return new (buffer) EnemyStateRisingSmash; }
     EnemyStateRisingSmash();  // fn_71005AFC90
     virtual ~EnemyStateRisingSmash();
     // the entry: finds the components, plays "C_down_00", turns on the blow rotate IK, reads the GfBdatRsc enemy
