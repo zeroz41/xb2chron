@@ -23,13 +23,14 @@
 #include "classes/gf/GfSequentialPlay.h"  // StateResultReward deletes its signal
 #include "mm/Vec3.h"
 #include "mm/mtl/FixedList.h"
+#include "classes/mm/mtl/List.h"  // GfWaveBattleSePlayer's played sounds
 #include "classes/fw/ParamList.h"
 #include "classes/gf/GfGameTarget.h"  // GfWaveBattleFsmCtrl reads GfGameTarget's parameters
 #include "classes/gf/GfSound.h"  // GfWaveBattleSoundCategory's category handle
 #include "gf/SoundHandle.h"
 #include "gf/GfReqParam.h"  // GfWaveBattleOwnerData keeps a GfPartyPosInfo
 
-namespace fw { class Message; }
+namespace fw { class Message; class SoundResource; }
 namespace gf { class GfSetupParam; }
 namespace gf { class GfAllocator; }
 namespace gf { class GfWaveBattleMoverCtrl; class GfWaveBattlePartyHp; }
@@ -44,6 +45,7 @@ namespace gf { class GfWaveBattlePadSlotList; }
 namespace gf { class GfWaveBattleArtsScene; class GfComProperty; }
 namespace gf { class TUnk_E3FD40; }
 namespace gf { class WaveEffectWork; struct WaveEffectParam; class IWaveEffectListener; }
+namespace gf { class MsgGameWaveBattle; }
 
 namespace gf {
 // Switch 2 only: two functions of unit_710054C580 for GfGameWaveBattle (table 0x7100E3C988, 0xB0 bytes, instance at
@@ -72,7 +74,12 @@ class GfWaveBattleMsgObj : public ::fw::MessageObject {
 public:
     explicit GfWaveBattleMsgObj(GfGameWaveBattle* owner);
     virtual ~GfWaveBattleMsgObj();
+    // MsgGameWaveBattle goes to fn_710055DF40 (GfArenaBattle::recieveMessage's twin)
     virtual bool recieveMessage(::fw::MessageObject* sender, ::fw::Message& msg);
+    // GfArenaBattle::procMsgGameBtlArena's twin, by the message's type: 1 the owner data's fn_710055DEF0, 2 the
+    // battle's fn_710054CCC0, 3 its fn_710054D2A0, 4 keeps the value as the wave id and requests state 14 when
+    // fn_710054D310 holds, else makes the work (fn_710054CCE0, fn_710054D570) and requests state 4
+    void fn_710055DF40(::fw::MessageObject* sender, MsgGameWaveBattle& msg);
 
     GfGameWaveBattle* m_owner;  // the constructor's argument (the name is not the original's)
 };
@@ -531,7 +538,10 @@ struct WavePartyChrData {
     // attack's events from m_mpIds, m_mpIds2 or m_mpIds3 by the property's m_count)
     mm::mtl::FixedVector<unsigned int, 16> m_mpIds2;
     mm::mtl::FixedVector<unsigned int, 16> m_mpIds3;
-    unsigned char pad_158[0x4C];
+    // 0x158: a fourth such list (GfWaveBattleStorage's destructor clears the count of all four; what reads it is not
+    // known, the name is not the original's)
+    mm::mtl::FixedVector<unsigned int, 16> m_mpIds4;
+    unsigned char pad_1A0[0x4];
     // 0x1A4: 1, 2 or 3 (fn_71005BC1D0 picks the "EtherCube" rows of the GfDataBdat sheet by it)
     unsigned char m_role;
     unsigned char pad_1A5[0x1B];
@@ -570,10 +580,31 @@ public:
 // fn_7100571240)
 class GfWaveBattleSePlayer {
 public:
+    // a sound played once per key: the (pack, slot, key) fn_71005713E0 / fn_7100571600 played and the time since,
+    // dropped by fn_7100571880 once it reaches m_interval (0x10 bytes, a list node's value; the names are not the
+    // original's)
+    struct PlayedSe {
+        unsigned int m_pack;
+        unsigned int m_slot;
+        int m_key;
+        float m_time;
+    };
+
     explicit GfWaveBattleSePlayer(GfGameWaveBattle* owner);
     ~GfWaveBattleSePlayer();
-    // GfWaveBattleWork's slot 2 calls it with 9
-    void fn_71005717E0(int id);
+    // the constructor's tail: m_interval from MP_Common row 55's "Value" %, then requests "/sound/se/se_btl_mer.xsp"
+    // (category 4, max 8 sounds) and loads its sound bank ("<file>.bnk")
+    void fn_7100571130();
+    // the destructor's head: forgets the played sounds, unloads the bank and releases m_resource
+    void fn_71005712C0();
+    // plays BTL_SE "volume" row id of m_resource's pack (category 0); true when it played. GfWaveBattleWork's slot 2
+    // calls it with 9
+    bool fn_71005717E0(int id);
+    // ages the played sounds by the frame's time, dropping those at m_interval (the running battle states' step)
+    void fn_7100571880(const ::fw::UpdateInfo& info);
+    // fn_71005713E0's twin for a source of m_resource's own pack (pack 0xE2): plays source id's name
+    bool fn_7100571600(GfComSound* sound, unsigned int id, int attribute, unsigned char volumeKind,
+                       const mm::Vec3& offset, int key, bool withoutSlow);
     // waits a frame at a time (the owner's fn_710054CBE0(0)) until the object at its 0x30 is gone or its slot 3
     // answers true (StateSetupBattle's step; in unit_7100570000's range)
     void fn_7100571920();
@@ -584,7 +615,11 @@ public:
     bool fn_71005713E0(GfComSound* sound, unsigned int pack, unsigned int slot, int attribute,
                        unsigned char volumeKind, const mm::Vec3& offset, int key, bool withoutSlow);
 
-    unsigned char pad_0[0x38];
+    // the names are not the original's
+    GfGameWaveBattle* m_owner;  // the constructor's
+    float m_interval;  // how long a keyed sound stays played (fn_7100571130)
+    mm::mtl::List<PlayedSe> m_played;  // over gf::getAllocator(0)
+    ::fw::SoundResource* m_resource;  // se_btl_mer.xsp
 };
 
 // 0x270 bytes: the GfBdatMP "Group" rows (constructor fn_7100571AE0 takes the allocator; destructor fn_7100571C60)
@@ -1333,6 +1368,9 @@ public:
     GfWaveBattleSePlayer* fn_710054D6C0();
     GfWaveBattleGroupTable* fn_710054D6D0();
     GfWaveBattleMenuContexts* fn_710054D6E0();
+    // inline: GfWaveBattleMsgObj::fn_710055DF40 reads the battle before the message's value (the name is not the
+    // original's)
+    void setWaveId(unsigned int id) { m_waveId = id; }
 
     ::ai::Fsm m_fsm;  // the wave-battle states (IDs 0..14)
     // bits 0..4 (the name is not the original's)
