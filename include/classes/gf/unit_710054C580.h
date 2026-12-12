@@ -104,6 +104,9 @@ public:
     // while running: the first step only clears m_first; later ones add dt to the time, and once it reaches the
     // duration it stops and is finished
     void fn_710055F370(float dt);
+    // finished or running (inline: EnemyStateRisingSmash's step tests both bytes through one boolean value, as
+    // WaveStepTimer::fn_71005C0010 does out of line; the name is not the original's)
+    bool isActive() const { return m_finished || m_running; }
 
     float m_duration;  // 0x0
     float m_time;      // 0x4
