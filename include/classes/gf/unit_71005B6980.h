@@ -244,6 +244,12 @@ public:
     void fn_71005B93C0();
     // the position of m_followTarget's frame plus m_followOffset; whether there is that object
     bool fn_71005B8530(mm::Vec3& out) const;
+    // the world position of the target (GfComProperty::m_target) object's frame, none without that object
+    // (fn_710063AAF0 calls it)
+    // the unit direction from this enemy to the target (GfComProperty::m_target) object; whether there is that
+    // object (fn_71005ACEB0 calls it)
+    bool fn_71005B85C0(mm::Vec3& out) const;
+    const mm::Vec3* fn_71005B86B0() const;
     // the unit direction from this enemy to the followed position (fn_71005B8530's), zero where they meet
     bool fn_71005B8430(mm::Vec3& out) const;
     // takes element attr off the object's enemy property's shown elements

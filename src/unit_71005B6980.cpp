@@ -136,6 +136,15 @@ bool GfComPropertyWaveEnemy::fn_71005B8530(mm::Vec3& out) const {
     return obj != nullptr;
 }
 
+const mm::Vec3* GfComPropertyWaveEnemy::fn_71005B86B0() const {
+    GfObj* obj = GfObjUtil::getObj(m_target->m_target);
+    if (obj == nullptr) {
+        return nullptr;
+    }
+    fw::ReferenceFrame* frame = obj->getComponent<GfComTransform>(GFCOM_SLOT_TRANSFORM)->m_frame.get();
+    return &frame->getWorldTransform().position;
+}
+
 float GfComPropertyWaveEnemy::fn_71005B8720() const {
     int hpMax = m_chrData->m_hpMax;
     float hp = m_hp;
