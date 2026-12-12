@@ -42,7 +42,7 @@ public:
 };
 
 // Switch 2 only (Mercenaries Plus): one timed battle sound of an attack (0x40 bytes; its constructor fn_71005AC600 and
-// empty destructor fn_71005AC740 are out of line in unit_71005AC450). Fields as fn_71005AC600 fills them (the class
+// empty destructor fn_71005AC740 are out of line in unit_71005AC470). Fields as fn_71005AC600 fills them (the class
 // and field names are not the original's).
 class WaveAttackSe {
 public:

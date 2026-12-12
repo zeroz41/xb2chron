@@ -28,7 +28,7 @@ inline T clamp(const T& x, const T& lo, const T& hi) {
     return x < lo ? lo : (x > hi ? hi : x);
 }
 
-// a random number in [0, 1) (anm_state_machine.cpp; AsmState::initLoopCount draws a loop count with it)
+// a random number in [0, 1) (inline in anm/StateMachine.h; AsmState::initLoopCount draws a loop count with it)
 float rand();
 
 // a named appendix of an animation state machine resource: its data follows its name (gf::GfComAsm::getAppendix

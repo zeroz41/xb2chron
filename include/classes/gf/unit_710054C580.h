@@ -123,8 +123,8 @@ public:
 // table lbl_7100E3C778 (fw::Camera's slots, 0xC0 bytes): the camera GfWaveBattleWork pushes on the camera manager's
 // first layer (fn_710054D1B0) and pops (fn_710054D120 / its destructor). Its constructor is fn_710053EF00 (camera
 // priority 0x37; it takes the allocator and the work's 0x10/0x18 objects). The name is not the original's.
-// Its m_rtti (lbl_7100E3C760) has the empty name; getName returns "CameraController". Its code and vtable are in
-// unit_710053DA00 (from 0x710053EF00); its 0x10 and 0x170 objects are declared in classes/gf/unit_710053DA00.h.
+// Its m_rtti (lbl_7100E3C760) has the empty name; getName returns "CameraController". Its code and vtable are
+// unit_710053EF00's; its 0x10 and 0x170 objects are declared in classes/gf/unit_710053DA00.h.
 class GfWaveBattleCameraWork;
 struct GfWaveBattleCameraShake;
 
@@ -773,7 +773,7 @@ public:
     bool fn_7100571600(GfComSound* sound, unsigned int id, int attribute, unsigned char volumeKind,
                        const mm::Vec3& offset, int key, bool withoutSlow);
     // waits a frame at a time (the owner's fn_710054CBE0(0)) until the object at its 0x30 is gone or its slot 3
-    // answers true (StateSetupBattle's step; in unit_7100570000's range)
+    // answers true (StateSetupBattle's step; in unit_71005710E0's range)
     void fn_7100571920();
     // plays the battle sound of the "tag" row (pack, slot) with sound at offset, its attribute variable set to
     // attribute meanwhile; volumeKind 1 takes MP_Common row 0x1C's "Value" %, 2 the row's "volume", others 0.8.
@@ -1374,7 +1374,7 @@ public:
 // table lbl_7100E3CD00): its members' effect works by chara id, the bond rows fn_7100552BA0 reads, the modifiers of the
 // works filed by the blades they act on, the members' effect listeners and the kizuna lines between members (Link).
 // fn_71005538C0 drops the entry of an id; the wave property's fn_71005BB270 has fn_71005533C0 make one for its chara
-// data's id. Its code is unit_7100551F90's. No symbol, RTTI or donor names it (the class and field names are not the
+// data's id. Its code is unit_7100552060's. No symbol, RTTI or donor names it (the class and field names are not the
 // original's).
 class GfWaveBattleEffectWorks {
 public:
@@ -1390,8 +1390,7 @@ public:
 
     // 0x10 bytes, no table: a kizuna line between two ids' effect positions (the owner's fn_7100554160 gives each
     // id's listener; fw::EffectManager's createKizunaLine / updateKizunaLine / destroyKizunaLine draw it). Its code
-    // is unit_71005519A0's (constructor, destructor) and unit_7100551D70's; fn_7100551F90 is unit_7100551F90's. The
-    // names are not the original's.
+    // is unit_7100551D40's (fn_7100551D40 to fn_7100551F90). The names are not the original's.
     class Link {
     public:
         // fn_7100551D40

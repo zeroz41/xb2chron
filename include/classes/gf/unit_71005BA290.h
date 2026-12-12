@@ -25,12 +25,12 @@
 namespace fw { class ReferenceFrame; }
 namespace gf { class GfComTransform; class GfWaveBattlePadSlot; }
 namespace navi { class NvmshAcObj; }
-// (the name is not the original's) what fn_71005533C0 (unit_7100551F90) makes for the effect listener (its header:
+// (the name is not the original's) what fn_71005533C0 (unit_7100552060) makes for the effect listener (its header:
 // unit_71005519A0.h)
 namespace gf { class WaveEffectWork; }
 
 namespace gf {
-// (the name is not the original's) the interface of what fn_71005533C0 (unit_7100551F90) takes, by its one
+// (the name is not the original's) the interface of what fn_71005533C0 (unit_7100552060) takes, by its one
 // implementation, the property's effect listener (TUnk_E3FDB0, TU-local to the property's unit)
 class IWaveEffectListener {
 public:

@@ -1,45 +1,19 @@
-#include "gf/FileStaticVec3.h"
-// Switch 2 only (Mercenaries Plus): WaveAttackSeList's step (see classes/gf/unit_71005AC750.h), then a wave battle
-// enemy's attack begin state (EnemyStateAttackBegin; see classes/gf/unit_71005ACA80.h).
-// Split note: the SE list's step belongs to unit_71005AC750's TU (0x71005ACB50 is the vector length-error helper the
-// SE list's add calls), so unit_71005AC750 should run to 0x71005ACB70, where this state's code starts.
-#include "classes/gf/unit_71005AC750.h"
+// Switch 2 only (Mercenaries Plus): a wave battle enemy's attack begin state (EnemyStateAttackBegin; see
+// classes/gf/unit_71005ACA80.h).
+#include "gf/FileStaticVec3.h"  // Switch 2: this unit constructs its two constants
 #include "classes/gf/unit_71005ACA80.h"
 #include "classes/gf/unit_71005AC450.h"
 #include "classes/gf/GfComBehaviorWaveEnemy.h"
 #include "classes/gf/unit_71005B6980.h"
 #include "classes/gf/GfBdatMP.h"
 #include "classes/gf/GfComAsm.h"
-#include "classes/gf/GfComSlot.h"
 #include "classes/gf/GfDataBdat.h"
-#include "classes/gf/GfObj.h"
 #include "classes/gf/WaveChrData.h"
 #include "fw/UpdateInfo.h"
 #include "mm/mtl/FixStr.h"
 #include "plugin/Bdat.h"
 
 namespace gf {
-
-void WaveAttackSeList::fn_71005ACA80(float time) {
-    float delta = time - m_time;
-    m_time = time;
-    if (m_ses.empty() || delta == 0.0f) {
-        return;
-    }
-    for (WaveAttackSe* se : m_ses) {
-        if (se->m_disabled) {
-            continue;
-        }
-        float now = m_time;
-        if (se->m_start <= now && se->m_start > now - delta) {
-            se->m_player->fn_71005B13E0(se->m_name.m_str, se->m_rate);
-            se->m_start += se->m_volume;
-        }
-        if (se->m_end <= now) {
-            se->m_disabled = true;
-        }
-    }
-}
 
 EnemyStateAttackBegin::EnemyStateAttackBegin() : m_asm(nullptr), m_property(nullptr), m_ended(false) {}
 
