@@ -31323,7 +31323,7 @@ _ZN3gmk8TGmkListINS_14GmkRoutedEnemyENS_8GmkEnemy8BdatInfoELj1296975186ELj8ENS_2
 _ZN3gmk8TGmkListINS_14GmkRoutedEnemyENS_8GmkEnemy8BdatInfoELj1296975186ELj8ENS_23GmkRoutedEnemyGobCustomEE15initGmkBdatInfoERS3_RiRKNS_8AGmkBaseE = .text:0x0070D5C0; // type:function size:0x184 scope:weak
 _ZNSt3__16vectorIN3gmk14GmkRoutedEnemyEN2mm3mtl12StlAllocatorIS2_EEE8__appendEm = .text:0x0070D760; // type:function size:0x1F8 scope:global
 _ZNKSt3__16vectorIN3gmk14GmkRoutedEnemyEN2mm3mtl12StlAllocatorIS2_EEE20__throw_length_errorB8nn190107Ev = .text:0x0070D960; // type:function size:0x18 scope:global
-_ZN2mm3mtl10mtl_detail16copy_construct_nIN3gmk14GmkRoutedEnemyEEEvPKT_mPS5_NS0_11int_to_typeILi0EEE = .text:0x0070D980; // type:function size:0x24C scope:weak
+_ZN3gmk14GmkRoutedEnemyC2ERKS0_ = .text:0x0070D980; // type:function size:0x24C scope:weak
 _ZN3gmk8TGmkListINS_19GmkRoutedEnemyPointENS1_8BdatInfoELj1347571269ELj4ENS_28GmkRoutedEnemyPointGobCustomEE15initGmkBdatInfoERS2_RiRKNS_8AGmkBaseE = .text:0x0070DBE0; // type:function size:0xFC scope:weak
 _ZNSt3__16vectorIN3gmk19GmkRoutedEnemyPointEN2mm3mtl12StlAllocatorIS2_EEE8__appendEm = .text:0x0070DCE0; // type:function size:0x4D0 scope:global
 _ZN3gmk19GmkRoutedEnemyPointD2Ev = .text:0x0070E1B0; // type:function size:0x20 scope:global

@@ -88,6 +88,8 @@ public:
             unsigned char pad_22[0x2];
             unsigned int pad_24 = 0;
         };
+        // out of line on Switch 2 (GmkEnemyInsts's constructor calls it)
+        PopInfo();
         // ~GmkEnemyInsts inlines it: each slot's dispose, the byte at 0x2 cleared, then the slots' destructors in
         // reverse (the name of dispose is not the original's)
         ~PopInfo() { dispose(); }
@@ -202,6 +204,8 @@ public:
         unsigned int m_reserved30;  // name is not the original's
         unsigned int m_reserved34;  // name is not the original's
     };
+    // out of line on Switch 2 (GmkRoutedEnemy's constructor and Vector<GmkEnemy>'s append call it)
+    GmkEnemyInsts();
     void create(const CreateInfo& info);
     void dispose();
     ~GmkEnemyInsts();
@@ -283,8 +287,12 @@ public:
     // GmkEnemyWaveExtension its insts (at 0x48) at 0x230 (their destructors)
     // 0x1e0 (Switch 2): flag bits the mplus enemy wave gimmick (GmkMplusEnemyWave::create) sets, 0x2 and 0x1, as
     // GmkEnemyWave's create sets m_waveExt's (the name is not the original's)
-    unsigned char m_mplusFlags;
-    unsigned char pad_sw2_1e1[0x7];
+    unsigned char m_mplusFlags = 0;
+    // 0x1e1..0x1e3: the constructor zeroes them with m_waveExt and m_mplusFlags (one 8-byte store at 0x1dc), as
+    // GmkEnemyInstsWaveExtension's constructor zeroes the three bytes after its flags; no reader known (the name is
+    // not the original's)
+    unsigned char m_mplusReserved[0x3] = {};
+    // 0x1e4..0x1e8: tail padding (GmkRoutedEnemy's copy copies the insts from 0xc0 to 0x1e4 as one run)
 };
 }  // namespace gmk
 

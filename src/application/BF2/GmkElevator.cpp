@@ -3173,6 +3173,8 @@ const GmkRoutePoint* GmkRoute::getRoutePoint(unsigned int index) const {
     return nullptr;
 }
 
+GmkRoutedEnemy::GmkRoutedEnemy() : m_navis(gf::getAllocator(gf::ALLOCATOR(0))) {}
+
 bool GmkRoutedEnemy::isPopPointRouteEnd(const GmkRouteNavi& navi) const {
     if (navi.isValid()) {
         bool reverse = navi.pad_a4;
@@ -11576,6 +11578,8 @@ void GmkEnemyInsts::PopInfo::removeDefeatedNamedEnemyInfo() {
         }
     }
 }
+
+GmkEnemyInsts::GmkEnemyInsts() {}
 
 gf::GF_OBJ_HANDLE* GmkEnemyInsts::getGobInst(unsigned int index) const {
     for (unsigned int i = 0; i < 4; i++) {
