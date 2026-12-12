@@ -14,10 +14,40 @@ namespace movie { class AudioFrame; }
 // 0x240 and allocates them from the allocator at 0x298. Role name; the name is not the original's.
 class MovieEventCallbacks {
 public:
+    MovieEventCallbacks();   // fn_7100723B60: the movie player constructs it in 0x2A0 bytes from its allocator
+    ~MovieEventCallbacks();  // fn_7100723C10: the movie player's matching cleanup calls it
+    int fn_7100723E20(mm::mtl::IAllocator* allocator);  // Initialize (the movie player passes its allocator)
+    // registers callback to run when a decoder's or the extractor's system event is signaled
+    int fn_7100724570(nn::os::SystemEventType* event, const std::function<void()>& callback);
+    // registers callback for TUnk_E4CB38's event (fn_7100723B50)
+    int fn_7100724850(nn::os::EventType* event, const std::function<void()>& callback);
+    int fn_7100724B40();  // the movie player calls it after registering its own events, before starting
     // registers callback to run when event is signaled; 0x11 when the entry cannot be allocated
     int fn_7100723FC0(nn::os::EventType* event, const std::function<void()>& callback);
     // the same for a timer event (VideoHandler's Initialize registers its timer event with it)
     int fn_71007242A0(nn::os::TimerEventType* event, const std::function<void()>& callback);
+};
+
+// The 0x40-byte object the movie player keeps at 0x268 and passes to AudioHandler and VideoHandler (unit
+// MsWrapper constructs it: fn_7100724E80; its mutex is its first member, so the player's cleanup destroys it with one
+// FinalizeMutex). Placeholder name; fields are not known beyond the mutex.
+class TUnk_724E80 {
+public:
+    TUnk_724E80();  // fn_7100724E80
+    nn::os::Mutex m_mutex;
+    unsigned char pad_20[0x20];
+};
+
+// The 0x2F8-byte object the movie player keeps at 0x270 (table lbl_7100E4CB38; unit cmovie_nx_7100723030):
+// fn_710071E790 creates and configures it with the audio track's sample rate, channel count and output size.
+// Placeholder name.
+class TUnk_E4CB38 {
+public:
+    TUnk_E4CB38();  // fn_7100723050
+    virtual ~TUnk_E4CB38();
+    int fn_71007231B0(mm::mtl::IAllocator* allocator);
+    int fn_71007232F0(int sampleRate, int channelCount, int outputBufferSize);
+    int fn_7100723B50(nn::os::EventType** event);  // *event = its event at 0x2B0
 };
 
 // Up to N events behind one mutex (AudioHandler 4 at 0x2A8, the movie player 2 at 0x3B8); inlined at every use.
@@ -71,6 +101,7 @@ class AudioHandler {
 public:
     // the thread entry: runs fn_710071AAC0 on the handler passed as its argument
     static void fn_710071A5B0(void* arg);
+    AudioHandler();   // fn_7100719F30: the movie player constructs it in 1000 (0x3E8) bytes from its allocator
     ~AudioHandler();  // fn_710071A0A0
     void fn_710071A120();  // Finalize: stops the thread, frees what Initialize allocated
     // posts a command to the handler thread's queue (the command values are the thread's own switch cases)

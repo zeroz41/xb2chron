@@ -41,7 +41,7 @@ void VideoHandler::fn_7100721C60() {
 
 int VideoHandler::fn_7100721D60(mm::mtl::IAllocator* allocator, void* valueA, movie::VideoDecoder* videoDecoder, int index,
                                 int mode, void* valueB, MovieEventCallbacks* callbacks, int width, int height,
-                                int frameLimit, void* const* frames, void* valueC) {
+                                int frameLimit, void* const* frames, long frameSize) {
     m_allocator = allocator;
     m_initValueA = valueA;
     m_videoDecoder = videoDecoder;
@@ -58,7 +58,7 @@ int VideoHandler::fn_7100721D60(mm::mtl::IAllocator* allocator, void* valueA, mo
     m_frames[1] = frames[1];
     m_frameFlags[0] = false;
     m_frameFlags[1] = false;
-    m_initValueC = valueC;
+    m_frameSize = frameSize;
     if (mode == 1) {
         m_modeFormatA = 1;
         m_modeFormatB = 3;

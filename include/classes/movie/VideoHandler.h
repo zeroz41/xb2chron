@@ -23,7 +23,7 @@ public:
     // its frame count and its two frame buffers); 0x11 when an allocation fails, 0x1F when the thread is not created
     int fn_7100721D60(mm::mtl::IAllocator* allocator, void* valueA, movie::VideoDecoder* videoDecoder, int index, int mode,
                       void* valueB, MovieEventCallbacks* callbacks, int width, int height, int frameLimit,
-                      void* const* frames, void* valueC);
+                      void* const* frames, long frameSize);
     // the thread entry: runs fn_7100722460 on the handler passed as its argument
     static void fn_7100721F10(void* arg);
     void fn_7100722460();  // the thread's body
@@ -89,7 +89,7 @@ public:
     void* m_frames[2];                      // 0x348: Initialize copies them from the player
     bool m_frameFlags[2];                   // 0x358: set when a frame is written to the buffer
     unsigned char pad_35a[0x6];
-    void* m_initValueC;                     // 0x360
+    long m_frameSize;                       // 0x360: the movie player's frame size (MoviePlayer::m_frameSize)
     int m_width;                            // 0x368
     int m_height;                           // 0x36C
     nn::movie::Buffer* m_buffer;            // 0x370: Finalize frees its storage, then it, through m_allocator
