@@ -83,7 +83,7 @@ void GfComEffectCaster::procMsgFxBuff(fw::MessageObject*, MsgFxBuff& msg) {
                 setup.pad_4b = it->pad_f9;
                 setup.pad_4c = it->pad_fa;
                 setup.pad_4d = it->pad_fb;
-                if (it->pad_fb) {
+                if (it->pad_fb == 1) {
                     setup.m_scale = it->pad_c4;
                 }
                 it->pad_10c = effectStart(setup, it->pad_78.m_str);
@@ -111,7 +111,7 @@ void GfComEffectCaster::procMsgFxWeapon(fw::MessageObject*, MsgFxWeapon& msg) {
                     setup.pad_4b = it->pad_f9;
                     setup.pad_4c = it->pad_fa;
                     setup.pad_4d = it->pad_fb;
-                    if (it->pad_fb) {
+                    if (it->pad_fb == 1) {
                         setup.m_scale = it->pad_c4;
                     }
                     it->pad_10c = effectStart(setup, it->pad_78.m_str);
@@ -254,7 +254,7 @@ void GfComEffectCaster::setup(const SetupInfo& info) {
                     setup.pad_4b = it->pad_f9;
                     setup.pad_4c = it->pad_fa;
                     setup.pad_4d = it->pad_fb;
-                    if (it->pad_fb) {
+                    if (it->pad_fb == 1) {
                         setup.m_scale = it->pad_c4;
                     }
                     effectStart(setup, it->pad_78.m_str);
@@ -674,7 +674,14 @@ void EffectCaster::update(const fw::UpdateInfo&) {
         }
     }
 }
+
 }  // namespace gf
+
+// effectStart's m_params.push_back and apply's m_params.erase (out of line in the original, their callers are
+// not written yet)
+template void mm::mtl::FixedVector<gf::GfComEffectCaster::Param, 256>::push_back(const gf::GfComEffectCaster::Param&);
+template mm::mtl::FixedVector<gf::GfComEffectCaster::Param, 256>::iterator
+mm::mtl::FixedVector<gf::GfComEffectCaster::Param, 256>::erase(iterator);
 
 template void mm::mtl::Delegate<void(gf::GfComAsm*, const gf::CallBackCache&)>::memberFuncInvoker<gf::GfComEffectCaster>(const mm::mtl::Delegate<void(gf::GfComAsm*, const gf::CallBackCache&)>*, gf::GfComAsm*, const gf::CallBackCache&);
 
