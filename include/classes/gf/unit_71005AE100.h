@@ -1,0 +1,28 @@
+#ifndef CLASSES_GF_UNIT_71005AE100_H
+#define CLASSES_GF_UNIT_71005AE100_H
+
+#include "classes/gf/unit_71005AD8F0.h"
+
+namespace ai { class State; }
+namespace gf { class GfComAsm; }
+namespace gf { class GfComPropertyWaveEnemy; }
+
+namespace gf {
+// Switch 2 only (Mercenaries Plus): a wave battle enemy's damage state (its getName answers "EnemyStateDamage"; the
+// field names are not the original's). Table lbl_7100E3F0A8 (0x50 bytes, 0x28-byte object): it plays "C_damage" with
+// the property's m_flags bit 0x4 set; state 1 once the step timer is idle, bit 0x2000 is clear and the animation ends.
+class EnemyStateDamage : public EnemyStateBase {
+public:
+    EnemyStateDamage();  // fn_71005AE100
+    virtual ~EnemyStateDamage();
+    virtual const char* getName() const;                // slot 2
+    virtual void onEnter(void* owner, ai::State* prev);  // slot 3
+    virtual void onLeave(void* owner, ai::State* next);  // slot 4
+    virtual void onStep(void* owner, const void* arg);   // slot 5
+
+    GfComAsm* m_asm;                     // 0x18
+    GfComPropertyWaveEnemy* m_property;  // 0x20
+};
+}  // namespace gf
+
+#endif

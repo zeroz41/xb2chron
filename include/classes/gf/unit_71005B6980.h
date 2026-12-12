@@ -228,6 +228,9 @@ public:
     // starts the AI move m_moveType asks for (syncs m_followTarget's frame, then fn_71005B81E0); the move functions
     // of unit_7100568D60 (mpAiData's moveChaseTarget, moveDirectionTarget, moveStepBack, moveSatellite) call it
     void fn_71005B9A50();
+    // a move step (m_navi and m_transform; fn_71005B81E0 again); the wave enemy's move state calls it every step
+    // and ignores its answer
+    bool fn_71005B9B20();
     // creates the "cmn_000_011" effect (m_effect) for a kind-1 chara data or one with m_effectKind 1, unless there
     // is one, and hands it to the object's effect caster
     void fn_71005B7D40();
