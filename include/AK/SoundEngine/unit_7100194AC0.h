@@ -1,7 +1,10 @@
 #ifndef AK_SOUNDENGINE_UNIT_7100194AC0_H
 #define AK_SOUNDENGINE_UNIT_7100194AC0_H
 
+#include <string.h>
+
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/Tools/NX/AkPlatformFuncs.h"
 
 // Wwise 2024.1 low-level IO sample code (split unit unit_7100194AC0), no symbols, no RTTI. The layouts and the bodies
 // read like the SDK samples' file package classes named in each comment ("AKPK" headers, the FNV-1a 64-bit hash of
@@ -14,7 +17,59 @@ struct TUnk_FileFlags {
     AkUInt32 m_codecId;    // 0, 30 and 31 name a bank (the "%u.bnk" codecs)
     AkUInt8 pad_8[0x10];
     bool m_languageSpecific;
-    AkUInt8 pad_19[0x17];
+    AkUInt8 pad_19[0x13];
+    AkUInt32 m_subfolderId;  // its first two digits name the file's subfolder; the name is not the original's
+};
+
+// A path being built in a caller's buffer: the buffer, its capacity, the length so far (the names are not the
+// original's). Each append fails, leaving the path as it was, when the result would not fit.
+struct TUnk_PathBuilder {
+    char* m_buffer;
+    size_t m_capacity;
+    size_t m_length;
+
+    TUnk_PathBuilder(char* buffer, size_t capacity) : m_buffer(buffer), m_capacity(capacity), m_length(0) {
+        m_buffer[0] = '\0';
+    }
+
+    bool append(const char* str, size_t length) {
+        size_t end = m_length + length;
+        if (end >= m_capacity) {
+            return false;
+        }
+        AKPLATFORM::AkMemCpy(m_buffer + m_length, str, length);
+        m_buffer[end] = '\0';
+        m_length += strlen(m_buffer + m_length);
+        return true;
+    }
+
+    bool append(const char* str) { return append(str, strlen(str)); }
+
+    bool appendSeparator() {
+        size_t end = m_length + 1;
+        if (end >= m_capacity) {
+            return false;
+        }
+        m_buffer[m_length] = '/';
+        m_buffer[end] = '\0';
+        m_length += strlen(m_buffer + m_length);
+        return true;
+    }
+
+    // a folder name, then a separator (the separator is tried even when the name did not fit)
+    bool appendFolder(const char* name, size_t length) {
+        bool appended = append(name, length);
+        bool separated = appendSeparator();
+        return appended && separated;
+    }
+
+    // appends a file's subfolders, then its name: the folder of its kind ("Event", "Bus", "Media"; none for banks),
+    // the current language's folder for a language-specific file, a folder named by the first two digits of its
+    // subfolder id when useSubfolders is set; false when the path did not fit
+    bool fn_7100195300(const char* fileName, const TUnk_FileFlags& flags, bool useSubfolders);
+
+    // the subfolder of each kind of file, by fn_7100195300's kind (lbl_7100E1FA50; the name is not the original's)
+    static const char* s_kindFolders[5];
 };
 
 // One file of a package's lookup table: its id, then 32-bit block size, size, start block and language (inferred

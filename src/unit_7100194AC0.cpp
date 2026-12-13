@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "AK/SoundEngine/unit_71009CF7B0.h"
+#include "AK/SoundEngine/unit_7100B60DF0.h"
 #include "unit_710096A780.h"
 
 void TUnk_E1FA08::fn_7100194AC0() {
@@ -153,3 +154,6 @@ int fn_71001952C0(char* out, AkUInt32 size, AkUInt32 codecId, AkUInt32 fileId) {
     }
     return snprintf(out, size, "%u.wem", fileId);
 }
+
+
+const char* TUnk_PathBuilder::s_kindFolders[] = {"", "Event", "Bus", "Media", ""};

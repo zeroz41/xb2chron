@@ -27,7 +27,15 @@ enum AKRESULT {
     AK_NoMoreData = 17,
     AK_InvalidLanguage = 22,
     AK_InvalidParameter = 31,
+    // The low-level IO sample code's results (unit_7100195770): a missing folder when creating a file, a failed
+    // allocation, a missing file, any other file system failure, a full path longer than AK_MAX_PATH. The values are
+    // the code's; the names are the SDK's as inferred from those uses.
+    AK_PathNotFound = 36,
     AK_DataReady = 45,
+    AK_InsufficientMemory = 52,
+    AK_FileNotFound = 66,
+    AK_FilePermissionError = 104,
+    AK_FilePathTooLong = 108,
 };
 
 // AK_WWISESDK_VERSION_COMBINED, (major << 8) | minor: the plug-ins' GetPluginInfo report 0x7E801 (2024.1).
