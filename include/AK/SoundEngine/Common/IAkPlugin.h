@@ -30,6 +30,7 @@ enum AKRESULT {
     // TUnk_E58FB0::fn_71009F7340 (a node's child check; the SDK's CAkParentNode::CanAddChild results, inferred).
     AK_AlreadyConnected = 5,
     AK_InvalidFile = 7,     // TUnk_A6F9E0::fn_7100A6FC70: a different description is already set
+    AK_MaxReached = 9,  // a node with 0xFFFF children (TUnk_E5B198::fn_71009F7340)
     AK_NoMoreData = 17,
     AK_ChildAlreadyHasAParent = 21,   // TUnk_E58FB0::fn_71009F7340
     AK_InvalidStateGroup = 20,  // the state manager's calls on a group it does not know (unit_7100A89490)

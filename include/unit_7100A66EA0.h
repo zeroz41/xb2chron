@@ -50,6 +50,17 @@ struct TUnk_A6AAE0Item {
 // and fn_7100A6ABC0 have one body: pop every entry (the last one moves into its place), reset it and give it back to
 // pool 2, then give the block back. A member of TUnk_E5A620 (unit_7100A02D00) at +0x50 and of the node root
 // TUnk_A4BE10 (unit_7100A48490); named after its destructor.
+template <typename T>
+struct AkNodeArray;  // unit_7100A48490.h
+
+// What TUnk_A6AAE0::fn_7100A34BC0 appends (12 bytes): 0, 1.0 and the matching entry's value. Role names, not the
+// original's.
+struct TUnk_A34BC0Item {
+    AkUInt32 m_uBase;   // +0x0: 0 (role unproven)
+    AkReal32 m_fScale;  // +0x4: 1.0 (role unproven)
+    AkUInt32 m_uValue;  // +0x8: the entry's +0x8 (role unproven)
+};
+
 class TUnk_A6AAE0 {
 public:
     TUnk_A6AAE0() : m_items(0), m_length(0), m_reserved(0) {}
@@ -58,6 +69,10 @@ public:
     // Takes the entry with id in_id (its +4) out of the array (the later ones move down) into out_pItem; false when none
     // has it.
     bool fn_7100A6B120(AkUInt32 in_id, TUnk_A6AAE0Item*& out_pItem);
+    // For each entry of kind 4 with id in_uID (and a value other than 0 and 5), evaluates its curve (fn_7100A34EB0) and
+    // appends a TUnk_A34BC0Item to io_pOut (unit_7100A34280; the TUnk_E54410 slot of the node root and of TUnk_E5B138
+    // forward to it).
+    void fn_7100A34BC0(AkUInt32 in_uID, AkNodeArray<TUnk_A34BC0Item>* io_pOut);
 
     TUnk_A6AAE0Item** m_items;  // +0x0
     AkUInt32 m_length;          // +0x8

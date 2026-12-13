@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
 #include "unit_710096A780.h"
+#include "AK/Tools/NX/AkPlatformFuncs.h"  // AkMemMove
 #include "unit_7100A48490.h"  // AkNodeArray
 #include "unit_710097EF80.h"  // TUnk_SwitchArg, TUnk_SwitchRtpcKey, TUnk_SwitchAware
 #include "unit_71009F6DB0.h"  // TUnk_A70410
@@ -82,6 +83,34 @@ struct AkStateMap {
         return it;
     }
     Item& Last() { return *(m_items + m_length - 1); }
+    // The item for in_key, added (its value left as it is) when missing; null when the array cannot grow (inferred
+    // SDK CAkKeyArray::Set(key); TUnk_E5B138's out-of-line copy fn_7100A27FC0).
+    V* Set(K in_key) {
+        V* pSearch = Exists(in_key);
+        if (!pSearch) {
+            Item* pStruct = AddLast();
+            if (pStruct) {
+                pStruct->key = in_key;
+                pSearch = &pStruct->item;
+            }
+        }
+        return pSearch;
+    }
+    // Removes the item, the later ones move down (inferred SDK AkArray::Erase: memmove).
+    void Erase(Item* in_pItem) {
+        Item* pLastItem = m_items + (m_length - 1);
+        if (in_pItem < pLastItem) {
+            AKPLATFORM::AkMemMove(in_pItem, in_pItem + 1, (AkUInt32)(pLastItem - in_pItem) * sizeof(Item));
+        }
+        m_length--;
+    }
+    // Removes the item for in_key, if any (inferred SDK CAkKeyArray::Unset).
+    void Unset(K in_key) {
+        Item* it = FindEx(in_key);
+        if (it != m_items + m_length) {
+            Erase(it);
+        }
+    }
 
     Item* FindEx(K in_key) {
         Item* it = m_items;

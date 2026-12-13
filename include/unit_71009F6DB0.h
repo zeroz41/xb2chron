@@ -128,6 +128,10 @@ public:
             m_eScaling = 0;
             m_uState = 1;
         }
+        // Sets the points from bank data (in_uNumPoints of them, scaling in_eScaling; fn_7100984B20, unit_71009827E0,
+        // inferred CAkConversionTable::Set): AK_Success when they changed, AK_PartialSuccess when equal (TUnk_E5B138
+        // keeps its ranges then), else a failure.
+        AKRESULT fn_7100984B20(Point* in_pPoints, AkUInt32 in_uNumPoints, AkUInt8 in_eScaling);
 
         Point* m_pPoints;      // +0x0
         AkUInt32 m_uNumPoints;  // +0x8

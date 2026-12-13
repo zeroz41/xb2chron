@@ -20,6 +20,8 @@ class TUnk_A28B20 {
 public:
     TUnk_A28B20();
     ~TUnk_A28B20();
+    // Takes an array of in_uCount cues from pool 5 (fn_7100A0E300 calls it); AK_InsufficientMemory (count 0) without one.
+    AKRESULT fn_7100A28B40(AkUInt32 in_uCount);
     // Frees each cue's label and the array (pool 5), then clears the count.
     void fn_7100A28BA0();
 

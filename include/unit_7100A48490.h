@@ -126,7 +126,9 @@ public:
 // TUnk_E54108). The root's slot 47 overrides it: fn_7100A4CFD0 is that override's +8 thunk.
 class TUnk_E54410 {
 public:
-    virtual void fn_7100A4CFA0() = 0;
+    // Hands the RTPC entries for in_uID to TUnk_A6AAE0::fn_7100A34BC0 (both known overriders: the node root's member at
+    // +0x40 (fn_7100A4CFA0), TUnk_E5B138's at +0x20 (fn_7100A27830)); AK_Success.
+    virtual AKRESULT fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUInt32 in_uID) = 0;
 };
 
 // The node root's base at +0x10 (table lbl_7100E5C0F0; sub-table lbl_7100E54428 of TUnk_E54108): destructors (out of
@@ -407,7 +409,7 @@ public:
     virtual void fn_7100A4CC40();
     virtual void fn_7100A4CC50();
     virtual void fn_7100A4CE90();
-    void fn_7100A4CFA0() override;  // slot 47; fn_7100A4CFD0 is its +8 thunk
+    AKRESULT fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUInt32 in_uID) override;  // slot 47; fn_7100A4CFD0 is its +8 thunk
     virtual void fn_7100A488A0() = 0;
     virtual void fn_7100A49250() = 0;
     virtual void fn_7100A512A0();
@@ -605,7 +607,7 @@ class TUnk_E54528 : public TUnk_E5C258 {
 public:
     TUnk_E54528() {}
     virtual ~TUnk_E54528() {}
-    virtual AkUInt32 fn_71009771A0();  // the number of children (m_children's length)
+    virtual AkUInt16 fn_71009771A0();  // the number of children (m_children's length; 16-bit: TUnk_E5B198::fn_71009F7340 tests it against 0xFFFF)
     virtual AKRESULT fn_71009F7340(TUnk_A4BE10* child) = 0;
 
     // Inline (no copy): the child with in_key in m_children, else where it would go (inferred: the SDK's

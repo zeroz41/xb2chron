@@ -62,7 +62,7 @@ AkUInt32 TUnk_E54108::fn_710097AF50() const {
 
 // The node bases' inline members, emitted in this unit.
 
-AkUInt32 TUnk_E54528::fn_71009771A0() {
+AkUInt16 TUnk_E54528::fn_71009771A0() {
     return m_children.m_length;
 }
 
