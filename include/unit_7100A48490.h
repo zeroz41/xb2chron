@@ -418,7 +418,9 @@ public:
     virtual void fn_7100976BA0(bool in_bFlag, TUnk_A70410* in_pGameObj) = 0;                         // slot 32
     virtual void fn_7100976CE0(AkUInt32 in_uValue, bool in_bFlag, TUnk_A70410* in_pGameObj) = 0;  // slot 33
     virtual void fn_7100976E20(TUnk_A70410* in_pGameObj) = 0;                                      // slot 34
-    virtual void fn_7100A53C40();
+    // Slot 35: writes the maximum attenuation distance and answers whether there is one (the mixer-input context's
+    // slot 14 forwards its argument; the body clears *out first and returns a bool).
+    virtual bool fn_7100A53C40(AkReal32& out_fMaxDistance);
     virtual void fn_7100A4CDF0();
     virtual void fn_7100A4ACF0() = 0;
     virtual void fn_7100A4AE90() = 0;

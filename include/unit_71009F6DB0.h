@@ -23,10 +23,18 @@ public:
 // the count, the kind bits and the scaling). The names are not the original's.
 // One position of the game object, handed out by TUnk_9FA300::fn_71009FAD10 (0x30 bytes, copied as a whole; inferred:
 // the SDK's AkWorldTransform with a 64-bit position). The names are not the original's.
+// The 64-bit position of TUnk_9FAD10Out (inferred: the SDK's AkVector64). The name is not the original's.
+struct TUnk_9FAD10Pos {
+    double X;
+    double Y;
+    double Z;
+};
+// The orientations come first: the listener component (unit_71009D4A80) builds its rotation rows from the floats at
+// +0x0..+0x18 of a copied entry and reads the position as doubles at +0x18.
 struct TUnk_9FAD10Out {
-    double m_position[3];            // +0x0
-    AkReal32 m_orientationFront[3];  // +0x18
-    AkReal32 m_orientationTop[3];    // +0x24
+    AkReal32 m_orientationFront[3];  // +0x0
+    AkReal32 m_orientationTop[3];    // +0xC
+    TUnk_9FAD10Pos m_position;       // +0x18
 };
 
 // An entry of TUnk_A70410Positions::m_pEmitters (0x38 bytes: the stride fn_71009FAD10 indexes with; inferred: the
@@ -315,15 +323,19 @@ public:
     AkUInt8 pad_118[0x12];
     AkUInt16 m_bAlwaysTracked : 1;  // +0x12A bit 0
     AkUInt16 pad_12A_1 : 15;
-    AkUInt8 pad_12C[0x24];
-    AkUInt8 pad_150_0 : 3;
-    AkUInt8 m_bTrackable : 1;  // +0x150 bit 3
+    AkUInt8 pad_12C[0x14];
+    // +0x140: the 2D panner position in percent (the mixer-input context's slot 7 hands it out * 0.01, clamped to
+    // -1..1; role from that slot, the name is not the original's)
+    AkReal32 m_fPannerPos[3];
+    AkReal32 m_fCenterPct;  // +0x14C: percent (the mixer-input context's slot 5 hands it out * 0.01; role unproven)
+    AkUInt8 m_ePanningType : 3;  // +0x150 bits 0-2 (the mixer-input context's slot 6; role unproven)
+    AkUInt8 m_bTrackable : 1;  // +0x150 bit 3 (also the mixer-input context's slot 8)
     AkUInt8 pad_150_4 : 4;
     AkUInt8 pad_151[0x1F];
     AkReal32 m_fDistanceScale;  // +0x170: applies when m_bScaleDistance is set
     AkUInt8 pad_174[0xC];
-    AkUInt16 m_eKind : 3;          // +0x180 bits 0-2
-    AkUInt16 pad_180_3 : 3;
+    AkUInt16 m_eKind : 3;          // +0x180 bits 0-2 (also the mixer-input context's slot 9)
+    AkUInt16 m_eSpatialMode : 3;   // +0x180 bits 3-5: the mixer-input context's slot 15 (role unproven)
     AkUInt16 m_bScaleDistance : 1;  // +0x180 bit 6
     AkUInt16 pad_180_7 : 2;
     AkUInt16 m_bReported : 1;  // +0x180 bit 9: TUnk_E5DFD8 slots 7 and 8 answer it (kinds other than 1 and 2)

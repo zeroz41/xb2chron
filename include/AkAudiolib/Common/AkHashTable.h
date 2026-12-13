@@ -122,6 +122,9 @@ AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* nam
 AkUInt32 fn_7100A214F0(AkUInt32 in_uType);
 
 class TUnk_E5F358;   // unit_7100ABA820.h
+class TUnk_E5F250;   // unit_7100AB7B20.h
+class TUnk_E601B8;   // unit_7100ACD620.h
+class TUnk_E60148;   // unit_7100ACD620.h
 struct TUnk_A3FA40;  // unit_7100ABA820.h
 
 // An input of a mixing node (TUnk_E5F250's m_pInputs list; type not recovered): the next one at +0x18, the node it
@@ -131,6 +134,10 @@ class TUnk_A29DC0 {
 public:
     // The channel configuration of the node it feeds.
     AkChannelConfig fn_7100A29DC0();
+    // Accessors the mixer-input context (unit_71009D4A80) calls (bodies in unit_7100A276B0):
+    TUnk_E5F358* fn_7100A2A390();  // m_pTarget
+    TUnk_E601B8* fn_7100A2A3A0();  // m_pOwner's slot 12 (the voice information)
+    TUnk_E60148* fn_7100A2A3B0();  // m_pOwner (the game-object information)
 
 private:
     AkUInt8 pad_0[0x18];
@@ -139,13 +146,24 @@ public:
     TUnk_A29DC0* m_pNext;  // +0x18
 
 private:
-    AkUInt8 pad_20[0x120];
+    AkUInt8 pad_20[0x118];
 
 public:
+    // +0x138: the mixing node it comes from (its m_pCtx is the voice context; fn_7100A2A3A0 calls its slot 12; the
+    // name is not the original's)
+    TUnk_E5F250* m_pOwner;
     TUnk_E5F358* m_pTarget;  // +0x140: the node it feeds (the name is not the original's)
 
 private:
-    AkUInt8 pad_148[0x5C];
+    AkUInt8 pad_148[0x8];
+
+public:
+    // +0x150: what the mixer-input context's slots 3 / 4 get and set (role from that pair; the name is not the
+    // original's)
+    void* m_pUserData;
+
+private:
+    AkUInt8 pad_158[0x4C];
 
 public:
     AkUInt32 m_uState;  // +0x1A4 (role unproven; the name is not the original's)

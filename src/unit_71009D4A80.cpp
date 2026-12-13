@@ -1,0 +1,68 @@
+#include "unit_71009D4A80.h"
+
+#include <math.h>
+
+#include "AK/Tools/Common/AkMath.h"
+
+TUnk_E58100::~TUnk_E58100() {
+    fn_71009D4FD0(0);
+    if (m_pBlock) {
+        fn_710096C3B0(4, m_pBlock);
+        m_pBlock = 0;
+    }
+}
+
+AKRESULT TUnk_E58100::fn_71009D4CA0(AkReal32 in_fScaling) {
+    m_fScaling = in_fScaling;
+    bool bExists;
+    g_listenerChangedIDs.fn_71009DA1E0(m_pGameObj->m_id, bExists);
+    return AK_Success;
+}
+
+void TUnk_E58100::fn_71009D4D90() { fn_71009D4FD0(0); }
+
+TUnk_9FAD10Pos TUnk_E58100::fn_71009D50F0() {
+    TUnk_9FAD10Pos pos = m_transform.m_position;
+    if (m_pFollowed) {
+        TUnk_A70410Positions* pPositions = m_pFollowed->m_pPositions;
+        if (pPositions->m_uNumPositions) {
+            pos = pPositions->m_pEmitters[0].m_transform.m_position;
+        }
+    }
+    return pos;
+}
+
+TUnk_A70410* TUnk_E58100::fn_71009D5120() { return m_pFollowed; }
+
+TUnk_E601B8* TUnk_E58128::fn_71009D9960() { return m_pConnection->fn_7100A2A3A0(); }
+
+TUnk_E60148* TUnk_E58128::fn_71009D9970() { return m_pConnection->fn_7100A2A3B0(); }
+
+AkUInt32 TUnk_E58128::fn_71009D9980() { return m_pConnection->m_uState; }
+
+void* TUnk_E58128::fn_71009D9990() { return m_pConnection->m_pUserData; }
+
+void TUnk_E58128::fn_71009D99A0(void* in_pUserData) { m_pConnection->m_pUserData = in_pUserData; }
+
+AkReal32 TUnk_E58128::fn_71009D99B0() { return m_pCtx->m_fCenterPct * 0.01f; }
+
+AkUInt32 TUnk_E58128::fn_71009D99D0() { return m_pCtx->m_ePanningType; }
+
+void TUnk_E58128::fn_71009D99E0(TUnk_E58128Pos& out_position) {
+    AkReal32 fX = m_pCtx->m_fPannerPos[0] * 0.01f;
+    AkReal32 fY = m_pCtx->m_fPannerPos[1] * 0.01f;
+    AkReal32 fZ = m_pCtx->m_fPannerPos[2] * 0.01f;
+    out_position.X = AK::AkClamp(fX, -1.0f, 1.0f);
+    out_position.Y = AK::AkClamp(fY, -1.0f, 1.0f);
+    out_position.Z = AK::AkClamp(fZ, -1.0f, 1.0f);
+}
+
+bool TUnk_E58128::fn_71009D9A40() { return m_pCtx->m_bTrackable; }
+
+AkUInt8 TUnk_E58128::fn_71009D9A50() { return m_pCtx->m_eKind; }
+
+bool TUnk_E58128::fn_71009D9E50(AkReal32& out_fMaxDistance) {
+    return m_pCtx->m_pNode->fn_7100A53C40(out_fMaxDistance);
+}
+
+AkUInt8 TUnk_E58128::fn_71009D9E70() { return m_pCtx->m_eSpatialMode; }

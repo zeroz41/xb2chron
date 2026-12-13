@@ -115,6 +115,11 @@ struct AkNodePool4HybridArray {
     AkUInt32 m_reserved;
 
     AkNodePool4HybridArray() : m_items(0), m_length(0), m_reserved(0) {}
+
+    // The item equal to in_key, found by binary search (out_bExists true), else a new one inserted in order (false;
+    // null when it cannot grow). Instance for AkUInt64: fn_71009DA1E0 (unit_71009D4A80; inferred: the SDK's
+    // AkSortedKeyArray::Set).
+    T* fn_71009DA1E0(T in_key, bool& out_bExists);
     ~AkNodePool4HybridArray() {
         if (m_items) {
             m_length = 0;
