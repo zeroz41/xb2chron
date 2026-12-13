@@ -2791,9 +2791,36 @@ application/BF2/gf/game/salvage/gf_game_salvage.cpp:
 	.bss         start:0x011A9060 end:0x011A9090
 
 application/BF2/gf/game/StateSalvageDiveStart.cpp:
-	.text        start:0x00380FD0 end:0x00382B40
-	.rodata      start:0x00C0BCD3 end:0x00C0BCE2
+	.text        start:0x00380FD0 end:0x00380FF4
+
+application/BF2/gf/game/StateSalvageDiveStart_7100381000.cpp:
+	.text        start:0x00381000 end:0x00381058
+
+application/BF2/gf/game/StateSalvageDiveStart_7100381060.cpp:
+	.text        start:0x00381060 end:0x00381154
+
+application/BF2/gf/game/StateSalvageDiveStart_7100381160.cpp:
+	.text        start:0x00381160 end:0x003812C8
 	.rodata      start:0x00C14667 end:0x00C14673
+
+application/BF2/gf/game/StateSalvageDiveStart_71003812D0.cpp:
+	.text        start:0x003812D0 end:0x003813A4
+
+application/BF2/gf/game/StateSalvageDiveStart_71003813B0.cpp:
+	.text        start:0x003813B0 end:0x003814BC
+
+application/BF2/gf/game/StateSalvageDiveStart_71003814C0.cpp:
+	.text        start:0x003814C0 end:0x003815CC
+
+application/BF2/gf/game/StateSalvageDiveStart_71003815E0.cpp:
+	.text        start:0x003815E0 end:0x00381878
+
+application/BF2/gf/game/StateSalvageDiveStart_7100381880.cpp:
+	.text        start:0x00381880 end:0x00381934
+
+application/BF2/gf/game/StateSalvageDiveStart_7100381940.cpp:
+	.text        start:0x00381940 end:0x00382B40
+	.rodata      start:0x00C0BCD3 end:0x00C0BCE2
 	.rodata      start:0x00C22B82 end:0x00C22B91
 	.rodata      start:0x00C31234 end:0x00C31240
 	.init_array  start:0x00E16408 end:0x00E16410
@@ -4671,32 +4698,42 @@ application/BF2/gf/menu/object/gf_menu_obj_event_subtitle.cpp:
 	.bss         start:0x011B0B60 end:0x011B0B80
 
 application/BF2/gf/menu/object/gf_menu_obj_exp_get.cpp:
-	.text        start:0x00480530 end:0x00483D10
-	.rodata      start:0x00C021A0 end:0x00C021B0
+	.text        start:0x00480530 end:0x0048293C
+	.rodata      start:0x00C021A0 end:0x00C021A7
 	.rodata      start:0x00C04D3E end:0x00C04D46
 	.rodata      start:0x00C07E21 end:0x00C07E36
 	.rodata      start:0x00C09356 end:0x00C09363
 	.rodata      start:0x00C0AA97 end:0x00C0AAB0
 	.rodata      start:0x00C0C05F end:0x00C0C06B
 	.rodata      start:0x00C105F9 end:0x00C10606
-	.rodata      start:0x00C11D20 end:0x00C11D4F
+	.rodata      start:0x00C11D20 end:0x00C11D27
 	.rodata      start:0x00C1346F end:0x00C1347D
-	.rodata      start:0x00C17CD7 end:0x00C17CE9
 	.rodata      start:0x00C193D6 end:0x00C193ED
 	.rodata      start:0x00C1AAF6 end:0x00C1AB03
-	.rodata      start:0x00C1BFAF end:0x00C1BFCE
-	.rodata      start:0x00C1D707 end:0x00C1D70E
-	.rodata      start:0x00C1EE00 end:0x00C1EE10
-	.rodata      start:0x00C218D4 end:0x00C218EC
+	.rodata      start:0x00C1BFAF end:0x00C1BFC6
+	.rodata      start:0x00C218D4 end:0x00C218E0
 	.rodata      start:0x00C2472E end:0x00C24747
-	.rodata      start:0x00C25CB1 end:0x00C25CC1
+	.rodata      start:0x00C25CB1 end:0x00C25CB9
 	.rodata      start:0x00C271DB end:0x00C271E8
 	.rodata      start:0x00C287B4 end:0x00C287C6
 	.rodata      start:0x00C2CE8C end:0x00C2CE99
 	.rodata      start:0x00C31A1C end:0x00C31A28
+	.data        start:0x00E38770 end:0x00E38850
+	.bss         start:0x011B0B80 end:0x011B13A0
+
+application/BF2/gf/menu/object/gf_menu_obj_exp_get_7100482940.cpp:
+	.text        start:0x00482940 end:0x00483D10
+	.rodata      start:0x00C021A7 end:0x00C021B0
+	.rodata      start:0x00C11D27 end:0x00C11D4F
+	.rodata      start:0x00C17CD7 end:0x00C17CE9
+	.rodata      start:0x00C1BFC6 end:0x00C1BFCE
+	.rodata      start:0x00C1D707 end:0x00C1D70E
+	.rodata      start:0x00C1EE00 end:0x00C1EE10
+	.rodata      start:0x00C218E0 end:0x00C218EC
+	.rodata      start:0x00C25CB9 end:0x00C25CC1
 	.init_array  start:0x00E16730 end:0x00E16738
-	.data        start:0x00E38770 end:0x00E38960
-	.bss         start:0x011B0B80 end:0x011B13C0
+	.data        start:0x00E38850 end:0x00E38960
+	.bss         start:0x011B13A0 end:0x011B13C0
 
 application/BF2/gf/menu/object/gf_menu_obj_fade.cpp:
 	.text        start:0x00483D10 end:0x00484A28
@@ -6123,22 +6160,28 @@ unit_7100545F70.cpp:
 	.text        start:0x00545F70 end:0x00546098
 
 unit_71005460A0.cpp:
-	.text        start:0x005460A0 end:0x00547F50
+	.text        start:0x005460A0 end:0x005466EC
 	.rodata      start:0x00C00E89 end:0x00C00E94
-	.rodata      start:0x00C051D6 end:0x00C051FF
-	.rodata      start:0x00C080A1 end:0x00C080AC
-	.rodata      start:0x00C0971B end:0x00C09744
+	.rodata      start:0x00C051D6 end:0x00C051E9
+	.rodata      start:0x00C0971B end:0x00C09738
 	.rodata      start:0x00C0D804 end:0x00C0D80B
 	.rodata      start:0x00C0F0D0 end:0x00C0F0EA
-	.rodata      start:0x00C10A18 end:0x00C10A2B
 	.rodata      start:0x00C120C4 end:0x00C120CF
 	.rodata      start:0x00C16879 end:0x00C16897
-	.rodata      start:0x00C19734 end:0x00C19757
+	.rodata      start:0x00C19734 end:0x00C1973E
 	.rodata      start:0x00C1AE30 end:0x00C1AE3B
 	.rodata      start:0x00C1F269 end:0x00C1F26E
 	.rodata      start:0x00C2061F end:0x00C2063F
 	.rodata      start:0x00C27432 end:0x00C2743F
 	.rodata      start:0x00C2BBE8 end:0x00C2BBEE
+
+unit_71005460A0_71005466F0.cpp:
+	.text        start:0x005466F0 end:0x00547F50
+	.rodata      start:0x00C051E9 end:0x00C051FF
+	.rodata      start:0x00C080A1 end:0x00C080AC
+	.rodata      start:0x00C09738 end:0x00C09744
+	.rodata      start:0x00C10A18 end:0x00C10A2B
+	.rodata      start:0x00C1973E end:0x00C19757
 	.rodata      start:0x00C3216C end:0x00C32178
 	.init_array  start:0x00E16940 end:0x00E16948
 	.data        start:0x00E89748 end:0x00E89758
@@ -6565,10 +6608,13 @@ application/BF2/gf/object/component/StateFieldHome.cpp:
 	.bss         start:0x011B24B0 end:0x011B24D0
 
 application/BF2/gf/object/component/StateFieldSquadMember_710058C1D0.cpp:
-	.text        start:0x0058C1D0 end:0x0058CA90
+	.text        start:0x0058C1D0 end:0x0058C850
 	.rodata      start:0x00C0F156 end:0x00C0F164
 	.rodata      start:0x00C10A74 end:0x00C10A82
 	.rodata      start:0x00C324B8 end:0x00C324E0
+
+application/BF2/gf/object/component/StateFieldSquadMember_710058C1D0_710058C850.cpp:
+	.text        start:0x0058C850 end:0x0058CA90
 	.init_array  start:0x00E16A20 end:0x00E16A28
 	.bss         start:0x011B24D0 end:0x011B24F0
 
@@ -7003,7 +7049,10 @@ application/BF2/gf/object/component/model/gf_com_model_71005C4080.cpp:
 	.bss         start:0x011B2B90 end:0x011B2BB0
 
 application/BF2/gf/object/component/model/gf_com_model_71005C45C0.cpp:
-	.text        start:0x005C45C0 end:0x005C4EA0
+	.text        start:0x005C45C0 end:0x005C4918
+
+application/BF2/gf/object/component/model/gf_com_model_71005C45C0_71005C4920.cpp:
+	.text        start:0x005C4920 end:0x005C4EA0
 	.init_array  start:0x00E16B60 end:0x00E16B68
 	.bss         start:0x011B2BB0 end:0x011B2BD0
 
@@ -7294,7 +7343,10 @@ application/BF2/gf/object/component/pc/field/ai/gf_pc_ai_follow_task_field.cpp:
 	.bss         start:0x011B3090 end:0x011B3100
 
 application/BF2/gf/object/component/pc/field/ai/TaskFieldIdle.cpp:
-	.text        start:0x005D61D0 end:0x005D63B0
+	.text        start:0x005D61D0 end:0x005D6220
+
+application/BF2/gf/object/component/pc/field/ai/TaskFieldIdle_71005D6220.cpp:
+	.text        start:0x005D6220 end:0x005D63B0
 	.init_array  start:0x00E16C88 end:0x00E16C90
 	.bss         start:0x011B3100 end:0x011B3150
 
@@ -7426,17 +7478,44 @@ application/BF2/gf/object/component/pc/StateField.cpp:
 	.bss         start:0x011B33E0 end:0x011B3430
 
 application/BF2/gf/object/component/pc/StateFieldIdle.cpp:
-	.text        start:0x005E31E0 end:0x005E3F90
+	.text        start:0x005E31E0 end:0x005E3440
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3440.cpp:
+	.text        start:0x005E3440 end:0x005E3790
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3790.cpp:
+	.text        start:0x005E3790 end:0x005E39B8
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E39C0.cpp:
+	.text        start:0x005E39C0 end:0x005E3B38
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3B40.cpp:
+	.text        start:0x005E3B40 end:0x005E3D60
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3D60.cpp:
+	.text        start:0x005E3D60 end:0x005E3F90
 	.init_array  start:0x00E16CF0 end:0x00E16CF8
 	.bss         start:0x011B3430 end:0x011B3450
 
 application/BF2/gf/object/component/pc/StateFieldIdle_71005E3F90.cpp:
-	.text        start:0x005E3F90 end:0x005E4770
+	.text        start:0x005E3F90 end:0x005E4090
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3F90_71005E4090.cpp:
+	.text        start:0x005E4090 end:0x005E41F0
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3F90_71005E41F0.cpp:
+	.text        start:0x005E41F0 end:0x005E44B4
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E3F90_71005E44C0.cpp:
+	.text        start:0x005E44C0 end:0x005E4770
 	.init_array  start:0x00E16CF8 end:0x00E16D00
 	.bss         start:0x011B3450 end:0x011B3470
 
 application/BF2/gf/object/component/pc/StateFieldIdle_71005E4770.cpp:
-	.text        start:0x005E4770 end:0x005E5540
+	.text        start:0x005E4770 end:0x005E4C54
+
+application/BF2/gf/object/component/pc/StateFieldIdle_71005E4770_71005E4C60.cpp:
+	.text        start:0x005E4C60 end:0x005E5540
 	.init_array  start:0x00E16D00 end:0x00E16D08
 	.data        start:0x00E41C38 end:0x00E41C88
 	.bss         start:0x011B3470 end:0x011B3490
@@ -7447,7 +7526,31 @@ application/BF2/gf/object/component/pc/StateFieldOnWall_71005E5540.cpp:
 	.bss         start:0x011B3490 end:0x011B34B0
 
 application/BF2/gf/object/component/pc/StateFieldOnWall.cpp:
-	.text        start:0x005E5A70 end:0x005E7AA0
+	.text        start:0x005E5A70 end:0x005E5ED4
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E5EE0.cpp:
+	.text        start:0x005E5EE0 end:0x005E5FA4
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E5FB0.cpp:
+	.text        start:0x005E5FB0 end:0x005E60F0
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E60F0.cpp:
+	.text        start:0x005E60F0 end:0x005E6460
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E6460.cpp:
+	.text        start:0x005E6460 end:0x005E65A4
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E65B0.cpp:
+	.text        start:0x005E65B0 end:0x005E66E4
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E66F0.cpp:
+	.text        start:0x005E66F0 end:0x005E6824
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E6830.cpp:
+	.text        start:0x005E6830 end:0x005E6CCC
+
+application/BF2/gf/object/component/pc/StateFieldOnWall_71005E6CD0.cpp:
+	.text        start:0x005E6CD0 end:0x005E7AA0
 	.rodata      start:0x00C05320 end:0x00C05331
 	.rodata      start:0x00C20713 end:0x00C2072D
 	.init_array  start:0x00E16D10 end:0x00E16D18
@@ -7791,7 +7894,10 @@ unit_7100639270.cpp:
 	.bss         start:0x011B5BE0 end:0x011B5C00
 
 unit_710063AAD0.cpp:
-	.text        start:0x0063AAD0 end:0x0063C030
+	.text        start:0x0063AAD0 end:0x0063AAE4
+
+unit_710063AAD0_710063AAF0.cpp:
+	.text        start:0x0063AAF0 end:0x0063C030
 	.init_array  start:0x00E16E08 end:0x00E16E10
 	.data        start:0x00E44630 end:0x00E44708
 	.bss         start:0x011B5C00 end:0x011B5C20

@@ -1,0 +1,138 @@
+#include "classes/gf/pc/StateFieldMoveCommon.h"
+#include "classes/gf/pc/StateFieldStopBrake.h"
+#include "classes/gf/pc/StateFieldJump.h"
+#include "gf/pc/StateUtil.h"
+#include "gf/pc/StateUtilField.h"
+#include "classes/gf/SCOM_FIELD_VOICE.h"
+#include "gf/pc/MoveUtilField.h"
+#include "classes/gf/pc/StateFieldIdle.h"
+#include "classes/gf/pc/StateFieldIdleTurn.h"
+#include "classes/gf/pc/StateFieldTurn.h"
+#include "classes/gf/pc/StateFieldAirDead.h"
+#include "classes/gf/pc/StateFieldOnGround.h"
+#include "classes/gf/GfComPropertyPc.h"
+#include "gf/pc/StateUtil.h"
+#include "gf/pc/StateUtilField.h"
+#include "classes/gf/pc/StateFieldIdle.h"
+#include "classes/gf/pc/GfPropertyField.h"
+#include "classes/gf/GfComPropertyPc.h"
+#include "gf/MsgPcFieldSetUniqueMotion.h"
+#include "gf/MsgPcFieldTestEnableUniqueMotion.h"
+#include "fw/ColiCheck.h"
+#include "ai/Hfsm.h"
+#include "classes/gf/pc/StateField.h"
+#include "classes/gf/pc/StateFieldAccess.h"
+#include "classes/gf/pc/StateFieldAir.h"
+#include "classes/gf/pc/StateFieldAirDead.h"
+#include "classes/gf/pc/StateFieldAlive.h"
+#include "classes/gf/pc/StateFieldBigJump.h"
+#include "classes/gf/pc/StateFieldDead.h"
+#include "classes/gf/pc/StateFieldExtraControl.h"
+#include "classes/gf/pc/StateFieldFall.h"
+#include "classes/gf/pc/StateFieldIdle.h"
+#include "classes/gf/pc/StateFieldIdleTurn.h"
+#include "classes/gf/pc/StateFieldJump.h"
+#include "classes/gf/pc/StateFieldLand.h"
+#include "classes/gf/pc/StateFieldLandBig.h"
+#include "classes/gf/pc/StateFieldLure.h"
+#include "classes/gf/pc/StateFieldMove.h"
+#include "classes/gf/pc/StateFieldMoveCommon.h"
+#include "classes/gf/pc/StateFieldOnGround.h"
+#include "classes/gf/pc/StateFieldOnWall.h"
+#include "classes/gf/pc/StateFieldPrepareBigJump.h"
+#include "classes/gf/pc/StateFieldRideOn.h"
+#include "classes/gf/pc/StateFieldSlide.h"
+#include "classes/gf/pc/StateFieldSlideLandBrake.h"
+#include "classes/gf/pc/StateFieldSlideMove.h"
+#include "classes/gf/pc/StateFieldStart.h"
+#include "classes/gf/pc/StateFieldStopBrake.h"
+#include "classes/gf/pc/StateFieldTalk.h"
+#include "classes/gf/pc/StateFieldTurn.h"
+#include "classes/gf/pc/StateFieldWall.h"
+#include "classes/gf/pc/StateFieldWallAdsorptionAir.h"
+#include "classes/gf/pc/StateFieldWallAdsorptionGround.h"
+#include "classes/gf/pc/StateFieldWallAdsorptionUnderGround.h"
+#include "classes/gf/pc/StateFieldWallClimbEnd.h"
+#include "classes/gf/pc/StateFieldWallIdle.h"
+#include "classes/gf/pc/StateFieldWallJump.h"
+#include "classes/gf/pc/StateFieldWallJumpEnd.h"
+#include "classes/gf/pc/StateFieldWallJumpMove.h"
+#include "classes/gf/pc/StateFieldWallJumpStart.h"
+#include "classes/gf/pc/StateFieldWallLand.h"
+#include "classes/gf/pc/StateFieldWallMove.h"
+#include "classes/gf/pc/StateFieldWallPerformance.h"
+#include "classes/gf/pc/StateFieldWallPrepareJump.h"
+#include "classes/gf/pc/StateFieldWater.h"
+#include "classes/gf/pc/StateFieldWaterBrake.h"
+#include "classes/gf/pc/StateFieldWaterDead.h"
+#include "classes/gf/pc/StateFieldWaterDeadDive.h"
+#include "classes/gf/pc/StateFieldWaterDeadIdle.h"
+#include "classes/gf/pc/StateFieldWaterDeadRise.h"
+#include "classes/gf/pc/StateFieldWaterDeadSink.h"
+#include "classes/gf/pc/StateFieldWaterDive.h"
+#include "classes/gf/pc/StateFieldWaterIdle.h"
+#include "classes/gf/pc/StateFieldWaterIdleTurn.h"
+#include "classes/gf/pc/StateFieldWaterNormal.h"
+#include "classes/gf/pc/StateFieldWaterPrepareWarp.h"
+#include "classes/gf/pc/StateFieldWaterRise.h"
+#include "classes/gf/pc/StateFieldWaterSink.h"
+#include "classes/gf/pc/StateFieldWaterSwim.h"
+#include "classes/gf/pc/StateFieldWaterSwimRise.h"
+#include "classes/gf/pc/StateFieldWaterSwimSink.h"
+#include "classes/gf/pc/StateFieldWaterWarpDive.h"
+#include "classes/gf/pc/StateFieldWaterWarpRise.h"
+#include "classes/gf/pc/StateFieldWaterWarpRiseBuddy.h"
+#include "classes/gf/GfComBehaviorPc.h"
+#include "fw/UpdateInfo.h"
+#include "classes/gf/GfGameManager.h"
+#include "gf/pc/StateUtilField.h"
+#include "gf/MsgPcFieldHighJump.h"
+#include "classes/gf/GfComAsm.h"
+#include "classes/gf/GfGameRide.h"
+#include "classes/gf/GfObj.h"
+#include "classes/ai/State.h"
+#include "classes/gf/SCOM_FIELD_VOICE.h"
+#include "classes/gf/pc/AccessPlugin.h"
+#include "gf/ParamObj.h"
+#include "gf/pc/MoveUtilField.h"
+#include "anm/QsTransform.h"
+#include "btl/Utility.h"
+#include "gf/MsgPcBattleStart.h"
+#include "gf/MsgPcFieldGetAccessType.h"
+#include "classes/gf/GfMenuManager.h"
+#include "mm/Math.h"
+#include <string.h>
+#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+
+namespace gf {
+namespace pc {
+
+void StateFieldAirDead::enter(GfComBehaviorPc* behavior, ai::State* prev) {
+    m_isDown = strcmp(behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)->getStateName(AnimLayer(0)), "S_down_00") == 0;
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    property->m_velocity = mm::Vec3::zero;
+    property->m_moveVec2.x = 4.3f;
+    property->m_moveVec2.y = 0.0f;
+}
+
+void StateFieldAirDead::leave(GfComBehaviorPc* behavior, ai::State* next) {}
+
+void StateFieldAirDead::update(GfComBehaviorPc* behavior, const fw::UpdateInfo& info) {
+    GfComPropertyPc* property = behavior->m_owner->getComponent<GfComPropertyPc>(gf::GFCOM_SLOT_PROPERTY);
+    GfComAsm* comAsm = behavior->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
+    if ((property->m_stateFlags & 0x10) == 0) {
+        if (m_isDown && comAsm->isEnd(static_cast<AnimLayer>(0)) &&
+            StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x1F))) {
+            m_isDown = false;
+        }
+        MoveUtilField::updateFallDown(info, *property);
+        return;
+    }
+    if (m_isDown) {
+        StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x1F));
+    }
+    StateUtilField::execAsmCmd(*comAsm, ASM_CMD_ID_FIELD(0x1D));
+    requestState(0x3A);
+}
+
+}}

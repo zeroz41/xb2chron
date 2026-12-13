@@ -31,7 +31,7 @@
 #include "plugin/Bdat.h"
 #include "gf/GfObjInfo.h"
 #include <string.h>
-#include "gf/FileStaticVec3.h"   // Switch 2: these units construct its two constants
+#include "mm/Vec3.h"
 
 namespace gf {
 namespace enemy {
@@ -171,55 +171,6 @@ void StateFieldIdle::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& inf
     }
     if (m_seq) {
         (this->*m_seq)(*owner, info);
-    }
-}
-
-void StateFieldSpawn::enter(GfComBehaviorEnemy* owner, ai::State*) { owner->disposeMenuObj(); }
-
-void StateFieldSpawn::leave(GfComBehaviorEnemy* owner, ai::State*) { owner->createMenuObj(); }
-
-void StateFieldSpawn::update(GfComBehaviorEnemy* owner, const fw::UpdateInfo&) {
-    bool isIdle = true;
-    if (GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM)) {
-        if (const char* name = asmCom->getStateName(AnimLayer(0))) {
-            isIdle = strcmp(name, "S_idle") == 0;
-        }
-    }
-    if (btl::SirenBattleManager::sys()->m_isSirenBattleRunning &&
-        mm::mtl::rttiCast<GfObjSetupEnemy>(GfObjManager::getObjInfo(owner->getObj()->m_handle)->m_setup)
-            ->m_isBattleOnPop) {
-        const char* name;
-        float time;
-        if (!isIdle) {
-            GfComAsm* asmCom = owner->m_owner->getComponent<GfComAsm>(gf::GFCOM_SLOT_ANIM);
-            if (asmCom == nullptr) {
-                return;
-            }
-            name = asmCom->getStateName(AnimLayer(0));
-            time = asmCom->getLocalTime(AnimLayer(0));
-            if (!(time >= 0.0f)) {
-                return;
-            }
-        } else {
-            if (pad_18) {
-                return;
-            }
-            pad_18 = true;
-            time = 3.40282347e+38f;
-            name = nullptr;
-        }
-        GfObjAcc acc(owner->getObj()->m_handle);
-        unsigned int bdatId = acc.getBdatId();
-        btl::SirenBattleManager::sys()->NotifySpawnAnimation(bdatId, time, name);
-        return;
-    }
-    if (!isIdle) {
-        return;
-    }
-    if (owner->m_popToField) {
-        requestState(owner->getNextFieldStateId());
-    } else {
-        requestState(1);
     }
 }
 

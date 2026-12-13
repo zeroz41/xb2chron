@@ -16,7 +16,7 @@ class StateSquadMember : public ::gf::GfStateBase {
 public:
     // a step of the state: the sequence the update runs, none when null
     typedef void (StateSquadMember::*Seq)(GfComBehaviorMob& owner, const fw::UpdateInfo& info);
-    StateSquadMember() : pad_18(0.5f), m_seq(nullptr), pad_68(false) {}
+    StateSquadMember() : pad_18(0.5f), m_seq(nullptr), m_isGoalMoved(false) {}
     // what GfComBehaviorMob::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateSquadMember; }
     virtual ~StateSquadMember() {}  // slot 0: inline (emitted with the table by the registering unit)
@@ -37,7 +37,7 @@ public:
     // whether the state may run: the owner is a squad member
     static bool isCondMatch(const GfComBehaviorMob& owner);
     Seq m_seq;
-    bool pad_68;
+    bool m_isGoalMoved;  // the squad goal moved this update (role name, not the original's)
 };
 }}  // namespace gf::mob
 

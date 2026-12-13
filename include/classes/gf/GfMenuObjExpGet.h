@@ -60,6 +60,14 @@ public:
     // GOT; 2.0.0's symbols name it)
     static mm::mtl::FixedQueue<OpenParam, 64> s_queue;
 };
+
+// per screen type with a plugin: the layer that moves and the background fitted over it, and its margin (the names
+// are not the original's)
+struct ExpGetPluginInfo {
+    const char* m_layer;
+    const char* m_bg;
+    int m_margin;
+};
 }  // namespace gf
 
 #endif

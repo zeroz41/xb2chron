@@ -12,7 +12,7 @@ namespace gf { namespace enemy {
 // table 0x7100B65F90
 class StateFieldSpawn : public ::gf::GfStateBase {
 public:
-    StateFieldSpawn() : pad_18(false) {}
+    StateFieldSpawn() : m_isForcedOnce(false) {}
     // what GfComBehaviorEnemy::createFsm registers with its Hfsm: the state made in a state buffer
     static ai::State* create(void* buffer) { return new (buffer) StateFieldSpawn; }
     virtual ~StateFieldSpawn() {}  // slot 0: inline (emitted with the table by the registering unit)
@@ -26,7 +26,7 @@ public:
     void enter(GfComBehaviorEnemy* owner, ai::State* prev);
     void leave(GfComBehaviorEnemy* owner, ai::State* next);
     void update(GfComBehaviorEnemy* owner, const fw::UpdateInfo& info);
-    bool pad_18;
+    bool m_isForcedOnce;  // set once when the spawn is forced past the idle check (role name, not the original's)
 };
 }}  // namespace gf::enemy
 
