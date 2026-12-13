@@ -31,7 +31,7 @@ EffectPack* EffectPack::createFromMemory(void* data, unsigned int size, const ch
 EffectPack::EffectPack(mtl::ALLOC_HANDLE handle, void* data, unsigned int size, const char* name, bool flag)
     : m_data(data), m_datas(DataMap::allocator_type(handle)), m_size(size), m_flag(flag), m_name(name) {
     if (m_data != nullptr && static_cast<ResEntry*>(data)->m_magic == 'a') {
-        unsigned int count = 0;
+        int count = 0;
         ResEntry* entry = static_cast<ResEntry*>(data);
         while ((entry = entry->next()) != nullptr) {
             count++;
@@ -40,7 +40,8 @@ EffectPack::EffectPack(mtl::ALLOC_HANDLE handle, void* data, unsigned int size, 
             m_datas.reserve(count);
             ResEntry* head = static_cast<ResEntry*>(m_data);
             if (head->m_magic == 'a') {
-                for (ResEntry* entry = head->next(); entry != nullptr; entry = entry->next()) {
+                ResEntry* entry = head;
+                while ((entry = entry->next()) != nullptr) {
                     EffectData* effectData = EffectData::createFromMemory(entry, 1, entry->m_name, true);
                     if (effectData != nullptr) {
                         m_datas[std::string(entry->m_name)] = effectData;

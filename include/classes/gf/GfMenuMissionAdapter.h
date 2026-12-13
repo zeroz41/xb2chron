@@ -142,6 +142,9 @@ public:
     // languages that write one), empties m_texts[otherIdx] and returns the text (inline: fn_71003BC7A0 inlines it
     // once per m_textFlip value; the name is not the original's)
     const char* setDecimalText(int idx, int otherIdx, unsigned int whole, unsigned int decimal);
+    // formats value and bonus by m_texts[0] into m_texts[idx], empties m_texts[otherIdx] and returns the text (inline:
+    // fn_71003BC540, fn_71003BC600 and fn_71003BC6C0 inline it once per m_textFlip value; the name is not the original's)
+    const char* setPairText(int idx, int otherIdx, unsigned int value, unsigned int bonus);
     // fn_71005633C0's rate for the row and m_bladeList: scaled by fn_7100563C00() / 150, its message below 100, its
     // message from 100 on
     bool fn_71003BCA20();

@@ -661,14 +661,15 @@ bool GfMenuMissionAdapter::update_MissionCondParam() {
         return false;
     }
     GfRequestBladeData data = {};
-    if (getCondition(data)) {
-        switch (data.m_type) {
-        case 2:
-            setNumber(data.m_level);
-            return true;
+    // returns found itself: a plain `return false` lets the type test fold into the found test (and), not the original
+    bool found = getCondition(data);
+    if (found) {
+        if (data.m_type != 2) {
+            return false;
         }
+        setNumber(data.m_level);
     }
-    return false;
+    return found;
 }
 
 bool GfMenuMissionAdapter::update_MissionCondLv() {
@@ -1000,6 +1001,31 @@ bool GfMenuMissionAdapter::fn_71003BC160() {
     return true;
 }
 
+bool GfMenuMissionAdapter::fn_71003BC230() {
+    unsigned char* bdat = nullptr;
+    unsigned int id = 0;
+    if (getStat(m_missionId, false) == 3) {
+        GfDataQuest::getResult(bdat, id, GfDataMercenaries::getMissionQuestID(m_missionId));
+    } else {
+        if (m_missionRow != 0) {
+            GfBdatMP* mp = GfBdatMP::get();
+            if (mp != nullptr) {
+                bdat = GfDataBdat::getFP(BDAT_menu_mercenaries_plus_ms);
+                id = mp->fn_7100238A60(m_missionRow);
+            }
+        }
+        if ((bdat == nullptr || id == 0) && !GfDataMercenaries::getMsgSummaryName(bdat, id, m_missionId)) {
+            return false;
+        }
+    }
+    if (id == 0 || bdat == nullptr) {
+        return false;
+    }
+    ui::UIStr text(bdat, id);
+    setText(text);
+    return true;
+}
+
 bool GfMenuMissionAdapter::fn_71003BC350() {
     int state;
     if (GfDataMercenaries::isMissionCompleteFlag(m_missionId)) {
@@ -1045,6 +1071,60 @@ bool GfMenuMissionAdapter::fn_71003BC4C0() {
 
 bool GfMenuMissionAdapter::fn_71003BC500() {
     setNumber(fn_710056E930(m_missionRow));
+    return true;
+}
+
+inline const char* GfMenuMissionAdapter::setPairText(int idx, int otherIdx, unsigned int value, unsigned int bonus) {
+    m_texts[idx].format(m_texts[0].m_str, value, bonus);
+    m_texts[otherIdx].clear();
+    return m_texts[idx].m_str;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC540() {
+    unsigned int value = fn_710056E590(m_missionRow);
+    unsigned int bonus = fn_710056EA10(m_missionRow);
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setPairText(1, 2, value, bonus);
+    } else {
+        str = setPairText(2, 1, value, bonus);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC600() {
+    unsigned int value = fn_710056E6A0(m_missionRow);
+    unsigned int bonus = fn_710056EB60(m_missionRow);
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setPairText(1, 2, value, bonus);
+    } else {
+        str = setPairText(2, 1, value, bonus);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
+    return true;
+}
+
+bool GfMenuMissionAdapter::fn_71003BC6C0() {
+    unsigned int value = fn_710056E930(m_missionRow);
+    unsigned int bonus = fn_710056ECB0(m_missionRow);
+    bool flip = m_textFlip;
+    m_textFlip = !flip;
+    const char* str;
+    if (!flip) {
+        str = setPairText(1, 2, value, bonus);
+    } else {
+        str = setPairText(2, 1, value, bonus);
+    }
+    ui::UIStr text(str, false);
+    setText(text);
     return true;
 }
 
