@@ -108,6 +108,12 @@ public:
         float m_param4;
     };
     void getRanDropLayerInfo(unsigned int layer, stRainDropLayerInfo& info) const;
+    // SW2 only (0x710085F4B0; DrEnvColiMan::update, DrEnvColiParameter::calcParams, DrEnvironmentTime::setWeatherNum):
+    // m_ssrGpuCheckOff or m_gpuCheckOffCount above 0, the test getSSROn makes under m_gpuCheckAllVisible
+    bool fn_710085F4B0() const;
+    // SW2 only (0x710085F4D0; DrEnvColiMan::update each frame): takes m_resetScene[DrMan::s_nDblIdx] into
+    // m_ssrGpuCheckOff and clears it; m_gpuCheckOffCount restarts at 9 while set, else counts down to 0
+    void fn_710085F4D0();
     float getTMAASharpness(unsigned int type) const;
     // the override block the setters write (defined inline beside them; the name is not the original's)
     stOverrideParm& overrideParm();
