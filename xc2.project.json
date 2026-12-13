@@ -372,7 +372,8 @@
           "config/compiler_rules/no_sub_borrow_sbc.json"
         ],
         "header_patches": [
-          "config/compiler_rules/vector_destruct_end_first.json"
+          "config/compiler_rules/vector_destruct_end_first.json",
+          "config/compiler_rules/piecewise_construct_inline.json"
         ],
         "compiler_download": {
           "folder": "build/compilers/llvm-22.1.8",

@@ -2,7 +2,7 @@
 
 The game was built with Nintendo's fork of LLVM, which isn't public. The build uses official LLVM releases instead,
 and these files change them where the fork was measured to differ. Each clang rule is a byte patch to the official
-binary for Linux x86-64, Windows x86-64 and macOS Arm64; the header rule is a text edit to libc++'s `vector`. Both
+binary for Linux x86-64, Windows x86-64 and macOS Arm64; the header rules are text edits to libc++ headers. Both
 are checked by SHA-256 before and after. `xc2.project.json` names them, and zkit applies them in that order and
 keeps the patched copy next to the download.
 
@@ -51,6 +51,7 @@ turns up, and gate the build as for any other change.
 | `no_select_opt_add_sub.json` | | the select optimizer treats an `add` or `sub` of an extended bool as arithmetic, not as a select, as LLVM 19 did, so a binary search's step keeps `cset`/`csinc` (`csinc w9, w9, w12, hs`), not a branch around `add w9, w12, #1` and `sub w8, w8, #1` |
 | `no_sub_borrow_sbc.json` | | `x - (a < b)` (unsigned) stays `cset w13, lo` and `sub w12, w8, w13`, as LLVM 19 to 21 did, not `sbc w12, w8, wzr` on the compare's flags |
 | `vector_destruct_end_first.json` | libc++ 19.1.7 `vector` | the tail destruction loop compares `__soon_to_be_end != __new_last`, as the SDK's copy does |
+| `piecewise_construct_inline.json` | libc++ 19.1.7 `__utility/piecewise_construct.h` | `std::piecewise_construct` is an inline variable before C++17 too, as the SDK's copy has it: one object reached through the GOT, not a local copy in every unit (map and unordered_map `operator[]`, `try_emplace`) |
 
 The clang rules form a chain: each patch fits the binary the rules before it leave. A new rule goes at the end, with a
 patch for each of the three binaries the full list produces. Taking a rule out of the middle means making the later
