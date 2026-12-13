@@ -25,6 +25,7 @@ enum AKRESULT {
     AK_Success = 1,
     AK_Fail = 2,
     AK_PartialSuccess = 3,  // TUnk_A6F9E0::fn_7100A6FC70: the description matched, its owned data was dropped
+    AK_NotCompatible = 4,  // an effect context's output id (TUnk_E5EC78::fn_7100AA06E0); the monitor stub fn_71009D4340
     AK_InvalidFile = 7,     // TUnk_A6F9E0::fn_7100A6FC70: a different description is already set
     AK_NoMoreData = 17,
     AK_InvalidLanguage = 22,

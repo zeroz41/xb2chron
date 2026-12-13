@@ -191,6 +191,16 @@ public:
     void fn_71009EB5E0(void* in_pData, AkUInt32 in_uSize);
     // Takes an entry (a reference added; the previous one released under the bank manager's lock).
     void fn_71009EB640(TUnk_9F33E0* in_pEntry);
+
+    // Releases on destruction (unit_7100A9FDC0's media arrays call fn_71009EB340 on each entry's handle).
+    ~TUnk_9EB340() { fn_71009EB340(); }
+
+private:
+    AkUInt8 pad_0[0x10];
+
+public:
+    AkUInt8* m_pData;  // +0x10: the in-memory data (the name is not the original's)
+    AkUInt32 m_uSize;  // +0x18: its size (the name is not the original's)
 };
 
 // The bank manager (lbl_71011CA630 holds it; inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table
@@ -249,5 +259,10 @@ public:
     AkUInt8* m_rangeProps;  // +0x28: a second bundle in pool 1 (the name is not the original's)
     unsigned char pad_30[8];
 };
+
+// The release build's stub of the monitor's string post (inferred AK::Monitor::PostString: message, error level,
+// playing id, game object, node id, bus flag); it answers 4 without reading them. The name is not the original's.
+AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,
+                       AkUInt32 in_nodeID, bool in_bIsBus);
 
 #endif
