@@ -98,9 +98,9 @@ AKRESULT TUnk_E54EE0::fn_7100A422C0() {
     return TUnk_E5BE80::fn_7100A422C0();
 }
 
-void TUnk_E54EE0::fn_7100A436B0() {}
+void TUnk_E54EE0::fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) {}
 
-void TUnk_E54EE0::fn_7100A43720() {}
+void TUnk_E54EE0::fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) {}
 
 void TUnk_E54EE0::fn_710097B6B0() {
     fn_7100A434F0(true);

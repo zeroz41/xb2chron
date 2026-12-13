@@ -81,20 +81,7 @@ public:
 void fn_7100A20A00(AkJob* jobs, unsigned int count, bool flag);
 void fn_7100A21020(AkJob* job, unsigned long long dependency);
 
-// The 0x78-byte object the plug-in services' entry fn_7100A58F80 allocates from pool 6 and wraps
-// (TUnk_E5CCD0 in AkPluginServices.h): constructor fn_7100A40B70, set-up fn_7100A40BA0 (AK_Success = 1 when
-// ready), tear-down fn_7100A40C20, which the destructor runs again. Named after its constructor (no vtable).
-class TUnk_A40B70 {
-public:
-    TUnk_A40B70();
-    ~TUnk_A40B70() { fn_7100A40C20(); }
-
-    unsigned int fn_7100A40BA0();
-    void fn_7100A40C20();
-    void fn_7100A40F40();
-
-    unsigned char pad_0[0x78];
-};
+class TUnk_A40B70;  // below AkHashTableBase
 
 // The entries the plug-in services' hash-table service (TUnk_E5CC08 in AkPluginServices.h) forwards to; the
 // pointee types are not recovered (void*), the parameter names are roles.
@@ -188,5 +175,29 @@ AKRESULT fn_7100A2AB50(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAll
 void fn_7100A2AC60(AkHashTableBase<AkUInt32>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
 // Empties slot in_uIndex and moves the following entries of its run back (backward-shift deletion).
 bool fn_7100A2B060(AkHashTableBase<AkUInt32>* io_pTable, AkUInt32 in_uIndex);
+
+// The 0x78-byte object the plug-in services' entry fn_7100A58F80 allocates from pool 6 and wraps
+// (TUnk_E5CCD0 in AkPluginServices.h): constructor fn_7100A40B70, set-up fn_7100A40BA0 (AK_Success = 1 when
+// ready), tear-down fn_7100A40C20, which the destructor runs again. Named after its constructor (no vtable).
+// Three tables of 64-bit keys with 0xB0-byte values, set up through fn_7100A2B210 from g_pool6PluginAlloc (the
+// constructor is AkHashTableBase's: zeroes and the 0x1C tag; the names are not the original's).
+class TUnk_A40B70 {
+public:
+    TUnk_A40B70();
+    ~TUnk_A40B70() { fn_7100A40C20(); }
+
+    unsigned int fn_7100A40BA0();
+    void fn_7100A40C20();
+    void fn_7100A40F40();
+
+    AkHashTableBase<AkUInt64> m_tableA;  // +0x0
+    AkHashTableBase<AkUInt64> m_tableB;  // +0x28
+    AkHashTableBase<AkUInt64> m_tableC;  // +0x50
+};
+
+// Queues an action for a voice (4 after its loop count drops to 1, 5 after a seek request; unit_7100A1F7E0).
+// Placeholder; inferred: the SDK's lower-engine command queue.
+class TUnk_E5BE80;
+AKRESULT fn_7100A21EE0(AkUInt32 in_eAction, TUnk_E5BE80* in_pVoice);
 
 #endif

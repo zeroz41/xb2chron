@@ -341,10 +341,12 @@ public:
 // lbl_71011CA2D5 to in_bFlag.
 void fn_7100970940(bool in_bFlag);
 
-// The voice's base at +0 (table lbl_7100E5C0B0, set by fn_7100A41ED0): one slot before the destructors.
+// The voice's base at +0 (table lbl_7100E5C0B0, set by fn_7100A41ED0): one slot before the destructors. Abstract: slot
+// 0 is __cxa_pure_virtual in its table, the destructor fn_7100A46040 is empty and the deleting one fn_7100A46050 traps;
+// the destructor is the key function (unit_7100A40B70, which holds the table).
 class TUnk_E5C0B0 {
 public:
-    virtual void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag);
+    virtual void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) = 0;
     virtual ~TUnk_E5C0B0();
 
 private:
@@ -377,6 +379,12 @@ struct TUnk_E5BE80Event {
     AkUInt32 m_uC;
 };
 
+// lbl_7100E900AC (1 at start; proposed name g_uNextVoiceSerial, not the original's): a counter that skips 0. The voice's
+// constructor takes the next value inline when its parameters bring none (unit_7100A40B70).
+extern AkUInt32 g_uNextVoiceSerial;
+// Advances g_uNextVoiceSerial (0 wraps to 1) and returns it (unit_7100A40B70; placeholder).
+AkUInt32 fn_7100A41EA0();
+
 // table 0x7100E5BE80: a voice (constructor fn_7100A41ED0, destructor fn_7100A423F0; unit AkHashTable by address);
 // 0x388 bytes. Bases: TUnk_E5C0B0 at +0, TUnk_E5C0D8 at +0x10, the voice context level TUnk_A44420 at +0x18. Its own
 // primary slots 3..29 are declared in order (named after its table's entries); slots 3, 4, 12 and 22 implement the
@@ -393,10 +401,13 @@ public:
     virtual bool fn_710097BC00() { return false; }  // slot 5
     virtual void fn_7100A43E80();
     virtual void fn_7100A44240();
+    // Slot 8: the loop count drops to 1 and action 4 is queued (fn_7100A21EE0).
     virtual void fn_7100A43650();
-    virtual void fn_7100A43670();
-    virtual void fn_7100A436B0();
-    virtual void fn_7100A43720();
+    // Slots 9..11: a seek request (m_eOffsetState 1, or 3 for a ratio of the duration) to a frame, a time in ms
+    // (converted at g_uSampleRate) or a ratio; in_bFlag goes to m_bOffsetsStale; action 5 is queued.
+    virtual void fn_7100A43670(AkUInt32 in_uFrame);
+    virtual void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag);
+    virtual void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag);
     void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override;
     virtual void fn_710097BC10(bool in_bFlag) { fn_71009FAA50(in_bFlag, false); }  // slot 13
@@ -422,6 +433,12 @@ public:
     void fn_7100A43A80(const TUnk_A43A80Arg* in_pArg, AkReal32 in_fValue);
     // The priority for a distance (the source plug-in node's +0x38 slot 2 forwards to it; unit AkHashTable).
     AkInt32 fn_7100A45320(AkReal32 in_fDistance);
+    // Set m_eSourceState to 0, 1 and 3 (the TUnk_E5FD28 sources call the first three, fn_7100A9B120 the last; two
+    // bodies are the same). Placeholders; the names are not the original's.
+    void fn_7100A442B0();
+    void fn_7100A442D0();
+    void fn_7100A442F0();
+    void fn_7100A44310();
 
 private:
     AkUInt8 pad_220[0x10];
@@ -473,7 +490,11 @@ public:
 public:
     // +0x302..+0x306: one run of bit fields (read and written as 32 bits at +0x302 and 8 bits at +0x306);
     // fn_7100A433C0 and fn_7100A42E70 test bits 20 and 22 of +0x302.
-    AkUInt8 pad_302_0 : 8;
+    AkUInt8 pad_302_0 : 3;
+    // +0x302 bits 3..6: set to 0, 1 or 3 by fn_7100A442B0/A442D0/A442F0 (the TUnk_E5FD28 sources) and fn_7100A44310
+    // (role unproven; the name is not the original's).
+    AkUInt8 m_eSourceState : 4;
+    AkUInt8 pad_302_7 : 1;
     AkUInt8 pad_303_0 : 8;
     AkUInt8 pad_304_0 : 8;
     AkUInt8 pad_305_0 : 5;
@@ -531,8 +552,8 @@ public:
     void fn_7100A433C0(AkUInt32 in_eReason, bool in_bFlag) override;
     AKRESULT fn_7100A422C0() override;
     void fn_7100A425A0(bool in_bFlag) override;
-    void fn_7100A436B0() override;
-    void fn_7100A43720() override;
+    void fn_7100A436B0(AkInt32 in_iTimeMs, bool in_bFlag) override;
+    void fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) override;
     void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
                        AkReal32 in_fArg) override;
     AKRESULT fn_7100A45810() override;

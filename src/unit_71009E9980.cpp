@@ -1,6 +1,9 @@
 #include "unit_71009E9980.h"
 
 #include "AK/SoundEngine/Common/AkBankReadHelpers.h"
+#include "unit_71009CF7B0.h"
+#include "unit_7100A61E00.h"
+#include "unit_7100A89490.h"
 
 TUnk_E58B18::TUnk_E58B18(AkUInt16 in_eActionType)
     : TUnk_E585E8(in_eActionType), m_fSeekValue(0), m_fSeekMin(0), m_fSeekMax(0), m_bIsSeekRelativeToDuration(false),
@@ -179,6 +182,11 @@ TUnk_E58D60::TUnk_E58D60(AkUInt16 in_eActionType) : TUnk_E58508(in_eActionType),
 
 TUnk_E58D60::~TUnk_E58D60() {}
 
+AKRESULT TUnk_E58D60::fn_7100A02DD0(AkActionPending* in_pAction) {
+    g_pStateMgr->fn_7100A8A1C0(m_groupID, m_stateID, false, false);
+    return AK_Success;
+}
+
 TUnk_E58D60* TUnk_E58D60::fn_71009EA9D0(AkUInt16 in_eActionType) {
     return new (1) TUnk_E58D60(in_eActionType);
 }
@@ -203,6 +211,28 @@ TUnk_E58E40::~TUnk_E58E40() {}
 
 TUnk_E58E40* TUnk_E58E40::fn_71009EACB0(AkUInt16 in_eActionType) {
     return new (1) TUnk_E58E40(in_eActionType);
+}
+
+AKRESULT TUnk_E58E40::fn_7100A02DD0(AkActionPending* in_pAction) {
+    AkNodeGameObject* pGameObj;
+    switch (m_eActionType) {
+    case 0x2202:
+        pGameObj = 0;
+        break;
+    case 0x2203:
+        pGameObj = in_pAction->m_pGameObj;
+        break;
+    default:
+        return AK_Success;
+    }
+    TUnk_A4BE10* pNode = fn_71009E6540();
+    if (pNode) {
+        if (pNode->fn_710097AF60() == 5) {
+            static_cast<TUnk_E5CEB0*>(pNode)->fn_7100A63760(pGameObj);
+        }
+        pNode->release();
+    }
+    return AK_Success;
 }
 
 AKRESULT TUnk_E58E40::fn_71009E6530(AkUInt8*& io_rpData, AkUInt32& io_rulDataSize) {

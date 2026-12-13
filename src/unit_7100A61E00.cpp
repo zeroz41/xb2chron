@@ -6,11 +6,11 @@ AkUInt32 TUnk_E5CEB0::fn_7100A63620() const {
     return m_uMode;
 }
 
-void TUnk_E5CEB0::fn_7100A63760(AkUInt64 in_key) {
+void TUnk_E5CEB0::fn_7100A63760(AkNodeGameObject* in_pGameObj) {
     if (m_bInfosLocked) {
         return;
     }
-    if (in_key == 0) {
+    if (in_pGameObj == 0) {
         for (TUnk_RanSeqInfoEntry* it = m_infos.m_items; it != m_infos.m_items + m_infos.m_length; ++it) {
             it->m_pInfo->fn_7100A60260();
         }
@@ -24,10 +24,10 @@ void TUnk_E5CEB0::fn_7100A63760(AkUInt64 in_key) {
     if (m_bGlobal) {
         return;
     }
-    TUnk_RanSeqInfoEntry* pEntry = m_infos.Exists(in_key);
+    TUnk_RanSeqInfoEntry* pEntry = m_infos.Exists(in_pGameObj);
     if (pEntry) {
         pEntry->m_pInfo->fn_7100A60260();
-        m_infos.Unset(in_key);
+        m_infos.Unset(in_pGameObj);
     }
 }
 

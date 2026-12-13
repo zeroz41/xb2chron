@@ -19,6 +19,10 @@ extern AkUInt32 g_uSampleRate;          // lbl_7100E900F4, 48000 (the name is no
 extern AkUInt32 g_uNumSamplesPerFrame;  // lbl_7100E90100, 512 (the name is not the original's)
 // Set while the engine renders offline (lbl_71011CA60C; the name is not the original's).
 extern bool g_bOfflineRendering;
+// The state manager (lbl_71011CA620; the sound engine's init fn_71009D1520 makes it, unit_7100A89490.h; the name is not
+// the original's).
+class TUnk_A89490;
+extern TUnk_A89490* g_pStateMgr;
 // The stream manager instance (lbl_71011CE960, unsplit .bss; inferred AK::IAkStreamMgr::m_pStreamMgr).
 extern AK::IAkStreamMgr* g_pStreamMgr;
 // Set once the engine is initialized (lbl_71011CA688; inferred AK::SoundEngine::IsInitialized's flag; the name is not

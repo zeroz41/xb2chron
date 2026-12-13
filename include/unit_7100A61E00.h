@@ -228,7 +228,8 @@ struct AkNodeSortedKeyArray : AkNodeGrowArray<T> {
 // A play-list state of the container per game object, kept sorted by the key (role names, not the original's;
 // inferred SDK CAkRanSeqCntr's object map entry).
 struct TUnk_RanSeqInfoEntry {
-    AkUInt64 m_key;                // the game object (role unproven)
+    // The game object (the reset-playlist action passes its pending action's m_pGameObj, null for all).
+    AkNodeGameObject* m_key;
     TUnk_PlaylistInfo* m_pInfo;
 };
 
@@ -251,11 +252,11 @@ public:
     AkUInt32 fn_7100A63620() const;  // the play mode bits (m_uMode)
     AkUInt32 fn_7100A638D0();        // the play list's item count, 0 without a play list
     // Destroys the play-list state of the game object (all of them and the global one for 0), unless locked.
-    void fn_7100A63760(AkUInt64 in_key);
+    void fn_7100A63760(AkNodeGameObject* in_pGameObj);
 
     // Role names below are inferred from use; none is the original's.
     TUnk_PlayList* m_pPlayList;                  // +0xF8
-    AkNodeSortedKeyArray<TUnk_RanSeqInfoEntry, AkUInt64> m_infos;  // +0x100: sorted by m_key
+    AkNodeSortedKeyArray<TUnk_RanSeqInfoEntry, AkNodeGameObject*> m_infos;  // +0x100: sorted by m_key
     TUnk_PlaylistInfo* m_pGlobalInfo;            // +0x110 (role unproven)
     AkReal32 m_fTransitionTime;                  // +0x118 (role unproven)
     AkReal32 m_fTransitionModMin;                // +0x11C (role unproven)
