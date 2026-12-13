@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "AK/SoundEngine/Common/IAkStreamMgr.h"
 #include "AK/SoundEngine/unit_7100195770.h"
+#include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_ThreadProperties
 #include "AK/SoundEngine/Common/IAkStreamMgr.h"  // g_pStreamMgr
 #include "AK/Tools/NX/AkPlatformFuncs.h"
 #include "unit_710096A780.h"
@@ -21,14 +22,6 @@ class TUnk_E61678;
 
 // The stream manager's settings (inferred AkStreamMgrSettings: empty, its defaults set nothing).
 struct TUnk_StreamMgrSettings {};
-
-// A thread's settings on this platform (inferred AkThreadProperties; the names are not the original's).
-struct TUnk_ThreadProperties {
-    int m_priority;            // 15 by default
-    size_t m_stackSize;        // 0x20000 by default
-    int m_idealCore;           // -1 by default (any core)
-    AkUInt64 m_affinityMask;   // 0x3F by default
-};
 
 // A streaming device's settings (0x48 bytes; inferred AkDeviceSettings, the defaults from fn_7100B60EE0). The names
 // are not the original's.

@@ -3,10 +3,101 @@
 
 #include "AK/SoundEngine/unit_7100B66060.h"
 
-void TUnk_E61320::fn_7100B6BDD0(TUnk_E61378* task) {
+TUnk_E617D8::TUnk_E617D8() : m_pIOThread(0) {}
+
+TUnk_E617D8::~TUnk_E617D8() {
+    AKASSERT(!m_pIOThread);
+}
+
+void TUnk_E617D8::fn_7100B6B7B0() {
+    m_pIOThread = nn::os::GetCurrentThread();
+}
+
+TUnk_E617F8::~TUnk_E617F8() {}
+
+void TUnk_E617F8::fn_7100B6B9E0(TUnk_E617F8* in_pThis) {
+    fn_7100969920();
+    in_pThis->fn_7100B656D0();
+    while (true) {
+        bool bRunning;
+        {
+            AkAutoLock<CAkLock> lock(in_pThis->m_lockScheduling);
+            while ((in_pThis->m_uIOInFlight >= in_pThis->m_uMaxConcurrentIO ||
+                    (in_pThis->m_uPendingStdStms == 0 &&
+                     (in_pThis->m_uPendingAutoStms == 0 || in_pThis->m_bWaitForMemory))) &&
+                   in_pThis->m_bRunning)
+                in_pThis->m_ioReady.Wait(in_pThis->m_lockScheduling);
+            bRunning = in_pThis->m_bRunning;
+        }
+        if (!bRunning) {
+            if (in_pThis->fn_7100B653E0())
+                break;
+            nn::os::SleepThread(nn::TimeSpan::FromMilliSeconds(1));
+        }
+        in_pThis->fn_7100B62BE0();
+    }
+    fn_7100969940();
+}
+
+void TUnk_E617F8::fn_7100B6BB30() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    if (m_uPendingStdStms++ == 0)
+        m_ioReady.Signal();
+}
+
+void TUnk_E617F8::fn_7100B6BB90() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    m_uPendingStdStms--;
+}
+
+void TUnk_E617F8::fn_7100B6BBD0() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    if (m_uPendingAutoStms++ == 0 && !m_bWaitForMemory)
+        m_ioReady.Signal();
+}
+
+void TUnk_E617F8::fn_7100B6BC40() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    m_uPendingAutoStms--;
+}
+
+void TUnk_E617F8::fn_7100B6BC80() {
+    if (m_bWaitForMemory) {
+        m_bWaitForMemory = false;
+        m_ioReady.Signal();
+    }
+}
+
+void TUnk_E617F8::fn_7100B6BCA0() {
+    m_bWaitForMemory = true;
+}
+
+void TUnk_E617F8::fn_7100B6BCB0() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    m_uIOInFlight++;
+}
+
+void TUnk_E617F8::fn_7100B6BCF0() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    m_uIOInFlight--;
+    m_ioReady.Signal();
+}
+
+AkUInt32 TUnk_E617F8::fn_7100B6BD40() {
+    AkAutoLock<CAkLock> lock(m_lockScheduling);
+    return m_uIOInFlight;
+}
+
+void TUnk_E617F8::fn_7100B6BD80(TUnk_E61378* task) {
     AkAutoLock<CAkLock> lock(m_lockTasks);
-    task->m_ioStartTick = 0;
-    nn::os::BroadcastConditionVariable(&m_taskDone);
+    while (task->m_pIOThread)
+        m_taskDone.Wait(m_lockTasks);
+}
+
+void TUnk_E617F8::fn_7100B6BDD0(TUnk_E61378* task) {
+    AkAutoLock<CAkLock> lock(m_lockTasks);
+    task->m_pIOThread = 0;
+    m_taskDone.Broadcast();
 }
 
 // lbl_7100E902F0 / lbl_71011CE9B0 (the names are not the original's).

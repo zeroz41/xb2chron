@@ -12,6 +12,8 @@ public:
     ~CAkLock() { nn::os::FinalizeMutex(&m_lock); }
     void Lock() { nn::os::LockMutex(&m_lock); }
     void Unlock() { nn::os::UnlockMutex(&m_lock); }
+    // the mutex a condition variable waits with (TUnk_ConditionVariable::Wait, AK/SoundEngine/unit_7100B66060.h)
+    nn::os::MutexType* GetMutex() { return &m_lock; }
 
 private:
     nn::os::MutexType m_lock{};

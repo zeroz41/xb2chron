@@ -71,18 +71,107 @@ struct TUnk_StmTaskList {
 // AK::StreamMgr::CreateDevice (fn_7100B60F60) makes, TUnk_E60C78, adds its fields from +0x630; inferred
 // CAkDeviceBase). Abstract (slots 2 and 7 are pure; its D0 fn_7100B65060 traps). Only what the streams read is laid
 // out; the names are not the original's.
-class TUnk_E61320 {
+// A thread's settings on this platform (inferred AkThreadProperties; the names are not the original's). Moved here
+// from unit_7100B60DF0.h: the I/O thread keeps a copy.
+struct TUnk_ThreadProperties {
+    int m_priority;            // 15 by default
+    size_t m_stackSize;        // 0x20000 by default
+    int m_idealCore;           // -1 by default (any core)
+    AkUInt64 m_affinityMask;   // 0x3F by default
+};
+
+// A thread of the sound engine on this platform (0x1D8 bytes; inferred the SDK's AkThread: the NintendoSDK thread,
+// its stack from aligned_alloc and the stack's size). The names are not the original's.
+struct TUnk_ThreadHandle {
+    nn::os::ThreadType m_thread;
+    void* m_pStack;         // +0x1C0
+    AkUInt8 pad_1C8[0x8];
+    AkUInt32 m_uStackSize;  // +0x1D0
+};
+
+// A condition variable set up and torn down with its owner (role name, not the original's; the I/O thread base's
+// constructor and destructor initialize and finalize its two in member order).
+struct TUnk_ConditionVariable {
+    TUnk_ConditionVariable() { nn::os::InitializeConditionVariable(&m_cond); }
+    ~TUnk_ConditionVariable() { nn::os::FinalizeConditionVariable(&m_cond); }
+    void Signal() { nn::os::SignalConditionVariable(&m_cond); }
+    void Broadcast() { nn::os::BroadcastConditionVariable(&m_cond); }
+    void Wait(CAkLock& in_lock) { nn::os::WaitConditionVariable(&m_cond, in_lock.GetMutex()); }
+
+    nn::os::ConditionVariableType m_cond;
+};
+
+// The streaming device's I/O thread base (vtable lbl_7100E617F8: two destructors and three pure slots; 0x270 bytes;
+// constructor fn_7100B6B7E0, destructor fn_7100B6B880, its D0 fn_7100B6B8D0 traps: abstract; all in
+// unit_7100B6A800). It reads like the SDK's CAkIOThread (the thread is named "AK::IOThread"): counts of the streams
+// that wait for I/O under m_lockScheduling, the I/O thread waits on m_ioReady until there is work. Role names, not
+// the original's.
+class TUnk_E617F8 {
+public:
+    TUnk_E617F8();
+    virtual ~TUnk_E617F8();
+    // slot 2: one scheduling pass of the I/O thread (TUnk_E60C78's fn_7100B62BE0; inferred PerformIO)
+    virtual void fn_7100B62BE0() = 0;
+    // slot 3: walks the device's two stream lists at the current tick; the I/O thread's routine ends once it answers
+    // true (tested as a bool there)
+    virtual bool fn_7100B653E0() = 0;
+    // slot 4: stores the current tick
+    virtual void fn_7100B656D0() = 0;
+
+    // counts a stream that waits to be scheduled (+0x210, under the lock at +0x1E8), signals the I/O thread
+    void fn_7100B6BB30();
+    // uncounts it again
+    void fn_7100B6BB90();
+    // counts an automatic stream that waits to be scheduled (fn_7100B6BB30's automatic version)
+    void fn_7100B6BBD0();
+    // uncounts a stream at +0x214 (an automatic stream's version of fn_7100B6BB90)
+    void fn_7100B6BC40();
+    // wakes the I/O thread when it waits for memory (m_bWaitForMemory), clearing the flag
+    void fn_7100B6BC80();
+    // the I/O thread waits for memory (sets m_bWaitForMemory)
+    void fn_7100B6BCA0();
+    // counts / uncounts an I/O transfer in flight (+0x21C)
+    void fn_7100B6BCB0();
+    void fn_7100B6BCF0();
+    // the transfers in flight, read under m_lockScheduling
+    AkUInt32 fn_7100B6BD40();
+    // waits under m_lockTasks until the task's I/O has ended (its m_ioStartTick is 0)
+    void fn_7100B6BD80(TUnk_E61378* task);
+    // signals the task's waiters (+0x240, under the lock at +0x220)
+    void fn_7100B6BDD0(TUnk_E61378* task);
+    // The I/O thread's routine (its argument is the base; inferred IOSchedThread): runs slot 2 whenever a stream waits
+    // and the I/O in flight is below m_uMaxConcurrentIO; once stopped, until slot 3 answers true, sleeping 1 ms between.
+    static void fn_7100B6B9E0(TUnk_E617F8* in_pThis);
+
+    // +0x8: the I/O thread waits while m_uIOInFlight reaches it (inferred the device's maximum of concurrent I/O)
+    AkUInt32 m_uMaxConcurrentIO;
+    AkUInt8 pad_C[0x4];
+    TUnk_ThreadHandle m_ioThread;  // +0x10
+    CAkLock m_lockScheduling;  // +0x1E8: guards the waiting-stream counts and the automatic streams' buffers
+    TUnk_ConditionVariable m_ioReady;  // +0x208: the I/O thread waits on it under m_lockScheduling
+    AkUInt32 m_uPendingStdStms;   // +0x210
+    AkUInt32 m_uPendingAutoStms;  // +0x214
+    bool m_bWaitForMemory;        // +0x218
+    AkUInt32 m_uIOInFlight;       // +0x21C
+    // +0x220: guards the task list the I/O thread works on (the name is not the original's)
+    CAkLock m_lockTasks;
+    // +0x240: broadcast when a task's I/O ends (fn_7100B6BDD0), waited for under m_lockTasks (fn_7100B6BD80); the
+    // name is not the original's
+    TUnk_ConditionVariable m_taskDone;
+    TUnk_ThreadProperties m_threadProperties;  // +0x248
+    bool m_bRunning;  // +0x268: the I/O thread runs while it is set
+};
+
+class TUnk_E61320 : public TUnk_E617F8 {
 public:
     // the low-level IO hook the device opens its files with (stored at +0x610)
     TUnk_E61320(TUnk_E1FBC8* lowLevelHook);
     // fn_7100B65010: the I/O memory's destructor, the scheduling lock's, then the I/O thread base's
     virtual ~TUnk_E61320();
-    // slot 2: one scheduling pass of the I/O thread (TUnk_E60C78's fn_7100B62BE0; inferred PerformIO)
-    virtual void fn_7100B62BE0() = 0;
     // slot 3: walks the device's two stream lists (+0x278, +0x280) at the current tick
-    virtual AkUInt32 fn_7100B653E0();
+    bool fn_7100B653E0() override;
     // slot 4: stores the current tick (m_time)
-    virtual void fn_7100B656D0();
+    void fn_7100B656D0() override;
     // slot 5: checks the settings, takes the granularity, buffer length and id, sets up the I/O memory and the I/O
     // thread (started when the flag is set: "AK::IOThread") (inferred Init)
     virtual AKRESULT fn_7100B65070(const TUnk_DeviceSettings& settings, AkDeviceID deviceId, bool startIoThread);
@@ -96,29 +185,8 @@ public:
     // pushes a task on the standard (+0x278) or automatic (+0x280) list by its kind (+0x74), makes itself the task's
     // device, counts it waiting; under the lock at +0x288 (fn_7100B65700; inferred AddTask)
     void fn_7100B65700(TUnk_E61378* task);
-    // counts a stream that waits to be scheduled (+0x210, under the lock at +0x1E8), signals the I/O thread
-    void fn_7100B6BB30();
-    // uncounts it again
-    void fn_7100B6BB90();
-    // uncounts a stream at +0x214 (an automatic stream's version of fn_7100B6BB90)
-    void fn_7100B6BC40();
-    // uncounts a pending deferred open (+0x21C)
-    void fn_7100B6BCB0();
-    // counts a running automatic stream (called under m_lockScheduling)
-    void fn_7100B6BC80();
-    // counts an automatic stream that waits to be scheduled (fn_7100B6BB30's automatic version)
-    void fn_7100B6BBD0();
-    // pushes a task on the list the I/O thread waits for (+0x240, under the lock at +0x220)
-    void fn_7100B6BD80(TUnk_E61378* task);
-    // signals the task's waiters (+0x240, under the lock at +0x220)
-    void fn_7100B6BDD0(TUnk_E61378* task);
     // gives a view's block back to the I/O memory and frees the view
     void destroyView(TUnk_StmMemView* view);
-    // the count at +0x21C, read under m_lockScheduling (inferred GetNumConcurrentIO: the I/O in flight)
-    AkUInt32 fn_7100B6BD40();
-    // sets the flag at +0x218 (fn_7100B62BE0 calls it when a cached stream waits for I/O it cannot get a buffer
-    // for; role unproven)
-    void fn_7100B6BCA0();
     // the task to serve next and its deadline (ms), under m_lockTaskLists; null for none (inferred
     // SchedulerFindNextTask)
     TUnk_E61378* fn_7100B65AE0(AkReal32& deadline);
@@ -126,18 +194,6 @@ public:
     // destroyed streams)
     void fn_7100B65620(TUnk_StmTaskList& tasks);
 
-    // +0x8: the most I/O in flight (settings.m_maxConcurrentIO, stored by fn_7100B65070; inferred
-    // m_uMaxConcurrentIO)
-    AkUInt32 m_maxConcurrentIO;
-    AkUInt8 pad_C[0x1DC];
-    CAkLock m_lockScheduling;  // +0x1E8: guards the waiting-stream counts and the automatic streams' buffers
-    AkUInt8 pad_208[0x18];
-    // +0x220: guards the task list the I/O thread works on (the name is not the original's)
-    CAkLock m_lockTasks;
-    // +0x240: broadcast when a task's I/O ends (fn_7100B6BDD0), waited for under m_lockTasks (fn_7100B6BD80); the
-    // name is not the original's
-    nn::os::ConditionVariableType m_taskDone;
-    AkUInt8 pad_248[0x28];
     AkInt64 m_time;  // the I/O thread's current tick (+0x270)
     TUnk_StmTaskList m_stdTasks;   // +0x278: the standard streams (fn_7100B65700 by the task's m_streamType)
     TUnk_StmTaskList m_autoTasks;  // +0x280: the automatic streams
@@ -151,17 +207,24 @@ public:
     AkUInt8 pad_624[0xC];
 };
 
+#ifndef AKASSERT
+#define AKASSERT(Condition) ((void)0)
+#endif
+
 // The stream tasks' root (vtable lbl_7100E617D8: its two destructors only; constructor fn_7100B6B740, destructor
 // fn_7100B6B760, both in unit_7100B6A800's range). The name is not the original's.
 class TUnk_E617D8 {
 public:
     TUnk_E617D8();
+    // its body is an empty statement (the SDK's release AKASSERT, inferred): the vtable store stays
     virtual ~TUnk_E617D8();
 
-    // stores the system tick (nn::os::GetSystemTick) when the task's I/O starts
+    // records the calling thread as the one running the task's I/O (nn::os::GetCurrentThread)
     void fn_7100B6B7B0();
 
-    AkInt64 m_ioStartTick;  // the name is not the original's
+    // the thread running the task's I/O, null when none: TUnk_E617F8::fn_7100B6BD80 waits until fn_7100B6BDD0 clears
+    // it (the name is not the original's)
+    nn::os::ThreadType* m_pIOThread;
 };
 
 // A deferred file open's state (0x78 bytes, pool 7; constructor fn_7100B64E10, destructor fn_7100B64E50: it frees

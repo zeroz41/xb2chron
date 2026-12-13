@@ -16,6 +16,11 @@ AKRESULT fn_710096C2F0();
 // Clears the memory settings lbl_71011C9F38 and that flag when it is set (the last step of fn_7100969810).
 void fn_710096C320();
 void fn_710096C3B0(int pool, void* block);
+// The memory hook table's per-thread entries (unit_7100969920; +0x0 and +0x8 of lbl_71011C9F38, each called when set;
+// the second then runs fn_710096A090): every sound-engine thread calls the first when it starts and the second when it
+// ends (inferred AK::MemoryMgr::InitForThread / TermForThread).
+void fn_7100969920();
+void fn_7100969940();
 // Resizes a block through the hook table's +0x28 entry (pool id, block, new size; inferred AkRealloc: unit_7100A02D00's
 // growing write buffer keeps the old size when it returns null).
 void* fn_710096C390(int pool, void* block, unsigned long size);

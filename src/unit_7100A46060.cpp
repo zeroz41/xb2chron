@@ -7,3 +7,6 @@ TUnk_E5BE80* TUnk_E54428::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoice
                                        AkNodeVoiceParams& in_rParams, const AkNodeVoicePriority& in_rPriority) {
     return AkNew(0, TUnk_E5BE80(in_rParams, in_pSound, in_pSource, in_rPriority, 0));
 }
+
+// fn_7100A466C0 (its D0 fn_7100A466D0 traps: the class is abstract).
+TUnk_E54428::~TUnk_E54428() {}
