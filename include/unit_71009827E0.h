@@ -1,0 +1,80 @@
+#ifndef UNIT_71009827E0_H
+#define UNIT_71009827E0_H
+
+#include "unit_7100979E10.h"
+#include "unit_7100A6DF60.h"
+#include "unit_7100A6FA10.h"
+#include "unit_71009CF7B0.h"
+
+// Wwise (Audiokinetic) 2024.1 node classes of unit_71009827E0 with no symbols or RTTI: known by their tables only
+// (TUnk_<table>); the field names are roles, none is the original's.
+
+// An item of TUnk_E55D50's list at +0xE0 (16 bytes): a key and a source description from pool 2.
+struct TUnk_E55D50Source {
+    AkUInt32 m_uKey;
+    TUnk_A6F9E0* m_pSource;
+};
+
+// An item of TUnk_E55D50's list at +0xF0 (32 bytes): a pool-0 block and the state the destructor resets.
+struct TUnk_E55D50Entry {
+    AkUInt8 pad_0[0x8];
+    void* m_pBlock;
+    AkUInt32 m_uSize;
+    AkUInt8 m_bFlag;
+    AkUInt32 m_uState;  // reset to 1
+
+    // Gives the block back and resets the entry.
+    void reset() {
+        if (m_pBlock) {
+            fn_710096C3B0(0, m_pBlock);
+        }
+        m_pBlock = 0;
+        m_uSize = 0;
+        m_bFlag = 0;
+        m_uState = 1;
+    }
+};
+
+// What TUnk_E55D50 keeps at +0x128: an id and a list (0x20 bytes from pool 2).
+struct TUnk_E55D50Info {
+    AkUInt32 m_uId;
+    AkUInt8 pad_4[0xC];
+    AkNodeArray<AkUInt32> m_list;
+};
+
+// table 0x7100E55D50 (constructor fn_71009828E0, created by fn_7100982BC0 from pool 2, destructor fn_7100982960);
+// 0x140 bytes; type id 9 (slot 91; lead, inferred: the layer container's bank type).
+class TUnk_E55D50 : public TUnk_E5DA90 {
+public:
+    TUnk_E55D50();
+    ~TUnk_E55D50() override;
+    static TUnk_E55D50* fn_7100982BC0();
+
+    void fn_7100A4CC40() override;  // slot 44: fn_7100983B20 (empty)
+    void fn_7100A4CC50() override;  // slot 45: fn_7100983B30 (empty)
+    AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100983EB0 (0)
+    AkUInt32 fn_710097AF50() const override;  // slot 90 (the +0x10 base's slot): 0
+    AkUInt32 fn_710097AF60() const override;  // slot 91 (the +0x10 base's slot): 9
+
+    // The source of a key, null when none has it.
+    TUnk_A6F9E0* fn_7100984180(AkUInt32 in_uKey);
+    // The next index below m_uCount: random (mode 1) or the one after m_uIndex (mode 2); 0 otherwise.
+    AkUInt16 fn_71009841E0();
+    // The id of m_pInfo, 0 without one.
+    AkUInt32 fn_7100984450();
+
+private:
+    AkNodeArray<TUnk_E55D50Source> m_sources;  // +0xE0
+    AkNodeArray<TUnk_E55D50Entry> m_entries;   // +0xF0
+    AkUInt32 m_uCount;                         // +0x100
+    AkNodeArray<AkUInt32> m_ids;               // +0x108
+    AkUInt32 m_uPrevious;                      // +0x118
+    AkUInt32 m_eMode;                          // +0x11C: 1 random, 2 in order (fn_71009841E0)
+    AkUInt16 m_uIndex;                         // +0x120: 0xFFFF when none
+    TUnk_E55D50Info* m_pInfo;                  // +0x128
+    AkUInt8 m_bFlagA : 1;                      // +0x130
+    AkUInt8 m_bFlagB : 1;
+    TUnk_E55D50* m_pChained;                   // +0x138
+};
+
+#endif

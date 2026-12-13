@@ -6,6 +6,7 @@
 #include "unit_71009F6DB0.h"
 #include "unit_7100A48490.h"
 #include "unit_71009743E0.h"
+#include "unit_7100A5D500.h"
 
 // Wwise (Audiokinetic) sound-engine node classes with no symbols, RTTI or donor (neither Switch 1 nor the 2.0.0
 // dump holds them). The classes are known by their tables only (TUnk_<table>, or TUnk_<constructor> where no table
@@ -104,15 +105,39 @@ private:
     AkNodeEntryList* m_pEntries;  // +0x110 (the name is not the original's)
 };
 
-// table 0x7100E56158 (constructor fn_71009850D0, destructor fn_7100985120); 0x128 bytes.
+// An item of TUnk_E56158's list at +0x118: 0x60 bytes; two id lists and a pool-2 block at +0x50 (inferred: an
+// interactive-music transition rule, source and destination ids and its transition object). Role names, not the
+// original's.
+struct AkNodeTransitionRule {
+    AkNodeArray<AkUInt32> m_srcIDs;
+    AkNodeArray<AkUInt32> m_destIDs;
+    AkUInt8 pad_20[0x30];
+    void* m_pTransObj;
+    AkUInt8 pad_58[0x8];
+
+    AkNodeTransitionRule() : m_pTransObj(0) {}
+    ~AkNodeTransitionRule() {
+        if (m_pTransObj) {
+            fn_710096C3B0(2, m_pTransObj);
+        }
+        m_srcIDs.term();
+        m_destIDs.term();
+    }
+};
+
+// table 0x7100E56158 (constructor fn_71009850D0, destructor fn_7100985120); 0x128 bytes. Its list's term() is
+// fn_7100985180 (out of line, called twice by the destructor).
 class TUnk_E56158 : public TUnk_E54108 {
 public:
     TUnk_E56158();
     virtual ~TUnk_E56158();
     void fn_7100A4CE60() override;  // slot 41: fn_7100986260
 
+    // Empties the lists of the unit's default rule (lbl_71011CA2D8); called by fn_710096F600.
+    static void fn_71009861E0();
+
 private:
-    unsigned char pad_118[0x10];
+    AkNodeOwnedArray<AkNodeTransitionRule> m_rules;  // +0x118 (the name is not the original's)
 };
 
 // An item of TUnk_E551D8's array: a 16-byte record owning a pool-2 block at +8 (role name, not the original's).
@@ -190,14 +215,32 @@ private:
     bool m_flag;            // set to true by the constructor (the name is not the original's)
 };
 
-// table 0x7100E54EB8: three slots (destructors and one returning 1); 0x28 bytes (the deleting destructor's size).
-class TUnk_E54EB8 {
+// The common head of TUnk_E54EB8 (a leaf, slot 2 answers 1) and TUnk_E56578 (a node with children, slot 2 answers 0):
+// no table or constructor of its own is seen; fn_710097A6E0 builds both heads the same way (owner, 0, 1, 0, 50000).
+// TUnk_E56578's destructor deletes its children through slot 0 (lead, inferred: the music playlist's nodes). Role
+// name, not the original's.
+class TUnk_E56578;
+
+class TUnk_PlaylistNode {
 public:
-    virtual ~TUnk_E54EB8() {}
-    virtual AkUInt32 fn_710097AFB0();
+    virtual ~TUnk_PlaylistNode() {}
+    virtual AkUInt32 fn_710097AFB0() = 0;  // slot 2: whether the node is a leaf (role unproven)
+
+protected:
+    TUnk_E56578* m_pParent;  // +0x8: the node holding this one in its children (the name is not the original's)
 
 private:
-    unsigned char pad_8[0x20];
+    unsigned char pad_10[0x10];
+};
+
+// table 0x7100E54EB8: three slots (destructors and one returning 1); 0x28 bytes (the deleting destructor's size).
+class TUnk_E54EB8 : public TUnk_PlaylistNode {
+public:
+    virtual ~TUnk_E54EB8() {}
+    AkUInt32 fn_710097AFB0() override;
+
+private:
+    unsigned char pad_20[0x8];
 };
 
 // table 0x7100E565A0 (constructor fn_710098AD80 -> fn_71009784A0, destructor fn_710098ADE0 -> fn_71009784F0;
