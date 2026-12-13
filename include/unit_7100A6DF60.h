@@ -32,7 +32,7 @@ public:
     void fn_7100976CE0() override;  // slot 33: fn_7100A6F680
     void fn_7100976E20() override;  // slot 34: fn_7100A6F720
     void fn_7100977340(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 54: fn_7100A6F460
-    void fn_7100A53120() override;                                // slot 86: fn_7100A6F7A0
+    bool fn_7100A53120(TUnk_E54428* in_pNode) override;                              // slot 86: fn_7100A6F7A0
 };
 
 #endif

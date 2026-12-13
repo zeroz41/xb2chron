@@ -1,4 +1,5 @@
-// The Ogg and Opus library code the Opus decoder links (C): libogg 1.3.3's framing.c (decode side; the encode side
+// Wwise's Opus WEM helpers (C++, declared in unit_7100993CA0.h), then the Ogg and Opus library code the Opus
+// decoder links (C): libogg 1.3.3's framing.c (decode side; the encode side
 // and the functions nothing calls are not in the executable), then libopus 1.3's opus_multistream_decoder.c and
 // opus_decoder.c. The function names are placeholders (stripped); the libraries' names are given in ogg/ogg.h and
 // opus/opus.h as inferred names.
@@ -7,6 +8,64 @@
 #include <limits.h>
 #include "ogg/ogg.h"
 #include "opus/opus.h"
+#include "unit_7100993CA0.h"
+
+void fn_7100993D60(const AkChannelConfig& in_config, AkUInt32* out_pMappingFamily, AkUInt32* out_pCoupledStreams) {
+    *out_pMappingFamily = 255;
+    *out_pCoupledStreams = 0;
+    if (in_config.eConfigType != 1)
+        return;
+    AkUInt32 uChannelMask = in_config.uChannelMask;
+    switch (uChannelMask) {
+    case 0x3:
+    case 0x4:
+        *out_pMappingFamily = 0;
+        break;
+    case 0x7:
+    case 0x603:
+    case 0x607:
+    case 0x60F:
+    case 0x63F:
+        *out_pMappingFamily = 1;
+        break;
+    }
+    switch (uChannelMask) {
+    case 0x3:
+    case 0x7:
+        *out_pCoupledStreams = 1;
+        break;
+    case 0x603:
+    case 0x607:
+    case 0x60F:
+        *out_pCoupledStreams = 2;
+        break;
+    case 0x63F:
+        *out_pCoupledStreams = 3;
+        break;
+    default:
+        *out_pCoupledStreams = 0;
+        break;
+    }
+}
+
+bool fn_7100993CA0(const TUnk_OpusWemFormat* in_pFormat) {
+    AkUInt32 uMappingFamily;
+    AkUInt32 uCoupledStreams;
+    fn_7100993D60(in_pFormat->uChannelConfig, &uMappingFamily, &uCoupledStreams);
+    return in_pFormat->uVersion == 1 && in_pFormat->nChannels == in_pFormat->uChannelConfig.uNumChannels &&
+           in_pFormat->uMappingFamily == uMappingFamily && in_pFormat->uSeekTableSize != 0;
+}
+
+void fn_7100993E40(AkInt32 in_iChannels, const AkUInt8* in_pMapping, AkUInt8* out_pMapping) {
+    if (in_pMapping)
+        // the size is zero-extended in the binary (mov w2), not sign-extended
+        memcpy(out_pMapping, in_pMapping, (AkUInt32)in_iChannels);
+    else
+        for (AkInt32 i = 0; i < in_iChannels; ++i)
+            out_pMapping[i] = (AkUInt8)i;
+    for (AkInt32 i = in_iChannels; i < 255; ++i)
+        out_pMapping[i] = 255;
+}
 
 // the libogg CRC table (lbl_7100C376C4; inferred crc_lookup)
 static const ogg_uint32_t crc_lookup[256] = {

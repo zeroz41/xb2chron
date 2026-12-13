@@ -218,6 +218,22 @@ struct AkNodePropBlock {
     AkUInt32 m_uCount;
 
     AkNodePropBlock() : m_pData(0), m_uMask(0), m_uCount(0) {}
+
+    // m_pData: a count byte, that many property ids, then (from the next 4-byte boundary) one 4-byte value per id.
+    // The value of in_id, or null (it reads like the SDK's AkPropBundle::FindProp; inferred).
+    template <class T>
+    T* FindProp(AkUInt8 in_id) const {
+        if (m_pData) {
+            AkUInt8 cProps = m_pData[0];
+            // The binary compares the first id even when the count is 0 (loop count max(count, 1)): a do-while.
+            AkUInt32 i = 0;
+            do {
+                if (m_pData[i + 1] == in_id)
+                    return (T*)(m_pData + ((cProps & ~3) + 4) + i * sizeof(T));
+            } while (++i < cProps);
+        }
+        return 0;
+    }
     ~AkNodePropBlock() {
         if (m_pData) {
             fn_710096C3B0(0, m_pData);
@@ -252,7 +268,25 @@ struct AkNodeActionParams {
 struct TUnk_A1EFB0;
 struct AkNodeAuxData;
 struct AkNodeAuxList;
-struct AkNodeChildData;
+// The node's block at +0x68 (made by fn_7100A4D000 from lbl_71011CB4C0's pool; laid out only as far as read here).
+// Role names, not the original's.
+struct AkNodeChildData {
+    AkUInt8 pad_0[8];
+    AkUInt32 m_uPending;         // +0x8: fn_7100A52470 keeps the block while non-zero (role unproven)
+    AkUInt8 pad_C[4];
+    void* m_pPendingList;        // +0x10: same (role unproven)
+    AkUInt8 pad_18[0x90];
+    AkUInt16 m_uPendingA;        // +0xA8: same (role unproven)
+    AkUInt16 m_uPendingB;        // +0xAA: same (role unproven)
+    AkUInt8 pad_AC[0x14];
+    AkInt16 m_iActiveCount;      // +0xC0: same while above 0 (role unproven)
+    AkUInt8 pad_C2[2];
+    AkInt16 m_iUserCount;        // +0xC4: fn_7100A520F0 counts every user (role unproven)
+    AkInt16 m_iUserCount2;       // +0xC6: and the in_bBoth ones (role unproven)
+
+    bool IsInUse() const { return m_iActiveCount > 0 || m_iUserCount > 0; }
+    bool IsIdle() const { return m_uPendingA == 0 && m_uPendingB == 0 && !m_pPendingList; }
+};
 
 // table 0x7100E5C6B8: the node hierarchy's root (constructor fn_7100A4BE10, destructor fn_7100A4BEE0, D1 thunks
 // fn_7100A4BF70/fn_7100A4BF80; abstract: its deleting destructors fn_7100A4BF90/A0/B0 are traps); 0xD0 bytes. Its
@@ -267,7 +301,7 @@ public:
     virtual void fn_7100A4BFC0();  // slot 5: unlinks the node and gives its blocks back
     void fn_7100A4C3D0() override;  // slot 6: marks the node, runs slot 5, destroys it and gives it back to pool 2
     virtual void fn_7100A4C490();
-    virtual void fn_7100975EB0();
+    virtual TUnk_A4BE10* fn_7100975EB0();  // slot 8: m_pParent (body fn_7100975EB0)
     virtual void fn_7100A4C530();
     virtual void fn_7100A4CA80();
     virtual AkUInt32 fn_7100A4CB50();  // 0
@@ -320,9 +354,12 @@ public:
     virtual void fn_7100A4AF80() = 0;
     virtual void fn_7100A485C0();
     virtual void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value);  // slot 59: TUnk_E55600 handles id 0x3D
-    virtual void fn_7100A4FFA0();
-    virtual void fn_7100A50000();
-    virtual void fn_7100A50220();
+    // Slots 60/61: the value of property in_id from m_props, 0 when the node has none (identical bodies; the value types
+    // are unproven, 4 bytes each).
+    virtual void fn_7100A4FFA0(AkUInt8 in_id, AkInt32& out_value);
+    virtual void fn_7100A50000(AkUInt8 in_id, AkInt32& out_value);
+    // Slot 62: the value of property in_index + 0x4C in m_props, or null.
+    virtual AkReal32* fn_7100A50220(AkUInt32 in_index);
     virtual void fn_7100A50320();
     virtual void fn_7100A4AA70() = 0;
     virtual void fn_7100A4A9F0() = 0;
@@ -337,7 +374,9 @@ public:
     virtual void fn_7100A4A540() = 0;
     virtual void fn_7100A4A720() = 0;
     virtual void fn_7100A50760();
-    virtual void fn_7100A4A890();
+    // Slot 77: reads node settings from the bank data (TUnk_E5C258's override answers AK_Success); the root answers
+    // AK_NotImplemented (fn_7100A50B40).
+    virtual AKRESULT fn_7100A4A890(AkUInt8*& io_pData);
     virtual void fn_7100A4EF90();
     virtual void fn_7100A51C60();
     virtual void fn_7100A51EC0();
@@ -346,7 +385,9 @@ public:
     virtual void fn_7100A4F200(AkUInt32 in_id);  // TUnk_E54108 reacts to id 0x21 first
     virtual void fn_7100A4F2E0(AkUInt32 in_uA, AkUInt32 in_uB);
     virtual void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB);
-    virtual void fn_7100A53120();
+    // Slot 86 (fn_7100A53120): false when in_pNode is this node's indexable base, else the parent's answer (false at
+    // the top); overriders answer otherwise.
+    virtual bool fn_7100A53120(TUnk_E54428* in_pNode);
 
     // Slot 21 with a kind-0/1/2 action for the game object (stop / pause / resume by the inferred SDK roles).
     bool fn_7100A4CC90(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
@@ -360,6 +401,27 @@ public:
     TUnk_A6C680* fn_7100A4E110(const void* in_pKey, bool in_bCreate);
     AkNodeAuxData* fn_7100A4F060();  // m_pAuxData, made first (pool 2) when the node has none
     void fn_7100A4F410();  // gives m_pAuxData back and clears it
+    // Makes m_pChildData (from lbl_71011CB4C0's pool) when the node has none, and the parents' and output bus's; false
+    // when one fails (unit_7100A4BE10).
+    bool fn_7100A4D000();
+    void fn_7100A4F7A0(bool in_bOverride);  // sets m_bOverrideParent (slot 77's override calls it)
+    bool fn_7100A503D0() const;  // m_bStateBit1
+    // m_childIndex's fn_7100A6CE60 for this node.
+    AkInt32 fn_7100A51290(AkUInt8 in_index, const void* in_pKey);
+    // fn_7100A4D000, then counts a user in m_pChildData (and a second kind when in_bBoth).
+    bool fn_7100A520F0(bool in_bBoth);
+    // The reverse: uncounts the user(s), then fn_7100A52470.
+    void fn_7100A52220(bool in_bBoth);
+    // Gives m_pChildData back (fn_7100A4C1C0) once nothing uses it any more.
+    void fn_7100A52470();
+    // Inline (no copy): fn_7100A52470's test without its null check; fn_7100A52220 runs it after uncounting. Role name.
+    void ReleaseChildDataIfUnused() {
+        if (!m_pChildData->IsInUse() && m_pChildData->IsIdle() && m_pChildData->m_uPending == 0)
+            fn_7100A4C1C0();
+    }
+    void fn_7100A4C1C0();  // releases m_pChildData (unit_7100A4BE10)
+    // m_bInherited of the first node up the parents that has m_bOverrideInherited set (or of the top node).
+    bool fn_7100A530C0();
 
     // Role names below are inferred from use; none is the original's.
     TUnk_A6AAE0 m_ownedEntries;   // +0x40: the destructor empties it
@@ -381,7 +443,14 @@ public:
     AkUInt32 m_bActive : 1;          // 1 from the constructor
     AkUInt32 m_bPending : 1;
     AkUInt32 : 1;
-    AkUInt32 m_uStateFlags : 10;
+    // Bits 16..25 (m_uStateFlags before; names count from bit 16): the constructor zeroes them (role names unproven).
+    AkUInt32 m_bStateBit0 : 1;
+    AkUInt32 m_bStateBit1 : 1;     // fn_7100A503D0
+    AkUInt32 m_uStateBits2 : 3;
+    AkUInt32 m_bOverrideInherited : 1;  // bit 21: fn_7100A530C0 stops walking up the parents when set
+    AkUInt32 m_uStateBits6 : 2;
+    AkUInt32 m_bInherited : 1;     // fn_7100A530C0's answer
+    AkUInt32 m_bStateBit9 : 1;
     AkUInt32 m_bDestroying : 1;  // slot 6 sets it before slot 5 runs; fn_7100A4C490 does nothing while it is set
 };
 
@@ -409,7 +478,7 @@ public:
     void fn_7100A4A3E0() override;  // slot 73
     void fn_7100A4A540() override;
     void fn_7100A4A720() override;
-    void fn_7100A4A890() override;  // slot 77
+    AKRESULT fn_7100A4A890(AkUInt8*& io_pData) override;  // slot 77
     virtual AkUInt32 fn_71009F7400() = 0;  // slot 87
     virtual void fn_7100A49360();
     virtual void fn_7100977160();
@@ -464,5 +533,6 @@ struct AkNodeAuxData {
     AkNodeArray<AkNodeAuxEntry> m_entries; // +0x10
     AkUInt64 m_uReserved;                  // +0x20: zeroed by the constructor, no reader seen (role unproven)
 };
+
 
 #endif
