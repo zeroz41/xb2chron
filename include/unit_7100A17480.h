@@ -14,6 +14,9 @@ class TUnk_A1ECE0 {
 public:
     TUnk_A1ECE0();   // fn_7100A1ECE0
     ~TUnk_A1ECE0();  // fn_7100A1ECF0
+    // fn_7100A1ED50: releases m_pAttenuation and clears it (TUnk_9FA300's fn_71009F9960 calls it on m_positioning
+    // when the cached attenuation is set; the destructor runs the same body).
+    void fn_7100A1ED50();
 
     AkUInt8 pad_0[0x4];
     // +0x4 (+0x16C of the context): the id TUnk_9FA300::fn_71009DA4A0 looks the attenuation up by (role unproven)

@@ -166,7 +166,7 @@ void TUnk_E5DE88::fn_7100A70320(AkUInt8* io_pFlags, AkUInt8* io_pFlags2, AkReal3
         *io_pFlags |= 2;
         *out_pValue = 1.0f;
     }
-    if (!m_pOwner->m_bAlwaysTracked)
+    if (!m_pOwner->m_params.m_bAlwaysTracked)
         *io_pFlags2 |= 8;
 }
 
@@ -206,22 +206,22 @@ void TUnk_E5DFD8::fn_7100A702C0() {
 }
 
 bool TUnk_E5DFD8::fn_7100A702E0() {
-    if (m_pOwner && m_pOwner->m_uTrackKey != 0)
-        return m_pOwner->m_fVolumeDB > g_fVolumeThresholdDB;
+    if (m_pOwner && m_pOwner->m_params.m_uTrackKey != 0)
+        return m_pOwner->m_params.VolumeDB() > g_fVolumeThresholdDB;
     return false;
 }
 
 bool TUnk_E5DFD8::fn_7100A70310() {
     if (!m_pOwner)
         return false;
-    if (m_pOwner->m_bAlwaysTracked)
+    if (m_pOwner->m_params.m_bAlwaysTracked)
         return true;
     return fn_7100A702E0();
 }
 
 AkUInt32 TUnk_E5DFD8::fn_7100A70840() {
     if (m_pOwner)
-        return m_pOwner->m_uTrackKey;
+        return m_pOwner->m_params.m_uTrackKey;
     return 0;
 }
 
@@ -277,6 +277,6 @@ AkUInt32 TUnk_E5DF68::fn_7100A709E0() {
 }
 
 void TUnk_E5DF68::fn_7100A702D0(TUnk_A72000* in_pArg) {
-    if (m_pOwner->m_bAlwaysTracked && m_pOwner->m_rtpcKey.GameObj()->m_pTracker)
+    if (m_pOwner->m_params.m_bAlwaysTracked && m_pOwner->m_rtpcKey.GameObj()->m_pTracker)
         m_pOwner->m_rtpcKey.GameObj()->m_pTracker->fn_7100A72000(in_pArg);
 }

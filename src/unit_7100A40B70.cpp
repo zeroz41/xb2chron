@@ -132,7 +132,7 @@ void TUnk_E5BE80::fn_7100A45720(AkUInt32 in_eMode) {
         return;
     }
     m_fPlayStopFade = 0.0f;
-    m_fFadeRatio = 0.0f;
+    m_params.m_fFadeRatio = 0.0f;
     if (!m_bStopModeSet) {
         m_eStopMode = 0;
         m_bStopModeSet = true;
@@ -149,7 +149,7 @@ void TUnk_E5BE80::fn_7100A44250() {}
 void TUnk_E5BE80::fn_7100A44260() {}
 
 void TUnk_E5BE80::fn_7100A43E40(bool in_bFlag) {
-    m_uSourceFlag = in_bFlag;
+    m_params.m_uSourceFlag = in_bFlag;
 }
 
 void TUnk_E5BE80::fn_7100A43E50(AkUInt32 in_uValue, bool in_bFlag) {

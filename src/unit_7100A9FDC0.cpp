@@ -222,6 +222,24 @@ void TUnk_E5EE00::fn_710097BCB0(bool in_bFlag, const AkUInt64& in_uMask) {
     pBus->m_bBit5 = true;
 }
 
+void TUnk_E5EE00::fn_7100A45020() {
+    if (m_params.m_bOffsetsDirty) {
+        if (g_uParamMode == 1) {
+            m_params.m_fValues[2] = 0.0f;
+            m_params.m_fValues[3] = 0.0f;
+            for (AkUInt32 i = 12; i < 24; ++i) {
+                m_params.m_fValues[i] = 0.0f;
+            }
+        }
+        AkNodeArray<TUnk_9FA300ParamOffset>& offsets = m_params.m_offsets.m_items;
+        for (TUnk_9FA300ParamOffset* it = offsets.Begin(); it != offsets.End(); ++it) {
+            AkUInt32 uSlot = it->m_uID <= 30 ? g_aParamSlotOfId[it->m_uID] : 26;
+            m_params.m_fValues[uSlot] = AkMax(m_params.m_fValues[uSlot], it->m_fValue);
+        }
+    }
+    m_params.m_bOffsetsDirty = false;
+}
+
 AKRESULT TUnk_E5ED38::fn_7100AA06E0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin) {
     m_pOwner->fn_7100ABAEF0(out_uOutputID, out_uDevicePlugin);
     return AK_Success;

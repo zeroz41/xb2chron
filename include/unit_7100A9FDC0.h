@@ -239,9 +239,9 @@ public:
 class TUnk_E59980;  // unit_71009F7060.h
 
 // table 0x7100E5EE00 (this unit's .data): a voice context (TUnk_9FA300) for a bus node, 0x218 bytes from pool 5
-// (fn_7100ABF370 makes it; constructor fn_7100AA0D70). The contexts are listed at lbl_71011CBB88: the next one
-// through the base's +0x70, the previous at m_pPrev (slot 12 unlinks it). Named after its table; the names are not the
-// original's.
+// (fn_7100ABF370 makes it; constructor fn_7100AA0D70). The contexts are listed at s_pFirst: the next one through the
+// base's m_pNextBusCtx, the previous at m_pPrev (slot 12 unlinks it, slot 14 lists it first). Named after its
+// table; the names are not the original's.
 class TUnk_E5EE00 : public TUnk_9FA300 {
 public:
     TUnk_E5EE00(TUnk_A70410* in_pGameObj, TUnk_A4BE10* in_pNode);  // fn_7100AA0D70
@@ -257,15 +257,23 @@ public:
                        AkReal32 in_fArg) override;
     // Slot 11 (fn_7100AA0E50): the bus's slot 39 (flags 1) first; AK_Fail when it fails.
     AKRESULT fn_7100A422C0() override;
-    void fn_7100A425A0(bool in_bFlag) override;  // slot 12 (fn_7100AA0EF0, not written): unlinks, then the base's
+    // Slot 12 (fn_7100AA0EF0): hands slot 7's mask and slot 8's answer on (fn_7100A47790), the bus's slot 40 (both
+    // kinds), takes the context off s_pFirst's list, then the base's.
+    void fn_7100A425A0(bool in_bFlag) override;
     void fn_7100A445A0() override;  // slot 14 (fn_7100AA1030, not written)
-    void fn_7100A45020() override;  // slot 15 (fn_7100AA1360, not written)
+    // Slot 15 (fn_7100AA1360): when m_params.m_bOffsetsDirty is set, raises each offset's value slot to it (resets
+    // slots 2, 3 and 12..23 first when g_uParamMode is 1); clears the flag.
+    void fn_7100A45020() override;
 
     // The node as the bus it is (fn_7100ABF370 makes the context for a bus; slots 5/6 write the bus's +0x18C).
     TUnk_E59980* GetBus() const;
 
     void* m_pLinked;         // +0x208: 0 from the constructor; slot 10 reads it (role unproven, type not recovered)
-    TUnk_E5EE00* m_pPrev;    // +0x210: the previous context of the list at lbl_71011CBB88 (role name)
+    TUnk_E5EE00* m_pPrev;    // +0x210: the previous context of s_pFirst's list (role name)
+
+    // The first context of the bus contexts' list (lbl_71011CBB88, this unit's .bss; slot 14 lists a context first,
+    // slot 12 and fn_7100AA1680 read it; the name is not the original's).
+    static TUnk_E5EE00* s_pFirst;
 };
 
 

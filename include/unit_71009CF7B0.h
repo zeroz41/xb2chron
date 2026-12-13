@@ -24,6 +24,10 @@ extern AkUInt32 g_uNumSamplesPerFrame;  // lbl_7100E90100, 512 (the name is not 
 extern AkUInt32 g_uQuarterBufferTickMs;
 // Set while the engine renders offline (lbl_71011CA60C; the name is not the original's).
 extern bool g_bOfflineRendering;
+// A mode fn_71009CF680 sets (it calls fn_7100A99C80 when the value changes); at 1, TUnk_E5EE00's slot 15 resets
+// value slots 2, 3 and 12..23 before applying the offsets, and slot 10 files offsets instead of adding (lbl_71011CA680;
+// role unproven, the name is not the original's).
+extern AkUInt32 g_uParamMode;
 // The state manager (lbl_71011CA620; the sound engine's init fn_71009D1520 makes it, unit_7100A89490.h; the name is not
 // the original's).
 class TUnk_A89490;

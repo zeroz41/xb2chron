@@ -196,9 +196,9 @@ public:
 };
 
 // A voice context (made at fn_71009FA300's callers; fn_71009FA300 stores TUnk_E5DE88's factory result in
-// m_pVoiceTracker). Fields: m_fVolumeDB is a level in dB (TUnk_E5DFD8 turns it into a gain the SDK's fast 10^(x/20)
-// way and compares it with the -96.3 dB threshold); m_uTrackKey is the key TUnk_E5E048 files the tracked object
-// under.
+// m_pVoiceTracker). Fields: m_params.VolumeDB() is a level in dB (TUnk_E5DFD8 turns it into a gain the SDK's fast
+// 10^(x/20) way and compares it with the -96.3 dB threshold); m_params.m_uTrackKey is the key TUnk_E5E048 files the
+// tracked object under.
 //
 // The voice context is polymorphic: TUnk_E5BE80 holds it at +0x18 (its sub-table lbl_7100E5BF98 there, 24 slots) with
 // a second table at its +0x68 (sub-table lbl_7100E5C068, 7 slots). The slots are known from TUnk_E5BE80's tables
@@ -407,6 +407,7 @@ public:
 };
 
 class TUnk_A44420;  // below
+class TUnk_E5EE00;  // unit_7100A9FDC0.h
 
 class TUnk_E5AA88;  // the plug-in context (unit_7100A0C9D0.h)
 
@@ -416,13 +417,74 @@ struct TUnk_9FA300Item {
     AkUInt8 pad_0[0x8];
 };
 
-// TUnk_9FA300's member at +0xF0: an array whose own destructor ends it (the context's destructor ends it after
-// m_positioning, as a member; items not read in the context's unit, type not recovered). The name is not the
-// original's.
+// An item of TUnk_9FA300Params::m_offsets: the parameter id (byte +0; ids above 30 use slot 26) and the offset
+// (+0xC) TUnk_E5EE00's slot 15 raises the value of that id's slot to (bytes +1..+0xB are the rest of fn_710097BDC0's
+// 12-byte key, not read yet). The name is not the original's.
+struct TUnk_9FA300ParamOffset {
+    AkUInt8 m_uID;
+    AkUInt8 pad_1[0xB];
+    AkReal32 m_fValue;
+};
+
+// TUnk_9FA300Params' member at +0xF0 of the context: an array whose own destructor ends it (the context's destructor
+// ends it after m_positioning, as a member of m_params). The name is not the original's.
 struct TUnk_9FA300List {
     ~TUnk_9FA300List() { m_items.term(); }
 
-    AkNodeArray<TUnk_9FA300Item> m_items;
+    AkNodeArray<TUnk_9FA300ParamOffset> m_items;
+};
+
+// Slot of each parameter id 0..30 in TUnk_9FA300Params::m_fValues (26 for the ids without one; lbl_7100C448DC,
+// 0x7C bytes of unsplit .rodata). Proposed name; the name is not the original's.
+extern const AkUInt32 g_aParamSlotOfId[31];
+
+// TUnk_9FA300's parameters at +0x88 (0xA4 bytes, 0xA8 with the tail pad): the constructor runs Clear() after its
+// member initializers, and TUnk_E5EE00's slot 14 (fn_7100AA1030) runs the same Clear() inline. Named after its owner;
+// the name is not the original's.
+struct TUnk_9FA300Params {
+    TUnk_9FA300Params() : m_pExtra(0), m_uParamMask(0x3FFC00C) { Clear(); }
+
+    void Clear() {
+        for (AkUInt32 i = 0; i < 26; ++i) {
+            m_fValues[i] = 0.0f;
+        }
+        m_offsets.m_items.removeAll();
+        m_uSourceFlag = 0;
+        for (AkUInt32 i = 0; i < 4; ++i) {
+            m_fAux[i] = 0.0f;
+        }
+        m_uTrackKey = 0;
+        m_fFadeRatio = 1.0f;
+        m_bAlwaysTracked = false;
+        m_uOtherFlags = 0;
+        m_bOffsetsDirty = false;
+    }
+    // +0xE8 (slot 24): the volume in dB the mixer-input context turns into a gain (unit_7100ABA820) and the tracker
+    // compares with the threshold (unit_7100A6FA10) (role from those readers; the name is not the original's).
+    AkReal32 VolumeDB() const { return m_fValues[24]; }
+
+    // +0x88: the values by slot (g_aParamSlotOfId; TUnk_E5EE00's slot 10 adds to them, slot 15 raises them to
+    // m_offsets) (role unproven; the name is not the original's).
+    AkReal32 m_fValues[26];
+    // +0xF0: per-id offsets (0x10-byte items: id byte, value +0xC; fn_710097BDC0 finds or adds one) (role unproven).
+    TUnk_9FA300List m_offsets;
+    // +0x100: the product of the voice's gains and fades, at least 0 (the voice's slot 15 and the context level's slot
+    // 16 compute it; inferred the SDK's fade ratio; the name is not the original's).
+    AkReal32 m_fFadeRatio;
+    AkReal32 m_fAux[4];  // +0x104: Clear() zeroes them (no reader found yet; role unproven)
+    AkUInt32 m_uTrackKey;  // +0x114
+    void* m_pExtra;  // +0x118: 0 from the constructor only (type not recovered; role unproven)
+    // +0x120: a mask of parameters (0x3FFC00C from the constructor; slot 10 tests bit 0) (role unproven; the name is
+    // not the original's)
+    AkUInt64 m_uParamMask;
+    // +0x128: the flag the voice's fn_7100A43E40 keeps (node slot 33 passes it on; stored as 16 bits; role unproven,
+    // the name is not the original's)
+    AkUInt16 m_uSourceFlag;
+    AkUInt16 m_bAlwaysTracked : 1;  // +0x12A bit 0
+    AkUInt16 m_uOtherFlags : 9;     // bits 1..9: Clear() zeroes them (no reader found yet; role unproven)
+    // bit 10: TUnk_E5EE00's slot 10 sets it when it adds an offset, slot 15 applies the offsets and clears it
+    AkUInt16 m_bOffsetsDirty : 1;
+    AkUInt16 pad_12A_11 : 5;
 };
 
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
@@ -487,29 +549,19 @@ public:
     virtual AKRESULT fn_710097BD20() { return AK_Fail; }
     virtual AKRESULT fn_710097BD30() { return AK_Fail; }  // slot 23
 
-    // +0x70: the next voice of its node's AkNodeChildData::m_pPendingList (role unproven; the name is not the
-    // original's)
-    TUnk_A44420* m_pNextVoice;
+    // +0x70: the link to the next context of the list the context is on: a voice's is the next voice of its node's
+    // AkNodeChildData::m_pPendingList, a bus context's the next one of TUnk_E5EE00::s_pFirst's list (TUnk_E5EE00's
+    // slot 12 unlinks through it) (roles unproven; the names are not the original's).
+    union {
+        TUnk_A44420* m_pNextVoice;
+        TUnk_E5EE00* m_pNextBusCtx;
+    };
     // +0x78: what fn_7100A39640, fn_7100A39760 and fn_7100A398A0 (unit_7100A35800) read for the voice's
     // pass-through node through m_pShared (TUnk_E60248::fn_7100ACEDB0 skips the voice without it); the constructor
     // builds it (fn_7100A39CA0), the destructor ends it (fn_7100A39CC0) (role unproven, the name is not the original's)
     TUnk_A39CA0 m_paramSet;
-    AkUInt8 pad_88[0x60];
-    AkReal32 m_fVolumeDB;  // +0xE8
-    AkUInt8 pad_EC[0x4];
-    TUnk_9FA300List m_list;  // +0xF0 (role unproven)
-    // +0x100: the product of the voice's gains and fades, at least 0 (the voice's slot 15 and the context level's slot
-    // 16 compute it; inferred the SDK's fade ratio; the name is not the original's).
-    AkReal32 m_fFadeRatio;
-    AkUInt8 pad_104[0x10];
-    AkUInt32 m_uTrackKey;  // +0x114
-    AkUInt8 pad_118[0x10];
-    // +0x128: the flag the voice's fn_7100A43E40 keeps (node slot 33 passes it on; stored as 16 bits; role unproven,
-    // the name is not the original's)
-    AkUInt16 m_uSourceFlag;
-    AkUInt16 m_bAlwaysTracked : 1;  // +0x12A bit 0
-    AkUInt16 pad_12A_1 : 15;
-    AkUInt8 pad_12C[0x14];
+    TUnk_9FA300Params m_params;  // +0x88
+    AkUInt8 pad_130[0x10];
     // +0x140: the 2D panner position in percent (the mixer-input context's slot 7 hands it out * 0.01, clamped to
     // -1..1; role from that slot, the name is not the original's)
     AkReal32 m_fPannerPos[3];
