@@ -4,6 +4,7 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"  // AKPLATFORM::AkMemCpy (SpatialHybridArray::Transfer)
+#include "source/SpatialAudio/Common/AkGeometrySet.h"  // SpatialVec3f / SpatialVec3d
 
 // Wwise (Audiokinetic) spatial-audio code after unit_7100B28E90, with no symbols, RTTI or donor. The one string it
 // references is the assert path "D:/wwise/SDK/source/SpatialAudio/Common\AkStochasticPath.h" (lbl_7100C2C0D4): the
@@ -11,25 +12,42 @@
 // what unit_7100B28E90's tasks call; type names are roles (the names are not the original's) and the functions stay
 // fn_<addr>.
 
-struct SpatialQueueItemData;  // what an item holds at +0x8 (released by fn_7100B49970; lead: the 0x1A8-byte path
-                              // TUnk_E60BB0 below, whose count and pool fn_7100B49970 drops)
-class SpatialQueueSource;     // the counted object an item holds at +0x10 (count at +0x60, pool 4)
+class TUnk_E60BB0;            // the 0x1A8-byte traced path (below), counted; an item holds one through TUnk_B49970
+class TUnk_A70410;            // unit_71009F6DB0: the game object an item holds at +0x10 (counted at +0x60)
 struct SpatialContextData;    // what the processor keeps at +0x0 (the task context's m_pData)
 struct SpatialTaskContext;    // unit_7100B28E90: what the tasks' slot 2 is handed
+class TUnk_E606A0;            // unit_7100B28E90: the emitter-side spatial component
+class TUnk_E60B78;            // the ray-direction sampler the traces draw from (table 0x7100E60B78; fn_7100B405B0 builds
+                              // one on its stack; TUnk_E60BD0 derives from it)
+class TUnk_B3D790;     // what fn_7100B4DC40 takes as its fourth argument; TUnk_E606A0::fn_7100B3D790 and
+                              // fn_7100B4E150 pass null (role unknown; the name is not the original's)
+
+// A counted reference to a traced path (8 bytes; role name, not the original's). Its destructor (fn_7100B49970) and
+// fn_7100B49F20 drop the path's count (TUnk_E60BB0::fn_7100B496C0 inlined).
+class TUnk_B49970 {
+public:
+    TUnk_B49970() : m_pPath(0) {}
+    ~TUnk_B49970();  // fn_7100B49970
+    // Holds in_pPath (counted up first when in_bAddRef), then drops the path held before.
+    void fn_7100B49F20(TUnk_E60BB0* in_pPath, bool in_bAddRef);
+
+    TUnk_E60BB0* m_pPath;  // (the name is not the original's)
+};
 
 // A 0x20-byte item of the spatial queues (role name, not the original's): fn_7100B41140 keeps the items in a heap
 // ordered by m_fKey, the smallest first. Its constructor is inline (fn_7100B41140 clears +0x8 and +0x10 for its
 // temporary); the assignment and the destructor are not.
 class SpatialQueueItem {
 public:
-    SpatialQueueItem() : m_pData(0), m_pSource(0) {}
+    SpatialQueueItem() : m_pSource(0) {}
     ~SpatialQueueItem();                                             // fn_7100B498D0
     SpatialQueueItem& operator=(const SpatialQueueItem& in_rOther);  // fn_7100B49AE0
 
     double m_fKey;                  // the heap's order (role unproven; not the original's name)
-    SpatialQueueItemData* m_pData;  // (the name is not the original's)
-    SpatialQueueSource* m_pSource;  // (the name is not the original's)
-    AkUInt8 pad_18[0x8];
+    TUnk_B49970 m_path;          // +0x8 (the name is not the original's)
+    TUnk_A70410* m_pSource;         // +0x10: counted with addRef / release (the name is not the original's)
+    AkUInt32 m_uValue;              // +0x18: copied along (role unproven; not the original's name)
+    AkUInt8 pad_1C[0x4];
 };
 
 // A queue of items (0x30 bytes; role name, not the original's): an array (items, length, reserved) whose first
@@ -151,14 +169,27 @@ struct SpatialTraceScratch {
     SpatialArray<AkUInt8, 9> m_second;    // +0x28 (role unproven)
 };
 
-// What a path node's m_pSurface points at: its id through +0x48 (role names, not the original's).
-struct SpatialPathSurface {
-    AkUInt8 pad_0[0x48];
-    AkUInt32* m_pId;  // +0x48 (role unproven)
+// The plane a reflecting surface lies in: an id, then the unit normal and the distance from the origin
+// (fn_7100B49800 mirrors a point across it). Role names, not the original's.
+struct TUnk_B49800 {
+    AkUInt32 m_uId;         // +0x0: hashed by fn_7100B49580 (role unproven)
+    SpatialVec3f m_normal;  // +0x4 (role unproven)
+    AkReal32 m_fDist;       // +0x10 (role unproven)
 };
 
-// What a path node's m_pEdge points at: its id at +0x8 (role names, not the original's).
+// What a path node's m_pSurface points at: its plane through +0x48 (role names, not the original's).
+struct SpatialPathSurface {
+    AkUInt8 pad_0[0x48];
+    TUnk_B49800* m_pPlane;  // +0x48 (role unproven)
+};
+
+// What a path node's m_pEdge points at: its id at +0x8 (role names, not the original's). fn_7100AEFDD0 (in
+// TUnk_E604B8's unit) reads a segment from +0xC (origin), +0x18 (direction) and +0x58 (length).
 struct SpatialPathEdge {
+    // The point of the edge a path from in_from to in_to bends around, kept 0.0001 inside the ends; whether the
+    // bend lies on the edge (role inferred from the code).
+    bool fn_7100AEFDD0(const SpatialVec3f& in_from, const SpatialVec3f& in_to, SpatialVec3f& out_point) const;
+
     AkUInt8 pad_0[0x8];
     AkUInt32 m_uId;  // +0x8 (role unproven)
 };
@@ -166,6 +197,11 @@ struct SpatialPathEdge {
 // One point of a path, 0x28 bytes: fn_7100B49580 hashes the id of its edge (or else of its surface) and the 64-bit
 // key it points at (role names, not the original's).
 struct SpatialPathNode {
+    // The image of in_point: mirrored across the surface's plane (true), or the edge's bend point between in_to and
+    // in_from (role inferred from the code).
+    bool fn_7100B49800(const SpatialVec3f& in_from, const SpatialVec3f& in_to, const SpatialVec3f& in_point,
+                       SpatialVec3f& out_point) const;
+
     AkUInt8 pad_0[0xC];
     AkInt32 m_eKind;               // +0xC: the last node's kind 1 enters the hash (role unproven)
     SpatialPathSurface* m_pSurface;  // +0x10 (role unproven)
@@ -280,6 +316,10 @@ public:
     void fn_7100B50A20(AkUInt32 in_uValue);     // +0x10 = in_uValue
     // Works through a queue: the items, the task context and how many items it may take.
     void fn_7100B4F640(SpatialItemQueue* io_pQueue, SpatialTaskContext* in_pCtx, AkUInt32 in_uLimit);
+    // Traces the paths of in_pComp from its position with in_pSampler's rays; holds them 3 rounds when it found any.
+    AkReal32 fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler);
+    void fn_7100B4DC40(const SpatialVec3d& in_from, SpatialPathSet* io_pPaths, TUnk_B3D790* in_pFilter,
+                       AkUInt32 in_uId, TUnk_E60B78* in_pSampler, bool in_bFlag);
 
     SpatialContextData* m_pData;  // (the name is not the original's)
     AkUInt32 m_uOrderA;    // +0x8: at most 4 (the SDK's reflection order limit, inferred; role unproven)

@@ -2,6 +2,8 @@
 // original's).
 #include "unit_7100A66EA0.h"
 
+#include "unit_71009CF7B0.h"  // g_pObjectRegistry
+
 TUnk_A6AAE0::~TUnk_A6AAE0() {
     fn_7100A6ABC0();
 }
@@ -27,3 +29,7 @@ void TUnk_A6AAE0::fn_7100A6ABC0() {
     }
 }
 
+
+TUnk_A70410* TUnk_1CA628::fn_7100A69EB0(AkUInt64 in_id) {
+    return g_pObjectRegistry->fn_7100A67720(in_id);
+}

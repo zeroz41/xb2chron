@@ -8,7 +8,7 @@ AkUInt32 TUnk_E60BB0::fn_7100B49580() {
 
     SpatialFnvHash32 hash;
     for (SpatialPathNode* it = m_nodes.Begin(); it != m_nodes.End(); ++it) {
-        AkUInt32 uId = it->m_pEdge ? it->m_pEdge->m_uId : *it->m_pSurface->m_pId;
+        AkUInt32 uId = it->m_pEdge ? it->m_pEdge->m_uId : it->m_pSurface->m_pPlane->m_uId;
         hash.Compute(&uId, sizeof(uId));
         AkUInt64 uKey = *it->m_pKey;
         hash.Compute(&uKey, sizeof(uKey));
@@ -63,3 +63,16 @@ void SpatialItemProcessor::fn_7100B50A00(bool in_bValue) { m_bOption = in_bValue
 void SpatialItemProcessor::fn_7100B50A10(AkUInt32 in_uValue) { m_uMaxDistance = in_uValue; }
 
 void SpatialItemProcessor::fn_7100B50A20(AkUInt32 in_uValue) { m_uLimit = in_uValue; }
+
+AkReal32 SpatialItemProcessor::fn_7100B4DBA0(TUnk_E606A0* in_pComp, TUnk_E60B78* in_pSampler) {
+    // Copied field by field (the original moves the doubles through d registers, not as a block).
+    SpatialVec3d from;
+    from.X = in_pComp->m_position.X;
+    from.Y = in_pComp->m_position.Y;
+    from.Z = in_pComp->m_position.Z;
+    fn_7100B4DC40(from, &in_pComp->m_paths, in_pComp->fn_7100B3D790(), m_uId, in_pSampler, true);
+    if (m_uFound)
+        in_pComp->m_paths.m_iHold = 3;
+    return 0.0f;
+}
+

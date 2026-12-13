@@ -43,8 +43,12 @@ public:
 class TUnk_E606A0 : public TUnk_E606F0 {
 public:
     void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties the queue in use and switches
+    TUnk_B3D790* fn_7100B3D790();      // returns null (what the listener's trace in fn_7100B4E150 also passes)
 
-    AkUInt8 pad_20[0x100];
+    AkUInt8 pad_20[0x38];
+    SpatialPathSet m_paths;        // +0x58: traced by SpatialItemProcessor::fn_7100B4DBA0 (the name is not the original's)
+    SpatialVec3d m_position;       // +0xF8: where its traces start (fn_7100B4DBA0; role unproven, not the original's name)
+    AkUInt8 pad_110[0x10];
     SpatialItemQueue m_queues[2];  // +0x120 (the name is not the original's)
     AkUInt32 m_uCurrent;           // +0x180: the queue in use (role unproven; not the original's name)
     AkUInt8 pad_184[0x24];

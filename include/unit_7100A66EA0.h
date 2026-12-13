@@ -89,6 +89,8 @@ public:
     // The registered game object of in_id, or null (fn_7100A67720: looked up under the read lock at +0x48; the
     // spatial-audio handlers of unit_7100ADA550 call it; inferred: the SDK's GetObjectPtr).
     TUnk_A70410* fn_7100A67720(AkUInt64 in_id);
+    // fn_7100A67720 on g_pObjectRegistry (the callers pass the registry as this; the body reads the global again).
+    TUnk_A70410* fn_7100A69EB0(AkUInt64 in_id);
 };
 
 #endif
