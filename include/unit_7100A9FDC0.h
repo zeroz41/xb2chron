@@ -235,4 +235,8 @@ public:
 
 #include "unit_7100ABA820.h"
 
+// The lower engine's init (fn_7100A98850) calls it second: fills the routine table at lbl_71011CBB90
+// (fn_7100AA2500, fn_7100AA1EA0, ...; not written; role unproven).
+void fn_7100AA1740();
+
 #endif

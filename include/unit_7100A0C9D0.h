@@ -98,4 +98,10 @@ public:
     AkUInt8 pad_A0[0x8];
 };
 
+// The lower engine's init (fn_7100A98850) calls fn_7100A0CA80 (AK_Success or the init stops; it clears
+// lbl_71011CAD08 and reads g_initSettings) and its term (fn_7100A988F0) fn_7100A0D1F0 (frees g_registeredPlugins'
+// block, pool 0). Not written; roles unproven.
+AKRESULT fn_7100A0CA80();
+void fn_7100A0D1F0();
+
 #endif

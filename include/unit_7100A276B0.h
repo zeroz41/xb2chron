@@ -71,4 +71,7 @@ public:
     TUnk_SwitchArg m_group;                          // +0x48: kind 8 without one
 };
 
+// The lower engine's init (fn_7100A98850) calls it last: clears lbl_71011CB228 (a release store; role unproven).
+void fn_7100A29540();
+
 #endif

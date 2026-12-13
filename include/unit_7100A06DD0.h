@@ -45,4 +45,8 @@ public:
 // node's fn_7100ACE470, TUnk_E5F358::fn_7100ABD220, both with kind 0; not written, role unproven).
 void fn_7100A071C0(AkUInt32 in_uKind, AkUInt64 in_gameObjID, AkUInt32 in_uID, void*& out_rpData,
                    AkUInt32& out_rDataSize);
+// The lower engine's term (fn_7100A988F0) calls it: gives back the 0x28-byte entries of lbl_71011CACD8 and their
+// table (not written; role unproven).
+void fn_7100A072C0();
+
 #endif

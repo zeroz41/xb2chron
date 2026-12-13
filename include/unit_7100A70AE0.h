@@ -603,6 +603,11 @@ public:
     void* m_pNextBlock;                                // +0x88 (role unproven)
 };
 
+// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A769C0 clears the 0x90 bytes at
+// lbl_71011CB780, fn_7100A769F0 frees that table's blocks (pool 0). Not written; roles unproven.
+void fn_7100A769C0();
+void fn_7100A769F0();
+
 // Speaker volume helpers of the DSP part the mixing nodes' mixer-context slots call (no this: free functions as far
 // as the code shows; bodies not written, argument roles from the callers, the names are not the original's).
 // fn_7100A7B0C0: in_pPanner is null for the direct path (fn_7100A7B080 passes 0 for the type, the key and the position).

@@ -15,6 +15,9 @@ extern bool g_bOutputSignaled;
 // lbl_7100E900F8 (.data; its owner unit is not split yet): the audio thread's wait in milliseconds (fn_7100A3ED80
 // makes it 10 when not positive; the audio manager divides uMaxHardwareTimeoutMs by it; inferred AK_PC_WAIT_TIME).
 extern AkInt32 g_iAudioWaitTimeMs;
+// The lower engine's init (fn_7100A98850) calls it: sets the output up (clears lbl_71011CB420 and g_uOutputState,
+// g_bOutputSignaled from !g_bOfflineRendering, ...); AK_Success or the init stops (not written; role unproven).
+AKRESULT fn_7100A3E170();
 
 // Resets the output (the audio manager's starvation check calls it with (true, true) once the hardware timed out):
 // walks the devices at lbl_71011CB458+0x10, stores in_bSignaled into g_bOutputSignaled (role unproven).

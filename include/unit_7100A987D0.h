@@ -40,10 +40,11 @@ class TUnk_E5F870;      // unit_7100ABA820.h: a voice of the voice list (g_lengi
 struct TUnk_A3FA40;     // unit_7100ABA820.h
 class TUnk_E5FD28;      // unit_7100ACC4D0.h: the voice pipeline's source nodes
 
-// A growable array of the lower engine (items, length, reserved; its blocks come from pool 5 and the engine's term
-// gives them back). No destructor: the static initializer only clears the three. Inferred: the SDK's AkArray; the
-// name is not the original's.
-template <typename T>
+// A growable array of the lower engine (items, length, reserved; its blocks come from pool T_POOL: 5 for the engine's
+// own lists, whose term (fn_7100A988F0) gives them back to pool 5; 0 for the voice's m_outputs). No destructor: the
+// static initializer only clears the three. Inferred: the SDK's AkArray, T_POOL its allocator policy (lead:
+// ArrayPoolLEngineDefault); the names are not the original's.
+template <typename T, int T_POOL = 0>
 struct LEngineArray {
     LEngineArray() : m_pItems(0), m_uLength(0), m_uReserved(0) {}
 
@@ -62,11 +63,11 @@ struct LEngineArray {
         return in_rIter;
     }
 
-    // Gives the items back (pool id 0) and empties the array (the SDK's AkArray::Term role).
+    // Gives the items back (pool T_POOL) and empties the array (the SDK's AkArray::Term role).
     void Term() {
         if (m_pItems) {
             m_uLength = 0;
-            fn_710096C3B0(0, m_pItems);
+            fn_710096C3B0(T_POOL, m_pItems);
             m_pItems = 0;
             m_uReserved = 0;
         }
@@ -118,12 +119,12 @@ struct TUnk_1CBB40 {
 };
 
 extern TUnk_A9FDF0 g_lengineVoiceMatrix;                // lbl_71011CBB00: the bit matrix Init sizes 0x40 x 0x40
-extern LEngineArray<TUnk_E5F2D0*> g_lengineNodes;       // lbl_71011CBB10: the mixing nodes
-extern LEngineArray<TUnk_E5F870*> g_lengineVoices;      // lbl_71011CBB20: the voices
+extern LEngineArray<TUnk_E5F2D0*, 5> g_lengineNodes;    // lbl_71011CBB10: the mixing nodes
+extern LEngineArray<TUnk_E5F870*, 5> g_lengineVoices;   // lbl_71011CBB20: the voices
 extern TUnk_E5F870** g_ppLengineHwVoices;               // lbl_71011CBB38: the voices fn_7100AD0610 sorts out
 extern TUnk_1CBB40 g_lengineVoiceJobs;                  // lbl_71011CBB40
 extern CAkLock g_lengineLock;                           // lbl_71011CBB50
-extern LEngineArray<void*> g_lengineDeferred;           // lbl_71011CBB78 (element type not recovered)
+extern LEngineArray<void*, 5> g_lengineDeferred;        // lbl_71011CBB78 (element type not recovered)
 
 // Initializes the lower engine's software side (the platform output, the stream manager's checks, ...): AK_Fail
 // (2) stops fn_7100AD0310 before the hardware voices' init (role inferred; not written).

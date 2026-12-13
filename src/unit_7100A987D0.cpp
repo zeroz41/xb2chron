@@ -17,11 +17,16 @@
 #include "unit_71009DB180.h"
 #include "nn/os.h"
 #include "unit_7100A227E0.h"
+#include "unit_7100AA8E90.h"
+#include "unit_7100A0C9D0.h"
+#include "unit_7100A70AE0.h"
+#include "unit_7100A276B0.h"
+#include "unit_7100A06DD0.h"
 
 // Wwise (Audiokinetic) lower engine (inferred CAkLEngine, see the header). The static initializer builds the globals
 // in this order: the node and voice lists, the bit matrix, the lock, the deferred list.
-LEngineArray<TUnk_E5F2D0*> g_lengineNodes;
-LEngineArray<TUnk_E5F870*> g_lengineVoices;
+LEngineArray<TUnk_E5F2D0*, 5> g_lengineNodes;
+LEngineArray<TUnk_E5F870*, 5> g_lengineVoices;
 TUnk_A9FDF0 g_lengineVoiceMatrix;
 bool g_bLengineReleaseFeedback;
 bool g_bLengineSkipBusGraph;
@@ -29,8 +34,47 @@ TUnk_E5F870** g_ppLengineHwVoices;
 TUnk_1CBB40 g_lengineVoiceJobs;
 CAkLock g_lengineLock;
 AkUInt32 g_uLengineMode;
-LEngineArray<void*> g_lengineDeferred;
+LEngineArray<void*, 5> g_lengineDeferred;
 bool g_bLengineVoiceJobsStarted;
+
+AKRESULT fn_7100A98850() {
+    TUnk_AA8F70::fn_7100AA8E90();
+    fn_7100AA1740();
+    if (!fn_710096C310() || g_pStreamMgr == 0) {
+        return AK_Fail;
+    }
+    // Each step's own result is answered when it fails (the original returns it, not AK_Fail).
+    AKRESULT eResult = fn_7100AD0370();
+    if (eResult == AK_Success) {
+        eResult = fn_7100A0CA80();
+    }
+    if (eResult == AK_Success) {
+        eResult = fn_7100A21C00();
+    }
+    if (eResult == AK_Success) {
+        fn_7100A769C0();
+        eResult = fn_7100A3E170();
+    }
+    if (eResult == AK_Success) {
+        eResult = g_lengineVoiceMatrix.fn_7100A9FE80(0x40, 0x40);
+    }
+    if (eResult == AK_Success) {
+        fn_7100A29540();
+    }
+    return eResult;
+}
+
+void fn_7100A988F0() {
+    fn_7100A769F0();
+    g_lengineDeferred.Term();
+    fn_7100A21C80();
+    g_lengineNodes.Term();
+    g_lengineVoices.Term();
+    g_lengineVoiceMatrix.fn_7100A9FE40();
+    fn_7100A0D1F0();
+    fn_7100A072C0();
+    fn_7100AD0480();
+}
 
 void fn_7100A99A70() {}
 
@@ -264,7 +308,7 @@ AkJobResult fn_7100A9DE40() {
 }
 
 void fn_7100A9ECA0() {
-    LEngineArray<TUnk_E5F870*>::Iterator it;
+    LEngineArray<TUnk_E5F870*, 5>::Iterator it;
     it.pItem = g_lengineVoices.m_pItems;
     while (it.pItem != g_lengineVoices.m_pItems + g_lengineVoices.m_uLength) {
         TUnk_E5F870* pVoice = *it.pItem;

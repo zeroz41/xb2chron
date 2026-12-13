@@ -120,6 +120,11 @@ AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* nam
 // How many jobs of type in_uType may run at once (the lower engine splits its voice graph into at most that many jobs
 // and calls more than one parallel; role unproven).
 AkUInt32 fn_7100A214F0(AkUInt32 in_uType);
+// The lower engine's init (fn_7100A98850) and term (fn_7100A988F0) call them: fn_7100A21C00 takes 0x3000 bytes of
+// pool 5 for the job pool (AK_Success or the init stops), fn_7100A21C80 clears lbl_71011CB0D8 and frees it
+// (fn_7100A21CA0). Not written; roles unproven.
+AKRESULT fn_7100A21C00();
+void fn_7100A21C80();
 
 class TUnk_E5F358;   // unit_7100ABA820.h
 class TUnk_E5F250;   // unit_7100AB7B20.h
