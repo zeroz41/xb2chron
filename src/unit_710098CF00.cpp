@@ -9,6 +9,41 @@ AkCodecDescriptor AkOpusWemCodecDescriptor = {fn_71009908E0, fn_71009908E0, fn_7
 AK::PluginRegistration AkOpusCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 19, AkOpusCodecDescriptor);
 AK::PluginRegistration AkOpusWemCodecRegistration(AKCOMPANYID_AUDIOKINETIC, 20, AkOpusWemCodecDescriptor);
 
+TUnk_98D0C0::TUnk_98D0C0() {}
+
+TUnk_98D0C0::~TUnk_98D0C0() {}
+
+void TUnk_98D0C0::fn_710098D0F0() {}
+
+void TUnk_98D0C0::fn_710098D100() {
+    m_table.term();
+}
+
+AKRESULT TUnk_98D0C0::fn_710098D140(AkUInt32 in_playingID) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_98D0C0Info* pEntry = m_table.Set(in_playingID);
+    if (!pEntry) {
+        return AK_Fail;
+    }
+    pEntry->m_info = TUnk_A56450::SegmentInfo();
+    pEntry->m_iTick = nn::os::GetSystemTick().GetInt64Value();
+    return AK_Success;
+}
+
+void TUnk_98D0C0::fn_710098D240(AkUInt32 in_playingID, const TUnk_A56450::SegmentInfo& in_info) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_98D0C0Info* pEntry = m_table.Exists(in_playingID);
+    if (pEntry) {
+        pEntry->m_info = in_info;
+        pEntry->m_iTick = nn::os::GetSystemTick().GetInt64Value();
+    }
+}
+
+void TUnk_98D0C0::fn_710098D320(AkUInt32 in_playingID) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    m_table.Unset(in_playingID);
+}
+
 TUnk_E568C8::TUnk_E568C8(TUnk_E551D8* in_pNode, TUnk_E565A0* in_pParent) : TUnk_E565A0(in_pParent), m_pNode(in_pNode) {
     if (m_pNode) {
         m_pNode->AddRef();
@@ -148,6 +183,14 @@ void TUnk_E56D68::fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkU
     m_pCtx->fn_710098C400(this);
 }
 
+IAkFileCodec* fn_71009908A0() {
+    return AkNew(5, TUnk_E56FC8);
+}
+
+IAkFileCodec* fn_7100990930() {
+    return AkNew(5, TUnk_E56E18);
+}
+
 void* fn_7100990970(size_t size) {
     return fn_710096C370(5, size);
 }
@@ -160,3 +203,4 @@ void fn_7100990990(void* ptr) {
     if (ptr)
         fn_710096C3B0(5, ptr);
 }
+

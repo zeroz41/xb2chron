@@ -8,7 +8,8 @@
 
 // Gives the pipeline index of a channel of a configuration (fn_7100A04430, fn_7100A04440; inferred SDK
 // AkChannelMappingFunc). The name is not the original's.
-typedef AkUInt8 (*TUnk_ChannelIndexFunc)(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
+// The index is a byte: the bodies mask it (and #0xff, uxtb) before using it.
+typedef AkUInt8 (*TUnk_ChannelIndexFunc)(const AkChannelConfig& in_config, AkUInt8 in_uIndex);
 
 // The voice pipeline node (inferred SDK CAkVPLNode): every node keeps the node it pulls from at +0x8. No table of its
 // own survives; the slots below are shared by the tables of its subclasses (sources lbl_7100E5FD28, lbl_7100E5EF18,

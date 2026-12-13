@@ -13,4 +13,21 @@ inline AkInt32 AkAtomicDec32(volatile AkInt32* pValue) {
     return __atomic_sub_fetch(pValue, 1, __ATOMIC_SEQ_CST);
 }
 
+// The SDK's pointer atomics (inferred AkAtomicLoadPtr / AkAtomicStorePtr / AkAtomicCasPtr: ldar, stlr and a
+// sequentially consistent compare-and-swap that answers whether it stored; the pipeline buffer cache's lists).
+template <typename T>
+inline T* AkAtomicLoadPtr(T* volatile* pSrc) {
+    return __atomic_load_n(pSrc, __ATOMIC_SEQ_CST);
+}
+
+template <typename T>
+inline void AkAtomicStorePtr(T* volatile* pDest, T* value) {
+    __atomic_store_n(pDest, value, __ATOMIC_SEQ_CST);
+}
+
+template <typename T>
+inline bool AkAtomicCasPtr(T* volatile* pDest, T* proposed, T* expected) {
+    return __atomic_compare_exchange_n(pDest, &expected, proposed, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+
 #endif

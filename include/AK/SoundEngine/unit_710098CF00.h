@@ -6,6 +6,8 @@
 #include "unit_71009827E0.h"
 #include "unit_7100A13620.h"
 #include "unit_7100A61E00.h"  // AkNodeGrowArray
+#include "unit_7100A54B80.h"  // TUnk_A56450::SegmentInfo
+#include "AK/Tools/Common/AkLock.h"
 
 // The Opus decoder unit (codec ids 19 and 20, AKCODECID_AKOPUS / AKCODECID_AKOPUS_WEM in the SDK's AkTypes.h). Its
 // two codec descriptors hold these factories; each allocates (pool 5) and constructs one object.
@@ -17,6 +19,35 @@ IAkFileCodec* fn_71009908A0();
 IAkSoftwareCodec* fn_71009908E0(void* in_pCtx);
 // The second codec's file codec object.
 IAkFileCodec* fn_7100990930();
+
+// A codec's whole-file decoder (the interface of the descriptors' third entry; inferred the SDK's IAkFileCodec, its
+// one slot DecodeFile: destination, its size, source, its size, the decoded size out). The base destructor is the
+// one both Opus file codecs' tables hold (fn_7100991F20, unit_7100990A50).
+class IAkFileCodec {
+public:
+    virtual ~IAkFileCodec() {}
+    // slot 2 (named after lbl_7100E56FC8's entry)
+    virtual AKRESULT fn_7100993760(AkUInt8* io_pDst, AkUInt32 in_uDstSize, AkUInt8* in_pSrc, AkUInt32 in_uSrcSize,
+                                   AkUInt32& out_uSize) = 0;
+};
+
+// table 0x7100E56FC8 (8 bytes from pool 5, made by fn_71009908A0): the Opus codec's file codec; its deleting
+// destructor fn_7100993C90 and slot 2 fn_7100993760 are in unit_7100990A50 (not written). The name is not the
+// original's.
+class TUnk_E56FC8 : public IAkFileCodec {
+public:
+    AKRESULT fn_7100993760(AkUInt8* io_pDst, AkUInt32 in_uDstSize, AkUInt8* in_pSrc, AkUInt32 in_uSrcSize,
+                           AkUInt32& out_uSize) override;
+};
+
+// table 0x7100E56E18 (8 bytes from pool 5, made by fn_7100990930): the Opus WEM codec's file codec; its deleting
+// destructor fn_7100991F30 and slot 2 fn_71009916A0 are in unit_7100990A50 (not written). The name is not the
+// original's.
+class TUnk_E56E18 : public IAkFileCodec {
+public:
+    AKRESULT fn_7100993760(AkUInt8* io_pDst, AkUInt32 in_uDstSize, AkUInt8* in_pSrc, AkUInt32 in_uSrcSize,
+                           AkUInt32& out_uSize) override;  // fn_71009916A0
+};
 
 // Wwise (Audiokinetic) 2024.1 interactive-music contexts of this unit, no symbols, RTTI or donor: known by their tables
 // only (the names are not the original's).
@@ -169,7 +200,97 @@ public:
     AkUInt32 fn_710098CCC0() override;  // slot 2: 1
 
 private:
-    unsigned char pad_8[0x20];
+    unsigned char pad_18[0x10];
+};
+
+// An entry of an TUnk_98D3E0: the key, then its item (role names, not the original's; inferred SDK
+// AkKeyArray::MapStruct).
+template <typename T_KEY, typename T_ITEM>
+struct AkNodeMapStruct {
+    T_KEY key;
+    T_ITEM item;
+};
+
+// AkNodeGrowArray of key / item pairs searched linearly (role name, not the original's; inferred SDK AkKeyArray). Its
+// no-argument growth is a function of its own (fn_710098D3E0 for TUnk_98D0C0's table), called by AddLast.
+template <typename T_KEY, typename T_ITEM>
+struct TUnk_98D3E0 : AkNodeGrowArray<AkNodeMapStruct<T_KEY, T_ITEM> > {
+    typedef AkNodeMapStruct<T_KEY, T_ITEM> MapStruct;
+    typedef typename AkNodeGrowArray<MapStruct>::Iterator Iterator;
+
+    // Grows by half the reserve, at least one item (inferred SDK AkArray::GrowArray()).
+    bool GrowArray() {
+        return this->grow(this->m_reserved == 0 ? 1 : this->m_reserved + (this->m_reserved >> 1));
+    }
+    MapStruct* AddLast() {
+        AkUInt32 cItems = this->m_length;
+        if (cItems >= this->m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < this->m_reserved) {
+            return this->m_items + this->m_length++;
+        }
+        return 0;
+    }
+    Iterator FindEx(T_KEY in_key) {
+        Iterator it = this->Begin();
+        for (Iterator itEnd = this->End(); it != itEnd; ++it) {
+            if ((*it).key == in_key) {
+                break;
+            }
+        }
+        return it;
+    }
+    // The item of the key, added at the end when missing; null when out of memory.
+    T_ITEM* Set(T_KEY in_key) {
+        Iterator it = FindEx(in_key);
+        if (it != this->End()) {
+            return &(*it).item;
+        }
+        MapStruct* pStruct = AddLast();
+        if (!pStruct) {
+            return 0;
+        }
+        pStruct->key = in_key;
+        return &pStruct->item;
+    }
+    T_ITEM* Exists(T_KEY in_key) {
+        Iterator it = FindEx(in_key);
+        return it != this->End() ? &(*it).item : 0;
+    }
+    void Unset(T_KEY in_key) {
+        Iterator it = FindEx(in_key);
+        if (it != this->End()) {
+            this->Erase(it);
+        }
+    }
+};
+
+// A playing id's last music segment timing and the system tick it was taken at (0x30 bytes; role names, not the
+// original's).
+struct TUnk_98D0C0Info {
+    TUnk_A56450::SegmentInfo m_info;  // +0x0
+    AkInt64 m_iTick;                  // +0x28: nn::os::GetSystemTick() when m_info was written
+};
+
+// A locked table of the music segment timing per playing id (constructor fn_710098D0C0, destructor fn_710098D0E0;
+// 0x30 bytes). Its one instance lbl_71011CA278 is constructed by _GLOBAL__sub_I_AkMeterManager.cpp; the interactive
+// music engine adds an entry for a playing id with a segment callback (fn_7100970960), writes the timing each frame
+// (fn_710096F360) and removes it (fn_7100970B40). The name is not the original's (lead, inferred: the SDK's playing
+// segment info table of CAkMusicRenderer).
+class TUnk_98D0C0 {
+public:
+    TUnk_98D0C0();
+    ~TUnk_98D0C0();
+    void fn_710098D0F0();                          // empty; called by the engine's init (fn_710096F480)
+    void fn_710098D100();                          // empties the table (the engine's term, fn_710096F600)
+    AKRESULT fn_710098D140(AkUInt32 in_playingID);  // adds (or resets) the id's entry; AK_Fail when out of memory
+    void fn_710098D240(AkUInt32 in_playingID, const TUnk_A56450::SegmentInfo& in_info);  // writes an entry's timing
+    void fn_710098D320(AkUInt32 in_playingID);     // removes the id's entry
+
+private:
+    TUnk_98D3E0<AkUInt32, TUnk_98D0C0Info> m_table;  // +0x0
+    CAkLock m_lock;                                    // +0x10
 };
 
 #endif

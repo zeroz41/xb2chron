@@ -13,6 +13,7 @@
 #include "unit_71009CF7B0.h"  // TUnk_E58508
 #include "unit_7100A6C1C0.h"  // TUnk_A6C5A0
 #include "unit_7100A89490.h"  // AkStateMap
+#include "unit_7100A03900.h"  // TUnk_CachedBuffer
 
 // Wwise (Audiokinetic) code of unit_7100A02D00 with no symbols, no RTTI (several SDK source files). Class names are
 // placeholders after their vtables or functions; the SDK roles in the comments are inferred, not the original's names.
@@ -25,6 +26,8 @@ public:
     // Gives the data back: to the per-channel-count cache lbl_71011CABB0 when it holds a frame of
     // g_uNumSamplesPerFrame samples for at most 36 channels, else to pool 5; then clears the data and maximum.
     void fn_7100A04380();
+    // The cache header in front of data that came from the cache's allocator (fn_7100A041E0; unit_7100A03900.h).
+    TUnk_CachedBuffer* CachedBufferHeader() { return static_cast<TUnk_CachedBuffer*>(pData) - 1; }
 
     // Empties the buffer: no data, AK_DataNeeded, no frames, offset cleared, position unknown (inferred SDK
     // AkPipelineBuffer::Clear; inline in every node that resets a buffer).
@@ -433,11 +436,11 @@ bool fn_7100A0E820(AkUInt8*& io_pData, AkUInt32& io_uSize);
 // Channel index functions (TUnk_ChannelIndexFunc; inferred SDK channel mapping functions): the resampler's set-up
 // (fn_7100AA9520) picks fn_7100A04430 (the index itself) for float formats, fn_7100A04440 (remapped by the
 // configuration's mask) for the others.
-AkUInt8 fn_7100A04430(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
-AkUInt8 fn_7100A04440(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
+AkUInt8 fn_7100A04430(const AkChannelConfig& in_config, AkUInt8 in_uIndex);
+AkUInt8 fn_7100A04440(const AkChannelConfig& in_config, AkUInt8 in_uIndex);
 // The third channel index function: TUnk_E5E160's slot 10 (unit_7100A70AE0) returns fn_7100A04430, fn_7100A04440 or
 // fn_7100A044A0 for its channel-map kind 1, 2 or 3.
-AkUInt8 fn_7100A044A0(const AkChannelConfig& in_config, AkUInt32 in_uIndex);
+AkUInt8 fn_7100A044A0(const AkChannelConfig& in_config, AkUInt8 in_uIndex);
 
 // Holds g_engineLock's owner lock for its scope (fn_7100A1F4B0 / fn_7100A1F4F0; the lower engine's
 // SoftwarePerformEpilogue and ReleaseBuffersAndFeedback jobs end with the give-back as their tail call). Inferred the
