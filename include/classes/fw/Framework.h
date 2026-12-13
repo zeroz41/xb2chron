@@ -72,6 +72,10 @@ public:
     void activate();
     void deactivate();
     static void destroyManager();
+    // Switch 2: the destructor's work out of line: stops the update thread (0x3F0) and then the post-update thread
+    // as the Switch 1 destructor stopped the latter (exit flag, signal, wait until terminated, release), then
+    // destroyManager. No symbol names it.
+    void fn_710017A660();
     static mm::mtl::IAllocator* getAllocator();
     void enterFinalizeApplet();
     // the applet the framework runs (its object at 0x8), none before one is created

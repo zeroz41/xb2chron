@@ -21,6 +21,7 @@
 #include "mm/mtl/Vector.h"
 #include "mm/Math.h"
 #include <math.h>
+#include "gf/FileStaticVec3.h"
 
 namespace btl {
 

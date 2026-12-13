@@ -64,6 +64,18 @@ Framework::Framework()
       pad_89(false), m_updated(false), m_updateSpeed(1.0f) {}
 
 Framework::~Framework() {
+    fn_710017A660();
+}
+
+void Framework::fn_710017A660() {
+    m_updateThread.m_threadExit = true;
+    m_updateThread.m_threadEvent.setSignal(true);
+    while (!m_updateThread.m_thread->isTerminated()) {
+    }
+    if (m_updateThread.m_thread != nullptr) {
+        m_updateThread.m_thread->release();
+        m_updateThread.m_thread = nullptr;
+    }
     m_postUpdateThread.m_threadExit = true;
     m_postUpdateThread.m_threadEvent.setSignal(true);
     while (!m_postUpdateThread.m_thread->isTerminated()) {

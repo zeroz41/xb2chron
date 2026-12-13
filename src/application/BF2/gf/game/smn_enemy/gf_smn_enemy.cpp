@@ -33,6 +33,7 @@
 #include <math.h>
 
 #include <algorithm>
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 

@@ -27,6 +27,7 @@
 #include "classes/fw/ParamManager.h"
 #include "classes/fw/ParamList.h"
 #include "classes/fw/UpdatableObject.h"
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 namespace {

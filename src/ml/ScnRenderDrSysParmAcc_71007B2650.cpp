@@ -217,6 +217,16 @@ void ScnRenderDrSysParmAcc::setSelectIdDisp(int index, bool off) {
     }
 }
 
+void ScnRenderDrSysParmAcc::fn_71007B2AB0(int mode) {
+    if (mode < 0) {
+        m_drMan->m_seamReadErrMode = 0;
+    } else if (mode >= 5) {
+        m_drMan->m_seamReadErrMode = 5;
+    } else {
+        m_drMan->m_seamReadErrMode = mode;
+    }
+}
+
 bool ScnRenderDrSysParmAcc::isMdlAllMiddleTexStm() const { return m_drMan->isAllMiddelTexStmChk(); }
 
 bool ScnRenderDrSysParmAcc::isSeamMapRead() const { return m_drMan->isSeamMapStmOk(); }

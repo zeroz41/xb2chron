@@ -30,6 +30,9 @@ public:
     static bool start(const char* name);
     static bool end(const char* name);
     void _update();
+    // the first slot whose state is Empty, -1 when all are in use (start calls it; GfWaveBattleAiList::fn_710053EB80
+    // is the same search over its table)
+    int fn_71000042B0();
 
 private:
     Script m_scripts[SCRIPT_COUNT];

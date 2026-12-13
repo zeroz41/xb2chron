@@ -107,6 +107,9 @@ public:
     // returns DrMan::isSeamMapOn's answer on m_drMan; GfMapManager::isExistObj asks it (on a just-constructed
     // accessor) when no map object exists.
     bool isSeamMapOn() const;
+    // Switch 2 only (no symbol names it; after setSelectIdDisp in the unit): stores mode clamped to 0..5 in DrMan's
+    // m_seamReadErrMode (0x1DC0); fw::RenderParam::fn_710018FA70 calls it
+    void fn_71007B2AB0(int mode);
 
     DrMan* m_drMan;                  // the renderer's (its 0x10)
     DrPixlPostParm* m_postParm;      // the DrMan's for the view (the name is not the original's)

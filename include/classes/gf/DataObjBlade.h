@@ -45,8 +45,16 @@ public:
     virtual unsigned int getAgility(bool) const;  // slot 21
     virtual unsigned int getLuck(bool) const;  // slot 22
     virtual unsigned int getPArmor(bool) const;  // slot 23
+    // Switch 2's slot after getPArmor (IDataObj's placeholder name): the blade's GfDataBlade P armor plus its
+    // weapon's (GfBdatItem::getPcWpnPArmor), without getPArmor's enhances
+    virtual unsigned int fn_7100270FB0(bool) const;
     virtual unsigned int getEArmor(bool) const;  // slot 24
+    // Switch 2's slot after getEArmor: the E armor sum fn_7100270FB0 makes for P armor
+    virtual unsigned int fn_7100270FD0(bool) const;
     virtual unsigned int getCriticalRate(bool) const;  // slot 25
+    // Switch 2's slot after getCriticalRate: the weapon's critical rate alone (GfBdatItem::getPcWpnCriRate), as
+    // getWeaponDamage reads its damage
+    virtual unsigned int fn_7100270FF0(bool) const;
     virtual unsigned int getGuardRate(bool) const;  // slot 26
     virtual unsigned int getAutoHate(bool) const;  // slot 27
     virtual unsigned int getArtsHate(bool) const;  // slot 28

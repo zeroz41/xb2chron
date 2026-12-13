@@ -1269,6 +1269,35 @@ bool DataObjBlade::getEquipOrb(mm::mtl::FixedArray<unsigned short, 3ul>& orbs, b
     return GfDataBlade::getEquipOrb(orbs, getBdatId());
 }
 
+unsigned int DataObjBlade::fn_7100270FB0(bool virtualParam) const {
+    unsigned int value = GfDataBlade::getParmor(getBdatId());
+    GfBdatItem* item = GfBdatItem::sys();
+    unsigned int weapon = getEquipWeapon(virtualParam, -1);
+    if (weapon != 0) {
+        value += item->getPcWpnPArmor(weapon);
+    }
+    return value;
+}
+
+unsigned int DataObjBlade::fn_7100270FD0(bool virtualParam) const {
+    unsigned int value = GfDataBlade::getEarmor(getBdatId());
+    GfBdatItem* item = GfBdatItem::sys();
+    unsigned int weapon = getEquipWeapon(virtualParam, -1);
+    if (weapon != 0) {
+        value += item->getPcWpnEArmor(weapon);
+    }
+    return value;
+}
+
+unsigned int DataObjBlade::fn_7100270FF0(bool virtualParam) const {
+    GfBdatItem* item = GfBdatItem::sys();
+    unsigned int weapon = getEquipWeapon(virtualParam, -1);
+    if (weapon != 0) {
+        return item->getPcWpnCriRate(weapon);
+    }
+    return 0;
+}
+
 unsigned int DataObjBlade::getChestHeight() const {
     return GfDataBlade::getSDataBlade(getBdatId())->m_chestHeight;
 }

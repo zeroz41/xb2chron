@@ -801,6 +801,8 @@ void LayerManager::tail() {
     s_nDblIdx = s_nDblIdx == 0 ? 1 : 0;
 }
 
+void LayerManager::fn_710090F960() { s_nTriIdx = s_nTriIdx > 1 ? 0 : s_nTriIdx + 1; }
+
 float LayerManager::getScreenDivWidth() const { return m_shdManager->m_screenDivWidth; }
 
 float LayerManager::getScreenCalcSclWidth() const { return m_shdManager->m_screenCalcSclWidth; }

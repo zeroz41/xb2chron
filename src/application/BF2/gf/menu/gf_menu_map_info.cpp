@@ -5,6 +5,7 @@
 #include "gf/GfMenuObjUtil.h"
 #include "plugin/Bdat.h"
 #include <string.h>
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 

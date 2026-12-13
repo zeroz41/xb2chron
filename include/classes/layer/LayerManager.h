@@ -27,6 +27,9 @@ public:
     void loadWait();  // waits for the shaders, then sets up every frame with defSetup
     void defSetup();  // the setup a frame does once loading is done
     void tail();  // the end of a frame
+    // Switch 2: only tail's advance of s_nTriIdx (0, 1, 2, 0, ...); fw::LayerSetManager::fn_71001845F0 calls it on
+    // frames that skip the layer work
+    void fn_710090F960();
     // Switch 2: the job the constructor enters in m_jobGroup (the WorkCpu job signature; manager is the LayerManager)
     static unsigned int fn_710090F650(void* manager, void*);
     float getScreenDivWidth() const;

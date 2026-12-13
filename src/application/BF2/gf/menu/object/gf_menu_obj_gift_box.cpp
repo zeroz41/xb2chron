@@ -38,6 +38,7 @@
 #include "plugin/Bdat.h"
 #include "ui/UIStr.h"
 #include "ui/EventData.h"
+#include "gf/FileStaticVec3.h"
 
 namespace gf {
 

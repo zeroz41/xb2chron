@@ -35,4 +35,10 @@ void LayerSetManager::tail() {
     }
 }
 
+void LayerSetManager::fn_71001845F0() {
+    if (!isFinalized() && m_layerManager != nullptr) {
+        m_layerManager->fn_710090F960();
+    }
+}
+
 }  // namespace fw
