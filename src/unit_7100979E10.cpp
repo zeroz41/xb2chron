@@ -16,6 +16,31 @@ TUnk_E551D8* TUnk_E551D8::fn_710097C3A0() {
     return new (block) TUnk_E551D8;
 }
 
+// Slot 91 (fn_710097CB00): whether child may be added (TUnk_E5B198::fn_71009F7340's check for this class): not past
+// 0xFFFF children, only category 9, not while it has a parent, not when m_children already holds its key, not itself.
+AKRESULT TUnk_E551D8::fn_71009F7340(TUnk_A4BE10* child) {
+    AkUInt32 category = child->fn_7100A083D0();
+    if (fn_71009771A0() >= 0xFFFF) {
+        return AK_MaxReached;
+    }
+    if (category != 9) {
+        return AK_NotCompatible;
+    }
+    if (child->fn_7100975EB0()) {
+        return AK_ChildAlreadyHasAParent;
+    }
+    AkUInt32 key = child->m_key;
+    bool bFound;
+    BinarySearchChild(key, bFound);
+    if (bFound) {
+        return AK_AlreadyConnected;
+    }
+    if (m_key == key) {
+        return AK_CannotAddItseflAsAChild;
+    }
+    return AK_Success;
+}
+
 AkUInt32 TUnk_E551D8::fn_710097D390() {
     return m_items.m_items[0].m_uPosition;
 }

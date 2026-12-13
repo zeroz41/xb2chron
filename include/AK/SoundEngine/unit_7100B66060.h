@@ -84,7 +84,13 @@ public:
 
     AkUInt8 pad_8[0x1E0];
     CAkLock m_lockScheduling;  // +0x1E8: guards the waiting-stream counts and the automatic streams' buffers
-    AkUInt8 pad_208[0x68];
+    AkUInt8 pad_208[0x18];
+    // +0x220: guards the task list the I/O thread works on (the name is not the original's)
+    CAkLock m_lockTasks;
+    // +0x240: broadcast when a task's I/O ends (fn_7100B6BDD0), waited for under m_lockTasks (fn_7100B6BD80); the
+    // name is not the original's
+    nn::os::ConditionVariableType m_taskDone;
+    AkUInt8 pad_248[0x28];
     AkInt64 m_time;  // the I/O thread's current tick (+0x270)
     AkUInt8 pad_278[0x30];
     TUnk_E617B8 m_ioMemory;  // +0x2A8

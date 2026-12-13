@@ -106,8 +106,12 @@ class TUnk_A40B70;  // below AkHashTableBase
 // fn_7100A2B210 sets a table of 64-bit keys up (as fn_7100A2AB50: allocator, reserve, value size and alignment; the
 // bank manager's game-sync member returns its result).
 AKRESULT fn_7100A2B210(void* io_pTable, void* in_pArg1, unsigned int in_uArg2, unsigned int in_uArg3, unsigned int in_uArg4);
-void fn_7100A2B310(void* io_pTable, void* in_pArg1);
-void fn_7100A2B360(void* io_pTable);
+template <typename TKey>
+struct AkHashTableBase;  // below
+// Gives a 64-bit-key table's block back to in_pAlloc (fn_7100A2AC60's body for the 64-bit tables).
+void fn_7100A2B310(AkHashTableBase<AkUInt64>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc);
+// Empties a 64-bit-key table: clears every occupied flag and the count (nothing for a table without a block).
+void fn_7100A2B360(AkHashTableBase<AkUInt64>* io_pTable);
 void fn_7100A2B3B0(void* io_pTable, void* in_pArg1, void* in_pArg2);
 void fn_7100A2B760(void* io_pTable, unsigned int in_uArg1);
 void fn_7100A2B920(void* io_pTable, void* in_pArg1);

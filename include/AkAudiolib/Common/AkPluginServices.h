@@ -124,8 +124,10 @@ public:
                                AkUInt32 in_uArg4) {
         fn_7100A2B210(io_pTable, in_pArg1, in_uArg2, in_uArg3, in_uArg4);
     }
-    virtual void fn_7100A58ED0(void* io_pTable, void* in_pArg1) { fn_7100A2B310(io_pTable, in_pArg1); }
-    virtual void fn_7100A58EE0(void* io_pTable) { fn_7100A2B360(io_pTable); }
+    virtual void fn_7100A58ED0(AkHashTableBase<AkUInt64>* io_pTable, AK::IAkPluginMemAlloc* in_pAlloc) {
+        fn_7100A2B310(io_pTable, in_pAlloc);
+    }
+    virtual void fn_7100A58EE0(AkHashTableBase<AkUInt64>* io_pTable) { fn_7100A2B360(io_pTable); }
     virtual void fn_7100A58EF0(void* io_pTable, void* in_pArg1, void* in_pArg2) {
         fn_7100A2B3B0(io_pTable, in_pArg1, in_pArg2);
     }

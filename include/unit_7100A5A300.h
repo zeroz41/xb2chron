@@ -105,7 +105,17 @@ public:
     TUnk_A5B380Table m_table3;  // +0x60
 };
 
-struct TUnk_1CA660Item;  // the 0x30-byte items of TUnk_1CA660 (not recovered)
+// The 0x30-byte items of TUnk_1CA660 (fields not recovered).
+struct TUnk_1CA660Item {
+    AkUInt8 pad_0[0x30];
+};
+
+// The 0x18-byte entries of TUnk_1CA660's second array, looked up by a 32-bit id (fn_7100A5AC40 scans them for its
+// argument; the other fields are not recovered). The names are not the original's.
+struct TUnk_1CA660Entry {
+    AkUInt32 m_uID;  // +0x0
+    AkUInt8 pad_4[0x14];
+};
 
 // The object behind lbl_71011CA660 (0x48 bytes from pool 0x10; the sound engine's init fn_71009D1520 builds it inline
 // and calls fn_7100A5A300, its term fn_71009D1AC0 calls fn_7100A5A500 and frees it): an array of 0x30-byte items,
@@ -114,9 +124,11 @@ class TUnk_1CA660 {
 public:
     // Set-up: reserves 8 items when it has fewer (52 when that fails; not written).
     AKRESULT fn_7100A5A300();
+    // Term: gives both arrays' blocks back (the engine's term calls it before freeing the object).
+    void fn_7100A5A500();
 
-    AkNodeArray<TUnk_1CA660Item> m_items;  // +0x0
-    AkUInt8 pad_10[0x10];
+    AkNodeArray<TUnk_1CA660Item> m_items;     // +0x0
+    AkNodeArray<TUnk_1CA660Entry> m_entries;  // +0x10 (the name is not the original's)
     CAkLock m_lock;                        // +0x20
     // +0x40: nn::os::GetSystemTick() when a frame starts with items (role inferred; the name is not the original's)
     AkInt64 m_iFrameTick;

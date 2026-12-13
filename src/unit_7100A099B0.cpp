@@ -6,6 +6,13 @@
 #include "unit_710096A780.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A987D0.h"
+#include "unit_7100979E10.h"  // TUnk_E5A360
+
+void TUnk_E5A360::fn_7100A43720(AkReal32 in_fRatio, bool in_bFlag) {
+    if (fn_7100A0A360()) {
+        TUnk_E5BE80::fn_7100A43720(in_fRatio, in_bFlag);
+    }
+}
 
 TUnk_A0B2C0::~TUnk_A0B2C0() {
     if (m_pBlock) {

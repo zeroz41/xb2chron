@@ -45,6 +45,8 @@ public:
     bool m_bEnabled;  // +0x8: 1 from the constructor (role unproven; the name is not the original's)
 };
 
+class TUnk_E61678;  // AK/SoundEngine/unit_7100B66060.h
+
 // The media stream of a TUnk_E5E160 source (its +0x40, 0x58 bytes; role name after its first function, the
 // release fn_7100A867D0; not the original's).
 class TUnk_A867D0 {
@@ -54,9 +56,19 @@ public:
     bool fn_7100A86E50();
     AKRESULT fn_7100A86E70(AkUInt8* in_pNewMedia, AkUInt8* in_pOldMedia);  // relocates the media
 
-    AkUInt8 pad_0[0x52];
-    AkUInt8 pad_52_0 : 2;
-    AkUInt8 m_bTwoBlocks : 1;  // +0x52 bit 2 (the name is not the original's; role unproven)
+    // The fields fn_7100A86BE0 reads and writes; they read like TUnk_E5F058's (unit_7100AA8E90.h) streaming fields.
+    // The names are not the original's.
+    TUnk_E61678* m_pStream;     // +0x0: an automatic stream
+    AkUInt8 pad_8[0x28];
+    AkUInt64 m_uBlockOffset;    // +0x30: stream offset of the block
+    AkUInt64 m_uDataEndOffset;  // +0x38: the end of the data in the stream (role inferred)
+    AkUInt8 pad_40[0x8];
+    AkUInt64 m_uLoopEndOffset;  // +0x48
+    AkUInt16 m_uStreamLoopCount;  // +0x50: the loop count when streaming started
+    AkUInt8 m_bEndReached : 1;    // +0x52 bit 0: the data's end was read
+    AkUInt8 m_bMemoryStream : 1;  // +0x52 bit 1 (TUnk_E5F058's m_bMemoryStream role)
+    // +0x52 bit 2 (role unproven; tested and cleared where TUnk_E5F058 tests and clears m_bLooped)
+    AkUInt8 m_bTwoBlocks : 1;
     AkUInt8 pad_52_3 : 5;
     AkUInt8 pad_53[0x5];
 };

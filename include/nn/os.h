@@ -251,6 +251,18 @@ private:
 };
 bool IsMutexLockedByCurrentThread(const MutexType* mutex);
 
+// 8 bytes after the NintendoSDK's (the state and the internal condition variable's storage); the stream device
+// keeps two, each after the mutex it is waited with (TUnk_E61320 +0x208 and +0x240).
+struct ConditionVariableType {
+    unsigned char _state;
+    unsigned int _condition;  // the internal condition variable's storage
+};
+void InitializeConditionVariable(ConditionVariableType* condition);
+void FinalizeConditionVariable(ConditionVariableType* condition);
+void SignalConditionVariable(ConditionVariableType* condition);
+void BroadcastConditionVariable(ConditionVariableType* condition);
+void WaitConditionVariable(ConditionVariableType* condition, MutexType* mutex);
+
 void SendMessageQueue(MessageQueueType* queue, unsigned long data);
 void ReceiveMessageQueue(unsigned long* data, MessageQueueType* queue);
 void InitializeMessageQueue(MessageQueueType* queue, unsigned long* buffer, unsigned long count);

@@ -3,6 +3,11 @@
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A5A300 (no symbols, no RTTI).
 
+void TUnk_1CA660::fn_7100A5A500() {
+    m_items.term();
+    m_entries.term();
+}
+
 TUnk_A5B150::TUnk_A5B150() : m_pOwner(0), m_bFlag(false) {}
 
 TUnk_A5B150::~TUnk_A5B150() {
