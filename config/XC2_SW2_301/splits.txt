@@ -10662,9 +10662,13 @@ unit_7100A9FDC0.cpp:
 	.bss         start:0x011CBB88 end:0x011CBD20
 
 unit_7100AA8E90.cpp:
-	.text        start:0x00AA8E90 end:0x00AB7B18
-	.data        start:0x00E5EF18 end:0x00E5F240
+	.text        start:0x00AA8E90 end:0x00AAE628
+	.data        start:0x00E5EF18 end:0x00E5F058
 	.bss         start:0x011CBD20 end:0x011CBDB0
+
+unit_7100AAE630.cpp:
+	.text        start:0x00AAE630 end:0x00AB7B18
+	.data        start:0x00E5F058 end:0x00E5F240
 
 unit_7100AB7B20.cpp:
 	.text        start:0x00AB7B20 end:0x00ABA808
