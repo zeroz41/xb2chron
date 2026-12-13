@@ -2,6 +2,7 @@
 #define UNIT_71009F6DB0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_7100A48490.h"
 
 // Wwise (Audiokinetic) 2024.1 code of unit_71009F6DB0 with no symbols, no RTTI. The class and field names are not
 // the original's; the roles are read from the code of unit_7100A6FA10.
@@ -87,6 +88,33 @@ public:
     AkUInt16 pad_180_10 : 6;
     AkUInt8 pad_182[0x46];
     TUnk_E5DE88* m_pVoiceTracker;  // +0x1C8
+};
+
+// table 0x7100E58FB0 (constructor fn_71009F7160, made by fn_71009F7300 from pool 2); 0xF8 bytes; type id 4 (slot
+// fn_710097AF60), 0 from fn_710097AF50. A node with children (TUnk_E54528) adding no fields. Its slots 2, 23, 24,
+// 26..28, 30..34 are the same functions TUnk_E54108's table holds (a shared intermediate class is a lead, not
+// applied); slots 21 (fn_71009F7520), 87 and 91 are its own.
+class TUnk_E58FB0 : public TUnk_E54528 {
+public:
+    TUnk_E58FB0();
+    virtual ~TUnk_E58FB0();
+    static TUnk_E58FB0* fn_71009F7300();
+
+    void fn_7100975C60() override;
+    void fn_71009764A0() override;
+    void fn_7100975180() override;
+    void fn_7100976540() override;
+    void fn_7100976700() override;
+    void fn_7100976840() override;
+    void fn_7100976980() override;
+    void fn_7100976A80() override;
+    void fn_7100976BA0() override;
+    void fn_7100976CE0() override;
+    void fn_7100976E20() override;
+    AkUInt32 fn_71009F7400() override;  // slot 87: 0
+    AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
+    AkUInt32 fn_710097AF50() const override;
+    AkUInt32 fn_710097AF60() const override;
 };
 
 #endif
