@@ -302,6 +302,9 @@ public:
     TUnk_1CA618Msg* fn_71009DCB40(AkUInt16 in_uType, AkUInt32 in_uSize);
     // The writer of a reserved message is done (inferred FinishQueueWrite).
     void FinishQueueWrite() { AkAtomicDec32(&m_iPendingWriters); }
+    // Wakes the audio thread (the sink context's slot 16 fn_7100A3ADE0, inlined; inferred the SDK's
+    // CAkAudioMgr::WakeupEventsConsumer).
+    void WakeupEventsConsumer() { m_audioThread.fn_7100ACFFC0(); }
 
 private:
     TUnk_1CA618Frame m_frame;                 // +0x0

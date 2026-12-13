@@ -129,7 +129,11 @@ struct TUnk_A3FA40 {
     AkUInt32 m_uValue;  // +0x50 (role unproven)
     AkUInt8 pad_54[0x2C];
     TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
-    AkUInt8 pad_8E[0x1D2];
+    AkUInt8 pad_8E[0xAA];
+    // +0x138: the sink context TUnk_E5BCB0's slot 19 (fn_7100A3AE40) hands it out (role unproven; the name is not the
+    // original's)
+    bool m_bSinkFlag;
+    AkUInt8 pad_139[0x127];
     AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
     AkUInt8 pad_268[0x80];
     // +0x2E8: a mixing node of the device (unit_7100A3AE50's fn_7100A3B4F0 destroys it from pool 5; fn_7100A3B450
@@ -137,6 +141,9 @@ struct TUnk_A3FA40 {
     TUnk_E5F2D0* m_pCaptureNode;
     AkUInt8 pad_2F0[4];
     bool m_bCaptureDone;  // +0x2F4: fn_7100A3B4F0 sets it, fn_7100A3B590 clears it (role unproven)
+    // +0x2F5: the sink context's slot 15 (fn_7100A3ADD0) hands it out; slot 16 (fn_7100A3ADE0) wakes the audio thread
+    // only when it is set (inferred the SDK's IsPrimary flag; the name is not the original's)
+    bool m_bPrimary;
 };
 
 // table lbl_7100E5F860+0x10 (D2 fn_7100AC53B0, D0 fn_7100AC5440; second base TUnk_E601B8 at +0x60, sub-table +0x98):
