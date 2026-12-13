@@ -472,7 +472,7 @@ public:
 private:
     AkUInt8 pad_358[0x28];
 
-protected:
+public:
     AkUInt32 m_uPendingOffset;  // +0x380: -1 when none (the name is not the original's)
 
 private:

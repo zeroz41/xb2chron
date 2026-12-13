@@ -48,13 +48,41 @@ public:
     // The object's listener set (unit_7100A64F90).
     TUnk_A65590* fn_7100A65590();
 
-    AkUInt8 pad_0[0x8];
+    // Slot 0 of its table: the MIDI context's release calls it before giving the object back to pool 4.
+    virtual ~TUnk_A70410();
+
+    // Reference counting on m_lRef (the SDK's CAkRegisteredObj::AddRef/Release roles, inferred; inline: the MIDI
+    // context's constructor and destructor run them on its game object). A count back at 1 with m_bInRegistry set
+    // means only the registry holds the object. Role names, not the original's.
+    void addRef() {
+        if (m_lRef++ != 1 || !m_bInRegistry) {
+            return;
+        }
+        fn_7100A138A0();
+    }
+    void release() {
+        bool bInRegistry = m_bInRegistry;
+        AkInt32 lRef = --m_lRef;
+        if (lRef == 0 || (lRef == 1 && bInRegistry)) {
+            fn_7100A138C0();
+            if (m_lRef == 0) {
+                this->~TUnk_A70410();
+                fn_710096C3B0(4, this);
+            }
+        }
+    }
+    // Hand the object to the registry at lbl_71011CA628 (fn_7100A67C20 / fn_7100A67D20; unit_7100A13620).
+    void fn_7100A138A0();
+    void fn_7100A138C0();
+
     TUnk_A70410Positions* m_pPositions;  // +0x8 (the name is not the original's)
     AkUInt8 pad_10[0x28];
     TUnk_E5E048* m_pTracker;  // +0x38
     AkUInt8 pad_40[0x10];
     TUnk_A70860* m_pTracked;  // +0x50
     AkUInt64 m_id;            // +0x58
+    AkInt32 m_lRef;           // +0x60: the reference count (the name is not the original's)
+    AkUInt8 m_bInRegistry : 1;  // +0x64 bit 0 (role unproven; the name is not the original's)
 };
 
 // What TUnk_9FA300::fn_71009DA4A0 hands out (inferred: the context's attenuation, the SDK's CAkAttenuation): 19 curves
