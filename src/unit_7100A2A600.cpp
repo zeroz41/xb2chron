@@ -45,7 +45,7 @@ void TUnk_A2A600::fn_7100A2A6A0() {
 
 TUnk_A2AB10::TUnk_A2AB10() : m_pDevice(0), m_idDevice(0), m_pGameObj(0) {}
 
-TUnk_A2AB10::TUnk_A2AB10(TUnk_A2AB10OutDevice* in_pDevice, TUnk_A70410* in_pGameObj)
+TUnk_A2AB10::TUnk_A2AB10(TUnk_E59980* in_pDevice, TUnk_A70410* in_pGameObj)
     : m_pDevice(in_pDevice), m_idDevice(0), m_pGameObj(in_pGameObj) {
     if (m_pGameObj) {
         m_pGameObj->addRef();
@@ -68,7 +68,7 @@ TUnk_A2AB10::~TUnk_A2AB10() {
     }
 }
 
-TUnk_A2AB10 TUnk_A2AB10::fn_7100A2A800(TUnk_A70410* in_pGameObj, TUnk_A2AB10OutDevice* in_pDevice, AkUInt64 in_id) {
+TUnk_A2AB10 TUnk_A2AB10::fn_7100A2A800(TUnk_A70410* in_pGameObj, TUnk_E59980* in_pDevice, AkUInt64 in_id) {
     TUnk_A2AB10 handle;
     handle.m_pDevice = in_pDevice;
     handle.m_idDevice = 0;

@@ -187,16 +187,21 @@ public:
 };
 
 class TUnk_A70410;  // unit_71009F6DB0.h
-class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type not recovered)
+// The bus a handle is on (unit_71009F7060.h; its slots 64..66 and 90 are called here).
+class TUnk_E59980;
+class TUnk_A6D000Item;     // unit_7100A6C1C0.h
+struct TUnk_A4AA70Result;  // unit_7100A48490.h
 
-// A mixing node's member at +0x68 (TUnk_E5F2D0; destroyed by fn_7100A2A770): an output device's handle (+0, null
-// when none) and what slot 66 gets beside it (+0x10). Named after its accessor; the names are not the original's.
+// A mixing node's member at +0x68 (TUnk_E5F2D0; destroyed by fn_7100A2A770): a handle on a bus (+0, null when none;
+// TUnk_E59980: fn_7100A2AB10 calls its slot 90, the type slot TUnk_E59408 answers 2 in) and the game object its slots
+// 64..66 get beside their own arguments (+0x10). Lead (inferred, not applied): the SDK's CAkBusCtx. Named after its
+// accessor; the names are not the original's.
 class TUnk_A2AB10 {
 public:
     // fn_7100A2A6E0: all null (out of line; fn_7100A2A8B0 tail-calls it for its by-value result).
     TUnk_A2AB10();
     // fn_7100A2A6F0: a device and an object (counted; fn_7100A2A8B0 tail-calls it for its by-value result).
-    TUnk_A2AB10(TUnk_A2AB10OutDevice* in_pDevice, TUnk_A70410* in_pGameObj);
+    TUnk_A2AB10(TUnk_E59980* in_pDevice, TUnk_A70410* in_pGameObj);
     // fn_7100A2A730: a key with only the id set (fn_7100A9B3A0's lookups; role inferred).
     explicit TUnk_A2AB10(AkUInt64 in_idDevice);
     // fn_7100A2A740: takes io_other's device, id and object and leaves io_other empty (a move).
@@ -204,8 +209,10 @@ public:
     ~TUnk_A2AB10();  // fn_7100A2A770 (out of line: the node's destructor calls it)
     // fn_7100A2A800: a handle on in_pDevice for the object with id in_id: in_pGameObj when it has that id, else the
     // registry's (g_pObjectRegistry) object for it. Static: the first argument is the object, not a handle.
-    static TUnk_A2AB10 fn_7100A2A800(TUnk_A70410* in_pGameObj, TUnk_A2AB10OutDevice* in_pDevice, AkUInt64 in_id);
-    // The device's m_uValue (0 without a device; the mixing node's fn_7100AC1520 keeps it beside the game object id).
+    static TUnk_A2AB10 fn_7100A2A800(TUnk_A70410* in_pGameObj, TUnk_E59980* in_pDevice, AkUInt64 in_id);
+    // A handle on the bus that mixes the bus's output bus (slot 36), with the same game object; empty without one.
+    TUnk_A2AB10 fn_7100A2A8B0();
+    // The bus id (its m_key; 0 without a bus; the mixing node's fn_7100AC1520 keeps it beside the game object id).
     AkUInt32 fn_7100A2A920();
     // The game object id of the attached object (+0x10, its +0x58), -1 without one (the mixing node's slot 2).
     AkUInt64 fn_7100A2A940();
@@ -215,9 +222,13 @@ public:
     // The device's channel configuration (empty without a device; fn_7100A9BD70 tests its type and channel count).
     AkChannelConfig fn_7100A2AA20();
 
-    // The device's slot 66 for a plug-in media (the media id, -1 without a device).
+    // The bus's slot 65 for the game object (null without a bus).
+    TUnk_A6D000Item* fn_7100A2AA40();
+    // The bus's slot 64 for effect in_uIndex and the game object; without a bus out_result is emptied.
+    void fn_7100A2AA60(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result);
+    // The bus's slot 66 for a plug-in media (the media id, -1 without a bus).
     void fn_7100A2AAE0(AkUInt32 in_uID, AkUInt32 in_uIndex, AkUInt32& out_uMediaID);
-    // 1 when the device's slot 90 answers 2, else 0 (0 without a device; the caller hands it out as a 16-bit value).
+    // 1 when the bus's type (slot 90) is 2, else 0 (0 without a bus; the caller hands it out as a 16-bit value).
     AkUInt16 fn_7100A2AB10();
     // The output it is attached to (looked up in lbl_71011CB458's list; null when none).
     TUnk_A3FA40* fn_7100A3FA40();
@@ -228,35 +239,13 @@ public:
                m_pGameObj == in_other.m_pGameObj;
     }
 
-    TUnk_A2AB10OutDevice* m_pDevice;  // +0x0 (the name is not the original's)
+    TUnk_E59980* m_pDevice;  // +0x0: the bus (the name is not the original's)
     // +0x8: the 64-bit id fn_7100A2A730 sets with a null device and object (role unproven; the name is not the
     // original's)
     AkUInt64 m_idDevice;
     // +0x10: the attached game object (fn_7100A2A940 answers its id; fn_7100A2A960 releases it; the name is not the
     // original's)
     TUnk_A70410* m_pGameObj;
-};
-
-// The output device object (polymorphic: slots 66 and 90 are called; its table is not declared): only what the lower
-// engine reads (unit_7100A987D0: a mixing node without inputs is processed when the device has no +0x78 object).
-// The names are not the original's.
-class TUnk_A2AB10OutDevice {
-    AkUInt8 pad_0[0x20];
-
-public:
-    AkUInt32 m_uValue;  // +0x20 (role unproven; read by TUnk_A2AB10::fn_7100A2A920)
-
-private:
-    AkUInt8 pad_24[0x54];
-
-public:
-    void* m_pActive;  // +0x78 (role unproven)
-
-private:
-    AkUInt8 pad_80[0x84];
-
-public:
-    AkChannelConfig m_channelConfig;  // +0x104 (TUnk_A2AB10::fn_7100A2AA20 hands it out)
 };
 
 // An open-addressing hash table of AkHashTable.cpp (fn_7100A2AB50 passes that file's path to the allocator): one block

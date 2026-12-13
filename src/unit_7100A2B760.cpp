@@ -54,3 +54,10 @@ TUnk_E5B5A0::~TUnk_E5B5A0() {
     m_rtpcs.fn_7100A6ABC0();
     m_ctxs.Term();
 }
+
+bool TUnk_E5B5A0::fn_7100A2CC60() {
+    if (m_eKind == 0) {
+        return false;
+    }
+    return m_props.GetPropValue(1, 1) != 0;
+}

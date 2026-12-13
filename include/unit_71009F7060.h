@@ -73,9 +73,11 @@ public:
     void fn_7100A51460(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53 (fn_7100A02040)
     void fn_7100A4AF80(AkUInt16 in_uMax) override;  // slot 57 (fn_7100A00B90)
-    void fn_7100A4AA70() override;  // slot 64
-    void fn_7100A4A9F0() override;  // slot 65
-    void fn_7100A4ABE0() override;  // slot 66
+    TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
+                               const void* in_pGameObj) override;           // slot 64 (fn_7100A01D80)
+    TUnk_A6D000Item* fn_7100A4A9F0(const void* in_pGameObj) override;  // slot 65 (fn_7100A01D70)
+    void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
+                       const void* in_pGameObj) override;                   // slot 66 (fn_7100A01E90)
     void fn_7100A4A3E0() override;  // slot 73
     // slot 74 (fn_7100A01BF0): the child list, then the mask bits 48/49
     AKRESULT fn_7100A4A540(AkUInt8*& io_pData, AkUInt32& io_ulDataSize, bool in_bFlag) override;
@@ -105,7 +107,10 @@ public:
     bool fn_71009FE770() const;
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_busChildren;  // +0xE8: walked with m_children (fn_71009FE680) (role name)
-    void* m_pReserved;          // +0x100: the constructor zeroes it; no reader seen (role unproven)
+    AkUInt32 m_uReserved;       // +0x100: the constructor zeroes it; no reader seen (role unproven)
+    // +0x104 (zeroed with +0x100 by one store): the bus's channel configuration (TUnk_A2AB10::fn_7100A2AA20 hands it
+    // out; fn_7100A9BD70 tests its type and channel count).
+    AkChannelConfig m_channelConfig;
     AkReal32 m_fMinVolumeDB;    // +0x108: -96.3 from the constructor (role unproven)
     AkStatePoolList<TUnk_E59980Entry> m_entries;  // +0x110 (role unproven)
     AkStatePoolList<TUnk_E59980KeyedFade> m_fadesA;    // +0x138 (role unproven)

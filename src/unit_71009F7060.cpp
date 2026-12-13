@@ -400,7 +400,7 @@ bool TUnk_E59980::s_bBusesListed;
 CAkLock TUnk_E59980::s_lock;
 
 TUnk_E59980::TUnk_E59980()
-    : m_pReserved(0), m_fMinVolumeDB(-96.3f), m_iBusId(-1), m_uBits0(0), m_bBit4(1), m_bBit5(1), m_bPending(0) {
+    : m_uReserved(0), m_channelConfig(), m_fMinVolumeDB(-96.3f), m_iBusId(-1), m_uBits0(0), m_bBit4(1), m_bBit5(1), m_bPending(0) {
     // The property bits this node class takes (cf. TUnk_9FA300's fn_71009FD660).
     m_props.m_uMask |= 0x0103FFF807FF1F00ull;
 }

@@ -97,12 +97,14 @@ bool TUnk_A4BE10::fn_7100A4CD30(TUnk_A70410* in_pGameObj, AkUInt32 in_playingID,
     return fn_7100977330(params);
 }
 
-void TUnk_A4BE10::fn_7100A4CDF0() {
+TUnk_E59980* TUnk_A4BE10::fn_7100A4CDF0() {
     if (m_pOutputBus) {
-        m_pOutputBus->fn_7100A4CDF0();
-    } else if (m_pParent) {
-        m_pParent->fn_7100A4CDF0();
+        return m_pOutputBus->fn_7100A4CDF0();
     }
+    if (m_pParent) {
+        return m_pParent->fn_7100A4CDF0();
+    }
+    return 0;
 }
 
 AkNodeAndBus TUnk_A4BE10::fn_7100A4CE20() {

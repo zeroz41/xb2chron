@@ -124,6 +124,7 @@ struct AkNodeArray {
 };
 
 class TUnk_A4BE10;
+class TUnk_E59980;  // the bus (unit_71009F7060.h)
 
 // The interface of the node root (table lbl_7100E5CA98: destructors fn_7100A53EF0 / fn_7100A53F00, a pure slot and two
 // empty ones, all inline: TUnk_A4BE10's constructor installs the table first). It is TUnk_E5A830's base at +0x98, whose
@@ -144,6 +145,14 @@ struct TUnk_A0B320;
 
 // One update of the node root's slot 63 (8 bytes): the id, index and flag it hands to the child index and the child
 // list. Role names, not the original's.
+// What the node root's slot 64 fills (0x10 bytes): an indexable object it holds a reference on (fn_7100A0B060's result
+// for the entry; released when replaced or emptied) and the 16-bit value fn_7100A51290 gives for the entry. Lead
+// (inferred, not applied): the SDK's AkFXDesc. Role names, not the original's.
+struct TUnk_A4AA70Result {
+    TUnk_A1F340* m_pObject;  // +0x0 (role unproven)
+    AkUInt16 m_uValue;       // +0x8 (role unproven)
+};
+
 struct AkNodeIndexUpdate {
     AkUInt32 m_id;     // +0x0
     AkUInt8 m_index;   // +0x4
@@ -448,7 +457,9 @@ public:
     // Slot 35: writes the maximum attenuation distance and answers whether there is one (the mixer-input context's
     // slot 14 forwards its argument; the body clears *out first and returns a bool).
     virtual bool fn_7100A53C40(AkReal32& out_fMaxDistance);
-    virtual void fn_7100A4CDF0();
+    // Slot 36: the bus that mixes the node (the output bus's, else the parent's; null at the top). TUnk_E59980's
+    // override answers itself when it mixes; TUnk_A2AB10::fn_7100A2A8B0 asks a bus's output bus.
+    virtual TUnk_E59980* fn_7100A4CDF0();
     virtual void fn_7100A4ACF0() = 0;
     virtual void fn_7100A4AE90() = 0;
     // Slot 39: fn_7100A520F0's counting (both kinds when bit 0 of in_uForwardFlags is set), then the same on the output
@@ -491,9 +502,17 @@ public:
     // Slot 63: the child index takes the updates when the child list's level is at most in_iLevel, then the child list
     // takes them (fn_7100A0B9A0).
     virtual AKRESULT fn_7100A50320(AkUInt32 in_count, const AkNodeIndexUpdate* in_pEntries, AkInt32 in_iLevel);
-    virtual void fn_7100A4AA70() = 0;
-    virtual void fn_7100A4A9F0() = 0;
-    virtual void fn_7100A4ABE0() = 0;
+    // Slot 64: effect in_uIndex of the node for in_pGameObj into out_result (the entry's object and the slot value
+    // fn_7100A51290 gives); a node without its own effects asks the node slot 8 answers. Answers the node (x0 kept;
+    // the type is not proven). TUnk_A2AB10::fn_7100A2AA60 passes the handle's game object. Lead (inferred, not
+    // applied): the SDK's GetFX.
+    virtual TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result, const void* in_pGameObj) = 0;
+    // Slot 65: m_childIndex's fn_7100A6D000 for in_pGameObj, or the one of the node slot 8 answers.
+    virtual TUnk_A6D000Item* fn_7100A4A9F0(const void* in_pGameObj) = 0;
+    // Slot 66: data id in_uDataIndex of effect in_uIndex (-1 when there is none) for in_pGameObj. Lead (inferred, not
+    // applied): the SDK's GetFXDataID.
+    virtual void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
+                               const void* in_pGameObj) = 0;
     virtual void fn_7100A51730();
     // Slot 68: takes the owned entry with in_id out of m_ownedEntries, hands it to slot 69, resets it and gives it back.
     virtual void fn_7100A51820(AkUInt32 in_id);
@@ -658,9 +677,11 @@ public:
     void fn_7100A4AF80(AkUInt16 in_uMax) override;  // slot 57
     void fn_7100A485C0() override;
     void fn_7100A48740(AkUInt32 in_id, AkUInt8 in_value) override;  // slot 59: TUnk_E55600 handles id 0x3D
-    void fn_7100A4AA70() override;  // slot 64
-    void fn_7100A4A9F0() override;
-    void fn_7100A4ABE0() override;
+    TUnk_A4BE10* fn_7100A4AA70(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result,
+                               const void* in_pGameObj) override;  // slot 64
+    TUnk_A6D000Item* fn_7100A4A9F0(const void* in_pGameObj) override;
+    void fn_7100A4ABE0(AkUInt32 in_uIndex, AkUInt32 in_uDataIndex, AkUInt32& out_uDataID,
+                       const void* in_pGameObj) override;
     bool fn_7100976FC0(AkUInt32 in_id) override;  // slot 70
     bool fn_7100977080(AkUInt32 in_id) override;
     void fn_7100A4A3E0() override;  // slot 73

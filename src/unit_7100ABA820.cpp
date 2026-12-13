@@ -1,6 +1,7 @@
 // Wwise (Audiokinetic) voice pipeline mixing nodes (no symbols, no RTTI): TUnk_E5F2D0 and TUnk_E5F358. The names
 // are not the original's.
 #include "unit_7100ABA820.h"
+#include "unit_71009F7060.h"  // TUnk_E59980 (the bus of m_output)
 #include "unit_7100A987D0.h"
 #include "AK/Tools/Common/AkMath.h"  // FastdBToLin
 
@@ -56,8 +57,8 @@ TUnk_A6C1C0* TUnk_E5F358::fn_7100ABE340() {
 }
 
 AkUInt32 TUnk_E5F358::fn_7100AC3D10() {
-    TUnk_A2AB10OutDevice* pDevice = m_output.m_pDevice;
-    return pDevice ? pDevice->m_uValue : 0;
+    TUnk_E59980* pDevice = m_output.m_pDevice;
+    return pDevice ? pDevice->m_key : 0;
 }
 
 void TUnk_E5F358::fn_7100AC3D40(AkUInt32 in_uValue) {

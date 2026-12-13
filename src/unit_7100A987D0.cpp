@@ -1,5 +1,6 @@
 #include "unit_7100ACD620.h"
 #include "AkAudiolib/Common/AkHashTable.h"
+#include "unit_71009F7060.h"  // TUnk_E59980 (the bus of a node's output)
 #include "unit_7100ABA820.h"
 #include "unit_7100A987D0.h"
 
@@ -58,7 +59,7 @@ void fn_7100A9A6F0(bool in_bFull) {
 static void ProcessNode(TUnk_E5F2D0* in_pNode) {
     in_pNode->fn_7100AC1520();
     if (in_pNode->m_pInputs == 0) {
-        if (in_pNode->m_output.m_pDevice == 0 || in_pNode->m_output.m_pDevice->m_pActive == 0) {
+        if (in_pNode->m_output.m_pDevice == 0 || in_pNode->m_output.m_pDevice->m_pOutputBus == 0) {
             if (TUnk_A3FA40* pOutput = in_pNode->m_output.fn_7100A3FA40()) {
                 fn_7100A989A0(in_pNode, pOutput);
             }

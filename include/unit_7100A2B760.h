@@ -148,6 +148,9 @@ public:
     AkUInt32 fn_7100A083C0() override { return 6; }               // fn_7100A2ED40
     void fn_7100A08420() override { fn_7100A1F340(this, 6); }     // fn_7100A2ED60: index 6
 
+    // Whether the modulator applies (false for kind 0, else property 1, true when unset). Callers: fn_7100A32660.
+    bool fn_7100A2CC60();
+
     // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
     virtual AKRESULT fn_7100A2BB30();
     virtual void fn_7100A2D160() = 0;  // slot 7 (fn_7100A2D160, fn_7100A2DD40, fn_7100A2E740); not written
