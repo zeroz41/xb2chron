@@ -94,17 +94,15 @@ struct TUnk_TransferStack {
     // takes an item out wherever it is (inferred the SDK list's Remove)
     void remove(TUnk_DeferredTransfer* item) {
         TUnk_DeferredTransfer* previous = nullptr;
-        TUnk_DeferredTransfer* it = m_first;
-        for (; it; previous = it, it = it->next()) {
-            if (it == item)
-                break;
+        for (TUnk_DeferredTransfer* it = m_first; it; previous = it, it = it->next()) {
+            if (it == item) {
+                if (it == m_first)
+                    m_first = it->next();
+                else
+                    previous->m_next = it->m_next;
+                return;
+            }
         }
-        if (!it)
-            return;
-        if (it == m_first)
-            m_first = it->next();
-        else
-            previous->m_next = it->m_next;
     }
 
     ~TUnk_TransferStack() { m_first = nullptr; }

@@ -69,6 +69,40 @@ void TUnk_E60CD0::fn_7100B63610() {
     }
 }
 
+void TUnk_E60CD0::fn_7100B63880(TUnk_TransferList& transfers) {
+    TUnk_DeferredTransfer* transfer = transfers.m_first;
+    while (transfer) {
+        TUnk_DeferredTransfer* next = transfer->next();
+        transfers.erase(transfer, nullptr);
+        if (transfer->m_status != 0) {
+            fn_7100B67530(transfer, false);
+            m_device->fn_7100B6BCF0();
+        } else {
+            transfer->m_status = 2;
+            m_cancelled.addFirst(transfer);
+        }
+        transfer = next;
+    }
+    transfer = m_pending.m_first;
+    if (transfer && transfer->m_status != 0) {
+        do {
+            if (transfer->m_status == 2)
+                m_cancelled.remove(transfer);
+            else
+                m_pending.removeFirst();
+            fn_7100B67530(transfer, true);
+            m_device->fn_7100B6BCF0();
+            transfer = m_pending.m_first;
+        } while (transfer && transfer->m_status != 0);
+    }
+    TUnk_DeferredTransfer* cancelled = m_cancelled.m_first;
+    while (cancelled) {
+        TUnk_DeferredTransfer* next = cancelled->next();
+        cancelled->fn_7100B6B540();
+        cancelled = next;
+    }
+}
+
 TUnk_E60CD0::TUnk_E60CD0() {}
 
 TUnk_E60CD0::~TUnk_E60CD0() {}
@@ -92,6 +126,43 @@ AkUInt64 TUnk_E60E40::fn_7100B63CF0() {
 
 void TUnk_E60E40::fn_7100B63D40() {
     fn_7100B63D60(m_pending);
+}
+
+void TUnk_E60E40::fn_7100B63D60(TUnk_TransferList& transfers) {
+    TUnk_DeferredTransfer* transfer = transfers.m_first;
+    while (transfer) {
+        TUnk_DeferredTransfer* next = transfer->next();
+        transfers.erase(transfer, nullptr);
+        if (transfer->m_status != 0) {
+            fn_7100B69620(transfer, false);
+            m_device->fn_7100B6BCF0();
+        } else {
+            transfer->m_status = 2;
+            m_virtualBufferingSize -= bufferingSizeOf(transfer);
+            // the cancelled view holds no data any more
+            transfer->m_offset = transfer->m_block->m_availableSize;
+            m_cancelled.addFirst(transfer);
+        }
+        transfer = next;
+    }
+    transfer = m_pending.m_first;
+    if (transfer && transfer->m_status != 0) {
+        do {
+            if (transfer->m_status == 2)
+                m_cancelled.remove(transfer);
+            else
+                m_pending.removeFirst();
+            fn_7100B69620(transfer, true);
+            m_device->fn_7100B6BCF0();
+            transfer = m_pending.m_first;
+        } while (transfer && transfer->m_status != 0);
+    }
+    TUnk_DeferredTransfer* cancelled = m_cancelled.m_first;
+    while (cancelled) {
+        TUnk_DeferredTransfer* next = cancelled->next();
+        cancelled->fn_7100B6B540();
+        cancelled = next;
+    }
 }
 
 void TUnk_E60E40::fn_7100B63F20(AkUInt64 position) {
@@ -301,6 +372,60 @@ void TUnk_E61320::fn_7100B657E0(TUnk_E61558* stream, AkInt8 priority) {
     AkAutoLock<CAkLock> lock(m_lockTaskLists);
     for (TUnk_E61378* task = m_autoTasks.m_first; task; task = task->m_nextTask)
         task->fn_7100B649C0();
+}
+
+TUnk_E61378* TUnk_E61320::fn_7100B65860() {
+    AkUInt32 pinnedBytes = 0;
+    bool tasksDestroyed = false;
+    TUnk_E61378* prev = nullptr;
+    TUnk_E61378* task = m_autoTasks.m_first;
+    while (task) {
+        if (task->m_isToBeScheduled == true && task->fn_7100B66500()) {
+            TUnk_E61378* next = task->m_nextTask;
+            if (m_autoTasks.m_first == task)
+                m_autoTasks.m_first = next;
+            else
+                prev->m_nextTask = next;
+            AkDelete(7, task);
+            tasksDestroyed = true;
+            task = next;
+        } else {
+            pinnedBytes += task->fn_7100B649B0();
+            prev = task;
+            task = task->m_nextTask;
+        }
+    }
+
+    TUnk_E61378* best = nullptr;
+    for (task = m_autoTasks.m_first; task; task = task->m_nextTask) {
+        if (tasksDestroyed)
+            task->fn_7100B649C0();
+        if (task->m_isCounted == true && (!best || task->m_priority > best->m_priority))
+            best = task;
+    }
+
+    if (best) {
+        AkUInt32 neededBytes = best->fn_7100B649A0() - best->fn_7100B649B0();
+        if (neededBytes + pinnedBytes > m_maxCachePinnedBytes) {
+            do {
+                TUnk_E61378* victim = nullptr;
+                for (task = m_autoTasks.m_first; task; task = task->m_nextTask) {
+                    if (task->fn_7100B649B0() != 0 && task->m_priority < best->m_priority &&
+                        (!victim || task->m_priority < victim->m_priority))
+                        victim = task;
+                }
+                if (!victim)
+                    break;
+                pinnedBytes -= victim->fn_7100B649D0(neededBytes);
+            } while (pinnedBytes + neededBytes > m_maxCachePinnedBytes);
+            if (pinnedBytes + neededBytes > m_maxCachePinnedBytes) {
+                best->fn_7100B649D0(0);
+                best = nullptr;
+            }
+        }
+    }
+    m_currentCachePinnedBytes = pinnedBytes;
+    return best;
 }
 
 TUnk_E61378* TUnk_E61320::fn_7100B65DA0(AkReal32& deadline) {
