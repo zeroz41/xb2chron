@@ -23,31 +23,45 @@ struct SpatialOwnerEntry {
 // A path record of 0x138 bytes (role name, not the original's; inferred: the SDK's diffraction path info). Its
 // default state (fn_7100AFE870's AddLast) is all zero with m_fValue134 100.0f; fields not read yet.
 struct SpatialPathA {
-    unsigned char pad_0[0x138];
+    unsigned char pad_0[0x8];
+    SpatialVec3d m_from;           // +0x8: TUnk_E604D8::fn_7100AF84E0's second point (role unproven; not the original's)
+    unsigned char pad_20[0xC0];
+    SpatialVec3d m_to;             // +0xE0: TUnk_E604D8::fn_7100AF84E0's first point (role unproven; not the original's)
+    unsigned char pad_F8[0x20];
+    unsigned int m_uPointCount;    // +0x118: 0 on a direct path (role unproven; the name is not the original's)
+    unsigned char pad_11C[0x4];
+    float m_fLength;  // +0x120: TUnk_E604D8::fn_7100AFB1E0 picks the smallest (role unproven; not the original's name)
+    unsigned char pad_124[0x4];
+    float m_fFirstValue;           // +0x128 (role unproven; the name is not the original's)
+    float m_fSecondValue;          // +0x12C (role unproven; the name is not the original's)
+    unsigned int m_uState;         // +0x130: 0 by default (role unproven; the name is not the original's)
+    float m_fLimit;                // +0x134: 100.0f by default (role unproven; the name is not the original's)
 };
 
-// A path record of 0x268 bytes that starts like SpatialPathA (role name, not the original's; inferred: the SDK's
-// reflection/image-source path info). At +0x218 a small array: up to eight items kept inline, more from pool 11.
-struct SpatialPathB {
-    // fn_7100AFF050 (0x19C bytes, not written yet): copies in_other over it (the assignment role).
-    void fn_7100AFF050(const SpatialPathB& in_other);
-    // Gives the array block back (unless it is the inline one) and empties the array.
-    ~SpatialPathB() {
-        if (m_items) {
-            m_length = 0;
-            if (m_items != m_localItems) {
-                fn_710096C3B0(11, m_items);
-            }
-            m_items = 0;
-            m_capacity = 0;
-        }
-    }
+// Two SpatialVec3d (role name, not the original's): SpatialPathB::fn_7100AFF050 copies them as one 0x30-byte struct.
+struct SpatialVec3dPair {
+    SpatialVec3d m_first;
+    SpatialVec3d m_second;
+};
 
-    unsigned char pad_0[0x218];
-    unsigned long long m_localItems[8];  // +0x218 (item type unproven; the name is not the original's)
-    unsigned long long* m_items;         // +0x258
-    unsigned int m_length;               // +0x260
-    unsigned int m_capacity;             // +0x264
+// A path record of 0x268 bytes that starts with a SpatialPathA (role name, not the original's; inferred: the SDK's
+// reflection/image-source path info). Its default state (fn_7100AFE960's AddLast) is all zero but m_firstKeys /
+// m_secondKeys (-1) and the inherited 100.0f; m_ends is left as it is.
+struct SpatialPathB : public SpatialPathA {
+    // Takes in_other's values and moves its array over (in_other's array is left empty).
+    void fn_7100AFF050(SpatialPathB& in_other);
+    ~SpatialPathB() { m_array.Term(); }
+
+    float m_fPointValues[8];                // +0x138 (role unproven; the name is not the original's)
+    unsigned long long m_firstKeys[8];      // +0x158: -1 by default (role unproven; the name is not the original's)
+    unsigned long long m_secondKeys[8];     // +0x198: -1 by default (role unproven; the name is not the original's)
+    SpatialVec3dPair m_ends;                // +0x1D8: not set by the default state (role unproven; not the original's)
+    float m_fWeight;                        // +0x208 (role unproven; the name is not the original's)
+    unsigned int m_uFlags;                  // +0x20C (role unproven; the name is not the original's)
+    unsigned int m_uOrder;                  // +0x210: fn_7100AF7C70's second argument (role unproven; not the original's)
+    unsigned char pad_214[0x4];
+    // +0x218 (item type unproven; the name is not the original's)
+    SpatialHybridArray<unsigned long long, 8, 11> m_array;
 };
 
 // table 0x7100E604D8 (no RTTI, no destructor slots; set up by fn_7100B02120): a list of SpatialPathA behind six
@@ -61,8 +75,22 @@ public:
     virtual SpatialPathA* fn_7100AFB780();  // the paths
     virtual void fn_7100AFB790();           // removes the first path (moves the others down)
 
+    // The path with the smallest m_fLength (the first of equals), or null.
+    SpatialPathA* fn_7100AFB1E0();
+    // Makes the first path the direct one from in_to to in_from (reusing it when m_bDirect, else inserting one
+    // first) and sets m_bDirect; false when there is no path. Argument roles unproven.
+    bool fn_7100AF84E0(const SpatialVec3d& in_to, const SpatialVec3d& in_from, float in_fFirst, float in_fSecond);
+    // Removes the direct path (the first one) if there is one.
+    void fn_7100AF8590();
+
+    unsigned char pad_8[0x21];
+    // +0x29: the first path is the direct one (fn_7100AF84E0); SpatialNodeOwner::fn_7100B01E20 then measures
+    // straight to the shape (role unproven; the name is not the original's)
+    bool m_bDirect;
+    bool m_bDirectChanged;  // +0x2A: cleared with m_bDirect set (role unproven; the name is not the original's)
+    unsigned char pad_2B[0x5];
+
 private:
-    unsigned char pad_8[0x28];
     SpatialPodArray<SpatialPathA> m_paths;  // +0x30 (pool not read: it grows out of line; the name is not the original's)
 };
 
@@ -79,6 +107,104 @@ public:
 private:
     unsigned char pad_8[0x28];
     SpatialPodArray<SpatialPathB> m_paths;  // +0x30 (pool not read: it grows out of line; the name is not the original's)
+};
+
+// A game object a SpatialVisitContext has visited, kept sorted by m_key (role name, not the original's): the object
+// with the reference fn_7100B01C40 added, and its id (m_pObj->m_id).
+struct SpatialVisitedObject {
+    TUnk_A70410* m_pObj;
+    unsigned long long m_key;
+};
+
+// SpatialVisitedObject items sorted by m_key, the block from pool 9 (role name, not the original's; inferred: the
+// SDK's AkSortedKeyArray). The search halves an index range.
+struct SpatialVisitedObjects : public SpatialPodArray<SpatialVisitedObject, 9> {
+    SpatialVisitedObject* BinarySearch(unsigned long long in_key, bool& out_bFound) const {
+        int iBase = 0;
+        unsigned int uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            int iPivot = iBase + (uNumToSearch >> 1);
+            SpatialVisitedObject* pPivot = m_items + iPivot;
+            if (pPivot->m_key == in_key) {
+                out_bFound = true;
+                return pPivot;
+            }
+            if (pPivot->m_key < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return m_items + iBase;
+    }
+    SpatialVisitedObject* Exists(unsigned long long in_key) const {
+        bool bFound;
+        SpatialVisitedObject* pItem = BinarySearch(in_key, bFound);
+        return bFound ? pItem : 0;
+    }
+    // The item of in_key, inserted with that key when missing; null when the array cannot grow (the SDK's
+    // AkSortedKeyArray::Set role; 0x264 bytes, not written yet).
+    SpatialVisitedObject* fn_7100B0A8C0(unsigned long long in_key, bool& out_bExists);
+};
+
+// Where a SpatialVisitSource is (role name, not the original's; only its position is read).
+struct SpatialVisitPoint {
+    SpatialVec3d GetPosition() const { return m_position; }
+
+    unsigned char pad_0[0x78];
+    SpatialVec3d m_position;  // +0x78 (role unproven; the name is not the original's)
+};
+
+// What a SpatialVisitContext visits from (role name, not the original's; fields read by fn_7100B01C40 /
+// fn_7100B01E20, nothing else known).
+struct SpatialVisitSource {
+    unsigned char pad_0[0x20];
+    SpatialVisitPoint* m_pPoint;      // +0x20 (role unproven; the name is not the original's)
+    unsigned char pad_28[0x10];
+    SpatialNodeOwner* m_pRoom;        // +0x38: the owner it is in (role unproven; the name is not the original's)
+    unsigned char pad_40[0x18];
+    unsigned long long m_listenerID;  // +0x58: handed to fn_7100AFFB40 (role unproven; not the original's name)
+};
+
+// What a SpatialVisitContext keeps per shape id (role name, not the original's): the paths found to the shape.
+struct SpatialShapePaths {
+    unsigned long long m_key;  // the shape's m_id
+    TUnk_E604D8 m_paths;
+};
+
+// Pointers to SpatialShapePaths sorted by m_key (role name, not the original's; inferred: the SDK's
+// AkSortedKeyArray of pointers). The search halves an index range.
+struct SpatialShapePathsArray : public SpatialPodArray<SpatialShapePaths*> {
+    SpatialShapePaths* Exists(unsigned long long in_key) const {
+        int iBase = 0;
+        unsigned int uNumToSearch = m_length;
+        while (uNumToSearch > 0) {
+            int iPivot = iBase + (uNumToSearch >> 1);
+            SpatialShapePaths* pPivot = m_items[iPivot];
+            if (pPivot->m_key == in_key) {
+                return pPivot;
+            }
+            if (pPivot->m_key < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        return 0;
+    }
+};
+
+// What SpatialNodeOwner::fn_7100B01BA0 / fn_7100B01C40 / fn_7100B01E20 fill (role name, not the original's).
+struct SpatialVisitContext {
+    unsigned char pad_0[0x8];
+    SpatialVisitSource* m_pSource;     // +0x8 (the name is not the original's)
+    unsigned char pad_10[0x10];
+    SpatialVisitedObjects m_visited;   // +0x20: the game objects added so far (the name is not the original's)
+    unsigned char pad_30[0x18];
+    float m_fDefaultDistance;  // +0x48: the distance to a shape it has no paths for (role unproven; not the original's)
+    unsigned char pad_4C[0xC4];
+    SpatialShapePathsArray m_shapePaths;  // +0x110 (the name is not the original's)
 };
 
 #endif

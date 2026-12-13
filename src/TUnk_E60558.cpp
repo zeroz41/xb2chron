@@ -151,3 +151,43 @@ void TUnk_E60518::fn_7100AFAF20() {
     pItemLast->~SpatialPathB();
     m_paths.m_length--;
 }
+
+
+void SpatialPathB::fn_7100AFF050(SpatialPathB& in_other) {
+    static_cast<SpatialPathA&>(*this) = in_other;
+    for (int i = 0; i < 8; ++i) {
+        m_fPointValues[i] = in_other.m_fPointValues[i];
+        m_firstKeys[i] = in_other.m_firstKeys[i];
+        m_secondKeys[i] = in_other.m_secondKeys[i];
+    }
+    m_ends = in_other.m_ends;
+    m_fWeight = in_other.m_fWeight;
+    m_uFlags = in_other.m_uFlags;
+    m_uOrder = in_other.m_uOrder;
+    m_array.Transfer(in_other.m_array);
+}
+
+
+bool TUnk_E604D8::fn_7100AF84E0(const SpatialVec3d& in_to, const SpatialVec3d& in_from, float in_fFirst,
+                                float in_fSecond) {
+    SpatialPathA* pPath = m_bDirect ? fn_7100AFB780() : fn_7100AFB4A0();
+    if (pPath) {
+        pPath->m_uPointCount = 0;
+        pPath->m_to = in_to;
+        pPath->m_from = in_from;
+        pPath->m_fFirstValue = in_fFirst;
+        pPath->m_fSecondValue = in_fSecond;
+        pPath->m_uState = 0;
+        pPath->m_fLimit = 100.0f;
+        m_bDirect = true;
+        m_bDirectChanged = false;
+    }
+    return pPath != 0;
+}
+
+void TUnk_E604D8::fn_7100AF8590() {
+    if (m_bDirect) {
+        fn_7100AFB790();
+        m_bDirect = false;
+    }
+}

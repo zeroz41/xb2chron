@@ -648,6 +648,7 @@ struct SpatialSortedPtrArray : public SpatialPodArray<T*, TPool> {
 };
 
 class SpatialNodeOwner;
+class TUnk_A70410;
 
 // The axis-aligned box around an oriented box (centre in_center, axes in_axisX..Z scaled by in_halfExtents): every
 // corner folded into min/max (fn_7100B112F0; free function, role read from its code).
@@ -668,6 +669,8 @@ public:
 private:
     SpatialPodArray<SpatialOwnerEntry*, 9> m_entries;  // the name is not the original's
 };
+
+struct SpatialRoomPath;
 
 // Something that joins owners (role name, not the original's): m_owners (+0x58, length +0x60) lists them; an owner
 // keeps the ones it is in at its own +0x58.
@@ -712,7 +715,11 @@ struct SpatialNodeShape {
     SpatialPodArray<SpatialNodeOwner*> m_owners;  // +0x58 (the name is not the original's)
     unsigned char pad_68[0x8];
     unsigned long long m_id;  // +0x70: the id fn_7100B044A0 looks shapes up by (role unproven; not the original's name)
-    unsigned char pad_78[0xA68];
+    unsigned char pad_78[0x8];
+    // +0x80: the paths through the shape (SpatialNodeOwner::fn_7100B01E20 picks the shortest; the name is not the
+    // original's)
+    SpatialPodArray<SpatialRoomPath> m_paths;
+    unsigned char pad_90[0xA50];
     bool m_bEnabled;  // +0xAE0: a path passes only while every shape on it has it (fn_7100AFBA00; role unproven)
     unsigned char pad_AE1[0x2F];
     // +0xB10: a second box of the same shape (fn_7100AEBC30 takes closest points on it; m_axes[2] is the normal
@@ -734,6 +741,8 @@ struct SpatialRoomPath {
     SpatialNodeShape* m_shapes[8];
     SpatialNodeOwner* m_owners[8];
     unsigned int m_uCount;
+    float m_fLength;  // +0x84: added to the distance to its first shape (role unproven; the name is not the original's)
+    unsigned char pad_88[0x8];
 };
 
 // A 4-byte value fn_7100B09140 hands down a subtree by value (a one-field struct: passed as one, it keeps the node
@@ -814,10 +823,22 @@ public:
     float fn_7100B08850();
     // Marks its tree's root dirty (through the const root getter).
     void fn_7100B09120();
-    // Adds itself to io_pCtx (false when it is there already; 0x14C bytes, not written yet).
+    // Adds its game object to io_pCtx's visited objects: false when its id is there already or there is no object.
     bool fn_7100B01C40(SpatialVisitContext* io_pCtx);
-    // A path for io_pCtx (0x26C bytes, not written yet; argument roles unproven).
-    SpatialRoomPath* fn_7100B01E20(SpatialVisitContext* io_pCtx, unsigned int in_uArg, bool in_bArg);
+    // Its game object with a reference added (m_pGameObj, else one registered for in_id with in_uArg and the
+    // listener in_listenerID; 0x580 bytes, not written yet; argument roles from fn_7100B01C40 and the registry calls).
+    TUnk_A70410* fn_7100AFFB40(unsigned long long in_id, unsigned int in_uArg, unsigned long long in_listenerID);
+    // m_key as a game object id: -1 (none) reads as -4 (inferred: the SDK's AkRoomID::AsGameObjectID, where -4 is
+    // the outdoors room's object).
+    unsigned long long GetGameObjectID() const {
+        return m_key == (unsigned long long)-1 ? (unsigned long long)-4 : m_key;
+    }
+    // The shortest path (m_fLength plus the distance to its first shape) through the shapes of its root
+    // (in_bFromRoot; none when io_pCtx's room is in its tree) or its own shapes, that leaves its tree; with
+    // in_uAll set closed paths too (fn_7100AFBA00), else only open ones. Argument roles read from the code; the
+    // code tests in_uAll's bit 0 like a bool (kept unsigned int while the body is not written: the symbol is
+    // ...jb).
+    SpatialRoomPath* fn_7100B01E20(SpatialVisitContext* io_pCtx, unsigned int in_uAll, bool in_bFromRoot);
     // Adds itself, the rest of its tree and the trees along its path (fn_7100B01E20) to io_pCtx.
     void fn_7100B01BA0(SpatialVisitContext* io_pCtx);
     // Whether one of its shapes joins it to the owner keyed in_key (inlined into fn_7100B04560).
@@ -833,7 +854,8 @@ public:
     unsigned char pad_0[0x58];
     SpatialPodArray<SpatialNodeShape*, 9> m_shapes;  // read when its node has no children (role unproven)
     bool m_bActive;  // +0x68: fn_7100B01110 reads it, fn_7100B19220 clears it (role unproven; not the original's name)
-    unsigned char pad_69[0xF];
+    unsigned char pad_69[0x7];
+    TUnk_A70410* m_pGameObj;  // +0x70: fn_7100AFFB40 hands it out with a reference added (not the original's name)
     unsigned long long m_key;           // the hash list key (an object id; the name is not the original's)
     SpatialNodeOwner* m_pNextItem;      // the hash list link
     SpatialOwnerEntries m_entries;      // the name is not the original's

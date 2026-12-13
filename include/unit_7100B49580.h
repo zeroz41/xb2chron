@@ -3,6 +3,7 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
+#include "AK/Tools/NX/AkPlatformFuncs.h"  // AKPLATFORM::AkMemCpy (SpatialHybridArray::Transfer)
 
 // Wwise (Audiokinetic) spatial-audio code after unit_7100B28E90, with no symbols, RTTI or donor. The one string it
 // references is the assert path "D:/wwise/SDK/source/SpatialAudio/Common\AkStochasticPath.h" (lbl_7100C2C0D4): the
@@ -98,6 +99,22 @@ struct SpatialHybridArray {
             m_items = 0;
             m_reserved = 0;
         }
+    }
+    // Takes in_src's items (copying its buffer when they are there) and leaves in_src empty (the SDK's
+    // AkArray::Transfer role; SpatialPathB::fn_7100AFF050 inlines it).
+    void Transfer(SpatialHybridArray& in_src) {
+        Term();
+        if (static_cast<void*>(in_src.m_items) == in_src.m_buffer) {
+            AKPLATFORM::AkMemCpy(m_buffer, in_src.m_buffer, sizeof(m_buffer));
+            m_items = reinterpret_cast<T*>(m_buffer);
+        } else {
+            m_items = in_src.m_items;
+        }
+        m_length = in_src.m_length;
+        m_reserved = in_src.m_reserved;
+        in_src.m_items = 0;
+        in_src.m_length = 0;
+        in_src.m_reserved = 0;
     }
 };
 
