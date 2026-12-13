@@ -5,6 +5,7 @@
 #include "unit_710096A780.h"
 #include "unit_71009F6DB0.h"
 #include "unit_7100A70AE0.h"
+#include "unit_7100B49580.h"
 
 // Wwise (Audiokinetic) spatial-audio code after AkGeometrySet.cpp, with no symbols, RTTI or donor (neither Switch 1
 // nor the 2.0.0 dump holds it). The classes are known by their tables only (TUnk_<table>); other type names are
@@ -35,15 +36,47 @@ public:
     static SpatialComponentList<TUnk_E606F0> s_list;
 };
 
+// table 0x7100E606A0 (no RTTI): the component built by fn_7100ADA8B0 (AkSink.cpp's unit), 0x1A8 bytes (its deleting
+// destructor fn_7100B3D620); its destructor is fn_7100B3D1E0. fn_7100AD43A0 walks TUnk_E606F0::s_list and hands each
+// one to the TUnk_E60970 / TUnk_E60908 tasks' constructors (fn_7100ADB1E0 / fn_7100ADC670) as their +0x20 and
+// schedules them through the slots at +0x188 / +0x198. Two SpatialItemQueue at +0x120 are used in turn.
+class TUnk_E606A0 : public TUnk_E606F0 {
+public:
+    // noinline: fn_7100B41140 calls it; it sits in an earlier file of the library that this unit merges with the
+    // tasks' file
+    __attribute__((noinline)) void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties
+                                                                          // the queue in use and switches
+
+    AkUInt8 pad_20[0x100];
+    SpatialItemQueue m_queues[2];  // +0x120 (the name is not the original's)
+    AkUInt32 m_uCurrent;           // +0x180: the queue in use (role unproven; not the original's name)
+    AkUInt8 pad_184[0x24];
+};
+
 // The spatial-audio settings the components read (lbl_7100E90298, unsplit .data; proposed name g_spatialSettings,
 // inferred: the engine's copy of its init settings). The names are not the original's.
 struct SpatialAudioSettings {
     AkUInt8 pad_0[0xC];
     AkUInt32 m_uTrackerTest;     // +0xC: when 0, TUnk_E60678::fn_7100B3CFA0 answers false (role unproven)
-    AkUInt8 pad_10[0x4];
+    AkUInt32 m_uSecond;          // +0x10: fn_7100B4A220 keeps at most 8 of it (role unproven)
     AkUInt32 m_uDefaultLimit;    // +0x14: what a component's m_iLimit of -1 stands for (role unproven)
+    AkUInt32 m_uBudget;          // +0x18: shared out among the tasks by fn_7100B41140 (role unproven)
+    AkUInt8 pad_1C[0x4];
+    AkUInt32 m_uProcessorValue;  // +0x20: handed to SpatialItemProcessor::fn_7100B509F0 (role unproven)
+    AkUInt8 pad_24[0x4];
+    AkReal32 m_fProcessorValue;  // +0x28: handed to the SpatialItemProcessor constructor (role unproven)
 };
 extern SpatialAudioSettings g_spatialSettings;
+// lbl_71011CE670 (AkSink.cpp's unit .bss; proposed name, the role is unproven): handed to the SpatialItemProcessor
+// constructor by fn_7100B41140.
+extern AkUInt32 g_spatialProcessorValue;
+
+// What the tasks' slot 2 is handed (role name, not the original's; known only by the field below).
+struct SpatialTaskContext {
+    AkUInt8 pad_0[0xB8];
+    SpatialContextData* m_pData;  // +0xB8: handed to the SpatialItemProcessor constructor (the name is not the original's)
+};
+
 
 // What TUnk_E60678 holds at +0x70 (role name, not the original's; known only by the calls below).
 class SpatialComponentPart {
@@ -74,7 +107,9 @@ public:
     SpatialComponentPart m_part;  // +0x70 (the name is not the original's)
     AkReal32 m_fOffset;           // +0x94 (role unproven; not the original's name)
     AkInt32 m_iLimit;             // +0x98: -1 for the settings' default (role unproven; not the original's name)
-    AkUInt8 pad_9C[0x7C];
+    AkUInt8 pad_9C[0x74];
+    AkUInt8 m_bProcessed;  // +0x110: cleared on every component by fn_7100B41140 (role unproven; not the original's name)
+    AkUInt8 pad_111[0x7];
 };
 
 class TUnk_E60718;
@@ -103,7 +138,7 @@ public:
     // noinline: the original's derived deleting destructors call it (it sits in an earlier file of the library
     // that this unit merges with them)
     __attribute__((noinline)) virtual ~TUnk_E60718();
-    virtual void fn_7100B403A0(void* in_pArg) = 0;  // slot 2: run (inferred: fn_7100B3F880 calls it per task)
+    virtual void fn_7100B403A0(SpatialTaskContext* in_pCtx) = 0;  // slot 2: run (inferred: fn_7100B3F880 calls it per task)
     virtual void fn_7100B3F7F0(void* in_pArg) {}  // slot 3
     virtual void fn_7100B3F800(SpatialTaskTally* io_pTally) {}  // slot 4: adds to the tally
     virtual void fn_7100B3E140(AkUInt32 in_uValue);  // slot 5: sets m_slot->m_value
@@ -124,7 +159,7 @@ class TUnk_E607D0 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     void fn_7100B3F7F0(void* in_pArg);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
     AkUInt32 fn_7100B42500() { return 20; }
@@ -138,7 +173,7 @@ class TUnk_E60838 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     void fn_7100B3F7F0(void* in_pArg);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
     AkUInt32 fn_7100B42500() { return 18; }
@@ -150,7 +185,7 @@ public:
 // table 0x7100E608A0, 0x28 bytes.
 class TUnk_E608A0 : public TUnk_E60718 {
 public:
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
     AkUInt32 fn_7100B42500() { return 19; }
     AkUInt32 fn_7100B42510() { return 2; }
@@ -162,13 +197,15 @@ public:
 // table 0x7100E60908, 0x30 bytes.
 class TUnk_E60908 : public TUnk_E60718 {
 public:
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 2; }
     AkUInt32 fn_7100B42500() { return 21; }
     AkUInt32 fn_7100B42510() { return 3; }
     bool fn_7100B3F830() { return false; }
 
-    AkUInt8 pad_20[0x10];
+    TUnk_E606A0* m_pQueues;      // (the name is not the original's)
+    AkUInt32 m_uNumTasks;        // what the settings' m_uBudget is divided by (role unproven; not the original's name)
+    AkUInt8 pad_2C[0x4];
 };
 
 // table 0x7100E60970, 0x28 bytes.
@@ -176,7 +213,7 @@ class TUnk_E60970 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 0; }
     AkUInt32 fn_7100B42500() { return 22; }
     AkUInt32 fn_7100B42510() { return 5; }
@@ -190,7 +227,7 @@ class TUnk_E609D8 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     void fn_7100B3F7F0(void* in_pArg);
     void fn_7100B3E140(AkUInt32 in_uValue);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 1; }
@@ -205,7 +242,7 @@ class TUnk_E60A40 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     void fn_7100B3F7F0(void* in_pArg);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 3; }
     AkUInt32 fn_7100B42500() { return 24; }
@@ -219,7 +256,7 @@ class TUnk_E60AA8 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     void fn_7100B3F7F0(void* in_pArg);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 3; }
     AkUInt32 fn_7100B42500() { return 25; }
@@ -233,7 +270,7 @@ class TUnk_E60B10 : public TUnk_E60718 {
 public:
     // declared first: this file defines it, so the table is emitted here
     void fn_7100B3F800(SpatialTaskTally* io_pTally);
-    void fn_7100B403A0(void* in_pArg);
+    void fn_7100B403A0(SpatialTaskContext* in_pCtx);
     AkUInt32 fn_7100B3F810(bool in_bArg) { return 2; }
     AkUInt32 fn_7100B42500() { return 26; }
     AkUInt32 fn_7100B42510() { return 9; }

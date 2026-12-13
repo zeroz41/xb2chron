@@ -35,6 +35,16 @@ bool TUnk_E60678::fn_7100B3CFA0() {
     return m_pGameObj->m_pTracker->fn_7100A71D30();
 }
 
+void TUnk_E606A0::fn_7100B3D700(AkUInt32 in_uFrames) {
+    SpatialItemQueue& rQueue = m_queues[m_uCurrent];
+    if (++rQueue.m_uFrames >= in_uFrames) {
+        rQueue.RemoveAll();
+        rQueue.m_uTaken = 0;
+        rQueue.m_uFrames = 0;
+        m_uCurrent ^= 1;
+    }
+}
+
 void SpatialTaskSlot::fn_7100B3E0C0() {
     TUnk_E60718* task = m_task;
     if (task) {
@@ -81,3 +91,42 @@ void TUnk_E60B10::fn_7100B3F800(SpatialTaskTally* io_pTally) { ++io_pTally->m_co
 TUnk_E606C8::~TUnk_E606C8() { s_list.Remove(this); }
 
 TUnk_E606F0::~TUnk_E606F0() { s_list.Remove(this); }
+
+void TUnk_E60908::fn_7100B403A0(SpatialTaskContext* in_pCtx) {
+    AkUInt32 uLimit = g_spatialSettings.m_uBudget / m_uNumTasks;
+    if (uLimit < 2)
+        uLimit = 1;
+    SpatialItemQueue& rQueue = m_pQueues->m_queues[m_pQueues->m_uCurrent];
+    AkUInt32 uLength = rQueue.m_uLength;
+    if (uLimit < uLength) {
+        for (AkUInt32 i = 1; i < uLength; ++i) {
+            AkUInt32 j = i;
+            do {
+                AkUInt32 uParent = j >> 1;
+                SpatialQueueItem& rChild = rQueue.m_pItems[j];
+                SpatialQueueItem& rUp = rQueue.m_pItems[uParent];
+                if (rChild.m_fKey >= rUp.m_fKey)
+                    break;
+                SpatialQueueItem tmp;
+                tmp = rChild;
+                rChild = rUp;
+                rUp = tmp;
+                j = uParent;
+            } while (j != 0);
+        }
+        rQueue.m_uHeapSize = uLength;
+    }
+
+    SpatialItemProcessor processor(g_spatialProcessorValue, g_spatialSettings.m_uTrackerTest, g_spatialSettings.m_uSecond,
+                                   in_pCtx->m_pData, g_spatialSettings.m_fProcessorValue, 0.0f, 0.0f);
+    processor.fn_7100B509F0(g_spatialSettings.m_uProcessorValue);
+    processor.fn_7100B50A10(g_spatialSettings.m_uBudget);
+    SpatialItemQueue* pQueue = &m_pQueues->m_queues[m_pQueues->m_uCurrent];
+    uLimit = g_spatialSettings.m_uBudget / m_uNumTasks;
+    if (uLimit < 2)
+        uLimit = 1;
+    processor.fn_7100B4F640(pQueue, in_pCtx, uLimit);
+    for (TUnk_E606C8* pComp = TUnk_E606C8::s_list.m_pLast; pComp; pComp = pComp->m_pPrev)
+        static_cast<TUnk_E60678*>(pComp)->m_bProcessed = 0;
+    m_pQueues->fn_7100B3D700(m_uNumTasks);
+}
