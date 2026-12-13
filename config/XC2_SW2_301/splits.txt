@@ -947,10 +947,13 @@ application/BF2/framework/PadEventImporter.cpp:
 	.data        start:0x00E1F5A0 end:0x00E1F5C0
 
 application/BF2/framework/PadRelay.cpp:
-	.text        start:0x0018DFA0 end:0x0018EE24
+	.text        start:0x0018DFA0 end:0x0018E518
 	.rodata      start:0x00C2FE4C end:0x00C2FEB0
-	.data        start:0x00E1F5C0 end:0x00E1F600
 	.bss         start:0x00F276E8 end:0x00F276F0
+
+application/BF2/framework/PadRelay_710018E520.cpp:
+	.text        start:0x0018E520 end:0x0018EE24
+	.data        start:0x00E1F5C0 end:0x00E1F600
 
 application/BF2/framework/param/param_builder.cpp:
 	.text        start:0x0018EE30 end:0x0018F188
@@ -1777,11 +1780,8 @@ application/BF2/gf/data/gf_bdat_shop.cpp:
 	.data        start:0x00E24860 end:0x00E24A68
 	.bss         start:0x00F2CF68 end:0x00F2D260
 
-unit_71002616A0.cpp:
-	.text        start:0x002616A0 end:0x00261744
-
 application/BF2/gf/data/gf_bdat_unique_motion.cpp:
-	.text        start:0x00261760 end:0x00262978
+	.text        start:0x002616A0 end:0x00262998
 	.rodata      start:0x00C00464 end:0x00C0046B
 	.rodata      start:0x00C04806 end:0x00C0480E
 	.rodata      start:0x00C0CDE5 end:0x00C0CDEC
@@ -1800,9 +1800,6 @@ application/BF2/gf/data/gf_bdat_unique_motion.cpp:
 	.rodata      start:0x00C2C8E5 end:0x00C2C8EE
 	.data        start:0x00E24A68 end:0x00E24B08
 	.bss         start:0x00F2D260 end:0x00F2D268
-
-unit_7100262980.cpp:
-	.text        start:0x00262980 end:0x00262998
 
 application/BF2/gf/data/DataParamAcc.cpp:
 	.text        start:0x002629A0 end:0x00265BF8
@@ -6120,10 +6117,7 @@ unit_7100541770.cpp:
 	.bss         start:0x011B1F40 end:0x011B2050
 
 unit_71005439D0.cpp:
-	.text        start:0x005439D0 end:0x005455E8
-
-unit_71005455F0.cpp:
-	.text        start:0x005455F0 end:0x00545F6C
+	.text        start:0x005439D0 end:0x00545F6C
 
 unit_7100545F70.cpp:
 	.text        start:0x00545F70 end:0x00546098
@@ -6360,10 +6354,7 @@ unit_7100571C60.cpp:
 	.rodata      start:0x00C32278 end:0x00C32410
 
 unit_7100575EA0.cpp:
-	.text        start:0x00575EA0 end:0x005767D0
-
-unit_71005767D0.cpp:
-	.text        start:0x005767D0 end:0x00576BE0
+	.text        start:0x00575EA0 end:0x00576BE0
 	.init_array  start:0x00E169C0 end:0x00E169C8
 	.bss         start:0x011B2250 end:0x011B2270
 
@@ -6947,13 +6938,10 @@ unit_71005B6970.cpp:
 	.text        start:0x005B6970 end:0x005B6974
 
 unit_71005B6980.cpp:
-	.text        start:0x005B6980 end:0x005B9C0C
+	.text        start:0x005B6980 end:0x005B9C90
 	.rodata      start:0x00C32553 end:0x00C32563
-	.data        start:0x00E3FCD0 end:0x00E3FD08
-
-unit_71005B9C10.cpp:
-	.text        start:0x005B9C10 end:0x005B9C90
 	.init_array  start:0x00E16B20 end:0x00E16B28
+	.data        start:0x00E3FCD0 end:0x00E3FD08
 	.bss         start:0x011B2A30 end:0x011B2A70
 
 unit_71005B9C90.cpp:
@@ -7757,13 +7745,7 @@ application/BF2/gf/object/gf_obj_manager.cpp:
 	.bss         start:0x011B3F70 end:0x011B59C0
 
 unit_710062CF80.cpp:
-	.text        start:0x0062CF80 end:0x0062D184
-
-unit_710062D1A0.cpp:
-	.text        start:0x0062D1A0 end:0x0062D300
-
-unit_710062D300.cpp:
-	.text        start:0x0062D300 end:0x0062EB04
+	.text        start:0x0062CF80 end:0x0062EB04
 	.data        start:0x00E43D70 end:0x00E43DB0
 
 unit_710062EB20.cpp:
@@ -8755,18 +8737,9 @@ application/BF2/ui/list/ui_select_obj_list.cpp:
 	.text        start:0x007770B0 end:0x007776E0
 	.data        start:0x00E4E690 end:0x00E4E700
 
-unit_71007776E0.cpp:
-	.text        start:0x007776E0 end:0x00778168
-	.data        start:0x00E4E700 end:0x00E4E720
-
 application/BF2/ui/UIMotionData.cpp:
-	.text        start:0x00778180 end:0x00778888
-
-unit_71007788A0.cpp:
-	.text        start:0x007788A0 end:0x00778AD8
-
-unit_7100778AE0.cpp:
-	.text        start:0x00778AE0 end:0x00778C88
+	.text        start:0x007776E0 end:0x00778C88
+	.data        start:0x00E4E700 end:0x00E4E720
 
 application/BF2/ui/motion/ui_motion_library.cpp:
 	.text        start:0x00778C90 end:0x007792F8
@@ -8867,11 +8840,8 @@ application/BF2/ui/UIShape.cpp:
 	.text        start:0x00780EF0 end:0x00781404
 	.data        start:0x00E4EEE0 end:0x00E4EF28
 
-unit_7100781410.cpp:
-	.text        start:0x00781410 end:0x007815AC
-
 application/BF2/ui/UIShapeParticle.cpp:
-	.text        start:0x007815B0 end:0x00781C0C
+	.text        start:0x00781410 end:0x00781C0C
 	.data        start:0x00E4EF28 end:0x00E4EF70
 
 application/BF2/ui/UIShapeRing.cpp:

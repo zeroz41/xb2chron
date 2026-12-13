@@ -1,7 +1,11 @@
-// The wave battle's hit shape sets (Switch 2 only). The sets' add and remove (fn_71005455F0, fn_7100545720) follow
-// this unit's code in unit_71005455F0's range: they are this file's last functions (the container code they
-// instantiate sits in this unit's range), so they are written here.
+// The wave battle's hit shape sets and pad slot list (Switch 2 only). The sets' add and remove (fn_71005455F0,
+// fn_7100545720) come after the hit world's code, and the pad slot list's code after them: one unit (the vector
+// throw at 0x71005458A0 never returns and its first user is GfWaveBattleHitWorld::fn_71005443A0, so no file starts
+// at 0x71005455F0).
 #include "classes/gf/unit_71005439D0.h"
+#include "classes/gf/unit_71005455F0.h"
+
+#include <algorithm>
 
 #include "classes/gf/GfAllocator.h"
 #include "classes/mm/mtl/IAllocator.h"
@@ -327,6 +331,76 @@ void GfWaveBattleHitShapeSet::fn_7100545720(GfWaveBattleHitShape* shape) {
         return;
     }
     m_pendingRemoves.push_back(shape);
+}
+
+// GfWaveBattlePadSlotList
+
+GfWaveBattlePadSlotList::GfWaveBattlePadSlotList(mm::mtl::IAllocator* allocator)
+    : m_allocator(allocator), m_slots(allocator), m_requested(nullptr), m_direction(0), m_current(nullptr),
+      m_switchListener(nullptr), m_switchOnRemove(false) {}
+
+GfWaveBattlePadSlotList::~GfWaveBattlePadSlotList() {}
+
+void GfWaveBattlePadSlotList::fn_7100545900() {
+    fn_7100545940();
+    for (GfWaveBattlePadSlot* slot : m_slots) {
+        slot->fn_7100546080();
+    }
+}
+
+void GfWaveBattlePadSlotList::fn_7100545A90(GfWaveBattlePadSlot* slot, int direction) {
+    m_requested = slot;
+    m_direction = direction;
+}
+
+GfWaveBattlePadSlot* GfWaveBattlePadSlotList::fn_7100545AA0(int padNo, IGfWaveBattlePadListener* listener, int slot,
+                                                  bool enable) {
+    GfWaveBattlePadSlot* padSlot =
+        new (m_allocator, 16, MM_NEW_FILE, MM_NEW_LINE) GfWaveBattlePadSlot(m_allocator, padNo, slot, listener);
+    if (m_slots.size() <= static_cast<size_t>(slot)) {
+        m_slots.resize(slot + 1);
+    }
+    m_slots[slot] = padSlot;
+    padSlot->fn_7100546010(enable);
+    if (enable) {
+        m_current = padSlot;
+    }
+    return padSlot;
+}
+
+void GfWaveBattlePadSlotList::fn_7100545B80(GfWaveBattlePadSlot*& slot) {
+    auto it = std::find(m_slots.begin(), m_slots.end(), slot);
+    if (it != m_slots.end()) {
+        if (m_switchOnRemove == true && slot->m_enabled == true) {
+            m_requested = slot;
+            m_direction = 1;
+            fn_7100545940();
+        }
+        m_slots.erase(it);
+    }
+    if (slot != nullptr) {
+        delete slot;
+        slot = nullptr;
+    }
+}
+
+int GfWaveBattlePadSlotList::fn_7100545C60() const {
+    if (m_current != nullptr && m_current->m_enabled == true) {
+        return m_current->m_slot;
+    }
+    return -1;
+}
+
+mm::mtl::Vector<int> GfWaveBattlePadSlotList::fn_7100545C90() const {
+    mm::mtl::Vector<int> slots(getAllocator(ALLOCATOR(0)));
+    slots.reserve(m_slots.size());
+    for (GfWaveBattlePadSlot* slot : m_slots) {
+        if (slot->m_isAvailable == true && slot->m_enabled == true) {
+            int index = slot->m_slot;
+            slots.push_back(index);
+        }
+    }
+    return slots;
 }
 
 }  // namespace gf

@@ -23603,7 +23603,7 @@ _ZNKSt3__16vectorIN2mm4Vec3ENS1_3mtl12StlAllocatorIS2_EEE20__throw_length_errorB
 _ZN2gf15StateExecBattle13fn_7100576900EPNS_16GfGameWaveBattleEPN2ai5StateE = .text:0x00576900; // type:function size:0x48 scope:global
 _ZN2gf15StateExecBattle13fn_7100576950EPNS_16GfGameWaveBattleEPN2ai5StateE = .text:0x00576950; // type:function size:0x60 scope:global
 _ZN2gf15StateExecBattle13fn_71005769C0EPNS_16GfGameWaveBattleERKN2fw10UpdateInfoE = .text:0x005769C0; // type:function size:0x1D4 scope:global
-_GLOBAL__sub_I_unit_71005767D0.cpp = .text:0x00576BA0; // type:function size:0x40 scope:local
+_GLOBAL__sub_I_unit_7100575EA0.cpp = .text:0x00576BA0; // type:function size:0x40 scope:local
 _ZN2gf10StateLeave10gevMapjumpENS_3GEVERKNS_19MapjumpCallbackInfoE = .text:0x00576BE0; // type:function size:0x58 scope:global
 _ZThn24_N2gf10StateLeave10gevMapjumpENS_3GEVERKNS_19MapjumpCallbackInfoE = .text:0x00576C40; // type:function size:0x58 scope:global
 _ZN2gf10StateLeaveD2Ev = .text:0x00576CA0; // type:function size:0x4 scope:global
@@ -25081,7 +25081,7 @@ _ZN2gf22GfComPropertyWaveEnemy13fn_71005B9A50Ev = .text:0x005B9A50; // type:func
 fn_71005B9B20 = .text:0x005B9B20; // type:function size:0xD8 scope:global
 _ZNK2gf22GfComPropertyWaveEnemy7getRTTIEv = .text:0x005B9C00; // type:function size:0xC scope:global
 fn_71005B9C10 = .text:0x005B9C10; // type:function size:0x18 scope:global
-fn_71005B9C30 = .text:0x005B9C30; // type:function size:0x60 scope:global
+_GLOBAL__sub_I_unit_71005B6980.cpp = .text:0x005B9C30; // type:function size:0x60 scope:local
 _ZN2gf11TUnk_E3FD08C2Ev = .text:0x005B9C90; // type:function size:0x5C scope:global
 _ZN2gf11TUnk_E3FD08D2Ev = .text:0x005B9CF0; // type:function size:0x40 scope:global
 _ZN2gf11TUnk_E3FD08D0Ev = .text:0x005B9D30; // type:function size:0x30 scope:global
