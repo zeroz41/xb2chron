@@ -585,6 +585,9 @@ public:
     // (bodies not written; roles from the SDK's IAkMixerPluginContext slot order, leads only):
     // fn_7100A82C10: up to three speaker angles of m_pBlock in degrees, the count clamped to 3 (lead: GetSpeakerAngles).
     void fn_7100A82C10(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles, AkReal32& out_fHeightAngle);
+    // fn_7100A82CC0: AK_InvalidParameter for a height angle beyond 90 degrees, else copies in_uNumAngles angles into a
+    // pool-0 block (at least its +0x8C count) and rebuilds the panning (lead: SetSpeakerAngles; not written).
+    AKRESULT fn_7100A82CC0(const AkReal32* in_pfSpeakerAngles, AkUInt32 in_uNumAngles, AkReal32 in_fHeightAngle);
     // fn_7100A81720: AK_Fail for a mask it does not pan (lead: ComputePlanarVBAPGains).
     AKRESULT fn_7100A81720(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
                            AkReal32* out_pVolumes);

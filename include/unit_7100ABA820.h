@@ -143,6 +143,12 @@ struct TUnk_A3FA40 {
     // fn_7100A3CA00 (unit_7100A3BD60): AK_Fail without a sink, else m_panner's speaker angles (lead: the SDK's
     // GetSpeakerAngles; the mixing nodes' mixer-context slot 16 forwards here).
     AKRESULT fn_7100A3CA00(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles, AkReal32& out_fHeightAngle);
+    // fn_7100A3C9B0 (unit_7100A3BD60): AK_InvalidParameter for a zero height angle while m_uValue has bits of
+    // 0xFF9C0000 set, else m_panner's fn_7100A82CC0 (lead: the SDK's SetSpeakerAngles; TUnk_1CA618::fn_71009DD060
+    // calls it).
+    AKRESULT fn_7100A3C9B0(const AkReal32* in_pfSpeakerAngles, AkUInt32 in_uNumAngles, AkReal32 in_fHeightAngle);
+    // fn_7100A3C7A0 (unit_7100A3BD60, 0x208 bytes, not written): fn_7100A404E0 calls it on every device.
+    void fn_7100A3C7A0();
 
     // fn_7100A3D320 (unit_7100A3BD60): when the device has a sink and its +0x2F9 flag is set, hands m_record to the
     // sink's slot 13 (role unproven). fn_7100A9DE40 calls it for every device each frame.
@@ -151,6 +157,9 @@ struct TUnk_A3FA40 {
     // fn_7100A9A820 call on each matching device with their remaining arguments (roles unproven).
     void fn_7100A3DCA0(AkUInt8 in_index);
     void fn_7100A3B730(bool in_bFlag);
+    // fn_7100A3B7E0 (unit_7100A3AE50, 0x56C bytes, not written): fn_7100A40360 calls it on every device with false
+    // and keeps the first result other than AK_Success (argument type and role unproven).
+    AKRESULT fn_7100A3B7E0(bool in_bArg);
     void fn_7100A3DDE0(AkUInt8 in_index, bool in_bValue);
     // fn_7100A3B590 (unit_7100A3AE50): drops m_pCaptureNode and clears m_bCaptureDone (fn_7100A99BA0, fn_7100A9B8A0,
     // fn_7100A9C300, fn_7100A9DA40 call it; roles unproven).
@@ -188,11 +197,21 @@ struct TUnk_A3FA40 {
     // +0x2E8: a mixing node of the device (unit_7100A3AE50's fn_7100A3B4F0 destroys it from pool 5; fn_7100A3B450
     // clears it when it destroys that node; role unproven, the name is not the original's).
     TUnk_E5F2D0* m_pCaptureNode;
-    AkUInt8 pad_2F0[4];
+    // +0x2F0: fn_7100A40400 sets 2 on every device not in state 2 and then wakes the audio manager (role unproven;
+    // the name is not the original's)
+    AkUInt32 m_eDeviceState;
     bool m_bCaptureDone;  // +0x2F4: fn_7100A3B4F0 sets it, fn_7100A3B590 clears it (role unproven)
     // +0x2F5: the sink context's slot 15 (fn_7100A3ADD0) hands it out; slot 16 (fn_7100A3ADE0) wakes the audio thread
     // only when it is set (inferred the SDK's IsPrimary flag; the name is not the original's)
     bool m_bPrimary;
+    AkUInt8 pad_2F6[1];
+    // +0x2F7: fn_7100A3CA30 hands out output id 0 while it is set (role unproven; the name is not the original's)
+    bool m_bNoOutputID;
+    // +0x2F8: the capture of fn_7100A3C430 takes its channel setup from m_record instead of m_uValue while it is set
+    // (role unproven; the name is not the original's)
+    bool m_bRecordConfig;
+    // +0x2F9: fn_7100A3D320 has the sink fill m_record while it is set (role unproven; the name is not the original's)
+    bool m_bSinkRecord;
 };
 
 // The state part of a lower-engine voice (TUnk_E5F870 +0x110, 0x30 bytes) that fn_7100AC7F40 and fn_7100ACA320 take;

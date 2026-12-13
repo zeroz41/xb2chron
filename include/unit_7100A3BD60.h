@@ -2,6 +2,8 @@
 #define UNIT_7100A3BD60_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_7100A02D00.h"  // TUnk_A04380
+#include "nn/os.h"
 
 // Wwise (Audiokinetic) audio output of unit_7100A3BD60 with no symbols (inferred the platform sink): only what other
 // units use so far. The names are proposed, not the original's.
@@ -77,9 +79,9 @@ public:
     virtual bool fn_7100A3ADD0();      // 15 (unit_7100A39CA0): the device's m_bPrimary
     virtual AKRESULT fn_7100A3ADE0();  // 16 (unit_7100A39CA0): wakes the audio thread for a primary device
     virtual AkUInt16 fn_7100A3AE30();  // 17 (unit_7100A39CA0): g_platformInitSettings' +0xE8
-    // 18 (fn_7100A40630, unit_7100A3BD60, not written): hands its arguments, 0 and the device's +0x108 to
-    // fn_7100A76BC0 (argument types unproven).
-    virtual AKRESULT fn_7100A40630(void* in_pArg, AkUInt32 in_uArg1, AkUInt32 in_uArg2, void* in_pArg3);
+    // 18: fn_7100A76BC0 over its arguments with panner key 0 and the device's m_panner (role unproven).
+    virtual AKRESULT fn_7100A40630(const void* in_pSource, AkChannelConfig in_inputConfig,
+                                   AkChannelConfig in_outputConfig, AkReal32* out_pVolumes);
     virtual AkUInt8 fn_7100A3AE40();   // 19 (unit_7100A39CA0): the device's m_ePanningRule
 
 };
@@ -103,7 +105,9 @@ public:
     virtual TUnk_A6C1C0* fn_7100A40710();
     virtual AkUInt32 fn_7100A40720();
     virtual AKRESULT fn_7100A40730(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord);
-    // Slot 15 (fn_7100A40760, as slot 18 above) is not declared yet.
+    // 15: as slot 18 above.
+    virtual AKRESULT fn_7100A40760(const void* in_pSource, AkChannelConfig in_inputConfig,
+                                   AkChannelConfig in_outputConfig, AkReal32* out_pVolumes);
 
 };
 
@@ -130,4 +134,57 @@ TUnk_A3FA40* fn_7100A3FC40(AkUInt64 in_deviceID);
 // fn_7100A3ED80 (0x4D8 bytes; reads g_iAudioWaitTimeMs and g_uOutputState) with a first argument of 0 (8 bytes, not
 // written; fn_7100A22970 tail-calls it; role unproven).
 void fn_7100A3ED70();
+// fn_7100A3ED80 (0x4D8 bytes, not written): fn_7100A3ED70 and fn_7100A40400 call it with 0 (argument type and role
+// unproven).
+void fn_7100A3ED80(bool in_bArg);
+// lbl_71011CB244: whether every device answered fn_7100A3B7E0 with AK_Success at the last fn_7100A40360 (proposed
+// name, role unproven).
+extern bool g_bOutputDevicesOk;
+// lbl_71011CB428 (0x28 bytes): an event fn_7100A40360 signals (proposed name, role unproven).
+extern nn::os::EventType g_outputEvent;
+// Puts every device not in state 2 in state 2 (waking the audio manager's thread while the engine is initialized),
+// runs fn_7100A3ED80, and answers !g_bOutputDevicesOk (TUnk_1CA618 calls it; role unproven).
+bool fn_7100A40400();
+
+// The first device of g_outputDevices whose m_bPrimary is set, or null (fn_71009F1580 and fn_7100A9AE20 call it;
+// role unproven).
+TUnk_A3FA40* fn_7100A3F360();
+// Counts an output request (g_uOutputRequests) and wakes the audio manager's thread, unless rendering offline
+// (role unproven).
+void fn_7100A404A0();
+
+// lbl_7100E9009C (.data, 8 bytes): two floats; fn_7100A404E0 copies the second into the first, fn_7100A40140 stores
+// both (proposed name g_outputGains, roles unproven; the names are not the original's).
+struct TUnk_E9009C {
+    AkReal32 m_fCurrent;
+    AkReal32 m_fNext;
+};
+extern TUnk_E9009C g_outputGains;
+
+// A sink-side buffer holder (table lbl_7100E5BE10: destructor fn_7100A40790, deleting destructor fn_7100A3C420 (a trap:
+// the class is abstract), three pure slots). Its buffer at +0x20 is given back in the destructor. The name is not the
+// original's.
+class TUnk_E5BE10 {
+public:
+    virtual ~TUnk_E5BE10() { m_buffer.fn_7100A04380(); }
+    virtual void fn_7100A3C5B0(AkAudioBuffer* in_pBuffer) = 0;  // slots named after TUnk_E5BE48's bodies
+    virtual bool fn_7100A3C5D0() = 0;
+    virtual void fn_7100A3C5E0() = 0;
+
+    AkUInt64 pad_8[3];
+    TUnk_A04380 m_buffer;  // +0x20 (the name is not the original's)
+};
+
+// The output capture (table lbl_7100E5BE48, 0x58 bytes, constructor fn_7100A3C430): mixes the output into m_buffer
+// and hands it to the capture file m_pCaptureFile (made by the capture manager from a file name, the sample rate,
+// 16 bits, format 1 and the device's channel setup). The names are not the original's.
+class TUnk_E5BE48 : public TUnk_E5BE10 {
+public:
+    ~TUnk_E5BE48() override;                              // fn_7100A3C520 (D0 fn_7100A3C580)
+    void fn_7100A3C5B0(AkAudioBuffer* in_pBuffer) override;  // mixes in_pBuffer into m_buffer
+    bool fn_7100A3C5D0() override;  // whether a capture file is open
+    void fn_7100A3C5E0() override;  // (not written) passes m_buffer's samples on
+
+    void* m_pCaptureFile;  // +0x50: closed by fn_7100A039A0 (role unproven; the name is not the original's)
+};
 #endif
