@@ -14,6 +14,7 @@
 // modulators; their contexts are unit_7100A31FE0's TUnk_E5B720 family, made from kinds 0, 1 and 2 the same way).
 
 class TUnk_E5B720;
+class TUnk_SwitchAware;  // unit_710097EF80.h
 
 // A value kept per game-object key (the +0x58 tree of TUnk_E5B5A0): five levels keyed by the key's object (64 bits),
 // playing id, target id, channel and note, then leaves keyed by a pointer (the fields of TUnk_SwitchRtpcKey; lead: the
@@ -42,6 +43,49 @@ struct TUnk_E5B5A0LastNode {
         }
         io_key.SetAny();
         return m_bValueSet ? &m_value : 0;
+    }
+
+    // The leaf's value for the key exactly; io_ppParent gets this node's own value when it is set, out_pbHasChildren
+    // whether it has leaves for the wildcard key, false for a leaf key. Null when there is none (inlined into
+    // fn_7100A32160).
+    TValue* GetExact(SearchKey& in_key, TValue** io_ppParent, bool* out_pbHasChildren) {
+        if (in_key.IsAny()) {
+            if (out_pbHasChildren) {
+                *out_pbHasChildren = m_children.m_length != 0;
+            }
+            // A named local (-g), as in Get.
+            TValue* pValue = &m_value;
+            return m_bValueSet ? pValue : 0;
+        }
+        if (io_ppParent && m_bValueSet) {
+            *io_ppParent = &m_value;
+        }
+        if (out_pbHasChildren) {
+            *out_pbHasChildren = false;
+        }
+        TUnk_E5B5A0Leaf<TLeafKey, TValue>* pLeaf = m_children.Exists(in_key.m_key);
+        return pLeaf ? &pLeaf->m_value : 0;
+    }
+
+    // Drops the leaf for the key (the leaves' block goes when none is left), or with the wildcard key clears this
+    // node's own value; whether there was one. Inlined into fn_7100A316C0.
+    bool Unset(SearchKey& in_key) {
+        if (in_key.IsAny()) {
+            bool bWasSet = m_bValueSet;
+            m_bValueSet = false;
+            return bWasSet;
+        }
+        bool bFound;
+        TUnk_E5B5A0Leaf<TLeafKey, TValue>* pLeaf = m_children.BinarySearch(in_key.m_key, bFound);
+        if (bFound) {
+            typename AkNodeGrowArray<TUnk_E5B5A0Leaf<TLeafKey, TValue> >::Iterator it;
+            it.pItem = pLeaf;
+            m_children.Erase(it);
+        }
+        if (m_children.m_length == 0) {
+            m_children.term();
+        }
+        return bFound;
     }
 
     void Term() {
@@ -84,7 +128,50 @@ struct TUnk_E5B5A0Node {
         return m_bValueSet ? pValue : 0;
     }
 
-    // Terms the children from the last one, gives their block back and clears the value.
+    // The value kept for the key exactly (no wildcard retry): io_ppParent gets the deepest set value above the
+    // answering node, out_pbHasChildren (wildcard key) whether that node has children. Null when there is none
+    // (fn_7100A2CFC0 root; fn_7100A31FE0 / fn_7100A32160 the target and channel levels).
+    TValue* GetExact(SearchKey& in_key, TValue** io_ppParent, bool* out_pbHasChildren) {
+        if (in_key.IsAny()) {
+            if (out_pbHasChildren) {
+                *out_pbHasChildren = m_children.m_length != 0;
+            }
+            // A named local (-g), as in Get.
+            TValue* pValue = &m_value;
+            return m_bValueSet ? pValue : 0;
+        }
+        if (io_ppParent && m_bValueSet) {
+            *io_ppParent = &m_value;
+        }
+        TChild* pChild = m_children.Exists(in_key.m_key);
+        if (!pChild) {
+            return 0;
+        }
+        return pChild->GetExact(in_key.m_next, io_ppParent, out_pbHasChildren);
+    }
+
+    // Clears the value for the key: the child for the key's field answers, and goes (termed, taken out) when it is
+    // left with no value and no children; with no such child, or the wildcard key, this node's own value is cleared.
+    // Whether a value was set (fn_7100A2CAE0 root, fn_7100A31220 / fn_7100A313C0 / fn_7100A31540 / fn_7100A316C0
+    // levels).
+    bool Unset(SearchKey& in_key) {
+        bool bWasSet;
+        TChild* pChild = in_key.IsAny() ? 0 : m_children.Exists(in_key.m_key);
+        if (pChild) {
+            bWasSet = pChild->Unset(in_key.m_next);
+            if (!pChild->m_bValueSet && pChild->m_children.m_length == 0) {
+                pChild->Term();
+                m_children.Unset(in_key.m_key);
+            }
+        } else {
+            bWasSet = m_bValueSet;
+            m_bValueSet = false;
+        }
+        return bWasSet;
+    }
+
+    // Terms the children from the last one, gives their block back and clears the value (fn_7100A2EF40 object level,
+    // fn_7100A2F100 target level).
     void Term() {
         for (AkInt32 i = (AkInt32)m_children.m_length - 1; i >= 0; --i) {
             m_children.m_items[i].Term();
@@ -156,19 +243,54 @@ struct TUnk_E5B5A0Range {
     AkReal32 m_fMax;
 };
 
-// One entry of TUnk_E5B5A0's +0x18 and +0x30 lists (0x10 bytes: an object called through its slot 0, then a state
-// byte; fn_7100A2C380). Not recovered.
+// One entry of a TUnk_E5B5A0List (0x10 bytes): a subscriber and a state byte. Equal when the subscriber is: the
+// searches (fn_7100A2BF40, fn_7100A2C220, fn_7100A2CDE0) compare the pointer only. The user-provided constructor
+// (it zeroes both: fn_7100A2CDE0, fn_7100A19700) makes copies move the 9 data bytes, not 16. Role names.
+template <typename T>
 struct TUnk_E5B5A0ListItem {
-    AkUInt8 pad_0[0x10];
+    TUnk_E5B5A0ListItem() : m_pSubscriber(0), m_eState(0) {}
+    bool operator==(const TUnk_E5B5A0ListItem& in_rOther) const { return m_pSubscriber == in_rOther.m_pSubscriber; }
+
+    T* m_pSubscriber;  // +0x0
+    AkUInt8 m_eState;  // +0x8: the list's m_uFlags >> 2 when it was added (role unproven)
 };
 
-// A list with a flag byte (0x18 bytes; fn_7100A2C380 counts in the flag byte's upper bits). Role names.
+// What TUnk_E5B5A0's +0x30 list holds: fn_7100A2C380 calls their slot 0 with (the modulator's id as a group of type 4,
+// an argument, two float pointers). Not recovered.
+class TUnk_E5B5A0Listener;
+
+// A subscriber list with a flag byte (0x18 bytes; fn_7100A2C380 counts in the flag byte's upper bits): the
+// modulator's +0x18 and +0x30 lists and each context's +0x48 one. Role names.
+template <typename T>
 struct TUnk_E5B5A0List {
     TUnk_E5B5A0List() : m_uFlags(0) {}
     ~TUnk_E5B5A0List() { m_items.term(); }
 
-    AkNodeArray<TUnk_E5B5A0ListItem> m_items;  // +0x0
-    AkUInt8 m_uFlags;                          // +0x10 (role unproven)
+    // Adds in_pSubscriber unless it is listed, with the state from the flags; AK_InsufficientMemory when the array
+    // cannot grow (inlined into both branches of fn_7100A2BF40).
+    AKRESULT Add(T* in_pSubscriber) {
+        TUnk_E5B5A0ListItem<T> item;
+        item.m_pSubscriber = in_pSubscriber;
+        if (m_items.FindEx(item) == m_items.EndIt()) {
+            item.m_eState = m_uFlags >> 2;
+            if (!m_items.AddLast(item)) {
+                return AK_InsufficientMemory;
+            }
+        }
+        return AK_Success;
+    }
+    // Takes in_pSubscriber out when it is listed (the last entry moves into its place; fn_7100A2C220).
+    void Remove(T* in_pSubscriber) {
+        TUnk_E5B5A0ListItem<T> item;
+        item.m_pSubscriber = in_pSubscriber;
+        typename AkNodeArray<TUnk_E5B5A0ListItem<T> >::Iterator it = m_items.FindEx(item);
+        if (it != m_items.EndIt()) {
+            m_items.EraseSwap(it);
+        }
+    }
+
+    AkNodeArray<TUnk_E5B5A0ListItem<T> > m_items;  // +0x0
+    AkUInt8 m_uFlags;                             // +0x10 (role unproven)
 };
 
 // table lbl_7100E5B5A0 (abstract: D0 fn_7100A2BB20 traps; destructor fn_7100A2EDE0): an index-6 object of 0x98 bytes
@@ -198,6 +320,19 @@ public:
     // The value of the context kept for the key (its m_fValue; the key is narrowed to the level that answered), 0 and
     // false when there is none (fn_7100A2C460; the switch manager's fn_7100A15060 passes its key copy).
     bool fn_7100A2C460(TUnk_SwitchRtpcKey& io_key, AkReal32& out_fValue);
+    // Widens the key to the scope (0 voice, 1 note or playing instance, 2 game object, 3 global; role names): each
+    // scope from io_eScope on clears its fields, and an empty voice / note-and-playing / object field moves the scope
+    // up. Defined here (inlined into fn_7100A2C4C0); the context's constructor fn_7100A323E0 calls it.
+    static void fn_7100A2C8D0(AkInt32& io_eScope, TUnk_SwitchRtpcKey& io_key);
+    // Subscribes in_pSubscriber: to the context kept for its key, else to m_listA (once); AK_InsufficientMemory when
+    // the list cannot grow (the switch manager's fn_7100A144C0 calls it).
+    AKRESULT fn_7100A2BF40(TUnk_SwitchAware* in_pSubscriber);
+    // Takes in_pSubscriber out of the list fn_7100A2BF40 would put it in (TUnk_SwitchMgr::fn_7100A14860 calls it).
+    AKRESULT fn_7100A2C220(TUnk_SwitchAware* in_pSubscriber);
+    // Drops the context kept for in_pCtx's key: its subscribers move to the nearest set context above it (else
+    // m_listA), the tree forgets the key, the render hook hears of it and the context loses a reference (deleted at
+    // 0). Called by fn_7100A32560.
+    void fn_7100A2CDE0(TUnk_E5B720* in_pCtx);
 
     // Slot 6 (fn_7100A2BB30): takes two property blocks from bank data, then the rest (fn_7100A2BC80). Not written.
     virtual AKRESULT fn_7100A2BB30();
@@ -207,8 +342,10 @@ public:
     // Slot 9: whether in_pTrigger starts the modulation for the class's scope (property 0x10, 1 by default).
     virtual bool fn_7100A2DD10(const TUnk_E5B5A0Trigger& in_trigger) = 0;
 
-    TUnk_E5B5A0List m_listA;                      // +0x18 (role unproven)
-    TUnk_E5B5A0List m_listB;                      // +0x30 (role unproven)
+    // +0x18: the switch-aware subscribers with no context for their key (fn_7100A2BF40 adds, fn_7100A2C220 takes out;
+    // a context's subscribers move here when it goes; role unproven)
+    TUnk_E5B5A0List<TUnk_SwitchAware> m_listA;
+    TUnk_E5B5A0List<TUnk_E5B5A0Listener> m_listB;  // +0x30 (role unproven)
     TUnk_A6AAE0 m_rtpcs;                          // +0x48 (role unproven)
     TUnk_E5B5A0Tree m_ctxs;                       // +0x58: a value per game-object key (role unproven)
     TUnk_E5B5A0Props<AkInt32> m_props;            // +0x80 (role unproven)

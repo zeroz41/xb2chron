@@ -7,6 +7,7 @@
 
 #include <new>
 #include "AK/Tools/NX/AkPlatformFuncs.h"  // AkMemMove (AkNodeArray::Erase)
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew (AkNodeArray::AddLast)
 #include "unit_7100A66EA0.h"
 #include "unit_7100A6C1C0.h"
 #include "unit_7100A867D0.h"  // TUnk_E5E320
@@ -32,15 +33,16 @@ struct AkNodeArray {
     // allocates one and moves the items over by assignment); pool 0. The name is not the original's.
     bool GrowArray(AkUInt32 in_uGrowBy) {
         AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
+        size_t cbNewSize = sizeof(T) * uNewReserve;
         T* pNewItems;
         if (m_items) {
-            pNewItems = static_cast<T*>(fn_710096C390(0, m_items, sizeof(T) * uNewReserve));
+            pNewItems = static_cast<T*>(fn_710096C390(0, m_items, cbNewSize));
             if (!pNewItems) {
                 return false;
             }
         } else {
             AkUInt32 cItems = m_length;
-            pNewItems = static_cast<T*>(fn_710096C370(0, sizeof(T) * uNewReserve));
+            pNewItems = static_cast<T*>(fn_710096C370(0, cbNewSize));
             if (!pNewItems) {
                 return false;
             }
@@ -56,6 +58,30 @@ struct AkNodeArray {
         m_items = pNewItems;
         m_reserved = uNewReserve;
         return true;
+    }
+    // By half the reserve, at least one item (the SDK's AkArray::GrowArray() role with the proportional policy; out of
+    // line for the modulator's subscriber lists: fn_7100A19700).
+    bool GrowArray() { return GrowArray(m_reserved == 0 ? 1 : m_reserved + (m_reserved >> 1)); }
+    // A default-built item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role).
+    T* AddLast() {
+        AkUInt32 cItems = m_length;
+        if (cItems >= m_reserved && !GrowArray()) {
+            return 0;
+        }
+        if (cItems < m_reserved) {
+            T* pEnd = m_items + m_length++;
+            AkPlacementNew(pEnd) T;
+            return pEnd;
+        }
+        return 0;
+    }
+    // A copy of in_rItem at the end, null when the array cannot grow.
+    T* AddLast(const T& in_rItem) {
+        T* pItem = AddLast();
+        if (pItem) {
+            *pItem = in_rItem;
+        }
+        return pItem;
     }
 
     // A position in the array (the SDK's AkArray::Iterator role). Erase takes it by reference: with a T* by value the
@@ -92,6 +118,24 @@ struct AkNodeArray {
         }
         m_length--;
         return in_rIter;
+    }
+    // Removes the item by moving the last one into its place (the SDK's AkArray::EraseSwap role); the iterator stays.
+    Iterator EraseSwap(Iterator& in_rIter) {
+        if (in_rIter.pItem < m_items + m_length - 1) {
+            *in_rIter.pItem = Last();
+        }
+        --m_length;
+        return in_rIter;
+    }
+    // The first item equal to in_item, else EndIt() (the SDK's AkArray::FindEx role).
+    Iterator FindEx(const T& in_item) const {
+        Iterator it = BeginIt();
+        for (Iterator itEnd = EndIt(); it != itEnd; ++it) {
+            if (*it == in_item) {
+                break;
+            }
+        }
+        return it;
     }
     // Removes the first item equal to in_item: AK_Fail when there is none (the SDK's AkArray::Remove role). The erase
     // sits in the search loop: TUnk_E59980's destructor goes from the match straight to the memmove.

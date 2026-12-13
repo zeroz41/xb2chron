@@ -4,12 +4,12 @@
 #include "AK/SoundEngine/Common/AkIndexable.h"
 #include "unit_71009CF7B0.h"
 #include "unit_7100A13620.h"
+#include "unit_7100A2B760.h"  // TUnk_E5B5A0List
 
 // Wwise (Audiokinetic) 2024.1 switch watchers of unit_7100A31FE0 with no symbols or RTTI: known by their tables only
 // (lbl_7100E5B720 and its three derived tables, all made by the factory fn_7100A322C0 from a kind 0, 1 or 2). The
 // names are not the original's.
 
-struct TUnk_E5B720Item;   // what the +0x48 array holds (not recovered)
 struct TUnk_E5B720Entry;  // what the +0x90 array holds (fn_7100A6B5C0 adds to it; not recovered)
 
 // What +0xA8 points to (only its +0x8 and +0xC are read; type not recovered, the names are not the original's).
@@ -34,7 +34,6 @@ public:
     virtual ~TUnk_E5B720() {
         m_pNode->Release();
         m_entries.term();
-        m_items.term();
     }
     // Slot 1: fn_7100A32F00 (not written).
     void fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC, const AkUInt32* in_pValue) override;
@@ -48,10 +47,12 @@ public:
     virtual void fn_7100A33370() = 0;                 // slot 8: sets m_uFrames
     virtual void fn_7100A33610() = 0;                 // slot 9
 
-    AkNodeArray<TUnk_E5B720Item*> m_items;  // +0x48 (role unproven)
+    // +0x48: the switch-aware subscribers of its key (the modulator's fn_7100A2BF40 adds them; when the context goes
+    // fn_7100A2CDE0 moves them up; role unproven)
+    TUnk_E5B5A0List<TUnk_SwitchAware> m_subscribers;
 
 private:
-    AkUInt8 pad_58[0x10];
+    AkUInt8 pad_60[0x8];
 
 public:
     TUnk_A1F340* m_pNode;  // +0x68: the node it watches for (reference counted; its class not recovered)
@@ -73,10 +74,7 @@ public:
     AkUInt32 m_uReleaseStart;
     AkUInt32 m_uElapsed;  // +0xB8: slot 5 adds the frames (role unproven)
 
-private:
-    AkUInt8 pad_BC[0x4];
-
-public:
+    AkInt32 m_iRefCount;  // +0xBC: the modulator's fn_7100A2CDE0 drops one and deletes it at 0 (role unproven)
     AkInt32 m_iPointValue;  // +0xC0: slot 5 copies the point's unless it is -1 (role unproven)
     AkInt32 m_eState;       // +0xC4: the constructor's third argument; slot 5 runs in state 3 (role unproven)
     AkReal32 m_fOutput;     // +0xC8: the output (slot 5 copies the point's; TUnk_E5B780's slot 9 produces it)

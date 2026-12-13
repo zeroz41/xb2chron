@@ -10,6 +10,7 @@ class TUnk_E54410;
 class TUnk_A6AAE0;
 struct TUnk_9FA500Record;
 class TUnk_A39CA0;
+struct TUnk_SwitchRtpcKey;  // unit_7100A13620.h
 
 // What fn_7100A34460 takes first (0x18 bytes, built in place by its callers): the node, the part of it (or of its
 // layer) that holds the entries, and a kind (0 from the node root's slot 46 and the layer container's, 2 from the
@@ -29,6 +30,9 @@ class TUnk_1CA668 {
 public:
     void fn_7100A34B80();  // passes g_uNumSamplesPerFrame to fn_7100A35840 (the ProcessAllCommands job)
     void fn_7100A34BA0();  // forwards to fn_7100A36B00 (the EndRender job)
+    // Empty (fn_7100A34EA0 is a bare return): the modulator's fn_7100A2CDE0 calls it with its id, the dropped
+    // context's key and a null third argument (type not recovered).
+    void fn_7100A34EA0(AkUInt32 in_id, TUnk_SwitchRtpcKey* in_pKey, const void* in_pUnused);
     // Hands in_params to in_pEntries' entries for in_subscriber (0x9C bytes, not written; the node root's slot 46,
     // the bus's and the layer container's call it; lead, inferred: the SDK's CAkModulatorMgr::Trigger).
     void fn_7100A34460(const TUnk_A34460Subscriber& in_subscriber, TUnk_A6AAE0* in_pEntries,
