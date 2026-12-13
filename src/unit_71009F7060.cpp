@@ -5,6 +5,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_71009F3A30.h"
 #include "unit_7100A987D0.h"
+#include "AK/SoundEngine/unit_7100B66060.h"  // TUnk_E614D0
 
 TUnk_E58FB0::TUnk_E58FB0() {}
 
@@ -46,6 +47,135 @@ AkUInt32 TUnk_9DA4A0::fn_7100A083D0() {
 
 void TUnk_9DA4A0::fn_7100A08420() {
     fn_7100A1F340(this, 5);
+}
+
+TUnk_9F8B00::TUnk_9F8B00()
+    : m_uCurBuffer(0), m_uBufferSize(0), m_pBufferAlloc(NULL), m_uBlockSize(0), m_pTempData(NULL), m_pStream(NULL),
+      m_fThroughput(1048.576f), m_priority(50) {
+    m_pInMemory = NULL;
+    m_pBuffers[0] = NULL;
+    m_pBuffers[1] = NULL;
+    m_pReadPtr = NULL;
+    m_uSizeAvail[0] = 0;
+    m_uSizeAvail[1] = 0;
+}
+
+void TUnk_9F8B00::fn_71009F8B30() {
+    if (m_pStream) {
+        m_pStream->fn_7100B63610();
+        m_pStream = NULL;
+    }
+    m_pInMemory = NULL;
+    m_pBuffers[0] = NULL;
+    m_pBuffers[1] = NULL;
+    m_pReadPtr = NULL;
+    m_uSizeAvail[0] = 0;
+    m_uSizeAvail[1] = 0;
+    if (m_pBufferAlloc) {
+        fn_710096C3B0(0, m_pBufferAlloc);
+        m_pBufferAlloc = NULL;
+    }
+}
+
+TUnk_9F8B00::~TUnk_9F8B00() {
+    fn_71009F8B30();
+}
+
+AKRESULT TUnk_9F8B00::fn_71009F8BF0(const AkUInt8* in_pInMemoryFile, AkUInt32 in_uFileSize) {
+    m_pInMemory = in_pInMemoryFile;
+    m_uSizeAvail[0] = in_uFileSize;
+    m_uCurBuffer = 0;
+    return AK_Success;
+}
+
+const void* TUnk_9F8B00::fn_71009F8DC0(AkUInt32 in_uSize) {
+    AkUInt32 uAvail = m_uSizeAvail[m_uCurBuffer];
+    if (in_uSize <= uAvail) {
+        m_uSizeAvail[m_uCurBuffer] = uAvail - in_uSize;
+        const AkUInt8* pData;
+        if (m_pInMemory) {
+            pData = m_pInMemory;
+            m_pInMemory += in_uSize;
+        } else {
+            pData = m_pReadPtr;
+            m_pReadPtr += in_uSize;
+        }
+        return pData;
+    }
+    AkUInt32 uMisalign = uAvail & 0x1F;
+    m_pTempData = (AkUInt8*)fn_710096C380(0, uMisalign ? in_uSize + 0x1F : in_uSize, 0x20);
+    if (m_pTempData) {
+        AkUInt8* pData = m_pTempData + (uMisalign ? 0x20 - uMisalign : 0);
+        AkUInt32 uRead;
+        if (fn_71009F8EE0(pData, in_uSize, uRead, (AkUInt32)-1) == AK_Success && uRead == in_uSize) {
+            return pData;
+        }
+        fn_710096C3B0(0, m_pTempData);
+        m_pTempData = NULL;
+    }
+    return NULL;
+}
+
+void TUnk_9F8B00::fn_71009F91B0() {
+    if (m_pTempData) {
+        fn_710096C3B0(0, m_pTempData);
+        m_pTempData = NULL;
+    }
+}
+
+AKRESULT TUnk_9F8B00::fn_71009F91F0(void* in_pBuffer, AkUInt32 in_uSize) {
+    AkUInt32 uRead = 0;
+    AKRESULT eResult = fn_71009F8EE0(in_pBuffer, in_uSize, uRead, (AkUInt32)-1);
+    if (eResult == AK_Success && uRead != in_uSize) {
+        eResult = AK_BankReadError;
+    }
+    return eResult;
+}
+
+AKRESULT TUnk_9F8B00::fn_71009F9240(AkUInt32 in_uSize, AkUInt32& out_uSkipped) {
+    AKRESULT eResult = AK_Success;
+    AkUInt32 uSkipped = 0;
+    AkUInt32 uLeft = in_uSize;
+    while (uSkipped < in_uSize) {
+        AkUInt32 uAvail = m_uSizeAvail[m_uCurBuffer];
+        if (uAvail) {
+            AkUInt32 uStep = uAvail < uLeft ? uAvail : uLeft;
+            if (m_pInMemory) {
+                m_pInMemory += uStep;
+            } else {
+                m_pReadPtr += uStep;
+            }
+            uSkipped += uStep;
+            uLeft -= uStep;
+            m_uSizeAvail[m_uCurBuffer] -= uStep;
+        } else {
+            if (!m_pStream) {
+                break;
+            }
+            if (m_pStream->fn_7100B67390() == TUnk_StmStatusError) {
+                eResult = AK_BankReadError;
+                break;
+            }
+            AkUInt32 uOther = m_uCurBuffer == 0;
+            if (m_uSizeAvail[uOther]) {
+                m_uCurBuffer = uOther;
+                m_pReadPtr = m_pBuffers[uOther];
+            } else {
+                if (m_pStream->fn_7100B66B00(uLeft, TUnk_MoveCurrent) != AK_Success) {
+                    eResult = AK_BankReadError;
+                    break;
+                }
+                uSkipped += uLeft;
+                uLeft = 0;
+            }
+        }
+    }
+    out_uSkipped = uSkipped;
+    return eResult;
+}
+
+void TUnk_9F8B00::fn_71009F9380(TUnk_StreamInfo& out_info) {
+    m_pStream->fn_7100B669C0(out_info);
 }
 
 void TUnk_9FA300::fn_71009FA300() {

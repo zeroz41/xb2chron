@@ -50,7 +50,11 @@ struct TUnk_1CA690 {
     // +0x65: the engine performs on its own audio thread (fn_71009DCA00 wakes it, else performs in the caller;
     // fn_71009E3800 stops it; inferred bUseLEngineThread)
     bool bUseAudioThread;
-    AkUInt8 pad_66[0x4A];
+    AkUInt8 pad_66[0x22];
+    // +0x88: the least bytes of each half of the bank reader's read buffer (TUnk_9F8B00 allocates twice the larger
+    // of it and the stream's block size; inferred uBankReadBufferSize)
+    AkUInt32 uBankReadBufferSize;
+    AkUInt8 pad_8C[0x24];
 };
 
 // The engine's platform init settings (0xF8 bytes; inferred AkPlatformInitSettings): only the fields read so far.
@@ -274,14 +278,48 @@ public:
 // The bank manager's bank reader at +0x8 (0x58 bytes; unit_71009F7060: constructor fn_71009F8B00, tear-down
 // fn_71009F8B30, destructor fn_71009F8B90). Inferred the SDK's CAkBankReader (its defaults: throughput 1048.576
 // kB/ms, priority 50); the names are not the original's.
+struct TUnk_StreamInfo;  // AK/SoundEngine/unit_7100B66060.h
+// It reads a file through a standard stream into two halves of one buffer (one is filled while the other is read), or
+// a bank already in memory. Field names are roles (inferred from the SDK), not the original's.
 class TUnk_9F8B00 {
 public:
     TUnk_9F8B00();
     ~TUnk_9F8B00();
+    // Destroys the stream, forgets the data and frees the read buffer (inferred Term).
     void fn_71009F8B30();
+    // Opens a bank file by name, else by id (the id also goes in the flags), and starts its buffers at
+    // in_uFileOffset (inferred SetFile): AK_InvalidParameter for a name too long, AK_Fail for a stream without a
+    // block size. Not written yet.
+    AKRESULT fn_71009F8C10(const char* in_pszFileName, AkUInt32 in_fileID, AkUInt32 in_uFileOffset,
+                           AkUInt32 in_codecID, void* in_pCookie, bool in_bIsLanguageSpecific);
+    // Reads a bank already in memory (inferred SetFile from memory): AK_Success.
+    AKRESULT fn_71009F8BF0(const AkUInt8* in_pInMemoryFile, AkUInt32 in_uFileSize);
+    // Hands out in_uSize bytes: in place when they are buffered, else read into m_pTempData (inferred GetData).
+    const void* fn_71009F8DC0(AkUInt32 in_uSize);
+    // Reads in_uSize bytes into in_pBuffer, first moving the stream to in_uFileOffset unless it is -1 (and
+    // restarting the buffers); the bytes read out (inferred FillData). Not written yet.
+    AKRESULT fn_71009F8EE0(void* in_pBuffer, AkUInt32 in_uSize, AkUInt32& out_uRead, AkUInt32 in_uFileOffset);
+    // Frees what fn_71009F8DC0 read into m_pTempData (inferred ReleaseData).
+    void fn_71009F91B0();
+    // fn_71009F8EE0 without a seek: AK_BankReadError when fewer bytes came (inferred FillDataEx).
+    AKRESULT fn_71009F91F0(void* in_pBuffer, AkUInt32 in_uSize);
+    // Skips in_uSize bytes, the bytes skipped out (inferred Skip).
+    AKRESULT fn_71009F9240(AkUInt32 in_uSize, AkUInt32& out_uSkipped);
+    // The stream's info (the bank manager reads the file size from it; inferred GetStreamInfo).
+    void fn_71009F9380(TUnk_StreamInfo& out_info);
 
-private:
-    AkUInt8 pad_0[0x58];
+    AkUInt8* m_pBuffers[2];      // +0x0: the halves of m_pBufferAlloc
+    AkUInt8* m_pReadPtr;         // +0x10: the next byte to hand out from the current half
+    AkUInt32 m_uSizeAvail[2];    // +0x18: the bytes left in each half
+    AkUInt32 m_uCurBuffer;       // +0x20: the half being read (0 or 1)
+    AkUInt32 m_uBufferSize;      // +0x24: the size of a half
+    AkUInt8* m_pBufferAlloc;     // +0x28: both halves (pool 0, 32-byte aligned)
+    AkUInt32 m_uBlockSize;       // +0x30: the stream's block size
+    AkUInt8* m_pTempData;        // +0x38: fn_71009F8DC0's copy when the data straddles the halves
+    TUnk_E614D0* m_pStream;      // +0x40
+    AkReal32 m_fThroughput;      // +0x48: 1048.576 (bytes per ms)
+    AkUInt8 m_priority;          // +0x4C: 50
+    const AkUInt8* m_pInMemory;  // +0x50: the bank in memory, else null
 };
 
 // What a bank command reports to (16 bytes the bank manager's slot 0 copies): a callback and its cookie. The callback
