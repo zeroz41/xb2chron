@@ -655,15 +655,18 @@ class SpatialNodeOwner;
 SpatialBox fn_7100B112F0(SpatialVec3f in_axisX, SpatialVec3f in_axisY, SpatialVec3f in_axisZ, SpatialVec3d in_center,
                          SpatialVec3f in_halfExtents);
 
+// A pool-11 object a SpatialOwnerEntries lists (declared in TUnk_E60558.h; role name, not the original's).
+struct SpatialOwnerEntry;
+
 // What a SpatialNodeOwner keeps at +0x88 (role name, not the original's; TUnk_E60558.cpp holds its code): an array of
-// pointers to pool-11 objects.
+// pointers to pool-11 objects (the array block from pool 9).
 class SpatialOwnerEntries {
 public:
-    // Frees every entry's pool-9 array and task slot (+0x50) and gives the entry back to pool 11; the length stays.
+    // Frees every entry's pool-9 array and task slot (+0x50), gives the entry back to pool 11, then frees the array.
     void fn_7100B00140();
 
 private:
-    unsigned char pad_0[0x28];
+    SpatialPodArray<SpatialOwnerEntry*, 9> m_entries;  // the name is not the original's
 };
 
 // Something that joins owners (role name, not the original's): m_owners (+0x58, length +0x60) lists them; an owner
@@ -707,10 +710,36 @@ struct SpatialNodeShape {
     SpatialVec3f m_halfExtents;
     unsigned char pad_48[0x10];
     SpatialPodArray<SpatialNodeOwner*> m_owners;  // +0x58 (the name is not the original's)
-    unsigned char pad_68[0xAA8];
+    unsigned char pad_68[0x8];
+    unsigned long long m_id;  // +0x70: the id fn_7100B044A0 looks shapes up by (role unproven; not the original's name)
+    unsigned char pad_78[0xA68];
+    bool m_bEnabled;  // +0xAE0: a path passes only while every shape on it has it (fn_7100AFBA00; role unproven)
+    unsigned char pad_AE1[0x2F];
     // +0xB10: a second box of the same shape (fn_7100AEBC30 takes closest points on it; m_axes[2] is the normal
     // fn_7100AECD00 / fn_7100AED570 use). Role unproven; the name is not the original's.
     SpatialOrientedBox m_openingBox;
+};
+
+// What fn_7100B01C40 / fn_7100B01E20 work for (not read yet; role name, not the original's).
+struct SpatialVisitContext;
+
+// A path through up to eight shapes and the owners after them (role name, not the original's; inferred: a
+// portal/room path): m_owners[m_uCount - 1] is where it ends. TUnk_E60558.cpp's unit holds its functions.
+struct SpatialRoomPath {
+    // Whether the path ends in the tree whose root owner has id in_rootKey.
+    bool fn_7100AFB9B0(unsigned long long in_rootKey);
+    // Whether every shape on the path has m_bEnabled (true for an empty path).
+    bool fn_7100AFBA00();
+
+    SpatialNodeShape* m_shapes[8];
+    SpatialNodeOwner* m_owners[8];
+    unsigned int m_uCount;
+};
+
+// A 4-byte value fn_7100B09140 hands down a subtree by value (a one-field struct: passed as one, it keeps the node
+// in x19 and the value in w20 where a plain integer swaps them). Role name, not the original's.
+struct SpatialTreeValue {
+    unsigned int m_uValue;
 };
 
 // A node of a tree of SpatialNodeOwner objects, held at +0xB0 of its owner (role name, not the original's; no table,
@@ -749,6 +778,17 @@ public:
     void fn_7100B10580();
     // Marks the root dirty.
     void fn_7100B10E60();
+    // The functions below are in TUnk_E60558.cpp's unit (recursive walks over the subtree; roles read from their code).
+    // io_bFound |= whether in_key is an owner's m_key or an id one of its shapes knows (fn_7100AEC640).
+    void fn_7100B04560(bool& io_bFound, const unsigned long long& in_key);
+    // io_fSpan = the largest of io_fSpan and every owner's m_fSpan.
+    void fn_7100B088C0(float& io_fSpan);
+    // Sets every owner's m_treeValue to in_value.
+    void fn_7100B09140(SpatialTreeValue in_value);
+    // Visits (fn_7100B01C40) every owner of the subtree but in_pSkip.
+    void fn_7100B01DA0(SpatialVisitContext* io_pCtx, const SpatialNodeOwner* in_pSkip) const;
+    // Visits (fn_7100B01C40) every owner of the subtree.
+    void fn_7100B020A0(SpatialVisitContext* io_pCtx) const;
 
     SpatialNodeOwner* m_owner;
     SpatialGraphNode* m_parent;
@@ -764,14 +804,47 @@ class SpatialNodeOwner {
 public:
     // The key of its node's root owner (TUnk_E60558.cpp's unit; 8 bytes: a tail call to m_node.fn_7100B106A0()).
     unsigned long long fn_7100B01120();
+    // The functions below are in TUnk_E60558.cpp's unit (roles read from their code; the names stay fn_<addr>).
+    bool fn_7100B01110();  // m_bActive
+    // The shape with m_id in_id among the shapes its root reads (fn_7100B107F0), or null.
+    SpatialNodeShape* fn_7100B044A0(unsigned long long in_id);
+    // Whether in_key is the id of an owner (or of an owner a shape joins) in its root's tree.
+    bool fn_7100B04520(unsigned long long in_key);
+    // The largest m_fSpan of its parent and of every owner in its node's subtree (at least 0).
+    float fn_7100B08850();
+    // Marks its tree's root dirty (through the const root getter).
+    void fn_7100B09120();
+    // Adds itself to io_pCtx (false when it is there already; 0x14C bytes, not written yet).
+    bool fn_7100B01C40(SpatialVisitContext* io_pCtx);
+    // A path for io_pCtx (0x26C bytes, not written yet; argument roles unproven).
+    SpatialRoomPath* fn_7100B01E20(SpatialVisitContext* io_pCtx, unsigned int in_uArg, bool in_bArg);
+    // Adds itself, the rest of its tree and the trees along its path (fn_7100B01E20) to io_pCtx.
+    void fn_7100B01BA0(SpatialVisitContext* io_pCtx);
+    // Whether one of its shapes joins it to the owner keyed in_key (inlined into fn_7100B04560).
+    bool IsJoinedTo(unsigned long long in_key) {
+        for (SpatialNodeShape** it = m_shapes.m_items; it != m_shapes.m_items + m_shapes.m_length; ++it) {
+            if ((*it)->fn_7100AEC640(in_key)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     unsigned char pad_0[0x58];
     SpatialPodArray<SpatialNodeShape*, 9> m_shapes;  // read when its node has no children (role unproven)
-    unsigned char pad_68[0x10];
+    bool m_bActive;  // +0x68: fn_7100B01110 reads it, fn_7100B19220 clears it (role unproven; not the original's name)
+    unsigned char pad_69[0xF];
     unsigned long long m_key;           // the hash list key (an object id; the name is not the original's)
     SpatialNodeOwner* m_pNextItem;      // the hash list link
     SpatialOwnerEntries m_entries;      // the name is not the original's
+    unsigned int m_uQueryArg;   // +0x98: handed to fn_7100AFFB40 by fn_7100B01C40 (role unproven; not the original's name)
+    unsigned char pad_9C[0x8];
+    float m_fPriority;  // +0xA4: fn_7100B01AC0 takes the largest over its parents (role unproven; not the original's name)
+    SpatialTreeValue m_treeValue;  // +0xA8: fn_7100B09140 sets it over a subtree (role unproven; not the original's name)
+    unsigned char pad_AC[0x4];
     SpatialGraphNode m_node;
+    unsigned char pad_108[0x10];
+    float m_fSpan;  // +0x118: fn_7100B08850 takes the largest over a subtree (role unproven; not the original's name)
 };
 
 // A 0xB8-byte object from pool 9 holding two SpatialBoxTree<TUnk_E605B8_Item*> and one
