@@ -577,16 +577,44 @@ public:
     void fn_7100A82A10();
     // Destroys m_plugins' plug-ins and gives the three arrays back (not written).
     void fn_7100A82A60();
+    // The mixing nodes' mixer-context slots (TUnk_E5F358, unit_7100ABA820) call these on their output device's block
+    // (bodies not written; roles from the SDK's IAkMixerPluginContext slot order, leads only):
+    // fn_7100A82C10: up to three speaker angles of m_pBlock in degrees, the count clamped to 3 (lead: GetSpeakerAngles).
+    void fn_7100A82C10(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles, AkReal32& out_fHeightAngle);
+    // fn_7100A81720: AK_Fail for a mask it does not pan (lead: ComputePlanarVBAPGains).
+    AKRESULT fn_7100A81720(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                           AkReal32* out_pVolumes);
+    // fn_7100A833C0 / fn_7100A83920: under m_lockA, an entry of m_plugins keyed by in_uKey and in_uPannerKey made from
+    // in_pLayout (a TUnk_A95170 VBAP map) / dropped (roles unproven).
+    AKRESULT fn_7100A833C0(AkUInt8 in_uKey, const void* in_pLayout, AkUInt32 in_uPannerKey);
+    void fn_7100A83920(AkUInt8 in_uKey, AkUInt32 in_uPannerKey);
 
     AkPoolArray<TUnk_A82990PluginEntry, 0> m_plugins;  // +0x0 (role unproven)
     AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
     AkPoolArray<TUnk_A82990MemEntry, 0> m_blocks;      // +0x20 (role unproven)
-    bool m_bFlag;                                      // +0x30 (role unproven)
+    // +0x30: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
+    // slot 19 (fn_7100A3AE40) hands it out (the device's +0x138). Lead: the SDK's per-device panning rule (role
+    // unproven; the name is not the original's).
+    AkUInt8 m_ePanningRule;
     CAkLock m_lockA;                                   // +0x38 (role unproven)
     CAkLock m_lockB;                                   // +0x58 (role unproven)
     AkUInt32 m_uCount;                                 // +0x78 (role unproven)
     void* m_pBlock;                                    // +0x80: from pool 0 (role unproven)
     void* m_pNextBlock;                                // +0x88 (role unproven)
 };
+
+// Speaker volume helpers of the DSP part the mixing nodes' mixer-context slots call (no this: free functions as far
+// as the code shows; bodies not written, argument roles from the callers, the names are not the original's).
+// fn_7100A7B0C0: in_pPanner is null for the direct path (fn_7100A7B080 passes 0 for the type, the key and the position).
+void fn_7100A7B0C0(AkUInt32 in_ePannerType, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                   AkUInt32 in_uPannerKey, AkReal32* out_pVolumes, TUnk_A82990* in_pPanner, AkReal32 in_fX,
+                   AkReal32 in_fY, AkReal32 in_fZ, AkReal32 in_fCenterPerc);
+// fn_7100A7B080: fn_7100A7B0C0 without a panner and at the origin (lead: the direct speaker volumes).
+void fn_7100A7B080(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkUInt32 in_uPannerKey,
+                   AkReal32* out_pVolumes, AkReal32 in_fCenterPerc);
+// fn_7100A76BC0: 31 for an objects output configuration (type 3); reads in_pSource's +0x44 / +0x45 bytes and its
+// first 0x48 bytes (type not recovered). The sink context's slot 18 (fn_7100A40630) passes key 0.
+AKRESULT fn_7100A76BC0(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                       AkUInt32 in_uPannerKey, TUnk_A82990* in_pPanner, AkReal32* out_pVolumes);
 
 #endif

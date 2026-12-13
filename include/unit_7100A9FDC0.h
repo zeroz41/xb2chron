@@ -225,7 +225,9 @@ public:
     virtual AkUInt32 fn_7100AA0D50() { return g_uNumSamplesPerFrame; }  // 22 (lead: GetMaxBufferLength)
     virtual void fn_7100AA0CC0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt32 in_uArg3, TUnk_AA0CC0Arg* in_pArg4,
                                AkUInt32 in_uArg5);       // 23
-    virtual void fn_7100AA0CD0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, TUnk_AA0CC0Arg* in_pArg3);  // 24
+    // 24: the owner's slot 17 (lead: ComputeSpeakerVolumesDirect)
+    virtual AKRESULT fn_7100AA0CD0(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                   AkReal32 in_fCenterPerc, AkReal32* out_pVolumes);
 
     TUnk_E5F358* m_pOwner;   // +0x20 (the name is not the original's)
     TUnk_A2AB10* m_pTable;   // +0x28: the owner's +0x68 (the name is not the original's)

@@ -242,8 +242,9 @@ void TUnk_E5ED38::fn_7100AA0CC0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, AkUInt32 i
     m_pOwner->fn_7100ABEC80(in_uArg1, in_uArg2, in_uArg3, in_pArg4, in_uArg5);
 }
 
-void TUnk_E5ED38::fn_7100AA0CD0(AkUInt32 in_uArg1, AkUInt32 in_uArg2, TUnk_AA0CC0Arg* in_pArg3) {
-    m_pOwner->fn_7100ABE440(in_uArg1, in_uArg2, in_pArg3);
+AKRESULT TUnk_E5ED38::fn_7100AA0CD0(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                     AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) {
+    return m_pOwner->fn_7100ABE440(in_inputConfig, in_outputConfig, in_fCenterPerc, out_pVolumes);
 }
 
 void fn_7100AA1930(void* in_pSrc, void* io_pDst, AkUInt32 in_uNumFrames, AkReal32 in_fGain, AkReal32 in_fStep) {

@@ -3,6 +3,15 @@
 #include "unit_7100A66EA0.h"
 #include "unit_7100ABA820.h"
 
+AKRESULT TUnk_A3FA40::fn_7100A3CA00(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles,
+                                    AkReal32& out_fHeightAngle) {
+    if (m_pSink) {
+        m_panner.fn_7100A82C10(io_pfSpeakerAngles, io_uNumAngles, out_fHeightAngle);
+        return AK_Success;
+    }
+    return AK_Fail;
+}
+
 AK::IAkGlobalPluginContext* TUnk_E5BCB0::GlobalContext() const {
     return fn_71009D2040();
 }

@@ -225,7 +225,7 @@ void fn_7100A81700(AkUInt32 in_uConfig, AkReal32* out_pAngles, AkReal32* out_pHe
 
 // The output device's block (0x7100A82990..).
 
-TUnk_A82990::TUnk_A82990() : m_bFlag(false), m_uCount(0), m_pBlock(0), m_pNextBlock(0) {}
+TUnk_A82990::TUnk_A82990() : m_ePanningRule(0), m_uCount(0), m_pBlock(0), m_pNextBlock(0) {}
 
 void TUnk_A82990::fn_7100A82A10() {
     if (m_pBlock) {

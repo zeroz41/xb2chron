@@ -406,7 +406,12 @@ public:
     // name, not the original's).
     TUnk_A4BE10* m_pNode;
     TUnk_E5DE88* m_pVoiceTracker;  // +0x1C8
-    AkUInt8 pad_1D0[0x28];
+    AkUInt8 pad_1D0[0x14];
+    // +0x1E4: the key the mixing nodes' mixer-context slots (TUnk_E5F358, unit_7100ABA820) hand the panner with (slots
+    // 27 / 28) or the direct speaker volumes (slot 17, anonymous output configurations only) (role unproven; the name is
+    // not the original's).
+    AkUInt32 m_uPannerKey;
+    AkUInt8 pad_1E8[0x10];
     // +0x1F8: bit 0 is cleared whenever a setting it depends on changes (fn_71009FAA50, TUnk_E54EE0's id-0x21 slot);
     // bit 2 is fn_71009FAA50's flag (the names are not the original's).
     AkUInt8 m_bCacheValid : 1;

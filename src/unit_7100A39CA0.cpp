@@ -43,5 +43,5 @@ AkUInt16 TUnk_E5BCB0::fn_7100A3AE30() {
 }
 
 AkUInt8 TUnk_E5BCB0::fn_7100A3AE40() {
-    return m_pDevice->m_ePanningRule;
+    return m_pDevice->m_panner.m_ePanningRule;
 }

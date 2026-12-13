@@ -37,7 +37,7 @@ void fn_7100A22860(TUnk_1CB120* io_pSettings) {
 void fn_7100A22920(AkUInt64 in_deviceID, AkUInt8 in_ePanningRule) {
     TUnk_A3FA40* pDevice = fn_7100A3FC40(in_deviceID);
     if (pDevice) {
-        pDevice->m_ePanningRule = in_ePanningRule;
+        pDevice->m_panner.m_ePanningRule = in_ePanningRule;
         TUnk_E58100::fn_71009D4EE0();
     }
 }

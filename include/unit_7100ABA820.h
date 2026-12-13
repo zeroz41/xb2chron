@@ -137,6 +137,9 @@ struct TUnk_A3FA40 {
     // fn_7100A3CA30 (unit_7100A3BD60): its +0x20 as the device plug-in, its +0x1C (0 when the +0x2F7 flag is set)
     // as the output id; AK_Success.
     AKRESULT fn_7100A3CA30(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
+    // fn_7100A3CA00 (unit_7100A3BD60): AK_Fail without a sink, else m_panner's speaker angles (lead: the SDK's
+    // GetSpeakerAngles; the mixing nodes' mixer-context slot 16 forwards here).
+    AKRESULT fn_7100A3CA00(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles, AkReal32& out_fHeightAngle);
 
     // fn_7100A3D320 (unit_7100A3BD60): when the device has a sink and its +0x2F9 flag is set, hands m_record to the
     // sink's slot 13 (role unproven). fn_7100A9DE40 calls it for every device each frame.
@@ -171,12 +174,12 @@ struct TUnk_A3FA40 {
     AkUInt32 m_uValue;  // +0x50 (role unproven)
     AkUInt8 pad_54[0x2C];
     TUnk_ACE5D0Out m_record;  // +0x80 (role unproven)
-    AkUInt8 pad_8E[0xAA];
-    // +0x138: a byte fn_7100A22920 stores unmasked (then it refreshes every listener); the sink context TUnk_E5BCB0's
-    // slot 19 (fn_7100A3AE40) hands it out. Lead: the SDK's per-device panning rule (role unproven; the name is not the
-    // original's).
-    AkUInt8 m_ePanningRule;
-    AkUInt8 pad_139[0x127];
+    AkUInt8 pad_8E[0x7A];
+    // +0x108: the device's panner block (the constructor builds it with fn_7100A82990; its +0x30 byte is what the
+    // device's panning rule calls were written against). The mixing nodes' mixer-context slots (TUnk_AA0A00 16..28)
+    // pan through it. The name is not the original's.
+    TUnk_A82990 m_panner;
+    AkUInt8 pad_198[0xC8];
     AK::IAkSinkPlugin* m_pSink;  // +0x260: the device's sink plug-in (null when none; the name is not the original's)
     AkUInt8 pad_268[0x80];
     // +0x2E8: a mixing node of the device (unit_7100A3AE50's fn_7100A3B4F0 destroys it from pool 5; fn_7100A3B450
@@ -321,8 +324,10 @@ private:
     AkUInt8 pad_92[6];
 };
 
+class TUnk_A95170;     // AkAudiolib/Common/AkVBAP.h: the spherical VBAP map slots 20..22 make, use and destroy (the SDK
+                       // passes it as void*)
 struct TUnk_AA0A20Out;  // slot 18's out record of the mixer context (type not read here)
-struct TUnk_AA0CC0Arg;  // the mixer context's slots 23 and 24 pass it (type not read here)
+struct TUnk_AA0CC0Arg;  // the mixer context's slot 23 passes it (type not read here)
 
 // The base TUnk_E5F358 keeps at +0x98 (sub-table lbl_7100E5F4B0+0x10, 29 slots; an interface: no table of its own
 // is emitted, its destructor stores nothing): what the mixer context's slot 17 hands out. Slots 3..15 line up with
@@ -346,6 +351,36 @@ public:
     virtual AkUInt32 fn_7100AC3D10() = 0;                                    // 13
     virtual AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) = 0;  // 14
     virtual AkUInt16 fn_7100ABE360() = 0;                                    // 15
+    // Slots 16..28: the mixer plug-in context's (leads from the bodies and the SDK's IAkMixerPluginContext order:
+    // GetSpeakerAngles, ComputeSpeakerVolumesDirect, ComputeSpeakerVolumesPanner, ComputePlanarVBAPGains,
+    // InitSphericalVBAP, ComputeSphericalVBAPGains, TermSphericalVBAP, two Compute3DPositioning, ..., EnableMetering).
+    virtual AKRESULT fn_7100ABE380(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles,
+                                   AkReal32& out_fHeightAngle) = 0;  // 16
+    virtual AKRESULT fn_7100ABE440(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                   AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) = 0;  // 17
+    virtual AKRESULT fn_7100ABE5C0(AkUInt32 in_ePannerType, const AkReal32* in_pPosition, AkReal32 in_fCenterPerc,
+                                   AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                                   AkReal32* out_pVolumes) = 0;  // 18
+    virtual AKRESULT fn_7100ABE7A0(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                                   AkReal32* out_pVolumes) = 0;  // 19
+    virtual AKRESULT fn_7100ABE880(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pPoints,
+                                   AkUInt32 in_uNumPoints, TUnk_A95170*& out_pPannerData) = 0;  // 20
+    virtual AKRESULT fn_7100ABEA00(TUnk_A95170* in_pPannerData, AkReal32 in_fAzimuth, AkReal32 in_fElevation,
+                                   AkUInt32 in_uNumChannels, AkReal32* out_pVolumes) = 0;  // 21
+    virtual AKRESULT fn_7100ABEA60(AK::IAkPluginMemAlloc* in_pAllocator, TUnk_A95170* in_pPannerData) = 0;  // 22
+    virtual AKRESULT fn_7100ABEDE0(AkReal32 in_fAngle, AkReal32 in_fElevation, AkReal32 in_fSpread, AkReal32 in_fFocus,
+                                   AkChannelConfig in_inputConfig, AkUInt32 in_uInputChanSel,
+                                   AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                                   AkReal32* out_pVolumes) = 0;  // 23 (body not written)
+    virtual AKRESULT fn_7100ABF000(const void* in_pEmitter, const void* in_pListener, AkReal32 in_fCenterPerc,
+                                   AkReal32 in_fSpread, AkReal32 in_fFocus, AkChannelConfig in_inputConfig,
+                                   AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig,
+                                   AkReal32* out_pVolumes) = 0;  // 24 (body not written)
+    virtual AKRESULT fn_7100ABF270(const void* in_pSource, AkChannelConfig in_inputConfig,
+                                   AkChannelConfig in_outputConfig, AkReal32* out_pVolumes) = 0;  // 25
+    virtual void fn_7100AC3D40(AkUInt32 in_uValue) = 0;                                          // 26
+    virtual AKRESULT fn_7100ABEB00(AkUInt32 in_uKey, const void* in_pLayout) = 0;                 // 27
+    virtual void fn_7100ABEBE0(AkUInt32 in_uKey) = 0;                                            // 28
 };
 
 // table lbl_7100E5F348+0x10 (D2 fn_7100ABAF60, D0 fn_7100ABB120; second base TUnk_AA0A00 at +0x98, sub-table +0x178;
@@ -359,7 +394,17 @@ public:
     void fn_7100ABCFC0() override;
     AKRESULT fn_7100ABE140(AkChannelConfig& out_channelConfig) override;                 // slot 15
     AKRESULT fn_7100ABE280(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord) override;  // slot 16
-    virtual void fn_7100ABE440(AkUInt64 in_uArg1, AkUInt64 in_uArg2, TUnk_AA0CC0Arg* in_pArg3);  // slot 17
+    AKRESULT fn_7100ABE440(AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                           AkReal32* out_pVolumes) override;  // slot 17 (not written: branch form differs)
+    AKRESULT fn_7100ABEDE0(AkReal32 in_fAngle, AkReal32 in_fElevation, AkReal32 in_fSpread, AkReal32 in_fFocus,
+                           AkChannelConfig in_inputConfig, AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig,
+                           AkReal32 in_fCenterPerc, AkReal32* out_pVolumes) override;  // slot 18 (not written)
+    AKRESULT fn_7100ABF000(const void* in_pEmitter, const void* in_pListener, AkReal32 in_fCenterPerc,
+                           AkReal32 in_fSpread, AkReal32 in_fFocus, AkChannelConfig in_inputConfig,
+                           AkUInt32 in_uInputChanSel, AkChannelConfig in_outputConfig,
+                           AkReal32* out_pVolumes) override;  // slot 19 (not written)
+    AKRESULT fn_7100ABF270(const void* in_pSource, AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                           AkReal32* out_pVolumes) override;  // slot 20
     AkUInt64 fn_7100ACEA20() override;  // slot 2 (TUnk_E60148's): fn_7100AC3CE0, the output's game object id
     AK::IAkGlobalPluginContext* GlobalContext() const override;  // slot 21: fn_7100AC3CF0
     virtual AkUInt32 fn_7100AC3D00();  // slot 22: g_uNumSamplesPerFrame (lead: GetMaxBufferLength)
@@ -373,10 +418,23 @@ public:
     TUnk_A6C1C0* fn_7100ABE340() override;
     AkUInt32 fn_7100AC3D10() override;
     AkUInt16 fn_7100ABE360() override;
+    AKRESULT fn_7100ABE380(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles,
+                           AkReal32& out_fHeightAngle) override;  // slot 33
+    AKRESULT fn_7100ABE5C0(AkUInt32 in_ePannerType, const AkReal32* in_pPosition, AkReal32 in_fCenterPerc,
+                           AkChannelConfig in_inputConfig, AkChannelConfig in_outputConfig,
+                           AkReal32* out_pVolumes) override;  // slot 34 (not written: register swap)
+    AKRESULT fn_7100ABE7A0(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                           AkReal32* out_pVolumes) override;
+    AKRESULT fn_7100ABE880(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pPoints, AkUInt32 in_uNumPoints,
+                           TUnk_A95170*& out_pPannerData) override;
+    AKRESULT fn_7100ABEA00(TUnk_A95170* in_pPannerData, AkReal32 in_fAzimuth, AkReal32 in_fElevation,
+                           AkUInt32 in_uNumChannels, AkReal32* out_pVolumes) override;
+    AKRESULT fn_7100ABEA60(AK::IAkPluginMemAlloc* in_pAllocator, TUnk_A95170* in_pPannerData) override;  // slot 38
     TUnk_E60148* fn_7100AC3D30() override;
-    // fn_7100AC3D40: slot 26 of the TUnk_AA0A00 table (thunk fn_7100AC3DA0; not declared virtual until that table's
-    // slots 16..28 are): keeps in_uValue in m_uMixerSetting.
-    void fn_7100AC3D40(AkUInt32 in_uValue);
+    // fn_7100AC3D40: slot 26 of the TUnk_AA0A00 table (thunk fn_7100AC3DA0): keeps in_uValue in m_uMixerSetting.
+    void fn_7100AC3D40(AkUInt32 in_uValue) override;
+    AKRESULT fn_7100ABEB00(AkUInt32 in_uKey, const void* in_pLayout) override;  // slot 41
+    void fn_7100ABEBE0(AkUInt32 in_uKey) override;                             // slot 42
 
     // What the mixer context's slots 6, 18, 19 and 23 forward to with its id (roles unproven).
     void fn_7100ABD220(AkUInt32 in_uID, void*& out_rpData, AkUInt32& out_rDataSize);

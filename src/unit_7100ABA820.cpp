@@ -4,6 +4,7 @@
 #include "unit_71009F7060.h"  // TUnk_E59980 (the bus of m_output)
 #include "unit_7100A987D0.h"
 #include "AK/Tools/Common/AkMath.h"  // FastdBToLin
+#include "AkAudiolib/Common/AkVBAP.h"
 
 TUnk_E5F2D0::~TUnk_E5F2D0() {}
 
@@ -67,6 +68,71 @@ void TUnk_E5F358::fn_7100AC3D40(AkUInt32 in_uValue) {
 
 AkUInt16 TUnk_E5F358::fn_7100ABE360() {
     return 0;
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABE380(AkReal32* io_pfSpeakerAngles, AkUInt32& io_uNumAngles,
+                                    AkReal32& out_fHeightAngle) {
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    if (pDevice) {
+        return pDevice->fn_7100A3CA00(io_pfSpeakerAngles, io_uNumAngles, out_fHeightAngle);
+    }
+    return AK_Fail;
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABE7A0(AkReal32 in_fAngle, AkChannelConfig in_outputConfig, AkReal32 in_fCenterPerc,
+                                    AkReal32* out_pVolumes) {
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    if (pDevice) {
+        return pDevice->m_panner.fn_7100A81720(in_fAngle, in_outputConfig, in_fCenterPerc, out_pVolumes);
+    }
+    return AK_Fail;
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABE880(AK::IAkPluginMemAlloc* in_pAllocator, const void* in_pPoints,
+                                    AkUInt32 in_uNumPoints, TUnk_A95170*& out_pPannerData) {
+    // AK_PLUGIN_NEW: the original passes this file name and line (the string is in this unit's .rodata).
+    TUnk_A95170* pPannerData = new (in_pAllocator, "../Common\\AkVBAP.h", 193) TUnk_A95170;
+    if (pPannerData && pPannerData->fn_7100A959C0(in_pAllocator, in_pPoints, in_uNumPoints, true) != AK_Success) {
+        AkPluginDelete(in_pAllocator, pPannerData);
+        pPannerData = 0;
+    }
+    out_pPannerData = pPannerData;
+    return pPannerData ? AK_Success : AK_Fail;
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABEA00(TUnk_A95170* in_pPannerData, AkReal32 in_fAzimuth, AkReal32 in_fElevation,
+                                    AkUInt32 in_uNumChannels, AkReal32* out_pVolumes) {
+    in_pPannerData->fn_7100A96280(in_uNumChannels, out_pVolumes, in_fAzimuth, in_fElevation);
+    return AK_Success;
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABEA60(AK::IAkPluginMemAlloc* in_pAllocator, TUnk_A95170* in_pPannerData) {
+    in_pPannerData->fn_7100A95E50(in_pAllocator);
+    AkPluginDelete(in_pAllocator, in_pPannerData);
+    return AK_Success;
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABEB00(AkUInt32 in_uKey, const void* in_pLayout) {
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    if (pDevice) {
+        return pDevice->m_panner.fn_7100A833C0(in_uKey, in_pLayout, m_pCtx->m_uPannerKey);
+    }
+    return AK_Fail;
+}
+
+void TUnk_E5F358::fn_7100ABEBE0(AkUInt32 in_uKey) {
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    if (pDevice) {
+        pDevice->m_panner.fn_7100A83920(in_uKey, m_pCtx->m_uPannerKey);
+    }
+}
+
+AKRESULT TUnk_E5F358::fn_7100ABF270(const void* in_pSource, AkChannelConfig in_inputConfig,
+                                    AkChannelConfig in_outputConfig, AkReal32* out_pVolumes) {
+    TUnk_A3FA40* pDevice = m_output.fn_7100A3FA40();
+    AkUInt32 uPannerKey = in_outputConfig.eConfigType == 0 ? m_pCtx->m_uPannerKey : 0;
+    return fn_7100A76BC0(in_pSource, in_inputConfig, in_outputConfig, uPannerKey, pDevice ? &pDevice->m_panner : 0,
+                         out_pVolumes);
 }
 
 AkUInt64 TUnk_E5F358::fn_7100ACEA20() {
