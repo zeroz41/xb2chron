@@ -1808,6 +1808,14 @@ void LayerObjTopMemObj::applyParams(const LayerRenderView* view, const LayerResM
         }
     }
 }
+void LayerObjTopMemObj::fn_7100921B40() {
+    LayerShdManager* shdManager = mm::mtl::PtrSingleton<LayerManager>::sys()->m_shdManager;
+    if (shdManager != nullptr) {
+        m_renderInfo.m_pixelWidth = shdManager->m_baseWidth;
+        m_renderInfo.m_pixelHeight = shdManager->m_baseHeight;
+    }
+}
+
 void LayerObjTopMemObj::setDrawList(LayerSortMan* sortMan, bool use3D) {
     if (m_stateFlags & STATE_NO_DRAW) return;
     if (use3D) {
@@ -2347,3 +2355,18 @@ void (*LayerObjUtil::s_CallDataPos[2])(float*, const LyrLayoutPosData*, LayerCen
 
 }  // namespace layer
 
+
+namespace ml {
+template <>
+void threadval<layer::ThreadParm>::VALUE::fn_7100BBFCE0(VALUE* dst) const {
+    dst->m_value.m_priority = m_value.m_priority;
+}
+
+template <>
+void threadval<layer::ThreadParm>::VALUE::fn_7100147910() {
+    if (DevGraph::fn_7100B86C10(false)) {
+        m_value.m_flags = 0;
+        m_value.m_blend = true;
+    }
+}
+}  // namespace ml

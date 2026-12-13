@@ -100,6 +100,18 @@ struct ThreadParm {
     // slot sets it again; the name is not the original's)
     bool m_blend;
 };
+}  // namespace layer
+namespace ml {
+// LayerObj's copies (table 0x7100E533E8, the 6 the constructor installs) have slots of their own:
+// slot 0 copies only the priority (0x7100921FF0)
+template <>
+void threadval<layer::ThreadParm>::VALUE::fn_7100BBFCE0(VALUE* dst) const;
+// slot 1 (0x7100922000) blends the copy toward the next one (not written yet: the generic slot stands in)
+// slot 2 (0x71009222B0): with DevGraph::fn_7100B86C10 the new calculation copy starts with no flags and blends
+template <>
+void threadval<layer::ThreadParm>::VALUE::fn_7100147910();
+}  // namespace ml
+namespace layer {
 class LayerBase;
 // what an object's applyBegin/applyEnd pass down to its children (only the fields applyEnd reads and writes are
 // known; the field names are not the original's)

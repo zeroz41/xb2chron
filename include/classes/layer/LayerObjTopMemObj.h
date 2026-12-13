@@ -23,6 +23,8 @@ public:
     // 0x450 to 12, 40 or 44; the flag names are not the original's)
     LayerObjTopMemObj(unsigned int width, unsigned int height, LayerMemType type, bool flagA, bool flagB);
     virtual ~LayerObjTopMemObj();  // slot 0
+    // slot 10 (0x710091F400): the object's pixel size becomes LayerShdManager's base size (the base slot is empty)
+    virtual void fn_7100921B40();
     void* getBuffer();
     void updateBufer();
     void setRender(bool render);
