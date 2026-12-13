@@ -13,7 +13,6 @@
 // GetData, GetStatus, WaitForPendingOperation. These are inferences from the code; the names below are placeholders.
 
 typedef signed char AkInt8;
-typedef long AkInt64;
 
 // A stream's state (inferred AkStmStatus: idle, completed, pending, cancelled, error).
 enum TUnk_StmStatus {

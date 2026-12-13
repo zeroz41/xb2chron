@@ -33,6 +33,11 @@ public:
     virtual ~TUnk_E54098();
 
     void fn_7100974420();  // links the context into its parent's list (+0x30) and counts it (+0x48)
+    // The game object and playing id of the tree's shared object, read through the parent's (m_pParent->m_pShared
+    // +0x30 / +0x2C; fn_710098BC20 / fn_710098CB20, unit_710098AC20; called for TUnk_E56BF8's parent and for
+    // TUnk_E56738 contexts: owner class unproven, this one or a derived one).
+    void* fn_710098BC20();
+    AkUInt32 fn_710098CB20();
     void fn_7100974430();  // unlinks it (fn_71009736E0)
 
 public:

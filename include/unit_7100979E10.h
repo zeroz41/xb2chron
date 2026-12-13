@@ -560,4 +560,24 @@ private:
     AkUInt8 pad_3C9[0x7];
 };
 
+// table 0x7100E56738 (constructor fn_710098B970 over TUnk_E53FC0's, destructor fn_710098BA20; unit_710098AC20): a
+// context of a music track node (fn_710097CA50 creates it, pool 0, 0xA0 bytes; node at +0x78). Its slots and fields
+// are not declared yet. Lead (inferred): the SDK's CAkSubTrackCtx-like track context.
+class TUnk_E56D68;
+class TUnk_E56738 : public TUnk_E53FC0 {
+public:
+    // A switch watcher of the context (TUnk_E56D68, unit_710098CF00) took a new value (fn_710098C400, not written).
+    void fn_710098C400(TUnk_E56D68* in_pWatcher);
+};
+
+// The base of small polymorphic objects of the music contexts (tables lbl_7100E56858, lbl_7100E56880, lbl_7100E56D40
+// and TUnk_E56D18, 0x18 bytes, and TUnk_E56CF0): an empty inline destructor (its one copy fn_710098CCD0 is slot 0 of
+// all four tables) and a kind slot (TUnk_E56D18 answers 3, TUnk_E56CF0 0). No table of its own was seen (abstract,
+// inline constructor). The name is not the original's.
+class TUnk_CtxRuleBase {
+public:
+    virtual ~TUnk_CtxRuleBase() {}
+    virtual AkUInt32 fn_710098CCC0() = 0;  // slot 2: the kind (named after lbl_7100E56858's entry)
+};
+
 #endif

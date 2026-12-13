@@ -36,9 +36,20 @@ struct TUnk_E55D50Entry {
 };
 
 // What TUnk_E55D50 keeps at +0x128: an id and a list (0x20 bytes from pool 2).
+// In switch mode (3) the group at +4/+8 is the one the track follows and m_uId its default value (fn_7100990620
+// registers with the group and falls back to fn_7100984450's id). Role names, not the original's.
 struct TUnk_E55D50Info {
     AkUInt32 m_uId;
-    AkUInt8 pad_4[0xC];
+    AkUInt32 m_groupID;    // +0x4
+    AkUInt8 m_eGroupType;  // +0x8
+    AkUInt8 pad_9[0x7];
+    // The group as one argument (built from the two fields: the original masks the 8-byte load to 5 bytes).
+    TUnk_SwitchArg groupArg() const {
+        TUnk_SwitchArg arg;
+        arg.m_groupID = m_groupID;
+        arg.m_eGroupType = m_eGroupType;
+        return arg;
+    }
     AkNodeArray<AkUInt32> m_list;
 };
 
@@ -62,6 +73,7 @@ public:
     AkUInt16 fn_71009841E0();
     // The id of m_pInfo, 0 without one.
     AkUInt32 fn_7100984450();
+    TUnk_E55D50Info* info() const { return m_pInfo; }  // inline accessor (role name)
 
 private:
     AkNodeArray<TUnk_E55D50Source> m_sources;  // +0xE0

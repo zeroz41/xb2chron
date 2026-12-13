@@ -89,3 +89,38 @@ TUnk_ChainItem* TUnk_E56A60::fn_710098B960() {
 }
 
 void TUnk_E56A60::fn_7100982560() {}
+
+AkUInt32 TUnk_E56CF0::fn_710098CCC0() {
+    return 0;
+}
+
+AkUInt32 TUnk_E56D18::fn_710098CCC0() {
+    return 3;
+}
+
+TUnk_E56D68* TUnk_E56D68::fn_71009902D0(TUnk_E56738* in_pCtx, TUnk_E55D50* in_pTrack) {
+    return AkNew(0, TUnk_E56D68(in_pCtx, in_pTrack));
+}
+
+void TUnk_E56D68::fn_7100990350(TUnk_E56D68* in_pWatcher) {
+    if (in_pWatcher) {
+        AkDelete(0, in_pWatcher);
+    }
+}
+
+bool TUnk_E56D68::fn_71009903A0(AkUInt16 in_uIndex) {
+    for (AkUInt16* it = m_indices.Begin(); it != m_indices.End(); ++it) {
+        if (*it == in_uIndex) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void TUnk_E56D68::fn_7100990710(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC,
+                                 const AkUInt32* in_pValue) {
+    m_uPrevSwitch = m_uSwitch;
+    m_uSwitch = *in_pValue;
+    fn_7100990400();
+    m_pCtx->fn_710098C400(this);
+}
