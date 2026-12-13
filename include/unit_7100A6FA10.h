@@ -14,9 +14,25 @@
 
 class TUnk_9FA300;
 class TUnk_A72000;
+class TUnk_9EB340;
+class TUnk_A6F9E0;
+
+// What TUnk_A6F9E0::fn_7100A6FF20 hands each source to (fn_7100A0FBC0 calls it the same way with stack copies): its
+// one slot takes a source description; a result other than AK_Success stops the walk. The name is not the original's.
+class TUnk_A6FF20 {
+public:
+    virtual AKRESULT operator()(TUnk_A6F9E0* in_pSource) = 0;
+};
 
 // A 16-byte media description (copied whole into TUnk_A6F9E0::m_media). The names are not the original's.
 struct TUnk_A6FDB0 {
+    // The same source: id, file, type and flag 0 (not the size or the data flags). An inline comparison: the
+    // original tests the type bits with one eor/tst, not the extracted fields.
+    bool operator==(const TUnk_A6FDB0& in_other) const {
+        return m_uId == in_other.m_uId && m_uFile == in_other.m_uFile && m_eType == in_other.m_eType &&
+               m_bFlag0 == in_other.m_bFlag0;
+    }
+
     AkUInt32 m_uId;    // +0x0
     AkUInt32 m_uFile;  // +0x4: 0xFFFFFFFF when none
     AkUInt32 m_uSize;  // +0x8
@@ -43,6 +59,24 @@ public:
     void fn_7100A6FDB0(AkUInt32 in_uKey, void* in_pData, const TUnk_A6FDB0& in_media);
     // Clears it to an id of type 2 with no file and no key.
     void fn_7100A6FE30(AkUInt32 in_uId);
+    // Sets it from an id, key, name (copied from pool 0, owned), file and type; false when it already describes the
+    // same thing (or a type 1 description of the same id is kept) or the id is 0.
+    bool fn_7100A6FA60(AkUInt32 in_uId, AkUInt32 in_uKey, const char* in_pszName, AkUInt32 in_uFile, AkUInt32 in_eType,
+                       bool in_bFlag0, bool in_bFlag9, bool in_bByName);
+    // Takes a description with a key when none is set (AK_Success); AK_InvalidFile when a different one is set;
+    // AK_PartialSuccess when the same type 1 description owned its data (dropped here).
+    AKRESULT fn_7100A6FC70(AkUInt32 in_uKey, const TUnk_A6FDB0& in_media);
+    // Fills a media handle: from the bank manager by id and type, or with the in-memory data (m_bByName set).
+    void fn_7100A6FE90(TUnk_9EB340* io_pHandle);
+    // Releases a media handle filled by fn_7100A6FE90.
+    void fn_7100A6FED0(TUnk_9EB340* io_pHandle);
+    // Whether a type 3 description's media is loaded (the bank manager's fn_71009F3540); true for other types.
+    bool fn_7100A6FEF0();
+    // Hands the description to a visitor (type 3 with a size and no data) or the sources of the id's entry
+    // (type 2, fn_7100A6FF80); AK_Success otherwise.
+    AKRESULT fn_7100A6FF20(TUnk_A6FF20* in_pVisitor);
+    // Hands the visitor the sources of the index entry of m_uId (a reference held while it runs).
+    AKRESULT fn_7100A6FF80(TUnk_A6FF20* in_pVisitor);
     // A copy from pool 0.
     TUnk_A6F9E0* fn_7100A70110();
 
@@ -69,6 +103,10 @@ public:
     virtual bool fn_7100A70310();                            // slot 9
     virtual bool fn_7100A70A20() { return false; }           // slot 10
     virtual bool fn_7100A70A30() { return false; }           // slot 11
+
+    // Gets slot 8's and slot 7's answers and reports them in two flag bytes and a value (1 when slot 8 answers true);
+    // flags bit 3 of the second byte when the context is not always tracked (called by fn_7100A97EA0).
+    void fn_7100A70320(AkUInt8* io_pFlags, AkUInt8* io_pFlags2, AkReal32* out_pValue);
 
     // The voice context's tracker object for it, or NULL (TUnk_9FA300's fn_71009FA300 stores it).
     static TUnk_E5DE88* fn_7100A70160(TUnk_9FA300* in_pOwner);
@@ -115,6 +153,8 @@ public:
     virtual bool fn_7100A70300();                            // fn_7100A706E0
     virtual bool fn_7100A70310();                            // fn_7100A70710
 
+    // The distance past which the context is silent: the last point of the attenuation's dry volume curve when it
+    // ends below g_fVolumeThreshold (and the auxiliary send curve does too), else 1e10; times the context's scale.
     AkReal32 fn_7100A70740();
     // The context's m_uTrackKey, 0 when detached.
     AkUInt32 fn_7100A70840();

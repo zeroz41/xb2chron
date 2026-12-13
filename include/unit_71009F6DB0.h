@@ -28,6 +28,29 @@ public:
     AkUInt64 m_id;            // +0x58
 };
 
+// What TUnk_9FA300::fn_71009DA4A0 hands out (inferred: the context's attenuation, the SDK's CAkAttenuation): 19 curves
+// (+0x30, 0x18 bytes each) and the index of the curve each use takes (+0x1F8, 0xFF for none). The names are not the
+// original's.
+class TUnk_9DA4A0 {
+public:
+    // A curve point (12 bytes; inferred AkRTPCGraphPoint: the distance, the value, the interpolation).
+    struct Point {
+        AkReal32 m_fFrom;  // +0x0
+        AkReal32 m_fTo;    // +0x4
+        AkUInt32 m_eInterp;  // +0x8
+    };
+    // A curve (0x18 bytes; inferred CAkConversionTable).
+    struct Curve {
+        Point* m_pPoints;      // +0x0
+        AkUInt32 m_uNumPoints;  // +0x8
+        AkUInt8 pad_C[0xC];
+    };
+
+    AkUInt8 pad_0[0x30];
+    Curve m_aCurves[19];          // +0x30
+    AkUInt8 m_aCurveToUse[2];     // +0x1F8: [0] the dry volume's, [1] the auxiliary sends' (inferred)
+};
+
 // A voice context (made at fn_71009FA300's callers; fn_71009FA300 stores TUnk_E5DE88's factory result in
 // m_pVoiceTracker). Fields: m_fVolumeDB is a level in dB (TUnk_E5DFD8 turns it into a gain the SDK's fast 10^(x/20)
 // way and compares it with the -96.3 dB threshold); m_uTrackKey is the key TUnk_E5E048 files the tracked object
@@ -36,6 +59,9 @@ class TUnk_9FA300 {
 public:
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
     AkUInt32 fn_71009FAC30();
+    // The attenuation when m_bScaleDistance is set (cached at +0x188, else looked up by the id at +0x16C under the
+    // engine's lock; unit_71009CF7B0), else NULL.
+    TUnk_9DA4A0* fn_71009DA4A0();
 
     AkUInt8 pad_0[0x8];
     TUnk_A70410* m_pGameObj;  // +0x8

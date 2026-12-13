@@ -5,6 +5,7 @@
 #include "unit_71009F6DB0.h"
 #include "unit_710096A780.h"
 #include "unit_7100A70AE0.h"
+#include "unit_71009CF7B0.h"
 #include "AK/Tools/Common/AkMath.h"
 
 void TUnk_A6F9E0::fn_7100A6FA10() {
@@ -24,6 +25,26 @@ void TUnk_A6F9E0::fn_7100A6FA10() {
     m_media.m_bFlag11 = 0;
 }
 
+AKRESULT TUnk_A6F9E0::fn_7100A6FC70(AkUInt32 in_uKey, const TUnk_A6FDB0& in_media) {
+    if (!m_media.m_bSet) {
+        fn_7100A6FA10();
+        m_uKey = in_uKey;
+        m_media = in_media;
+        m_media.m_bSet = 1;
+        return AK_Success;
+    }
+    if (!(m_media == in_media) || m_uKey != in_uKey)
+        return AK_InvalidFile;
+    if (m_media.m_eType == 1 && m_media.m_bOwnsData) {
+        fn_710096C3B0(0, m_pData);
+        m_pData = NULL;
+        m_media.m_bFlag9 = 0;
+        m_media.m_bOwnsData = 0;
+        return AK_PartialSuccess;
+    }
+    return AK_Success;
+}
+
 void TUnk_A6F9E0::fn_7100A6FDB0(AkUInt32 in_uKey, void* in_pData, const TUnk_A6FDB0& in_media) {
     fn_7100A6FA10();
     m_uKey = in_uKey;
@@ -38,6 +59,34 @@ void TUnk_A6F9E0::fn_7100A6FE30(AkUInt32 in_uId) {
     m_uKey = 0xFFFFFFFF;
     m_media.m_uFile = 0xFFFFFFFF;
     m_media.m_eType = 2;
+}
+
+void TUnk_A6F9E0::fn_7100A6FE90(TUnk_9EB340* io_pHandle) {
+    if (!m_media.m_bByName)
+        g_pBankManager->fn_71009F3320(m_media.m_uId, m_media.m_eType, io_pHandle, false, false);
+    else
+        io_pHandle->fn_71009EB5E0(m_pData, m_media.m_uSize);
+}
+
+void TUnk_A6F9E0::fn_7100A6FED0(TUnk_9EB340* io_pHandle) {
+    if (!m_media.m_bByName)
+        io_pHandle->fn_71009EB340();
+    else
+        io_pHandle->fn_71009EB640(NULL);
+}
+
+bool TUnk_A6F9E0::fn_7100A6FEF0() {
+    if (m_media.m_eType == 3)
+        return g_pBankManager->fn_71009F3540(m_media.m_uId);
+    return true;
+}
+
+AKRESULT TUnk_A6F9E0::fn_7100A6FF20(TUnk_A6FF20* in_pVisitor) {
+    if (m_media.m_eType == 3 && m_media.m_uSize != 0 && m_pData == NULL)
+        return (*in_pVisitor)(this);
+    if (m_media.m_eType == 2)
+        return fn_7100A6FF80(in_pVisitor);
+    return AK_Success;
 }
 
 TUnk_A6F9E0* TUnk_A6F9E0::fn_7100A70110() {
@@ -101,6 +150,24 @@ bool TUnk_E5DE88::fn_7100A70300() {
 
 bool TUnk_E5DE88::fn_7100A70310() {
     return false;
+}
+
+void TUnk_E5DE88::fn_7100A70320(AkUInt8* io_pFlags, AkUInt8* io_pFlags2, AkReal32* out_pValue) {
+    bool bSlot8 = fn_7100A70300();
+    bool bSlot7 = fn_7100A702F0();
+    *io_pFlags |= 1;
+    *out_pValue = 0.0f;
+    if (bSlot7) {
+        *io_pFlags |= 4;
+        if (!bSlot8 && (*io_pFlags & 2))
+            *io_pFlags2 |= 2;
+    }
+    if (bSlot8) {
+        *io_pFlags |= 2;
+        *out_pValue = 1.0f;
+    }
+    if (!m_pOwner->m_bAlwaysTracked)
+        *io_pFlags2 |= 8;
 }
 
 AKRESULT TUnk_E5DFD8::fn_7100A702A0(TUnk_9FA300* in_pOwner) {

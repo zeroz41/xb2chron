@@ -176,4 +176,35 @@ void fn_7100A03DB0(void* in_pArg0);
 // unit_7100A02D00: frees *io_ppArg1's block (the caller then clears the pointer).
 void fn_7100A039A0(void* in_pArg0);
 
+// A media entry of the bank manager's table (fn_71009F33E0 fills a handle from one; a 30-bit reference count at +0x14).
+// The name is not the original's.
+class TUnk_9F33E0;
+
+// A media handle (0x20 bytes: the entry +0x0, +0x8, the in-memory data +0x10 and its size +0x18; inferred from
+// fn_71009EB5E0). The name is not the original's.
+class TUnk_9EB340 {
+public:
+    // Releases what the handle holds.
+    void fn_71009EB340();
+    // Releases what it holds and takes in-memory data.
+    void fn_71009EB5E0(void* in_pData, AkUInt32 in_uSize);
+    // Takes an entry (a reference added; the previous one released under the bank manager's lock).
+    void fn_71009EB640(TUnk_9F33E0* in_pEntry);
+};
+
+// The bank manager (lbl_71011CA630 holds it; inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table
+// (+0x88 buckets, +0x90 count) keyed by source id. The name is not the original's.
+class TUnk_9F3320 {
+public:
+    // Fills a handle with the media of a source id under the lock (nothing for id ~0 or type 2); the two flags are
+    // not read in this build.
+    void fn_71009F3320(AkUInt32 in_uSourceId, AkUInt32 in_eType, TUnk_9EB340* io_pHandle, bool in_bFlag4,
+                       bool in_bFlag5);
+    // Whether the media of a source id is loaded (or flagged at +0x27 bit 6).
+    bool fn_71009F3540(AkUInt32 in_uSourceId);
+};
+
+// The bank manager (lbl_71011CA630; inferred the SDK's g_pBankManager).
+extern TUnk_9F3320* g_pBankManager;
+
 #endif

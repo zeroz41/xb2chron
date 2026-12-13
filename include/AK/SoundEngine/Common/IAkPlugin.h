@@ -24,6 +24,8 @@ enum AKRESULT {
     AK_NotImplemented = 0,
     AK_Success = 1,
     AK_Fail = 2,
+    AK_PartialSuccess = 3,  // TUnk_A6F9E0::fn_7100A6FC70: the description matched, its owned data was dropped
+    AK_InvalidFile = 7,     // TUnk_A6F9E0::fn_7100A6FC70: a different description is already set
     AK_NoMoreData = 17,
     AK_InvalidLanguage = 22,
     AK_InvalidParameter = 31,
