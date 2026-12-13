@@ -66,3 +66,20 @@ AKRESULT TUnk_E60C08::fn_7100B62670(TUnk_E61678* stream, AkUInt8* newStart) {
 TUnk_E1FBA0* TUnk_E60C08::s_fileLocationResolver;
 TUnk_StmArray<TUnk_StmDevice*> TUnk_E60C08::s_devices;
 TUnk_StmArray<TUnk_LanguageObserver> TUnk_E60C08::s_languageObservers;
+
+AKRESULT fn_7100B614C0(TUnk_LanguageChangeHandler handler, void* cookie) {
+    if (g_pStreamMgr) {
+        return static_cast<TUnk_E60C08*>(g_pStreamMgr)->fn_7100B61500(handler, cookie);
+    }
+    return AK_Success;
+}
+
+AKRESULT TUnk_E60C08::fn_7100B61500(TUnk_LanguageChangeHandler handler, void* cookie) {
+    TUnk_LanguageObserver* observer = s_languageObservers.AddLast();
+    if (observer) {
+        observer->m_handler = handler;
+        observer->m_cookie = cookie;
+        return AK_Success;
+    }
+    return AK_Fail;
+}

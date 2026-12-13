@@ -52,6 +52,11 @@ struct TUnk_LanguageObserver {
     void* m_cookie;
 };
 
+// The SDK's forced inlining (inferred AkForceInline; as in unit_7100A89490.h).
+#ifndef AkForceInline
+#define AkForceInline inline __attribute__((always_inline))
+#endif
+
 // The stream manager's growable arrays (pool 7, the streaming pool; inferred AkArray over the streaming allocator).
 // No constructor: the static ones are zero data (the unit has no static initializer). The names are not the
 // original's.
@@ -98,8 +103,9 @@ struct TUnk_StmArray {
         m_uReserved = uNewReserve;
         return true;
     }
-    // A new item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role).
-    T* AddLast() {
+    // A new item at the end, null when the array cannot grow (the SDK's AkArray::AddLast role). Forced inline: the
+    // language-observer add (fn_7100B61500) holds the whole growth, and is too big to go into its wrapper.
+    AkForceInline T* AddLast() {
         size_t cItems = m_uLength;
         if (cItems >= m_uReserved && !GrowArray()) {
             return 0;

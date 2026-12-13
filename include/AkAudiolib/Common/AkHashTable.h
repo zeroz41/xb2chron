@@ -151,6 +151,7 @@ public:
     AkUInt32 m_uState;  // +0x1A4 (role unproven; the name is not the original's)
 };
 
+class TUnk_A70410;  // unit_71009F6DB0.h
 class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type not recovered)
 
 // A mixing node's member at +0x68 (TUnk_E5F2D0; destroyed by fn_7100A2A770): an output device's handle (+0, null
@@ -158,8 +159,15 @@ class TUnk_A2AB10OutDevice;  // the object at +0 (slots 66 and 90 called; type n
 class TUnk_A2AB10 {
 public:
     ~TUnk_A2AB10();  // fn_7100A2A770 (out of line: the node's destructor calls it)
+    // The device's m_uValue (0 without a device; the mixing node's fn_7100AC1520 keeps it beside the game object id).
+    AkUInt32 fn_7100A2A920();
     // The game object id of the attached object (+0x10, its +0x58), -1 without one (the mixing node's slot 2).
     AkUInt64 fn_7100A2A940();
+    // Takes io_other's device, id and object (io_other is left empty) after releasing its own object: a move
+    // assignment (placeholder name).
+    TUnk_A2AB10& fn_7100A2A960(TUnk_A2AB10& io_other);
+    // The device's channel configuration (empty without a device; fn_7100A9BD70 tests its type and channel count).
+    AkChannelConfig fn_7100A2AA20();
 
     // The device's slot 66 for a plug-in media (the media id, -1 without a device).
     void fn_7100A2AAE0(AkUInt32 in_uID, AkUInt32 in_uIndex, AkUInt32& out_uMediaID);
@@ -178,18 +186,31 @@ public:
     // +0x8: the 64-bit id fn_7100A2A730 sets with a null device and object (role unproven; the name is not the
     // original's)
     AkUInt64 m_idDevice;
-    // +0x10: the attached object (fn_7100A2A940 answers its +0x58 game object id; the name is not the original's)
-    void* m_pGameObj;
+    // +0x10: the attached game object (fn_7100A2A940 answers its id; fn_7100A2A960 releases it; the name is not the
+    // original's)
+    TUnk_A70410* m_pGameObj;
 };
 
 // The output device object (polymorphic: slots 66 and 90 are called; its table is not declared): only what the lower
 // engine reads (unit_7100A987D0: a mixing node without inputs is processed when the device has no +0x78 object).
 // The names are not the original's.
 class TUnk_A2AB10OutDevice {
-    AkUInt8 pad_0[0x78];
+    AkUInt8 pad_0[0x20];
+
+public:
+    AkUInt32 m_uValue;  // +0x20 (role unproven; read by TUnk_A2AB10::fn_7100A2A920)
+
+private:
+    AkUInt8 pad_24[0x54];
 
 public:
     void* m_pActive;  // +0x78 (role unproven)
+
+private:
+    AkUInt8 pad_80[0x84];
+
+public:
+    AkChannelConfig m_channelConfig;  // +0x104 (TUnk_A2AB10::fn_7100A2AA20 hands it out)
 };
 
 // An open-addressing hash table of AkHashTable.cpp (fn_7100A2AB50 passes that file's path to the allocator): one block
