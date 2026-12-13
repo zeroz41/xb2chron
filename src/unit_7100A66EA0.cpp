@@ -27,7 +27,3 @@ void TUnk_A6AAE0::fn_7100A6ABC0() {
     }
 }
 
-TUnk_A6C1C0* fn_7100A6C150() {
-    static TUnk_A6C1C0 s_instance;
-    return &s_instance;
-}
