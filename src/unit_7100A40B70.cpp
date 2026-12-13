@@ -4,6 +4,7 @@
 #include "unit_71009CF7B0.h"
 #include "unit_7100A02D00.h"
 #include "unit_7100A54B80.h"
+#include "unit_7100A924E0.h"  // TUnk_1CBA30::fn_7100A94700
 
 TUnk_A40B70::TUnk_A40B70() {}
 
@@ -37,6 +38,18 @@ void TUnk_E5BE80::fn_7100A44240() {}
 void TUnk_E5BE80::fn_7100A44250() {}
 
 void TUnk_E5BE80::fn_7100A44260() {}
+
+void TUnk_E5BE80::fn_7100A44270(AkUInt32 in_eArg) {
+    m_pSourceNode = NULL;
+    if (in_eArg != 3) {
+        TUnk_1CBA30::fn_7100A94700(this, 4, in_eArg, 0.0f);
+    }
+}
+
+void TUnk_E5BE80::fn_7100A44290(AkReal32 in_fArg) {
+    m_eSourceState = 3;
+    TUnk_1CBA30::fn_7100A94700(this, 3, 0, in_fArg);
+}
 
 void TUnk_E5BE80::fn_7100A442B0() {
     m_eSourceState = 0;

@@ -676,4 +676,28 @@ int fn_71009D2FC0(unsigned int eventId, unsigned long gameObject, int positionMs
 // AK::SoundEngine::CancelEventCallback).
 void fn_71009D31E0(AkUInt32 in_playingID);
 
+// A game object's position as fn_71009D20D0 takes it (0x30 bytes, copied whole into the message): the orientation's
+// front and top vectors (each must be near unit length and the two near perpendicular), then the 64-bit position
+// (inferred the SDK's AkSoundPosition, AkTransform with an AkVector64 position). The names are not the original's.
+struct TUnk_9D20D0Position {
+    AkReal32 orientationFront[3];  // +0x0
+    AkReal32 orientationTop[3];    // +0xC
+    double position[3];            // +0x18
+};
+// Sets a game object's position; 31 (AK_InvalidParameter) for the reserved ids from ~0x20 up (inferred
+// AK::SoundEngine::SetPosition; fw::SoundLibrary calls it), else posts it with fn_71009D20D0.
+AKRESULT fn_71009D20B0(AkUInt64 in_gameObjectID, const TUnk_9D20D0Position& in_position, AkUInt8 in_eFlags);
+// Posts the position (type 13); 31 for no emitter/listener flag (bits 0-1), a position that is not finite or an
+// orientation that is not orthonormal (inferred the SDK's internal SetPosition).
+AKRESULT fn_71009D20D0(AkUInt64 in_gameObjectID, const TUnk_9D20D0Position& in_position, AkUInt8 in_eFlags);
+// Stops a playing id over a transition (type 33; nothing for playing id 0; fn_710072F600 passes 0 ms and fade curve
+// 4, the SDK's AkCurveInterpolation_Linear: inferred AK::SoundEngine::StopPlayingID).
+void fn_71009D3E50(AkUInt32 in_playingID, AkInt32 in_uTransitionDuration, AkInt32 in_eFadeCurve);
+// Posts whether the system's audio output is the TV / external one (type 47; fn_7100AD06C0 passes true for the
+// outputs named "AudioTvOutput" / "AudioExternalOutput", and output device 0; role inferred).
+AKRESULT fn_71009D2B00(bool in_bExternalOutput, AkUInt64 in_outputDeviceID);
+// The default platform init settings (fn_7100AD0220 fills them; inferred
+// AK::SoundEngine::GetDefaultPlatformInitSettings; fn_710072EA60 calls it before the engine's init).
+void fn_71009D1FF0(TUnk_1CB120& out_settings);
+
 #endif

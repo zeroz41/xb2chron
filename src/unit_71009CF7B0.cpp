@@ -181,11 +181,22 @@ void fn_71009D11F0(AkUInt64 in_uSeed) {
     g_akRandomSeed = in_uSeed;
 }
 
+void fn_71009D1FF0(TUnk_1CB120& out_settings) {
+    fn_7100AD0220(out_settings);
+}
+
 int fn_71009D2000(bool in_bAllowSyncRender) {
     if (g_bInitialized) {
         return g_pAudioMgr->fn_71009DCA00(in_bAllowSyncRender, false);
     }
     return AK_NotInitialized;
+}
+
+AKRESULT fn_71009D20B0(AkUInt64 in_gameObjectID, const TUnk_9D20D0Position& in_position, AkUInt8 in_eFlags) {
+    if (in_gameObjectID >= (AkUInt64)-32) {
+        return AK_InvalidParameter;
+    }
+    return fn_71009D20D0(in_gameObjectID, in_position, in_eFlags);
 }
 
 AKRESULT fn_71009D26E0(const char* in_pszSwitchGroup, const char* in_pszSwitchState, AkUInt64 in_gameObjectID) {
@@ -216,6 +227,15 @@ AKRESULT fn_71009D2830(AkUInt32 in_stateGroup, AkUInt32 in_state, bool in_bSkipT
     pItem->state.uStateID = in_state;
     pItem->state.bSkipTransition = in_bSkipTransition;
     pItem->state.bSkipExtension = in_bSkipExtension;
+    g_pAudioMgr->FinishQueueWrite();
+    return AK_Success;
+}
+
+AKRESULT fn_71009D2B00(bool in_bExternalOutput, AkUInt64 in_outputDeviceID) {
+    AkUInt16 uSize = fn_71009DC100();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(47, uSize);
+    pItem->externalOutput.outputDeviceID = in_outputDeviceID;
+    pItem->externalOutput.bExternalOutput = in_bExternalOutput;
     g_pAudioMgr->FinishQueueWrite();
     return AK_Success;
 }
@@ -262,6 +282,19 @@ void fn_71009D31E0(AkUInt32 in_playingID) {
 
 void fn_71009D3E10(bool (*in_pHandler)(AkUInt32 in_groupID, AkUInt32 in_stateID)) {
     g_pExternalStateHandler = in_pHandler;
+}
+
+void fn_71009D3E50(AkUInt32 in_playingID, AkInt32 in_uTransitionDuration, AkInt32 in_eFadeCurve) {
+    // the engine test first: the compiler moves the cheaper id test (cbz) ahead and keeps the bool's tbz
+    if (!g_bInitialized || in_playingID == 0) {
+        return;
+    }
+    AkUInt16 uSize = fn_71009DC0D0();  // the size first: the original loads g_pAudioMgr after this call
+    TUnk_1CA618Msg* pItem = g_pAudioMgr->fn_71009DCB40(33, uSize);
+    pItem->stopPlayingID.playingID = in_playingID;
+    pItem->stopPlayingID.uTransitionDuration = in_uTransitionDuration;
+    pItem->stopPlayingID.eFadeCurve = in_eFadeCurve;
+    g_pAudioMgr->FinishQueueWrite();
 }
 
 AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,

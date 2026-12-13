@@ -77,6 +77,10 @@ public:
     // Works on s_voices and the statics from lbl_71011CBA60 under the lock lbl_71011CBA88 (the audio manager's EndRender
     // job calls it after fn_7100A929A0; role unproven).
     static void fn_7100A947E0();
+    // Queues a command for a voice under the lock lbl_71011CBA88: a pooled 0x20-byte entry (next, the voice, the
+    // command, its argument, a float) appended to the list at lbl_71011CBA60 that fn_7100A947E0 works through
+    // (TUnk_E5BE80's slot 18 queues command 4, fn_7100A44290 command 3; role unproven).
+    static void fn_7100A94700(TUnk_E5BE80* in_pVoice, AkUInt32 in_eCommand, AkUInt32 in_uArg, AkReal32 in_fArg);
 
     static VoiceList s_voices;  // lbl_71011CBA30 (proposed name)
     static NodeArray s_nodes;   // lbl_71011CBA48 (proposed name): nodes told of every action (fn_7100A93BC0)

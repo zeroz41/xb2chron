@@ -205,10 +205,30 @@ struct TUnk_1CA618MsgRtpcTransition {
     AkInt32 eFadeCurve;                      // +0x1C
     bool bBypassInternalValueInterpolation;  // +0x20
 };
+// Type 13: a game object's position (inferred SetPosition).
+struct TUnk_1CA618MsgPosition {
+    AkUInt64 gameObjID;             // +0x4
+    TUnk_9D20D0Position position;   // +0xC
+    AkUInt8 eFlags;                 // +0x3C
+};
+// Type 33: stops a playing id (inferred StopPlayingID).
+struct TUnk_1CA618MsgStopPlayingID {
+    AkUInt32 playingID;              // +0x4
+    AkInt32 uTransitionDuration;     // +0x8
+    AkInt32 eFadeCurve;              // +0xC
+};
+// Type 47: whether the system's audio output is the TV / external one (role inferred from fn_7100AD06C0).
+struct TUnk_1CA618MsgExternalOutput {
+    AkUInt64 outputDeviceID;  // +0x4
+    bool bExternalOutput;     // +0xC
+};
 struct TUnk_1CA618Msg {
     AkUInt16 uSize;  // +0x0
     AkUInt16 uType;  // +0x2
     union {
+        TUnk_1CA618MsgPosition position;
+        TUnk_1CA618MsgStopPlayingID stopPlayingID;
+        TUnk_1CA618MsgExternalOutput externalOutput;
         TUnk_1CA618MsgState state;
         TUnk_1CA618MsgSwitch switchState;
         TUnk_1CA618MsgRegisterObj registerObj;

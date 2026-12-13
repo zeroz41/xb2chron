@@ -275,6 +275,7 @@ private:
 // unit_710098AC20); 0x90 bytes. It implements TUnk_E54930's pure slots 22..30 (named after lbl_7100E55A28's entries);
 // lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
+class TUnk_AC88A0;  // what TUnk_E5BE80::m_pSourceNode points to (members in unit_7100ABA820, not declared yet)
 
 // An item of TUnk_E565A0's chain (m_pFirstItem/m_pLastItem, linked through its first word); its layout is not
 // mapped yet (the name is not the original's).
@@ -409,7 +410,9 @@ public:
     virtual void fn_7100A43C40();  // slot 15
     virtual void fn_7100A44230();
     virtual void fn_7100A44250();
-    virtual void fn_7100A44270();
+    // Slot 18 (shared with TUnk_E54EE0 and TUnk_E5A360): drops m_pSourceNode and, unless in_eArg is 3, queues command 4
+    // with it for the voice (TUnk_1CBA30::fn_7100A94700; role unproven).
+    virtual void fn_7100A44270(AkUInt32 in_eArg);
     virtual void fn_7100A44260();
     virtual AKRESULT fn_7100A45810();  // slot 20
     virtual void fn_7100A443C0();
@@ -434,6 +437,9 @@ public:
     void fn_7100A442D0();
     void fn_7100A442F0();
     void fn_7100A44310();
+    // Sets m_eSourceState to 3 and queues command 3 for the voice with in_fArg (fn_7100ACD1F0 passes a time it
+    // computed; role unproven).
+    void fn_7100A44290(AkReal32 in_fArg);
 
 private:
     AkUInt8 pad_220[0x10];
@@ -452,7 +458,13 @@ public:
     AkUInt32 m_playingID;
 
 private:
-    AkUInt8 pad_274[0x2C];
+    AkUInt8 pad_274[0x24];
+
+public:
+    // +0x298: the node the voice forwards to while set (fn_7100A43E50, fn_7100A43E70, fn_7100A45820, fn_7100A45830
+    // call its members fn_7100AC9320, fn_7100AC9420, fn_7100AC88A0, fn_7100AC9B20 in unit_7100ABA820 when it is not
+    // null; the constructor and slot 18 clear it). Inferred the SDK's CAkPBI::m_pCbx; the names are not the original's.
+    TUnk_AC88A0* m_pSourceNode;
 
 public:
     // +0x2A0: the media's format (the source plug-in node's Init fills it; its seek reads the sample rate) (the name

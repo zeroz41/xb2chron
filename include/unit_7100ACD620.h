@@ -143,4 +143,8 @@ bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32
 // false in its "CAkLEngine::SendHWSourcesCommands::PreProcess" job and with true in the PostProcess job (role unproven).
 void fn_7100AD05E0(bool in_bPost);
 
+// Fills the platform init settings with their defaults: zeroes all 0xF8 bytes, then sets the fields (fn_71009D1FF0
+// and fn_7100A22860 call it; inferred the lower engine's GetDefaultPlatformInitSettings).
+void fn_7100AD0220(TUnk_1CB120& out_settings);
+
 #endif

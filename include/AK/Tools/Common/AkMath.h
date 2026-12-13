@@ -48,6 +48,16 @@ inline bool IsValidFloatInput(AkReal32 in_fValue) {
     return (value.u & 0x7F800000) != 0x7F800000;
 }
 
+// The same for a double (fn_71009D20D0 tests a 64-bit position's bits with bics against 0x7FF0000000000000).
+inline bool IsValidFloatInput(double in_fValue) {
+    union {
+        double f;
+        AkUInt64 u;
+    } value;
+    value.f = in_fValue;
+    return (value.u & 0x7FF0000000000000) != 0x7FF0000000000000;
+}
+
 }  // namespace AK
 
 #endif
