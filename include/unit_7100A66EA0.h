@@ -2,18 +2,49 @@
 #define UNIT_7100A66EA0_H
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "unit_710096A780.h"
 
 // Wwise (Audiokinetic) code of unit_7100A66EA0 with no symbols, no RTTI. The names are not the original's.
 
 // The object fn_7100A6C150 hands out: a function-local static (lbl_71011CB560, guard lbl_71011CB558) built by
-// fn_7100A6C1C0 on first use.
-class TUnk_A6C1C0;
+// fn_7100A6C1C0 on first use; 0x18 bytes, never destroyed (no destructor: the static registers none). Its five
+// slots (table lbl_7100E5D4D8) live in unit_7100A6C1C0; their signatures are not known yet.
+class TUnk_A6C1C0 {
+public:
+    TUnk_A6C1C0();  // fn_7100A6C1C0
+    virtual void fn_7100A6C220();
+    virtual void fn_7100A6C210();
+    virtual void fn_7100A6C1E0();
+    virtual void fn_7100A6C1F0();
+    virtual void fn_7100A6C200();
+
+    AkUInt8 pad_8[0x10];
+};
 
 // Hands out the TUnk_A6C1C0 singleton (the source plug-in node's +0x28 slot 10 returns it).
 TUnk_A6C1C0* fn_7100A6C150();
 
-// One owned entry of TUnk_A6AAE0 (0x30 bytes from pool 2 with a pool-0 block at +0x18); declared when its users are.
-struct TUnk_A6AAE0Item;
+// One owned entry of TUnk_A6AAE0 (0x30 bytes from pool 2 with a pool-0 block at +0x18). Only the fields
+// TUnk_A6AAE0 resets are declared; the names are roles, not the original's.
+struct TUnk_A6AAE0Item {
+    // Gives the block back and resets the state (the owning array does it before giving the entry back).
+    void reset() {
+        if (m_pBlock) {
+            fn_710096C3B0(0, m_pBlock);
+        }
+        m_pBlock = 0;
+        m_uBlockSize = 0;
+        m_bReady = false;
+        m_uState = 1;
+    }
+
+    AkUInt8 pad_0[0x18];
+    void* m_pBlock;         // +0x18 (pool 0)
+    AkUInt32 m_uBlockSize;  // +0x20
+    bool m_bReady;          // +0x24
+    AkUInt32 m_uState;      // +0x28 (1 after a reset)
+    AkUInt8 pad_2C[0x4];
+};
 
 // An array of owned entries (items +0, length +8, reserved +0xC; the block from pool 0). Its destructor fn_7100A6AAE0
 // and fn_7100A6ABC0 have one body: pop every entry (the last one moves into its place), reset it and give it back to
