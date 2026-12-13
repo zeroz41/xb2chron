@@ -61,6 +61,11 @@ public:
     AkJobResult AkMakeJobAfter(F in_func, const char* in_pszName) const;
     template <typename F>
     static AkJob AkMakeJob(F in_func, const char* in_pszName);
+    // The same with the slot's argument in_uArg (the lower engine passes 12 and a null name; names not the original's).
+    template <typename F>
+    AkJobResult AkMakeJobAfter(F in_func, const char* in_pszName, AkUInt32 in_uArg) const;
+    template <typename F>
+    static AkJob AkMakeJob(F in_func, const char* in_pszName, AkUInt32 in_uArg);
 
     unsigned int m_result;
     unsigned long long m_handle;
@@ -104,6 +109,9 @@ void fn_7100A2B760(void* io_pTable, unsigned int in_uArg1);
 void fn_7100A2B920(void* io_pTable, void* in_pArg1);
 // Takes a pool slot for a job that waits for every job of deps and kicks it (a caller names it "CallGlobalExt WhenAll").
 AkJobResult fn_7100A21540(const AkJobResult* deps, int depCount, const char* name, unsigned int type);
+// How many jobs of type in_uType may run at once (the lower engine splits its voice graph into at most that many jobs
+// and calls more than one parallel; role unproven).
+AkUInt32 fn_7100A214F0(AkUInt32 in_uType);
 
 class TUnk_E5F358;   // unit_7100ABA820.h
 struct TUnk_A3FA40;  // unit_7100ABA820.h
@@ -156,6 +164,16 @@ public:
 
 private:
     AkUInt8 pad_8[0x10];
+};
+
+// The output device object (polymorphic: slots 66 and 90 are called; its table is not declared): only what the lower
+// engine reads (unit_7100A987D0: a mixing node without inputs is processed when the device has no +0x78 object).
+// The names are not the original's.
+class TUnk_A2AB10OutDevice {
+    AkUInt8 pad_0[0x78];
+
+public:
+    void* m_pActive;  // +0x78 (role unproven)
 };
 
 // An open-addressing hash table of AkHashTable.cpp (fn_7100A2AB50 passes that file's path to the allocator): one block
@@ -258,6 +276,26 @@ AkJob AkJobResult::AkMakeJob(F in_func, const char* in_pszName) {
 template <typename F>
 AkJobResult AkJobResult::AkMakeJobAfter(F in_func, const char* in_pszName) const {
     AkJob job = AkMakeJob(in_func, in_pszName);
+    return AkJobResult(static_cast<AkJob&&>(job), 1, m_handle);
+}
+
+
+// AkMakeJob with the slot argument in_uArg (the name is not the original's).
+template <typename F>
+AkJob AkJobResult::AkMakeJob(F in_func, const char* in_pszName, AkUInt32 in_uArg) {
+    AkJob job;
+    void* pMem;
+    fn_7100A208C0(&pMem, &job, sizeof(TUnk_9E44C0Job<F>), alignof(TUnk_9E44C0Job<F>), in_pszName, in_uArg, 1);
+    if (pMem) {
+        new (pMem) TUnk_9E44C0Job<F>(in_func);
+    }
+    return job;
+}
+
+// The name is not the original's.
+template <typename F>
+AkJobResult AkJobResult::AkMakeJobAfter(F in_func, const char* in_pszName, AkUInt32 in_uArg) const {
+    AkJob job = AkMakeJob(in_func, in_pszName, in_uArg);
     return AkJobResult(static_cast<AkJob&&>(job), 1, m_handle);
 }
 

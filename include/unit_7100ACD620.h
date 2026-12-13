@@ -128,4 +128,10 @@ private:
 class AkJobResult;
 AkJobResult fn_7100AD04E0();
 
+// The lower engine's ProcessHwVoices job (fn_7100A9EB70, unit_7100A987D0) passes it the voice list
+// (lbl_71011CBB38), the voice count (in/out) and its argument; when it answers true the job runs again after the
+// voice-graph jobs (role unproven).
+class TUnk_1CBB20Item;  // unit_7100A987D0.h
+bool fn_7100AD0610(TUnk_1CBB20Item** in_ppVoices, AkUInt32* io_puCount, AkUInt32 in_uArg);
+
 #endif

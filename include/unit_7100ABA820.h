@@ -119,6 +119,10 @@ public:
 
     // Answers the output id and device for the plug-in context's slot 4 (both -1 without an output).
     void fn_7100ABAEF0(AkUInt32& out_uOutputID, AkUInt32& out_uDevicePlugin);
+    // The lower engine (unit_7100A987D0) calls these on the nodes of its node list (lbl_71011CBB10): the job to wait
+    // for before the node is processed (handle -1 when none), and the node's own processing step (roles unproven).
+    AkJobResult fn_7100AC0040();
+    void fn_7100AC1520();
 
 private:
     AkUInt8 pad_60[8];
