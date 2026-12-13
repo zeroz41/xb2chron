@@ -5,6 +5,7 @@
 #include "unit_710096A780.h"
 #include "AK/Tools/NX/AkPlatformFuncs.h"  // AKPLATFORM::AkMemCpy (SpatialHybridArray::Transfer)
 #include "source/SpatialAudio/Common/AkGeometrySet.h"  // SpatialVec3f / SpatialVec3d
+#include "unit_7100A70AE0.h"  // AkPoolArray (SpatialPathSet, SpatialItemQueue)
 
 // Wwise (Audiokinetic) spatial-audio code after unit_7100B28E90, with no symbols, RTTI or donor. The one string it
 // references is the assert path "D:/wwise/SDK/source/SpatialAudio/Common\AkStochasticPath.h" (lbl_7100C2C0D4): the
@@ -51,25 +52,20 @@ public:
     AkUInt8 pad_1C[0x4];
 };
 
-// A queue of items (0x30 bytes; role name, not the original's): an array (items, length, reserved) whose first
-// m_uHeapSize items fn_7100B41140 orders as a heap; fn_7100B3D700 empties it every in_uFrames calls.
+// A queue of items (0x30 bytes; role name, not the original's): an array whose first m_uHeapSize items fn_7100B41140
+// orders as a heap and a second pool-9 array; fn_7100B3D700 empties both every in_uFrames calls, fn_7100B3D1E0 terms
+// both.
 struct SpatialItemQueue {
-    SpatialQueueItem* m_pItems;
-    AkUInt32 m_uLength;
-    AkUInt32 m_uReserved;
-    AkUInt32 m_uHeapSize;  // (role unproven; not the original's name)
-    AkUInt8 pad_14[0xC];
-    AkUInt32 m_uTaken;     // +0x20: the length of a second array at +0x18 (pool 9, freed by fn_7100B3D1E0), cleared by
-                           // fn_7100B3D700 (role unproven; not the original's name)
-    AkUInt8 pad_24[0x4];
-    AkUInt32 m_uFrames;    // counted up by fn_7100B3D700 (role unproven; not the original's name)
+    AkPoolArray<SpatialQueueItem, 9> m_items;  // +0x0 (the name is not the original's)
+    AkUInt32 m_uHeapSize;  // +0x10 (role unproven; not the original's name)
+    AkUInt8 pad_14[0x4];
+    AkPoolArray<AkUInt64, 9> m_taken;  // +0x18: item type unknown (role unproven; not the original's name)
+    AkUInt32 m_uFrames;    // +0x28: counted up by fn_7100B3D700 (role unproven; not the original's name)
     AkUInt8 pad_2C[0x4];
 
-    // The SDK's AkArray::RemoveAll form (inferred): destroys the items, keeps the block.
-    void RemoveAll() {
-        for (SpatialQueueItem *pItem = m_pItems, *pEnd = m_pItems + m_uLength; pItem != pEnd; ++pItem)
-            pItem->~SpatialQueueItem();
-        m_uLength = 0;
+    void Term() {
+        m_items.Term();
+        m_taken.Term();
     }
 };
 
@@ -288,6 +284,64 @@ public:
     SpatialPathPool* m_pPool;   // +0x1A0 (the name is not the original's)
 };
 
+// A counted hold on a SpatialPathPool (role name, not the original's): drops the count and gives the pool back to
+// pool 11 at 0 (inline in the destructors of TUnk_E606A0 (+0x50), TUnk_B3D920 (+0x70) and fn_7100ADCB20's class
+// (+0x58), each time right before the SpatialPathSet that points at it).
+struct SpatialPathPoolRef {
+    ~SpatialPathPoolRef() {
+        SpatialPathPool* pPool = m_pPool;
+        if (pPool) {
+            if (--pPool->m_uRefCount == 0) {
+                fn_710096C3B0(11, pPool);
+            }
+            m_pPool = 0;
+        }
+    }
+
+    SpatialPathPool* m_pPool;
+};
+
+// An entry of a SpatialPairArray (0x20 bytes): an array of 8-byte values (pool 11) and the key they belong to. Role
+// names, not the original's. Its destructor gives the values' block back (fn_7100ADE120's second walk).
+struct SpatialPairEntry {
+    ~SpatialPairEntry() { m_values.Term(); }
+
+    AkPoolArray<AkUInt64, 11> m_values;  // +0x0
+    AkUInt64 m_key;                      // +0x10
+    AkUInt8 pad_18[0x8];
+};
+// The entries, sorted by key (pool 10; fn_7100ADF2D0 searches them by halves). Role name, not the original's.
+typedef AkPoolArray<SpatialPairEntry, 10> SpatialPairArray;
+// A pair array and the number of values in all its entries (role names, not the original's).
+struct TUnk_ADE120 {
+    // The destructor empties it (SpatialPathSet's destructor, inline in fn_7100B3D1E0 / fn_7100ADCB20).
+    ~TUnk_ADE120() { fn_7100ADE120(); }
+    // Empties every entry, then the array, and clears the count (23 callers).
+    void fn_7100ADE120();
+
+    SpatialPairArray m_array;  // +0x0
+    AkUInt32 m_uCount;         // +0x10: one less per value fn_7100ADF2D0 removes
+    AkUInt8 pad_14[0x4];
+};
+
+struct SpatialPathTableEntry;  // what TUnk_ADCCA0's buckets hold (0x10 bytes, from 0x3200-byte blocks; role unknown)
+
+// What a SpatialPathSet holds at +0x30 (TUnk_<function>: no table; role unknown, the name is not the original's): a
+// bucket array (pool 11) over entries taken from 0x3200-byte blocks of 0x320 (fn_7100ADCCA0 gives every entry back to
+// its block and a block whose entries are all free to pool 11). The size is the span up to the next known field.
+class TUnk_ADCCA0 {
+public:
+    ~TUnk_ADCCA0() {
+        fn_7100ADCCA0();
+        m_buckets.Term();
+    }
+    void fn_7100ADCCA0();  // empties the buckets (the entries go back to their blocks), clears m_uCount
+
+    AkPoolArray<SpatialPathTableEntry*, 11> m_buckets;  // +0x0 (the name is not the original's)
+    AkUInt32 m_uCount;   // +0x10: cleared by fn_7100ADCCA0 (role unproven; not the original's name)
+    AkUInt8 pad_14[0x1C];
+};
+
 // What the spatial components hold at +0x58 (TUnk_E606A0, the listener's at +0x980 of 0xA0-byte entries in
 // fn_7100B4E150): the paths fn_7100B4DC40 traces for it. 0xA0 bytes (role name, not the original's).
 class SpatialPathSet {
@@ -295,8 +349,17 @@ public:
     bool fn_7100B49870();      // counts m_iHold down; whether it was still above 0
     bool fn_7100B49890();      // m_iHold above 0
     AkReal32 fn_7100B498A0();  // m_uHits / m_uRays, 1 with no rays
+    // Drops every path, empties the pair group and the table, clears +0x90 (fn_7100ADCBE0, AkSink.cpp's unit). The
+    // destructor runs it, and so do its holders' destructors before theirs (fn_7100B3D1E0, fn_7100ADCB20).
+    void fn_7100ADCBE0();
+    ~SpatialPathSet() { fn_7100ADCBE0(); }
 
-    AkUInt8 pad_0[0x94];
+    // The names below are not the original's (roles unproven).
+    SpatialPathPoolRef* m_pPoolRef;  // +0x0: the holder's pool reference, just before it (fn_7100ADA8B0 sets it)
+    AkPoolArray<TUnk_E60BB0*, 11> m_paths;  // +0x8: each counted (fn_7100ADCBE0 drops them)
+    TUnk_ADE120 m_pairs;                    // +0x18
+    TUnk_ADCCA0 m_table;                    // +0x30
+    AkUInt8 pad_60[0x34];
     AkInt32 m_iHold;    // +0x94: set to 3 when a trace found something (fn_7100B4DBA0) (role unproven)
     AkUInt32 m_uRays;   // +0x98 (role unproven)
     AkUInt32 m_uHits;   // +0x9C (role unproven)

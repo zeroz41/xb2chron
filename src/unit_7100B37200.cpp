@@ -57,14 +57,37 @@ bool TUnk_E60678::fn_7100B3CFA0() {
     return m_pGameObj->m_pTracker->fn_7100A71D30();
 }
 
+TUnk_E606A0::~TUnk_E606A0() {
+    if (m_uLinkCount != 0) {
+        for (SpatialListedComponent<TUnk_E60678>* pComp = TUnk_E60678::s_list.m_pLast; pComp; pComp = pComp->m_pPrev) {
+            TUnk_E60678* pLinked = static_cast<TUnk_E60678*>(pComp);
+            if (pLinked->m_pLinked == this) {
+                pLinked->m_pLinked = 0;
+                --m_uLinkCount;
+            }
+        }
+    }
+    m_objects.ReleaseAll();
+    m_paths.fn_7100ADCBE0();
+    m_queues[0].Term();
+    m_queues[1].Term();
+    for (TUnk_ADCB20** it = m_children.m_pItems; it != m_children.m_pItems + m_children.m_uLength; ++it) {
+        if (*it)
+            AkDelete(11, *it);
+    }
+    m_children.Term();
+    m_slots[1].fn_7100B3E0C0();
+    m_slots[0].fn_7100B3E0C0();
+}
+
 void TUnk_E606A0::fn_7100B3D700(AkUInt32 in_uFrames) {
     SpatialItemQueue& rQueue = m_queues[m_uCurrent];
     if (++rQueue.m_uFrames >= in_uFrames) {
-        rQueue.RemoveAll();
-        rQueue.m_uTaken = 0;
+        rQueue.m_items.RemoveAll();
+        rQueue.m_taken.RemoveAll();
         rQueue.m_uFrames = 0;
         m_uCurrent ^= 1;
     }
 }
 
-TUnk_E606F0::~TUnk_E606F0() { s_list.Remove(this); }
+TUnk_B3D790* TUnk_E606A0::fn_7100B3D790() { return 0; }

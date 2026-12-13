@@ -28,14 +28,14 @@ void TUnk_E60908::fn_7100B403A0(SpatialTaskContext* in_pCtx) {
     if (uLimit < 2)
         uLimit = 1;
     SpatialItemQueue& rQueue = m_pQueues->m_queues[m_pQueues->m_uCurrent];
-    AkUInt32 uLength = rQueue.m_uLength;
+    AkUInt32 uLength = rQueue.m_items.m_uLength;
     if (uLimit < uLength) {
         for (AkUInt32 i = 1; i < uLength; ++i) {
             AkUInt32 j = i;
             do {
                 AkUInt32 uParent = j >> 1;
-                SpatialQueueItem& rChild = rQueue.m_pItems[j];
-                SpatialQueueItem& rUp = rQueue.m_pItems[uParent];
+                SpatialQueueItem& rChild = rQueue.m_items.m_pItems[j];
+                SpatialQueueItem& rUp = rQueue.m_items.m_pItems[uParent];
                 if (rChild.m_fKey >= rUp.m_fKey)
                     break;
                 SpatialQueueItem tmp;

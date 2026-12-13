@@ -71,6 +71,22 @@ AKRESULT fn_7100ADA840() {
     return AK_Fail;
 }
 
+TUnk_E60678* fn_7100ADAA20(TUnk_A70410* in_pGameObj) {
+    if (in_pGameObj->m_pLateComponents[0])
+        return static_cast<TUnk_E60678*>(in_pGameObj->m_pLateComponents[0]);
+    TUnk_E60678* pComp = AkNew(4, TUnk_E60678);
+    if (!pComp)
+        return 0;
+    in_pGameObj->m_pLateComponents[0] = pComp;
+    pComp->m_pGameObj = in_pGameObj;
+    if (pComp->fn_71009DA480(in_pGameObj->m_id) != AK_Success) {
+        AkDelete(4, pComp);
+        in_pGameObj->m_pLateComponents[0] = 0;
+        return 0;
+    }
+    return pComp;
+}
+
 SpatialManager* fn_7100ADAB70(AkUInt8 in_uFlags) {
     g_pSpatialManager->m_uDirtyFlags |= in_uFlags;
     fn_7100ADABC0();

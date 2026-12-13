@@ -18,35 +18,89 @@
 // TUnk_E60678 (unit_7100A70AE0.h), 0x20 bytes; its list is lbl_71011CE6A0 (AkSink.cpp's unit .bss). Its D0 inlines
 // the D2 body: the destructor is inline, emitted with the table where TUnk_E60678's destructor inlines it.
 
-// table 0x7100E606F0 (no RTTI): the same shape kept in s_list (lbl_71011CE680); the base of TUnk_E606A0.
-class TUnk_E606F0 : public SpatialComponentBase {
+// table 0x7100E606F0 (no RTTI; D2 fn_7100B3DB30, D0 fn_7100B3D8B0) is SpatialListedComponent<TUnk_E606A0>, the base of
+// TUnk_E606A0; its list is lbl_71011CE680 (guard lbl_71011CE698, built by fn_7100ADC7C0 in AkSink.cpp's unit). Like
+// SpatialListedComponent<TUnk_E60678>, its D0 inlines the D2 body.
+
+class TUnk_E60718;
+
+// The slot a task is scheduled through (fn_7100B3E0F0 fills it in; the task points back at it through m_slot).
+// m_value is set through the task's slot 5. (role name, not the original's)
+struct SpatialTaskSlot {
+    SpatialTaskSlot() : m_task(0), m_value(0) {}
+
+    TUnk_E60718* m_task;
+    AkUInt32 m_value;  // (role unproven; not the original's name)
+
+    void fn_7100B3E0C0();                   // marks the task 4 (cancelled, inferred) and detaches it
+    void fn_7100B3E0F0(TUnk_E60718* task);  // m_task = task
+};
+
+// An entry of TUnk_B3D500::m_objects (0x10 bytes; role name, not the original's): a counted game object.
+struct SpatialGameObjEntry {
+    TUnk_A70410* m_pGameObj;
+    AkUInt8 pad_8[0x8];
+};
+
+// What TUnk_E606A0 holds at +0x20 (TUnk_<destructor>: no table; role unknown, the name is not the original's): the
+// game objects it counts and a second pool-9 array. fn_7100B3D500 is its destructor (out of line where
+// TUnk_E606A0's destructor runs it, after inlining ReleaseAll once).
+class TUnk_B3D500 {
 public:
-    ~TUnk_E606F0();
+    ~TUnk_B3D500() {
+        ReleaseAll();
+        m_objects.Term();
+        m_second.Term();
+    }
+    // Releases every game object and empties both arrays (role name, not the original's).
+    void ReleaseAll() {
+        for (SpatialGameObjEntry* it = m_objects.m_pItems; it != m_objects.m_pItems + m_objects.m_uLength; ++it)
+            it->m_pGameObj->release();
+        m_objects.RemoveAll();
+        m_second.RemoveAll();
+    }
 
-    TUnk_E606F0* m_pPrev;
-    TUnk_E606F0* m_pNext;
+    AkPoolArray<SpatialGameObjEntry, 9> m_objects;  // +0x0
+    AkPoolArray<AkUInt64, 9> m_second;              // +0x10: item type unknown
+};
 
-    static SpatialComponentList<TUnk_E606F0> s_list;
+// The items of TUnk_E606A0::m_children (TUnk_<destructor>: no table; role unknown, the name is not the original's).
+// fn_7100ADCB20 (AkSink.cpp's unit) is its destructor: it terms both arrays, empties the paths, terms the slot, then
+// the members' destructors run. At least 0x110 bytes.
+class TUnk_ADCB20 {
+public:
+    ~TUnk_ADCB20();
+
+    AkUInt8 pad_0[0x38];
+    AkPoolArray<AkUInt64, 9> m_first;   // +0x38: item type unknown
+    AkPoolArray<AkUInt64, 9> m_second;  // +0x48: item type unknown
+    SpatialPathPoolRef m_poolRef;       // +0x58
+    SpatialPathSet m_paths;             // +0x60
+    SpatialTaskSlot m_slot;             // +0x100
 };
 
 // table 0x7100E606A0 (no RTTI): the component built by fn_7100ADA8B0 (AkSink.cpp's unit), 0x1A8 bytes (its deleting
-// destructor fn_7100B3D620); its destructor is fn_7100B3D1E0. fn_7100AD43A0 walks TUnk_E606F0::s_list and hands each
+// destructor fn_7100B3D620); its destructor is fn_7100B3D1E0. fn_7100AD43A0 walks its s_list and hands each
 // one to the TUnk_E60970 / TUnk_E60908 tasks' constructors (fn_7100ADB1E0 / fn_7100ADC670) as their +0x20 and
 // schedules them through the slots at +0x188 / +0x198. Two SpatialItemQueue at +0x120 are used in turn.
-class TUnk_E606A0 : public TUnk_E606F0 {
+class TUnk_E606A0 : public SpatialListedComponent<TUnk_E606A0> {
 public:
+    virtual ~TUnk_E606A0();
     void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties the queue in use and switches
     TUnk_B3D790* fn_7100B3D790();      // returns null (what the listener's trace in fn_7100B4E150 also passes)
 
-    AkUInt8 pad_20[0x20];
+    // The names below are not the original's (roles unproven unless said).
+    TUnk_B3D500 m_objects;         // +0x20
     AkUInt32 m_uLinkCount;  // +0x40: how many TUnk_E60678::m_pLinked point here (fn_7100B3D1E0, fn_7100B3C200; role unproven)
-    AkUInt8 pad_44[0x14];
+    AkUInt8 pad_44[0xC];
+    SpatialPathPoolRef m_poolRef;  // +0x50: what m_paths.m_pPoolRef points at (fn_7100ADA8B0)
     SpatialPathSet m_paths;        // +0x58: traced by SpatialItemProcessor::fn_7100B4DBA0 (the name is not the original's)
     SpatialVec3d m_position;       // +0xF8: where its traces start (fn_7100B4DBA0; role unproven, not the original's name)
-    AkUInt8 pad_110[0x10];
+    AkPoolArray<TUnk_ADCB20*, 9> m_children;  // +0x110: deleted (pool 11) by the destructor
     SpatialItemQueue m_queues[2];  // +0x120 (the name is not the original's)
     AkUInt32 m_uCurrent;           // +0x180: the queue in use (role unproven; not the original's name)
-    AkUInt8 pad_184[0x24];
+    AkUInt8 pad_184[0x4];
+    SpatialTaskSlot m_slots[2];    // +0x188: the TUnk_E60970 / TUnk_E60908 tasks' slots; termed last to first
 };
 
 // The spatial-audio settings the components read (lbl_7100E90298, unsplit .data; proposed name g_spatialSettings,
@@ -79,18 +133,6 @@ struct SpatialTaskContext {
 };
 
 
-class TUnk_E60718;
-
-// The slot a task is scheduled through (fn_7100B3E0F0 fills it in; the task points back at it through m_slot).
-// m_value is set through the task's slot 5. (role name, not the original's)
-struct SpatialTaskSlot {
-    TUnk_E60718* m_task;
-    AkUInt32 m_value;  // (role unproven; not the original's name)
-
-    void fn_7100B3E0C0();                   // marks the task 4 (cancelled, inferred) and detaches it
-    void fn_7100B3E0F0(TUnk_E60718* task);  // m_task = task
-};
-
 // What TUnk_E60678 holds at +0x70 (role name, not the original's; known only by the calls below).
 class TUnk_E60678;
 
@@ -109,9 +151,10 @@ public:
 // called by fn_7100B00200) frees the blocks, then the array.
 class TUnk_B0EA20 {
 public:
+    TUnk_B0EA20();  // fn_7100B0E9F0 (run by fn_7100ADAA20 when it builds a TUnk_E60678)
     void fn_7100B0EA20();
 
-    AkUInt8 pad_0[0x10];
+    AkUInt8 pad_0[0x30];  // 0x30 bytes: fn_7100B0E9F0 clears +0x0..+0x2D and sets the bytes at +0x2D/+0x2E to 1
 };
 
 // The 0x128-byte items of TUnk_E60678::m_records (TUnk_<destructor>: no table; role unknown). fn_7100B3D920 is its
@@ -128,6 +171,10 @@ public:
 // base's table is 0x7100E606C8.
 class TUnk_E60678 : public SpatialListedComponent<TUnk_E60678> {
 public:
+    // Inline in fn_7100ADAA20 (AkSink.cpp's unit), the one place that builds it.
+    TUnk_E60678()
+        : m_uValueA(0), m_uValueB(0), m_uValueC(0), m_iIndex(-1), m_bFlag(false), m_pLinked(0), m_part(), m_fOffset(0),
+          m_iLimit(-1), m_bProcessed(0), m_bSecondFlag(0) {}
     virtual ~TUnk_E60678();
     // slot 2 (fn_7100B3BFC0): builds the game object's TUnk_E5E978 when it has none and hands it fn_7100B3C0E0.
     virtual AKRESULT fn_71009DA480(AkUInt64 in_id);
@@ -143,7 +190,12 @@ public:
 
     // The names below are not the original's (roles unproven unless said).
     AkPoolArray<AkUInt64, 9> m_firstArray;     // +0x20: the destructor's last term (item type unknown)
-    AkUInt8 pad_30[0x28];
+    AkUInt64 m_uValueA;   // +0x30: 0 when built (role unproven)
+    AkUInt64 m_uValueB;   // +0x38: 0 when built (role unproven)
+    AkUInt64 m_uValueC;   // +0x40: 0 when built (role unproven)
+    AkInt64 m_iIndex;     // +0x48: -1 when built (role unproven)
+    bool m_bFlag;         // +0x50: false when built (role unproven)
+    AkUInt8 pad_51[0x7];
     AkPoolArray<TUnk_B3D920, 11> m_records;    // +0x58
     TUnk_E606A0* m_pLinked;                    // +0x68: counted in its m_uLinkCount (fn_7100B3C0E0 reads it)
     SpatialComponentPart m_part;               // +0x70
@@ -153,9 +205,9 @@ public:
     SpatialTaskSlot m_slots[3];                // +0xA0: termed last to first by the destructor
     AkPoolArray<AkUInt64, 9> m_secondArray;    // +0xD0: the destructor's first term (item type unknown)
     TUnk_B0EA20 m_blocks;                      // +0xE0
-    AkUInt8 pad_F0[0x20];
     AkUInt8 m_bProcessed;  // +0x110: cleared on every component by fn_7100B41140
-    AkUInt8 pad_111[0x7];
+    AkUInt8 m_bSecondFlag;  // +0x111: 0 when built (role unproven)
+    AkUInt8 pad_112[0x6];
 };
 
 // The work tally the tasks' slot-4 entry adds to: one counter per task kind (the derived classes below bump one

@@ -89,25 +89,7 @@ AKRESULT fn_7100ADA840();
 extern TUnk_96A5E0 g_spatialPairLock;
 void fn_7100ADDB00();
 
-// An entry of a SpatialPairArray (0x20 bytes): an array of 8-byte values (pool 11) and the key they belong to. Role
-// names, not the original's. Its destructor gives the values' block back (fn_7100ADE120's second walk).
-struct SpatialPairEntry {
-    ~SpatialPairEntry() { m_values.Term(); }
-
-    AkPoolArray<AkUInt64, 11> m_values;  // +0x0
-    AkUInt64 m_key;                      // +0x10
-    AkUInt8 pad_18[0x8];
-};
-// The entries, sorted by key (pool 10; fn_7100ADF2D0 searches them by halves). Role name, not the original's.
-typedef AkPoolArray<SpatialPairEntry, 10> SpatialPairArray;
-// A pair array and the number of values in all its entries (role names, not the original's).
-struct TUnk_ADE120 {
-    // Empties every entry, then the array, and clears the count (23 callers).
-    void fn_7100ADE120();
-
-    SpatialPairArray m_array;  // +0x0
-    AkUInt32 m_uCount;         // +0x10: one less per value fn_7100ADF2D0 removes
-};
+// SpatialPairEntry, SpatialPairArray and TUnk_ADE120 are declared in unit_7100B49580.h (SpatialPathSet holds one).
 // What fn_7100AE0560 (unit_7100ADFE40) finds: two pair groups (role names, not the original's).
 struct SpatialPairRecord {
     // Empties both groups under g_spatialPairLock's write lock (callers in unit_7100ADFE40).
