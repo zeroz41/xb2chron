@@ -183,7 +183,7 @@ protected:
 public:
     virtual void fn_7100B63610() = 0;  // Destroy (TUnk_E60CD0's, through its thunk fn_7100B636D0)
     virtual void fn_7100B669C0(TUnk_StreamInfo& info) = 0;
-    virtual void* fn_7100B649F0() = 0;
+    virtual TUnk_FileDesc* fn_7100B649F0() = 0;  // the stream's file (inferred GetFileDescriptor)
     virtual AKRESULT fn_7100B66A60(const char* name) = 0;
     virtual AkUInt32 fn_7100B66A80() = 0;
     virtual AKRESULT fn_7100B66EA0(void* buffer, AkUInt32 size, bool wait, AkInt8 priority, AkReal32 deadline,
@@ -210,7 +210,7 @@ public:
     AkReal32 fn_7100B674C0() override;
 
     void fn_7100B669C0(TUnk_StreamInfo& info) override;
-    void* fn_7100B649F0() override { return m_fileDesc; }
+    TUnk_FileDesc* fn_7100B649F0() override { return m_fileDesc; }
     AKRESULT fn_7100B66A60(const char* name) override;
     AkUInt32 fn_7100B66A80() override;
     AKRESULT fn_7100B66EA0(void* buffer, AkUInt32 size, bool wait, AkInt8 priority, AkReal32 deadline,

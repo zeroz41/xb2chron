@@ -36,6 +36,12 @@ inline void SafeStrCpy(char* in_pDest, const char* in_pSrc, size_t in_uDestMaxNu
     in_pDest[iSizeCopy] = '\0';
 }
 
+// Appends what fits of in_pSrc to in_pDest, a buffer of in_uDestMaxNumChars (TUnk_E4DC40::fn_71001967F0)
+inline void SafeStrCat(char* in_pDest, const char* in_pSrc, size_t in_uDestMaxNumChars) {
+    int iAvailableSize = (int)(in_uDestMaxNumChars - strlen(in_pDest) - 1);
+    strncat(in_pDest, in_pSrc, AkMin((size_t)iAvailableSize, (size_t)(int)strlen(in_pSrc)));
+}
+
 }  // namespace AKPLATFORM
 
 #endif

@@ -27,9 +27,10 @@ inline void* operator new(size_t size, void* memory, const AkPlacementNewKey&) t
 // An open file (inferred AkFileDesc; 0x20 bytes, made by TUnk_E1FAA0::fn_7100196110). The names are not the
 // original's.
 struct TUnk_FileDesc {
-    long m_fileSize;
-    AkUInt8 pad_8[8];
-    nn::fs::FileHandle m_handle;
+    long m_fileSize = 0;
+    // 0x8: the file's first block in its package, 0 outside one (TUnk_E4DC40::fn_71007324C0; inferred uSector)
+    AkUInt64 m_startBlock = 0;
+    nn::fs::FileHandle m_handle = {};
     AkDeviceID m_deviceId = AK_INVALID_DEVICE_ID;
     AkUInt8 pad_1C[4];
 };

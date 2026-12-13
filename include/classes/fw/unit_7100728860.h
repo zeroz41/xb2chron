@@ -12,6 +12,111 @@ namespace mm { class Mat44; class Vec3; }
 namespace csvb { class CCsvbData; }
 #include "mm/mtl/FixStr.h"
 #include "mm/mtl/FixedVector.h"
+#include "AK/SoundEngine/unit_7100195770.h"
+#include "AK/Tools/Common/AkLock.h"
+
+class TUnk_E614D0;
+
+// A file package the low-level IO loaded (vtable lbl_7100E4DD60; 0x68 bytes, its D0 frees 0x68; made by
+// TUnk_E4DC40::fn_7100733880): the package keeps the stream it was read from open, and its file handle (inferred
+// the SDK's CAkDiskPackage; the names are not the original's).
+class TUnk_E4DD60 : public TUnk_E1FA08 {
+public:
+    // closes the stream, then destroys the package (fn_7100733DA0; inferred Destroy)
+    void fn_7100194AC0() override;
+
+    TUnk_E614D0* m_stream;           // 0x58: the package's stream (inferred AK::IAkStdStream)
+    nn::fs::FileHandle m_fileHandle;  // 0x60: the stream's file handle (its descriptor's, at load)
+};
+
+// A file of a package, open (0x30 bytes, TUnk_E4DC40::fn_7100196110 makes it): the package and the block size of
+// its reads after the descriptor of the package's own file (inferred the SDK's file package descriptor; the names
+// are not the original's).
+struct TUnk_PackageFileDesc : TUnk_FileDesc {
+    TUnk_PackageFileDesc() = default;
+    // member by member: the base's 0x20 bytes, then the package's fields (no tail padding copied)
+    TUnk_PackageFileDesc(const TUnk_PackageFileDesc& copy)
+        : TUnk_FileDesc(copy), m_package(copy.m_package), m_blockSize(copy.m_blockSize) {}
+
+    // a descriptor the low-level IO made (TUnk_E4DC40::fn_7100196110 makes them all this size)
+    static TUnk_PackageFileDesc& from(TUnk_FileDesc& fileDesc) { return static_cast<TUnk_PackageFileDesc&>(fileDesc); }
+    static const TUnk_PackageFileDesc& from(const TUnk_FileDesc& fileDesc) {
+        return static_cast<const TUnk_PackageFileDesc&>(fileDesc);
+    }
+
+    TUnk_E1FA08* m_package = nullptr;  // null for a file outside the packages
+    AkUInt32 m_blockSize = 1;
+};
+
+// The sound library's low-level IO (vtable lbl_7100E4DC40, SoundLibrary +0x13968; 0x68 bytes, its D0 frees 0x68):
+// TUnk_E1FAA0 opening the files of its loaded packages first (inferred the SDK's
+// CAkFilePackageLowLevelIO<CAkDefaultIOHookDeferred, CAkDiskPackage>). The names are not the original's.
+class TUnk_E4DC40 : public TUnk_E1FAA0 {
+public:
+    TUnk_E4DC40()
+        : m_packageCount(0), m_lastPackage(nullptr), m_firstPackage(nullptr), m_languageObserved(false),
+          m_searchBasePaths(true) {}
+    ~TUnk_E4DC40() override {}
+
+    // a new descriptor with a package's fields: a copy of `copy` or a closed one outside the packages (inferred
+    // CreateDescriptor)
+    TUnk_FileDesc* fn_7100196110(const TUnk_FileDesc* copy) override;
+    // "Package #<id>; " for each package, then the base paths when files are looked for outside them (inferred
+    // OutputSearchedPaths)
+    AKRESULT fn_71001967F0(AKRESULT result, const TUnk_FileOpenData& openData, char* searchedPaths,
+                           AkInt32 size) override;
+    // opens each file in the packages first; the ones not found go to TUnk_E1FAA0's batch (inferred BatchOpen)
+    void fn_7100196420(int count, TUnk_AsyncFileOpenData** items) override;
+    // closes a file: one of a package drops its reference to it (inferred Close)
+    AKRESULT fn_7100196320(TUnk_FileDesc* fileDesc) override;
+    // the block size of a package's file, else TUnk_E1FAA0's (inferred GetBlockSize)
+    AkUInt32 fn_71001963C0(TUnk_FileDesc& fileDesc) override;
+    // opens a file in the packages first (inferred Open)
+    AKRESULT fn_7100196230(const TUnk_FileOpenData& openData, TUnk_FileDesc*& fileDesc) override;
+    // loads a package file, its id in id (inferred LoadFilePackage)
+    virtual AKRESULT fn_7100731BD0(const char* name, AkUInt32& id);
+    // unloads the package of that id; 15 (AK_IDNotFound) without one (inferred UnloadFilePackage)
+    virtual AKRESULT fn_710072DCE0(AkUInt32 id);
+    // unloads every package (inferred UnloadAllFilePackages)
+    virtual AKRESULT fn_710072FEC0();
+    // a read open of a file in the first package that has it: 1 (AK_Success), 52 (AK_InsufficientMemory) or 66
+    // (AK_FileNotFound) (inferred FindPackagedFile)
+    virtual AKRESULT fn_71007324C0(const TUnk_FileOpenData& openData, TUnk_FileDesc*& fileDesc);
+
+private:
+    // drops a package from the list, the one before it given (inferred AkListBare::RemoveItem)
+    void removePackage(TUnk_E1FA08* package, TUnk_E1FA08* previous) {
+        if (package == m_firstPackage) {
+            m_firstPackage = package->m_next;
+        } else {
+            previous->m_next = package->m_next;
+        }
+        if (package == m_lastPackage) {
+            m_lastPackage = previous;
+        }
+        --m_packageCount;
+    }
+    // a package's entry of a 32-bit or 64-bit id (inferred CAkFilePackageLUT::LookupFile<T>)
+    static const TUnk_FileEntry<AkUInt32>* lookupFile(TUnk_E1FA30& lut, AkUInt32 id, const TUnk_FileFlags* flags) {
+        return lut.fn_7100194C40(id, flags);
+    }
+    static const TUnk_FileEntry<AkUInt64>* lookupFile(TUnk_E1FA30& lut, AkUInt64 id, const TUnk_FileFlags* flags) {
+        return lut.fn_7100194D80(id, flags);
+    }
+    // a file of one package by its id: a 32-bit one (banks, streamed files) or a 64-bit one (external sources)
+    template <class T>
+    AKRESULT findInPackage(TUnk_E4DD60* package, T id, const TUnk_FileFlags* flags, TUnk_FileDesc*& fileDesc);
+
+    // the loaded packages (inferred AkListBare with count and last: the count, the last, the first)
+    AkUInt32 m_packageCount;
+    TUnk_E1FA08* m_lastPackage;
+    TUnk_E1FA08* m_firstPackage;
+    CAkLock m_lock;  // 0x40: taken around the package list and its lookups
+    bool m_languageObserved;  // 0x60: cleared by the constructor (role unproven)
+    // 0x61: set by the constructor: a read open the packages miss goes on to the base paths (write opens always
+    // do; role unproven)
+    bool m_searchBasePaths;
+};
 
 // Switch 2's sound system, part 1 (split unit ui/UICtrlRoll at 0x7100728860, which holds no UI code): free functions
 // fw::SoundManager calls where Switch 1 called its ISoundDriver. Unnamed: the names are placeholders.
@@ -189,7 +294,9 @@ public:
     mm::mtl::FixedVector<SoundBankResult, 128> m_bankResults;
     // 0x13960: taken around m_bankResults and the bank callbacks' changes (fn_710072E100, fn_710072E080)
     mm::threading::SpinLock m_bankResultLock;
-    unsigned char pad_13964[0x6C];
+    unsigned char pad_13964[0x4];
+    // 0x13968: the low-level IO the stream manager opens the sound files with (the constructor builds it)
+    TUnk_E4DC40 m_ioHook;
 
     // the engine's bank callbacks (bank id, the bank's memory, the result, the library as the cookie): fn_710072E080
     // marks the bank of that id loaded (fn_710072D640's loads), fn_710072E100 queues the result in m_bankResults

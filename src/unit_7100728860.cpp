@@ -8,6 +8,11 @@
 #include "AK/SoundEngine/unit_7100B60DF0.h"
 #include "unit_71009CCCF0.h"
 #include "mtl/MemManager.h"
+#include "AK/SoundEngine/unit_7100B66060.h"
+#include "unit_710096A780.h"
+#include "unit_71009CF7B0.h"
+#include <stdio.h>
+#include <string.h>
 #include <algorithm>
 
 namespace fw {
@@ -716,3 +721,136 @@ void SoundLibrary::fn_7100731A40(unsigned long handle, int fadeMs) {
 }
 
 }  // namespace fw
+
+// The low-level IO's package layer (TUnk_E4DC40, inferred the SDK's CAkFilePackageLowLevelIO) and its packages.
+
+AKRESULT TUnk_E4DC40::fn_710072DCE0(AkUInt32 id) {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_E1FA08* previous = nullptr;
+    for (TUnk_E1FA08* package = m_firstPackage; package != nullptr; package = package->m_next) {
+        if (package->m_id == id) {
+            removePackage(package, previous);
+            package->release();
+            return AK_Success;
+        }
+        previous = package;
+    }
+    fn_71009D4340("Invalid package id", 2, 0, ~0ull, 0, false);
+    return AK_IDNotFound;
+}
+
+AKRESULT TUnk_E4DC40::fn_710072FEC0() {
+    AkAutoLock<CAkLock> lock(m_lock);
+    TUnk_E1FA08* package = m_firstPackage;
+    while (package != nullptr) {
+        TUnk_E1FA08* next = package->m_next;
+        removePackage(package, nullptr);
+        package->release();
+        package = next;
+    }
+    return AK_Success;
+}
+
+TUnk_FileDesc* TUnk_E4DC40::fn_7100196110(const TUnk_FileDesc* copy) {
+    void* block = fn_710096C370(7, sizeof(TUnk_PackageFileDesc));
+    if (copy != nullptr) {
+        return AkPlacementNew(block) TUnk_PackageFileDesc(TUnk_PackageFileDesc::from(*copy));
+    }
+    return AkPlacementNew(block) TUnk_PackageFileDesc;
+}
+
+// inline like the SDK template's members: the thunk fn_7100732920 carries a copy of the body
+inline AKRESULT TUnk_E4DC40::fn_71001967F0(AKRESULT result, const TUnk_FileOpenData& openData, char* searchedPaths,
+                                    AkInt32 size) {
+    if (searchedPaths == nullptr) {
+        return AK_InvalidParameter;
+    }
+    char text[256];
+    for (TUnk_E1FA08* package = m_firstPackage; package != nullptr; package = package->m_next) {
+        snprintf(text, sizeof(text), "Package #%u; ", package->m_id);
+        AKPLATFORM::SafeStrCat(searchedPaths, text, size);
+    }
+    if (!m_searchBasePaths && openData.m_openMode == 0) {
+        return AK_Success;
+    }
+    return TUnk_E1FAA0::fn_71001967F0(result, openData, searchedPaths, size);
+}
+
+void TUnk_E4DC40::fn_7100196420(int count, TUnk_AsyncFileOpenData** items) {
+    TUnk_AsyncFileOpenData** notFound =
+        static_cast<TUnk_AsyncFileOpenData**>(__builtin_alloca((AkUInt32)count * sizeof(TUnk_AsyncFileOpenData*)));
+    AkUInt32 notFoundCount = 0;
+    m_lock.Lock();
+    for (int i = 0; i < count; i++) {
+        TUnk_AsyncFileOpenData* item = items[i];
+        TUnk_FileDesc* fileDesc = nullptr;
+        AKRESULT result = fn_71007324C0(*item, fileDesc);
+        if (result == AK_FileNotFound && (m_searchBasePaths || item->m_openMode != 0)) {
+            notFound[notFoundCount++] = item;
+        } else {
+            item->m_fileDesc = fileDesc;
+            item->m_callback(item, result);
+        }
+    }
+    m_lock.Unlock();
+    if (notFoundCount != 0) {
+        TUnk_E1FAA0::fn_7100196420(notFoundCount, notFound);
+    }
+}
+
+AKRESULT TUnk_E4DC40::fn_7100196320(TUnk_FileDesc* fileDesc) {
+    if (fileDesc == nullptr) {
+        return AK_Success;
+    }
+    m_lock.Lock();
+    TUnk_E1FA08* package = TUnk_PackageFileDesc::from(*fileDesc).m_package;
+    if (package == nullptr) {
+        m_lock.Unlock();
+        return TUnk_E1FAA0::fn_7100196320(fileDesc);
+    }
+    package->release();
+    fn_710096C3B0(7, fileDesc);
+    m_lock.Unlock();
+    return AK_Success;
+}
+
+AkUInt32 TUnk_E4DC40::fn_71001963C0(TUnk_FileDesc& fileDesc) {
+    m_lock.Lock();
+    TUnk_PackageFileDesc& packageDesc = TUnk_PackageFileDesc::from(fileDesc);
+    if (packageDesc.m_package != nullptr) {
+        AkUInt32 blockSize = packageDesc.m_blockSize;
+        m_lock.Unlock();
+        return blockSize;
+    }
+    m_lock.Unlock();
+    return TUnk_E1FAA0::fn_71001963C0(fileDesc);
+}
+
+AKRESULT TUnk_E4DC40::fn_7100196230(const TUnk_FileOpenData& openData, TUnk_FileDesc*& fileDesc) {
+    m_lock.Lock();
+    TUnk_FileDesc* found = nullptr;
+    AKRESULT result = fn_71007324C0(openData, found);
+    if (result == AK_Success) {
+        fileDesc = found;
+        m_lock.Unlock();
+        return AK_Success;
+    }
+    if (m_searchBasePaths) {
+        m_lock.Unlock();
+    } else {
+        AkUInt32 openMode = openData.m_openMode;
+        m_lock.Unlock();
+        if (openMode == 0) {
+            return result;
+        }
+    }
+    return TUnk_E1FAA0::fn_7100196230(openData, fileDesc);
+}
+
+void TUnk_E4DD60::fn_7100194AC0() {
+    if (m_stream != nullptr) {
+        m_stream->fn_7100B63610();
+    }
+    m_stream = nullptr;
+    TUnk_E1FA08::fn_7100194AC0();
+}

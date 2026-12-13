@@ -174,19 +174,30 @@ private:
     const FileTable<AkUInt64>* m_externals;
 };
 
-// A file package (vtable lbl_7100E1FA08; size 0x58, its D0 frees 0x58; inferred CAkFilePackage).
+// A file package (vtable lbl_7100E1FA08; size 0x58, its D0 frees 0x58; inferred CAkFilePackage). The fields the
+// low-level IO's package list reads (TUnk_E4DC40, classes/fw/unit_7100728860.h) are named; the names are not the
+// original's.
 class TUnk_E1FA08 {
 public:
     virtual ~TUnk_E1FA08() {}
     // destroys the package, then frees the block it lives in (inferred CAkFilePackage::Destroy)
     virtual void fn_7100194AC0();
 
-private:
-    AkUInt8 pad_8[8];
+    // drops a reference; the last one destroys the package (TUnk_E4DC40's unloads and closes; the name is not the
+    // original's)
+    void release() {
+        if (--m_refCount == 0) {
+            fn_7100194AC0();
+        }
+    }
+
+    TUnk_E1FA08* m_next;  // the next package of the low-level IO's list (inferred pNextItem)
     TUnk_E1FA30 m_lut;
-    AkUInt8 pad_40[8];
-    void* m_block;  // the block the package was made in (the name is not the original's)
-    AkUInt8 pad_50[8];
+    AkUInt32 m_id;          // 0x40: the hash of the package's file name (fn_71009CFD80)
+    AkUInt32 m_headerSize;  // 0x44: the size the "AKPK" header gives, plus its 8 bytes (role unproven)
+    void* m_block;          // the block the package was made in
+    AkUInt32 m_refCount;    // 0x50: 1 when loaded; each file open from it adds one
+    AkUInt8 pad_54[4];
 };
 
 // writes a file's default name: "<id>.bnk" for a bank codec (0, 30, 31), "<id>.wem" otherwise
