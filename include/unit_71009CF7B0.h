@@ -534,4 +534,80 @@ public:
 AKRESULT fn_71009D4340(const char* in_pszError, AkUInt32 in_eErrorLevel, AkUInt32 in_playingID, AkUInt64 in_gameObjID,
                        AkUInt32 in_nodeID, bool in_bIsBus);
 
+// The chained hash of one index entry (0x18 bytes): the objects themselves are the chain (TUnk_A1F340: next item +8,
+// key +0x10), the buckets a pool-0 array; a key's bucket is the key modulo the bucket count (inferred the SDK's
+// AkHashListBare). Role names, not the original's.
+struct AkIndexHashList {
+    AkIndexHashList() : m_uCount(0) {}
+
+    // The object with the key, or null.
+    TUnk_A1F340* Exists(AkUInt32 in_key) {
+        if (!m_buckets.m_length) {
+            return 0;
+        }
+        TUnk_A1F340* pItem = m_buckets.m_items[in_key % m_buckets.m_length];
+        while (pItem) {
+            if (pItem->m_key == in_key) {
+                return pItem;
+            }
+            pItem = pItem->m_pNextItem;
+        }
+        return 0;
+    }
+    // Takes the object with the key out of its chain.
+    void Remove(AkUInt32 in_key) {
+        if (!m_buckets.m_length) {
+            return;
+        }
+        TUnk_A1F340** ppBucket = &m_buckets.m_items[in_key % m_buckets.m_length];
+        TUnk_A1F340* pPrev = 0;
+        for (TUnk_A1F340* pItem = *ppBucket; pItem; pItem = pItem->m_pNextItem) {
+            if (pItem->m_key == in_key) {
+                if (pPrev) {
+                    pPrev->m_pNextItem = pItem->m_pNextItem;
+                } else {
+                    *ppBucket = pItem->m_pNextItem;
+                }
+                --m_uCount;
+                return;
+            }
+            pPrev = pItem;
+        }
+    }
+
+    AkNodeArray<TUnk_A1F340*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;                    // +0x10
+};
+
+// One entry of the engine's index (0x78 bytes): the objects of one kind by key, under a reader/writer lock (inferred
+// the SDK's CAkIndexItem). Role names, not the original's.
+struct AkIndexItem {
+    // The object with the key, its reference count raised, or null (read-locked).
+    TUnk_A1F340* GetPtrAndAddRef(AkUInt32 in_key) {
+        m_lock.LockRead();
+        TUnk_A1F340* pItem = m_list.Exists(in_key);
+        if (pItem) {
+            pItem->AddRef();
+        }
+        m_lock.UnlockRead();
+        return pItem;
+    }
+
+    TUnk_96A5E0 m_lock;      // +0x0
+    AkIndexHashList m_list;  // +0x60
+};
+
+// The engine's index of its objects by kind (0x618 bytes from pool 16, zeroed, then constructed by fn_71009D43F0 and
+// destroyed by fn_71009D47D0, both implicit: the sound engine's init fn_71009D1520 and term fn_71009D1AC0 make and
+// delete it). Entry 0 holds the audio nodes, entry 1 the busses (fn_7100978260); fn_7100A1F340 takes an object out of
+// the entry its kind names (2, 3, 5, 9, 10, 11 seen). Inferred the SDK's CAkAudioLibIndex; named after its
+// constructor, the name is not the original's.
+class TUnk_9D43F0 {
+public:
+    AkIndexItem m_items[13];
+};
+
+// lbl_71011CA610: the engine's index (a proposed name: the SDK's g_pIndex, inferred).
+extern TUnk_9D43F0* g_pIndex;
+
 #endif

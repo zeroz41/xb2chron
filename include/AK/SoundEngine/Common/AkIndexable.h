@@ -22,6 +22,10 @@ public:
     // Gives the object back to its index (fn_7100A1F340 with the index number).
     virtual void fn_7100A08420() = 0;
 
+    // Raises the reference count (the SDK's CAkIndexable::AddRef role, inferred; the engine's index runs it on the
+    // object it finds).
+    void AddRef() { __atomic_fetch_add(&m_lRef, 1, __ATOMIC_SEQ_CST); }
+
     TUnk_A1F340* m_pNextItem;  // +0x8
     AkUInt32 m_key;            // +0x10
     // Volatile (the SDK's AkAtomic32 role): the constructors store it alone, never merged with the id.
@@ -42,6 +46,7 @@ public:
 
 // Takes an object out of the engine's index number in_uIndex (0x78-byte entries at *lbl_71011CA610, locked) once its
 // count is 0, then destroys it.
-void fn_7100A1F340(TUnk_A1F340* in_pItem, AkUInt32 in_uIndex);
+// True while the object still has references (the count is read under the entry's write lock).
+bool fn_7100A1F340(TUnk_A1F340* in_pItem, AkUInt32 in_uIndex);
 
 #endif
