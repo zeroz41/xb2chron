@@ -1,0 +1,166 @@
+#ifndef UNIT_710097EF80_H
+#define UNIT_710097EF80_H
+
+#include "AK/SoundEngine/Common/IAkPlugin.h"
+#include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
+#include "unit_710096A780.h"
+#include "unit_71009743E0.h"
+#include "unit_7100979E10.h"
+
+// Wwise (Audiokinetic) 2024.1 interactive-music switch context, no symbols or RTTI: known by its tables only, the names
+// are not the original's. Lead (inferred, not applied): TUnk_E55BC0 reads like CAkMusicSwitchCtx (TUnk_E55600, the
+// type-12 node that creates it, like CAkMusicSwitchCntr; TUnk_A07570 its AkDecisionTree), TUnk_E55D20 like the switch
+// monitor it registers with the switch manager (lbl_71011CA648), TUnk_97EF00 like CAkScheduledItem.
+
+class TUnk_E55BC0;
+class TUnk_E55D20;
+
+// The game-object key a monitor registers with (0x30 bytes: object, playing id, then three fields that start at 0,
+// 0xFF, 0xFF and a pointer; lead: the SDK's AkRTPCKey). Role names, not the original's.
+struct TUnk_SwitchRtpcKey {
+    // Each field sits on its own 8 bytes (the monitor's deleting destructor frees 0x50 bytes; fn_710097F5A0 writes
+    // +0x18/+0x20/+0x28/+0x30/+0x38/+0x40 of the monitor).
+    void* m_pGameObj;  // the shared object's +0x30 (the name is not the original's)
+    AkUInt32 m_playingID;
+    unsigned char pad_C[0x4];
+    AkUInt32 m_uTarget;
+    unsigned char pad_14[0x4];
+    AkUInt8 m_uChannel;
+    unsigned char pad_19[0x7];
+    AkUInt8 m_uNote;
+    unsigned char pad_21[0x7];
+    void* m_pVoice;  // the name is not the original's
+};
+
+// The switch manager (lbl_71011CA648; code in unit_7100A02D00). Lead (inferred): the SDK's CAkSwitchMgr. Placeholder
+// members; the name is not the original's.
+class TUnk_SwitchMgr {
+public:
+    // Registers a monitor for a group (fn_7100A144C0; lead: SubscribeSwitch); 1 on success.
+    AkUInt32 fn_7100A144C0(TUnk_SwitchArg in_arg, TUnk_E55D20* in_pMonitor);
+    // Unregisters it (fn_7100A14860).
+    void fn_7100A14860(TUnk_SwitchArg in_arg, TUnk_E55D20* in_pMonitor);
+    // The group's current value for a key (fn_7100A16260; lead: GetSwitch).
+    AkUInt32 fn_7100A16260(TUnk_SwitchRtpcKey* in_pKey, TUnk_SwitchArg in_arg);
+};
+extern TUnk_SwitchMgr* g_pSwitchMgr;  // lbl_71011CA648 (the name is not the original's)
+
+// table 0x7100E55D20: one switch group a switch context watches (0x50 bytes; an item of its m_monitors). The destructor
+// (fn_7100982480) unregisters it from the switch manager unless its group kind is 8 or its group id 0.
+class TUnk_E55D20 {
+public:
+    TUnk_E55D20() : m_pCtx(0) {
+        m_arg.m_groupID = 0;
+        m_arg.m_eGroupType = 8;
+        m_rtpcKey.m_pGameObj = 0;
+        m_rtpcKey.m_playingID = 0;
+        m_rtpcKey.m_uTarget = 0;
+        m_rtpcKey.m_uChannel = 0xFF;
+        m_rtpcKey.m_uNote = 0xFF;
+        m_rtpcKey.m_pVoice = 0;
+    }
+    virtual TUnk_SwitchRtpcKey* fn_710097F0C0();  // slot 0: the key it registered with
+    // slot 1: a new switch value (*in_pValue) for the group; the context then re-resolves its path (fn_710097F0E0;
+    // types of the first three arguments unproven).
+    virtual void fn_710097F0E0(TUnk_SwitchRtpcKey* in_pKey, AkUInt32 in_uB, AkUInt32 in_uC, const AkUInt32* in_pValue);
+    // In the class: the deleting destructor (fn_71009824C0) repeats the body instead of calling fn_7100982480.
+    virtual ~TUnk_E55D20() {
+        if (m_arg.m_eGroupType != 8 && m_arg.m_groupID != 0) {
+            g_pSwitchMgr->fn_7100A14860(m_arg, this);
+        }
+    }
+
+    AkUInt32 m_uSwitch;           // +0x8: the group's current value (the name is not the original's)
+    TUnk_SwitchArg m_arg;         // +0xC
+    TUnk_SwitchRtpcKey m_rtpcKey;  // +0x18
+    TUnk_E55BC0* m_pCtx;          // +0x48: the context that owns it
+};
+
+// An item of a switch context's chain (0x50 bytes; constructor fn_710097EF00 and destructor fn_710097EF40 in
+// unit_7100979E10): the next item and the segment context it plays. Role names, not the original's.
+class TUnk_97EF00 {
+public:
+    TUnk_97EF00* m_pNext;  // +0x0
+    TUnk_E565A0* m_pCtx;   // +0x8
+
+private:
+    unsigned char pad_10[0x40];
+};
+
+// An item of TUnk_E55BC0's m_values (0x20 bytes).
+struct TUnk_CtxValueEntry {
+    AkUInt32 m_key;
+    TUnk_CtxValue m_value;
+};
+
+// table 0x7100E55BC0: the switch context (constructor fn_710097F230, destructor fn_710097F2C0, created by
+// TUnk_E55600's slot 92, fn_710097E060); 0xC8 bytes. It overrides slots 13..15 and 17..32 of TUnk_E54930.
+class TUnk_E55BC0 : public TUnk_E54930 {
+public:
+    TUnk_E55BC0(TUnk_E55600* in_pNode, TUnk_E565A0* in_pParent);
+    ~TUnk_E55BC0() override;
+    AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) override;  // slot 13: the node id, else the parent's answer
+    void fn_71009739F0() override;  // slot 14: fn_71009816D0 (not written)
+    void fn_7100973B40() override;  // slot 15: fn_7100981760 (not written)
+    void fn_71009785B0() override;                         // slot 17: forwarded to every chained context
+    AkUInt32 fn_7100978830() override;                     // slot 18: 1 (keeps the per-key values)
+    bool fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 19
+    bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock) override;  // slot 20
+    TUnk_CtxValue* fn_7100978860(AkUInt32 in_key) override;                        // slot 21
+    void fn_710098B140() override;  // slot 22: fn_7100980FE0 (not written)
+    void fn_710098B500() override;  // slot 23: forwarded to the first chained context
+    void fn_710098B2E0() override;  // slot 24: fn_71009814E0 (not written)
+    void fn_710098B430() override;  // slot 25: fn_7100981630 (not written)
+    void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;  // slot 26: fn_71009812E0 (not written)
+    void* fn_710097EED0() override;  // slot 27: the node
+    bool fn_710098B880() override;  // slot 28
+    void fn_710098B8C0() override;  // slot 29: fn_7100981420 (not written)
+    void fn_710098B4D0() override;  // slot 30: fn_710097FA40 (not written)
+    AkUInt32 fn_7100978600() override;  // slot 31: fn_7100981E90 (not written)
+    AkUInt32 fn_7100978610() override;  // slot 32: fn_7100981F90 (not written)
+
+    // The value for in_key, added (zeroed) when missing; null when the array cannot grow (inline in the slots).
+    TUnk_CtxValue* setValue(AkUInt32 in_key) {
+        TUnk_CtxValueEntry* it = m_values.m_items;
+        TUnk_CtxValueEntry* end = it + m_values.m_length;
+        for (; it != end; ++it) {
+            if (it->m_key == in_key) {
+                break;
+            }
+        }
+        if (it != end) {
+            return &it->m_value;
+        }
+        AkUInt32 uLength = m_values.m_length;
+        if (uLength >= m_values.m_reserved &&
+            !m_values.GrowArray(m_values.m_reserved ? m_values.m_reserved + (m_values.m_reserved >> 1) : 1)) {
+            return 0;
+        }
+        if (uLength >= m_values.m_reserved) {
+            return 0;
+        }
+        TUnk_CtxValueEntry* pEntry = m_values.m_items + m_values.m_length++;
+        pEntry = AkPlacementNew(pEntry) TUnk_CtxValueEntry;
+        if (!pEntry) {
+            return 0;
+        }
+        pEntry->m_key = in_key;
+        return &pEntry->m_value;
+    }
+
+private:
+    unsigned char pad_70[0x8];  // not written by the code seen
+
+public:
+    TUnk_E55600* m_pSwitchNode;               // +0x78: referenced while the context lives
+    AkNodeArray<TUnk_E55D20> m_monitors;      // +0x80: one per switch argument of the node
+    TUnk_97EF00* m_pLastItem;                 // +0x90
+    TUnk_97EF00* m_pFirstItem;                // +0x98
+    TUnk_97EF00* m_pActiveItem;               // +0xA0 (role unproven)
+    AkUInt64 m_iPendingTime;                   // +0xA8: zeroed by slot 22 (role unproven)
+    AkNodeArray<TUnk_CtxValueEntry> m_values;  // +0xB0
+    AkUInt8 m_bResolvePending : 1;  // +0xC0 bit 0: cleared before a path is resolved (role unproven)
+    AkUInt8 m_bStarted : 1;         // +0xC0 bit 1: set by fn_710097F470, cleared by slot 15 (role unproven)
+};
+
+#endif

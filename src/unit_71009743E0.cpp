@@ -136,15 +136,15 @@ AkUInt32 TUnk_E54930::fn_7100978830() {
     return 0;
 }
 
-AkUInt32 TUnk_E54930::fn_7100978840() {
-    return 0;
+bool TUnk_E54930::fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB) {
+    return false;
 }
 
-AkUInt32 TUnk_E54930::fn_7100978850() {
-    return 0;
+bool TUnk_E54930::fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock) {
+    return false;
 }
 
-void* TUnk_E54930::fn_7100978860() {
+TUnk_CtxValue* TUnk_E54930::fn_7100978860(AkUInt32 in_key) {
     return 0;
 }
 

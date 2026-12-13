@@ -63,6 +63,14 @@ public:
     virtual void fn_71009738F0();
 };
 
+// The fade a context starts or stops with (12 bytes: time, curve kind 4 by default, offset; lead, inferred: the SDK's
+// TransParams). Role names, not the original's.
+struct TUnk_CtxFade {
+    AkInt32 m_iTime;
+    AkUInt32 m_eCurve;
+    AkInt32 m_iOffset;
+};
+
 // table 0x7100E53FC0: the music context (constructor fn_7100973550 passes the parent to TUnk_E54098's, destructor
 // fn_71009735C0; code in unit_7100972DB0); 0x60 bytes. Slots 0..9 implement TUnk_E54098's, then the destructors and
 // slots 12..16. Its child contexts hang in a list at +0x30 (fn_7100973690 links one in front and counts it).
@@ -93,6 +101,8 @@ public:
     void fn_7100974030();                         // slot 2 with time 0
     void fn_7100974260(AkUInt32 in_paramID, AkReal32 in_fValue);  // forwards to slot 6
     void fn_7100974270();                                          // forwards to slot 7
+    void fn_7100973D70(TUnk_CtxFade* in_pFade);  // starts the context with a fade (unit_7100972DB0)
+    void fn_7100973EC0(TUnk_CtxFade* in_pFade, AkInt32 in_iOffset);  // stops it with a fade (unit_7100972DB0)
 
 protected:
     TUnk_E54098* m_pFirstChild;  // +0x30 (the name is not the original's)
@@ -129,6 +139,50 @@ private:
     unsigned char pad_0[0x80];
 };
 
+// A shared, reference-counted block (the first word of the block is its count; given back to pool m_pool at 0):
+// 0x10 bytes. Role names, not the original's.
+struct TUnk_CtxBlock {
+    AkInt32* m_pBlock;
+    AkUInt32 m_uSize;
+    AkInt32 m_pool;
+};
+
+// A value TUnk_E55BC0 keeps per key (slots 19..21 of TUnk_E54930): two numbers and a shared block; 0x18 bytes. The
+// destructor and assignment are emitted out of line in unit_710097EF80 (fn_71009827E0, fn_7100982840). Role names,
+// not the original's.
+struct TUnk_CtxValue {
+    AkUInt32 m_uA;
+    AkUInt32 m_uB;
+    TUnk_CtxBlock m_block;
+
+    TUnk_CtxValue() : m_uA(0), m_uB(0) {
+        m_block.m_pBlock = 0;
+        m_block.m_uSize = 0;
+        m_block.m_pool = -1;
+    }
+    ~TUnk_CtxValue() { releaseBlock(); }
+    void releaseBlock() {
+        if (m_block.m_pBlock && --*m_block.m_pBlock == 0) {
+            fn_710096C3B0(m_block.m_pool, m_block.m_pBlock);
+        }
+        m_block.m_pBlock = 0;
+        m_block.m_uSize = 0;
+    }
+    void setBlock(const TUnk_CtxBlock& in_block) {
+        releaseBlock();
+        m_block = in_block;
+        if (m_block.m_pBlock) {
+            ++*m_block.m_pBlock;
+        }
+    }
+    TUnk_CtxValue& operator=(const TUnk_CtxValue& in_other) {
+        m_uA = in_other.m_uA;
+        m_uB = in_other.m_uB;
+        setBlock(in_other.m_block);
+        return *this;
+    }
+};
+
 // table 0x7100E54930: a music context in a tree that shares one TUnk_971F40 (constructor fn_71009784A0, destructor
 // fn_71009784F0); 0x70 bytes. Slots 22..30 are pure (named after TUnk_E55A28's entries).
 class TUnk_E54930 : public TUnk_E53FC0 {
@@ -138,16 +192,17 @@ public:
     void fn_7100973B40() override;  // slot 15: fn_7100978710
     virtual void fn_71009785B0();     // slot 17
     virtual AkUInt32 fn_7100978830();  // slot 18
-    virtual AkUInt32 fn_7100978840();  // slot 19
-    virtual AkUInt32 fn_7100978850();  // slot 20
-    virtual void* fn_7100978860();     // slot 21
+    // Slots 19..21 keep a TUnk_CtxValue per key (TUnk_E55BC0 implements them; the base answers false / null).
+    virtual bool fn_7100978840(AkUInt32 in_key, AkUInt32 in_uA, AkUInt32 in_uB);  // slot 19
+    virtual bool fn_7100978850(AkUInt32 in_key, const TUnk_CtxBlock* in_pBlock);  // slot 20
+    virtual TUnk_CtxValue* fn_7100978860(AkUInt32 in_key);                        // slot 21
     virtual void fn_710098B140() = 0;
     virtual void fn_710098B500() = 0;
     virtual void fn_710098B2E0() = 0;
     virtual void fn_710098B430() = 0;
     virtual void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) = 0;  // slot 26 (fn_71009785C0)
     virtual void* fn_710097EED0() = 0;  // slot 27
-    virtual void fn_710098B880() = 0;
+    virtual bool fn_710098B880() = 0;
     virtual void fn_710098B8C0() = 0;
     virtual void fn_710098B4D0() = 0;
     virtual AkUInt32 fn_7100978600();  // slot 31
@@ -160,7 +215,11 @@ public:
 
 protected:
     TUnk_971F40* m_pShared;  // +0x60 (the name is not the original's)
-    AkUInt64 m_uOffset;      // +0x68: fn_7100978620 sums it up the parent chain (the name is not the original's)
+
+public:
+    // +0x68: fn_7100978620 sums it up the parent chain; the switch context resets its first item's (the name is not
+    // the original's).
+    AkUInt64 m_uOffset;
 };
 
 #endif

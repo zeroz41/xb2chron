@@ -56,6 +56,10 @@ public:
     void fn_7100A4F380(AkUInt32 in_uA, AkUInt32 in_uB) override;  // slot 85: fn_7100977150 (forwards to slot 56)
     void fn_7100A10380(AkUInt8 in_index, const void* in_pUnused) override;
     void fn_71009764A0() override;
+    // Empty (4 bytes, unit_71009743E0): a context calls the first on its node when it takes it and the second before
+    // it lets it go (owner class unproven: this class or a base).
+    void fn_7100975C20();
+    void fn_7100975C30();
     void fn_7100975180() override;
     void fn_7100976540() override;
     void fn_7100976700() override;
@@ -182,8 +186,17 @@ public:
     TUnk_A07570();
     ~TUnk_A07570();
 
+    // Resolves a path of in_uDepth switch values to a node id (lead, inferred: the SDK's AkDecisionTree::ResolvePath);
+    // the switch context passes its node id, its monitors' values and 0, null, null (types of the last three unproven).
+    AkUInt32 fn_7100A07BB0(AkUInt32 in_nodeID, AkUInt32* in_pPath, AkUInt32 in_uDepth, AkUInt32 in_uMode,
+                           AkUInt32* out_pA, AkUInt32* out_pB);
+
+    // +0: the number of switch values a path holds (the switch context sizes its monitor array by it; the name is not
+    // the original's).
+    AkUInt32 m_uDepth;
+
 private:
-    unsigned char pad_0[0x12];
+    unsigned char pad_4[0xE];
 
 public:
     AkUInt8 m_value;  // set through id 0x3D (the name is not the original's)
@@ -191,6 +204,15 @@ public:
 private:
     unsigned char pad_13[0x5];
 };
+
+// One switch argument of TUnk_E55600 (8 bytes): a group id and its kind (8 when the node has none at that depth).
+// Role names, not the original's (lead: the SDK's AkSwitchGroupKey / AkGroupType pair).
+struct TUnk_SwitchArg {
+    AkUInt32 m_groupID;
+    AkUInt8 m_eGroupType;
+};
+
+class TUnk_E55BC0;
 
 // table 0x7100E55600 (constructor fn_710097D940, created by fn_710097DB10); 0x160 bytes; type id 12.
 class TUnk_E55600 : public TUnk_E56158 {
@@ -208,10 +230,15 @@ public:
     AKRESULT fn_71009F7340(TUnk_A4BE10* child) override;
 
 private:
-    AkNodeArray<AkUInt32> m_ids;  // the name is not the original's
+    // Its running contexts: slot 92 (fn_710097E060) appends the one it creates (the name is not the original's).
+    AkNodeArray<TUnk_E55BC0*> m_contexts;
+
+public:
     TUnk_A07570 m_aux;  // the name is not the original's
-    void* m_block;          // a pool-2 block (the name is not the original's)
-    AkUInt32 m_blockCount;  // the name is not the original's
+    TUnk_SwitchArg* m_pArguments;  // a pool-2 block (the name is not the original's)
+    AkUInt32 m_uArgumentCount;     // the name is not the original's
+
+private:
     bool m_flag;            // set to true by the constructor (the name is not the original's)
 };
 
@@ -256,7 +283,7 @@ public:
     void fn_710098B2E0() override;
     void fn_710098B430() override;
     void fn_710098B800(AkUInt64* out_uFirst, AkUInt64* out_uSecond) override;
-    void fn_710098B880() override;
+    bool fn_710098B880() override;
     void fn_710098B8C0() override;
     void fn_710098B4D0() override;
 

@@ -3,6 +3,8 @@
 
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
+
+#include <new>
 #include "unit_7100A66EA0.h"
 #include "unit_7100A6C1C0.h"
 
@@ -20,6 +22,36 @@ struct AkNodeArray {
     AkNodeArray() : m_items(0), m_length(0), m_reserved(0) {}
 
     T& Last() { return *(m_items + m_length - 1); }
+
+    // Grows the reserve by in_uGrowBy items (the SDK's AkArray::GrowArray role: reallocates a block it has, else
+    // allocates one and moves the items over by assignment); pool 0. The name is not the original's.
+    bool GrowArray(AkUInt32 in_uGrowBy) {
+        AkUInt32 uNewReserve = m_reserved + in_uGrowBy;
+        T* pNewItems;
+        if (m_items) {
+            pNewItems = static_cast<T*>(fn_710096C390(0, m_items, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+        } else {
+            AkUInt32 cItems = m_length;
+            pNewItems = static_cast<T*>(fn_710096C370(0, sizeof(T) * uNewReserve));
+            if (!pNewItems) {
+                return false;
+            }
+            if (m_items && m_items != pNewItems) {
+                for (AkUInt32 i = 0; i < cItems; ++i) {
+                    new (pNewItems + i) T;
+                    pNewItems[i] = m_items[i];
+                    m_items[i].~T();
+                }
+                fn_710096C3B0(0, m_items);
+            }
+        }
+        m_items = pNewItems;
+        m_reserved = uNewReserve;
+        return true;
+    }
 
     void removeAll() {
         for (T *it = m_items, *end = m_items + m_length; it != end; ++it) {
@@ -103,6 +135,16 @@ public:
     virtual void fn_7100A4C3D0();  // the base's own body fn_7100A1F2F0; the root's slot 6 overrides it (thunk fn_7100A4C430)
     virtual void fn_71009771D0();
     virtual void fn_7100A466E0();
+
+    // Reference counting on m_lRef (the SDK's CAkIndexable::AddRef/Release roles; inline: a context's constructor and
+    // destructor run them on its node, fn_71009818C0 on a node it looks up; at 0 slot 5 gives it back). Role names,
+    // not the original's.
+    void addRef() { __atomic_fetch_add(&m_lRef, 1, __ATOMIC_SEQ_CST); }
+    void release() {
+        if (__atomic_fetch_sub(&m_lRef, 1, __ATOMIC_SEQ_CST) == 1) {
+            fn_71009771D0();
+        }
+    }
 };
 
 // The node's base at +0x28 (sub-table lbl_7100E54470 of TUnk_E54108): destructors and 19 slots the bases implement.

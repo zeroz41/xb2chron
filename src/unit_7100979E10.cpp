@@ -36,15 +36,15 @@ AkUInt32 TUnk_E551D8::fn_710097AF60() const {
     return 10;
 }
 
-TUnk_E55600::TUnk_E55600() : m_block(0), m_blockCount(0), m_flag(true) {}
+TUnk_E55600::TUnk_E55600() : m_pArguments(0), m_uArgumentCount(0), m_flag(true) {}
 
 TUnk_E55600::~TUnk_E55600() {
-    if (m_block) {
-        fn_710096C3B0(2, m_block);
-        m_block = 0;
-        m_blockCount = 0;
+    if (m_pArguments) {
+        fn_710096C3B0(2, m_pArguments);
+        m_pArguments = 0;
+        m_uArgumentCount = 0;
     }
-    m_ids.term();
+    m_contexts.term();
 }
 
 TUnk_E55600* TUnk_E55600::fn_710097DB10() {
