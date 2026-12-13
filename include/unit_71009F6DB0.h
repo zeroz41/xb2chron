@@ -249,6 +249,22 @@ private:
     AkUInt8 pad_1C[0x4C];
 };
 
+// table 0x7100E5C650 (in unit_7100A48490's data; destructor fn_7100A4B600, deleting destructor fn_7100A4B650 with 0x98
+// bytes; made inline by fn_7100A4D160 and fn_7100A52800): a context of the node root for property 0x35 only (slot 7's
+// mask is bit 0x35; slot 10 keeps the value of id 0x35). Named after its table, the name is not the original's.
+class TUnk_E5C650 : public TUnk_E5BF98 {
+public:
+    // Unlists the context for its mask's ids (bit 0x35, with true), then the base destructor.
+    virtual ~TUnk_E5C650();
+    AkUInt64 fn_71009FD660() const override;  // slot 7 (fn_7100A53EC0, unit_7100A4F7A0, not written): bit 0x35
+    // Slot 10 (fn_7100A53ED0, unit_7100A4F7A0, not written): for id 0x35, the value as a 16-bit integer at +0x78.
+    void fn_7100A43800(AkUInt64 in_uArg, AkUInt32 in_paramID, AkUInt32 in_uArg2, AkReal32 in_fValue,
+                       AkReal32 in_fArg) override;
+
+private:
+    AkUInt8 pad_68[0x30];
+};
+
 // The voice context's second base, at its +0x68 (sub-table lbl_7100E5C068 of TUnk_E5BE80): destructors and five
 // inline slots.
 class TUnk_E5C068 {

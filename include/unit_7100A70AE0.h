@@ -10,6 +10,7 @@
 #include "unit_7100A85790.h"
 #include "unit_7100A867D0.h"
 #include "AK/SoundEngine/unit_7100195770.h"  // AkPlacementNew
+#include "AK/Tools/Common/AkLock.h"  // CAkLock (TUnk_A82990)
 
 // Wwise (Audiokinetic) 2024.1 code of unit_7100A70AE0 with no symbols, no RTTI. The names are not the original's.
 // The unit holds several library files (placement leads in the lane notes): the game-object tracker and its
@@ -561,6 +562,31 @@ public:
     AkUInt8 pad_F0_6 : 1;
     AkUInt8 m_bPendingStart : 1;      // bit 7: cleared by slot 33, slot 31 needs it clear
     AkUInt8 pad_F1[0x7];
+};
+
+// The output device's block at +0x108 (TUnk_A3FA40, unit_7100ABA820.h; 0x90 bytes): constructor fn_7100A82990 (the
+// device's constructor calls it); the device's destructor calls fn_7100A82A10, then finalizes m_lockB and m_lockA
+// inline (the block's destructor is implicit). Named after its constructor; the names are not the original's.
+struct TUnk_A82990PluginEntry;  // 0x10: a key and a plug-in fn_7100A82A60 destroys through g_pool2PluginAlloc
+struct TUnk_A82990ListEntry;    // 0x18: a pool-0 array at +0x8 that fn_7100A82A60 gives back
+struct TUnk_A82990MemEntry;     // 0x18: a pool-0 block at +0x10 that fn_7100A82A60 gives back
+class TUnk_A82990 {
+public:
+    TUnk_A82990();  // fn_7100A82990
+    // Gives m_pBlock back to pool 0, then empties the arrays (fn_7100A82A60).
+    void fn_7100A82A10();
+    // Destroys m_plugins' plug-ins and gives the three arrays back (not written).
+    void fn_7100A82A60();
+
+    AkPoolArray<TUnk_A82990PluginEntry, 0> m_plugins;  // +0x0 (role unproven)
+    AkPoolArray<TUnk_A82990ListEntry, 0> m_lists;      // +0x10 (role unproven)
+    AkPoolArray<TUnk_A82990MemEntry, 0> m_blocks;      // +0x20 (role unproven)
+    bool m_bFlag;                                      // +0x30 (role unproven)
+    CAkLock m_lockA;                                   // +0x38 (role unproven)
+    CAkLock m_lockB;                                   // +0x58 (role unproven)
+    AkUInt32 m_uCount;                                 // +0x78 (role unproven)
+    void* m_pBlock;                                    // +0x80: from pool 0 (role unproven)
+    void* m_pNextBlock;                                // +0x88 (role unproven)
 };
 
 #endif

@@ -16,6 +16,8 @@ bool TUnk_E5B8A0::fn_7100A3A190() {
     return false;
 }
 
+TUnk_E5BCB0::TUnk_E5BCB0(TUnk_A3FA40* in_pDevice) : TUnk_A3FA40PluginContext<AK::IAkEffectPluginContext>(in_pDevice) {}
+
 AKRESULT TUnk_E5BCB0::fn_7100A3ADB0(void* in_pData, AkUInt32 in_uDataSize) {
     return AK_Fail;
 }

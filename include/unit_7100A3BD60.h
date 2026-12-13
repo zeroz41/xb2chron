@@ -36,9 +36,23 @@ class TUnk_AA0A00;   // unit_7100ABA820.h
 // interface's empty D2 (fn_7100A407B0), their D0s (fn_7100A40530, fn_7100A40660) come out with the tables. Slots 3.. follow the effect contexts' (TUnk_E5EBB8, unit_7100A9FDC0.h: the SDK's
 // IAkPluginContextBase slots, lead); the names are not the original's.
 
+// What both contexts below keep, set up by an inline constructor: their out-of-line constructors (fn_7100A3AD90,
+// fn_7100A3AE50) store m_pDevice before the table, the order an inlined base constructor leaves once the base's own
+// table store is dropped, and both are the same code over two interfaces (their slots 3..14 are separate copies of
+// the same bodies too). Inferred a template base over the interface; the name is not the original's.
+template <class TInterface>
+class TUnk_A3FA40PluginContext : public TInterface {
+public:
+    TUnk_A3FA40PluginContext(TUnk_A3FA40* in_pDevice) : m_uOutputID(0), m_uDeviceID(~0u), m_pDevice(in_pDevice) {}
+
+    AkUInt32 m_uOutputID;     // +0x8 (role unproven; the name is not the original's)
+    AkUInt32 m_uDeviceID;     // +0xC: ~0 at first (role unproven; the name is not the original's)
+    TUnk_A3FA40* m_pDevice;  // +0x10
+};
+
 // table lbl_7100E5BCB0 (constructor fn_7100A3AD90 in unit_7100A39CA0: output id 0, device id ~0; made by
 // fn_7100A3AE90): a plug-in context of the device (20 slots; 0..14 are those of TUnk_E5EBB8).
-class TUnk_E5BCB0 : public AK::IAkEffectPluginContext {
+class TUnk_E5BCB0 : public TUnk_A3FA40PluginContext<AK::IAkEffectPluginContext> {
 public:
     TUnk_E5BCB0(TUnk_A3FA40* in_pDevice);  // fn_7100A3AD90 (unit_7100A39CA0)
 
@@ -65,16 +79,13 @@ public:
     virtual AKRESULT fn_7100A40630(void* in_pArg, AkUInt32 in_uArg1, AkUInt32 in_uArg2, void* in_pArg3);
     virtual AkUInt8 fn_7100A3AE40();   // 19 (unit_7100A39CA0): the device's m_ePanningRule
 
-    AkUInt32 m_uOutputID;     // +0x8 (role unproven; the name is not the original's)
-    AkUInt32 m_uDeviceID;     // +0xC: ~0 at first (role unproven; the name is not the original's)
-    TUnk_A3FA40* m_pDevice;  // +0x10
 };
 
 // table lbl_7100E5BD60 (built by unit_7100A3AE50's code): a plug-in context of the device with the same slots 0..14
 // (16 slots).
-class TUnk_E5BD60 : public AK::IAkPluginContextBase {
+class TUnk_E5BD60 : public TUnk_A3FA40PluginContext<AK::IAkPluginContextBase> {
 public:
-    TUnk_E5BD60(TUnk_A3FA40* in_pDevice);  // fn_7100A3AE50 (unit_7100A3AE50): output id 0, device id ~0 (not written: store order)
+    TUnk_E5BD60(TUnk_A3FA40* in_pDevice);  // fn_7100A3AE50 (unit_7100A3AE50)
 
     AK::IAkGlobalPluginContext* GlobalContext() const override;  // fn_7100A40670
     virtual TUnk_E60148* fn_7100A40680();
@@ -91,9 +102,6 @@ public:
     virtual AKRESULT fn_7100A40730(AkUInt32& out_uValue, TUnk_ACE5D0Out& out_rRecord);
     // Slot 15 (fn_7100A40760, as slot 18 above) is not declared yet.
 
-    AkUInt32 m_uOutputID;     // +0x8 (role unproven; the name is not the original's)
-    AkUInt32 m_uDeviceID;     // +0xC (role unproven; the name is not the original's)
-    TUnk_A3FA40* m_pDevice;  // +0x10
 };
 
 // The output devices (lbl_71011CB458, 0x18 bytes): count, last, first, linked through TUnk_A3FA40::m_pNextItem

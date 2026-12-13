@@ -203,6 +203,15 @@ TUnk_E5E070::~TUnk_E5E070() {
     m_ppOut = 0;
 }
 
+void TUnk_E5E070::fn_7100A74780(TUnk_A70410** in_ppOut) {
+    if (m_ppOut && !in_ppOut) {
+        *m_ppOut = 0;
+    } else if (in_ppOut) {
+        *in_ppOut = m_pGameObj;
+    }
+    m_ppOut = in_ppOut;
+}
+
 // The DSP part (0x7100A75E00..).
 
 const AkReal32* fn_7100A769B0(AkInt32 in_iIndex) { return g_aN3DToSN3DTables[in_iIndex]; }
@@ -212,6 +221,18 @@ void fn_7100A81700(AkUInt32 in_uConfig, AkReal32* out_pAngles, AkReal32* out_pHe
     out_pAngles[1] = 90.0f;
     out_pAngles[2] = 135.0f;
     *out_pHeightAngle = 45.0f;
+}
+
+// The output device's block (0x7100A82990..).
+
+TUnk_A82990::TUnk_A82990() : m_bFlag(false), m_uCount(0), m_pBlock(0), m_pNextBlock(0) {}
+
+void TUnk_A82990::fn_7100A82A10() {
+    if (m_pBlock) {
+        fn_710096C3B0(0, m_pBlock);
+        m_pBlock = 0;
+    }
+    fn_7100A82A60();
 }
 
 // The codec-driven source node (0x7100A840E0..).

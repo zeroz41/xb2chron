@@ -443,7 +443,11 @@ public:
     virtual void fn_7100A4CE90();
     AKRESULT fn_7100A4CFA0(AkNodeArray<TUnk_A34BC0Item>* io_pOut, AkUInt32 in_uID) override;  // slot 47; fn_7100A4CFD0 is its +8 thunk
     virtual void fn_7100A488A0() = 0;
-    virtual void fn_7100A49250() = 0;
+    // Slot 49: hands the property change to fn_7100A4D400 for in_pGameObj's entry (fn_7100A4E110, made on demand).
+    // Argument roles from the registers it passes on (lead, inferred: the SDK's SetAkProp(prop, game object, value
+    // meaning, target value, fade curve, transition time)).
+    virtual void fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
+                               AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) = 0;
     virtual void fn_7100A512A0();
     // Slots 51..53 (the mute action TUnk_E58808 calls them; lead, inferred: the SDK's Mute / Unmute / UnmuteAll): with
     // the fade curve and the transition time, for in_pGameObj's entry (fn_7100A4E110) or the node's own when null.
@@ -541,6 +545,14 @@ public:
     // Makes m_pChildData (from lbl_71011CB4C0's pool) when the node has none, and the parents' and output bus's; false
     // when one fails (unit_7100A4BE10).
     bool fn_7100A4D000();
+    // Starts the entry's transition of a property to a target value (slot 49 hands its arguments on; unit_7100A4BE10,
+    // not written; lead, inferred: the SDK's StartSisTransition).
+    void fn_7100A4D400(TUnk_A6C680* in_pEntry, AkUInt32 in_propID, AkReal32 in_fTargetValue,
+                       AkUInt32 in_eValueMeaning, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
+    // Starts the entry's mute transition to in_fRatio (slot 51 passes 0; unit_7100A4BE10, not written; lead, inferred:
+    // the SDK's StartSISMuteTransitions).
+    void fn_7100A4D670(TUnk_A6C680* in_pEntry, AkReal32 in_fRatio, AkUInt32 in_eFadeCurve,
+                       AkInt32 in_transitionTime);
     void fn_7100A4F7A0(bool in_bOverride);  // sets m_bOverrideParent (slot 77's override calls it)
     bool fn_7100A503D0() const;  // m_bStateBit1
     // m_childIndex's fn_7100A6CE60 for this node.
@@ -614,7 +626,8 @@ public:
     void fn_7100A4ACF0() override;  // slot 37
     void fn_7100A4AE90() override;
     void fn_7100A488A0() override;  // slot 48
-    void fn_7100A49250() override;
+    void fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
+                       AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     // slot 51
     void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     void fn_7100A49450(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 53
@@ -631,9 +644,14 @@ public:
     void fn_7100A4A720() override;
     AKRESULT fn_7100A4A890(AkUInt8*& io_pData) override;  // slot 77
     virtual AkUInt32 fn_71009F7400() = 0;  // slot 87
-    virtual void fn_7100A49360();
+    // Slot 88: slot 52 for the game object of every child-index entry whose property 7 is set and not 1.0 (slot 53
+    // runs it after slot 52 for all; lead, inferred: the SDK's UnmuteAllObj).
+    virtual void fn_7100A49360(AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime);
     virtual void fn_7100977160();
 
+    // The modes of the first node up the parents (slot 8) that has m_bOverrideParent set, or of the top node:
+    // m_uBelowThresholdMode into out_uMode, m_uVirtualQueueMode as the answer.
+    AkUInt32 fn_7100A4A820(AkUInt32& out_uMode);
     void fn_7100A537B0();  // the destructor's first call (unit_7100A4F7A0): hands the object at +0x60 to fn_7100A1F070
 
 protected:
@@ -731,6 +749,9 @@ struct AkNodeAuxListItem {
 };
 
 struct AkNodeAuxList {
+    AkNodeAuxList();   // fn_7100A4BDF0 (unit_7100A48490): clears m_iPriority and m_iOffset
+    ~AkNodeAuxList();  // fn_7100A4BE00 (unit_7100A48490): empty; slot 5 calls it before giving the list back
+
     AkInt32 m_iPriority;          // +0x0: fn_7100A4D850 sets items only at or above it (role unproven)
     AkUInt8 pad_4[4];
     AkNodeAuxListItem* m_pItems;  // +0x8

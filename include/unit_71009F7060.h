@@ -65,7 +65,8 @@ public:
     bool fn_7100A52050(AkUInt16 in_uForwardFlags) override;
     void fn_7100A52140(bool in_bBoth) override;  // slot 40 (fn_7100A01110): the reverse
     void fn_7100A488A0() override;  // slot 48
-    void fn_7100A49250() override;  // slot 49
+    void fn_7100A49250(AkUInt32 in_propID, TUnk_A70410* in_pGameObj, AkUInt32 in_eValueMeaning,
+                       AkReal32 in_fTargetValue, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;  // slot 49
     // slot 51
     void fn_7100A492F0(TUnk_A70410* in_pGameObj, AkUInt32 in_eFadeCurve, AkInt32 in_transitionTime) override;
     // slot 52 (fn_7100A02030): the node root's
