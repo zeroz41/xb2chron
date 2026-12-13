@@ -20,9 +20,12 @@ public:
     unsigned int pad_6c;
     // the state the object starts in: "S_idle" (the name is not the original's)
     mm::mtl::FixStr<32> m_stateName;
-    // the parameter's pad_90 (createSetupParam copies it)
-    void* pad_98;
-    bool pad_a0;
+    // the parameter's m_name (createSetupParam copies it; GfObjUtil gives a named gimmick no model base name; the
+    // name is not the original's)
+    void* m_name;
+    // true unless the gimmick's row has the "mapobjcol" bit of its "flag" column (GfObjFactory::createGmkMapObj
+    // stores the bit cleared; the constructor sets it; the name is not the original's)
+    bool m_noMapObjCol;
     bool pad_a1;
     // Switch 2 only: whether the parameter's m_gimmickType is 2 or 3 (createSetupParam sets it, the constructor
     // clears it; the name is not the original's)

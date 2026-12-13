@@ -151,7 +151,7 @@ void GfObjUtil::addDebugName(GF_OBJ_HANDLE* handle) {
             if (GfObjSetup* setup = objInfo->m_setup) {
                 if (setup->m_type == objInfo->m_obj->m_type && objInfo->m_obj->m_type == 8 &&
                     setup->getRTTI()->isKindOf(&GfObjSetupGimmick::m_rtti)) {
-                    if (static_cast<GfObjSetupGimmick*>(setup)->pad_98 != nullptr) {
+                    if (static_cast<GfObjSetupGimmick*>(setup)->m_name != nullptr) {
                         info->m_modelBaseName = "";
                     }
                 }

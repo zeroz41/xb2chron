@@ -137,9 +137,8 @@ inline T* getSetupOf(GFOBJ_INFO* info, int type) {
     if (info == nullptr || info->m_setup == nullptr) {
         return nullptr;
     }
-    GfObjSetup* setup = info->m_setup;
-    GfObj* obj = info->m_obj;
-    if (setup->m_type == static_cast<int>(obj->m_type) && type == static_cast<int>(obj->m_type)) {
+    if (info->m_setup->m_type == static_cast<int>(info->m_obj->m_type) && type == static_cast<int>(info->m_obj->m_type)) {
+        GfObjSetup* setup = info->m_setup;
         return setup->getRTTI()->isKindOf(&T::m_rtti) ? static_cast<T*>(setup) : nullptr;
     }
     return nullptr;
@@ -535,9 +534,9 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkMapObj(const CBdatWrapper& bdat, int row) 
     param.m_objId = rscId;
     param.m_gimmickType = GimmickType(0);
     param.m_bdat = &fp;
-    param.pad_44 = static_cast<unsigned char>(Bdat::getValCheck(bdat.m_fp, "Priority", row, 1));
-    param.pad_90 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
-    param.pad_98 = Bdat::getFlagVal(fp.m_fp, "flag", rscId, "BigObj") != 0;
+    param.m_priority = static_cast<unsigned char>(Bdat::getValCheck(bdat.m_fp, "Priority", row, 1));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_bigObj = Bdat::getFlagVal(fp.m_fp, "flag", rscId, "BigObj") != 0;
     GF_OBJ_HANDLE* handle = createMapObj(param);
     GfObjSetupGimmick* setup = getSetupOf<GfObjSetupGimmick>(GfObjManager::getObjInfo(handle), 8);
     const char* state = reinterpret_cast<const char*>(Bdat::getValCheck(bdat.m_fp, "StateName", row, 7));
@@ -545,7 +544,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkMapObj(const CBdatWrapper& bdat, int row) 
         setup->m_stateName = state;
     }
     if (Bdat::getMember(bdat.m_fp, "mapobjcol") != nullptr) {
-        setup->pad_a0 = Bdat::getFlagVal(bdat.m_fp, "flag", row, "mapobjcol") == 0;
+        setup->m_noMapObjCol = Bdat::getFlagVal(bdat.m_fp, "flag", row, "mapobjcol") == 0;
     }
     return handle;
 }
@@ -585,6 +584,28 @@ GF_OBJ_HANDLE* GfObjFactory::fn_7100607A80(const CBdatWrapper& bdat, int row) {
     param.m_bdat = &fp;
     param.m_gimmickType = GimmickType(2);
     return createMapObj(param);
+}
+
+GF_OBJ_HANDLE* GfObjFactory::fn_7100607BC0(const CBdatWrapper& bdat, int row) {
+    CBdatWrapper fp(GfDataBdat::getFP(BDAT_RSC_MPlusEscortGmkList));
+    unsigned short rscId = Bdat::getValCheck(bdat.m_fp, "RSC_ID", row, 2);
+    GfInitParamGimmick param;
+    param.m_objId = rscId;
+    param.m_gimmickType = GimmickType(3);
+    param.m_bdat = &fp;
+    param.m_priority = static_cast<unsigned char>(Bdat::getValCheck(bdat.m_fp, "Priority", row, 1));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_bigObj = Bdat::getFlagVal(fp.m_fp, "flag", rscId, "BigObj") != 0;
+    GF_OBJ_HANDLE* handle = createMapObj(param);
+    GfObjSetupGimmick* setup = getSetupOf<GfObjSetupGimmick>(GfObjManager::getObjInfo(handle), 8);
+    const char* state = reinterpret_cast<const char*>(Bdat::getValCheck(bdat.m_fp, "StateName", row, 7));
+    if (state != nullptr && state[0] != '\0') {
+        setup->m_stateName = state;
+    }
+    if (Bdat::getMember(bdat.m_fp, "mapobjcol") != nullptr) {
+        setup->m_noMapObjCol = Bdat::getFlagVal(bdat.m_fp, "flag", row, "mapobjcol") == 0;
+    }
+    return handle;
 }
 
 GF_OBJ_HANDLE* GfObjFactory::createGmkTboxBattleChallenge(const CBdatWrapper&, int, int id) {
@@ -678,7 +699,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkEnemy(int id, signed char a, unsigned shor
     param.m_arrangeId = id;
     param.m_fadeIn = flag;
     param.m_objId = rscId;
-    param.pad_44 = b;
+    param.m_priority = b;
     param.pad_ae = a;
     param.m_bdat = &fp;
     param.pad_ac = static_cast<int>(level) < 1 ? 1 : (level > 999 ? 999 : level);
@@ -729,7 +750,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkEvent(const CBdatWrapper& bdat, int row) {
     }
     GfInitParamGimmick param;
     param.m_objId = row;
-    param.pad_90 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     GF_OBJ_HANDLE* handle = manager->createGfObj(8, param);
     manager->addHandle(handle);
     GfObjSetup::createSetupParam(handle, param);
@@ -745,7 +766,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkCollection(const CBdatWrapper& bdat, int r
     }
     GfInitParamGimmick param;
     param.m_objId = row;
-    param.pad_90 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     GF_OBJ_HANDLE* handle = manager->createGfObj(8, param);
     manager->addHandle(handle);
     GfObjSetup::createSetupParam(handle, param);
@@ -761,7 +782,7 @@ GF_OBJ_HANDLE* GfObjFactory::createGmkMapGimmick(const CBdatWrapper& bdat, int r
     }
     GfInitParamGimmick param;
     param.m_objId = row;
-    param.pad_90 = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
+    param.m_name = reinterpret_cast<void*>(Bdat::getValCheck(bdat.m_fp, "name", row, 7));
     param.m_layer = 0;
     GF_OBJ_HANDLE* handle = manager->createGfObj(8, param);
     manager->addHandle(handle);

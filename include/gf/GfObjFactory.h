@@ -33,6 +33,9 @@ public:
     // Switch 2 only (placeholder name): createGmkTbox for a row of RSC_MPlusGmkList (gimmick type 2); called by
     // fn_71006AA9E0
     static GF_OBJ_HANDLE* fn_7100607A80(const CBdatWrapper& bdat, int row);
+    // Switch 2 only (placeholder name): createGmkMapObj for a row of RSC_MPlusEscortGmkList (gimmick type 3); called by
+    // fn_71006AB480
+    static GF_OBJ_HANDLE* fn_7100607BC0(const CBdatWrapper& bdat, int row);
     static GF_OBJ_HANDLE* createGmkTboxBattleChallenge(const CBdatWrapper& bdat, int row, int id);
     static GF_OBJ_HANDLE* createGmkNpc(const CBdatWrapper& bdat, int row);
     static GF_OBJ_HANDLE* createNpc(const GfInitParamNpc& param);

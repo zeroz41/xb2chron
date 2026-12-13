@@ -26,7 +26,7 @@ public:
     GfInitParam(int kind, int layer = 4)
         : m_createType(GF_CREATE_TYPE_0), pad_c(kind), m_layer(layer), m_objId(0), m_bdat(nullptr), pad_20(-1),
           m_viewCam(0), pad_28(-1), m_gimmickType(GimmickType(0)), m_scale(1.0f), pad_50(1.0f),
-          m_hasTransform(false), m_fadeIn(true), m_cameraFade(0), m_dbModel(false), pad_84(0), pad_44(0),
+          m_hasTransform(false), m_fadeIn(true), m_cameraFade(0), m_dbModel(false), pad_84(0), m_priority(0),
           pad_30(reinterpret_cast<GF_OBJ_HANDLE*>(-1)), m_parentHandle(reinterpret_cast<GF_OBJ_HANDLE*>(-1)),
           m_initialPos(0.0f, 0.0f, 0.0f), pad_70(0.0f, 0.0f, 0.0f) {}
 
@@ -71,7 +71,9 @@ public:
     bool m_dbModel;
     unsigned char pad_84;  // 0x3c (GfInitParamDriver's constructor sets it)
     unsigned char pad_3d[0x3e - 0x3d];
-    unsigned short pad_44;  // 0x3e (GfObjFactory::createGmkMapObj's "Priority")
+    // 0x3e: the object's load priority, the gimmick row's "Priority" column (GfObjFactory::createGmkMapObj); the asset
+    // setups copy it (the name is not the original's)
+    unsigned short m_priority;
     GF_OBJ_HANDLE* pad_30;  // 0x40
     // the object the new one belongs to, -1 for none: GfObjFactory keeps it as the info's m_subHandle (and has
     // GfObjManager::addFollowObj follow it) and mounts blades and weapons on it; Switch 2's GfGameParty::entryHandle

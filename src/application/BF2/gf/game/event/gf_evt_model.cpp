@@ -945,7 +945,7 @@ GfEvtModelNpc::GfEvtModelNpc(GfInitParamNpc& param) : GfEvtModel(4, param.m_objI
     } else if (param.m_objId == 0x7D1) {
         param.m_layer = 9;
     }
-    param.pad_44 = 1;
+    param.m_priority = 1;
     m_handle = GfObjFactory::createNpc(param);
 }
 

@@ -282,12 +282,12 @@ GfObjSetup* GfObjSetup::createSetupParam(GF_OBJ_HANDLE* handle, const GfInitPara
     GfObjSetupGimmick* setup = new (getAllocator(ALLOCATOR(0)), GF_NEW_FILE, GF_NEW_LINE, 8) GfObjSetupGimmick(param);
     info->m_setup = setup;
     setup->m_isGimmickType2Or3 = param.m_gimmickType == 2 || param.m_gimmickType == 3;
-    setup->pad_98 = param.pad_90;
+    setup->m_name = param.m_name;
     return setup;
 }
 
 GfObjSetupGimmick::GfObjSetupGimmick(const GfInitParamGimmick& param)
-    : GfObjSetup(8, param), pad_6c(0), m_stateName("S_idle"), pad_98(nullptr), pad_a0(true), pad_a1(true),
+    : GfObjSetup(8, param), pad_6c(0), m_stateName("S_idle"), m_name(nullptr), m_noMapObjCol(true), pad_a1(true),
       m_isGimmickType2Or3(false) {}
 
 #line 320
