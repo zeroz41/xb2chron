@@ -108,7 +108,7 @@ public:
     // unproven.
     bool m_bInstigatorUncounted;
     AkUInt8 pad_CF[0x11];
-    TUnk_E56720* m_pTransitionUser;   // +0xE0: passed with the transitions given back (role unproven)
+    TUnk_E5C0D8* m_pTransitionUser;   // +0xE0: passed with the transitions given back (role unproven)
     TUnk_E54428* m_pInstigator;       // +0xE8: a reference is held
     AkUInt8 pad_F0[0x18];
     TUnk_PlayMidiEvent m_midiEvent;   // +0x108: 0xFF channel from the constructor (role unproven)

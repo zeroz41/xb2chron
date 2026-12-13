@@ -34,7 +34,111 @@ void TUnk_E5BE80::fn_7100A43650() {
     fn_7100A21EE0(4, this);
 }
 
-void TUnk_E5BE80::fn_7100A44200() {}
+void TUnk_E5BE80::fn_7100A44200(AkUInt32 in_eReason, AkInt32 in_iTime) {}
+
+TUnk_A90F80* TUnk_E5BE80::fn_7100A44210() {
+    return m_pPlayStopTransition;
+}
+
+TUnk_A90F80* TUnk_E5BE80::fn_7100A44220() {
+    return m_pPauseResumeTransition;
+}
+
+void TUnk_E5BE80::fn_7100A42F80(TUnk_CtxTransition* in_pTrans) {
+    fn_71009FAC30();
+    ++m_uPauseCount;
+    if (in_pTrans->m_iTime != 0 || m_pPauseResumeTransition) {
+        fn_7100A43230(false, 0x4000000, *in_pTrans);
+    }
+    if (!m_pPauseResumeTransition) {
+        bool bSourceActive = m_eSourceState != 0;
+        fn_71009FAC30();
+        fn_7100A434F0(bSourceActive);
+    }
+}
+
+void TUnk_E5BE80::fn_7100A43020(TUnk_CtxTransition* in_pTrans, bool in_bAll) {
+    fn_71009FAC30();
+    if (in_bAll || m_uPauseCount <= 1) {
+        m_uPauseCount = 0;
+        fn_7100A435C0();
+        if (in_pTrans->m_iTime != 0 || m_pPauseResumeTransition) {
+            fn_7100A43230(false, 0x8000000, *in_pTrans);
+        }
+        if (!m_pPauseResumeTransition) {
+            fn_71009FAC30();
+            m_fLevel = 1.0f;
+            fn_7100A43C40();
+        }
+    } else {
+        --m_uPauseCount;
+    }
+}
+
+void TUnk_E5BE80::fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) {
+    fn_71009FAC30();
+    fn_71009FAC30();
+    AkUInt32 eTarget = (AkUInt32)in_eTarget;
+    switch (eTarget) {
+    case 0x1000000:
+    case 0x2000000:
+        if (in_bTerminated) {
+            m_pPlayStopTransition = NULL;
+            if (eTarget == 0x2000000) {
+                fn_7100A433C0(0, true);
+            }
+        }
+        m_fPlayStopFade = in_fValue;
+        break;
+    case 0x4000000:
+    case 0x8000000:
+        if (in_bTerminated) {
+            m_pPauseResumeTransition = NULL;
+            if (eTarget == 0x4000000) {
+                fn_7100A434F0(true);
+            }
+        }
+        m_fLevel = in_fValue;
+        break;
+    }
+    m_bBit4 = true;
+}
+
+void TUnk_E5BE80::fn_7100A45720(AkUInt32 in_eMode) {
+    if (!m_bStopModeSet) {
+        m_eStopMode = in_eMode;
+        m_bStopModeSet = true;
+    }
+    if (m_bStopAtOnce) {
+        fn_7100A433C0(0, false);
+        return;
+    }
+    if (m_pPauseResumeTransition && m_pPauseResumeTransition->fn_7100A90F80()) {
+        fn_7100A433C0(0, false);
+        return;
+    }
+    m_bStopFading = true;
+    if (m_pPlayStopTransition) {
+        TUnk_CtxTransition trans;
+        trans.m_iTime = 0;
+        trans.m_eCurve = 4;
+        fn_7100A43230(true, 0x2000000, trans);
+        if (m_pPlayStopTransition) {
+            return;
+        }
+    }
+    if (m_eSourceState == 0) {
+        fn_7100A433C0(0, true);
+        return;
+    }
+    m_fPlayStopFade = 0.0f;
+    m_fFadeRatio = 0.0f;
+    if (!m_bStopModeSet) {
+        m_eStopMode = 0;
+        m_bStopModeSet = true;
+    }
+    fn_7100A433C0(0, false);
+}
 
 void TUnk_E5BE80::fn_7100A44230(bool in_bFlag) {}
 

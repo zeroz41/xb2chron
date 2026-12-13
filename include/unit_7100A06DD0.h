@@ -9,11 +9,13 @@
 
 class TUnk_E59980;
 
-// table 0x7100E5A348 (one slot, fn_7100A084A0, over TUnk_E56720's; 0x20 bytes): a fade of a bus (TUnk_E59980) that a
+// table 0x7100E5A348 (one slot, fn_7100A084A0, over TUnk_E5C0D8's; 0x20 bytes): a fade of a bus (TUnk_E59980) that a
 // transition drives. unit_71009F7060's fn_7100A006E0 makes one in the bus's lists at +0x138 / +0x160 and starts its
 // transition (fn_7100A919A0); the bus's destructor stops every one (fn_7100A08430). Role names, not the original's.
-class TUnk_E5A348 : public TUnk_E56720 {
+class TUnk_E5A348 : public TUnk_E5C0D8 {
 public:
+    // fn_7100A084A0 (not written; stores the new value at m_fValue).
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     // Gives the running transition back to the transition manager and clears it; AK_Success.
     AKRESULT fn_7100A08430();
 

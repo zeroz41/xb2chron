@@ -462,11 +462,8 @@ private:
     AkUInt8 pad_8[0x8];
 };
 
-// The voice's base at +0x10 (table lbl_7100E5C0D8, set by fn_7100A41ED0): one slot.
-class TUnk_E5C0D8 {
-public:
-    virtual void fn_7100A43F60();
-};
+// The voice's base at +0x10 is the transition user TUnk_E5C0D8 (unit_7100A90F00.h; its table lbl_7100E5C0D8 is
+// emitted here, the constructor fn_7100A41ED0 stores it).
 
 // Argument of fn_7100A42E70 (8 bytes; the names are not the original's).
 struct TUnk_A42E70Arg {
@@ -502,7 +499,10 @@ public:
     AKRESULT fn_7100A422C0() override;
     void fn_7100A425A0(bool in_bFlag) override;
     virtual bool fn_710097BC00() { return false; }  // slot 5
-    virtual void fn_7100A43E80();
+    // Slot 6: a transition's update (TUnk_E5C0D8's slot; fn_7100A43F60 is the +0x10 thunk with this body inlined):
+    // the play/stop targets 0x1000000/0x2000000 set m_fPlayStopFade (stop ended: slot 0), the pause/resume targets
+    // 0x4000000/0x8000000 set m_fLevel (pause ended: slot 24); an ended transition is dropped.
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     // Slot 7: empty here; fn_7100A44330 passes command 3's float on (role unproven).
     virtual void fn_7100A44240(AkReal32 in_fArg);
     // Slot 8: the loop count drops to 1 and action 4 is queued (fn_7100A21EE0).
@@ -530,7 +530,7 @@ public:
     virtual void fn_7100A44F60();
     virtual void fn_7100A434F0(bool in_bFlag);  // slot 24
     virtual void fn_7100A435C0();               // slot 25
-    virtual void fn_7100A44200();
+    virtual void fn_7100A44200(AkUInt32 in_eReason, AkInt32 in_iTime);  // slot 26: empty here (fn_7100A43230 passes 13 and the fade time)
     // Slot 27: the priority for a distance (the voice context level's slot 18, fn_7100A45200, has the same body).
     virtual void fn_7100A450E0(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation);
     virtual AkUInt32 fn_7100A099C0();  // slot 28
@@ -563,6 +563,17 @@ public:
     // Sets m_eSourceState to 3 and queues command 3 for the voice with in_fArg (fn_7100ACD1F0 passes a time it
     // computed; role unproven).
     void fn_7100A44290(AkReal32 in_fArg);
+    // Starts (or redirects) the play/stop (in_bPlayStop) or the pause/resume transition to in_eTarget; inferred the
+    // SDK's CreateTransition (the names are not the original's).
+    void fn_7100A43230(bool in_bPlayStop, AkInt64 in_eTarget, TUnk_CtxTransition in_trans);
+    // Pause (counted in m_uPauseCount) and resume (in_bAll drops every pause) with a fade (inferred _Pause/_Resume).
+    void fn_7100A42F80(TUnk_CtxTransition* in_pTrans);
+    void fn_7100A43020(TUnk_CtxTransition* in_pTrans, bool in_bAll);
+    // Stops the voice in mode in_eMode (kept in m_eStopMode the first time), fading out when it is playing (inferred
+    // _Stop).
+    void fn_7100A45720(AkUInt32 in_eMode);
+    TUnk_A90F80* fn_7100A44210();  // m_pPlayStopTransition (fn_7100A935A0 reads it)
+    TUnk_A90F80* fn_7100A44220();  // m_pPauseResumeTransition
 
 private:
     AkUInt8 pad_220[0x10];
@@ -586,7 +597,15 @@ public:
     AkUInt32 m_playingID;
 
 private:
-    AkUInt8 pad_274[0x14];
+    AkUInt8 pad_274[0x4];
+
+public:
+    // +0x278, +0x280: the running play/stop and pause/resume transitions (fn_7100A43230 starts them, slot 6 drops
+    // them when they end; inferred the SDK's m_PBTrans; the names are not the original's).
+    TUnk_A90F80* m_pPlayStopTransition;
+    TUnk_A90F80* m_pPauseResumeTransition;
+
+private:
 
 public:
     // +0x288: the indexed object the parameters name at +0x8 (the constructor stores it; TUnk_E5A360's constructor adds
@@ -663,11 +682,18 @@ public:
     // +0x304 bit 4 (bit 20 of the run): set by slot 0 (fn_7100A433C0) the first time it runs; TUnk_E5A360's slot 0
     // does nothing once it is set (inferred the SDK's CAkPBI::m_bWasStopped role; the name is not the original's).
     AkUInt8 m_bWasStopped : 1;
-    AkUInt8 pad_304_5 : 2;
+    // +0x304 bit 5 (bit 21): set when fn_7100A45720 fades the voice out; bit 6 (bit 22): fn_7100A45720 stops at once
+    // when it is set (roles unproven; the names are not the original's).
+    AkUInt8 m_bStopFading : 1;
+    AkUInt8 m_bStopAtOnce : 1;
     // +0x304 bit 7 (bit 23): set the first time fn_7100A42AC0 runs, which then calls the context's fn_71009FA480
     // (role unproven; the name is not the original's).
     AkUInt8 m_bLoopCountRead : 1;
-    AkUInt8 pad_305_0 : 5;
+    // +0x305 bit 0 (bit 24): set with m_eStopMode (bits 25..27) the first time fn_7100A45720 runs (roles unproven; the
+    // names are not the original's).
+    AkUInt8 m_bStopModeSet : 1;
+    AkUInt8 m_eStopMode : 3;
+    AkUInt8 pad_305_4 : 1;
     // +0x305 bit 5: copied to the streamed source's m_bWaitBuffering (TUnk_E5F058::fn_7100AAF5D0; role unproven).
     AkUInt8 m_bWaitBuffering : 1;
     AkUInt8 m_eOffsetState : 2;   // 1 once the offsets are set (the name is not the original's)
@@ -676,7 +702,10 @@ public:
     // +0x306 bit 2: fn_7100A45F40 counts each limiter's m_uCountedVoices down when set (role unproven; the name is not
     // the original's).
     AkUInt8 m_bCountedInLimiters : 1;
-    AkUInt8 pad_306_3 : 4;
+    // +0x306 bit 3: set by fn_7100A43230 when it starts a play transition (target 0x1000000; role unproven; the name is
+    // not the original's).
+    AkUInt8 m_bPlayFading : 1;
+    AkUInt8 pad_306_4 : 3;
     // +0x306 bit 7: from bit 1 of the parameters' +0x2F0 byte; fn_7100A44420's record kind is 0 without it (role
     // unproven; the name is not the original's).
     AkUInt8 m_bKeepsKind : 1;
@@ -696,10 +725,8 @@ public:
     AkReal32 m_fBasePriority;
     AkReal32 m_fDistanceOffset;
 
-private:
-    AkUInt8 pad_31C[0x4];
-
 public:
+    AkUInt32 m_uPauseCount;  // +0x31C: fn_7100A42F80 counts it up, fn_7100A43020 down (the name is not the original's)
     AkUInt32 m_uSeekPosition;  // +0x320 (the name is not the original's)
 
 private:

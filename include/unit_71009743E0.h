@@ -66,11 +66,7 @@ private:
     unsigned char pad_C[0x4];
 };
 
-// The music context's base at +0x28 (sub-table lbl_7100E54080 of TUnk_E53FC0): one slot.
-class TUnk_E56720 {
-public:
-    virtual void fn_71009738F0();
-};
+// The music context's base at +0x28 is the transition user TUnk_E5C0D8 (unit_7100A90F00.h).
 
 // A transition (8 bytes: time in milliseconds, curve kind 4 by default; lead, inferred: the SDK's TransParams): what
 // fn_7100973EC0 stops a context with (it reads both words only; the chain item builds one on its stack). Role names,
@@ -91,7 +87,7 @@ struct TUnk_CtxFade {
 // table 0x7100E53FC0: the music context (constructor fn_7100973550 passes the parent to TUnk_E54098's, destructor
 // fn_71009735C0; code in unit_7100972DB0); 0x60 bytes. Slots 0..9 implement TUnk_E54098's, then the destructors and
 // slots 12..16. Its child contexts hang in a list at +0x30 (fn_7100973690 links one in front and counts it).
-class TUnk_E53FC0 : public TUnk_E54098, public TUnk_E566F8, public TUnk_E56720 {
+class TUnk_E53FC0 : public TUnk_E54098, public TUnk_E566F8, public TUnk_E5C0D8 {
 public:
     explicit TUnk_E53FC0(TUnk_E53FC0* in_pParent);
     ~TUnk_E53FC0() override;
@@ -105,7 +101,8 @@ public:
     void fn_710097BC80() override;
     void fn_710097B780() override;
     void fn_710097B7A0() override;
-    virtual void fn_71009737F0();                             // slot 12
+    // Slot 12: fn_71009737F0 (not written; its +0x28 sub-table holds fn_71009738F0, a thunk with the body inlined).
+    void fn_7100A43E80(AkInt64 in_eTarget, AkReal32 in_fValue, bool in_bTerminated) override;
     virtual AkUInt32 fn_710097EEE0(AkUInt32 in_uValue) = 0;  // slot 13 (named after TUnk_E55A28's entry)
     virtual void fn_71009739F0();                             // slot 14
     virtual void fn_7100973B40();                             // slot 15: sets the low bits of +0x5A to 4
@@ -139,7 +136,7 @@ protected:
     // the original's).
     AkUInt32 m_uCount;
 
-    // +0x4C/+0x50: the values fn_71009737F0 receives for the targets 0x1000000/0x2000000 and 0x4000000/0x8000000
+    // +0x4C/+0x50: the values fn_71009737F0 (slot 12) receives for the targets 0x1000000/0x2000000 and 0x4000000/0x8000000
     // (0 and 1 after construction); +0x54: the smallest time slot 2 was given (starts at 0xFFFFFFFF). Role names, not
     // the original's.
     AkReal32 m_fStopValue;
