@@ -42,10 +42,7 @@ public:
 // schedules them through the slots at +0x188 / +0x198. Two SpatialItemQueue at +0x120 are used in turn.
 class TUnk_E606A0 : public TUnk_E606F0 {
 public:
-    // noinline: fn_7100B41140 calls it; it sits in an earlier file of the library that this unit merges with the
-    // tasks' file
-    __attribute__((noinline)) void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties
-                                                                          // the queue in use and switches
+    void fn_7100B3D700(AkUInt32 in_uFrames);  // counts a frame; every in_uFrames empties the queue in use and switches
 
     AkUInt8 pad_20[0x100];
     SpatialItemQueue m_queues[2];  // +0x120 (the name is not the original's)
@@ -93,15 +90,13 @@ public:
 class TUnk_E60678 : public TUnk_E606C8 {
 public:
     AkUInt32 fn_7100B3CC80();  // m_iLimit (or the settings' default), at most 32
-    // noinline (also fn_7100B3CFA0): the tasks' tally entries call both; they sit in an earlier file of the library
-    // that this unit merges with the tasks' file
-    __attribute__((noinline)) bool fn_7100B3CE60();  // the limit is not 0 and the tracker's fn_7100A71D70
+    bool fn_7100B3CE60();  // the limit is not 0 and the tracker's fn_7100A71D70
     AkReal32 fn_7100B3CE90();  // the tracker's fn_7100A71F20 plus m_fOffset
     bool fn_7100B3CED0();      // the tracker's fn_7100A71D80
     void fn_7100B3CEE0();
     void fn_7100B3CF20();
     void fn_7100B3CF60();
-    __attribute__((noinline)) bool fn_7100B3CFA0();  // the settings' m_uTrackerTest and the tracker's fn_7100A71D30
+    bool fn_7100B3CFA0();  // the settings' m_uTrackerTest and the tracker's fn_7100A71D30
 
     AkUInt8 pad_20[0x50];
     SpatialComponentPart m_part;  // +0x70 (the name is not the original's)
@@ -135,9 +130,7 @@ struct SpatialTaskSlot {
 // Slots 2, 8 and 9 are pure; slot names follow their first overrider.
 class TUnk_E60718 {
 public:
-    // noinline: the original's derived deleting destructors call it (it sits in an earlier file of the library
-    // that this unit merges with them)
-    __attribute__((noinline)) virtual ~TUnk_E60718();
+    virtual ~TUnk_E60718();
     virtual void fn_7100B403A0(SpatialTaskContext* in_pCtx) = 0;  // slot 2: run (inferred: fn_7100B3F880 calls it per task)
     virtual void fn_7100B3F7F0(void* in_pArg) {}  // slot 3
     virtual void fn_7100B3F800(SpatialTaskTally* io_pTally) {}  // slot 4: adds to the tally

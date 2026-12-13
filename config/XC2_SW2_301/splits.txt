@@ -10432,29 +10432,106 @@ unit_71009CCCF0.cpp:
 	.data        start:0x00E57CE8 end:0x00E57D28
 
 unit_71009CF7B0.cpp:
-	.text        start:0x009CF6E0 end:0x009F6DAC
+	.text        start:0x009CF6E0 end:0x009D4A78
+	.rodata      start:0x00C12531 end:0x00C12541
+	.rodata      start:0x00C264DC end:0x00C264EC
+	.rodata      start:0x00C2913C end:0x00C29152
+	.rodata      start:0x00C44790 end:0x00C447A0
+	.init_array  start:0x00E16F70 end:0x00E16F80
+	.data        start:0x00E57D28 end:0x00E58100
+	.data        start:0x00E90028 end:0x00E90034
+	.bss         start:0x011CA608 end:0x011CAAB8
+	.bss         start:0x011CAAC8 end:0x011CAAE8
+
+unit_71009D4A80.cpp:
+	.text        start:0x009D4A80 end:0x009DA7EC
+	.data        start:0x00E58100 end:0x00E581E0
+	.data        start:0x00E90034 end:0x00E90058
+
+unit_71009DA7F0.cpp:
+	.text        start:0x009DA7F0 end:0x009DB174
+	.data        start:0x00E581E0 end:0x00E58200
+	.bss         start:0x011CAAB8 end:0x011CAAC8
+
+unit_71009DB180.cpp:
+	.text        start:0x009DB180 end:0x009E50E4
 	.rodata      start:0x00C057A3 end:0x00C057AF
 	.rodata      start:0x00C085BF end:0x00C085F3
-	.rodata      start:0x00C0C6D7 end:0x00C0C6E0
-	.rodata      start:0x00C0DE3C end:0x00C0DE44
 	.rodata      start:0x00C0F5F7 end:0x00C0F614
-	.rodata      start:0x00C12531 end:0x00C12585
+	.rodata      start:0x00C12541 end:0x00C12585
 	.rodata      start:0x00C1561D end:0x00C15635
 	.rodata      start:0x00C18648 end:0x00C18668
 	.rodata      start:0x00C19CAD end:0x00C19CCA
 	.rodata      start:0x00C22160 end:0x00C2217D
-	.rodata      start:0x00C264DC end:0x00C264EC
 	.rodata      start:0x00C27A9B end:0x00C27AB0
-	.rodata      start:0x00C2913C end:0x00C29152
 	.rodata      start:0x00C2A9A3 end:0x00C2A9BD
-	.rodata      start:0x00C44790 end:0x00C44876
-	.init_array  start:0x00E16F70 end:0x00E16F90
-	.data        start:0x00E57D28 end:0x00E58FB0
-	.data        start:0x00E90028 end:0x00E90058
-	.bss         start:0x011CA608 end:0x011CAB30
+	.rodata      start:0x00C447A0 end:0x00C4481C
+	.data        start:0x00E58200 end:0x00E58490
+
+unit_71009E50F0.cpp:
+	.text        start:0x009E50F0 end:0x009E59BC
+	.data        start:0x00E58490 end:0x00E58578
+
+unit_71009E59C0.cpp:
+	.text        start:0x009E59C0 end:0x009E5A04
+
+unit_71009E5A10.cpp:
+	.text        start:0x009E5A10 end:0x009E6538
+	.rodata      start:0x00C4481C end:0x00C44853
+
+unit_71009E6540.cpp:
+	.text        start:0x009E6540 end:0x009E722C
+	.data        start:0x00E58578 end:0x00E585E8
+
+unit_71009E7230.cpp:
+	.text        start:0x009E7230 end:0x009E7C28
+	.init_array  start:0x00E16F80 end:0x00E16F88
+	.data        start:0x00E585E8 end:0x00E586F8
+	.bss         start:0x011CAAE8 end:0x011CAAF0
+
+unit_71009E7C30.cpp:
+	.text        start:0x009E7C30 end:0x009E81AC
+	.data        start:0x00E586F8 end:0x00E58798
+
+unit_71009E81B0.cpp:
+	.text        start:0x009E81B0 end:0x009E97A4
+	.data        start:0x00E58798 end:0x00E58AA0
+
+unit_71009E97B0.cpp:
+	.text        start:0x009E97B0 end:0x009E9964
+	.data        start:0x00E58AA0 end:0x00E58B18
+
+unit_71009E9980.cpp:
+	.text        start:0x009E9980 end:0x009EB7C8
+	.data        start:0x00E58B18 end:0x00E58F28
+
+unit_71009EB7D0.cpp:
+	.text        start:0x009EB7D0 end:0x009EBA18
+
+unit_71009EBA20.cpp:
+	.text        start:0x009EBA20 end:0x009F3A28
+	.rodata      start:0x00C0C6D7 end:0x00C0C6E0
+	.rodata      start:0x00C0DE3C end:0x00C0DE44
+	.rodata      start:0x00C44853 end:0x00C44876
+	.data        start:0x00E58F28 end:0x00E58FB0
+	.bss         start:0x011CAAF0 end:0x011CAB10
+
+unit_71009F3A30.cpp:
+	.text        start:0x009F3A30 end:0x009F3E60
+
+unit_71009F3E60.cpp:
+	.text        start:0x009F3E60 end:0x009F6DAC
+	.init_array  start:0x00E16F88 end:0x00E16F90
+	.bss         start:0x011CAB10 end:0x011CAB30
 
 unit_71009F6DB0.cpp:
-	.text        start:0x009F6DB0 end:0x00A02CF4
+	.text        start:0x009F6DB0 end:0x009F6DC8
+
+unit_71009F6DD0.cpp:
+	.text        start:0x009F6DD0 end:0x009F705C
+
+unit_71009F7060.cpp:
+	.text        start:0x009F7060 end:0x00A02CF4
 	.rodata      start:0x00C44876 end:0x00C4489A
 	.init_array  start:0x00E16F90 end:0x00E16FA0
 	.data        start:0x00E58FB0 end:0x00E5A180
@@ -10462,26 +10539,124 @@ unit_71009F6DB0.cpp:
 	.bss         start:0x011CAB48 end:0x011CAB98
 
 unit_7100A02D00.cpp:
-	.text        start:0x00A02D00 end:0x00A1F7C8
-	.rodata      start:0x00C4489A end:0x00C448DC
-	.init_array  start:0x00E16FA0 end:0x00E16FA8
-	.data        start:0x00E5A180 end:0x00E5ACF8
+	.text        start:0x00A02D00 end:0x00A03900
+	.data        start:0x00E5A180 end:0x00E5A308
 	.data        start:0x00E90058 end:0x00E90078
 	.data        start:0x00E90270 end:0x00E90290
-	.bss         start:0x011CAB98 end:0x011CAE10
+	.bss         start:0x011CAB98 end:0x011CABB0
+	.bss         start:0x011CACD0 end:0x011CACD8
+	.bss         start:0x011CACE8 end:0x011CAD08
+	.bss         start:0x011CAD10 end:0x011CAD18
 
-AkAudiolib/Common/AkHashTable.cpp:
-	.text        start:0x00A1F7E0 end:0x00A48484
-	.rodata      start:0x00C057AF end:0x00C057FA
-	.rodata      start:0x00C09CE2 end:0x00C09CE9
-	.rodata      start:0x00C10EC3 end:0x00C10F05
+unit_7100A03900.cpp:
+	.text        start:0x00A03900 end:0x00A06DD0
+	.rodata      start:0x00C4489A end:0x00C448DC
+	.bss         start:0x011CABB0 end:0x011CACD0
+
+unit_7100A06DD0.cpp:
+	.text        start:0x00A06DD0 end:0x00A08568
+	.data        start:0x00E5A308 end:0x00E5A360
+	.bss         start:0x011CACD8 end:0x011CACE8
+
+unit_7100A08570.cpp:
+	.text        start:0x00A08570 end:0x00A099AC
+
+unit_7100A099B0.cpp:
+	.text        start:0x00A099B0 end:0x00A0C9C4
+	.data        start:0x00E5A360 end:0x00E5A598
+
+unit_7100A0C9D0.cpp:
+	.text        start:0x00A0C9D0 end:0x00A1359C
+	.data        start:0x00E5A598 end:0x00E5AC88
+	.bss         start:0x011CAD08 end:0x011CAD10
+
+unit_7100A135A0.cpp:
+	.text        start:0x00A135A0 end:0x00A13614
+
+unit_7100A13620.cpp:
+	.text        start:0x00A13620 end:0x00A17468
+	.data        start:0x00E5AC88 end:0x00E5ACE0
+
+unit_7100A17480.cpp:
+	.text        start:0x00A17480 end:0x00A1EDD4
+	.data        start:0x00E5ACE0 end:0x00E5ACF8
+
+unit_7100A1EDE0.cpp:
+	.text        start:0x00A1EDE0 end:0x00A1F7C8
+	.init_array  start:0x00E16FA0 end:0x00E16FA8
+	.bss         start:0x011CAD18 end:0x011CAE10
+
+unit_7100A1F7E0.cpp:
+	.text        start:0x00A1F7E0 end:0x00A227DC
 	.rodata      start:0x00C1E0AF end:0x00C1E0B8
 	.rodata      start:0x00C2217D end:0x00C2219C
 	.rodata      start:0x00C37181 end:0x00C371D4
+	.bss         start:0x011CAE10 end:0x011CB220
+
+unit_7100A227E0.cpp:
+	.text        start:0x00A227E0 end:0x00A276A4
+	.data        start:0x00E5ACF8 end:0x00E5B138
+	.bss         start:0x011CB220 end:0x011CB228
+
+unit_7100A276B0.cpp:
+	.text        start:0x00A276B0 end:0x00A2A5F4
+	.data        start:0x00E5B138 end:0x00E5B5A0
+	.bss         start:0x011CB228 end:0x011CB230
+
+unit_7100A2A600.cpp:
+	.text        start:0x00A2A600 end:0x00A2A6EC
+
+unit_7100A2A6F0.cpp:
+	.text        start:0x00A2A6F0 end:0x00A2A8A8
+
+unit_7100A2A8B0.cpp:
+	.text        start:0x00A2A8B0 end:0x00A2AB44
+
+AkAudiolib/Common/AkHashTable.cpp:
+	.text        start:0x00A2AB50 end:0x00A2B758
+	.rodata      start:0x00C10EC3 end:0x00C10F05
+
+unit_7100A2B760.cpp:
+	.text        start:0x00A2B760 end:0x00A31FDC
+	.data        start:0x00E5B5A0 end:0x00E5B720
+
+unit_7100A31FE0.cpp:
+	.text        start:0x00A31FE0 end:0x00A3427C
+	.data        start:0x00E5B720 end:0x00E5B8A0
+
+unit_7100A34280.cpp:
+	.text        start:0x00A34280 end:0x00A357F4
+
+unit_7100A35800.cpp:
+	.text        start:0x00A35800 end:0x00A39C9C
+
+unit_7100A39CA0.cpp:
+	.text        start:0x00A39CA0 end:0x00A3AE4C
+	.data        start:0x00E5B8A0 end:0x00E5BD60
+
+unit_7100A3AE50.cpp:
+	.text        start:0x00A3AE50 end:0x00A3BD4C
+	.data        start:0x00E5BD60 end:0x00E5BE10
+
+unit_7100A3BD60.cpp:
+	.text        start:0x00A3BD60 end:0x00A40B70
+	.rodata      start:0x00C057AF end:0x00C057BC
+	.rodata      start:0x00C09CE2 end:0x00C09CE9
+	.data        start:0x00E5BE10 end:0x00E5BE80
+	.data        start:0x00E9009C end:0x00E900AC
+	.bss         start:0x011CB230 end:0x011CB4A0
+
+unit_7100A40B70.cpp:
+	.text        start:0x00A40B70 end:0x00A46054
+	.rodata      start:0x00C057BC end:0x00C057FA
+	.data        start:0x00E5BE80 end:0x00E5C0F0
+	.data        start:0x00E900AC end:0x00E900B0
+
+unit_7100A46060.cpp:
+	.text        start:0x00A46060 end:0x00A48484
 	.init_array  start:0x00E16FA8 end:0x00E16FB0
-	.data        start:0x00E5ACF8 end:0x00E5C258
-	.data        start:0x00E9009C end:0x00E900B0
-	.bss         start:0x011CAE10 end:0x011CB4B4
+	.data        start:0x00E5C0F0 end:0x00E5C258
+	.bss         start:0x011CB4A0 end:0x011CB4B4
 
 unit_7100A48490.cpp:
 	.text        start:0x00A48490 end:0x00A4BE04
@@ -10706,18 +10881,32 @@ unit_7100ACD620.cpp:
 	.bss         start:0x011CBDB0 end:0x011CBFE0
 
 AkAudiolib/Ounce/AkSink.cpp:
-	.text        start:0x00AD0800 end:0x00ADFE38
+	.text        start:0x00AD0800 end:0x00AD1A58
 	.rodata      start:0x00C01416 end:0x00C01432
 	.rodata      start:0x00C0F664 end:0x00C0F6A0
-	.rodata      start:0x00C48014 end:0x00C48180
+	.rodata      start:0x00C48014 end:0x00C48140
+	.data        start:0x00E602F0 end:0x00E60378
+	.bss         start:0x011CE670 end:0x011CE698
+
+unit_7100AD1A60.cpp:
+	.text        start:0x00AD1A60 end:0x00ADA544
+	.rodata      start:0x00C48140 end:0x00C48180
+	.data        start:0x00E60378 end:0x00E604B8
+	.bss         start:0x011CBFE0 end:0x011CE670
+
+unit_7100ADA550.cpp:
+	.text        start:0x00ADA550 end:0x00ADFE38
 	.init_array  start:0x00E16FE8 end:0x00E17000
-	.data        start:0x00E602F0 end:0x00E604B8
-	.bss         start:0x011CBFE0 end:0x011CE730
+	.bss         start:0x011CE698 end:0x011CE730
+
+unit_7100ADFE40.cpp:
+	.text        start:0x00ADFE40 end:0x00AED774
+	.bss         start:0x011CE750 end:0x011CE780
 
 TUnk_E604B8.cpp:
-	.text        start:0x00ADFE40 end:0x00AF71B0
+	.text        start:0x00AED780 end:0x00AF71B0
 	.data        start:0x00E604B8 end:0x00E604D8
-	.bss         start:0x011CE750 end:0x011CE7B0
+	.bss         start:0x011CE780 end:0x011CE7B0
 
 TUnk_E60558.cpp:
 	.text        start:0x00AF71C0 end:0x00B0E1C0
@@ -10734,11 +10923,38 @@ source/SpatialAudio/Common/AkGeometrySet.cpp:
 	.bss         start:0x011CE820 end:0x011CE880
 
 unit_7100B28E90.cpp:
-	.text        start:0x00B28E90 end:0x00B49580
+	.text        start:0x00B28E90 end:0x00B2A638
+	.data        start:0x00E60678 end:0x00E606A0
+
+unit_7100B2A640.cpp:
+	.text        start:0x00B2A640 end:0x00B2E08C
+	.bss         start:0x011CE880 end:0x011CE890
+
+unit_7100B2E0A0.cpp:
+	.text        start:0x00B2E0A0 end:0x00B35BE4
+	.bss         start:0x011CE890 end:0x011CE8C0
+
+unit_7100B35C00.cpp:
+	.text        start:0x00B35C00 end:0x00B36E48
+
+unit_7100B36E50.cpp:
+	.text        start:0x00B36E50 end:0x00B371FC
+
+unit_7100B37200.cpp:
+	.text        start:0x00B37200 end:0x00B3E0B4
+	.data        start:0x00E606A0 end:0x00E60718
+	.bss         start:0x011CE8C0 end:0x011CE8F0
+
+unit_7100B3E0C0.cpp:
+	.text        start:0x00B3E0C0 end:0x00B3F918
 	.rodata      start:0x00C239B4 end:0x00C239CC
 	.rodata      start:0x00C2D750 end:0x00C2D75F
-	.data        start:0x00E60678 end:0x00E60BB0
-	.bss         start:0x011CE880 end:0x011CE920
+	.data        start:0x00E60718 end:0x00E607D0
+
+unit_7100B3F920.cpp:
+	.text        start:0x00B3F920 end:0x00B49580
+	.data        start:0x00E607D0 end:0x00E60BB0
+	.bss         start:0x011CE8F0 end:0x011CE920
 
 unit_7100B49580.cpp:
 	.text        start:0x00B49580 end:0x00B60DF0

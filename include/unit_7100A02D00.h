@@ -187,7 +187,9 @@ extern TUnk_E5A5D8 g_pool2PluginAlloc;
 // inline: the derived constructors store its table first). Named after its table; the name is not the original's.
 class TUnk_E5AB90 : public TUnk_A1F340 {
 public:
-    virtual ~TUnk_E5AB90() {}  // fn_7100A12F60 (D0 fn_7100A12F70 traps: the class is abstract)
+    // Out of line: its table and D0 come out with fn_7100A08420 (A12DF0) in unit_7100A0C9D0, while fn_7100A083E0
+    // is another file's (unit_7100A1EDE0): the destructor is the key function.
+    virtual ~TUnk_E5AB90();  // fn_7100A12F60 (D0 fn_7100A12F70 traps: the class is abstract)
     // Runs the destructor and gives the block back to pool 2.
     virtual void fn_7100A083E0();  // fn_7100A1F2F0
     virtual void fn_7100A08420();  // fn_7100A12DF0: index 10

@@ -1,0 +1,51 @@
+#include "unit_7100A02D00.h"
+
+#include <string.h>
+
+#include "AK/Tools/NX/AkPlatformFuncs.h"
+#include "unit_710096A780.h"
+#include "unit_71009CF7B0.h"
+#include "unit_7100A987D0.h"
+
+void TUnk_E5AB90::fn_7100A083E0() {
+    AkDelete(2, this);
+}
+
+TUnk_A1F480 g_engineLock;
+
+void fn_7100A1F4B0() {
+    g_engineLock.m_ownerLock.Lock();
+    ++g_engineLock.m_cOwnerLocks;
+    g_engineLock.m_pOwner = nn::os::GetCurrentThread();
+}
+
+void fn_7100A1F4F0() {
+    if (--g_engineLock.m_cOwnerLocks == 0) {
+        g_engineLock.m_pOwner = 0;
+    }
+    g_engineLock.m_ownerLock.Unlock();
+}
+
+void fn_7100A1F520() {
+    g_engineLock.m_lock.Lock();
+}
+
+void fn_7100A1F530() {
+    g_engineLock.m_lock.Unlock();
+}
+
+TUnk_A1F540::TUnk_A1F540() {
+    if (g_engineLock.m_pOwner != nn::os::GetCurrentThread()) {
+        g_engineLock.m_lock.Lock();
+    }
+}
+
+TUnk_A1F540::~TUnk_A1F540() {
+    if (g_engineLock.m_pOwner != nn::os::GetCurrentThread()) {
+        g_engineLock.m_lock.Unlock();
+    }
+}
+
+bool fn_7100A1F5E0() {
+    return g_engineLock.m_pOwner == nn::os::GetCurrentThread();
+}
