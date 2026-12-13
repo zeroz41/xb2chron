@@ -48,9 +48,8 @@ struct AkNodeArray {
             }
             if (m_items && m_items != pNewItems) {
                 for (AkUInt32 i = 0; i < cItems; ++i) {
-                    new (pNewItems + i) T;
+                    AkPlacementNew(pNewItems + i) T;
                     pNewItems[i] = m_items[i];
-                    m_items[i].~T();
                 }
                 fn_710096C3B0(0, m_items);
             }
@@ -151,6 +150,36 @@ struct AkNodeArray {
         return AK_Fail;
     }
 
+    // For an array used with the SDK's no-grow policy (the path manager's list): reserves once, a second, larger
+    // reserve is refused (the SDK's AkArray::Reserve role with that policy).
+    AKRESULT ReserveFixed(AkUInt32 in_uReserve) {
+        if (in_uReserve <= m_reserved) {
+            return AK_Success;
+        }
+        if (m_reserved) {
+            return AK_InvalidParameter;
+        }
+        if (!GrowArray(in_uReserve - m_reserved)) {
+            return AK_InsufficientMemory;
+        }
+        return AK_Success;
+    }
+    // Sets the length to in_uSize, growing the reserve to it when needed; the new items are left as they are (the
+    // SDK's AkArray::Resize role without initialization): false when it cannot grow.
+    bool Resize(AkUInt32 in_uSize) {
+        AkUInt32 cItems = m_length;
+        if (in_uSize < cItems) {
+            m_length = in_uSize;
+            return true;
+        }
+        if (in_uSize > m_reserved) {
+            if (!GrowArray(in_uSize - m_reserved)) {
+                return false;
+            }
+        }
+        m_length = in_uSize;
+        return true;
+    }
     // The first item equal to in_item, or null (the SDK's AkArray::Exists role).
     T* Exists(const T& in_item) const {
         Iterator it = FindEx(in_item);

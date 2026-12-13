@@ -13,6 +13,11 @@ TUnk_1CA640::TUnk_1CA640() : m_uMaxPaths(0) {}
 
 TUnk_1CA640::~TUnk_1CA640() {}
 
+AKRESULT TUnk_1CA640::fn_7100A55760(AkUInt32 in_uMaxPaths) {
+    m_uMaxPaths = in_uMaxPaths ? in_uMaxPaths : 255;
+    return m_activePaths.ReserveFixed(m_uMaxPaths);
+}
+
 void TUnk_1CA640::fn_7100A55920() {
     for (AkNodeArray<TUnk_A54640*>::Iterator it = m_activePaths.BeginIt(); it != m_activePaths.EndIt(); ++it) {
         TUnk_A54640* pPath = *it;
