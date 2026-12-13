@@ -74,6 +74,38 @@ void* Kind3Allocator::allocate(unsigned long size, unsigned long alignment) {
     return allocate(size, alignment, nullptr, 0);
 }
 
+void* Kind3Allocator::allocate(unsigned long size, unsigned long alignment, const char* file, int line) {
+    if (m_anySwitchOff && m_totalSize != 0 &&
+        __atomic_load_n(&m_usedSize, __ATOMIC_ACQUIRE) + size > __atomic_load_n(&m_limit, __ATOMIC_RELAXED) &&
+        m_anySwitchOff) {
+        return nullptr;
+    }
+    TUnk_MallocBlockInfo info = {};
+    if (!fn_7100B792A0(size, alignment, 0, 0, this, &info)) {
+        return nullptr;
+    }
+    __atomic_fetch_add(&m_count, 1, __ATOMIC_RELEASE);
+    __atomic_fetch_add(&m_usedSize, info.m_slotSize, __ATOMIC_RELEASE);
+    if (m_region != nullptr) {
+        m_region->fn_7100BDAAF0(this, info.m_address, info.m_slotSize, 0);
+    }
+    return info.m_address;
+}
+
+void Kind3Allocator::deallocate(void* p, unsigned long size) {
+    TUnk_MallocBlockInfo info = {};
+    fn_7100B79430(p, &info);
+    Kind3Allocator* owner = static_cast<Kind3Allocator*>(info.m_tag);
+    if (owner == nullptr) {
+        return;
+    }
+    __atomic_fetch_sub(&owner->m_count, 1, __ATOMIC_RELEASE);
+    __atomic_fetch_sub(&owner->m_usedSize, info.m_slotSize, __ATOMIC_RELEASE);
+    if (owner->m_region != nullptr) {
+        owner->m_region->fn_7100BDAB00(owner, info.m_address, info.m_slotSize, 0);
+    }
+}
+
 void Kind3Allocator::log(MemoryInfo* info, bool flag) const {}
 
 void Kind3Allocator::log_callSTack(void* p) const {}

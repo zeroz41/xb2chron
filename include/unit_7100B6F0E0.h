@@ -39,12 +39,12 @@ void fn_7100B707D0();
 // What a free or a size query reports about a block (0x30 bytes, filled by fn_7100B79430 and fn_7100B79580).
 // The struct's and members' names are not the original's
 struct TUnk_MallocBlockInfo {
-    unsigned long m_address;   // 0x00: the block
-    unsigned long m_start;     // 0x08: the block again (role unproven)
+    void* m_address;           // 0x00: the block
+    void* m_start;             // 0x08: the block again (role unproven)
     unsigned long m_usable;    // 0x10: its slot size, minus the tag when blocks carry one
     unsigned long m_slotSize;  // 0x18
     unsigned long m_classSize; // 0x20: its size class's slot size (role unproven)
-    unsigned long m_tag;       // 0x28: the tag stored in the slot's last 8 bytes, when blocks carry one
+    void* m_tag;               // 0x28: the tag stored in the slot's last 8 bytes, when blocks carry one (the owner)
 };
 
 // One size class (0x38 bytes); g_mallocSizeClasses holds 70 (fn_7100B7A780 builds them)
@@ -161,7 +161,7 @@ struct TUnk_MallocStats {
 // fn_7100B796B0's request to fn_7100B7BAA0: the heap and where to store what it finds (role unproven)
 struct TUnk_MallocLookup {
     class TUnk_MallocHeap* m_pHeap;
-    unsigned long* m_pResult;
+    void** m_pResult;
 };
 
 // The heap (0x1020 bytes at lbl_71011CEA90, constructed in place by fn_7100B78ED0). The class's and members' names
@@ -171,9 +171,9 @@ public:
     void fn_7100B78F80(unsigned long in_size, bool in_tagged, bool in_option);  // sets the heap up
     void fn_7100B791E0();  // releases what the heap holds
     bool fn_7100B792D0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
-                       unsigned long in_tag, TUnk_MallocBlockInfo* out_pInfo);
+                       void* in_tag, TUnk_MallocBlockInfo* out_pInfo);
     void fn_7100B79720(TUnk_MallocStats* out_pStats);
-    void fn_7100B7BAA0(unsigned long in_address, bool in_flag, TUnk_MallocLookup* io_pLookup);
+    void fn_7100B7BAA0(const void* in_p, bool in_flag, TUnk_MallocLookup* io_pLookup);
 
     bool m_tagged = false;          // 0x000: blocks carry an 8-byte tag at their end
     bool m_option = false;           // 0x001 (role unproven)
@@ -192,11 +192,11 @@ void fn_7100B7C620(void (*in_pCallback)());  // next unit
 void fn_7100B78ED0(unsigned long in_size, bool in_tagged, bool in_option);
 void fn_7100B79170(int in_kind, void (*in_pCallback)());
 bool fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
-                   unsigned long in_tag, TUnk_MallocBlockInfo* out_pInfo);
-void fn_7100B79430(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo);
-bool fn_7100B79550(unsigned long in_address);
-bool fn_7100B79580(unsigned long in_address, TUnk_MallocBlockInfo* out_pInfo, bool in_alignToSlot);
-bool fn_7100B796B0(unsigned long in_address, unsigned long* out_pValue, bool in_flag);
+                   void* in_tag, TUnk_MallocBlockInfo* out_pInfo);
+void fn_7100B79430(const void* in_p, TUnk_MallocBlockInfo* out_pInfo);
+bool fn_7100B79550(unsigned long in_address);  // integer range check (the original adds size + base as integers)
+bool fn_7100B79580(const void* in_p, TUnk_MallocBlockInfo* out_pInfo, bool in_alignToSlot);
+bool fn_7100B796B0(const void* in_p, void** out_pTag, bool in_flag);
 void fn_7100B79700(TUnk_MallocStats* out_pStats);
 float fn_7100B79900();
 void fn_7100B79180();

@@ -62,7 +62,7 @@ void fn_7100B79180() {
 }
 
 bool fn_7100B792A0(unsigned long in_size, unsigned long in_align, unsigned long in_minSize, unsigned int in_flags,
-                   unsigned long in_tag, TUnk_MallocBlockInfo* out_pInfo) {
+                   void* in_tag, TUnk_MallocBlockInfo* out_pInfo) {
     return s_pMallocHeap->fn_7100B792D0(in_size, in_align, in_minSize, in_flags, in_tag, out_pInfo);
 }
 
@@ -71,11 +71,11 @@ bool fn_7100B79550(unsigned long in_address) {
            in_address < mallocHeap().m_region.m_base + mallocHeap().m_region.m_size;
 }
 
-bool fn_7100B796B0(unsigned long in_address, unsigned long* out_pValue, bool in_flag) {
-    unsigned long value;
-    TUnk_MallocLookup lookup = {s_pMallocHeap, &value};
-    s_pMallocHeap->fn_7100B7BAA0(in_address, in_flag, &lookup);
-    *out_pValue = value;
+bool fn_7100B796B0(const void* in_p, void** out_pTag, bool in_flag) {
+    void* tag;
+    TUnk_MallocLookup lookup = {s_pMallocHeap, &tag};
+    s_pMallocHeap->fn_7100B7BAA0(in_p, in_flag, &lookup);
+    *out_pTag = tag;
     return true;
 }
 
