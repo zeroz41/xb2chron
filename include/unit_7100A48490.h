@@ -356,6 +356,10 @@ public:
     bool fn_7100A4CD30(AkNodeGameObject* in_pGameObj, AkUInt32 in_playingID, AkInt32 in_transitionTime,
                        AkUInt32 in_eFadeCurve);
     AkNodeAndBus fn_7100A4CE20();  // walks up the parents to the first output bus
+    // m_childIndex's entry for the key and this node (made when in_bCreate is set).
+    TUnk_A6C680* fn_7100A4E110(const void* in_pKey, bool in_bCreate);
+    AkNodeAuxData* fn_7100A4F060();  // m_pAuxData, made first (pool 2) when the node has none
+    void fn_7100A4F410();  // gives m_pAuxData back and clears it
 
     // Role names below are inferred from use; none is the original's.
     TUnk_A6AAE0 m_ownedEntries;   // +0x40: the destructor empties it
@@ -437,6 +441,28 @@ public:
     virtual AKRESULT fn_71009F7340(TUnk_A4BE10* child) = 0;
 
     AkNodeHybridArray<TUnk_A4BE10*, 8> m_children;  // +0xE0 (role name)
+};
+
+// An object listed in the node root's aux block (type not recovered; the root's slots 81, 84 and 85 call its slots 4,
+// 5 and 6).
+struct AkNodeAuxTarget;
+
+// An entry of the aux block: the ids it listens to (one bit each) and the object (role names, not the original's).
+struct AkNodeAuxEntry {
+    AkUInt64 m_uIdMask;
+    AkNodeAuxTarget* m_pTarget;
+};
+
+// The node root's block at +0x50 (pool 2, 0x28 bytes): made by fn_7100A4F060, given back by fn_7100A4F410. Role
+// names, not the original's.
+struct AkNodeAuxData {
+    AkNodeAuxData() : m_uFlags(0), m_uIdMask(0), m_uReserved(0) {}
+    ~AkNodeAuxData() { m_entries.term(); }
+
+    AkUInt64 m_uFlags;                     // +0x0: bits of byte 6 are read by the property slots (role unproven)
+    AkUInt64 m_uIdMask;                    // +0x8: one bit per id; slot 78 sets them (role unproven)
+    AkNodeArray<AkNodeAuxEntry> m_entries; // +0x10
+    AkUInt64 m_uReserved;                  // +0x20: zeroed by the constructor, no reader seen (role unproven)
 };
 
 #endif

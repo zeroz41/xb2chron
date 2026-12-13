@@ -2,6 +2,25 @@
 // play list (see unit_7100A61E00.h; the names are not the original's).
 #include "unit_7100A61E00.h"
 
+AkUInt32 TUnk_E5CEB0::fn_7100A63620() const {
+    return m_uMode;
+}
+
+AkUInt32 TUnk_E5CEB0::fn_7100A638D0() {
+    if (m_pPlayList) {
+        return m_pPlayList->fn_7100A64B00();
+    }
+    return 0;
+}
+
+AkUInt32 TUnk_E5CEB0::fn_710097AF50() const {
+    return 1;
+}
+
+AkUInt32 TUnk_E5CEB0::fn_710097AF60() const {
+    return 5;
+}
+
 TUnk_E5D2D0::TUnk_E5D2D0() {}
 
 // The items are given back by slot 3 before the destructor runs.

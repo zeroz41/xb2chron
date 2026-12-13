@@ -4,6 +4,8 @@
 #include "AK/SoundEngine/Common/IAkPlugin.h"
 #include "unit_710096A780.h"
 #include "unit_7100A48490.h"
+#include "unit_7100A5D500.h"
+#include "AkAudiolib/Common/TUnk_E5B198.h"
 
 #include <string.h>
 
@@ -186,5 +188,86 @@ public:
 
     AkNodeGrowArray<AkUInt32> m_items;  // +0x8: the ids
 };
+
+// AkNodeGrowArray kept sorted by a key (role name, not the original's; inferred SDK AkSortedKeyArray): items carry
+// the key in m_key.
+template <typename T, typename T_KEY>
+struct AkNodeSortedKeyArray : AkNodeGrowArray<T> {
+    // The item with the key (out_bFound set), else where it would go.
+    T* BinarySearch(T_KEY in_key, bool& out_bFound) {
+        AkUInt32 uNumToSearch = this->m_length;
+        AkInt32 iBase = 0;
+        AkInt32 iPivot = 0;
+        while (uNumToSearch > 0) {
+            iPivot = iBase + (uNumToSearch >> 1);
+            T_KEY pivotKey = this->m_items[iPivot].m_key;
+            if (pivotKey == in_key) {
+                out_bFound = true;
+                return this->m_items + iPivot;
+            }
+            if (pivotKey < in_key) {
+                iBase = iPivot + 1;
+                uNumToSearch--;
+            }
+            uNumToSearch >>= 1;
+        }
+        out_bFound = false;
+        return this->m_items + iBase;
+    }
+    T* Exists(T_KEY in_key) {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        return bFound ? pItem : 0;
+    }
+    void Unset(T_KEY in_key) {
+        bool bFound;
+        T* pItem = BinarySearch(in_key, bFound);
+        if (bFound) {
+            typename AkNodeGrowArray<T>::Iterator it;
+            it.pItem = pItem;
+            this->Erase(it);
+        }
+    }
+};
+
+// A play-list state of the container per game object, kept sorted by the key (role names, not the original's;
+// inferred SDK CAkRanSeqCntr's object map entry).
+struct TUnk_RanSeqInfoEntry {
+    AkUInt64 m_key;                // the game object (role unproven)
+    TUnk_PlaylistInfo* m_pInfo;
+};
+
+// table 0x7100E5CEB0 (in unit_7100A610B0's data; constructor fn_7100A61220, destructor fn_7100A61980, deleting
+// destructor fn_7100A61AA0): the random / sequence container (inferred SDK CAkRanSeqCntr); 0x130 bytes; type id 5
+// (slot fn_710097AF60), 1 from fn_710097AF50. Its play logic (fn_7100A61E00..fn_7100A64450) is in unit_7100A61E00.
+class TUnk_E5CEB0 : public TUnk_E5B198 {
+public:
+    TUnk_E5CEB0();           // fn_7100A61220
+    virtual ~TUnk_E5CEB0();  // fn_7100A61980
+    AkUInt32 fn_710097AF50() const override;  // 1
+    AkUInt32 fn_710097AF60() const override;  // 5
+    AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A638F0 (not written)
+
+    AkUInt32 fn_7100A63620() const;  // the play mode bits (m_uMode)
+    AkUInt32 fn_7100A638D0();        // the play list's item count, 0 without a play list
+    // Destroys the play-list state of the game object (all of them and the global one for 0), unless locked.
+    void fn_7100A63760(AkUInt64 in_key);
+
+    // Role names below are inferred from use; none is the original's.
+    TUnk_PlayList* m_pPlayList;                  // +0xF8
+    AkNodeSortedKeyArray<TUnk_RanSeqInfoEntry, AkUInt64> m_infos;  // +0x100: sorted by m_key
+    TUnk_PlaylistInfo* m_pGlobalInfo;            // +0x110 (role unproven)
+    AkReal32 m_fTransitionTime;                  // +0x118 (role unproven)
+    AkReal32 m_fTransitionModMin;                // +0x11C (role unproven)
+    AkReal32 m_fTransitionModMax;                // +0x120 (role unproven)
+    AkUInt16 m_uAvoidRepeatCount;                // +0x124: 1 from the constructor (role unproven)
+    AkUInt32 m_uLoopCount;                       // +0x128 (role unproven)
+    AkUInt16 m_uMode : 4;                        // +0x12C bits 0..3: fn_7100A63620 gives them
+    AkUInt16 : 10;
+    AkUInt16 m_bInfosLocked : 1;                 // bit 14: slots 86 and fn_7100A63760 test it (role unproven)
+    AkUInt16 m_bGlobal : 1;                      // bit 15: fn_7100A63760 keeps the per-object states when set (role unproven)
+    // +0x12E: a bit the constructor clears (no reader seen).
+};
+
 
 #endif
