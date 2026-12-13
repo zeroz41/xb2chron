@@ -17,6 +17,12 @@ struct TUnk_E57AD0Gain {
     AkUInt8 pad_14[0x4];
 };
 
+// Sets in_pKey's gain in io_pGains to in_fGain (finds the item by key and bit 0 of the kind, adds one when there is
+// none; fn_71009CAE20 grows the array); the callers act on a true result (roles unproven; placeholder). Its
+// callers: TUnk_E57AD0's fn_71009CA100 (m_gains) and the voice's fn_7100A43A30 (TUnk_E5BE80::m_gains).
+bool fn_71009CA220(AkNodeArray<TUnk_E57AD0Gain>* io_pGains, const TUnk_A43A80Arg* in_pKey, AkReal32 in_fGain,
+                   bool in_bFlag);
+
 // table 0x7100E57AD0: the MIDI clip context (inferred the SDK's CAkMidiClipCtx; constructor fn_71009C9530, destructor
 // fn_71009C9680, deleting destructor fn_71009C9840); 0x1A8 bytes. Bases: the MIDI context TUnk_E57C70 at +0, a child
 // context TUnk_E54098 at +0x58, a listed context TUnk_E5BF98 at +0x70. Its new primary slots 9..12 implement

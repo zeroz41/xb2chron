@@ -400,6 +400,9 @@ public:
     TUnk_9DA4A0* fn_71009DA4A0();
     // Clears m_bCacheValid and sets m_bHeld to in_bFlag (in_bUnused is passed, never read).
     void fn_71009FAA50(bool in_bFlag, bool in_bUnused);
+    // Hands the object at +0x130 and m_pNode's fn_7100A537C0 value to g_pTickedArray's fn_7100A56190 when there is one
+    // (unit_71009F7060, placeholder; the voice's fn_7100A42AC0 calls it once).
+    void fn_71009FA480();
     // Lookups the source plug-in node's +0x30 slots 2, 4, 8 and 9 forward to (out records of unknown types).
     AKRESULT fn_71009FAEF0(AkUInt32 in_uIndex, TUnk_9FAEF0Out& out_rRecord);
     AKRESULT fn_71009FAD10(AkUInt32 in_uIndex, TUnk_9FAD10Out& out_rRecord);
@@ -450,7 +453,11 @@ public:
     TUnk_A39640* m_pParamSet;
     AkUInt8 pad_80[0x68];
     AkReal32 m_fVolumeDB;  // +0xE8
-    AkUInt8 pad_EC[0x28];
+    AkUInt8 pad_EC[0x14];
+    // +0x100: the product of the voice's gains and fades, at least 0 (the voice's slot 15 and the context level's slot
+    // 16 compute it; inferred the SDK's fade ratio; the name is not the original's).
+    AkReal32 m_fFadeRatio;
+    AkUInt8 pad_104[0x10];
     AkUInt32 m_uTrackKey;  // +0x114
     AkUInt8 pad_118[0x10];
     // +0x128: the flag the voice's fn_7100A43E40 keeps (node slot 33 passes it on; stored as 16 bits; role unproven,

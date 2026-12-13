@@ -282,6 +282,7 @@ private:
 // unit_710098AC20); 0x90 bytes. It implements TUnk_E54930's pure slots 22..30 (named after lbl_7100E55A28's entries);
 // lbl_7100E565A0 could not be read with `zkit data`.
 class TUnk_E5BE80;
+struct TUnk_E57AD0Gain;  // unit_71009C9530.h
 class TUnk_A06E20;  // the continuation list (unit_7100A06DD0.h)
 class TUnk_E5F870;  // unit_7100ABA820.h: what TUnk_E5BE80::m_pSourceNode points to
 
@@ -502,7 +503,8 @@ public:
     void fn_7100A425A0(bool in_bFlag) override;
     virtual bool fn_710097BC00() { return false; }  // slot 5
     virtual void fn_7100A43E80();
-    virtual void fn_7100A44240();
+    // Slot 7: empty here; fn_7100A44330 passes command 3's float on (role unproven).
+    virtual void fn_7100A44240(AkReal32 in_fArg);
     // Slot 8: the loop count drops to 1 and action 4 is queued (fn_7100A21EE0).
     virtual void fn_7100A43650();
     // Slots 9..11: a seek request (m_eOffsetState 1, or 3 for a ratio of the duration) to a frame, a time in ms
@@ -522,13 +524,15 @@ public:
     virtual void fn_7100A44270(AkUInt32 in_eArg);
     virtual void fn_7100A44260();
     virtual AKRESULT fn_7100A45810();  // slot 20
-    virtual void fn_7100A443C0();
+    // Slot 21: fills io_pRecord from the voice (the voice context level's slot 13, fn_7100A44420, has the same body).
+    virtual void fn_7100A443C0(TUnk_9FA500Record* io_pRecord, bool in_bFlag);
     void fn_7100A445A0() override;  // slot 22
     virtual void fn_7100A44F60();
     virtual void fn_7100A434F0(bool in_bFlag);  // slot 24
     virtual void fn_7100A435C0();               // slot 25
     virtual void fn_7100A44200();
-    virtual void fn_7100A450E0();
+    // Slot 27: the priority for a distance (the voice context level's slot 18, fn_7100A45200, has the same body).
+    virtual void fn_7100A450E0(AkReal32 in_fDistance, TUnk_9DA4A0* in_pAttenuation);
     virtual AkUInt32 fn_7100A099C0();  // slot 28
     // Slot 29: hands m_pNode's key and m_playingID to io_pTarget (the voice context level's slot 17 does the same).
     virtual void fn_7100A45FC0(TUnk_A55350* io_pTarget);
@@ -536,6 +540,18 @@ public:
     // Calls TUnk_9FA300::fn_71009FAA50 through +0x2FC checks (unit AkHashTable).
     void fn_7100A42E70(const TUnk_A42E70Arg* in_pArg, bool in_bFlag);
     void fn_7100A43A80(const TUnk_A43A80Arg* in_pArg, AkReal32 in_fValue);
+    // Updates in_pKey's gain in m_gains (fn_71009CA220); when that reports a change, the context level's
+    // fn_71009FAC30 runs; then slot 15 (role unproven).
+    void fn_7100A43A30(const TUnk_A43A80Arg* in_pKey, AkReal32 in_fGain, bool in_bFlag);
+    // Runs a command TUnk_1CBA30::fn_7100A94700 queued (TUnk_1CBA30::fn_7100A947E0 hands each entry over): 3 sets
+    // m_bCommand3Seen and calls slots 17 and 7 (with in_fArg); 4 with in_uArg 1 clears it and sets m_bCommand4Seen.
+    void fn_7100A44330(AkUInt32 in_eCommand, AkUInt32 in_uArg, AkReal32 in_fArg);
+    // m_uLoopCount from the node's loop count (TUnk_E5DA90::fn_7100A6F8C0); the first time, the context's
+    // fn_71009FA480 runs too (fn_7100A935A0 calls it when it starts a voice; role unproven).
+    void fn_7100A42AC0();
+    // m_pNode's slots 64 and 65 for the voice's game object (fn_7100AC9500 of unit_7100ABA820 calls them).
+    TUnk_A4BE10* fn_7100A44550(AkUInt32 in_uIndex, TUnk_A4AA70Result& out_result);
+    TUnk_A6D000Item* fn_7100A44570();
     // The priority for a distance (the source plug-in node's +0x38 slot 2 forwards to it; unit AkHashTable).
     AkInt32 fn_7100A45320(AkReal32 in_fDistance);
     // Set m_eSourceState to 0, 1 and 3 (the TUnk_E5FD28 sources call the first three, fn_7100A9B120 the last; two
@@ -556,8 +572,13 @@ public:
     // pNextLightItem role, inferred; the name is not the original's).
     TUnk_E5BE80* m_pNextVoice;
 
+public:
+    // +0x238: the gains the voice is scaled by (the MIDI clip context's m_gains type; fn_71009CA220 keeps it and the voice
+    // context level's slot 16, fn_7100A43D40, multiplies the items' gains; the name is not the original's).
+    AkNodeArray<TUnk_E57AD0Gain> m_gains;
+
 private:
-    AkUInt8 pad_238[0x38];
+    AkUInt8 pad_248[0x28];
 
 public:
     // +0x270: the id the playing-id registry (TUnk_A56450::fn_7100A57E20) files the voice under (the name is not the
@@ -602,10 +623,11 @@ public:
 protected:
     AkReal32 m_fRate;  // +0x2AC: 1.0 by default; a time over it gives the pending offset (the name is not the original's)
 
-private:
-    AkUInt8 pad_2B0[0x4];
-
-protected:
+public:
+    // +0x2B0: 1.0 by default; the transition update for targets 0x1000000/0x2000000 sets it (fn_7100A43E80; inferred
+    // the SDK's play/stop fade ratio; the name is not the original's).
+    AkReal32 m_fPlayStopFade;
+    // +0x2B4 (public: the context level's slot 16 reads it through GetVoice()).
     AkReal32 m_fLevel;  // +0x2B4: 1.0 by default, set back to 1.0 by TUnk_E54EE0's slot 35 (the name is not the original's)
 
 private:
@@ -631,11 +653,20 @@ public:
     AkUInt8 m_eSourceState : 4;
     AkUInt8 pad_302_7 : 1;
     AkUInt8 pad_303_0 : 8;
-    AkUInt8 pad_304_0 : 4;
+    // +0x304 bit 0 (bit 16 of the run): set by command 3, cleared by command 4 with argument 1 (fn_7100A44330; role
+    // unproven; the name is not the original's).
+    AkUInt8 m_bCommand3Seen : 1;
+    AkUInt8 pad_304_1 : 2;
+    // +0x304 bit 3 (bit 19): set by command 4 with argument 1 (fn_7100A44330; role unproven; the name is not the
+    // original's).
+    AkUInt8 m_bCommand4Seen : 1;
     // +0x304 bit 4 (bit 20 of the run): set by slot 0 (fn_7100A433C0) the first time it runs; TUnk_E5A360's slot 0
     // does nothing once it is set (inferred the SDK's CAkPBI::m_bWasStopped role; the name is not the original's).
     AkUInt8 m_bWasStopped : 1;
-    AkUInt8 pad_304_5 : 3;
+    AkUInt8 pad_304_5 : 2;
+    // +0x304 bit 7 (bit 23): set the first time fn_7100A42AC0 runs, which then calls the context's fn_71009FA480
+    // (role unproven; the name is not the original's).
+    AkUInt8 m_bLoopCountRead : 1;
     AkUInt8 pad_305_0 : 5;
     // +0x305 bit 5: copied to the streamed source's m_bWaitBuffering (TUnk_E5F058::fn_7100AAF5D0; role unproven).
     AkUInt8 m_bWaitBuffering : 1;
