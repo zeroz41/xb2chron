@@ -121,6 +121,13 @@ struct SpatialVec3d {
     double Y;
     double Z;
 };
+// A box given by its centre, three unit axes and the half extent along each (0x48 bytes; role name, not the
+// original's: SpatialNodeShape holds one at +0xB10 laid out like its own first 0x48 bytes).
+struct SpatialOrientedBox {
+    SpatialVec3d m_center;
+    SpatialVec3f m_axes[3];
+    SpatialVec3f m_halfExtents;
+};
 
 // An axis-aligned box of doubles: m_min / m_max per axis; the constructor zeroes it (role name, not the original's;
 // inferred: the superliminal RTree's Rect).
@@ -662,14 +669,48 @@ private:
 // Something that joins owners (role name, not the original's): m_owners (+0x58, length +0x60) lists them; an owner
 // keeps the ones it is in at its own +0x58.
 struct SpatialNodeShape {
-    // unit_7100ADFE40: true when it has two owners whose trees' roots differ (compares their roots' ids).
+    // The functions below are in unit_7100ADFE40. An owner's "root id" is fn_7100B01120 (its tree root's key).
+    // True when it has two owners whose trees' roots differ (compares their roots' ids).
     bool fn_7100AECBA0();
+    // Whether an owner's m_key is in_key.
+    bool fn_7100AEC640(unsigned long long in_key);
+    // The first and second owners (null where there is none).
+    void fn_7100AECAA0(SpatialNodeOwner*& out_pFirst, SpatialNodeOwner*& out_pSecond);
+    // The owner on the other side of the one whose root id is in_rootKey, or null.
+    SpatialNodeOwner* fn_7100AEC6A0(unsigned long long in_rootKey);
+    // 0 when the first owner's root id is in_pOwner's, 1 when the second's is, else 0.
+    int fn_7100AEC9F0(SpatialNodeOwner* in_pOwner);
+    // The owner whose root id is in_rootKey, or null.
+    SpatialNodeOwner* fn_7100AECAF0(unsigned long long in_rootKey);
+    // Whether any owner has in_pOwner's root id.
+    bool fn_7100AECC00(SpatialNodeOwner* in_pOwner);
+    // The point of m_openingBox's face (its first two axes, within the half extents) closest to in_point.
+    SpatialVec3d fn_7100AEBC30(const SpatialVec3d& in_point) const;
+    // The distance from in_point to that closest point.
+    float fn_7100AEBD00(const SpatialVec3d& in_point) const;
+    // The closest point moved 0.01 along m_openingBox's normal: back when in_key is the first owner's m_key
+    // (-1 without owners), else forward.
+    SpatialVec3d fn_7100AECD00(SpatialVec3d in_point, unsigned long long in_key) const;
+    // The closest point moved 0.01 towards in_point (the closest point itself when in_point is on it).
+    SpatialVec3d fn_7100AECDB0(SpatialVec3d in_point) const;
+    // in_point in the box's frame: its offset from m_center projected on each of m_axes.
+    SpatialVec3f fn_7100AECC90(const SpatialVec3d& in_point) const;
+
+    // The first and second owners (null where there is none; inline helpers, roles read from the callers).
+    SpatialNodeOwner* GetFirstOwner() const { return m_owners.m_length != 0 ? m_owners.m_items[0] : NULL; }
+    SpatialNodeOwner* GetSecondOwner() const { return m_owners.m_length > 1 ? m_owners.m_items[1] : NULL; }
 
     // Read by SpatialGraphNode::fn_7100B10840, which hands them to fn_7100B112F0 for the shape's box: an
     // oriented box (centre, three axes, half extents; roles unproven, the names are not the original's).
     SpatialVec3d m_center;
     SpatialVec3f m_axes[3];
     SpatialVec3f m_halfExtents;
+    unsigned char pad_48[0x10];
+    SpatialPodArray<SpatialNodeOwner*> m_owners;  // +0x58 (the name is not the original's)
+    unsigned char pad_68[0xAA8];
+    // +0xB10: a second box of the same shape (fn_7100AEBC30 takes closest points on it; m_axes[2] is the normal
+    // fn_7100AECD00 / fn_7100AED570 use). Role unproven; the name is not the original's.
+    SpatialOrientedBox m_openingBox;
 };
 
 // A node of a tree of SpatialNodeOwner objects, held at +0xB0 of its owner (role name, not the original's; no table,
@@ -721,6 +762,9 @@ public:
 // (fn_7100B15380 finds it; next item at +0x80), its node at +0xB0.
 class SpatialNodeOwner {
 public:
+    // The key of its node's root owner (TUnk_E60558.cpp's unit; 8 bytes: a tail call to m_node.fn_7100B106A0()).
+    unsigned long long fn_7100B01120();
+
     unsigned char pad_0[0x58];
     SpatialPodArray<SpatialNodeShape*, 9> m_shapes;  // read when its node has no children (role unproven)
     unsigned char pad_68[0x10];
