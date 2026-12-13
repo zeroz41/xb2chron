@@ -270,6 +270,13 @@ public:
     AkUInt32 fn_7100A638D0();        // the play list's item count, 0 without a play list
     // Destroys the play-list state of the game object (all of them and the global one for 0), unless locked.
     void fn_7100A63760(TUnk_A70410* in_pGameObj);
+    // Sets the play type (m_uPlayType) and, when it changes, makes the matching play list again and destroys every
+    // play-list state (the bank reader fn_7100A612A0 calls it; inferred the SDK's Mode()). The same type only makes a
+    // missing play list.
+    AKRESULT fn_7100A61800(AkUInt32 in_uPlayType);
+    // Makes the play list of the play type (a sequence list for type 1, else a random one); on a failed Init it
+    // destroys the play-list states and the list (AK_InsufficientMemory when the pool is empty).
+    AKRESULT fn_7100A61B60();
 
     // Role names below are inferred from use; none is the original's.
     TUnk_PlayList* m_pPlayList;                  // +0xF8

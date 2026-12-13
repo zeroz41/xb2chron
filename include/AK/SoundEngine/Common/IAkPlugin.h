@@ -47,6 +47,7 @@ enum AKRESULT {
     AK_DataReady = 45,
     AK_InsufficientMemory = 52,
     AK_Cancelled = 53,       // a stream transfer cancelled (the automatic streams' TUnk_E61558::fn_7100B68530)
+    AK_BankReadError = 56,  // a source description with an unknown plugin or stream type (TUnk_9F3320::fn_71009F3A70)
     AK_FormatNotReady = 63,  // a stream started before its file is open (TUnk_E61558::fn_7100B68600)
     AK_InvalidFloatValue = 95,  // an infinite or NaN volume (fn_71009D28D0)
     AK_FileNotFound = 66,

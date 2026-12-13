@@ -253,6 +253,8 @@ public:
     virtual AKRESULT fn_710097BD80() { return AK_Fail; }
 };
 
+class TUnk_A44420;  // below
+
 class TUnk_9FA300 : public TUnk_E5BF98, public TUnk_E5C068 {
 public:
     // The key of the context's entry (reads +0x20 of the object at +0x1C0).
@@ -303,7 +305,10 @@ public:
     virtual AKRESULT fn_710097BD20() { return AK_Fail; }
     virtual AKRESULT fn_710097BD30() { return AK_Fail; }  // slot 23
 
-    AkUInt8 pad_70[0x78];
+    // +0x70: the next voice of its node's AkNodeChildData::m_pPendingList (role unproven; the name is not the
+    // original's)
+    TUnk_A44420* m_pNextVoice;
+    AkUInt8 pad_78[0x70];
     AkReal32 m_fVolumeDB;  // +0xE8
     AkUInt8 pad_EC[0x28];
     AkUInt32 m_uTrackKey;  // +0x114

@@ -15,3 +15,8 @@ AKRESULT TUnk_E5BD60::fn_7100A3AE80(const char* in_pszError, AkUInt32 in_eErrorL
 void TUnk_A3FA40::fn_7100A3B730(bool in_bFlag) {
     m_bFlag = in_bFlag;
 }
+
+void TUnk_A3FA40::fn_7100A3B590() {
+    m_bCaptureDone = false;
+    m_pCaptureNode = NULL;
+}

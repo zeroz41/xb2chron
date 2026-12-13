@@ -581,6 +581,18 @@ public:
     // null; the constructor and slot 18 clear it). Inferred the SDK's CAkPBI::m_pCbx; the names are not the original's.
     TUnk_AC88A0* m_pSourceNode;
 
+    // What the node slots of unit_7100A6F280 call on their voices: fn_7100A45830 (slot 3) and fn_7100A43E70 (slot 34)
+    // forward to m_pSourceNode's fn_7100AC9B20 / fn_7100AC9420 when it is set; fn_7100A45F40 (slot 30) walks the
+    // array at +0x370 (roles unproven).
+    void fn_7100A45830();
+    void fn_7100A43E70();
+    void fn_7100A45F40();
+    // Slots 2, 32 and 33 of those nodes pass their arguments on: fn_7100A45820 and fn_7100A43E50 forward them to
+    // m_pSourceNode's fn_7100AC88A0 / fn_7100AC9320 when it is set; fn_7100A43E40 keeps the flag at +0x140.
+    void fn_7100A45820(AkUInt8 in_index);
+    void fn_7100A43E40(bool in_bFlag);
+    void fn_7100A43E50(AkUInt32 in_uValue, bool in_bFlag);
+
 public:
     // +0x2A0: the media's format (the source plug-in node's Init fills it; its seek reads the sample rate) (the name
     // is not the original's).

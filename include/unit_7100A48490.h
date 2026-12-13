@@ -328,11 +328,14 @@ struct AkNodeAuxList;
 struct AkNodeAuxTarget;
 // The node's block at +0x68 (made by fn_7100A4D000 from lbl_71011CB4C0's pool; laid out only as far as read here).
 // Role names, not the original's.
+class TUnk_A44420;  // unit_71009F6DB0.h
 struct AkNodeChildData {
     AkUInt8 pad_0[8];
     AkUInt32 m_uPending;         // +0x8: fn_7100A52470 keeps the block while non-zero (role unproven)
     AkUInt8 pad_C[4];
-    void* m_pPendingList;        // +0x10: same (role unproven)
+    // +0x10: same; the node's voices, linked through TUnk_9FA300::m_pNextVoice (unit_7100A6F280's node slots 2, 3,
+    // 30, 32, 33 and 34 walk it; role unproven)
+    TUnk_A44420* m_pPendingList;
     AkUInt8 pad_18[0x78];
     AkUInt16 m_uMaxInstances;    // +0x90: slot 57's value (the bus's fn_7100A00B90; role unproven)
     AkUInt8 pad_92[0x16];

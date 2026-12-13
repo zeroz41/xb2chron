@@ -65,3 +65,77 @@ void TUnk_E5CEB0::fn_7100A4CA80(TUnk_A70410* in_pGameObj) {
         m_infos.Unset(in_pGameObj);
     }
 }
+
+AKRESULT TUnk_E5CEB0::fn_7100A61800(AkUInt32 in_uPlayType) {
+    if (m_uPlayType == in_uPlayType) {
+        if (!m_pPlayList) {
+            return fn_7100A61B60();
+        }
+        return AK_Success;
+    }
+    m_uPlayType = in_uPlayType;
+    if (m_pPlayList) {
+        m_pPlayList->fn_7100A64AA0();
+    }
+
+    AKRESULT eResult;
+    TUnk_PlayList* pList;
+    if (m_uPlayType == 1) {
+        pList = AkNew(2, TUnk_E5D350());
+    } else {
+        pList = AkNew(2, TUnk_E5D2D0());
+    }
+    if (pList) {
+        m_pPlayList = pList;
+        eResult = m_pPlayList->fn_7100A64A90();
+        if (eResult != AK_Success) {
+            m_pPlayList->fn_7100A64AA0();
+            m_pPlayList = NULL;
+        }
+    } else {
+        eResult = AK_Fail;
+        m_pPlayList = NULL;
+    }
+
+    for (AkNodeGrowArray<TUnk_RanSeqInfoEntry>::Iterator it = m_infos.Begin(); it != m_infos.End(); ++it) {
+        (*it).m_pInfo->fn_7100A60260();
+    }
+    m_infos.removeAll();
+    if (m_pGlobalInfo) {
+        m_pGlobalInfo->fn_7100A60260();
+        m_pGlobalInfo = NULL;
+    }
+    return eResult;
+}
+
+AKRESULT TUnk_E5CEB0::fn_7100A61B60() {
+    if (m_uPlayType == 1) {
+        m_pPlayList = AkNew(2, TUnk_E5D350());
+    } else {
+        m_pPlayList = AkNew(2, TUnk_E5D2D0());
+    }
+    if (!m_pPlayList) {
+        return AK_InsufficientMemory;
+    }
+    if (m_pPlayList->fn_7100A64A90() == AK_Success) {
+        return AK_Success;
+    }
+
+    for (AkNodeGrowArray<TUnk_RanSeqInfoEntry>::Iterator it = m_infos.Begin(); it != m_infos.End(); ++it) {
+        (*it).m_pInfo->fn_7100A60260();
+    }
+    m_infos.removeAll();
+    if (m_pGlobalInfo) {
+        m_pGlobalInfo->fn_7100A60260();
+        m_pGlobalInfo = NULL;
+    }
+    if (m_pPlayList) {
+        if (m_pPlayList->fn_7100A64B00()) {
+            m_pPlayList->fn_7100A64DF0();
+            m_bListFilled = false;
+        }
+        m_pPlayList->fn_7100A64AA0();
+        m_pPlayList = NULL;
+    }
+    return AK_Fail;
+}
