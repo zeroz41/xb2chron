@@ -222,4 +222,17 @@ public:
     AkUInt64 m_uOffset;
 };
 
+class TUnk_A4BE10;
+
+// A node's key: its id and whether it is a bus (8 bytes; it reads like the SDK's WwiseObjectIDext, inferred). Role
+// names, not the original's.
+struct AkNodeObjectKey {
+    AkUInt32 m_id;  // +0x0
+    bool m_bIsBus;  // +0x4: picks the bus index over the node index
+};
+
+// The node with the key, its reference count raised, or null (looked up under the index's lock in *lbl_71011CA610;
+// it reads like the SDK's g_pIndex->GetNodePtrAndAddRef, inferred; not written).
+TUnk_A4BE10* fn_7100978260(const AkNodeObjectKey& in_key);
+
 #endif

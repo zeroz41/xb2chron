@@ -108,6 +108,8 @@ public:
     // Reads the entries from a bank stream (0x164 bytes; 52 when pool 2 runs out); not written.
     AKRESULT fn_7100A0B320(AkUInt8*& io_pData, AkUInt32& io_ulDataSize);
     void fn_7100A0C220();  // the node root's slot 41 forwards to it
+    // m_pBlock's list flag, false without a block (fn_7100A0B7D0, unit_7100A099B0; not written).
+    bool fn_7100A0B7D0() const;
     // AK_Success, or 0x47 when the entry for in_index has bit 0 of its m_extraA set (unit_7100A099B0).
     AKRESULT fn_7100A0BF40(AkUInt8 in_index);
     // Sets one entry (fn_7100A50270 forwards its arguments; unit_7100A099B0, not written).
@@ -339,7 +341,8 @@ public:
     virtual void fn_7100A4C490();
     virtual TUnk_A4BE10* fn_7100975EB0();  // slot 8: m_pParent (body fn_7100975EB0)
     virtual void fn_7100A4C530();
-    virtual void fn_7100A4CA80();
+    // Slot 10: takes a game object (TUnk_E5D3C8's destructor passes its m_pGameObj; one body, fn_7100A4CA80).
+    virtual void fn_7100A4CA80(TUnk_A70410* in_pGameObj);
     virtual AkUInt32 fn_7100A4CB50();  // 0
     virtual AkUInt32 fn_7100A4CB60();  // 0
     virtual void fn_7100A4CB70(TUnk_A4BE10* in_pChild);  // empty; slots 5/17 call it on the parent and the bus with
@@ -452,6 +455,16 @@ public:
     AkNodeAndBus fn_7100A4CE20();  // walks up the parents to the first output bus
     // m_childIndex's entry for the key and this node (made when in_bCreate is set).
     TUnk_A6C680* fn_7100A4E110(const void* in_pKey, bool in_bCreate);
+    // Members of unit_7100A4D340 (a42d; placeholders, roles from the bodies, names not the original's):
+    // Sets item in_uIndex of m_pAuxList (id and flag) when in_iPriority is at least the list's priority, which it takes.
+    AKRESULT fn_7100A4D850(AkUInt32 in_uIndex, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iPriority);
+    AkInt32 fn_7100A4D8A0();  // the sum fn_7100A4D8E0 gathers, from 0
+    void fn_7100A4D8E0(AkInt32& io_iTotal);  // adds m_pAuxList's m_iOffset of this node and its parents (not written)
+    // Sets the child entry's flag (m_childIndex, made on demand) and hands the change on (not written; in_bUnused is
+    // not read).
+    void fn_7100A4DFA0(bool in_bFlag, const void* in_pKey, bool in_bUnused);
+    void fn_7100A4E2E0(const void* in_pKey);  // fn_7100A4DFA0 with m_childList's flag
+    AkUInt32 fn_7100A4EF80(const void* in_pKey);  // m_childIndex's fn_7100A6CD20 for this node
     AkNodeAuxData* fn_7100A4F060();  // m_pAuxData, made first (pool 2) when the node has none
     void fn_7100A4F410();  // gives m_pAuxData back and clears it
     // Makes m_pChildData (from lbl_71011CB4C0's pool) when the node has none, and the parents' and output bus's; false
@@ -607,6 +620,21 @@ struct AkNodeAuxData {
     AkUInt64 m_uIdMask;                    // +0x8: one bit per id; slot 78 sets them (role unproven)
     AkNodeAuxEntries m_entries;            // +0x10
     AkUInt64 m_uReserved;                  // +0x20: zeroed by the constructor, no reader seen (role unproven)
+};
+
+// The node's list at +0x58 (m_pAuxList; laid out as far as unit_7100A4D340 reads it). Role names, not the original's.
+struct AkNodeAuxListItem {
+    AkUInt32 m_id;      // +0x0 (role unproven)
+    AkUInt8 pad_4[1];
+    bool m_bFlag;       // +0x5 (role unproven)
+    AkUInt8 pad_6[2];
+};
+
+struct AkNodeAuxList {
+    AkInt32 m_iPriority;          // +0x0: fn_7100A4D850 sets items only at or above it (role unproven)
+    AkUInt8 pad_4[4];
+    AkNodeAuxListItem* m_pItems;  // +0x8
+    AkInt32 m_iOffset;            // +0x10: fn_7100A4D8E0 adds it up the parents (role unproven)
 };
 
 

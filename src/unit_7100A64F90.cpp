@@ -65,3 +65,14 @@ void TUnk_E5D3F0::fn_7100A666F0() {
     m_bFlag = true;
     m_set.fn_7100A66440();
 }
+
+TUnk_E5D3C8::~TUnk_E5D3C8() {
+    for (TUnk_A659C0Node* it = m_entries.m_pFirst; it; it = it->m_pNext) {
+        TUnk_A4BE10* pNode = fn_7100978260(it->m_key);
+        if (pNode) {
+            pNode->fn_7100A4CA80(m_pGameObj);
+            pNode->release();
+        }
+    }
+    m_entries.fn_7100A659C0();
+}

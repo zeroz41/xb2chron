@@ -29,6 +29,8 @@ public:
     // Entry in_index's value for in_pNode (its own property list or override first, then the entries for in_pKey;
     // a float converted, or a byte); not written. TUnk_A4BE10::fn_7100A51290 forwards to it.
     AkInt32 fn_7100A6CE60(AkUInt8 in_index, const void* in_pKey, TUnk_A4BE10* in_pNode);
+    // Called by the node root's fn_7100A4EF80 with the node (0x134 bytes; not written).
+    AkUInt32 fn_7100A6CD20(const void* in_pKey, TUnk_A4BE10* in_pNode);
 
     TUnk_A0B2C0* m_pOwner;   // +0x0
     TUnk_A6C680* m_pTarget;  // +0x8 (the name is not the original's)

@@ -23,6 +23,13 @@ bool TUnk_E5E418::fn_7100A3A190() {
     return m_bFlag;
 }
 
+bool TUnk_E5E418::fn_7100A53120(TUnk_E54428* in_pNode) {
+    if (m_bFlag) {
+        return true;
+    }
+    return TUnk_E5B8A0::fn_7100A53120(in_pNode);
+}
+
 // The metadata plug-in's parameter object (AkSystemOutputMeta.h): its constructors, destructor and table are in
 // this unit's split (the rest of its members start AkSystemOutputMeta.cpp).
 TUnk_E5E858::TUnk_E5E858() {}

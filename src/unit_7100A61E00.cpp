@@ -129,3 +129,10 @@ TUnk_E5BE80* TUnk_E5CEB0::fn_7100A466E0(AkNodeVoiceSound* in_pSound, AkNodeVoice
     }
     return TUnk_E54428::fn_7100A466E0(in_pSound, in_pSource, in_rParams, in_rPriority);
 }
+
+bool TUnk_E5CEB0::fn_7100A53120(TUnk_E54428* in_pNode) {
+    if (m_bInfosLocked && m_uAvoidRepeatCount == 0) {
+        return true;
+    }
+    return TUnk_E5B198::fn_7100A53120(in_pNode);
+}

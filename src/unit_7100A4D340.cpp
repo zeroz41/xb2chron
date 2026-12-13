@@ -90,3 +90,29 @@ void TUnk_A4BE10::fn_7100A4F380(bool in_bFlag, AkUInt64 in_uValue) {
         }
     }
 }
+
+AKRESULT TUnk_A4BE10::fn_7100A4D850(AkUInt32 in_uIndex, AkUInt32 in_id, bool in_bFlag, AkInt32 in_iPriority) {
+    if (m_pAuxList->m_iPriority <= in_iPriority) {
+        m_pAuxList->m_iPriority = in_iPriority;
+        AkNodeAuxListItem& item = m_pAuxList->m_pItems[in_uIndex];
+        if (item.m_bFlag != in_bFlag || item.m_id != in_id) {
+            item.m_bFlag = in_bFlag;
+            item.m_id = in_id;
+        }
+    }
+    return AK_Success;
+}
+
+AkInt32 TUnk_A4BE10::fn_7100A4D8A0() {
+    AkInt32 iTotal = 0;
+    fn_7100A4D8E0(iTotal);
+    return iTotal;
+}
+
+void TUnk_A4BE10::fn_7100A4E2E0(const void* in_pKey) {
+    fn_7100A4DFA0(m_childList.fn_7100A0B7D0(), in_pKey, false);
+}
+
+AkUInt32 TUnk_A4BE10::fn_7100A4EF80(const void* in_pKey) {
+    return m_childIndex.fn_7100A6CD20(in_pKey, this);
+}

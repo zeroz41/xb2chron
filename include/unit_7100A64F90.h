@@ -6,6 +6,7 @@
 #include "unit_710096A780.h"
 #include "unit_7100A48490.h"
 #include "unit_7100A61E00.h"
+#include "unit_71009743E0.h"
 
 // Wwise (Audiokinetic) 2024.1 per-game-object components of unit_7100A64F90, no symbols or RTTI. The class names are
 // placeholders (TUnk_<table>) and the member names roles: none is the original's.
@@ -46,7 +47,11 @@ public:
 // TUnk_E5D3C8's keyed list at +0x20 (0x28 bytes; role names, not the original's): entries chained from m_pFirst (an
 // entry's key at +8 is looked up with fn_7100978260), spare entries in m_pFree, a pool-0 block of 0x10-byte entries
 // (m_uBlockCount of them) that the term does not free one by one.
-struct TUnk_A659C0Node;
+// An entry of TUnk_A659C0 (role names, not the original's).
+struct TUnk_A659C0Node {
+    TUnk_A659C0Node* m_pNext;  // +0x0
+    AkNodeObjectKey m_key;     // +0x8
+};
 struct TUnk_A659C0 {
     TUnk_A659C0() : m_pFirst(NULL), m_pLast(NULL), m_pFree(NULL), m_pBlock(NULL), m_uBlockCount(0), m_uCount(0) {}
     // Frees the entries and the block, empties it (also called by unit_7100A66EA0's fn_7100A67220).

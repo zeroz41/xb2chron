@@ -39,6 +39,7 @@ public:
     AkUInt32 fn_710097AF50() const override { return 1; }
     AkUInt32 fn_710097AF60() const override { return 6; }
     AkUInt32 fn_71009F7400() override;  // slot 87: fn_7100A8D820 (not written)
+    bool fn_7100A53120(TUnk_E54428* in_pNode) override;  // slot 86: fn_7100A8F0C0
 
     // Role names below are inferred from use and the SDK's switch container; none is the original's.
     AkUInt32 m_ulGroupID;          // +0x108 (role unproven)
