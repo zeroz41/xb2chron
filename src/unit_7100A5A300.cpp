@@ -166,3 +166,19 @@ void TUnk_A5B640Table::fn_7100A5B7E0() {
     }
     fn_7100A2AC60(this, &g_pool6PluginAlloc);
 }
+
+void TUnk_A5B150::fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused) {
+    if (in_uNumIDs && in_pIDs) {
+        for (AkUInt32 i = 0; i < in_uNumIDs; ++i) {
+            fn_7100A5BBC0(in_pIDs[i]);
+        }
+    }
+}
+
+void TUnk_A5B150::fn_7100A5C9A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused) {
+    if (in_uNumIDs && in_pIDs) {
+        for (AkUInt32 i = 0; i < in_uNumIDs; ++i) {
+            fn_7100A5C4C0(in_pIDs[i]);
+        }
+    }
+}

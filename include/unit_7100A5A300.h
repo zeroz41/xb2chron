@@ -88,6 +88,12 @@ public:
     void fn_7100A5B380();
     void fn_7100A5B540();
     void fn_7100A5B640();
+    // Runs fn_7100A5BBC0 / fn_7100A5C4C0 on each id of a list (the bank manager's fn_71009ECA40 / fn_71009ECC40 call
+    // them on +0xE8 with a bank item's id list; the third argument is not read).
+    void fn_7100A5BFC0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused);
+    void fn_7100A5C9A0(AkUInt32 in_uNumIDs, const AkUInt32* in_pIDs, const AkUInt8* in_pUnused);
+    void fn_7100A5BBC0(AkUInt32 in_uID);
+    void fn_7100A5C4C0(AkUInt32 in_uID);
     // Empties an entry's third array (fn_7100A5B640 passes 1).
     void fn_7100A5C020(AkNodeArray<AkUInt32>* io_pArray, bool in_bFlag);
 

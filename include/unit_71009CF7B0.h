@@ -192,8 +192,6 @@ void fn_7100A03DB0(void* in_pArg0);
 // unit_7100A02D00: frees *io_ppArg1's block (the caller then clears the pointer).
 void fn_7100A039A0(void* in_pArg0);
 
-// A media entry of the bank manager's table (fn_71009F33E0 fills a handle from one; a 30-bit reference count at +0x14).
-// The name is not the original's.
 class TUnk_9F33E0;
 
 // A media handle (0x20 bytes: the entry +0x0, +0x8, the in-memory data +0x10 and its size +0x18; inferred from
@@ -216,6 +214,23 @@ private:
 public:
     AkUInt8* m_pData;  // +0x10: the in-memory data (the name is not the original's)
     AkUInt32 m_uSize;  // +0x18: its size (the name is not the original's)
+};
+
+// A media entry of the bank manager's table (the value of its +0x88 hash list, keyed by source id; fn_71009F33E0 fills
+// a handle from one). The names are not the original's.
+class TUnk_9F33E0 {
+public:
+    // Fills a handle from the entry (true when it took it).
+    bool fn_71009F33E0(TUnk_9EB340* io_pHandle);
+
+private:
+    AkUInt8 pad_0[8];
+
+public:
+    AkUInt8* m_pData;           // +0x8: the media data once loaded (role unproven)
+    AkUInt32 m_uMediaID;        // +0x10: fn_71009EBBE0 hands it to the release list when the count drops to 0
+    AkUInt32 m_uRefCount : 30;  // +0x14
+    AkUInt32 m_bFlag30 : 1;     // +0x14 bit 30: fn_71009F3540 counts the entry as loaded when set (role unproven)
 };
 
 // The bank manager's bank reader at +0x8 (0x58 bytes; unit_71009F7060: constructor fn_71009F8B00, tear-down
@@ -251,36 +266,133 @@ private:
     AkUInt8 pad_0[8];
 };
 
+// An item of a bank's media list (12 bytes; fn_71009EBBE0 releases the media of each id). The names are not the
+// original's.
+struct TUnk_9F6480Media {
+    AkUInt32 m_uMediaID;  // +0x0
+    AkUInt8 pad_4[8];
+};
+
+// A bank's key in the bank list (8 bytes, passed in one register; inferred the SDK's AkBankKey). The names are not the
+// original's.
+struct TUnk_9F67C0Key {
+    AkUInt32 m_uBankID;    // +0x0
+    AkUInt32 m_eBankType;  // +0x4
+};
+
+// A loaded bank (0x70 bytes from pool 0, constructor fn_71009EB7D0, both in unit_71009EB7D0; inferred the SDK's
+// CAkUsageSlot): an item of the bank list's chains. The names are not the original's.
+class TUnk_9EB7D0 {
+public:
+    // Drops a reference (all of them when in_bSkip is set) under the bank list's lock; at 0, unless still loading,
+    // releases the media, leaves the list, releases the loaded objects (256 at a time under the engine's lock) and frees
+    // itself.
+    void fn_71009EBA20(bool in_bSkip);
+    // Frees the media array when the slot owns it (flag bit 1) and clears it (unit_71009EB7D0; possibly the
+    // destructor: fn_71009EBA20 calls it right before freeing the slot).
+    void fn_71009EB820();
+
+    TUnk_9F67C0Key m_key;              // +0x0
+    AkUInt64 m_uMemoryKey;             // +0x8: the in-memory bank's data for in-memory loads, else 0 (third key part)
+    TUnk_9EB7D0* m_pNextItem;          // +0x10: the next slot of the chain
+    AkUInt8* m_pData;                  // +0x18: the bank's data (pool 0x20000003)
+    TUnk_9F6480Media* m_pMedia;        // +0x20: the bank's media list
+    AkUInt8 pad_28[8];
+    AkUInt32 m_uNumMedia;              // +0x30
+    AkUInt8 pad_34[0x14];
+    AkNodeArray<TUnk_A1F340*> m_loadedItems;  // +0x48: the objects the bank loaded (one reference each)
+    AkInt32 m_iLoadCount;              // +0x58: (role unproven) the slot stays while it is above 0
+    AkInt32 m_iRefCount;               // +0x5C (atomic)
+    AkUInt8 m_bFlag0 : 1;              // +0x60 bit 0 (role unproven)
+    AkUInt8 m_bOwnsMedia : 1;          // +0x60 bit 1: m_pMedia was allocated (pool 0)
+    AkUInt8 m_bMediaPrepared : 1;      // +0x60 bit 2: the media references are taken (role unproven)
+    AkUInt8 pad_61[0xF];
+};
+
 // The bank manager's bank list at +0xA0 (0x20 bytes; unit_71009F3E60: set-up fn_71009F6480 -> bool, tear-down
-// fn_71009F6650).
-class TUnk_9F6480Node;  // its items (type not recovered)
+// fn_71009F6650): chains of loaded banks keyed by (bank key, in-memory data), under the lock lbl_71011CAB10.
 class TUnk_9F6480 {
 public:
     TUnk_9F6480() : m_pFirst(0), m_pSecond(0), m_uCount(0) {}
     bool fn_71009F6480();
     void fn_71009F6650();
+    // The slot of a key (locked), or 0.
+    TUnk_9EB7D0* fn_71009F67C0(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey);
+    // Takes the slot of a key out of its chain (locked).
+    void fn_71009F6880(TUnk_9F67C0Key in_key, AkUInt64 in_uMemoryKey);
 
-    TUnk_9F6480Node* m_pFirst;   // +0x0 (role unproven)
-    TUnk_9F6480Node* m_pSecond;  // +0x8 (role unproven)
+    // The bank list's lock (lbl_71011CAB10, unit_71009F3E60's .bss; recursive: fn_71009F67C0 takes it again inside
+    // fn_71009EFBA0's hold). The name is not the original's.
+    static CAkLock s_lock;
+
+    TUnk_9EB7D0* m_pFirst;   // +0x0 (role unproven)
+    TUnk_9EB7D0* m_pSecond;  // +0x8 (role unproven)
     AkUInt32 m_uCount;   // +0x10 (role unproven)
 
 private:
     AkUInt8 pad_14[0xC];
 };
 
-// A chained hash list keyed by 32-bit ids (the buckets in a pool-0 array; inferred the SDK's AkHashList). The names
-// are not the original's.
-template <typename TNode>
+// A chained hash list keyed by 32-bit ids (the buckets in a pool-0 array; inferred the SDK's AkHashList: each item
+// holds the next item, the key and the value). The names are not the original's.
+template <typename T>
 struct AkIdHashList {
+    struct Item {
+        Item* pNextItem;  // +0x0
+        AkUInt32 key;     // +0x8
+        T item;           // +0x10 (8-byte aligned values)
+    };
+
     AkIdHashList() : m_uCount(0) {}
     ~AkIdHashList() { Term(); }
     void Term() { m_buckets.term(); }
+    // The value of a key (its bucket is the key modulo the bucket count), or 0.
+    T* Exists(AkUInt32 in_key) {
+        if (!m_buckets.m_length) {
+            return 0;
+        }
+        AkUInt32 uIdx = in_key % m_buckets.m_length;
+        Item* pItem = m_buckets.m_items[uIdx];
+        while (pItem) {
+            if (pItem->key == in_key) {
+                return &pItem->item;
+            }
+            pItem = pItem->pNextItem;
+        }
+        return 0;
+    }
 
-    AkNodeArray<TNode*> m_buckets;  // +0x0
-    AkUInt32 m_uCount;              // +0x10
+    AkNodeArray<Item*> m_buckets;  // +0x0
+    AkUInt32 m_uCount;             // +0x10
 };
 
-class TUnk_9F0040Node;  // the nodes of the bank manager's +0xC0 list (an id at +0x8, a bank name at +0x10)
+// What a bank command reports to (16 bytes the bank manager's slot 0 copies; inferred a callback and its cookie). The
+// names are not the original's.
+struct TUnk_9F0040Notify {
+    AkUInt64 m_uFunc;    // +0x0 (role unproven)
+    AkUInt64 m_uCookie;  // +0x8 (role unproven)
+};
+
+// A bank command (0x50 bytes: slot 0's frame; built on the stack by fn_71009F0040; fn_71009EFBA0 keys the bank list with its id and
+// type). The names are not the original's.
+struct TUnk_9EFBA0Item {
+    TUnk_9EFBA0Item(AkUInt32 in_uBankID, AkUInt32 in_eBankType, const TUnk_9F0040Notify& in_callback)
+        : m_uArg0(~0u), m_eBankType(in_eBankType), m_uBankID(in_uBankID), m_pszName(0), m_bOwnsName(false),
+          m_callback(in_callback) {}
+
+    AkUInt32 m_uArg0;                 // +0x0: ~0 on creation (role unproven)
+    AkUInt32 m_eBankType;             // +0x4
+    AkUInt32 m_uBankID;               // +0x8
+    const char* m_pszName;            // +0x10: the file name (or 0)
+    bool m_bOwnsName;                 // +0x18: m_pszName was allocated (pool 0)
+    TUnk_9F0040Notify m_callback;   // +0x20
+    AkUInt32 m_eLoadKind;             // +0x30: fn_71009ED660 tests it against 2 (role unproven; not set by slot 0)
+    const void* m_pInMemoryData;      // +0x38: fn_71009ED660 hands it and m_uInMemorySize to the bank reader
+    AkUInt32 m_uInMemorySize;         // +0x40
+
+private:
+    AkUInt8 pad_44[0xC];
+};
 
 // The bank manager (lbl_71011CA630 holds it; vtable lbl_7100E58F28, 0x178 bytes, constructor fn_71009EBD10;
 // inferred the SDK's CAkBankMgr): a lock at +0x60 and a media table (+0x88) keyed by source id. Slots 8..14 are
@@ -288,8 +400,10 @@ class TUnk_9F0040Node;  // the nodes of the bank manager's +0xC0 list (an id at 
 class TUnk_9F3320 {
 public:
     TUnk_9F3320();
-    virtual void fn_71009F0040(AkUInt32 in_uBankID, AkUInt32 in_uArg, const AkUInt64* in_pCookie);
-    virtual void fn_71009F0220(AkUInt32 in_uBankID, AkUInt32 in_uArg);
+    // Queues the load of a bank by its id: the name from the +0xC0 list, with ".bnk" appended when it has none.
+    virtual AKRESULT fn_71009F0040(AkUInt32 in_uBankID, AkUInt32 in_eBankType, const TUnk_9F0040Notify& in_callback);
+    // Releases the loaded bank of an id and type (all its references), if any.
+    virtual void fn_71009F0220(AkUInt32 in_uBankID, AkUInt32 in_eBankType);
     virtual void fn_71009F35A0(AkUInt32* in_pArg) { fn_71009F35C0(in_pArg); }
     virtual void fn_71009F38E0(AkUInt32 in_uID) { fn_71009F3240(in_uID); }
     virtual ~TUnk_9F3320();
@@ -309,6 +423,9 @@ public:
     void fn_71009F3240(AkUInt32 in_uID);
     void fn_71009EBF40();
     void fn_71009EC140();
+    // Drops a bank slot's media references (when it holds them), under the lock.
+    void fn_71009EBBE0(TUnk_9EB7D0* in_pSlot);
+    AKRESULT fn_71009EFBA0(TUnk_9EFBA0Item* in_pItem, AkUInt32 in_eArg, bool in_bArg4, bool in_bArg5);
 
     // Fills a handle with the media of a source id under the lock (nothing for id ~0 or type 2); the two flags are
     // not read in this build.
@@ -322,7 +439,7 @@ public:
     TUnk_9F3E60 m_mediaRelease;                // +0x80: takes the ids of media whose count drops to 0 (role unproven)
     AkIdHashList<TUnk_9F33E0> m_media;         // +0x88
     TUnk_9F6480 m_bankList;                    // +0xA0
-    AkIdHashList<TUnk_9F0040Node> m_banks;     // +0xC0 (role unproven)
+    AkIdHashList<const char*> m_bankNames;     // +0xC0: bank names by id (fn_71009F0040 loads a bank by name from it)
     AkUInt32 m_uState;                         // +0xD8: 1 on construction (role unproven)
     TUnk_9F6DB0 m_aux;                         // +0xE0 (role unproven)
     TUnk_A5B150 m_gameSync;                    // +0xE8
